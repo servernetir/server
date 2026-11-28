@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Http\Controllers\SiteController;
 use App\Providers\AppServiceProvider;
 use App\Support\InternationalMarket;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
@@ -30,11 +32,19 @@ class InternationalMarketPilotTest extends TestCase
     public function test_all_ready_pages_have_complete_localized_text_and_reciprocal_metadata(): void
     {
         Http::preventStrayRequests();
-        config(['international-market.enabled_locales' => 'ru,az']);
+        config([
+            'international-market.enabled_locales' => 'ru,az',
+            'services.gtm.enabled' => true,
+            'services.gtm.id' => 'GTM-TEST123',
+        ]);
         $ru = InternationalMarket::content('ru');
         $az = InternationalMarket::content('az');
-        $this->assertSame(array_keys(InternationalMarket::PAGES), array_keys($ru['pages']));
+        $pagePaths = ['home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly', 'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai'];
+        $this->assertSame(array_keys($pagePaths), array_keys($ru['pages']));
         $this->assertSame(array_keys(Arr::dot($ru)), array_keys(Arr::dot($az)));
+        foreach (array_keys($pagePaths) as $key) {
+            $this->assertNotSame($ru['pages'][$key]['title'], $az['pages'][$key]['title'], $key.' must not reuse a fallback title');
+        }
 
         foreach (InternationalMarket::publishedLocales() as $locale) {
             $content = InternationalMarket::content($locale);
@@ -45,29 +55,65 @@ class InternationalMarketPilotTest extends TestCase
             }
             foreach (InternationalMarket::PAGES as $key => $definition) {
                 $path = InternationalMarket::path($locale, $key);
+                $this->assertSame('/'.$locale.$pagePaths[$key], $path);
                 $res = $this->get($path)->assertOk();
                 $html = $res->getContent();
+                $xpath = $this->document($html);
                 $canonical = InternationalMarket::url($locale, $key);
-                $res->assertSee('lang="'.$locale.'" dir="ltr"', false);
-                $res->assertSee('<link rel="canonical" href="'.$canonical.'">', false);
-                $res->assertSee('href="'.route($definition['catalog'], $definition['params']).'"', false);
-                $res->assertSee($content['pages'][$key]['title']);
-                $res->assertSee($content['catalog_note']);
-                $res->assertDontSee('hreflang="en"', false);
-                $res->assertDontSee('hreflang="fr"', false);
-                $res->assertDontSee('noindex', false);
-                $res->assertDontSee('ui.', false);
-                $this->assertSame(1, preg_match_all('~<h1[\s>]~i', $html));
-                foreach (InternationalMarket::publishedLocales() as $alternate) {
-                    $res->assertSee('hreflang="'.$alternate.'" href="'.InternationalMarket::url($alternate, $key).'"', false);
+                $this->assertSame($locale, $xpath->evaluate('string(/html/@lang)'), $path);
+                $this->assertSame('ltr', $xpath->evaluate('string(/html/@dir)'), $path);
+                foreach (['html', 'body', 'main', 'h1'] as $element) {
+                    $this->assertSame(1, preg_match_all('~<'.$element.'(?:\s|>)~i', $html), $path.' must have one '.$element);
                 }
-                preg_match('~<title>(.*?)</title>~s', $html, $title);
-                $titles[] = $title[1] ?? '';
-                preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $html, $json);
-                $schema = json_decode($json[1] ?? '', true, flags: JSON_THROW_ON_ERROR);
-                $this->assertSame('WebPage', $schema['@type']);
-                $this->assertSame($canonical, $schema['url']);
-                $this->assertSame($locale, $schema['inLanguage']);
+                $this->assertSame(1, $xpath->query('/html/body/main[@id="main"]//*[@id="market-content"]')->length, $path);
+                $this->assertSame(1, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-header ")]')->length);
+                $this->assertSame(1, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-footer ")]')->length);
+                $this->assertSame(1, $xpath->query('//a[@class="skip-link" and @href="#main"]')->length);
+                $this->assertSame(1, $xpath->query('//head/link[@rel="stylesheet" and (contains(@href, "/assets/css/site.css") or contains(@href, "/assets/css/site.min.css"))]')->length);
+                $this->assertSame(1, $xpath->query('//head/link[@rel="stylesheet" and contains(@href, "/assets/css/international-market.css")]')->length);
+                $this->assertSame(1, $xpath->query('//script[contains(@src, "/assets/js/site.js")]')->length);
+
+                $this->assertSame(1, $xpath->query('//head/link[@rel="canonical"]')->length);
+                $this->assertSame($canonical, $xpath->evaluate('string(//head/link[@rel="canonical"]/@href)'), $path);
+                $this->assertSame($canonical, $xpath->evaluate('string(//head/meta[@property="og:url"]/@content)'), $path);
+                $this->assertSame(InternationalMarket::LANGUAGES[$locale]['og'], $xpath->evaluate('string(//head/meta[@property="og:locale"]/@content)'), $path);
+                $this->assertSame(InternationalMarket::alternateUrls($key), $this->alternateLinks($xpath), $path);
+                $switcher = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-language-switcher ")]//a[@lang]');
+                $switcherUrls = [];
+                foreach ($switcher as $link) {
+                    $switcherUrls[$link->getAttribute('lang')] = $link->getAttribute('href');
+                }
+                $this->assertEquals([
+                    'fa' => route('home'), 'en' => route('en.home'), 'tr' => route('tr.home'),
+                    ...InternationalMarket::alternateUrls($key),
+                ], $switcherUrls, $path);
+
+                $cta = $xpath->query('//main//a[contains(concat(" ", normalize-space(@class), " "), " market-cta ")]');
+                $this->assertSame(1, $cta->length);
+                $this->assertSame(route($definition['catalog'], $definition['params']), $cta->item(0)->getAttribute('href'));
+                $this->assertSame(route('en.login', [], false), $xpath->evaluate('string(//header//a[@class="login-btn"]/@href)'));
+                $this->assertSame(0, $xpath->query('//form')->length, $path.' must not embed an account or checkout form');
+                $this->assertSame($content['pages'][$key]['title'], trim($xpath->evaluate('string(//main//h1)')));
+                $this->assertSame($content['pages'][$key]['description'], $xpath->evaluate('string(//head/meta[@name="description"]/@content)'));
+                $titles[] = $xpath->evaluate('string(//head/title)');
+                $res->assertSee($content['catalog_note'])
+                    ->assertDontSee('noindex', false)
+                    ->assertDontSee('googletagmanager.com', false)
+                    ->assertDontSee('GTM-TEST123', false)
+                    ->assertDontSee('id="chat-panel"', false)
+                    ->assertDontSee('chat-morph.js', false);
+                $this->assertDoesNotMatchRegularExpression('~\b(?:ui|international-market)\.[a-z][a-z0-9_.]*~i', $xpath->evaluate('string(/html/body)'), $path);
+
+                $entities = [];
+                foreach ($xpath->query('//script[@type="application/ld+json"]') as $script) {
+                    $schema = json_decode($script->textContent, true, flags: JSON_THROW_ON_ERROR);
+                    $entities[$schema['@type']][] = $schema;
+                }
+                $this->assertCount(1, $entities['WebPage'] ?? [], $path);
+                $this->assertSame($canonical, $entities['WebPage'][0]['url']);
+                $this->assertSame($locale, $entities['WebPage'][0]['inLanguage']);
+                $this->assertSame($entities['Organization'][0]['@id'], $entities['WebPage'][0]['publisher']['@id']);
+                $this->assertArrayHasKey('WebSite', $entities);
             }
             $this->assertCount(count(InternationalMarket::PAGES), array_unique($titles));
         }
@@ -78,7 +124,7 @@ class InternationalMarketPilotTest extends TestCase
         Http::preventStrayRequests();
         config(['international-market.enabled_locales' => 'ru']);
         $ru = $this->get('/ru/cloud/n8n')->assertOk();
-        $ru->assertDontSee('hreflang="az"', false);
+        $this->assertSame(['ru' => InternationalMarket::url('ru', 'n8n')], $this->alternateLinks($this->document($ru->getContent())));
         $this->get('/ru/cloud/n8n?utm_source=example')->assertOk()
             ->assertSee('<link rel="canonical" href="'.url('/ru/cloud/n8n').'">', false);
         $this->get('/az/cloud/n8n')->assertNotFound();
@@ -111,6 +157,41 @@ class InternationalMarketPilotTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertDontSee('<loc>'.url('/ru').'</loc>', false);
     }
 
+    public function test_shared_shell_preserves_legacy_page_language_switcher_metadata_and_integrations(): void
+    {
+        Http::preventStrayRequests();
+        config([
+            'international-market.enabled_locales' => 'ru,az',
+            'services.gtm.enabled' => true,
+            'services.gtm.id' => 'GTM-TEST123',
+        ]);
+        $alternates = ['fa' => url('/about'), 'en' => url('/en/about'), 'tr' => url('/tr/about'), 'x-default' => url('/about')];
+        foreach (['fa' => '/about', 'en' => '/en/about', 'tr' => '/tr/about'] as $locale => $path) {
+            $response = $this->get($path)->assertOk();
+            $xpath = $this->document($response->getContent());
+            $this->assertSame($locale, $xpath->evaluate('string(/html/@lang)'));
+            $this->assertSame($locale === 'fa' ? 'rtl' : 'ltr', $xpath->evaluate('string(/html/@dir)'));
+            $this->assertSame($alternates, $this->alternateLinks($xpath));
+            $this->assertSame(0, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-header ")]')->length);
+            $response->assertSee('href="'.InternationalMarket::url('ru', 'home').'" lang="ru"', false)
+                ->assertSee('href="'.InternationalMarket::url('az', 'home').'" lang="az"', false)
+                ->assertSee('GTM-TEST123', false)
+                ->assertSee('id="chat-panel"', false);
+        }
+    }
+
+    public function test_publication_flag_is_checked_after_visiting_pages_with_cache_enabled(): void
+    {
+        Http::preventStrayRequests();
+        config(['pagecache.enabled' => true, 'pagecache.mode' => 'denylist', 'international-market.enabled_locales' => 'ru,az']);
+        $this->get('/ru/gpu')->assertOk()->assertHeader('X-Cache', 'BYPASS');
+        $this->get('/ru/gpu')->assertOk()->assertHeader('X-Cache', 'BYPASS');
+
+        config(['international-market.enabled_locales' => 'az']);
+        $this->get('/ru/gpu')->assertNotFound();
+        $this->get('/az/gpu')->assertOk()->assertHeader('X-Cache', 'BYPASS')->assertDontSee('hreflang="ru"', false);
+    }
+
     public function test_new_routes_are_read_only_and_use_the_canonical_host(): void
     {
         config(['international-market.enabled_locales' => 'ru,az']);
@@ -122,5 +203,25 @@ class InternationalMarketPilotTest extends TestCase
 
         $this->get('https://mail.servernet.cloud/ru/gpu')->assertStatus(301)->assertRedirect('https://servernet.cloud/ru/gpu');
         $this->get('https://console.servernet.cloud/az/cloud/n8n')->assertStatus(301)->assertRedirect('https://servernet.cloud/az/cloud/n8n');
+    }
+
+    private function document(string $html): DOMXPath
+    {
+        $document = new DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET);
+
+        return new DOMXPath($document);
+    }
+
+    private function alternateLinks(DOMXPath $xpath): array
+    {
+        $links = [];
+        foreach ($xpath->query('//head/link[@rel="alternate" and @hreflang]') as $link) {
+            $locale = $link->getAttribute('hreflang');
+            $this->assertArrayNotHasKey($locale, $links, 'Repeated hreflang for '.$locale);
+            $links[$locale] = $link->getAttribute('href');
+        }
+
+        return $links;
     }
 }

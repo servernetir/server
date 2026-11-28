@@ -1,5 +1,10 @@
 {{-- $isFa / $faUrl / $enUrl / $homeUrl / $contact / $social از AppServiceProvider می‌آیند --}}
 @php
+    // The public market uses the site's locale middleware for these pages.
+    // It is not a full checkout/account locale, and its SEO identity is explicit.
+    $isPublicMarket = isset($marketLocale, $marketLanguage, $marketContent, $marketAlternates);
+    $documentLocale = $isPublicMarket ? $marketLocale : app()->getLocale();
+    $documentDirection = $isPublicMarket ? $marketLanguage['dir'] : ($isFa ? 'rtl' : 'ltr');
     /*
     | نوارِ «جای مشتری نشسته‌اید» (impersonation) — یک‌جا برای کلِ سایت.
     |
@@ -10,18 +15,20 @@
     | هر دو شرط لازم است: کلیدِ نشست **و** مشتریِ واقعاً واردشده. اگر نشستِ
     | گاردِ customer از بین رفته باشد، نوارِ بی‌نام و بی‌فایده نباید رندر شود.
     */
-    $impCust = session(\App\Http\Controllers\Admin\ImpersonateController::SESSION_KEY)
+    $impCust = ! $isPublicMarket && session(\App\Http\Controllers\Admin\ImpersonateController::SESSION_KEY)
         ? auth('customer')->user()
         : null;
     $impBar = $impCust !== null;
-    $atlasPublic = !preg_match('~^(?:en/|tr/)?(?:account|admin|login|register|password|checkout|cart|order|payment|oauth|system|api)(?:/|$)~', request()->path());
+    $atlasPublic = ! $isPublicMarket && !preg_match('~^(?:en/|tr/)?(?:account|admin|login|register|password|checkout|cart|order|payment|oauth|system|api)(?:/|$)~', request()->path());
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $isFa ? 'rtl' : 'ltr' }}">
+<html lang="{{ $documentLocale }}" dir="{{ $documentDirection }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@unless($isPublicMarket)
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@endunless
 <title>@yield('title', __('ui.meta_title'))</title>
 <meta name="description" content="@yield('description', __('ui.meta_desc'))">
 @php
@@ -69,19 +76,27 @@
      `$altUrls` را از کنترلر می‌فرستد. نامش عمداً با `$localeUrls` فرق
      دارد: view composer با `$view->with()` روی دادهٔ کنترلر می‌نشیند، پس
      هم‌نام‌کردنشان یعنی مقدارِ کنترلر بی‌صدا دور ریخته می‌شود. --}}
-@php $hrefLangUrls = (! empty($altUrls) && is_array($altUrls)) ? $altUrls : $localeUrls; @endphp
+@php
+    // Pilot alternates are the exact published translations. Its switcher
+    // also links to non-equivalent catalog languages; those are not SEO alternates.
+    $hrefLangUrls = $isPublicMarket
+        ? $marketAlternates
+        : ((! empty($altUrls) && is_array($altUrls)) ? $altUrls : $localeUrls);
+@endphp
 @foreach($hrefLangUrls as $langCode => $langUrl)
 <link rel="alternate" hreflang="{{ $langCode }}" href="{{ $langUrl }}">
 @endforeach
+@unless($isPublicMarket)
 <link rel="alternate" hreflang="x-default" href="{{ $hrefLangUrls['fa'] ?? reset($hrefLangUrls) }}">
+@endunless
 @endif
 @endif
 <meta property="og:title" content="@yield('title', __('ui.meta_title'))">
 <meta property="og:description" content="@yield('description', __('ui.meta_desc'))">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ $canonicalUrl }}">
-<meta property="og:site_name" content="{{ __('ui.brand') }}">
-<meta property="og:locale" content="{{ ['fa' => 'fa_IR', 'en' => 'en_US', 'tr' => 'tr_TR'][app()->getLocale()] ?? 'en_US' }}">
+<meta property="og:site_name" content="{{ $isPublicMarket ? 'ServerNet' : __('ui.brand') }}">
+<meta property="og:locale" content="{{ $isPublicMarket ? $marketLanguage['og'] : (['fa' => 'fa_IR', 'en' => 'en_US', 'tr' => 'tr_TR'][$documentLocale] ?? 'en_US') }}">
 <meta property="og:image" content="@yield('image', asset('assets/img/og.png'))">
 @unless($__env->hasSection('image'))
 <meta property="og:image:width" content="1200">
@@ -136,9 +151,11 @@
 @endforeach
 @else
 <link rel="stylesheet" href="{{ asset_ver($siteCss) }}">
+@unless($isPublicMarket)
 <link rel="stylesheet" href="{{ asset_ver('assets/css/server-menu.css') }}">
+@endunless
 @endif
-@if($publicPageCss === null)
+@if(! $isPublicMarket && $publicPageCss === null)
 <link rel="stylesheet" href="{{ asset_ver('assets/css/site-select.css') }}">
 @endif
 {{-- صفحه‌هایی مثل پنل که CSS اختصاصی دارند، از اینجا تزریق می‌کنند --}}
@@ -227,31 +244,41 @@ if ($ids) {
     ];
 @endphp
 <script type="application/ld+json">{!! json_encode($website, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-@unless(\Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.gtm-head')@endunless
+@unless($isPublicMarket || \Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.gtm-head')@endunless
 </head>
 {{-- imp-on: به بدنه به اندازهٔ ارتفاعِ نوار padding-top می‌دهد تا نوار هیچ
      محتوایی را نپوشاند و padding-topهای موجود (hero ۱۷۰، pnl-wrap ۱۱۸، …)
      دست‌نخورده بمانند. قاعده‌هایش انتهای site.css است. --}}
-<body @class(['imp-on' => $impBar, 'sn-public' => $atlasPublic, 'sn-console' => $__env->hasSection('console')])>
-@unless(\Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.gtm-body')@endunless
+<body @class(['imp-on' => $impBar, 'sn-public' => $atlasPublic, 'sn-console' => $__env->hasSection('console'), 'sn-market' => $isPublicMarket])>
+@unless($isPublicMarket || \Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.gtm-body')@endunless
 
-<a class="skip-link" href="#main">{{ __('ui.skip') }}</a>
+<a class="skip-link" href="#main">{{ $isPublicMarket ? $marketContent['skip'] : __('ui.skip') }}</a>
 <div id="progress"></div>
 <div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grid-overlay" aria-hidden="true"></div>
 
 @include('partials.icons')
+@if($isPublicMarket)
+@include('partials.public-market-header')
+@else
 @include('partials.header')
+@endif
 
 <main id="main">
     @yield('content')
 </main>
 
+@if($isPublicMarket)
+@include('partials.public-market-footer')
+@else
 @include('partials.footer')
 @unless(\Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.chat')@endunless
+@endif
 
 <script src="{{ asset_ver('assets/js/site.js') }}" defer></script>
+@unless($isPublicMarket)
 <script src="{{ asset_ver('assets/js/server-menu.js') }}" defer></script>
 <script src="{{ asset_ver('assets/js/site-select.js') }}" defer></script>
+@endunless
 </body>
 </html>

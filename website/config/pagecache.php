@@ -73,6 +73,8 @@ return [
     'exclude_prefixes' => [
         'identity.',
         'ai.',
+        // A cached 200 must never bypass the pilot's runtime publication gate.
+        \App\Support\InternationalMarket::ROUTE_NAME_PREFIX,
         'account.', 'admin.', 'api.', 'auth.', 'login', 'register', 'password.',
         'system.', 'bale.', 'cloud-phone.', 'agent.', 'sms.',
         'builder.', 'payment.',
