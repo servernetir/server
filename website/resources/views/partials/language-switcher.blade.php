@@ -1,5 +1,7 @@
 {{-- Navigation only. These links are not assertions of SEO equivalence. --}}
-@php($isMarketSwitcher = $marketSwitcher ?? false)
+@php
+    $isMarketSwitcher = $marketSwitcher ?? false;
+@endphp
 <nav @class(['lang-links', 'market-site-language-switcher' => $isMarketSwitcher]) @isset($languageSwitcherLabel) aria-label="{{ $languageSwitcherLabel }}" @endisset @if($languageSwitcherWrap ?? false) style="flex-wrap:wrap" @endif>
     @foreach($languageLinks as $languageCode => $languageUrl)
         @unless($loop->first)<span aria-hidden="true">|</span>@endunless
