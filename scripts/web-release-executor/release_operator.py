@@ -15,7 +15,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from bundle import HERE, MAX_JSON, RELEASE, canonical, checked_candidates, load_bundle, parse, profile, require, sha
+from bundle import (HERE, MAX_JSON, PROFILE_NAMES, RELEASE, canonical, checked_candidates,
+                    load_bundle, parse, profile, require, sha, validate_scope)
 from transaction import ReleaseError, install, read_relative, rollback, shared_locks
 
 HOME = Path('/home/servernetcloud')
@@ -82,8 +83,8 @@ def target_dir(home):
     return private_dir(parent/'web-release-executor')
 
 
-def state_for(home, attempt):
-    require(re.fullmatch(re.escape(RELEASE)+r'-[0-9a-f]{24}', attempt), 'invalid_attempt_id')
+def state_for(home, attempt, release=RELEASE):
+    require(release in PROFILE_NAMES and re.fullmatch(re.escape(release)+r'-[0-9a-f]{24}', attempt), 'invalid_attempt_id')
     return private_dir(target_dir(home)/attempt)
 
 
@@ -148,7 +149,7 @@ def prepare(home, capsule, enrolled, duration):
         check_caches(home)
         public = key_bytes(home)
         candidates = checked_candidates(home, rows, overlays, blobs)
-        state = target_dir(home)/(RELEASE+'-'+secrets.token_hex(12))
+        state = target_dir(home)/(enrolled['release']+'-'+secrets.token_hex(12))
         state.mkdir(mode=0o700)
         (state/'candidate').mkdir(mode=0o700)
         for index, data in enumerate(candidates):
@@ -170,6 +171,8 @@ def load_prepared(state, enrolled, public):
     manifest = private_read(state, 'manifest.json')
     require(sha(manifest) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     rows = parse(manifest)['files']
+    validate_scope(rows, enrolled)
+    require(state.name.startswith(enrolled['release']+'-'), 'attempt_release_mismatch')
     require(raw == canonical(identity(enrolled, state, manifest, public, rows)), 'plan_identity_mismatch')
     return plan, rows
 
@@ -191,6 +194,7 @@ def apply_or_restore(home, state, enrolled, action):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--release', choices=PROFILE_NAMES, default=RELEASE)
     commands = parser.add_subparsers(dest='action', required=True)
     stage = commands.add_parser('prepare')
     stage.add_argument('capsule', type=Path)
@@ -203,11 +207,11 @@ def main():
     args = parser.parse_args()
     require(os.geteuid() != 0 and pwd.getpwuid(os.geteuid()).pw_name == 'servernetcloud'
             and Path.home() == HOME and HOME.resolve() == HOME, 'unexpected_account')
-    enrolled = profile()
+    enrolled = profile(args.release)
     if args.action == 'prepare':
         result = prepare(HOME, args.capsule, enrolled, args.window_seconds)
     else:
-        state = state_for(HOME, args.attempt)
+        state = state_for(HOME, args.attempt, args.release)
         if args.action == 'draft-rollback-approval':
             plan, _ = load_prepared(state, enrolled, key_bytes(HOME))
             print(canonical(approval_for(plan, 'rollback', args.window_seconds)).decode(), end='')

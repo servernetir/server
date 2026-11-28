@@ -11,6 +11,17 @@ from transaction import ReleaseError, read_relative
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
+RELAY_RELEASE = 'relay-checkpoint-20261128'
+PROFILE_NAMES = {
+    RELEASE: 'pilot-profile.json',
+    RELAY_RELEASE: 'relay-checkpoint-profile.json',
+}
+RELAY_PATHS = (
+    'app/Services/Cloud/HetznerInternalCheckpointClient.php',
+    'app/Services/Cloud/InternalColdCheckpoint.php',
+    'config/internal_checkpoint.php',
+    'app/Console/Commands/InternalColdCheckpointCommand.php',
+)
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -43,10 +54,26 @@ def parse(raw):
         raise ReleaseError('invalid_json') from error
 
 
-def profile():
+def profile(release=RELEASE):
     # Distributed beside, and reviewed with, the operator's trusted executor.
     # A bundle cannot enroll or modify a profile.
-    return parse((HERE / 'pilot-profile.json').read_bytes())
+    require(release in PROFILE_NAMES, 'unknown_release')
+    enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
+    require(enrolled['release'] == release, 'profile_release_mismatch')
+    return enrolled
+
+
+def validate_scope(rows, enrolled):
+    release = enrolled['release']
+    require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    expected_count = 14 if release == RELEASE else len(RELAY_PATHS)
+    require(len(rows) == len(enrolled['git_blobs']) == expected_count, 'unexpected_scope')
+    require(all(isinstance(row, dict) for row in rows), 'unexpected_row')
+    if release == RELAY_RELEASE:
+        for row, path in zip(rows, RELAY_PATHS, strict=True):
+            require(row.get('source') == 'website/'+path and row.get('destination') == 'servernet_app/'+path
+                    and row.get('operation') == 'add' and 'before' in row and row['before'] is None,
+                    'unexpected_relay_scope')
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
@@ -57,11 +84,13 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(manifest_raw == canonical(manifest), 'manifest_encoding_mismatch')
     require(set(manifest) == {'schema', 'release', 'git_source_commit', 'deployment_authorized', 'files'}
             and manifest['schema'] == 'servernet-web-release/v1'
-            and manifest['release'] == enrolled['release'] == RELEASE
+            and manifest['release'] == enrolled['release']
             and manifest['git_source_commit'] == enrolled['git_source_commit']
             and manifest['deployment_authorized'] is False, 'manifest_identity_mismatch')
     rows = manifest['files']
-    require(len(rows) == len(enrolled['git_blobs']) == 14, 'unexpected_scope')
+    validate_scope(rows, enrolled)
+    if enrolled['release'] == RELAY_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'relay_overlays_not_allowed')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
