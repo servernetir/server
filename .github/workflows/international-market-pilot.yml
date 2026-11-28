@@ -7,6 +7,8 @@ on:
       - 'website/app/Support/InternationalMarket.php'
       - 'website/app/Support/PublicPageParity.php'
       - 'website/app/Http/Controllers/HourlyVpsController.php'
+      - 'website/app/Http/Controllers/ManagedN8nController.php'
+      - 'website/app/Services/Cloud/ManagedN8nSeo.php'
       - 'website/app/Models/CloudLocation.php'
       - 'website/app/Models/CloudPlan.php'
       - 'website/app/Services/Customer/IranSalesVisibility.php'
@@ -33,6 +35,9 @@ on:
       - 'website/resources/views/pages/home.blade.php'
       - 'website/resources/views/pages/content.blade.php'
       - 'website/resources/views/pages/vps-hourly.blade.php'
+      - 'website/resources/views/pages/n8n.blade.php'
+      - 'website/resources/views/partials/n8n-*.blade.php'
+      - 'website/resources/views/partials/search-growth-guide.blade.php'
       - 'website/resources/views/partials/hourly-*.blade.php'
       - 'website/resources/views/partials/seo-hourly-estimate.blade.php'
       - 'website/resources/views/partials/vps-plan-table.blade.php'
@@ -51,6 +56,7 @@ on:
       - 'website/tests/Feature/InternationalMarketSharedHomeTest.php'
       - 'website/tests/Feature/InternationalPublicParityTest.php'
       - 'website/tests/Feature/InternationalHourlyParityTest.php'
+      - 'website/tests/Feature/InternationalN8nParityTest.php'
       - 'website/tests/Feature/HourlyVpsPageTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
@@ -114,6 +120,8 @@ jobs:
           php -l app/Support/InternationalMarket.php
           php -l app/Support/PublicPageParity.php
           php -l app/Http/Controllers/HourlyVpsController.php
+          php -l app/Http/Controllers/ManagedN8nController.php
+          php -l app/Services/Cloud/ManagedN8nSeo.php
           php -l app/Http/Controllers/InternationalMarketController.php
           php -l routes/international-market.php
           php -l config/international-market.php
@@ -122,7 +130,7 @@ jobs:
           php -l lang/az/international-market.php
           php -l lang/ru/hourly.php
           php -l lang/az/hourly.php
-          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/InternationalHourlyParityTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/InternationalHourlyParityTest.php tests/Feature/InternationalN8nParityTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/ManagedN8nTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -133,7 +141,7 @@ jobs:
           set -euo pipefail
           npm ci --prefix tests/js --ignore-scripts
           node --check public/assets/js/hourly-explorer.js
-          node --test tests/js/hourly-explorer.test.cjs tests/js/vps-catalog.test.cjs
+          node --test tests/js/hourly-explorer.test.cjs tests/js/vps-catalog.test.cjs tests/js/n8n-configurator.test.cjs
           tests/js/node_modules/.bin/playwright install --with-deps chromium
           mkdir -p "$INTERNATIONAL_MARKET_BROWSER_FIXTURES"
           vendor/bin/phpunit tests/Feature/InternationalMarketViewportFixtureTest.php --fail-on-skipped --display-warnings --fail-on-warning --colors=never

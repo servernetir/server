@@ -11,7 +11,8 @@
             $href = $growthEnglish
                 ? \App\Http\Middleware\ConsoleHost::siteUrl(route('en.'.$growthLink['route'], $growthLink['parameters'] ?? [], false))
                 : lroute($growthLink['route'], $growthLink['parameters'] ?? []);
-            $growthLinks[] = ['href' => $href, 'title' => lc($growthLink['title']), 'en_destination' => $growthEnglish];
+            $title = $growthEnglish && $growthLink['route'] === 'gpu' ? __('vps-hourly-public.related_gpu') : lc($growthLink['title']);
+            $growthLinks[] = ['href' => $href, 'title' => $title, 'en_destination' => $growthEnglish];
         }
     }
 @endphp

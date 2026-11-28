@@ -78,7 +78,7 @@
           <label class="n8n-field" for="n8n-label"><span>{{ __('n8n.name') }}</span><input id="n8n-label" name="label" maxlength="32" value="{{ $wizardLabel }}" placeholder="my-n8n" autocomplete="off"><small>{{ __('n8n.name_hint') }}</small></label>
           @if($n8nConsole)<p class="n8n-login-email"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>{{ __('n8n.email') }}<bdi>{{ auth('customer')->user()->email }}</bdi></span></p>@endif
           <p class="n8n-small">{{ __('n8n.tax_notice') }}</p>
-          <button class="n8n-button" type="submit" @disabled(! $n8nEnabled || ! $chosen)>{{ $n8nConsole ? __('n8n.pay') : __('n8n.continue_order') }}</button>
+          <button class="n8n-button" type="submit" @disabled(! $n8nEnabled || ! $chosen)>{{ $n8nConsole ? __('n8n.pay') : __('n8n.continue_order') }}@if($n8nEnglishHandoff ?? false) <small lang="en">(EN)</small>@endif</button>
         </form>
       </section>
     </div>

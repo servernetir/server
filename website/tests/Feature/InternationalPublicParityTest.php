@@ -113,7 +113,7 @@ class InternationalPublicParityTest extends TestCase
             'international-market.enabled_locales' => 'ru,az',
             'international-market.shared_public_pages' => [
                 'ru' => ['about', 'gpu', 'login', 'account', 'admin', 'gpu/order'],
-                'az' => ['speed', 'n8n'],
+                'az' => ['speed', 'ai'],
             ],
         ]);
 
@@ -145,7 +145,7 @@ class InternationalPublicParityTest extends TestCase
         $this->post('/ru/about')->assertStatus(405);
         $this->post('/az/speed')->assertStatus(405);
         $this->get('/ru/gpu')->assertOk()->assertViewIs('pages.international-market');
-        $this->get('/az/cloud/n8n')->assertOk()->assertViewIs('pages.international-market');
+        $this->get('/az/ai')->assertOk()->assertViewIs('pages.international-market');
         $this->assertSame(['fa', 'en', 'tr'], array_keys(AppServiceProvider::LOCALES));
 
         config(['international-market.enabled_locales' => 'az']);

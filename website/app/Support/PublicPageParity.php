@@ -16,17 +16,25 @@ final class PublicPageParity
         'official' => ['path' => '/official-channels', 'content' => 'official-channels'],
     ];
 
-    private const PRODUCTS = ['hourly' => 'vps.hourly'];
+    private const PRODUCTS = ['hourly' => 'vps.hourly', 'n8n' => 'cloud.location'];
 
     public static function existingRoute(string $page): string
     {
         return self::PRODUCTS[$page] ?? $page;
     }
 
-    public static function fromExistingRoute(string $route): ?string
+    public static function existingParameters(string $page): array
     {
-        return isset(self::INFORMATION_PAGES[$route]) ? $route
-            : (array_search($route, self::PRODUCTS, true) ?: null);
+        return $page === 'n8n' ? ['location' => 'n8n'] : [];
+    }
+
+    public static function fromExistingRoute(string $route, array $params = []): ?string
+    {
+        if (isset(self::INFORMATION_PAGES[$route]) || $route === 'vps.hourly') {
+            return $route === 'vps.hourly' ? 'hourly' : $route;
+        }
+
+        return $route === 'cloud.location' && ($params['location'] ?? null) === 'n8n' ? 'n8n' : null;
     }
 
     public static function currentPage(): ?string
@@ -47,7 +55,7 @@ final class PublicPageParity
         }
         foreach (array_reverse(array_values(AppServiceProvider::LOCALES)) as $prefix) {
             if (str_starts_with($name, $prefix)) {
-                return self::fromExistingRoute(substr($name, strlen($prefix)));
+                return self::fromExistingRoute(substr($name, strlen($prefix)), request()->route()?->parameters() ?? []);
             }
         }
 
@@ -65,6 +73,9 @@ final class PublicPageParity
 
         if ($page === 'hourly') {
             return self::hourlyReady($locale);
+        }
+        if ($page === 'n8n') {
+            return self::n8nReady($locale);
         }
 
         // Keep the existing English source structure; a partial copy must not
@@ -108,22 +119,44 @@ final class PublicPageParity
         foreach (['hourly', 'vps-catalog', 'vps-plan-labels'] as $group) {
             $source = Lang::get($group, [], 'en', fallback: false);
             $copy = Lang::get($group, [], $locale, fallback: false);
-            if (! is_array($source) || $source === [] || ! is_array($copy)) {
+            if (! self::matchesDictionary($source, $copy)) {
                 return false;
-            }
-            $local = Arr::dot($copy);
-            foreach (Arr::dot($source) as $key => $value) {
-                if (is_string($value) ? ! is_string($local[$key] ?? null) || trim($local[$key]) === ''
-                    : ($local[$key] ?? null) !== $value) {
-                    return false;
-                }
             }
         }
 
         foreach (['ui.hv_h1', 'ui.hv_faq5_a_nop', 'ui.hp_guides_title', 'ui.choice_country_hourly',
-            'vps-guide.country_link', 'vps-hourly-public.related_heading', 'vps-hourly-public.console_handoff'] as $key) {
+            'vps-guide.country_link', 'vps-hourly-public.related_heading', 'vps-hourly-public.related_gpu',
+            'vps-hourly-public.console_handoff'] as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);
             if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function n8nReady(string $locale): bool
+    {
+        $legacyCopy = (require resource_path('content/n8n-seo.php'))['en'];
+        return self::matchesDictionary(Lang::get('n8n', [], 'en', fallback: false), Lang::get('n8n', [], $locale, fallback: false))
+            && self::matchesDictionary($legacyCopy, Lang::get('managed-n8n', [], $locale, fallback: false))
+            && self::matchesDictionary(Lang::get('search-growth.n8n', [], 'en', fallback: false), Lang::get('search-growth.n8n', [], $locale, fallback: false));
+    }
+
+    private static function matchesDictionary(mixed $source, mixed $copy): bool
+    {
+        if (! is_array($source) || $source === [] || ! is_array($copy)) {
+            return false;
+        }
+        $local = Arr::dot($copy);
+        foreach (Arr::dot($source) as $key => $value) {
+            if (is_string($value) ? ! is_string($local[$key] ?? null) || trim($local[$key]) === ''
+                : ($local[$key] ?? null) !== $value) {
+                return false;
+            }
+            // Route and fragment contracts in practical guides are not prose.
+            if (preg_match('~(?:^|\.)(?:route|slug|fragment)$~D', $key) && $local[$key] !== $value) {
                 return false;
             }
         }
@@ -183,7 +216,7 @@ final class PublicPageParity
         $urls = [];
         if ($market !== []) {
             foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
-                $urls[$locale] = ConsoleHost::siteUrl(route($prefix.self::existingRoute($page), [], false));
+                $urls[$locale] = ConsoleHost::siteUrl(route($prefix.self::existingRoute($page), self::existingParameters($page), false));
             }
         }
         $request->attributes->set($key, $urls + $market);

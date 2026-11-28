@@ -338,9 +338,13 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if (! isset($cache[$cacheKey])) {
-                $baseRoute = $sharedPublicLocale !== null
-                    ? PublicPageParity::existingRoute(substr($routeName, strlen(InternationalMarket::routeNamePrefix($sharedPublicLocale))))
-                    : preg_replace('/^(en|tr)\./', '', $routeName);
+                if ($sharedPublicLocale !== null) {
+                    $basePage = substr($routeName, strlen(InternationalMarket::routeNamePrefix($sharedPublicLocale)));
+                    $baseRoute = PublicPageParity::existingRoute($basePage);
+                    $params = PublicPageParity::existingParameters($basePage) + $params;
+                } else {
+                    $baseRoute = preg_replace('/^(en|tr)\./', '', $routeName);
+                }
 
                 // برخی روت‌ها (مثل پنل ادمین) نسخه‌ی زبانی ندارند؛ در آن صورت به خانه fallback می‌شود
                 $localeUrls = [];
