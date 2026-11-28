@@ -25,7 +25,9 @@ class ReleaseError(RuntimeError):
 LIMIT = 2_097_152
 JOURNAL = 'source-transaction.json'
 JOURNAL_LIMIT = 32_768
-DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+DIRECTORY_FLAGS = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+DIRECTORY = os.O_RDONLY | DIRECTORY_FLAGS
+TRAVERSE_DIRECTORY = os.O_PATH | DIRECTORY_FLAGS
 FILE_READ = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 HASH = re.compile(r'[a-f0-9]{64}\Z')
 SEGMENT = re.compile(r'[A-Za-z0-9._-]{1,120}\Z')
@@ -58,11 +60,18 @@ def _root(path):
     if not path.is_absolute() or path.anchor != '/' or path == Path('/') or '..' in path.parts:
         raise ReleaseError('invalid_release_root')
     with ExitStack() as stack:
-        fd = os.open('/', DIRECTORY)
+        # System ancestors (notably cPanel's /home) can permit pathname
+        # search without listing. Use non-readable dirfds only above our
+        # owned root; open the root and all operational directories normally.
+        fd = os.open('/', TRAVERSE_DIRECTORY)
         stack.callback(os.close, fd)
-        for segment in path.parts[1:]:
-            fd = os.open(segment, DIRECTORY, dir_fd=fd)
+        for segment in path.parts[1:-1]:
+            fd = os.open(segment, TRAVERSE_DIRECTORY, dir_fd=fd)
             stack.callback(os.close, fd)
+            if not stat.S_ISDIR(os.fstat(fd).st_mode):
+                raise ReleaseError('unsafe_release_ancestor')
+        fd = os.open(path.name, DIRECTORY, dir_fd=fd)
+        stack.callback(os.close, fd)
         _owned_directory(fd)
         yield fd
 
