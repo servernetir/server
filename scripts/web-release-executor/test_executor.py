@@ -28,7 +28,10 @@ class WebReleaseTransactionTest(unittest.TestCase):
     def setUp(self):
         fixture = TemporaryDirectory(prefix='servernet-web-release-test-')
         self.addCleanup(fixture.cleanup)
-        self.home = Path(fixture.name).resolve()
+        self.ancestor = Path(fixture.name).resolve() / 'home'
+        self.ancestor.mkdir(mode=0o700)
+        self.home = self.ancestor / 'site-account'
+        self.home.mkdir(mode=0o700)
         self.state = self.home / 'deploy-backups' / 'web-release-executor' / 'fixture-release'
         (self.home / 'deploy-backups').mkdir(mode=0o700)
         self.state.parent.mkdir(mode=0o700)
@@ -222,6 +225,44 @@ class WebReleaseTransactionTest(unittest.TestCase):
         self.assertIsNone(read_relative(self.home, self.ASSET, missing=True))
         with self.assertRaises(ReleaseError):
             read_relative(self.home, self.ASSET)
+
+    @unittest.skipIf(os.geteuid() == 0, 'root cannot reproduce a search-only directory')
+    def test_search_only_absolute_ancestor_still_allows_owned_release_and_rollback(self):
+        # Model cPanel's /home: the account can traverse it, not list it.
+        self.ancestor.chmod(0o100)
+        try:
+            with self.assertRaises(PermissionError):
+                os.listdir(self.ancestor)
+            self.assertEqual(read_relative(self.home, self.VIEW), (self.OLD_VIEW, 0o640))
+            self.apply()
+            self.assert_postimages()
+            self.recover()
+            self.assert_preimages()
+            self.assertEqual(stat.S_IMODE(self.ancestor.stat().st_mode), 0o100)
+            with self.assertRaises(PermissionError):
+                os.listdir(self.ancestor)
+        finally:
+            self.ancestor.chmod(0o700)
+
+    @unittest.skipIf(os.geteuid() == 0, 'root cannot reproduce denied path search')
+    def test_absolute_ancestor_without_search_permission_is_rejected(self):
+        self.ancestor.chmod(0o400)
+        try:
+            with self.assertRaises(ReleaseError):
+                read_relative(self.home, self.VIEW)
+            with self.assertRaises(ReleaseError):
+                self.apply()
+        finally:
+            self.ancestor.chmod(0o700)
+        self.assert_preimages()
+
+    def test_absolute_ancestor_symlink_is_still_rejected(self):
+        alias = self.ancestor.parent / 'alias'
+        alias.symlink_to(self.ancestor, target_is_directory=True)
+        with self.assertRaises(ReleaseError):
+            read_relative(alias / self.home.name, self.VIEW)
+        with self.assertRaises(ReleaseError), shared_locks(alias / self.home.name):
+            self.fail('absolute ancestor symlink was followed')
 
     def test_interrupted_install_is_recoverable_but_never_replayed(self):
         # Simulate process death after setting the postimages but before the
