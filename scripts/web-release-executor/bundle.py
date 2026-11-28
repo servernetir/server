@@ -12,15 +12,29 @@ from transaction import ReleaseError, read_relative
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
+INTEGRATION_RELEASE = 'international-market-shared-site-20261128'
 PROFILE_NAMES = {
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
+    INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
     'app/Services/Cloud/InternalColdCheckpoint.php',
     'config/internal_checkpoint.php',
     'app/Console/Commands/InternalColdCheckpointCommand.php',
+)
+INTEGRATION_PATHS = (
+    ('resources/views/partials/language-switcher.blade.php', 'add'),
+    ('resources/views/partials/public-market-header.blade.php', 'add'),
+    ('resources/views/partials/public-market-footer.blade.php', 'add'),
+    ('public/assets/css/international-market-shared.css', 'add'),
+    ('app/Support/InternationalMarket.php', 'replace'),
+    ('config/pagecache.php', 'replace'),
+    ('resources/views/partials/header.blade.php', 'overlay'),
+    ('resources/views/layouts/site.blade.php', 'overlay'),
+    ('routes/international-market.php', 'replace'),
+    ('resources/views/pages/international-market.blade.php', 'replace'),
 )
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
@@ -60,12 +74,49 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == INTEGRATION_RELEASE:
+        validate_integration_profile(enrolled)
     return enrolled
+
+
+def integration_destination(path):
+    # The public CSS is served by cPanel, not by Laravel's private app tree.
+    if path == 'public/assets/css/international-market-shared.css':
+        return 'public_html/'+path.removeprefix('public/')
+    return 'servernet_app/'+path
+
+
+def validate_integration_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] == INTEGRATION_RELEASE
+            and enrolled['repository'] == 'servernetir/server', 'invalid_integration_profile')
+    for key, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                      ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[key], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[key]), 'invalid_integration_pin')
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(INTEGRATION_PATHS), 'unexpected_integration_scope')
+    for pinned, (path, _) in zip(pins, INTEGRATION_PATHS, strict=True):
+        require(isinstance(pinned, dict) and set(pinned) == {'source', 'destination', 'sha256'}
+                and pinned['source'] == 'website/'+path
+                and pinned['destination'] == integration_destination(path)
+                and isinstance(pinned['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pinned['sha256']),
+                'unexpected_integration_pin')
 
 
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == INTEGRATION_RELEASE:
+        validate_integration_profile(enrolled)
+        require(len(rows) == len(INTEGRATION_PATHS), 'unexpected_integration_scope')
+        for row, (path, operation) in zip(rows, INTEGRATION_PATHS, strict=True):
+            require(isinstance(row, dict) and row.get('source') == 'website/'+path
+                    and row.get('destination') == integration_destination(path)
+                    and row.get('operation') == operation, 'unexpected_integration_scope')
+        return
     expected_count = 14 if release == RELEASE else len(RELAY_PATHS)
     require(len(rows) == len(enrolled['git_blobs']) == expected_count, 'unexpected_scope')
     require(all(isinstance(row, dict) for row in rows), 'unexpected_row')
@@ -82,7 +133,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
     require(manifest_raw == canonical(manifest), 'manifest_encoding_mismatch')
-    require(set(manifest) == {'schema', 'release', 'git_source_commit', 'deployment_authorized', 'files'}
+    require(isinstance(manifest, dict)
+            and set(manifest) == {'schema', 'release', 'git_source_commit', 'deployment_authorized', 'files'}
             and manifest['schema'] == 'servernet-web-release/v1'
             and manifest['release'] == enrolled['release']
             and manifest['git_source_commit'] == enrolled['git_source_commit']
@@ -91,17 +143,29 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     validate_scope(rows, enrolled)
     if enrolled['release'] == RELAY_RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'relay_overlays_not_allowed')
+    if enrolled['release'] == INTEGRATION_RELEASE:
+        require(isinstance(overlays, dict), 'invalid_integration_overlay')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
         require(set(row) == {'source', 'destination', 'operation', 'before', 'after'}
                 and row['source'] == pinned['source'] and row['destination'] == pinned['destination']
-                and re.fullmatch('[0-9a-f]{64}', row['after']) and row['after'] != row['before'], 'unexpected_row')
+                and isinstance(row['after'], str) and re.fullmatch('[0-9a-f]{64}', row['after'])
+                and row['after'] != row['before'], 'unexpected_row')
         op = row['operation']
         require(op in ('add', 'replace', 'overlay') and ((op == 'add' and row['before'] is None)
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
+            if enrolled['release'] == INTEGRATION_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 64,
+                        'invalid_integration_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_integration_overlay')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')

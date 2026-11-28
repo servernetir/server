@@ -6,7 +6,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from bundle import HERE, MAX_BLOB, MAX_JSON, PROFILE_NAMES, RELEASE, RELAY_RELEASE, canonical, profile, require, sha, validate_metadata
+from bundle import (HERE, INTEGRATION_RELEASE, MAX_BLOB, MAX_JSON, PROFILE_NAMES, RELEASE, RELAY_RELEASE,
+                    canonical, profile, require, sha, validate_integration_profile, validate_metadata)
 
 
 def git(repo, *args):
@@ -25,6 +26,15 @@ def blob(repo, commit, path, limit):
     return data
 
 
+def integration_blob(repo, commit, path, limit):
+    # A Git symlink also has type "blob". Take only regular, non-executable
+    # enrolled objects for this source-only package.
+    listing = git(repo, 'ls-tree', '-z', commit, '--', path)
+    mode, _, name = listing.partition(b'\t')
+    require(mode.startswith(b'100644 blob ') and name == path.encode()+b'\0', 'not_a_regular_git_file')
+    return blob(repo, commit, path, limit)
+
+
 def put(path, value):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, 'wb') as handle:
@@ -32,16 +42,23 @@ def put(path, value):
 
 
 def assemble(repo, output, enrolled):
+    release = enrolled['release']
+    if release == INTEGRATION_RELEASE:
+        validate_integration_profile(enrolled)
+    read_blob = integration_blob if release == INTEGRATION_RELEASE else blob
     for key in ('manifest_commit', 'git_source_commit'):
         git(repo, 'merge-base', '--is-ancestor', enrolled[key], 'refs/remotes/origin/develop')
-    commit, release = enrolled['manifest_commit'], enrolled['release']
-    manifest = blob(repo, commit, f'scripts/releases/{release}/manifest.json', MAX_JSON)
-    overlays = (canonical({}) if release == RELAY_RELEASE else
-                blob(repo, commit, f'scripts/{release}/reconciliation-overlays.json', MAX_JSON))
+    commit = enrolled['manifest_commit']
+    manifest = read_blob(repo, commit, f'scripts/releases/{release}/manifest.json', MAX_JSON)
+    if release == RELAY_RELEASE:
+        overlays = canonical({})
+    else:
+        folder = f'scripts/releases/{release}' if release == INTEGRATION_RELEASE else f'scripts/{release}'
+        overlays = read_blob(repo, commit, f'{folder}/reconciliation-overlays.json', MAX_JSON)
     validate_metadata(manifest, overlays, enrolled)
     blobs = []
     for pinned in enrolled['git_blobs']:
-        data = blob(repo, enrolled['git_source_commit'], pinned['source'], MAX_BLOB)
+        data = read_blob(repo, enrolled['git_source_commit'], pinned['source'], MAX_BLOB)
         require(sha(data) == pinned['sha256'], 'git_blob_digest_mismatch')
         blobs.append(data)
     # Entire immutable input is verified before creating a capsule.
