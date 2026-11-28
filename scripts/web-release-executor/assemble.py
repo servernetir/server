@@ -6,7 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from bundle import HERE, MAX_BLOB, MAX_JSON, profile, require, sha, validate_metadata
+from bundle import HERE, MAX_BLOB, MAX_JSON, PROFILE_NAMES, RELEASE, RELAY_RELEASE, canonical, profile, require, sha, validate_metadata
 
 
 def git(repo, *args):
@@ -36,7 +36,8 @@ def assemble(repo, output, enrolled):
         git(repo, 'merge-base', '--is-ancestor', enrolled[key], 'refs/remotes/origin/develop')
     commit, release = enrolled['manifest_commit'], enrolled['release']
     manifest = blob(repo, commit, f'scripts/releases/{release}/manifest.json', MAX_JSON)
-    overlays = blob(repo, commit, f'scripts/{release}/reconciliation-overlays.json', MAX_JSON)
+    overlays = (canonical({}) if release == RELAY_RELEASE else
+                blob(repo, commit, f'scripts/{release}/reconciliation-overlays.json', MAX_JSON))
     validate_metadata(manifest, overlays, enrolled)
     blobs = []
     for pinned in enrolled['git_blobs']:
@@ -57,7 +58,8 @@ def assemble(repo, output, enrolled):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='New absolute destination in a private development workspace')
+    parser.add_argument('--release', choices=PROFILE_NAMES, default=RELEASE)
     args = parser.parse_args()
     require(args.output.is_absolute() and '..' not in args.output.parts, 'invalid_output_path')
-    count = assemble(HERE.parents[1], args.output, profile())
+    count = assemble(HERE.parents[1], args.output, profile(args.release))
     print(f'capsule_complete: {count} verified Git blobs; no runtime deployment')

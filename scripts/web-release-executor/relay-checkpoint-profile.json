@@ -1,0 +1,30 @@
+{
+  "release": "relay-checkpoint-20261128",
+  "repository": "servernetir/server",
+  "manifest_commit": "c0d1e5c12fdda1e2c786a2b23fad33ebd9172761",
+  "git_source_commit": "c795c3efc42f2fcad97dde8a7783c48738c7aee3",
+  "manifest_sha256": "558b0dd1218396f3c4b91bdf24ad054831b7f7df9379a9665d58f7abac46043d",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/HetznerInternalCheckpointClient.php",
+      "destination": "servernet_app/app/Services/Cloud/HetznerInternalCheckpointClient.php",
+      "sha256": "e4839c4e61e3196391bd11b4da678977dbfe7d0520a2084439812ec34adca7f8"
+    },
+    {
+      "source": "website/app/Services/Cloud/InternalColdCheckpoint.php",
+      "destination": "servernet_app/app/Services/Cloud/InternalColdCheckpoint.php",
+      "sha256": "763bc69724657e4def8d672cc3e97b481f4c0f748175e6b2142cd7f5f58f1fc1"
+    },
+    {
+      "source": "website/config/internal_checkpoint.php",
+      "destination": "servernet_app/config/internal_checkpoint.php",
+      "sha256": "c5a56116278a673d9350366adceb756139d9727106765fdbee4966db4b4bae28"
+    },
+    {
+      "source": "website/app/Console/Commands/InternalColdCheckpointCommand.php",
+      "destination": "servernet_app/app/Console/Commands/InternalColdCheckpointCommand.php",
+      "sha256": "a7594c4a7de6d2caeb5bbb1b4dfb9cfb3a54b542c1a591f3ce6814219efdd86a"
+    }
+  ]
+}
