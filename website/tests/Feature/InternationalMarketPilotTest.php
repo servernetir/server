@@ -70,7 +70,7 @@ class InternationalMarketPilotTest extends TestCase
                 $this->assertSame(1, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-footer ")]')->length);
                 $this->assertSame(1, $xpath->query('//a[@class="skip-link" and @href="#main"]')->length);
                 $this->assertSame(1, $xpath->query('//head/link[@rel="stylesheet" and (contains(@href, "/assets/css/site.css") or contains(@href, "/assets/css/site.min.css"))]')->length);
-                $this->assertSame(1, $xpath->query('//head/link[@rel="stylesheet" and contains(@href, "/assets/css/international-market.css")]')->length);
+                $this->assertSame(1, $xpath->query('//head/link[@rel="stylesheet" and contains(@href, "/assets/css/international-market-shared.css")]')->length);
                 $this->assertSame(1, $xpath->query('//script[contains(@src, "/assets/js/site.js")]')->length);
 
                 $this->assertSame(1, $xpath->query('//head/link[@rel="canonical"]')->length);

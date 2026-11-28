@@ -22,9 +22,17 @@ on:
       - 'website/resources/views/partials/public-market-header.blade.php'
       - 'website/resources/views/partials/public-market-footer.blade.php'
       - 'website/public/assets/css/international-market.css'
+      - 'website/public/assets/css/international-market-shared.css'
+      - 'website/public/assets/css/site.css'
+      - 'website/public/assets/css/site.min.css'
+      - 'website/public/assets/js/site.js'
       - 'website/tests/Feature/InternationalMarketPilotTest.php'
+      - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
       - 'website/tests/Feature/ForeignLocalePriceGuardTest.php'
+      - 'website/tests/js/international-market-viewport.test.cjs'
+      - 'website/tests/js/package.json'
+      - 'website/tests/js/package-lock.json'
       - '.github/workflows/international-market-pilot.yml'
 
 permissions:
@@ -84,3 +92,16 @@ jobs:
           php -l lang/ru/international-market.php
           php -l lang/az/international-market.php
           vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check all 12 real Blade renders in mobile and desktop Chromium
+        env:
+          INTERNATIONAL_MARKET_BROWSER_FIXTURES: ${{ runner.temp }}/international-market-browser-fixtures
+        run: |
+          set -euo pipefail
+          npm ci --prefix tests/js --ignore-scripts
+          tests/js/node_modules/.bin/playwright install --with-deps chromium
+          mkdir -p "$INTERNATIONAL_MARKET_BROWSER_FIXTURES"
+          vendor/bin/phpunit tests/Feature/InternationalMarketViewportFixtureTest.php --fail-on-skipped --display-warnings --fail-on-warning --colors=never
+          node --test tests/js/international-market-viewport.test.cjs

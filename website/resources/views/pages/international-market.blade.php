@@ -20,7 +20,7 @@
 @section('canonical', $marketCanonical)
 
 @push('head')
-    <link rel="stylesheet" href="{{ asset_ver('assets/css/international-market.css') }}">
+    <link rel="stylesheet" href="{{ asset_ver('assets/css/international-market-shared.css') }}">
     <script type="application/ld+json">{!! schema_ld($schema, 'WebPage') !!}</script>
 @endpush
 

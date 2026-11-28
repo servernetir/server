@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 // controller checks publication at request time even with cached routes.
 foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
     Route::prefix($marketLocale)
-        ->name(InternationalMarket::routeNamePrefix($marketLocale))
+        ->name('international.'.$marketLocale.'.')
         ->middleware('locale:'.$marketLocale)
         ->group(function () use ($marketLocale): void {
             foreach (InternationalMarket::PAGES as $marketPage => $definition) {
