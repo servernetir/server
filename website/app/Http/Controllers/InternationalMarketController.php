@@ -17,15 +17,21 @@ final class InternationalMarketController extends Controller
         $definition = InternationalMarket::PAGES[$marketPage];
         $canonical = InternationalMarket::url($marketLocale, $marketPage);
 
-        return view('pages.international-market', [
+        $market = [
             'marketLocale' => $marketLocale,
             'marketPage' => $marketPage,
             'marketLanguage' => InternationalMarket::LANGUAGES[$marketLocale],
             'marketContent' => $content,
             'marketCanonical' => $canonical,
-            'marketAlternates' => InternationalMarket::alternateUrls($marketPage),
+            'marketAlternates' => InternationalMarket::alternateUrls($marketPage, $marketLocale),
             'marketCatalogUrl' => ConsoleHost::siteUrl(route($definition['catalog'], $definition['params'], false)),
             'marketLoginUrl' => ConsoleHost::panelUrl(route('en.login', [], false)),
-        ]);
+        ];
+
+        if ($marketPage === 'home' && InternationalMarket::currentSharedHomeLocale() === $marketLocale) {
+            return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
+        }
+
+        return view('pages.international-market', $market);
     }
 }

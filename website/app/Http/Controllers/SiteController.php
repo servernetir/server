@@ -7,6 +7,7 @@ use App\Services\CatalogPricing;
 use App\Services\Domain\DomainSearch;
 use App\Services\Domain\TldPriceBook;
 use App\Services\Shop\PartFinder;
+use App\Support\InternationalMarket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -15,6 +16,7 @@ class SiteController extends Controller
 {
     public function home(): View
     {
+        $marketLocale = InternationalMarket::currentSharedHomeLocale();
         $tlds = $this->tlds();
         $offers = \Illuminate\Support\Facades\Schema::hasTable('cloud_plans')
             ? CloudPlan::offers()->values() : collect();
@@ -61,6 +63,10 @@ class SiteController extends Controller
                 $products[$index]['link'] = $index === 3 ? ['catalog', ['category' => 'dedicated', 'slug' => 'germany']] : ['cloud.index', []];
                 $products[$index]['en']['d'] = $index === 3 ? 'Bare-metal servers in available international locations.' : 'Virtual servers in available international locations with monthly or hourly billing.';
                 $products[$index]['tr']['d'] = $index === 3 ? 'Mevcut uluslararası konumlarda fiziksel sunucular.' : 'Mevcut uluslararası konumlarda aylık veya saatlik sanal sunucular.';
+                if ($marketLocale !== null && isset($product[$marketLocale]['t'])) {
+                    $products[$index][$marketLocale]['d'] = __($index === 3
+                        ? 'home_discovery.restricted_metal_description' : 'home_discovery.restricted_vps_description');
+                }
             }
         }
 
