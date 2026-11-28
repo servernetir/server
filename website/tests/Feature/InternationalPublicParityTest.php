@@ -133,8 +133,13 @@ class InternationalPublicParityTest extends TestCase
             $guide = $this->get($this->path($locale, 'vps/hourly'))->assertOk()->assertViewIs('pages.international-market')->getContent();
             $this->assertEquals($this->pageUrls('vps/hourly', ['ru', 'az']), $this->alternates($this->document($guide)));
             foreach (['account', 'login', 'register', 'admin', 'gpu/order'] as $slug) {
-                $this->get($this->path($locale, $slug))->assertNotFound();
-                $this->post($this->path($locale, $slug))->assertNotFound();
+                $path = $this->path($locale, $slug);
+                $this->get($path)->assertNotFound();
+                // The existing catch-all GET returns 404 inside its handler,
+                // while Laravel may reject POST at method matching with 405.
+                $blocked = $this->post($path);
+                $this->assertContains($blocked->getStatusCode(), [404, 405], $path);
+                $this->assertDoesNotMatchRegularExpression('/\bPOST\b/i', (string) $blocked->headers->get('Allow'), $path);
             }
         }
         $this->post('/ru/about')->assertStatus(405);
