@@ -24,7 +24,7 @@ return [
     'hourly' => [
         ['post' => 'how-to-choose-a-vps'],
         ['post' => 'hourly-vs-monthly-billing'],
-        ['route' => 'gpu', 'title' => ['fa' => 'اجاره GPU برای پردازش گرافیکی و مدل', 'en' => 'GPU rental for graphics and model workloads', 'tr' => 'Grafik ve model işleri için GPU kiralama']],
+        ['route' => 'gpu', 'title' => ['fa' => 'اجاره GPU برای پردازش گرافیکی و مدل', 'en' => 'GPU rental for graphics and model workloads', 'tr' => 'Grafik ve model işleri için GPU kiralama', 'ru' => 'Аренда GPU для графики и работы с моделями', 'az' => 'Qrafika və modellərlə iş üçün GPU icarəsi']],
     ],
     'article-php-version-upgrade-guide' => [
         ['route' => 'hosting', 'parameters' => ['slug' => 'linux'], 'title' => ['fa' => 'مقایسه محیط هاست لینوکس برای PHP', 'en' => 'Compare Linux hosting environments for PHP', 'tr' => 'PHP için Linux hosting ortamlarını karşılaştırın']],

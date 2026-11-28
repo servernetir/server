@@ -257,8 +257,7 @@ class CloudLocation extends Model
             return $manual;
         }
 
-        $country = self::COUNTRIES[strtoupper((string) $this->country)][$locale]
-            ?? strtoupper((string) $this->country);
+        $country = $this->countryLabel($locale);
 
         $city = $this->cityLabel($locale);
 
@@ -380,9 +379,20 @@ class CloudLocation extends Model
     public function countryLabel(?string $locale = null): string
     {
         $locale = $locale ?: app()->getLocale();
+        $iso = strtoupper((string) $this->country);
 
-        return self::COUNTRIES[strtoupper((string) $this->country)][$locale]
-            ?? strtoupper((string) $this->country);
+        if (in_array($locale, ['ru', 'az'], true) && isset(self::COUNTRIES[$iso])) {
+            if (preg_match('/^[A-Z]{2}$/D', $iso) && class_exists(\Locale::class)) {
+                $display = \Locale::getDisplayRegion('en_'.$iso, $locale);
+                if (is_string($display) && $display !== '' && $display !== $iso) {
+                    return $display;
+                }
+            }
+
+            return self::COUNTRIES[$iso]['en'] ?? $iso;
+        }
+
+        return self::COUNTRIES[$iso][$locale] ?? $iso;
     }
 
     public function plans()

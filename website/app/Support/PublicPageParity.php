@@ -2,18 +2,32 @@
 
 namespace App\Support;
 
-use App\Providers\AppServiceProvider;
 use App\Http\Middleware\ConsoleHost;
+use App\Providers\AppServiceProvider;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
 
-/** Shared information pages, not a registration path for console or mutating routes. */
-final class PublicInformationParity
+/** Exact public-page counterparts, never a registration path for console or mutating routes. */
+final class PublicPageParity
 {
-    public const PAGES = [
+    public const INFORMATION_PAGES = [
         'about' => ['path' => '/about', 'content' => 'about'],
         'speed' => ['path' => '/speed', 'content' => 'speed'],
         'official' => ['path' => '/official-channels', 'content' => 'official-channels'],
     ];
+
+    private const PRODUCTS = ['hourly' => 'vps.hourly'];
+
+    public static function existingRoute(string $page): string
+    {
+        return self::PRODUCTS[$page] ?? $page;
+    }
+
+    public static function fromExistingRoute(string $route): ?string
+    {
+        return isset(self::INFORMATION_PAGES[$route]) ? $route
+            : (array_search($route, self::PRODUCTS, true) ?: null);
+    }
 
     public static function currentPage(): ?string
     {
@@ -23,13 +37,17 @@ final class PublicInformationParity
             return null;
         }
 
-        $prefixes = [...array_values(AppServiceProvider::LOCALES), ...array_map(InternationalMarket::routeNamePrefix(...), InternationalMarket::PILOT_LOCALES)];
-        foreach ($prefixes as $prefix) {
+        foreach (InternationalMarket::PILOT_LOCALES as $locale) {
+            $prefix = InternationalMarket::routeNamePrefix($locale);
             if (str_starts_with($name, $prefix)) {
                 $page = substr($name, strlen($prefix));
-                if (isset(self::PAGES[$page])) {
-                    return $page;
-                }
+
+                return isset(self::INFORMATION_PAGES[$page]) || isset(self::PRODUCTS[$page]) ? $page : null;
+            }
+        }
+        foreach (array_reverse(array_values(AppServiceProvider::LOCALES)) as $prefix) {
+            if (str_starts_with($name, $prefix)) {
+                return self::fromExistingRoute(substr($name, strlen($prefix)));
             }
         }
 
@@ -38,15 +56,20 @@ final class PublicInformationParity
 
     public static function isReady(string $locale, string $page): bool
     {
-        if (! isset(self::PAGES[$page]) || ! in_array($locale, InternationalMarket::PILOT_LOCALES, true)
+        if ((! isset(self::INFORMATION_PAGES[$page]) && ! isset(self::PRODUCTS[$page]))
+            || ! in_array($locale, InternationalMarket::PILOT_LOCALES, true)
             || ! in_array($page, (array) config('international-market.shared_public_pages.'.$locale, []), true)
             || ! InternationalMarket::isSharedHomeLocale($locale)) {
             return false;
         }
 
+        if ($page === 'hourly') {
+            return self::hourlyReady($locale);
+        }
+
         // Keep the existing English source structure; a partial copy must not
         // become an alternate, link or sitemap entry that silently falls back.
-        $content = (array) config('pages.'.self::PAGES[$page]['content'], []);
+        $content = (array) config('pages.'.self::INFORMATION_PAGES[$page]['content'], []);
         if (! self::hasLocalizedRow($content, $locale)) {
             return false;
         }
@@ -71,6 +94,34 @@ final class PublicInformationParity
             : ['public-information.questions_contact']));
 
         foreach ($strings as $key) {
+            $value = Lang::get($key, [], $locale, fallback: false);
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function hourlyReady(string $locale): bool
+    {
+        foreach (['hourly', 'vps-catalog', 'vps-plan-labels'] as $group) {
+            $source = Lang::get($group, [], 'en', fallback: false);
+            $copy = Lang::get($group, [], $locale, fallback: false);
+            if (! is_array($source) || $source === [] || ! is_array($copy)) {
+                return false;
+            }
+            $local = Arr::dot($copy);
+            foreach (Arr::dot($source) as $key => $value) {
+                if (is_string($value) ? ! is_string($local[$key] ?? null) || trim($local[$key]) === ''
+                    : ($local[$key] ?? null) !== $value) {
+                    return false;
+                }
+            }
+        }
+
+        foreach (['ui.hv_h1', 'ui.hv_faq5_a_nop', 'ui.hp_guides_title', 'ui.choice_country_hourly',
+            'vps-guide.country_link', 'vps-hourly-public.related_heading', 'vps-hourly-public.console_handoff'] as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);
             if (! is_string($value) || trim($value) === '' || $value === $key) {
                 return false;
@@ -132,7 +183,7 @@ final class PublicInformationParity
         $urls = [];
         if ($market !== []) {
             foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
-                $urls[$locale] = ConsoleHost::siteUrl(route($prefix.$page, [], false));
+                $urls[$locale] = ConsoleHost::siteUrl(route($prefix.self::existingRoute($page), [], false));
             }
         }
         $request->attributes->set($key, $urls + $market);

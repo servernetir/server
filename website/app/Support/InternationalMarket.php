@@ -111,10 +111,10 @@ final class InternationalMarket
         $request = request();
         $key = self::class.'.sharedPublicLocale';
         if (! $request->attributes->has($key)) {
-            $page = PublicInformationParity::currentPage();
+            $page = PublicPageParity::currentPage();
             $request->attributes->set($key, $page !== null
                 && $request->route()?->getName() === self::routeNamePrefix($locale).$page
-                && PublicInformationParity::isReady($locale, $page) ? $locale : false);
+                && PublicPageParity::isReady($locale, $page) ? $locale : false);
         }
 
         return $request->attributes->get($key) === $locale ? $locale : null;
@@ -154,7 +154,7 @@ final class InternationalMarket
         $urls = [];
         foreach (self::publishedLocales() as $locale) {
             // A legacy guide and the full homepage are not equivalent.
-            if ($page === 'home' && self::isSharedHomeLocale($locale)) {
+            if (($page === 'home' && self::isSharedHomeLocale($locale)) || PublicPageParity::isReady($locale, $page)) {
                 continue;
             }
             $urls[$locale] = self::url($locale, $page);
@@ -196,8 +196,9 @@ final class InternationalMarket
         $english = AppServiceProvider::LOCALES['en'].$name;
         if (self::currentSharedPublicLocale() === $locale || self::isSharedHomeLocale($locale)) {
             $query = self::consumePublicParameters(Arr::wrap($parameters), []);
-            if ($query !== null && PublicInformationParity::isReady($locale, $name)) {
-                return PublicInformationParity::url($locale, $name, $query);
+            $page = PublicPageParity::fromExistingRoute($name);
+            if ($query !== null && $page !== null && PublicPageParity::isReady($locale, $page)) {
+                return PublicPageParity::url($locale, $page, $query);
             }
             foreach (self::PAGES as $page => $definition) {
                 $required = $definition['params'];
@@ -246,9 +247,9 @@ final class InternationalMarket
                     return true;
                 }
             }
-            foreach (PublicInformationParity::PAGES as $page => $definition) {
+            foreach (PublicPageParity::INFORMATION_PAGES as $page => $definition) {
                 if (trim($locale.$definition['path'], '/') === trim($path, '/')
-                    && PublicInformationParity::isReady($locale, $page)) {
+                    && PublicPageParity::isReady($locale, $page)) {
                     return true;
                 }
             }
@@ -265,9 +266,9 @@ final class InternationalMarket
             foreach (array_keys(self::PAGES) as $page) {
                 $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
             }
-            foreach (array_keys(PublicInformationParity::PAGES) as $page) {
-                if (PublicInformationParity::isReady($locale, $page)) {
-                    $entries[] = ['loc' => PublicInformationParity::url($locale, $page), 'lastmod' => null];
+            foreach (array_keys(PublicPageParity::INFORMATION_PAGES) as $page) {
+                if (PublicPageParity::isReady($locale, $page)) {
+                    $entries[] = ['loc' => PublicPageParity::url($locale, $page), 'lastmod' => null];
                 }
             }
         }

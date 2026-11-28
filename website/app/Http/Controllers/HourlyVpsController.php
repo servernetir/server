@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Services\Cloud\CloudCountry;
+use App\Services\Customer\IranSalesVisibility;
+use App\Support\InternationalMarket;
+use App\Http\Middleware\ConsoleHost;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
@@ -49,6 +52,7 @@ class HourlyVpsController extends Controller
     {
         $locale = app()->getLocale();
         $isFa = $locale === 'fa';
+        $sharedMarket = InternationalMarket::currentSharedPublicLocale() !== null;
 
         $catalogRows = [];
         $unavailableCountries = [];
@@ -61,7 +65,8 @@ class HourlyVpsController extends Controller
         $irCities = [];      // شهرهای ایران — برای پاسخِ «سرور ساعتی ایران دارید؟»
 
         if (Schema::hasTable('cloud_plans') && Schema::hasTable('cloud_locations')) {
-            $allOffers = CloudPlan::sellable()->orderBy('cost_eur_cents')->get();
+            $allOffers = CloudPlan::sellable()->orderBy('cost_eur_cents')->get()
+                ->filter(fn (CloudPlan $plan) => IranSalesVisibility::allowsCountry($plan->location_code));
             $selection = new \App\Services\Cloud\CloudOfferSelection;
             $offers = $allOffers->filter(fn (CloudPlan $p) => $p->supportsHourly() && ! $p->isMetal())
                 ->groupBy('slug')->map(fn ($rows) => $selection->representative($rows, true))
@@ -71,6 +76,7 @@ class HourlyVpsController extends Controller
                 ->orderBy('sort')
                 ->orderBy('code')
                 ->get()
+                ->filter(fn (CloudLocation $location) => IranSalesVisibility::allowsCountry($location->country))
                 ->keyBy('code');
 
             $cheapestAll = null;
@@ -179,6 +185,20 @@ class HourlyVpsController extends Controller
 
         $countries = array_values($countries);
 
+        $editorial = [];
+        if ($sharedMarket) {
+            // Keep the same editorial slots and article IDs as the English page
+            // until the articles have their own review and localized URLs.
+            try {
+                app()->setLocale('en');
+                $editorial['growthPosts'] = app(\App\Services\BlogRepository::class)->index();
+                $editorial['guidePosts'] = blog_guides(config('blog.product_guides.cloud'), 3, 'en/vps/hourly');
+                $editorial['editorialHandoff'] = true;
+            } finally {
+                app()->setLocale($locale);
+            }
+        }
+
         return view('pages.vps-hourly', [
             'vpsRows' => $catalogRows,
             'costExamples' => $costExamples,
@@ -191,8 +211,9 @@ class HourlyVpsController extends Controller
             'minHours' => CloudPlan::HOURLY_START_MIN_HOURS,
             'irCities' => $irCities,
             'storeUrl' => lroute('account.cloud.store').'?billing_mode=hourly',
-            'cloudUrl' => lroute('cloud.index'),
-        ]);
+            'cloudUrl' => $sharedMarket ? ConsoleHost::siteUrl(route('en.cloud.index', [], false)) : lroute('cloud.index'),
+            'hourlyMarketHandoff' => $sharedMarket,
+        ] + $editorial);
     }
 
     /**

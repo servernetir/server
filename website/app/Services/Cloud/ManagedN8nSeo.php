@@ -2,12 +2,25 @@
 
 namespace App\Services\Cloud;
 
+use App\Support\InternationalMarket;
+use Illuminate\Support\Facades\Lang;
+
 class ManagedN8nSeo
 {
     public function present(array $cards, bool $enabled, array $countries): array
     {
-        $copy = (require resource_path('content/n8n-seo.php'))[app()->getLocale()];
-        $url = lroute('catalog', ['category' => 'cloud', 'slug' => 'n8n']);
+        $locale = app()->getLocale();
+        $isPublicMarket = in_array($locale, InternationalMarket::PILOT_LOCALES, true);
+        $copy = $isPublicMarket
+            ? Lang::get('managed-n8n', [], $locale, fallback: false)
+            : (require resource_path('content/n8n-seo.php'))[$locale];
+        if (! is_array($copy)) {
+            throw new \LogicException('Missing managed n8n public translation');
+        }
+        $url = $isPublicMarket
+            ? InternationalMarket::url($locale, 'n8n')
+            : lroute('catalog', ['category' => 'cloud', 'slug' => 'n8n']);
+        $home = $isPublicMarket ? InternationalMarket::url($locale, 'home') : lroute('home');
         $rates = [];
         foreach ($countries as $country) {
             $card = collect($cards)->where('country', $country)->sortBy('cycles.monthly')->first();
@@ -36,7 +49,7 @@ class ManagedN8nSeo
         $faq = ['mainEntity' => array_map(fn ($item) => ['@'.'type' => 'Question', 'name' => $item['q'],
             'acceptedAnswer' => ['@'.'type' => 'Answer', 'text' => $item['a']]], $copy['faqs'])];
         $crumbs = ['itemListElement' => [
-            ['@'.'type' => 'ListItem', 'position' => 1, 'name' => __('ui.brand'), 'item' => lroute('home')],
+            ['@'.'type' => 'ListItem', 'position' => 1, 'name' => __('ui.brand'), 'item' => $home],
             ['@'.'type' => 'ListItem', 'position' => 2, 'name' => 'n8n', 'item' => $url],
         ]];
         return ['copy' => $copy, 'rates' => $rates, 'service' => $service, 'faq' => $faq, 'crumbs' => $crumbs];

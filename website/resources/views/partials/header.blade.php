@@ -2,7 +2,7 @@
     $loc = app()->getLocale();
     $sharedMarketHome = ($marketFullHome ?? false) || ($marketFullPage ?? false);
     $marketLanguageLinks = \App\Support\InternationalMarket::switcher();
-    $exactInformationLinks = \App\Support\PublicInformationParity::currentEquivalents();
+    $exactInformationLinks = \App\Support\PublicPageParity::currentEquivalents();
     $siteLanguageLinks = $exactInformationLinks ?: (array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks);
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)

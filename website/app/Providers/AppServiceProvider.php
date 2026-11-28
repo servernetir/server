@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\InternationalMarket;
+use App\Support\PublicPageParity;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -338,7 +339,7 @@ class AppServiceProvider extends ServiceProvider
 
             if (! isset($cache[$cacheKey])) {
                 $baseRoute = $sharedPublicLocale !== null
-                    ? substr($routeName, strlen(InternationalMarket::routeNamePrefix($sharedPublicLocale)))
+                    ? PublicPageParity::existingRoute(substr($routeName, strlen(InternationalMarket::routeNamePrefix($sharedPublicLocale))))
                     : preg_replace('/^(en|tr)\./', '', $routeName);
 
                 // برخی روت‌ها (مثل پنل ادمین) نسخه‌ی زبانی ندارند؛ در آن صورت به خانه fallback می‌شود

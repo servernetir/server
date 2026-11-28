@@ -18,6 +18,7 @@
 
 @php
   $hvUx = trans('hourly');
+  $hvMarket = $hourlyMarketHandoff ?? false;
   $hvN = count($countries);
   $hvNLabel = $isFa ? fa_num($hvN) : (string) $hvN;
   $hvHours = $isFa ? fa_num($minHours) : (string) $minHours;
@@ -94,7 +95,7 @@
               'price' => $hvRaw,
               'priceCurrency' => $hvCur,
               'unitCode' => 'HUR',
-              'unitText' => $isFa ? 'ساعت' : 'hour',
+              'unitText' => $hvMarket ? __('vps-hourly-public.hour') : ($isFa ? 'ساعت' : 'hour'),
           ],
           'availability' => 'https://schema.org/InStock',
           'url' => $hvF['buy_url'],
@@ -136,10 +137,10 @@
 {{-- ═══════════ سرتیتر ═══════════ --}}
 <section class="section hv-top">
   <div class="container">
-    <nav class="hv-crumbs" aria-label="breadcrumb">
+    <nav class="hv-crumbs" aria-label="{{ $hvMarket ? __('vps-hourly-public.breadcrumb') : 'breadcrumb' }}">
       <a href="{{ $homeUrl }}">{{ __('ui.brand') }}</a>
       <span aria-hidden="true">/</span>
-      <a href="{{ $cloudUrl }}">{{ __('ui.f_p2') }}</a>
+      <a href="{{ $cloudUrl }}" @if($hvMarket) hreflang="en" @endif>{{ __('ui.f_p2') }}@if($hvMarket) <small lang="en">(EN)</small>@endif</a>
       <span aria-hidden="true">/</span>
       <span>{{ __('ui.hv_badge') }}</span>
     </nav>
@@ -164,9 +165,10 @@
       </div>
 
       <div class="hero-ctas reveal" style="transition-delay:.28s">
-        <a class="btn btn-primary" href="{{ $storeUrl }}" rel="nofollow"><span>{{ __('ui.hv_cta_order') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="{{ $storeUrl }}" rel="nofollow" @if($hvMarket) hreflang="en" @endif><span>{{ __('ui.hv_cta_order') }}@if($hvMarket) <small lang="en">(EN)</small>@endif</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="#hourly-calculator">{{ $hvUx['jump_calc'] }}</a>
       </div>
+      @if($hvMarket)<p>{{ __('vps-hourly-public.console_handoff') }}</p>@endif
     </div>
     @include('partials.atlas-product-stage', ['atlasStage'=>'vps'])
     </div>
@@ -227,7 +229,7 @@
           <dl>
             <div><dt>vCPU</dt><dd dir="ltr">{{ $isFa ? fa_num($f['vcpu']) : $f['vcpu'] }}</dd></div>
             <div><dt>RAM</dt><dd dir="ltr">{{ $f['ram'] }}</dd></div>
-            <div><dt>{{ $f['disk_type'] ?: 'Disk' }}</dt><dd dir="ltr">{{ $f['disk'] }}</dd></div>
+            <div><dt>{{ $f['disk_type'] ?: ($hvMarket ? __('vps-hourly-public.disk') : 'Disk') }}</dt><dd dir="ltr">{{ $f['disk'] }}</dd></div>
             <div><dt>{{ __('ui.traffic') }}</dt><dd dir="ltr">{{ $f['traffic'] }}</dd></div>
           </dl>
           <div class="hv-card-price">
@@ -281,7 +283,7 @@
                 <td class="hv-td-p" data-label="{{ __('ui.hv_th_hourly') }}"><b>{{ $c['hourly'] }}</b> <small>{{ __('ui.hv_per_hour') }}</small></td>
                 <td data-label="{{ __('ui.hv_th_monthly') }}">{{ $c['monthly'] }}</td>
                 <td data-label="{{ __('ui.hv_th_plans') }}">{{ $isFa ? fa_num($c['plans']) : $c['plans'] }}</td>
-                <td class="hv-td-buy"><a class="hv-link" href="{{ $c['url'] }}">{{ __('vps-guide.country_link', ['country' => $c['label']]) }}</a></td>
+                <td class="hv-td-buy"><a class="hv-link" href="{{ $c['url'] }}" @if($hvMarket) hreflang="en" @endif>{{ __('vps-guide.country_link', ['country' => $c['label']]) }}@if($hvMarket) <small lang="en">(EN)</small>@endif</a></td>
               </tr>
             @endforeach
             @foreach($unavailableCountries ?? [] as $c)

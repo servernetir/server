@@ -83,7 +83,7 @@
 @php
     // A fully translated homepage can be equivalent to an existing homepage.
     // Compact discovery guides are not equivalent to full catalog pages.
-    $exactInformationUrls = \App\Support\PublicInformationParity::currentEquivalents();
+    $exactInformationUrls = \App\Support\PublicPageParity::currentEquivalents();
     $hrefLangUrls = match (true) {
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         $isCompactMarket => $marketAlternates,
