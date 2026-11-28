@@ -3,6 +3,9 @@
     // The public market uses the site's locale middleware for these pages.
     // It is not a full checkout/account locale, and its SEO identity is explicit.
     $isPublicMarket = isset($marketLocale, $marketLanguage, $marketContent, $marketAlternates);
+    $isRealMarketHome = $isPublicMarket && ($marketFullHome ?? false);
+    $isCompactMarket = $isPublicMarket && ! $isRealMarketHome;
+    $isExistingHome = request()->routeIs('home', 'en.home', 'tr.home');
     $documentLocale = $isPublicMarket ? $marketLocale : app()->getLocale();
     $documentDirection = $isPublicMarket ? $marketLanguage['dir'] : ($isFa ? 'rtl' : 'ltr');
     /*
@@ -19,14 +22,14 @@
         ? auth('customer')->user()
         : null;
     $impBar = $impCust !== null;
-    $atlasPublic = ! $isPublicMarket && !preg_match('~^(?:en/|tr/)?(?:account|admin|login|register|password|checkout|cart|order|payment|oauth|system|api)(?:/|$)~', request()->path());
+    $atlasPublic = ! $isCompactMarket && !preg_match('~^(?:en/|tr/)?(?:account|admin|login|register|password|checkout|cart|order|payment|oauth|system|api)(?:/|$)~', request()->path());
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $documentLocale }}" dir="{{ $documentDirection }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-@unless($isPublicMarket)
+@unless($isCompactMarket)
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @endunless
 <title>@yield('title', __('ui.meta_title'))</title>
@@ -45,7 +48,7 @@
         ENT_QUOTES | ENT_HTML5,
         'UTF-8'
     );
-    $canonicalUrl = $canonicalSection ?: url()->current();
+    $canonicalUrl = $canonicalSection ?: ($isRealMarketHome ? $marketCanonical : url()->current());
 @endphp
 {{--
   🔴 صفحهٔ خطا نباید خودش را canonical کند و نباید hreflang بدهد.
@@ -77,16 +80,19 @@
      دارد: view composer با `$view->with()` روی دادهٔ کنترلر می‌نشیند، پس
      هم‌نام‌کردنشان یعنی مقدارِ کنترلر بی‌صدا دور ریخته می‌شود. --}}
 @php
-    // Pilot alternates are the exact published translations. Its switcher
-    // also links to non-equivalent catalog languages; those are not SEO alternates.
-    $hrefLangUrls = $isPublicMarket
-        ? $marketAlternates
-        : ((! empty($altUrls) && is_array($altUrls)) ? $altUrls : $localeUrls);
+    // A fully translated homepage can be equivalent to an existing homepage.
+    // Compact discovery guides are not equivalent to full catalog pages.
+    $hrefLangUrls = match (true) {
+        $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
+        $isCompactMarket => $marketAlternates,
+        ! empty($altUrls) && is_array($altUrls) => $altUrls,
+        default => $localeUrls,
+    };
 @endphp
 @foreach($hrefLangUrls as $langCode => $langUrl)
 <link rel="alternate" hreflang="{{ $langCode }}" href="{{ $langUrl }}">
 @endforeach
-@unless($isPublicMarket)
+@unless($isCompactMarket)
 <link rel="alternate" hreflang="x-default" href="{{ $hrefLangUrls['fa'] ?? reset($hrefLangUrls) }}">
 @endunless
 @endif
@@ -249,16 +255,16 @@ if ($ids) {
 {{-- imp-on: به بدنه به اندازهٔ ارتفاعِ نوار padding-top می‌دهد تا نوار هیچ
      محتوایی را نپوشاند و padding-topهای موجود (hero ۱۷۰، pnl-wrap ۱۱۸، …)
      دست‌نخورده بمانند. قاعده‌هایش انتهای site.css است. --}}
-<body @class(['imp-on' => $impBar, 'sn-public' => $atlasPublic, 'sn-console' => $__env->hasSection('console'), 'sn-market' => $isPublicMarket])>
+<body @class(['imp-on' => $impBar, 'sn-public' => $atlasPublic, 'sn-console' => $__env->hasSection('console'), 'sn-market' => $isCompactMarket])>
 @unless($isPublicMarket || \Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.gtm-body')@endunless
 
-<a class="skip-link" href="#main">{{ $isPublicMarket ? $marketContent['skip'] : __('ui.skip') }}</a>
+<a class="skip-link" href="#main">{{ $isCompactMarket ? $marketContent['skip'] : __('ui.skip') }}</a>
 <div id="progress"></div>
 <div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grid-overlay" aria-hidden="true"></div>
 
 @include('partials.icons')
-@if($isPublicMarket)
+@if($isCompactMarket)
 @include('partials.public-market-header')
 @else
 @include('partials.header')
@@ -268,15 +274,15 @@ if ($ids) {
     @yield('content')
 </main>
 
-@if($isPublicMarket)
+@if($isCompactMarket)
 @include('partials.public-market-footer')
 @else
 @include('partials.footer')
-@unless(\Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.chat')@endunless
+@unless($isPublicMarket || \Illuminate\Support\Facades\View::hasSection('private_report'))@include('partials.chat')@endunless
 @endif
 
 <script src="{{ asset_ver('assets/js/site.js') }}" defer></script>
-@unless($isPublicMarket)
+@unless($isCompactMarket)
 <script src="{{ asset_ver('assets/js/server-menu.js') }}" defer></script>
 <script src="{{ asset_ver('assets/js/site-select.js') }}" defer></script>
 @endunless

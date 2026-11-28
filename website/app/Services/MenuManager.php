@@ -220,6 +220,7 @@ class MenuManager
         $cols = (array) config('servernet.footer_menu', []);
         $ov = $this->overrides();
         $out = [];
+        $fallback = \App\Support\InternationalMarket::currentSharedHomeLocale() === $locale ? 'en' : 'fa';
 
         foreach ($cols as $key => $col) {
             $row = $ov['footer:'.$key] ?? null;
@@ -275,7 +276,7 @@ class MenuManager
 
                 $items[] = [
                     'href'   => $href,
-                    'text'   => $r->label($locale) ?? $r->label('fa') ?? '—',
+                    'text'   => $r->label($locale) ?? $r->label($fallback) ?? '—',
                     'strong' => false,
                     'arrow'  => false,
                     '__sort' => $r->sort,
@@ -438,7 +439,11 @@ class MenuManager
     {
         $only = $item['locales'] ?? null;
 
-        return $only === null || in_array($locale, (array) $only, true);
+        // The two additional public homes follow the English storefront's
+        // menu group, not Persian-only entries; country filtering still runs.
+        return $only === null || in_array($locale, (array) $only, true)
+            || (\App\Support\InternationalMarket::currentSharedHomeLocale() === $locale
+                && in_array('en', (array) $only, true));
     }
 
     private function textOf(array $item, string $locale): string
@@ -446,7 +451,9 @@ class MenuManager
         $label = $item['label'] ?? '';
 
         if (is_array($label)) {
-            return (string) ($label[$locale] ?? $label['fa'] ?? '—');
+            $fallback = \App\Support\InternationalMarket::currentSharedHomeLocale() === $locale ? 'en' : 'fa';
+
+            return (string) ($label[$locale] ?? $label[$fallback] ?? '—');
         }
 
         return __((string) $label);
