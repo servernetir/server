@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Http\Middleware\ConsoleHost;
+use App\Providers\AppServiceProvider;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Public discovery pilots, distinct from the fully localized checkout locales.
@@ -22,6 +24,8 @@ final class InternationalMarket
 
     public const PILOT_LOCALES = ['ru', 'az'];
 
+    public const ROUTE_NAME_PREFIX = 'international.';
+
     /** Only these public GET pages exist in the pilot. Handoffs stay on en. */
     public const PAGES = [
         'home' => ['path' => '/', 'catalog' => 'en.home', 'params' => []],
@@ -39,8 +43,12 @@ final class InternationalMarket
         $requested = is_string($configured) ? explode(',', $configured) : (array) $configured;
         $requested = array_map(static fn ($code) => is_string($code) ? trim($code) : '', $requested);
 
-        // An unrecognized or not-yet-translated language never becomes public.
-        return array_values(array_intersect(self::PILOT_LOCALES, $requested));
+        // An unrecognized language, or a dictionary not installed on this
+        // deployment, must not produce switcher, sitemap or alternate URLs.
+        return array_values(array_filter(
+            array_intersect(self::PILOT_LOCALES, $requested),
+            static fn (string $locale): bool => self::dictionary($locale) !== null,
+        ));
     }
 
     public static function isPublished(string $locale): bool
@@ -53,12 +61,18 @@ final class InternationalMarket
     {
         $prefix = explode('/', trim((string) parse_url($path, PHP_URL_PATH), '/'))[0];
 
-        return in_array($prefix, ['en', 'tr', ...self::PILOT_LOCALES], true) ? $prefix : 'fa';
+        return (isset(AppServiceProvider::LOCALES[$prefix]) || in_array($prefix, self::PILOT_LOCALES, true))
+            ? $prefix : 'fa';
+    }
+
+    public static function routeNamePrefix(string $locale): string
+    {
+        return self::ROUTE_NAME_PREFIX.$locale.'.';
     }
 
     public static function path(string $locale, string $page): string
     {
-        return '/'.$locale.rtrim(self::PAGES[$page]['path'], '/');
+        return route(self::routeNamePrefix($locale).$page, [], false);
     }
 
     public static function url(string $locale, string $page): string
@@ -111,12 +125,20 @@ final class InternationalMarket
 
     public static function content(string $locale): array
     {
-        // No fallback to English masquerading as another language. The ready
-        // list is closed and coverage is checked in CI.
         if (! in_array($locale, self::PILOT_LOCALES, true)) {
             throw new \InvalidArgumentException('Unknown public market locale');
         }
 
-        return require lang_path($locale.'/international-market.php');
+        return self::dictionary($locale) ?? throw new \UnexpectedValueException('Public market translation is incomplete');
+    }
+
+    private static function dictionary(string $locale): ?array
+    {
+        // Use the same Laravel translation loader as the regular site. Do not
+        // advertise English fallback content as a translated public page.
+        $content = Lang::get('international-market', [], $locale, fallback: false);
+
+        return is_array($content) && is_array($content['pages'] ?? null)
+            && array_keys($content['pages']) === array_keys(self::PAGES) ? $content : null;
     }
 }
