@@ -1,0 +1,29 @@
+name: Owner web release executor (offline)
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/web-release-executor/**'
+      - 'scripts/releases/international-market-pilot-20261128/manifest.json'
+      - 'scripts/international-market-pilot-20261128/reconciliation-overlays.json'
+      - '.github/workflows/owner-web-release-executor.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-release-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify reviewed Git input, signed windows and crash-safe local transactions
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/openssl
+          python3 -B -m unittest discover -s scripts/web-release-executor -p 'test_*.py' -v
+          php -l scripts/web-release-executor/lint-blade.php

@@ -1,0 +1,449 @@
+"""Local, locked source-file transaction for the owner release operator.
+
+The caller must verify the exact signed package and hold shared_locks across
+preflight, installation, and any rollback. This module does not execute code,
+fetch assets, change settings or cache, or claim public-site acceptance.
+"""
+
+from contextlib import ExitStack, contextmanager
+import ctypes
+import errno
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import stat
+
+
+class ReleaseError(RuntimeError):
+    """A bounded status for the release operator, not raw filesystem output."""
+
+
+LIMIT = 2_097_152
+JOURNAL = 'source-transaction.json'
+JOURNAL_LIMIT = 32_768
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+FILE_READ = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+HASH = re.compile(r'[a-f0-9]{64}\Z')
+SEGMENT = re.compile(r'[A-Za-z0-9._-]{1,120}\Z')
+SHARED = ('.servernet-web-release.lock', 'servernet-release.lock', '.codex-web-deploy.lock',
+          'servernet_app/storage/framework/servernet-release.lock')
+
+
+def _digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _parts(relative):
+    if not isinstance(relative, str) or not relative or len(relative) > 320:
+        raise ReleaseError('invalid_relative_path')
+    parts = relative.split('/')
+    if any(not SEGMENT.fullmatch(p) or p in ('.', '..') for p in parts):
+        raise ReleaseError('invalid_relative_path')
+    return parts
+
+
+def _owned_directory(fd):
+    info = os.fstat(fd)
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o022:
+        raise ReleaseError('unsafe_release_directory')
+
+
+@contextmanager
+def _root(path):
+    path = Path(path)
+    if not path.is_absolute() or path.anchor != '/' or path == Path('/') or '..' in path.parts:
+        raise ReleaseError('invalid_release_root')
+    with ExitStack() as stack:
+        fd = os.open('/', DIRECTORY)
+        stack.callback(os.close, fd)
+        for segment in path.parts[1:]:
+            fd = os.open(segment, DIRECTORY, dir_fd=fd)
+            stack.callback(os.close, fd)
+        _owned_directory(fd)
+        yield fd
+
+
+@contextmanager
+def _parent(root_fd, relative):
+    names = _parts(relative)
+    fd = root_fd
+    with ExitStack() as stack:
+        for name in names[:-1]:
+            fd = os.open(name, DIRECTORY, dir_fd=fd)
+            stack.callback(os.close, fd)
+            _owned_directory(fd)
+        yield fd, names[-1]
+
+
+def _signature(info):
+    mode = stat.S_IMODE(info.st_mode)
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+            or info.st_nlink != 1 or mode & 0o7022):
+        raise ReleaseError('unsafe_release_file')
+    return (info.st_dev, info.st_ino, info.st_uid, info.st_gid, mode,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _observe(parent_fd, name, max_bytes=LIMIT, missing=False):
+    try:
+        fd = os.open(name, FILE_READ, dir_fd=parent_fd)
+    except FileNotFoundError:
+        if missing:
+            return None
+        raise
+    with os.fdopen(fd, 'rb') as stream:
+        signature = _signature(os.fstat(stream.fileno()))
+        if signature[5] > max_bytes:
+            raise ReleaseError('release_file_too_large')
+        data = stream.read(max_bytes + 1)
+        if (len(data) != signature[5] or len(data) > max_bytes
+                or _signature(os.fstat(stream.fileno())) != signature
+                or _signature(os.stat(name, dir_fd=parent_fd, follow_symlinks=False)) != signature):
+            raise ReleaseError('release_file_changed_during_read')
+    return data, signature
+
+
+def read_relative(root: Path, relative: str, max_bytes: int = LIMIT, missing: bool = False):
+    """Read bounded bytes and permission bits; never follow a link in the path."""
+    if not isinstance(max_bytes, int) or not 0 <= max_bytes <= LIMIT:
+        raise ReleaseError('invalid_read_limit')
+    try:
+        with _root(root) as root_fd, _parent(root_fd, relative) as (parent_fd, name):
+            item = _observe(parent_fd, name, max_bytes, missing)
+            return None if item is None else (item[0], item[1][4])
+    except OSError as exc:
+        raise ReleaseError('release_file_unavailable') from exc
+
+
+@contextmanager
+def shared_locks(home: Path):
+    """Hold the application lock plus historic shared locks; fail on contention."""
+    with ExitStack() as stack:
+        try:
+            home_fd = stack.enter_context(_root(home))
+            for index, location in enumerate(SHARED):
+                parent_fd, name = stack.enter_context(_parent(home_fd, location))
+                flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+                if index < len(SHARED) - 1:
+                    flags |= os.O_CREAT
+                fd = os.open(name, flags, 0o600, dir_fd=parent_fd)
+                stack.callback(os.close, fd)
+                signature = _signature(os.fstat(fd))
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                current = _signature(os.stat(name, dir_fd=parent_fd, follow_symlinks=False))
+                if signature != current:
+                    raise ReleaseError('release_lock_identity_changed')
+        except BlockingIOError as exc:
+            raise ReleaseError('shared_release_lock_busy') from exc
+        except OSError as exc:
+            raise ReleaseError('shared_release_lock_unavailable') from exc
+        yield
+
+
+def _scope(rows):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
+        raise ReleaseError('invalid_transaction_scope')
+    scope = []
+    seen = set()
+    for row in rows:
+        try:
+            destination, before, after = (row[key] for key in ('destination', 'before', 'after'))
+        except (KeyError, TypeError) as exc:
+            raise ReleaseError('invalid_transaction_scope') from exc
+        parts = _parts(destination)
+        is_app = (destination.startswith(('servernet_app/app/', 'servernet_app/config/',
+                    'servernet_app/lang/', 'servernet_app/resources/views/', 'servernet_app/routes/'))
+                  and (destination.endswith('.php') or (parts[1] == 'lang' and destination.endswith('.json'))))
+        is_asset = destination.startswith('public_html/assets/') and destination.endswith(('.css', '.js'))
+        if (not (is_app or is_asset) or any(p.startswith('.') for p in parts)
+                or parts[-1].lower() == 'index.php' or destination.lower() in seen
+                or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
+                or not isinstance(after, str) or not HASH.fullmatch(after) or before == after):
+            raise ReleaseError('invalid_transaction_scope')
+        seen.add(destination.lower())
+        scope.append({'destination': destination, 'before': before, 'after': after})
+    return scope
+
+
+@contextmanager
+def _state(home, state):
+    path = Path(state)
+    backup_root = Path(home) / 'deploy-backups'
+    if (path.parent != backup_root / 'web-release-executor'
+            or not SEGMENT.fullmatch(path.name) or path.name.startswith('.')):
+        raise ReleaseError('invalid_transaction_state_directory')
+    with _root(backup_root) as root_fd:
+        if stat.S_IMODE(os.fstat(root_fd).st_mode) != 0o700:
+            raise ReleaseError('release_backups_not_private')
+        with _parent(root_fd, 'web-release-executor/' + path.name) as (executor_fd, leaf):
+            if stat.S_IMODE(os.fstat(executor_fd).st_mode) != 0o700:
+                raise ReleaseError('release_executor_state_root_not_private')
+            fd = os.open(leaf, DIRECTORY, dir_fd=executor_fd)
+            try:
+                _owned_directory(fd)
+                if stat.S_IMODE(os.fstat(fd).st_mode) != 0o700:
+                    raise ReleaseError('release_state_not_private')
+                yield fd
+            finally:
+                os.close(fd)
+
+
+def _rename_new(src_fd, src, dst_fd, dst):
+    # Linux cPanel: a signed addition must never replace a later-created file.
+    # There is no unsafe rename fallback on hosts lacking RENAME_NOREPLACE.
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except AttributeError as exc:
+        raise ReleaseError('atomic_no_replace_unavailable') from exc
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if rename(src_fd, os.fsencode(src), dst_fd, os.fsencode(dst), 1) != 0:
+        code = ctypes.get_errno()
+        if code == errno.EEXIST:
+            raise ReleaseError('unexpected_existing_addition')
+        raise ReleaseError('atomic_no_replace_failed')
+
+
+@contextmanager
+def _temporary(fd, data, mode, gid=None):
+    name = '.servernet-release-' + secrets.token_hex(16) + '.tmp'
+    temp_fd = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=fd)
+    info = os.fstat(temp_fd)
+    try:
+        with os.fdopen(temp_fd, 'wb') as stream:
+            if gid is not None and os.fstat(stream.fileno()).st_gid != gid:
+                os.fchown(stream.fileno(), -1, gid)
+            os.fchmod(stream.fileno(), mode)
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+            signature = _signature(os.fstat(stream.fileno()))
+        yield name, signature
+    finally:
+        try:
+            current = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            if (info.st_dev, info.st_ino) == (current.st_dev, current.st_ino):
+                os.unlink(name, dir_fd=fd)
+        except FileNotFoundError:
+            pass
+
+
+def _write_private(fd, name, data, *, new):
+    with _temporary(fd, data, 0o600) as (temp, _):
+        if new:
+            _rename_new(fd, temp, fd, name)
+        else:
+            os.replace(temp, name, src_dir_fd=fd, dst_dir_fd=fd)
+        os.fsync(fd)
+    current = _observe(fd, name)
+    if current[1][4] != 0o600 or current[0] != data:
+        raise ReleaseError('private_release_write_verification_failed')
+
+
+def _record(fd, journal, *, new=False):
+    data = (json.dumps(journal, separators=(',', ':'), ensure_ascii=True) + '\n').encode()
+    if len(data) > JOURNAL_LIMIT:
+        raise ReleaseError('release_journal_too_large')
+    _write_private(fd, JOURNAL, data, new=new)
+
+
+def _baseline(parent_fd, name, row):
+    observed = _observe(parent_fd, name, missing=True)
+    got = None if observed is None else _digest(observed[0])
+    if got != row['before']:
+        raise ReleaseError('live_baseline_drift')
+    return observed
+
+
+def _mode_gid(observed):
+    return None if observed is None else (observed[1][4], observed[1][3])
+
+
+def _is_after(observed, row, publication):
+    return (observed is not None and isinstance(publication, list) and len(publication) == 5
+            and _publication(observed[1]) == publication
+            and _digest(observed[0]) == row['after'])
+
+
+def _publication(signature):
+    # mtime survives atomic rename and makes incidental inode reuse insufficient.
+    return [*signature[:2], signature[4], signature[3], signature[6]]
+
+
+def _original(observed, row, metadata):
+    return ((observed is None and row['before'] is None and metadata is None)
+            or (observed is not None and isinstance(metadata, list) and list(_mode_gid(observed)) == metadata
+                and _digest(observed[0]) == row['before']))
+
+
+def _backups(state_fd, rows, journal):
+    copies = []
+    for index, row in enumerate(rows):
+        metadata = journal['before_modes'][index]
+        if row['before'] is None:
+            if metadata is not None:
+                raise ReleaseError('invalid_backup_metadata')
+            copies.append(None)
+            continue
+        if (not isinstance(metadata, list) or len(metadata) != 2 or not all(type(n) is int for n in metadata)
+                or metadata[0] < 0 or metadata[0] > 0o777 or metadata[0] & 0o022 or metadata[1] < 0):
+            raise ReleaseError('invalid_backup_metadata')
+        backup, backup_stat = _observe(state_fd, 'source-before-' + str(index))
+        if backup_stat[4] != 0o600 or _digest(backup) != row['before']:
+            raise ReleaseError('private_backup_drift')
+        copies.append(backup)
+    return copies
+
+
+def _snapshot(home_fd, relative):
+    with _parent(home_fd, relative) as (parent_fd, name):
+        return _observe(parent_fd, name, missing=True)
+
+
+def _retire_addition(parent_fd, name, state_fd, index, row, observed, publication):
+    retired = 'source-removed-' + str(index)
+    if observed[1][0] == os.fstat(state_fd).st_dev:
+        # Move the exact publication outside webroot; retain its bytes for audit
+        # and recovery. The destination is in an owned, 0700 state directory.
+        if not _is_after(_observe(parent_fd, name), row, publication):
+            raise ReleaseError('rollback_preserved_newer_production_edit')
+        _rename_new(parent_fd, name, state_fd, retired)
+        os.fsync(state_fd)
+        os.fsync(parent_fd)
+        if not _is_after(_observe(state_fd, retired), row, publication):
+            raise ReleaseError('retired_source_verification_failed')
+        return
+
+    # Cross-filesystem targets cannot be moved atomically. Keep a verified private
+    # copy before removal; a retry may find the exact earlier copy already there.
+    recovered = _observe(state_fd, retired, missing=True)
+    if recovered is None:
+        _write_private(state_fd, retired, observed[0], new=True)
+    elif recovered[0] != observed[0] or recovered[1][4] != 0o600:
+        raise ReleaseError('retired_source_verification_failed')
+    if not _is_after(_observe(parent_fd, name), row, publication):
+        raise ReleaseError('rollback_preserved_newer_production_edit')
+    os.unlink(name, dir_fd=parent_fd)
+    os.fsync(parent_fd)
+
+
+def _restore(home_fd, state_fd, rows, journal):
+    # Inspect every target and backup before the first restore. Exact hash plus
+    # publication inode/identity prevents deleting an unrelated identical add.
+    copies = _backups(state_fd, rows, journal)
+    for index, row in enumerate(rows):
+        observed = _snapshot(home_fd, row['destination'])
+        if not (_original(observed, row, journal['before_modes'][index])
+                or _is_after(observed, row, journal['publications'][index])):
+            raise ReleaseError('rollback_preserved_newer_production_edit')
+    journal['phase'] = 'rolling_back'
+    _record(state_fd, journal)
+    for index in range(len(rows) - 1, -1, -1):
+        row = rows[index]
+        metadata = journal['before_modes'][index]
+        publication = journal['publications'][index]
+        with _parent(home_fd, row['destination']) as (parent_fd, name):
+            observed = _observe(parent_fd, name, missing=True)
+            if _original(observed, row, metadata):
+                continue
+            if not _is_after(observed, row, publication):
+                raise ReleaseError('rollback_preserved_newer_production_edit')
+            if copies[index] is None:
+                _retire_addition(parent_fd, name, state_fd, index, row, observed, publication)
+            else:
+                with _temporary(parent_fd, copies[index], metadata[0], metadata[1]) as (temp, _):
+                    if not _is_after(_observe(parent_fd, name, missing=True), row, publication):
+                        raise ReleaseError('rollback_preserved_newer_production_edit')
+                    os.replace(temp, name, src_dir_fd=parent_fd, dst_dir_fd=parent_fd)
+                    os.fsync(parent_fd)
+    for index, row in enumerate(rows):
+        if not _original(_snapshot(home_fd, row['destination']), row, journal['before_modes'][index]):
+            raise ReleaseError('restored_source_verification_failed')
+    journal['phase'] = 'rolled_back'
+    _record(state_fd, journal)
+    return {'status': 'rolled_back_pending_activation_and_http', 'files': len(rows)}
+
+
+def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], *, on_installed=None):
+    """Install only attributable writes; restore them under the caller's lock on failure."""
+    scope = _scope(rows)
+    if (len(candidates) != len(scope) or any(not isinstance(data, bytes) or len(data) > LIMIT
+            or _digest(data) != row['after'] for row, data in zip(scope, candidates))):
+        raise ReleaseError('release_candidate_bytes_mismatch')
+    try:
+        with _root(home) as home_fd, _state(home, state) as state_fd:
+            if _observe(state_fd, JOURNAL, JOURNAL_LIMIT, missing=True) is not None:
+                raise ReleaseError('release_execution_already_recorded')
+            entries = []
+            for row in scope:
+                with _parent(home_fd, row['destination']) as (parent_fd, name):
+                    entries.append(_baseline(parent_fd, name, row))
+            modes = [list(_mode_gid(item)) if item is not None else None for item in entries]
+            for index, item in enumerate(entries):
+                if item is not None:
+                    _write_private(state_fd, 'source-before-' + str(index), item[0], new=True)
+            journal = {'schema': 1, 'phase': 'installing', 'rows': scope,
+                       'before_modes': modes, 'publications': [None] * len(scope)}
+            _backups(state_fd, scope, journal)
+            _record(state_fd, journal, new=True)
+
+            try:
+                for index, (row, data, expected) in enumerate(zip(scope, candidates, entries)):
+                    with _parent(home_fd, row['destination']) as (parent_fd, name):
+                        mode, gid = modes[index] if modes[index] is not None else (0o644, None)
+                        with _temporary(parent_fd, data, mode, gid) as (temp, signature):
+                            # fsynced intent records exactly the inode to be published,
+                            # making a crash before/after rename distinguishable.
+                            journal['publications'][index] = _publication(signature)
+                            _record(state_fd, journal)
+                            if _baseline(parent_fd, name, row) != expected:
+                                raise ReleaseError('live_baseline_drift')
+                            if expected is None:
+                                _rename_new(parent_fd, temp, parent_fd, name)
+                            else:
+                                os.replace(temp, name, src_dir_fd=parent_fd, dst_dir_fd=parent_fd)
+                            os.fsync(parent_fd)
+                            if not _is_after(_observe(parent_fd, name), row, journal['publications'][index]):
+                                raise ReleaseError('installed_file_verification_failed')
+                if on_installed is not None:
+                    on_installed()
+                for index, row in enumerate(scope):
+                    if not _is_after(_snapshot(home_fd, row['destination']), row, journal['publications'][index]):
+                        raise ReleaseError('installed_file_verification_failed')
+                journal['phase'] = 'installed'
+                _record(state_fd, journal)
+            except BaseException as exc:
+                try:
+                    _restore(home_fd, state_fd, scope, journal)
+                except Exception:
+                    journal['phase'] = 'recovery_required'
+                    _record(state_fd, journal)
+                    raise ReleaseError('release_recovery_required') from None
+                raise ReleaseError('install_failed_scoped_sources_restored') from exc
+            return {'status': 'installed_pending_activation_and_http', 'files': len(scope)}
+    except OSError as exc:
+        raise ReleaseError('release_filesystem_unavailable') from exc
+
+
+def rollback(home: Path, state: Path, rows: list[dict]):
+    """Explicit recovery or rollback; never replay installation or overwrite drift."""
+    scope = _scope(rows)
+    try:
+        with _root(home) as home_fd, _state(home, state) as state_fd:
+            raw, journal_stat = _observe(state_fd, JOURNAL, JOURNAL_LIMIT)
+            if journal_stat[4] != 0o600:
+                raise ReleaseError('release_journal_not_private')
+            journal = json.loads(raw)
+            if (not isinstance(journal, dict) or set(journal) != {'schema', 'phase', 'rows', 'before_modes', 'publications'}
+                    or journal['schema'] != 1 or journal['rows'] != scope
+                    or journal['phase'] not in ('installing', 'installed', 'rolling_back', 'recovery_required')
+                    or not all(isinstance(journal[key], list) and len(journal[key]) == len(scope)
+                               for key in ('before_modes', 'publications'))):
+                raise ReleaseError('release_journal_not_eligible_for_rollback')
+            return _restore(home_fd, state_fd, scope, journal)
+    except (OSError, ValueError) as exc:
+        raise ReleaseError('release_journal_or_filesystem_unavailable') from exc

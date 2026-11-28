@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Owner-operated ServerNet web release, local only; no application activation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pwd
+import re
+import secrets
+import stat
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from bundle import HERE, MAX_JSON, RELEASE, canonical, checked_candidates, load_bundle, parse, profile, require, sha
+from transaction import ReleaseError, install, read_relative, rollback, shared_locks
+
+HOME = Path('/home/servernetcloud')
+TMP_BASE = 'deploy-backups/web-release-executor'
+KEY = '.config/servernet/release/owner-ed25519.pub.pem'
+PHP = '/opt/cpanel/ea-php84/root/usr/bin/php'
+OPENSSL = '/usr/bin/openssl'
+ENVIRONMENT = 'production:servernet.cloud'
+MAX_WINDOW = 3600
+
+
+def run_tool(argv, reason):
+    try:
+        outcome = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, timeout=15, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise ReleaseError(reason) from error
+    require(outcome.returncode == 0, reason)
+
+
+def private_dir(path):
+    info = path.lstat()
+    require(path.is_absolute() and path.resolve() == path and stat.S_ISDIR(info.st_mode)
+            and info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700, 'invalid_private_directory')
+    return path
+
+
+def put(path, data):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'wb') as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    dirfd = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(dirfd)
+    finally:
+        os.close(dirfd)
+
+
+def private_read(root, relative, limit=MAX_JSON):
+    data, mode = read_relative(root, relative, limit)
+    require(mode == 0o600, 'private_file_mode_invalid')
+    return data
+
+
+def key_bytes(home):
+    public, mode = read_relative(home, KEY, 4096)
+    require(mode in (0o600, 0o644), 'invalid_signer_key_mode')
+    # The trusted PEM must contain exactly one Ed25519 public SubjectPublicKeyInfo.
+    require(re.fullmatch(rb'-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=\n-----END PUBLIC KEY-----\n', public), 'invalid_signer_public_key')
+    return public
+
+
+def check_caches(home):
+    cache = home/'servernet_app/bootstrap/cache'
+    require(cache.is_dir() and cache.resolve() == cache, 'invalid_cache_directory')
+    require(not any(path.name == 'config.php' or re.fullmatch('routes-.*\\.php', path.name)
+                    for path in cache.iterdir()), 'release_requires_separate_cached_config_plan')
+
+
+def target_dir(home):
+    parent = private_dir(home/'deploy-backups')
+    return private_dir(parent/'web-release-executor')
+
+
+def state_for(home, attempt):
+    require(re.fullmatch(re.escape(RELEASE)+r'-[0-9a-f]{24}', attempt), 'invalid_attempt_id')
+    return private_dir(target_dir(home)/attempt)
+
+
+def identity(enrolled, state, manifest, key, rows):
+    return {'schema': 'servernet-web-operator-plan/v1', 'environment': ENVIRONMENT,
+            'attempt': state.name, 'release': enrolled['release'],
+            'manifest_commit': enrolled['manifest_commit'], 'git_source_commit': enrolled['git_source_commit'],
+            'manifest_sha256': sha(manifest), 'signer_sha256': sha(key),
+            'files': rows, 'lint': 'php_and_compiled_blade', 'activation_included': False}
+
+
+def approval_for(plan, action, window_seconds, now=None):
+    now = int(time.time()) if now is None else now
+    require(action in ('apply', 'rollback') and 60 <= window_seconds <= MAX_WINDOW, 'invalid_approval_window')
+    window = {'schema': 'servernet-web-owner-approval/v1', 'action': action,
+              'environment': plan['environment'], 'attempt': plan['attempt'], 'release': plan['release'],
+              'manifest_commit': plan['manifest_commit'], 'git_source_commit': plan['git_source_commit'],
+              'manifest_sha256': plan['manifest_sha256'], 'plan_sha256': sha(canonical(plan)),
+              'signer_sha256': plan['signer_sha256'], 'not_before': now, 'expires_at': now+window_seconds,
+              'exclusive_window_and_runtime_review_confirmed': True, 'activation_included': False}
+    if action == 'apply':
+        window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
+    return window
+
+
+def verify_approval(plan, raw, signature, public, scratch, action, now=None):
+    now = int(time.time()) if now is None else now
+    window = parse(raw)
+    require(isinstance(window, dict), 'invalid_approval')
+    begin, end = window.get('not_before'), window.get('expires_at')
+    require(type(begin) is int and type(end) is int and 1 <= begin <= now < end
+            and 60 <= end-begin <= MAX_WINDOW, 'approval_outside_window')
+    expected = approval_for(plan, action, end-begin, begin)
+    require(raw == canonical(expected) and window == expected, 'approval_identity_mismatch')
+    require(len(signature) == 64 and sha(public) == plan['signer_sha256'], 'approval_signer_mismatch')
+    with tempfile.TemporaryDirectory(dir=scratch, prefix='verify-owner-') as temporary:
+        root = Path(temporary)
+        for name, data in (('signed.json', raw), ('signature', signature), ('signer.pem', public)):
+            put(root/name, data)
+        run_tool([OPENSSL, 'pkeyutl', '-verify', '-pubin', '-inkey', str(root/'signer.pem'),
+                  '-rawin', '-in', str(root/'signed.json'), '-sigfile', str(root/'signature')], 'invalid_owner_signature')
+
+
+def lint(home, state, rows):
+    for index, row in enumerate(rows):
+        path = state/'candidate'/f'{index:02d}'
+        if row['destination'].endswith('.blade.php'):
+            compiled = state/'candidate'/f'{index:02d}.compiled.php'
+            run_tool([PHP, str(HERE/'lint-blade.php'), str(home/'servernet_app'), str(path), str(compiled),
+                      str(home/row['destination'])], 'blade_compile_failed:'+row['destination'])
+            run_tool([PHP, '-l', str(compiled)], 'compiled_blade_lint_failed:'+row['destination'])
+        elif row['destination'].endswith('.php'):
+            run_tool([PHP, '-l', str(path)], 'php_lint_failed:'+row['destination'])
+
+
+def prepare(home, capsule, enrolled, duration):
+    require(60 <= duration <= MAX_WINDOW, 'invalid_approval_window')
+    require(not capsule.is_relative_to(home/'public_html') and not capsule.is_relative_to(home/'servernet_app'),
+            'capsule_must_be_outside_runtime')
+    manifest, rows, overlays, blobs = load_bundle(private_dir(capsule), enrolled)
+    with shared_locks(home):
+        check_caches(home)
+        public = key_bytes(home)
+        candidates = checked_candidates(home, rows, overlays, blobs)
+        state = target_dir(home)/(RELEASE+'-'+secrets.token_hex(12))
+        state.mkdir(mode=0o700)
+        (state/'candidate').mkdir(mode=0o700)
+        for index, data in enumerate(candidates):
+            put(state/'candidate'/f'{index:02d}', data)
+        # Copy only bounded, enrolled metadata; never a production snapshot.
+        put(state/'manifest.json', manifest)
+        lint(home, state, rows)
+        plan = identity(enrolled, state, manifest, public, rows)
+        put(state/'plan.json', canonical(plan))
+        put(state/'approval.apply.json', canonical(approval_for(plan, 'apply', duration)))
+    return {'status': 'prepared_pending_owner_signature', 'attempt': state.name,
+            'files': len(rows), 'manifest_commit': enrolled['manifest_commit'],
+            'plan_sha256': sha(canonical(plan)), 'runtime_source_writes': 0}
+
+
+def load_prepared(state, enrolled, public):
+    raw = private_read(state, 'plan.json')
+    plan = parse(raw)
+    manifest = private_read(state, 'manifest.json')
+    require(sha(manifest) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
+    rows = parse(manifest)['files']
+    require(raw == canonical(identity(enrolled, state, manifest, public, rows)), 'plan_identity_mismatch')
+    return plan, rows
+
+
+def apply_or_restore(home, state, enrolled, action):
+    with shared_locks(home):
+        check_caches(home)
+        public = key_bytes(home)
+        plan, rows = load_prepared(state, enrolled, public)
+        verify_approval(plan, private_read(state, f'approval.{action}.json'),
+                        private_read(state, f'approval.{action}.sig', 256), public, state, action)
+        if action == 'rollback':
+            result = rollback(home, state, rows)
+        else:
+            candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]
+            result = install(home, state, rows, candidates)
+    return result | {'attempt': state.name, 'activation_verified': False, 'production_http_verified': False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='action', required=True)
+    stage = commands.add_parser('prepare')
+    stage.add_argument('capsule', type=Path)
+    stage.add_argument('--window-seconds', type=int, default=1800)
+    for action in ('apply', 'rollback', 'draft-rollback-approval'):
+        sub = commands.add_parser(action)
+        sub.add_argument('attempt')
+        if action.startswith('draft'):
+            sub.add_argument('--window-seconds', type=int, default=1800)
+    args = parser.parse_args()
+    require(os.geteuid() != 0 and pwd.getpwuid(os.geteuid()).pw_name == 'servernetcloud'
+            and Path.home() == HOME and HOME.resolve() == HOME, 'unexpected_account')
+    enrolled = profile()
+    if args.action == 'prepare':
+        result = prepare(HOME, args.capsule, enrolled, args.window_seconds)
+    else:
+        state = state_for(HOME, args.attempt)
+        if args.action == 'draft-rollback-approval':
+            plan, _ = load_prepared(state, enrolled, key_bytes(HOME))
+            print(canonical(approval_for(plan, 'rollback', args.window_seconds)).decode(), end='')
+            return
+        result = apply_or_restore(HOME, state, enrolled, args.action)
+    print(json.dumps(result, ensure_ascii=True, sort_keys=True))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ReleaseError, OSError, ValueError, KeyError) as exc:
+        reason = str(exc) if isinstance(exc, ReleaseError) else type(exc).__name__
+        print(json.dumps({'status': 'stopped', 'reason': reason}))
+        raise SystemExit(2)

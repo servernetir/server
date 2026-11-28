@@ -1,0 +1,120 @@
+"""The enrolled release payload is data, never a provider of executables or commands."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+from transaction import ReleaseError, read_relative
+
+HERE = Path(__file__).resolve().parent
+RELEASE = 'international-market-pilot-20261128'
+MAX_BLOB = 2 * 1024 * 1024
+MAX_JSON = 32768
+
+
+def require(value, reason):
+    if not value:
+        raise ReleaseError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode() + b'\n'
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'duplicate_json_key')
+        result[key] = value
+    return result
+
+
+def parse(raw):
+    try:
+        return json.loads(raw, object_pairs_hook=unique_object)
+    except (UnicodeError, ValueError, RecursionError) as error:
+        raise ReleaseError('invalid_json') from error
+
+
+def profile():
+    # Distributed beside, and reviewed with, the operator's trusted executor.
+    # A bundle cannot enroll or modify a profile.
+    return parse((HERE / 'pilot-profile.json').read_bytes())
+
+
+def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
+    require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
+    require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
+    manifest, overlays = parse(manifest_raw), parse(overlays_raw)
+    require(manifest_raw == canonical(manifest), 'manifest_encoding_mismatch')
+    require(set(manifest) == {'schema', 'release', 'git_source_commit', 'deployment_authorized', 'files'}
+            and manifest['schema'] == 'servernet-web-release/v1'
+            and manifest['release'] == enrolled['release'] == RELEASE
+            and manifest['git_source_commit'] == enrolled['git_source_commit']
+            and manifest['deployment_authorized'] is False, 'manifest_identity_mismatch')
+    rows = manifest['files']
+    require(len(rows) == len(enrolled['git_blobs']) == 14, 'unexpected_scope')
+    require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
+    require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
+    for row, pinned in zip(rows, enrolled['git_blobs']):
+        require(set(row) == {'source', 'destination', 'operation', 'before', 'after'}
+                and row['source'] == pinned['source'] and row['destination'] == pinned['destination']
+                and re.fullmatch('[0-9a-f]{64}', row['after']) and row['after'] != row['before'], 'unexpected_row')
+        op = row['operation']
+        require(op in ('add', 'replace', 'overlay') and ((op == 'add' and row['before'] is None)
+                or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
+        if op == 'overlay':
+            entry = overlays[row['source']]
+            require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
+        else:
+            require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')
+    return rows, overlays
+
+
+def reproduce(before, entry):
+    require(sha(before) == entry['source_sha256'], 'overlay_preimage_mismatch')
+    result = before
+    for edit in entry['edits']:
+        old, new = edit['old'].encode(), edit['new'].encode()
+        require(old != new and old and new and result.count(old) == edit['count'] == 1, 'overlay_anchor_mismatch')
+        result = result.replace(old, new, 1)
+    require(sha(result) == entry['proposed_sha256'], 'overlay_result_mismatch')
+    restored = result
+    for edit in reversed(entry['edits']):
+        old, new = edit['old'].encode(), edit['new'].encode()
+        require(restored.count(new) == 1, 'overlay_reverse_anchor_mismatch')
+        restored = restored.replace(new, old, 1)
+    require(restored == before, 'overlay_reverse_proof_failed')
+    return result
+
+
+def checked_candidates(home, rows, overlays, sources):
+    result = []
+    for row, source in zip(rows, sources, strict=True):
+        observed = read_relative(home, row['destination'], missing=True)
+        before = observed[0] if observed is not None else None
+        require((sha(before) if before is not None else None) == row['before'], 'live_drift:'+row['destination'])
+        merged = reproduce(before, overlays[row['source']]) if row['operation'] == 'overlay' else source
+        require(len(merged) <= MAX_BLOB and sha(merged) == row['after'], 'candidate_mismatch:'+row['destination'])
+        result.append(merged)
+    return result
+
+
+def load_bundle(directory, enrolled):
+    manifest = read_relative(directory, 'manifest.json', MAX_JSON)[0]
+    overlays_raw = read_relative(directory, 'reconciliation-overlays.json', MAX_JSON)[0]
+    rows, overlays = validate_metadata(manifest, overlays_raw, enrolled)
+    blobs = []
+    for index, pinned in enumerate(enrolled['git_blobs']):
+        source = read_relative(directory, f'sources/{index:02d}', MAX_BLOB)[0]
+        require(sha(source) == pinned['sha256'], 'git_blob_digest_mismatch:'+pinned['source'])
+        blobs.append(source)
+    return manifest, rows, overlays, blobs
