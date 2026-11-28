@@ -15,7 +15,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from bundle import (HERE, MAX_JSON, PROFILE_NAMES, RELEASE, canonical, checked_candidates,
+from bundle import (HERE, INTEGRATION_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE, canonical, checked_candidates,
                     load_bundle, parse, profile, require, sha, validate_scope)
 from transaction import ReleaseError, install, read_relative, rollback, shared_locks
 
@@ -26,6 +26,7 @@ PHP = '/opt/cpanel/ea-php84/root/usr/bin/php'
 OPENSSL = '/usr/bin/openssl'
 ENVIRONMENT = 'production:servernet.cloud'
 MAX_WINDOW = 3600
+INTEGRATION_ROLLOUT = 'preserve_live_ru_az_urls_and_sequential_rollout/v1'
 
 
 def run_tool(argv, reason):
@@ -89,11 +90,14 @@ def state_for(home, attempt, release=RELEASE):
 
 
 def identity(enrolled, state, manifest, key, rows):
-    return {'schema': 'servernet-web-operator-plan/v1', 'environment': ENVIRONMENT,
+    plan = {'schema': 'servernet-web-operator-plan/v1', 'environment': ENVIRONMENT,
             'attempt': state.name, 'release': enrolled['release'],
             'manifest_commit': enrolled['manifest_commit'], 'git_source_commit': enrolled['git_source_commit'],
             'manifest_sha256': sha(manifest), 'signer_sha256': sha(key),
             'files': rows, 'lint': 'php_and_compiled_blade', 'activation_included': False}
+    if enrolled['release'] == INTEGRATION_RELEASE:
+        plan['rollout_contract'] = INTEGRATION_ROLLOUT
+    return plan
 
 
 def approval_for(plan, action, window_seconds, now=None):
@@ -106,7 +110,11 @@ def approval_for(plan, action, window_seconds, now=None):
               'signer_sha256': plan['signer_sha256'], 'not_before': now, 'expires_at': now+window_seconds,
               'exclusive_window_and_runtime_review_confirmed': True, 'activation_included': False}
     if action == 'apply':
-        window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
+        if plan['release'] == INTEGRATION_RELEASE:
+            require(plan.get('rollout_contract') == INTEGRATION_ROLLOUT, 'invalid_integration_rollout_contract')
+            window['live_ru_az_stable_urls_and_sequential_rollout_confirmed_by_owner'] = True
+        else:
+            window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     return window
 
 

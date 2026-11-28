@@ -1,0 +1,60 @@
+{
+  "release": "international-market-shared-site-20261128",
+  "repository": "servernetir/server",
+  "manifest_commit": "1463039d4cecffdcdd31afde6158ddcc97cd7d90",
+  "git_source_commit": "e6773c7bf4c130053180b54d23c32a0b2c3d6bdb",
+  "manifest_sha256": "d3d8a12879b79329acb13252d2f889f86c197a6db6bcd66859d0cea9d8ebb390",
+  "overlay_sha256": "405f9b49295d82a121e4f15a22a311b536f429a7fb739162dfa4fe8977f96eba",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/partials/language-switcher.blade.php",
+      "destination": "servernet_app/resources/views/partials/language-switcher.blade.php",
+      "sha256": "360e7e269e9c6d38852edf89a0f013644cdd4a2ecced85bafcce371d58f5b5b5"
+    },
+    {
+      "source": "website/resources/views/partials/public-market-header.blade.php",
+      "destination": "servernet_app/resources/views/partials/public-market-header.blade.php",
+      "sha256": "bf50abc1a47448571377610631ec59d00c13cb15cfac25e30d395fc9b59b525f"
+    },
+    {
+      "source": "website/resources/views/partials/public-market-footer.blade.php",
+      "destination": "servernet_app/resources/views/partials/public-market-footer.blade.php",
+      "sha256": "f6c030acd2dd04d973a69ef55953f607dea94294dc9c75fe2bfd5c4c8ad34a70"
+    },
+    {
+      "source": "website/public/assets/css/international-market-shared.css",
+      "destination": "public_html/assets/css/international-market-shared.css",
+      "sha256": "506c06e1c9d15dfacb701c14e097df2d8cde6663d98dc4affed4550ed00417b5"
+    },
+    {
+      "source": "website/app/Support/InternationalMarket.php",
+      "destination": "servernet_app/app/Support/InternationalMarket.php",
+      "sha256": "4d5713e87cc4e9e0b1507e5fe9534d3a1171d5ba5ceab69ad83bfe79648c4b4f"
+    },
+    {
+      "source": "website/config/pagecache.php",
+      "destination": "servernet_app/config/pagecache.php",
+      "sha256": "1bc329dd7ddc5c40dd44c32b75e4f9d934e3694f9acf3c0701f6f3b9491ba411"
+    },
+    {
+      "source": "website/resources/views/partials/header.blade.php",
+      "destination": "servernet_app/resources/views/partials/header.blade.php",
+      "sha256": "0a494774214969a6ce7b837b8960f465750ad43ec8b3edea929dbef48b21779e"
+    },
+    {
+      "source": "website/resources/views/layouts/site.blade.php",
+      "destination": "servernet_app/resources/views/layouts/site.blade.php",
+      "sha256": "4f3ada99387156228d7c703fda6ecda90f72e607c2c81235d77d385c8360cce5"
+    },
+    {
+      "source": "website/routes/international-market.php",
+      "destination": "servernet_app/routes/international-market.php",
+      "sha256": "976accc35d54bf992a6e3c9367de090e187e10b5668455babc7a51354e4ef761"
+    },
+    {
+      "source": "website/resources/views/pages/international-market.blade.php",
+      "destination": "servernet_app/resources/views/pages/international-market.blade.php",
+      "sha256": "5139148bac71c6b596c0c62fc3f19db24bcec344f3c32131e5756b80ee9dee77"
+    }
+  ]
+}

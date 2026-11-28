@@ -7,6 +7,7 @@ on:
       - 'scripts/web-release-executor/**'
       - 'scripts/releases/international-market-pilot-20261128/manifest.json'
       - 'scripts/releases/relay-checkpoint-20261128/manifest.json'
+      - 'scripts/releases/international-market-shared-site-20261128/**'
       - 'scripts/international-market-pilot-20261128/reconciliation-overlays.json'
       - '.github/workflows/owner-web-release-executor.yml'
 
