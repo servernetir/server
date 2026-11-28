@@ -202,7 +202,13 @@ class InternationalMarketPilotTest extends TestCase
     {
         config(['international-market.enabled_locales' => 'ru,az']);
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
-        $this->assertCount(count(InternationalMarket::PAGES) * count(InternationalMarket::PILOT_LOCALES), $routes);
+        $expectedNames = [];
+        foreach (InternationalMarket::PILOT_LOCALES as $locale) {
+            foreach (['home', 'vps', 'hourly', 'n8n', 'gpu', 'ai', 'about', 'speed', 'official'] as $page) {
+                $expectedNames[] = InternationalMarket::routeNamePrefix($locale).$page;
+            }
+        }
+        $this->assertEqualsCanonicalizing($expectedNames, $routes->map(fn ($route) => $route->getName())->values()->all());
         foreach ($routes as $route) {
             $this->assertEqualsCanonicalizing(['GET', 'HEAD'], $route->methods());
         }

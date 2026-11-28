@@ -1,8 +1,9 @@
 @php
     $loc = app()->getLocale();
-    $sharedMarketHome = $marketFullHome ?? false;
+    $sharedMarketHome = ($marketFullHome ?? false) || ($marketFullPage ?? false);
     $marketLanguageLinks = \App\Support\InternationalMarket::switcher();
-    $siteLanguageLinks = array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks;
+    $exactInformationLinks = \App\Support\PublicInformationParity::currentEquivalents();
+    $siteLanguageLinks = $exactInformationLinks ?: (array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks);
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;
@@ -73,7 +74,8 @@
             'activeLanguage' => $loc,
             'languageSwitcherLabel' => 'Language',
             'languageSwitcherWrap' => $marketLanguageLinks !== [],
-            'highlightMarketLocale' => $sharedMarketHome,
+            'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
+            'exactLanguages' => $exactInformationLinks !== [],
         ])
       </div>
     </div>
@@ -421,7 +423,8 @@
           'languageLinks' => $siteLanguageLinks,
           'activeLanguage' => $loc,
           'languageSwitcherWrap' => $marketLanguageLinks !== [],
-          'highlightMarketLocale' => $sharedMarketHome,
+          'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
+          'exactLanguages' => $exactInformationLinks !== [],
       ])
     </div>
   </div>

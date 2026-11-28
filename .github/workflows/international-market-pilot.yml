@@ -5,6 +5,7 @@ on:
     branches: [develop]
     paths:
       - 'website/app/Support/InternationalMarket.php'
+      - 'website/app/Support/PublicInformationParity.php'
       - 'website/app/Support/HomeServiceDirectory.php'
       - 'website/app/Providers/AppServiceProvider.php'
       - 'website/app/helpers.php'
@@ -17,13 +18,17 @@ on:
       - 'website/routes/international-market.php'
       - 'website/routes/web.php'
       - 'website/config/international-market.php'
+      - 'website/config/pages.php'
       - 'website/config/pagecache.php'
       - 'website/config/servernet.php'
       - 'website/lang/**/international-market.php'
+      - 'website/lang/**/public-information.php'
       - 'website/lang/ru/**'
       - 'website/lang/az/**'
       - 'website/resources/views/layouts/site.blade.php'
       - 'website/resources/views/pages/home.blade.php'
+      - 'website/resources/views/pages/content.blade.php'
+      - 'website/resources/views/pages/vps-hourly.blade.php'
       - 'website/resources/views/pages/international-market.blade.php'
       - 'website/resources/views/partials/header.blade.php'
       - 'website/resources/views/partials/language-switcher.blade.php'
@@ -36,6 +41,7 @@ on:
       - 'website/public/assets/js/site.js'
       - 'website/tests/Feature/InternationalMarketPilotTest.php'
       - 'website/tests/Feature/InternationalMarketSharedHomeTest.php'
+      - 'website/tests/Feature/InternationalPublicParityTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
       - 'website/tests/Feature/ForeignLocalePriceGuardTest.php'
@@ -96,12 +102,16 @@ jobs:
         run: |
           set -euo pipefail
           php -l app/Support/InternationalMarket.php
+          php -l app/Support/PublicInformationParity.php
           php -l app/Http/Controllers/InternationalMarketController.php
           php -l routes/international-market.php
           php -l config/international-market.php
+          php -l config/pages.php
           php -l lang/ru/international-market.php
           php -l lang/az/international-market.php
-          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          php -l lang/ru/hourly.php
+          php -l lang/az/hourly.php
+          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'

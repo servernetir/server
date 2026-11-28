@@ -220,7 +220,7 @@ class MenuManager
         $cols = (array) config('servernet.footer_menu', []);
         $ov = $this->overrides();
         $out = [];
-        $fallback = \App\Support\InternationalMarket::currentSharedHomeLocale() === $locale ? 'en' : 'fa';
+        $fallback = \App\Support\InternationalMarket::currentSharedPublicLocale() === $locale ? 'en' : 'fa';
 
         foreach ($cols as $key => $col) {
             $row = $ov['footer:'.$key] ?? null;
@@ -442,7 +442,7 @@ class MenuManager
         // The two additional public homes follow the English storefront's
         // menu group, not Persian-only entries; country filtering still runs.
         return $only === null || in_array($locale, (array) $only, true)
-            || (\App\Support\InternationalMarket::currentSharedHomeLocale() === $locale
+            || (\App\Support\InternationalMarket::currentSharedPublicLocale() === $locale
                 && in_array('en', (array) $only, true));
     }
 
@@ -451,7 +451,7 @@ class MenuManager
         $label = $item['label'] ?? '';
 
         if (is_array($label)) {
-            $fallback = \App\Support\InternationalMarket::currentSharedHomeLocale() === $locale ? 'en' : 'fa';
+            $fallback = \App\Support\InternationalMarket::currentSharedPublicLocale() === $locale ? 'en' : 'fa';
 
             return (string) ($label[$locale] ?? $label[$fallback] ?? '—');
         }

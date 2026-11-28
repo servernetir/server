@@ -10,6 +10,6 @@
             $isCurrentLanguage = $languageCode === $activeLanguage;
             $isPilotLanguage = in_array($languageCode, \App\Support\InternationalMarket::PILOT_LOCALES, true);
         @endphp
-        <a href="{{ $languageUrl }}"@if($isMarketSwitcher || $isPilotLanguage) lang="{{ $languageCode }}"@endif @if($identifyCurrentMarket || ! $isPilotLanguage) @class(['active' => $isCurrentLanguage]) @endif @if($identifyCurrentMarket && $isCurrentLanguage) aria-current="page" @endif>{{ \App\Support\InternationalMarket::LANGUAGES[$languageCode]['label'] }}</a>
+        <a href="{{ $languageUrl }}"@if($isMarketSwitcher || $isPilotLanguage || ($exactLanguages ?? false)) lang="{{ $languageCode }}"@endif @if($identifyCurrentMarket || ! $isPilotLanguage) @class(['active' => $isCurrentLanguage]) @endif @if($identifyCurrentMarket && $isCurrentLanguage) aria-current="page" @endif>{{ \App\Support\InternationalMarket::LANGUAGES[$languageCode]['label'] }}</a>
     @endforeach
 </nav>

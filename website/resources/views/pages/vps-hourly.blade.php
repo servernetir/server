@@ -178,7 +178,7 @@
   <a href="#plans">{{ $hvUx['jump_plans'] }}</a>
   <a href="#rates">{{ $hvUx['jump_rates'] }}</a>
   <a href="#buying-guide">{{ $hvUx['jump_guide'] }}</a>
-  <a href="#linux-hourly-guide">{{ lc(['fa' => 'راهنمای لینوکس و SSH', 'en' => 'Linux and SSH guide', 'tr' => 'Linux ve SSH rehberi']) }}</a>
+  <a href="#linux-hourly-guide">{{ lc(['fa' => 'راهنمای لینوکس و SSH', 'en' => 'Linux and SSH guide', 'tr' => 'Linux ve SSH rehberi', 'ru' => 'Руководство по Linux и SSH', 'az' => 'Linux və SSH təlimatı']) }}</a>
   <a href="#faq">{{ $hvUx['jump_faq'] }}</a>
 </nav>
 @include('partials.hourly-calculator')
@@ -377,7 +377,7 @@
       <a href="{{ lroute('catalog', ['category' => 'vps', 'slug' => 'trading']) }}">{{ __('ui.hv_cross_trading') }}</a>
       <a href="{{ lroute('catalog', ['category' => 'cloud', 'slug' => 'iaas']) }}">{{ __('ui.hv_cross_iaas') }}</a>
       <a href="{{ lroute('domain.search') }}">{{ __('ui.hv_cross_domains') }}</a>
-      <a href="{{ lroute('hosting', 'python') }}">{{ lc(['fa' => 'هاست پایتون برای Django و Flask', 'en' => 'Python hosting for Django and Flask', 'tr' => 'Django ve Flask için Python hosting']) }}</a>
+      <a href="{{ lroute('hosting', 'python') }}">{{ lc(['fa' => 'هاست پایتون برای Django و Flask', 'en' => 'Python hosting for Django and Flask', 'tr' => 'Django ve Flask için Python hosting', 'ru' => 'Хостинг Python для Django и Flask', 'az' => 'Django və Flask üçün Python hostinqi']) }}</a>
       <a href="{{ lroute('contact') }}">{{ __('ui.nav_contact') }}</a>
     </div>
   </div>

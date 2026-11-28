@@ -96,6 +96,30 @@ final class InternationalMarket
         return $request->attributes->get($key) === $locale ? $locale : null;
     }
 
+    public static function currentSharedPublicLocale(): ?string
+    {
+        $homeLocale = self::currentSharedHomeLocale();
+        if ($homeLocale !== null) {
+            return $homeLocale;
+        }
+
+        $locale = app()->getLocale();
+        if (! in_array($locale, self::PILOT_LOCALES, true)) {
+            return null;
+        }
+
+        $request = request();
+        $key = self::class.'.sharedPublicLocale';
+        if (! $request->attributes->has($key)) {
+            $page = PublicInformationParity::currentPage();
+            $request->attributes->set($key, $page !== null
+                && $request->route()?->getName() === self::routeNamePrefix($locale).$page
+                && PublicInformationParity::isReady($locale, $page) ? $locale : false);
+        }
+
+        return $request->attributes->get($key) === $locale ? $locale : null;
+    }
+
     /** Public sitemap/link tooling knows the pilot prefixes without enabling checkout. */
     public static function localeFromPath(string $path): string
     {
@@ -166,11 +190,15 @@ final class InternationalMarket
         return $urls;
     }
 
-    /** Resolve shared-home links to a published public route or an English handoff. */
+    /** Resolve shared-site links to a published public route or an English handoff. */
     public static function sharedHomeLink(string $locale, string $name, mixed $parameters = []): string
     {
         $english = AppServiceProvider::LOCALES['en'].$name;
-        if (self::currentSharedHomeLocale() === $locale || self::isSharedHomeLocale($locale)) {
+        if (self::currentSharedPublicLocale() === $locale || self::isSharedHomeLocale($locale)) {
+            $query = self::consumePublicParameters(Arr::wrap($parameters), []);
+            if ($query !== null && PublicInformationParity::isReady($locale, $name)) {
+                return PublicInformationParity::url($locale, $name, $query);
+            }
             foreach (self::PAGES as $page => $definition) {
                 $required = $definition['params'];
                 if ($english !== $definition['catalog']) {
@@ -218,6 +246,12 @@ final class InternationalMarket
                     return true;
                 }
             }
+            foreach (PublicInformationParity::PAGES as $page => $definition) {
+                if (trim($locale.$definition['path'], '/') === trim($path, '/')
+                    && PublicInformationParity::isReady($locale, $page)) {
+                    return true;
+                }
+            }
         }
 
         return false;
@@ -230,6 +264,11 @@ final class InternationalMarket
         foreach (self::publishedLocales() as $locale) {
             foreach (array_keys(self::PAGES) as $page) {
                 $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
+            }
+            foreach (array_keys(PublicInformationParity::PAGES) as $page) {
+                if (PublicInformationParity::isReady($locale, $page)) {
+                    $entries[] = ['loc' => PublicInformationParity::url($locale, $page), 'lastmod' => null];
+                }
             }
         }
 

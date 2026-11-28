@@ -4,10 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Http\Middleware\ConsoleHost;
 use App\Support\InternationalMarket;
+use App\Support\PublicInformationParity;
 use Illuminate\View\View;
 
 final class InternationalMarketController extends Controller
 {
+    public function showInformation(string $marketLocale, string $marketPage): View
+    {
+        abort_unless(PublicInformationParity::isReady($marketLocale, $marketPage), 404);
+
+        return app(SiteController::class)->page(PublicInformationParity::PAGES[$marketPage]['content'])->with([
+            'marketLocale' => $marketLocale,
+            'marketLanguage' => InternationalMarket::LANGUAGES[$marketLocale],
+            'marketContent' => InternationalMarket::content($marketLocale),
+            'marketCanonical' => PublicInformationParity::url($marketLocale, $marketPage),
+            'marketAlternates' => PublicInformationParity::currentEquivalents(),
+            'marketFullPage' => true,
+        ]);
+    }
+
     public function show(string $marketLocale, string $marketPage): View
     {
         abort_unless(InternationalMarket::isPublished($marketLocale)

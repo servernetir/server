@@ -4,7 +4,8 @@
     // It is not a full checkout/account locale, and its SEO identity is explicit.
     $isPublicMarket = isset($marketLocale, $marketLanguage, $marketContent, $marketAlternates);
     $isRealMarketHome = $isPublicMarket && ($marketFullHome ?? false);
-    $isCompactMarket = $isPublicMarket && ! $isRealMarketHome;
+    $isRealMarketInformation = $isPublicMarket && ($marketFullPage ?? false);
+    $isCompactMarket = $isPublicMarket && ! $isRealMarketHome && ! $isRealMarketInformation;
     $isExistingHome = request()->routeIs('home', 'en.home', 'tr.home');
     $documentLocale = $isPublicMarket ? $marketLocale : app()->getLocale();
     $documentDirection = $isPublicMarket ? $marketLanguage['dir'] : ($isFa ? 'rtl' : 'ltr');
@@ -48,7 +49,7 @@
         ENT_QUOTES | ENT_HTML5,
         'UTF-8'
     );
-    $canonicalUrl = $canonicalSection ?: ($isRealMarketHome ? $marketCanonical : url()->current());
+    $canonicalUrl = $canonicalSection ?: ($isRealMarketHome || $isRealMarketInformation ? $marketCanonical : url()->current());
 @endphp
 {{--
   🔴 صفحهٔ خطا نباید خودش را canonical کند و نباید hreflang بدهد.
@@ -82,9 +83,11 @@
 @php
     // A fully translated homepage can be equivalent to an existing homepage.
     // Compact discovery guides are not equivalent to full catalog pages.
+    $exactInformationUrls = \App\Support\PublicInformationParity::currentEquivalents();
     $hrefLangUrls = match (true) {
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         $isCompactMarket => $marketAlternates,
+        $exactInformationUrls !== [] => $exactInformationUrls,
         ! empty($altUrls) && is_array($altUrls) => $altUrls,
         default => $localeUrls,
     };
