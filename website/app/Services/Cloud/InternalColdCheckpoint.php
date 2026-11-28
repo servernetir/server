@@ -15,8 +15,10 @@ final class InternalColdCheckpoint
 {
     private const TABLE = 'cloud_internal_checkpoints';
 
-    public function __construct(private readonly CloudManager $manager)
-    {
+    public function __construct(
+        private readonly CloudManager $manager,
+        private readonly HetznerInternalCheckpointClient $checkpointClient,
+    ) {
     }
 
     public function submit(string $operation): array
@@ -68,7 +70,7 @@ final class InternalColdCheckpoint
         return $this->observeScoped($this->key($scope), $driver);
     }
 
-    private function observeScoped(array $key, HetznerClient $driver): array
+    private function observeScoped(array $key, HetznerInternalCheckpointClient $driver): array
     {
         $row = DB::table(self::TABLE)->where($key)->first();
         if ($row === null) {
@@ -113,7 +115,7 @@ final class InternalColdCheckpoint
             throw new \RuntimeException('checkpoint_driver_unavailable');
         }
 
-        return [$s, $driver];
+        return [$s, $this->checkpointClient];
     }
 
     private function key(array $s): array

@@ -103,6 +103,11 @@ namespace Illuminate\Support\Facades {
     class Http
     {
         public static function withToken(string $value): self { return new self; }
+        public function withOptions(array $options): self
+        {
+            \check($options === ['allow_redirects' => false], 'provider redirects must remain disabled');
+            return $this;
+        }
         public function acceptJson(): self { return $this; }
         public function timeout(int $seconds): self { return $this; }
         public function connectTimeout(int $seconds): self { return $this; }
@@ -143,6 +148,7 @@ namespace Illuminate\Support\Facades {
 
 namespace {
     use App\Services\Cloud\CloudManager;
+    use App\Services\Cloud\HetznerInternalCheckpointClient;
     use App\Services\Cloud\InternalColdCheckpoint;
     use CheckpointFixture\World;
 
@@ -167,9 +173,10 @@ namespace {
     $root = dirname(__DIR__, 2).'/app/Services/Cloud/';
     require $root.'CloudProvider.php';
     require $root.'HetznerClient.php';
+    require $root.'HetznerInternalCheckpointClient.php';
     require $root.'InternalColdCheckpoint.php';
 
-    $cp = new InternalColdCheckpoint(new CloudManager);
+    $cp = new InternalColdCheckpoint(new CloudManager, new HetznerInternalCheckpointClient);
     $op = str_repeat('a', 32);
     World::reset(); World::$console = false;
     try { $cp->submit($op); check(false, 'web request allowed'); }

@@ -5,6 +5,12 @@ Recovery and cannot set a recovery receipt, enroll a candidate, power a server
 off, rebuild, or change traffic. Do not use it to work around a refused or
 pending recovery operation. It is disabled by default.
 
+The normal Hetzner provisioning driver stays byte-for-byte unchanged. The
+checkpoint transport is a separate class with fixed provider destinations and
+redirects disabled; it is reachable in the app only from the scoped operator
+command. Source installation is additive and does not authorize the schema
+change, enabling the feature, or submitting a provider operation.
+
 After reviewed application deployment and schema migration, a separately
 authorized maintenance operation must specify one exact operator window,
 internal owner, service, provider resource ID, IPv4, disk capacity, and gross
