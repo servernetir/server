@@ -37,6 +37,16 @@ foreach ($report as $locale => $groups) {
     foreach (['test', 'app', 'worker'] as $index => $id) {
         expectSame($id, $hourly["scenarios.$index.id"], "$locale hourly calculator scenario identifier must not be translated");
     }
+    $transactional = loadDictionary($root.'/'.$locale.'/transactional-email.php');
+    foreach (['shield', 'send', 'check'] as $index => $id) {
+        expectSame($id, $transactional["delivery_cards.$index.0"], "$locale transactional-email icon identifier must not be translated");
+    }
+    foreach (['transactional-email-setup', 'spf-dkim-dmarc-setup', 'email-client-configuration'] as $index => $slug) {
+        expectSame($slug, $transactional["guides.$index.0"], "$locale transactional-email guide route must not be translated");
+    }
+    expectSame('EUR', $transactional['currency_eur'], "$locale transactional-email EUR code must not change");
+    expectSame('USD', $transactional['currency_usd'], "$locale transactional-email USD code must not change");
+    expectSame(true, str_contains($transactional['price_note'], '50 KB'), "$locale transactional-email estimate message size must not change");
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
