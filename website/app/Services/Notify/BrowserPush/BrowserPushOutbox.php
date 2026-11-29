@@ -60,7 +60,7 @@ final class BrowserPushOutbox
             return;
         }
         $customer = Customer::query()->find($ticket->customer_id);
-        if ($customer === null || ! $customer->isActive()) {
+        if ($customer === null || ! $customer->isActive() || ! BrowserPushConfig::allowsCustomer($customer->id)) {
             return;
         }
 

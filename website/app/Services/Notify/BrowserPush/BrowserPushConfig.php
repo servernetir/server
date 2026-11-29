@@ -3,6 +3,7 @@
 namespace App\Services\Notify\BrowserPush;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Minishlink\WebPush\WebPush;
 
@@ -23,6 +24,19 @@ final class BrowserPushConfig
             && is_string(config('browser-push.subject'))
             && config('browser-push.subject') !== ''
             && class_exists(WebPush::class);
+    }
+
+    public static function allowsCustomer(int|string|null $customerId): bool
+    {
+        if ($customerId === null) {
+            return false;
+        }
+        if ((bool) config('browser-push.public_enabled', false)) {
+            return true;
+        }
+        $ids = array_map('trim', explode(',', (string) config('browser-push.pilot_customer_ids', '')));
+
+        return in_array((string) $customerId, $ids, true);
     }
 
     public static function installed(): bool
@@ -56,7 +70,9 @@ final class BrowserPushConfig
             return (bool) $request->attributes->get($key);
         }
         try {
-            $available = self::permitted($request) && self::ready();
+            $available = self::permitted($request)
+                && self::allowsCustomer(Auth::guard('customer')->id())
+                && self::ready();
         } catch (\Throwable) {
             // A partially installed or unavailable push store cannot break the panel.
             $available = false;

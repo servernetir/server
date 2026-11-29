@@ -87,6 +87,9 @@ final class BrowserPushWorker
 
             return $this->finish($delivery, 'suppressed', 'revoked');
         }
+        if (! BrowserPushConfig::allowsCustomer($customer->id)) {
+            return $this->finish($delivery, 'suppressed', 'pilot_excluded');
+        }
 
         // Revalidate the committed message and ownership at send time. We
         // deliberately never SELECT its body or the ticket subject.

@@ -40,6 +40,7 @@ class BrowserPushTest extends TestCase
         $keys = VAPID::createVapidKeys();
         config([
             'browser-push.enabled' => true,
+            'browser-push.public_enabled' => true,
             'browser-push.public_key' => $keys['publicKey'],
             'browser-push.private_key' => $keys['privateKey'],
         ]);
@@ -118,6 +119,33 @@ class BrowserPushTest extends TestCase
         $this->get('/account/tickets/'.$ticket->id)->assertOk()->assertDontSee('data-browser-push', false);
         $this->assertDatabaseCount('browser_push_subscriptions', 0);
         $this->get('/account/notifications')->assertNotFound();
+    }
+
+    public function test_pilot_scope_is_enforced_at_enrollment_enqueue_and_delivery_time(): void
+    {
+        $pilot = $this->customer();
+        $other = $this->customer();
+        $this->enroll($pilot, 'pilot-fixture');
+        $this->enroll($other, 'previously-consented-fixture');
+        $pilotTicket = $this->ticket($pilot);
+        $otherTicket = $this->ticket($other);
+        $replies = app(TicketReplyService::class);
+        // An old queued event must not bypass the now restricted pilot.
+        $replies->post($otherTicket, null, null, 'Existing queued fixture');
+        config(['browser-push.public_enabled' => false, 'browser-push.pilot_customer_ids' => (string) $pilot->id]);
+        $replies->post($otherTicket, null, null, 'Outside pilot');
+        $replies->post($pilotTicket, null, null, 'Pilot fixture');
+        $this->assertDatabaseCount('browser_push_deliveries', 2);
+        $payload = ['consent' => true, 'category' => 'ticket_reply', 'subscription' => $this->subscription('outside-pilot')];
+        $this->actingAs($other, 'customer')->postJson('/account/browser-push/subscribe', $payload)->assertNotFound();
+        $this->get('/account/notifications')->assertNotFound();
+        $this->actingAs($pilot, 'customer')->get('/account/notifications')->assertOk();
+        $transport = $this->fakeTransport([201]);
+        $stats = app(BrowserPushWorker::class)->run();
+        $this->assertSame(1, $stats['accepted']);
+        $this->assertSame(1, $stats['suppressed']);
+        $this->assertCount(1, $transport->calls);
+        $this->assertSame('/account/tickets/'.$pilotTicket->id, $transport->calls[0]['payload']['path']);
     }
 
     public function test_offer_only_on_success_and_notifications_settings_are_localized(): void
