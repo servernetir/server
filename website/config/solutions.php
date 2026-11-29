@@ -565,6 +565,498 @@ return [
             'cta_d' => 'BPMN tasarımcısını hemen ücretsiz deneyin veya tam ERP uygulaması için bizimle konuşun.',
             'cta_btn' => 'BPMN tasarımcısını aç', 'cta_href' => 'https://bpmn.servernet.cloud', 'cta_btn2' => 'ERP danışmanlığı',
         ],
+        'ru' => [
+            'meta_t' => 'BPMN и ERP для бизнеса — проектирование и внедрение процессов',
+            'meta_d' => 'Моделируйте и автоматизируйте бизнес-процессы в BPMN и внедряйте корпоративные ERP-системы. Команда ServerNet сопровождает путь от онлайн-модели до полноценного запуска.',
+            'badge' => 'Моделирование процессов и бесплатный онлайн-инструмент',
+            'h1a' => 'Спроектируйте процессы,',
+            'h1b' => 'чтобы на них работала вся компания.',
+            'lead' => 'ServerNet помогает от моделирования по BPMN до полного внедрения ERP. Превращаем разрозненные процессы, известные лишь отдельным сотрудникам, в ясные, автоматизированные и измеримые рабочие цепочки. Онлайн-инструмент проектирования уже доступен бесплатно.',
+            'cta1' => [
+                'label' => 'Открыть редактор BPMN',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'Консультация по внедрению',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Модели BPMN 2.0',
+                    'l' => 'Международный стандарт',
+                ],
+                1 => [
+                    'n' => 'В браузере',
+                    'l' => 'Проектируйте без установки',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'Внедрение на предприятии',
+                ],
+                3 => [
+                    'n' => 'Интеграция',
+                    'l' => 'Связь с вашими системами',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Моделирование по стандарту BPMN 2.0',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'Удобный экспорт и обмен',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'Интеграция с ERP и базами данных',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Консультации и внедрение под ключ',
+                ],
+            ],
+            'features_badge' => 'Что мы поставляем',
+            'features_t' => 'От карты процессов к работающей системе',
+            'features_d' => 'Проектирование процессов и корпоративное ПО помогут организации расти упорядоченно и масштабироваться.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Проектирование процессов (BPMN)',
+                    'd' => 'Моделируем бизнес-процессы по международному стандарту BPMN 2.0, чтобы их было удобно понимать, проверять и выполнять.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'Автоматизация рабочих процессов',
+                    'd' => 'Преобразуем ручные и бумажные этапы в автоматизированные цепочки с согласованиями, уведомлениями и сроками.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'Внедрение ERP',
+                    'd' => 'Внедряем ERP под ваши требования и объединяем модули финансов, запасов, продаж и кадров.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'Интеграция систем',
+                    'd' => 'Связываем ERP и процессы с вашим сайтом, магазином, бухгалтерией и другими действующими системами.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'Модули на заказ',
+                    'd' => 'Если типовое решение не подходит, разрабатываем модули или программное обеспечение под ваши задачи.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'Обучение и поддержка',
+                    'd' => 'Обучаем команду и сопровождаем систему после запуска, чтобы она работала стабильно.',
+                ],
+            ],
+            'steps_badge' => 'Как происходит внедрение',
+            'steps_t' => 'Перейдите к управлению по процессам за три шага',
+            'steps' => [
+                0 => [
+                    't' => 'Анализ и моделирование',
+                    'd' => 'Изучаем текущие процессы и преобразуем их в понятную оптимизированную карту BPMN.',
+                ],
+                1 => [
+                    't' => 'Внедрение системы',
+                    'd' => 'Разворачиваем ERP и рабочие процессы, подключаем их к действующим системам.',
+                ],
+                2 => [
+                    't' => 'Запуск и улучшение',
+                    'd' => 'Запускаем систему в работу, обучаем команду и продолжаем улучшения.',
+                ],
+            ],
+            'faq_t' => 'Частые вопросы о процессах и ERP',
+            'faq' => [
+                0 => [
+                    'q' => 'Можно ли пользоваться инструментом BPMN бесплатно?',
+                    'a' => 'Да. Онлайн-редактор BPMN от ServerNet бесплатен: создайте модель процесса и экспортируйте её в стандартном формате.',
+                ],
+                1 => [
+                    'q' => 'В чём разница между BPMN и ERP?',
+                    'a' => 'BPMN — язык моделирования процессов. ERP — программа, которая помогает выполнять эти процессы и управляет ресурсами. Мы предлагаем обе части.',
+                ],
+                2 => [
+                    'q' => 'Подключается ли решение к нашим текущим системам?',
+                    'a' => 'Да. При внедрении подключаем сайт, магазин, бухгалтерию и существующие базы данных.',
+                ],
+            ],
+            'cta_t' => 'Перенесите процессы из головы в систему',
+            'cta_d' => 'Попробуйте редактор BPMN бесплатно прямо сейчас или обсудите с нами полное внедрение ERP.',
+            'cta_btn' => 'Запустить редактор BPMN',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'Консультация по ERP',
+        ],
+        'az' => [
+            'meta_t' => 'Müəssisələr üçün BPMN və ERP — proseslərin layihələndirilməsi və tətbiqi',
+            'meta_d' => 'Biznes proseslərini BPMN ilə modelləşdirib avtomatlaşdırın və müəssisə ERP sistemlərini tətbiq edin. ServerNet komandası onlayn modelləşdirmədən tam istifadəyə verməyədək sizi müşayiət edir.',
+            'badge' => 'Proseslərin modelləşdirilməsi və pulsuz onlayn alət',
+            'h1a' => 'Proseslərinizi layihələndirin,',
+            'h1b' => 'təşkilatınızı onların üzərində qurun.',
+            'lead' => 'ServerNet BPMN standartı üzrə proses modelləşdirməsindən ERP-nin tam tətbiqinədək yanınızdadır. Pərakəndə və yalnız əməkdaşların yaddaşında olan prosesləri aydın, avtomatlaşdırılan və ölçülə bilən iş axınlarına çeviririk. Onlayn dizayn alətindən artıq pulsuz istifadə edə bilərsiniz.',
+            'cta1' => [
+                'label' => 'BPMN dizaynerini açın',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'Tətbiq üzrə məsləhət',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'BPMN 2.0 modelləri',
+                    'l' => 'Beynəlxalq standart',
+                ],
+                1 => [
+                    'n' => 'Veb üzərindən',
+                    'l' => 'Quraşdırmadan dizayn edin',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'Müəssisə səviyyəsində tətbiq',
+                ],
+                3 => [
+                    'n' => 'İnteqrasiya olunmuş',
+                    'l' => 'Sistemlərinizə qoşulur',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'BPMN 2.0 standartına uyğun modelləşdirmə',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'Rahat ixrac və paylaşma',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'ERP və verilənlər bazaları ilə inteqrasiya',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Əhatəli məsləhət və tətbiq',
+                ],
+            ],
+            'features_badge' => 'Təqdim etdiklərimiz',
+            'features_t' => 'Proses xəritəsindən işlək sistemə',
+            'features_d' => 'Proses dizaynı və müəssisə proqram təminatı təşkilatın nizamlı və miqyaslana bilən şəkildə böyüməsinə kömək edir.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Proses dizaynı (BPMN)',
+                    'd' => 'Biznes proseslərinizi qlobal BPMN 2.0 standartı ilə modelləşdiririk ki, aydın, nəzərdən keçirilə bilən və icraya uyğun olsun.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'İş axınının avtomatlaşdırılması',
+                    'd' => 'Əl ilə və kağız üzərində görülən addımları təsdiqlər, bildirişlər və son tarixlər olan avtomatlaşdırılmış iş axınlarına çeviririk.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'ERP tətbiqi',
+                    'd' => 'Tələblərinizə uyğun ERP quraşdırır, maliyyə, anbar, satış və insan resursları modullarını birləşdiririk.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'Sistem inteqrasiyası',
+                    'd' => 'ERP-ni və prosesləri veb sayt, mağaza, mühasibatlıq və digər mövcud sistemlərə bağlayırıq.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'Fərdi modullar',
+                    'd' => 'Hazır sistemlər uyğun olmadıqda tələblərinizə görə fərdi modul və ya proqram hazırlayırıq.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'Təlim və dəstək',
+                    'd' => 'Komandanıza təlim keçirik və tətbiqdən sonra sistemin sabit işləməsi üçün dəstək göstəririk.',
+                ],
+            ],
+            'steps_badge' => 'Tətbiq necə aparılır',
+            'steps_t' => 'Üç addımda proseslərlə idarəetməyə keçin',
+            'steps' => [
+                0 => [
+                    't' => 'Təhlil və model',
+                    'd' => 'Mövcud prosesləri araşdırıb aydın və təkmilləşdirilmiş BPMN xəritəsinə çeviririk.',
+                ],
+                1 => [
+                    't' => 'Sistemi tətbiq edin',
+                    'd' => 'ERP-ni və iş axınlarını tətbiq edib mövcud sistemlərə qoşuruq.',
+                ],
+                2 => [
+                    't' => 'İstifadəyə verin və təkmilləşdirin',
+                    'd' => 'Sistemi istifadəyə veririk, komandaya təlim keçir və təkmilləşdirməyə davam edirik.',
+                ],
+            ],
+            'faq_t' => 'Proseslər və ERP haqqında suallar',
+            'faq' => [
+                0 => [
+                    'q' => 'BPMN alətindən pulsuz istifadə etmək olar?',
+                    'a' => 'Bəli. ServerNet-in onlayn BPMN dizayneri pulsuzdur; prosesinizi modelləşdirib standart formatda ixrac edin.',
+                ],
+                1 => [
+                    'q' => 'BPMN ilə ERP arasında fərq nədir?',
+                    'a' => 'BPMN prosesləri modelləşdirmək üçün dildir; ERP prosesləri həyata keçirib resursları idarə edən proqramdır. Hər ikisini təqdim edirik.',
+                ],
+                2 => [
+                    'q' => 'Həll mövcud sistemlərimizə qoşulurmu?',
+                    'a' => 'Bəli. Tətbiq zamanı veb saytınızı, mağazanızı, mühasibatlığınızı və mövcud verilənlər bazalarınızı birləşdiririk.',
+                ],
+            ],
+            'cta_t' => 'Prosesləri fikirdən işlək sistemə keçirin',
+            'cta_d' => 'BPMN dizaynerini indi pulsuz sınayın və ya ERP-nin tam tətbiqini bizimlə müzakirə edin.',
+            'cta_btn' => 'BPMN dizaynerini başladın',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'ERP üzrə məsləhət',
+        ],
+        'fr' => [
+            'meta_t' => 'BPMN et ERP d’entreprise — conception et mise en œuvre des processus',
+            'meta_d' => 'Concevez et automatisez vos processus avec BPMN et mettez en œuvre un ERP d’entreprise. L’équipe ServerNet vous accompagne de la modélisation en ligne au déploiement.',
+            'badge' => 'Modélisation des processus et outil en ligne gratuit',
+            'h1a' => 'Concevez vos processus,',
+            'h1b' => 'puis faites-en la base de votre organisation.',
+            'lead' => 'ServerNet vous accompagne de la modélisation BPMN au déploiement complet de l’ERP. Nous transformons les processus dispersés ou seulement connus de quelques personnes en flux clairs, automatisés et mesurables. L’outil de conception en ligne est déjà gratuit.',
+            'cta1' => [
+                'label' => 'Ouvrir l’éditeur BPMN',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'Conseil en mise en œuvre',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Modèles BPMN 2.0',
+                    'l' => 'Norme internationale',
+                ],
+                1 => [
+                    'n' => 'En ligne',
+                    'l' => 'Concevez sans installation',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'Mise en œuvre en entreprise',
+                ],
+                3 => [
+                    'n' => 'Intégré à l’existant',
+                    'l' => 'Connecté à vos systèmes',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Modélisation selon la norme BPMN 2.0',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'Export et partage simples',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'Intégration aux ERP et bases de données',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Conseil et déploiement complets',
+                ],
+            ],
+            'features_badge' => 'Notre accompagnement',
+            'features_t' => 'De la carte des processus au système opérationnel',
+            'features_d' => 'Associez la conception des processus à un logiciel d’entreprise pour grandir de façon structurée et évolutive.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Conception des processus (BPMN)',
+                    'd' => 'Nous modélisons vos processus selon la norme internationale BPMN 2.0, dans une forme claire, révisable et adaptée à l’exécution.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'Automatisation des flux de travail',
+                    'd' => 'Nous remplaçons les étapes manuelles et papier par des flux automatisés avec validations, notifications et échéances.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'Mise en œuvre d’un ERP',
+                    'd' => 'Nous déployons un ERP adapté et intégrons les modules de finance, de stocks, de ventes et de ressources humaines.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'Intégration des systèmes',
+                    'd' => 'Nous relions l’ERP et les processus à votre site, à votre boutique, à la comptabilité et à vos autres systèmes existants.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'Modules sur mesure',
+                    'd' => 'Si les solutions standard ne conviennent pas, nous développons des modules ou des logiciels pour vos besoins.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'Formation et assistance',
+                    'd' => 'Nous formons votre équipe et l’accompagnons après le déploiement afin de maintenir la stabilité du système.',
+                ],
+            ],
+            'steps_badge' => 'Notre méthode de mise en œuvre',
+            'steps_t' => 'Passez à une organisation par processus en trois étapes',
+            'steps' => [
+                0 => [
+                    't' => 'Analyser et modéliser',
+                    'd' => 'Nous étudions les processus actuels et les transformons en une carte BPMN claire et optimisée.',
+                ],
+                1 => [
+                    't' => 'Mettre en œuvre',
+                    'd' => 'Nous déployons l’ERP et les flux de travail et les connectons à l’existant.',
+                ],
+                2 => [
+                    't' => 'Déployer et améliorer',
+                    'd' => 'Nous mettons en production, formons l’équipe et poursuivons les améliorations.',
+                ],
+            ],
+            'faq_t' => 'Questions fréquentes sur les processus et les ERP',
+            'faq' => [
+                0 => [
+                    'q' => 'L’outil BPMN est-il gratuit ?',
+                    'a' => 'Oui. L’éditeur BPMN en ligne de ServerNet est gratuit : modélisez votre processus et exportez-le dans le format standard.',
+                ],
+                1 => [
+                    'q' => 'Quelle différence entre BPMN et un ERP ?',
+                    'a' => 'BPMN sert à modéliser les processus ; un ERP est le logiciel qui les met en œuvre et gère vos ressources. Nous proposons les deux.',
+                ],
+                2 => [
+                    'q' => 'La solution se connecte-t-elle à nos systèmes actuels ?',
+                    'a' => 'Oui. Le déploiement intègre votre site, votre boutique, la comptabilité et les bases de données en place.',
+                ],
+            ],
+            'cta_t' => 'Faites passer vos processus de l’idée au système',
+            'cta_d' => 'Essayez gratuitement l’éditeur BPMN dès maintenant ou parlons d’un déploiement ERP complet.',
+            'cta_btn' => 'Lancer l’éditeur BPMN',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'Conseil en ERP',
+        ],
+        'ar' => [
+            'meta_t' => 'BPMN وERP للمؤسسات — تصميم العمليات وتنفيذها',
+            'meta_d' => 'صمّم عمليات الأعمال وأتمتها باستخدام BPMN، ونفّذ أنظمة ERP للمؤسسات. يرافقك فريق ServerNet من نمذجة العمليات عبر الإنترنت حتى نشر النظام بالكامل.',
+            'badge' => 'نمذجة العمليات وأداة مجانية عبر الإنترنت',
+            'h1a' => 'صمّم عملياتك،',
+            'h1b' => 'واجعلها أساس عمل مؤسستك.',
+            'lead' => 'يرافقك ServerNet من نمذجة العمليات وفق BPMN حتى التنفيذ الكامل لنظام ERP. نحوّل العمليات المتفرّقة أو المحفوظة في أذهان الأفراد إلى سير عمل واضح ومؤتمت وقابل للقياس. ويمكنك استخدام أداة التصميم عبر الإنترنت مجانًا الآن.',
+            'cta1' => [
+                'label' => 'افتح مصمّم BPMN',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'استشارة بشأن التنفيذ',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'نماذج BPMN 2.0',
+                    'l' => 'معيار عالمي',
+                ],
+                1 => [
+                    'n' => 'عبر الإنترنت',
+                    'l' => 'صمّم دون تثبيت',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'تنفيذ على مستوى المؤسسة',
+                ],
+                3 => [
+                    'n' => 'متكامل',
+                    'l' => 'يرتبط بأنظمتك',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'نمذجة وفق معيار BPMN 2.0',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'تصدير ومشاركة بسهولة',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'تكامل مع ERP وقواعد البيانات',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'استشارات وتنفيذ شاملان',
+                ],
+            ],
+            'features_badge' => 'ما نقدّمه',
+            'features_t' => 'من خريطة العمليات إلى نظام يعمل',
+            'features_d' => 'نجمع تصميم العمليات مع برمجيات المؤسسات لتساعد مؤسستك على النموّ بصورة منظّمة وقابلة للتوسّع.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'تصميم العمليات (BPMN)',
+                    'd' => 'ننمذج عمليات أعمالك وفق المعيار العالمي BPMN 2.0 لتكون واضحة وقابلة للمراجعة والتنفيذ.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'أتمتة سير العمل',
+                    'd' => 'نحوّل الخطوات اليدوية والورقية إلى سير عمل مؤتمت يشمل الموافقات والإشعارات والمواعيد النهائية.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'تنفيذ نظام ERP',
+                    'd' => 'ننشر نظام ERP ملائمًا لك ونربط وحدات المالية والمخزون والمبيعات والموارد البشرية.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'تكامل الأنظمة',
+                    'd' => 'نربط ERP والعمليات بموقعك ومتجرك ومحاسبتك وبقية الأنظمة القائمة.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'وحدات مخصّصة',
+                    'd' => 'إذا لم تناسبك الأنظمة الجاهزة، نطوّر وحدات أو برمجيات مخصّصة لاحتياجاتك.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'التدريب والدعم',
+                    'd' => 'ندرّب فريقك ونرافقه بعد النشر للحفاظ على استقرار النظام.',
+                ],
+            ],
+            'steps_badge' => 'كيف ننفّذ المشروع',
+            'steps_t' => 'انتقل إلى الإدارة القائمة على العمليات في ثلاث خطوات',
+            'steps' => [
+                0 => [
+                    't' => 'التحليل والنمذجة',
+                    'd' => 'نراجع العمليات الحالية ونحوّلها إلى خريطة BPMN واضحة ومحسّنة.',
+                ],
+                1 => [
+                    't' => 'تنفيذ النظام',
+                    'd' => 'ننشر ERP وسير العمل ونربطهما بالأنظمة القائمة.',
+                ],
+                2 => [
+                    't' => 'النشر والتحسين',
+                    'd' => 'نطلق النظام في بيئة العمل وندرّب الفريق ونواصل التحسين.',
+                ],
+            ],
+            'faq_t' => 'أسئلة متكرّرة حول العمليات وERP',
+            'faq' => [
+                0 => [
+                    'q' => 'هل أداة BPMN مجانية؟',
+                    'a' => 'نعم. مصمّم BPMN على الإنترنت من ServerNet مجاني. نمذج عمليتك وصدّر الناتج بالتنسيق القياسي.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين BPMN وERP؟',
+                    'a' => 'BPMN لغة لنمذجة العمليات، بينما ERP هو البرنامج الذي يشغّل تلك العمليات ويدير الموارد. نقدّم الخيارين معًا.',
+                ],
+                2 => [
+                    'q' => 'هل يتّصل الحل بأنظمتنا الحالية؟',
+                    'a' => 'نعم. يتكامل التنفيذ مع الموقع والمتجر والمحاسبة وقواعد البيانات القائمة.',
+                ],
+            ],
+            'cta_t' => 'انقل عملياتك من الأذهان إلى النظام',
+            'cta_d' => 'جرّب مصمّم BPMN مجانًا الآن، أو تواصل معنا لمناقشة تنفيذ نظام ERP بالكامل.',
+            'cta_btn' => 'شغّل مصمّم BPMN',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'استشارة بشأن ERP',
+        ],
     ],
 
     /* ================================================= زیرساخت سازمانی */
