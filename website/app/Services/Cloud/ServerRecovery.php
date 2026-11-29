@@ -39,7 +39,14 @@ class ServerRecovery
 
     private function save(Service $s, array $operation): void
     {
-        Service::whereKey($s->id)->update(['provision_meta->recovery_operation' => $operation]);
+        // A locked read/merge is portable across SQLite, MySQL and MariaDB,
+        // including installations using the mysql connection for MariaDB.
+        DB::transaction(function () use ($s, $operation) {
+            $row = Service::whereKey($s->id)->lockForUpdate()->firstOrFail();
+            $meta = (array) $row->provision_meta;
+            $meta['recovery_operation'] = $operation;
+            $row->forceFill(['provision_meta' => $meta])->save();
+        });
         $s->refresh();
     }
 

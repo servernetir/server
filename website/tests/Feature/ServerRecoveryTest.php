@@ -188,7 +188,8 @@ class ServerRecoveryTest extends TestCase
     public function test_delete_rebuild_and_password_reset_cannot_overlap_pending_recovery(): void
     {
         $s = $this->service();
-        $s->update(['provision_meta->recovery_operation' => ['state' => 'uncertain']]);
+        $s->update(['provision_meta' => ['preserved' => true, 'recovery_operation' => ['state' => 'uncertain']]]);
+        $this->assertTrue(ServerRecovery::pending($s->fresh()));
         Http::fake();
         $p = app(ProxmoxClient::class);
         $this->assertFalse($p->deleteServer('999')['ok']);
