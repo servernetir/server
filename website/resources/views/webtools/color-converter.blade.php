@@ -15,7 +15,8 @@
 (function () {
   const $ = id => document.getElementById(id);
   const COPY=@json(__('ui.wt_copy')), DONE=@json(__('ui.wt_copied'));
-  const L={onW:@json(__('ui.wt_cc_onwhite')),onB:@json(__('ui.wt_cc_onblack')),bad:@json(__('ui.wt_cc_bad'))};
+  const L={onW:@json(__('ui.wt_cc_onwhite')),onB:@json(__('ui.wt_cc_onblack')),bad:@json(__('ui.wt_cc_bad')),
+           cssVar:@json(__('ui.wt_cc_css_var')),aaLarge:@json(__('ui.wt_cc_aa_large'))};
 
   const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
   const hex2=n=>clamp(Math.round(n),0,255).toString(16).padStart(2,'0');
@@ -65,7 +66,7 @@
   const lum=c=>{const a=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
     return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];};
   const ratio=(a,b)=>{const l1=lum(a),l2=lum(b);return ((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05));};
-  const grade=r=>r>=7?'AAA':r>=4.5?'AA':r>=3?'AA Large':'✗';
+  const grade=r=>r>=7?'AAA':r>=4.5?'AA':r>=3?L.aaLarge:'✗';
 
   function show(rgb, syncPicker) {
     const [r,g,b]=rgb.map(v=>clamp(Math.round(v),0,255));
@@ -78,7 +79,7 @@
       ['HEX',hex],
       ['RGB','rgb('+r+', '+g+', '+b+')'],
       ['HSL','hsl('+Math.round(h)+', '+Math.round(s)+'%, '+Math.round(l)+'%)'],
-      ['CSS var','--color: '+hex+';'],
+      [L.cssVar,'--color: '+hex+';'],
     ];
     $('k-out').innerHTML=vals.map(v=>
       '<div class="wt-out-row"><span>'+v[0]+'</span><b dir="ltr">'+v[1]+'</b>'

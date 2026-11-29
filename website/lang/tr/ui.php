@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'Unix zaman damgası',
+    'wt_cc_css_var' => 'CSS değişkeni',
+    'wt_cc_aa_large' => 'AA (büyük metin)',
+    'wt_password_entropy' => 'Yaklaşık :bits bit entropi',
     'sr_contract' => 'Güncel katalog fiyatı alınamıyor. Tutar, mevcut aylık sözleşmeniz ve geçerli dönem indirimiyle hesaplanmıştır. Yeni kurulum ücreti yoktur.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'Yenile ve dönem seç',

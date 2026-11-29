@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'زمان‌مهر یونیکس',
+    'wt_cc_css_var' => 'متغیر CSS',
+    'wt_cc_aa_large' => 'AA (متن درشت)',
+    'wt_password_entropy' => 'حدود :bits بیت آنتروپی',
     'sr_contract' => 'قیمت تازهٔ کاتالوگ فعلاً در دسترس نیست؛ مبلغ از قرارداد ماهانهٔ فعلی شما و تخفیف معتبر همین دوره محاسبه شده است. هزینهٔ راه‌اندازی مجدد ندارد.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'تمدید و انتخاب دوره',

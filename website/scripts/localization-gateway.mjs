@@ -120,6 +120,14 @@ function walk(directory) {
 
 const publicControllers = ['Abuse', 'AiBuilder', 'AiStorefront', 'Blog', 'Careers', 'Catalog', 'Chat', 'CloudCatalog', 'CountryVps', 'CustomerApiDocs', 'Docs', 'DomainCheck', 'DomainSearch', 'EmailCampaignUnsubscribe', 'EmailUnsubscribe', 'Funnel', 'Gpu', 'GpuOrder', 'HourlyVps', 'IdentityStorefront', 'InternationalMarket', 'Lookup', 'ManagedN8n', 'OrderSummary', 'PartsShop', 'ReportConsultation', 'Report', 'ServerShop', 'Site', 'Solution', 'StorageCatalog', 'Tool', 'TransactionalEmail', 'Urmia', 'WebTools'];
 const publicMiddleware = ['CloudStoreBrowse', 'ConsoleHost', 'CustomerApiResponse', 'CustomerApiToken', 'CustomerCloudApiThrottle', 'EnforceCustomerIp', 'EnsureCustomerActive', 'HostSessionIsolation', 'IdentityPrivacy', 'LegacyDomain', 'PageCache', 'PrepareBirthdayReward', 'SecurityHeaders', 'SetLocale', 'StudioRateLimit', 'SupportTicketApiToken', 'TrackNotFound'];
+// Exact customer-facing values selected programmatically in account renewal,
+// hosting upgrades and cloud choice explanations. Do not scan entire service
+// classes or admit mixed billing groups on the basis of a prefix.
+const publicRuntimeUi = [
+    'sr_contract', 'sr_catalog', 'sr_unavailable', 'sr_busy', 'sr_replaced',
+    'hu_credit', 'hu_debit', 'hu_subtotal', 'hu_tax', 'hu_total', 'hu_changed', 'hu_invoice',
+    'choice_ram', 'choice_disk', 'choice_arch', 'choice_cpu',
+];
 // Mixed management/customer dictionaries must use a real key or subsection.
 // Whole-group references alone are not enough to send a mixed dictionary.
 const publicWholeGroups = new Set(['home_slides', 'home_discovery', 'hourly', 'hosting-seo', 'hosting-connection', 'vps-guide', 'vps-catalog', 'country-seo', 'search-growth', 'shop_seo', 'storage', 'studio_landing', 'studio_home', 'studio_download', 'domain-discovery', 'domain-pricing', 'ai_experience', 'ai_model', 'identity_product', 'n8n', 'transactional-email', 'part_finder', 'atlas', 'equipment']);
@@ -160,7 +168,8 @@ function publicReferences() {
             refs.get(group).set(`${prefix ? 'prefix' : 'key'}:${key}`, { key, prefix });
         }
     }
-    for (const key of footerMenuReferences(fs.readFileSync(path.join(ROOT, 'config/servernet.php'), 'utf8'))) {
+    const footerUi = footerMenuReferences(fs.readFileSync(path.join(ROOT, 'config/servernet.php'), 'utf8'));
+    for (const key of [...footerUi, ...publicRuntimeUi]) {
         if (!refs.has('ui')) refs.set('ui', new Map());
         refs.get('ui').set('key:' + key, { key, prefix: false });
     }

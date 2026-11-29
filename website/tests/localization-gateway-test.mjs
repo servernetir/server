@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { batches, committedIrt, flatten, footerMenuReferences, isPublicKey, lockedValue, makePlan, makeStudioBatch, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, reviewStudioBatch, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
 
 const source = parseDictionary(`<?php
@@ -94,6 +95,21 @@ const missingPublicUi = livePublic.plan.filter(job => job.group === 'ui')
 assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all four new locales, without Laravel fallback');
 
 const guideTargets = ['ru', 'az', 'fr', 'ar'];
+const uiByLocale = new Map(['en', 'fa', 'tr', ...guideTargets].map(locale => [
+    locale, flatten(parseDictionary(readFileSync(new URL('../lang/' + locale + '/ui.php', import.meta.url), 'utf8'))),
+]));
+for (const key of [
+    'sr_contract', 'sr_catalog', 'sr_unavailable', 'sr_busy', 'sr_replaced',
+    'hu_credit', 'hu_debit', 'hu_subtotal', 'hu_tax', 'hu_total', 'hu_changed', 'hu_invoice',
+    'choice_ram', 'choice_disk', 'choice_arch', 'choice_cpu',
+    'wt_ts_unix', 'wt_cc_css_var', 'wt_cc_aa_large', 'wt_password_entropy',
+]) {
+    assert(livePublic.eligible.get('ui').has(key), 'Expected audited runtime UI key: ' + key);
+    for (const locale of guideTargets) {
+        assert.equal(validateValue(key, uiByLocale.get('en').get(key), uiByLocale.get(locale).get(key), locale), null,
+            'Localized runtime text and placeholders: ' + locale + '/' + key);
+    }
+}
 const guideCatalog = parseDictionary(readFileSync(new URL('../resources/content/webtools-seo.php', import.meta.url), 'utf8'));
 for (const slug of [
     'json-formatter', 'base64', 'url-encoder', 'css-formatter',
@@ -124,7 +140,57 @@ assert.match(jwtView, /__\('ui\.wt_jwt_header'\)/);
 assert.match(jwtView, /__\('ui\.wt_jwt_payload'\)/);
 assert.match(jwtView, /detail\.textContent = String\(value\)/);
 assert.doesNotMatch(jwtView, /\.(?:innerHTML|outerHTML|insertAdjacentHTML)\b/);
-const jwtMessages = flatten(parseDictionary(readFileSync(new URL('../lang/en/ui.php', import.meta.url), 'utf8')));
-assert.equal(jwtMessages.get('wt_jwt_valid'), 'not expired');
+assert.equal(uiByLocale.get('en').get('wt_jwt_valid'), 'not expired');
+
+// Exercise the actual browser scripts with a minimal, offline DOM stub.
+function runTool(slug, locale, elements, now) {
+    const view = readFileSync(new URL('../resources/views/webtools/' + slug + '.blade.php', import.meta.url), 'utf8');
+    const script = view.split('<script>')[1].split('</script>')[0]
+        .replaceAll('@json(app()->getLocale())', JSON.stringify(locale))
+        .replace(/@json\(__\('ui\.([a-z_]+)'\)\)/g, (_, key) => JSON.stringify(uiByLocale.get(locale).get(key)));
+    for (const el of Object.values(elements)) {
+        el.events = {};
+        el.addEventListener = (type, handler) => { el.events[type] = handler; };
+        el.click = () => el.onclick();
+        if (Object.hasOwn(el, 'value')) {
+            let value = String(el.value);
+            Object.defineProperty(el, 'value', {
+                get: () => value,
+                set: next => { value = String(next); },
+            });
+        }
+    }
+    const DateStub = class extends Date { static now() { return now; } };
+    runInNewContext(script, { document: { getElementById: id => elements[id] }, Date: DateStub }, { timeout: 500 });
+}
+const byteInput = {
+    'y-in': { value: '1' },
+    'y-unit': { value: '1', options: Array.from({ length: 6 }, () => ({})) },
+    'y-si': { checked: false },
+    'y-out': {},
+};
+runTool('byte-converter', 'fr', byteInput, 0);
+assert.equal(byteInput['y-unit'].options[1].textContent, 'KiB');
+assert(byteInput['y-out'].innerHTML.includes('<span>B</span><b dir="ltr">' + new Intl.NumberFormat('fr').format(1024)));
+byteInput['y-si'].checked = true;
+byteInput['y-si'].events.input();
+assert.equal(byteInput['y-unit'].options[1].textContent, 'kB');
+assert(byteInput['y-out'].innerHTML.includes('<span>B</span><b dir="ltr">' + new Intl.NumberFormat('fr').format(1000)));
+
+const now = Date.UTC(2026, 1, 5, 11, 38);
+for (const locale of ['ar', 'az', 'fa', 'fr', 'ru', 'tr', 'en']) {
+    const dates = {
+        's-ts': { value: '' }, 's-dt': { value: '' }, 's-now': {},
+        's-ms': { checked: false }, 's-msg': {}, 's-out': {},
+    };
+    runTool('timestamp-converter', locale, dates, now);
+    assert(dates['s-out'].innerHTML.includes(new Date(now).toISOString()));
+    assert(dates['s-out'].innerHTML.includes(uiByLocale.get(locale).get('wt_ts_now')));
+    dates['s-ts'].value = String(now / 1000 + 60);
+    dates['s-ts'].events.input();
+    assert(dates['s-out'].innerHTML.includes(new Intl.RelativeTimeFormat(locale, {
+        style: 'short', numeric: 'always',
+    }).format(1, 'minute')), 'Expected relative time in ' + locale);
+}
 
 console.log('Offline translation gateway checks passed; no credentials, network calls, or site changes.');

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'Unix timestamp',
+    'wt_cc_css_var' => 'CSS variable',
+    'wt_cc_aa_large' => 'AA (large text)',
+    'wt_password_entropy' => 'About :bits bits of entropy',
     'sr_contract' => 'A fresh catalog quote is unavailable. This amount uses your existing monthly contract and the applicable term discount, without a new setup fee.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'Renew and choose billing period',
