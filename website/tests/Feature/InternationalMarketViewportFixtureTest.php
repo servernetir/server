@@ -59,4 +59,28 @@ class InternationalMarketViewportFixtureTest extends TestCase
         }
         Http::assertNothingSent();
     }
+
+    public function test_export_the_real_market_domain_pages(): void
+    {
+        $directory = getenv('INTERNATIONAL_MARKET_BROWSER_FIXTURES');
+        if ($directory === false || $directory === '') {
+            $this->markTestSkipped('Viewport CI supplies the temporary fixture directory.');
+        }
+        $this->assertDirectoryIsWritable($directory);
+        Http::preventStrayRequests();
+        config([
+            'international-market.enabled_locales' => 'ru,az',
+            'international-market.shared_public_pages' => [
+                'ru' => ['domains', 'domain-transfer'], 'az' => ['domains', 'domain-transfer'],
+            ],
+        ]);
+        foreach (['ru', 'az'] as $locale) {
+            foreach (['domains' => '/domains', 'domain-transfer' => '/domains/transfer'] as $page => $suffix) {
+                $view = $page === 'domains' ? 'pages.domain-search' : 'pages.domain-transfer';
+                $html = $this->get('http://localhost/'.$locale.$suffix)->assertOk()->assertViewIs($view)->getContent();
+                $this->assertSame(strlen($html), file_put_contents($directory.'/'.$locale.'-'.$page.'.html', $html));
+            }
+        }
+        Http::assertNothingSent();
+    }
 }

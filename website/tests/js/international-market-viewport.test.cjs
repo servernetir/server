@@ -142,3 +142,75 @@ test('actual shared-shell RU/AZ Blade pages fit mobile and desktop', {timeout: 1
     await browser.close();
   }
 });
+
+test('real domain views keep the same search and transfer flows in RU and AZ', {timeout: 60000}, async () => {
+  const fixtures = process.env.INTERNATIONAL_MARKET_BROWSER_FIXTURES;
+  assert.ok(fixtures, 'export the Laravel browser fixtures first');
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({reducedMotion: 'reduce', serviceWorkers: 'block'});
+    const writes = [];
+    await context.routeWebSocket('**/*', connection => connection.close());
+    await context.route('**/*', async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== origin) return route.abort();
+      if (request.method() === 'POST') {
+        writes.push({path: url.pathname, body: request.postDataJSON(), csrf: request.headers()['x-csrf-token']});
+        if (url.pathname !== '/en/api/domains/search') return route.abort();
+        return route.fulfill({json: {ok: true, lookup_ok: true, results: [
+          {domain: 'brand.com', tld: 'com', state: 'taken', available: false},
+        ], suggestion_names: []}});
+      }
+      if (request.method() !== 'GET') return route.abort();
+      if (request.isNavigationRequest()) {
+        const match = url.pathname.match(/^\/(ru|az)\/domains(\/transfer)?$/);
+        if (!match) return route.abort();
+        return route.fulfill({path: path.join(fixtures, match[1] + (match[2] ? '-domain-transfer.html' : '-domains.html')),
+          contentType: 'text/html; charset=utf-8'});
+      }
+      const asset = path.resolve(publicRoot, '.' + decodeURIComponent(url.pathname));
+      if (asset.startsWith(publicRoot + path.sep) && fs.existsSync(asset) && fs.statSync(asset).isFile()) return route.fulfill({path: asset});
+      return route.abort();
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const locale of locales) {
+      for (const [width, height] of sizes) {
+        await page.setViewportSize({width, height});
+        for (const suffix of ['/domains', '/domains/transfer']) {
+          await page.goto(`${origin}/${locale}${suffix}`);
+          assert.equal(await page.locator('html').getAttribute('lang'), locale);
+          assert.equal(await page.locator('main#main h1').count(), 1);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${locale}${suffix} clips at ${width}`);
+          if (suffix.endsWith('/transfer')) {
+            const form = page.locator('.dt-form');
+            assert.equal(await form.getAttribute('method'), 'GET');
+            assert.equal(await form.getAttribute('action'), 'https://console.servernet.cloud/en/account/domains');
+            await form.locator('input[name="transfer"]').fill('brand.com');
+            assert.equal(await form.locator('input').evaluate(el => el.checkValidity()), true);
+          }
+        }
+      }
+    }
+    assert.deepEqual(writes, [], 'reading domain pages does not run or order anything');
+    await page.goto(origin + '/ru/domains');
+    await page.locator('#dm-q').fill('brand.com');
+    await page.locator('#dm-q').press('Enter');
+    await page.locator('#dm-results .dsx-row[data-state="taken"]').waitFor({timeout: 5000});
+    assert.deepEqual(writes[0]?.body, {q: 'brand', tlds: ['com']});
+    assert.equal(writes[0]?.path, '/en/api/domains/search');
+    assert.ok(writes[0]?.csrf);
+    const switchLink = page.locator('.topbar [data-domain-lang-dest="az"]');
+    assert.equal(await switchLink.getAttribute('href'), origin + '/az/domains?q=brand.com');
+    await switchLink.click();
+    await page.waitForURL(origin + '/az/domains?q=brand.com');
+    await page.locator('#dm-results .dsx-row[data-state="taken"]').waitFor({timeout: 5000});
+    assert.equal(await page.locator('#dm-q').inputValue(), 'brand.com');
+    assert.ok(writes.every(request => request.path === '/en/api/domains/search' && request.csrf));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

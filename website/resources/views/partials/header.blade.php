@@ -8,6 +8,10 @@
     if ($keepN8nLanguageSelection) {
         $siteLanguageLinks = \App\Support\PublicPageParity::n8nNavigation($siteLanguageLinks, $n8nCards ?? []);
     }
+    $keepDomainLanguageSelection = $exactInformationLinks !== [] && \App\Support\PublicPageParity::currentPage() === 'domains';
+    if ($keepDomainLanguageSelection) {
+        $siteLanguageLinks = \App\Support\PublicDomainNavigation::searchLinks($siteLanguageLinks, request()->query('q'));
+    }
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;
@@ -81,6 +85,7 @@
             'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
             'exactLanguages' => $exactInformationLinks !== [],
             'keepN8nSelection' => $keepN8nLanguageSelection,
+            'keepDomainSelection' => $keepDomainLanguageSelection,
         ])
       </div>
     </div>
@@ -431,6 +436,7 @@
           'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
           'exactLanguages' => $exactInformationLinks !== [],
           'keepN8nSelection' => $keepN8nLanguageSelection,
+          'keepDomainSelection' => $keepDomainLanguageSelection,
       ])
     </div>
   </div>

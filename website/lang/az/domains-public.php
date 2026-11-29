@@ -2,8 +2,8 @@
 
 return [
     'search' => [
-        'dsr_title' => 'Domen alın və qeydiyyatdan keçirin | Ani axtarış, aktual qiymətlər, .ir və 100-dən çox domen zonası — ServerNet',
-        'dsr_meta_desc' => 'Domeni onlayn alın və qeydiyyatdan keçirin: istənilən adı axtarın, .ir, .com və 100-dən çox domen zonası üzrə aktual qiymətlərə baxın və dərhal qeydiyyatdan keçirin. DNS və domen ayarlarını ServerNet panelindən idarə edin.',
+        'dsr_title' => 'Domen alın və qeydiyyatdan keçirin | Axtarış və aktual qiymətlər — ServerNet',
+        'dsr_meta_desc' => '.com, .net və digər dəstəklənən domen zonalarında adın boş olub-olmadığını yoxlayın, aktual qiymətə baxın və ServerNet hesabınızda domeni qeydiyyatdan keçirin.',
         'dsr_input_ph' => 'example.com və ya sadəcə example',
         'dsr_search_btn' => 'Axtarın',
         'dsr_taken_note' => 'Bu domen artıq qeydiyyatdan keçirilib',
@@ -40,17 +40,18 @@ return [
         'dsr_more' => 'Daha çox domen zonası yoxlanılır…',
         'dsr_explore' => 'Domen xidmətləri',
         'orbit_tagline' => 'növbəti ideyanız',
+        'console_handoff' => 'Axtarış Azərbaycan dilindədir. Domen qeydiyyatı ingilisdilli hesab panelində davam edir.',
     ],
     'transfer' => [
         'badge' => 'Domen transferi',
         'title' => 'Domeninizi ServerNet-ə köçürün',
-        'lead' => 'Transfer zamanı domeniniz işini dayandırmır: saytınız və e-poçtunuz işləməyə davam edir, domenin qeydiyyat müddətinə isə bir il əlavə olunur.',
-        'meta_desc' => 'Domeninizi sayt və e-poçtun işində fasilə olmadan ServerNet-ə köçürün. Bir il əlavə qeydiyyat müddəti və 24/7 dəstək daxildir. Tələblər və addım-addım təlimat.',
+        'lead' => 'Mövcud ad serverlərinizi dəyişmədən domeninizi ServerNet-ə köçürün. Qeydiyyatın uzadılması domen zonasından asılıdır.',
+        'meta_desc' => 'Domeninizi ServerNet-ə necə köçürəcəyinizi öyrənin: domen tələbləri, transfer hesab-fakturası və hesab panelində avtorizasiya kodunun daxil edilməsi.',
         'cta' => 'Transferə başlayın',
-        'cta_note' => 'Başlamaq üçün hesabınıza daxil olun.',
+        'cta_note' => 'Girişdən sonra domen adı ingilisdilli hesab panelində əvvəlcədən doldurulacaq. Siz təsdiqləmədən sorğu yaradılmır.',
         'why' => 'Domeni niyə köçürməli?',
         'why_items' => [
-            ['Qeydiyyat müddətinə bir il əlavə olunur', 'Uğurlu transfer domenin qeydiyyat müddətini bir il uzadır. Beləliklə, ödədiyiniz məbləğ əslində köçürmə üçün deyil, yeniləmə üçündür.'],
+            ['Dəstəklənən zonalarda yeniləmə', 'Bir çox domen zonasında transfer mövcud qeydiyyat müddətinə bir il əlavə edir. Bu, reyestrin qaydalarından asılıdır.'],
             ['Fasilə olmur', 'Mövcud ad serverləriniz dəyişmədən saxlanılır. Özünüz dəyişməyincə heç nə dəyişmir.'],
             ['Bir panel, bir hesab-faktura', 'Domenlər, hostinq və serverlər bir hesabda toplanır. Hesab-faktura tarixçənizi və bütün ödəniş tarixlərini bir yerdə görürsünüz.'],
             ['Yeniləmə xatırlatmaları', 'Müddət bitməzdən əvvəl hesab-fakturanı hazırlayıb sizə bildiriş göndəririk. Vaxtında yenilənməyən domeni itirə bilərsiniz.'],
@@ -66,8 +67,8 @@ return [
         'how' => 'Transfer necə aparılır?',
         'how_steps' => [
             ['Domen adını daxil edin', 'Həmin domen zonasında xidmət göstərdiyimizi və domenin həqiqətən qeydiyyatda olduğunu yoxlayırıq. Bu mərhələdə ödəniş tələb olunmur.'],
-            ['Hesab-fakturanı ödəyin', 'Transfer qiymətinə bir illik yeniləmə daxildir. Qeydiyyatçı sorğunu təqdim etdiyimiz anda ödənişi tutur, buna görə əvvəlcə hesab-fakturanı ödəməlisiniz.'],
-            ['Avtorizasiya kodunu daxil edin', 'Kodu hesab panelində həmin domenin səhifəsində daxil edin. Kodu saxlamırıq: o, həmin sorğu ilə qeydiyyatçıya ötürülür və yaddaşda qalmır.'],
+            ['Hesab-fakturanı ödəyin', 'Domen zonanız üçün transfer qiymətini yoxlayın və hesab-fakturanı ödəyin. Qeydiyyatçı sorğu göndəriləndə ödənişi tutur.'],
+            ['Avtorizasiya kodunu daxil edin', 'Ödənişdən sonra kodu hesab panelində domenin səhifəsində daxil edin. Sorğunu qeydiyyatçıya göndərmək üçün bu kod tələb olunur.'],
             ['Təsdiq və təhvil', 'Hazırkı qeydiyyatçı transferi adətən beş iş günü ərzində təsdiqləyir. Nəticədən asılı olmayaraq sizə bildiriş göndərilir.'],
         ],
         'honest' => 'Bilməli olduğunuz məqamlar',
@@ -80,8 +81,8 @@ return [
         'faq' => 'Tez-tez verilən suallar',
         'faqs' => [
             ['Transfer zamanı saytım işləməyəcək?', 'Xeyr. Ad serverləriniz və DNS qeydləriniz dəyişmir. Yalnız domenin qeydiyyatı başqa qeydiyyatçıya keçir. Sayt və e-poçt bütün müddət ərzində işləməyə davam edir.'],
-            ['Domenimin qalan qeydiyyat müddəti itəcək?', 'Xeyr. Mövcud bitmə tarixi saxlanılır və həmin tarixə bir il əlavə olunur.'],
-            ['Avtorizasiya kodunu saxlayırsınız?', 'Xeyr, bu, qəsdən belədir. Kod domen sahibliyinin açarıdır. Həmin sorğu ilə qeydiyyatçıya ötürülür və daimi yaddaşda saxlanılmır. Transfer rədd edilərsə, kodu sizdən yenidən istəyirik.'],
+            ['Qeydiyyat müddəti necə dəyişir?', 'Yeniləmə qaydaları domen zonasından asılıdır. Bir çox zonada transferdən sonra qeydiyyat müddətinə bir il əlavə olunur.'],
+            ['Avtorizasiya kodunu harada daxil etməliyəm?', 'Yalnız hesab panelində domenin səhifəsində. Kodu söhbətdə və ya e-poçtla göndərməyin. Yenidən müraciət edəndə kod lazım ola bilər.'],
             ['Transfer baş tutmasa, nə olacaq?', 'Məbləğin hamısı hesab balansınıza qaytarılır. Bu balansdan başqa xidmət üçün istifadə edə və ya sorğunu yenidən göndərə bilərsiniz.'],
             ['Eyni vaxtda neçə domen köçürə bilərəm?', 'Məhdudiyyət yoxdur. Hər domenin ayrıca hesab-fakturası və avtorizasiya kodu var.'],
         ],

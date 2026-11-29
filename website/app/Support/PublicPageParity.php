@@ -17,6 +17,8 @@ final class PublicPageParity
         'speed' => ['path' => '/speed', 'content' => 'speed'],
         'official' => ['path' => '/official-channels', 'content' => 'official-channels'],
         'knowledge' => ['path' => '/knowledge', 'content' => 'knowledge'],
+        'domains' => ['path' => '/domains', 'route' => 'domain.search'],
+        'domain-transfer' => ['path' => '/domains/transfer', 'route' => 'domain.transfer.page'],
     ];
 
     public const PRODUCTS = [
@@ -29,7 +31,7 @@ final class PublicPageParity
 
     public static function existingRoute(string $page): string
     {
-        return self::PRODUCTS[$page] ?? $page;
+        return self::PRODUCTS[$page] ?? self::INFORMATION_PAGES[$page]['route'] ?? $page;
     }
 
     public static function existingParameters(string $page): array
@@ -39,8 +41,10 @@ final class PublicPageParity
 
     public static function fromExistingRoute(string $route, array $params = []): ?string
     {
-        if (isset(self::INFORMATION_PAGES[$route])) {
-            return $route;
+        foreach (self::INFORMATION_PAGES as $page => $definition) {
+            if (($definition['route'] ?? $page) === $route) {
+                return $page;
+            }
         }
         if ($route === 'cloud.location') {
             return ($params['location'] ?? null) === 'n8n' ? 'n8n' : null;
@@ -102,6 +106,9 @@ final class PublicPageParity
         if ($page === 'knowledge') {
             return self::knowledgeReady($locale);
         }
+        if ($page === 'domains' || $page === 'domain-transfer') {
+            return self::domainsReady($locale, $page);
+        }
 
         // Keep the existing English source structure; a partial copy must not
         // become an alternate, link or sitemap entry that silently falls back.
@@ -137,6 +144,34 @@ final class PublicPageParity
         }
 
         return true;
+    }
+
+    private static function domainsReady(string $locale, string $page): bool
+    {
+        if ($page === 'domain-transfer') {
+            $copy = require resource_path('content/domain-transfer.php');
+            $source = array_map(static fn (array $value) => $value['en'] ?? null, $copy);
+            $source += ['domain_placeholder' => 'example.com'];
+
+            return self::matchesDictionary($source, Lang::get('domains-public.transfer', [], $locale, fallback: false));
+        }
+
+        $keys = [
+            'dsr_title', 'dsr_meta_desc', 'dsr_taken_note', 'dsr_taken_pill', 'dsr_fx_unavailable', 'dsr_no_price',
+            'dsr_not_orderable_pill', 'dsr_premium_note', 'dsr_free_note', 'dsr_premium_pill', 'dsr_free_pill',
+            'dsr_unchecked_pill', 'dsr_unchecked_note', 'dsr_unsupported_pill', 'dsr_unsupported_note',
+            'dsr_no_price_pill', 'dsr_lookup_failed', 'dsr_price_unit', 'dsr_register_btn', 'dsr_err_empty',
+            'dsr_err_conn', 'dsr_count', 'dsr_f_all_hidden', 'dsr_input_ph', 'dsr_search_btn', 'dsr_sort_best',
+            'pt_sort_cheap', 'pt_sort_dear', 'dsr_sort_tld', 'dsr_f_hide_taken', 'dsr_f_hide_premium',
+            'dsr_f_hide_unorderable', 'pt_plan', 'dsr_th_state', 'pt_price', 'dsr_more', 'dsr_explore',
+            'orbit_tagline', 'console_handoff',
+        ];
+
+        return self::matchesDictionary(array_fill_keys($keys, 'text'), Lang::get('domains-public.search', [], $locale, fallback: false))
+            && self::matchesDictionary(
+                Lang::get('domain-discovery', [], 'en', fallback: false),
+                Lang::get('domain-discovery', [], $locale, fallback: false),
+            );
     }
 
     private static function knowledgeReady(string $locale): bool

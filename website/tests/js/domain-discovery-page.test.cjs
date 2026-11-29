@@ -17,6 +17,7 @@ const row = (name='brand.com', extra={}) => ({domain:name,tld:name.split('.').sl
 function setup(fetcher,locale='en',query='',options={}) {
  const dom = new JSDOM('<!doctype html><html lang="'+locale+'" dir="'+(locale==='fa'?'rtl':'ltr')+'"><head><meta name="csrf-token" content="fixture"></head><body>'+fs.readFileSync(path.join(fixtures,`partial-${locale}.html`),'utf8')+'</body></html>',{url:'https://servernet.cloud/'+(locale==='fa'?'':locale+'/')+'domains'+query,runScripts:'outside-only',pretendToBeVisual:true});
  const w = dom.window; w.fetch = fetcher; const scrolls=[];
+ if(options.switcher) w.document.body.insertAdjacentHTML('afterbegin', '<nav><a data-domain-lang-dest="ru" href="/ru/domains">RU</a><a data-domain-lang-dest="az" href="/az/domains">AZ</a></nav>');
  w.HTMLElement.prototype.scrollIntoView=function(options){scrolls.push({element:this,options});};
  let now=Date.now(),sequence=0,hidden=!!options.hidden; const timers=new Map();
  w.Date.now=()=>now;
@@ -99,6 +100,18 @@ test('name suggestions are unchecked text and only query after a click; query pr
   await settle();assert.equal(calls.length,1);assert.equal(e.doc.getElementById('dm-q').value,'brand.com');assert.equal(e.doc.querySelectorAll('#dm-idea-chips button').length,2);assert.equal(e.doc.querySelector('#dm-idea-chips script'),null);assert.equal(e.doc.querySelector('#dm-idea-chips .dsx-pill'),null);
   e.doc.querySelector('#dm-idea-chips button').click();await settle();assert.equal(calls.length,2);assert.equal(calls[1].q,'brandstudio');assert.deepEqual(calls[1].tlds,['com']);
  }finally{e.dom.window.close();}
+});
+test('language links follow the submitted public name without copying other query fields or URL fragments',async()=>{
+ const calls=[];const e=setup(async(_url,opt)=>{calls.push(JSON.parse(opt.body));return response([row()]);},'en','?source=example',{switcher:true});
+ try{
+  search(e,'brand.co.uk');await settle();
+  const links=()=>[...e.doc.querySelectorAll('[data-domain-lang-dest]')].map(a=>a.href);
+  assert.deepEqual(links(),['https://servernet.cloud/ru/domains?q=brand.co.uk','https://servernet.cloud/az/domains?q=brand.co.uk']);
+  assert.equal(calls.length,1);
+  search(e,'https://sample.com/private');await settle();
+  assert.deepEqual(links(),['https://servernet.cloud/ru/domains','https://servernet.cloud/az/domains']);
+  assert.equal(calls.length,2);
+ }finally{e.w.close();}
 });
 test('a failed automatic lookup stops, preserves resolved nodes, and retries the same suffix only on user action',async()=>{
  const calls=[];const e=setup(async(_url,opt)=>{const body=JSON.parse(opt.body);calls.push(body);if(calls.length===2)throw new Error('synthetic unavailable');return response([row('brand.'+body.tlds[0],{primary:false})]);},'en','',{tlds:{first:['com','net','org'],rest:[]}});

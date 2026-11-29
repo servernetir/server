@@ -14,10 +14,16 @@ final class InternationalMarketController extends Controller
         abort_unless(PublicPageParity::isReady($marketLocale, $marketPage), 404);
 
         $site = app(SiteController::class);
-        $view = $marketPage === 'knowledge' ? $site->knowledge() : $site->page(PublicPageParity::INFORMATION_PAGES[$marketPage]['content']);
+        $view = match ($marketPage) {
+            'knowledge' => $site->knowledge(),
+            'domains' => app(DomainSearchController::class)->page(),
+            'domain-transfer' => view('pages.domain-transfer'),
+            default => $site->page(PublicPageParity::INFORMATION_PAGES[$marketPage]['content']),
+        };
 
         return $view->with([
             'marketLocale' => $marketLocale,
+            'marketPage' => $marketPage,
             'marketLanguage' => InternationalMarket::LANGUAGES[$marketLocale],
             'marketContent' => InternationalMarket::content($marketLocale),
             'marketCanonical' => PublicPageParity::url($marketLocale, $marketPage),

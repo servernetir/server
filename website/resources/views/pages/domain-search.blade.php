@@ -1,6 +1,12 @@
+@php
+  $domainMarket = ($marketFullPage ?? false) && ($marketPage ?? null) === 'domains';
+  $domainText = fn (string $key, array $values = []) => __(
+      ($domainMarket ? 'domains-public.search.' : 'ui.').$key, $values
+  );
+@endphp
 @extends('layouts.site')
-@section('title', __('ui.dsr_title'))
-@section('description', __('ui.dsr_meta_desc'))
+@section('title', $domainText('dsr_title'))
+@section('description', $domainText('dsr_meta_desc'))
 
 
 @section('content')
@@ -8,10 +14,10 @@
 {{-- ============ رشته‌های موردنیازِ جاوااسکریپت (سه‌زبانه) ============ --}}
 @php
 $T = [
-  'taken_note'         => __('ui.dsr_taken_note'),
-  'taken_pill'         => __('ui.dsr_taken_pill'),
-  'fx_unavailable'     => __('ui.dsr_fx_unavailable'),
-  'no_price'           => __('ui.dsr_no_price'),
+  'taken_note'         => $domainText('dsr_taken_note'),
+  'taken_pill'         => $domainText('dsr_taken_pill'),
+  'fx_unavailable'     => $domainText('dsr_fx_unavailable'),
+  'no_price'           => $domainText('dsr_no_price'),
   /*
   | ⚠️ عمداً هنوز فرستاده می‌شود ولی دیگر **استفاده نمی‌شود**.
   |
@@ -21,30 +27,30 @@ $T = [
   | فایل‌های زبان می‌مانَد چون حذفش برابریِ سه فایل را می‌شکند و ارزشِ آن ریسک
   | را ندارد.
   */
-  'not_orderable_pill' => __('ui.dsr_not_orderable_pill'),
-  'premium_note'       => __('ui.dsr_premium_note'),
-  'free_note'          => __('ui.dsr_free_note'),
-  'premium_pill'       => __('ui.dsr_premium_pill'),
-  'free_pill'          => __('ui.dsr_free_pill'),
+  'not_orderable_pill' => $domainText('dsr_not_orderable_pill'),
+  'premium_note'       => $domainText('dsr_premium_note'),
+  'free_note'          => $domainText('dsr_free_note'),
+  'premium_pill'       => $domainText('dsr_premium_pill'),
+  'free_pill'          => $domainText('dsr_free_pill'),
   /*
   | واژگانِ سه حالتی که تا امروز روی صفحهٔ عمومی وجود نداشتند و هر سه زیرِ یک
   | قرصِ «فعلاً قابل سفارش نیست» قایم می‌شدند — قرصی که پنل برای حالتِ
   | **دیگری** به کار می‌بَرد. حالا هر حالت واژهٔ خودش را دارد و همان واژه در
   | پنل هم دیده می‌شود.
   */
-  'unchecked_pill'     => __('ui.dsr_unchecked_pill'),
-  'unchecked_note'     => __('ui.dsr_unchecked_note'),
-  'unsupported_pill'   => __('ui.dsr_unsupported_pill'),
-  'unsupported_note'   => __('ui.dsr_unsupported_note'),
-  'no_price_pill'      => __('ui.dsr_no_price_pill'),
-  'lookup_failed'      => __('ui.dsr_lookup_failed'),
-  'price_unit'         => __('ui.dsr_price_unit'),
-  'register_btn'       => __('ui.dsr_register_btn'),
-  'err_empty'          => __('ui.dsr_err_empty'),
-  'err_conn'           => __('ui.dsr_err_conn'),
+  'unchecked_pill'     => $domainText('dsr_unchecked_pill'),
+  'unchecked_note'     => $domainText('dsr_unchecked_note'),
+  'unsupported_pill'   => $domainText('dsr_unsupported_pill'),
+  'unsupported_note'   => $domainText('dsr_unsupported_note'),
+  'no_price_pill'      => $domainText('dsr_no_price_pill'),
+  'lookup_failed'      => $domainText('dsr_lookup_failed'),
+  'price_unit'         => $domainText('dsr_price_unit'),
+  'register_btn'       => $domainText('dsr_register_btn'),
+  'err_empty'          => $domainText('dsr_err_empty'),
+  'err_conn'           => $domainText('dsr_err_conn'),
   // ⚠️ جای‌نگهدار `__N__` است نه `:n` — جایگزینی سمتِ جاوااسکریپت انجام
   // می‌شود و آن‌جا رقمِ فارسی هم باید بنشیند.
-  'count_tpl'          => __('ui.dsr_count', ['n' => '__N__']),
+  'count_tpl'          => $domainText('dsr_count', ['n' => '__N__']),
   'is_fa'              => app()->getLocale() === 'fa',
   'eur_rate'           => cloud_eur_rate(),
   // فروش و تحویلِ دامنه در کنسولِ خودمان است، نه WHMCSِ بیرونی
@@ -62,7 +68,7 @@ $T = [
   'tld_unsold'         => \App\Services\Domain\DomainSearch::UNSOLD_TLDS,
   'discovery' => __('domain-discovery'),
   'locale' => app()->getLocale(),
-  'all_hidden' => __('ui.dsr_f_all_hidden'),
+  'all_hidden' => $domainText('dsr_f_all_hidden'),
 ];
 @endphp
 <script>window.T = @json($T);</script>
@@ -87,7 +93,7 @@ $T = [
       <span class="dsx-badge"><span class="dsx-live-dot" aria-hidden="true"></span>{{ __('domain-discovery.eyebrow') }}</span>
       <h1>{{ __('domain-discovery.headline_start') }} <span>{{ __('domain-discovery.headline_accent') }}</span></h1>
       <p>{{ __('domain-discovery.lead') }}</p>
-      <div class="dsx-orbit" aria-hidden="true"><span>.com</span><b>your next idea</b><span>.net</span><span>.dev</span></div>
+      <div class="dsx-orbit" aria-hidden="true"><span>.com</span><b>{{ $domainMarket ? $domainText('orbit_tagline') : 'your next idea' }}</b><span>.net</span><span>.dev</span></div>
     </header>
 
     <div class="dsx-box">
@@ -95,15 +101,18 @@ $T = [
         <svg class="icon dsx-in-ic" aria-hidden="true"><use href="#i-search"/></svg>
         <label class="dsx-sr-only" for="dm-q">{{ __('domain-discovery.search_label') }}</label>
         <input type="text" id="dm-q" name="q" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"
-               aria-describedby="dm-search-hint" maxlength="120" required
-               placeholder="{{ __('ui.dsr_input_ph') }}">
+               aria-describedby="dm-search-hint{{ $domainMarket ? ' dm-console-note' : '' }}" maxlength="120" required
+               placeholder="{{ $domainText('dsr_input_ph') }}">
         <button type="submit" class="dsx-go" id="dm-go">
-          <span class="dm-go-t">{{ __('ui.dsr_search_btn') }}</span>
+          <span class="dm-go-t">{{ $domainText('dsr_search_btn') }}</span>
           <span class="dm-spin" hidden aria-label="{{ __('domain-discovery.searching') }}"></span>
           <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg>
         </button>
       </form>
       <p class="dsx-hint" id="dm-search-hint">{{ __('domain-discovery.search_hint') }}</p>
+      @if($domainMarket)
+        <p class="dsx-hint" id="dm-console-note">{{ $domainText('console_handoff') }}</p>
+      @endif
       <div class="dsx-seeds"><span>{{ __('domain-discovery.start_hint') }}</span>
         @foreach(['roshana', 'orbitstudio', 'nexora'] as $example)
           <button type="button" data-domain-query="{{ $example }}" title="{{ __('domain-discovery.example_hint') }}" dir="ltr">{{ $example }}<svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -146,10 +155,10 @@ $T = [
       <label class="dsx-sort">
         <span>{{ __('domain-discovery.sort_title') }}</span>
         <select id="f-sort">
-          <option value="best">{{ __('ui.dsr_sort_best') }}</option>
-          <option value="price">{{ __('ui.pt_sort_cheap') }}</option>
-          <option value="-price">{{ __('ui.pt_sort_dear') }}</option>
-          <option value="tld">{{ __('ui.dsr_sort_tld') }}</option>
+          <option value="best">{{ $domainText('dsr_sort_best') }}</option>
+          <option value="price">{{ $domainText('pt_sort_cheap') }}</option>
+          <option value="-price">{{ $domainText('pt_sort_dear') }}</option>
+          <option value="tld">{{ $domainText('dsr_sort_tld') }}</option>
         </select>
       </label>
       <p>{{ __('domain-discovery.sort_hint') }}</p>
@@ -158,18 +167,18 @@ $T = [
     <div class="dsx-filters" id="dm-filters" hidden>
       <label class="dsx-chk">
         <input type="checkbox" id="f-taken" checked>
-        <span>{{ __('ui.dsr_f_hide_taken') }}</span>
+        <span>{{ $domainText('dsr_f_hide_taken') }}</span>
         {{-- fa_num: رقمِ فارسیِ ثابت روی /en و /tr نشت می‌کرد (بررسی زبان) --}}
         <i class="dsx-n" id="n-taken">{{ fa_num(0) }}</i>
       </label>
       <label class="dsx-chk">
         <input type="checkbox" id="f-premium">
-        <span>{{ __('ui.dsr_f_hide_premium') }}</span>
+        <span>{{ $domainText('dsr_f_hide_premium') }}</span>
         <i class="dsx-n" id="n-premium">{{ fa_num(0) }}</i>
       </label>
       <label class="dsx-chk">
         <input type="checkbox" id="f-unavail" checked>
-        <span>{{ __('ui.dsr_f_hide_unorderable') }}</span>
+        <span>{{ $domainText('dsr_f_hide_unorderable') }}</span>
         <i class="dsx-n" id="n-unavail">{{ fa_num(0) }}</i>
       </label>
 
@@ -189,9 +198,9 @@ $T = [
     {{-- ============ نتایج ============ --}}
     <div class="dsx-table" id="dm-table" hidden>
       <div class="dsx-tr dsx-th" aria-hidden="true">
-        <span>{{ __('ui.pt_plan') }}</span>
-        <span>{{ __('ui.dsr_th_state') }}</span>
-        <span>{{ __('ui.pt_price') }}</span>
+        <span>{{ $domainText('pt_plan') }}</span>
+        <span>{{ $domainText('dsr_th_state') }}</span>
+        <span>{{ $domainText('pt_price') }}</span>
         <span></span>
       </div>
       <div id="dm-results" role="list"></div>
@@ -200,10 +209,10 @@ $T = [
     {{-- «هنوز دارد می‌آید» — بدونِ آن، کاربر فهرستِ نیمه‌کامل را کامل فرض
          می‌کند و فکر می‌کند پسوندِ موردِ نظرش را نداریم. --}}
     <p id="dm-more" class="dsx-more" hidden aria-hidden="true">
-      <span class="dsx-dots"><i></i><i></i><i></i></span>{{ __('ui.dsr_more') }}
+      <span class="dsx-dots"><i></i><i></i><i></i></span>{{ $domainText('dsr_more') }}
     </p>
 
-    <p id="dm-empty" class="dsx-empty" hidden>{{ __('ui.dsr_f_all_hidden') }}</p>
+    <p id="dm-empty" class="dsx-empty" hidden>{{ $domainText('dsr_f_all_hidden') }}</p>
     <div class="dsx-load" id="dm-load-wrap" hidden>
       <div class="dsx-auto-progress"><span id="dm-auto-progress"></span><span id="dm-auto-tld" dir="ltr" aria-hidden="true"></span></div>
       <button type="button" class="dsx-load-btn" id="dm-load-more">{{ __('domain-discovery.pause_search') }}</button>
@@ -254,8 +263,8 @@ $T = [
       }
     @endphp
     @if($domainMenu !== [])
-      <nav class="dsx-links" aria-label="{{ __('ui.dsr_explore') }}">
-        <h2>{{ __('ui.dsr_explore') }}</h2>
+      <nav class="dsx-links" aria-label="{{ $domainText('dsr_explore') }}">
+        <h2>{{ $domainText('dsr_explore') }}</h2>
         <div class="dsx-links-in">
           @foreach($domainMenu as $l)
             <a href="{{ $l['href'] }}">{{ $l['label'] }}</a>
@@ -534,7 +543,7 @@ html[data-theme="light"] .dsx-offer-badge,html[data-theme="light"] .dsx-price .d
         var percent = Math.floor((Number(r.regular_price_toman) - Number(r.price_toman)) * 100 / Number(r.regular_price_toman));
         badge = '<span class="dsx-offer-badge">' + esc(percent > 0 ? D.discount_badge.replace(':percent', num(percent)) : D.offer_badge) + '</span>';
         var date = new Date(r.promotion_ends_at);
-        var until = date.toLocaleDateString(T.locale === 'fa' ? 'fa-IR' : (T.locale === 'tr' ? 'tr-TR' : 'en-GB'), {month: 'short', day: 'numeric', year: 'numeric'});
+        var until = date.toLocaleDateString(({fa:'fa-IR',tr:'tr-TR',ru:'ru-RU',az:'az-AZ'})[T.locale] || 'en-GB', {month: 'short', day: 'numeric', year: 'numeric'});
         price = '<div class="dsx-price"><del aria-label="' + esc(D.regular_price) + '" dir="ltr">' + previous + '</del><strong aria-label="' + esc(D.current_price) + '" dir="ltr">' + amount + '</strong><small>' + esc(D.currency_unit) + (term ? ' · ' + esc(term) : '') + '</small><span class="dsx-expiry">' + esc(D.promotion_until.replace(':date', until)) + '</span></div>';
       } else {
         el.dataset.deal = ''; el.classList.remove('dsx-offer-row');
@@ -812,6 +821,15 @@ html[data-theme="light"] .dsx-offer-badge,html[data-theme="light"] .dsx-price .d
     var job = {token:++token,term:term,name:plan.name,primaryFqdn:plan.primaryFqdn,queue:plan.queue,index:0,state:'running',inFlight:false,nextAllowed:0,retryAt:0,timer:null,requestTimer:null,controller:null,scrolled:false};
     currentJob = job; activeTerm = term; seen = {}; rows = [];
     var shareUrl = new URL(location.href); shareUrl.searchParams.set('q', term); history.replaceState(history.state, '', shareUrl);
+    // Only a domain name can travel in the exact-language links, never extra
+    // query fields, a pasted URL path, or checkout data.
+    var switchTerm = /^[\p{L}\p{N}]+(?:-+[\p{L}\p{N}]+)*(?:\.[\p{L}\p{N}]+(?:-+[\p{L}\p{N}]+)*)*$/u.test(term) && term.length <= 120 ? term : null;
+    document.querySelectorAll('[data-domain-lang-dest]').forEach(function (link) {
+      var destination = new URL(link.href, location.href);
+      destination.searchParams.delete('q');
+      if (switchTerm) destination.searchParams.set('q', switchTerm);
+      link.href = destination.href;
+    });
     if (window.ServerNetAnalytics) window.ServerNetAnalytics.domainSearch(term);
     if (idle) { idle.hidden = true; }
     err.hidden = true; warn.hidden = true; table.hidden = true; filters.hidden = true; sortBar.hidden = true; overview.hidden = true; ideas.hidden = true; emptyEl.hidden = true; priceNote.hidden = true;

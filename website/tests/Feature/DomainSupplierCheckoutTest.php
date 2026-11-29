@@ -346,10 +346,11 @@ class DomainSupplierCheckoutTest extends TestCase
         $caps['tlds']['de']['transfer_result_months'] = 0;
         $this->account->forceFill(['capabilities' => $caps])->save();
         $c = $this->customer();
-        $this->actingAs($c, 'customer')->post('/account/domains/transfer', ['domain' => 'external-synthetic.de'])
+        $response = $this->actingAs($c, 'customer')->post('/en/account/domains/transfer', ['domain' => 'external-synthetic.de'])
             ->assertSessionHasNoErrors();
         $domain = Domain::firstOrFail();
         $invoice = Invoice::firstOrFail();
+        $response->assertRedirect(route('en.account.invoice', $invoice));
         $quote = DomainQuote::findOrFail($domain->quote_id);
         $this->assertSame('joker', $domain->registrar);
         $this->assertSame('transfer', $domain->order_type);
