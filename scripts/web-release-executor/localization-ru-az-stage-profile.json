@@ -1,0 +1,165 @@
+{
+  "release": "localization-ru-az-stage-20261129",
+  "repository": "servernetir/server",
+  "manifest_commit": "c0c6133e0df1c744d9eb35738e63d09f63abd166",
+  "git_source_commit": "2a7e0f10246831d72e2bc91ef0dd0aacffc9045c",
+  "manifest_sha256": "8641e86bf9b3508f8a6e392a0ae3b40bdd3113ff6d0b123d5c9037eab6888966",
+  "overlay_sha256": "e11ffa2c5939f4824f0bfff280965faa4dd09becde17044a6bd137af6e336f4b",
+  "git_blobs": [
+    {
+      "source": "website/lang/ru/auth_notice.php",
+      "destination": "servernet_app/lang/ru/auth_notice.php",
+      "sha256": "bc6468700a11c0841aec31993fb2185c8da586ec939ee92d5ee6c219c4e58302"
+    },
+    {
+      "source": "website/lang/ru/cloud-order.php",
+      "destination": "servernet_app/lang/ru/cloud-order.php",
+      "sha256": "a402846f96ecdecb447b0a0a40fad6aa2df415a5b69f404fe5c621c2e76eb139"
+    },
+    {
+      "source": "website/lang/ru/cloud_store_guest.php",
+      "destination": "servernet_app/lang/ru/cloud_store_guest.php",
+      "sha256": "1cee4f8db7b83898f3f5fad4832bd99d7608ef6cda629ff9fc274537a1e97d28"
+    },
+    {
+      "source": "website/lang/ru/domain-discovery.php",
+      "destination": "servernet_app/lang/ru/domain-discovery.php",
+      "sha256": "51fbe133e10aa07054bfaa8e427b8ae4004c52be2a7967103ab8c7193404b022"
+    },
+    {
+      "source": "website/lang/ru/gpu.php",
+      "destination": "servernet_app/lang/ru/gpu.php",
+      "sha256": "8108129492f9620c0d44bbff2961332eb0f9a1e37ac921bb1d653839582bbd3c"
+    },
+    {
+      "source": "website/lang/ru/home_discovery.php",
+      "destination": "servernet_app/lang/ru/home_discovery.php",
+      "sha256": "700db57e5e8cd67d51d6734a80f01fc16177ceb759d6e986e41e3410124c492b"
+    },
+    {
+      "source": "website/lang/ru/home_slides.php",
+      "destination": "servernet_app/lang/ru/home_slides.php",
+      "sha256": "cc67d919b5ac49ae3bdf0f3f872cf3015b690d124be1b22b0fad9095bad592ac"
+    },
+    {
+      "source": "website/lang/ru/hosting-seo.php",
+      "destination": "servernet_app/lang/ru/hosting-seo.php",
+      "sha256": "9ce380b9ced3605b61bd63401c65200b2dcae4284faf8ea017508cfe46911862"
+    },
+    {
+      "source": "website/lang/ru/n8n.php",
+      "destination": "servernet_app/lang/ru/n8n.php",
+      "sha256": "8df938b72b9b57443fb97a818c14456f80d7da1671b18e5ea4e15597049c6845"
+    },
+    {
+      "source": "website/lang/ru/pagination.php",
+      "destination": "servernet_app/lang/ru/pagination.php",
+      "sha256": "d829fa5748830a03fd4965e24ac14ed6c2e32bb3a3ed5639dbf499d28fea558a"
+    },
+    {
+      "source": "website/lang/ru/server-menu.php",
+      "destination": "servernet_app/lang/ru/server-menu.php",
+      "sha256": "3bb874e31033e891c243ea63ccbab46f73d4ab677d212644fc804d998b4220db"
+    },
+    {
+      "source": "website/lang/ru/studio_carousel.php",
+      "destination": "servernet_app/lang/ru/studio_carousel.php",
+      "sha256": "0d4bb7369cc0b4c9d06b005685343effae1644321ca717758f7ac7abd159723a"
+    },
+    {
+      "source": "website/lang/ru/studio_landing.php",
+      "destination": "servernet_app/lang/ru/studio_landing.php",
+      "sha256": "c0d37f98cc6068178902c28195483ec9c1b5f85fff0086870a60e42c20e24196"
+    },
+    {
+      "source": "website/lang/ru/vps-catalog.php",
+      "destination": "servernet_app/lang/ru/vps-catalog.php",
+      "sha256": "62bad83fe9e3fa4ab7bdd5b63f869bae34bdadeebdb3182c21ed21a6e9b37667"
+    },
+    {
+      "source": "website/lang/az/auth_notice.php",
+      "destination": "servernet_app/lang/az/auth_notice.php",
+      "sha256": "fb6ba387a0fe9d7802f1aae1b6b2a74d50f282823058c6e5e153e8c4245e3cc7"
+    },
+    {
+      "source": "website/lang/az/cloud-order.php",
+      "destination": "servernet_app/lang/az/cloud-order.php",
+      "sha256": "e5933d665c95770833f3d52667e44ec37abe395e420f854bd14e30f1fd8b7dce"
+    },
+    {
+      "source": "website/lang/az/cloud_store_guest.php",
+      "destination": "servernet_app/lang/az/cloud_store_guest.php",
+      "sha256": "98be7c5a0e176e14020a436577a5e140bb22542c109174d9b18102bf3bebee97"
+    },
+    {
+      "source": "website/lang/az/domain-discovery.php",
+      "destination": "servernet_app/lang/az/domain-discovery.php",
+      "sha256": "fcb3a55cb453a75deea2a92d7ad1dea5ca1c2595da99b1484cfbc0c896e49f4c"
+    },
+    {
+      "source": "website/lang/az/gpu.php",
+      "destination": "servernet_app/lang/az/gpu.php",
+      "sha256": "8e82a7b5b8cb25191c64bd314c0dcda23b650ae49172966b01d816a7e6c4c05a"
+    },
+    {
+      "source": "website/lang/az/home_discovery.php",
+      "destination": "servernet_app/lang/az/home_discovery.php",
+      "sha256": "137a18a8c9bb453542fbac545c708a500ff27bc40b0f7953aaf60386a02980e3"
+    },
+    {
+      "source": "website/lang/az/home_slides.php",
+      "destination": "servernet_app/lang/az/home_slides.php",
+      "sha256": "899ce44b2d1d1e36865fece9ef8ca33941536cd8163dc9a83abff80df91eaa33"
+    },
+    {
+      "source": "website/lang/az/hosting-seo.php",
+      "destination": "servernet_app/lang/az/hosting-seo.php",
+      "sha256": "6e3bfd63b22c05c8fc630eb39418a5047ed0ba5c3b4949b17da5d28aaf099a1a"
+    },
+    {
+      "source": "website/lang/az/n8n.php",
+      "destination": "servernet_app/lang/az/n8n.php",
+      "sha256": "10bb1b795dbecfcd0e077bc0540192a03829f30b59924e96e7c78e491f111575"
+    },
+    {
+      "source": "website/lang/az/pagination.php",
+      "destination": "servernet_app/lang/az/pagination.php",
+      "sha256": "b17b579b4f5673ee28a016f2aea5d2e7be08ec4a93c9024bf67767fbd649a85e"
+    },
+    {
+      "source": "website/lang/az/server-menu.php",
+      "destination": "servernet_app/lang/az/server-menu.php",
+      "sha256": "246bbfb3a9d0acee20ab16ef76ab3943cdcf8266733b834d0aba9f49f6183bfd"
+    },
+    {
+      "source": "website/lang/az/studio_carousel.php",
+      "destination": "servernet_app/lang/az/studio_carousel.php",
+      "sha256": "733ccc690e110392a5eb98d38cffe6a2be85b76a20dc9563649c9a32ff6d2fae"
+    },
+    {
+      "source": "website/lang/az/studio_landing.php",
+      "destination": "servernet_app/lang/az/studio_landing.php",
+      "sha256": "87f4baa5b3a7ebde3297ed280c46544b2caccad797b898bbfb44e16f10389dfe"
+    },
+    {
+      "source": "website/lang/az/vps-catalog.php",
+      "destination": "servernet_app/lang/az/vps-catalog.php",
+      "sha256": "53c7e577d90e242b82cf6c9f28abcdc4c4673f1620bf33a539acc3f199f3f027"
+    },
+    {
+      "source": "website/app/Support/InternationalMarket.php",
+      "destination": "servernet_app/app/Support/InternationalMarket.php",
+      "sha256": "903abb70f9ab40886976b41635f1eac717334b38343d722b6b28014f32402b79"
+    },
+    {
+      "source": "website/resources/views/partials/header.blade.php",
+      "destination": "servernet_app/resources/views/partials/header.blade.php",
+      "sha256": "a3108ddf4ae85a25bee6cf1dc71f8e5b799300589750a9f1006e304c2bdfd1eb"
+    },
+    {
+      "source": "website/resources/views/partials/public-market-header.blade.php",
+      "destination": "servernet_app/resources/views/partials/public-market-header.blade.php",
+      "sha256": "4b7e50b6eea644846cdf035904c809a8184952623415f4af52f10c1f51d1a702"
+    }
+  ]
+}
