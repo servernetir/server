@@ -169,8 +169,8 @@ const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function lockedValue(key, value) {
     if (typeof value !== 'string' || value.trim() === '') return true;
-    // Funding/usage deadlines are displayed in the explicit UTC time basis.
-    if (value === 'UTC') return true;
+    // Preserve exact time-basis, bank field and payment-brand labels.
+    if (['UTC', 'IBAN', 'ZarinPal', 'Bale'].includes(value)) return true;
     if (/(?:^|\.)(?:route|slug|other_slug|currency_unit|parameters)(?:$|\.)/.test(key)) return true;
     if (/(?:^|\.)(?:id|key|path|url|endpoint|icon|code|currency|protocol)(?:$|\.)/.test(key) && /^[a-z0-9_:/%.@+\-]+$/.test(value)) return true;
     if (/^(?:https?:\/\/\S+|[a-zA-Z0-9_.+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|(?:AI|API|VPS|GPU|CPU|RAM|SSD|HDD|NVMe|DNS|HTTP|HTTPS|TLS|SSL|SSH|FTP|SFTP|SMTP|IMAP|POP3|DKIM|SPF|DMARC|PTR|CNAME|MX|TXT|AAAA|A|NS|SOA|IPv4|IPv6|JSON|XML|CSV|PDF|HTML|CSS|BPMN|ERP|IP|MSSQL|SQL|KYC|USD|EUR|IRT|IRR|TRY|USDT|NVIDIA|ServerNet|Windows|Linux|Ubuntu|Debian|Docker|WordPress|n8n|Python|JavaScript|PHP|OpenRouter|DeepInfra)|[€$%]|[0-9]+)$/.test(value)) return true;

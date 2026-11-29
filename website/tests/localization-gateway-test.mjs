@@ -28,6 +28,11 @@ assert(!lockedValue('unit_gb', 'GB'));
 assert(lockedValue('gpu_request_deadline_timezone', 'UTC'));
 assert.equal(validateValue('gpu_request_deadline_timezone', 'UTC', 'UTC', 'ar'), null);
 assert.equal(validateValue('gpu_request_deadline_timezone', 'UTC', 'GMT', 'fr'), 'locked contract value');
+for (const value of ['IBAN', 'ZarinPal', 'Bale']) {
+    assert(lockedValue('payment_label', value));
+    assert.equal(validateValue('payment_label', value, value, 'ar'), null);
+    assert.equal(validateValue('payment_label', value, 'Changed', 'fr'), 'locked contract value');
+}
 assert.equal(validateValue('title', 'A plan for :name: 24 hours', 'Тариф для :name: 24 часа', 'ru'), null);
 assert.equal(validateValue('title', 'A plan for :name: 24 hours', 'Тариф для :name: 25 часов', 'ru'), 'numeric facts');
 assert.equal(validateValue('title', 'Hello :name', 'Bonjour', 'fr'), 'placeholder');
