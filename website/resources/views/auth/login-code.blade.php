@@ -1,30 +1,29 @@
 @extends('auth.shell')
-@section('title', __('ui.auth_code_title').' — ServerNet')
+@section('title', $loginLanguage->text('ui.auth_code_title').' — ServerNet')
 
-@section('heading', __('ui.auth_code_title'))
+@section('heading', $loginLanguage->text('ui.auth_code_title'))
 @section('sub')
-  {!! __('ui.auth_code_sub', ['dest' => '<b dir="ltr">'.e($masked).'</b>']) !!}
+  {!! $loginLanguage->text('ui.auth_code_sub', ['dest' => '<b dir="ltr">'.e($masked).'</b>']) !!}
 @endsection
 
 @section('form')
-@if(session('ok'))<div class="auth-note ok" style="margin-bottom:14px">{{ session('ok') }}</div>@endif
-@if(session('err'))<div class="auth-note err" style="margin-bottom:14px">{{ session('err') }}</div>@endif
+@if(session('err'))<div class="auth-note err" role="alert" style="margin-bottom:14px">{{ session('err') }}</div>@endif
 
-<form method="POST" action="{{ lroute('login.verify') }}" class="auth-f" id="otp-form">
+<form method="POST" action="{{ lroute('login.verify', $loginLanguage->parameters()) }}" class="auth-f" id="otp-form">
   @csrf
   <input type="hidden" name="code" id="code">
 
   <div class="auth-field">
-    <label for="d1" class="visually-hidden">{{ __('ui.auth_code') }}</label>
+    <label for="d1" class="visually-hidden">{{ $loginLanguage->text('ui.auth_code') }}</label>
     <div class="otp" id="otp" dir="ltr">
       @for($i = 1; $i <= 6; $i++)
         <input type="text" id="d{{ $i }}" inputmode="numeric" maxlength="1"
                autocomplete="{{ $i === 1 ? 'one-time-code' : 'off' }}"
-               aria-label="{{ __('ui.auth_code_digit', ['n' => fa_num($i)]) }}"
+               aria-label="{{ $loginLanguage->text('ui.auth_code_digit', ['n' => fa_num($i)]) }}"
                {{ $i === 1 ? 'autofocus' : '' }}>
       @endfor
     </div>
-    <small style="text-align:center">{{ __('ui.auth_code_ttl') }}</small>
+    <small style="text-align:center">{{ $loginLanguage->text('ui.auth_code_ttl') }}</small>
   </div>
 
   {{-- کد هم‌زمان از پیامک، بله و ایمیل می‌رود. اگر پیامک نرسید (که گاهی
@@ -33,24 +32,24 @@
   <div class="auth-bale">
     <svg class="icon"><use href="#i-message"/></svg>
     <span>
-      {{ __('ui.auth_bale_hint') }}
+      {{ $loginLanguage->text('ui.auth_bale_hint') }}
       <a href="https://ble.ir/servernetbot" target="_blank" rel="noopener" dir="ltr">@servernetbot</a>
     </span>
   </div>
   @endif
 
-  <button type="submit" class="auth-btn"><span class="spin"></span><span>{{ __('ui.auth_code_submit') }}</span></button>
+  <button type="submit" class="auth-btn"><span class="spin"></span><span>{{ $loginLanguage->text('ui.auth_code_submit') }}</span></button>
 </form>
 
 <div class="auth-row">
-  <form method="POST" action="{{ lroute('login.resend') }}">
+  <form method="POST" action="{{ lroute('login.resend', $loginLanguage->parameters()) }}">
     @csrf
     <button type="submit" class="auth-ghost" id="resend" disabled>
-      {{ __('ui.auth_resend') }} <span id="cd">(۶۰)</span>
+      {{ $loginLanguage->text('ui.auth_resend') }} <span id="cd">({{ fa_num(60) }})</span>
     </button>
   </form>
-  <a class="auth-ghost" href="{{ lroute('login') }}">
-    {{ $channel === 'email' ? __('ui.auth_change_email') : __('ui.auth_change_mobile') }}
+  <a class="auth-ghost" href="{{ lroute('login', $loginLanguage->parameters()) }}">
+    {{ $channel === 'email' ? $loginLanguage->text('ui.auth_change_email') : $loginLanguage->text('ui.auth_change_mobile') }}
   </a>
 </div>
 
@@ -69,10 +68,10 @@
 @section('assure')
   <div>
     <svg class="icon"><use href="#i-lock"/></svg>
-    <span>{!! __('ui.auth_code_nostore') !!}</span>
+    <span>{!! $loginLanguage->text('ui.auth_code_nostore') !!}</span>
   </div>
   <div>
     <svg class="icon"><use href="#i-clock"/></svg>
-    <span>{!! __('ui.auth_code_once') !!}</span>
+    <span>{!! $loginLanguage->text('ui.auth_code_once') !!}</span>
   </div>
 @endsection

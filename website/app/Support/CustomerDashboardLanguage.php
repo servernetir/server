@@ -85,6 +85,11 @@ final class CustomerDashboardLanguage
         ) === $locale);
     }
 
+    public static function supports(string $locale): bool
+    {
+        return in_array($locale, self::availableLocales(), true);
+    }
+
     public function isPreview(): bool
     {
         return in_array($this->locale, self::PREVIEW_LOCALES, true);

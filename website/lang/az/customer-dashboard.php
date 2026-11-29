@@ -2,7 +2,7 @@
 
 return [
     'language' => 'Panelin dili',
-    'english_links' => 'Bu panel tərcümə edilib. Giriş, hesab-fakturalar və hesabın digər bölmələri hələlik ingilis dilində açılır.',
+    'english_links' => 'Bu panel tərcümə edilib. Hesab-faktura, ödəniş və dəstək səhifələri hələlik ingilis dilində açılır.',
     'dns' => 'DNS idarəetməsi',
     'wallet_refunds' => 'Geri ödəniş sorğuları',
     'madar' => 'Madar',

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Services\Otp\OtpService;
+use App\Support\CustomerDashboardLanguage;
+use App\Support\CustomerLoginLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,27 +32,29 @@ class LoginController extends Controller
 
     public function show(Request $request): View|RedirectResponse
     {
+        $language = CustomerLoginLanguage::forRequest($request);
         if (Auth::guard('customer')->check()) {
             return redirect()->route($this->rp().'account.home');
         }
 
-        return view('auth.login');
+        return view('auth.login', ['loginLanguage' => $language]);
     }
 
     /** مرحلهٔ ۱: شناسه → ارسال کد → صفحهٔ کد */
     public function start(Request $request): View|RedirectResponse
     {
+        $language = CustomerLoginLanguage::forRequest($request);
         $data = $request->validate([
             'method'     => ['required', 'in:mobile,email'],
             'identifier' => ['required', 'string', 'max:190'],
-        ], [], ['identifier' => __('activity.login_identifier')]);
+        ], $language->validationMessages(), ['identifier' => $language->text('activity.login_identifier')]);
 
         $channel = $data['method'] === 'email' ? 'email' : 'sms';
         $destination = $this->otp->normalize($channel, $data['identifier']);
 
         if ($destination === '' || ($channel === 'email' && ! filter_var($destination, FILTER_VALIDATE_EMAIL))) {
             return back()->withInput()->withErrors([
-                'identifier' => __($channel === 'email' ? 'activity.login_email_invalid' : 'activity.login_phone_invalid'),
+                'identifier' => $language->text($channel === 'email' ? 'activity.login_email_invalid' : 'activity.login_phone_invalid'),
             ]);
         }
 
@@ -65,12 +69,12 @@ class LoginController extends Controller
 
             return redirect()->route($this->rp().'register')
                 ->withInput($prefill)
-                ->with('reg_notice', __('ui.auth_no_account_signup'));
+                ->with('reg_notice', $language->text('ui.auth_no_account_signup'));
         }
 
         // حساب هست ولی فعال نیست (معلق/بسته): کدِ پولی نفرست، شفاف بگو.
         if (! $customer->isActive()) {
-            return back()->withInput()->withErrors(['identifier' => __('ui.auth_account_blocked')]);
+            return back()->withInput()->withErrors(['identifier' => $language->text('ui.auth_account_blocked')]);
         }
 
         $issue = $this->otp->issue($channel, $destination, 'login', $request->ip());
@@ -78,7 +82,7 @@ class LoginController extends Controller
         // شکستِ سختِ ارسال (سرویس پیامک/ایمیل پایین) — برخلاف cooldown که
         // یعنی کد قبلی هنوز هست — باید به کاربر گفته شود
         if (! $issue->ok && $issue->retryAfter === null) {
-            return back()->withInput()->withErrors(['identifier' => $issue->error]);
+            return back()->withInput()->withErrors(['identifier' => $language->otpMessage($issue->failureReason(), $issue->error)]);
         }
 
         // مقصد در نشست — مرحلهٔ ۲ نمی‌تواند دستکاری‌اش کند
@@ -86,19 +90,21 @@ class LoginController extends Controller
 
         // Post-Redirect-Get: به مرحلهٔ کد هدایت می‌شویم تا رفرش دوباره POST نکند
         // و خطاهای اعتبارسنجی از نشست بیایند
-        return redirect()->route($this->rp().'login.code');
+        return redirect()->route($this->rp().'login.code', $language->parameters());
     }
 
     /** مرحلهٔ ۲ (نمایش): فرم کد، از روی نشست */
     public function code(Request $request): View|RedirectResponse
     {
+        $language = CustomerLoginLanguage::forRequest($request);
         $ctx = $request->session()->get('login_otp');
 
         if (! is_array($ctx)) {
-            return redirect()->route($this->rp().'login');
+            return redirect()->route($this->rp().'login', $language->parameters());
         }
 
         return view('auth.login-code', [
+            'loginLanguage' => $language,
             'channel' => $ctx['channel'],
             'masked'  => $this->mask($ctx['channel'], $ctx['destination']),
         ]);
@@ -107,19 +113,21 @@ class LoginController extends Controller
     /** مرحلهٔ ۲ (ثبت): کد → ورود */
     public function verify(Request $request): RedirectResponse
     {
-        $data = $request->validate(['code' => ['required', 'string', 'max:12']]);
+        $language = CustomerLoginLanguage::forRequest($request);
+        $data = $request->validate(['code' => ['required', 'string', 'max:12']], $language->validationMessages());
 
         $ctx = $request->session()->get('login_otp');
 
         if (! is_array($ctx)) {
-            return redirect()->route($this->rp().'login')
-                ->withErrors(['identifier' => __('ui.auth_session_expired')]);
+            return redirect()->route($this->rp().'login', $language->parameters())
+                ->withErrors(['identifier' => $language->text('ui.auth_session_expired')]);
         }
 
         $check = $this->otp->verify($ctx['channel'], $ctx['destination'], 'login', $data['code']);
 
         if (! $check->ok) {
-            return redirect()->route($this->rp().'login.code')->withErrors(['code' => $check->error]);
+            return redirect()->route($this->rp().'login.code', $language->parameters())
+                ->withErrors(['code' => $language->otpMessage($check->failureReason(), $check->error)]);
         }
 
         $customer = $this->find($ctx['channel'], $ctx['destination']);
@@ -127,26 +135,26 @@ class LoginController extends Controller
         if ($customer === null) {
             $request->session()->forget('login_otp');
 
-            return redirect()->route($this->rp().'login')
-                ->withErrors(['identifier' => __('ui.auth_not_found')]);
+            return redirect()->route($this->rp().'login', $language->parameters())
+                ->withErrors(['identifier' => $language->text('ui.auth_not_found')]);
         }
 
         if ($customer->status === 'pending') {
             return redirect()->route($this->rp().'register')
-                ->withErrors(['mobile' => __('ui.auth_reg_incomplete')]);
+                ->withErrors(['mobile' => $language->text('ui.auth_reg_incomplete')]);
         }
 
         if (! $customer->isActive()) {
-            return redirect()->route($this->rp().'login.code')
-                ->withErrors(['code' => __('ui.auth_account_blocked')]);
+            return redirect()->route($this->rp().'login.code', $language->parameters())
+                ->withErrors(['code' => $language->text('ui.auth_account_blocked')]);
         }
 
         // قوانین IP (فقط اگر خودِ کاربر «سخت‌گیرانه» را روشن کرده باشد)
         if ($customer->ipBlocks($request->ip())) {
             $request->session()->forget('login_otp');
 
-            return redirect()->route($this->rp().'login')
-                ->withErrors(['identifier' => __('ui.auth_ip_blocked')]);
+            return redirect()->route($this->rp().'login', $language->parameters())
+                ->withErrors(['identifier' => $language->text('ui.auth_ip_blocked')]);
         }
 
         $request->session()->forget('login_otp');
@@ -166,33 +174,35 @@ class LoginController extends Controller
                 'channel'     => $ctx['channel'],
             ]);
 
-            return redirect()->route($this->rp().'login.2fa');
+            return redirect()->route($this->rp().'login.2fa', $language->parameters());
         }
 
-        return $this->completeLogin($request, $customer, $ctx['channel']);
+        return $this->completeLogin($request, $customer, $ctx['channel'], language: $language);
     }
 
     /** مرحلهٔ ۳ (نمایش): کدِ اپلیکیشنِ احرازِ هویت */
     public function twoFactor(Request $request): View|RedirectResponse
     {
+        $language = CustomerLoginLanguage::forRequest($request);
         if (! is_array($request->session()->get('login_2fa'))) {
-            return redirect()->route($this->rp().'login');
+            return redirect()->route($this->rp().'login', $language->parameters());
         }
 
-        return view('auth.login-2fa');
+        return view('auth.login-2fa', ['loginLanguage' => $language]);
     }
 
     /** مرحلهٔ ۳ (ثبت): کدِ اپلیکیشن یا کدِ بازیابی → ورود واقعی */
     public function twoFactorVerify(Request $request): RedirectResponse
     {
+        $language = CustomerLoginLanguage::forRequest($request);
         // ۲۴ نویسه و نه ۱۲: کدِ بازیابی (`xxxxx-xxxxx`) هم از همین فرم می‌آید
-        $data = $request->validate(['code' => ['required', 'string', 'max:24']]);
+        $data = $request->validate(['code' => ['required', 'string', 'max:24']], $language->validationMessages());
 
         $ctx = $request->session()->get('login_2fa');
 
         if (! is_array($ctx)) {
-            return redirect()->route($this->rp().'login')
-                ->withErrors(['identifier' => __('ui.auth_session_expired')]);
+            return redirect()->route($this->rp().'login', $language->parameters())
+                ->withErrors(['identifier' => $language->text('ui.auth_session_expired')]);
         }
 
         $customer = Customer::find($ctx['customer_id']);
@@ -201,39 +211,40 @@ class LoginController extends Controller
         if ($customer === null || ! $customer->isActive()) {
             $request->session()->forget('login_2fa');
 
-            return redirect()->route($this->rp().'login')
-                ->withErrors(['identifier' => __('ui.auth_account_blocked')]);
+            return redirect()->route($this->rp().'login', $language->parameters())
+                ->withErrors(['identifier' => $language->text('ui.auth_account_blocked')]);
         }
 
         if (! $customer->verifyTwoFactorCode($data['code'], $reason)) {
             \App\Models\ActivityLog::record($customer->id, 'login',
                 __('ui.act_login_app_bad').' ('.($reason ?? 'invalid').')', $request, 'customer');
 
-            return redirect()->route($this->rp().'login.2fa')
-                ->withErrors(['code' => $reason === 'replay' ? __('ui.tfa_code_used') : __('ui.tfa_code_wrong')]);
+            return redirect()->route($this->rp().'login.2fa', $language->parameters())
+                ->withErrors(['code' => $reason === 'replay' ? $language->text('ui.tfa_code_used') : $language->text('ui.tfa_code_wrong')]);
         }
 
         $request->session()->forget('login_2fa');
 
-        return $this->completeLogin($request, $customer, $ctx['channel'] ?? 'sms', true);
+        return $this->completeLogin($request, $customer, $ctx['channel'] ?? 'sms', true, language: $language);
     }
 
-    public function googleLogin(Request $request, Customer $customer): RedirectResponse
+    public function googleLogin(Request $request, Customer $customer, ?CustomerLoginLanguage $language = null): RedirectResponse
     {
         if (! $customer->isActive() || $customer->ipBlocks($request->ip())) {
-            return redirect()->route($this->rp().'login')->withErrors(['identifier' => __('google.failed')]);
+            return redirect()->route($this->rp().'login', $language?->parameters() ?? [])
+                ->withErrors(['identifier' => $language?->text('google.failed') ?? __('google.failed')]);
         }
         $request->session()->forget(['login_otp', 'login_2fa', 'reg', 'google_registration']);
         $request->session()->regenerate();
         if ($customer->hasTwoFactor()) {
             $request->session()->put('login_2fa', ['customer_id' => $customer->id, 'channel' => 'google']);
-            return redirect()->route($this->rp().'login.2fa');
+            return redirect()->route($this->rp().'login.2fa', $language?->parameters() ?? []);
         }
-        return $this->completeLogin($request, $customer, 'google');
+        return $this->completeLogin($request, $customer, 'google', language: $language);
     }
 
     /** برقراریِ نشست — نقطهٔ واحدِ «از این‌جا به بعد کاربر واقعاً وارد است» */
-    private function completeLogin(Request $request, Customer $customer, string $channel, bool $twoFactor = false): RedirectResponse
+    private function completeLogin(Request $request, Customer $customer, string $channel, bool $twoFactor = false, ?CustomerLoginLanguage $language = null): RedirectResponse
     {
         $customer->forceFill([
             'last_login_at'      => now(),
@@ -242,7 +253,8 @@ class LoginController extends Controller
         ])->save();
 
         if (! $customer->isActive() || $customer->ipBlocks($request->ip())) {
-            return redirect()->route($this->rp().'login')->withErrors(['identifier' => __('google.failed')]);
+            return redirect()->route($this->rp().'login', $language?->parameters() ?? [])
+                ->withErrors(['identifier' => $language?->text('google.failed') ?? __('google.failed')]);
         }
         Auth::guard('customer')->login($customer, true);
         $request->session()->regenerate();
@@ -253,16 +265,26 @@ class LoginController extends Controller
                 .($twoFactor ? __('ui.act_login_app') : ''),
             $request, 'customer');
 
-        return redirect()->intended(route($this->rp().'account.home'));
+        $parameters = $language?->isPreview() && CustomerDashboardLanguage::supports($language->locale)
+            ? ['display' => $language->locale] : [];
+        $fallback = route($this->rp().'account.home', $parameters);
+        // A language change can update the display of the same dashboard, not
+        // the intended purchase, invoice, OAuth destination or any other URL.
+        if ($this->rp() === 'en.' && ($language?->parameters() ?? []) !== []
+            && CustomerLoginLanguage::dashboardIntentLocale($request->session()->get('url.intended')) !== null) {
+            $request->session()->put('url.intended', $fallback);
+        }
+        return redirect()->intended($fallback);
     }
 
     /** ارسال دوبارهٔ کد */
     public function resend(Request $request): RedirectResponse
     {
+        $language = CustomerLoginLanguage::forRequest($request);
         $ctx = $request->session()->get('login_otp');
 
         if (! is_array($ctx)) {
-            return redirect()->route($this->rp().'login');
+            return redirect()->route($this->rp().'login', $language->parameters());
         }
 
         $customer = $this->find($ctx['channel'], $ctx['destination']);
@@ -272,7 +294,7 @@ class LoginController extends Controller
         if ($customer === null || $customer->status === 'pending') {
             $request->session()->forget('login_otp');
 
-            return redirect()->route($this->rp().'login');
+            return redirect()->route($this->rp().'login', $language->parameters());
         }
 
         /*
@@ -293,11 +315,12 @@ class LoginController extends Controller
         if (! $issue->ok) {
             // ⚠️ خنک‌کننده خطا نیست: کدِ قبلی هنوز معتبر است و کاربر باید
             //    همان را وارد کند، نه اینکه فکر کند چیزی خراب شده.
-            return redirect()->route($this->rp().'login.code')
-                ->with($issue->retryAfter === null ? 'err' : 'ok', $issue->error);
+            return redirect()->route($this->rp().'login.code', $language->parameters())
+                ->with($issue->retryAfter === null ? 'err' : 'ok',
+                    $language->otpMessage($issue->failureReason(), $issue->error, $issue->retryAfter));
         }
 
-        return redirect()->route($this->rp().'login.code')->with('ok', __('ui.auth_code_resent'));
+        return redirect()->route($this->rp().'login.code', $language->parameters())->with('ok', $language->text('ui.auth_code_resent'));
     }
 
     public function logout(Request $request): RedirectResponse

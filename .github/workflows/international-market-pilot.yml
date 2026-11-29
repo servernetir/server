@@ -10,6 +10,10 @@ on:
       - 'website/bootstrap/app.php'
       - 'website/app/Support/CustomerDisplayLocale.php'
       - 'website/app/Support/CustomerDashboardLanguage.php'
+      - 'website/app/Support/CustomerLoginLanguage.php'
+      - 'website/app/Http/Controllers/Auth/LoginController.php'
+      - 'website/app/Http/Controllers/Auth/GoogleController.php'
+      - 'website/app/Services/Otp/OtpService.php'
       - 'website/app/Support/CustomerMessage.php'
       - 'website/app/Models/Payment.php'
       - 'website/app/Services/Birthday/BirthdayProgram.php'
@@ -55,6 +59,9 @@ on:
       - 'website/resources/views/account/partials/birthday-notice.blade.php'
       - 'website/resources/views/account/partials/checkout-recovery.blade.php'
       - 'website/resources/views/panel/layout.blade.php'
+      - 'website/resources/views/auth/**'
+      - 'website/public/assets/js/otp-input.js'
+      - 'website/tests/js/otp-input.test.cjs'
       - 'website/resources/views/pages/vps-hourly.blade.php'
       - 'website/resources/views/pages/n8n.blade.php'
       - 'website/resources/views/partials/n8n-*.blade.php'
@@ -86,6 +93,7 @@ on:
       - 'website/tests/Feature/KnowledgePageTellsTheTruthTest.php'
       - 'website/tests/Feature/CustomerDisplayLocaleTest.php'
       - 'website/tests/Feature/CustomerDashboardLanguageTest.php'
+      - 'website/tests/Feature/CustomerLoginLanguageTest.php'
       - 'website/tests/Feature/HourlyVpsPageTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
@@ -151,6 +159,7 @@ jobs:
           php -l app/Support/PublicDomainNavigation.php
           php -l app/Support/CustomerDisplayLocale.php
           php -l app/Support/CustomerDashboardLanguage.php
+          php -l app/Support/CustomerLoginLanguage.php
           php -l app/Http/Controllers/HourlyVpsController.php
           php -l app/Http/Controllers/ManagedN8nController.php
           php -l app/Services/Cloud/ManagedN8nSeo.php
@@ -164,6 +173,7 @@ jobs:
           php -l lang/az/hourly.php
           vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/InternationalHourlyParityTest.php tests/Feature/InternationalN8nParityTest.php tests/Feature/InternationalCloudGpuParityTest.php tests/Feature/InternationalAiParityTest.php tests/Feature/InternationalKnowledgeParityTest.php tests/Feature/InternationalDomainParityTest.php tests/Feature/DomainTransferTest.php tests/Feature/KnowledgePageTellsTheTruthTest.php tests/Feature/CustomerDisplayLocaleTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/ManagedN8nTest.php tests/Feature/GpuPageTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
           vendor/bin/phpunit tests/Feature/CustomerDashboardLanguageTest.php tests/Feature/AccountPanelTest.php tests/Feature/CheckoutRecoveryTest.php tests/Feature/BirthdayRewardsTest.php tests/Feature/ImpersonateHostTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/CustomerLoginLanguageTest.php tests/Feature/OtpLoginTest.php tests/Feature/TwoFactorAppTest.php tests/Feature/GoogleAuthTest.php tests/Feature/IntlOtpSnsTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -175,7 +185,7 @@ jobs:
           npm ci --prefix tests/js --ignore-scripts
           node --check public/assets/js/hourly-explorer.js
           node --check public/assets/js/n8n-configurator.js
-          node --test tests/js/hourly-explorer.test.cjs tests/js/vps-catalog.test.cjs tests/js/n8n-configurator.test.cjs tests/js/domain-discovery-page.test.cjs
+          node --test tests/js/hourly-explorer.test.cjs tests/js/vps-catalog.test.cjs tests/js/n8n-configurator.test.cjs tests/js/domain-discovery-page.test.cjs tests/js/otp-input.test.cjs
           tests/js/node_modules/.bin/playwright install --with-deps chromium
           mkdir -p "$INTERNATIONAL_MARKET_BROWSER_FIXTURES"
           vendor/bin/phpunit tests/Feature/InternationalMarketViewportFixtureTest.php --fail-on-skipped --display-warnings --fail-on-warning --colors=never

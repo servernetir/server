@@ -104,4 +104,26 @@ class InternationalMarketViewportFixtureTest extends TestCase
         }
         Http::assertNothingSent();
     }
+
+    public function test_export_the_customer_login_pages_without_sending_a_code(): void
+    {
+        $directory = getenv('INTERNATIONAL_MARKET_BROWSER_FIXTURES');
+        if ($directory === false || $directory === '') {
+            $this->markTestSkipped('Viewport CI supplies the temporary fixture directory.');
+        }
+        $this->assertDirectoryIsWritable($directory);
+        Http::preventStrayRequests();
+        config(['international-market.customer_login_locales' => ['ru', 'az']]);
+        $this->withSession(['login_otp' => ['channel' => 'email', 'destination' => 'synthetic@example.test'],
+            'login_2fa' => ['customer_id' => 1, 'channel' => 'email']]);
+        foreach (['ru', 'az'] as $locale) {
+            foreach (['login' => '', 'login-code' => '/code', 'login-2fa' => '/2fa'] as $view => $suffix) {
+                $html = $this->get('http://localhost/en/login'.$suffix.'?display='.$locale)->assertOk()
+                    ->assertViewIs('auth.'.$view)->getContent();
+                $this->assertSame(strlen($html), file_put_contents($directory.'/'.$locale.'-'.$view.'.html', $html));
+            }
+        }
+        $this->assertDatabaseEmpty('otp_challenges');
+        Http::assertNothingSent();
+    }
 }

@@ -22,4 +22,7 @@ return [
     'detail' => 'Ətraflı məlumatı dəstək xidmətindən ala bilərsiniz',
     'reseller_heading' => 'RESELLER',
     'reseller_domains' => 'Domen satışı',
+    'login_identifier' => 'E-poçt və ya telefon nömrəsi',
+    'login_email_invalid' => 'Etibarlı e-poçt ünvanı daxil edin.',
+    'login_phone_invalid' => 'Ölkə kodu ilə etibarlı telefon nömrəsi daxil edin.',
 ];

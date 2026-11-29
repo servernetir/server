@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Services\Auth\GoogleIdentity;
+use App\Support\CustomerLoginLanguage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,6 +22,7 @@ class GoogleController extends Controller
         $ctx = ['state' => bin2hex(random_bytes(32)), 'verifier' => bin2hex(random_bytes(32)),
             'redirect' => route($this->rp().'google.callback'), 'locale' => app()->getLocale(), 'created' => time()];
         $ctx['phone_signup'] = $phoneSignup;
+        $ctx += CustomerLoginLanguage::forGoogleStart($request)->parameters();
         $request->session()->put('google_oauth', $ctx);
         return redirect()->away($google->authorizationUrl($ctx['state'], $ctx['verifier'], $ctx['redirect'], $phoneSignup));
     }
@@ -46,11 +48,12 @@ class GoogleController extends Controller
     {
         abort_unless(GoogleIdentity::configured(), 404);
         $ctx = $request->session()->pull('google_oauth');
-        if (! is_array($ctx) || ! is_string($request->query('state'))
-            || ! hash_equals($ctx['state'], $request->query('state'))
-            || time() - $ctx['created'] > 600 || $ctx['locale'] !== app()->getLocale()
-            || $request->has('error') || ! is_string($request->query('code')) || $request->query('code') === '') {
-            return ! empty($ctx['phone']) ? $this->phoneResult($request) : $this->failed();
+        $validContext = is_array($ctx) && is_string($request->query('state'))
+            && hash_equals($ctx['state'], $request->query('state'))
+            && time() - $ctx['created'] <= 600 && $ctx['locale'] === app()->getLocale();
+        $language = $validContext ? CustomerLoginLanguage::forGoogleCallback($request, $ctx['display'] ?? null) : null;
+        if (! $validContext || $request->has('error') || ! is_string($request->query('code')) || $request->query('code') === '') {
+            return ! empty($ctx['phone']) ? $this->phoneResult($request) : $this->failed($language);
         }
         try {
             $identity = $google->exchange($request->query('code'), $ctx['verifier'], $ctx['redirect'],
@@ -77,13 +80,13 @@ class GoogleController extends Controller
             }
             if ($customer !== null && $customer->status !== 'pending') {
                 if (! $customer->isActive()) {
-                    return redirect()->route($this->rp().'login')->withErrors(['identifier' => __('ui.auth_account_blocked')]);
+                    return redirect()->route($this->rp().'login', $language->parameters())->withErrors(['identifier' => $language->text('ui.auth_account_blocked')]);
                 }
                 if ($customer->ipBlocks($request->ip())) {
-                    return redirect()->route($this->rp().'login')->withErrors(['identifier' => __('ui.auth_ip_blocked')]);
+                    return redirect()->route($this->rp().'login', $language->parameters())->withErrors(['identifier' => $language->text('ui.auth_ip_blocked')]);
                 }
                 if (filled($customer->google_subject) && $customer->google_subject !== $identity['sub']) {
-                    return $this->failed();
+                    return $this->failed($language);
                 }
                 DB::transaction(function () use ($customer, $identity) {
                     $locked = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
@@ -93,7 +96,7 @@ class GoogleController extends Controller
                     $locked->forceFill(['google_subject' => $identity['sub'],
                         'email_verified_at' => $locked->email === $identity['email'] ? ($locked->email_verified_at ?? now()) : $locked->email_verified_at])->save();
                 });
-                return app(LoginController::class)->googleLogin($request, $customer->fresh());
+                return app(LoginController::class)->googleLogin($request, $customer->fresh(), $language);
             }
             $phoneStatus = $identity['phone_status'] ?? null;
             unset($identity['phone_status']);
@@ -105,7 +108,7 @@ class GoogleController extends Controller
                 ->with('reg_notice', __('google.verified').($phoneStatus !== null ? ' '.$this->phoneNotice($phoneStatus) : ''));
         } catch (\Throwable) {
             // Never log a provider exception containing codes, tokens or client credentials.
-            return ! empty($ctx['phone']) ? $this->phoneResult($request) : $this->failed();
+            return ! empty($ctx['phone']) ? $this->phoneResult($request) : $this->failed($language);
         }
     }
 
@@ -126,9 +129,10 @@ class GoogleController extends Controller
         ])->with('reg_notice', $this->phoneNotice($received ? 'received' : $status));
     }
 
-    private function failed()
+    private function failed(?CustomerLoginLanguage $language = null)
     {
-        return redirect()->route($this->rp().'login')->withErrors(['identifier' => __('google.failed')]);
+        return redirect()->route($this->rp().'login', $language?->parameters() ?? [])
+            ->withErrors(['identifier' => $language?->text('google.failed') ?? __('google.failed')]);
     }
 
     private function rp(): string

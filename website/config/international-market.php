@@ -15,4 +15,7 @@ return [
 
     // Existing authenticated dashboard only. Does not change Customer::locale.
     'customer_dashboard_locales' => [],
+
+    // Sign-in copy on existing routes only; does not change OTP delivery or account policy.
+    'customer_login_locales' => [],
 ];

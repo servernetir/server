@@ -269,3 +269,73 @@ test('the customer dashboard keeps its original layout and two-way language swit
     await browser.close();
   }
 });
+
+test('localized login, verification and authenticator forms work in the existing browser shell', {timeout: 90000}, async () => {
+  const fixtures = process.env.INTERNATIONAL_MARKET_BROWSER_FIXTURES;
+  assert.ok(fixtures, 'export the Laravel browser fixtures first');
+  const views = new Map([['/en/login','login'], ['/en/login/code','login-code'], ['/en/login/2fa','login-2fa']]);
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'});
+    const attemptedWrites = [];
+    await context.routeWebSocket('**/*', connection => connection.close());
+    await context.route('**/*', async route => {
+      const request = route.request(), url = new URL(request.url());
+      if (request.method() !== 'GET') { attemptedWrites.push(url.pathname); return route.abort(); }
+      if (url.origin !== origin) return route.abort();
+      if (request.isNavigationRequest()) {
+        const locale = url.searchParams.get('display'), view = views.get(url.pathname);
+        if (!locales.includes(locale) || !view) return route.abort();
+        return route.fulfill({path:path.join(fixtures,locale+'-'+view+'.html'),contentType:'text/html; charset=utf-8'});
+      }
+      const asset = path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));
+      if (asset.startsWith(publicRoot+path.sep) && fs.existsSync(asset) && fs.statSync(asset).isFile()) return route.fulfill({path:asset});
+      return route.abort();
+    });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const [width, height] of [[390,844],[1366,768]]) {
+      await page.setViewportSize({width,height});
+      for (const name of views.keys()) {
+        for (const locale of locales) {
+          const target = locales.find(code => code !== locale);
+          const uri = origin+name+'?display='+locale;
+          await page.goto(uri);
+          const auth = page.locator('main .auth-wrap');
+          assert.equal(await auth.getAttribute('lang'),locale);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+          for (const form of await auth.locator('form').all()) {
+            assert.equal(await form.getAttribute('method'),'POST');
+            assert.equal(new URL(await form.getAttribute('action')).searchParams.get('display'), locale);
+            assert.equal(await form.locator('input[name="_token"]').count(), 1);
+          }
+          if (name === '/en/login') {
+            await auth.locator('#toggle').click();
+            assert.equal(await auth.locator('#identifier').getAttribute('type'), 'email');
+            assert.equal(await auth.locator('#identifier').getAttribute('autocomplete'), 'email');
+            await auth.locator('#toggle').click();
+            assert.equal(await auth.locator('#identifier').getAttribute('type'), 'tel');
+            assert.equal(await auth.locator('#identifier').getAttribute('inputmode'), 'tel');
+          } else if (name.endsWith('/code')) {
+            assert.equal(await auth.locator('#otp input').count(), 6);
+            assert.equal(await auth.locator('#d1').getAttribute('autocomplete'), 'one-time-code');
+            await auth.locator('#d1').press('1');
+            await auth.locator('#d2').press('2');
+            assert.equal(await auth.locator('#code').inputValue(), '12');
+          } else {
+            assert.equal(await auth.locator('#tfa-code').getAttribute('maxlength'), '24');
+            await auth.locator('#tfa-code').fill('abcde-fghij');
+            assert.equal(await auth.locator('#tfa-code').inputValue(), 'abcde-fghij');
+          }
+          await page.locator(`.topbar nav.lang-links a[lang="${target}"]`).click();
+          await page.waitForURL(origin+name+'?display='+target);
+          assert.equal(await auth.getAttribute('lang'),target);
+        }
+      }
+    }
+    assert.deepEqual(attemptedWrites,[]);
+    assert.deepEqual(errors,[]);
+  } finally {
+    await browser.close();
+  }
+});

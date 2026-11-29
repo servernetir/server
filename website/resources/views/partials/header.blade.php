@@ -12,14 +12,17 @@
     if ($keepDomainLanguageSelection) {
         $siteLanguageLinks = \App\Support\PublicDomainNavigation::searchLinks($siteLanguageLinks, request()->query('q'));
     }
-    $dashboardLanguageLinks = ($dashboardLanguage ?? null)?->links ?? [];
-    if ($dashboardLanguageLinks !== []) {
-        $siteLanguageLinks = $dashboardLanguageLinks;
+    $accountLanguage = $dashboardLanguage ?? $loginLanguage ?? null;
+    $accountLanguageLinks = $accountLanguage?->links ?? [];
+    if ($accountLanguageLinks !== []) {
+        $siteLanguageLinks = $accountLanguageLinks;
     }
-    $currentLanguageChoice = $dashboardLanguageLinks !== [] ? $dashboardLanguage->locale : $loc;
-    $exactLanguageChoices = $dashboardLanguageLinks !== [] || $exactInformationLinks !== [];
-    $languageChoiceLabel = ($dashboardLanguage ?? null)?->isPreview()
-        ? $dashboardLanguage->text('customer-dashboard.language') : 'Language';
+    $currentLanguageChoice = $accountLanguageLinks !== [] ? $accountLanguage->locale : $loc;
+    $exactLanguageChoices = $accountLanguageLinks !== [] || $exactInformationLinks !== [];
+    $languageChoiceLabel = $accountLanguage?->isPreview()
+        ? $accountLanguage->text(isset($loginLanguage) ? 'customer-login.language' : 'customer-dashboard.language') : 'Language';
+    $marketConsoleLocale = $sharedMarketHome && \App\Support\CustomerLoginLanguage::supports($loc) ? $loc : 'en';
+    $consoleLoginLink = console_lroute('login', $marketConsoleLocale !== 'en' ? ['display' => $marketConsoleLocale] : []);
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;
@@ -89,7 +92,7 @@
             'languageLinks' => $siteLanguageLinks,
             'activeLanguage' => $currentLanguageChoice,
             'languageSwitcherLabel' => $languageChoiceLabel,
-            'languageSwitcherWrap' => $marketLanguageLinks !== [] || $dashboardLanguageLinks !== [],
+            'languageSwitcherWrap' => $marketLanguageLinks !== [] || $accountLanguageLinks !== [],
             'highlightMarketLocale' => $sharedMarketHome || $exactLanguageChoices,
             'exactLanguages' => $exactLanguageChoices,
             'keepN8nSelection' => $keepN8nLanguageSelection,
@@ -146,7 +149,7 @@
             </div>
           </div>
         @else
-          <a class="login-btn" href="{{ console_lroute('login') }}" @if($sharedMarketHome) hreflang="en" @endif><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg><span>{{ __('ui.nav_login') }}@if($sharedMarketHome) <small lang="en">EN</small>@endif</span></a>
+          <a class="login-btn" href="{{ $consoleLoginLink }}" @if($sharedMarketHome) hreflang="{{ $marketConsoleLocale }}" @endif><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg><span>{{ __('ui.nav_login') }}@if($sharedMarketHome && $marketConsoleLocale === 'en') <small lang="en">EN</small>@endif</span></a>
         @endif
         <button type="button" class="hamburger" id="hamburger" aria-label="{{ __('ui.menu') }}" aria-expanded="false" aria-controls="drawer" aria-haspopup="dialog"><span class="hb-bar hb-bar-1" aria-hidden="true"></span><span class="hb-bar hb-bar-2" aria-hidden="true"></span><span class="hb-bar hb-bar-3" aria-hidden="true"></span><span class="hb-node" aria-hidden="true"></span></button>
       </div>
@@ -433,15 +436,15 @@
     @if($cust ?? null)
       <form method="post" action="{{ console_lroute('logout') }}">@csrf<button type="submit" class="btn btn-glass" style="width:100%;justify-content:center"><svg class="icon" style="width:15px;height:15px"><use href="#i-x"/></svg>{{ __('ui.auth_logout') }}</button></form>
     @else
-      <a class="btn btn-primary" href="{{ console_lroute('login') }}" @if($sharedMarketHome) hreflang="en" @endif style="width:100%;justify-content:center"><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg>{{ __('ui.nav_login') }}@if($sharedMarketHome) <small lang="en">EN</small>@endif</a>
+      <a class="btn btn-primary" href="{{ $consoleLoginLink }}" @if($sharedMarketHome) hreflang="{{ $marketConsoleLocale }}" @endif style="width:100%;justify-content:center"><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg>{{ __('ui.nav_login') }}@if($sharedMarketHome && $marketConsoleLocale === 'en') <small lang="en">EN</small>@endif</a>
     @endif
     <div class="drawer-meta">
       <a href="tel:{{ $contact['phone_link'] }}" dir="ltr"><svg class="icon"><use href="#i-phone"/></svg>{{ $contact['phone'] }}</a>
       @include('partials.language-switcher', [
           'languageLinks' => $siteLanguageLinks,
           'activeLanguage' => $currentLanguageChoice,
-          'languageSwitcherLabel' => $dashboardLanguageLinks !== [] ? $languageChoiceLabel : null,
-          'languageSwitcherWrap' => $marketLanguageLinks !== [] || $dashboardLanguageLinks !== [],
+          'languageSwitcherLabel' => $accountLanguageLinks !== [] ? $languageChoiceLabel : null,
+          'languageSwitcherWrap' => $marketLanguageLinks !== [] || $accountLanguageLinks !== [],
           'highlightMarketLocale' => $sharedMarketHome || $exactLanguageChoices,
           'exactLanguages' => $exactLanguageChoices,
           'keepN8nSelection' => $keepN8nLanguageSelection,
