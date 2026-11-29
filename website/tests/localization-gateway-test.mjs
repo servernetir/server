@@ -30,6 +30,10 @@ assert.equal(validateValue('title', 'A plan for :name: 24 hours', 'Тариф д
 assert.equal(validateValue('title', 'Hello :name', 'Bonjour', 'fr'), 'placeholder');
 assert.equal(validateValue('title', '<b>Safe</b>', '<strong>Bon</strong>', 'fr'), 'markup');
 assert.equal(validateValue('title', 'Visit https://example.test/', 'Visitez https://example.com/', 'fr'), 'URL or address');
+assert.equal(validateValue('label', 'Domain registration data: owner', 'Données de domaine : propriétaire', 'fr'), null);
+assert.equal(validateValue('label', 'Hello', 'Bonjour data:text/plain,texte', 'fr'), 'unexpected executable syntax');
+assert.equal(validateValue('label', 'Hello', 'Bonjour data: text/plain,texte', 'fr'), 'unexpected executable syntax');
+assert.equal(validateValue('label', 'Hello 64', 'Bonjour data:;base64,WA==', 'fr'), 'unexpected executable syntax');
 assert.equal(validateValue('title', 'Purchase now', 'Purchase now', 'ar'), 'unchanged text (review required)');
 assert.equal(validateValue('list.0.id', 'sample', 'changed', 'az'), 'locked contract value');
 assert.equal(validateValue('title', 'Hello', 'مرحبًا', 'ar'), null);
