@@ -154,6 +154,23 @@ class BrowserPushTest extends TestCase
         $this->assertDatabaseCount('browser_push_subscriptions', 0);
     }
 
+    public function test_push_mutations_and_live_reads_keep_the_existing_customer_web_middleware(): void
+    {
+        foreach (['account.browser-push.subscribe', 'account.browser-push.disable',
+            'account.browser-push.disable-all', 'account.ticket.updates'] as $name) {
+            foreach (['', 'en.', 'tr.'] as $prefix) {
+                $route = app('router')->getRoutes()->getByName($prefix.$name);
+                $this->assertNotNull($route);
+                $middleware = $route->gatherMiddleware();
+                $this->assertContains('web', $middleware);
+                $this->assertContains('auth:customer', $middleware);
+                $this->assertContains(\App\Http\Middleware\EnsureCustomerActive::class, $middleware);
+                $this->assertContains(\App\Http\Middleware\EnforceCustomerIp::class, $middleware);
+                $this->assertNotContains(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, $route->excludedMiddleware());
+            }
+        }
+    }
+
     public function test_enrollment_is_device_scoped_and_encrypted_and_can_be_revoked(): void
     {
         $customer = $this->customer('en');

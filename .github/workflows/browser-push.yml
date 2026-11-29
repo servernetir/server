@@ -92,7 +92,7 @@ jobs:
             tests/Feature/TicketTest.php tests/Feature/TicketReplyFlowTest.php \
             tests/Feature/TicketAttachmentTest.php tests/Feature/TicketBulkActionsTest.php \
             tests/Feature/TicketHeldStatusTest.php tests/Feature/NotificationCoverageTest.php \
-            tests/Feature/NotificationSilenceTest.php tests/Feature/ForeignPanelLocaleTest.php
+            tests/Feature/NotificationSilenceTest.php tests/Feature/CustomerMessageLocaleTest.php
 
   mariadb:
     runs-on: ubuntu-latest
