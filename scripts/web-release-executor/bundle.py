@@ -17,6 +17,7 @@ LOCALIZATION_RU_AZ_RELEASE = 'localization-ru-az-stage-20261129'
 LOCALIZATION_FR_AR_RELEASE = 'localization-fr-ar-stage-20261129'
 BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
+BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
@@ -25,6 +26,7 @@ PROFILE_NAMES = {
     LOCALIZATION_FR_AR_RELEASE: 'localization-fr-ar-stage-profile.json',
     BROWSER_PUSH_SOURCE_A: 'browser-push-source-a-profile.json',
     BROWSER_PUSH_SOURCE_B: 'browser-push-source-b-profile.json',
+    BRAIN_AUDIT_RELEASE: 'brain-audit-source-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -118,7 +120,14 @@ BROWSER_PUSH_OVERLAY_COUNTS = {
     'website/routes/console.php': 1,
     'website/routes/web.php': 2,
 }
-REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS))
+BRAIN_AUDIT_PATHS = (
+    ("integrations/brain-audit/console/app/Http/Controllers/Mcp/BrainAuditController.php", "servernet_app/app/Http/Controllers/Mcp/BrainAuditController.php", "add"),
+    ("integrations/brain-audit/console/config/servernet_brain_audit.php", "servernet_app/config/servernet_brain_audit.php", "add"),
+    ("website/routes/mcp-admin.php", "servernet_app/routes/mcp-admin.php", "overlay"),
+)
+BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
+BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
+REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS, BRAIN_AUDIT_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -163,6 +172,8 @@ def profile(release=RELEASE):
         validate_localization_profile(enrolled)
     elif release in BROWSER_PUSH_PATHS:
         validate_browser_push_profile(enrolled)
+    elif release == BRAIN_AUDIT_RELEASE:
+        validate_brain_audit_profile(enrolled)
     return enrolled
 
 
@@ -241,6 +252,25 @@ def validate_browser_push_profile(enrolled):
                 'unexpected_browser_push_pin')
 
 
+def validate_brain_audit_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] == BRAIN_AUDIT_RELEASE
+            and enrolled['repository'] == 'servernetir/server', 'invalid_brain_audit_profile')
+    for name, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                       ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[name], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[name]), 'invalid_brain_audit_pin')
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(BRAIN_AUDIT_PATHS), 'unexpected_brain_audit_scope')
+    for pin, (source, destination, _) in zip(pins, BRAIN_AUDIT_PATHS, strict=True):
+        require(isinstance(pin, dict) and set(pin) == {'source', 'destination', 'sha256'}
+                and pin['source'] == source and pin['destination'] == destination
+                and isinstance(pin['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pin['sha256']),
+                'unexpected_brain_audit_pin')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
@@ -269,6 +299,14 @@ def validate_scope(rows, enrolled):
             require(isinstance(row, dict) and row.get('source') == 'website/'+path
                     and row.get('destination') == browser_push_destination(path)
                     and row.get('operation') == operation, 'unexpected_browser_push_scope')
+        return
+    if release == BRAIN_AUDIT_RELEASE:
+        validate_brain_audit_profile(enrolled)
+        require(len(rows) == len(BRAIN_AUDIT_PATHS), 'unexpected_brain_audit_scope')
+        for row, (source, destination, operation) in zip(rows, BRAIN_AUDIT_PATHS, strict=True):
+            require(isinstance(row, dict) and row.get('source') == source
+                    and row.get('destination') == destination
+                    and row.get('operation') == operation, 'unexpected_brain_audit_scope')
         return
     expected_count = 14 if release == RELEASE else len(RELAY_PATHS)
     require(len(rows) == len(enrolled['git_blobs']) == expected_count, 'unexpected_scope')
@@ -302,6 +340,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'fr_ar_overlays_not_allowed')
     if enrolled['release'] in BROWSER_PUSH_PATHS:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_browser_push_overlays')
+    if enrolled['release'] == BRAIN_AUDIT_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_brain_audit_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -335,6 +375,12 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_browser_push_overlay')
+            if enrolled['release'] == BRAIN_AUDIT_RELEASE:
+                fixed = {'old': BRAIN_AUDIT_ANCHOR, 'new': BRAIN_AUDIT_ANCHOR+BRAIN_AUDIT_APPEND, 'count': 1}
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and entry['edits'] == [fixed] and type(entry['edits'][0]['count']) is int
+                        and entry['source_sha256'] == pinned['sha256'],
+                        'unexpected_brain_audit_overlay')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')

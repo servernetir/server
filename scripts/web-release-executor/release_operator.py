@@ -15,7 +15,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from bundle import (BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
+from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
                     canonical, checked_candidates, load_bundle, parse, profile, require, sha, validate_scope)
 from transaction import ReleaseError, install, read_relative, rollback, shared_locks
@@ -27,6 +27,7 @@ PHP = '/opt/cpanel/ea-php84/root/usr/bin/php'
 OPENSSL = '/usr/bin/openssl'
 ENVIRONMENT = 'production:servernet.cloud'
 MAX_WINDOW = 3600
+BRAIN_AUDIT_INERT_ROLLOUT = 'brain_audit_sources_only_with_credentials_unconfigured/v1'
 INTEGRATION_ROLLOUT = 'preserve_live_ru_az_urls_and_sequential_rollout/v1'
 FR_AR_STAGING_ROLLOUT = 'stage_unpublished_fr_ar_dictionaries_only/v1'
 BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v1'
@@ -107,6 +108,8 @@ def identity(enrolled, state, manifest, key, rows):
         plan['rollout_contract'] = BROWSER_PUSH_INERT_ROLLOUT
     elif enrolled['release'] == BROWSER_PUSH_SOURCE_B:
         plan['rollout_contract'] = BROWSER_PUSH_WIRING_ROLLOUT
+    elif enrolled['release'] == BRAIN_AUDIT_RELEASE:
+        plan['rollout_contract'] = BRAIN_AUDIT_INERT_ROLLOUT
     return plan
 
 
@@ -132,6 +135,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == BROWSER_PUSH_SOURCE_B:
             require(plan.get('rollout_contract') == BROWSER_PUSH_WIRING_ROLLOUT, 'invalid_browser_push_rollout')
             window['browser_push_source_a_vendor_schema_ready_and_both_flags_off_confirmed_by_owner'] = True
+        elif plan['release'] == BRAIN_AUDIT_RELEASE:
+            require(plan.get('rollout_contract') == BRAIN_AUDIT_INERT_ROLLOUT, 'invalid_brain_audit_rollout')
+            window['brain_audit_credentials_unconfigured_and_worker_disabled_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     return window
