@@ -29,6 +29,8 @@ $cloudUi = array_filter($referenceUi, static fn (string $key): bool => str_start
 expectSame(true, count($cloudUi) > 0, 'Cloud order and server management reference subset must not be empty');
 $productUi = array_filter($referenceUi, static fn (string $key): bool => str_starts_with($key, 'hv_') || str_starts_with($key, 'gpu_') || str_starts_with($key, 'os_'), ARRAY_FILTER_USE_KEY);
 expectSame(true, count($productUi) > 0, 'Hourly VPS, GPU and order summary reference subset must not be empty');
+$paymentUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(chk|inv|invl|invp|pres|cy)_/', $key) === 1, ARRAY_FILTER_USE_KEY);
+expectSame(true, count($paymentUi) > 0, 'Checkout and payment reference subset must not be empty');
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
 foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {
@@ -123,8 +125,12 @@ foreach ($report as $locale => $groups) {
     // just the literal references found by the public-copy exporter.
     expectSame([], array_keys(array_diff_key($cloudUi, $ui)), "$locale cloud order/server management dictionary subset must be complete");
     expectSame([], array_keys(array_diff_key($productUi, $ui)), "$locale hourly VPS, GPU and order summary dictionary subset must be complete");
+    expectSame([], array_keys(array_diff_key($paymentUi, $ui)), "$locale checkout, invoice and payment reference subset must be complete");
     expectSame('UTC', $ui['gpu_request_deadline_timezone'], "$locale funding deadline time basis is fixed");
     expectSame(2, substr_count($ui['gpu_hourly_lifecycle'], '24'), "$locale initial credit and powered-off retention hours must remain distinct");
+    foreach (['inv_bank_sheba' => 'IBAN', 'invp_gw_zarinpal' => 'ZarinPal', 'invp_gw_bale' => 'Bale'] as $key => $literal) {
+        expectSame($literal, $ui[$key], "$locale/ui.$key payment label must remain exact");
+    }
     foreach ([
         'hu_quote_help' => ['15', '24'],
         'bill_save' => [':percent%'],
@@ -163,6 +169,23 @@ foreach ($report as $locale => $groups) {
         'os_step2' => ['2'],
         'os_step3' => ['3'],
         'os_step4' => ['4'],
+        'pres_note_fail' => ['72'],
+        'pres_ref_snapppay' => ['Snapp! Pay'],
+        'chk_lbl_ip' => ['IPv4'],
+        'chk_server_ip_note' => ['192.168.x.x', '127.0.0.1', 'root'],
+        'chk_dom_sub_d' => ['servernet.cloud'],
+        'chk_reserved_names' => ['www', 'mail'],
+        'chk_renew_note' => [':cycle'],
+        'inv_bank_pending' => [':ref'],
+        'inv_bank_deposit_instr' => [':amount'],
+        'inv_wire_amount_ph' => [':cur'],
+        'inv_cy_txid_ph' => ['TXID'],
+        'cy_intro' => [':min'],
+        'cy_network_only' => [':net'],
+        'cy_for_invoice' => [':amount'],
+        'inv_bale_hint' => ['<b>Start</b>', 'ServerNet', 'Bale'],
+        'inv_download_receipt' => ['PDF'],
+        'inv_download_proforma' => ['PDF'],
     ] as $key => $contractTokens) {
         foreach ($contractTokens as $token) {
             expectSame(true, str_contains($ui[$key], $token), "$locale/ui.$key must preserve $token");
