@@ -80,16 +80,15 @@ assert.throws(() => reviewStudioBatch(studioGroups, studioPlan.eligible, { ...st
 studioGroups.get('sample').targets.get('az').set('title', 'Already reviewed');
 assert.throws(() => reviewStudioBatch(studioGroups, studioPlan.eligible, studioBatch, studioResponse));
 
-// Real customer and storefront surfaces once localized must not silently fall
-// back for new literal keys in these families. Internal-only strings remain
-// outside the public planner's eligibility boundary.
+// Real customer and storefront surfaces must not silently fall back for
+// public UI keys found by the planner. Internal-only/dynamic data and actual
+// translated route/render readiness are intentionally tested separately.
 const livePublic = makePlan();
-for (const key of ['aib_publish', 'parts_count', 'dpg_transfer_wait', 'tfa_recovery_note', 'vnc_notes_2', 'rsl_step_test']) {
+for (const key of ['aib_publish', 'parts_count', 'dpg_transfer_wait', 'tfa_recovery_note', 'vnc_notes_2', 'rsl_step_test', 'bl_published', 'iv_credit_failed', 'eu_data_body', 'cl_anchor']) {
     assert(livePublic.eligible.get('ui').has(key), `Expected known public interface key ${key}`);
 }
-const completedPublicFamilies = /^(aib|parts|dpg|dsr|cx|cxp|dm|rsl|vnc|tfa)_/;
-for (const job of livePublic.plan.filter(job => job.group === 'ui')) {
-    assert.deepEqual(job.rows.filter(row => completedPublicFamilies.test(row.key)).map(row => row.key), [], `${job.locale} has gaps in localized product or account interfaces`);
-}
+const missingPublicUi = livePublic.plan.filter(job => job.group === 'ui')
+    .flatMap(job => job.rows.map(row => `${job.locale}:ui.${row.key}`));
+assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all four new locales, without Laravel fallback');
 
 console.log('Offline translation gateway checks passed; no credentials, network calls, or site changes.');
