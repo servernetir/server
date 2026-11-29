@@ -4,12 +4,13 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from assemble import git, integration_blob
 from bundle import (BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, MAX_BLOB, MAX_JSON,
                     canonical, profile, reproduce, sha, validate_metadata)
 from release_operator import (BROWSER_PUSH_INERT_ROLLOUT, BROWSER_PUSH_WIRING_ROLLOUT,
-                              approval_for, identity, verify_approval)
+                              approval_for, identity, load_prepared, prepare, put, verify_approval)
 from transaction import ReleaseError
 
 
@@ -23,6 +24,38 @@ def inputs(release):
 
 
 class BrowserPushScopeTest(unittest.TestCase):
+    def test_prepare_rejects_transaction_incompatible_row_before_lock_or_staging(self):
+        enrolled, manifest, overlay_bytes = inputs(BROWSER_PUSH_SOURCE_A)
+        rows, overlays = validate_metadata(manifest, overlay_bytes, enrolled)
+        changed = [row | {'after': 'a'*64} if row['destination'] == 'public_html/console.webmanifest'
+                   else row for row in rows]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            capsule = root/'capsule'
+            capsule.mkdir(mode=0o700)
+            with (patch('release_operator.load_bundle', return_value=(manifest, changed, overlays, [])),
+                  patch('release_operator.shared_locks') as locks):
+                with self.assertRaisesRegex(ReleaseError, 'invalid_transaction_scope'):
+                    prepare(root/'home', capsule, enrolled, 120)
+                locks.assert_not_called()
+            self.assertFalse((root/'home').exists())
+
+    def test_v1_browser_push_plans_cannot_be_reused_after_transaction_fix(self):
+        for stage in STAGES:
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as temp:
+                enrolled, manifest, overlays = inputs(stage)
+                rows, _ = validate_metadata(manifest, overlays, enrolled)
+                state = Path(temp)/(stage+'-'+'2'*24)
+                state.mkdir(mode=0o700)
+                public = b'test-only signer identity'
+                current = identity(enrolled, state, manifest, public, rows)
+                self.assertTrue(current['rollout_contract'].endswith('/v2'))
+                old = current | {'rollout_contract': current['rollout_contract'].removesuffix('/v2')+'/v1'}
+                put(state/'manifest.json', manifest)
+                put(state/'plan.json', canonical(old))
+                with self.assertRaisesRegex(ReleaseError, 'plan_identity_mismatch'):
+                    load_prepared(state, enrolled, public)
+
     def test_profile_enrolls_only_the_two_fixed_source_stages(self):
         for stage, count, adds, overlays in ((STAGES[0], 31, 31, 0), (STAGES[1], 9, 0, 3)):
             with self.subTest(stage=stage):

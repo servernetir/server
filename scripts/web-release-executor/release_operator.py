@@ -18,7 +18,8 @@ from pathlib import Path
 from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
                     canonical, checked_candidates, load_bundle, parse, profile, require, sha, validate_scope)
-from transaction import ReleaseError, install, read_relative, rollback, shared_locks
+from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
+                         validate_transaction_scope)
 
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
@@ -30,8 +31,10 @@ MAX_WINDOW = 3600
 BRAIN_AUDIT_INERT_ROLLOUT = 'brain_audit_sources_only_with_credentials_unconfigured/v1'
 INTEGRATION_ROLLOUT = 'preserve_live_ru_az_urls_and_sequential_rollout/v1'
 FR_AR_STAGING_ROLLOUT = 'stage_unpublished_fr_ar_dictionaries_only/v1'
-BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v1'
-BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v1'
+# Stale v1 attempts were prepared without the final transaction allowlist.
+# A corrected operator requires a fresh plan and its matching owner signature.
+BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v2'
+BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v2'
 
 
 def run_tool(argv, reason):
@@ -178,6 +181,7 @@ def prepare(home, capsule, enrolled, duration):
     require(not capsule.is_relative_to(home/'public_html') and not capsule.is_relative_to(home/'servernet_app'),
             'capsule_must_be_outside_runtime')
     manifest, rows, overlays, blobs = load_bundle(private_dir(capsule), enrolled)
+    validate_transaction_scope(rows, release=enrolled['release'])
     with shared_locks(home):
         check_caches(home)
         public = key_bytes(home)
@@ -218,10 +222,10 @@ def apply_or_restore(home, state, enrolled, action):
         verify_approval(plan, private_read(state, f'approval.{action}.json'),
                         private_read(state, f'approval.{action}.sig', 256), public, state, action)
         if action == 'rollback':
-            result = rollback(home, state, rows)
+            result = rollback(home, state, rows, release=enrolled['release'])
         else:
             candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]
-            result = install(home, state, rows, candidates)
+            result = install(home, state, rows, candidates, release=enrolled['release'])
     return result | {'attempt': state.name, 'activation_verified': False, 'production_http_verified': False}
 
 
