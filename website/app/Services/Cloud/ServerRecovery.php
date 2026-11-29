@@ -7,6 +7,7 @@ use App\Models\CloudInstance;
 use App\Models\Service;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** No schema change: durable operation state lives in the existing service JSON. */
 class ServerRecovery
@@ -97,6 +98,10 @@ class ServerRecovery
             $previous = data_get($s->provision_meta, 'recovery_operation', []);
             if (($previous['request'] ?? '') === $request) { return true; }
             if (self::pending($s)) { return false; }
+            if (Schema::hasTable('customer_api_operations') && DB::table('customer_api_operations')
+                ->where('service_id', $s->id)->whereIn('state', ['processing', 'uncertain'])->exists()) {
+                return false;
+            }
             $result = $this->client->dailyRecoveryPoints((string) $i->provider_ref);
             $point = collect($result['points'])->first(fn ($p) => hash_equals(hash('sha256', $p['name']), $pointKey));
             if (! $result['ok'] || ! $point) { return false; }

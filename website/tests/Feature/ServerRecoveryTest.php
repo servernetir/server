@@ -12,6 +12,7 @@ use App\Services\Cloud\ServerRecovery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -208,5 +209,19 @@ class ServerRecoveryTest extends TestCase
             $this->assertFalse(app(ProxmoxClient::class)->deleteServer('999')['ok']);
             Http::assertNothingSent();
         } finally { $lock->release(); }
+    }
+
+    public function test_unresolved_customer_api_power_operation_blocks_recovery(): void
+    {
+        $s = $this->service(); Http::fake();
+        foreach (['processing', 'uncertain'] as $state) {
+            DB::table('customer_api_operations')->where('service_id', $s->id)->delete();
+            DB::table('customer_api_operations')->insert(['public_id' => (string) Str::uuid(),
+                'customer_id' => $s->customer_id, 'service_id' => $s->id,
+                'key_hash' => hash('sha256', $state), 'fingerprint' => str_repeat('f', 64),
+                'action' => 'power:on', 'state' => $state, 'created_at' => now(), 'updated_at' => now()]);
+            $this->assertFalse(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+        }
+        Http::assertNothingSent();
     }
 }
