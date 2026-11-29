@@ -438,6 +438,26 @@ JSON Formatter، Base64، URL Encoder و CSS Formatter محلی شدند
 انتشار اعلام نمی‌کند؛ ۴۴ راهنمای دیگر و متن/دادهٔ پویا و رندر واقعی
 هنوز مراحل بعدی‌اند.
 
+**بستهٔ بیست‌وچهارم:** ۱۰ راهنمای دیگر برای فهم JWT، تبدیل متن، شمارش
+واژه و تولید slug/متن موقت، متاتگ، robots.txt، ریدایرکت، UTM و موجودیت‌های
+HTML در چهار زبان جدید کامل شد (۱۰۹ متن در هر زبان، ۴۳۶ مقدار). در همین
+راهنماها، عبارت‌های نسخه‌های پایه دربارهٔ
+[JWT](https://www.rfc-editor.org/info/rfc7515/) و [اعتبارسنجی](https://www.rfc-editor.org/info/rfc8725/)،
+[GA4](https://support.google.com/analytics/answer/11242841)،
+[ریدایرکت](https://developers.google.com/search/docs/crawling-indexing/301-redirects)،
+[URL](https://developers.google.com/search/docs/crawling-indexing/url-structure)،
+[متای توضیح](https://developers.google.com/search/docs/appearance/snippet)،
+[robots](https://developers.google.com/search/docs/crawling-indexing/robots/intro) و
+[زاحف‌های AI](https://developers.openai.com/api/docs/bots)، و
+[کدگذاری خروجی](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+با مرجع فنی تطبیق داده شد. دو برچسب ثابت JWT هفت‌زبانه شدند، پیام انقضا از
+اعتبارسنجی تفکیک شد و مقادیرِ خوانده‌شده در مرورگر فقط به شکل متن رندر
+می‌شوند. اسکن، ذخیره، تماس خارجی، route یا منطق تجاری اضافه نشده است.
+
+در این نقطه ۱۴ از ۴۸ راهنما و ۱۵۶ از ۶۰۰ متن مرجع راهنما برای هر زبان
+جدید موجودند؛ ۳۴ راهنما باقی است. موارد عمومی برنامه‌ریز همچنان صفر و
+پوشش ساختاری دیکشنری ۶۴۰۶/۸۱۹۷ است. نصب و بررسی آدرس‌های زنده جداست.
+
 **بازبینی زبان‌های پایه:** مقایسهٔ آفلاین همهٔ گروه‌های انگلیسی با
 فارسی و ترکی، ۷ کلید جاافتادهٔ فارسی در `google` (جریان اختیاری دریافت
 شماره تلفن با رضایت کاربر) و هیچ کلید جاافتادهٔ ترکی نشان داد. متن این

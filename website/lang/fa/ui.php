@@ -548,7 +548,8 @@ return [
 
     'wt_jwt_invalid' => 'این یک توکن JWT معتبر نیست.',
     'wt_jwt_alg' => 'الگوریتم', 'wt_jwt_issued' => 'زمان صدور', 'wt_jwt_expires' => 'انقضا',
-    'wt_jwt_valid' => 'هنوز معتبر', 'wt_jwt_expired' => 'منقضی شده', 'wt_jwt_noexp' => 'تاریخ انقضا ندارد',
+    'wt_jwt_valid' => 'هنوز منقضی نشده', 'wt_jwt_expired' => 'منقضی شده', 'wt_jwt_noexp' => 'تاریخ انقضا ندارد',
+    'wt_jwt_header' => 'سرآیند', 'wt_jwt_payload' => 'محتوای توکن',
     'wt_jwt_subject' => 'موضوع (sub)',
     'wt_li_lang' => 'زبان', 'wt_li_fa' => 'فارسی', 'wt_li_latin' => 'لاتین',
     'wt_li_kind' => 'واحد', 'wt_li_sentences' => 'جمله',
