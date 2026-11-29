@@ -33,6 +33,63 @@ $paymentUi = array_filter($referenceUi, static fn (string $key): bool => preg_ma
 expectSame(true, count($paymentUi) > 0, 'Checkout and payment reference subset must not be empty');
 $clientUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(tk|svc|pnl|prof|sec)_/', $key) === 1, ARRAY_FILTER_USE_KEY);
 expectSame(true, count($clientUi) > 0, 'Support, services, client dashboard, profile and security reference subset must not be empty');
+
+// Tool controls, literal dependencies in the actual templates, and the data
+// rendered by lc() are three distinct checks. None enables a route or claims
+// native coverage of the separate, long-form SEO guides.
+$website = dirname(__DIR__);
+$toolUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(wt|imc)_/', $key) === 1 || $key === 'bl_home', ARRAY_FILTER_USE_KEY);
+expectSame(true, count($toolUi) > 0, 'Web tool reference subset must not be empty');
+$categories = (require $website.'/config/webtools.php')['categories'];
+$toolViews = ['pages/webtools', 'pages/webtool', 'partials/webtool-sidebar', 'partials/tool-next-step'];
+$toolSlugs = [];
+$toolCards = [];
+foreach ($categories as $category => $card) {
+    $toolCards['category.'.$category] = $card;
+    foreach ($card['tools'] as $slug => $tool) {
+        expectSame(false, isset($toolSlugs[$slug]), 'Web tool slugs must be unique');
+        $toolSlugs[$slug] = true;
+        $toolCards['tool.'.$slug] = $tool;
+        $toolViews[] = 'webtools/'.$slug;
+    }
+}
+expectSame(true, count($toolSlugs) > 0, 'Web tool catalog must not be empty');
+$registeredSlugs = array_keys($toolSlugs);
+$toolBladeSlugs = array_map(static fn (string $file): string => basename($file, '.blade.php'), glob($website.'/resources/views/webtools/*.blade.php') ?: []);
+sort($registeredSlugs, SORT_STRING);
+sort($toolBladeSlugs, SORT_STRING);
+expectSame($registeredSlugs, $toolBladeSlugs, 'Each configured tool must lead to its own real view');
+$toolReferenceKeys = [];
+foreach ($toolViews as $view) {
+    $path = $website.'/resources/views/'.$view.'.blade.php';
+    expectSame(true, is_file($path), "Missing web tool surface $view");
+    foreach (literalTranslationKeys((string) file_get_contents($path)) as $literal) {
+        [$group, $key] = explode('.', $literal, 2);
+        $toolReferenceKeys[$group][$key] = true;
+    }
+}
+foreach ($toolReferenceKeys as $group => $keys) {
+    $english = loadDictionary($root.'/en/'.$group.'.php');
+    expectSame([], array_keys(array_diff_key($keys, $english)), "Unknown web tool literals in $group");
+    foreach (array_merge(['fa', 'en', 'tr'], TARGET_LOCALES) as $locale) {
+        $reference = array_intersect_key($english, $keys);
+        $target = loadDictionary($root.'/'.$locale.'/'.$group.'.php');
+        expectSame([], array_keys(array_diff_key($reference, $target)), "$locale/$group missing literal web tool labels");
+    }
+}
+foreach ($toolCards as $name => $card) {
+    expectSame(['t', 'd'], array_keys($card['en']), "$name reference must have a title and description");
+    foreach (array_merge(['fa', 'en', 'tr'], TARGET_LOCALES) as $locale) {
+        $copy = $card[$locale] ?? [];
+        expectSame(['missing' => [], 'extra' => [], 'invalid' => []], compareDictionaries($card['en'], $copy), "$locale/$name card must render without fallback");
+        if (in_array($locale, TARGET_LOCALES, true)) {
+            foreach (['t', 'd'] as $field) {
+                expectSame(false, $card['en'][$field] === $copy[$field], "$locale/$name.$field must not be copied English");
+            }
+        }
+    }
+}
+
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
 foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {
@@ -129,6 +186,10 @@ foreach ($report as $locale => $groups) {
     expectSame([], array_keys(array_diff_key($productUi, $ui)), "$locale hourly VPS, GPU and order summary dictionary subset must be complete");
     expectSame([], array_keys(array_diff_key($paymentUi, $ui)), "$locale checkout, invoice and payment reference subset must be complete");
     expectSame([], array_keys(array_diff_key($clientUi, $ui)), "$locale ticket, services, dashboard, profile and security reference subset must be complete");
+    expectSame(['missing' => [], 'extra' => [], 'invalid' => []], compareDictionaries($toolUi, array_intersect_key($ui, $toolUi)), "$locale web tool reference subset must be complete");
+    foreach (['imc_43' => '4:3', 'imc_169' => '16:9', 'wt_bc_ean' => 'EAN-13', 'wt_imc_px' => 'px'] as $key => $literal) {
+        expectSame($literal, $ui[$key], "$locale/ui.$key technical value must remain exact");
+    }
     expectSame(2, substr_count($ui['tk_attach'], '5'), "$locale ticket attachment count and size limits must both remain 5");
     expectSame(2, substr_count($ui['tk_attach_opt'], '5'), "$locale optional ticket attachment count and size limits must both remain 5");
     expectSame('UTC', $ui['gpu_request_deadline_timezone'], "$locale funding deadline time basis is fixed");
@@ -208,6 +269,13 @@ foreach ($report as $locale => $groups) {
         'sec_ip_enf_warn' => ['IP', ':ip'],
         'sec_api_cidrs_h' => ['IP', 'WHMCS'],
         'sec_ai_reset_day_h' => ['1', '28'],
+        'wt_bc_err_ascii' => ['128', 'ASCII', '0-127'],
+        'wt_cs_legend' => ['WCAG 2.1', '4.5:1', '7:1', '24px', '19px', '3:1'],
+        'wt_qr_note' => ['PNG', 'UTF-8', '4', '1', '10'],
+        'wt_ctg_how_1' => ['width:0', 'height:0'],
+        'wt_gm_note' => ['backdrop-filter', '-webkit-', '76+', '103+'],
+        'wt_pc_limit' => ['40'],
+        'wt_ws_safe' => ['ZWNJ', 'ZWJ', 'U+200C', 'U+200D'],
         'sec_ai_budget_chip' => [':budget'],
         'sec_ai_reset_chip' => [':day'],
         'sec_ai_keys_chip' => [':n'],
