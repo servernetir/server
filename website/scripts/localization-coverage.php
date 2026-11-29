@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Read dictionaries directly: Laravel's configured fallback must not inflate
 // localization coverage. No application bootstrap, database or network calls.
 const TARGET_LOCALES = ['ru', 'az', 'fr', 'ar'];
-const STAGED_GROUPS = ['activity', 'ai_experience', 'ai_studio', 'atlas', 'auth_notice', 'birthday', 'chat', 'cloud-order', 'cloud_store_guest', 'conversion', 'customer-api', 'domain-discovery', 'domain-management', 'domain-pricing', 'email-marketing', 'equipment', 'google', 'gpu', 'home_discovery', 'home_slides', 'hosting-connection', 'hosting-domains', 'hosting-seo', 'hourly', 'identity_product', 'invoices', 'n8n', 'pagination', 'panel', 'part_finder', 'payment-security', 'renewal', 'server-menu', 'shop_seo', 'storage', 'studio', 'studio_carousel', 'studio_download', 'studio_home', 'studio_landing', 'tool-next-step', 'transactional-email', 'vps-catalog', 'vps-guide', 'workspace'];
+const STAGED_GROUPS = ['activity', 'ai', 'ai_experience', 'ai_studio', 'atlas', 'auth_notice', 'birthday', 'chat', 'cloud-order', 'cloud_store_guest', 'conversion', 'customer-api', 'domain-discovery', 'domain-management', 'domain-pricing', 'email-marketing', 'equipment', 'google', 'gpu', 'home_discovery', 'home_slides', 'hosting-connection', 'hosting-domains', 'hosting-seo', 'hourly', 'identity_product', 'invoices', 'n8n', 'pagination', 'panel', 'part_finder', 'payment-security', 'renewal', 'server-menu', 'shop_seo', 'storage', 'studio', 'studio_carousel', 'studio_download', 'studio_home', 'studio_landing', 'tool-next-step', 'transactional-email', 'vps-catalog', 'vps-guide', 'workspace'];
 
 function flattenDictionary(array $dictionary, string $prefix = ''): array
 {
