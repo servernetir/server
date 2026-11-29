@@ -24,6 +24,9 @@ expectSame(['missing' => [], 'extra' => [], 'invalid' => ['bold' => 'markup', 'p
     'Do not change markup or billing plural branches');
 
 $root = dirname(__DIR__).'/lang';
+$referenceUi = loadDictionary($root.'/en/ui.php');
+$cloudUi = array_filter($referenceUi, static fn (string $key): bool => str_starts_with($key, 'cvb_') || str_starts_with($key, 'cs_'), ARRAY_FILTER_USE_KEY);
+expectSame(true, count($cloudUi) > 0, 'Cloud order and server management reference subset must not be empty');
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
 foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {
@@ -114,6 +117,9 @@ foreach ($report as $locale => $groups) {
         }
     }
     $ui = loadDictionary($root.'/'.$locale.'/ui.php');
+    // Include keys constructed dynamically and the existing shared labels, not
+    // just the literal references found by the public-copy exporter.
+    expectSame([], array_keys(array_diff_key($cloudUi, $ui)), "$locale cloud order/server management dictionary subset must be complete");
     foreach ([
         'hu_quote_help' => ['15', '24'],
         'bill_save' => [':percent%'],
@@ -121,6 +127,21 @@ foreach ($report as $locale => $groups) {
         'hp_infra_sub' => ['Tier III+', '24/7'],
         'ct_hours_d' => ['24/7', '9:00', '18:00'],
         'tl_seo_lead' => ['40+'],
+        'cvb_e_rate' => [':sec'],
+        'cvb_hourly_existing_suf' => ['24'],
+        'cvb_hourly_end_suspend' => ['24'],
+        'cvb_e_hourly_credit' => [':hours', ':min', ':bal'],
+        'cvb_e_hourly_credit_combined' => [':hours', ':min', ':bal'],
+        'cvb_retention_suf' => ['24'],
+        'cvb_ip_pre' => ['IPv4'],
+        'cvb_ssh_note1' => ['<span dir="ltr">.pub</span>', '<b>', '</b>'],
+        'cvb_tax_incl' => [':pct%'],
+        'cs_windows_console_setup_password' => ['Ctrl+Alt+Del', 'Administrator'],
+        'cs_windows_console_setup_rdp' => ['Remote Desktop', 'Server Manager', 'Local Server', 'Administrator'],
+        'cs_gpu_docs' => ['/docs'],
+        'cs_gpu_gate_token' => ['X-SN-Token', '?sn_token=YOUR_TOKEN'],
+        'cs_gpu_comfy_d' => ['404', 'base64'],
+        'cs_gpu_first_slow' => ['2'],
     ] as $key => $contractTokens) {
         foreach ($contractTokens as $token) {
             expectSame(true, str_contains($ui[$key], $token), "$locale/ui.$key must preserve $token");
