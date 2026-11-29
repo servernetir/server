@@ -113,6 +113,19 @@ foreach ($report as $locale => $groups) {
             expectSame(true, str_contains($dns[$key], $token), "$locale/dns.$key must preserve $token");
         }
     }
+    $ui = loadDictionary($root.'/'.$locale.'/ui.php');
+    foreach ([
+        'hu_quote_help' => ['15', '24'],
+        'bill_save' => [':percent%'],
+        'hp_inc5' => ['14'],
+        'hp_infra_sub' => ['Tier III+', '24/7'],
+        'ct_hours_d' => ['24/7', '9:00', '18:00'],
+        'tl_seo_lead' => ['40+'],
+    ] as $key => $contractTokens) {
+        foreach ($contractTokens as $token) {
+            expectSame(true, str_contains($ui[$key], $token), "$locale/ui.$key must preserve $token");
+        }
+    }
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");

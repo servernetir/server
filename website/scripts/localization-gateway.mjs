@@ -184,7 +184,9 @@ export function validateValue(key, source, target, locale, checkQuality = true) 
     if (!equal(plurals(source), plurals(target))) return 'plural selectors';
     if (!equal(urls(source), urls(target))) return 'URL or address';
     if (!equal(numbers(source), numbers(target))) return 'numeric facts';
-    const unexpectedSyntax = /(?:javascript\s*:|vbscript\s*:|data\s*:|<!--|<\?)/gi;
+    // Distinguish the ordinary label "data: owner" from a data URI.
+    // Continue to reject compact or media-type/delimiter-prefixed data schemes.
+    const unexpectedSyntax = /(?:javascript\s*:|vbscript\s*:|data\s*:(?=\S|\s*(?:[a-z][a-z0-9!#$&^_.+-]*\/|[;,]))|<!--|<\?)/gi;
     if (!equal(source.match(unexpectedSyntax) ?? [], target.match(unexpectedSyntax) ?? [])) return 'unexpected executable syntax';
     if (!checkQuality) return null;
     // Brand/technical labels may be identical, but normal prose may not.
