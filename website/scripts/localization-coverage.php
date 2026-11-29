@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Read dictionaries directly: Laravel's configured fallback must not inflate
 // localization coverage. No application bootstrap, database or network calls.
 const TARGET_LOCALES = ['ru', 'az', 'fr', 'ar'];
-const STAGED_GROUPS = ['auth_notice', 'cloud_store_guest', 'domain-discovery', 'gpu', 'home_discovery', 'home_slides', 'hosting-seo', 'n8n', 'pagination', 'studio_carousel', 'studio_landing'];
+const STAGED_GROUPS = ['auth_notice', 'cloud-order', 'cloud_store_guest', 'domain-discovery', 'gpu', 'home_discovery', 'home_slides', 'hosting-seo', 'n8n', 'pagination', 'server-menu', 'studio_carousel', 'studio_landing', 'vps-catalog'];
 
 function flattenDictionary(array $dictionary, string $prefix = ''): array
 {
