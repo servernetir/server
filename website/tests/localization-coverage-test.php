@@ -31,6 +31,8 @@ $productUi = array_filter($referenceUi, static fn (string $key): bool => str_sta
 expectSame(true, count($productUi) > 0, 'Hourly VPS, GPU and order summary reference subset must not be empty');
 $paymentUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(chk|inv|invl|invp|pres|cy)_/', $key) === 1, ARRAY_FILTER_USE_KEY);
 expectSame(true, count($paymentUi) > 0, 'Checkout and payment reference subset must not be empty');
+$clientUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(tk|svc|pnl|prof|sec)_/', $key) === 1, ARRAY_FILTER_USE_KEY);
+expectSame(true, count($clientUi) > 0, 'Support, services, client dashboard, profile and security reference subset must not be empty');
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
 foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {
@@ -126,6 +128,9 @@ foreach ($report as $locale => $groups) {
     expectSame([], array_keys(array_diff_key($cloudUi, $ui)), "$locale cloud order/server management dictionary subset must be complete");
     expectSame([], array_keys(array_diff_key($productUi, $ui)), "$locale hourly VPS, GPU and order summary dictionary subset must be complete");
     expectSame([], array_keys(array_diff_key($paymentUi, $ui)), "$locale checkout, invoice and payment reference subset must be complete");
+    expectSame([], array_keys(array_diff_key($clientUi, $ui)), "$locale ticket, services, dashboard, profile and security reference subset must be complete");
+    expectSame(2, substr_count($ui['tk_attach'], '5'), "$locale ticket attachment count and size limits must both remain 5");
+    expectSame(2, substr_count($ui['tk_attach_opt'], '5'), "$locale optional ticket attachment count and size limits must both remain 5");
     expectSame('UTC', $ui['gpu_request_deadline_timezone'], "$locale funding deadline time basis is fixed");
     expectSame(2, substr_count($ui['gpu_hourly_lifecycle'], '24'), "$locale initial credit and powered-off retention hours must remain distinct");
     foreach (['inv_bank_sheba' => 'IBAN', 'invp_gw_zarinpal' => 'ZarinPal', 'invp_gw_bale' => 'Bale'] as $key => $literal) {
@@ -186,6 +191,26 @@ foreach ($report as $locale => $groups) {
         'inv_bale_hint' => ['<b>Start</b>', 'ServerNet', 'Bale'],
         'inv_download_receipt' => ['PDF'],
         'inv_download_proforma' => ['PDF'],
+        'tk_attach' => ['PDF'],
+        'tk_attach_opt' => ['PDF'],
+        'svc_terminate_question' => [':name'],
+        'svc_gpu_card_note' => ['SSH', 'root'],
+        'svc_s3_endpoint' => ['S3'],
+        'pnl_card_16' => ['16'],
+        'pnl_invoice_due' => [':number'],
+        'pnl_bank_only_yours' => [':name'],
+        'pnl_bank_no_pan' => ['IBAN', '<b>', '</b>'],
+        'prof_selfie_hint' => ['JPG/PNG', '5'],
+        'prof_doc_address_hint' => ['3', 'PDF', '5'],
+        'prof_foreign_note' => ['KYC', 'Wise', 'Binance', '3'],
+        'sec_min8' => ['8'],
+        'sec_pw_sent' => [':dest'],
+        'sec_ip_enf_warn' => ['IP', ':ip'],
+        'sec_api_cidrs_h' => ['IP', 'WHMCS'],
+        'sec_ai_reset_day_h' => ['1', '28'],
+        'sec_ai_budget_chip' => [':budget'],
+        'sec_ai_reset_chip' => [':day'],
+        'sec_ai_keys_chip' => [':n'],
     ] as $key => $contractTokens) {
         foreach ($contractTokens as $token) {
             expectSame(true, str_contains($ui[$key], $token), "$locale/ui.$key must preserve $token");
