@@ -102,6 +102,7 @@ foreach ([
     'color-converter', 'gradient-generator', 'box-shadow', 'jalali-converter', 'timestamp-converter',
     'password-generator', 'hash-generator', 'uuid-generator', 'byte-converter',
     'barcode-generator', 'border-radius-generator', 'clip-path-generator', 'color-shades', 'css-loader',
+    'image-cropper', 'image-color-picker',
 ] as $slug) {
     $guide = $toolGuides[$slug] ?? [];
     expectSame(true, isset($guide['en']['intro'], $guide['en']['steps'], $guide['en']['faq']), "$slug reference guide must have the complete structure");
