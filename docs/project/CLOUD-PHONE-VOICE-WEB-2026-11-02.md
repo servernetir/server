@@ -104,3 +104,21 @@ same guarded private receipt/backups and requires temporarily restoring an
 approved authenticated launcher; reverting Git alone does not undo live files.
 
 No real SIP call, operational trunk provisioning or customer rollout was tested.
+
+## Four additional product-copy locales — 29 November 2026
+
+The public solution entry in config now contains native Russian, Azerbaijani,
+French and Arabic for its hero, metadata, features, use cases, onboarding,
+eight FAQ answers and call-to-action labels. Each added locale covers all 103
+reference fields: 85 translated values and 18 unchanged icon or destination
+values. No other solution or base-language entry changed. Numbers, plan
+and operator contingencies, individual SIP activation, Android requirements,
+and preview limitations are preserved. No rates, carrier permissions, APK,
+source/license links, backend, or public routes are changed.
+
+The presentation workflow renders the actual product Blade with a synthetic
+shell for all seven locales; new checks cover native title and heading,
+Arabic direction, visible FAQ/schema parity, anchors and the unchanged
+download and software-language metadata. This is not a live URL or SIP
+call test. The separately scoped app-block copy and new public routes are
+not part of this config change or a production release.

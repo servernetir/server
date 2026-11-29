@@ -9,12 +9,21 @@ const root = path.resolve(__dirname, '../..');
 const supplied = process.env.CLOUD_PHONE_VOICE_FIXTURES;
 const fixtures = supplied || fs.mkdtempSync(path.join(os.tmpdir(), 'servernet-voice-page-'));
 const apkPath = '/downloads/servernet-voice/ServerNet-Voice-0.1.0-preview.apk';
-if (!supplied) for (const locale of ['fa', 'en', 'tr']) execFileSync(process.env.PHP_BINARY || 'php', [path.join(root, 'tests/Fixtures/CloudPhoneVoicePreview.php'), locale, fixtures]);
+const establishedLocales = ['fa', 'en', 'tr'];
+const newCopy = {
+    ru: { title: /Облачная телефония/, firstQuestion: /облачная телефония/ },
+    az: { title: /Bulud telefonu/i, firstQuestion: /Bulud telefon sistemi/ },
+    fr: { title: /Téléphonie cloud/i, firstQuestion: /standard cloud/ },
+    ar: { title: /الهاتف السحابي/, heading: /هاتف ServerNet السحابي/, firstQuestion: /الهاتف السحابي/ },
+};
+if (!supplied) for (const locale of [...establishedLocales, ...Object.keys(newCopy)]) {
+    execFileSync(process.env.PHP_BINARY || 'php', [path.join(root, 'tests/Fixtures/CloudPhoneVoicePreview.php'), locale, fixtures]);
+}
 after(() => { if (!supplied) fs.rmSync(fixtures, {recursive: true, force: true}); });
 function page(locale, slug = 'cloud-phone') {
     return new JSDOM(fs.readFileSync(path.join(fixtures, `${slug}-${locale}.html`), 'utf8'), {url: `https://servernet.cloud/${locale === 'fa' ? '' : `${locale}/`}solutions/${slug}`});
 }
-for (const locale of ['fa', 'en', 'tr']) {
+for (const locale of establishedLocales) {
     test(`${locale}: actual page has localized metadata, one H1, and working section anchors`, () => {
         const dom = page(locale), doc = dom.window.document;
         try {
@@ -110,6 +119,51 @@ for (const locale of ['fa', 'en', 'tr']) {
         } finally { dom.window.close(); }
     });
 }
+for (const [locale, { title, heading = title, firstQuestion }] of Object.entries(newCopy)) {
+    test(locale + ': the actual product template reads native product and FAQ copy without enabling a real route', () => {
+        const dom = page(locale), doc = dom.window.document;
+        try {
+            assert.equal(doc.documentElement.lang, locale);
+            assert.equal(doc.documentElement.dir, locale === 'ar' ? 'rtl' : 'ltr');
+            assert.equal(doc.querySelectorAll('h1').length, 1);
+            assert.match(doc.title, title);
+            assert.match(doc.querySelector('h1').textContent, heading);
+            assert.notEqual(doc.querySelector('meta[name="description"]').content, '');
+            assert.ok(doc.querySelector('a[href="#voice-app"]'));
+            assert.ok(doc.getElementById('voice-app'));
+
+            const faqs = [...doc.querySelectorAll('details.lk-faq-item')];
+            const schemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent));
+            const faqSchema = schemas.find(x => x['@type'] === 'FAQPage');
+            assert.equal(faqs.length, 8);
+            assert.match(faqs[0].querySelector('summary').textContent, firstQuestion);
+            assert.equal(faqSchema.mainEntity.length, faqs.length);
+            faqs.forEach((item, i) => {
+                assert.equal(faqSchema.mainEntity[i].name, item.querySelector('summary').textContent.trim());
+                assert.equal(faqSchema.mainEntity[i].acceptedAnswer.text, item.querySelector('p').textContent.trim());
+            });
+            const software = schemas.find(x => x['@type'] === 'SoftwareApplication');
+            assert.equal(new URL(software.downloadUrl).pathname, apkPath);
+            assert.deepEqual(software.inLanguage, establishedLocales);
+        } finally { dom.window.close(); }
+    });
+}
+test('localized cloud-phone configuration preserves the reference shape, destinations and product facts', async () => {
+    const { parseDictionary, flatten, lockedValue, validateValue } = await import('../../scripts/localization-gateway.mjs');
+    const phone = parseDictionary(fs.readFileSync(path.join(root, 'config/solutions.php'), 'utf8')).get('cloud-phone');
+    const en = flatten(phone.get('en'));
+    for (const locale of Object.keys(newCopy)) {
+        const copy = flatten(phone.get(locale));
+        assert.deepEqual([...copy.keys()], [...en.keys()]);
+        for (const [key, value] of en) {
+            if (/\.(?:icon|href|platform)$/.test(key) || lockedValue(key, value)) {
+                assert.equal(copy.get(key), value, locale + '/' + key);
+            } else {
+                assert.equal(validateValue(key, value, copy.get(key), locale), null, locale + '/' + key);
+            }
+        }
+    }
+});
 test('app effects are scoped, responsive and respect reduced motion without a script dependency', () => {
     const css = fs.readFileSync(path.join(root, 'public/assets/css/cloud-phone-voice.css'), 'utf8');
     assert.match(css, /prefers-reduced-motion/);
