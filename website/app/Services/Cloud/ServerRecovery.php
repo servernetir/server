@@ -56,7 +56,9 @@ class ServerRecovery
                     try {
                         $s->refresh();
                         $current = data_get($s->provision_meta, 'recovery_operation', []);
-                        if (($current['request'] ?? '') === ($op['request'] ?? '') && ($current['state'] ?? '') === 'processing') {
+                        $currentInstance = $this->context($s);
+                        if ($currentInstance && $this->identity($s, $currentInstance) === ($op['identity'] ?? [])
+                            && ($current['request'] ?? '') === ($op['request'] ?? '') && ($current['state'] ?? '') === 'processing') {
                             // A failed provider rollback may have changed only some disks.
                             // Keep power and repeat recovery fenced until support reconciles it.
                             $op['state'] = $task['success'] ? 'done' : 'uncertain';

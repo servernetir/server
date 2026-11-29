@@ -1156,7 +1156,34 @@ class ProxmoxClient implements CloudProvider
             'success' => $data['status'] === 'stopped' && ($data['exitstatus'] ?? '') === 'OK'];
     }
 
+    /** Destructive lifecycle paths share recovery admission even outside the power controller. */
+    private function withRecoveryFence(string $ref, callable $operation): array
+    {
+        $denied = ['ok' => false, 'message' => __('ui.cx_power_busy'), 'root_password' => null];
+        try {
+            $instances = CloudInstance::where('provider', 'proxmox')->where('provider_ref', $ref)->get();
+            if ($instances->isEmpty()) { return $operation(); }
+            if ($instances->count() !== 1 || ! ($service = $instances->first()->service)) { return $denied; }
+            $lock = Cache::lock('cloud-power:'.$service->id, 300);
+            if (! $lock->get()) { return $denied; }
+            try {
+                $service->refresh();
+                $instances->first()->refresh();
+                if ($instances->first()->provider_ref !== $ref || $instances->first()->provider !== 'proxmox'
+                    || (int) $instances->first()->service_id !== (int) $service->id || ServerRecovery::pending($service)) {
+                    return $denied;
+                }
+                return $operation();
+            } finally { $lock->release(); }
+        } catch (\Throwable) { return $denied; }
+    }
+
     public function deleteServer(string $ref): array
+    {
+        return $this->withRecoveryFence($ref, fn () => $this->deleteOutsideRecovery($ref));
+    }
+
+    private function deleteOutsideRecovery(string $ref): array
     {
         try {
             ['node' => $node, 'kind' => $kind] = $this->locate($ref);
@@ -1198,6 +1225,11 @@ class ProxmoxClient implements CloudProvider
     }
 
     public function resetPassword(string $ref): array
+    {
+        return $this->withRecoveryFence($ref, fn () => $this->resetPasswordOutsideRecovery($ref));
+    }
+
+    private function resetPasswordOutsideRecovery(string $ref): array
     {
         try {
             $password = $this->randomPassword();
@@ -1253,6 +1285,11 @@ class ProxmoxClient implements CloudProvider
      * قالبِ خواسته‌شده. داده پاک می‌شود (لایهٔ بالاتر تأیید گرفته است).
      */
     public function rebuild(string $ref, string $imageRef, ?string $password = null): array
+    {
+        return $this->withRecoveryFence($ref, fn () => $this->rebuildOutsideRecovery($ref, $imageRef, $password));
+    }
+
+    private function rebuildOutsideRecovery(string $ref, string $imageRef, ?string $password): array
     {
         try {
             $node = $this->node();

@@ -11,6 +11,7 @@ use App\Services\Cloud\ProxmoxClient;
 use App\Services\Cloud\ServerRecovery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -182,5 +183,29 @@ class ServerRecoveryTest extends TestCase
             $this->get($prefix.'/account/cloud/'.$s->id.'/recovery')->assertOk()->assertSee($title)
                 ->assertDontSee('recovery.warning')->assertDontSee('testnode');
         }
+    }
+
+    public function test_delete_rebuild_and_password_reset_cannot_overlap_pending_recovery(): void
+    {
+        $s = $this->service();
+        $s->update(['provision_meta->recovery_operation' => ['state' => 'uncertain']]);
+        Http::fake();
+        $p = app(ProxmoxClient::class);
+        $this->assertFalse($p->deleteServer('999')['ok']);
+        $this->assertFalse($p->rebuild('999', '9000')['ok']);
+        $this->assertFalse($p->resetPassword('999')['ok']);
+        Http::assertNothingSent();
+    }
+
+    public function test_lifecycle_mutex_also_blocks_recovery_before_dispatch(): void
+    {
+        $s = $this->service(); Http::fake();
+        $lock = Cache::lock('cloud-power:'.$s->id, 300);
+        $this->assertTrue($lock->get());
+        try {
+            $this->assertFalse(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+            $this->assertFalse(app(ProxmoxClient::class)->deleteServer('999')['ok']);
+            Http::assertNothingSent();
+        } finally { $lock->release(); }
     }
 }
