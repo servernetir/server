@@ -10,6 +10,11 @@
 <link rel="stylesheet" href="{{ asset_ver('assets/css/panel.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/birthday-rewards.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/console-workspace.css') }}">
+@if(\App\Services\Notify\BrowserPush\BrowserPushConfig::show(request()))
+<link rel="manifest" href="/console.webmanifest">
+<link rel="apple-touch-icon" sizes="192x192" href="/assets/img/servernet-push-192.png">
+<link rel="stylesheet" href="{{ asset_ver('assets/css/browser-push.css') }}">
+@endif
 @endpush
 
 @section('content')
