@@ -1,0 +1,37 @@
+name: Localization coverage
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/lang/**'
+      - 'website/scripts/localization-coverage.php'
+      - 'website/tests/localization-coverage-test.php'
+      - '.github/workflows/localization-coverage.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Validate staged dictionaries without fallback
+        run: |
+          php -l scripts/localization-coverage.php
+          php -l tests/localization-coverage-test.php
+          php tests/localization-coverage-test.php
+          php scripts/localization-coverage.php --check-staged
+      - name: Report remaining work (not a release assertion)
+        run: php scripts/localization-coverage.php
