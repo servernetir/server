@@ -1801,7 +1801,7 @@ return [
     'wt_bc_empty' => 'Saisissez des données pour afficher le code-barres',
     'wt_bc_download' => 'Télécharger le PNG',
     'wt_bc_copy' => 'Copier les valeurs des symboles',
-    'wt_bc_err_ascii' => 'Le Code 128 accepte uniquement les caractères ASCII de 0 à 127',
+    'wt_bc_err_ascii' => 'Le Code 128 accepte uniquement les caractères ASCII de la plage 0-127',
     'wt_bc_err_long' => 'La saisie dépasse la longueur autorisée',
     'wt_bc_err_ean' => 'L’EAN-13 attend 12 chiffres sans le chiffre de contrôle, ou les 13 chiffres complets',
     'wt_bc_err_eanchk' => 'Le chiffre de contrôle ne correspond pas à la valeur calculée',
