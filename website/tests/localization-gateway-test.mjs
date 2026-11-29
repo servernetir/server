@@ -95,7 +95,11 @@ assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all fo
 
 const guideTargets = ['ru', 'az', 'fr', 'ar'];
 const guideCatalog = parseDictionary(readFileSync(new URL('../resources/content/webtools-seo.php', import.meta.url), 'utf8'));
-for (const slug of ['json-formatter', 'base64', 'url-encoder', 'css-formatter']) {
+for (const slug of [
+    'json-formatter', 'base64', 'url-encoder', 'css-formatter',
+    'jwt-decoder', 'case-converter', 'text-counter', 'slug-generator', 'lorem-ipsum',
+    'meta-tag-generator', 'robots-generator', 'htaccess-redirect', 'utm-builder', 'html-entities',
+]) {
     assert(guideTargets.every(locale => guideCatalog.get(slug)?.has(locale)), 'Missing staged guide: ' + slug);
 }
 for (const [slug, translations] of guideCatalog) {
@@ -110,5 +114,15 @@ for (const [slug, translations] of guideCatalog) {
         }
     }
 }
+
+// The decoder only reads values. Apply translated labels and token-derived
+// values as text, and keep expiry distinct from a trust/signature check.
+const jwtView = readFileSync(new URL('../resources/views/webtools/jwt-decoder.blade.php', import.meta.url), 'utf8');
+assert.match(jwtView, /__\('ui\.wt_jwt_header'\)/);
+assert.match(jwtView, /__\('ui\.wt_jwt_payload'\)/);
+assert.match(jwtView, /detail\.textContent = String\(value\)/);
+assert.doesNotMatch(jwtView, /\.(?:innerHTML|outerHTML|insertAdjacentHTML)\b/);
+const jwtMessages = flatten(parseDictionary(readFileSync(new URL('../lang/en/ui.php', import.meta.url), 'utf8')));
+assert.equal(jwtMessages.get('wt_jwt_valid'), 'not expired');
 
 console.log('Offline translation gateway checks passed; no credentials, network calls, or site changes.');

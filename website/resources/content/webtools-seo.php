@@ -426,51 +426,231 @@ return [
     ],
 
     "jwt-decoder" => [
+        'ru' => [
+            'intro' => 'Подписанный JWT в компактном формате обычно состоит из трёх частей, разделённых точками: заголовка, полезной нагрузки и подписи. Заголовок и нагрузка закодированы в Base64url, а не зашифрованы. Инструмент их декодирует и показывает такие поля, как срок действия, в виде читаемой даты.',
+            'steps' => [
+                0 => 'Вставьте токен целиком в поле.',
+                1 => 'Заголовок и полезная нагрузка сразу декодируются и форматируются.',
+                2 => 'Время выпуска и истечения срока отображается как читаемая дата. Индикатор срока не подтверждает действительность или подлинность токена.',
+                3 => 'Найдите утверждения вашего приложения в том же выводе полезной нагрузки.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Проверяет ли инструмент подпись?',
+                    'a' => 'Нет, инструмент только декодирует. Для проверки подписи нужны ожидаемый алгоритм и доверенный ключ проверки. Никогда не раскрывайте общий секрет в браузере.',
+                ],
+                1 => [
+                    'q' => 'Тогда чем защищён JWT, если его может прочитать любой?',
+                    'a' => 'Проверенная подпись помогает сохранить целостность, но не обеспечивает конфиденциальность полезной нагрузки. Получающее приложение должно проверить подпись и применимые утверждения. Не помещайте чувствительные данные в незашифрованную нагрузку.',
+                ],
+                2 => [
+                    'q' => 'Рискованно ли вставлять настоящий токен?',
+                    'a' => 'Страница работает целиком в браузере и никуда не отправляет токен. Тем не менее не вставляйте токены из рабочей среды в онлайн-инструменты.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Kompakt imzalı JWT adətən nöqtələrlə ayrılan üç hissədən ibarətdir: başlıq, faydalı yük və imza. Başlıq və yük Base64url ilə kodlaşdırılır, şifrələnmir. Alət bunları dekodlaşdırır və bitmə vaxtı kimi sahələri oxunaqlı tarixə çevirir.',
+            'steps' => [
+                0 => 'Tokeni bütöv şəkildə xanaya yapışdırın.',
+                1 => 'Başlıq və faydalı yük dərhal dekodlaşdırılıb formatlanır.',
+                2 => 'Buraxılış və bitmə vaxtları oxunaqlı tarix kimi göstərilir. Bitmə göstəricisi tokenin etibarlı və ya həqiqi olduğunu sübut etmir.',
+                3 => 'Tətbiqinizə aid məlumat sahələrini eyni faydalı yük çıxışında yoxlayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Alət imzanı təsdiqləyirmi?',
+                    'a' => 'Xeyr, alət yalnız dekodlaşdırır. İmzanı yoxlamaq üçün gözlənilən alqoritm və etibarlı yoxlama açarı lazımdır. Ortaq məxfi açarı heç vaxt brauzerdə açıqlamayın.',
+                ],
+                1 => [
+                    'q' => 'Hamı JWT-ni oxuya bilirsə, təhlükəsizlik necə təmin olunur?',
+                    'a' => 'Yoxlanılmış imza məlumatın bütövlüyünü qoruyur, amma yükü məxfi etmir. Qəbul edən tətbiq imzanı və aidiyyəti məlumat sahələrini yoxlamalıdır. Şifrələnməmiş yükdə həssas məlumat saxlamayın.',
+                ],
+                2 => [
+                    'q' => 'Buraya həqiqi token yapışdırmaq risklidirmi?',
+                    'a' => 'Səhifə tamamilə brauzerdə işləyir və token heç yerə göndərilmir. Buna baxmayaraq, istehsal mühitinin tokenlərini onlayn alətlərə yapışdırmamaq yaxşı təcrübədir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un JWT signé au format compact comporte généralement trois parties séparées par des points : l’en-tête, la charge utile et la signature. L’en-tête et la charge utile sont encodés en Base64url, pas chiffrés. L’outil les décode et affiche notamment l’expiration sous forme de date lisible.',
+            'steps' => [
+                0 => 'Collez le jeton complet dans le champ.',
+                1 => 'L’en-tête et la charge utile sont immédiatement décodés et mis en forme.',
+                2 => 'Les dates d’émission et d’expiration s’affichent dans un format lisible. L’indicateur d’expiration ne prouve ni la validité ni l’authenticité du jeton.',
+                3 => 'Consultez les claims propres à votre application dans la même charge utile.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'L’outil vérifie-t-il la signature ?',
+                    'a' => 'Non, il ne fait que décoder. La vérification de la signature exige l’algorithme attendu et une clé de vérification de confiance. N’exposez jamais un secret partagé dans le navigateur.',
+                ],
+                1 => [
+                    'q' => 'Si tout le monde peut le lire, comment un JWT reste-t-il sûr ?',
+                    'a' => 'Une signature vérifiée aide à protéger l’intégrité ; elle ne rend pas la charge utile confidentielle. L’application destinataire doit contrôler la signature et les claims applicables. Ne placez pas de données sensibles dans une charge utile non chiffrée.',
+                ],
+                2 => [
+                    'q' => 'Est-il risqué de coller un vrai jeton ici ?',
+                    'a' => 'La page fonctionne entièrement dans votre navigateur et le jeton n’est envoyé nulle part. Il reste préférable de ne jamais coller de jetons de production dans un outil en ligne.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يتألف JWT الموقّع بصيغته المدمجة عادةً من ثلاثة أجزاء تفصلها نقاط: الترويسة والحمولة والتوقيع. الترويسة والحمولة مرمّزتان بصيغة Base64url وليستا مشفّرتين. تفكّ الأداة ترميزهما وتعرض حقولًا مثل وقت الانتهاء كتاريخ مقروء.',
+            'steps' => [
+                0 => 'ألصق الرمز كاملًا في الحقل.',
+                1 => 'تُفكّ ترويسة الرمز وحمولته وتُنسّقان فورًا.',
+                2 => 'يُعرض وقتا الإصدار والانتهاء بتواريخ مقروءة. ولا يثبت مؤشر الانتهاء صلاحية الرمز أو أصالته.',
+                3 => 'افحص حقول تطبيقك المخصّصة في مخرجات الحمولة نفسها.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تتحقّق الأداة من التوقيع؟',
+                    'a' => 'لا؛ تقتصر الأداة على فك الترميز. يتطلّب التحقّق من التوقيع الخوارزمية المتوقعة ومفتاح تحقّق موثوقًا. لا تكشف سرًا مشتركًا في المتصفح.',
+                ],
+                1 => [
+                    'q' => 'كيف يكون JWT آمنًا إذا استطاع أي شخص قراءته؟',
+                    'a' => 'يساعد التوقيع المتحقَّق منه على صون سلامة البيانات، لكنه لا يجعل الحمولة سرّية. على التطبيق المستقبِل التحقّق من التوقيع والحقول ذات الصلة. لا تضع بيانات حساسة في حمولة غير مشفّرة.',
+                ],
+                2 => [
+                    'q' => 'هل ينطوي لصق رمز حقيقي هنا على مخاطرة؟',
+                    'a' => 'تعمل الصفحة داخل متصفحك بالكامل ولا ترسل الرمز إلى أي جهة. ومع ذلك، الأفضل ألّا تلصق رموز بيئة الإنتاج في أي أداة على الإنترنت.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "توکن JWT از سه بخش تشکیل شده که با نقطه جدا می‌شوند: هدر، محتوا و امضا. دو بخش اول فقط Base64 هستند و هرکسی می‌تواند بخواندشان — این ابزار همان کار را می‌کند و ادعاهای داخل توکن مثل زمان انقضا را به تاریخ خوانا تبدیل می‌کند.",
+            "intro" => 'JWT امضاشده در قالب فشرده معمولاً سه بخش با جداکنندهٔ نقطه دارد: سرآیند، محتوای توکن و امضا. سرآیند و محتوا با Base64url کدگذاری شده‌اند، نه رمزنگاری. این ابزار آن‌ها را رمزگشایی می‌کند و فیلدهایی مثل زمان انقضا را به تاریخ خوانا تبدیل می‌کند.',
             "steps" => [
                 "توکن کامل را در کادر بچسبانید.",
                 "هدر و محتوا بلافاصله رمزگشایی و قالب‌بندی می‌شوند.",
-                "زمان صدور و انقضا به تاریخ میلادی و شمسی تبدیل و وضعیت اعتبار نمایش داده می‌شود.",
+                'زمان صدور و انقضا به تاریخ خوانا نمایش داده می‌شوند. نشانگر انقضا معتبر یا اصیل بودن توکن را ثابت نمی‌کند.',
                 "ادعاهای دلخواه برنامه‌ی خودتان را در همان خروجی محتوا ببینید.",
             ],
             "faq" => [
-                ["q" => "این ابزار امضای توکن را بررسی می‌کند؟", "a" => "خیر و هیچ ابزار مرورگری نمی‌تواند. راستی‌آزمایی امضا به کلید مخفی سرور نیاز دارد که هرگز نباید در مرورگر باشد. این ابزار فقط محتوا را می‌خواند."],
-                ["q" => "پس JWT چطور امن است اگر همه بتوانند بخوانندش؟", "a" => "امنیت JWT از محرمانگی نمی‌آید بلکه از امضاست: هرکسی می‌تواند بخواند ولی بدون کلید نمی‌تواند تغییرش دهد. برای همین هرگز داده‌ی حساس داخل محتوای توکن نگذارید."],
+                ["q" => "این ابزار امضای توکن را بررسی می‌کند؟", "a" => 'خیر. این ابزار فقط کدگشایی می‌کند. اعتبارسنجی امضا به الگوریتم مورد انتظار و کلید معتبرِ بررسی امضا نیاز دارد. هرگز کلید محرمانهٔ مشترک را در مرورگر قرار ندهید.'],
+                ["q" => "پس JWT چطور امن است اگر همه بتوانند بخوانندش؟", "a" => 'امضای اعتبارسنجی‌شده به حفظ یکپارچگی کمک می‌کند، نه محرمانگی. برنامهٔ دریافت‌کننده باید امضا و ادعاهای مرتبط را بررسی کند. اطلاعات حساس را در محتوای رمزنگاری‌نشده قرار ندهید.'],
                 ["q" => "چسباندن توکن واقعی اینجا خطرناک است؟", "a" => "این صفحه کاملاً داخل مرورگر شما اجرا می‌شود و توکن به هیچ سروری ارسال نمی‌شود. با این حال عادت خوبی است که توکن‌های محیط عملیاتی را در هیچ ابزار آنلاینی نچسبانید."],
             ],
         ],
         "en" => [
-            "intro" => "A JWT has three dot-separated parts: header, payload and signature. The first two are only Base64, so anyone can read them — this tool does exactly that and turns claims like the expiry timestamp into a readable date.",
+            "intro" => 'A signed JWT in compact form typically has three dot-separated parts: header, payload and signature. The header and payload are Base64url-encoded, not encrypted. This tool decodes them and displays fields like expiry as readable dates.',
             "steps" => [
                 "Paste the full token into the box.",
                 "Header and payload are decoded and formatted instantly.",
-                "Issued-at and expiry times are converted to readable dates with a validity status.",
+                'Issued-at and expiry timestamps appear as readable dates. The expiry indicator does not prove that a token is valid or authentic.',
                 "Inspect your application-specific claims in the same payload output.",
             ],
             "faq" => [
-                ["q" => "Does this verify the signature?", "a" => "No, and no browser tool can. Signature verification needs the server secret, which must never reach a browser. This tool only reads the payload."],
-                ["q" => "Then how is a JWT secure if everyone can read it?", "a" => "JWT security comes from the signature, not secrecy: anyone can read it, but nobody can alter it without the key. That is why you must never put sensitive data in the payload."],
+                ["q" => "Does this verify the signature?", "a" => 'No. This tool only decodes. Signature verification requires the expected algorithm and a trusted verification key. Never expose a shared secret in the browser.'],
+                ["q" => "Then how is a JWT secure if everyone can read it?", "a" => 'A verified signature helps protect integrity; it does not make the payload confidential. A receiving application must verify the signature and applicable claims. Do not put sensitive data in the unencrypted payload.'],
                 ["q" => "Is pasting a real token here risky?", "a" => "This page runs entirely in your browser and the token is never sent anywhere. Even so, it is good practice never to paste production tokens into any online tool."],
             ],
         ],
         "tr" => [
-            "intro" => "Bir JWT nokta ile ayrılmış üç bölümden oluşur: başlık, yük ve imza. İlk ikisi yalnızca Base64'tür, yani herkes okuyabilir — bu araç tam olarak bunu yapar ve sona erme zamanı gibi talepleri okunur tarihe çevirir.",
+            "intro" => 'Kompakt biçimde imzalı bir JWT genellikle noktayla ayrılan üç bölümden oluşur: başlık, yük ve imza. Başlık ve yük Base64url ile kodlanır, şifrelenmez. Bu araç onları çözer ve son kullanma zamanı gibi alanları okunabilir tarihlerle gösterir.',
             "steps" => [
                 "Tam belirteci kutuya yapıştırın.",
                 "Başlık ve yük anında çözülüp biçimlendirilir.",
-                "Verilme ve sona erme zamanları okunur tarihe çevrilir, geçerlilik durumu gösterilir.",
+                'Düzenlenme ve sona erme zamanları okunabilir tarih olarak görünür. Sona erme göstergesi, belirtecin geçerli veya özgün olduğunu kanıtlamaz.',
                 "Uygulamanıza özel talepleri aynı yük çıktısında inceleyin.",
             ],
             "faq" => [
-                ["q" => "Bu araç imzayı doğrular mı?", "a" => "Hayır, hiçbir tarayıcı aracı doğrulayamaz. İmza doğrulama sunucu gizli anahtarını gerektirir ve o anahtar asla tarayıcıya ulaşmamalıdır. Bu araç yalnızca yükü okur."],
-                ["q" => "Herkes okuyabiliyorsa JWT nasıl güvenli olur?", "a" => "JWT güvenliği gizlilikten değil imzadan gelir: herkes okur ama anahtar olmadan kimse değiştiremez. Bu yüzden yük içine hassas veri koymamalısınız."],
+                ["q" => "Bu araç imzayı doğrular mı?", "a" => 'Hayır. Bu araç yalnızca kodu çözer. İmza doğrulaması, beklenen algoritmayı ve güvenilir bir doğrulama anahtarını gerektirir. Paylaşılan gizli anahtarı tarayıcıya asla vermeyin.'],
+                ["q" => "Herkes okuyabiliyorsa JWT nasıl güvenli olur?", "a" => 'Doğrulanmış imza bütünlüğü korumaya yardımcı olur ancak yükü gizli tutmaz. Alan uygulama imzayı ve gerekli iddiaları doğrulamalıdır. Şifrelenmemiş yüke hassas veri koymayın.'],
                 ["q" => "Gerçek bir belirteci buraya yapıştırmak riskli mi?", "a" => "Bu sayfa tamamen tarayıcınızda çalışır ve belirteç hiçbir yere gönderilmez. Yine de üretim belirteçlerini hiçbir çevrimiçi araca yapıştırmamak iyi bir alışkanlıktır."],
             ],
         ],
     ],
 
     "case-converter" => [
+        'ru' => [
+            'intro' => 'В разных языках и форматах приняты разные соглашения: camelCase в JavaScript, snake_case в Python и kebab-case для URL и классов CSS. Инструмент распознаёт формат ввода и выдаёт все варианты сразу.',
+            'steps' => [
+                0 => 'Введите текст или имя переменной. Исходный текст уже может быть в camelCase или snake_case.',
+                1 => 'Все варианты регистра рассчитываются и показываются одновременно.',
+                2 => 'Скопируйте нужный вариант.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Правильно ли разделяется текст в camelCase?',
+                    'a' => 'Да. Граница слова определяется по переходу со строчной буквы на прописную, поэтому userFirstName преобразуется в user_first_name.',
+                ],
+                1 => [
+                    'q' => 'Какой формат подходит для имён файлов и URL?',
+                    'a' => 'Для читаемых имён файлов и URL используйте kebab-case с дефисами. Google рекомендует разделять слова в URL дефисом, а не подчёркиванием.',
+                ],
+                2 => [
+                    'q' => 'Поддерживается ли текст не на латинице?',
+                    'a' => 'В таких письменностях, как персидская и арабская, нет строчных и прописных букв, но разделение слов дефисами или подчёркиваниями по-прежнему работает.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Müxtəlif dillərin adlandırma qaydaları var: JavaScript-də camelCase, Python-da snake_case, URL və CSS siniflərində kebab-case. Alət giriş formatını tanıyır və bütün variantları bir dəfəyə göstərir.',
+            'steps' => [
+                0 => 'Mətni və ya dəyişənin adını daxil edin; giriş artıq camelCase və ya snake_case ola bilər.',
+                1 => 'Bütün adlandırma variantları hesablanır və eyni anda göstərilir.',
+                2 => 'Lazım olan formanı kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Alət camelCase girişini düzgün ayırırmı?',
+                    'a' => 'Bəli. Söz sərhədini kiçik hərfdən böyük hərfə keçiddə tapır. Beləcə userFirstName düzgün şəkildə user_first_name olur.',
+                ],
+                1 => [
+                    'q' => 'Fayl adları və URL-lər üçün hansı yazılış daha yaxşıdır?',
+                    'a' => 'Oxunaqlı fayl adları və URL-lər üçün defisli kebab-case istifadə edin. Google URL-də sözləri ayırmaq üçün alt xətdən çox defisi tövsiyə edir.',
+                ],
+                2 => [
+                    'q' => 'Latın əlifbasından kənar mətn dəstəklənirmi?',
+                    'a' => 'Fars və ərəb yazısında böyük və kiçik hərf fərqi yoxdur, amma sözləri defis və ya alt xətlə ayırmaq yenə mümkündür.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Les conventions de nommage varient : camelCase en JavaScript, snake_case en Python, kebab-case pour les URL et les classes CSS. L’outil détecte le format de saisie et produit toutes les variantes en même temps.',
+            'steps' => [
+                0 => 'Saisissez du texte ou un nom de variable ; l’entrée peut déjà être en camelCase ou en snake_case.',
+                1 => 'Toutes les variantes sont calculées et affichées simultanément.',
+                2 => 'Copiez la forme dont vous avez besoin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Le texte en camelCase est-il correctement découpé ?',
+                    'a' => 'Oui. Le passage d’une minuscule à une majuscule indique une limite de mot. userFirstName devient donc user_first_name.',
+                ],
+                1 => [
+                    'q' => 'Quelle forme choisir pour les noms de fichiers et les URL ?',
+                    'a' => 'Pour des noms de fichiers et des URL lisibles, préférez le kebab-case avec des tirets. Google recommande les tirets plutôt que les traits de soulignement pour les mots dans une URL.',
+                ],
+                2 => [
+                    'q' => 'Les textes non latins sont-ils pris en charge ?',
+                    'a' => 'Les écritures comme le persan ou l’arabe n’ont pas de majuscules ni de minuscules. La séparation des mots par des tirets ou des traits de soulignement fonctionne toutefois.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'للتسمية اصطلاحات مختلفة: camelCase في JavaScript وsnake_case في Python وkebab-case لعناوين URL وفئات CSS. تتعرّف الأداة على الصيغة المدخلة وتنتج جميع الصيغ مرة واحدة.',
+            'steps' => [
+                0 => 'أدخل النص أو اسم المتغيّر؛ يمكن أن يكون الإدخال بصيغة camelCase أو snake_case أصلًا.',
+                1 => 'تُحسب جميع صيغ التسمية وتُعرض في الوقت نفسه.',
+                2 => 'انسخ الصيغة التي تحتاج إليها.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يُجزّأ الإدخال بصيغة camelCase بشكل صحيح؟',
+                    'a' => 'نعم. ترصد الأداة حدود الكلمات عند الانتقال من حرف صغير إلى حرف كبير؛ لذلك يتحوّل userFirstName إلى user_first_name.',
+                ],
+                1 => [
+                    'q' => 'ما الصيغة الأنسب لأسماء الملفات وعناوين URL؟',
+                    'a' => 'استخدم kebab-case مع الشرطات لأسماء ملفات وعناوين URL يسهل قراءتها. وتوصي Google بالشرطات بدل الشرطات السفلية للفصل بين الكلمات في العنوان.',
+                ],
+                2 => [
+                    'q' => 'هل تدعم الأداة النصوص غير اللاتينية؟',
+                    'a' => 'لا تميّز كتابات مثل الفارسية والعربية بين الأحرف الكبيرة والصغيرة، لكن فصل الكلمات بالشرطات أو الشرطات السفلية يظل ممكنًا.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "هر زبان برنامه‌نویسی قرارداد نام‌گذاری خودش را دارد: جاوااسکریپت camelCase، پایتون snake_case، و آدرس‌ها و کلاس‌های CSS معمولاً kebab-case. این ابزار ورودی را در هر قالبی که باشد تشخیص می‌دهد و همه‌ی حالت‌ها را هم‌زمان تولید می‌کند.",
             "steps" => [
@@ -480,7 +660,7 @@ return [
             ],
             "faq" => [
                 ["q" => "ورودی camelCase را درست می‌شکند؟", "a" => "بله، مرز کلمات را از تغییر حروف کوچک به بزرگ تشخیص می‌دهد؛ پس userFirstName به درستی به user_first_name تبدیل می‌شود."],
-                ["q" => "برای نام فایل و آدرس کدام حالت بهتر است؟", "a" => "kebab-case با خط تیره. گوگل خط تیره را جداکننده‌ی کلمه می‌داند ولی زیرخط را نه، پس برای سئو خط تیره ترجیح دارد."],
+                ["q" => "برای نام فایل و آدرس کدام حالت بهتر است؟", "a" => 'برای نام فایل و URL خوانا از kebab-case با خط تیره استفاده کنید. گوگل برای جدا کردن کلمات در URL خط تیره را به زیرخط ترجیح می‌دهد.'],
                 ["q" => "متن فارسی را هم پشتیبانی می‌کند؟", "a" => "حالت‌های حروف بزرگ و کوچک روی فارسی معنا ندارند، ولی جداسازی کلمات با خط تیره یا زیرخط روی فارسی هم کار می‌کند."],
             ],
         ],
@@ -493,7 +673,7 @@ return [
             ],
             "faq" => [
                 ["q" => "Does it split camelCase input correctly?", "a" => "Yes, it detects word boundaries at lower-to-upper transitions, so userFirstName becomes user_first_name properly."],
-                ["q" => "Which case is best for filenames and URLs?", "a" => "kebab-case with hyphens. Google treats a hyphen as a word separator but an underscore as a joiner, so hyphens are better for SEO."],
+                ["q" => "Which case is best for filenames and URLs?", "a" => 'Use kebab-case with hyphens for readable filenames and URLs. For URL words, Google recommends hyphens rather than underscores.'],
                 ["q" => "Does it support non-Latin text?", "a" => "Upper and lower case have no meaning in scripts like Persian or Arabic, but word separation with hyphens or underscores still works."],
             ],
         ],
@@ -506,13 +686,105 @@ return [
             ],
             "faq" => [
                 ["q" => "camelCase girişi doğru böler mi?", "a" => "Evet, küçükten büyüğe geçişlerde kelime sınırını algılar, böylece userFirstName düzgün şekilde user_first_name olur."],
-                ["q" => "Dosya adı ve adresler için hangi biçim daha iyi?", "a" => "Tire ile kebab-case. Google tireyi kelime ayırıcı, alt çizgiyi birleştirici sayar; SEO için tire tercih edilir."],
+                ["q" => "Dosya adı ve adresler için hangi biçim daha iyi?", "a" => 'Okunabilir dosya adları ve URL\'ler için kısa çizgili kebab-case kullanın. Google, URL\'deki sözcükleri ayırmak için alt çizgi yerine kısa çizgi önerir.'],
                 ["q" => "Latin dışı metni destekler mi?", "a" => "Farsça veya Arapça gibi yazılarda büyük-küçük harf anlamsızdır, ancak tire veya alt çizgi ile kelime ayırma yine çalışır."],
             ],
         ],
     ],
 
     "text-counter" => [
+        'ru' => [
+            'intro' => 'Многие англоязычные инструменты распознают лишь латиницу и не находят слов в персидском или арабском тексте. Этот счётчик учитывает Unicode и отдельно показывает количество слов, символов, строк и абзацев.',
+            'steps' => [
+                0 => 'Вставьте или введите текст в поле.',
+                1 => 'Статистика обновляется по мере ввода без нажатия кнопки.',
+                2 => 'Сравните число символов с пробелами и без них для соблюдения ограничений соцсетей.',
+                3 => 'Оцените длину статьи по примерному времени чтения.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'На какую длину заголовка и метаописания ориентироваться?',
+                    'a' => 'При подготовке текста ориентируйтесь примерно на 50–60 символов для заголовка и 120–158 для описания. Это не ограничения Google: видимый текст зависит от результата и ширины экрана.',
+                ],
+                1 => [
+                    'q' => 'Как рассчитывается время чтения?',
+                    'a' => 'Расчёт основан на средней скорости примерно 200–250 слов в минуту, распространённом ориентире для веб-текстов.',
+                ],
+                2 => [
+                    'q' => 'Хранится ли мой текст?',
+                    'a' => 'Нет. Подсчёт идёт целиком в браузере, текст не покидает устройство.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'İngiliscə hazırlanmış bir çox alət yalnız latın hərflərini tanıyır və farsca, yaxud ərəbcə mətndə sözlərin sayını sıfır göstərir. Bu sayğac Unicode dəstəyi ilə sözləri, simvolları, sətirləri və abzasları ayrıca hesablayır.',
+            'steps' => [
+                0 => 'Mətni xanaya yapışdırın və ya yazın.',
+                1 => 'Göstəricilər canlı yenilənir; düyməyə basmaq lazım deyil.',
+                2 => 'Sosial şəbəkələrin hədlərinə uyğunluq üçün boşluqlu və boşluqsuz simvol sayını müqayisə edin.',
+                3 => 'Məqalənin uzunluğunu ölçmək üçün təxmini oxuma vaxtına baxın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Başlıq və meta təsvir üçün neçə simvol hədəfləyim?',
+                    'a' => 'Qaralama üçün başlıqda təxminən 50–60, təsvirdə isə 120–158 simvol hədəfləyin. Bunlar Google məhdudiyyətləri deyil; görünən mətn nəticəyə və cihazın ekran eninə görə dəyişir.',
+                ],
+                1 => [
+                    'q' => 'Oxuma vaxtı necə hesablanır?',
+                    'a' => 'Veb məzmunu üçün geniş işlənən meyar əsas götürülür: dəqiqədə təxminən 200–250 söz.',
+                ],
+                2 => [
+                    'q' => 'Mətnim saxlanılırmı?',
+                    'a' => 'Xeyr. Sayım bütövlükdə brauzerdə aparılır və mətn cihazdan kənara çıxmır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'De nombreux outils conçus pour l’anglais ne reconnaissent que les lettres latines et affichent zéro mot pour du persan ou de l’arabe. Ce compteur gère Unicode et compte séparément les mots, les caractères, les lignes et les paragraphes.',
+            'steps' => [
+                0 => 'Collez ou saisissez votre texte dans le champ.',
+                1 => 'Les statistiques se mettent à jour en direct, sans bouton à cliquer.',
+                2 => 'Comparez le nombre de caractères avec et sans espaces pour respecter les limites des réseaux sociaux.',
+                3 => 'Consultez le temps de lecture estimé pour évaluer la longueur d’un article.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Combien de caractères viser pour un titre et une méta-description ?',
+                    'a' => 'Comme repère de rédaction, visez environ 50 à 60 caractères pour le titre et 120 à 158 pour la description. Ce ne sont pas des limites de Google : la longueur affichée varie selon le résultat et la largeur de l’écran.',
+                ],
+                1 => [
+                    'q' => 'Comment le temps de lecture est-il calculé ?',
+                    'a' => 'Le calcul repose sur environ 200 à 250 mots par minute, un repère courant pour les contenus web.',
+                ],
+                2 => [
+                    'q' => 'Mon texte est-il conservé ?',
+                    'a' => 'Non. Le comptage est entièrement local au navigateur et le texte ne quitte pas votre appareil.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تعجز أدوات إنجليزية كثيرة عن عدّ الكلمات غير اللاتينية، فتُظهر صفرًا للنص الفارسي أو العربي. يدعم هذا العدّاد Unicode ويحصي الكلمات والمحارف والأسطر والفقرات كلًّا على حدة.',
+            'steps' => [
+                0 => 'ألصق نصّك في الحقل أو اكتبه.',
+                1 => 'تتحدّث الإحصاءات لحظيًا، بلا حاجة إلى ضغط زر.',
+                2 => 'قارن عدد المحارف مع المسافات ومن دونها لمراعاة حدود شبكات التواصل.',
+                3 => 'اطّلع على وقت القراءة التقديري لتقدير طول المقال.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'كم محرفًا أستهدف للعنوان والوصف التعريفي؟',
+                    'a' => 'كمرجع تقريبي أثناء الكتابة، جرّب نحو 50 إلى 60 محرفًا للعنوان و120 إلى 158 للوصف. ليست هذه حدودًا تفرضها Google؛ يتغيّر النص الظاهر حسب النتيجة وعرض الجهاز.',
+                ],
+                1 => [
+                    'q' => 'كيف يُحسب وقت القراءة؟',
+                    'a' => 'يُحسب على أساس سرعة متوسطة تقارب 200 إلى 250 كلمة في الدقيقة، وهي قيمة مرجعية شائعة لمحتوى الويب.',
+                ],
+                2 => [
+                    'q' => 'هل يُحفَظ نصّي؟',
+                    'a' => 'لا. يجري العدّ بالكامل في المتصفح ولا يغادر النص جهازك.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "شمارش کلمات فارسی با ابزارهای انگلیسی معمولاً اشتباه است، چون بسیاری از آن‌ها فقط حروف لاتین را کلمه می‌شناسند و برای متن فارسی صفر برمی‌گردانند. این شمارنده با پشتیبانی کامل یونیکد نوشته شده و کلمه، نویسه، خط و پاراگراف را جدا گزارش می‌کند.",
             "steps" => [
@@ -522,7 +794,7 @@ return [
                 "زمان تقریبی مطالعه را برای سنجش طول مقاله ببینید.",
             ],
             "faq" => [
-                ["q" => "برای عنوان و توضیحات متا چند نویسه مناسب است؟", "a" => "عنوان حدود ۵۰ تا ۶۰ نویسه و توضیحات ۱۲۰ تا ۱۵۸ نویسه. بیشتر از این در نتایج گوگل بریده می‌شود."],
+                ["q" => "برای عنوان و توضیحات متا چند نویسه مناسب است؟", "a" => 'برای پیش‌نویس، حدود ۵۰ تا ۶۰ نویسه برای عنوان و ۱۲۰ تا ۱۵۸ نویسه برای توضیح را در نظر بگیرید. این‌ها محدودیت گوگل نیستند؛ متن قابل مشاهده بسته به نتیجه و عرض دستگاه فرق می‌کند.'],
                 ["q" => "زمان مطالعه بر چه اساسی محاسبه می‌شود؟", "a" => "بر پایه‌ی سرعت متوسط مطالعه‌ی حدود ۲۰۰ تا ۲۵۰ کلمه در دقیقه که معیار رایج در محتوای وب است."],
                 ["q" => "متن من ذخیره می‌شود؟", "a" => "خیر. شمارش کاملاً داخل مرورگر انجام می‌شود و متن هیچ‌وقت از دستگاه شما خارج نمی‌شود."],
             ],
@@ -536,7 +808,7 @@ return [
                 "Check the estimated reading time to gauge article length.",
             ],
             "faq" => [
-                ["q" => "What character counts should I target for title and meta description?", "a" => "Around 50 to 60 characters for the title and 120 to 158 for the description. Beyond that, Google truncates in the results page."],
+                ["q" => "What character counts should I target for title and meta description?", "a" => 'As drafting targets, try roughly 50 to 60 characters for a title and 120 to 158 for a description. These are not Google limits; visible text varies with the result and device width.'],
                 ["q" => "How is reading time calculated?", "a" => "From an average reading speed of roughly 200 to 250 words per minute, the common benchmark for web content."],
                 ["q" => "Is my text stored?", "a" => "No. Counting happens entirely in the browser and the text never leaves your device."],
             ],
@@ -550,7 +822,7 @@ return [
                 "Makale uzunluğunu ölçmek için tahmini okuma süresine bakın.",
             ],
             "faq" => [
-                ["q" => "Başlık ve meta açıklama için kaç karakter hedeflemeliyim?", "a" => "Başlık için yaklaşık 50-60, açıklama için 120-158 karakter. Fazlası Google sonuç sayfasında kırpılır."],
+                ["q" => "Başlık ve meta açıklama için kaç karakter hedeflemeliyim?", "a" => 'Taslak hedefi olarak başlıkta yaklaşık 50 ila 60, açıklamada 120 ila 158 karakteri deneyin. Bunlar Google sınırı değildir; görünür metin sonuca ve aygıt genişliğine göre değişir.'],
                 ["q" => "Okuma süresi nasıl hesaplanıyor?", "a" => "Web içeriğinde yaygın ölçüt olan dakikada yaklaşık 200-250 kelimelik ortalama okuma hızına göre."],
                 ["q" => "Metnim saklanıyor mu?", "a" => "Hayır. Sayım tamamen tarayıcıda yapılır ve metin cihazınızdan hiç çıkmaz."],
             ],
@@ -558,6 +830,102 @@ return [
     ],
 
     "slug-generator" => [
+        'ru' => [
+            'intro' => 'Слаг — читаемая часть адреса страницы после домена. Дефисы между словами помогают посетителю разобрать URL и яснее показывают Google тему страницы.',
+            'steps' => [
+                0 => 'Введите заголовок статьи.',
+                1 => 'Слаг создаётся автоматически: буквы приводятся к нижнему регистру, пробелы заменяются дефисами, специальные символы удаляются.',
+                2 => 'Транслитерация по умолчанию заменяет нелатинские буквы латинскими. Отключите её, чтобы сохранить в URL исходную письменность.',
+                3 => 'Выберите подчёркивание как разделитель, если этого требует платформа.',
+                4 => 'Вставьте готовый слаг в CMS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Что происходит с заголовком не на латинице?',
+                    'a' => 'При включённой транслитерации буквы переводятся в латиницу, чтобы слаг везде был читаемым. Без неё сохраняется исходное письмо: Google поддерживает нелатинские URL, хотя латинским адресом проще поделиться.',
+                ],
+                1 => [
+                    'q' => 'Дефис или подчёркивание?',
+                    'a' => 'По возможности используйте дефисы. Google рекомендует их вместо подчёркиваний, чтобы границы слов в URL были заметны.',
+                ],
+                2 => [
+                    'q' => 'Какой длины должен быть слаг?',
+                    'a' => 'Делайте его коротким и понятным: обычно хватает трёх–пяти значимых слов. Опустите артикли и слова, которые не добавляют смысла.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Slug səhifə ünvanının domendən sonra gələn oxunaqlı hissəsidir. Açar sözləri defislə ayırmaq URL-i istifadəçi üçün anlaşıqlı edir və Google-a səhifənin mövzusunu daha aydın göstərir.',
+            'steps' => [
+                0 => 'Məqalənizin başlığını daxil edin.',
+                1 => 'Slug avtomatik yaranır: hərflər kiçildilir, boşluqlar defislə əvəzlənir, xüsusi simvollar silinir.',
+                2 => 'Transliterasiya standart olaraq qeyri-latın hərflərini latın ekvivalentlərinə çevirir. URL-də orijinal yazını saxlamaq istəyirsinizsə, onu söndürün.',
+                3 => 'Platformanız tələb edirsə, ayırıcı kimi alt xətti seçin.',
+                4 => 'Hazır slug-u CMS-ə yapışdırın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Latın əlifbasından kənar başlıqlara nə olur?',
+                    'a' => 'Transliterasiya açıqdırsa, slug hər yerdə oxunaqlı qalsın deyə hərflər latına çevrilir. Onu söndürəndə orijinal yazı qalır. Google qeyri-latın URL-ləri dəstəkləyir, amma latın variantını paylaşmaq daha rahatdır.',
+                ],
+                1 => [
+                    'q' => 'Defis, yoxsa alt xətt?',
+                    'a' => 'Mümkün olduqda defis istifadə edin. Google URL-də söz sərhədini aydın göstərmək üçün alt xətt əvəzinə defis tövsiyə edir.',
+                ],
+                2 => [
+                    'q' => 'Slug nə qədər uzun olmalıdır?',
+                    'a' => 'Qısa və təsviri saxlayın: adətən üç-beş mənalı söz kifayətdir. Artiklləri və məna daşımayan sözləri çıxarın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Le slug est la partie lisible de l’adresse qui suit le domaine. Des mots séparés par des tirets rendent l’URL plus lisible et donnent à Google un signal plus clair sur le sujet de la page.',
+            'steps' => [
+                0 => 'Saisissez le titre de votre article.',
+                1 => 'Le slug est généré automatiquement : minuscules, espaces remplacées par des tirets et caractères spéciaux supprimés.',
+                2 => 'Par défaut, la translittération convertit les lettres non latines. Désactivez-la si vous souhaitez conserver l’écriture d’origine dans l’URL.',
+                3 => 'Choisissez le trait de soulignement comme séparateur si votre plateforme l’exige.',
+                4 => 'Collez le slug obtenu dans votre CMS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Que se passe-t-il avec les titres non latins ?',
+                    'a' => 'Avec la translittération, les lettres sont converties en alphabet latin pour garder un slug lisible. Désactivez-la pour conserver l’écriture d’origine. Google prend en charge les URL non latines, même si une version latine est plus facile à partager.',
+                ],
+                1 => [
+                    'q' => 'Tiret ou trait de soulignement ?',
+                    'a' => 'Utilisez des tirets lorsque c’est possible. Google les recommande plutôt que les traits de soulignement, pour mieux délimiter les mots dans les URL.',
+                ],
+                2 => [
+                    'q' => 'Quelle longueur donner à un slug ?',
+                    'a' => 'Il doit être court et descriptif : trois à cinq mots significatifs suffisent en général. Éliminez les articles et les mots de remplissage.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'المقطع النصّي هو الجزء المقروء من عنوان الصفحة بعد النطاق. يسهّل فصل الكلمات بشرطات قراءة عنوان URL، ويوضّح لـ Google موضوع الصفحة.',
+            'steps' => [
+                0 => 'أدخل عنوان مقالك.',
+                1 => 'يُنشأ المقطع تلقائيًا: تتحوّل الأحرف إلى صغيرة والمسافات إلى شرطات، وتُزال المحارف الخاصة.',
+                2 => 'تنقل الكتابة الصوتية، المفعّلة افتراضيًا، الأحرف غير اللاتينية إلى نظائر لاتينية. أوقفها إذا أردت الاحتفاظ بالكتابة الأصلية في URL.',
+                3 => 'اختر الشرطة السفلية فاصلًا إذا كانت منصّتك تشترط ذلك.',
+                4 => 'ألصق المقطع الجاهز في نظام إدارة المحتوى CMS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ماذا يحدث للعناوين غير اللاتينية؟',
+                    'a' => 'مع تشغيل النقل إلى اللاتينية تُحوَّل الأحرف ليبقى المقطع مقروءًا في كل مكان. وعند إيقافه تُحفظ الكتابة الأصلية. تدعم Google عناوين URL غير اللاتينية، وإن كانت النسخة اللاتينية أسهل للمشاركة.',
+                ],
+                1 => [
+                    'q' => 'شرطة أم شرطة سفلية؟',
+                    'a' => 'استخدم الشرطات متى أمكن. توصي Google بها بدل الشرطات السفلية لتوضيح الحدود بين الكلمات في عناوين URL.',
+                ],
+                2 => [
+                    'q' => 'ما الطول المناسب للمقطع النصّي؟',
+                    'a' => 'اجعله قصيرًا وواضح الدلالة؛ تكفي عادةً ثلاث إلى خمس كلمات ذات معنى. احذف أدوات التعريف والكلمات الزائدة.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "نامک یا slug همان بخش خوانای آدرس صفحه است که بعد از نام دامنه می‌آید. آدرسی که کلمات کلیدی را با خط تیره جدا کرده باشد هم برای کاربر قابل‌فهم‌تر است هم گوگل بهتر موضوع صفحه را از آن می‌فهمد.",
             "steps" => [
@@ -569,7 +937,7 @@ return [
             ],
             "faq" => [
                 ["q" => "با عنوان فارسی چه می‌کند؟", "a" => "با حرف‌نویسی روشن، حروف فارسی به معادل لاتین تبدیل می‌شوند تا نامک در همه‌جا خوانا بماند. اگر آن را خاموش کنید حروف فارسی دست‌نخورده می‌مانند — آدرس فارسی در گوگل کاملاً پشتیبانی می‌شود، هرچند نسخه‌ی لاتین برای اشتراک‌گذاری راحت‌تر است."],
-                ["q" => "خط تیره بهتر است یا زیرخط؟", "a" => "خط تیره. گوگل رسماً اعلام کرده خط تیره را جداکننده‌ی کلمه می‌بیند در حالی که زیرخط دو کلمه را به هم می‌چسباند."],
+                ["q" => "خط تیره بهتر است یا زیرخط؟", "a" => 'تا جای ممکن از خط تیره استفاده کنید. گوگل برای مشخص شدن مرز کلمات در URL خط تیره را به زیرخط ترجیح می‌دهد.'],
                 ["q" => "نامک چقدر باید بلند باشد؟", "a" => "کوتاه و توصیفی؛ معمولاً سه تا پنج کلمه‌ی کلیدی کافی است. حروف اضافه و کلمات پرکننده را حذف کنید."],
             ],
         ],
@@ -584,7 +952,7 @@ return [
             ],
             "faq" => [
                 ["q" => "What happens with non-Latin titles?", "a" => "With transliteration on, the letters are mapped to Latin so the slug stays readable everywhere. Switch it off and the original script is preserved — non-Latin URLs are fully supported by Google, though a Latin version is easier to share."],
-                ["q" => "Hyphen or underscore?", "a" => "Hyphen. Google has stated it treats a hyphen as a word separator while an underscore joins two words together."],
+                ["q" => "Hyphen or underscore?", "a" => 'Use hyphens where possible. Google recommends them over underscores to make word boundaries clear in URLs.'],
                 ["q" => "How long should a slug be?", "a" => "Short and descriptive; three to five meaningful words is usually enough. Drop articles and filler words."],
             ],
         ],
@@ -599,13 +967,101 @@ return [
             ],
             "faq" => [
                 ["q" => "Latin dışı başlıklarda ne olur?", "a" => "Harf çevirisi açıkken harfler Latin karşılığına eşlenir ve slug her yerde okunur kalır. Kapatırsanız özgün yazı korunur — Latin dışı adresler Google tarafından tam desteklenir, yine de Latin sürüm paylaşmak için kolaydır."],
-                ["q" => "Tire mi alt çizgi mi?", "a" => "Tire. Google tireyi kelime ayırıcı saydığını, alt çizginin ise iki kelimeyi birleştirdiğini açıklamıştır."],
+                ["q" => "Tire mi alt çizgi mi?", "a" => 'Mümkünse kısa çizgi kullanın. Google, URL\'lerde sözcük sınırlarını belirginleştirmek için alt çizgi yerine kısa çizgiyi önerir.'],
                 ["q" => "Slug ne kadar uzun olmalı?", "a" => "Kısa ve açıklayıcı; üç ila beş anlamlı kelime genelde yeterlidir. Edat ve dolgu kelimelerini atın."],
             ],
         ],
     ],
 
     "lorem-ipsum" => [
+        'ru' => [
+            'intro' => 'Если вы проектируете макет, а готового текста ещё нет, текст-заполнитель помогает оценить отступы и ритм. Для сайта с письмом справа налево важно использовать заполнитель на этом языке: длина слов и направление письма заметно меняют макет.',
+            'steps' => [
+                0 => 'Выберите единицу вывода: абзацы, предложения или слова. Укажите нужное количество.',
+                1 => 'Выберите язык текста-заполнителя.',
+                2 => 'Скопируйте сгенерированный текст в макет.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему для персидского сайта не стоит брать латинский lorem ipsum?',
+                    'a' => 'Длина слов, высота строк и направление письма не совпадают. Макет с латинским наполнителем может выглядеть отлично, но рассыпаться при вставке настоящего персидского текста.',
+                ],
+                1 => [
+                    'q' => 'Вредит ли текст-заполнитель SEO?',
+                    'a' => 'Да, если оставить его на опубликованной странице: Google увидит в нём мало полезного содержания. Используйте заполнитель на этапе дизайна и замените до запуска.',
+                ],
+                2 => [
+                    'q' => 'Можно ли выбрать длину?',
+                    'a' => 'Да. Задайте количество абзацев, и при каждой генерации получится новая комбинация.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Maket hazırlananda əsl mətn hələ hazır deyilsə, doldurucu mətn boşluqların və vizual ritmin necə olacağını göstərir. Sağdan sola yazılan sayt üçün həmin yazıdakı doldurucu mətn vacibdir: söz uzunluğu və mətnin istiqaməti nəticəni xeyli dəyişir.',
+            'steps' => [
+                0 => 'Çıxış vahidini — abzas, cümlə və ya söz — və lazım olan miqdarı seçin.',
+                1 => 'Doldurucu mətnin dilini seçin.',
+                2 => 'Yaradılmış mətni dizayna kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Farsca sayt üçün niyə latın lorem ipsum-u istifadə etməyim?',
+                    'a' => 'Söz uzunluğu, sətir hündürlüyü və yazı istiqaməti fərqlənir. Latın doldurucusu ilə qüsursuz görünən maket həqiqi farsca mətnlə pozula bilər.',
+                ],
+                1 => [
+                    'q' => 'Doldurucu mətn SEO-ya zərər vururmu?',
+                    'a' => 'Yayımlanan səhifədə qalsa, bəli: Google onu məzmunsuz və ya zəif məzmun kimi görə bilər. Doldurucu mətn yalnız dizayn mərhələsi üçündür; yayımdan əvvəl dəyişdirin.',
+                ],
+                2 => [
+                    'q' => 'Uzunluğu tənzimləyə bilərəmmi?',
+                    'a' => 'Bəli. Abzas sayını təyin edirsiniz; hər generasiyada yeni bir kombinasiya alınır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Quand le vrai texte n’est pas prêt, un texte de remplissage permet d’évaluer le rythme et les espacements de la maquette. Pour un site de droite à gauche, utilisez la même écriture : la longueur des mots et le sens de lecture modifient nettement le rendu.',
+            'steps' => [
+                0 => 'Choisissez l’unité de sortie — paragraphes, phrases ou mots — et indiquez la quantité voulue.',
+                1 => 'Sélectionnez la langue du texte de remplissage.',
+                2 => 'Copiez le texte généré dans votre maquette.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi ne pas utiliser du lorem ipsum latin sur un site persan ?',
+                    'a' => 'La longueur des mots, la hauteur des lignes et le sens de lecture diffèrent. Une maquette qui paraît parfaite avec du latin peut se dégrader dès qu’on y insère du vrai texte persan.',
+                ],
+                1 => [
+                    'q' => 'Le texte de remplissage nuit-il au référencement ?',
+                    'a' => 'Oui, s’il reste sur une page publiée : Google y voit peu de contenu utile. Réservez le texte de remplissage à la conception et remplacez-le avant la mise en ligne.',
+                ],
+                2 => [
+                    'q' => 'Puis-je régler la longueur ?',
+                    'a' => 'Oui. Indiquez le nombre de paragraphes ; chaque génération donne une combinaison différente.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'إذا لم يكن النص الحقيقي جاهزًا أثناء التصميم، يساعدك النص المؤقت على تقييم المسافات وإيقاع التنسيق بواقعية. وفي الموقع الذي يُقرأ من اليمين إلى اليسار، اختر نصًا بالكتابة نفسها لأن طول الكلمات واتجاهها يؤثّران في النتيجة.',
+            'steps' => [
+                0 => 'اختر وحدة الناتج: فقرات أو جمل أو كلمات، وحدّد العدد المطلوب.',
+                1 => 'اختر لغة النص المؤقت.',
+                2 => 'انسخ النص الناتج إلى تصميمك.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لا أستخدم Lorem Ipsum لاتينيًا لموقع فارسي؟',
+                    'a' => 'يختلف طول الكلمات وارتفاع الأسطر واتجاه الكتابة. وقد يبدو التصميم مثاليًا مع النص اللاتيني ثم يختل عند إدراج نص فارسي حقيقي.',
+                ],
+                1 => [
+                    'q' => 'هل يؤثّر النص المؤقت سلبًا في تحسين البحث؟',
+                    'a' => 'نعم، إذا بقي في صفحة منشورة فقد تعدّه Google محتوى ضعيف القيمة. استخدمه أثناء التصميم واستبدله قبل الإطلاق.',
+                ],
+                2 => [
+                    'q' => 'هل يمكنني تحديد الطول؟',
+                    'a' => 'نعم، حدّد عدد الفقرات، وستحصل على تركيبة مختلفة في كل مرة.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "وقتی قالب سایتی را طراحی می‌کنید و محتوای نهایی هنوز آماده نیست، متن ساختگی جای آن را می‌گیرد تا چیدمان و فاصله‌ها را واقع‌بینانه ببینید. برای طراحی سایت فارسی، متن ساختگی فارسی خیلی بهتر از لاتین است چون طول کلمات و جهت راست‌به‌چپ نتیجه‌ی متفاوتی می‌سازد.",
             "steps" => [
@@ -650,6 +1106,98 @@ return [
     // ═══════════════════════ وب و سئو ═══════════════════════
 
     "meta-tag-generator" => [
+        'ru' => [
+            'intro' => 'Метатеги помогают определить, как страница выглядит в поиске Google и при пересылке в LinkedIn, Telegram или X. Без тегов Open Graph соцсеть выбирает изображение сама, и результат часто неудачен.',
+            'steps' => [
+                0 => 'Впишите заголовок и описание страницы. Счётчик символов подскажет, укладываетесь ли вы в рекомендуемый диапазон.',
+                1 => 'Укажите канонический URL страницы и URL изображения для публикации.',
+                2 => 'Инструмент создаст стандартные метатеги, Open Graph и Twitter Card.',
+                3 => 'Вставьте сгенерированный код в раздел head страницы.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Какого размера должно быть изображение Open Graph?',
+                    'a' => '1200 на 630 пикселей, соотношение 1.91:1. Некоторые сети могут вовсе не показать изображение шириной меньше 600 пикселей.',
+                ],
+                1 => [
+                    'q' => 'Почему Google не показывает моё метаописание?',
+                    'a' => 'Google рассматривает описание как подсказку. Если другой фрагмент точнее отвечает запросу, он покажет его вместо описания. Хорошее описание повышает шанс, но ничего не гарантирует.',
+                ],
+                2 => [
+                    'q' => 'Нужен ли ещё метатег keywords?',
+                    'a' => 'Нет. Google уже много лет не учитывает этот тег. Лучше поработать над заголовком, описанием и самим содержанием страницы.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Meta teqlər səhifənizin Google nəticələrində və LinkedIn, Telegram və ya X-də paylaşılarkən necə göründüyünü müəyyənləşdirməyə kömək edir. Open Graph teqləri olmayanda sosial şəbəkə şəkli özü seçir və nəticə çox vaxt yaxşı olmur.',
+            'steps' => [
+                0 => 'Səhifənin başlığını və təsvirini yazın. Simvol sayğacı tövsiyə olunan aralıqda olub-olmadığınızı göstərir.',
+                1 => 'Səhifənin kanonik URL-ini və paylaşım şəklinin URL-ini əlavə edin.',
+                2 => 'Yaradılan kod standart meta teqləri, Open Graph və Twitter Card-ı əhatə edir.',
+                3 => 'Bütün kodu səhifənizin head bölməsinə yapışdırın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Open Graph şəklinin ölçüsü nə olmalıdır?',
+                    'a' => '1200 × 630 piksel, nisbət 1.91:1. Eni 600 pikseldən az olan şəkil bəzi şəbəkələrdə ümumiyyətlə görünməyə bilər.',
+                ],
+                1 => [
+                    'q' => 'Google meta təsvirimi niyə göstərmir?',
+                    'a' => 'Google təsviri ipucu kimi qəbul edir. Başqa bir hissə sorğuya daha çox uyğundursa, onun əvəzinə həmin hissəni göstərir. Yaxşı təsvir şansı artırır, amma zəmanət vermir.',
+                ],
+                2 => [
+                    'q' => 'keywords teqi hələ lazımdırmı?',
+                    'a' => 'Xeyr. Google uzun illərdir onu nəzərə almır. Vaxtınızı başlığa, təsvirə və səhifənin əsl məzmununa sərf etmək daha faydalıdır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Les balises méta aident à déterminer l’apparence de votre page dans Google et lorsqu’elle est partagée sur LinkedIn, Telegram ou X. Sans Open Graph, les réseaux choisissent eux-mêmes l’image, souvent sans résultat satisfaisant.',
+            'steps' => [
+                0 => 'Saisissez le titre et la description de la page. Le compteur indique si leur longueur se situe dans la plage recommandée.',
+                1 => 'Ajoutez l’URL canonique de la page et l’URL de l’image de partage.',
+                2 => 'Le code généré contient les balises méta standard, Open Graph et Twitter Card.',
+                3 => 'Collez le tout dans la section head de votre page.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quelle taille choisir pour l’image Open Graph ?',
+                    'a' => '1200 sur 630 pixels, soit un rapport de 1.91:1. Sur certains réseaux, une image de moins de 600 pixels de large peut ne pas s’afficher.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi ma méta-description n’apparaît-elle pas dans Google ?',
+                    'a' => 'Google considère la description comme une indication. S’il juge un autre passage plus pertinent pour la requête, il l’affiche à la place. Une bonne description augmente vos chances sans rien garantir.',
+                ],
+                2 => [
+                    'q' => 'La balise keywords est-elle encore nécessaire ?',
+                    'a' => 'Non. Google l’ignore depuis des années. Travaillez plutôt le titre, la description et le contenu de la page.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تساعد الوسوم الوصفية في تحديد مظهر صفحتك في نتائج Google وعند مشاركتها على LinkedIn أو Telegram أو X. من دون وسوم Open Graph تختار الشبكات الصورة بنفسها، وغالبًا لا تكون النتيجة مناسبة.',
+            'steps' => [
+                0 => 'أدخل عنوان الصفحة ووصفها؛ يبيّن العدّاد ما إذا كان عدد المحارف ضمن النطاق الموصى به.',
+                1 => 'أضف عنوان URL الأساسي للصفحة وعنوان URL لصورة المشاركة.',
+                2 => 'يتضمّن الكود الناتج الوسوم الوصفية القياسية وOpen Graph وTwitter Card.',
+                3 => 'ألصق الكود كاملًا في قسم head من صفحتك.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما الأبعاد المناسبة لصورة Open Graph؟',
+                    'a' => '1200 في 630 بكسل بنسبة 1.91:1. قد لا تظهر الصور التي يقلّ عرضها عن 600 بكسل على بعض الشبكات.',
+                ],
+                1 => [
+                    'q' => 'لماذا لا يظهر وصفي التعريفي في Google؟',
+                    'a' => 'تتعامل Google مع الوصف كإشارة. إذا رأت أن مقطعًا آخر أنسب للاستعلام، فستعرضه بدل الوصف. يُحسّن الوصف الجيد فرص ظهوره لكنه لا يضمن ذلك.',
+                ],
+                2 => [
+                    'q' => 'هل ما زال وسم keywords ضروريًا؟',
+                    'a' => 'لا. تتجاهل Google هذا الوسم منذ سنوات. الأفضل أن تركّز جهدك على العنوان والوصف ومحتوى الصفحة نفسه.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "متاتگ‌ها تعیین می‌کنند صفحه‌ی شما در نتایج گوگل و هنگام اشتراک‌گذاری در تلگرام، لینکدین یا توییتر چطور دیده شود. بدون تگ‌های Open Graph، شبکه‌های اجتماعی خودشان حدس می‌زنند چه تصویری نشان دهند و نتیجه معمولاً بد است.",
             "steps" => [
@@ -695,6 +1243,98 @@ return [
     ],
 
     "robots-generator" => [
+        'ru' => [
+            'intro' => 'Файл robots.txt сообщает поисковым роботам, какие части сайта не нужно сканировать. Многие сайты также управляют роботами ИИ, такими как GPTBot и ClaudeBot. В инструменте уже есть соответствующие переключатели правил.',
+            'steps' => [
+                0 => 'Перечислите пути, которые не нужно сканировать, например панель администратора или страницы внутреннего поиска.',
+                1 => 'При необходимости запретите сканирование роботам ИИ.',
+                2 => 'Добавьте URL карты сайта, чтобы роботы быстрее находили страницы.',
+                3 => 'Загрузите файл в корень домена, а не во вложенную папку.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Запрещает ли robots.txt доступ к странице?',
+                    'a' => 'Нет, и эта ошибка опасна. Файл — лишь просьба к роботам. Прочитать файл и увидеть запрещённые пути может любой. Для настоящей защиты нужна аутентификация.',
+                ],
+                1 => [
+                    'q' => 'Почему заблокированная страница всё ещё видна в Google?',
+                    'a' => 'Запрет сканирования не удаляет страницу из индекса. Если на неё ссылаются другие страницы, Google может показывать URL без содержимого. Для исключения из индекса используйте noindex и не блокируйте сканирование этой страницы в robots.txt.',
+                ],
+                2 => [
+                    'q' => 'Стоит ли блокировать роботов ИИ?',
+                    'a' => 'Решайте для каждого робота отдельно. Некоторые поставщики разделяют обучение и поиск с ИИ, поэтому можно отключить одно, не отключая другое. robots.txt направляет роботов, которые его соблюдают; это не средство ограничения доступа и не гарантия, что контент никогда не попадёт в обучающие данные.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'robots.txt faylı axtarış robotlarına saytınızın hansı hissələrini taramamağı bildirir. Bir çox sayt GPTBot, ClaudeBot və bənzər süni intellekt robotlarını da idarə edir. Alətdə bu qaydaları açıb-söndürmək mümkündür.',
+            'steps' => [
+                0 => 'İdarə paneli və ya daxili axtarış səhifələri kimi taranmasını istəmədiyiniz yolları sadalayın.',
+                1 => 'İstəsəniz, süni intellekt robotlarının taramasını bloklayın.',
+                2 => 'Robotların səhifələri daha tez tapması üçün sayt xəritəsinin URL-ini əlavə edin.',
+                3 => 'Faylı alt qovluğa deyil, domenin kök qovluğuna yükləyin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'robots.txt səhifəyə girişi bloklayırmı?',
+                    'a' => 'Xeyr; bunu qarışdırmaq təhlükəlidir. Fayl tarama robotlarına verilən göstərişdir. Hər kəs onu oxuyub qadağan edilmiş yolları görə bilər. Həqiqi mühafizə üçün autentifikasiya istifadə edin.',
+                ],
+                1 => [
+                    'q' => 'Blokladığım səhifə niyə Google-da hələ görünür?',
+                    'a' => 'Taramanı bloklamaq səhifəni indeksdən silmir. Başqa səhifələr ona keçid verirsə, Google məzmunu oxumadan URL-i indeksə sala bilər. İndeksdən çıxarmaq üçün noindex tətbiq edin və həmin səhifəni robots.txt ilə bloklamayın.',
+                ],
+                2 => [
+                    'q' => 'Süni intellekt robotlarını bloklamalıyam?',
+                    'a' => 'Hər robot üzrə ayrıca qərar verin. Bəzi təminatçılar təlimi süni intellekt axtarışından ayrı idarə edir; birindən imtina edib digərini açıq saxlamaq mümkündür. robots.txt qaydaya əməl edən robotlara göstəriş verir; girişə nəzarət etmir və məzmunun heç vaxt təlim məlumatlarına düşməyəcəyinə zəmanət vermir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un fichier robots.txt indique aux robots d’indexation les zones de votre site à ne pas explorer. De nombreux sites contrôlent aussi les robots d’IA, comme GPTBot et ClaudeBot. L’outil propose des règles prêtes à activer ou désactiver.',
+            'steps' => [
+                0 => 'Listez les chemins à exclure de l’exploration, par exemple le tableau d’administration ou les pages de recherche interne.',
+                1 => 'Si vous le souhaitez, bloquez les robots d’IA.',
+                2 => 'Ajoutez l’URL de votre sitemap pour accélérer la découverte des pages.',
+                3 => 'Téléversez le fichier à la racine du domaine, pas dans un sous-dossier.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'robots.txt empêche-t-il d’accéder à une page ?',
+                    'a' => 'Non, et cette confusion est dangereuse. Le fichier ne fait que donner des consignes aux robots ; n’importe qui peut le lire et voir les chemins interdits. Pour protéger l’accès, utilisez l’authentification.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi une page bloquée apparaît-elle encore dans Google ?',
+                    'a' => 'Bloquer l’exploration ne désindexe pas une page. Si d’autres pages pointent vers elle, Google peut indexer son URL sans son contenu. Pour la retirer de l’index, utilisez noindex et laissez le robot accéder à la page dans robots.txt.',
+                ],
+                2 => [
+                    'q' => 'Faut-il bloquer les robots d’IA ?',
+                    'a' => 'Décidez robot par robot. Certains fournisseurs séparent l’entraînement de la recherche par IA ; il est parfois possible de refuser l’un sans renoncer à l’autre. robots.txt guide les robots qui le respectent, sans contrôler l’accès ni garantir l’absence du contenu dans les données d’entraînement.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يخبر ملف robots.txt زواحف البحث بالأجزاء التي ينبغي تخطّيها. وتدير مواقع كثيرة أيضًا زواحف الذكاء الاصطناعي مثل GPTBot وClaudeBot؛ تتيح لك الأداة تفعيل قواعدها أو تعطيلها.',
+            'steps' => [
+                0 => 'أدرج المسارات التي لا تريد زحفها، مثل لوحة الإدارة أو صفحات البحث الداخلي.',
+                1 => 'يمكنك اختياريًا منع زواحف الذكاء الاصطناعي.',
+                2 => 'أضف عنوان URL لخريطة الموقع ليسهل على الزواحف اكتشاف الصفحات.',
+                3 => 'ارفع الملف إلى جذر النطاق، لا إلى مجلّد فرعي.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يمنع robots.txt الوصول إلى الصفحة؟',
+                    'a' => 'لا؛ والخلط بينهما خطِر. الملف مجرد توجيه للزواحف، ويمكن لأي شخص قراءته ورؤية المسارات المحظورة. استخدم المصادقة للتحكّم الفعلي في الوصول.',
+                ],
+                1 => [
+                    'q' => 'لماذا ما زالت صفحتي المحظورة تظهر في Google؟',
+                    'a' => 'حظر الزحف لا يعني الإزالة من الفهرس. إذا أشارت صفحات أخرى إلى عنوان URL فقد تفهرسه Google من دون المحتوى. للإزالة استخدم noindex ولا تحظر زحف الصفحة عبر robots.txt.',
+                ],
+                2 => [
+                    'q' => 'هل عليّ حظر زواحف الذكاء الاصطناعي؟',
+                    'a' => 'قرّر لكل زاحف على حدة. يفصل بعض المزوّدين بين التدريب والبحث بالذكاء الاصطناعي؛ وقد يمكنك رفض أحدهما دون الآخر. يوجّه robots.txt الزواحف التي تحترمه، لكنه لا يتحكّم في الوصول ولا يضمن عدم وصول المحتوى يومًا إلى بيانات التدريب.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "فایل robots.txt به خزنده‌های موتور جستجو می‌گوید کدام بخش‌های سایت را نخزند. با رشد خزنده‌های هوش مصنوعی، بسیاری از سایت‌ها حالا GPTBot و ClaudeBot و مشابه‌ها را هم مدیریت می‌کنند — این ابزار آن گزینه‌ها را آماده دارد.",
             "steps" => [
@@ -706,7 +1346,7 @@ return [
             "faq" => [
                 ["q" => "robots.txt جلوی دسترسی به صفحه را می‌گیرد؟", "a" => "خیر، و این یک سوءتفاهم خطرناک است. فایل فقط یک درخواست مؤدبانه به خزنده‌هاست؛ هرکسی می‌تواند آن را بخواند و مسیرهای ممنوعه را ببیند. برای محافظت واقعی از احراز هویت استفاده کنید."],
                 ["q" => "چرا صفحه‌ای که در robots بستم هنوز در گوگل هست؟", "a" => "چون مسدود کردن خزش با حذف از فهرست فرق دارد. اگر لینکی به آن صفحه وجود داشته باشد گوگل ممکن است آدرس را بدون محتوا فهرست کند. برای حذف قطعی از تگ noindex استفاده کنید — که آن هم مستلزم این است که صفحه در robots مسدود نباشد."],
-                ["q" => "بستن خزنده‌های هوش مصنوعی کار درستی است؟", "a" => "بستگی به راهبرد شما دارد. بستن، محتوا را از داده‌ی آموزشی دور نگه می‌دارد ولی از دیده‌شدن سایت در پاسخ‌های دستیارهای هوش مصنوعی هم کم می‌کند."],
+                ["q" => "بستن خزنده‌های هوش مصنوعی کار درستی است؟", "a" => 'برای هر خزنده جدا تصمیم بگیرید. بعضی ارائه‌دهندگان خزیدن برای آموزش را از جست‌وجوی هوش مصنوعی جدا می‌کنند، پس ممکن است بتوانید فقط یکی را مسدود کنید. robots.txt راهنمای خزنده‌های پیرو آن است؛ نه کنترل دسترسی و نه تضمین عدم استفاده از محتوا در مجموعه‌دادهٔ آموزشی.'],
             ],
         ],
         "en" => [
@@ -720,7 +1360,7 @@ return [
             "faq" => [
                 ["q" => "Does robots.txt prevent access to a page?", "a" => "No, and this misunderstanding is dangerous. The file is a polite request to crawlers; anyone can read it and see your disallowed paths. Use authentication for real protection."],
                 ["q" => "Why is a page I blocked still in Google?", "a" => "Blocking crawling is not the same as removing from the index. If other pages link to it, Google may index the URL without content. For true removal use a noindex tag — which requires the page not be blocked in robots."],
-                ["q" => "Should I block AI crawlers?", "a" => "It depends on your strategy. Blocking keeps your content out of training data, but also reduces how often your site surfaces inside AI assistant answers."],
+                ["q" => "Should I block AI crawlers?", "a" => 'Decide crawler by crawler. Some providers separate training from AI search, so you may be able to opt out of one without the other. robots.txt directs compliant crawlers; it is not access control or a guarantee that content never reaches a training dataset.'],
             ],
         ],
         "tr" => [
@@ -734,14 +1374,106 @@ return [
             "faq" => [
                 ["q" => "robots.txt sayfaya erişimi engeller mi?", "a" => "Hayır ve bu yanlış anlama tehlikelidir. Dosya tarayıcılara yapılan kibar bir ricadır; herkes okuyup yasakladığınız yolları görebilir. Gerçek koruma için kimlik doğrulama kullanın."],
                 ["q" => "Engellediğim sayfa neden hâlâ Google'da?", "a" => "Taramayı engellemek dizinden çıkarmakla aynı şey değildir. Başka sayfalar bağlantı veriyorsa Google adresi içeriksiz dizine alabilir. Gerçekten kaldırmak için noindex etiketi gerekir — o da sayfanın robots ile engellenmemiş olmasını gerektirir."],
-                ["q" => "Yapay zekâ tarayıcılarını engellemeli miyim?", "a" => "Stratejinize bağlı. Engellemek içeriğinizi eğitim verisinden uzak tutar ama sitenizin yapay zekâ asistan yanıtlarında görünme sıklığını da azaltır."],
+                ["q" => "Yapay zekâ tarayıcılarını engellemeli miyim?", "a" => 'Her tarayıcı için ayrı karar verin. Bazı sağlayıcılar eğitim ile yapay zekâ aramasını ayırır; birinden çıkıp diğerini açık bırakabilirsiniz. robots.txt kurala uyan tarayıcılara talimat verir; erişim denetimi veya içeriğin hiçbir eğitim veri kümesine girmeyeceği garantisi değildir.'],
             ],
         ],
     ],
 
     "htaccess-redirect" => [
+        'ru' => [
+            'intro' => 'Если один и тот же контент доступен по HTTP и HTTPS, а также с www и без него, посетители и поисковики могут видеть несколько URL одной страницы. Инструмент создаёт правила .htaccess, перенаправляющие альтернативные адреса к одному предпочтительному.',
+            'steps' => [
+                0 => 'Определите канонический адрес: с www или без него. Включите только выбранную версию.',
+                1 => 'Оставьте перенаправление на HTTPS включённым, если у вас есть SSL-сертификат.',
+                2 => 'Добавьте нужные перенаправления для отдельных страниц: в каждой строке сначала старый путь, затем новый.',
+                3 => 'Поместите правила в файл .htaccess в корне сайта, над остальными правилами.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Чем 301 отличается от 302?',
+                    'a' => '301 означает постоянный перенос и служит сигналом считать новый URL каноническим. 302 — временное перенаправление; Google может оставить исходный URL каноническим. Для постоянного переноса выбирайте постоянное перенаправление.',
+                ],
+                1 => [
+                    'q' => 'Что лучше: www или адрес без www?',
+                    'a' => 'Для SEO разницы нет. Выберите одну форму и используйте её везде. Если у вас много поддоменов, вариант с www может упростить ограничение области действия cookie.',
+                ],
+                2 => [
+                    'q' => 'Работает ли это на любом сервере?',
+                    'a' => 'Файл .htaccess поддерживают Apache и LiteSpeed. Nginx его не читает: эквивалентные правила нужно разместить в конфигурации самого сервера.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Eyni məzmun HTTP və HTTPS ilə, yaxud www ilə və onsuz əlçatandırsa, istifadəçilər və axtarış sistemləri bir səhifə üçün bir neçə URL görə bilər. Alət alternativ ünvanları bir üstün varianta yönəldən .htaccess qaydalarını yaradır.',
+            'steps' => [
+                0 => 'Kanonik ünvanın www ilə, yoxsa www-siz olacağına qərar verin və yalnız həmin variantı aktiv edin.',
+                1 => 'SSL sertifikatınız varsa, HTTPS-ə yönləndirməni açıq saxlayın.',
+                2 => 'Səhifələr üzrə yönləndirmə lazımdırsa, hər sətirdə əvvəl köhnə yolu, sonra yenisini yazın.',
+                3 => 'Qaydaları saytın kökündəki .htaccess faylında digər qaydaların üstündə yerləşdirin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => '301 ilə 302-nin fərqi nədir?',
+                    'a' => '301 daimi köçürmədir və hədəf URL-in kanonik olması üçün siqnaldır. 302 müvəqqəti yönləndirmədir; Google orijinal URL-i kanonik saxlaya bilər. Məzmun daimi köçürülübsə, daimi yönləndirmə seçin.',
+                ],
+                1 => [
+                    'q' => 'www daha yaxşıdır, yoxsa www-siz ünvan?',
+                    'a' => 'SEO baxımından fərq yoxdur; əsas bir variantı seçib davamlı istifadə etməkdir. Çox subdomen olduqda www kukilərin tətbiq sahəsini idarə etməyi sadələşdirə bilər.',
+                ],
+                2 => [
+                    'q' => 'Bu, bütün serverlərdə işləyirmi?',
+                    'a' => '.htaccess Apache və LiteSpeed funksiyasıdır. Nginx onu oxumur; ekvivalent qaydalar serverin öz konfiqurasiyasına yazılır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Si le même contenu est accessible en HTTP et HTTPS, ou avec et sans www, visiteurs et moteurs peuvent voir plusieurs URL pour une page. L’outil génère les règles .htaccess qui redirigent les variantes vers une version préférée.',
+            'steps' => [
+                0 => 'Choisissez la forme canonique, avec ou sans www, et n’activez que celle-ci.',
+                1 => 'Laissez la redirection HTTPS activée, sauf si vous n’avez pas de certificat SSL.',
+                2 => 'Pour chaque redirection de page, écrivez l’ancien chemin puis le nouveau sur la même ligne.',
+                3 => 'Placez les règles en haut du fichier .htaccess à la racine du site, avant les autres règles.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quelle est la différence entre 301 et 302 ?',
+                    'a' => '301 indique un déplacement permanent et signale l’URL cible comme canonique. 302 est temporaire : Google peut conserver l’URL d’origine comme canonique. Utilisez une redirection permanente pour un déménagement durable.',
+                ],
+                1 => [
+                    'q' => 'Vaut-il mieux utiliser www ou non ?',
+                    'a' => 'Il n’y a pas de différence pour le référencement. Choisissez une seule forme et gardez-la partout. Avec de nombreux sous-domaines, www peut faciliter la gestion de la portée des cookies.',
+                ],
+                2 => [
+                    'q' => 'Cela fonctionne-t-il sur tous les serveurs ?',
+                    'a' => '.htaccess est pris en charge par Apache et LiteSpeed. Il n’a aucun effet sur Nginx : placez les règles équivalentes dans la configuration du serveur.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'عندما يكون المحتوى نفسه متاحًا عبر HTTP وHTTPS أو مع www ومن دونها، قد يرى الزائر ومحرك البحث عدة عناوين URL لصفحة واحدة. تُنشئ الأداة قواعد .htaccess لإعادة توجيه البدائل إلى نسخة مفضّلة واحدة.',
+            'steps' => [
+                0 => 'حدّد النسخة الأساسية، مع www أو من دونها، وفعّل خيارًا واحدًا فقط.',
+                1 => 'أبقِ إعادة التوجيه إلى HTTPS مفعّلة ما لم يكن موقعك بلا شهادة SSL.',
+                2 => 'أضف التحويلات الخاصة بالصفحات؛ اكتب في كل سطر المسار القديم ثم الجديد.',
+                3 => 'ضع القواعد في ملف .htaccess في جذر موقعك قبل القواعد الأخرى.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما الفرق بين 301 و302؟',
+                    'a' => 'يدلّ 301 على انتقال دائم، ويرسل إشارة بأن عنوان URL الهدف هو النسخة الأساسية. أما 302 فتحويل مؤقت، وقد تُبقي Google العنوان الأصلي أساسيًا. اختر تحويلًا دائمًا عند الانتقال النهائي.',
+                ],
+                1 => [
+                    'q' => 'أيهما أفضل: مع www أم من دونها؟',
+                    'a' => 'لا فرق من حيث تحسين البحث. اختر نسخة واحدة والتزم بها. إذا كنت تدير نطاقات فرعية كثيرة، قد يسهّل www ضبط نطاق ملفات تعريف الارتباط.',
+                ],
+                2 => [
+                    'q' => 'هل يعمل هذا على كل خادم؟',
+                    'a' => 'يدعم Apache وLiteSpeed ملف .htaccess. ولا يعمل على Nginx؛ ضع القواعد المكافئة في إعداد الخادم نفسه.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "یکی از رایج‌ترین اشتباه‌های سئو این است که سایت هم با www و هم بدون www و هم روی http در دسترس باشد؛ از نگاه موتور جستجو این‌ها چهار سایت جداگانه با محتوای تکراری‌اند. این ابزار قوانین htaccess را برای یکی‌کردن همه‌ی این حالت‌ها روی یک نسخه‌ی رسمی می‌سازد.",
+            "intro" => 'اگر یک محتوا از طریق HTTP و HTTPS یا با و بدون www در دسترس باشد، کاربران و موتورهای جست‌وجو ممکن است چند URL برای یک صفحه ببینند. این ابزار قواعد .htaccess را برای هدایت نسخه‌های جایگزین به آدرس ترجیحی می‌سازد.',
             "steps" => [
                 "انتخاب کنید سایت روی نسخه‌ی www بنشیند یا بدون www؛ فقط یکی را فعال کنید.",
                 "انتقال به HTTPS را فعال بگذارید مگر اینکه گواهی SSL نداشته باشید.",
@@ -749,13 +1481,13 @@ return [
                 "کد را در فایل htaccess ریشه‌ی سایت، بالای بقیه‌ی قوانین قرار دهید.",
             ],
             "faq" => [
-                ["q" => "تفاوت انتقال ۳۰۱ و ۳۰۲ چیست؟", "a" => "۳۰۱ یعنی دائمی و اعتبار سئوی صفحه‌ی قدیم را به جدید منتقل می‌کند. ۳۰۲ یعنی موقت و اعتبار را منتقل نمی‌کند. برای تغییر آدرس همیشه ۳۰۱ درست است."],
+                ["q" => "تفاوت انتقال ۳۰۱ و ۳۰۲ چیست؟", "a" => '۳۰۱ یعنی جابه‌جایی دائمی و به گوگل نشان می‌دهد که آدرس مقصد باید نسخهٔ مرجع باشد. ۳۰۲ موقت است و گوگل ممکن است آدرس اولیه را مرجع نگه دارد. اگر جابه‌جایی ماندگار است، ریدایرکت دائمی انتخاب کنید.'],
                 ["q" => "www بهتر است یا بدون www؟", "a" => "از نظر سئو تفاوتی ندارد؛ مهم این است که یکی را انتخاب کنید و ثابت بمانید. فقط اگر از زیردامنه‌های زیاد استفاده می‌کنید، www مدیریت کوکی را ساده‌تر می‌کند."],
                 ["q" => "این فایل روی همه‌ی سرورها کار می‌کند؟", "a" => "htaccess مخصوص آپاچی و لایت‌اسپید است. روی Nginx کار نمی‌کند و باید قوانین معادل در پیکربندی سرور نوشته شود."],
             ],
         ],
         "en" => [
-            "intro" => "A very common SEO mistake is leaving a site reachable on www, non-www and plain http all at once; to a search engine those look like four separate sites with duplicate content. This tool builds the htaccess rules that funnel every variant into one canonical version.",
+            "intro" => 'If the same content is reachable through HTTP and HTTPS or with and without www, people and search engines may see multiple URLs for one page. This tool generates .htaccess rules to redirect the alternatives to a single preferred version.',
             "steps" => [
                 "Decide whether the canonical form is www or non-www, and enable only one.",
                 "Leave the HTTPS redirect on unless you have no SSL certificate.",
@@ -763,13 +1495,13 @@ return [
                 "Place the rules in the htaccess file at your site root, above other rules.",
             ],
             "faq" => [
-                ["q" => "What is the difference between a 301 and a 302?", "a" => "301 is permanent and passes the old page ranking signals to the new one. 302 is temporary and does not. For a moved address, 301 is always the correct choice."],
+                ["q" => "What is the difference between a 301 and a 302?", "a" => '301 means a permanent move and signals that the target should be the canonical URL. 302 means the redirect is temporary; Google may still keep the original URL as canonical. Use a permanent redirect for a lasting move.'],
                 ["q" => "Is www or non-www better?", "a" => "SEO-wise there is no difference; what matters is picking one and staying consistent. Only if you run many subdomains does www simplify cookie scoping."],
                 ["q" => "Does this work on every server?", "a" => "htaccess is an Apache and LiteSpeed feature. It does nothing on Nginx, where equivalent rules go in the server configuration instead."],
             ],
         ],
         "tr" => [
-            "intro" => "Çok yaygın bir SEO hatası, siteyi aynı anda www, www'siz ve düz http üzerinden erişilebilir bırakmaktır; arama motoru bunları yinelenen içerikli dört ayrı site gibi görür. Bu araç tüm varyantları tek bir kanonik sürüme yönlendiren htaccess kurallarını üretir.",
+            "intro" => 'Aynı içerik HTTP ve HTTPS ile ya da www\'li ve www\'siz biçimde erişilebiliyorsa kullanıcılar ve arama motorları tek sayfa için birden çok URL görebilir. Bu araç alternatifleri tek tercih edilen adrese yönlendiren .htaccess kurallarını oluşturur.',
             "steps" => [
                 "Kanonik biçimin www mi www'siz mi olacağına karar verin ve yalnızca birini etkinleştirin.",
                 "SSL sertifikanız yoksa hariç, HTTPS yönlendirmesini açık bırakın.",
@@ -777,7 +1509,7 @@ return [
                 "Kuralları site kökündeki htaccess dosyasına, diğer kuralların üstüne yerleştirin.",
             ],
             "faq" => [
-                ["q" => "301 ile 302 arasındaki fark nedir?", "a" => "301 kalıcıdır ve eski sayfanın sıralama sinyallerini yenisine aktarır. 302 geçicidir ve aktarmaz. Taşınan bir adres için doğru seçim daima 301'dir."],
+                ["q" => "301 ile 302 arasındaki fark nedir?", "a" => '301 kalıcı taşıma anlamına gelir ve hedefin kanonik URL olması gerektiğini belirtir. 302 geçici bir yönlendirmedir; Google özgün URL\'yi kanonik olarak tutabilir. Uzun süreli taşımalarda kalıcı yönlendirme kullanın.'],
                 ["q" => "www mi www'siz mi daha iyi?", "a" => "SEO açısından fark yok; önemli olan birini seçip tutarlı kalmak. Yalnızca çok sayıda alt alan adı kullanıyorsanız www çerez kapsamını kolaylaştırır."],
                 ["q" => "Bu her sunucuda çalışır mı?", "a" => "htaccess Apache ve LiteSpeed özelliğidir. Nginx'te hiçbir etkisi yoktur; orada eşdeğer kurallar sunucu yapılandırmasına yazılır."],
             ],
@@ -785,8 +1517,100 @@ return [
     ],
 
     "utm-builder" => [
+        'ru' => [
+            'intro' => 'Параметры UTM показывают Google Analytics, из какой кампании пришёл посетитель. Без таких меток трафик из писем и рекламы может попасть в общие категории вроде прямых или реферальных переходов, и оценить эффективность затрат труднее.',
+            'steps' => [
+                0 => 'Введите URL назначения.',
+                1 => 'В source впишите конкретный источник, например newsletter или instagram, а в medium — тип канала, например email или cpc.',
+                2 => 'Придумайте название кампании: именно оно появится в отчёте Analytics.',
+                3 => 'Скопируйте готовую ссылку и используйте её в кампании.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Зачем все значения писать строчными буквами?',
+                    'a' => 'В значениях UTM учитывается регистр. Например, Email и email могут отображаться как разные значения одного параметра в отчёте. Пишите строчными буквами по единому правилу, чтобы избежать лишних строк.',
+                ],
+                1 => [
+                    'q' => 'Чем source отличается от medium?',
+                    'a' => 'source — конкретный источник, например instagram. medium — тип канала, например social или cpc. Первое показывает, откуда пришёл человек, второе — по какому каналу.',
+                ],
+                2 => [
+                    'q' => 'Нужны ли метки UTM на внутренних ссылках?',
+                    'a' => 'Нет. В GA4 новые параметры кампании не перезапускают текущий сеанс и не заменяют его источник привлечения, но могут влиять на атрибуцию последующих событий. Оставьте метки UTM для ссылок, по которым посетители приходят на сайт.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'UTM parametrləri ziyarətçinin hansı kampaniyadan gəldiyini Google Analytics-ə bildirir. Onlar olmayanda e-poçt və reklam trafiki birbaşa və ya yönləndirmə kimi ümumi kateqoriyalara düşə bilər və hansı xərcin nəticə verdiyini anlamaq çətinləşir.',
+            'steps' => [
+                0 => 'Hədəf URL-i daxil edin.',
+                1 => 'source üçün newsletter və ya instagram kimi konkret mənbəni, medium üçün isə email və ya cpc kimi kanal növünü yazın.',
+                2 => 'Kampaniya adı seçin — Analytics hesabatında bu ad görünəcək.',
+                3 => 'Yaranan keçidi kopyalayın və həmin kampaniyada istifadə edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Bütün dəyərləri niyə kiçik hərflə yazmalıyam?',
+                    'a' => 'UTM dəyərləri hərf registrinə həssasdır. Məsələn, Email və email eyni hesabat ölçüsündə ayrı dəyərlər kimi görünə bilər. Sətirlərin bölünməməsi üçün ardıcıl olaraq kiçik hərflərdən istifadə edin.',
+                ],
+                1 => [
+                    'q' => 'source ilə medium arasında fərq nədir?',
+                    'a' => 'source instagram kimi konkret mənbədir. medium social və ya cpc kimi kanal növüdür. Biri haradan gəldiyini, digəri kanalın növünü bildirir.',
+                ],
+                2 => [
+                    'q' => 'Daxili keçidlərə UTM əlavə etməliyəmmi?',
+                    'a' => 'Xeyr. GA4-də sessiya zamanı yeni kampaniya parametrləri sessiyanı yenidən başlatmır və giriş mənbəyini dəyişmir, amma sonrakı hadisələrin atribusiyasına təsir edə bilər. UTM teqlərini sayta ziyarətçi gətirən keçidlər üçün saxlayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Les paramètres UTM indiquent à Google Analytics de quelle campagne vient un visiteur. Sans eux, le trafic des e-mails ou des annonces peut se retrouver dans des catégories générales comme le trafic direct ou référent, ce qui complique l’évaluation des dépenses.',
+            'steps' => [
+                0 => 'Saisissez l’URL de destination.',
+                1 => 'Renseignez dans source l’émetteur précis, comme newsletter ou instagram, puis dans medium le type de canal, comme email ou cpc.',
+                2 => 'Choisissez le nom de la campagne : c’est le libellé affiché dans votre rapport Analytics.',
+                3 => 'Copiez le lien généré et utilisez-le dans la campagne.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi tout écrire en minuscules ?',
+                    'a' => 'Les valeurs UTM sont sensibles à la casse. Email et email peuvent donc apparaître séparément dans une même dimension du rapport. Employez systématiquement les minuscules pour éviter des lignes séparées.',
+                ],
+                1 => [
+                    'q' => 'Quelle est la différence entre source et medium ?',
+                    'a' => 'source désigne l’émetteur précis, par exemple instagram. medium décrit le type de canal, comme social ou cpc. L’un indique l’origine, l’autre la nature du canal.',
+                ],
+                2 => [
+                    'q' => 'Faut-il ajouter des UTM aux liens internes ?',
+                    'a' => 'Non. Dans GA4, de nouveaux paramètres de campagne ne relancent pas la session et n’en remplacent pas la source d’acquisition, mais ils peuvent influer sur l’attribution des événements suivants. Réservez les UTM aux liens qui amènent les visiteurs sur votre site.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تخبر معاملات UTM أداة Google Analytics بالحملة التي جاء منها الزائر. ومن دونها قد تُجمع زيارات البريد والإعلانات في فئات عامة مثل الزيارات المباشرة أو الإحالات، فيصعب معرفة الإنفاق الذي حقّق نتيجةً.',
+            'steps' => [
+                0 => 'أدخل عنوان URL الوجهة.',
+                1 => 'ضع المُرسل المحدّد في source مثل newsletter أو instagram، ونوع القناة في medium مثل email أو cpc.',
+                2 => 'اختر اسم الحملة؛ هذا هو الاسم الذي سيظهر في تقرير Analytics.',
+                3 => 'انسخ الرابط الناتج واستخدمه في تلك الحملة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا أكتب كل القيم بأحرف صغيرة؟',
+                    'a' => 'تميّز قيم UTM بين الأحرف الكبيرة والصغيرة؛ قد تظهر Email وemail كقيمتين منفصلتين للبُعد نفسه في التقرير. استخدم الأحرف الصغيرة باستمرار لتفادي تشتّت الصفوف.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين source وmedium؟',
+                    'a' => 'يحدّد source المُرسل، مثل instagram. ويصف medium نوع القناة، مثل social أو cpc. الأول يجيب عن سؤال «من أين؟»، والثاني عن سؤال «عبر أي نوع من القنوات؟».',
+                ],
+                2 => [
+                    'q' => 'هل أضيف UTM إلى الروابط الداخلية؟',
+                    'a' => 'لا. لا تعيد معاملات الحملة الجديدة بدء الجلسة في GA4 ولا تستبدل مصدر اكتسابها، لكنها قد تؤثّر في إسناد الأحداث اللاحقة. احتفظ بوسوم UTM للروابط التي تجلب الزوّار إلى موقعك.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "پارامترهای UTM به گوگل آنالیتیکس می‌گویند بازدیدکننده دقیقاً از کدام کمپین آمده است. بدون آن‌ها همه‌ی ترافیک کمپین‌های ایمیلی و تبلیغاتی در دسته‌ی مبهم ارجاع مستقیم گم می‌شود و نمی‌فهمید کدام هزینه جواب داده.",
+            "intro" => 'پارامترهای UTM به گوگل آنالیتیکس می‌گویند بازدیدکننده از کدام کمپین وارد سایت شده است. بدون این برچسب‌ها، بازدیدهای ایمیل و تبلیغ ممکن است در دسته‌های کلی مثل مستقیم یا ارجاعی گزارش شوند و تشخیص اثربخشی هزینه‌ها سخت‌تر شود.',
             "steps" => [
                 "آدرس مقصد را وارد کنید.",
                 "منبع را نام سرویس بگذارید مثل newsletter یا instagram، و رسانه را نوع کانال مثل email یا cpc.",
@@ -794,13 +1618,13 @@ return [
                 "لینک ساخته‌شده را کپی و در همان کمپین استفاده کنید.",
             ],
             "faq" => [
-                ["q" => "چرا باید همه‌ی مقادیر را با حروف کوچک بنویسم؟", "a" => "چون گوگل آنالیتیکس به بزرگی و کوچکی حروف حساس است و Email و email دو کمپین جدا گزارش می‌شوند. یک قرارداد ثابت داشته باشید تا گزارش‌ها تکه‌تکه نشود."],
+                ["q" => "چرا باید همه‌ی مقادیر را با حروف کوچک بنویسم؟", "a" => 'مقادیر UTM به بزرگی و کوچکی حروف حساس‌اند. مثلاً Email و email ممکن است در یک بُعد گزارش به‌صورت دو مقدار مجزا ظاهر شوند. برای جلوگیری از پراکندگی ردیف‌ها، یکدست با حروف کوچک بنویسید.'],
                 ["q" => "تفاوت source و medium چیست؟", "a" => "source نام دقیق فرستنده است مثل instagram و medium نوع کانال است مثل social یا cpc. اولی می‌گوید از کجا و دومی می‌گوید از چه نوع کانالی."],
-                ["q" => "برای لینک‌های داخلی سایت هم UTM بگذارم؟", "a" => "خیر. UTM روی لینک داخلی، نشست کاربر را از نو شروع می‌کند و منبع اصلی ورود او را پاک می‌کند؛ این داده‌ی آنالیتیکس شما را خراب می‌کند."],
+                ["q" => "برای لینک‌های داخلی سایت هم UTM بگذارم؟", "a" => 'خیر. در GA4 دریافت پارامترهای تازهٔ کمپین در طول یک نشست، نشست را از نو آغاز نمی‌کند و منبع جذب آن را عوض نمی‌کند، اما می‌تواند انتساب رویدادهای بعدی را تغییر دهد. UTM را برای لینک‌هایی نگه دارید که بازدیدکننده از خارج سایت روی آن‌ها وارد می‌شود.'],
             ],
         ],
         "en" => [
-            "intro" => "UTM parameters tell Google Analytics exactly which campaign a visitor came from. Without them, email and ad traffic collapses into the vague direct or referral bucket and you cannot tell which spend actually worked.",
+            "intro" => 'UTM parameters tell Google Analytics which campaign brought a visitor to your site. Without these tags, email and ad traffic can end up in broad categories such as direct or referral, making it harder to tell which spending worked.',
             "steps" => [
                 "Enter the destination URL.",
                 "Set source to the specific sender such as newsletter or instagram, and medium to the channel type such as email or cpc.",
@@ -808,13 +1632,13 @@ return [
                 "Copy the generated link and use it in that campaign.",
             ],
             "faq" => [
-                ["q" => "Why should every value be lowercase?", "a" => "Google Analytics is case sensitive, so Email and email are reported as two different campaigns. Pick one convention and stick to it or your reports fragment."],
+                ["q" => "Why should every value be lowercase?", "a" => 'UTM values are case sensitive. For example, Email and email may appear as separate values for the same report dimension. Use a consistent lowercase convention to avoid split rows.'],
                 ["q" => "What is the difference between source and medium?", "a" => "Source is the specific sender, like instagram. Medium is the channel type, like social or cpc. One answers where from, the other answers what kind of channel."],
-                ["q" => "Should I add UTMs to internal links?", "a" => "No. A UTM on an internal link restarts the session and wipes the original acquisition source, corrupting your Analytics data."],
+                ["q" => "Should I add UTMs to internal links?", "a" => 'No. In GA4, new campaign parameters during a session do not restart it or replace its acquisition source, but they can affect attribution for subsequent events. Keep UTM tags on links that bring visitors into your site.'],
             ],
         ],
         "tr" => [
-            "intro" => "UTM parametreleri Google Analytics'e ziyaretçinin tam olarak hangi kampanyadan geldiğini söyler. Onlar olmadan e-posta ve reklam trafiği belirsiz doğrudan veya yönlendirme kovasına düşer ve hangi harcamanın işe yaradığını göremezsiniz.",
+            "intro" => 'UTM parametreleri, bir ziyaretçiyi sitenize hangi kampanyanın getirdiğini Google Analytics\'e bildirir. Bu etiketler olmadan e-posta ve reklam trafiği doğrudan veya yönlendirme gibi geniş kategorilere düşebilir; hangi harcamanın işe yaradığını anlamak zorlaşır.',
             "steps" => [
                 "Hedef adresi girin.",
                 "Kaynağı newsletter veya instagram gibi belirli gönderici, ortamı email veya cpc gibi kanal türü olarak ayarlayın.",
@@ -822,16 +1646,108 @@ return [
                 "Üretilen bağlantıyı kopyalayıp o kampanyada kullanın.",
             ],
             "faq" => [
-                ["q" => "Neden tüm değerler küçük harf olmalı?", "a" => "Google Analytics büyük-küçük harfe duyarlıdır, Email ve email iki ayrı kampanya olarak raporlanır. Bir kural seçip ona bağlı kalın yoksa raporlarınız parçalanır."],
+                ["q" => "Neden tüm değerler küçük harf olmalı?", "a" => 'UTM değerleri büyük/küçük harfe duyarlıdır. Örneğin Email ve email aynı rapor boyutunda ayrı değerler olarak görünebilir. Satırların bölünmemesi için tutarlı biçimde küçük harf kullanın.'],
                 ["q" => "source ile medium arasındaki fark nedir?", "a" => "source instagram gibi belirli göndericidir. medium ise social veya cpc gibi kanal türüdür. Biri nereden, diğeri ne tür kanaldan sorusunu yanıtlar."],
-                ["q" => "İç bağlantılara UTM eklemeli miyim?", "a" => "Hayır. İç bağlantıdaki UTM oturumu yeniden başlatır ve özgün edinme kaynağını siler, Analytics verinizi bozar."],
+                ["q" => "İç bağlantılara UTM eklemeli miyim?", "a" => 'Hayır. GA4\'te bir oturum sırasında yeni kampanya parametreleri oturumu yeniden başlatmaz ve edinme kaynağını değiştirmez, ancak sonraki etkinliklerin ilişkilendirmesini etkileyebilir. UTM etiketlerini siteye ziyaretçi getiren bağlantılarda kullanın.'],
             ],
         ],
     ],
 
     "html-entities" => [
+        'ru' => [
+            'intro' => 'HTML воспринимает символы вроде знаков меньше, больше и амперсанда как синтаксис разметки. HTML-сущности позволяют показать их текстом. В приложениях кодируйте вывод с учётом контекста, чтобы недоверенный текст не стал исполняемой разметкой.',
+            'steps' => [
+                0 => 'Введите текст или фрагмент HTML.',
+                1 => 'Нажмите «Кодировать», чтобы преобразовать специальные символы в HTML-сущности.',
+                2 => 'Нажмите «Декодировать», чтобы вернуть сущностям вид обычных символов.',
+                3 => 'Вставьте результат в шаблон или документ.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Какие символы нужно обязательно преобразовывать?',
+                    'a' => 'В тексте HTML экранируйте амперсанды и угловые скобки. Для текстовых атрибутов в кавычках используйте экранирование атрибутов в вашем фреймворке, включая используемый тип кавычек. Для JavaScript, CSS и URL нужны отдельные меры защиты.',
+                ],
+                1 => [
+                    'q' => 'Заменяет ли это очистку на сервере?',
+                    'a' => 'Нет. Инструмент нужен для ручного преобразования и проверки. В приложении экранируйте недоверенный текст при выводе с учётом контекста. Обычный экранированный вывод Blade помогает с текстом HTML, но не подходит для произвольного JavaScript, CSS или URL.',
+                ],
+                2 => [
+                    'q' => 'Нужно ли кодировать нелатинские символы?',
+                    'a' => 'Нет. При кодировке UTF-8 они отображаются напрямую, а преобразование в HTML-сущности лишь увеличивает размер файла.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'HTML kiçikdir, böyükdür və ampersand kimi simvolları işarələmə sintaksisi sayır. HTML etiket varlıqları onları mətn kimi göstərməyə imkan verir. Tətbiqdə etibarsız mətnin icra olunan işarələməyə çevrilməməsi üçün çıxışı kontekstə uyğun kodlaşdırın.',
+            'steps' => [
+                0 => 'Mətni və ya HTML fraqmentini daxil edin.',
+                1 => 'Xüsusi simvolları HTML varlıqlarına çevirmək üçün «Kodlaşdır» düyməsinə basın.',
+                2 => 'Varlıqları adi simvollara çevirmək üçün «Kodu aç» seçin.',
+                3 => 'Nəticəni şablon və ya sənədinizə yerləşdirin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Hansı simvollar mütləq çevrilməlidir?',
+                    'a' => 'HTML mətnində ampersandları və bucaqlı mötərizələri kodlaşdırın. Dırnaq içindəki mətn atributları üçün çərçivənizin atribut kodlandırmasını, o cümlədən ayırıcı dırnaq növünü tətbiq edin. JavaScript, CSS və URL ayrıca qoruma tələb edir.',
+                ],
+                1 => [
+                    'q' => 'Bu üsul serverdə təmizləməni əvəz edirmi?',
+                    'a' => 'Xeyr. Alət əl ilə çevirmə və yoxlama üçündür. Tətbiqdə etibarsız mətni çıxış anında kontekstə uyğun kodlaşdırın. Blade-in standart kodlaşdırılmış çıxışı HTML mətninə kömək edir, ixtiyari JavaScript, CSS və ya URL üçün kifayət deyil.',
+                ],
+                2 => [
+                    'q' => 'Qeyri-latın simvolları kodlaşdırılmalıdırmı?',
+                    'a' => 'Xeyr. UTF-8 kodlaşdırmasında birbaşa görünürlər; onları çevirmək faylı sadəcə böyüdür.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'HTML interprète des caractères comme les chevrons et l’esperluette comme de la syntaxe. Les entités permettent de les afficher en texte. Dans une application, encodez la sortie selon son contexte pour empêcher qu’un texte non fiable soit interprété comme du balisage exécutable.',
+            'steps' => [
+                0 => 'Saisissez votre texte ou un extrait HTML.',
+                1 => 'Cliquez sur « Encoder » pour convertir les caractères spéciaux en entités.',
+                2 => 'Choisissez « Décoder » pour reconvertir les entités en caractères ordinaires.',
+                3 => 'Insérez le résultat dans votre modèle ou votre document.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quels caractères faut-il convertir ?',
+                    'a' => 'Échappez les esperluettes et les chevrons dans le texte HTML. Pour les attributs textuels entre guillemets, utilisez l’échappement d’attribut de votre framework, y compris pour les guillemets employés. JavaScript, CSS et les URL exigent leurs propres protections.',
+                ],
+                1 => [
+                    'q' => 'Cela remplace-t-il l’assainissement côté serveur ?',
+                    'a' => 'Non. L’outil sert à convertir et examiner manuellement. Dans une application, échappez le texte non fiable à l’affichage selon son contexte. L’affichage échappé standard de Blade aide pour le texte HTML, pas pour du JavaScript, du CSS ou des URL arbitraires.',
+                ],
+                2 => [
+                    'q' => 'Faut-il encoder les caractères non latins ?',
+                    'a' => 'Non. En UTF-8, ils s’affichent directement ; les convertir ne fait qu’alourdir le fichier.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يتعامل HTML مع محارف مثل علامتي أصغر من وأكبر من وعلامة العطف كجزء من صياغة الترميز. تُتيح كيانات HTML عرضها كنص. وفي التطبيقات، رمّز المخرجات بما يناسب سياقها حتى لا يُفسَّر النص غير الموثوق كترميز قابل للتنفيذ.',
+            'steps' => [
+                0 => 'أدخل نصّك أو مقطع HTML.',
+                1 => 'اضغط «ترميز» لتحويل المحارف الخاصة إلى كيانات.',
+                2 => 'اختر «فك الترميز» لتحويل الكيانات إلى محارف عادية مجددًا.',
+                3 => 'أدرج الناتج في القالب أو المستند.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'أيّ محارف يجب تحويلها دائمًا؟',
+                    'a' => 'رمّز علامات العطف والأقواس الزاويّة في نص HTML. وللسمات النصية المحاطة باقتباس، استخدم ترميز السمات الذي يوفّره إطار العمل، بما يشمل نوع الاقتباس المحيط بالقيمة. وتتطلّب JavaScript وCSS وعناوين URL وسائل حماية خاصة بها.',
+                ],
+                1 => [
+                    'q' => 'هل تغني هذه الأداة عن تنقية المحتوى على الخادم؟',
+                    'a' => 'لا. تصلح الأداة للتحويل والفحص اليدويين. وفي التطبيقات، رمّز النصوص غير الموثوقة عند الإخراج بحسب السياق. يفيد الإخراج المرمّز القياسي في Blade مع نص HTML، لا مع JavaScript أو CSS أو عناوين URL عشوائية.',
+                ],
+                2 => [
+                    'q' => 'هل يجب ترميز المحارف غير اللاتينية؟',
+                    'a' => 'لا. تُعرض المحارف مباشرةً مع ترميز UTF-8، ولن يؤدّي تحويلها إلا إلى زيادة حجم الملف.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "اگر بخواهید نویسه‌هایی مثل کوچک‌تر، بزرگ‌تر یا و را داخل HTML نمایش دهید، باید به شکل موجودیت بنویسیدشان وگرنه مرورگر آن‌ها را بخشی از تگ می‌فهمد. همین تبدیل در سمت سرور، خط دفاعی اصلی در برابر حملات تزریق اسکریپت است.",
+            "intro" => 'HTML نویسه‌هایی مثل کوچک‌تر، بزرگ‌تر و آمپرسند را بخشی از نحو نشانه‌گذاری می‌داند. با موجودیت‌های HTML می‌توانید آن‌ها را به‌صورت متن نمایش دهید. در برنامه، خروجی را متناسب با محل درج کدگذاری کنید تا متن نامطمئن به‌عنوان نشانه‌گذاری قابل اجرا تفسیر نشود.',
             "steps" => [
                 "متن یا قطعه‌کد HTML خود را وارد کنید.",
                 "کدگذاری را بزنید تا نویسه‌های ویژه به موجودیت تبدیل شوند.",
@@ -839,13 +1755,13 @@ return [
                 "خروجی را در قالب یا مستند خود بگذارید.",
             ],
             "faq" => [
-                ["q" => "کدام نویسه‌ها حتماً باید تبدیل شوند؟", "a" => "علامت و، کوچک‌تر، بزرگ‌تر، و در مقادیر صفت‌ها هر دو نوع گیومه. اگر ورودی کاربر را بدون این تبدیل چاپ کنید، سایت در برابر XSS آسیب‌پذیر می‌شود."],
-                ["q" => "این کار جای پاک‌سازی سمت سرور را می‌گیرد؟", "a" => "خیر. این ابزار برای کار دستی و بررسی است. در برنامه‌ی واقعی باید هنگام چاپ خروجی، کدگذاری را در خود قالب انجام دهید — همان کاری که مثلاً Blade به صورت پیش‌فرض می‌کند."],
+                ["q" => "کدام نویسه‌ها حتماً باید تبدیل شوند؟", "a" => 'در متن HTML آمپرسند و براکت‌های زاویه‌دار را کدگذاری کنید. برای ویژگی متنی داخل نقل‌قول، از کدگذاری ویژگی در چارچوب برنامه استفاده کنید تا نوع نقل‌قولِ جداکننده هم ایمن شود. JavaScript، CSS و URL به محافظت متناسب با خودشان نیاز دارند.'],
+                ["q" => "این کار جای پاک‌سازی سمت سرور را می‌گیرد؟", "a" => 'خیر. این ابزار برای تبدیل و بررسی دستی است. در برنامه، متن نامطمئن را هنگام خروجی متناسب با محل درج کدگذاری کنید. خروجیِ escape‌شدهٔ معمول Blade برای متن HTML کمک می‌کند، نه برای JavaScript، CSS یا URL دلخواه.'],
                 ["q" => "نویسه‌های فارسی هم باید تبدیل شوند؟", "a" => "نیازی نیست. با کدگذاری UTF-8 حروف فارسی مستقیم نمایش داده می‌شوند و تبدیلشان فقط حجم فایل را زیاد می‌کند."],
             ],
         ],
         "en" => [
-            "intro" => "To display characters like less-than, greater-than or ampersand inside HTML you must write them as entities, otherwise the browser reads them as part of a tag. The same conversion, applied server-side, is the primary defence against script injection.",
+            "intro" => 'HTML treats characters like less-than, greater-than and ampersand as markup syntax. Entities let you display them as text. In applications, use context-appropriate output encoding so untrusted text is not interpreted as executable markup.',
             "steps" => [
                 "Enter your text or HTML snippet.",
                 "Press encode to convert special characters into entities.",
@@ -853,13 +1769,13 @@ return [
                 "Drop the output into your template or document.",
             ],
             "faq" => [
-                ["q" => "Which characters must always be converted?", "a" => "Ampersand, less-than, greater-than, and both quote types inside attribute values. Printing user input without this conversion leaves you open to XSS."],
-                ["q" => "Does this replace server-side sanitisation?", "a" => "No. This tool is for manual work and inspection. In a real application, encoding must happen at output time in the template layer — which Blade, for example, does by default."],
+                ["q" => "Which characters must always be converted?", "a" => 'Escape ampersands and angle brackets in HTML text. For quoted text attributes use your framework\'s attribute escaping, including the surrounding quote type. JavaScript, CSS and URLs require their own protections.'],
+                ["q" => "Does this replace server-side sanitisation?", "a" => 'No. Use this tool for manual conversion and inspection. In an application, escape untrusted text at output according to its context. Blade\'s standard escaped output helps with HTML text, not arbitrary JavaScript, CSS or URLs.'],
                 ["q" => "Should non-Latin characters be encoded?", "a" => "There is no need. With UTF-8 encoding they display directly, and converting them only inflates file size."],
             ],
         ],
         "tr" => [
-            "intro" => "HTML içinde küçüktür, büyüktür veya ve işareti gibi karakterleri göstermek için bunları varlık olarak yazmalısınız, yoksa tarayıcı onları etiketin parçası sanır. Aynı dönüşüm sunucu tarafında uygulandığında betik enjeksiyonuna karşı birincil savunmadır.",
+            "intro" => 'HTML küçüktür, büyüktür ve ve işareti gibi karakterleri işaretleme sözdizimi sayar. Varlıklar bunları metin olarak göstermenizi sağlar. Uygulamalarda güvenilmeyen metnin çalıştırılabilir işaretleme sayılmaması için bağlama uygun çıktı kodlaması kullanın.',
             "steps" => [
                 "Metninizi veya HTML parçanızı girin.",
                 "Özel karakterleri varlıklara çevirmek için kodla düğmesine basın.",
@@ -867,8 +1783,8 @@ return [
                 "Çıktıyı şablonunuza veya belgenize yerleştirin.",
             ],
             "faq" => [
-                ["q" => "Hangi karakterler mutlaka dönüştürülmeli?", "a" => "Ve işareti, küçüktür, büyüktür ve öznitelik değerlerindeki her iki tırnak türü. Kullanıcı girdisini bu dönüşüm olmadan yazdırmak sizi XSS'e açık bırakır."],
-                ["q" => "Bu sunucu tarafı temizlemenin yerini tutar mı?", "a" => "Hayır. Bu araç elle çalışma ve inceleme içindir. Gerçek uygulamada kodlama çıktı anında şablon katmanında yapılmalıdır — örneğin Blade bunu varsayılan olarak yapar."],
+                ["q" => "Hangi karakterler mutlaka dönüştürülmeli?", "a" => 'HTML metnindeki ve işaretlerini ve açılı ayraçları kaçışlayın. Tırnaklı metin öznitelikleri için çerçevenizin öznitelik kaçışlamasını kullanın; kullanılan tırnak türü de korunmalıdır. JavaScript, CSS ve URL için ayrı korumalar gerekir.'],
+                ["q" => "Bu sunucu tarafı temizlemenin yerini tutar mı?", "a" => 'Hayır. Bu araç elle dönüşüm ve inceleme içindir. Uygulamada güvenilmeyen metni çıkış anında kullanıldığı bağlama göre kaçışlayın. Blade\'in standart kaçışlı çıktısı HTML metnine yardımcı olur; rastgele JavaScript, CSS veya URL için yeterli değildir.'],
                 ["q" => "Latin dışı karakterler kodlanmalı mı?", "a" => "Gerek yok. UTF-8 kodlamayla doğrudan görüntülenirler ve dönüştürmek yalnızca dosya boyutunu şişirir."],
             ],
         ],

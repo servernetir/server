@@ -95,7 +95,11 @@ foreach ($toolCards as $name => $card) {
 // These content entries follow the same literal structure read by the actual
 // controller. Do not let PHP parse or shape mismatches fall back silently.
 $toolGuides = require $website.'/resources/content/webtools-seo.php';
-foreach (['json-formatter', 'base64', 'url-encoder', 'css-formatter'] as $slug) {
+foreach ([
+    'json-formatter', 'base64', 'url-encoder', 'css-formatter',
+    'jwt-decoder', 'case-converter', 'text-counter', 'slug-generator', 'lorem-ipsum',
+    'meta-tag-generator', 'robots-generator', 'htaccess-redirect', 'utm-builder', 'html-entities',
+] as $slug) {
     $guide = $toolGuides[$slug] ?? [];
     expectSame(true, isset($guide['en']['intro'], $guide['en']['steps'], $guide['en']['faq']), "$slug reference guide must have the complete structure");
     foreach (TARGET_LOCALES as $locale) {

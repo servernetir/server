@@ -548,7 +548,8 @@ return [
 
     'wt_jwt_invalid' => 'Bu geçerli bir JWT token değil.',
     'wt_jwt_alg' => 'Algoritma', 'wt_jwt_issued' => 'Verilme zamanı', 'wt_jwt_expires' => 'Son kullanma',
-    'wt_jwt_valid' => 'hâlâ geçerli', 'wt_jwt_expired' => 'süresi dolmuş', 'wt_jwt_noexp' => 'son kullanma yok',
+    'wt_jwt_valid' => 'süresi henüz dolmadı', 'wt_jwt_expired' => 'süresi dolmuş', 'wt_jwt_noexp' => 'son kullanma yok',
+    'wt_jwt_header' => 'Başlık', 'wt_jwt_payload' => 'Yük',
     'wt_jwt_subject' => 'Konu (sub)',
     'wt_li_lang' => 'Dil', 'wt_li_fa' => 'Farsça', 'wt_li_latin' => 'Latince',
     'wt_li_kind' => 'Birim', 'wt_li_sentences' => 'Cümle',

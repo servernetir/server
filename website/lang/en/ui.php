@@ -548,7 +548,8 @@ return [
 
     'wt_jwt_invalid' => 'That is not a valid JWT token.',
     'wt_jwt_alg' => 'Algorithm', 'wt_jwt_issued' => 'Issued at', 'wt_jwt_expires' => 'Expires',
-    'wt_jwt_valid' => 'still valid', 'wt_jwt_expired' => 'expired', 'wt_jwt_noexp' => 'no expiry set',
+    'wt_jwt_valid' => 'not expired', 'wt_jwt_expired' => 'expired', 'wt_jwt_noexp' => 'no expiry set',
+    'wt_jwt_header' => 'Header', 'wt_jwt_payload' => 'Payload',
     'wt_jwt_subject' => 'Subject (sub)',
     'wt_li_lang' => 'Language', 'wt_li_fa' => 'Persian', 'wt_li_latin' => 'Latin',
     'wt_li_kind' => 'Unit', 'wt_li_sentences' => 'Sentences',

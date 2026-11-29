@@ -10,11 +10,11 @@
 <div id="w-res" hidden>
   <div class="wt-io" style="margin-top:16px">
     <div class="wt-pane">
-      <label>Header</label>
+      <label>{{ __('ui.wt_jwt_header') }}</label>
       <textarea id="w-head" class="wt-ta" rows="7" readonly dir="ltr"></textarea>
     </div>
     <div class="wt-pane">
-      <label>Payload</label>
+      <label>{{ __('ui.wt_jwt_payload') }}</label>
       <textarea id="w-pay" class="wt-ta" rows="7" readonly dir="ltr"></textarea>
     </div>
   </div>
@@ -29,7 +29,7 @@
     alg:     @json(__('ui.wt_jwt_alg')),
     issued:  @json(__('ui.wt_jwt_issued')),
     expires: @json(__('ui.wt_jwt_expires')),
-    valid:   @json(__('ui.wt_jwt_valid')),
+    notExpired: @json(__('ui.wt_jwt_valid')),
     expired: @json(__('ui.wt_jwt_expired')),
     noexp:   @json(__('ui.wt_jwt_noexp')),
     subject: @json(__('ui.wt_jwt_subject')),
@@ -72,13 +72,22 @@
 
     if (pay.exp) {
       const left = pay.exp - Math.floor(Date.now() / 1000);
-      rows.push([L.expires, fmt(pay.exp) + ' — ' + (left > 0 ? L.valid : L.expired)]);
+      rows.push([L.expires, fmt(pay.exp) + ' — ' + (left > 0 ? L.notExpired : L.expired)]);
     } else {
       rows.push([L.expires, L.noexp]);
     }
 
-    $('w-claims').innerHTML = rows.map(r =>
-      '<div class="wt-out-row"><span>' + r[0] + '</span><b dir="ltr">' + r[1] + '</b></div>').join('');
+    $('w-claims').replaceChildren(...rows.map(([label, value]) => {
+      const row = document.createElement('div');
+      row.className = 'wt-out-row';
+      const name = document.createElement('span');
+      name.textContent = label;
+      const detail = document.createElement('b');
+      detail.dir = 'ltr';
+      detail.textContent = String(value);
+      row.append(name, detail);
+      return row;
+    }));
 
     res.hidden = false;
     msg.textContent = ''; msg.className = 'wt-status';
