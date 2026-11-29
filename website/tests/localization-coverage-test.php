@@ -105,6 +105,7 @@ foreach ([
     'image-cropper', 'image-color-picker',
     'css-minifier', 'css-triangle', 'cubic-bezier', 'html-formatter',
     'html-minifier', 'whitespace-remover', 'json-tree',
+    'image-compressor', 'image-filters', 'image-palette', 'image-to-base64',
 ] as $slug) {
     $guide = $toolGuides[$slug] ?? [];
     expectSame(true, isset($guide['en']['intro'], $guide['en']['steps'], $guide['en']['faq']), "$slug reference guide must have the complete structure");

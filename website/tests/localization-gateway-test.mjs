@@ -122,6 +122,7 @@ for (const slug of [
     'image-cropper', 'image-color-picker',
     'css-minifier', 'css-triangle', 'cubic-bezier', 'html-formatter',
     'html-minifier', 'whitespace-remover', 'json-tree',
+    'image-compressor', 'image-filters', 'image-palette', 'image-to-base64',
 ]) {
     assert(guideTargets.every(locale => guideCatalog.get(slug)?.has(locale)), 'Missing staged guide: ' + slug);
 }

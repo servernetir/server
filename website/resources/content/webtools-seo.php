@@ -4658,8 +4658,120 @@ return [
     ],
 
     'image-compressor' => [
+        'ru' => [
+            'intro' => 'Перекодируйте изображение в JPEG или, если браузер поддерживает экспорт, в WebP. Настройте качество, при необходимости уменьшите размеры и сравните результат перед скачиванием. Изображение обрабатывается в вашем браузере.',
+            'steps' => [
+                0 => 'Перетащите изображение в область загрузки или нажмите на неё, чтобы выбрать файл.',
+                1 => 'Выберите JPEG или WebP и настройте ползунок качества.',
+                2 => 'При необходимости ограничьте длину большей стороны, чтобы уменьшить изображение.',
+                3 => 'Посмотрите процент экономии и сравните исходник с результатом рядом.',
+                4 => 'Скачайте сжатый файл.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Какое качество выбрать для сайта?',
+                    'a' => 'Для веб-фото начните со значений от 70 до 80. Сравните детализацию и размер своего файла: подходящее значение зависит от снимка, формата и кодировщика.',
+                ],
+                1 => [
+                    'q' => 'Вернёт ли повторное сжатие JPEG качество?',
+                    'a' => 'Нет. Перекодирование JPEG не возвращает потерянные детали и может добавить новые потери. Берите лучший доступный оригинал, а не пережимайте предыдущий результат снова и снова.',
+                ],
+                2 => [
+                    'q' => 'Что выбрать: WebP или JPEG?',
+                    'a' => 'WebP поддерживает прозрачность, если браузер умеет его экспортировать. JPEG прозрачность не хранит: при экспорте в JPEG инструмент заливает прозрачные области белым. Сравните фактические файлы по размеру и виду.',
+                ],
+                3 => [
+                    'q' => 'Почему результат иногда крупнее оригинала?',
+                    'a' => 'Если изображение уже хорошо сжато и оптимизировано, перекодирование может увеличить файл. Инструмент сообщит об этом; снизьте качество или оставьте оригинал.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Şəkli JPEG və ya brauzeriniz ixracı dəstəkləyirsə WebP formatında yenidən kodlayın. Keyfiyyəti seçin, lazımdırsa ölçüləri kiçildin və endirməzdən əvvəl nəticəni müqayisə edin. Şəkil brauzerinizdə emal olunur.',
+            'steps' => [
+                0 => 'Şəkli sahəyə sürükləyin və ya fayl seçmək üçün sahəyə klikləyin.',
+                1 => 'JPEG və ya WebP çıxışını seçin və keyfiyyət sürgüsünü tənzimləyin.',
+                2 => 'Ölçüləri də azaltmaq istəyirsinizsə, ən uzun tərəfin həddini aktiv edin.',
+                3 => 'Qənaət faizinə baxın və ilkin şəkli sıxılmış şəkillə yan-yana müqayisə edin.',
+                4 => 'Sıxılmış faylı endirin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Veb üçün hansı keyfiyyəti seçmək lazımdır?',
+                    'a' => 'Veb fotosu üçün ilkin olaraq 70 ilə 80 arasında keyfiyyət seçin. Öz şəklinizin detalları və fayl ölçüsünü müqayisə edin; uyğun dəyər şəkildən, formatdan və kodlayıcıdan asılıdır.',
+                ],
+                1 => [
+                    'q' => 'JPEG-i yenidən sıxmaq keyfiyyəti geri qaytarırmı?',
+                    'a' => 'Xeyr. JPEG-i yenidən kodlamaq itirilən detalları bərpa etmir və əlavə itki yarada bilər. Son ixracı dəfələrlə sıxmaq əvəzinə əlinizdəki ən yaxşı mənbədən istifadə edin.',
+                ],
+                2 => [
+                    'q' => 'WebP, yoxsa JPEG?',
+                    'a' => 'Brauzer WebP ixrac edə bilirsə, bu format şəffaflığı dəstəkləyir. JPEG dəstəkləmir; JPEG ixracında alət şəffaf yerləri ağ rənglə doldurur. Alınan faylları ölçü və görünüşünə görə müqayisə edin.',
+                ],
+                3 => [
+                    'q' => 'Çıxış niyə bəzən ilkin fayldan böyük olur?',
+                    'a' => 'Şəkil artıq yaxşı sıxılıb optimallaşdırılıbsa, yenidən kodlaşdırma faylı böyüdə bilər. Alət bunu bildirir; keyfiyyəti azaldın və ya ilkin faylı saxlayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Réencodez une image en JPEG ou, si votre navigateur permet son export, en WebP. Réglez la qualité, réduisez au besoin les dimensions et comparez avant de télécharger. L’image sélectionnée est traitée dans votre navigateur.',
+            'steps' => [
+                0 => 'Déposez une image dans la zone ou cliquez dessus pour choisir un fichier.',
+                1 => 'Choisissez JPEG ou WebP et ajustez le curseur de qualité.',
+                2 => 'Activez au besoin la limite du côté le plus long pour réduire aussi les dimensions.',
+                3 => 'Lisez le pourcentage économisé et comparez l’original et la version compressée côte à côte.',
+                4 => 'Téléchargez le fichier compressé.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quelle qualité choisir pour le Web ?',
+                    'a' => 'Pour une photo Web, essayez une qualité de 70 à 80 comme point de départ. Comparez les détails et la taille de votre propre photo ; le bon réglage dépend de l’image, du format et de l’encodeur.',
+                ],
+                1 => [
+                    'q' => 'Recompresser un JPEG restaure-t-il sa qualité ?',
+                    'a' => 'Non. Réencoder un JPEG ne restaure pas les détails perdus et peut en faire perdre d’autres. Repartez de la meilleure source disponible au lieu de recompresser plusieurs fois le dernier export.',
+                ],
+                2 => [
+                    'q' => 'WebP ou JPEG : que choisir ?',
+                    'a' => 'WebP conserve la transparence si le navigateur sait l’exporter. JPEG ne la prend pas en charge : l’outil remplit en blanc les zones transparentes à l’export JPEG. Comparez la taille et l’apparence des fichiers obtenus.',
+                ],
+                3 => [
+                    'q' => 'Pourquoi le résultat est-il parfois plus volumineux que l’original ?',
+                    'a' => 'Si l’image est déjà bien compressée et optimisée, un réencodage peut l’alourdir. L’outil vous prévient ; baissez la qualité ou conservez l’original.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'أعِد ترميز الصورة بصيغة JPEG، أو بصيغة WebP إذا كان متصفّحك يدعم تصديرها. اضبط الجودة وقلّل الأبعاد عند الحاجة وقارن الناتج قبل التنزيل. تعالج الأداة الصورة المحدّدة داخل متصفّحك.',
+            'steps' => [
+                0 => 'أسقط صورة في المربّع أو انقر عليه لاختيار ملف.',
+                1 => 'اختر إخراج JPEG أو WebP واضبط منزلق الجودة.',
+                2 => 'فعّل اختياريًا حدّ الضلع الأطول لتقليل أبعاد الصورة أيضًا.',
+                3 => 'اطّلع على نسبة التوفير وقارن الأصل والنسخة المضغوطة جنبًا إلى جنب.',
+                4 => 'نزّل الملف المضغوط.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما الجودة المناسبة للويب؟',
+                    'a' => 'جرّب جودةً بين 70 و80 كنقطة بداية لصورة ويب. قارن التفاصيل وحجم صورتك نفسها؛ فالقيمة المناسبة تعتمد على الصورة والصيغة والمرمّز.',
+                ],
+                1 => [
+                    'q' => 'هل يعيد ضغط JPEG جودته؟',
+                    'a' => 'لا. لا يعيد ترميز JPEG التفاصيل المفقودة وقد يسبّب فقدانًا إضافيًا. استخدم أفضل مصدر متاح بدل إعادة ضغط آخر ملف مُصدَّر مرارًا.',
+                ],
+                2 => [
+                    'q' => 'أيهما أختار، WebP أم JPEG؟',
+                    'a' => 'يدعم WebP الشفافية عندما يتمكّن المتصفّح من تصديره. لا يدعمها JPEG؛ لذا تملأ الأداة المناطق الشفّافة بالأبيض عند تصدير JPEG. قارن حجم الملفات الناتجة ومظهرها.',
+                ],
+                3 => [
+                    'q' => 'لماذا يكون الناتج أحيانًا أكبر من الملف الأصلي؟',
+                    'a' => 'إذا كانت الصورة مضغوطة ومحسّنة مسبقًا، فقد يزيد حجمها عند إعادة الترميز. تنبّهك الأداة عند حدوث ذلك؛ قلّل الجودة أو احتفظ بالأصل.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'یک عکس ذخیره‌شده با کیفیت ۱۰۰ درصد تقریباً هیچ صرفه‌ای در حجم ندارد، در حالی که تفاوت دیداری‌اش با کیفیت ۸۰ برای چشم عادی محسوس نیست؛ به همین دلیل بیشتر حجم یک تصویر را می‌توان بدون افت واقعی کیفیت حذف کرد. این ابزار عکس را در همان مرورگر شما دوباره با فرمت JPEG یا WebP کدگذاری می‌کند و هیچ فایلی به سرور فرستاده نمی‌شود.',
+            'intro' => 'تصویر را به JPEG یا در صورت پشتیبانی خروجی مرورگر به WebP تبدیل کنید. کیفیت را تنظیم کنید، در صورت نیاز ابعاد را کوچک کنید و پیش از دانلود مقایسه کنید. ابزار تصویر انتخابی را در مرورگر پردازش می‌کند.',
             'steps' => [
                 'تصویر را روی کادر بکشید و رها کنید، یا برای انتخاب فایل روی آن کلیک کنید.',
                 'فرمت خروجی را JPEG یا WebP انتخاب و کیفیت را با لغزنده تنظیم کنید.',
@@ -4668,14 +4780,14 @@ return [
                 'فایل فشرده‌شده را دانلود کنید.',
             ],
             'faq' => [
-                ['q' => 'کیفیت مناسب برای وب چقدر است؟', 'a' => 'برای عکس‌های معمولی وب، کیفیت بین ۷۰ تا ۸۰ تعادل خوبی بین حجم و ظاهر است. بالای ۹۰ حجم به‌سرعت زیاد می‌شود بدون آنکه تفاوت دیداری قابل‌توجهی بدهد.'],
-                ['q' => 'آیا فشرده‌سازی دوباره‌ی یک JPEG کیفیت را برمی‌گرداند؟', 'a' => 'خیر. JPEG فشرده‌سازی «با اتلاف» است؛ هر بار ذخیره‌ی مجدد اطلاعات بیشتری را حذف می‌کند و راه بازگشتی ندارد. همیشه از فایل اصلی و باکیفیت شروع کنید.'],
-                ['q' => 'WebP بهتر است یا JPEG؟', 'a' => 'در کیفیت یکسان، WebP معمولاً حدود ۲۵ تا ۳۵ درصد کوچک‌تر از JPEG است و شفافیت را هم نگه می‌دارد؛ اما توجه کنید که هنگام تبدیل یک PNG شفاف به JPEG، پس‌زمینه سفید می‌شود.'],
+                ['q' => 'کیفیت مناسب برای وب چقدر است؟', 'a' => 'برای عکس وب، کیفیت 70 تا 80 را به‌عنوان نقطهٔ شروع امتحان کنید. جزئیات و حجم عکس خودتان را مقایسه کنید؛ مقدار مناسب به تصویر، قالب و رمزگذار بستگی دارد.'],
+                ['q' => 'آیا فشرده‌سازی دوباره‌ی یک JPEG کیفیت را برمی‌گرداند؟', 'a' => 'نه. رمزگذاری دوبارهٔ JPEG جزئیات ازدست‌رفته را برنمی‌گرداند و ممکن است افت بیشتری اضافه کند. از بهترین فایل مبدأ استفاده کنید و خروجی قبلی را پی‌درپی فشرده نکنید.'],
+                ['q' => 'WebP بهتر است یا JPEG؟', 'a' => 'اگر مرورگر خروجی WebP بدهد، این قالب شفافیت را پشتیبانی می‌کند. JPEG شفافیت ندارد؛ ابزار هنگام خروجی JPEG بخش‌های شفاف را سفید می‌کند. اندازه و ظاهر فایل‌های واقعی را مقایسه کنید.'],
                 ['q' => 'چرا خروجی من گاهی بزرگ‌تر از فایل اصلی شد؟', 'a' => 'اگر تصویر از قبل فشرده و بهینه باشد، کدگذاری دوباره می‌تواند حجم را بیشتر کند. در این حالت ابزار هشدار می‌دهد؛ کیفیت را پایین بیاورید یا همان فایل اصلی را نگه دارید.'],
             ],
         ],
         'en' => [
-            'intro' => "A JPEG saved at quality 100 is barely smaller than uncompressed, yet at quality 80 the difference is usually invisible to the eye — so most of an image's weight can be removed with no real loss. This tool re-encodes your picture to JPEG or WebP inside the browser; the file is never sent to a server.",
+            'intro' => 'Re-encode an image as JPEG or, if your browser supports export, WebP. Adjust quality, optionally shrink the dimensions and compare the result before downloading. The tool processes the selected image in your browser.',
             'steps' => [
                 'Drop an image onto the box, or click it to choose a file.',
                 'Pick JPEG or WebP output and set the quality slider.',
@@ -4684,14 +4796,14 @@ return [
                 'Download the compressed file.',
             ],
             'faq' => [
-                ['q' => 'What quality should I use for the web?', 'a' => 'For typical web photos, quality 70 to 80 is a good balance of size and appearance. Above 90 the file grows quickly with little visible gain.'],
-                ['q' => 'Does re-compressing a JPEG restore quality?', 'a' => 'No. JPEG is lossy: every re-save discards more detail and there is no way back. Always start from the original, high-quality file.'],
-                ['q' => 'WebP or JPEG?', 'a' => 'At the same quality WebP is usually 25 to 35 percent smaller than JPEG and keeps transparency — but note that converting a transparent PNG to JPEG fills the background with white.'],
+                ['q' => 'What quality should I use for the web?', 'a' => 'For a web photo, try quality 70 to 80 as a starting point. Compare detail and file size on your own photo; the useful setting depends on the image, format and encoder.'],
+                ['q' => 'Does re-compressing a JPEG restore quality?', 'a' => 'No. Re-encoding a JPEG cannot restore lost detail and can introduce more loss. Use the best available source instead of repeatedly compressing the last export.'],
+                ['q' => 'WebP or JPEG?', 'a' => 'WebP supports transparency when the browser can export it. JPEG does not; this tool fills transparent areas with white when exporting JPEG. Compare the actual files for size and appearance.'],
                 ['q' => 'Why was my output sometimes larger than the original?', 'a' => 'If the image is already compressed and optimised, re-encoding can increase its size. The tool warns you when this happens; lower the quality or keep the original.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Kalite 100 ile kaydedilen bir JPEG, sıkıştırılmamış halinden neredeyse hiç küçük değildir; oysa kalite 80 seviyesinde fark çoğu zaman gözle görülmez, yani bir görselin boyutunun büyük kısmı gerçek bir kayıp olmadan atılabilir. Bu araç resmi tarayıcı içinde JPEG veya WebP olarak yeniden kodlar ve dosya hiçbir sunucuya gönderilmez.',
+            'intro' => 'Görseli JPEG ya da tarayıcınız dışa aktarmayı destekliyorsa WebP olarak yeniden kodlayın. Kaliteyi ayarlayın, isterseniz boyutları küçültün ve indirmeden önce sonucu karşılaştırın. Araç seçilen görseli tarayıcınızda işler.',
             'steps' => [
                 'Bir görseli kutuya bırakın veya dosya seçmek için üzerine tıklayın.',
                 'JPEG veya WebP çıktısını seçin ve kalite kaydırıcısını ayarlayın.',
@@ -4700,68 +4812,288 @@ return [
                 'Sıkıştırılmış dosyayı indirin.',
             ],
             'faq' => [
-                ['q' => 'Web için hangi kaliteyi kullanmalıyım?', 'a' => 'Tipik web fotoğrafları için 70 ila 80 kalite, boyut ile görünüm arasında iyi bir dengedir. 90 üzerinde dosya, gözle görülür bir kazanç olmadan hızla büyür.'],
-                ['q' => 'Bir JPEG yeniden sıkıştırmak kaliteyi geri getirir mi?', 'a' => 'Hayır. JPEG kayıplı bir biçimdir: her yeniden kaydetme daha fazla ayrıntı atar ve geri dönüşü yoktur. Her zaman orijinal, yüksek kaliteli dosyadan başlayın.'],
-                ['q' => 'WebP mi JPEG mi?', 'a' => 'Aynı kalitede WebP genellikle JPEG biçiminden yüzde 25 ila 35 daha küçüktür ve saydamlığı korur; ancak saydam bir PNG görselini JPEG olarak kaydederken arka plan beyaza döner.'],
+                ['q' => 'Web için hangi kaliteyi kullanmalıyım?', 'a' => 'Web fotoğrafı için başlangıçta 70 ile 80 arası kaliteyi deneyin. Fotoğrafınızın ayrıntısını ve dosya boyutunu karşılaştırın; uygun ayar görsele, biçime ve kodlayıcıya bağlıdır.'],
+                ['q' => 'Bir JPEG yeniden sıkıştırmak kaliteyi geri getirir mi?', 'a' => 'Hayır. JPEG\'i yeniden kodlamak kayıp ayrıntıları geri getirmez ve yeni kayıplar ekleyebilir. Son çıktıyı tekrar tekrar sıkıştırmak yerine erişebildiğiniz en iyi kaynağı kullanın.'],
+                ['q' => 'WebP mi JPEG mi?', 'a' => 'Tarayıcı WebP dışa aktarabiliyorsa bu biçim saydamlığı destekler. JPEG desteklemez; araç JPEG çıktısında saydam alanları beyazla doldurur. Boyutu ve görünümü çıkan dosyalar üzerinden karşılaştırın.'],
                 ['q' => 'Çıktım neden bazen orijinalden büyük oldu?', 'a' => 'Görsel zaten sıkıştırılmış ve optimize edilmişse yeniden kodlama boyutu artırabilir. Araç bu durumda sizi uyarır; kaliteyi düşürün veya orijinali saklayın.'],
             ],
         ],
     ],
 
     'image-filters' => [
+        'ru' => [
+            'intro' => 'Примените восемь фильтров в фиксированном порядке, оцените сочетание и скопируйте полученное значение CSS filter. Изменение порядка функций может повлиять на вид. Тестовая таблица помогает быстро сравнить настройки.',
+            'steps' => [
+                0 => 'Перетащите изображение или нажмите, чтобы выбрать файл. Можно начать с цветовой таблицы 600×400, которая открывается по умолчанию.',
+                1 => 'Возьмите за основу готовый эффект: Noir, Vintage, Vivid, Faded, Dreamy, Negative или Neon.',
+                2 => 'Настройте восемь ползунков: яркость, контраст, насыщенность, оттенки серого, сепию, смену тона, инверсию и размытие.',
+                3 => 'Нажмите «Сравнить», чтобы переключать обработанное изображение и исходник.',
+                4 => 'Скопируйте фильтр в таблицу стилей или экспортируйте рабочий холст в PNG, если браузер поддерживает фильтры Canvas.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Чёрно-белый фильтр — это среднее трёх каналов?',
+                    'a' => 'Нет. grayscale использует коэффициенты яркости: 0.2126 красного + 0.7152 зелёного + 0.0722 синего. Чистый красный становится rgb(54,54,54), чистый зелёный — rgb(182,182,182), а простое среднее дало бы обоим 85. Загрузите пример и поднимите ползунок оттенков серого до 100.',
+                ],
+                1 => [
+                    'q' => 'Воссоздаёт ли CSS в точности то, что на предпросмотре?',
+                    'a' => 'Скопированный CSS использует те же функции и порядок. Масштаб и особенности отрисовки могут повлиять на результат, особенно на размытие, выраженное в CSS-пикселях. Если фильтры Canvas недоступны, предпросмотр использует CSS, а PNG-экспорт отключён.',
+                ],
+                2 => [
+                    'q' => 'Уходит ли изображение на сервер и есть ли лимит размера?',
+                    'a' => 'Инструмент не отправляет файл. Рабочий холст ограничен 2400 пикселями по длинной стороне; экспорт PNG использует те же размеры.',
+                ],
+                3 => [
+                    'q' => 'Почему при размытии становятся прозрачными края?',
+                    'a' => 'Размытие усредняет соседние пиксели, а за краем изображения начинается прозрачная область. Это обычное поведение фильтра. Чтобы избежать эффекта, обрежьте несколько пикселей по краям после скачивания или уменьшите радиус размытия.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Səkkiz şəkil filtrini sabit ardıcıllıqla tətbiq edin, birgə təsiri görün və CSS filter dəyərini kopyalayın. Funksiyaların sırası görünüşü dəyişə bilər. İlkin rəng cədvəli ayarları tez müqayisə etməyə kömək edir.',
+            'steps' => [
+                0 => 'Şəkli sahəyə sürükləyin və ya fayl seçin; istəsəniz, ilkin yüklənən 600×400 rəng cədvəli ilə başlayın.',
+                1 => 'Başlanğıc üçün Noir, Vintage, Vivid, Faded, Dreamy, Negative və ya Neon şablonlarından birini seçin.',
+                2 => 'Səkkiz sürgünü tənzimləyin: parlaqlıq, kontrast, doyma, boz ton, sepiya, çalar döndərmə, inversiya və bulanıqlıq.',
+                3 => 'Filtrli nəticə ilə toxunulmamış ilkin şəkil arasında keçmək üçün «Müqayisə et» düyməsinə basın.',
+                4 => 'Filtri üslub faylına kopyalayın və ya brauzer Canvas filtrlərini dəstəkləyirsə işçi tuvali PNG kimi endirin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Boz ton üç kanalın sadə ortalamasıdırmı?',
+                    'a' => 'Xeyr. grayscale hesablama üçün 0.2126 qırmızı + 0.7152 yaşıl + 0.0722 mavi işlədir. Saf qırmızı rgb(54,54,54), saf yaşıl rgb(182,182,182) olur; sadə orta hər ikisinə 85 verərdi. Görmək üçün nümunə cədvəlini açın və boz ton sürgüsünü 100-ə qaldırın.',
+                ],
+                1 => [
+                    'q' => 'CSS sətri önizləmədəki görünüşü dəqiq təkrarlayırmı?',
+                    'a' => 'Kopyalanan CSS eyni filtrləri eyni ardıcıllıqla istifadə edir. Miqyas və brauzer çəkilişi, xüsusən CSS pikselləri ilə ölçülən bulanıqlıq radiusuna təsir edə bilər. Canvas filtrləri olmadıqda önizləmə CSS ilə göstərilir və PNG ixracı bağlıdır.',
+                ],
+                2 => [
+                    'q' => 'Şəkil hər hansı serverə yüklənirmi və ölçü həddi varmı?',
+                    'a' => 'Alət şəkli yükləmir. İşçi tuvalın ən uzun tərəfi ən çox 2400 pikselə endirilir və PNG eyni iş ölçüləri ilə ixrac olunur.',
+                ],
+                3 => [
+                    'q' => 'Bulanıqlıq artıranda kənarlar niyə şəffaf olur?',
+                    'a' => 'Bulanıqlıq hər pikseli qonşuları ilə ortalayır; şəklin xaricində isə şəffaflıq var. Bu, filtrin adi davranışıdır. Təmiz kənar üçün endirdikdən sonra hər tərəfdən bir neçə piksel kəsin və ya bulanıqlıq radiusunu azaldın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Appliquez huit filtres dans un ordre fixe, examinez leur effet combiné et copiez la valeur CSS filter générée. Changer l’ordre des fonctions peut modifier le rendu. La mire par défaut permet de comparer rapidement les réglages.',
+            'steps' => [
+                0 => 'Déposez une image ou cliquez pour la choisir, ou commencez avec la mire 600×400 chargée par défaut.',
+                1 => 'Partez d’un préréglage : Noir, Vintage, Vivid, Faded, Dreamy, Negative ou Neon.',
+                2 => 'Réglez les huit curseurs : luminosité, contraste, saturation, niveaux de gris, sépia, rotation de teinte, inversion et flou.',
+                3 => 'Cliquez sur « Comparer » pour alterner le résultat filtré et l’original.',
+                4 => 'Copiez le filtre dans votre feuille de style ou exportez le canevas en PNG si le navigateur prend en charge les filtres Canvas.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Le gris est-il la simple moyenne des trois canaux ?',
+                    'a' => 'Non. grayscale calcule 0.2126 de rouge + 0.7152 de vert + 0.0722 de bleu. Le rouge pur devient rgb(54,54,54) et le vert pur rgb(182,182,182), alors qu’une moyenne simple donnerait 85 dans les deux cas. Réglez le gris à 100 sur la mire d’exemple pour comparer.',
+                ],
+                1 => [
+                    'q' => 'Le CSS reproduit-il exactement l’aperçu ?',
+                    'a' => 'Le CSS copié utilise les mêmes fonctions dans le même ordre. La mise à l’échelle et le rendu peuvent modifier le résultat, surtout pour le flou mesuré en pixels CSS. Si les filtres Canvas manquent, l’aperçu se fait en CSS et l’export PNG est désactivé.',
+                ],
+                2 => [
+                    'q' => 'Mon image est-elle envoyée, et existe-t-il une limite de taille ?',
+                    'a' => 'L’outil ne téléverse pas l’image. Le côté le plus long du canevas de travail est limité à 2400 pixels ; le PNG reprend ces dimensions.',
+                ],
+                3 => [
+                    'q' => 'Pourquoi les bords deviennent-ils transparents avec le flou ?',
+                    'a' => 'Le flou mélange chaque pixel avec ses voisins ; au-delà du bord, ces voisins sont transparents. C’est normal. Pour garder des bords nets, recadrez de quelques pixels après le téléchargement ou réduisez le rayon du flou.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'طبّق ثمانية مرشّحات بترتيب ثابت، وعاين أثرها المشترك وانسخ قيمة CSS filter الناتجة. وقد يغيّر ترتيب الدوالّ المظهر. يسهّل مخطّط الألوان الافتراضي مقارنة الإعدادات بسرعة.',
+            'steps' => [
+                0 => 'أسقط صورة أو انقر لاختيارها، أو ابدأ بمخطّط الألوان 600×400 الذي يُحمَّل افتراضيًا.',
+                1 => 'ابدأ بإعداد جاهز مثل Noir أو Vintage أو Vivid أو Faded أو Dreamy أو Negative أو Neon.',
+                2 => 'اضبط المنازلِق الثمانية: السطوع والتباين والتشبّع وتدرّج الرمادي والسيبيا وتدوير الصبغة والعكس والتمويه.',
+                3 => 'اضغط «مقارنة» للتبديل بين النتيجة المرشَّحة والصورة الأصلية.',
+                4 => 'انسخ المرشّح إلى ورقة الأنماط، أو صدّر لوحة العمل بصيغة PNG إذا كان متصفّحك يدعم مرشّحات Canvas.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تدرّج الرمادي مجرّد متوسط القنوات الثلاث؟',
+                    'a' => 'لا. يستخدم grayscale معاملات الإضاءة: 0.2126 من الأحمر + 0.7152 من الأخضر + 0.0722 من الأزرق. يصبح الأحمر الخالص rgb(54,54,54) والأخضر الخالص rgb(182,182,182)، بينما يعطي المتوسط البسيط 85 لكليهما. حمّل المثال وارفع منزلق الرمادي إلى 100 لتلاحظ الفرق.',
+                ],
+                1 => [
+                    'q' => 'هل تعيد شيفرة CSS إنتاج المعاينة تمامًا؟',
+                    'a' => 'يستخدم CSS المنسوخ الدوالّ نفسها وبالترتيب نفسه. وقد يؤثّر تغيير المقياس أو اختلاف العرض على النتيجة، خصوصًا عند قياس شعاع التمويه بوحدات بكسل CSS. إذا لم تتوفّر مرشّحات Canvas، تُعرض المعاينة بـCSS ويُعطّل تصدير PNG.',
+                ],
+                2 => [
+                    'q' => 'هل تُرفع صورتي إلى أي جهة، وهل يوجد حدّ للأبعاد؟',
+                    'a' => 'لا ترفع الأداة الصورة. يُضبط الضلع الأطول للوحة العمل على 2400 بكسل كحدّ أقصى؛ ويستخدم PNG تلك الأبعاد عند التصدير.',
+                ],
+                3 => [
+                    'q' => 'لماذا تصبح الحواف شفّافة عند إضافة التمويه؟',
+                    'a' => 'يمزج التمويه كلّ بكسل بجيرانه، وخارج حافّة الصورة لا يوجد إلّا الشفافية. هذا سلوك طبيعي للمرشّح. لحواف واضحة، اقتطع بضع وحدات بكسل بعد التنزيل أو قلّل شعاع التمويه.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'موتور فیلتر canvas همان موتور فیلتر CSS است؛ به‌محض اینکه ctx.filter را روی grayscale(100%) بگذارید، ماتریس روشنایی 0.2126R + 0.7152G + 0.0722B اجرا می‌شود و قرمز خالص #FF0000 به rgb(54,54,54) تبدیل می‌شود، نه به خاکستری وسط. ترتیب فیلترها هم مهم است: blur(4px) saturate(200%) با saturate(200%) blur(4px) یک نتیجه نمی‌دهد. این ابزار هشت فیلتر را با ترتیب ثابت و مشخص اعمال می‌کند و دقیقاً همان رشته‌ای را که به کار برده نشان می‌دهد.',
+            'intro' => 'هشت فیلتر تصویر را با ترتیب مشخص اعمال کنید، اثر ترکیبی را ببینید و مقدار CSS filter را کپی کنید. تغییر ترتیب تابع‌ها می‌تواند ظاهر را عوض کند. نمودار پیش‌فرض برای مقایسهٔ سریع تنظیم‌هاست.',
             'steps' => [
                 'تصویر را روی کادر بالا بکشید یا کلیک کنید تا انتخاب شود؛ اگر عجله دارید همان چارت رنگ ۶۰۰×۴۰۰ که پیش‌فرض بارگذاری شده کافی است.',
                 'یکی از پیش‌تنظیم‌ها — نوآر، قدیمی، رنگ زنده، محو، رؤیایی، نگاتیو یا نئون — را بزنید تا نقطه‌ی شروع بگیرید.',
                 'هشت اسلایدر روشنایی، کنتراست، اشباع رنگ، سیاه‌وسفید، سپیا، چرخش رنگ، معکوس و تاری را تا رسیدن به نتیجه‌ی دلخواه تنظیم کنید.',
                 'دکمه‌ی «مقایسه با اصل» را بزنید تا بوم بین تصویر فیلترشده و تصویر دست‌نخورده جابه‌جا شود.',
-                'رشته‌ی filter را برای استفاده در استایل‌شیت کپی کنید یا خروجی را در ابعاد واقعی تصویر به‌صورت PNG دانلود کنید.',
+                'فیلتر را در شیوه‌نامه کپی کنید یا، اگر مرورگر فیلترهای Canvas را پشتیبانی می‌کند، از بوم فعلی خروجی PNG بگیرید.',
             ],
             'faq' => [
                 ['q' => 'سیاه‌وسفید کردن یعنی میانگین گرفتن از سه کانال رنگ؟', 'a' => 'نه، و همین اشتباه رایج است. grayscale از ماتریس روشنایی استفاده می‌کند: 0.2126 قرمز + 0.7152 سبز + 0.0722 آبی. به همین دلیل قرمز خالص به rgb(54,54,54) و سبز خالص به rgb(182,182,182) تبدیل می‌شود، در حالی که میانگین ساده هر دو را ۸۵ می‌کرد. برای دیدنش کافی است چارت رنگ نمونه را بارگذاری کنید و اسلایدر سیاه‌وسفید را روی ۱۰۰ بگذارید.'],
-                ['q' => 'رشته‌ی CSS دقیقاً همان چیزی را می‌سازد که در پیش‌نمایش می‌بینم؟', 'a' => 'برای فیلترهای رنگی بله؛ brightness، contrast، saturate، grayscale، sepia، hue-rotate و invert مستقل از اندازه‌اند و همان مقدار پیکسل را می‌دهند. اما blur برحسب پیکسل است و به اندازه‌ی رندرشده‌ی عنصر بستگی دارد: blur(5px) روی تصویری که در ابعاد واقعی‌اش نمایش داده شود با همان تصویر که در نصف اندازه رندر شده یکسان نیست.'],
-                ['q' => 'تصویر من جایی آپلود می‌شود؟ محدودیت اندازه چقدر است؟', 'a' => 'هیچ فایلی ارسال نمی‌شود؛ خواندن فایل، رسم روی canvas و ساخت PNG همه داخل مرورگر شما انجام می‌شود و این صفحه اصلاً درخواست شبکه‌ای نمی‌فرستد. تنها محدودیت واقعی این است که اگر ضلع بلند تصویر بیشتر از ۲۴۰۰ پیکسل باشد، برای اینکه پیش‌نمایش زنده کند نشود کوچک می‌شود؛ بنابراین خروجی PNG هم حداکثر ۲۴۰۰ پیکسل خواهد بود.'],
+                ['q' => 'رشته‌ی CSS دقیقاً همان چیزی را می‌سازد که در پیش‌نمایش می‌بینم؟', 'a' => 'کد CSS از همان تابع‌ها و ترتیب استفاده می‌کند. تغییر مقیاس نمایش یا تفاوت رندر مرورگر می‌تواند نتیجه را عوض کند، به‌ویژه برای شعاع تاری بر حسب پیکسل CSS. اگر فیلتر Canvas پشتیبانی نشود، پیش‌نمایش با CSS انجام می‌شود و خروجی PNG خاموش است.'],
+                ['q' => 'تصویر من جایی آپلود می‌شود؟ محدودیت اندازه چقدر است؟', 'a' => 'ابزار تصویر را آپلود نمی‌کند. بوم کار حداکثر 2400 پیکسل در ضلع بلندتر دارد و PNG با همان ابعاد بوم صادر می‌شود.'],
                 ['q' => 'چرا بعد از اعمال تاری، لبه‌های تصویر کم‌رنگ و شفاف می‌شوند؟', 'a' => 'چون blur برای هر پیکسل از پیکسل‌های اطرافش میانگین می‌گیرد و بیرون از مرز بوم چیزی جز شفافیت وجود ندارد. این رفتار استاندارد فیلتر است، نه ایراد ابزار. اگر لبه‌ی تمیز می‌خواهید، بعد از دانلود چند پیکسل از هر طرف را برش بزنید یا مقدار تاری کمتری بگذارید.'],
             ],
         ],
         'en' => [
-            'intro' => "Canvas 2D and CSS share one filter engine: set ctx.filter = 'grayscale(100%)' and you get the luminance matrix 0.2126R + 0.7152G + 0.0722B, which turns pure red #FF0000 into rgb(54,54,54) rather than mid grey. Order matters as well — blur(4px) saturate(200%) and saturate(200%) blur(4px) are two different images. This studio applies the eight filters in one fixed, documented order and prints the exact string it used.",
+            'intro' => 'Apply eight image filters in a fixed order, preview their combined effect and copy the generated CSS filter value. Changing the order of functions can change the appearance. The default chart gives you a quick way to compare settings.',
             'steps' => [
                 'Drop an image on the box or click to pick one — or just start on the 600×400 colour chart that loads by default.',
                 'Hit a preset — Noir, Vintage, Vivid, Faded, Dreamy, Negative or Neon — to get a starting point.',
                 'Tune the eight sliders: brightness, contrast, saturation, grayscale, sepia, hue-rotate, invert and blur.',
                 'Press Compare to flip the canvas between the filtered result and the untouched original.',
-                "Copy the filter string into your stylesheet, or download the result as a PNG at the image's own pixel size.",
+                'Copy the filter into your stylesheet, or export the working canvas as PNG when your browser supports Canvas filters.',
             ],
             'faq' => [
                 ['q' => 'Is grayscale just the average of the three channels?', 'a' => 'No, and that is the usual misconception. grayscale uses the luminance matrix 0.2126 red + 0.7152 green + 0.0722 blue, so pure red becomes rgb(54,54,54) and pure green becomes rgb(182,182,182), where a plain average would make both 85. Load the sample colour chart and push the grayscale slider to 100 to see it for yourself.'],
-                ['q' => 'Does the CSS string reproduce exactly what the preview shows?', 'a' => 'For the colour functions, yes: brightness, contrast, saturate, grayscale, sepia, hue-rotate and invert are resolution independent and give identical pixel values. blur is not — it is measured in pixels and depends on how large the element is actually rendered, so blur(5px) on an image shown at native size differs from the same image rendered at half size.'],
-                ['q' => 'Is my image uploaded anywhere, and is there a size limit?', 'a' => 'Nothing is sent: reading the file, drawing to the canvas and encoding the PNG all happen in your browser, and the page makes no network request at all. The one real limit is that images larger than 2400px on the long side are scaled down so the live preview stays responsive, which means the exported PNG is also capped at 2400px.'],
+                ['q' => 'Does the CSS string reproduce exactly what the preview shows?', 'a' => 'The copied CSS uses the same filter functions and order. A scaled display or browser rendering differences can affect the result, especially with a blur radius measured in CSS pixels. If Canvas filters are unavailable, the preview uses CSS and PNG export is disabled.'],
+                ['q' => 'Is my image uploaded anywhere, and is there a size limit?', 'a' => 'This tool does not upload the image. It scales the working canvas to at most 2400 pixels on the longest side; exported PNG uses those working dimensions.'],
                 ['q' => 'Why do the edges go transparent when I add blur?', 'a' => 'Because blur averages each pixel with its neighbours, and beyond the edge of the bitmap there is nothing but transparency. That is standard filter behaviour, not a bug in the tool. If you need clean edges, crop a few pixels off each side after downloading, or use a smaller blur radius.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Canvas 2D ile CSS aynı filtre motorunu kullanır: ctx.filter değerini grayscale(100%) yaptığınızda 0.2126R + 0.7152G + 0.0722B parlaklık matrisi çalışır ve saf kırmızı #FF0000 orta gri yerine rgb(54,54,54) olur. Sıra da önemlidir: blur(4px) saturate(200%) ile saturate(200%) blur(4px) aynı görüntüyü vermez. Bu araç sekiz filtreyi sabit ve belgelenmiş bir sırayla uygular ve kullandığı dizeyi aynen yazar.',
+            'intro' => 'Sekiz görsel filtresini sabit sırayla uygulayın, birleşik etkiyi önizleyin ve üretilen CSS filter değerini kopyalayın. İşlev sırası görünümü değiştirebilir. Varsayılan renk tablosuyla ayarları hızla karşılaştırabilirsiniz.',
             'steps' => [
                 'Görseli kutuya sürükleyin veya tıklayıp seçin; acele ediyorsanız varsayılan olarak yüklenen 600×400 renk kartı da yeterlidir.',
                 'Noir, Eski, Canlı, Soluk, Rüya, Negatif veya Neon hazır ayarlarından birine basarak bir başlangıç noktası alın.',
                 'Sekiz kaydırıcıyı ayarlayın: parlaklık, kontrast, doygunluk, gri ton, sepya, renk döndürme, ters çevirme ve bulanıklık.',
                 'Karşılaştır düğmesiyle tuvali filtreli sonuç ile dokunulmamış orijinal arasında değiştirin.',
-                'Filtre dizesini stil dosyanıza kopyalayın veya sonucu görselin kendi piksel boyutunda PNG olarak indirin.',
+                'Filtreyi stil dosyanıza kopyalayın veya tarayıcınız Canvas filtrelerini destekliyorsa çalışma tuvalini PNG olarak dışa aktarın.',
             ],
             'faq' => [
                 ['q' => 'Gri tonlama üç kanalın ortalaması mıdır?', 'a' => 'Hayır, ve en sık yapılan yanlış budur. grayscale parlaklık matrisini kullanır: 0.2126 kırmızı + 0.7152 yeşil + 0.0722 mavi. Bu yüzden saf kırmızı rgb(54,54,54), saf yeşil ise rgb(182,182,182) olur; basit ortalama ikisini de 85 yapardı. Örnek renk kartını yükleyip gri ton kaydırıcısını 100 yaparak kendiniz görebilirsiniz.'],
-                ['q' => 'CSS dizesi önizlemede gördüğüm sonucun aynısını verir mi?', 'a' => 'Renk fonksiyonları için evet: brightness, contrast, saturate, grayscale, sepia, hue-rotate ve invert çözünürlükten bağımsızdır ve aynı piksel değerlerini üretir. Ancak blur piksel cinsindendir ve öğenin ekranda kaç piksel genişlikte çizildiğine bağlıdır; yarı boyutta gösterilen bir görselde blur(5px) daha güçlü görünür.'],
-                ['q' => 'Görselim bir yere yükleniyor mu, boyut sınırı var mı?', 'a' => 'Hiçbir dosya gönderilmez; dosyayı okuma, tuvale çizme ve PNG üretme işlemlerinin tamamı tarayıcınızda olur, sayfa tek bir ağ isteği bile yapmaz. Tek gerçek sınır şudur: uzun kenarı 2400 pikselden büyük görseller canlı önizleme akıcı kalsın diye küçültülür, dolayısıyla indirilen PNG de en fazla 2400 piksel olur.'],
+                ['q' => 'CSS dizesi önizlemede gördüğüm sonucun aynısını verir mi?', 'a' => 'Kopyalanan CSS aynı filtre işlevlerini aynı sırayla kullanır. Ölçeklenmiş görünüm ve tarayıcı çizim farkları, özellikle CSS pikseliyle ölçülen bulanıklığı etkileyebilir. Canvas filtreleri yoksa önizlemede CSS kullanılır ve PNG dışa aktarma devre dışıdır.'],
+                ['q' => 'Görselim bir yere yükleniyor mu, boyut sınırı var mı?', 'a' => 'Araç görseli karşıya yüklemez. Çalışma tuvalini en uzun kenar en çok 2400 piksel olacak şekilde ölçekler; PNG aynı çalışma boyutlarında çıkar.'],
                 ['q' => 'Bulanıklık verince kenarlar neden saydamlaşıyor?', 'a' => 'Çünkü blur her pikseli komşularıyla ortalar ve tuvalin kenarının ötesinde saydamlıktan başka bir şey yoktur. Bu, filtrenin standart davranışıdır, aracın hatası değildir. Temiz kenar isterseniz indirdikten sonra her kenardan birkaç piksel kırpın veya daha düşük bir bulanıklık yarıçapı kullanın.'],
             ],
         ],
     ],
 
     'image-palette' => [
+        'ru' => [
+            'intro' => 'Общий средний цвет смешивает разные части изображения. Этот инструмент берёт выборку пикселей в браузере и применяет медианное разбиение, чтобы получить до выбранного числа групп, от 6 до 10. Для каждой видны HEX и доля выборки. Исходный файл не отправляется на сервер.',
+            'steps' => [
+                0 => 'Перетащите изображение в поле или нажмите, чтобы выбрать файл.',
+                1 => 'Ползунком выберите число цветов от 6 до 10.',
+                2 => 'Нажмите на любой образец, чтобы скопировать HEX.',
+                3 => 'Скопируйте блок переменных CSS или общий средний цвет для своего дизайна.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Отправляется ли моё изображение на сервер?',
+                    'a' => 'Нет. Инструмент читает файл через FileReader и берёт выборку на холсте браузера. Он не отправляет изображение на сервер.',
+                ],
+                1 => [
+                    'q' => 'Чем доминирующий цвет отличается от среднего?',
+                    'a' => 'Доминирующий образец — средний цвет одного крупного кластера. Общий средний смешивает все принятые пиксели выборки и может не напоминать ни одну большую область снимка. Для палитры используйте отдельные образцы групп.',
+                ],
+                2 => [
+                    'q' => 'Почему иногда получается меньше 10 цветов?',
+                    'a' => 'Медианное разбиение останавливается, когда нет групп с достаточным разбросом цветов для дальнейшего деления. Ползунок задаёт цель, а не гарантию. Образцы — средние цвета групп, а не обязательно точные цвета исходных пикселей.',
+                ],
+                3 => [
+                    'q' => 'Что означают проценты?',
+                    'a' => 'Процент — доля группы среди принятых пикселей выборки. Для отбора большую сторону уменьшают максимум до 160 пикселей. Пиксели с альфа-каналом ниже 125 из 255 не учитываются.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Orta rəng şəklin fərqli sahələrini qarışdırır. Alət bunun əvəzinə brauzerdə pikselləri nümunələyib median cut ilə seçdiyiniz sayadək, 6 ilə 10 arasında rəng qrupu yaradır. Hər qrup üçün HEX və pay göstərilir. Şəkil serverə yüklənmir.',
+            'steps' => [
+                0 => 'Şəkli sahəyə sürükləyin və ya fayl seçmək üçün sahəyə klikləyin.',
+                1 => 'Çıxarılacaq rəng sayını sürgü ilə 6 və 10 arasında seçin.',
+                2 => 'HEX kodunu kopyalamaq üçün rəng nümunəsinə klikləyin.',
+                3 => 'Dizaynınız üçün CSS dəyişənləri blokunu və ya orta rəngi kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Şəklim serverə yüklənirmi?',
+                    'a' => 'Xeyr. Alət faylı FileReader ilə oxuyur və brauzerinizdəki tuvaldə nümunə götürür; şəkli serverə göndərmir.',
+                ],
+                1 => [
+                    'q' => 'Baskın rənglə orta rəng arasında fərq nədir?',
+                    'a' => 'Baskın nümunə böyük bir qrupun orta rəngidir. Ümumi orta bütün qəbul edilmiş nümunə piksellərini birləşdirir və şəkildəki böyük sahələrin heç birinə bənzəməyə bilər. Palet üçün qrup rənglərindən istifadə edin.',
+                ],
+                2 => [
+                    'q' => 'Niyə bəzən 10-dan az rəng alınır?',
+                    'a' => 'Bölünə biləcək qədər rəng fərqi olan qrup qalmadıqda median cut dayanır. Sürgü yuxarı hədəfdir, zəmanət deyil. Nümunə rənglər qrupun ortalamasıdır və orijinal pikselə tam uyğun olmaya bilər.',
+                ],
+                3 => [
+                    'q' => 'Faizlər dəqiq nəyi göstərir?',
+                    'a' => 'Hər faiz qrupun qəbul edilən nümunə piksellərindəki payıdır. Nümunə üçün ən uzun kənar maksimum 160 pikselə endirilir; alfa dəyəri 255 üzərindən 125-dən aşağı olan piksellər nəzərə alınmır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Une moyenne mélange les couleurs de l’image. L’outil prélève plutôt des pixels dans le navigateur et les sépare par coupure médiane, jusqu’au nombre de groupes choisi, de 6 à 10. Chaque groupe a un code HEX et une part. L’image n’est pas téléversée.',
+            'steps' => [
+                0 => 'Déposez une image dans la zone ou cliquez pour choisir un fichier.',
+                1 => 'Réglez le curseur pour extraire de 6 à 10 couleurs.',
+                2 => 'Cliquez sur une nuance pour copier son code HEX.',
+                3 => 'Copiez le bloc de variables CSS ou la couleur moyenne pour votre maquette.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Mon image est-elle envoyée à un serveur ?',
+                    'a' => 'Non. L’outil lit le fichier avec FileReader et échantillonne l’image dans un canevas de votre navigateur ; il ne l’envoie à aucun serveur.',
+                ],
+                1 => [
+                    'q' => 'Quelle différence entre couleur dominante et couleur moyenne ?',
+                    'a' => 'Une nuance dominante est la couleur moyenne d’un grand groupe. La moyenne générale combine tous les pixels retenus et peut ne ressembler à aucune grande zone de l’image. Pour une palette, choisissez les nuances des groupes.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi ai-je parfois moins de 10 couleurs ?',
+                    'a' => 'La coupure médiane s’arrête quand aucun groupe n’a assez de diversité pour être encore divisé. Le curseur fixe un maximum visé, pas une garantie. Les nuances sont des moyennes de groupe et pas nécessairement des couleurs exactes du fichier.',
+                ],
+                3 => [
+                    'q' => 'Que représentent les pourcentages ?',
+                    'a' => 'Le pourcentage indique la part du groupe parmi les pixels retenus. Pour l’échantillon, le côté le plus long est ramené à 160 pixels au maximum. Les pixels dont l’alpha est inférieur à 125 sur 255 sont exclus.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يمزج المتوسط ألوان مناطق الصورة المختلفة. بدلًا من ذلك، تأخذ الأداة عيّنة بكسلات داخل متصفّحك وتستخدم التقسيم الوسيط لبناء ما يصل إلى عدد المجموعات المختار، من 6 إلى 10. ولكل مجموعة رمز HEX ونسبة. لا تُرفع الصورة إلى خادم.',
+            'steps' => [
+                0 => 'أسقط صورة في المربّع أو انقر عليه لاختيار ملف.',
+                1 => 'حدّد بمنزلق التحكّم عدد الألوان المستخرجة، من 6 إلى 10.',
+                2 => 'انقر على أي عيّنة لون لنسخ رمز HEX الخاص بها.',
+                3 => 'انسخ كتلة متغيّرات CSS أو اللون المتوسط لاستخدامه في تصميمك.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تُرفع صورتي إلى خادم؟',
+                    'a' => 'لا. تقرأ الأداة الملفّ باستخدام FileReader وتعاين بكسلاته على لوحة داخل متصفّحك؛ ولا ترسل الصورة إلى خادم.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين اللون الغالب واللون المتوسط؟',
+                    'a' => 'عيّنة اللون الغالب هي متوسط لون مجموعة كبيرة بعينها. أمّا المتوسط العام فيجمع كلّ بكسلات العيّنة المقبولة، وقد لا يشبه أي منطقة كبيرة في الصورة. استخدم ألوان المجموعات عند بناء لوحة ألوان.',
+                ],
+                2 => [
+                    'q' => 'لماذا أحصل أحيانًا على أقلّ من 10 ألوان؟',
+                    'a' => 'يتوقّف التقسيم الوسيط إذا لم تبقَ مجموعة ذات تباين لوني يكفي لتقسيمها. لذا يحدد المنزلق حدًّا مستهدفًا لا نتيجة مضمونة. والعيّنات متوسطات للمجموعات، وليست بالضرورة ألوان بكسلات أصلية بعينها.',
+                ],
+                3 => [
+                    'q' => 'ماذا تعني النِّسب المئوية بالضبط؟',
+                    'a' => 'تبيّن كلّ نسبة حصّة المجموعة من بكسلات العيّنة المقبولة. يُقلَّص الضلع الأطول إلى 160 بكسل كحدّ أقصى لأخذ العيّنة، وتُستبعد البكسلات التي تقلّ قيمة ألفا فيها عن 125 من 255.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'میانگین سادهٔ کانال‌های RGB یک تصویر تقریباً همیشه به یک خاکستریِ گل‌آلود می‌رسد که هیچ ربطی به رنگی که واقعاً «غالب» می‌بینید ندارد. این ابزار به‌جای میانگین‌گیری، پیکسل‌های تصویر را داخل مرورگر نمونه‌برداری و با الگوریتم برش میانه (median-cut) به ۶ تا ۱۰ خوشهٔ رنگی تقسیم می‌کند و سهم درصدی هر رنگ را کنار کد HEX نشان می‌دهد. تمام پردازش روی دستگاه خودتان انجام می‌شود و هیچ تصویری آپلود نمی‌شود.',
+            'intro' => 'میانگین رنگ‌های بخش‌های تصویر را با هم مخلوط می‌کند. ابزار به‌جای آن در مرورگر نمونه‌برداری می‌کند و با median cut تا تعداد انتخابی خوشهٔ رنگ (از 6 تا 10) می‌سازد. هر خوشه کد HEX و سهم دارد. تصویر آپلود نمی‌شود.',
             'steps' => [
                 'تصویر را داخل کادر رها کنید یا برای انتخاب فایل روی آن کلیک کنید.',
                 'با لغزنده، تعداد رنگ‌های خروجی را بین ۶ تا ۱۰ تنظیم کنید.',
@@ -4769,14 +5101,14 @@ return [
                 'بلوک متغیرهای CSS یا میانگین رنگ را برای استفاده در طرح خود کپی کنید.',
             ],
             'faq' => [
-                ['q' => 'آیا تصویر من روی سرور آپلود می‌شود؟', 'a' => 'خیر. تصویر با FileReader داخل مرورگر خوانده و روی canvas پردازش می‌شود و هیچ داده‌ای به سرور فرستاده نمی‌شود؛ به همین دلیل ابزار حتی بدون اتصال به اینترنت هم کار می‌کند.'],
-                ['q' => 'تفاوت «رنگ غالب» با «میانگین رنگ» چیست؟', 'a' => 'رنگ غالب مرکز بزرگ‌ترین خوشهٔ پیکسل‌هاست و برای ساخت پالت مناسب است، اما میانگین رنگ برایند ریاضی همهٔ پیکسل‌هاست و معمولاً کدر و بی‌روح درمی‌آید؛ برای طراحی از رنگ‌های غالب استفاده کنید نه از میانگین.'],
-                ['q' => 'چرا گاهی به‌جای ۱۰ رنگ، تعداد کمتری نمایش داده می‌شود؟', 'a' => 'اگر تصویر تنوع رنگی کافی نداشته باشد — مثلاً یک لوگوی دو رنگ — الگوریتم خوشهٔ معناداری برای تفکیک بیشتر پیدا نمی‌کند و فقط رنگ‌هایی را که واقعاً وجود دارند نشان می‌دهد.'],
-                ['q' => 'درصدها دقیقاً چه چیزی را نشان می‌دهند؟', 'a' => 'سهم پیکسل‌های هر خوشه از کل پیکسل‌های مات، پس از کوچک‌سازی تصویر تا حداکثر ۱۶۰ پیکسل در بزرگ‌ترین بعد؛ پیکسل‌های شفاف و نیمه‌شفاف در محاسبه کنار گذاشته می‌شوند.'],
+                ['q' => 'آیا تصویر من روی سرور آپلود می‌شود؟', 'a' => 'نه. ابزار فایل را با FileReader می‌خواند و روی بوم مرورگر نمونه‌برداری می‌کند؛ تصویر به سرور فرستاده نمی‌شود.'],
+                ['q' => 'تفاوت «رنگ غالب» با «میانگین رنگ» چیست؟', 'a' => 'نمونهٔ غالب میانگین رنگ یک خوشهٔ بزرگ است. میانگین کلی همهٔ پیکسل‌های پذیرفته‌شده را ترکیب می‌کند و ممکن است شبیه هیچ بخش بزرگی از تصویر نباشد. برای پالت از نمونه‌های خوشه استفاده کنید.'],
+                ['q' => 'چرا گاهی به‌جای ۱۰ رنگ، تعداد کمتری نمایش داده می‌شود؟', 'a' => 'اگر هیچ گروهی برای تقسیم بیشتر تنوع کافی نداشته باشد، median cut متوقف می‌شود؛ عددِ لغزنده سقف هدف است نه تضمین. نمونه‌رنگ‌ها میانگین گروه‌اند، نه لزوماً رنگ یک پیکسل اصلی.'],
+                ['q' => 'درصدها دقیقاً چه چیزی را نشان می‌دهند؟', 'a' => 'هر درصد سهم خوشه از پیکسل‌های پذیرفته‌شدهٔ نمونه است. ضلع بلند برای نمونه‌برداری حداکثر 160 پیکسل می‌شود و پیکسل‌های دارای آلفای کمتر از 125 از 255 حذف می‌شوند.'],
             ],
         ],
         'en' => [
-            'intro' => "A plain RGB channel average of an image almost always collapses into a muddy grey that has nothing to do with the color you actually perceive as dominant. Instead of averaging, this tool samples the pixels in your browser and splits them into 6 to 10 color clusters with a median-cut algorithm, showing each color's share percentage next to its HEX code. Everything runs on your own device and no image is uploaded.",
+            'intro' => 'An average mixes colours across the image. This tool instead samples pixels in your browser and uses median cut to build up to the selected number of colour clusters, from 6 to 10, with a HEX value and share for each. The selected image is not uploaded.',
             'steps' => [
                 'Drop an image into the box, or click it to choose a file.',
                 'Use the slider to set how many colors to extract, from 6 to 10.',
@@ -4784,14 +5116,14 @@ return [
                 'Copy the CSS variables block or the average color for your design.',
             ],
             'faq' => [
-                ['q' => 'Is my image uploaded to a server?', 'a' => 'No. The image is read with FileReader and processed on a canvas entirely inside your browser, and nothing is sent to any server — which is why the tool keeps working even with no internet connection.'],
-                ['q' => 'What is the difference between the dominant color and the average color?', 'a' => 'A dominant color is the center of a large pixel cluster and is what you want for a palette, while the average color is the mathematical mean of every pixel and usually comes out dull and washed out; use the dominant colors for design work, not the average.'],
-                ['q' => 'Why do I sometimes get fewer than 10 colors?', 'a' => 'If the image lacks enough color variety — a two-color logo, for example — the algorithm cannot find more meaningful clusters to split, so it shows only the colors that are actually present.'],
-                ['q' => 'What exactly do the percentages mean?', 'a' => "Each is the share of that cluster's pixels out of all opaque pixels, measured after the image is downsampled to at most 160 pixels on its longest side; transparent and semi-transparent pixels are excluded."],
+                ['q' => 'Is my image uploaded to a server?', 'a' => 'No. The tool reads the file with FileReader and samples it on a canvas in your browser; it does not send the image to a server.'],
+                ['q' => 'What is the difference between the dominant color and the average color?', 'a' => 'A dominant swatch is the average colour of one large cluster. The overall average combines all accepted sample pixels and may not look like any large area in the image. Choose group swatches when you need a palette.'],
+                ['q' => 'Why do I sometimes get fewer than 10 colors?', 'a' => 'Median cut stops when there are no groups with enough colour variation to split further, so the slider sets an upper target rather than a guarantee. Swatches represent group averages, not exact original pixels.'],
+                ['q' => 'What exactly do the percentages mean?', 'a' => 'Each percentage represents a cluster’s share of the accepted sample pixels. The longest side is reduced to at most 160 pixels for sampling, and pixels with alpha below 125 out of 255 are excluded.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Bir görselin düz RGB kanal ortalaması neredeyse her zaman çamurlu bir griye dönüşür ve baskın olarak algıladığınız renkle hiçbir ilgisi yoktur. Bu araç ortalama almak yerine pikselleri tarayıcınızda örnekler ve median-cut algoritmasıyla 6 ila 10 renk kümesine ayırır, her rengin pay yüzdesini HEX kodunun yanında gösterir. Tüm işlem kendi cihazınızda çalışır ve hiçbir görsel yüklenmez.',
+            'intro' => 'Ortalama, görüntünün farklı alanlarındaki renkleri karıştırır. Araç bunun yerine tarayıcıda piksel örnekler ve median cut ile seçilen sayıya kadar, 6 ile 10 arasında renk kümesi üretir. Her kümenin HEX değeri ve payı gösterilir. Görsel yüklenmez.',
             'steps' => [
                 'Bir görseli kutuya bırakın veya dosya seçmek için üzerine tıklayın.',
                 'Kaydırıcıyla çıkarılacak renk sayısını 6 ile 10 arasında ayarlayın.',
@@ -4799,17 +5131,125 @@ return [
                 'CSS değişkenleri bloğunu veya ortalama rengi tasarımınız için kopyalayın.',
             ],
             'faq' => [
-                ['q' => 'Görselim bir sunucuya yüklenir mi?', 'a' => 'Hayır. Görsel FileReader ile okunur ve tamamen tarayıcınızda bir canvas üzerinde işlenir, hiçbir veri sunucuya gönderilmez; bu yüzden araç internet bağlantısı olmadan da çalışır.'],
-                ['q' => 'Baskın renk ile ortalama renk arasındaki fark nedir?', 'a' => 'Baskın renk büyük bir piksel kümesinin merkezidir ve palet için uygundur, ortalama renk ise tüm piksellerin matematiksel ortalamasıdır ve genellikle donuk ve soluk çıkar; tasarım için ortalamayı değil baskın renkleri kullanın.'],
-                ['q' => 'Neden bazen 10 yerine daha az renk görüyorum?', 'a' => 'Görselde yeterli renk çeşitliliği yoksa — örneğin iki renkli bir logo — algoritma bölünecek daha anlamlı küme bulamaz ve yalnızca gerçekten var olan renkleri gösterir.'],
-                ['q' => 'Yüzdeler tam olarak neyi ifade eder?', 'a' => 'Her biri, görsel en uzun kenarında en fazla 160 piksele küçültüldükten sonra o kümenin piksellerinin tüm opak pikseller içindeki payıdır; saydam ve yarı saydam pikseller hesaba katılmaz.'],
+                ['q' => 'Görselim bir sunucuya yüklenir mi?', 'a' => 'Hayır. Araç dosyayı FileReader ile okur, tarayıcınızdaki tuvalde örnekler ve görseli sunucuya göndermez.'],
+                ['q' => 'Baskın renk ile ortalama renk arasındaki fark nedir?', 'a' => 'Baskın örnek, büyük bir kümenin ortalama rengidir. Genel ortalama kabul edilen bütün örnek pikselleri birleştirir ve görüntüdeki büyük bir bölgeye benzemeyebilir. Palet için küme renklerini kullanın.'],
+                ['q' => 'Neden bazen 10 yerine daha az renk görüyorum?', 'a' => 'Daha fazla bölünecek renk çeşitliliği olan grup kalmadığında median cut durur. Sürgü bir üst hedef belirler, garanti vermez. Örnekler grup ortalamasıdır; özgün pikseli bire bir temsil etmeleri gerekmez.'],
+                ['q' => 'Yüzdeler tam olarak neyi ifade eder?', 'a' => 'Her yüzde, kümenin kabul edilen örnek pikseller içindeki payıdır. Örnekleme için en uzun kenar en çok 160 piksele indirilir; alfa değeri 255 üzerinden 125\'in altındaki pikseller dahil edilmez.'],
             ],
         ],
     ],
 
     'image-to-base64' => [
+        'ru' => [
+            'intro' => 'Base64 увеличивает объём данных примерно на 33% ещё до заголовка URL. Встроенное изображение загружается вместе с HTML или CSS, а не отдельным файлом. Инструмент работает в браузере и выдаёт фрагменты для <img>, CSS background-image и Markdown.',
+            'steps' => [
+                0 => 'Перетащите изображение в поле или нажмите, чтобы выбрать файл.',
+                1 => 'Посмотрите исходный размер, длину data URI и процент увеличения.',
+                2 => 'Следите за предупреждением: если строка слишком длинная, подключите отдельный файл.',
+                3 => 'Скопируйте нужный фрагмент одним нажатием: <img>, background-image или Markdown.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Какой длины может быть data URI?',
+                    'a' => 'Лимит зависит от браузера и от места, где используется URL. Инструмент принимает изображения до 15 MiB и предупреждает, если созданный URL превышает 100 KiB. Для больших изображений по возможности используйте отдельный файл.',
+                ],
+                1 => [
+                    'q' => 'Уходит ли моё изображение куда-нибудь?',
+                    'a' => 'Преобразование выполняет FileReader в вашем браузере. Инструмент не отправляет выбранный файл.',
+                ],
+                2 => [
+                    'q' => 'Почему data URI больше исходного файла?',
+                    'a' => 'Base64 превращает каждые 3 байта в 4 символа, добавляя около 33% объёма. Перед данными также стоит короткий заголовок data:...;base64,.',
+                ],
+                3 => [
+                    'q' => 'Нужно ли кодировать SVG в Base64?',
+                    'a' => 'Не всегда. Правильно закодированный для URL SVG может быть короче и легче читаться. Здесь Base64 применяется ко всем поддерживаемым форматам изображений.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Base64 URL başlığı əlavə edilməzdən əvvəl məlumatın ölçüsünü təxminən 33% artırır. Daxilə yerləşdirilmiş şəkil ayrıca fayl kimi yox, HTML və ya CSS ilə yüklənir. Alət brauzerdə işləyir və <img>, CSS background-image və Markdown üçün nümunələr verir.',
+            'steps' => [
+                0 => 'Şəkli sahəyə sürükləyin və ya fayl seçmək üçün klikləyin.',
+                1 => 'Cədvəldə ilkin ölçünü, data URI uzunluğunu və artım faizini yoxlayın.',
+                2 => 'Xəbərdarlığa baxın; sətir çox böyükdürsə, daxilə yerləşdirmək əvəzinə fayla keçid verin.',
+                3 => 'Lazım olan fraqmenti bir kliklə kopyalayın: <img>, background-image və ya Markdown.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Data URI nə qədər uzun ola bilər?',
+                    'a' => 'Hədd brauzerə və URL-nin istifadə yerinə görə dəyişir. Alət 15 MiB-a qədər şəkil qəbul edir və yaradılan URL 100 KiB-ı keçəndə xəbərdarlıq göstərir. Böyük şəkillər üçün mümkünsə ayrıca fayl işlədin.',
+                ],
+                1 => [
+                    'q' => 'Şəklim hər hansı yerə yüklənirmi?',
+                    'a' => 'Çevirmə brauzerinizdə FileReader ilə aparılır. Alət seçilən faylı serverə yükləmir.',
+                ],
+                2 => [
+                    'q' => 'Data URI niyə ilkin fayldan böyükdür?',
+                    'a' => 'Base64 hər 3 baytı 4 simvola çevirib həcmi təxminən 33% artırır. Məlumatdan əvvəl qısa data:...;base64, başlığı da əlavə olunur.',
+                ],
+                3 => [
+                    'q' => 'SVG-ni Base64 ilə kodlaşdırmaq lazımdır?',
+                    'a' => 'Həmişə yox. URL üçün düzgün kodlanmış SVG daha yığcam və oxunaqlı ola bilər. Bu alət qəbul etdiyi bütün şəkil formatlarında Base64 işlədir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Base64 ajoute environ 33% à la taille des données, avant l’en-tête de l’URL. Une image intégrée se charge avec le HTML ou le CSS plutôt que comme fichier indépendant. Cet outil local fournit des extraits pour <img>, CSS background-image et Markdown.',
+            'steps' => [
+                0 => 'Déposez une image dans la zone ou cliquez pour choisir un fichier.',
+                1 => 'Consultez la taille initiale, la longueur de l’URI de données et le pourcentage d’augmentation.',
+                2 => 'Surveillez l’avertissement : si la chaîne est trop longue, liez le fichier au lieu de l’intégrer.',
+                3 => 'Copiez en un clic l’extrait voulu : <img>, background-image ou Markdown.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quelle longueur peut atteindre un URI de données ?',
+                    'a' => 'La limite dépend du navigateur et du contexte d’utilisation de l’URL. L’outil accepte des images jusqu’à 15 MiB et avertit si l’URL produite dépasse 100 KiB. Pour les grandes images, préférez un fichier indépendant si possible.',
+                ],
+                1 => [
+                    'q' => 'Mon image est-elle envoyée quelque part ?',
+                    'a' => 'La conversion se fait avec FileReader dans votre navigateur. L’outil ne téléverse pas le fichier sélectionné.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi l’URI de données est-il plus volumineux que le fichier ?',
+                    'a' => 'Base64 transforme chaque groupe de 3 octets en 4 caractères, soit environ 33% de plus, auxquels s’ajoute le court en-tête data:...;base64, placé avant les données.',
+                ],
+                3 => [
+                    'q' => 'Faut-il encoder les SVG en Base64 ?',
+                    'a' => 'Pas toujours. Un SVG correctement encodé pour une URL peut être plus court et plus facile à lire. Ici, Base64 est utilisé pour tous les formats d’image acceptés.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يزيد Base64 حجم البيانات بنحو 33% قبل إضافة ترويسة URL. تُحمَّل الصورة المضمَّنة مع HTML أو CSS لا كملفّ مستقلّ. تعطيك هذه الأداة في المتصفّح مقتطفات لـ<img> وCSS background-image وMarkdown.',
+            'steps' => [
+                0 => 'أسقط صورة في المربّع أو انقر عليه لاختيار ملف.',
+                1 => 'راجع الجدول لمعرفة الحجم الأصلي وطول معرّف البيانات ونسبة الزيادة.',
+                2 => 'انتبه للتحذير؛ إذا كانت السلسلة كبيرة جدًا، فاربط الملفّ بدل تضمينه.',
+                3 => 'انسخ المقتطف المطلوب بنقرة واحدة: <img> أو background-image أو Markdown.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما الحدّ الأقصى لطول معرّف البيانات؟',
+                    'a' => 'يختلف الحدّ بحسب المتصفّح وموضع استخدام URL. تقبل الأداة صورًا حتى 15 MiB وتُظهر تحذيرًا إذا تجاوز URL الناتج 100 KiB. استخدم ملفًّا مستقلًّا للصور الكبيرة متى أمكن.',
+                ],
+                1 => [
+                    'q' => 'هل تُرفع صورتي إلى أي مكان؟',
+                    'a' => 'يتمّ التحويل باستخدام FileReader داخل متصفّحك. ولا ترفع الأداة الملفّ المحدَّد.',
+                ],
+                2 => [
+                    'q' => 'لماذا يكون معرّف البيانات أكبر من الملفّ الأصلي؟',
+                    'a' => 'يحوّل Base64 كلّ 3 بايتات إلى 4 محارف، أي زيادة بنحو 33%، وتُضاف قبل البيانات الترويسة القصيرة data:...;base64,.',
+                ],
+                3 => [
+                    'q' => 'هل ينبغي ترميز SVG باستخدام Base64؟',
+                    'a' => 'ليس دائمًا. قد يكون SVG المرمّز على الوجه الصحيح لـURL أصغر وأسهل في القراءة. تستخدم الأداة Base64 لكلّ صيغ الصور المقبولة.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'کدگذاری Base64 حجم هر فایل را حدود ۳۳٪ بزرگ‌تر می‌کند و رشته‌ی حاصل در HTML یا CSS به‌صورت جداگانه کش نمی‌شود؛ به همین دلیل data URI فقط برای تصویرهای کوچک مثل آیکون، لوگو یا الگوی پس‌زمینه به‌صرفه است. این ابزار تصویر را کاملاً داخل مرورگر شما می‌خواند، رشته‌ی data: را می‌سازد و همان‌جا قطعه‌کدهای آماده‌ی <img>، background-image و Markdown را در اختیارتان می‌گذارد. هیچ فایلی جایی آپلود نمی‌شود.',
+            'intro' => 'Base64 پیش از سربرگ URL حدود 33% به اندازهٔ دادهٔ کدگذاری‌شده اضافه می‌کند. تصویر درون‌خطی همراه HTML یا CSS می‌آید، نه به‌صورت فایل جدا. این ابزار مرورگری قطعه‌کد <img>، ‏CSS background-image و Markdown را می‌دهد.',
             'steps' => [
                 'تصویر را داخل کادر بکشید و رها کنید یا روی آن کلیک کنید تا فایل را انتخاب کنید.',
                 'حجم اصلی، طول رشته‌ی data URI و درصد افزایش حجم را در جدول مشخصات ببینید.',
@@ -4817,14 +5257,14 @@ return [
                 'قطعه‌کد موردنظر را — <img>، background-image یا Markdown — با یک کلیک کپی کنید.',
             ],
             'faq' => [
-                ['q' => 'data URI تا چه حجمی مناسب است؟', 'a' => 'مرورگرهای امروزی محدودیت سختی ندارند و رشته‌های چندمگابایتی را هم می‌پذیرند، اما IE قدیمی سقف ۳۲ کیلوبایتی داشت. در عمل بهتر است data URI را زیر چند کیلوبایت نگه دارید، چون Base64 حدود ۳۳٪ به حجم اضافه می‌کند و مرورگر نمی‌تواند تصویر را جداگانه کش کند؛ برای عکس‌های بزرگ لینک مستقیم بهتر است.'],
-                ['q' => 'آیا تصویر من روی سرور آپلود می‌شود؟', 'a' => 'خیر. تبدیل با FileReader و به‌صورت محلی داخل مرورگر انجام می‌شود و فایل هیچ‌گاه از دستگاه شما خارج نمی‌شود.'],
+                ['q' => 'data URI تا چه حجمی مناسب است؟', 'a' => 'محدودیت مرورگر و محل استفادهٔ URL یکسان نیست. این ابزار فایل تصویر تا 15 MiB می‌پذیرد و اگر URL حاصل از 100 KiB بیشتر شود هشدار می‌دهد. در صورت امکان برای تصویر بزرگ فایل جدا استفاده کنید.'],
+                ['q' => 'آیا تصویر من روی سرور آپلود می‌شود؟', 'a' => 'تبدیل با FileReader در مرورگر انجام می‌شود. ابزار فایل انتخابی را آپلود نمی‌کند.'],
                 ['q' => 'چرا حجم data URI از فایل اصلی بیشتر است؟', 'a' => 'Base64 هر ۳ بایت را به ۴ کاراکتر تبدیل می‌کند، یعنی حدود ۳۳٪ سربار، به‌علاوه‌ی چند کاراکتر سرآیند مثل data:image/png;base64,.'],
-                ['q' => 'آیا SVG را هم باید Base64 کرد؟', 'a' => 'لزوماً نه. برای SVG می‌توانید از data URI بدون Base64 و به‌صورت URL-encoded استفاده کنید که معمولاً کوچک‌تر و خواناتر است؛ این ابزار برای سازگاری همه‌ی فرمت‌ها همه‌چیز را Base64 می‌کند.'],
+                ['q' => 'آیا SVG را هم باید Base64 کرد؟', 'a' => 'همیشه نه. SVG که به‌درستی برای URL کدگذاری شده باشد ممکن است کوچک‌تر و خواناتر باشد. این ابزار برای همهٔ قالب‌های تصویر پذیرفته‌شده از Base64 استفاده می‌کند.'],
             ],
         ],
         'en' => [
-            'intro' => "Base64 encoding makes a file about 33% larger, and the resulting string can't be cached separately by the browser — so a data URI only pays off for small images like icons, logos, or background patterns. This tool reads the image entirely inside your browser, builds the data: string, and hands you ready-to-paste snippets for <img>, CSS background-image, and Markdown. Nothing is uploaded.",
+            'intro' => 'Base64 adds about 33% to the encoded data size before the URL header. An inlined image loads with its HTML or CSS rather than as a separate file. This browser-only tool gives you snippets for <img>, CSS background-image and Markdown.',
             'steps' => [
                 'Drop an image into the box, or click it to pick a file.',
                 'Check the stats table for the original size, data URI length, and percentage size increase.',
@@ -4832,14 +5272,14 @@ return [
                 'Copy the snippet you need — <img>, background-image, or Markdown — with one click.',
             ],
             'faq' => [
-                ['q' => 'How large can a data URI be?', 'a' => "Modern browsers have no hard limit and handle multi-megabyte URIs, but old IE capped them at 32 KB. Practically, keep data URIs under a few KB: base64 adds ~33% and the image can't be cached on its own, so large photos are better linked than inlined."],
-                ['q' => 'Is my image uploaded anywhere?', 'a' => "No. Conversion runs locally with the browser's FileReader; the file never leaves your device."],
+                ['q' => 'How large can a data URI be?', 'a' => 'Limits vary by browser and by where the URL is used. This tool accepts image files up to 15 MiB and warns when the generated URL exceeds 100 KiB. Use a separate file for large images when possible.'],
+                ['q' => 'Is my image uploaded anywhere?', 'a' => 'The conversion uses FileReader in your browser. The tool does not upload the selected file.'],
                 ['q' => 'Why is the data URI bigger than the original file?', 'a' => 'Base64 turns every 3 bytes into 4 characters, a ~33% overhead, plus a short data:...;base64, header prepended to the payload.'],
-                ['q' => 'Should I base64-encode SVGs?', 'a' => 'Not necessarily. SVGs also work as URL-encoded data URIs (no base64), which is usually smaller and stays human-readable. This tool base64-encodes everything for format-agnostic reliability.'],
+                ['q' => 'Should I base64-encode SVGs?', 'a' => 'Not always. A correctly URL-encoded SVG may be smaller and easier to inspect. This tool uses Base64 for all accepted image formats.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Base64 kodlama bir dosyayi yaklasik yuzde 33 buyutur ve olusan dizge tarayici tarafindan ayri olarak onbellege alinamaz; bu yuzden data URI yalnizca simge, logo veya arka plan deseni gibi kucuk gorseller icin mantiklidir. Bu arac gorseli tamamen tarayicinizin icinde okur, data: dizgesini olusturur ve <img>, CSS background-image ve Markdown icin hazir kod parcalarini verir. Hicbir dosya yuklenmez.',
+            'intro' => 'Base64, URL başlığı eklenmeden önce kodlanmış veriye yaklaşık 33% boyut ekler. Satır içine alınan görsel ayrı dosya değil, HTML veya CSS ile yüklenir. Tarayıcı aracı <img>, CSS background-image ve Markdown kodlarını verir.',
             'steps' => [
                 'Bir gorseli kutunun icine surukleyip birakin veya dosya secmek icin uzerine tiklayin.',
                 'Ozgun boyutu, data URI uzunlugunu ve yuzde boyut artisini ozellikler tablosunda gorun.',
@@ -4847,10 +5287,10 @@ return [
                 'Ihtiyaciniz olan kod parcasini — <img>, background-image veya Markdown — tek tiklamayla kopyalayin.',
             ],
             'faq' => [
-                ['q' => 'Bir data URI ne kadar buyuk olabilir?', 'a' => 'Modern tarayicilarda kesin bir sinir yoktur ve megabaytlarca URI islenebilir, ancak eski IE bunu 32 KB ile sinirlardi. Pratikte data URI degerlerini birkac KB altinda tutun; base64 yaklasik yuzde 33 ekler ve gorsel tek basina onbellege alinamaz, bu yuzden buyuk fotograflari gommek yerine baglamak daha iyidir.'],
-                ['q' => 'Gorselim bir yere yuklenir mi?', 'a' => 'Hayir. Donusum tarayicinin FileReader ozelligiyle yerel olarak calisir; dosya cihazinizdan cikmaz.'],
+                ['q' => 'Bir data URI ne kadar buyuk olabilir?', 'a' => 'Sınırlar tarayıcıya ve URL\'nin kullanıldığı yere göre değişir. Araç en çok 15 MiB görsel dosyası kabul eder, üretilen URL 100 KiB\'ı aşınca uyarır. Büyük görüntülerde mümkünse ayrı dosya kullanın.'],
+                ['q' => 'Gorselim bir yere yuklenir mi?', 'a' => 'Dönüşüm tarayıcınızda FileReader ile yapılır. Araç seçilen dosyayı karşıya yüklemez.'],
                 ['q' => 'data URI neden ozgun dosyadan daha buyuk?', 'a' => 'Base64 her 3 bayti 4 karaktere cevirir, bu da yaklasik yuzde 33 ek yuk demektir; ayrica veriye kisa bir data...;base64 basligi eklenir.'],
-                ['q' => 'SVG dosyalarini base64 yapmali miyim?', 'a' => 'Sart degil. SVG dosyalari URL kodlu data URI olarak da calisir (base64 olmadan) ve bu genellikle daha kucuk ve okunabilir kalir. Bu arac tum formatlarda guvenilirlik icin her seyi base64 ile kodlar.'],
+                ['q' => 'SVG dosyalarini base64 yapmali miyim?', 'a' => 'Her zaman değil. Doğru URL kodlamalı SVG daha küçük ve okunaklı olabilir. Bu araç kabul ettiği tüm görsel biçimlerinde Base64 kullanır.'],
             ],
         ],
     ],
