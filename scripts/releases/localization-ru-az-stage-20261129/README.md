@@ -17,12 +17,15 @@ fresh preimage and absence checks, lint, backup, independent signature and
 HTTP acceptance are still required. Observation does not guarantee the state
 has not changed since the preflight.
 
-This is **not enrolled** in the current owner-operated release executor.
+This metadata alone does not enroll the release. Its separately reviewed
+`localization-ru-az-stage-profile.json` is an exact enrollment in the source
+of the owner-operated executor; the trusted executor version still has to be
+installed independently by the production operator.
 `deployment_authorized` is false; no Git merge, metadata review or SSH command
 approval substitutes for scope review and the owner's per-attempt signature.
 No runtime files may be installed through an alternative transport because an
-enrollment is not yet available. A separately reviewed release-specific
-enrollment is required before assembling and preparing an immutable capsule.
+enrollment is not yet installed. Use only the reviewed executor to assemble
+and prepare the immutable capsule.
 
 After any authorized installation and activation, verify all twelve RU/AZ
 pilot pages, fa/en/tr paths, exact product-context switcher links in both

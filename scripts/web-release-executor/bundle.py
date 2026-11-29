@@ -13,10 +13,14 @@ HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
 INTEGRATION_RELEASE = 'international-market-shared-site-20261128'
+LOCALIZATION_RU_AZ_RELEASE = 'localization-ru-az-stage-20261129'
+LOCALIZATION_FR_AR_RELEASE = 'localization-fr-ar-stage-20261129'
 PROFILE_NAMES = {
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
     INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
+    LOCALIZATION_RU_AZ_RELEASE: 'localization-ru-az-stage-profile.json',
+    LOCALIZATION_FR_AR_RELEASE: 'localization-fr-ar-stage-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -36,6 +40,28 @@ INTEGRATION_PATHS = (
     ('routes/international-market.php', 'replace'),
     ('resources/views/pages/international-market.blade.php', 'replace'),
 )
+# The two exact, independently approved scopes are hard-coded. A manifest,
+# profile or capsule cannot choose extra dictionaries, locales or operations.
+LOCALIZATION_GROUPS = (
+    'auth_notice', 'cloud-order', 'cloud_store_guest', 'domain-discovery',
+    'gpu', 'home_discovery', 'home_slides', 'hosting-seo', 'n8n', 'pagination',
+    'server-menu', 'studio_carousel', 'studio_landing', 'vps-catalog',
+)
+LOCALIZATION_PATHS = {
+    LOCALIZATION_RU_AZ_RELEASE: tuple(
+        (f'lang/{locale}/{group}.php', 'add')
+        for locale in ('ru', 'az') for group in LOCALIZATION_GROUPS
+    ) + (
+        ('app/Support/InternationalMarket.php', 'replace'),
+        ('resources/views/partials/header.blade.php', 'overlay'),
+        ('resources/views/partials/public-market-header.blade.php', 'replace'),
+    ),
+    LOCALIZATION_FR_AR_RELEASE: tuple(
+        (f'lang/{locale}/{group}.php', 'add')
+        for locale in ('fr', 'ar') for group in LOCALIZATION_GROUPS
+    ),
+}
+REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -76,6 +102,8 @@ def profile(release=RELEASE):
     require(enrolled['release'] == release, 'profile_release_mismatch')
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
+    elif release in LOCALIZATION_PATHS:
+        validate_localization_profile(enrolled)
     return enrolled
 
 
@@ -106,6 +134,27 @@ def validate_integration_profile(enrolled):
                 'unexpected_integration_pin')
 
 
+def validate_localization_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] in LOCALIZATION_PATHS
+            and enrolled['repository'] == 'servernetir/server', 'invalid_localization_profile')
+    for key, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                      ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[key], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[key]), 'invalid_localization_pin')
+    paths = LOCALIZATION_PATHS[enrolled['release']]
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(paths), 'unexpected_localization_scope')
+    for pinned, (path, _) in zip(pins, paths, strict=True):
+        require(isinstance(pinned, dict) and set(pinned) == {'source', 'destination', 'sha256'}
+                and pinned['source'] == 'website/'+path
+                and pinned['destination'] == 'servernet_app/'+path
+                and isinstance(pinned['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pinned['sha256']),
+                'unexpected_localization_pin')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
@@ -116,6 +165,15 @@ def validate_scope(rows, enrolled):
             require(isinstance(row, dict) and row.get('source') == 'website/'+path
                     and row.get('destination') == integration_destination(path)
                     and row.get('operation') == operation, 'unexpected_integration_scope')
+        return
+    if release in LOCALIZATION_PATHS:
+        validate_localization_profile(enrolled)
+        paths = LOCALIZATION_PATHS[release]
+        require(len(rows) == len(paths), 'unexpected_localization_scope')
+        for row, (path, operation) in zip(rows, paths, strict=True):
+            require(isinstance(row, dict) and row.get('source') == 'website/'+path
+                    and row.get('destination') == 'servernet_app/'+path
+                    and row.get('operation') == operation, 'unexpected_localization_scope')
         return
     expected_count = 14 if release == RELEASE else len(RELAY_PATHS)
     require(len(rows) == len(enrolled['git_blobs']) == expected_count, 'unexpected_scope')
@@ -143,8 +201,10 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     validate_scope(rows, enrolled)
     if enrolled['release'] == RELAY_RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'relay_overlays_not_allowed')
-    if enrolled['release'] == INTEGRATION_RELEASE:
+    if enrolled['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
         require(isinstance(overlays, dict), 'invalid_integration_overlay')
+    if enrolled['release'] == LOCALIZATION_FR_AR_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'fr_ar_overlays_not_allowed')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -157,10 +217,12 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
-            if enrolled['release'] == INTEGRATION_RELEASE:
+            if enrolled['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 64,
                         'invalid_integration_overlay')
+                if enrolled['release'] == LOCALIZATION_RU_AZ_RELEASE:
+                    require(len(entry['edits']) == 1, 'unexpected_localization_overlay_count')
                 for edit in entry['edits']:
                     require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
                             and isinstance(edit['old'], str) and edit['old']

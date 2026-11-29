@@ -7,7 +7,10 @@ absent. Their explicit owner-operated provisioning and normal permissions
 must be confirmed separately before preparation. The existing release
 executor does not create missing destination directories.
 
-This metadata proposal is **not enrolled**. It cannot authorize installation,
+This metadata proposal cannot enroll the release by itself. Its separately
+reviewed `localization-fr-ar-stage-profile.json` is an exact enrollment in the
+executor source; the production operator must install that trusted version.
+The metadata cannot authorize installation,
 and it does not activate French or Arabic routes, switcher, hreflang, sitemap,
 checkout, customer eligibility, currency, configuration or payment. A
 separately reviewed release-specific enrollment, immutable capsule,
