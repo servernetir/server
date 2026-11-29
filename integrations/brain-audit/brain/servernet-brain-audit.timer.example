@@ -1,0 +1,11 @@
+[Unit]
+Description=Update private ServerNet audit journal hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=180
+Persistent=true
+Unit=servernet-brain-audit.service
+
+[Install]
+WantedBy=timers.target
