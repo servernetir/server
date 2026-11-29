@@ -120,6 +120,8 @@ for (const slug of [
     'password-generator', 'hash-generator', 'uuid-generator', 'byte-converter',
     'barcode-generator', 'border-radius-generator', 'clip-path-generator', 'color-shades', 'css-loader',
     'image-cropper', 'image-color-picker',
+    'css-minifier', 'css-triangle', 'cubic-bezier', 'html-formatter',
+    'html-minifier', 'whitespace-remover', 'json-tree',
 ]) {
     assert(guideTargets.every(locale => guideCatalog.get(slug)?.has(locale)), 'Missing staged guide: ' + slug);
 }
