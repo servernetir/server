@@ -5,4 +5,5 @@ return [
     'input' => 'Giriş məlumatı',
     'filter' => 'Filtr',
     'faq' => 'Tez-tez verilən suallar',
+    'workspace_connect' => 'İnteqrasiyanızı qurun',
 ];

@@ -2,7 +2,11 @@
 
 // Staged shared customer-facing labels; remaining keys are inventoried separately.
 return [
+    'add' => [
+        'domain' => 'Nom de domaine',
+    ],
     'claim' => [
+        'cancel_btn' => 'Annuler la demande',
         'expires' => 'Valable jusqu\'au :date',
     ],
     'zone' => [
@@ -14,6 +18,7 @@ return [
         'current_dmarc' => 'DMARC',
     ],
     'form' => [
+        'type' => 'Type',
         'flags' => 'Indicateurs',
     ],
     'import' => [

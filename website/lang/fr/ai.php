@@ -5,4 +5,5 @@ return [
     'input' => 'Entrée',
     'filter' => 'Filtre',
     'faq' => 'Questions fréquentes',
+    'workspace_connect' => 'Créez votre intégration',
 ];
