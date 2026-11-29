@@ -1,10 +1,10 @@
 <div class="wt-two">
   <div class="wt-pane">
-    <label>Unix Timestamp</label>
+    <label for="s-ts">{{ __('ui.wt_ts_unix') }}</label>
     <input type="number" id="s-ts" class="wt-input-lg" dir="ltr" placeholder="1784451801">
   </div>
   <div class="wt-pane">
-    <label>{{ __('ui.wt_ts_datetime') }}</label>
+    <label for="s-dt">{{ __('ui.wt_ts_datetime') }}</label>
     <input type="datetime-local" id="s-dt" class="wt-input-lg" step="1" dir="ltr">
   </div>
 </div>
@@ -18,15 +18,21 @@
 (function () {
   const $ = id => document.getElementById(id);
   const L = { utc:@json(__('ui.wt_ts_utc')), local:@json(__('ui.wt_ts_local')),
-              iso:'ISO 8601', rel:@json(__('ui.wt_ts_relative')), bad:@json(__('ui.wt_date_err')) };
+              iso:'ISO 8601', rel:@json(__('ui.wt_ts_relative')), bad:@json(__('ui.wt_date_err')),
+              now:@json(__('ui.wt_ts_now')) };
+  const locale = @json(app()->getLocale());
+  const relative = new Intl.RelativeTimeFormat(locale, { style: 'short', numeric: 'always' });
+  const utcDate = new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory', dateStyle: 'medium', timeStyle: 'long', timeZone: 'UTC',
+  });
   let busy = false;
 
   function rel(ms) {
     const d = Math.round((ms - Date.now()) / 1000);
     const abs = Math.abs(d);
-    const U = [[31536000,'y'],[2592000,'mo'],[86400,'d'],[3600,'h'],[60,'m'],[1,'s']];
-    for (const [sec,label] of U) if (abs >= sec) return (d<0?'-':'+') + Math.floor(abs/sec) + label;
-    return '0s';
+    const U = [[31536000,'year'],[2592000,'month'],[86400,'day'],[3600,'hour'],[60,'minute'],[1,'second']];
+    for (const [sec,unit] of U) if (abs >= sec) return relative.format(Math.sign(d) * Math.floor(abs/sec), unit);
+    return L.now;
   }
 
   function show(ms) {
@@ -34,13 +40,13 @@
     if (isNaN(d.getTime())) { $('s-out').innerHTML=''; $('s-msg').textContent=L.bad; $('s-msg').className='wt-status err'; return; }
     $('s-msg').textContent=''; $('s-msg').className='wt-status';
     const rows = [
-      [L.iso,   d.toISOString()],
-      [L.utc,   d.toUTCString()],
-      [L.local, d.toLocaleString()],
-      [L.rel,   rel(ms)],
+      [L.iso,   d.toISOString(), 'ltr'],
+      [L.utc,   utcDate.format(d), 'auto'],
+      [L.local, d.toLocaleString(locale, { calendar: 'gregory' }), 'auto'],
+      [L.rel,   rel(ms), 'auto'],
     ];
     $('s-out').innerHTML = rows.map(r =>
-      '<div class="wt-out-row"><span>'+r[0]+'</span><b dir="ltr">'+r[1]+'</b></div>').join('');
+      '<div class="wt-out-row"><span>'+r[0]+'</span><b dir="'+r[2]+'">'+r[1]+'</b></div>').join('');
   }
 
   function fromTs() {

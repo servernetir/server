@@ -106,8 +106,8 @@
 </div>
 
 <section class="wt-pane" style="margin-top:20px">
-  <h2>{{ lc(['fa' => 'استفاده از کد در سایت', 'en' => 'Use the generated CSS on your website', 'tr' => 'Üretilen CSS kodunu sitenizde kullanın']) }}</h2>
-  <p>{{ lc(['fa' => 'خروجی بالا را در استایل عنصر جایگزین clip-path نمونه زیر کنید. عنصر باید ابعاد و پس‌زمینه یا تصویر داشته باشد؛ این ابزار فایل عکس بریده‌شده تولید نمی‌کند.', 'en' => 'Replace the example clip-path declaration below with the output above. Give the element dimensions and a background or image. This tool generates CSS; it does not export a cropped image file.', 'tr' => 'Aşağıdaki örnek clip-path tanımını yukarıdaki çıktıyla değiştirin. Öğeye boyut ve arka plan veya görsel verin. Araç CSS üretir; kırpılmış görsel dosyası dışa aktarmaz.']) }}</p>
+  <h2>{{ __('ui.wt_cp_example_heading') }}</h2>
+  <p>{{ __('ui.wt_cp_example_description') }}</p>
   <pre dir="ltr" style="overflow:auto"><code>.badge-shape {
   width: 12rem;
   aspect-ratio: 1;

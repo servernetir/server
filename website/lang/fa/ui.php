@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'زمان‌مهر یونیکس',
+    'wt_cc_css_var' => 'متغیر CSS',
+    'wt_cc_aa_large' => 'AA (متن درشت)',
+    'wt_password_entropy' => 'حدود :bits بیت آنتروپی',
     'sr_contract' => 'قیمت تازهٔ کاتالوگ فعلاً در دسترس نیست؛ مبلغ از قرارداد ماهانهٔ فعلی شما و تخفیف معتبر همین دوره محاسبه شده است. هزینهٔ راه‌اندازی مجدد ندارد.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'تمدید و انتخاب دوره',
@@ -622,6 +626,8 @@ return [
     'wt_brg_shuffle' => 'حباب تصادفی',
     'wt_brg_none' => 'بدون گِردی',
     'wt_cp_mode' => 'حالت',
+    'wt_cp_example_heading' => 'استفاده از کد در سایت',
+    'wt_cp_example_description' => 'خروجی بالا را در استایل عنصر جایگزین clip-path نمونه زیر کنید. عنصر باید ابعاد و پس‌زمینه یا تصویر داشته باشد؛ این ابزار فایل عکس بریده‌شده تولید نمی‌کند.',
     'wt_cp_poly' => 'چندضلعی',
     'wt_cp_circle' => 'دایره',
     'wt_cp_ellipse' => 'بیضی',
