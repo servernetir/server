@@ -1,0 +1,36 @@
+name: Resolve isolated Web Push dependency lock
+
+on:
+  push:
+    branches: ['feature/ticket-web-push-20261129']
+    paths:
+      - 'website/composer.json'
+      - '.github/workflows/web-push-lock-prepare.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Resolve only the requested dependency and its requirements
+        working-directory: website
+        run: |
+          test ! -e .env
+          composer update minishlink/web-push --with-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          composer validate --no-check-publish
+          sha256sum composer.lock
+          printf '%s\n' 'SERVERNET_LOCK_DIFF_BEGIN'
+          git diff --no-color -- composer.lock
+          printf '%s\n' 'SERVERNET_LOCK_DIFF_END'
