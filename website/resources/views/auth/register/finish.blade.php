@@ -1,16 +1,16 @@
 @extends('auth.shell')
-@section('title', __('ui.auth_pw_title').' — ServerNet')
+@section('title', $registrationLanguage->text('ui.auth_pw_title').' — ServerNet')
 
 @section('heading')
   @if(!empty($reg['name']))
-    {{ __('ui.auth_pw_welcome', ['name' => $reg['name']]) }}
+    {{ $registrationLanguage->text('ui.auth_pw_welcome', ['name' => $reg['name']]) }}
   @else
-    {{ __('ui.auth_pw_title') }}
+    {{ $registrationLanguage->text('ui.auth_pw_title') }}
   @endif
 @endsection
 
 @section('sub')
-  {{ !empty($reg['name']) ? __('ui.auth_pw_sub_verified') : __('ui.auth_pw_sub') }}
+  {{ !empty($reg['name']) ? $registrationLanguage->text('ui.auth_pw_sub_verified') : $registrationLanguage->text('ui.auth_pw_sub') }}
 @endsection
 
 @section('form')
@@ -18,36 +18,36 @@
     // ⚠ آرایه اینجا ساخته می‌شود و نه درون‌خطی در @json — آرایهٔ چندخطیِ
     // درون‌خطی، پارسر Blade را می‌شکند و صفحه ۵۰۰ می‌دهد.
     $pwStrings = [
-        'hint'     => __('ui.auth_pw_hint'),
-        'short'    => __('ui.auth_pw_short'),
-        'strength' => __('ui.auth_pw_strength', ['level' => '__L__']),
+        'hint'     => $registrationLanguage->text('ui.auth_pw_hint'),
+        'short'    => $registrationLanguage->text('ui.auth_pw_short'),
+        'strength' => $registrationLanguage->text('ui.auth_pw_strength', ['level' => '__L__']),
         'levels'   => [
-            __('ui.auth_pw_v1'), __('ui.auth_pw_v2'), __('ui.auth_pw_v3'),
-            __('ui.auth_pw_v4'), __('ui.auth_pw_v5'),
+            $registrationLanguage->text('ui.auth_pw_v1'), $registrationLanguage->text('ui.auth_pw_v2'), $registrationLanguage->text('ui.auth_pw_v3'),
+            $registrationLanguage->text('ui.auth_pw_v4'), $registrationLanguage->text('ui.auth_pw_v5'),
         ],
     ];
 @endphp
 
-<form method="POST" action="{{ lroute('register.finish') }}" class="auth-f" id="pwf" novalidate>
+<form method="POST" action="{{ lroute('register.finish', $registrationLanguage->parameters()) }}" class="auth-f" id="pwf" novalidate>
   @csrf
 
   <div class="auth-field" data-check="pw">
-    <label for="password">{{ __('ui.auth_password') }}</label>
+    <label for="password">{{ $registrationLanguage->text('ui.auth_password') }}</label>
     <input type="password" id="password" name="password" dir="ltr"
            autocomplete="new-password" minlength="10" required
            autofocus aria-describedby="pw-meter">
     {{-- سنجهٔ قدرت: بازخورد فوری، ولی قاعدهٔ واقعی (حداقل ۱۰ نویسه) سمت سرور است --}}
     <div id="pw-meter" style="margin-top:9px" aria-live="polite">
       <div class="auth-prog-bar"><i id="pw-bar" style="width:0"></i></div>
-      <small id="pw-text">{{ __('ui.auth_pw_hint') }}</small>
+      <small id="pw-text">{{ $registrationLanguage->text('ui.auth_pw_hint') }}</small>
     </div>
   </div>
 
   <div class="auth-field" data-check="pw2">
-    <label for="password_confirmation">{{ __('ui.auth_password_again') }}</label>
+    <label for="password_confirmation">{{ $registrationLanguage->text('ui.auth_password_again') }}</label>
     <input type="password" id="password_confirmation" name="password_confirmation" dir="ltr"
            autocomplete="new-password" minlength="10" required>
-    <span class="msg">{{ __('ui.auth_pw_mismatch') }}</span>
+    <span class="msg">{{ $registrationLanguage->text('ui.auth_pw_mismatch') }}</span>
   </div>
 
   <label class="auth-check">
@@ -62,15 +62,19 @@
          ⚠ و در خودِ کامنت هم نباید جداکنندهٔ Blade نوشت: کامنت را زودتر
          می‌بندد و بقیه‌اش به‌عنوان کد اجرا می‌شود. همین‌جا یک بار ۵۰۰ داد. --}}
     @php
-        $termsLink   = '<a href="'.lroute('terms').'" target="_blank" rel="noopener">'.e(__('ui.auth_terms')).'</a>';
-        $privacyLink = '<a href="'.lroute('privacy').'" target="_blank" rel="noopener">'.e(__('ui.auth_privacy')).'</a>';
-        $termsLine   = __('ui.auth_terms_accept', ['terms' => $termsLink, 'privacy' => $privacyLink]);
+        $englishDoc  = $registrationLanguage->isPreview() ? ' hreflang="en"' : '';
+        $termsLink   = '<a href="'.e($registrationLanguage->legalUrl('terms')).'"'.$englishDoc.' target="_blank" rel="noopener">'.e($registrationLanguage->text('ui.auth_terms')).'</a>';
+        $privacyLink = '<a href="'.e($registrationLanguage->legalUrl('privacy')).'"'.$englishDoc.' target="_blank" rel="noopener">'.e($registrationLanguage->text('ui.auth_privacy')).'</a>';
+        $termsLine   = $registrationLanguage->text('ui.auth_terms_accept', ['terms' => $termsLink, 'privacy' => $privacyLink]);
     @endphp
     <span>{!! $termsLine !!}</span>
   </label>
+  @if($registrationLanguage->isPreview())
+    <p class="auth-legal-notice">{{ $registrationLanguage->text('customer-registration.legal_english') }}</p>
+  @endif
   @error('terms')<p id="terms-error" role="alert">{{ $message }}</p>@enderror
 
-  <button type="submit" class="auth-btn"><span class="spin"></span><span>{{ __('ui.auth_create') }}</span></button>
+  <button type="submit" class="auth-btn"><span class="spin"></span><span>{{ $registrationLanguage->text('ui.auth_create') }}</span></button>
 </form>
 
 <script>
@@ -121,10 +125,10 @@
 @section('assure')
   <div>
     <svg class="icon"><use href="#i-key"/></svg>
-    <span>{!! __('ui.auth_pw_hashed') !!}</span>
+    <span>{!! $registrationLanguage->text('ui.auth_pw_hashed') !!}</span>
   </div>
   <div>
     <svg class="icon"><use href="#i-shield"/></svg>
-    <span>{!! __('ui.auth_2fa_later') !!}</span>
+    <span>{!! $registrationLanguage->text('ui.auth_2fa_later') !!}</span>
   </div>
 @endsection

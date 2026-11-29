@@ -270,10 +270,13 @@ test('the customer dashboard keeps its original layout and two-way language swit
   }
 });
 
-test('localized login, verification and authenticator forms work in the existing browser shell', {timeout: 90000}, async () => {
+test('localized sign-in and registration use the existing browser forms', {timeout: 130000}, async () => {
   const fixtures = process.env.INTERNATIONAL_MARKET_BROWSER_FIXTURES;
   assert.ok(fixtures, 'export the Laravel browser fixtures first');
-  const views = new Map([['/en/login','login'], ['/en/login/code','login-code'], ['/en/login/2fa','login-2fa']]);
+  const views = new Map([
+    ['/en/login','login'], ['/en/login/code','login-code'], ['/en/login/2fa','login-2fa'],
+    ['/en/register','register-start'], ['/en/register/verify','register-verify'], ['/en/register/finish','register-finish'],
+  ]);
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'});
@@ -316,16 +319,25 @@ test('localized login, verification and authenticator forms work in the existing
             await auth.locator('#toggle').click();
             assert.equal(await auth.locator('#identifier').getAttribute('type'), 'tel');
             assert.equal(await auth.locator('#identifier').getAttribute('inputmode'), 'tel');
-          } else if (name.endsWith('/code')) {
+          } else if (name.endsWith('/code') || name.endsWith('/verify')) {
             assert.equal(await auth.locator('#otp input').count(), 6);
             assert.equal(await auth.locator('#d1').getAttribute('autocomplete'), 'one-time-code');
             await auth.locator('#d1').press('1');
             await auth.locator('#d2').press('2');
             assert.equal(await auth.locator('#code').inputValue(), '12');
-          } else {
+          } else if (name.endsWith('/2fa')) {
             assert.equal(await auth.locator('#tfa-code').getAttribute('maxlength'), '24');
             await auth.locator('#tfa-code').fill('abcde-fghij');
             assert.equal(await auth.locator('#tfa-code').inputValue(), 'abcde-fghij');
+          } else if (name === '/en/register') {
+            assert.equal(await auth.locator('#phone').getAttribute('inputmode'), 'tel');
+            assert.equal(await auth.locator('input[name="national_id"]').count(), 0);
+            assert.equal(await auth.locator('#first_name').getAttribute('autocomplete'), 'given-name');
+          } else {
+            assert.equal(await auth.locator('input[name="terms"]').isChecked(), false);
+            assert.equal(await auth.locator('label.auth-check a[hreflang="en"]').count(), 2);
+            await auth.locator('#password').fill('Fixture-password-11');
+            assert.ok((await auth.locator('#pw-bar').getAttribute('style')).includes('100%'));
           }
           await page.locator(`.topbar nav.lang-links a[lang="${target}"]`).click();
           await page.waitForURL(origin+name+'?display='+target);

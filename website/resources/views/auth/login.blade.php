@@ -81,7 +81,10 @@
 @endsection
 
 @section('aside')
+  @php
+    $registrationParams = $loginLanguage->parameters('registration');
+  @endphp
   {{ $loginLanguage->text('ui.auth_no_account') }}
-  <a href="{{ lroute('register') }}" @if($loginLanguage->isPreview()) hreflang="en" @endif>{{ $loginLanguage->text('ui.auth_do_register') }}</a>
-  @if($loginLanguage->isPreview())<br><small>{{ $loginLanguage->text('customer-login.english_signup') }}</small>@endif
+  <a href="{{ lroute('register', $registrationParams) }}" @if($loginLanguage->isPreview()) hreflang="{{ $registrationParams['display'] ?? 'en' }}" @endif>{{ $loginLanguage->text('ui.auth_do_register') }}</a>
+  @if($loginLanguage->isPreview() && $registrationParams === [])<br><small>{{ $loginLanguage->text('customer-login.english_signup') }}</small>@endif
 @endsection

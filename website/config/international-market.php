@@ -18,4 +18,7 @@ return [
 
     // Sign-in copy on existing routes only; does not change OTP delivery or account policy.
     'customer_login_locales' => [],
+
+    // International registration copy only. Legal consent remains the English record.
+    'customer_registration_locales' => [],
 ];

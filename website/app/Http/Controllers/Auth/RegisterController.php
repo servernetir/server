@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\CustomerProfile;
 use App\Services\Identity\IranianKyc;
 use App\Services\Otp\OtpService;
+use App\Support\CustomerAuthLanguage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -58,6 +59,7 @@ class RegisterController extends Controller
 
     public function showStart(Request $request)
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         // اگر قبلاً وارد شده، ثبت‌نام معنی ندارد
         if (Auth::guard('customer')->check()) {
             return redirect()->route($this->rp().'account.home');
@@ -65,11 +67,12 @@ class RegisterController extends Controller
 
         return view('auth.register.start', [
             'iranian' => $this->isIranianFlow(),
-        ] + $this->shell('contact', $this->isIranianFlow()));
+        ] + $this->shell('contact', $this->isIranianFlow(), $language));
     }
 
     public function start(Request $request): RedirectResponse
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         $iranian = $this->isIranianFlow();
         $google = $this->googleRegistration($request);
         if ($google !== null) {
@@ -93,12 +96,12 @@ class RegisterController extends Controller
             $rules['last_name']  = ['required', 'string', 'max:100'];
         }
 
-        $data = $request->validate($rules, [], [
-            'email' => __('ui.auth_email'),
-            'phone' => __('ui.auth_mobile'),
-            'type'  => __('ui.auth_acct_type'),
-            'first_name' => __('ui.auth_first_name'),
-            'last_name'  => __('ui.auth_last_name'),
+        $data = $request->validate($rules, $language->registrationValidationMessages(), [
+            'email' => $language->text('ui.auth_email'),
+            'phone' => $language->text('ui.auth_mobile'),
+            'type'  => $language->text('ui.auth_acct_type'),
+            'first_name' => $language->text('ui.auth_first_name'),
+            'last_name'  => $language->text('ui.auth_last_name'),
         ]);
 
         $email = mb_strtolower(trim($data['email']));
@@ -112,20 +115,20 @@ class RegisterController extends Controller
 
         if (! $iranian && $phone === '') {
             return back()->withInput()->withErrors([
-                'phone' => __('ui.auth_mobile_intl_bad'),
+                'phone' => $language->text('ui.auth_mobile_intl_bad'),
             ]);
         }
 
         // حساب فعال با این ایمیل یا شماره؟ ثبت‌نام دوباره معنی ندارد
         if ($this->takenByActive('email', $email)) {
             return back()->withInput()->withErrors([
-                'email' => __('ui.auth_email_taken'),
+                'email' => $language->text('ui.auth_email_taken'),
             ]);
         }
 
         if ($phone !== null && $this->takenByActive('phone', $phone)) {
             return back()->withInput()->withErrors([
-                'phone' => __('ui.auth_phone_taken'),
+                'phone' => $language->text('ui.auth_phone_taken'),
             ]);
         }
 
@@ -166,7 +169,7 @@ class RegisterController extends Controller
                 'email_ok' => true, 'google_subject' => $google['sub'],
                 'first_name' => trim($data['first_name']), 'last_name' => trim($data['last_name']),
             ]);
-            return $this->afterForeignEmail($request, $request->session()->get('reg'));
+            return $this->afterForeignEmail($request, $request->session()->get('reg'), $language);
         }
 
         $issue = $this->otp->issue($channel, $destination, 'register', $request->ip());
@@ -175,7 +178,7 @@ class RegisterController extends Controller
             // فقط روی فیلدی که واقعاً مقصد بود — قبلاً روی هر دو می‌نشست و
             // کاربر یک خطا را دو بار می‌دید
             return back()->withInput()->withErrors([
-                $iranian ? 'phone' : 'email' => $issue->error,
+                $iranian ? 'phone' : 'email' => $language->otpMessage($issue->failureReason(), $issue->error, $issue->retryAfter),
             ]);
         }
 
@@ -196,31 +199,34 @@ class RegisterController extends Controller
             'last_name'  => trim((string) ($data['last_name'] ?? '')),
         ]);
 
-        return redirect()->route($this->rp().'register.verify');
+        return redirect()->route($this->rp().'register.verify', $language->parameters());
     }
 
     // ───────────────────────── مرحلهٔ ۲ — کد ─────────────────────────
 
     public function showVerify(Request $request)
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
         return view('auth.register.verify', [
             'reg'     => $reg,
             'masked'  => $this->mask($reg),
             'iranian' => $reg['iranian'],
-        ] + $this->shell('verify', $reg['iranian']));
+        ] + $this->shell('verify', $reg['iranian'], $language));
     }
 
     public function verify(Request $request): RedirectResponse
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
-        $request->validate(['code' => ['required', 'string', 'max:12']], [], ['code' => __('ui.auth_code')]);
+        $request->validate(['code' => ['required', 'string', 'max:12']], $language->validationMessages(),
+            ['code' => $language->text('ui.auth_code')]);
 
         /*
         | کدِ مرحلهٔ سندباکسی را خودِ AWS ساخته و فقط خودش می‌تواند بسنجد —
@@ -231,14 +237,14 @@ class RegisterController extends Controller
                 ->sandboxVerify((string) $reg['phone'], $request->string('code')->toString());
 
             if (! $ok) {
-                return back()->withErrors(['code' => __('ui.auth_code_wrong')]);
+                return back()->withErrors(['code' => $language->text('ui.auth_code_wrong')]);
             }
 
             $reg['phone_ok'] = true;
             $reg['verified'] = true;
             $request->session()->put('reg', $reg);
 
-            return redirect()->route($this->rp().'register.finish');
+            return redirect()->route($this->rp().'register.finish', $language->parameters());
         }
 
         // 🔴 مقصد از خودِ کانال — نه از حدسِ «ایرانی/خارجی». کانالِ sms یعنی
@@ -251,7 +257,7 @@ class RegisterController extends Controller
         );
 
         if (! $check->ok) {
-            return back()->withErrors(['code' => $check->error]);
+            return back()->withErrors(['code' => $language->otpMessage($check->failureReason(), $check->error)]);
         }
 
         if ($reg['iranian']) {
@@ -262,7 +268,7 @@ class RegisterController extends Controller
         }
 
         if ($reg['channel'] === 'email') {
-            return $this->afterForeignEmail($request, $reg);
+            return $this->afterForeignEmail($request, $reg, $language);
         }
 
         // مرحلهٔ پیامکیِ خارجی قبول شد — هر دو مقصد تأییدشده
@@ -270,10 +276,10 @@ class RegisterController extends Controller
         $reg['verified'] = true;
         $request->session()->put('reg', $reg);
 
-        return redirect()->route($this->rp().'register.finish');
+        return redirect()->route($this->rp().'register.finish', $language->parameters());
     }
 
-    private function afterForeignEmail(Request $request, array $reg): RedirectResponse
+    private function afterForeignEmail(Request $request, array $reg, CustomerAuthLanguage $language): RedirectResponse
     {
             $reg['email_ok'] = true;
 
@@ -309,8 +315,8 @@ class RegisterController extends Controller
                         $reg['sandbox'] = true;
                         $request->session()->put('reg', $reg);
 
-                        return redirect()->route($this->rp().'register.verify')
-                            ->with('reg_notice', __('ui.auth_sms_sandbox_sent'));
+                        return redirect()->route($this->rp().'register.verify', $language->parameters())
+                            ->with('reg_notice', $language->text('ui.auth_sms_sandbox_sent'));
                     }
 
                     /*
@@ -321,7 +327,7 @@ class RegisterController extends Controller
                     $reg['verified'] = true;
                     $request->session()->put('reg', $reg);
 
-                    return redirect()->route($this->rp().'register.finish');
+                    return redirect()->route($this->rp().'register.finish', $language->parameters());
                 }
 
                 $issue = $this->otp->issue('sms', $reg['phone'], 'register', $request->ip());
@@ -332,24 +338,25 @@ class RegisterController extends Controller
                 if (! $issue->ok) {
                     // ایمیل تأیید شده و می‌مانَد؛ «ارسال دوباره» همین مرحلهٔ
                     // پیامکی را دوباره می‌زند و «تغییر شماره» به فرمِ اول برمی‌گردد.
-                    return redirect()->route($this->rp().'register.verify')
-                        ->withErrors(['code' => __('ui.auth_sms_stage_fail')]);
+                    return redirect()->route($this->rp().'register.verify', $language->parameters())
+                        ->withErrors(['code' => $language->text('ui.auth_sms_stage_fail')]);
                 }
 
-                return redirect()->route($this->rp().'register.verify')
-                    ->with('reg_notice', __('ui.auth_sms_stage_sent'));
+                return redirect()->route($this->rp().'register.verify', $language->parameters())
+                    ->with('reg_notice', $language->text('ui.auth_sms_stage_sent'));
             }
 
             $reg['verified'] = true;
             $request->session()->put('reg', $reg);
 
-            return redirect()->route($this->rp().'register.finish');
+            return redirect()->route($this->rp().'register.finish', $language->parameters());
     }
 
     public function resend(Request $request): RedirectResponse
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
         // ارسالِ دوبارهٔ مرحلهٔ سندباکسی = Createِ دوباره (AWS همان کد را بازمی‌فرستد)
@@ -357,34 +364,35 @@ class RegisterController extends Controller
             $ok = app(\App\Services\Sms\SnsSender::class)->sandboxAdd((string) $reg['phone']);
 
             return $ok
-                ? back()->with('ok', __('ui.auth_code_resent'))
-                : back()->withErrors(['code' => __('ui.auth_sms_stage_fail')]);
+                ? back()->with('ok', $language->text('ui.auth_code_resent'))
+                : back()->withErrors(['code' => $language->text('ui.auth_sms_stage_fail')]);
         }
 
         $destination = $reg['channel'] === 'sms' ? $reg['phone'] : $reg['email'];
         $issue = $this->otp->issue($reg['channel'], $destination, 'register', $request->ip());
 
         if (! $issue->ok) {
-            return back()->withErrors(['code' => $issue->error]);
+            return back()->withErrors(['code' => $language->otpMessage($issue->failureReason(), $issue->error, $issue->retryAfter)]);
         }
 
         if ($reg['channel'] === 'email' && ! $reg['iranian']) {
             $this->mailCode($reg['email']);
         }
 
-        return back()->with('ok', __('ui.auth_code_resent'));
+        return back()->with('ok', $language->text('ui.auth_code_resent'));
     }
 
     // ─────────────────── مرحلهٔ ۳ — احراز هویت (پولی) ───────────────────
 
     public function showIdentity(Request $request)
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request, needVerified: true)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
         if (! $reg['iranian']) {
-            return redirect()->route($this->rp().'register.finish');
+            return redirect()->route($this->rp().'register.finish', $language->parameters());
         }
 
         return view('auth.register.identity', ['reg' => $reg] + $this->shell('identity', true));
@@ -392,13 +400,14 @@ class RegisterController extends Controller
 
     public function identity(Request $request): RedirectResponse
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request, needVerified: true)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
         // Foreign registration never submits an Iranian identity inquiry, even via a direct POST.
         if (! $reg['iranian']) {
-            return redirect()->route($this->rp().'register.finish');
+            return redirect()->route($this->rp().'register.finish', $language->parameters());
         }
 
         $data = $request->validate([
@@ -429,7 +438,7 @@ class RegisterController extends Controller
         if (! $this->otp->recentlyVerified('sms', $reg['phone'], 'register')) {
             $request->session()->forget('reg');
 
-            return redirect()->route($this->rp().'register')
+            return redirect()->route($this->rp().'register', $language->parameters())
                 ->withErrors(['phone' => 'اعتبار تأیید شماره تمام شد. از ابتدا شروع کنید.']);
         }
 
@@ -461,28 +470,30 @@ class RegisterController extends Controller
         $reg['name']        = trim($outcome->verification->first_name.' '.$outcome->verification->last_name);
         $request->session()->put('reg', $reg);
 
-        return redirect()->route($this->rp().'register.finish');
+        return redirect()->route($this->rp().'register.finish', $language->parameters());
     }
 
     // ───────────────────── مرحلهٔ ۴ — رمز و شرایط ─────────────────────
 
     public function showFinish(Request $request)
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request, needVerified: true)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
         if ($reg['iranian'] && empty($reg['identity_ok'])) {
             return redirect()->route($this->rp().'register.identity');
         }
 
-        return view('auth.register.finish', ['reg' => $reg] + $this->shell('password', $reg['iranian']));
+        return view('auth.register.finish', ['reg' => $reg] + $this->shell('password', $reg['iranian'], $language));
     }
 
     public function finish(Request $request): RedirectResponse
     {
+        $language = CustomerAuthLanguage::forRequest($request);
         if (($reg = $this->reg($request, needVerified: true)) === null) {
-            return redirect()->route($this->rp().'register');
+            return redirect()->route($this->rp().'register', $language->parameters());
         }
 
         if ($reg['iranian'] && empty($reg['identity_ok'])) {
@@ -493,20 +504,20 @@ class RegisterController extends Controller
             'password' => ['required', 'string', 'min:10', 'max:200', 'confirmed'],
             'terms'    => ['accepted'],
         ], [
-            'terms.accepted'  => __('google.terms_required'),
-            'password.min'    => __('ui.auth_pw_short'),
-            'password.confirmed' => __('ui.auth_pw_mismatch'),
-        ], ['password' => __('ui.auth_password')]);
+            'terms.accepted'  => $language->text('google.terms_required'),
+            'password.min'    => $language->text('ui.auth_pw_short'),
+            'password.confirmed' => $language->text('ui.auth_pw_mismatch'),
+        ] + $language->registrationValidationMessages(), ['password' => $language->text('ui.auth_password')]);
 
         if (! empty($reg['google_subject'])) {
             $google = $this->googleRegistration($request);
             if ($google === null || $google['sub'] !== $reg['google_subject'] || $google['email'] !== $reg['email']) {
                 $request->session()->forget(['reg', 'google_registration']);
-                return redirect()->route($this->rp().'register')->withErrors(['email' => __('google.failed')]);
+                return redirect()->route($this->rp().'register', $language->parameters())->withErrors(['email' => $language->text('google.failed')]);
             }
         }
-        $customer = \DB::transaction(function () use ($reg, $request) {
-            $customer = $this->pendingCustomer($reg);
+        $customer = \DB::transaction(function () use ($reg, $request, $language) {
+            $customer = $this->pendingCustomer($reg, $language);
 
             $customer->forceFill([
                 'password'           => Hash::make($request->string('password')->toString()),
@@ -573,8 +584,8 @@ class RegisterController extends Controller
         | ترتیب مهم است: اگر `intended()` پیش از `login()` خوانده شود، هنوز
         | نشستِ مهمان است و چیزِ درستی برنمی‌گردد.
         */
-        return redirect()->intended(route($this->rp().'account.home'))
-            ->with('ok', __('ui.auth_account_created'));
+        return redirect()->intended($language->dashboardDestination($request, $this->rp().'account.home'))
+            ->with('ok', $language->text('ui.auth_account_created'));
     }
 
     // ───────────────────────────── کمکی‌ها ─────────────────────────────
@@ -586,20 +597,21 @@ class RegisterController extends Controller
      * که کد ملی ندارد بی‌معنی است. شماره‌گذاری در قالب خودکار است تا حذف
      * یک گام، شمارهٔ بقیه را دستی نشکند.
      */
-    private function shell(string $current, bool $iranian): array
+    private function shell(string $current, bool $iranian, ?CustomerAuthLanguage $language = null): array
     {
+        $translate = static fn (string $key) => $language?->text($key) ?? __($key);
         $steps = [
-            ['key' => 'contact', 'title' => __('ui.auth_s_contact'), 'desc' => __('ui.auth_s_contact_d')],
-            ['key' => 'verify',  'title' => __('ui.auth_s_verify'),  'desc' => __('ui.auth_s_verify_d')],
+            ['key' => 'contact', 'title' => $translate('ui.auth_s_contact'), 'desc' => $translate('ui.auth_s_contact_d')],
+            ['key' => 'verify',  'title' => $translate('ui.auth_s_verify'),  'desc' => $translate('ui.auth_s_verify_d')],
         ];
 
         if ($iranian) {
-            $steps[] = ['key' => 'identity', 'title' => __('ui.auth_s_identity'), 'desc' => __('ui.auth_s_identity_d')];
+            $steps[] = ['key' => 'identity', 'title' => $translate('ui.auth_s_identity'), 'desc' => $translate('ui.auth_s_identity_d')];
         }
 
-        $steps[] = ['key' => 'password', 'title' => __('ui.auth_s_password'), 'desc' => __('ui.auth_s_password_d')];
+        $steps[] = ['key' => 'password', 'title' => $translate('ui.auth_s_password'), 'desc' => $translate('ui.auth_s_password_d')];
 
-        return ['authSteps' => $steps, 'authStep' => $current];
+        return ['authSteps' => $steps, 'authStep' => $current, 'registrationLanguage' => $language];
     }
 
     /** نشست ثبت‌نام؛ null یعنی از ابتدا شروع کند */
@@ -626,14 +638,15 @@ class RegisterController extends Controller
      * (یا صاحب واقعی آن ایمیل) بعداً می‌تواند ثبت‌نام را کامل کند. حساب‌های
      * فعال زودتر در start رد شده‌اند، پس اینجا هیچ حساب واقعی بازنویسی نمی‌شود.
      */
-    private function pendingCustomer(array $reg): Customer
+    private function pendingCustomer(array $reg, ?CustomerAuthLanguage $language = null): Customer
     {
+        $translate = static fn (string $key) => $language?->text($key) ?? __($key);
         if (! empty($reg['customer_id'])) {
             $found = Customer::find($reg['customer_id']);
 
             if ($found !== null) {
                 if ($found->status !== 'pending' || $found->email !== $reg['email'] || $found->phone !== $reg['phone']) {
-                    throw \Illuminate\Validation\ValidationException::withMessages(['email' => __('ui.auth_email_taken')]);
+                    throw \Illuminate\Validation\ValidationException::withMessages(['email' => $translate('ui.auth_email_taken')]);
                 }
                 return $found;
             }
@@ -650,10 +663,10 @@ class RegisterController extends Controller
         }
 
         if ($customer->exists && $customer->status !== 'pending') {
-            throw \Illuminate\Validation\ValidationException::withMessages(['email' => __('ui.auth_email_taken')]);
+            throw \Illuminate\Validation\ValidationException::withMessages(['email' => $translate('ui.auth_email_taken')]);
         }
         if ($customer->exists && $customer->email !== $reg['email']) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => __('ui.auth_phone_taken')]);
+            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => $translate('ui.auth_phone_taken')]);
         }
 
         $customer->forceFill([

@@ -33,10 +33,11 @@
   $index   = $current ? array_search($current, array_column($steps, 'key'), true) : false;
   $index   = $index === false ? 0 : $index;
   $total   = count($steps);
-  $authText = fn (string $key, array $params = []) => ($loginLanguage ?? null)?->text($key, $params) ?? __($key, $params);
+  $pageAuthLanguage = $registrationLanguage ?? $loginLanguage ?? null;
+  $authText = fn (string $key, array $params = []) => $pageAuthLanguage?->text($key, $params) ?? __($key, $params);
 @endphp
 
-<section class="auth-wrap" @isset($loginLanguage) lang="{{ $loginLanguage->locale }}" @endisset>
+<section class="auth-wrap" @isset($pageAuthLanguage) lang="{{ $pageAuthLanguage->locale }}" @endisset>
   <div class="container">
 
     <div class="auth-title">
@@ -74,7 +75,7 @@
           <div class="auth-prog">
             <div class="auth-prog-h">
               <b>{{ $steps[$index]['title'] }}</b>
-              <span>{{ __('ui.auth_step_of', ['n' => fa_num($index + 1), 'total' => fa_num($total)]) }}</span>
+              <span>{{ $authText('ui.auth_step_of', ['n' => fa_num($index + 1), 'total' => fa_num($total)]) }}</span>
             </div>
             <div class="auth-prog-bar">
               <i style="width:{{ round((($index + 1) / $total) * 100) }}%"></i>
@@ -102,7 +103,7 @@
       <aside class="auth-rail">
         @if($total)
           <div>
-            <div class="auth-rail-t">{{ __('ui.auth_steps') }}</div>
+            <div class="auth-rail-t">{{ $authText('ui.auth_steps') }}</div>
             <ol class="stp" style="margin-top:16px">
               @foreach($steps as $i => $s)
                 <li class="{{ $i < $index ? 'done' : ($i === $index ? 'on' : '') }}">

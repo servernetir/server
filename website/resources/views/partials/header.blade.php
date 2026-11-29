@@ -12,7 +12,8 @@
     if ($keepDomainLanguageSelection) {
         $siteLanguageLinks = \App\Support\PublicDomainNavigation::searchLinks($siteLanguageLinks, request()->query('q'));
     }
-    $accountLanguage = $dashboardLanguage ?? $loginLanguage ?? null;
+    $authLanguage = $registrationLanguage ?? $loginLanguage ?? null;
+    $accountLanguage = $dashboardLanguage ?? $authLanguage;
     $accountLanguageLinks = $accountLanguage?->links ?? [];
     if ($accountLanguageLinks !== []) {
         $siteLanguageLinks = $accountLanguageLinks;
@@ -20,8 +21,8 @@
     $currentLanguageChoice = $accountLanguageLinks !== [] ? $accountLanguage->locale : $loc;
     $exactLanguageChoices = $accountLanguageLinks !== [] || $exactInformationLinks !== [];
     $languageChoiceLabel = $accountLanguage?->isPreview()
-        ? $accountLanguage->text(isset($loginLanguage) ? 'customer-login.language' : 'customer-dashboard.language') : 'Language';
-    $marketConsoleLocale = $sharedMarketHome && \App\Support\CustomerLoginLanguage::supports($loc) ? $loc : 'en';
+        ? ($authLanguage?->pickerLabel() ?? $accountLanguage->text('customer-dashboard.language')) : 'Language';
+    $marketConsoleLocale = $sharedMarketHome && \App\Support\CustomerAuthLanguage::supports($loc) ? $loc : 'en';
     $consoleLoginLink = console_lroute('login', $marketConsoleLocale !== 'en' ? ['display' => $marketConsoleLocale] : []);
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
