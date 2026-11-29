@@ -174,7 +174,10 @@ class BrowserPushTest extends TestCase
         $this->assertStringNotContainsString($subscription['endpoint'], $raw);
         $this->assertStringNotContainsString($subscription['keys']['auth'], $raw);
         $this->assertStringNotContainsString($token, $row->device_hash);
-        $this->withCookie(BrowserPushSubscriptions::COOKIE, $token)
+        $this->assertSame(hash('sha256', $token), $row->device_hash);
+        // Laravel's JSON test helper omits cookies unless credentials are
+        // enabled; the browser uses fetch(credentials: 'same-origin').
+        $this->withCredentials()->withCookie(BrowserPushSubscriptions::COOKIE, $token)
             ->getJson('/en/account/browser-push/status')->assertOk()->assertJsonPath('active', true);
         $this->postJson('/en/account/browser-push/subscribe', $payload)->assertOk()->assertJsonPath('devices', 1);
 
