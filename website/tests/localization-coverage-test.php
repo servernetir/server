@@ -133,5 +133,15 @@ foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $resul
 }
 $allGroups = array_map(static fn (string $file): string => basename($file, '.php'), glob($root.'/en/*.php') ?: []);
 expectSame([], providedLocalizationErrors($root, TARGET_LOCALES, $allGroups), 'Check every supplied candidate entry, even in incomplete groups');
+// The three established locales must continue to expose the full set of
+// reference keys. Region-specific wording and eligibility remain independent.
+foreach ($allGroups as $group) {
+    $reference = loadDictionary($root.'/en/'.$group.'.php');
+    foreach (['fa', 'tr'] as $locale) {
+        $target = loadDictionary($root.'/'.$locale.'/'.$group.'.php');
+        expectSame([], array_keys(array_diff_key($reference, $target)), "$locale/$group missing reference keys");
+        expectSame([], array_keys(array_diff_key($target, $reference)), "$locale/$group unexpected keys");
+    }
+}
 
 echo "Structural translation checks passed for all staged dictionaries.\n";
