@@ -15,9 +15,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from bundle import (HERE, INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON,
-                    PROFILE_NAMES, RELEASE, canonical, checked_candidates, load_bundle, parse, profile, require,
-                    sha, validate_scope)
+from bundle import (BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
+                    LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
+                    canonical, checked_candidates, load_bundle, parse, profile, require, sha, validate_scope)
 from transaction import ReleaseError, install, read_relative, rollback, shared_locks
 
 HOME = Path('/home/servernetcloud')
@@ -29,6 +29,8 @@ ENVIRONMENT = 'production:servernet.cloud'
 MAX_WINDOW = 3600
 INTEGRATION_ROLLOUT = 'preserve_live_ru_az_urls_and_sequential_rollout/v1'
 FR_AR_STAGING_ROLLOUT = 'stage_unpublished_fr_ar_dictionaries_only/v1'
+BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v1'
+BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v1'
 
 
 def run_tool(argv, reason):
@@ -101,6 +103,10 @@ def identity(enrolled, state, manifest, key, rows):
         plan['rollout_contract'] = INTEGRATION_ROLLOUT
     elif enrolled['release'] == LOCALIZATION_FR_AR_RELEASE:
         plan['rollout_contract'] = FR_AR_STAGING_ROLLOUT
+    elif enrolled['release'] == BROWSER_PUSH_SOURCE_A:
+        plan['rollout_contract'] = BROWSER_PUSH_INERT_ROLLOUT
+    elif enrolled['release'] == BROWSER_PUSH_SOURCE_B:
+        plan['rollout_contract'] = BROWSER_PUSH_WIRING_ROLLOUT
     return plan
 
 
@@ -120,6 +126,12 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == LOCALIZATION_FR_AR_RELEASE:
             require(plan.get('rollout_contract') == FR_AR_STAGING_ROLLOUT, 'invalid_fr_ar_staging_contract')
             window['fr_ar_stay_unpublished_and_dictionary_only_confirmed_by_owner'] = True
+        elif plan['release'] == BROWSER_PUSH_SOURCE_A:
+            require(plan.get('rollout_contract') == BROWSER_PUSH_INERT_ROLLOUT, 'invalid_browser_push_rollout')
+            window['browser_push_source_a_inert_and_both_flags_off_confirmed_by_owner'] = True
+        elif plan['release'] == BROWSER_PUSH_SOURCE_B:
+            require(plan.get('rollout_contract') == BROWSER_PUSH_WIRING_ROLLOUT, 'invalid_browser_push_rollout')
+            window['browser_push_source_a_vendor_schema_ready_and_both_flags_off_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     return window

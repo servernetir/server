@@ -1,0 +1,55 @@
+{
+  "release": "browser-push-source-b-20261129",
+  "repository": "servernetir/server",
+  "manifest_commit": "f476f345163dce6f688d6b159e76828464b04d8f",
+  "git_source_commit": "a357ea78290620ba311a202908f9ca97c11020fc",
+  "manifest_sha256": "4115cc7a77ea26021cb1fc4fcc74167c15b770469a09aa7d8b3f17e0d2c45008",
+  "overlay_sha256": "e8fa7b4375a3d06248ddce9338c4483f3f10f5c47ca668fa710555967b015221",
+  "git_blobs": [
+    {
+      "source": "website/bootstrap/providers.php",
+      "destination": "servernet_app/bootstrap/providers.php",
+      "sha256": "1012e352b32a39cfd73fb16c465de84c97239466ad211f353f1a130c0ace7550"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/TicketController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/TicketController.php",
+      "sha256": "2c3fbed709478ba554a897373657557a2316b8ef8d6b606b929ebdc803afcbf8"
+    },
+    {
+      "source": "website/app/Http/Middleware/ConsoleHost.php",
+      "destination": "servernet_app/app/Http/Middleware/ConsoleHost.php",
+      "sha256": "ce9431025741c63e9aa53e71ecfe52c70d0ca83b30362304b79aa867ac76643e"
+    },
+    {
+      "source": "website/app/Services/Ticket/TicketReplyService.php",
+      "destination": "servernet_app/app/Services/Ticket/TicketReplyService.php",
+      "sha256": "1f6e680c7a04f7a38b2d08ca140037c2ae2211b915033e72f29f974b44d10349"
+    },
+    {
+      "source": "website/resources/views/account/partials/profile-heading.blade.php",
+      "destination": "servernet_app/resources/views/account/partials/profile-heading.blade.php",
+      "sha256": "294f0747fcfa5696a80d4a1a0563e2d75c5e319fdb032a14ae32c1c00686c68e"
+    },
+    {
+      "source": "website/resources/views/account/ticket.blade.php",
+      "destination": "servernet_app/resources/views/account/ticket.blade.php",
+      "sha256": "dcb160f23c7e213aa5f2c2751b2287fabf82d6357310363ef1125d462ed43df1"
+    },
+    {
+      "source": "website/resources/views/panel/layout.blade.php",
+      "destination": "servernet_app/resources/views/panel/layout.blade.php",
+      "sha256": "adc2da54deff4f90efb2f4a7e479839bc5b4f7974c73f0d7947a632dcb73f67c"
+    },
+    {
+      "source": "website/routes/console.php",
+      "destination": "servernet_app/routes/console.php",
+      "sha256": "ad009717afbaf8cce2582d8dc11684f58de358336d7ed85d411ad1264b7edbd0"
+    },
+    {
+      "source": "website/routes/web.php",
+      "destination": "servernet_app/routes/web.php",
+      "sha256": "f2f18cc0d271cdc0b92cae51e2018eb23a3f836869f89024fe0476ebf6e30b86"
+    }
+  ]
+}
