@@ -103,4 +103,38 @@ foreach (['marketing', 'email-campaigns'] as $group) {
         }
     }
 }
+$domainReference = loadDictionary($lang.'/en/domain-suppliers.php');
+$preflight = array_filter($domainReference, static fn (string $key): bool => str_starts_with($key, 'transfer_preflight.'), ARRAY_FILTER_USE_KEY);
+batchExpect(count($preflight) === 6, 'Six transfer preflight messages must be covered');
+foreach (['fa', 'en', 'tr', ...TARGET_LOCALES] as $locale) {
+    $target = loadDictionary($lang.'/'.$locale.'/domain-suppliers.php');
+    $localizedPreflight = array_filter($target, static fn (string $key): bool => str_starts_with($key, 'transfer_preflight.'), ARRAY_FILTER_USE_KEY);
+    batchExpect(compareDictionaries($preflight, $localizedPreflight) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale transfer preflight messages must be translated with exact placeholder parity");
+    if (! in_array($locale, TARGET_LOCALES, true)) {
+        continue;
+    }
+    batchExpect(compareDictionaries($domainReference, $target) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/domain-suppliers must match the complete reference dictionary");
+    foreach ($domainReference as $key => $source) {
+        if ($key !== 'operation_names.manage_dnssec') {
+            batchExpect($target[$key] !== $source, "$locale/domain-suppliers.$key must not use English copy");
+        }
+    }
+    foreach ([
+        'ote' => ['OT&E'],
+        'capability_note' => ['JSON', 'TLD', 'tlds', 'operations', 'period_months', 'idn', 'premium', 'privacy', 'management', 'Joker'],
+        'standard_profile_note' => ['1–10', 'IDN', 'tlds', 'exclude'],
+        'legacy_book_refreshed' => ['OpenProvider'],
+    ] as $key => $tokens) {
+        foreach ($tokens as $token) {
+            batchExpect(str_contains($target[$key], $token), "$locale/domain-suppliers.$key must retain $token");
+        }
+    }
+    batchExpect($target['operation_names.manage_dnssec'] === 'DNSSEC', "$locale must preserve the protocol name DNSSEC");
+    foreach (['review_required', ...array_keys($localizedPreflight)] as $key) {
+        batchExpect(preg_match('/\b(?:Joker|OpenProvider)\b/i', $target[$key]) === 0,
+            "$locale/domain-suppliers.$key must not name a supplier in customer messages");
+    }
+}
 echo "Offline translation batch contract checks passed.\n";

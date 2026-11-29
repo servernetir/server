@@ -78,6 +78,14 @@ return [
     'operation_invalid' => 'İşlem değişti veya onaya hazır değil. Güncel fatura ve fiyatı inceleyin.',
     'no_operations' => 'İnceleme gereken işlem yok.',
     'review_required' => 'Bu alan adı işlemi inceleme gerektirir.',
+    'transfer_preflight' => [
+        'tld_not_sold' => 'Bu transfer akışı “.:tld” uzantısını desteklemiyor.',
+        'tld_blocked' => '“.:tld” uzantısı için transferler geçici olarak yapılamıyor. Sizden ücret alınmadı.',
+        'lookup_failed' => 'Alan adının durumu sorgulanamadı. Birkaç dakika sonra tekrar deneyin.',
+        'lookup_unclear' => 'Alan adı kayıt kuruluşundan net bir yanıt alamadık. Birkaç dakika sonra tekrar deneyin.',
+        'not_registered' => 'Bu alan adı kayıtlı değil. Transfer etmek yerine şimdi kaydedebilirsiniz.',
+        'already_ours' => 'Bu alan adı zaten sistemimizde. Yenilemek için Alan Adlarım bölümüne gidin.',
+    ],
     'operation_names' => [
         'manage_nameservers' => 'Ad sunucuları',
         'manage_lock' => 'Transfer kilidi',
