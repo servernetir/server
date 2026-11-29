@@ -14,7 +14,7 @@ const newCopy = {
     ru: { title: /Облачная телефония/, firstQuestion: /облачная телефония/ },
     az: { title: /Bulud telefonu/i, firstQuestion: /Bulud telefon sistemi/ },
     fr: { title: /Téléphonie cloud/i, firstQuestion: /standard cloud/ },
-    ar: { title: /الهاتف السحابي/, firstQuestion: /الهاتف السحابي/ },
+    ar: { title: /الهاتف السحابي/, heading: /هاتف ServerNet السحابي/, firstQuestion: /الهاتف السحابي/ },
 };
 if (!supplied) for (const locale of [...establishedLocales, ...Object.keys(newCopy)]) {
     execFileSync(process.env.PHP_BINARY || 'php', [path.join(root, 'tests/Fixtures/CloudPhoneVoicePreview.php'), locale, fixtures]);
@@ -119,7 +119,7 @@ for (const locale of establishedLocales) {
         } finally { dom.window.close(); }
     });
 }
-for (const [locale, { title, firstQuestion }] of Object.entries(newCopy)) {
+for (const [locale, { title, heading = title, firstQuestion }] of Object.entries(newCopy)) {
     test(locale + ': the actual product template reads native product and FAQ copy without enabling a real route', () => {
         const dom = page(locale), doc = dom.window.document;
         try {
@@ -127,7 +127,7 @@ for (const [locale, { title, firstQuestion }] of Object.entries(newCopy)) {
             assert.equal(doc.documentElement.dir, locale === 'ar' ? 'rtl' : 'ltr');
             assert.equal(doc.querySelectorAll('h1').length, 1);
             assert.match(doc.title, title);
-            assert.match(doc.querySelector('h1').textContent, title);
+            assert.match(doc.querySelector('h1').textContent, heading);
             assert.notEqual(doc.querySelector('meta[name="description"]').content, '');
             assert.ok(doc.querySelector('a[href="#voice-app"]'));
             assert.ok(doc.getElementById('voice-app'));
