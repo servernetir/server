@@ -79,6 +79,22 @@ foreach ($report as $locale => $groups) {
     foreach (['workspace_input_IBAN', 'workspace_input_iban'] as $key) {
         expectSame('IBAN', $identity[$key], "$locale/identity.$key must preserve the field acronym");
     }
+    $madar = loadDictionary($root.'/'.$locale.'/madar.php');
+    foreach ([
+        'terms_text' => ['Google Maps', 'Trustpilot'],
+        'sponsorship' => ['sponsored', 'nofollow'],
+        'campaigns.gpu-video.requirements' => ['30–90'],
+        'campaigns.referral.requirements' => ['1,000,000 IRT', '14'],
+        'campaigns.gpu-guide.requirements' => ['600'],
+        'campaigns.migration-story.requirements' => ['400', '90'],
+        'errors.fixed_program' => ['37'],
+        'limits' => ['30'],
+        'review_eta' => ['7'],
+    ] as $key => $contractTokens) {
+        foreach ($contractTokens as $token) {
+            expectSame(true, str_contains($madar[$key], $token), "$locale/madar.$key must preserve $token");
+        }
+    }
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
