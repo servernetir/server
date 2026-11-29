@@ -27,6 +27,8 @@ $root = dirname(__DIR__).'/lang';
 $referenceUi = loadDictionary($root.'/en/ui.php');
 $cloudUi = array_filter($referenceUi, static fn (string $key): bool => str_starts_with($key, 'cvb_') || str_starts_with($key, 'cs_'), ARRAY_FILTER_USE_KEY);
 expectSame(true, count($cloudUi) > 0, 'Cloud order and server management reference subset must not be empty');
+$productUi = array_filter($referenceUi, static fn (string $key): bool => str_starts_with($key, 'hv_') || str_starts_with($key, 'gpu_') || str_starts_with($key, 'os_'), ARRAY_FILTER_USE_KEY);
+expectSame(true, count($productUi) > 0, 'Hourly VPS, GPU and order summary reference subset must not be empty');
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
 foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {
@@ -120,6 +122,9 @@ foreach ($report as $locale => $groups) {
     // Include keys constructed dynamically and the existing shared labels, not
     // just the literal references found by the public-copy exporter.
     expectSame([], array_keys(array_diff_key($cloudUi, $ui)), "$locale cloud order/server management dictionary subset must be complete");
+    expectSame([], array_keys(array_diff_key($productUi, $ui)), "$locale hourly VPS, GPU and order summary dictionary subset must be complete");
+    expectSame('UTC', $ui['gpu_request_deadline_timezone'], "$locale funding deadline time basis is fixed");
+    expectSame(2, substr_count($ui['gpu_hourly_lifecycle'], '24'), "$locale initial credit and powered-off retention hours must remain distinct");
     foreach ([
         'hu_quote_help' => ['15', '24'],
         'bill_save' => [':percent%'],
@@ -142,6 +147,22 @@ foreach ($report as $locale => $groups) {
         'cs_gpu_gate_token' => ['X-SN-Token', '?sn_token=YOUR_TOKEN'],
         'cs_gpu_comfy_d' => ['404', 'base64'],
         'cs_gpu_first_slow' => ['2'],
+        'hv_rates_d' => ['720'],
+        'hv_step1_d' => [':hours', ':min'],
+        'hv_faq2_a' => [':hours', ':min'],
+        'hv_faq3_a' => [':hours'],
+        'gpu_app_llm_d' => ['OpenAI', 'API'],
+        'gpu_request_wallet_billing' => ['24'],
+        'gpu_fund_request' => ['24'],
+        'gpu_request_deadline_remaining' => [':hours', ':minutes'],
+        'gpu_building_unpaid' => ['<b>', '</b>'],
+        'os_tax_note' => [':p%'],
+        'os_saved' => [':amount', ':months'],
+        'os_cta_dynamic' => [':cycle', ':total'],
+        'os_step1' => ['1'],
+        'os_step2' => ['2'],
+        'os_step3' => ['3'],
+        'os_step4' => ['4'],
     ] as $key => $contractTokens) {
         foreach ($contractTokens as $token) {
             expectSame(true, str_contains($ui[$key], $token), "$locale/ui.$key must preserve $token");
