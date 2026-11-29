@@ -38,6 +38,7 @@ on:
       - 'website/resources/views/layouts/site.blade.php'
       - 'website/resources/views/pages/home.blade.php'
       - 'website/resources/views/pages/content.blade.php'
+      - 'website/resources/views/pages/knowledge.blade.php'
       - 'website/resources/views/pages/vps-hourly.blade.php'
       - 'website/resources/views/pages/n8n.blade.php'
       - 'website/resources/views/partials/n8n-*.blade.php'
@@ -63,6 +64,8 @@ on:
       - 'website/tests/Feature/InternationalN8nParityTest.php'
       - 'website/tests/Feature/InternationalCloudGpuParityTest.php'
       - 'website/tests/Feature/InternationalAiParityTest.php'
+      - 'website/tests/Feature/InternationalKnowledgeParityTest.php'
+      - 'website/tests/Feature/KnowledgePageTellsTheTruthTest.php'
       - 'website/tests/Feature/CustomerDisplayLocaleTest.php'
       - 'website/tests/Feature/HourlyVpsPageTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
@@ -138,7 +141,7 @@ jobs:
           php -l lang/az/international-market.php
           php -l lang/ru/hourly.php
           php -l lang/az/hourly.php
-          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/InternationalHourlyParityTest.php tests/Feature/InternationalN8nParityTest.php tests/Feature/InternationalCloudGpuParityTest.php tests/Feature/InternationalAiParityTest.php tests/Feature/CustomerDisplayLocaleTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/ManagedN8nTest.php tests/Feature/GpuPageTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/InternationalHourlyParityTest.php tests/Feature/InternationalN8nParityTest.php tests/Feature/InternationalCloudGpuParityTest.php tests/Feature/InternationalAiParityTest.php tests/Feature/InternationalKnowledgeParityTest.php tests/Feature/KnowledgePageTellsTheTruthTest.php tests/Feature/CustomerDisplayLocaleTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/ManagedN8nTest.php tests/Feature/GpuPageTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'

@@ -204,7 +204,7 @@ class InternationalMarketPilotTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
         $expectedNames = [];
         foreach (InternationalMarket::PILOT_LOCALES as $locale) {
-            foreach (['home', 'vps', 'hourly', 'n8n', 'gpu', 'ai', 'about', 'speed', 'official'] as $page) {
+            foreach (['home', 'vps', 'hourly', 'n8n', 'gpu', 'ai', 'about', 'speed', 'official', 'knowledge'] as $page) {
                 $expectedNames[] = InternationalMarket::routeNamePrefix($locale).$page;
             }
         }

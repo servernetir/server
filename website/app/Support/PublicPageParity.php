@@ -16,6 +16,7 @@ final class PublicPageParity
         'about' => ['path' => '/about', 'content' => 'about'],
         'speed' => ['path' => '/speed', 'content' => 'speed'],
         'official' => ['path' => '/official-channels', 'content' => 'official-channels'],
+        'knowledge' => ['path' => '/knowledge', 'content' => 'knowledge'],
     ];
 
     public const PRODUCTS = [
@@ -98,6 +99,9 @@ final class PublicPageParity
         if ($page === 'ai') {
             return AiStorefrontController::hasLocalizedHomeCopy($locale);
         }
+        if ($page === 'knowledge') {
+            return self::knowledgeReady($locale);
+        }
 
         // Keep the existing English source structure; a partial copy must not
         // become an alternate, link or sitemap entry that silently falls back.
@@ -128,6 +132,34 @@ final class PublicPageParity
         foreach ($strings as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);
             if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function knowledgeReady(string $locale): bool
+    {
+        // Do not claim parity for live events that do not have reviewed translations.
+        if (config('knowledge.webinars', []) || config('knowledge.learning', [])) {
+            return false;
+        }
+        $copy = Lang::get('knowledge-public', [], $locale, fallback: false);
+        if (! is_array($copy)) {
+            return false;
+        }
+        $required = ['kb_title', 'kb_h1a', 'kb_h1b', 'hub_intro', 'search_visible', 'kb_blog_title',
+            'kb_blog_sub', 'kb_min', 'kb_read', 'bl_all', 'kb_docs_title', 'docs_intro', 'kb_articles',
+            'kb_dev_badge', 'kb_dev_title', 'dev_intro', 'kb_dev_cta', 'article_handoff',
+            'archive_title', 'archive_intro', 'archive_link', 'docs_count', 'menu.blog', 'menu.docs'];
+        foreach (array_keys((array) config('docs.sections', [])) as $section) {
+            $required[] = 'doc_sections.'.$section.'.t';
+            $required[] = 'doc_sections.'.$section.'.d';
+        }
+        foreach ($required as $key) {
+            $value = Arr::get($copy, $key);
+            if (! is_string($value) || trim($value) === '') {
                 return false;
             }
         }

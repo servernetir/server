@@ -143,11 +143,27 @@ class SiteController extends Controller
      */
     public function knowledge(): View
     {
-        $tree = app(\App\Services\DocsRepository::class)->tree();
+        $locale = app()->getLocale();
+        $marketHub = request()->routeIs(InternationalMarket::routeNamePrefix($locale).'knowledge')
+            && InternationalMarket::currentSharedPublicLocale() === $locale;
+        try {
+            // Keep the same real articles and counts while their publication
+            // is English. The view labels that language on every destination.
+            if ($marketHub) {
+                app()->setLocale('en');
+            }
+            $tree = app(\App\Services\DocsRepository::class)->tree();
+            $posts = array_slice(app(\App\Services\BlogRepository::class)->index(), 0, 6);
+        } finally {
+            if ($marketHub) {
+                app()->setLocale($locale);
+            }
+        }
 
         return view('pages.knowledge', [
             'kb'    => config('knowledge'),
-            'posts' => array_slice(app(\App\Services\BlogRepository::class)->index(), 0, 6),
+            'posts' => $posts,
+            'marketKnowledgeHub' => $marketHub,
             'docSections' => collect($tree)->map(fn ($s, $key) => [
                 'key'   => $key,
                 'icon'  => $s['meta']['icon'] ?? 'book',
