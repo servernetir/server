@@ -15,12 +15,16 @@ RELAY_RELEASE = 'relay-checkpoint-20261128'
 INTEGRATION_RELEASE = 'international-market-shared-site-20261128'
 LOCALIZATION_RU_AZ_RELEASE = 'localization-ru-az-stage-20261129'
 LOCALIZATION_FR_AR_RELEASE = 'localization-fr-ar-stage-20261129'
+BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
+BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 PROFILE_NAMES = {
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
     INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
     LOCALIZATION_RU_AZ_RELEASE: 'localization-ru-az-stage-profile.json',
     LOCALIZATION_FR_AR_RELEASE: 'localization-fr-ar-stage-profile.json',
+    BROWSER_PUSH_SOURCE_A: 'browser-push-source-a-profile.json',
+    BROWSER_PUSH_SOURCE_B: 'browser-push-source-b-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -61,7 +65,60 @@ LOCALIZATION_PATHS = {
         for locale in ('fr', 'ar') for group in LOCALIZATION_GROUPS
     ),
 }
-REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS))
+# Browser push uses two fixed, independently signed source-only transactions.
+# This scope does not include Composer, the migration or runtime settings.
+BROWSER_PUSH_PATHS = {
+    BROWSER_PUSH_SOURCE_A: (
+        ('app/Console/Commands/ProcessBrowserPush.php', 'add'),
+        ('app/Http/Controllers/Account/BrowserPushController.php', 'add'),
+        ('app/Models/BrowserPushDelivery.php', 'add'),
+        ('app/Models/BrowserPushSubscription.php', 'add'),
+        ('app/Providers/BrowserPushServiceProvider.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushConfig.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushOutbox.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushSubscriptions.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushTransport.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushWorker.php', 'add'),
+        ('app/Services/Notify/BrowserPush/StandardWebPushTransport.php', 'add'),
+        ('app/Services/Notify/BrowserPush/WebPushEndpoint.php', 'add'),
+        ('config/browser-push.php', 'add'),
+        ('lang/ar/browser-push.php', 'add'),
+        ('lang/az/browser-push.php', 'add'),
+        ('lang/en/browser-push.php', 'add'),
+        ('lang/fa/browser-push.php', 'add'),
+        ('lang/fr/browser-push.php', 'add'),
+        ('lang/ru/browser-push.php', 'add'),
+        ('lang/tr/browser-push.php', 'add'),
+        ('public/assets/css/browser-push.css', 'add'),
+        ('public/assets/img/servernet-push-192.png', 'add'),
+        ('public/assets/img/servernet-push-512.png', 'add'),
+        ('public/assets/js/browser-push.js', 'add'),
+        ('public/assets/js/ticket-live.js', 'add'),
+        ('public/console.webmanifest', 'add'),
+        ('public/servernet-push-sw.js', 'add'),
+        ('resources/views/account/notifications.blade.php', 'add'),
+        ('resources/views/account/partials/browser-push.blade.php', 'add'),
+        ('resources/views/account/partials/ticket-messages.blade.php', 'add'),
+        ('routes/browser-push-account.php', 'add'),
+    ),
+    BROWSER_PUSH_SOURCE_B: (
+        ('bootstrap/providers.php', 'replace'),
+        ('app/Http/Controllers/Account/TicketController.php', 'replace'),
+        ('app/Http/Middleware/ConsoleHost.php', 'replace'),
+        ('app/Services/Ticket/TicketReplyService.php', 'replace'),
+        ('resources/views/account/partials/profile-heading.blade.php', 'replace'),
+        ('resources/views/account/ticket.blade.php', 'replace'),
+        ('resources/views/panel/layout.blade.php', 'overlay'),
+        ('routes/console.php', 'overlay'),
+        ('routes/web.php', 'overlay'),
+    ),
+}
+BROWSER_PUSH_OVERLAY_COUNTS = {
+    'website/resources/views/panel/layout.blade.php': 1,
+    'website/routes/console.php': 1,
+    'website/routes/web.php': 2,
+}
+REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -104,6 +161,8 @@ def profile(release=RELEASE):
         validate_integration_profile(enrolled)
     elif release in LOCALIZATION_PATHS:
         validate_localization_profile(enrolled)
+    elif release in BROWSER_PUSH_PATHS:
+        validate_browser_push_profile(enrolled)
     return enrolled
 
 
@@ -155,6 +214,33 @@ def validate_localization_profile(enrolled):
                 'unexpected_localization_pin')
 
 
+def browser_push_destination(path):
+    if path.startswith('public/'):
+        return 'public_html/'+path.removeprefix('public/')
+    return 'servernet_app/'+path
+
+
+def validate_browser_push_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] in BROWSER_PUSH_PATHS
+            and enrolled['repository'] == 'servernetir/server', 'invalid_browser_push_profile')
+    for key, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                      ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[key], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[key]), 'invalid_browser_push_pin')
+    paths = BROWSER_PUSH_PATHS[enrolled['release']]
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(paths), 'unexpected_browser_push_scope')
+    for pinned, (path, _) in zip(pins, paths, strict=True):
+        require(isinstance(pinned, dict) and set(pinned) == {'source', 'destination', 'sha256'}
+                and pinned['source'] == 'website/'+path
+                and pinned['destination'] == browser_push_destination(path)
+                and isinstance(pinned['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pinned['sha256']),
+                'unexpected_browser_push_pin')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
@@ -174,6 +260,15 @@ def validate_scope(rows, enrolled):
             require(isinstance(row, dict) and row.get('source') == 'website/'+path
                     and row.get('destination') == 'servernet_app/'+path
                     and row.get('operation') == operation, 'unexpected_localization_scope')
+        return
+    if release in BROWSER_PUSH_PATHS:
+        validate_browser_push_profile(enrolled)
+        paths = BROWSER_PUSH_PATHS[release]
+        require(len(rows) == len(paths), 'unexpected_browser_push_scope')
+        for row, (path, operation) in zip(rows, paths, strict=True):
+            require(isinstance(row, dict) and row.get('source') == 'website/'+path
+                    and row.get('destination') == browser_push_destination(path)
+                    and row.get('operation') == operation, 'unexpected_browser_push_scope')
         return
     expected_count = 14 if release == RELEASE else len(RELAY_PATHS)
     require(len(rows) == len(enrolled['git_blobs']) == expected_count, 'unexpected_scope')
@@ -205,6 +300,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict), 'invalid_integration_overlay')
     if enrolled['release'] == LOCALIZATION_FR_AR_RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'fr_ar_overlays_not_allowed')
+    if enrolled['release'] in BROWSER_PUSH_PATHS:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_browser_push_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -228,6 +325,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_integration_overlay')
+            if enrolled['release'] == BROWSER_PUSH_SOURCE_B:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == BROWSER_PUSH_OVERLAY_COUNTS[row['source']],
+                        'invalid_browser_push_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_browser_push_overlay')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')
