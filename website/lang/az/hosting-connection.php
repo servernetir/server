@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Domeninizi qoşun',
+    'lead' => 'Saytın işə düşməsinə bir addım daha yaxın',
+    'location' => 'Hostinq yeri',
+    'nameservers' => 'Bu xidmət üçün ad serverləri',
+    'copy' => 'Kopyalayın',
+    'copied' => 'Kopyalandı',
+    'copy_failed' => 'Mətni seçin və kopyalayın',
+    'checking' => 'DNS yoxlanılır…',
+    'connected' => 'Domen hostinqinizə yönəlir',
+    'needs_setup' => 'Ad serverlərinin qurulması lazımdır',
+    'propagating' => 'DNS yayılması və ya uyğunlaşması gözlənilir',
+    'unknown' => 'Yoxlama müvəqqəti əlçatan deyil',
+    'unconfigured' => 'Bağlantı məlumatları yoxlanmalıdır',
+    'refresh' => 'Yenidən yoxlayın',
+    'checked' => 'Son yoxlama',
+    'observed' => 'Müşahidə edilmiş ad serverləri',
+    'intro' => 'Bu ad serverləri sizə ayrılmış hostinq serverinə aiddir. Hər ikisini domen qeydiyyatçınıza daxil edin.',
+    'guide' => 'Qoşulma və veb-saytın qurulması bələdçisi',
+    'step1' => 'Domen qeydiyyatçınızda Name Servers bölməsini açın. ir domeni üçün nic.ir saytına daxil olun və domenlərinizdən uyğun domeni seçin.',
+    'step2' => 'Cari ad serverlərini yuxarıdakı qiymətlərlə əvəz edin və saxlayın. Domenin artıq işlək saytı və ya e-poçtu varsa, ad serverlərini dəyişməzdən əvvəl DNS qeydlərini köçürün.',
+    'step3' => 'Yayılmadan sonra «Yenidən yoxlayın» seçin. Nəticələr 2 dəqiqəyədək keşlənir; DNS yayılması 48 saatadək çəkə bilər.',
+    'start_whm' => 'Fayl menecerini açın və saytınızı public_html qovluğuna yükləyin. WordPress üçün cPanel-də varsa, WordPress quraşdırıcısından istifadə edin.',
+    'start_other' => 'İdarəetmə panelinizi açın, fayl meneceri və quraşdırma bələdçisindən istifadə edin; sayt qovluğu paneldən asılıdır.',
+    'note' => 'Bu yoxlama DNS-in hostinq IP ünvanına yönəlməsini yoxlayır. Saytın, SSL-in və e-poçtun işləkliyi ayrıdır. Cloudflare və ya xüsusi DNS istifadə edirsinizsə, ad serverlərini dəyişməzdən əvvəl dəstəklə əlaqə saxlayın.',
+];
