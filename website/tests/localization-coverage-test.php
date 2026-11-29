@@ -99,6 +99,8 @@ foreach ([
     'json-formatter', 'base64', 'url-encoder', 'css-formatter',
     'jwt-decoder', 'case-converter', 'text-counter', 'slug-generator', 'lorem-ipsum',
     'meta-tag-generator', 'robots-generator', 'htaccess-redirect', 'utm-builder', 'html-entities',
+    'color-converter', 'gradient-generator', 'box-shadow', 'jalali-converter', 'timestamp-converter',
+    'password-generator', 'hash-generator', 'uuid-generator', 'byte-converter',
 ] as $slug) {
     $guide = $toolGuides[$slug] ?? [];
     expectSame(true, isset($guide['en']['intro'], $guide['en']['steps'], $guide['en']['faq']), "$slug reference guide must have the complete structure");

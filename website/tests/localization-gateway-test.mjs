@@ -99,6 +99,8 @@ for (const slug of [
     'json-formatter', 'base64', 'url-encoder', 'css-formatter',
     'jwt-decoder', 'case-converter', 'text-counter', 'slug-generator', 'lorem-ipsum',
     'meta-tag-generator', 'robots-generator', 'htaccess-redirect', 'utm-builder', 'html-entities',
+    'color-converter', 'gradient-generator', 'box-shadow', 'jalali-converter', 'timestamp-converter',
+    'password-generator', 'hash-generator', 'uuid-generator', 'byte-converter',
 ]) {
     assert(guideTargets.every(locale => guideCatalog.get(slug)?.has(locale)), 'Missing staged guide: ' + slug);
 }
