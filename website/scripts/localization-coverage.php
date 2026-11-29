@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Read dictionaries directly: Laravel's configured fallback must not inflate
 // localization coverage. No application bootstrap, database or network calls.
 const TARGET_LOCALES = ['ru', 'az', 'fr', 'ar'];
-const STAGED_GROUPS = ['activity', 'ai_studio', 'atlas', 'auth_notice', 'chat', 'cloud-order', 'cloud_store_guest', 'conversion', 'domain-discovery', 'domain-management', 'domain-pricing', 'equipment', 'google', 'gpu', 'home_discovery', 'home_slides', 'hosting-connection', 'hosting-domains', 'hosting-seo', 'invoices', 'n8n', 'pagination', 'part_finder', 'payment-security', 'renewal', 'server-menu', 'storage', 'studio', 'studio_carousel', 'studio_download', 'studio_home', 'studio_landing', 'tool-next-step', 'vps-catalog', 'vps-guide', 'workspace'];
+const STAGED_GROUPS = ['activity', 'ai_studio', 'atlas', 'auth_notice', 'birthday', 'chat', 'cloud-order', 'cloud_store_guest', 'conversion', 'domain-discovery', 'domain-management', 'domain-pricing', 'email-marketing', 'equipment', 'google', 'gpu', 'home_discovery', 'home_slides', 'hosting-connection', 'hosting-domains', 'hosting-seo', 'hourly', 'invoices', 'n8n', 'pagination', 'part_finder', 'payment-security', 'renewal', 'server-menu', 'storage', 'studio', 'studio_carousel', 'studio_download', 'studio_home', 'studio_landing', 'tool-next-step', 'vps-catalog', 'vps-guide', 'workspace'];
 
 function flattenDictionary(array $dictionary, string $prefix = ''): array
 {
@@ -179,6 +179,21 @@ function localizationCoverage(string $root, array $locales, array $groups): arra
     return $report;
 }
 
+/** Existing partial candidate files must also preserve their exact reference structure. */
+function providedLocalizationErrors(string $root, array $locales, array $groups): array
+{
+    $errors = [];
+    foreach (localizationCoverage($root, $locales, $groups) as $locale => $rows) {
+        foreach ($rows as $group => $row) {
+            if ($row['exists'] && ($row['extra'] !== [] || $row['invalid'] !== [])) {
+                $errors[$locale][$group] = ['extra' => $row['extra'], 'invalid' => $row['invalid']];
+            }
+        }
+    }
+
+    return $errors;
+}
+
 function main(array $args): int
 {
     $options = array_slice($args, 1);
@@ -195,6 +210,7 @@ function main(array $args): int
         throw new RuntimeException('English reference dictionaries were not found');
     }
     sort($groups, SORT_STRING);
+    $referenceGroups = $groups;
     if (in_array('--check-staged', $options, true)) {
         $groups = STAGED_GROUPS;
     }
@@ -223,6 +239,11 @@ function main(array $args): int
                     printf("  missing=%d extra=%d invalid=%d\n", count($row['missing']), count($row['extra']), count($row['invalid']));
                 }
             }
+        }
+        $providedErrors = providedLocalizationErrors($root, TARGET_LOCALES, $referenceGroups);
+        $allComplete = $allComplete && $providedErrors === [];
+        if ($providedErrors !== []) {
+            fwrite(STDERR, 'Invalid supplied candidate dictionary entries: '.json_encode($providedErrors, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE).PHP_EOL);
         }
     }
     if (in_array('--json', $options, true)) {

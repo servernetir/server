@@ -33,10 +33,16 @@ foreach ($report as $locale => $groups) {
     expectSame('linux', $hosting['windows.other_slug'], "$locale/hosting-seo routing slug must not be translated");
     expectSame('windows', $hosting['linux.other_slug'], "$locale/hosting-seo routing slug must not be translated");
     expectSame('€', loadDictionary($root.'/'.$locale.'/domain-discovery.php')['currency_unit'], "$locale/domain-discovery currency must not change");
+    $hourly = loadDictionary($root.'/'.$locale.'/hourly.php');
+    foreach (['test', 'app', 'worker'] as $index => $id) {
+        expectSame($id, $hourly["scenarios.$index.id"], "$locale hourly calculator scenario identifier must not be translated");
+    }
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
     expectSame(true, $result['required_keys'] > 0, "$locale/staged UI surface must not be empty");
 }
+$allGroups = array_map(static fn (string $file): string => basename($file, '.php'), glob($root.'/en/*.php') ?: []);
+expectSame([], providedLocalizationErrors($root, TARGET_LOCALES, $allGroups), 'Check every supplied candidate entry, even in incomplete groups');
 
 echo "Structural translation checks passed for all staged dictionaries.\n";

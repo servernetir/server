@@ -8,10 +8,15 @@ on:
       - 'website/scripts/localization-coverage.php'
       - 'website/scripts/localization-batch.php'
       - 'website/scripts/localization-page-audit.php'
+      - 'website/scripts/localization-config-audit.php'
+      - 'website/scripts/localization-gateway.mjs'
       - 'website/tests/localization-coverage-test.php'
       - 'website/tests/localization-batch-test.php'
       - 'website/tests/localization-page-audit-test.php'
+      - 'website/tests/localization-config-audit-test.php'
+      - 'website/tests/localization-gateway-test.mjs'
       - 'website/resources/views/**'
+      - 'website/config/**'
       - 'website/app/Http/Controllers/Auth/**'
       - 'website/app/Http/Middleware/**'
       - '.github/workflows/localization-coverage.yml'
@@ -42,11 +47,22 @@ jobs:
           php -l tests/localization-batch-test.php
           php -l scripts/localization-page-audit.php
           php -l tests/localization-page-audit-test.php
+          php -l scripts/localization-config-audit.php
+          php -l tests/localization-config-audit-test.php
           php tests/localization-coverage-test.php
           php tests/localization-batch-test.php
           php tests/localization-page-audit-test.php
+          php tests/localization-config-audit-test.php
           php scripts/localization-coverage.php --check-staged
       - name: Report remaining work (not a release assertion)
         run: |
           php scripts/localization-coverage.php
           php scripts/localization-page-audit.php
+          php scripts/localization-config-audit.php
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify offline public translation batching and budget ledger
+        run: |
+          node tests/localization-gateway-test.mjs
+          node scripts/localization-gateway.mjs plan
