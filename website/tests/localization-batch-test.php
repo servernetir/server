@@ -43,4 +43,36 @@ batchReject(fn () => assembleBatches($source, 'fr', 'fixture', [$wrong, $second]
 $wrong = $first;
 $wrong['entries'][2]['translation'] = 'exemple';
 batchReject(fn () => assembleBatches($source, 'fr', 'fixture', [$wrong, $second]));
+
+// Wallet refund copy is shared by the customer view and its operational
+// messages. Verify the native dictionaries directly instead of Laravel fallback.
+$lang = dirname(__DIR__).'/lang';
+$refundReference = loadDictionary($lang.'/en/refund.php');
+foreach (TARGET_LOCALES as $locale) {
+    $refund = loadDictionary($lang.'/'.$locale.'/refund.php');
+    batchExpect(compareDictionaries($refundReference, $refund) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/refund must match the full reference dictionary");
+    foreach ($refundReference as $key => $english) {
+        // Fixed identifier, native AZ cognate and shared FR currency notation.
+        if ($key === 'admin_iban' || ($locale === 'az' && $key === 'status') || ($locale === 'fr' && $key === 'toman')) {
+            continue;
+        }
+        batchExpect($refund[$key] !== $english, "$locale/refund.$key must not fall back to the English copy");
+    }
+    foreach ([
+        'funding_bank' => ['IRT', 'IRR'],
+        'invalid_receipt' => ['PDF', 'JPG', 'PNG', '10 MB'],
+        'admin_receipt_help' => ['PDF', 'JPG', 'PNG', '10 MB'],
+        'admin_document_fingerprint' => ['SHA-256'],
+        'verified_bank' => ['IBAN'],
+        'transferred' => ['IBAN'],
+        'status_notice' => [':id', ':status'],
+    ] as $key => $tokens) {
+        foreach ($tokens as $token) {
+            batchExpect(str_contains($refund[$key], $token), "$locale/refund.$key must preserve $token");
+        }
+    }
+    batchExpect($refund['admin_iban'] === 'IBAN', "$locale/refund must preserve the bank identifier");
+    batchExpect(str_contains($refund['toman'], 'IRT'), "$locale/refund must preserve the currency code");
+}
 echo "Offline translation batch contract checks passed.\n";
