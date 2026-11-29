@@ -4013,8 +4013,116 @@ return [
     ],
 
     'css-minifier' => [
+        'ru' => [
+            'intro' => 'Если убрать пробелы вокруг минуса в calc(100% - 20px), выражение станет недопустимым. Минификатор работает в браузере, разбивает таблицу стилей на токены и учитывает типичные случаи: строки, значения URL и пробелы в вычислениях. Проверьте результат, прежде чем заменять CSS на сайте.',
+            'steps' => [
+                0 => 'Вставьте CSS в поле или нажмите «Пример», чтобы загрузить тестовую таблицу стилей.',
+                1 => 'Настройте четыре опции: сокращение цветов, удаление лишних нулей и пустых правил, сохранение лицензионных комментариев.',
+                2 => 'Результат появится сразу. Карточки покажут размер до и после, экономию в байтах и процент сокращения.',
+                3 => 'Нажмите «Копировать» и вставьте полученный код в style.min.css.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему 0px не превратилось в 0?',
+                    'a' => 'Ноль без единицы не всегда эквивалентен нулю с единицей, особенно в вычислениях с типами. Инструмент сокращает 0.50em до .5em и 1.0 до 1, но сохраняет единицы 0px и 0s.',
+                ],
+                1 => [
+                    'q' => 'Почему остался пробел между li и first-child?',
+                    'a' => 'Пробел здесь — комбинатор. li :first-child выбирает потомка li, который является первым дочерним элементом, а li:first-child выбирает сам li, если первый — он. Если убрать пробел, изменится область выбора.',
+                ],
+                2 => [
+                    'q' => 'Все ли шестизначные коды цветов сокращаются?',
+                    'a' => 'Только когда внутри каждой из трёх пар цифры совпадают: #aabbcc сокращается до #abc, а #aabbcd не меняется. Восьмизначные цвета с альфа-каналом сокращаются по тому же правилу до четырёх знаков; заглавные буквы переводятся в нижний регистр.',
+                ],
+                3 => [
+                    'q' => 'Чего этот инструмент не делает?',
+                    'a' => 'Инструмент не объединяет дублирующиеся правила, не создаёт сокращённые свойства и не снимает префиксы браузеров. Лимит ввода — 2 миллиона символов. Минификация не проверяет корректность: проверьте результат на страницах, использующих эти стили.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'calc(100% - 20px) ifadəsində mənfi işarəsinin ətrafındakı boşluqlar silinsə, ifadə etibarsız olar. Brauzerdə işləyən alət üslub faylını tokenlərə ayırır, mətn sətirləri, URL dəyərləri və hesablamalardakı boşluqlar kimi halları qoruyur. Canlı CSS-i əvəz etməzdən əvvəl nəticəni yoxlayın.',
+            'steps' => [
+                0 => 'CSS kodunu sahəyə yapışdırın və ya sınaq üslubunu açmaq üçün «Nümunə» düyməsinə basın.',
+                1 => 'Dörd seçimi tənzimləyin: rəng kodlarını qısaltmaq, artıq sıfırları və boş qaydaları silmək, lisenziya şərhlərini saxlamaq.',
+                2 => 'Nəticə dərhal görünür. Kartlarda ilkin və yığcam ölçü, qənaət olunan baytlar və azalma faizi göstərilir.',
+                3 => '«Kopyala» düyməsinə basın və nəticəni style.min.css faylına yerləşdirin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Niyə 0px dəyəri 0 olmadı?',
+                    'a' => 'Vahidsiz sıfır, xüsusilə tipli hesablamalarda, həmişə vahidli sıfırla eyni davranmır. Alət 0.50em dəyərini .5em, 1.0 dəyərini 1 edir, amma 0px və 0s vahidlərini silmir.',
+                ],
+                1 => [
+                    'q' => 'li ilə first-child arasındakı boşluq niyə qalır?',
+                    'a' => 'Boşluq burada seçici birləşdiricisidir. li :first-child bir li daxilində ilk uşaq olan alt elementi, li:first-child isə özü ilk uşaq olan li elementini seçir. Boşluğu silmək seçilən elementi dəyişdirər.',
+                ],
+                2 => [
+                    'q' => 'Bütün altı rəqəmli rəng kodları qısalırmı?',
+                    'a' => 'Xeyr, yalnız üç cütün hər birində işarələr eyni olduqda: #aabbcc kodu #abc olur, #aabbcd isə olduğu kimi qalır. Alfa kanallı səkkiz rəqəmli rənglər də eyni qayda ilə dörd işarəyə düşür; böyük hərflər kiçik yazılır.',
+                ],
+                3 => [
+                    'q' => 'Bu alət nə etmir?',
+                    'a' => 'Alət təkrarlanan qaydaları birləşdirmir, qısa xassələr qurmur və brauzer prefikslərini silmir. Girdi həddi 2 milyon simvoldur. Yığcamlaşdırma yoxlama deyil; nəticəni həmin üslub faylını istifadə edən səhifələrdə sınayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Retirer les espaces autour du signe moins dans calc(100% - 20px) invalide l’expression. Ce minificateur local découpe la feuille de style en unités syntaxiques et protège les cas courants : chaînes, URL et espaces dans les calculs. Vérifiez le résultat avant de remplacer le CSS en production.',
+            'steps' => [
+                0 => 'Collez le CSS dans le champ ou cliquez sur « Exemple » pour charger une feuille de test.',
+                1 => 'Réglez les quatre options : abréger les couleurs, supprimer les zéros superflus et les règles vides, conserver les commentaires de licence.',
+                2 => 'Le résultat s’affiche aussitôt, avec la taille d’origine, la taille minifiée, les octets économisés et le pourcentage de réduction.',
+                3 => 'Cliquez sur « Copier », puis collez le résultat dans style.min.css.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi 0px n’est-il pas devenu 0 ?',
+                    'a' => 'Un zéro sans unité n’équivaut pas toujours à un zéro avec unité, surtout dans les calculs typés. L’outil réduit 0.50em à .5em et 1.0 à 1, sans retirer les unités de 0px et de 0s.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi l’espace entre li et first-child est-il conservé ?',
+                    'a' => 'Cet espace est un combinateur. li :first-child cible un descendant de li qui est le premier enfant de son parent ; li:first-child cible le li lui-même si c’est le premier enfant. Supprimer l’espace changerait la sélection.',
+                ],
+                2 => [
+                    'q' => 'Tous les codes couleur à six chiffres sont-ils raccourcis ?',
+                    'a' => 'Seulement si les deux caractères de chacune des trois paires sont identiques : #aabbcc devient #abc, mais #aabbcd ne change pas. La même règle réduit les codes à huit chiffres avec alpha en quatre chiffres, et les lettres hexadécimales sont mises en minuscules.',
+                ],
+                3 => [
+                    'q' => 'Que ne fait pas cet outil ?',
+                    'a' => 'L’outil ne fusionne pas les règles en double, ne construit pas de propriétés raccourcies et ne supprime pas les préfixes de navigateur. La limite est de 2 millions de caractères. Minifier n’est pas valider : contrôlez le résultat sur les pages qui utilisent la feuille.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تؤدّي إزالة الفراغات حول إشارة الطرح في calc(100% - 20px) إلى إبطال التعبير. تقسّم أداة التصغير ورقة الأنماط إلى وحدات نحوية داخل المتصفّح، وتحافظ على الحالات الشائعة مثل السلاسل وقيم URL والفراغات داخل الحسابات. راجع الناتج قبل استبدال CSS في الموقع الفعلي.',
+            'steps' => [
+                0 => 'الصق CSS في حقل الإدخال أو اضغط «مثال» لتحميل ورقة أنماط تجريبية.',
+                1 => 'اضبط الخيارات الأربعة: اختصار ألوان CSS، وحذف الأصفار الزائدة والقواعد الفارغة، والاحتفاظ بتعليقات الترخيص.',
+                2 => 'يظهر الناتج فورًا؛ وتعرض البطاقات الحجم الأصلي والحجم المصغّر والبايتات الموفَّرة ونسبة التخفيض.',
+                3 => 'اضغط «نسخ» والصق الناتج في style.min.css.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لم تتحوّل 0px إلى 0؟',
+                    'a' => 'لا يتصرّف الصفر بلا وحدة دائمًا مثل الصفر المصحوب بوحدة، خصوصًا في الحسابات المقيّدة بأنواع القيم. تختصر الأداة 0.50em إلى .5em و1.0 إلى 1، من دون حذف وحدة 0px أو 0s.',
+                ],
+                1 => [
+                    'q' => 'لماذا بقي الفراغ بين li وfirst-child؟',
+                    'a' => 'هذا الفراغ عامل ربط في المحدِّد. يطابق li :first-child عنصرًا متفرعًا من li يكون الابن الأول لعنصره الأب، بينما يطابق li:first-child عنصر li نفسه إذا كان الابن الأول. إزالة الفراغ تغيّر العناصر المطابَقة.',
+                ],
+                2 => [
+                    'q' => 'هل تُختصر جميع رموز الألوان ذات الخانات الست؟',
+                    'a' => 'لا، يحدث ذلك فقط إذا تكرّر المحرف داخل كل زوج من الأزواج الثلاثة: يصبح #aabbcc هو #abc، بينما يبقى #aabbcd كما هو. وتنطبق القاعدة على الألوان ذات ثماني خانات وقناة ألفا لتختصرها إلى أربع، مع تحويل أحرف الرموز إلى صغيرة.',
+                ],
+                3 => [
+                    'q' => 'ما الذي لا تفعله هذه الأداة؟',
+                    'a' => 'لا تدمج الأداة القواعد المكرّرة، ولا تنشئ الخصائص المختصرة، ولا تحذف بادئات المتصفّحات. حدّ الإدخال 2 مليون محرف. التصغير ليس تحققًا من الصحة؛ افحص الناتج في الصفحات التي تستخدم ورقة الأنماط.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'اگر یک فشرده‌ساز فاصله‌های اطراف منها را در calc(100% - 20px) بردارد، مرورگر کل آن اعلان را دور می‌اندازد؛ همین یک مورد فرق یک ابزار واقعی با چند replace ساده‌ی regex است. این فشرده‌ساز کد را نویسه‌به‌نویسه توکن می‌کند، بنابراین رشته‌ها، محتوای url() و شرط‌های مدیا کوئری سالم می‌مانند و فقط بایت‌های بی‌اثر حذف می‌شوند. همه‌چیز داخل مرورگر شما اجرا می‌شود و فایل جایی آپلود نمی‌شود.',
+            'intro' => 'حذف فاصله‌های اطراف منها در calc(100% - 20px) عبارت را نامعتبر می‌کند. این ابزار در مرورگر شیوه‌نامه را به توکن‌ها می‌شکند و از موارد رایج مانند رشته‌ها، مقادیر URL و فاصله‌های محاسبات محافظت می‌کند. پیش از جایگزینی CSS تولید، خروجی را بررسی کنید.',
             'steps' => [
                 'کد CSS را در کادر ورودی بچسبانید، یا دکمه‌ی نمونه را بزنید تا یک شیت آزمایشی بارگذاری شود.',
                 'چهار گزینه‌ی پایین را تنظیم کنید: کوتاه‌سازی رنگ، حذف صفرهای بی‌اثر، حذف قواعد خالی و نگه‌داشتن کامنت مجوز.',
@@ -4022,14 +4130,14 @@ return [
                 'دکمه‌ی کپی را بزنید و نتیجه را در فایل style.min.css خودتان بریزید.',
             ],
             'faq' => [
-                ['q' => 'چرا 0px به 0 تبدیل نشد؟', 'a' => 'چون همیشه امن نیست. داخل calc() عدد بدون واحد نامعتبر است و مقادیر زمانی مثل 0s هم حتماً باید واحد داشته باشند. به همین دلیل فقط صفرهای بی‌اثر برداشته می‌شوند: 0.50em می‌شود .5em و 1.0 می‌شود 1، ولی 0px همان 0px می‌ماند.'],
-                ['q' => 'چرا فاصله‌ی بین li و first-child حذف نشد؟', 'a' => 'چون در انتخابگر، خودِ فاصله یک ترکیب‌گر است. li :first-child یعنی فرزندِ اولِ داخلِ li، ولی li:first-child یعنی خودِ li که فرزند اول باشد. ابزار فاصله را فقط کنار ترکیب‌گرهای > و + و ~ و کنار کاما، آکولاد و پرانتز برمی‌دارد.'],
+                ['q' => 'چرا 0px به 0 تبدیل نشد؟', 'a' => 'صفرِ بدون واحد همیشه مانند صفرِ واحددار رفتار نمی‌کند، به‌ویژه در محاسبات دارای نوع. ابزار 0.50em را به .5em و 1.0 را به 1 کوتاه می‌کند، بدون آنکه واحد 0px یا 0s را حذف کند.'],
+                ['q' => 'چرا فاصله‌ی بین li و first-child حذف نشد؟', 'a' => 'این فاصله یک ترکیب‌کنندهٔ انتخابگر است. li :first-child نواده‌ای از li را انتخاب می‌کند که فرزند اول باشد؛ li:first-child خود li را در صورت فرزند اول بودن می‌گیرد. حذف فاصله نتیجهٔ انتخاب را عوض می‌کند.'],
                 ['q' => 'همه‌ی رنگ‌های شش‌رقمی کوتاه می‌شوند؟', 'a' => 'نه. فقط وقتی هر سه جفت رقم یکسان باشند: aabbcc# می‌شود abc# اما aabbcd# دست‌نخورده می‌ماند. رنگ هشت‌رقمی دارای آلفا هم با همین قاعده به چهار رقم می‌رسد و حروف بزرگ هگز به کوچک تبدیل می‌شود.'],
-                ['q' => 'این ابزار چه کارهایی نمی‌کند؟', 'a' => 'قواعد تکراری را ادغام نمی‌کند، شورت‌هند نمی‌سازد و پیشوندهای قدیمی مرورگرها را پاک نمی‌کند؛ کارش فقط حذف بایت‌های بی‌اثر است. سقف ورودی هم ۲ میلیون کاراکتر است تا مرورگر قفل نکند.'],
+                ['q' => 'این ابزار چه کارهایی نمی‌کند؟', 'a' => 'ابزار قواعد تکراری را ادغام نمی‌کند، خواص کوتاه‌نویسی نمی‌سازد و پیشوندهای مرورگر را حذف نمی‌کند. سقف ورودی 2 میلیون نویسه است. فشرده‌سازی اعتبارسنجی نیست؛ نتیجه را در صفحه‌های استفاده‌کننده بررسی کنید.'],
             ],
         ],
         'en' => [
-            'intro' => 'Delete the spaces around the minus in calc(100% - 20px) and the browser throws the whole declaration away — that single case is the difference between a real minifier and a few regex replacements. This tool tokenises the stylesheet character by character, so strings, url() bodies and media query conditions survive intact while only the dead bytes go. Everything runs in your browser; nothing is uploaded.',
+            'intro' => 'Removing the spaces around the minus in calc(100% - 20px) makes that expression invalid. This browser-only minifier scans the stylesheet in tokens and protects common cases such as strings, URL values and spacing in calculations. Review the output before replacing production CSS.',
             'steps' => [
                 'Paste your CSS into the input box, or press Sample to load a test sheet.',
                 'Set the four options: shorten colours, trim redundant zeros, drop empty rules, keep licence comments.',
@@ -4037,14 +4145,14 @@ return [
                 'Hit Copy and drop the result into your style.min.css.',
             ],
             'faq' => [
-                ['q' => 'Why was 0px not turned into 0?', 'a' => 'Because it is not always safe. A unitless number is invalid inside calc(), and time values such as 0s must keep their unit. So only dead zeros are removed: 0.50em becomes .5em and 1.0 becomes 1, but 0px stays 0px.'],
-                ['q' => 'Why is the space between li and first-child still there?', 'a' => 'In a selector the space is itself a combinator. li :first-child means the first child inside an li, while li:first-child means the li that is a first child. Space is only removed next to the > + and ~ combinators and next to commas, braces and parentheses.'],
+                ['q' => 'Why was 0px not turned into 0?', 'a' => 'A bare zero does not always behave like a zero with a unit, especially in typed calculations. This tool shortens values such as 0.50em to .5em and 1.0 to 1 without stripping units from 0px or 0s.'],
+                ['q' => 'Why is the space between li and first-child still there?', 'a' => 'That space is a selector combinator. li :first-child matches a first-child descendant of an li, while li:first-child matches the li itself if it is the first child. Removing the space would change what is selected.'],
                 ['q' => 'Do all six-digit colours get shortened?', 'a' => 'No. Only when all three pairs repeat: #aabbcc becomes #abc, but #aabbcd is left alone. Eight-digit colours with alpha follow the same rule down to four digits, and uppercase hex is lowercased.'],
-                ['q' => 'What does this tool not do?', 'a' => 'It does not merge duplicate rules, build shorthand properties, or strip old vendor prefixes — it only removes bytes that have no effect. Input is capped at 2 million characters so the tab never locks up.'],
+                ['q' => 'What does this tool not do?', 'a' => 'The tool does not merge duplicate rules, build shorthands or strip vendor prefixes. The input limit is 2 million characters. Minification is not validation, so check the result on the pages that use the stylesheet.'],
             ],
         ],
         'tr' => [
-            'intro' => 'calc(100% - 20px) ifadesindeki eksi isaretinin iki yanindaki bosluklari silerseniz tarayici o bildirimin tamamini atar; gercek bir kucultucu ile birkac regex degistirme arasindaki fark tam olarak budur. Bu arac stil dosyasini karakter karakter parcalara ayirir, boylece metin degerleri, url() icerigi ve medya sorgusu kosullari bozulmadan kalir, sadece etkisiz baytlar gider. Her sey tarayicinizda calisir, hicbir dosya yuklenmez.',
+            'intro' => 'calc(100% - 20px) içindeki eksi işaretinin çevresindeki boşlukları kaldırmak ifadeyi geçersiz kılar. Tarayıcıda çalışan bu küçültücü stil dosyasını belirteçlere ayırır; metin dizileri, URL değerleri ve hesaplama boşlukları gibi yaygın durumları korur. Canlı CSS\'i değiştirmeden önce çıktıyı inceleyin.',
             'steps' => [
                 'CSS kodunuzu giris kutusuna yapistirin veya Ornek dugmesine basip deneme sayfasini yukleyin.',
                 'Alttaki dort secenegi ayarlayin: renk kisaltma, gereksiz sifirlari kirpma, bos kurallari atma ve lisans yorumlarini koruma.',
@@ -4052,28 +4160,140 @@ return [
                 'Kopyala dugmesine basip sonucu style.min.css dosyaniza yapistirin.',
             ],
             'faq' => [
-                ['q' => '0px neden 0 olmadi?', 'a' => 'Cunku bu her zaman guvenli degil. calc() icinde birimsiz sayi gecersizdir ve 0s gibi sure degerleri birimini korumak zorundadir. Bu yuzden yalnizca etkisiz sifirlar silinir: 0.50em degeri .5em, 1.0 degeri 1 olur ama 0px oldugu gibi kalir.'],
-                ['q' => 'li ile first-child arasindaki bosluk neden duruyor?', 'a' => 'Secicide bosluk basli basina bir birlestiricidir. li :first-child bir li icindeki ilk cocugu, li:first-child ise ilk cocuk olan li ogesini anlatir. Bosluk sadece > + ve ~ birlestiricilerinin, virgulun, suslu parantezin ve normal parantezin yanindan kaldirilir.'],
+                ['q' => '0px neden 0 olmadi?', 'a' => 'Birimsiz sıfır, özellikle türü belirli hesaplamalarda, birimli sıfırla her zaman aynı davranmaz. Araç 0.50em değerini .5em, 1.0 değerini 1 yapar; 0px ve 0s birimlerini kaldırmaz.'],
+                ['q' => 'li ile first-child arasindaki bosluk neden duruyor?', 'a' => 'Bu boşluk bir seçici birleştiricisidir. li :first-child bir li öğesinin ilk çocuk olan alt öğesini, li:first-child ise kendisi ilk çocuk olan li öğesini eşleştirir. Boşluğu kaldırmak eşleşmeyi değiştirir.'],
                 ['q' => 'Alti haneli her renk kisalir mi?', 'a' => 'Hayir. Yalnizca uc cift de kendi icinde ayni oldugunda: #aabbcc rengi #abc olur ama #aabbcd aynen kalir. Alfa iceren sekiz haneli renkler ayni kurala gore dort haneye iner ve buyuk harfli hex kucuk harfe cevrilir.'],
-                ['q' => 'Bu arac neleri yapmaz?', 'a' => 'Ayni kurallari birlestirmez, kisa yazim ozellikleri uretmez ve eski uretici on eklerini temizlemez; sadece hicbir etkisi olmayan baytlari kaldirir. Sekmenin kilitlenmemesi icin girdi siniri 2 milyon karakterdir.'],
+                ['q' => 'Bu arac neleri yapmaz?', 'a' => 'Araç yinelenen kuralları birleştirmez, kısaltılmış özellik üretmez ve tarayıcı öneklerini silmez. Girdi sınırı 2 milyon karakterdir. Küçültme doğrulama değildir; sonucu bu stil dosyasını kullanan sayfalarda kontrol edin.'],
             ],
         ],
     ],
 
     'css-triangle' => [
+        'ru' => [
+            'intro' => 'CSS-треугольник — это видимая часть границы блока без размеров. При ширине и высоте 0 стороны сходятся в точке и становятся клиньями. Чтобы оставить один треугольник, сделайте остальные прозрачными. Для треугольника вверх шириной 80px нужны боковые границы по 40px, а не по 80px.',
+            'steps' => [
+                0 => 'Выберите направление в сетке 3×3: четыре прямых и четыре угловых варианта.',
+                1 => 'Задайте ширину и высоту ползунками или числами. Зафиксируйте пропорции для равностороннего треугольника или углового варианта с углом в 45 градусов.',
+                2 => 'Выберите заливку в палитре или введите HEX-код. При желании переименуйте селектор.',
+                3 => 'Включите логические свойства, если вариант с границами должен зеркально отражаться в RTL.',
+                4 => 'Скопируйте CSS для границ или соседний вариант clip-path.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему мой CSS-треугольник не отображается?',
+                    'a' => 'Проверьте, что ширина и высота элемента нулевые, а правила границ применяются. Окрашенная граница формирует заливку, а прозрачные — остальные стороны фигуры.',
+                ],
+                1 => [
+                    'q' => 'Можно ли добавить градиент или контур к треугольнику на границах?',
+                    'a' => 'Вариант с границами заливается сплошным цветом. Для градиента или изображения используйте clip-path. Чтобы имитировать контур, разместите за треугольником второй, немного большего размера.',
+                ],
+                2 => [
+                    'q' => 'Отразится ли треугольник на странице с RTL?',
+                    'a' => 'Физические свойства border-left и border-right не переставляются. Логический вариант через border-inline-start и border-inline-end отражается в горизонтальной раскладке RTL. Координаты clip-path остаются физическими.',
+                ],
+                3 => [
+                    'q' => 'Какие ограничения у генератора?',
+                    'a' => 'Он создаёт плоские одноцветные треугольники до 300px в восьми фиксированных направлениях. Для произвольного угла, скруглённой вершины или поворота используйте SVG или CSS-трансформацию.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'CSS üçbucağı ölçüsüz qutunun görünən bir kənarlığıdır. En və hündürlük 0 olduqda kənarlıq hissələri bir nöqtədə şüa kimi birləşir. Qalanları şəffaf edin ki, bir üçbucaq qalsın. Yuxarı baxan 80px enli üçbucaq üçün yan kənarlıqların hər biri 40px olmalıdır, 80px yox.',
+            'steps' => [
+                0 => '3×3 xanadan istiqamət seçin: dörd düz və dörd künc üçbucağı.',
+                1 => 'Eni və hündürlüyü sürgülər və ya rəqəm sahələri ilə təyin edin. Bərabərtərəfli üçbucaq, yaxud 45 dərəcəlik künc variantı üçün nisbəti kilidləyin.',
+                2 => 'Doldurma rəngini seçicidən götürün və ya HEX kodu yazın. İstəsəniz, çıxış seçicisinin adını dəyişin.',
+                3 => 'Kenarlıqla yaradılan variant RTL səhifələrdə əks olunmalıdırsa, məntiqi xassələri aktiv edin.',
+                4 => 'Sərhəd CSS-ini və ya yanındakı clip-path variantını kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'CSS üçbucağım niyə görünmür?',
+                    'a' => 'Elementin eni və hündürlüyünün sıfır olduğunu, kənarlıq qaydalarının tətbiq edildiyini yoxlayın. Rəngli kənarlıq doldurmanı, şəffaf kənarlıqlar isə formanın qalan tərəflərini müəyyən edir.',
+                ],
+                1 => [
+                    'q' => 'Kənarlıqla qurulan üçbucağa qradiyent və ya kontur vermək olar?',
+                    'a' => 'Kənarlıq variantı düz rənglə doldurulur. Qradiyent və ya şəkil üçün clip-path variantından istifadə edin. Konturu göstərmək üçün kiçik üçbucağın arxasına bir qədər böyüyünü yerləşdirin.',
+                ],
+                2 => [
+                    'q' => 'Üçbucaq RTL səhifələrdə çevrilirmi?',
+                    'a' => 'Fiziki border-left və border-right yerlərini dəyişmir. Məntiqi variant border-inline-start və border-inline-end ilə üfüqi RTL düzənində əks olunur. clip-path koordinatları fiziki olaraq qalır.',
+                ],
+                3 => [
+                    'q' => 'Bu generatorun məhdudiyyətləri nələrdir?',
+                    'a' => 'Alət səkkiz sabit istiqamətdə 300px-dək yastı, təkrəng üçbucaqlar yaradır. Sərbəst bucaqlar, yumru uclar və ya döndərmə üçün SVG və yaxud CSS çevirməsindən istifadə edin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un triangle CSS est un bord visible d’une boîte sans dimensions. Avec une largeur et une hauteur à 0, les bordures forment des secteurs triangulaires ; rendez les autres transparents. Un triangle pointant vers le haut et large de 80px utilise des bordures latérales de 40px chacune, pas 80px.',
+            'steps' => [
+                0 => 'Choisissez une direction dans la grille 3×3 : quatre directions droites et quatre triangles d’angle.',
+                1 => 'Réglez la largeur et la hauteur avec les curseurs ou les champs. Verrouillez les proportions pour un triangle équilatéral ou à 45 degrés dans les coins.',
+                2 => 'Choisissez une couleur de remplissage ou entrez un code hexadécimal. Vous pouvez renommer le sélecteur de sortie.',
+                3 => 'Activez les propriétés logiques si la version à bordures doit s’inverser en RTL.',
+                4 => 'Copiez le CSS à bordures ou la version clip-path affichée à côté.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi mon triangle CSS ne s’affiche-t-il pas ?',
+                    'a' => 'Vérifiez que la largeur et la hauteur de l’élément sont nulles et que les bordures sont appliquées. La bordure colorée définit le remplissage, les bordures transparentes définissent les autres côtés.',
+                ],
+                1 => [
+                    'q' => 'Peut-on ajouter un dégradé ou un contour à un triangle formé de bordures ?',
+                    'a' => 'La version à bordures est remplie d’une couleur unie. Pour un dégradé ou une image, utilisez clip-path. Pour simuler un contour, placez un triangle légèrement plus grand derrière le petit.',
+                ],
+                2 => [
+                    'q' => 'Le triangle s’inverse-t-il sur une page RTL ?',
+                    'a' => 'Les côtés physiques border-left et border-right ne s’inversent pas. L’option logique utilise border-inline-start et border-inline-end pour une inversion en mode horizontal RTL. Les coordonnées clip-path restent physiques.',
+                ],
+                3 => [
+                    'q' => 'Quelles sont les limites du générateur ?',
+                    'a' => 'Il génère des triangles plats d’une seule couleur, jusqu’à 300px, dans huit directions fixes. Pour des angles libres, des pointes arrondies ou des rotations, utilisez SVG ou une transformation CSS.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'مثلث CSS هو الجزء المرئي من حدّ صندوق بلا أبعاد. اجعل العرض والارتفاع 0 لتلتقي الحدود في نقطة وتظهر بشكل أوتاد. اجعل الحدود الأخرى شفّافة ليبقى مثلث واحد. ولمثلث متجه إلى الأعلى بعرض 80px، يكون عرض كل حدّ جانبي 40px لا 80px.',
+            'steps' => [
+                0 => 'اختر اتجاهًا في شبكة 3×3: أربعة أسهم مستقيمة وأربعة مثلثات ركنية.',
+                1 => 'اضبط العرض والارتفاع بأشرطة التمرير أو حقول الأرقام، أو اقفل النسب للحصول على مثلث متساوي الأضلاع، أو زاوية 45 درجة في الأشكال الركنية.',
+                2 => 'اختر لون التعبئة من المنتقي أو اكتب رمز HEX، وغيّر اسم المحدِّد الناتج إن أردت.',
+                3 => 'فعّل الخصائص المنطقية إذا أردت عكس اتجاه نسخة الحدود في صفحات RTL.',
+                4 => 'انسخ CSS للحدود أو نسخة clip-path المجاورة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لا يظهر مثلث CSS؟',
+                    'a' => 'تحقّق من أن عرض العنصر وارتفاعه يساويان صفرًا وأن قواعد الحدود مطبّقة. يشكّل الحدّ الملوّن التعبئة، وتشكّل الحدود الشفّافة بقية أضلاع الشكل.',
+                ],
+                1 => [
+                    'q' => 'هل يمكن إضافة تدرّج أو إطار إلى مثلث الحدود؟',
+                    'a' => 'تُملأ نسخة الحدود بلون موحّد. استخدم نسخة clip-path للتدرّج أو الصورة، ولإظهار إطار ضع مثلثًا أكبر قليلًا خلف مثلث أصغر.',
+                ],
+                2 => [
+                    'q' => 'هل ينعكس المثلث في صفحات RTL؟',
+                    'a' => 'لا يتبادَل border-left وborder-right موضعيهما لأنهما مرتبطان بجانبين فعليين. يستخدم الخيار المنطقي border-inline-start وborder-inline-end لينعكس الشكل في التخطيط الأفقي RTL. وتظل إحداثيات clip-path فعلية.',
+                ],
+                3 => [
+                    'q' => 'ما حدود هذا المولّد؟',
+                    'a' => 'ينتج المولّد مثلثات مسطّحة أحادية اللون حتى 300px في ثمانية اتجاهات ثابتة. استخدم SVG أو تحويلات CSS للزوايا الحرة أو الرؤوس المستديرة أو التدوير.',
+                ],
+            ],
+        ],
         'fa' => [
             'intro' => 'مثلث CSS در واقع شکل نیست؛ یکی از چهار حاشیهٔ یک عنصر صفر در صفر است. وقتی width و height صفر باشند، چهار حاشیه در یک نقطه به هم می‌رسند و مرورگر هرکدام را به صورت یک گوهٔ مثلثی رسم می‌کند؛ سه‌تا را transparent کنید، یکی باقی می‌ماند. به همین دلیل برای مثلث رو به بالا با عرض ۸۰ پیکسل باید حاشیهٔ چپ و راست را ۴۰ پیکسل بدهید، نه ۸۰.',
             'steps' => [
                 'جهت را از شبکهٔ سه در سه انتخاب کنید؛ چهار جهت اصلی و چهار مثلث گوشه‌ای در دسترس است.',
                 'عرض و ارتفاع را با اسلایدر یا کادر عددی تنظیم کنید، یا قفل تناسب را بزنید تا مثلث متساوی‌الاضلاع (و در حالت گوشه‌ای، ۴۵ درجه) شود.',
                 'رنگ را از انتخابگر بردارید یا کد هگز را مستقیم تایپ کنید و در صورت نیاز نام کلاس خروجی را عوض کنید.',
-                'اگر مثلث باید در صفحهٔ راست‌به‌چپ قرینه شود، خصوصیت‌های منطقی را روشن کنید.',
+                'اگر نسخهٔ مبتنی بر حاشیه باید در صفحه‌های RTL قرینه شود، خواص منطقی را فعال کنید.',
                 'کد روش border یا نسخهٔ clip-path کنارش را کپی کنید.',
             ],
             'faq' => [
-                ['q' => 'چرا مثلث CSS من نمایش داده نمی‌شود؟', 'a' => 'تقریباً همیشه به این دلیل که عنصر هنوز width و height دارد. اندازهٔ مثلث فقط از ضخامت حاشیه‌ها می‌آید؛ اگر عنصر ابعاد واقعی داشته باشد، به جای مثلث یک کادر با گوشه‌های اریب می‌بینید. ضمناً حاشیه‌های استفاده‌نشده باید transparent باشند، نه حذف‌شده.'],
-                ['q' => 'می‌شود به مثلث border گرادیان یا کادر داد؟', 'a' => 'نه. این مثلث با رنگ حاشیه رنگ می‌گیرد، پس فقط یک رنگ ثابت می‌پذیرد و border-radius هم رویش اثری ندارد. برای گرادیان یا تصویر از خروجی clip-path همین ابزار استفاده کنید؛ برای مثلث خط‌دار باید یک مثلث کمی بزرگ‌تر را پشت مثلث کوچک‌تر بگذارید.'],
-                ['q' => 'مثلث در صفحهٔ فارسی برعکس می‌شود؟', 'a' => 'با خروجی پیش‌فرض نه، چون border-left و border-right فیزیکی‌اند و هرگز جابه‌جا نمی‌شوند. اگر می‌خواهید فلش با جهت متن بچرخد، گزینهٔ خصوصیت‌های منطقی را روشن کنید تا border-inline-start و border-inline-end تولید شود.'],
+                ['q' => 'چرا مثلث CSS من نمایش داده نمی‌شود؟', 'a' => 'بررسی کنید عرض و ارتفاع عنصر صفر باشد و قواعد حاشیه اعمال شوند. حاشیهٔ رنگی داخل مثلث را می‌سازد و حاشیه‌های شفاف بقیهٔ اضلاع را شکل می‌دهند.'],
+                ['q' => 'می‌شود به مثلث border گرادیان یا کادر داد؟', 'a' => 'نسخهٔ مبتنی بر حاشیه با یک رنگ یکدست پر می‌شود. برای گرادیان یا تصویر از نسخهٔ clip-path استفاده کنید؛ برای شبیه‌سازی دورخط، مثلثی کمی بزرگ‌تر پشت مثلث کوچک قرار دهید.'],
+                ['q' => 'مثلث در صفحهٔ فارسی برعکس می‌شود؟', 'a' => 'خواص فیزیکی border-left و border-right جابه‌جا نمی‌شوند. گزینهٔ منطقی از border-inline-start و border-inline-end استفاده می‌کند و در چیدمان افقی RTL قرینه می‌شود. مختصات clip-path فیزیکی باقی می‌مانند.'],
                 ['q' => 'محدودیت این ابزار چیست؟', 'a' => 'فقط مثلث‌های تک‌رنگ تا ۳۰۰ پیکسل و در همان هشت جهت ثابت تولید می‌کند. زاویهٔ دلخواه، نوک گِرد و مثلث چرخیده خارج از دامنهٔ کار آن است؛ برای این‌ها باید سراغ SVG یا transform بروید.'],
             ],
         ],
@@ -4083,13 +4303,13 @@ return [
                 'Pick a direction in the 3×3 grid — four straight arrows plus four corner triangles.',
                 'Set width and height with the sliders or number boxes, or tick lock proportion for an equilateral triangle (45 degrees for the corner shapes).',
                 'Choose a fill color with the picker or type a hex code, and rename the output selector if you want.',
-                'Turn on logical properties if the arrow must mirror on RTL pages.',
+                'Enable logical properties if the border version needs to mirror on RTL pages.',
                 'Copy the border CSS, or the clip-path version next to it.',
             ],
             'faq' => [
-                ['q' => 'Why is my CSS triangle not showing up?', 'a' => "Almost always because the element still has a width and a height. The triangle's size comes only from the border widths, so with real dimensions you get a box with bevelled corners instead. Also make sure the unused borders are transparent rather than removed."],
-                ['q' => 'Can I put a gradient or an outline on a CSS border triangle?', 'a' => 'No. The triangle is painted by a border color, so it accepts exactly one flat color and border-radius has no effect on it. Use the clip-path output for gradients and images; for an outlined triangle, stack a slightly larger triangle behind a smaller one.'],
-                ['q' => 'Does the triangle flip on RTL pages?', 'a' => 'Not with the default output — border-left and border-right are physical and never swap. Enable logical properties and the tool emits border-inline-start and border-inline-end, which mirror with the text direction.'],
+                ['q' => 'Why is my CSS triangle not showing up?', 'a' => 'Check that the element has zero width and height and that the border declarations are applied. The coloured border sets the fill, and the transparent borders set the other sides of the shape.'],
+                ['q' => 'Can I put a gradient or an outline on a CSS border triangle?', 'a' => 'The generated border version is filled with a solid colour. Use the clip-path version for a gradient or image; to simulate an outline, layer a slightly larger triangle behind a smaller one.'],
+                ['q' => 'Does the triangle flip on RTL pages?', 'a' => 'Physical border-left and border-right do not swap. The logical border option uses border-inline-start and border-inline-end, so it mirrors in a horizontal RTL layout. The clip-path coordinates stay physical.'],
                 ['q' => 'What are the limits of this generator?', 'a' => 'It produces flat single-color triangles up to 300px in eight fixed directions. Arbitrary angles, rounded tips and rotated triangles are out of scope — use SVG or a CSS transform for those.'],
             ],
         ],
@@ -4099,19 +4319,131 @@ return [
                 '3×3 ızgaradan bir yön seçin: dört düz ok ve dört köşe üçgeni.',
                 'Genişlik ve yüksekliği kaydırıcı veya sayı kutusuyla ayarlayın ya da eşkenar üçgen (köşelerde 45 derece) için oran kilidini işaretleyin.',
                 'Rengi seçiciden alın veya hex kodunu yazın, isterseniz çıktıdaki seçici adını değiştirin.',
-                'Ok RTL sayfalarda aynalanmalıysa mantıksal özellikleri açın.',
+                'Kenarlık tabanlı sürüm RTL sayfalarda aynalanacaksa mantıksal özellikleri etkinleştirin.',
                 'border kodunu veya yanındaki clip-path sürümünü kopyalayın.',
             ],
             'faq' => [
-                ['q' => 'CSS üçgenim neden görünmüyor?', 'a' => 'Neredeyse her zaman öğenin hâlâ bir genişliği ve yüksekliği olduğu için. Üçgenin boyutu yalnızca kenarlık kalınlıklarından gelir; gerçek boyutlar verirseniz üçgen yerine köşeleri pahlanmış bir kutu elde edersiniz. Ayrıca kullanılmayan kenarlıklar kaldırılmış değil, transparent olmalıdır.'],
-                ['q' => 'CSS üçgenine degrade veya çerçeve eklenebilir mi?', 'a' => 'Hayır. Üçgen bir kenarlık rengiyle boyanır, bu yüzden tek bir düz renk kabul eder ve border-radius üzerinde etkisizdir. Degrade veya görsel için clip-path çıktısını kullanın; çerçeveli üçgen içinse biraz daha büyük bir üçgenin önüne küçüğünü yerleştirin.'],
-                ['q' => 'Üçgen RTL sayfalarda ters döner mi?', 'a' => 'Varsayılan çıktıda dönmez, çünkü border-left ve border-right fizikseldir ve asla yer değiştirmez. Mantıksal özellikleri açarsanız araç border-inline-start ve border-inline-end üretir; bunlar metin yönüyle birlikte aynalanır.'],
+                ['q' => 'CSS üçgenim neden görünmüyor?', 'a' => 'Öğenin genişlik ve yüksekliğinin sıfır olduğunu ve kenarlık tanımlarının uygulandığını kontrol edin. Renkli kenarlık dolguyu, şeffaf kenarlıklar şeklin diğer kenarlarını belirler.'],
+                ['q' => 'CSS üçgenine degrade veya çerçeve eklenebilir mi?', 'a' => 'Üretilen kenarlık sürümü düz renkle doldurulur. Gradyan veya görsel için clip-path sürümünü kullanın. Anahat görünümü için küçük üçgenin arkasına biraz daha büyük bir üçgen yerleştirin.'],
+                ['q' => 'Üçgen RTL sayfalarda ters döner mi?', 'a' => 'Fiziksel border-left ile border-right yer değiştirmez. Mantıksal seçenekte border-inline-start ve border-inline-end kullanılır; sonuç yatay RTL düzeninde aynalanır. clip-path koordinatları fiziksel kalır.'],
                 ['q' => 'Bu aracın sınırları neler?', 'a' => 'Sekiz sabit yönde, 300 piksele kadar düz tek renkli üçgenler üretir. Serbest açılar, yuvarlatılmış uçlar ve döndürülmüş üçgenler kapsam dışıdır; bunlar için SVG veya CSS transform gerekir.'],
             ],
         ],
     ],
 
     'cubic-bezier' => [
+        'ru' => [
+            'intro' => 'Стандартная кривая CSS ease — это cubic-bezier(0.25, 0.1, 0.25, 1): к середине времени она проходит уже 80.2% пути. Начало и конец закреплены в (0,0) и (1,1), перемещать можно только две управляющие точки. x должен оставаться в пределах 0–1, иначе CSS отклонит выражение; y может выйти за границы и дать перебег.',
+            'steps' => [
+                0 => 'Перетащите голубую и фиолетовую точки или выберите одну через Tab и сдвигайте стрелками.',
+                1 => 'Либо откройте список готовых вариантов: linear, ease, easeOutBack, material-standard и другие.',
+                2 => 'Вставьте готовое выражение cubic-bezier() в поле импорта и нажмите «Применить». «Развернуть» отражает кривую в обратном направлении.',
+                3 => 'Следите за движением, полосой прогресса и изменением прозрачности. Задайте длительность, как в вашей анимации.',
+                4 => 'Передвиньте ползунок, чтобы узнать f(x) в нужной точке, затем скопируйте значение cubic-bezier() или весь фрагмент CSS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему x ограничен от 0 до 1, а y — нет?',
+                    'a' => 'Функция CSS переводит входной прогресс по x в выходной по y. Значения x1 и x2 должны лежать в диапазоне 0–1; иначе браузер отклоняет объявление. Контрольные значения y не ограничены: прогресс может выйти выше 1 или опуститься ниже 0.',
+                ],
+                1 => [
+                    'q' => 'Отличаются ли слова вроде ease-in-out от записи cubic-bezier?',
+                    'a' => 'Нет, это сокращения. ease-in-out — ровно cubic-bezier(0.42, 0, 0.58, 1); ease — (0.25, 0.1, 0.25, 1), ease-in — (0.42, 0, 1, 1), ease-out — (0, 0, 0.58, 1), linear — (0, 0, 1, 1). За названиями нет дополнительного поведения.',
+                ],
+                2 => [
+                    'q' => 'Можно ли сделать отскок или пружину?',
+                    'a' => 'Одна кубическая кривая Безье может выйти за целевое значение, но не повторит серию колебаний. Для эффекта отскока или пружины используйте несколько ключевых кадров либо linear() с несколькими опорными точками.',
+                ],
+                3 => [
+                    'q' => 'Зачем на предпросмотре полое фиолетовое кольцо?',
+                    'a' => 'Заполненную точку перемещает расчёт кривой инструмента. Полым кольцом управляет браузер через полученный CSS, поэтому траектории можно сравнить на глаз. На предпросмотр влияют время запуска и замедление фоновых вкладок.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'CSS ease əyrisi cubic-bezier(0.25, 0.1, 0.25, 1) deməkdir və vaxtın ortasında yolun 80.2%-ni artıq keçmiş olur. Son nöqtələr (0,0) və (1,1) koordinatlarına daimi bağlıdır; yalnız iki idarə nöqtəsi dəyişir. x 0–1 aralığında qalmalıdır, yoxsa brauzer qaydanı rədd edər; y aralıqdan çıxıb hədəfi aşa bilər.',
+            'steps' => [
+                0 => 'Mavi-yaşıl və bənövşəyi idarə nöqtələrini sürükləyin və ya Tab ilə birini seçib ox düymələri ilə hərəkət etdirin.',
+                1 => 'Yaxud açılan siyahıdan hazır variant seçin: linear, ease, easeOutBack, material-standard və digərləri.',
+                2 => 'Mövcud cubic-bezier() ifadəsini idxal sahəsinə yapışdırıb «Tətbiq et» düyməsini basın. Tərsinə çevirmə seçimi əyrini güzgüləyir.',
+                3 => 'Hərəkətə, irəliləyiş zolağına və şəffaflıq dəyişməsinə baxın. Sürgü ilə öz animasiyanızın müddətini təyin edin.',
+                4 => 'İstənilən irəliləyiş nöqtəsində f(x) dəyərini oxumaq üçün sürgünü çəkin; sonra cubic-bezier() dəyərini və ya bütün CSS hissəsini kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'x niyə 0 ilə 1 arasında, y isə məhdudiyyətsizdir?',
+                    'a' => 'CSS işlevi x üzərindəki giriş irəliləyişini y üzrə çıxışa çevirir. x1 və x2 idarə dəyərlərinin hər biri 0–1 aralığında olmalıdır; əks halda brauzer qaydanı rədd edir. y idarə dəyərləri aralıqdan çıxa bilər və nəticə 1-dən yuxarı və ya 0-dan aşağı ola bilər.',
+                ],
+                1 => [
+                    'q' => 'ease-in-out kimi açar sözlər açıq cubic-bezier yazılışından fərqli işləyirmi?',
+                    'a' => 'Xeyr, bunlar qısa yazılışlardır. ease-in-out tam olaraq cubic-bezier(0.42, 0, 0.58, 1), ease (0.25, 0.1, 0.25, 1), ease-in (0.42, 0, 1, 1), ease-out (0, 0, 0.58, 1), linear isə (0, 0, 1, 1) deməkdir. Adlar əlavə davranış yaratmır.',
+                ],
+                2 => [
+                    'q' => 'Bununla sıçrama və ya yay effekti yarada bilərəmmi?',
+                    'a' => 'Tək kubik Bézier əyrisi hədəfi aşa bilər, amma təkrarlanan salınımları yarada bilməz. Sıçrama və ya yay effekti üçün ardıcıl açar kadrlardan və ya çoxnöqtəli linear() funksiyasından istifadə edin.',
+                ],
+                3 => [
+                    'q' => 'Önizləmədəki içi boş bənövşəyi halqa nə üçündür?',
+                    'a' => 'Dolu nöqtə alətin əyri hesabı ilə hərəkət edir. Boş halqanı isə brauzer yaradılmış CSS ilə aparır; hər iki yolu vizual müqayisə etmək olar. Vaxtlama və fon vərəqinin yavaşladılması önizləməyə təsir edə bilər.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'La courbe CSS ease vaut cubic-bezier(0.25, 0.1, 0.25, 1) : à mi-temps, elle a déjà parcouru 80.2% de la distance. Les extrémités restent en (0,0) et (1,1) ; seuls les deux points de contrôle se déplacent. x doit rester dans 0–1 pour que la déclaration soit valide, tandis que y peut sortir de cet intervalle et produire un dépassement.',
+            'steps' => [
+                0 => 'Faites glisser les points cyan et violet ou sélectionnez-en un avec Tab, puis déplacez-le avec les flèches.',
+                1 => 'Ou choisissez un préréglage dans la liste : linear, ease, easeOutBack, material-standard, etc.',
+                2 => 'Collez une valeur cubic-bezier() dans le champ d’importation et cliquez sur « Appliquer ». L’option d’inversion reflète la courbe.',
+                3 => 'Observez le mouvement, la barre de progression et le fondu. Réglez le curseur sur la durée de votre animation réelle.',
+                4 => 'Déplacez le curseur pour lire f(x) à la progression voulue, puis copiez la valeur cubic-bezier() ou l’extrait CSS complet.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi x est-il limité entre 0 et 1 alors que y ne l’est pas ?',
+                    'a' => 'La fonction CSS associe la progression d’entrée sur x à la progression de sortie sur y. Les valeurs x1 et x2 doivent rester dans 0–1, sinon le navigateur rejette la déclaration. Les valeurs de contrôle y peuvent sortir de cet intervalle et la progression dépasser 1 ou descendre sous 0.',
+                ],
+                1 => [
+                    'q' => 'Les mots-clés comme ease-in-out diffèrent-ils d’une valeur cubic-bezier ?',
+                    'a' => 'Non, ce sont des raccourcis. ease-in-out vaut exactement cubic-bezier(0.42, 0, 0.58, 1), ease vaut (0.25, 0.1, 0.25, 1), ease-in vaut (0.42, 0, 1, 1), ease-out vaut (0, 0, 0.58, 1) et linear vaut (0, 0, 1, 1). Ces noms n’ajoutent aucun autre comportement.',
+                ],
+                2 => [
+                    'q' => 'Peut-on créer un rebond ou un effet ressort ?',
+                    'a' => 'Une seule courbe de Bézier cubique peut dépasser la cible, mais ne reproduit pas des oscillations répétées. Pour un rebond ou un ressort, utilisez plusieurs images clés ou une interpolation linear() à plusieurs points.',
+                ],
+                3 => [
+                    'q' => 'À quoi sert l’anneau violet creux dans l’aperçu ?',
+                    'a' => 'Le point plein suit le calcul de l’outil. Le navigateur déplace l’anneau creux avec le CSS généré : les trajectoires peuvent ainsi être comparées visuellement. La synchronisation et le ralentissement des onglets en arrière-plan peuvent modifier l’aperçu.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'منحنى ease في CSS يساوي cubic-bezier(0.25, 0.1, 0.25, 1)، ويقطع 80.2% من المسافة عند منتصف الزمن. الطرفان ثابتان عند (0,0) و(1,1)، ويمكنك تحريك نقطتَي التحكّم فقط. يجب أن يبقى x ضمن 0–1 وإلا رفض المتصفّح القاعدة، بينما يمكن أن يتجاوز y هذا النطاق فيتخطّى الناتج الهدف.',
+            'steps' => [
+                0 => 'اسحب نقطتَي التحكّم السماوية والبنفسجية، أو حدّد إحداهما بمفتاح Tab وحرّكها بمفاتيح الأسهم.',
+                1 => 'أو اختر إعدادًا جاهزًا من القائمة، مثل linear أو ease أو easeOutBack أو material-standard.',
+                2 => 'الصق قيمة cubic-bezier() موجودة في حقل الاستيراد ثم اضغط «تطبيق». ويعكس خيار القلب المنحنى إلى اتجاهه المقابل.',
+                3 => 'راقب الحركة وشريط التقدّم ومسار التلاشي، واضبط منزلق المدّة على مدّة الحركة الفعلية لديك.',
+                4 => 'حرّك منزلق العيّنة لقراءة f(x) عند أي نقطة تقدّم، ثم انسخ قيمة cubic-bezier() أو مقتطف CSS الكامل.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا ينحصر x بين 0 و1 بينما لا ينحصر y؟',
+                    'a' => 'تربط دالّة التوقيت في CSS تقدّم الإدخال على x بتقدّم الناتج على y. يجب أن تظلّ كل من x1 وx2 ضمن 0–1، وإلا رفض المتصفّح التصريح. ويمكن لقيم التحكّم على y أن تخرج من النطاق؛ فيتجاوز التقدّم 1 أو ينخفض دون 0.',
+                ],
+                1 => [
+                    'q' => 'هل تختلف كلمات مثل ease-in-out عن قيمة cubic-bezier الصريحة؟',
+                    'a' => 'لا، هي صيغ مختصرة فقط. تساوي ease-in-out تمامًا cubic-bezier(0.42, 0, 0.58, 1)، وتساوي ease ‏(0.25, 0.1, 0.25, 1)، وease-in ‏(0.42, 0, 1, 1)، وease-out ‏(0, 0, 0.58, 1)، وlinear ‏(0, 0, 1, 1). لا تضيف الأسماء أي سلوك خفي.',
+                ],
+                2 => [
+                    'q' => 'هل يمكن إنشاء ارتداد أو أثر نابض؟',
+                    'a' => 'يمكن لمنحنى بيزيه تكعيبي واحد تجاوز الهدف، لكنه لا يُحاكي التذبذبات المتكرّرة. لأثر الارتداد أو النابض، استخدم سلسلة من الإطارات المفتاحية أو دالّة linear() بعدّة نقاط.',
+                ],
+                3 => [
+                    'q' => 'فيمَ تفيد الحلقة البنفسجية المجوّفة في المعاينة؟',
+                    'a' => 'تتبع النقطة الممتلئة حساب المنحنى في الأداة. ويحرك المتصفّح الحلقة المجوّفة باستخدام CSS الناتج، فيمكن مقارنة المسارين بصريًا. وقد يؤثر التوقيت وإبطاء علامات التبويب في الخلفية على المعاينة.',
+                ],
+            ],
+        ],
         'fa' => [
             'intro' => 'مقدار ease در CSS همان cubic-bezier(0.25, 0.1, 0.25, 1) است و برخلاف تصور رایج، در نیمهٔ زمان انیمیشن حدود ۸۰ درصد مسیر را طی کرده است. دو سر منحنی روی نقاط (0,0) و (1,1) قفل‌اند و فقط دو نقطهٔ کنترل در اختیار شماست. مقدار x باید بین ۰ و ۱ بماند وگرنه مرورگر کل قاعده را نامعتبر می‌شمارد و کنار می‌گذارد، اما y می‌تواند از این بازه بیرون بزند و حرکت را پرشی کند.',
             'steps' => [
@@ -4122,10 +4454,10 @@ return [
                 'با لغزندهٔ نمونه‌بردار مقدار f(x) را در هر نقطه بخوانید، سپس مقدار cubic-bezier() یا قطعهٔ کامل CSS را کپی کنید.',
             ],
             'faq' => [
-                ['q' => 'چرا x فقط می‌تواند بین ۰ و ۱ باشد ولی y آزاد است؟', 'a' => 'چون x همان زمان است. اگر x از این بازه بیرون بزند، منحنی روی خودش تا می‌خورد و یک لحظه از زمان به دو مقدار پیشرفت نگاشت می‌شود؛ به همین دلیل استاندارد x1 و x2 را به بازهٔ ۰ تا ۱ محدود کرده و مرورگرها کل اعلان را نامعتبر می‌شمارند. y چنین محدودیتی ندارد و مقادیر بزرگ‌تر از ۱ یا کوچک‌تر از ۰ باعث پرش از مقصد یا عقب‌نشینی اولیه می‌شوند. این ابزار هم x را به همین دلیل محدود می‌کند و ورودی خارج از بازه را رد می‌کند.'],
+                ['q' => 'چرا x فقط می‌تواند بین ۰ و ۱ باشد ولی y آزاد است؟', 'a' => 'تابع زمان‌بندی CSS پیشرفت ورودی روی x را به پیشرفت خروجی روی y نگاشت می‌کند. x1 و x2 هر کدام باید بین 0 و 1 باشند؛ مرورگر مقدار خارج از این بازه را رد می‌کند. کنترل‌های y محدود به آن نیستند و خروجی می‌تواند بیش از 1 یا کمتر از 0 باشد.'],
                 ['q' => 'آیا کلیدواژه‌هایی مثل ease-in-out رفتار ویژه‌ای دارند؟', 'a' => 'خیر، این کلیدواژه‌ها صرفاً نام مستعار هستند. در استاندارد، ease-in-out دقیقاً برابر cubic-bezier(0.42, 0, 0.58, 1) تعریف شده است، همان‌طور که ease برابر (0.25, 0.1, 0.25, 1)، ease-in برابر (0.42, 0, 1, 1)، ease-out برابر (0, 0, 0.58, 1) و linear برابر (0, 0, 1, 1) است. هیچ منطق پنهانی پشت آن‌ها نیست.'],
-                ['q' => 'می‌توانم با این ابزار حرکت فنری یا جهشی بسازم؟', 'a' => 'نه، و این محدودیت خودِ cubic-bezier است نه این ابزار. یک منحنی بزیه درجه سه هر مقدار x را فقط یک بار قطع می‌کند و حداکثر یک بار می‌تواند از مقصد رد شود. جهش یا فنر واقعی به نوسان‌های پیاپی نیاز دارد که فقط با تابع linear() و ده‌ها نقطه، یا با keyframes و جاوااسکریپت شدنی است. بیشترین کاری که اینجا می‌شود کرد یک پرش واحد مثل easeOutBack است که در حدود x=0.573 به اوج y=1.0978 می‌رسد.'],
-                ['q' => 'حلقهٔ توخالی بنفش در پیش‌نمایش چه فرقی با نقطهٔ پر دارد؟', 'a' => 'نقطهٔ پر را کد خود ابزار با حل معادلهٔ منحنی در هر فریم رسم می‌کند، ولی حلقهٔ توخالی را موتور CSS مرورگر و مستقیماً از روی مقدار تولیدشده حرکت می‌دهد. اگر نمونه‌برداری ما درست باشد این دو باید روی هم بیفتند، پس این حلقه در عمل یک آزمون صحت زنده است. اختلاف کوچک فقط وقتی دیده می‌شود که ترنزیشن یک فریم دیرتر شروع شود یا مرورگر تب پس‌زمینه را کند کند.'],
+                ['q' => 'می‌توانم با این ابزار حرکت فنری یا جهشی بسازم؟', 'a' => 'یک بزیر مکعبی می‌تواند از مقدار هدف عبور کند، اما نوسان‌های پی‌درپی را بازسازی نمی‌کند. برای جهش یا اثر فنر از چند keyframe یا تابع linear() با چند نقطه استفاده کنید.'],
+                ['q' => 'حلقهٔ توخالی بنفش در پیش‌نمایش چه فرقی با نقطهٔ پر دارد؟', 'a' => 'نقطهٔ توپر از محاسبهٔ منحنی ابزار استفاده می‌کند. مرورگر حلقهٔ توخالی را با CSS تولیدشده حرکت می‌دهد تا بتوان مسیرها را بصری مقایسه کرد. زمان‌بندی و محدودسازی زبانهٔ پس‌زمینه می‌تواند روی پیش‌نمایش اثر بگذارد.'],
             ],
         ],
         'en' => [
@@ -4138,10 +4470,10 @@ return [
                 'Drag the sampler slider to read f(x) at any progress point, then copy the cubic-bezier() value or the full CSS snippet.',
             ],
             'faq' => [
-                ['q' => 'Why can x only be between 0 and 1 when y is unrestricted?', 'a' => 'Because x is time. If x left that range the curve could fold back on itself and map a single instant to two progress values, so the spec restricts x1 and x2 to 0–1 and browsers treat anything else as an invalid declaration and drop it. y has no such limit: values above 1 overshoot the target and values below 0 pull back before starting. This tool clamps x for the same reason and rejects out-of-range x on import.'],
+                ['q' => 'Why can x only be between 0 and 1 when y is unrestricted?', 'a' => 'The CSS timing function maps input progress on x to output progress on y. The control values x1 and x2 must each be within 0–1; the browser rejects a declaration outside that range. The y controls can go beyond it, and the curve can output progress above 1 or below 0.'],
                 ['q' => 'Do keywords like ease-in-out behave differently from a raw cubic-bezier?', 'a' => 'No, they are pure shorthand. The spec defines ease-in-out as exactly cubic-bezier(0.42, 0, 0.58, 1), just as ease is (0.25, 0.1, 0.25, 1), ease-in is (0.42, 0, 1, 1), ease-out is (0, 0, 0.58, 1) and linear is (0, 0, 1, 1). There is no hidden behaviour behind the names.'],
-                ['q' => 'Can I build a bounce or spring with this?', 'a' => 'No, and that is a limitation of cubic-bezier itself rather than this tool. A cubic bezier crosses each x exactly once and can overshoot at most once. A real bounce or spring needs repeated oscillations, which requires the linear() function with many stops, keyframes, or JavaScript. The most you can do here is a single overshoot like easeOutBack, which peaks at y=1.0978 around x=0.573.'],
-                ['q' => 'What is the hollow violet ring in the preview for?', 'a' => 'The filled dot is positioned by our own code, solving the curve on every frame. The hollow ring is moved by the browser CSS engine directly from the generated value. If our sampling is correct the two overlap, so the ring is a live correctness check on the maths. A small gap appears only when the transition restarts a frame late or the browser throttles a background tab.'],
+                ['q' => 'Can I build a bounce or spring with this?', 'a' => 'A single cubic Bézier can overshoot, but it cannot reproduce repeated oscillations. Use a sequence of keyframes or a multi-stop linear() easing for a bounce or spring effect.'],
+                ['q' => 'What is the hollow violet ring in the preview for?', 'a' => 'The filled dot uses the tool’s curve calculation. The browser moves the hollow ring using the generated CSS, so their tracks offer a visual comparison. Timing and background-tab throttling can affect the preview.'],
             ],
         ],
         'tr' => [
@@ -4154,17 +4486,129 @@ return [
                 'Örnekleyici kaydırıcısıyla herhangi bir noktadaki f(x) değerini okuyun, ardından cubic-bezier() değerini veya tam CSS parçasını kopyalayın.',
             ],
             'faq' => [
-                ['q' => 'y serbestken x neden yalnızca 0 ile 1 arasında olabiliyor?', 'a' => 'Çünkü x zamandır. x bu aralığın dışına çıksaydı eğri kendi üzerine katlanır ve tek bir an iki farklı ilerleme değerine karşılık gelirdi. Bu yüzden standart x1 ve x2 değerlerini 0–1 aralığıyla sınırlar ve tarayıcılar bunun dışındaki bildirimi geçersiz sayıp tamamen atar. y için böyle bir sınır yoktur: 1 üzerindeki değerler hedefi aşar, 0 altındaki değerler ise başlamadan önce geri çeker. Bu araç da aynı nedenle x değerini sınırlar ve aralık dışı girdiyi reddeder.'],
+                ['q' => 'y serbestken x neden yalnızca 0 ile 1 arasında olabiliyor?', 'a' => 'CSS zamanlama işlevi x üzerindeki giriş ilerlemesini y üzerindeki çıkışa eşler. x1 ve x2 denetim değerlerinin her biri 0–1 aralığında olmalıdır; tarayıcı bunun dışındaki bildirimi reddeder. y denetimleri bu aralığın dışına çıkabilir; sonuç 1\'in üzerinde veya 0\'ın altında olabilir.'],
                 ['q' => 'ease-in-out gibi anahtar kelimeler farklı mı davranır?', 'a' => 'Hayır, bunlar tamamen kısayoldur. Standart ease-in-out değerini tam olarak cubic-bezier(0.42, 0, 0.58, 1) diye tanımlar; aynı şekilde ease (0.25, 0.1, 0.25, 1), ease-in (0.42, 0, 1, 1), ease-out (0, 0, 0.58, 1) ve linear (0, 0, 1, 1) demektir. İsimlerin arkasında gizli bir davranış yoktur.'],
-                ['q' => 'Bununla zıplama veya yay efekti yapabilir miyim?', 'a' => 'Hayır ve bu, aracın değil cubic-bezier fonksiyonunun sınırıdır. Kübik bir bezier her x değerini tam olarak bir kez keser ve en fazla bir kez taşabilir. Gerçek bir zıplama veya yay art arda salınım gerektirir; bunun için çok sayıda duraklı linear() fonksiyonu, keyframes veya JavaScript gerekir. Burada yapılabilecek en fazla şey easeOutBack gibi tek bir taşmadır, ki bu eğri x=0.573 dolayında y=1.0978 tepe değerine ulaşır.'],
-                ['q' => 'Önizlemedeki içi boş mor halka ne işe yarar?', 'a' => 'İçi dolu nokta, her karede eğriyi çözen kendi kodumuz tarafından konumlandırılır. İçi boş halkayı ise doğrudan üretilen değerden yola çıkarak tarayıcının CSS motoru hareket ettirir. Örneklememiz doğruysa ikisi üst üste biner, yani halka matematiğin canlı bir doğruluk testidir. Küçük bir kayma yalnızca geçiş bir kare geç başladığında veya tarayıcı arka plandaki sekmeyi yavaşlattığında görünür.'],
+                ['q' => 'Bununla zıplama veya yay efekti yapabilir miyim?', 'a' => 'Tek bir kübik Bézier hedefi aşabilir, ancak art arda gelen salınımları üretemez. Sekme veya yay etkisi için bir anahtar kare dizisi ya da çok duraklı linear() kullanın.'],
+                ['q' => 'Önizlemedeki içi boş mor halka ne işe yarar?', 'a' => 'Dolu nokta aracın eğri hesabıyla ilerler. Boş halkayı tarayıcı, üretilen CSS ile hareket ettirir; böylece yolları görsel olarak karşılaştırabilirsiniz. Zamanlama ve arka plan sekmesinin yavaşlatılması önizlemeyi etkileyebilir.'],
             ],
         ],
     ],
 
     'html-formatter' => [
+        'ru' => [
+            'intro' => 'Пробелы в pre и textarea могут быть значимы. В HTML иногда разрешено опускать закрывающие теги, например li, но только при определённых условиях. Форматировщик разбивает исходный текст на токены и строит дерево для отступов; это не полный браузерный парсер HTML.',
+            'steps' => [
+                0 => 'Вставьте HTML в поле: форматирование выполняется по мере ввода.',
+                1 => 'Выберите отступ: 2, 3, 4 или 8 пробелов либо табуляция.',
+                2 => 'Включите перенос длинных открывающих тегов, чтобы каждый атрибут помещался на отдельной строке.',
+                3 => 'Посмотрите счётчики строк, элементов и максимальной глубины вложенности. Проверьте предупреждения и номера указанных в них строк.',
+                4 => 'Скопируйте результат кнопкой «Копировать».',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему содержимое pre не получило новых отступов?',
+                    'a' => 'Это сделано намеренно. Пробелы в pre и textarea важны: изменение отступов меняет отображение страницы. Содержимое этих элементов сохраняется без правок. script и style переоформляются при включении опции, кроме случаев с обратной кавычкой, когда содержимое оставляют как есть.',
+                ],
+                1 => [
+                    'q' => 'Почему инструмент не дописывает закрывающий тег для br или img?',
+                    'a' => 'Элементы вроде br и img в HTML пустые: закрывающего тега у них нет. Форматировщик также распознаёт устаревший param и сохраняет необязательную косую черту в конце пустого тега, если она была.',
+                ],
+                2 => [
+                    'q' => 'Означает ли предупреждение о тегах, что мой HTML сломан?',
+                    'a' => 'Не обязательно. Форматировщик учитывает типичные необязательные теги и указывает на возможные проблемы: закрывающий тег без пары или пересекающиеся элементы. Для проверки соответствия стандарту используйте валидатор HTML.',
+                ],
+                3 => [
+                    'q' => 'Какие ограничения у инструмента?',
+                    'a' => 'Ввод ограничен 800,000 символами, вложенность — 512 уровнями. Это форматировщик, а не полный валидатор W3C: он не проверяет имена атрибутов и семантику и не переносит длинный текст внутри абзаца.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'pre və textarea daxilindəki boşluqlar önəmli ola bilər. HTML müəyyən şərtlərdə li kimi bağlanış teqlərini yazmamağa icazə verir. Alət girintini qurmaq üçün girdini tokenlərə ayırır və ağac yaradır; tam brauzer HTML ayrışdırıcısı deyil.',
+            'steps' => [
+                0 => 'HTML-i giriş sahəsinə yapışdırın; mətn yazıldıqca formatlanır.',
+                1 => 'Girintini seçin: 2, 3, 4 və ya 8 boşluq, yaxud tab.',
+                2 => 'Uzun açılış teqləri seçimini aktiv edin ki, hər atribut ayrı sətirdə görünsün.',
+                3 => 'Aşağıda çıxış sətirlərinin, elementlərin sayını və maksimum iç-içə dərinliyi oxuyun. Struktur xəbərdarlıqlarını sətir nömrələri ilə yoxlayın.',
+                4 => '«Kopyala» düyməsi ilə nəticəni kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'pre blokunun məzmununa niyə girinti verilmədi?',
+                    'a' => 'Bu məqsədlidir. pre və textarea daxilində boşluqlar önəmlidir; girintini dəyişmək səhifənin görünüşünü dəyişə bilər. Mətn olduğu kimi saxlanılır. script və style həmin seçim aktiv olduqda yenidən girintilənir, ancaq tərs dırnaq olduqda məzmun dəyişdirilmir.',
+                ],
+                1 => [
+                    'q' => 'Alət niyə br və ya img üçün bağlanış teqi əlavə etmir?',
+                    'a' => 'br və img kimi elementlər HTML-də boşdur və bağlanış teqi yoxdur. Alət köhnə param elementini də tanıyır və boş teqdə varsa, sondakı ixtiyari kəsr işarəsini saxlayır.',
+                ],
+                2 => [
+                    'q' => 'Uyğunsuz teq xəbərdarlığı HTML-in pozulduğunu göstərirmi?',
+                    'a' => 'Həmişə yox. Alət bağlanış teqlərinin buraxıldığı adi halları nəzərə alır və uyğun açılışı olmayan bağlanış teqi və ya iç-içə yerləşməyən elementlər kimi problemləri göstərir. Standarta uyğunluğu HTML validatoru ilə yoxlayın.',
+                ],
+                3 => [
+                    'q' => 'Məhdudiyyətlər hansılardır?',
+                    'a' => 'Girdi 800,000 simvolla, iç-içə dərinlik isə 512 səviyyə ilə məhdudlaşır. Bu biçimləndirici tam W3C validatoru deyil; atribut adları və semantika yoxlanılmır, abzasdakı uzun mətn yeni sətirlərə bölünmür.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Les espaces dans pre et textarea peuvent être significatifs. HTML permet d’omettre certaines balises de fermeture, comme li, sous certaines conditions. Le formateur découpe le texte en unités syntaxiques et construit un arbre pour l’indentation ; ce n’est pas un analyseur HTML complet de navigateur.',
+            'steps' => [
+                0 => 'Collez le HTML dans la zone de saisie : il se met en forme au fil de la saisie.',
+                1 => 'Choisissez le retrait : 2, 3, 4 ou 8 espaces, ou une tabulation.',
+                2 => 'Activez l’option pour les longues balises ouvrantes afin de placer chaque attribut sur une ligne.',
+                3 => 'Consultez les compteurs de lignes, d’éléments et de profondeur maximale, puis vérifiez les éventuels avertissements et leurs numéros de ligne.',
+                4 => 'Copiez le résultat avec le bouton prévu à cet effet.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi le contenu de mon bloc pre n’a-t-il pas été réindenté ?',
+                    'a' => 'C’est volontaire. Les espaces dans pre et textarea ont un effet sur l’affichage, les modifier changerait la page. Le contenu est conservé tel quel. Dans script et style, le retrait n’est recalculé que si l’option est activée et en l’absence d’accent grave dans le bloc.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi l’outil n’ajoute-t-il jamais de balise de fermeture pour br ou img ?',
+                    'a' => 'Les éléments comme br et img sont vides en HTML et n’ont pas de balise de fermeture. Le formateur reconnaît également l’ancien élément param et conserve une barre oblique finale lorsqu’elle est présente dans une balise vide.',
+                ],
+                2 => [
+                    'q' => 'Un avertissement sur les balises signifie-t-il toujours que mon HTML est invalide ?',
+                    'a' => 'Pas forcément. Le formateur connaît les omissions courantes et signale des problèmes possibles, comme une fermeture sans ouverture ou des éléments qui se chevauchent. Utilisez un validateur HTML pour vérifier la conformité.',
+                ],
+                3 => [
+                    'q' => 'Quelles sont les limites ?',
+                    'a' => 'La saisie est limitée à 800,000 caractères et l’imbrication à 512 niveaux. Ce formateur n’est pas un validateur W3C complet : il ne contrôle ni le nom des attributs ni les règles sémantiques et ne coupe pas les longues portions de texte d’un paragraphe.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'قد تكون المسافات في pre وtextarea مؤثّرة. ويسمح HTML بحذف بعض وسوم الإغلاق مثل li في ظروف محدّدة. تقسم أداة التنسيق الإدخال إلى وحدات نحوية وتبني شجرة لترتيب المسافات البادئة؛ وليست محلّل HTML كاملًا مثل الذي يستخدمه المتصفّح.',
+            'steps' => [
+                0 => 'الصق HTML في حقل الإدخال، وسيُنسَّق أثناء الكتابة.',
+                1 => 'اختر المسافة البادئة: 2 أو 3 أو 4 أو 8 مسافات، أو علامة جدولة.',
+                2 => 'فعّل خيار وسوم الفتح الطويلة ليظهر كلّ سمة في سطر مستقلّ.',
+                3 => 'اطّلع على عدّادات سطور الناتج والعناصر وأقصى عمق للتداخل، وراجع تحذيرات البنية مع أرقام أسطرها.',
+                4 => 'انسخ الناتج باستخدام زر النسخ.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لم تتغيّر المسافات البادئة داخل كتلة pre؟',
+                    'a' => 'هذا مقصود. للفراغات في pre وtextarea أثر على العرض، وتغيير المسافات البادئة يغيّر مظهر الصفحة. يُترك المحتوى كما هو. يمكن إعادة تنسيق script وstyle عند تفعيل الخيار، لكنهما يُتركان دون تغيير إذا احتويا على علامة الاقتباس المائلة.',
+                ],
+                1 => [
+                    'q' => 'لماذا لا تضيف الأداة وسم إغلاق لـbr أو img؟',
+                    'a' => 'العناصر مثل br وimg فارغة في HTML ولا وسم إغلاق لها. تتعرّف الأداة أيضًا على العنصر القديم param وتحافظ على الشرطة المائلة الاختيارية في نهاية الوسم الفارغ إن وُجدت.',
+                ],
+                2 => [
+                    'q' => 'هل يعني تحذير عدم توازن الوسوم دائمًا أن HTML غير صالح؟',
+                    'a' => 'ليس بالضرورة. تراعي الأداة الحالات الشائعة لحذف وسوم الإغلاق، وتنبه إلى مشكلات محتملة مثل وسم إغلاق بلا مقابل أو عناصر متداخلة بشكل خاطئ. استخدم مدقّق HTML للتحقّق من المطابقة للمعيار.',
+                ],
+                3 => [
+                    'q' => 'ما حدود الأداة؟',
+                    'a' => 'الحدّ 800,000 محرف في الإدخال و512 مستوى من التداخل. الأداة منسّق لا مدقّق W3C كامل؛ فلا تتحقّق من أسماء السمات أو القواعد الدلالية، ولا تقسّم النصّ الطويل داخل الفقرة إلى أسطر.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'در HTML همه‌ی فاصله‌ها بی‌اثر نیستند: داخل pre و textarea هر فاصله و هر خط تازه دقیقاً همان چیزی است که مرورگر روی صفحه می‌کشد، پس ابزاری که کورکورانه به آن‌ها تورفتگی بدهد ظاهر خروجی را عوض می‌کند. از طرف دیگر li و td و p در استاندارد HTML تگ پایانی اختیاری دارند؛ فهرستی که هیچ بستن li ندارد کاملاً معتبر است و یک تورفتگی‌دهنده‌ی ساده که فقط علامت کوچک‌تر و بزرگ‌تر را می‌شمارد آن را به تودرتویی بی‌معنی تبدیل می‌کند. این ابزار به‌جای شمردن نویسه، درخت واقعی سند را می‌سازد.',
+            'intro' => 'فاصله‌ها در pre و textarea می‌توانند معنی‌دار باشند و HTML در شرایط مشخص اجازه می‌دهد برخی تگ‌های پایانی مانند li حذف شوند. ابزار برای تورفتگی ورودی را به توکن می‌شکند و درختی می‌سازد؛ تجزیه‌گر کامل HTML مرورگر نیست.',
             'steps' => [
                 'کد HTML را در کادر ورودی بچسبانید؛ قالب‌بندی همان لحظه انجام می‌شود.',
                 'تورفتگی را انتخاب کنید: ۲، ۳، ۴ یا ۸ فاصله، یا تب.',
@@ -4174,13 +4618,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'چرا محتوای داخل pre من تورفته نشد؟', 'a' => 'عمدی است. فاصله‌های داخل pre و textarea معنادار هستند و مرورگر عیناً نشانشان می‌دهد، پس تورفتگی دادن به آن‌ها ظاهر صفحه را تغییر می‌داد. محتوای این دو تگ بایت‌به‌بایت کپی می‌شود. محتوای script و style فرق دارد: با روشن بودن گزینه‌اش دوباره تورفتگی می‌گیرد، مگر آنکه داخلش رشته‌ی قالبی با بک‌تیک باشد که در آن صورت دست‌نخورده می‌ماند.'],
-                ['q' => 'چرا برای br یا img تگ بسته اضافه نمی‌شود؟', 'a' => 'چون این‌ها عنصر تهی هستند. area، base، br، col، embed، hr، img، input، link، meta، param، source، track و wbr اصلاً تگ پایانی ندارند و نوشتن یک بستن br نامعتبر است. ابزار هر چهارده مورد را می‌شناسد و اگر خودتان اسلش پایانی به سبک XHTML نوشته باشید، همان را نگه می‌دارد.'],
-                ['q' => 'هشدار تگ بسته‌نشده حتماً یعنی کد من خراب است؟', 'a' => 'نه. عنصرهایی که تگ پایانی اختیاری دارند مثل li، td، tr، p، option و dd هرگز به‌عنوان بسته‌نشده گزارش نمی‌شوند، چون پارسر HTML خودش آن‌ها را می‌بندد. هشدار فقط برای تگ‌هایی می‌آید که واقعاً باید بسته می‌شدند، برای تگ‌های بسته‌ای که هیچ تگ بازی ندارند، و برای تگ‌هایی که به‌جای تودرتو شدن روی هم افتاده‌اند.'],
+                ['q' => 'چرا برای br یا img تگ بسته اضافه نمی‌شود؟', 'a' => 'عناصری مانند br و img در HTML تهی‌اند و تگ پایانی ندارند. ابزار عنصر قدیمی param را هم می‌شناسد و اسلش اختیاری پایان تگ تهی را در صورت وجود حفظ می‌کند.'],
+                ['q' => 'هشدار تگ بسته‌نشده حتماً یعنی کد من خراب است؟', 'a' => 'نه لزوماً. ابزار موارد رایجِ حذف تگ پایانی را در نظر می‌گیرد و احتمال خطاهایی مانند تگ پایانِ بدون جفت یا عناصر هم‌پوشان را اعلام می‌کند. برای انطباق با استاندارد از اعتبارسنج HTML استفاده کنید.'],
                 ['q' => 'محدودیت‌های این ابزار چیست؟', 'a' => 'ورودی تا ۸۰۰ هزار نویسه و تودرتویی تا ۵۱۲ سطح پذیرفته می‌شود. ضمناً این یک قالب‌بند است نه اعتبارسنج کامل W3C: نام ویژگی‌ها یا رعایت قواعد معنایی را بررسی نمی‌کند و متن طولانی داخل یک پاراگراف را هم به چند خط نمی‌شکند.'],
             ],
         ],
         'en' => [
-            'intro' => 'Whitespace is not always cosmetic in HTML: inside pre and textarea every space and newline is exactly what the browser paints, so a formatter that blindly re-indents them changes how the page looks. In the other direction, li, td and p have optional end tags in the standard, so a list written without a single closing li is perfectly valid, and a naive indenter that just counts angle brackets turns it into nonsense nesting. This tool builds a real document tree instead of counting characters.',
+            'intro' => 'Whitespace in pre and textarea can be significant, and HTML allows omission of some end tags such as li under specific conditions. This formatter tokenizes the input and builds a tree to organize indentation; it is not a full browser HTML parser.',
             'steps' => [
                 'Paste your HTML into the input box; formatting runs as you type.',
                 'Pick the indent: 2, 3, 4 or 8 spaces, or a tab.',
@@ -4190,13 +4634,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'Why was the content of my pre block left un-indented?', 'a' => 'On purpose. Whitespace inside pre and textarea is significant and rendered literally, so re-indenting it would visibly change the page. Those two elements are copied through byte for byte. Script and style bodies are different: they get re-indented when that option is on, unless they contain a backtick template literal, in which case the tool leaves them alone.'],
-                ['q' => 'Why does the tool never add a closing tag for br or img?', 'a' => 'They are void elements. area, base, br, col, embed, hr, img, input, link, meta, param, source, track and wbr have no end tag at all, and writing a closing br is invalid HTML. All fourteen are recognised, and if you already write the XHTML-style trailing slash it is preserved rather than stripped.'],
-                ['q' => 'Does an unbalanced-tag warning always mean my HTML is broken?', 'a' => 'No. Elements with optional end tags such as li, td, tr, p, option and dd are never reported as unclosed, because the HTML parser closes them for you. Warnings are raised only for tags that genuinely needed a closing tag, for closing tags with no matching opener, and for tags that overlap instead of nesting.'],
+                ['q' => 'Why does the tool never add a closing tag for br or img?', 'a' => 'Elements such as br and img are void in HTML and have no closing tag. The formatter also recognizes the legacy param element and preserves an optional trailing slash where it appears on a void tag.'],
+                ['q' => 'Does an unbalanced-tag warning always mean my HTML is broken?', 'a' => 'Not necessarily. The formatter accounts for common omitted end tags and flags potential problems such as an unmatched closing tag or overlapping elements. Use an HTML validator to check conformance.'],
                 ['q' => 'What are the limits?', 'a' => 'Input is capped at 800,000 characters and nesting at 512 levels. It is a formatter, not a full W3C validator: it does not check attribute names or semantic rules, and it does not re-wrap a long run of text inside a paragraph.'],
             ],
         ],
         'tr' => [
-            'intro' => 'HTML kodunda boşluk her zaman süs değildir: pre ve textarea içindeki her boşluk ve her satır sonu tarayıcının ekrana çizdiği şeyin ta kendisidir, bu yüzden onları körü körüne girintileyen bir araç sayfanın görünümünü bozar. Öte yandan li, td ve p standartta isteğe bağlı kapanış etiketine sahiptir; tek bir kapanış li içermeyen bir liste tamamen geçerlidir ve yalnızca açı parantezi sayan basit bir düzenleyici onu anlamsız bir iç içe yapıya çevirir. Bu araç karakter saymak yerine gerçek bir belge ağacı kurar.',
+            'intro' => 'pre ve textarea içindeki boşluklar önemli olabilir. HTML, belirli koşullarda li gibi bazı kapanış etiketlerinin atlanmasına izin verir. Biçimlendirici girinti için girdiyi belirteçlere ayırıp bir ağaç oluşturur; tam bir tarayıcı HTML ayrıştırıcısı değildir.',
             'steps' => [
                 'HTML kodunu giriş kutusuna yapıştırın; biçimlendirme siz yazarken çalışır.',
                 'Girintiyi seçin: 2, 3, 4 veya 8 boşluk ya da sekme.',
@@ -4206,8 +4650,8 @@ return [
             ],
             'faq' => [
                 ['q' => 'pre bloğumun içi neden girintilenmedi?', 'a' => 'Bilerek. pre ve textarea içindeki boşluklar anlamlıdır ve tarayıcı bunları olduğu gibi gösterir; girintilemek sayfanın görünümünü değiştirirdi. Bu iki öğenin içeriği bayt bayt kopyalanır. script ve style ise seçenek açıkken yeniden girintilenir; ancak içinde ters tırnaklı şablon dizesi varsa araç onlara dokunmaz.'],
-                ['q' => 'br veya img için neden kapanış etiketi eklenmiyor?', 'a' => 'Bunlar void öğelerdir. area, base, br, col, embed, hr, img, input, link, meta, param, source, track ve wbr hiçbir zaman kapanış etiketi almaz; kapanan bir br yazmak geçersiz HTML olur. Araç bu on dört öğeyi tanır ve XHTML tarzı sondaki eğik çizgiyi yazdıysanız onu silmez, korur.'],
-                ['q' => 'Kapanmayan etiket uyarısı her zaman kodumun bozuk olduğu anlamına mı gelir?', 'a' => 'Hayır. li, td, tr, p, option ve dd gibi kapanışı isteğe bağlı öğeler asla kapanmamış olarak bildirilmez, çünkü HTML çözümleyicisi onları sizin yerinize kapatır. Uyarı yalnızca gerçekten kapatılması gereken etiketler, karşılığı olmayan kapanış etiketleri ve iç içe geçmek yerine çakışan etiketler için verilir.'],
+                ['q' => 'br veya img için neden kapanış etiketi eklenmiyor?', 'a' => 'br ve img gibi öğeler HTML\'de boştur ve kapanış etiketi yoktur. Biçimlendirici eski param öğesini de tanır ve boş bir etiketteki isteğe bağlı son eğik çizgiyi korur.'],
+                ['q' => 'Kapanmayan etiket uyarısı her zaman kodumun bozuk olduğu anlamına mı gelir?', 'a' => 'Hayır, her zaman değil. Biçimlendirici yaygın kapanış etiketi atlamalarını hesaba katar; eşleşmeyen kapanış etiketi veya iç içe geçmeyen öğeler gibi olası sorunları işaretler. Standarda uygunluk için bir HTML doğrulayıcı kullanın.'],
                 ['q' => 'Sınırlar neler?', 'a' => 'Girdi 800.000 karakter, iç içe geçme 512 seviye ile sınırlıdır. Bu bir biçimlendiricidir, tam bir W3C doğrulayıcısı değildir: öznitelik adlarını veya anlamsal kuralları denetlemez ve bir paragraf içindeki uzun metni satırlara bölmez.'],
             ],
         ],
@@ -4715,8 +5159,120 @@ return [
     ],
 
     'html-minifier' => [
+        'ru' => [
+            'intro' => 'Пробелы между строчными элементами могут разделять слова. Этот минификатор работает в браузере: он сохраняет типичные разделители, сокращает пробелы по правилам, основанным на HTML, и не трогает содержимое pre, textarea, script и style. Он не анализирует ваш CSS.',
+            'steps' => [
+                0 => 'Вставьте HTML или нажмите «Пример», чтобы загрузить тестовый фрагмент.',
+                1 => 'Настройте удаление комментариев, сокращение пробелов и удаление избыточных атрибутов под задачу.',
+                2 => 'Для более короткого результата включите снятие кавычек у подходящих значений атрибутов.',
+                3 => 'Посмотрите исходный размер, размер минифицированного кода и процент сокращения в карточках.',
+                4 => 'Скопируйте результат и включите его в сборку.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Может ли минификация нарушить вёрстку?',
+                    'a' => 'Да, если CSS делает пробелы значимыми или меняет тип отображения элемента. Инструмент применяет осторожные правила HTML и оставляет разделитель между обычными строчными элементами. Проверьте страницы с особыми пробелами или нестандартной раскладкой.',
+                ],
+                1 => [
+                    'q' => 'Сокращает ли он JavaScript и CSS внутри тегов script и style?',
+                    'a' => 'Нет. Содержимое pre, textarea, script и style переносится без изменений. Для JavaScript и CSS нужны свои парсеры, и смешивать их с HTML-минификатором рискованно. Строка состояния показывает число сохранённых блоков.',
+                ],
+                2 => [
+                    'q' => 'Почему файл уменьшился всего на несколько процентов?',
+                    'a' => 'Экономия зависит от исходника, особенно от отступов и необязательных комментариев. gzip и Brotli уже хорошо сжимают повторяющиеся пробелы, поэтому размер передаваемых данных может сократиться меньше, чем показано здесь для несжатых байтов.',
+                ],
+                3 => [
+                    'q' => 'Какие известные ограничения есть у инструмента?',
+                    'a' => 'При удалении лишних атрибутов у input может исчезнуть type=text: для HTML это значение по умолчанию. Отключите опцию, если CSS или JavaScript зависят от input[type=text]. Лимит ввода — 2 миллиона символов; содержимое pre остаётся как есть.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Sətirdaxili elementlərin arasındakı boşluq sözləri ayıra bilər. Brauzerdə çalışan bu alət yayğın sətirdaxili araları qoruyur, boşluqları təxmini HTML qaydalarına görə azaldır, pre, textarea, script və style bloklarının məzmununa toxunmur. CSS kodunuz yoxlanılmır.',
+            'steps' => [
+                0 => 'HTML kodunu yapışdırın və ya sınaq nümunəsi üçün «Nümunə» düyməsini basın.',
+                1 => 'Şərhləri silmək, boşluqları daraltmaq və artıq atributları çıxarmaq seçimlərini layihəyə uyğun tənzimləyin.',
+                2 => 'Daha qısa nəticə üçün uyğun atribut dəyərlərində dırnaqları silmə seçimini aktiv edin.',
+                3 => 'Kartlarda ilkin ölçüyə, yığcamlaşdırılmış ölçüyə və azalma faizinə baxın.',
+                4 => 'Nəticəni kopyalayıb layihənizin yığımına əlavə edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Bu alət səhifə düzənini poza bilərmi?',
+                    'a' => 'Bəli, CSS boşluğu mənalı edir və ya elementin görünüş növünü dəyişirsə, düzənə təsir edə bilər. Alət ehtiyatlı HTML qaydaları tətbiq edir və tipik sətirdaxili elementlər arasındakı ayırıcını saxlayır. Xüsusi boşluqdan və fərqli düzəndən asılı səhifələri yoxlayın.',
+                ],
+                1 => [
+                    'q' => 'script və style teqlərindəki JavaScript və CSS də yığcamlaşdırılırmı?',
+                    'a' => 'Xeyr. pre, textarea, script və style məzmunu olduğu kimi saxlanılır. JavaScript və CSS üçün ayrıca ayrışdırıcı lazımdır; HTML alətinə qatmaq yığımda xəta yarada bilər. Vəziyyət sətri qorunan blokların sayını göstərir.',
+                ],
+                2 => [
+                    'q' => 'Faylım niyə cəmi bir neçə faiz kiçildi?',
+                    'a' => 'Qənaət girişdən, xüsusən girintilərdən və istəyə bağlı şərhlərdən asılıdır. gzip və Brotli təkrarlanan boşluqları onsuz da yaxşı sıxır; ötürülən ölçüdəki fərq burada görünən xam bayt qənaətindən az ola bilər.',
+                ],
+                3 => [
+                    'q' => 'Alətin məlum məhdudiyyətləri nələrdir?',
+                    'a' => 'Artıq atributlar yığışdırılarkən type=text input elementindən silinə bilər, çünki HTML-də bu standart dəyərdir. CSS və ya JavaScript input[type=text] seçicisinə bağlıdırsa, seçimi söndürün. Girdi həddi 2 milyon simvoldur; pre məzmunu saxlanır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un espace entre éléments en ligne peut séparer des mots. Ce minificateur local conserve les séparations courantes, réduit les espaces d’après des règles approximatives du HTML et préserve le contenu de pre, textarea, script et style. Il n’analyse pas votre CSS.',
+            'steps' => [
+                0 => 'Collez le HTML ou cliquez sur « Exemple » pour charger un extrait de test.',
+                1 => 'Réglez la suppression des commentaires, la réduction des espaces et le retrait des attributs redondants selon le projet.',
+                2 => 'Pour raccourcir la sortie, activez le retrait des guillemets des valeurs qui n’en ont pas besoin.',
+                3 => 'Consultez la taille d’origine, la taille minifiée et le pourcentage de réduction dans les indicateurs.',
+                4 => 'Copiez le résultat et intégrez-le à votre compilation.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'La minification peut-elle casser la mise en page ?',
+                    'a' => 'Oui, si votre CSS donne un sens aux espaces ou change le mode d’affichage d’un élément. L’outil applique des règles HTML prudentes et laisse un séparateur entre les éléments en ligne courants. Testez les pages dont les espaces ou la mise en page sont particuliers.',
+                ],
+                1 => [
+                    'q' => 'Le JavaScript et le CSS des balises script et style sont-ils aussi minifiés ?',
+                    'a' => 'Non. Le contenu de pre, textarea, script et style est conservé à l’identique. JavaScript et CSS demandent leurs propres analyseurs ; les mélanger à un minificateur HTML fragilise la compilation. La ligne d’état indique le nombre de blocs protégés.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi mon fichier n’a-t-il diminué que de quelques pour cent ?',
+                    'a' => 'Le gain dépend de l’entrée, notamment des retraits et des commentaires facultatifs. gzip et Brotli compressent déjà bien les espaces répétés ; la baisse de taille transférée peut donc être inférieure au gain en octets bruts affiché ici.',
+                ],
+                3 => [
+                    'q' => 'Quelles sont les limites connues ?',
+                    'a' => 'Lorsque les attributs redondants sont retirés, type=text peut disparaître d’un input : c’est la valeur HTML par défaut. Désactivez l’option si votre CSS ou votre JavaScript dépend de input[type=text]. La limite est de 2 millions de caractères ; le contenu de pre est conservé.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'قد يفصل الفراغ بين العناصر المضمَّنة كلماتٍ عن بعضها. تعمل أداة التصغير داخل المتصفّح، فتحافظ على الفواصل المضمَّنة الشائعة وتختصر الفراغات بقواعد HTML تقريبية وتحفظ محتوى pre وtextarea وscript وstyle. ولا تفحص CSS الخاص بك.',
+            'steps' => [
+                0 => 'الصق HTML في حقل الإدخال أو اضغط «مثال» لتحميل مقتطف تجريبي.',
+                1 => 'اضبط خيارات حذف التعليقات وتقليص الفراغات وحذف السمات الزائدة حسب مشروعك.',
+                2 => 'فعّل إزالة علامات الاقتباس من قيم السمات التي لا تحتاج إليها إذا أردت ناتجًا أقصر.',
+                3 => 'اطّلع في بطاقات الإحصاءات على الحجم الأصلي والحجم المصغّر ونسبة التخفيض.',
+                4 => 'انسخ الناتج وأدرجه في عملية بناء مشروعك.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يمكن أن يؤثر التصغير في تخطيط الصفحة؟',
+                    'a' => 'نعم، إذا أعطى CSS للفراغات أثرًا على العرض أو غيّر طريقة عرض عنصر. تطبّق الأداة قواعد HTML متحفّظة وتترك فاصلًا بين العناصر المضمَّنة الشائعة. اختبر الصفحات التي تعتمد على فراغات خاصة أو تخطيطات مخصّصة.',
+                ],
+                1 => [
+                    'q' => 'هل تُصغّر الأداة JavaScript وCSS داخل وسوم script وstyle؟',
+                    'a' => 'لا، هذا مقصود. يُحفظ محتوى pre وtextarea وscript وstyle دون تعديل. يتطلّب تصغير JavaScript وCSS محلّلًا خاصًّا، وقد يؤدّي دمجه في أداة HTML إلى أخطاء في البناء. يبيّن سطر الحالة عدد الكتل التي بقيت محفوظة.',
+                ],
+                2 => [
+                    'q' => 'لماذا تقلّص ملفّي بضع نقاط مئوية فقط؟',
+                    'a' => 'يعتمد الوفر على الإدخال، ولا سيّما المسافات البادئة والتعليقات الاختيارية. يضغط gzip وBrotli الفراغات المتكرّرة بكفاءة أصلًا؛ لذا قد يكون انخفاض حجم النقل أقل من وفر البايتات الخام المعروض هنا.',
+                ],
+                3 => [
+                    'q' => 'ما القيود المعروفة؟',
+                    'a' => 'قد يُزال type=text من عناصر input عند حذف السمات الزائدة، فهو القيمة الافتراضية في HTML. عطّل الخيار إذا كان CSS أو JavaScript يعتمد على input[type=text]. الحدّ 2 مليون محرف في الإدخال، ويُحفظ محتوى pre.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'مرورگر هر دنبالهٔ فاصله را داخل متن به یک فاصله تبدیل می‌کند، اما همان یک فاصله بین دو تگ inline مثل دو span پشت سر هم، محتوای واقعی است و اگر حذفش کنید دو کلمه به هم می‌چسبند. این ابزار دقیقاً همین مرز را رعایت می‌کند: فاصله را فقط کنار عناصر بلوکی حذف می‌کند و محتوای pre، textarea، script و style را بایت‌به‌بایت عبور می‌دهد. تمام پردازش داخل مرورگر شما انجام می‌شود و کد به هیچ سروری ارسال نمی‌شود.',
+            'intro' => 'فاصلهٔ میان عناصر درون‌خطی می‌تواند کلمه‌ها را از هم جدا کند. ابزار فشرده‌سازی در خود مرورگر، فاصله‌های معمول درون‌خطی را حفظ می‌کند، فاصله‌های دیگر را با قواعد تقریبی HTML کاهش می‌دهد و محتوای pre، textarea، script و style را دست‌نخورده می‌گذارد. CSS شما را تحلیل نمی‌کند.',
             'steps' => [
                 'کد HTML را در کادر ورودی بچسبانید یا دکمهٔ نمونه را بزنید.',
                 'تیک حذف کامنت‌ها، فشرده‌سازی فاصله‌ها و حذف ویژگی‌های زائد را مطابق نیاز پروژه تنظیم کنید.',
@@ -4725,14 +5281,14 @@ return [
                 'خروجی را با دکمهٔ کپی بردارید و در پروژه جایگزین کنید.',
             ],
             'faq' => [
-                ['q' => 'آیا این ابزار ممکن است ظاهر صفحه را خراب کند؟', 'a' => 'فاصله فقط جایی حذف می‌شود که مرورگر آن را نمایش نمی‌دهد؛ یعنی کنار تگ‌های بلوکی مثل div، p، li و td. بین تگ‌های inline مثل span، a و b همیشه یک فاصله باقی می‌ماند و تگ‌های ناشناخته یا سفارشی مثل my-widget هم عمداً inline در نظر گرفته می‌شوند تا فاصله‌شان از بین نرود.'],
+                ['q' => 'آیا این ابزار ممکن است ظاهر صفحه را خراب کند؟', 'a' => 'بله. اگر CSS فاصله را معنی‌دار کرده باشد یا نمایش عنصر را عوض کند، نتیجه ممکن است بر چیدمان اثر بگذارد. ابزار قواعد محتاطانهٔ HTML به کار می‌برد و جداکنندهٔ عناصر رایج درون‌خطی را نگه می‌دارد. صفحه‌های وابسته به فاصله یا چیدمان سفارشی را آزمایش کنید.'],
                 ['q' => 'آیا کد داخل script و style هم فشرده می‌شود؟', 'a' => 'نه، و این عمدی است. محتوای pre، textarea، script و style بایت‌به‌بایت کپی می‌شود. فشرده‌سازی جاوااسکریپت و CSS به پارسر جداگانهٔ خودش نیاز دارد و مخلوط‌کردن آن با مینیفای HTML یکی از رایج‌ترین منابع باگ است. تعداد بلوک‌های محافظت‌شده کنار نوار وضعیت نمایش داده می‌شود.'],
-                ['q' => 'چرا درصد کاهش من پایین است؟', 'a' => 'مینیفای HTML روی متن خام معمولاً ۵ تا ۲۵ درصد کم می‌کند و بیشترین سود را در فایل‌های پر از تورفتگی می‌دهد. اگر سرور شما gzip یا brotli فعال دارد، همان فاصله‌های تکراری از قبل خوب فشرده می‌شدند؛ پس مینیفای را مکمل فشرده‌سازی سرور بدانید نه جایگزین آن.'],
-                ['q' => 'محدودیت شناخته‌شدهٔ این ابزار چیست؟', 'a' => 'با فعال بودن حذف ویژگی‌های زائد، type=text از input برداشته می‌شود چون مقدار پیش‌فرض HTML است؛ اگر در CSS یا جاوااسکریپت خود سلکتور input[type=text] دارید این تیک را بردارید. ضمناً ورودی تا ۲ مگابایت پردازش می‌شود و محتوای داخل pre هرگز فشرده نمی‌شود.'],
+                ['q' => 'چرا درصد کاهش من پایین است؟', 'a' => 'صرفه‌جویی به ورودی، به‌ویژه تورفتگی و توضیحات اختیاری، بستگی دارد. gzip یا Brotli فاصله‌های تکراری را خوب فشرده می‌کنند؛ بنابراین کاهش حجم انتقال ممکن است کمتر از صرفه‌جویی بایت خامِ گزارش‌شده باشد.'],
+                ['q' => 'محدودیت شناخته‌شدهٔ این ابزار چیست؟', 'a' => 'با حذف ویژگی‌های تکراری، ممکن است type=text از input برداشته شود چون پیش‌فرض HTML است. اگر CSS یا JavaScript به input[type=text] وابسته است، این گزینه را خاموش کنید. سقف ورودی 2 میلیون نویسه است و محتوای pre حفظ می‌شود.'],
             ],
         ],
         'en' => [
-            'intro' => 'A browser already collapses any run of whitespace inside text down to a single space — but the one space between two adjacent inline tags is real content, and deleting it glues two words together. This minifier respects that boundary: it only drops whitespace beside block-level elements, and it passes the contents of pre, textarea, script and style through byte-for-byte. Everything runs in your browser and the markup is never uploaded.',
+            'intro' => 'Whitespace between inline elements can separate words. This browser-only minifier keeps common inline boundaries, removes or collapses spacing using HTML heuristics, and preserves the contents of pre, textarea, script and style blocks. It does not inspect your CSS.',
             'steps' => [
                 'Paste your HTML into the input box, or press Sample to load a test snippet.',
                 'Toggle remove comments, collapse whitespace and strip redundant attributes to suit the project.',
@@ -4741,14 +5297,14 @@ return [
                 'Copy the result and drop it into your build.',
             ],
             'faq' => [
-                ['q' => 'Can this break my page layout?', 'a' => 'Whitespace is only removed where the browser would not render it — next to block-level tags such as div, p, li and td. One space always survives between inline tags such as span, a and b, and unknown or custom elements like my-widget are deliberately treated as inline so their spacing is never lost.'],
+                ['q' => 'Can this break my page layout?', 'a' => 'Yes, changes can affect a layout if your CSS makes whitespace significant or changes how an element displays. The tool applies conservative HTML rules and keeps a separator between common inline elements. Test pages that rely on special whitespace or custom layouts.'],
                 ['q' => 'Does it minify the JavaScript and CSS inside script and style tags?', 'a' => 'No, deliberately. The contents of pre, textarea, script and style are copied byte-for-byte. Minifying JS or CSS needs its own parser, and folding that into an HTML minifier is a classic source of broken builds. The status line reports how many protected blocks were kept.'],
-                ['q' => 'Why did my file only shrink a few percent?', 'a' => 'HTML minification typically saves 5-25% of raw bytes, and most of that comes from indentation. If your server already sends gzip or brotli, those repeated spaces were compressing well anyway — treat minification as a complement to transport compression, not a replacement.'],
-                ['q' => 'What are the known limitations?', 'a' => 'With strip redundant attributes on, type=text is removed from input elements because it is the HTML default — turn that toggle off if your CSS or JS relies on an input[type=text] selector. Input is capped at 2 MB, and anything inside pre is never compacted.'],
+                ['q' => 'Why did my file only shrink a few percent?', 'a' => 'Savings depend on the input, especially its indentation and optional comments. gzip or Brotli already compress repeated whitespace well, so the difference in transfer size may be smaller than the raw-byte saving shown here.'],
+                ['q' => 'What are the known limitations?', 'a' => 'With redundant attributes removed, type=text can be dropped from input elements because it is the HTML default. Turn that option off if your CSS or JavaScript depends on input[type=text]. The limit is 2 million input characters, and content inside pre is retained.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Tarayici metin icindeki ardisik bosluklari zaten tek bosluga indirir, ancak yan yana duran iki satir ici etiketin arasindaki o tek bosluk gercek bir icerik sayilir ve silinirse iki kelime birbirine yapisir. Bu arac tam olarak o siniri gozetir: boslugu yalnizca blok seviyesindeki etiketlerin yaninda siler, pre, textarea, script ve style iceriklerini bayt bayt aynen gecirir. Tum islem tarayicinizda yapilir, kod hicbir sunucuya gonderilmez.',
+            'intro' => 'Satır içi öğeler arasındaki boşluk kelimeleri ayırabilir. Tarayıcıda çalışan küçültücü yaygın satır içi ayrımları korur, boşlukları HTML sezgilerine göre siler veya daraltır, pre, textarea, script ve style içeriklerine dokunmaz. CSS\'inizi incelemez.',
             'steps' => [
                 'HTML kodunuzu giris kutusuna yapistirin veya Ornek dugmesine basin.',
                 'Yorumlari kaldir, bosluklari daralt ve gereksiz ozellikleri sil seceneklerini projenize gore ayarlayin.',
@@ -4757,10 +5313,10 @@ return [
                 'Sonucu kopyala dugmesiyle alip projenize yerlestirin.',
             ],
             'faq' => [
-                ['q' => 'Bu arac sayfamin gorunumunu bozabilir mi?', 'a' => 'Bosluk yalnizca tarayicinin zaten gostermedigi yerlerden silinir; yani div, p, li ve td gibi blok etiketlerin yaninda. span, a ve b gibi satir ici etiketler arasinda her zaman tek bosluk kalir. Bilinmeyen veya ozel etiketler de bilerek satir ici kabul edilir, boylece bosluklari kaybolmaz.'],
+                ['q' => 'Bu arac sayfamin gorunumunu bozabilir mi?', 'a' => 'Evet. CSS boşlukları anlamlı hâle getiriyor veya bir öğenin görüntülenme biçimini değiştiriyorsa düzen etkilenebilir. Araç muhafazakâr HTML kuralları uygular ve yaygın satır içi öğeler arasındaki ayırıcıyı korur. Özel boşluğa veya düzene bağlı sayfaları test edin.'],
                 ['q' => 'script ve style icindeki JavaScript ve CSS de kucultuluyor mu?', 'a' => 'Hayir, bilerek. pre, textarea, script ve style icerikleri bayt bayt kopyalanir. JavaScript veya CSS kucultmek ayri bir cozumleyici ister ve bunu HTML kucultmeyle karistirmak klasik bir hata kaynagidir. Durum satiri kac korumali blok birakildigini bildirir.'],
-                ['q' => 'Dosyam neden sadece birkac yuzde kuculdu?', 'a' => 'HTML kucultme genelde ham baytlarin yuzde 5 ile 25 arasini kazandirir ve bunun buyuk kismi girintilerden gelir. Sunucunuz zaten gzip veya brotli gonderiyorsa o tekrarli bosluklar hali hazirda iyi sikisiyordu; kucultmeyi tasima sikistirmasinin yerine degil tamamlayicisi olarak dusunun.'],
-                ['q' => 'Bilinen sinirlari neler?', 'a' => 'Gereksiz ozellikleri sil acikken input etiketinden type=text kaldirilir cunku HTML varsayilanidir; CSS veya JavaScript tarafinda input[type=text] secicisi kullaniyorsaniz bu kutuyu isaretsiz birakin. Girdi 2 MB ile sinirlidir ve pre icindeki hicbir sey sikistirilmaz.'],
+                ['q' => 'Dosyam neden sadece birkac yuzde kuculdu?', 'a' => 'Kazanç, girdiye; özellikle de girinti ve isteğe bağlı yorumlara bağlıdır. gzip veya Brotli yinelenen boşlukları zaten iyi sıkıştırır; aktarımdaki fark burada görülen ham bayt kazancından küçük olabilir.'],
+                ['q' => 'Bilinen sinirlari neler?', 'a' => 'Gereksiz nitelikler kaldırıldığında type=text, HTML varsayılanı olduğu için input öğelerinden silinebilir. CSS veya JavaScript input[type=text] seçicisine bağlıysa bu seçeneği kapatın. Sınır 2 milyon girdi karakteridir ve pre içeriği korunur.'],
             ],
         ],
     ],
@@ -4932,8 +5488,120 @@ return [
     ],
 
     'whitespace-remover' => [
+        'ru' => [
+            'intro' => 'Невидимый персидский разделитель U+200C отличает «می‌شود» от «میشود» и «کتاب‌ها» от «کتابها». Инструмент оставляет U+200C и U+200D нетронутыми, если вы явно не выберете удаление управляющих соединением символов. Всё обрабатывается в браузере.',
+            'steps' => [
+                0 => 'Вставьте текст. Очищенный результат обновляется при вводе, нажимать кнопку не нужно.',
+                1 => 'Выберите операции: сократить повторные пробелы, обрезать края строк или всего текста, заменить табуляцию на 1, 2, 4 или 8 пробелов, нормализовать NBSP и пробелы Unicode.',
+                2 => 'По желанию удалите пустые строки, объедините текст в одну строку или уберите невидимые символы, например ZWSP, BOM и метки направления.',
+                3 => 'Включите отображение невидимых знаков. Цветные метки покажут пробелы, табуляции, переводы строк, NBSP, ZWNJ и другие невидимые символы.',
+                4 => 'Проверьте статистику символов до и после, количество удалённых, строки и оставшиеся ZWNJ. Затем скопируйте результат.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Удаляет ли инструмент персидский ZWNJ?',
+                    'a' => 'По умолчанию нет. U+200C и U+200D исключены из классов пробелов и остаются в тексте. Они удаляются только отдельной рискованной опцией удаления ZWNJ и ZWJ; при её включении появляется жёлтое предупреждение.',
+                ],
+                1 => [
+                    'q' => 'Чем удаление невидимых символов отличается от опции ZWNJ?',
+                    'a' => 'Опция невидимых символов убирает U+200B, U+2060, U+FEFF, U+00AD и метки направления U+200E, U+200F и U+061C. Она не удаляет U+200C и U+200D. Перед копированием проверьте смешанный текст справа налево и слева направо: без меток направления он может выглядеть иначе.',
+                ],
+                2 => [
+                    'q' => 'Почему удаление пустых строк оставляет строку с одним ZWNJ?',
+                    'a' => 'Так задумано. Пустая строка содержит только пробелы, табуляции или пробелы Unicode; ZWNJ считается содержимым. Чтобы убрать такую строку, сначала включите отдельное удаление ZWNJ.',
+                ],
+                3 => [
+                    'q' => 'Какие есть ограничения?',
+                    'a' => 'Обрабатывается не более 500,000 символов; длинный ввод обрезается с предупреждением. Предпросмотр невидимых знаков показывает не больше 20,000 символов. Окончания строк нормализуются до LF; если нужен Windows CRLF, восстановите его в редакторе после копирования.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Fars dilində sıfır enli ayırıcı U+200C silinəndə «می‌شود» «میشود», «کتاب‌ها» isə «کتابها» olur. Qoşulma işarələrini silməyi açıq şəkildə seçməsəniz, alət U+200C və U+200D-ni saxlayır. Mətn brauzerinizdə emal olunur.',
+            'steps' => [
+                0 => 'Mətni giriş sahəsinə yapışdırın. Təmizlənmiş nəticə yazdıqca yenilənir, düymə basmağa ehtiyac yoxdur.',
+                1 => 'Təmizləmə seçimlərini təyin edin: təkrarlanan boşluqları yığmaq, sətirlərin və ya bütün mətnin kənarlarını kəsmək, tabları 1, 2, 4 və ya 8 boşluqla əvəz etmək, NBSP və Unicode boşluqlarını normallaşdırmaq.',
+                2 => 'İstəyə görə boş sətirləri silin, hər şeyi bir sətirə birləşdirin və ya ZWSP, BOM və istiqamət işarələri kimi görünməz simvolları çıxarın.',
+                3 => '«Görünməz simvolları göstər» seçimini aktiv edin. Nəticədə boşluqlar, tablar, sətir keçidləri, NBSP, ZWNJ və digər görünməz işarələr rəngli simvollarla görünəcək.',
+                4 => 'Əvvəlki və sonrakı simvol sayına, silinənlərin və sətirlərin sayına, həmçinin qalan ZWNJ sayına baxın, sonra nəticəni kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Alət fars mətnindəki ZWNJ-ni silirmi?',
+                    'a' => 'Standart halda yox. U+200C və U+200D boşluq siniflərinə daxil edilmir, ona görə mətn olduğu kimi qalır. Onlar yalnız ayrıca riskli ZWNJ və ZWJ silmə seçimi ilə çıxarılır; aktivləşəndə sarı xəbərdarlıq görünür.',
+                ],
+                1 => [
+                    'q' => 'Görünməz simvolları silmək ZWNJ seçimindən nə ilə fərqlənir?',
+                    'a' => 'Görünməz simvol seçimi U+200B, U+2060, U+FEFF, U+00AD və istiqamət nişanları U+200E, U+200F və U+061C-ni silir. U+200C və U+200D-ni silmir. Həm sağdan sola, həm soldan sağa yazı olan mətni kopyalamadan öncə yoxlayın; istiqamət nişanlarının silinməsi görünüşü dəyişə bilər.',
+                ],
+                2 => [
+                    'q' => 'Boş sətirləri siləndə yalnız ZWNJ olan sətir niyə qalır?',
+                    'a' => 'Bu gözlənilən davranışdır. Sətirdə yalnız boşluq, tab və ya Unicode boşluqları olarsa boş sayılır. ZWNJ məzmundur və sətir saxlanılır. Həmin sətri silmək üçün əvvəlcə riskli ZWNJ silmə seçimini aktiv edin.',
+                ],
+                3 => [
+                    'q' => 'Hansı məhdudiyyətlər var?',
+                    'a' => 'Emal həddi 500,000 simvoldur; daha uzun giriş kəsilir və xəbərdarlıq göstərilir. Görünməz simvol önizləməsi ən çox 20,000 simvol göstərir. Sətir sonları həmişə LF formatına çevrilir; Windows CRLF lazımdırsa, kopyaladıqdan sonra redaktorda qaytarın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Supprimer le non-liant sans chasse persan U+200C transforme «می‌شود» en «میشود» et «کتاب‌ها» en «کتابها». L’outil conserve U+200C et U+200D sauf si vous choisissez de retirer les contrôles de liaison. Le texte est traité dans votre navigateur.',
+            'steps' => [
+                0 => 'Collez le texte dans le champ. Le résultat nettoyé s’actualise au fil de la saisie, sans bouton à cliquer.',
+                1 => 'Choisissez les opérations : réduire les espaces répétés, rogner chaque ligne ou tout le texte, remplacer les tabulations par 1, 2, 4 ou 8 espaces, normaliser NBSP et les espaces Unicode.',
+                2 => 'Vous pouvez supprimer les lignes vides, réunir le texte sur une ligne, ou retirer des caractères invisibles tels que ZWSP, BOM et les marques directionnelles.',
+                3 => 'Activez l’affichage des caractères invisibles : espaces, tabulations, sauts de ligne, NBSP, ZWNJ et autres caractères invisibles sont signalés par des symboles colorés.',
+                4 => 'Vérifiez le nombre de caractères avant et après, le nombre supprimé, les lignes et les ZWNJ conservés, puis copiez le résultat.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'L’outil supprime-t-il le ZWNJ persan ?',
+                    'a' => 'Pas par défaut. U+200C et U+200D sont exclus des classes d’espaces et restent dans le texte. Seule l’option distincte de suppression de ZWNJ et ZWJ les retire et déclenche un avertissement jaune.',
+                ],
+                1 => [
+                    'q' => 'Quelle différence entre supprimer les invisibles et l’option ZWNJ ?',
+                    'a' => 'L’option retire U+200B, U+2060, U+FEFF, U+00AD et les marques de direction U+200E, U+200F et U+061C. Elle ne touche pas U+200C ni U+200D. Vérifiez le texte mêlant les deux sens d’écriture avant de le copier : supprimer les marques peut changer son affichage.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi une ligne contenant seulement un ZWNJ survit-elle à la suppression des lignes vides ?',
+                    'a' => 'C’est volontaire. Une ligne vide ne contient que des espaces, des tabulations ou des espaces Unicode ; le ZWNJ est considéré comme du contenu. Pour supprimer cette ligne, activez d’abord l’option de retrait du ZWNJ.',
+                ],
+                3 => [
+                    'q' => 'Quelles sont les limites ?',
+                    'a' => 'Le traitement est limité à 500,000 caractères ; au-delà, le texte est tronqué avec un avertissement. L’aperçu des invisibles affiche au plus 20,000 caractères. Les fins de ligne passent en LF ; si vous devez garder le CRLF Windows, rétablissez-le dans votre éditeur après copie.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تؤدّي إزالة الفاصل الفارسي عديم العرض U+200C إلى تحويل «می‌شود» إلى «میشود» و«کتاب‌ها» إلى «کتابها». تحتفظ الأداة بـU+200C وU+200D ما لم تختر صراحةً إزالة محارف التحكّم في الوصل. وتبقى معالجة النصّ داخل متصفّحك.',
+            'steps' => [
+                0 => 'الصق النصّ في حقل الإدخال. تتجدّد النتيجة المنظّفة أثناء الكتابة دون الحاجة إلى ضغط زر.',
+                1 => 'اختر عمليات التنظيف: تقليص الفراغات المتكرّرة، أو قصّ أطراف كل سطر أو النصّ كاملًا، أو تحويل الجدولة إلى 1 أو 2 أو 4 أو 8 مسافات، أو توحيد NBSP ومسافات Unicode.',
+                2 => 'يمكنك اختياريًا إزالة الأسطر الفارغة أو جمع النصّ في سطر واحد أو حذف محارف غير مرئية مثل ZWSP وBOM وعلامات الاتجاه.',
+                3 => 'فعّل «إظهار المحارف غير المرئية» لترى المسافات والجدولة وفواصل الأسطر وNBSP وZWNJ والمحارف الخفيّة مميّزة برموز ملوّنة.',
+                4 => 'راجع عدد المحارف قبل التنظيف وبعده، وعدد المحارف المحذوفة والأسطر وعلامات ZWNJ المتبقّية، ثم انسخ الناتج.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تحذف الأداة ZWNJ الفارسية؟',
+                    'a' => 'ليس افتراضيًا. يُستثنى U+200C وU+200D من فئات الفراغات، فيبقيان في النصّ. لا يُحذفان إلّا بالخيار المستقلّ لإزالة ZWNJ وZWJ، وعند تفعيله يظهر تحذير أصفر.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين حذف المحارف غير المرئية وخيار ZWNJ؟',
+                    'a' => 'يحذف خيار المحارف غير المرئية U+200B وU+2060 وU+FEFF وU+00AD وعلامات الاتجاه U+200E وU+200F وU+061C. ولا يحذف U+200C أو U+200D. عاين النصّ المختلط من اليمين إلى اليسار ومن اليسار إلى اليمين قبل نسخه؛ فقد تغيّر إزالة علامات الاتجاه طريقة عرضه.',
+                ],
+                2 => [
+                    'q' => 'لماذا يحتفظ حذف الأسطر الفارغة بسطر لا يحتوي إلا على ZWNJ؟',
+                    'a' => 'هذا مقصود. لا يُعدّ السطر فارغًا إلا إذا اقتصر على الفراغات أو الجدولة أو مسافات Unicode. ويُعامل ZWNJ كمحتوى، فيبقى السطر. لحذفه، فعّل أولًا خيار إزالة ZWNJ المستقلّ.',
+                ],
+                3 => [
+                    'q' => 'ما القيود؟',
+                    'a' => 'تُعالج الأداة حتى 500,000 محرف؛ ويُقتطع ما زاد مع إظهار تحذير. تعرض معاينة المحارف الخفيّة حتى 20,000 محرف. تُوحَّد نهايات الأسطر إلى LF دائمًا؛ وإذا لزم الاحتفاظ بتنسيق CRLF الخاص بـWindows، فأعِده في محرّرك بعد النسخ.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'بیشتر ابزارهای «حذف فاصله‌ی اضافه» نیم‌فاصله (U+200C) را هم یک نوع فاصله می‌بینند و پاکش می‌کنند؛ نتیجه این است که «می‌شود» به «میشود» و «کتاب‌ها» به «کتابها» تبدیل می‌شود. این ابزار نیم‌فاصله و اتصال‌دهنده‌ی صفرعرض (U+200D) را به‌صورت پیش‌فرض دست‌نخورده نگه می‌دارد و حذفشان فقط با یک گزینه‌ی جداگانه و هشداردار ممکن است. تمام پردازش هم داخل مرورگر خودتان انجام می‌شود و متن جایی ارسال نمی‌شود.',
+            'intro' => 'حذف نیم‌فاصلهٔ فارسی U+200C، «می‌شود» را به «میشود» و «کتاب‌ها» را به «کتابها» بدل می‌کند. ابزار U+200C و U+200D را حفظ می‌کند مگر اینکه صریحاً حذف کنترل‌های اتصال را انتخاب کنید. پردازش متن در مرورگر انجام می‌شود.',
             'steps' => [
                 'متن را در کادر ورودی بچسبانید؛ خروجی هم‌زمان با تایپ ساخته می‌شود و نیازی به زدن دکمه نیست.',
                 'گزینه‌های پاک‌سازی را انتخاب کنید: ادغام فاصله‌های پشت‌سرهم، پیرایش ابتدا و انتهای هر خط، پیرایش کل متن، تبدیل تب به فاصله با عرض ۱، ۲، ۴ یا ۸، و یکسان‌سازی NBSP و فاصله‌های یونیکدی.',
@@ -4943,13 +5611,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'آیا این ابزار نیم‌فاصله‌ی فارسی را حذف می‌کند؟', 'a' => 'نه، به‌صورت پیش‌فرض نه. نیم‌فاصله (U+200C) و U+200D در هیچ‌کدام از قاعده‌های فاصله‌ی این ابزار به‌عنوان «فاصله» شناخته نمی‌شوند و دست‌نخورده باقی می‌مانند. فقط اگر تیک جداگانه‌ی «حذف نیم‌فاصله (پرخطر)» را خودتان بزنید حذف می‌شوند و در همان لحظه هم یک هشدار زرد بالای دکمه‌ها ظاهر می‌شود.'],
-                ['q' => 'تفاوت «حذف نویسه‌های نامرئی» با گزینه‌ی نیم‌فاصله چیست؟', 'a' => 'گزینه‌ی نویسه‌های نامرئی فقط U+200B، U+2060، U+FEFF، U+00AD و نشانگرهای جهت U+200E، U+200F و U+061C را برمی‌دارد و هرگز به U+200C و U+200D دست نمی‌زند. این دو گزینه کاملاً مستقل‌اند؛ برای متن فارسی می‌توانید اولی را با خیال راحت روشن کنید.'],
+                ['q' => 'تفاوت «حذف نویسه‌های نامرئی» با گزینه‌ی نیم‌فاصله چیست؟', 'a' => 'گزینهٔ نویسه‌های نامرئی U+200B، U+2060، U+FEFF، U+00AD و علامت‌های جهت U+200E، U+200F و U+061C را حذف می‌کند. U+200C یا U+200D را حذف نمی‌کند. متن ترکیبی راست‌به‌چپ و چپ‌به‌راست را پیش از کپی بازبینی کنید؛ حذف علامت‌های جهت می‌تواند نمایش را عوض کند.'],
                 ['q' => 'چرا خطی که فقط نیم‌فاصله دارد با «حذف خطوط خالی» پاک نمی‌شود؟', 'a' => 'این رفتار عمدی است. خط خالی یعنی خطی که فقط فاصله، تب یا فاصله‌های یونیکدی دارد؛ نیم‌فاصله محتوای متنی حساب می‌شود و آن خط دست‌نخورده می‌ماند. اگر واقعاً می‌خواهید چنین خطی حذف شود، اول باید گزینه‌ی پرخطر حذف نیم‌فاصله را فعال کنید.'],
                 ['q' => 'محدودیت‌های ابزار چیست؟', 'a' => 'پردازش تا ۵۰۰٬۰۰۰ نویسه انجام می‌شود و متن بلندتر برش می‌خورد و پیام اخطار نشان داده می‌شود. پیش‌نمایش نویسه‌های نامرئی هم تا ۲۰٬۰۰۰ نویسه رندر می‌شود. ضمناً پایان‌خط‌ها همیشه به LF یکدست می‌شوند، پس اگر فایل شما حتماً باید CRLF ویندوزی داشته باشد، بعد از کپی آن را در ویرایشگر خودتان تنظیم کنید.'],
             ],
         ],
         'en' => [
-            'intro' => 'Most "remove extra spaces" tools treat the Persian zero-width non-joiner (U+200C) as whitespace and strip it, which silently turns «می‌شود» into «میشود» and «کتاب‌ها» into «کتابها». This cleaner excludes U+200C and U+200D from every whitespace rule it applies, and only removes them if you tick a separate, clearly flagged option. Everything runs in your browser; the text is never uploaded.',
+            'intro' => 'Removing the Persian zero-width non-joiner U+200C changes «می‌شود» to «میشود» and «کتاب‌ها» to «کتابها». The cleaner preserves U+200C and U+200D unless you explicitly choose to remove join controls. Text processing stays in your browser.',
             'steps' => [
                 'Paste your text into the input box. The cleaned result is rebuilt as you type, with no button to press.',
                 'Pick the cleanup options: collapse repeated spaces, trim each line, trim the whole text, convert tabs to spaces at width 1, 2, 4 or 8, and normalize NBSP and Unicode spaces.',
@@ -4959,13 +5627,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'Does this tool delete the Persian ZWNJ?', 'a' => 'Not by default. U+200C and U+200D are deliberately excluded from every whitespace class the cleaner uses, so they pass through untouched. They are only removed if you tick the separate "Remove ZWNJ and ZWJ (risky)" box, and a yellow warning appears the moment you do.'],
-                ['q' => 'How is "remove invisible characters" different from the ZWNJ option?', 'a' => 'The invisible-characters option removes U+200B, U+2060, U+FEFF, U+00AD and the direction marks U+200E, U+200F and U+061C, and never touches U+200C or U+200D. The two options are independent, so it is safe to enable the invisible-character cleanup on Persian text.'],
+                ['q' => 'How is "remove invisible characters" different from the ZWNJ option?', 'a' => 'The invisible-character option removes U+200B, U+2060, U+FEFF, U+00AD and the direction marks U+200E, U+200F and U+061C. It does not remove U+200C or U+200D. Preview mixed right-to-left and left-to-right text before copying, since removing direction marks can change its display.'],
                 ['q' => 'Why does "remove blank lines" keep a line that contains only a ZWNJ?', 'a' => 'That is intentional. A line counts as blank only when it contains nothing but spaces, tabs or Unicode spaces; a ZWNJ is treated as real content, so the line survives. To drop such a line you would first have to enable the risky ZWNJ removal option.'],
                 ['q' => 'What are the limits?', 'a' => 'Processing is capped at 500,000 characters; longer input is truncated and a warning is shown. The invisible-character preview renders at most 20,000 characters. Line endings are always normalized to LF, so if a file must keep Windows CRLF endings, restore them in your editor after copying.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Çoğu "fazla boşlukları sil" aracı Farsça sıfır genişlikli birleştirmeyen karakteri (U+200C) boşluk sanıp siler; bu da «می‌شود» kelimesini sessizce «میشود» hâline getirir. Bu temizleyici U+200C ve U+200D karakterlerini uyguladığı hiçbir boşluk kuralına dahil etmez ve onları yalnızca ayrı, açıkça işaretlenmiş bir seçenek işaretlendiğinde kaldırır. Tüm işlem tarayıcınızda yapılır, metin hiçbir yere gönderilmez.',
+            'intro' => 'Farsçadaki sıfır genişlikli birleştirmeyen U+200C silinirse «می‌شود» sözcüğü «میشود», «کتاب‌ها» ise «کتابها» olur. Araç U+200C ile U+200D işaretlerini, birleştirme denetimlerini açıkça silmeyi seçmediğiniz sürece korur. Metin tarayıcınızda işlenir.',
             'steps' => [
                 'Metni girdi kutusuna yapıştırın. Sonuç siz yazarken yeniden hesaplanır, ayrıca bir düğmeye basmanız gerekmez.',
                 'Temizlik seçeneklerini seçin: art arda boşlukları birleştirme, her satırı kırpma, metnin tamamını kırpma, sekmeleri 1, 2, 4 veya 8 genişlikte boşluğa çevirme ve NBSP ile Unicode boşlukları normalleştirme.',
@@ -4975,7 +5643,7 @@ return [
             ],
             'faq' => [
                 ['q' => 'Bu araç Farsça ZWNJ karakterini siler mi?', 'a' => 'Varsayılan olarak hayır. U+200C ve U+200D, aracın kullandığı boşluk sınıflarının hiçbirine bilerek dahil edilmemiştir ve dokunulmadan geçer. Yalnızca ayrı duran "ZWNJ ve ZWJ karakterlerini kaldır (riskli)" kutusunu işaretlerseniz silinirler ve o anda sarı bir uyarı görünür.'],
-                ['q' => '"Görünmez karakterleri kaldır" seçeneğinin ZWNJ seçeneğinden farkı nedir?', 'a' => 'Görünmez karakter seçeneği U+200B, U+2060, U+FEFF, U+00AD ile U+200E, U+200F ve U+061C yön işaretlerini kaldırır; U+200C veya U+200D karakterine asla dokunmaz. İki seçenek birbirinden bağımsızdır, bu yüzden Farsça metinde görünmez karakter temizliğini rahatça açabilirsiniz.'],
+                ['q' => '"Görünmez karakterleri kaldır" seçeneğinin ZWNJ seçeneğinden farkı nedir?', 'a' => 'Görünmez karakter seçeneği U+200B, U+2060, U+FEFF, U+00AD ile yön işaretleri U+200E, U+200F ve U+061C\'yi siler. U+200C veya U+200D\'yi silmez. Yön işaretlerini silmek görünümü değiştirebilir; sağdan sola ve soldan sağa yazının birlikte olduğu metni kopyalamadan önce önizleyin.'],
                 ['q' => 'Neden yalnızca ZWNJ içeren bir satır "boş satırları kaldır" ile silinmiyor?', 'a' => 'Bu bilinçli bir davranıştır. Bir satır ancak sadece boşluk, sekme veya Unicode boşluk içeriyorsa boş sayılır; ZWNJ gerçek içerik kabul edilir ve satır korunur. Böyle bir satırı silmek için önce riskli ZWNJ kaldırma seçeneğini açmanız gerekir.'],
                 ['q' => 'Aracın sınırları neler?', 'a' => 'İşlem 500.000 karakterle sınırlıdır; daha uzun girdi kısaltılır ve bir uyarı gösterilir. Görünmez karakter önizlemesi en fazla 20.000 karakter çizer. Ayrıca satır sonları her zaman LF olarak normalleştirilir, bu nedenle dosyanız Windows CRLF satır sonlarını korumak zorundaysa kopyaladıktan sonra kendi düzenleyicinizde geri ayarlayın.'],
             ],
@@ -4983,52 +5651,164 @@ return [
     ],
 
     'json-tree' => [
+        'ru' => [
+            'intro' => 'Преобразование JSON в объекты JavaScript может скрыть повторяющиеся поля и снизить точность больших целых. Просмотрщик разбирает исходный текст в браузере, сохраняет порядок из ввода, отмечает повторяющиеся имена и показывает исходные цифры.',
+            'steps' => [
+                0 => 'Вставьте JSON или нажмите «Пример». Дерево строится через короткую паузу после ввода, без отдельной кнопки.',
+                1 => 'Сверху показаны число узлов, глубина, ключи, объекты, массивы и время разбора. При повторяющихся ключах появится оранжевый счётчик.',
+                2 => 'Разверните или сверните ветвь кнопкой рядом с ней либо двойным щелчком по строке. Есть команды «Развернуть всё» и «Свернуть всё». Когда дерево в фокусе, работают клавиши со стрелками.',
+                3 => 'Поиск подсветит совпадающие ключи и значения. Ветви с результатами раскроются автоматически; переходите между совпадениями по Enter или кнопками со стрелками.',
+                4 => 'Выберите узел, чтобы увидеть JSONPath, тип, длину или число дочерних узлов, а затем скопируйте путь или значение.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Загружается ли мой JSON куда-нибудь?',
+                    'a' => 'Разбор, отображение, поиск и копирование происходят в браузере; инструмент не отправляет введённый текст. Не вставляйте конфиденциальные данные, если ваша организация не разрешает для них браузерные инструменты или буфер обмена.',
+                ],
+                1 => [
+                    'q' => 'Почему большое число отмечено как небезопасное целое?',
+                    'a' => 'Число выходит за безопасный диапазон целых JavaScript, верхняя граница которого — 2^53 минус 1. Инструмент сохраняет исходные цифры для копирования, но JSON.parse может округлить такое значение. Попросите API возвращать идентификаторы строками.',
+                ],
+                2 => [
+                    'q' => 'Можно ли искать с помощью выражения JSONPath?',
+                    'a' => 'Нет. Поиск находит текст в именах ключей и значениях без учёта регистра. Показанный JSONPath описывает выбранный узел; уточните синтаксис в программе, куда вставляете путь.',
+                ],
+                3 => [
+                    'q' => 'Какие ограничения у очень больших файлов?',
+                    'a' => 'Лимиты: 2 миллиона входных символов, 150,000 узлов, 200 уровней вложенности и 6,000 видимых строк одновременно. Сверните ветви, чтобы увидеть другие строки. Строковые значения длиннее 160 символов сокращены в предпросмотре, но копируются целиком.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'JSON-u JavaScript obyektlərinə çevirmək təkrarlanan üzvləri gizlədə və böyük tam ədədlərin dəqiqliyini azalda bilər. Alət mənbə mətni brauzerdə ayrışdırır, girişdəki ardıcıllığı qoruyur, təkrarlanan açarları işarələyir və ilkin rəqəmləri göstərir.',
+            'steps' => [
+                0 => 'JSON-u yapışdırın və ya «Nümunə» düyməsinə basın. Yazını dayandırandan az sonra ağac özü qurulur, xüsusi düymə lazım deyil.',
+                1 => 'Ağacın üstündə düyün sayı, dərinlik, açarlar, obyektlər, massivlər və ayrışdırma vaxtı göstərilir. Təkrarlanan açarlar varsa, narıncı sayğac görünür.',
+                2 => 'Dalı yanındakı açma nişanı və ya sətirə iki dəfə klikləməklə genişləndirin və ya daraldın. Bütün ağac üçün ayrıca açıb-bağlama düymələri var; ağac fokusda olduqda ox düymələri işləyir.',
+                3 => 'Axtarış uyğun açarları və dəyərləri vurğulayır. Uyğun budaqlar avtomatik açılır; nəticələr arasında Enter və ya ox düymələri ilə keçin.',
+                4 => 'JSONPath, növ, uzunluq və ya alt düyün sayını görmək üçün düyünə klikləyin; sonra yolu və ya dəyəri kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'JSON məlumatım harasa yüklənirmi?',
+                    'a' => 'Alət ayrışdırma, göstərmə, axtarış və kopyalamanı brauzerdə edir, girdini yükləmir. Təşkilatınız məxfi məlumat üçün brauzer aləti və ya mübadilə buferindən istifadəni qadağan edirsə, həmin məlumatı yapışdırmayın.',
+                ],
+                1 => [
+                    'q' => 'Böyük ədədim niyə təhlükəsiz olmayan tam ədəd kimi göstərilir?',
+                    'a' => 'Ədəd yuxarı həddi 2^53 çıx 1 olan JavaScript təhlükəsiz tam ədəd aralığından kənardadır. Alət kopyalama üçün ilkin rəqəmləri saxlayır, amma JSON.parse belə dəyəri yuvarlaqlaşdıra bilər. API-nin identifikatorları mətn kimi göndərməsini istəyin.',
+                ],
+                2 => [
+                    'q' => 'Axtarış sahəsində JSONPath ifadəsi işlətmək olar?',
+                    'a' => 'Xeyr. Axtarış açar adları və dəyərlərdə hərf böyüklüyünü nəzərə almadan mətn uyğunluğu tapır. Göstərilən JSONPath seçilmiş düyünü təsvir edir; onu yapışdıracağınız proqramın sintaksisini yoxlayın.',
+                ],
+                3 => [
+                    'q' => 'Çox böyük fayllar üçün hansı məhdudiyyətlər var?',
+                    'a' => 'Hədlər 2 milyon girdi simvolu, 150,000 düyün, 200 iç-içə səviyyə və eyni anda 6,000 görünən sətirdir. Başqa sətirlərə yer ayırmaq üçün dalları daraldın. 160 simvoldan uzun mətnlər önizləmədə qısalır, amma tam dəyər kopyalanır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Convertir du JSON en objets JavaScript peut masquer les champs dupliqués et faire perdre de la précision aux grands entiers. Cet outil analyse le texte source dans le navigateur, en conserve l’ordre, signale les doublons et affiche les chiffres d’origine.',
+            'steps' => [
+                0 => 'Collez le JSON ou cliquez sur « Exemple ». L’arbre se construit peu après la saisie, sans bouton d’exécution.',
+                1 => 'Au-dessus de l’arbre figurent les nœuds, la profondeur, les clés, les objets, les tableaux et le temps d’analyse. Un compteur orange s’ajoute en cas de clés en double.',
+                2 => 'Ouvrez ou repliez une branche avec son chevron ou en double-cliquant sur sa ligne. Les commandes globales agissent sur tout l’arbre ; les flèches du clavier fonctionnent lorsque l’arbre a le focus.',
+                3 => 'Recherchez pour mettre en évidence les clés et valeurs correspondantes. Les branches concernées s’ouvrent automatiquement ; passez d’un résultat à l’autre avec Entrée ou les boutons fléchés.',
+                4 => 'Sélectionnez un nœud pour afficher son JSONPath, son type, sa longueur ou son nombre d’enfants, puis copiez le chemin ou la valeur.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Mon JSON est-il envoyé quelque part ?',
+                    'a' => 'L’analyse, l’affichage, la recherche et la copie se font dans le navigateur ; l’outil ne téléverse pas la saisie. Évitez de coller des données confidentielles si votre organisation n’autorise pas les outils de navigateur ou le presse-papiers pour ces données.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi mon grand nombre est-il signalé comme un entier non sûr ?',
+                    'a' => 'Le nombre sort de la plage des entiers sûrs de JavaScript, dont la borne supérieure vaut 2^53 moins 1. L’outil préserve les chiffres d’origine à la copie ; JSON.parse peut arrondir une telle valeur. Demandez à l’API d’envoyer les identifiants sous forme de chaînes.',
+                ],
+                2 => [
+                    'q' => 'Le champ de recherche accepte-t-il une expression JSONPath ?',
+                    'a' => 'Non. La recherche trouve du texte dans les noms de clés et les valeurs sans tenir compte de la casse. Le JSONPath affiché décrit le nœud choisi ; vérifiez la syntaxe requise par le programme où vous le collez.',
+                ],
+                3 => [
+                    'q' => 'Quelles limites s’appliquent aux fichiers très volumineux ?',
+                    'a' => 'Les limites sont de 2 millions de caractères en entrée, 150,000 nœuds, 200 niveaux d’imbrication et 6,000 lignes visibles à la fois. Repliez des branches pour afficher d’autres lignes. Les chaînes de plus de 160 caractères sont abrégées à l’écran, mais copiées en entier.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'قد يخفي تحويل JSON إلى كائنات JavaScript الحقول المكرّرة ويفقد الأعداد الصحيحة الكبيرة بعض دقّتها. يحلّل العارض النصّ الأصلي داخل المتصفّح، ويحافظ على ترتيب الإدخال، ويميّز الأسماء المكرّرة، ويعرض الأرقام الأصلية.',
+            'steps' => [
+                0 => 'الصق JSON أو اضغط «مثال». تُبنى الشجرة بعد لحظات من توقّفك عن الكتابة، دون زرّ تشغيل.',
+                1 => 'اطّلع أعلى الشجرة على عدد العُقد والعمق والمفاتيح والكائنات والمصفوفات وزمن التحليل. يظهر عدّاد برتقالي عند وجود مفاتيح مكرّرة.',
+                2 => 'وسّع الفرع أو اطوه بالنقر على سهمه أو بالنقر المزدوج على صفّه. يتيح لك الخياران العامّان توسيع الشجرة أو طيّها بالكامل، وتعمل مفاتيح الأسهم عندما يكون التركيز على الشجرة.',
+                3 => 'ابحث لتمييز المفاتيح والقيم المطابِقة. تُفتح الفروع المعنية تلقائيًا؛ واضغط Enter أو أزرار الأسهم للتنقّل بين النتائج.',
+                4 => 'انقر على عقدة لعرض JSONPath والنوع والطول أو عدد العُقد الفرعية، ثمّ انسخ المسار أو القيمة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تُرفع بيانات JSON التي أدخلها إلى أي جهة؟',
+                    'a' => 'تتمّ عمليات التحليل والعرض والبحث والنسخ في المتصفّح، ولا ترفع الأداة الإدخال. تجنّب لصق البيانات السرّية إذا كانت مؤسستك لا تسمح باستخدام أدوات المتصفّح أو الحافظة مع هذه البيانات.',
+                ],
+                1 => [
+                    'q' => 'لماذا يُشار إلى عددي الكبير على أنه عدد صحيح غير آمن؟',
+                    'a' => 'يقع العدد خارج نطاق الأعداد الصحيحة الآمنة في JavaScript، وحدّه الأعلى 2^53 ناقص 1. تحتفظ الأداة بالأرقام الأصلية للنسخ، لكن JSON.parse قد يقرّب قيمة بهذا الحجم. اطلب من API إرسال المعرّفات كسلاسل نصيّة.',
+                ],
+                2 => [
+                    'q' => 'هل يقبل حقل البحث تعبير JSONPath؟',
+                    'a' => 'لا. يبحث الحقل عن النصّ داخل أسماء المفاتيح والقيم دون التمييز بين حالة الأحرف. يصف JSONPath المعروض العقدة المحدّدة؛ تحقّق من الصيغة التي يتوقّعها البرنامج الذي ستلصق المسار فيه.',
+                ],
+                3 => [
+                    'q' => 'ما القيود على الملفات الكبيرة جدًا؟',
+                    'a' => 'الحدود هي 2 مليون محرف إدخال، و150,000 عقدة، و200 مستوى تداخل، و6,000 صفّ ظاهر دفعة واحدة. اطوِ بعض الفروع لإفساح المجال لصفوف أخرى. تُختصر معاينة السلاسل التي تزيد عن 160 محرفًا، لكن النسخ يعيد القيمة كاملة.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'JSON.parse مرورگر ترتیب کلیدهایی که شبیه عدد هستند را جابه‌جا می‌کند، از دو کلید هم‌نام فقط آخری را نگه می‌دارد و هر عدد صحیح بزرگ‌تر از ۲ به توان ۵۳ را گرد می‌کند؛ یعنی یک payload می‌تواند در کنسول سالم به نظر برسد و باز هم غلط باشد. این ابزار پارسر RFC 8259 خودش را دارد، پس درخت ترتیب اصلی اعضا را نشان می‌دهد، کلید تکراری را برچسب می‌زند و رقم‌های عدد بزرگ را دست‌نخورده چاپ می‌کند. همه‌ی کار هم داخل مرورگر انجام می‌شود.',
+            'intro' => 'تبدیل JSON به شیء JavaScript می‌تواند عضوهای همنام را پنهان کند و دقت عدد صحیح بزرگ را کاهش دهد. ابزار متن مبدأ را در مرورگر تجزیه می‌کند، ترتیب ورودی را نگه می‌دارد، نام‌های تکراری را نشان می‌دهد و رقم‌های اصلی را نمایش می‌دهد.',
             'steps' => [
                 'JSON را در کادر ورودی بچسبانید یا دکمهٔ «نمونه» را بزنید؛ درخت بدون دکمهٔ اجرا و با کمی تأخیر پس از تایپ ساخته می‌شود.',
                 'نوار آمار بالای درخت تعداد گره، عمق، کلید، شیء، آرایه و زمان تجزیه را نشان می‌دهد و اگر کلید تکراری باشد، پیل نارنجی شمار آن را اضافه می‌کند.',
                 'برای باز و بسته کردن هر شاخه روی مثلث کنارش کلیک کنید یا روی سطر دوبار بزنید؛ دکمه‌های «باز کردن همه» و «بستن همه» کل درخت را کنترل می‌کنند و کلیدهای جهت‌دار هم داخل درخت کار می‌کنند.',
-                'در کادر جست‌وجو عبارت را بنویسید؛ هر کلید و مقدار منطبق هایلایت می‌شود، شاخه‌های والدش خودکار باز می‌شوند و با Enter یا دکمه‌های بالا و پایین بین نتایج می‌چرخید.',
+                'با جست‌وجو، کلیدها و مقادیر مطابق برجسته می‌شوند. شاخه‌های نتیجه خودکار باز می‌شوند؛ با Enter یا دکمه‌های پیکان میان نتیجه‌ها جابه‌جا شوید.',
                 'روی گرهٔ موردنظر کلیک کنید تا مسیر JSONPath و نوع، طول یا تعداد فرزندش پایین صفحه بیاید، سپس «کپی مسیر» یا «کپی مقدار» را بزنید.',
             ],
             'faq' => [
-                ['q' => 'آیا JSON من جایی آپلود می‌شود؟', 'a' => 'خیر. تجزیه، رسم درخت، جست‌وجو و کپی همگی با جاوااسکریپت در همان مرورگر شما انجام می‌شود و هیچ درخواستی با محتوای ورودی به سرور فرستاده نمی‌شود. برای payload های حاوی داده‌ی مشتری هم بی‌خطر است.'],
-                ['q' => 'چرا کنار عدد بزرگم برچسب «صحیح ناامن» خورده؟', 'a' => 'چون آن عدد از محدودهٔ امن اعداد صحیح در جاوااسکریپت (۲ به توان ۵۳ منهای ۱) گذشته است. این ابزار رقم‌های اصلی را از متن ورودی نگه می‌دارد و «کپی مقدار» هم همان لیترال دست‌نخورده را می‌دهد، اما اگر همان داده را در کد خودتان با JSON.parse بخوانید رقم‌های آخر تغییر می‌کند؛ راه‌حل معمول این است که سمت API آن شناسه را رشته بفرستید.'],
-                ['q' => 'کادر جست‌وجو عبارت JSONPath قبول می‌کند؟', 'a' => 'نه، و این رایج‌ترین سوءتفاهم دربارهٔ این ابزار است. جست‌وجو یک تطبیق زیررشته‌ای ساده و بدون حساسیت به بزرگی و کوچکی حروف روی نام کلیدها و مقادیر است؛ JSONPath فقط خروجی است، یعنی مسیر گره‌ای که انتخاب کرده‌اید تا در کد یا در jq استفاده کنید.'],
-                ['q' => 'برای فایل‌های خیلی بزرگ چه محدودیتی دارد؟', 'a' => 'ورودی تا ۲ میلیون کاراکتر، حداکثر ۱۵۰٬۰۰۰ گره و ۲۰۰ سطح تودرتو پذیرفته می‌شود و در هر لحظه فقط ۶۰۰۰ سطر رسم می‌شود؛ بقیه پس از بستن شاخه‌ها یا جست‌وجو دیده می‌شوند. رشته‌های بلندتر از ۱۶۰ کاراکتر هم در درخت کوتاه‌شده نمایش داده می‌شوند، ولی «کپی مقدار» همیشه مقدار کامل را می‌دهد.'],
+                ['q' => 'آیا JSON من جایی آپلود می‌شود؟', 'a' => 'ابزار تجزیه، نمایش، جست‌وجو و کپی را در مرورگر انجام می‌دهد و ورودی را بارگذاری نمی‌کند. اگر سازمان شما استفاده از ابزار مرورگری یا کلیپ‌بورد را برای دادهٔ محرمانه مجاز نمی‌داند، آن داده را وارد نکنید.'],
+                ['q' => 'چرا کنار عدد بزرگم برچسب «صحیح ناامن» خورده؟', 'a' => 'عدد بیرون از محدودهٔ صحیح امن JavaScript است که حد بالای آن 2^53 منهای 1 است. ابزار رقم‌های اصلی را برای کپی حفظ می‌کند، اما JSON.parse ممکن است عددی با این اندازه را گرد کند. برای شناسه‌ها از API بخواهید رشته بفرستد.'],
+                ['q' => 'کادر جست‌وجو عبارت JSONPath قبول می‌کند؟', 'a' => 'خیر. جست‌وجو متن را در نام کلیدها و مقدارها بدون توجه به بزرگی و کوچکی حروف پیدا می‌کند. JSONPath نمایشی مسیر گره انتخابی است؛ نحو مورد انتظار برنامهٔ مقصد را بررسی کنید.'],
+                ['q' => 'برای فایل‌های خیلی بزرگ چه محدودیتی دارد؟', 'a' => 'سقف‌ها عبارت‌اند از 2 میلیون نویسهٔ ورودی، 150,000 گره، 200 سطح تودرتویی و 6,000 ردیف قابل‌دیدن به‌طور هم‌زمان. شاخه‌ها را ببندید تا جا برای ردیف‌های دیگر باز شود. رشته‌های بلندتر از 160 نویسه در پیش‌نمایش کوتاه‌اند، اما مقدار کامل کپی می‌شود.'],
             ],
         ],
         'en' => [
-            'intro' => "The browser's JSON.parse silently reorders keys that look like integers, keeps only the last of two same-named members, and rounds any integer past 2^53 — so a payload can look fine in devtools and still be wrong. This viewer ships its own RFC 8259 parser, so the tree preserves original member order, tags duplicate keys, and prints big integers with their exact digits. Everything runs in your browser.",
+            'intro' => 'Converting JSON to JavaScript objects can hide duplicate members and lose precision for large integers. This viewer parses the source text in your browser, keeps the order written in the input, marks duplicate names and displays the original digits.',
             'steps' => [
                 'Paste your JSON into the input box or hit Sample; the tree builds itself shortly after you stop typing, with no run button to press.',
                 'Read the stat pills above the tree: node count, depth, keys, objects, arrays and parse time — plus an orange pill counting duplicate keys when the payload has any.',
                 'Expand or collapse a branch by clicking its twisty or double-clicking the row; Expand all and Collapse all handle the whole tree, and the arrow keys work once the tree has focus.',
-                'Type in the search box to highlight every matching key and value; parent branches open automatically, and Enter or the up/down buttons cycle through the hit counter.',
+                'Search to highlight matching keys and values. Matching branches open automatically; use Enter or the arrow buttons to cycle through the results.',
                 'Click a node to reveal its JSONPath plus its type, length or child count, then use Copy path or Copy value.',
             ],
             'faq' => [
-                ['q' => 'Is my JSON uploaded anywhere?', 'a' => 'No. Parsing, rendering, searching and copying all happen in JavaScript in your own browser, and no request carrying the input is ever sent to a server. That makes it safe for payloads containing customer data.'],
-                ['q' => 'Why is my large number tagged as an unsafe int?', 'a' => "Because it sits outside JavaScript's safe integer range (2^53 minus 1). The viewer keeps the original digits from your input text and Copy value returns that untouched literal, but if your own code reads the same data with JSON.parse the trailing digits will change. The usual fix is to have the API send that identifier as a string."],
-                ['q' => 'Can the search box take a JSONPath expression?', 'a' => 'No, and that is the most common misconception about this tool. Search is a plain case-insensitive substring match over key names and values. JSONPath is output only: it is the path of the node you selected, ready to paste into code or jq.'],
-                ['q' => 'What are the limits on very large files?', 'a' => 'The input is capped at 2 million characters, 150,000 nodes and 200 nesting levels, and only 6,000 rows are painted at a time — the rest appear once you collapse branches or search. Strings longer than 160 characters are shown truncated in the tree, but Copy value always yields the full value.'],
+                ['q' => 'Is my JSON uploaded anywhere?', 'a' => 'The tool parses, renders, searches and copies in your browser; it does not upload the input. Avoid pasting confidential data if your organization does not allow browser tools or clipboard use for that data.'],
+                ['q' => 'Why is my large number tagged as an unsafe int?', 'a' => 'The number is outside JavaScript’s safe integer range, whose upper bound is 2^53 minus 1. Here the original digits are preserved for copying, but JSON.parse can round a value of that size. For identifiers, ask the API to send a string.'],
+                ['q' => 'Can the search box take a JSONPath expression?', 'a' => 'No. Search matches text within key names and values without distinguishing case. The displayed JSONPath describes the selected node; check the syntax expected by the program where you paste it.'],
+                ['q' => 'What are the limits on very large files?', 'a' => 'The limits are 2 million input characters, 150,000 nodes, 200 nesting levels and 6,000 visible rows at once. Collapse branches to make room for other rows. Strings longer than 160 characters are shortened in the preview, but copying returns the full value.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Tarayıcıdaki JSON.parse, tam sayıya benzeyen anahtarların sırasını sessizce değiştirir, aynı adlı iki üyeden yalnızca sonuncusunu tutar ve 2^53 sınırını aşan tam sayıları yuvarlar; yani bir payload geliştirici konsolunda düzgün görünüp yine de hatalı olabilir. Bu görüntüleyici kendi RFC 8259 ayrıştırıcısını kullanır: ağaç özgün üye sırasını korur, yinelenen anahtarları etiketler ve büyük tam sayıları tam basamaklarıyla yazar. Her şey tarayıcınızda çalışır.',
+            'intro' => 'JSON\'u JavaScript nesnelerine dönüştürmek yinelenen üyeleri gizleyebilir ve büyük tam sayılarda duyarlığı kaybettirebilir. Görüntüleyici kaynak metni tarayıcınızda ayrıştırır, girişteki sırayı korur, yinelenen adları işaretler ve özgün rakamları gösterir.',
             'steps' => [
                 'JSON verinizi girdi kutusuna yapıştırın ya da Örnek düğmesine basın; yazmayı bıraktıktan kısa süre sonra ağaç kendiliğinden oluşur, ayrıca bir çalıştır düğmesi yoktur.',
                 'Ağacın üstündeki istatistik rozetlerini okuyun: düğüm sayısı, derinlik, anahtar, nesne, dizi ve ayrıştırma süresi; yinelenen anahtar varsa turuncu bir rozet bunların sayısını gösterir.',
                 'Bir dalı açmak veya kapatmak için yanındaki oka tıklayın ya da satıra çift tıklayın; Tümünü aç ve Tümünü kapat düğmeleri ağacın tamamını yönetir, ağaç odaktayken ok tuşları da çalışır.',
-                'Arama kutusuna yazdığınızda eşleşen tüm anahtar ve değerler vurgulanır, üst dallar kendiliğinden açılır; Enter ya da yukarı/aşağı düğmeleriyle sonuçlar arasında dolaşırsınız.',
+                'Eşleşen anahtar ve değerleri vurgulamak için arayın. Eşleşen dallar otomatik açılır; sonuçlar arasında Enter veya ok düğmeleriyle gezinin.',
                 'Bir düğüme tıklayarak JSONPath yolunu ve türünü, uzunluğunu veya alt öğe sayısını görün, sonra Yolu kopyala ya da Değeri kopyala düğmesini kullanın.',
             ],
             'faq' => [
-                ['q' => 'JSON verim bir yere yükleniyor mu?', 'a' => 'Hayır. Ayrıştırma, ağacın çizimi, arama ve kopyalama tamamen kendi tarayıcınızdaki JavaScript ile yapılır ve girdiyi taşıyan hiçbir istek sunucuya gitmez. Bu nedenle müşteri verisi içeren payload verileri için de güvenlidir.'],
-                ['q' => 'Büyük sayım neden güvensiz tam sayı olarak etiketlendi?', 'a' => 'Çünkü o sayı JavaScript güvenli tam sayı aralığının (2^53 eksi 1) dışında kalıyor. Görüntüleyici basamakları girdi metninden olduğu gibi korur ve Değeri kopyala bu ham değeri verir; ancak aynı veriyi kendi kodunuzda JSON.parse ile okursanız son basamaklar değişir. Alışılmış çözüm, bu kimliği API tarafında metin olarak göndermektir.'],
-                ['q' => 'Arama kutusuna JSONPath ifadesi yazılabilir mi?', 'a' => 'Hayır ve bu araç hakkındaki en yaygın yanlış anlama budur. Arama, anahtar adları ve değerler üzerinde büyük küçük harf ayrımı olmayan düz bir alt dizi eşleşmesidir. JSONPath yalnızca çıktıdır: seçtiğiniz düğümün koda veya jq komutuna yapıştırılmaya hazır yoludur.'],
-                ['q' => 'Çok büyük dosyalarda sınırlar neler?', 'a' => 'Girdi 2 milyon karakter, 150.000 düğüm ve 200 iç içe seviye ile sınırlıdır; aynı anda yalnızca 6.000 satır çizilir, kalanı dalları kapattığınızda veya arama yaptığınızda görünür. 160 karakterden uzun metinler ağaçta kısaltılmış gösterilir, ancak Değeri kopyala her zaman tam değeri verir.'],
+                ['q' => 'JSON verim bir yere yükleniyor mu?', 'a' => 'Araç ayrıştırma, görüntüleme, arama ve kopyalamayı tarayıcıda yapar; girdiyi yüklemez. Kuruluşunuz gizli veri için tarayıcı aracı veya pano kullanımına izin vermiyorsa bu verileri yapıştırmayın.'],
+                ['q' => 'Büyük sayım neden güvensiz tam sayı olarak etiketlendi?', 'a' => 'Sayı, üst sınırı 2^53 eksi 1 olan JavaScript güvenli tam sayı aralığının dışındadır. Burada özgün rakamlar kopyalamak için korunur, fakat JSON.parse bu boyuttaki bir değeri yuvarlayabilir. Tanımlayıcıları API\'den dize olarak isteyin.'],
+                ['q' => 'Arama kutusuna JSONPath ifadesi yazılabilir mi?', 'a' => 'Hayır. Arama, anahtar adları ve değerlerin içinde büyük-küçük harf ayrımı yapmadan eşleşme bulur. Gösterilen JSONPath seçilen düğümü tanımlar; yapıştıracağınız aracın söz dizimini kontrol edin.'],
+                ['q' => 'Çok büyük dosyalarda sınırlar neler?', 'a' => 'Sınırlar 2 milyon girdi karakteri, 150,000 düğüm, 200 iç içe düzey ve aynı anda 6,000 görünür satırdır. Başka satırlara yer açmak için dalları daraltın. 160 karakterden uzun dizeler önizlemede kısalır ancak kopyalanırken tam değer alınır.'],
             ],
         ],
     ],
