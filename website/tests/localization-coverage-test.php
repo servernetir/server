@@ -47,6 +47,21 @@ foreach ($report as $locale => $groups) {
     expectSame('EUR', $transactional['currency_eur'], "$locale transactional-email EUR code must not change");
     expectSame('USD', $transactional['currency_usd'], "$locale transactional-email USD code must not change");
     expectSame(true, str_contains($transactional['price_note'], '50 KB'), "$locale transactional-email estimate message size must not change");
+    $ai = loadDictionary($root.'/'.$locale.'/ai.php');
+    foreach ([
+        'native_docs_desc' => ['ai:native', '8 MB', '60', 'H.264', '6 MB', '10', '1080p'],
+        'native_docs_poll' => ['HTTP 202', 'result_url', 'Idempotency-Key', 'X-ServerNet-Charge-Irt'],
+        'input_operations_desc' => ['ai:embedding', 'ai:rerank', '128'],
+        'step2' => ['ai:chat', 'ai:models:read'],
+        'model_list' => ['GET /v1/models'],
+        'streaming' => ['stream=true', 'servernet_charge_irt', '[DONE]'],
+        'retries' => ['Idempotency-Key', '24', 'x-should-retry:false'],
+        'errors_text' => ['401', '402', '403', '429', '503', 'X-Request-Id'],
+    ] as $key => $contractTokens) {
+        foreach ($contractTokens as $token) {
+            expectSame(true, str_contains($ai[$key], $token), "$locale/ai.$key must preserve $token");
+        }
+    }
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
