@@ -24,6 +24,10 @@ foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {
         expectSame(true, $result['complete'], "$locale/$group must have real entries for all reference keys");
     }
+    $hosting = loadDictionary($root.'/'.$locale.'/hosting-seo.php');
+    expectSame('linux', $hosting['windows.other_slug'], "$locale/hosting-seo routing slug must not be translated");
+    expectSame('windows', $hosting['linux.other_slug'], "$locale/hosting-seo routing slug must not be translated");
+    expectSame('€', loadDictionary($root.'/'.$locale.'/domain-discovery.php')['currency_unit'], "$locale/domain-discovery currency must not change");
 }
 
 echo "Structural translation checks passed for all staged dictionaries.\n";

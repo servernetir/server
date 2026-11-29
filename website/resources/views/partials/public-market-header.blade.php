@@ -1,9 +1,5 @@
 @php
-    $marketLanguageLinks = [
-        'fa' => \App\Http\Middleware\ConsoleHost::siteUrl('/'),
-        'en' => \App\Http\Middleware\ConsoleHost::siteUrl('/en'),
-        'tr' => \App\Http\Middleware\ConsoleHost::siteUrl('/tr'),
-    ] + $marketAlternates;
+    $marketLanguageLinks = \App\Support\InternationalMarket::establishedSwitcher($marketPage) + $marketAlternates;
 @endphp
 <div class="site-header-wrap market-site-header">
     <div class="topbar market-site-topbar">

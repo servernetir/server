@@ -84,7 +84,9 @@ class InternationalMarketPilotTest extends TestCase
                     $switcherUrls[$link->getAttribute('lang')] = $link->getAttribute('href');
                 }
                 $this->assertEquals([
-                    'fa' => route('home'), 'en' => route('en.home'), 'tr' => route('tr.home'),
+                    'fa' => url($pagePaths[$key] ?: '/'),
+                    'en' => url('/en'.$pagePaths[$key]),
+                    'tr' => url('/tr'.$pagePaths[$key]),
                     ...InternationalMarket::alternateUrls($key),
                 ], $switcherUrls, $path);
 
@@ -173,11 +175,28 @@ class InternationalMarketPilotTest extends TestCase
             $this->assertSame($locale === 'fa' ? 'rtl' : 'ltr', $xpath->evaluate('string(/html/@dir)'));
             $this->assertSame($alternates, $this->alternateLinks($xpath));
             $this->assertSame(0, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-header ")]')->length);
-            $response->assertSee('href="'.InternationalMarket::url('ru', 'home').'" lang="ru"', false)
-                ->assertSee('href="'.InternationalMarket::url('az', 'home').'" lang="az"', false)
+            $response->assertDontSee('href="'.InternationalMarket::url('ru', 'home').'" lang="ru"', false)
+                ->assertDontSee('href="'.InternationalMarket::url('az', 'home').'" lang="az"', false)
                 ->assertSee('GTM-TEST123', false)
                 ->assertSee('id="chat-panel"', false);
         }
+    }
+
+    public function test_pilot_switcher_preserves_product_and_does_not_fake_unavailable_equivalents(): void
+    {
+        config(['international-market.enabled_locales' => 'ru,az']);
+        foreach (InternationalMarket::PAGES as $page => $definition) {
+            $expected = InternationalMarket::alternateUrls($page);
+            foreach (AppServiceProvider::LOCALES as $prefix) {
+                $this->assertSame($expected, InternationalMarket::switcher($prefix.substr($definition['catalog'], 3), $definition['params']));
+            }
+        }
+        $this->assertSame([], InternationalMarket::switcher('en.cloud.location', ['location' => 'germany']));
+        $this->assertSame([], InternationalMarket::switcher('en.account.home'));
+        $this->assertSame([], InternationalMarket::switcher('en.about'));
+        $this->assertSame([], InternationalMarket::switcher(null));
+        config(['international-market.enabled_locales' => 'az']);
+        $this->assertSame(['az' => InternationalMarket::url('az', 'gpu')], InternationalMarket::switcher('en.gpu'));
     }
 
     public function test_publication_flag_is_checked_after_visiting_pages_with_cache_enabled(): void

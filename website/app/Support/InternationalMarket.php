@@ -91,10 +91,40 @@ final class InternationalMarket
         return $urls;
     }
 
-    /** @return array<string, string> Navigation, not hreflang. */
-    public static function switcher(): array
+    /**
+     * Navigation only, not hreflang. Match the actual named route and all its
+     * path parameters. An untranslated page must not silently jump to a
+     * different product (or to the market home).
+     *
+     * @return array<string, string>
+     */
+    public static function switcher(?string $routeName, array $parameters = []): array
     {
-        return self::alternateUrls('home');
+        if ($routeName === null) {
+            return [];
+        }
+        $baseRoute = preg_replace('/^(en|tr)\./', '', $routeName);
+        foreach (self::PAGES as $page => $definition) {
+            if ($baseRoute === substr($definition['catalog'], 3)
+                && $parameters === $definition['params']) {
+                return self::alternateUrls($page);
+            }
+        }
+
+        return [];
+    }
+
+    /** @return array<string, string> Corresponding established site pages. */
+    public static function establishedSwitcher(string $page): array
+    {
+        $definition = self::PAGES[$page];
+        $baseRoute = substr($definition['catalog'], 3);
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = ConsoleHost::siteUrl(route($prefix.$baseRoute, $definition['params'], false));
+        }
+
+        return $urls;
     }
 
     public static function isPublishedPath(string $path): bool

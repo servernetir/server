@@ -1,6 +1,10 @@
 @php
     $loc = app()->getLocale();
-    $marketLanguageLinks = \App\Support\InternationalMarket::switcher();
+    $currentLanguageRoute = request()->route();
+    $marketParameters = $currentLanguageRoute
+        ? array_intersect_key($currentLanguageRoute->parameters(), array_flip($currentLanguageRoute->parameterNames()))
+        : [];
+    $marketLanguageLinks = \App\Support\InternationalMarket::switcher($currentLanguageRoute?->getName(), $marketParameters);
     $siteLanguageLinks = array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks;
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
