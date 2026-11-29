@@ -51,6 +51,35 @@ class EmailMarketingCampaignsTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_campaign_unsubscribe_template_renders_native_copy_and_direction_without_posting(): void
+    {
+        // Render the production Blade directly. This deliberately does not
+        // make a request, generate a token or enable any new locale routes.
+        $originalLocale = app()->getLocale();
+        try {
+            foreach (['fa' => 'rtl', 'en' => 'ltr', 'tr' => 'ltr', 'ru' => 'ltr', 'az' => 'ltr', 'fr' => 'ltr', 'ar' => 'rtl'] as $locale => $direction) {
+                app()->setLocale($locale);
+                $copy = require lang_path($locale.'/email-campaigns.php');
+                $form = view('email-marketing.campaign-unsubscribe', ['complete' => false])->render();
+                $done = view('email-marketing.campaign-unsubscribe', ['complete' => true])->render();
+                foreach ([$form, $done] as $html) {
+                    $this->assertStringContainsString('<html lang="'.$locale.'" dir="'.$direction.'">', $html);
+                    $this->assertStringContainsString('<h1>'.e($copy['unsubscribe_title']).'</h1>', $html, $locale);
+                    $this->assertStringContainsString('content="noindex,nofollow"', $html, $locale);
+                    $this->assertStringNotContainsString('email-campaigns.unsubscribe_', $html, $locale);
+                }
+                $this->assertStringContainsString('<p>'.e($copy['unsubscribe_body']).'</p>', $form, $locale);
+                $this->assertStringContainsString('<form method="post">', $form, $locale);
+                $this->assertStringContainsString('<button type="submit">'.e($copy['unsubscribe_button']).'</button>', $form, $locale);
+                $this->assertStringContainsString('<p role="status">'.e($copy['unsubscribe_done']).'</p>', $done, $locale);
+                $this->assertStringNotContainsString('<form', $done, $locale);
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+        Mail::shouldNotHaveReceived('send');
+    }
+
     private function service(): EmailMarketingCampaigns
     {
         return app(EmailMarketingCampaigns::class);
