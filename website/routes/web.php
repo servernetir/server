@@ -531,6 +531,10 @@ $site = function (): void {
         // مدیریتِ سرورِ ابری — روشن/خاموش، نصبِ دوباره، رمز، کنسول، نمودارِ مصرف.
         // عملیاتِ حساس همه POST‌اند تا با یک لینکِ جعلی (CSRF/prefetch) اجرا نشوند.
         Route::get('/cloud/{service}', [Account\CloudServerController::class, 'show'])->name('cloud.show');
+        Route::get('/cloud/{service}/recovery', [Account\ServerRecoveryController::class, 'show'])
+            ->name('cloud.recovery')->middleware('throttle:30,1');
+        Route::post('/cloud/{service}/recovery', [Account\ServerRecoveryController::class, 'restore'])
+            ->name('cloud.recovery.restore')->middleware('throttle:3,1');
         // ⚠️ این دو GET با زیرساخت تماس می‌گیرند، پس مثلِ POSTها سقف دارند.
         // بی‌سقف، یک حلقهٔ ساده با کوکیِ نشست سهمیهٔ APIِ **مشترکِ کلِ پروژه** را
         // می‌سوزاند و از آن لحظه تحویلِ سرورِ همهٔ مشتریانِ دیگر شکست می‌خورد.

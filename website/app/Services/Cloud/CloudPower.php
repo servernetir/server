@@ -37,6 +37,9 @@ class CloudPower
         try {
             $service->refresh();
             if ($service->customer_id !== $expectedCustomer) { return $this->fail('not_found', __('customer-api.not_found'), 404); }
+            if (ServerRecovery::pending($service)) {
+                return $this->fail('operation_in_progress', __('ui.cx_power_busy'), 409);
+            }
             if (! in_array($action, ['on', 'off', 'reboot'], true)) {
                 return $this->fail('invalid_action', __('ui.cx_bad_op'), 422);
             }

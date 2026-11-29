@@ -1,0 +1,13 @@
+[Unit]
+Description=ServerNet daily disk recovery for VM %i
+After=pve-cluster.service
+Requires=pve-cluster.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /usr/local/lib/servernet/daily_recovery.py /etc/servernet-recovery/%i.json
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=20min

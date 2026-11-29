@@ -1,0 +1,83 @@
+name: Server recovery
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['website/**', 'infra/proxmox/**', '.github/workflows/server-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install isolated locked dependencies
+        working-directory: website
+        run: composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+      - name: Recovery ownership, confirmation, replay and uncertainty tests
+        working-directory: website
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ServerRecoveryTest.php tests/Feature/CloudProxmoxTest.php
+      - name: Recovery PHP syntax
+        working-directory: website
+        run: |
+          php -l app/Services/Cloud/ProxmoxClient.php
+          php -l app/Services/Cloud/CloudPower.php
+          php -l app/Services/Cloud/ServerRecovery.php
+          php -l app/Http/Controllers/Account/ServerRecoveryController.php
+          php -l routes/web.php
+          php -l lang/fa/recovery.php
+          php -l lang/en/recovery.php
+          php -l lang/tr/recovery.php
+      - name: Daily retention and no-prune-on-failure tests
+        run: python3 -m unittest discover -s infra/proxmox -p test_daily_recovery.py -v
+  recovery-mariadb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only
+          MARIADB_DATABASE: servernet_recovery_testing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: servernet_recovery_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_mysql, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install isolated locked dependencies
+        working-directory: website
+        run: composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+      - name: Verify durable JSON recovery state on disposable MariaDB
+        working-directory: website
+        run: php vendor/bin/phpunit tests/Feature/ServerRecoveryTest.php

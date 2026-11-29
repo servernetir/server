@@ -1074,7 +1074,116 @@ class ProxmoxClient implements CloudProvider
         return ['ok' => $r['ok'], 'message' => $r['ok'] ? '' : $r['message']];
     }
 
+    /** Only administrator-created, completed daily disk recovery points. */
+    public function dailyRecoveryPoints(string $ref): array
+    {
+        $context = $this->recoveryContext($ref);
+        if ($context === null) { return ['ok' => false, 'points' => []]; }
+        $r = $this->req('GET', $context.'/snapshot');
+        if (! $r['ok'] || ! is_array($r['body']['data'] ?? null)) {
+            return ['ok' => false, 'points' => []];
+        }
+        $points = [];
+        foreach ($r['body']['data'] as $point) {
+            if (! is_array($point)
+                || ! preg_match('/\Asn_daily_[0-9]{8}_[0-9]{6}\z/D', (string) ($point['name'] ?? ''))
+                || ($point['description'] ?? '') !== 'ServerNet daily disk recovery v1'
+                || ! is_numeric($point['snaptime'] ?? null) || (int) $point['snaptime'] <= 0
+                || ! empty($point['snapstate']) || ! empty($point['vmstate'])) { continue; }
+            $points[] = ['name' => $point['name'], 'time' => (int) $point['snaptime']];
+        }
+        usort($points, fn ($a, $b) => $b['time'] <=> $a['time']);
+        return ['ok' => true, 'points' => array_slice($points, 0, 7)];
+    }
+
+    private function recoveryContext(string $ref): ?string
+    {
+        if (! preg_match('/\A[1-9][0-9]{2,8}\z/D', $ref)) { return null; }
+        foreach ($this->clusterVms() ?? [] as $vm) {
+            if ($vm['ref'] === $ref && $vm['kind'] === self::KIND_QEMU) {
+                return '/nodes/'.rawurlencode($vm['node']).'/qemu/'.$ref;
+            }
+        }
+        // No fallback to a guessed node or guest type for destructive recovery.
+        return null;
+    }
+
+    public function restoreDailyRecoveryPoint(string $ref, string $name): array
+    {
+        $context = $this->recoveryContext($ref);
+        if (! $context || ! preg_match('/\Asn_daily_[0-9]{8}_[0-9]{6}\z/D', $name)) {
+            return ['ok' => false, 'uncertain' => false];
+        }
+        $snapshot = $this->req('GET', $context.'/snapshot/'.rawurlencode($name).'/config');
+        $config = $snapshot['body']['data'] ?? null;
+        if (! $snapshot['ok'] || ! is_array($config) || ! empty($config['snapstate']) || ! empty($config['vmstate'])
+            || ($config['description'] ?? '') !== 'ServerNet daily disk recovery v1') {
+            return ['ok' => false, 'uncertain' => false];
+        }
+        $state = $this->req('GET', $context.'/status/current');
+        if (! $state['ok'] || ($state['body']['data']['status'] ?? '') !== 'stopped') {
+            return ['ok' => false, 'uncertain' => false];
+        }
+        $r = $this->req('POST', $context.'/snapshot/'.rawurlencode($name).'/rollback', ['start' => 0]);
+        $task = $r['body']['data'] ?? null;
+        if (! $r['ok'] || ! is_string($task) || ! $this->validRecoveryTask($ref, $task)) {
+            // Never retry a POST whose provider-side outcome may be unknown.
+            return ['ok' => false, 'uncertain' => $r['ok'] || $r['status'] === 0 || $r['status'] >= 500];
+        }
+        return ['ok' => true, 'task' => $task];
+    }
+
+    private function validRecoveryTask(string $ref, string $task): bool
+    {
+        $p = explode(':', $task);
+        return count($p) === 9 && $p[0] === 'UPID' && $p[5] === 'qmrollback'
+            && $p[6] === $ref && $p[8] === ''
+            && preg_match('/\A[A-Za-z0-9_-]+\z/D', $p[1]);
+    }
+
+    public function dailyRecoveryTask(string $ref, string $task): array
+    {
+        $context = $this->recoveryContext($ref);
+        if (! $context || ! $this->validRecoveryTask($ref, $task)) { return ['ok' => false]; }
+        $node = explode('/', $context)[2];
+        if (explode(':', $task)[1] !== rawurldecode($node)) { return ['ok' => false]; }
+        $r = $this->req('GET', '/nodes/'.$node.'/tasks/'.rawurlencode($task).'/status');
+        $data = $r['body']['data'] ?? null;
+        if (! $r['ok'] || ! is_array($data) || ! in_array($data['status'] ?? '', ['running', 'stopped'], true)) {
+            return ['ok' => false];
+        }
+        return ['ok' => true, 'finished' => $data['status'] === 'stopped',
+            'success' => $data['status'] === 'stopped' && ($data['exitstatus'] ?? '') === 'OK'];
+    }
+
+    /** Destructive lifecycle paths share recovery admission even outside the power controller. */
+    private function withRecoveryFence(string $ref, callable $operation): array
+    {
+        $denied = ['ok' => false, 'message' => __('ui.cx_power_busy'), 'root_password' => null];
+        try {
+            $instances = CloudInstance::where('provider', 'proxmox')->where('provider_ref', $ref)->get();
+            if ($instances->isEmpty()) { return $operation(); }
+            if ($instances->count() !== 1 || ! ($service = $instances->first()->service)) { return $denied; }
+            $lock = Cache::lock('cloud-power:'.$service->id, 300);
+            if (! $lock->get()) { return $denied; }
+            try {
+                $service->refresh();
+                $instances->first()->refresh();
+                if ($instances->first()->provider_ref !== $ref || $instances->first()->provider !== 'proxmox'
+                    || (int) $instances->first()->service_id !== (int) $service->id || ServerRecovery::pending($service)) {
+                    return $denied;
+                }
+                return $operation();
+            } finally { $lock->release(); }
+        } catch (\Throwable) { return $denied; }
+    }
+
     public function deleteServer(string $ref): array
+    {
+        return $this->withRecoveryFence($ref, fn () => $this->deleteOutsideRecovery($ref));
+    }
+
+    private function deleteOutsideRecovery(string $ref): array
     {
         try {
             ['node' => $node, 'kind' => $kind] = $this->locate($ref);
@@ -1116,6 +1225,11 @@ class ProxmoxClient implements CloudProvider
     }
 
     public function resetPassword(string $ref): array
+    {
+        return $this->withRecoveryFence($ref, fn () => $this->resetPasswordOutsideRecovery($ref));
+    }
+
+    private function resetPasswordOutsideRecovery(string $ref): array
     {
         try {
             $password = $this->randomPassword();
@@ -1171,6 +1285,11 @@ class ProxmoxClient implements CloudProvider
      * قالبِ خواسته‌شده. داده پاک می‌شود (لایهٔ بالاتر تأیید گرفته است).
      */
     public function rebuild(string $ref, string $imageRef, ?string $password = null): array
+    {
+        return $this->withRecoveryFence($ref, fn () => $this->rebuildOutsideRecovery($ref, $imageRef, $password));
+    }
+
+    private function rebuildOutsideRecovery(string $ref, string $imageRef, ?string $password): array
     {
         try {
             $node = $this->node();
