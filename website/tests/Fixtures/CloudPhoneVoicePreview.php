@@ -67,8 +67,8 @@ $views->setContainer($fixtureApp);
 $fixtureApp->instance('view', $views);
 $views->share(['isFa' => $locale === 'fa', 'isRtl' => in_array($locale, ['fa', 'ar'], true), 'lang' => $locale]);
 
-foreach (['cloud-phone', 'managed'] as $slug) {
+foreach (['cloud-phone', 'managed', 'bpmn-erp'] as $slug) {
     $html = $views->make('pages.solution', ['slug' => $slug, 'sol' => $fixtureConfig['solutions'][$slug], 'release' => null])->render();
     file_put_contents($output.'/'.$slug.'-'.$locale.'.html', $html);
 }
-echo "Rendered actual cloud-phone and managed Blade: $locale\n";
+echo "Rendered actual cloud-phone, managed and BPMN/ERP Blade: $locale\n";

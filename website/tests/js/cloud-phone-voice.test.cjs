@@ -148,18 +148,51 @@ for (const [locale, { title, heading = title, firstQuestion }] of Object.entries
         } finally { dom.window.close(); }
     });
 }
-test('localized cloud-phone configuration preserves the reference shape, destinations and product facts', async () => {
+const bpmnCopy = {
+    ru: [/BPMN и ERP для бизнеса/, /Спроектируйте процессы/],
+    az: [/Müəssisələr üçün BPMN və ERP/, /Proseslərinizi layihələndirin/],
+    fr: [/BPMN et ERP d’entreprise/, /Concevez vos processus/],
+    ar: [/BPMN وERP للمؤسسات/, /صمّم عملياتك/],
+};
+for (const [locale, [title, heading]] of Object.entries(bpmnCopy)) {
+    test(locale + ': BPMN and ERP use the native product copy and keep the designer destination', () => {
+        const dom = page(locale, 'bpmn-erp'), doc = dom.window.document;
+        try {
+            assert.equal(doc.documentElement.lang, locale);
+            assert.equal(doc.documentElement.dir, locale === 'ar' ? 'rtl' : 'ltr');
+            assert.equal(doc.querySelectorAll('h1').length, 1);
+            assert.match(doc.title, title);
+            assert.match(doc.querySelector('h1').textContent, heading);
+            const designer = [...doc.querySelectorAll('a[href="https://bpmn.servernet.cloud"]')];
+            assert(designer.length >= 2, 'Original designer link is preserved at both calls to action');
+            assert(designer.every(link => link.textContent.trim().includes('BPMN')));
+            assert.equal(doc.getElementById('voice-app'), null);
+            assert.equal(doc.querySelector('a[href$=".apk"]'), null);
+            const faqs = [...doc.querySelectorAll('details.lk-faq-item')];
+            const schemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent));
+            const faq = schemas.find(x => x['@type'] === 'FAQPage');
+            assert.equal(faqs.length, 3);
+            assert.equal(faq.mainEntity.length, faqs.length);
+            assert.deepEqual(faq.mainEntity.map(x => x.name), faqs.map(x => x.querySelector('summary').textContent.trim()));
+            assert.deepEqual(faq.mainEntity.map(x => x.acceptedAnswer.text), faqs.map(x => x.querySelector('p').textContent.trim()));
+        } finally { dom.window.close(); }
+    });
+}
+test('localized solution configs preserve the source shape, destinations and product facts', async () => {
     const { parseDictionary, flatten, lockedValue, validateValue } = await import('../../scripts/localization-gateway.mjs');
-    const phone = parseDictionary(fs.readFileSync(path.join(root, 'config/solutions.php'), 'utf8')).get('cloud-phone');
-    const en = flatten(phone.get('en'));
-    for (const locale of Object.keys(newCopy)) {
-        const copy = flatten(phone.get(locale));
-        assert.deepEqual([...copy.keys()], [...en.keys()]);
-        for (const [key, value] of en) {
-            if (/\.(?:icon|href|platform)$/.test(key) || lockedValue(key, value)) {
-                assert.equal(copy.get(key), value, locale + '/' + key);
-            } else {
-                assert.equal(validateValue(key, value, copy.get(key), locale), null, locale + '/' + key);
+    const solutions = parseDictionary(fs.readFileSync(path.join(root, 'config/solutions.php'), 'utf8'));
+    for (const slug of ['cloud-phone', 'bpmn-erp']) {
+        const solution = solutions.get(slug), en = flatten(solution.get('en'));
+        for (const locale of Object.keys(newCopy)) {
+            const copy = flatten(solution.get(locale));
+            assert.deepEqual([...copy.keys()], [...en.keys()], slug + '/' + locale);
+            for (const [key, value] of en) {
+                const context = slug + '/' + locale + '/' + key;
+                if (/\.(?:icon|href|platform)$/.test(key) || lockedValue(key, value)) {
+                    assert.equal(copy.get(key), value, context);
+                } else {
+                    assert.equal(validateValue(key, value, copy.get(key), locale), null, context);
+                }
             }
         }
     }
