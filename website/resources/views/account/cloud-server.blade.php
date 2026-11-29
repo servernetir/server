@@ -11,6 +11,9 @@
 
 @section('panel')
 @include('account.partials.n8n-access')
+@if($instance?->provider === 'proxmox' && $service->status === 'active' && $service->billing_mode !== 'hourly' && $instance->isDelivered())
+<p><a class="btn" href="{{ lroute('account.cloud.recovery', $service) }}">{{ __('recovery.title') }}</a></p>
+@endif
 
 @php
   $inst  = $instance;

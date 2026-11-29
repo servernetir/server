@@ -1,0 +1,154 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CloudInstance;
+use App\Models\Customer;
+use App\Models\Service;
+use App\Models\Setting;
+use App\Services\Cloud\CloudPower;
+use App\Services\Cloud\ProxmoxClient;
+use App\Services\Cloud\ServerRecovery;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class ServerRecoveryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const POINT = 'sn_daily_20261128_000000';
+    private const MARKER = 'ServerNet daily disk recovery v1';
+    private const TASK = 'UPID:testnode:00000001:00000001:00000001:qmrollback:999:test@pam:';
+    private array $calls = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Setting::putSecret('proxmox_token_secret', 'fake');
+        Setting::put('proxmox_api_url', 'https://pve.example.test/api2/json');
+        Http::preventStrayRequests();
+    }
+
+    private function service(): Service
+    {
+        $customer = Customer::create(['code' => 'TEST-'.Str::random(8),
+            'email' => Str::random(8).'@example.test', 'phone' => '09'.random_int(100000000, 999999999),
+            'password' => bcrypt('fixture'), 'status' => 'active', 'locale' => 'en']);
+        $service = Service::create(['customer_id' => $customer->id, 'name' => 'Fixture server',
+            'status' => 'active', 'billing_mode' => 'periodic', 'cycle' => 'monthly', 'price' => 100,
+            'provision_status' => 'done', 'provision_meta' => ['preserved' => true]]);
+        CloudInstance::create(['service_id' => $service->id, 'provider' => 'proxmox', 'provider_ref' => '999',
+            'status' => 'off', 'ipv4' => '192.0.2.1', 'image_key' => 'ubuntu-24.04']);
+        return $service;
+    }
+
+    private function provider(string $state = 'stopped', bool $timeout = false, bool $finished = false): void
+    {
+        Http::fake(function ($request) use ($state, $timeout, $finished) {
+            $path = parse_url($request->url(), PHP_URL_PATH);
+            $this->calls[] = [$request->method(), $path];
+            if (str_ends_with($path, '/cluster/resources')) {
+                return Http::response(['data' => [['vmid' => 999, 'node' => 'testnode', 'type' => 'qemu', 'status' => 'stopped']]]);
+            }
+            if (str_ends_with($path, '/snapshot')) {
+                return Http::response(['data' => [
+                    ['name' => self::POINT, 'snaptime' => 1795824000, 'description' => self::MARKER],
+                    ['name' => 'manual', 'snaptime' => 1795824001, 'description' => 'private'],
+                    ['name' => 'current', 'snaptime' => 1795824002],
+                ]]);
+            }
+            if (str_ends_with($path, '/snapshot/'.self::POINT.'/config')) {
+                return Http::response(['data' => ['description' => self::MARKER]]);
+            }
+            if (str_ends_with($path, '/status/current')) { return Http::response(['data' => ['status' => $state]]); }
+            if (str_ends_with($path, '/rollback')) {
+                if ($timeout) { throw new \Illuminate\Http\Client\ConnectionException('fixture timeout'); }
+                return Http::response(['data' => self::TASK]);
+            }
+            if (str_contains($path, '/tasks/')) {
+                return Http::response(['data' => ['status' => $finished ? 'stopped' : 'running', 'exitstatus' => 'OK']]);
+            }
+            throw new \LogicException('Unexpected fixture path '.$path);
+        });
+    }
+
+    private function body(): array
+    {
+        return ['point' => hash('sha256', self::POINT), 'request_id' => (string) Str::uuid(),
+            'confirm' => 'RESTORE', 'acknowledge' => '1'];
+    }
+
+    public function test_owner_sees_only_managed_points_and_explicit_data_loss_confirmation(): void
+    {
+        $s = $this->service(); $this->provider();
+        $this->actingAs($s->customer, 'customer')->get('/account/cloud/'.$s->id.'/recovery')
+            ->assertOk()->assertSee('RESTORE')->assertSee('UTC')->assertDontSee('testnode')->assertDontSee(self::TASK);
+        $this->assertFalse(collect($this->calls)->contains(fn ($c) => $c[0] === 'POST'));
+    }
+
+    public function test_other_customer_cannot_read_or_restore_or_probe_provider(): void
+    {
+        $s = $this->service();
+        $other = Customer::create(['code' => 'OTHER', 'email' => 'other@example.test', 'status' => 'active']);
+        Http::fake();
+        $this->actingAs($other, 'customer')->get('/account/cloud/'.$s->id.'/recovery')->assertNotFound();
+        $this->post('/account/cloud/'.$s->id.'/recovery', $this->body())->assertNotFound();
+        Http::assertNothingSent();
+    }
+
+    public function test_restore_is_durable_idempotent_and_preserves_unrelated_service_metadata(): void
+    {
+        $s = $this->service(); $this->provider(); $data = $this->body();
+        $this->actingAs($s->customer, 'customer')->post('/account/cloud/'.$s->id.'/recovery', $data)->assertRedirect();
+        $this->post('/account/cloud/'.$s->id.'/recovery', $data)->assertRedirect();
+        $this->assertSame('processing', data_get($s->fresh()->provision_meta, 'recovery_operation.state'));
+        $this->assertTrue($s->fresh()->provision_meta['preserved']);
+        $this->assertCount(1, array_filter($this->calls, fn ($c) => str_ends_with($c[1], '/rollback')));
+    }
+
+    public function test_running_vm_cannot_be_restored(): void
+    {
+        $s = $this->service(); $this->provider('running');
+        $this->assertFalse(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+        $this->assertFalse(collect($this->calls)->contains(fn ($c) => $c[0] === 'POST'));
+    }
+
+    public function test_missing_confirmation_does_not_contact_provider(): void
+    {
+        $s = $this->service(); Http::fake(); $body = $this->body(); unset($body['acknowledge']);
+        $this->actingAs($s->customer, 'customer')->post('/account/cloud/'.$s->id.'/recovery', $body)->assertSessionHasErrors('acknowledge');
+        Http::assertNothingSent();
+    }
+
+    public function test_timeout_stays_uncertain_and_blocks_a_second_dispatch_and_power(): void
+    {
+        $s = $this->service(); $this->provider(timeout: true);
+        $this->assertFalse(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+        $this->assertSame('uncertain', data_get($s->fresh()->provision_meta, 'recovery_operation.state'));
+        $this->assertFalse(app(ServerRecovery::class)->restore($s->fresh(), hash('sha256', self::POINT), (string) Str::uuid()));
+        $this->assertFalse(app(CloudPower::class)->execute($s->fresh(), 'on')['ok']);
+        $this->assertCount(1, array_filter($this->calls, fn ($c) => str_ends_with($c[1], '/rollback')));
+    }
+
+    public function test_task_success_is_required_before_pending_operation_is_released(): void
+    {
+        $s = $this->service(); $this->provider();
+        $this->assertTrue(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+        $this->assertTrue(app(ServerRecovery::class)->observe($s->fresh())['pending']);
+        $this->provider(finished: true);
+        $result = app(ServerRecovery::class)->observe($s->fresh());
+        $this->assertSame('done', $result['state']);
+        $this->assertFalse($result['pending']);
+        $this->assertFalse(collect($this->calls)->contains(fn ($c) => str_ends_with($c[1], '/status/start')));
+    }
+
+    public function test_invalid_point_or_wrong_task_guest_is_rejected(): void
+    {
+        $s = $this->service(); $this->provider();
+        $this->assertFalse(app(ServerRecovery::class)->restore($s, str_repeat('0', 64), (string) Str::uuid()));
+        $this->assertFalse(app(ProxmoxClient::class)->dailyRecoveryTask('888', self::TASK)['ok']);
+        $this->assertFalse(collect($this->calls)->contains(fn ($c) => $c[0] === 'POST'));
+    }
+}

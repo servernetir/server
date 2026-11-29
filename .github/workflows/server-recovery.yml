@@ -1,0 +1,29 @@
+name: Server recovery
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['website/**', 'infra/proxmox/**', '.github/workflows/server-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install isolated locked dependencies
+        working-directory: website
+        run: composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+      - name: Recovery ownership, confirmation, replay and uncertainty tests
+        working-directory: website
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ServerRecoveryTest.php tests/Feature/CloudProxmoxTest.php
+      - name: Daily retention and no-prune-on-failure tests
+        run: python3 -m unittest discover -s infra/proxmox -p test_daily_recovery.py -v
