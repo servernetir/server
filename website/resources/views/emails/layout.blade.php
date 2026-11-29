@@ -1,6 +1,6 @@
 @php
-  // جهت بر اساس زبانِ Mailable (locale). فارسی راست‌به‌چپ، بقیه چپ‌به‌راست.
-  $dir  = app()->getLocale() === 'fa' ? 'rtl' : 'ltr';
+  // جهت نمایش از زبان Mailable می‌آید؛ فارسی و عربی راست‌به‌چپ هستند.
+  $dir  = locale_direction();
   $brand = app()->getLocale() === 'fa' ? 'سرورنت' : 'ServerNet';
   $c = site_contact();
   // فونت: در ایمیل فونت سفارشی بارگذاری نمی‌شود؛ Tahoma فارسی را خوب می‌سازد

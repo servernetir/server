@@ -7,8 +7,13 @@ on:
       - 'website/lang/**'
       - 'website/scripts/localization-coverage.php'
       - 'website/scripts/localization-batch.php'
+      - 'website/scripts/localization-page-audit.php'
       - 'website/tests/localization-coverage-test.php'
       - 'website/tests/localization-batch-test.php'
+      - 'website/tests/localization-page-audit-test.php'
+      - 'website/resources/views/**'
+      - 'website/app/Http/Controllers/Auth/**'
+      - 'website/app/Http/Middleware/**'
       - '.github/workflows/localization-coverage.yml'
 
 permissions:
@@ -35,8 +40,13 @@ jobs:
           php -l tests/localization-coverage-test.php
           php -l scripts/localization-batch.php
           php -l tests/localization-batch-test.php
+          php -l scripts/localization-page-audit.php
+          php -l tests/localization-page-audit-test.php
           php tests/localization-coverage-test.php
           php tests/localization-batch-test.php
+          php tests/localization-page-audit-test.php
           php scripts/localization-coverage.php --check-staged
       - name: Report remaining work (not a release assertion)
-        run: php scripts/localization-coverage.php
+        run: |
+          php scripts/localization-coverage.php
+          php scripts/localization-page-audit.php

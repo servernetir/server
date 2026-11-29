@@ -29,6 +29,24 @@ class InternationalMarketPilotTest extends TestCase
         $this->assertSame(['fa', 'en', 'tr'], array_keys(AppServiceProvider::LOCALES));
     }
 
+    public function test_presentation_direction_is_independent_of_checkout_locale_registration(): void
+    {
+        foreach (['fa' => 'rtl', 'en' => 'ltr', 'tr' => 'ltr', 'ru' => 'ltr', 'az' => 'ltr', 'fr' => 'ltr', 'ar' => 'rtl', 'unknown' => 'ltr'] as $locale => $direction) {
+            $this->assertSame($direction, locale_direction($locale));
+        }
+
+        $originalLocale = app()->getLocale();
+        try {
+            app()->setLocale('ar');
+            $this->assertSame('rtl', locale_direction());
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+
+        $this->assertSame(['fa', 'en', 'tr'], array_keys(AppServiceProvider::LOCALES));
+        $this->assertSame([], InternationalMarket::publishedLocales());
+    }
+
     public function test_all_ready_pages_have_complete_localized_text_and_reciprocal_metadata(): void
     {
         Http::preventStrayRequests();

@@ -4,7 +4,7 @@
     // It is not a full checkout/account locale, and its SEO identity is explicit.
     $isPublicMarket = isset($marketLocale, $marketLanguage, $marketContent, $marketAlternates);
     $documentLocale = $isPublicMarket ? $marketLocale : app()->getLocale();
-    $documentDirection = $isPublicMarket ? $marketLanguage['dir'] : ($isFa ? 'rtl' : 'ltr');
+    $documentDirection = locale_direction($documentLocale);
     /*
     | نوارِ «جای مشتری نشسته‌اید» (impersonation) — یک‌جا برای کلِ سایت.
     |

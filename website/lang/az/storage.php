@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'object-storage_title' => 'Obyekt yaddaşı',
+    'storage-box_title' => 'Storage Box',
+    'object-storage_intro' => 'Tətbiq şəkilləri, videoları, sənədləri və faylları üçün S3 yaddaşı. ServerNet planlarının qiymətləri cari infrastruktur tarifinə əsaslanır.',
+    'storage-box_intro' => 'SFTP, WebDAV və fayl ötürmə alətləri ilə əlçatan olan fayllar və ehtiyat nüsxələr üçün ayrılmış yaddaş. ServerNet vasitəsilə sifariş edin və giriş əldə edin.',
+    'choose_service' => 'Yaddaş xidmətini seçin',
+    'location' => 'Məkan',
+    'capacity' => 'Tutum',
+    'egress' => 'Aylıq planın çıxış trafiki',
+    'subaccounts' => 'Alt hesablar',
+    'location_fsn1' => 'Almaniya · Falkenstein',
+    'location_nbg1' => 'Almaniya · Nürnberq',
+    'location_hel1' => 'Finlandiya · Helsinki',
+    'per_month' => 'aylıq',
+    'tax_note' => 'Tətbiq olunan vergi sifariş zamanı göstərilir.',
+    'setup' => 'Quraşdırma',
+    'buy' => 'Seçin və sifariş edin',
+    'preparing' => 'Hazırlanır',
+    'unavailable' => 'Müvəqqəti əlçatan deyil',
+    'price_unavailable' => 'Cari qiymət əlçatan deyil',
+    'catalog_pending' => 'Təsdiqlənmiş kataloq hələ alınmayıb.',
+    'block-storage_title' => 'Hetzner blok yaddaşı',
+    'block-storage_intro' => 'Avtomatik təminat, yerli hesablaşma və eyni məkandakı bulud serverinə qoşulma ilə müstəqil NVMe disklər.',
+    'block-storage_conditions' => [
+        0 => 'Ödənişdən sonra təminat avtomatik başlayır.',
+        1 => 'Disk serverdən müstəqil qalır.',
+        2 => 'Onlayn genişləndirmə dəstəklənir; kiçiltmə dəstəklənmir.',
+    ],
+    'object_pending' => 'Qiymətlər nəzərdən keçirmək üçün göstərilir. Bağlantı qurulması və müştəri girişinin izolyasiyası yoxlandıqdan sonra sifariş açılacaq.',
+    'conditions' => 'Xidmət şərtləri',
+    'object-storage_conditions' => [
+        0 => 'Göstərilən tutum kommersiya planının limitidir. Birbaşa giriş sərt istifadə həddi tətbiq etmir. Artıq istifadənin tarifləri, yoxlama və hesablaşma prosesi sifariş açılmazdan əvvəl dərc olunacaq.',
+        1 => 'Versiya tarixçəsi və bərpa xidmət parametrlərindən asılıdır. İnfrastrukturun artıqlığı müstəqil ehtiyat nüsxə deyil.',
+        2 => 'Yenilənmə qiyməti və istifadə şərtləri sifarişlə qeydə alınır. Sifariş əlçatan olmadıqda ödəniş alınmır.',
+    ],
+    'storage-box_conditions' => [
+        0 => 'Storage Box S3 təqdim etmir. S3 istifadə edən tətbiqlər üçün Obyekt yaddaşını seçin.',
+        1 => 'Hər sifariş seçilmiş məkanda və tutumda ayrılmış yaddaş alır. Müştərilər əsas məlumatlarının ehtiyat nüsxələrinə özləri cavabdehdirlər.',
+        2 => 'Hesablaşma aylıqdır. Qiymət və quraşdırma haqqı hesab-fakturada qeydə alınır. Təhvil ödənişdən və təminatçı tutumunun təsdiqindən sonra həyata keçirilir.',
+    ],
+];
