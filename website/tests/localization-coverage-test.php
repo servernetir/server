@@ -40,6 +40,8 @@ expectSame(true, count($clientUi) > 0, 'Support, services, client dashboard, pro
 $website = dirname(__DIR__);
 $toolUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(wt|imc)_/', $key) === 1 || $key === 'bl_home', ARRAY_FILTER_USE_KEY);
 expectSame(true, count($toolUi) > 0, 'Web tool reference subset must not be empty');
+$networkUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(lk|tl)_/', $key) === 1, ARRAY_FILTER_USE_KEY);
+expectSame(true, count($networkUi) > 0, 'Network diagnostics and tool hub dictionary reference must not be empty');
 $categories = (require $website.'/config/webtools.php')['categories'];
 $toolViews = ['pages/webtools', 'pages/webtool', 'partials/webtool-sidebar', 'partials/tool-next-step'];
 $toolSlugs = [];
@@ -187,8 +189,12 @@ foreach ($report as $locale => $groups) {
     expectSame([], array_keys(array_diff_key($paymentUi, $ui)), "$locale checkout, invoice and payment reference subset must be complete");
     expectSame([], array_keys(array_diff_key($clientUi, $ui)), "$locale ticket, services, dashboard, profile and security reference subset must be complete");
     expectSame(['missing' => [], 'extra' => [], 'invalid' => []], compareDictionaries($toolUi, array_intersect_key($ui, $toolUi)), "$locale web tool reference subset must be complete");
+    expectSame(['missing' => [], 'extra' => [], 'invalid' => []], compareDictionaries($networkUi, array_intersect_key($ui, $networkUi)), "$locale network diagnostics and tool hub reference subset must be complete");
     foreach (['imc_43' => '4:3', 'imc_169' => '16:9', 'wt_bc_ean' => 'EAN-13', 'wt_imc_px' => 'px'] as $key => $literal) {
         expectSame($literal, $ui[$key], "$locale/ui.$key technical value must remain exact");
+    }
+    foreach (['lk_ttl' => 'TTL', 'lk_ping_ms' => 'ms', 'lk_sp_ms' => 'ms', 'lk_cwv_s' => 's', 'tl_vitals' => 'Core Web Vitals'] as $key => $literal) {
+        expectSame($literal, $ui[$key], "$locale/ui.$key network measurement label must remain exact");
     }
     expectSame(2, substr_count($ui['tk_attach'], '5'), "$locale ticket attachment count and size limits must both remain 5");
     expectSame(2, substr_count($ui['tk_attach_opt'], '5'), "$locale optional ticket attachment count and size limits must both remain 5");
@@ -276,6 +282,14 @@ foreach ($report as $locale => $groups) {
         'wt_gm_note' => ['backdrop-filter', '-webkit-', '76+', '103+'],
         'wt_pc_limit' => ['40'],
         'wt_ws_safe' => ['ZWNJ', 'ZWJ', 'U+200C', 'U+200D'],
+        'tl_ip_hint3' => ['IPv4', 'IPv6'],
+        'tl_app_s4_d' => ['APK', 'IPA', 'Google Play', 'App Store'],
+        'lk_ports_hint' => ['32'],
+        'lk_bad_ports' => ['1', '65535', '8000-8010'],
+        'lk_ports_skipped_note' => [':n'],
+        'lk_dnssec_auth' => ['AD'],
+        'lk_ch_ok_of' => [':ok', ':n'],
+        'lk_cwv_wait' => ['Google', '20–30'],
         'sec_ai_budget_chip' => [':budget'],
         'sec_ai_reset_chip' => [':day'],
         'sec_ai_keys_chip' => [':n'],
