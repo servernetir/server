@@ -1,0 +1,51 @@
+<?php
+
+// Historical system messages. Variables retain the original identifiers and amounts.
+return [
+    'history_iran_vps' => 'VPS в Иране — :cores vCPU, :ram ГБ ОЗУ',
+    'history_iran_cpu' => 'VPS в Иране — :cores vCPU, :ram ГБ ОЗУ, IP :ip (премиум-поддержка)',
+    'history_sms_account' => 'Учётная запись на платформе SMS',
+    'history_backup_milad' => 'Хостинг резервных копий на :months мес. (ЦОД в башне Милад, Иран)',
+    'history_exit_test' => 'Выходной VPS в Германии — тест',
+    'history_care' => 'Поддержка «Синий зонт» (Care)',
+    'history_chr_setup' => 'Установка и настройка CHR через выходной сервер',
+    'history_n8n_db' => 'Сервер базы данных n8n — Иран',
+    'history_payroll' => 'Для расчётных листков, ботов и других задач',
+    'history_iran_small' => 'Сервер в Иране — :ram ГБ ОЗУ, :cores vCPU',
+    'history_n8n_de' => 'Сервер n8n — 2 vCPU, 2 ГБ ОЗУ, немецкий IP',
+    'history_n8n_ir' => 'Сервер n8n — 2 vCPU, 4 ГБ ОЗУ, иранский IP',
+    'history_storage_box' => 'Storage Box в Германии — :size ТБ (BX11)',
+    'history_location_domain' => 'Расположение сервера: :loc
+🌐 Запрошена регистрация домена :domain (выполняется службой поддержки).',
+    'history_server_specs' => 'Характеристики: :cores vCPU · :ram ГБ ОЗУ · :disk ГБ NVMe · безлимитный трафик
+Расположение: :loc
+Операционная система: :os
+Имя сервера: :label',
+    'history_iran_spec' => 'VPS в Иране (:spec)',
+    'history_backup_ir' => 'Хостинг резервных копий в иранском ЦОД — :size ГБ',
+    'history_hosting_wordpress' => 'Хостинг WordPress — :plan',
+    'history_hosting_linux' => 'Хостинг Linux — :plan',
+    'history_hosting_windows' => 'Хостинг Windows — :plan',
+    'history_hosting_python' => 'Хостинг Python — :plan',
+    'history_hosting_email' => 'Почтовый хостинг — :plan',
+    'history_hosting_backup' => 'Хостинг резервных копий — :plan',
+    'history_hosting_store' => 'Хостинг WooCommerce — :plan',
+    'history_berlin' => 'Берлин',
+    'history_washington' => 'Вашингтон',
+    'history_falkenstein' => 'Фалькенштайн',
+    'history_nuremberg' => 'Нюрнберг',
+    'history_moscow' => 'Москва',
+    'history_stockholm' => 'Стокгольм',
+    'history_vienna' => 'Вена',
+    'history_london' => 'Лондон',
+    'history_distributed' => 'Распределённая сеть',
+    'history_hourly_rate' => ':amount IRT/ч',
+    'history_hourly_rate_plain' => ':amount IRT в час',
+    'history_cancel_refund' => 'Клиент отменил недоставленный заказ — :amount возвращено на баланс кошелька',
+    'history_delete_reason' => 'Услуга удалена по запросу клиента (одноразовый код подтверждён) — причина: :why',
+    'history_hourly_order' => 'Заказан почасовой сервер «:label» — :plan · :loc · :rate (оплата из кошелька)',
+    'history_hourly_order_english' => 'Заказан почасовой сервер «:label» — :plan · :loc · :rate (оплата из кошелька)',
+    'history_package_old' => 'Оформлен онлайн-заказ пакета «:name» (:domain) — :tail',
+    'history_package_short' => 'Оформлен онлайн-заказ пакета «:name»',
+    'history_ready' => 'Ваша услуга «:name» готова и доступна в панели.',
+];

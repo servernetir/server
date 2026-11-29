@@ -1,0 +1,51 @@
+<?php
+
+// Historical system messages. Variables retain the original identifiers and amounts.
+return [
+    'history_iran_vps' => 'خادم افتراضي في إيران — :cores vCPU، وذاكرة RAM بسعة :ram GB',
+    'history_iran_cpu' => 'خادم افتراضي في إيران — :cores vCPU، وذاكرة RAM بسعة :ram GB، وعنوان IP :ip (دعم مميز)',
+    'history_sms_account' => 'حساب على منصة الرسائل النصية القصيرة',
+    'history_backup_milad' => 'استضافة النسخ الاحتياطية لمدة :months شهر (مركز بيانات برج ميلاد، إيران)',
+    'history_exit_test' => 'خادم خروج افتراضي في ألمانيا — اختبار',
+    'history_care' => 'دعم المظلة الزرقاء (Care)',
+    'history_chr_setup' => 'تثبيت CHR وتهيئته باستخدام خادم خروج',
+    'history_n8n_db' => 'خادم قاعدة بيانات n8n — الموقع: إيران',
+    'history_payroll' => 'لقسائم الرواتب والروبوتات وغيرها من المهام',
+    'history_iran_small' => 'خادم في إيران — ذاكرة RAM بسعة :ram GB، وعدد وحدات vCPU: :cores',
+    'history_n8n_de' => 'خادم n8n — 2 vCPU، وذاكرة RAM بسعة 2 GB، وعنوان IP ألماني',
+    'history_n8n_ir' => 'خادم n8n — 2 vCPU، وذاكرة RAM بسعة 4 GB، وعنوان IP إيراني',
+    'history_storage_box' => 'Storage Box في ألمانيا — :size TB (BX11)',
+    'history_location_domain' => 'موقع الخادم: :loc
+🌐 طُلب تسجيل النطاق :domain (يتولى الدعم تنفيذه).',
+    'history_server_specs' => 'المواصفات: :cores vCPU · ذاكرة RAM بسعة :ram GB · تخزين NVMe بسعة :disk GB · حركة مرور غير محدودة
+الموقع: :loc
+نظام التشغيل: :os
+اسم الخادم: :label',
+    'history_iran_spec' => 'خادم افتراضي في إيران (:spec)',
+    'history_backup_ir' => 'استضافة النسخ الاحتياطية في مركز بيانات بإيران — :size GB',
+    'history_hosting_wordpress' => 'استضافة WordPress — :plan',
+    'history_hosting_linux' => 'استضافة Linux — :plan',
+    'history_hosting_windows' => 'استضافة Windows — :plan',
+    'history_hosting_python' => 'استضافة Python — :plan',
+    'history_hosting_email' => 'استضافة البريد الإلكتروني — :plan',
+    'history_hosting_backup' => 'استضافة النسخ الاحتياطية — :plan',
+    'history_hosting_store' => 'استضافة WooCommerce — :plan',
+    'history_berlin' => 'برلين',
+    'history_washington' => 'واشنطن',
+    'history_falkenstein' => 'فالكنشتاين',
+    'history_nuremberg' => 'نورمبرغ',
+    'history_moscow' => 'موسكو',
+    'history_stockholm' => 'ستوكهولم',
+    'history_vienna' => 'فيينا',
+    'history_london' => 'لندن',
+    'history_distributed' => 'شبكة موزعة',
+    'history_hourly_rate' => ':amount IRT لكل ساعة',
+    'history_hourly_rate_plain' => ':amount IRT لكل ساعة',
+    'history_cancel_refund' => 'ألغى العميل الطلب الذي لم يُسلَّم — أُعيد مبلغ :amount إلى المحفظة',
+    'history_delete_reason' => 'حُذفت الخدمة بطلب العميل (تم تأكيد الرمز لمرة واحدة) — السبب: :why',
+    'history_hourly_order' => 'طُلب الخادم بالساعة «:label» — :plan · :loc · :rate (الدفع من المحفظة)',
+    'history_hourly_order_english' => 'طُلب الخادم بالساعة «:label» — :plan · :loc · :rate (الدفع من المحفظة)',
+    'history_package_old' => 'أُرسل طلب عبر الإنترنت للباقة «:name» (:domain) — :tail',
+    'history_package_short' => 'أُرسل طلب عبر الإنترنت للباقة «:name»',
+    'history_ready' => 'خدمتك «:name» جاهزة ومتاحة في لوحة التحكم.',
+];

@@ -1,0 +1,51 @@
+<?php
+
+// Historical system messages. Variables retain the original identifiers and amounts.
+return [
+    'history_iran_vps' => 'İran VPS — :cores vCPU, :ram GB RAM',
+    'history_iran_cpu' => 'İran VPS — :cores vCPU, :ram GB RAM, IP :ip (premium dəstək)',
+    'history_sms_account' => 'SMS platformasında hesab',
+    'history_backup_milad' => ':months aylıq ehtiyat nüsxə hostinqi (Milad qülləsindəki məlumat mərkəzi, İran)',
+    'history_exit_test' => 'Almaniyada çıxış VPS-i — sınaq',
+    'history_care' => '«Mavi Çətir» dəstəyi (Care)',
+    'history_chr_setup' => 'Çıxış serveri üzərindən CHR quraşdırılması və sazlanması',
+    'history_n8n_db' => 'n8n verilənlər bazası serveri — İran',
+    'history_payroll' => 'Əməkhaqqı vərəqələri, botlar və digər işlər üçün',
+    'history_iran_small' => 'İranda server — :ram GB RAM, :cores vCPU',
+    'history_n8n_de' => 'n8n serveri — 2 vCPU, 2 GB RAM, Almaniya IP ünvanı',
+    'history_n8n_ir' => 'n8n serveri — 2 vCPU, 4 GB RAM, İran IP ünvanı',
+    'history_storage_box' => 'Almaniyada Storage Box — :size TB (BX11)',
+    'history_location_domain' => 'Serverin yerləşdiyi yer: :loc
+🌐 :domain domeninin qeydiyyatı istənilib (dəstək xidməti həyata keçirir).',
+    'history_server_specs' => 'Göstəricilər: :cores vCPU · :ram GB RAM · :disk GB NVMe · limitsiz trafik
+Məkan: :loc
+Əməliyyat sistemi: :os
+Serverin adı: :label',
+    'history_iran_spec' => 'İranda VPS (:spec)',
+    'history_backup_ir' => 'İran məlumat mərkəzində ehtiyat nüsxə hostinqi — :size GB',
+    'history_hosting_wordpress' => 'WordPress hostinqi — :plan',
+    'history_hosting_linux' => 'Linux hostinqi — :plan',
+    'history_hosting_windows' => 'Windows hostinqi — :plan',
+    'history_hosting_python' => 'Python hostinqi — :plan',
+    'history_hosting_email' => 'E-poçt hostinqi — :plan',
+    'history_hosting_backup' => 'Ehtiyat nüsxə hostinqi — :plan',
+    'history_hosting_store' => 'WooCommerce hostinqi — :plan',
+    'history_berlin' => 'Berlin',
+    'history_washington' => 'Vaşinqton',
+    'history_falkenstein' => 'Falkenştayn',
+    'history_nuremberg' => 'Nürnberq',
+    'history_moscow' => 'Moskva',
+    'history_stockholm' => 'Stokholm',
+    'history_vienna' => 'Vyana',
+    'history_london' => 'London',
+    'history_distributed' => 'Paylanmış şəbəkə',
+    'history_hourly_rate' => 'Saatda :amount IRT',
+    'history_hourly_rate_plain' => 'Saatda :amount IRT',
+    'history_cancel_refund' => 'Müştəri təhvil verilməmiş sifarişi ləğv etdi — :amount pul kisəsinə qaytarıldı',
+    'history_delete_reason' => 'Xidmət müştərinin istəyi ilə silindi (birdəfəlik kod təsdiqləndi) — səbəb: :why',
+    'history_hourly_order' => '«:label» saatlıq serveri sifariş edildi — :plan · :loc · :rate (pul kisəsindən ödəniş)',
+    'history_hourly_order_english' => '«:label» saatlıq serveri sifariş edildi — :plan · :loc · :rate (pul kisəsindən ödəniş)',
+    'history_package_old' => '«:name» paketi (:domain) onlayn sifariş edildi — :tail',
+    'history_package_short' => '«:name» paketi onlayn sifariş edildi',
+    'history_ready' => '«:name» xidmətiniz hazırdır və paneldə əlçatandır.',
+];
