@@ -1793,51 +1793,235 @@ return [
     // ═══════════════════════ طراحی و CSS ═══════════════════════
 
     "color-converter" => [
+        'ru' => [
+            'intro' => 'Один и тот же цвет можно записать в HEX, RGB или HSL. Когда нужен более светлый или тёмный оттенок, удобнее всего HSL: достаточно изменить светлоту, а не подбирать новое значение HEX.',
+            'steps' => [
+                0 => 'Введите цвет в поддерживаемом формате HEX, RGB или HSL либо воспользуйтесь палитрой.',
+                1 => 'Значения в остальных форматах появятся сразу.',
+                2 => 'Проверьте для доступности контраст с белым и чёрным фоном.',
+                3 => 'Скопируйте нужный формат.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'К какому контрасту стоит стремиться?',
+                    'a' => 'Для уровня AA стандарта WCAG ориентируйтесь на 4.5:1 для обычного и 3:1 для крупного текста. Максимальный контраст чёрного и белого — 21:1.',
+                ],
+                1 => [
+                    'q' => 'Когда лучше использовать HSL?',
+                    'a' => 'При построении ряда оттенков или светлой и тёмной темы. В HSL достаточно изменить светлоту, не подбирая новое шестнадцатеричное значение на глаз.',
+                ],
+                2 => [
+                    'q' => 'Что означает восьмизначный HEX-код?',
+                    'a' => 'В CSS последние две цифры задают альфа-канал. Окончание 80 соответствует примерно половинной непрозрачности. Инструмент преобразует непрозрачные цвета и не учитывает альфа-канал при подсчёте контраста.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Eyni rəngi HEX, RGB və ya HSL ilə göstərmək olar. Açıq və ya tünd çalar lazım olduqda HSL daha rahatdır: HEX kodunu təxmin etmək əvəzinə bircə açıqlıq dəyərini dəyişirsiniz.',
+            'steps' => [
+                0 => 'Dəstəklənən HEX, RGB və ya HSL formatında rəng daxil edin, yaxud rəng seçicisindən istifadə edin.',
+                1 => 'Digər formatlardakı dəyərlər dərhal hesablanır.',
+                2 => 'Əlçatanlıq üçün ağ və qara fonla kontrast nisbətini yoxlayın.',
+                3 => 'Lazım olan formatı kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Hansı kontrast nisbətini hədəf seçmək lazımdır?',
+                    'a' => 'WCAG standartının AA səviyyəsi üçün adi mətndə ən azı 4.5:1, iri mətndə isə 3:1 nisbətini hədəfləyin. Qara və ağ ən yüksək kontrastı verir: 21:1.',
+                ],
+                1 => [
+                    'q' => 'HSL hansı hallarda daha uyğundur?',
+                    'a' => 'Rəng şkalası, açıq və tünd mövzular hazırlayanda. Açıq-tündlük dəyərini HSL-də dəyişmək HEX kodunu təxminən dəyişməkdən daha aydındır.',
+                ],
+                2 => [
+                    'q' => 'Səkkiz rəqəmli HEX kodu nədir?',
+                    'a' => 'CSS-də son iki rəqəm alfa kanalını göstərir. 80 sonluğu təxminən yarım qeyri-şəffaflıq deməkdir. Alət qeyri-şəffaf rəngləri çevirir və kontrast hesablamasında alfa kanalını nəzərə almır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Une même couleur peut s’écrire en HEX, RGB ou HSL. Pour créer une variante plus claire ou plus sombre, HSL est pratique : il suffit de modifier la luminosité au lieu de tâtonner avec le code hexadécimal.',
+            'steps' => [
+                0 => 'Saisissez une couleur dans un format pris en charge — HEX, RGB ou HSL — ou utilisez le sélecteur de couleur.',
+                1 => 'Les valeurs dans les autres formats sont calculées instantanément.',
+                2 => 'Pour vérifier l’accessibilité, examinez le rapport de contraste sur fond blanc et sur fond noir.',
+                3 => 'Copiez la valeur dans le format voulu.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quel rapport de contraste viser ?',
+                    'a' => 'Pour le niveau AA des WCAG, visez au moins 4.5:1 pour le texte courant et 3:1 pour le texte de grande taille. Le noir et le blanc offrent le contraste maximal, 21:1.',
+                ],
+                1 => [
+                    'q' => 'Dans quels cas utiliser HSL ?',
+                    'a' => 'Pour créer une gamme de nuances ou décliner un thème clair et sombre. Modifier la luminosité en HSL est plus prévisible qu’ajuster un code hexadécimal à tâtons.',
+                ],
+                2 => [
+                    'q' => 'Que signifie un code HEX à huit chiffres ?',
+                    'a' => 'En CSS, les deux derniers chiffres codent le canal alpha. Le suffixe 80 correspond à une opacité d’environ la moitié. L’outil convertit les couleurs opaques et ne tient pas compte du canal alpha dans le calcul du contraste.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يمكن تمثيل اللون نفسه بصيغ HEX أو RGB أو HSL. وتفيد صيغة HSL عند الحاجة إلى درجة أفتح أو أغمق: يكفي تعديل قيمة السطوع بدلًا من تخمين رمز HEX جديد.',
+            'steps' => [
+                0 => 'أدخل لونًا بإحدى الصيغ المدعومة HEX أو RGB أو HSL، أو استخدم منتقي الألوان.',
+                1 => 'تُحسب قيم اللون بالصيغ الأخرى فورًا.',
+                2 => 'تحقّق من نسبة التباين أمام الخلفيتين البيضاء والسوداء لمراعاة إمكانية الوصول.',
+                3 => 'انسخ القيمة بالصيغة التي تحتاجها.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما نسبة التباين التي ينبغي استهدافها؟',
+                    'a' => 'لتحقيق المستوى AA من WCAG، استهدف نسبة لا تقل عن 4.5:1 للنص العادي و3:1 للنص الكبير. وتبلغ أعلى نسبة تباين، بين الأسود والأبيض، 21:1.',
+                ],
+                1 => [
+                    'q' => 'متى يُفضّل استخدام صيغة HSL؟',
+                    'a' => 'عند بناء سلّم لوني أو تصميم نسختين فاتحة وداكنة. فتعديل الإضاءة في HSL يسهل توقّع نتيجته مقارنة بتغيير أرقام رمز HEX بالتخمين.',
+                ],
+                2 => [
+                    'q' => 'ماذا يعني رمز HEX المكوّن من ثماني خانات؟',
+                    'a' => 'في CSS تحدّد الخانتان الأخيرتان قناة ألفا. اللاحقة 80 تعني عتامة تقارب النصف. تحوّل الأداة الألوان المعتمة ولا تستخدم قناة ألفا في حساب التباين.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "یک رنگ را می‌توان به شکل هگز، RGB یا HSL نوشت و هر سه دقیقاً همان رنگ‌اند. مزیت HSL این است که برای ساختن حالت روشن‌تر یا تیره‌تر یک رنگ فقط کافی است عدد سوم را تغییر دهید — کاری که با هگز عملاً حدس زدن است.",
             "steps" => [
-                "رنگ را در هر قالبی وارد کنید یا از انتخابگر رنگ استفاده کنید.",
+                'یک رنگ با قالب پشتیبانی‌شدهٔ HEX، ‏RGB یا HSL وارد کنید یا از انتخابگر رنگ استفاده کنید.',
                 "سه قالب دیگر بلافاصله محاسبه می‌شوند.",
                 "نسبت کنتراست با سفید و مشکی را برای بررسی دسترس‌پذیری ببینید.",
                 "قالب مورد نیاز خود را کپی کنید.",
             ],
             "faq" => [
-                ["q" => "نسبت کنتراست چقدر باید باشد؟", "a" => "استاندارد WCAG برای متن معمولی حداقل ۴٫۵ به ۱ و برای متن درشت ۳ به ۱ را لازم می‌داند. سفید روی مشکی بیشترین مقدار ممکن یعنی ۲۱ به ۱ است."],
+                ["q" => "نسبت کنتراست چقدر باید باشد؟", "a" => 'برای سطح AA استاندارد WCAG، نسبت دست‌کم 4.5:1 برای متن معمولی و 3:1 برای متن درشت را در نظر بگیرید. سیاه و سفید بیشترین نسبت کنتراست، یعنی 21:1، را دارند.'],
                 ["q" => "چه وقت از HSL استفاده کنم؟", "a" => "وقتی می‌خواهید طیفی از یک رنگ بسازید یا تم روشن و تیره طراحی کنید. تغییر روشنایی در HSL قابل‌پیش‌بینی است، بر خلاف دستکاری هگز."],
-                ["q" => "هگز هشت‌رقمی چیست؟", "a" => "دو رقم آخر شفافیت را نشان می‌دهند. مثلاً پسوند 80 یعنی حدود پنجاه درصد شفاف."],
+                ["q" => "هگز هشت‌رقمی چیست؟", "a" => 'در CSS دو رقم پایانی کانال آلفا را مشخص می‌کنند. پسوند 80 یعنی حدود نصف کدری. این ابزار رنگ‌های مات را تبدیل می‌کند و آلفا را در محاسبهٔ کنتراست لحاظ نمی‌کند.'],
             ],
         ],
         "en" => [
             "intro" => "The same colour can be written as hex, RGB or HSL and all three are identical. HSL earns its keep when you need a lighter or darker variant: you change one number, whereas with hex you are essentially guessing.",
             "steps" => [
-                "Enter a colour in any format or use the colour picker.",
+                'Enter a supported HEX, RGB or HSL colour, or use the colour picker.',
                 "The other formats are computed instantly.",
                 "Check the contrast ratio against white and black for accessibility.",
                 "Copy whichever format you need.",
             ],
             "faq" => [
-                ["q" => "What contrast ratio should I aim for?", "a" => "WCAG requires at least 4.5:1 for body text and 3:1 for large text. White on black is the maximum possible at 21:1."],
+                ["q" => "What contrast ratio should I aim for?", "a" => 'For WCAG Level AA, aim for at least 4.5:1 for normal text and 3:1 for large text. Black and white give the highest contrast, 21:1.'],
                 ["q" => "When should I use HSL?", "a" => "When building a colour scale or light and dark themes. Adjusting lightness in HSL is predictable, unlike nudging hex values."],
-                ["q" => "What is an eight-digit hex code?", "a" => "The last two digits carry alpha transparency. A suffix of 80, for example, is roughly fifty percent transparent."],
+                ["q" => "What is an eight-digit hex code?", "a" => 'In CSS, the last two digits encode alpha. A suffix of 80 is about half opacity. This tool converts opaque colours and does not apply alpha to the contrast calculation.'],
             ],
         ],
         "tr" => [
             "intro" => "Aynı renk hex, RGB veya HSL olarak yazılabilir ve üçü de aynıdır. HSL bir rengin açık ya da koyu varyantını üretirken değerini kanıtlar: tek bir sayıyı değiştirirsiniz, oysa hex ile aslında tahmin yürütüyorsunuzdur.",
             "steps" => [
-                "Rengi herhangi bir biçimde girin veya renk seçiciyi kullanın.",
+                'Desteklenen HEX, RGB veya HSL biçiminde bir renk girin ya da renk seçiciyi kullanın.',
                 "Diğer biçimler anında hesaplanır.",
                 "Erişilebilirlik için beyaz ve siyaha karşı kontrast oranını kontrol edin.",
                 "İhtiyacınız olan biçimi kopyalayın.",
             ],
             "faq" => [
-                ["q" => "Hangi kontrast oranını hedeflemeliyim?", "a" => "WCAG gövde metni için en az 4.5:1, büyük metin için 3:1 ister. Siyah üzerine beyaz 21:1 ile mümkün olan azami değerdir."],
+                ["q" => "Hangi kontrast oranını hedeflemeliyim?", "a" => 'WCAG AA düzeyinde normal metin için en az 4.5:1, büyük metin için 3:1 oranını hedefleyin. Siyah ile beyaz, 21:1 ile en yüksek kontrastı verir.'],
                 ["q" => "HSL'yi ne zaman kullanmalıyım?", "a" => "Bir renk skalası veya açık ve koyu tema kurarken. HSL'de açıklık ayarlamak öngörülebilirdir, hex değerlerini kurcalamak değil."],
-                ["q" => "Sekiz haneli hex kodu nedir?", "a" => "Son iki hane alfa saydamlığını taşır. Örneğin 80 son eki yaklaşık yüzde elli saydam demektir."],
+                ["q" => "Sekiz haneli hex kodu nedir?", "a" => 'CSS\'te son iki basamak alfa kanalını belirtir. 80 son eki yaklaşık yarı opaklık demektir. Bu araç opak renkleri dönüştürür ve kontrastı hesaplarken alfa kanalını kullanmaz.'],
             ],
         ],
     ],
 
     "gradient-generator" => [
+        'ru' => [
+            'intro' => 'CSS-градиент рисуется без отдельного файла: он не требует дополнительного сетевого запроса и не размывается при увеличении. Инструмент показывает результат на лету и выдаёт код для таблицы стилей.',
+            'steps' => [
+                0 => 'Выберите начальный и конечный цвета. При необходимости включите третий цвет.',
+                1 => 'Выберите линейный или радиальный градиент. Для линейного задайте угол.',
+                2 => 'Следите за предварительным просмотром или попробуйте случайные сочетания с помощью кнопки.',
+                3 => 'Скопируйте полученный CSS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Линейный или радиальный?',
+                    'a' => 'Линейные градиенты обычно используют для фона секций и кнопок. Радиальные подходят, когда свет словно расходится из центра, например для свечения за главным элементом страницы.',
+                ],
+                1 => [
+                    'q' => 'Почему середина градиента кажется серой и тусклой?',
+                    'a' => 'При переходе между далеко расположенными оттенками промежуточный цвет иногда оказывается серым. Выберите более близкие оттенки или добавьте промежуточный цвет.',
+                ],
+                2 => [
+                    'q' => 'Какие браузеры это поддерживают?',
+                    'a' => 'Современные браузеры обычно поддерживают линейные и радиальные CSS-градиенты без префиксов. Если целевой среде нужен запасной вариант, сначала задайте однотонный фон.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'CSS qradiyenti şəkil faylı olmadan çəkilir: əlavə şəbəkə sorğusu göndərilmir və böyüdüləndə bulanıqlaşmır. Alət canlı önizləmə və üslub faylına köçürə biləcəyiniz kod verir.',
+            'steps' => [
+                0 => 'Başlanğıc və son rəngləri seçin. Lazımdırsa, üçüncü rəng dayanacağını aktiv edin.',
+                1 => 'Xətti və ya radial qradiyent seçin. Xətti qradiyent üçün bucağı tənzimləyin.',
+                2 => 'Canlı önizləməyə baxın və ya təsadüfi düyməsi ilə yeni rəng birləşmələri sınayın.',
+                3 => 'Yaradılmış CSS kodunu kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Xətti, yoxsa radial?',
+                    'a' => 'Xətti qradiyent bölmə fonları və düymələr üçün çox işlənir. İşıq bir nöqtədən yayılmalıdırsa, məsələn səhifənin əsas elementi arxasında parıltı yaratmaq üçün, radial qradiyent daha uyğundur.',
+                ],
+                1 => [
+                    'q' => 'Qradiyentin ortası niyə boz və solğun görünür?',
+                    'a' => 'Rəng dairəsində bir-birindən uzaq çalarlar arasındakı keçid bozdan keçə bilər. Daha yaxın çalarlar seçin və ya aralıq rəng əlavə edin.',
+                ],
+                2 => [
+                    'q' => 'Brauzerlər bunu nə dərəcədə dəstəkləyir?',
+                    'a' => 'Müasir brauzerlər prefikssiz xətti və radial CSS qradiyentlərini geniş dəstəkləyir. Hədəf mühitdə ehtiyat görünüş lazımdırsa, əvvəlcə düz fon rəngi təyin edin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un dégradé CSS s’affiche sans fichier image : il ne déclenche pas de requête réseau supplémentaire et reste net lors d’un agrandissement. Cet outil fournit un aperçu en direct et du code à coller dans votre feuille de style.',
+            'steps' => [
+                0 => 'Choisissez les couleurs de départ et d’arrivée, puis activez le troisième point de couleur si nécessaire.',
+                1 => 'Choisissez un dégradé linéaire ou radial. Pour le premier, réglez aussi l’angle.',
+                2 => 'Observez l’aperçu en direct ou utilisez le bouton aléatoire pour essayer d’autres associations.',
+                3 => 'Copiez le CSS généré.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Linéaire ou radial ?',
+                    'a' => 'Le linéaire convient aux fonds de section et aux boutons. Le radial rend bien une lumière qui part d’un point, comme un halo derrière l’élément principal d’une page.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi le milieu de mon dégradé devient-il gris et terne ?',
+                    'a' => 'La transition entre des teintes très éloignées sur le cercle chromatique peut passer par le gris. Rapprochez les teintes ou ajoutez une couleur intermédiaire.',
+                ],
+                2 => [
+                    'q' => 'Les navigateurs prennent-ils ces dégradés en charge ?',
+                    'a' => 'Les navigateurs modernes prennent largement en charge les dégradés CSS linéaires et radiaux sans préfixe. Si l’environnement visé exige une solution de repli, définissez d’abord une couleur de fond unie.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يُعرض تدرّج CSS دون ملف صورة، فلا يتطلّب طلبًا إضافيًا إلى الشبكة ولا يفقد وضوحه عند تكبيره. توفّر الأداة معاينة مباشرة وشيفرة جاهزة للصقها في ورقة الأنماط.',
+            'steps' => [
+                0 => 'اختر لوني البداية والنهاية، وفعّل نقطة اللون الثالثة عند الحاجة.',
+                1 => 'حدّد نوع التدرّج، خطيًا أو شعاعيًا، واضبط الزاوية إذا اخترت التدرّج الخطي.',
+                2 => 'تابع المعاينة المباشرة، أو اضغط زر الاختيار العشوائي لتجربة توليفات جديدة.',
+                3 => 'انسخ شيفرة CSS الناتجة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'أيهما أختار، الخطي أم الشعاعي؟',
+                    'a' => 'يشيع استخدام الخطي في خلفيات الأقسام والأزرار. أما الشعاعي فيناسب الإضاءة المنبعثة من نقطة، مثل هالة خلف العنصر الرئيسي في الصفحة.',
+                ],
+                1 => [
+                    'q' => 'لماذا يبدو وسط التدرّج رماديًا وباهتًا؟',
+                    'a' => 'قد تمرّ الألوان المتباعدة على عجلة الألوان بالرمادي أثناء الانتقال بينها. جرّب درجات أقرب أو أضف لونًا في المنتصف.',
+                ],
+                2 => [
+                    'q' => 'ما مدى دعم المتصفّحات للتدرّجات؟',
+                    'a' => 'تدعم المتصفّحات الحديثة تدرّجات CSS الخطية والشعاعية على نطاق واسع دون بادئات. عيّن لون خلفية موحّدًا أولًا إذا كانت البيئة المستهدفة تحتاج إلى بديل.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "گرادیان CSS بدون هیچ تصویری اجرا می‌شود، یعنی نه درخواست شبکه‌ای اضافه می‌کند نه با بزرگ‌نمایی کیفیتش افت می‌کند. این ابزار پیش‌نمایش زنده می‌دهد و کد آماده‌ی چسباندن در شیوه‌نامه‌ی شما تولید می‌کند.",
             "steps" => [
@@ -1849,7 +2033,7 @@ return [
             "faq" => [
                 ["q" => "گرادیان خطی بهتر است یا شعاعی؟", "a" => "خطی برای پس‌زمینه‌ی بخش‌ها و دکمه‌ها متداول‌تر است. شعاعی وقتی خوب است که بخواهید نور از یک نقطه بتابد، مثل هاله‌ی پشت یک عنصر شاخص."],
                 ["q" => "چرا گرادیان من وسطش خاکستری و کدر می‌شود؟", "a" => "این اتفاق وقتی می‌افتد که دو رنگ روی چرخه‌ی رنگی از هم دور باشند و مسیر میانی از خاکستری بگذرد. رنگ‌های نزدیک‌تر یا افزودن یک رنگ میانی مشکل را حل می‌کند."],
-                ["q" => "پشتیبانی مرورگرها چطور است؟", "a" => "گرادیان‌های CSS در همه‌ی مرورگرهای امروزی بدون پیشوند کار می‌کنند و نیازی به کد جایگزین ندارید."],
+                ["q" => "پشتیبانی مرورگرها چطور است؟", "a" => 'گرادیان‌های خطی و شعاعی CSS بدون پیشوند در مرورگرهای مدرن به‌خوبی پشتیبانی می‌شوند. اگر محیط هدف به حالت جایگزین نیاز دارد، ابتدا یک رنگ پس‌زمینهٔ یکدست تعیین کنید.'],
             ],
         ],
         "en" => [
@@ -1863,7 +2047,7 @@ return [
             "faq" => [
                 ["q" => "Linear or radial?", "a" => "Linear is the common choice for section backgrounds and buttons. Radial suits cases where light should emanate from a point, such as a glow behind a hero element."],
                 ["q" => "Why does my gradient go grey and muddy in the middle?", "a" => "That happens when the two colours sit far apart on the colour wheel and the path between them passes through grey. Closer hues, or adding a midpoint colour, fixes it."],
-                ["q" => "What is browser support like?", "a" => "CSS gradients work unprefixed in every current browser; no fallback code is needed."],
+                ["q" => "What is browser support like?", "a" => 'Unprefixed linear and radial CSS gradients are widely supported in modern browsers. Set a solid background colour first if your target environment requires a fallback.'],
             ],
         ],
         "tr" => [
@@ -1877,14 +2061,106 @@ return [
             "faq" => [
                 ["q" => "Doğrusal mı dairesel mi?", "a" => "Bölüm arka planları ve düğmeler için yaygın seçim doğrusaldır. Dairesel, ışığın bir noktadan yayılması gereken durumlara uyar, örneğin öne çıkan bir öğenin arkasındaki parlama."],
                 ["q" => "Gradyanım ortada neden grileşip donuklaşıyor?", "a" => "İki renk renk çemberinde birbirinden uzaksa ve aradaki yol griden geçiyorsa olur. Daha yakın tonlar veya bir ara renk eklemek sorunu çözer."],
-                ["q" => "Tarayıcı desteği nasıl?", "a" => "CSS gradyanları güncel tüm tarayıcılarda öneksiz çalışır; yedek koda gerek yoktur."],
+                ["q" => "Tarayıcı desteği nasıl?", "a" => 'Öneksiz doğrusal ve radyal CSS gradyanları modern tarayıcılarda yaygın olarak desteklenir. Hedef ortamda yedek görünüm gerekiyorsa önce düz bir arka plan rengi tanımlayın.'],
             ],
         ],
     ],
 
     "box-shadow" => [
+        'ru' => [
+            'intro' => 'Мягкая тень придаёт элементу объём. Здесь можно предварительно просмотреть одну тень, а если нужно несколько слоёв, перечислите полученные значения через запятую в таблице стилей.',
+            'steps' => [
+                0 => 'Укажите горизонтальное и вертикальное смещение. Если свет падает сверху, обычно хватает смещения по вертикали.',
+                1 => 'Настройте размытие и размер тени, пока она не станет достаточно мягкой.',
+                2 => 'Выберите цвет и непрозрачность. Более прозрачная тень обычно выглядит естественнее.',
+                3 => 'Скопируйте CSS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Как сделать тень естественной?',
+                    'a' => 'Уменьшите непрозрачность примерно до десяти–двадцати процентов и задайте заметное размытие. Совсем непрозрачная чёрная тень обычно смотрится искусственно.',
+                ],
+                1 => [
+                    'q' => 'Для чего нужна внутренняя тень?',
+                    'a' => 'Она имитирует углубление, например для поля ввода или нажатой кнопки. Элемент кажется утопленным, а не приподнятым над страницей.',
+                ],
+                2 => [
+                    'q' => 'Влияют ли тени на производительность?',
+                    'a' => 'Несколько теней обычно не проблема. Но очень большое размытие у множества анимированных элементов может снизить частоту кадров на слабых устройствах.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Yumşaq kölgə dərinlik hissi yarada bilər. Alət bir kölgənin önizləməsini göstərir; bir neçə kölgəni üst-üstə vermək üçün yaradılan dəyərləri üslub faylında vergüllə ayırın.',
+            'steps' => [
+                0 => 'Üfüqi və şaquli sürüşməni təyin edin. İşıq yuxarıdan düşürsə, adətən yalnız şaquli dəyər kifayətdir.',
+                1 => 'Kölgə istədiyiniz qədər yumşaq görünənədək bulanıqlığı və yayılmanı tənzimləyin.',
+                2 => 'Kölgənin rəngini və qeyri-şəffaflığını seçin. Daha şəffaf kölgə çox vaxt daha təbii görünür.',
+                3 => 'CSS kodunu kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Kölgəni necə təbii göstərmək olar?',
+                    'a' => 'Qeyri-şəffaflığı təxminən on–iyirmi faiz səviyyəsində saxlayın və kifayət qədər bulanıqlıq verin. Tam qeyri-şəffaf qara kölgə çox vaxt süni görünür.',
+                ],
+                1 => [
+                    'q' => 'Daxili kölgə nə üçündür?',
+                    'a' => 'Daxilə çökmə hissi yaradır, məsələn giriş sahəsində və ya basılmış düymədə. Element yuxarı qalxmış deyil, səhifənin içinə yerləşmiş kimi görünür.',
+                ],
+                2 => [
+                    'q' => 'Kölgələr performansa təsir edirmi?',
+                    'a' => 'Bir neçə kölgə problem yaratmır. Lakin çoxsaylı animasiyalı elementlərdə böyük bulanıqlıq radiusu zəif cihazlarda kadr tezliyini azalda bilər.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Une ombre douce donne une impression de profondeur. L’outil affiche l’aperçu d’une seule ombre. Pour en superposer plusieurs, séparez les valeurs générées par des virgules dans votre feuille de style.',
+            'steps' => [
+                0 => 'Réglez les décalages horizontal et vertical. Pour une lumière venant du dessus, un décalage vertical suffit généralement.',
+                1 => 'Modifiez le flou et l’étalement jusqu’à obtenir une ombre assez douce.',
+                2 => 'Choisissez la couleur et l’opacité. Une ombre plus transparente paraît souvent plus naturelle.',
+                3 => 'Copiez le CSS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Comment donner à une ombre un aspect naturel ?',
+                    'a' => 'Gardez une faible opacité, d’environ dix à vingt pour cent, et un flou assez prononcé. Une ombre noire totalement opaque paraît presque toujours artificielle.',
+                ],
+                1 => [
+                    'q' => 'À quoi sert une ombre interne ?',
+                    'a' => 'Elle donne un effet de creux, par exemple à un champ de saisie ou à un bouton enfoncé. L’élément paraît rentrer dans la page au lieu de se détacher en relief.',
+                ],
+                2 => [
+                    'q' => 'Les ombres ont-elles un impact sur les performances ?',
+                    'a' => 'Quelques ombres ne posent généralement pas de problème. Des rayons de flou très grands sur des dizaines d’éléments animés peuvent toutefois faire chuter la fréquence d’images sur les appareils modestes.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يمنح الظل الناعم العنصر إحساسًا بالعمق. تعرض الأداة معاينة ظل واحد؛ ولتراكب عدة ظلال، افصل القيم الناتجة بفواصل في ورقة الأنماط.',
+            'steps' => [
+                0 => 'اضبط الإزاحتين الأفقية والرأسية. غالبًا تكفي الإزاحة الرأسية لأن الإضاءة تأتي من الأعلى.',
+                1 => 'اضبط التمويه والانتشار إلى أن تحصل على النعومة المطلوبة.',
+                2 => 'اختر لون الظل ودرجة عتامته؛ فالعتامة الأقل تبدو عادةً أكثر طبيعية.',
+                3 => 'انسخ شيفرة CSS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'كيف أجعل الظل يبدو طبيعيًا؟',
+                    'a' => 'اجعل العتامة منخفضة، نحو عشرة إلى عشرين في المئة، وزد التمويه. فالظل الأسود المعتم تمامًا يبدو مصطنعًا في الغالب.',
+                ],
+                1 => [
+                    'q' => 'فيمَ يفيد الظل الداخلي؟',
+                    'a' => 'تعطي إحساسًا بانخفاض العنصر، كما في حقل إدخال أو زر مضغوط. فيبدو العنصر غائرًا داخل الصفحة بدلًا من أن يكون بارزًا فوقها.',
+                ],
+                2 => [
+                    'q' => 'هل تؤثّر الظلال في الأداء؟',
+                    'a' => 'لا تشكّل بضعة ظلال مشكلة عادةً. لكن نطاقات التمويه الكبيرة جدًا على عشرات العناصر المتحرّكة قد تخفّض معدّل الإطارات على الأجهزة الأضعف.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "سایه چیزی است که به عناصر رابط کاربری حس ارتفاع می‌دهد. رازِ سایه‌های حرفه‌ای این است که به جای یک سایه‌ی تیره و بزرگ، دو یا سه سایه‌ی نرم و کم‌رنگ روی هم گذاشته می‌شوند — دقیقاً کاری که نور واقعی می‌کند.",
+            "intro" => 'سایهٔ ملایم به عنصر عمق می‌دهد. این ابزار پیش‌نمایش یک سایه را نشان می‌دهد؛ برای لایه‌بندی چند سایه، مقدارهای تولیدشده را با ویرگول در شیوه‌نامه کنار هم قرار دهید.',
             "steps" => [
                 "جابه‌جایی افقی و عمودی را تنظیم کنید؛ معمولاً فقط عمودی مقدار می‌گیرد چون نور از بالا می‌تابد.",
                 "میزان محو‌شدگی و گسترش را تغییر دهید تا نرمی دلخواه به دست آید.",
@@ -1898,7 +2174,7 @@ return [
             ],
         ],
         "en" => [
-            "intro" => "Shadows are what give interface elements a sense of elevation. The trick behind professional-looking shadows is layering two or three soft, low-opacity shadows rather than one big dark one — which is what real light actually does.",
+            "intro" => 'A soft shadow can suggest depth. This tool previews one shadow; if you want to layer several, combine the generated values with commas in your stylesheet.',
             "steps" => [
                 "Set the horizontal and vertical offset; usually only vertical gets a value, since light comes from above.",
                 "Adjust blur and spread until the softness looks right.",
@@ -1912,7 +2188,7 @@ return [
             ],
         ],
         "tr" => [
-            "intro" => "Gölgeler arayüz öğelerine yükseklik hissi veren şeydir. Profesyonel görünen gölgelerin sırrı, tek bir büyük koyu gölge yerine iki üç yumuşak ve düşük opaklıkta gölgeyi katmanlamaktır — gerçek ışığın yaptığı da tam budur.",
+            "intro" => 'Yumuşak bir gölge derinlik hissi verir. Bu araç tek gölgenin önizlemesini gösterir; birkaç gölgeyi katmanlamak için üretilen değerleri stil dosyanızda virgülle ayırın.',
             "steps" => [
                 "Yatay ve dikey kaymayı ayarlayın; ışık yukarıdan geldiği için genelde yalnızca dikey değer alır.",
                 "Yumuşaklık doğru görünene kadar bulanıklık ve yayılmayı ayarlayın.",
@@ -1930,8 +2206,100 @@ return [
     // ═══════════════════════ تبدیل و محاسبه ═══════════════════════
 
     "jalali-converter" => [
+        'ru' => [
+            'intro' => 'Иранский солнечный календарь привязан к весеннему равноденствию. Инструмент преобразует календарные даты и показывает день недели по алгоритму с таблицей високосных лет.',
+            'steps' => [
+                0 => 'Введите дату по иранскому или григорианскому календарю в нужном поле.',
+                1 => 'Другая дата появится автоматически по мере ввода.',
+                2 => 'День недели указан под результатом.',
+                3 => 'Нажмите «Сегодня», чтобы снова увидеть текущую дату.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему некоторые конвертеры расходятся на один день?',
+                    'a' => 'Обычно причина в обработке високосных лет или часовых поясов. Конвертер, использующий UTC, может показать соседнюю дату человеку, у которого местное время опережает его на три с половиной часа.',
+                ],
+                1 => [
+                    'q' => 'Как определяют високосные годы в иранском календаре?',
+                    'a' => 'Алгоритм сверяется с таблицей, которая учитывает изменения 33-летнего цикла. Если использовать один и тот же цикл для всех веков, результат может отличаться.',
+                ],
+                2 => [
+                    'q' => 'Какой диапазон дат поддерживается?',
+                    'a' => 'Ориентируйтесь на диапазоны лет, указанные в полях ввода. Результат зависит от модели календаря, принятой в инструменте. Необычные официальные даты сверяйте с авторитетным календарём.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'İranın Hicri-şəmsi təqvimi yaz gecə-gündüz bərabərliyinə əsaslanır. Alət uzun illər cədvəlinə əsaslanan alqoritmlə təqvim tarixlərini çevirir və həftənin gününü göstərir.',
+            'steps' => [
+                0 => 'İran və ya Qriqorian təqviminə aid tarixi uyğun sahəyə daxil edin.',
+                1 => 'Digər təqvimdəki tarix yazdıqca avtomatik göstərilir.',
+                2 => 'Həftənin günü nəticənin altında göstərilir.',
+                3 => 'Cari tarixə qayıtmaq üçün «Bu gün» düyməsini basın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Niyə bəzi çeviricilərin nəticələri bir gün fərqlənir?',
+                    'a' => 'Əsas səbəb uzun illərin səhv hesablanması və ya saat qurşağının nəzərə alınmamasıdır. UTC ilə işləyən çevirici yerli vaxtı üç saat yarım irəlidə olan istifadəçiyə bir gün fərqli tarix göstərə bilər.',
+                ],
+                1 => [
+                    'q' => 'İran təqvimində uzun illər necə müəyyən edilir?',
+                    'a' => 'Tətbiq 33 illik dövrün dəyişmələrini nəzərə almaq üçün istinad cədvəlindən istifadə edir. Bütün əsrlərə bir sabit dövr tətbiq edilsə, nəticə fərqlənə bilər.',
+                ],
+                2 => [
+                    'q' => 'Hansı tarix aralığı dəstəklənir?',
+                    'a' => 'Tarix sahələrində göstərilən il aralıqlarından istifadə edin. Nəticə alətin təqvim modelinə əsaslanır. Gündəlik istifadə xaricindəki rəsmi tarixləri etibarlı təqvimlə yoxlayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Le calendrier solaire iranien est fondé sur l’équinoxe de mars. Cet outil convertit les dates civiles et indique le jour de la semaine à l’aide d’un algorithme fondé sur une table des années bissextiles.',
+            'steps' => [
+                0 => 'Saisissez une date du calendrier iranien ou grégorien dans le champ correspondant.',
+                1 => 'La date équivalente s’affiche automatiquement dans l’autre calendrier.',
+                2 => 'Le jour de la semaine apparaît sous le résultat.',
+                3 => 'Cliquez sur « Aujourd’hui » pour revenir à la date actuelle.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi certains convertisseurs diffèrent-ils d’un jour ?',
+                    'a' => 'L’écart vient souvent d’une mauvaise gestion des années bissextiles ou du fuseau horaire. Un convertisseur qui se base sur UTC peut afficher le jour voisin si votre heure locale est en avance de trois heures et demie.',
+                ],
+                1 => [
+                    'q' => 'Comment détermine-t-on les années bissextiles du calendrier iranien ?',
+                    'a' => 'L’algorithme s’appuie sur une table de référence pour tenir compte des changements du cycle de 33 ans. Appliquer un cycle fixe à tous les siècles peut donner un résultat différent.',
+                ],
+                2 => [
+                    'q' => 'Quelle plage de dates est prise en charge ?',
+                    'a' => 'Utilisez les plages d’années indiquées dans les champs de date. Le résultat suit le modèle de calendrier de l’outil ; pour une date officielle hors des usages courants, vérifiez-la dans un calendrier de référence.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يرتبط التقويم الإيراني الهجري الشمسي بالاعتدال الربيعي. تحوّل الأداة التواريخ المدنية وتعرض يوم الأسبوع بخوارزمية تعتمد على جدول السنوات الكبيسة.',
+            'steps' => [
+                0 => 'أدخل تاريخًا هجريًا شمسيًا أو ميلاديًا في الحقل المخصّص له.',
+                1 => 'يظهر التاريخ المكافئ في التقويم الآخر تلقائيًا أثناء الإدخال.',
+                2 => 'يظهر يوم الأسبوع أسفل النتيجة.',
+                3 => 'اضغط «اليوم» للرجوع إلى التاريخ الحالي.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا تختلف نتائج بعض المحوّلات بيوم واحد؟',
+                    'a' => 'غالبًا يكون السبب خطأ في احتساب السنوات الكبيسة أو تجاهل المنطقة الزمنية. فقد يعطي محوّل يعتمد UTC تاريخًا بفارق يوم لمن يسبقه توقيته المحلي بثلاث ساعات ونصف.',
+                ],
+                1 => [
+                    'q' => 'كيف تُحدَّد السنوات الكبيسة في التقويم الإيراني؟',
+                    'a' => 'يعتمد التطبيق على جدول مرجعي يراعي التغيّرات في دورة الـ33 عامًا. وقد يعطي تطبيق دورة ثابتة على جميع القرون نتيجة مختلفة.',
+                ],
+                2 => [
+                    'q' => 'ما نطاق التواريخ المدعوم؟',
+                    'a' => 'التزم بنطاقات السنوات المحدّدة في حقول التاريخ. تتّبع النتيجة النموذج التقويمي للأداة، فراجع تقويمًا معتمدًا للتواريخ الرسمية خارج الاستخدام المعتاد.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "تقویم هجری شمسی بر پایه‌ی رصد اعتدال بهاری بنا شده، نه یک فرمول ساده؛ به همین دلیل بسیاری از کتابخانه‌های تبدیل تاریخ در سال‌های کبیسه اشتباه می‌کنند. این مبدل از الگوریتم مرجع با جدول کامل چرخه‌های کبیسه استفاده می‌کند و روز هفته را هم درست محاسبه می‌کند.",
+            "intro" => 'تقویم هجری خورشیدی بر اعتدال بهاری استوار است. این ابزار با الگوریتمی مبتنی بر جدول سال‌های کبیسه، تاریخ تقویمی را تبدیل می‌کند و روز هفته را نشان می‌دهد.',
             "steps" => [
                 "تاریخ شمسی یا میلادی را در کادر مربوطه وارد کنید.",
                 "تبدیل در همان لحظه در جهت مقابل انجام می‌شود.",
@@ -1940,12 +2308,12 @@ return [
             ],
             "faq" => [
                 ["q" => "چرا بعضی مبدل‌ها یک روز اختلاف دارند؟", "a" => "معمولاً به دو دلیل: محاسبه‌ی نادرست سال کبیسه، یا نادیده گرفتن منطقه‌ی زمانی. تبدیلی که تاریخ را با ساعت جهانی حساب کند، برای کاربر ایرانی که سه ساعت و نیم جلوتر است می‌تواند یک روز جابه‌جا شود."],
-                ["q" => "سال کبیسه در تقویم شمسی چطور تعیین می‌شود؟", "a" => "بر اساس چرخه‌های نامنظم ۳۳ ساله که در یک جدول مرجع تعریف شده‌اند، نه قاعده‌ی ساده‌ی بخش‌پذیری بر چهار که در تقویم میلادی هست. برای همین محاسبه‌ی دستی‌اش خطاخیز است."],
-                ["q" => "بازه‌ی پشتیبانی‌شده چقدر است؟", "a" => "جدول مرجع محدوده‌ی بسیار وسیعی را پوشش می‌دهد و برای همه‌ی تاریخ‌های کاربردی، از اسناد تاریخی تا برنامه‌ریزی آینده، دقیق است."],
+                ["q" => "سال کبیسه در تقویم شمسی چطور تعیین می‌شود؟", "a" => 'پیاده‌سازی ابزار برای در نظر گرفتن تغییرات چرخهٔ 33 ساله از جدول مرجع استفاده می‌کند. تعمیم یک چرخهٔ ثابت به تمام سده‌ها ممکن است نتیجهٔ متفاوتی بدهد.'],
+                ["q" => "بازه‌ی پشتیبانی‌شده چقدر است؟", "a" => 'از بازهٔ سال‌هایی استفاده کنید که روی فیلدهای تاریخ مشخص شده است. نتیجه تابع مدل تقویمی این ابزار است؛ تاریخ‌های رسمی خارج از کاربرد معمول را با تقویم معتبر تطبیق دهید.'],
             ],
         ],
         "en" => [
-            "intro" => "The Persian solar calendar is anchored to astronomical observation of the vernal equinox rather than a simple formula, which is why many date libraries get its leap years wrong. This converter uses the reference algorithm with the full leap-cycle table and computes the weekday correctly too.",
+            "intro" => 'The Persian Solar Hijri calendar is anchored to the March equinox. This tool uses a tabulated leap-year algorithm to convert civil dates and display the weekday.',
             "steps" => [
                 "Enter either a Persian or a Gregorian date in the matching field.",
                 "Conversion happens live in the opposite direction.",
@@ -1954,12 +2322,12 @@ return [
             ],
             "faq" => [
                 ["q" => "Why do some converters differ by a day?", "a" => "Usually two reasons: incorrect leap year handling, or ignoring time zones. A converter that works in UTC can land a day off for a user who is three and a half hours ahead."],
-                ["q" => "How are Persian leap years determined?", "a" => "By irregular 33-year cycles defined in a reference table, not the simple divisible-by-four rule of the Gregorian calendar. That is exactly why hand calculation is so error-prone."],
-                ["q" => "What date range is supported?", "a" => "The reference table covers a very wide span and is accurate for every practical date, from historical records to future planning."],
+                ["q" => "How are Persian leap years determined?", "a" => 'The implementation uses a reference table to account for changes in the 33-year cycle. Applying one fixed cycle over all centuries can yield a different result.'],
+                ["q" => "What date range is supported?", "a" => 'Use the year ranges indicated in the date fields. The result follows this tool’s calendar model; check an authoritative calendar for official dates outside common usage.'],
             ],
         ],
         "tr" => [
-            "intro" => "Fars güneş takvimi basit bir formüle değil, ilkbahar ekinoksunun gözlemine dayanır; bu yüzden birçok tarih kütüphanesi artık yıllarını yanlış hesaplar. Bu dönüştürücü tam artık döngü tablosuyla referans algoritmayı kullanır ve haftanın gününü de doğru hesaplar.",
+            "intro" => 'İran\'da kullanılan Hicrî Şemsî takvim Mart ekinoksuna dayanır. Araç, takvim tarihini dönüştürmek ve haftanın gününü göstermek için artık yıl tablosuna dayanan bir algoritma kullanır.',
             "steps" => [
                 "İlgili alana Fars veya Miladi tarihi girin.",
                 "Dönüşüm ters yönde anlık gerçekleşir.",
@@ -1968,19 +2336,111 @@ return [
             ],
             "faq" => [
                 ["q" => "Bazı dönüştürücüler neden bir gün farklı sonuç veriyor?", "a" => "Genelde iki nedenle: artık yıl işlemenin yanlış olması veya saat dilimlerinin yok sayılması. UTC üzerinden çalışan bir dönüştürücü, üç buçuk saat ileride olan bir kullanıcı için bir gün kayabilir."],
-                ["q" => "Fars artık yılları nasıl belirlenir?", "a" => "Miladi takvimin dörde bölünme kuralıyla değil, referans tabloda tanımlı düzensiz 33 yıllık döngülerle. Elle hesaplamanın bu kadar hataya açık olmasının nedeni tam da budur."],
-                ["q" => "Hangi tarih aralığı destekleniyor?", "a" => "Referans tablo çok geniş bir aralığı kapsar ve tarihi kayıtlardan gelecek planlamasına kadar her pratik tarih için doğrudur."],
+                ["q" => "Fars artık yılları nasıl belirlenir?", "a" => 'Uygulama, 33 yıllık döngüdeki değişiklikler için bir referans tablosundan yararlanır. Yüzyıllar boyunca tek bir sabit döngü varsaymak farklı sonuç verebilir.'],
+                ["q" => "Hangi tarih aralığı destekleniyor?", "a" => 'Tarih alanlarında belirtilen yıl aralıklarını kullanın. Sonuç aracın takvim modeline dayanır; yaygın kullanım dışındaki resmî tarihler için yetkili bir takvime başvurun.'],
             ],
         ],
     ],
 
     "timestamp-converter" => [
+        'ru' => [
+            'intro' => 'Меткой времени Unix называют время в секундах от 1 января 1970 года, UTC. Инструмент преобразует метку в понятную дату и обратно, показывая время в UTC и в местном часовом поясе.',
+            'steps' => [
+                0 => 'Введите метку времени. Инструмент определит единицу по длине числа, но при желании можно явно указать миллисекунды.',
+                1 => 'Просмотрите результат в UTC, в местном времени, в формате ISO 8601 и относительно текущего момента.',
+                2 => 'Для обратного преобразования укажите дату и время в своём часовом поясе.',
+                3 => 'Нажмите «Сейчас», чтобы получить метку текущего момента.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Как понять, число в секундах или миллисекундах?',
+                    'a' => 'Современные метки содержат десять цифр в секундах и тринадцать в миллисекундах. JavaScript выдаёт миллисекунды, а PHP и большинство баз данных — секунды. Если их перепутать, значение изменится в тысячу раз.',
+                ],
+                1 => [
+                    'q' => 'В чём проблема 2038 года?',
+                    'a' => 'Там, где метку хранят в знаковом 32-битном целом числе, в январе 2038 года произойдёт переполнение. Системы, которые используют для неё 64 бита, этой проблемы не имеют.',
+                ],
+                2 => [
+                    'q' => 'Зачем хранить время в UTC?',
+                    'a' => 'Местный час зависит от часового пояса и перевода часов, в UTC этих сдвигов нет. Храните момент в UTC и преобразуйте его в местное время пользователя при показе.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Unix vaxt möhürü UTC ilə 1 yanvar 1970 tarixindən keçən vaxtı saniyə ilə göstərir. Alət möhürü oxunaqlı tarixə və əksinə çevirir, nəticəni UTC və yerli vaxtla göstərir.',
+            'steps' => [
+                0 => 'Vaxt möhürünü daxil edin. Alət rəqəmlərin sayına görə vahidi təxmin edir; istəsəniz, millisaniyəni birbaşa seçin.',
+                1 => 'Nəticəyə UTC, yerli vaxt, ISO 8601 və indiki vaxta nəzərən baxın.',
+                2 => 'Əks çevirmə üçün yerli saat qurşağınızla tarix və saat daxil edin.',
+                3 => 'Cari anı görmək üçün «İndi» düyməsini basın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Ədədim saniyə ilədir, yoxsa millisaniyə ilə?',
+                    'a' => 'Cari möhür saniyə ilə on, millisaniyə ilə on üç rəqəmlidir. JavaScript millisaniyə, PHP və əksər verilənlər bazaları isə saniyə verir. Vahidləri qarışdırsanız, qiymət min dəfə fərqlənər.',
+                ],
+                1 => [
+                    'q' => '2038-ci il problemi nədir?',
+                    'a' => 'İşarəli 32 bitlik tam ədəddə saxlanan möhürlər 2038-ci ilin yanvarında tutumu aşır. Möhürü 64 bitlik formatda saxlayan sistemlərdə bu problem yoxdur.',
+                ],
+                2 => [
+                    'q' => 'Vaxtı niyə UTC ilə saxlamaq lazımdır?',
+                    'a' => 'Saat qurşaqları və yay vaxtı qaydaları dəyişə bilər; UTC bu dəyişikliklərə bağlı deyil. Anı UTC ilə saxlayın, yalnız göstərərkən istifadəçinin yerli vaxtına çevirin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un horodatage Unix exprime le temps écoulé, en secondes, depuis le 1 janvier 1970 à minuit UTC. Cet outil convertit l’horodatage en date lisible et inversement, avec un affichage en UTC et en heure locale.',
+            'steps' => [
+                0 => 'Saisissez un horodatage. L’outil déduit l’unité d’après sa longueur, mais vous pouvez indiquer explicitement qu’il est en millisecondes.',
+                1 => 'Consultez le résultat en UTC, en heure locale, au format ISO 8601 et en temps relatif.',
+                2 => 'Pour la conversion inverse, saisissez une date et une heure dans votre fuseau local.',
+                3 => 'Cliquez sur « Maintenant » pour afficher l’instant présent.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Mon nombre est-il en secondes ou en millisecondes ?',
+                    'a' => 'Un horodatage actuel compte dix chiffres en secondes et treize en millisecondes. JavaScript renvoie des millisecondes, alors que PHP et la plupart des bases de données utilisent des secondes ; une confusion multiplie ou divise la valeur par mille.',
+                ],
+                1 => [
+                    'q' => 'Quel est le problème de l’an 2038 ?',
+                    'a' => 'Un horodatage stocké sous forme d’entier signé sur 32 bits déborde en janvier 2038. Le stockage sur 64 bits évite ce problème.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi stocker les dates en UTC ?',
+                    'a' => 'Les fuseaux et les règles d’heure d’été changent, contrairement à la référence UTC. Stockez l’instant en UTC et convertissez-le à l’heure locale de l’utilisateur à l’affichage.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يمثّل الطابع الزمني لنظام Unix الزمن بالثواني منذ 1 يناير 1970 بتوقيت UTC. تحوّل الأداة الطابع إلى تاريخ مقروء وبالعكس، وتعرض النتيجة بالتوقيت المحلي وUTC.',
+            'steps' => [
+                0 => 'أدخل طابعًا زمنيًا. تستنتج الأداة الوحدة من عدد الخانات، ويمكنك اختيار الملّي ثانية صراحةً.',
+                1 => 'اطّلع على النتيجة بتوقيت UTC وبتوقيتك المحلي وبصيغة ISO 8601 وكوقت نسبي.',
+                2 => 'للتحويل العكسي، أدخل التاريخ والوقت في منطقتك الزمنية المحلية.',
+                3 => 'اضغط «الآن» لعرض الوقت الحالي.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل الرقم بالثواني أم بالملّي ثانية؟',
+                    'a' => 'يكون الطابع الزمني في الوقت الحاضر من عشر خانات بالثواني وثلاث عشرة بالملّي ثانية. تُرجع JavaScript الملّي ثانية، بينما تُرجع PHP ومعظم قواعد البيانات الثواني. والخلط بينهما يغيّر القيمة بمعامل ألف.',
+                ],
+                1 => [
+                    'q' => 'ما مشكلة عام 2038؟',
+                    'a' => 'تفيض قيمة الطابع المخزّن في عدد صحيح بإشارة من 32 بت في يناير 2038. لا تنطبق المشكلة على الأنظمة التي تخزّنه في 64 بت.',
+                ],
+                2 => [
+                    'q' => 'لماذا نخزّن الوقت بتوقيت UTC؟',
+                    'a' => 'تتغيّر المناطق الزمنية وقواعد التوقيت الصيفي، أمّا مرجع UTC فلا يتغيّر معها. خزّن اللحظة بتوقيت UTC وحوّلها إلى وقت المستخدم المحلي عند العرض.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "مهر زمانی یونیکس تعداد ثانیه‌های گذشته از اول ژانویه ۱۹۷۰ به وقت جهانی است و تقریباً همه‌ی پایگاه‌های داده و APIها زمان را همین‌طور ذخیره می‌کنند. این ابزار آن عدد را به تاریخ خوانا و برعکس تبدیل می‌کند و شمسی را هم نشان می‌دهد.",
+            "intro" => 'زمان‌مهر یونیکس زمان را بر حسب ثانیه از 1 ژانویهٔ 1970 به وقت UTC بیان می‌کند. ابزار زمان‌مهر را به تاریخ خوانا و برعکس تبدیل می‌کند و نتیجه را به وقت UTC و محلی نشان می‌دهد.',
             "steps" => [
-                "مهر زمانی را وارد کنید؛ ثانیه و میلی‌ثانیه هر دو تشخیص داده می‌شوند.",
-                "تاریخ معادل به وقت جهانی، وقت محلی و تقویم شمسی نمایش داده می‌شود.",
-                "برای مسیر برعکس، تاریخ را وارد کنید تا مهر زمانی به دست آید.",
+                'زمان‌مهر را وارد کنید. ابزار واحد را از طول عدد حدس می‌زند؛ می‌توانید میلی‌ثانیه را هم مستقیماً انتخاب کنید.',
+                'نتیجه را به وقت UTC، به وقت محلی، با قالب ISO 8601 و به‌صورت زمان نسبی ببینید.',
+                'برای تبدیل معکوس، تاریخ و ساعت را با منطقهٔ زمانی محلی‌تان وارد کنید.',
                 "برای دیدن لحظه‌ی جاری دکمه‌ی اکنون را بزنید.",
             ],
             "faq" => [
@@ -1990,11 +2450,11 @@ return [
             ],
         ],
         "en" => [
-            "intro" => "A Unix timestamp is the number of seconds since 1 January 1970 UTC, and nearly every database and API stores time this way. This tool converts that number into a readable date and back again, including the Persian calendar equivalent.",
+            "intro" => 'A Unix timestamp expresses time as seconds since 1 January 1970 UTC. This tool converts the timestamp to a readable date and back, with both UTC and local-time displays.',
             "steps" => [
-                "Enter a timestamp; both seconds and milliseconds are detected automatically.",
-                "The equivalent date is shown in UTC, your local time and the Persian calendar.",
-                "For the reverse direction, enter a date to get its timestamp.",
+                'Enter a timestamp. The tool infers the unit from its length, or you can select milliseconds explicitly.',
+                'Read the result in UTC, in your local time, in ISO 8601 and as a relative time.',
+                'For the reverse conversion, enter a date and time in your local time zone.',
                 "Press the now button to see the current moment.",
             ],
             "faq" => [
@@ -2004,11 +2464,11 @@ return [
             ],
         ],
         "tr" => [
-            "intro" => "Unix zaman damgası 1 Ocak 1970 UTC'den bu yana geçen saniye sayısıdır ve neredeyse tüm veritabanları ile API'ler zamanı böyle saklar. Bu araç o sayıyı okunur tarihe ve tersine çevirir, Fars takvimi karşılığını da gösterir.",
+            "intro" => 'Unix zaman damgası, 1 Ocak 1970 UTC\'den itibaren geçen süreyi saniye cinsinden ifade eder. Araç damgayı okunur tarihe ve tersine dönüştürür, UTC ile yerel saati gösterir.',
             "steps" => [
-                "Bir zaman damgası girin; saniye ve milisaniye otomatik algılanır.",
-                "Karşılık gelen tarih UTC, yerel saatiniz ve Fars takviminde gösterilir.",
-                "Ters yön için bir tarih girerek zaman damgasını alın.",
+                'Bir zaman damgası girin. Araç basamak sayısından birimi tahmin eder; isterseniz milisaniyeyi açıkça seçin.',
+                'Sonucu UTC, yerel saat, ISO 8601 ve göreli zaman olarak görüntüleyin.',
+                'Tersine dönüştürmek için yerel saat diliminizde bir tarih ve saat girin.',
                 "Şu anki anı görmek için şimdi düğmesine basın.",
             ],
             "faq" => [
@@ -2020,8 +2480,100 @@ return [
     ],
 
     "password-generator" => [
+        'ru' => [
+            'intro' => 'Для каждой учётной записи используйте длинный уникальный пароль. Инструмент берёт случайные символы из криптографического генератора браузера. Длину и наборы символов можно настроить.',
+            'steps' => [
+                0 => 'Выберите длину. Разумный минимум — шестнадцать символов.',
+                1 => 'Выберите наборы символов, которые принимает нужный сервис.',
+                2 => 'Пароль и оценка его стойкости появятся сразу.',
+                3 => 'Скопируйте пароль прямо в менеджер паролей.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Действительно ли пароль случайный?',
+                    'a' => 'Да. Инструмент использует crypto.getRandomValues — интерфейс браузера для криптографических задач, а не предсказуемую функцию Math.random.',
+                ],
+                1 => [
+                    'q' => 'Сохраняется ли сгенерированный пароль где-нибудь?',
+                    'a' => 'Нет. Пароль создаётся только в браузере. Инструмент не сохраняет его и не отправляет на сервер; при закрытии страницы он исчезнет.',
+                ],
+                2 => [
+                    'q' => 'Как часто нужно менять пароли?',
+                    'a' => 'Менять пароли по расписанию не рекомендуется. Используйте длинный уникальный пароль и по возможности включайте многофакторную аутентификацию. Если подозреваете, что пароль раскрыт, сразу его смените.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Hər hesab üçün uzun və unikal parol istifadə edin. Alət simvolları brauzerin kriptoqrafik təsadüfi ədəd generatoru ilə seçir. Uzunluğu və simvol dəstlərini özünüz müəyyən edə bilərsiniz.',
+            'steps' => [
+                0 => 'Uzunluğu seçin. Ən azı on altı simvol yaxşı başlanğıcdır.',
+                1 => 'Hədəf xidmətin tələblərinə uyğun simvol dəstlərini seçin.',
+                2 => 'Parol və güc göstəricisi dərhal görünür.',
+                3 => 'Parolu birbaşa parol menecerinə köçürün.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Parol həqiqətən təsadüfidirmi?',
+                    'a' => 'Bəli. Alət proqnozlaşdırıla bilən Math.random funksiyası əvəzinə kriptoqrafik istifadə üçün hazırlanmış crypto.getRandomValues brauzer interfeysindən istifadə edir.',
+                ],
+                1 => [
+                    'q' => 'Yaradılan parol haradasa qeydə alınırmı?',
+                    'a' => 'Xeyr. Parol tamamilə brauzerinizdə yaradılır. Alət onu saxlamır və serverə göndərmir. Səhifə bağlananda parol oradan silinir.',
+                ],
+                2 => [
+                    'q' => 'Parolları nə qədər tez-tez dəyişdirmək lazımdır?',
+                    'a' => 'Parolları cədvəl üzrə dəyişmək tövsiyə edilmir. Uzun və unikal parol istifadə edin, mümkündürsə, çoxamilli autentifikasiyanı aktiv edin. Parolun ifşa olunduğundan şübhələnirsinizsə, dərhal dəyişin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Utilisez un mot de passe long et unique pour chaque compte. L’outil tire des caractères au hasard à l’aide du générateur cryptographique du navigateur. Vous pouvez choisir la longueur et les jeux de caractères.',
+            'steps' => [
+                0 => 'Choisissez la longueur. Seize caractères constituent un bon point de départ.',
+                1 => 'Activez les jeux de caractères compatibles avec les règles du service visé.',
+                2 => 'Le mot de passe et l’indicateur de robustesse s’affichent aussitôt.',
+                3 => 'Copiez le mot de passe directement dans votre gestionnaire de mots de passe.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Le mot de passe est-il vraiment aléatoire ?',
+                    'a' => 'Oui. L’outil utilise crypto.getRandomValues, une API du navigateur prévue pour la cryptographie, et non la fonction prévisible Math.random.',
+                ],
+                1 => [
+                    'q' => 'Le mot de passe généré est-il enregistré quelque part ?',
+                    'a' => 'Non. La génération se fait entièrement dans votre navigateur. L’outil ne conserve pas le mot de passe et ne l’envoie pas à un serveur. Il disparaît de la page à sa fermeture.',
+                ],
+                2 => [
+                    'q' => 'À quelle fréquence faut-il changer de mot de passe ?',
+                    'a' => 'Il n’est pas conseillé de changer de mot de passe à intervalles fixes. Choisissez un mot de passe long et unique, et activez l’authentification multifacteur si possible. Changez-le rapidement si vous pensez qu’il a été exposé.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'استخدم كلمة مرور طويلة وفريدة لكل حساب. تُنتج الأداة محارف عشوائية باستخدام مولّد الأرقام العشوائية التشفيري في المتصفّح، ويمكنك اختيار الطول ومجموعات المحارف.',
+            'steps' => [
+                0 => 'اختر الطول؛ ستة عشر محرفًا حدّ أدنى مناسب.',
+                1 => 'فعّل مجموعات المحارف التي تسمح بها الخدمة المطلوبة.',
+                2 => 'تظهر كلمة المرور فورًا مع مؤشّر لقوّتها.',
+                3 => 'انسخ كلمة المرور مباشرةً إلى مدير كلمات المرور.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل كلمة المرور عشوائية بالفعل؟',
+                    'a' => 'نعم. تستخدم الأداة واجهة crypto.getRandomValues المصمّمة للأغراض التشفيرية، لا دالّة Math.random التي يمكن توقّع مخرجاتها.',
+                ],
+                1 => [
+                    'q' => 'هل تُسجَّل كلمة المرور الناتجة في أي مكان؟',
+                    'a' => 'لا. تجري عملية التوليد بالكامل في متصفّحك. لا تحفظ الأداة كلمة المرور ولا ترسلها إلى خادم، وتختفي من الصفحة عند إغلاقها.',
+                ],
+                2 => [
+                    'q' => 'كم مرة ينبغي تغيير كلمات المرور؟',
+                    'a' => 'لا يُنصح بالتغيير الدوري. استخدم كلمة مرور طويلة وفريدة، وفعّل المصادقة متعددة العوامل متى توفّرت. غيّر كلمة المرور فورًا إذا اشتبهت في انكشافها.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "قدرت یک گذرواژه بیشتر از تنوع نویسه‌ها به طول آن وابسته است: یک گذرواژه‌ی بیست‌نویسه‌ای فقط با حروف کوچک، از یک گذرواژه‌ی هشت‌نویسه‌ای پر از نماد به مراتب مقاوم‌تر است. این ابزار از مولد اعداد تصادفی رمزنگارانه‌ی خود مرورگر استفاده می‌کند.",
+            "intro" => 'برای هر حساب گذرواژه‌ای طولانی و یکتا انتخاب کنید. این ابزار نویسه‌ها را با مولد تصادفی رمزنگارانهٔ مرورگر تولید می‌کند و طول و مجموعهٔ نویسه‌ها را می‌توانید تعیین کنید.',
             "steps" => [
                 "طول گذرواژه را انتخاب کنید؛ حداقل شانزده نویسه توصیه می‌شود.",
                 "مجموعه‌های نویسه را بر اساس محدودیت‌های سرویس مقصد فعال یا غیرفعال کنید.",
@@ -2031,11 +2583,11 @@ return [
             "faq" => [
                 ["q" => "گذرواژه واقعاً تصادفی است؟", "a" => "بله. از رابط crypto.getRandomValues مرورگر استفاده می‌شود که برای کاربردهای رمزنگاری طراحی شده، نه تابع Math.random که قابل‌پیش‌بینی است."],
                 ["q" => "گذرواژه‌ی تولیدشده جایی ثبت می‌شود؟", "a" => "خیر. تولید کاملاً در مرورگر شما انجام می‌شود، به سرور ارسال نمی‌شود و در جایی ذخیره نمی‌ماند. با بستن صفحه از بین می‌رود."],
-                ["q" => "هر چند وقت گذرواژه را عوض کنم؟", "a" => "توصیه‌ی امروزی این است که تعویض دوره‌ای اجباری فایده‌ای ندارد و کاربران را به سمت گذرواژه‌های ضعیف‌تر می‌برد. گذرواژه‌ی بلند و یکتا برای هر سرویس، به همراه احراز هویت دومرحله‌ای، مؤثرتر است. فقط در صورت نشت اطلاعات فوراً تعویض کنید."],
+                ["q" => "هر چند وقت گذرواژه را عوض کنم؟", "a" => 'تعویض دوره‌ای گذرواژه توصیه نمی‌شود. گذرواژه‌ای طولانی و یکتا انتخاب کنید و در صورت امکان احراز هویت چندمرحله‌ای را فعال کنید. اگر به افشای گذرواژه مشکوک شدید، سریع آن را عوض کنید.'],
             ],
         ],
         "en" => [
-            "intro" => "Password strength depends far more on length than on character variety: a twenty-character lowercase passphrase resists attack far better than eight characters full of symbols. This tool draws from the browser own cryptographic random number generator.",
+            "intro" => 'Use a long and unique password for each account. This tool generates random characters using the browser’s cryptographic random number generator, with length and character sets that you can choose.',
             "steps" => [
                 "Choose the length; sixteen characters is a sensible minimum.",
                 "Toggle character sets to match the target service restrictions.",
@@ -2045,11 +2597,11 @@ return [
             "faq" => [
                 ["q" => "Is the password genuinely random?", "a" => "Yes. It uses the browser crypto.getRandomValues interface, designed for cryptographic use, rather than the predictable Math.random function."],
                 ["q" => "Is the generated password recorded anywhere?", "a" => "No. Generation happens entirely in your browser, nothing is sent to a server and nothing is stored. Closing the page discards it."],
-                ["q" => "How often should I change passwords?", "a" => "Current guidance is that forced periodic rotation does not help and pushes people toward weaker passwords. A long unique password per service plus two-factor authentication works better. Change immediately only after a breach."],
+                ["q" => "How often should I change passwords?", "a" => 'Routine rotation is not recommended. Use a long, unique password and enable multi-factor authentication where available. Change the password promptly if you suspect it was exposed.'],
             ],
         ],
         "tr" => [
-            "intro" => "Parola gücü karakter çeşitliliğinden çok uzunluğa bağlıdır: yirmi karakterlik küçük harfli bir parola, sembol dolu sekiz karakterden çok daha dayanıklıdır. Bu araç tarayıcının kendi kriptografik rastgele sayı üreticisinden yararlanır.",
+            "intro" => 'Her hesap için uzun ve benzersiz bir parola kullanın. Bu araç, seçtiğiniz uzunlukta ve karakter kümelerinde tarayıcının kriptografik rastgele sayı üreteciyle parola oluşturur.',
             "steps" => [
                 "Uzunluğu seçin; on altı karakter makul bir alt sınırdır.",
                 "Karakter kümelerini hedef servisin kısıtlarına göre açıp kapatın.",
@@ -2059,63 +2611,259 @@ return [
             "faq" => [
                 ["q" => "Parola gerçekten rastgele mi?", "a" => "Evet. Öngörülebilir Math.random yerine kriptografik kullanım için tasarlanmış crypto.getRandomValues arayüzünü kullanır."],
                 ["q" => "Üretilen parola bir yere kaydediliyor mu?", "a" => "Hayır. Üretim tamamen tarayıcınızda olur, sunucuya hiçbir şey gitmez ve hiçbir şey saklanmaz. Sayfayı kapatmak onu yok eder."],
-                ["q" => "Parolaları ne sıklıkla değiştirmeliyim?", "a" => "Güncel rehberlik, zorunlu periyodik değişimin fayda sağlamadığı ve insanları daha zayıf parolalara ittiği yönünde. Servis başına uzun ve benzersiz parola artı iki adımlı doğrulama daha iyi çalışır. Yalnızca bir sızıntı sonrası hemen değiştirin."],
+                ["q" => "Parolaları ne sıklıkla değiştirmeliyim?", "a" => 'Parolayı düzenli aralıklarla değiştirmek önerilmez. Uzun ve benzersiz parola kullanın, sunuluyorsa çok faktörlü doğrulamayı etkinleştirin. Parolanın açığa çıktığından şüpheleniyorsanız hemen değiştirin.'],
             ],
         ],
     ],
 
     "hash-generator" => [
+        'ru' => [
+            'intro' => 'Криптографический хеш создаёт цифровой отпечаток данных фиксированной длины. Восстановить данные напрямую по хешу нельзя, но предсказуемый исходный текст можно угадать и проверить. Здесь вычисляется хеш введённого текста.',
+            'steps' => [
+                0 => 'Введите текст, для которого нужно вычислить хеш.',
+                1 => 'Одновременно вычисляются SHA-1, SHA-256, SHA-384 и SHA-512.',
+                2 => 'При проверке хеша известного текста сохраните те же пробелы и переводы строк. Инструмент не вычисляет хеш загруженных файлов.',
+                3 => 'Скопируйте нужный хеш.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Можно ли восстановить исходный текст по хешу?',
+                    'a' => 'Прямого обратного преобразования нет: функция односторонняя. Сайты поиска по хешу сверяют отпечаток с базой заранее вычисленных значений, а не обращают функцию.',
+                ],
+                1 => [
+                    'q' => 'Какой из этих алгоритмов подходит для хранения паролей?',
+                    'a' => 'Ни один из простых хешей не подходит для хранения паролей. Выберите специализированный алгоритм, например Argon2id, с уникальной солью для каждого пароля и подходящей стоимостью вычислений.',
+                ],
+                2 => [
+                    'q' => 'Почему здесь нет MD5?',
+                    'a' => 'Интерфейс Web Crypto для вычисления хешей в браузере не поддерживает MD5. Это устаревшая контрольная сумма, на которую нельзя полагаться при проверке подлинности данных.',
+                ],
+                3 => [
+                    'q' => 'Можно ли ещё использовать SHA-1?',
+                    'a' => 'Оставьте SHA-1 только для совместимости с устаревшими системами. Для новых проверок целостности используйте SHA-256 или более стойкий алгоритм и сравнивайте результат с хешем из надёжного источника.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Kriptoqrafik heş verilənlərdən sabit uzunluqlu rəqəmsal iz, yəni daycest yaradır. Onu birbaşa tərsinə çevirmək olmur, amma proqnozlaşdırıla bilən girişlər təxmin edilə və yoxlanıla bilər. Alət daxil etdiyiniz mətni heşləyir.',
+            'steps' => [
+                0 => 'Heşləmək istədiyiniz mətni daxil edin.',
+                1 => 'SHA-1, SHA-256, SHA-384 və SHA-512 eyni vaxtda hesablanır.',
+                2 => 'Məlum mətnin heşini yoxlayarkən eyni boşluqları və sətirsonlarını saxlayın. Bu alət yüklənmiş faylları heşləmir.',
+                3 => 'Lazım olan heşi kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Heşdən ilkin mətni bərpa etmək mümkündürmü?',
+                    'a' => 'Birbaşa geri çevirmək olmur, çünki funksiya birtərəflidir. Əks axtarış saytları funksiyanı tərsinə çevirmir, əvvəlcədən hesablanmış heşlər bazasında uyğunluq axtarır.',
+                ],
+                1 => [
+                    'q' => 'Parolları saxlamaq üçün bunlardan hansını istifadə edim?',
+                    'a' => 'Bu sadə heşlərin heç biri parol saxlamaq üçün uyğun deyil. Hər parol üçün unikal duz və uyğun hesablama yükü ilə Argon2id kimi xüsusi parol heşləmə alqoritmini seçin.',
+                ],
+                2 => [
+                    'q' => 'Niyə MD5 burada yoxdur?',
+                    'a' => 'Brauzerin Web Crypto heş interfeysi MD5 təqdim etmir. Bu, köhnə yoxlama cəmidir; verilənlərin həqiqiliyini təsdiqləmək üçün ona güvənmək olmaz.',
+                ],
+                3 => [
+                    'q' => 'SHA-1 hələ istifadə oluna bilərmi?',
+                    'a' => 'SHA-1-i yalnız köhnə sistemlərlə uyğunluq üçün saxlayın. Yeni bütövlük yoxlamalarında SHA-256 və ya daha güclü alqoritmdən istifadə edin və nəticəni etibarlı mənbənin heşi ilə müqayisə edin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un hachage cryptographique produit une empreinte de longueur fixe, appelée condensat. On ne peut pas l’inverser directement, mais une entrée prévisible peut être devinée puis testée. Cet outil calcule l’empreinte du texte saisi.',
+            'steps' => [
+                0 => 'Saisissez le texte à hacher.',
+                1 => 'Les empreintes SHA-1, SHA-256, SHA-384 et SHA-512 sont calculées en même temps.',
+                2 => 'Pour vérifier l’empreinte d’un texte connu, reproduisez exactement les espaces et les sauts de ligne. L’outil ne calcule pas l’empreinte de fichiers importés.',
+                3 => 'Copiez l’empreinte dont vous avez besoin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Peut-on retrouver le texte original à partir d’une empreinte ?',
+                    'a' => 'L’inversion directe n’est pas possible : la fonction est à sens unique. Les sites de recherche inversée consultent une base d’empreintes précalculées ; ils n’inversent pas la fonction.',
+                ],
+                1 => [
+                    'q' => 'Lequel utiliser pour stocker des mots de passe ?',
+                    'a' => 'Aucun de ces condensats simples ne convient au stockage des mots de passe. Préférez un algorithme dédié comme Argon2id, avec un sel unique par mot de passe et un facteur de coût adapté.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi MD5 n’est-il pas proposé ?',
+                    'a' => 'L’API de calcul d’empreintes Web Crypto des navigateurs ne fournit pas MD5. C’est une ancienne somme de contrôle sur laquelle il ne faut pas compter pour authentifier des données.',
+                ],
+                3 => [
+                    'q' => 'Peut-on encore utiliser SHA-1 ?',
+                    'a' => 'Réservez SHA-1 à la compatibilité avec des systèmes anciens. Pour les nouveaux contrôles d’intégrité, utilisez SHA-256 ou un algorithme plus robuste, puis comparez avec une empreinte obtenue d’une source fiable.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تنتج دالّة التجزئة التشفيرية بصمة رقمية ثابتة الطول للبيانات تُعرف بالقيمة الموجزة. لا يمكن عكسها مباشرةً، لكن يمكن تخمين المدخلات المتوقّعة والتحقّق منها. تحسب الأداة قيمة التجزئة للنص الذي تُدخله.',
+            'steps' => [
+                0 => 'أدخل النص الذي تريد حساب قيمة تجزئته.',
+                1 => 'تُحسب قيم SHA-1 وSHA-256 وSHA-384 وSHA-512 في الوقت نفسه.',
+                2 => 'عند التحقّق من قيمة تجزئة نص معروف، استخدم المسافات وفواصل الأسطر نفسها. لا تحسب هذه الأداة قيمة تجزئة الملفات المرفوعة.',
+                3 => 'انسخ قيمة التجزئة التي تحتاجها.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يمكن استعادة النص الأصلي من قيمة التجزئة؟',
+                    'a' => 'لا توجد طريقة مباشرة لعكسها، فالدالّة أحادية الاتجاه. مواقع البحث العكسي تطابق القيمة مع قاعدة لقيم محسوبة مسبقًا، ولا تعكس الدالّة نفسها.',
+                ],
+                1 => [
+                    'q' => 'أيٌّ من هذه الخوارزميات مناسب لتخزين كلمات المرور؟',
+                    'a' => 'لا تناسب أيٌّ من قيم التجزئة العادية هذه تخزين كلمات المرور. استخدم خوارزمية مخصّصة مثل Argon2id مع قيمة ملح فريدة لكل كلمة مرور ومعامل كلفة ملائم.',
+                ],
+                2 => [
+                    'q' => 'لماذا لا تتوفّر MD5 هنا؟',
+                    'a' => 'لا توفّر واجهة Web Crypto في المتصفّح خوارزمية MD5 لحساب التجزئة. إنها وسيلة تحقق قديمة ولا ينبغي الاعتماد عليها لإثبات أصالة البيانات.',
+                ],
+                3 => [
+                    'q' => 'هل ما زال SHA-1 صالحًا للاستخدام؟',
+                    'a' => 'اقتصر في استخدام SHA-1 على التوافق مع الأنظمة القديمة. لاختبارات السلامة الجديدة، استخدم SHA-256 أو خوارزمية أقوى وقارن النتيجة بقيمة تجزئة من مصدر موثوق.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "درهم‌ساز یا hash از هر ورودی یک اثر انگشت با طول ثابت می‌سازد و این مسیر یک‌طرفه است — از خروجی نمی‌توان به ورودی رسید. کاربرد اصلی‌اش بررسی سلامت فایل است: اگر یک بیت از فایل عوض شود، درهم‌ساز کاملاً متفاوتی به دست می‌آید.",
+            "intro" => 'هش رمزنگارانه از داده یک اثر انگشت با طول ثابت می‌سازد که به آن چکیده می‌گویند. راه مستقیمی برای وارون‌کردن آن وجود ندارد، اما ورودی قابل‌پیش‌بینی را می‌شود حدس زد و آزمود. این ابزار متن ورودی را هش می‌کند.',
             "steps" => [
                 "متن مورد نظر را وارد کنید.",
                 "درهم‌سازهای SHA-1، SHA-256، SHA-384 و SHA-512 هم‌زمان محاسبه می‌شوند.",
-                "برای بررسی سلامت دانلود، نتیجه را با مقدار منتشرشده مقایسه کنید.",
+                'برای مقایسه با هش یک متن مشخص، همان فاصله‌ها و شکست‌های خط را وارد کنید. این ابزار فایل آپلودشده را هش نمی‌کند.',
                 "مقدار مورد نیاز را کپی کنید.",
             ],
             "faq" => [
                 ["q" => "می‌توانم درهم‌ساز را به متن اصلی برگردانم؟", "a" => "خیر، این تابع ریاضی یک‌طرفه است. آنچه سایت‌های بازگرداننده انجام می‌دهند جستجو در پایگاه داده‌ی درهم‌سازهای از پیش محاسبه‌شده است، نه معکوس کردن واقعی."],
-                ["q" => "برای ذخیره‌ی گذرواژه از کدام استفاده کنم؟", "a" => "از هیچ‌کدام از این‌ها. SHA خانواده برای گذرواژه بیش از حد سریع است و همین حمله‌ی حدس‌زنی را آسان می‌کند. از bcrypt یا Argon2 استفاده کنید که عمداً کند و همراه با نمک‌اند."],
-                ["q" => "چرا MD5 در این ابزار نیست؟", "a" => "چون رابط رمزنگاری استاندارد مرورگرها یعنی Web Crypto عمداً از MD5 پشتیبانی نمی‌کند؛ این الگوریتم سال‌هاست شکسته شده و تولید برخورد عمدی برای آن ساده است. اگر برای بررسی یک فایل قدیمی به MD5 نیاز دارید، از ابزار خط فرمان سیستم‌عامل خود استفاده کنید."],
-                ["q" => "SHA-1 هنوز قابل‌استفاده است؟", "a" => "فقط برای بررسی سلامت فایل و سازگاری با سامانه‌های قدیمی مثل گیت. برای امضای دیجیتال و هر کاربرد امنیتی شکسته شده و باید SHA-256 یا بالاتر انتخاب شود."],
+                ["q" => "برای ذخیره‌ی گذرواژه از کدام استفاده کنم؟", "a" => 'هیچ‌یک از این چکیده‌های ساده برای ذخیرهٔ گذرواژه مناسب نیست. از الگوریتم اختصاصی هش گذرواژه مانند Argon2id، نمک یکتا برای هر گذرواژه و هزینهٔ پردازشی متناسب استفاده کنید.'],
+                ["q" => "چرا MD5 در این ابزار نیست؟", "a" => 'رابط محاسبهٔ چکیدهٔ Web Crypto در مرورگر، MD5 ارائه نمی‌دهد. MD5 یک چک‌سام قدیمی است و نباید برای اثبات اصالت داده به آن اعتماد کرد.'],
+                ["q" => "SHA-1 هنوز قابل‌استفاده است؟", "a" => 'SHA-1 را فقط برای سازگاری با سامانه‌های قدیمی به کار ببرید. برای بررسی یکپارچگی جدید، SHA-256 یا گزینه‌ای قوی‌تر به کار ببرید و نتیجه را با چکیدهٔ دریافت‌شده از منبع معتبر مقایسه کنید.'],
             ],
         ],
         "en" => [
-            "intro" => "A hash turns any input into a fixed-length fingerprint, and the process is one-way — you cannot recover the input from the output. Its main use is integrity checking: change a single bit of a file and the hash comes out completely different.",
+            "intro" => 'A cryptographic hash gives data a fixed-length fingerprint, known as a digest. There is no direct way to invert it, but predictable inputs can still be guessed and checked. This tool hashes the text you enter.',
             "steps" => [
                 "Enter the text you want hashed.",
                 "SHA-1, SHA-256, SHA-384 and SHA-512 are computed simultaneously.",
-                "To verify a download, compare the result with the published value.",
+                'When checking the hash of a known piece of text, include the same whitespace and line breaks. This tool does not hash uploaded files.',
                 "Copy whichever digest you need.",
             ],
             "faq" => [
                 ["q" => "Can a hash be reversed to the original text?", "a" => "No, it is a one-way mathematical function. What reverse-lookup sites do is search a database of precomputed hashes, not actually invert anything."],
-                ["q" => "Which one should I use to store passwords?", "a" => "None of these. The SHA family is too fast for passwords, which is exactly what makes brute-force guessing easy. Use bcrypt or Argon2 — deliberately slow and salted."],
-                ["q" => "Why is MD5 not offered here?", "a" => "Because Web Crypto, the standard browser cryptography interface, deliberately omits MD5 — the algorithm has been broken for years and deliberate collisions are easy to produce. If you need MD5 to check an old file, use your operating system command line tool."],
-                ["q" => "Is SHA-1 still usable?", "a" => "Only for file integrity checks and compatibility with legacy systems such as Git. For digital signatures or any security purpose it is broken and you should choose SHA-256 or stronger."],
+                ["q" => "Which one should I use to store passwords?", "a" => 'None of these plain digests are for password storage. Prefer a dedicated password-hashing algorithm such as Argon2id with a unique salt per password and a tuned work factor.'],
+                ["q" => "Why is MD5 not offered here?", "a" => 'The browser Web Crypto digest API does not provide MD5. It is a legacy checksum and must not be trusted to authenticate data.'],
+                ["q" => "Is SHA-1 still usable?", "a" => 'Keep SHA-1 for legacy compatibility only. For new integrity checks use SHA-256 or stronger and compare with a digest obtained from a trusted source.'],
             ],
         ],
         "tr" => [
-            "intro" => "Özet fonksiyonu herhangi bir girdiyi sabit uzunlukta bir parmak izine çevirir ve süreç tek yönlüdür — çıktıdan girdiye dönemezsiniz. Başlıca kullanımı bütünlük denetimidir: bir dosyanın tek bitini değiştirin, özet tamamen farklı çıkar.",
+            "intro" => 'Kriptografik karma işlevi, veriden özet adı verilen sabit uzunluklu bir parmak izi üretir. İşlem doğrudan tersine çevrilemez ancak tahmin edilebilir girdiler denenip doğrulanabilir. Araç girdiğiniz metnin özetini hesaplar.',
             "steps" => [
                 "Özetlenmesini istediğiniz metni girin.",
                 "SHA-1, SHA-256, SHA-384 ve SHA-512 aynı anda hesaplanır.",
-                "Bir indirmeyi doğrulamak için sonucu yayımlanan değerle karşılaştırın.",
+                'Bilinen bir metnin özetini karşılaştırırken aynı boşlukları ve satır sonlarını kullanın. Bu araç yüklenen dosyaların özetini hesaplamaz.',
                 "İhtiyacınız olan özeti kopyalayın.",
             ],
             "faq" => [
                 ["q" => "Özet özgün metne geri çevrilebilir mi?", "a" => "Hayır, tek yönlü bir matematiksel fonksiyondur. Ters arama siteleri önceden hesaplanmış özet veritabanında arama yapar, gerçekte hiçbir şeyi tersine çevirmez."],
-                ["q" => "Parola saklamak için hangisini kullanmalıyım?", "a" => "Hiçbirini. SHA ailesi parolalar için fazla hızlıdır, kaba kuvvet tahminini kolaylaştıran da tam budur. bcrypt veya Argon2 kullanın — kasıtlı olarak yavaş ve tuzlanmış."],
-                ["q" => "MD5 neden burada sunulmuyor?", "a" => "Çünkü tarayıcıların standart kriptografi arayüzü olan Web Crypto MD5'i bilerek dışarıda bırakır — algoritma yıllardır kırık ve kasıtlı çakışma üretmek kolay. Eski bir dosyayı denetlemek için MD5 gerekiyorsa işletim sisteminizin komut satırı aracını kullanın."],
-                ["q" => "SHA-1 hâlâ kullanılabilir mi?", "a" => "Yalnızca dosya bütünlük denetimi ve Git gibi eski sistemlerle uyumluluk için. Dijital imza veya herhangi bir güvenlik amacı için kırıktır, SHA-256 veya daha güçlüsünü seçmelisiniz."],
+                ["q" => "Parola saklamak için hangisini kullanmalıyım?", "a" => 'Bu yalın özetlerin hiçbiri parola saklamaya uygun değildir. Her parola için benzersiz bir salt ve uygun bir iş yüküyle Argon2id gibi bir parola karma algoritması kullanın.'],
+                ["q" => "MD5 neden burada sunulmuyor?", "a" => 'Tarayıcının Web Crypto özet API\'si MD5 sunmaz. MD5 eski bir sağlama toplamıdır ve verinin özgünlüğünü doğrulamak için güvenilir değildir.'],
+                ["q" => "SHA-1 hâlâ kullanılabilir mi?", "a" => 'SHA-1\'i yalnızca eski sistemlerle uyumluluk için kullanın. Yeni bütünlük kontrollerinde SHA-256 veya daha güçlü bir algoritma seçin ve özeti güvenilir kaynaktan gelen değerle karşılaştırın.'],
 
             ],
         ],
     ],
 
     "uuid-generator" => [
+        'ru' => [
+            'intro' => 'UUID — это 128-битный идентификатор. Случайные UUID можно выдавать без центрального координатора. Совпадения возможны, но крайне маловероятны, поэтому распределённые системы могут присваивать такие идентификаторы независимо.',
+            'steps' => [
+                0 => 'Укажите, сколько идентификаторов нужно.',
+                1 => 'Инструмент тут же создаст их с помощью криптографического генератора.',
+                2 => 'Скопируйте весь список или нужные идентификаторы по одному.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Какова вероятность совпадения?',
+                    'a' => 'В версии 4 есть 122 случайных бита. Чтобы вероятность коллизии стала заметной, пришлось бы годами генерировать миллиарды идентификаторов в секунду. На практике риск пренебрежимо мал.',
+                ],
+                1 => [
+                    'q' => 'Что лучше для первичного ключа: UUID или автоинкремент?',
+                    'a' => 'UUID можно создать до вставки, и он не раскрывает количество записей. Он занимает больше места, а случайные UUID могут замедлить операции с индексом. Для распределённых систем такой компромисс часто оправдан.',
+                ],
+                2 => [
+                    'q' => 'Чем отличаются версия 1 и версия 4?',
+                    'a' => 'Версия 1 содержит метку времени и может раскрыть сведения об устройстве. Версия 4 использует случайные биты и не включает метку времени или адрес оборудования. UUID — идентификатор, а не пропуск для доступа.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'UUID 128 bitlik identifikatordur. Təsadüfi UUID-lər mərkəzi qurum olmadan yaradıla bilər; toqquşma mümkündür, lakin ehtimalı olduqca aşağıdır. Paylanmış sistemlər beləcə bir-birindən asılı olmadan identifikator ayıra bilir.',
+            'steps' => [
+                0 => 'Neçə identifikatora ehtiyacınız olduğunu seçin.',
+                1 => 'İdentifikatorlar kriptoqrafik təsadüfiliklə dərhal yaradılır.',
+                2 => 'Hamısını bir dəfəyə və ya lazım olanları tək-tək kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Toqquşma ehtimalı nə qədərdir?',
+                    'a' => '4-cü versiyada 122 təsadüfi bit var. Ehtimalın nəzərəçarpacaq səviyyəyə çatması üçün illərlə saniyədə milyardlarla identifikator yaratmaq lazım gələrdi; praktikada risk çox kiçikdir.',
+                ],
+                1 => [
+                    'q' => 'Verilənlər bazasının əsas açarı üçün UUID, yoxsa artan sayğac?',
+                    'a' => 'UUID-ni yazını əlavə etməzdən əvvəl yaratmaq olur və yazı sayını göstərmir. Bununla belə, daha çox yer tutur və təsadüfi UUID indeks əməliyyatlarını ləngidə bilər. Paylanmış sistemlərdə bu kompromis çox vaxt sərfəlidir.',
+                ],
+                2 => [
+                    'q' => '1-ci və 4-cü versiya arasında fərq nədir?',
+                    'a' => '1-ci versiyada vaxt möhürü var və identifikatoru yaradan cihaz barədə məlumat üzə çıxa bilər. 4-cü versiya təsadüfi bitlərdən istifadə edir, vaxt möhürü və avadanlıq ünvanı saxlamır. UUID identifikatordur, giriş etimadnaməsi deyil.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Un UUID est un identifiant sur 128 bits. Un UUID aléatoire ne nécessite pas d’autorité centrale. Les collisions restent possibles, mais elles sont extrêmement improbables : les systèmes distribués peuvent donc émettre ces identifiants indépendamment.',
+            'steps' => [
+                0 => 'Choisissez le nombre d’identifiants souhaités.',
+                1 => 'Ils sont générés instantanément à l’aide d’un générateur aléatoire cryptographique.',
+                2 => 'Copiez la liste entière ou les identifiants un par un.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quel est le risque de collision ?',
+                    'a' => 'La version 4 contient 122 bits aléatoires. Pour que le risque devienne notable, il faudrait produire des milliards d’identifiants par seconde pendant des années ; il est négligeable en pratique.',
+                ],
+                1 => [
+                    'q' => 'Pour la clé primaire, UUID ou compteur auto-incrémenté ?',
+                    'a' => 'Un UUID peut être généré avant l’insertion et ne révèle pas le nombre d’enregistrements. Il prend davantage de place et, s’il est aléatoire, peut ralentir les opérations sur l’index. Le compromis est souvent intéressant pour un système distribué.',
+                ],
+                2 => [
+                    'q' => 'Quelle est la différence entre les versions 1 et 4 ?',
+                    'a' => 'La version 1 contient un horodatage et peut révéler des informations sur l’hôte qui la génère. La version 4 utilise des bits aléatoires, sans horodatage ni adresse matérielle. Un UUID est un identifiant, pas un secret d’accès.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'UUID معرّف من 128 بت. يمكن توليد معرّفات UUID عشوائية دون جهة مركزية. يظل التصادم ممكنًا لكنه نادر جدًا، مما يتيح للأنظمة الموزّعة توليد المعرّفات باستقلالية.',
+            'steps' => [
+                0 => 'حدّد عدد المعرّفات التي تحتاجها.',
+                1 => 'تُولَّد فورًا باستخدام مولّد عشوائي تشفيري.',
+                2 => 'انسخ القائمة كاملةً أو انسخ المعرّفات واحدًا تلو الآخر.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما احتمال التصادم؟',
+                    'a' => 'يحتوي الإصدار 4 على 122 بت عشوائيًا. يلزم توليد مليارات المعرّفات في الثانية على مدى سنوات ليصبح احتمال التصادم ملحوظًا، ولذلك يمكن إهماله عمليًا.',
+                ],
+                1 => [
+                    'q' => 'أستخدم UUID أم رقمًا متزايدًا تلقائيًا كمفتاح أساسي؟',
+                    'a' => 'يمكن توليد UUID قبل إدراج السجل، وهو لا يكشف عدد السجلات. وفي المقابل يشغل مساحة أكبر وقد يبطئ الفهرسة إذا كان عشوائيًا. غالبًا ما يناسب هذا التوازن الأنظمة الموزّعة.',
+                ],
+                2 => [
+                    'q' => 'ما الفرق بين الإصدار 1 والإصدار 4؟',
+                    'a' => 'يتضمّن الإصدار 1 طابعًا زمنيًا وقد يكشف معلومات عن الجهاز الذي أنشأه. يستخدم الإصدار 4 بتّات عشوائية بلا طابع زمني أو عنوان عتادي. معرّف UUID ليس بيانات اعتماد للدخول.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "شناسه‌ی یکتای جهانی یا UUID عددی ۱۲۸ بیتی است که بدون هماهنگی با هیچ سرور مرکزی ساخته می‌شود و باز هم عملاً هرگز تکراری نمی‌شود. همین ویژگی آن را برای سامانه‌های توزیع‌شده که چند سرور هم‌زمان رکورد می‌سازند ایده‌آل می‌کند.",
+            "intro" => 'UUID شناسه‌ای 128 بیتی است. UUID تصادفی بدون مرجع مرکزی ساخته می‌شود؛ برخورد ممکن است اما احتمال آن بسیار کم است، بنابراین سامانه‌های توزیع‌شده می‌توانند مستقل شناسه تخصیص دهند.',
             "steps" => [
                 "تعداد شناسه‌های مورد نیاز را انتخاب کنید.",
                 "شناسه‌ها بلافاصله با تصادف رمزنگارانه تولید می‌شوند.",
@@ -2124,11 +2872,11 @@ return [
             "faq" => [
                 ["q" => "احتمال تکراری شدن چقدر است؟", "a" => "نسخه‌ی چهارم ۱۲۲ بیت تصادفی دارد. برای رسیدن به احتمال معنادار برخورد باید میلیاردها شناسه در ثانیه و برای سال‌ها تولید کنید؛ در عمل قابل چشم‌پوشی است."],
                 ["q" => "UUID را کلید اصلی پایگاه داده کنم یا عدد افزایشی؟", "a" => "UUID اجازه می‌دهد شناسه پیش از درج ساخته شود و تعداد رکوردها را لو نمی‌دهد. در عوض فضای بیشتری می‌گیرد و اگر تصادفی باشد نمایه‌ی پایگاه داده را کند می‌کند. برای سامانه‌های توزیع‌شده معمولاً ارزشش را دارد."],
-                ["q" => "تفاوت نسخه‌ی ۱ و ۴ چیست؟", "a" => "نسخه‌ی ۱ از زمان و نشانی کارت شبکه ساخته می‌شود، یعنی می‌تواند اطلاعات دستگاه را فاش کند. نسخه‌ی ۴ کاملاً تصادفی است و انتخاب پیش‌فرض درست."],
+                ["q" => "تفاوت نسخه‌ی ۱ و ۴ چیست؟", "a" => 'نسخهٔ 1 زمان‌مهر دارد و ممکن است اطلاعاتی از میزبان تولیدکننده آشکار کند. نسخهٔ 4 از بیت‌های تصادفی استفاده می‌کند و زمان‌مهر یا نشانی سخت‌افزار در آن نیست. UUID شناسه است و نباید جایگزین اعتبار دسترسی شود.'],
             ],
         ],
         "en" => [
-            "intro" => "A UUID is a 128-bit identifier generated without coordinating with any central server, yet in practice never collides. That property makes it ideal for distributed systems where several servers create records at the same time.",
+            "intro" => 'A UUID is a 128-bit identifier. Random UUIDs can be generated without a central authority; collisions are possible but extremely unlikely, which helps distributed systems assign IDs independently.',
             "steps" => [
                 "Choose how many identifiers you need.",
                 "They generate instantly using cryptographic randomness.",
@@ -2137,11 +2885,11 @@ return [
             "faq" => [
                 ["q" => "What are the odds of a collision?", "a" => "Version 4 carries 122 random bits. Reaching a meaningful collision probability would take billions of IDs per second for years — negligible in practice."],
                 ["q" => "UUID or auto-increment for a database primary key?", "a" => "A UUID lets you create the ID before insert and does not leak your record count. In exchange it takes more space and, if random, slows index performance. For distributed systems the trade is usually worth it."],
-                ["q" => "What is the difference between version 1 and version 4?", "a" => "Version 1 derives from the timestamp and network card address, so it can leak machine information. Version 4 is fully random and the correct default."],
+                ["q" => "What is the difference between version 1 and version 4?", "a" => 'Version 1 includes a timestamp and can reveal information about the generating host. Version 4 uses random bits and does not embed a timestamp or hardware address. A UUID is an identifier, not an access credential.'],
             ],
         ],
         "tr" => [
-            "intro" => "UUID, hiçbir merkezi sunucuyla eşgüdüm kurmadan üretilen 128 bitlik bir tanımlayıcıdır ve pratikte asla çakışmaz. Bu özellik onu, birden çok sunucunun aynı anda kayıt oluşturduğu dağıtık sistemler için ideal kılar.",
+            "intro" => 'UUID, 128 bitlik bir tanımlayıcıdır. Rastgele UUID\'ler merkezi bir otorite olmadan üretilebilir; çakışma olasılığı çok düşük ama sıfır değildir. Bu sayede dağıtık sistemler bağımsız olarak kimlik atayabilir.',
             "steps" => [
                 "Kaç tanımlayıcı istediğinizi seçin.",
                 "Kriptografik rastgelelikle anında üretilirler.",
@@ -2150,48 +2898,136 @@ return [
             "faq" => [
                 ["q" => "Çakışma olasılığı nedir?", "a" => "Sürüm 4, 122 rastgele bit taşır. Anlamlı bir çakışma olasılığına ulaşmak yıllarca saniyede milyarlarca kimlik üretmeyi gerektirir — pratikte ihmal edilebilir."],
                 ["q" => "Veritabanı birincil anahtarı için UUID mi otomatik artan sayı mı?", "a" => "UUID kimliği eklemeden önce oluşturmanızı sağlar ve kayıt sayınızı sızdırmaz. Karşılığında daha fazla yer kaplar ve rastgeleyse dizin başarımını yavaşlatır. Dağıtık sistemlerde takas genelde buna değer."],
-                ["q" => "Sürüm 1 ile sürüm 4 arasındaki fark nedir?", "a" => "Sürüm 1 zaman damgası ve ağ kartı adresinden türetilir, yani makine bilgisi sızdırabilir. Sürüm 4 tamamen rastgeledir ve doğru varsayılandır."],
+                ["q" => "Sürüm 1 ile sürüm 4 arasındaki fark nedir?", "a" => 'Sürüm 1 zaman damgası içerir ve üreten makineye ilişkin bilgi açığa çıkarabilir. Sürüm 4 rastgele bitleri kullanır, zaman damgası veya donanım adresi içermez. UUID bir tanımlayıcıdır; erişim kimlik bilgisi değildir.'],
             ],
         ],
     ],
 
     "byte-converter" => [
+        'ru' => [
+            'intro' => 'Размер файла можно выражать в десятичных единицах с основанием 1000 или двоичных с основанием 1024. Некоторые программы подписывают двоичные величины как десятичные. Инструмент позволяет сравнить обе системы.',
+            'steps' => [
+                0 => 'Введите число и выберите исходную единицу.',
+                1 => 'Результаты во всех единицах вычисляются сразу.',
+                2 => 'Включите режим SI, чтобы перейти с основания 1024 на 1000 и увидеть разницу.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему на диске объёмом 1 ТБ отображается 931 ГБ?',
+                    'a' => 'Десятичный терабайт содержит 1000 в четвёртой степени байт. Если разделить то же число байт на 1024 в третьей степени, получится примерно 931 GiB. Некоторые программы обозначают эту двоичную величину как GB.',
+                ],
+                1 => [
+                    'q' => 'Чем отличаются KB и KiB?',
+                    'a' => 'KiB — это ровно 1024 байта. Десятичный килобайт (kB, часто KB) — 1000 байт. KiB, MiB и GiB однозначно обозначают двоичные единицы.',
+                ],
+                2 => [
+                    'q' => 'Какая система используется для скорости сети?',
+                    'a' => 'Сетевую скорость обычно указывают в битах в секунду с основанием 1000. В байте восемь бит, поэтому подключение на 100 Мбит/с даёт максимум около 12.5 МБ/с без учёта накладных расходов.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Fayl ölçüsü 1000 əsaslı onluq və ya 1024 əsaslı ikilik vahidlərlə göstərilə bilər. Bəzi proqramlar ikilik qiyməti onluq vahid adı ilə göstərir. Alət hər iki əsası müqayisə etməyə imkan verir.',
+            'steps' => [
+                0 => 'Dəyəri və ilkin ölçü vahidini daxil edin.',
+                1 => 'Bütün vahidlər üzrə ekvivalentlər dərhal hesablanır.',
+                2 => 'Əsası 1024-dən 1000-ə keçirmək və fərqi görmək üçün SI seçimini aktiv edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => '1 TB disk niyə 931 GB kimi görünür?',
+                    'a' => 'Onluq terabayt 1000 üstü dörd baytdır. Eyni bayt sayını 1024 üstü üçə böldükdə təxminən 931 GiB alınır. Bəzi proqramlar bu ikilik dəyəri GB kimi işarələyir.',
+                ],
+                1 => [
+                    'q' => 'KB və KiB arasında fərq nədir?',
+                    'a' => 'KiB dəqiq 1024 baytdır. Onluq kilobayt (kB; tez-tez KB yazılır) 1000 baytdır. KiB, MiB və GiB ikilik vahidləri birmənalı göstərir.',
+                ],
+                2 => [
+                    'q' => 'Şəbəkə sürəti hansı əsasla hesablanır?',
+                    'a' => 'Şəbəkə sürəti adətən saniyədə bitlə və 1000 əsasında göstərilir. Bir bayt səkkiz bit olduğuna görə 100 Mbit/s bağlantının nəzəri həddi təxminən 12.5 MB/s-dir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'La taille d’un fichier s’exprime en unités décimales de base 1000 ou en unités binaires de base 1024. Certains logiciels utilisent des symboles décimaux pour les valeurs binaires. L’outil permet de comparer les deux bases.',
+            'steps' => [
+                0 => 'Saisissez une valeur et son unité de départ.',
+                1 => 'Les équivalents dans toutes les unités sont calculés instantanément.',
+                2 => 'Activez l’option SI pour passer de la base 1024 à la base 1000 et observer la différence.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi mon disque de 1 To affiche-t-il 931 Go ?',
+                    'a' => 'Un téraoctet décimal vaut 1000 à la puissance quatre octets. En divisant le même nombre d’octets par 1024 à la puissance trois, on obtient environ 931 Gio (GiB). Certains logiciels affichent cette valeur binaire avec un symbole décimal, Go ou GB.',
+                ],
+                1 => [
+                    'q' => 'Quelle différence entre KB et KiB ?',
+                    'a' => 'Un kibioctet (Kio ou KiB) vaut exactement 1024 octets. Un kilooctet décimal (ko ou kB, souvent affiché KB) vaut 1000 octets. KiB, MiB et GiB désignent explicitement des unités binaires.',
+                ],
+                2 => [
+                    'q' => 'Quelle base utilise-t-on pour le débit réseau ?',
+                    'a' => 'Le débit réseau est généralement indiqué en bits par seconde, en base 1000. Un octet vaut huit bits : une connexion à 100 Mbit/s plafonne donc autour de 12.5 Mo/s en théorie.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يمكن التعبير عن حجم الملف بوحدات عشرية أساسها 1000، أو بوحدات ثنائية أساسها 1024. تعرض بعض البرامج القيم الثنائية بتسميات عشرية؛ وتتيح لك الأداة مقارنة الأساسين.',
+            'steps' => [
+                0 => 'أدخل القيمة ووحدة القياس الأصلية.',
+                1 => 'تُحسب القيم المكافئة في جميع الوحدات فورًا.',
+                2 => 'فعّل خيار SI لتغيير الأساس من 1024 إلى 1000 وملاحظة تغيّر القيم.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا يظهر قرص سعة 1 TB على أنه 931 GB؟',
+                    'a' => 'يساوي التيرابايت العشري 1000 مرفوعًا للقوة الرابعة بالبايت. قسمة العدد نفسه من البايتات على 1024 مرفوعًا للقوة الثالثة تعطي قرابة 931 GiB. وتعرض بعض البرامج هذه الكمية الثنائية باسم GB.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين KB وKiB؟',
+                    'a' => 'يساوي KiB بالضبط 1024 بايت. الكيلوبايت العشري، ورمزه kB ويُعرض كثيرًا بالصيغة KB، يساوي 1000 بايت. تشير الرموز KiB وMiB وGiB صراحةً إلى وحدات ثنائية.',
+                ],
+                2 => [
+                    'q' => 'أيّ أساس يُستخدم لقياس سرعة الاتصال؟',
+                    'a' => 'تُقاس سرعة الشبكة عادةً بالبت في الثانية على أساس 1000. البايت ثمانية بتّات، لذا فإن الحد النظري لاتصال بسرعة 100 ميغابت/ث نحو 12.5 ميغابايت/ث.',
+                ],
+            ],
+        ],
         "fa" => [
-            "intro" => "بخش زیادی از سردرگمی درباره‌ی حجم فایل و فضای دیسک از یک اختلاف ساده می‌آید: سازندگان سخت‌افزار کیلوبایت را ۱۰۰۰ بایت حساب می‌کنند ولی سیستم‌عامل ۱۰۲۴ بایت. این ابزار کلید تعویض بین همین دو مبنا را دارد تا ببینید اختلاف از کجاست.",
+            "intro" => 'برای اندازهٔ فایل می‌توان از واحدهای ده‌دهی با پایهٔ 1000 یا واحدهای دودویی با پایهٔ 1024 استفاده کرد. بعضی نرم‌افزارها مقدار دودویی را با برچسب ده‌دهی نشان می‌دهند؛ این ابزار دو پایه را مقایسه می‌کند.',
             "steps" => [
                 "عدد و واحد مبدأ را وارد کنید.",
                 "معادل در همه‌ی واحدها بلافاصله محاسبه می‌شود.",
                 "گزینه‌ی SI را بزنید تا مبنا از ۱۰۲۴ به ۱۰۰۰ برود و تفاوت نتیجه را ببینید.",
             ],
             "faq" => [
-                ["q" => "چرا هارد یک ترابایتی من ۹۳۱ گیگابایت نشان می‌دهد؟", "a" => "چون سازنده یک ترابایت را ۱۰۰۰ به توان چهار بایت تعریف کرده ولی ویندوز همان ظرفیت را بر ۱۰۲۴ به توان چهار تقسیم می‌کند. فضایی گم نشده؛ فقط دو واحد اندازه‌گیری متفاوت است."],
-                ["q" => "تفاوت KB و KiB چیست؟", "a" => "KiB دقیقاً ۱۰۲۴ بایت است و KB طبق استاندارد ۱۰۰۰ بایت. واحدهای KiB و MiB و GiB برای رفع همین ابهام تعریف شدند، هرچند در گفتار روزمره کمتر به‌کار می‌روند."],
+                ["q" => "چرا هارد یک ترابایتی من ۹۳۱ گیگابایت نشان می‌دهد؟", "a" => 'ترابایت ده‌دهی برابر 1000 به توان چهار بایت است. تقسیم همان تعداد بایت بر 1024 به توان سه، حدود 931 GiB می‌دهد. بعضی نرم‌افزارها این مقدار دودویی را با برچسب GB نشان می‌دهند.'],
+                ["q" => "تفاوت KB و KiB چیست؟", "a" => 'KiB دقیقاً 1024 بایت است. کیلوبایت ده‌دهی (kB که اغلب KB نوشته می‌شود) 1000 بایت است. KiB، ‏MiB و GiB صراحتاً واحدهای دودویی را مشخص می‌کنند.'],
                 ["q" => "پهنای باند را با کدام مبنا حساب کنم؟", "a" => "سرعت شبکه معمولاً با بیت بر ثانیه و مبنای ۱۰۰۰ بیان می‌شود. توجه کنید که هشت بیت یک بایت است، پس اتصال ۱۰۰ مگابیتی در بهترین حالت حدود ۱۲٫۵ مگابایت در ثانیه می‌دهد."],
             ],
         ],
         "en" => [
-            "intro" => "Much of the confusion around file sizes and disk space comes from one simple disagreement: hardware makers count a kilobyte as 1000 bytes while operating systems use 1024. This tool lets you switch between those two conventions so you can see exactly where the discrepancy comes from.",
+            "intro" => 'File sizes can use decimal units based on 1000 or binary units based on 1024. Different software may label binary values as if they were decimal; this tool lets you compare the two bases.',
             "steps" => [
                 "Enter a value and its source unit.",
                 "Equivalents in every unit are computed instantly.",
                 "Toggle the SI option to move the base from 1024 to 1000 and watch the figures change.",
             ],
             "faq" => [
-                ["q" => "Why does my 1 TB drive show as 931 GB?", "a" => "The manufacturer defines a terabyte as 1000 to the fourth power bytes while Windows divides that same capacity by 1024 to the fourth. No space is missing — these are simply two different units."],
-                ["q" => "What is the difference between KB and KiB?", "a" => "KiB is exactly 1024 bytes; KB, by standard, is 1000. The KiB, MiB and GiB units exist precisely to remove this ambiguity, though everyday speech rarely uses them."],
+                ["q" => "Why does my 1 TB drive show as 931 GB?", "a" => 'A decimal terabyte is 1000 to the fourth power bytes. Dividing the same byte count by 1024 to the third power gives about 931 GiB. Some software labels that binary quantity as GB.'],
+                ["q" => "What is the difference between KB and KiB?", "a" => 'KiB is exactly 1024 bytes. A decimal kilobyte (kB, often shown as KB) is 1000 bytes. KiB, MiB and GiB explicitly indicate binary units.'],
                 ["q" => "Which base applies to bandwidth?", "a" => "Network speed is normally quoted in bits per second, base 1000. Remember eight bits make a byte, so a 100 Mbit connection tops out around 12.5 MB per second."],
             ],
         ],
         "tr" => [
-            "intro" => "Dosya boyutları ve disk alanı etrafındaki kafa karışıklığının çoğu tek bir uyuşmazlıktan gelir: donanım üreticileri kilobaytı 1000 bayt sayarken işletim sistemleri 1024 kullanır. Bu araç iki kural arasında geçiş yapmanızı sağlar, böylece farkın tam olarak nereden geldiğini görürsünüz.",
+            "intro" => 'Dosya boyutları, tabanı 1000 olan ondalık veya tabanı 1024 olan ikili birimlerle gösterilebilir. Bazı yazılımlar ikili değerleri ondalık etiketle gösterir; araç iki tabanı karşılaştırmanızı sağlar.',
             "steps" => [
                 "Bir değer ve kaynak birimini girin.",
                 "Tüm birimlerdeki karşılıklar anında hesaplanır.",
                 "SI seçeneğini işaretleyerek tabanı 1024'ten 1000'e alın ve değerlerin nasıl değiştiğini görün.",
             ],
             "faq" => [
-                ["q" => "1 TB diskim neden 931 GB görünüyor?", "a" => "Üretici terabaytı 1000 üzeri dört bayt olarak tanımlar, Windows ise aynı kapasiteyi 1024 üzeri dörde böler. Kaybolan alan yok — bunlar yalnızca iki farklı birim."],
-                ["q" => "KB ile KiB arasındaki fark nedir?", "a" => "KiB tam olarak 1024 bayttır; KB standarda göre 1000'dir. KiB, MiB ve GiB birimleri tam da bu belirsizliği gidermek için vardır, gerçi günlük konuşmada nadiren kullanılır."],
+                ["q" => "1 TB diskim neden 931 GB görünüyor?", "a" => 'Ondalık terabayt, 1000 üzeri dört bayttır. Aynı bayt sayısı 1024 üzeri üçe bölününce yaklaşık 931 GiB olur. Bazı yazılımlar bu ikili değeri GB etiketiyle gösterir.'],
+                ["q" => "KB ile KiB arasındaki fark nedir?", "a" => 'KiB tam olarak 1024 bayttır. Ondalık kilobayt (kB, çoğu yerde KB olarak gösterilir) 1000 bayttır. KiB, MiB ve GiB gösterimleri ikili birimleri açıkça belirtir.'],
                 ["q" => "Bant genişliği için hangi taban geçerli?", "a" => "Ağ hızı normalde saniyede bit ve 1000 tabanıyla belirtilir. Sekiz bitin bir bayt ettiğini unutmayın, yani 100 Mbit bağlantı en fazla saniyede yaklaşık 12,5 MB verir."],
             ],
         ],

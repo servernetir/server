@@ -15,6 +15,7 @@ on:
       - 'website/tests/localization-page-audit-test.php'
       - 'website/tests/localization-config-audit-test.php'
       - 'website/tests/localization-gateway-test.mjs'
+      - 'website/resources/content/webtools-seo.php'
       - 'website/resources/views/**'
       - 'website/config/**'
       - 'website/app/Http/Controllers/Auth/**'
