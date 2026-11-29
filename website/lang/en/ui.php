@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'Unix timestamp',
+    'wt_cc_css_var' => 'CSS variable',
+    'wt_cc_aa_large' => 'AA (large text)',
+    'wt_password_entropy' => 'About :bits bits of entropy',
     'sr_contract' => 'A fresh catalog quote is unavailable. This amount uses your existing monthly contract and the applicable term discount, without a new setup fee.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'Renew and choose billing period',
@@ -622,6 +626,8 @@ return [
     'wt_brg_shuffle' => 'Random blob',
     'wt_brg_none' => 'Reset',
     'wt_cp_mode' => 'Mode',
+    'wt_cp_example_heading' => 'Use the generated CSS on your website',
+    'wt_cp_example_description' => 'Replace the example clip-path declaration below with the output above. Give the element dimensions and a background or image. This tool generates CSS; it does not export a cropped image file.',
     'wt_cp_poly' => 'Polygon',
     'wt_cp_circle' => 'Circle',
     'wt_cp_ellipse' => 'Ellipse',

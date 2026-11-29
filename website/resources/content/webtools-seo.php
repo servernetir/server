@@ -3035,8 +3035,120 @@ return [
 
 
     'barcode-generator' => [
+        'ru' => [
+            'intro' => 'В режиме Code 128 набор C упаковывает пару цифр в один символ данных. Инструмент сам выбирает наборы, добавляет контрольную сумму и оставляет пустые поля. Сохраняйте эти поля при печати.',
+            'steps' => [
+                0 => 'Введите текст или число, которое хотите закодировать.',
+                1 => 'Выберите стандарт Code 128 или EAN-13.',
+                2 => 'Настройте ширину модуля и высоту штрихов ползунками.',
+                3 => 'Чтобы напечатать данные под штрихами, включите читаемую подпись.',
+                4 => 'Нажмите «Скачать PNG», чтобы сохранить штрихкод.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему не принимаются буквы с диакритикой или нелатинский текст?',
+                    'a' => 'Кодировщик Code 128 этого инструмента принимает коды ASCII 0–127. Буквы с диакритикой и нелатинские символы не поддерживаются; для текста Unicode попробуйте QR-код.',
+                ],
+                1 => [
+                    'q' => 'Чем отличаются наборы A, B и C?',
+                    'a' => 'В наборе A есть заглавные буквы и управляющие символы; в B — буквы обоих регистров; C кодирует пары цифр. Инструмент сам выбирает и показывает использованные наборы.',
+                ],
+                2 => [
+                    'q' => 'Нужно ли вводить контрольную цифру EAN-13 самостоятельно?',
+                    'a' => 'Нет. Введите 12 цифр, и последняя будет рассчитана по чередующимся весам 1 и 3. Если введены все 13 цифр, инструмент проверит контрольную цифру и покажет правильную при несовпадении.',
+                ],
+                3 => [
+                    'q' => 'Почему распечатанный штрихкод не считывается?',
+                    'a' => 'Проверьте, не обрезаны ли пустые поля и не стал ли PNG растянутым или размытым при изменении размера. При необходимости увеличьте ширину модуля до экспорта, а затем проверьте отпечаток нужного размера реальным сканером.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Code 128 rejimində C dəsti iki rəqəmi bir məlumat simvolunda kodlayır. Alət kod dəstlərini avtomatik seçir, yoxlama cəmi və boş kənar zolaqları əlavə edir. Çap edərkən bu zolaqları saxlayın.',
+            'steps' => [
+                0 => 'Kodlaşdırmaq istədiyiniz mətni və ya rəqəmi yazın.',
+                1 => 'Ştrix-kod növü kimi Code 128 və ya EAN-13 seçin.',
+                2 => 'Modulun enini və çubuqların hündürlüyünü sürgülərlə seçin.',
+                3 => 'Məlumatı zolaqların altında göstərmək üçün oxunaqlı mətn seçimini aktiv edin.',
+                4 => 'Ştrix-kodu saxlamaq üçün «PNG endir» düyməsinə basın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Vurğu işarəli hərflər və ya Latın əlifbası xaricindəki mətn niyə qəbul olunmur?',
+                    'a' => 'Alətin Code 128 kodlayıcısı ASCII 0–127 aralığını qəbul edir. Diakritik işarəli hərflər və Latın əlifbası xaricindəki yazı qəbul edilmir; Unicode mətn üçün QR kodu sınayın.',
+                ],
+                1 => [
+                    'q' => 'A, B və C kod dəstləri arasında hansı fərq var?',
+                    'a' => 'A dəstində böyük hərflər və idarəetmə simvolları, B dəstində böyük və kiçik hərflər var; C dəsti rəqəm cütlərini kodlayır. Alət kod dəstlərini özü seçir və göstərir.',
+                ],
+                2 => [
+                    'q' => 'EAN-13 yoxlama rəqəmini özüm daxil etməliyəm?',
+                    'a' => 'Xeyr. 12 rəqəm daxil edin; sonuncu rəqəm 1 və 3 çəkiləri növbələşdirilərək hesablanır. Bütün 13 rəqəmi daxil etsəniz, alət yoxlama rəqəmini yoxlayır və uyğunsuzluqda düzgün dəyəri göstərir.',
+                ],
+                3 => [
+                    'q' => 'Çap edilmiş ştrix-kodum niyə oxunmur?',
+                    'a' => 'Boş kənarların kəsilmədiyini, PNG ölçüsü dəyişəndə təsvirin pozulmadığını və bulanıqlaşmadığını yoxlayın. Lazımdırsa, ixracdan əvvəl modulun enini artırın, sonra hədəf ölçüdə çapı istifadə edəcəyiniz skanerlə sınayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'En Code 128, le jeu C code une paire de chiffres dans un seul symbole de données. L’outil sélectionne les jeux automatiquement, calcule le contrôle et ajoute des marges blanches. Conservez ces marges à l’impression.',
+            'steps' => [
+                0 => 'Saisissez le texte ou le nombre à encoder.',
+                1 => 'Choisissez la symbologie Code 128 ou EAN-13.',
+                2 => 'Réglez la largeur du module et la hauteur des barres avec les curseurs.',
+                3 => 'Cochez l’option de texte lisible pour afficher les données sous les barres.',
+                4 => 'Cliquez sur « Télécharger le PNG » pour enregistrer le code-barres.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi les lettres accentuées ou les caractères non latins sont-ils refusés ?',
+                    'a' => 'L’encodeur Code 128 de cet outil accepte les codes ASCII 0–127. Les caractères accentués et non latins sont refusés ; essayez un code QR pour le texte Unicode.',
+                ],
+                1 => [
+                    'q' => 'Quelle différence entre les jeux de codes A, B et C ?',
+                    'a' => 'Le jeu A inclut les majuscules et les caractères de contrôle, le jeu B les deux casses, et le jeu C code des paires de chiffres. L’outil choisit et affiche automatiquement les jeux utilisés.',
+                ],
+                2 => [
+                    'q' => 'Dois-je saisir moi-même le chiffre de contrôle EAN-13 ?',
+                    'a' => 'Non. Saisissez 12 chiffres : le dernier est calculé avec les coefficients 1 et 3 en alternance. Si vous saisissez les 13 chiffres, l’outil vérifie le dernier et indique la valeur correcte en cas d’erreur.',
+                ],
+                3 => [
+                    'q' => 'Pourquoi mon code-barres imprimé ne se lit-il pas ?',
+                    'a' => 'Vérifiez que les marges blanches n’ont pas été coupées et que le PNG n’a pas été déformé ou flouté lors du redimensionnement. Augmentez au besoin la largeur du module avant l’export, puis essayez l’impression à la taille voulue avec le lecteur réel.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يستخدم خيار Code 128 المجموعة C لترميز زوج من الأرقام في رمز بيانات واحد. تختار الأداة مجموعات الترميز تلقائيًا وتضيف قيمة تحقق وهوامش فارغة. احتفظ بتلك الهوامش عند الطباعة.',
+            'steps' => [
+                0 => 'اكتب النص أو العدد الذي تريد ترميزه.',
+                1 => 'اختر نظام الترميز Code 128 أو EAN-13.',
+                2 => 'اضبط عرض الوحدة وارتفاع الأشرطة باستخدام أشرطة التمرير.',
+                3 => 'فعّل خيار النص المقروء لطباعة البيانات تحت الأشرطة.',
+                4 => 'اضغط «تنزيل PNG» لحفظ الرمز الشريطي.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لا تُقبل الحروف ذات العلامات أو النصوص المكتوبة بغير اللاتينية؟',
+                    'a' => 'يقبل مرمّز Code 128 في هذه الأداة رموز ASCII من 0 إلى 127. تُرفض الأحرف ذات العلامات والكتابات غير اللاتينية؛ جرّب رمز QR لنصوص Unicode.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين مجموعات الترميز A وB وC؟',
+                    'a' => 'تضم المجموعة A الحروف الكبيرة ومحارف التحكم، وتضم B الحروف الكبيرة والصغيرة، وترمّز C أزواج الأرقام. تختار الأداة المجموعات وتعرضها تلقائيًا.',
+                ],
+                2 => [
+                    'q' => 'هل يجب إدخال رقم التحقّق في EAN-13 بنفسي؟',
+                    'a' => 'لا. أدخل 12 رقمًا لتحسب الأداة الأخير بأوزان 1 و3 بالتناوب. إذا أدخلت الأرقام الـ13 كلّها، تتحقّق الأداة من الرقم الأخير وتعرض القيمة الصحيحة إذا اختلفت.',
+                ],
+                3 => [
+                    'q' => 'لماذا لا يُقرأ الرمز الشريطي بعد طباعته؟',
+                    'a' => 'تأكّد من عدم قص الهوامش الفارغة أو تشويه صورة PNG أو طمسها عند تغيير الحجم. زد عرض الوحدة قبل التصدير عند الحاجة، ثم جرّب قراءة نسخة مطبوعة بالمقاس النهائي باستخدام الماسح الفعلي.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'کدست C در استاندارد Code 128 هر دو رقم را در یک نماد ۱۱ ماژولی جا می‌دهد؛ به همین دلیل یک عدد ۱۲ رقمی به‌جای ۱۲ نماد فقط ۶ نماد می‌گیرد. این ابزار خودش بین کدست‌های A، B و C سوییچ می‌کند و کاراکتر کنترلی مبنای ۱۰۳ را حساب می‌کند. رایج‌ترین اشتباه هم بریدن حاشیه سفید کنار بارکد است؛ بدون دست‌کم ۱۰ ماژول فضای خالی، اسکنر اصلاً بارکد را پیدا نمی‌کند.',
+            'intro' => 'گزینهٔ Code 128 با مجموعهٔ C یک جفت رقم را در یک نماد داده کدگذاری می‌کند. ابزار مجموعه‌ها را خودکار انتخاب می‌کند، رقم کنترل و حاشیهٔ خالی اضافه می‌کند. حاشیه‌ها را هنگام چاپ برش نزنید.',
             'steps' => [
                 'متن یا عدد را در کادر ورودی بنویسید.',
                 'استاندارد را روی Code 128 یا EAN-13 بگذارید.',
@@ -3045,14 +3157,14 @@ return [
                 'با دکمه دانلود، خروجی را به صورت PNG ذخیره کنید.',
             ],
             'faq' => [
-                ['q' => 'چرا با متن فارسی بارکد ساخته نمی‌شود؟', 'a' => 'Code 128 فقط نویسه‌های ASCII با کد ۰ تا ۱۲۷ را پوشش می‌دهد و حروف فارسی در این محدوده نیستند. ابزار به‌جای تولید بارکد خرابی که هیچ اسکنری درست نمی‌خواند، خطا می‌دهد و همان نویسه غیرمجاز را نشان می‌دهد. برای داده فارسی باید سراغ QR Code بروید.'],
-                ['q' => 'فرق کدست A، B و C چیست و کدام را انتخاب کنم؟', 'a' => 'کدست A حروف بزرگ و نویسه‌های کنترلی، کدست B حروف بزرگ و کوچک، و کدست C فقط جفت‌رقم را پوشش می‌دهد. لازم نیست خودتان انتخاب کنید؛ ابزار برای هر بخش از داده کوتاه‌ترین حالت را برمی‌دارد و توالی سوییچ‌ها را زیر بارکد نشان می‌دهد.'],
+                ['q' => 'چرا با متن فارسی بارکد ساخته نمی‌شود؟', 'a' => 'پیاده‌سازی Code 128 در این ابزار فقط کدهای ASCII از 0 تا 127 را می‌پذیرد. حروف اعراب‌دار و خط‌های غیرلاتین پذیرفته نمی‌شوند؛ برای متن یونی‌کد از QR استفاده کنید.'],
+                ['q' => 'فرق کدست A، B و C چیست و کدام را انتخاب کنم؟', 'a' => 'مجموعهٔ A حروف بزرگ و نویسه‌های کنترلی، مجموعهٔ B حروف بزرگ و کوچک و مجموعهٔ C جفت‌رقم‌ها را کدگذاری می‌کند. ابزار مجموعه‌ها را خودکار انتخاب و نمایش می‌دهد.'],
                 ['q' => 'برای EAN-13 باید رقم کنترل را هم وارد کنم؟', 'a' => 'نه. اگر ۱۲ رقم بدهید، رقم سیزدهم با فرمول وزنی ۱ و ۳ محاسبه و اضافه می‌شود. اگر هر ۱۳ رقم را وارد کنید، ابزار رقم کنترل شما را بررسی می‌کند و اگر غلط باشد مقدار درست را نشان می‌دهد.'],
-                ['q' => 'چرا بارکدی که چاپ کردم اسکن نمی‌شود؟', 'a' => 'معمولاً به‌خاطر کوچک‌شدن تصویر موقع چاپ یا حذف حاشیه سفید است. فایل PNG را با ابعاد اصلی چاپ کنید و عرض ماژول را دست‌کم روی ۲ بگذارید. توجه کنید که خروجی این ابزار بیت‌مپ است نه وکتور؛ برای چاپ در ابعاد بزرگ، به‌جای بزرگ‌کردن تصویر، عرض ماژول را بالاتر ببرید.'],
+                ['q' => 'چرا بارکدی که چاپ کردم اسکن نمی‌شود؟', 'a' => 'مطمئن شوید حاشیه‌های خالی بریده نشده و PNG هنگام تغییر اندازه کشیده یا تار نشده است. در صورت نیاز، پیش از خروجی پهنای ماژول را بیشتر کنید و نسخهٔ چاپی در اندازهٔ نهایی را با اسکنر واقعی امتحان کنید.'],
             ],
         ],
         'en' => [
-            'intro' => 'Code set C in Code 128 packs two digits into a single 11-module symbol, so a 12-digit number costs 6 symbols instead of 12. This generator switches between code sets A, B and C on its own and computes the modulo-103 check character for you. The most common failure is cropping the white margin: without at least 10 modules of quiet zone, a scanner will not even locate the barcode.',
+            'intro' => 'The Code 128 option uses code set C to encode a pair of digits in one data symbol. The tool selects code sets automatically, adds a checksum and includes blank margins. Keep those margins when you print.',
             'steps' => [
                 'Type the text or number you want to encode.',
                 'Choose Code 128 or EAN-13 as the symbology.',
@@ -3061,14 +3173,14 @@ return [
                 'Hit Download PNG to save the barcode.',
             ],
             'faq' => [
-                ['q' => 'Why does my accented or non-Latin text fail?', 'a' => 'Code 128 covers only ASCII characters 0-127, so accented letters and non-Latin scripts fall outside it. Rather than silently emitting a barcode no scanner decodes correctly, the tool raises an error and shows you the offending character. Use a QR code for that data instead.'],
-                ['q' => 'What is the difference between code sets A, B and C?', 'a' => 'Set A carries uppercase letters and control characters, set B carries upper and lowercase, and set C carries pairs of digits only. You never pick one manually: the tool takes the shortest option for each run of data and prints the resulting switch sequence under the barcode.'],
+                ['q' => 'Why does my accented or non-Latin text fail?', 'a' => 'This tool’s Code 128 encoder accepts ASCII codes 0–127. Accented letters and non-Latin scripts are rejected; try a QR code for Unicode text.'],
+                ['q' => 'What is the difference between code sets A, B and C?', 'a' => 'Set A includes letters in uppercase and control characters; set B includes both cases; set C encodes digit pairs. This tool chooses automatically and shows the code sets it selected.'],
                 ['q' => 'Do I have to supply the EAN-13 check digit myself?', 'a' => 'No. Enter 12 digits and the thirteenth is derived with the alternating 1 and 3 weighting. Enter all 13 and the tool validates your check digit instead, reporting the correct value when it disagrees.'],
-                ['q' => 'My printed barcode will not scan. What went wrong?', 'a' => 'Usually the image was scaled down on the way to the printer, or the white margin was trimmed. Print the PNG at its native pixel size and keep module width at 2 or above. Note the output is a bitmap, not vector: for large-format printing raise the module width rather than enlarging the image.'],
+                ['q' => 'My printed barcode will not scan. What went wrong?', 'a' => 'Check that the blank margins were not trimmed and that the PNG was not distorted or blurred when resized. Choose a larger module width before exporting if needed, then test a print at the intended size with the actual scanner.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Code 128 standardındaki C kod seti iki rakamı tek bir 11 modüllük sembole sığdırır; bu yüzden 12 haneli bir sayı 12 yerine yalnızca 6 sembol tutar. Bu araç A, B ve C kod setleri arasında kendisi geçiş yapar ve modulo-103 kontrol karakterini sizin yerinize hesaplar. En sık yapılan hata kenardaki beyaz boşluğu kırpmaktır: en az 10 modüllük sessiz bölge olmadan okuyucu barkodu bulamaz bile.',
+            'intro' => 'Code 128 seçeneği, C kümesiyle iki rakamı tek veri sembolüne kodlar. Araç kod kümelerini otomatik seçer, kontrol toplamı ile boş kenar payları ekler. Yazdırırken bu payları koruyun.',
             'steps' => [
                 'Kodlamak istediğiniz metni veya sayıyı yazın.',
                 'Standart olarak Code 128 veya EAN-13 seçin.',
@@ -3077,15 +3189,127 @@ return [
                 'PNG indir düğmesiyle barkodu kaydedin.',
             ],
             'faq' => [
-                ['q' => 'Türkçe karakterli metin neden çalışmıyor?', 'a' => 'Code 128 yalnızca 0-127 aralığındaki ASCII karakterlerini kapsar; ç, ğ, ı, ö, ş ve ü bu aralığın dışında kalır. Araç hiçbir okuyucunun doğru çözemeyeceği bozuk bir barkod üretmek yerine hata verir ve sorunlu karakteri gösterir. Bu karakterler gerekiyorsa QR kod kullanın.'],
-                ['q' => 'A, B ve C kod setleri arasındaki fark nedir?', 'a' => 'A seti büyük harfleri ve kontrol karakterlerini, B seti büyük ve küçük harfleri, C seti ise yalnızca rakam çiftlerini taşır. Elle seçim yapmanız gerekmez: araç verinin her bölümü için en kısa seçeneği kullanır ve ortaya çıkan geçiş sırasını barkodun altında gösterir.'],
+                ['q' => 'Türkçe karakterli metin neden çalışmıyor?', 'a' => 'Bu aracın Code 128 kodlayıcısı 0–127 arasındaki ASCII kodlarını kabul eder. Aksanlı harfler ve Latin dışı alfabeler kabul edilmez; Unicode metin için QR kodu deneyin.'],
+                ['q' => 'A, B ve C kod setleri arasındaki fark nedir?', 'a' => 'A kümesi büyük harfleri ve denetim karakterlerini; B kümesi büyük ve küçük harfleri; C kümesi rakam çiftlerini kodlar. Araç kümeleri otomatik seçer ve seçimlerini gösterir.'],
                 ['q' => 'EAN-13 kontrol hanesini kendim girmeli miyim?', 'a' => 'Hayır. 12 hane girerseniz on üçüncü hane, dönüşümlü 1 ve 3 ağırlıklandırmasıyla hesaplanıp eklenir. 13 hanenin tamamını girerseniz araç sizin kontrol hanenizi doğrular ve uyuşmadığında doğru değeri bildirir.'],
-                ['q' => 'Yazdırdığım barkod neden okunmuyor?', 'a' => 'Genellikle görsel yazdırılırken küçültülmüştür ya da beyaz kenar boşluğu kırpılmıştır. PNG dosyasını kendi piksel boyutunda yazdırın ve modül genişliğini en az 2 tutun. Çıktının vektör değil bitmap olduğunu unutmayın: büyük boyutlu baskı için görseli büyütmek yerine modül genişliğini artırın.'],
+                ['q' => 'Yazdırdığım barkod neden okunmuyor?', 'a' => 'Boş kenar paylarının kesilmediğini, PNG\'nin boyutlandırma sırasında bozulmadığını ya da bulanıklaşmadığını kontrol edin. Gerekirse dışa aktarmadan önce modül genişliğini artırın, ardından hedef boyuttaki baskıyı asıl tarayıcıyla deneyin.'],
             ],
         ],
     ],
 
     'border-radius-generator' => [
+        'ru' => [
+            'intro' => 'Процентный border-radius рассчитывается отдельно по ширине и высоте, поэтому 50% превращает прямоугольник в эллипс, а не в круг. Косая черта (/) разделяет горизонтальные и вертикальные радиусы каждого угла. Инструмент даёт настроить все углы, в том числе 8 значений в эллиптическом режиме, и показывает результат вместе с CSS.',
+            'steps' => [
+                0 => 'Выберите простой или эллиптический режим и единицы px либо %.',
+                1 => 'Двигайте ползунки углов и следите за изменением формы.',
+                2 => 'Для начала выберите готовую форму: капсулу, сквиркл или произвольное пятно.',
+                3 => 'Свяжите углы, чтобы менять их все одновременно.',
+                4 => 'Скопируйте правило border-radius прямо в таблицу стилей.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему border-radius: 50% не превращает прямоугольную кнопку в круг?',
+                    'a' => 'Проценты применяются отдельно к ширине и высоте, поэтому прямоугольник становится эллипсом. Для формы капсулы задайте радиус в px больше половины короткой стороны или выберите готовую «Капсулу».',
+                ],
+                1 => [
+                    'q' => 'Что делает косая черта (/) в значении border-radius?',
+                    'a' => 'До черты идут горизонтальные радиусы углов, после неё — вертикальные. Независимая настройка даёт плавные углы, из которых удобно собирать органические формы.',
+                ],
+                2 => [
+                    'q' => 'Это настоящие сквирклы, как у Apple?',
+                    'a' => 'Нет. Настоящий сквиркл — это суперэллипс, который нельзя точно повторить через border-radius. Инструмент даёт близкий по виду результат силами браузера, без SVG и clip-path.',
+                ],
+                3 => [
+                    'q' => 'В каком порядке идут четыре значения?',
+                    'a' => 'Верхний левый, верхний правый, нижний правый, нижний левый — по часовой стрелке. Совпадающие значения инструмент автоматически сокращает.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'CSS-də faizlə verilən border-radius hər ox üzrə ayrıca hesablanır. Buna görə 50% düzbucaqlıda dairə deyil, ellips yaradır. Kəsr xətti (/) hər küncün üfüqi və şaquli radiuslarını ayırır. Alət bütün küncləri, o cümlədən elliptik rejimdə 8 dəyəri tənzimləməyə, nəticəni görməyə və CSS kodunu kopyalamağa imkan verir.',
+            'steps' => [
+                0 => 'Sadə və ya elliptik rejimi, sonra px və ya % vahidini seçin.',
+                1 => 'Künclərin sürgülərini sürüşdürün və önizləmədə formanın dəyişməsinə baxın.',
+                2 => 'Başlanğıc üçün kapsul, yumru kvadrat və ya sərbəst forma şablonunu seçin.',
+                3 => 'Bütün küncləri eyni vaxtda dəyişmək üçün «Küncləri əlaqələndir» seçimini aktiv edin.',
+                4 => 'Yaradılan border-radius qaydasını birbaşa üslub faylına köçürün.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'border-radius: 50% niyə düzbucaqlı düyməni dairəyə çevirmir?',
+                    'a' => 'Faizlər enə və hündürlüyə ayrı-ayrılıqda tətbiq olunur, buna görə kvadrat olmayan forma ellipsə çevrilir. Kapsul almaq üçün qısa tərəfin yarısından böyük px dəyəri seçin və ya kapsul şablonuna basın.',
+                ],
+                1 => [
+                    'q' => 'border-radius dəyərində kəsr xəttinin (/) rolu nədir?',
+                    'a' => 'Xətdən əvvəl üfüqi, sonra isə şaquli künc radiusları yazılır. Bu ayrılıq yumşaq və sərbəst formalı künclər yaratmağa imkan verir.',
+                ],
+                2 => [
+                    'q' => 'Bunlar Apple üslubundakı həqiqi squircle formalarıdır?',
+                    'a' => 'Xeyr. Əsl squircle superellipsdir və onu border-radius ilə eynilə yaratmaq mümkün deyil. Bu alət SVG və ya clip-path tələb etməyən, brauzerin çəkdiyi yaxın bir görünüş verir.',
+                ],
+                3 => [
+                    'q' => 'Dörd dəyər hansı ardıcıllıqla yazılır?',
+                    'a' => 'Yuxarı sol, yuxarı sağ, aşağı sağ, aşağı sol — yuxarı soldan saat əqrəbi istiqamətində. Dəyərlər təkrarlanırsa, alət yazılışı avtomatik qısaldır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'En CSS, les pourcentages de border-radius sont calculés séparément sur chaque axe. Sur un rectangle, 50% forme donc une ellipse. La barre oblique (/) sépare les rayons horizontaux et verticaux de chaque coin. Ajustez les quatre coins, y compris en mode elliptique à 8 valeurs, et copiez le CSS de l’aperçu.',
+            'steps' => [
+                0 => 'Choisissez le mode Simple ou Elliptique ainsi que l’unité px ou %.',
+                1 => 'Déplacez les curseurs des coins et observez la forme changer en direct.',
+                2 => 'Partez d’une forme prédéfinie : pilule, carré arrondi ou forme organique.',
+                3 => 'Activez la liaison des coins pour les déplacer tous ensemble.',
+                4 => 'Copiez la règle border-radius générée dans votre feuille de style.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi border-radius: 50% ne rend-il pas mon bouton rectangulaire circulaire ?',
+                    'a' => 'Les pourcentages s’appliquent séparément à la largeur et à la hauteur : un rectangle devient une ellipse. Pour une forme de pilule, utilisez une valeur en px supérieure à la moitié du petit côté, ou choisissez le préréglage Pilule.',
+                ],
+                1 => [
+                    'q' => 'À quoi sert la barre oblique (/) dans une valeur de border-radius ?',
+                    'a' => 'Les valeurs avant la barre donnent les rayons horizontaux de chaque coin, celles après la barre les rayons verticaux. Cette séparation permet de créer des contours organiques.',
+                ],
+                2 => [
+                    'q' => 'S’agit-il de vrais squircles comme ceux d’Apple ?',
+                    'a' => 'Non. Un vrai squircle est une superellipse que border-radius ne reproduit pas exactement. L’outil donne un effet proche, pris en charge par le navigateur sans SVG ni clip-path.',
+                ],
+                3 => [
+                    'q' => 'Dans quel ordre placer les quatre valeurs ?',
+                    'a' => 'En haut à gauche, en haut à droite, en bas à droite, en bas à gauche : dans le sens horaire depuis le coin supérieur gauche. L’outil abrège la règle lorsque les valeurs le permettent.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تُحسب نسب border-radius في CSS لكل محور على حدة؛ لذلك ينتج عن 50% على مستطيل شكل إهليلجي لا دائرة. تفصل الشرطة المائلة (/) أنصاف الأقطار الأفقية والرأسية لكل زاوية. تحكّم في الزوايا الأربع، أو استخدم الوضع الإهليلجي ذي 8 قيم، وعاين النتيجة وانسخ CSS.',
+            'steps' => [
+                0 => 'اختر الوضع البسيط أو الإهليلجي، وحدّد الوحدة px أو %.',
+                1 => 'حرّك أشرطة التحكم في الزوايا وراقب تغيّر الشكل في المعاينة المباشرة.',
+                2 => 'اختر شكلًا جاهزًا للبدء، مثل الكبسولة أو المربّع المستدير أو الشكل العضوي.',
+                3 => 'فعّل ربط الزوايا لتحريكها الأربع معًا.',
+                4 => 'انسخ قاعدة border-radius الناتجة مباشرةً إلى ورقة الأنماط.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لا يحوّل border-radius: 50% الزر المستطيل إلى دائرة؟',
+                    'a' => 'تُطبَّق النسب على العرض والارتفاع كلًّا على حدة، فيصبح العنصر غير المربّع إهليلجيًا. للحصول على شكل كبسولة، استخدم قيمة px أكبر من نصف الضلع الأقصر أو اختر إعداد الكبسولة.',
+                ],
+                1 => [
+                    'q' => 'ماذا تفعل الشرطة المائلة (/) في قيمة border-radius؟',
+                    'a' => 'تحدّد القيم قبل الشرطة أنصاف الأقطار الأفقية لكل زاوية، وتحدّد القيم بعدها أنصاف الأقطار الرأسية. يتيح هذا الفصل تشكيل حواف عضوية.',
+                ],
+                2 => [
+                    'q' => 'هل هذه أشكال squircle مطابقة لأشكال Apple؟',
+                    'a' => 'لا. شكل squircle الحقيقي منحنى فائق الإهليلج لا يمكن مطابقته بخاصية border-radius. تعطي الأداة شكلًا قريبًا يدعمه المتصفّح دون SVG أو clip-path.',
+                ],
+                3 => [
+                    'q' => 'ما ترتيب القيم الأربع؟',
+                    'a' => 'أعلى اليسار، ثم أعلى اليمين، ثم أسفل اليمين، ثم أسفل اليسار، مع عقارب الساعة. تختصر الأداة القاعدة تلقائيًا عند تكرار بعض القيم.',
+                ],
+            ],
+        ],
         'fa' => [
             'intro' => 'در CSS مقدارهای درصدی border-radius نسبت به هر محور جداگانه محاسبه می‌شوند؛ یعنی ۵۰٪ روی یک مستطیل به‌جای دایره یک بیضی می‌سازد. با نویسهٔ اسلش (/) هم می‌توانید شعاع افقی و عمودی هر گوشه را جدا تعیین کنید و همین راز ساختن شکل‌های ارگانیک و حبابی است. این ابزار هر چهار گوشه و حالت هشت‌مقداری بیضوی را با پیش‌نمایش زنده در اختیارتان می‌گذارد و کد آمادهٔ کپی را همان لحظه می‌سازد.',
             'steps' => [
@@ -3137,6 +3361,118 @@ return [
     ],
 
     'clip-path-generator' => [
+        'ru' => [
+            'intro' => 'Свойство clip-path меняет видимую область, не меняя размер и положение элемента в раскладке. За пределами отсечения события указателя обычно не срабатывают. Перетаскивайте вершины и копируйте точный CSS для polygon, circle, ellipse или inset. Значения в процентах привязаны к самому элементу и масштабируются вместе с ним.',
+            'steps' => [
+                0 => 'Выберите многоугольник, круг, эллипс или отступ либо загрузите готовую форму, например звезду или речевое облако.',
+                1 => 'Перетаскивайте маркеры на предпросмотре, пока не получите нужную форму.',
+                2 => 'В режиме многоугольника добавьте вершину двойным щелчком. Чтобы удалить её, щёлкните по маркеру правой кнопкой.',
+                3 => 'При желании выберите своё изображение и посмотрите, как оно обрезается.',
+                4 => 'Скопируйте код clip-path и вставьте его в CSS элемента.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Чем clip-path отличается от overflow: hidden?',
+                    'a' => 'overflow: hidden обрезает выступающее содержимое по границе блока, в том числе скруглённой. clip-path задаёт видимую геометрическую область, например круг или многоугольник. Раскладка и правила прокрутки элемента при этом не меняются.',
+                ],
+                1 => [
+                    'q' => 'Почему у обрезанного элемента пропала тень box-shadow?',
+                    'a' => 'Отсечение может срезать и тень. Поместите элемент во внешний контейнер без отсечения и задайте контейнеру filter: drop-shadow(), чтобы тень повторяла видимый контур.',
+                ],
+                2 => [
+                    'q' => 'Можно ли анимировать clip-path?',
+                    'a' => 'Совместимые базовые формы можно интерполировать. Например, два многоугольника плавно переходят друг в друга, если у них одинаковое число вершин и одно правило заливки. Между кругом и многоугольником такого плавного перехода нет.',
+                ],
+                3 => [
+                    'q' => 'Относительно чего считаются проценты?',
+                    'a' => 'Проценты считаются от рамки (border-box) самого элемента, а не от страницы или окна. Процентный радиус circle() зависит от обеих сторон элемента; квадратный предпросмотр помогает точно увидеть круг.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'clip-path xüsusiyyəti elementin yerləşdiyi qutunu dəyişmədən görünən sahəni dəyişir. Kəsilmiş sahə adətən göstərici hadisələrini qəbul etmir. Çoxbucaqlının təpələrini önizləmədə sürükləyin və polygon, circle, ellipse və ya inset üçün clip-path kodunu kopyalayın. Faizlər elementin öz ölçüsünə bağlı olduğu üçün forma onunla birlikdə ölçülənir.',
+            'steps' => [
+                0 => 'Çoxbucaqlı, dairə, ellips və ya kənarlardan içəri kəsim rejimini seçin, yaxud ulduz və söz buludu kimi şablon açın.',
+                1 => 'İstədiyiniz formanı alanadək önizləmədəki tutacaqları sürükləyin.',
+                2 => 'Çoxbucaqlı rejimində təpə əlavə etmək üçün iki dəfə, onu silmək üçün tutacağın üzərinə sağ düymə ilə klikləyin.',
+                3 => 'İstəsəniz, öz şəklinizi seçib kəsimin həqiqi məzmunda necə göründüyünə baxın.',
+                4 => 'clip-path kodunu kopyalayıb elementin CSS qaydalarına əlavə edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'clip-path ilə overflow: hidden arasındakı fərq nədir?',
+                    'a' => 'overflow: hidden daşan məzmunu, yuvarlaq da ola bilən qutu sərhədində kəsir. clip-path dairə və ya çoxbucaqlı kimi görünən həndəsi sahə təyin edir; elementin yerləşməsini və sürüşdürmə qaydalarını dəyişmir.',
+                ],
+                1 => [
+                    'q' => 'Kəsilmiş elementdə box-shadow kölgəsi niyə yoxa çıxır?',
+                    'a' => 'Kəsim kölgəni də götürə bilər. Kəsilmiş elementi kəsilməmiş bir konteynerə yerləşdirin və filter: drop-shadow() xüsusiyyətini həmin konteynerə tətbiq edin; kölgə görünən konturu izləyəcək.',
+                ],
+                2 => [
+                    'q' => 'clip-path üçün animasiya tətbiq etmək olar?',
+                    'a' => 'Uyğun əsas formalar arasında keçid hesablanır. Məsələn, təpə sayı və doldurma qaydası eyni olan iki çoxbucaqlı arasında hamar keçid mümkündür. Dairə ilə çoxbucaqlı arasında belə hamar çevrilmə yoxdur.',
+                ],
+                3 => [
+                    'q' => 'Faiz dəyərləri nəyə nisbətən hesablanır?',
+                    'a' => 'Faizlər səhifə və ya brauzer pəncərəsinə deyil, elementin öz border-box ölçüsünə nisbətdir. circle() radiusunun faizi elementin tərəflərindən alınan istinad ölçüsünə bağlıdır; önizləmə buna görə kvadratdır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'La propriété clip-path modifie la zone visible sans changer la boîte de mise en page. Les régions découpées ne reçoivent pas les événements de pointeur par défaut. Déplacez les sommets sur l’aperçu et copiez le code pour polygon, circle, ellipse ou inset. Les pourcentages se rapportent à l’élément, ce qui permet à la forme de s’adapter à sa taille.',
+            'steps' => [
+                0 => 'Choisissez un mode — polygone, cercle, ellipse ou retrait — ou chargez une forme prédéfinie, par exemple une étoile ou une bulle.',
+                1 => 'Déplacez les poignées sur l’aperçu jusqu’à obtenir la forme voulue.',
+                2 => 'En mode polygone, double-cliquez pour ajouter un sommet ; faites un clic droit sur une poignée pour la supprimer.',
+                3 => 'Vous pouvez utiliser votre propre image pour juger du découpage sur un contenu réel.',
+                4 => 'Copiez le code clip-path dans les règles CSS de votre élément.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'En quoi clip-path diffère-t-il de overflow: hidden ?',
+                    'a' => 'overflow: hidden coupe le contenu qui déborde aux bords de la boîte, éventuellement arrondis. clip-path définit une zone visible géométrique, comme un cercle ou un polygone, sans changer la disposition ni les règles de défilement de l’élément.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi mon box-shadow disparaît-il sur un élément découpé ?',
+                    'a' => 'Le découpage peut également couper l’ombre. Placez l’élément dans un conteneur qui n’est pas découpé et appliquez filter: drop-shadow() à ce conteneur pour que l’ombre suive la forme visible.',
+                ],
+                2 => [
+                    'q' => 'Peut-on animer clip-path ?',
+                    'a' => 'Les formes simples compatibles peuvent être interpolées. Deux polygones peuvent évoluer progressivement s’ils ont le même nombre de sommets et la même règle de remplissage. Un cercle et un polygone ne se transforment pas progressivement l’un en l’autre.',
+                ],
+                3 => [
+                    'q' => 'À quoi se rapportent les pourcentages ?',
+                    'a' => 'Ils se rapportent à la boîte de bordure (border-box) de l’élément, et non à la page ni à la fenêtre. Le rayon en pourcentage de circle() dépend d’une dimension de référence calculée à partir de la taille de l’élément ; l’aperçu est carré pour que le cercle s’y affiche correctement.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تغيّر خاصية clip-path المنطقة المرئية دون تغيير صندوق العنصر في التخطيط. ولا تستقبل المناطق المقتطعة أحداث المؤشّر افتراضيًا. اسحب رؤوس المضلع فوق المعاينة وانسخ شيفرة clip-path لأشكال polygon وcircle وellipse وinset. ترتبط النسب المئوية بأبعاد العنصر نفسه، فيتكيّف الشكل مع حجمه.',
+            'steps' => [
+                0 => 'اختر وضع المضلع أو الدائرة أو الإهليلج أو الاقتطاع بالهوامش الداخلية، أو حمّل شكلًا جاهزًا مثل نجمة أو فقاعة كلام.',
+                1 => 'اسحب مقابض التحكم على المعاينة إلى أن تصل إلى الشكل المطلوب.',
+                2 => 'في وضع المضلع، انقر نقرتين لإضافة رأس، وانقر بزر الفأرة الأيمن على المقبض لإزالته.',
+                3 => 'يمكنك اختيار صورتك لمعاينة الاقتطاع على محتوى فعلي.',
+                4 => 'انسخ شيفرة clip-path والصقها في CSS الخاص بالعنصر.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما الفرق بين clip-path وoverflow: hidden؟',
+                    'a' => 'تقصّ overflow: hidden المحتوى الزائد عند حدود الصندوق، وقد تكون مستديرة. أمّا clip-path فتحدّد منطقة مرئية هندسية، مثل دائرة أو مضلع، دون تغيير تخطيط العنصر أو قواعد التمرير فيه.',
+                ],
+                1 => [
+                    'q' => 'لماذا يختفي ظل box-shadow عند اقتطاع العنصر؟',
+                    'a' => 'قد يقصّ الاقتطاع الظل أيضًا. ضع العنصر المقتطع داخل حاوية غير مقتطعة، وطبّق filter: drop-shadow() على الحاوية ليتبع الظل الشكل المرئي.',
+                ],
+                2 => [
+                    'q' => 'هل يمكن تحريك clip-path؟',
+                    'a' => 'يمكن الاستيفاء بين الأشكال الأساسية المتوافقة. فمثلًا يمكن الانتقال بسلاسة بين مضلّعين لهما عدد الرؤوس نفسه وقاعدة التعبئة نفسها. أمّا الدائرة فلا تتحوّل بسلاسة إلى مضلّع بهذا الأسلوب.',
+                ],
+                3 => [
+                    'q' => 'إلى ماذا تُنسب القيم المئوية؟',
+                    'a' => 'تُحسب نسبةً إلى صندوق حدود العنصر نفسه (border-box)، لا إلى الصفحة أو نافذة العرض. يرتبط نصف قطر circle() المئوي بقياس مرجعي مشتق من أبعاد العنصر، ولذلك تكون المعاينة مربّعة لتمثيل الدائرة بدقّة.',
+                ],
+            ],
+        ],
         'fa' => [
             'intro' => 'خصوصیت clip-path ناحیه قابل نمایش یک عنصر را می‌بُرد، اما فضای آن را در چیدمان تغییر نمی‌دهد. بخش‌های خارج از ناحیه برش به‌طور پیش‌فرض رویداد اشاره‌گر دریافت نمی‌کنند. با این ابزار رأس‌های چندضلعی را مستقیم روی پیش‌نمایش می‌کشید و کد دقیق clip-path را برای پالیگون، دایره، بیضی و inset می‌گیرید. مقادیر بر حسب درصدِ خودِ عنصر خروجی می‌شوند تا شکل واکنش‌گرا بماند.',
             'steps' => [
@@ -3147,9 +3483,9 @@ return [
                 'کد clip-path را کپی و در استایل عنصر خود قرار دهید.',
             ],
             'faq' => [
-                ['q' => 'تفاوت clip-path با overflow: hidden چیست؟', 'a' => 'overflow فقط می‌تواند محتوا را در یک مستطیل ببُرد، اما clip-path هر مسیر هندسی مانند چندضلعی، دایره یا بیضی را می‌پذیرد و ناحیهٔ بیرون کاملاً شفاف می‌شود؛ در عوض clip-path برخلاف overflow اسکرول محتوا را کنترل نمی‌کند.'],
-                ['q' => 'چرا سایهٔ box-shadow روی عنصر بریده‌شده ناپدید می‌شود؟', 'a' => 'چون clip-path سایه را هم همراه با عنصر می‌بُرد. برای سایه‌ای که لبهٔ برش را دنبال کند باید به‌جای box-shadow از filter: drop-shadow() روی همان عنصر یا والد آن استفاده کنید.'],
-                ['q' => 'آیا می‌توان clip-path را انیمیشن داد؟', 'a' => 'بله، اما فقط زمانی که نوع شکل و تعداد نقاط بین دو حالت یکسان بماند؛ می‌توان بین دو پالیگون با شمار نقاط برابر transition گذاشت، ولی تبدیل دایره به پالیگون یا تغییر تعداد رأس‌ها انیمیشن‌پذیر نیست.'],
+                ['q' => 'تفاوت clip-path با overflow: hidden چیست؟', 'a' => 'overflow: hidden محتوای بیرون‌زده را در مرز جعبه، حتی اگر گوشهٔ گرد داشته باشد، می‌برد. clip-path ناحیهٔ قابل‌دیدن هندسی مانند چندضلعی یا دایره تعیین می‌کند؛ چیدمان یا قواعد اسکرول عنصر را عوض نمی‌کند.'],
+                ['q' => 'چرا سایهٔ box-shadow روی عنصر بریده‌شده ناپدید می‌شود؟', 'a' => 'برش می‌تواند خود سایه را هم حذف کند. عنصر بریده‌شده را در محفظه‌ای بدون برش قرار دهید و filter: drop-shadow() را به محفظه بدهید تا سایه از شکل قابل‌دیدن پیروی کند.'],
+                ['q' => 'آیا می‌توان clip-path را انیمیشن داد؟', 'a' => 'شکل‌های پایهٔ سازگار قابل میان‌یابی‌اند. برای نمونه، دو چندضلعی با تعداد رأس و قاعدهٔ پرکردن یکسان می‌توانند به‌نرمی به هم تبدیل شوند؛ دایره و چندضلعی چنین میان‌یابی‌ای ندارند.'],
                 ['q' => 'مقادیر درصدی نسبت به چه چیزی حساب می‌شوند؟', 'a' => 'نسبت به border-box خودِ عنصر، نه صفحه یا ویوپورت. در circle شعاعِ درصدی به یک قطر مرجع بر پایهٔ ابعاد عنصر گره می‌خورد؛ به همین دلیل پیش‌نمایش این ابزار مربع است تا دایره دقیق نمایش داده شود.'],
             ],
         ],
@@ -3163,9 +3499,9 @@ return [
                 "Copy the clip-path code and paste it into your element's CSS.",
             ],
             'faq' => [
-                ['q' => 'What is the difference between clip-path and overflow: hidden?', 'a' => 'overflow can only cut content to a rectangle, while clip-path accepts any geometric path — polygon, circle or ellipse — and makes everything outside fully transparent; the trade-off is that clip-path does not clip scrolling the way overflow does.'],
-                ['q' => 'Why does my box-shadow disappear on a clipped element?', 'a' => 'clip-path removes the shadow along with the element. To keep a shadow that follows the clipped edge, use filter: drop-shadow() on the element or its parent instead of box-shadow.'],
-                ['q' => 'Can clip-path be animated?', 'a' => 'Yes, but only when the shape function and point count stay identical between states — you can transition between two polygons with the same number of points, but morphing a circle into a polygon or changing the vertex count is not animatable.'],
+                ['q' => 'What is the difference between clip-path and overflow: hidden?', 'a' => 'overflow: hidden clips overflowing content at the box boundary, which may be rounded. clip-path defines a geometric visible region such as a polygon or circle; it does not change the element’s layout or scrolling rules.'],
+                ['q' => 'Why does my box-shadow disappear on a clipped element?', 'a' => 'The clipping can cut off the shadow too. Wrap the clipped element in an unclipped container and apply filter: drop-shadow() to that wrapper so the shadow can follow the visible shape.'],
+                ['q' => 'Can clip-path be animated?', 'a' => 'Compatible basic shapes can be interpolated. For example, two polygons can transition smoothly when they use the same number of vertices and the same fill rule. A circle and a polygon are not interpolated as a smooth morph.'],
                 ['q' => 'What are the percentage values relative to?', 'a' => "They resolve against the element's own border-box, not the page or viewport. For circle() the percentage radius is tied to a reference diameter derived from the element's size, which is why this preview is square so the circle renders accurately."],
             ],
         ],
@@ -3179,17 +3515,129 @@ return [
                 'clip-path kodunu kopyalayip ogenizin CSS koduna yapistirin.',
             ],
             'faq' => [
-                ['q' => 'clip-path ile overflow: hidden arasindaki fark nedir?', 'a' => 'overflow icerigi yalnizca bir dikdortgene kirpabilir, oysa clip-path cokgen, daire veya elips gibi her geometrik yolu kabul eder ve disarida kalan alan tamamen saydam olur; buna karsilik clip-path kaydirmayi overflow gibi kirpmaz.'],
-                ['q' => 'Kirpilan ogede box-shadow neden kayboluyor?', 'a' => 'clip-path golgeyi de oge ile birlikte keser. Kirpilan kenari izleyen bir golge icin box-shadow yerine oge veya ust ogesi uzerinde filter: drop-shadow() kullanin.'],
-                ['q' => 'clip-path animasyonlu olabilir mi?', 'a' => 'Evet, ancak yalnizca sekil turu ve nokta sayisi iki durum arasinda ayni kaldiginda; ayni sayida noktaya sahip iki cokgen arasinda gecis yapabilirsiniz ama daireyi cokgene donusturmek veya nokta sayisini degistirmek animasyonlu olmaz.'],
+                ['q' => 'clip-path ile overflow: hidden arasindaki fark nedir?', 'a' => 'overflow: hidden taşan içeriği, yuvarlatılmış olabilen kutu sınırında keser. clip-path ise çokgen veya daire gibi bir görünür bölge tanımlar; öğenin yerleşimini veya kaydırma kurallarını değiştirmez.'],
+                ['q' => 'Kirpilan ogede box-shadow neden kayboluyor?', 'a' => 'Kırpma gölgeyi de kesebilir. Kırpılan öğeyi kırpılmamış bir kapsayıcıya alın ve filter: drop-shadow() özelliğini o kapsayıcıya uygulayın; böylece gölge görünür şekli izler.'],
+                ['q' => 'clip-path animasyonlu olabilir mi?', 'a' => 'Uyumlu temel şekiller arasında ara değer hesaplanabilir. Örneğin köşe sayısı ve dolgu kuralı aynı iki çokgen yumuşak geçiş yapabilir. Daire ile çokgen arasında böyle bir geçiş olmaz.'],
                 ['q' => 'Yuzde degerleri neye gore hesaplanir?', 'a' => 'Sayfaya veya goruntu alanina degil, ogenin kendi border-box degerine gore cozulur. circle() icin yuzde yaricap, ogenin boyutundan turetilen bir referans capa baglidir; bu nedenle bu onizleme kareyi kullanir ki daire dogru gorunsun.'],
             ],
         ],
     ],
 
     'color-shades' => [
+        'ru' => [
+            'intro' => 'Инструмент строит шкалу 50–900, меняя светлоту HSL в сторону белого и чёрного. Для каждой ступени указан контраст с обоими фонами. Одинаковые численные шаги не обязательно выглядят одинаково яркими, поэтому при выборе цвета текста ориентируйтесь на контраст.',
+            'steps' => [
+                0 => 'Выберите базовый цвет в палитре или введите HEX, RGB либо HSL.',
+                1 => 'Задайте имя переменной для обоих вариантов вывода. Недопустимые символы заменяются дефисами.',
+                2 => 'Если оттенки слишком яркие, включите смягчение: насыщенность по краям шкалы уменьшится.',
+                3 => 'В каждой строке есть HEX и контраст с белым и чёрным. Нажмите HEX, чтобы скопировать выбранный оттенок.',
+                4 => 'Скопируйте блок CSS-переменных или фрагмент конфигурации Tailwind из панелей ниже.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему оттенки визуально распределены неравномерно?',
+                    'a' => 'HSL не учитывает восприятие. Одинаковое изменение светлоты по шкале не гарантирует одинакового визуального шага: при одном L жёлтый или голубой выглядят светлее синего. Для равномерных шагов нужно перцептивное пространство, например OKLCH; здесь практический ориентир — столбец контраста.',
+                ],
+                1 => [
+                    'q' => 'Какой оттенок выбрать для обычного текста?',
+                    'a' => 'Для обычного текста ориентируйтесь на контраст не ниже 4.5:1 с реальным фоном. Ступень 500 — базовый цвет, а не гарантия контраста. Проверьте колонку для белого или чёрного фона в зависимости от задачи.',
+                ],
+                2 => [
+                    'q' => 'Почему ступени 50–300 почти не отличаются при светлом исходном цвете?',
+                    'a' => 'Это ограничение метода. Базовый цвет всегда на ступени 500. Если его светлота около 90%, до белого остаётся только 10%, и светлые оттенки сближаются. Для более сбалансированной шкалы начните со светлоты 45–60%; значение HSL показано под полем.',
+                ],
+                3 => [
+                    'q' => 'Совпадут ли цвета с палитрами Tailwind?',
+                    'a' => 'Нет. Шкала рассчитывается по вашему цвету, а не берётся из палитр Tailwind. Фрагмент JavaScript использует theme.extend.colors; адаптируйте его к синтаксису конфигурации вашей версии Tailwind.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Alət HSL açıqlığını ağ və ya qara istiqamətində dəyişərək 50–900 rəng şkalası yaradır və hər pillənin hər iki fonla kontrastını göstərir. HSL-də bərabər fərqlər gözə eyni görünməyə bilər; mətn rəngi seçərkən kontrastı əsas götürün.',
+            'steps' => [
+                0 => 'Rəng seçicisindən əsas rəngi götürün və ya sahəyə HEX, RGB və yaxud HSL yazın.',
+                1 => 'Dəyişənin adını təyin edin. Hər iki çıxışda həmin ad işlədilir, icazəsiz simvollar isə defislə əvəzlənir.',
+                2 => 'Açıq və tünd çalarlar çox doymuş görünürsə, şkalanın kənarlarında doymanı azaltmaq üçün yumşaltmanı aktiv edin.',
+                3 => 'Hər sətirdə HEX-i və ağla qara fondakı kontrastı oxuyun. Tək çaları kopyalamaq üçün HEX üzərinə klikləyin.',
+                4 => 'Aşağıdakı bölmələrdən bütün CSS xüsusi xassələr blokunu və ya Tailwind konfiqurasiya fraqmentini kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pillələr niyə gözə bərabər aralı görünmür?',
+                    'a' => 'HSL qavrayışa əsaslanan rəng məkanı deyil. Açıqlıqda bərabər rəqəm fərqi gözdə eyni fərq yaratmır: eyni L dəyərində sarı və açıq mavi göy rəngdən daha parlaq görünür. Həqiqətən bərabər addımlar üçün OKLCH kimi qavrayış məkanı lazımdır; burada obyektiv meyar kontrast nisbəti sütunudur.',
+                ],
+                1 => [
+                    'q' => 'Əsas mətn üçün hansı pilləni seçmək lazımdır?',
+                    'a' => 'Normal mətn üçün həqiqətən istifadə ediləcək fonla ən azı 4.5:1 kontrastı hədəfləyin. 500 pilləsi əsas rəngdir, kontrasta zəmanət vermir. Ağ və ya qara fon üçün uyğun sütunu yoxlayın.',
+                ],
+                2 => [
+                    'q' => 'Açıq rənglə başlayanda 50–300 pillələri niyə bir-birinə bənzəyir?',
+                    'a' => 'Bu metodun məhdudiyyətidir. Əsas rəng həmişə 500 pilləsidir. Açıqlığı təxminən 90% olduqda ağa qədər cəmi 10% qalır və üst pillələr sıxlaşır. Taraz şkala üçün 45–60% açıqlıqda orta çalar seçin; sahənin altında HSL dəyərinə baxa bilərsiniz.',
+                ],
+                3 => [
+                    'q' => 'Nəticə Tailwind-in öz palitraları ilə eyni olacaq?',
+                    'a' => 'Xeyr. Şkala Tailwind palitralarından götürülmür, sizin rənginizdən hesablanır. JavaScript hissəsi theme.extend.colors istifadə edir; onu Tailwind versiyanızın konfiqurasiya sintaksisinə uyğunlaşdırın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'L’outil crée une gamme 50–900 en rapprochant la luminosité HSL du blanc ou du noir. Il indique le contraste sur ces deux fonds pour chaque nuance. Des écarts égaux de luminosité HSL ne se perçoivent pas forcément de la même façon : aidez-vous donc du contraste pour choisir la couleur du texte.',
+            'steps' => [
+                0 => 'Sélectionnez la couleur de base ou saisissez-la en HEX, RGB ou HSL.',
+                1 => 'Nommez la variable, utilisée dans les deux sorties. Les caractères non autorisés sont remplacés par des tirets.',
+                2 => 'Si les nuances paraissent trop saturées, activez l’adoucissement pour réduire la saturation aux extrémités de la gamme.',
+                3 => 'Chaque ligne indique le code HEX et le contraste sur fond blanc et noir. Cliquez sur un code HEX pour copier cette seule nuance.',
+                4 => 'Copiez le bloc complet de propriétés personnalisées CSS ou l’extrait de configuration Tailwind affiché sous le tableau.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi les nuances ne semblent-elles pas espacées régulièrement ?',
+                    'a' => 'HSL n’est pas un espace perceptuel. Un même écart numérique n’est pas perçu partout de la même manière : à L identique, les jaunes et les cyans paraissent plus lumineux que les bleus. Pour des écarts réellement réguliers, un espace comme OKLCH est plus adapté ; ici, la colonne de contraste donne un repère mesurable.',
+                ],
+                1 => [
+                    'q' => 'Quelle nuance choisir pour le texte courant ?',
+                    'a' => 'Pour le texte courant, visez un rapport d’au moins 4.5:1 sur le fond qui sera réellement utilisé. La nuance 500 est la couleur de base, pas une garantie de contraste. Consultez la colonne du fond blanc ou noir selon le cas.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi les nuances 50–300 se ressemblent-elles quand je pars d’une couleur claire ?',
+                    'a' => 'C’est une limite de la méthode. La couleur de base est toujours en 500. Si sa luminosité approche 90%, il ne reste que 10% de marge vers le blanc : les premières nuances se resserrent. Pour une gamme équilibrée, partez d’un ton autour de 45–60% de luminosité ; la valeur HSL est indiquée sous le champ.',
+                ],
+                3 => [
+                    'q' => 'Le résultat correspondra-t-il aux palettes de Tailwind ?',
+                    'a' => 'Non. La gamme est calculée à partir de votre couleur et non copiée des palettes Tailwind. L’extrait JavaScript utilise theme.extend.colors ; adaptez-le à la syntaxe de configuration de votre version de Tailwind.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تبني الأداة سلّمًا لونيًا من 50 إلى 900 بتعديل إضاءة HSL نحو الأبيض أو الأسود. وتعرض تباين كل درجة أمام الخلفيتين. لا تبدو التغيّرات المتساوية في إضاءة HSL متساوية للعين دائمًا، فاستعن بنسب التباين عند اختيار لون النص.',
+            'steps' => [
+                0 => 'اختر اللون الأساسي بالمنتقي، أو أدخله بصيغة HEX أو RGB أو HSL.',
+                1 => 'حدّد اسم المتغيّر، الذي يُستخدم في المخرجين. تُستبدل المحارف غير المسموح بها بشرطات تلقائيًا.',
+                2 => 'إذا بدت الدرجات شديدة التشبّع، فعّل التخفيف لتقليل التشبّع عند طرفَي السلّم.',
+                3 => 'اطّلع في كل صف على رمز HEX والتباين أمام الأبيض والأسود، وانقر على الرمز لنسخ تلك الدرجة وحدها.',
+                4 => 'انسخ كتلة خصائص CSS المخصّصة كاملة، أو مقتطف إعداد Tailwind من اللوحتين أدناه.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لا تبدو الدرجات متباعدة بالتساوي؟',
+                    'a' => 'لأن HSL ليس فضاءً لونيًا إدراكيًا. لا تقابل الفجوة الرقمية الثابتة فجوة بصرية ثابتة، وهو ما يتّضح مع الأصفر والسماوي اللذين يبدوان أشد إضاءةً من الأزرق عند قيمة L نفسها. تحتاج الدرجات المتساوية فعليًا إلى فضاء إدراكي مثل OKLCH؛ وهنا يعطيك عمود التباين معيارًا قابلًا للقياس.',
+                ],
+                1 => [
+                    'q' => 'أي درجة أستخدمها للنص العادي؟',
+                    'a' => 'استهدف للنص العادي تباينًا لا يقل عن 4.5:1 أمام خلفية الاستخدام الفعلية. الدرجة 500 هي اللون الأساسي وليست ضمانًا للتباين؛ راجع عمود الخلفية البيضاء أو السوداء بحسب الحاجة.',
+                ],
+                2 => [
+                    'q' => 'لماذا تكاد الدرجات 50–300 تتطابق عند البدء بلون فاتح؟',
+                    'a' => 'هذا من حدود الطريقة. يقع اللون الأساسي دائمًا عند 500؛ فإذا كانت إضاءته نحو 90% لم يبقَ إلا 10% حتى الأبيض، فتتقارب الدرجات الفاتحة. ابدأ بدرجة وسطية تتراوح إضاءتها بين 45 و60% للحصول على سلّم متوازن، واقرأ قيمة HSL تحت الحقل.',
+                ],
+                3 => [
+                    'q' => 'هل يطابق الناتج لوحات ألوان Tailwind نفسها؟',
+                    'a' => 'لا. تُحسب الدرجات من لونك ولا تُنسخ من لوحات Tailwind. يستخدم مقتطف JavaScript المسار theme.extend.colors؛ كيّفه مع صيغة الإعداد في إصدار Tailwind لديك.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'در فضای رنگی HSL، روشناییِ ۵۰٪ برای زرد و آبی دقیقاً یک عدد است، اما چشم زردِ ۵۰٪ را چند برابر روشن‌تر از آبیِ ۵۰٪ می‌بیند؛ به همین دلیل طیفی که فقط روی مؤلفه‌ی L حرکت می‌کند، لزوماً پله‌های بصریِ یکنواخت نمی‌دهد. این ابزار رمپ استاندارد ۵۰ تا ۹۰۰ را با درون‌یابی رنگ پایه به سمت سفید و سیاه می‌سازد و کنار هر پله نسبت کنتراست واقعی WCAG را می‌نویسد تا به‌جای حدس زدن، با عدد تصمیم بگیرید. فام (Hue) در تمام ده پله ثابت می‌ماند، پس طیف از هویت رنگی برند خارج نمی‌شود.',
+            'intro' => 'این ابزار با حرکت روشنایی HSL به‌سوی سفید یا سیاه، طیف رنگی 50–900 را می‌سازد. کنتراست هر پله در برابر هر دو پس‌زمینه گزارش می‌شود. تغییر مساوی در روشنایی HSL لزوماً یکسان دیده نمی‌شود؛ برای رنگ متن، نسبت کنتراست را معیار قرار دهید.',
             'steps' => [
                 'رنگ پایه را با انتخابگر بردارید یا کد آن را به شکل HEX، RGB یا HSL در کادر بنویسید.',
                 'نام متغیر را بگذارید؛ همین نام در خروجی CSS و Tailwind به کار می‌رود و کاراکترهای غیرمجاز خودکار به خط تیره تبدیل می‌شود.',
@@ -3199,13 +3647,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'چرا فاصله‌ی بصری پله‌ها یکنواخت نیست؟', 'a' => 'چون HSL فضای ادراکی نیست. اختلاف روشنایی عددی با اختلافی که چشم می‌بیند یکی نیست، مخصوصاً در زرد و فیروزه‌ای که در روشنایی یکسان بسیار درخشان‌تر به نظر می‌رسند. اگر فاصله‌ی کاملاً یکنواخت می‌خواهید باید سراغ فضاهایی مثل OKLCH بروید؛ در این ابزار ملاک عملی شما همان ستون نسبت کنتراست است که عدد واقعی و قابل استناد می‌دهد.'],
-                ['q' => 'برای متن اصلی سایت کدام پله را بردارم؟', 'a' => 'تصور رایج این است که پله‌ی ۵۰۰ یعنی رنگ برند، پس برای متن هم مناسب است؛ این معمولاً غلط است. مثلاً فیروزه‌ای ‎#22d3ee‎ روی سفید فقط ۱٫۸۱:۱ کنتراست دارد و حتی برای متن درشت هم رد می‌شود. روی پس‌زمینه‌ی سفید معمولاً باید تا پله‌ی ۶۰۰ یا ۷۰۰ پایین بروید تا به ۴٫۵:۱ برسید — ستون «روی سفید» دقیقاً همین را نشان می‌دهد.'],
+                ['q' => 'برای متن اصلی سایت کدام پله را بردارم؟', 'a' => 'برای متن معمولی، نسبت دست‌کم 4.5:1 در برابر پس‌زمینهٔ واقعی را در نظر بگیرید. پلهٔ 500 رنگ پایه است، نه تضمین کنتراست؛ ستون پس‌زمینهٔ سفید یا سیاه را به تناسب بررسی کنید.'],
                 ['q' => 'چرا وقتی رنگ پایه‌ام روشن است، پله‌های ۵۰ تا ۳۰۰ تقریباً یکسان درمی‌آیند؟', 'a' => 'این محدودیت واقعی روش کار است: رنگ پایه همیشه روی پله‌ی ۵۰۰ می‌نشیند، پس اگر روشنایی آن مثلاً ۹۰٪ باشد، تا سفید فقط ۱۰٪ فضا باقی می‌ماند و چهار پله‌ی بالایی ناچار در هم می‌روند. برای گرفتن رمپ متعادل، رنگی با روشنایی حدود ۴۵ تا ۶۰ درصد را به‌عنوان پایه بدهید؛ عدد HSL زیر کادر ورودی همین را به شما نشان می‌دهد.'],
-                ['q' => 'خروجی با پالت‌های خود Tailwind یکی می‌شود؟', 'a' => 'خیر. پالت‌های پیش‌فرض Tailwind دستی و چشمی تنظیم شده‌اند و فام‌شان در طول طیف کمی جابه‌جا می‌شود. این ابزار یک رمپ ریاضی و یکدست از رنگ خودتان می‌سازد که فام ثابتی دارد. قطعه‌ی خروجی زیر theme.extend.colors قرار می‌گیرد و پالت‌های پیش‌فرض را حذف نمی‌کند.'],
+                ['q' => 'خروجی با پالت‌های خود Tailwind یکی می‌شود؟', 'a' => 'خیر. طیف از رنگ خودتان محاسبه می‌شود و از پالت‌های Tailwind کپی نشده است. قطعهٔ JavaScript از theme.extend.colors استفاده می‌کند؛ آن را با روش پیکربندی نسخهٔ Tailwind خود تطبیق دهید.'],
             ],
         ],
         'en' => [
-            'intro' => 'In HSL, 50% lightness is literally the same number for yellow and for blue, yet the eye reads 50% yellow as far brighter than 50% blue — so a ramp built by moving the L channel alone will not give visually even steps. This generator builds the standard 50-900 scale by interpolating your base colour toward white and black, and prints the real WCAG contrast ratio beside every step so you choose by number rather than by eye. Hue is held fixed across all ten steps, so the scale never drifts off-brand.',
+            'intro' => 'This tool builds a 50–900 colour ramp by adjusting HSL lightness toward white or black. It reports contrast against both backgrounds for every step. Equal changes in HSL lightness do not necessarily look equally bright, so use the contrast readings when choosing text colours.',
             'steps' => [
                 'Pick the base colour with the picker, or type it as HEX, RGB or HSL in the text field.',
                 'Set the variable name; it is reused in both outputs and any illegal characters are folded to hyphens automatically.',
@@ -3215,13 +3663,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'Why are the steps not evenly spaced to my eye?', 'a' => 'Because HSL is not a perceptual colour space. A fixed numeric lightness gap does not correspond to a fixed perceived gap, which is most obvious with yellows and cyans that look far more luminous than blues at identical L. For truly even spacing you would need a perceptual space such as OKLCH; here the contrast-ratio column is your practical, objective check.'],
-                ['q' => 'Which step should I use for body text?', 'a' => 'A common assumption is that 500 is the brand colour and therefore safe for text. It usually is not. Cyan #22d3ee scores only 1.81:1 on white, which fails even the large-text threshold. On a white background you typically have to go down to 600 or 700 to clear 4.5:1 — the on-white column tells you exactly where that happens.'],
+                ['q' => 'Which step should I use for body text?', 'a' => 'For normal text, look for at least 4.5:1 against the background you will actually use. Step 500 is the base colour, not a contrast guarantee; check the column for a white or black background as appropriate.'],
                 ['q' => 'Why do 50-300 look almost identical when I start from a light colour?', 'a' => 'That is a genuine limitation of the method. The base always lands on step 500, so if its lightness is already around 90% there is only 10% of headroom left toward white and the top four steps necessarily bunch up. Feed it a mid-tone with roughly 45-60% lightness for a balanced ramp; the HSL readout under the input shows you where you are.'],
-                ['q' => "Will the output match Tailwind's own palettes?", 'a' => "No. Tailwind's default palettes are hand-tuned and deliberately shift hue slightly along the scale. This tool produces a mathematically consistent, fixed-hue ramp from your own colour. The snippet goes under theme.extend.colors, so it adds your scale without removing the built-in palettes."],
+                ['q' => "Will the output match Tailwind's own palettes?", 'a' => 'No. This scale is calculated from your colour rather than copied from Tailwind’s palettes. The JavaScript snippet uses theme.extend.colors; adapt it to the configuration syntax of your Tailwind version.'],
             ],
         ],
         'tr' => [
-            'intro' => 'HSL icinde %50 aciklik sari ve mavi icin birebir ayni sayidir, ama goz %50 sariyi %50 maviden cok daha parlak okur; bu yuzden yalnizca L kanali uzerinde ilerleyen bir rampa gorsel olarak esit araliklar vermez. Bu urec standart 50-900 olcegini ana renginizi beyaza ve siyaha dogru enterpole ederek kurar ve her adimin yanina gercek WCAG kontrast oranini yazar, boylece goz kararyla degil sayiyla secersiniz. Renk tonu on adim boyunca sabit tutulur, yani olcek marka kimliginden sapmaz.',
+            'intro' => 'Araç HSL açıklığını beyaza veya siyaha kaydırarak 50–900 renk ölçeğini üretir. Her basamağın iki fon üzerindeki kontrastını gösterir. HSL açıklığındaki eşit değişimler göze aynı görünmeyebilir; metin rengini seçerken kontrastı esas alın.',
             'steps' => [
                 'Ana rengi seciciyle alin veya metin kutusuna HEX, RGB ya da HSL olarak yazin.',
                 'Degisken adini belirleyin; ayni ad iki ciktida da kullanilir ve gecersiz karakterler otomatik olarak tireye cevrilir.',
@@ -3231,9 +3679,9 @@ return [
             ],
             'faq' => [
                 ['q' => 'Adimlar neden gozume esit araliklarda gorunmuyor?', 'a' => 'Cunku HSL algisal bir renk uzayi degildir. Sabit bir sayisal aciklik farki sabit bir algilanan farka karsilik gelmez; bu ozellikle ayni L degerinde mavilerden cok daha parlak gorunen sari ve turkuazlarda belirgindir. Gercekten esit aralik icin OKLCH gibi algisal bir uzay gerekir; burada pratik ve nesnel olcutunuz kontrast orani sutunudur.'],
-                ['q' => 'Govde metni icin hangi adimi kullanmaliyim?', 'a' => 'Yaygin bir varsayim 500 adiminin marka rengi oldugu ve dolayisiyla metin icin guvenli oldugudur. Genelde degildir. Turkuaz #22d3ee beyaz uzerinde yalnizca 1.81:1 alir ve buyuk metin esigini bile gecemez. Beyaz zeminde 4.5:1 degerini yakalamak icin cogunlukla 600 veya 700 adimina inmeniz gerekir; beyaz uzerinde sutunu bunun tam olarak nerede gerceklestigini soyler.'],
+                ['q' => 'Govde metni icin hangi adimi kullanmaliyim?', 'a' => 'Normal metin için kullanacağınız arka planla en az 4.5:1 kontrastı hedefleyin. 500 basamağı ana renktir, kontrast garantisi değildir; arka plana göre beyaz veya siyah sütununu kontrol edin.'],
                 ['q' => 'Acik bir renkle basladigimda 50-300 neden neredeyse ayni gorunuyor?', 'a' => 'Bu yontemin gercek bir sinirlamasidir. Ana renk her zaman 500 adimina oturur; acikligi zaten %90 civarindaysa beyaza dogru yalnizca %10 pay kalir ve ustteki dort adim zorunlu olarak birbirine yaklasir. Dengeli bir rampa icin acikligi kabaca %45-60 arasinda olan bir orta ton verin; giris kutusunun altindaki HSL degeri nerede oldugunuzu gosterir.'],
-                ['q' => 'Cikti Tailwind paletleriyle ayni olur mu?', 'a' => 'Hayir. Tailwind varsayilan paletleri elle ayarlanmistir ve olcek boyunca renk tonunu bilerek biraz kaydirir. Bu arac kendi renginizden matematiksel olarak tutarli, sabit tonlu bir rampa uretir. Parca theme.extend.colors altina girer, yani yerlesik paletleri silmeden kendi olceginizi ekler.'],
+                ['q' => 'Cikti Tailwind paletleriyle ayni olur mu?', 'a' => 'Hayır. Ölçek Tailwind paletlerinden kopyalanmaz, renginizden hesaplanır. JavaScript örneği theme.extend.colors kullanır; kodu kullandığınız Tailwind sürümünün yapılandırma biçimine uyarlayın.'],
             ],
         ],
     ],
@@ -3402,8 +3850,120 @@ return [
     ],
 
     'css-loader' => [
+        'ru' => [
+            'intro' => 'Выберите один из 12 индикаторов загрузки на CSS и настройте размер, толщину линий, длительность и цвета. Скопируйте готовые HTML и CSS. Анимация transform и opacity может быть дешевле изменения раскладки, но лучше проверить это на целевых устройствах.',
+            'steps' => [
+                0 => 'Выберите один из 12 индикаторов в галерее. Активная карточка подсвечивается голубой рамкой.',
+                1 => 'Задайте размер, толщину линии и длительность цикла. Все 12 предпросмотров обновятся одновременно.',
+                2 => 'Выберите основной и дополнительный цвета. Переключайте светлый и тёмный фон, чтобы проверить контраст в обеих темах.',
+                3 => 'При необходимости измените текст aria-label и включите опцию prefers-reduced-motion.',
+                4 => 'Скопируйте HTML и CSS по отдельности или вместе и вставьте в проект.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Нужны ли индикаторам JavaScript или файл изображения?',
+                    'a' => 'Нет. На выходе обычный div, несколько правил CSS и блок keyframes — без SVG, GIF, шрифтов с иконками и скриптов. CSS-анимация может запуститься до выполнения JavaScript страницы, когда индикатор особенно полезен.',
+                ],
+                1 => [
+                    'q' => 'Почему prefers-reduced-motion не отключает анимацию полностью?',
+                    'a' => 'Сгенерированное правило увеличивает длительность цикла и замедляет, а не останавливает анимацию. Если движение не нужно, для пользователей, предпочитающих его ограничить, оставьте статичный индикатор или надпись «Загрузка».',
+                ],
+                2 => [
+                    'q' => 'Какой индикатор лучше подойдёт для слабого телефона?',
+                    'a' => 'Кольцо, лучи, полосы и затухающие точки используют transform или opacity, что нередко проще для отрисовки. «Волна» меняет ширину и высоту: начните с более лёгкого варианта и проверьте его на нужном устройстве.',
+                ],
+                3 => [
+                    'q' => 'Можно ли подключить собственные переменные CSS для цветов?',
+                    'a' => 'Да. Палитра браузера выдаёт шестнадцатеричное значение вроде #22d3ee; после копирования замените его на var(--brand). Цвет подложки rgba(...) можно заменить на color-mix(in srgb, var(--brand) 22%, transparent).',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => '12 CSS yükləmə göstəricisindən birini seçin, ölçünü, xətt qalınlığını, müddəti və rəngləri təyin edin. Alət kopyalamaq üçün HTML və CSS verir. transform və opacity animasiyaları yerləşmə xassələrindən daha az resurs tələb edə bilər, amma bunu hədəf cihazlarda ölçün.',
+            'steps' => [
+                0 => 'Qalereyadakı 12 göstəricidən birini seçin. Seçilmiş kart mavi-yaşıl çərçivə ilə işarələnir.',
+                1 => 'Ölçünü, xətt qalınlığını və dövr müddətini sürgülərlə tənzimləyin. 12 önizləmənin hamısı eyni vaxtda yenilənir.',
+                2 => 'Əsas və ikinci rəngi seçin. Hər iki mövzuda kontrastı yoxlamaq üçün önizləmə fonunu açıq və tünd rənglər arasında dəyişin.',
+                3 => 'Lazımdırsa, aria-label mətnini dəyişin və prefers-reduced-motion seçimini aktiv edin.',
+                4 => 'HTML və CSS-i ayrı-ayrılıqda və ya bir yerdə kopyalayıb layihənizə əlavə edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Bu göstəricilər üçün JavaScript və ya şəkil faylı lazımdır?',
+                    'a' => 'Xeyr. Nəticə sadə div, bir neçə CSS qaydası və keyframes blokundan ibarətdir; SVG, GIF, ikona şrifti və skript istifadə olunmur. CSS animasiyası səhifənin JavaScript-i işə düşməzdən əvvəl başlaya bilər; göstərici məhz o anda faydalıdır.',
+                ],
+                1 => [
+                    'q' => 'prefers-reduced-motion seçimi animasiyanı niyə tam söndürmür?',
+                    'a' => 'Yaradılan qayda animasiyanın müddətini artırıb onu yavaşıdır, lakin dayandırmır. Hərəkət vacib deyilsə, azaldılmış hərəkət istəyənlərə sabit göstərici və ya «Yüklənir» mətni göstərmək daha uyğundur.',
+                ],
+                2 => [
+                    'q' => 'Zəif telefonda hansı yükləmə göstəricisi daha uyğundur?',
+                    'a' => 'Halqa, şüalar, zolaqlar və solan nöqtələr hərəkət üçün adətən daha yüngül transform və ya opacity istifadə edir. Dalğa eni və hündürlüyü dəyişir; yüngül variantdan başlayıb lazım olan cihazda performansı yoxlayın.',
+                ],
+                3 => [
+                    'q' => 'Rəngləri öz CSS dəyişənlərimə bağlaya bilərəm?',
+                    'a' => 'Bəli. Brauzerin rəng seçicisi onaltılıq kod, məsələn #22d3ee verir. Kopyalayandan sonra onu var(--brand) ilə dəyişin. Fonun rgba(...) rəngini color-mix(in srgb, var(--brand) 22%, transparent) ilə əvəz edə bilərsiniz.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Choisissez parmi 12 indicateurs de chargement CSS, puis réglez la taille, l’épaisseur, la durée et les couleurs. L’outil fournit le HTML et le CSS à copier. Animer transform et opacity peut être moins coûteux que modifier la mise en page ; mesurez sur les appareils visés.',
+            'steps' => [
+                0 => 'Choisissez l’un des 12 indicateurs de la galerie. Une bordure cyan marque la carte sélectionnée.',
+                1 => 'Réglez la taille, l’épaisseur du trait et la durée du cycle : les 12 aperçus se mettent à jour ensemble.',
+                2 => 'Choisissez les deux couleurs, puis alternez fond clair et sombre pour vérifier le contraste dans les deux thèmes.',
+                3 => 'Si nécessaire, modifiez le texte aria-label et cochez l’option prefers-reduced-motion.',
+                4 => 'Copiez le HTML et le CSS, séparément ou ensemble, puis collez-les dans votre projet.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Ces indicateurs ont-ils besoin de JavaScript ou d’un fichier image ?',
+                    'a' => 'Non. Le résultat est un simple div, quelques règles CSS et un bloc keyframes, sans SVG, GIF, police d’icônes ni script. L’animation CSS peut démarrer avant le JavaScript de la page, au moment où l’indicateur est généralement le plus utile.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi l’option prefers-reduced-motion n’arrête-t-elle pas l’animation ?',
+                    'a' => 'La règle générée augmente la durée pour ralentir l’animation sans la supprimer. Si le mouvement n’est pas indispensable, affichez un indicateur statique ou un texte de chargement aux personnes qui le préfèrent.',
+                ],
+                2 => [
+                    'q' => 'Quel indicateur privilégier sur un téléphone peu puissant ?',
+                    'a' => 'Les variantes anneau, rayons, barres et points estompés utilisent transform ou opacity, souvent moins coûteux à afficher. L’onde modifie la largeur et la hauteur : commencez par une variante plus légère et vérifiez le résultat sur l’appareil cible.',
+                ],
+                3 => [
+                    'q' => 'Puis-je utiliser mes propres variables CSS pour les couleurs ?',
+                    'a' => 'Oui. Le sélecteur du navigateur produit une valeur hexadécimale comme #22d3ee ; après copie, remplacez-la par var(--brand). La couleur rgba(...) de la piste peut devenir color-mix(in srgb, var(--brand) 22%, transparent).',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'اختر من بين 12 مؤشّر تحميل بلغة CSS، واضبط الحجم وسمك الخط والمدة والألوان. توفّر الأداة شيفرتَي HTML وCSS جاهزتين للنسخ. قد يكون تحريك transform وopacity أقل كلفةً من تحريك خصائص التخطيط، لكن تحقّق على الأجهزة المستهدفة.',
+            'steps' => [
+                0 => 'اختر أحد المؤشّرات الـ12 في المعرض. يظهر إطار سماوي حول البطاقة المحدّدة.',
+                1 => 'اضبط الحجم وسمك الخط ومدّة الدورة بأشرطة التمرير؛ تُحدَّث المعاينات الـ12 معًا.',
+                2 => 'اختر اللونين الأساسي والثانوي، وبدّل خلفية المعاينة بين الفاتحة والداكنة لفحص التباين في المظهرين.',
+                3 => 'عدّل نص aria-label وفعّل خيار prefers-reduced-motion عند الحاجة.',
+                4 => 'انسخ HTML وCSS منفصلين أو معًا والصقهما في مشروعك.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تتطلّب مؤشّرات التحميل JavaScript أو ملف صورة؟',
+                    'a' => 'لا. الناتج عنصر div عادي وبعض قواعد CSS وكتلة keyframes، دون SVG أو GIF أو خط أيقونات أو سكربت. يمكن أن تبدأ الحركة بـCSS قبل تنفيذ JavaScript الصفحة، وهو الوقت الذي يُحتاج فيه عادةً إلى المؤشّر.',
+                ],
+                1 => [
+                    'q' => 'لماذا لا يوقف خيار prefers-reduced-motion الحركة تمامًا؟',
+                    'a' => 'تزيد القاعدة الناتجة مدة الحركة لإبطائها، لكنها لا توقفها. وإذا لم تكن الحركة ضرورية، فاعرض مؤشّرًا ثابتًا أو نص تحميل لمن يفضّلون تقليل الحركة.',
+                ],
+                2 => [
+                    'q' => 'أي مؤشّر أنسب للهواتف محدودة الأداء؟',
+                    'a' => 'تستخدم الحلقة والأشعّة والأشرطة والنقاط المتلاشية transform أو opacity، وغالبًا يكون عرضها أخفّ. أمّا التموج فيغيّر العرض والارتفاع؛ ابدأ بخيار أخفّ واختبر الأداء على الجهاز المستهدف.',
+                ],
+                3 => [
+                    'q' => 'هل يمكنني ربط الألوان بمتغيّرات CSS الخاصة بي؟',
+                    'a' => 'نعم. ينتج منتقي ألوان المتصفّح قيمة سداسية عشرية مثل #22d3ee؛ استبدلها بعد النسخ بـ var(--brand). ويمكن استبدال لون المسار rgba(...) بـ color-mix(in srgb, var(--brand) 22%, transparent).',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'چرخاندن یک اسپینر با transform: rotate روی لایه‌ی compositor مرورگر انجام می‌شود و رشته‌ی اصلی را اشغال نمی‌کند؛ اما اگر همان حرکت را با تغییر width یا margin بسازید، مرورگر مجبور است در هر فریم دوباره layout بگیرد و لودر دقیقاً وقتی صفحه شلوغ است کند می‌شود. هر ۱۲ لودر این ابزار با CSS خالص نوشته شده‌اند و به‌جز «موج دایره‌ای»، همگی فقط transform و opacity را انیمیت می‌کنند. اندازه، ضخامت، مدت هر دور و دو رنگ را تنظیم می‌کنید و کد HTML و CSS آماده را برمی‌دارید.',
+            'intro' => 'از میان 12 نشانگر بارگذاری CSS انتخاب کنید و اندازه، ضخامت، مدت و رنگ‌ها را تعیین کنید. ابزار HTML و CSS آمادهٔ کپی می‌دهد. متحرک‌سازی transform و opacity می‌تواند از ویژگی‌های چیدمان سبک‌تر باشد؛ در دستگاه‌های هدف اندازه‌گیری کنید.',
             'steps' => [
                 'از گالری یکی از ۱۲ لودر را انتخاب کنید؛ کارت انتخاب‌شده با حاشیه‌ی فیروزه‌ای مشخص می‌شود.',
                 'اندازه، ضخامت خط و مدت هر دور را با کشویی‌ها تنظیم کنید؛ هر ۱۲ نمونه هم‌زمان با همان مقادیر به‌روز می‌شوند.',
@@ -3413,13 +3973,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'این لودرها به جاوااسکریپت یا فایل تصویری نیاز دارند؟', 'a' => 'نه. خروجی یک div ساده به‌همراه چند قاعده‌ی CSS و بلوک keyframes است؛ هیچ SVG، GIF، فونت آیکونی یا اسکریپتی لازم نیست. چون انیمیشن سمت CSS اجرا می‌شود، حتی وقتی جاوااسکریپت صفحه هنوز اجرا نشده هم لودر می‌چرخد — که معمولاً دقیقاً همان لحظه‌ای است که به لودر نیاز دارید.'],
-                ['q' => 'چرا گزینه‌ی prefers-reduced-motion انیمیشن را کاملاً خاموش نمی‌کند؟', 'a' => 'خیلی‌ها animation: none می‌نویسند، ولی این کار عنصر را روی فریم صفر قفل می‌کند؛ در «موج دایره‌ای» فریم صفر عرض صفر دارد و در «تپش» مقیاس و شفافیت پایین است، یعنی نشانگر عملاً ناپدید می‌شود و کاربر فکر می‌کند صفحه هنگ کرده. این ابزار به‌جای خاموش‌کردن، مدت انیمیشن را چهار برابر می‌کند تا حرکت آرام شود ولی نشانگر دیده بماند.'],
-                ['q' => 'کدام لودر برای موبایل‌های ضعیف مناسب‌تر است؟', 'a' => 'حلقه، پره‌ها، میله‌ها و نقطه‌های محوشونده فقط transform و opacity را انیمیت می‌کنند و روی GPU اجرا می‌شوند. «موج دایره‌ای» عمداً width و height را انیمیت می‌کند، چون شکلش بدون آن ساخته نمی‌شود؛ همین باعث layout مجدد در هر فریم است، پس آن را در اندازه‌ی کوچک و فقط یک‌بار در صفحه به کار ببرید.'],
+                ['q' => 'چرا گزینه‌ی prefers-reduced-motion انیمیشن را کاملاً خاموش نمی‌کند؟', 'a' => 'قاعدهٔ کاهش حرکت، مدت انیمیشن را بیشتر و آن را کندتر می‌کند، اما حرکت را متوقف نمی‌کند. وقتی انیمیشن ضروری نیست، برای کاربرانی که کاهش حرکت را انتخاب کرده‌اند نشانگر ثابت یا متن بارگذاری ارائه دهید.'],
+                ['q' => 'کدام لودر برای موبایل‌های ضعیف مناسب‌تر است؟', 'a' => 'حلقه، پره‌ها، میله‌ها و نقطه‌های محوشونده برای حرکت از transform یا opacity استفاده می‌کنند که معمولاً رندر سبک‌تری دارد. موج عرض و ارتفاع را تغییر می‌دهد؛ با گزینهٔ سبک‌تر شروع و روی دستگاه هدف بررسی کنید.'],
                 ['q' => 'می‌توانم رنگ را به متغیر CSS برندم وصل کنم؟', 'a' => 'بله. انتخابگر رنگ مرورگر فقط با کد هگز کار می‌کند، بنابراین خروجی مقدار ثابتی مثل #22d3ee دارد؛ بعد از کپی کافی است آن را با var(--brand) جایگزین کنید. به‌جای rgba(...) هم می‌توانید color-mix(in srgb, var(--brand) 22%, transparent) بنویسید.'],
             ],
         ],
         'en' => [
-            'intro' => "Spinning an element with transform: rotate is handled on the browser's compositor and never blocks the main thread; build the same motion by animating width or margin and the browser re-runs layout on every frame, so the loader stutters exactly when the page is busiest. All 12 loaders here are pure CSS, and apart from Ripple every one animates only transform and opacity. Set the size, thickness, cycle duration and two colours, then take the ready HTML and CSS.",
+            'intro' => 'Choose from 12 CSS loading indicators, then set their size, line thickness, duration and colours. The generator gives you HTML and CSS to copy. Transform and opacity can be cheaper to animate than layout properties, but measure on your target devices.',
             'steps' => [
                 'Pick one of the 12 loaders in the gallery — the selected card gets a cyan border.',
                 'Set the size, line thickness and cycle duration with the sliders; all 12 previews update together.',
@@ -3429,13 +3989,13 @@ return [
             ],
             'faq' => [
                 ['q' => 'Do these loaders need JavaScript or an image file?', 'a' => "No. The output is a plain div plus a few CSS rules and a keyframes block — no SVG, GIF, icon font or script. Because the animation runs in CSS, the loader spins even before the page's JavaScript has executed, which is usually the exact moment you need a loader."],
-                ['q' => 'Why does the prefers-reduced-motion option not switch the animation off completely?', 'a' => 'Most people write animation: none, but that freezes the element on its 0% frame. For Ripple that frame has zero width and for Pulse it is scaled down and semi-transparent, so the indicator disappears and users assume the page has hung. Instead of stopping it, this tool multiplies the duration by four: the motion becomes gentle but the indicator stays visible.'],
-                ['q' => 'Which loader is safest on low-end phones?', 'a' => 'Ring, Spokes, Bars and Fading dots animate only transform and opacity, so they stay on the GPU. Ripple deliberately animates width and height because the expanding-circle shape cannot be built otherwise, and that forces a layout pass every frame — use it at small sizes and only once per page.'],
+                ['q' => 'Why does the prefers-reduced-motion option not switch the animation off completely?', 'a' => 'The generated reduced-motion rule slows the animation by increasing its duration, but does not stop motion. When the animation is not essential, use a static indicator or loading text for users who request reduced motion.'],
+                ['q' => 'Which loader is safest on low-end phones?', 'a' => 'Ring, Spokes, Bars and Fading dots use transform or opacity for motion, which is often cheaper to render. Ripple changes width and height; start with a lighter option and check performance on the device you need to support.'],
                 ['q' => 'Can I wire the colours to my own CSS variables?', 'a' => 'Yes. The browser colour picker only speaks hex, so the output contains a literal value such as #22d3ee; after copying, swap it for var(--brand). The rgba(...) track can become color-mix(in srgb, var(--brand) 22%, transparent).'],
             ],
         ],
         'tr' => [
-            'intro' => 'Bir ögeyi transform: rotate ile döndürdüğünüzde iş tarayıcının compositor katmanında yapılır ve ana iş parçacığı meşgul edilmez; aynı hareketi width veya margin değiştirerek kurarsanız tarayıcı her karede yeniden yerleşim hesaplar ve yükleyici tam da sayfa yoğunken takılır. Buradaki 12 yükleyicinin tamamı saf CSS ile yazıldı ve Dalga dışında hepsi yalnızca transform ile opacity canlandırır. Boyutu, kalınlığı, tur süresini ve iki rengi ayarlayıp hazır HTML ve CSS kodunu alırsınız.',
+            'intro' => '12 CSS yükleme göstergesinden birini seçin; boyut, çizgi kalınlığı, süre ve renkleri ayarlayın. Araç kopyalanabilir HTML ve CSS verir. transform ve opacity animasyonları yerleşim özelliklerinden daha hafif olabilir; hedef cihazlarda ölçün.',
             'steps' => [
                 'Galerideki 12 yükleyiciden birine tıklayın; seçili kart turkuaz çerçeveyle işaretlenir.',
                 'Boyut, çizgi kalınlığı ve tur süresini kaydırıcılarla ayarlayın; 12 örnek de aynı anda güncellenir.',
@@ -3445,8 +4005,8 @@ return [
             ],
             'faq' => [
                 ['q' => 'Bu yükleyiciler JavaScript veya görsel dosyası gerektirir mi?', 'a' => 'Hayır. Çıktı sade bir div ile birkaç CSS kuralı ve bir keyframes bloğundan ibarettir; SVG, GIF, ikon fontu ya da betik gerekmez. Animasyon CSS tarafında çalıştığı için sayfanın JavaScript kodu henüz yürütülmemişken bile döner, ki yükleyiciye genellikle tam o anda ihtiyaç duyarsınız.'],
-                ['q' => 'prefers-reduced-motion seçeneği animasyonu neden tümüyle kapatmıyor?', 'a' => 'Çoğu kişi animation: none yazar; bu, ögeyi sıfırıncı kareye kilitler. Dalga yükleyicisinde o karede genişlik sıfırdır, Nabız yükleyicisinde ise küçültülmüş ve yarı saydamdır; yani gösterge kaybolur ve kullanıcı sayfanın donduğunu sanır. Bu araç kapatmak yerine süreyi dört katına çıkarır, hareket yumuşar ama gösterge görünür kalır.'],
-                ['q' => 'Düşük donanımlı telefonlar için hangisi daha uygun?', 'a' => 'Halka, Işınlar, Çubuklar ve Solan noktalar yalnızca transform ve opacity canlandırdığı için GPU üzerinde kalır. Dalga ise büyüyen daire biçimi başka türlü kurulamadığından bilerek width ve height değerlerini canlandırır ve her karede yeniden yerleşime yol açar; onu küçük boyutta ve sayfada yalnızca bir kez kullanın.'],
+                ['q' => 'prefers-reduced-motion seçeneği animasyonu neden tümüyle kapatmıyor?', 'a' => 'Üretilen azaltılmış hareket kuralı süreyi artırarak animasyonu yavaşlatır ancak durdurmaz. Animasyon gerekli değilse hareketi azaltmayı tercih eden kullanıcılar için sabit bir gösterge ya da yükleniyor metni kullanın.'],
+                ['q' => 'Düşük donanımlı telefonlar için hangisi daha uygun?', 'a' => 'Halka, Çubuklar, Kollar ve Solan Noktalar hareket için çoğu zaman daha düşük maliyetli transform veya opacity kullanır. Dalga, genişlik ve yüksekliği değiştirir. Daha hafif bir seçenekle başlayıp hedef cihazdaki performansı ölçün.'],
                 ['q' => 'Renkleri kendi CSS değişkenlerime bağlayabilir miyim?', 'a' => 'Evet. Tarayıcının renk seçicisi yalnızca hex ile çalıştığından çıktıda #22d3ee gibi sabit bir değer bulunur; kopyaladıktan sonra bunu var(--brand) ile değiştirin. rgba(...) ile yazılan iz rengi yerine de color-mix(in srgb, var(--brand) 22%, transparent) kullanabilirsiniz.'],
             ],
         ],

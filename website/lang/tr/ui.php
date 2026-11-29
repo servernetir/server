@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'Unix zaman damgası',
+    'wt_cc_css_var' => 'CSS değişkeni',
+    'wt_cc_aa_large' => 'AA (büyük metin)',
+    'wt_password_entropy' => 'Yaklaşık :bits bit entropi',
     'sr_contract' => 'Güncel katalog fiyatı alınamıyor. Tutar, mevcut aylık sözleşmeniz ve geçerli dönem indirimiyle hesaplanmıştır. Yeni kurulum ücreti yoktur.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'Yenile ve dönem seç',
@@ -622,6 +626,8 @@ return [
     'wt_brg_shuffle' => 'Rastgele damla',
     'wt_brg_none' => 'Sifirla',
     'wt_cp_mode' => 'Mod',
+    'wt_cp_example_heading' => 'Üretilen CSS kodunu sitenizde kullanın',
+    'wt_cp_example_description' => 'Aşağıdaki örnek clip-path tanımını yukarıdaki çıktıyla değiştirin. Öğeye boyut ve arka plan veya görsel verin. Araç CSS üretir; kırpılmış görsel dosyası dışa aktarmaz.',
     'wt_cp_poly' => 'Cokgen',
     'wt_cp_circle' => 'Daire',
     'wt_cp_ellipse' => 'Elips',
