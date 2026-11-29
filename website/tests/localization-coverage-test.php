@@ -95,23 +95,25 @@ foreach ($toolCards as $name => $card) {
 // These content entries follow the same literal structure read by the actual
 // controller. Do not let PHP parse or shape mismatches fall back silently.
 $toolGuides = require $website.'/resources/content/webtools-seo.php';
-foreach ([
-    'json-formatter', 'base64', 'url-encoder', 'css-formatter',
-    'jwt-decoder', 'case-converter', 'text-counter', 'slug-generator', 'lorem-ipsum',
-    'meta-tag-generator', 'robots-generator', 'htaccess-redirect', 'utm-builder', 'html-entities',
-    'color-converter', 'gradient-generator', 'box-shadow', 'jalali-converter', 'timestamp-converter',
-    'password-generator', 'hash-generator', 'uuid-generator', 'byte-converter',
-    'barcode-generator', 'border-radius-generator', 'clip-path-generator', 'color-shades', 'css-loader',
-    'image-cropper', 'image-color-picker',
-    'css-minifier', 'css-triangle', 'cubic-bezier', 'html-formatter',
-    'html-minifier', 'whitespace-remover', 'json-tree',
-    'image-compressor', 'image-filters', 'image-palette', 'image-to-base64',
-] as $slug) {
+$guideSlugs = array_keys($toolGuides);
+sort($guideSlugs, SORT_STRING);
+expectSame($registeredSlugs, $guideSlugs, 'Every registered tool has exactly one guide');
+foreach ($registeredSlugs as $slug) {
     $guide = $toolGuides[$slug] ?? [];
     expectSame(true, isset($guide['en']['intro'], $guide['en']['steps'], $guide['en']['faq']), "$slug reference guide must have the complete structure");
+    $english = flattenDictionary($guide['en']);
+    $englishKeys = array_keys($english);
+    sort($englishKeys, SORT_STRING);
+    foreach (['fa', 'tr'] as $locale) {
+        $base = flattenDictionary($guide[$locale] ?? []);
+        $baseKeys = array_keys($base);
+        sort($baseKeys, SORT_STRING);
+        expectSame($englishKeys, $baseKeys, "$locale/$slug base guide structure");
+        expectSame([], array_filter($base, static fn ($value): bool => ! is_string($value) || trim($value) === ''), "$locale/$slug base guide text");
+    }
     foreach (TARGET_LOCALES as $locale) {
         expectSame(['missing' => [], 'extra' => [], 'invalid' => []],
-            compareDictionaries(flattenDictionary($guide['en']), flattenDictionary($guide[$locale] ?? [])),
+            compareDictionaries($english, flattenDictionary($guide[$locale] ?? [])),
             "$locale/$slug must have a native intro, steps and FAQ");
     }
 }

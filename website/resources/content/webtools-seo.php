@@ -5296,8 +5296,120 @@ return [
     ],
 
     'palette-generator' => [
+        'ru' => [
+            'intro' => 'Создайте палитру, меняя тон на цветовом круге HSL. Дополнительная схема использует сдвиг на 180 градусов, триада — шаг 120, а квадратный вариант тетрады — шаг 90 градусов. Одинаковая светлота HSL воспринимается по-разному, поэтому у каждого образца показан контраст подписи. Вычисления идут в браузере.',
+            'steps' => [
+                0 => 'Выберите основной цвет или вставьте HEX-код. Ползунки тона, насыщенности и светлоты обновятся сразу.',
+                1 => 'Выберите одну из шести схем: дополнительную, аналоговую, триаду, расщеплённую дополнительную, тетраду или монохромную.',
+                2 => 'Для аналоговой, расщеплённой дополнительной схемы и тетрады меняйте угловой разброс ползунком.',
+                3 => 'Заблокируйте нужные образцы и нажмите случайный выбор: изменятся только незаблокированные цвета.',
+                4 => 'Задайте префикс переменных, выберите CSS, SCSS, JSON или простые HEX-коды и скопируйте экспорт.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Всегда ли дополнительный цвет — лучший акцент?',
+                    'a' => 'Не всегда. Сильно насыщенные дополнительные цвета с разницей 180 градусов рядом могут казаться резкими. Возьмите расщеплённый дополнительный акцент на 150 или 210 градусах либо снизьте насыщенность и сравните в своей композиции.',
+                ],
+                1 => [
+                    'q' => 'Почему в большинстве схем не меняются насыщенность и светлота?',
+                    'a' => 'Большинство схем вращают тон, сохраняя насыщенность и светлоту незаблокированных цветов. Монохромная фиксирует тон и строит пять ступеней светлоты с шагом 15 пунктов. На краях диапазон шириной 60 пунктов сдвигается, чтобы ступени не совпали.',
+                ],
+                2 => [
+                    'q' => 'Гармоничная палитра всегда доступна для чтения?',
+                    'a' => 'Нет. Гармония описывает расстояние между тонами и не гарантирует читаемость. Число относится к образцу и автоматически выбранной чёрной или белой подписи на нём, а не к фону сайта. Проверьте контраст текста на реальном фоне отдельно.',
+                ],
+                3 => [
+                    'q' => 'Почему блокировки сбрасываются при смене схемы?',
+                    'a' => 'В схемах разное число позиций: две у дополнительной, три у аналоговой и триады, четыре у тетрады, пять у монохромной. При смене схемы блокировки сбрасываются, а основной цвет остаётся прежним.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'HSL rəng dairəsində tonu dəyişərək palet hazırlayın. Tamamlayıcı sxemdə fərq 180 dərəcə, üçlü sxemdə addım 120, dördlü sxemin kvadrat variantında isə 90 dərəcədir. HSL-də eyni açıqlıq gözə eyni görünmür; alət hər nümunənin yazı kontrastını göstərir. Hesablamalar brauzerdə aparılır.',
+            'steps' => [
+                0 => 'Rəng seçicisindən əsas rəngi seçin və ya HEX kodunu yapışdırın. Ton, doyma və açıqlıq sürgüləri dərhal uyğunlaşır.',
+                1 => 'Altı sxemdən birini seçin: tamamlayıcı, qonşu, üçlü, bölünmüş tamamlayıcı, dördlü və ya təkrəngli.',
+                2 => 'Qonşu, bölünmüş tamamlayıcı və dördlü sxemlərdə tonları yaxınlaşdırıb uzaqlaşdırmaq üçün bucaq sürgüsünü çəkin.',
+                3 => 'Saxlamaq istədiyiniz nümunələri kilidləyin və təsadüfi seçimə basın; yalnız kilidsiz yerlər yenilənəcək.',
+                4 => 'Dəyişən prefiksini yazın, CSS, SCSS, JSON və ya sadə HEX seçin və çıxış blokunu kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Tamamlayıcı rəng həmişə ən yaxşı vurğudurmu?',
+                    'a' => 'Həmişə yox. Bir-birindən 180 dərəcə uzaqda olan çox doymuş tamamlayıcı rənglər yanaşı sərt görünə bilər. 150 və ya 210 dərəcədə bölünmüş tamamlayıcı vurğu sınayın, yaxud doymanı azaldıb öz dizaynınızda müqayisə edin.',
+                ],
+                1 => [
+                    'q' => 'Niyə əksər sxemlərdə doyma və açıqlıq sabit qalır?',
+                    'a' => 'Əksər sxemlər kilidsiz rənglərin doymasını və açıqlığını dəyişmədən tonu döndərir. Təkrəngli sxemdə ton sabit qalır və 15 vahid aralı beş açıqlıq pilləsi yaranır. Sərhədlərə yaxın 60 vahidlik aralıq yerini dəyişir ki, pillələr seçilsin.',
+                ],
+                2 => [
+                    'q' => 'Ahəngli palet əlçatan palet deməkdirmi?',
+                    'a' => 'Xeyr. Ahəng tonların aralığına aiddir və oxunaqlığa zəmanət vermir. Rəqəm sayt fonu üçün deyil, nümunə ilə onun avtomatik seçilmiş ağ və ya qara yazısı üçündür. Həqiqi fonunuzdakı mətn kontrastını ayrıca ölçün.',
+                ],
+                3 => [
+                    'q' => 'Sxem dəyişəndə kilidlər niyə itir?',
+                    'a' => 'Xanaların sayı fərqlidir: tamamlayıcıda iki, qonşu və üçlüdə üç, dördlüdə dörd, təkrənglidə beş. Sxem dəyişəndə kilidlər sıfırlanır, əsas rəng isə qalır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Créez une palette en déplaçant la teinte sur le cercle HSL. La complémentaire décale de 180 degrés, la triade avance par pas de 120 degrés et la tétrade carrée par pas de 90 degrés. À luminosité HSL égale, la clarté perçue varie ; le contraste du libellé est donc indiqué pour chaque nuance. Les calculs restent dans le navigateur.',
+            'steps' => [
+                0 => 'Choisissez une couleur de base ou collez un code HEX : les curseurs de teinte, de saturation et de luminosité se synchronisent aussitôt.',
+                1 => 'Choisissez l’un des six accords : complémentaire, analogue, triadique, complémentaire divisé, tétradique ou monochromatique.',
+                2 => 'Pour les accords analogue, complémentaire divisé et tétradique, ajustez l’écart des teintes avec le curseur d’angle.',
+                3 => 'Verrouillez les nuances à garder, puis utilisez le bouton aléatoire : seules les positions déverrouillées changent.',
+                4 => 'Fixez un préfixe de variables, choisissez CSS, SCSS, JSON ou HEX brut, puis copiez le bloc d’export.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'La couleur complémentaire est-elle toujours le meilleur accent ?',
+                    'a' => 'Pas toujours. Des complémentaires très saturées séparées de 180 degrés peuvent sembler agressives côte à côte. Essayez un accent complémentaire divisé à 150 ou 210 degrés, ou baissez la saturation puis comparez dans la vraie composition.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi saturation et luminosité restent-elles fixes dans la plupart des accords ?',
+                    'a' => 'La plupart des accords déplacent la teinte tout en conservant saturation et luminosité des couleurs déverrouillées. Le monochromatique fixe la teinte et crée cinq niveaux de luminosité espacés de 15 points. Près des extrêmes, sa plage de 60 points se décale pour garder des niveaux distincts.',
+                ],
+                2 => [
+                    'q' => 'Une palette harmonieuse est-elle forcément accessible ?',
+                    'a' => 'Non. L’harmonie concerne l’écart des teintes, pas la lisibilité. Le rapport affiché compare la nuance au libellé noir ou blanc choisi pour elle, pas au fond de votre site. Mesurez le contraste de votre texte sur son fond réel.',
+                ],
+                3 => [
+                    'q' => 'Pourquoi mes verrous disparaissent-ils quand je change d’accord ?',
+                    'a' => 'Le nombre de positions varie : deux en complémentaire, trois en analogue et triadique, quatre en tétradique et cinq en monochromatique. Le changement d’accord réinitialise les verrous, pas la couleur de base.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'أنشئ لوحة ألوان بتغيير درجة اللون على عجلة HSL. يستخدم التناغم التكميلي إزاحة 180 درجة، والثلاثي خطوات من 120 درجة، والرباعي المربّع خطوات من 90 درجة. لا تعني قيمة الإضاءة نفسها في HSL سطوعًا مُدرَكًا متساويًا، لذا تعرض الأداة تباين تسمية كلّ عيّنة. وتجري الحسابات داخل متصفّحك.',
+            'steps' => [
+                0 => 'اختر لونًا أساسيًا أو الصق رمز HEX؛ تتزامن منزلقات درجة اللون والتشبّع والإضاءة فورًا.',
+                1 => 'اختر واحدًا من ستة تناغمات: التكميلي أو المتجاور أو الثلاثي أو التكميلي المنقسم أو الرباعي أو الأحادي اللون.',
+                2 => 'في التناغم المتجاور والتكميلي المنقسم والرباعي، حرّك منزلق الزاوية لتوسيع المسافة بين الدرجات أو تقليلها.',
+                3 => 'اقفل العيّنات التي تريد الاحتفاظ بها ثم اضغط الاختيار العشوائي؛ لن تُنشأ من جديد إلّا الخانات غير المقفلة.',
+                4 => 'حدّد بادئة المتغيّرات، واختر CSS أو SCSS أو JSON أو HEX مجرّدًا، ثمّ انسخ الكتلة المصدَّرة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل اللون التكميلي دائمًا أفضل لون للتأكيد؟',
+                    'a' => 'ليس دائمًا. قد يبدو لونان تكميليان شديدا التشبّع متباعدان بـ180 درجة حادّين عند تجاورِهما. جرّب لون تأكيد من التكميلي المنقسم عند 150 أو 210 درجات، أو خفّض التشبّع وقارن في تصميمك الفعلي.',
+                ],
+                1 => [
+                    'q' => 'لماذا يبقى التشبّع والإضاءة ثابتين في معظم التناغمات؟',
+                    'a' => 'تغيّر معظم التناغمات درجة اللون مع الحفاظ على تشبّع الألوان غير المقفلة وإضاءتها. أمّا الأحادي فيثبّت الدرجة وينشئ خمس درجات إضاءة بفاصل 15 نقطة. قرب الطرفين، يتحرّك نطاق الـ60 نقطة لتبقى الدرجات متمايزة.',
+                ],
+                2 => [
+                    'q' => 'هل تعني لوحة متناغمة أنها ميسّرة للقراءة؟',
+                    'a' => 'لا. يصف التناغم تباعد الدرجات ولا يضمن سهولة القراءة. تقارن النسبة المعروضة لون العيّنة بتسميتها السوداء أو البيضاء المختارة تلقائيًا، لا بخلفية موقعك. قِس تباين النصّ على خلفيّته الفعلية على حدة.',
+                ],
+                3 => [
+                    'q' => 'لماذا تزول الأقفال عند تبديل التناغم؟',
+                    'a' => 'يختلف عدد الخانات: اثنتان للتكميلي وثلاث للمتجاور والثلاثي وأربع للرباعي وخمس للأحادي. يعيد تبديل التناغم ضبط الأقفال دون تغيير اللون الأساسي.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'در فضای HSL رنگ مکمل چیز پیچیده‌ای نیست: همان فام پایه به‌علاوه‌ی ۱۸۰ درجه؛ سه‌گانه با گام‌های ۱۲۰ درجه و چهارگانه با گام‌های ۹۰ درجه ساخته می‌شود. تله‌ی واقعی اینجاست که HSL ادراکی نیست؛ زرد و آبی با روشنایی یکسان ۵۳٪ روی کاغذ برابرند اما چشم زرد را به‌مراتب روشن‌تر می‌بیند، برای همین کنار هر سواچ نسبت کنتراست WCAG هم نوشته شده است. تمام محاسبه‌ها داخل مرورگر شما انجام می‌شود و هیچ رنگی جایی ارسال نمی‌گردد.',
+            'intro' => 'پالت را با تغییر فام روی چرخهٔ HSL بسازید. مکمل از زاویهٔ 180 درجه، سه‌تایی از گام 120 درجه و شکل مربعِ چهارتایی از گام 90 درجه استفاده می‌کند. روشنایی برابر HSL لزوماً یکسان دیده نمی‌شود، پس ابزار کنتراست برچسب هر نمونه را هم نشان می‌دهد. محاسبه در مرورگر می‌ماند.',
             'steps' => [
                 'رنگ پایه را با انتخابگر رنگ بردارید یا کد هگز آن را در کادر بچسبانید؛ لغزنده‌های فام، اشباع و روشنایی همان لحظه هماهنگ می‌شوند.',
                 'یکی از شش الگو را انتخاب کنید: مکمل، مشابه، سه‌گانه، مکمل شکسته، چهارگانه یا تک‌فام.',
@@ -5306,14 +5418,14 @@ return [
                 'پیشوند متغیر را بنویسید، قالب CSS، SCSS، JSON یا HEX را انتخاب کنید و بلوک خروجی را کپی کنید.',
             ],
             'faq' => [
-                ['q' => 'آیا رنگ مکمل همیشه بهترین گزینه برای رنگ تأکیدی است؟', 'a' => 'نه. دو فام دقیقاً ۱۸۰ درجه از هم، وقتی هر دو اشباع بالا داشته باشند، روی لبه‌ی مشترکشان ارتعاش بصری می‌سازند و چشم را خسته می‌کنند. برای رنگ تأکیدی معمولاً مکمل شکسته (۱۵۰ و ۲۱۰ درجه) نتیجه‌ی آرام‌تری می‌دهد، یا اشباع رنگ مکمل را با لغزنده پایین بیاورید.'],
-                ['q' => 'چرا در بیشتر الگوها اشباع و روشنایی ثابت می‌ماند؟', 'a' => 'چون تعریف کلاسیک هارمونی رنگ فقط درباره‌ی چرخش فام است و ثابت نگه‌داشتن S و L باعث می‌شود رنگ‌ها هم‌وزن به نظر برسند. تنها استثنا الگوی تک‌فام است که فام را قفل می‌کند و پنج پله‌ی روشنایی با فاصله‌ی ۱۵ واحد می‌سازد؛ اگر رنگ پایه خیلی روشن یا خیلی تیره باشد، کل این پنجره‌ی ۶۰ واحدی جابه‌جا می‌شود تا هر پنج پله متمایز بمانند.'],
+                ['q' => 'آیا رنگ مکمل همیشه بهترین گزینه برای رنگ تأکیدی است؟', 'a' => 'نه همیشه. رنگ‌های مکملِ پرتَشبّع با فاصلهٔ 180 درجه ممکن است در کنار هم تند به نظر برسند. مکمل شکافته در 150 یا 210 درجه را امتحان کنید یا اشباع را کم کنید و در طرح واقعی مقایسه کنید.'],
+                ['q' => 'چرا در بیشتر الگوها اشباع و روشنایی ثابت می‌ماند؟', 'a' => 'بیشتر طرح‌ها فام را می‌چرخانند و اشباع و روشنایی رنگ‌های قفل‌نشده را ثابت می‌گذارند. تک‌رنگ فام را ثابت نگه می‌دارد و پنج پلهٔ روشنایی با فاصلهٔ 15 واحد می‌سازد. نزدیک دو انتها، بازهٔ 60 واحدی جابه‌جا می‌شود تا پله‌ها متمایز بمانند.'],
                 ['q' => 'پالت هارمونیک یعنی پالت دسترس‌پذیر؟', 'a' => 'خیر، و این رایج‌ترین سوءبرداشت است. هارمونی فقط درباره‌ی فاصله‌ی فام‌هاست و هیچ تضمینی برای خوانایی نمی‌دهد. عددی که کنار هر سواچ می‌بینید نسبت کنتراست همان رنگ با مشکی یا سفیدِ انتخاب‌شده روی خودش است، نه با پس‌زمینه‌ی سایت شما؛ برای متن روی پس‌زمینه‌ی واقعی باید جداگانه اندازه بگیرید.'],
                 ['q' => 'چرا با عوض کردن الگو، قفل‌ها پاک می‌شوند؟', 'a' => 'چون تعداد خانه‌های هر الگو فرق دارد: مکمل دو، مشابه و سه‌گانه سه، چهارگانه چهار و تک‌فام پنج خانه. نگه‌داشتن قفل خانه‌ی چهارم در الگویی که فقط دو خانه دارد بی‌معنی است، پس با هر تغییر الگو قفل‌ها صفر می‌شوند. رنگ پایه اما دست‌نخورده باقی می‌ماند.'],
             ],
         ],
         'en' => [
-            'intro' => 'In HSL a complementary colour is nothing exotic: it is the base hue plus 180 degrees, triadic steps by 120, tetradic by 90. The real trap is that HSL is not perceptually uniform — yellow and blue at an identical 53% lightness measure the same but read as wildly different brightness, which is why every swatch here also carries its WCAG contrast ratio. All the maths runs in your browser; no colour is ever sent anywhere.',
+            'intro' => 'Build a palette by changing hue on the HSL colour wheel. Complementary uses a 180-degree offset, triadic uses 120-degree steps, and the square version of tetradic uses 90-degree steps. Equal HSL lightness is not equal perceived brightness, so the tool also shows label contrast for each swatch. The calculations stay in your browser.',
             'steps' => [
                 'Pick a base colour with the colour input, or paste a HEX code — the hue, saturation and lightness sliders sync instantly.',
                 'Choose one of six schemes: complementary, analogous, triadic, split-complementary, tetradic or monochromatic.',
@@ -5322,14 +5434,14 @@ return [
                 'Set a variable prefix, choose CSS, SCSS, JSON or plain HEX, and copy the exported block.',
             ],
             'faq' => [
-                ['q' => 'Is the complementary colour always the best accent?', 'a' => 'No. Two hues exactly 180 degrees apart, both at high saturation, vibrate along their shared edge and tire the eye. For an accent, split-complementary (150 and 210 degrees) usually lands softer, or simply drop the saturation of the complement with the slider.'],
-                ['q' => 'Why do saturation and lightness stay fixed across most schemes?', 'a' => 'Because classical colour harmony is defined purely as a hue rotation, and holding S and L constant is what makes the results feel evenly weighted. The one exception is monochromatic, which locks the hue and builds five lightness stops 15 points apart; if the base is very light or very dark the whole 60-point window slides instead of clipping, so all five stops stay distinct.'],
+                ['q' => 'Is the complementary colour always the best accent?', 'a' => 'Not always. Highly saturated complementary colours 180 degrees apart can feel harsh when placed next to each other. Try a split-complementary accent at 150 or 210 degrees, or lower the saturation and compare in your actual design.'],
+                ['q' => 'Why do saturation and lightness stay fixed across most schemes?', 'a' => 'Most schemes rotate hue and keep saturation and lightness fixed for unlocked colours. Monochromatic instead keeps the hue fixed and makes five lightness stops 15 points apart. Near the extremes, its 60-point range shifts to keep the stops distinct.'],
                 ['q' => 'Does a harmonious palette mean an accessible palette?', 'a' => 'No, and this is the most common misconception. Harmony is only about hue spacing and guarantees nothing about legibility. The number beside each swatch is that colour against the black or white label auto-picked for the chip itself, not against your site background — measure text on your real background separately.'],
                 ['q' => 'Why do my locks disappear when I switch scheme?', 'a' => 'Because the slot count differs per scheme: complementary has two, analogous and triadic three, tetradic four, monochromatic five. Keeping a lock on slot four inside a two-slot scheme is meaningless, so locks reset on every scheme change. The base colour itself is untouched.'],
             ],
         ],
         'tr' => [
-            'intro' => 'HSL uzayında tamamlayıcı renk hiç de gizemli değildir: ana tonun 180 derece dönmüş halidir, üçlü şema 120, dörtlü şema 90 derecelik adımlarla ilerler. Asıl tuzak, HSL uzayının algısal olarak eşit olmamasıdır; aynı yüzde 53 açıklık değerindeki sarı ile mavi ölçümde eşittir ama göze çok farklı parlaklıkta görünür, bu yüzden her örneğin yanında WCAG kontrast oranı da yazar. Tüm hesaplar tarayıcınızda çalışır, hiçbir renk dışarı gönderilmez.',
+            'intro' => 'HSL renk çarkında tonu değiştirerek bir palet oluşturun. Tamamlayıcı düzen 180 derece, üçlü düzen 120 derece adımlar kullanır; dörtlü düzenin kare biçiminde adım 90 derecedir. Eşit HSL açıklığı eşit algılanan parlaklık demek değildir; araç her örneğin etiket kontrastını da gösterir. Hesaplamalar tarayıcınızda yapılır.',
             'steps' => [
                 'Renk seçiciyle ana rengi belirleyin veya HEX kodunu kutuya yapıştırın; ton, doygunluk ve açıklık kaydırıcıları anında eşitlenir.',
                 'Altı şemadan birini seçin: tamamlayıcı, benzer, üçlü, bölünmüş tamamlayıcı, dörtlü veya tek renkli.',
@@ -5338,8 +5450,8 @@ return [
                 'Değişken önekini yazın, CSS, SCSS, JSON veya düz HEX biçimini seçin ve çıktı bloğunu kopyalayın.',
             ],
             'faq' => [
-                ['q' => 'Vurgu rengi için her zaman tamamlayıcı renk mi seçilmeli?', 'a' => 'Hayır. Tam 180 derece uzaktaki iki ton, ikisi de yüksek doygunluktaysa ortak kenarlarında titreşim yaratır ve gözü yorar. Vurgu için bölünmüş tamamlayıcı (150 ve 210 derece) genellikle daha yumuşak sonuç verir; ya da tamamlayıcı rengin doygunluğunu kaydırıcıyla düşürün.'],
-                ['q' => 'Şemaların çoğunda doygunluk ve açıklık neden sabit kalıyor?', 'a' => 'Çünkü klasik renk uyumu yalnızca ton döndürmesi olarak tanımlanır ve S ile L değerlerini sabit tutmak renklerin eşit ağırlıkta görünmesini sağlar. Tek istisna, tonu kilitleyip 15 birim aralıklı beş açıklık basamağı üreten tek renkli şemadır; ana renk çok açık veya çok koyuysa 60 birimlik pencere kırpılmak yerine kayar, böylece beş basamak da ayırt edilebilir kalır.'],
+                ['q' => 'Vurgu rengi için her zaman tamamlayıcı renk mi seçilmeli?', 'a' => 'Her zaman değil. Aralarında 180 derece olan çok doygun tamamlayıcı renkler yan yana sert görünebilir. 150 veya 210 derecede ayrık tamamlayıcı vurgu deneyin ya da doygunluğu azaltıp kendi tasarımınızda karşılaştırın.'],
+                ['q' => 'Şemaların çoğunda doygunluk ve açıklık neden sabit kalıyor?', 'a' => 'Çoğu düzen tonu döndürür, kilitsiz renklerin doygunluk ve açıklığını sabit tutar. Tek renkli düzen bunun yerine tonu sabit bırakır ve 15 puan arayla beş açıklık durağı oluşturur. Uçlara yakınken 60 puanlık aralık kaydırılır, böylece duraklar ayrı kalır.'],
                 ['q' => 'Uyumlu palet erişilebilir palet demek midir?', 'a' => 'Hayır, en yaygın yanlış anlama budur. Uyum sadece tonlar arasındaki açıyla ilgilidir ve okunabilirlik konusunda hiçbir güvence vermez. Her örneğin yanındaki sayı, o rengin kendi üzerine otomatik seçilen siyah veya beyaz etikete göre kontrastıdır; sitenizin arka planına göre değil. Gerçek arka plan üzerindeki metni ayrıca ölçmelisiniz.'],
                 ['q' => 'Şemayı değiştirince kilitlerim neden siliniyor?', 'a' => 'Çünkü her şemanın kutu sayısı farklıdır: tamamlayıcı iki, benzer ve üçlü üç, dörtlü dört, tek renkli beş kutu içerir. İki kutulu bir şemada dördüncü kutunun kilidini korumak anlamsız olacağından her şema değişiminde kilitler sıfırlanır. Ana renk ise olduğu gibi kalır.'],
             ],
@@ -5347,59 +5459,279 @@ return [
     ],
 
     'qr-generator' => [
+        'ru' => [
+            'intro' => 'Коррекция ошибок QR добавляет избыточность: совместимые сканеры могут прочитать часть повреждённых кодов. В экспортируемом PNG есть чистое поле шириной четыре модуля с каждой стороны. Сохраните отступ и проверьте код в размере будущего экрана или отпечатка. Кодирование выполняется в браузере.',
+            'steps' => [
+                0 => 'Введите текст или URL. Код обновляется при каждом изменении.',
+                1 => 'Выберите уровень коррекции. Более высокий восстанавливает больше, но для тех же данных может потребоваться более крупный символ.',
+                2 => 'Настройте размер модуля под нужные габариты для печати или сайта.',
+                3 => 'Оставьте маску в режиме «Авто»: инструмент выберет вариант с наименьшим штрафом из восьми. Фиксируйте маску от 0 до 7 только для проверки или сравнения.',
+                4 => 'Нажмите «Скачать PNG». Отступ шириной 4 модуля уже включён.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Всегда ли более высокая коррекция делает QR-код надёжнее?',
+                    'a' => 'Нет. Дополнительная коррекция уменьшает ёмкость. При фиксированном размере печати более крупная версия может уменьшить отдельные модули. Подберите уровень под место и содержимое, затем проверьте на ожидаемых сканерах.',
+                ],
+                1 => [
+                    'q' => 'Сколько данных можно закодировать?',
+                    'a' => 'Поддерживаются версии с 1 по 10. Максимум — 271 байт для L, 213 для M, 151 для Q и 119 для H. Этого хватает на URL и короткий текст, но длинная vCard может не поместиться. Реализован только байтовый режим, без более компактных числового и буквенно-цифрового режимов.',
+                ],
+                2 => [
+                    'q' => 'Как обрабатывается нелатинский текст?',
+                    'a' => 'Инструмент кодирует текст байтами UTF-8 без метки ECI. Некоторые сканеры могут неверно показать нелатинский текст — проверьте на том считывателе, который будет использоваться. Лимит измеряется в байтах, а символ Unicode может занять больше одного.',
+                ],
+                3 => [
+                    'q' => 'Загружается ли содержимое куда-нибудь?',
+                    'a' => 'Текст кодируется и QR-изображение рисуется в вашем браузере. Инструмент не отправляет введённое содержимое на сервер.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'QR-də xəta düzəlişi əlavə məlumat qatır ki, uyğun oxuyucular bəzi zədələnmiş kodları oxuya bilsin. PNG ixracı hər tərəfdə dörd modullu boş haşiyə saxlayır. Haşiyəni kəsməyin və kodu hədəf ekran və ya çap ölçüsündə yoxlayın. Kodlama brauzerdə aparılır.',
+            'steps' => [
+                0 => 'Mətni və ya URL-ni giriş sahəsinə yazın və yaxud yapışdırın. Kod yazdıqca yenilənir.',
+                1 => 'Xəta düzəlişi səviyyəsini seçin. Yüksək səviyyə daha çox bərpa imkanı verir, amma eyni məzmun üçün daha böyük simvol lazım ola bilər.',
+                2 => 'Modul ölçüsünü çap və ya veb üçün lazım olan çıxış ölçüsünə uyğunlaşdırın.',
+                3 => 'Maskanı «Avtomatik» saxlayın ki, səkkiz variantdan cərimə xalı ən az olan seçilsin. 0-7 arasında sabit maskanı yalnız yoxlama və ya müqayisə üçün seçin.',
+                4 => '«PNG endir» düyməsini basın; 4 modullu boş haşiyə şəkilə daxildir.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Yüksək xəta düzəlişi səviyyəsi kodu həmişə daha etibarlı edirmi?',
+                    'a' => 'Xeyr. Əlavə xəta düzəlişi tutumu azaldır. Sabit çap ölçüsündə daha böyük versiya hər modulu kiçildə bilər. Sahəyə və məzmuna uyğun səviyyə seçib istifadə olunacaq oxuyucularla yoxlayın.',
+                ],
+                1 => [
+                    'q' => 'Bu alət nə qədər məlumat kodlaya bilir?',
+                    'a' => '1 ilə 10 arasındakı versiyalar işləyir: L səviyyəsində ən çox 271, M-də 213, Q-da 151, H-də 119 bayt. URL və qısa mətn sığır, uzun vCard isə həddi aşa bilər. Yalnız bayt rejimi var; daha sıx rəqəm və hərf-rəqəm rejimləri yoxdur.',
+                ],
+                2 => [
+                    'q' => 'Latın əlifbasından kənar yazı necə emal olunur?',
+                    'a' => 'Alət mətni ECI nişanı olmadan UTF-8 baytlarına kodlayır. Bəzi oxuyucular Latın xaricindəki yazını yanlış göstərə bilər; nəzərdə tutulan cihazda yoxlayın. Limit baytla ölçülür və bir Unicode simvolu bir neçə bayt tuta bilər.',
+                ],
+                3 => [
+                    'q' => 'Məzmun başqa yerə göndərilirmi?',
+                    'a' => 'Alət daxil edilən mətni və QR şəklini brauzerinizdə emal edir. Girdiyiniz məzmunu serverə yükləmir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'La correction d’erreurs QR ajoute de la redondance : des lecteurs compatibles peuvent ainsi lire certains codes abîmés. Le PNG comporte une marge blanche de quatre modules sur chaque côté. Gardez cette marge et testez à la taille prévue d’affichage ou d’impression. L’encodage se fait dans votre navigateur.',
+            'steps' => [
+                0 => 'Saisissez ou collez votre texte ou URL. Le code se met à jour au fil de la saisie.',
+                1 => 'Choisissez un niveau de correction. Un niveau supérieur récupère davantage, mais peut exiger un symbole plus grand pour le même contenu.',
+                2 => 'Réglez la taille d’un module selon les dimensions souhaitées pour le Web ou l’impression.',
+                3 => 'Laissez le masque sur Auto pour retenir le moins pénalisé des huit. Ne fixez une valeur de 0 à 7 que pour le débogage ou la comparaison.',
+                4 => 'Cliquez sur « Télécharger le PNG » : la marge de 4 modules est déjà intégrée.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Un niveau supérieur rend-il toujours le code plus fiable ?',
+                    'a' => 'Non. Plus de correction réduit la capacité. À taille d’impression fixe, une version plus grande peut rendre les modules plus petits. Choisissez selon la place et le contenu, puis testez avec les lecteurs prévus.',
+                ],
+                1 => [
+                    'q' => 'Quelle quantité de données peut-on encoder ?',
+                    'a' => 'L’outil couvre les versions 1 à 10 : au plus 271 octets en L, 213 en M, 151 en Q et 119 en H. Cela convient à une URL ou un texte court, mais un long vCard peut dépasser le plafond. Seul le mode octet est disponible, pas les modes numérique et alphanumérique plus compacts.',
+                ],
+                2 => [
+                    'q' => 'Comment les caractères non latins sont-ils traités ?',
+                    'a' => 'Le texte est encodé en octets UTF-8 sans marqueur ECI. Certains lecteurs peuvent afficher incorrectement les écritures non latines : testez sur le lecteur prévu. Les limites sont en octets et un caractère Unicode peut en prendre plusieurs.',
+                ],
+                3 => [
+                    'q' => 'Le contenu est-il envoyé quelque part ?',
+                    'a' => 'L’outil encode le texte et dessine l’image QR dans votre navigateur. Il ne téléverse pas le contenu saisi.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يضيف تصحيح أخطاء QR بيانات زائدة ليتمكّن الماسح المتوافق من قراءة بعض الرموز التالفة. يتضمّن PNG الناتج هامشًا فارغًا بعرض أربع وحدات من كلّ جانب. حافظ على الهامش واختبر الرمز بمقاس العرض أو الطباعة المقصود. يجري الترميز داخل متصفّحك.',
+            'steps' => [
+                0 => 'اكتب النصّ أو URL أو الصقه في الحقل؛ يُعاد رسم الرمز مع كلّ تغيير.',
+                1 => 'اختر مستوى تصحيح الأخطاء. يتيح المستوى الأعلى استعادة أكثر، لكنّه قد يتطلّب رمزًا أكبر للمحتوى نفسه.',
+                2 => 'اضبط منزلق حجم الوحدة بما يناسب أبعاد الإخراج للطباعة أو الويب.',
+                3 => 'اترك القناع على «تلقائي» لاختيار الأقلّ عقوبة من بين الأنماط الثمانية. ثبّت قيمة من 0 إلى 7 فقط للتصحيح أو المقارنة.',
+                4 => 'اضغط «تنزيل PNG»؛ هامش الوحدات الـ4 مُدمج في الصورة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يجعل تصحيح الأخطاء الأعلى الرمز أكثر موثوقية دائمًا؟',
+                    'a' => 'لا. يقلّل التصحيح الإضافي سعة البيانات. عند ثبات مقاس الطباعة قد يجعل إصدار أكبر حجم كلّ وحدة أصغر. اختر المستوى وفق المساحة والمحتوى، ثمّ اختبر بالماسحات المتوقَّع استخدامها.',
+                ],
+                1 => [
+                    'q' => 'كم بيانات يمكن لهذه الأداة ترميزها؟',
+                    'a' => 'تدعم الأداة الإصدارات 1 إلى 10: الحدّ الأقصى 271 بايتًا في L و213 في M و151 في Q و119 في H. يناسب ذلك URL أو نصًا قصيرًا، وقد تتجاوز بطاقة vCard طويلة السعة. تعمل الأداة بوضع البايت فقط، لا بالوضع الرقمي أو الأبجدي الرقمي الأكثر اختصارًا.',
+                ],
+                2 => [
+                    'q' => 'كيف تُعالَج الكتابات غير اللاتينية؟',
+                    'a' => 'ترمّز الأداة النصّ إلى بايتات UTF-8 دون علامة ECI. قد يعرض بعض الماسحات الكتابات غير اللاتينية على نحو غير صحيح؛ اختبر على القارئ المقصود. يُقاس الحدّ بالبايت وقد يستغرق محرف Unicode أكثر من بايت واحد.',
+                ],
+                3 => [
+                    'q' => 'هل يُرفع المحتوى إلى أي جهة؟',
+                    'a' => 'تُرمّز الأداة النصّ وترسم صورة QR داخل متصفّحك، ولا ترفع المحتوى المدخل.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'در یک کد QR نسخه‌ی ۲ با سطح تصحیح خطای M، از مجموع ۴۴ کدواژه، ۱۶ کدواژه صرف پاریتی رید-سالومون می‌شود؛ یعنی بیش از یک‌سوم نقش‌ونگار کد فقط برای زنده‌ماندن در برابر خط‌وخش و چروک آنجاست. شایع‌ترین دلیل خوانده‌نشدن یک کد چاپ‌شده هم کیفیت چاپ نیست، بلکه حذف حاشیه‌ی سفید دور آن است: استاندارد چهار ماژول فضای خالی در هر چهار طرف را الزامی می‌کند. این ابزار کد را کامل در مرورگر شما می‌سازد و همان حاشیه را داخل خروجی PNG نگه می‌دارد.',
+            'intro' => 'تصحیح خطای QR دادهٔ افزونه می‌افزاید تا اسکنر سازگار بعضی کدهای آسیب‌دیده را بخواند. PNG خروجی در هر طرف حاشیهٔ خالی چهارماژولی دارد. حاشیه را دست‌نخورده نگه دارید و کد را در اندازهٔ نمایش یا چاپ نهایی امتحان کنید. کدگذاری در مرورگر انجام می‌شود.',
             'steps' => [
                 'متن یا نشانی موردنظر را در کادر محتوا بنویسید؛ کد با هر بار تایپ بی‌درنگ بازسازی می‌شود.',
-                'سطح تصحیح خطا را انتخاب کنید: L برای نمایش روی صفحه و H برای چاپ روی سطحی که در معرض ساییدگی است.',
+                'سطح تصحیح خطا را انتخاب کنید. سطح بالاتر امکان بازیابی بیشتری دارد، ولی ممکن است برای همان محتوا به نماد بزرگ‌تر نیاز داشته باشد.',
                 'اندازه‌ی هر ماژول را با لغزنده تنظیم کنید تا ابعاد نهایی تصویر به کار چاپ یا وب بخورد.',
                 'ماسک را روی «خودکار» بگذارید تا کم‌جریمه‌ترین الگو از میان هشت الگو انتخاب شود؛ عدد ثابت فقط برای بررسی و اشکال‌زدایی است.',
                 'دکمه‌ی دانلود PNG را بزنید؛ حاشیه‌ی چهار ماژولی داخل خود تصویر قرار دارد.',
             ],
             'faq' => [
-                ['q' => 'آیا سطح تصحیح خطای بالاتر همیشه کد را مطمئن‌تر می‌کند؟', 'a' => 'نه. سطح H حدود ۳۰٪ از کد را بازیابی می‌کند، اما ظرفیت داده را به‌شدت کم می‌کند؛ همان متن مجبور می‌شود به نسخه‌ی بالاتری برود و ماژول‌ها ریزتر شوند. اگر ابعاد چاپ ثابت باشد، H گاهی بدتر از M خوانده می‌شود چون هر ماژول فیزیکی کوچک‌تر است. برای بیشتر کاربردها M تعادل درستی است.'],
+                ['q' => 'آیا سطح تصحیح خطای بالاتر همیشه کد را مطمئن‌تر می‌کند؟', 'a' => 'نه. تصحیح خطای بیشتر ظرفیت محتوا را کم می‌کند. در اندازهٔ چاپ ثابت، نسخهٔ بزرگ‌تر می‌تواند هر ماژول را ریزتر کند. سطح را با توجه به فضا و محتوا انتخاب کنید و با اسکنرهای مورد انتظار آزمایش کنید.'],
                 ['q' => 'این ابزار تا چه اندازه داده را پشتیبانی می‌کند؟', 'a' => 'نسخه‌های ۱ تا ۱۰ پیاده‌سازی شده‌اند، یعنی حداکثر ۲۷۱ بایت در سطح L، ۲۱۳ بایت در M، ۱۵۱ بایت در Q و ۱۱۹ بایت در H. این برای نشانی اینترنتی، اطلاعات وای‌فای و متن کوتاه کافی است، اما یک vCard طولانی پیام خطای ظرفیت می‌گیرد. حالت کدگذاری هم فقط Byte است؛ حالت‌های عددی و الفبایی-عددی که رقم‌های خالص را فشرده‌تر ذخیره می‌کنند پیاده نشده‌اند.'],
-                ['q' => 'متن فارسی چطور کدگذاری می‌شود؟', 'a' => 'متن به UTF-8 تبدیل و در حالت Byte نوشته می‌شود. تقریباً همه‌ی اپلیکیشن‌های اسکنر امروزی UTF-8 را خودکار تشخیص می‌دهند، اما استاندارد به‌طور پیش‌فرض ISO-8859-1 را فرض می‌کند و این ابزار نشانگر ECI درج نمی‌کند؛ بنابراین روی بارکدخوان‌های صنعتی قدیمی ممکن است متن فارسی درست نمایش داده نشود. ضمناً هر حرف فارسی دو بایت مصرف می‌کند و ظرفیت را زودتر پر می‌کند.'],
-                ['q' => 'آیا محتوای کد به جایی ارسال می‌شود؟', 'a' => 'خیر. کل مسیر — از کدگذاری و محاسبه‌ی رید-سالومون روی GF(256) تا انتخاب ماسک و رسم روی canvas — در مرورگر شما اجرا می‌شود و هیچ درخواست شبکه‌ای زده نمی‌شود. می‌توانید اتصال را قطع کنید و ابزار همچنان کار می‌کند.'],
+                ['q' => 'متن فارسی چطور کدگذاری می‌شود؟', 'a' => 'ابزار متن را به بایت‌های UTF-8 بدون نشانگر ECI تبدیل می‌کند. بعضی اسکنرها ممکن است متن غیرلاتین را درست نشان ندهند؛ با خوانشگر مقصد امتحان کنید. سقف برحسب بایت است و نویسهٔ یونیکد می‌تواند بیش از یک بایت بگیرد.'],
+                ['q' => 'آیا محتوای کد به جایی ارسال می‌شود؟', 'a' => 'ابزار متن ورودی را کدگذاری و تصویر QR را در مرورگر شما رندر می‌کند. محتوای واردشده را آپلود نمی‌کند.'],
             ],
         ],
         'en' => [
-            'intro' => 'In a version-2 QR code at error correction level M, 16 of the 44 codewords are Reed-Solomon parity — more than a third of the symbol exists purely to survive damage. The most common reason a printed code fails to scan is not print resolution but a missing quiet zone: the standard requires four empty modules on all four sides. This generator builds the symbol entirely in your browser and keeps that margin inside the exported PNG.',
+            'intro' => 'QR error correction adds redundancy so compatible scanners can read some damaged codes. The exported PNG includes a four-module quiet zone on each side. Keep this margin intact and test the code at the intended display or print size. Encoding happens in your browser.',
             'steps' => [
                 'Type or paste your text or URL into the content box; the code redraws on every keystroke.',
-                'Pick an error correction level: L for on-screen use, H when the code will be printed on something that gets scuffed.',
+                'Pick an error correction level. Higher levels allow more recovery but may require a larger symbol for the same content.',
                 'Set the module size slider to match the output dimensions you need for print or web.',
                 'Leave the mask on Auto so the lowest-penalty pattern of the eight wins; pin a fixed 0-7 only when debugging or comparing output.',
                 'Click Download PNG — the 4-module quiet zone is baked into the image.',
             ],
             'faq' => [
-                ['q' => 'Does a higher error correction level always make the code more reliable?', 'a' => 'No. Level H recovers about 30% of the symbol but cuts data capacity sharply, pushing the same text into a larger version with smaller modules. At a fixed print size H can scan worse than M, because each physical module is tinier. M is the right balance for most jobs.'],
+                ['q' => 'Does a higher error correction level always make the code more reliable?', 'a' => 'No. Extra error correction reduces capacity. At a fixed print size, a larger version can make each module smaller. Choose a level that fits your space and content, then test with the scanners you expect people to use.'],
                 ['q' => 'How much data can this tool encode?', 'a' => 'Versions 1 through 10 are implemented: at most 271 bytes at level L, 213 at M, 151 at Q and 119 at H. That covers URLs, WiFi credentials and short text, but a long vCard will trigger the capacity error. Only byte mode is implemented — numeric and alphanumeric modes, which pack pure digits far more tightly, are not.'],
-                ['q' => 'How is non-Latin text handled?', 'a' => 'Text is converted to UTF-8 and written in byte mode. Virtually every modern scanner app auto-detects UTF-8, but the standard assumes ISO-8859-1 by default and this tool does not emit an ECI header, so older industrial scanners may render non-Latin text incorrectly. Each Persian or accented character also costs two bytes, so capacity fills faster than the character count suggests.'],
-                ['q' => 'Is the content uploaded anywhere?', 'a' => 'No. The whole pipeline — encoding, Reed-Solomon over GF(256), mask selection and canvas rendering — runs in your browser and makes no network requests. Disconnect the machine and the tool still works.'],
+                ['q' => 'How is non-Latin text handled?', 'a' => 'The tool encodes text as UTF-8 bytes without an ECI marker. Some scanners may show non-Latin text incorrectly, so test it on the intended reader. Limits are measured in bytes, and a Unicode character can take more than one byte.'],
+                ['q' => 'Is the content uploaded anywhere?', 'a' => 'The tool encodes the entered text and renders the QR image in your browser. It does not upload the content you enter.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Sürüm 2 bir QR kodunda M hata düzeltme seviyesinde 44 kod sözcüğünün 16 tanesi Reed-Solomon paritesidir; yani desenin üçte birinden fazlası yalnızca hasara dayanmak için oradadır. Basılı bir kodun okunmama sebebi çoğu zaman baskı kalitesi değil, kaldırılmış sessiz alandır: standart dört kenarın her birinde 4 modüllük boşluk ister. Bu araç kodu tamamen tarayıcınızda üretir ve o boşluğu PNG çıktısının içinde korur.',
+            'intro' => 'QR hata düzeltmesi, uyumlu okuyucuların bazı hasarlı kodları okuyabilmesi için ek veri katar. PNG çıktısında her kenarda dört modüllük boş alan bulunur. Bu payı koruyun, kodu hedef ekran veya baskı boyutunda test edin. Kodlama tarayıcıda yapılır.',
             'steps' => [
                 'Metninizi veya bağlantınızı içerik kutusuna yazın; kod her tuş vuruşunda yeniden çizilir.',
-                'Hata düzeltme seviyesini seçin: ekran kullanımı için L, aşınmaya açık bir yüzeye basılacaksa H.',
+                'Bir hata düzeltme düzeyi seçin. Yüksek düzeyler daha fazla kurtarma sağlasa da aynı içerik için daha büyük bir simge gerektirebilir.',
                 'Modül boyutu kaydırıcısını baskı veya web için ihtiyacınız olan çıktı boyutuna göre ayarlayın.',
                 'Maskeyi Otomatik bırakın ki sekiz desen arasından en düşük cezalı olan seçilsin; sabit 0-7 değerini yalnızca hata ayıklarken veya çıktı karşılaştırırken sabitleyin.',
                 'PNG indir düğmesine basın; 4 modüllük sessiz alan görüntünün içindedir.',
             ],
             'faq' => [
-                ['q' => 'Daha yüksek hata düzeltme seviyesi kodu her zaman daha güvenilir yapar mı?', 'a' => 'Hayır. H seviyesi desenin yaklaşık %30 kadarını kurtarır ama veri kapasitesini ciddi biçimde düşürür; aynı metin daha büyük bir sürüme taşınır ve modüller küçülür. Sabit bir baskı boyutunda H, M seviyesinden daha kötü okunabilir çünkü her fiziksel modül daha ufaktır. Çoğu iş için M dengeli seçimdir.'],
+                ['q' => 'Daha yüksek hata düzeltme seviyesi kodu her zaman daha güvenilir yapar mı?', 'a' => 'Hayır. Ek hata düzeltme veri kapasitesini azaltır. Baskı boyutu sabitse daha büyük bir sürüm modülleri küçültebilir. İçeriğe ve alana uygun bir düzey seçin, beklenen okuyucularla test edin.'],
                 ['q' => 'Bu araç ne kadar veri kodlayabilir?', 'a' => 'Sürüm 1 ile 10 arası uygulanmıştır: L seviyesinde en fazla 271 bayt, M seviyesinde 213, Q seviyesinde 151 ve H seviyesinde 119 bayt. Bu bağlantılar, WiFi bilgileri ve kısa metinler için yeterlidir, ancak uzun bir vCard kapasite hatası verir. Yalnızca byte modu uygulanmıştır; saf rakamları çok daha sıkı paketleyen sayısal ve alfanumerik modlar bulunmaz.'],
-                ['q' => 'Latin dışı karakterler nasıl işlenir?', 'a' => 'Metin UTF-8 olarak kodlanır ve byte modunda yazılır. Modern tarayıcı uygulamalarının neredeyse tamamı bu kodlamayı otomatik algılar, ancak standart varsayılan olarak ISO-8859-1 kabul eder ve bu araç ECI başlığı eklemez; bu yüzden eski endüstriyel okuyucularda Latin dışı metin bozuk görünebilir. Ayrıca Türkçe özel karakterlerin her biri iki bayt tuttuğu için kapasite karakter sayısının ima ettiğinden daha hızlı dolar.'],
-                ['q' => 'İçerik bir yere gönderiliyor mu?', 'a' => 'Hayır. Kodlama, GF(256) üzerinde Reed-Solomon hesabı, maske seçimi ve canvas çizimi dahil tüm işlem tarayıcınızda çalışır ve hiçbir ağ isteği yapılmaz. Makinenin bağlantısını kesseniz bile araç çalışmaya devam eder.'],
+                ['q' => 'Latin dışı karakterler nasıl işlenir?', 'a' => 'Araç metni ECI işareti olmadan UTF-8 baytlarıyla kodlar. Bazı okuyucular Latin dışı yazıyı hatalı gösterebilir; kullanacağınız okuyucuda test edin. Sınırlar baytla ölçülür ve bir Unicode karakteri birden fazla bayt tutabilir.'],
+                ['q' => 'İçerik bir yere gönderiliyor mu?', 'a' => 'Araç girdiğiniz metni tarayıcınızda kodlar ve QR görselini çizer. Girdiğiniz içerik karşıya yüklenmez.'],
             ],
         ],
     ],
 
     'svg-to-png' => [
+        'ru' => [
+            'intro' => 'Конвертер рисует SVG на пиксельном холсте. Он читает поддерживаемые размеры или viewBox; без пригодного размера берёт 300×150. Для PNG выберите множитель или свою ширину. Конвертация выполняется в браузере.',
+            'steps' => [
+                0 => 'Вставьте код SVG или выберите файл .svg.',
+                1 => 'Выберите множитель 1x/2x/4x или задайте ширину в пикселях.',
+                2 => 'Включите белый фон, если нужно убрать прозрачность.',
+                3 => 'Проверьте размеры в предпросмотре и скачайте PNG.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему PNG выглядит размытым или пиксельным?',
+                    'a' => 'PNG — растровый формат. В режиме 1x берутся определённые инструментом исходные размеры. Для большей чёткости задайте 2x, 4x или более крупную ширину. Длина большей стороны ограничена 6000 пикселями.',
+                ],
+                1 => [
+                    'q' => 'Почему некоторые SVG отклоняются из-за внешней ссылки?',
+                    'a' => 'Инструмент отклоняет SVG с внешними ресурсами: из-за них рисунок может получиться неполным или экспорт невозможным. Используйте самодостаточный SVG из доверенного источника.',
+                ],
+                2 => [
+                    'q' => 'У PNG прозрачный или белый фон?',
+                    'a' => 'По умолчанию прозрачный: PNG поддерживает альфа-канал. Опция «Белый фон» добавляет сплошную белую заливку.',
+                ],
+                3 => [
+                    'q' => 'Загружаются ли мои файлы на сервер?',
+                    'a' => 'SVG рисуется и превращается в PNG в вашем браузере. Инструмент не отправляет файл на сервер.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Dönüştürücü SVG-ni piksel tuvalində çəkir. Dəstəklənən en və hündürlüyü, yaxud viewBox dəyərini oxuyur. Uyğun ölçü tapılmasa, 300×150 götürür. PNG üçün vurğu əmsalı və ya xüsusi en seçin. Çevirmə brauzerdə aparılır.',
+            'steps' => [
+                0 => 'SVG mətnini yapışdırın və ya .svg faylını seçin.',
+                1 => '1x/2x/4x əmsalını seçin və ya eni piksel ilə özünüz yazın.',
+                2 => 'Şəffaflığı ağla əvəz etmək istəyirsinizsə, ağ fonu aktiv edin.',
+                3 => 'Önizləmədə çıxış ölçülərini yoxlayın və «PNG endir» düyməsinə basın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'PNG faylım niyə bulanıq və ya pikselli görünür?',
+                    'a' => 'PNG piksel formatıdır. 1x seçiləndə alətin müəyyənləşdirdiyi mənbə ölçüləri işlənir. Daha çox piksel üçün 2x, 4x və ya daha böyük xüsusi en seçin. Çıxışın ən uzun kənarı 6000 piksellə məhduddur.',
+                ],
+                1 => [
+                    'q' => 'Niyə bəzi SVG-lər xarici istinad xətası ilə rədd edilir?',
+                    'a' => 'Alət xarici mənbələrə istinad edən SVG-ləri rədd edir; belə istinad təsviri yarımçıq qoya və ya ixracı əngəlləyə bilər. Etibar etdiyiniz, müstəqil SVG faylından istifadə edin.',
+                ],
+                2 => [
+                    'q' => 'PNG fonu şəffafdır, yoxsa ağ?',
+                    'a' => 'PNG alfa kanalını dəstəklədiyi üçün fon ilkin olaraq şəffafdır. «Ağ fon» seçimi şəffaflığı bütöv ağ rənglə əvəz edir.',
+                ],
+                3 => [
+                    'q' => 'Fayllarım serverə yüklənirmi?',
+                    'a' => 'Alət seçilən SVG-ni brauzerinizdə piksellərə çevirib PNG yaradır; faylı serverə yükləmir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Le convertisseur dessine le SVG sur un canevas matriciel. Il lit les dimensions prises en charge ou le viewBox ; à défaut, il utilise 300×150. Choisissez un multiplicateur ou une largeur pour le PNG. La conversion s’effectue dans votre navigateur.',
+            'steps' => [
+                0 => 'Collez le code SVG ou choisissez un fichier .svg.',
+                1 => 'Choisissez un multiplicateur 1x/2x/4x ou indiquez une largeur personnalisée en pixels.',
+                2 => 'Activez le fond blanc si vous souhaitez aplatir la transparence.',
+                3 => 'Vérifiez la taille de sortie dans l’aperçu, puis téléchargez le PNG.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi mon PNG paraît-il flou ou pixelisé ?',
+                    'a' => 'PNG est un format matriciel. À 1x, l’outil reprend les dimensions source qu’il a déterminées. Pour plus de pixels, essayez 2x, 4x ou une largeur plus grande. La plus grande dimension est plafonnée à 6000 pixels.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi certains SVG sont-ils refusés pour référence externe ?',
+                    'a' => 'L’outil refuse les SVG qui pointent vers des ressources externes : elles peuvent rendre le dessin incomplet ou empêcher l’export. Utilisez un SVG autonome provenant d’une source fiable.',
+                ],
+                2 => [
+                    'q' => 'Le fond du PNG est-il transparent ou blanc ?',
+                    'a' => 'Il est transparent par défaut grâce au canal alpha du PNG. Activez « Fond blanc » pour obtenir un aplat blanc.',
+                ],
+                3 => [
+                    'q' => 'Mes fichiers sont-ils envoyés quelque part ?',
+                    'a' => 'L’outil convertit le SVG en pixels et produit le PNG dans votre navigateur ; il ne téléverse pas le fichier.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يرسم المحوّل SVG على لوحة بكسليّة. يقرأ العرض والارتفاع المدعومين أو viewBox؛ وإذا لم يجد أبعادًا صالحة، يستخدم 300×150. اختر معامل تكبير أو عرضًا مخصّصًا لـPNG. يتمّ التحويل داخل متصفّحك.',
+            'steps' => [
+                0 => 'الصق شيفرة SVG أو اختر ملفًا بامتداد .svg.',
+                1 => 'اختر معامل 1x/2x/4x أو حدّد عرضًا مخصّصًا بالبكسل.',
+                2 => 'فعّل الخلفية البيضاء إذا أردت تسطيح الشفافية.',
+                3 => 'راجع أبعاد الإخراج في المعاينة ثم اضغط «تنزيل PNG».',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا تبدو صورة PNG ضبابيّة أو مبكسلة؟',
+                    'a' => 'PNG صيغة نقطيّة. عند 1x تستخدم الأداة الأبعاد التي حدّدتها للمصدر. جرّب 2x أو 4x أو عرضًا أكبر إن أردت بكسلات أكثر. والحدّ الأقصى للضلع الأطول في الناتج 6000 بكسل.',
+                ],
+                1 => [
+                    'q' => 'لماذا تُرفض بعض ملفات SVG بسبب «مرجع خارجي»؟',
+                    'a' => 'ترفض الأداة ملفات SVG التي تعتمد على موارد خارجية؛ فقد تجعل الرسم ناقصًا أو تمنع تصديره. استخدم ملف SVG مكتفيًا بذاته من مصدر تثق به.',
+                ],
+                2 => [
+                    'q' => 'هل خلفية PNG شفّافة أم بيضاء؟',
+                    'a' => 'الخلفية شفّافة افتراضيًا لأن PNG يدعم قناة ألفا. فعّل «خلفية بيضاء» لتسطيحها على لون أبيض موحّد.',
+                ],
+                3 => [
+                    'q' => 'هل تُرفع ملفّاتي إلى أي جهة؟',
+                    'a' => 'تحوّل الأداة SVG المحدّد إلى بكسلات وتولّد PNG داخل متصفّحك، ولا ترفع الملفّ.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'کیفیت PNG خروجی از یک SVG به اندازه‌ای که رستر می‌کنید بستگی دارد: اگر تگ <svg> صفت width و height نداشته باشد، مرورگرها آن را ۳۰۰×۱۵۰ فرض می‌کنند مگر اینکه viewBox موجود باشد. این ابزار viewBox را می‌خواند، تصویر را روی بوم در مقیاس ۱x تا ۴x یا عرض دلخواه رسم می‌کند و فایل PNG می‌دهد. همهٔ کار در مرورگر شما و به‌صورت آفلاین انجام می‌شود و هیچ فایلی آپلود نمی‌شود.',
+            'intro' => 'مبدل SVG را روی بوم پیکسلی می‌کشد. عرض و ارتفاعِ پشتیبانی‌شده یا viewBox را می‌خواند؛ اگر هیچ اندازهٔ قابل‌استفاده‌ای نباشد، پیش‌فرض 300×150 است. ضریب یا عرض سفارشی را برای ابعاد PNG انتخاب کنید. تبدیل در مرورگر انجام می‌شود.',
             'steps' => [
                 'کد SVG را بچسبانید یا فایل ‎.svg‎ را بارگذاری کنید.',
                 'مقیاس ۱x/۲x/۴x یا «عرض دلخواه» را بر حسب پیکسل انتخاب کنید.',
@@ -5407,14 +5739,14 @@ return [
                 'اندازهٔ خروجی را در پیش‌نمایش ببینید و روی «دانلود PNG» بزنید.',
             ],
             'faq' => [
-                ['q' => 'چرا PNG من تار یا پیکسلی است؟', 'a' => 'PNG یک قالب رستری است؛ در مقیاس ۱x همان ابعاد پیکسلی viewBox رسم می‌شود. برای نمایشگرهای رتینا مقیاس ۲x یا ۴x را انتخاب کنید یا عرض دلخواه بزرگ‌تری بدهید.'],
-                ['q' => 'چرا بعضی SVGها با خطای «ارجاع بیرونی» رد می‌شوند؟', 'a' => 'اگر SVG به تصویر، فونت یا فایل بیرونی (آدرس http یا مسیر نسبی مثل logo.png) ارجاع دهد، مرورگر بوم را «آلوده» می‌کند و گرفتن خروجی ممنوع می‌شود. منبع را به‌صورت data: درون‌خطی کنید تا محدودیت برطرف شود.'],
+                ['q' => 'چرا PNG من تار یا پیکسلی است؟', 'a' => 'PNG پیکسلی است. در 1x ابزار ابعاد تشخیص‌داده‌شدهٔ مبدأ را به کار می‌برد. اگر پیکسل بیشتری نیاز دارید، 2x، ‏4x یا عرض سفارشی بزرگ‌تر را امتحان کنید. سقف ضلع بلند خروجی 6000 پیکسل است.'],
+                ['q' => 'چرا بعضی SVGها با خطای «ارجاع بیرونی» رد می‌شوند؟', 'a' => 'ابزار SVG وابسته به منبع خارجی را نمی‌پذیرد، چون رسم می‌تواند ناقص شود یا خروجی ممکن نباشد. از SVG مستقلِ یک منبع قابل‌اعتماد استفاده کنید.'],
                 ['q' => 'پس‌زمینهٔ PNG شفاف است یا سفید؟', 'a' => 'به‌طور پیش‌فرض شفاف است، چون PNG کانال آلفا دارد. برای پس‌زمینهٔ سفید، گزینهٔ «پس‌زمینهٔ سفید» را فعال کنید.'],
-                ['q' => 'آیا فایل من جایی آپلود می‌شود؟', 'a' => 'خیر؛ تبدیل کاملاً در مرورگر و به‌صورت محلی انجام می‌شود و چیزی به سرور فرستاده نمی‌شود.'],
+                ['q' => 'آیا فایل من جایی آپلود می‌شود؟', 'a' => 'ابزار SVG انتخابی را در مرورگر به پیکسل تبدیل می‌کند و PNG می‌سازد؛ فایل را بارگذاری نمی‌کند.'],
             ],
         ],
         'en' => [
-            'intro' => 'A PNG exported from an SVG is only as sharp as the pixel size you render at: if the <svg> tag has no width and height, browsers assume 300×150 unless a viewBox is present. This converter reads the viewBox, rasterizes to a canvas at 1x–4x or a custom width, and hands you a PNG — all locally, with nothing uploaded.',
+            'intro' => 'The converter draws an SVG into a raster canvas. It reads supported width and height values or the viewBox; when neither supplies a usable size, the default is 300×150. Choose a multiplier or custom width to set the PNG dimensions. Conversion happens in your browser.',
             'steps' => [
                 'Paste your SVG markup or upload a .svg file.',
                 'Pick a 1x/2x/4x multiplier, or choose Custom width in pixels.',
@@ -5422,14 +5754,14 @@ return [
                 'Check the output size in the preview, then click Download PNG.',
             ],
             'faq' => [
-                ['q' => 'Why does my PNG look blurry or pixelated?', 'a' => 'PNG is a raster format. At 1x it renders the viewBox pixel size; for retina screens pick 2x or 4x, or give a larger custom width.'],
-                ['q' => 'Why are some SVGs rejected with an "external reference" error?', 'a' => 'If the SVG links to an external image, font, or file (an http URL or a relative path like logo.png), the browser taints the canvas and blocks export. Inline the resource as a data: URI to get around the limit.'],
+                ['q' => 'Why does my PNG look blurry or pixelated?', 'a' => 'PNG is a raster format. At 1x, the tool uses the source dimensions it determines. Try 2x, 4x or a larger custom width if you need more pixels. The longest output edge is capped at 6000 pixels.'],
+                ['q' => 'Why are some SVGs rejected with an "external reference" error?', 'a' => 'The tool rejects SVGs that refer to external resources, which can make the drawing incomplete or prevent export. Use a self-contained SVG from a source you trust.'],
                 ['q' => 'Is the PNG background transparent or white?', 'a' => 'Transparent by default, because PNG has an alpha channel. Enable White background to flatten it to a solid white fill.'],
-                ['q' => 'Are my files uploaded anywhere?', 'a' => 'No. Conversion runs entirely in your browser, offline — nothing is sent to a server.'],
+                ['q' => 'Are my files uploaded anywhere?', 'a' => 'The tool rasterizes the selected SVG and makes the PNG in your browser; it does not upload the file.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Bir SVG dosyasindan alinan PNG cozunurlugu render ettiginiz piksel boyutuna baglidir: <svg> etiketinde width ve height yoksa tarayicilar viewBox olmadikca 300x150 varsayar. Bu arac viewBox degerini okur, tuval uzerinde 1x-4x veya ozel genislikte rasterize eder ve size PNG verir; her sey tarayicida, cevrimdisi ve hicbir dosya yuklenmeden calisir.',
+            'intro' => 'Dönüştürücü SVG\'yi bir piksel tuvaline çizer. Desteklenen genişlik ve yüksekliği ya da viewBox\'ı okur; kullanılabilir bir boyut yoksa varsayılan 300×150 olur. PNG boyutu için çarpan veya özel genişlik seçin. Dönüşüm tarayıcıda yapılır.',
             'steps' => [
                 'SVG kodunu yapistirin veya bir .svg dosyasi yukleyin.',
                 '1x/2x/4x carpanini secin ya da piksel cinsinden Ozel genislik girin.',
@@ -5437,17 +5769,129 @@ return [
                 'Onizlemede cikti boyutunu gorun ve PNG indir dugmesine basin.',
             ],
             'faq' => [
-                ['q' => 'PNG neden bulanik veya pikselli gorunuyor?', 'a' => 'PNG raster bir bicimdir. 1x degerinde viewBox piksel boyutunda render edilir; retina ekranlar icin 2x veya 4x secin ya da daha buyuk bir ozel genislik verin.'],
-                ['q' => 'Bazi SVGler neden dis referans hatasiyla reddediliyor?', 'a' => 'SVG dis bir goruntu, yazi tipi veya dosyaya (http adresi ya da logo.png gibi goreli bir yol) baglaniyorsa tarayici tuvali kirletir ve disa aktarmayi engeller. Sinirlamayi asmak icin kaynagi data: URI olarak satir icine alin.'],
+                ['q' => 'PNG neden bulanik veya pikselli gorunuyor?', 'a' => 'PNG piksel tabanlıdır. 1x seçildiğinde araç belirlediği kaynak boyutlarını kullanır. Daha fazla piksel için 2x, 4x veya daha büyük özel genişlik deneyin. En uzun çıktı kenarı en fazla 6000 pikseldir.'],
+                ['q' => 'Bazi SVGler neden dis referans hatasiyla reddediliyor?', 'a' => 'Araç, çizimi eksik bırakabilecek veya dışa aktarmayı önleyebilecek dış kaynak başvuruları içeren SVG\'leri reddeder. Güvendiğiniz kaynaktan, bağımsız bir SVG kullanın.'],
                 ['q' => 'PNG arka plani saydam mi beyaz mi?', 'a' => 'Varsayilan olarak saydamdir cunku PNG bir alfa kanali icerir. Duz beyaz dolguya cevirmek icin Beyaz arka plan secenegini acin.'],
-                ['q' => 'Dosyalarim bir yere yukleniyor mu?', 'a' => 'Hayir. Donusturme tamamen tarayicinizda, cevrimdisi calisir; sunucuya hicbir sey gonderilmez.'],
+                ['q' => 'Dosyalarim bir yere yukleniyor mu?', 'a' => 'Araç seçili SVG\'yi tarayıcınızda piksellere dönüştürüp PNG oluşturur, dosyayı karşıya yüklemez.'],
             ],
         ],
     ],
 
     'bg-pattern' => [
+        'ru' => [
+            'intro' => 'Создавайте повторяющийся фон из слоёв CSS-градиентов. Отдельное изображение не нужно, а размер плиток можно подогнать под дизайн. Инструмент генерирует CSS для каждого узора и показывает доступные для него настройки.',
+            'steps' => [
+                0 => 'Выберите сверху один из семи узоров: полосы, шашки, точки, зигзаг, диагональную штриховку, сетку или карбон.',
+                1 => 'Выберите цвет фона и узора. Кнопка обмена меняет их местами.',
+                2 => 'Настройте размер плитки, толщину и угол. Ползунки, не влияющие на выбранный узор, отключаются автоматически.',
+                3 => 'Включите обёртку в CSS-класс, чтобы поместить код в селектор .pattern.',
+                4 => 'Скопируйте готовый CSS и примените его к своему элементу.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему недоступен угол для шашек, точек, зигзага, сетки и карбона?',
+                    'a' => 'У этих узоров фиксированная геометрия слоёв. У полос и диагональной штриховки угол меняется от 0 до 360 градусов. Поворот всего элемента в CSS поворачивает и его содержимое.',
+                ],
+                1 => [
+                    'q' => 'Узор CSS действительно легче фонового изображения?',
+                    'a' => 'Градиенты не требуют отдельной загрузки картинки, но CSS всё равно нужно скачать и отрисовать. Слои и анимация могут увеличить нагрузку. Замерьте крупные узоры на устройствах, которые поддерживаете.',
+                ],
+                2 => [
+                    'q' => 'Почему квадраты в шашках вдвое меньше выбранного размера?',
+                    'a' => 'Ползунок задаёт размер всей повторяющейся плитки, а не квадрата. В плитке четыре квадрата: при 40px каждый получится 20x20px.',
+                ],
+                3 => [
+                    'q' => 'Как это работает в старых браузерах?',
+                    'a' => 'Шашки используют conic-gradient. Если целевой браузер не поддерживает нужный градиент, оставьте сплошной цвет фона в качестве замены и проверьте страницу в этом браузере.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Təkrarlanan fonları qatlı CSS qradiyentləri ilə hazırlayın. Ayrı fon şəklinə ehtiyac yoxdur və plitələrin ölçüsünü dizayna uyğunlaşdıra bilərsiniz. Alət hər naxışın CSS-ini həmin naxışa aid idarəetmələrlə yaradır.',
+            'steps' => [
+                0 => 'Yuxarıdan yeddi naxışdan birini seçin: zolaqlar, dama, nöqtələr, ziqzaq, çarpaz diaqonal xətlər, tor və ya karbon.',
+                1 => 'Fon və naxış rəngini seçin; dəyişmə düyməsi onların yerini dəyişir.',
+                2 => 'Plitə ölçüsünü, qalınlığı və bucağı sürgülərlə tənzimləyin. Seçilmiş naxışda təsiri olmayan sürgülər avtomatik deaktiv edilir.',
+                3 => 'Çıxışı .pattern seçicisi daxilində istəyirsinizsə, CSS sinfinə sarıma seçimini aktiv edin.',
+                4 => 'Yaradılmış CSS-i kopyalayıb elementinizə tətbiq edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Dama, nöqtə, ziqzaq, tor və karbon üçün bucaq sürgüsü niyə bağlıdır?',
+                    'a' => 'Bu naxışların qat həndəsəsi alətdə sabitdir. Zolaqlar və diaqonal ştrixləmə 0–360 dərəcə bucaq seçiminə imkan verir. CSS ilə elementi bütövlükdə döndərsəniz, məzmunu da dönər.',
+                ],
+                1 => [
+                    'q' => 'CSS naxışı arxa plan şəklindən həqiqətən yüngüldürmü?',
+                    'a' => 'Qradiyent üçün ayrıca şəkil yükləməsi lazım deyil, amma CSS yüklənib çəkilməlidir. Qatlı və ya animasiyalı naxışın çəkilişi daha bahalı ola bilər. Böyük naxışları hədəf cihazlarda ölçün.',
+                ],
+                2 => [
+                    'q' => 'Dama kvadratları niyə seçilən ölçünün yarısıdır?',
+                    'a' => 'Sürgü tək kvadratı deyil, təkrarlanan plitəni ölçür. Hər plitədə dörd kvadrat olur; 40px plitədə kvadratlar 20x20px alınır.',
+                ],
+                3 => [
+                    'q' => 'Köhnə brauzerlərdə nə baş verir?',
+                    'a' => 'Dama naxışı conic-gradient istifadə edir. Hədəf brauzer lazımi qradiyenti dəstəkləmirsə, ehtiyat variant kimi düz fon rəngini saxlayın və həmin brauzerdə yoxlayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Créez un fond répétitif avec des dégradés CSS superposés. Aucune image de fond séparée n’est nécessaire, et les tuiles peuvent s’adapter à votre design. L’outil génère le CSS de chaque motif avec les réglages qu’il prend en charge.',
+            'steps' => [
+                0 => 'Choisissez l’un des sept motifs en haut : rayures, damier, pois, zigzag, hachures diagonales, grille ou carbone.',
+                1 => 'Réglez les couleurs du fond et du motif. Le bouton de permutation les échange.',
+                2 => 'Ajustez la taille de la tuile, l’épaisseur et l’angle. Les curseurs sans effet pour le motif sélectionné se désactivent automatiquement.',
+                3 => 'Activez l’encapsulation dans une classe CSS pour placer le résultat dans le sélecteur .pattern.',
+                4 => 'Copiez le CSS généré et appliquez-le à votre élément.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi l’angle est-il désactivé pour le damier, les pois, le zigzag, la grille et le carbone ?',
+                    'a' => 'Les calques de ces motifs ont une géométrie fixe. Les rayures et les hachures diagonales proposent un réglage de 0 à 360 degrés. Faire pivoter tout l’élément en CSS ferait aussi pivoter son contenu.',
+                ],
+                1 => [
+                    'q' => 'Un motif CSS est-il vraiment plus léger qu’une image de fond ?',
+                    'a' => 'Les dégradés ne demandent pas de fichier image séparé, mais le CSS doit tout de même être chargé et dessiné. Les couches ou l’animation peuvent alourdir le rendu. Mesurez les grands motifs sur les appareils pris en charge.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi les cases font-elles la moitié de la taille choisie ?',
+                    'a' => 'Le curseur règle la tuile répétée, pas une case. Chaque tuile contient quatre cases : une tuile de 40px donne des cases de 20x20px.',
+                ],
+                3 => [
+                    'q' => 'Que se passe-t-il dans les navigateurs anciens ?',
+                    'a' => 'Le damier utilise conic-gradient. Si le navigateur visé ne gère pas le dégradé requis, gardez une couleur de fond unie en repli et vérifiez dans ce navigateur.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'أنشئ خلفيات متكرّرة بتدرّجات CSS متراكبة. لا تحتاج إلى صورة خلفيّة مستقلّة، ويمكن تكييف مربّعات التكرار مع تصميمك. تولّد الأداة CSS لكل نمط مع أدوات التحكّم التي يدعمها ذلك النمط.',
+            'steps' => [
+                0 => 'اختر أحد الأنماط السبعة من الصفّ العلوي: خطوط أو مربّعات شطرنج أو نقاط أو تعرّج أو تهشير قطري أو شبكة أو كربون.',
+                1 => 'حدّد لون الخلفيّة ولون النمط؛ ويبدّل زرّ التبادل اللونين.',
+                2 => 'اضبط حجم مربّع التكرار والسّماكة والزاوية بالمنازلِق. وتُعطَّل المنازلِق غير المؤثّرة في النمط المحدّد تلقائيًا.',
+                3 => 'فعّل تغليف الناتج في فئة CSS إذا أردت وضعه داخل المحدِّد .pattern.',
+                4 => 'انسخ CSS الناتج وطبّقه مباشرةً على العنصر.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا يُعطّل منزلق الزاوية للشطرنج والنقاط والتعرّج والشبكة والكربون؟',
+                    'a' => 'طبقات هذه الأنماط ثابتة هندسيًا في المولّد. يمكن ضبط الخطوط والتهشير القطري ضمن 0–360 درجة. وإذا أدرت العنصر كاملًا بـCSS فسيَدور محتواه أيضًا.',
+                ],
+                1 => [
+                    'q' => 'هل نمط CSS أخفّ فعلًا من صورة الخلفيّة؟',
+                    'a' => 'لا تتطلّب التدرّجات تنزيل صورة منفصلة، لكنّ CSS لا يزال بحاجة إلى التحميل والرسم. قد تزيد تكلفة رسم الأنماط المتراكبة أو المتحرّكة. قِس أداء الأنماط الكبيرة على الأجهزة التي تريد دعمها.',
+                ],
+                2 => [
+                    'q' => 'لماذا يكون ضلع مربّع الشطرنج نصف المقاس الذي اخترته؟',
+                    'a' => 'يحدّد المنزلق مقاس المربّع المتكرّر، لا المربّع الصغير وحده. يتألّف كلّ مربّع تكرار من أربعة مربّعات؛ فينتج عن مقاس 40px مربّعات قدرها 20x20px.',
+                ],
+                3 => [
+                    'q' => 'ماذا يحدث في المتصفّحات القديمة؟',
+                    'a' => 'تستخدم رقعة الشطرنج conic-gradient. إذا لم يدعم المتصفّح المستهدف التدرّج المطلوب، فأبقِ لون خلفيّة موحّدًا بديلًا واختبر فيه النتيجة.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'همهٔ الگوهای این ابزار فقط از گرادیان ساخته می‌شوند؛ نه فایل تصویری دارند نه SVG، پس هیچ درخواست شبکه‌ای اضافه نمی‌کنند و در هر بزرگ‌نمایی تیز می‌مانند. یک نکته که خیلی‌ها را گیر می‌اندازد: repeating-linear-gradient روی محور خودِ گرادیان تکرار می‌شود، نه روی کادر عنصر؛ برای همین الگوی صفر درجه از لبهٔ پایین شروع می‌شود و با بلندتر شدن عنصر می‌لغزد. به همین دلیل زاویهٔ خطوط الگوی شبکه اینجا روی ۹۰ و ۱۸۰ درجه قفل شده تا همیشه به لبهٔ بالا و ابتدای کادر بچسبند.',
+            'intro' => 'پس‌زمینهٔ تکرارشونده با گرادیان‌های لایه‌ای CSS بسازید. فایل تصویر جدا لازم نیست و اندازهٔ کاشی‌ها را می‌توانید با طرح هماهنگ کنید. ابزار CSS الگو را با کنترل‌هایی که همان الگو پشتیبانی می‌کند تولید می‌کند.',
             'steps' => [
                 'یکی از هفت الگو را از نوار بالا انتخاب کنید: راه‌راه، شطرنجی، نقطه‌ای، زیگزاگ، هاشور مورب، شبکه یا کربن.',
                 'رنگ پس‌زمینه و رنگ نقش را با دو انتخابگر رنگ تعیین کنید؛ دکمهٔ «جابه‌جایی رنگ» جای این دو را عوض می‌کند.',
@@ -5456,14 +5900,14 @@ return [
                 'کد CSS تولیدشده را کپی کنید و مستقیم روی عنصر دلخواهتان بگذارید.',
             ],
             'faq' => [
-                ['q' => 'چرا لغزندهٔ زاویه برای شطرنجی، نقطه‌ای، زیگزاگ، شبکه و کربن غیرفعال است؟', 'a' => 'چون هندسهٔ این پنج الگو با conic-gradient، radial-gradient یا چند لایهٔ لینیر با موقعیت ثابت ساخته شده و چرخاندنشان فقط با خصوصیت‌های background شدنی نیست. برای چرخش واقعی باید روی خود عنصر transform: rotate بگذارید که کادر را هم می‌چرخاند. اگر الگوی زاویه‌دار می‌خواهید، «راه‌راه» و «هاشور مورب» زاویه را کامل پشتیبانی می‌کنند.'],
-                ['q' => 'آیا الگوی CSS واقعاً از تصویر پس‌زمینه سبک‌تر است؟', 'a' => 'از نظر شبکه بله: صفر بایت دانلود، صفر درخواست HTTP و مستقل از رزولوشن. ولی «رایگان» نیست؛ هر لایهٔ گرادیان در هر بار رنگ‌آمیزی دوباره محاسبه می‌شود. الگوی کربن شش لایه دارد و اگر آن را روی یک عنصر تمام‌صفحهٔ متحرک بگذارید افت فریم می‌بینید. برای پس‌زمینهٔ ثابت هیچ مشکلی ندارد.'],
-                ['q' => 'چرا خانه‌های شطرنجی نصفِ اندازه‌ای است که تنظیم کرده‌ام؟', 'a' => 'عددی که تنظیم می‌کنید اندازهٔ کاشی تکرارشونده است و هر کاشی دقیقاً چهار خانه دارد. پس با اندازهٔ ۴۰ پیکسل، هر خانه ۲۰ در ۲۰ پیکسل می‌شود. خانهٔ گوشه هم همیشه رنگ پس‌زمینه را می‌گیرد، نه رنگ نقش را.'],
-                ['q' => 'در مرورگرهای قدیمی چه اتفاقی می‌افتد؟', 'a' => 'شش الگو از هفت الگو فقط از linear-gradient و radial-gradient استفاده می‌کنند که سال‌هاست همه‌جا کار می‌کنند. تنها الگوی شطرنجی به conic-gradient نیاز دارد که از سال ۲۰۲۰ در کروم، فایرفاکس و سافاری هست؛ در مرورگرهای قدیمی‌تر به جای شطرنج فقط رنگ پس‌زمینهٔ ساده دیده می‌شود.'],
+                ['q' => 'چرا لغزندهٔ زاویه برای شطرنجی، نقطه‌ای، زیگزاگ، شبکه و کربن غیرفعال است؟', 'a' => 'هندسهٔ لایه‌های این الگوها در ابزار ثابت است. خط‌ها و هاشور مورب زاویهٔ قابل‌تنظیم در بازهٔ 0–360 درجه دارند. چرخاندن کل عنصر با CSS محتوای آن را هم می‌چرخاند.'],
+                ['q' => 'آیا الگوی CSS واقعاً از تصویر پس‌زمینه سبک‌تر است؟', 'a' => 'گرادیان‌ها دانلود تصویر جدا لازم ندارند، اما CSS همچنان باید بارگیری و رسم شود. الگوی چندلایه یا متحرک می‌تواند رندر سنگین‌تری داشته باشد. الگوی بزرگ را روی دستگاه‌های هدف اندازه‌گیری کنید.'],
+                ['q' => 'چرا خانه‌های شطرنجی نصفِ اندازه‌ای است که تنظیم کرده‌ام؟', 'a' => 'لغزنده اندازهٔ کاشی تکرارشونده را تنظیم می‌کند، نه هر مربع را. هر کاشی چهار مربع دارد؛ کاشی 40px مربع‌های 20x20px می‌دهد.'],
+                ['q' => 'در مرورگرهای قدیمی چه اتفاقی می‌افتد؟', 'a' => 'صفحهٔ شطرنجی از conic-gradient استفاده می‌کند. اگر مرورگر هدف گرادیان لازم را ندارد، یک رنگ یکدست به‌عنوان جایگزین نگه دارید و در همان مرورگر بررسی کنید.'],
             ],
         ],
         'en' => [
-            'intro' => 'Every pattern here is built from gradients alone: no image file and no SVG, so it costs zero HTTP requests and stays sharp at any zoom level. One detail catches people out — repeating-linear-gradient repeats along its own gradient axis, not along the element box, so a 0deg pattern starts at the bottom edge and slides as the element gets taller. That is why the grid pattern here is locked to 90deg and 180deg, which anchor the lines to the top and inline-start edges instead.',
+            'intro' => 'Build repeating backgrounds with layered CSS gradients. No separate background image is required, and tiles can scale with your design. The tool generates the CSS for each pattern, with adjustable controls where that pattern supports them.',
             'steps' => [
                 'Pick one of seven patterns from the row at the top: stripes, checks, dots, zigzag, diagonal crosshatch, grid or carbon.',
                 'Set the background colour and the pattern colour; the swap button exchanges the two.',
@@ -5472,14 +5916,14 @@ return [
                 'Copy the generated CSS and paste it straight onto your element.',
             ],
             'faq' => [
-                ['q' => 'Why is the angle slider disabled for checks, dots, zigzag, grid and carbon?', 'a' => 'Those five are built from conic-gradient, radial-gradient or fixed-position stacked linear layers, and none of them can be rotated using background properties alone. Real rotation needs transform: rotate on the element, which rotates the box as well. If you want an angled pattern, stripes and diagonal crosshatch support the full 0-360 degree range.'],
-                ['q' => 'Is a CSS pattern really lighter than a background image?', 'a' => 'On the network, yes: zero bytes downloaded, zero requests, and resolution independent. It is not free though. Every gradient layer is recomputed on each paint, and the carbon pattern uses six layers — put that on a full-screen animated element and you will see frame drops. For a static background it costs nothing you will notice.'],
-                ['q' => 'Why are the checkerboard squares half the size I set?', 'a' => 'The value you set is the size of the repeating tile, and each tile holds exactly four squares. So a 40px tile gives 20x20px squares. The corner square always takes the background colour, not the pattern colour.'],
-                ['q' => 'What happens in older browsers?', 'a' => 'Six of the seven patterns use only linear-gradient and radial-gradient, which have worked everywhere for years. Only checks needs conic-gradient, supported in Chrome, Firefox and Safari since 2020. In anything older the checkerboard degrades to the flat background colour.'],
+                ['q' => 'Why is the angle slider disabled for checks, dots, zigzag, grid and carbon?', 'a' => 'These patterns use fixed layer geometry in this generator. Stripes and diagonal crosshatch expose a 0–360 degree angle control. Rotating an entire element with CSS would rotate its content as well.'],
+                ['q' => 'Is a CSS pattern really lighter than a background image?', 'a' => 'The gradients do not require a separate image download, but the CSS still needs to load and be drawn. Layered or animated patterns can cost more to paint. Measure larger patterns on the devices you support.'],
+                ['q' => 'Why are the checkerboard squares half the size I set?', 'a' => 'The slider sets the repeating tile size, not an individual square. Each tile contains four squares, so a 40px tile gives 20x20px squares.'],
+                ['q' => 'What happens in older browsers?', 'a' => 'The checkerboard uses conic-gradient. If your target browser does not support the required gradient, keep a solid background colour as a fallback and test on that browser.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Buradaki desenlerin tamamı yalnızca gradyanlardan üretilir; ne resim dosyası ne de SVG vardır, bu yüzden sıfır HTTP isteği maliyeti taşır ve her yakınlaştırma düzeyinde keskin kalır. Çoğu kişiyi yanıltan bir ayrıntı var: repeating-linear-gradient kutu boyunca değil kendi gradyan ekseni boyunca tekrar eder, bu yüzden 0 derecelik bir desen alt kenardan başlar ve öğe uzadıkça kayar. Bu nedenle ızgara deseni burada 90 ve 180 dereceye sabitlenmiştir; böylece çizgiler üst ve başlangıç kenarına demirlenir.',
+            'intro' => 'Katmanlı CSS gradyanlarıyla yinelenen arka planlar oluşturun. Ayrı bir arka plan resmi gerekmez ve karo boyutu tasarıma uyarlanabilir. Araç her desenin CSS\'ini, o desenin desteklediği ayarlarla üretir.',
             'steps' => [
                 'Üstteki şeritten yedi desenden birini seçin: çizgili, dama, nokta, zikzak, çapraz tarama, ızgara veya karbon.',
                 'Arka plan rengini ve desen rengini iki renk seçiciyle belirleyin; renk takas düğmesi ikisinin yerini değiştirir.',
@@ -5488,17 +5932,129 @@ return [
                 'Üretilen CSS kodunu kopyalayıp doğrudan öğenize yapıştırın.',
             ],
             'faq' => [
-                ['q' => 'Açı kaydırıcısı neden dama, nokta, zikzak, ızgara ve karbon desenlerinde kapalı?', 'a' => 'Bu beş desenin geometrisi conic-gradient, radial-gradient veya sabit konumlu üst üste linear katmanlarla kurulur ve hiçbiri yalnızca background özellikleriyle döndürülemez. Gerçek bir döndürme için öğeye transform: rotate uygulamanız gerekir, bu da kutunun kendisini döndürür. Açılı bir desen istiyorsanız çizgili ve çapraz tarama seçenekleri 0-360 derece aralığını tam destekler.'],
-                ['q' => 'CSS deseni gerçekten arka plan resminden daha mı hafif?', 'a' => 'Ağ tarafında evet: sıfır bayt indirme, sıfır istek ve çözünürlükten bağımsız keskinlik. Ama bedava değildir; her gradyan katmanı her boyama işleminde yeniden hesaplanır. Karbon deseni altı katman kullanır ve bunu tam ekran hareketli bir öğeye verirseniz kare düşüşü görürsünüz. Sabit bir arka planda ise fark edeceğiniz bir maliyeti yoktur.'],
-                ['q' => 'Dama desenindeki kareler neden ayarladığım boyutun yarısı?', 'a' => 'Ayarladığınız değer tekrarlanan karonun boyutudur ve her karo tam olarak dört kare içerir. Yani 40 piksellik bir karoda her kare 20x20 piksel olur. Köşedeki kare de her zaman desen rengini değil arka plan rengini alır.'],
-                ['q' => 'Eski tarayıcılarda ne olur?', 'a' => 'Yedi desenin altısı yalnızca linear-gradient ve radial-gradient kullanır; bunlar yıllardır her yerde çalışır. Sadece dama deseni conic-gradient gerektirir ve bu da Chrome, Firefox ile Safari tarafında 2020 yılından beri desteklenir. Daha eski tarayıcılarda dama yerine düz arka plan rengi görünür.'],
+                ['q' => 'Açı kaydırıcısı neden dama, nokta, zikzak, ızgara ve karbon desenlerinde kapalı?', 'a' => 'Bu desenler araçta sabit katman geometrisi kullanır. Çizgiler ve çapraz tarama 0–360 derece açı ayarı sunar. Tüm öğeyi CSS ile döndürmek içeriğini de döndürür.'],
+                ['q' => 'CSS deseni gerçekten arka plan resminden daha mı hafif?', 'a' => 'Gradyanlar ayrı görsel indirmeyi gerektirmez, ancak CSS yine yüklenip çizilir. Katmanlı veya hareketli desenleri çizmek daha masraflı olabilir. Büyük desenleri hedef cihazlarda ölçün.'],
+                ['q' => 'Dama desenindeki kareler neden ayarladığım boyutun yarısı?', 'a' => 'Sürgü, tek karenin değil, yinelenen karonun boyutunu ayarlar. Her karoda dört kare vardır; 40px karoda kareler 20x20px olur.'],
+                ['q' => 'Eski tarayıcılarda ne olur?', 'a' => 'Dama deseni conic-gradient kullanır. Hedef tarayıcı gereken gradyanı desteklemiyorsa yedek olarak düz arka plan rengini koruyun ve o tarayıcıda test edin.'],
             ],
         ],
     ],
 
     'color-mixer' => [
+        'ru' => [
+            'intro' => 'Смешайте одни и те же два непрозрачных цвета в sRGB, OKLab и OKLCH и сравните результаты. Смешивание кодированных каналов sRGB отличается от интерполяции координат OKLab. В OKLCH тон меняется по более короткой дуге.',
+            'steps' => [
+                0 => 'Выберите два цвета в палитрах или впишите их HEX-коды в соседние поля.',
+                1 => 'Выставьте долю ползунком: 0 — только первый цвет, 100 — только второй.',
+                2 => 'Сравните карточки sRGB, OKLab и OKLCH и скопируйте нужное HEX-значение.',
+                3 => 'Меняйте число ступеней и нажимайте любой образец в шкале, чтобы скопировать его HEX.',
+                4 => 'Возьмите блок CSS: в нём переменные, эквивалентный вызов color-mix() и градиент OKLab.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему результаты sRGB и OKLab так различаются?',
+                    'a' => 'HEX-код хранит закодированные каналы sRGB. Их середина не обязательно кажется ровно вдвое светлее или темнее. OKLab интерполирует светлоту и цветовые координаты, подобранные ближе к восприятию, поэтому шкалы могут выглядеть по-разному.',
+                ],
+                1 => [
+                    'q' => 'Совпадёт ли результат с color-mix(in oklab, …) в браузере?',
+                    'a' => 'Для непрозрачных цветов используется интерполяция OKLab, как в color-mix(in oklab, …). Но показанный HEX может отличаться от браузера из-за округления и приведения к цветовому охвату. Инструмент обрезает каналы либо снижает цветность, когда включено приведение к охвату.',
+                ],
+                2 => [
+                    'q' => 'Стоит ли всегда выбирать OKLCH?',
+                    'a' => 'Нет. OKLCH идёт по дуге изменения тона и может выйти за охват sRGB, особенно у некоторых насыщенных пар. Сравните с OKLab и проверьте индикатор охвата перед выбором.',
+                ],
+                3 => [
+                    'q' => 'Поддерживаются ли альфа-канал и полупрозрачные цвета?',
+                    'a' => 'Нет, принимаются только непрозрачные HEX-коды длиной 3 или 6 знаков. Чтобы получить вид полупрозрачного слоя, сначала наложите его на нужный фон и введите полученный непрозрачный цвет.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Eyni iki qeyri-şəffaf rəngi sRGB, OKLab və OKLCH-də qarışdırıb müqayisə edin. Kodlanmış sRGB kanallarını qarışdırmaq OKLab koordinatlarında ara dəyər hesablamaqdan fərqlidir. OKLCH rejimi qısa ton yolunu götürür.',
+            'steps' => [
+                0 => 'Seçicilərdən iki rəng götürün və ya yanındakı sahələrə HEX kodlarını yazın.',
+                1 => 'Pay sürgüsünü seçdiyiniz faizə gətirin: 0 yalnız birinci rəng, 100 yalnız ikinci rəngdir.',
+                2 => 'sRGB, OKLab və OKLCH kartlarına yan-yana baxın və lazım olan HEX dəyərini kopyalayın.',
+                3 => 'Pillə sayını dəyişin və onun HEX kodunu kopyalamaq üçün rəng nümunəsinə klikləyin.',
+                4 => 'CSS blokunu götürün; orada dəyişənlər, ekvivalent color-mix() çağırışı və OKLab qradiyenti var.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'sRGB və OKLab nəticələri niyə bu qədər fərqlidir?',
+                    'a' => 'HEX kodu kodlanmış sRGB kanallarını saxlayır; onların arası qavranılan açıqlığın tam ortası olmaya bilər. OKLab vizual qavrayışa daha yaxın açıqlıq və rəng koordinatlarında ara qiymət hesablayır, ona görə şkalalar fərqli görünə bilər.',
+                ],
+                1 => [
+                    'q' => 'Nəticə brauzerdəki color-mix(in oklab, …) ilə eyni olacaq?',
+                    'a' => 'Alət qeyri-şəffaf rəngləri color-mix(in oklab, …) kimi OKLab-da ara qiymətləndirir. Yuvarlaqlaşdırma və rəng gamutuna uyğunlaşdırma üzündən göstərilən HEX brauzer nəticəsindən fərqlənə bilər. Alət kanal dəyərlərini kəsir və ya gamuta uyğunlaşdırma seçilibsə, rənglilik dərəcəsini azalda bilir.',
+                ],
+                2 => [
+                    'q' => 'Həmişə OKLCH istifadə etmək lazımdır?',
+                    'a' => 'Xeyr. OKLCH ton yolu ilə gedir və xüsusən bəzi doymuş cütlərdə sRGB gamutundan kənara çıxa bilər. Seçməzdən əvvəl OKLab ilə müqayisə edin və gamut göstəricisinə baxın.',
+                ],
+                3 => [
+                    'q' => 'Alfa kanalı və yarı şəffaf rənglər dəstəklənir?',
+                    'a' => 'Xeyr. Giriş yalnız 3 və ya 6 işarəli qeyri-şəffaf HEX rənglərini qəbul edir. Yarı şəffaf layın görünüşü üçün onu əvvəlcə hədəf fonla birləşdirin və alınan qeyri-şəffaf rəngi daxil edin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Mélangez les mêmes deux couleurs opaques en sRGB, OKLab et OKLCH pour comparer. Mélanger les canaux sRGB encodés diffère de l’interpolation des coordonnées OKLab. En OKLCH, la teinte suit l’arc le plus court.',
+            'steps' => [
+                0 => 'Choisissez deux couleurs dans les sélecteurs ou saisissez leurs codes HEX à côté.',
+                1 => 'Réglez la proportion : 0 correspond à la première couleur seule, 100 à la seconde seule.',
+                2 => 'Comparez les cartes sRGB, OKLab et OKLCH côte à côte et copiez le code HEX voulu.',
+                3 => 'Modifiez le nombre d’étapes et cliquez sur une nuance pour copier son code HEX.',
+                4 => 'Récupérez le bloc CSS : il contient les variables, l’appel équivalent à color-mix() et un dégradé OKLab.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi les résultats sRGB et OKLab diffèrent-ils autant ?',
+                    'a' => 'Le code HEX stocke des canaux sRGB encodés. Leur milieu n’est pas forcément à mi-chemin en luminosité perçue. OKLab interpole une luminosité et des coordonnées conçues pour mieux suivre la perception : les deux rampes peuvent donc différer.',
+                ],
+                1 => [
+                    'q' => 'Cela correspond-il au color-mix(in oklab, …) du navigateur ?',
+                    'a' => 'L’outil interpole les couleurs opaques en OKLab, comme color-mix(in oklab, …). Le code HEX peut néanmoins différer à cause de l’arrondi et de l’adaptation au gamut. L’outil peut écrêter les canaux ou réduire la chroma si cette adaptation est activée.',
+                ],
+                2 => [
+                    'q' => 'Faut-il toujours choisir OKLCH ?',
+                    'a' => 'Non. OKLCH suit un trajet de teinte et peut sortir du gamut sRGB, notamment pour certaines paires saturées. Comparez avec OKLab et regardez l’indicateur de gamut avant de choisir.',
+                ],
+                3 => [
+                    'q' => 'L’alpha et les couleurs semi-transparentes sont-ils pris en charge ?',
+                    'a' => 'Non, seules les couleurs HEX opaques à 3 ou 6 chiffres sont acceptées. Pour imiter un calque translucide, composez-le d’abord sur son fond prévu puis saisissez la couleur opaque obtenue.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'امزج اللونين المعتمين نفسيهما في sRGB وOKLab وOKLCH وقارن النتائج. يختلف مزج قنوات sRGB المرمّزة عن استيفاء إحداثيّات OKLab. ويسلك وضع OKLCH المسار الأقصر بين درجات اللون.',
+            'steps' => [
+                0 => 'اختر لونين من المنتقيين أو اكتب رمز HEX لكلٍّ منهما في الحقل المجاور.',
+                1 => 'حرّك منزلق النسبة: عند 0 يظهر اللون الأوّل وحده، وعند 100 يظهر الثاني وحده.',
+                2 => 'قارن بطاقات sRGB وOKLab وOKLCH جنبًا إلى جنب، وانسخ رمز HEX الذي تحتاجه.',
+                3 => 'غيّر عدد الخطوات وانقر على أيّ عيّنة في التدرّجات لنسخ رمز HEX الخاصّ بها.',
+                4 => 'انسخ صندوق CSS؛ فهو يحتوي على المتغيّرات واستدعاء color-mix() المكافئ وتدرّج OKLab.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا تختلف نتائج sRGB وOKLab بهذا القدر؟',
+                    'a' => 'يخزّن رمز HEX قنوات sRGB المرمّزة، ولا تكون نقطة المنتصف بينها بالضرورة في منتصف الإضاءة المُدرَكة. يستوفي OKLab الإضاءة والإحداثيات اللونية المصمّمة لتقارب الإدراك البصري، لذلك قد يختلف مظهر التدرّجين.',
+                ],
+                1 => [
+                    'q' => 'هل يطابق هذا ناتج color-mix(in oklab, …) في المتصفّح؟',
+                    'a' => 'تستخدم الأداة استيفاء OKLab للألوان المعتمة، كما في color-mix(in oklab, …). وقد يختلف رمز HEX المعروض بسبب التقريب أو مواءمة النطاق اللوني. تستطيع الأداة قصّ القنوات أو خفض شدّة اللون عند تفعيل المواءمة.',
+                ],
+                2 => [
+                    'q' => 'هل ينبغي دائمًا اختيار OKLCH؟',
+                    'a' => 'لا. يتّبع OKLCH مسارًا لدرجة اللون وقد ينتج لونًا خارج نطاق sRGB، خصوصًا مع بعض الأزواج المشبّعة. قارنه مع OKLab وافحص مؤشر النطاق قبل الاختيار.',
+                ],
+                3 => [
+                    'q' => 'هل تُدعم قناة ألفا والألوان شبه الشفّافة؟',
+                    'a' => 'لا، يقبل الإدخال ألوان HEX المعتمة من 3 أو 6 خانات فقط. ولمحاكاة طبقة شبه شفّافة، ادمجها أولًا مع الخلفية المقصودة ثم أدخل اللون المعتم الناتج.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'میانگین‌گرفتن از دو کد هگز، در واقع میانگین‌گرفتن از عددهای گامادار sRGB است، نه از مقدار نور. آبی #0000ff را با زرد #ffff00 این‌طور ترکیب کنید و به خاکستری بی‌جان #808080 می‌رسید؛ همان ترکیب در فضای OKLab نتیجه‌اش #6cabc7 است. این ابزار هر دو مسیر را همزمان و کنار هم حساب می‌کند تا اختلاف را با چشم ببینید، به‌علاوهٔ یک نسخهٔ OKLCH که فام را از کوتاه‌ترین کمان می‌چرخاند.',
+            'intro' => 'همان دو رنگ مات را در sRGB، ‏OKLab و OKLCH ترکیب و نتیجه‌ها را مقایسه کنید. ترکیب کانال‌های کدگذاری‌شدهٔ sRGB با میان‌یابی مختصات OKLab فرق دارد. OKLCH مسیر کوتاه‌تر بین فام‌ها را می‌گیرد.',
             'steps' => [
                 'دو رنگ را با انتخابگر رنگ بردارید یا کد هگز آن‌ها را در کادر کناری بنویسید.',
                 'لغزندهٔ سهم رنگ دوم را روی درصد دلخواه ببرید؛ صفر یعنی فقط رنگ اول و صد یعنی فقط رنگ دوم.',
@@ -5507,14 +6063,14 @@ return [
                 'کادر خروجی CSS را بردارید؛ متغیرها، معادل color-mix و گرادیان OKLab آماده‌اند.',
             ],
             'faq' => [
-                ['q' => 'چرا نتیجهٔ sRGB و OKLab این‌قدر با هم فرق دارد؟', 'a' => 'چون کد هگز مقدار نور نیست؛ عددی است که با گامای حدوداً ۲٫۲ رمزگذاری شده. میانگین دو عدد گامادار، وسطِ ادراکیِ دو رنگ نیست. نمونهٔ گویا: وسط سیاه و سفید در sRGB می‌شود #808080، ولی خاکستری‌ای که چشم دقیقاً وسط می‌بیند #636363 است — همان چیزی که OKLab با L=۵۰٪ می‌دهد.'],
-                ['q' => 'خروجی این ابزار با color-mix(in oklab, …) مرورگر یکی است؟', 'a' => 'برای رنگ‌های مات بله؛ هر دو همان درون‌یابی خطی در OKLab را انجام می‌دهند و ماتریس‌های پیاده‌شده اینجا دقیقاً ماتریس‌های اصلی OKLab هستند. تنها اختلاف ممکن در رنگ‌های بیرون از گاموت است: ما هر کانال را ساده می‌بُریم (clip) در حالی که بعضی مرورگرها gamut mapping دقیق‌تری انجام می‌دهند.'],
-                ['q' => 'پس همیشه باید OKLCH را انتخاب کرد؟', 'a' => 'نه. OKLCH برای طیف‌های تک‌فام یا رنگ‌های نزدیک به هم عالی است، اما وسطِ قرمز و آبی از سمت صورتی رد می‌شود و به #ba00c2 می‌رسد که بیرون از گاموت sRGB است و بریده می‌شود؛ کارت مربوطه همین را هشدار می‌دهد. برای دو رنگ دور از هم، OKLab معمولاً نتیجهٔ امن‌تری دارد.'],
-                ['q' => 'آلفا و رنگ‌های نیمه‌شفاف پشتیبانی می‌شوند؟', 'a' => 'نه. ورودی فقط هگز مات سه یا شش‌رقمی است و کانال آلفا نادیده گرفته می‌شود. اگر لایه‌ای نیمه‌شفاف دارید، اول رنگ نهایی روی پس‌زمینه را حساب کنید و بعد آن را اینجا ترکیب کنید. تمام محاسبه هم داخل مرورگر خودتان انجام می‌شود و چیزی به سرور نمی‌رود.'],
+                ['q' => 'چرا نتیجهٔ sRGB و OKLab این‌قدر با هم فرق دارد؟', 'a' => 'کد HEX کانال‌های کدگذاری‌شدهٔ sRGB را ذخیره می‌کند؛ نقطهٔ میانی آن‌ها لزوماً از نظر ادراک به همان اندازه روشن نیست. OKLab روشنایی و مختصات رنگی نزدیک‌تر به ادراک را میان‌یابی می‌کند، پس دو طیف می‌توانند متفاوت دیده شوند.'],
+                ['q' => 'خروجی این ابزار با color-mix(in oklab, …) مرورگر یکی است؟', 'a' => 'ابزار برای رنگ‌های مات مانند color-mix(in oklab, …) میان‌یابی OKLab انجام می‌دهد. HEX نمایشی به‌علت گردکردن یا نگاشت گستره می‌تواند با نتیجهٔ مرورگر فرق کند. ابزار می‌تواند کانال‌ها را برش دهد یا هنگام فعال‌بودن نگاشت گستره، رنگینی را کم کند.'],
+                ['q' => 'پس همیشه باید OKLCH را انتخاب کرد؟', 'a' => 'نه. OKLCH مسیری میان فام‌ها طی می‌کند و به‌ویژه در بعضی جفت‌رنگ‌های پر‌اشباع ممکن است خارج از گسترهٔ sRGB نتیجه دهد. آن را با OKLab مقایسه کنید و نشانگر گستره را ببینید.'],
+                ['q' => 'آلفا و رنگ‌های نیمه‌شفاف پشتیبانی می‌شوند؟', 'a' => 'نه. ورودی فقط رنگ HEX مات با 3 یا 6 رقم می‌پذیرد. برای ظاهر لایهٔ نیمه‌شفاف، ابتدا آن را روی پس‌زمینهٔ مورد نظر ترکیب کنید و رنگ ماتِ حاصل را وارد کنید.'],
             ],
         ],
         'en' => [
-            'intro' => 'Averaging two hex codes averages gamma-encoded sRGB numbers, not light. Blend #0000ff with #ffff00 that way and you land on dead grey #808080; the same blend in OKLab gives #6cabc7. This tool runs both paths at once and shows them side by side, plus an OKLCH version that rotates hue along the shortest arc.',
+            'intro' => 'Mix the same two opaque colours in sRGB, OKLab and OKLCH and compare the results. Mixing encoded sRGB channels differs from interpolating OKLab coordinates. The OKLCH mode takes the shorter hue path.',
             'steps' => [
                 'Pick two colours with the swatch pickers, or type their hex codes in the field next to each one.',
                 'Drag the share slider to the percentage you want — 0 is pure first colour, 100 is pure second colour.',
@@ -5523,14 +6079,14 @@ return [
                 'Take the CSS box: it holds the variables, the equivalent color-mix() call and an OKLab gradient.',
             ],
             'faq' => [
-                ['q' => 'Why do the sRGB and OKLab results differ so much?', 'a' => 'A hex code is not a light value — it is a number encoded with roughly a 2.2 gamma. Averaging two gamma-encoded numbers does not land on the perceptual midpoint. Concrete case: the midpoint of black and white in sRGB is #808080, but the grey the eye reads as halfway is #636363, which is exactly what OKLab gives at L=50%.'],
-                ['q' => "Does this match the browser's color-mix(in oklab, …)?", 'a' => 'For opaque colours, yes. Both do a linear interpolation in OKLab, and the matrices implemented here are the original OKLab ones. The only possible difference is out-of-gamut results: this tool clips each channel, whereas some browsers apply a more careful gamut mapping.'],
-                ['q' => 'So should I always use OKLCH?', 'a' => 'No. OKLCH is excellent for single-hue ramps or colours close on the wheel, but red to blue travels through magenta and the midpoint comes out as #ba00c2, which falls outside sRGB and gets clipped — the card warns you when that happens. For two distant colours, OKLab is usually the safer result.'],
-                ['q' => 'Are alpha and semi-transparent colours supported?', 'a' => 'No. The inputs accept opaque 3- or 6-digit hex only, and any alpha channel is ignored. If you are mixing a translucent layer, first compute the flattened colour over its background, then mix that here. Everything runs in your own browser; nothing is uploaded.'],
+                ['q' => 'Why do the sRGB and OKLab results differ so much?', 'a' => 'A hex code stores encoded sRGB channels; their midpoint is not necessarily halfway in perceived lightness. OKLab interpolates lightness and colour coordinates designed to better follow visual perception, so the two ramps can look different.'],
+                ['q' => "Does this match the browser's color-mix(in oklab, …)?", 'a' => 'The tool uses OKLab interpolation for opaque colours, as in color-mix(in oklab, …). The displayed hex may still differ from a browser result due to rounding and gamut mapping. This tool can clip channels or reduce chroma when gamut mapping is selected.'],
+                ['q' => 'So should I always use OKLCH?', 'a' => 'No. OKLCH follows a hue path and can produce a colour outside the sRGB gamut, particularly for some saturated pairs. Compare it with OKLab and check the gamut indicator before choosing a result.'],
+                ['q' => 'Are alpha and semi-transparent colours supported?', 'a' => 'No. The input accepts opaque 3- or 6-digit hex colours only. If you need the appearance of a translucent layer, first composite it over its intended background and enter the resulting opaque colour.'],
             ],
         ],
         'tr' => [
-            'intro' => 'İki hex kodunun ortalamasını almak, ışığın değil gama kodlu sRGB sayılarının ortalamasını alır. #0000ff ile #ffff00 rengini böyle karıştırırsanız cansız bir gri olan #808080 çıkar; aynı karışım OKLab uzayında #6cabc7 verir. Bu araç iki yolu aynı anda hesaplar ve yan yana gösterir, ayrıca renk tonunu en kısa yay boyunca döndüren bir OKLCH sürümü ekler.',
+            'intro' => 'Aynı iki opak rengi sRGB, OKLab ve OKLCH\'de karıştırıp sonuçları karşılaştırın. Kodlanmış sRGB kanallarını karıştırmak OKLab koordinatlarını ara değerlemekten farklıdır. OKLCH modu kısa ton yolunu izler.',
             'steps' => [
                 'İki rengi renk seçicilerden alın ya da yanlarındaki kutuya hex kodlarını yazın.',
                 'İkinci rengin payı kaydırıcısını istediğiniz yüzdeye getirin; 0 sadece birinci rengi, 100 sadece ikinci rengi verir.',
@@ -5539,17 +6095,129 @@ return [
                 'CSS kutusunu alın: değişkenler, eşdeğer color-mix() çağrısı ve bir OKLab gradyanı hazır.',
             ],
             'faq' => [
-                ['q' => 'sRGB ile OKLab sonuçları neden bu kadar farklı?', 'a' => 'Hex kodu bir ışık değeri değil, yaklaşık 2.2 gama ile kodlanmış bir sayıdır. İki gama kodlu sayının ortalaması algısal orta noktaya denk gelmez. Somut örnek: siyah ile beyazın sRGB ortası #808080 çıkar, ama gözün tam orta olarak okuduğu gri #636363 rengidir ve OKLab L=%50 tam olarak bunu verir.'],
-                ['q' => 'Sonuç tarayıcının color-mix(in oklab, …) çıktısıyla aynı mı?', 'a' => 'Opak renkler için evet. İkisi de OKLab içinde doğrusal ara değerleme yapar ve burada uygulanan matrisler özgün OKLab matrisleridir. Tek olası fark gamut dışına taşan sonuçlardadır: bu araç her kanalı basitçe kırpar, bazı tarayıcılar ise daha dikkatli bir gamut eşleme uygular.'],
-                ['q' => 'Yani her zaman OKLCH mi seçmeliyim?', 'a' => 'Hayır. OKLCH tek tonlu rampalarda veya çarkta birbirine yakın renklerde çok iyidir, ama kırmızıdan maviye geçiş macenta tarafından döner ve orta nokta #ba00c2 çıkar; bu renk sRGB dışında kaldığı için kırpılır ve kart sizi uyarır. Birbirinden uzak iki renkte OKLab genelde daha güvenli sonuç verir.'],
-                ['q' => 'Alfa kanalı ve yarı saydam renkler destekleniyor mu?', 'a' => 'Hayır. Girdiler yalnızca opak 3 veya 6 haneli hex kabul eder, alfa kanalı yok sayılır. Yarı saydam bir katman karıştırıyorsanız önce arka plan üzerindeki düzleştirilmiş rengi hesaplayın, sonra onu burada karıştırın. Tüm hesaplama kendi tarayıcınızda çalışır, hiçbir veri gönderilmez.'],
+                ['q' => 'sRGB ile OKLab sonuçları neden bu kadar farklı?', 'a' => 'Onaltılı kod, kodlanmış sRGB kanallarını saklar; bunların ortası algılanan açıklığın ortası olmak zorunda değildir. OKLab görsel algıyı daha iyi izlemek için tasarlanmış açıklık ve renk koordinatlarını ara değerlendirir; bu yüzden geçişler farklı görünebilir.'],
+                ['q' => 'Sonuç tarayıcının color-mix(in oklab, …) çıktısıyla aynı mı?', 'a' => 'Araç opak renklerde color-mix(in oklab, …) gibi OKLab ara değerleme kullanır. Yuvarlama ve renk gamı eşlemesi nedeniyle gösterilen onaltılı kod tarayıcıdan farklı olabilir. Araç kanalları kırpabilir veya gam eşleme seçilince kromayı azaltabilir.'],
+                ['q' => 'Yani her zaman OKLCH mi seçmeliyim?', 'a' => 'Hayır. OKLCH ton yolunu izler ve özellikle bazı doygun çiftlerde sRGB gamının dışında renk üretebilir. Sonucu seçmeden önce OKLab ile karşılaştırın ve gam göstergesine bakın.'],
+                ['q' => 'Alfa kanalı ve yarı saydam renkler destekleniyor mu?', 'a' => 'Hayır. Girdi yalnız 3 veya 6 basamaklı opak onaltılı renkleri kabul eder. Yarı saydam bir katmanın görünümü için önce onu hedef arka plan üzerinde birleştirin, çıkan opak rengi girin.'],
             ],
         ],
     ],
 
     'glassmorphism' => [
+        'ru' => [
+            'intro' => 'backdrop-filter применяется к тому, что находится за карточкой. Сделайте заливку прозрачной или полупрозрачной, чтобы эффект стал виден. Генератор сочетает размытие, насыщенность и яркость с оттенком, границей, тенями и необязательным запасным стилем.',
+            'steps' => [
+                0 => 'Чтобы увидеть эффект, выберите одну из пяти цветных подложек. На полосатой легче всего оценить размытие.',
+                1 => 'Задайте размытие, непрозрачность слоя, оттенок, насыщенность и яркость. Карточка обновляется сразу.',
+                2 => 'Настройте толщину и цвет границы, скругление, тень и внутренний блик либо начните с одного из пяти готовых вариантов.',
+                3 => 'Для старых браузеров включите запасной стиль: проверка поддержки подставит более непрозрачный фон.',
+                4 => 'Введите имя класса в поле селектора и скопируйте готовый CSS.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему эффект стекла не виден?',
+                    'a' => 'Проверьте, не перекрывает ли эффект непрозрачная заливка и не слишком ли однороден фон: на нём размытие почти незаметно. Родительский элемент, задающий границу фона, также может ограничить область для фильтра.',
+                ],
+                1 => [
+                    'q' => 'Нужен ли ещё префикс -webkit-?',
+                    'a' => 'Префикс помогает старым версиям Safari. Если они вам нужны, оставьте префиксную запись перед стандартной backdrop-filter и проверьте запасной стиль в целевых браузерах.',
+                ],
+                2 => [
+                    'q' => 'Снижает ли backdrop-filter производительность?',
+                    'a' => 'Может снизить. Фильтрация больших или часто меняющихся областей повышает стоимость отрисовки. Начните с небольшой зоны и замерьте прокрутку и анимацию на целевых устройствах.',
+                ],
+                3 => [
+                    'q' => 'Гарантирует ли полученный CSS читаемый текст?',
+                    'a' => 'Нет. Контраст текста не измеряется. Проверьте самые светлые и тёмные участки за карточкой. Для читаемого контраста измените непрозрачность или добавьте сплошную подложку под текст.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'backdrop-filter kartın arxasındakı məzmuna təsir edir. Nəticəni görmək üçün şəffaf və ya yarı şəffaf doldurma seçin. Alət bulanıqlığı, doymanı və parlaqlığı rəng tonu, kənarlıq, kölgələr və istəyə bağlı ehtiyat görünüşlə birləşdirir.',
+            'steps' => [
+                0 => 'Effekti görmək üçün yuxarıdakı beş rəngli fondan birini seçin. Zolaqlı fon bulanıqlıq radiusunu qiymətləndirməyi asanlaşdırır.',
+                1 => 'Sürgülərlə bulanıqlığı, qatın qeyri-şəffaflığını, rəng tonunu, doymanı və parlaqlığı ayarlayın; kart dərhal yenilənir.',
+                2 => 'Kənarlıq eni və rəngini, künc radiusunu, düşən kölgəni və daxili parıltını tənzimləyin, ya da beş hazır seçimdən biri ilə başlayın.',
+                3 => 'Köhnə brauzerlər üçün ehtiyat görünüşü işə salın. CSS dəstək yoxlaması daha az şəffaf fon blocku əlavə edəcək.',
+                4 => 'Seçici sahəsində öz sinif adınızı yazın və hazır CSS-i kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Şüşə effekti niyə görünmür?',
+                    'a' => 'Kartın doldurması qeyri-şəffafdırsa və ya arxa fon düzdürsə, bulanıqlıq bilinməyə bilər. Arxa fon kökü yaradan ana element də kartın nümunə götürə bildiyi sahəni məhdudlaşdıra bilər.',
+                ],
+                1 => [
+                    'q' => '-webkit- prefiksi hələ lazımdırmı?',
+                    'a' => 'Prefiksli yazılış köhnə Safari versiyalarına kömək edir. Köhnə dəstək lazımdırsa, onu standart backdrop-filter-dən əvvəl saxlayın və ehtiyat görünüşü hədəf brauzerlərdə yoxlayın.',
+                ],
+                2 => [
+                    'q' => 'backdrop-filter performansa mənfi təsir edirmi?',
+                    'a' => 'Təsir edə bilər. Böyük və ya tez-tez dəyişən sahəni filtrləmək daha çox render yükü yarada bilər. Kiçik sahədən başlayıb hədəf cihazlarda sürüşdürmə və animasiyanı ölçün.',
+                ],
+                3 => [
+                    'q' => 'Yaradılan CSS istifadə olunan mətnin oxunaqlığına zəmanət verirmi?',
+                    'a' => 'Xeyr. Alət mətn kontrastını ölçmür. Kartın görünəcəyi ən açıq və ən tünd fonlarda sınayın. Oxunaqlıq üçün lazım gələrsə qeyri-şəffaflığı dəyişin və ya mətnə düz rəngli fon verin.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'backdrop-filter agit sur ce qui se trouve derrière la carte. Utilisez un fond transparent ou translucide pour voir l’effet. Le générateur combine le flou, la saturation et la luminosité avec une teinte, une bordure, des ombres et un style de repli facultatif.',
+            'steps' => [
+                0 => 'Choisissez l’un des cinq fonds colorés pour voir l’effet ; les rayures aident à juger le rayon du flou.',
+                1 => 'Réglez le flou, l’opacité de la couche, la teinte, la saturation et la luminosité. La carte se met à jour aussitôt.',
+                2 => 'Ajustez l’épaisseur et la couleur de la bordure, l’arrondi, l’ombre portée et le reflet interne, ou partez de l’un des cinq préréglages.',
+                3 => 'Pour prévoir les anciens navigateurs, activez le repli : un test de prise en charge appliquera un fond plus opaque.',
+                4 => 'Saisissez votre nom de classe dans le champ du sélecteur et copiez le CSS final.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi mon effet de verre ne se voit-il pas ?',
+                    'a' => 'Vérifiez que le fond de la carte n’est pas opaque et que ce qui se trouve derrière n’est pas un aplat : le flou y est peu visible. Un ancêtre délimitant l’arrière-plan peut aussi restreindre la zone échantillonnée.',
+                ],
+                1 => [
+                    'q' => 'Le préfixe -webkit- est-il encore nécessaire ?',
+                    'a' => 'La déclaration préfixée aide les anciennes versions de Safari. Si vous les ciblez, gardez-la avant backdrop-filter et testez le style de repli dans vos navigateurs cibles.',
+                ],
+                2 => [
+                    'q' => 'backdrop-filter nuit-il aux performances ?',
+                    'a' => 'Cela peut arriver. Filtrer une zone grande ou changeant souvent augmente parfois le coût du rendu. Commencez sur une petite surface et mesurez le défilement et les animations sur les appareils visés.',
+                ],
+                3 => [
+                    'q' => 'Le CSS généré garantit-il un texte lisible ?',
+                    'a' => 'Non. L’outil ne mesure pas le contraste du texte. Testez les fonds les plus clairs et les plus sombres derrière la carte. Ajustez l’opacité ou utilisez un fond uni pour le texte si nécessaire.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يؤثّر backdrop-filter على ما وراء البطاقة. اختر تعبئة شفّافة أو شبه شفّافة لإظهار التأثير. تجمع الأداة التمويه والتشبّع والسطوع مع الصبغة والحدود والظلال وبديل اختياري.',
+            'steps' => [
+                0 => 'اختر واحدة من الخلفيّات الملوّنة الخمس حتى يظهر التأثير. وتساعد الخطوط في تقدير شعاع التمويه.',
+                1 => 'اضبط التمويه وعتامة الطبقة والصبغة والتشبّع والسطوع بالمنازلِق؛ تتحدّث البطاقة التجريبيّة فورًا.',
+                2 => 'اضبط سُمك الحدود ولونها وتدوير الزوايا والظلّ الخارجي واللمعة الداخلية، أو ابدأ بأحد الإعدادات الخمسة الجاهزة.',
+                3 => 'للمتصفّحات القديمة، فعّل خيار البديل لإضافة فحص دعم يستخدم خلفيّة أعلى عتامةً.',
+                4 => 'اكتب اسم الفئة في حقل المحدِّد، ثمّ انسخ CSS النهائي.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا لا يظهر تأثير الزجاج؟',
+                    'a' => 'تحقّق من أنّ تعبئة البطاقة ليست معتمة وأن ما وراءها ليس لونًا موحّدًا لا يُظهر التمويه. وقد يحدّ عنصرٌ أب ينشئ جذرًا للخلفيّة مما تستطيع البطاقة أخذ عيّنته.',
+                ],
+                1 => [
+                    'q' => 'هل ما زالت البادئة -webkit- ضروريّة؟',
+                    'a' => 'يساعد التصريح ذو البادئة إصدارات Safari القديمة. إن احتجت إلى دعمها، فأبقِه قبل تصريح backdrop-filter القياسي واختبر البديل في المتصفّحات المستهدفة.',
+                ],
+                2 => [
+                    'q' => 'هل يؤثّر backdrop-filter سلبًا على الأداء؟',
+                    'a' => 'قد يؤثّر. يمكن أن ترفع تصفية مناطق كبيرة أو متغيّرة كثيرًا تكلفة الرسم. ابدأ بمساحة صغيرة وقِس التمرير والحركة على الأجهزة التي تريد دعمها.',
+                ],
+                3 => [
+                    'q' => 'هل يضمن CSS الناتج سهولة قراءة النصّ؟',
+                    'a' => 'لا. لا تقيس الأداة تباين النصّ. اختبر أشد الخلفيات سطوعًا وأشدّها قتامةً خلف البطاقة. اضبط العتامة أو استخدم خلفيّة موحّدة للنصّ عند الحاجة إلى تباين مقروء.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'backdrop-filter آنچه را پشت عنصر رسم شده تار می‌کند، نه خود عنصر را؛ به همین دلیل کارتی که پس‌زمینه‌ی کدر دارد هر قدر هم بلور را بالا ببرید شیشه‌ای نمی‌شود و حتماً باید rgba با آلفای پایین بگیرد. نکته‌ی دوم اینکه تار کردن رنگ‌ها را بی‌جان می‌کند؛ برای همین در کدهای حرفه‌ای تقریباً همیشه saturate بین ۱۵۰ تا ۱۸۰ درصد کنار blur می‌آید. این ابزار هر دو را همراه خط دور، سایه، خط نور داخلی و یک بلوک جایگزین اختیاری برای مرورگرهای قدیمی می‌نویسد.',
+            'intro' => 'backdrop-filter اثر را روی محتوای پشت کارت اعمال می‌کند. برای دیدن اثر، پرشدگی شفاف یا نیمه‌شفاف انتخاب کنید. ابزار تاری، اشباع و روشنایی را با رنگ لایه، حاشیه، سایه‌ها و حالت جایگزین اختیاری ترکیب می‌کند.',
             'steps' => [
                 'یکی از پنج پس‌زمینه‌ی رنگی بالای صفحه را انتخاب کنید تا افکت واقعاً دیده شود؛ گزینه‌ی راه‌راه برای سنجیدن دقیق میزان تاری بهترین است.',
                 'تاری، شفافیت لایه، رنگ لایه، اشباع و روشنایی را با اسلایدرها تنظیم کنید؛ کارت نمونه بلافاصله تغییر می‌کند.',
@@ -5558,14 +6226,14 @@ return [
                 'نام کلاس دلخواه را در فیلد سلکتور بنویسید و CSS نهایی را کپی کنید.',
             ],
             'faq' => [
-                ['q' => 'چرا افکت شیشه‌ای من در پروژه هیچ اثری ندارد؟', 'a' => 'سه دلیل رایج دارد: پس‌زمینه‌ی خود عنصر کاملاً کدر است و چیزی از پشت پیدا نیست؛ پشت عنصر فقط یک رنگ تخت است و تار کردن رنگ تخت هیچ تفاوتی نمی‌سازد؛ یا یکی از عنصرهای والد خاصیت filter دارد که ریشه‌ی پس‌زمینه را جابه‌جا می‌کند و blur را خنثی می‌کند.'],
-                ['q' => 'پیشوند -webkit- هنوز لازم است؟', 'a' => 'برای سافاری بله. کروم و اج از نسخه‌ی ۷۶ و فایرفاکس از نسخه‌ی ۱۰۳ شکل بدون پیشوند را می‌فهمند، ولی سافاری سال‌ها فقط نسخه‌ی webkit را می‌شناخت. نگه داشتن هر دو خط هزینه‌ای ندارد و ترتیب درست این است که اول خط پیشوند‌دار بیاید و بعد خط استاندارد.'],
-                ['q' => 'این افکت روی کارایی سایت اثر می‌گذارد؟', 'a' => 'بله، backdrop-filter یکی از گران‌ترین خاصیت‌های CSS است چون مرورگر باید ناحیه‌ی پشت عنصر را جداگانه رندر و تار کند. روی یک هدر یا چند کارت مشکلی پیش نمی‌آید، ولی گذاشتن آن روی ده‌ها آیتم یک لیست یا روی عنصری که مدام اسکرول می‌شود، مخصوصاً در موبایل، افت محسوس فریم می‌دهد.'],
-                ['q' => 'خروجی این ابزار خوانایی متن را تضمین می‌کند؟', 'a' => 'خیر و این محدودیت واقعی ابزار است: اینجا فقط ظاهر کارت ساخته می‌شود و کنتراست متن اصلاً سنجیده نمی‌شود. چون زمینه‌ی پشت کارت در صفحه‌ی واقعی شما متغیر است، متن ممکن است روی نواحی روشن به حد استاندارد WCAG نرسد؛ در این حالت شفافیت لایه را بالاتر ببرید یا به متن سایه بدهید.'],
+                ['q' => 'چرا افکت شیشه‌ای من در پروژه هیچ اثری ندارد؟', 'a' => 'بررسی کنید پرشدگی کارت مات نباشد یا پشت آن فقط رنگ یکدست نباشد که تاری در آن معلوم نشود. عنصری بالاتر که ریشهٔ پس‌زمینه می‌سازد نیز می‌تواند محدودهٔ دریافت کارت را محدود کند.'],
+                ['q' => 'پیشوند -webkit- هنوز لازم است؟', 'a' => 'اعلان پیشونددار به نسخه‌های قدیمی Safari کمک می‌کند. اگر پشتیبانی قدیمی لازم است، آن را پیش از backdrop-filter استاندارد بگذارید و حالت جایگزین را در مرورگرهای هدف امتحان کنید.'],
+                ['q' => 'این افکت روی کارایی سایت اثر می‌گذارد؟', 'a' => 'ممکن است. فیلترِ ناحیهٔ بزرگ یا پرتغییر می‌تواند هزینهٔ رندر را بالا ببرد. با ناحیهٔ کوچک شروع کنید و اسکرول و انیمیشن را روی دستگاه‌های هدف بسنجید.'],
+                ['q' => 'خروجی این ابزار خوانایی متن را تضمین می‌کند؟', 'a' => 'نه. ابزار کنتراست متن را نمی‌سنجد. روشن‌ترین و تیره‌ترین زمینهٔ پشت کارت را بررسی کنید. در صورت نیاز کدری را تغییر دهید یا پس‌زمینهٔ یکدست برای متن بگذارید تا کنتراست مناسب شود.'],
             ],
         ],
         'en' => [
-            'intro' => 'backdrop-filter blurs whatever is painted behind an element, never the element itself, so a card with an opaque background will never look like glass no matter how far you push the blur — it needs an rgba fill with a low alpha. Blurring also drains colour, which is why production glass CSS nearly always pairs blur() with saturate(150%-180%). This generator writes both, plus the border, drop shadow, inner highlight and an optional fallback block for browsers without support.',
+            'intro' => 'backdrop-filter applies effects to what is behind the card. Use a transparent or translucent fill to let the result show through. The generator combines blur, saturation and brightness, with tint, border, shadows and an optional fallback.',
             'steps' => [
                 'Pick one of the five colourful backdrops at the top so the effect is actually visible; the stripes backdrop makes the exact blur radius easy to judge.',
                 'Set blur, layer opacity, tint colour, saturation and brightness with the sliders; the sample card updates instantly.',
@@ -5574,14 +6242,14 @@ return [
                 'Type your own class name in the selector field and copy the finished CSS.',
             ],
             'faq' => [
-                ['q' => 'Why does my glass effect do nothing?', 'a' => "Three usual causes: the element's own background is fully opaque so nothing shows through; there is only a flat colour behind it, and blurring a flat colour changes nothing; or an ancestor element has a filter, which creates a new backdrop root and cancels the blur entirely."],
-                ['q' => 'Is the -webkit- prefix still needed?', 'a' => 'For Safari, yes. Chrome and Edge accept the unprefixed property from version 76 and Firefox from version 103, but Safari shipped only the webkit form for years. Keeping both lines costs nothing; put the prefixed declaration first and the standard one second.'],
-                ['q' => 'Does backdrop-filter hurt performance?', 'a' => 'Yes, it is one of the more expensive CSS properties because the browser has to render and blur the region behind the element separately. One header or a handful of cards is fine, but applying it to dozens of list items or to something that scrolls constantly will drop frames, especially on mobile.'],
-                ['q' => 'Does the generated CSS guarantee readable text?', 'a' => "No, and that is a real limitation of this tool: it only produces the card's appearance and never measures text contrast. Because the backdrop behind the card varies on a real page, text can fall below the WCAG contrast threshold over bright areas, so raise the layer opacity or add a text shadow."],
+                ['q' => 'Why does my glass effect do nothing?', 'a' => 'Check whether the card has an opaque fill or a flat backdrop that gives blur little to show. An ancestor that creates a backdrop root can also limit what the card is able to sample.'],
+                ['q' => 'Is the -webkit- prefix still needed?', 'a' => 'The prefixed declaration helps older Safari versions. Keep it before the standard backdrop-filter declaration if you need older support, and test the fallback in browsers you target.'],
+                ['q' => 'Does backdrop-filter hurt performance?', 'a' => 'It can. Filtering large or frequently changing regions may increase rendering cost. Start with a small area and measure scrolling and animation on the devices you need to support.'],
+                ['q' => 'Does the generated CSS guarantee readable text?', 'a' => 'No. This tool does not measure text contrast. Test the lightest and darkest backdrops where the card will appear. Adjust the opacity or use a solid text background if needed for readable contrast.'],
             ],
         ],
         'tr' => [
-            'intro' => 'backdrop-filter öğenin arkasına çizilen şeyi bulanıklaştırır, öğenin kendisini değil; bu yüzden arka planı tamamen opak olan bir kart, bulanıklığı ne kadar artırırsanız artırın cam gibi görünmez, düşük alfalı bir rgba dolgusu şarttır. Bulanıklaştırma renkleri de soldurur; üretimde kullanılan cam CSS kodu neredeyse her zaman blur ile birlikte saturate(150%-180%) içerir. Bu üreteç ikisini de yazar, ayrıca kenarlık, dış gölge, iç parlama ve destek vermeyen tarayıcılar için isteğe bağlı bir yedek blok üretir.',
+            'intro' => 'backdrop-filter kartın arkasındaki içeriğe efekt uygular. Sonucun görünmesi için saydam veya yarı saydam dolgu kullanın. Araç bulanıklık, doygunluk ve parlaklığı renk tonu, kenarlık, gölgeler ve isteğe bağlı yedek görünümle birleştirir.',
             'steps' => [
                 'Efektin gerçekten görünmesi için üstteki beş renkli arka plandan birini seçin; çizgili arka plan bulanıklık yarıçapını ölçmek için en uygunudur.',
                 'Bulanıklık, katman opaklığı, renk tonu, doygunluk ve parlaklığı kaydırıcılarla ayarlayın; örnek kart anında güncellenir.',
@@ -5590,10 +6258,10 @@ return [
                 'Seçici alanına kendi sınıf adınızı yazın ve hazır CSS kodunu kopyalayın.',
             ],
             'faq' => [
-                ['q' => 'Cam efektim neden hiçbir şey yapmıyor?', 'a' => 'Üç yaygın neden var: öğenin kendi arka planı tamamen opaktır ve arkadaki hiçbir şey görünmez; arkada yalnızca düz bir renk vardır ve düz rengi bulanıklaştırmak hiçbir fark yaratmaz; ya da üst öğelerden birinde filter vardır, bu yeni bir backdrop kökü oluşturur ve bulanıklığı tamamen iptal eder.'],
-                ['q' => '-webkit- öneki hâlâ gerekli mi?', 'a' => 'Safari için evet. Chrome ve Edge sürüm 76 ile, Firefox sürüm 103 ile öneksiz özelliği kabul eder, ancak Safari yıllarca yalnızca webkit biçimini destekledi. İki satırı da tutmanın maliyeti yoktur; önce önekli bildirim, sonra standart bildirim gelmelidir.'],
-                ['q' => 'backdrop-filter performansı düşürür mü?', 'a' => 'Evet, en pahalı CSS özelliklerinden biridir çünkü tarayıcı öğenin arkasındaki bölgeyi ayrı işleyip bulanıklaştırmak zorundadır. Tek bir başlık veya birkaç kart sorun değildir, ancak onlarca liste öğesine veya sürekli kaydırılan bir yapıya uygulamak özellikle mobilde kare kaybına yol açar.'],
-                ['q' => 'Üretilen CSS metnin okunabilirliğini garanti eder mi?', 'a' => 'Hayır ve bu, aracın gerçek bir sınırıdır: yalnızca kartın görünümünü üretir, metin kontrastını hiç ölçmez. Gerçek bir sayfada kartın arkasındaki zemin değiştiği için metin, açık bölgelerde WCAG kontrast eşiğinin altına düşebilir; katman opaklığını artırın veya metne gölge ekleyin.'],
+                ['q' => 'Cam efektim neden hiçbir şey yapmıyor?', 'a' => 'Kartın opak dolgusunu veya bulanıklığın belli olmadığı düz arka planı kontrol edin. Arka plan kökü oluşturan bir üst öğe kartın örnekleyebileceği alanı da sınırlayabilir.'],
+                ['q' => '-webkit- öneki hâlâ gerekli mi?', 'a' => 'Önekli tanım eski Safari sürümlerine yardımcı olur. Eski desteğe ihtiyacınız varsa standart backdrop-filter tanımından önce bırakın ve yedeği hedef tarayıcılarda test edin.'],
+                ['q' => 'backdrop-filter performansı düşürür mü?', 'a' => 'Etkileyebilir. Büyük veya sık değişen bölgeleri filtrelemek çizim yükünü artırabilir. Küçük bir alanla başlayın, kaydırma ve animasyonu hedef cihazlarda ölçün.'],
+                ['q' => 'Üretilen CSS metnin okunabilirliğini garanti eder mi?', 'a' => 'Hayır. Araç metin kontrastını ölçmez. Kartın görüneceği en açık ve en koyu arka planları test edin. Okunabilir kontrast için gerekirse opaklığı ayarlayın veya düz metin arka planı kullanın.'],
             ],
         ],
     ],
@@ -5877,52 +6545,164 @@ return [
     ],
 
     'photo-censor' => [
+        'ru' => [
+            'intro' => 'Инструмент записывает закрытые области прямо в пиксели выгрузки, а не в редактируемый слой. Размытие и пикселизация могут оставить детали узнаваемыми. Для конфиденциальных областей используйте полностью непрозрачное закрытие и проверьте скачанный файл до отправки. Обработка идёт в браузере.',
+            'steps' => [
+                0 => 'Перетащите изображение на панель или выберите его кнопкой. Файл читается в браузере.',
+                1 => 'Выберите пикселизацию, размытие или сплошную чёрную заливку. Настройте блоки от 4 до 80 или радиус размытия от 2 до 40. У заливки нет ползунка.',
+                2 => 'Обведите область протягиванием по изображению. Для неё сохраняются действующие режим и сила эффекта. Можно добавить до 40 областей.',
+                3 => 'Удалите область значком × либо отмените действие кнопкой, Ctrl+Z или Command+Z на Mac. «Очистить всё» возвращает исходный предпросмотр.',
+                4 => 'Выберите PNG или JPEG и скачайте файл: закрытие уже будет записано в его пикселях.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Уходит ли моя фотография на ваш сервер?',
+                    'a' => 'Нет. Инструмент читает файл через FileReader, рисует его на холсте и создаёт скачиваемый файл локально. Выбранная фотография не отправляется.',
+                ],
+                1 => [
+                    'q' => 'Можно ли отменить пикселизацию в скачанном файле?',
+                    'a' => 'В выгрузке есть только отрисованные пиксели, а не слой исходника. Но после пикселизации или размытия формы и контекст могут оставаться узнаваемыми. Закройте всю чувствительную область сплошным чёрным и проверьте экспорт перед отправкой.',
+                ],
+                2 => [
+                    'q' => 'Почему нельзя переместить или изменить размер области?',
+                    'a' => 'Готовые области нельзя редактировать: можно удалить или отменить и нарисовать заново. Максимум — 40 областей. Изображения больше примерно 24 мегапикселей уменьшаются перед обработкой для экономии памяти; под изображением показываются новые размеры.',
+                ],
+                3 => [
+                    'q' => 'Что выбрать для выгрузки: PNG или JPEG?',
+                    'a' => 'PNG сохраняет прозрачность и не вносит потерь. JPEG заполняет прозрачные области белым и запрашивает у браузера качество 92%. Инструмент строит файл из пикселей холста, не копируя исходные метаданные. Проверьте скачанную копию перед отправкой чувствительного материала.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Alət örtülən bölgələri redaktə olunan layda deyil, çıxış piksellərində saxlayır. Bulanıqlıq və pikselləşdirmə həssas detalları tanınan saxlaya bilər. Məxfi hissələrə tam qeyri-şəffaf örtük tətbiq edin və paylaşmazdan əvvəl endirdiyiniz şəkli yoxlayın. Emal brauzerdə aparılır.',
+            'steps' => [
+                0 => 'Şəkli panelə sürükləyin və ya seçim düyməsi ilə açın; fayl brauzer yaddaşında oxunur.',
+                1 => 'Pikselləşdirmə, bulanıqlıq və ya düz qara örtük seçin. Blok ölçüsünü 4 ilə 80, bulanıqlıq radiusunu 2 ilə 40 arasında tənzimləyin. Qara örtüyün sürgüsü yoxdur.',
+                2 => 'Şəklin üzərində basıb sürükləməklə bölgə çəkin. Hər bölgə həmin an seçilmiş rejim və gücü saxlayır. 40-a qədər bölgə əlavə etmək olar.',
+                3 => 'Bölgəni × ilə silin və ya Geri al düyməsi, Ctrl+Z, yaxud Mac-də Command+Z ilə əməliyyatı geri alın. Hamısını təmizləmək toxunulmamış önizləməni qaytarır.',
+                4 => 'PNG və ya JPEG seçib faylı endirin. Örtük ixrac edilən piksellərə artıq işlənib.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Şəklim serverinizə göndərilirmi?',
+                    'a' => 'Xeyr. Alət faylı FileReader ilə oxuyur, tuvaldə çəkir və endiriləcək faylı yerli olaraq yaradır. Seçilmiş şəkil serverə yüklənmir.',
+                ],
+                1 => [
+                    'q' => 'Pikselləşdirməni çıxış faylında geri almaq olar?',
+                    'a' => 'Çıxışda ilkin şəkil layı yox, çəkilmiş piksellər qalır. Bununla belə, pikselləşdirmə və bulanıqlıq formaları və konteksti tanınan saxlaya bilər. Həssas sahəni tam qara ilə örtün və paylaşmazdan əvvəl çıxış faylını yoxlayın.',
+                ],
+                2 => [
+                    'q' => 'Çəkiləndən sonra bölgəni niyə köçürmək və ya ölçüsünü dəyişmək olmur?',
+                    'a' => 'Bölgəni redaktə etmək olmur; silmək və ya geri alıb yenidən çəkmək mümkündür. Hədd 40 bölgədir. Təxminən 24 meqapikseldən böyük şəkil yaddaşa qənaət üçün əvvəlcədən kiçildilir; yeni ölçülər şəklin altında görünür.',
+                ],
+                3 => [
+                    'q' => 'Çıxışı PNG, yoxsa JPEG kimi saxlayım?',
+                    'a' => 'İtkisiz və şəffaf nəticə üçün PNG seçin. JPEG şəffaf sahələri ağla doldurur və brauzerdən 92% keyfiyyət istəyir. Alət şəkli tuval piksellərindən qurur, ilkin metaverilənləri kopyalamır. Həssas məzmunu paylaşmazdan əvvəl endirilən faylı yoxlayın.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'L’outil inscrit les zones masquées dans les pixels exportés plutôt que dans un calque modifiable. Le flou et la pixellisation peuvent laisser des détails reconnaissables. Pour une zone confidentielle, utilisez un masque totalement opaque et inspectez l’image téléchargée avant de la partager. Le traitement se fait dans votre navigateur.',
+            'steps' => [
+                0 => 'Déposez une image ou choisissez-la avec le bouton ; le fichier est lu dans la mémoire du navigateur.',
+                1 => 'Choisissez la pixellisation, le flou ou le noir uni. Réglez la taille des blocs de 4 à 80 ou le rayon de flou de 2 à 40 ; le noir uni n’a pas de curseur.',
+                2 => 'Cliquez puis faites glisser pour tracer une zone. Elle conserve le mode et l’intensité actifs. Vous pouvez ajouter jusqu’à 40 zones.',
+                3 => 'Supprimez une zone avec × ou annulez avec le bouton, Ctrl+Z ou Command+Z sur Mac. Tout effacer rétablit l’aperçu intact.',
+                4 => 'Choisissez PNG ou JPEG puis téléchargez le fichier : les masques sont déjà incorporés dans les pixels.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Ma photo est-elle envoyée à votre serveur ?',
+                    'a' => 'Non. L’outil lit le fichier via FileReader, le dessine dans un canevas et crée le téléchargement localement. La photo n’est pas téléversée.',
+                ],
+                1 => [
+                    'q' => 'Peut-on annuler la pixellisation du fichier exporté ?',
+                    'a' => 'Le fichier contient les pixels rendus, pas un calque de l’original. La pixellisation et le flou peuvent tout de même laisser reconnaître une forme ou un contexte. Couvrez intégralement la zone sensible en noir uni et vérifiez la copie exportée avant de la partager.',
+                ],
+                2 => [
+                    'q' => 'Pourquoi ne puis-je plus déplacer ou redimensionner une zone tracée ?',
+                    'a' => 'Les zones ne sont pas modifiables : supprimez-les ou annulez, puis redessinez. Le maximum est de 40 zones. Les images dépassant environ 24 mégapixels sont réduites avant traitement pour ménager la mémoire ; les nouvelles dimensions s’affichent sous l’image.',
+                ],
+                3 => [
+                    'q' => 'Dois-je exporter en PNG ou JPEG ?',
+                    'a' => 'Utilisez PNG pour un export sans perte avec transparence. JPEG remplit les zones transparentes en blanc et demande une qualité de 92% au navigateur. L’outil recrée le fichier à partir des pixels du canevas sans copier les métadonnées d’origine. Vérifiez la copie téléchargée avant de partager un contenu sensible.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تدمج الأداة كلّ منطقة مخفيّة في بكسلات الملفّ المصدَّر، لا في طبقة قابلة للتحرير. قد يترك التمويه والبكسلة تفاصيل حسّاسة قابلة للتمييز؛ استخدم غطاءً معتمًا بالكامل للمناطق السرّيّة وافحص الصورة المنزَّلة قبل مشاركتها. تجري المعالجة داخل متصفّحك.',
+            'steps' => [
+                0 => 'أسقط صورة على اللوحة أو افتحها بزر الاختيار؛ يُقرأ الملفّ في ذاكرة المتصفّح.',
+                1 => 'اختر البكسلة أو التمويه أو الأسود الموحد. اضبط حجم الكتلة من 4 إلى 80، أو شعاع التمويه من 2 إلى 40. ولا يوجد منزلق للوضع الأسود.',
+                2 => 'انقر واسحب فوق الصورة لرسم منطقة. تحتفظ كلّ منطقة بالوضع والقوّة المحدّدين وقت رسمها. يمكنك إضافة ما يصل إلى 40 منطقة.',
+                3 => 'أزل منطقة بالعلامة × أو تراجع بزرّ التراجع أو Ctrl+Z أو Command+Z على Mac. يمحو خيار «مسح الكلّ» التعديلات ويستعيد المعاينة الأصلية.',
+                4 => 'اختر PNG أو JPEG واضغط التنزيل لحفظ الملفّ بعد دمج الإخفاء في البكسلات.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل تُرفع صورتي إلى خادمكم؟',
+                    'a' => 'لا. تقرأ الأداة الملفّ المحدّد باستخدام FileReader وترسمه على لوحة وتُنشئ التنزيل محليًّا. لا تُرفع الصورة المحدّدة.',
+                ],
+                1 => [
+                    'q' => 'هل يمكن التراجع عن البكسلة في الملفّ الناتج؟',
+                    'a' => 'يحتوي الملفّ المصدَّر على البكسلات المرسومة لا طبقة الصورة الأصلية. لكنّ البكسلة والتمويه قد يتركان أشكالًا أو سياقًا قابلًا للتمييز. غطِّ المنطقة الحسّاسة بالكامل بالأسود الموحّد وافحص النسخة المصدَّرة قبل مشاركتها.',
+                ],
+                2 => [
+                    'q' => 'لماذا لا أستطيع نقل المنطقة أو تغيير حجمها بعد رسمها؟',
+                    'a' => 'لا يمكن تعديل المناطق؛ احذفها أو تراجع ثم أعد الرسم. الحدّ 40 منطقة. تُصغّر الصور التي تتجاوز نحو 24 ميغابكسل قبل المعالجة لتوفير الذاكرة، وتظهر الأبعاد الجديدة أسفل الصورة.',
+                ],
+                3 => [
+                    'q' => 'أيّهما أختار للتصدير، PNG أم JPEG؟',
+                    'a' => 'استخدم PNG لإخراج بلا فقد مع الشفافية. يملأ JPEG المناطق الشفّافة بالأبيض ويطلب جودة 92% من المتصفّح. تعيد الأداة بناء الصورة من البكسلات دون نسخ البيانات الوصفية الأصلية؛ تحقّق من النسخة المنزَّلة قبل مشاركة محتوى حسّاس.',
+                ],
+            ],
+        ],
         'fa' => [
-            'intro' => 'پوشاندن با پیکسل فقط تا جایی امن است که اندازه بلوک بزرگ باشد؛ روی متن ریز با قلم شناخته‌شده، بلوک‌های ۴ یا ۶ پیکسلی را می‌شود با آزمون‌وخطا حدس زد. اشتباه رایج‌تر این است که کاربر یک مستطیل سیاه را در نرم‌افزار ویرایش «روی» عکس می‌گذارد و لایه زیرش دست‌نخورده باقی می‌ماند. این ابزار ناحیه‌ها را مستقیم روی پیکسل‌های خروجی می‌پزد و همه‌ی کار داخل مرورگر و بدون ارسال فایل به سرور انجام می‌شود.',
+            'intro' => 'ابزار هر ناحیهٔ پوشانده را در پیکسل‌های خروجی ثبت می‌کند، نه در لایهٔ قابل‌ویرایش. تاری و پیکسلی‌کردن ممکن است اطلاعات حساس را همچنان قابل‌تشخیص بگذارند؛ برای بخش محرمانه پوشش کاملاً مات به کار ببرید و فایل دانلودشده را قبل از اشتراک بررسی کنید. پردازش در مرورگر است.',
             'steps' => [
                 'تصویر را روی کادر رها کنید یا با دکمه «انتخاب تصویر» بازش کنید؛ فایل فقط در حافظه‌ی مرورگر خوانده می‌شود.',
                 'حالت پوشاندن را از میان پیکسلی، محو یا سیاه انتخاب کنید و اگر لازم بود لغزنده‌ی اندازه بلوک (۴ تا ۸۰) یا شعاع محو (۲ تا ۴۰) را تنظیم کنید؛ حالت سیاه لغزنده ندارد.',
                 'روی تصویر کلیک کنید و بکشید تا کادر ساخته شود. هر کادر با همان تنظیمات لحظه‌ی کشیدن ثبت می‌شود؛ می‌توانید تا ۴۰ ناحیه بسازید.',
-                'برای اصلاح، ضربدر گوشه‌ی هر ناحیه را بزنید یا از «واگرد» و کلید Ctrl+Z استفاده کنید؛ «پاک‌کردن همه» تصویر را به حالت اول برمی‌گرداند.',
+                'ناحیه را با × حذف کنید یا با دکمهٔ بازگردانی، Ctrl+Z یا Command+Z در مک برگردید. پاک‌کردن همه، پیش‌نمایش دست‌نخورده را برمی‌گرداند.',
                 'قالب خروجی را PNG یا JPEG کنید و «دانلود تصویر» را بزنید تا فایل با پیکسل‌های سانسورشده ذخیره شود.',
             ],
             'faq' => [
-                ['q' => 'عکس من روی سرور شما آپلود می‌شود؟', 'a' => 'خیر. فایل با FileReader داخل مرورگر خوانده و روی canvas پردازش می‌شود و خروجی هم از همان‌جا دانلود می‌شود. هیچ درخواستی با محتوای تصویر به سرور فرستاده نمی‌شود، بنابراین ابزار آفلاین هم کار می‌کند.'],
-                ['q' => 'می‌شود پیکسلی‌شدن را برگرداند؟', 'a' => 'از روی فایل خروجی نه، چون اطلاعات اصلی حذف شده و تصویر اولیه جایی داخل فایل نگهداری نمی‌شود. اما «برگشت‌ناپذیر» به معنای «غیرقابل حدس» نیست: اگر بلوک‌ها کوچک باشند و محتوا قابل پیش‌بینی باشد (مثل شماره کارت یا پلاک)، می‌توان با ساخت نمونه و مقایسه به آن رسید. برای داده‌های حساس بلوک بزرگ یا حالت سیاه را انتخاب کنید.'],
+                ['q' => 'عکس من روی سرور شما آپلود می‌شود؟', 'a' => 'نه. ابزار فایل انتخابی را با FileReader می‌خواند، روی بوم می‌کشد و فایل دانلود را محلی می‌سازد. عکس انتخابی آپلود نمی‌شود.'],
+                ['q' => 'می‌شود پیکسلی‌شدن را برگرداند؟', 'a' => 'فایل خروجی پیکسل‌های رندرشده را دارد، نه لایهٔ تصویر اصلی. پیکسلی‌کردن و تاری ممکن است شکل یا زمینهٔ قابل‌تشخیص باقی بگذارند. برای اطلاعات حساس کل ناحیه را با مشکی یکدست بپوشانید و فایل خروجی را پیش از اشتراک بررسی کنید.'],
                 ['q' => 'چرا نمی‌توانم ناحیه‌ای را جابه‌جا یا تغییر اندازه بدهم؟', 'a' => 'ناحیه‌ها ویرایش‌پذیر نیستند؛ فقط می‌شود حذفشان کرد یا با واگرد به عقب برگشت و دوباره کشید. سقف تعداد ناحیه ۴۰ است و تصاویر بزرگ‌تر از حدود ۲۴ مگاپیکسل پیش از پردازش کوچک می‌شوند تا حافظه‌ی مرورگر پر نشود؛ در این حالت ابعاد جدید زیر تصویر نشان داده می‌شود.'],
-                ['q' => 'PNG بهتر است یا JPEG؟', 'a' => 'PNG بدون افت کیفیت است و شفافیت را نگه می‌دارد. JPEG حجم کمتری دارد ولی پس‌زمینه‌ی شفاف را سفید می‌کند و با کیفیت ۹۲٪ فشرده می‌شود. در هر دو حالت چون تصویر از canvas دوباره ساخته می‌شود، متادیتای اصلی مثل EXIF و موقعیت GPS در خروجی باقی نمی‌ماند.'],
+                ['q' => 'PNG بهتر است یا JPEG؟', 'a' => 'برای خروجی بدون افت با شفافیت PNG را انتخاب کنید. JPEG بخش شفاف را سفید می‌کند و از مرورگر کیفیت 92% می‌خواهد. ابزار تصویر را از پیکسل‌های بوم بدون کپی فرادادهٔ فایل اصلی بازمی‌سازد؛ فایل دانلودشده را پیش از اشتراک محتوای حساس بررسی کنید.'],
             ],
         ],
         'en' => [
-            'intro' => 'A pixelated region is only as safe as its block size: on small text in a known font, 4 or 6 pixel blocks can be brute-forced back into readable characters. The more common mistake is drawing a black rectangle as a layer in an editor and shipping a file where the original pixels still sit underneath. This tool bakes each region straight into the exported pixels, and does the whole job inside your browser with no upload.',
+            'intro' => 'This tool writes each covered region into the exported pixels, not an editable layer. Blur and pixelation can leave sensitive details recognizable; use a fully opaque cover for confidential areas and inspect the downloaded image before sharing. Processing takes place in your browser.',
             'steps' => [
                 'Drop an image onto the panel or open it with the choose button; the file is read only into browser memory.',
                 'Pick a censor mode - pixelate, blur or solid black - and adjust the block size slider (4 to 80) or blur radius slider (2 to 40). Solid mode has no slider.',
                 'Click and drag on the image to draw a region. Each region locks in the mode and strength active at that moment, and you can add up to 40 of them.',
-                'Fix mistakes with the × on a region, the Undo button, or Ctrl+Z; Clear all returns the image to its untouched state.',
+                'Remove a region with ×, or undo with the Undo button, Ctrl+Z or Command+Z on a Mac. Clear all restores the untouched preview.',
                 'Choose PNG or JPEG as the output format and press download to save the file with the censoring already baked into the pixels.',
             ],
             'faq' => [
-                ['q' => 'Is my photo uploaded to your server?', 'a' => 'No. The file is read with FileReader, processed on a canvas element, and the result is downloaded from the same page. No request carrying the image is ever sent, so the tool keeps working with the network disconnected.'],
-                ['q' => 'Can the pixelation be undone?', 'a' => 'Not from the exported file - the original data is discarded and no copy is embedded. But irreversible is not the same as unguessable: with small blocks and predictable content such as a card number or a licence plate, an attacker can render candidates and match them against the blocks. For sensitive data use a large block size or solid black.'],
+                ['q' => 'Is my photo uploaded to your server?', 'a' => 'No. The tool reads the selected file with FileReader, draws it on a canvas and creates the download locally. The selected photo is not uploaded.'],
+                ['q' => 'Can the pixelation be undone?', 'a' => 'The exported file contains the rendered pixels, not the original image layer. Pixelation and blur may still leave shapes or context recognizable. For sensitive information, apply solid black across the entire area and verify the exported copy before sharing.'],
                 ['q' => 'Why can I not move or resize a region after drawing it?', 'a' => 'Regions are not editable - you can only delete them or undo and redraw. There is also a hard limit of 40 regions, and images larger than about 24 megapixels are scaled down before processing so the browser does not run out of memory; the new dimensions are shown below the image when that happens.'],
-                ['q' => 'Should I export PNG or JPEG?', 'a' => 'PNG is lossless and keeps transparency. JPEG is smaller but flattens any transparent background to white and re-encodes at 92% quality. Either way the image is rebuilt from a canvas, so original metadata such as EXIF and GPS coordinates does not survive into the exported file.'],
+                ['q' => 'Should I export PNG or JPEG?', 'a' => 'Use PNG for lossless output with transparency. JPEG fills transparent areas with white and requests 92% quality from the browser. The tool rebuilds the image from canvas pixels without copying original file metadata; verify the downloaded copy before sharing sensitive material.'],
             ],
         ],
         'tr' => [
-            'intro' => 'Piksellenmiş bir alan, ancak blok boyutu kadar güvenlidir: bilinen bir yazı tipiyle yazılmış küçük metinde 4 veya 6 piksellik bloklar deneme yanılmayla okunabilir hale getirilebilir. Daha yaygın hata ise, düzenleyicide siyah bir dikdörtgeni katman olarak üste koyup orijinal piksellerin altta durduğu bir dosya paylaşmaktır. Bu araç her bölgeyi doğrudan dışa aktarılan piksellere işler ve tüm işi hiçbir yükleme yapmadan tarayıcınızda yürütür.',
+            'intro' => 'Araç kapatılan her bölgeyi düzenlenebilir katmana değil, dışa aktarılan piksellere işler. Bulanıklaştırma ve pikselleştirme hassas ayrıntıları tanınabilir bırakabilir. Gizli alanlarda tamamen opak kapatma kullanın ve indirdiğiniz resmi paylaşmadan önce inceleyin. İşlem tarayıcıda yapılır.',
             'steps' => [
                 'Görüntüyü panele bırakın veya seçme düğmesiyle açın; dosya yalnızca tarayıcı belleğine okunur.',
                 'Sansür modunu seçin - pikselle, bulanıklaştır veya düz siyah - ve gerekirse blok boyutu kaydırıcısını (4 ile 80) ya da bulanıklık yarıçapı kaydırıcısını (2 ile 40) ayarlayın. Siyah modda kaydırıcı bulunmaz.',
                 'Bölge çizmek için görüntü üzerinde tıklayıp sürükleyin. Her bölge o andaki mod ve şiddet değerini sabitler; en fazla 40 bölge ekleyebilirsiniz.',
-                'Hataları bölgenin köşesindeki × işaretiyle, Geri al düğmesiyle veya Ctrl+Z ile düzeltin; Tümünü temizle görüntüyü ilk haline döndürür.',
+                'Bölgeyi × ile kaldırın veya Geri Al düğmesi, Ctrl+Z ya da Mac\'te Command+Z ile geri alın. Tümünü temizle, dokunulmamış önizlemeyi geri getirir.',
                 'Çıktı biçimi olarak PNG veya JPEG seçin ve indir düğmesine basarak sansürü piksellere işlenmiş dosyayı kaydedin.',
             ],
             'faq' => [
-                ['q' => 'Fotoğrafım sunucunuza yükleniyor mu?', 'a' => 'Hayır. Dosya FileReader ile okunur, canvas üzerinde işlenir ve sonuç aynı sayfadan indirilir. Görüntüyü taşıyan hiçbir istek gönderilmez, bu yüzden araç ağ bağlantısı olmadan da çalışır.'],
-                ['q' => 'Piksellenmiş alan geri alınabilir mi?', 'a' => 'Dışa aktarılan dosyadan alınamaz; orijinal veri atılır ve dosyanın içine kopyası gömülmez. Ancak geri alınamaz olması tahmin edilemez olması demek değildir: küçük bloklar ve kart numarası ya da plaka gibi öngörülebilir içerikte saldırgan adayları üretip bloklarla eşleştirebilir. Hassas veriler için büyük blok boyutu veya düz siyahı tercih edin.'],
+                ['q' => 'Fotoğrafım sunucunuza yükleniyor mu?', 'a' => 'Hayır. Araç seçilen dosyayı FileReader ile okur, tuvalde çizer ve indirmeyi yerel olarak oluşturur. Seçilen fotoğraf karşıya yüklenmez.'],
+                ['q' => 'Piksellenmiş alan geri alınabilir mi?', 'a' => 'Dışa aktarılan dosyada özgün görüntü katmanı değil, çizilmiş pikseller bulunur. Pikselleştirme ve bulanıklaştırma şekil ya da bağlamı tanınabilir bırakabilir. Hassas bilgiler için alanın tamamını düz siyahla kapatın ve paylaşmadan önce çıkan dosyayı kontrol edin.'],
                 ['q' => 'Çizdikten sonra bir bölgeyi neden taşıyamıyor veya yeniden boyutlandıramıyorum?', 'a' => 'Bölgeler düzenlenebilir değildir; yalnızca silinebilir ya da geri alınıp yeniden çizilebilir. Ayrıca 40 bölgelik kesin bir sınır vardır ve yaklaşık 24 megapiksel üzerindeki görüntüler bellek dolmasın diye işlemden önce küçültülür; bu durumda yeni boyutlar görüntünün altında gösterilir.'],
-                ['q' => 'PNG mi yoksa JPEG mi seçmeliyim?', 'a' => 'PNG kayıpsızdır ve saydamlığı korur. JPEG daha küçüktür ama saydam arka planı beyaza çevirir ve yüzde 92 kalitede yeniden kodlar. Her iki durumda da görüntü canvas üzerinden yeniden oluşturulduğu için EXIF ve GPS konumu gibi orijinal meta veriler çıktı dosyasına taşınmaz.'],
+                ['q' => 'PNG mi yoksa JPEG mi seçmeliyim?', 'a' => 'Kayıpsız ve saydam çıktı için PNG kullanın. JPEG saydam alanları beyazla doldurup tarayıcıdan 92% kalite ister. Araç özgün dosya meta verisini kopyalamadan görseli tuval piksellerinden yeniden oluşturur; hassas içeriği paylaşmadan önce indirilen kopyayı kontrol edin.'],
             ],
         ],
     ],
