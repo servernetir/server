@@ -95,6 +95,24 @@ foreach ($report as $locale => $groups) {
             expectSame(true, str_contains($madar[$key], $token), "$locale/madar.$key must preserve $token");
         }
     }
+    $dns = loadDictionary($root.'/'.$locale.'/dns.php');
+    foreach ([
+        'check.dnssec_block_body' => ['DS', 'DNSSEC'],
+        'zone.ns_wait' => ['48'],
+        'err.name_invalid' => ['63'],
+        'err.a_invalid' => ['IPv4', '185.10.20.30'],
+        'err.srv_name' => ['_service._tcp', '_service._udp'],
+        'err.caa_flags' => ['0', '128'],
+        'err.caa_tag' => ['issue', 'issuewild', 'iodef'],
+        'err.srv_port' => ['0', '65535'],
+        'import.origin_outside_zone' => ['$ORIGIN'],
+        'import.file_hint' => ['Export zone', 'BIND file'],
+        'ux.drop_hint' => ['.zone', '.txt', '.db'],
+    ] as $key => $contractTokens) {
+        foreach ($contractTokens as $token) {
+            expectSame(true, str_contains($dns[$key], $token), "$locale/dns.$key must preserve $token");
+        }
+    }
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
