@@ -112,23 +112,20 @@ for (const key of [
     }
 }
 const guideCatalog = parseDictionary(readFileSync(new URL('../resources/content/webtools-seo.php', import.meta.url), 'utf8'));
-for (const slug of [
-    'json-formatter', 'base64', 'url-encoder', 'css-formatter',
-    'jwt-decoder', 'case-converter', 'text-counter', 'slug-generator', 'lorem-ipsum',
-    'meta-tag-generator', 'robots-generator', 'htaccess-redirect', 'utm-builder', 'html-entities',
-    'color-converter', 'gradient-generator', 'box-shadow', 'jalali-converter', 'timestamp-converter',
-    'password-generator', 'hash-generator', 'uuid-generator', 'byte-converter',
-    'barcode-generator', 'border-radius-generator', 'clip-path-generator', 'color-shades', 'css-loader',
-    'image-cropper', 'image-color-picker',
-    'css-minifier', 'css-triangle', 'cubic-bezier', 'html-formatter',
-    'html-minifier', 'whitespace-remover', 'json-tree',
-    'image-compressor', 'image-filters', 'image-palette', 'image-to-base64',
-]) {
-    assert(guideTargets.every(locale => guideCatalog.get(slug)?.has(locale)), 'Missing staged guide: ' + slug);
-}
+const categories = parseDictionary(readFileSync(new URL('../config/webtools.php', import.meta.url), 'utf8')).get('categories');
+const registeredTools = [...categories.values()].flatMap(category => [...category.get('tools').keys()]).sort();
+assert.deepEqual([...guideCatalog.keys()].sort(), registeredTools, 'Every registered tool must have exactly one guide');
 for (const [slug, translations] of guideCatalog) {
-    if (!guideTargets.some(locale => translations.has(locale))) continue;
     const original = flatten(translations.get('en'));
+    assert.equal(typeof original.get('intro'), 'string', 'Guide introduction: ' + slug);
+    assert([...original.keys()].some(key => key.startsWith('steps.')), 'Guide steps: ' + slug);
+    assert([...original.keys()].some(key => key.startsWith('faq.')), 'Guide FAQ: ' + slug);
+    for (const locale of ['fa', 'tr']) {
+        assert(translations.has(locale), 'Missing base guide: ' + slug + ' / ' + locale);
+        const baseCopy = flatten(translations.get(locale));
+        assert.deepEqual([...baseCopy.keys()].sort(), [...original.keys()].sort(), 'Base guide shape: ' + slug + ' / ' + locale);
+        assert([...baseCopy.values()].every(value => typeof value === 'string' && value.trim()), 'Empty base guide text: ' + slug + ' / ' + locale);
+    }
     for (const locale of guideTargets) {
         assert(translations.has(locale), 'Incomplete localized guide: ' + slug + ' / ' + locale);
         const localized = flatten(translations.get(locale));
