@@ -22,6 +22,7 @@ class ServerRecoveryTest extends TestCase
     private const MARKER = 'ServerNet daily disk recovery v1';
     private const TASK = 'UPID:testnode:00000001:00000001:00000001:qmrollback:999:test@pam:';
     private array $calls = [];
+    private bool $finished = false;
 
     protected function setUp(): void
     {
@@ -46,7 +47,8 @@ class ServerRecoveryTest extends TestCase
 
     private function provider(string $state = 'stopped', bool $timeout = false, bool $finished = false): void
     {
-        Http::fake(function ($request) use ($state, $timeout, $finished) {
+        $this->finished = $finished;
+        Http::fake(function ($request) use ($state, $timeout) {
             $path = parse_url($request->url(), PHP_URL_PATH);
             $this->calls[] = [$request->method(), $path];
             if (str_ends_with($path, '/cluster/resources')) {
@@ -68,7 +70,7 @@ class ServerRecoveryTest extends TestCase
                 return Http::response(['data' => self::TASK]);
             }
             if (str_contains($path, '/tasks/')) {
-                return Http::response(['data' => ['status' => $finished ? 'stopped' : 'running', 'exitstatus' => 'OK']]);
+                return Http::response(['data' => ['status' => $this->finished ? 'stopped' : 'running', 'exitstatus' => 'OK']]);
             }
             throw new \LogicException('Unexpected fixture path '.$path);
         });

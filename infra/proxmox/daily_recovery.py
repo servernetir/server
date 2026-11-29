@@ -13,6 +13,10 @@ PREFIX = re.compile(r"sn_daily_\d{8}_\d{6}\Z")
 MARKER = "ServerNet daily disk recovery v1"
 
 
+def complete(config):
+    return bool(re.search(r"^description: " + re.escape(MARKER) + r"$", config, re.M)) and not re.search(r"^snapstate:", config, re.M)
+
+
 def run(*args):
     return subprocess.check_output(args, text=True, timeout=600)
 
@@ -61,19 +65,19 @@ def execute(vmid, storage, min_free_gib, now=None, command=run):
     today = [name for name in old if name.startswith("sn_daily_" + day + "_")]
     if today:
         checked = command("qm", "config", str(vmid), "--snapshot", today[-1])
-        if re.search(r"^snapstate:", checked, re.M) or MARKER not in checked:
+        if not complete(checked):
             raise RuntimeError("existing_point_not_completed")
     else:
         name = clock.strftime("sn_daily_%Y%m%d_%H%M%S")
         command("qm", "snapshot", str(vmid), name, "--vmstate", "0", "--description", MARKER)
         checked = command("qm", "config", str(vmid), "--snapshot", name)
-        if re.search(r"^snapstate:", checked, re.M) or MARKER not in checked:
+        if not complete(checked):
             raise RuntimeError("snapshot_not_completed")
         old.append(name)
     # Never prune before a new point is confirmed. Never delete manual snapshots.
     for name in retention(old):
         config = command("qm", "config", str(vmid), "--snapshot", name)
-        if MARKER in config and not re.search(r"^snapstate:", config, re.M):
+        if complete(config):
             command("qm", "delsnapshot", str(vmid), name)
     return {"ok": True, "day_utc": day, "retained": min(7, len(set(n[9:17] for n in old)))}
 

@@ -94,7 +94,9 @@ class ServerRecovery
                 'point_time' => $point['time'], 'requested_at' => now()->toIso8601String()];
             DB::transaction(function () use ($s, $expected, $op) {
                 $row = Service::whereKey($s->id)->lockForUpdate()->firstOrFail();
+                $instance = $this->context($row);
                 abort_unless((int) $row->customer_id === $expected[0] && $row->status === 'active'
+                    && $instance && $this->identity($row, $instance) === $expected
                     && ! self::pending($row), 409);
                 $this->save($row, $op);
             });
