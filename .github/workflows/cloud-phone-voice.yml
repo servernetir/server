@@ -64,12 +64,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Render actual solution Blade in fa en tr and check app download and schemas
+      - name: Render actual solution Blade in seven synthetic locales and check app download and schemas
         working-directory: website
         run: |
           set -euo pipefail
           npm ci --prefix tests/js --ignore-scripts
-          for locale in fa en tr; do
+          for locale in fa en tr ru az fr ar; do
             php tests/Fixtures/CloudPhoneVoicePreview.php "$locale" /tmp/cloud-phone-voice-fixtures
           done
           CLOUD_PHONE_VOICE_FIXTURES=/tmp/cloud-phone-voice-fixtures node --test tests/js/cloud-phone-voice.test.cjs

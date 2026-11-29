@@ -4,7 +4,7 @@
 $root = dirname(__DIR__, 2);
 $locale = $argv[1] ?? 'fa';
 $output = $argv[2] ?? sys_get_temp_dir().'/servernet-cloud-phone-voice-preview';
-if (! in_array($locale, ['fa', 'en', 'tr'], true)) throw new InvalidArgumentException('Unsupported fixture locale');
+if (! in_array($locale, ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'], true)) throw new InvalidArgumentException('Unsupported fixture locale');
 if (! is_dir($output)) mkdir($output, 0700, true);
 $dict = require "$root/lang/$locale/ui.php";
 $fixtureConfig = ['solutions' => require "$root/config/solutions.php"];
@@ -16,7 +16,7 @@ function __($key, array $replace = []) {
     return $value;
 }
 function app($abstract = null, array $parameters = []) { global $fixtureApp; return $abstract ? $fixtureApp->make($abstract, $parameters) : $fixtureApp; }
-function lc(array $values) { global $locale; return $values[$locale] ?? $values['fa'] ?? []; }
+function lc(array $values) { global $locale; return $values[$locale] ?? $values['en'] ?? $values['fa'] ?? null; }
 function config($key = null, $default = null) {
     global $fixtureConfig;
     $value = $fixtureConfig;
@@ -56,7 +56,7 @@ foreach (['layouts', 'partials', 'compiled'] as $directory) {
     if (! is_dir($privateViews.'/'.$directory)) mkdir($privateViews.'/'.$directory, 0700, true);
 }
 // Navigation and the database-backed related-blog panel are outside this isolated presentation test.
-file_put_contents($privateViews.'/layouts/site.blade.php', '<!doctype html><html lang="{{ app()->getLocale() }}" dir="{{ $isFa ? \'rtl\' : \'ltr\' }}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield(\'title\')</title><meta name="description" content="@yield(\'description\')">@stack(\'head\')</head><body><main id="main">@yield(\'content\')</main>@stack(\'scripts\')</body></html>');
+file_put_contents($privateViews.'/layouts/site.blade.php', '<!doctype html><html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? \'rtl\' : \'ltr\' }}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield(\'title\')</title><meta name="description" content="@yield(\'description\')">@stack(\'head\')</head><body><main id="main">@yield(\'content\')</main>@stack(\'scripts\')</body></html>');
 file_put_contents($privateViews.'/partials/product-guides.blade.php', '<!-- Synthetic related-articles boundary: no database access. -->');
 $compiler = new Illuminate\View\Compilers\BladeCompiler($filesystem, $privateViews.'/compiled');
 $engines = new Illuminate\View\Engines\EngineResolver;
@@ -65,7 +65,7 @@ $finder = new Illuminate\View\FileViewFinder($filesystem, [$privateViews, $root.
 $views = new Illuminate\View\Factory($engines, $finder, new Illuminate\Events\Dispatcher($fixtureApp));
 $views->setContainer($fixtureApp);
 $fixtureApp->instance('view', $views);
-$views->share(['isFa' => $locale === 'fa', 'lang' => $locale]);
+$views->share(['isFa' => $locale === 'fa', 'isRtl' => in_array($locale, ['fa', 'ar'], true), 'lang' => $locale]);
 
 foreach (['cloud-phone', 'managed'] as $slug) {
     $html = $views->make('pages.solution', ['slug' => $slug, 'sol' => $fixtureConfig['solutions'][$slug], 'release' => null])->render();
