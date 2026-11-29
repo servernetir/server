@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { batches, committedIrt, flatten, isPublicKey, lockedValue, makePlan, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
+import { batches, committedIrt, flatten, isPublicKey, lockedValue, makePlan, makeStudioBatch, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, reviewStudioBatch, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
 
 const source = parseDictionary(`<?php
 return [
@@ -25,11 +25,23 @@ assert(lockedValue('list.0.id', 'sample'));
 assert(!lockedValue('heading', 'NEW'));
 assert(!lockedValue('endpoint', 'Endpoint'));
 assert(!lockedValue('unit_gb', 'GB'));
+assert(lockedValue('gpu_request_deadline_timezone', 'UTC'));
+assert.equal(validateValue('gpu_request_deadline_timezone', 'UTC', 'UTC', 'ar'), null);
+assert.equal(validateValue('gpu_request_deadline_timezone', 'UTC', 'GMT', 'fr'), 'locked contract value');
+for (const value of ['IBAN', 'ZarinPal', 'Bale']) {
+    assert(lockedValue('payment_label', value));
+    assert.equal(validateValue('payment_label', value, value, 'ar'), null);
+    assert.equal(validateValue('payment_label', value, 'Changed', 'fr'), 'locked contract value');
+}
 assert.equal(validateValue('title', 'A plan for :name: 24 hours', 'Тариф для :name: 24 часа', 'ru'), null);
 assert.equal(validateValue('title', 'A plan for :name: 24 hours', 'Тариф для :name: 25 часов', 'ru'), 'numeric facts');
 assert.equal(validateValue('title', 'Hello :name', 'Bonjour', 'fr'), 'placeholder');
 assert.equal(validateValue('title', '<b>Safe</b>', '<strong>Bon</strong>', 'fr'), 'markup');
 assert.equal(validateValue('title', 'Visit https://example.test/', 'Visitez https://example.com/', 'fr'), 'URL or address');
+assert.equal(validateValue('label', 'Domain registration data: owner', 'Données de domaine : propriétaire', 'fr'), null);
+assert.equal(validateValue('label', 'Hello', 'Bonjour data:text/plain,texte', 'fr'), 'unexpected executable syntax');
+assert.equal(validateValue('label', 'Hello', 'Bonjour data: text/plain,texte', 'fr'), 'unexpected executable syntax');
+assert.equal(validateValue('label', 'Hello 64', 'Bonjour data:;base64,WA==', 'fr'), 'unexpected executable syntax');
 assert.equal(validateValue('title', 'Purchase now', 'Purchase now', 'ar'), 'unchanged text (review required)');
 assert.equal(validateValue('list.0.id', 'sample', 'changed', 'az'), 'locked contract value');
 assert.equal(validateValue('title', 'Hello', 'مرحبًا', 'ar'), null);
@@ -49,5 +61,23 @@ assert.equal(flatten(parseDictionary('<?php return ' + serializeDictionary(sourc
 assert.equal(committedIrt(state), 17);
 assert.equal(requestHoldIrt({ input_irt: 1000, output_irt: 2000 }, 1000, 1000), 14);
 assert.equal(batches([{ key: 'a', source: 'hello' }, { key: 'b', source: 'world' }], 100, 1).length, 2);
+
+const studioSource = parseDictionary("<?php return ['title' => 'Buy for :price', 'notice' => 'Ready in 24 hours', 'hidden' => 'Admin only'];");
+const studioGroups = new Map([['sample', { source: studioSource, flat: flatten(studioSource), sha: 'studio-test', targets: new Map([['ru', new Map()], ['az', new Map()], ['fr', new Map()], ['ar', new Map()]]) }]]);
+const studioRefs = new Map([['sample', new Map([['title', { key: 'title', prefix: false }], ['notice', { key: 'notice', prefix: false }]])]]);
+const studioPlan = makePlan(studioGroups, studioRefs);
+const studioBatch = makeStudioBatch(studioPlan.plan, 'sample', ['ru', 'az', 'fr', 'ar'], 2, 900);
+assert.deepEqual(studioBatch.rows.map(row => row.key), ['title', 'notice']);
+assert(!studioBatch.prompt.includes('Admin only'));
+assert(studioBatch.prompt.includes('Azerbaijani Latin orthography'));
+const studioResponse = JSON.stringify({ translations: [[1, 'Купить за :price', ':price qiymətinə alın', 'Acheter pour :price', 'اشترِ مقابل :price'], [2, 'Готово через 24 часа', '24 saata hazırdır', 'Prêt dans 25 heures', 'جاهز خلال 24 ساعة']] });
+const studioReview = reviewStudioBatch(studioGroups, studioPlan.eligible, studioBatch, '```json\n' + studioResponse + '\n```');
+assert.deepEqual(studioReview.accepted, { ru: 2, az: 2, fr: 1, ar: 2 });
+assert.deepEqual(studioReview.rejected, [{ locale: 'fr', key: 'notice', reason: 'numeric facts' }]);
+assert.equal(studioReview.files.length, 4);
+assert.throws(() => reviewStudioBatch(studioGroups, studioPlan.eligible, studioBatch, '{"translations":[]}'));
+assert.throws(() => reviewStudioBatch(studioGroups, studioPlan.eligible, { ...studioBatch, group: 'tampered' }, studioResponse));
+studioGroups.get('sample').targets.get('az').set('title', 'Already reviewed');
+assert.throws(() => reviewStudioBatch(studioGroups, studioPlan.eligible, studioBatch, studioResponse));
 
 console.log('Offline translation gateway checks passed; no credentials, network calls, or site changes.');

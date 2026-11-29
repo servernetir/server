@@ -11,9 +11,16 @@ const root = path.resolve(__dirname, '../..');
 const clientScript = fs.readFileSync(path.join(root, 'public/assets/js/browser-push.js'), 'utf8');
 const workerScript = fs.readFileSync(path.join(root, 'public/servernet-push-sw.js'), 'utf8');
 
-const settle = async () => {
-    for (let i = 0; i < 12; i++) await new Promise(resolve => setImmediate(resolve));
-};
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function waitForState(fixture, expected) {
+    // The endpoint digest can finish after any number of event-loop turns.
+    const deadline = performance.now() + 2000;
+    while (fixture.current() !== expected && performance.now() < deadline) {
+        await delay(5);
+    }
+    assert.equal(fixture.current(), expected, 'browser push UI did not reach the expected state');
+}
 
 function element(dataset = {}) {
     const listeners = {};
@@ -84,7 +91,11 @@ function client(options = {}) {
         },
         navigator: {serviceWorker, userAgent: options.ios ? 'iPhone' : 'Chromium', platform: 'Linux'},
         Notification: notification, location,
-        crypto: webcrypto, TextEncoder, URL, Uint8Array, atob, setTimeout, clearTimeout,
+        crypto: options.delayDigest ? {subtle: {digest: async (...args) => {
+            await delay(25);
+            return webcrypto.subtle.digest(...args);
+        }}} : webcrypto,
+        TextEncoder, URL, Uint8Array, atob, setTimeout, clearTimeout,
         document: {querySelectorAll: () => [card]},
         fetch: async (url, args) => {
             const parsed = new URL(url);
@@ -101,13 +112,13 @@ function client(options = {}) {
 
 test('offer prepares a worker without permission, then subscribes immediately inside the click', async () => {
     const c = client();
-    await settle();
+    await waitForState(c, 'inactive');
     assert.equal(c.card.hidden, false);
     assert.equal(c.current(), 'inactive');
     assert.equal(c.calls.some(x => x.type === 'subscribe'), false);
     c.elements.enable.click();
     assert.equal(c.calls.filter(x => x.type === 'subscribe').length, 1, 'gesture invokes subscribe without awaiting a request');
-    await settle();
+    await waitForState(c, 'active');
     const post = c.calls.find(x => x.method === 'POST');
     assert.equal(post.body.consent, true);
     assert.equal(post.body.category, 'ticket_reply');
@@ -118,13 +129,17 @@ test('offer prepares a worker without permission, then subscribes immediately in
 
 test('snooze, denied permission and existing active device do not repeatedly prompt', async () => {
     const c = client();
-    await settle();
+    await waitForState(c, 'inactive');
     c.elements.later.click();
     assert.equal(c.card.hidden, true);
     assert.ok(Number(c.map.get('servernet.browser-push.defer-until')) > Date.now());
-    for (const options of [{deferred: true}, {permission: 'denied'}, {active: true, permission: 'granted', local: true}]) {
+    const deferred = client({deferred: true});
+    assert.equal(deferred.card.hidden, true);
+    assert.equal(deferred.calls.length, 0);
+    for (const [options, state] of [[{permission: 'denied'}, 'blocked'],
+        [{active: true, permission: 'granted', local: true}, 'active']]) {
         const hidden = client(options);
-        await settle();
+        await waitForState(hidden, state);
         assert.equal(hidden.card.hidden, true);
         assert.equal(hidden.calls.some(x => x.type === 'subscribe'), false);
     }
@@ -132,7 +147,7 @@ test('snooze, denied permission and existing active device do not repeatedly pro
 
 test('iOS tab shows install guidance, not an automatic subscription', async () => {
     const c = client({ios: true});
-    await settle();
+    await waitForState(c, 'ios');
     assert.equal(c.card.hidden, false);
     assert.equal(c.current(), 'ios');
     assert.equal(c.elements.enable.hidden, true);
@@ -141,17 +156,17 @@ test('iOS tab shows install guidance, not an automatic subscription', async () =
 
 test('does not replace an unrelated service worker and all-device opt-out requires confirmation', async () => {
     const conflict = client({mode: 'settings', conflict: true});
-    await settle();
+    await waitForState(conflict, 'error');
     assert.equal(conflict.current(), 'error');
     assert.equal(conflict.calls.some(x => x.type === 'register'), false);
-    const settings = client({mode: 'settings', active: true, local: true, permission: 'granted', confirm: false});
-    await settle();
+    const settings = client({mode: 'settings', active: true, local: true, permission: 'granted',
+        confirm: false, delayDigest: true});
+    await waitForState(settings, 'active');
     assert.equal(settings.current(), 'active');
     settings.elements['disable-all'].click();
-    await settle();
     assert.equal(settings.calls.some(x => x.method === 'DELETE'), false);
     settings.elements.disable.click();
-    await settle();
+    await waitForState(settings, 'inactive');
     assert.equal(settings.calls.find(x => x.method === 'DELETE').path, '/account/browser-push/device');
     assert.equal(settings.calls.some(x => x.type === 'unsubscribe'), true);
     assert.equal(settings.current(), 'inactive');

@@ -1,0 +1,937 @@
+{
+  "schema": "servernet-localization-source-scope-review/v1",
+  "deployment_authorized": false,
+  "recorded_on": "2026-11-29",
+  "purpose": "Source-only candidate inventory. Not a release manifest, enrollment, approval, installation command or activation plan.",
+  "prior_enrolled_scopes": [
+    "localization-ru-az-stage-20261129",
+    "localization-fr-ar-stage-20261129"
+  ],
+  "prior_enrolled_files": 59,
+  "prior_installation_verified": false,
+  "source_snapshot": "Exact file content hashes. Pin a reviewed develop commit containing those bytes after CI; no candidate is enrolled by this document.",
+  "live_preimages_observed": 0,
+  "requires_fresh_read_only_preflight": true,
+  "requires_independent_scope_review": true,
+  "requires_owner_signed_prepare_and_apply": true,
+  "requires_separate_route_activation_and_http_acceptance": true,
+  "candidate_file_count": 141,
+  "maximum_files_per_candidate": 32,
+  "candidates": [
+    {
+      "candidate_id": "localization-ru-az-followup-1",
+      "locales": [
+        "ru",
+        "az"
+      ],
+      "file_count": 32,
+      "files": [
+        {
+          "source": "website/lang/ru/activity.php",
+          "destination": "servernet_app/lang/ru/activity.php",
+          "candidate_sha256": "ece22ebcd1d3f33fad5a777ed0ea8d7f0cfac143cc35d4c0c0c802bc166052d8",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/ai.php",
+          "destination": "servernet_app/lang/ru/ai.php",
+          "candidate_sha256": "bae837d4d3422530b87e377dcf018f788556f5e42ce3d270a1298f73ecd4c23f",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/ai_experience.php",
+          "destination": "servernet_app/lang/ru/ai_experience.php",
+          "candidate_sha256": "4bc9b8341c294a744c2abead82927ae97bcc8513bf78293fc2d0e3b06fe575ab",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/ai_model.php",
+          "destination": "servernet_app/lang/ru/ai_model.php",
+          "candidate_sha256": "ba0b3b6f84cfd91ff8cca6220df8eef23d710fc4fd2e2c392c1bbae3453501fb",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/atlas.php",
+          "destination": "servernet_app/lang/ru/atlas.php",
+          "candidate_sha256": "3aa589bdb1aee01eb769873023154ffb7358f1d888ed7d1911b4bf9d93e23a0a",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/birthday.php",
+          "destination": "servernet_app/lang/ru/birthday.php",
+          "candidate_sha256": "c1c2a3038fc84fb2039e7c0bedd26429a11f96ab514f64e09af1765f4fdada6b",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/chat.php",
+          "destination": "servernet_app/lang/ru/chat.php",
+          "candidate_sha256": "5df1920a27f4865f6055e4f5097f440021e2fccdfa12db09669cf30b4167b2fb",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/conversion.php",
+          "destination": "servernet_app/lang/ru/conversion.php",
+          "candidate_sha256": "df2bc364f009d754bc06acbdc41789f5886d99ec953f2aeca31f92423852a0ae",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/country-seo.php",
+          "destination": "servernet_app/lang/ru/country-seo.php",
+          "candidate_sha256": "8f06fdfb8c3f57142cfa522be3efd0c1223445b59fc6b601f464cd86475516d0",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/customer-api.php",
+          "destination": "servernet_app/lang/ru/customer-api.php",
+          "candidate_sha256": "daa5a47db83baf17f7ee2f174179973a7c1bde76ab2a11c6c820ffb53db20bcb",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/dns.php",
+          "destination": "servernet_app/lang/ru/dns.php",
+          "candidate_sha256": "3ddcecc7d93934314735208153903a5777a54f3eaa4ee8affbd131dd3a15745a",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/email-campaigns.php",
+          "destination": "servernet_app/lang/ru/email-campaigns.php",
+          "candidate_sha256": "f3a7c8e6427c7db43524909c1af0575ea1ab3b388e769d580a1ffd31351ad471",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/email-marketing.php",
+          "destination": "servernet_app/lang/ru/email-marketing.php",
+          "candidate_sha256": "e82492e3a518bdd9d11dd0f5f9b8dfd64f2db9f415007af942c012a51ce6ac7c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/equipment.php",
+          "destination": "servernet_app/lang/ru/equipment.php",
+          "candidate_sha256": "edcab09defc0034c8f71f2d28596c68f05f872a84a513850a0ab78b261d7462f",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/hourly.php",
+          "destination": "servernet_app/lang/ru/hourly.php",
+          "candidate_sha256": "77761e3cf65a73b9c559c1c98165a26e6959a65e3ed63162cd6971b9331c7616",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/identity.php",
+          "destination": "servernet_app/lang/ru/identity.php",
+          "candidate_sha256": "1575def717cac63c8e7158c7d6cbf32693e6b515f648f21a482fd067e2350ebc",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/activity.php",
+          "destination": "servernet_app/lang/az/activity.php",
+          "candidate_sha256": "83b23ed5df6899ec826a7e90bd79742b172acef169f23a45645965850ae63dde",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/ai.php",
+          "destination": "servernet_app/lang/az/ai.php",
+          "candidate_sha256": "f8fc9d5845e9351712b46c73dd4e93f329d9a85e2485a1a22755c84851933984",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/ai_experience.php",
+          "destination": "servernet_app/lang/az/ai_experience.php",
+          "candidate_sha256": "a90b00bf8d1afbed3cea433d625d0ae71204daf62d360ab085aeb789199ef6c4",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/ai_model.php",
+          "destination": "servernet_app/lang/az/ai_model.php",
+          "candidate_sha256": "618157415813833ad91e462595d6145d63024e3ed5310721b9db16506227b344",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/atlas.php",
+          "destination": "servernet_app/lang/az/atlas.php",
+          "candidate_sha256": "408763481d0f14a9a2f0ca81e3ae94ea53291d0f5f924e1b6552ff04f9d632b0",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/birthday.php",
+          "destination": "servernet_app/lang/az/birthday.php",
+          "candidate_sha256": "57844003d275ce5a847abade204da421984818e72529e49b8f27af010ef160f7",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/chat.php",
+          "destination": "servernet_app/lang/az/chat.php",
+          "candidate_sha256": "60abf9bbcdc1b0332a83ba6c068bb30e6df0f89f671b6029d8a313855c134d56",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/conversion.php",
+          "destination": "servernet_app/lang/az/conversion.php",
+          "candidate_sha256": "040b4207ca2a8b445e1f09c477ae81fac4b335c808dbafe9e66505c1c32e2d3b",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/country-seo.php",
+          "destination": "servernet_app/lang/az/country-seo.php",
+          "candidate_sha256": "fc598f2429b20f9935e6118995020c026c1a63d3f52b5430e8bc180064340f57",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/customer-api.php",
+          "destination": "servernet_app/lang/az/customer-api.php",
+          "candidate_sha256": "449a3bfffa68f2048331b311a6d3f3498dec102af73ef9502c2cc2dbae88e198",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/dns.php",
+          "destination": "servernet_app/lang/az/dns.php",
+          "candidate_sha256": "ae9cae49a039e5c26fe550352a137779d95b70f2196d081b70ecf4a3b5eb78ee",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/email-campaigns.php",
+          "destination": "servernet_app/lang/az/email-campaigns.php",
+          "candidate_sha256": "72abbae8020517328fe4e7a7da08c1776cae38d634b8370d992c74265e787ea9",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/email-marketing.php",
+          "destination": "servernet_app/lang/az/email-marketing.php",
+          "candidate_sha256": "de038ba338c5c70dfb5024ad38e5f6858c238222df4e655058753f528bf46b05",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/equipment.php",
+          "destination": "servernet_app/lang/az/equipment.php",
+          "candidate_sha256": "981730b4bcf1c3862b7675421b977295e6c2ab85fa12cecac567b602db23dc47",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/hourly.php",
+          "destination": "servernet_app/lang/az/hourly.php",
+          "candidate_sha256": "a5c8b27cc5a86b2430407de60ced6be1532d425757ef35d47455b6a748329d14",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/identity.php",
+          "destination": "servernet_app/lang/az/identity.php",
+          "candidate_sha256": "78556a53185e69afd3803969914442a0921e227f5b9fc626678dd208769a50f6",
+          "live_preimage": "not_observed"
+        }
+      ]
+    },
+    {
+      "candidate_id": "localization-ru-az-followup-2",
+      "locales": [
+        "ru",
+        "az"
+      ],
+      "file_count": 32,
+      "files": [
+        {
+          "source": "website/lang/ru/identity_product.php",
+          "destination": "servernet_app/lang/ru/identity_product.php",
+          "candidate_sha256": "347e2d3697a7943e29cfad66e0b9594625a78e08c928b2405b9df60561a4e143",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/invoices.php",
+          "destination": "servernet_app/lang/ru/invoices.php",
+          "candidate_sha256": "661dc19901571b40ed6086ac4a24c2ede36e4372d42f24570544b9ec0123ae96",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/madar.php",
+          "destination": "servernet_app/lang/ru/madar.php",
+          "candidate_sha256": "20a1d203f1bf4b011eccbd6e72eb90bb7a7a0c684c30eb35c1212d89c2e63584",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/marketing.php",
+          "destination": "servernet_app/lang/ru/marketing.php",
+          "candidate_sha256": "b84fa946333069e91d1f2c457dce1b3138c28f3dbf91ab497c0ac4169abf2b1f",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/panel.php",
+          "destination": "servernet_app/lang/ru/panel.php",
+          "candidate_sha256": "acdd6dd276c985644c1a6c0c77cfe8f437cdf4c37d90e396eff55b28b0cec30b",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/part_finder.php",
+          "destination": "servernet_app/lang/ru/part_finder.php",
+          "candidate_sha256": "9e8744def83c155b47db62d995b7d19879df040f4208e43c87b4909a31d4653d",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/payment-security.php",
+          "destination": "servernet_app/lang/ru/payment-security.php",
+          "candidate_sha256": "96665d54f214ff2ccb17d9032615596f341fb0259fc67e9d890eba502df89e9c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/refund.php",
+          "destination": "servernet_app/lang/ru/refund.php",
+          "candidate_sha256": "7906150aecbcdc24d2e21f0c2814422e51d3fa2ed651ad2d86029ed1ee06b39a",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/renewal.php",
+          "destination": "servernet_app/lang/ru/renewal.php",
+          "candidate_sha256": "854e715949d9713d27799958c47b74245a0f674e8e5a5b27280b670cc175eeec",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/search-growth.php",
+          "destination": "servernet_app/lang/ru/search-growth.php",
+          "candidate_sha256": "e76bed650e1efdfffbf94a2b028a19b3262c4419d3227d60b0c8142d997c9caa",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/shop_seo.php",
+          "destination": "servernet_app/lang/ru/shop_seo.php",
+          "candidate_sha256": "ee044fede8b302b6929e3488f8d32eb19e11a0bd9bb244fa48601828d099e044",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/storage.php",
+          "destination": "servernet_app/lang/ru/storage.php",
+          "candidate_sha256": "0361d3c2199861267d846a5b96ab2ba0366cdf0a7549e3f5b43658b35b7149d5",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/studio.php",
+          "destination": "servernet_app/lang/ru/studio.php",
+          "candidate_sha256": "58768cfbebf2e5f262903f29822a5b7fb10a3c0abcb637d14dac6a4287581ca3",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/studio_download.php",
+          "destination": "servernet_app/lang/ru/studio_download.php",
+          "candidate_sha256": "31882a60738ab3390abd83ea84733ee94be9f9321998f5491ca0b6c5b98b7654",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/studio_home.php",
+          "destination": "servernet_app/lang/ru/studio_home.php",
+          "candidate_sha256": "b2d3ec3d0a0549981691018bfd88ee9755732a18b5a8fec87c96a8684d2ce6e8",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/tool-next-step.php",
+          "destination": "servernet_app/lang/ru/tool-next-step.php",
+          "candidate_sha256": "de049af5aa33d933008cc517b030cd099422bba9b87b6a0c90a81191b8143261",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/identity_product.php",
+          "destination": "servernet_app/lang/az/identity_product.php",
+          "candidate_sha256": "962f512bcde3227b1fad483008c01a84bb126e2e754e7caf8b496defa6a46330",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/invoices.php",
+          "destination": "servernet_app/lang/az/invoices.php",
+          "candidate_sha256": "9f504c9c682c3271c68c9f917f3696cc8992065e8746c07164626a7b3f1210a4",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/madar.php",
+          "destination": "servernet_app/lang/az/madar.php",
+          "candidate_sha256": "b0435f8f5575b6db30ca10805672d0ac4d330d43ed882c8fdaa404af74555f7e",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/marketing.php",
+          "destination": "servernet_app/lang/az/marketing.php",
+          "candidate_sha256": "48547bfdee93e134ecfb588875381f28a75dde8ddb33d424aadd6aa028e7f86c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/panel.php",
+          "destination": "servernet_app/lang/az/panel.php",
+          "candidate_sha256": "11fb7f80d350ccf095000824827e24a1914918a26bfed64e33a28ff3a61372a5",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/part_finder.php",
+          "destination": "servernet_app/lang/az/part_finder.php",
+          "candidate_sha256": "0f6f08700ed6655da239585b47175c648d9d4c41133f42a03e7e9c7db10b768c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/payment-security.php",
+          "destination": "servernet_app/lang/az/payment-security.php",
+          "candidate_sha256": "3a2dc81aba566477a87fc27cd3868ea9ae675117fe9fd1d22fdba2e0a2fad847",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/refund.php",
+          "destination": "servernet_app/lang/az/refund.php",
+          "candidate_sha256": "7e27449f238835a8b773ee9d8fdd80c6ce331fc31c009cff61528f6abe18e5a2",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/renewal.php",
+          "destination": "servernet_app/lang/az/renewal.php",
+          "candidate_sha256": "5e339b03624f5741a599683011e9660a2e260e29da79419656dbdad13c2ebe65",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/search-growth.php",
+          "destination": "servernet_app/lang/az/search-growth.php",
+          "candidate_sha256": "8fbac6767f4b5f1648b33b080ca9bc2daf468960e8d1666c72f1ea9b3141a6d2",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/shop_seo.php",
+          "destination": "servernet_app/lang/az/shop_seo.php",
+          "candidate_sha256": "deffe6c497c7cb418dd2a4241a9bbde3d194ca80a8ee5993c756340e175446c6",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/storage.php",
+          "destination": "servernet_app/lang/az/storage.php",
+          "candidate_sha256": "4652c56f1405e2478722bc4231181f958ae756d99f81e77769ad9eeec61fa094",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/studio.php",
+          "destination": "servernet_app/lang/az/studio.php",
+          "candidate_sha256": "18c7da1ad903eedc0ac3e026f76a2fe642af0fa3b5a0292ffe2a3b1de22e4bcc",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/studio_download.php",
+          "destination": "servernet_app/lang/az/studio_download.php",
+          "candidate_sha256": "e070b8c98d936e1bfdbb229c1446d1e782914b0d29fa89fdc365dad923a13771",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/studio_home.php",
+          "destination": "servernet_app/lang/az/studio_home.php",
+          "candidate_sha256": "bd4c0093f1beb7fa61a4c6c52aa0002f4f024b9a434f3c76bbfc64f0944c8d2b",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/tool-next-step.php",
+          "destination": "servernet_app/lang/az/tool-next-step.php",
+          "candidate_sha256": "4a140b15237d23aadb69b5ba320d711401e9174f00c8ce008d37a316ed521590",
+          "live_preimage": "not_observed"
+        }
+      ]
+    },
+    {
+      "candidate_id": "localization-ru-az-followup-3",
+      "locales": [
+        "ru",
+        "az"
+      ],
+      "file_count": 6,
+      "files": [
+        {
+          "source": "website/lang/ru/transactional-email.php",
+          "destination": "servernet_app/lang/ru/transactional-email.php",
+          "candidate_sha256": "354aa81b6c97f77750009d79dc372be329751704ac9db63cd25ff7fc6cc17c00",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/ui.php",
+          "destination": "servernet_app/lang/ru/ui.php",
+          "candidate_sha256": "1027a3614b0a997c3a405b56bbe81862034958c4c8f34553264c73536fc02fc1",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ru/vps-guide.php",
+          "destination": "servernet_app/lang/ru/vps-guide.php",
+          "candidate_sha256": "581def07e95f799c3d71a8ce50e9acfc5e105ca3be459d572aa823a36c74e936",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/transactional-email.php",
+          "destination": "servernet_app/lang/az/transactional-email.php",
+          "candidate_sha256": "c47e970582560a0d4f8388783c22ce1d6554973479c316c901f66836aecb0272",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/ui.php",
+          "destination": "servernet_app/lang/az/ui.php",
+          "candidate_sha256": "81a4013b52464542b327c31338d2daaa27b1e5d4a01c37b9348978a8602f5dba",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/az/vps-guide.php",
+          "destination": "servernet_app/lang/az/vps-guide.php",
+          "candidate_sha256": "b9af8e83c22e60523a10cc30c8ba167460a506fc3bd1a4de0db615d2778b1b14",
+          "live_preimage": "not_observed"
+        }
+      ]
+    },
+    {
+      "candidate_id": "localization-fr-ar-followup-1",
+      "locales": [
+        "fr",
+        "ar"
+      ],
+      "file_count": 32,
+      "files": [
+        {
+          "source": "website/lang/fr/activity.php",
+          "destination": "servernet_app/lang/fr/activity.php",
+          "candidate_sha256": "18b01c65b5ab6aa324981cfd543e1e4453e611accc798c88cd7ceccf43eaf309",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/ai.php",
+          "destination": "servernet_app/lang/fr/ai.php",
+          "candidate_sha256": "d569a4b574591a7902dad48b34917b76c9cb45ccca264d5b12d55b59a72d7d5a",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/ai_experience.php",
+          "destination": "servernet_app/lang/fr/ai_experience.php",
+          "candidate_sha256": "893352801e0ac9d325bd3d9d008f8d4827c5751d3bd025399547dbde256a4cec",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/ai_model.php",
+          "destination": "servernet_app/lang/fr/ai_model.php",
+          "candidate_sha256": "67e74ba42a50796b7000d9e534390ba0d84e92254ca3b264890e151fe5c07957",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/atlas.php",
+          "destination": "servernet_app/lang/fr/atlas.php",
+          "candidate_sha256": "2f8ea34ac85c38ce13b7dd83a2eed01f327e8ce310e8e2ff049004912c990f50",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/birthday.php",
+          "destination": "servernet_app/lang/fr/birthday.php",
+          "candidate_sha256": "8cc37a8d58b9268586a902bd3077c793c8a0da32cf1bd6b21b0dfb6682156dc6",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/chat.php",
+          "destination": "servernet_app/lang/fr/chat.php",
+          "candidate_sha256": "3984462fe209dd12f24001be7c89eb1c5fdb1015fbae64a3433a17720d95d0df",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/conversion.php",
+          "destination": "servernet_app/lang/fr/conversion.php",
+          "candidate_sha256": "91e49a35ec40cda892c2f7e2ac909497289cb64fae9ab68878ce613866d52de7",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/country-seo.php",
+          "destination": "servernet_app/lang/fr/country-seo.php",
+          "candidate_sha256": "c9ea903e3555484d649b8d97c3fa59026d696bcbed0f0c9c0da02158caa38135",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/customer-api.php",
+          "destination": "servernet_app/lang/fr/customer-api.php",
+          "candidate_sha256": "e80285a9d8320ce856d4882b86209e5b00a87df7e76838f266dfdc744132d4c3",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/dns.php",
+          "destination": "servernet_app/lang/fr/dns.php",
+          "candidate_sha256": "a35677b50b8e07cb5fc9260bc896ffb1b9d28031aad4e3b773464e89bb68d7a8",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/email-campaigns.php",
+          "destination": "servernet_app/lang/fr/email-campaigns.php",
+          "candidate_sha256": "4253cf0c72085802ac3ba3babd21796109aba720bd084d11b48d726723d08531",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/email-marketing.php",
+          "destination": "servernet_app/lang/fr/email-marketing.php",
+          "candidate_sha256": "623de5a5b76c07d627e13e0108615a37653edf9cb33be2613c4ecac9330dbca1",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/equipment.php",
+          "destination": "servernet_app/lang/fr/equipment.php",
+          "candidate_sha256": "9276d52fa6aaff102d7978961423887a318d9b2192cddaa5e2cb882dbef99c8d",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/hourly.php",
+          "destination": "servernet_app/lang/fr/hourly.php",
+          "candidate_sha256": "5507834d14cd2fc8f2a351d7ae4541f0d7bb125d41339f3d72c56ce2dd8f8606",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/identity.php",
+          "destination": "servernet_app/lang/fr/identity.php",
+          "candidate_sha256": "0a926f821e3d62344f14cdf8a4c0ccff48b81c0cd2044f4257e6bf7d872d6f17",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/activity.php",
+          "destination": "servernet_app/lang/ar/activity.php",
+          "candidate_sha256": "f37bdc04fcdbf1b5a81ec43f89b980ac4679da6e8e26b072277b8c09d8f46843",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/ai.php",
+          "destination": "servernet_app/lang/ar/ai.php",
+          "candidate_sha256": "17c1574f2f933759b91b12e7784a5f0f2194941ada2205acc64ce78707be9e2e",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/ai_experience.php",
+          "destination": "servernet_app/lang/ar/ai_experience.php",
+          "candidate_sha256": "6bcc5384cf97694719cd6cdb3d53704aa217d01122b2aaac303271842436e7b7",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/ai_model.php",
+          "destination": "servernet_app/lang/ar/ai_model.php",
+          "candidate_sha256": "acd800e985ef112d536d8e561237d2d20a6bb26fa7d047f4f9f1083b28c98a66",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/atlas.php",
+          "destination": "servernet_app/lang/ar/atlas.php",
+          "candidate_sha256": "96903f7644db365396561b6c913800c21d266919631771f8f4528a43e2859791",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/birthday.php",
+          "destination": "servernet_app/lang/ar/birthday.php",
+          "candidate_sha256": "c74467d9f50e121478f96fb366226108e4a2f782a7901a4b5737de16e6633169",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/chat.php",
+          "destination": "servernet_app/lang/ar/chat.php",
+          "candidate_sha256": "b11170ba91764388d6d07136f119ad69159965929508d949f445ad751668d257",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/conversion.php",
+          "destination": "servernet_app/lang/ar/conversion.php",
+          "candidate_sha256": "7e90edd47a8f6ef52777b9a60ca0bfbb8e576f71786882a44727ab074367e81c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/country-seo.php",
+          "destination": "servernet_app/lang/ar/country-seo.php",
+          "candidate_sha256": "1a06bde81b4ae1a98ff599222660b3696d0ce48d33e4b2e71bd666c7767159c9",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/customer-api.php",
+          "destination": "servernet_app/lang/ar/customer-api.php",
+          "candidate_sha256": "0def9b42b6801184dc1eaebc43b109c7a6d9d18b40e09a77d5bfa92e0e809308",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/dns.php",
+          "destination": "servernet_app/lang/ar/dns.php",
+          "candidate_sha256": "e31f9ce79b361bef7b49528a6153cc6b957bb7c9ae013c73566118651e591841",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/email-campaigns.php",
+          "destination": "servernet_app/lang/ar/email-campaigns.php",
+          "candidate_sha256": "5012fa82e9b847cbd386d7a95a4eee3d4b5889ee7c656ea86260a3aeca35eb59",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/email-marketing.php",
+          "destination": "servernet_app/lang/ar/email-marketing.php",
+          "candidate_sha256": "45a7c4ea4e3362d4fda3ae2d63a402cbdd683f6a3d0e5bf310f3afe39a5564b2",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/equipment.php",
+          "destination": "servernet_app/lang/ar/equipment.php",
+          "candidate_sha256": "d0f136eb9a42644d1bab6670460df3fee01276b35b0beb1f3457f6b03d1e41c8",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/hourly.php",
+          "destination": "servernet_app/lang/ar/hourly.php",
+          "candidate_sha256": "f11f3648f20890d1fc6966e4c4bcb1f446592e40300c80aed71c4d7bca06f9f9",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/identity.php",
+          "destination": "servernet_app/lang/ar/identity.php",
+          "candidate_sha256": "2ad284db886b02bd0a21f312d4e2260fde6f9d5c8e612b5a9f518a64aff47258",
+          "live_preimage": "not_observed"
+        }
+      ]
+    },
+    {
+      "candidate_id": "localization-fr-ar-followup-2",
+      "locales": [
+        "fr",
+        "ar"
+      ],
+      "file_count": 32,
+      "files": [
+        {
+          "source": "website/lang/fr/identity_product.php",
+          "destination": "servernet_app/lang/fr/identity_product.php",
+          "candidate_sha256": "5061b11384bcee86fe928550f93edd085a1a1fd211ef1f729262208b0538e17c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/invoices.php",
+          "destination": "servernet_app/lang/fr/invoices.php",
+          "candidate_sha256": "d1cef3d789d62d8b2aa6bcdaf4d6f4b1f7bfed4418810b7d016584ce82ff9f76",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/madar.php",
+          "destination": "servernet_app/lang/fr/madar.php",
+          "candidate_sha256": "5ab03d963a13e33bc0246260abff08dab2272ed09e2525335a53347d025903f6",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/marketing.php",
+          "destination": "servernet_app/lang/fr/marketing.php",
+          "candidate_sha256": "f49e4d598400e4111fa751e787f4d4ec0d781923b7abc2a436ce7e3762cb6240",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/panel.php",
+          "destination": "servernet_app/lang/fr/panel.php",
+          "candidate_sha256": "cd938022283281be93b6f694d4aa6cf0101fedf7d54ebf082dbd58818dfdfda2",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/part_finder.php",
+          "destination": "servernet_app/lang/fr/part_finder.php",
+          "candidate_sha256": "eeb839197ddf487f1e284e1956c5598c03d5bb720cd56bc4379856a2ffa8354c",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/payment-security.php",
+          "destination": "servernet_app/lang/fr/payment-security.php",
+          "candidate_sha256": "e609925c6f628b34734cf25ace791bcbd739432d507165e744c433126d7e6dff",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/refund.php",
+          "destination": "servernet_app/lang/fr/refund.php",
+          "candidate_sha256": "cb4c00829150518c2a7f759a251a809f2a9b01bef8a49a08a690b3c52d07d0a6",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/renewal.php",
+          "destination": "servernet_app/lang/fr/renewal.php",
+          "candidate_sha256": "539a40261799efe36a4cd1167b193024a8a032534766bbe60e34512e74e0cfe1",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/search-growth.php",
+          "destination": "servernet_app/lang/fr/search-growth.php",
+          "candidate_sha256": "82a01786d8d3e72ec328e3783d1f0ad680038a78a57afc4e70713dacd5c90158",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/shop_seo.php",
+          "destination": "servernet_app/lang/fr/shop_seo.php",
+          "candidate_sha256": "1c689a3cc963e3f7a3784ed515b77abe5f901cf6dfd8aa4178992ba7c5325689",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/storage.php",
+          "destination": "servernet_app/lang/fr/storage.php",
+          "candidate_sha256": "f3b24f6ae8b9425ab09d53366007e31ecac75fe88a22d900bb5ec42a8a24f829",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/studio.php",
+          "destination": "servernet_app/lang/fr/studio.php",
+          "candidate_sha256": "fa2707bad20e8e9e575f55fc069e3e024820569cab79a00c27ba340f8d2853dc",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/studio_download.php",
+          "destination": "servernet_app/lang/fr/studio_download.php",
+          "candidate_sha256": "8cba92c1ba7681b6ad08c55c6c288fe71a59bcb67b2e59a7fe0f95e1f5b72484",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/studio_home.php",
+          "destination": "servernet_app/lang/fr/studio_home.php",
+          "candidate_sha256": "a6b2c51c5d493611b29d41b46cbdbdd25214110c10066fe8fdf3079f6c3c8543",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/tool-next-step.php",
+          "destination": "servernet_app/lang/fr/tool-next-step.php",
+          "candidate_sha256": "a5059da63358459a3bb0ad1e3c2ae9d0ea3e92e48bce88998f7b23e6f8807581",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/identity_product.php",
+          "destination": "servernet_app/lang/ar/identity_product.php",
+          "candidate_sha256": "74210b510fef30175af8ec91468fc7ef13a88bcefa027b8cebff7ec458d1e413",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/invoices.php",
+          "destination": "servernet_app/lang/ar/invoices.php",
+          "candidate_sha256": "70e7956860866016d9f6d89b5aa4f2b83a8e7b027d129fb105ae987d63bf3b01",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/madar.php",
+          "destination": "servernet_app/lang/ar/madar.php",
+          "candidate_sha256": "ce13d01492274348edceae56687b619757e345f5900cb2e4d2f7034f332e7e54",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/marketing.php",
+          "destination": "servernet_app/lang/ar/marketing.php",
+          "candidate_sha256": "444874297706d2c5688b3294a9fcf521be133578058f409fb3b9dd1e2157f020",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/panel.php",
+          "destination": "servernet_app/lang/ar/panel.php",
+          "candidate_sha256": "ecfbbad4e4ec90efb7a574b8d8bbd42a82064f3965ab40f88906cc1d6312699a",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/part_finder.php",
+          "destination": "servernet_app/lang/ar/part_finder.php",
+          "candidate_sha256": "023c4a19f9505400f1dd9682ca90ce43fc660ceb3f4f6456612a5254a21be767",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/payment-security.php",
+          "destination": "servernet_app/lang/ar/payment-security.php",
+          "candidate_sha256": "eeabbccb250a1f4bd981e26707e3d41e8d0dba848344fce15abf05e4d0d3e4cd",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/refund.php",
+          "destination": "servernet_app/lang/ar/refund.php",
+          "candidate_sha256": "3c5f78aac0aa2a0a2cd00146555c959a0f5c0db45dbc91536e3e7c9824d1ecd0",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/renewal.php",
+          "destination": "servernet_app/lang/ar/renewal.php",
+          "candidate_sha256": "4bb20d58159e292f05e985931f6687cacbcacb83f05a5a1c586423eb12137b0f",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/search-growth.php",
+          "destination": "servernet_app/lang/ar/search-growth.php",
+          "candidate_sha256": "c968768d6f60d1876ae535fa1eb2ba961c876babc682a2620b1893f10e2ecc40",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/shop_seo.php",
+          "destination": "servernet_app/lang/ar/shop_seo.php",
+          "candidate_sha256": "76753c540b957f626ac108c388796386ce39436071e173d8c5f7202a5bf8a773",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/storage.php",
+          "destination": "servernet_app/lang/ar/storage.php",
+          "candidate_sha256": "2c6e791cd104d428df0c6182372abcf0396f9ea86b062402d42b75ff852f8c38",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/studio.php",
+          "destination": "servernet_app/lang/ar/studio.php",
+          "candidate_sha256": "9c14641a5973770cbe4b1663da1d3596887c1660b9ccad87198bfe74e599d06b",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/studio_download.php",
+          "destination": "servernet_app/lang/ar/studio_download.php",
+          "candidate_sha256": "25df63fa7f50c82123c97cfd1bf0cbce03e54a685828694a6b20015678cf1495",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/studio_home.php",
+          "destination": "servernet_app/lang/ar/studio_home.php",
+          "candidate_sha256": "98d207b20c33d48abd844ae48d46f8fa169ec105b173f4c33c98484f74658453",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/tool-next-step.php",
+          "destination": "servernet_app/lang/ar/tool-next-step.php",
+          "candidate_sha256": "c92a08525d97385feff490600bb00e35181fbb2314a299692c2552e53232cae2",
+          "live_preimage": "not_observed"
+        }
+      ]
+    },
+    {
+      "candidate_id": "localization-fr-ar-followup-3",
+      "locales": [
+        "fr",
+        "ar"
+      ],
+      "file_count": 6,
+      "files": [
+        {
+          "source": "website/lang/fr/transactional-email.php",
+          "destination": "servernet_app/lang/fr/transactional-email.php",
+          "candidate_sha256": "df4e36992e07b2ae02a1a0389ee7e3d75f0db8c82a58147099024c8169f31ef6",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/ui.php",
+          "destination": "servernet_app/lang/fr/ui.php",
+          "candidate_sha256": "70ba9d51ddbb35115fd15893668d3e8d2a5329f8ecbed1e17a75d117181cc872",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/fr/vps-guide.php",
+          "destination": "servernet_app/lang/fr/vps-guide.php",
+          "candidate_sha256": "7f72006729bb6edbd902953045c4bb55a8391c3e810f52286597986ee99748b5",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/transactional-email.php",
+          "destination": "servernet_app/lang/ar/transactional-email.php",
+          "candidate_sha256": "ffc7de76b9150c15db8910806947d1848c11519db31c3e6ad0cc9541d77a9224",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/ui.php",
+          "destination": "servernet_app/lang/ar/ui.php",
+          "candidate_sha256": "5adc3850f224bf77a6ea87f67764af50a34e07e5efd2f161f1d377cb577a15b2",
+          "live_preimage": "not_observed"
+        },
+        {
+          "source": "website/lang/ar/vps-guide.php",
+          "destination": "servernet_app/lang/ar/vps-guide.php",
+          "candidate_sha256": "94892047be644d5fdf868e5e749c1ddf047488138ec076bb6edbecf7077c060c",
+          "live_preimage": "not_observed"
+        }
+      ]
+    },
+    {
+      "candidate_id": "localization-fa-google-followup",
+      "locales": [
+        "fa"
+      ],
+      "file_count": 1,
+      "files": [
+        {
+          "source": "website/lang/fa/google.php",
+          "destination": "servernet_app/lang/fa/google.php",
+          "candidate_sha256": "c0a88f9f12891420ebde518aaf4e55319b2f7daf83b56485b914274844cd3e97",
+          "live_preimage": "not_observed"
+        }
+      ]
+    }
+  ]
+}
