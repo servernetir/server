@@ -112,8 +112,8 @@ class InternationalPublicParityTest extends TestCase
         config([
             'international-market.enabled_locales' => 'ru,az',
             'international-market.shared_public_pages' => [
-                'ru' => ['about', 'gpu', 'login', 'account', 'admin', 'gpu/order'],
-                'az' => ['speed', 'ai'],
+                'ru' => ['about', 'login', 'account', 'admin', 'gpu/order'],
+                'az' => ['speed', 'ai.models', 'payments'],
             ],
         ]);
 

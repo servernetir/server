@@ -1,5 +1,8 @@
+@php
+  $gpuVisual = $gpuVisual ?? static fn (string $key, string $legacy): string => $legacy;
+@endphp
 <div class="gpu-compute-art" aria-hidden="true">
-  <div class="gpu-art-caption"><span>SERVERNET / GPU CLOUD</span><span>01 — COMPUTE</span></div>
+  <div class="gpu-art-caption"><span>{{ $gpuVisual('art_brand', 'SERVERNET / GPU CLOUD') }}</span><span>{{ $gpuVisual('art_compute', '01 — COMPUTE') }}</span></div>
   <svg class="gpu-compute-svg" viewBox="0 0 560 350" fill="none" focusable="false">
     <path d="m22 230 258-140 258 140-258 105Z" stroke="currentColor" opacity=".08"/>
     <path d="m78 215 202-108 202 108-202 83Z" stroke="currentColor" opacity=".14"/>
@@ -16,8 +19,8 @@
     </g>
     <g stroke="currentColor" opacity=".4"><path d="m181 206 10 5m2-23 10 5m-10 19 10 5m2-23 10 5m-10 19 10 5m2-23 10 5m-10 19 10 5m2-23 10 5m-10 19 10 5"/><path d="m378 206-10 5m-2-23-10 5m10 19-10 5m-2-23-10 5m10 19-10 5m-2-23-10 5m10 19-10 5m-2-23-10 5m10 19-10 5"/></g>
   </svg>
-  <div class="gpu-art-satellite gpu-art-satellite-a">@include('partials.gpu-app-art', ['art'=>'ollama'])<span>LANGUAGE</span></div>
-  <div class="gpu-art-satellite gpu-art-satellite-b">@include('partials.gpu-app-art', ['art'=>'comfyui'])<span>VISION</span></div>
-  <div class="gpu-art-satellite gpu-art-satellite-c">@include('partials.gpu-app-art', ['art'=>'jupyter'])<span>NOTEBOOKS</span></div>
-  <div class="gpu-art-caption gpu-art-caption-bottom"><span>YOUR IDEAS. YOUR ENVIRONMENT.</span><span>AI / ML</span></div>
+  <div class="gpu-art-satellite gpu-art-satellite-a">@include('partials.gpu-app-art', ['art'=>'ollama'])<span>{{ $gpuVisual('language', 'LANGUAGE') }}</span></div>
+  <div class="gpu-art-satellite gpu-art-satellite-b">@include('partials.gpu-app-art', ['art'=>'comfyui'])<span>{{ $gpuVisual('vision', 'VISION') }}</span></div>
+  <div class="gpu-art-satellite gpu-art-satellite-c">@include('partials.gpu-app-art', ['art'=>'jupyter'])<span>{{ $gpuVisual('notebooks', 'NOTEBOOKS') }}</span></div>
+  <div class="gpu-art-caption gpu-art-caption-bottom"><span>{{ $gpuVisual('art_caption', 'YOUR IDEAS. YOUR ENVIRONMENT.') }}</span><span>{{ $gpuVisual('ai_ml', 'AI / ML') }}</span></div>
 </div>

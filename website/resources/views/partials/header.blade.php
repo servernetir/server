@@ -4,6 +4,10 @@
     $marketLanguageLinks = \App\Support\InternationalMarket::switcher();
     $exactInformationLinks = \App\Support\PublicPageParity::currentEquivalents();
     $siteLanguageLinks = $exactInformationLinks ?: (array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks);
+    $keepN8nLanguageSelection = $exactInformationLinks !== [] && \App\Support\PublicPageParity::currentPage() === 'n8n';
+    if ($keepN8nLanguageSelection) {
+        $siteLanguageLinks = \App\Support\PublicPageParity::n8nNavigation($siteLanguageLinks, $n8nCards ?? []);
+    }
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;
@@ -76,6 +80,7 @@
             'languageSwitcherWrap' => $marketLanguageLinks !== [],
             'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
             'exactLanguages' => $exactInformationLinks !== [],
+            'keepN8nSelection' => $keepN8nLanguageSelection,
         ])
       </div>
     </div>
@@ -425,6 +430,7 @@
           'languageSwitcherWrap' => $marketLanguageLinks !== [],
           'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
           'exactLanguages' => $exactInformationLinks !== [],
+          'keepN8nSelection' => $keepN8nLanguageSelection,
       ])
     </div>
   </div>

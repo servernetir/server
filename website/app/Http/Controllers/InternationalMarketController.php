@@ -47,9 +47,15 @@ final class InternationalMarketController extends Controller
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
         }
 
-        if (in_array($marketPage, ['hourly', 'n8n'], true) && PublicPageParity::isReady($marketLocale, $marketPage)) {
+        if (isset(PublicPageParity::PRODUCTS[$marketPage]) && PublicPageParity::isReady($marketLocale, $marketPage)) {
             $market['marketAlternates'] = PublicPageParity::currentEquivalents();
-            $view = $marketPage === 'hourly' ? app(HourlyVpsController::class)->show() : app(ManagedN8nController::class)->landing();
+            $view = match ($marketPage) {
+                'vps' => app(CloudCatalogController::class)->index(),
+                'hourly' => app(HourlyVpsController::class)->show(),
+                'n8n' => app(ManagedN8nController::class)->landing(),
+                'gpu' => app(GpuController::class)->show(),
+                'ai' => app(AiStorefrontController::class)->home(),
+            };
 
             return $view->with($market + ['marketFullPage' => true]);
         }

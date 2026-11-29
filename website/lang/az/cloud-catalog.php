@@ -57,6 +57,10 @@ return [
     'cloud_faq_a5' => 'Hər tarifdə şəbəkə şərtləri göstərilir. Sabit ötürmə sürətli tariflərdə sürət Mbit/s ilə, limitli tariflərdə isə ötürmə həcmi və limiti aşma şərtləri qeyd edilir. Sifarişdən əvvəl seçdiyiniz tarifi yoxlayın.',
     'cloud_cross_t' => 'Əlaqəli səhifələr',
 
+    'breadcrumb_label' => 'Sayt naviqasiyası',
+    'location_handoff' => 'Yerləşmə yerləri haqqında ətraflı səhifələr ingilis dilində açılır.',
+    'console_handoff' => 'Serverin konfiqurasiyası və sifariş ingilisdilli paneldə açılır. Seçdiyiniz yerləşmə yeri və tarif avtomatik ötürülür.',
+
     'continents' => [
         'eu' => 'Avropa',
         'me' => 'Yaxın Şərq',

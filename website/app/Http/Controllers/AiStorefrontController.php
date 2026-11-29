@@ -5,10 +5,102 @@ namespace App\Http\Controllers;
 use App\Models\AiModel;
 use App\Services\Ai\AiAvailability;
 use App\Services\Ai\AiModelPage;
+use App\Support\InternationalMarket;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Lang;
 
 class AiStorefrontController extends Controller
 {
+    // The shared landing also includes the navigation, featured chat cards,
+    // comparison tray, browser controls and practical guide. Deeper product
+    // routes are deliberately not enabled by this copy check.
+    private const HOME_TRANSLATIONS = [
+        'ai' => [
+            'title', 'desc', 'catalog', 'start', 'docs', 'pending', 'ready', 'deprecated',
+            'status_note', 'price', 'input', 'output', 'prices_pending', 'tokens', 'key_safety',
+            'curl', 'retries', 'faq', 'q1', 'a1', 'q2', 'a2', 'q3', 'a3',
+        ],
+        'ai_experience' => [
+            'workspace', 'compare', 'pick', 'picked', 'compare_open', 'compare_clear', 'compare_limit',
+            'compare_count', 'see_model', 'hero_label', 'hero_title', 'hero_lead', 'hero_browse',
+            'hero_compare', 'models_label', 'categories_label', 'one_key', 'how_label', 'how_title',
+            'how_lead', 'steps', 'your_app', 'gateway', 'choose_route', 'api_route',
+            'selection_title', 'selection_lead', 'selection', 'featured', 'featured_note', 'estimator',
+            'estimate_invalid', 'copy', 'copied', 'copy_failed', 'quickstart', 'quickstart_note',
+            'ready_count', 'start_title', 'start_text',
+        ],
+        'ai_model' => ['gateway_window'],
+        'ai_studio' => ['heading', 'name', 'description', 'download', 'api_name', 'api_description'],
+        'studio_download' => ['install_web', 'web_guide', 'web_landing', 'soon', 'preview_page'],
+        'home_discovery' => ['services.studio.cta'],
+        'search-growth' => ['ai', 'curl_note'],
+    ];
+
+    public static function hasLocalizedHomeCopy(string $locale): bool
+    {
+        if (! in_array($locale, InternationalMarket::PILOT_LOCALES, true)) {
+            return false;
+        }
+
+        $groups = self::HOME_TRANSLATIONS;
+        $groups['ai'] = [...$groups['ai'], ...AiModel::CATEGORIES];
+        foreach ($groups as $group => $keys) {
+            foreach ($keys as $leaf) {
+                $key = $group.'.'.$leaf;
+                $copy = Lang::get($key, [], $locale, fallback: false);
+                $source = Lang::get($key, [], 'en', fallback: false);
+                if ($copy === $key || $source === $key || ! self::matchesHomeTranslation($source, $copy)) {
+                    return false;
+                }
+            }
+        }
+
+        foreach (['start_label', 'catalogue_label', 'developer_label', 'english_handoff'] as $leaf) {
+            $key = 'ai-landing.'.$leaf;
+            $value = Lang::get($key, [], $locale, fallback: false);
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function matchesHomeTranslation(mixed $source, mixed $copy): bool
+    {
+        if (is_array($source)) {
+            if (! is_array($copy) || $source === []) {
+                return false;
+            }
+            $source = Arr::dot($source);
+            $copy = Arr::dot($copy);
+            if (array_diff_key($source, $copy) !== [] || array_diff_key($copy, $source) !== []) {
+                return false;
+            }
+            foreach ($source as $key => $value) {
+                if (preg_match('~(?:^|\.)(?:route|fragment|slug|location)$~D', $key)
+                    ? $copy[$key] !== $value
+                    : ! self::matchesHomeTranslation($value, $copy[$key])) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        if (! is_string($source) || ! is_string($copy) || trim($copy) === '') {
+            return false;
+        }
+
+        preg_match_all('~:[A-Za-z][A-Za-z0-9_]*~', $source, $expected);
+        preg_match_all('~:[A-Za-z][A-Za-z0-9_]*~', $copy, $translated);
+        sort($expected[0]);
+        sort($translated[0]);
+
+        return $expected[0] === $translated[0];
+    }
+
     public function home()
     {
         $models = AiModel::with('provider')->where('category', 'chat')->where('status', 'active')->orderByDesc('context_tokens')->limit(6)->get();

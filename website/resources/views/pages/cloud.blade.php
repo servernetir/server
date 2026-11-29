@@ -31,7 +31,7 @@
 <section class="section cvps-top">
   <div class="container">
 
-    <nav class="cvps-crumbs" aria-label="breadcrumb">
+    <nav class="cvps-crumbs" aria-label="{{ $cloudSharedIndex ? $t['breadcrumb_label'] : 'breadcrumb' }}">
       <a href="{{ $homeUrl }}">{{ __('ui.brand') }}</a>
       <span aria-hidden="true">/</span>
       <span>{{ $t['cloud_badge'] }}</span>
@@ -104,6 +104,7 @@
       <div class="cvps-sec-h">
         <h2>{{ $t['cloud_map_t'] }}</h2>
         <p>{{ $t['cloud_map_d'] }}</p>
+        @if($cloudSharedIndex)<p>{{ $t['location_handoff'] }}</p>@endif
       </div>
 
       @foreach($tree as $cont)
@@ -131,7 +132,7 @@
                «فینلاند» جمع می‌شوند و مشتری سه مکانِ جعلی نمی‌بیند. --}}
           <div class="cvps-countries">
             @foreach($cont['countries'] as $country)
-              <a class="cvps-country" href="{{ $country['url'] }}">
+              <a class="cvps-country" href="{{ $country['url'] }}"@if($cloudSharedIndex) hreflang="en"@endif>
                 <div class="cvps-country-h">
                   <span class="cvps-flag" aria-hidden="true">@include('partials.flag', ['flagSrc' => $country['flag_svg'] ?? null, 'flagEmoji' => $country['flag'], 'flagSize' => 18])</span>
                   <b>{{ $country['label'] }}</b>
@@ -166,6 +167,7 @@
       <div class="cvps-sec-h">
         <h2 id="clp-results-title" tabindex="-1">{{ $t['cloud_table_t'] }}</h2>
         <p>{{ $t['cloud_table_d'] }}</p>
+        @if($cloudSharedIndex)<p>{{ $t['console_handoff'] }}</p>@endif
       </div>
 
       <div class="cvps-plans" id="clp">
@@ -248,11 +250,11 @@
                   <td>{{ fa_num($r['disk']) }}</td>
                   <td>{{ fa_num($r['traffic']) }}</td>
                   <td class="cvps-td-l">
-                    <a href="{{ $r['loc_url'] }}">@include('partials.flag', ['flagSrc' => $r['flag_svg'] ?? null, 'flagEmoji' => $r['flag'], 'flagSize' => 18]) {{ $r['loc'] }}</a>
+                    <a href="{{ $r['loc_url'] }}"@if($cloudSharedIndex) hreflang="en"@endif>@include('partials.flag', ['flagSrc' => $r['flag_svg'] ?? null, 'flagEmoji' => $r['flag'], 'flagSize' => 18]) {{ $r['loc'] }}</a>
                   </td>
                   <td class="cvps-td-p"><b>{{ $r['price'] }}</b><span class="cvps-dim">{{ __('ui.mo') }}</span></td>
                   <td class="cvps-td-b">
-                    <a class="cvps-buy" href="{{ $r['buy_url'] }}" rel="nofollow">{{ $t['cloud_buy'] }}</a>
+                    <a class="cvps-buy" href="{{ $r['buy_url'] }}"@if($cloudSharedIndex) hreflang="en"@endif rel="nofollow">{{ $t['cloud_buy'] }}</a>
                   </td>
                 </tr>
               @endforeach

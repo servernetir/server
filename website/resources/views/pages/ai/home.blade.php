@@ -3,8 +3,12 @@
 @section('description', __('ai.desc'))
 @include('pages.ai.style')
 @section('content')
+@php($localizedAiHome = \App\Support\InternationalMarket::currentSharedPublicLocale() !== null)
 <div class="ai-wrap" data-ai-workspace>
 @include('pages.ai.nav')
+@if($localizedAiHome)
+<p class="ai-note" id="ai-english-handoff">{{ __('ai-landing.english_handoff') }}</p>
+@endif
 <section class="ai-hero">
   <div><span class="ai-label">{{ __('ai_experience.hero_label') }}</span><h1>{{ __('ai_experience.hero_title') }}</h1><p class="ai-lead">{{ __('ai_experience.hero_lead') }}</p>
     <div class="ai-actions"><a class="ai-btn primary" href="{{ lroute('ai.models') }}">{{ __('ai_experience.hero_browse') }} ↗</a><a class="ai-btn" href="{{ lroute('ai.compare') }}">{{ __('ai_experience.hero_compare') }}</a></div>
@@ -57,17 +61,17 @@
  <div class="ai-section-title"><div><span class="ai-label">02 / {{ __('ai_experience.how_label') }}</span><h2>{{ __('ai_experience.how_title') }}</h2></div><p>{{ __('ai_experience.how_lead') }}</p></div>
  <div class="ai-walkthrough" data-ai-walkthrough>
    <div class="ai-walkthrough-list">@foreach(__('ai_experience.steps') as $step)<button type="button" class="ai-step" data-ai-step="{{ $loop->index }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-controls="ai-step-panel"><span aria-hidden="true">0{{ $loop->iteration }}</span><b>{{ $step['title'] }}</b><span class="ai-sr" data-ai-step-detail>{{ $step['text'] }}</span></button>@endforeach</div>
-   <div class="ai-walkthrough-panel" id="ai-step-panel" aria-live="polite"><div aria-hidden="true"><i class="ai-terminal-dot"></i><i class="ai-terminal-dot"></i><i class="ai-terminal-dot"></i></div><span class="ai-label">SERVERNET / GET STARTED</span><strong data-ai-step-title>{{ __('ai_experience.steps.0.title') }}</strong><p data-ai-step-text>{{ __('ai_experience.steps.0.text') }}</p><a href="{{ lroute('ai.docs') }}">{{ __('ai.docs') }} ↗</a></div>
+   <div class="ai-walkthrough-panel" id="ai-step-panel" aria-live="polite"><div aria-hidden="true"><i class="ai-terminal-dot"></i><i class="ai-terminal-dot"></i><i class="ai-terminal-dot"></i></div><span class="ai-label">{{ $localizedAiHome ? __('ai-landing.start_label') : 'SERVERNET / GET STARTED' }}</span><strong data-ai-step-title>{{ __('ai_experience.steps.0.title') }}</strong><p data-ai-step-text>{{ __('ai_experience.steps.0.text') }}</p><a href="{{ lroute('ai.docs') }}">{{ __('ai.docs') }} ↗</a></div>
  </div>
  <noscript><ol class="ai-steps">@foreach(__('ai_experience.steps') as $step)<li><b>{{ $step['title'] }}</b> — {{ $step['text'] }}</li>@endforeach</ol></noscript>
 </section>
 <section class="ai-section">
- <div class="ai-section-title"><div><span class="ai-label">03 / MODEL CATALOGUE</span><h2>{{ __('ai_experience.featured') }}</h2></div><p>{{ __('ai_experience.featured_note') }}</p></div>
+ <div class="ai-section-title"><div><span class="ai-label">03 / {{ $localizedAiHome ? __('ai-landing.catalogue_label') : 'MODEL CATALOGUE' }}</span><h2>{{ __('ai_experience.featured') }}</h2></div><p>{{ __('ai_experience.featured_note') }}</p></div>
  <div class="ai-grid">@foreach($models as $card)@include('pages.ai.card')@endforeach</div>
  <div class="ai-actions"><a class="ai-btn" href="{{ lroute('ai.models') }}">{{ __('ai.catalog') }} · {{ number_format($count) }}</a></div>
 </section>
 <section class="ai-section">
- <div class="ai-section-title"><div><span class="ai-label">04 / DEVELOPER FIRST</span><h2>{{ __('ai_experience.quickstart') }}</h2></div><p>{{ __('ai_experience.quickstart_note') }}</p></div>
+ <div class="ai-section-title"><div><span class="ai-label">04 / {{ $localizedAiHome ? __('ai-landing.developer_label') : 'DEVELOPER FIRST' }}</span><h2>{{ __('ai_experience.quickstart') }}</h2></div><p>{{ __('ai_experience.quickstart_note') }}</p></div>
  @php
  $firstReady = $models->first(fn ($card) => $card['state']['ready']);
  $exampleSlug = ($firstReady['model'] ?? null)?->slug ?? 'SELECT_A_READY_CHAT_MODEL';

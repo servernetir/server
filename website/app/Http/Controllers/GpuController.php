@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CloudPlan;
 use App\Services\Cloud\SaladClient;
+use App\Support\InternationalMarket;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -50,6 +51,16 @@ class GpuController extends Controller
     {
         $locale = app()->getLocale();
         $isFa = $locale === 'fa';
+        $editorial = [];
+        if (InternationalMarket::currentSharedPublicLocale() !== null
+            && request()->routeIs(InternationalMarket::routeNamePrefix($locale).'gpu')) {
+            try {
+                app()->setLocale('en');
+                $editorial['gpuGuidePosts'] = app(\App\Services\BlogRepository::class)->index();
+            } finally {
+                app()->setLocale($locale);
+            }
+        }
 
         $cards = [];
         $fromHourlyRaw = 0;
@@ -149,6 +160,6 @@ class GpuController extends Controller
                 && SaladClient::salesPaused('gpu-jupyter'),
             'ollamaSalesPaused' => Schema::hasTable('settings') && SaladClient::salesPaused('gpu-ollama'),
             'comfyuiSalesPaused' => Schema::hasTable('settings') && SaladClient::salesPaused('gpu-comfyui'),
-        ]);
+        ] + $editorial);
     }
 }

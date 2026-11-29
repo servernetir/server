@@ -63,6 +63,10 @@ class InternationalN8nParityTest extends TestCase
             $this->assertSame(url($path), $dom->evaluate('string(//head/link[@rel="canonical"]/@href)'), $path);
             $this->assertSame(url($path), $dom->evaluate('string(//head/meta[@property="og:url"]/@content)'), $path);
             $this->assertEquals($alternates, $this->alternates($dom), $path);
+            $href = $dom->evaluate('string((//a[@data-n8n-lang-dest="az"])[1]/@href)');
+            $this->assertLocalSelection($href, self::PATHS['az'], [
+                'country' => 'TR', 'location' => $turkey->location_code, 'plan' => $turkey->slug, 'cycle' => 'yearly',
+            ], 'n8n-details');
             $this->assertSame(1, $dom->query('//main//h1')->length, $path);
             $headings[$locale] = trim($dom->evaluate('string(//main//h1)'));
 

@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Http\Middleware\ConsoleHost;
+use App\Http\Controllers\AiStorefrontController;
+use App\Http\Controllers\CloudCatalogController;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
@@ -16,7 +18,13 @@ final class PublicPageParity
         'official' => ['path' => '/official-channels', 'content' => 'official-channels'],
     ];
 
-    private const PRODUCTS = ['hourly' => 'vps.hourly', 'n8n' => 'cloud.location'];
+    public const PRODUCTS = [
+        'vps' => 'cloud.index',
+        'hourly' => 'vps.hourly',
+        'n8n' => 'cloud.location',
+        'gpu' => 'gpu',
+        'ai' => 'ai.home',
+    ];
 
     public static function existingRoute(string $page): string
     {
@@ -30,11 +38,14 @@ final class PublicPageParity
 
     public static function fromExistingRoute(string $route, array $params = []): ?string
     {
-        if (isset(self::INFORMATION_PAGES[$route]) || $route === 'vps.hourly') {
-            return $route === 'vps.hourly' ? 'hourly' : $route;
+        if (isset(self::INFORMATION_PAGES[$route])) {
+            return $route;
+        }
+        if ($route === 'cloud.location') {
+            return ($params['location'] ?? null) === 'n8n' ? 'n8n' : null;
         }
 
-        return $route === 'cloud.location' && ($params['location'] ?? null) === 'n8n' ? 'n8n' : null;
+        return array_search($route, self::PRODUCTS, true) ?: null;
     }
 
     public static function currentPage(): ?string
@@ -77,6 +88,16 @@ final class PublicPageParity
         if ($page === 'n8n') {
             return self::n8nReady($locale);
         }
+        if ($page === 'vps') {
+            return CloudCatalogController::hasLocalizedIndexCopy($locale)
+                && self::matchesDictionary(Lang::get('vps-plan-labels', [], 'en', fallback: false), Lang::get('vps-plan-labels', [], $locale, fallback: false));
+        }
+        if ($page === 'gpu') {
+            return self::gpuReady($locale);
+        }
+        if ($page === 'ai') {
+            return AiStorefrontController::hasLocalizedHomeCopy($locale);
+        }
 
         // Keep the existing English source structure; a partial copy must not
         // become an alternate, link or sitemap entry that silently falls back.
@@ -107,6 +128,28 @@ final class PublicPageParity
         foreach ($strings as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);
             if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function gpuReady(string $locale): bool
+    {
+        $source = Lang::get('gpu', [], 'en', fallback: false);
+        if (! is_array($source)) {
+            return false;
+        }
+        unset($source['intent_expired'], $source['resuming'], $source['resume_note']);
+        $copy = Lang::get('gpu-public', [], $locale, fallback: false);
+        if (! self::matchesDictionary($source, $copy)) {
+            return false;
+        }
+
+        foreach (['gpu_h1', 'gpu_lead', 'gpu_meta_d', 'gpu_warn_t', 'gpu_cta', 'gpu_empty_t',
+            'cvb_gpu_app_title', 'practical.title', 'decision.title', 'visual.horizon'] as $key) {
+            if (! filled(Arr::get($copy, $key))) {
                 return false;
             }
         }
@@ -196,6 +239,45 @@ final class PublicPageParity
         foreach (InternationalMarket::PILOT_LOCALES as $locale) {
             if (self::isReady($locale, $page)) {
                 $urls[$locale] = self::url($locale, $page);
+            }
+        }
+
+        return $urls;
+    }
+
+    /** Keep the selected public n8n offer when changing language, not in search-engine alternates. */
+    public static function n8nNavigation(array $urls, array $cards): array
+    {
+        $query = request()->query();
+        $country = $query['country'] ?? null;
+        $location = $query['location'] ?? null;
+        $plan = $query['plan'] ?? null;
+        $selection = [];
+
+        foreach ($cards as $card) {
+            if ($card['location'] === $location && $card['slug'] === $plan) {
+                $country = $card['country'];
+                $selection = ['location' => $card['location'], 'plan' => $card['slug']];
+                $cycle = $query['cycle'] ?? null;
+                if (in_array($cycle, ['monthly', 'quarterly', 'semiannual', 'yearly'], true)) {
+                    $selection['cycle'] = $cycle;
+                }
+                if ($country !== 'TR' && $card['hourly'] > 0 && ($query['billing_mode'] ?? null) === 'hourly') {
+                    $selection['billing_mode'] = 'hourly';
+                }
+                break;
+            }
+        }
+
+        if (! in_array($country, ['IR', 'DE', 'TR'], true)
+            || ($country === 'IR' && app()->getLocale() !== 'fa')) {
+            return $urls;
+        }
+
+        foreach ($urls as $locale => $url) {
+            if ($country !== 'IR' || $locale === 'fa') {
+                $urls[$locale] = $url.'?'.http_build_query(['country' => $country] + $selection, '', '&', PHP_QUERY_RFC3986)
+                    .($selection === [] ? '#configure' : '#n8n-details');
             }
         }
 

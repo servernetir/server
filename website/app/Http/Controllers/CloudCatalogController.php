@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\ConsoleHost;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Providers\AppServiceProvider;
+use App\Services\Cloud\CloudCountry;
+use App\Support\InternationalMarket;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
@@ -415,12 +418,14 @@ class CloudCatalogController extends Controller
     /** /cloud — فهرستِ مکان‌ها (قاره → کشور → شهر) + جدولِ فیلترشدنیِ پلن‌ها */
     public function index(): View
     {
-        $t = $this->strings();
+        $locale = InternationalMarket::currentSharedPublicLocale();
+        $sharedIndex = $locale !== null && request()->routeIs(InternationalMarket::routeNamePrefix($locale).'vps');
+        $t = $sharedIndex ? Lang::get('cloud-catalog', [], $locale, fallback: false) : $this->strings();
         $offers = CloudPlan::offers();
         $locations = $this->activeLocations();
 
-        $tree = $this->continentTree($offers, $locations);
-        $rows = $this->planRows($offers, $locations);
+        $tree = $this->continentTree($offers, $locations, $sharedIndex ? $t['continents'] : []);
+        $rows = $this->planRows($offers, $locations, sharedIndex: $sharedIndex);
 
         // شمارشِ خلاصه برای نوارِ آمار — همه از `$rows` می‌آیند، یعنی از همان
         // چیزی که کاربر واقعاً در جدول می‌بیند. اگر از `$offers` می‌شمردیم،
@@ -437,8 +442,21 @@ class CloudCatalogController extends Controller
             }
         }
 
+        $editorial = [];
+        if ($sharedIndex) {
+            // Retain the existing editorial slots while these articles only have English destinations.
+            try {
+                app()->setLocale('en');
+                $editorial['guidePosts'] = blog_guides(config('blog.product_guides.cloud'), 3, 'en/cloud');
+                $editorial['editorialHandoff'] = true;
+            } finally {
+                app()->setLocale($locale);
+            }
+        }
+
         return view('pages.cloud', [
             't' => $t,
+            'cloudSharedIndex' => $sharedIndex,
             'tree' => $tree,
             'rows' => $rows,
             'facets' => $this->facets($rows),
@@ -448,7 +466,54 @@ class CloudCatalogController extends Controller
             'fromLabel' => $min['price'] ?? null,
             'faq' => $this->faq($t),
             'ld' => $this->indexLd($t, $rows),
-        ]);
+        ] + $editorial);
+    }
+
+    /** An exact-language copy is required before the pilot guide can become this catalogue. */
+    public static function hasLocalizedIndexCopy(string $locale): bool
+    {
+        if (! in_array($locale, InternationalMarket::PILOT_LOCALES, true)) {
+            return false;
+        }
+
+        $copy = Lang::get('cloud-catalog', [], $locale, fallback: false);
+        if (! is_array($copy)) {
+            return false;
+        }
+        foreach (self::STRINGS as $key => $source) {
+            if (str_starts_with($key, 'cloud_loc_')) {
+                continue;
+            }
+            $value = $copy[$key] ?? null;
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+            // The existing pager replaces :page before :pages and :to before :total.
+            preg_match_all('/:[a-z_]+/', $source['en'], $sourceParams);
+            preg_match_all('/:[a-z_]+/', $value, $copyParams);
+            if ($copyParams[0] !== $sourceParams[0]) {
+                return false;
+            }
+        }
+
+        foreach (array_keys(self::CONTINENTS) as $continent) {
+            $value = $copy['continents'][$continent] ?? null;
+            if (! is_string($value) || trim($value) === '') {
+                return false;
+            }
+        }
+
+        foreach (['cloud-catalog.breadcrumb_label', 'cloud-catalog.location_handoff', 'cloud-catalog.console_handoff',
+            'ui.brand', 'ui.from', 'ui.mo', 'ui.nav_contact', 'ui.sol_h1', 'ui.traffic', 'ui.faq_title', 'ui.f_p5',
+            'ui.hv_badge', 'ui.f_p1', 'ui.nav_domains', 'ui.nav_knowledge', 'ui.cl_all_locations', 'ui.cl_anchor',
+            'ui.hp_guides_title', 'ui.hp_guides_all'] as $key) {
+            $value = Lang::get($key, [], $locale, fallback: false);
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** /cloud/{location} — صفحهٔ یک مکان با متنِ سئوی یکتا */
@@ -567,10 +632,11 @@ class CloudCatalogController extends Controller
      * @param  Collection<string, CloudLocation>  $locations
      * @return array<int, array<string, mixed>>
      */
-    private function continentTree(Collection $offers, Collection $locations): array
+    private function continentTree(Collection $offers, Collection $locations, array $continentLabels = []): array
     {
         $byLoc = $offers->groupBy(fn ($plan) => CloudLocation::canonicalCode($plan->location_code));
         $tree = [];
+        $sharedIndex = $continentLabels !== [];
 
         foreach ($byLoc as $code => $plans) {
             $loc = $locations->get($code);
@@ -582,7 +648,7 @@ class CloudCatalogController extends Controller
             $cont = self::CONTINENT_OF[$country] ?? 'xx';
             $cheapest = $plans->sortBy('price_irt')->first();
 
-            $tree[$cont] ??= ['key' => $cont, 'label' => $this->pick(self::CONTINENTS[$cont] ?? self::CONTINENTS['xx']), 'countries' => [], 'plans' => 0, 'cities' => 0, 'min' => PHP_INT_MAX, 'from' => null];
+            $tree[$cont] ??= ['key' => $cont, 'label' => $continentLabels[$cont] ?? $this->pick(self::CONTINENTS[$cont] ?? self::CONTINENTS['xx']), 'countries' => [], 'plans' => 0, 'cities' => 0, 'min' => PHP_INT_MAX, 'from' => null];
             $tree[$cont]['countries'][$country] ??= [
                 'code' => $country,
                 'label' => $loc->countryLabel(),
@@ -591,7 +657,7 @@ class CloudCatalogController extends Controller
                 // کارت به **صفحهٔ کشور** می‌رود، نه صفحهٔ شهر: مشتری «سرور
                 // آلمان» می‌خواهد و شهر را وقتی انتخاب می‌کند که پلن‌ها را
                 // کنار هم ببیند.
-                'url' => \App\Services\Cloud\CloudCountry::url($country),
+                'url' => $this->countryUrl($country, $sharedIndex),
                 'locations' => [],
                 'cities' => [],
                 'plans' => 0,
@@ -610,7 +676,7 @@ class CloudCatalogController extends Controller
                 'plans' => $plans->count(),
                 'min' => (int) $cheapest->price_irt,
                 'from' => $cheapest->priceLabel(),
-                'url' => $this->locUrl($code),
+                'url' => $this->locUrl($code, $sharedIndex),
             ];
 
             // ⚠️ کلیدِ نام: چند مکانِ متفاوت می‌توانند یک برچسبِ شهر بدهند —
@@ -667,7 +733,7 @@ class CloudCatalogController extends Controller
      * @param  Collection<string, CloudLocation>  $locations
      * @return array<int, array<string, mixed>>
      */
-    private function planRows(Collection $offers, Collection $locations, ?Collection $hourlyOffers = null): array
+    private function planRows(Collection $offers, Collection $locations, ?Collection $hourlyOffers = null, bool $sharedIndex = false): array
     {
         $rows = [];
         $locationPresentation = [];
@@ -691,7 +757,7 @@ class CloudCatalogController extends Controller
                     'country_label' => $countryLabel,
                     'flag' => $loc->flagEmoji(),
                     'flag_svg' => $loc->flagSvg(),
-                    'loc_url' => $this->locUrl($locationCode),
+                    'loc_url' => $this->locUrl($locationCode, $sharedIndex),
                 ];
             }
 
@@ -725,7 +791,7 @@ class CloudCatalogController extends Controller
                 'price_n' => (int) $p->price_irt,
                 'eur' => (int) $p->price_eur_cents,
                 ...$locationPresentation[$locationCode],
-                'buy_url' => $this->buyUrl((string) $p->location_code, (string) $p->slug),
+                'buy_url' => $this->buyUrl((string) $p->location_code, (string) $p->slug, sharedIndex: $sharedIndex),
                 'hourly_price' => $hourlyPrice,
                 'hourly_buy_url' => $hasHourly ? $this->buyUrl((string) $p->location_code, (string) $p->slug, 'hourly') : null,
             ];
@@ -1056,7 +1122,7 @@ class CloudCatalogController extends Controller
      * وجودِ روت پرسیده می‌شود و در نبودش مسیر دستی ساخته می‌شود — همان مسیری که
      * قطعهٔ روتِ تحویل‌داده‌شده می‌سازد.
      */
-    private function locUrl(string $code): string
+    private function locUrl(string $code, bool $sharedIndex = false): string
     {
         $code = CloudLocation::canonicalCode($code);
         /*
@@ -1065,11 +1131,15 @@ class CloudCatalogController extends Controller
         | («هر ۲۲ تا ۳۰۱ تک‌پرش») نه اینکه خودِ ما به ریدایرکت لینک بدهیم.
         */
         if (CloudLocation::isLegacyCode($code)) {
-            return \App\Services\Cloud\CloudCountry::url(substr($code, 0, 2));
+            return $this->countryUrl(substr($code, 0, 2), $sharedIndex);
         }
 
         if (CloudLocation::isGpuCode($code)) {
-            return lroute('gpu');
+            return $sharedIndex ? ConsoleHost::siteUrl(route('en.gpu', [], false)) : lroute('gpu');
+        }
+
+        if ($sharedIndex) {
+            return ConsoleHost::siteUrl(route('en.cloud.location', ['location' => $code], false));
         }
 
         $prefix = AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
@@ -1077,6 +1147,15 @@ class CloudCatalogController extends Controller
         return Route::has($prefix.'cloud.location')
             ? route($prefix.'cloud.location', ['location' => $code])
             : url($this->localePath('/cloud/'.$code));
+    }
+
+    private function countryUrl(string $country, bool $sharedIndex): string
+    {
+        $url = CloudCountry::url($country);
+
+        // The existing resolver can fall back to the catalogue itself, which is now localized.
+        return $sharedIndex && ! str_starts_with((string) parse_url($url, PHP_URL_PATH), '/en/')
+            ? ConsoleHost::siteUrl(route('en.cloud.index', [], false)) : $url;
     }
 
     /** نشانیِ صفحهٔ فهرست — با همان محافظِ «روتِ هنوز ثبت‌نشده» */
@@ -1096,9 +1175,13 @@ class CloudCatalogController extends Controller
      * `account/*` را ۳۰۱ به console.servernet.cloud می‌برد، پس نه میزبان را
      * سخت‌کد می‌کنیم و نه در توسعهٔ محلی به دامنهٔ تولید پرت می‌شویم.
      */
-    private function buyUrl(string $locationCode, ?string $slug = null, ?string $billingMode = null): string
+    private function buyUrl(string $locationCode, ?string $slug = null, ?string $billingMode = null, bool $sharedIndex = false): string
     {
         $query = array_filter(['location' => $locationCode, 'plan' => $slug, 'billing_mode' => $billingMode]);
+
+        if ($sharedIndex) {
+            return console_lroute('account.cloud.store', $query);
+        }
 
         return url($this->localePath('/account/cloud-store')).'?'.http_build_query($query);
     }
