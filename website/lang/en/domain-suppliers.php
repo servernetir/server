@@ -78,6 +78,14 @@ return [
     'operation_invalid' => 'The operation changed or is not ready for approval. Review the current invoice and quote.',
     'no_operations' => 'No operations needing review.',
     'review_required' => 'This domain operation needs review.',
+    'transfer_preflight' => [
+        'tld_not_sold' => 'This transfer flow does not support the “.:tld” extension.',
+        'tld_blocked' => 'Transfers for “.:tld” are temporarily unavailable. You have not been charged.',
+        'lookup_failed' => 'We could not check the domain’s status. Try again in a few minutes.',
+        'lookup_unclear' => 'We did not receive a clear response from the registrar. Try again in a few minutes.',
+        'not_registered' => 'This domain is not registered. You can register it now instead of transferring it.',
+        'already_ours' => 'This domain is already in our system. To renew it, go to My Domains.',
+    ],
     'operation_names' => [
         'manage_nameservers' => 'Nameservers',
         'manage_lock' => 'Transfer lock',
