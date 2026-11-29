@@ -28,3 +28,78 @@ if (count($real) < 10 || ! isset($real['config/pages.php'], $real['config/catalo
     throw new RuntimeException('Expected actual public config locale maps to be inventoried');
 }
 echo "Static config localization inventory passed; no config execution or database access.\n";
+
+// careers.php is a known public literal; unlike the general inventory, it can
+// be loaded explicitly without bootstrapping Laravel or sending applications.
+$careers = require dirname(__DIR__).'/config/careers.php';
+$locales = ['fa', 'en', 'tr', ...TARGET_LOCALES];
+// Exercise the actual presentation helper with a synthetic locale only.
+// There is no Laravel application boot, HTTP request or applicant data.
+$fixtureLocale = new class {
+    public string $locale = 'en';
+
+    public function getLocale(): string
+    {
+        return $this->locale;
+    }
+};
+function app(): object
+{
+    global $fixtureLocale;
+
+    return $fixtureLocale;
+}
+require_once dirname(__DIR__).'/app/helpers.php';
+$assert = static function (bool $condition, string $message): void {
+    if (! $condition) {
+        throw new RuntimeException($message);
+    }
+};
+$assert(count($careers['perks']) === 4, 'Careers: expected four existing benefits');
+$assert(array_column($careers['positions'], 'slug') === [
+    'linux-network-engineer', 'devops-sre', 'fullstack-developer',
+    'technical-support', 'sales-account', 'content-seo',
+], 'Careers: role slugs and ordering must remain unchanged');
+$assert(count($real['config/careers.php']) === 10, 'Careers: expected ten public locale maps');
+foreach ($real['config/careers.php'] as $map) {
+    $assert($map['complete'], 'Careers: missing locale map');
+}
+foreach (['perks', 'positions'] as $section) {
+    foreach ($careers[$section] as $index => $row) {
+        if ($section === 'positions') {
+            $assert($row['type'] === 'full', 'Careers: employment type must remain unchanged');
+        }
+        foreach ($locales as $locale) {
+            $where = "Careers {$section}.{$index}.{$locale}";
+            $copy = $row[$locale] ?? [];
+            $fixtureLocale->locale = $locale;
+            $assert(lc($row) === $copy, $where.' incorrect locale selected by lc()');
+            $assert(array_keys($copy) === array_keys($row['en']), $where.' missing native fields');
+            $assert(is_string($copy['t']) && trim($copy['t']) !== '', $where.' empty title');
+            $assert(is_string($copy['d']) && trim($copy['d']) !== '', $where.' empty description');
+            $assert(! str_contains($copy['t'], "'") && ! str_contains($copy['t'], '\\'), $where.' invalid form option literal');
+            if ($locale !== 'en') {
+                $assert($copy['t'] !== $row['en']['t'] && $copy['d'] !== $row['en']['d'], $where.' English fallback');
+            }
+            if ($section === 'positions') {
+                $assert(count($copy['req']) === count($row['en']['req']), $where.' missing requirements');
+                foreach ($copy['req'] as $requirement) {
+                    $assert(is_string($requirement) && trim($requirement) !== '', $where.' empty requirement');
+                }
+                if ($row['slug'] === 'technical-support' && in_array($locale, TARGET_LOCALES, true)) {
+                    $assert(str_contains($copy['req'][3], '24/7'), $where.' support shift coverage changed');
+                }
+            }
+        }
+    }
+}
+$careersView = (string) file_get_contents(dirname(__DIR__).'/resources/views/pages/careers.blade.php');
+preg_match_all("/__\\('ui\\.([a-z_]+)'/", $careersView, $careersUiKeys);
+$assert(count(array_unique($careersUiKeys[1])) >= 20, 'Careers: UI key inventory incomplete');
+foreach ($locales as $locale) {
+    $ui = require dirname(__DIR__).'/lang/'.$locale.'/ui.php';
+    foreach ($careersUiKeys[1] as $key) {
+        $assert(isset($ui[$key]) && is_string($ui[$key]) && trim($ui[$key]) !== '', "Careers: missing UI {$locale}.{$key}");
+    }
+}
+echo "Careers public copy: 10 maps, 44 fields in each of seven locales, no submission or external service.\n";
