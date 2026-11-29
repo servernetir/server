@@ -1,0 +1,14 @@
+{
+  "id": "/account",
+  "name": "ServerNet Console",
+  "short_name": "ServerNet",
+  "start_url": "/account",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {"src": "/assets/img/servernet-push-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/servernet-push-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

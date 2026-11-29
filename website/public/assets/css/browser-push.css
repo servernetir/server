@@ -1,0 +1,44 @@
+.sn-push-card[hidden],
+.sn-push-card [hidden],
+.sn-ticket-live[hidden],
+[data-ticket-close][hidden],
+[data-ticket-closed-note][hidden],
+[data-ticket-reopen-hint][hidden] { display: none !important; }
+.sn-push-card {
+  position: relative;
+  overflow: hidden;
+  padding: 19px 21px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid #3b82f6;
+  background: linear-gradient(125deg, rgba(59,130,246,.08), transparent 70%);
+}
+.sn-push-main { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.sn-push-icon {
+  flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px;
+  display: grid; place-items: center; color: #3b82f6; position: relative;
+  background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.2);
+}
+.sn-push-icon svg { width: 25px; height: 25px; }
+.sn-push-icon i {
+  position: absolute; width: 10px; height: 10px; inset-block-start: 10px;
+  inset-inline-end: 10px; border-radius: 100%; background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34,197,94,.15);
+}
+.sn-push-copy { flex: 1; min-width: 0; }
+.sn-push-copy h2 { font-size: 17px; margin: 3px 0 6px; color: var(--text); line-height: 1.6; }
+.sn-push-copy p { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--muted); overflow-wrap: anywhere; }
+.sn-push-copy .sn-push-eyebrow { font-size: 10px; letter-spacing: .08em; color: #3b82f6; font-weight: 700; }
+.sn-push-state { padding-block-start: 9px; }
+.sn-push-state:has([data-push-state="active"]:not([hidden])) { color: var(--ok); }
+.sn-push-state:has([data-push-state="error"]:not([hidden])) { color: var(--danger); }
+.sn-push-actions { margin-block-start: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.sn-push-actions .pnl-btn { justify-content: center; max-width: 100%; white-space: normal; }
+.sn-push-settings-link { color: #3b82f6; font-size: 12px; padding: 8px; }
+.sn-push-privacy { margin: 10px 0 0; color: var(--dim); font-size: 12px; line-height: 1.8; }
+.sn-ticket-live { margin: 0 0 12px; padding: 10px 14px; background: var(--ok-bg); border: 1px solid var(--ok-line); border-radius: 10px; color: var(--ok); font-size: 13px; }
+@media (max-width: 560px) {
+  .sn-push-card { padding: 15px 14px; }
+  .sn-push-main { gap: 11px; }
+  .sn-push-icon { flex-basis: 42px; width: 42px; height: 42px; border-radius: 12px; }
+  .sn-push-actions .pnl-btn { flex: 1 1 140px; }
+}
