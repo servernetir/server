@@ -75,4 +75,32 @@ foreach (TARGET_LOCALES as $locale) {
     batchExpect($refund['admin_iban'] === 'IBAN', "$locale/refund must preserve the bank identifier");
     batchExpect(str_contains($refund['toman'], 'IRT'), "$locale/refund must preserve the currency code");
 }
+
+// These groups contain dynamically selected invoice errors and campaign
+// statuses as well as literal Blade references. Check the entire dictionaries.
+foreach (['marketing', 'email-campaigns'] as $group) {
+    $reference = loadDictionary($lang.'/en/'.$group.'.php');
+    foreach (TARGET_LOCALES as $locale) {
+        $target = loadDictionary($lang.'/'.$locale.'/'.$group.'.php');
+        batchExpect(compareDictionaries($reference, $target) === ['missing' => [], 'extra' => [], 'invalid' => []],
+            "$locale/$group must match the full reference dictionary");
+        foreach ($reference as $key => $text) {
+            batchExpect($target[$key] !== $text, "$locale/$group.$key must not use English copy");
+        }
+        if ($group === 'email-campaigns') {
+            preg_match_all('/\{\{[^{}]+\}\}/u', $reference['template_help'], $sourceTokens);
+            preg_match_all('/\{\{[^{}]+\}\}/u', $target['template_help'], $targetTokens);
+            sort($sourceTokens[0], SORT_STRING);
+            sort($targetTokens[0], SORT_STRING);
+            batchExpect($sourceTokens[0] === $targetTokens[0] && count($targetTokens[0]) === 4,
+                "$locale/$group must retain each supported personalization token exactly");
+            foreach (['restore_help', 'restore_file'] as $key) {
+                foreach (['CSV', 'email', 'name', 'full_name'] as $column) {
+                    batchExpect(preg_match('/\b'.preg_quote($column, '/').'\b/', $target[$key]) === 1,
+                        "$locale/$group.$key must retain the CSV column/format $column");
+                }
+            }
+        }
+    }
+}
 echo "Offline translation batch contract checks passed.\n";
