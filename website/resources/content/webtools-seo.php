@@ -15,6 +15,98 @@ return [
     // ═══════════════════════ متن و کد ═══════════════════════
 
     "json-formatter" => [
+        'ru' => [
+            'intro' => 'Минифицированный JSON из API почти невозможно читать. Инструмент расставляет отступы и указывает точное место ошибки в структуре. Частая причина ошибки — запятая после последнего элемента массива или свойства объекта: в JavaScript она допустима, в JSON — нет.',
+            'steps' => [
+                0 => 'Вставьте ответ API или содержимое файла JSON в поле ввода.',
+                1 => 'Форматирование выполняется сразу. Если структура неверна, появится сообщение с местом ошибки.',
+                2 => 'Нажмите кнопку минификации, чтобы снова сделать текст компактным для передачи.',
+                3 => 'Скопируйте результат или вставьте его прямо в редактор.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Почему мой JSON помечен как неверный, хотя работает в браузере?',
+                    'a' => 'Вероятно, это объект JavaScript, а не JSON. Ключи в JSON заключают в двойные кавычки; завершающие запятые и одинарные кавычки недопустимы.',
+                ],
+                1 => [
+                    'q' => 'Мои данные где-нибудь сохраняются?',
+                    'a' => 'Нет. Обработка идёт в вашем браузере, на наши серверы ничего не отправляется. Инструмент продолжит работать даже без интернета.',
+                ],
+                2 => [
+                    'q' => 'Поддерживаются ли большие файлы?',
+                    'a' => 'Да, инструмент сохраняет быстродействие при объёме до нескольких мегабайт. Дальше скорость зависит от памяти и процессора вашего устройства.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'API-dən gələn sıxılmış JSON-u oxumaq çətindir. Alət girintilər əlavə edir və struktur pozulubsa, xətanın dəqiq yerini göstərir. Ən çox rast gəlinən səbəb massivin və ya obyektin son elementindən sonra vergüldür — JavaScript-də mümkündür, JSON-da isə yox.',
+            'steps' => [
+                0 => 'API cavabını və ya JSON faylının məzmununu giriş sahəsinə yapışdırın.',
+                1 => 'Formatlama dərhal aparılır; struktur etibarsızdırsa, xətanın yeri göstərilir.',
+                2 => 'Ötürmək üçün mətni yenidən yığcamlaşdırmaq istəsəniz, minifikasiya düyməsinə basın.',
+                3 => 'Nəticəni kopyalayın və ya birbaşa redaktorunuza yapışdırın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Brauzerdə işləyən JSON niyə etibarsız göstərilir?',
+                    'a' => 'Bu, yəqin ki, JSON deyil, JavaScript obyektidir. JSON-da açarlar qoşa dırnaqda olmalıdır; son vergülə və tək dırnağa icazə verilmir.',
+                ],
+                1 => [
+                    'q' => 'Məlumatım haradasa saxlanılır?',
+                    'a' => 'Xeyr. Hər şey brauzerinizdə aparılır, serverlərimizə sorğu getmir. İnterneti ayırsanız belə, alət işləyəcək.',
+                ],
+                2 => [
+                    'q' => 'İri faylları dəstəkləyirmi?',
+                    'a' => 'Bəli, bir neçə meqabayta qədər sürətli işləyir. Daha böyük fayllarda sürət cihazınızın yaddaşından və prosessorundan asılıdır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Le JSON minifié renvoyé par une API est difficile à lire. Cet outil le réindente et repère précisément les erreurs de structure. La cause la plus courante est une virgule après le dernier élément du tableau ou la dernière propriété de l’objet : JavaScript l’accepte, contrairement à JSON.',
+            'steps' => [
+                0 => 'Collez la réponse de l’API ou le contenu de votre fichier JSON dans le champ de saisie.',
+                1 => 'La mise en forme est immédiate. Si la structure est invalide, le message indique où se trouve l’erreur.',
+                2 => 'Utilisez le bouton de minification pour rendre le texte à nouveau compact avant de le transmettre.',
+                3 => 'Copiez le résultat ou collez-le directement dans votre éditeur.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Pourquoi mon JSON est-il signalé comme invalide alors qu’il fonctionne dans le navigateur ?',
+                    'a' => 'Il s’agit probablement d’un objet JavaScript et non de JSON. En JSON, les clés doivent être entre guillemets doubles ; les virgules finales et les guillemets simples ne sont pas admis.',
+                ],
+                1 => [
+                    'q' => 'Mes données sont-elles enregistrées quelque part ?',
+                    'a' => 'Non. Tout se passe dans votre navigateur : aucune requête n’atteint nos serveurs. Même si vous coupez Internet, l’outil continue de fonctionner.',
+                ],
+                2 => [
+                    'q' => 'L’outil prend-il en charge les fichiers volumineux ?',
+                    'a' => 'Oui, l’outil reste réactif jusqu’à plusieurs mégaoctets. Au-delà, sa vitesse dépend de la mémoire et du processeur de votre appareil.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يصعب قراءة JSON المصغّر القادم من API. تضبط هذه الأداة المسافات البادئة وتحدّد موضع الخطأ بدقة إذا كانت البنية غير صالحة. والسبب الأكثر شيوعًا هو فاصلة بعد آخر عنصر في مصفوفة أو كائن؛ فهي مقبولة في JavaScript لكن لا يُسمح بها في JSON.',
+            'steps' => [
+                0 => 'ألصق استجابة API أو محتوى ملف JSON في حقل الإدخال.',
+                1 => 'يظهر التنسيق فورًا. إذا كانت البنية غير صالحة، ستظهر رسالة تحدّد موضع الخطأ.',
+                2 => 'استخدم زر التصغير لإعادة النص إلى صيغة مضغوطة مناسبة للنقل.',
+                3 => 'انسخ النتيجة أو ألصقها مباشرةً في محرّرك.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'لماذا يُعدّ JSON الخاص بي غير صالح مع أنه يعمل في المتصفح؟',
+                    'a' => 'ربما كان كائن JavaScript لا JSON. يشترط JSON وضع المفاتيح بين علامات اقتباس مزدوجة، ولا يسمح بالفواصل الأخيرة أو علامات الاقتباس المفردة.',
+                ],
+                1 => [
+                    'q' => 'هل تُحفظ بياناتي في أي مكان؟',
+                    'a' => 'لا. تجري المعالجة في متصفحك ولا يصل أي طلب إلى خوادمنا. سيظلّ بإمكانك استخدام الأداة حتى بعد قطع اتصال الإنترنت.',
+                ],
+                2 => [
+                    'q' => 'هل تتعامل الأداة مع الملفات الكبيرة؟',
+                    'a' => 'نعم، تبقى الأداة سريعة الاستجابة حتى بضعة ميغابايت. وبعد ذلك تعتمد السرعة على ذاكرة جهازك ومعالجه.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "JSON فشرده‌ای که از یک API برمی‌گردد عملاً غیرقابل‌خواندن است؛ این ابزار آن را تورفتگی‌دار می‌کند و اگر ساختارش خراب باشد، محل دقیق خطا را نشان می‌دهد. شایع‌ترین دلیل نامعتبر بودن JSON یک کاماست که بعد از آخرین عضو آرایه یا شیء جا مانده — چیزی که در جاوااسکریپت مجاز است ولی در JSON نه.",
             "steps" => [
@@ -60,6 +152,98 @@ return [
     ],
 
     "base64" => [
+        'ru' => [
+            'intro' => 'Base64 превращает двоичные данные в текст, который можно передать по текстовому каналу: через почту, JSON или URL. Это не шифрование: любой может выполнить обратное преобразование на этой же странице. Не используйте Base64 для сокрытия пароля или ключа API.',
+            'steps' => [
+                0 => 'Введите текст или данные в поле выше.',
+                1 => 'Нажмите «Кодировать» для преобразования в Base64 или «Декодировать» для обратного преобразования.',
+                2 => 'Если результат выглядит нечитаемым, на входе, вероятно, некорректный Base64 или двоичные данные.',
+                3 => 'Скопируйте результат.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Обеспечивает ли Base64 какую-либо защиту?',
+                    'a' => 'Нет. Это обратимое преобразование формата. Для конфиденциальности нужно настоящее шифрование, например AES.',
+                ],
+                1 => [
+                    'q' => 'Почему объём данных увеличился?',
+                    'a' => 'Base64 превращает каждые 3 байта в 4 символа: объём увеличивается примерно на 33 процента. Поэтому встраивать большое изображение прямо в CSS обычно невыгодно.',
+                ],
+                2 => [
+                    'q' => 'Где это обычно используется?',
+                    'a' => 'В почтовых вложениях, URL data:image в HTML и CSS, заголовке Authorization при аутентификации Basic и для передачи двоичных данных в JSON.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Base64 ikilik məlumatı e-poçt, JSON və ya URL kimi mətn kanallarında ötürülə bilən mətnə çevirir. Bu şifrələmə deyil — hər kəs elə bu səhifədə onu geri aça bilər. Parolu və ya API açarını gizlətmək üçün Base64-dən istifadə etməyin.',
+            'steps' => [
+                0 => 'Mətni və ya məlumatı yuxarıdakı sahəyə daxil edin.',
+                1 => 'Base64-ə çevirmək üçün «Kodlaşdır», geri çevirmək üçün «Kodu aç» düyməsinə basın.',
+                2 => 'Nəticə oxunmursa, giriş ya etibarlı Base64 deyil, ya da ikilik məlumatdır.',
+                3 => 'Nəticəni kopyalayın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Base64 məlumatı qoruyurmu?',
+                    'a' => 'Xeyr. Bu, geri çevrilə bilən format dəyişikliyidir. Məxfilik üçün AES kimi şifrələmə lazımdır.',
+                ],
+                1 => [
+                    'q' => 'Məlumatın həcmi niyə artdı?',
+                    'a' => 'Base64 hər 3 baytı 4 simvola çevirir; həcm təxminən 33 faiz artır. Buna görə böyük şəkli birbaşa CSS-ə daxil etmək adətən sərfəli deyil.',
+                ],
+                2 => [
+                    'q' => 'Adətən harada işlədilir?',
+                    'a' => 'E-poçt qoşmalarında, HTML və CSS-də data:image URL-lərində, Basic doğrulamasında Authorization başlığında və JSON daxilində ikilik məlumat daşımaq üçün.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Base64 transforme les données binaires en texte transmissible par e-mail, dans du JSON ou dans une URL. Ce n’est pas du chiffrement : n’importe qui peut inverser la conversion sur cette page. N’utilisez jamais Base64 pour masquer un mot de passe ou une clé d’API.',
+            'steps' => [
+                0 => 'Saisissez votre texte ou vos données dans le champ ci-dessus.',
+                1 => 'Choisissez « Encoder » pour convertir en Base64 ou « Décoder » pour revenir au texte d’origine.',
+                2 => 'Si le résultat décodé est illisible, les données d’entrée ne sont probablement pas en Base64 valide, ou elles représentent des données binaires.',
+                3 => 'Copiez le résultat obtenu.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Base64 apporte-t-il une quelconque sécurité ?',
+                    'a' => 'Aucune. Il s’agit simplement d’un changement de format réversible. Pour préserver la confidentialité, utilisez un vrai chiffrement, tel qu’AES.',
+                ],
+                1 => [
+                    'q' => 'Pourquoi les données prennent-elles plus de place ?',
+                    'a' => 'Base64 transforme chaque groupe de 3 octets en 4 caractères, soit environ 33 pour cent de plus. Intégrer une image volumineuse directement dans le CSS est donc rarement avantageux.',
+                ],
+                2 => [
+                    'q' => 'Dans quels cas l’utilise-t-on souvent ?',
+                    'a' => 'Dans les pièces jointes, les URL data:image en HTML ou en CSS, l’en-tête Authorization de l’authentification Basic et le transport de données binaires dans du JSON.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يحوّل Base64 البيانات الثنائية إلى نص قابل للنقل عبر قنوات نصية مثل البريد الإلكتروني أو JSON أو عنوان URL. هذا ليس تشفيرًا؛ يمكن لأي شخص عكس التحويل من هذه الصفحة. لا تستخدم Base64 لإخفاء كلمة مرور أو مفتاح API.',
+            'steps' => [
+                0 => 'أدخل النص أو البيانات في الحقل أعلاه.',
+                1 => 'اضغط «ترميز» للتحويل إلى Base64 أو «فك الترميز» لعكس التحويل.',
+                2 => 'إذا بدا الناتج غير مفهوم، فربما كان الإدخال ليس بصيغة Base64 صالحة أو كان يمثّل بيانات ثنائية.',
+                3 => 'انسخ النتيجة.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يوفّر Base64 أي حماية؟',
+                    'a' => 'لا. إنه مجرد تغيير صيغة قابل للعكس. ولحماية السرّية تحتاج إلى تشفير فعلي مثل AES.',
+                ],
+                1 => [
+                    'q' => 'لماذا ازداد حجم بياناتي؟',
+                    'a' => 'يحوّل Base64 كل 3 بايتات إلى 4 محارف، أي زيادة بنحو 33 بالمئة. لذلك لا يكون تضمين صورة كبيرة مباشرةً في CSS خيارًا مناسبًا عادةً.',
+                ],
+                2 => [
+                    'q' => 'أين يُستخدم عادةً؟',
+                    'a' => 'في مرفقات البريد، وعناوين data:image ضمن HTML وCSS، وترويسة Authorization في المصادقة Basic، ونقل البيانات الثنائية داخل JSON.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "Base64 داده‌ی دودویی را به متنی تبدیل می‌کند که از کانال‌های متنی مثل ایمیل، JSON یا آدرس اینترنتی سالم عبور کند. مهم است بدانید این رمزنگاری نیست — هرکسی می‌تواند آن را در همین صفحه بازگرداند؛ پس هرگز رمز عبور یا کلید API را با Base64 مخفی نکنید.",
             "steps" => [
@@ -105,6 +289,98 @@ return [
     ],
 
     "url-encoder" => [
+        'ru' => [
+            'intro' => 'В URL допустим ограниченный набор символов. Пробелы, нелатинские буквы и знаки вроде амперсанда или знака равенства нужно процентно кодировать, иначе ссылка перестанет работать. Инструмент выполняет то же преобразование, что и encodeURIComponent в JavaScript.',
+            'steps' => [
+                0 => 'Введите URL или параметр, который нужно закодировать.',
+                1 => 'Нажмите «Кодировать», чтобы преобразовать специальные символы в процентный формат.',
+                2 => 'Выберите «Декодировать», чтобы прочитать уже закодированный URL.',
+                3 => 'Вставьте результат в код или адресную строку.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Чем кодирование всего URL отличается от кодирования параметра?',
+                    'a' => 'Кодирование всего URL преобразует и структурные двоеточия с косыми чертами, из-за чего ссылка перестаёт работать. Обычно кодируют только значения параметров.',
+                ],
+                1 => [
+                    'q' => 'Пробел нужно заменять на %20 или на плюс?',
+                    'a' => 'В пути всегда используйте %20. Плюс обозначает пробел только в строке запроса при старом формате кодирования форм.',
+                ],
+                2 => [
+                    'q' => 'Работают ли URL с нелатинскими буквами?',
+                    'a' => 'Да. Браузеры отправляют их в процентно кодированном виде, но показывают читаемыми. Если передаёте ссылку другим способом, надёжнее вставлять закодированную версию.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'URL-lər məhdud simvol dəstini qəbul edir. Boşluqları, latın əlifbasından kənar hərfləri, ampersand və bərabərlik kimi işarələri faizlə kodlaşdırmaq lazımdır, yoxsa keçid işləməz. Alət JavaScript-dəki encodeURIComponent ilə eyni işi görür.',
+            'steps' => [
+                0 => 'Kodlaşdırmaq istədiyiniz URL-i və ya parametri daxil edin.',
+                1 => 'Xüsusi simvolları faiz formatına çevirmək üçün «Kodlaşdır» düyməsinə basın.',
+                2 => 'Əvvəlcədən kodlaşdırılmış URL-i oxumaq üçün «Kodu aç» seçin.',
+                3 => 'Nəticəni kodunuzda və ya ünvan sətrində istifadə edin.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Bütöv URL-i kodlaşdırmaqla parametri kodlaşdırmağın fərqi nədir?',
+                    'a' => 'Bütöv URL kodlaşdırılanda onun quruluşundakı iki nöqtələr və kəsr xətləri də çevrilir, keçid pozulur. Adətən yalnız parametr dəyərləri kodlaşdırılır.',
+                ],
+                1 => [
+                    'q' => 'Boşluq %20 ilə, yoxsa toplama işarəsi ilə əvəz olunmalıdır?',
+                    'a' => 'Yolda həmişə %20 istifadə edin. Toplama işarəsi yalnız köhnə forma kodlaşdırmasında sorğu sətrində boşluq deməkdir.',
+                ],
+                2 => [
+                    'q' => 'Latın əlifbasından kənar hərfləri olan URL-lər işləyirmi?',
+                    'a' => 'Bəli. Brauzerlər onları faizlə kodlaşdırılmış formada göndərir, amma oxunaqlı göstərirlər. Başqa yerdə paylaşanda kodlaşdırılmış versiyanı yapışdırmaq daha etibarlıdır.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Les URL admettent un ensemble limité de caractères. Les espaces, les lettres non latines et des signes comme l’esperluette ou le signe égal doivent être encodés en pourcentage pour que le lien fonctionne. Cet outil reproduit le comportement de encodeURIComponent en JavaScript.',
+            'steps' => [
+                0 => 'Saisissez l’URL ou le paramètre à encoder.',
+                1 => 'Cliquez sur « Encoder » pour convertir les caractères spéciaux au format avec pourcentage.',
+                2 => 'Choisissez « Décoder » pour lire une URL déjà encodée.',
+                3 => 'Utilisez le résultat dans votre code ou dans la barre d’adresse.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Quelle différence entre encoder l’URL entière et encoder un paramètre ?',
+                    'a' => 'Encoder toute l’URL transforme aussi les deux-points et les barres obliques qui en forment la structure, ce qui casse le lien. En général, n’encodez que les valeurs des paramètres.',
+                ],
+                1 => [
+                    'q' => 'Faut-il remplacer une espace par %20 ou par un signe plus ?',
+                    'a' => 'Dans le chemin, utilisez toujours %20. Le signe plus ne représente une espace que dans la chaîne de requête avec l’ancien encodage des formulaires.',
+                ],
+                2 => [
+                    'q' => 'Les URL comportant des caractères non latins fonctionnent-elles ?',
+                    'a' => 'Oui. Les navigateurs les transmettent encodées en pourcentage, mais les affichent sous une forme lisible. Pour les partager ailleurs, il est plus sûr de coller la version encodée.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تقبل عناوين URL مجموعة محدودة من المحارف. يجب ترميز المسافات والأحرف غير اللاتينية ورموز مثل علامة العطف أو المساواة بالترميز المئوي كي يعمل الرابط. تنفّذ الأداة ما تنفّذه دالة encodeURIComponent في JavaScript تمامًا.',
+            'steps' => [
+                0 => 'أدخل عنوان URL أو المُعامل الذي تريد ترميزه.',
+                1 => 'اضغط «ترميز» لتحويل المحارف الخاصة إلى صيغة الترميز المئوي.',
+                2 => 'اختر «فك الترميز» لقراءة عنوان URL مرمّز مسبقًا.',
+                3 => 'استخدم الناتج في الكود أو في شريط العناوين.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'ما الفرق بين ترميز عنوان URL كامل وترميز مُعامل؟',
+                    'a' => 'يؤدّي ترميز العنوان كاملًا إلى تحويل النقطتين والشرطات المائلة التي تكوّن بنيته، فيتعطّل الرابط. في العادة، رمّز قيم المُعاملات فقط.',
+                ],
+                1 => [
+                    'q' => 'هل تُستبدل المسافة بـ %20 أم بعلامة زائد؟',
+                    'a' => 'استخدم %20 دائمًا في المسار. ولا تعني علامة الزائد مسافةً إلا في سلسلة الاستعلام عند استخدام ترميز النماذج القديم.',
+                ],
+                2 => [
+                    'q' => 'هل تعمل عناوين URL التي تتضمّن أحرفًا غير لاتينية؟',
+                    'a' => 'نعم. ترسلها المتصفحات بالترميز المئوي لكنها تعرضها بصيغة مقروءة. وعند مشاركتها في مكان آخر، يكون لصق النسخة المرمّزة أفضل.',
+                ],
+            ],
+        ],
         "fa" => [
             "intro" => "آدرس‌های اینترنتی فقط مجموعه‌ی محدودی از نویسه‌ها را می‌پذیرند؛ فاصله، حروف فارسی و نشانه‌هایی مثل و یا مساوی باید به شکل درصدی کدگذاری شوند تا لینک نشکند. این ابزار همان کاری را می‌کند که تابع encodeURIComponent در جاوااسکریپت انجام می‌دهد.",
             "steps" => [
@@ -1211,6 +1487,118 @@ return [
     ],
 
     'css-formatter' => [
+        'ru' => [
+            'intro' => 'В URI данных вроде url(data:image/svg+xml;base64,...) точка с запятой — часть адреса, а не разделитель объявлений. Форматировщик, который просто делит текст по {, } и ;, разорвёт таблицу стилей в этом месте; это происходит и с content: "a { b". Наш инструмент разбирает CSS на токены, сохраняя строки, комментарии и содержимое url() без изменений.',
+            'steps' => [
+                0 => 'Вставьте минифицированный CSS в поле ввода. Результат обновляется по мере ввода.',
+                1 => 'Выберите отступ: 2 пробела, 4 пробела или табуляция.',
+                2 => 'Выберите, где поставить открывающую фигурную скобку: на текущей строке или на следующей.',
+                3 => 'При необходимости включите параметры: один селектор на строку, пустая строка между правилами, сохранение комментариев.',
+                4 => 'Посмотрите число правил и объявлений, затем нажмите «Копировать».',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Мой CSS куда-нибудь загружается?',
+                    'a' => 'Нет. Разбор и вывод выполняет JavaScript в вашей вкладке браузера. Инструмент не отправляет сетевых запросов. Оставьте вкладку «Сеть» инструментов разработчика открытой при форматировании — новых запросов не будет.',
+                ],
+                1 => [
+                    'q' => 'Может ли форматирование изменить внешний вид страницы?',
+                    'a' => 'Пробелы в CSS не всегда незначимы. В селекторе .a .b ищет потомка, а .a.b требует оба класса на одном элементе. В calc() пробелы вокруг + и - обязательны, иначе значение недействительно. Инструмент сохраняет значимые пробелы и нормализует только пробелы вокруг запятых, двоеточий и комбинаторов >, + и ~.',
+                ],
+                2 => [
+                    'q' => 'Что произойдёт, если отключить сохранение комментариев?',
+                    'a' => 'Только эта настройка меняет побайтовое содержимое. Удалённый комментарий заменяется одним пробелом, чтобы токены по бокам не склеились. Поэтому .a/*x*/.b станет .a .b, что отличается по смыслу от .a.b. Если комментарии стоят внутри селектора или значения, оставьте параметр включённым.',
+                ],
+                3 => [
+                    'q' => 'Поддерживаются ли вложенный CSS и современные директивы?',
+                    'a' => 'Да. Анализатор обрабатывает любой блок, открытый символом {. Поэтому он корректно выставляет отступы при нативной вложенности CSS с &, а также для @media, @supports, @container, @layer, @keyframes, @font-face и @page. Если скобка, строка или комментарий не закрыты, инструмент исправляет результат и показывает предупреждение.',
+                ],
+            ],
+        ],
+        'az' => [
+            'intro' => 'url(data:image/svg+xml;base64,...) kimi məlumat URI-sində nöqtəli vergül elanı ayırmır; o, ünvanın bir hissəsidir. Sadəcə {, } və ; üzrə bölən formatlayıcı həmin yerdə üslub vərəqini pozur; content: "a { b"-də də belə olur. Bu alət mətni kəsmək əvəzinə CSS-i tokenlərə ayırır, mətn sətirlərini, şərhləri və url() məzmununu dəyişdirmir.',
+            'steps' => [
+                0 => 'Minifikasiya olunmuş CSS-i giriş sahəsinə yapışdırın; yazdıqca nəticə yenilənir.',
+                1 => 'Girintini seçin: 2 boşluq, 4 boşluq və ya tabulyasiya.',
+                2 => 'Açılan fiqurlu mötərizənin eyni sətirdə, yoxsa növbəti sətirdə duracağını seçin.',
+                3 => 'Hər sətirdə bir seçici, qaydalar arasında boş sətir və şərhləri saxlama seçimlərini dəyişin.',
+                4 => 'Qayda və elan sayğaclarına baxıb «Kopyala» düyməsinə basın.',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'CSS kodum harasa göndərilir?',
+                    'a' => 'Xeyr. Təhlil və yenidən yazma brauzerinizin vərəqində JavaScript ilə aparılır, şəbəkəyə sorğu getmir. Formatlama zamanı tərtibatçı alətlərinin Network bölməsini açıq saxlasanız, yeni sorğu görməyəcəksiniz.',
+                ],
+                1 => [
+                    'q' => 'Formatlama səhifəmin görünüşünü dəyişə bilərmi?',
+                    'a' => 'CSS-də boşluqların həmişə əhəmiyyətsiz olduğu doğru deyil. Seçicilərdə .a .b törəmə elementi seçir, .a.b isə iki sinfi eyni elementdə tələb edir. calc() daxilində + və - ətrafındakı boşluqlar məcburidir, yoxsa dəyər etibarsızdır. Alət bu boşluqları saxlayır və yalnız vergüllər, iki nöqtələr və >, +, ~ kombinatorları ətrafındakı boşluqları düzəldir.',
+                ],
+                2 => [
+                    'q' => '«Şərhləri saxla» seçimini söndürsəm nə olar?',
+                    'a' => 'Nəticənin mənbə ilə bayt-bayt eyni olmadığı yeganə ayar budur. Silinmiş şərh bir boşluqla əvəz olunur ki, iki tərəfdəki tokenlər birləşməsin. Beləcə .a/*x*/.b ifadəsi .a .b olur və .a.b ilə eyni məna daşımır. Seçici və ya dəyərin daxilində şərh varsa, seçimi açıq saxlayın.',
+                ],
+                3 => [
+                    'q' => 'İç-içə CSS və müasir @ qaydaları dəstəklənirmi?',
+                    'a' => 'Bəli. Təhliledici ümumidir və { ilə açılan bütün blokları izləyir. CSS-də & ilə təbii iç-içə yerləşməni, eləcə də @media, @supports, @container, @layer, @keyframes, @font-face və @page qaydalarını düzgün girintiləyir. Mötərizə, mətn sətri və ya şərh bağlanmayıbsa, alət nəticəni düzəldib xəbərdarlıq göstərir.',
+                ],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Dans un URI de données comme url(data:image/svg+xml;base64,...), le point-virgule fait partie de l’adresse et ne sépare pas les déclarations. Un outil qui découpe simplement sur {, } et ; brise la feuille de style à cet endroit, et produit le même effet avec content: "a { b". Cet outil découpe le CSS en unités syntaxiques et conserve les chaînes, les commentaires et le contenu de url() intacts.',
+            'steps' => [
+                0 => 'Collez le CSS minifié dans le champ : la sortie se reconstruit à mesure que vous saisissez du texte.',
+                1 => 'Réglez le retrait sur 2 espaces, 4 espaces ou une tabulation.',
+                2 => 'Choisissez si l’accolade ouvrante reste sur la même ligne ou passe à la suivante.',
+                3 => 'Activez ou désactivez les options : un sélecteur par ligne, ligne vide entre les règles et conservation des commentaires.',
+                4 => 'Vérifiez les compteurs de règles et de déclarations, puis cliquez sur « Copier ».',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'Mon CSS est-il envoyé quelque part ?',
+                    'a' => 'Non. L’analyse et la réécriture sont faites en JavaScript dans votre onglet, sans aucune requête réseau de l’outil. Laissez ouvert le panneau Réseau des outils de développement pendant la mise en forme : aucune requête ne s’y ajoutera.',
+                ],
+                1 => [
+                    'q' => 'La mise en forme peut-elle modifier le rendu de ma page ?',
+                    'a' => 'Les espaces ne sont pas toujours insignifiantes en CSS. Le sélecteur .a .b cible un descendant, alors que .a.b exige les deux classes sur un même élément. Dans calc(), les espaces autour de + et - sont obligatoires. Cet outil conserve les espaces significatives et normalise uniquement celles autour des virgules, des deux-points et des combinateurs >, + et ~.',
+                ],
+                2 => [
+                    'q' => 'Que se passe-t-il si je désactive la conservation des commentaires ?',
+                    'a' => 'Avec cette option désactivée, le contenu n’est plus identique octet pour octet. Un commentaire supprimé est remplacé par une espace pour empêcher la fusion des unités voisines. Ainsi, .a/*x*/.b devient .a .b, qui n’a pas le même sens que .a.b. Laissez l’option active si un commentaire se trouve dans un sélecteur ou dans une valeur.',
+                ],
+                3 => [
+                    'q' => 'L’outil gère-t-il le CSS imbriqué et les règles @ modernes ?',
+                    'a' => 'Oui. L’analyseur générique suit tout bloc ouvert par {. Il indente donc correctement l’imbrication native avec &, ainsi que @media, @supports, @container, @layer, @keyframes, @font-face et @page. En cas d’accolade, de chaîne ou de commentaire non fermé, il corrige la sortie et affiche un avertissement.',
+                ],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'في معرّف URI للبيانات مثل url(data:image/svg+xml;base64,...) تكون الفاصلة المنقوطة جزءًا من العنوان، لا فاصلًا بين التصريحات. وتفسد أدوات التنسيق التي تقسّم النص عند { و} و; ورقة الأنماط هناك، ويحدث الأمر نفسه مع content: "a { b". تحلّل هذه الأداة كود CSS إلى وحدات بدلًا من تقطيع النص؛ فتُبقي السلاسل والتعليقات ومحتوى url() دون تغيير.',
+            'steps' => [
+                0 => 'ألصق CSS المصغّر في حقل الإدخال؛ يتجدّد الناتج أثناء الكتابة.',
+                1 => 'اضبط المسافة البادئة باختيار 2 أو 4 مسافات أو علامة جدولة.',
+                2 => 'اختر وضع القوس المعقوف الافتتاحي في السطر نفسه أو السطر التالي.',
+                3 => 'اضبط خيارات محدّد واحد لكل سطر، وترك سطر فارغ بين القواعد، والاحتفاظ بالتعليقات.',
+                4 => 'راجع عدد القواعد والتصريحات ثم اضغط «نسخ».',
+            ],
+            'faq' => [
+                0 => [
+                    'q' => 'هل يُرفع كود CSS الخاص بي إلى أي مكان؟',
+                    'a' => 'لا. يجري التحليل وإعادة إخراج الكود في JavaScript داخل علامة تبويب متصفحك دون أن ترسل الأداة أي طلب عبر الشبكة. أبقِ لوحة الشبكة في أدوات المطوّرين مفتوحة أثناء التنسيق، ولن ترى أي طلب جديد.',
+                ],
+                1 => [
+                    'q' => 'هل يمكن للتنسيق أن يغيّر طريقة عرض صفحتي؟',
+                    'a' => 'ليست المسافات في CSS عديمة الأثر دائمًا. فالمحدّد .a .b يطابق عنصرًا تابعًا، بينما يتطلّب .a.b الصنفين في عنصر واحد. وداخل calc() تلزم المسافات حول + و- وإلا كانت القيمة غير صالحة. يحفظ المنسّق المسافات المؤثّرة، ولا يعدّل سوى المسافات حول الفواصل والنقطتين ومُركّبات المحدّدات > و+ و~.',
+                ],
+                2 => [
+                    'q' => 'ماذا يحدث إذا أوقفت خيار الاحتفاظ بالتعليقات؟',
+                    'a' => 'هذا هو الخيار الذي يجعل الناتج غير مطابق للمصدر بايتًا ببايت. يُستبدل التعليق المحذوف بمسافة واحدة كي لا تلتحم الوحدات على جانبيه. لذا يتحوّل .a/*x*/.b إلى .a .b، وهو مختلف في المعنى عن .a.b. إذا تضمّن المحدّد أو القيمة تعليقًا، فاترك الخيار مفعّلًا.',
+                ],
+                3 => [
+                    'q' => 'هل تدعم الأداة CSS المتداخل وقواعد @ الحديثة؟',
+                    'a' => 'نعم. يتتبّع المحلّل أي كتلة تبدأ بـ {، لذا يضبط المسافات البادئة للتداخل الأصلي في CSS باستخدام &، وكذلك لقواعد @media و@supports و@container و@layer و@keyframes و@font-face و@page. وإذا تُرك قوس أو سلسلة أو تعليق مفتوحًا، تُصلح الأداة الناتج وتعرض تحذيرًا.',
+                ],
+            ],
+        ],
         'fa' => [
             'intro' => 'در یک data URI مثل url(data:image/svg+xml;base64,...) سمی‌کالن بخشی از خود آدرس است، نه جداکنندهٔ اعلان. فرمترهایی که فقط روی { و } و ; برش می‌زنند دقیقاً همین‌جا استایل‌شیت را دو نیم می‌کنند و همین اتفاق برای content: "a { b" هم می‌افتد. این ابزار به‌جای برش متنی، CSS را توکن‌به‌توکن می‌خواند، بنابراین رشته‌ها، کامنت‌ها و محتوای url() دست‌نخورده باقی می‌مانند.',
             'steps' => [

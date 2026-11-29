@@ -92,6 +92,19 @@ foreach ($toolCards as $name => $card) {
     }
 }
 
+// These content entries follow the same literal structure read by the actual
+// controller. Do not let PHP parse or shape mismatches fall back silently.
+$toolGuides = require $website.'/resources/content/webtools-seo.php';
+foreach (['json-formatter', 'base64', 'url-encoder', 'css-formatter'] as $slug) {
+    $guide = $toolGuides[$slug] ?? [];
+    expectSame(true, isset($guide['en']['intro'], $guide['en']['steps'], $guide['en']['faq']), "$slug reference guide must have the complete structure");
+    foreach (TARGET_LOCALES as $locale) {
+        expectSame(['missing' => [], 'extra' => [], 'invalid' => []],
+            compareDictionaries(flattenDictionary($guide['en']), flattenDictionary($guide[$locale] ?? [])),
+            "$locale/$slug must have a native intro, steps and FAQ");
+    }
+}
+
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
 foreach ($report as $locale => $groups) {
     foreach ($groups as $group => $result) {

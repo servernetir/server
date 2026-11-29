@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { batches, committedIrt, flatten, isPublicKey, lockedValue, makePlan, makeStudioBatch, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, reviewStudioBatch, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
+import { readFileSync } from 'node:fs';
+import { batches, committedIrt, flatten, footerMenuReferences, isPublicKey, lockedValue, makePlan, makeStudioBatch, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, reviewStudioBatch, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
 
 const source = parseDictionary(`<?php
 return [
@@ -84,11 +85,30 @@ assert.throws(() => reviewStudioBatch(studioGroups, studioPlan.eligible, studioB
 // public UI keys found by the planner. Internal-only/dynamic data and actual
 // translated route/render readiness are intentionally tested separately.
 const livePublic = makePlan();
-for (const key of ['aib_publish', 'parts_count', 'dpg_transfer_wait', 'tfa_recovery_note', 'vnc_notes_2', 'rsl_step_test', 'bl_published', 'iv_credit_failed', 'eu_data_body', 'cl_anchor']) {
+for (const key of ['aib_publish', 'parts_count', 'dpg_transfer_wait', 'tfa_recovery_note', 'vnc_notes_2', 'rsl_step_test', 'bl_published', 'iv_credit_failed', 'eu_data_body', 'cl_anchor', 'f_solutions', 'f_official']) {
     assert(livePublic.eligible.get('ui').has(key), `Expected known public interface key ${key}`);
 }
+assert.deepEqual(footerMenuReferences("    'footer_menu' => [\n        // 'head' => 'ui.inactive',\n        'head' => 'ui.visible',\n        'label' => 'ui.visible',\n    ],\n    'internal' => ['label' => 'ui.private'],"), ['visible']);
 const missingPublicUi = livePublic.plan.filter(job => job.group === 'ui')
     .flatMap(job => job.rows.map(row => `${job.locale}:ui.${row.key}`));
 assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all four new locales, without Laravel fallback');
+
+const guideTargets = ['ru', 'az', 'fr', 'ar'];
+const guideCatalog = parseDictionary(readFileSync(new URL('../resources/content/webtools-seo.php', import.meta.url), 'utf8'));
+for (const slug of ['json-formatter', 'base64', 'url-encoder', 'css-formatter']) {
+    assert(guideTargets.every(locale => guideCatalog.get(slug)?.has(locale)), 'Missing staged guide: ' + slug);
+}
+for (const [slug, translations] of guideCatalog) {
+    if (!guideTargets.some(locale => translations.has(locale))) continue;
+    const original = flatten(translations.get('en'));
+    for (const locale of guideTargets) {
+        assert(translations.has(locale), 'Incomplete localized guide: ' + slug + ' / ' + locale);
+        const localized = flatten(translations.get(locale));
+        assert.deepEqual([...localized.keys()], [...original.keys()], 'Guide step/FAQ shape: ' + slug + ' / ' + locale);
+        for (const [field, source] of original) {
+            assert.equal(validateValue(field, source, localized.get(field), locale), null, 'Guide text: ' + slug + ' / ' + locale + ' / ' + field);
+        }
+    }
+}
 
 console.log('Offline translation gateway checks passed; no credentials, network calls, or site changes.');

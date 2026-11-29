@@ -136,6 +136,16 @@ export function referencedKeys(text) {
     return out;
 }
 
+// The public footer passes only these literal subtitle/link labels into the
+// dynamically called translator. Never inventory the rest of this config.
+export function footerMenuReferences(text) {
+    const block = /^ {4}['"]footer_menu['"]\s*=>\s*\[[^\S\n]*\n([\s\S]*?)^ {4}\],/m.exec(text)?.[1];
+    if (!block) return [];
+    const menu = block.replace(/\/\*[\s\S]*?\*\/|^[\t ]*\/\/.*$/gm, '');
+    const label = /['"](?:head|label)['"]\s*=>\s*(['"])ui\.([a-zA-Z0-9_]+)\1/g;
+    return sorted(new Set([...menu.matchAll(label)].map(m => m[2])));
+}
+
 function publicReferences() {
     const controllers = path.join(ROOT, 'app/Http/Controllers');
     const files = [...walk(path.join(ROOT, 'resources/views')),
@@ -149,6 +159,10 @@ function publicReferences() {
             if (!refs.has(group)) refs.set(group, new Map());
             refs.get(group).set(`${prefix ? 'prefix' : 'key'}:${key}`, { key, prefix });
         }
+    }
+    for (const key of footerMenuReferences(fs.readFileSync(path.join(ROOT, 'config/servernet.php'), 'utf8'))) {
+        if (!refs.has('ui')) refs.set('ui', new Map());
+        refs.get('ui').set('key:' + key, { key, prefix: false });
     }
     return refs;
 }
