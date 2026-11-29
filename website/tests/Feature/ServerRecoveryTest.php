@@ -23,6 +23,8 @@ class ServerRecoveryTest extends TestCase
     private const TASK = 'UPID:testnode:00000001:00000001:00000001:qmrollback:999:test@pam:';
     private array $calls = [];
     private bool $finished = false;
+    private string $exitStatus = 'OK';
+    private bool $ramSnapshot = false;
 
     protected function setUp(): void
     {
@@ -62,7 +64,7 @@ class ServerRecoveryTest extends TestCase
                 ]]);
             }
             if (str_ends_with($path, '/snapshot/'.self::POINT.'/config')) {
-                return Http::response(['data' => ['description' => self::MARKER]]);
+                return Http::response(['data' => ['description' => self::MARKER] + ($this->ramSnapshot ? ['vmstate' => 'fixture:ram'] : [])]);
             }
             if (str_ends_with($path, '/status/current')) { return Http::response(['data' => ['status' => $state]]); }
             if (str_ends_with($path, '/rollback')) {
@@ -70,7 +72,7 @@ class ServerRecoveryTest extends TestCase
                 return Http::response(['data' => self::TASK]);
             }
             if (str_contains($path, '/tasks/')) {
-                return Http::response(['data' => ['status' => $this->finished ? 'stopped' : 'running', 'exitstatus' => 'OK']]);
+                return Http::response(['data' => ['status' => $this->finished ? 'stopped' : 'running', 'exitstatus' => $this->exitStatus]]);
             }
             throw new \LogicException('Unexpected fixture path '.$path);
         });
@@ -152,5 +154,33 @@ class ServerRecoveryTest extends TestCase
         $this->assertFalse(app(ServerRecovery::class)->restore($s, str_repeat('0', 64), (string) Str::uuid()));
         $this->assertFalse(app(ProxmoxClient::class)->dailyRecoveryTask('888', self::TASK)['ok']);
         $this->assertFalse(collect($this->calls)->contains(fn ($c) => $c[0] === 'POST'));
+    }
+
+    public function test_failed_provider_task_remains_fenced_for_support_review(): void
+    {
+        $s = $this->service(); $this->provider();
+        $this->assertTrue(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+        $this->finished = true; $this->exitStatus = 'rollback failed';
+        $result = app(ServerRecovery::class)->observe($s->fresh());
+        $this->assertSame('uncertain', $result['state']);
+        $this->assertTrue($result['pending']);
+        $this->assertFalse(app(CloudPower::class)->execute($s->fresh(), 'on')['ok']);
+    }
+
+    public function test_ram_snapshot_is_rejected_to_prevent_implicit_auto_start(): void
+    {
+        $s = $this->service(); $this->provider(); $this->ramSnapshot = true;
+        $this->assertFalse(app(ServerRecovery::class)->restore($s, hash('sha256', self::POINT), (string) Str::uuid()));
+        $this->assertFalse(collect($this->calls)->contains(fn ($c) => $c[0] === 'POST'));
+    }
+
+    public function test_recovery_page_renders_in_all_three_customer_languages(): void
+    {
+        $s = $this->service(); $this->provider();
+        $this->actingAs($s->customer, 'customer');
+        foreach (['' => 'نقاط بازیابی روزانه', '/en' => 'Daily recovery points', '/tr' => 'Günlük kurtarma noktaları'] as $prefix => $title) {
+            $this->get($prefix.'/account/cloud/'.$s->id.'/recovery')->assertOk()->assertSee($title)
+                ->assertDontSee('recovery.warning')->assertDontSee('testnode');
+        }
     }
 }

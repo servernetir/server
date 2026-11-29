@@ -57,7 +57,9 @@ class ServerRecovery
                         $s->refresh();
                         $current = data_get($s->provision_meta, 'recovery_operation', []);
                         if (($current['request'] ?? '') === ($op['request'] ?? '') && ($current['state'] ?? '') === 'processing') {
-                            $op['state'] = $task['success'] ? 'done' : 'failed';
+                            // A failed provider rollback may have changed only some disks.
+                            // Keep power and repeat recovery fenced until support reconciles it.
+                            $op['state'] = $task['success'] ? 'done' : 'uncertain';
                             $op['finished_at'] = now()->toIso8601String();
                             $this->save($s, $op);
                             ActivityLog::forService($s, 'recovery:'.$op['state'], 'Disk recovery task '.$op['state'], 'system');

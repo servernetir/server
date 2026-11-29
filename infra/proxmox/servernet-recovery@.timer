@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily ServerNet recovery point for VM %i
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 UTC
+Persistent=true
+AccuracySec=1min
+Unit=servernet-recovery@%i.service
+
+[Install]
+WantedBy=timers.target

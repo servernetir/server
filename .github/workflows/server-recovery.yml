@@ -25,5 +25,16 @@ jobs:
       - name: Recovery ownership, confirmation, replay and uncertainty tests
         working-directory: website
         run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ServerRecoveryTest.php tests/Feature/CloudProxmoxTest.php
+      - name: Recovery PHP syntax
+        working-directory: website
+        run: |
+          php -l app/Services/Cloud/ProxmoxClient.php
+          php -l app/Services/Cloud/CloudPower.php
+          php -l app/Services/Cloud/ServerRecovery.php
+          php -l app/Http/Controllers/Account/ServerRecoveryController.php
+          php -l routes/web.php
+          php -l lang/fa/recovery.php
+          php -l lang/en/recovery.php
+          php -l lang/tr/recovery.php
       - name: Daily retention and no-prune-on-failure tests
         run: python3 -m unittest discover -s infra/proxmox -p test_daily_recovery.py -v

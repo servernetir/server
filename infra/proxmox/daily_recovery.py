@@ -14,7 +14,7 @@ MARKER = "ServerNet daily disk recovery v1"
 
 
 def complete(config):
-    return bool(re.search(r"^description: " + re.escape(MARKER) + r"$", config, re.M)) and not re.search(r"^snapstate:", config, re.M)
+    return bool(re.search(r"^description: " + re.escape(MARKER) + r"$", config, re.M)) and not re.search(r"^(?:snapstate|vmstate):", config, re.M)
 
 
 def run(*args):
@@ -51,13 +51,13 @@ def execute(vmid, storage, min_free_gib, now=None, command=run):
     if re.search(r"^lock:", current, re.M):
         raise RuntimeError("vm_busy")
     disks = re.findall(r"^(?:scsi|virtio|sata)\d+: ([^\n]+)", current, re.M)
-    if not disks or any(not disk.startswith(storage + ":") for disk in disks):
+    if not disks or any(not disk.startswith(storage + ":") or not re.search(r"\.qcow2(?:,|$)", disk) for disk in disks):
         raise RuntimeError("storage_migration_not_complete")
     node = os.uname().nodename.split(".")[0]
     if not re.fullmatch(r"[A-Za-z0-9_-]+", node):
         raise RuntimeError("invalid_node")
     target = json.loads(command("pvesh", "get", f"/nodes/{node}/storage/{storage}/status", "--output-format", "json"))
-    if not target or not target.get("active") or int(target.get("avail", 0)) < min_free_gib * 1024**3:
+    if not target or target.get("type") != "dir" or not target.get("active") or int(target.get("avail", 0)) < min_free_gib * 1024**3:
         raise RuntimeError("insufficient_storage_headroom")
     old = candidates(command("cat", f"/etc/pve/qemu-server/{vmid}.conf"))
     clock = now or dt.datetime.now(dt.timezone.utc)

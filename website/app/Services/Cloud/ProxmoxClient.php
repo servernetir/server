@@ -1089,7 +1089,7 @@ class ProxmoxClient implements CloudProvider
                 || ! preg_match('/\Asn_daily_[0-9]{8}_[0-9]{6}\z/D', (string) ($point['name'] ?? ''))
                 || ($point['description'] ?? '') !== 'ServerNet daily disk recovery v1'
                 || ! is_numeric($point['snaptime'] ?? null) || (int) $point['snaptime'] <= 0
-                || ! empty($point['snapstate'])) { continue; }
+                || ! empty($point['snapstate']) || ! empty($point['vmstate'])) { continue; }
             $points[] = ['name' => $point['name'], 'time' => (int) $point['snaptime']];
         }
         usort($points, fn ($a, $b) => $b['time'] <=> $a['time']);
@@ -1116,7 +1116,7 @@ class ProxmoxClient implements CloudProvider
         }
         $snapshot = $this->req('GET', $context.'/snapshot/'.rawurlencode($name).'/config');
         $config = $snapshot['body']['data'] ?? null;
-        if (! $snapshot['ok'] || ! is_array($config) || ! empty($config['snapstate'])
+        if (! $snapshot['ok'] || ! is_array($config) || ! empty($config['snapstate']) || ! empty($config['vmstate'])
             || ($config['description'] ?? '') !== 'ServerNet daily disk recovery v1') {
             return ['ok' => false, 'uncertain' => false];
         }
