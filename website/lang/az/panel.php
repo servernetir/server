@@ -28,7 +28,7 @@ return [
     'cloud_console_unavailable' => 'Bu server üçün konsol əlçatan deyil.',
     'tunnel_cap' => 'Hesab limitinə çatmısınız: :n. Bir hesabı silib yenidən cəhd edin.',
     'exit_local' => 'İran (çıxış nöqtəsi yoxdur)',
-    'domain_autorenew_on' => 'Avtomatik yeniləmə aktivdir. Ödəniş müddəti bitməzdən əvvəl hesab-faktura yaradılacaq.',
+    'domain_autorenew_on' => 'Avtomatik yeniləmə aktivdir. Son ödəniş tarixindən əvvəl hesab-faktura yaradılacaq.',
     'domain_autorenew_off' => 'Avtomatik yeniləmə söndürülüb.',
     'domain_tld_off' => '.:tld uzantısı hazırda burada mövcud deyil. Ödəniş tutulmayıb.',
     'domain_tld_pending' => '.:tld uzantısının qeydiyyatı müvəqqəti olaraq əlçatan deyil. Səbəbi araşdırılır və ödəniş tutulmayıb. Başqa uzantı seçin və ya bir qədər sonra yenidən cəhd edin.',

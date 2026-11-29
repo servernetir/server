@@ -3,7 +3,9 @@
 @section('description', __('ai.desc'))
 @include('pages.ai.style')
 @section('content')
-@php($localizedAiHome = \App\Support\InternationalMarket::currentSharedPublicLocale() !== null)
+@php
+    $localizedAiHome = ($marketFullPage ?? false) && ($marketPage ?? null) === 'ai';
+@endphp
 <div class="ai-wrap" data-ai-workspace>
 @include('pages.ai.nav')
 @if($localizedAiHome)

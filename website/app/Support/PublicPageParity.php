@@ -138,18 +138,47 @@ final class PublicPageParity
     private static function gpuReady(string $locale): bool
     {
         $source = Lang::get('gpu', [], 'en', fallback: false);
-        if (! is_array($source)) {
+        $ui = Lang::get('ui', [], 'en', fallback: false);
+        $guide = Lang::get('search-growth.gpu', [], 'en', fallback: false);
+        if (! is_array($source) || ! is_array($ui) || ! is_array($guide)
+            || ! is_array($guide['cards'] ?? null) || count($guide['cards']) !== 3) {
             return false;
         }
         unset($source['intent_expired'], $source['resuming'], $source['resume_note']);
+
+        $keys = [
+            'cvb_gpu_app_title', 'gpu_app_sales_paused', 'gpu_apps_d', 'gpu_apps_t', 'gpu_cards_n',
+            'gpu_chip1', 'gpu_chip3', 'gpu_cta', 'gpu_empty_d', 'gpu_empty_t', 'gpu_from', 'gpu_h1',
+            'gpu_hourly_d', 'gpu_hourly_t', 'gpu_how_t', 'gpu_jupyter_sales_paused', 'gpu_lead',
+            'gpu_meta_d', 'gpu_meta_d_nop', 'gpu_meta_t', 'gpu_min_credit', 'gpu_per_day', 'gpu_per_hour',
+            'gpu_pick_d', 'gpu_pick_t', 'gpu_spec_cpu', 'gpu_spec_disk', 'gpu_spec_ram', 'gpu_ssh_d',
+            'gpu_ssh_t', 'gpu_total', 'gpu_units_d', 'gpu_use1_d', 'gpu_use1_t', 'gpu_use2_d', 'gpu_use2_t',
+            'gpu_use3_d', 'gpu_use3_t', 'gpu_warn_d', 'gpu_warn_t', 'gpu_app_llm_d', 'gpu_app_img_d', 'gpu_app_nb_d',
+        ];
+        foreach ([1, 2, 3] as $step) {
+            $keys[] = 'gpu_how'.$step.'_t';
+            $keys[] = 'gpu_how'.$step.'_d';
+        }
+        $source += array_intersect_key($ui, array_flip($keys));
+
+        $guideCards = array_map(static fn (array $card): array => array_intersect_key($card, array_flip(['title', 'text', 'link'])), $guide['cards']);
+        $source['practical'] = $guide;
+        $source['practical']['cards'] = array_combine(['comfyui', 'jupyter', 'ai'], $guideCards);
         $copy = Lang::get('gpu-public', [], $locale, fallback: false);
-        if (! self::matchesDictionary($source, $copy)) {
+        if (! self::matchesDictionary($source, $copy) || ! is_array($copy['practical']['cards'] ?? null)
+            || array_keys($copy['practical']['cards']) !== ['comfyui', 'jupyter', 'ai']) {
             return false;
         }
 
-        foreach (['gpu_h1', 'gpu_lead', 'gpu_meta_d', 'gpu_warn_t', 'gpu_cta', 'gpu_empty_t',
-            'cvb_gpu_app_title', 'practical.title', 'decision.title', 'visual.horizon'] as $key) {
-            if (! filled(Arr::get($copy, $key))) {
+        $required = ['name_example', 'spec_gb', 'related_label', 'related_heading', 'english_link',
+            'decision.title', 'decision.memory_title', 'decision.memory_text', 'decision.work_title',
+            'decision.work_text', 'decision.save_text', 'decision.route_title', 'decision.route_text',
+            'decision.models_link', 'decision.docs_link', 'decision.vps_link', 'decision.jupyter_link', 'decision.comfyui_link',
+            'visual.horizon', 'visual.art_brand', 'visual.art_compute', 'visual.language', 'visual.vision',
+            'visual.notebooks', 'visual.art_caption', 'visual.ai_ml'];
+        foreach ($required as $key) {
+            $text = Arr::get($copy, $key);
+            if (! is_string($text) || trim($text) === '') {
                 return false;
             }
         }

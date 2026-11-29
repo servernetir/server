@@ -73,4 +73,31 @@ class CustomerDisplayLocaleTest extends TestCase
 
         CustomerDisplayLocale::resolveForSurface('az', 'ru', ['ru', 'az'], ['customer-display-test.title']);
     }
+
+    public function test_panel_copy_preserves_english_keys_placeholders_and_seller_identity(): void
+    {
+        $translator = $this->app['translator'];
+        $source = $translator->get('panel', [], 'en', fallback: false);
+        $this->assertIsArray($source);
+        $placeholders = static function (string $message): array {
+            preg_match_all('~(?<![a-z0-9_]):[a-z][a-z0-9_]*~i', $message, $tokens);
+            sort($tokens[0]);
+
+            return $tokens[0];
+        };
+
+        foreach (['ru', 'az'] as $locale) {
+            $copy = $translator->get('panel', [], $locale, fallback: false);
+            $this->assertIsArray($copy);
+            $this->assertSame(array_keys($source), array_keys($copy));
+            $this->assertSame($source['seller_legal_name'], $copy['seller_legal_name']);
+            $this->assertSame($source['seller_street'], $copy['seller_street']);
+            $this->assertNotSame($source['sample_hello'], $copy['sample_hello']);
+            foreach ($source as $key => $message) {
+                $this->assertIsString($copy[$key]);
+                $this->assertNotSame('', trim($copy[$key]));
+                $this->assertSame($placeholders($message), $placeholders($copy[$key]), $locale.'.panel.'.$key);
+            }
+        }
+    }
 }

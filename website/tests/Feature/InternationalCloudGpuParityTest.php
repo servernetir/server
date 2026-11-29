@@ -12,6 +12,7 @@ use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Lang;
 use Tests\Support\SeedsCatalogPricing;
 use Tests\TestCase;
 
@@ -23,6 +24,17 @@ class InternationalCloudGpuParityTest extends TestCase
     private const LEGACY = ['fa', 'en', 'tr'];
 
     private const MARKETS = ['ru', 'az'];
+
+    public function test_incomplete_localized_gpu_guide_never_turns_the_shared_page_on(): void
+    {
+        Lang::addLines(['gpu-public.practical.cards' => []], 'ru');
+
+        $this->get('/ru/gpu')->assertOk()->assertViewIs('pages.international-market');
+        $this->get('/az/gpu')->assertOk()->assertViewIs('pages.gpu');
+        $english = $this->get('/en/gpu')->assertOk();
+        $english->assertDontSee('hreflang="ru"', false)->assertSee('hreflang="az"', false);
+        Http::assertNothingSent();
+    }
 
     protected function setUp(): void
     {
