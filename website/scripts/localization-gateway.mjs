@@ -264,7 +264,7 @@ export function batches(rows, byteLimit = 7500, rowLimit = 55) {
 // Only a public-copy prompt is exported. Studio authentication, model choice,
 // expense authorization and response retrieval remain in the visible UI.
 // No browser session data, OAuth codes, API tokens, or wallet data belong here.
-export function makeStudioBatch(plan, group, locales, rowLimit = 45, byteLimit = 9000) {
+export function makeStudioBatch(plan, group, locales, rowLimit = 12, byteLimit = 1600) {
     if (!Array.isArray(locales) || !locales.length || new Set(locales).size !== locales.length
         || locales.some(locale => !Object.hasOwn(LOCALES, locale))) throw new Error('Select unique target locales');
     if (!Number.isSafeInteger(rowLimit) || rowLimit < 1 || rowLimit > 180
