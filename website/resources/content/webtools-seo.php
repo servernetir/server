@@ -4766,6 +4766,70 @@ return [
     ],
 
     'image-color-picker' => [
+        'ru' => [
+            'intro' => 'Браузер рисует изображение на Canvas и считывает каждый пиксель непосредственно из его памяти, поэтому файл не покидает устройство. Сжатие JPEG немного меняет соседние цвета: образец из снимка экрана JPEG может на несколько единиц отличаться от исходного макета. Для точных кодов используйте PNG или другой экспорт без потерь.',
+            'steps' => [
+                'Перетащите изображение в область загрузки или нажмите «Выбрать изображение»; кнопка образца рисует четыре цветные полосы для проверки.',
+                'Оставьте лупу включённой: при наведении показывается область 16x16 пикселей с восьмикратным увеличением, а под ней — код HEX.',
+                'Нажмите на нужную точку. Строка состояния покажет код HEX и точные координаты пикселя.',
+                'Скопируйте HEX, RGB или HSL из таблицы, нажав кнопку копирования соответствующей строки.',
+                'Каждый выбранный цвет сохраняется в полосе истории; нажмите на образец, чтобы скопировать код, или очистите весь список.',
+            ],
+            'faq' => [
+                ['q' => 'Выбранный цвет — это среднее значение по области вокруг курсора?', 'a' => 'Нет. Это цвет одного пикселя под курсором. На сглаженных краях, тексте и градиентах соседние пиксели содержат смешанные цвета. Выбирайте точку в середине однородной области и проверяйте её под перекрестием лупы.'],
+                ['q' => 'Почему прозрачные области дают #000000?', 'a' => 'Инструмент сообщает только красный, зелёный и синий каналы, игнорируя альфа-канал. У полностью прозрачного пикселя PNG обычно все три канала равны нулю, поэтому он читается как чёрный. Для получения итогового цвета сначала объедините изображение с нужным фоном и затем загрузите его.'],
+                ['q' => 'Что происходит с очень большими изображениями?', 'a' => 'Изображения со стороной больше 4096 пикселей уменьшаются перед отрисовкой. Цвета однородных областей не меняются, но координаты в строке состояния относятся к уменьшенной копии, а не к оригиналу.'],
+                ['q' => 'Сколько хранится история цветов?', 'a' => 'Только пока страница открыта. Последние 32 цвета хранятся в памяти; повторный цвет перемещается в начало. Обновление страницы или очистка удаляют историю. На сервере и в вашем аккаунте ничего не сохраняется.'],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Brauzer şəklinizi Canvas üzərində çəkir və hər pikseli birbaşa onun yaddaşından oxuyur; buna görə fayl cihazınızdan çıxmır. JPEG sıxılması qonşu rəngləri bir qədər dəyişir və JPEG ekran şəklindən seçilən rəng orijinal dizayndakı dəyərdən bir neçə vahid fərqlənə bilər. Dəqiq kodlar üçün PNG və ya başqa itkisiz ixrac formatından istifadə edin.',
+            'steps' => [
+                'Şəkli sahəyə sürükləyin və ya Şəkil seç düyməsini basın; sadəcə sınaq üçün Nümunə şəkil düyməsi dörd rəng zolağı çəkir.',
+                'Böyüdücünü aktiv saxlayın; kursoru gətirəndə 16x16 piksel sahə səkkizqat böyüdülür və altında HEX kodu göstərilir.',
+                'İstədiyiniz nöqtəni seçin. Vəziyyət sətrində HEX kodu və pikselin dəqiq koordinatları göstərilir.',
+                'Cədvəldə hər sətrin kopyalama düyməsi ilə HEX, RGB və ya HSL dəyərini kopyalayın.',
+                'Hər seçim tarixçə zolağında saxlanılır; kodu kopyalamaq üçün rəng nümunəsini basın, siyahını boşaltmaq üçün Təmizlə düyməsini seçin.',
+            ],
+            'faq' => [
+                ['q' => 'Seçilən rəng ətraf sahənin ortalama rəngidirmi?', 'a' => 'Xeyr. Kursorun altındakı tək pikselin dəyəridir. Hamarlanmış kənarlarda, mətnlərdə və qradiyentlərdə qonşu piksellər qarışıq rənglər daşıyır; eynicinsli sahənin ortasından seçin və nişangahın altındakı rəngi böyüdücü ilə yoxlayın.'],
+                ['q' => 'Niyə şəffaf sahələrdə #000000 göstərilir?', 'a' => 'Alət yalnız qırmızı, yaşıl və mavi kanalları göstərir, alfa kanalını nəzərə almır. Tam şəffaf PNG pikselinin hər üç kanalı adətən sıfır olur, buna görə qara kimi oxunur. Birləşdirilmiş rəng lazımdırsa, əvvəl şəkli nəzərdə tutduğunuz fonla birləşdirib sonra yükləyin.'],
+                ['q' => 'Çox böyük şəkillərlə nə baş verir?', 'a' => 'Tərəfi 4096 pikseldən böyük olan şəkillər çəkilməzdən əvvəl kiçildilir. Eynicinsli sahələrin rəngləri dəyişmir, lakin vəziyyət sətrində göstərilən koordinatlar orijinala deyil, həmin kiçildilmiş nüsxəyə aiddir.'],
+                ['q' => 'Rəng tarixçəsi nə qədər saxlanılır?', 'a' => 'Yalnız səhifə açıq olduğu müddətdə. Son 32 rəng yaddaşda saxlanılır, təkrarlanan rəng əvvələ keçir; səhifəni yeniləyəndə və ya Təmizlə düyməsini basanda siyahı silinir. Serverdə və ya hesabınızda heç nə saxlanılmır.'],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'Le navigateur dessine votre image sur un Canvas et lit chaque pixel directement depuis sa mémoire : le fichier reste donc sur votre appareil. La compression JPEG modifie légèrement les couleurs voisines ; une couleur prélevée dans une capture JPEG peut différer de quelques unités de la valeur du fichier de conception. Pour des codes précis, choisissez toujours un PNG ou un autre export sans perte.',
+            'steps' => [
+                'Glissez une image dans la zone de dépôt ou cliquez sur Choisir une image ; le bouton Image d’exemple dessine quatre bandes de couleur pour faire un essai.',
+                'Laissez la loupe activée : le survol affiche une zone de 16x16 pixels agrandie huit fois, avec son code HEX en dessous.',
+                'Cliquez à l’endroit souhaité. La ligne d’état indique le code HEX et les coordonnées exactes du pixel.',
+                'Copiez la valeur HEX, RGB ou HSL du tableau avec le bouton de copie sur la ligne correspondante.',
+                'Chaque prélèvement reste dans la bande d’historique : cliquez sur un échantillon pour copier son code, ou sur Effacer pour vider la liste.',
+            ],
+            'faq' => [
+                ['q' => 'La couleur prélevée est-elle une moyenne de la zone environnante ?', 'a' => 'Non. Il s’agit de la valeur du seul pixel sous le curseur. Sur les contours lissés, le texte et les dégradés, des pixels voisins contiennent des couleurs mélangées ; choisissez le centre d’une zone uniforme et vérifiez le pixel sous le réticule avec la loupe.'],
+                ['q' => 'Pourquoi les zones transparentes donnent-elles #000000 ?', 'a' => 'L’outil n’indique que les canaux rouge, vert et bleu et ignore l’alpha. Un pixel PNG entièrement transparent contient généralement zéro dans les trois canaux, d’où le noir. Si vous voulez la couleur composite, aplatissez d’abord l’image sur le fond souhaité, puis chargez-la.'],
+                ['q' => 'Que se passe-t-il avec les très grandes images ?', 'a' => 'Les images dont un côté dépasse 4096 pixels sont réduites avant le dessin. Les couleurs des zones uniformes restent inchangées, mais les coordonnées de la ligne d’état se rapportent à la copie réduite et non à l’original.'],
+                ['q' => 'Combien de temps l’historique des couleurs est-il conservé ?', 'a' => 'Uniquement tant que la page est ouverte. Les 32 dernières couleurs sont conservées en mémoire, une couleur répétée revient en tête et l’actualisation ou le bouton Effacer vide la liste. Rien n’est enregistré sur un serveur ou dans votre compte.'],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'يرسم المتصفح صورتك على Canvas ويقرأ كل بكسل مباشرة من ذاكرته، لذلك لا يغادر الملف جهازك. يغيّر ضغط JPEG الألوان المتجاورة قليلًا، وقد تختلف عينة لون من لقطة شاشة بصيغة JPEG عن قيمة التصميم الأصلي بعدة وحدات. للحصول على رموز دقيقة، استخدم PNG أو صيغة تصدير أخرى دون فقدان.',
+            'steps' => [
+                'اسحب صورة إلى منطقة الإفلات أو انقر على اختيار صورة؛ يرسم زر الصورة التجريبية أربعة أشرطة ملونة لتجربة الأداة.',
+                'أبقِ المكبّر مفعّلًا؛ عند تمرير المؤشر تظهر منطقة 16x16 بكسل مكبّرة ثماني مرات مع رمز HEX أسفلها.',
+                'انقر في الموضع المطلوب. يعرض سطر الحالة رمز HEX مع الإحداثيات الدقيقة للبكسل.',
+                'انسخ قيمة HEX أو RGB أو HSL من جدول النتائج باستخدام زر النسخ في كل صف.',
+                'يُحفظ كل لون تختاره في شريط السجل؛ انقر على عينة لنسخ رمزها أو على مسح لإفراغ القائمة.',
+            ],
+            'faq' => [
+                ['q' => 'هل اللون المختار متوسط ألوان المنطقة المحيطة؟', 'a' => 'لا. إنه قيمة البكسل الواحد أسفل المؤشر. تتضمن البكسلات المتجاورة على الحواف المصقولة والنصوص والتدرجات ألوانًا ممزوجة، فاختر من وسط منطقة ذات لون متجانس وتحقق بالمكبّر مما يقع تحت علامة التصويب.'],
+                ['q' => 'لماذا تعطيني المناطق الشفافة القيمة #000000؟', 'a' => 'تعرض الأداة القنوات الحمراء والخضراء والزرقاء فقط وتتجاهل قناة ألفا. يخزّن بكسل PNG الشفاف تمامًا عادةً صفرًا في القنوات الثلاث، فيُقرأ كلون أسود. للحصول على اللون المركّب، ادمج الصورة أولًا مع الخلفية المطلوبة ثم حمّلها في الأداة.'],
+                ['q' => 'ماذا يحدث للصور الكبيرة جدًا؟', 'a' => 'تُصغّر الصور التي يتجاوز أحد أضلاعها 4096 بكسل قبل الرسم. لا تتأثر ألوان المناطق المتجانسة، لكن الإحداثيات في سطر الحالة تخص النسخة المصغّرة لا الملف الأصلي.'],
+                ['q' => 'كم تدوم مدة حفظ سجل الألوان؟', 'a' => 'ما دامت الصفحة مفتوحة فقط. تُحفظ آخر 32 لونًا في الذاكرة، ويعود اللون المكرر إلى مقدمة القائمة؛ ويؤدي تحديث الصفحة أو الضغط على مسح إلى إفراغها. لا يُحفظ شيء على خادم أو في حسابك.'],
+            ],
+        ],
         'fa' => [
             'intro' => 'مرورگر تصویر شما را داخل یک canvas می‌کشد و مقدار هر پیکسل مستقیماً از حافظهٔ همان canvas خوانده می‌شود؛ بنابراین فایل هرگز به سرور فرستاده نمی‌شود. نکته‌ای که اغلب نادیده گرفته می‌شود این است که فشرده‌سازی JPEG رنگ‌های همسایه را کمی جابه‌جا می‌کند، پس رنگی که از یک اسکرین‌شات JPEG برمی‌دارید می‌تواند چند واحد با رنگ اصلی فایل طراحی فرق داشته باشد. برای کد رنگ دقیق، همیشه از نسخهٔ PNG یا خروجی بدون افت کیفیت استفاده کنید.',
             'steps' => [
@@ -4970,6 +5034,66 @@ return [
     ],
 
     'image-cropper' => [
+        'ru' => [
+            'intro' => 'Предварительный просмотр на экране уменьшается до 1400 px для плавного перетаскивания, но само кадрирование всегда выполняется из исходного файла в полном разрешении. Уменьшенный просмотр не приводит к потере пикселей при кадрировании. Вся обработка выполняется на Canvas в браузере, файл не покидает устройство.',
+            'steps' => [
+                'Перетащите изображение в область с пунктирной рамкой или нажмите «Выбрать изображение».',
+                'Выберите соотношение сторон: свободное, 1:1, 4:3 или 16:9.',
+                'Перетащите белую рамку для перемещения и используйте восемь маркеров для изменения размера; позиция и размер результата обновляются под изображением в реальном времени.',
+                'Выберите PNG или JPEG и нажмите кнопку скачивания — файл сохранится с именем наподобие cropped-800x600.png.',
+            ],
+            'faq' => [
+                ['q' => 'Ухудшается ли качество изображения при кадрировании?', 'a' => 'Нет. Предварительный просмотр уменьшен только для отображения; кадр берётся из оригинала с сохранением плотности пикселей. Лишь JPEG добавляет сжатие с качеством около 92%.'],
+                ['q' => 'Сохраняется ли прозрачность?', 'a' => 'Да, в формате PNG. У JPEG нет альфа-канала, поэтому прозрачные участки перед сохранением заполняются белым цветом.'],
+                ['q' => 'Можно ли повернуть, отразить, приблизить или изменить размер результата?', 'a' => 'Нет. Инструмент только кадрирует: поворот, отражение, масштабирование просмотра и изменение размера результата не предусмотрены; минимальная рамка составляет около 4% короткой стороны изображения.'],
+                ['q' => 'Загружается ли мой файл куда-либо?', 'a' => 'Нет. Изображение считывается через FileReader и обрабатывается локально на Canvas; на наш сервер ничего не отправляется.'],
+            ],
+        ],
+        'az' => [
+            'intro' => 'Ekrandakı önizləmə sürükləmənin rahat olması üçün ən çox 1400 px ölçüsünə kiçildilir, lakin kəsmə həmişə orijinal fayldan tam ayırdetmə ilə aparılır. Kiçildilmiş önizləmədə kəsmək piksel itkisinə səbəb olmur. Bütün əməliyyat brauzerdə Canvas üzərində aparılır və fayl cihazınızdan çıxmır.',
+            'steps' => [
+                'Şəkli kəsik xətli sahəyə sürükləyin və ya Şəkil seç düyməsini basın.',
+                'Tərəf nisbətini seçin: sərbəst, 1:1, 4:3 və ya 16:9.',
+                'Ağ çərçivəni sürükləyərək yerini dəyişin, səkkiz tutacaqla ölçüsünü tənzimləyin; kəsmə mövqeyi və nəticənin ölçüsü şəklin altında dərhal yenilənir.',
+                'PNG və ya JPEG seçib endirmə düyməsini basın — fayl cropped-800x600.png kimi adla saxlanılır.',
+            ],
+            'faq' => [
+                ['q' => 'Kəsmək şəklin keyfiyyətini azaldırmı?', 'a' => 'Xeyr. Önizləmə yalnız göstərilmək üçün kiçildilir; kəsilən hissə orijinal şəkildən götürülür və piksel sıxlığı qorunur. Yalnız JPEG təxminən 92% keyfiyyətlə sıxılır.'],
+                ['q' => 'Şəffaflıq saxlanılırmı?', 'a' => 'PNG nəticəsində bəli. JPEG formatında alfa kanalı yoxdur, ona görə şəffaf sahələr fayl yazılmazdan əvvəl ağ rənglə doldurulur.'],
+                ['q' => 'Nəticəni döndərə, əks etdirə, yaxınlaşdıra və ya ölçüsünü dəyişə bilərəmmi?', 'a' => 'Xeyr. Alət yalnız kəsir — döndərmə, güzgü əksi, yaxınlaşdırma və nəticənin ölçüsünü dəyişmək yoxdur; ən kiçik çərçivə şəklin qısa tərəfinin təxminən 4%-idir.'],
+                ['q' => 'Faylım harasa yüklənirmi?', 'a' => 'Xeyr. Şəkil FileReader ilə oxunur və yerli olaraq Canvas üzərində emal edilir; serverimizə heç nə göndərilmir.'],
+            ],
+        ],
+        'fr' => [
+            'intro' => 'L’aperçu à l’écran est réduit à 1400 px au maximum pour garder un déplacement fluide, mais le recadrage est toujours effectué à la résolution originale. Recadrer un aperçu réduit ne supprime pas de pixels supplémentaires. Tout se fait sur un Canvas dans votre navigateur : le fichier reste sur votre appareil.',
+            'steps' => [
+                'Déposez une image dans la zone en pointillés ou cliquez sur Choisir une image.',
+                'Choisissez le rapport d’aspect : libre, 1:1, 4:3 ou 16:9.',
+                'Faites glisser le cadre blanc pour le déplacer et utilisez les huit poignées pour le redimensionner ; la position du recadrage et les dimensions finales s’actualisent sous l’image.',
+                'Choisissez PNG ou JPEG, puis téléchargez : le fichier porte un nom comme cropped-800x600.png.',
+            ],
+            'faq' => [
+                ['q' => 'Le recadrage réduit-il la qualité de l’image ?', 'a' => 'Non. L’aperçu est réduit uniquement pour l’affichage ; le recadrage est extrait de l’image originale et conserve sa densité de pixels. Seul le JPEG applique une compression, à environ 92% de qualité.'],
+                ['q' => 'La transparence est-elle conservée ?', 'a' => 'Oui avec une sortie PNG. Le JPEG ne possède pas de canal alpha : les zones transparentes sont remplies de blanc avant l’enregistrement du fichier.'],
+                ['q' => 'Puis-je faire pivoter, retourner, zoomer ou redimensionner le résultat ?', 'a' => 'Non. Cet outil ne fait que recadrer : il ne permet ni rotation, ni symétrie, ni zoom, ni redimensionnement du résultat ; le plus petit cadre représente environ 4% du côté le plus court de l’image.'],
+                ['q' => 'Mon fichier est-il téléversé quelque part ?', 'a' => 'Non. L’image est lue par FileReader et traitée localement sur un Canvas ; rien n’est envoyé à notre serveur.'],
+            ],
+        ],
+        'ar' => [
+            'intro' => 'تُصغّر معاينة الشاشة إلى 1400 px كحد أقصى ليبقى السحب سلسًا، لكن القص الفعلي يتم دائمًا من الملف الأصلي بدقته الكاملة. لا يؤدي القص من المعاينة المصغّرة إلى فقدان وحدات بكسل إضافية. تتم المعالجة بالكامل على Canvas داخل متصفحك، فلا يغادر الملف جهازك.',
+            'steps' => [
+                'أسقط صورة في المنطقة ذات الإطار المتقطع أو انقر على اختيار صورة.',
+                'اختر نسبة الأبعاد: حرة، 1:1 أو 4:3 أو 16:9.',
+                'اسحب الإطار الأبيض لتغيير موضعه واستخدم المقابض الثمانية لتغيير حجمه؛ يُحدّث موضع القص وأبعاد الناتج فورًا أسفل الصورة.',
+                'اختر PNG أو JPEG ثم انقر على التنزيل؛ يُحفظ الملف باسم مثل cropped-800x600.png.',
+            ],
+            'faq' => [
+                ['q' => 'هل يقلّل القص جودة الصورة؟', 'a' => 'لا. تُصغّر المعاينة للعرض فقط، ويُقتطع الجزء من الصورة الأصلية مع الحفاظ على كثافة البكسل. يضيف JPEG وحده ضغطًا بجودة تقارب 92%.'],
+                ['q' => 'هل تبقى الشفافية محفوظة؟', 'a' => 'نعم عند اختيار PNG. لا يتضمن JPEG قناة ألفا، لذا تُملأ المناطق الشفافة بالأبيض قبل حفظ الملف.'],
+                ['q' => 'هل يمكنني تدوير الناتج أو عكسه أو تكبيره أو تغيير حجمه؟', 'a' => 'لا. تقتصر الأداة على القص، ولا تدعم التدوير أو الانعكاس أو التكبير أو تغيير حجم الناتج؛ ويبلغ أصغر إطار نحو 4% من طول الضلع الأقصر للصورة.'],
+                ['q' => 'هل يُرفع ملفي إلى أي مكان؟', 'a' => 'لا. تُقرأ الصورة باستخدام FileReader وتُعالج محليًا على Canvas؛ ولا يُرسل شيء إلى خادمنا.'],
+            ],
+        ],
         'fa' => [
             'intro' => 'پیش‌نمایش این ابزار برای روان ماندن کار تا حداکثر ۱۴۰۰ پیکسل کوچک می‌شود، اما برش نهایی همیشه از فایل اصلی و با رزولوشن کامل گرفته می‌شود. تصور رایج این است که چون کادر را روی یک پیش‌نمایش کوچک کشیده‌اید، خروجی هم کم‌کیفیت می‌شود؛ این‌طور نیست. کل کار داخل مرورگر و روی Canvas انجام می‌شود و فایل شما به هیچ سروری فرستاده نمی‌شود.',
             'steps' => [
