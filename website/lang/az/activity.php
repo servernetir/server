@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'two_factor_enabled' => 'Tətbiq vasitəsilə ikimərhələli doğrulama aktivləşdirildi',
+    'two_factor_recovery' => 'İkimərhələli doğrulamanın bərpa kodları yeniləndi',
+    'two_factor_disabled' => 'Tətbiq vasitəsilə ikimərhələli doğrulama söndürüldü',
+    'power_on' => 'Server işə salındı',
+    'power_off' => 'Server söndürüldü',
+    'power_reboot' => 'Server yenidən başladıldı',
+    'summary_purchase' => 'Sifariş əməliyyatı qeydə alındı',
+    'summary_provision' => 'Xidmətin təhvil vəziyyətində dəyişiklik qeydə alındı',
+    'summary_renew' => 'Xidmətin yenilənməsi qeydə alındı',
+    'summary_terminate' => 'Xidmətin ləğvi qeydə alındı',
+    'summary_suspend' => 'Xidmətin dayandırılması qeydə alındı',
+    'summary_reactivate' => 'Xidmətin yenidən aktivləşdirilməsi qeydə alındı',
+    'summary_security' => 'Hesab təhlükəsizliyi hadisəsi qeydə alındı',
+    'summary_payment' => 'Ödəniş hadisəsi qeydə alındı',
+    'summary_bank_approved' => 'Bank qəbzinin təsdiqi qeydə alındı',
+    'summary_bank_rejected' => 'Bank qəbzinin rədd edilməsi qeydə alındı',
+    'summary_service' => 'Xidmət əməliyyatı qeydə alındı',
+    'summary_other' => 'Hesab hadisəsi qeydə alındı',
+    'detail' => 'Ətraflı məlumatı dəstək xidmətindən ala bilərsiniz',
+    'reseller_heading' => 'RESELLER',
+    'reseller_domains' => 'Domen satışı',
+];

@@ -12,6 +12,14 @@
     if ($keepDomainLanguageSelection) {
         $siteLanguageLinks = \App\Support\PublicDomainNavigation::searchLinks($siteLanguageLinks, request()->query('q'));
     }
+    $dashboardLanguageLinks = ($dashboardLanguage ?? null)?->links ?? [];
+    if ($dashboardLanguageLinks !== []) {
+        $siteLanguageLinks = $dashboardLanguageLinks;
+    }
+    $currentLanguageChoice = $dashboardLanguageLinks !== [] ? $dashboardLanguage->locale : $loc;
+    $exactLanguageChoices = $dashboardLanguageLinks !== [] || $exactInformationLinks !== [];
+    $languageChoiceLabel = ($dashboardLanguage ?? null)?->isPreview()
+        ? $dashboardLanguage->text('customer-dashboard.language') : 'Language';
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;
@@ -79,11 +87,11 @@
         <span class="topbar-status hide-sm"><span class="pulse"></span>{{ __('ui.topbar_status') }}</span>
         @include('partials.language-switcher', [
             'languageLinks' => $siteLanguageLinks,
-            'activeLanguage' => $loc,
-            'languageSwitcherLabel' => 'Language',
-            'languageSwitcherWrap' => $marketLanguageLinks !== [],
-            'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
-            'exactLanguages' => $exactInformationLinks !== [],
+            'activeLanguage' => $currentLanguageChoice,
+            'languageSwitcherLabel' => $languageChoiceLabel,
+            'languageSwitcherWrap' => $marketLanguageLinks !== [] || $dashboardLanguageLinks !== [],
+            'highlightMarketLocale' => $sharedMarketHome || $exactLanguageChoices,
+            'exactLanguages' => $exactLanguageChoices,
             'keepN8nSelection' => $keepN8nLanguageSelection,
             'keepDomainSelection' => $keepDomainLanguageSelection,
         ])
@@ -431,10 +439,11 @@
       <a href="tel:{{ $contact['phone_link'] }}" dir="ltr"><svg class="icon"><use href="#i-phone"/></svg>{{ $contact['phone'] }}</a>
       @include('partials.language-switcher', [
           'languageLinks' => $siteLanguageLinks,
-          'activeLanguage' => $loc,
-          'languageSwitcherWrap' => $marketLanguageLinks !== [],
-          'highlightMarketLocale' => $sharedMarketHome || $exactInformationLinks !== [],
-          'exactLanguages' => $exactInformationLinks !== [],
+          'activeLanguage' => $currentLanguageChoice,
+          'languageSwitcherLabel' => $dashboardLanguageLinks !== [] ? $languageChoiceLabel : null,
+          'languageSwitcherWrap' => $marketLanguageLinks !== [] || $dashboardLanguageLinks !== [],
+          'highlightMarketLocale' => $sharedMarketHome || $exactLanguageChoices,
+          'exactLanguages' => $exactLanguageChoices,
           'keepN8nSelection' => $keepN8nLanguageSelection,
           'keepDomainSelection' => $keepDomainLanguageSelection,
       ])

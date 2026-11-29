@@ -1,5 +1,6 @@
 @extends('panel.layout')
-@section('title', __('ui.pnl_dash_hi').' — ServerNet')
+@section('title', $dashboardLanguage->text('ui.pnl_dash_hi').' — ServerNet')
+@section('noindex', '1')
 
 @section('panel')
 
@@ -16,52 +17,52 @@
 
 <div class="pnl-head">
   <div>
-    <h1 class="dash-h">{{ __('ui.pnl_dash_hi') }}@if($identity?->first_name){{ app()->getLocale() === 'fa' ? '، ' : ', ' }}{{ $identity->first_name }}@endif</h1>
+    <h1 class="dash-h">{{ $dashboardLanguage->text('ui.pnl_dash_hi') }}@if($identity?->first_name){{ app()->getLocale() === 'fa' ? '، ' : ', ' }}{{ $identity->first_name }}@endif</h1>
     <p>
       <span dir="ltr">{{ $customer->code }}</span>
       {{-- «تأییدشده» برای خارجی از پروفایلِ KYC می‌آید نه استعلامِ ایرانی؛ و
            پیلِ «احرازنشده» لینک است — کاربر باید یک‌کلیکی به فرمِ احراز برسد --}}
       @if($identity?->status === 'verified' || $customer->isVerified())
-        <span class="pnl-pill ok" style="font-size:10.5px">{{ __('ui.pnl_identity_ok') }}</span>
+        <span class="pnl-pill ok" style="font-size:10.5px">{{ $dashboardLanguage->text('ui.pnl_identity_ok') }}</span>
       @else
         <a class="pnl-pill warn" style="font-size:10.5px;text-decoration:none"
-           href="{{ lroute('account.profile') }}#company">{{ __('ui.pnl_identity_no') }}</a>
+           href="{{ lroute('account.profile') }}#company">{{ $dashboardLanguage->text('ui.pnl_identity_no') }}</a>
       @endif
     </p>
   </div>
   <div class="pnl-acts">
     <a class="pnl-btn primary" href="{{ lroute('account.topup') }}">
-      <svg class="icon"><use href="#i-coins"/></svg>{{ __('ui.pnl_add_credit') }}
+      <svg class="icon"><use href="#i-coins"/></svg>{{ $dashboardLanguage->text('ui.pnl_add_credit') }}
     </a>
   </div>
 </div>
 
 @if(session('ok'))
   <div class="pnl-sec" style="border-color:var(--ok-line)">
-    <div class="pnl-sec-b" style="color:var(--ok);font-size:13.5px">{{ \App\Support\PanelText::text(session('ok')) }}</div>
+    <div class="pnl-sec-b" style="color:var(--ok);font-size:13.5px" @if($dashboardLanguage->isPreview()) lang="en" @endif>{{ \App\Support\PanelText::text(session('ok')) }}</div>
   </div>
 @endif
 
 {{-- ══ اعداد کلیدی ══ --}}
 <div class="pnl-stats">
   <div class="pnl-stat {{ $credit > 0 ? 'is-ok' : '' }}">
-    <div class="pnl-stat-h"><svg class="icon"><use href="#i-coins"/></svg>{{ __('ui.pnl_credit') }}</div>
+    <div class="pnl-stat-h"><svg class="icon"><use href="#i-coins"/></svg>{{ $dashboardLanguage->text('ui.pnl_credit') }}</div>
     <b class="pnl-num">{{ invoice_money($credit) }}</b>
   </div>
   <a class="pnl-stat" href="{{ lroute('account.services') }}" style="text-decoration:none;color:inherit">
-    <div class="pnl-stat-h"><svg class="icon"><use href="#i-server"/></svg>{{ __('ui.pnl_services') }}</div>
+    <div class="pnl-stat-h"><svg class="icon"><use href="#i-server"/></svg>{{ $dashboardLanguage->text('ui.pnl_services') }}</div>
     <b class="pnl-num">{{ fa_num($serviceCount) }}</b>
-    <small>@if($serviceCount){{ __('ui.ahome_svc_active') }}@else—@endif</small>
+    <small>@if($serviceCount){{ $dashboardLanguage->text('ui.ahome_svc_active') }}@else—@endif</small>
   </a>
   <a class="pnl-stat {{ $openInvoices->count() ? 'is-warn' : '' }}" href="{{ lroute('account.invoices') }}" style="text-decoration:none;color:inherit">
-    <div class="pnl-stat-h"><svg class="icon"><use href="#i-box"/></svg>{{ __('ui.pnl_invoices_open') }}</div>
+    <div class="pnl-stat-h"><svg class="icon"><use href="#i-box"/></svg>{{ $dashboardLanguage->text('ui.pnl_invoices_open') }}</div>
     <b class="pnl-num">{{ fa_num($openInvoices->count()) }}</b>
     <small>@if($openInvoices->count()){{ invoice_money($openInvoices->sum(fn ($i) => $i->due())) }}@else—@endif</small>
   </a>
   <a class="pnl-stat" href="{{ lroute('account.tickets') }}" style="text-decoration:none;color:inherit">
-    <div class="pnl-stat-h"><svg class="icon"><use href="#i-lifebuoy"/></svg>{{ __('ui.pnl_tickets_open') }}</div>
+    <div class="pnl-stat-h"><svg class="icon"><use href="#i-lifebuoy"/></svg>{{ $dashboardLanguage->text('ui.pnl_tickets_open') }}</div>
     <b class="pnl-num">{{ fa_num($ticketOpen) }}</b>
-    <small>@if($ticketOpen){{ __('ui.ahome_ticket_open') }}@else—@endif</small>
+    <small>@if($ticketOpen){{ $dashboardLanguage->text('ui.ahome_ticket_open') }}@else—@endif</small>
   </a>
 </div>
 
@@ -70,13 +71,13 @@
 {{-- ══ کارهای معلق — فقط وقتی واقعاً کاری هست ══ --}}
 @if($todo)
 <section class="pnl-sec pnl-alert">
-  <div class="pnl-sec-h"><h2>{{ __('ui.pnl_todo') }}</h2></div>
+  <div class="pnl-sec-h"><h2>{{ $dashboardLanguage->text('ui.pnl_todo') }}</h2></div>
   <ul class="pnl-todo">
     @foreach($todo as $t)
       <li>
         <span class="pnl-todo-ic {{ $t['tone'] }}"><svg class="icon"><use href="#i-{{ $t['icon'] }}"/></svg></span>
         <span class="pnl-todo-t"><b>{{ $t['title'] }}</b><small>{{ $t['note'] }}</small></span>
-        <a class="pnl-btn {{ $t['tone'] === 'd' ? 'primary' : '' }}" href="{{ $t['url'] }}">{{ $t['btn'] ?? __('ui.pnl_open') }}</a>
+        <a class="pnl-btn {{ $t['tone'] === 'd' ? 'primary' : '' }}" href="{{ $t['url'] }}">{{ $t['btn'] ?? $dashboardLanguage->text('ui.pnl_open') }}</a>
       </li>
     @endforeach
   </ul>
@@ -85,24 +86,24 @@
 
 {{-- ══ دسترسی سریع ══ --}}
 <section class="pnl-sec">
-  <div class="pnl-sec-h"><h2>{{ __('ui.pnl_quick') }}</h2></div>
+  <div class="pnl-sec-h"><h2>{{ $dashboardLanguage->text('ui.pnl_quick') }}</h2></div>
   <div class="pnl-sec-b">
     <div class="dash-quick">
-      <a href="{{ lroute('domain.search') }}">
+      <a href="{{ $dashboardLanguage->publicUrl('domain.search') }}">
         <svg class="icon"><use href="#i-globe"/></svg>
-        <b>{{ __('ui.pnl_new_domain') }}</b>
+        <b>{{ $dashboardLanguage->text('ui.pnl_new_domain') }}</b>
       </a>
-      <a href="{{ lroute('home') }}">
+      <a href="{{ $dashboardLanguage->publicUrl('home') }}">
         <svg class="icon"><use href="#i-server"/></svg>
-        <b>{{ __('ui.pnl_new_service') }}</b>
+        <b>{{ $dashboardLanguage->text('ui.pnl_new_service') }}</b>
       </a>
       <a href="{{ lroute('account.topup') }}">
         <svg class="icon"><use href="#i-coins"/></svg>
-        <b>{{ __('ui.pnl_add_credit') }}</b>
+        <b>{{ $dashboardLanguage->text('ui.pnl_add_credit') }}</b>
       </a>
       <a href="{{ lroute('account.profile') }}">
         <svg class="icon"><use href="#i-user"/></svg>
-        <b>{{ __('ui.auth_s_identity') }}</b>
+        <b>{{ $dashboardLanguage->text('ui.auth_s_identity') }}</b>
       </a>
     </div>
   </div>
@@ -111,13 +112,13 @@
 {{-- ══ آخرین رویدادها ══ --}}
 <section class="pnl-sec">
   <div class="pnl-sec-h">
-    <h2>{{ __('ui.pnl_activity') }}</h2>
-    @if($recent->isNotEmpty())<a class="pnl-more" href="{{ lroute('account.invoices') }}">{{ __('ui.pnl_all') }}</a>@endif
+    <h2>{{ $dashboardLanguage->text('ui.pnl_activity') }}</h2>
+    @if($recent->isNotEmpty())<a class="pnl-more" href="{{ lroute('account.invoices') }}">{{ $dashboardLanguage->text('ui.pnl_all') }}</a>@endif
   </div>
 
   @if($recent->isEmpty())
     <div class="pnl-sec-b">
-      <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:2">{{ __('ui.pnl_none_yet') }}</p>
+      <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:2">{{ $dashboardLanguage->text('ui.pnl_none_yet') }}</p>
     </div>
   @else
     <div class="pnl-sec-b flush">
@@ -127,9 +128,9 @@
             @foreach($recent as $p)
               <tr>
                 <td>{{ stime($p->created_at) }}</td>
-                <td>{{ $p->description() }}</td>
+                <td>{{ $p->description($dashboardLanguage->locale) }}</td>
                 <td>
-                  @if($p->status === 'paid')<span class="pnl-pill ok">{{ __('ui.pnl_paid') }}</span>
+                  @if($p->status === 'paid')<span class="pnl-pill ok">{{ $dashboardLanguage->text('ui.pnl_paid') }}</span>
                   @elseif($p->status === 'canceled')<span class="pnl-pill mute">—</span>
                   @elseif($p->status === 'failed')<span class="pnl-pill danger">✕</span>
                   @else<span class="pnl-pill warn">…</span>@endif
@@ -146,7 +147,7 @@
 
 {{-- ══ فعالیت و امنیت حساب ══ --}}
 <section class="pnl-sec">
-  <div class="pnl-sec-h"><h2>{{ __('ui.ahome_sec_title') }}</h2></div>
+  <div class="pnl-sec-h"><h2>{{ $dashboardLanguage->text('ui.ahome_sec_title') }}</h2></div>
 
   {{-- نوار جلسه: ساعت زندهٔ شمسی + IP و مکانِ فعلی + دستگاه + آخرین ورود --}}
   @php
@@ -165,7 +166,7 @@
       <div class="sess-tile">
         <span class="sess-ic"><svg class="icon"><use href="#i-globe"/></svg></span>
         <div class="sess-t">
-          <span>{{ __('ui.ahome_your_ip') }}</span>
+          <span>{{ $dashboardLanguage->text('ui.ahome_your_ip') }}</span>
           <b dir="ltr">{{ $currentIp }}</b>
           @if($cgeo)<span>@include('partials.flag', ['flagSrc' => \App\Models\CloudLocation::flagSvgFor($cgeo['cc'] ?? null), 'flagEmoji' => $cgeo['flag'], 'flagSize' => 18]) {{ \App\Support\CustomerMessage::fragment($cgeo['country']) }}{{ $cgeo['region'] ? (app()->getLocale() === 'fa' ? '، ' : ', ').$cgeo['region'] : '' }}</span>@endif
         </div>
@@ -173,16 +174,16 @@
       <div class="sess-tile">
         <span class="sess-ic"><svg class="icon"><use href="#{{ $cdev['icon'] }}"/></svg></span>
         <div class="sess-t">
-          <span>{{ __('ui.ahome_current_device') }}</span>
-          <b>{{ $cdev['label'] !== '—' ? $cdev['label'] : __('ui.ahome_unknown') }}</b>
+          <span>{{ $dashboardLanguage->text('ui.ahome_current_device') }}</span>
+          <b>{{ $cdev['label'] !== '—' ? $cdev['label'] : $dashboardLanguage->text('ui.ahome_unknown') }}</b>
         </div>
       </div>
       <div class="sess-tile">
         <span class="sess-ic ok"><svg class="icon"><use href="#i-shield"/></svg></span>
         <div class="sess-t">
-          <span>{{ __('ui.ahome_last_login') }}</span>
+          <span>{{ $dashboardLanguage->text('ui.ahome_last_login') }}</span>
           <b>{{ $customer->last_login_at ? stime($customer->last_login_at) : '—' }}</b>
-          @if($customer->last_login_ip)<span dir="ltr">{{ __('ui.ahome_from') }} {{ $customer->last_login_ip }}</span>@endif
+          @if($customer->last_login_ip)<span dir="ltr">{{ $dashboardLanguage->text('ui.ahome_from') }} {{ $customer->last_login_ip }}</span>@endif
         </div>
       </div>
     </div>
@@ -195,7 +196,7 @@
         <li>
           <span class="act-ic"><svg class="icon"><use href="#{{ $a->icon() }}"/></svg></span>
           <span class="act-body">
-            <b>{{ $a->customerDescription() }}</b>
+            <b>{{ $a->customerDescription($dashboardLanguage->locale) }}</b>
             <small dir="ltr">{{ stime($a->created_at) }}@if($a->ip) · {{ $a->ip }}@endif</small>
             @php $dev = $a->device(); $geo = $a->geoLabel(); @endphp
             @if($dev['label'] !== '—' || $geo)
@@ -205,7 +206,7 @@
               </small>
             @endif
           </span>
-          @if($a->actor === 'staff')<span class="pnl-pill mute">{{ __('ui.ahome_staff') }}</span>@endif
+          @if($a->actor === 'staff')<span class="pnl-pill mute">{{ $dashboardLanguage->text('ui.ahome_staff') }}</span>@endif
         </li>
       @endforeach
     </ul>
@@ -217,8 +218,9 @@
 (function () {
   var elT = document.getElementById('sess-time'), elD = document.getElementById('sess-date');
   if (!elT) return;
-  var isFa = @json(app()->getLocale()) === 'fa';
-  var loc = isFa ? 'fa-IR-u-ca-persian-nu-arabext' : (@json(app()->getLocale()) === 'tr' ? 'tr-TR' : 'en-GB');
+  var language = @json($dashboardLanguage->locale);
+  var isFa = language === 'fa';
+  var loc = ({fa:'fa-IR-u-ca-persian-nu-arabext', tr:'tr-TR', ru:'ru-RU', az:'az-AZ'})[language] || 'en-GB';
   var tz = isFa ? 'Asia/Tehran' : undefined;
   var tf, df;
   try {

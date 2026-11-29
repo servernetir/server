@@ -12,4 +12,7 @@ return [
     // Per-language reviewed pages only. Keep new public surfaces unpublished
     // until their content, routing, and release have all been accepted.
     'shared_public_pages' => [],
+
+    // Existing authenticated dashboard only. Does not change Customer::locale.
+    'customer_dashboard_locales' => [],
 ];

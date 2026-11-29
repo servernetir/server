@@ -214,3 +214,58 @@ test('real domain views keep the same search and transfer flows in RU and AZ', {
     await browser.close();
   }
 });
+
+test('the customer dashboard keeps its original layout and two-way language switch', {timeout: 60000}, async () => {
+  const fixtures = process.env.INTERNATIONAL_MARKET_BROWSER_FIXTURES;
+  assert.ok(fixtures, 'export the Laravel browser fixtures first');
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({reducedMotion: 'reduce', serviceWorkers: 'block'});
+    await context.routeWebSocket('**/*', connection => connection.close());
+    await context.route('**/*', async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== origin || request.method() !== 'GET') return route.abort();
+      if (request.isNavigationRequest()) {
+        const display = url.searchParams.get('display');
+        if (url.pathname !== '/en/account' || !locales.includes(display)) return route.abort();
+        return route.fulfill({path: path.join(fixtures, display + '-customer-dashboard.html'), contentType: 'text/html; charset=utf-8'});
+      }
+      const asset = path.resolve(publicRoot, '.' + decodeURIComponent(url.pathname));
+      if (asset.startsWith(publicRoot + path.sep) && fs.existsSync(asset) && fs.statSync(asset).isFile()) return route.fulfill({path: asset});
+      return route.abort();
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const [width, height] of [[390,844],[1366,768]]) {
+      await page.setViewportSize({width,height});
+      for (const locale of locales) {
+        const target = locales.find(code => code !== locale);
+        await page.goto(`${origin}/en/account?display=${locale}`);
+        const panel = page.locator('main .pnl-wrap');
+        const languageSwitcher = page.locator('.topbar nav.lang-links');
+        assert.equal(await panel.getAttribute('lang'), locale);
+        assert.equal(await panel.locator('.pnl-stat').count(), 4);
+        assert.equal(await languageSwitcher.locator('a').count(), 5);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        await panel.locator('#sess-date').waitFor({state: 'visible'});
+        assert.notEqual(await panel.locator('#sess-date').textContent(), '—');
+        assert.match(await panel.locator('form.pnl-signout').getAttribute('action'), /\/en\/logout$/);
+        assert.equal(await panel.locator('form.pnl-signout').getAttribute('method'), 'POST');
+        if (width < 1000) {
+          await panel.locator('#pnl-menu').click();
+          assert.equal(await panel.locator('#pnl-menu').getAttribute('aria-expanded'), 'true');
+          await page.keyboard.press('Escape');
+          assert.equal(await panel.locator('#pnl-menu').getAttribute('aria-expanded'), 'false');
+        }
+        await languageSwitcher.locator(`a[lang="${target}"]`).click();
+        await page.waitForURL(`${origin}/en/account?display=${target}`);
+        assert.equal(await panel.getAttribute('lang'), target);
+      }
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

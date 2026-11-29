@@ -66,6 +66,7 @@ final class CheckoutRecovery
             'invoice_id' => (int) $invoice->id,
             'number' => (string) $invoice->number,
             'service_name' => (string) $invoice->service->name,
+            'cycle' => (string) $invoice->service->cycle,
             'cycle_label' => Service::labelFor((string) $invoice->service->cycle),
             'currency_code' => (string) $invoice->currency_code,
             'total' => (int) $invoice->total,

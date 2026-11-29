@@ -53,14 +53,14 @@ class Payment extends Model
     }
 
     /** شرحی که روی صورتحساب درگاه و پیامک بانک دیده می‌شود */
-    public function description(): string
+    public function description(?string $displayLocale = null): string
     {
         $invoice = $this->invoice;
 
         // در لحظهٔ نمایش ترجمه می‌شود (متنِ ذخیره‌شده نیست) — زبانِ صفحهٔ جاری
         return match ($invoice?->kind) {
-            'topup' => __('ui.pay_desc_topup'),
-            default => __('ui.pay_desc_invoice', ['n' => $invoice?->number ?? '']),
+            'topup' => __('ui.pay_desc_topup', [], $displayLocale),
+            default => __('ui.pay_desc_invoice', ['n' => $invoice?->number ?? ''], $displayLocale),
         };
     }
 }

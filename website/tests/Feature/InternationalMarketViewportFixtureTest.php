@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -80,6 +81,26 @@ class InternationalMarketViewportFixtureTest extends TestCase
                 $html = $this->get('http://localhost/'.$locale.$suffix)->assertOk()->assertViewIs($view)->getContent();
                 $this->assertSame(strlen($html), file_put_contents($directory.'/'.$locale.'-'.$page.'.html', $html));
             }
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_export_the_customer_dashboard_for_a_synthetic_account_only(): void
+    {
+        $directory = getenv('INTERNATIONAL_MARKET_BROWSER_FIXTURES');
+        if ($directory === false || $directory === '') {
+            $this->markTestSkipped('Viewport CI supplies the temporary fixture directory.');
+        }
+        $this->assertDirectoryIsWritable($directory);
+        Http::preventStrayRequests();
+        config(['international-market.customer_dashboard_locales' => ['ru', 'az']]);
+        $customer = Customer::create(['email' => 'synthetic-account@example.test', 'status' => 'active',
+            'password' => bcrypt('synthetic'), 'locale' => 'en']);
+        $this->actingAs($customer, 'customer');
+        foreach (['ru', 'az'] as $locale) {
+            $html = $this->get('http://localhost/en/account?display='.$locale)->assertOk()
+                ->assertViewIs('account.home')->getContent();
+            $this->assertSame(strlen($html), file_put_contents($directory.'/'.$locale.'-customer-dashboard.html', $html));
         }
         Http::assertNothingSent();
     }
