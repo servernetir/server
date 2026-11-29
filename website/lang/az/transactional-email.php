@@ -6,6 +6,7 @@ return [
     'choice_transactional' => 'Tranzaksiya e-poçtu',
     'nav' => [
         2 => 'Quraşdırma',
+        4 => 'Suallar və cavablar',
     ],
     'demo_steps' => [
         0 => 'Tətbiqiniz',
