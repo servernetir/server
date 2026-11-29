@@ -11,6 +11,16 @@ if (! function_exists('lc')) {
     }
 }
 
+if (! function_exists('locale_direction')) {
+    /** Presentation direction is independent of Persian-only market rules. */
+    function locale_direction(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        return \App\Support\InternationalMarket::LANGUAGES[$locale]['dir'] ?? 'ltr';
+    }
+}
+
 if (! function_exists('site_contact')) {
     /**
      * اطلاعات تماس با شمارهٔ **زبان‌محور**.

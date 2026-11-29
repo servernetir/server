@@ -5,7 +5,7 @@
 @section('preview', __($destructive ? 'ui.email_otp_del_heading' : 'ui.email_otp_heading').' — '.$code)
 
 @section('content')
-@php $dir = app()->getLocale() === 'fa' ? 'rtl' : 'ltr'; @endphp
+@php $dir = locale_direction(); @endphp
 
 <h1 style="margin:0 0 14px; font-size:19px; font-weight:800; color:{{ $destructive ? '#b91c1c' : '#0b1220' }};">{{ __($destructive ? 'ui.email_otp_del_heading' : 'ui.email_otp_heading') }}</h1>
 

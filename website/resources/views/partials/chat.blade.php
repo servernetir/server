@@ -12,7 +12,7 @@
   <span class="dot"></span>
 </button>
 
-<div class="chat-panel" id="chat-panel" data-morph-chat data-phase="idle" dir="{{ app()->getLocale() === 'fa' ? 'rtl' : 'ltr' }}" role="dialog" aria-modal="false" aria-labelledby="chat-title" inert>
+<div class="chat-panel" id="chat-panel" data-morph-chat data-phase="idle" dir="{{ locale_direction() }}" role="dialog" aria-modal="false" aria-labelledby="chat-title" inert>
   <div class="chat-head">
     <div class="avatar" aria-hidden="true"><svg class="icon"><use href="#i-headset"/></svg></div>
     <div>
