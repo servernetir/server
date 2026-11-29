@@ -195,6 +195,9 @@ class InternationalMarketPilotTest extends TestCase
         $this->assertSame([], InternationalMarket::switcher('en.account.home'));
         $this->assertSame([], InternationalMarket::switcher('en.about'));
         $this->assertSame([], InternationalMarket::switcher(null));
+        // Older compiled header views may still call switcher() during a
+        // sequential production rollout. They must not raise ArgumentCountError.
+        $this->assertSame([], InternationalMarket::switcher());
         config(['international-market.enabled_locales' => 'az']);
         $this->assertSame(['az' => InternationalMarket::url('az', 'gpu')], InternationalMarket::switcher('en.gpu'));
     }
