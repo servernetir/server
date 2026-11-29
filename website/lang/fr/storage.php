@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'object-storage_title' => 'Stockage objet',
+    'storage-box_title' => 'Storage Box',
+    'object-storage_intro' => 'Stockage S3 pour les photos, vidéos, documents et fichiers des applications. Les prix ServerNet suivent le tarif d’infrastructure actuel.',
+    'storage-box_intro' => 'Espace dédié aux fichiers et sauvegardes, accessible via SFTP, WebDAV et les outils de transfert. Commandez et recevez vos accès via ServerNet.',
+    'choose_service' => 'Choisir un stockage',
+    'location' => 'Localisation',
+    'capacity' => 'Capacité',
+    'egress' => 'Trafic sortant mensuel de l’offre',
+    'subaccounts' => 'Sous-comptes',
+    'location_fsn1' => 'Allemagne · Falkenstein',
+    'location_nbg1' => 'Allemagne · Nuremberg',
+    'location_hel1' => 'Finlande · Helsinki',
+    'per_month' => 'par mois',
+    'tax_note' => 'La taxe applicable est indiquée au paiement.',
+    'setup' => 'Installation',
+    'buy' => 'Choisir et commander',
+    'preparing' => 'En préparation',
+    'unavailable' => 'Temporairement indisponible',
+    'price_unavailable' => 'Prix actuel indisponible',
+    'catalog_pending' => 'Le catalogue vérifié n’a pas encore été reçu.',
+    'block-storage_title' => 'Stockage bloc Hetzner',
+    'block-storage_intro' => 'Volumes NVMe indépendants avec provisionnement automatique, facturation locale et rattachement à un serveur cloud dans la même localisation.',
+    'block-storage_conditions' => [
+        0 => 'Le provisionnement démarre automatiquement après paiement.',
+        1 => 'Le volume reste indépendant du serveur.',
+        2 => 'L’agrandissement à chaud est pris en charge ; la réduction ne l’est pas.',
+    ],
+    'object_pending' => 'Les prix sont affichés à titre indicatif. Les commandes ouvriront après vérification de la configuration de connexion et de l’isolation des accès clients.',
+    'conditions' => 'Conditions du service',
+    'object-storage_conditions' => [
+        0 => 'La capacité indiquée est l’allocation commerciale de l’offre. L’accès direct n’impose pas de limite d’utilisation stricte. Les tarifs de dépassement ainsi que les modalités de contrôle et de facturation seront publiés avant l’ouverture des commandes.',
+        1 => 'L’historique des versions et la restauration dépendent des paramètres du service. La redondance de l’infrastructure n’est pas une sauvegarde indépendante.',
+        2 => 'Le tarif de renouvellement et les conditions d’utilisation sont enregistrés avec la commande. Aucun paiement n’est encaissé tant que la commande est indisponible.',
+    ],
+    'storage-box_conditions' => [
+        0 => 'Storage Box ne fournit pas S3. Choisissez le stockage objet pour les applications utilisant S3.',
+        1 => 'Chaque commande reçoit un espace dédié dans la localisation et la capacité choisies. Il incombe aux clients de sauvegarder leurs données d’origine.',
+        2 => 'La facturation est mensuelle. Le prix et les frais d’installation sont indiqués sur la facture. La livraison intervient après paiement et confirmation de la capacité du fournisseur.',
+    ],
+];

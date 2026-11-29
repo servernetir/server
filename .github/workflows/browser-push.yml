@@ -1,0 +1,168 @@
+name: Browser push notification checks
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Services/Notify/**'
+      - 'website/app/Services/Ticket/**'
+      - 'website/app/Http/Controllers/Account/*TicketController.php'
+      - 'website/app/Http/Controllers/Account/BrowserPushController.php'
+      - 'website/app/Models/BrowserPush*.php'
+      - 'website/app/Console/Commands/ProcessBrowserPush.php'
+      - 'website/app/Providers/BrowserPushServiceProvider.php'
+      - 'website/config/browser-push.php'
+      - 'website/database/migrations/*browser_push*'
+      - 'website/bootstrap/providers.php'
+      - 'website/composer.*'
+      - 'website/routes/**'
+      - 'website/lang/*/browser-push.php'
+      - 'website/resources/views/account/**'
+      - 'website/resources/views/panel/layout.blade.php'
+      - 'website/public/**browser-push*'
+      - 'website/public/**servernet-push*'
+      - 'website/public/assets/js/ticket-live.js'
+      - 'website/public/console.webmanifest'
+      - 'website/tests/Feature/BrowserPushTest.php'
+      - 'website/tests/js/browser-push*'
+      - '.github/workflows/browser-push.yml'
+  push:
+    branches: [develop]
+    paths:
+      - 'website/app/Services/Notify/**'
+      - 'website/app/Services/Ticket/**'
+      - 'website/app/Http/Controllers/Account/*TicketController.php'
+      - 'website/app/Http/Controllers/Account/BrowserPushController.php'
+      - 'website/app/Models/BrowserPush*.php'
+      - 'website/app/Console/Commands/ProcessBrowserPush.php'
+      - 'website/app/Providers/BrowserPushServiceProvider.php'
+      - 'website/config/browser-push.php'
+      - 'website/database/migrations/*browser_push*'
+      - 'website/bootstrap/providers.php'
+      - 'website/composer.*'
+      - 'website/routes/**'
+      - 'website/lang/*/browser-push.php'
+      - 'website/resources/views/account/**'
+      - 'website/resources/views/panel/layout.blade.php'
+      - 'website/public/**browser-push*'
+      - 'website/public/**servernet-push*'
+      - 'website/public/assets/js/ticket-live.js'
+      - 'website/public/console.webmanifest'
+      - 'website/tests/Feature/BrowserPushTest.php'
+      - 'website/tests/js/browser-push*'
+      - '.github/workflows/browser-push.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PAO_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install and check locked dependencies
+        working-directory: website
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Lint feature PHP
+        working-directory: website
+        run: |
+          find app/Services/Notify/BrowserPush -name '*.php' -print0 | xargs -0 -n1 php -l
+          for f in app/Models/BrowserPush*.php app/Providers/BrowserPushServiceProvider.php app/Console/Commands/ProcessBrowserPush.php app/Http/Controllers/Account/BrowserPushController.php app/Http/Controllers/Account/TicketController.php app/Services/Ticket/TicketReplyService.php app/Http/Middleware/ConsoleHost.php config/browser-push.php database/migrations/*browser_push* bootstrap/providers.php routes/browser-push-account.php routes/web.php routes/console.php lang/*/browser-push.php tests/Feature/BrowserPushTest.php; do php -l "$f"; done
+      - name: Exercise Web Push and ticket/notification regressions without network
+        working-directory: website
+        run: |
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
+            tests/Feature/BrowserPushTest.php \
+            tests/Feature/TicketTest.php tests/Feature/TicketReplyFlowTest.php \
+            tests/Feature/TicketAttachmentTest.php tests/Feature/TicketBulkActionsTest.php \
+            tests/Feature/TicketHeldStatusTest.php tests/Feature/NotificationCoverageTest.php \
+            tests/Feature/NotificationSilenceTest.php tests/Feature/ForeignPanelLocaleTest.php
+
+  mariadb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only
+          MARIADB_DATABASE: servernet_browser_push_testing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      APP_LOCALE: fa
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: servernet_browser_push_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      EXCHANGE_ENABLED: 'false'
+      PAO_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install on isolated test database
+        working-directory: website
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+      - name: Exercise consent, outbox foreign keys and migration rollback
+        working-directory: website
+        run: |
+          php vendor/bin/phpunit tests/Feature/BrowserPushTest.php
+          php artisan migrate:rollback --force --path=database/migrations/2026_11_29_173000_create_browser_push_tables.php
+          php artisan migrate --force --path=database/migrations/2026_11_29_173000_create_browser_push_tables.php
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Browser and worker contracts (synthetic permission and push service)
+        env:
+          TEST_CHROME: /usr/bin/google-chrome
+        run: |
+          node --check website/public/assets/js/browser-push.js
+          node --check website/public/servernet-push-sw.js
+          node --check website/public/assets/js/ticket-live.js
+          node --test website/tests/js/browser-push.test.cjs
+          node --test website/tests/js/browser-push.browser.cjs

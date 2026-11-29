@@ -64,6 +64,7 @@ class ConsoleHost
         '.well-known/oauth-protected-resource', '.well-known/oauth-protected-resource/*',
         '.well-known/oauth-authorization-server',
         'assets/*', 'favicon.ico', 'favicon.svg', 'robots.txt', 'up',
+        'servernet-push-sw.js', 'console.webmanifest',
         // بازگشت درگاه پرداخت: اگر پرداخت روی کنسول شروع شده، callback هم
         // باید روی کنسول بنشیند وگرنه وسط تسویه به دامنهٔ اصلی پرت می‌شود
         'payment/*',

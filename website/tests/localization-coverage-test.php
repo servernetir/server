@@ -17,6 +17,11 @@ expectSame(['missing' => [], 'extra' => [], 'invalid' => []], compareDictionarie
 $bad = ['nested.name' => 'Bonjour', 'brand' => '', 'limit' => '42', 'unknown' => 'x'];
 expectSame(['missing' => ['page'], 'extra' => ['unknown'], 'invalid' => ['nested.name' => 'placeholders', 'brand' => 'empty', 'limit' => 'type']], compareDictionaries($source, $bad), 'Incomplete dictionaries must not pass');
 expectSame([':page'], placeholders('https://example.test/path ai:native :page :page'), 'Only Laravel placeholders, deduplicated');
+expectSame(['ui.label', 'ui.months'], literalTranslationKeys("{{ __('ui.label') }} @lang('ui.label') {{ trans_choice('ui.months', 2) }} {{ __('ui.prefix'.\$name) }}"), 'Detect exact literal UI keys without misreading dynamic prefixes');
+expectSame(['missing' => [], 'extra' => [], 'invalid' => ['bold' => 'markup', 'plural' => 'plural selectors']],
+    compareDictionaries(['bold' => '<b>Safe</b>', 'plural' => '{1} month|[2,*] months'],
+        ['bold' => '<b onclick="changed">Sûr</b>', 'plural' => '{1} mois|[3,*] mois']),
+    'Do not change markup or billing plural branches');
 
 $root = dirname(__DIR__).'/lang';
 $report = localizationCoverage($root, TARGET_LOCALES, STAGED_GROUPS);
@@ -28,6 +33,16 @@ foreach ($report as $locale => $groups) {
     expectSame('linux', $hosting['windows.other_slug'], "$locale/hosting-seo routing slug must not be translated");
     expectSame('windows', $hosting['linux.other_slug'], "$locale/hosting-seo routing slug must not be translated");
     expectSame('€', loadDictionary($root.'/'.$locale.'/domain-discovery.php')['currency_unit'], "$locale/domain-discovery currency must not change");
+    $hourly = loadDictionary($root.'/'.$locale.'/hourly.php');
+    foreach (['test', 'app', 'worker'] as $index => $id) {
+        expectSame($id, $hourly["scenarios.$index.id"], "$locale hourly calculator scenario identifier must not be translated");
+    }
 }
+foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
+    expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
+    expectSame(true, $result['required_keys'] > 0, "$locale/staged UI surface must not be empty");
+}
+$allGroups = array_map(static fn (string $file): string => basename($file, '.php'), glob($root.'/en/*.php') ?: []);
+expectSame([], providedLocalizationErrors($root, TARGET_LOCALES, $allGroups), 'Check every supplied candidate entry, even in incomplete groups');
 
 echo "Structural translation checks passed for all staged dictionaries.\n";

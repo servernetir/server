@@ -88,6 +88,9 @@ class TicketReplyService
 
         // یادداشت داخلی اعلان ندارد — مشتری نمی‌بیندش، پس نباید خبردار شود.
         if (! $internal && $ticket->customer) {
+            // The independent browser channel starts only after the reply is
+            // committed; the existing SMS, Bale and email ordering is untouched.
+            app(\App\Services\Notify\BrowserPush\BrowserPushOutbox::class)->ticketReply($message);
             $this->inCustomerLocale($ticket, function () use ($ticket, $close) {
                 $notifier = app(Notifier::class);
                 $link     = console_lroute('account.tickets');

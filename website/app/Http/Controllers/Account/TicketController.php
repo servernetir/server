@@ -6,7 +6,9 @@ use App\Services\Bale\Admin\AdminBaleRouter;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
+use App\Services\Notify\BrowserPush\BrowserPushConfig;
 use App\Services\Ticket\AttachmentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -94,7 +96,8 @@ class TicketController extends Controller
         );
 
         return redirect()->route($this->rp().'account.ticket', $ticket)
-            ->with('ok', __('ui.tk_created'));
+            ->with('ok', __('ui.tk_created'))
+            ->with('browser_push_offer', true);
     }
 
     public function show(Ticket $ticket): View
@@ -110,6 +113,34 @@ class TicketController extends Controller
                     fn ($q) => $q->with('attachments'))
                 ->orderBy('id')->get(),
         ]);
+    }
+
+    /** Append only newly visible messages; preserve a reply draft and file selection. */
+    public function updates(Request $request, Ticket $ticket): JsonResponse
+    {
+        $this->authorizeTicket($ticket);
+        abort_unless($request->expectsJson() && BrowserPushConfig::show($request), 404);
+        $after = filter_var($request->query('after', '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        abort_if($after === false, 422);
+
+        $messages = $ticket->visibleMessages()->where('id', '>', $after)
+            ->when(\Illuminate\Support\Facades\Schema::hasTable('ticket_attachments'),
+                fn ($q) => $q->with('attachments'))
+            ->orderBy('id')->limit(50)->get();
+        $status = match ($ticket->status) {
+            'answered' => ['label' => __('ui.tk_st_answered'), 'tone' => 'ok'],
+            'closed' => ['label' => __('ui.tk_st_closed'), 'tone' => 'mute'],
+            default => ['label' => __('ui.tk_st_open'), 'tone' => 'warn'],
+        };
+
+        return response()->json([
+            'ok' => true,
+            'last_id' => (string) ($messages->last()?->id ?? $after),
+            'html' => $messages->isEmpty() ? '' : view('account.partials.ticket-messages', compact('ticket', 'messages'))->render(),
+            'count' => $messages->count(),
+            'closed' => $ticket->isClosed(),
+            'status' => $status,
+        ], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     public function reply(Request $request, Ticket $ticket): RedirectResponse

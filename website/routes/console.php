@@ -823,3 +823,8 @@ Schedule::command('cloud:watch-arvan-monitoring')
 
 // Sends only drafts explicitly queued by an administrator; no campaign is created automatically.
 Schedule::command('email-marketing:send --limit=25')->everyMinute()->withoutOverlapping(10);
+
+// Opt-in ticket reply outbox; uses the existing scheduler and no second cron.
+Schedule::command('browser-push:work --limit=10')
+    ->everyMinute()->withoutOverlapping(5)->runInBackground()
+    ->when(fn () => \App\Services\Notify\BrowserPush\BrowserPushConfig::configured());
