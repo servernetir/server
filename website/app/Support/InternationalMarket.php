@@ -98,7 +98,7 @@ final class InternationalMarket
      *
      * @return array<string, string>
      */
-    public static function switcher(?string $routeName, array $parameters = []): array
+    public static function switcher(?string $routeName = null, array $parameters = []): array
     {
         if ($routeName === null) {
             return [];
