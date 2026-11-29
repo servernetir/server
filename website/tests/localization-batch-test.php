@@ -137,4 +137,38 @@ foreach (['fa', 'en', 'tr', ...TARGET_LOCALES] as $locale) {
             "$locale/domain-suppliers.$key must not name a supplier in customer messages");
     }
 }
+// Stored panel text is keyed by dynamically matched patterns rather than
+// literal translation calls. Check this service/order slice without fallback.
+$historyReference = loadDictionary($lang.'/en/history.php');
+$historyKeys = array_keys($historyReference);
+$historyEnd = array_search('history_ready', $historyKeys, true);
+batchExpect($historyEnd === 41, 'Expected the 42 service and order history keys');
+$historySlice = array_slice($historyReference, 0, $historyEnd + 1, true);
+// Official spellings that are also used unchanged in the target language.
+$sharedHistoryNames = [
+    'az' => ['history_berlin', 'history_london'],
+    'fr' => ['history_berlin', 'history_washington', 'history_falkenstein', 'history_nuremberg', 'history_stockholm'],
+];
+foreach (TARGET_LOCALES as $locale) {
+    $history = loadDictionary($lang.'/'.$locale.'/history.php');
+    $localized = array_intersect_key($history, $historySlice);
+    batchExpect(compareDictionaries($historySlice, $localized) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/history service and order keys must match the reference");
+    batchExpect(array_diff_key($history, $historyReference) === [], "$locale/history must not introduce unknown keys");
+    foreach ($historySlice as $key => $source) {
+        $sharedName = in_array($key, $sharedHistoryNames[$locale] ?? [], true);
+        batchExpect($sharedName || $localized[$key] !== $source, "$locale/history.$key must not use English copy");
+        batchExpect(substr_count($localized[$key], "\n") === substr_count($source, "\n"), "$locale/history.$key line structure");
+        preg_match_all('/[0-9]+/', $source, $sourceNumbers);
+        preg_match_all('/[0-9]+/', $localized[$key], $targetNumbers);
+        batchExpect($sourceNumbers[0] === $targetNumbers[0], "$locale/history.$key must retain numeric literals");
+    }
+    foreach ([
+        'history_chr_setup' => 'CHR', 'history_storage_box' => 'BX11', 'history_server_specs' => 'NVMe',
+        'history_location_domain' => '🌐', 'history_hourly_rate' => 'IRT', 'history_hourly_rate_plain' => 'IRT',
+        'history_hosting_wordpress' => 'WordPress', 'history_hosting_store' => 'WooCommerce',
+    ] as $key => $token) {
+        batchExpect(str_contains($localized[$key], $token), "$locale/history.$key must retain $token");
+    }
+}
 echo "Offline translation batch contract checks passed.\n";

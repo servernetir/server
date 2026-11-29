@@ -1,0 +1,51 @@
+<?php
+
+// Historical system messages. Variables retain the original identifiers and amounts.
+return [
+    'history_iran_vps' => 'VPS en Iran — :cores vCPU, :ram Go de RAM',
+    'history_iran_cpu' => 'VPS en Iran — :cores vCPU, :ram Go de RAM, IP :ip (assistance premium)',
+    'history_sms_account' => 'Compte sur la plateforme SMS',
+    'history_backup_milad' => 'Hébergement de sauvegardes pour :months mois (centre de données de la tour Milad, Iran)',
+    'history_exit_test' => 'VPS de sortie en Allemagne — essai',
+    'history_care' => 'Assistance « Parapluie bleu » (Care)',
+    'history_chr_setup' => 'Installation et configuration de CHR via un serveur de sortie',
+    'history_n8n_db' => 'Serveur de base de données n8n — Iran',
+    'history_payroll' => 'Pour les bulletins de paie, les robots et d’autres tâches',
+    'history_iran_small' => 'Serveur en Iran — :ram Go de RAM, :cores vCPU',
+    'history_n8n_de' => 'Serveur n8n — 2 vCPU, 2 Go de RAM, IP allemande',
+    'history_n8n_ir' => 'Serveur n8n — 2 vCPU, 4 Go de RAM, IP iranienne',
+    'history_storage_box' => 'Storage Box en Allemagne — :size To (BX11)',
+    'history_location_domain' => 'Emplacement du serveur : :loc
+🌐 L’enregistrement du domaine :domain a été demandé (pris en charge par l’assistance).',
+    'history_server_specs' => 'Caractéristiques : :cores vCPU · :ram Go de RAM · :disk Go en NVMe · trafic illimité
+Emplacement : :loc
+Système d’exploitation : :os
+Nom du serveur : :label',
+    'history_iran_spec' => 'VPS en Iran (:spec)',
+    'history_backup_ir' => 'Hébergement de sauvegardes dans un centre de données iranien — :size Go',
+    'history_hosting_wordpress' => 'Hébergement WordPress — :plan',
+    'history_hosting_linux' => 'Hébergement Linux — :plan',
+    'history_hosting_windows' => 'Hébergement Windows — :plan',
+    'history_hosting_python' => 'Hébergement Python — :plan',
+    'history_hosting_email' => 'Hébergement de messagerie — :plan',
+    'history_hosting_backup' => 'Hébergement de sauvegardes — :plan',
+    'history_hosting_store' => 'Hébergement WooCommerce — :plan',
+    'history_berlin' => 'Berlin',
+    'history_washington' => 'Washington',
+    'history_falkenstein' => 'Falkenstein',
+    'history_nuremberg' => 'Nuremberg',
+    'history_moscow' => 'Moscou',
+    'history_stockholm' => 'Stockholm',
+    'history_vienna' => 'Vienne',
+    'history_london' => 'Londres',
+    'history_distributed' => 'Réseau distribué',
+    'history_hourly_rate' => ':amount IRT par heure',
+    'history_hourly_rate_plain' => ':amount IRT par heure',
+    'history_cancel_refund' => 'Commande non livrée annulée par le client — :amount remboursé sur le portefeuille',
+    'history_delete_reason' => 'Service supprimé à la demande du client (code à usage unique confirmé) — motif : :why',
+    'history_hourly_order' => 'Serveur à l’heure « :label » commandé — :plan · :loc · :rate (paiement par portefeuille)',
+    'history_hourly_order_english' => 'Serveur à l’heure « :label » commandé — :plan · :loc · :rate (paiement par portefeuille)',
+    'history_package_old' => 'Commande en ligne de la formule « :name » (:domain) passée — :tail',
+    'history_package_short' => 'Commande en ligne de la formule « :name » passée',
+    'history_ready' => 'Votre service « :name » est prêt et disponible dans votre espace client.',
+];
