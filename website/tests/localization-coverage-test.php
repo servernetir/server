@@ -62,6 +62,23 @@ foreach ($report as $locale => $groups) {
             expectSame(true, str_contains($ai[$key], $token), "$locale/ai.$key must preserve $token");
         }
     }
+    $identity = loadDictionary($root.'/'.$locale.'/identity.php');
+    foreach ([
+        'quote_help' => ['GET /quotes/{service}', 'total_irt', 'price_version'],
+        'states_help' => ['HTTP 202', 'HTTP 402', '403', '409', '429'],
+        'terms_unknown' => ['15'],
+        'terms_privacy' => ['24'],
+        'report_help' => ['customer_id', 'token_id', 'financial_status', 'UTC'],
+        'control_help' => ['true', 'false', 'KYC'],
+        'price_sync_help' => ['48', '30'],
+    ] as $key => $contractTokens) {
+        foreach ($contractTokens as $token) {
+            expectSame(true, str_contains($identity[$key], $token), "$locale/identity.$key must preserve $token");
+        }
+    }
+    foreach (['workspace_input_IBAN', 'workspace_input_iban'] as $key) {
+        expectSame('IBAN', $identity[$key], "$locale/identity.$key must preserve the field acronym");
+    }
 }
 foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $result) {
     expectSame(true, $result['subset_complete'], "$locale/shared, home, auth and error literal UI subset must be translated");
