@@ -41,4 +41,51 @@ foreach ($report as $locale => $views) {
     }
 }
 
+// AiModelPage reads the entire group and selects model type and family at
+// runtime. Literal view-key scans cannot exercise these arrays or their shape.
+$path = dirname(__DIR__).'/lang/';
+$modelReference = require $path.'en/ai_model.php';
+$modelKeys = flattenDictionary($modelReference);
+foreach (['fa', 'tr'] as $locale) {
+    $base = loadDictionary($path.$locale.'/ai_model.php');
+    pageAuditExpect(array_diff_key($modelKeys, $base) === [] && array_diff_key($base, $modelKeys) === [],
+        "$locale/ai_model must agree on the reference key set");
+}
+foreach (['fr', 'ar'] as $locale) {
+    $model = require $path.$locale.'/ai_model.php';
+    $flat = flattenDictionary($model);
+    pageAuditExpect(compareDictionaries($modelKeys, $flat) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/ai_model must match the complete reference dictionary");
+    foreach ($modelReference['types'] as $type => $copy) {
+        $localizedType = $model['types'][$type];
+        pageAuditExpect(array_keys($localizedType) === array_keys($copy) && array_is_list($localizedType['uses']),
+            "$locale/ai_model.types.$type must preserve the type schema and uses list");
+    }
+    foreach ($modelKeys as $key => $source) {
+        $local = $flat[$key];
+        pageAuditExpect($source === '' ? $local === '' : $local !== $source,
+            "$locale/ai_model.$key must retain intentional blanks and avoid English copy");
+        preg_match_all('/[0-9]+/', $source, $start);
+        preg_match_all('/[0-9]+/', $local, $end);
+        pageAuditExpect($start[0] === $end[0], "$locale/ai_model.$key must preserve literal numbers");
+    }
+    foreach ([
+        'native_billing_ready' => ['PCM WAV', 'H.264 MP4'],
+        'native_workflow_ready' => ['ai:native', '/v1/inference', 'model', ':id', 'X-Request-Id', 'X-ServerNet-Charge-Irt', 'Idempotency-Key'],
+        'native_workflow_async' => ['HTTP 202', 'result_url'],
+        'native_formulas.seedance_video_tokens' => ['480p', '16:9', '4', '10'],
+        'native_formulas.input_video_duration' => [':seconds', ':size_limit', 'H.264 MP4'],
+        'native_limit_ready' => ['GET /v1/models'],
+        'types.embedding.workflow' => ['/v1/embeddings'],
+        'types.rerank.workflow' => ['/v1/rerank'],
+        'types.chat.workflow' => ['max_tokens', 'X-Request-Id'],
+        'connect_answer' => ['https://servernet.cloud/v1'],
+        'vat' => [':percent%'],
+    ] as $key => $terms) {
+        foreach ($terms as $term) {
+            pageAuditExpect(str_contains($flat[$key], $term), "$locale/ai_model.$key must retain $term");
+        }
+    }
+}
+
 echo "Static frontend localization inventory checks passed; no rendering or publishing performed.\n";
