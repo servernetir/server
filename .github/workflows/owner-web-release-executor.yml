@@ -11,6 +11,7 @@ on:
       - 'scripts/releases/localization-ru-az-stage-20261129/**'
       - 'scripts/releases/localization-fr-ar-stage-20261129/**'
       - 'scripts/releases/dedicated-gpu-public-prices-20261130/**'
+      - 'scripts/releases/gpu-storage-faq-source-20261130/**'
       - 'scripts/international-market-pilot-20261128/reconciliation-overlays.json'
       - '.github/workflows/owner-web-release-executor.yml'
 
