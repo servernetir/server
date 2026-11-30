@@ -16,3 +16,13 @@ The focused regression tests are in SearchOpportunityNovemberTest, included in t
 Source changes contain no migration, service, pricing, network, cache-policy or authorization change. Source review and merge are not production publication. Use the approved signed web-release workflow with a new exact manifest, the current live preimages, an exclusive release window, a private backup and the correct public document root for robots.txt. Do not copy a whole directory or overwrite a newer locale release. Verify representative localized pages, exact 301 targets, the canonical host's XML and llms output, the live tool link and metadata, and unchanged mail and checkout controls. Restore only the manifest-scoped preimages if acceptance fails.
 
 The previously reported server-transfer guide and Mexico country landing page responded as ordinary public pages on the live check; do not remove them from discovery solely because of historical coverage reports. A cold versus repeated GPU request differed substantially, and prior inline-style changes had caused layout shifts; profile cold rendering and front-end LCP independently before changing the GPU design or caching eligibility.
+
+The source PR was merged at `c602d9e3d790d88783820cddf9b10055c22a6599`
+after all 13 of its workflows passed. The owner subsequently approved the
+[exact eight-destination first-stage scope and hash-only preflight](../../scripts/releases/seo-discovery-source-20261130/README.md),
+including both independent robots copies. The shared mail middleware is
+deferred until the browser push source-B release completes. The first-stage
+production manifest is not yet enrolled: it requires the actual overlay
+candidate digest, the independent fixed-scope review and a fresh signed
+operation. No production source installation has been performed by this
+preflight change.
