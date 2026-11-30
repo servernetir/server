@@ -18,6 +18,7 @@ import secrets
 import stat
 
 from seo_discovery_release_scope import SEO_DISCOVERY_RELEASE, expected_rows as seo_discovery_rows
+from crypto_hosting_core_scope import CRYPTO_HOSTING_CORE_RELEASE, expected_rows as crypto_hosting_core_rows
 from dedicated_gpu_public_prices_scope import GPU_PUBLIC_PRICES_RELEASE, expected_rows as gpu_public_prices_rows
 
 
@@ -187,6 +188,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_seo_discovery_transaction_scope')
     if release == GPU_PUBLIC_PRICES_RELEASE and rows != gpu_public_prices_rows():
         raise ReleaseError('invalid_gpu_public_prices_transaction_scope')
+    if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():
+        raise ReleaseError('invalid_crypto_hosting_core_transaction_scope')
     scope = []
     seen = set()
     for row in rows:
