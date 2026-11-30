@@ -4,16 +4,19 @@ import { flatten, parseDictionary, validateValue } from '../scripts/localization
 
 const read = locale => flatten(parseDictionary(readFileSync(new URL(`../lang/${locale}/email-evidence-review.php`, import.meta.url), 'utf8')));
 const source = read('en');
-// Independently completed intake and dashboard states. The remaining review
-// and document-decision labels are deliberately not counted as complete.
-const required = `title back intro stage_title stage_help identifier_note sample file acknowledge stage_button stage_result count_rows count_added count_duplicates no_message contact_id consent_date imported_at state review_only empty invalid_input csv_required csv_header csv_invalid csv_limit hero_label hero_title overview total_records total_note pending_records pending_note eligible_records eligible_note error_title upload_intro file_limits review_notice guide_title step_prepare step_record step_review step_review_help sample_label sample_note history_title history_note records_label empty_help review_workflow_notice review_unavailable verified_records verified_note rejected_records rejected_note revoked_records revoked_note review_action state_verified state_rejected state_revoked`.split(' ');
+// Complete direct parity, including dynamically selected states, sources,
+// reasons and the immutable review-history and document-association messages.
+const required = [...source.keys()].sort();
+for (const key of ['review_only', 'state_verified', 'state_rejected', 'state_revoked', 'source_web_form', 'source_written_consent', 'source_account_opt_in', 'source_other_documented', 'reason_evidence_checked', 'reason_missing_evidence', 'reason_identity_mismatch', 'reason_not_marketing_consent', 'reason_ambiguous_evidence', 'reason_invalidated', 'reason_recipient_withdrawal', 'reason_administrative_prevent']) {
+    assert.ok(source.has(key), `Missing evidence source key: ${key}`);
+}
 let checked = 0;
 for (const locale of ['fa', 'tr']) {
     assert.deepEqual([...read(locale).keys()].sort(), [...source.keys()].sort(), `${locale}: reference parity`);
 }
 for (const locale of ['ru', 'az', 'fr', 'ar']) {
     const actual = read(locale);
-    for (const key of required) assert.ok(actual.has(key), `${locale}/${key}: missing`);
+    assert.deepEqual([...actual.keys()].sort(), required, `${locale}: full key parity`);
     for (const [key, value] of actual) {
         assert.ok(source.has(key), `${locale}/${key}: unexpected key`);
         const expected = source.get(key);
@@ -24,4 +27,4 @@ for (const locale of ['ru', 'az', 'fr', 'ar']) {
         checked++;
     }
 }
-console.log(`Email consent evidence dictionary: ${required.length} required intake keys per new locale; ${checked} native values supplied, remaining review keys not counted.`);
+console.log(`Email consent evidence dictionary: ${required.length} keys in all seven locales, ${checked} native values in the four new locales; full direct dictionary parity.`);
