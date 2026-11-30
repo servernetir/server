@@ -88,4 +88,43 @@ foreach (['fr', 'ar'] as $locale) {
     }
 }
 
+// Cover entire shared UI families, including the serialized audit progress
+// copy and the domain state keys chosen at runtime rather than in Blade.
+$surfacePrefixes = '/^(?:au|tb|dmn|dpg|dm|dsr|dch)_/';
+$surfaceKeys = static fn (array $values): array => array_filter(
+    $values, static fn (string $key): bool => preg_match($surfacePrefixes, $key) === 1, ARRAY_FILTER_USE_KEY
+);
+$sourceUi = $surfaceKeys(loadDictionary($path.'en/ui.php'));
+$baseFa = $surfaceKeys(loadDictionary($path.'fa/ui.php'));
+$baseTr = $surfaceKeys(loadDictionary($path.'tr/ui.php'));
+$sharedUi = array_intersect_key($sourceUi, $baseFa, $baseTr);
+$domainResolver = file_get_contents(dirname(__DIR__).'/app/Support/PanelSections.php');
+preg_match_all("/'(?<key>dmn_state_[a-z_]+)'/", $domainResolver, $statusKeys);
+$resolvedStates = array_unique($statusKeys['key']);
+pageAuditExpect(count($resolvedStates) >= 10, 'Inventory the domain resolver states');
+foreach (['fr', 'ar'] as $locale) {
+    $target = $surfaceKeys(loadDictionary($path.$locale.'/ui.php'));
+    $localShared = array_intersect_key($target, $sharedUi);
+    pageAuditExpect(compareDictionaries($sharedUi, $localShared) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/ui must cover the shared audit, tool and domain key families without fallback");
+    foreach ($resolvedStates as $key) {
+        pageAuditExpect(isset($target[$key]) && $target[$key] !== '' && $target[$key] !== $sourceUi[$key],
+            "$locale/ui.$key must be a native label for the resolver");
+    }
+    foreach ([
+        'tb_speed' => ['TTFB'], 'tb_headers_d' => ['A', 'F'],
+        'tb_redirects_d' => ['301', '302'], 'au_s4' => ['DNS'],
+        'dsr_hint' => ['15'], 'dpg_restore_offer' => [':fee'], 'dch_renew_note' => [':p'],
+    ] as $key => $terms) {
+        foreach ($terms as $term) {
+            pageAuditExpect(str_contains($target[$key], $term), "$locale/ui.$key must retain $term");
+        }
+    }
+    for ($stage = 1; $stage <= 5; $stage++) {
+        $key = 'au_s'.$stage;
+        pageAuditExpect($target[$key] !== $sourceUi[$key] && str_ends_with($target[$key], '…'),
+            "$locale/ui.$key must be native progress text");
+    }
+}
+
 echo "Static frontend localization inventory checks passed; no rendering or publishing performed.\n";
