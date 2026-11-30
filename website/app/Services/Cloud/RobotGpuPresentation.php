@@ -32,8 +32,10 @@ final class RobotGpuPresentation
             foreach ($spec['locations'] as $site) {
                 $code = HetznerRobotClient::DC_MAP[$site]['code'];
                 $plan = $rows->get($id.'@'.$code);
-                $verified = $plan && $plan->is_active && $plan->in_stock && ! $plan->admin_disabled
-                    && ! CloudPlan::providerIsDisabled('hetzner-robot') && $current && $sales->freshPlan($plan)
+                // A quote can be displayed without implying a deliverable
+                // order (owner hold or a product with only a rescue image).
+                $verified = $plan && $plan->is_active && $plan->in_stock
+                    && ! CloudPlan::providerIsDisabled('hetzner-robot') && $current && $sales->freshQuote($plan)
                     && ! in_array((int) $plan->id, CloudPricingSnapshot::excludedPlanIds(), true)
                     && (int) $plan->price_irt > 0;
                 $month = $verified ? CloudStoreController::priceForCycle($plan, 'monthly') : 0;
@@ -47,6 +49,7 @@ final class RobotGpuPresentation
                     'monthly' => $month > 0 ? cloud_price($month) : null,
                     'setup' => $month > 0 ? cloud_price($setup) : null,
                     'first' => $month > 0 ? cloud_price($first) : null,
+                    'delivery_unavailable' => $verified && ! $sales->freshPlan($plan),
                     'url' => $canOrder ? lroute('account.cloud.store', [
                         'location' => $code, 'plan' => $plan->slug, 'cycle' => 'monthly', 'billing_mode' => 'cycle',
                     ]) : null,

@@ -90,7 +90,10 @@ class RobotDedicatedGpuTest extends TestCase
     {
         $s = RobotGpuCatalog::specs($id);
         return [
-            'id' => $id, 'name' => $id, 'description' => [$s['cpu_label'], $s['gpu_model'], $s['disk_label']],
+            'id' => $id, 'name' => $id, 'description' => [
+                $s['cpu_label'].' '.$s['vcpu'].'-Core', ($s['ram_mb'] / 1024).' GB DDR5 ECC RAM',
+                $s['disk_label'].' NVMe SSD', ($s['gpu_count'] > 1 ? $s['gpu_count'].'x ' : '').'NVIDIA '.$s['gpu_model'],
+            ],
             'traffic' => 'unlimited', 'dist' => [self::OS, 'Debian 12 base', 'Rescue system', 'Windows Server 2022'],
             'location' => $s['locations'],
             'prices' => array_map(fn ($loc) => $this->amounts($loc, false), $s['locations']),
@@ -315,6 +318,43 @@ class RobotDedicatedGpuTest extends TestCase
         Setting::put('cloud_margin_pct', '6');
         $this->assertSame('price', $plan->blockedReason());
         $this->assertSame(0, CloudPlan::whereKey($plan->id)->sellable()->count());
+    }
+
+    public function test_rescue_only_has_a_quote_not_a_checkout_and_preinstalled_apps_are_not_plain_linux(): void
+    {
+        $this->products[4]['dist'] = ['Rescue system'];
+        $this->products[0]['dist'] = [self::OS, 'Ubuntu 22.04 LTS Nextcloud'];
+        $plan = $this->sync();
+        $this->customer();
+        $rescue = CloudPlan::where('provider_ref', 'GEX131-3')->where('provider_location', 'HEL1')->firstOrFail();
+        $sales = app(RobotGpuSales::class);
+        $this->assertTrue($sales->freshQuote($rescue));
+        $this->assertFalse($sales->freshPlan($rescue));
+        $this->assertSame(0, CloudPlan::whereKey($rescue->id)->sellable()->count());
+        $adminView = app(\App\Http\Controllers\Admin\CloudController::class)
+            ->index(\Illuminate\Http\Request::create('/admin/cloud?state=unsellable'))->getData();
+        $this->assertTrue($adminView['rows']->contains('id', $rescue->id));
+        $this->assertContains('unsellable', explode(' ', $adminView['rowMeta'][$rescue->id]['state']));
+        $offer = app(RobotGpuPresentation::class)->cards()[4]['offers'][0];
+        $this->assertNotNull($offer['monthly']);
+        $this->assertTrue($offer['delivery_unavailable']);
+        $this->assertNull($offer['url']);
+        $this->assertSame([self::OS], data_get($plan->network_terms, 'os_refs'));
+        $this->assertSame(['ubuntu-24.04'], CloudStoreController::imageKeysFor($plan));
+        $plan->update(['admin_disabled' => true]);
+        $held = app(RobotGpuPresentation::class)->cards()[0]['offers'][0];
+        $this->assertNotNull($held['monthly']);
+        $this->assertNull($held['url']);
+        $this->get('/gpu')->assertOk()->assertSee(__('dedicated_gpu.delivery_unavailable'));
+    }
+
+    public function test_hardware_description_mismatch_cannot_be_saved_as_verified_stock(): void
+    {
+        $this->sync();
+        $this->products[3]['description'][1] = '256 GB DDR5 ECC RAM';
+        app(CloudCatalogSync::class)->syncRobotGpu();
+        $this->assertSame(0, CloudPlan::where('provider_ref', 'GEX131-2')->where('is_active', true)->count());
+        $this->assertSame(1, CloudPlan::where('provider_ref', 'GEX430-1')->where('is_active', true)->count());
     }
 
     public function test_public_cards_localized_and_never_expose_provider_or_unverified_checkout_link(): void

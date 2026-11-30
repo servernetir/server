@@ -28,7 +28,7 @@ class CloudRenewalPrice
         }
 
         if (\App\Services\Cloud\RobotGpuSales::handles($service)) {
-            if (! $plan->isRobotGpu() || ! app(\App\Services\Cloud\RobotGpuSales::class)->freshPlan($plan)
+            if (! $plan->isRobotGpu() || ! app(\App\Services\Cloud\RobotGpuSales::class)->freshQuote($plan)
                 || ! app(\App\Services\Cloud\CloudPricingSnapshot::class)->current('hetzner-robot')
                 || in_array((int) $plan->id, \App\Services\Cloud\CloudPricingSnapshot::excludedPlanIds(), true)
                 || ! app(\App\Services\Cloud\RobotGpuSales::class)->eligibleForRenewal($service)) {

@@ -201,7 +201,7 @@ final class RobotGpuSales
         ]), (string) config('app.key'));
     }
 
-    public function freshPlan(CloudPlan $plan): bool
+    public function freshQuote(CloudPlan $plan): bool
     {
         $proof = $this->pricingProof();
 
@@ -209,8 +209,13 @@ final class RobotGpuSales
             && $plan->synced_at !== null && $plan->synced_at->gte(now()->subMinutes(self::MAX_QUOTE_AGE_MINUTES))
             && data_get($plan->network_terms, 'contract') === RobotGpuCatalog::CONTRACT
             && data_get($plan->network_terms, 'pricing_proof') === $proof
-            && is_array(data_get($plan->network_terms, 'os_refs'))
-            && data_get($plan->network_terms, 'os_refs') !== [];
+            && filled(data_get($plan->network_terms, 'description_fingerprint'));
+    }
+
+    public function freshPlan(CloudPlan $plan): bool
+    {
+        return $this->freshQuote($plan) && data_get($plan->network_terms, 'delivery_ready') === true
+            && is_array(data_get($plan->network_terms, 'os_refs')) && data_get($plan->network_terms, 'os_refs') !== [];
     }
 
     /** The customer's displayed first-payment quote, never a client price source. */

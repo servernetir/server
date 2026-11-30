@@ -35,4 +35,5 @@ return [
     'expiry_subject' => 'Xüsusi GPU — icarə müddəti bitdi',
     'expiry_notice' => ':service xidmətinin ödənilmiş müddəti yenilənmədən bitdi. Qəbul edilmiş şərtlərə uyğun ləğv prosesi başladılıb. Paneldə xidmətin idarə edilməsi bağlanıb; server və məlumatlar həmişəlik silinəcək.',
     'review_link' => 'Satış uyğunluğunun yoxlanılmasını istəyin',
+    'delivery_unavailable' => 'Qiymət təsdiqlənib; əməliyyat sisteminin avtomatik quraşdırılması hazırda mümkün deyil. Bu modelin sifarişi dayandırılıb.',
 ];

@@ -35,4 +35,5 @@ return [
     'expiry_subject' => 'GPU dédié — fin de la période de location',
     'expiry_notice' => 'La période payée de :service s’est terminée sans renouvellement. La résiliation a été engagée selon les conditions acceptées. La gestion du service dans le panneau est fermée ; le serveur et ses données feront l’objet d’une suppression définitive.',
     'review_link' => 'Demander une vérification d’éligibilité',
+    'delivery_unavailable' => 'Prix vérifié ; l’installation automatique du système d’exploitation est indisponible pour le moment. Les commandes de ce modèle sont suspendues.',
 ];

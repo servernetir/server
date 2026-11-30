@@ -51,8 +51,31 @@ final class RobotGpuCatalog
 
     public static function allowedDistribution(string $ref): bool
     {
-        return preg_match('/\A(?:Ubuntu|Debian)\s+[0-9]+(?:\.[0-9]+){0,2}(?:\s+[^\r\n]{1,60})?\z/iD', $ref) === 1
-            && ! preg_match('/\b(?:rescue|test|beta|preview|windows)\b/i', $ref);
+        // Robot also returns application installations (for example Ubuntu
+        // Nextcloud). They must never masquerade as the same plain OS key.
+        return preg_match('/\A(?:Ubuntu\s+[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:\s+LTS)?|Debian\s+[0-9]+(?:\.[0-9]+){0,2})\s+(?:base|minimal)\z/iD', $ref) === 1;
+    }
+
+    private function hardwareMatches(array $description, array $spec): bool
+    {
+        $lines = array_values(array_filter($description, 'is_string'));
+        $normalized = preg_replace('/[™®]/u', '', implode("\n", $lines));
+        if (! is_string($normalized) || ! str_contains(strtolower($normalized), strtolower($spec['cpu_label']))) {
+            return false;
+        }
+        $ram = (int) ($spec['ram_mb'] / 1024);
+        if (! preg_match('/(?:^|\n)\s*'.$ram.'\s+GB[^\n]*\bRAM\b/i', $normalized)) {
+            return false;
+        }
+        if (! preg_match('/\A([0-9]+)\s*×\s*([0-9.]+)\s*(GB|TB)\z/u', $spec['disk_label'], $disk)
+            || ! preg_match('/(?:^|\n)\s*'.$disk[1].'\s*[x×]\s*'.preg_quote($disk[2], '/').'\s*'.$disk[3].'\s+NVMe\b/iu', $normalized)) {
+            return false;
+        }
+        $count = (int) $spec['gpu_count'];
+        $prefix = $count === 1 ? '(?:1\s*[x×]\s*)?' : $count.'\s*[x×]\s*';
+        $model = str_contains($spec['gpu_model'], '4000') ? '(?:PRO\s+)?4000\s+(?:SFF\s+Blackwell|Blackwell\s+SFF)'
+            : 'PRO\s+6000\s+Blackwell\s+Max-Q';
+        return preg_match('/(?:^|\n)\s*'.$prefix.'NVIDIA\s+RTX\s+'.$model.'\b/iu', $normalized) === 1;
     }
 
     /** A documented location-specific primary IPv4 is required, even if free. */
@@ -61,13 +84,13 @@ final class RobotGpuCatalog
         $id = (string) ($product['id'] ?? '');
         $spec = self::specs($id);
         if (! $spec || ! self::supported($id) || $currency !== 'EUR' || $pricingProof === ''
-            || ! is_array($product['description'] ?? null) || $product['description'] === []) {
+            || ! is_array($product['description'] ?? null) || ! $this->hardwareMatches($product['description'], $spec)) {
             return [];
         }
         $dist = array_values(array_unique(array_filter((array) ($product['dist'] ?? []),
             fn ($ref) => is_string($ref) && self::allowedDistribution($ref))));
         sort($dist, SORT_STRING);
-        if ($dist === [] || strtolower(trim((string) ($product['traffic'] ?? ''))) !== 'unlimited') {
+        if (strtolower(trim((string) ($product['traffic'] ?? ''))) !== 'unlimited') {
             return [];
         }
         $addons = array_values(array_filter((array) ($product['orderable_addons'] ?? []),
@@ -117,7 +140,8 @@ final class RobotGpuCatalog
                 'setup_eur_cents' => self::cents($setup),
                 'network_terms' => [
                     'contract' => self::CONTRACT, 'pricing_proof' => $pricingProof,
-                    'os_refs' => $dist, 'bandwidth_mbps' => 1000, 'primary_ipv4' => true,
+                    'os_refs' => $dist, 'delivery_ready' => $dist !== [],
+                    'bandwidth_mbps' => 1000, 'primary_ipv4' => true,
                     'cpu_label' => $spec['cpu_label'], 'disk_label' => $spec['disk_label'],
                     'reserve_hours' => self::RESERVE_HOURS,
                     'description_fingerprint' => hash('sha256', json_encode((array) ($product['description'] ?? []), JSON_THROW_ON_ERROR)),
