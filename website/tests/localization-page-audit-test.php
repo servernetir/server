@@ -163,4 +163,42 @@ foreach (['fr', 'ar'] as $locale) {
     }
 }
 
+// Notification subjects/bodies are built from event names; the literal-key
+// scanner alone cannot prove coverage of this runtime dictionary.
+$noticeFamily = static fn (array $dict): array => array_filter(
+    $dict, static fn (string $key): bool => preg_match('/^(?:ntf|act)_/', $key) === 1, ARRAY_FILTER_USE_KEY
+);
+$noticeEn = $noticeFamily(loadDictionary($path.'en/ui.php'));
+$noticeShared = array_intersect_key(
+    $noticeEn, $noticeFamily(loadDictionary($path.'fa/ui.php')), $noticeFamily(loadDictionary($path.'tr/ui.php'))
+);
+foreach (['fr', 'ar'] as $locale) {
+    $dict = $noticeFamily(loadDictionary($path.$locale.'/ui.php'));
+    pageAuditExpect(compareDictionaries($noticeShared, array_intersect_key($dict, $noticeShared)) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/ui must cover the shared activity and event-notification families without fallback");
+    foreach (['bank_receipt', 'hourly_credit_out', 'service_ready', 'data_deletion_due', 'domain_transfer', 'ticket_reply', 'kyc_no'] as $event) {
+        foreach (['_s', '_b'] as $suffix) {
+            $key = 'ntf_'.$event.$suffix;
+            pageAuditExpect($dict[$key] !== '' && $dict[$key] !== $noticeEn[$key],
+                "$locale/ui.$key must be native text for the dynamically selected event");
+        }
+    }
+    foreach ([
+        'act_hourly_charge' => [':hours', ':amount', ':left'],
+        'act_kyc_no' => [':reason'],
+        'ntf_hourly_credit_out_b' => [':service', ':grace', ':url'],
+        'ntf_reseller_level_changed_b' => [':level', ':discount%', ':url'],
+        'ntf_domain_transfer_b' => [':domain', ':status', ':url'],
+        'ntf_ticket_new_b' => [':number', ':subject', ':url'],
+        'ntf_invoice_b' => [':number', ':amount', ':link'],
+        'ntf_birthday_b' => [':credit', ':code', ':hours'],
+    ] as $key => $tokens) {
+        foreach ($tokens as $token) {
+            pageAuditExpect(str_contains($dict[$key], $token), "$locale/ui.$key must retain $token");
+        }
+    }
+    pageAuditExpect($dict['ntf_announce_s'] === 'ServerNet - :title' && $dict['ntf_announce_b'] === ':body',
+        "$locale announcements are existing branding and injected-copy templates, not translated content");
+}
+
 echo "Static frontend localization inventory checks passed; no rendering or publishing performed.\n";
