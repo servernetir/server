@@ -61,6 +61,7 @@ class GrowthArticleLocaleRenderTest extends TestCase
                     Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
                     Route::get('/dns-lookup', [LookupController::class, 'hub'])->name('hub.dns')->defaults('hub', 'dns');
                     Route::get('/network-scan', [LookupController::class, 'hub'])->name('hub.network')->defaults('hub', 'network');
+                    Route::get('/lookup/{type}', [LookupController::class, 'show'])->name('lookup');
                 });
         }
     }
@@ -229,9 +230,76 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 $response->assertSeeText(config('toolhub.'.$other.'.'.$locale.'.t'));
                 $tabCount = $hub === 'network' ? count(config('toolhub.network.checks')) : 0;
                 self::assertSame((float) $tabCount, $dom->evaluate('count(//*[@id="hub-tabs"]/button)'), $path.'/existing tab controls');
+                if ($hub === 'network') {
+                    foreach (config('toolhub.network.checks') as $i => $key) {
+                        $tab = '(//*[@id="hub-tabs"]/button)['.($i + 1).']';
+                        self::assertSame($key, $dom->evaluate('string('.$tab.'/@data-check)'), $path.'/tab identity and order');
+                        self::assertSame($this->expectedLookupLabel($key, $locale),
+                            $dom->evaluate('normalize-space('.$tab.')'), $path.'/tab label '.$key);
+                    }
+                }
+                $group = $hub === 'dns' ? 'records' : 'network';
+                foreach (config('lookup.types') as $key => $tool) {
+                    if ($tool['group'] === $group) {
+                        $this->assertLookupCard($dom, $key, $this->expectedLookupLabel($key, $locale), $path);
+                    }
+                }
             }
         }
         Http::assertNothingSent();
+    }
+
+    public function test_lookup_selector_and_related_cards_use_native_navigation_labels(): void
+    {
+        $this->withoutExceptionHandling();
+        foreach (self::DIRECTIONS as $locale => $dir) {
+            $review = in_array($locale, self::REVIEW, true);
+            $prefix = $review ? self::FIXTURE_PREFIX.'/'.$locale : ($locale === 'fa' ? '' : '/'.$locale);
+            $path = $prefix.'/lookup/a';
+            $response = $this->get($path)->assertOk()->assertViewIs('pages.lookup');
+            $dom = $this->xpath($response->getContent());
+            $this->assertDirection($dom, $locale, $dir, $path);
+            $row = 0;
+            $types = config('lookup.types');
+            foreach (config('lookup.groups') as $group => $names) {
+                $optgroup = '(//*[@id="lk-type"]/optgroup)['.(++$row).']';
+                $groupLabel = $review ? config('lookup-navigation.groups.'.$group.'.'.$locale) : $names[$locale];
+                self::assertSame($groupLabel, $dom->evaluate('string('.$optgroup.'/@label)'), $path.'/'.$group);
+                $column = 0;
+                foreach ($types as $key => $tool) {
+                    if ($tool['group'] !== $group) {
+                        continue;
+                    }
+                    $option = '('.$optgroup.'/option)['.(++$column).']';
+                    $label = $this->expectedLookupLabel($key, $locale);
+                    self::assertSame($label, $dom->evaluate('string('.$option.')'), $path.'/'.$key);
+                    if ($key !== 'a') {
+                        $this->assertLookupCard($dom, $key, $label, $path);
+                    }
+                }
+            }
+            self::assertSame((float) count($types), $dom->evaluate('count(//*[@id="lk-type"]//option)'), $path.'/existing options');
+            // Do not mistake translated navigation for a complete detail page.
+            $bodyLocale = $review ? 'en' : $locale;
+            $copy = $types['a'][$bodyLocale];
+            self::assertSame($copy['h1a'].' '.$copy['h1b'],
+                $dom->evaluate('normalize-space(//h1)'), $path.'/unchanged detail copy');
+        }
+        Http::assertNothingSent();
+    }
+
+    private function expectedLookupLabel(string $key, string $locale): string
+    {
+        return in_array($locale, self::REVIEW, true)
+            ? config('lookup-navigation.labels.'.$key.'.'.$locale)
+            : config('lookup.types.'.$key.'.'.$locale.'.t');
+    }
+
+    private function assertLookupCard(DOMXPath $dom, string $key, string $label, string $path): void
+    {
+        $href = lroute('lookup', $key);
+        $card = '//a[@class="lk-tile" and @href="'.$href.'"]/span';
+        self::assertSame($label, $dom->evaluate('string('.$card.')'), $path.'/related card '.$key);
     }
 
     public function test_review_routes_do_not_open_the_four_new_public_blog_prefixes(): void
