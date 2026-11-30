@@ -138,12 +138,15 @@ foreach (['fa', 'en', 'tr', ...TARGET_LOCALES] as $locale) {
     }
 }
 // Stored panel text is keyed by dynamically matched patterns rather than
-// literal translation calls. Check this service/order slice without fallback.
+// literal translation calls. Check the complete group without fallback.
 $historyReference = loadDictionary($lang.'/en/history.php');
-$historyKeys = array_keys($historyReference);
-$historyEnd = array_search('history_ready', $historyKeys, true);
-batchExpect($historyEnd === 41, 'Expected the 42 service and order history keys');
-$historySlice = array_slice($historyReference, 0, $historyEnd + 1, true);
+foreach (['fa', 'tr'] as $locale) {
+    $history = loadDictionary($lang.'/'.$locale.'/history.php');
+    batchExpect(
+        array_diff_key($historyReference, $history) === [] && array_diff_key($history, $historyReference) === [],
+        "$locale/history must agree on the reference key set"
+    );
+}
 // Official spellings that are also used unchanged in the target language.
 $sharedHistoryNames = [
     'az' => ['history_berlin', 'history_london'],
@@ -151,24 +154,29 @@ $sharedHistoryNames = [
 ];
 foreach (TARGET_LOCALES as $locale) {
     $history = loadDictionary($lang.'/'.$locale.'/history.php');
-    $localized = array_intersect_key($history, $historySlice);
-    batchExpect(compareDictionaries($historySlice, $localized) === ['missing' => [], 'extra' => [], 'invalid' => []],
-        "$locale/history service and order keys must match the reference");
-    batchExpect(array_diff_key($history, $historyReference) === [], "$locale/history must not introduce unknown keys");
-    foreach ($historySlice as $key => $source) {
+    batchExpect(compareDictionaries($historyReference, $history) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/history must match the full reference dictionary");
+    foreach ($historyReference as $key => $source) {
         $sharedName = in_array($key, $sharedHistoryNames[$locale] ?? [], true);
-        batchExpect($sharedName || $localized[$key] !== $source, "$locale/history.$key must not use English copy");
-        batchExpect(substr_count($localized[$key], "\n") === substr_count($source, "\n"), "$locale/history.$key line structure");
+        batchExpect($sharedName || $history[$key] !== $source, "$locale/history.$key must not use English copy");
+        batchExpect(substr_count($history[$key], "\n") === substr_count($source, "\n"), "$locale/history.$key line structure");
         preg_match_all('/[0-9]+/', $source, $sourceNumbers);
-        preg_match_all('/[0-9]+/', $localized[$key], $targetNumbers);
+        preg_match_all('/[0-9]+/', $history[$key], $targetNumbers);
         batchExpect($sourceNumbers[0] === $targetNumbers[0], "$locale/history.$key must retain numeric literals");
     }
     foreach ([
         'history_chr_setup' => 'CHR', 'history_storage_box' => 'BX11', 'history_server_specs' => 'NVMe',
         'history_location_domain' => '🌐', 'history_hourly_rate' => 'IRT', 'history_hourly_rate_plain' => 'IRT',
         'history_hosting_wordpress' => 'WordPress', 'history_hosting_store' => 'WooCommerce',
+        'history_provider_connection_exception' => 'ConnectionException', 'history_provider_gateway' => 'HTTP',
+        'history_tunnel_api_new' => 'API', 'history_tunnel_api_delete' => 'API',
+        'history_bank_card_refund' => '••••:last', 'history_repair_due' => 'UTC',
+        'history_diagnostic_start' => 'IRT', 'history_bank_notice' => 'Shetab',
+        'history_note_ollama_refund' => 'Ollama', 'history_note_os_refund' => 'SSH',
     ] as $key => $token) {
-        batchExpect(str_contains($localized[$key], $token), "$locale/history.$key must retain $token");
+        batchExpect(str_contains($history[$key], $token), "$locale/history.$key must retain $token");
     }
+    batchExpect(substr_count($history['history_bank_notice'], 'IRR') === 2, "$locale/history must preserve both IRR amounts");
+    batchExpect(! str_contains($history['history_tunnel_api_delete'], ':ip'), "$locale/history must not add an IP field to tunnel deletion");
 }
 echo "Offline translation batch contract checks passed.\n";
