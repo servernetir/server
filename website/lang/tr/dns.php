@@ -18,7 +18,7 @@ return [
 
     'list' => [
         'title'       => 'Alan adlarınız',
-        'records'     => ':n kayıt',
+        'records'     => '{1} :n kayıt|[0,*] :n kayıt',
         'empty_title' => 'Henüz alan adı yok',
         'empty_body'  => 'Başlamak için yukarıya bir alan adı girin.',
     ],
