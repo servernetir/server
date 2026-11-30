@@ -17,7 +17,8 @@ from pathlib import Path
 
 from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
-                    SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, canonical, checked_candidates, load_bundle, parse, profile,
+                    SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE,
+                    CRYPTO_HOSTING_CORE_RELEASE, canonical, checked_candidates, load_bundle, parse, profile,
                     require, sha, validate_scope)
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
@@ -39,9 +40,10 @@ BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags
 BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v2'
 SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_middleware/v1'
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
+CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
-                                       GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE)
+                                       GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE)
 
 
 def run_tool(argv, reason):
@@ -132,6 +134,8 @@ def identity(enrolled, state, manifest, key, rows):
         plan['rollout_contract'] = GPU_PUBLIC_PRICES_ROLLOUT
     elif enrolled['release'] == GPU_STORAGE_FAQ_RELEASE:
         plan['rollout_contract'] = GPU_STORAGE_FAQ_ROLLOUT
+    elif enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+        plan['rollout_contract'] = CRYPTO_HOSTING_CORE_ROLLOUT
     return plan
 
 
@@ -169,6 +173,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == GPU_STORAGE_FAQ_RELEASE:
             require(plan.get('rollout_contract') == GPU_STORAGE_FAQ_ROLLOUT, 'invalid_gpu_storage_faq_rollout')
             window['gpu_storage_faq_three_dictionaries_only_no_activation_confirmed_by_owner'] = True
+        elif plan['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+            require(plan.get('rollout_contract') == CRYPTO_HOSTING_CORE_ROLLOUT, 'invalid_crypto_hosting_core_rollout')
+            window['exclusive_maintenance_and_web_activation_before_reopen_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     return window

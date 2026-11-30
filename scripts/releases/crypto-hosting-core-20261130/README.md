@@ -32,3 +32,26 @@ approval file on their secure device. The site operator applies the signed
 attempt, activates the relevant web pools and checks the three public routes,
 reciprocal language links, sitemap and llms.txt. Follow the repository's
 owner web release executor runbook for operation and rollback.
+
+## Preparing this exact release
+
+After review and installation of the trusted executor version containing
+the crypto-hosting core profile, assemble the capsule on the development
+checkout using a new private destination:
+
+```sh
+python3 -B scripts/web-release-executor/assemble.py --release crypto-hosting-core-20261130 /absolute/private/usdt-capsule
+```
+
+Transfer the capsule through the approved private operator channel. On the
+production host, the site operator then invokes the installed executor:
+
+```sh
+python3 -B /absolute/private/executor/release_operator.py --release crypto-hosting-core-20261130 prepare /absolute/private/usdt-capsule
+```
+
+Record the attempt ID and prepare result before signing. The attempt's
+apply authorization includes confirmation of the exclusive maintenance
+window and web activation before reopening traffic. The normal route and
+configuration cache guards remain enforced. The owner signs the generated
+approval only after reviewing the exact plan and window.
