@@ -39,11 +39,22 @@ class LookupController extends Controller
                 ?: $request->ip();
         }
 
+        $cfg = $types[$type];
+        $labels = $this->navigationLabels($types);
+        $locale = app()->getLocale();
+        $copy = config("lookup-record-copy.$type.$locale");
+        if (is_array($copy) && ! isset($cfg[$locale])) {
+            $cfg[$locale] = [
+                't' => $labels[$type],
+                'placeholder' => $cfg['en']['placeholder'],
+            ] + $copy;
+        }
+
         return view('pages.lookup', [
             'type'    => $type,
-            'cfg'     => $types[$type],
+            'cfg'     => $cfg,
             'prefill' => $prefill,
-            'labels'  => $this->navigationLabels($types),
+            'labels'  => $labels,
             /*
             | 🔴 canonical می‌گوید صفحه **چیست**، نه از کجا درخواست شده.
             |
