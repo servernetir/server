@@ -16,6 +16,7 @@ on:
       - 'website/tests/localization-config-audit-test.php'
       - 'website/tests/localization-gateway-test.mjs'
       - 'website/tests/localization-lookup-detail-test.mjs'
+      - 'website/tests/localization-crypto-blog-test.mjs'
       - 'website/tests/Feature/GrowthArticleLocaleRenderTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -103,6 +104,7 @@ jobs:
         run: |
           node tests/localization-gateway-test.mjs
           node tests/localization-lookup-detail-test.mjs
+          node tests/localization-crypto-blog-test.mjs
           node scripts/localization-gateway.mjs plan
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         if: steps.growth_render.outputs.required == 'true'
