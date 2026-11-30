@@ -201,4 +201,27 @@ foreach (['fr', 'ar'] as $locale) {
         "$locale announcements are existing branding and injected-copy templates, not translated content");
 }
 
+// Require the complete native UI dictionary, not only statically referenced keys.
+$uiEn = loadDictionary($path.'en/ui.php');
+$uiReference = array_intersect_key($uiEn, loadDictionary($path.'fa/ui.php'), loadDictionary($path.'tr/ui.php'));
+foreach (['fr', 'ar'] as $locale) {
+    $dict = loadDictionary($path.$locale.'/ui.php');
+    pageAuditExpect(compareDictionaries($uiReference, $dict) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/ui must match the entire shared source dictionary without fallback");
+    foreach ([
+        'hero_badge' => ['2009', 'SLA', '24/7'],
+        'hero_domain_ph' => ['mycompany.com'],
+        'hp_plans_sub' => ['20'], 'hp_inc1' => ['SSL'], 'hp_inc6' => ['24/7'],
+        'ct_email_d' => ['1'], 'sla_ex1' => ['48'], 'sla_ex3' => ['DDoS'], 'sla_fm5' => ['14'],
+        'pt_g_ded' => ['vCPU'],
+        'srv_sub' => ['HP', 'Dell', 'Lenovo', 'Supermicro'],
+        'pay_desc_invoice' => [':n'], 'sx_over_limit' => [':max'], 'parts_more' => [':count'],
+    ] as $key => $tokens) {
+        pageAuditExpect($dict[$key] !== $uiEn[$key], "$locale/ui.$key must be native text");
+        foreach ($tokens as $token) {
+            pageAuditExpect(str_contains($dict[$key], $token), "$locale/ui.$key must retain $token");
+        }
+    }
+}
+
 echo "Static frontend localization inventory checks passed; no rendering or publishing performed.\n";
