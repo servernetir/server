@@ -2584,6 +2584,9 @@ class CloudProvisioner
         if ($service->isInternalInfrastructure()) {
             return false;
         }
+        if (filled(data_get($service->provision_meta, 'gpu_idle_retention.closed_at'))) {
+            return ! $confirmOnly && $this->terminateIdleGpu($service);
+        }
         if (RobotGpuSales::handles($service)) {
             return ! $confirmOnly && app(RobotGpuOrders::class)->release($service);
         }
@@ -2782,6 +2785,61 @@ class CloudProvisioner
         }
 
         return false;
+    }
+
+    /**
+     * Initial idle expiry and all retries share a second, release-only lock.
+     * Never discover a replacement resource or treat acceptance as absence.
+     */
+    private function terminateIdleGpu(Service $expected): bool
+    {
+        $lock = Cache::lock('gpu-idle-release:'.$expected->id, 300);
+        if (! $lock->get()) {
+            return false;
+        }
+        try {
+            $service = $expected->fresh();
+            $instance = $service?->cloudInstance;
+            $meta = (array) data_get($service?->provision_meta, 'gpu_idle_retention', []);
+            if ($service === null || ! $service->isDead() || $service->isInternalInfrastructure()
+                || $instance === null || $instance->provider !== 'salad' || ! $instance->isGpuApp()
+                || (int) $instance->id !== (int) ($meta['closed_instance_id'] ?? 0)
+                || (int) $service->customer_id !== (int) ($meta['closed_customer_id'] ?? 0)
+                || $instance->provider_ref !== 'sn-svc-'.$service->id
+                || blank($meta['closed_at'] ?? null)
+                || ($meta['run'] ?? null) !== data_get($expected->provision_meta, 'gpu_idle_retention.run')
+                || CloudInstance::where('provider', 'salad')->where('provider_ref', $instance->provider_ref)->count() !== 1) {
+                return false;
+            }
+            $driver = $this->manager->forInstance($instance);
+            if (! $driver instanceof SaladClient) {
+                return false;
+            }
+            $ref = (string) $instance->provider_ref;
+            $run = (string) ($meta['provider_run'] ?? '');
+            $state = $driver->gpuIdleReleaseState($ref, $run);
+            if (! in_array($state, ['absent', 'stopped_match'], true)) {
+                $instance->update(['last_error' => 'GPU idle release: exact stopped run not verified.']);
+
+                return false;
+            }
+            $this->removeWebGateway($instance);
+            if ($state !== 'absent') {
+                $driver->deleteServer($ref);
+                if ($driver->gpuIdleReleaseState($ref, $run) !== 'absent') {
+                    $instance->update(['last_error' => 'GPU idle release: provider absence not verified.']);
+
+                    return false;
+                }
+            }
+            $attributes = $this->clearReleasePending($instance, ['status' => 'deleted', 'last_error' => null]);
+            $attributes['meta']['provider_absence_verified_at'] = now()->toIso8601String();
+            $instance->update($attributes);
+
+            return true;
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

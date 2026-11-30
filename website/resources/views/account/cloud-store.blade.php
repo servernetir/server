@@ -894,7 +894,11 @@
             @endif
             <p class="cvb-note">
               <svg class="icon"><use href="#i-info"/></svg>
-              <span>{{ __($isGpuStore ? 'ui.gpu_hourly_lifecycle' : 'ui.cvb_hourly_note') }}</span>
+              @if($isGpuStore && config('gpu_idle.enabled', false))
+                <span>{{ __('gpu-idle.admission') }} {{ __(config('gpu_idle.enforce', false) ? 'gpu-idle.policy' : 'gpu-idle.preview_policy') }}</span>
+              @else
+                <span>{{ __($isGpuStore ? 'ui.gpu_hourly_lifecycle' : 'ui.cvb_hourly_note') }}</span>
+              @endif
             </p>
           </div>
         @endif

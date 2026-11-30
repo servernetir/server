@@ -223,6 +223,7 @@ class CloudServerController extends Controller
             'cycleConvert' => $this->cycleConvertView($service),
             'creditOut' => $service->billing_mode === 'hourly' && ! $service->isDead()
                 ? ((string) $service->on_credit_out ?: 'suspend') : null,
+            'gpuIdle' => \App\Services\Cloud\GpuIdleRetention::presentation($service, $instance),
         ])->header('Cache-Control', 'no-store, private');
     }
 
@@ -489,7 +490,7 @@ class CloudServerController extends Controller
         }
 
         return response()->json(
-            $this->statePayload($instance->fresh(), (bool) $r['ok'])
+            $this->statePayload($instance->fresh(), (bool) $r['ok'], $r['gpu_idle_proof'] ?? null)
             /*
             | `build` فقط از درایورهایی می‌آید که ریزمرحلهٔ ساخت را می‌دانند
             | (فعلاً خطِ GPU: فازِ pulling با درصدِ **واقعی**، بعد وضعیتِ گره).
@@ -509,9 +510,9 @@ class CloudServerController extends Controller
      *
      * @return array<string,mixed>
      */
-    private function statePayload(CloudInstance $instance, bool $ok): array
+    private function statePayload(CloudInstance $instance, bool $ok, ?array $idleProof = null): array
     {
-        return [
+        $payload = [
             'ok' => $ok,
             'status' => $instance->status,
             /*
@@ -528,6 +529,12 @@ class CloudServerController extends Controller
             'stage' => $instance->stage(),
             'stage_index' => $instance->stageIndex(),
         ];
+        if (config('gpu_idle.enabled', false) && $instance->isGpuApp() && $instance->service) {
+            $payload['gpu_idle'] = \App\Services\Cloud\GpuIdleRetention::presentation(
+                $instance->service, $instance, $ok, $idleProof, true);
+        }
+
+        return $payload;
     }
 
     /** نمودارِ مصرف (AJAX) */

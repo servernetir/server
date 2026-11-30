@@ -908,6 +908,23 @@ SH;
             ? 'stopped_empty' : 'present', 'state' => $state, 'instance_count' => count($instances)];
     }
 
+    /** Retention release/retry may touch only the exact, unchanged stopped run. */
+    public function gpuIdleReleaseState(string $ref, string $expectedRun): string
+    {
+        if ($ref === '' || ! preg_match('/\A[0-9a-f]{64}\z/D', $expectedRun)) {
+            return 'unknown';
+        }
+        $group = $this->req('GET', $this->proj('/'.rawurlencode($ref)));
+        if (! $group['ok']) {
+            return $group['status'] === 404 ? 'absent' : 'unknown';
+        }
+        $nodes = $this->req('GET', $this->proj('/'.rawurlencode($ref).'/instances'));
+        $proof = $nodes['ok'] ? SaladIdleProof::fromGroup($ref, (array) $group['body'],
+            data_get($nodes['body'], 'instances')) : null;
+
+        return ($proof['run'] ?? null) === $expectedRun ? 'stopped_match' : 'unknown';
+    }
+
     public function serverStatus(string $ref): array
     {
         $r = $this->req('GET', $this->proj('/'.rawurlencode($ref)));
@@ -1012,6 +1029,11 @@ SH;
             */
             'hostname' => $hostname,
             'traffic_used_gb' => null,
+            // Internal, sanitized evidence; never expose raw provider data
+            // or infer an empty group from a failed instance-list request.
+            'gpu_idle_proof' => $inst['ok']
+                ? SaladIdleProof::fromGroup($ref, (array) $r['body'], data_get($inst['body'], 'instances'))
+                : null,
             'raw'     => is_array($r['body']) ? $r['body'] : [],
         ];
     }
