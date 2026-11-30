@@ -43,3 +43,12 @@ Details, history and production handoff are in the
 This is a source-only enrollment; preparation, separate per-attempt
 authorization, actual installation, activation and live acceptance are
 outstanding.
+
+### Production observation — 30 November 2026
+
+The owner completed the independently signed eight-file installation. The
+[production acceptance receipt](SEO-DISCOVERY-LIVE-ACCEPTANCE-2026-11-30.md)
+records the fresh 8/8 installed and backup hash checks, successful actual
+public output, and independently observed outstanding mail-host and legacy
+country-guide work. Publication of the eight-file source scope is verified;
+indexing and business impact remain to be measured.
