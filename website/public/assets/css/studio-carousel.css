@@ -240,7 +240,10 @@ html[data-theme="light"] .sn-hosting-browser{background:linear-gradient(135deg,#
 
 /* All six destinations stay reachable without horizontal scrolling. */
 @media(max-width:999px){
-  .sn-home-intro .sn-service-hero,.sn-home-intro .sn-studio-hero{align-items:flex-start}
+  /* Overlapping slides share the tallest slide's height. Start every slide at
+     the top so the infrastructure hero cannot center itself in that spare
+     height and leave a large blank band above its heading on phones/tablets. */
+  .sn-home-intro .sn-hero-slides>[data-hero-slide]{align-items:flex-start}
 }
 /* Avoid a one-pixel/zoom gap at the narrow desktop breakpoint. */
 @media(min-width:1000px) and (max-width:1023px) and (min-height:580px){
