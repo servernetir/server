@@ -49,7 +49,7 @@ class ConsoleHost
     // These are exact, public marketing pages, not whole families of routes.
     // In particular, never redirect a mail administration or discovery endpoint.
     private const MAIL_PUBLIC_EXACT_PATHS = [
-        'webdesign', 'status', 'transactional-email', 'developers',
+        'webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting',
     ];
 
     // Only the published web discovery documents use the marketing hostname.

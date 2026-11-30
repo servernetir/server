@@ -16,7 +16,7 @@ class SearchOpportunityNovemberTest extends TestCase
     {
         Http::preventStrayRequests();
         foreach (['', '/en', '/tr'] as $prefix) {
-            foreach (['webdesign', 'status', 'transactional-email', 'developers'] as $path) {
+            foreach (['webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting'] as $path) {
                 $uri = $prefix.'/'.$path.'?source=old%20link';
                 foreach (['GET', 'HEAD'] as $method) {
                     $this->call($method, 'https://mail.servernet.cloud'.$uri)
@@ -47,6 +47,37 @@ class SearchOpportunityNovemberTest extends TestCase
         foreach (['POST', 'PUT', 'DELETE', 'OPTIONS'] as $method) {
             $request = \Illuminate\Http\Request::create('https://mail.servernet.cloud/webdesign', $method);
             $this->assertSame(204, $middleware->handle($request, $next)->getStatusCode(), $method);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_crypto_hosting_is_indexable_in_each_storefront_locale(): void
+    {
+        Http::preventStrayRequests();
+
+        $urls = [
+            'fa' => '/crypto-hosting',
+            'en' => '/en/crypto-hosting',
+            'tr' => '/tr/crypto-hosting',
+        ];
+        foreach ($urls as $locale => $path) {
+            $page = $this->get($path)->assertOk()
+                ->assertSee(trans('crypto-hosting.title', [], $locale))
+                ->assertSee('rel="canonical" href="'.url($path).'"', false)
+                ->assertSee('"@type":"BreadcrumbList"', false)
+                ->assertSee('BEP20')
+                ->assertSee('TRC20')
+                ->assertDontSee('name="robots" content="noindex', false);
+            foreach ($urls as $alternateLocale => $alternatePath) {
+                $page->assertSee('hreflang="'.$alternateLocale.'" href="'.url($alternatePath).'"', false);
+            }
+        }
+
+        $sitemap = $this->get('/sitemap.xml')->assertOk();
+        $discovery = $this->get('/llms.txt')->assertOk();
+        foreach ($urls as $path) {
+            $sitemap->assertSee('<loc>'.url($path).'</loc>', false);
+            $discovery->assertSee('('.url($path).')', false);
         }
         Http::assertNothingSent();
     }

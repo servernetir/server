@@ -574,5 +574,6 @@
 </script>
 @endif
 @include('partials.growth-cta')
+@include('partials.crypto-hosting-link')
 @endsection
 
