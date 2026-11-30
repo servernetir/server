@@ -280,8 +280,8 @@ html[data-theme="light"] .set-infra-status[data-state="review"]{ color:color-mix
         کاربرِ webservice را در پنلِ Robot (<span dir="ltr">Settings → Webservice and app settings</span>)
         بسازید. بعد از ذخیره، <b>cloud:sync</b> کاتالوگِ سرورهای اختصاصی، مزایده و GPU اختصاصی را
         می‌کشد و پلن‌ها با همان زنجیرهٔ «بها + کارمزد + حاشیه» قیمت می‌خورند.
-        <br>⚠️ <b>خرید خودکار فعال نیست</b> — سفارشِ مشتری به صفِ تحویلِ دستی می‌رود و
-        شما در پنلِ زیرساخت نهایی‌اش می‌کنید. محصولاتِ دارای هزینهٔ نصب عمداً وارد کاتالوگ نمی‌شوند.
+        <br>سرورهای معمولی و مزایده همچنان دستی هستند. سری GPU اختصاصی دارای
+        قیمت‌خوانی ساعتی، هزینهٔ نصبِ جدا، یک IPv4 و تحویل خودکار پس از تسویه و کنترل سفارش است.
       </p>
       <div class="set-grid">
         <label class="set-f">کاربرِ Webservice
@@ -294,6 +294,34 @@ html[data-theme="light"] .set-infra-status[data-state="review"]{ color:color-mix
       @if($cloud['hetzner_robot'])
         <label class="set-danger"><input form="infra-settings-form" type="checkbox" name="hetzner_robot_forget" value="1"> کاربر و رمز را فراموش کن</label>
       @endif
+      <input form="infra-settings-form" type="hidden" name="robot_gpu_config_present" value="1">
+      <div class="set-grid">
+        <label class="set-f full">
+          <span>فروش آنلاین GPU اختصاصی (مجزا از سایر سرورها)</span>
+          <span><input form="infra-settings-form" type="checkbox" name="robot_gpu_sales_enabled" value="1" @checked($cloud['robot_gpu']['enabled'] ?? false)> فعال‌سازی پس از تأیید شرایط فروش و حساب</span>
+          <small>کاتالوگ بدون خرید منابع تازه به‌روز می‌شود. سفارش پولی فقط برای مشتری احرازشده و واجد شرایط، پس از پرداخت کامل ثبت می‌شود.</small>
+        </label>
+        <label class="set-f">کشورهای مجازِ احرازشده (ISO دو حرفی، با کاما)
+          <input form="infra-settings-form" type="text" name="robot_gpu_allowed_countries" dir="ltr" maxlength="240" value="{{ $cloud['robot_gpu']['countries'] ?? '' }}">
+          <small>فقط کشورهای تأییدشده در بررسی شرایط تأمین‌کننده و مقررات صادرات؛ زبان، IP و شماره تلفن ملاک نیستند.</small>
+        </label>
+        <label class="set-f">مرجع تأیید شرایطِ فروش/کاربر نهایی
+          <input form="infra-settings-form" type="text" name="robot_gpu_eligibility_approval" maxlength="200" value="{{ $cloud['robot_gpu']['approval'] ?? '' }}">
+          <small>شناسه سند یا پاسخ کتبی بررسی‌شده؛ اطلاعات مشتری یا راز وارد نکنید.</small>
+        </label>
+        <label class="set-f full">شناسه پروفایل‌های احرازشده و بررسی‌شده برای GPU اختصاصی
+          <input form="infra-settings-form" type="text" name="robot_gpu_profile_ids" dir="ltr" maxlength="12000" value="{{ $cloud['robot_gpu']['profiles'] ?? '' }}">
+          <small>فقط شمارهٔ پروفایل‌هایی که شرایط کاربر نهایی، مقصد و کاربرد آن‌ها با سند فوق بررسی شده؛ با کاما جدا شوند. حذف شماره، تأیید را لغو می‌کند. تغییر اطلاعات هویتی نیازمند بررسی مجدد است.</small>
+          <span><input form="infra-settings-form" type="checkbox" name="robot_gpu_review_confirmed" value="1"> تأیید می‌کنم تمام پروفایل‌های درج‌شده و کاربردشان با سند فوق بررسی شده‌اند (ثبت یا تجدید تأیید)</span>
+        </label>
+        <label class="set-f">سیاست عدم تمدید این دسته
+          <select form="infra-settings-form" name="robot_gpu_expiry_mode">
+            <option value="">انتخاب نشده</option>
+            <option value="terminate" @selected(($cloud['robot_gpu']['expiry'] ?? '') === 'terminate')>خاتمه در پایان دوره با پذیرش صریح مشتری</option>
+          </select>
+          <small>خاموشی این سخت‌افزار هزینه اجاره را قطع نمی‌کند.</small>
+        </label>
+      </div>
     </div>
   </details>
   <details class="set-infra-item" id="infra-lightnode" data-provider="lightnode">

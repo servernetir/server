@@ -27,6 +27,16 @@ class CloudRenewalPrice
             throw new \DomainException('قیمت معتبر پلن ابری برای تمدید سرویس #'.$service->id.' موجود نیست.');
         }
 
+        if (\App\Services\Cloud\RobotGpuSales::handles($service)) {
+            if (! $plan->isRobotGpu() || ! app(\App\Services\Cloud\RobotGpuSales::class)->freshPlan($plan)
+                || ! app(\App\Services\Cloud\CloudPricingSnapshot::class)->current('hetzner-robot')
+                || in_array((int) $plan->id, \App\Services\Cloud\CloudPricingSnapshot::excludedPlanIds(), true)
+                || ! app(\App\Services\Cloud\RobotGpuSales::class)->eligibleForDelivery($service)) {
+                throw new \DomainException(__('dedicated_gpu.renewal_unverified').' #'.$service->id);
+            }
+            return (int) $plan->price_irt; // agreed floating monthly quote; never charge setup again
+        }
+
         return max($current, CloudStoreController::priceForCycle(
             $plan, (string) $service->cycle, (array) ($service->cloud_addons ?? []), \App\Services\Cloud\ManagedN8nCatalog::handles($service)
         ));

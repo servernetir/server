@@ -258,6 +258,15 @@ class ServiceController extends Controller
             return null;   // «یک‌بار» دوره ندارد، پس تمدیدی هم ندارد
         }
 
+        if (\App\Services\Cloud\RobotGpuSales::handles($service)) {
+            $old = (int) $service->price;
+            $new = app(\App\Services\Billing\CloudRenewalPrice::class)->quote($service);
+            if ($old === $new) { return null; }
+            $service->forceFill(['price' => $new])->save();
+            ActivityLog::forService($service, 'renew', 'Dedicated GPU renewal price refreshed: '.$old.' → '.$new.' IRT.', 'system');
+            return ['old' => $old, 'new' => $new];
+        }
+
         $floor = max(
             app(HetznerStorageCosts::class)
                 ->floorToman((string) $service->plan, $months),

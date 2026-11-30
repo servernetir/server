@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\Cloud\RobotGpuCatalog;
+use App\Services\Cloud\RobotGpuSales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -51,6 +53,21 @@ class CloudPlan extends Model
         'admin_disabled'  => 'bool',
     ];
 
+    public function isRobotGpu(): bool
+    {
+        return $this->provider === 'hetzner-robot' && RobotGpuCatalog::supported((string) $this->provider_ref);
+    }
+
+    public function toArray(): array
+    {
+        $data = parent::toArray();
+        if ($this->isRobotGpu()) {
+            unset($data['network_terms']['pricing_proof'], $data['network_terms']['os_refs'], $data['network_terms']['description_fingerprint']);
+        }
+
+        return $data;
+    }
+
     public function location()
     {
         return $this->belongsTo(CloudLocation::class, 'location_code', 'code');
@@ -93,7 +110,7 @@ class CloudPlan extends Model
     public function supportsHourly(): bool
     {
         // VPS.TC's account catalog is prepaid monthly; even a stale/forged hourly cost grants no sale.
-        if ($this->provider === 'vpstc') {
+        if ($this->provider === 'vpstc' || $this->isRobotGpu()) {
             return false;
         }
         if ($this->provider === 'arvan') {
@@ -133,7 +150,10 @@ class CloudPlan extends Model
     {
         $arvanEnabled = Setting::get('arvan_hourly_sales_enabled') === '1';
 
-        return $q->where('provider', '!=', 'vpstc')->where(function (Builder $qq) use ($arvanEnabled) {
+        return $q->where('provider', '!=', 'vpstc')
+            ->where(fn (Builder $qq) => $qq->where('provider', '!=', 'hetzner-robot')
+                ->orWhereNotIn('provider_ref', RobotGpuCatalog::ids()))
+            ->where(function (Builder $qq) use ($arvanEnabled) {
             $qq->whereNotIn('provider', [...self::TERM_BASED_PROVIDERS, 'arvan'])
                 ->when($arvanEnabled, fn (Builder $q2) => $q2->orWhere(
                     fn (Builder $q3) => $q3->where('provider', 'arvan')
@@ -177,9 +197,21 @@ class CloudPlan extends Model
         }
 
         $unverifiedPrices = \App\Services\Cloud\CloudPricingSnapshot::excludedPlanIds();
+        $gpuSales = app(RobotGpuSales::class);
+        $gpuProof = $gpuSales->enabled() ? $gpuSales->pricingProof() : '';
         return $q->when($unverifiedPrices !== [], fn ($qq) => $qq->whereNotIn('cloud_plans.id', $unverifiedPrices))
             ->where(fn ($qq) => $qq->where('provider', '!=', 'proxmox')
                 ->orWhere('provider_ref', 'not like', \App\Services\Cloud\ManagedN8nIranCatalog::PREFIX.'%'))
+            ->where(function (Builder $qq) use ($gpuProof) {
+                $qq->where('provider', '!=', 'hetzner-robot')->orWhereNotIn('provider_ref', RobotGpuCatalog::ids());
+                if ($gpuProof !== '') {
+                    $qq->orWhere(fn (Builder $gpu) => $gpu->where('provider', 'hetzner-robot')
+                        ->whereIn('provider_ref', RobotGpuCatalog::ids())
+                        ->where('network_terms->contract', RobotGpuCatalog::CONTRACT)
+                        ->where('network_terms->pricing_proof', $gpuProof)
+                        ->where('synced_at', '>=', now()->subMinutes(RobotGpuSales::MAX_QUOTE_AGE_MINUTES)));
+                }
+            })
             ->where('is_active', true)
             ->where('cost_eur_cents', '>', 0)
             ->where('in_stock', true)
@@ -269,6 +301,15 @@ class CloudPlan extends Model
      */
     public function blockedReason(): ?string
     {
+        if ($this->isRobotGpu()) {
+            $sales = app(RobotGpuSales::class);
+            if (! $sales->enabled()) {
+                return 'off';
+            }
+            if (! $sales->freshPlan($this)) {
+                return 'price';
+            }
+        }
         if ($this->provider === 'vpstc' && ! app(\App\Services\Cloud\VpsTcSales::class)->enabled()) {
             return 'off';
         }
@@ -361,6 +402,9 @@ class CloudPlan extends Model
 
     public function diskLabel(): string
     {
+        if ($this->isRobotGpu() && filled(data_get($this->network_terms, 'disk_label'))) {
+            return data_get($this->network_terms, 'disk_label').' NVMe';
+        }
         if ($this->provider === 'lightnode' && (int) $this->data_disk_gb > 0) {
             $boot = (int) $this->boot_disk_gb; $data = (int) $this->data_disk_gb;
             return match (app()->getLocale()) {

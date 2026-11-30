@@ -205,7 +205,7 @@ class CryptoReconciler
     private function settle(CryptoPayment $row): bool
     {
         $invoice = $row->invoice;
-        if ($invoice === null || ! $invoice->isPayable()) {
+        if ($invoice === null || ! $invoice->isPayable(settling: true)) {
             $this->review($row, 'Invoice is no longer payable; manual reconciliation required.');
             return false;
         }
@@ -222,7 +222,7 @@ class CryptoReconciler
         if ($payment->invoice_id !== $invoice->id || $payment->customer_id !== $invoice->customer_id
             || $payment->gateway !== 'crypto' || $payment->amount !== $row->invoice_amount
             || $payment->currency_code !== $row->invoice_currency || $payment->isPaid()
-            || ! $invoice->isPayable() || $invoice->due() !== $row->invoice_amount
+            || ! $invoice->isPayable(settling: true) || $invoice->due() !== $row->invoice_amount
             || $invoice->currency_code !== $row->invoice_currency
             || $invoice->customer_id !== $row->customer_id) {
             $this->review($row, 'Payment or invoice changed since the quote; manual reconciliation required.');
