@@ -168,3 +168,27 @@ foreach ($hubs as $key => $hub) {
     }
 }
 echo "Native lookup hub text fields: {$nativeHubTexts}; no network checks submitted.\n";
+
+$lookup = require dirname(__DIR__).'/config/lookup.php';
+$navigation = require dirname(__DIR__).'/config/lookup-navigation.php';
+$assert(array_keys($navigation['labels']) === array_keys($lookup['types']), 'Lookup navigation must include exactly the existing tool slugs');
+$assert(array_keys($navigation['groups']) === array_keys($lookup['groups']), 'Lookup navigation must include exactly the existing group slugs');
+$labelCount = 0;
+foreach ($navigation as $map => $entries) {
+    foreach ($entries as $key => $entry) {
+        $assert(array_keys($entry) === TARGET_LOCALES, "Lookup $map/$key locale inventory");
+        $source = $map === 'groups' ? $lookup['groups'][$key]['en'] : $lookup['types'][$key]['en']['t'];
+        foreach (TARGET_LOCALES as $locale) {
+            $fixtureLocale->locale = $locale;
+            $text = $entry[$locale];
+            $assert(is_string($text) && trim($text) !== '' && $text !== $source && strip_tags($text) === $text,
+                "Lookup $map/$key/$locale must have native plain-text copy");
+            $assert(lc($entry) === $text, "Lookup $map/$key/$locale must be present directly");
+            preg_match_all('/Core Web Vitals|(?<![A-Za-z])(?:DNSSEC|DNS|SSL|TTFB|AAAA|A|MX|NS|TXT|CNAME|SOA|CAA)(?![A-Za-z])/u', $text, $actual);
+            preg_match_all('/Core Web Vitals|(?<![A-Za-z])(?:DNSSEC|DNS|SSL|TTFB|AAAA|A|MX|NS|TXT|CNAME|SOA|CAA)(?![A-Za-z])/u', $source, $expected);
+            $assert($actual[0] === $expected[0], "Lookup $map/$key/$locale protocol or metric changed");
+            $labelCount++;
+        }
+    }
+}
+echo "Native lookup navigation fields: {$labelCount}; tool rules and input metadata unchanged.\n";
