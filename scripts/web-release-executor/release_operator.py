@@ -33,9 +33,12 @@ MAX_WINDOW = 3600
 BRAIN_AUDIT_INERT_ROLLOUT = 'brain_audit_sources_only_with_credentials_unconfigured/v1'
 INTEGRATION_ROLLOUT = 'preserve_live_ru_az_urls_and_sequential_rollout/v1'
 FR_AR_STAGING_ROLLOUT = 'stage_unpublished_fr_ar_dictionaries_only/v1'
-BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v1'
-BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v1'
+# Stale v1 attempts were prepared without the final transaction allowlist.
+# A corrected operator requires a fresh plan and its matching owner signature.
+BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v2'
+BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v2'
 SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_middleware/v1'
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B)
 
 
 def run_tool(argv, reason):
@@ -193,7 +196,7 @@ def prepare(home, capsule, enrolled, duration):
     require(not capsule.is_relative_to(home/'public_html') and not capsule.is_relative_to(home/'servernet_app'),
             'capsule_must_be_outside_runtime')
     manifest, rows, overlays, blobs = load_bundle(private_dir(capsule), enrolled)
-    if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+    if enrolled['release'] in TRANSACTION_SCOPE_PRECHECK_RELEASES:
         validate_transaction_scope(rows, release=enrolled['release'])
     with shared_locks(home):
         check_caches(home)
@@ -223,7 +226,7 @@ def load_prepared(state, enrolled, public):
     require(sha(manifest) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     rows = parse(manifest)['files']
     validate_scope(rows, enrolled)
-    if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+    if enrolled['release'] in TRANSACTION_SCOPE_PRECHECK_RELEASES:
         validate_transaction_scope(rows, release=enrolled['release'])
     require(state.name.startswith(enrolled['release']+'-'), 'attempt_release_mismatch')
     require(raw == canonical(identity(enrolled, state, manifest, public, rows)), 'plan_identity_mismatch')

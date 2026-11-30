@@ -35,6 +35,26 @@ HASH = re.compile(r'[a-f0-9]{64}\Z')
 SEGMENT = re.compile(r'[A-Za-z0-9._-]{1,120}\Z')
 SHARED = ('.servernet-web-release.lock', 'servernet-release.lock', '.codex-web-deploy.lock',
           'servernet_app/storage/framework/servernet-release.lock')
+# These exact rows are already pinned in the two reviewed Browser Push
+# manifests. They need narrower treatment than widening a path prefix or
+# extension for every release. The caller supplies the trusted profile ID.
+_EXACT_BROWSER_PUSH_ROWS = {
+    ('browser-push-source-a-20261129', 'public_html/assets/img/servernet-push-192.png'):
+        ('add', None,
+         '90d7d99e85ff17b53d9b1e626277f370c71d23998995e81a73c7e435dbf01d05'),
+    ('browser-push-source-a-20261129', 'public_html/assets/img/servernet-push-512.png'):
+        ('add', None,
+         '12dbe6c50d53159f8050df8ffb18c4fa3e0f070a97c3ba4d84289134779ff8cd'),
+    ('browser-push-source-a-20261129', 'public_html/console.webmanifest'):
+        ('add', None,
+         'c6068f84afd0fb978d29f16102fb5473adb330dd1cdcf8ea569cd36155984914'),
+    ('browser-push-source-a-20261129', 'public_html/servernet-push-sw.js'):
+        ('add', None,
+         'f853f9418043f4e6c1a48e11ea631125228daabe77c55b9693ee2b86c863f3b7'),
+    ('browser-push-source-b-20261129', 'servernet_app/bootstrap/providers.php'):
+        ('replace', 'fd000fa37fba0d3a51c31cd5907ee921835ff344a99957a58fefb485fd22651b',
+         '1012e352b32a39cfd73fb16c465de84c97239466ad211f353f1a130c0ace7550'),
+}
 
 
 def _digest(data):
@@ -185,7 +205,10 @@ def validate_transaction_scope(rows, *, release=None):
             'servernet_app/public/robots.txt',
             'public_html/robots.txt',
         )
-        if (not (is_app or is_asset or is_seo_exception) or any(p.startswith('.') for p in parts)
+        exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
+        is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
+        if (not (is_app or is_asset or is_seo_exception or is_browser_push_exception)
+                or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
                 or not isinstance(after, str) or not HASH.fullmatch(after) or before == after):
