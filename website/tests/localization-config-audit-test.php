@@ -138,7 +138,7 @@ foreach ($docs['sections'] as $key => $row) {
 }
 echo "Public blog category fields: {$categoryFields}; public documentation section fields: {$sectionFields}.\n";
 
-$hubs = require dirname(__/workspace/scratch/781b92cca6ae/servernet-batch54/__).'/config/toolhub.php';
+$hubs = require dirname(__DIR__).'/config/toolhub.php';
 $nativeHubTexts = 0;
 $hubTokens = static function (string $text): array {
     // ASCII boundaries also match protocol names joined to an Arabic conjunction.

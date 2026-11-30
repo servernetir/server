@@ -205,7 +205,7 @@ class GrowthArticleLocaleRenderTest extends TestCase
     {
         $this->withoutExceptionHandling();
         $paths = ['dns' => 'dns-lookup', 'network' => 'network-scan'];
-        foreach (self::/workspace/scratch/781b92cca6ae/servernet-batch54/ECTIONS as $locale => $dir) {
+        foreach (self::DIRECTIONS as $locale => $dir) {
             $prefix = in_array($locale, self::REVIEW, true)
                 ? self::FIXTURE_PREFIX.'/'.$locale
                 : ($locale === 'fa' ? '' : '/'.$locale);
