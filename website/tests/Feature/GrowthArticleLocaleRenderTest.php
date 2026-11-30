@@ -290,13 +290,13 @@ class GrowthArticleLocaleRenderTest extends TestCase
             : config('lookup.types.'.$key.'.'.$locale.'.t');
     }
 
-    public function test_reviewed_dns_records_render_complete_native_detail_copy_in_shared_view(): void
+    public function test_all_lookup_tools_render_complete_native_detail_copy_in_shared_view(): void
     {
         $this->withoutExceptionHandling();
         foreach (self::DIRECTIONS as $locale => $dir) {
             $review = in_array($locale, self::REVIEW, true);
             $prefix = $review ? self::FIXTURE_PREFIX.'/'.$locale : ($locale === 'fa' ? '' : '/'.$locale);
-            foreach (['a', 'aaaa', 'mx', 'ns', 'txt', 'cname'] as $record) {
+            foreach (array_keys(config('lookup.types')) as $record) {
                 $path = $prefix.'/lookup/'.$record;
                 $source = config('lookup.types.'.$record);
                 $copy = $review ? config('lookup-record-copy.'.$record.'.'.$locale) : $source[$locale];
@@ -308,11 +308,11 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 self::assertSame($copy['h1a'].' '.$copy['h1b'], $dom->evaluate('normalize-space(//h1)'), $path.'/heading');
                 self::assertSame($copy['meta_d'], $dom->evaluate('string(//meta[@name="description"]/@content)'), $path.'/description');
                 self::assertSame($copy['lead'], $dom->evaluate('string(//section[contains(@class,"hero-sub")]//p[contains(@class,"lead")])'), $path.'/lead');
-                self::assertSame($source[$review ? 'en' : $locale]['placeholder'],
+                self::assertSame($copy['placeholder'] ?? $source[$review ? 'en' : $locale]['placeholder'],
                     $dom->evaluate('string(//*[@id="lk-input"]/@placeholder)'), $path.'/example');
                 self::assertSame('ltr', $dom->evaluate('string(//*[@id="lk-input"]/@dir)'), $path.'/technical input direction');
                 self::assertSame($record, $dom->evaluate('string(//*[@id="lk-form"]/@data-type)'), $path.'/unchanged type');
-                self::assertSame('dns', $dom->evaluate('string(//*[@id="lk-form"]/@data-kind)'), $path.'/unchanged form kind');
+                self::assertSame($source['kind'], $dom->evaluate('string(//*[@id="lk-form"]/@data-kind)'), $path.'/unchanged form kind');
                 $response->assertSeeText($copy['intro']);
                 self::assertSame((float) count($copy['faq']),
                     $dom->evaluate('count(//details[contains(@class,"lk-faq-item")])'), $path.'/FAQ length');
@@ -334,13 +334,6 @@ class GrowthArticleLocaleRenderTest extends TestCase
                     self::assertSame($faq['a'], $schemaFaq[$i]['acceptedAnswer']['text'] ?? null, $path.'/structured answer');
                 }
             }
-            // Labels for all records do not imply that their page bodies are ready.
-            if ($review) {
-                $fallback = config('lookup.types.soa.en');
-                $html = $this->get($prefix.'/lookup/soa')->assertOk()->getContent();
-                self::assertSame($fallback['h1a'].' '.$fallback['h1b'],
-                    $this->xpath($html)->evaluate('normalize-space(//h1)'), $locale.'/unstaged legacy fallback');
-            }
         }
         Http::assertNothingSent();
     }
@@ -352,11 +345,13 @@ class GrowthArticleLocaleRenderTest extends TestCase
         self::assertSame($label, $dom->evaluate('string('.$card.')'), $path.'/related card '.$key);
     }
 
-    public function test_review_routes_do_not_open_the_four_new_public_blog_prefixes(): void
+    public function test_review_routes_do_not_open_the_four_new_public_prefixes(): void
     {
         foreach (self::REVIEW as $locale) {
             self::assertFalse(Route::has($locale.'.blog'));
             $this->get('/'.$locale.'/blog/git-basics-for-deployment')->assertNotFound();
+            self::assertFalse(Route::has($locale.'.lookup'));
+            $this->get('/'.$locale.'/lookup/soa')->assertNotFound();
         }
     }
 
