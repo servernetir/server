@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\DocsController;
 use App\Models\Post;
 use DOMDocument;
 use DOMXPath;
@@ -56,6 +57,7 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 ->group(function (): void {
                     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
                     Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog');
+                    Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
                 });
         }
     }
@@ -86,6 +88,9 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 self::assertSame(1.0, $dom->evaluate('count(//div[@id="comments"])'), $label.'/existing comments section');
                 self::assertStringContainsString('class="bp-layout"', $html, $label.'/existing layout');
                 self::assertStringContainsString($copy['content'], $html, $label.'/rendered reviewed body');
+                $category = config('blog.categories.'.$post['category'].'.'.$locale);
+                self::assertIsString($category, $label.'/direct locale category');
+                self::assertSame($category, $dom->evaluate('normalize-space(//a[contains(@class,"blog-post-cat")])'), $label.'/rendered category');
                 self::assertSame('', $dom->evaluate('string(//meta[@name="robots" and contains(@content,"noindex")]/@content)'), $label.'/not a fallback');
 
                 if (in_array($locale, self::REVIEW, true)) {
@@ -108,7 +113,15 @@ class GrowthArticleLocaleRenderTest extends TestCase
             $page = 1;
             do {
                 $response = $this->get($path.'?page='.$page)->assertOk()->assertViewIs('pages.blog');
-                $this->assertDirection($this->xpath($response->getContent()), $locale, $dir, $path);
+                $dom = $this->xpath($response->getContent());
+                $this->assertDirection($dom, $locale, $dir, $path);
+                $usedCategories = array_column($response->viewData('paged')['items'], 'category');
+                foreach (config('blog.categories') as $key => $category) {
+                    self::assertArrayHasKey($locale, $category, $key);
+                    if (in_array($key, $usedCategories, true)) {
+                        $response->assertSeeText($category[$locale]);
+                    }
+                }
                 $paged = $response->viewData('paged');
                 self::assertSame(count($articles), $paged['total'], $locale.'/listing total');
                 foreach ($paged['items'] as $row) {
@@ -151,6 +164,38 @@ class GrowthArticleLocaleRenderTest extends TestCase
         $this->assertDirection($dom, 'ar', 'rtl', $slug);
         self::assertSame($title, $dom->evaluate('string(//h1)'));
         self::assertSame('noindex,follow', $dom->evaluate('string(//meta[@name="robots"]/@content)'));
+    }
+
+    public function test_documentation_cards_show_direct_locale_section_copy(): void
+    {
+        $this->withoutExceptionHandling();
+        $sections = config('docs.sections');
+        self::assertNotEmpty($sections);
+        foreach ($sections as $key => $section) {
+            $post = Post::create(['slug' => 'docs-fixture-'.$key, 'type' => 'kb',
+                'category' => $key, 'status' => 'published', 'published_at' => now()]);
+            foreach (self::DIRECTIONS as $locale => $dir) {
+                $post->translations()->create([
+                    'locale' => $locale, 'title' => $section[$locale]['t'],
+                    'excerpt' => '', 'content' => '<p>Fixture</p>', 'tags' => [],
+                ]);
+            }
+        }
+
+        foreach (self::DIRECTIONS as $locale => $dir) {
+            $path = in_array($locale, self::REVIEW, true)
+                ? self::FIXTURE_PREFIX.'/'.$locale.'/docs'
+                : ($locale === 'fa' ? '/docs' : '/'.$locale.'/docs');
+            $response = $this->get($path)->assertOk()->assertViewIs('pages.docs');
+            $dom = $this->xpath($response->getContent());
+            $this->assertDirection($dom, $locale, $dir, $path);
+            self::assertSame((float) count($sections), $dom->evaluate('count(//*[@id="docs-cards"]/*[@data-sec])'));
+            foreach ($sections as $key => $section) {
+                $card = '//*[@id="docs-cards"]/*[@data-sec="'.$key.'"]';
+                self::assertSame($section[$locale]['t'], $dom->evaluate('string('.$card.'//h2)'), $locale.'/'.$key.'/title');
+                self::assertSame($section[$locale]['d'], $dom->evaluate('string('.$card.'//p)'), $locale.'/'.$key.'/description');
+            }
+        }
     }
 
     public function test_review_routes_do_not_open_the_four_new_public_blog_prefixes(): void
