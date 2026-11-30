@@ -15,11 +15,19 @@ on:
       - 'website/tests/localization-page-audit-test.php'
       - 'website/tests/localization-config-audit-test.php'
       - 'website/tests/localization-gateway-test.mjs'
+      - 'website/tests/Feature/GrowthArticleLocaleRenderTest.php'
+      - 'website/resources/content/growth/**'
+      - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/webtools-seo.php'
       - 'website/resources/views/**'
       - 'website/config/**'
       - 'website/app/Http/Controllers/Auth/**'
+      - 'website/app/Http/Controllers/BlogController.php'
       - 'website/app/Http/Middleware/**'
+      - 'website/app/Providers/AppServiceProvider.php'
+      - 'website/app/Services/BlogRepository.php'
+      - 'website/app/Models/Post*.php'
+      - 'website/routes/web.php'
       - '.github/workflows/localization-coverage.yml'
 
 permissions:
@@ -28,7 +36,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     defaults:
       run:
         working-directory: website
@@ -36,6 +44,31 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Select runtime fixture checks for article and rendering changes
+        id: growth_render
+        env:
+          GROWTH_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if ! git -C .. cat-file -e "$GROWTH_BASE^{commit}" 2>/dev/null; then
+            echo 'The shallow checkout lacks the base; running the article fixture conservatively.'
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          growth_diff=$(git -C .. diff --name-only "$GROWTH_BASE" HEAD -- \
+            .github/workflows/localization-coverage.yml website/tests/Feature/GrowthArticleLocaleRenderTest.php \
+            website/resources/content/growth website/resources/content/growth-locales \
+            'website/resources/views/pages/blog*.blade.php' website/resources/views/layouts/site.blade.php \
+            website/app/Http/Controllers/BlogController.php website/app/Services/BlogRepository.php \
+            website/app/Http/Middleware/ConsoleHost.php website/app/Http/Middleware/SetLocale.php \
+            website/app/Providers/AppServiceProvider.php 'website/app/Models/Post*.php' \
+            website/config/seo.php website/routes/web.php)
+          if [[ -n "$growth_diff" ]]; then
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'required=false' >> "$GITHUB_OUTPUT"
+          fi
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4'
@@ -67,3 +100,37 @@ jobs:
         run: |
           node tests/localization-gateway-test.mjs
           node scripts/localization-gateway.mjs plan
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        if: steps.growth_render.outputs.required == 'true'
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies for the isolated article render
+        if: steps.growth_render.outputs.required == 'true'
+        run: |
+          set -euo pipefail
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Render all reviewed growth articles in the real shared blog
+        if: steps.growth_render.outputs.required == 'true'
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          PAGE_CACHE: 'false'
+          EXCHANGE_ENABLED: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: |
+          set -euo pipefail
+          php -l tests/Feature/GrowthArticleLocaleRenderTest.php
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
+            tests/Feature/GrowthArticleLocaleRenderTest.php --display-warnings --fail-on-warning --colors=never
