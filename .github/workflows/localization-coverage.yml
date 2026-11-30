@@ -20,6 +20,7 @@ on:
       - 'website/tests/localization-bale-dictionaries-test.mjs'
       - 'website/tests/localization-mcp-admin-test.mjs'
       - 'website/tests/localization-growth-dictionary-test.mjs'
+      - 'website/tests/localization-email-evidence-dictionary-test.mjs'
       - 'website/tests/localization-customer-plural-test.php'
       - 'website/tests/Feature/GrowthArticleLocaleRenderTest.php'
       - 'website/resources/content/growth/**'
@@ -113,6 +114,7 @@ jobs:
           node tests/localization-bale-dictionaries-test.mjs
           node tests/localization-mcp-admin-test.mjs
           node tests/localization-growth-dictionary-test.mjs
+          node tests/localization-email-evidence-dictionary-test.mjs
           node scripts/localization-gateway.mjs plan
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         if: steps.growth_render.outputs.required == 'true'
