@@ -12,6 +12,7 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
                     validate_brain_audit_profile, validate_metadata,
                     SEO_DISCOVERY_RELEASE, validate_seo_discovery_profile,
                     GPU_PUBLIC_PRICES_RELEASE, validate_gpu_public_prices_profile,
+                    GPU_STORAGE_FAQ_RELEASE, validate_gpu_storage_faq_profile,
                     CRYPTO_HOSTING_CORE_RELEASE, validate_crypto_hosting_core_profile)
 
 
@@ -60,6 +61,8 @@ def assemble(repo, output, enrolled):
         validate_seo_discovery_profile(enrolled)
     elif release == GPU_PUBLIC_PRICES_RELEASE:
         validate_gpu_public_prices_profile(enrolled)
+    elif release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
     elif release == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
     read_blob = integration_blob if release in REGULAR_SOURCE_RELEASES else blob

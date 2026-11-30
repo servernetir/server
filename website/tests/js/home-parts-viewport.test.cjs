@@ -48,6 +48,10 @@ async function snapshot(page) {
       labels:[...document.querySelectorAll('.sn-parts-hotspot-label')].map(rect),
       links:[...document.querySelectorAll('[data-parts-category]')].map(rect),
       active:document.querySelector('[data-hero-slide].is-active')?.dataset.heroSlide,
+      slideStarts:[...document.querySelectorAll('[data-hero-slide]')].map(el=>({
+        id:el.id,extra:el.querySelector(':scope > .container').getBoundingClientRect().top
+          - el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).paddingTop)
+      })),
       labelCount:document.querySelectorAll('.sn-parts-hotspot-label').length,
       artState:document.querySelector('#hero-parts').dataset.partsArt,
     };
@@ -57,6 +61,8 @@ async function snapshot(page) {
 function assertGeometry(g, id, fitFirstFold) {
   const fail = (condition, reason) => assert.ok(condition, `${id}: ${reason}; ${JSON.stringify(g)}`);
   fail(g.active === 'parts' && g.artState === 'ready' && g.labelCount === 4, 'all real parts displayed');
+  if(g.viewport.w<1000) for(const slide of g.slideStarts)
+    fail(Math.abs(slide.extra)<1, `${slide.id} starts at its top padding rather than centering in the tallest slide`);
   fail(!g.horizontalOverflow, 'no horizontal overflow');
   fail(g.internalScroll.every(v=>v===0), 'glass stage never becomes an invisible scroll container');
   fail(g.head.y >= Math.max(g.header.bottom, g.slide.y) + 2, 'collection title is below the fixed header');

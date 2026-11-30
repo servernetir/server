@@ -21,6 +21,10 @@ from dedicated_gpu_public_prices_scope import (
     GPU_PUBLIC_PRICES_RELEASE, GPU_PUBLIC_PRICES_OVERLAY_COUNTS,
     expected_profile as gpu_public_prices_profile, expected_rows as gpu_public_prices_rows,
 )
+from gpu_storage_faq_scope import (
+    GPU_STORAGE_FAQ_RELEASE, expected_profile as gpu_storage_faq_profile,
+    expected_rows as gpu_storage_faq_rows,
+)
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
@@ -42,6 +46,7 @@ PROFILE_NAMES = {
     BRAIN_AUDIT_RELEASE: 'brain-audit-source-profile.json',
     SEO_DISCOVERY_RELEASE: 'seo-discovery-source-profile.json',
     GPU_PUBLIC_PRICES_RELEASE: 'dedicated-gpu-public-prices-profile.json',
+    GPU_STORAGE_FAQ_RELEASE: 'gpu-storage-faq-source-profile.json',
     CRYPTO_HOSTING_CORE_RELEASE: 'crypto-hosting-core-profile.json',
 }
 RELAY_PATHS = (
@@ -144,7 +149,8 @@ BRAIN_AUDIT_PATHS = (
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
 REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
-                                     BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, CRYPTO_HOSTING_CORE_RELEASE))
+                                     BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
+                                     GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -195,6 +201,8 @@ def profile(release=RELEASE):
         validate_seo_discovery_profile(enrolled)
     elif release == GPU_PUBLIC_PRICES_RELEASE:
         validate_gpu_public_prices_profile(enrolled)
+    elif release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
     elif release == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
     return enrolled
@@ -304,6 +312,11 @@ def validate_gpu_public_prices_profile(enrolled):
             'unexpected_gpu_public_prices_profile')
 
 
+def validate_gpu_storage_faq_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == gpu_storage_faq_profile(),
+            'unexpected_gpu_storage_faq_profile')
+
+
 def validate_crypto_hosting_core_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == crypto_hosting_core_profile(),
             'unexpected_crypto_hosting_core_profile')
@@ -319,6 +332,10 @@ def validate_scope(rows, enrolled):
     if release == GPU_PUBLIC_PRICES_RELEASE:
         validate_gpu_public_prices_profile(enrolled)
         require(rows == gpu_public_prices_rows(), 'unexpected_gpu_public_prices_scope')
+        return
+    if release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
+        require(rows == gpu_storage_faq_rows(), 'unexpected_gpu_storage_faq_scope')
         return
     if release == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
@@ -373,6 +390,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_seo_discovery_profile(enrolled)
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
         validate_gpu_public_prices_profile(enrolled)
+    if enrolled['release'] == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
     if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
@@ -404,6 +423,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_gpu_public_prices_overlays')
+    if enrolled['release'] == GPU_STORAGE_FAQ_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'gpu_storage_faq_overlays_not_allowed')
     if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_crypto_hosting_core_overlays')

@@ -55,6 +55,41 @@ class GpuDecisionGuideTest extends TestCase
         }
     }
 
+    public function test_shutdown_and_local_file_loss_are_disclosed_in_the_rendered_faq_without_offers(): void
+    {
+        foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
+            $html = $this->get($prefix.'/gpu')->assertOk()->getContent();
+            $xpath = $this->xpath($html);
+            $faq = $xpath->query('//section[@aria-labelledby="gpu-faq-title"]')->item(0);
+            $this->assertNotNull($faq, $locale);
+            $question = trans('gpu.faq6_q', [], $locale);
+            $answer = trans('gpu.faq6_a', [], $locale);
+            $matching = array_values(array_filter(iterator_to_array($xpath->query('.//details', $faq)),
+                fn ($detail) => trim($xpath->query('./summary', $detail)->item(0)->textContent) === $question));
+            $this->assertCount(1, $matching, $locale);
+            $this->assertSame($answer, trim($xpath->query('./p', $matching[0])->item(0)->textContent));
+            foreach (['Stop', 'Start', 'Jupyter', 'ComfyUI'] as $example) {
+                $this->assertStringContainsString($example, $answer, $locale);
+            }
+            $this->assertStringNotContainsString('SaladCloud', $answer);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_gpu_storage_disclosure_has_direct_values_in_all_seven_dictionaries(): void
+    {
+        foreach (['fa', 'en', 'tr', 'ar', 'az', 'ru', 'fr'] as $locale) {
+            foreach (['gpu.continue_note', 'gpu.faq5_a', 'gpu.faq6_q', 'gpu.faq6_a'] as $key) {
+                $this->assertTrue(trans()->hasForLocale($key, $locale), $locale.' '.$key);
+                $this->assertNotSame($key, trans($key, [], $locale));
+            }
+            $answer = trans('gpu.faq6_a', [], $locale);
+            foreach (['Stop', 'Start', 'Jupyter', 'ComfyUI'] as $example) {
+                $this->assertStringContainsString($example, $answer, $locale);
+            }
+        }
+    }
+
     public function test_missing_translations_and_drafts_never_become_guide_links(): void
     {
         $this->seedGuidePost('jupyter-hourly-gpu-guide', 'published', ['fa']);
@@ -101,6 +136,13 @@ class GpuDecisionGuideTest extends TestCase
             $this->assertSame(1, $xpath->query('.//input[@name="_token"]', $form)->length);
             $this->assertSame(1, $xpath->query('.//input[@name="plan" and @value="decision-test-gpu" and @checked]', $form)->length);
             $this->assertSame(1, $xpath->query('.//button[@id="gpu-cta" and @type="submit"]', $form)->length);
+            $warning = trans('gpu.continue_note', [], $locale);
+            $this->assertStringContainsString($warning, $form->textContent, $locale);
+            $warningAt = strpos($html, e($warning));
+            $submitAt = strpos($html, 'id="gpu-cta"');
+            $this->assertNotFalse($warningAt, $locale);
+            $this->assertNotFalse($submitAt, $locale);
+            $this->assertLessThan($submitAt, $warningAt, 'Storage disclosure must appear before ordering: '.$locale);
             $this->assertSame(0, $xpath->query('.//*[@id="gpu-decision-guide"]', $form)->length);
             $this->assertCount(5, $this->links($xpath, $section));
             $this->assertContains(url($prefix.'/blog/jupyter-hourly-gpu-guide'), $this->links($xpath, $section));
