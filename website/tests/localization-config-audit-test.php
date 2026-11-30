@@ -103,3 +103,37 @@ foreach ($locales as $locale) {
     }
 }
 echo "Careers public copy: 10 maps, 44 fields in each of seven locales, no submission or external service.\n";
+
+$blog = require dirname(__DIR__).'/config/blog.php';
+$docs = require dirname(__DIR__).'/config/docs.php';
+$categoryFields = 0;
+$sectionFields = 0;
+foreach ($blog['categories'] as $key => $row) {
+    $assert(array_keys($row) === ['icon', 'accent', ...$locales], 'Blog '.$key.' locale map or metadata drifted');
+    foreach (TARGET_LOCALES as $locale) {
+        $fixtureLocale->locale = $locale;
+        $copy = $row[$locale];
+        $assert(lc($row) === $copy && is_string($copy) && trim($copy) !== '' && $copy !== $row['en'],
+            "Blog $key/$locale requires native category copy");
+        $assert(strip_tags($copy) === $copy, "Blog $key/$locale must be plain text");
+        $categoryFields++;
+    }
+}
+foreach ($docs['sections'] as $key => $row) {
+    $assert(array_keys($row) === ['icon', ...$locales], 'Docs '.$key.' locale map or icon drifted');
+    foreach (TARGET_LOCALES as $locale) {
+        $fixtureLocale->locale = $locale;
+        $copy = $row[$locale];
+        $assert(lc($row) === $copy && array_keys($copy) === ['t', 'd'], "Docs $key/$locale requires a native title and description");
+        foreach ($copy as $field => $value) {
+            $assert(is_string($value) && trim($value) !== '' && $value !== $row['en'][$field],
+                "Docs $key/$locale/$field may not fall back to English");
+            $assert(strip_tags($value) === $value, "Docs $key/$locale/$field must be plain text");
+            preg_match_all('/DNS|SSL|WordPress|Kubernetes|CDN|ServerNet/', $row['en'][$field], $expectedTerms);
+            preg_match_all('/DNS|SSL|WordPress|Kubernetes|CDN|ServerNet/', $value, $actualTerms);
+            $assert($expectedTerms[0] === $actualTerms[0], "Docs $key/$locale/$field technical name drifted");
+            $sectionFields++;
+        }
+    }
+}
+echo "Public blog category fields: {$categoryFields}; public documentation section fields: {$sectionFields}.\n";
