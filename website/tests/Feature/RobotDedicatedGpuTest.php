@@ -57,6 +57,7 @@ class RobotDedicatedGpuTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['robot_gpu_launch.paid_contract_installed' => true]);
         Carbon::setTestNow(Carbon::parse('2026-11-30 10:00:00', 'UTC'));
         $this->seedCatalogPricing();
         Setting::put('cloud_margin_pct', '5');
@@ -378,6 +379,28 @@ class RobotDedicatedGpuTest extends TestCase
         Carbon::setTestNow(now()->addMinutes(91));
         $this->assertNull(app(RobotGpuPresentation::class)->cards()[0]['offers'][0]['monthly']);
         $this->assertSame(0, $this->purchases);
+    }
+
+    public function test_source_rollout_gate_keeps_verified_prices_visible_even_if_all_sale_settings_are_enabled(): void
+    {
+        config(['robot_gpu_launch.paid_contract_installed' => false]);
+        $imagesBefore = \App\Models\CloudImage::where('provider', 'hetzner-robot')->count();
+        $plan = $this->sync();
+        $customer = $this->customer();
+        $sales = app(RobotGpuSales::class);
+
+        $this->assertFalse($sales->enabled());
+        $this->assertFalse($sales->eligible($customer));
+        $this->assertSame('off', $plan->blockedReason());
+        $this->assertSame(0, CloudPlan::where('provider', 'hetzner-robot')->sellable()->count());
+        $this->assertSame($imagesBefore, \App\Models\CloudImage::where('provider', 'hetzner-robot')->count());
+
+        $offer = app(RobotGpuPresentation::class)->cards()[0]['offers'][0];
+        $this->assertSame(cloud_price(CloudStoreController::priceForCycle($plan, 'monthly')), $offer['monthly']);
+        $this->assertNotNull($offer['setup']);
+        $this->assertNull($offer['url']);
+        $this->assertSame(0, $this->purchases);
+        $this->assertSame(0, CloudProviderOperation::count());
     }
 
     public function test_checkout_requires_consent_live_quote_and_deduplicates_initial_invoice(): void

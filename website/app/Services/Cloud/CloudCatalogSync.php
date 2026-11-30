@@ -56,8 +56,16 @@ class CloudCatalogSync
                 }
                 $count = \Illuminate\Support\Facades\DB::transaction(function () use ($catalog, $scope): int {
                     $codes = array_column($catalog['plans'], 'location_code');
-                    $this->syncLocations(array_filter($catalog['locations'], fn ($row) => in_array($row['code'], $codes, true)));
-                    $this->syncImages('hetzner-robot', $catalog['images'], [], false);
+                    $locations = array_filter($catalog['locations'], fn ($row) => in_array($row['code'], $codes, true));
+                    if (config('robot_gpu_launch.paid_contract_installed', false) === true) {
+                        $this->syncLocations($locations);
+                        $this->syncImages('hetzner-robot', $catalog['images'], [], false);
+                    } else {
+                        // Preview pricing needs the dedicated rows, not changes
+                        // to existing shared location labels or Linux images.
+                        $known = CloudLocation::whereIn('code', $codes)->pluck('code')->all();
+                        $this->syncLocations(array_filter($locations, fn ($row) => ! in_array($row['code'], $known, true)));
+                    }
                     $count = $this->syncPlans('hetzner-robot', $catalog['plans'], [], RobotGpuCatalog::ids());
                     $verified = $scope()->where('is_active', true)->get()
                         ->filter(fn (CloudPlan $plan) => app(RobotGpuSales::class)->freshQuote($plan))

@@ -31,7 +31,8 @@ final class RobotGpuSales
 
     public function enabled(): bool
     {
-        return Schema::hasTable('settings')
+        return config('robot_gpu_launch.paid_contract_installed', false) === true
+            && Schema::hasTable('settings')
             && Schema::hasColumn('cloud_plans', 'network_terms')
             && Setting::get(self::ENABLED) === '1'
             && filled(Setting::get(self::APPROVAL))

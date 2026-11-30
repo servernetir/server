@@ -6,6 +6,7 @@ on:
       - develop
     paths:
       - 'website/app/Services/Cloud/RobotGpu*.php'
+      - 'website/config/robot_gpu_launch.php'
       - 'website/app/Services/Cloud/HetznerRobotClient.php'
       - 'website/app/Services/Cloud/CloudCatalogSync.php'
       - 'website/app/Services/Cloud/CloudProvisioner.php'
@@ -25,6 +26,7 @@ on:
     branches: [develop]
     paths:
       - 'website/app/Services/Cloud/RobotGpu*.php'
+      - 'website/config/robot_gpu_launch.php'
       - 'website/app/Services/Cloud/HetznerRobotClient.php'
       - 'website/app/Services/Billing/RobotGpuExpiry.php'
       - 'website/app/Services/Cloud/CloudProvisioner.php'
@@ -72,6 +74,7 @@ jobs:
           set -euo pipefail
           find app lang -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/dedicated-gpu-lint.log
           php -l routes/console.php
+          php -l config/robot_gpu_launch.php
           php artisan view:cache
       - name: Fake Robot and existing billing/checkout paths only
         working-directory: website
