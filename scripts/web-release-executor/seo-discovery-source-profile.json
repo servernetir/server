@@ -1,0 +1,50 @@
+{
+  "release": "seo-discovery-source-20261130",
+  "repository": "servernetir/server",
+  "manifest_commit": "2fedc8f5575b34926b90f2f765487e6a4be8f899",
+  "git_source_commit": "c602d9e3d790d88783820cddf9b10055c22a6599",
+  "manifest_sha256": "c2212dab7e7de187ba39e4b6babd420fcf37719c63ad17221dd1de2243feb6cc",
+  "overlay_sha256": "3fdc2d2a32712b896e98b36664d10f0c846da49f596fa7afbeea856f3d32ee3a",
+  "git_blobs": [
+    {
+      "source": "website/resources/content/tools-seo.php",
+      "destination": "servernet_app/resources/content/tools-seo.php",
+      "sha256": "cbe14902a7a8d26b9cae06b80e84c36122cfcfd85d1a63b69b89804e45707528"
+    },
+    {
+      "source": "website/app/Http/Controllers/ToolController.php",
+      "destination": "servernet_app/app/Http/Controllers/ToolController.php",
+      "sha256": "a8c44c67add0743e0c7c9572b8e2690766fcd939f7b9a9adf5fe1f204c84a907"
+    },
+    {
+      "source": "website/resources/views/pages/tool.blade.php",
+      "destination": "servernet_app/resources/views/pages/tool.blade.php",
+      "sha256": "24a59b9996125f6bfb021badb96734b12c8a2511e94a3089d3084c38cef73afb"
+    },
+    {
+      "source": "website/resources/views/pages/domain-search.blade.php",
+      "destination": "servernet_app/resources/views/pages/domain-search.blade.php",
+      "sha256": "22414674f7e483586212ff285da49935b3593025112ca3b4891d02d04d6159fd"
+    },
+    {
+      "source": "website/app/Http/Controllers/SiteController.php",
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "sha256": "553d24786a41dc0f41acd7d1153a3fd0a484b3e156412fb70e7482fc5223cebd"
+    },
+    {
+      "source": "website/config/seo.php",
+      "destination": "servernet_app/config/seo.php",
+      "sha256": "ae57725025dde9bbec9d7c32e5c9e29e2b1bad0a2629e4fb288cfaa57f91fb57"
+    },
+    {
+      "source": "website/public/robots.txt",
+      "destination": "servernet_app/public/robots.txt",
+      "sha256": "ce6310d388b694c0dc7876228965cca825e8356396716ae81a86ca793c425e2b"
+    },
+    {
+      "source": "website/public/robots.txt",
+      "destination": "public_html/robots.txt",
+      "sha256": "ce6310d388b694c0dc7876228965cca825e8356396716ae81a86ca793c425e2b"
+    }
+  ]
+}

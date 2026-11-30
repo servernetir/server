@@ -9,7 +9,7 @@
     if ($mode === 'network') {
         foreach ($cfg['checks'] as $ck) {
             if (isset($lkTypes[$ck])) {
-                $tabs[$ck] = ['label' => lc($lkTypes[$ck])['t'], 'kind' => $lkTypes[$ck]['kind'], 'input' => $lkTypes[$ck]['input'] ?? 'domain'];
+                $tabs[$ck] = ['label' => $labels[$ck], 'kind' => $lkTypes[$ck]['kind'], 'input' => $lkTypes[$ck]['input'] ?? 'domain'];
             }
         }
     }
@@ -74,7 +74,7 @@
       @php $group = $mode === 'dns' ? 'records' : 'network'; @endphp
       @foreach($lkTypes as $tk => $tc)
         @if(($tc['group'] ?? '') === $group)
-        <a class="lk-tile" href="{{ lroute('lookup', $tk) }}"><svg class="icon"><use href="#i-{{ $tc['icon'] }}"/></svg><span>{{ lc($tc)['t'] }}</span></a>
+        <a class="lk-tile" href="{{ lroute('lookup', $tk) }}"><svg class="icon"><use href="#i-{{ $tc['icon'] }}"/></svg><span>{{ $labels[$tk] }}</span></a>
         @endif
       @endforeach
       <a class="lk-tile" href="{{ $mode === 'dns' ? lroute('hub.network') : lroute('hub.dns') }}" style="border-color:var(--cyan)">

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Customer, Domain, DomainQuote, DomainSupplierAccount};
-use App\Services\Domain\{DomainProcurement, DomainRegistrar, DomainTransfer, OpenProviderClient};
+use App\Models\{Customer, Domain, DomainQuote, DomainSupplierAccount, Invoice};
+use App\Services\Domain\{DomainProcurement, DomainRegistrar, DomainTransfer, OpenProviderClient, TldGate};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
@@ -11,6 +11,8 @@ use Tests\TestCase;
 class DomainSupplierTransferEligibilityTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const LOCALES = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 
     private DomainProcurement $pricing;
     private DomainTransfer $transfer;
@@ -45,7 +47,70 @@ class DomainSupplierTransferEligibilityTest extends TestCase
     {
         config(['domain_suppliers.transfer_account_id' => null]);
         $this->pricing->shouldNotReceive('quoteTransfer');
-        $this->assertSame('transfer_destination_required', $this->transfer->eligibility('external', 'example')['reason']);
+        $originalLocale = app()->getLocale();
+        try {
+            foreach (self::LOCALES as $locale) {
+                app()->setLocale($locale);
+                $copy = require lang_path($locale.'/domain-suppliers.php');
+                $this->assertSame([
+                    'ok' => false,
+                    'reason' => 'transfer_destination_required',
+                    'message' => $copy['review_required'],
+                ], $this->transfer->eligibility('external', 'example'), $locale);
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
+    public function test_legacy_rejections_use_native_preflight_messages_without_changing_the_transfer_gate(): void
+    {
+        $legacyPricing = Mockery::mock(DomainProcurement::class);
+        $legacyPricing->shouldReceive('enabled')->andReturn(false);
+        $legacyPricing->shouldNotReceive('quoteTransfer');
+        app()->instance(DomainProcurement::class, $legacyPricing);
+        TldGate::block('net', 'synthetic-gate');
+        $owner = Customer::create(['email' => 'owner@example.test', 'password' => bcrypt('x'), 'status' => 'active']);
+        Domain::create(['customer_id' => $owner->id, 'domain' => 'local.com', 'sld' => 'local', 'tld' => 'com', 'registrar' => 'openprovider', 'status' => 'active']);
+        $invoiceCount = Invoice::count();
+        $domainCount = Domain::count();
+
+        $registrar = Mockery::mock(OpenProviderClient::class);
+        foreach ([
+            'lookup-error' => ['ok' => false, 'message' => 'synthetic-provider-detail'],
+            'lookup-empty' => ['ok' => true, 'results' => []],
+            'unused' => ['ok' => true, 'results' => [['status' => 'free']]],
+            'local' => ['ok' => true, 'results' => [['status' => 'unavailable']]],
+        ] as $label => $response) {
+            $registrar->shouldReceive('check')->with([['name' => $label, 'extension' => 'com']])
+                ->times(count(self::LOCALES))->andReturn($response);
+        }
+        $transfer = new DomainTransfer($registrar, new DomainRegistrar($registrar));
+        $originalLocale = app()->getLocale();
+        try {
+            foreach (self::LOCALES as $locale) {
+                app()->setLocale($locale);
+                $copy = require lang_path($locale.'/domain-suppliers.php');
+                foreach ([
+                    ['unused', 'ir', 'tld_not_sold', 'tld_not_sold'],
+                    ['unused', 'net', 'tld_blocked', 'tld_blocked'],
+                    ['lookup-error', 'com', 'lookup_failed', 'lookup_failed'],
+                    ['lookup-empty', 'com', 'lookup_failed', 'lookup_unclear'],
+                    ['unused', 'com', 'not_registered', 'not_registered'],
+                    ['local', 'com', 'already_ours', 'already_ours'],
+                ] as [$label, $tld, $reason, $key]) {
+                    $message = str_replace(':tld', $tld, $copy['transfer_preflight'][$key]);
+                    $actual = $transfer->eligibility($label, $tld);
+                    $this->assertSame(['ok' => false, 'reason' => $reason, 'message' => $message],
+                        $actual, "$locale/$key");
+                    $this->assertStringNotContainsString('synthetic-provider-detail', $actual['message']);
+                }
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+        $this->assertDatabaseCount('invoices', $invoiceCount);
+        $this->assertDatabaseCount('domains', $domainCount);
     }
 
     public function test_existing_local_domain_never_becomes_an_automatic_incoming_transfer(): void

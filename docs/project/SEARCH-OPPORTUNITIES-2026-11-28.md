@@ -17,6 +17,28 @@ Scope: 10 exact app destinations, including four independently changed productio
 
 Tests: focused PHP page/route/metadata/CTA tests, existing commercial SEO regression checks and disposable release-manifest tests. CI, installation and live acceptance are separate dispositions. After release, assess Google clicks, rank, CTR at comparable positions and true referral/conversion data for the same pages over a settled 28-day window. Search result appearance, index inclusion and assistant recommendations are not guaranteed by code.
 
+### Historical CI verification (30 November 2026)
+
+The reviewed release payload is the immutable commit
+**c3371f40f7b8f0519151a157e150a3b578cf1736**, the commit which introduced
+the original manifest, edits, verifier and source. It is an ancestor of
+the current develop branch. The existing historical test checks hashes and
+overlay anchors from that release, not the source of a later feature PR.
+Comparing November 28 payload hashes against a moving HEAD incorrectly
+rejects normal subsequent source changes even when the historical package
+is intact.
+
+Commercial SEO CI checks out the original commit separately, checks its
+exact identity, verifies byte equality of all historical metadata, verifier
+and release helpers against the current checkout, and runs the unchanged two
+historical tests against the pinned tree. The original ten-file scope,
+four overlays, exact SHA-256/anchor guards and helper/engine hashes remain
+unchanged. Today's PHP and source regression tests still run against the
+actual PR/develop checkout. This change neither authorizes production
+installation nor changes the signed release process. The pinned 19-file
+source snapshot was independently materialized with Git blob verification;
+both historical tests passed before submitting this CI-only correction.
+
 ## Security release prerequisite
 
 `composer audit --locked` rejected five advisories across the existing Symfony HTTP Kernel, Mailer and Routing versions. The owner approved the minimal compatible four-package patch: HTTP Kernel, Mailer and Routing 8.1.12, HTTP Foundation 8.1.13 (a dependency of the patched HTTP Kernel). No Laravel/php platform, Composer configuration or development dependencies change. `composer audit --locked` after resolution reported no advisories. Do not publish SEO until the CI security workflow passes.

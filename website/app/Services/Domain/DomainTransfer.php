@@ -94,7 +94,7 @@ class DomainTransfer
 
         if (! DomainSearch::sells($tld)) {
             return $this->no('tld_not_sold',
-                'پسوندِ «.'.$tld.'» از این مسیر منتقل نمی‌شود.');
+                __('domain-suppliers.transfer_preflight.tld_not_sold', ['tld' => $tld]));
         }
 
         if (app(DomainProcurement::class)->enabled()) {
@@ -118,7 +118,7 @@ class DomainTransfer
 
         if (TldGate::isBlocked($tld)) {
             return $this->no('tld_blocked',
-                'انتقال در پسوندِ «.'.$tld.'» موقتاً مقدور نیست. مبلغی از شما کسر نشد.');
+                __('domain-suppliers.transfer_preflight.tld_blocked', ['tld' => $tld]));
         }
 
         /*
@@ -139,19 +139,19 @@ class DomainTransfer
 
         if (! $check['ok']) {
             return $this->no('lookup_failed',
-                'وضعیتِ دامنه را نتوانستیم استعلام کنیم. چند دقیقهٔ دیگر دوباره تلاش کنید.');
+                __('domain-suppliers.transfer_preflight.lookup_failed'));
         }
 
         $status = strtolower((string) data_get($check, 'results.0.status', ''));
 
         if ($status === '') {
             return $this->no('lookup_failed',
-                'پاسخِ روشنی از رجیسترار نگرفتیم. چند دقیقهٔ دیگر دوباره تلاش کنید.');
+                __('domain-suppliers.transfer_preflight.lookup_unclear'));
         }
 
         if ($status === 'free' || $status === 'available') {
             return $this->no('not_registered',
-                'این دامنه ثبت نشده است — به‌جای انتقال می‌توانید همین حالا ثبتش کنید.');
+                __('domain-suppliers.transfer_preflight.not_registered'));
         }
 
         /*
@@ -164,7 +164,7 @@ class DomainTransfer
 
         if ($mine !== null) {
             return $this->no('already_ours',
-                'این دامنه هم‌اکنون در سامانهٔ ماست. برای تمدید از بخشِ دامنه‌های خود اقدام کنید.');
+                __('domain-suppliers.transfer_preflight.already_ours'));
         }
 
         return ['ok' => true, 'reason' => '', 'message' => ''];

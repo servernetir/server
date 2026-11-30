@@ -17,6 +17,8 @@ import re
 import secrets
 import stat
 
+from seo_discovery_release_scope import SEO_DISCOVERY_RELEASE, expected_rows as seo_discovery_rows
+
 
 class ReleaseError(RuntimeError):
     """A bounded status for the release operator, not raw filesystem output."""
@@ -174,11 +176,14 @@ def shared_locks(home: Path):
 
 
 def validate_transaction_scope(rows, *, release=None):
-    """Use the same allowlist at prepare, install and recovery."""
+    """Validate the same exact transaction scope at prepare, install and rollback."""
     if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    seo_exact = release == SEO_DISCOVERY_RELEASE
+    if seo_exact and rows != seo_discovery_rows():
+        raise ReleaseError('invalid_seo_discovery_transaction_scope')
     scope = []
     seen = set()
     for row in rows:
@@ -193,9 +198,17 @@ def validate_transaction_scope(rows, *, release=None):
                     'servernet_app/lang/', 'servernet_app/resources/views/', 'servernet_app/routes/'))
                   and (destination.endswith('.php') or (parts[1] == 'lang' and destination.endswith('.json'))))
         is_asset = destination.startswith('public_html/assets/') and destination.endswith(('.css', '.js'))
+        # Only the complete eight-row, independently enrolled release admits
+        # these three exact replacements; no generic prefix or extension.
+        is_seo_exception = seo_exact and destination in (
+            'servernet_app/resources/content/tools-seo.php',
+            'servernet_app/public/robots.txt',
+            'public_html/robots.txt',
+        )
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
-        is_enrolled_exception = exact is not None and exact == (row.get('operation'), before, after)
-        if (not (is_app or is_asset or is_enrolled_exception) or any(p.startswith('.') for p in parts)
+        is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
+        if (not (is_app or is_asset or is_seo_exception or is_browser_push_exception)
+                or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
                 or not isinstance(after, str) or not HASH.fullmatch(after) or before == after):

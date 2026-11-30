@@ -104,6 +104,7 @@ $T = [
         </button>
       </form>
       <p class="dsx-hint" id="dm-search-hint">{{ __('domain-discovery.search_hint') }}</p>
+      <p class="dsx-hint"><a href="{{ lroute('tools', 'domain-ideas') }}" data-domain-ideas-link>{{ __('ui.tl_ideas_t') }}</a></p>
       <div class="dsx-seeds"><span>{{ __('domain-discovery.start_hint') }}</span>
         @foreach(['roshana', 'orbitstudio', 'nexora'] as $example)
           <button type="button" data-domain-query="{{ $example }}" title="{{ __('domain-discovery.example_hint') }}" dir="ltr">{{ $example }}<svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>

@@ -117,6 +117,7 @@ class CloudServerController extends Controller
         $this->ownedService($service);
         abort_unless(\App\Services\Cloud\ManagedN8nCatalog::handles($service) && ! $service->isDead(), 404);
         $instance = $this->instanceOf($service);
+
         abort_unless($instance && data_get($instance->meta, 'n8n.state') === 'ready', 404);
         $secret = data_get($instance->meta, 'n8n.password_enc');
         abort_unless(is_string($secret) && $secret !== '', 404);
@@ -421,6 +422,11 @@ class CloudServerController extends Controller
         }
         $instance = $this->instanceOf($service);
 
+        if (\App\Services\Cloud\RobotGpuSales::handles($service) && $service->provision_status !== 'done') {
+            return response()->json(['ok' => true, 'status' => 'building', 'ready' => false,
+                'stage' => 'allocating', 'stage_index' => 2, 'label' => __('dedicated_gpu.delivery_wait'), 'color' => 'var(--dim)']);
+        }
+
         // A definitive delivery failure is a terminal presentation state, not
         // another build step. Return safe codes only; keep raw errors internal.
         $orderIssue = \App\Services\Cloud\CloudOrderIssue::kind($service, $instance);
@@ -564,6 +570,11 @@ class CloudServerController extends Controller
         $this->ownedService($service);
 
         $instance = $service->cloudInstance;
+
+        if (\App\Services\Cloud\RobotGpuSales::handles($service)
+            && ($service->isDead() || ! $instance?->isDelivered())) {
+            return back()->withErrors(__('ui.cx_not_ready'));
+        }
 
         if ($instance === null || ! $instance->hasPassword()) {
             return back()->withErrors(__('ui.cx_no_pass'));

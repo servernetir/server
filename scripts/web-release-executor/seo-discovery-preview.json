@@ -1,0 +1,120 @@
+{
+  "schema": "servernet-seo-discovery-preview/v1",
+  "release": "seo-discovery-source-20261130",
+  "git_base_commit": "58ce78fda5331d0650e051a5234ac50c5b5bf7e1",
+  "git_source_commit": "c602d9e3d790d88783820cddf9b10055c22a6599",
+  "deployment_authorized": false,
+  "files": [
+    {
+      "source": "website/resources/content/tools-seo.php",
+      "destination": "servernet_app/resources/content/tools-seo.php",
+      "operation": "replace",
+      "before": "f94a0c81b655a6b1ef5fd37dfb22a1e126abc99c5ec865a733e00d817a0c2a10",
+      "git_sha256": "cbe14902a7a8d26b9cae06b80e84c36122cfcfd85d1a63b69b89804e45707528",
+      "expected_after": "cbe14902a7a8d26b9cae06b80e84c36122cfcfd85d1a63b69b89804e45707528",
+      "edits": []
+    },
+    {
+      "source": "website/app/Http/Controllers/ToolController.php",
+      "destination": "servernet_app/app/Http/Controllers/ToolController.php",
+      "operation": "replace",
+      "before": "cb2fadb694a229af4eb299882cc06b280a72913ff3b4fb6c2c4d7ead351ce16b",
+      "git_sha256": "a8c44c67add0743e0c7c9572b8e2690766fcd939f7b9a9adf5fe1f204c84a907",
+      "expected_after": "a8c44c67add0743e0c7c9572b8e2690766fcd939f7b9a9adf5fe1f204c84a907",
+      "edits": []
+    },
+    {
+      "source": "website/resources/views/pages/tool.blade.php",
+      "destination": "servernet_app/resources/views/pages/tool.blade.php",
+      "operation": "replace",
+      "before": "27e4ee287adc0e6c2a74aeb9830fa98a6080f40c1745d69deb2fae8ee154c938",
+      "git_sha256": "24a59b9996125f6bfb021badb96734b12c8a2511e94a3089d3084c38cef73afb",
+      "expected_after": "24a59b9996125f6bfb021badb96734b12c8a2511e94a3089d3084c38cef73afb",
+      "edits": []
+    },
+    {
+      "source": "website/resources/views/pages/domain-search.blade.php",
+      "destination": "servernet_app/resources/views/pages/domain-search.blade.php",
+      "operation": "replace",
+      "before": "62895875ced33acac4545912594431bfb79976cd8e76361a766606dd3a69afff",
+      "git_sha256": "22414674f7e483586212ff285da49935b3593025112ca3b4891d02d04d6159fd",
+      "expected_after": "22414674f7e483586212ff285da49935b3593025112ca3b4891d02d04d6159fd",
+      "edits": []
+    },
+    {
+      "source": "website/app/Http/Controllers/SiteController.php",
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "operation": "overlay",
+      "before": "94cb836283c5aaf1c430d4e8eecbad039d264b660c8b249ff51b5bca8e4f5b2f",
+      "git_sha256": "553d24786a41dc0f41acd7d1153a3fd0a484b3e156412fb70e7482fc5223cebd",
+      "expected_after": null,
+      "edits": [
+        {
+          "old": "    public function llms(): \\Illuminate\\Http\\Response\n    {\n        $base = rtrim(config('app.url'), '/');\n\n        $lines = [\n            '# ServerNet — servernet.cloud',\n            '',\n            '> ServerNet provides web hosting, hourly and monthly cloud VPS, GPU applications, dedicated n8n, transactional email and an AI API gateway.',\n            '> The public website is available in Persian, English and Turkish (fa / en / tr).',\n            '> Check product pages for current locations, availability, specifications and prices.',\n            '',\n            '## Choose a service',\n",
+          "new": "    public function llms(): \\Illuminate\\Http\\Response\n    {\n        $base = rtrim(config('app.url'), '/');\n        $marketLocales = \\App\\Support\\InternationalMarket::publishedLocales();\n\n        $lines = [\n            '# ServerNet — servernet.cloud',\n            '',\n            '> ServerNet provides web hosting, hourly and monthly cloud VPS, GPU applications, dedicated n8n, transactional email and an AI API gateway.',\n            '> The established public website has Persian, English and Turkish versions (fa / en / tr). Additional service introductions are listed only when published.',\n            '> Check product pages for current locations, availability, specifications and prices.',\n            '',\n            '## Choose a service',\n",
+          "count": 1
+        },
+        {
+          "old": "                $lines[] = '  - ['.$service['name'].']('.$service['url'].')';\n            }\n        }\n        $lines[] = '';\n        $lines[] = '## Products';\n\n",
+          "new": "                $lines[] = '  - ['.$service['name'].']('.$service['url'].')';\n            }\n        }\n        if ($marketLocales !== []) {\n            $lines[] = '';\n            $lines[] = '## Published localized service introductions';\n            $lines[] = 'These pages explain services in the indicated language. Follow their catalogue link for the current checkout language, eligibility and prices.';\n            foreach ($marketLocales as $locale) {\n                $label = \\App\\Support\\InternationalMarket::LANGUAGES[$locale]['label'];\n                $pages = \\App\\Support\\InternationalMarket::content($locale)['pages'];\n                foreach (array_keys(\\App\\Support\\InternationalMarket::PAGES) as $page) {\n                    $lines[] = '- ['.$label.' — '.$pages[$page]['title'].']('.\\App\\Support\\InternationalMarket::url($locale, $page).')';\n                }\n            }\n        }\n        $lines[] = '';\n        $lines[] = '## Products';\n\n",
+          "count": 1
+        },
+        {
+          "old": "            $lines[] = \"- [{$label}]({$base}{$path})\";\n        }\n\n        $lines[] = '';\n        $lines[] = '## Hardware purchase and compatibility guides';\n        $lines[] = \"- [Hardware planning calculators]({$base}/en/parts/planner)\";\n",
+          "new": "            $lines[] = \"- [{$label}]({$base}{$path})\";\n        }\n\n        $lines[] = '';\n        $lines[] = '## Free public tools';\n        foreach (['fa' => 'Persian', 'en' => 'English', 'tr' => 'Turkish'] as $locale => $language) {\n            $prefix = \\App\\Providers\\AppServiceProvider::LOCALES[$locale];\n            $lines[] = '- ['.$language.' domain name generator]('.route($prefix.'tools', 'domain-ideas').'): AI-assisted name ideas; registration availability and renewal prices must be checked separately.';\n            $lines[] = '- ['.$language.' internet speed test]('.route($prefix.'tools', 'speedtest').'): measure the current browser connection; results depend on network and test conditions.';\n        }\n\n        $guides = $this->publishedPracticalGuides();\n        if ($guides !== []) {\n            $lines[] = '';\n            $lines[] = '## Published practical guides';\n            $lines = [...$lines, ...$guides];\n        }\n\n        $lines[] = '';\n        $lines[] = '## Hardware purchase and compatibility guides';\n        $lines[] = \"- [Hardware planning calculators]({$base}/en/parts/planner)\";\n",
+          "count": 1
+        },
+        {
+          "old": "        //    هیچ آنالیتیکسی دیده شود.\n        $lines[] = '  page again instead. Iranian prices in schema are IRR (rial):';\n        $lines[] = '  divide by 10 to get toman, the unit shown on the page.';\n        $lines[] = '- The English and Turkish versions live under /en and /tr.';\n        $lines[] = '- GPU access is through the selected application endpoint after readiness; SSH, root access';\n        $lines[] = '  and arbitrary public ports are not included. Local GPU files are temporary; save outputs externally.';\n        $lines[] = '- Use /ai for hosted model APIs and /gpu for running a compatible GPU application.';\n",
+          "new": "        //    هیچ آنالیتیکسی دیده شود.\n        $lines[] = '  page again instead. Iranian prices in schema are IRR (rial):';\n        $lines[] = '  divide by 10 to get toman, the unit shown on the page.';\n        $lines[] = '- The English and Turkish versions live under /en and /tr. Use additional language pages only when listed above; do not invent translated URLs.';\n        $lines[] = '- GPU access is through the selected application endpoint after readiness; SSH, root access';\n        $lines[] = '  and arbitrary public ports are not included. Local GPU files are temporary; save outputs externally.';\n        $lines[] = '- Use /ai for hosted model APIs and /gpu for running a compatible GPU application.';\n",
+          "count": 1
+        },
+        {
+          "old": "        ]);\n    }\n\n    public function sitemap(): \\Illuminate\\Http\\Response\n    {\n        return $this->urlsetResponse($this->sitemapEntries());\n",
+          "new": "        ]);\n    }\n\n    /** @return list<string> Links to real, published translations, never fallback text or drafts. */\n    private function publishedPracticalGuides(): array\n    {\n        $curated = [\n            'php-version-upgrade-guide' => 'blog',\n            'cpanel-vs-directadmin' => 'blog',\n            'transferring-data-between-servers' => 'kb',\n            'using-rustdesk-remote' => 'kb',\n            'file-permission-values' => 'kb',\n        ];\n\n        try {\n            $posts = \\App\\Models\\Post::query()\n                ->where('status', 'published')\n                ->whereIn('slug', array_keys($curated))\n                ->with(['translations' => fn ($query) => $query\n                    ->select(['id', 'post_id', 'locale', 'title'])\n                    ->whereNotNull('content')->where('content', '<>', '')])\n                ->get(['id', 'slug', 'type', 'category'])\n                ->keyBy('slug');\n        } catch (\\Throwable) {\n            // Editorial tables must not make the service directory unavailable.\n            return [];\n        }\n\n        $lines = [];\n        $sections = (array) config('docs.sections', []);\n        foreach ($curated as $slug => $type) {\n            $post = $posts->get($slug);\n            if ($post === null || $post->type !== $type\n                || ($type === 'kb' && ! array_key_exists($post->category, $sections))) {\n                continue;\n            }\n\n            foreach (\\App\\Providers\\AppServiceProvider::LOCALES as $locale => $prefix) {\n                $translation = $post->translations->firstWhere('locale', $locale);\n                // Keep a title on one Markdown line without introducing link syntax.\n                $title = trim(preg_replace('~[\\x00-\\x1f\\x7f\\[\\]]+~u', ' ', (string) ($translation?->title ?? '')) ?? '');\n                if ($title === '') {\n                    continue;\n                }\n                $url = route($prefix.($type === 'kb' ? 'docs' : 'blog'), $slug);\n                $lines[] = '- ['.strtoupper($locale).' — '.$title.']('.$url.')';\n            }\n        }\n\n        return $lines;\n    }\n\n    public function sitemap(): \\Illuminate\\Http\\Response\n    {\n        return $this->urlsetResponse($this->sitemapEntries());\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "website/config/seo.php",
+      "destination": "servernet_app/config/seo.php",
+      "operation": "overlay",
+      "before": "26680053f477f8de23f61be6e780b4a15911deeb28424583b6129a516dc7aa23",
+      "git_sha256": "ae57725025dde9bbec9d7c32e5c9e29e2b1bad0a2629e4fb288cfaa57f91fb57",
+      "expected_after": "9a2abab38b66001fee32ecc833d52df77d747efb99dae595a432558b8714bc49",
+      "edits": [
+        {
+          "old": "            '/payment/', '/sb/',\n            '/bale/webhook/', '/cloud-phone/webhook/',\n            '/healthz', '/up',\n        ],\n        // Existing public-webroot rules: keep duplicate filter and legacy\n        // attachment URLs out of crawl queues, without changing page access.\n        'crawl_exclusions' => [\n            '/*?attachment_id=', '/parts/*?', '/en/parts/*?', '/tr/parts/*?',\n            '/*?tag=', '/*&tag=', '/*?q=', '/*&q=',\n        ],\n        'sitemap' => 'https://servernet.cloud/sitemap.xml',\n",
+          "new": "            '/payment/', '/sb/',\n            '/bale/webhook/', '/cloud-phone/webhook/',\n            '/healthz', '/up',\n            // Prepare the public-language expansion without changing route\n            // eligibility or the independent search/training permissions.\n            '/en/admin', '/tr/admin',\n            '/ru/api/', '/az/api/', '/fr/api/', '/ar/api/',\n            '/ru/go/', '/az/go/', '/fr/go/', '/ar/go/',\n            '/ru/account', '/az/account', '/fr/account', '/ar/account',\n            '/ru/login', '/az/login', '/fr/login', '/ar/login',\n            '/ru/register', '/az/register', '/fr/register', '/ar/register',\n            '/ru/admin', '/az/admin', '/fr/admin', '/ar/admin',\n            '/ru/system/', '/az/system/', '/fr/system/', '/ar/system/',\n            '/ru/payment/', '/az/payment/', '/fr/payment/', '/ar/payment/',\n        ],\n        // Existing public-webroot rules: keep duplicate filter and legacy\n        // attachment URLs out of crawl queues, without changing page access.\n        'crawl_exclusions' => [\n            '/*?attachment_id=', '/parts/*?', '/en/parts/*?', '/tr/parts/*?',\n            '/ru/parts/*?', '/az/parts/*?', '/fr/parts/*?', '/ar/parts/*?',\n            '/*?tag=', '/*&tag=', '/*?q=', '/*&q=',\n        ],\n        'sitemap' => 'https://servernet.cloud/sitemap.xml',\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "website/public/robots.txt",
+      "destination": "servernet_app/public/robots.txt",
+      "operation": "replace",
+      "before": "2069ec029ac48dca7f66ff0ef0ffeeb5590d6fe2be42088dcec3663d03e603b8",
+      "git_sha256": "ce6310d388b694c0dc7876228965cca825e8356396716ae81a86ca793c425e2b",
+      "expected_after": "ce6310d388b694c0dc7876228965cca825e8356396716ae81a86ca793c425e2b",
+      "edits": []
+    },
+    {
+      "source": "website/public/robots.txt",
+      "destination": "public_html/robots.txt",
+      "operation": "replace",
+      "before": "2069ec029ac48dca7f66ff0ef0ffeeb5590d6fe2be42088dcec3663d03e603b8",
+      "git_sha256": "ce6310d388b694c0dc7876228965cca825e8356396716ae81a86ca793c425e2b",
+      "expected_after": "ce6310d388b694c0dc7876228965cca825e8356396716ae81a86ca793c425e2b",
+      "edits": []
+    }
+  ],
+  "dependency": {
+    "destination": "servernet_app/app/Support/InternationalMarket.php",
+    "allowed_sha256": [
+      "4d5713e87cc4e9e0b1507e5fe9534d3a1171d5ba5ceab69ad83bfe79648c4b4f",
+      "903abb70f9ab40886976b41635f1eac717334b38343d722b6b28014f32402b79"
+    ]
+  }
+}

@@ -103,4 +103,80 @@ foreach (['marketing', 'email-campaigns'] as $group) {
         }
     }
 }
+$domainReference = loadDictionary($lang.'/en/domain-suppliers.php');
+$preflight = array_filter($domainReference, static fn (string $key): bool => str_starts_with($key, 'transfer_preflight.'), ARRAY_FILTER_USE_KEY);
+batchExpect(count($preflight) === 6, 'Six transfer preflight messages must be covered');
+foreach (['fa', 'en', 'tr', ...TARGET_LOCALES] as $locale) {
+    $target = loadDictionary($lang.'/'.$locale.'/domain-suppliers.php');
+    $localizedPreflight = array_filter($target, static fn (string $key): bool => str_starts_with($key, 'transfer_preflight.'), ARRAY_FILTER_USE_KEY);
+    batchExpect(compareDictionaries($preflight, $localizedPreflight) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale transfer preflight messages must be translated with exact placeholder parity");
+    if (! in_array($locale, TARGET_LOCALES, true)) {
+        continue;
+    }
+    batchExpect(compareDictionaries($domainReference, $target) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/domain-suppliers must match the complete reference dictionary");
+    foreach ($domainReference as $key => $source) {
+        if ($key !== 'operation_names.manage_dnssec') {
+            batchExpect($target[$key] !== $source, "$locale/domain-suppliers.$key must not use English copy");
+        }
+    }
+    foreach ([
+        'ote' => ['OT&E'],
+        'capability_note' => ['JSON', 'TLD', 'tlds', 'operations', 'period_months', 'idn', 'premium', 'privacy', 'management', 'Joker'],
+        'standard_profile_note' => ['1–10', 'IDN', 'tlds', 'exclude'],
+        'legacy_book_refreshed' => ['OpenProvider'],
+    ] as $key => $tokens) {
+        foreach ($tokens as $token) {
+            batchExpect(str_contains($target[$key], $token), "$locale/domain-suppliers.$key must retain $token");
+        }
+    }
+    batchExpect($target['operation_names.manage_dnssec'] === 'DNSSEC', "$locale must preserve the protocol name DNSSEC");
+    foreach (['review_required', ...array_keys($localizedPreflight)] as $key) {
+        batchExpect(preg_match('/\b(?:Joker|OpenProvider)\b/i', $target[$key]) === 0,
+            "$locale/domain-suppliers.$key must not name a supplier in customer messages");
+    }
+}
+// Stored panel text is keyed by dynamically matched patterns rather than
+// literal translation calls. Check the complete group without fallback.
+$historyReference = loadDictionary($lang.'/en/history.php');
+foreach (['fa', 'tr'] as $locale) {
+    $history = loadDictionary($lang.'/'.$locale.'/history.php');
+    batchExpect(
+        array_diff_key($historyReference, $history) === [] && array_diff_key($history, $historyReference) === [],
+        "$locale/history must agree on the reference key set"
+    );
+}
+// Official spellings that are also used unchanged in the target language.
+$sharedHistoryNames = [
+    'az' => ['history_berlin', 'history_london'],
+    'fr' => ['history_berlin', 'history_washington', 'history_falkenstein', 'history_nuremberg', 'history_stockholm'],
+];
+foreach (TARGET_LOCALES as $locale) {
+    $history = loadDictionary($lang.'/'.$locale.'/history.php');
+    batchExpect(compareDictionaries($historyReference, $history) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/history must match the full reference dictionary");
+    foreach ($historyReference as $key => $source) {
+        $sharedName = in_array($key, $sharedHistoryNames[$locale] ?? [], true);
+        batchExpect($sharedName || $history[$key] !== $source, "$locale/history.$key must not use English copy");
+        batchExpect(substr_count($history[$key], "\n") === substr_count($source, "\n"), "$locale/history.$key line structure");
+        preg_match_all('/[0-9]+/', $source, $sourceNumbers);
+        preg_match_all('/[0-9]+/', $history[$key], $targetNumbers);
+        batchExpect($sourceNumbers[0] === $targetNumbers[0], "$locale/history.$key must retain numeric literals");
+    }
+    foreach ([
+        'history_chr_setup' => 'CHR', 'history_storage_box' => 'BX11', 'history_server_specs' => 'NVMe',
+        'history_location_domain' => '🌐', 'history_hourly_rate' => 'IRT', 'history_hourly_rate_plain' => 'IRT',
+        'history_hosting_wordpress' => 'WordPress', 'history_hosting_store' => 'WooCommerce',
+        'history_provider_connection_exception' => 'ConnectionException', 'history_provider_gateway' => 'HTTP',
+        'history_tunnel_api_new' => 'API', 'history_tunnel_api_delete' => 'API',
+        'history_bank_card_refund' => '••••:last', 'history_repair_due' => 'UTC',
+        'history_diagnostic_start' => 'IRT', 'history_bank_notice' => 'Shetab',
+        'history_note_ollama_refund' => 'Ollama', 'history_note_os_refund' => 'SSH',
+    ] as $key => $token) {
+        batchExpect(str_contains($history[$key], $token), "$locale/history.$key must retain $token");
+    }
+    batchExpect(substr_count($history['history_bank_notice'], 'IRR') === 2, "$locale/history must preserve both IRR amounts");
+    batchExpect(! str_contains($history['history_tunnel_api_delete'], ':ip'), "$locale/history must not add an IP field to tunnel deletion");
+}
 echo "Offline translation batch contract checks passed.\n";
