@@ -17,6 +17,6 @@ return [
     'delete_at' => 'Saxlanma müddətinin sonu:',
     'confirm_off' => 'Xidmət söndürülsün? Söndürülmə təsdiqləndikdən sonra onu yenidən işə salmaq üçün 7 gününüz var. Müddət bitdikdən sonra xidmət və məlumatlar həmişəlik silinə bilər.',
     'email_subject' => 'GPU xidmətinizin saxlanma son tarixi — :service',
-    'email_body' => '«:service» GPU xidmətiniz söndürülüb. Bu müddətin son tarixi :deadline. Xidməti saxlamaq üçün bu vaxtdan əvvəl idarəetmə panelində onu işə salın və vacib məlumatları yedəkləyin. Müddət bitdikdə xidmət söndürülmüş qalarsa və son yoxlama bunu təsdiqləyərsə, xidmət və məlumatlar avtomatik silinəcək. GPU haqqı yalnız işlədikdə hesablanır. ' . "\n" . 'İdarəetmə paneli: https://console.servernet.cloud',
+    'email_body' => '«:service» GPU xidmətiniz söndürülüb. Bu müddətin son tarixi :deadline. Xidməti saxlamaq üçün bu vaxtdan əvvəl idarəetmə panelində onu işə salın və vacib məlumatları yedəkləyin. Müddət bitdikdə xidmət söndürülmüş qalarsa və son yoxlama bunu təsdiqləyərsə, xidmət və məlumatlar avtomatik silinəcək. GPU haqqı yalnız işlədikdə hesablanır. İdarəetmə paneli: https://console.servernet.cloud',
     'terminated' => 'Təsdiqlənmiş 7 günlük söndürülmə müddəti bitdikdən sonra GPU xidməti dayandırıldı.',
 ];

@@ -17,6 +17,6 @@ return [
     'delete_at' => 'Échéance de conservation :',
     'confirm_off' => 'Arrêter ce service ? Vous disposez de 7 jours après la confirmation de l’arrêt pour le redémarrer. Au-delà, le service et ses données peuvent être définitivement supprimés.',
     'email_subject' => 'Échéance de conservation de votre GPU — :service',
-    'email_body' => 'Votre service GPU « :service » est arrêté. L’échéance de cette période de conservation est fixée au :deadline. Pour conserver le service, redémarrez-le depuis votre panneau avant cette date et sauvegardez les données importantes. S’il reste arrêté à l’échéance et que les contrôles finaux le confirment, le service et ses données seront automatiquement supprimés. Le GPU est facturé uniquement lorsqu’il fonctionne. ' . "\n" . 'Panneau de contrôle : https://console.servernet.cloud',
+    'email_body' => 'Votre service GPU « :service » est arrêté. L’échéance de cette période de conservation est fixée au :deadline. Pour conserver le service, redémarrez-le depuis votre panneau avant cette date et sauvegardez les données importantes. S’il reste arrêté à l’échéance et que les contrôles finaux le confirment, le service et ses données seront automatiquement supprimés. Le GPU est facturé uniquement lorsqu’il fonctionne. Panneau de contrôle : https://console.servernet.cloud',
     'terminated' => 'Service GPU résilié après la durée confirmée de 7 jours à l’arrêt.',
 ];

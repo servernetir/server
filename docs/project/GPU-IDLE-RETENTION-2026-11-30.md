@@ -87,3 +87,13 @@ administrators should be coordinated with the service lifecycle rather than
 performed concurrently with an expiry. All tests use fake provider responses,
 disposable databases and no production customer data.
 
+Initial candidate CI ran every new retention test and the existing fair-hourly
+meter tests successfully in both databases. An additional historical
+`HourlyStartCreditTest` class (not in the preexisting incident filter) failed
+four times in its setup, before power or retention logic, with a zero rate
+instead of its hard-coded price. The fixture supplies only the old price
+override and not the current pricing snapshot. Its pricing/admission contract
+needs a separate baseline review; it is not changed to force a pass. The
+incident filter adds `GpuIdleRetentionTest` and `CloudFairHourlyMeteringTest`
+to the original coverage; the existing unrelated selected tests remain.
+

@@ -17,6 +17,6 @@ return [
     'delete_at' => 'Saklama son tarihi:',
     'confirm_off' => 'Hizmet kapatılsın mı? Kapatma doğrulandıktan sonra yeniden başlatmak için 7 gününüz var. Süre dolunca hizmet ve verileri kalıcı olarak silinebilir.',
     'email_subject' => 'GPU hizmetinizin saklama son tarihi — :service',
-    'email_body' => '“:service” GPU hizmetiniz kapalı. Bu kapalı kalma döneminin son tarihi :deadline. Hizmeti korumak için bu zamandan önce kontrol panelinden başlatın ve önemli verileri yedekleyin. Süre dolduğunda hizmet hâlâ kapalıysa ve son kontroller durumu doğrularsa hizmet ve verileri otomatik olarak silinir. GPU kullanımı yalnızca çalışırken ücretlendirilir. ' . "\n" . 'Kontrol paneli: https://console.servernet.cloud',
+    'email_body' => '“:service” GPU hizmetiniz kapalı. Bu kapalı kalma döneminin son tarihi :deadline. Hizmeti korumak için bu zamandan önce kontrol panelinden başlatın ve önemli verileri yedekleyin. Süre dolduğunda hizmet hâlâ kapalıysa ve son kontroller durumu doğrularsa hizmet ve verileri otomatik olarak silinir. GPU kullanımı yalnızca çalışırken ücretlendirilir. Kontrol paneli: https://console.servernet.cloud',
     'terminated' => 'GPU hizmeti doğrulanmış 7 günlük kapalı kalma süresinin sonunda sonlandırıldı.',
 ];

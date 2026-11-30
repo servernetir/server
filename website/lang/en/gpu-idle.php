@@ -17,6 +17,6 @@ return [
     'delete_at' => 'Retention deadline:',
     'confirm_off' => 'Shut down this service? You have 7 days from confirmed shutdown to start it again. After the deadline, the service and its data may be permanently deleted.',
     'email_subject' => 'Your GPU retention deadline — :service',
-    'email_body' => 'Your GPU service “:service” is stopped. The retention deadline for this stopped period is :deadline. To retain the service, start it in your control panel before this time and back up important data. If it remains stopped when the deadline expires and the final checks confirm its state, the service and its data will be automatically deleted. GPU usage is charged only while running. ' . "\n" . 'Control panel: https://console.servernet.cloud',
+    'email_body' => 'Your GPU service “:service” is stopped. The retention deadline for this stopped period is :deadline. To retain the service, start it in your control panel before this time and back up important data. If it remains stopped when the deadline expires and the final checks confirm its state, the service and its data will be automatically deleted. GPU usage is charged only while running. Control panel: https://console.servernet.cloud',
     'terminated' => 'GPU service terminated after the confirmed 7-day stopped retention period.',
 ];
