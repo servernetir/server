@@ -38,6 +38,7 @@
      VPS این‌جا دروغ است (واقعیت ۵ تا ۳۰ دقیقه). image_key در لحظهٔ ساخت روی
      نمونه هست؛ اگر هنوز نمونه نداریم از خودِ سرویس می‌خوانیم. */
   $gpuLine = str_starts_with((string) ($inst->image_key ?? $service->cloud_image_key ?? ''), 'gpu-');
+  $dedicatedGpu = \App\Services\Cloud\RobotGpuSales::handles($service);
   $capacityOrder = (array) data_get($service->provision_meta, 'gpu_capacity_order', []);
   $capacityDisplayState = \App\Services\Cloud\GpuCapacityOrders::displayState($service);
   $capacityWaiting = ($capacityOrder['version'] ?? null) === 1
@@ -218,7 +219,7 @@
       <span class="cb-live"><i></i>{{ __('ui.cs_build_live') }}</span>
     </div>
     <div class="pnl-sec-b">
-      <p class="cb-lead">{!! __($gpuLine ? (\App\Services\Cloud\GpuCapacityOrders::unpaid($service) ? 'ui.gpu_building_unpaid' : 'ui.cs_building_gpu_p') : 'ui.cs_building_p') !!}</p>
+      <p class="cb-lead">{!! __($dedicatedGpu ? 'dedicated_gpu.delivery_wait' : ($gpuLine ? (\App\Services\Cloud\GpuCapacityOrders::unpaid($service) ? 'ui.gpu_building_unpaid' : 'ui.cs_building_gpu_p') : 'ui.cs_building_p')) !!}</p>
 
       <ol class="cb-steps" id="cb-steps" data-stage="{{ $stageIdx }}"
           data-status-url="{{ lroute('account.cloud.status', $service) }}">

@@ -93,8 +93,8 @@ class CloudOfferSelection
 
     private function billingClass(CloudPlan $plan): array
     {
-        return ['hourly' => $plan->supportsHourly(), 'monthly_only' => $plan->provider === 'vpstc',
-            'cycle_discount' => ! in_array($plan->provider, ['salad', 'lightnode', 'vpstc'], true)];
+        return ['hourly' => $plan->supportsHourly(), 'monthly_only' => $plan->provider === 'vpstc' || $plan->isRobotGpu(),
+            'cycle_discount' => ! $plan->isRobotGpu() && ! in_array($plan->provider, ['salad', 'lightnode', 'vpstc'], true)];
     }
 
     private function priceVector(CloudPlan $plan, bool $hourly): ?array

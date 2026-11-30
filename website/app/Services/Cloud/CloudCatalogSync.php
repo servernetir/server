@@ -39,6 +39,45 @@ class CloudCatalogSync
         return app(CatalogRefreshRequests::class)->exclusive(fn () => $this->performSync($only, $preserveVerifiedOffers));
     }
 
+    /** Hourly quote/availability refresh, exclusively scoped to the six GPU SKUs. */
+    public function syncRobotGpu(): array
+    {
+        return app(CatalogRefreshRequests::class)->exclusive(function (): array {
+            $driver = $this->manager->driver('hetzner-robot');
+            if (! $driver instanceof HetznerRobotClient || ! $driver->isConfigured()
+                || ! Schema::hasTable('cloud_plans') || ! Schema::hasColumn('cloud_plans', 'network_terms')) {
+                return ['ok' => true, 'skipped' => true, 'plans' => 0];
+            }
+            $scope = fn () => CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids());
+            try {
+                $catalog = $driver->fetchDedicatedGpuCatalog();
+                if (! ($catalog['ok'] ?? false)) {
+                    throw new \RuntimeException('Dedicated GPU quote unavailable.');
+                }
+                $count = \Illuminate\Support\Facades\DB::transaction(function () use ($catalog, $scope): int {
+                    $codes = array_column($catalog['plans'], 'location_code');
+                    $this->syncLocations(array_filter($catalog['locations'], fn ($row) => in_array($row['code'], $codes, true)));
+                    $this->syncImages('hetzner-robot', $catalog['images'], [], false);
+                    $count = $this->syncPlans('hetzner-robot', $catalog['plans'], [], RobotGpuCatalog::ids());
+                    $verified = $scope()->where('is_active', true)->get()
+                        ->filter(fn (CloudPlan $plan) => app(RobotGpuSales::class)->freshPlan($plan))
+                        ->modelKeys();
+                    app(CloudPricingSnapshot::class)->revalidatePlans(array_map('intval', $verified));
+                    return $count;
+                });
+                \App\Services\SiteMenu::forget();
+                \App\Services\Cloud\CloudCountry::forget();
+                return ['ok' => true, 'plans' => $count];
+            } catch (\Throwable $e) {
+                // An unavailable/malformed GPU quote never suppresses the
+                // ordinary Robot catalog or leaves its expensive SKUs sellable.
+                $scope()->update(['is_active' => false]);
+                \App\Support\ErrorTracker::noteOnce('pricing', 'Dedicated GPU quote refresh requires revalidation.', 3600);
+                return ['ok' => false, 'plans' => 0];
+            }
+        });
+    }
+
     private function performSync(?string $only, bool $preserveVerifiedOffers): array
     {
         if (! Schema::hasTable('cloud_plans')) {
@@ -189,7 +228,7 @@ class CloudCatalogSync
 
     // ───────────────────────── ایمیج‌ها ─────────────────────────
 
-    private function syncImages(string $provider, array $rows, array $unverifiedLocations): int
+    private function syncImages(string $provider, array $rows, array $unverifiedLocations, bool $retireMissing = true): int
     {
         $seen = [];
         $requirements = [];
@@ -248,7 +287,7 @@ class CloudCatalogSync
         }
 
         // ایمیجِ برداشته‌شده: غیرفعال، نه حذف (ممکن است سرورِ فعالی رویش باشد)
-        if ($seen !== []) {
+        if ($retireMissing && $seen !== []) {
             $missing = CloudImage::where('provider', $provider)->whereNotIn('provider_ref', $seen);
             if ($unverifiedLocations !== []) {
                 $unverifiedImages = (clone $missing)->pluck('provider_ref')->filter(
@@ -264,7 +303,7 @@ class CloudCatalogSync
 
     // ───────────────────────── پلن‌ها ─────────────────────────
 
-    private function syncPlans(string $provider, array $rows, array $unverifiedLocations = []): int
+    private function syncPlans(string $provider, array $rows, array $unverifiedLocations = [], ?array $onlyRefs = null): int
     {
         $seen = [];
         $n = 0;
@@ -275,7 +314,7 @@ class CloudCatalogSync
                 || ! is_string($r['location_code'] ?? null)) { continue; }
             $ref = (string) ($r['provider_ref'] ?? '');
             $code = (string) ($r['location_code'] ?? '');
-            if ($ref === '' || $code === '') { continue; }
+            if ($ref === '' || $code === '' || ($onlyRefs !== null && ! in_array($ref, $onlyRefs, true))) { continue; }
             $seen[] = $ref.'@'.$code;
             try {
                 $cost = (int) ($r['cost_eur_cents'] ?? 0);
@@ -318,7 +357,9 @@ class CloudCatalogSync
                 // برمتال (سرورِ فیزیکی) — باید به نام و اسلاگ برسد وگرنه با VPSِ
                 // هسته‌اختصاصیِ هم‌مشخصات یک گروه می‌شود (توضیح در CloudNaming).
                 $metal = (bool) ($r['metal'] ?? false);
-                $networkTerms = in_array($provider, ['lightnode', 'vpstc'], true) ? ($r['network_terms'] ?? null) : null;
+                $networkTerms = in_array($provider, ['lightnode', 'vpstc'], true)
+                    || ($provider === 'hetzner-robot' && RobotGpuCatalog::supported($ref))
+                    ? ($r['network_terms'] ?? null) : null;
                 $planSlug = CloudNaming::planSlug($vcpu, $ram, $disk, $code, $cpuKind, $gpuModel, $gpuCount, $metal);
                 if ($provider === 'lightnode') {
                     // Different network contracts cannot be interchangeable offers.
@@ -328,6 +369,11 @@ class CloudCatalogSync
                     // A monthly parent service with its own network contract cannot
                     // become an interchangeable hourly/long-cycle fallback.
                     $planSlug .= '-monthly-net-'.substr(hash('sha256', json_encode($networkTerms)), 0, 12);
+                }
+                if ($provider === 'hetzner-robot' && RobotGpuCatalog::supported($ref)) {
+                    // Never group or fail over to a different physical server
+                    // with coincidentally identical resource counts.
+                    $planSlug .= '-dgpu';
                 }
 
                 CloudPlan::updateOrCreate(
@@ -410,9 +456,10 @@ class CloudCatalogSync
 
         // پلنی که این بار نیامد = برداشته شده. غیرفعال می‌شود تا از فروشگاه
         // بیرون برود، ولی ردیفش می‌ماند چون سرویسِ فعالِ مشتری به آن اشاره دارد.
-        if ($seen !== [] || in_array($provider, ['lightnode', 'vpstc'], true)) {
+        if ($onlyRefs !== null || $seen !== [] || in_array($provider, ['lightnode', 'vpstc'], true)) {
             $unverifiedIds = [];
             CloudPlan::where('provider', $provider)
+                ->when($onlyRefs !== null, fn ($q) => $q->whereIn('provider_ref', $onlyRefs))
                 ->get(['id', 'provider', 'provider_ref', 'provider_location', 'location_code', 'is_active'])
                 ->each(function (CloudPlan $p) use ($seen, $provider, $unverifiedLocations, &$unverifiedIds) {
                     if (ManagedN8nIranCatalog::owns($p)) { return; }

@@ -134,6 +134,18 @@ class CryptoIssuer
      */
     public function issue(Invoice $invoice, string $asset): ?CryptoPayment
     {
+        if ($invoice->service && \App\Services\Cloud\RobotGpuSales::handles($invoice->service)) {
+            // Serialize a new payment intent with the dedicated expiry claim.
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($invoice, $asset) {
+                $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
+                return $locked && $locked->isPayable() ? $this->issueForInvoice($locked, $asset) : null;
+            }, 3);
+        }
+        return $this->issueForInvoice($invoice, $asset);
+    }
+
+    private function issueForInvoice(Invoice $invoice, string $asset): ?CryptoPayment
+    {
         $spec = self::ASSETS[$asset] ?? null;
         if ($spec === null) {
             return null;

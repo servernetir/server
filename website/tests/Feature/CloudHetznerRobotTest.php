@@ -9,6 +9,7 @@ use App\Services\Cloud\CloudCatalogSync;
 use App\Services\Cloud\HetznerRobotClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\SeedsCatalogPricing;
 use Tests\TestCase;
 
 /**
@@ -22,13 +23,13 @@ use Tests\TestCase;
  */
 class CloudHetznerRobotTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalogPricing;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        Setting::put('pricing_rate_override', '100000');   // ۱€ = ۱۰۰٬۰۰۰ تومان
+        $this->seedCatalogPricing(100000); // verified, deterministic FX fixture
         Setting::put('cloud_margin_pct', '10');
         Setting::put('pricing_fx_fee_pct_hetzner', '8');
         Setting::putSecret('hetzner_robot_user', '#ws+test');
