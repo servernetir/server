@@ -296,7 +296,7 @@ class GrowthArticleLocaleRenderTest extends TestCase
         foreach (self::DIRECTIONS as $locale => $dir) {
             $review = in_array($locale, self::REVIEW, true);
             $prefix = $review ? self::FIXTURE_PREFIX.'/'.$locale : ($locale === 'fa' ? '' : '/'.$locale);
-            foreach (['a', 'aaaa', 'mx'] as $record) {
+            foreach (['a', 'aaaa', 'mx', 'ns', 'txt', 'cname'] as $record) {
                 $path = $prefix.'/lookup/'.$record;
                 $source = config('lookup.types.'.$record);
                 $copy = $review ? config('lookup-record-copy.'.$record.'.'.$locale) : $source[$locale];
@@ -304,22 +304,40 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 $response = $this->get($path)->assertOk()->assertViewIs('pages.lookup');
                 $dom = $this->xpath($response->getContent());
                 $this->assertDirection($dom, $locale, $dir, $path);
+                self::assertStringStartsWith($copy['meta_t'].' — ', $dom->evaluate('string(//title)'), $path.'/title');
                 self::assertSame($copy['h1a'].' '.$copy['h1b'], $dom->evaluate('normalize-space(//h1)'), $path.'/heading');
                 self::assertSame($copy['meta_d'], $dom->evaluate('string(//meta[@name="description"]/@content)'), $path.'/description');
-                self::assertSame('example.com', $dom->evaluate('string(//*[@id="lk-input"]/@placeholder)'), $path.'/example');
+                self::assertSame($copy['lead'], $dom->evaluate('string(//section[contains(@class,"hero-sub")]//p[contains(@class,"lead")])'), $path.'/lead');
+                self::assertSame($source[$review ? 'en' : $locale]['placeholder'],
+                    $dom->evaluate('string(//*[@id="lk-input"]/@placeholder)'), $path.'/example');
                 self::assertSame('ltr', $dom->evaluate('string(//*[@id="lk-input"]/@dir)'), $path.'/technical input direction');
                 self::assertSame($record, $dom->evaluate('string(//*[@id="lk-form"]/@data-type)'), $path.'/unchanged type');
+                self::assertSame('dns', $dom->evaluate('string(//*[@id="lk-form"]/@data-kind)'), $path.'/unchanged form kind');
                 $response->assertSeeText($copy['intro']);
+                self::assertSame((float) count($copy['faq']),
+                    $dom->evaluate('count(//details[contains(@class,"lk-faq-item")])'), $path.'/FAQ length');
+                $schema = [];
+                foreach ($dom->query('//script[@type="application/ld+json"]') as $script) {
+                    $entry = json_decode($script->textContent, true, 512, JSON_THROW_ON_ERROR);
+                    if (is_string($entry['@type'] ?? null)) {
+                        $schema[$entry['@type']] = $entry;
+                    }
+                }
+                self::assertSame($copy['meta_t'], $schema['WebApplication']['name'] ?? null, $path.'/structured title');
+                $schemaFaq = $schema['FAQPage']['mainEntity'] ?? [];
+                self::assertCount(count($copy['faq']), $schemaFaq, $path.'/structured FAQ length');
                 foreach ($copy['faq'] as $i => $faq) {
                     $item = '(//details[contains(@class,"lk-faq-item")])['.($i + 1).']';
                     self::assertSame($faq['q'], $dom->evaluate('string('.$item.'/summary)'), $path.'/FAQ question');
                     self::assertSame($faq['a'], $dom->evaluate('string('.$item.'/p)'), $path.'/FAQ answer');
+                    self::assertSame($faq['q'], $schemaFaq[$i]['name'] ?? null, $path.'/structured question');
+                    self::assertSame($faq['a'], $schemaFaq[$i]['acceptedAnswer']['text'] ?? null, $path.'/structured answer');
                 }
             }
             // Labels for all records do not imply that their page bodies are ready.
             if ($review) {
-                $fallback = config('lookup.types.ns.en');
-                $html = $this->get($prefix.'/lookup/ns')->assertOk()->getContent();
+                $fallback = config('lookup.types.soa.en');
+                $html = $this->get($prefix.'/lookup/soa')->assertOk()->getContent();
                 self::assertSame($fallback['h1a'].' '.$fallback['h1b'],
                     $this->xpath($html)->evaluate('normalize-space(//h1)'), $locale.'/unstaged legacy fallback');
             }

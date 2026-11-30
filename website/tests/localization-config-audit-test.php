@@ -194,10 +194,14 @@ foreach ($navigation as $map => $entries) {
 echo "Native lookup navigation fields: {$labelCount}; tool rules and input metadata unchanged.\n";
 
 $recordCopy = require dirname(__DIR__).'/config/lookup-record-copy.php';
-$assert(array_keys($recordCopy) === ['a', 'aaaa', 'mx'], 'Reviewed record copy scope changed');
+$assert(array_keys($recordCopy) === ['a', 'aaaa', 'mx', 'ns', 'txt', 'cname'], 'Reviewed record copy scope changed');
 $recordTextCount = 0;
-$recordTokens = static function (string $text): array {
-    preg_match_all('~https?://[^\s]+|(?<![A-Za-z0-9_])(?:IPv4|IPv6|AAAA|MX|DNS|TTL|SPF/DKIM|Mail Exchange|ServerNet|Google)(?![A-Za-z0-9_])|(?:[0-9]+\.){3}[0-9]+|[0-9]+|:[a-z_][a-z_0-9]*~u', $text, $matches);
+$recordTokens = static function (string $text, bool $extended): array {
+    $terms = 'IPv4|IPv6|AAAA|MX|DNS|TTL|SPF/DKIM|Mail Exchange|ServerNet|Google';
+    if ($extended) {
+        $terms .= '|www\.example\.com|example\.com|www|NS|TXT|CNAME|ALIAS|IP|CDN|SPF|DKIM|DMARC|Microsoft';
+    }
+    preg_match_all('~https?://[^\s]+|(?<![A-Za-z0-9_])(?:'.$terms.')(?![A-Za-z0-9_])|(?:[0-9]+\.){3}[0-9]+|[0-9]+|:[a-z_][a-z_0-9]*~u', $text, $matches);
     $tokens = array_values(array_unique($matches[0]));
     sort($tokens, SORT_STRING);
 
@@ -209,18 +213,27 @@ foreach ($recordCopy as $record => $versions) {
     $reference = $tool['en'];
     unset($reference['t'], $reference['placeholder']);
     $sourceFields = flattenDictionary($reference);
+    $extended = in_array($record, ['ns', 'txt', 'cname'], true);
+    foreach (['fa', 'en', 'tr'] as $baseLocale) {
+        $assert($tool[$baseLocale]['placeholder'] === ($record === 'cname' ? 'www.example.com' : 'example.com'),
+            "Lookup $record/$baseLocale preserved input example");
+    }
     foreach ($versions as $locale => $copy) {
         $assert(array_keys($copy) === array_keys($reference), "Lookup $record/$locale detail shape");
         $assert(count($copy['faq']) === count($reference['faq']), "Lookup $record/$locale FAQ length");
         $targetFields = flattenDictionary($copy);
         $assert(array_keys($targetFields) === array_keys($sourceFields), "Lookup $record/$locale field inventory");
-        $assert($tool['en']['placeholder'] === 'example.com', "Lookup $record preserved input example");
         $assert(isset($navigation['labels'][$record][$locale]), "Lookup $record/$locale missing shared navigation title");
         foreach ($targetFields as $field => $value) {
             $assert(is_string($value) && trim($value) !== '' && strip_tags($value) === $value && $value !== $sourceFields[$field],
                 "Lookup $record/$locale/$field requires genuine plain-text copy");
-            $assert($recordTokens($value) === $recordTokens($sourceFields[$field]),
+            $assert($recordTokens($value, $extended) === $recordTokens($sourceFields[$field], $extended),
                 "Lookup $record/$locale/$field technical literal, numeric value or URL drifted");
+            // In these answers A denotes a record type, not the English article.
+            if ($record === 'cname' && in_array($field, ['faq.1.q', 'faq.1.a', 'faq.2.a'], true)) {
+                $assert(preg_match('/(?<![A-Za-z0-9_])A(?![A-Za-z0-9_])/u', $value) === 1,
+                    "Lookup $record/$locale/$field missing the A record type");
+            }
             $recordTextCount++;
         }
     }
