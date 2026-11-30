@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\LookupController;
 use App\Models\Post;
 use DOMDocument;
 use DOMXPath;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-/** Render the real blog against reviewed public copy, never the production CMS. */
+/** Render real public templates in fixture locales without production data. */
 class GrowthArticleLocaleRenderTest extends TestCase
 {
     use RefreshDatabase;
@@ -58,6 +59,8 @@ class GrowthArticleLocaleRenderTest extends TestCase
                     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
                     Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog');
                     Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
+                    Route::get('/dns-lookup', [LookupController::class, 'hub'])->name('hub.dns')->defaults('hub', 'dns');
+                    Route::get('/network-scan', [LookupController::class, 'hub'])->name('hub.network')->defaults('hub', 'network');
                 });
         }
     }
@@ -196,6 +199,39 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 self::assertSame($section[$locale]['d'], $dom->evaluate('string('.$card.'//p)'), $locale.'/'.$key.'/description');
             }
         }
+    }
+
+    public function test_lookup_hubs_render_their_native_copy_and_faq_in_the_shared_template(): void
+    {
+        $this->withoutExceptionHandling();
+        $paths = ['dns' => 'dns-lookup', 'network' => 'network-scan'];
+        foreach (self::DIRECTIONS as $locale => $dir) {
+            $prefix = in_array($locale, self::REVIEW, true)
+                ? self::FIXTURE_PREFIX.'/'.$locale
+                : ($locale === 'fa' ? '' : '/'.$locale);
+            foreach ($paths as $hub => $slug) {
+                $path = $prefix.'/'.$slug;
+                $copy = config('toolhub.'.$hub.'.'.$locale);
+                self::assertIsArray($copy, $path.'/direct locale map');
+                $response = $this->get($path)->assertOk()->assertViewIs('pages.toolhub');
+                $dom = $this->xpath($response->getContent());
+                $this->assertDirection($dom, $locale, $dir, $path);
+                self::assertSame($copy['h1a'].' '.$copy['h1b'], $dom->evaluate('normalize-space(//h1)'), $path.'/heading');
+                self::assertSame($copy['meta_d'], $dom->evaluate('string(//meta[@name="description"]/@content)'), $path.'/description');
+                self::assertSame('example.com', $dom->evaluate('string(//input[@id="hub-input"]/@placeholder)'), $path.'/example');
+                self::assertSame('ltr', $dom->evaluate('string(//input[@id="hub-input"]/@dir)'), $path.'/technical input direction');
+                foreach ($copy['faq'] as $i => $faq) {
+                    $item = '(//details[contains(@class,"lk-faq-item")])['.($i + 1).']';
+                    self::assertSame($faq['q'], $dom->evaluate('string('.$item.'/summary)'), $path.'/FAQ question');
+                    self::assertSame($faq['a'], $dom->evaluate('string('.$item.'/p)'), $path.'/FAQ answer');
+                }
+                $other = $hub === 'dns' ? 'network' : 'dns';
+                $response->assertSeeText(config('toolhub.'.$other.'.'.$locale.'.t'));
+                $tabCount = $hub === 'network' ? count(config('toolhub.network.checks')) : 0;
+                self::assertSame((float) $tabCount, $dom->evaluate('count(//*[@id="hub-tabs"]/button)'), $path.'/existing tab controls');
+            }
+        }
+        Http::assertNothingSent();
     }
 
     public function test_review_routes_do_not_open_the_four_new_public_blog_prefixes(): void
