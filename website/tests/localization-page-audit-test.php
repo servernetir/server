@@ -224,4 +224,40 @@ foreach (['fr', 'ar'] as $locale) {
     }
 }
 
+// Public article overlays are reviewed against a pinned native source. The
+// current three-locale publisher must not be used to apply these overlays.
+$growthRoot = dirname(__DIR__).'/resources/content/';
+$guide = 'comfyui-hourly-gpu-guide';
+$basePath = $growthRoot.'growth/'.$guide.'.json';
+$baseArticle = json_decode(file_get_contents($basePath), true, flags: JSON_THROW_ON_ERROR);
+$overlay = json_decode(file_get_contents($growthRoot.'growth-locales/'.$guide.'.json'), true, flags: JSON_THROW_ON_ERROR);
+pageAuditExpect(array_keys($baseArticle['translations']) === ['fa', 'en', 'tr'], 'Leave existing publication source schema intact');
+pageAuditExpect($overlay['schema'] === 1 && $overlay['slug'] === $baseArticle['slug']
+    && $overlay['source_sha256'] === hash_file('sha256', $basePath), 'Review article overlay again after source drift');
+pageAuditExpect(array_keys($overlay['translations']) === TARGET_LOCALES, 'Provide all four new native article locales');
+$baseCopy = $baseArticle['translations']['en'];
+$articleShape = static function (string $html): array {
+    preg_match_all('~</?[a-z][a-z0-9]*(?:\\s[^<>]*)?>~i', $html, $tags);
+    preg_match_all('~<pre\\b[^>]*>.*?</pre>~is', $html, $examples);
+    preg_match_all('~href="([^"]+)"~', $html, $links);
+    preg_match_all('/[0-9]+/', strip_tags($html), $numbers);
+    return [$tags[0], $examples[0], $links[1], $numbers[0]];
+};
+[$sourceTags, $sourceExamples, $sourceLinks, $sourceNumbers] = $articleShape($baseCopy['content']);
+pageAuditExpect(count($sourceExamples) === 1 && str_starts_with($sourceExamples[0], '<pre dir="ltr"><code>'),
+    'The example must remain copyable and directionally isolated');
+foreach ($overlay['translations'] as $locale => $copy) {
+    pageAuditExpect(array_keys($copy) === array_keys($baseCopy) && $copy['tags'] === $baseCopy['tags'], "$locale article has matching fields and technology tags");
+    foreach (['title', 'excerpt', 'content'] as $field) {
+        pageAuditExpect(trim($copy[$field]) !== '' && $copy[$field] !== $baseCopy[$field], "$locale article.$field is native, never a fallback");
+    }
+    [$tags, $examples, $links, $numbers] = $articleShape($copy['content']);
+    $localize = static fn (string $text): string => str_replace('"/en/', '"/'.$locale.'/', $text);
+    pageAuditExpect($tags === array_map($localize, $sourceTags)
+        && $links === array_map(static fn (string $url): string => preg_replace('~^/en/~', '/'.$locale.'/', $url), $sourceLinks),
+        "$locale article must retain equivalent markup and local destinations");
+    pageAuditExpect($examples === $sourceExamples && $numbers === $sourceNumbers, "$locale article preserves exact code and numeric literals");
+    pageAuditExpect(preg_match('/[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}]/u', $copy['content']) === 0, "$locale article must not inject direction overrides");
+}
+
 echo "Static frontend localization inventory checks passed; no rendering or publishing performed.\n";
