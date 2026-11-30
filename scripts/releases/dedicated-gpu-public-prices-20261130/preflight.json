@@ -1,0 +1,41 @@
+{
+  "schema": "servernet-dedicated-gpu-read-only-preflight/v1",
+  "release": "dedicated-gpu-public-prices-20261130",
+  "git_source_commit": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3",
+  "diff_base_commit": "7fe76269416678e6aa5c64209cf7b8ac4179e51f",
+  "deployment_authorized": false,
+  "status": "reconciled_exact_read_only",
+  "exact_destination_hashes": 21,
+  "blocking_caches": [],
+  "catalog": {
+    "rows": 9,
+    "admin_closed": 9,
+    "sellable": 0,
+    "attached_services": 0,
+    "network_terms": true,
+    "eur_toman": 333320,
+    "overhead_pct": 18,
+    "markup_pct": 5,
+    "pricing_current": true,
+    "tax_pct": 10,
+    "verified_sku_count": 6
+  },
+  "cloudplan_historical_overlay": {
+    "commit": "39d4c83b362c02995e89c863f6968240932cb264",
+    "path": "scripts/n8n-catalog-seo-release/production-overlay.patch",
+    "sha256": "a87983134c36e77de94d076647d93e39c8cb2e6150b1470a0a7a907398156426",
+    "before_verified_against_live": true,
+    "adapted_anchors": [
+      2,
+      3
+    ]
+  },
+  "cloudplan_before": "a97ce5f23a7c38330260c2bf7d506b03cbef9431b0632c4520adaea4ecc6019b",
+  "cloudplan_candidate": "cffab67a1e069d876a6a9998450a688283580f8bff30b90d89efa3d1273b7f75",
+  "overlay_counts": {
+    "website/app/Models/CloudPlan.php": 8,
+    "website/app/Http/Controllers/GpuController.php": 1,
+    "website/resources/views/pages/gpu.blade.php": 2,
+    "website/routes/console.php": 1
+  }
+}
