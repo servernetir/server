@@ -11,7 +11,8 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
                     validate_browser_push_profile, validate_integration_profile, validate_localization_profile,
                     validate_brain_audit_profile, validate_metadata,
                     SEO_DISCOVERY_RELEASE, validate_seo_discovery_profile,
-                    GPU_PUBLIC_PRICES_RELEASE, validate_gpu_public_prices_profile)
+                    GPU_PUBLIC_PRICES_RELEASE, validate_gpu_public_prices_profile,
+                    GPU_STORAGE_FAQ_RELEASE, validate_gpu_storage_faq_profile)
 
 
 def git(repo, *args):
@@ -59,6 +60,8 @@ def assemble(repo, output, enrolled):
         validate_seo_discovery_profile(enrolled)
     elif release == GPU_PUBLIC_PRICES_RELEASE:
         validate_gpu_public_prices_profile(enrolled)
+    elif release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
     read_blob = integration_blob if release in REGULAR_SOURCE_RELEASES else blob
     for key in ('manifest_commit', 'git_source_commit'):
         git(repo, 'merge-base', '--is-ancestor', enrolled[key], 'refs/remotes/origin/develop')
