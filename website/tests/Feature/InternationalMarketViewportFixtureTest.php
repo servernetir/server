@@ -23,7 +23,7 @@ class InternationalMarketViewportFixtureTest extends TestCase
 
         $paths = [
             'home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly',
-            'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai',
+            'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai', 'crypto' => '/crypto-hosting',
         ];
         foreach (['ru', 'az'] as $locale) {
             foreach ($paths as $page => $suffix) {

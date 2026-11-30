@@ -34,6 +34,7 @@ final class InternationalMarket
         'n8n' => ['path' => '/cloud/n8n', 'catalog' => 'en.cloud.location', 'params' => ['location' => 'n8n']],
         'gpu' => ['path' => '/gpu', 'catalog' => 'en.gpu', 'params' => []],
         'ai' => ['path' => '/ai', 'catalog' => 'en.ai.home', 'params' => []],
+        'crypto' => ['path' => '/crypto-hosting', 'catalog' => 'en.crypto-hosting', 'params' => []],
     ];
 
     /** @return list<string> */
@@ -168,7 +169,15 @@ final class InternationalMarket
         // advertise English fallback content as a translated public page.
         $content = Lang::get('international-market', [], $locale, fallback: false);
 
-        return is_array($content) && is_array($content['pages'] ?? null)
-            && array_keys($content['pages']) === array_keys(self::PAGES) ? $content : null;
+        if (! is_array($content) || ! is_array($content['pages'] ?? null)) {
+            return null;
+        }
+
+        $crypto = Lang::get('market-crypto-hosting', [], $locale, fallback: false);
+        if (is_array($crypto)) {
+            $content['pages']['crypto'] = $crypto;
+        }
+
+        return array_keys($content['pages']) === array_keys(self::PAGES) ? $content : null;
     }
 }

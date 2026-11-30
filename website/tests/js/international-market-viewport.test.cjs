@@ -9,7 +9,7 @@ const publicRoot = path.resolve(__dirname, '../../public');
 const locales = ['ru', 'az'];
 const pages = {
   home: '', vps: '/cloud', hourly: '/vps/hourly', n8n: '/cloud/n8n',
-  gpu: '/gpu', ai: '/ai',
+  gpu: '/gpu', ai: '/ai', crypto: '/crypto-hosting',
 };
 const sizes = [[320, 568], [390, 844], [1366, 768]];
 const themes = ['dark', 'light'];
@@ -94,7 +94,7 @@ test('actual shared-shell RU/AZ Blade pages fit mobile and desktop', {timeout: 1
         assert.ok(sheets.some(sheet => sheet.loaded && sheet.path === '/assets/css/international-market-shared.css'),
           `${label}: the versioned market stylesheet renders`);
         assert.equal(await page.locator('.market-site-language-switcher a').count(), 5, label);
-        assert.equal(await page.locator('.market-site-nav a').count(), 6, label);
+        assert.equal(await page.locator('.market-site-nav a').count(), Object.keys(pages).length, label);
         assert.equal(await page.locator('.market-site-footer a').count(), 5, label);
         assert.equal(await page.locator('.market-site-nav a[aria-current="page"]').getAttribute('href'), `${origin}${label}`);
         assert.equal(await page.locator('.market-cta').getAttribute('href'), `${origin}/en${suffix}`);
@@ -134,8 +134,8 @@ test('actual shared-shell RU/AZ Blade pages fit mobile and desktop', {timeout: 1
         navigationChecks++;
       }
     }
-    assert.equal(viewportChecks, 72);
-    assert.equal(navigationChecks, 12);
+    assert.equal(viewportChecks, routes.size * sizes.length * themes.length);
+    assert.equal(navigationChecks, routes.size);
     assert.deepEqual(errors, []);
     t.diagnostic(`${routes.size} rendered pages, ${viewportChecks} viewport/theme checks, ${navigationChecks} reciprocal switch navigations`);
   } finally {
