@@ -235,13 +235,28 @@ $articleShape = static function (string $html): array {
     return [$tags[0], $examples[0], $links[1], $numbers[0]];
 };
 
-foreach ([
+$examinedGrowthArticles = [
     'comfyui-hourly-gpu-guide' => 1,
+    'cpanel-vs-directadmin' => 0,
+    'git-basics-for-deployment' => 1,
     'jupyter-hourly-gpu-guide' => 1,
     'n8n-backup-migration-guide' => 2,
-    'cpanel-vs-directadmin' => 0,
+    'object-storage-vs-block-storage' => 1,
+    'php-version-upgrade-guide' => 2,
     'python-hosting-django-flask-deployment' => 5,
-] as $guide => $exampleCount) {
+];
+$articleSlugs = static fn (string $folder): array => array_map(
+    static fn (string $path): string => basename($path, '.json'),
+    glob($growthRoot.$folder.'/*.json')
+);
+foreach (['growth', 'growth-locales'] as $folder) {
+    pageAuditExpect($articleSlugs($folder) === array_keys($examinedGrowthArticles),
+        "$folder must cover exactly the reviewed source articles");
+}
+// Three original English sources use an unadorned <pre>. Add only the code
+// direction attribute in those overlays, not in the installed base content.
+$plainCodeSource = ['git-basics-for-deployment', 'object-storage-vs-block-storage', 'php-version-upgrade-guide'];
+foreach ($examinedGrowthArticles as $guide => $exampleCount) {
     $basePath = $growthRoot.'growth/'.$guide.'.json';
     $baseArticle = json_decode(file_get_contents($basePath), true, flags: JSON_THROW_ON_ERROR);
     $overlay = json_decode(file_get_contents($growthRoot.'growth-locales/'.$guide.'.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -252,13 +267,25 @@ foreach ([
     $baseCopy = $baseArticle['translations']['en'];
     [$sourceTags, $sourceExamples, $sourceLinks, $sourceNumbers] = $articleShape($baseCopy['content']);
     pageAuditExpect(count($sourceExamples) === $exampleCount, "$guide retains its reviewed example count");
+    $usesPlainCode = in_array($guide, $plainCodeSource, true);
     foreach ($sourceExamples as $example) {
-        pageAuditExpect(str_starts_with($example, '<pre dir="ltr"><code>'), "$guide examples must remain copyable and directionally isolated");
+        pageAuditExpect(str_starts_with($example, $usesPlainCode ? '<pre><code>' : '<pre dir="ltr"><code>'),
+            "$guide source must keep its reviewed code block structure");
+    }
+    if ($usesPlainCode) {
+        $sourceTags = array_map(static fn (string $tag): string => $tag === '<pre>' ? '<pre dir="ltr">' : $tag, $sourceTags);
+        $sourceExamples = array_map(static fn (string $block): string => '<pre dir="ltr">'.substr($block, 5), $sourceExamples);
+        preg_match_all('~<code>([^<>]*)</code>~s', $baseCopy['content'], $sourceCode);
     }
     foreach ($overlay['translations'] as $locale => $copy) {
         pageAuditExpect(array_keys($copy) === array_keys($baseCopy) && $copy['tags'] === $baseCopy['tags'], "$locale article has matching fields and technology tags");
         foreach (['title', 'excerpt', 'content'] as $field) {
-            pageAuditExpect(trim($copy[$field]) !== '' && $copy[$field] !== $baseCopy[$field], "$locale article.$field is native, never a fallback");
+            pageAuditExpect(is_string($copy[$field]) && trim($copy[$field]) !== ''
+                && ! in_array($copy[$field], array_column($baseArticle['translations'], $field), true),
+                "$locale $guide.$field cannot be a copy of a base language");
+            $script = match ($locale) { 'ru' => '~\p{Cyrillic}~u', 'ar' => '~\p{Arabic}~u', default => null };
+            pageAuditExpect($script === null || preg_match($script, strip_tags($copy[$field])) === 1,
+                "$locale $guide.$field must contain native-script text");
         }
         [$tags, $examples, $links, $numbers] = $articleShape($copy['content']);
         $localize = static fn (string $text): string => str_replace('"/en/', '"/'.$locale.'/', $text);
@@ -267,6 +294,10 @@ foreach ([
             "$locale article must retain equivalent markup and local destinations");
         pageAuditExpect($examples === $sourceExamples && $numbers === $sourceNumbers, "$locale article preserves exact code and numeric literals");
         pageAuditExpect(preg_match('/[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}]/u', $copy['content']) === 0, "$locale article must not inject direction overrides");
+        if ($usesPlainCode) {
+            preg_match_all('~<code>([^<>]*)</code>~s', $copy['content'], $localCode);
+            pageAuditExpect($localCode[1] === $sourceCode[1], "$locale $guide must preserve inline commands/file names as well as copyable examples");
+        }
         if ($guide === 'cpanel-vs-directadmin') {
             foreach (['<table>', 'Cloud', 'Metal', 'Personal PLUS', 'Lite', 'Standard', 'Transfer Tool', 'DNS', 'SSL'] as $literal) {
                 pageAuditExpect(str_contains($copy['content'], $literal), "$locale panel comparison retains $literal");
@@ -277,6 +308,15 @@ foreach ([
             foreach (['app.py', 'wsgi.py', 'DEBUG=False', 'ALLOWED_HOSTS', 'SECRET_KEY', 'ModuleNotFoundError', '/healthz', 'HTTP 200'] as $literal) {
                 pageAuditExpect(str_contains($copy['content'], $literal), "$locale Python guide retains $literal");
             }
+        }
+        $requiredLiterals = match ($guide) {
+            'git-basics-for-deployment' => ['.gitignore', '.env', 'FETCH_HEAD', '.cpanel.yml', 'HMAC-SHA256', 'X-Hub-Signature-256', 'X-GitHub-Delivery', '200 OK'],
+            'object-storage-vs-block-storage' => ['<table>', 'ext4', 'XFS', 'IOPS', 'AccessControlListNotSupported', 'storage-test', 'S3_ENDPOINT', 'S3_REGION', 'TEST_BUCKET', 'HTTP 403'],
+            'php-version-upgrade-guide' => ['<table>', 'phpinfo()', 'composer.lock', 'check-platform-reqs', 'config.platform', 'MultiPHP Manager', 'PHP-FPM', 'HTTP 200'],
+            default => [],
+        };
+        foreach ($requiredLiterals as $literal) {
+            pageAuditExpect(str_contains($copy['content'], $literal), "$locale $guide retains $literal");
         }
     }
 }
