@@ -137,3 +137,34 @@ foreach ($docs['sections'] as $key => $row) {
     }
 }
 echo "Public blog category fields: {$categoryFields}; public documentation section fields: {$sectionFields}.\n";
+
+$hubs = require dirname(__/workspace/scratch/781b92cca6ae/servernet-batch54/__).'/config/toolhub.php';
+$nativeHubTexts = 0;
+$hubTokens = static function (string $text): array {
+    // ASCII boundaries also match protocol names joined to an Arabic conjunction.
+    preg_match_all('~https?://[^\s]+|(?<![A-Za-z0-9_])(?:DNS-over-HTTPS|DNSSEC|DNS|SSL|PTR|AAAA|A|MX|NS|TXT|CNAME|SOA|CAA|IP|SPF|SSH|HTTPS|HTTP|FTP|Google)(?![A-Za-z0-9_])|[0-9]+|:[a-z_][a-z_0-9]*~u', $text, $matches);
+    $tokens = array_values(array_unique($matches[0]));
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+foreach ($hubs as $key => $hub) {
+    $assert(count($hub['en']['faq']) === 3, "Lookup $key FAQ shape drifted");
+    foreach (TARGET_LOCALES as $locale) {
+        $fixtureLocale->locale = $locale;
+        $copy = $hub[$locale];
+        $assert($copy === lc($hub) && array_keys($copy) === array_keys($hub['en']), "Lookup $key/$locale shape or fallback");
+        $assert($copy['placeholder'] === 'example.com', "Lookup $key/$locale altered the example domain");
+        $source = flattenDictionary($hub['en']);
+        $target = flattenDictionary($copy);
+        $assert(array_keys($source) === array_keys($target), "Lookup $key/$locale field/FAQ structure changed");
+        unset($target['placeholder']);
+        foreach ($target as $field => $value) {
+            $assert(is_string($value) && trim($value) !== '' && $value !== $source[$field] && strip_tags($value) === $value,
+                "Lookup $key/$locale/$field requires genuine plain-text copy");
+            $assert($hubTokens($source[$field]) === $hubTokens($value), "Lookup $key/$locale/$field technical literal drifted");
+            $nativeHubTexts++;
+        }
+    }
+}
+echo "Native lookup hub text fields: {$nativeHubTexts}; no network checks submitted.\n";
