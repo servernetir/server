@@ -127,4 +127,40 @@ foreach (['fr', 'ar'] as $locale) {
     }
 }
 
+// Check native copies of the auth and server copy sent to users, including
+// email keys selected at runtime and messages returned by the power service.
+$authPrefixes = '/^(?:auth|email|cx)_/';
+$authSurface = static fn (array $values): array => array_filter(
+    $values, static fn (string $key): bool => preg_match($authPrefixes, $key) === 1, ARRAY_FILTER_USE_KEY
+);
+$authEnglish = $authSurface(loadDictionary($path.'en/ui.php'));
+$authShared = array_intersect_key(
+    $authEnglish, $authSurface(loadDictionary($path.'fa/ui.php')), $authSurface(loadDictionary($path.'tr/ui.php'))
+);
+$powerSource = file_get_contents(dirname(__DIR__).'/app/Services/Cloud/CloudPower.php');
+$otpView = file_get_contents(dirname(__DIR__).'/resources/views/emails/otp.blade.php');
+preg_match_all("/'ui\.(?<key>cx_power_[a-z_]+)'/", $powerSource, $powerKeys);
+preg_match_all("/'ui\.(?<key>email_otp_[a-z_]+)'/", $otpView, $otpKeys);
+$runtimeKeys = array_unique(array_merge($powerKeys['key'], $otpKeys['key']));
+pageAuditExpect(count($runtimeKeys) >= 8, 'Inventory the server power and OTP view language keys');
+foreach (['fr', 'ar'] as $locale) {
+    $local = $authSurface(loadDictionary($path.$locale.'/ui.php'));
+    pageAuditExpect(compareDictionaries($authShared, array_intersect_key($local, $authShared)) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/ui must cover the shared auth, email and server-operation families without fallback");
+    foreach ($runtimeKeys as $key) {
+        pageAuditExpect(isset($local[$key]) && $local[$key] !== '' && $local[$key] !== ($authEnglish[$key] ?? null),
+            "$locale/ui.$key must be native runtime text");
+    }
+    foreach ([
+        'cx_action_fail' => [':msg'], 'cx_e_hourly_credit' => [':min', ':bal'],
+        'auth_test_mode' => ['<b>', '</b>'], 'auth_lockout' => ['<b>', '</b>'],
+        'email_otp_subject' => ['ServerNet'], 'email_otp_del_subject' => ['ServerNet'],
+        'email_otp_intro' => ['ServerNet'], 'email_announce_subject' => ['ServerNet'],
+    ] as $key => $tokens) {
+        foreach ($tokens as $token) {
+            pageAuditExpect(str_contains($local[$key], $token), "$locale/ui.$key must retain $token");
+        }
+    }
+}
+
 echo "Static frontend localization inventory checks passed; no rendering or publishing performed.\n";
