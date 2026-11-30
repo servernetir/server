@@ -45,11 +45,23 @@ return [
             '/payment/', '/sb/',
             '/bale/webhook/', '/cloud-phone/webhook/',
             '/healthz', '/up',
+            // Prepare the public-language expansion without changing route
+            // eligibility or the independent search/training permissions.
+            '/en/admin', '/tr/admin',
+            '/ru/api/', '/az/api/', '/fr/api/', '/ar/api/',
+            '/ru/go/', '/az/go/', '/fr/go/', '/ar/go/',
+            '/ru/account', '/az/account', '/fr/account', '/ar/account',
+            '/ru/login', '/az/login', '/fr/login', '/ar/login',
+            '/ru/register', '/az/register', '/fr/register', '/ar/register',
+            '/ru/admin', '/az/admin', '/fr/admin', '/ar/admin',
+            '/ru/system/', '/az/system/', '/fr/system/', '/ar/system/',
+            '/ru/payment/', '/az/payment/', '/fr/payment/', '/ar/payment/',
         ],
         // Existing public-webroot rules: keep duplicate filter and legacy
         // attachment URLs out of crawl queues, without changing page access.
         'crawl_exclusions' => [
             '/*?attachment_id=', '/parts/*?', '/en/parts/*?', '/tr/parts/*?',
+            '/ru/parts/*?', '/az/parts/*?', '/fr/parts/*?', '/ar/parts/*?',
             '/*?tag=', '/*&tag=', '/*?q=', '/*&q=',
         ],
         'sitemap' => 'https://servernet.cloud/sitemap.xml',
