@@ -239,6 +239,8 @@ foreach ([
     'comfyui-hourly-gpu-guide' => 1,
     'jupyter-hourly-gpu-guide' => 1,
     'n8n-backup-migration-guide' => 2,
+    'cpanel-vs-directadmin' => 0,
+    'python-hosting-django-flask-deployment' => 5,
 ] as $guide => $exampleCount) {
     $basePath = $growthRoot.'growth/'.$guide.'.json';
     $baseArticle = json_decode(file_get_contents($basePath), true, flags: JSON_THROW_ON_ERROR);
@@ -265,6 +267,17 @@ foreach ([
             "$locale article must retain equivalent markup and local destinations");
         pageAuditExpect($examples === $sourceExamples && $numbers === $sourceNumbers, "$locale article preserves exact code and numeric literals");
         pageAuditExpect(preg_match('/[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}]/u', $copy['content']) === 0, "$locale article must not inject direction overrides");
+        if ($guide === 'cpanel-vs-directadmin') {
+            foreach (['<table>', 'Cloud', 'Metal', 'Personal PLUS', 'Lite', 'Standard', 'Transfer Tool', 'DNS', 'SSL'] as $literal) {
+                pageAuditExpect(str_contains($copy['content'], $literal), "$locale panel comparison retains $literal");
+            }
+        }
+        if ($guide === 'python-hosting-django-flask-deployment') {
+            pageAuditExpect(str_contains($copy['title'], '500'), "$locale Python guide retains the error code in its title");
+            foreach (['app.py', 'wsgi.py', 'DEBUG=False', 'ALLOWED_HOSTS', 'SECRET_KEY', 'ModuleNotFoundError', '/healthz', 'HTTP 200'] as $literal) {
+                pageAuditExpect(str_contains($copy['content'], $literal), "$locale Python guide retains $literal");
+            }
+        }
     }
 }
 
