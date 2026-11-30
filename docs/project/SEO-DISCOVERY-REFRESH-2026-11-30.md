@@ -26,3 +26,20 @@ production manifest is not yet enrolled: it requires the actual overlay
 candidate digest, the independent fixed-scope review and a fresh signed
 operation. No production source installation has been performed by this
 preflight change.
+
+### Reconciled eight-destination release
+
+The original production preview stopped without writing source because its
+last SiteController anchor included an independently maintained sitemap
+method. The corrected metadata uses llms()'s own response boundary and
+preserves the live sitemap. Both production overlays were proven uniquely
+reversible in memory, and all eight live preimage hashes were observed again.
+The immutable manifest and separate fixed owner profile now pin those
+observed values; neither the historical preview nor the approved source
+snapshot is rewritten. The three additional transaction destinations are
+permitted only in that exact independently signed eight-row release.
+Details, history and production handoff are in the
+[enrolled SEO packet](../../scripts/releases/seo-discovery-source-20261130/README.md).
+This is a source-only enrollment; preparation, separate per-attempt
+authorization, actual installation, activation and live acceptance are
+outstanding.

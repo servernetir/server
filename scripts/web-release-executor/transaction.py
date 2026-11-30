@@ -17,6 +17,8 @@ import re
 import secrets
 import stat
 
+from seo_discovery_release_scope import SEO_DISCOVERY_RELEASE, expected_rows as seo_discovery_rows
+
 
 class ReleaseError(RuntimeError):
     """A bounded status for the release operator, not raw filesystem output."""
@@ -153,12 +155,20 @@ def shared_locks(home: Path):
         yield
 
 
-def _scope(rows):
+def validate_transaction_scope(rows, *, release=None):
+    """Validate the same exact transaction scope at prepare, install and rollback."""
     if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
         raise ReleaseError('invalid_transaction_scope')
+    if release is not None and not isinstance(release, str):
+        raise ReleaseError('invalid_transaction_scope')
+    seo_exact = release == SEO_DISCOVERY_RELEASE
+    if seo_exact and rows != seo_discovery_rows():
+        raise ReleaseError('invalid_seo_discovery_transaction_scope')
     scope = []
     seen = set()
     for row in rows:
+        if not isinstance(row, dict):
+            raise ReleaseError('invalid_transaction_scope')
         try:
             destination, before, after = (row[key] for key in ('destination', 'before', 'after'))
         except (KeyError, TypeError) as exc:
@@ -168,7 +178,14 @@ def _scope(rows):
                     'servernet_app/lang/', 'servernet_app/resources/views/', 'servernet_app/routes/'))
                   and (destination.endswith('.php') or (parts[1] == 'lang' and destination.endswith('.json'))))
         is_asset = destination.startswith('public_html/assets/') and destination.endswith(('.css', '.js'))
-        if (not (is_app or is_asset) or any(p.startswith('.') for p in parts)
+        # Only the complete eight-row, independently enrolled release admits
+        # these three exact replacements; no generic prefix or extension.
+        is_seo_exception = seo_exact and destination in (
+            'servernet_app/resources/content/tools-seo.php',
+            'servernet_app/public/robots.txt',
+            'public_html/robots.txt',
+        )
+        if (not (is_app or is_asset or is_seo_exception) or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
                 or not isinstance(after, str) or not HASH.fullmatch(after) or before == after):
@@ -377,9 +394,10 @@ def _restore(home_fd, state_fd, rows, journal):
     return {'status': 'rolled_back_pending_activation_and_http', 'files': len(rows)}
 
 
-def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], *, on_installed=None):
+def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], *,
+            release=None, on_installed=None):
     """Install only attributable writes; restore them under the caller's lock on failure."""
-    scope = _scope(rows)
+    scope = validate_transaction_scope(rows, release=release)
     if (len(candidates) != len(scope) or any(not isinstance(data, bytes) or len(data) > LIMIT
             or _digest(data) != row['after'] for row, data in zip(scope, candidates))):
         raise ReleaseError('release_candidate_bytes_mismatch')
@@ -438,9 +456,9 @@ def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], 
         raise ReleaseError('release_filesystem_unavailable') from exc
 
 
-def rollback(home: Path, state: Path, rows: list[dict]):
+def rollback(home: Path, state: Path, rows: list[dict], *, release=None):
     """Explicit recovery or rollback; never replay installation or overwrite drift."""
-    scope = _scope(rows)
+    scope = validate_transaction_scope(rows, release=release)
     try:
         with _root(home) as home_fd, _state(home, state) as state_fd:
             raw, journal_stat = _observe(state_fd, JOURNAL, JOURNAL_LIMIT)

@@ -8,6 +8,11 @@ import re
 from pathlib import Path
 
 from transaction import ReleaseError, read_relative
+from seo_discovery_release_scope import (
+    SEO_DISCOVERY_RELEASE, expected_profile as seo_discovery_profile,
+    expected_rows as seo_discovery_rows,
+)
+from seo_discovery_scope import SEO_DISCOVERY_OVERLAY_COUNTS
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
@@ -27,6 +32,7 @@ PROFILE_NAMES = {
     BROWSER_PUSH_SOURCE_A: 'browser-push-source-a-profile.json',
     BROWSER_PUSH_SOURCE_B: 'browser-push-source-b-profile.json',
     BRAIN_AUDIT_RELEASE: 'brain-audit-source-profile.json',
+    SEO_DISCOVERY_RELEASE: 'seo-discovery-source-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -127,7 +133,8 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS, BRAIN_AUDIT_RELEASE))
+REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -174,6 +181,8 @@ def profile(release=RELEASE):
         validate_browser_push_profile(enrolled)
     elif release == BRAIN_AUDIT_RELEASE:
         validate_brain_audit_profile(enrolled)
+    elif release == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
     return enrolled
 
 
@@ -271,9 +280,18 @@ def validate_brain_audit_profile(enrolled):
                 'unexpected_brain_audit_pin')
 
 
+def validate_seo_discovery_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == seo_discovery_profile(),
+            'unexpected_seo_discovery_profile')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
+        require(rows == seo_discovery_rows(), 'unexpected_seo_discovery_scope')
+        return
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
         require(len(rows) == len(INTEGRATION_PATHS), 'unexpected_integration_scope')
@@ -319,6 +337,8 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
@@ -342,6 +362,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_browser_push_overlays')
     if enrolled['release'] == BRAIN_AUDIT_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_brain_audit_overlays')
+    if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_seo_discovery_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -381,6 +404,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                         and entry['edits'] == [fixed] and type(entry['edits'][0]['count']) is int
                         and entry['source_sha256'] == pinned['sha256'],
                         'unexpected_brain_audit_overlay')
+            if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == SEO_DISCOVERY_OVERLAY_COUNTS[row['source']],
+                        'invalid_seo_discovery_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_seo_discovery_edit')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')
