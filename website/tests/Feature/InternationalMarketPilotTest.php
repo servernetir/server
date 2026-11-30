@@ -57,7 +57,7 @@ class InternationalMarketPilotTest extends TestCase
         ]);
         $ru = InternationalMarket::content('ru');
         $az = InternationalMarket::content('az');
-        $pagePaths = ['home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly', 'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai'];
+        $pagePaths = ['home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly', 'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai', 'crypto' => '/crypto-hosting'];
         $this->assertSame(array_keys($pagePaths), array_keys($ru['pages']));
         $this->assertSame(array_keys(Arr::dot($ru)), array_keys(Arr::dot($az)));
         foreach (array_keys($pagePaths) as $key) {
@@ -164,7 +164,11 @@ class InternationalMarketPilotTest extends TestCase
         foreach (array_keys(InternationalMarket::PAGES) as $page) {
             $url = InternationalMarket::url('ru', $page);
             $this->assertStringContainsString('<loc>'.$url.'</loc>', $sitemap);
-            $this->assertStringContainsString('<loc>'.$url.'</loc>', $page === 'home' ? $pages : ($page === 'ai' ? $this->get('/sitemaps/ai.xml')->assertOk()->getContent() : $products));
+            $this->assertStringContainsString('<loc>'.$url.'</loc>', match ($page) {
+                'home', 'crypto' => $pages,
+                'ai' => $this->get('/sitemaps/ai.xml')->assertOk()->getContent(),
+                default => $products,
+            });
             $this->assertStringNotContainsString('<loc>'.InternationalMarket::url('az', $page).'</loc>', $sitemap);
         }
         $this->assertSame('products', SiteController::sitemapSectionFor(url('/ru/cloud/n8n')));
