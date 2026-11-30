@@ -137,7 +137,8 @@ final class RobotGpuOrders
             if ($op === null) {
                 return $this->held('Order claim changed before purchase; no supplier order sent.');
             }
-            if ($service->fresh()?->isDead()) {
+            $current = $service->fresh();
+            if (! $current || ! $this->purchaseEligible($current, $plan)) {
                 $op->update(['state' => 'cancelled_without_resource']);
                 return $this->result('cancelled');
             }
@@ -214,6 +215,12 @@ final class RobotGpuOrders
         return preg_match('/\A[1-9][0-9]{0,17}\z/D', $id) === 1;
     }
 
+    private function correctDc(array $server, string $location): bool
+    {
+        $dc = (string) ($server['dc'] ?? '');
+        return $dc === $location || str_starts_with($dc, $location.'-');
+    }
+
     private function operationMatches(Service $service, CloudProviderOperation $op): bool
     {
         return $op->provider === 'hetzner-robot' && ($op->payload['account'] ?? null) === $this->driver->accountFingerprint()
@@ -279,7 +286,7 @@ final class RobotGpuOrders
         $server = $remote['server'];
         if (! $server || ($server['server_ip'] ?? null) !== $ip || ($server['status'] ?? null) !== 'ready'
             || ($server['cancelled'] ?? null) !== false
-            || ! str_starts_with((string) ($server['dc'] ?? ''), (string) $op->payload['request']['location'])) {
+            || ! $this->correctDc($server, (string) $op->payload['request']['location'])) {
             return $this->result('waiting', 'Ready server identity is not yet confirmed.', ['ref' => $orderRef]);
         }
         $payload = $op->payload;
@@ -352,7 +359,7 @@ final class RobotGpuOrders
             }
             $server = $remote['server'];
             if (! $server || ($server['server_ip'] ?? null) !== $op->payload['server_ip']
-                || ! str_starts_with((string) ($server['dc'] ?? ''), (string) $op->payload['request']['location'])) {
+                || ! $this->correctDc($server, (string) $op->payload['request']['location'])) {
                 return false;
             }
             if (! $cancel && ($server['cancelled'] ?? null) === false) {

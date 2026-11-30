@@ -89,7 +89,7 @@ final class RobotGpuSales
             $plan->id, $plan->provider_ref, $plan->provider_location,
             (int) $plan->vcpu, (int) $plan->ram_mb, (int) $plan->disk_gb,
             (string) $plan->gpu_model, (int) $plan->gpu_count, (int) $plan->gpu_vram_mb,
-            $imageRef,
+            $imageRef, data_get($plan->network_terms, 'description_fingerprint'),
         ], JSON_THROW_ON_ERROR), (string) config('app.key'));
     }
 
@@ -113,7 +113,8 @@ final class RobotGpuSales
 
     private function verifiedProfile(?Customer $customer): bool
     {
-        if (! $customer || blank(Setting::get(self::APPROVAL)) || $customer->status !== 'active') {
+        if (! $customer || blank(Setting::get(self::APPROVAL)) || $customer->status !== 'active'
+            || ! filter_var($customer->email, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
         $profile = $customer->defaultProfile();
@@ -137,14 +138,40 @@ final class RobotGpuSales
             && data_get($service->provision_meta, 'dedicated_gpu.eligibility_fingerprint') === $this->eligibilityFingerprint($profile);
     }
 
+    /** A completed customer's renewed and re-reviewed KYC may extend the same contract. */
+    public function eligibleForRenewal(Service $service): bool
+    {
+        $customer = $service->customer;
+        $profile = $customer?->defaultProfile();
+        return self::handles($service) && $this->verifiedProfile($customer)
+            && $profile !== null
+            && (int) data_get($service->provision_meta, 'dedicated_gpu.profile_id') === (int) $profile->id
+            && data_get($service->provision_meta, 'dedicated_gpu.country') === strtoupper((string) $profile->country);
+    }
+
+    /** Block starting new payment for an initial quote that can no longer be fulfilled. */
+    public function initialInvoiceClosed(\App\Models\Invoice $invoice, Service $service): bool
+    {
+        if (! self::handles($service) || (int) $invoice->id !== (int) data_get($service->provision_meta, 'dedicated_gpu.invoice_id')) {
+            return false;
+        }
+        $plan = CloudPlan::find($service->cloud_plan_id);
+        return $service->status !== 'pending' || ! $this->eligibleForDelivery($service)
+            || ! $plan || $plan->blockedReason() !== null
+            || (int) data_get($service->provision_meta, 'dedicated_gpu.monthly_irt') < (int) $plan->price_irt
+            || (int) data_get($service->provision_meta, 'dedicated_gpu.setup_irt') < $plan->setupIrt()
+            || (int) $invoice->subtotal - (int) $invoice->discount < (int) $plan->price_irt + $plan->setupIrt();
+    }
+
     public function eligibilityFingerprint(\App\Models\CustomerProfile $profile): string
     {
         return hash_hmac('sha256', json_encode([
             (int) $profile->id, (int) $profile->customer_id, $profile->status,
             $profile->verified_at?->toIso8601String(), $profile->expires_at?->toIso8601String(),
-            $profile->type, $profile->country, $profile->first_name, $profile->last_name,
+            $profile->type, $profile->country, $profile->first_name, $profile->last_name, $profile->birth_date?->toDateString(),
             $profile->company_name, $profile->registration_number, $profile->rep_first_name, $profile->rep_last_name,
-            $profile->address, $profile->city, $profile->postal_code, $profile->national_id_hash,
+            $profile->economic_code, $profile->rep_position, $profile->mobile, $profile->email,
+            $profile->address, $profile->province, $profile->city, $profile->postal_code, $profile->national_id_hash,
             $profile->company_national_id_hash, $profile->rep_national_id_hash,
         ], JSON_THROW_ON_ERROR), (string) config('app.key'));
     }
@@ -193,6 +220,7 @@ final class RobotGpuSales
             $plan->getKey(), $plan->slug, (int) $plan->price_irt, $plan->setupIrt(),
             (int) $plan->price_eur_cents, $this->pricingProof(), $this->termsRevision(),
             \App\Http\Controllers\Account\CloudStoreController::taxPercent(),
+            data_get($plan->network_terms, 'description_fingerprint'),
         ], JSON_THROW_ON_ERROR), (string) config('app.key'));
     }
 

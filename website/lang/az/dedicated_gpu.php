@@ -33,6 +33,6 @@ return [
     'renewal_subject' => 'Xüsusi GPU — yenilənmə və məlumatların silinməsi bildirişi',
     'renewal_reminder' => ':service xidmətinin ödənilmiş müddəti :deadline tarixində bitir. Yenilənmə borcu: :amount. Son tarixdən əvvəl :link vasitəsilə ödəyin. Qəbul etdiyiniz şərtlərə əsasən yenilənmədikdə server ləğv edilir və məlumatlar həmişəlik silinir. Vaxtında ehtiyat nüsxəsi yaradın.',
     'expiry_subject' => 'Xüsusi GPU — icarə müddəti bitdi',
-    'expiry_notice' => ':service xidmətinin ödənilmiş müddəti yenilənmədən bitdi. Qəbul edilmiş şərtlərə uyğun ləğv prosesi başladılıb. Giriş dayandırılıb; server və məlumatlar həmişəlik silinəcək.',
+    'expiry_notice' => ':service xidmətinin ödənilmiş müddəti yenilənmədən bitdi. Qəbul edilmiş şərtlərə uyğun ləğv prosesi başladılıb. Paneldə xidmətin idarə edilməsi bağlanıb; server və məlumatlar həmişəlik silinəcək.',
     'review_link' => 'Satış uyğunluğunun yoxlanılmasını istəyin',
 ];

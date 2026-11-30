@@ -33,6 +33,6 @@ return [
     'renewal_subject' => 'Dedicated GPU — renewal and data deletion notice',
     'renewal_reminder' => 'Your dedicated GPU service :service is paid through :deadline. The renewal balance is :amount. Pay before the deadline at :link. Under the terms you accepted, if renewal is not paid, the server will be cancelled and its data permanently deleted. Back up your data before the deadline.',
     'expiry_subject' => 'Dedicated GPU — paid rental period ended',
-    'expiry_notice' => 'The paid period of :service has ended without renewal. Cancellation has been initiated under your agreed terms. Access has ended; the server and its data are subject to permanent deletion.',
+    'expiry_notice' => 'The paid period of :service has ended without renewal. Cancellation has been initiated under your agreed terms. Service management in the panel is closed; the server and its data are subject to permanent deletion.',
     'review_link' => 'Request an eligibility review',
 ];

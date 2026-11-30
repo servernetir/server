@@ -212,7 +212,7 @@ class Invoice extends Model
     public function isPayable(bool $settling = false): bool
     {
         if ($this->kind === 'hosting_upgrade' && ($this->due_at === null || ! $this->due_at->isFuture())) return false;
-        if (! $settling && $this->service_id && \App\Services\Billing\RobotGpuExpiry::renewalWindowClosed($this)) return false;
+        if (! $settling && $this->service_id && \App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($this)) return false;
         return in_array($this->status, ['unpaid', 'draft'], true) && $this->due() > 0;
     }
 

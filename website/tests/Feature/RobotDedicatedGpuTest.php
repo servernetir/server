@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\CloudStoreController;
 use App\Models\CloudInstance;
 use App\Models\CloudPlan;
 use App\Models\CloudProviderOperation;
+use App\Models\CloudSshKey;
 use App\Models\Customer;
 use App\Models\CustomerProfile;
 use App\Models\Invoice;
@@ -47,6 +48,7 @@ class RobotDedicatedGpuTest extends TestCase
     private bool $removeOnCancel = true;
     private int $purchases = 0;
     private int $cancellations = 0;
+    private ?array $remoteKey = null;
     private const TX = 'B20261130-12345-123456';
     private const SID = '987654';
     private const IP = '8.8.4.4'; // synthetic public-address fixture, never connected to
@@ -90,6 +92,7 @@ class RobotDedicatedGpuTest extends TestCase
         return [
             'id' => $id, 'name' => $id, 'description' => [$s['cpu_label'], $s['gpu_model'], $s['disk_label']],
             'traffic' => 'unlimited', 'dist' => [self::OS, 'Debian 12 base', 'Rescue system', 'Windows Server 2022'],
+            'location' => $s['locations'],
             'prices' => array_map(fn ($loc) => $this->amounts($loc, false), $s['locations']),
             'orderable_addons' => [['id' => 'primary_ipv4', 'min' => 0, 'max' => 1,
                 'prices' => array_map(fn ($loc) => $this->amounts($loc, true), $s['locations'])]],
@@ -106,7 +109,8 @@ class RobotDedicatedGpuTest extends TestCase
             'server_ip' => $this->transactionState === 'ready' ? self::IP : null,
             'product' => ['id' => $this->wrongReceipt ? 'GEX63-1' : $request['product_id'],
                 'location' => $request['location'], 'dist' => $request['dist']],
-            'authorized_key' => [], 'host_key' => [], 'comment' => null, 'addons' => ['primary_ipv4'],
+            'authorized_key' => array_map(fn ($fp) => ['key' => ['fingerprint' => $fp]], $request['authorized_key'] ?? []),
+            'host_key' => [], 'comment' => null, 'addons' => ['primary_ipv4'],
         ]];
     }
 
@@ -136,6 +140,18 @@ class RobotDedicatedGpuTest extends TestCase
                     : Http::response(['server' => ['server_number' => (int) self::SID, 'server_ip' => self::IP,
                         'server_ipv6_net' => null, 'status' => 'ready', 'cancelled' => false, 'dc' => 'HEL1-DC5']]);
             }
+            if (str_starts_with($path, '/key/')) {
+                return $this->remoteKey && rawurldecode(basename($path)) === $this->remoteKey['fingerprint']
+                    ? Http::response(['key' => $this->remoteKey])
+                    : Http::response(['error' => ['code' => 'KEY_NOT_FOUND']], 404);
+            }
+        }
+        if ($request->method() === 'POST' && $path === '/key') {
+            parse_str($request->body(), $form);
+            $key = CloudSshKey::inspect($form['data']);
+            $this->assertTrue($key['ok']);
+            $this->remoteKey = ['fingerprint' => $key['fingerprint'], 'data' => $key['normalized']];
+            return Http::response(['key' => $this->remoteKey], 201);
         }
         if ($request->method() === 'POST' && $path === '/order/server/transaction') {
             $this->purchases++;
@@ -147,8 +163,13 @@ class RobotDedicatedGpuTest extends TestCase
             $this->assertSame(['primary_ipv4'], $form['addon']);
             $this->assertArrayNotHasKey('comment', $form);
             $this->assertArrayNotHasKey('test', $form);
-            $this->assertSame($op->payload['request']['password'], $form['password']);
-            $this->assertStringNotContainsString($form['password'], (string) $op->getRawOriginal('payload'));
+            if (isset($op->payload['request']['password'])) {
+                $this->assertSame($op->payload['request']['password'], $form['password']);
+                $this->assertStringNotContainsString($form['password'], (string) $op->getRawOriginal('payload'));
+            } else {
+                $this->assertArrayNotHasKey('password', $form);
+                $this->assertSame($op->payload['request']['authorized_key'], $form['authorized_key']);
+            }
             return $this->lostReceipt ? Http::response([], 503) : Http::response($this->receipt(), 201);
         }
         if ($request->method() === 'POST' && $path === '/server/'.self::SID.'/cancellation') {
@@ -264,12 +285,14 @@ class RobotDedicatedGpuTest extends TestCase
             'public_name' => 'Existing CPU', 'slug' => 'existing-cpu', 'vcpu' => 2, 'ram_mb' => 4096, 'disk_gb' => 40,
             'cost_eur_cents' => 500, 'price_eur_cents' => 600, 'price_irt' => 600000, 'is_active' => true, 'in_stock' => true,
         ]);
-        $before = $peer->getRawOriginal();
+        $before = $peer->fresh()->getRawOriginal();
         $this->products[0]['orderable_addons'] = [];
         $this->products[] = $this->products[1];
+        $this->products[2]['location'] = ['HEL1'];
         $this->assertTrue(app(CloudCatalogSync::class)->syncRobotGpu()['ok']);
         $this->assertFalse($plan->fresh()->is_active);
         $this->assertFalse(CloudPlan::where('provider_ref', 'GEX63-1')->first()->is_active);
+        $this->assertFalse(CloudPlan::where('provider_ref', 'GEX131-1')->where('provider_location', 'FSN1')->first()->is_active);
         $this->assertSame($before, $peer->fresh()->getRawOriginal());
         $this->currency = 'USD';
         $this->assertFalse(app(CloudCatalogSync::class)->syncRobotGpu()['ok']);
@@ -369,6 +392,41 @@ class RobotDedicatedGpuTest extends TestCase
         $this->assertSame(1, $this->purchases);
     }
 
+    public function test_verified_ssh_key_order_delivers_without_storing_a_password(): void
+    {
+        $plan = $this->sync();
+        $customer = $this->customer();
+        [$service] = $this->order($plan, $customer);
+        $body = pack('N', 11).'ssh-ed25519'.pack('N', 32).str_repeat("\x01", 32);
+        $checked = CloudSshKey::inspect('ssh-ed25519 '.base64_encode($body).' fixture');
+        $this->assertTrue($checked['ok']);
+        $key = CloudSshKey::create(['customer_id' => $customer->id, 'name' => 'fixture', 'public_key' => $checked['normalized'],
+            'fingerprint' => $checked['fingerprint'], 'key_type' => $checked['type']]);
+        $service->update(['cloud_ssh_key_id' => $key->id]);
+        $this->submit($service);
+        $ready = $this->deliver($service);
+        $this->assertSame('done', $ready->provision_status);
+        $this->assertTrue($ready->cloudInstance->isDelivered());
+        $this->assertFalse($ready->cloudInstance->hasPassword());
+        $this->assertSame($checked['fingerprint'], $this->remoteKey['fingerprint']);
+    }
+
+    public function test_a_stale_or_revoked_initial_quote_cannot_start_new_payment(): void
+    {
+        $plan = $this->sync();
+        $customer = $this->customer();
+        [$service, $invoice] = $this->order($plan, $customer, false);
+        $this->assertTrue($invoice->isPayable());
+        Setting::put('cloud_margin_pct', '6');
+        $this->assertFalse($invoice->isPayable());
+        Setting::put('cloud_margin_pct', '5');
+        $customer->defaultProfile()->update(['address' => 'Changed identity address']);
+        $this->assertFalse($invoice->isPayable());
+        $this->assertTrue($invoice->isPayable(settling: true));
+        $this->assertSame('hold', app(RobotGpuOrders::class)->progress($service, $plan, true)['state']);
+        $this->assertSame(0, $this->purchases);
+    }
+
     public function test_ambiguous_or_mismatched_order_never_buys_a_second_server_or_publishes_credentials(): void
     {
         $plan = $this->sync();
@@ -452,6 +510,27 @@ class RobotDedicatedGpuTest extends TestCase
         $invoice->update(['status' => 'paid', 'paid' => $invoice->total]);
         $this->assertSame('review', $expiry->expire($service));
         $this->assertSame('active', $service->fresh()->status);
+        $this->assertSame(0, $this->cancellations);
+    }
+
+    public function test_expiry_waits_for_in_flight_payment_and_paid_renewal_advances_period(): void
+    {
+        $plan = $this->sync();
+        [$service] = $this->order($plan, $this->customer());
+        $this->submit($service);
+        $service = $this->deliver($service);
+        $invoice = $this->renewal($service);
+        $payment = Payment::create(['invoice_id' => $invoice->id, 'customer_id' => $service->customer_id,
+            'gateway' => 'credit', 'currency_code' => 'IRT', 'amount' => $invoice->total,
+            'status' => 'redirected', 'expires_at' => now()->addMinutes(10)]);
+        $expiry = app(RobotGpuExpiry::class);
+        $this->assertSame('pending', $expiry->expire($service));
+        $this->assertSame(0, $this->cancellations);
+        $this->assertTrue(app(PaymentService::class)->settleConfirmed($payment, 'fixture-renewal')->ok);
+        $ready = $service->fresh();
+        $this->assertSame('active', $ready->status);
+        $this->assertTrue($ready->next_due_at->gt($service->next_due_at));
+        $this->assertSame('pending', $expiry->expire($ready));
         $this->assertSame(0, $this->cancellations);
     }
 

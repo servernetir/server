@@ -31,7 +31,7 @@ class CloudRenewalPrice
             if (! $plan->isRobotGpu() || ! app(\App\Services\Cloud\RobotGpuSales::class)->freshPlan($plan)
                 || ! app(\App\Services\Cloud\CloudPricingSnapshot::class)->current('hetzner-robot')
                 || in_array((int) $plan->id, \App\Services\Cloud\CloudPricingSnapshot::excludedPlanIds(), true)
-                || ! app(\App\Services\Cloud\RobotGpuSales::class)->eligibleForDelivery($service)) {
+                || ! app(\App\Services\Cloud\RobotGpuSales::class)->eligibleForRenewal($service)) {
                 throw new \DomainException(__('dedicated_gpu.renewal_unverified').' #'.$service->id);
             }
             return (int) $plan->price_irt; // agreed floating monthly quote; never charge setup again

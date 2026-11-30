@@ -43,13 +43,16 @@ final class RobotGpuExpiry
     }
 
     /** Don't let a new payment begin after the contract's paid period. */
-    public static function renewalWindowClosed(Invoice $invoice): bool
+    public static function paymentWindowClosed(Invoice $invoice): bool
     {
         if (! $invoice->service_id) { return false; }
         $service = Service::find($invoice->service_id);
-        return $service !== null && RobotGpuSales::handles($service)
-            && (int) $invoice->id !== (int) data_get($service->provision_meta, 'dedicated_gpu.invoice_id')
-            && ($service->isDead() || ! self::renewalInvoice($invoice, $service) || $invoice->due_at->isPast());
+        if (! $service || ! RobotGpuSales::handles($service)) { return false; }
+        if ((int) $invoice->id === (int) data_get($service->provision_meta, 'dedicated_gpu.invoice_id')) {
+            return app(RobotGpuSales::class)->initialInvoiceClosed($invoice, $service);
+        }
+        return $service->isDead() || ! self::renewalInvoice($invoice, $service) || $invoice->due_at->isPast()
+            || ! app(RobotGpuSales::class)->eligibleForRenewal($service);
     }
 
     public function remind(Service $service, ?Invoice $invoice, int $stage): bool

@@ -77,7 +77,7 @@ class PaymentService
         }
         $prepared = DB::transaction(function () use ($invoice, $gateway, $request) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            if (\App\Services\Billing\RobotGpuExpiry::renewalWindowClosed($invoice)) {
+            if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($invoice)) {
                 return new StartOutcome(false, error: __('panel.invoice_not_payable'));
             }
             app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($invoice);

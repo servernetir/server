@@ -33,6 +33,6 @@ return [
     'renewal_subject' => 'Özel GPU — yenileme ve veri silme bildirimi',
     'renewal_reminder' => ':service hizmetinizin ödenen süresi :deadline tarihinde sona erer. Yenileme bakiyesi: :amount. Son tarihten önce :link üzerinden ödeme yapın. Kabul ettiğiniz şartlara göre yenilenmezse sunucu iptal edilir ve veriler kalıcı olarak silinir. Son tarihten önce yedek alın.',
     'expiry_subject' => 'Özel GPU — kira süresi sona erdi',
-    'expiry_notice' => ':service hizmetinin ödenen süresi yenileme yapılmadan sona erdi. Kabul edilen şartlar uyarınca iptal işlemi başlatıldı. Erişim sona erdi; sunucu ve verileri kalıcı olarak silinecektir.',
+    'expiry_notice' => ':service hizmetinin ödenen süresi yenileme yapılmadan sona erdi. Kabul edilen şartlar uyarınca iptal işlemi başlatıldı. Panelde hizmet yönetimi kapatıldı; sunucu ve verileri kalıcı olarak silinecektir.',
     'review_link' => 'Satış uygunluğu incelemesi isteyin',
 ];

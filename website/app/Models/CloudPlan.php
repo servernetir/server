@@ -549,7 +549,7 @@ class CloudPlan extends Model
         }
 
         return (int) (app(\App\Services\Cloud\CloudPricing::class)
-            ->priceFor($cents, $this->provider === 'vpstc' ? 'vpstc' : null)['irt'] ?? 0);
+            ->priceFor($cents, $this->provider === 'vpstc' || $this->isRobotGpu() ? $this->provider : null)['irt'] ?? 0);
     }
 
     public function cpuKindLabel(?string $locale = null): string

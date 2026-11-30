@@ -33,6 +33,6 @@ return [
     'renewal_subject' => 'GPU dédié — renouvellement et suppression des données',
     'renewal_reminder' => 'Votre service :service est payé jusqu’au :deadline. Solde du renouvellement : :amount. Payez avant l’échéance sur :link. Selon les conditions acceptées, sans renouvellement, le serveur sera résilié et ses données définitivement supprimées. Sauvegardez vos données avant l’échéance.',
     'expiry_subject' => 'GPU dédié — fin de la période de location',
-    'expiry_notice' => 'La période payée de :service s’est terminée sans renouvellement. La résiliation a été engagée selon les conditions acceptées. L’accès a pris fin ; le serveur et ses données feront l’objet d’une suppression définitive.',
+    'expiry_notice' => 'La période payée de :service s’est terminée sans renouvellement. La résiliation a été engagée selon les conditions acceptées. La gestion du service dans le panneau est fermée ; le serveur et ses données feront l’objet d’une suppression définitive.',
     'review_link' => 'Demander une vérification d’éligibilité',
 ];

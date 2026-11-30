@@ -60,7 +60,8 @@ final class RobotGpuCatalog
     {
         $id = (string) ($product['id'] ?? '');
         $spec = self::specs($id);
-        if (! $spec || ! self::supported($id) || $currency !== 'EUR' || $pricingProof === '') {
+        if (! $spec || ! self::supported($id) || $currency !== 'EUR' || $pricingProof === ''
+            || ! is_array($product['description'] ?? null) || $product['description'] === []) {
             return [];
         }
         $dist = array_values(array_unique(array_filter((array) ($product['dist'] ?? []),
@@ -77,6 +78,9 @@ final class RobotGpuCatalog
 
         $rows = [];
         foreach ($spec['locations'] as $location) {
+            if (! is_array($product['location'] ?? null) || ! in_array($location, $product['location'], true)) {
+                continue; // a price alone is not evidence that this DC is orderable
+            }
             $base = $this->atLocation($product['prices'] ?? [], $location);
             $ip = $this->atLocation($addons[0]['prices'] ?? [], $location);
             if ($base === null || $ip === null) {
