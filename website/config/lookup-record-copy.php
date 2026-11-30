@@ -1,0 +1,167 @@
+<?php
+
+// Complete public detail copy. Titles and the example domain are shared with the tool catalogue.
+return [
+    'a' => [
+        'ru' => [
+            'meta_t' => 'Проверка записи A — узнайте IPv4-адрес домена онлайн',
+            'meta_d' => 'Бесплатно проверьте запись A любого домена. За несколько секунд узнайте IPv4-адрес сервера, TTL и указывает ли домен на нужный хост.',
+            'h1a' => 'Проверьте запись A домена',
+            'h1b' => 'в реальном времени.',
+            'lead' => 'Введите домен, чтобы сразу узнать IPv4-адрес сервера и TTL и проверить, указывает ли домен на нужный хост.',
+            'intro' => 'Запись A — одна из основных записей DNS: она связывает имя хоста с IPv4-адресом. Когда посетитель открывает домен, по записи A определяется сервер, к которому нужно подключиться. Инструмент запрашивает запись A напрямую у глобального резолвера Google, поэтому результат точен и не зависит от вашего локального кэша.',
+            'faq' => [
+                ['q' => 'Что такое запись A?', 'a' => 'Запись DNS, которая связывает имя хоста с IPv4-адресом, например 93.184.216.34, чтобы браузер знал, к какому серверу обращаться.'],
+                ['q' => 'Что означает TTL?', 'a' => 'Это время в секундах, в течение которого резолверы могут хранить ответ в кэше. Чем меньше TTL, тем быстрее изменения DNS распространяются по миру.'],
+                ['q' => 'Почему я вижу несколько записей A?', 'a' => 'Для балансировки нагрузки или отказоустойчивости домену можно назначить несколько IP-адресов. Все они действительны, и браузер выбирает один из них.'],
+            ],
+        ],
+        'az' => [
+            'meta_t' => 'A qeydinin yoxlanması — domenin IPv4 ünvanını onlayn öyrənin',
+            'meta_d' => 'İstənilən domenin A qeydini ödənişsiz yoxlayın. Serverin IPv4 ünvanını, TTL dəyərini və domenin düzgün hosta yönəlib-yönəlmədiyini saniyələr ərzində görün.',
+            'h1a' => 'Domenin A qeydini',
+            'h1b' => 'canlı yoxlayın.',
+            'lead' => 'Domeni daxil edin ki, serverin IPv4 ünvanını və TTL dəyərini dərhal görəsiniz, həmçinin domenin düzgün hosta yönəldiyini yoxlayasınız.',
+            'intro' => 'A qeydi əsas DNS qeydlərindən biridir və host adını IPv4 ünvanı ilə əlaqələndirir. Ziyarətçi domeni açanda qoşulacağı server A qeydinə əsasən müəyyən edilir. Alət A qeydini birbaşa Google-un qlobal rezolverindən sorğulayır; buna görə nəticə dəqiqdir və yerli keşinizdən asılı deyil.',
+            'faq' => [
+                ['q' => 'A qeydi nədir?', 'a' => 'Brauzerin hansı serverə qoşulacağını bilməsi üçün host adını IPv4 ünvanı ilə, məsələn, 93.184.216.34 ilə əlaqələndirən DNS qeydidir.'],
+                ['q' => 'TTL nə deməkdir?', 'a' => 'Rezolverin cavabı keşdə saxlaya biləcəyi saniyələrin sayıdır. TTL aşağı olduqda DNS dəyişiklikləri dünyada daha tez yayılır.'],
+                ['q' => 'Niyə birdən çox A qeydi görürəm?', 'a' => 'Yükü bölüşdürmək və ya ehtiyat bağlantı yaratmaq üçün domenin bir neçə IP ünvanı ola bilər. Hamısı etibarlıdır və brauzer onlardan birini seçir.'],
+            ],
+        ],
+        'fr' => [
+            'meta_t' => 'Vérification d’un enregistrement A — adresse IPv4 d’un domaine',
+            'meta_d' => 'Vérifiez gratuitement l’enregistrement A d’un domaine. En quelques secondes, voyez l’adresse IPv4 du serveur, le TTL et si le domaine pointe vers le bon hôte.',
+            'h1a' => 'Vérifiez en direct',
+            'h1b' => 'l’enregistrement A d’un domaine.',
+            'lead' => 'Saisissez un domaine pour voir immédiatement l’adresse IPv4 du serveur, la valeur du TTL et si le domaine pointe vers le bon hôte.',
+            'intro' => 'L’enregistrement A est un enregistrement DNS fondamental : il associe un nom d’hôte à une adresse IPv4. Lorsqu’un visiteur ouvre votre domaine, cet enregistrement permet de savoir à quel serveur se connecter. L’outil interroge directement le résolveur mondial de Google pour obtenir l’enregistrement A ; le résultat est précis et indépendant de votre cache local.',
+            'faq' => [
+                ['q' => 'Qu’est-ce qu’un enregistrement A ?', 'a' => 'Un enregistrement DNS qui associe un nom d’hôte à une adresse IPv4, par exemple 93.184.216.34, pour que le navigateur sache à quel serveur se connecter.'],
+                ['q' => 'Que signifie le TTL ?', 'a' => 'C’est la durée, en secondes, pendant laquelle les résolveurs peuvent conserver la réponse en cache. Plus le TTL est bas, plus les modifications DNS se propagent rapidement dans le monde.'],
+                ['q' => 'Pourquoi plusieurs enregistrements A s’affichent-ils ?', 'a' => 'Un domaine peut avoir plusieurs adresses IP pour répartir la charge ou assurer la redondance. Elles sont toutes valides ; le navigateur en choisit une.'],
+            ],
+        ],
+        'ar' => [
+            'meta_t' => 'فحص سجل A — تحقّق من عنوان IPv4 للنطاق عبر الإنترنت',
+            'meta_d' => 'استعلم مجانًا عن سجل A لأي نطاق. اطّلع خلال ثوانٍ على عنوان IPv4 للخادم وقيمة TTL وتأكد من أن النطاق يشير إلى المضيف الصحيح.',
+            'h1a' => 'افحص سجل A لنطاقك',
+            'h1b' => 'في الوقت الفعلي.',
+            'lead' => 'أدخل نطاقًا لعرض عنوان IPv4 للخادم وقيمة TTL فورًا والتحقق من أنه يشير إلى المضيف الصحيح.',
+            'intro' => 'سجل A من سجلات DNS الأساسية، فهو يربط اسم المضيف بعنوان IPv4. عندما يفتح الزائر نطاقك، يُستخدم سجل A لمعرفة الخادم الذي يجب الاتصال به. تستعلم الأداة عن سجل A مباشرةً من محلّل Google العالمي، لذا فالنتيجة دقيقة ولا تعتمد على ذاكرة التخزين المؤقت المحلية.',
+            'faq' => [
+                ['q' => 'ما سجل A؟', 'a' => 'سجل DNS يربط اسم المضيف بعنوان IPv4، مثل 93.184.216.34، كي يعرف المتصفح الخادم الذي يتصل به.'],
+                ['q' => 'ما المقصود بـ TTL؟', 'a' => 'هي المدة بالثواني التي يمكن خلالها للمحلّلات تخزين الإجابة مؤقتًا. كلما انخفضت قيمة TTL انتشرت تغييرات DNS عالميًا بشكل أسرع.'],
+                ['q' => 'لماذا يظهر أكثر من سجل A؟', 'a' => 'يمكن أن يكون للنطاق عدة عناوين IP لتوزيع الحمل أو توفير بدائل. كلها صالحة ويختار المتصفح أحدها.'],
+            ],
+        ],
+    ],
+    'aaaa' => [
+        'ru' => [
+            'meta_t' => 'Проверка записи AAAA — узнайте IPv6-адрес домена',
+            'meta_d' => 'Бесплатно проверьте запись AAAA домена: узнайте, доступен ли сайт по IPv6, и посмотрите полный IPv6-адрес и TTL.',
+            'h1a' => 'Готов ли ваш сайт',
+            'h1b' => 'к IPv6?',
+            'lead' => 'Введите домен, чтобы увидеть запись AAAA и IPv6-адрес сервера и проверить доступность сайта по современному протоколу.',
+            'intro' => 'Запись AAAA — аналог записи A для IPv6. Она связывает имя хоста с IPv6-адресом. По мере исчерпания IPv4-адресов поддержка IPv6 важна для скорости и совместимости в будущем. Без записи AAAA пользователи, у которых есть только IPv6, не смогут напрямую открыть ваш сайт.',
+            'faq' => [
+                ['q' => 'Что такое запись AAAA?', 'a' => 'Запись DNS, которая связывает домен с IPv6-адресом. Это современный аналог записи A.'],
+                ['q' => 'Плохо ли, если у меня нет записи AAAA?', 'a' => 'Сайт продолжит работать по IPv4, но включение IPv6 позволит охватить и пользователей этого протокола.'],
+                ['q' => 'Как включить IPv6?', 'a' => 'Если на сервере доступен IPv6, добавьте в панели DNS запись AAAA, указывающую на этот адрес. ServerNet может помочь с настройкой.'],
+            ],
+        ],
+        'az' => [
+            'meta_t' => 'AAAA qeydinin yoxlanması — domenin IPv6 ünvanını öyrənin',
+            'meta_d' => 'Domenin AAAA qeydini ödənişsiz yoxlayın. Saytın IPv6 üzərindən əlçatan olub-olmadığını, tam IPv6 ünvanını və TTL dəyərini görün.',
+            'h1a' => 'Saytınız',
+            'h1b' => 'IPv6 üçün hazırdırmı?',
+            'lead' => 'Domeni daxil edin ki, AAAA qeydini və serverin IPv6 ünvanını görəsiniz və saytın yeni protokolla əlçatanlığını yoxlayasınız.',
+            'intro' => 'AAAA qeydi A qeydinin IPv6 qarşılığıdır və host adını IPv6 ünvanına bağlayır. IPv4 ünvanları tükəndikcə IPv6 dəstəyi sürət və gələcək uyğunluq üçün vacib olur. AAAA qeydi olmasa, yalnız IPv6 istifadə edənlər saytınıza birbaşa qoşula bilməz.',
+            'faq' => [
+                ['q' => 'AAAA qeydi nədir?', 'a' => 'Domeni IPv6 ünvanına bağlayan DNS qeydidir; A qeydinin müasir qarşılığıdır.'],
+                ['q' => 'AAAA qeydi yoxdursa, bu problemdirmi?', 'a' => 'Sayt IPv4 üzərindən işləməyə davam edir. IPv6 dəstəyi həmin protokoldan istifadə edən ziyarətçiləri də əhatə edir.'],
+                ['q' => 'IPv6 dəstəyini necə aktiv edim?', 'a' => 'Serverinizin IPv6 ünvanı varsa, DNS panelində həmin ünvana yönələn AAAA qeydi yaradın. ServerNet sizə kömək edə bilər.'],
+            ],
+        ],
+        'fr' => [
+            'meta_t' => 'Vérification d’un enregistrement AAAA — adresse IPv6 d’un domaine',
+            'meta_d' => 'Vérifiez gratuitement l’enregistrement AAAA d’un domaine. Voyez si le site est accessible en IPv6 et consultez l’adresse IPv6 complète et le TTL.',
+            'h1a' => 'Votre site est-il',
+            'h1b' => 'prêt pour IPv6 ?',
+            'lead' => 'Saisissez un domaine pour voir son enregistrement AAAA et l’adresse IPv6 du serveur, puis vérifiez son accessibilité avec le protocole moderne.',
+            'intro' => 'L’enregistrement AAAA est l’équivalent en IPv6 de l’enregistrement A : il associe un nom d’hôte à une adresse IPv6. À mesure que les adresses IPv4 se raréfient, la prise en charge d’IPv6 compte pour les performances et la compatibilité à long terme. Sans enregistrement AAAA, les internautes qui disposent uniquement d’IPv6 ne peuvent pas accéder directement à votre site.',
+            'faq' => [
+                ['q' => 'Qu’est-ce qu’un enregistrement AAAA ?', 'a' => 'Un enregistrement DNS qui associe un domaine à une adresse IPv6 ; c’est l’équivalent moderne de l’enregistrement A.'],
+                ['q' => 'Est-ce un problème de ne pas avoir d’enregistrement AAAA ?', 'a' => 'Votre site continue de fonctionner en IPv4, mais activer IPv6 permet aux visiteurs de ce réseau d’y accéder également.'],
+                ['q' => 'Comment activer IPv6 ?', 'a' => 'Si votre serveur dispose d’une adresse IPv6, ajoutez dans votre panneau DNS un enregistrement AAAA qui y pointe. ServerNet peut vous accompagner.'],
+            ],
+        ],
+        'ar' => [
+            'meta_t' => 'فحص سجل AAAA — تحقّق من عنوان IPv6 للنطاق',
+            'meta_d' => 'استعلم مجانًا عن سجل AAAA لأي نطاق، وتحقّق من إمكانية الوصول إلى موقعك عبر IPv6، مع عرض عنوان IPv6 الكامل وقيمة TTL.',
+            'h1a' => 'هل موقعك',
+            'h1b' => 'جاهز لـ IPv6؟',
+            'lead' => 'أدخل نطاقًا لعرض سجل AAAA وعنوان IPv6 للخادم والتأكد من إمكانية الوصول عبر بروتوكول الإنترنت الحديث.',
+            'intro' => 'سجل AAAA هو نظير سجل A في IPv6. يربط اسم المضيف بعنوان IPv6. ومع تناقص عناوين IPv4 المتاحة، تزداد أهمية دعم IPv6 للسرعة والتوافق مستقبلًا. من دون سجل AAAA، لا يمكن لمن يستخدم IPv6 فقط الوصول إلى موقعك مباشرةً.',
+            'faq' => [
+                ['q' => 'ما سجل AAAA؟', 'a' => 'سجل DNS يربط اسم النطاق بعنوان IPv6؛ وهو النظير الحديث لسجل A.'],
+                ['q' => 'هل غياب سجل AAAA مشكلة؟', 'a' => 'سيظل موقعك يعمل عبر IPv4، لكن تفعيل IPv6 يتيح الوصول أيضًا لمن يعتمد على ذلك البروتوكول.'],
+                ['q' => 'كيف أفعّل IPv6؟', 'a' => 'إذا كان لخادمك عنوان IPv6، أضف في لوحة DNS سجل AAAA يشير إلى ذلك العنوان. يمكن لفريق ServerNet مساعدتك في الإعداد.'],
+            ],
+        ],
+    ],
+    'mx' => [
+        'ru' => [
+            'meta_t' => 'Проверка записей MX — узнайте почтовые серверы домена',
+            'meta_d' => 'Бесплатно проверьте записи MX домена. Узнайте, какие серверы принимают почту, каковы их приоритеты и правильно ли настроена маршрутизация.',
+            'h1a' => 'Узнайте, куда',
+            'h1b' => 'доставляется почта.',
+            'lead' => 'Введите домен, чтобы увидеть его почтовые серверы (MX), приоритет каждого и правильность маршрутизации входящей почты.',
+            'intro' => 'Запись MX (Mail Exchange) определяет, какой сервер должен принимать письма для домена. Чем меньше число приоритета, тем предпочтительнее сервер. Неверная запись MX — наиболее частая причина недоставки почты; инструмент показывает, правильно ли настроены записи.',
+            'faq' => [
+                ['q' => 'Что такое запись MX?', 'a' => 'Запись DNS, которая указывает сервер, ответственный за приём почты для домена.'],
+                ['q' => 'Что означает число рядом с записью MX?', 'a' => 'Это приоритет. Сначала пробуют сервер с наименьшим числом, остальные служат резервными.'],
+                ['q' => 'Почему письма не приходят?', 'a' => 'Обычно отсутствует или неверно задана запись MX либо запись A почтового сервера. Проверьте также SPF/DKIM.'],
+            ],
+        ],
+        'az' => [
+            'meta_t' => 'MX qeydlərinin yoxlanması — domenin poçt serverlərini öyrənin',
+            'meta_d' => 'İstənilən domenin MX qeydlərini ödənişsiz yoxlayın. Məktubları qəbul edən serverləri, onların prioritetini və poçt marşrutunun düzgün qurulduğunu görün.',
+            'h1a' => 'Məktublar',
+            'h1b' => 'hara çatdırılır?',
+            'lead' => 'Domeni daxil edin ki, poçt serverlərini (MX), hər birinin prioritetini və çatdırılma marşrutunun düzgünlüyünü görəsiniz.',
+            'intro' => 'MX (Mail Exchange) qeydi domenə göndərilən məktubları hansı serverin qəbul etməli olduğunu müəyyən edir. Prioritet rəqəmi nə qədər kiçikdirsə, serverə bir o qədər üstünlük verilir. Yanlış MX qeydi məktubların çatmamasının ən çox rast gəlinən səbəbidir; alət qeydlərin düzgün qurulub-qurulmadığını göstərir.',
+            'faq' => [
+                ['q' => 'MX qeydi nədir?', 'a' => 'Domenin məktublarını qəbul edən serveri göstərən DNS qeydidir.'],
+                ['q' => 'MX qeydinin yanındakı rəqəm nədir?', 'a' => 'Bu, prioritetdir. Əvvəlcə ən kiçik rəqəmə malik server yoxlanır, qalanları ehtiyat kimi istifadə olunur.'],
+                ['q' => 'Məktublar niyə çatmır?', 'a' => 'Adətən MX qeydi və ya poçt serverinin A qeydi yoxdur, yaxud yanlışdır. SPF/DKIM parametrlərini də yoxlayın.'],
+            ],
+        ],
+        'fr' => [
+            'meta_t' => 'Vérification des enregistrements MX — serveurs de messagerie d’un domaine',
+            'meta_d' => 'Vérifiez gratuitement les enregistrements MX d’un domaine. Identifiez les serveurs qui reçoivent les courriels, leur priorité et si l’acheminement est correctement configuré.',
+            'h1a' => 'Découvrez où',
+            'h1b' => 'arrivent vos courriels.',
+            'lead' => 'Saisissez un domaine pour voir ses serveurs de messagerie (MX), leur priorité respective et vérifier l’acheminement du courrier.',
+            'intro' => 'L’enregistrement MX (Mail Exchange) détermine le serveur qui reçoit le courrier envoyé à votre domaine. Plus le numéro de priorité est bas, plus le serveur est favorisé. Un mauvais enregistrement MX est la cause la plus fréquente de non-réception ; l’outil vous indique si ces enregistrements sont corrects.',
+            'faq' => [
+                ['q' => 'Qu’est-ce qu’un enregistrement MX ?', 'a' => 'Un enregistrement DNS qui identifie le serveur chargé de recevoir le courrier d’un domaine.'],
+                ['q' => 'Que signifie le nombre à côté de l’enregistrement MX ?', 'a' => 'C’est la priorité. Le serveur portant le plus petit nombre est essayé en premier ; les autres servent de secours.'],
+                ['q' => 'Pourquoi mes courriels n’arrivent-ils pas ?', 'a' => 'Un enregistrement MX ou l’enregistrement A du serveur de messagerie est souvent absent ou incorrect. Vérifiez également SPF/DKIM.'],
+            ],
+        ],
+        'ar' => [
+            'meta_t' => 'فحص سجلات MX — التعرّف إلى خوادم البريد الخاصة بالنطاق',
+            'meta_d' => 'استعلم مجانًا عن سجلات MX لأي نطاق. اعرض الخوادم التي تستقبل البريد وأولويتها وتحقّق من إعداد توجيه الرسائل.',
+            'h1a' => 'اكتشف أين',
+            'h1b' => 'يصل بريد نطاقك.',
+            'lead' => 'أدخل نطاقًا لعرض خوادم البريد (MX) وأولوية كلٍّ منها والتحقق من مسار تسليم الرسائل.',
+            'intro' => 'يحدّد سجل MX (Mail Exchange) الخادم الذي يستقبل الرسائل المرسلة إلى النطاق. كلما انخفض رقم الأولوية زاد تفضيل الخادم. خطأ إعداد سجل MX هو السبب الأكثر شيوعًا لعدم وصول البريد؛ تعرض الأداة ما إذا كانت السجلات مضبوطة على نحو صحيح.',
+            'faq' => [
+                ['q' => 'ما سجل MX؟', 'a' => 'سجل DNS يحدّد الخادم المسؤول عن استقبال بريد نطاق معيّن.'],
+                ['q' => 'ما الرقم بجوار سجل MX؟', 'a' => 'هو رقم الأولوية. يُجرّب الخادم ذو الرقم الأصغر أولًا، وتعمل بقية الخوادم بدائل احتياطية.'],
+                ['q' => 'لماذا لا تصل رسائلي؟', 'a' => 'غالبًا ما يكون سجل MX أو سجل A لخادم البريد مفقودًا أو غير صحيح. افحص إعدادات SPF/DKIM أيضًا.'],
+            ],
+        ],
+    ],
+];

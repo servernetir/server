@@ -192,3 +192,37 @@ foreach ($navigation as $map => $entries) {
     }
 }
 echo "Native lookup navigation fields: {$labelCount}; tool rules and input metadata unchanged.\n";
+
+$recordCopy = require dirname(__DIR__).'/config/lookup-record-copy.php';
+$assert(array_keys($recordCopy) === ['a', 'aaaa', 'mx'], 'Reviewed record copy scope changed');
+$recordTextCount = 0;
+$recordTokens = static function (string $text): array {
+    preg_match_all('~https?://[^\s]+|(?<![A-Za-z0-9_])(?:IPv4|IPv6|AAAA|MX|DNS|TTL|SPF/DKIM|Mail Exchange|ServerNet|Google)(?![A-Za-z0-9_])|(?:[0-9]+\.){3}[0-9]+|[0-9]+|:[a-z_][a-z_0-9]*~u', $text, $matches);
+    $tokens = array_values(array_unique($matches[0]));
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+foreach ($recordCopy as $record => $versions) {
+    $assert(array_keys($versions) === TARGET_LOCALES, "Lookup $record detail locale inventory");
+    $tool = $lookup['types'][$record];
+    $reference = $tool['en'];
+    unset($reference['t'], $reference['placeholder']);
+    $sourceFields = flattenDictionary($reference);
+    foreach ($versions as $locale => $copy) {
+        $assert(array_keys($copy) === array_keys($reference), "Lookup $record/$locale detail shape");
+        $assert(count($copy['faq']) === count($reference['faq']), "Lookup $record/$locale FAQ length");
+        $targetFields = flattenDictionary($copy);
+        $assert(array_keys($targetFields) === array_keys($sourceFields), "Lookup $record/$locale field inventory");
+        $assert($tool['en']['placeholder'] === 'example.com', "Lookup $record preserved input example");
+        $assert(isset($navigation['labels'][$record][$locale]), "Lookup $record/$locale missing shared navigation title");
+        foreach ($targetFields as $field => $value) {
+            $assert(is_string($value) && trim($value) !== '' && strip_tags($value) === $value && $value !== $sourceFields[$field],
+                "Lookup $record/$locale/$field requires genuine plain-text copy");
+            $assert($recordTokens($value) === $recordTokens($sourceFields[$field]),
+                "Lookup $record/$locale/$field technical literal, numeric value or URL drifted");
+            $recordTextCount++;
+        }
+    }
+}
+echo "Native DNS record detail fields: {$recordTextCount}; no tool submissions.\n";

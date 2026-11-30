@@ -279,11 +279,6 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 }
             }
             self::assertSame((float) count($types), $dom->evaluate('count(//*[@id="lk-type"]//option)'), $path.'/existing options');
-            // Do not mistake translated navigation for a complete detail page.
-            $bodyLocale = $review ? 'en' : $locale;
-            $copy = $types['a'][$bodyLocale];
-            self::assertSame($copy['h1a'].' '.$copy['h1b'],
-                $dom->evaluate('normalize-space(//h1)'), $path.'/unchanged detail copy');
         }
         Http::assertNothingSent();
     }
@@ -293,6 +288,43 @@ class GrowthArticleLocaleRenderTest extends TestCase
         return in_array($locale, self::REVIEW, true)
             ? config('lookup-navigation.labels.'.$key.'.'.$locale)
             : config('lookup.types.'.$key.'.'.$locale.'.t');
+    }
+
+    public function test_reviewed_dns_records_render_complete_native_detail_copy_in_shared_view(): void
+    {
+        $this->withoutExceptionHandling();
+        foreach (self::DIRECTIONS as $locale => $dir) {
+            $review = in_array($locale, self::REVIEW, true);
+            $prefix = $review ? self::FIXTURE_PREFIX.'/'.$locale : ($locale === 'fa' ? '' : '/'.$locale);
+            foreach (['a', 'aaaa', 'mx'] as $record) {
+                $path = $prefix.'/lookup/'.$record;
+                $source = config('lookup.types.'.$record);
+                $copy = $review ? config('lookup-record-copy.'.$record.'.'.$locale) : $source[$locale];
+                self::assertIsArray($copy, $path.'/direct locale map');
+                $response = $this->get($path)->assertOk()->assertViewIs('pages.lookup');
+                $dom = $this->xpath($response->getContent());
+                $this->assertDirection($dom, $locale, $dir, $path);
+                self::assertSame($copy['h1a'].' '.$copy['h1b'], $dom->evaluate('normalize-space(//h1)'), $path.'/heading');
+                self::assertSame($copy['meta_d'], $dom->evaluate('string(//meta[@name="description"]/@content)'), $path.'/description');
+                self::assertSame('example.com', $dom->evaluate('string(//*[@id="lk-input"]/@placeholder)'), $path.'/example');
+                self::assertSame('ltr', $dom->evaluate('string(//*[@id="lk-input"]/@dir)'), $path.'/technical input direction');
+                self::assertSame($record, $dom->evaluate('string(//*[@id="lk-form"]/@data-type)'), $path.'/unchanged type');
+                $response->assertSeeText($copy['intro']);
+                foreach ($copy['faq'] as $i => $faq) {
+                    $item = '(//details[contains(@class,"lk-faq-item")])['.($i + 1).']';
+                    self::assertSame($faq['q'], $dom->evaluate('string('.$item.'/summary)'), $path.'/FAQ question');
+                    self::assertSame($faq['a'], $dom->evaluate('string('.$item.'/p)'), $path.'/FAQ answer');
+                }
+            }
+            // Labels for all records do not imply that their page bodies are ready.
+            if ($review) {
+                $fallback = config('lookup.types.ns.en');
+                $html = $this->get($prefix.'/lookup/ns')->assertOk()->getContent();
+                self::assertSame($fallback['h1a'].' '.$fallback['h1b'],
+                    $this->xpath($html)->evaluate('normalize-space(//h1)'), $locale.'/unstaged legacy fallback');
+            }
+        }
+        Http::assertNothingSent();
     }
 
     private function assertLookupCard(DOMXPath $dom, string $key, string $label, string $path): void
