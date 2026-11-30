@@ -209,6 +209,7 @@ class CloudPlan extends Model
                         ->whereIn('provider_ref', RobotGpuCatalog::ids())
                         ->where('network_terms->contract', RobotGpuCatalog::CONTRACT)
                         ->where('network_terms->pricing_proof', $gpuProof)
+                        ->where('network_terms->delivery_ready', true)
                         ->where('synced_at', '>=', now()->subMinutes(RobotGpuSales::MAX_QUOTE_AGE_MINUTES)));
                 }
             })
@@ -306,8 +307,11 @@ class CloudPlan extends Model
             if (! $sales->enabled()) {
                 return 'off';
             }
-            if (! $sales->freshPlan($this)) {
+            if (! $sales->freshQuote($this)) {
                 return 'price';
+            }
+            if (! $sales->freshPlan($this)) {
+                return 'off';
             }
         }
         if ($this->provider === 'vpstc' && ! app(\App\Services\Cloud\VpsTcSales::class)->enabled()) {

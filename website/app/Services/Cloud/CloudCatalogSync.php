@@ -60,7 +60,7 @@ class CloudCatalogSync
                     $this->syncImages('hetzner-robot', $catalog['images'], [], false);
                     $count = $this->syncPlans('hetzner-robot', $catalog['plans'], [], RobotGpuCatalog::ids());
                     $verified = $scope()->where('is_active', true)->get()
-                        ->filter(fn (CloudPlan $plan) => app(RobotGpuSales::class)->freshPlan($plan))
+                        ->filter(fn (CloudPlan $plan) => app(RobotGpuSales::class)->freshQuote($plan))
                         ->modelKeys();
                     app(CloudPricingSnapshot::class)->revalidatePlans(array_map('intval', $verified));
                     return $count;

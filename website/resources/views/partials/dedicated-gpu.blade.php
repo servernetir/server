@@ -56,6 +56,8 @@
                 <div class="gpu-dedicated-sub"><span>{{ __('dedicated_gpu.first') }}</span><b>{{ $offer['first'] }}</b></div>
                 @if($offer['url'])
                   <a class="btn btn-primary" href="{{ $offer['url'] }}">{{ __('dedicated_gpu.order') }}</a>
+                @elseif($offer['delivery_unavailable'] ?? false)
+                  <span class="gpu-dedicated-pending">{{ __('dedicated_gpu.delivery_unavailable') }}</span>
                 @else
                   <span class="gpu-dedicated-pending">{{ __('dedicated_gpu.not_open') }}</span>
                 @endif

@@ -27,7 +27,8 @@ class SyncRobotGpuCatalog extends Command
                     $pricing->priceFor($row['cost_eur_cents'], 'hetzner-robot')['irt'],
                     count($row['network_terms']['os_refs']),
                 ], $result['plans']));
-            $this->line('Verified offers: '.count($result['plans']).'. No order or catalog write performed.');
+            $native = count(array_filter($result['plans'], fn ($row) => data_get($row, 'network_terms.delivery_ready') === true));
+            $this->line('Verified quotes: '.count($result['plans']).'; native Linux delivery candidates: '.$native.'. No order or catalog write performed.');
             return $result['plans'] !== [] ? self::SUCCESS : self::FAILURE;
         }
         try {

@@ -12,10 +12,12 @@ on:
       - 'website/app/Services/Billing/RobotGpuExpiry.php'
       - 'website/app/Services/Payment/PaymentService.php'
       - 'website/app/Http/Controllers/Account/CloudStoreController.php'
+      - 'website/app/Http/Controllers/Admin/CloudController.php'
       - 'website/app/Console/Commands/RunServiceLifecycle.php'
       - 'website/lang/*/dedicated_gpu.php'
       - 'website/resources/views/partials/dedicated-gpu.blade.php'
       - 'website/resources/views/account/cloud-store.blade.php'
+      - 'website/resources/views/admin/cloud.blade.php'
       - 'website/routes/console.php'
       - 'website/tests/Feature/RobotDedicatedGpuTest.php'
       - '.github/workflows/robot-dedicated-gpu.yml'
@@ -27,7 +29,9 @@ on:
       - 'website/app/Services/Billing/RobotGpuExpiry.php'
       - 'website/app/Services/Cloud/CloudProvisioner.php'
       - 'website/app/Http/Controllers/Account/CloudStoreController.php'
+      - 'website/app/Http/Controllers/Admin/CloudController.php'
       - 'website/resources/views/partials/dedicated-gpu.blade.php'
+      - 'website/resources/views/admin/cloud.blade.php'
       - 'website/lang/*/dedicated_gpu.php'
       - 'website/tests/Feature/RobotDedicatedGpuTest.php'
       - '.github/workflows/robot-dedicated-gpu.yml'
@@ -72,4 +76,4 @@ jobs:
       - name: Fake Robot and existing billing/checkout paths only
         working-directory: website
         run: |
-          vendor/bin/phpunit tests/Feature/RobotDedicatedGpuTest.php tests/Feature/GpuImageCatalogueBatchTest.php tests/Feature/CloudHetznerRobotTest.php tests/Feature/ServiceRenewalCoverageTest.php
+          vendor/bin/phpunit tests/Feature/RobotDedicatedGpuTest.php tests/Feature/GpuImageCatalogueBatchTest.php tests/Feature/CloudHetznerRobotTest.php tests/Feature/ServiceRenewalCoverageTest.php tests/Feature/CloudPlanTableTest.php tests/Feature/GpuPageTest.php

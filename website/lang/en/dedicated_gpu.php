@@ -35,4 +35,5 @@ return [
     'expiry_subject' => 'Dedicated GPU — paid rental period ended',
     'expiry_notice' => 'The paid period of :service has ended without renewal. Cancellation has been initiated under your agreed terms. Service management in the panel is closed; the server and its data are subject to permanent deletion.',
     'review_link' => 'Request an eligibility review',
+    'delivery_unavailable' => 'Verified quote; automatic operating-system installation is not currently available. Ordering this model is paused.',
 ];

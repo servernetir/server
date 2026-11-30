@@ -35,4 +35,5 @@ return [
     'expiry_subject' => 'Özel GPU — kira süresi sona erdi',
     'expiry_notice' => ':service hizmetinin ödenen süresi yenileme yapılmadan sona erdi. Kabul edilen şartlar uyarınca iptal işlemi başlatıldı. Panelde hizmet yönetimi kapatıldı; sunucu ve verileri kalıcı olarak silinecektir.',
     'review_link' => 'Satış uygunluğu incelemesi isteyin',
+    'delivery_unavailable' => 'Fiyat doğrulandı; otomatik işletim sistemi kurulumu şu anda kullanılamıyor. Bu modelin siparişi duraklatıldı.',
 ];
