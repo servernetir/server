@@ -1,0 +1,18 @@
+# Public search discovery refresh — 30 November 2026
+
+Scope: technical SEO, accurate public discovery documents, and the domain-name tool. Private Search Console and analytics data are deliberately omitted from this public repository.
+
+## Evidence and changes
+
+- Public HTTP observations before this change confirmed that the mail hostname returned duplicate marketing pages, including webdesign, status, transactional email and developers, and also served the main site's discovery documents. The previous allowlist already handled other public paths such as AUP. Add exact marketing and discovery paths to that allowlist; GET and HEAD preserve the path and query in a single permanent redirect to the main HTTPS host. Do not change mail DNS, webmail, autodiscover, authentication, API, account, order or non-safe-method behavior.
+- Keep the established public languages and the separately gated market introductions distinct. The machine-readable service directory lists only actually published market introductions, and adds the domain name generator, browser speed test and a curated selection of published guide translations. It never advertises a draft, a missing translation, or an unpublished market locale. The file is a supplementary reference, not an indexing or AI citation guarantee.
+- Improve the domain-name tool's native search titles and descriptions and make its help content available in seven languages. Only already registered and published routes are served; this change does not activate any new locale or change the generator's AI, registry or payment logic. The domain search page has a crawlable, localized link to the free generator.
+- Preserve the existing independent search and training crawler decisions. Extend private-path and duplicate-filter rules to the four new locale prefixes, without blocking their public service introductions or introducing new access rules.
+
+## Acceptance and release boundary
+
+The focused regression tests are in SearchOpportunityNovemberTest, included in the existing commercial SEO CI. The tests cover precise mail redirects and negative controls with a synthetic next handler, published guides and market flags, native domain-tool content, the domain search link, and deterministic robots output. PHP/application tests must run in the isolated CI checkout before merge. No provider purchases or real AI requests are part of acceptance.
+
+Source changes contain no migration, service, pricing, network, cache-policy or authorization change. Source review and merge are not production publication. Use the approved signed web-release workflow with a new exact manifest, the current live preimages, an exclusive release window, a private backup and the correct public document root for robots.txt. Do not copy a whole directory or overwrite a newer locale release. Verify representative localized pages, exact 301 targets, the canonical host's XML and llms output, the live tool link and metadata, and unchanged mail and checkout controls. Restore only the manifest-scoped preimages if acceptance fails.
+
+The previously reported server-transfer guide and Mexico country landing page responded as ordinary public pages on the live check; do not remove them from discovery solely because of historical coverage reports. A cold versus repeated GPU request differed substantially, and prior inline-style changes had caused layout shifts; profile cold rendering and front-end LCP independently before changing the GPU design or caching eligibility.

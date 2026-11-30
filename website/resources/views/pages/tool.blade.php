@@ -11,11 +11,13 @@
         'speedtest'   => ['t' => __('ui.tl_spt_t'),   'd' => __('ui.tl_spt_d')],
     ][$slug];
     $seo = $seo ?? ['intro' => '', 'steps' => [], 'faq' => []];
+    $seoTitle = $seo['meta_title'] ?? $meta['t'];
+    $seoDescription = $seo['meta_description'] ?? $meta['d'];
     $toolUrl = url()->current();
 @endphp
 
-@section('title', $meta['t'].' — '.__('ui.brand'))
-@section('description', $meta['d'])
+@section('title', $seoTitle.' — '.__('ui.brand'))
+@section('description', $seoDescription)
 
 @section('content')
 @php $loc = app()->getLocale(); @endphp
@@ -98,7 +100,7 @@
         '@'.'context'         => 'https://schema.org',
         '@type'               => 'WebApplication',
         'name'                => $meta['t'],
-        'description'         => $meta['d'],
+        'description'         => $seoDescription,
         'url'                 => $toolUrl,
         'applicationCategory' => 'UtilitiesApplication',
         'operatingSystem'     => 'Any',

@@ -1,0 +1,90 @@
+name: Search discovery source checks
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Http/Middleware/ConsoleHost.php'
+      - 'website/app/Http/Controllers/SiteController.php'
+      - 'website/app/Http/Controllers/ToolController.php'
+      - 'website/app/Support/RobotsPolicy.php'
+      - 'website/config/seo.php'
+      - 'website/public/robots.txt'
+      - 'website/resources/content/tools-seo.php'
+      - 'website/resources/views/pages/tool.blade.php'
+      - 'website/resources/views/pages/domain-search.blade.php'
+      - 'website/tests/Feature/SearchOpportunityNovemberTest.php'
+      - '.github/workflows/seo-discovery-source.yml'
+  push:
+    branches: [develop]
+    paths:
+      - 'website/app/Http/Middleware/ConsoleHost.php'
+      - 'website/app/Http/Controllers/SiteController.php'
+      - 'website/app/Http/Controllers/ToolController.php'
+      - 'website/app/Support/RobotsPolicy.php'
+      - 'website/config/seo.php'
+      - 'website/public/robots.txt'
+      - 'website/resources/content/tools-seo.php'
+      - 'website/resources/views/pages/tool.blade.php'
+      - 'website/resources/views/pages/domain-search.blade.php'
+      - 'website/tests/Feature/SearchOpportunityNovemberTest.php'
+      - '.github/workflows/seo-discovery-source.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      APP_URL: 'http://localhost'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      PAGE_CACHE: 'false'
+      EXCHANGE_ENABLED: 'false'
+      COMPOSER_NO_INTERACTION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies in isolated checkout
+        working-directory: website
+        run: |
+          set -euo pipefail
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          php -v
+          git rev-parse HEAD
+          composer install --prefer-dist --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs
+          php artisan package:discover --ansi
+      - name: Lint and exercise public search discovery contracts
+        working-directory: website
+        run: |
+          set -euo pipefail
+          php -l app/Http/Middleware/ConsoleHost.php
+          php -l app/Http/Controllers/SiteController.php
+          php -l app/Http/Controllers/ToolController.php
+          php -l config/seo.php
+          php -l resources/content/tools-seo.php
+          php -l tests/Feature/SearchOpportunityNovemberTest.php
+          vendor/bin/phpunit tests/Feature/SearchOpportunityNovemberTest.php tests/Feature/DomainIdeasTest.php tests/Feature/ConsoleHostTest.php tests/Feature/RobotsPolicyTest.php --display-warnings --fail-on-warning --colors=never
+      - name: Record boundary
+        if: always()
+        run: |
+          echo 'Independent source checks only; historical manifest checks, merge requirements and signed production release gates remain unchanged.' >> "$GITHUB_STEP_SUMMARY"
