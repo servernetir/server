@@ -194,15 +194,19 @@ foreach ($navigation as $map => $entries) {
 echo "Native lookup navigation fields: {$labelCount}; tool rules and input metadata unchanged.\n";
 
 $recordCopy = require dirname(__DIR__).'/config/lookup-record-copy.php';
-$assert(array_keys($recordCopy) === ['a', 'aaaa', 'mx', 'ns', 'txt', 'cname'], 'Reviewed record copy scope changed');
+$assert(array_keys($recordCopy) === array_keys($lookup['types']), 'Every existing lookup detail page requires native copy');
 $recordTextCount = 0;
-$recordTokens = static function (string $text, bool $extended): array {
+$firstRecords = ['a', 'aaaa', 'mx', 'ns', 'txt', 'cname'];
+$recordTokens = static function (string $text, string $record) use ($firstRecords): array {
     $terms = 'IPv4|IPv6|AAAA|MX|DNS|TTL|SPF/DKIM|Mail Exchange|ServerNet|Google';
-    if ($extended) {
+    if (in_array($record, ['ns', 'txt', 'cname'], true)) {
         $terms .= '|www\.example\.com|example\.com|www|NS|TXT|CNAME|ALIAS|IP|CDN|SPF|DKIM|DMARC|Microsoft';
     }
+    if (! in_array($record, $firstRecords, true)) {
+        $terms = 'DNSSEC|DNSKEY|DS|AD|DNSBL|DNS|SOA|CAA|PTR|NS|SSL/TLS|SSL|TLS|HTTPS|HTTP|TCP|ICMP|IPv4|IPv6|IPs?|TTFB|TTL|SPF|DKIM|DMARC|MX|SSH|FTP|HSTS|CSP|XFO|X-Frame-Options|Content-Security-Policy|X-Content-Type-Options|Referrer-Policy|Permissions-Policy|frame-ancestors|nosniff|Report-Only|Core Web Vitals|LCP|CLS|TBT|WebP|Lighthouse|PageSpeed|Googlebot|Google|Gmail|Cloudflare|Quad9|Spamhaus|SpamCop|SORBS|ServerNet|DigiCert|CDN|SEO|check-host\.net|securityheaders\.com|example\.com|htaccess';
+    }
     preg_match_all('~https?://[^\s]+|(?<![A-Za-z0-9_])(?:'.$terms.')(?![A-Za-z0-9_])|(?:[0-9]+\.){3}[0-9]+|[0-9]+|:[a-z_][a-z_0-9]*~u', $text, $matches);
-    $tokens = array_values(array_unique($matches[0]));
+    $tokens = array_values(array_unique(array_map(static fn (string $token): string => $token === 'IPs' ? 'IP' : $token, $matches[0])));
     sort($tokens, SORT_STRING);
 
     return $tokens;
@@ -211,11 +215,21 @@ foreach ($recordCopy as $record => $versions) {
     $assert(array_keys($versions) === TARGET_LOCALES, "Lookup $record detail locale inventory");
     $tool = $lookup['types'][$record];
     $reference = $tool['en'];
-    unset($reference['t'], $reference['placeholder']);
+    unset($reference['t']);
+    $localizedExample = in_array($record, ['blacklist', 'global-ping'], true);
+    if (! $localizedExample) {
+        unset($reference['placeholder']);
+    }
     $sourceFields = flattenDictionary($reference);
-    $extended = in_array($record, ['ns', 'txt', 'cname'], true);
     foreach (['fa', 'en', 'tr'] as $baseLocale) {
-        $assert($tool[$baseLocale]['placeholder'] === ($record === 'cname' ? 'www.example.com' : 'example.com'),
+        $example = match ($record) {
+            'cname' => 'www.example.com',
+            'reverse' => '8.8.8.8',
+            'redirects' => $baseLocale === 'tr' ? 'example.com/eski-sayfa' : 'example.com/old-page',
+            'blacklist', 'global-ping' => 'example.com '.['fa' => 'یا', 'en' => 'or', 'tr' => 'veya'][$baseLocale].' 1.2.3.4',
+            default => 'example.com',
+        };
+        $assert($tool[$baseLocale]['placeholder'] === $example,
             "Lookup $record/$baseLocale preserved input example");
     }
     foreach ($versions as $locale => $copy) {
@@ -224,11 +238,18 @@ foreach ($recordCopy as $record => $versions) {
         $targetFields = flattenDictionary($copy);
         $assert(array_keys($targetFields) === array_keys($sourceFields), "Lookup $record/$locale field inventory");
         $assert(isset($navigation['labels'][$record][$locale]), "Lookup $record/$locale missing shared navigation title");
+        if ($localizedExample) {
+            $assert($copy['placeholder'] === 'example.com '.['ru' => 'или', 'az' => 'və ya', 'fr' => 'ou', 'ar' => 'أو'][$locale].' 1.2.3.4',
+                "Lookup $record/$locale localized input example changed technical literals");
+        }
         foreach ($targetFields as $field => $value) {
             $assert(is_string($value) && trim($value) !== '' && strip_tags($value) === $value && $value !== $sourceFields[$field],
                 "Lookup $record/$locale/$field requires genuine plain-text copy");
-            $assert($recordTokens($value, $extended) === $recordTokens($sourceFields[$field], $extended),
-                "Lookup $record/$locale/$field technical literal, numeric value or URL drifted");
+            $assert(placeholders($value) === placeholders($sourceFields[$field]), "Lookup $record/$locale/$field placeholder drifted");
+            if (in_array($record, $firstRecords, true) || ! in_array($field, ['h1a', 'h1b'], true)) {
+                $assert($recordTokens($value, $record) === $recordTokens($sourceFields[$field], $record),
+                    "Lookup $record/$locale/$field technical literal, numeric value or URL drifted");
+            }
             // In these answers A denotes a record type, not the English article.
             if ($record === 'cname' && in_array($field, ['faq.1.q', 'faq.1.a', 'faq.2.a'], true)) {
                 $assert(preg_match('/(?<![A-Za-z0-9_])A(?![A-Za-z0-9_])/u', $value) === 1,
@@ -236,6 +257,10 @@ foreach ($recordCopy as $record => $versions) {
             }
             $recordTextCount++;
         }
+        // A natural heading can move an abbreviation between its two spans.
+        // Retain all factual tokens across the complete rendered heading.
+        $assert($recordTokens($copy['h1a'].' '.$copy['h1b'], $record) === $recordTokens($reference['h1a'].' '.$reference['h1b'], $record),
+            "Lookup $record/$locale combined heading changed technical facts");
     }
 }
-echo "Native DNS record detail fields: {$recordTextCount}; no tool submissions.\n";
+echo "Native lookup detail fields: {$recordTextCount}; no tool submissions.\n";

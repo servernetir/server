@@ -15,6 +15,7 @@ on:
       - 'website/tests/localization-page-audit-test.php'
       - 'website/tests/localization-config-audit-test.php'
       - 'website/tests/localization-gateway-test.mjs'
+      - 'website/tests/localization-lookup-detail-test.mjs'
       - 'website/tests/Feature/GrowthArticleLocaleRenderTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -23,6 +24,7 @@ on:
       - 'website/config/**'
       - 'website/app/Http/Controllers/Auth/**'
       - 'website/app/Http/Controllers/BlogController.php'
+      - 'website/app/Http/Controllers/LookupController.php'
       - 'website/app/Http/Middleware/**'
       - 'website/app/Providers/AppServiceProvider.php'
       - 'website/app/Services/BlogRepository.php'
@@ -61,6 +63,7 @@ jobs:
             website/resources/content/growth website/resources/content/growth-locales \
             'website/resources/views/pages/blog*.blade.php' website/resources/views/layouts/site.blade.php \
             website/app/Http/Controllers/BlogController.php website/app/Services/BlogRepository.php \
+            website/app/Http/Controllers/LookupController.php website/config/lookup-record-copy.php \
             website/app/Http/Middleware/ConsoleHost.php website/app/Http/Middleware/SetLocale.php \
             website/app/Providers/AppServiceProvider.php 'website/app/Models/Post*.php' \
             website/config/seo.php website/routes/web.php)
@@ -99,6 +102,7 @@ jobs:
       - name: Verify offline public translation batching and budget ledger
         run: |
           node tests/localization-gateway-test.mjs
+          node tests/localization-lookup-detail-test.mjs
           node scripts/localization-gateway.mjs plan
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         if: steps.growth_render.outputs.required == 'true'

@@ -46,7 +46,7 @@ class LookupController extends Controller
         if (is_array($copy) && ! isset($cfg[$locale])) {
             $cfg[$locale] = [
                 't' => $labels[$type],
-                'placeholder' => $cfg['en']['placeholder'],
+                'placeholder' => $copy['placeholder'] ?? $cfg['en']['placeholder'],
             ] + $copy;
         }
 
