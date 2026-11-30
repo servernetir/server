@@ -95,7 +95,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Check all 12 real Blade renders in mobile and desktop Chromium
+      - name: Check all market Blade renders in mobile and desktop Chromium
         env:
           INTERNATIONAL_MARKET_BROWSER_FIXTURES: ${{ runner.temp }}/international-market-browser-fixtures
         run: |
