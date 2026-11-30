@@ -237,6 +237,9 @@
       <div class="gpu-warn">
         <b>💡 {{ __('ui.gpu_warn_t') }}</b>
         <p>{{ __('ui.gpu_warn_d') }}</p>
+        @if(config('gpu_idle.enabled', false))
+          <p>{{ __(config('gpu_idle.enforce', false) ? 'gpu-idle.hourly_policy' : 'gpu-idle.preview_policy') }}</p>
+        @endif
       </div>
     @endif
 
