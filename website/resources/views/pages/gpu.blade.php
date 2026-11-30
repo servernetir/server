@@ -220,6 +220,7 @@
       </div>
       <div class="gpu-hero-links">
         <a class="btn btn-primary" href="#gpu-configure">{{ __('gpu.configure') }} <span aria-hidden="true">↓</span></a>
+        <a class="gpu-secondary" href="#gpu-dedicated">{{ __('dedicated_gpu.nav') }}</a>
         <a class="gpu-secondary" href="#gpu-app-guide">{{ __('gpu.explore_apps') }}</a>
       </div>
       <button type="button" class="gpu-motion-toggle" id="gpu-motion-toggle" hidden data-pause="{{ __('gpu.motion_pause') }}" data-play="{{ __('gpu.motion_play') }}">
@@ -322,6 +323,8 @@
         <p>{{ __('ui.gpu_empty_d') }}</p>
       </div>
     @endif
+
+    @include('partials.dedicated-gpu', ['dedicatedCards' => $dedicatedCards ?? []])
 
     <div class="gpu-how">
       <h2>{{ __('ui.gpu_how_t') }}</h2>

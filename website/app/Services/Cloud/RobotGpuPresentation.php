@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Services\Cloud;
+
+use App\Http\Controllers\Account\CloudStoreController;
+use App\Models\CloudLocation;
+use App\Models\CloudPlan;
+use Illuminate\Support\Facades\Schema;
+
+/** Public, white-labelled physical GPU cards; no supplier identifiers or costs. */
+final class RobotGpuPresentation
+{
+    public function cards(): array
+    {
+        $rows = Schema::hasTable('cloud_plans') && Schema::hasColumn('cloud_plans', 'network_terms')
+            ? CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids())
+                ->get()->keyBy(fn (CloudPlan $plan) => $plan->provider_ref.'@'.$plan->location_code)
+            : collect();
+        $locations = Schema::hasTable('cloud_locations')
+            ? CloudLocation::whereIn('code', ['fi-helsinki', 'de-falkenstein'])->get()->keyBy('code') : collect();
+        $sales = app(RobotGpuSales::class);
+        $pricing = app(CloudPricingSnapshot::class);
+        $current = Schema::hasTable('settings') && $pricing->current('hetzner-robot');
+        $eligibleIds = Schema::hasTable('cloud_plans') && Schema::hasColumn('cloud_plans', 'network_terms')
+            ? CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids())
+                ->sellable()->pluck('id')->all() : [];
+        $tax = Schema::hasTable('settings') ? CloudStoreController::taxPercent() : 0;
+        $cards = [];
+        foreach (RobotGpuCatalog::ids() as $id) {
+            $spec = RobotGpuCatalog::specs($id);
+            $offers = [];
+            foreach ($spec['locations'] as $site) {
+                $code = HetznerRobotClient::DC_MAP[$site]['code'];
+                $plan = $rows->get($id.'@'.$code);
+                $verified = $plan && $plan->is_active && $plan->in_stock && ! $plan->admin_disabled
+                    && ! CloudPlan::providerIsDisabled('hetzner-robot') && $current && $sales->freshPlan($plan)
+                    && ! in_array((int) $plan->id, CloudPricingSnapshot::excludedPlanIds(), true)
+                    && (int) $plan->price_irt > 0;
+                $month = $verified ? CloudStoreController::priceForCycle($plan, 'monthly') : 0;
+                $setup = $verified ? $plan->setupIrt() : 0;
+                $first = $month + $setup;
+                $first += (int) round($first * $tax / 100);
+                $loc = $locations->get($code);
+                $canOrder = $verified && in_array($plan->id, $eligibleIds, true);
+                $offers[] = [
+                    'location' => $loc?->label() ?: __('dedicated_gpu.location_'.$site),
+                    'monthly' => $month > 0 ? cloud_price($month) : null,
+                    'setup' => $month > 0 ? cloud_price($setup) : null,
+                    'first' => $month > 0 ? cloud_price($first) : null,
+                    'url' => $canOrder ? lroute('account.cloud.store', [
+                        'location' => $code, 'plan' => $plan->slug, 'cycle' => 'monthly', 'billing_mode' => 'cycle',
+                    ]) : null,
+                ];
+            }
+            $cards[] = [
+                'name' => 'BM-'.$spec['vcpu'].'-'.(int) ($spec['ram_mb'] / 1024),
+                'gpu' => $spec['gpu_model'], 'count' => $spec['gpu_count'],
+                'vram' => (int) ($spec['gpu_vram_mb'] / 1024), 'cores' => $spec['vcpu'],
+                'cpu' => $spec['cpu_label'], 'ram' => (int) ($spec['ram_mb'] / 1024),
+                'disk' => $spec['disk_label'], 'offers' => $offers,
+            ];
+        }
+        return $cards;
+    }
+}

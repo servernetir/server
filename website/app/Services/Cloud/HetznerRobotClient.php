@@ -16,10 +16,8 @@ use Illuminate\Support\Facades\Http;
  * نمی‌کند و کاربرِ Robot را مدیر باید در پنلِ Robot (تنظیمات ← Webservice)
  * جداگانه بسازد.
  *
- * 🔴 **خریدِ خودکار عمداً پیاده نشده** — همان قاعدهٔ OVH: سفارشِ Robot یک
- * تراکنشِ برگشت‌ناپذیرِ پولی است (و مزایده تک‌موجودی است؛ ممکن است بینِ
- * سفارشِ مشتری و خریدِ ما فروخته شود). `createServer()` صریح `manual`
- * برمی‌گرداند تا سرویس به صفِ تحویلِ دستیِ مدیر برود.
+ * EX/AX/Auction and legacy products retain manual procurement. The reviewed
+ * physical GPU family has a separate paid-order journal (RobotGpuOrders).
  *
  * ═══ درجهٔ اطمینانِ نگاشت ═══
  *
@@ -120,6 +118,13 @@ class HetznerRobotClient implements CloudProvider
         return filled($this->user()) && filled($this->pass());
     }
 
+    public function accountFingerprint(): string
+    {
+        // Credential rotation within the same Robot webservice user must not
+        // strand an already paid order. A different user requires review.
+        return hash_hmac('sha256', (string) $this->user(), (string) config('app.key'));
+    }
+
     public function capabilities(): array
     {
         return [
@@ -129,6 +134,8 @@ class HetznerRobotClient implements CloudProvider
             'metrics'        => false,
             'reset_password' => false,
             'ipv6'           => false,
+            // Legacy manual-delivery products keep their existing capability.
+            // The reviewed GPU order path verifies its own selected public key.
             'ssh_key'        => false,
             // IPِ اضافه از پنلِ Robot **دستی** سفارش داده می‌شود — مثل خودِ
             // سرور؛ true یعنی افزودنی در فروشگاه پرسیده و در description/صفِ
@@ -206,7 +213,20 @@ class HetznerRobotClient implements CloudProvider
         $std = $this->firstOkOf(['/order/server/product'], $stdErr);
 
         if ($std !== null) {
-            foreach ($this->unwrapRows($std) as $row) {
+            $standardRows = $this->unwrapRows($std);
+            $gpuRows = array_values(array_filter($standardRows,
+                fn ($row) => RobotGpuCatalog::supported((string) ($row['id'] ?? ''))));
+            if ($gpuRows !== []) {
+                $currency = $this->gpuCurrency();
+                $plans = array_merge($plans, $this->parseGpuRows($gpuRows, $currency));
+                if ($currency !== 'EUR') {
+                    $messages[] = 'قیمت GPU اختصاصی: ارز حساب تأیید نشد.';
+                }
+            }
+            foreach ($standardRows as $row) {
+                if (RobotGpuCatalog::supported((string) ($row['id'] ?? ''))) {
+                    continue;
+                }
                 $this->standardRowToPlans($row, $plans, $skippedCpu);
             }
         } else {
@@ -271,6 +291,113 @@ class HetznerRobotClient implements CloudProvider
             */
             'images'    => $this->imagesFromDists(array_merge((array) $std, (array) ($mkt ?? []))),
         ];
+    }
+
+    /**
+     * A scoped, read-only refresh used by the hourly GPU scheduler. Do not
+     * touch auction/CPU products on a partial supplier response.
+     */
+    public function fetchDedicatedGpuCatalog(): array
+    {
+        $r = $this->req('GET', '/order/server/product');
+        if (! $r['ok'] || ! is_array($r['body']) || ! array_is_list($r['body'])) {
+            return ['ok' => false, 'message' => 'کاتالوگ GPU اختصاصی تأیید نشد.'];
+        }
+        $currency = $this->gpuCurrency();
+        if ($currency !== 'EUR') {
+            return ['ok' => false, 'message' => 'ارز حساب GPU اختصاصی تأیید نشد.'];
+        }
+        $rows = array_values(array_filter($this->unwrapRows($r['body']),
+            fn ($row) => RobotGpuCatalog::supported((string) ($row['id'] ?? ''))));
+        $plans = $this->parseGpuRows($rows, $currency);
+        $locations = [];
+        foreach (self::DC_MAP as $m) {
+            $locations[] = [
+                'code' => $m['code'], 'country' => $m['country'], 'city' => $m['city'],
+                'provider_location' => $m['code'], 'latitude' => null, 'longitude' => null,
+            ];
+        }
+        $images = array_filter($this->imagesFromDists(array_map(fn ($row) => ['product' => $row], $rows)),
+            fn ($image) => RobotGpuCatalog::allowedDistribution((string) ($image['provider_ref'] ?? '')));
+        return ['ok' => true, 'plans' => $plans, 'locations' => $locations, 'images' => array_values($images)];
+    }
+
+    private function gpuCurrency(): string
+    {
+        $r = $this->req('GET', '/order/currency');
+        return $r['ok'] && is_string($r['body']['currency'] ?? null) ? $r['body']['currency'] : '';
+    }
+
+    private function parseGpuRows(array $rows, string $currency): array
+    {
+        $gpu = [];
+        $proof = app(RobotGpuSales::class)->pricingProof();
+        foreach ($rows as $row) {
+            $id = strtoupper((string) ($row['id'] ?? ''));
+            if (RobotGpuCatalog::supported($id)) {
+                $gpu[$id][] = $row;
+            }
+        }
+        $plans = [];
+        foreach ($gpu as $matches) {
+            if (count($matches) === 1) {
+                $plans = array_merge($plans, app(RobotGpuCatalog::class)->rows($matches[0], $currency, $proof));
+            }
+        }
+        return $plans;
+    }
+
+    /** Verify one exact product and datacenter just before invoicing/procurement. */
+    public function dedicatedGpuQuote(string $id, string $location): ?array
+    {
+        if (! RobotGpuCatalog::supported($id)) {
+            return null;
+        }
+        $currency = $this->gpuCurrency();
+        if ($currency !== 'EUR') {
+            return null;
+        }
+        $r = $this->req('GET', '/order/server/product/'.rawurlencode($id));
+        $product = $r['body']['product'] ?? null;
+        if (! $r['ok'] || ! is_array($product) || ($product['id'] ?? null) !== $id) {
+            return null;
+        }
+        $matches = array_values(array_filter($this->parseGpuRows([$product], $currency),
+            fn ($row) => $row['provider_location'] === $location));
+        return count($matches) === 1 ? $matches[0] : null;
+    }
+
+    /** No supplier comment: Robot processes commented orders manually. */
+    public function submitDedicatedGpuOrder(array $request): array
+    {
+        $r = $this->req('POST', '/order/server/transaction', $request);
+        return ['ok' => $r['ok'] && $r['status'] === 201,
+            'transaction' => $r['body']['transaction'] ?? null];
+    }
+
+    public function dedicatedGpuTransaction(string $id): ?array
+    {
+        $r = $this->req('GET', '/order/server/transaction/'.rawurlencode($id));
+        return $r['ok'] && is_array($r['body']['transaction'] ?? null) ? $r['body']['transaction'] : null;
+    }
+
+    /** A documented exact-resource 404 is the only proof of disappearance. */
+    public function dedicatedGpuServer(string $id): array
+    {
+        $r = $this->req('GET', '/server/'.rawurlencode($id));
+        $server = $r['body']['server'] ?? null;
+        return [
+            'absent' => $r['status'] === 404 && data_get($r['body'], 'error.code') === 'SERVER_NOT_FOUND',
+            'server' => $r['ok'] && is_array($server) && (string) ($server['server_number'] ?? '') === $id ? $server : null,
+        ];
+    }
+
+    public function cancelDedicatedGpuServer(string $id): bool
+    {
+        $r = $this->req('POST', '/server/'.rawurlencode($id).'/cancellation', [
+            'cancellation_date' => 'now', 'reserve_location' => 'false',
+        ]);
+        return $r['ok'] === true;
     }
 
     /**
@@ -451,11 +578,16 @@ class HetznerRobotClient implements CloudProvider
         $gex = null;
 
         foreach (self::GEX_SPECS as $prefix => $spec) {
-            if (str_starts_with(strtoupper($id), $prefix) || str_starts_with(strtoupper($name), $prefix)) {
+            if (strtoupper($id) === $prefix || ($prefix !== 'GEX131' && strtoupper($id) === $prefix.'-1')) {
                 $gex = $spec;
 
                 break;
             }
+        }
+
+        if ($gex === null && str_starts_with(strtoupper($id), 'GEX')) {
+            $skippedCpu[] = $name.' (GPU configuration not reviewed)';
+            return;
         }
 
         // مشخصات: GEX از جدولِ ثابت؛ بقیه از متنِ توضیح (CPU از جدولِ هسته)
@@ -769,9 +901,34 @@ class HetznerRobotClient implements CloudProvider
 
     public function uploadSshKey(string $name, string $publicKey): array
     {
-        return ['ok' => false, 'message' => 'کلیدِ SSH در تحویلِ دستی توسطِ مدیر ست می‌شود.'];
+        $key = \App\Models\CloudSshKey::inspect($publicKey);
+        if (! $key['ok'] || ! in_array($key['type'], ['ssh-rsa', 'ssh-ed25519', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521'], true)) {
+            return ['ok' => false, 'message' => 'کلید عمومی SSH پشتیبانی نمی‌شود.'];
+        }
+        $fingerprint = $key['fingerprint'];
+        // A pre-existing fingerprint must contain the same actual public key.
+        $known = $this->req('GET', '/key/'.rawurlencode($fingerprint));
+        if ($known['ok']) {
+            return $this->verifiedGpuKey($known['body']['key'] ?? null, $key);
+        }
+        if ($known['status'] !== 404) {
+            return ['ok' => false, 'message' => 'تأیید کلید عمومی انجام نشد.'];
+        }
+        $this->req('POST', '/key', ['name' => $name, 'data' => $key['normalized']]);
+        $read = $this->req('GET', '/key/'.rawurlencode($fingerprint));
+        return $this->verifiedGpuKey($read['body']['key'] ?? null, $key);
     }
 
+    private function verifiedGpuKey(mixed $remote, array $expected): array
+    {
+        $actual = is_array($remote) && is_string($remote['data'] ?? null)
+            ? \App\Models\CloudSshKey::inspect($remote['data']) : null;
+        $keyData = fn (string $s) => implode(' ', array_slice(explode(' ', $s), 0, 2));
+        $ok = ($actual['ok'] ?? false) && ($remote['fingerprint'] ?? null) === $expected['fingerprint']
+            && hash_equals($keyData($expected['normalized']), $keyData($actual['normalized']));
+        return $ok ? ['ok' => true, 'ref' => $expected['fingerprint'], 'message' => '']
+            : ['ok' => false, 'message' => 'تطبیق کلید عمومی SSH تأیید نشد.'];
+    }
     public function addExtraIps(string $ref, int $count): array
     {
         return ['ok' => false, 'message' => 'IP اضافه برای سرورِ فیزیکی از پنلِ زیرساخت سفارش داده می‌شود.'];

@@ -203,6 +203,9 @@ class ServiceController extends Controller
      */
     private function cancellable(Service $service): bool
     {
+        if (\App\Services\Cloud\RobotGpuSales::orderMayExist($service)) {
+            return false; // A possibly charged physical order needs exact supplier reconciliation.
+        }
         return ! $service->hasUnverifiedBillingTerms() && ! $service->isInternalInfrastructure()
             && (in_array($service->status, ['awaiting_provision', 'provision_failed'], true)
             || ($service->status === 'active' && $service->provision_status === 'failed')

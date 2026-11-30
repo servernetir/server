@@ -344,6 +344,10 @@ class CloudInstance extends Model
      */
     public function readyForNotice(): bool
     {
+        if ($this->service && \App\Services\Cloud\RobotGpuSales::handles($this->service)
+            && ($this->service->provision_status !== 'done' || data_get($this->meta, 'dedicated_gpu_access_verified') !== true)) {
+            return false;
+        }
         if ($this->service && \App\Services\Cloud\ManagedN8nCatalog::handles($this->service)
             && data_get($this->meta, 'n8n.state') !== 'ready') { return false; }
         if ($this->isGpuApp() && $this->service && GpuCapacityOrders::unpaid($this->service)) {
@@ -437,6 +441,10 @@ class CloudInstance extends Model
 
     public function isDelivered(): bool
     {
+        if ($this->service && \App\Services\Cloud\RobotGpuSales::handles($this->service)
+            && ($this->service->provision_status !== 'done' || data_get($this->meta, 'dedicated_gpu_access_verified') !== true)) {
+            return false;
+        }
         if ($this->service && \App\Services\Cloud\ManagedN8nCatalog::handles($this->service)
             && data_get($this->meta, 'n8n.state') !== 'ready') { return false; }
         if ($this->isGpuApp() && $this->service && GpuCapacityOrders::unpaid($this->service)) {
