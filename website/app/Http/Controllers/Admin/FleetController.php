@@ -78,17 +78,21 @@ class FleetController extends Controller
             ->withQueryString();
 
         $ids = $assets->getCollection();
+        $lastScan = FleetScanner::lastScan();
+        $saladScanAt = $this->freshSaladScanAt($lastScan);
+        [$summary, $byProvider] = $this->overview($saladScanAt);
 
         return view('admin.fleet', [
             'needsMigration' => false,
             'assets'    => $assets,
             'filters'   => $filters,
-            'summary'   => $this->summary(),
-            'byProvider' => $this->byProvider(),
+            'summary'   => $summary,
+            'byProvider' => $byProvider,
+            'saladScanAt' => $saladScanAt,
             'services'  => $this->serviceIndex($ids),
             'customers' => $this->customerIndex($ids),
-            'lastScan'  => FleetScanner::lastScan(),
-            'stale'     => $this->isStale(),
+            'lastScan'  => $lastScan,
+            'stale'     => $this->isStale($lastScan),
             'providers' => $this->providerOptions(),
             'eurRate'   => $this->eurRate(),
             'realLabel' => fn (?string $p) => $this->manager->realLabel($p),
@@ -103,6 +107,7 @@ class FleetController extends Controller
             'filters'    => $this->filters(request()),
             'summary'    => [],
             'byProvider' => [],
+            'saladScanAt' => null,
             'services'   => collect(),
             'customers'  => collect(),
             'lastScan'   => null,
@@ -194,76 +199,80 @@ class FleetController extends Controller
      * ⚠️ عمداً مستقل از فیلتر: اگر کاشی‌ها با فیلتر عوض می‌شدند، مدیر بعد از یک
      * جست‌وجو عددِ «نشتیِ ماهانه» را کوچک می‌دید و نتیجه می‌گرفت مشکل حل شده.
      */
-    private function summary(): array
+    private function overview(?\DateTimeInterface $saladScanAt): array
     {
-        $rows = InfraAsset::query()
-            ->selectRaw('link_state, role, acknowledged_at is null as unseen, count(*) as n, sum(cost_eur_cents) as cost')
-            ->groupBy('link_state', 'role', 'unseen')
-            ->get();
-
         $out = [
             'total' => 0, 'attached' => 0, 'orphan' => 0, 'zombie' => 0, 'ghost' => 0,
-            'live' => 0, 'monthly_cents' => 0, 'leak_cents' => 0, 'todo' => 0,
-            'owned_cents' => 0, 'unpriced' => 0,
+            'live' => 0, 'monthly_cents' => 0, 'monthly_exposure_cents' => 0,
+            'leak_cents' => 0, 'leak_catalog_cents' => 0, 'todo' => 0,
+            'owned_cents' => 0, 'owned_exposure_cents' => 0, 'unpriced' => 0,
+            'off_reported_count' => 0, 'off_reported_cents' => 0,
+            'off_reported_leak_count' => 0, 'off_reported_leak_cents' => 0,
+            'wasted_cents' => 0,
         ];
+        $providers = [];
 
-        foreach ($rows as $r) {
-            $n = (int) $r->n;
-            $cost = (int) $r->cost;
-            $out['total'] += $n;
-            $out[$r->link_state] = ($out[$r->link_state] ?? 0) + $n;
+        // یک گذرِ خواندنی و کم‌حافظه؛ همان رده‌بندیِ مدل در کاشی‌ها، کارت
+        // زیرساخت، جدول و CSV استفاده می‌شود. هیچ استعلامی در GET صفحه نیست.
+        foreach (InfraAsset::query()->select([
+            'provider', 'provider_status', 'link_state', 'role', 'acknowledged_at',
+            'cost_eur_cents', 'unlinked_since', 'last_seen_at',
+        ])->cursor() as $a) {
+            $cost = (int) $a->cost_eur_cents;
+            $exposure = $a->monthlyExposureEurCents($saladScanAt) ?? 0;
+            $offReported = $a->wasReportedOffSalad($saladScanAt);
+            $out['total']++;
+            $out[$a->link_state] = ($out[$a->link_state] ?? 0) + 1;
 
-            if (in_array($r->link_state, InfraAsset::BILLABLE_STATES, true)) {
-                $out['live'] += $n;
+            if (in_array($a->link_state, InfraAsset::BILLABLE_STATES, true)) {
+                $out['live']++;
                 $out['monthly_cents'] += $cost;
+                $out['monthly_exposure_cents'] += $exposure;
+                $out['unpriced'] += (int) ($cost === 0);
+
+                $slug = (string) $a->provider;
+                $providers[$slug] ??= [
+                    'provider' => $slug,
+                    'n' => 0, 'leaking' => 0, 'cost' => 0, 'exposure' => 0,
+                    'off_reported' => 0, 'off_catalog_cents' => 0,
+                ];
+                $providers[$slug]['n']++;
+                $providers[$slug]['cost'] += $cost;
+                $providers[$slug]['exposure'] += $exposure;
+                $providers[$slug]['leaking'] += (int) in_array($a->link_state, InfraAsset::LEAKING_STATES, true);
+
+                if ($offReported) {
+                    $out['off_reported_count']++;
+                    $out['off_reported_cents'] += $cost;
+                    $providers[$slug]['off_reported']++;
+                    $providers[$slug]['off_catalog_cents'] += $cost;
+                }
             }
 
-            if (in_array($r->link_state, InfraAsset::LEAKING_STATES, true)) {
-                if (in_array($r->role, InfraAsset::OWNED_ROLES, true)) {
+            if (in_array($a->link_state, InfraAsset::LEAKING_STATES, true)) {
+                if (in_array($a->role, InfraAsset::OWNED_ROLES, true)) {
                     $out['owned_cents'] += $cost;
+                    $out['owned_exposure_cents'] += $exposure;
                 } else {
-                    $out['leak_cents'] += $cost;
+                    $out['leak_catalog_cents'] += $cost;
+                    $out['leak_cents'] += $exposure;
+                    // این ستون فقط ظرفیت نظری گذشته است؛ تاریخچهٔ اجرای
+                    // واقعی را از خاموشی امروز نتیجه نمی‌گیریم.
+                    $out['wasted_cents'] += $a->wastedEurCents();
+                    $out['todo'] += (int) $a->needsDecision();
 
-                    if ($r->unseen) {
-                        $out['todo'] += $n;
+                    if ($offReported) {
+                        $out['off_reported_leak_count']++;
+                        $out['off_reported_leak_cents'] += $cost;
                     }
                 }
             }
         }
 
-        // ماشین‌هایی که بهایشان را نمی‌دانیم — عددِ نشتی به همان اندازه کمتر از
-        // واقع است. پنهان‌کردنِ این عدد یعنی گزارشِ خوش‌بینانه.
-        $out['unpriced'] = InfraAsset::whereIn('link_state', InfraAsset::BILLABLE_STATES)
-            ->where('cost_eur_cents', 0)->count();
+        $byProvider = array_map(fn (array $p) => $p + ['label' => $this->manager->realLabel($p['provider'])], array_values($providers));
+        usort($byProvider, fn (array $a, array $b) => ($b['n'] <=> $a['n']) ?: strcmp($a['provider'], $b['provider']));
 
-        // پولی که تا امروز بابتِ ماشین‌های رهاشده داده‌ایم
-        $out['wasted_cents'] = (int) InfraAsset::query()
-            ->whereIn('link_state', InfraAsset::LEAKING_STATES)
-            ->whereNotIn('role', InfraAsset::OWNED_ROLES)
-            ->whereNotNull('unlinked_since')
-            ->get(['cost_eur_cents', 'unlinked_since'])
-            ->sum(fn (InfraAsset $a) => $a->wastedEurCents());
-
-        return $out;
-    }
-
-    /** شکستِ ناوگان به تفکیکِ زیرساخت — «کجا چند تا داریم و چقدر می‌دهیم» */
-    private function byProvider(): array
-    {
-        return InfraAsset::query()
-            ->selectRaw('provider, count(*) as n, sum(cost_eur_cents) as cost')
-            ->selectRaw("sum(case when link_state in ('orphan','zombie') then 1 else 0 end) as leaking")
-            ->whereIn('link_state', InfraAsset::BILLABLE_STATES)
-            ->groupBy('provider')
-            ->orderByDesc('n')
-            ->get()
-            ->map(fn ($r) => [
-                'provider' => $r->provider,
-                'label'    => $this->manager->realLabel($r->provider),
-                'n'        => (int) $r->n,
-                'leaking'  => (int) $r->leaking,
-                'cost'     => (int) $r->cost,
-            ])->all();
+        return [$out, $byProvider];
     }
 
     /** @return array<string,string> slug → نامِ واقعی */
@@ -299,19 +308,34 @@ class FleetController extends Controller
         }
     }
 
-    private function isStale(): bool
+    private function isStale(?array $last): bool
     {
-        $last = FleetScanner::lastScan();
-
-        if ($last === null) {
+        if ($last === null || ! is_string($last['at'] ?? null)
+            || ! preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/D', $last['at'])) {
             return true;
         }
 
         try {
-            return \Illuminate\Support\Carbon::parse($last['at'])->lt(now()->subMinutes(self::STALE_MINUTES));
+            $at = \Illuminate\Support\Carbon::parse($last['at']);
+            $now = now();
+
+            return $at->gt($now) || $at->lt($now->copy()->subMinutes(self::STALE_MINUTES));
         } catch (\Throwable) {
             return true;
         }
+    }
+
+    /** فقط عکس تازه‌ای که واقعاً Salad را بدون خطا خوانده است. */
+    private function freshSaladScanAt(?array $lastScan): ?\DateTimeInterface
+    {
+        if ($this->isStale($lastScan) || ! is_array($lastScan['checked'] ?? null)
+            || ! is_array($lastScan['errors'] ?? null)
+            || ! in_array('salad', $lastScan['checked'], true)
+            || array_key_exists('salad', $lastScan['errors'])) {
+            return null;
+        }
+
+        return \Illuminate\Support\Carbon::parse($lastScan['at']);
     }
 
     /** نامِ سرویس‌ها و مشتری‌های همین صفحه — یک پرس‌وجو، نه یکی به‌ازای هر ردیف */
@@ -496,33 +520,38 @@ class FleetController extends Controller
         $query->orderBy('id');
 
         $name = 'fleet-'.now()->format('Y-m-d-Hi').'.csv';
+        $saladScanAt = $this->freshSaladScanAt(FleetScanner::lastScan());
 
-        return response()->streamDownload(function () use ($query) {
+        return response()->streamDownload(function () use ($query, $saladScanAt) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
 
             fputcsv($out, [
                 'زیرساخت', 'شناسه نزد زیرساخت', 'نام ماشین', 'IPv4', 'IPv6', 'پلن', 'مکان',
                 'وضعیت ماشین', 'وضعیت اتصال', 'سرویس', 'وضعیت سرویس', 'مشتری',
-                'برآورد ماهانه کاتالوگ (یورو)', 'مبنای هزینه', 'روزهای بی‌صاحبی', 'برآورد دوره رهاشدگی با نرخ فعلی (یورو)',
+                'ظرفیت ماهانه کاتالوگ (یورو)', 'مبنای هزینه', 'برآورد مواجههٔ ماهانه (یورو، نه رسید)', 'وضعیت برآورد جاری',
+                'روزهای بی‌صاحبی', 'هزینهٔ فرضی دوره رهاشدگی در صورت نرخ مداوم (یورو، نه رسید)',
                 'نقش', 'تأییدشده', 'یادداشت', 'ساخت نزد زیرساخت', 'آخرین رؤیت',
-            ]);
+            ], ',', '"', '\\');
 
-            $query->chunk(300, function ($rows) use ($out) {
+            $query->chunk(300, function ($rows) use ($out, $saladScanAt) {
                 foreach ($rows as $a) {
+                    $exposure = $a->monthlyExposureEurCents($saladScanAt);
                     fputcsv($out, [
                         $this->manager->realLabel($a->provider),
                         $a->provider_ref, $a->name, $a->ipv4, $a->ipv6, $a->plan_ref, $a->location_ref,
                         $a->provider_status, $a->stateLabel(),
                         $a->service_id, $a->service_status, $a->customer_id,
                         number_format($a->cost_eur_cents / 100, 2), $a->cost_source,
+                        $exposure === null ? '' : number_format($exposure / 100, 2),
+                        $a->billingEstimateLabel($saladScanAt),
                         $a->idleDays(), number_format($a->wastedEurCents() / 100, 2),
                         InfraAsset::ROLES[$a->role] ?? $a->role,
                         $a->acknowledged_at ? 'بله' : 'خیر',
                         str_replace(["\r", "\n"], ' ', (string) $a->note),
                         $a->provider_created_at?->toDateString(),
                         $a->last_seen_at?->toDateTimeString(),
-                    ]);
+                    ], ',', '"', '\\');
                 }
             });
 

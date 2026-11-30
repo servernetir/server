@@ -24,6 +24,8 @@
 
   $inp = 'background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px 10px;font:inherit;font-size:12.5px';
   $s   = $summary;
+  // سازگاری انتشار ترتیبی: مدل، سپس ویو، سپس کنترلر. عکس قدیمی تخفیف نمی‌گیرد.
+  $saladScanAt = $saladScanAt ?? null;
 @endphp
 
 @if($needsMigration)
@@ -43,16 +45,21 @@
     <div>
       <h2 style="margin:0">ناوگان زیرساخت</h2>
       <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.9;max-width:70ch">
-        هر ماشینی که پولش را ما به یک زیرساخت می‌دهیم — و اینکه کدامشان درآمد دارند.
-        داده از آخرین اسکن خوانده می‌شود و مبالغ از نرخ کاتالوگ برآورد می‌شوند؛ هزینهٔ قطعی و توقف هزینه فقط با رسید تأمین‌کننده قابل تأیید است.
+        تعریف‌های موجود نزد زیرساخت و اتصال آن‌ها به سرویس‌ها، به‌همراه ظرفیت کاتالوگی و برآورد مواجهه با هزینه.
+        گروه خاموشِ SaladCloud فقط اگر در عکس تازه و معتبر خاموش گزارش شده باشد جداگانه نمایش داده می‌شود؛ خاموشی گروه به‌تنهایی اثبات صفر بودن نمونه‌های فعال نیست.
+        هزینهٔ واقعی، توقف هزینه و زیان گذشته تنها با شواهد اجرا و مصرف تأمین‌کننده قابل تأیید هستند.
       </p>
     </div>
 
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-inline-start:auto">
       @php
-        $scanLabel = $lastScan === null
-            ? 'هرگز اسکن نشده'
-            : 'آخرین اسکن: '.sdate($lastScan['at'], true);
+        $scanLabel = 'هرگز اسکن نشده';
+        if ($lastScan !== null) {
+            $scanLabel = 'زمان آخرین اسکن نامعتبر';
+            if (is_string($lastScan['at'] ?? null) && trim($lastScan['at']) !== '') {
+                try { $scanLabel = 'آخرین اسکن: '.sdate($lastScan['at'], true); } catch (\Throwable) {}
+            }
+        }
         $scanCol = $stale ? '#ff6b6b' : '#34d399';
       @endphp
       <span class="ad-badge" style="background:{{ $scanCol }}22;color:{{ $scanCol }};font-size:12px;padding:7px 12px">
@@ -69,7 +76,7 @@
     </div>
   </div>
 
-  @if($lastScan !== null && ! empty($lastScan['errors']))
+  @if($lastScan !== null && is_array($lastScan['errors'] ?? null) && ! empty($lastScan['errors']))
     <div class="ad-flash err" style="margin:0 0 14px">
       در آخرین اسکن این زیرساخت‌ها پاسخ ندادند:
       <b>{{ implode('، ', array_map($realLabel, array_keys($lastScan['errors']))) }}</b>.
@@ -87,7 +94,7 @@
   <div class="ad-stats" style="margin-bottom:14px">
     <div class="ad-stat">
       <b>{{ fa_num($s['live'] ?? 0) }}</b>
-      <span>ماشینِ زنده نزد زیرساخت‌ها</span>
+      <span>منبعِ موجود نزد زیرساخت‌ها</span>
     </div>
     <div class="ad-stat">
       <b style="color:var(--green)">{{ fa_num($s['attached'] ?? 0) }}</b>
@@ -99,7 +106,7 @@
     </div>
     <div class="ad-stat">
       <b style="color:var(--red)">{{ fa_num($s['zombie'] ?? 0) }}</b>
-      <span>سرویس بسته شد، ماشین باز ماند</span>
+      <span>سرویس بسته شد، تعریف منبع باقی ماند</span>
     </div>
     <div class="ad-stat">
       <b style="color:#a78bfa">{{ fa_num($s['ghost'] ?? 0) }}</b>
@@ -107,20 +114,36 @@
     </div>
     <div class="ad-stat" style="border-color:rgba(255,107,107,.4)">
       <b style="color:var(--red);font-size:22px">{!! $eur($s['leak_cents'] ?? 0) !!}</b>
-      <span>برآورد هزینهٔ ماهانهٔ منابع بدون سرویس زنده</span>
+      <span>برآورد مواجههٔ ماهانهٔ منابع بدون سرویس زنده (نه زیان قطعی)</span>
     </div>
   </div>
 
   <div style="display:flex;flex-wrap:wrap;gap:9px;font-size:12.5px">
     <span class="ad-badge" style="background:rgba(148,163,184,.14);color:var(--muted);padding:7px 12px">
-      برآورد هزینهٔ ماهانهٔ ناوگان با نرخ کاتالوگ: {!! $eur($s['monthly_cents'] ?? 0) !!}
+      ظرفیت ماهانهٔ کاتالوگی کل ناوگان: {!! $eur($s['monthly_cents'] ?? 0) !!}
     </span>
-    <span class="ad-badge" style="background:rgba(255,107,107,.12);color:var(--red);padding:7px 12px">
-      برآورد هزینهٔ دورهٔ رهاشدگی با نرخ فعلی: {!! $eur($s['wasted_cents'] ?? 0) !!}
+    <span class="ad-badge" style="background:rgba(148,163,184,.14);color:var(--muted);padding:7px 12px">
+      برآورد مواجههٔ کل ناوگان: {!! $eur($s['monthly_exposure_cents'] ?? $s['monthly_cents'] ?? 0) !!} در ماه
     </span>
+    <span class="ad-badge" style="background:rgba(148,163,184,.14);color:var(--muted);padding:7px 12px">
+      ظرفیت نظریِ منابع بدون سرویس زنده: {!! $eur($s['leak_catalog_cents'] ?? $s['leak_cents'] ?? 0) !!} در ماه
+    </span>
+    <span class="ad-badge" style="background:rgba(148,163,184,.14);color:var(--muted);padding:7px 12px">
+      هزینهٔ فرضی دورهٔ رهاشدگی در صورت نرخ مداوم (نه زیان ثبت‌شده): {!! $eur($s['wasted_cents'] ?? 0) !!}
+    </span>
+    @if(($s['off_reported_count'] ?? 0) > 0)
+      <span class="ad-badge" style="background:rgba(148,163,184,.14);color:var(--muted);padding:7px 12px;white-space:normal">
+        {{ fa_num($s['off_reported_count']) }} گروه SaladCloud خاموش گزارش‌شده؛ ظرفیت {!! $eur($s['off_reported_cents']) !!} جدا از برآورد جاری، مصرف واقعی نیازمند استعلام
+      </span>
+    @endif
+    @if(($s['off_reported_leak_count'] ?? 0) > 0)
+      <span class="ad-badge" style="background:rgba(251,191,36,.14);color:var(--amber);padding:7px 12px;white-space:normal">
+        از منابع بی‌درآمد: {{ fa_num($s['off_reported_leak_count']) }} گروه خاموش گزارش‌شده؛ ظرفیت {!! $eur($s['off_reported_leak_cents']) !!}، هنوز نیازمند تعیین تکلیف
+      </span>
+    @endif
     @if(($s['owned_cents'] ?? 0) > 0)
       <span class="ad-badge" style="background:rgba(34,211,238,.12);color:var(--cyan);padding:7px 12px">
-        برآورد ماهانهٔ زیرساختِ داخلی: {!! $eur($s['owned_cents']) !!} در ماه
+        ظرفیت کاتالوگی زیرساختِ داخلی: {!! $eur($s['owned_cents']) !!} در ماه؛ برآورد مواجهه: {!! $eur($s['owned_exposure_cents'] ?? $s['owned_cents']) !!}
       </span>
     @endif
     @if(($s['todo'] ?? 0) > 0)
@@ -148,11 +171,17 @@
                 border-radius:12px;padding:12px 15px;min-width:190px;display:block">
         <div style="font-size:13px;font-weight:700;color:var(--text)">{{ $p['label'] }}</div>
         <div style="font-size:12px;color:var(--muted);margin-top:5px">
-          {{ fa_num($p['n']) }} ماشین · برآورد {!! $eur($p['cost']) !!} در ماه
+          {{ fa_num($p['n']) }} منبع · ظرفیت کاتالوگ {!! $eur($p['cost']) !!} در ماه
         </div>
+        @if(($p['off_reported'] ?? 0) > 0)
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">
+            {{ fa_num($p['off_reported']) }} خاموش گزارش‌شده · ظرفیت {!! $eur($p['off_catalog_cents']) !!} جدا
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">برآورد مواجهه: {!! $eur($p['exposure']) !!}</div>
+        @endif
         @if($p['leaking'] > 0)
           <div style="font-size:11.5px;color:var(--red);margin-top:4px">
-            {{ fa_num($p['leaking']) }} تای آن بی‌درآمد
+            {{ fa_num($p['leaking']) }} تای آن بدون سرویس زنده
           </div>
         @endif
       </a>
@@ -251,7 +280,7 @@
           <th>وضعیت</th>
           <th>اتصال</th>
           <th>مشتری / سرویس</th>
-          <th>برآورد ماهانه</th>
+          <th>نرخ ماهانه و وضعیت برآورد</th>
           <th>بی‌صاحب از</th>
           <th></th>
         </tr>
@@ -262,6 +291,7 @@
             $svc  = $a->service_id ? ($services[$a->service_id] ?? null) : null;
             $cust = $a->customer_id ? ($customers[$a->customer_id] ?? null) : null;
             $idle = $a->idleDays();
+            $exposure = $a->monthlyExposureEurCents($saladScanAt);
           @endphp
           <tr @class(['fl-todo' => $a->needsDecision()])>
             <td>
@@ -319,11 +349,16 @@
               @endif
             </td>
 
-            <td style="font-size:12.5px;white-space:nowrap">
-              {!! $eur($a->cost_eur_cents) !!}
-              @if($a->cost_eur_cents === 0)
-                <div style="font-size:11px;color:var(--dim)">نامعلوم</div>
+            <td style="font-size:12.5px;min-width:165px">
+              @if($a->cost_eur_cents > 0)
+                {!! $eur($a->cost_eur_cents) !!} <span style="font-size:11px;color:var(--dim)">کاتالوگ</span>
+              @else
+                <span style="color:var(--dim)">نرخ کاتالوگ نامعلوم</span>
               @endif
+              @if($exposure !== null)
+                <div style="font-size:11px;color:var(--muted);margin-top:3px">برآورد مواجهه: {!! $eur($exposure) !!}</div>
+              @endif
+              <div style="font-size:11px;color:var(--dim);margin-top:3px;line-height:1.65">{{ $a->billingEstimateLabel($saladScanAt) }}</div>
             </td>
 
             <td style="font-size:12.5px;white-space:nowrap">
@@ -332,7 +367,7 @@
               @else
                 <b style="color:{{ $idle >= 7 ? 'var(--red)' : 'var(--amber)' }}">{{ fa_num($idle) }} روز</b>
                 @if($a->wastedEurCents() > 0)
-                  <div style="font-size:11px;color:var(--red)">{!! $eur($a->wastedEurCents()) !!} برآورد</div>
+                  <div style="font-size:11px;color:var(--dim)">{!! $eur($a->wastedEurCents()) !!} فرضِ نرخ مداوم</div>
                 @endif
               @endif
             </td>
