@@ -189,12 +189,13 @@ class SiteController extends Controller
     public function llms(): \Illuminate\Http\Response
     {
         $base = rtrim(config('app.url'), '/');
+        $marketLocales = \App\Support\InternationalMarket::publishedLocales();
 
         $lines = [
             '# ServerNet — servernet.cloud',
             '',
             '> ServerNet provides web hosting, hourly and monthly cloud VPS, GPU applications, dedicated n8n, transactional email and an AI API gateway.',
-            '> The public website is available in Persian, English and Turkish (fa / en / tr).',
+            '> The established public website has Persian, English and Turkish versions (fa / en / tr). Additional service introductions are listed only when published.',
             '> Check product pages for current locations, availability, specifications and prices.',
             '',
             '## Choose a service',
@@ -211,6 +212,18 @@ class SiteController extends Controller
             $lines[] = '- ['.$language.' homepage]('.route($prefix.'home').')';
             foreach (\App\Support\HomeServiceDirectory::entries($locale) as $service) {
                 $lines[] = '  - ['.$service['name'].']('.$service['url'].')';
+            }
+        }
+        if ($marketLocales !== []) {
+            $lines[] = '';
+            $lines[] = '## Published localized service introductions';
+            $lines[] = 'These pages explain services in the indicated language. Follow their catalogue link for the current checkout language, eligibility and prices.';
+            foreach ($marketLocales as $locale) {
+                $label = \App\Support\InternationalMarket::LANGUAGES[$locale]['label'];
+                $pages = \App\Support\InternationalMarket::content($locale)['pages'];
+                foreach (array_keys(\App\Support\InternationalMarket::PAGES) as $page) {
+                    $lines[] = '- ['.$label.' — '.$pages[$page]['title'].']('.\App\Support\InternationalMarket::url($locale, $page).')';
+                }
             }
         }
         $lines[] = '';
@@ -303,6 +316,21 @@ class SiteController extends Controller
         }
 
         $lines[] = '';
+        $lines[] = '## Free public tools';
+        foreach (['fa' => 'Persian', 'en' => 'English', 'tr' => 'Turkish'] as $locale => $language) {
+            $prefix = \App\Providers\AppServiceProvider::LOCALES[$locale];
+            $lines[] = '- ['.$language.' domain name generator]('.route($prefix.'tools', 'domain-ideas').'): AI-assisted name ideas; registration availability and renewal prices must be checked separately.';
+            $lines[] = '- ['.$language.' internet speed test]('.route($prefix.'tools', 'speedtest').'): measure the current browser connection; results depend on network and test conditions.';
+        }
+
+        $guides = $this->publishedPracticalGuides();
+        if ($guides !== []) {
+            $lines[] = '';
+            $lines[] = '## Published practical guides';
+            $lines = [...$lines, ...$guides];
+        }
+
+        $lines[] = '';
         $lines[] = '## Hardware purchase and compatibility guides';
         $lines[] = "- [Hardware planning calculators]({$base}/en/parts/planner)";
         foreach (\App\Models\ServerPart::EQUIPMENT_CATEGORIES as $category => $meta) {
@@ -341,7 +369,7 @@ class SiteController extends Controller
         //    هیچ آنالیتیکسی دیده شود.
         $lines[] = '  page again instead. Iranian prices in schema are IRR (rial):';
         $lines[] = '  divide by 10 to get toman, the unit shown on the page.';
-        $lines[] = '- The English and Turkish versions live under /en and /tr.';
+        $lines[] = '- The English and Turkish versions live under /en and /tr. Use additional language pages only when listed above; do not invent translated URLs.';
         $lines[] = '- GPU access is through the selected application endpoint after readiness; SSH, root access';
         $lines[] = '  and arbitrary public ports are not included. Local GPU files are temporary; save outputs externally.';
         $lines[] = '- Use /ai for hosted model APIs and /gpu for running a compatible GPU application.';
@@ -352,6 +380,55 @@ class SiteController extends Controller
             'Content-Type'  => 'text/plain; charset=utf-8',
             'Cache-Control' => 'public, max-age=3600',
         ]);
+    }
+
+    /** @return list<string> Links to real, published translations, never fallback text or drafts. */
+    private function publishedPracticalGuides(): array
+    {
+        $curated = [
+            'php-version-upgrade-guide' => 'blog',
+            'cpanel-vs-directadmin' => 'blog',
+            'transferring-data-between-servers' => 'kb',
+            'using-rustdesk-remote' => 'kb',
+            'file-permission-values' => 'kb',
+        ];
+
+        try {
+            $posts = \App\Models\Post::query()
+                ->where('status', 'published')
+                ->whereIn('slug', array_keys($curated))
+                ->with(['translations' => fn ($query) => $query
+                    ->select(['id', 'post_id', 'locale', 'title'])
+                    ->whereNotNull('content')->where('content', '<>', '')])
+                ->get(['id', 'slug', 'type', 'category'])
+                ->keyBy('slug');
+        } catch (\Throwable) {
+            // Editorial tables must not make the service directory unavailable.
+            return [];
+        }
+
+        $lines = [];
+        $sections = (array) config('docs.sections', []);
+        foreach ($curated as $slug => $type) {
+            $post = $posts->get($slug);
+            if ($post === null || $post->type !== $type
+                || ($type === 'kb' && ! array_key_exists($post->category, $sections))) {
+                continue;
+            }
+
+            foreach (\App\Providers\AppServiceProvider::LOCALES as $locale => $prefix) {
+                $translation = $post->translations->firstWhere('locale', $locale);
+                // Keep a title on one Markdown line without introducing link syntax.
+                $title = trim(preg_replace('~[\x00-\x1f\x7f\[\]]+~u', ' ', (string) ($translation?->title ?? '')) ?? '');
+                if ($title === '') {
+                    continue;
+                }
+                $url = route($prefix.($type === 'kb' ? 'docs' : 'blog'), $slug);
+                $lines[] = '- ['.strtoupper($locale).' — '.$title.']('.$url.')';
+            }
+        }
+
+        return $lines;
     }
 
     public function sitemap(): \Illuminate\Http\Response

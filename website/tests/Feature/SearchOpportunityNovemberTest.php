@@ -12,6 +12,143 @@ class SearchOpportunityNovemberTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_mail_public_pages_and_discovery_documents_use_only_the_primary_host(): void
+    {
+        Http::preventStrayRequests();
+        foreach (['', '/en', '/tr'] as $prefix) {
+            foreach (['webdesign', 'status', 'transactional-email', 'developers'] as $path) {
+                $uri = $prefix.'/'.$path.'?source=old%20link';
+                foreach (['GET', 'HEAD'] as $method) {
+                    $this->call($method, 'https://mail.servernet.cloud'.$uri)
+                        ->assertStatus(301)->assertRedirect('https://servernet.cloud'.$uri);
+                }
+            }
+        }
+
+        foreach (['sitemap.xml', 'sitemap-index.xml', 'hardware-sitemap.xml', 'llms.txt',
+            'sitemaps/products.xml', 'sitemaps/blog.xml', 'sitemaps/docs.xml',
+            'sitemaps/tools.xml', 'sitemaps/hardware.xml', 'sitemaps/ai.xml', 'sitemaps/pages.xml'] as $path) {
+            foreach (['GET', 'HEAD'] as $method) {
+                $this->call($method, 'https://mail.servernet.cloud/'.$path)
+                    ->assertStatus(301)->assertRedirect('https://servernet.cloud/'.$path);
+            }
+        }
+
+        // Exercise the middleware with a synthetic next handler, without
+        // invoking mail, API, account or write endpoints.
+        $middleware = new \App\Http\Middleware\ConsoleHost();
+        $next = fn () => response('', 204);
+        foreach (['/webmail', '/autodiscover/autodiscover.xml', '/autoconfig/mail/config-v1.1.xml',
+            '/robots.txt', '/developers/private', '/status-api', '/transactional-email/admin',
+            '/sitemaps/unrecognized.xml', '/en/sitemap.xml'] as $path) {
+            $request = \Illuminate\Http\Request::create('https://mail.servernet.cloud'.$path, 'GET');
+            $this->assertSame(204, $middleware->handle($request, $next)->getStatusCode(), $path);
+        }
+        foreach (['POST', 'PUT', 'DELETE', 'OPTIONS'] as $method) {
+            $request = \Illuminate\Http\Request::create('https://mail.servernet.cloud/webdesign', $method);
+            $this->assertSame(204, $middleware->handle($request, $next)->getStatusCode(), $method);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_llms_lists_published_market_pages_and_real_guide_translations_only(): void
+    {
+        Http::preventStrayRequests();
+        config(['international-market.enabled_locales' => '']);
+        $section = array_key_first((array) config('docs.sections'));
+        $this->assertIsString($section);
+
+        foreach ([
+            ['php-version-upgrade-guide', 'blog', 'tutorial', 'published', ['en']],
+            ['transferring-data-between-servers', 'kb', $section, 'published', ['fa', 'tr', 'en']],
+            ['cpanel-vs-directadmin', 'blog', 'tutorial', 'draft', ['en']],
+            ['using-rustdesk-remote', 'blog', 'tutorial', 'published', ['en']],
+        ] as [$slug, $type, $category, $status, $locales]) {
+            $post = Post::create(['slug' => $slug, 'type' => $type, 'category' => $category,
+                'status' => $status, 'published_at' => '2026-09-01 00:00:00']);
+            foreach ($locales as $locale) {
+                PostTranslation::create(['post_id' => $post->id, 'locale' => $locale,
+                    'title' => 'Synthetic guide '.$locale, 'excerpt' => 'Guide excerpt',
+                    'content' => $slug === 'transferring-data-between-servers' && $locale === 'en'
+                        ? '' : '<p>Guide content.</p>']);
+            }
+        }
+
+        $body = $this->get('/llms.txt')->assertOk()->getContent();
+        foreach (['/en/blog/php-version-upgrade-guide', '/docs/transferring-data-between-servers',
+            '/tr/docs/transferring-data-between-servers', '/en/tools/domain-ideas', '/tr/tools/speedtest'] as $path) {
+            $this->assertStringContainsString('('.url($path).')', $body);
+        }
+        foreach (['/blog/php-version-upgrade-guide', '/tr/blog/php-version-upgrade-guide',
+            '/en/docs/transferring-data-between-servers', '/en/blog/cpanel-vs-directadmin',
+            '/en/docs/using-rustdesk-remote', '/ru/gpu', '/az/gpu'] as $path) {
+            $this->assertStringNotContainsString('('.url($path).')', $body);
+        }
+
+        config(['international-market.enabled_locales' => 'ru,az,fr,ar']);
+        $body = $this->get('/llms.txt')->assertOk()->getContent();
+        $this->assertSame(['ru', 'az'], \App\Support\InternationalMarket::publishedLocales());
+        foreach (['ru', 'az'] as $locale) {
+            foreach (array_keys(\App\Support\InternationalMarket::PAGES) as $page) {
+                $url = \App\Support\InternationalMarket::url($locale, $page);
+                $this->assertStringContainsString('('.$url.')', $body);
+            }
+        }
+        foreach (['/fr', '/ar', '/fr/gpu', '/ar/gpu'] as $path) {
+            $this->assertStringNotContainsString('('.url($path).')', $body);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_domain_generator_metadata_and_copy_are_native_and_linked_from_domain_search(): void
+    {
+        Http::preventStrayRequests();
+        $content = require resource_path('content/tools-seo.php');
+        $entries = $content['domain-ideas'];
+        $this->assertSame(['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'], array_keys($entries));
+        $this->assertCount(7, array_unique(array_column($entries, 'meta_title')));
+        $this->assertCount(7, array_unique(array_column($entries, 'meta_description')));
+        foreach ($entries as $locale => $entry) {
+            $this->assertNotEmpty($entry['intro'], $locale);
+            $this->assertCount(5, $entry['steps'], $locale);
+            $this->assertCount(7, $entry['faq'], $locale);
+            foreach ($entry['faq'] as $row) {
+                $this->assertNotEmpty($row['q'], $locale);
+                $this->assertNotEmpty($row['a'], $locale);
+            }
+        }
+
+        foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
+            $tool = $this->xpath($this->get($prefix.'/tools/domain-ideas')->assertOk()->getContent());
+            $this->assertStringContainsString($entries[$locale]['meta_title'], $tool->evaluate('string(//title)'));
+            $this->assertSame($entries[$locale]['meta_description'], $tool->evaluate('string(//meta[@name="description"]/@content)'));
+            $search = $this->xpath($this->get($prefix.'/domains')->assertOk()->getContent());
+            $this->assertSame(1, $search->query('//a[@data-domain-ideas-link]')->length);
+            $this->assertSame(url($prefix.'/tools/domain-ideas'), $search->evaluate('string(//a[@data-domain-ideas-link]/@href)'));
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_crawler_rules_include_new_locale_private_and_duplicate_paths_but_not_public_pages(): void
+    {
+        $policy = (array) config('seo.crawler_policy');
+        $robots = \App\Support\RobotsPolicy::render($policy);
+        $this->assertSame(file_get_contents(public_path('robots.txt')), $robots);
+        foreach (['OAI-SearchBot', 'PerplexityBot', 'Claude-SearchBot', 'Googlebot', 'Bingbot', '*'] as $agent) {
+            preg_match('~User-agent: '.preg_quote($agent, '~')."\n.*?(?=\n\n|\z)~s", $robots, $group);
+            $lines = explode("\n", $group[0] ?? '');
+            $this->assertContains('Allow: /', $lines, $agent);
+            foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+                foreach (['api/', 'go/', 'account', 'login', 'register', 'admin', 'system/', 'payment/', 'parts/*?'] as $path) {
+                    $this->assertContains('Disallow: /'.$locale.'/'.$path, $lines, $agent);
+                }
+                foreach (['', 'gpu', 'vps/hourly', 'cloud/n8n'] as $path) {
+                    $this->assertNotContains('Disallow: /'.$locale.'/'.$path, $lines, $agent);
+                }
+            }
+        }
+    }
+
     public function test_domain_and_latency_tools_explain_the_result_and_link_to_the_right_product(): void
     {
         Http::preventStrayRequests();
