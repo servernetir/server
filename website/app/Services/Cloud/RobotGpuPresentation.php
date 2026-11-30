@@ -5,6 +5,7 @@ namespace App\Services\Cloud;
 use App\Http\Controllers\Account\CloudStoreController;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
+use App\Models\Product;
 use Illuminate\Support\Facades\Schema;
 
 /** Public, white-labelled physical GPU cards; no supplier identifiers or costs. */
@@ -38,7 +39,11 @@ final class RobotGpuPresentation
                     && ! CloudPlan::providerIsDisabled('hetzner-robot') && $current && $sales->freshQuote($plan)
                     && ! in_array((int) $plan->id, CloudPricingSnapshot::excludedPlanIds(), true)
                     && (int) $plan->price_irt > 0;
-                $month = $verified ? CloudStoreController::priceForCycle($plan, 'monthly') : 0;
+                // Dedicated catalog prices already include the verified 31-day
+                // supplier floor, currency conversion and markup. This is also
+                // the exact undiscounted monthly checkout rounding; the public
+                // price phase does not depend on deploying a payment controller.
+                $month = $verified ? Product::roundUpToman((int) $plan->price_irt) : 0;
                 $setup = $verified ? $plan->setupIrt() : 0;
                 $first = $month + $setup;
                 $first += (int) round($first * $tax / 100);
