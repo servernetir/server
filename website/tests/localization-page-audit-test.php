@@ -235,7 +235,11 @@ $articleShape = static function (string $html): array {
     return [$tags[0], $examples[0], $links[1], $numbers[0]];
 };
 
-foreach (['comfyui-hourly-gpu-guide', 'jupyter-hourly-gpu-guide'] as $guide) {
+foreach ([
+    'comfyui-hourly-gpu-guide' => 1,
+    'jupyter-hourly-gpu-guide' => 1,
+    'n8n-backup-migration-guide' => 2,
+] as $guide => $exampleCount) {
     $basePath = $growthRoot.'growth/'.$guide.'.json';
     $baseArticle = json_decode(file_get_contents($basePath), true, flags: JSON_THROW_ON_ERROR);
     $overlay = json_decode(file_get_contents($growthRoot.'growth-locales/'.$guide.'.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -245,8 +249,10 @@ foreach (['comfyui-hourly-gpu-guide', 'jupyter-hourly-gpu-guide'] as $guide) {
     pageAuditExpect(array_keys($overlay['translations']) === TARGET_LOCALES, 'Provide all four new native article locales');
     $baseCopy = $baseArticle['translations']['en'];
     [$sourceTags, $sourceExamples, $sourceLinks, $sourceNumbers] = $articleShape($baseCopy['content']);
-    pageAuditExpect(count($sourceExamples) === 1 && str_starts_with($sourceExamples[0], '<pre dir="ltr"><code>'),
-        'The example must remain copyable and directionally isolated');
+    pageAuditExpect(count($sourceExamples) === $exampleCount, "$guide retains its reviewed example count");
+    foreach ($sourceExamples as $example) {
+        pageAuditExpect(str_starts_with($example, '<pre dir="ltr"><code>'), "$guide examples must remain copyable and directionally isolated");
+    }
     foreach ($overlay['translations'] as $locale => $copy) {
         pageAuditExpect(array_keys($copy) === array_keys($baseCopy) && $copy['tags'] === $baseCopy['tags'], "$locale article has matching fields and technology tags");
         foreach (['title', 'excerpt', 'content'] as $field) {
