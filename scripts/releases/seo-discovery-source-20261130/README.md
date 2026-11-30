@@ -6,7 +6,9 @@ The owner explicitly approved the eight destinations below on 30 November
 2026, including the three precisely named destinations not in the existing
 transaction scope. This document is not an enrolled manifest or a production
 authorization. The general application/public-file allowlist, previous release
-profiles, signature, rollback and locking rules are unchanged at this stage.
+profiles, signature, rollback and locking rules remain unchanged. The new
+trusted profile admits only this complete eight-row sequence, with exact
+before/after pins for all destinations and no generic new file rule.
 
 | Order | Exact destination below the site account | Operation |
 |---:|---|---|
@@ -29,7 +31,7 @@ The shared `ConsoleHost.php` middleware remains outside this release until
 the separate browser push source-B deployment is accepted. Do not invalidate
 its already pinned precondition or use the current Git file to overwrite it.
 
-## Why a read-only receipt comes first
+## Preflight history and reconciled production observation
 
 The eight exact live preimages were freshly observed on 30 November. Six
 destinations match the Git baseline. The other two contain prior production
@@ -37,8 +39,9 @@ reconciliations. The November 28 pilot manifest independently records the
 current `SiteController.php` digest; its complete Git file is not a valid
 production replacement. The candidate for `config/seo.php` was proven by
 literal forward/reverse anchors in memory. The candidate digest for
-`SiteController.php` still needs to be established under the same release
-locks; it must not be guessed or treated as the Git blob digest.
+`SiteController.php` was established by the subsequent reconciliation below;
+it is not the Git blob digest. The original historical preview remains
+unchanged so its exact stopped outcome is reproducible.
 
 The data-only `seo-discovery-preview.json` and scope constants pin the exact
 source commit, baseline commit, the eight preimages, the six known replacement
@@ -68,17 +71,68 @@ Any drift, unavailable file, incorrect account, incompatible dependency,
 unavailable lock, duplicate anchor or reverse-proof mismatch stops the
 preview. A failure is not permission to overwrite source or rebaseline.
 
-## Next stage, after the verified receipt
+The owner ran that preview on 30 November and it correctly stopped at
+`preview_overlay_anchor_mismatch` with zero runtime writes. Subsequent
+bounded read-only observations identified the fifth SiteController anchor:
+the neighboring sitemap method's live implementation differs from the Git
+baseline. The first four SiteController anchors and the SEO-config anchor
+each matched exactly once. An attempt to retain the neighboring method
+signature also did not match. The final anchor instead uses the exact
+response and closing lines of the existing llms() method and appends
+precisely the already reviewed helper. It neither refers to nor edits the
+sitemap method. Tests prove the old and new anchor sets produce the same
+reviewed Git source transformation and preserve independently changed sitemap
+bytes.
 
-Record the exact resulting SHA-256 values in a canonical immutable manifest
-and reconciliation metadata committed to develop. Add the independent fixed
-owner release profile and a narrowly constrained transaction registration,
-with negative tests for other release identifiers and paths and with the
-same per-attempt Ed25519 approval, locks, backup and rollback. Do not expand
-the generic allowlist, admit wildcards or use this preview as a deploy tool.
-The owner host operator then follows the existing assemble/prepare/sign/apply
-workflow for that exact release. CI, enrollment, preparation, source
-installation, activation and real HTTP acceptance remain separate states.
+On the actual production preimage, all five reconciled SiteController
+anchors and one SEO-config anchor were unique, the candidate was reversible
+byte for byte, and a fresh hash read confirmed all eight original
+destinations remained unchanged. Observed candidate SHA-256:
+
+| Overlay | Live before | Reconciled after |
+|---|---|---|
+| SiteController | `94cb836283c5aaf1c430d4e8eecbad039d264b660c8b249ff51b5bca8e4f5b2f` | `920ab08946e0e24a887bf0eedf35849edc42c08446f01352ae3da9fd35d147f0` |
+| seo configuration | `26680053f477f8de23f61be6e780b4a15911deeb28424583b6129a516dc7aa23` | `9a2abab38b66001fee32ecc833d52df77d747efb99dae595a432558b8714bc49` |
+
+The later bounded observations were read-only and did not hold the
+transaction's full locks. They establish candidate digests, not executable
+authorization or a locked preflight. Actual prepare must reacquire every
+shared lock, recheck the exact preimages, recreate both candidates, prove
+reverse anchors, and lint on the current production PHP/Blade stack.
+
+## Enrolled source packet
+
+The immutable [manifest](manifest.json) and
+[reconciliation metadata](reconciliation-overlays.json) have their original
+Git commit pinned in `seo-discovery-source-profile.json` and
+`seo_discovery_release_scope.py`. The profile and transaction both require
+the full ordered eight-row list including the exact source, destination,
+operation and live before/after hashes. Only this independently signed
+release admits the three named extra destinations. The source snapshot,
+manifest identity, candidate bytes, signature, action, attempt, expiry,
+ownership and locks are still mandatory. Previous releases' generic
+transaction rules and profiles are not expanded.
+
+The existing public-market implementation was observed at its reviewed
+shared-site hash. Prepare and apply independently require one of the two
+known compatible `InternationalMarket.php` digests. No dependency code or
+language activation is part of this release. The signed rollout contract
+explicitly preserves the live sitemap and language gates and defers mail.
+
+The responsible host operator receives the exact reviewed operator snapshot
+and eight-source data-only capsule. The snapshot must include both
+`seo_discovery_scope.py` and `seo_discovery_release_scope.py` alongside
+`transaction.py`, `bundle.py`, `release_operator.py`,
+`lint-blade.php` and the approved profile files. Do not substitute a
+mutable branch, download-and-execute helper, or call the operator through
+SSH/MCP/HTTP/cron/CI. In a trusted development checkout, assemble with
+the existing command and `--release seo-discovery-source-20261130`.
+In a newly provisioned private host directory use the unchanged local
+owner workflow: `prepare`, inspect its exact plan and time window, sign
+that attempt with the owner's private key kept on the owner's device, then
+local `apply`. Rollback remains independently signed and preserves newer
+production edits. CI, enrollment, preparation, source installation,
+activation and real HTTP acceptance remain separate states.
 
 Production acceptance: verify the canonical host's llms and sitemaps, the
 live domain tool metadata/help and domain search link, both robots digests
