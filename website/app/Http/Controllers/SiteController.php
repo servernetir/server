@@ -210,6 +210,7 @@ class SiteController extends Controller
         foreach (['fa' => 'Persian', 'en' => 'English', 'tr' => 'Turkish'] as $locale => $language) {
             $prefix = \App\Providers\AppServiceProvider::LOCALES[$locale];
             $lines[] = '- ['.$language.' homepage]('.route($prefix.'home').')';
+            $lines[] = '  - ['.trans('crypto-hosting.title', [], $locale).']('.route($prefix.'crypto-hosting').')';
             foreach (\App\Support\HomeServiceDirectory::entries($locale) as $service) {
                 $lines[] = '  - ['.$service['name'].']('.$service['url'].')';
             }
@@ -557,6 +558,7 @@ class SiteController extends Controller
         };
 
         $add('home');
+        $add('crypto-hosting');
         // /domains صفحهٔ فرودِ «ثبت دامنه» با کلیدواژهٔ ارزشمند است و جا افتاده بود
         $add('domain.search');
         // اولین اجرای site:gate روی سرور (۳ شهریور) این را به‌عنوان RG-SITEMAP-04
