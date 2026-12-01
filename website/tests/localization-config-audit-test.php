@@ -264,3 +264,59 @@ foreach ($recordCopy as $record => $versions) {
     }
 }
 echo "Native lookup detail fields: {$recordTextCount}; no tool submissions.\n";
+
+// These public config values are constructed by a helper rather than literal
+// locale-key arrays, so the generic tokenizer cannot establish their coverage.
+// Verify both actual consumers and the shared locale selection without booting
+// Laravel or reading live catalogue/customer records.
+$equipment = require dirname(__DIR__).'/config/datacenter_content.php';
+$parts = require dirname(__DIR__).'/config/parts_content.php';
+$hardware = require dirname(__DIR__).'/config/hardware_shop.php';
+$assert(array_keys($equipment) === ['storage', 'rack', 'ups', 'switch', 'pdu'], 'Datacenter: existing categories and order');
+$equipmentNative = 0;
+$equipmentMaps = 0;
+$equipmentTokens = static function (string $text): array {
+    preg_match_all('~HPE MSA|Dell PowerVault|Synology|QNAP|Cisco|MikroTik|APC|Eaton|SFP\+|C13/C19|(?<![A-Za-z0-9_])(?:SAN|NAS|RAID|UPS|PDU(?:s)?|SKU|PoE|DAC|SFP|VA|W|[0-9]+U|[0-9]+G)(?![A-Za-z0-9_])|[0-9]+(?:[.,][0-9]+)*~u', $text, $matches);
+    $tokens = array_values(array_unique(array_map(static fn (string $token): string => $token === 'PDUs' ? 'PDU' : $token, $matches[0])));
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+foreach ($equipment as $category => $content) {
+    $assert(array_keys($content) === ['meta', 'intro', 'guide', 'faq'], "Datacenter {$category}: existing sections");
+    $assert($parts[$category] === $content, "Datacenter {$category}: shared parts page config");
+    $assert(count($content['guide']) === 2, "Datacenter {$category}: guide count");
+    $assert(count($content['faq']) === ($category === 'storage' ? 2 : 1), "Datacenter {$category}: FAQ count");
+    $maps = ['meta' => $content['meta'], 'intro' => $content['intro']];
+    foreach ($content['guide'] as $index => $row) {
+        $assert(array_keys($row) === ['h', 'p'], "Datacenter {$category}: guide shape");
+        $assert($hardware['guides'][$category][$index] === ['title' => $row['h'], 'body' => $row['p']], "Datacenter {$category}: hardware guide config");
+        $maps["guide.{$index}.h"] = $row['h'];
+        $maps["guide.{$index}.p"] = $row['p'];
+    }
+    foreach ($content['faq'] as $index => $row) {
+        $assert(array_keys($row) === ['q', 'a'], "Datacenter {$category}: FAQ shape");
+        $maps["faq.{$index}.q"] = $row['q'];
+        $maps["faq.{$index}.a"] = $row['a'];
+    }
+    foreach ($maps as $field => $versions) {
+        $assert(array_keys($versions) === $locales, "Datacenter {$category}/{$field}: direct seven-locale map");
+        $equipmentMaps++;
+        foreach ($locales as $locale) {
+            $fixtureLocale->locale = $locale;
+            $value = $versions[$locale];
+            $where = "Datacenter {$category}/{$field}/{$locale}";
+            $assert(is_string($value) && trim($value) !== '' && strip_tags($value) === $value, "{$where}: plain text required");
+            $assert(lc($versions) === $value, "{$where}: actual locale helper selection");
+            if (! in_array($locale, TARGET_LOCALES, true)) {
+                continue;
+            }
+            $assert($value !== $versions['en'], "{$where}: English fallback");
+            $assert(placeholders($value) === placeholders($versions['en']), "{$where}: placeholder drift");
+            $assert($equipmentTokens($value) === $equipmentTokens($versions['en']), "{$where}: numeric or technical token drift");
+            $equipmentNative++;
+        }
+    }
+}
+$assert($equipmentMaps === 42 && $equipmentNative === 168, 'Datacenter: all existing native content fields');
+echo "Native datacenter catalogue fields: {$equipmentMaps} maps and {$equipmentNative} new-locale values; both real config consumers use the same content.\n";
