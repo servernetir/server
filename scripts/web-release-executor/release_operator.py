@@ -22,6 +22,7 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOU
                     require, sha, validate_scope)
 from delegated_authorization import (MODE as DELEGATED, authorization as delegated_authorization,
                                      configure as configure_delegation, read_policy, verify as verify_delegation)
+from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, GPU_FAQ_MORE_RELEASE, rollout as gpu_followup_rollout
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
                          validate_transaction_scope)
@@ -45,7 +46,8 @@ GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
-                                       GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE)
+                                       GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
+                                       *GPU_FOLLOWUP_RELEASES)
 
 
 def run_tool(argv, reason):
@@ -141,6 +143,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = GPU_STORAGE_FAQ_ROLLOUT
     elif enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
         plan['rollout_contract'] = CRYPTO_HOSTING_CORE_ROLLOUT
+    elif enrolled['release'] in GPU_FOLLOWUP_RELEASES:
+        plan['rollout_contract'] = gpu_followup_rollout(enrolled['release'])
     return plan
 
 
@@ -181,6 +185,13 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == CRYPTO_HOSTING_CORE_RELEASE:
             require(plan.get('rollout_contract') == CRYPTO_HOSTING_CORE_ROLLOUT, 'invalid_crypto_hosting_core_rollout')
             window['exclusive_maintenance_and_web_activation_before_reopen_confirmed_by_owner'] = True
+        elif plan['release'] in GPU_FOLLOWUP_RELEASES:
+            require(plan.get('rollout_contract') == gpu_followup_rollout(plan['release']),
+                    'invalid_gpu_followup_rollout')
+            if plan['release'] == GPU_FAQ_MORE_RELEASE:
+                window['gpu_storage_four_more_dictionaries_without_locale_activation_confirmed_by_owner'] = True
+            else:
+                window['gpu_idle_both_flags_disabled_preview_before_enforcement_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     if plan.get('authorization', {}).get('mode') == DELEGATED:
