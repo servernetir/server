@@ -1,0 +1,10 @@
+# Public geography display localization — batch 95 (2 December 2026)
+
+The homepage's shared layout and public catalog use `CloudLocation::label()`, `countryLabel()`, `cityLabel()` and `capitalLabel()`. Four new locales previously fell back to ISO country codes, raw supplier city spelling or English representative-city names.
+
+- Preserve the original 52 catalog country codes, flags, and all FA/EN/TR data. Add native ru/az/fr/ar display names to all existing entries; add display-only fallbacks for seven ordinary geographic codes without changing the catalog's country set. Country names generated from the local ICU display-name tables, then reviewed for short commercial names and the special distributed-network label.
+- Provide 101 reviewed city-name/alias rows in Russian, Azerbaijani, French and Arabic (all 87 previously known Persian city keys plus seven representative-place spellings and seven additional city aliases). Preserve raw identity, provider IDs, canonical city grouping, manual overrides and unknown-name behavior. Add the four native labels to all 28 existing representative-place mappings without changing their meaning or location.
+- Read-only public-offer check found 42 distinct currently offered location references; every non-empty public city slug observed was covered by the new map, including the two state-suffixed US display labels. No customer data, provider secrets, internal exit labels or infrastructure identifiers are included here. The active CMS menu has zero visible overrides, so there is no presently active custom menu label requiring translation; future custom labels still need a separate native-content workflow.
+- Source-only localization, not a catalog/inventory sync or eligibility, price, routing, provisioning, DB or admin change. Tests cover exact key-set preservation, seven-language labels, current alias display, distributed network, unknown names, manual base overrides and identity preservation. Full CI and later exact production enrollment are required.
+
+This does not complete the shared-home runtime overlay or activate locale routes.
