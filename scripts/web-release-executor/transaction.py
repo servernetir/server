@@ -22,6 +22,7 @@ from crypto_hosting_core_scope import CRYPTO_HOSTING_CORE_RELEASE, expected_rows
 from dedicated_gpu_public_prices_scope import GPU_PUBLIC_PRICES_RELEASE, expected_rows as gpu_public_prices_rows
 from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_storage_faq_rows
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
+from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 
 
 class ReleaseError(RuntimeError):
@@ -185,6 +186,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == SEO_MAIL_RELEASE and rows != seo_mail_rows():
+        raise ReleaseError('invalid_seo_mail_transaction_scope')
     seo_exact = release == SEO_DISCOVERY_RELEASE
     if seo_exact and rows != seo_discovery_rows():
         raise ReleaseError('invalid_seo_discovery_transaction_scope')

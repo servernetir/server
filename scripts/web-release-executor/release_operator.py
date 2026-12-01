@@ -27,6 +27,8 @@ from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
                          validate_transaction_scope)
 
+from seo_mail_scope import SEO_MAIL_RELEASE, SEO_MAIL_ROLLOUT
+
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
 KEY = '.config/servernet/release/owner-ed25519.pub.pem'
@@ -47,7 +49,7 @@ CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_r
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                       *GPU_FOLLOWUP_RELEASES)
+                                       *GPU_FOLLOWUP_RELEASES, SEO_MAIL_RELEASE)
 
 
 def run_tool(argv, reason):
@@ -122,6 +124,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
             'manifest_commit': enrolled['manifest_commit'], 'git_source_commit': enrolled['git_source_commit'],
             'manifest_sha256': sha(manifest), 'signer_sha256': sha(key) if key is not None else None,
             'files': rows, 'lint': 'php_and_compiled_blade', 'activation_included': False}
+    if enrolled['release'] == SEO_MAIL_RELEASE:
+        plan['rollout_contract'] = SEO_MAIL_ROLLOUT
     if authorization is not None:
         require(key is None and authorization.get('mode') == DELEGATED, 'invalid_plan_authorization')
         plan['authorization'] = authorization
@@ -158,7 +162,10 @@ def approval_for(plan, action, window_seconds, now=None):
               'signer_sha256': plan['signer_sha256'], 'not_before': now, 'expires_at': now+window_seconds,
               'exclusive_window_and_runtime_review_confirmed': True, 'activation_included': False}
     if action == 'apply':
-        if plan['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
+        if plan['release'] == SEO_MAIL_RELEASE:
+            require(plan.get('rollout_contract') == SEO_MAIL_ROLLOUT, 'invalid_seo_mail_rollout')
+            window['public_mail_only_preserve_private_routes_confirmed_by_owner'] = True
+        elif plan['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
             require(plan.get('rollout_contract') == INTEGRATION_ROLLOUT, 'invalid_integration_rollout_contract')
             window['live_ru_az_stable_urls_and_sequential_rollout_confirmed_by_owner'] = True
         elif plan['release'] == LOCALIZATION_FR_AR_RELEASE:
