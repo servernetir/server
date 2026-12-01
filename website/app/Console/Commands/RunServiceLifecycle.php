@@ -169,25 +169,12 @@ class RunServiceLifecycle extends Command
 
         if ($unpaid === null && $service->suspended_at !== null && $daysLeft >= 0) {
             if (! $dry) {
-                $outcome = BillingLifecycleActions::run($service, 'unsuspend', $provisioner);
+                $outcome = BillingLifecycleActions::restorePaid($service, $provisioner);
                 if ($outcome !== 'confirmed') {
                     $stats[$outcome === 'failed' ? 'errors' : 'pending']++;
 
                     return;
                 }
-                $service->forceFill([
-                    'status' => 'active',
-                    'suspended_at' => null,
-                    'grace_alert_at' => null,
-                    'reminder_stage' => null,
-                ])->save();
-
-                $customers->templated($service->customer, 'reactivated',
-                    ['service' => $service->name],
-                    'سرویسِ «'.$service->name.'» شما تمدید شد و دوباره فعال است. ممنون از پرداختتان.');
-
-                ActivityLog::forService($service, 'reactivate',
-                    __('ui.act_auto_unsuspend', [], $service->customer?->locale ?: 'fa'), 'system');
             }
             $stats['restored']++;
 

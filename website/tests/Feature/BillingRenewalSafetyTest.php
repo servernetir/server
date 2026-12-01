@@ -635,8 +635,10 @@ class BillingRenewalSafetyTest extends TestCase
         $this->assertSame('done', $service->fresh()->provision_status);
         $this->assertNull($service->fresh()->pendingManualAction());
         $this->artisan('provision:run')->assertSuccessful();
-        $this->assertCount(1, $updates);
-        $this->artisan('services:lifecycle')->assertFailed();
+        // Full settlement already attempted restoration; the scheduler observes
+        // its retry backoff instead of issuing a second asynchronous update.
+        $this->assertCount(2, $updates);
+        $this->artisan('services:lifecycle')->assertSuccessful();
         $this->assertSame(['reachable_externally' => true, 'ssh_enabled' => true,
             'samba_enabled' => true, 'webdav_enabled' => true], $updates[1]);
         $this->assertSame('suspended', $service->fresh()->status);
