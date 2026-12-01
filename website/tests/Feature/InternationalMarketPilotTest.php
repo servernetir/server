@@ -145,6 +145,37 @@ class InternationalMarketPilotTest extends TestCase
         }
     }
 
+    public function test_public_pilot_gpu_discloses_temporary_storage_and_active_idle_policy(): void
+    {
+        Http::preventStrayRequests();
+        config(['international-market.enabled_locales' => 'ru,az',
+            'gpu_idle.enabled' => true, 'gpu_idle.enforce' => true]);
+        foreach (['ru', 'az'] as $locale) {
+            $this->get('/'.$locale.'/gpu')->assertOk()
+                ->assertSee('id="gpu-storage-disclosure"', false)
+                ->assertSee(__('gpu.faq6_q', [], $locale))
+                ->assertSee(__('gpu.faq6_a', [], $locale))
+                ->assertSee(__('gpu-idle.hourly_policy', [], $locale))
+                ->assertDontSee('gpu.faq6_a');
+            $this->get('/'.$locale.'/cloud')->assertOk()->assertDontSee('id="gpu-storage-disclosure"', false);
+        }
+        $this->get('/ar/gpu')->assertNotFound();
+        $this->get('/fr/gpu')->assertNotFound();
+    }
+
+    public function test_pilot_gpu_preview_does_not_claim_enforcement(): void
+    {
+        Http::preventStrayRequests();
+        config(['international-market.enabled_locales' => 'ru,az',
+            'gpu_idle.enabled' => true, 'gpu_idle.enforce' => false]);
+        foreach (['ru', 'az'] as $locale) {
+            $this->get('/'.$locale.'/gpu')->assertOk()
+                ->assertSee(__('gpu.faq6_a', [], $locale))
+                ->assertSee(__('gpu-idle.preview_policy', [], $locale))
+                ->assertDontSee(__('gpu-idle.hourly_policy', [], $locale));
+        }
+    }
+
     public function test_only_published_pages_are_discoverable_and_legacy_hreflang_is_unchanged(): void
     {
         Http::preventStrayRequests();
