@@ -56,6 +56,7 @@ return [
     // نامِ کاملِ روت (بی‌پیشوندِ زبان) که هرگز کش نمی‌شود
     'exclude_routes' => [
         'status',          // لحظه‌ای؛ کشِ ۶۰ثانیه‌ای در لحظهٔ رخداد یعنی «سبز»ِ دروغ
+        'gpu',             // Dedicated GPU prices/eligibility must not be served from stale HTML.
         'report', 'report.unsubscribe',
         'abuse', 'abuse.report', 'careers.apply', 'blog.comment',
         'share.gone', 'sharing.gone',

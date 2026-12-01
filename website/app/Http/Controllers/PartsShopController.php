@@ -160,17 +160,21 @@ class PartsShopController extends Controller
             /*
             | جستجوی متنی روی اسلاگ، نام و برند.
             |
-            | ⚠️ `name` ستونِ JSON است و با `like` روی متنِ خامِ JSON جستجو
-            | می‌شود. این عمداً است: خریدار «2680» یا «Xeon» را می‌زند و باید
-            | در هر سه زبان پیدایش کند، بی‌آنکه لازم باشد بدانیم روی MariaDB
-            | است یا SQLite. جستجوی دقیق‌ترِ JSON بین این دو موتور فرق دارد.
+            | نام مدل و اسلاگ همچنان قابل جستجو هستند. برای نام و شعار بومی
+            | زبان جاری را از JSON جدا می‌خوانیم؛ LIKE روی JSON خام ممکن است
+            | متن Unicode را که هنگام ذخیره escape شده پیدا نکند.
             */
             if ($q !== '') {
-                $b->where(function ($w) use ($q) {
+                $locale = app()->getLocale();
+                $b->where(function ($w) use ($q, $locale) {
                     $w->where('slug', 'like', '%'.$q.'%')
                         ->orWhere('name', 'like', '%'.$q.'%')
                         ->orWhere('brand', 'like', '%'.$q.'%')
                         ->orWhere('tagline', 'like', '%'.$q.'%');
+                    if (in_array($locale, ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'], true)) {
+                        $w->orWhere('name->'.$locale, 'like', '%'.$q.'%')
+                            ->orWhere('tagline->'.$locale, 'like', '%'.$q.'%');
+                    }
                 });
             }
 
@@ -353,6 +357,12 @@ class PartsShopController extends Controller
             }
 
             $rows[$key] = ['label' => $label, 'values' => $values->all()];
+            if ($key === 'memory_type') {
+                // Human-readable limits (e.g. "Up to DDR5 ...") also occur
+                // in the machine attributes. Keep attributes/ranking intact;
+                // render the matching reviewed, localized specification.
+                $rows[$key]['display_values'] = $parts->map(fn (ServerPart $part) => $this->localizedMemoryType($part))->all();
+            }
         }
 
         return view('pages.parts-compare', [
@@ -361,6 +371,21 @@ class PartsShopController extends Controller
             'parts'       => $parts,
             'rows'        => $rows,
         ]);
+    }
+
+    private function localizedMemoryType(ServerPart $part): mixed
+    {
+        $raw = $part->attrs['memory_type'] ?? null;
+        if (!is_string($raw)) return $raw;
+
+        foreach ((array) $part->specs as $spec) {
+            if (($spec['label']['en'] ?? null) === 'Memory type' && ($spec['value']['en'] ?? null) === $raw) {
+                $display = $spec['value'][app()->getLocale()] ?? null;
+                if (is_string($display) && trim($display) !== '') return $display;
+            }
+        }
+
+        return $raw;
     }
 
     /** عددِ مثبت از query، یا `null` — بی‌استثنا برای ورودیِ بی‌معنا. */

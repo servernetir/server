@@ -23,7 +23,10 @@ class ComplimentaryServices
 
     public function applies(Service $service): bool
     {
-        return $this->customerExempt($service->customer);
+        // Paid, chargeable dedicated GPU subscriptions require an explicit
+        // renewal; the account-wide exemption must not extend this contract.
+        return ! \App\Services\Cloud\RobotGpuSales::handles($service)
+            && $this->customerExempt($service->customer);
     }
 
     /** Advance the existing billing anchor; never reactivate a closed service. */

@@ -166,10 +166,14 @@ server('hp','HPE ProLiant DL360 Gen10 Plus','hpe-proliant-dl360-gen10-plus',hpeP
 
 const out=path.resolve(__dirname,'../../website/database/catalog/datacenter-equipment-20261124.json');
 const slugs=new Set();
+const { localizeStorage } = require('./storage-locales.cjs');
+const { localizeEquipment } = require('./equipment-locales.cjs');
 for(const row of rows){
+  localizeStorage(row);
+  localizeEquipment(row);
   if(slugs.has(row.slug)||!/^https:\/\//.test(row.reference)) throw Error(row.slug);
   slugs.add(row.slug);
-  for(const l of ['fa','en','tr']) if(row.data.body[l].length<300) throw Error(row.slug+' '+l);
+  for(const l of ['fa','en','tr','ru','az','fr','ar']) if(row.data.body[l].length<300) throw Error(row.slug+' '+l);
 }
 fs.writeFileSync(out,JSON.stringify(rows,null,2)+'\n');
 console.log('Reviewed quote-only records:',rows.length,Object.fromEntries(Object.keys(category).map(c=>[c,rows.filter(r=>r.data.category===c).length])));

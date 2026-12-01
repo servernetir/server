@@ -27,8 +27,8 @@
     <aside class="sn-discovery-trust" aria-labelledby="service-guide-verify">
       <div><h3 id="service-guide-verify">{{ __('home_discovery.verify') }}</h3><p>{{ __('home_discovery.trust_text') }}</p></div>
       <div class="sn-discovery-trust-links">
-        @foreach(['status'=>'status', 'sla'=>'sla', 'docs'=>'docs.index', 'api'=>'ai.home', 'contact'=>'contact'] as $label => $route)
-          <a class="sn-discovery-link" href="{{ lroute($route) }}">{{ __('home_discovery.'.$label) }}<svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        @foreach(['status'=>'status', 'sla'=>'sla', 'docs'=>'docs.index', 'api'=>'ai.home', 'contact'=>'contact', 'crypto'=>'crypto-hosting'] as $label => $route)
+          <a class="sn-discovery-link" href="{{ lroute($route) }}">{{ $label === 'crypto' ? __('crypto-hosting.link') : __('home_discovery.'.$label) }}<svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         @endforeach
       </div>
     </aside>

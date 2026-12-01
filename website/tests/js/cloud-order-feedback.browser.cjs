@@ -30,7 +30,8 @@ test('polling follows capacity failure, stable failure, review, closure and reco
     const context = {
       tries:0, statusUrl:'/synthetic/status', tick:5000, deliveryIssue:current,
       capacityWaiting:false, capacityState:null, building:true, pill:{style:{}},
-      T:{}, document:{getElementById:()=>null}, paintStage(){}, paintBuild(){},
+      T:{}, document:{getElementById:()=>null}, paintStage(){}, paintBuild(){}, setIdle(){},
+      initialGpuStatus:null,
       setTimeout(){}, fetch:async()=>({json:async()=>response}),
       window:{location:{reload(){reloads++;}}},
     };
@@ -38,6 +39,53 @@ test('polling follows capacity failure, stable failure, review, closure and reco
     await new Promise(setImmediate);
     assert.equal(reloads, expected, JSON.stringify({current,response}));
   }
+});
+
+test('GPU countdown uses the absolute server deadline and stops displaying stale or running state', async () => {
+  const source = await fs.readFile(path.join(app, 'resources/views/account/cloud-server.blade.php'), 'utf8');
+  const start = source.indexOf('  var idleCard =');
+  const end = source.indexOf('  /* ── نوارِ مرحله‌ها', start);
+  assert.ok(start > 0 && end > start);
+  const actual = source.slice(start, end).replace(/\{\{[^\n]*\}\}/g, 'null');
+  const nodes = Object.fromEntries([
+    'gpu-idle-retention', 'gpu-idle-state', 'gpu-idle-clock-wrap', 'gpu-idle-clock', 'gpu-idle-date',
+  ].map(id => [id, {hidden:false, textContent:''}]));
+  let elapsed = 0;
+  const context = {
+    document:{documentElement:{lang:'en'}, getElementById:id=>nodes[id]},
+    performance:{now:()=>elapsed},
+    setInterval(){},
+    T:{idle_running:'running', idle_checking:'checking', idle_countdown:'countdown',
+      idle_preview:'preview', idle_due:'due', idle_remaining:':days days and :clock'},
+  };
+  vm.createContext(context);
+  vm.runInContext(actual, context);
+  const apply = snapshot => {
+    context.snapshot = snapshot;
+    vm.runInContext('setIdle(snapshot);', context);
+  };
+  const paint = () => vm.runInContext('paintIdle();', context);
+  const wrap = nodes['gpu-idle-clock-wrap'];
+  const clock = nodes['gpu-idle-clock'];
+  apply({phase:'countdown', server_now:1700000000, deadline:1700604800, valid_until:1700000900});
+  assert.equal(wrap.hidden, false);
+  assert.equal(clock.textContent, '7 days and 00:00:00');
+  elapsed += 1000;
+  paint();
+  assert.equal(clock.textContent, '6 days and 23:59:59');
+  elapsed += 900000;
+  paint();
+  assert.equal(wrap.hidden, true);
+  assert.equal(nodes['gpu-idle-state'].textContent, 'checking');
+  apply({phase:'running', server_now:1700000901, deadline:null, valid_until:null});
+  assert.equal(wrap.hidden, true);
+  assert.equal(nodes['gpu-idle-state'].textContent, 'running');
+  apply({phase:'countdown', server_now:1700604800, deadline:1700604800, valid_until:1700605700});
+  assert.equal(clock.textContent, '0 days and 00:00:00');
+  assert.equal(nodes['gpu-idle-state'].textContent, 'due');
+  apply(null);
+  assert.equal(wrap.hidden, true);
+  assert.equal(nodes['gpu-idle-state'].textContent, 'checking');
 });
 
 function scenario() {

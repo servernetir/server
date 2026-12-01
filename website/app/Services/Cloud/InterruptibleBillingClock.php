@@ -87,6 +87,14 @@ class InterruptibleBillingClock
                 && $observedAt->gte(Carbon::parse($stopAt))) {
                 app(HourlyGpuStart::class)->release($current);
             }
+            if ($current !== null && $this->applies($current)
+                && ($forceNewRun || ($observedAt !== null && in_array($status, ['running', 'building'], true)))
+                && isset($current->provision_meta['gpu_idle_retention'])) {
+                // A new run invalidates the previous stopped-run notice and deadline.
+                $meta = (array) $current->provision_meta;
+                unset($meta['gpu_idle_retention']);
+                $current->update(['provision_meta' => $meta]);
+            }
             if ($restartClock) {
                 Service::whereKey($service->id)->update(['last_metered_at' => $at]);
                 $service->last_metered_at = $at;

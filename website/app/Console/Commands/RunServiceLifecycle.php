@@ -38,8 +38,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * • **idempotent**: ستونِ reminder_stage جلوی پیامِ تکراری را می‌گیرد. اگر کرون
  *   روزی چند بار اجرا شود، مشتری چند بار «۳ روز مانده» نمی‌گیرد.
- * • terminate **هرگز خودکار نیست**. داده و سایتِ مشتری پاک‌کردنی نیست؛ فقط
- *   مدیر تصمیم می‌گیرد. ما تعلیق می‌کنیم (برگشت‌پذیر) و اطلاع می‌دهیم.
+ * • terminate برای قراردادهای قبلی هرگز خودکار نیست. فقط قرارداد جدید
+ *   GPU فیزیکی با پذیرش ثبت‌شده و اخطارهای قطعی، سیاست مستقل دارد.
  * • خطای یک سرویس نباید بقیه را زمین بزند: هر سرویس در try/catch خودش است.
  * • تماسِ شبکه‌ای (تعلیق روی WHM) بیرونِ هر تراکنش است.
  */
@@ -76,7 +76,7 @@ class RunServiceLifecycle extends Command
             ->with('customer')
             ->get();
 
-        $stats = ['reminded' => 0, 'suspended' => 0, 'restored' => 0, 'grace' => 0, 'errors' => 0, 'pending' => 0];
+        $stats = ['reminded' => 0, 'suspended' => 0, 'restored' => 0, 'grace' => 0, 'errors' => 0, 'pending' => 0, 'terminated' => 0];
 
         foreach ($services as $service) {
             try {
@@ -92,8 +92,9 @@ class RunServiceLifecycle extends Command
         }
 
         $this->info(sprintf(
-            'یادآوری: %d · تعلیق: %d · رفعِ تعلیق: %d · اعلانِ مهلت: %d%s',
+            'یادآوری: %d · تعلیق: %d · رفعِ تعلیق: %d · اعلانِ مهلت: %d · خاتمه GPU اختصاصی: %d%s',
             $stats['reminded'], $stats['suspended'], $stats['restored'], $stats['grace'],
+            $stats['terminated'],
             $dry ? '  (آزمایشی — چیزی عوض نشد)' : ''
         ));
 
@@ -152,6 +153,14 @@ class RunServiceLifecycle extends Command
         $due = Carbon::parse($service->next_due_at->toDateString(), RenewalTerms::timezone());
         $daysLeft = (int) $today->diffInDays($due, false);
         $unpaid = $this->openInvoice($service);
+        $dedicatedGpu = \App\Services\Cloud\RobotGpuSales::handles($service);
+        if ($dedicatedGpu && $daysLeft < 0) {
+            $outcome = app(\App\Services\Billing\RobotGpuExpiry::class)->expire($service, $dry);
+            if ($outcome !== 'unchanged') {
+                $stats[$outcome === 'review' ? 'errors' : ($outcome === 'terminated' ? 'terminated' : 'pending')]++;
+            }
+            return;
+        }
 
         // ── ۱) پرداخت شد و سرویس معلق بود → برگردانش ────────────────────────
         if ($service->status === 'suspended' && ! empty($service->provision_meta['staff_suspend'])) {
@@ -160,25 +169,12 @@ class RunServiceLifecycle extends Command
 
         if ($unpaid === null && $service->suspended_at !== null && $daysLeft >= 0) {
             if (! $dry) {
-                $outcome = BillingLifecycleActions::run($service, 'unsuspend', $provisioner);
+                $outcome = BillingLifecycleActions::restorePaid($service, $provisioner);
                 if ($outcome !== 'confirmed') {
                     $stats[$outcome === 'failed' ? 'errors' : 'pending']++;
 
                     return;
                 }
-                $service->forceFill([
-                    'status' => 'active',
-                    'suspended_at' => null,
-                    'grace_alert_at' => null,
-                    'reminder_stage' => null,
-                ])->save();
-
-                $customers->templated($service->customer, 'reactivated',
-                    ['service' => $service->name],
-                    'سرویسِ «'.$service->name.'» شما تمدید شد و دوباره فعال است. ممنون از پرداختتان.');
-
-                ActivityLog::forService($service, 'reactivate',
-                    __('ui.act_auto_unsuspend', [], $service->customer?->locale ?: 'fa'), 'system');
             }
             $stats['restored']++;
 
@@ -209,9 +205,16 @@ class RunServiceLifecycle extends Command
                     $unpaid = $this->openInvoice($service);
                 }
 
-                $this->remindCustomer($service, $unpaid, $stage, $customers);
-
-                $service->forceFill(['reminder_stage' => $stage])->save();
+                if ($dedicatedGpu) {
+                    if (! app(\App\Services\Billing\RobotGpuExpiry::class)->remind($service, $unpaid, $stage)) {
+                        $stats['errors']++;
+                        ErrorTracker::noteOnce('billing', 'Dedicated GPU renewal notice could not be verified for #'.$service->id, 3600);
+                        return;
+                    }
+                } else {
+                    $this->remindCustomer($service, $unpaid, $stage, $customers);
+                    $service->forceFill(['reminder_stage' => $stage])->save();
+                }
             }
 
             $stats['reminded']++;

@@ -85,6 +85,24 @@ class CloudPricingSnapshot
         });
     }
 
+    /** Used only after a successful, exact-identity fresh catalog sync. */
+    public function revalidatePlans(array $ids): void
+    {
+        if (! $this->validPlanExclusions($ids) || $ids === []) {
+            return;
+        }
+        \Illuminate\Support\Facades\DB::transaction(function () use ($ids) {
+            $value = \Illuminate\Support\Facades\DB::table('settings')->where('key', self::KEY)->lockForUpdate()->value('value');
+            $stored = json_decode((string) $value, true);
+            if (! is_array($stored) || ($stored['rates'] ?? null) !== $this->rates()
+                || ! $this->validPlanExclusions($stored['excluded_plans'] ?? [])) {
+                return;
+            }
+            $stored['excluded_plans'] = array_values(array_diff($stored['excluded_plans'] ?? [], $ids));
+            Setting::put(self::KEY, json_encode($stored, JSON_THROW_ON_ERROR));
+        });
+    }
+
     /** Read-only plan quarantine; old snapshots without this field remain compatible. */
     public static function excludedPlanIds(): array
     {

@@ -49,6 +49,7 @@ $site = function (): void {
     require __DIR__.'/identity-site.php';
     require __DIR__.'/email-marketing-public.php';
     Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::view('/crypto-hosting', 'pages.crypto-hosting')->name('crypto-hosting');
     Route::get('/studio/download', \App\Http\Controllers\Ai\StudioDownloadsController::class)->name('studio.download');
     // [ai-storefront:start]
     Route::get('/ai', [\App\Http\Controllers\AiStorefrontController::class, 'home'])->name('ai.home');

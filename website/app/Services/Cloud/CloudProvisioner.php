@@ -166,6 +166,14 @@ class CloudProvisioner
             return false;
         }
 
+        if (RobotGpuSales::handles($service)) {
+            return $this->processDedicatedGpu($service, $ordered, true);
+        }
+        if ($ordered->isRobotGpu()) {
+            $this->needsReview($service, 'Dedicated GPU checkout contract is missing.');
+            return false;
+        }
+
         // انتخابِ دیرهنگامِ زیرساخت — با دو قید: موجودی، و توانِ تحویلِ
         // **افزودنی‌های خریده‌شده**. اگر مشتری IP اضافه خریده و ارزان‌ترین
         // زیرساخت آن را نمی‌دهد، سراغِ بعدی می‌رویم؛ وگرنه پولِ چیزی را گرفته‌ایم
@@ -545,6 +553,11 @@ class CloudProvisioner
 
     public function awaitingCreateReceipt(Service $service): bool
     {
+        if (RobotGpuSales::handles($service)) {
+            $operation = app(RobotGpuOrders::class)->operation($service);
+            return $operation !== null && filled($operation->task_ref)
+                && blank($operation->resource_ref) && $operation->state === 'pending';
+        }
         $instance = CloudInstance::where('service_id', $service->id)->first();
         return $instance && $this->createReceiptPending($instance);
     }
@@ -650,9 +663,53 @@ class CloudProvisioner
      * یک کار بکنند. دو نسخهٔ موازیِ این منطق، همان‌جایی است که تفاوت‌های ریز
      * (مثلاً یادنکردنِ panel_url در یک شاخه) بی‌صدا می‌نشینند.
      */
-    private function finalize(Service $service, CloudInstance $instance, CloudPlan $plan, ?string $password): bool
+    private function processDedicatedGpu(Service $service, CloudPlan $plan, bool $allowCreate): bool
     {
-        $delivered = DB::transaction(function () use ($service, $instance, $plan, $password): bool {
+        $result = app(RobotGpuOrders::class)->progress($service, $plan, $allowCreate);
+        $service->refresh();
+        $instance = CloudInstance::where('service_id', $service->id)->first();
+        if ($service->isDead() || $service->provision_status === 'done') {
+            return $service->provision_status === 'done';
+        }
+        if ($result['state'] === 'ready' && $instance
+            && app(RobotGpuSales::class)->eligibleForDelivery($service)
+            && $this->finalize($service, $instance, $plan, $result['password'] ?? null, $result)) {
+            return true;
+        }
+        if ($result['state'] === 'waiting') {
+            $ref = $result['ref'] ?? null;
+            $recorded = DB::transaction(function () use ($service, $ref): bool {
+                $current = Service::whereKey($service->id)->lockForUpdate()->first();
+                $instance = CloudInstance::where('service_id', $service->id)->lockForUpdate()->first();
+                if (! $current || $current->isDead() || $current->provision_status === 'done') { return true; }
+                if (! $instance || $instance->provider !== 'hetzner-robot'
+                    || (filled($instance->provider_ref) && $instance->provider_ref !== $ref)) { return false; }
+                $instance->update(['provider_ref' => $ref ?: $instance->provider_ref, 'status' => 'building', 'synced_at' => now()]);
+                if ($current->status === 'awaiting_provision' && $current->provision_status === 'running') { $current->touch(); }
+                return true;
+            });
+            if ($recorded) {
+                return false;
+            }
+            // Another worker holds the operation lock; don't overwrite its state.
+            if ($ref === null) { return false; }
+        }
+        if ($instance) { $instance->update(['synced_at' => now()]); }
+        if ($result['state'] === 'no_order') { return false; }
+        $reason = $result['state'] === 'hold' ? $result['message']
+            : ($result['state'] === 'cancelled' ? 'Supplier cancelled the dedicated GPU order; review the payment.'
+                : 'Dedicated GPU delivery identity or eligibility requires review.');
+        $service->refresh();
+        if (! $service->isDead() && $service->provision_status !== 'done'
+            && ($service->provision_status !== 'manual' || ! str_contains((string) $service->provision_error, $reason))) {
+            $this->needsReview($service, $reason);
+        }
+        return false;
+    }
+
+    private function finalize(Service $service, CloudInstance $instance, CloudPlan $plan, ?string $password, ?array $robotGpuReceipt = null): bool
+    {
+        $delivered = DB::transaction(function () use ($service, $instance, $plan, $password, $robotGpuReceipt): bool {
             $current = Service::whereKey($service->id)->lockForUpdate()->firstOrFail();
             if (in_array($current->status, Service::DEAD_STATUSES, true)) {
                 $captured = CloudInstance::whereKey($instance->id)->lockForUpdate()->first();
@@ -663,6 +720,32 @@ class CloudProvisioner
                 }
                 $service->setRawAttributes($current->getAttributes(), true);
                 return false;
+            }
+            $dedicated = RobotGpuSales::handles($current);
+            if ($dedicated) {
+                if ($current->provision_status === 'done') { return true; }
+                $captured = CloudInstance::whereKey($instance->id)->lockForUpdate()->first();
+                $op = app(RobotGpuOrders::class)->operation($current);
+                if ($robotGpuReceipt === null || ! $plan->isRobotGpu() || ! $captured
+                    || ! $op || $op->state !== 'success' || ! app(RobotGpuSales::class)->eligibleForDelivery($current)
+                    || $captured->provider !== 'hetzner-robot' || (int) $captured->service_id !== (int) $current->id
+                    || (int) $current->cloud_plan_id !== (int) $plan->id || $current->status !== 'awaiting_provision'
+                    || ($robotGpuReceipt['state'] ?? '') !== 'ready'
+                    || (string) $op->resource_ref !== (string) ($robotGpuReceipt['ref'] ?? '')
+                    || ($op->payload['server_ip'] ?? null) !== ($robotGpuReceipt['ipv4'] ?? null)
+                    || (filled($captured->provider_ref) && ! in_array((string) $captured->provider_ref,
+                        ['order:'.$op->task_ref, (string) $op->resource_ref], true))) {
+                    return false;
+                }
+                $captured->fill([
+                    'provider_ref' => (string) $op->resource_ref, 'status' => 'running',
+                    'ipv4' => $robotGpuReceipt['ipv4'], 'ipv6' => $robotGpuReceipt['ipv6'] ?? null,
+                    'synced_at' => now(), 'last_error' => null,
+                    'meta' => [...(array) $captured->meta, 'dedicated_gpu_access_verified' => true],
+                ]);
+                if (filled($password)) { $captured->setPassword($password); }
+                $captured->save();
+                $instance->setRawAttributes($captured->getAttributes(), true);
             }
             if ($instance->provider === 'arvan' && $instance->isWindows()) {
                 // Only the credential supplied by this create call is eligible.
@@ -724,7 +807,8 @@ class CloudProvisioner
                     'location' => $plan->location_code,
                 ],
                 'status' => 'active',
-                'activated_at' => $service->activated_at ?? now(),
+                'activated_at' => $dedicated ? now() : ($service->activated_at ?? now()),
+                ...($dedicated ? ['next_due_at' => RobotGpuSales::firstDue(now()), 'reminder_stage' => null] : []),
             ])->save();
             return true;
         });
@@ -1093,11 +1177,34 @@ class CloudProvisioner
                     ->orWhere('ipv4', '');
             })
             ->whereNotIn('status', ['deleted'])
+            ->where(function ($q) {
+                $q->whereNull('specs->dedicated_gpu_contract')
+                    ->orWhere('specs->dedicated_gpu_contract', '!=', RobotGpuCatalog::CONTRACT)
+                    ->orWhereNull('synced_at')->orWhere('synced_at', '<=', now()->subMinutes(5));
+            })
             ->orderBy('updated_at')
             ->limit($limit)
             ->get();
 
         foreach ($rows as $instance) {
+            $gpuService = $instance->service;
+            if ($gpuService && RobotGpuSales::handles($gpuService)) {
+                // Never let the generic order resolver or status updater
+                // publish an unverified physical server or initiate a purchase.
+                try {
+                    $plan = CloudPlan::find($gpuService->cloud_plan_id);
+                    if (! $gpuService->isDead() && $gpuService->provision_status !== 'done' && $plan) {
+                        $out[$this->processDedicatedGpu($gpuService, $plan, false) ? 'resolved' : 'stuck']++;
+                    } else {
+                        $instance->update(['synced_at' => now()]);
+                    }
+                } catch (\Throwable $e) {
+                    $instance->update(['synced_at' => now()]);
+                    ErrorTracker::noteOnce('provision', 'Dedicated GPU reconciliation failed for #'.$gpuService->id, 3600);
+                    $out['failed']++;
+                }
+                continue;
+            }
             $driver = $this->manager->forInstance($instance);
 
             if ($driver === null) {
@@ -1887,7 +1994,8 @@ class CloudProvisioner
 
     private function fail(Service $service, string $reason): void
     {
-        $updated = Service::whereKey($service->id)->whereNotIn('status', Service::DEAD_STATUSES)->update([
+        $updated = Service::whereKey($service->id)->whereNotIn('status', Service::DEAD_STATUSES)
+            ->when(RobotGpuSales::handles($service), fn ($q) => $q->where('provision_status', '!=', 'done'))->update([
             'provision_status' => 'failed',
             'provision_error' => mb_substr($reason, 0, 290),
             'status' => 'awaiting_provision',
@@ -1961,7 +2069,8 @@ class CloudProvisioner
      */
     private function needsReview(Service $service, string $reason): void
     {
-        $updated = Service::whereKey($service->id)->whereNotIn('status', Service::DEAD_STATUSES)->update([
+        $updated = Service::whereKey($service->id)->whereNotIn('status', Service::DEAD_STATUSES)
+            ->when(RobotGpuSales::handles($service), fn ($q) => $q->where('provision_status', '!=', 'done'))->update([
             'provision_status' => 'manual',
             'status' => 'awaiting_provision',
             'provision_error' => mb_substr('نیازمندِ تأییدِ دستی: '.$reason, 0, 290),
@@ -2475,6 +2584,12 @@ class CloudProvisioner
         if ($service->isInternalInfrastructure()) {
             return false;
         }
+        if (filled(data_get($service->provision_meta, 'gpu_idle_retention.closed_at'))) {
+            return ! $confirmOnly && $this->terminateIdleGpu($service);
+        }
+        if (RobotGpuSales::handles($service)) {
+            return ! $confirmOnly && app(RobotGpuOrders::class)->release($service);
+        }
         $instance = CloudInstance::where('service_id', $service->id)->first();
 
         // Receipt-only processing never discovers another resource, removes a
@@ -2670,6 +2785,61 @@ class CloudProvisioner
         }
 
         return false;
+    }
+
+    /**
+     * Initial idle expiry and all retries share a second, release-only lock.
+     * Never discover a replacement resource or treat acceptance as absence.
+     */
+    private function terminateIdleGpu(Service $expected): bool
+    {
+        $lock = Cache::lock('gpu-idle-release:'.$expected->id, 300);
+        if (! $lock->get()) {
+            return false;
+        }
+        try {
+            $service = $expected->fresh();
+            $instance = $service?->cloudInstance;
+            $meta = (array) data_get($service?->provision_meta, 'gpu_idle_retention', []);
+            if ($service === null || ! $service->isDead() || $service->isInternalInfrastructure()
+                || $instance === null || $instance->provider !== 'salad' || ! $instance->isGpuApp()
+                || (int) $instance->id !== (int) ($meta['closed_instance_id'] ?? 0)
+                || (int) $service->customer_id !== (int) ($meta['closed_customer_id'] ?? 0)
+                || $instance->provider_ref !== 'sn-svc-'.$service->id
+                || blank($meta['closed_at'] ?? null)
+                || ($meta['run'] ?? null) !== data_get($expected->provision_meta, 'gpu_idle_retention.run')
+                || CloudInstance::where('provider', 'salad')->where('provider_ref', $instance->provider_ref)->count() !== 1) {
+                return false;
+            }
+            $driver = $this->manager->forInstance($instance);
+            if (! $driver instanceof SaladClient) {
+                return false;
+            }
+            $ref = (string) $instance->provider_ref;
+            $run = (string) ($meta['provider_run'] ?? '');
+            $state = $driver->gpuIdleReleaseState($ref, $run);
+            if (! in_array($state, ['absent', 'stopped_match'], true)) {
+                $instance->update(['last_error' => 'GPU idle release: exact stopped run not verified.']);
+
+                return false;
+            }
+            $this->removeWebGateway($instance);
+            if ($state !== 'absent') {
+                $driver->deleteServer($ref);
+                if ($driver->gpuIdleReleaseState($ref, $run) !== 'absent') {
+                    $instance->update(['last_error' => 'GPU idle release: provider absence not verified.']);
+
+                    return false;
+                }
+            }
+            $attributes = $this->clearReleasePending($instance, ['status' => 'deleted', 'last_error' => null]);
+            $attributes['meta']['provider_absence_verified_at'] = now()->toIso8601String();
+            $instance->update($attributes);
+
+            return true;
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

@@ -77,6 +77,9 @@ class PaymentService
         }
         $prepared = DB::transaction(function () use ($invoice, $gateway, $request) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($invoice)) {
+                return new StartOutcome(false, error: __('panel.invoice_not_payable'));
+            }
             app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($invoice);
             $amount = $invoice->due();
 
@@ -371,8 +374,9 @@ class PaymentService
                         // این پرداخت «تمدید» است؛ وگرنه «فعال‌سازیِ اولِ» خرید.
                         $wasActivated = $service->activated_at !== null;
                         $supplierRenewal = $wasActivated && app(VpsTcRenewal::class)->applies($service);
-                        $service->activated_at ??= now();
-                        if ($service->isRecurring() && ! $supplierRenewal) {
+                        $dedicatedAwaitingDelivery = \App\Services\Cloud\RobotGpuSales::handles($service) && ! $wasActivated && $needsDelivery;
+                        if (! $dedicatedAwaitingDelivery) { $service->activated_at ??= now(); }
+                        if ($service->isRecurring() && ! $supplierRenewal && ! $dedicatedAwaitingDelivery) {
                             // سررسیدِ بعدی از «پایانِ دورهٔ خریداری‌شده» جلو می‌رود، نه از
                             // لحظهٔ پرداخت. فاکتورِ تمدید چند روز پیش از سررسید صادر
                             // می‌شود؛ اگر از now() حساب می‌کردیم هر دوره چند روز کوتاه‌تر
@@ -396,7 +400,7 @@ class PaymentService
                             // شمارندهٔ یادآوری برای دورهٔ تازه صفر می‌شود، وگرنه
                             // «۱ روز مانده»ِ دورهٔ قبل جلوی یادآوریِ دورهٔ بعد را
                             // می‌گرفت. تعلیقِ خودکار هم با پرداخت برداشته می‌شود
-                            // (رفعِ تعلیق روی سرور را کرونِ services:lifecycle می‌زند).
+                            // (رفع تعلیق پس از ثبت قطعی پرداخت تلاش می‌شود؛ کرون مسیر تلاش مجدد است).
                             if (Schema::hasColumn('services', 'reminder_stage')) {
                                 $service->reminder_stage = null;
                             }
@@ -628,6 +632,7 @@ class PaymentService
                 } else {
                     app(VpsTcRenewal::class)->process($renewalInvoice);
                 }
+                \App\Services\Billing\BillingLifecycleActions::afterPayment($renewalInvoice);
                 $outcome->payment->unsetRelation('invoice');
             }
             try {
