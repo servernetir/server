@@ -104,6 +104,7 @@ class SeoMailScopeTest(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b'newer concurrent edit')
 
     def test_pinned_git_metadata(self):
-        git(REPO, 'merge-base', '--is-ancestor', SOURCE_COMMIT, 'refs/remotes/origin/develop')
+        git(REPO, 'merge-base', '--is-ancestor', SOURCE_COMMIT, 'HEAD')
+        git(REPO, 'merge-base', '--is-ancestor', MANIFEST_COMMIT, 'HEAD')
         self.assertEqual(integration_blob(REPO, MANIFEST_COMMIT,
                          f'scripts/releases/{SEO_MAIL_RELEASE}/manifest.json', MAX_JSON), MANIFEST)

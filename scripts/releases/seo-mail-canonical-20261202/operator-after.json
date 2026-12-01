@@ -26,9 +26,9 @@
   "relay-checkpoint-profile.json": "95c431d579dfbcd688a663d62ce4e769247f15b0ad55512f2d4a84dea741bb21",
   "release_operator.py": "9f581c00ddae106ae3760f248a87bc144d673484fa92c43c37e63d7bac4392bf",
   "seo-discovery-source-profile.json": "c99e6187b3ae4caf067f64e10a3bde6df67bdda7084c6d11c7addd0aa7f443aa",
-  "seo-mail-canonical-profile.json": "6da60fa6a710bc51ebbc096346c11b25cf9e18c2ed67b76394c518bd1b755e76",
+  "seo-mail-canonical-profile.json": "6c2d50bc9c8ae4c83346d6ca9663881258254706292908bf45045500c653fda7",
   "seo_discovery_release_scope.py": "8917a164a7ac5d8829116e70433661761cd1134559cff3c37131fb9636bed99a",
   "seo_discovery_scope.py": "aa0323821a60b78c1c21b631da0993d04cfa0df7ee0a324272515322a6ac445e",
-  "seo_mail_scope.py": "7bbce2f83de7f615ced426bb0610adf6f7fb7e89e4f5e1780da6d7a6fe13a0eb",
+  "seo_mail_scope.py": "dc8fba9016592d12cd812cb866b2fba6a912cee20fc3b2cbb9e6a276ab4a7c21",
   "transaction.py": "3ded6ef50bda1ad089e74fbca44879683e6592f299db8472b699e77becd4ec4f"
 }

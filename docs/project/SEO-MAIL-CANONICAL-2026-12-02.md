@@ -8,16 +8,16 @@ returned 200 for `/webdesign`, `/status`, `/transactional-email`, `/developers`,
 
 ## Exact change
 
-Install only `servernet_app/app/Http/Middleware/ConsoleHost.php`, taking the already
-merged source from `a09b121abe95372e5e609ffed17d29bb3cbf7afa`. No new page, translation,
+Install only `servernet_app/app/Http/Middleware/ConsoleHost.php`, taking the reviewed
+source from `be7fbdb892cc3cd0211e7db91010ee8f60fc1f2c`. No new page, translation,
 pricing, migration, feature flag, tracker, or account connection is installed.
 
 - Before: `5b8033fadeaf4c43ab7d819c508620faa8b5fd90db017a12c52825dccb938091`
-- After: `eb5addc58db0f92a2a73565e1a121a557993e477bc7436ccf365a6362a6c934e`
-- Manifest commit: `1947710c947ff2402e3cacbb3c6fe3a6a6308b9d`
+- After: `6b976d25d37c83e2aafd13776585ab8ea875a47395cfc4f003617af283760cb8`
+- Manifest commit: `7adc1483a2744ef93211b327cca33363c429c7fa`
 - Fixed release: `seo-mail-canonical-20261202`
 
-GET/HEAD for the five exact public paths and eleven discovery documents redirect
+GET/HEAD for the seven exact public paths and eleven discovery documents redirect
 permanently to the apex, preserving language, complete path, and query string.
 The discovery paths are exact unlocalized URLs. Mail protocols, webmail, robots,
 API, authentication, similar prefixes and unsafe methods retain their handling.
@@ -64,3 +64,17 @@ The operator preimages were refreshed after the concurrent final-GPU, GPU-previe
 installed: the exact catalog from develop `694b4839bd853692edf78e453b69dc0117f9c624`
 now matches the observed 30-file operator. That profile is preserved; its packet
 is not applied as part of this SEO release.
+
+Full Google table inspection: 479 mail-host examples, 15 apex legacy cloud-plan URLs
+and one www URL. The 15 apex URLs already return permanent redirects to their
+current landing pages. Two additional public identity documentation URLs still
+returned 200 with mail-host canonicals, so their exact docs and terms paths were
+added before the first installation. The generic identity API path and descendants
+remain outside this exception. The order example already has noindex,follow.
+
+PR 602 merged the first reviewed registration, but no operator enrollment, prepare
+or application install was executed from that version. This completion updates
+the still-uninstalled new profile to the complete one-file image; no prepared
+attempt is rewritten or replayed. Old private staging packets are retained and
+are not used. Ahrefs Site Audit API returned Insufficient plan; no subscription
+or account connection was changed.

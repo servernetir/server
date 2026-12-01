@@ -1,0 +1,165 @@
+{
+  "release": "localization-dictionaries-20261202-07",
+  "repository": "servernetir/server",
+  "manifest_commit": "b21031b32233c9db2fe2b9b05cbd4d9e9835e5db",
+  "git_source_commit": "69768914fe8c631dabbb106717a989d43d6e5689",
+  "manifest_sha256": "375cac42888ef78a28b22fa2b2986c11d71d229695c93a0eba46aa6d397ac835",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/lang/ar/finance.php",
+      "destination": "servernet_app/lang/ar/finance.php",
+      "sha256": "37d51001bc6d5ddc3ed8cd52aef9db80f2c67b5bc8c94c868058d8f885b340f7"
+    },
+    {
+      "source": "website/lang/ar/google-discovery.php",
+      "destination": "servernet_app/lang/ar/google-discovery.php",
+      "sha256": "50ad5b89da8ca9a8d51ef3a1809a11db82e78b2d24dc559662889213f67eb2a3"
+    },
+    {
+      "source": "website/lang/ar/google.php",
+      "destination": "servernet_app/lang/ar/google.php",
+      "sha256": "abe50fb99630dc02e67b34bfc389538dad81315bdfb038817a6eddf61bceced0"
+    },
+    {
+      "source": "website/lang/ar/growth.php",
+      "destination": "servernet_app/lang/ar/growth.php",
+      "sha256": "d348e19cffcab1d89e6e6a46beb488f23f7ee7b7a415ad4a62b8bf5d8952131f"
+    },
+    {
+      "source": "website/lang/ar/history.php",
+      "destination": "servernet_app/lang/ar/history.php",
+      "sha256": "3fe7574a4669020c1892b9ffc105e88002934bdfa68065f52918a6df724e1389"
+    },
+    {
+      "source": "website/lang/ar/home_discovery.php",
+      "destination": "servernet_app/lang/ar/home_discovery.php",
+      "sha256": "2246afa6e020a64b54da390636bcb13932c9e60ff7ca6357e68a284557d9896f"
+    },
+    {
+      "source": "website/lang/ar/hosting-connection.php",
+      "destination": "servernet_app/lang/ar/hosting-connection.php",
+      "sha256": "bea38fb4ebabd664cbd5249a6a74971ee12fed88bb5d4074566977dba298b267"
+    },
+    {
+      "source": "website/lang/ar/hosting-domains.php",
+      "destination": "servernet_app/lang/ar/hosting-domains.php",
+      "sha256": "6466039ab383f52079f986e8c6a19b8938260cff520cadc9abc0045614e41975"
+    },
+    {
+      "source": "website/lang/ar/hourly.php",
+      "destination": "servernet_app/lang/ar/hourly.php",
+      "sha256": "f11f3648f20890d1fc6966e4c4bcb1f446592e40300c80aed71c4d7bca06f9f9"
+    },
+    {
+      "source": "website/lang/ar/identity_product.php",
+      "destination": "servernet_app/lang/ar/identity_product.php",
+      "sha256": "74210b510fef30175af8ec91468fc7ef13a88bcefa027b8cebff7ec458d1e413"
+    },
+    {
+      "source": "website/lang/ar/identity.php",
+      "destination": "servernet_app/lang/ar/identity.php",
+      "sha256": "2ad284db886b02bd0a21f312d4e2260fde6f9d5c8e612b5a9f518a64aff47258"
+    },
+    {
+      "source": "website/lang/ar/invoices.php",
+      "destination": "servernet_app/lang/ar/invoices.php",
+      "sha256": "70e7956860866016d9f6d89b5aa4f2b83a8e7b027d129fb105ae987d63bf3b01"
+    },
+    {
+      "source": "website/lang/ar/madar.php",
+      "destination": "servernet_app/lang/ar/madar.php",
+      "sha256": "ce13d01492274348edceae56687b619757e345f5900cb2e4d2f7034f332e7e54"
+    },
+    {
+      "source": "website/lang/ar/marketing.php",
+      "destination": "servernet_app/lang/ar/marketing.php",
+      "sha256": "f46e5b0141322d5b1977e558279baddf45d5251af887a1260157211e51b1a89b"
+    },
+    {
+      "source": "website/lang/ar/mcp_admin.php",
+      "destination": "servernet_app/lang/ar/mcp_admin.php",
+      "sha256": "be0e7c1554e83aaddf7391103a2cfa51988720f0fd675a178b39485bcfc3755e"
+    },
+    {
+      "source": "website/lang/ar/panel.php",
+      "destination": "servernet_app/lang/ar/panel.php",
+      "sha256": "ecfbbad4e4ec90efb7a574b8d8bbd42a82064f3965ab40f88906cc1d6312699a"
+    },
+    {
+      "source": "website/lang/ar/part_finder.php",
+      "destination": "servernet_app/lang/ar/part_finder.php",
+      "sha256": "023c4a19f9505400f1dd9682ca90ce43fc660ceb3f4f6456612a5254a21be767"
+    },
+    {
+      "source": "website/lang/ar/payment-security.php",
+      "destination": "servernet_app/lang/ar/payment-security.php",
+      "sha256": "eeabbccb250a1f4bd981e26707e3d41e8d0dba848344fce15abf05e4d0d3e4cd"
+    },
+    {
+      "source": "website/lang/ar/refund.php",
+      "destination": "servernet_app/lang/ar/refund.php",
+      "sha256": "faa76966b49ecaaf982bea1bbb879cc7ddcf29c84ba9b4b9ec00c128b083b0f6"
+    },
+    {
+      "source": "website/lang/ar/renewal.php",
+      "destination": "servernet_app/lang/ar/renewal.php",
+      "sha256": "4bb20d58159e292f05e985931f6687cacbcacb83f05a5a1c586423eb12137b0f"
+    },
+    {
+      "source": "website/lang/ar/search-growth.php",
+      "destination": "servernet_app/lang/ar/search-growth.php",
+      "sha256": "512ee5b774e5e6dc4124a2a132397f34bda7bf5dbeb118d2f9e73347eb3cb5c5"
+    },
+    {
+      "source": "website/lang/ar/shop_seo.php",
+      "destination": "servernet_app/lang/ar/shop_seo.php",
+      "sha256": "76753c540b957f626ac108c388796386ce39436071e173d8c5f7202a5bf8a773"
+    },
+    {
+      "source": "website/lang/ar/storage.php",
+      "destination": "servernet_app/lang/ar/storage.php",
+      "sha256": "2c6e791cd104d428df0c6182372abcf0396f9ea86b062402d42b75ff852f8c38"
+    },
+    {
+      "source": "website/lang/ar/studio_download.php",
+      "destination": "servernet_app/lang/ar/studio_download.php",
+      "sha256": "25df63fa7f50c82123c97cfd1bf0cbce03e54a685828694a6b20015678cf1495"
+    },
+    {
+      "source": "website/lang/ar/studio_home.php",
+      "destination": "servernet_app/lang/ar/studio_home.php",
+      "sha256": "98d207b20c33d48abd844ae48d46f8fa169ec105b173f4c33c98484f74658453"
+    },
+    {
+      "source": "website/lang/ar/studio.php",
+      "destination": "servernet_app/lang/ar/studio.php",
+      "sha256": "9c14641a5973770cbe4b1663da1d3596887c1660b9ccad87198bfe74e599d06b"
+    },
+    {
+      "source": "website/lang/ar/tool-next-step.php",
+      "destination": "servernet_app/lang/ar/tool-next-step.php",
+      "sha256": "c92a08525d97385feff490600bb00e35181fbb2314a299692c2552e53232cae2"
+    },
+    {
+      "source": "website/lang/ar/transactional-email.php",
+      "destination": "servernet_app/lang/ar/transactional-email.php",
+      "sha256": "ffc7de76b9150c15db8910806947d1848c11519db31c3e6ad0cc9541d77a9224"
+    },
+    {
+      "source": "website/lang/ar/ui.php",
+      "destination": "servernet_app/lang/ar/ui.php",
+      "sha256": "b7cafe9312ffb0679be05ca8635fa4a9640057ad26a6c75afd9a37059fa727e1"
+    },
+    {
+      "source": "website/lang/ar/vps-guide.php",
+      "destination": "servernet_app/lang/ar/vps-guide.php",
+      "sha256": "94892047be644d5fdf868e5e749c1ddf047488138ec076bb6edbecf7077c060c"
+    },
+    {
+      "source": "website/lang/ar/workspace.php",
+      "destination": "servernet_app/lang/ar/workspace.php",
+      "sha256": "a37276c824cf1b2b20236ce68d9ee247c746cbddf9ae27645404036fb3021054"
+    }
+  ]
+}

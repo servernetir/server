@@ -1,0 +1,65 @@
+{
+  "release": "localization-dictionaries-20261202-08",
+  "repository": "servernetir/server",
+  "manifest_commit": "b21031b32233c9db2fe2b9b05cbd4d9e9835e5db",
+  "git_source_commit": "69768914fe8c631dabbb106717a989d43d6e5689",
+  "manifest_sha256": "b74dcab1fdff7451b121b53620fd36c3e5851cbafa45b8793218e737b6c43ae4",
+  "overlay_sha256": "d70492b194b646cd5c9d33a595f7a61115abdbfd45ad896cc63451ecc1d8bdc7",
+  "git_blobs": [
+    {
+      "source": "website/lang/en/domain-suppliers.php",
+      "destination": "servernet_app/lang/en/domain-suppliers.php",
+      "sha256": "8d62c8107901d99c0881db92d7042910e74e2ed532376a5884ef499db970aa8e"
+    },
+    {
+      "source": "website/lang/en/ui.php",
+      "destination": "servernet_app/lang/en/ui.php",
+      "sha256": "1a7dd870ef03b93a9345e065adb45d21eb9892ef83e5293a04c393137a1180e8"
+    },
+    {
+      "source": "website/lang/fa/dns.php",
+      "destination": "servernet_app/lang/fa/dns.php",
+      "sha256": "721c09ed967329b0d10ccd8e52d6e14f4bf20ef940400d6cbd04bb772163ad4a"
+    },
+    {
+      "source": "website/lang/fa/domain-suppliers.php",
+      "destination": "servernet_app/lang/fa/domain-suppliers.php",
+      "sha256": "964b06000e81ca59a0376041c54318c350f0600ec68fadf0c27e234cde52086f"
+    },
+    {
+      "source": "website/lang/fa/google.php",
+      "destination": "servernet_app/lang/fa/google.php",
+      "sha256": "c0a88f9f12891420ebde518aaf4e55319b2f7daf83b56485b914274844cd3e97"
+    },
+    {
+      "source": "website/lang/fa/renewal.php",
+      "destination": "servernet_app/lang/fa/renewal.php",
+      "sha256": "eb3d077c3e6844f95abd48666714a0bd344797a3880a6eb85a19c45c8e82f49a"
+    },
+    {
+      "source": "website/lang/fa/ui.php",
+      "destination": "servernet_app/lang/fa/ui.php",
+      "sha256": "105f13ae1249e0bc188d4b0aed8ecbb9353bab6c3acc4d7ebe0de8f6d497f88b"
+    },
+    {
+      "source": "website/lang/tr/dns.php",
+      "destination": "servernet_app/lang/tr/dns.php",
+      "sha256": "578fc8a36114dae28773efc54f28f8970ad809c0f328296603cb0d4cbdd0f8cb"
+    },
+    {
+      "source": "website/lang/tr/domain-suppliers.php",
+      "destination": "servernet_app/lang/tr/domain-suppliers.php",
+      "sha256": "d2f6aceb753bc8a8acadf322d773950710c50b72e9b8963d2418baa8d289092d"
+    },
+    {
+      "source": "website/lang/tr/renewal.php",
+      "destination": "servernet_app/lang/tr/renewal.php",
+      "sha256": "039819b8aee3a94e6924c6ed598d2ba24f6f0adb76d43773631d08bbbc5118f0"
+    },
+    {
+      "source": "website/lang/tr/ui.php",
+      "destination": "servernet_app/lang/tr/ui.php",
+      "sha256": "daecac585f576ccba9ac8bcdeb820c3243707af8716f3b123cf66f76afff6697"
+    }
+  ]
+}

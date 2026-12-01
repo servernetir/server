@@ -37,6 +37,7 @@ from transaction import (ReleaseError, install, read_relative, rollback, shared_
                          validate_transaction_scope)
 
 from seo_mail_scope import SEO_MAIL_RELEASE, SEO_MAIL_ROLLOUT
+from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, ROLLOUT as DICTIONARY_ROLLOUT
 
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
@@ -59,7 +60,7 @@ GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
-                                       JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE)
+                                       JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES)
 
 
 def run_tool(argv, reason):
@@ -176,6 +177,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = GPU_COMPACT_ROLLOUT
     elif enrolled['release'] == JALALI_CONVERTER_RELEASE:
         plan['rollout_contract'] = JALALI_CONVERTER_ROLLOUT
+    elif enrolled['release'] in DICTIONARY_RELEASES:
+        plan['rollout_contract'] = DICTIONARY_ROLLOUT
     return plan
 
 
@@ -239,6 +242,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == JALALI_CONVERTER_RELEASE:
             require(plan.get('rollout_contract') == JALALI_CONVERTER_ROLLOUT, 'invalid_jalali_converter_rollout')
             window['jalali_converter_only_preserve_live_locale_gates_confirmed_by_owner'] = True
+        elif plan['release'] in DICTIONARY_RELEASES:
+            require(plan.get('rollout_contract') == DICTIONARY_ROLLOUT, 'invalid_dictionary_completion_rollout')
+            window['dictionary_only_preserve_live_locale_gates_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     if plan.get('authorization', {}).get('mode') == DELEGATED:
