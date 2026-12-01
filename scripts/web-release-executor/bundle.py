@@ -7,6 +7,11 @@ import json
 import re
 from pathlib import Path
 
+from araz_admin_scope import (
+    ARAZ_ADMIN_RELEASE, expected_profile as araz_admin_profile,
+    expected_rows as araz_admin_rows, expected_overlays as araz_admin_overlays,
+)
+
 from transaction import ReleaseError, read_relative
 from seo_discovery_release_scope import (
     SEO_DISCOVERY_RELEASE, expected_profile as seo_discovery_profile,
@@ -65,6 +70,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    ARAZ_ADMIN_RELEASE: 'araz-admin-entry-profile.json',
     PUBLIC_FOLLOWUP_RELEASE: 'localization-customer-public-followup-profile.json',
     **DICTIONARY_PROFILE_NAMES,
     SEO_MAIL_RELEASE: 'seo-mail-canonical-profile.json',
@@ -186,7 +192,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+REGULAR_SOURCE_RELEASES = frozenset((ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
@@ -230,6 +236,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == ARAZ_ADMIN_RELEASE:
+        validate_araz_admin_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
         validate_public_followup_profile(enrolled)
     if release in DICTIONARY_RELEASES:
@@ -408,6 +416,11 @@ def validate_gpu_compact_profile(enrolled):
             'unexpected_gpu_compact_profile')
 
 
+def validate_araz_admin_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == araz_admin_profile(),
+            'unexpected_araz_admin_profile')
+
+
 def validate_jalali_converter_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == jalali_converter_profile(),
             'unexpected_jalali_converter_profile')
@@ -416,6 +429,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == ARAZ_ADMIN_RELEASE:
+        validate_araz_admin_profile(enrolled)
+        require(rows == araz_admin_rows(), 'unexpected_araz_admin_scope')
+        return
     if release == PUBLIC_FOLLOWUP_RELEASE:
         validate_public_followup_profile(enrolled)
         require(rows == public_followup_rows(), 'unexpected_public_followup_scope')
@@ -532,6 +549,10 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
+    if enrolled['release'] == ARAZ_ADMIN_RELEASE:
+        validate_araz_admin_profile(enrolled)
+        require(overlays == araz_admin_overlays() and overlays_raw == canonical(overlays),
+                'unexpected_araz_admin_overlay')
     require(manifest_raw == canonical(manifest), 'manifest_encoding_mismatch')
     require(isinstance(manifest, dict)
             and set(manifest) == {'schema', 'release', 'git_source_commit', 'deployment_authorized', 'files'}
