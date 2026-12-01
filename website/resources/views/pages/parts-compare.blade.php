@@ -114,13 +114,13 @@
             @foreach($rows as $key => $row)
               <tr>
                 <th>{{ $row['label'][app()->getLocale()] ?? $row['label']['fa'] }}</th>
-                @foreach($row['values'] as $v)
+                @foreach($row['values'] as $index => $v)
                   @php($win = isset($best[$key]) && is_numeric($v) && (float) $v === $best[$key])
                   <td @class(['sp-best' => $win]) @if($win) title="{{ __('ui.parts_compare_best') }}" @endif>
                     @if($v === null || $v === '')
                       <span class="muted">—</span>
                     @else
-                      {{ fa_num((string) $v) }}{{ $row['label']['unit'] ? ' '.$row['label']['unit'] : '' }}
+                      {{ $key === 'memory_type' ? ($row['display_values'][$index] ?? $v) : fa_num((string) $v) }}{{ $row['label']['unit'] ? ' '.$row['label']['unit'] : '' }}
                     @endif
                   </td>
                 @endforeach

@@ -46,6 +46,21 @@ class ConsoleHost
         'privacy', 'terms', 'aup', 'sla', 'abuse', 'careers', 'contact', 'badge',
     ];
 
+    // These are exact, public marketing pages, not whole families of routes.
+    // In particular, never redirect a mail administration or discovery endpoint.
+    private const MAIL_PUBLIC_EXACT_PATHS = [
+        'webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting',
+    ];
+
+    // Only the published web discovery documents use the marketing hostname.
+    // Do not consolidate robots.txt, webmail, autodiscover or arbitrary XML.
+    private const MAIL_DISCOVERY_PATHS = [
+        'sitemap.xml', 'sitemap-index.xml', 'hardware-sitemap.xml', 'llms.txt',
+        'sitemaps/products.xml', 'sitemaps/blog.xml', 'sitemaps/docs.xml',
+        'sitemaps/tools.xml', 'sitemaps/hardware.xml', 'sitemaps/ai.xml',
+        'sitemaps/pages.xml',
+    ];
+
     /** مسیرهای پنلی — روی کنسول مجازند، روی دامنهٔ اصلی به کنسول می‌روند */
     private const PANEL = [
         'login', 'login/*', 'logout', 'register', 'register/*',
@@ -64,6 +79,7 @@ class ConsoleHost
         '.well-known/oauth-protected-resource', '.well-known/oauth-protected-resource/*',
         '.well-known/oauth-authorization-server',
         'assets/*', 'favicon.ico', 'favicon.svg', 'robots.txt', 'up',
+        'servernet-push-sw.js', 'console.webmanifest',
         // بازگشت درگاه پرداخت: اگر پرداخت روی کنسول شروع شده، callback هم
         // باید روی کنسول بنشیند وگرنه وسط تسویه به دامنهٔ اصلی پرت می‌شود
         'payment/*',
@@ -216,12 +232,15 @@ class ConsoleHost
         }
 
         $path = trim($request->path(), '/');
+        if (in_array($path, self::MAIL_DISCOVERY_PATHS, true)) {
+            return true;
+        }
         if (\App\Support\InternationalMarket::isPublishedPath($path)) {
             return true;
         }
         $path = preg_replace('~^(?:en|tr)(?:/|$)~', '', $path) ?? $path;
 
-        if ($path === '') {
+        if ($path === '' || in_array($path, self::MAIL_PUBLIC_EXACT_PATHS, true)) {
             return true;
         }
 

@@ -6,8 +6,14 @@ import os
 import subprocess
 from pathlib import Path
 
-from bundle import (HERE, INTEGRATION_RELEASE, MAX_BLOB, MAX_JSON, PROFILE_NAMES, RELEASE, RELAY_RELEASE,
-                    canonical, profile, require, sha, validate_integration_profile, validate_metadata)
+from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_RELEASE, LOCALIZATION_PATHS, MAX_BLOB, MAX_JSON, PROFILE_NAMES,
+                    REGULAR_SOURCE_RELEASES, RELEASE, RELAY_RELEASE, canonical, profile, require, sha,
+                    validate_browser_push_profile, validate_integration_profile, validate_localization_profile,
+                    validate_brain_audit_profile, validate_metadata,
+                    SEO_DISCOVERY_RELEASE, validate_seo_discovery_profile,
+                    GPU_PUBLIC_PRICES_RELEASE, validate_gpu_public_prices_profile,
+                    GPU_STORAGE_FAQ_RELEASE, validate_gpu_storage_faq_profile,
+                    CRYPTO_HOSTING_CORE_RELEASE, validate_crypto_hosting_core_profile)
 
 
 def git(repo, *args):
@@ -45,7 +51,21 @@ def assemble(repo, output, enrolled):
     release = enrolled['release']
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
-    read_blob = integration_blob if release == INTEGRATION_RELEASE else blob
+    elif release in LOCALIZATION_PATHS:
+        validate_localization_profile(enrolled)
+    elif release in BROWSER_PUSH_PATHS:
+        validate_browser_push_profile(enrolled)
+    elif release == BRAIN_AUDIT_RELEASE:
+        validate_brain_audit_profile(enrolled)
+    elif release == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
+    elif release == GPU_PUBLIC_PRICES_RELEASE:
+        validate_gpu_public_prices_profile(enrolled)
+    elif release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
+    elif release == CRYPTO_HOSTING_CORE_RELEASE:
+        validate_crypto_hosting_core_profile(enrolled)
+    read_blob = integration_blob if release in REGULAR_SOURCE_RELEASES else blob
     for key in ('manifest_commit', 'git_source_commit'):
         git(repo, 'merge-base', '--is-ancestor', enrolled[key], 'refs/remotes/origin/develop')
     commit = enrolled['manifest_commit']
@@ -53,7 +73,7 @@ def assemble(repo, output, enrolled):
     if release == RELAY_RELEASE:
         overlays = canonical({})
     else:
-        folder = f'scripts/releases/{release}' if release == INTEGRATION_RELEASE else f'scripts/{release}'
+        folder = f'scripts/releases/{release}' if release in REGULAR_SOURCE_RELEASES else f'scripts/{release}'
         overlays = read_blob(repo, commit, f'{folder}/reconciliation-overlays.json', MAX_JSON)
     validate_metadata(manifest, overlays, enrolled)
     blobs = []

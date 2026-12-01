@@ -1,0 +1,30 @@
+{
+  "release": "mobile-hero-spacing-20261130",
+  "base_commit": "f807f39fd56c8b69f55e0d102b060ab8711293d3",
+  "files": [
+    {
+      "source": "website/public/assets/css/studio-carousel.css",
+      "destination": "servernet_app/public/assets/css/studio-carousel.css",
+      "before": "4adadd81951727203cbc6da996413b19f0cada750d356f8130a27482c042a4bc",
+      "after": "4176535119afac3e1f260a06edff1a72a8b03e6d7818cf845ac50bce26979e75"
+    },
+    {
+      "source": "website/public/assets/css/studio-carousel.css",
+      "destination": "public_html/assets/css/studio-carousel.css",
+      "before": "4adadd81951727203cbc6da996413b19f0cada750d356f8130a27482c042a4bc",
+      "after": "4176535119afac3e1f260a06edff1a72a8b03e6d7818cf845ac50bce26979e75"
+    },
+    {
+      "source": "website/public/assets/css/atlas-public.css",
+      "destination": "public_html/assets/css/atlas-public.css",
+      "before": "a2beb26a1bd71530dc7e81ef00dc43af890506288b7f95543ed6236048bac5ec",
+      "after": "f5ac1deb1c85dc0bef803b9c2ff444e2b289559fab733718b983cf6c263809cf"
+    },
+    {
+      "source": "website/public/assets/css/atlas-public.min.css",
+      "destination": "public_html/assets/css/atlas-public.min.css",
+      "before": "ea3f87dc3867359a03c863ace769480922b25dfd4088c3a034fd0b6a2bcb8985",
+      "after": "e81747666731a2951a2f849e3d346f081a64f91ae64565c628144c1ae2f190ef"
+    }
+  ]
+}

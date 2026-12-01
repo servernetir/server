@@ -7,7 +7,7 @@ return [
 
     // Upgrade the enabled, translated pilot home to the real site homepage.
     // This does not publish an otherwise disabled language or an account route.
-    'shared_home_locales' => ['ru', 'az'],
+    'shared_home_locales' => ['ru', 'az', 'fr', 'ar'],
 
     // Per-language reviewed pages only. Keep new public surfaces unpublished
     // until their content, routing, and release have all been accepted.

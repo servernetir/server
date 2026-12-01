@@ -49,6 +49,8 @@ on:
       - 'website/lang/**/public-information.php'
       - 'website/lang/ru/**'
       - 'website/lang/az/**'
+      - 'website/lang/fr/**'
+      - 'website/lang/ar/**'
       - 'website/resources/views/layouts/site.blade.php'
       - 'website/resources/views/pages/home.blade.php'
       - 'website/resources/views/pages/content.blade.php'
@@ -183,7 +185,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Verify real Blade renders in mobile and desktop Chromium
+      - name: Check all market Blade renders in mobile and desktop Chromium
         env:
           INTERNATIONAL_MARKET_BROWSER_FIXTURES: ${{ runner.temp }}/international-market-browser-fixtures
         run: |
@@ -196,4 +198,4 @@ jobs:
           mkdir -p "$INTERNATIONAL_MARKET_BROWSER_FIXTURES"
           vendor/bin/phpunit tests/Feature/InternationalMarketViewportFixtureTest.php --fail-on-skipped --display-warnings --fail-on-warning --colors=never
           node --test tests/js/international-market-viewport.test.cjs
-          STUDIO_HOME_BROWSER_FIXTURES="$INTERNATIONAL_MARKET_BROWSER_FIXTURES" HOME_PARTS_ENGINE=chromium HOME_PARTS_LOCALES=ru,az node --test tests/js/home-parts-viewport.test.cjs
+          STUDIO_HOME_BROWSER_FIXTURES="$INTERNATIONAL_MARKET_BROWSER_FIXTURES" HOME_PARTS_ENGINE=chromium HOME_PARTS_LOCALES=ru,az,fr,ar node --test tests/js/home-parts-viewport.test.cjs

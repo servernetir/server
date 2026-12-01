@@ -17,14 +17,14 @@ class InternationalMarketSharedHomeTest extends TestCase
     {
         Http::preventStrayRequests();
         config([
-            'international-market.enabled_locales' => 'ru,az',
-            'international-market.shared_home_locales' => ['ru', 'az'],
+            'international-market.enabled_locales' => 'ru,az,fr,ar',
+            'international-market.shared_home_locales' => ['ru', 'az', 'fr', 'ar'],
             'studio.enabled' => true,
             'studio.client_secret' => str_repeat('s', 48),
             'studio.redirect_uri' => 'https://studio.servernet.test/auth/callback',
         ]);
 
-        $homes = ['fa' => '/', 'en' => '/en', 'tr' => '/tr', 'ru' => '/ru', 'az' => '/az'];
+        $homes = ['fa' => '/', 'en' => '/en', 'tr' => '/tr', 'ru' => '/ru', 'az' => '/az', 'fr' => '/fr', 'ar' => '/ar'];
         $alternate = array_map(fn ($path) => url($path), $homes) + ['x-default' => url('/')];
         $englishHtml = $this->get('/en')->assertOk()->assertViewIs('pages.home')->getContent();
         $slides = ['infrastructure', 'gpu', 'studio', 'n8n', 'hosting', 'email', 'parts'];
@@ -33,6 +33,7 @@ class InternationalMarketSharedHomeTest extends TestCase
             $response = $this->get($path)->assertOk()->assertViewIs('pages.home');
             $dom = $this->dom($response->getContent());
             $this->assertSame($locale, $dom->evaluate('string(/html/@lang)'));
+            $this->assertSame(in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr', $dom->evaluate('string(/html/@dir)'));
             $this->assertSame(url($path), $dom->evaluate('string(//head/link[@rel="canonical"]/@href)'));
             $actual = [];
             foreach ($dom->query('//head/link[@rel="alternate" and @hreflang]') as $node) {
@@ -43,7 +44,7 @@ class InternationalMarketSharedHomeTest extends TestCase
             $this->assertSame($slides, $this->attributes($dom, '//*[@data-hero-slide]', 'data-hero-slide'));
             $this->assertSame($slides, $this->attributes($dom, '//*[@data-hero-target]', 'data-hero-target'));
 
-            if (! in_array($locale, ['ru', 'az'], true)) {
+            if (! in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
                 continue;
             }
 
@@ -76,6 +77,9 @@ class InternationalMarketSharedHomeTest extends TestCase
             }
         }
         $this->assertSame(['fa', 'en', 'tr'], array_keys(AppServiceProvider::LOCALES));
+        foreach (['fr', 'ar'] as $locale) {
+            $this->get('/'.$locale.'/gpu')->assertNotFound();
+        }
         Http::assertNothingSent();
     }
 

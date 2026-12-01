@@ -23,7 +23,7 @@ final class InternationalMarket
         'ar' => ['label' => 'العربية', 'dir' => 'rtl', 'og' => 'ar'],
     ];
 
-    public const PILOT_LOCALES = ['ru', 'az'];
+    public const PILOT_LOCALES = ['ru', 'az', 'fr', 'ar'];
 
     public const ROUTE_NAME_PREFIX = 'international.';
 
@@ -35,21 +35,28 @@ final class InternationalMarket
         'n8n' => ['path' => '/cloud/n8n', 'catalog' => 'en.cloud.location', 'params' => ['location' => 'n8n']],
         'gpu' => ['path' => '/gpu', 'catalog' => 'en.gpu', 'params' => []],
         'ai' => ['path' => '/ai', 'catalog' => 'en.ai.home', 'params' => []],
+        'crypto' => ['path' => '/crypto-hosting', 'catalog' => 'en.crypto-hosting', 'params' => []],
     ];
 
     /** @return list<string> */
     public static function publishedLocales(): array
     {
+        // An unrecognized language, or a dictionary not installed on this
+        // deployment, must not produce compact product pages or alternates.
+        return array_values(array_filter(
+            self::requestedLocales(),
+            static fn (string $locale): bool => self::dictionary($locale) !== null,
+        ));
+    }
+
+    /** @return list<string> */
+    public static function requestedLocales(): array
+    {
         $configured = config('international-market.enabled_locales', '');
         $requested = is_string($configured) ? explode(',', $configured) : (array) $configured;
         $requested = array_map(static fn ($code) => is_string($code) ? trim($code) : '', $requested);
 
-        // An unrecognized language, or a dictionary not installed on this
-        // deployment, must not produce switcher, sitemap or alternate URLs.
-        return array_values(array_filter(
-            array_intersect(self::PILOT_LOCALES, $requested),
-            static fn (string $locale): bool => self::dictionary($locale) !== null,
-        ));
+        return array_values(array_intersect(self::PILOT_LOCALES, $requested));
     }
 
     public static function isPublished(string $locale): bool
@@ -60,7 +67,7 @@ final class InternationalMarket
     public static function isSharedHomeLocale(string $locale): bool
     {
         if (! in_array($locale, (array) config('international-market.shared_home_locales', []), true)
-            || ! self::isPublished($locale)) {
+            || ! in_array($locale, self::requestedLocales(), true)) {
             return false;
         }
 
@@ -170,7 +177,7 @@ final class InternationalMarket
         foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
             $urls[$locale] = ConsoleHost::siteUrl(route($prefix.'home', [], false));
         }
-        foreach (self::publishedLocales() as $locale) {
+        foreach (self::requestedLocales() as $locale) {
             if (self::isSharedHomeLocale($locale)) {
                 $urls[$locale] = self::url($locale, 'home');
             }
@@ -179,15 +186,33 @@ final class InternationalMarket
         return $urls;
     }
 
-    /** @return array<string, string> Navigation, not hreflang. */
-    public static function switcher(): array
+    /**
+     * Navigation only, not hreflang. Match the actual named route and all its
+     * path parameters. An untranslated page must not silently jump to a
+     * different product (or to the market home).
+     *
+     * @return array<string, string>
+     */
+    public static function switcher(?string $routeName = null, array $parameters = []): array
     {
-        $urls = [];
-        foreach (self::publishedLocales() as $locale) {
-            $urls[$locale] = self::url($locale, 'home');
+        if ($routeName === null) {
+            return [];
+        }
+        $baseRoute = preg_replace('/^(en|tr)\./', '', $routeName);
+        foreach (self::PAGES as $page => $definition) {
+            if ($baseRoute === substr($definition['catalog'], 3)
+                && $parameters === $definition['params']) {
+                if ($page === 'home' && array_filter(
+                    self::requestedLocales(),
+                    static fn (string $locale): bool => self::isSharedHomeLocale($locale),
+                ) !== []) {
+                    return self::sharedHomeAlternateUrls();
+                }
+                return self::alternateUrls($page);
+            }
         }
 
-        return $urls;
+        return [];
     }
 
     /** Resolve shared-site links to a published public route or an English handoff. */
@@ -203,14 +228,13 @@ final class InternationalMarket
             foreach (self::PAGES as $page => $definition) {
                 $required = $definition['params'];
                 if ($english !== $definition['catalog']) {
-                    // Both catalogue names resolve to the same existing n8n page.
                     if ($page !== 'n8n' || $name !== 'catalog') {
                         continue;
                     }
                     $required = ['category' => 'cloud', 'slug' => 'n8n'];
                 }
                 $query = self::consumePublicParameters(Arr::wrap($parameters), $required);
-                if ($query !== null) {
+                if ($query !== null && self::isPublished($locale)) {
                     return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
                 }
             }
@@ -235,12 +259,30 @@ final class InternationalMarket
             unset($parameters[$key]);
         }
 
-        // Only named query parameters may remain after an exact parameter match.
         return array_filter(array_keys($parameters), 'is_int') === [] ? $parameters : null;
+    }
+
+    /** @return array<string, string> Corresponding established site pages. */
+    public static function establishedSwitcher(string $page): array
+    {
+        $definition = self::PAGES[$page];
+        $baseRoute = substr($definition['catalog'], 3);
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = ConsoleHost::siteUrl(route($prefix.$baseRoute, $definition['params'], false));
+        }
+
+        return $urls;
     }
 
     public static function isPublishedPath(string $path): bool
     {
+        foreach (self::requestedLocales() as $locale) {
+            if (self::isSharedHomeLocale($locale)
+                && trim(self::path($locale, 'home'), '/') === trim($path, '/')) {
+                return true;
+            }
+        }
         foreach (self::publishedLocales() as $locale) {
             foreach (array_keys(self::PAGES) as $page) {
                 if (trim(self::path($locale, $page), '/') === trim($path, '/')) {
@@ -262,8 +304,16 @@ final class InternationalMarket
     public static function sitemapEntries(): array
     {
         $entries = [];
+        foreach (self::requestedLocales() as $locale) {
+            if (self::isSharedHomeLocale($locale)) {
+                $entries[] = ['loc' => self::url($locale, 'home'), 'lastmod' => null];
+            }
+        }
         foreach (self::publishedLocales() as $locale) {
             foreach (array_keys(self::PAGES) as $page) {
+                if ($page === 'home' && self::isSharedHomeLocale($locale)) {
+                    continue;
+                }
                 $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
             }
             foreach (array_keys(PublicPageParity::INFORMATION_PAGES) as $page) {
@@ -291,7 +341,15 @@ final class InternationalMarket
         // advertise English fallback content as a translated public page.
         $content = Lang::get('international-market', [], $locale, fallback: false);
 
-        return is_array($content) && is_array($content['pages'] ?? null)
-            && array_keys($content['pages']) === array_keys(self::PAGES) ? $content : null;
+        if (! is_array($content) || ! is_array($content['pages'] ?? null)) {
+            return null;
+        }
+
+        $crypto = Lang::get('market-crypto-hosting', [], $locale, fallback: false);
+        if (is_array($crypto)) {
+            $content['pages']['crypto'] = $crypto;
+        }
+
+        return array_keys($content['pages']) === array_keys(self::PAGES) ? $content : null;
     }
 }

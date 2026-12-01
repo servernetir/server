@@ -8,7 +8,7 @@
     $isCompactMarket = $isPublicMarket && ! $isRealMarketHome && ! $isRealMarketInformation;
     $isExistingHome = request()->routeIs('home', 'en.home', 'tr.home');
     $documentLocale = $isPublicMarket ? $marketLocale : app()->getLocale();
-    $documentDirection = $isPublicMarket ? $marketLanguage['dir'] : ($isFa ? 'rtl' : 'ltr');
+    $documentDirection = locale_direction($documentLocale);
     /*
     | نوارِ «جای مشتری نشسته‌اید» (impersonation) — یک‌جا برای کلِ سایت.
     |

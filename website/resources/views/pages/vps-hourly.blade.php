@@ -508,5 +508,6 @@
 @endpush
 <script src="{{ asset_ver('assets/js/hourly-explorer.js') }}" defer></script>
 @include('partials.growth-cta')
+@include('partials.crypto-hosting-link')
 @endsection
 

@@ -1,29 +1,11 @@
 @php
     $loc = app()->getLocale();
-    $sharedMarketHome = ($marketFullHome ?? false) || ($marketFullPage ?? false);
-    $marketLanguageLinks = \App\Support\InternationalMarket::switcher();
-    $exactInformationLinks = \App\Support\PublicPageParity::currentEquivalents();
-    $siteLanguageLinks = $exactInformationLinks ?: (array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks);
-    $keepN8nLanguageSelection = $exactInformationLinks !== [] && \App\Support\PublicPageParity::currentPage() === 'n8n';
-    if ($keepN8nLanguageSelection) {
-        $siteLanguageLinks = \App\Support\PublicPageParity::n8nNavigation($siteLanguageLinks, $n8nCards ?? []);
-    }
-    $keepDomainLanguageSelection = $exactInformationLinks !== [] && \App\Support\PublicPageParity::currentPage() === 'domains';
-    if ($keepDomainLanguageSelection) {
-        $siteLanguageLinks = \App\Support\PublicDomainNavigation::searchLinks($siteLanguageLinks, request()->query('q'));
-    }
-    $authLanguage = $registrationLanguage ?? $loginLanguage ?? null;
-    $accountLanguage = $dashboardLanguage ?? $authLanguage;
-    $accountLanguageLinks = $accountLanguage?->links ?? [];
-    if ($accountLanguageLinks !== []) {
-        $siteLanguageLinks = $accountLanguageLinks;
-    }
-    $currentLanguageChoice = $accountLanguageLinks !== [] ? $accountLanguage->locale : $loc;
-    $exactLanguageChoices = $accountLanguageLinks !== [] || $exactInformationLinks !== [];
-    $languageChoiceLabel = $accountLanguage?->isPreview()
-        ? ($authLanguage?->pickerLabel() ?? $accountLanguage->text('customer-dashboard.language')) : 'Language';
-    $marketConsoleLocale = $sharedMarketHome && \App\Support\CustomerAuthLanguage::supports($loc) ? $loc : 'en';
-    $consoleLoginLink = console_lroute('login', $marketConsoleLocale !== 'en' ? ['display' => $marketConsoleLocale] : []);
+    $currentLanguageRoute = request()->route();
+    $marketParameters = $currentLanguageRoute
+        ? array_intersect_key($currentLanguageRoute->parameters(), array_flip($currentLanguageRoute->parameterNames()))
+        : [];
+    $marketLanguageLinks = \App\Support\InternationalMarket::switcher($currentLanguageRoute?->getName(), $marketParameters);
+    $siteLanguageLinks = array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks;
     $brandHome = preg_match('~^(?:en/|tr/)?account(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;

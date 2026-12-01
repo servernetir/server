@@ -343,6 +343,8 @@
               <span class="ad-badge" style="background:rgba(251,191,36,.12);color:#fbbf24">ناموجود</span>
             @elseif($r->price_irt <= 0)
               <span class="ad-badge" style="background:rgba(148,163,184,.12);color:var(--muted)">بی‌قیمت</span>
+            @elseif($r->isRobotGpu() && ! in_array('on', explode(' ', $m['state']), true))
+              <span class="ad-badge" style="background:rgba(251,191,36,.12);color:#fbbf24">در انتظار تأیید فروش / تحویل</span>
             @else
               <span class="ad-badge" style="background:rgba(52,211,153,.12);color:#34d399">در فروش</span>
             @endif

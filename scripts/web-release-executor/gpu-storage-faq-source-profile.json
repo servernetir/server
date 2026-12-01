@@ -1,0 +1,25 @@
+{
+  "release": "gpu-storage-faq-source-20261130",
+  "repository": "servernetir/server",
+  "manifest_commit": "b8d484b41d1e68babb318443fef7e7b31f96ddcd",
+  "git_source_commit": "8d09982d5d4f18f41f2a97aba7e14821cf6672bf",
+  "manifest_sha256": "632e00ddc31f5f7d095ae6444037ab3ece4bb4f6c9234807320e9459ac8f2ecf",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/lang/fa/gpu.php",
+      "destination": "servernet_app/lang/fa/gpu.php",
+      "sha256": "5f69375d0b7f4fb5e3831d3300383ba5c44bc9bf7936bffe1f82f9e939448726"
+    },
+    {
+      "source": "website/lang/en/gpu.php",
+      "destination": "servernet_app/lang/en/gpu.php",
+      "sha256": "31661b3b218798e3215b8e8afd9715494d7bd6d33d8dfe82fcf1792531efc489"
+    },
+    {
+      "source": "website/lang/tr/gpu.php",
+      "destination": "servernet_app/lang/tr/gpu.php",
+      "sha256": "6fc550808a75ed49258f363c12aaaf21be53bd5bd2e4186bf48b5df123f5ea78"
+    }
+  ]
+}

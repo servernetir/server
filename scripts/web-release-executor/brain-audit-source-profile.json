@@ -1,0 +1,25 @@
+{
+  "release": "brain-audit-source-20261129",
+  "repository": "servernetir/server",
+  "manifest_commit": "fa6d3daded51f0a32c459139a83160eb14612126",
+  "git_source_commit": "ffa719f7e0ffebed61738344126d20b7b5338621",
+  "manifest_sha256": "3b3e988bd950f1c8b2ae4ec0250f0b60f6e15f4fb5279a094ab8b0c90386444e",
+  "overlay_sha256": "1b9061aebbfbb6c901c1315d049482ff1830e97ec25623416f0b80ff1e19ce6f",
+  "git_blobs": [
+    {
+      "source": "integrations/brain-audit/console/app/Http/Controllers/Mcp/BrainAuditController.php",
+      "destination": "servernet_app/app/Http/Controllers/Mcp/BrainAuditController.php",
+      "sha256": "52d3ac528b17ce889d37b095f8a17094a4cf3eb2536c83ade6908e426458e940"
+    },
+    {
+      "source": "integrations/brain-audit/console/config/servernet_brain_audit.php",
+      "destination": "servernet_app/config/servernet_brain_audit.php",
+      "sha256": "1640dbc08145b5f8a3072067207225253cd1f089bdcd7d53091594d2fffee094"
+    },
+    {
+      "source": "website/routes/mcp-admin.php",
+      "destination": "servernet_app/routes/mcp-admin.php",
+      "sha256": "5aa6ee80a679a9f6d4068b9504502d98447c218770a123d658ba8df02a3c709b"
+    }
+  ]
+}

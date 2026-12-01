@@ -3,117 +3,209 @@
     "decision_guide": {
       "fa": "کاربرد، مقایسه و راهنمای انتخاب",
       "en": "Applications, trade-offs and selection guide",
-      "tr": "Kullanım, karşılaştırma ve seçim rehberi"
+      "tr": "Kullanım, karşılaştırma ve seçim rehberi",
+      "ru": "Применение, компромиссы и руководство по выбору",
+      "az": "Tətbiq sahələri, seçimdə nəzərə alınacaq məqamlar və seçim bələdçisi",
+      "fr": "Usages, compromis et guide de choix",
+      "ar": "الاستخدامات والمفاضلات ودليل الاختيار"
     },
     "configuration": {
       "fa": "کانفیگ و وضعیت کالا با استعلام",
       "en": "Configuration and condition on request",
-      "tr": "Yapılandırma ve durum için bilgi alın"
+      "tr": "Yapılandırma ve durum için bilgi alın",
+      "ru": "Конфигурация и состояние — по запросу",
+      "az": "Konfiqurasiya və vəziyyət sorğu əsasında",
+      "fr": "Configuration et état sur demande",
+      "ar": "التكوين والحالة عند الاستفسار"
     },
     "stock_check": {
       "fa": "استعلام موجودی",
       "en": "Check availability",
-      "tr": "Stok bilgisi alın"
+      "tr": "Stok bilgisi alın",
+      "ru": "Уточнить наличие",
+      "az": "Mövcudluğu yoxlayın",
+      "fr": "Vérifier la disponibilité",
+      "ar": "التحقق من التوفر"
     },
     "compat_check": {
       "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
       "en": "Check the model and part number",
-      "tr": "Model ve parça numarasını doğrulayın"
+      "tr": "Model ve parça numarasını doğrulayın",
+      "ru": "Проверьте модель и номер детали",
+      "az": "Modeli və hissə nömrəsini yoxlayın",
+      "fr": "Vérifier le modèle et la référence de la pièce",
+      "ar": "التحقق من الطراز ورقم القطعة"
     },
     "photo_reference": {
       "fa": "تصویر، مرجع شناسایی این مدل یا خانواده است؛ عکس کالای قابل تحویل و شماره‌قطعه را هنگام استعلام دریافت کنید.",
       "en": "The image identifies the model or family. Request a photo and part number of the actual unit when enquiring.",
-      "tr": "Görsel model veya aile için referanstır. Teklif alırken teslim edilecek ürünün fotoğrafını ve parça numarasını isteyin."
+      "tr": "Görsel model veya aile için referanstır. Teklif alırken teslim edilecek ürünün fotoğrafını ve parça numarasını isteyin.",
+      "ru": "Изображение помогает определить модель или семейство. При запросе уточните фотографию и номер детали конкретного экземпляра.",
+      "az": "Şəkil modeli və ya məhsul ailəsini müəyyənləşdirir. Sorğu zamanı faktiki qurğunun şəklini və hissə nömrəsini istəyin.",
+      "fr": "L’image permet d’identifier le modèle ou la gamme. Lors de votre demande, sollicitez une photo et la référence de l’exemplaire réel.",
+      "ar": "توضح الصورة الطراز أو العائلة. اطلب صورة الوحدة الفعلية ورقم قطعتها عند الاستفسار."
     },
     "manufacturer_docs": {
       "fa": "مستندات و ابزار بررسی سازنده",
       "en": "Manufacturer documentation and lookup",
-      "tr": "Üretici belgeleri ve sorgulama"
+      "tr": "Üretici belgeleri ve sorgulama",
+      "ru": "Документация производителя и поиск",
+      "az": "İstehsalçı sənədləri və axtarış",
+      "fr": "Documentation et recherche du fabricant",
+      "ar": "وثائق الشركة المصنّعة والبحث عنها"
     },
     "next_steps": {
       "fa": "قطعات مرتبط و قدم بعدی",
       "en": "Related components and next steps",
-      "tr": "İlgili parçalar ve sonraki adımlar"
+      "tr": "İlgili parçalar ve sonraki adımlar",
+      "ru": "Связанные компоненты и дальнейшие шаги",
+      "az": "Əlaqəli hissələr və növbəti addımlar",
+      "fr": "Composants associés et prochaines étapes",
+      "ar": "المكونات ذات الصلة والخطوات التالية"
     },
     "pagination": {
       "fa": "صفحه‌های کاتالوگ",
       "en": "Catalog pages",
-      "tr": "Katalog sayfaları"
+      "tr": "Katalog sayfaları",
+      "ru": "Страницы каталога",
+      "az": "Kataloq səhifələri",
+      "fr": "Pages du catalogue",
+      "ar": "صفحات الكتالوج"
     },
     "previous": {
       "fa": "قبلی",
       "en": "Previous",
-      "tr": "Önceki"
+      "tr": "Önceki",
+      "ru": "Назад",
+      "az": "Əvvəlki",
+      "fr": "Précédent",
+      "ar": "السابق"
     },
     "next": {
       "fa": "بعدی",
       "en": "Next",
-      "tr": "Sonraki"
+      "tr": "Sonraki",
+      "ru": "Далее",
+      "az": "Növbəti",
+      "fr": "Suivant",
+      "ar": "التالي"
     },
     "search": {
       "fa": "جستجوی مدل یا شماره‌قطعه",
       "en": "Search a model or part number",
-      "tr": "Model veya parça numarası arayın"
+      "tr": "Model veya parça numarası arayın",
+      "ru": "Поиск модели или номера детали",
+      "az": "Model və ya hissə nömrəsini axtarın",
+      "fr": "Rechercher un modèle ou une référence",
+      "ar": "البحث عن طراز أو رقم قطعة"
     },
     "compare_servers": {
       "fa": "مقایسه سرورها",
       "en": "Compare servers",
-      "tr": "Sunucuları karşılaştırın"
+      "tr": "Sunucuları karşılaştırın",
+      "ru": "Сравнить серверы",
+      "az": "Serverləri müqayisə edin",
+      "fr": "Comparer les serveurs",
+      "ar": "مقارنة الخوادم"
     },
     "choose_server": {
       "fa": "انتخاب مدل",
       "en": "Choose a model",
-      "tr": "Model seçin"
+      "tr": "Model seçin",
+      "ru": "Выберите модель",
+      "az": "Model seçin",
+      "fr": "Choisir un modèle",
+      "ar": "اختيار طراز"
     },
     "compare_note": {
       "fa": "حداکثر چهار مدل را مقایسه کنید. ظرفیت نهایی به پردازنده، شاسی، بک‌پلین و قطعات سفارش بستگی دارد؛ مشخصات پلتفرم، مشخصات کانفیگ تحویلی نیست.",
       "en": "Compare up to four models. Final capacity depends on CPUs, chassis, backplane and ordered components. Platform limits do not describe the supplied configuration.",
-      "tr": "En fazla dört modeli karşılaştırın. Son kapasite işlemci, kasa, backplane ve sipariş edilen parçalara bağlıdır. Platform sınırları teslim edilecek yapılandırmayı göstermez."
+      "tr": "En fazla dört modeli karşılaştırın. Son kapasite işlemci, kasa, backplane ve sipariş edilen parçalara bağlıdır. Platform sınırları teslim edilecek yapılandırmayı göstermez.",
+      "ru": "Сравнивайте до четырёх моделей. Итоговая ёмкость зависит от процессоров, корпуса, объединительной платы и заказанных компонентов. Ограничения платформы не описывают поставляемую конфигурацию.",
+      "az": "Dörd modelədək müqayisə edin. Son tutum prosessorlardan, şassidən, arxa bağlantı lövhəsindən və sifariş edilən hissələrdən asılıdır. Platforma məhdudiyyətləri təhvil verilən konfiqurasiyanı təsvir etmir.",
+      "fr": "Comparez jusqu’à quatre modèles. La capacité finale dépend des processeurs, du châssis, du fond de panier et des composants commandés. Les limites de la plateforme ne décrivent pas la configuration livrée.",
+      "ar": "قارن ما يصل إلى أربعة طرازات. تعتمد السعة النهائية على المعالجات والهيكل واللوحة الخلفية والمكونات المطلوبة. ولا تعكس حدود المنصة التكوين الذي يتم تسليمه."
     },
     "catalog_intro": {
       "fa": "مدل را با نیاز واقعی انتخاب کنید: نوع شاسی، مسیر ارتقا، مدیریت از راه دور و قطعات سازگار را کنار هم ببینید. قیمت، وضعیت نو یا کارکرده و زمان تحویل برای کانفیگ دقیق استعلام می‌شود.",
       "en": "Choose a model by chassis, upgrade path, remote management and compatible components. Request pricing, condition and delivery time for your exact configuration.",
-      "tr": "Kasa, yükseltme yolu, uzaktan yönetim ve uyumlu parçalara göre seçim yapın. Fiyat, ürün durumu ve teslimat süresini tam yapılandırma için sorgulayın."
+      "tr": "Kasa, yükseltme yolu, uzaktan yönetim ve uyumlu parçalara göre seçim yapın. Fiyat, ürün durumu ve teslimat süresini tam yapılandırma için sorgulayın.",
+      "ru": "Выбирайте модель с учётом корпуса, возможностей модернизации, удалённого управления и совместимых компонентов. Уточните цену, состояние и срок поставки для вашей точной конфигурации.",
+      "az": "Modeli şassi, təkmilləşdirmə imkanları, uzaqdan idarəetmə və uyğun hissələrə görə seçin. Dəqiq konfiqurasiyanız üçün qiyməti, vəziyyəti və çatdırılma müddətini soruşun.",
+      "fr": "Choisissez un modèle selon le châssis, les possibilités d’évolution, la gestion à distance et les composants compatibles. Demandez le prix, l’état et le délai de livraison pour votre configuration exacte.",
+      "ar": "اختر الطراز وفق الهيكل وإمكانات الترقية والإدارة عن بُعد والمكونات المتوافقة. استعلم عن السعر والحالة ومدة التسليم للتكوين الذي تريده تحديداً."
     },
     "model": {
       "fa": "مدل / شناسه",
       "en": "Model / identifier",
-      "tr": "Model / tanımlayıcı"
+      "tr": "Model / tanımlayıcı",
+      "ru": "Модель / идентификатор",
+      "az": "Model / identifikator",
+      "fr": "Modèle / identifiant",
+      "ar": "الطراز / المعرّف"
     },
     "page": {
       "fa": "صفحه",
       "en": "Page",
-      "tr": "Sayfa"
+      "tr": "Sayfa",
+      "ru": "Страница",
+      "az": "Səhifə",
+      "fr": "Page du catalogue",
+      "ar": "الصفحة"
     },
     "schematic": {
       "fa": "نمای شماتیک برای شناسایی ردهٔ قطعه؛ عکس کالای انبار نیست.",
       "en": "Schematic identifying the component class; not a stock-unit photograph.",
-      "tr": "Parça sınıfını gösteren şema; stoktaki ürünün fotoğrafı değildir."
+      "tr": "Parça sınıfını gösteren şema; stoktaki ürünün fotoğrafı değildir.",
+      "ru": "Схема для определения класса компонента; это не фотография товара в наличии.",
+      "az": "Hissə sinfini müəyyənləşdirən sxem; anbardakı qurğunun şəkli deyil.",
+      "fr": "Schéma identifiant la classe du composant ; il ne s’agit pas d’une photo d’un exemplaire en stock.",
+      "ar": "رسم تخطيطي للتعرف على فئة المكوّن؛ وليس صورة لوحدة متوفرة في المخزون."
     },
     "compare_ready": {
       "fa": "مشخصات قطعی با کانفیگ",
       "en": "Confirm against the configuration",
-      "tr": "Yapılandırmayla doğrulayın"
+      "tr": "Yapılandırmayla doğrulayın",
+      "ru": "Уточните по конфигурации",
+      "az": "Konfiqurasiyaya əsasən təsdiqləyin",
+      "fr": "À confirmer selon la configuration",
+      "ar": "التحقق وفق التكوين"
     },
     "overview": {
       "fa": "شناخت محصول و تصمیم خرید",
       "en": "Product identity and purchase decision",
-      "tr": "Ürün bilgisi ve satın alma kararı"
+      "tr": "Ürün bilgisi ve satın alma kararı",
+      "ru": "Идентификация товара и решение о покупке",
+      "az": "Məhsulun tanınması və alış qərarı",
+      "fr": "Identification du produit et décision d’achat",
+      "ar": "التعرف على المنتج واتخاذ قرار الشراء"
     },
     "server_count": {
       "fa": "مدل سرور",
       "en": "server models",
-      "tr": "sunucu modeli"
+      "tr": "sunucu modeli",
+      "ru": "моделей серверов",
+      "az": "server modeli",
+      "fr": "modèles de serveurs",
+      "ar": "طرازات خوادم"
     },
     "reference_image": {
       "fa": "تصویر مرجع خانواده، عکس مدل تحویلی نیست",
       "en": "Family reference image, not the supplied model",
-      "tr": "Aile referans görseli; teslim edilen model değildir"
+      "tr": "Aile referans görseli; teslim edilen model değildir",
+      "ru": "Справочное изображение семейства, а не поставляемой модели",
+      "az": "Məhsul ailəsinin istinad şəkli, təhvil verilən model deyil",
+      "fr": "Image de référence de la gamme, pas du modèle livré",
+      "ar": "صورة مرجعية للعائلة، وليست للطراز الذي يتم تسليمه"
     },
     "schematic_label": {
       "fa": "نمای شماتیک",
       "en": "Schematic illustration",
-      "tr": "Şematik görsel"
+      "tr": "Şematik görsel",
+      "ru": "Схематическая иллюстрация",
+      "az": "Sxematik təsvir",
+      "fr": "Illustration schématique",
+      "ar": "رسم تخطيطي"
     }
   },
   "guides": {
@@ -122,36 +214,60 @@
         "title": {
           "fa": "مجازی‌سازی یا نرم‌افزار تک‌هسته‌ای؟",
           "en": "Virtual machines or single-thread workloads?",
-          "tr": "Sanal makineler mi, tek iş parçacığı mı?"
+          "tr": "Sanal makineler mi, tek iş parçacığı mı?",
+          "ru": "Виртуальные машины или однопоточная нагрузка?",
+          "az": "Virtual maşınlar, yoxsa bir axınlı iş yükü?",
+          "fr": "Machines virtuelles ou charges monothread ?",
+          "ar": "آلات افتراضية أم أحمال أحادية الخيط؟"
         },
         "body": {
           "fa": "برای چند ماشین مجازی، تعداد هسته و ظرفیت RAM را با هم بسنجید. برای نرم‌افزارهای حساس به یک هسته، فرکانس و عملکرد همان هسته مهم‌تر می‌شود. نسل پردازنده و قیمت لایسنس به‌ازای هسته می‌تواند انتخاب پردازندهٔ پرهسته‌تر را تغییر دهد.",
           "en": "For multiple VMs, evaluate CPU cores alongside RAM capacity. Single-thread-sensitive applications need strong performance per core. CPU generation and per-core software licensing can change the economics of a higher-core-count processor.",
-          "tr": "Birden çok VM için çekirdek sayısını RAM kapasitesiyle birlikte değerlendirin. Tek iş parçacığına duyarlı uygulamalarda çekirdek başına performans önemlidir. İşlemci nesli ve çekirdek başına lisans maliyeti seçimi değiştirebilir."
+          "tr": "Birden çok VM için çekirdek sayısını RAM kapasitesiyle birlikte değerlendirin. Tek iş parçacığına duyarlı uygulamalarda çekirdek başına performans önemlidir. İşlemci nesli ve çekirdek başına lisans maliyeti seçimi değiştirebilir.",
+          "ru": "При нескольких VM оценивайте количество ядер CPU вместе с объёмом RAM. Приложения, чувствительные к одному потоку, требуют высокой производительности на ядро. Поколение CPU и лицензирование ПО на ядро могут изменить экономику выбора процессора с большим числом ядер.",
+          "az": "Bir neçə VM üçün CPU nüvələrinin sayını RAM tutumu ilə birlikdə qiymətləndirin. Bir axına həssas tətbiqlər hər nüvə üzrə güclü performans tələb edir. CPU nəsli və hər nüvəyə görə proqram lisenziyası daha çox nüvəli prosessor seçiminin iqtisadi tərəfini dəyişə bilər.",
+          "fr": "Pour plusieurs VM, évaluez les cœurs du CPU avec la capacité de RAM. Les applications sensibles au monothread exigent de bonnes performances par cœur. La génération du CPU et les licences logicielles par cœur peuvent modifier la rentabilité d’un processeur doté de plus de cœurs.",
+          "ar": "عند تشغيل عدة آلات VM، قيّم عدد أنوية CPU إلى جانب سعة RAM. تحتاج التطبيقات الحساسة للخيط الواحد إلى أداء قوي لكل نواة. وقد يغير جيل CPU وترخيص البرامج لكل نواة الجدوى الاقتصادية لاختيار معالج ذي أنوية أكثر."
         }
       },
       {
         "title": {
           "fa": "تطبیق قبل از ارتقا",
           "en": "Before upgrading",
-          "tr": "Yükseltmeden önce"
+          "tr": "Yükseltmeden önce",
+          "ru": "Перед модернизацией",
+          "az": "Təkmilləşdirmədən əvvəl",
+          "fr": "Avant une mise à niveau",
+          "ar": "قبل الترقية"
         },
         "body": {
           "fa": "یکسان بودن سوکت، سازگاری قطعی نیست. مدل دقیق سرور، فهرست پردازنده‌های پشتیبانی‌شده، نسخه BIOS، هیت‌سینک و توان پاور باید کنترل شود. در کانفیگ دوپردازنده‌ای، قواعد جفت‌کردن CPU و فعال‌شدن اسلات‌های حافظه را از مستندات همان سرور بررسی کنید.",
           "en": "A matching socket does not guarantee support. Check the exact server, supported CPU list, BIOS, heatsink and power budget. For dual-CPU configurations, verify CPU pairing and memory-slot rules in the server documentation.",
-          "tr": "Soketin eşleşmesi uyumluluğu garanti etmez. Tam sunucu modeli, desteklenen işlemci listesi, BIOS, soğutucu ve güç bütçesini kontrol edin. Çift işlemcili sistemlerde eşleştirme ve bellek yuvası kurallarını üretici belgelerinden doğrulayın."
+          "tr": "Soketin eşleşmesi uyumluluğu garanti etmez. Tam sunucu modeli, desteklenen işlemci listesi, BIOS, soğutucu ve güç bütçesini kontrol edin. Çift işlemcili sistemlerde eşleştirme ve bellek yuvası kurallarını üretici belgelerinden doğrulayın.",
+          "ru": "Совпадение разъёма не гарантирует совместимость. Проверьте точную модель сервера, список поддерживаемых CPU, BIOS, радиатор и запас мощности. Для конфигураций с двумя CPU проверьте правила сочетания CPU и заполнения слотов памяти в документации сервера.",
+          "az": "Eyni yuva dəstəyi zəmanət vermir. Dəqiq server modelini, dəstəklənən CPU siyahısını, BIOS-u, radiatoru və güc büdcəsini yoxlayın. İki CPU-lu konfiqurasiyalarda CPU cütləşdirmə və yaddaş yuvası qaydalarını server sənədlərində yoxlayın.",
+          "fr": "Un socket identique ne garantit pas la prise en charge. Vérifiez le serveur exact, la liste des CPU compatibles, le BIOS, le dissipateur et le budget de puissance. Pour les configurations à deux CPU, vérifiez les règles d’association des CPU et des emplacements mémoire dans la documentation du serveur.",
+          "ar": "لا يضمن تطابق المقبس التوافق. تحقق من طراز الخادم الدقيق وقائمة وحدات CPU المدعومة وBIOS والمشتت الحراري وميزانية الطاقة. وفي التكوينات ذات وحدتي CPU، راجع قواعد إقران وحدات CPU وفتحات الذاكرة في وثائق الخادم."
         }
       },
       {
         "title": {
           "fa": "چه چیزهایی را مقایسه کنیم؟",
           "en": "What to compare",
-          "tr": "Neleri karşılaştırmalı?"
+          "tr": "Neleri karşılaştırmalı?",
+          "ru": "Что сравнивать",
+          "az": "Nələri müqayisə etməli",
+          "fr": "Critères de comparaison",
+          "ar": "ما الذي ينبغي مقارنته"
         },
         "body": {
           "fa": "مدل و پسوند نسخه، تعداد هسته و رشته، فرکانس پایه و توربو، حافظهٔ پشتیبانی‌شده و TDP را کنار هم بگذارید. فرکانس توربو، سرعت دائمی تمام هسته‌ها نیست و هستهٔ بیشتر به‌تنهایی تضمین‌کنندهٔ سرعت نرم‌افزار شما نیست.",
           "en": "Compare model suffix, cores, threads, base and turbo clock, supported memory and TDP. Turbo clock is not a sustained all-core speed, and more cores alone do not guarantee a faster application.",
-          "tr": "Model eki, çekirdek, iş parçacığı, temel ve turbo frekansı, bellek desteği ve TDP değerini karşılaştırın. Turbo frekansı sürekli tüm çekirdek hızı değildir; daha çok çekirdek tek başına uygulamayı hızlandırmaz."
+          "tr": "Model eki, çekirdek, iş parçacığı, temel ve turbo frekansı, bellek desteği ve TDP değerini karşılaştırın. Turbo frekansı sürekli tüm çekirdek hızı değildir; daha çok çekirdek tek başına uygulamayı hızlandırmaz.",
+          "ru": "Сравните суффикс модели, ядра, потоки, базовую частоту и турбочастоту, поддерживаемую память и TDP. Турбочастота не является постоянной частотой всех ядер, а большее число ядер само по себе не гарантирует ускорения приложения.",
+          "az": "Model sonluğunu, nüvələri, axınları, baza və turbo tezliyini, dəstəklənən yaddaşı və TDP-ni müqayisə edin. Turbo tezliyi bütün nüvələrin davamlı tezliyi deyil, nüvələrin çox olması da özlüyündə tətbiqin daha sürətli işləməsinə zəmanət vermir.",
+          "fr": "Comparez le suffixe du modèle, les cœurs, les threads, les fréquences de base et turbo, la mémoire prise en charge et le TDP. La fréquence turbo n’est pas une fréquence soutenue sur tous les cœurs, et davantage de cœurs ne garantit pas à lui seul une application plus rapide.",
+          "ar": "قارن لاحقة الطراز والأنوية والخيوط والتردد الأساسي والمعزز والذاكرة المدعومة وTDP. التردد المعزز ليس سرعة مستدامة لجميع الأنوية، ولا يضمن عدد الأنوية الأكبر وحده تطبيقاً أسرع."
         }
       }
     ],
@@ -160,36 +276,60 @@
         "title": {
           "fa": "ظرفیت کافی پیش از فرکانس بالاتر",
           "en": "Capacity before frequency",
-          "tr": "Frekans öncesinde kapasite"
+          "tr": "Frekans öncesinde kapasite",
+          "ru": "Ёмкость важнее частоты",
+          "az": "Tezlikdən əvvəl tutum",
+          "fr": "La capacité avant la fréquence",
+          "ar": "السعة قبل التردد"
         },
         "body": {
           "fa": "برای مجازی‌سازی، حافظهٔ ماشین‌ها و سیستم میزبان را جمع کنید و فضای رشد را جدا در نظر بگیرید. در دیتابیس، حجم دادهٔ فعال و کش مهم است. افزودن RAM وقتی سیستم درگیر swap است معمولاً از تغییر سرعت حافظه مفیدتر است؛ نتیجه به بار واقعی وابسته است.",
           "en": "Budget memory for VMs and the host, then reserve growth capacity. Databases depend on the active dataset and cache. Adding capacity to a system that swaps can be more useful than a faster memory bin; the actual benefit depends on workload.",
-          "tr": "VM ve ana sistem belleğini toplayıp büyüme payı ayırın. Veritabanlarında etkin veri ve önbellek boyutu önemlidir. Swap kullanan sistemlerde kapasite artışı daha yüksek bellek frekansından yararlı olabilir; sonuç iş yüküne bağlıdır."
+          "tr": "VM ve ana sistem belleğini toplayıp büyüme payı ayırın. Veritabanlarında etkin veri ve önbellek boyutu önemlidir. Swap kullanan sistemlerde kapasite artışı daha yüksek bellek frekansından yararlı olabilir; sonuç iş yüküne bağlıdır.",
+          "ru": "Рассчитайте потребность в памяти для VM и хоста, затем предусмотрите запас на рост. Для баз данных важны объём активных данных и кэш. Увеличение ёмкости системы, использующей подкачку, может быть полезнее более быстрой памяти; фактическая выгода зависит от нагрузки.",
+          "az": "VM-lər və host üçün yaddaş həcmini hesablayın, sonra artım üçün ehtiyat saxlayın. Verilənlər bazaları aktiv verilənlər dəsti və keşdən asılıdır. Diskə dəyişdirmə (swap) edən sistemdə tutumu artırmaq daha sürətli yaddaşdan faydalı ola bilər; faktiki fayda iş yükündən asılıdır.",
+          "fr": "Dimensionnez la mémoire pour les VM et l’hôte, puis prévoyez une réserve de croissance. Les bases de données dépendent du jeu de données actif et du cache. Augmenter la capacité d’un système qui utilise le swap peut être plus utile qu’une mémoire plus rapide ; le gain réel dépend de la charge.",
+          "ar": "احسب الذاكرة اللازمة لآلات VM والمضيف، ثم خصص احتياطياً للنمو. تعتمد قواعد البيانات على مجموعة البيانات النشطة والذاكرة المؤقتة. وقد تكون زيادة سعة نظام يستخدم المبادلة (swap) أنفع من ذاكرة أسرع؛ وتعتمد الفائدة الفعلية على عبء العمل."
         }
       },
       {
         "title": {
           "fa": "ECC کافی نیست",
           "en": "ECC alone is not enough",
-          "tr": "Yalnızca ECC yeterli değildir"
+          "tr": "Yalnızca ECC yeterli değildir",
+          "ru": "Одной поддержки ECC недостаточно",
+          "az": "Təkcə ECC kifayət deyil",
+          "fr": "L’ECC seul ne suffit pas",
+          "ar": "دعم ECC وحده لا يكفي"
         },
         "body": {
           "fa": "DDR3، DDR4 و DDR5 قابل جایگزینی مستقیم نیستند. RDIMM، LRDIMM و UDIMM نیز یک نوع نیستند؛ مجازبودن ترکیب، ظرفیت، Rank و چیدمان کانال‌ها را برای مدل دقیق سرور بررسی کنید. ماژول‌های یکسان را هم بدون کنترل قواعد سازنده در اسلات دلخواه نصب نکنید.",
           "en": "DDR3, DDR4 and DDR5 are not directly interchangeable. RDIMM, LRDIMM and UDIMM are distinct. Check allowed combinations, capacity, ranks and channel population for the exact server. Even identical modules must follow its population rules.",
-          "tr": "DDR3, DDR4 ve DDR5 doğrudan değiştirilemez. RDIMM, LRDIMM ve UDIMM farklıdır. Tam model için karıştırma, kapasite, rank ve kanal yerleşimini kontrol edin. Aynı modüller bile üreticinin yerleşim kurallarına uymalıdır."
+          "tr": "DDR3, DDR4 ve DDR5 doğrudan değiştirilemez. RDIMM, LRDIMM ve UDIMM farklıdır. Tam model için karıştırma, kapasite, rank ve kanal yerleşimini kontrol edin. Aynı modüller bile üreticinin yerleşim kurallarına uymalıdır.",
+          "ru": "DDR3, DDR4 и DDR5 не взаимозаменяемы напрямую. RDIMM, LRDIMM и UDIMM — разные типы. Проверьте разрешённые сочетания, ёмкость, ранги и порядок заполнения каналов для точного сервера. Даже одинаковые модули нужно устанавливать по его правилам заполнения.",
+          "az": "DDR3, DDR4 və DDR5 birbaşa qarşılıqlı əvəz edilə bilməz. RDIMM, LRDIMM və UDIMM fərqli növlərdir. Dəqiq server üçün icazə verilən kombinasiyaları, tutumu, rank-ları və kanalların doldurulmasını yoxlayın. Hətta eyni modullar da onun doldurma qaydalarına uyğun olmalıdır.",
+          "fr": "DDR3, DDR4 et DDR5 ne sont pas directement interchangeables. RDIMM, LRDIMM et UDIMM sont distincts. Vérifiez les combinaisons autorisées, la capacité, les rangs et le peuplement des canaux pour le serveur exact. Même des modules identiques doivent respecter ses règles de peuplement.",
+          "ar": "لا يمكن التبديل مباشرة بين DDR3 وDDR4 وDDR5. وتختلف RDIMM وLRDIMM وUDIMM. تحقق من التركيبات المسموح بها والسعة والرتب وقواعد توزيع الوحدات على القنوات للخادم المحدد. وحتى الوحدات المتطابقة يجب أن تتبع قواعد تعبئة فتحاته."
         }
       },
       {
         "title": {
           "fa": "شماره‌قطعه را همراه ظرفیت بخوانید",
           "en": "Read the part number as well as capacity",
-          "tr": "Kapasiteyle birlikte parça numarasını okuyun"
+          "tr": "Kapasiteyle birlikte parça numarasını okuyun",
+          "ru": "Проверяйте и номер детали, и ёмкость",
+          "az": "Tutumla yanaşı hissə nömrəsini də oxuyun",
+          "fr": "Lire la référence en plus de la capacité",
+          "ar": "اقرأ رقم القطعة إلى جانب السعة"
         },
         "body": {
           "fa": "دو رم با ظرفیت و سرعت یکسان ممکن است نوع ماژول، Rank یا چیدمان تراشه متفاوت داشته باشند. عکس برچسب رم فعلی، پارت‌نامبر و مدل پردازنده را برای تطبیق بفرستید. سرعت نهایی حافظه به CPU و نحوه پرکردن اسلات‌ها نیز وابسته است.",
           "en": "Equal capacity and speed can hide different module types, ranks or chip organizations. Supply the current module label, part number and CPU model. Operating speed also depends on CPU support and slot population.",
-          "tr": "Aynı kapasite ve hız farklı modül tipi, rank veya yonga düzenini gizleyebilir. Mevcut modül etiketi, parça numarası ve işlemci modelini paylaşın. Çalışma hızı işlemciye ve yuva yerleşimine de bağlıdır."
+          "tr": "Aynı kapasite ve hız farklı modül tipi, rank veya yonga düzenini gizleyebilir. Mevcut modül etiketi, parça numarası ve işlemci modelini paylaşın. Çalışma hızı işlemciye ve yuva yerleşimine de bağlıdır.",
+          "ru": "Одинаковые ёмкость и скорость могут скрывать разные типы модулей, ранги или организацию микросхем. Предоставьте этикетку текущего модуля, номер детали и модель CPU. Рабочая скорость также зависит от поддержки CPU и заполнения слотов.",
+          "az": "Eyni tutum və sürət müxtəlif modul növlərini, rank-ları və ya çip təşkilini gizlədə bilər. Cari modulun etiketini, hissə nömrəsini və CPU modelini təqdim edin. İş sürəti CPU dəstəyindən və yuvaların doldurulmasından da asılıdır.",
+          "fr": "Une même capacité et vitesse peuvent masquer des types de modules, rangs ou organisations de puces différents. Fournissez l’étiquette du module actuel, sa référence et le modèle du CPU. La vitesse effective dépend aussi de la prise en charge du CPU et du peuplement des emplacements.",
+          "ar": "قد تخفي السعة والسرعة المتساويتان أنواع وحدات أو رتباً أو تنظيمات شرائح مختلفة. قدم ملصق الوحدة الحالية ورقم القطعة وطراز CPU. وتعتمد سرعة التشغيل أيضاً على دعم CPU وتوزيع الوحدات على الفتحات."
         }
       }
     ],
@@ -198,36 +338,60 @@
         "title": {
           "fa": "ذخیره‌سازی اصلی یا آرشیو؟",
           "en": "Primary storage or archive?",
-          "tr": "Birincil depolama mı, arşiv mi?"
+          "tr": "Birincil depolama mı, arşiv mi?",
+          "ru": "Основное хранилище или архив?",
+          "az": "Əsas yaddaş, yoxsa arxiv?",
+          "fr": "Stockage principal ou archive ?",
+          "ar": "تخزين أساسي أم أرشيف؟"
         },
         "body": {
           "fa": "برای دیتابیس و ماشین مجازی، تأخیر، IOPS و توان نوشتن را بررسی کنید. برای بکاپ و آرشیو، ظرفیت قابل‌استفاده، هزینهٔ هر ترابایت و زمان بازیابی اهمیت بیشتری دارد. نام SSD به‌تنهایی بیانگر endurance، محافظت هنگام قطع برق یا مناسب‌بودن برای نوشتن مداوم نیست.",
           "en": "For databases and VMs, assess latency, IOPS and write endurance. Backup and archive decisions emphasize usable capacity, cost per TB and recovery time. The SSD label alone does not establish endurance, power-loss protection or continuous-write suitability.",
-          "tr": "Veritabanı ve VM için gecikme, IOPS ve yazma dayanıklılığını değerlendirin. Yedek ve arşivde kullanılabilir kapasite, TB maliyeti ve geri yükleme süresi önemlidir. SSD adı tek başına dayanıklılığı veya güç kaybı korumasını göstermez."
+          "tr": "Veritabanı ve VM için gecikme, IOPS ve yazma dayanıklılığını değerlendirin. Yedek ve arşivde kullanılabilir kapasite, TB maliyeti ve geri yükleme süresi önemlidir. SSD adı tek başına dayanıklılığı veya güç kaybı korumasını göstermez.",
+          "ru": "Для баз данных и VM оцените задержку, IOPS и ресурс записи. Для резервного копирования и архивирования важны полезная ёмкость, стоимость на TB и время восстановления. Одна отметка SSD не определяет ресурс, защиту от потери питания или пригодность для непрерывной записи.",
+          "az": "Verilənlər bazaları və VM-lər üçün gecikməni, IOPS-u və yazma dözümlülüyünü qiymətləndirin. Ehtiyat nüsxə və arxiv seçimlərində istifadəyə yararlı tutum, TB üzrə xərc və bərpa müddəti əsasdır. Təkcə SSD etiketi dözümlülüyü, enerji itkisinə qarşı qorumanı və ya fasiləsiz yazmaya uyğunluğu təsdiqləmir.",
+          "fr": "Pour les bases de données et les VM, évaluez la latence, les IOPS et l’endurance en écriture. Pour la sauvegarde et l’archivage, privilégiez la capacité utile, le coût par TB et le délai de restauration. La seule mention SSD ne garantit ni l’endurance, ni la protection contre les coupures d’alimentation, ni l’aptitude à l’écriture continue.",
+          "ar": "لقواعد البيانات وآلات VM، قيّم زمن الوصول وIOPS وقدرة تحمل الكتابة. وتعطي قرارات النسخ الاحتياطي والأرشفة الأولوية للسعة القابلة للاستخدام والتكلفة لكل TB وزمن الاستعادة. لا يثبت ملصق SSD وحده قدرة التحمل أو الحماية من فقدان الطاقة أو ملاءمة الكتابة المستمرة."
         }
       },
       {
         "title": {
           "fa": "رابط و شاسی باید هم‌خوان باشند",
           "en": "Match interface and chassis",
-          "tr": "Arayüz ve kasayı eşleştirin"
+          "tr": "Arayüz ve kasayı eşleştirin",
+          "ru": "Согласуйте интерфейс и корпус",
+          "az": "İnterfeys və şassini uyğunlaşdırın",
+          "fr": "Associer interface et châssis",
+          "ar": "طابق الواجهة والهيكل"
         },
         "body": {
           "fa": "SAS، SATA و NVMe مسیر اتصال یکسانی ندارند. SFF و LFF، نوع کدی، بک‌پلین، کابل و کنترلر را کنترل کنید. حتی اگر دیسک در جایگاه جا شود، ممکن است مسیر الکتریکی یا firmware پشتیبانی نشود.",
           "en": "SAS, SATA and NVMe use different connection paths. Verify SFF/LFF, carrier, backplane, cables and controller. Physical fit alone does not establish electrical or firmware support.",
-          "tr": "SAS, SATA ve NVMe farklı bağlantı yolları kullanır. SFF/LFF, taşıyıcı, backplane, kablo ve denetleyiciyi doğrulayın. Fiziksel olarak sığması elektriksel veya firmware desteğini garanti etmez."
+          "tr": "SAS, SATA ve NVMe farklı bağlantı yolları kullanır. SFF/LFF, taşıyıcı, backplane, kablo ve denetleyiciyi doğrulayın. Fiziksel olarak sığması elektriksel veya firmware desteğini garanti etmez.",
+          "ru": "SAS, SATA и NVMe используют разные способы подключения. Проверьте SFF/LFF, салазки, объединительную плату, кабели и контроллер. Одно физическое соответствие не доказывает поддержку со стороны электрической части или прошивки.",
+          "az": "SAS, SATA və NVMe fərqli qoşulma yollarından istifadə edir. SFF/LFF, disk çərçivəsi, arxa bağlantı lövhəsi, kabellər və kontrolleri yoxlayın. Fiziki uyğunluq təkbaşına elektrik və ya mikroproqram dəstəyini təsdiqləmir.",
+          "fr": "SAS, SATA et NVMe utilisent des voies de connexion différentes. Vérifiez SFF/LFF, le berceau, le fond de panier, les câbles et le contrôleur. L’ajustement physique seul ne prouve pas la compatibilité électrique ou du micrologiciel.",
+          "ar": "تستخدم SAS وSATA وNVMe مسارات اتصال مختلفة. تحقق من SFF/LFF والحامل واللوحة الخلفية والكابلات والمتحكم. ولا يثبت التوافق المادي وحده الدعم الكهربائي أو دعم البرنامج الثابت."
         }
       },
       {
         "title": {
           "fa": "سلامت دیسک و حفاظت از داده",
           "en": "Drive health and data protection",
-          "tr": "Disk sağlığı ve veri koruması"
+          "tr": "Disk sağlığı ve veri koruması",
+          "ru": "Состояние дисков и защита данных",
+          "az": "Disk sağlamlığı və məlumatların qorunması",
+          "fr": "Santé des disques et protection des données",
+          "ar": "سلامة الأقراص وحماية البيانات"
         },
         "body": {
           "fa": "برای دیسک کارکرده، گزارش سلامت، خطاهای ثبت‌شده و ساعات کار یا مقدار نوشتن را بخواهید. ظرفیت آرایهٔ RAID با جمع ظرفیت خام دیسک‌ها برابر نیست. RAID جای بکاپ مستقل و آزمون بازیابی را نمی‌گیرد.",
           "en": "For used drives, request health, error history and power-on hours or total writes. RAID usable capacity differs from the sum of raw drive capacity. RAID does not replace independent backups and restore testing.",
-          "tr": "Kullanılmış disklerde sağlık, hata geçmişi ve çalışma saati veya yazılan veri miktarını isteyin. RAID kullanılabilir kapasitesi ham kapasite toplamından farklıdır. RAID bağımsız yedek ve geri yükleme testinin yerini tutmaz."
+          "tr": "Kullanılmış disklerde sağlık, hata geçmişi ve çalışma saati veya yazılan veri miktarını isteyin. RAID kullanılabilir kapasitesi ham kapasite toplamından farklıdır. RAID bağımsız yedek ve geri yükleme testinin yerini tutmaz.",
+          "ru": "При покупке использованных дисков запросите данные о состоянии, истории ошибок и часах работы либо общем объёме записи. Полезная ёмкость RAID отличается от суммы исходных ёмкостей дисков. RAID не заменяет независимые резервные копии и проверку восстановления.",
+          "az": "İkinci əl disklər üçün sağlamlıq, xətaların tarixçəsi, işləmə saatları və ya ümumi yazma həcmini soruşun. RAID-in istifadəyə yararlı tutumu xam disk tutumlarının cəmindən fərqlənir. RAID müstəqil ehtiyat nüsxələrini və bərpa sınaqlarını əvəz etmir.",
+          "fr": "Pour des disques d’occasion, demandez l’état de santé, l’historique des erreurs, les heures de fonctionnement ou le volume total écrit. La capacité utile du RAID diffère de la somme des capacités brutes des disques. Le RAID ne remplace pas des sauvegardes indépendantes et des tests de restauration.",
+          "ar": "بالنسبة إلى الأقراص المستعملة، اطلب بيانات السلامة وتاريخ الأخطاء وساعات التشغيل أو إجمالي الكتابات. تختلف سعة RAID القابلة للاستخدام عن مجموع السعات الخام للأقراص. ولا يغني RAID عن النسخ الاحتياطية المستقلة واختبار الاستعادة."
         }
       }
     ],
@@ -236,24 +400,40 @@
         "title": {
           "fa": "کنترلر متناسب با روش ذخیره‌سازی",
           "en": "Controller for your storage design",
-          "tr": "Depolama tasarımına uygun denetleyici"
+          "tr": "Depolama tasarımına uygun denetleyici",
+          "ru": "Контроллер для вашей архитектуры хранения",
+          "az": "Yaddaş arxitekturanıza uyğun kontroller",
+          "fr": "Contrôleur adapté à votre architecture de stockage",
+          "ar": "متحكم يناسب تصميم التخزين لديك"
         },
         "body": {
           "fa": "قبل از انتخاب، مشخص کنید RAID سخت‌افزاری می‌خواهید یا سیستم‌عامل باید دیسک‌ها را مستقیم ببیند. حالت HBA یا passthrough باید برای همان مدل و firmware تأیید شود. نام Smart Array یا تعداد پورت، این قابلیت را برای تمام کنترلرها ثابت نمی‌کند.",
           "en": "Decide whether you need hardware RAID or direct OS access to disks. Verify HBA or passthrough behavior for the exact model and firmware. A family name or port count does not establish that capability for every controller.",
-          "tr": "Donanımsal RAID mi yoksa işletim sisteminin disklere doğrudan erişimi mi gerektiğini belirleyin. HBA veya passthrough davranışını tam model ve firmware için doğrulayın. Aile adı veya port sayısı tek başına bu özelliği göstermez."
+          "tr": "Donanımsal RAID mi yoksa işletim sisteminin disklere doğrudan erişimi mi gerektiğini belirleyin. HBA veya passthrough davranışını tam model ve firmware için doğrulayın. Aile adı veya port sayısı tek başına bu özelliği göstermez.",
+          "ru": "Решите, нужен ли аппаратный RAID или прямой доступ ОС (OS) к дискам. Проверьте поведение HBA или сквозной передачи для точной модели и прошивки. Название семейства или количество портов не подтверждают эту возможность для каждого контроллера.",
+          "az": "Aparat RAID-in, yoxsa OS-in disklərə birbaşa çıxışının lazım olduğunu müəyyən edin. Dəqiq model və mikroproqram üçün HBA və ya birbaşa ötürmə davranışını yoxlayın. Ailə adı və ya port sayı bu imkanı hər kontroller üçün təsdiqləmir.",
+          "fr": "Déterminez si vous avez besoin d’un RAID matériel ou d’un accès direct de l’OS aux disques. Vérifiez le comportement HBA ou passthrough pour le modèle exact et le micrologiciel. Le nom de la gamme ou le nombre de ports ne prouve pas cette capacité pour chaque contrôleur.",
+          "ar": "حدد ما إذا كنت تحتاج إلى RAID عتادي أم وصول OS المباشر إلى الأقراص. تحقق من سلوك HBA أو التمرير المباشر للطراز والبرنامج الثابت المحددين. ولا يثبت اسم العائلة أو عدد المنافذ توفر هذه الإمكانية في كل متحكم."
         }
       },
       {
         "title": {
           "fa": "کش، کابل و باتری بخشی از انتخاب‌اند",
           "en": "Cache, cables and battery matter",
-          "tr": "Önbellek, kablo ve pil önemlidir"
+          "tr": "Önbellek, kablo ve pil önemlidir",
+          "ru": "Кэш, кабели и батарея имеют значение",
+          "az": "Keş, kabellər və batareya vacibdir",
+          "fr": "Cache, câbles et batterie comptent",
+          "ar": "الذاكرة المؤقتة والكابلات والبطارية مهمة"
         },
         "body": {
           "fa": "پورت داخلی یا خارجی، شکل کارت و رایزر باید با سرور هم‌خوان باشد. اگر کش نوشتن استفاده می‌شود، نوع حفاظت کش، باتری یا خازن لازم و سلامت آن را بررسی کنید. کنترلر بدون کابل و بک‌پلین سازگار، کانفیگ کامل نیست.",
           "en": "Verify internal/external ports, card form and riser support. If write cache is used, check its protection method and required battery or capacitor. A controller without the right cables and backplane is not a complete configuration.",
-          "tr": "İç/dış portları, kart biçimini ve riser desteğini doğrulayın. Yazma önbelleğinde koruma yöntemi, gerekli pil veya kapasitörü kontrol edin. Uyumlu kablo ve backplane olmadan denetleyici tam bir yapılandırma değildir."
+          "tr": "İç/dış portları, kart biçimini ve riser desteğini doğrulayın. Yazma önbelleğinde koruma yöntemi, gerekli pil veya kapasitörü kontrol edin. Uyumlu kablo ve backplane olmadan denetleyici tam bir yapılandırma değildir.",
+          "ru": "Проверьте внутренние и внешние порты, форм-фактор платы и поддержку райзера. Если используется кэш записи, проверьте способ его защиты и необходимую батарею или конденсатор. Контроллер без подходящих кабелей и объединительной платы не является полной конфигурацией.",
+          "az": "Daxili/xarici portları, kartın form-faktorunu və riser dəstəyini yoxlayın. Yazma keşi istifadə olunursa, onun qorunma üsulunu və tələb olunan batareya və ya kondensatoru yoxlayın. Düzgün kabelləri və arxa bağlantı lövhəsi olmayan kontroller tam konfiqurasiya deyil.",
+          "fr": "Vérifiez les ports internes et externes, le format de carte et la prise en charge du riser. Si un cache d’écriture est utilisé, vérifiez son mécanisme de protection et la batterie ou le condensateur requis. Un contrôleur sans les câbles et le fond de panier adaptés n’est pas une configuration complète.",
+          "ar": "تحقق من المنافذ الداخلية والخارجية وشكل البطاقة ودعم بطاقة التوسعة الرافعية. وإذا استُخدمت ذاكرة كتابة مؤقتة، فتحقق من طريقة حمايتها والبطارية أو المكثف المطلوب. ولا يشكل متحكم دون الكابلات واللوحة الخلفية المناسبة تكويناً كاملاً."
         }
       }
     ],
@@ -262,24 +442,40 @@
         "title": {
           "fa": "سرعت شبکهٔ واقعی",
           "en": "End-to-end network speed",
-          "tr": "Uçtan uca ağ hızı"
+          "tr": "Uçtan uca ağ hızı",
+          "ru": "Скорость сети от конца до конца",
+          "az": "Başdan sona şəbəkə sürəti",
+          "fr": "Débit réseau de bout en bout",
+          "ar": "سرعة الشبكة من طرف إلى طرف"
         },
         "body": {
           "fa": "برای مجازی‌سازی، انتقال بکاپ و استوریج شبکه، سرعت NIC را همراه سوئیچ، کابل و پورت مقصد بسنجید. نصب کارت سریع‌تر، لینک کندترِ مسیر را سریع نمی‌کند. تعداد پورت و نیاز به تفکیک ترافیک مدیریت، سرویس و استوریج را نیز مشخص کنید.",
           "en": "For VMs, backups and network storage, size the NIC together with switches, cabling and destination ports. A faster NIC does not accelerate slower links elsewhere. Plan port count and management, service and storage separation.",
-          "tr": "VM, yedek ve ağ depolamasında NIC hızını anahtar, kablo ve hedef portla birlikte değerlendirin. Daha hızlı NIC diğer yavaş bağlantıları hızlandırmaz. Port sayısını ve yönetim, servis ve depolama ayrımını planlayın."
+          "tr": "VM, yedek ve ağ depolamasında NIC hızını anahtar, kablo ve hedef portla birlikte değerlendirin. Daha hızlı NIC diğer yavaş bağlantıları hızlandırmaz. Port sayısını ve yönetim, servis ve depolama ayrımını planlayın.",
+          "ru": "Для VM, резервного копирования и сетевого хранения подбирайте NIC вместе с коммутаторами, кабелями и портами назначения. Более быстрый NIC не ускоряет более медленные участки сети. Планируйте количество портов и разделение управления, сервисов и хранения.",
+          "az": "VM-lər, ehtiyat nüsxələr və şəbəkə yaddaşı üçün NIC-i kommutatorlar, kabellər və təyinat portları ilə birlikdə seçin. Daha sürətli NIC digər yavaş bağlantıları sürətləndirmir. Port sayını və idarəetmə, xidmət və yaddaş şəbəkələrinin ayrılmasını planlaşdırın.",
+          "fr": "Pour les VM, sauvegardes et stockage réseau, dimensionnez le NIC avec les commutateurs, le câblage et les ports de destination. Un NIC plus rapide n’accélère pas les liaisons plus lentes ailleurs. Prévoyez le nombre de ports et la séparation de la gestion, des services et du stockage.",
+          "ar": "لآلات VM والنسخ الاحتياطية والتخزين الشبكي، حدد سعة NIC بالتنسيق مع المبدلات والكابلات ومنافذ الوجهة. لا يسرّع NIC أسرع الوصلات الأبطأ في مواضع أخرى. خطط لعدد المنافذ وفصل الإدارة والخدمات والتخزين."
         }
       },
       {
         "title": {
           "fa": "استاندارد کانکتور و درایور",
           "en": "Connector and driver support",
-          "tr": "Bağlantı ve sürücü desteği"
+          "tr": "Bağlantı ve sürücü desteği",
+          "ru": "Поддержка разъёмов и драйверов",
+          "az": "Konnektor və drayver dəstəyi",
+          "fr": "Prise en charge des connecteurs et pilotes",
+          "ar": "دعم الموصلات وبرامج التشغيل"
         },
         "body": {
           "fa": "PCIe، FLR و FlexibleLOM قابل جایگزینی ظاهری نیستند. نوع RJ45 یا SFP/SFP+/SFP28، ماژول نوری یا DAC، ارتفاع براکت و پشتیبانی سیستم‌عامل یا Hypervisor را کنترل کنید. کارت HBA فیبرچنل را با Ethernet اشتباه نگیرید.",
           "en": "PCIe, FLR and FlexibleLOM are not physically interchangeable. Check RJ45/SFP-family connectors, optics or DAC, bracket height and OS/hypervisor support. Fibre Channel HBAs are not Ethernet NICs.",
-          "tr": "PCIe, FLR ve FlexibleLOM fiziksel olarak değiştirilemez. RJ45/SFP bağlantısını, optik veya DAC, braket ve OS/hypervisor desteğini doğrulayın. Fibre Channel HBA ile Ethernet NIC aynı değildir."
+          "tr": "PCIe, FLR ve FlexibleLOM fiziksel olarak değiştirilemez. RJ45/SFP bağlantısını, optik veya DAC, braket ve OS/hypervisor desteğini doğrulayın. Fibre Channel HBA ile Ethernet NIC aynı değildir.",
+          "ru": "PCIe, FLR и FlexibleLOM физически не взаимозаменяемы. Проверьте разъёмы RJ45/семейства SFP, оптические модули или DAC, высоту планки и поддержку OS/гипервизора. HBA Fibre Channel не являются NIC Ethernet.",
+          "az": "PCIe, FLR və FlexibleLOM fiziki olaraq qarşılıqlı əvəz edilmir. RJ45/SFP ailəsi konnektorlarını, optik modulları və ya DAC-ı, montaj plitəsinin hündürlüyünü və OS/hipervizor dəstəyini yoxlayın. Fibre Channel HBA-ları Ethernet NIC-ləri deyil.",
+          "fr": "PCIe, FLR et FlexibleLOM ne sont pas physiquement interchangeables. Vérifiez les connecteurs RJ45/de la famille SFP, les modules optiques ou DAC, la hauteur de l’équerre et la prise en charge de l’OS/hyperviseur. Les HBA Fibre Channel ne sont pas des NIC Ethernet.",
+          "ar": "لا يمكن التبديل المادي بين PCIe وFLR وFlexibleLOM. تحقق من موصلات RJ45/عائلة SFP والوحدات الضوئية أو DAC وارتفاع الحامل ودعم OS/برنامج المحاكاة الافتراضية. محولات Fibre Channel HBA ليست بطاقات Ethernet NIC."
         }
       }
     ],
@@ -288,24 +484,40 @@
         "title": {
           "fa": "توان مناسب و ورودی برق",
           "en": "Power budget and input",
-          "tr": "Güç bütçesi ve giriş"
+          "tr": "Güç bütçesi ve giriş",
+          "ru": "Бюджет мощности и входное питание",
+          "az": "Güc büdcəsi və giriş",
+          "fr": "Budget de puissance et alimentation d’entrée",
+          "ar": "ميزانية القدرة والطاقة الداخلة"
         },
         "body": {
           "fa": "توان پاور را بر اساس CPU، دیسک، GPU و قطعات توسعه انتخاب کنید. AC و DC، ولتاژ ورودی، نوع اسلات و پارت‌نامبر اهمیت دارند؛ دو پاور با وات یکسان الزاماً جایگزین هم نیستند. مشخصات ورودی را از برچسب خود قطعه کنترل کنید.",
           "en": "Size the PSU for CPUs, drives, GPUs and expansion cards. Check AC/DC, input voltage, slot family and part number. Equal wattage does not guarantee interchangeability; verify the physical unit label.",
-          "tr": "PSU gücünü işlemci, disk, GPU ve genişletme kartlarına göre seçin. AC/DC, giriş gerilimi, yuva ailesi ve parça numarasını kontrol edin. Aynı watt değeri değiştirilebilirliği garanti etmez; ürün etiketini doğrulayın."
+          "tr": "PSU gücünü işlemci, disk, GPU ve genişletme kartlarına göre seçin. AC/DC, giriş gerilimi, yuva ailesi ve parça numarasını kontrol edin. Aynı watt değeri değiştirilebilirliği garanti etmez; ürün etiketini doğrulayın.",
+          "ru": "Подбирайте PSU с учётом CPU, накопителей, GPU и плат расширения. Проверьте AC/DC, входное напряжение, семейство слота и номер детали. Одинаковая мощность не гарантирует взаимозаменяемость; проверьте этикетку конкретного блока.",
+          "az": "PSU-nu CPU-lar, disklər, GPU-lar və genişləndirmə kartlarına uyğun seçin. AC/DC, giriş gərginliyini, yuva ailəsini və hissə nömrəsini yoxlayın. Eyni güc qarşılıqlı əvəz edilməyə zəmanət vermir; faktiki qurğunun etiketini yoxlayın.",
+          "fr": "Dimensionnez le PSU pour les CPU, disques, GPU et cartes d’extension. Vérifiez AC/DC, la tension d’entrée, la famille d’emplacements et la référence. Une puissance identique ne garantit pas l’interchangeabilité ; vérifiez l’étiquette du bloc physique.",
+          "ar": "حدد قدرة PSU وفق وحدات CPU والأقراص ووحدات GPU وبطاقات التوسعة. تحقق من AC/DC وجهد الدخل وعائلة الفتحة ورقم القطعة. لا تضمن القدرة المتساوية قابلية التبادل؛ تحقق من ملصق الوحدة الفعلية."
         }
       },
       {
         "title": {
           "fa": "افزونگی به برق مستقل هم نیاز دارد",
           "en": "Redundancy also needs independent power",
-          "tr": "Yedeklilik bağımsız besleme de gerektirir"
+          "tr": "Yedeklilik bağımsız besleme de gerektirir",
+          "ru": "Для резервирования нужно и независимое питание",
+          "az": "Redundantlıq üçün müstəqil enerji də lazımdır",
+          "fr": "La redondance exige aussi une alimentation indépendante",
+          "ar": "يتطلب التكرار الاحتياطي أيضاً تغذية مستقلة"
         },
         "body": {
           "fa": "برای کانفیگ افزونه، مدل‌های مجاز و قواعد جفت‌کردن پاورها را بررسی کنید. دو پاور روی یک مسیر برق، خرابی همان مسیر را پوشش نمی‌دهند. کابل، PDU و ظرفیت UPS باید با مصرف و طراحی برق رک هماهنگ باشد.",
           "en": "For redundant configurations, verify supported PSU pairing. Two PSUs on one feed do not protect against failure of that feed. Coordinate cables, PDUs and UPS capacity with rack power design.",
-          "tr": "Yedekli yapılandırmada desteklenen PSU eşleştirmesini doğrulayın. Tek hatta bağlı iki PSU o hattın arızasını karşılamaz. Kablo, PDU ve UPS kapasitesini raf güç tasarımıyla eşleştirin."
+          "tr": "Yedekli yapılandırmada desteklenen PSU eşleştirmesini doğrulayın. Tek hatta bağlı iki PSU o hattın arızasını karşılamaz. Kablo, PDU ve UPS kapasitesini raf güç tasarımıyla eşleştirin.",
+          "ru": "Для резервируемых конфигураций проверьте поддерживаемые сочетания PSU. Два PSU на одной линии не защищают от отказа этой линии. Согласуйте кабели, PDU и ёмкость UPS с архитектурой питания стойки.",
+          "az": "Redundant konfiqurasiyalar üçün dəstəklənən PSU cütləşdirməsini yoxlayın. Bir enerji xəttində iki PSU həmin xəttin sıradan çıxmasından qorumur. Kabelləri, PDU-ları və UPS tutumunu rack enerji dizaynı ilə əlaqələndirin.",
+          "fr": "Pour les configurations redondantes, vérifiez les associations de PSU compatibles. Deux PSU sur une seule alimentation ne protègent pas contre la défaillance de cette alimentation. Coordonnez les câbles, PDU et la capacité de l’UPS avec l’architecture électrique de la baie.",
+          "ar": "في التكوينات الاحتياطية، تحقق من إقران وحدات PSU المدعوم. لا تحمي وحدتا PSU على خط تغذية واحد من تعطل ذلك الخط. نسق الكابلات ووحدات PDU وسعة UPS مع تصميم الطاقة في الحامل."
         }
       }
     ],
@@ -314,36 +526,60 @@
         "title": {
           "fa": "سرور را برای بار کاری انتخاب کنید",
           "en": "Choose the platform for the workload",
-          "tr": "Platformu iş yüküne göre seçin"
+          "tr": "Platformu iş yüküne göre seçin",
+          "ru": "Выбирайте платформу под рабочую нагрузку",
+          "az": "Platformanı iş yükünə görə seçin",
+          "fr": "Choisir la plateforme en fonction de la charge de travail",
+          "ar": "اختر المنصة وفق عبء العمل"
         },
         "body": {
           "fa": "در مجازی‌سازی، تعداد VM، RAM موردنیاز، نرخ رشد و ذخیره‌سازی تعیین‌کننده‌اند. برای دیتابیس و حسابداری، رفتار نرم‌افزار، تأخیر دیسک و هزینهٔ لایسنس را هم حساب کنید. مدل پایهٔ یکسان با CPU و دیسک متفاوت، کارایی و قیمت یکسانی ندارد.",
           "en": "For virtualization, start with VM count, RAM, growth and storage needs. Databases and business software also depend on disk latency, application behavior and licensing. The same platform with different CPUs and drives can have very different performance and cost.",
-          "tr": "Sanallaştırmada VM sayısı, RAM, büyüme ve depolama ihtiyacıyla başlayın. Veritabanı ve iş yazılımında disk gecikmesi, uygulama davranışı ve lisans maliyeti de önemlidir. Aynı platform farklı işlemci ve disklerle farklı performans ve maliyet sunar."
+          "tr": "Sanallaştırmada VM sayısı, RAM, büyüme ve depolama ihtiyacıyla başlayın. Veritabanı ve iş yazılımında disk gecikmesi, uygulama davranışı ve lisans maliyeti de önemlidir. Aynı platform farklı işlemci ve disklerle farklı performans ve maliyet sunar.",
+          "ru": "При виртуализации начните с количества VM, объёма RAM, роста и потребностей в хранении. Для баз данных и бизнес-приложений также важны задержка дисков, поведение приложений и лицензирование. Одна и та же платформа с разными CPU и накопителями может существенно различаться по производительности и стоимости.",
+          "az": "Virtuallaşdırma üçün VM sayı, RAM, artım və saxlama ehtiyaclarından başlayın. Verilənlər bazaları və biznes proqramları həmçinin disk gecikməsindən, tətbiqin davranışından və lisenziyalaşdırmadan asılıdır. Eyni platforma fərqli CPU və disklərlə çox fərqli performans və xərc göstərə bilər.",
+          "fr": "Pour la virtualisation, partez du nombre de VM, de la RAM, de la croissance et des besoins de stockage. Les bases de données et logiciels de gestion dépendent aussi de la latence des disques, du comportement applicatif et des licences. Une même plateforme avec des CPU et disques différents peut présenter des performances et des coûts très différents.",
+          "ar": "للمحاكاة الافتراضية، ابدأ بعدد آلات VM وذاكرة RAM والنمو ومتطلبات التخزين. وتعتمد قواعد البيانات وبرامج الأعمال أيضاً على زمن وصول الأقراص وسلوك التطبيقات والتراخيص. وقد تختلف تكلفة وأداء المنصة نفسها كثيراً باختلاف وحدات CPU والأقراص."
         }
       },
       {
         "title": {
           "fa": "شاسی، ارتقا و محل نصب",
           "en": "Chassis, expansion and installation",
-          "tr": "Kasa, genişletme ve kurulum"
+          "tr": "Kasa, genişletme ve kurulum",
+          "ru": "Корпус, расширение и установка",
+          "az": "Şassi, genişləndirmə və quraşdırma",
+          "fr": "Châssis, extension et installation",
+          "ar": "الهيكل والتوسعة والتركيب"
         },
         "body": {
           "fa": "پیش از خرید SFF یا LFF، تعداد جایگاه دیسک و بک‌پلین را مشخص کنید. شاسی رک‌مونت، تاور و بلید نیازهای نصب متفاوت دارند. عمق رک، ریل، برق، تهویه و صدای دستگاه را در محل واقعی نصب بسنجید؛ سرور بلید به شاسی و تجهیزات مشترک سازگار نیاز دارد.",
           "en": "Choose SFF/LFF bays and backplane before ordering. Rack, tower and blade platforms have different installation needs. Check rack depth, rails, power, airflow and noise at the installation site. Blade servers also need a compatible enclosure and shared infrastructure.",
-          "tr": "Sipariş öncesinde SFF/LFF yuvalarını ve backplane seçimini belirleyin. Raf, tower ve blade sistemlerin kurulum ihtiyaçları farklıdır. Raf derinliği, ray, güç, hava akışı ve gürültüyü kontrol edin. Blade sunucular uyumlu kasa ve ortak altyapı gerektirir."
+          "tr": "Sipariş öncesinde SFF/LFF yuvalarını ve backplane seçimini belirleyin. Raf, tower ve blade sistemlerin kurulum ihtiyaçları farklıdır. Raf derinliği, ray, güç, hava akışı ve gürültüyü kontrol edin. Blade sunucular uyumlu kasa ve ortak altyapı gerektirir.",
+          "ru": "До заказа выберите отсеки SFF/LFF и объединительную плату. Стойковые, башенные и блейд-платформы предъявляют разные требования к установке. Проверьте глубину стойки, направляющие, электропитание, воздушный поток и шум на месте установки. Блейд-серверам также необходимы совместимый корпус и общая инфраструктура.",
+          "az": "Sifarişdən əvvəl SFF/LFF yuvalarını və arxa bağlantı lövhəsini seçin. Rack, tower və blade platformalarının quraşdırma ehtiyacları fərqlidir. Quraşdırma yerində rack dərinliyini, relsləri, enerji təchizatını, hava axınını və səs-küyü yoxlayın. Blade serverlərə uyğun şassi və ortaq infrastruktur da lazımdır.",
+          "fr": "Choisissez les baies SFF/LFF et le fond de panier avant de commander. Les plateformes en rack, en tour ou en lame ont des exigences d’installation différentes. Vérifiez la profondeur de la baie, les rails, l’alimentation, la circulation d’air et le bruit sur le site d’installation. Les serveurs lames nécessitent aussi un châssis compatible et une infrastructure partagée.",
+          "ar": "اختر فتحات SFF/LFF واللوحة الخلفية قبل الطلب. تختلف احتياجات التركيب بين منصات الرفوف والأبراج والخوادم النصلية. تحقق من عمق الحامل والقضبان والطاقة وتدفق الهواء والضجيج في موقع التركيب. كما تحتاج الخوادم النصلية إلى هيكل متوافق وبنية تحتية مشتركة."
         }
       },
       {
         "title": {
           "fa": "پیش‌فاکتور دقیق چگونه باشد؟",
           "en": "What an exact quotation should contain",
-          "tr": "Tam teklifte neler olmalı?"
+          "tr": "Tam teklifte neler olmalı?",
+          "ru": "Что должно содержать точное предложение",
+          "az": "Dəqiq qiymət təklifində nə olmalıdır",
+          "fr": "Ce que doit contenir un devis précis",
+          "ar": "ما الذي ينبغي أن يتضمنه عرض السعر الدقيق"
         },
         "body": {
           "fa": "مدل و نسل دقیق، تعداد و مدل CPU، ظرفیت و نوع RAM، دیسک‌ها و کدی، RAID، کارت شبکه، پاورها و لایسنس مدیریت را جدا بنویسید. وضعیت نو یا کارکرده، تست سلامت، قطعات همراه، شرایط گارانتی و زمان تحویل باید برای همان کانفیگ مشخص شود.",
           "en": "List the exact model, CPUs, RAM type/capacity, drives/carriers, RAID, NICs, PSUs and management licences. Specify condition, health testing, included accessories, warranty terms and delivery time for that exact configuration.",
-          "tr": "Tam model, işlemciler, RAM türü/kapasitesi, disk/taşıyıcı, RAID, NIC, PSU ve yönetim lisanslarını ayrı yazın. Durum, sağlık testi, aksesuarlar, garanti koşulları ve teslimat süresi bu yapılandırma için belirtilmelidir."
+          "tr": "Tam model, işlemciler, RAM türü/kapasitesi, disk/taşıyıcı, RAID, NIC, PSU ve yönetim lisanslarını ayrı yazın. Durum, sağlık testi, aksesuarlar, garanti koşulları ve teslimat süresi bu yapılandırma için belirtilmelidir.",
+          "ru": "Укажите точную модель, CPU, тип и объём RAM, накопители и салазки, RAID, NIC, PSU и лицензии управления. Уточните состояние, проверку работоспособности, комплектные аксессуары, условия гарантии и срок поставки именно этой конфигурации.",
+          "az": "Dəqiq modeli, CPU-ları, RAM növü və tutumunu, diskləri və çərçivələrini, RAID, NIC, PSU və idarəetmə lisenziyalarını sadalayın. Məhz bu konfiqurasiya üçün vəziyyəti, sağlamlıq sınağını, daxil olan aksesuarları, zəmanət şərtlərini və çatdırılma vaxtını göstərin.",
+          "fr": "Indiquez le modèle exact, les CPU, le type et la capacité de RAM, les disques et berceaux, le RAID, les NIC, les PSU et les licences de gestion. Précisez l’état, les tests de fonctionnement, les accessoires inclus, les conditions de garantie et le délai de livraison pour cette configuration précise.",
+          "ar": "اذكر الطراز الدقيق ووحدات CPU ونوع ذاكرة RAM وسعتها والأقراص وحواملها وRAID وبطاقات NIC ووحدات PSU وتراخيص الإدارة. وحدد الحالة واختبارات السلامة التشغيلية والملحقات المضمنة وشروط الضمان ومدة التسليم لهذا التكوين تحديداً."
         }
       }
     ],
@@ -352,24 +588,40 @@
         "title": {
           "fa": "سازگاری فیزیکی و برق",
           "en": "Physical and power compatibility",
-          "tr": "Fiziksel ve güç uyumluluğu"
+          "tr": "Fiziksel ve güç uyumluluğu",
+          "ru": "Физическая совместимость и питание",
+          "az": "Fiziki uyğunluq və enerji təchizatı",
+          "fr": "Compatibilité physique et électrique",
+          "ar": "التوافق المادي وتوافق الطاقة"
         },
         "body": {
           "fa": "توان پاور، کابل برق GPU، فضای اسلات، رایزر و خنک‌کاری باید برای مدل دقیق کارت و سرور تأیید شوند. صرف وجود PCIe، نصب موفق GPU را تضمین نمی‌کند.",
           "en": "Verify PSU capacity, GPU power cables, slot clearance, riser and cooling for the exact GPU and server. A PCIe slot alone does not guarantee successful installation.",
-          "tr": "PSU kapasitesi, GPU güç kablosu, yuva alanı, riser ve soğutmayı tam kart ve sunucu için doğrulayın. PCIe yuvası tek başına kurulum uyumluluğunu garanti etmez."
+          "tr": "PSU kapasitesi, GPU güç kablosu, yuva alanı, riser ve soğutmayı tam kart ve sunucu için doğrulayın. PCIe yuvası tek başına kurulum uyumluluğunu garanti etmez.",
+          "ru": "Проверьте мощность PSU, кабели питания GPU, свободное место у слота, райзер и охлаждение для конкретных GPU и сервера. Один лишь слот PCIe не гарантирует успешную установку.",
+          "az": "Dəqiq GPU və server üçün PSU gücünü, GPU enerji kabellərini, yuva ətrafındakı boşluğu, riser kartını və soyutmanı yoxlayın. Təkcə PCIe yuvası uğurlu quraşdırmaya zəmanət vermir.",
+          "fr": "Vérifiez la capacité du PSU, les câbles d’alimentation GPU, le dégagement de l’emplacement, le riser et le refroidissement pour le GPU et le serveur exacts. Un emplacement PCIe seul ne garantit pas une installation réussie.",
+          "ar": "تحقق من قدرة PSU وكابلات طاقة GPU والمساحة المتاحة حول الفتحة وبطاقة التوسعة والتبريد لوحدة GPU والخادم المحددين. لا تضمن فتحة PCIe وحدها نجاح التركيب."
         }
       },
       {
         "title": {
           "fa": "حافظه و نرم‌افزار",
           "en": "Memory and software",
-          "tr": "Bellek ve yazılım"
+          "tr": "Bellek ve yazılım",
+          "ru": "Память и программное обеспечение",
+          "az": "Yaddaş və proqram təminatı",
+          "fr": "Mémoire et logiciels",
+          "ar": "الذاكرة والبرمجيات"
         },
         "body": {
           "fa": "برای هوش مصنوعی، حجم مدل و VRAM، نسخهٔ CUDA و درایور و نیاز به پردازش هم‌زمان را بررسی کنید. شتاب‌دهندهٔ دیتاسنتری ممکن است خروجی تصویر یا فن مستقل نداشته باشد؛ کاربرد محاسباتی را از کارت دسکتاپ جدا بسنجید.",
           "en": "For AI, assess model size, VRAM, CUDA/driver versions and concurrency. Datacenter accelerators may lack display outputs or standalone fans. Evaluate their compute role separately from desktop graphics.",
-          "tr": "AI için model boyutu, VRAM, CUDA/sürücü sürümü ve eşzamanlılığı değerlendirin. Veri merkezi hızlandırıcılarında görüntü çıkışı veya bağımsız fan olmayabilir. Hesaplama rolünü masaüstü grafikten ayrı değerlendirin."
+          "tr": "AI için model boyutu, VRAM, CUDA/sürücü sürümü ve eşzamanlılığı değerlendirin. Veri merkezi hızlandırıcılarında görüntü çıkışı veya bağımsız fan olmayabilir. Hesaplama rolünü masaüstü grafikten ayrı değerlendirin.",
+          "ru": "Для AI оцените размер модели, VRAM, версии CUDA/драйверов и параллельность работы. Ускорители для дата-центров могут не иметь видеовыходов или собственных вентиляторов. Оценивайте их вычислительную роль отдельно от настольной графики.",
+          "az": "AI üçün model ölçüsünü, VRAM-ı, CUDA/drayver versiyalarını və eyni vaxtda icranı qiymətləndirin. Məlumat mərkəzi sürətləndiricilərində ekran çıxışları və ya müstəqil ventilyatorlar olmaya bilər. Onların hesablama rolunu masaüstü qrafikadan ayrıca qiymətləndirin.",
+          "fr": "Pour l’IA, évaluez la taille du modèle, la VRAM, les versions de CUDA/pilotes et la simultanéité des tâches. Les accélérateurs de centres de données peuvent être dépourvus de sorties vidéo ou de ventilateurs autonomes. Évaluez leur rôle de calcul indépendamment des cartes graphiques de bureau.",
+          "ar": "للذكاء الاصطناعي (AI)، قيّم حجم النموذج وذاكرة VRAM وإصدارات CUDA وبرامج التشغيل والتزامن. قد تفتقر مسرّعات مراكز البيانات إلى مخارج العرض أو المراوح المستقلة. قيّم دورها الحاسوبي بمعزل عن رسومات الحواسيب المكتبية."
         }
       }
     ],
@@ -378,24 +630,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "فن و هیت‌سینک را با مدل دقیق سرور، شماره‌قطعه، سوکت، کانکتور و ردهٔ توان CPU تطبیق دهید. فن هم‌اندازه یا هم‌نسل الزاماً جایگزین نیست. برای کانفیگ پرتراکم یا GPU، الزامات کیت خنک‌کاری سازنده را جدا بررسی کنید.",
           "en": "Match fans and heatsinks to the exact server, part number, socket, connector and CPU power class. Equal size or generation does not guarantee interchangeability. Check separate cooling-kit requirements for dense or GPU configurations.",
-          "tr": "Fan ve soğutucuyu tam model, parça numarası, soket, bağlantı ve CPU güç sınıfıyla eşleştirin. Aynı boyut veya nesil değiştirilebilirliği garanti etmez. Yoğun veya GPU yapılandırmaları için özel soğutma gereksinimini kontrol edin."
+          "tr": "Fan ve soğutucuyu tam model, parça numarası, soket, bağlantı ve CPU güç sınıfıyla eşleştirin. Aynı boyut veya nesil değiştirilebilirliği garanti etmez. Yoğun veya GPU yapılandırmaları için özel soğutma gereksinimini kontrol edin.",
+          "ru": "Подбирайте вентиляторы и радиаторы для точной модели сервера, номера детали, разъёма процессора, коннектора и класса мощности CPU. Одинаковый размер или поколение не гарантируют взаимозаменяемость. Проверьте требования к отдельным комплектам охлаждения для конфигураций высокой плотности или с GPU.",
+          "az": "Ventilyator və radiatorları dəqiq server modelinə, hissə nömrəsinə, prosessor yuvasına, konnektora və CPU güc sinfinə uyğunlaşdırın. Eyni ölçü və ya nəsil qarşılıqlı əvəz edilməyə zəmanət vermir. Sıx və ya GPU konfiqurasiyaları üçün ayrıca soyutma dəsti tələblərini yoxlayın.",
+          "fr": "Associez ventilateurs et dissipateurs au serveur exact, à la référence, au socket, au connecteur et à la classe de puissance du CPU. Une taille ou une génération identique ne garantit pas l’interchangeabilité. Vérifiez les exigences de kits de refroidissement distincts pour les configurations denses ou avec GPU.",
+          "ar": "طابق المراوح والمشتتات الحرارية مع الخادم المحدد ورقم القطعة والمقبس والموصل وفئة قدرة CPU. لا يضمن تطابق الحجم أو الجيل قابلية التبادل. تحقق من متطلبات مجموعات التبريد المنفصلة للتكوينات عالية الكثافة أو المزودة بوحدات GPU."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -404,24 +672,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "برای مادربرد، مدل سرور و شمارهٔ assembly یا spare را از برچسب قطعه کنترل کنید. سازگاری CPU، حافظه، firmware، اتصالات بک‌پلین و تنظیمات مدیریت به خود برد وابسته است؛ پیش از تعویض از تنظیمات و داده‌ها نسخهٔ پشتیبان بگیرید.",
           "en": "For system boards, check server model and assembly/spare numbers on the label. CPU, memory, firmware, backplane connections and management settings depend on the board. Back up settings and data before replacement.",
-          "tr": "Sistem kartında sunucu modeli ve etiketteki assembly/spare numarasını kontrol edin. İşlemci, bellek, firmware, backplane ve yönetim desteği karta bağlıdır. Değişim öncesinde ayar ve verileri yedekleyin."
+          "tr": "Sistem kartında sunucu modeli ve etiketteki assembly/spare numarasını kontrol edin. İşlemci, bellek, firmware, backplane ve yönetim desteği karta bağlıdır. Değişim öncesinde ayar ve verileri yedekleyin.",
+          "ru": "Для системных плат проверьте модель сервера и номера сборки/запчасти на этикетке. CPU, память, прошивка, подключения объединительной платы и параметры управления зависят от платы. Создайте резервные копии настроек и данных перед заменой.",
+          "az": "Ana platalar üçün server modelini və etiketdəki yığma/ehtiyat hissə nömrələrini yoxlayın. CPU, yaddaş, mikroproqram, arxa bağlantı lövhəsi əlaqələri və idarəetmə parametrləri platadan asılıdır. Əvəz etmədən əvvəl parametrlərin və məlumatların ehtiyat nüsxəsini yaradın.",
+          "fr": "Pour les cartes mères, vérifiez le modèle du serveur et les références d’assemblage/de rechange sur l’étiquette. Le CPU, la mémoire, le micrologiciel, les connexions du fond de panier et les paramètres de gestion dépendent de la carte. Sauvegardez les paramètres et les données avant le remplacement.",
+          "ar": "للوحات الأم، تحقق من طراز الخادم وأرقام التجميع وقطع الغيار على الملصق. تعتمد وحدة CPU والذاكرة والبرنامج الثابت ووصلات اللوحة الخلفية وإعدادات الإدارة على اللوحة. أنشئ نسخة احتياطية من الإعدادات والبيانات قبل الاستبدال."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -430,24 +714,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "کدی باید با اندازهٔ دیسک، نسل حامل و جایگاه شاسی هم‌خوان باشد. SFF و LFF یا Smart Carrier و Basic Carrier را با ظاهر مشابه جایگزین نکنید. عکس برچسب، قفل و جلوی کدی فعلی به تطبیق دقیق کمک می‌کند.",
           "en": "Match carriers to drive size, carrier generation and chassis bay. Similar-looking SFF/LFF or Smart/Basic Carriers are not interchangeable. Photos of the current label, latch and front help identify the exact replacement.",
-          "tr": "Taşıyıcıyı disk boyutu, taşıyıcı nesli ve kasa yuvasıyla eşleştirin. Benzer SFF/LFF veya Smart/Basic Carrier parçaları birbirinin yerine kullanmayın. Etiket, mandal ve ön yüz fotoğrafı doğru eşleştirmeye yardımcı olur."
+          "tr": "Taşıyıcıyı disk boyutu, taşıyıcı nesli ve kasa yuvasıyla eşleştirin. Benzer SFF/LFF veya Smart/Basic Carrier parçaları birbirinin yerine kullanmayın. Etiket, mandal ve ön yüz fotoğrafı doğru eşleştirmeye yardımcı olur.",
+          "ru": "Подбирайте салазки по размеру накопителя, поколению салазок и отсеку корпуса. Внешне похожие SFF/LFF или Smart/Basic Carriers не взаимозаменяемы. Фотографии текущей этикетки, защёлки и передней части помогают определить точную замену.",
+          "az": "Disk çərçivələrini disk ölçüsünə, çərçivə nəslinə və şassi yuvasına uyğunlaşdırın. Oxşar görünən SFF/LFF və ya Smart/Basic Carriers qarşılıqlı əvəz edilmir. Mövcud etiketin, kilidin və ön hissənin şəkilləri dəqiq əvəzləyicini müəyyənləşdirməyə kömək edir.",
+          "fr": "Associez les berceaux à la taille du disque, à la génération du berceau et à la baie du châssis. Des SFF/LFF ou Smart/Basic Carriers visuellement similaires ne sont pas interchangeables. Des photos de l’étiquette, du loquet et de l’avant actuels aident à identifier le remplacement exact.",
+          "ar": "طابق حوامل الأقراص مع حجم القرص وجيل الحامل وفتحة الهيكل. لا يمكن التبديل بين منتجات SFF/LFF أو Smart/Basic Carriers المتشابهة في الشكل. تساعد صور الملصق والمزلاج والواجهة الحالية على تحديد البديل الدقيق."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -456,24 +756,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "ریل و بازوی کابل را با مدل شاسی، عمق رک، نوع ستون و سوراخ رک تطبیق دهید. یکسان بودن ارتفاع U کافی نیست. بستهٔ کامل، براکت، قفل‌ها و نیاز به ابزار نصب را هنگام استعلام مشخص کنید.",
           "en": "Match rails and cable arms to chassis, rack depth, posts and hole types. Equal U height is not sufficient. Confirm brackets, latches, installation tools and the complete kit when requesting a quote.",
-          "tr": "Ray ve kablo kolunu kasa, raf derinliği, kolon ve delik türüyle eşleştirin. Aynı U yüksekliği yeterli değildir. Braket, mandal, kurulum aracı ve kit içeriğini teklif sırasında doğrulayın."
+          "tr": "Ray ve kablo kolunu kasa, raf derinliği, kolon ve delik türüyle eşleştirin. Aynı U yüksekliği yeterli değildir. Braket, mandal, kurulum aracı ve kit içeriğini teklif sırasında doğrulayın.",
+          "ru": "Подбирайте направляющие и кабельные рычаги по корпусу, глубине стойки, стойкам крепления и типам отверстий. Одинаковой высоты в U недостаточно. При запросе предложения уточните кронштейны, защёлки, инструменты монтажа и комплект целиком.",
+          "az": "Relsləri və kabel qollarını şassiyə, rack dərinliyinə, dayaqlara və dəlik növlərinə uyğunlaşdırın. U hündürlüyünün eyni olması kifayət deyil. Qiymət təklifi istəyərkən kronşteynləri, kilidləri, quraşdırma alətlərini və tam dəsti təsdiqləyin.",
+          "fr": "Adaptez les rails et les bras de câbles au châssis, à la profondeur de la baie, aux montants et aux types de trous. Une hauteur en U identique ne suffit pas. Lors d’une demande de devis, confirmez les supports, loquets, outils de montage et la composition complète du kit.",
+          "ar": "طابق القضبان وأذرع الكابلات مع الهيكل وعمق الحامل وقوائم التثبيت وأنواع الثقوب. لا يكفي تطابق الارتفاع بوحدة U. عند طلب عرض سعر، تحقق من الحوامل والمزالج وأدوات التركيب ومحتويات المجموعة الكاملة."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -482,24 +798,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "رایزر باید با شماره‌قطعه، برد اصلی و آرایش اسلات‌های همان سرور تطبیق داشته باشد. تعداد lane، ارتفاع کارت و وابستگی به CPU دوم را کنترل کنید. رایزر نسل مشابه با کانکتور مشابه الزاماً کار نمی‌کند.",
           "en": "Match the riser part number to the system board and slot layout. Check PCIe lanes, card height and dependencies on a second CPU. A similar connector or generation does not guarantee operation.",
-          "tr": "Riser parça numarasını sistem kartı ve yuva düzeniyle eşleştirin. PCIe lane, kart yüksekliği ve ikinci işlemci bağımlılığını kontrol edin. Benzer bağlantı veya nesil çalışmayı garanti etmez."
+          "tr": "Riser parça numarasını sistem kartı ve yuva düzeniyle eşleştirin. PCIe lane, kart yüksekliği ve ikinci işlemci bağımlılığını kontrol edin. Benzer bağlantı veya nesil çalışmayı garanti etmez.",
+          "ru": "Сопоставьте номер детали райзера с системной платой и расположением слотов. Проверьте линии PCIe, высоту платы и зависимость от второго CPU. Похожий разъём или поколение не гарантируют работу.",
+          "az": "Riser kartının hissə nömrəsini ana plata və yuvaların düzülüşü ilə uyğunlaşdırın. PCIe xətlərini, kartın hündürlüyünü və ikinci CPU-dan asılılığı yoxlayın. Oxşar konnektor və ya nəsil işləməyə zəmanət vermir.",
+          "fr": "Vérifiez que la référence du riser correspond à la carte mère et à la disposition des emplacements. Contrôlez les lignes PCIe, la hauteur de carte et les dépendances à un second CPU. Un connecteur ou une génération similaire ne garantit pas le fonctionnement.",
+          "ar": "طابق رقم قطعة بطاقة التوسعة مع اللوحة الأم وتوزيع الفتحات. تحقق من مسارات PCIe وارتفاع البطاقة واعتمادها على وحدة CPU ثانية. لا يضمن تشابه الموصل أو الجيل التشغيل."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -508,24 +840,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "باتری یا خازن حفاظت کش را با کنترلر و شماره‌قطعهٔ پشتیبانی‌شده تطبیق دهید. سلامت، کابل و وضعیت گزارش‌شده در ابزار مدیریت باید بررسی شود. فعال‌کردن اجباری write cache با باتری خراب، جایگزین تعویض قطعه نیست.",
           "en": "Match cache-protection batteries/capacitors to the controller and supported part number. Check health, cabling and management status. Forcing write cache with a failed battery is not a replacement for repair.",
-          "tr": "Önbellek koruma pili/kapasitörünü denetleyici ve desteklenen parça numarasıyla eşleştirin. Sağlık, kablo ve yönetim durumunu kontrol edin. Arızalı pille yazma önbelleğini zorlamak onarımın yerini tutmaz."
+          "tr": "Önbellek koruma pili/kapasitörünü denetleyici ve desteklenen parça numarasıyla eşleştirin. Sağlık, kablo ve yönetim durumunu kontrol edin. Arızalı pille yazma önbelleğini zorlamak onarımın yerini tutmaz.",
+          "ru": "Подбирайте батареи и конденсаторы защиты кэша для контроллера и поддерживаемого номера детали. Проверьте состояние, кабели и статус в системе управления. Принудительное включение кэша записи при неисправной батарее не заменяет ремонт.",
+          "az": "Keşi qoruyan batareya və kondensatorları kontrollerə və dəstəklənən hissə nömrəsinə uyğunlaşdırın. Sağlamlığı, kabelləri və idarəetmə statusunu yoxlayın. Nasaz batareya ilə yazma keşini məcburi aktivləşdirmək təmiri əvəz etmir.",
+          "fr": "Associez les batteries/condensateurs de protection du cache au contrôleur et à la référence prise en charge. Vérifiez leur état, le câblage et le statut de gestion. Forcer le cache d’écriture avec une batterie défaillante ne remplace pas une réparation.",
+          "ar": "طابق بطاريات أو مكثفات حماية الذاكرة المؤقتة مع المتحكم ورقم القطعة المدعوم. تحقق من السلامة والكابلات وحالة الإدارة. ولا يغني فرض تشغيل ذاكرة الكتابة المؤقتة مع بطارية تالفة عن الإصلاح."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -534,24 +882,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "ماژول نوری را بر اساس سرعت، فرم SFP، طول موج، نوع فیبر، فاصله و پشتیبانی دستگاه دو سر لینک انتخاب کنید. تعداد پورت یا ظاهر کانکتور به‌تنهایی سازگاری را ثابت نمی‌کند.",
           "en": "Choose optics by speed, SFP form, wavelength, fibre type, distance and support at both ends. Port count or connector appearance alone does not establish compatibility.",
-          "tr": "Optiği hız, SFP biçimi, dalga boyu, fiber türü, mesafe ve iki uçtaki cihaz desteğine göre seçin. Port sayısı veya bağlantı görünümü tek başına uyumluluğu göstermez."
+          "tr": "Optiği hız, SFP biçimi, dalga boyu, fiber türü, mesafe ve iki uçtaki cihaz desteğine göre seçin. Port sayısı veya bağlantı görünümü tek başına uyumluluğu göstermez.",
+          "ru": "Выбирайте оптические модули по скорости, форм-фактору SFP, длине волны, типу волокна, расстоянию и поддержке на обоих концах. Количество портов или внешний вид разъёма сами по себе не подтверждают совместимость.",
+          "az": "Optik modulları sürətə, SFP formasına, dalğa uzunluğuna, optik lif növünə, məsafəyə və hər iki ucun dəstəyinə görə seçin. Təkcə port sayı və ya konnektorun görünüşü uyğunluğu təsdiqləmir.",
+          "fr": "Choisissez les modules optiques selon le débit, le format SFP, la longueur d’onde, le type de fibre, la distance et la prise en charge aux deux extrémités. Le nombre de ports ou l’apparence du connecteur ne suffisent pas à établir la compatibilité.",
+          "ar": "اختر الوحدات الضوئية وفق السرعة وشكل SFP والطول الموجي ونوع الألياف والمسافة والدعم في كلا الطرفين. لا يثبت عدد المنافذ أو مظهر الموصل وحده التوافق."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -560,24 +924,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "پیش از سفارش، نسخه، دستگاه مقصد، شیوهٔ فعال‌سازی و شرایط انتقال یا تمدید لایسنس را مشخص کنید. امکانات کنسول از راه دور یا مدیریت، به سطح لایسنس و نسخهٔ firmware وابسته‌اند.",
           "en": "Specify licence edition, target device, activation and transfer/renewal conditions. Remote-console and management features depend on the licence tier and firmware.",
-          "tr": "Lisans sürümü, hedef cihaz, etkinleştirme ve aktarım/yenileme şartlarını belirtin. Uzaktan konsol ve yönetim özellikleri lisans seviyesine ve firmware sürümüne bağlıdır."
+          "tr": "Lisans sürümü, hedef cihaz, etkinleştirme ve aktarım/yenileme şartlarını belirtin. Uzaktan konsol ve yönetim özellikleri lisans seviyesine ve firmware sürümüne bağlıdır.",
+          "ru": "Укажите редакцию лицензии, целевое устройство, условия активации, переноса и продления. Возможности удалённой консоли и управления зависят от уровня лицензии и прошивки.",
+          "az": "Lisenziya buraxılışını, hədəf cihazı, aktivləşdirmə, köçürmə və yeniləmə şərtlərini göstərin. Uzaq konsol və idarəetmə funksiyaları lisenziya səviyyəsindən və mikroproqramdan asılıdır.",
+          "fr": "Précisez l’édition de la licence, l’appareil cible, ainsi que les conditions d’activation, de transfert et de renouvellement. Les fonctions de console distante et de gestion dépendent du niveau de licence et du micrologiciel.",
+          "ar": "حدد إصدار الترخيص والجهاز المستهدف وشروط التفعيل والنقل والتجديد. تعتمد ميزات وحدة التحكم عن بُعد والإدارة على مستوى الترخيص والبرنامج الثابت."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -586,24 +966,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "برای قطعهٔ جانبی، شماره‌قطعه و مدل دقیق شاسی را همراه عکس محل نصب تطبیق دهید. کابل، براکت، قفل، پیچ و لوازم همراه ممکن است جداگانه لازم باشد؛ محتوای بسته را در پیش‌فاکتور روشن کنید.",
           "en": "Match accessory part number and exact chassis with a photo of its installation point. Cables, brackets, latches and screws may be separate. State the package contents in the quotation.",
-          "tr": "Aksesuar parça numarası ve tam kasayı montaj noktası fotoğrafıyla eşleştirin. Kablo, braket, mandal ve vidalar ayrı olabilir. Paket içeriğini teklifte belirtin."
+          "tr": "Aksesuar parça numarası ve tam kasayı montaj noktası fotoğrafıyla eşleştirin. Kablo, braket, mandal ve vidalar ayrı olabilir. Paket içeriğini teklifte belirtin.",
+          "ru": "Сопоставьте номер детали аксессуара с точным корпусом и фотографией точки установки. Кабели, кронштейны, защёлки и винты могут поставляться отдельно. Укажите состав комплекта в запросе предложения.",
+          "az": "Aksesuarın hissə nömrəsini dəqiq şassi və quraşdırma nöqtəsinin şəkli ilə uyğunlaşdırın. Kabellər, kronşteynlər, kilidlər və vintlər ayrıca ola bilər. Qiymət təklifində paketin tərkibini göstərin.",
+          "fr": "Vérifiez que la référence de l’accessoire correspond au châssis exact, à l’aide d’une photo de son point d’installation. Les câbles, supports, loquets et vis peuvent être séparés. Précisez le contenu du lot dans le devis.",
+          "ar": "طابق رقم قطعة الملحق مع الهيكل المحدد باستخدام صورة لموضع تركيبه. قد تكون الكابلات والحوامل والمزالج والبراغي منفصلة. حدد محتويات المجموعة في عرض السعر."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -612,24 +1008,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "طول، کانکتور دو سر، جهت اتصال و استاندارد رابط کابل را بررسی کنید. کابل مشابه از نظر ظاهری ممکن است pinout متفاوت داشته باشد؛ برای اتصال داخل سرور، شماره‌قطعهٔ توصیه‌شدهٔ سازنده را مبنا بگیرید.",
           "en": "Check cable length, both connectors, connection direction and interface standard. Similar cables can have different pinouts. For internal server wiring, use the manufacturer-recommended part number.",
-          "tr": "Kablo uzunluğu, iki uçtaki bağlantı, yön ve arayüz standardını kontrol edin. Benzer kablolar farklı pinout kullanabilir. Sunucu içi kablolamada üreticinin önerdiği parça numarasını esas alın."
+          "tr": "Kablo uzunluğu, iki uçtaki bağlantı, yön ve arayüz standardını kontrol edin. Benzer kablolar farklı pinout kullanabilir. Sunucu içi kablolamada üreticinin önerdiği parça numarasını esas alın.",
+          "ru": "Проверьте длину кабеля, оба разъёма, направление подключения и стандарт интерфейса. У похожих кабелей может быть разная распиновка. Для внутренней проводки сервера используйте номер детали, рекомендованный производителем.",
+          "az": "Kabelin uzunluğunu, hər iki konnektoru, qoşulma istiqamətini və interfeys standartını yoxlayın. Oxşar kabellərin pin düzülüşü fərqli ola bilər. Daxili server naqilləri üçün istehsalçının tövsiyə etdiyi hissə nömrəsindən istifadə edin.",
+          "fr": "Vérifiez la longueur du câble, les deux connecteurs, le sens de connexion et la norme d’interface. Des câbles similaires peuvent avoir des brochages différents. Pour le câblage interne du serveur, utilisez la référence recommandée par le fabricant.",
+          "ar": "تحقق من طول الكابل والموصلين واتجاه الاتصال ومعيار الواجهة. قد تختلف توزيعات أطراف التوصيل في الكابلات المتشابهة. ولتوصيلات الخادم الداخلية، استخدم رقم القطعة الذي توصي به الشركة المصنّعة."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -638,24 +1050,40 @@
         "title": {
           "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
           "en": "Check the model and part number",
-          "tr": "Model ve parça numarasını doğrulayın"
+          "tr": "Model ve parça numarasını doğrulayın",
+          "ru": "Проверьте модель и номер детали",
+          "az": "Modeli və hissə nömrəsini yoxlayın",
+          "fr": "Vérifier le modèle et la référence de la pièce",
+          "ar": "التحقق من الطراز ورقم القطعة"
         },
         "body": {
           "fa": "برای قطعهٔ جانبی، شماره‌قطعه و مدل دقیق شاسی را همراه عکس محل نصب تطبیق دهید. کابل، براکت، قفل، پیچ و لوازم همراه ممکن است جداگانه لازم باشد؛ محتوای بسته را در پیش‌فاکتور روشن کنید.",
           "en": "Match accessory part number and exact chassis with a photo of its installation point. Cables, brackets, latches and screws may be separate. State the package contents in the quotation.",
-          "tr": "Aksesuar parça numarası ve tam kasayı montaj noktası fotoğrafıyla eşleştirin. Kablo, braket, mandal ve vidalar ayrı olabilir. Paket içeriğini teklifte belirtin."
+          "tr": "Aksesuar parça numarası ve tam kasayı montaj noktası fotoğrafıyla eşleştirin. Kablo, braket, mandal ve vidalar ayrı olabilir. Paket içeriğini teklifte belirtin.",
+          "ru": "Сопоставьте номер детали аксессуара с точным корпусом и фотографией точки установки. Кабели, кронштейны, защёлки и винты могут поставляться отдельно. Укажите состав комплекта в запросе предложения.",
+          "az": "Aksesuarın hissə nömrəsini dəqiq şassi və quraşdırma nöqtəsinin şəkli ilə uyğunlaşdırın. Kabellər, kronşteynlər, kilidlər və vintlər ayrıca ola bilər. Qiymət təklifində paketin tərkibini göstərin.",
+          "fr": "Vérifiez que la référence de l’accessoire correspond au châssis exact, à l’aide d’une photo de son point d’installation. Les câbles, supports, loquets et vis peuvent être séparés. Précisez le contenu du lot dans le devis.",
+          "ar": "طابق رقم قطعة الملحق مع الهيكل المحدد باستخدام صورة لموضع تركيبه. قد تكون الكابلات والحوامل والمزالج والبراغي منفصلة. حدد محتويات المجموعة في عرض السعر."
         }
       },
       {
         "title": {
           "fa": "قطعات مرتبط و قدم بعدی",
           "en": "Related components and next steps",
-          "tr": "İlgili parçalar ve sonraki adımlar"
+          "tr": "İlgili parçalar ve sonraki adımlar",
+          "ru": "Связанные компоненты и дальнейшие шаги",
+          "az": "Əlaqəli hissələr və növbəti addımlar",
+          "fr": "Composants associés et prochaines étapes",
+          "ar": "المكونات ذات الصلة والخطوات التالية"
         },
         "body": {
           "fa": "مدل و شماره‌قطعهٔ قطعهٔ فعلی، وضعیت نو یا کارکرده، اقلام همراه و زمان تحویل را هنگام استعلام مشخص کنید. پس از نصب، سلامت و شناسایی قطعه در ابزار مدیریت و سیستم‌عامل بررسی شود.",
           "en": "Include the current model/part number, requested condition, included accessories and delivery time in your enquiry. After installation, verify health and detection in management tools and the OS.",
-          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın."
+          "tr": "Talebinizde mevcut model/parça numarası, istenen durum, aksesuarlar ve teslimat süresini belirtin. Kurulumdan sonra yönetim araçlarında ve işletim sisteminde sağlık ve algılamayı doğrulayın.",
+          "ru": "Укажите в запросе текущую модель и номер детали, желаемое состояние, комплектные аксессуары и срок поставки. После установки проверьте состояние и обнаружение компонента в средствах управления и OS.",
+          "az": "Sorğunuzda cari modeli və hissə nömrəsini, istənilən vəziyyəti, daxil olan aksesuarları və çatdırılma müddətini qeyd edin. Quraşdırmadan sonra idarəetmə vasitələrində və OS-də sağlamlığı və aşkarlanmanı yoxlayın.",
+          "fr": "Indiquez dans votre demande le modèle et la référence actuels, l’état souhaité, les accessoires inclus et le délai de livraison. Après installation, vérifiez l’état de santé et la détection dans les outils de gestion et l’OS.",
+          "ar": "اذكر في استفسارك الطراز ورقم القطعة الحاليين والحالة المطلوبة والملحقات المضمنة ومدة التسليم. وبعد التركيب تحقق من السلامة واكتشاف القطعة في أدوات الإدارة وOS."
         }
       }
     ],
@@ -664,36 +1092,60 @@
         "title": {
           "fa": "سرور را برای بار کاری انتخاب کنید",
           "en": "Choose the platform for the workload",
-          "tr": "Platformu iş yüküne göre seçin"
+          "tr": "Platformu iş yüküne göre seçin",
+          "ru": "Выбирайте платформу под рабочую нагрузку",
+          "az": "Platformanı iş yükünə görə seçin",
+          "fr": "Choisir la plateforme en fonction de la charge de travail",
+          "ar": "اختر المنصة وفق عبء العمل"
         },
         "body": {
           "fa": "در مجازی‌سازی، تعداد VM، RAM موردنیاز، نرخ رشد و ذخیره‌سازی تعیین‌کننده‌اند. برای دیتابیس و حسابداری، رفتار نرم‌افزار، تأخیر دیسک و هزینهٔ لایسنس را هم حساب کنید. مدل پایهٔ یکسان با CPU و دیسک متفاوت، کارایی و قیمت یکسانی ندارد.",
           "en": "For virtualization, start with VM count, RAM, growth and storage needs. Databases and business software also depend on disk latency, application behavior and licensing. The same platform with different CPUs and drives can have very different performance and cost.",
-          "tr": "Sanallaştırmada VM sayısı, RAM, büyüme ve depolama ihtiyacıyla başlayın. Veritabanı ve iş yazılımında disk gecikmesi, uygulama davranışı ve lisans maliyeti de önemlidir. Aynı platform farklı işlemci ve disklerle farklı performans ve maliyet sunar."
+          "tr": "Sanallaştırmada VM sayısı, RAM, büyüme ve depolama ihtiyacıyla başlayın. Veritabanı ve iş yazılımında disk gecikmesi, uygulama davranışı ve lisans maliyeti de önemlidir. Aynı platform farklı işlemci ve disklerle farklı performans ve maliyet sunar.",
+          "ru": "При виртуализации начните с количества VM, объёма RAM, роста и потребностей в хранении. Для баз данных и бизнес-приложений также важны задержка дисков, поведение приложений и лицензирование. Одна и та же платформа с разными CPU и накопителями может существенно различаться по производительности и стоимости.",
+          "az": "Virtuallaşdırma üçün VM sayı, RAM, artım və saxlama ehtiyaclarından başlayın. Verilənlər bazaları və biznes proqramları həmçinin disk gecikməsindən, tətbiqin davranışından və lisenziyalaşdırmadan asılıdır. Eyni platforma fərqli CPU və disklərlə çox fərqli performans və xərc göstərə bilər.",
+          "fr": "Pour la virtualisation, partez du nombre de VM, de la RAM, de la croissance et des besoins de stockage. Les bases de données et logiciels de gestion dépendent aussi de la latence des disques, du comportement applicatif et des licences. Une même plateforme avec des CPU et disques différents peut présenter des performances et des coûts très différents.",
+          "ar": "للمحاكاة الافتراضية، ابدأ بعدد آلات VM وذاكرة RAM والنمو ومتطلبات التخزين. وتعتمد قواعد البيانات وبرامج الأعمال أيضاً على زمن وصول الأقراص وسلوك التطبيقات والتراخيص. وقد تختلف تكلفة وأداء المنصة نفسها كثيراً باختلاف وحدات CPU والأقراص."
         }
       },
       {
         "title": {
           "fa": "شاسی، ارتقا و محل نصب",
           "en": "Chassis, expansion and installation",
-          "tr": "Kasa, genişletme ve kurulum"
+          "tr": "Kasa, genişletme ve kurulum",
+          "ru": "Корпус, расширение и установка",
+          "az": "Şassi, genişləndirmə və quraşdırma",
+          "fr": "Châssis, extension et installation",
+          "ar": "الهيكل والتوسعة والتركيب"
         },
         "body": {
           "fa": "پیش از خرید SFF یا LFF، تعداد جایگاه دیسک و بک‌پلین را مشخص کنید. شاسی رک‌مونت، تاور و بلید نیازهای نصب متفاوت دارند. عمق رک، ریل، برق، تهویه و صدای دستگاه را در محل واقعی نصب بسنجید؛ سرور بلید به شاسی و تجهیزات مشترک سازگار نیاز دارد.",
           "en": "Choose SFF/LFF bays and backplane before ordering. Rack, tower and blade platforms have different installation needs. Check rack depth, rails, power, airflow and noise at the installation site. Blade servers also need a compatible enclosure and shared infrastructure.",
-          "tr": "Sipariş öncesinde SFF/LFF yuvalarını ve backplane seçimini belirleyin. Raf, tower ve blade sistemlerin kurulum ihtiyaçları farklıdır. Raf derinliği, ray, güç, hava akışı ve gürültüyü kontrol edin. Blade sunucular uyumlu kasa ve ortak altyapı gerektirir."
+          "tr": "Sipariş öncesinde SFF/LFF yuvalarını ve backplane seçimini belirleyin. Raf, tower ve blade sistemlerin kurulum ihtiyaçları farklıdır. Raf derinliği, ray, güç, hava akışı ve gürültüyü kontrol edin. Blade sunucular uyumlu kasa ve ortak altyapı gerektirir.",
+          "ru": "До заказа выберите отсеки SFF/LFF и объединительную плату. Стойковые, башенные и блейд-платформы предъявляют разные требования к установке. Проверьте глубину стойки, направляющие, электропитание, воздушный поток и шум на месте установки. Блейд-серверам также необходимы совместимый корпус и общая инфраструктура.",
+          "az": "Sifarişdən əvvəl SFF/LFF yuvalarını və arxa bağlantı lövhəsini seçin. Rack, tower və blade platformalarının quraşdırma ehtiyacları fərqlidir. Quraşdırma yerində rack dərinliyini, relsləri, enerji təchizatını, hava axınını və səs-küyü yoxlayın. Blade serverlərə uyğun şassi və ortaq infrastruktur da lazımdır.",
+          "fr": "Choisissez les baies SFF/LFF et le fond de panier avant de commander. Les plateformes en rack, en tour ou en lame ont des exigences d’installation différentes. Vérifiez la profondeur de la baie, les rails, l’alimentation, la circulation d’air et le bruit sur le site d’installation. Les serveurs lames nécessitent aussi un châssis compatible et une infrastructure partagée.",
+          "ar": "اختر فتحات SFF/LFF واللوحة الخلفية قبل الطلب. تختلف احتياجات التركيب بين منصات الرفوف والأبراج والخوادم النصلية. تحقق من عمق الحامل والقضبان والطاقة وتدفق الهواء والضجيج في موقع التركيب. كما تحتاج الخوادم النصلية إلى هيكل متوافق وبنية تحتية مشتركة."
         }
       },
       {
         "title": {
           "fa": "پیش‌فاکتور دقیق چگونه باشد؟",
           "en": "What an exact quotation should contain",
-          "tr": "Tam teklifte neler olmalı?"
+          "tr": "Tam teklifte neler olmalı?",
+          "ru": "Что должно содержать точное предложение",
+          "az": "Dəqiq qiymət təklifində nə olmalıdır",
+          "fr": "Ce que doit contenir un devis précis",
+          "ar": "ما الذي ينبغي أن يتضمنه عرض السعر الدقيق"
         },
         "body": {
           "fa": "مدل و نسل دقیق، تعداد و مدل CPU، ظرفیت و نوع RAM، دیسک‌ها و کدی، RAID، کارت شبکه، پاورها و لایسنس مدیریت را جدا بنویسید. وضعیت نو یا کارکرده، تست سلامت، قطعات همراه، شرایط گارانتی و زمان تحویل باید برای همان کانفیگ مشخص شود.",
           "en": "List the exact model, CPUs, RAM type/capacity, drives/carriers, RAID, NICs, PSUs and management licences. Specify condition, health testing, included accessories, warranty terms and delivery time for that exact configuration.",
-          "tr": "Tam model, işlemciler, RAM türü/kapasitesi, disk/taşıyıcı, RAID, NIC, PSU ve yönetim lisanslarını ayrı yazın. Durum, sağlık testi, aksesuarlar, garanti koşulları ve teslimat süresi bu yapılandırma için belirtilmelidir."
+          "tr": "Tam model, işlemciler, RAM türü/kapasitesi, disk/taşıyıcı, RAID, NIC, PSU ve yönetim lisanslarını ayrı yazın. Durum, sağlık testi, aksesuarlar, garanti koşulları ve teslimat süresi bu yapılandırma için belirtilmelidir.",
+          "ru": "Укажите точную модель, CPU, тип и объём RAM, накопители и салазки, RAID, NIC, PSU и лицензии управления. Уточните состояние, проверку работоспособности, комплектные аксессуары, условия гарантии и срок поставки именно этой конфигурации.",
+          "az": "Dəqiq modeli, CPU-ları, RAM növü və tutumunu, diskləri və çərçivələrini, RAID, NIC, PSU və idarəetmə lisenziyalarını sadalayın. Məhz bu konfiqurasiya üçün vəziyyəti, sağlamlıq sınağını, daxil olan aksesuarları, zəmanət şərtlərini və çatdırılma vaxtını göstərin.",
+          "fr": "Indiquez le modèle exact, les CPU, le type et la capacité de RAM, les disques et berceaux, le RAID, les NIC, les PSU et les licences de gestion. Précisez l’état, les tests de fonctionnement, les accessoires inclus, les conditions de garantie et le délai de livraison pour cette configuration précise.",
+          "ar": "اذكر الطراز الدقيق ووحدات CPU ونوع ذاكرة RAM وسعتها والأقراص وحواملها وRAID وبطاقات NIC ووحدات PSU وتراخيص الإدارة. وحدد الحالة واختبارات السلامة التشغيلية والملحقات المضمنة وشروط الضمان ومدة التسليم لهذا التكوين تحديداً."
         }
       }
     ],
@@ -702,36 +1154,60 @@
         "title": {
           "fa": "ذخیره‌سازی اصلی یا آرشیو؟",
           "en": "Primary storage or archive?",
-          "tr": "Birincil depolama mı, arşiv mi?"
+          "tr": "Birincil depolama mı, arşiv mi?",
+          "ru": "Основное хранилище или архив?",
+          "az": "Əsas yaddaş, yoxsa arxiv?",
+          "fr": "Stockage principal ou archive ?",
+          "ar": "تخزين أساسي أم أرشيف؟"
         },
         "body": {
           "fa": "برای دیتابیس و ماشین مجازی، تأخیر، IOPS و توان نوشتن را بررسی کنید. برای بکاپ و آرشیو، ظرفیت قابل‌استفاده، هزینهٔ هر ترابایت و زمان بازیابی اهمیت بیشتری دارد. نام SSD به‌تنهایی بیانگر endurance، محافظت هنگام قطع برق یا مناسب‌بودن برای نوشتن مداوم نیست.",
           "en": "For databases and VMs, assess latency, IOPS and write endurance. Backup and archive decisions emphasize usable capacity, cost per TB and recovery time. The SSD label alone does not establish endurance, power-loss protection or continuous-write suitability.",
-          "tr": "Veritabanı ve VM için gecikme, IOPS ve yazma dayanıklılığını değerlendirin. Yedek ve arşivde kullanılabilir kapasite, TB maliyeti ve geri yükleme süresi önemlidir. SSD adı tek başına dayanıklılığı veya güç kaybı korumasını göstermez."
+          "tr": "Veritabanı ve VM için gecikme, IOPS ve yazma dayanıklılığını değerlendirin. Yedek ve arşivde kullanılabilir kapasite, TB maliyeti ve geri yükleme süresi önemlidir. SSD adı tek başına dayanıklılığı veya güç kaybı korumasını göstermez.",
+          "ru": "Для баз данных и VM оцените задержку, IOPS и ресурс записи. Для резервного копирования и архивирования важны полезная ёмкость, стоимость на TB и время восстановления. Одна отметка SSD не определяет ресурс, защиту от потери питания или пригодность для непрерывной записи.",
+          "az": "Verilənlər bazaları və VM-lər üçün gecikməni, IOPS-u və yazma dözümlülüyünü qiymətləndirin. Ehtiyat nüsxə və arxiv seçimlərində istifadəyə yararlı tutum, TB üzrə xərc və bərpa müddəti əsasdır. Təkcə SSD etiketi dözümlülüyü, enerji itkisinə qarşı qorumanı və ya fasiləsiz yazmaya uyğunluğu təsdiqləmir.",
+          "fr": "Pour les bases de données et les VM, évaluez la latence, les IOPS et l’endurance en écriture. Pour la sauvegarde et l’archivage, privilégiez la capacité utile, le coût par TB et le délai de restauration. La seule mention SSD ne garantit ni l’endurance, ni la protection contre les coupures d’alimentation, ni l’aptitude à l’écriture continue.",
+          "ar": "لقواعد البيانات وآلات VM، قيّم زمن الوصول وIOPS وقدرة تحمل الكتابة. وتعطي قرارات النسخ الاحتياطي والأرشفة الأولوية للسعة القابلة للاستخدام والتكلفة لكل TB وزمن الاستعادة. لا يثبت ملصق SSD وحده قدرة التحمل أو الحماية من فقدان الطاقة أو ملاءمة الكتابة المستمرة."
         }
       },
       {
         "title": {
           "fa": "رابط و شاسی باید هم‌خوان باشند",
           "en": "Match interface and chassis",
-          "tr": "Arayüz ve kasayı eşleştirin"
+          "tr": "Arayüz ve kasayı eşleştirin",
+          "ru": "Согласуйте интерфейс и корпус",
+          "az": "İnterfeys və şassini uyğunlaşdırın",
+          "fr": "Associer interface et châssis",
+          "ar": "طابق الواجهة والهيكل"
         },
         "body": {
           "fa": "SAS، SATA و NVMe مسیر اتصال یکسانی ندارند. SFF و LFF، نوع کدی، بک‌پلین، کابل و کنترلر را کنترل کنید. حتی اگر دیسک در جایگاه جا شود، ممکن است مسیر الکتریکی یا firmware پشتیبانی نشود.",
           "en": "SAS, SATA and NVMe use different connection paths. Verify SFF/LFF, carrier, backplane, cables and controller. Physical fit alone does not establish electrical or firmware support.",
-          "tr": "SAS, SATA ve NVMe farklı bağlantı yolları kullanır. SFF/LFF, taşıyıcı, backplane, kablo ve denetleyiciyi doğrulayın. Fiziksel olarak sığması elektriksel veya firmware desteğini garanti etmez."
+          "tr": "SAS, SATA ve NVMe farklı bağlantı yolları kullanır. SFF/LFF, taşıyıcı, backplane, kablo ve denetleyiciyi doğrulayın. Fiziksel olarak sığması elektriksel veya firmware desteğini garanti etmez.",
+          "ru": "SAS, SATA и NVMe используют разные способы подключения. Проверьте SFF/LFF, салазки, объединительную плату, кабели и контроллер. Одно физическое соответствие не доказывает поддержку со стороны электрической части или прошивки.",
+          "az": "SAS, SATA və NVMe fərqli qoşulma yollarından istifadə edir. SFF/LFF, disk çərçivəsi, arxa bağlantı lövhəsi, kabellər və kontrolleri yoxlayın. Fiziki uyğunluq təkbaşına elektrik və ya mikroproqram dəstəyini təsdiqləmir.",
+          "fr": "SAS, SATA et NVMe utilisent des voies de connexion différentes. Vérifiez SFF/LFF, le berceau, le fond de panier, les câbles et le contrôleur. L’ajustement physique seul ne prouve pas la compatibilité électrique ou du micrologiciel.",
+          "ar": "تستخدم SAS وSATA وNVMe مسارات اتصال مختلفة. تحقق من SFF/LFF والحامل واللوحة الخلفية والكابلات والمتحكم. ولا يثبت التوافق المادي وحده الدعم الكهربائي أو دعم البرنامج الثابت."
         }
       },
       {
         "title": {
           "fa": "سلامت دیسک و حفاظت از داده",
           "en": "Drive health and data protection",
-          "tr": "Disk sağlığı ve veri koruması"
+          "tr": "Disk sağlığı ve veri koruması",
+          "ru": "Состояние дисков и защита данных",
+          "az": "Disk sağlamlığı və məlumatların qorunması",
+          "fr": "Santé des disques et protection des données",
+          "ar": "سلامة الأقراص وحماية البيانات"
         },
         "body": {
           "fa": "برای دیسک کارکرده، گزارش سلامت، خطاهای ثبت‌شده و ساعات کار یا مقدار نوشتن را بخواهید. ظرفیت آرایهٔ RAID با جمع ظرفیت خام دیسک‌ها برابر نیست. RAID جای بکاپ مستقل و آزمون بازیابی را نمی‌گیرد.",
           "en": "For used drives, request health, error history and power-on hours or total writes. RAID usable capacity differs from the sum of raw drive capacity. RAID does not replace independent backups and restore testing.",
-          "tr": "Kullanılmış disklerde sağlık, hata geçmişi ve çalışma saati veya yazılan veri miktarını isteyin. RAID kullanılabilir kapasitesi ham kapasite toplamından farklıdır. RAID bağımsız yedek ve geri yükleme testinin yerini tutmaz."
+          "tr": "Kullanılmış disklerde sağlık, hata geçmişi ve çalışma saati veya yazılan veri miktarını isteyin. RAID kullanılabilir kapasitesi ham kapasite toplamından farklıdır. RAID bağımsız yedek ve geri yükleme testinin yerini tutmaz.",
+          "ru": "При покупке использованных дисков запросите данные о состоянии, истории ошибок и часах работы либо общем объёме записи. Полезная ёмкость RAID отличается от суммы исходных ёмкостей дисков. RAID не заменяет независимые резервные копии и проверку восстановления.",
+          "az": "İkinci əl disklər üçün sağlamlıq, xətaların tarixçəsi, işləmə saatları və ya ümumi yazma həcmini soruşun. RAID-in istifadəyə yararlı tutumu xam disk tutumlarının cəmindən fərqlənir. RAID müstəqil ehtiyat nüsxələrini və bərpa sınaqlarını əvəz etmir.",
+          "fr": "Pour des disques d’occasion, demandez l’état de santé, l’historique des erreurs, les heures de fonctionnement ou le volume total écrit. La capacité utile du RAID diffère de la somme des capacités brutes des disques. Le RAID ne remplace pas des sauvegardes indépendantes et des tests de restauration.",
+          "ar": "بالنسبة إلى الأقراص المستعملة، اطلب بيانات السلامة وتاريخ الأخطاء وساعات التشغيل أو إجمالي الكتابات. تختلف سعة RAID القابلة للاستخدام عن مجموع السعات الخام للأقراص. ولا يغني RAID عن النسخ الاحتياطية المستقلة واختبار الاستعادة."
         }
       }
     ]
@@ -740,57 +1216,101 @@
     "cooling": {
       "fa": "فن و خنک‌کننده",
       "en": "Fans and cooling",
-      "tr": "Fan ve soğutma"
+      "tr": "Fan ve soğutma",
+      "ru": "Вентиляторы и охлаждение",
+      "az": "Ventilyatorlar və soyutma",
+      "fr": "Ventilateurs et refroidissement",
+      "ar": "المراوح والتبريد"
     },
     "motherboard": {
       "fa": "مادربرد",
       "en": "Motherboards",
-      "tr": "Anakartlar"
+      "tr": "Anakartlar",
+      "ru": "Системные платы",
+      "az": "Ana platalar",
+      "fr": "Cartes mères",
+      "ar": "اللوحات الأم"
     },
     "caddy": {
       "fa": "کدی دیسک",
       "en": "Drive caddies",
-      "tr": "Disk kızakları"
+      "tr": "Disk kızakları",
+      "ru": "Салазки для накопителей",
+      "az": "Disk çərçivələri",
+      "fr": "Berceaux de disques",
+      "ar": "حوامل الأقراص"
     },
     "rail": {
       "fa": "ریل و نصب رک",
       "en": "Rack rails",
-      "tr": "Rack rayları"
+      "tr": "Rack rayları",
+      "ru": "Направляющие для стоек",
+      "az": "Rack relsləri",
+      "fr": "Rails de baie",
+      "ar": "قضبان حوامل الخوادم"
     },
     "riser": {
       "fa": "رایزر",
       "en": "Risers",
-      "tr": "Riser kartları"
+      "tr": "Riser kartları",
+      "ru": "Райзер-карты",
+      "az": "Riser kartları",
+      "fr": "Cartes d’extension riser",
+      "ar": "بطاقات توسيع الفتحات (riser)"
     },
     "battery": {
       "fa": "باتری و کش",
       "en": "Batteries and cache",
-      "tr": "Batarya ve önbellek"
+      "tr": "Batarya ve önbellek",
+      "ru": "Батареи и кэш",
+      "az": "Batareyalar və keş",
+      "fr": "Batteries et cache",
+      "ar": "البطاريات والذاكرة المؤقتة"
     },
     "sfp": {
       "fa": "ماژول و ترنسیور",
       "en": "Transceivers",
-      "tr": "Alıcı vericiler"
+      "tr": "Alıcı vericiler",
+      "ru": "Трансиверы",
+      "az": "Ötürücü-qəbuledicilər",
+      "fr": "Émetteurs-récepteurs",
+      "ar": "وحدات الإرسال والاستقبال"
     },
     "storage": {
       "fa": "استوریج",
       "en": "Storage systems",
-      "tr": "Depolama sistemleri"
+      "tr": "Depolama sistemleri",
+      "ru": "Системы хранения",
+      "az": "Saxlama sistemləri",
+      "fr": "Systèmes de stockage",
+      "ar": "أنظمة التخزين"
     },
     "licence": {
       "fa": "لایسنس",
       "en": "Licences",
-      "tr": "Lisanslar"
+      "tr": "Lisanslar",
+      "ru": "Лицензии",
+      "az": "Lisenziyalar",
+      "fr": "Licences logicielles",
+      "ar": "التراخيص"
     },
     "accessory": {
       "fa": "لوازم جانبی",
       "en": "Accessories",
-      "tr": "Aksesuarlar"
+      "tr": "Aksesuarlar",
+      "ru": "Аксессуары",
+      "az": "Aksesuarlar",
+      "fr": "Accessoires matériels",
+      "ar": "الملحقات"
     },
     "cable": {
       "fa": "کابل",
       "en": "Cables",
-      "tr": "Kablolar"
+      "tr": "Kablolar",
+      "ru": "Кабели",
+      "az": "Kabellər",
+      "fr": "Câbles",
+      "ar": "الكابلات"
     }
   }
 }

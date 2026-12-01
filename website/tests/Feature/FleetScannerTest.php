@@ -12,6 +12,7 @@ use App\Services\Cloud\CloudManager;
 use App\Services\Cloud\CloudProvider;
 use App\Services\Cloud\FleetScanner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -403,6 +404,130 @@ class FleetScannerTest extends TestCase
 
         // ۳۰ روز روی ۶ یورو در ماه ≈ ۶ یورو
         $this->assertSame(600, InfraAsset::first()->wastedEurCents());
+    }
+
+    private function costAsset(string $ref, array $overrides = []): InfraAsset
+    {
+        return InfraAsset::create(array_merge([
+            'provider' => 'salad', 'provider_ref' => $ref, 'name' => $ref,
+            'provider_status' => 'off', 'link_state' => InfraAsset::STATE_ORPHAN,
+            'cost_eur_cents' => 1000, 'cost_source' => 'plan', 'role' => 'unknown',
+            'first_seen_at' => now()->subDays(30), 'last_seen_at' => now()->startOfSecond(),
+            'unlinked_since' => now()->subDays(30),
+        ], $overrides));
+    }
+
+    private function costScan(array $overrides = []): void
+    {
+        Cache::forever(FleetScanner::LAST_SCAN_KEY, array_merge([
+            'at' => now()->startOfSecond()->toIso8601String(),
+            'checked' => ['salad', 'hetzner'], 'errors' => [],
+        ], $overrides));
+    }
+
+    public function test_fresh_reported_off_salad_capacity_is_separate_from_current_exposure(): void
+    {
+        $this->withDrivers([]);
+        $this->travelTo(now()->startOfSecond());
+        $this->costAsset('fixture-off-orphan');
+        $this->costAsset('fixture-off-closed', ['link_state' => InfraAsset::STATE_ZOMBIE, 'cost_eur_cents' => 2000]);
+        $this->costAsset('fixture-running', ['provider_status' => 'running', 'cost_eur_cents' => 3000]);
+        $this->costAsset('fixture-unknown', ['provider_status' => 'unknown', 'cost_eur_cents' => 4000]);
+        $this->costAsset('fixture-off-vps', ['provider' => 'hetzner', 'cost_eur_cents' => 5000]);
+        $this->costAsset('fixture-off-attached', ['link_state' => InfraAsset::STATE_ATTACHED, 'role' => 'customer', 'cost_eur_cents' => 6000, 'unlinked_since' => null]);
+        $this->costAsset('fixture-off-owned', ['role' => 'internal', 'cost_eur_cents' => 7000]);
+        $this->costAsset('fixture-off-unpriced', ['cost_eur_cents' => 0, 'cost_source' => 'unknown']);
+        $this->costAsset('fixture-ghost', ['provider_status' => 'deleted', 'link_state' => InfraAsset::STATE_GHOST, 'cost_eur_cents' => 9000, 'unlinked_since' => null]);
+        $this->costScan();
+
+        // Filtering the table must not hide the aggregate financial exposure.
+        $this->actingAs($this->admin())->get('/admin/fleet?provider=hetzner')->assertOk()
+            ->assertViewHas('summary', function (array $s) {
+                $this->assertSame(8, $s['live']);
+                $this->assertSame(28000, $s['monthly_cents']);
+                $this->assertSame(12000, $s['monthly_exposure_cents']);
+                $this->assertSame(15000, $s['leak_catalog_cents']);
+                $this->assertSame(12000, $s['leak_cents']);
+                $this->assertSame(5, $s['off_reported_count']);
+                $this->assertSame(16000, $s['off_reported_cents']);
+                $this->assertSame(3, $s['off_reported_leak_count']);
+                $this->assertSame(3000, $s['off_reported_leak_cents']);
+                $this->assertSame(7000, $s['owned_cents']);
+                $this->assertSame(0, $s['owned_exposure_cents']);
+                $this->assertSame(1, $s['unpriced']);
+                $this->assertSame(6, $s['todo'], 'Stopped definitions still need cleanup decisions');
+                $this->assertSame(15000, $s['wasted_cents'], 'Historical assumption must not be rewritten as actual usage');
+
+                return true;
+            })->assertViewHas('byProvider', function (array $providers) {
+                $by = collect($providers)->keyBy('provider');
+                $this->assertSame(23000, $by['salad']['cost']);
+                $this->assertSame(7000, $by['salad']['exposure']);
+                $this->assertSame(5, $by['salad']['off_reported']);
+                $this->assertSame(5000, $by['hetzner']['exposure'], 'An off VPS is not a usage-based GPU group');
+
+                return true;
+            });
+
+        Http::assertNothingSent();
+        $this->travelBack();
+    }
+
+    public function test_failed_partial_stale_or_mismatched_salad_observations_keep_the_conservative_estimate(): void
+    {
+        $this->withDrivers([]);
+        $now = now()->startOfSecond();
+        $this->travelTo($now);
+        $asset = $this->costAsset('fixture-off');
+        $this->actingAs($this->admin());
+
+        foreach ([
+            ['errors' => ['salad' => 'synthetic timeout']],
+            ['checked' => ['hetzner']],
+            ['at' => $now->copy()->subMinutes(181)->toIso8601String()],
+            ['at' => $now->copy()->addMinute()->toIso8601String()],
+            ['at' => $now->copy()->subSecond()->toIso8601String()],
+            ['at' => 'relative-or-malformed'],
+            ['errors' => null],
+        ] as $snapshot) {
+            $this->costScan($snapshot);
+            $this->get('/admin/fleet')->assertOk()
+                ->assertSee('خاموش در عکس نامعتبر یا کهنه')
+                ->assertViewHas('summary', function (array $s) {
+                    $this->assertSame(1000, $s['leak_cents']);
+                    $this->assertSame(0, $s['off_reported_count']);
+
+                    return true;
+                });
+        }
+
+        // A valid global scan cannot vouch for an older individual row.
+        $asset->update(['last_seen_at' => $now->copy()->subMinute()]);
+        $this->costScan();
+        $this->get('/admin/fleet')->assertOk()->assertViewHas('summary', fn (array $s) =>
+            $s['leak_cents'] === 1000 && $s['off_reported_count'] === 0);
+        Http::assertNothingSent();
+        $this->travelBack();
+    }
+
+    public function test_export_does_not_write_a_zero_actual_cost_for_an_off_salad_group(): void
+    {
+        $this->withDrivers([]);
+        $this->travelTo(now()->startOfSecond());
+        $this->costAsset('fixture-off');
+        $this->costScan();
+
+        $csv = $this->actingAs($this->admin())->get('/admin/fleet/export?provider=salad')->assertOk()->streamedContent();
+        $lines = preg_split('/\r?\n/', trim($csv));
+        $headers = str_getcsv($lines[0], ',', '"', '\\');
+        $values = str_getcsv($lines[1], ',', '"', '\\');
+        $this->assertSame(count($headers), count($values));
+        $row = array_combine($headers, $values);
+        $this->assertSame('10.00', $row['ظرفیت ماهانه کاتالوگ (یورو)']);
+        $this->assertSame('', $row['برآورد مواجههٔ ماهانه (یورو، نه رسید)']);
+        $this->assertStringContainsString('مصرف واقعی نیازمند استعلام', $row['وضعیت برآورد جاری']);
+        Http::assertNothingSent();
+        $this->travelBack();
     }
 
     // ═══════════════════ صفحه ═══════════════════

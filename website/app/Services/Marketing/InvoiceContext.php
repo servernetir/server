@@ -16,6 +16,11 @@ class InvoiceContext
             return [];
         }
         $cloud ??= $service->cloud_plan_id ? CloudPlan::find($service->cloud_plan_id) : null;
+        if (\App\Services\Cloud\RobotGpuSales::handles($service) || ($cloud && $cloud->isRobotGpu())) {
+            // No campaign or birthday subsidy on the reviewed high-value
+            // procurement or renewal without a separately approved policy.
+            return [];
+        }
         if (! $product && ! $cloud) {
             $product = Product::where('plan', $service->plan)->where('server_id', $service->server_id)->first();
         }

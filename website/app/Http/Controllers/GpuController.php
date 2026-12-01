@@ -144,6 +144,7 @@ class GpuController extends Controller
             'apps' => collect(SaladClient::APPS)->filter(fn ($app, $key) => collect($cards)->contains(fn ($card) => in_array($key, $card['apps'], true)))->all(),
             'isFa'      => $isFa,
             'cards'     => $cards,
+            'dedicatedCards' => app(\App\Services\Cloud\RobotGpuPresentation::class)->cards(),
             'maxUnits'  => self::MAX_UNITS,
             'fromHourly' => $fromHourlyRaw > 0 ? cloud_price($fromHourlyRaw) : null,
             /*

@@ -167,6 +167,16 @@ class CloudDeliveryWatch
             return null;
         }
 
+        if (RobotGpuSales::handles($service)) {
+            $op = app(RobotGpuOrders::class)->operation($service);
+            // Unlike VMs, an accepted bare-metal order may take days. An
+            // unexplained submission or a long wait still requires review.
+            if ($op && $op->state === 'pending' && filled($op->task_ref)
+                && $op->created_at?->gt(now()->subDays(3))) {
+                return null;
+            }
+        }
+
         /** @var CloudInstance|null $instance */
         $instance = $service->relationLoaded('cloudInstance')
             ? $service->cloudInstance

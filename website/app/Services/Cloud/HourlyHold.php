@@ -195,6 +195,12 @@ final class HourlyHold
     /** لحظهٔ حذفِ سرورِ تعلیق‌شده — برای نمایش به مشتری */
     public static function deletesAt(Service $service): ?Carbon
     {
+        if (GpuIdleRetention::protectsLegacyGrace($service)) {
+            $state = GpuIdleRetention::presentation($service, $service->cloudInstance);
+
+            return isset($state['deadline']) ? Carbon::createFromTimestampUTC($state['deadline']) : null;
+        }
+
         return $service->suspended_at instanceof Carbon
             ? $service->suspended_at->copy()->addHours(self::GRACE_HOURS)
             : null;

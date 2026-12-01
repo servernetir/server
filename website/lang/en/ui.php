@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'Unix timestamp',
+    'wt_cc_css_var' => 'CSS variable',
+    'wt_cc_aa_large' => 'AA (large text)',
+    'wt_password_entropy' => 'About :bits bits of entropy',
     'sr_contract' => 'A fresh catalog quote is unavailable. This amount uses your existing monthly contract and the applicable term discount, without a new setup fee.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'Renew and choose billing period',
@@ -548,7 +552,8 @@ return [
 
     'wt_jwt_invalid' => 'That is not a valid JWT token.',
     'wt_jwt_alg' => 'Algorithm', 'wt_jwt_issued' => 'Issued at', 'wt_jwt_expires' => 'Expires',
-    'wt_jwt_valid' => 'still valid', 'wt_jwt_expired' => 'expired', 'wt_jwt_noexp' => 'no expiry set',
+    'wt_jwt_valid' => 'not expired', 'wt_jwt_expired' => 'expired', 'wt_jwt_noexp' => 'no expiry set',
+    'wt_jwt_header' => 'Header', 'wt_jwt_payload' => 'Payload',
     'wt_jwt_subject' => 'Subject (sub)',
     'wt_li_lang' => 'Language', 'wt_li_fa' => 'Persian', 'wt_li_latin' => 'Latin',
     'wt_li_kind' => 'Unit', 'wt_li_sentences' => 'Sentences',
@@ -621,6 +626,8 @@ return [
     'wt_brg_shuffle' => 'Random blob',
     'wt_brg_none' => 'Reset',
     'wt_cp_mode' => 'Mode',
+    'wt_cp_example_heading' => 'Use the generated CSS on your website',
+    'wt_cp_example_description' => 'Replace the example clip-path declaration below with the output above. Give the element dimensions and a background or image. This tool generates CSS; it does not export a cropped image file.',
     'wt_cp_poly' => 'Polygon',
     'wt_cp_circle' => 'Circle',
     'wt_cp_ellipse' => 'Ellipse',

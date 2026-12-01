@@ -39,7 +39,7 @@ $row = fn (array $lbl, string $fa, string $en, string $tr) => [
     'label' => $lbl, 'fa' => $fa, 'en' => $en, 'tr' => $tr,
 ];
 
-return [
+$catalog = [
 
     'brands' => $brands,
 
@@ -416,3 +416,32 @@ return [
 
     ],
 ];
+
+// Localized fallback copy. Base data, product identity and prices are preserved.
+$localizations = require __DIR__.'/servers-localization.php';
+foreach ($catalog['models'] as $slug => &$model) {
+    foreach ($localizations['models'][$slug] ?? [] as $locale => $copy) {
+        $model[$locale] = $copy;
+    }
+    if (isset($localizations['analysis'][$slug])) {
+        // The shared detail view reads narrative sections from each locale bucket,
+        // just like the database catalog. Keep the original three text maps intact.
+        foreach (['fa', 'en', 'tr'] as $locale) {
+            foreach (['body', 'strengths', 'weaknesses'] as $field) {
+                $model[$locale][$field] = $model[$field][$locale];
+            }
+        }
+        foreach ($localizations['analysis'][$slug] as $locale => $analysis) {
+            $model[$locale] += $analysis;
+        }
+    }
+    foreach ($model['specs'] as &$spec) {
+        $spec['label'] += $localizations['labels'][$spec['label']['en']] ?? [];
+        if (isset($localizations['models'][$slug])) {
+            $spec += $localizations['values'][$spec['en']] ?? [];
+        }
+    }
+    unset($spec);
+}
+unset($model);
+return $catalog;

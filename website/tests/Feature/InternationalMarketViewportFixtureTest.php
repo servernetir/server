@@ -24,7 +24,7 @@ class InternationalMarketViewportFixtureTest extends TestCase
 
         $paths = [
             'home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly',
-            'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai',
+            'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai', 'crypto' => '/crypto-hosting',
         ];
         foreach (['ru', 'az'] as $locale) {
             foreach ($paths as $page => $suffix) {
@@ -47,14 +47,14 @@ class InternationalMarketViewportFixtureTest extends TestCase
         $this->assertDirectoryIsWritable($directory);
         Http::preventStrayRequests();
         config([
-            'international-market.enabled_locales' => 'ru,az',
-            'international-market.shared_home_locales' => ['ru', 'az'],
+            'international-market.enabled_locales' => 'ru,az,fr,ar',
+            'international-market.shared_home_locales' => ['ru', 'az', 'fr', 'ar'],
             'studio.enabled' => true,
             'studio.client_secret' => str_repeat('s', 48),
             'studio.redirect_uri' => 'https://studio.servernet.test/auth/callback',
         ]);
 
-        foreach (['ru', 'az'] as $locale) {
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
             $html = $this->get('http://localhost/'.$locale)->assertOk()->assertViewIs('pages.home')->getContent();
             $this->assertSame(strlen($html), file_put_contents($directory.'/'.$locale.'.html', $html));
         }

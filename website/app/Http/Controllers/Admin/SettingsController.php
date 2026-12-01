@@ -190,6 +190,13 @@ class SettingsController extends Controller
             'hetzner_robot_user'   => ['nullable', 'string', 'max:120'],
             'hetzner_robot_pass'   => ['nullable', 'string', 'max:200'],
             'hetzner_robot_forget' => ['nullable', 'boolean'],
+            'robot_gpu_config_present' => ['nullable', 'boolean'],
+            'robot_gpu_sales_enabled' => ['nullable', 'boolean'],
+            'robot_gpu_allowed_countries' => ['nullable', 'string', 'max:240', 'regex:/^[A-Za-z]{2}(?:\s*,\s*[A-Za-z]{2})*$/'],
+            'robot_gpu_eligibility_approval' => ['nullable', 'string', 'max:200'],
+            'robot_gpu_profile_ids' => ['nullable', 'string', 'max:12000', 'regex:/^[0-9]+(?:\s*,\s*[0-9]+)*$/'],
+            'robot_gpu_review_confirmed' => ['nullable', 'boolean'],
+            'robot_gpu_expiry_mode' => ['nullable', 'in:terminate'],
             'salad_api_key'      => ['nullable', 'string', 'max:300'],
             'salad_gateway_secret' => ['nullable', 'string', 'max:200'],
             'salad_forget'       => ['nullable', 'boolean'],
@@ -510,6 +517,13 @@ class SettingsController extends Controller
                 // Robot دو تکه است: کاربر و رمزِ webservice — هر دو لازم‌اند.
                 'hetzner_robot' => $ready && filled(Setting::getSecret('hetzner_robot_user'))
                     && filled(Setting::getSecret('hetzner_robot_pass')),
+                'robot_gpu' => [
+                    'enabled' => $ready && Setting::get('robot_gpu_sales_enabled') === '1',
+                    'countries' => $ready ? Setting::get('robot_gpu_allowed_countries', '') : '',
+                    'approval' => $ready ? Setting::get('robot_gpu_eligibility_approval', '') : '',
+                    'profiles' => $ready ? implode(',', array_keys(app(\App\Services\Cloud\RobotGpuSales::class)->reviewedProfiles())) : '',
+                    'expiry' => $ready ? Setting::get('robot_gpu_expiry_mode', '') : '',
+                ],
                 // ⚠️ «تنظیم‌شده» یعنی کلید **و** نامِ سازمان — هر مسیرِ آن API
                 // نامِ سازمان را در خودش دارد، پس کلیدِ تنها هیچ کاری نمی‌کند.
                 'salad' => $ready && filled(Setting::getSecret('salad_api_key'))
@@ -885,6 +899,26 @@ class SettingsController extends Controller
                     Setting::putSecret($k, trim((string) $data[$k]));
                 }
             }
+        }
+
+        // A different Robot account requires a fresh owner eligibility review.
+        $robotCredentialsChanged = $request->boolean('hetzner_robot_forget')
+            || filled($data['hetzner_robot_user'] ?? null) || filled($data['hetzner_robot_pass'] ?? null);
+        if ($request->boolean('robot_gpu_config_present')) {
+            Setting::put('robot_gpu_allowed_countries', strtoupper(trim((string) ($data['robot_gpu_allowed_countries'] ?? ''))));
+            Setting::put('robot_gpu_eligibility_approval', trim((string) ($data['robot_gpu_eligibility_approval'] ?? '')));
+            Setting::put('robot_gpu_expiry_mode', (string) ($data['robot_gpu_expiry_mode'] ?? ''));
+            app(\App\Services\Cloud\RobotGpuSales::class)->saveReviewedProfiles(
+                array_map('trim', explode(',', (string) ($data['robot_gpu_profile_ids'] ?? ''))),
+                ! $robotCredentialsChanged && filled($data['robot_gpu_eligibility_approval'] ?? null)
+                    && $request->boolean('robot_gpu_review_confirmed')
+            );
+            Setting::put('robot_gpu_sales_enabled', ! $robotCredentialsChanged && $request->boolean('robot_gpu_sales_enabled')
+                && filled($data['robot_gpu_allowed_countries'] ?? null)
+                && filled($data['robot_gpu_eligibility_approval'] ?? null)
+                && ($data['robot_gpu_expiry_mode'] ?? '') === 'terminate' ? '1' : '0');
+        } elseif ($robotCredentialsChanged) {
+            Setting::put('robot_gpu_sales_enabled', '0');
         }
 
         // Proxmox: فقط `token_secret` سرّی است. «فراموش کن» فقط توکن را پاک

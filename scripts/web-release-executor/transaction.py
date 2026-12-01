@@ -17,6 +17,11 @@ import re
 import secrets
 import stat
 
+from seo_discovery_release_scope import SEO_DISCOVERY_RELEASE, expected_rows as seo_discovery_rows
+from crypto_hosting_core_scope import CRYPTO_HOSTING_CORE_RELEASE, expected_rows as crypto_hosting_core_rows
+from dedicated_gpu_public_prices_scope import GPU_PUBLIC_PRICES_RELEASE, expected_rows as gpu_public_prices_rows
+from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_storage_faq_rows
+
 
 class ReleaseError(RuntimeError):
     """A bounded status for the release operator, not raw filesystem output."""
@@ -33,6 +38,26 @@ HASH = re.compile(r'[a-f0-9]{64}\Z')
 SEGMENT = re.compile(r'[A-Za-z0-9._-]{1,120}\Z')
 SHARED = ('.servernet-web-release.lock', 'servernet-release.lock', '.codex-web-deploy.lock',
           'servernet_app/storage/framework/servernet-release.lock')
+# These exact rows are already pinned in the two reviewed Browser Push
+# manifests. They need narrower treatment than widening a path prefix or
+# extension for every release. The caller supplies the trusted profile ID.
+_EXACT_BROWSER_PUSH_ROWS = {
+    ('browser-push-source-a-20261129', 'public_html/assets/img/servernet-push-192.png'):
+        ('add', None,
+         '90d7d99e85ff17b53d9b1e626277f370c71d23998995e81a73c7e435dbf01d05'),
+    ('browser-push-source-a-20261129', 'public_html/assets/img/servernet-push-512.png'):
+        ('add', None,
+         '12dbe6c50d53159f8050df8ffb18c4fa3e0f070a97c3ba4d84289134779ff8cd'),
+    ('browser-push-source-a-20261129', 'public_html/console.webmanifest'):
+        ('add', None,
+         'c6068f84afd0fb978d29f16102fb5473adb330dd1cdcf8ea569cd36155984914'),
+    ('browser-push-source-a-20261129', 'public_html/servernet-push-sw.js'):
+        ('add', None,
+         'f853f9418043f4e6c1a48e11ea631125228daabe77c55b9693ee2b86c863f3b7'),
+    ('browser-push-source-b-20261129', 'servernet_app/bootstrap/providers.php'):
+        ('replace', 'fd000fa37fba0d3a51c31cd5907ee921835ff344a99957a58fefb485fd22651b',
+         '1012e352b32a39cfd73fb16c465de84c97239466ad211f353f1a130c0ace7550'),
+}
 
 
 def _digest(data):
@@ -153,12 +178,26 @@ def shared_locks(home: Path):
         yield
 
 
-def _scope(rows):
+def validate_transaction_scope(rows, *, release=None):
+    """Validate the same exact transaction scope at prepare, install and rollback."""
     if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
         raise ReleaseError('invalid_transaction_scope')
+    if release is not None and not isinstance(release, str):
+        raise ReleaseError('invalid_transaction_scope')
+    seo_exact = release == SEO_DISCOVERY_RELEASE
+    if seo_exact and rows != seo_discovery_rows():
+        raise ReleaseError('invalid_seo_discovery_transaction_scope')
+    if release == GPU_PUBLIC_PRICES_RELEASE and rows != gpu_public_prices_rows():
+        raise ReleaseError('invalid_gpu_public_prices_transaction_scope')
+    if release == GPU_STORAGE_FAQ_RELEASE and rows != gpu_storage_faq_rows():
+        raise ReleaseError('invalid_gpu_storage_faq_transaction_scope')
+    if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():
+        raise ReleaseError('invalid_crypto_hosting_core_transaction_scope')
     scope = []
     seen = set()
     for row in rows:
+        if not isinstance(row, dict):
+            raise ReleaseError('invalid_transaction_scope')
         try:
             destination, before, after = (row[key] for key in ('destination', 'before', 'after'))
         except (KeyError, TypeError) as exc:
@@ -168,7 +207,17 @@ def _scope(rows):
                     'servernet_app/lang/', 'servernet_app/resources/views/', 'servernet_app/routes/'))
                   and (destination.endswith('.php') or (parts[1] == 'lang' and destination.endswith('.json'))))
         is_asset = destination.startswith('public_html/assets/') and destination.endswith(('.css', '.js'))
-        if (not (is_app or is_asset) or any(p.startswith('.') for p in parts)
+        # Only the complete eight-row, independently enrolled release admits
+        # these three exact replacements; no generic prefix or extension.
+        is_seo_exception = seo_exact and destination in (
+            'servernet_app/resources/content/tools-seo.php',
+            'servernet_app/public/robots.txt',
+            'public_html/robots.txt',
+        )
+        exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
+        is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
+        if (not (is_app or is_asset or is_seo_exception or is_browser_push_exception)
+                or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
                 or not isinstance(after, str) or not HASH.fullmatch(after) or before == after):
@@ -377,9 +426,10 @@ def _restore(home_fd, state_fd, rows, journal):
     return {'status': 'rolled_back_pending_activation_and_http', 'files': len(rows)}
 
 
-def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], *, on_installed=None):
+def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], *,
+            release=None, on_installed=None):
     """Install only attributable writes; restore them under the caller's lock on failure."""
-    scope = _scope(rows)
+    scope = validate_transaction_scope(rows, release=release)
     if (len(candidates) != len(scope) or any(not isinstance(data, bytes) or len(data) > LIMIT
             or _digest(data) != row['after'] for row, data in zip(scope, candidates))):
         raise ReleaseError('release_candidate_bytes_mismatch')
@@ -438,9 +488,9 @@ def install(home: Path, state: Path, rows: list[dict], candidates: list[bytes], 
         raise ReleaseError('release_filesystem_unavailable') from exc
 
 
-def rollback(home: Path, state: Path, rows: list[dict]):
+def rollback(home: Path, state: Path, rows: list[dict], *, release=None):
     """Explicit recovery or rollback; never replay installation or overwrite drift."""
-    scope = _scope(rows)
+    scope = validate_transaction_scope(rows, release=release)
     try:
         with _root(home) as home_fd, _state(home, state) as state_fd:
             raw, journal_stat = _observe(state_fd, JOURNAL, JOURNAL_LIMIT)

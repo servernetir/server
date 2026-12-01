@@ -524,6 +524,13 @@ Schedule::command('cloud:sync --provider=salad')
     ->hourlyAt(15)
     ->withoutOverlapping(15);
 
+// The physical GPU catalog has its own read-only scoped refresh; a partial
+// response never retires or reprices unrelated Robot/Auction products.
+Schedule::command('cloud:sync-dedicated-gpu')
+    ->hourlyAt(35)
+    ->runInBackground()
+    ->withoutOverlapping(20);
+
 // نرخِ سرویس‌های ساعتی باید خودکار با قیمتِ تازهٔ کاتالوگ بالا بیاید؛ وگرنه
 // فاصلهٔ بینِ تغییرِ بهای زیرساخت و اجرای دستیِ مدیر، ضررِ نقدیِ ساعتی است.
 // دقیقه‌های ۰۵/۲۰/۳۵/۵۰ عمداً پنج دقیقه بعد از سینک‌های :۰۰/:۱۵/:۳۰/:۴۵ است:
@@ -823,3 +830,8 @@ Schedule::command('cloud:watch-arvan-monitoring')
 
 // Sends only drafts explicitly queued by an administrator; no campaign is created automatically.
 Schedule::command('email-marketing:send --limit=25')->everyMinute()->withoutOverlapping(10);
+
+// Opt-in ticket reply outbox; uses the existing scheduler and no second cron.
+Schedule::command('browser-push:work --limit=10')
+    ->everyMinute()->withoutOverlapping(5)->runInBackground()
+    ->when(fn () => \App\Services\Notify\BrowserPush\BrowserPushConfig::configured());

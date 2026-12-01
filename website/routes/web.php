@@ -49,6 +49,7 @@ $site = function (): void {
     require __DIR__.'/identity-site.php';
     require __DIR__.'/email-marketing-public.php';
     Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::view('/crypto-hosting', 'pages.crypto-hosting')->name('crypto-hosting');
     Route::get('/studio/download', \App\Http\Controllers\Ai\StudioDownloadsController::class)->name('studio.download');
     // [ai-storefront:start]
     Route::get('/ai', [\App\Http\Controllers\AiStorefrontController::class, 'home'])->name('ai.home');
@@ -430,6 +431,7 @@ $site = function (): void {
         require __DIR__.'/domain-management.php';
         require __DIR__.'/madar-account.php';
         require __DIR__.'/email-marketing-account.php';
+        require __DIR__.'/browser-push-account.php';
         Route::get('/', [Account\AccountController::class, 'home'])->name('home');
         Route::get('/offers', [Account\OfferController::class, 'index'])->name('offers');
         Route::post('/offers/preferences', [Account\OfferController::class, 'preferences'])->name('offers.preferences')->middleware('throttle:10,1');
@@ -777,6 +779,7 @@ $site = function (): void {
         Route::get('/tickets/new', [Account\TicketController::class, 'create'])->name('ticket.new');
         Route::post('/tickets', [Account\TicketController::class, 'store'])->name('ticket.store')->middleware('throttle:forms');
         Route::get('/tickets/{ticket}', [Account\TicketController::class, 'show'])->name('ticket');
+        Route::get('/tickets/{ticket}/updates', [Account\TicketController::class, 'updates'])->name('ticket.updates')->middleware('throttle:30,1');
         Route::post('/tickets/{ticket}/reply', [Account\TicketController::class, 'reply'])->name('ticket.reply')->middleware('throttle:forms');
         Route::post('/tickets/{ticket}/close', [Account\TicketController::class, 'close'])->name('ticket.close');
         Route::get('/tickets/{ticket}/att/{attachment}', [Account\TicketController::class, 'attachment'])->name('ticket.attachment');

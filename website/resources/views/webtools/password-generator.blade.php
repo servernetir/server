@@ -25,6 +25,7 @@
   const L={u:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',l:'abcdefghijklmnopqrstuvwxyz',d:'0123456789',s:'!@#$%^&*()-_=+[]{};:,.?'};
   const AMB=/[Il1O0]/g;
   const labels=@json($pgLabels);
+  const entropy=@json(__('ui.wt_password_entropy'));
   function gen(){
     let pool='';
     if(document.getElementById('p-up').checked) pool+=L.u;
@@ -41,7 +42,7 @@
     const lvl=bits<50?0:bits<80?1:bits<120?2:3;
     bar.style.width=Math.min(100,bits/1.6)+'%';
     bar.className='lv'+lvl;
-    lbl.textContent=labels[lvl]+' · '+bits+' bit';
+    lbl.textContent=labels[lvl]+' · '+entropy.replace(':bits', String(bits));
   }
   len.oninput=()=>{n.textContent=len.value;gen();};
   document.querySelectorAll('.wt-fields input').forEach(el=>el.onchange=gen);

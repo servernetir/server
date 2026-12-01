@@ -84,7 +84,7 @@ class BankReceiptReviewer
                 $legacy = Payment::where('external_ref', $receipt->reference)->lockForUpdate()->first();
                 if ($repair) {
                     // No mass replay, no already-paid invoice, no uncertain same-invoice money.
-                    $this->assertValid($invoice->isPayable() && $payment === null && $legacy !== null
+                    $this->assertValid($invoice->isPayable(settling: true) && $payment === null && $legacy !== null
                         && $legacy->isPaid() && (int) $legacy->invoice_id !== (int) $invoice->id,
                         'این رسید شرایط ترمیمِ برخورد شناسه را ندارد؛ تطبیق دستی لازم است.');
                 }
@@ -104,7 +104,7 @@ class BankReceiptReviewer
                     $this->assertValid($invoice->status === 'paid' && $invoice->due() === 0,
                         'پرداخت موفق است اما فاکتور تسویه نیست؛ تطبیق دستی لازم است.');
                 } else {
-                    $this->assertValid($invoice->isPayable(),
+                    $this->assertValid($invoice->isPayable(settling: true),
                         'فاکتور این رسید دیگر قابل پرداخت نیست؛ رسید دست‌نخورده ماند.');
                     $this->assertValid($invoice->due() === (int) $receipt->amount,
                         'مانده فاکتور با مبلغ رسید برابر نیست؛ مبلغ را پیش از تأیید تطبیق دهید.');

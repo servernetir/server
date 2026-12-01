@@ -1,10 +1,11 @@
 <?php
 
 return [
-    'heading' => 'ServerNet süni intellektindən istifadə yolları',
+    'heading' => 'ServerNet AI-dan istifadə üsulları',
     'name' => 'ServerNet AI Studio',
-    'description' => 'Studio-da süni intellekt modelləri ilə söhbət edin, şəkil, video və audio yaradın. ServerNet və ya Google hesabı ilə daxil olun; istifadə haqqı ServerNet balansınızdan tutulur.',
-    'download' => 'Windows üçün endirin',
+    'description' => 'Studio-da süni intellekt modelləri ilə söhbət edin, şəkil, video və ya audio yaradın. ServerNet və ya Google ilə daxil olun və istifadə haqqını ServerNet pul kisənizdən ödəyin.',
+    'open' => 'Studio-nu açın',
+    'download' => 'Windows üçün yükləyin',
     'api_name' => 'ServerNet AI Gateway',
-    'api_description' => 'Süni intellekt modellərini API vasitəsilə saytınıza, tətbiqinizə və ya iş axınınıza qoşun.',
+    'api_description' => 'API vasitəsilə süni intellekt modellərini veb-saytınıza, tətbiqinizə və ya iş axınınıza qoşun.',
 ];

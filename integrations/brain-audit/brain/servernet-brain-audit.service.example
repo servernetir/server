@@ -1,0 +1,22 @@
+[Unit]
+Description=Fetch minimized ServerNet Infrastructure audit summaries
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Example only: configure the actual service account, endpoint and paths privately.
+User=brain-example
+Group=brain-example
+UMask=0077
+LoadCredential=audit_token:/etc/servernet-brain-audit/token
+EnvironmentFile=/etc/servernet-brain-audit/worker.env
+ExecStart=/usr/bin/python3 /usr/local/libexec/servernet-brain-audit/journal_client.py --credential %d/audit_token --journal-root "/var/lib/brain-example/Operations Journal" --endpoint ${AUDIT_ENDPOINT} --first-date ${AUDIT_FIRST_DATE}
+ProtectSystem=strict
+ReadWritePaths="/var/lib/brain-example/Operations Journal"
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+TimeoutStartSec=75

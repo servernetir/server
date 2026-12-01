@@ -1,0 +1,82 @@
+name: Dedicated GPU checkout and Robot contract
+on:
+  push:
+    branches:
+      - feature/hetzner-dedicated-gpu-20261130
+      - develop
+    paths:
+      - 'website/app/Services/Cloud/RobotGpu*.php'
+      - 'website/config/robot_gpu_launch.php'
+      - 'website/app/Services/Cloud/HetznerRobotClient.php'
+      - 'website/app/Services/Cloud/CloudCatalogSync.php'
+      - 'website/app/Services/Cloud/CloudProvisioner.php'
+      - 'website/app/Services/Billing/RobotGpuExpiry.php'
+      - 'website/app/Services/Payment/PaymentService.php'
+      - 'website/app/Http/Controllers/Account/CloudStoreController.php'
+      - 'website/app/Http/Controllers/Admin/CloudController.php'
+      - 'website/app/Console/Commands/RunServiceLifecycle.php'
+      - 'website/lang/*/dedicated_gpu.php'
+      - 'website/resources/views/partials/dedicated-gpu.blade.php'
+      - 'website/resources/views/account/cloud-store.blade.php'
+      - 'website/resources/views/admin/cloud.blade.php'
+      - 'website/routes/console.php'
+      - 'website/tests/Feature/RobotDedicatedGpuTest.php'
+      - '.github/workflows/robot-dedicated-gpu.yml'
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Services/Cloud/RobotGpu*.php'
+      - 'website/config/robot_gpu_launch.php'
+      - 'website/app/Services/Cloud/HetznerRobotClient.php'
+      - 'website/app/Services/Billing/RobotGpuExpiry.php'
+      - 'website/app/Services/Cloud/CloudProvisioner.php'
+      - 'website/app/Http/Controllers/Account/CloudStoreController.php'
+      - 'website/app/Http/Controllers/Admin/CloudController.php'
+      - 'website/resources/views/partials/dedicated-gpu.blade.php'
+      - 'website/resources/views/admin/cloud.blade.php'
+      - 'website/lang/*/dedicated_gpu.php'
+      - 'website/tests/Feature/RobotDedicatedGpuTest.php'
+      - '.github/workflows/robot-dedicated-gpu.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dedicated-gpu-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies without credentials
+        working-directory: website
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Lint and compile local PHP
+        working-directory: website
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          set -euo pipefail
+          find app lang -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/dedicated-gpu-lint.log
+          php -l routes/console.php
+          php -l config/robot_gpu_launch.php
+          php artisan view:cache
+      - name: Fake Robot and existing billing/checkout paths only
+        working-directory: website
+        run: |
+          vendor/bin/phpunit tests/Feature/RobotDedicatedGpuTest.php tests/Feature/GpuImageCatalogueBatchTest.php tests/Feature/CloudHetznerRobotTest.php tests/Feature/ServiceRenewalCoverageTest.php tests/Feature/CloudPlanTableTest.php tests/Feature/GpuPageTest.php

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Connectez votre domaine',
+    'lead' => 'Encore une étape avant la mise en ligne',
+    'location' => 'Localisation de l\'hébergement',
+    'nameservers' => 'Serveurs de noms de ce service',
+    'copy' => 'Copier',
+    'copied' => 'Copié',
+    'copy_failed' => 'Sélectionnez et copiez le texte',
+    'checking' => 'Vérification du DNS…',
+    'connected' => 'Le domaine pointe vers votre hébergement',
+    'needs_setup' => 'Configuration des serveurs de noms nécessaire',
+    'propagating' => 'Propagation ou alignement DNS en attente',
+    'unknown' => 'Vérification temporairement indisponible',
+    'unconfigured' => 'Les informations de connexion doivent être vérifiées',
+    'refresh' => 'Revérifier',
+    'checked' => 'Dernière vérification',
+    'observed' => 'Serveurs de noms observés',
+    'intro' => 'Ces serveurs de noms appartiennent au serveur d\'hébergement qui vous a été attribué. Renseignez les deux auprès de votre bureau d\'enregistrement.',
+    'guide' => 'Guide de connexion et de mise en place du site',
+    'step1' => 'Ouvrez la section Name Servers auprès de votre bureau d\'enregistrement. Pour un domaine ir, connectez-vous à nic.ir et sélectionnez-le dans vos domaines.',
+    'step2' => 'Remplacez les serveurs de noms actuels par les valeurs ci-dessus et enregistrez. Si le domaine dispose déjà d\'un site ou d\'une messagerie active, migrez ses enregistrements DNS avant de changer les serveurs de noms.',
+    'step3' => 'Après propagation, sélectionnez « Revérifier ». Les résultats sont mis en cache jusqu\'à 2 minutes ; la propagation DNS peut prendre jusqu\'à 48 heures.',
+    'start_whm' => 'Ouvrez le gestionnaire de fichiers et téléversez votre site dans public_html. Pour WordPress, utilisez l\'installateur de cPanel s\'il est disponible.',
+    'start_other' => 'Ouvrez votre panneau de contrôle et utilisez son gestionnaire de fichiers et son guide de configuration ; le dossier du site dépend du panneau.',
+    'note' => 'Cette vérification concerne le DNS pointant vers l\'IP de l\'hébergement. L\'état du site, de SSL et de la messagerie est distinct. Si vous utilisez Cloudflare ou un DNS personnalisé, contactez l\'assistance avant de changer les serveurs de noms.',
+];

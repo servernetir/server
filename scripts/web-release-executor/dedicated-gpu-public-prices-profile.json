@@ -1,0 +1,115 @@
+{
+  "release": "dedicated-gpu-public-prices-20261130",
+  "repository": "servernetir/server",
+  "manifest_commit": "525e15412c0b26abdbecc89a42170fa6d333e4f7",
+  "git_source_commit": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3",
+  "manifest_sha256": "36fb28e6e56b54b435619e69628c53de1ec1a82fff96755eff0287e682c867e5",
+  "overlay_sha256": "70d9cfca1204a78cbedba73a0f0c60deb58bb4af43777d37ac570d116ee3f277",
+  "git_blobs": [
+    {
+      "source": "website/config/robot_gpu_launch.php",
+      "destination": "servernet_app/config/robot_gpu_launch.php",
+      "sha256": "12379dc8da2fb749c555b4e09c3237b30ba9ecb462c08dac1f89cacb4cd967e3"
+    },
+    {
+      "source": "website/app/Services/Cloud/RobotGpuCatalog.php",
+      "destination": "servernet_app/app/Services/Cloud/RobotGpuCatalog.php",
+      "sha256": "3b2814b0b97ed52ce361b15f196d5eae76a4cf9e47b7127e6f229407b11bb07e"
+    },
+    {
+      "source": "website/app/Services/Cloud/RobotGpuSales.php",
+      "destination": "servernet_app/app/Services/Cloud/RobotGpuSales.php",
+      "sha256": "3925b538b0b37dab82f6fed2bb669d4de29b9d7f5a147953b03637a8baf44d1f"
+    },
+    {
+      "source": "website/app/Services/Cloud/RobotGpuPresentation.php",
+      "destination": "servernet_app/app/Services/Cloud/RobotGpuPresentation.php",
+      "sha256": "5dbe3027ae08dcfd9d6c7f1f150423e834aa77874014f0cdf53518c76a88ea9d"
+    },
+    {
+      "source": "website/lang/fa/dedicated_gpu.php",
+      "destination": "servernet_app/lang/fa/dedicated_gpu.php",
+      "sha256": "c3b8594db6459d10f5ad432d7e1fdaec4acf65741f19d2efdf7f78eef1b37231"
+    },
+    {
+      "source": "website/lang/en/dedicated_gpu.php",
+      "destination": "servernet_app/lang/en/dedicated_gpu.php",
+      "sha256": "a90e7f76f56d238618000021e40889a2ab9b56f2ea511521db3e9ed48b05e193"
+    },
+    {
+      "source": "website/lang/tr/dedicated_gpu.php",
+      "destination": "servernet_app/lang/tr/dedicated_gpu.php",
+      "sha256": "e9f79f401a8d0a2ec9796c600d5bdcea566242eafce507b44cbfc87913580a67"
+    },
+    {
+      "source": "website/lang/az/dedicated_gpu.php",
+      "destination": "servernet_app/lang/az/dedicated_gpu.php",
+      "sha256": "4f67ef84f681ebe2665bb7c015a62952fc90d4ecd6d43533580d6075f5db28ad"
+    },
+    {
+      "source": "website/lang/ru/dedicated_gpu.php",
+      "destination": "servernet_app/lang/ru/dedicated_gpu.php",
+      "sha256": "0cc0a10c34a72999413f58774458b4ac214bbf59d0e279a6eb8926ccc47c46b2"
+    },
+    {
+      "source": "website/lang/fr/dedicated_gpu.php",
+      "destination": "servernet_app/lang/fr/dedicated_gpu.php",
+      "sha256": "c314f8a40da12ebe204efb25959720f0c68f98dfcb0ef49c44942107f5c181d4"
+    },
+    {
+      "source": "website/lang/ar/dedicated_gpu.php",
+      "destination": "servernet_app/lang/ar/dedicated_gpu.php",
+      "sha256": "2eb5f2d2f795e2dc9b8fb2d94343d54dd6a7b8d4db08e82fbd9cb6378c234643"
+    },
+    {
+      "source": "website/resources/views/partials/dedicated-gpu.blade.php",
+      "destination": "servernet_app/resources/views/partials/dedicated-gpu.blade.php",
+      "sha256": "edd1172c7e1763581bc8f0abc26ff7a45c38f947a94e29bcec98fd6f69529bfc"
+    },
+    {
+      "source": "website/app/Models/CloudPlan.php",
+      "destination": "servernet_app/app/Models/CloudPlan.php",
+      "sha256": "0d3f54f83e6d1917008d9551fcad64b41fb02cb3c3726af7a88f377ec1545c79"
+    },
+    {
+      "source": "website/app/Services/Cloud/HetznerRobotClient.php",
+      "destination": "servernet_app/app/Services/Cloud/HetznerRobotClient.php",
+      "sha256": "5abaffa495e8ebe48cd8c562e7c8af41cd9f93b92b4599f1202dcd17b76417d9"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudPricingSnapshot.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudPricingSnapshot.php",
+      "sha256": "4f792cce2dc3923ece84c7cbaa5a6b9094c6d9ee918e193049e27172f60cc14e"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudCatalogSync.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudCatalogSync.php",
+      "sha256": "8427f978002da2c642e0dd63f303726f0c4643f33e79b77ab795037a54373af7"
+    },
+    {
+      "source": "website/app/Console/Commands/SyncRobotGpuCatalog.php",
+      "destination": "servernet_app/app/Console/Commands/SyncRobotGpuCatalog.php",
+      "sha256": "05408f6771ad259720e1e28031beb6ff05dcde1b036470d6884559418d1592c4"
+    },
+    {
+      "source": "website/app/Http/Controllers/GpuController.php",
+      "destination": "servernet_app/app/Http/Controllers/GpuController.php",
+      "sha256": "654477886d8019c14d1d51cadcfab6003dde491914838d407344ac3fcca16aa0"
+    },
+    {
+      "source": "website/config/pagecache.php",
+      "destination": "servernet_app/config/pagecache.php",
+      "sha256": "3624896ccd0cf1702c188633beed7308b293a747e66a9916950e1fa388f00408"
+    },
+    {
+      "source": "website/resources/views/pages/gpu.blade.php",
+      "destination": "servernet_app/resources/views/pages/gpu.blade.php",
+      "sha256": "da00600ebe4ae0c318f7e66e7de9d1c17abe834e796037ae4303bf16dbfb0857"
+    },
+    {
+      "source": "website/routes/console.php",
+      "destination": "servernet_app/routes/console.php",
+      "sha256": "390679845b38a994fb701d2ac44385ce29296c1d3c7eb1801ca7334bf5f4cf27"
+    }
+  ]
+}

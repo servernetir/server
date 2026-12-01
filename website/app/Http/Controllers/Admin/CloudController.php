@@ -122,7 +122,10 @@ class CloudController extends Controller
                         ->orWhere('in_stock', false)
                         ->orWhere('price_irt', '<=', 0)
                         ->orWhere('admin_disabled', true)
-                        ->orWhereIn('provider', CloudPlan::disabledProviders() ?: ['__none__']);
+                        ->orWhereIn('provider', CloudPlan::disabledProviders() ?: ['__none__'])
+                        ->orWhere(fn ($dedicated) => $dedicated->where('provider', 'hetzner-robot')
+                            ->whereIn('provider_ref', \App\Services\Cloud\RobotGpuCatalog::ids())
+                            ->whereNotIn('id', CloudPlan::query()->sellable()->select('id')));
                 }));
 
             // شمارشِ واقعی پیش از سقف — وگرنه مدیر ۴۰۰ ردیف می‌دید و نمی‌فهمید
@@ -200,6 +203,9 @@ class CloudController extends Controller
 
             $sellable = (bool) $r->is_active && (bool) $r->in_stock
                 && (int) $r->price_irt > 0 && ! (bool) $r->admin_disabled && ! $providerOff;
+            if ($r->isRobotGpu()) {
+                $sellable = $r->blockedReason() === null;
+            }
 
             $tokens = [];
 

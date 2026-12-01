@@ -8,15 +8,46 @@ import re
 from pathlib import Path
 
 from transaction import ReleaseError, read_relative
+from seo_discovery_release_scope import (
+    SEO_DISCOVERY_RELEASE, expected_profile as seo_discovery_profile,
+    expected_rows as seo_discovery_rows,
+)
+from seo_discovery_scope import SEO_DISCOVERY_OVERLAY_COUNTS
+from crypto_hosting_core_scope import (
+    CRYPTO_HOSTING_CORE_RELEASE, CRYPTO_HOSTING_CORE_OVERLAY_COUNTS,
+    expected_profile as crypto_hosting_core_profile, expected_rows as crypto_hosting_core_rows,
+)
+from dedicated_gpu_public_prices_scope import (
+    GPU_PUBLIC_PRICES_RELEASE, GPU_PUBLIC_PRICES_OVERLAY_COUNTS,
+    expected_profile as gpu_public_prices_profile, expected_rows as gpu_public_prices_rows,
+)
+from gpu_storage_faq_scope import (
+    GPU_STORAGE_FAQ_RELEASE, expected_profile as gpu_storage_faq_profile,
+    expected_rows as gpu_storage_faq_rows,
+)
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
 INTEGRATION_RELEASE = 'international-market-shared-site-20261128'
+LOCALIZATION_RU_AZ_RELEASE = 'localization-ru-az-stage-20261129'
+LOCALIZATION_FR_AR_RELEASE = 'localization-fr-ar-stage-20261129'
+BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
+BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
+BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
     INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
+    LOCALIZATION_RU_AZ_RELEASE: 'localization-ru-az-stage-profile.json',
+    LOCALIZATION_FR_AR_RELEASE: 'localization-fr-ar-stage-profile.json',
+    BROWSER_PUSH_SOURCE_A: 'browser-push-source-a-profile.json',
+    BROWSER_PUSH_SOURCE_B: 'browser-push-source-b-profile.json',
+    BRAIN_AUDIT_RELEASE: 'brain-audit-source-profile.json',
+    SEO_DISCOVERY_RELEASE: 'seo-discovery-source-profile.json',
+    GPU_PUBLIC_PRICES_RELEASE: 'dedicated-gpu-public-prices-profile.json',
+    GPU_STORAGE_FAQ_RELEASE: 'gpu-storage-faq-source-profile.json',
+    CRYPTO_HOSTING_CORE_RELEASE: 'crypto-hosting-core-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -36,6 +67,90 @@ INTEGRATION_PATHS = (
     ('routes/international-market.php', 'replace'),
     ('resources/views/pages/international-market.blade.php', 'replace'),
 )
+# The two exact, independently approved scopes are hard-coded. A manifest,
+# profile or capsule cannot choose extra dictionaries, locales or operations.
+LOCALIZATION_GROUPS = (
+    'auth_notice', 'cloud-order', 'cloud_store_guest', 'domain-discovery',
+    'gpu', 'home_discovery', 'home_slides', 'hosting-seo', 'n8n', 'pagination',
+    'server-menu', 'studio_carousel', 'studio_landing', 'vps-catalog',
+)
+LOCALIZATION_PATHS = {
+    LOCALIZATION_RU_AZ_RELEASE: tuple(
+        (f'lang/{locale}/{group}.php', 'add')
+        for locale in ('ru', 'az') for group in LOCALIZATION_GROUPS
+    ) + (
+        ('app/Support/InternationalMarket.php', 'replace'),
+        ('resources/views/partials/header.blade.php', 'overlay'),
+        ('resources/views/partials/public-market-header.blade.php', 'replace'),
+    ),
+    LOCALIZATION_FR_AR_RELEASE: tuple(
+        (f'lang/{locale}/{group}.php', 'add')
+        for locale in ('fr', 'ar') for group in LOCALIZATION_GROUPS
+    ),
+}
+# Browser push uses two fixed, independently signed source-only transactions.
+# This scope does not include Composer, the migration or runtime settings.
+BROWSER_PUSH_PATHS = {
+    BROWSER_PUSH_SOURCE_A: (
+        ('app/Console/Commands/ProcessBrowserPush.php', 'add'),
+        ('app/Http/Controllers/Account/BrowserPushController.php', 'add'),
+        ('app/Models/BrowserPushDelivery.php', 'add'),
+        ('app/Models/BrowserPushSubscription.php', 'add'),
+        ('app/Providers/BrowserPushServiceProvider.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushConfig.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushOutbox.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushSubscriptions.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushTransport.php', 'add'),
+        ('app/Services/Notify/BrowserPush/BrowserPushWorker.php', 'add'),
+        ('app/Services/Notify/BrowserPush/StandardWebPushTransport.php', 'add'),
+        ('app/Services/Notify/BrowserPush/WebPushEndpoint.php', 'add'),
+        ('config/browser-push.php', 'add'),
+        ('lang/ar/browser-push.php', 'add'),
+        ('lang/az/browser-push.php', 'add'),
+        ('lang/en/browser-push.php', 'add'),
+        ('lang/fa/browser-push.php', 'add'),
+        ('lang/fr/browser-push.php', 'add'),
+        ('lang/ru/browser-push.php', 'add'),
+        ('lang/tr/browser-push.php', 'add'),
+        ('public/assets/css/browser-push.css', 'add'),
+        ('public/assets/img/servernet-push-192.png', 'add'),
+        ('public/assets/img/servernet-push-512.png', 'add'),
+        ('public/assets/js/browser-push.js', 'add'),
+        ('public/assets/js/ticket-live.js', 'add'),
+        ('public/console.webmanifest', 'add'),
+        ('public/servernet-push-sw.js', 'add'),
+        ('resources/views/account/notifications.blade.php', 'add'),
+        ('resources/views/account/partials/browser-push.blade.php', 'add'),
+        ('resources/views/account/partials/ticket-messages.blade.php', 'add'),
+        ('routes/browser-push-account.php', 'add'),
+    ),
+    BROWSER_PUSH_SOURCE_B: (
+        ('bootstrap/providers.php', 'replace'),
+        ('app/Http/Controllers/Account/TicketController.php', 'replace'),
+        ('app/Http/Middleware/ConsoleHost.php', 'replace'),
+        ('app/Services/Ticket/TicketReplyService.php', 'replace'),
+        ('resources/views/account/partials/profile-heading.blade.php', 'replace'),
+        ('resources/views/account/ticket.blade.php', 'replace'),
+        ('resources/views/panel/layout.blade.php', 'overlay'),
+        ('routes/console.php', 'overlay'),
+        ('routes/web.php', 'overlay'),
+    ),
+}
+BROWSER_PUSH_OVERLAY_COUNTS = {
+    'website/resources/views/panel/layout.blade.php': 1,
+    'website/routes/console.php': 1,
+    'website/routes/web.php': 2,
+}
+BRAIN_AUDIT_PATHS = (
+    ("integrations/brain-audit/console/app/Http/Controllers/Mcp/BrainAuditController.php", "servernet_app/app/Http/Controllers/Mcp/BrainAuditController.php", "add"),
+    ("integrations/brain-audit/console/config/servernet_brain_audit.php", "servernet_app/config/servernet_brain_audit.php", "add"),
+    ("website/routes/mcp-admin.php", "servernet_app/routes/mcp-admin.php", "overlay"),
+)
+BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
+BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
+REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
+                                     GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -76,6 +191,20 @@ def profile(release=RELEASE):
     require(enrolled['release'] == release, 'profile_release_mismatch')
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
+    elif release in LOCALIZATION_PATHS:
+        validate_localization_profile(enrolled)
+    elif release in BROWSER_PUSH_PATHS:
+        validate_browser_push_profile(enrolled)
+    elif release == BRAIN_AUDIT_RELEASE:
+        validate_brain_audit_profile(enrolled)
+    elif release == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
+    elif release == GPU_PUBLIC_PRICES_RELEASE:
+        validate_gpu_public_prices_profile(enrolled)
+    elif release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
+    elif release == CRYPTO_HOSTING_CORE_RELEASE:
+        validate_crypto_hosting_core_profile(enrolled)
     return enrolled
 
 
@@ -106,9 +235,112 @@ def validate_integration_profile(enrolled):
                 'unexpected_integration_pin')
 
 
+def validate_localization_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] in LOCALIZATION_PATHS
+            and enrolled['repository'] == 'servernetir/server', 'invalid_localization_profile')
+    for key, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                      ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[key], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[key]), 'invalid_localization_pin')
+    paths = LOCALIZATION_PATHS[enrolled['release']]
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(paths), 'unexpected_localization_scope')
+    for pinned, (path, _) in zip(pins, paths, strict=True):
+        require(isinstance(pinned, dict) and set(pinned) == {'source', 'destination', 'sha256'}
+                and pinned['source'] == 'website/'+path
+                and pinned['destination'] == 'servernet_app/'+path
+                and isinstance(pinned['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pinned['sha256']),
+                'unexpected_localization_pin')
+
+
+def browser_push_destination(path):
+    if path.startswith('public/'):
+        return 'public_html/'+path.removeprefix('public/')
+    return 'servernet_app/'+path
+
+
+def validate_browser_push_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] in BROWSER_PUSH_PATHS
+            and enrolled['repository'] == 'servernetir/server', 'invalid_browser_push_profile')
+    for key, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                      ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[key], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[key]), 'invalid_browser_push_pin')
+    paths = BROWSER_PUSH_PATHS[enrolled['release']]
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(paths), 'unexpected_browser_push_scope')
+    for pinned, (path, _) in zip(pins, paths, strict=True):
+        require(isinstance(pinned, dict) and set(pinned) == {'source', 'destination', 'sha256'}
+                and pinned['source'] == 'website/'+path
+                and pinned['destination'] == browser_push_destination(path)
+                and isinstance(pinned['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pinned['sha256']),
+                'unexpected_browser_push_pin')
+
+
+def validate_brain_audit_profile(enrolled):
+    require(isinstance(enrolled, dict)
+            and set(enrolled) == {'release', 'repository', 'manifest_commit', 'git_source_commit',
+                                  'manifest_sha256', 'overlay_sha256', 'git_blobs'}
+            and enrolled['release'] == BRAIN_AUDIT_RELEASE
+            and enrolled['repository'] == 'servernetir/server', 'invalid_brain_audit_profile')
+    for name, size in (('manifest_commit', 40), ('git_source_commit', 40),
+                       ('manifest_sha256', 64), ('overlay_sha256', 64)):
+        require(isinstance(enrolled[name], str)
+                and re.fullmatch('[0-9a-f]{'+str(size)+'}', enrolled[name]), 'invalid_brain_audit_pin')
+    pins = enrolled['git_blobs']
+    require(isinstance(pins, list) and len(pins) == len(BRAIN_AUDIT_PATHS), 'unexpected_brain_audit_scope')
+    for pin, (source, destination, _) in zip(pins, BRAIN_AUDIT_PATHS, strict=True):
+        require(isinstance(pin, dict) and set(pin) == {'source', 'destination', 'sha256'}
+                and pin['source'] == source and pin['destination'] == destination
+                and isinstance(pin['sha256'], str) and re.fullmatch('[0-9a-f]{64}', pin['sha256']),
+                'unexpected_brain_audit_pin')
+
+
+def validate_seo_discovery_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == seo_discovery_profile(),
+            'unexpected_seo_discovery_profile')
+
+
+def validate_gpu_public_prices_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == gpu_public_prices_profile(),
+            'unexpected_gpu_public_prices_profile')
+
+
+def validate_gpu_storage_faq_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == gpu_storage_faq_profile(),
+            'unexpected_gpu_storage_faq_profile')
+
+
+def validate_crypto_hosting_core_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == crypto_hosting_core_profile(),
+            'unexpected_crypto_hosting_core_profile')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
+        require(rows == seo_discovery_rows(), 'unexpected_seo_discovery_scope')
+        return
+    if release == GPU_PUBLIC_PRICES_RELEASE:
+        validate_gpu_public_prices_profile(enrolled)
+        require(rows == gpu_public_prices_rows(), 'unexpected_gpu_public_prices_scope')
+        return
+    if release == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
+        require(rows == gpu_storage_faq_rows(), 'unexpected_gpu_storage_faq_scope')
+        return
+    if release == CRYPTO_HOSTING_CORE_RELEASE:
+        validate_crypto_hosting_core_profile(enrolled)
+        require(rows == crypto_hosting_core_rows(), 'unexpected_crypto_hosting_core_scope')
+        return
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
         require(len(rows) == len(INTEGRATION_PATHS), 'unexpected_integration_scope')
@@ -116,6 +348,32 @@ def validate_scope(rows, enrolled):
             require(isinstance(row, dict) and row.get('source') == 'website/'+path
                     and row.get('destination') == integration_destination(path)
                     and row.get('operation') == operation, 'unexpected_integration_scope')
+        return
+    if release in LOCALIZATION_PATHS:
+        validate_localization_profile(enrolled)
+        paths = LOCALIZATION_PATHS[release]
+        require(len(rows) == len(paths), 'unexpected_localization_scope')
+        for row, (path, operation) in zip(rows, paths, strict=True):
+            require(isinstance(row, dict) and row.get('source') == 'website/'+path
+                    and row.get('destination') == 'servernet_app/'+path
+                    and row.get('operation') == operation, 'unexpected_localization_scope')
+        return
+    if release in BROWSER_PUSH_PATHS:
+        validate_browser_push_profile(enrolled)
+        paths = BROWSER_PUSH_PATHS[release]
+        require(len(rows) == len(paths), 'unexpected_browser_push_scope')
+        for row, (path, operation) in zip(rows, paths, strict=True):
+            require(isinstance(row, dict) and row.get('source') == 'website/'+path
+                    and row.get('destination') == browser_push_destination(path)
+                    and row.get('operation') == operation, 'unexpected_browser_push_scope')
+        return
+    if release == BRAIN_AUDIT_RELEASE:
+        validate_brain_audit_profile(enrolled)
+        require(len(rows) == len(BRAIN_AUDIT_PATHS), 'unexpected_brain_audit_scope')
+        for row, (source, destination, operation) in zip(rows, BRAIN_AUDIT_PATHS, strict=True):
+            require(isinstance(row, dict) and row.get('source') == source
+                    and row.get('destination') == destination
+                    and row.get('operation') == operation, 'unexpected_brain_audit_scope')
         return
     expected_count = 14 if release == RELEASE else len(RELAY_PATHS)
     require(len(rows) == len(enrolled['git_blobs']) == expected_count, 'unexpected_scope')
@@ -128,6 +386,14 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+        validate_seo_discovery_profile(enrolled)
+    if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
+        validate_gpu_public_prices_profile(enrolled)
+    if enrolled['release'] == GPU_STORAGE_FAQ_RELEASE:
+        validate_gpu_storage_faq_profile(enrolled)
+    if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+        validate_crypto_hosting_core_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
@@ -143,8 +409,25 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     validate_scope(rows, enrolled)
     if enrolled['release'] == RELAY_RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'relay_overlays_not_allowed')
-    if enrolled['release'] == INTEGRATION_RELEASE:
+    if enrolled['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
         require(isinstance(overlays, dict), 'invalid_integration_overlay')
+    if enrolled['release'] == LOCALIZATION_FR_AR_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'fr_ar_overlays_not_allowed')
+    if enrolled['release'] in BROWSER_PUSH_PATHS:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_browser_push_overlays')
+    if enrolled['release'] == BRAIN_AUDIT_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_brain_audit_overlays')
+    if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_seo_discovery_overlays')
+    if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_gpu_public_prices_overlays')
+    if enrolled['release'] == GPU_STORAGE_FAQ_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'gpu_storage_faq_overlays_not_allowed')
+    if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_crypto_hosting_core_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -157,15 +440,63 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
-            if enrolled['release'] == INTEGRATION_RELEASE:
+            if enrolled['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 64,
                         'invalid_integration_overlay')
+                if enrolled['release'] == LOCALIZATION_RU_AZ_RELEASE:
+                    require(len(entry['edits']) == 1, 'unexpected_localization_overlay_count')
                 for edit in entry['edits']:
                     require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_integration_overlay')
+            if enrolled['release'] == BROWSER_PUSH_SOURCE_B:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == BROWSER_PUSH_OVERLAY_COUNTS[row['source']],
+                        'invalid_browser_push_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_browser_push_overlay')
+            if enrolled['release'] == BRAIN_AUDIT_RELEASE:
+                fixed = {'old': BRAIN_AUDIT_ANCHOR, 'new': BRAIN_AUDIT_ANCHOR+BRAIN_AUDIT_APPEND, 'count': 1}
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and entry['edits'] == [fixed] and type(entry['edits'][0]['count']) is int
+                        and entry['source_sha256'] == pinned['sha256'],
+                        'unexpected_brain_audit_overlay')
+            if enrolled['release'] == SEO_DISCOVERY_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == SEO_DISCOVERY_OVERLAY_COUNTS[row['source']],
+                        'invalid_seo_discovery_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_seo_discovery_edit')
+            if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == GPU_PUBLIC_PRICES_OVERLAY_COUNTS[row['source']],
+                        'invalid_gpu_public_prices_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_public_prices_edit')
+            if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == CRYPTO_HOSTING_CORE_OVERLAY_COUNTS[row['source']],
+                        'invalid_crypto_hosting_core_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_crypto_hosting_core_edit')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')

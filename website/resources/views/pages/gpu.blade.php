@@ -257,8 +257,9 @@
         <span class="gpu-chip"><svg class="icon"><use href="#i-key"/></svg>{{ $gpuText('ui.gpu_chip3') }}</span>
       </div>
       <div class="gpu-hero-links">
-        <a class="btn btn-primary" href="#gpu-configure">{{ $gpuText('gpu.configure') }} <span aria-hidden="true">↓</span></a>
-        <a class="gpu-secondary" href="#gpu-app-guide">{{ $gpuText('gpu.explore_apps') }}</a>
+        <a class="btn btn-primary" href="#gpu-configure">{{ __('gpu.configure') }} <span aria-hidden="true">↓</span></a>
+        <a class="gpu-secondary" href="#gpu-dedicated">{{ __('dedicated_gpu.nav') }}</a>
+        <a class="gpu-secondary" href="#gpu-app-guide">{{ __('gpu.explore_apps') }}</a>
       </div>
       <button type="button" class="gpu-motion-toggle" id="gpu-motion-toggle" hidden data-pause="{{ $gpuText('gpu.motion_pause') }}" data-play="{{ $gpuText('gpu.motion_play') }}">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="gpu-pause" d="M4 3h3v10H4zm5 0h3v10H9z"/><path class="gpu-play" d="m4 2 9 6-9 6z"/></svg>
@@ -272,8 +273,11 @@
          می‌شود، پس هشدار باید **قبلش** دیده شود نه زیرِ دکمه. --}}
     @if($interruptible)
       <div class="gpu-warn">
-        <b>💡 {{ $gpuText('ui.gpu_warn_t') }}</b>
-        <p>{{ $gpuText('ui.gpu_warn_d') }}</p>
+        <b>💡 {{ __('ui.gpu_warn_t') }}</b>
+        <p>{{ __('ui.gpu_warn_d') }}</p>
+        @if(config('gpu_idle.enabled', false))
+          <p>{{ __(config('gpu_idle.enforce', false) ? 'gpu-idle.hourly_policy' : 'gpu-idle.preview_policy') }}</p>
+        @endif
       </div>
     @endif
 
@@ -366,6 +370,8 @@
         <p>{{ $gpuText('ui.gpu_empty_d') }}</p>
       </div>
     @endif
+
+    @include('partials.dedicated-gpu', ['dedicatedCards' => $dedicatedCards ?? []])
 
     <div class="gpu-how">
       <h2>{{ $gpuText('ui.gpu_how_t') }}</h2>
@@ -642,5 +648,6 @@
 </script>
 @endif
 @include('partials.growth-cta')
+@include('partials.crypto-hosting-link')
 @endsection
 

@@ -35,6 +35,24 @@ class InternationalMarketPilotTest extends TestCase
         $this->assertSame(['fa', 'en', 'tr'], array_keys(AppServiceProvider::LOCALES));
     }
 
+    public function test_presentation_direction_is_independent_of_checkout_locale_registration(): void
+    {
+        foreach (['fa' => 'rtl', 'en' => 'ltr', 'tr' => 'ltr', 'ru' => 'ltr', 'az' => 'ltr', 'fr' => 'ltr', 'ar' => 'rtl', 'unknown' => 'ltr'] as $locale => $direction) {
+            $this->assertSame($direction, locale_direction($locale));
+        }
+
+        $originalLocale = app()->getLocale();
+        try {
+            app()->setLocale('ar');
+            $this->assertSame('rtl', locale_direction());
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+
+        $this->assertSame(['fa', 'en', 'tr'], array_keys(AppServiceProvider::LOCALES));
+        $this->assertSame([], InternationalMarket::publishedLocales());
+    }
+
     public function test_all_ready_pages_have_complete_localized_text_and_reciprocal_metadata(): void
     {
         Http::preventStrayRequests();
@@ -45,7 +63,7 @@ class InternationalMarketPilotTest extends TestCase
         ]);
         $ru = InternationalMarket::content('ru');
         $az = InternationalMarket::content('az');
-        $pagePaths = ['home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly', 'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai'];
+        $pagePaths = ['home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly', 'n8n' => '/cloud/n8n', 'gpu' => '/gpu', 'ai' => '/ai', 'crypto' => '/crypto-hosting'];
         $this->assertSame(array_keys($pagePaths), array_keys($ru['pages']));
         $this->assertSame(array_keys(Arr::dot($ru)), array_keys(Arr::dot($az)));
         foreach (array_keys($pagePaths) as $key) {
@@ -90,7 +108,9 @@ class InternationalMarketPilotTest extends TestCase
                     $switcherUrls[$link->getAttribute('lang')] = $link->getAttribute('href');
                 }
                 $this->assertEquals([
-                    'fa' => route('home'), 'en' => route('en.home'), 'tr' => route('tr.home'),
+                    'fa' => url($pagePaths[$key] ?: '/'),
+                    'en' => url('/en'.$pagePaths[$key]),
+                    'tr' => url('/tr'.$pagePaths[$key]),
                     ...InternationalMarket::alternateUrls($key),
                 ], $switcherUrls, $path);
 
@@ -150,7 +170,11 @@ class InternationalMarketPilotTest extends TestCase
         foreach (array_keys(InternationalMarket::PAGES) as $page) {
             $url = InternationalMarket::url('ru', $page);
             $this->assertStringContainsString('<loc>'.$url.'</loc>', $sitemap);
-            $this->assertStringContainsString('<loc>'.$url.'</loc>', $page === 'home' ? $pages : ($page === 'ai' ? $this->get('/sitemaps/ai.xml')->assertOk()->getContent() : $products));
+            $this->assertStringContainsString('<loc>'.$url.'</loc>', match ($page) {
+                'home', 'crypto' => $pages,
+                'ai' => $this->get('/sitemaps/ai.xml')->assertOk()->getContent(),
+                default => $products,
+            });
             $this->assertStringNotContainsString('<loc>'.InternationalMarket::url('az', $page).'</loc>', $sitemap);
         }
         $this->assertSame('products', SiteController::sitemapSectionFor(url('/ru/cloud/n8n')));
@@ -179,11 +203,31 @@ class InternationalMarketPilotTest extends TestCase
             $this->assertSame($locale === 'fa' ? 'rtl' : 'ltr', $xpath->evaluate('string(/html/@dir)'));
             $this->assertSame($alternates, $this->alternateLinks($xpath));
             $this->assertSame(0, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " market-site-header ")]')->length);
-            $response->assertSee('href="'.InternationalMarket::url('ru', 'home').'" lang="ru"', false)
-                ->assertSee('href="'.InternationalMarket::url('az', 'home').'" lang="az"', false)
+            $response->assertDontSee('href="'.InternationalMarket::url('ru', 'home').'" lang="ru"', false)
+                ->assertDontSee('href="'.InternationalMarket::url('az', 'home').'" lang="az"', false)
                 ->assertSee('GTM-TEST123', false)
                 ->assertSee('id="chat-panel"', false);
         }
+    }
+
+    public function test_pilot_switcher_preserves_product_and_does_not_fake_unavailable_equivalents(): void
+    {
+        config(['international-market.enabled_locales' => 'ru,az']);
+        foreach (InternationalMarket::PAGES as $page => $definition) {
+            $expected = InternationalMarket::alternateUrls($page);
+            foreach (AppServiceProvider::LOCALES as $prefix) {
+                $this->assertSame($expected, InternationalMarket::switcher($prefix.substr($definition['catalog'], 3), $definition['params']));
+            }
+        }
+        $this->assertSame([], InternationalMarket::switcher('en.cloud.location', ['location' => 'germany']));
+        $this->assertSame([], InternationalMarket::switcher('en.account.home'));
+        $this->assertSame([], InternationalMarket::switcher('en.about'));
+        $this->assertSame([], InternationalMarket::switcher(null));
+        // Older compiled header views may still call switcher() during a
+        // sequential production rollout. They must not raise ArgumentCountError.
+        $this->assertSame([], InternationalMarket::switcher());
+        config(['international-market.enabled_locales' => 'az']);
+        $this->assertSame(['az' => InternationalMarket::url('az', 'gpu')], InternationalMarket::switcher('en.gpu'));
     }
 
     public function test_publication_flag_is_checked_after_visiting_pages_with_cache_enabled(): void

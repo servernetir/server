@@ -1,6 +1,6 @@
 <?php
 
 return [
-    'registration_terms' => 'Qeydiyyatdan keçməklə :terms qəbul edirsiniz.',
+    'registration_terms' => 'Bu veb-saytda qeydiyyatdan keçməklə :terms qəbul edirsiniz.',
     'terms' => 'saytın şərtlərini',
 ];

@@ -72,7 +72,8 @@
 @php
   // دادهٔ امن برای جاوااسکریپت — همه از پیش ساخته می‌شوند، چون json با آرایهٔ
   // درون‌خطی پارسر Blade را می‌شکند. هیچ ستون زیرساختی این‌جا نیست.
-  $jsPlans  = collect($planCards)->mapWithKeys(fn ($p) => [$p['slug'] => (($p['gpu'] ?? '') !== '' ? $p['gpu'] : $p['name'])])->all();
+  $jsPlans  = collect($planCards)->mapWithKeys(fn ($p) => [$p['slug'] => (($p['gpu'] ?? '') !== ''
+    ? (($p['dedicatedGpu'] ?? false) ? $p['gpuCount'].' × '.$p['gpu'].' · '.$p['gpuVram'].' GB' : $p['gpu']) : $p['name'])])->all();
   // خلاصه باید **همهٔ** چیزی را که مشتری انتخاب کرده بگوید: پردازنده، رم، دیسک
   // و ترافیک — نه فقط دیسک. یک رشته، یک جا ساخته، هم برگه و هم جاوااسکریپت از
   // همین می‌خوانند.
@@ -86,6 +87,8 @@
   // انتخاب‌های اولیه: با old() تا بازگشت خطا انتخاب کاربر را دور نریزد
   $curSlug  = (string) old('plan', $selectedSlug);
   if (! isset($imageMap[$curSlug])) { $curSlug = $selectedSlug; }
+  $dedicatedGpuQuotes = $dedicatedGpuQuotes ?? [];
+  $dedicatedGpuSelected = isset($dedicatedGpuQuotes[$curSlug]);
 
   $okOs  = (array) ($imageMap[$curSlug]['os'] ?? []);
   $okApp = (array) ($imageMap[$curSlug]['app'] ?? []);
@@ -116,7 +119,8 @@
   // می‌شود که سرِ ثبتِ سفارش هم می‌خوانَد — دو فرمولِ موازی یعنی دکمه یک عدد
   // نشان دهد و فاکتور عددِ دیگری بگیرد.
   $initTotal = $hasPrice
-    ? $initial['cycle'] + app(\App\Services\Cloud\CloudAddons::class)->forCycle(['extra_ipv4' => $curIp], $curCycle)
+    ? $initial['cycle'] + ($dedicatedGpuSelected ? (int) ($initial['setup'] ?? 0) : 0)
+      + app(\App\Services\Cloud\CloudAddons::class)->forCycle(['extra_ipv4' => $curIp], $curCycle)
     : 0;
   $initFirst = $initTotal + (int) round($initTotal * $taxPct / 100);
 
@@ -563,7 +567,7 @@
                   <label class="cvb-plan @if($p['slug'] === $curSlug) on @endif" data-slug="{{ $p['slug'] }}" data-kind="{{ $p['cpuKind'] }}" data-ord="{{ $loop->index }}" data-sv="{{ $p['vcpu'] }}" data-sr="{{ $p['ramMb'] }}" data-sd="{{ $p['diskGb'] }}"@if(! $uniNet) data-sn="{{ $p['trafficGb'] }}"@endif>
                     <input type="radio" name="plan" value="{{ $p['slug'] }}" @checked($p['slug'] === $curSlug)>
                     <span class="cvb-pn">
-                      {{ ($p['gpu'] ?? '') !== '' ? $p['gpu'] : $p['name'] }}
+                      {{ ($p['dedicatedGpu'] ?? false) ? ($p['gpuCount'].' × '.$p['gpu'].' · '.$p['gpuVram'].' GB') : (($p['gpu'] ?? '') !== '' ? $p['gpu'] : $p['name']) }}
                       <span class="cvb-tick"><svg class="icon"><use href="#i-check"/></svg></span>
                     </span>
                     <span class="cvb-c cvb-c-cpu"><span class="cvb-sr">{{ __('ui.cvb_cores') }} </span>{{ fa_num($p['vcpu']) }} vCPU</span>
@@ -890,7 +894,11 @@
             @endif
             <p class="cvb-note">
               <svg class="icon"><use href="#i-info"/></svg>
-              <span>{{ __($isGpuStore ? 'ui.gpu_hourly_lifecycle' : 'ui.cvb_hourly_note') }}</span>
+              @if($isGpuStore && config('gpu_idle.enabled', false))
+                <span>{{ __('gpu-idle.admission') }} {{ __(config('gpu_idle.enforce', false) ? 'gpu-idle.policy' : 'gpu-idle.preview_policy') }}</span>
+              @else
+                <span>{{ __($isGpuStore ? 'ui.gpu_hourly_lifecycle' : 'ui.cvb_hourly_note') }}</span>
+              @endif
             </p>
           </div>
         @endif
@@ -1000,13 +1008,26 @@
           <p class="cvb-note" data-gpu-jupyter-sales-paused>{{ __('ui.gpu_jupyter_sales_paused') }}</p>
           @endif
         @endif
+        @if($dedicatedGpuQuotes !== [])
+          <div id="cvb-dedicated-terms" @if(! $dedicatedGpuSelected) hidden @endif>
+            <p class="cvb-note">{{ __('dedicated_gpu.checkout') }}</p>
+            @unless($isGuestStore)
+              <input type="hidden" name="robot_gpu_token" id="cvb-dedicated-token" value="{{ $dedicatedGpuQuotes[$curSlug] ?? '' }}" @disabled(! $dedicatedGpuSelected)>
+              <input type="hidden" name="robot_gpu_request_key" value="{{ old('robot_gpu_request_key', bin2hex(random_bytes(20))) }}">
+              <label class="cvb-field" style="display:flex;flex-direction:row;align-items:flex-start;gap:9px">
+                <input style="flex:0 0 auto" type="checkbox" name="robot_gpu_accept" value="1" id="cvb-dedicated-accept" @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
+                <span>{{ __('dedicated_gpu.accept') }}</span>
+              </label>
+            @endunless
+          </div>
+        @endif
         <button type="submit" class="pnl-btn primary cvb-go" id="cvb-submit" @disabled(count($planCards) === 0 || ! $hasPrice)>
           <svg class="icon"><use href="#i-rocket"/></svg>
           {{ __($isGuestStore ? 'cloud_store_guest.continue' : ($isGpuStore ? 'ui.gpu_request_submit' : 'ui.cvb_pay')) }}
         </button>
         <p class="cvb-eta">
           <svg class="icon"><use href="#i-clock"/></svg>
-          <span>{{ __(($gpuMode ?? false) ? 'ui.cvb_eta_gpu' : 'ui.cvb_eta') }}</span>
+          <span id="cvb-eta-text">{{ $dedicatedGpuSelected ? __('dedicated_gpu.delivery_wait') : __(($gpuMode ?? false) ? 'ui.cvb_eta_gpu' : 'ui.cvb_eta') }}</span>
         </p>
       </div>
     </section>
@@ -1031,6 +1052,9 @@
     'gpuCapacityUrl' => lroute('account.gpu.capacity'),
     'gpuCapacityUnknown' => __('ui.gpu_capacity_unknown'),
     'prices' => $priceMap,
+    'dedicatedGpuQuotes' => $dedicatedGpuQuotes,
+    'dedicatedGpuEta' => __('dedicated_gpu.delivery_wait'),
+    'ordinaryEta' => __(($gpuMode ?? false) ? 'ui.cvb_eta_gpu' : 'ui.cvb_eta'),
     'images' => $imageMap,
     'imageReasons' => $imageReasons,
     'imageUnavailable' => __('ui.choice_image_unavailable'),
@@ -1232,6 +1256,21 @@
   var render = function(){
     var slug = val('plan'), cyc = val('cycle');
     checkGpuCapacity(slug);
+    var dedicatedQuote = (D.dedicatedGpuQuotes || {})[slug] || '';
+    var dedicatedTerms = document.getElementById('cvb-dedicated-terms');
+    var dedicatedToken = document.getElementById('cvb-dedicated-token');
+    var dedicatedAccept = document.getElementById('cvb-dedicated-accept');
+    if (dedicatedTerms) dedicatedTerms.hidden = !dedicatedQuote;
+    if (dedicatedToken) {
+      if (dedicatedToken.value !== dedicatedQuote && dedicatedAccept) dedicatedAccept.checked = false;
+      dedicatedToken.value = dedicatedQuote;
+      dedicatedToken.disabled = !dedicatedQuote;
+    }
+    if (dedicatedAccept) {
+      dedicatedAccept.disabled = !dedicatedQuote;
+      dedicatedAccept.required = !!dedicatedQuote;
+    }
+    set('cvb-eta-text', dedicatedQuote ? D.dedicatedGpuEta : D.ordinaryEta);
     var bucket = D.prices[slug] || {};
     // Billing choices follow the selected offer's actual supplier contract.
     var availableCycles = Object.keys(bucket);

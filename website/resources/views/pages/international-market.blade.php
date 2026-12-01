@@ -32,7 +32,7 @@
                 <h1>{{ $page['title'] }}</h1>
                 <p class="market-description">{{ $page['description'] }}</p>
                 <p class="market-lead">{{ $page['lead'] }}</p>
-                <a class="btn btn-primary market-cta" href="{{ $marketCatalogUrl }}">{{ $marketContent['catalog_cta'] }} <span aria-hidden="true">↗</span></a>
+                <a class="btn btn-primary market-cta" href="{{ $marketCatalogUrl }}">{{ $page['catalog_cta'] ?? $marketContent['catalog_cta'] }} <span aria-hidden="true">↗</span></a>
                 <p class="market-handoff">{{ $marketContent['catalog_note'] }}</p>
             </div>
             <div class="market-graphic" aria-hidden="true">

@@ -565,6 +565,498 @@ return [
             'cta_d' => 'BPMN tasarımcısını hemen ücretsiz deneyin veya tam ERP uygulaması için bizimle konuşun.',
             'cta_btn' => 'BPMN tasarımcısını aç', 'cta_href' => 'https://bpmn.servernet.cloud', 'cta_btn2' => 'ERP danışmanlığı',
         ],
+        'ru' => [
+            'meta_t' => 'BPMN и ERP для бизнеса — проектирование и внедрение процессов',
+            'meta_d' => 'Моделируйте и автоматизируйте бизнес-процессы в BPMN и внедряйте корпоративные ERP-системы. Команда ServerNet сопровождает путь от онлайн-модели до полноценного запуска.',
+            'badge' => 'Моделирование процессов и бесплатный онлайн-инструмент',
+            'h1a' => 'Спроектируйте процессы,',
+            'h1b' => 'чтобы на них работала вся компания.',
+            'lead' => 'ServerNet помогает от моделирования по BPMN до полного внедрения ERP. Превращаем разрозненные процессы, известные лишь отдельным сотрудникам, в ясные, автоматизированные и измеримые рабочие цепочки. Онлайн-инструмент проектирования уже доступен бесплатно.',
+            'cta1' => [
+                'label' => 'Открыть редактор BPMN',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'Консультация по внедрению',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Модели BPMN 2.0',
+                    'l' => 'Международный стандарт',
+                ],
+                1 => [
+                    'n' => 'В браузере',
+                    'l' => 'Проектируйте без установки',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'Внедрение на предприятии',
+                ],
+                3 => [
+                    'n' => 'Интеграция',
+                    'l' => 'Связь с вашими системами',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Моделирование по стандарту BPMN 2.0',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'Удобный экспорт и обмен',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'Интеграция с ERP и базами данных',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Консультации и внедрение под ключ',
+                ],
+            ],
+            'features_badge' => 'Что мы поставляем',
+            'features_t' => 'От карты процессов к работающей системе',
+            'features_d' => 'Проектирование процессов и корпоративное ПО помогут организации расти упорядоченно и масштабироваться.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Проектирование процессов (BPMN)',
+                    'd' => 'Моделируем бизнес-процессы по международному стандарту BPMN 2.0, чтобы их было удобно понимать, проверять и выполнять.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'Автоматизация рабочих процессов',
+                    'd' => 'Преобразуем ручные и бумажные этапы в автоматизированные цепочки с согласованиями, уведомлениями и сроками.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'Внедрение ERP',
+                    'd' => 'Внедряем ERP под ваши требования и объединяем модули финансов, запасов, продаж и кадров.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'Интеграция систем',
+                    'd' => 'Связываем ERP и процессы с вашим сайтом, магазином, бухгалтерией и другими действующими системами.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'Модули на заказ',
+                    'd' => 'Если типовое решение не подходит, разрабатываем модули или программное обеспечение под ваши задачи.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'Обучение и поддержка',
+                    'd' => 'Обучаем команду и сопровождаем систему после запуска, чтобы она работала стабильно.',
+                ],
+            ],
+            'steps_badge' => 'Как происходит внедрение',
+            'steps_t' => 'Перейдите к управлению по процессам за три шага',
+            'steps' => [
+                0 => [
+                    't' => 'Анализ и моделирование',
+                    'd' => 'Изучаем текущие процессы и преобразуем их в понятную оптимизированную карту BPMN.',
+                ],
+                1 => [
+                    't' => 'Внедрение системы',
+                    'd' => 'Разворачиваем ERP и рабочие процессы, подключаем их к действующим системам.',
+                ],
+                2 => [
+                    't' => 'Запуск и улучшение',
+                    'd' => 'Запускаем систему в работу, обучаем команду и продолжаем улучшения.',
+                ],
+            ],
+            'faq_t' => 'Частые вопросы о процессах и ERP',
+            'faq' => [
+                0 => [
+                    'q' => 'Можно ли пользоваться инструментом BPMN бесплатно?',
+                    'a' => 'Да. Онлайн-редактор BPMN от ServerNet бесплатен: создайте модель процесса и экспортируйте её в стандартном формате.',
+                ],
+                1 => [
+                    'q' => 'В чём разница между BPMN и ERP?',
+                    'a' => 'BPMN — язык моделирования процессов. ERP — программа, которая помогает выполнять эти процессы и управляет ресурсами. Мы предлагаем обе части.',
+                ],
+                2 => [
+                    'q' => 'Подключается ли решение к нашим текущим системам?',
+                    'a' => 'Да. При внедрении подключаем сайт, магазин, бухгалтерию и существующие базы данных.',
+                ],
+            ],
+            'cta_t' => 'Перенесите процессы из головы в систему',
+            'cta_d' => 'Попробуйте редактор BPMN бесплатно прямо сейчас или обсудите с нами полное внедрение ERP.',
+            'cta_btn' => 'Запустить редактор BPMN',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'Консультация по ERP',
+        ],
+        'az' => [
+            'meta_t' => 'Müəssisələr üçün BPMN və ERP — proseslərin layihələndirilməsi və tətbiqi',
+            'meta_d' => 'Biznes proseslərini BPMN ilə modelləşdirib avtomatlaşdırın və müəssisə ERP sistemlərini tətbiq edin. ServerNet komandası onlayn modelləşdirmədən tam istifadəyə verməyədək sizi müşayiət edir.',
+            'badge' => 'Proseslərin modelləşdirilməsi və pulsuz onlayn alət',
+            'h1a' => 'Proseslərinizi layihələndirin,',
+            'h1b' => 'təşkilatınızı onların üzərində qurun.',
+            'lead' => 'ServerNet BPMN standartı üzrə proses modelləşdirməsindən ERP-nin tam tətbiqinədək yanınızdadır. Pərakəndə və yalnız əməkdaşların yaddaşında olan prosesləri aydın, avtomatlaşdırılan və ölçülə bilən iş axınlarına çeviririk. Onlayn dizayn alətindən artıq pulsuz istifadə edə bilərsiniz.',
+            'cta1' => [
+                'label' => 'BPMN dizaynerini açın',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'Tətbiq üzrə məsləhət',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'BPMN 2.0 modelləri',
+                    'l' => 'Beynəlxalq standart',
+                ],
+                1 => [
+                    'n' => 'Veb üzərindən',
+                    'l' => 'Quraşdırmadan dizayn edin',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'Müəssisə səviyyəsində tətbiq',
+                ],
+                3 => [
+                    'n' => 'İnteqrasiya olunmuş',
+                    'l' => 'Sistemlərinizə qoşulur',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'BPMN 2.0 standartına uyğun modelləşdirmə',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'Rahat ixrac və paylaşma',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'ERP və verilənlər bazaları ilə inteqrasiya',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Əhatəli məsləhət və tətbiq',
+                ],
+            ],
+            'features_badge' => 'Təqdim etdiklərimiz',
+            'features_t' => 'Proses xəritəsindən işlək sistemə',
+            'features_d' => 'Proses dizaynı və müəssisə proqram təminatı təşkilatın nizamlı və miqyaslana bilən şəkildə böyüməsinə kömək edir.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Proses dizaynı (BPMN)',
+                    'd' => 'Biznes proseslərinizi qlobal BPMN 2.0 standartı ilə modelləşdiririk ki, aydın, nəzərdən keçirilə bilən və icraya uyğun olsun.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'İş axınının avtomatlaşdırılması',
+                    'd' => 'Əl ilə və kağız üzərində görülən addımları təsdiqlər, bildirişlər və son tarixlər olan avtomatlaşdırılmış iş axınlarına çeviririk.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'ERP tətbiqi',
+                    'd' => 'Tələblərinizə uyğun ERP quraşdırır, maliyyə, anbar, satış və insan resursları modullarını birləşdiririk.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'Sistem inteqrasiyası',
+                    'd' => 'ERP-ni və prosesləri veb sayt, mağaza, mühasibatlıq və digər mövcud sistemlərə bağlayırıq.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'Fərdi modullar',
+                    'd' => 'Hazır sistemlər uyğun olmadıqda tələblərinizə görə fərdi modul və ya proqram hazırlayırıq.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'Təlim və dəstək',
+                    'd' => 'Komandanıza təlim keçirik və tətbiqdən sonra sistemin sabit işləməsi üçün dəstək göstəririk.',
+                ],
+            ],
+            'steps_badge' => 'Tətbiq necə aparılır',
+            'steps_t' => 'Üç addımda proseslərlə idarəetməyə keçin',
+            'steps' => [
+                0 => [
+                    't' => 'Təhlil və model',
+                    'd' => 'Mövcud prosesləri araşdırıb aydın və təkmilləşdirilmiş BPMN xəritəsinə çeviririk.',
+                ],
+                1 => [
+                    't' => 'Sistemi tətbiq edin',
+                    'd' => 'ERP-ni və iş axınlarını tətbiq edib mövcud sistemlərə qoşuruq.',
+                ],
+                2 => [
+                    't' => 'İstifadəyə verin və təkmilləşdirin',
+                    'd' => 'Sistemi istifadəyə veririk, komandaya təlim keçir və təkmilləşdirməyə davam edirik.',
+                ],
+            ],
+            'faq_t' => 'Proseslər və ERP haqqında suallar',
+            'faq' => [
+                0 => [
+                    'q' => 'BPMN alətindən pulsuz istifadə etmək olar?',
+                    'a' => 'Bəli. ServerNet-in onlayn BPMN dizayneri pulsuzdur; prosesinizi modelləşdirib standart formatda ixrac edin.',
+                ],
+                1 => [
+                    'q' => 'BPMN ilə ERP arasında fərq nədir?',
+                    'a' => 'BPMN prosesləri modelləşdirmək üçün dildir; ERP prosesləri həyata keçirib resursları idarə edən proqramdır. Hər ikisini təqdim edirik.',
+                ],
+                2 => [
+                    'q' => 'Həll mövcud sistemlərimizə qoşulurmu?',
+                    'a' => 'Bəli. Tətbiq zamanı veb saytınızı, mağazanızı, mühasibatlığınızı və mövcud verilənlər bazalarınızı birləşdiririk.',
+                ],
+            ],
+            'cta_t' => 'Prosesləri fikirdən işlək sistemə keçirin',
+            'cta_d' => 'BPMN dizaynerini indi pulsuz sınayın və ya ERP-nin tam tətbiqini bizimlə müzakirə edin.',
+            'cta_btn' => 'BPMN dizaynerini başladın',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'ERP üzrə məsləhət',
+        ],
+        'fr' => [
+            'meta_t' => 'BPMN et ERP d’entreprise — conception et mise en œuvre des processus',
+            'meta_d' => 'Concevez et automatisez vos processus avec BPMN et mettez en œuvre un ERP d’entreprise. L’équipe ServerNet vous accompagne de la modélisation en ligne au déploiement.',
+            'badge' => 'Modélisation des processus et outil en ligne gratuit',
+            'h1a' => 'Concevez vos processus,',
+            'h1b' => 'puis faites-en la base de votre organisation.',
+            'lead' => 'ServerNet vous accompagne de la modélisation BPMN au déploiement complet de l’ERP. Nous transformons les processus dispersés ou seulement connus de quelques personnes en flux clairs, automatisés et mesurables. L’outil de conception en ligne est déjà gratuit.',
+            'cta1' => [
+                'label' => 'Ouvrir l’éditeur BPMN',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'Conseil en mise en œuvre',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Modèles BPMN 2.0',
+                    'l' => 'Norme internationale',
+                ],
+                1 => [
+                    'n' => 'En ligne',
+                    'l' => 'Concevez sans installation',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'Mise en œuvre en entreprise',
+                ],
+                3 => [
+                    'n' => 'Intégré à l’existant',
+                    'l' => 'Connecté à vos systèmes',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Modélisation selon la norme BPMN 2.0',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'Export et partage simples',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'Intégration aux ERP et bases de données',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Conseil et déploiement complets',
+                ],
+            ],
+            'features_badge' => 'Notre accompagnement',
+            'features_t' => 'De la carte des processus au système opérationnel',
+            'features_d' => 'Associez la conception des processus à un logiciel d’entreprise pour grandir de façon structurée et évolutive.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'Conception des processus (BPMN)',
+                    'd' => 'Nous modélisons vos processus selon la norme internationale BPMN 2.0, dans une forme claire, révisable et adaptée à l’exécution.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'Automatisation des flux de travail',
+                    'd' => 'Nous remplaçons les étapes manuelles et papier par des flux automatisés avec validations, notifications et échéances.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'Mise en œuvre d’un ERP',
+                    'd' => 'Nous déployons un ERP adapté et intégrons les modules de finance, de stocks, de ventes et de ressources humaines.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'Intégration des systèmes',
+                    'd' => 'Nous relions l’ERP et les processus à votre site, à votre boutique, à la comptabilité et à vos autres systèmes existants.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'Modules sur mesure',
+                    'd' => 'Si les solutions standard ne conviennent pas, nous développons des modules ou des logiciels pour vos besoins.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'Formation et assistance',
+                    'd' => 'Nous formons votre équipe et l’accompagnons après le déploiement afin de maintenir la stabilité du système.',
+                ],
+            ],
+            'steps_badge' => 'Notre méthode de mise en œuvre',
+            'steps_t' => 'Passez à une organisation par processus en trois étapes',
+            'steps' => [
+                0 => [
+                    't' => 'Analyser et modéliser',
+                    'd' => 'Nous étudions les processus actuels et les transformons en une carte BPMN claire et optimisée.',
+                ],
+                1 => [
+                    't' => 'Mettre en œuvre',
+                    'd' => 'Nous déployons l’ERP et les flux de travail et les connectons à l’existant.',
+                ],
+                2 => [
+                    't' => 'Déployer et améliorer',
+                    'd' => 'Nous mettons en production, formons l’équipe et poursuivons les améliorations.',
+                ],
+            ],
+            'faq_t' => 'Questions fréquentes sur les processus et les ERP',
+            'faq' => [
+                0 => [
+                    'q' => 'L’outil BPMN est-il gratuit ?',
+                    'a' => 'Oui. L’éditeur BPMN en ligne de ServerNet est gratuit : modélisez votre processus et exportez-le dans le format standard.',
+                ],
+                1 => [
+                    'q' => 'Quelle différence entre BPMN et un ERP ?',
+                    'a' => 'BPMN sert à modéliser les processus ; un ERP est le logiciel qui les met en œuvre et gère vos ressources. Nous proposons les deux.',
+                ],
+                2 => [
+                    'q' => 'La solution se connecte-t-elle à nos systèmes actuels ?',
+                    'a' => 'Oui. Le déploiement intègre votre site, votre boutique, la comptabilité et les bases de données en place.',
+                ],
+            ],
+            'cta_t' => 'Faites passer vos processus de l’idée au système',
+            'cta_d' => 'Essayez gratuitement l’éditeur BPMN dès maintenant ou parlons d’un déploiement ERP complet.',
+            'cta_btn' => 'Lancer l’éditeur BPMN',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'Conseil en ERP',
+        ],
+        'ar' => [
+            'meta_t' => 'BPMN وERP للمؤسسات — تصميم العمليات وتنفيذها',
+            'meta_d' => 'صمّم عمليات الأعمال وأتمتها باستخدام BPMN، ونفّذ أنظمة ERP للمؤسسات. يرافقك فريق ServerNet من نمذجة العمليات عبر الإنترنت حتى نشر النظام بالكامل.',
+            'badge' => 'نمذجة العمليات وأداة مجانية عبر الإنترنت',
+            'h1a' => 'صمّم عملياتك،',
+            'h1b' => 'واجعلها أساس عمل مؤسستك.',
+            'lead' => 'يرافقك ServerNet من نمذجة العمليات وفق BPMN حتى التنفيذ الكامل لنظام ERP. نحوّل العمليات المتفرّقة أو المحفوظة في أذهان الأفراد إلى سير عمل واضح ومؤتمت وقابل للقياس. ويمكنك استخدام أداة التصميم عبر الإنترنت مجانًا الآن.',
+            'cta1' => [
+                'label' => 'افتح مصمّم BPMN',
+                'href' => 'https://bpmn.servernet.cloud',
+            ],
+            'cta2' => [
+                'label' => 'استشارة بشأن التنفيذ',
+                'href' => 'contact',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'نماذج BPMN 2.0',
+                    'l' => 'معيار عالمي',
+                ],
+                1 => [
+                    'n' => 'عبر الإنترنت',
+                    'l' => 'صمّم دون تثبيت',
+                ],
+                2 => [
+                    'n' => 'ERP',
+                    'l' => 'تنفيذ على مستوى المؤسسة',
+                ],
+                3 => [
+                    'n' => 'متكامل',
+                    'l' => 'يرتبط بأنظمتك',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'نمذجة وفق معيار BPMN 2.0',
+                ],
+                1 => [
+                    'icon' => 'restore',
+                    't' => 'تصدير ومشاركة بسهولة',
+                ],
+                2 => [
+                    'icon' => 'db',
+                    't' => 'تكامل مع ERP وقواعد البيانات',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'استشارات وتنفيذ شاملان',
+                ],
+            ],
+            'features_badge' => 'ما نقدّمه',
+            'features_t' => 'من خريطة العمليات إلى نظام يعمل',
+            'features_d' => 'نجمع تصميم العمليات مع برمجيات المؤسسات لتساعد مؤسستك على النموّ بصورة منظّمة وقابلة للتوسّع.',
+            'features' => [
+                0 => [
+                    'icon' => 'flow',
+                    't' => 'تصميم العمليات (BPMN)',
+                    'd' => 'ننمذج عمليات أعمالك وفق المعيار العالمي BPMN 2.0 لتكون واضحة وقابلة للمراجعة والتنفيذ.',
+                ],
+                1 => [
+                    'icon' => 'zap',
+                    't' => 'أتمتة سير العمل',
+                    'd' => 'نحوّل الخطوات اليدوية والورقية إلى سير عمل مؤتمت يشمل الموافقات والإشعارات والمواعيد النهائية.',
+                ],
+                2 => [
+                    'icon' => 'box',
+                    't' => 'تنفيذ نظام ERP',
+                    'd' => 'ننشر نظام ERP ملائمًا لك ونربط وحدات المالية والمخزون والمبيعات والموارد البشرية.',
+                ],
+                3 => [
+                    'icon' => 'db',
+                    't' => 'تكامل الأنظمة',
+                    'd' => 'نربط ERP والعمليات بموقعك ومتجرك ومحاسبتك وبقية الأنظمة القائمة.',
+                ],
+                4 => [
+                    'icon' => 'layout',
+                    't' => 'وحدات مخصّصة',
+                    'd' => 'إذا لم تناسبك الأنظمة الجاهزة، نطوّر وحدات أو برمجيات مخصّصة لاحتياجاتك.',
+                ],
+                5 => [
+                    'icon' => 'cap',
+                    't' => 'التدريب والدعم',
+                    'd' => 'ندرّب فريقك ونرافقه بعد النشر للحفاظ على استقرار النظام.',
+                ],
+            ],
+            'steps_badge' => 'كيف ننفّذ المشروع',
+            'steps_t' => 'انتقل إلى الإدارة القائمة على العمليات في ثلاث خطوات',
+            'steps' => [
+                0 => [
+                    't' => 'التحليل والنمذجة',
+                    'd' => 'نراجع العمليات الحالية ونحوّلها إلى خريطة BPMN واضحة ومحسّنة.',
+                ],
+                1 => [
+                    't' => 'تنفيذ النظام',
+                    'd' => 'ننشر ERP وسير العمل ونربطهما بالأنظمة القائمة.',
+                ],
+                2 => [
+                    't' => 'النشر والتحسين',
+                    'd' => 'نطلق النظام في بيئة العمل وندرّب الفريق ونواصل التحسين.',
+                ],
+            ],
+            'faq_t' => 'أسئلة متكرّرة حول العمليات وERP',
+            'faq' => [
+                0 => [
+                    'q' => 'هل أداة BPMN مجانية؟',
+                    'a' => 'نعم. مصمّم BPMN على الإنترنت من ServerNet مجاني. نمذج عمليتك وصدّر الناتج بالتنسيق القياسي.',
+                ],
+                1 => [
+                    'q' => 'ما الفرق بين BPMN وERP؟',
+                    'a' => 'BPMN لغة لنمذجة العمليات، بينما ERP هو البرنامج الذي يشغّل تلك العمليات ويدير الموارد. نقدّم الخيارين معًا.',
+                ],
+                2 => [
+                    'q' => 'هل يتّصل الحل بأنظمتنا الحالية؟',
+                    'a' => 'نعم. يتكامل التنفيذ مع الموقع والمتجر والمحاسبة وقواعد البيانات القائمة.',
+                ],
+            ],
+            'cta_t' => 'انقل عملياتك من الأذهان إلى النظام',
+            'cta_d' => 'جرّب مصمّم BPMN مجانًا الآن، أو تواصل معنا لمناقشة تنفيذ نظام ERP بالكامل.',
+            'cta_btn' => 'شغّل مصمّم BPMN',
+            'cta_href' => 'https://bpmn.servernet.cloud',
+            'cta_btn2' => 'استشارة بشأن ERP',
+        ],
     ],
 
     /* ================================================= زیرساخت سازمانی */
@@ -1478,6 +1970,762 @@ return [
             'cta_d' => 'Çalışan ve şube sayınızı, mevcut numaraları ve eşzamanlı çağrı ihtiyacınızı paylaşın. ServerNet uygun bağlantıyı, özellikleri ve tahmini maliyeti belirlesin.',
             'cta_btn' => 'Bulut telefon danışmanlığı isteyin',
             'cta_btn2' => 'ServerNet ile iletişim',
+        ],
+        'ru' => [
+            'meta_t' => 'Облачная телефония, добавочные номера и SIP-транк',
+            'meta_d' => 'Объедините сотрудников и клиентов в облачной телефонии ServerNet: рабочие добавочные номера, голосовое меню IVR, очереди вызовов, подключение SIP-транка и приложение ServerNet Voice для Android.',
+            'badge' => 'Облачная телефония ServerNet · связь для вашей команды',
+            'h1a' => 'Облачная телефония ServerNet.',
+            'h1b' => 'Везде, где работает ваша команда.',
+            'lead' => 'Объедините офис, филиалы и удалённых сотрудников в одной облачной телефонной системе. Коллеги звонят друг другу по добавочным, клиенты попадают в нужный отдел, а внешние вызовы идут по вашей разрешённой рабочей линии. ServerNet помогает спроектировать, настроить и внедрить систему для вашей команды.',
+            'cta1' => [
+                'label' => 'Спланировать телефонию компании',
+                'href' => 'contact',
+            ],
+            'cta2' => [
+                'label' => 'Приложение для Android и загрузка',
+                'href' => '#voice-app',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Добавочные номера',
+                    'l' => 'Свяжите коллег и филиалы',
+                ],
+                1 => [
+                    'n' => 'Внешние звонки',
+                    'l' => 'Через разрешённую рабочую линию',
+                ],
+                2 => [
+                    'n' => 'Голосовое меню IVR',
+                    'l' => 'Направляйте звонки нужной команде',
+                ],
+                3 => [
+                    'n' => 'Приложение для Android',
+                    'l' => 'ServerNet Voice · предварительная версия',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'Внутренние и внешние звонки',
+                ],
+                1 => [
+                    'icon' => 'headset',
+                    't' => 'Голосовое меню IVR и очереди вызовов',
+                ],
+                2 => [
+                    'icon' => 'flow',
+                    't' => 'Планирование подключения SIP-транка',
+                ],
+                3 => [
+                    'icon' => 'smartphone',
+                    't' => 'Приложение ServerNet для Android',
+                ],
+            ],
+            'features_badge' => 'Возможности деловой телефонии',
+            'features_t' => 'От разговоров с коллегами до обслуживания клиентов',
+            'features_d' => 'Подбираем и настраиваем функции с учётом размера команды, телефонной линии, числа одновременных звонков и порядка их обработки.',
+            'features' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'Добавочные номера сотрудников и филиалов',
+                    'd' => 'Назначьте добавочные номера, чтобы сотрудники офиса, филиалов и удалённые коллеги общались через АТС. Количество номеров зависит от выбранного тарифа.',
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'Приложение ServerNet Voice для Android',
+                    'd' => 'Интернет-звонки на обычные и добавочные номера, контакты, журнал, отключение микрофона, громкая связь и удержание. Предварительная версия 0.1.0 поддерживает Android 9+ и требует активированной личной учётной записи SIP.',
+                ],
+                2 => [
+                    'icon' => 'phone',
+                    't' => 'Входящие и исходящие звонки компании',
+                    'd' => 'Настройте звонки клиентов и вызовы на стационарные или мобильные номера через разрешённую рабочую линию. Права на исходящие, определитель номера и тарифы на звонки зависят от линии и договора обслуживания.',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Автосекретарь с голосовым меню IVR',
+                    'd' => 'Настройте приветствие, меню продаж и поддержки, маршрутизацию в рабочие часы и обработку звонков после закрытия с учётом структуры компании.',
+                ],
+                4 => [
+                    'icon' => 'flow',
+                    't' => 'Подключение SIP-транка к АТС',
+                    'd' => 'Оцениваем и настраиваем подходящее подключение телефонной линии или SIP-транка к совместимой АТС. Номера и число одновременных вызовов зависят от оператора, технической совместимости и выбранного тарифа.',
+                ],
+                5 => [
+                    'icon' => 'user',
+                    't' => 'Очереди вызовов и группы ответа',
+                    'd' => 'Создайте группы вызова и очереди для продаж или поддержки. Настройте обработку пропущенных и музыку в ожидании в соответствии с вашим порядком ответа.',
+                ],
+                6 => [
+                    'icon' => 'restore',
+                    't' => 'Запись с заданным сроком хранения',
+                    'd' => 'На поддерживаемых тарифах настройте запись и архивы, явно задав права сотрудников и сроки хранения для последующей работы со звонками и контроля качества.',
+                ],
+                7 => [
+                    'icon' => 'gauge',
+                    't' => 'Отчёты о звонках и работа с клиентами',
+                    'd' => 'Используйте сведения о входящих, исходящих, пропущенных звонках и их длительности для улучшения обратной связи и оценки работы операторов — в пределах возможностей АТС по вашему тарифу.',
+                ],
+                8 => [
+                    'icon' => 'headset',
+                    't' => 'Настройка, обучение и поддержка',
+                    'd' => 'От планирования добавочных и настройки совместимых устройств до обучения и приёмочных проверок входящих и исходящих: объём внедрения и поддержки указывается в предложении.',
+                ],
+            ],
+            'usecases_badge' => 'С учётом вашей работы',
+            'usecases_t' => 'Одна система для офиса, удалённой работы и обслуживания клиентов',
+            'usecases_d' => 'При проектировании учитываем ваши филиалы, размер команды и характер звонков.',
+            'usecases' => [
+                0 => [
+                    'icon' => 'user',
+                    't' => 'Офис и отделы',
+                    'items' => [
+                        0 => 'Добавочные номера сотрудников и отделов',
+                        1 => 'Голосовые меню для продаж, поддержки и руководства',
+                        2 => 'Маршруты ответа в рабочие часы',
+                    ],
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'Удалённые команды и филиалы',
+                    'items' => [
+                        0 => 'Доступ через интернет с совместимых устройств',
+                        1 => 'Приложение Android с личной телефонной учётной записью',
+                        2 => 'Деловые звонки через разрешённую линию',
+                    ],
+                ],
+                2 => [
+                    'icon' => 'headset',
+                    't' => 'Продажи и обслуживание клиентов',
+                    'items' => [
+                        0 => 'Очереди и группы по вашей нагрузке',
+                        1 => 'Контроль пропущенных звонков и длительности',
+                        2 => 'Запись и отчётность на поддерживаемых тарифах',
+                    ],
+                ],
+            ],
+            'steps_badge' => 'От проектирования до первого звонка',
+            'steps_t' => 'Телефонная система для компании в три этапа',
+            'steps' => [
+                0 => [
+                    't' => 'Оцените требования и подключение',
+                    'd' => 'Проверяем добавочные номера, одновременные вызовы, номера, интернет и совместимость телефонной линии или SIP-транка. Затем даём техническое предложение с расчётом стоимости.',
+                ],
+                1 => [
+                    't' => 'Настройте и проверьте звонки',
+                    'd' => 'Настраиваем добавочные, IVR и маршрутизацию звонков, затем проверяем определитель номера и двусторонний звук на разрешённой тестовой линии.',
+                ],
+                2 => [
+                    't' => 'Обучите команду и начните принимать звонки',
+                    'd' => 'Пользователи получают личные параметры подключения, рекомендации по совместимым устройствам и обучение повседневной работе со звонками.',
+                ],
+            ],
+            'faq_t' => 'Вопросы об облачной телефонии и ServerNet Voice',
+            'faq' => [
+                0 => [
+                    'q' => 'Что даёт компании облачная телефония?',
+                    'a' => 'АТС компании настраивается в облаке вместо физической установки в офисе. Добавочные номера, меню IVR и входящие маршруты работают по заданным правилам. Набор функций и ёмкость системы определяются тарифом.',
+                ],
+                1 => [
+                    'q' => 'Могут ли сотрудники звонить на добавочные и внешние номера?',
+                    'a' => 'Да. После настройки добавочных и учётных записей внутренние звонки идут через АТС. Для звонков на стационарные и мобильные номера нужны разрешённая активная исходящая линия и право на внешние звонки для этого добавочного. Стоимость телефонии, интернета и обслуживания указывается в предложении.',
+                ],
+                2 => [
+                    'q' => 'Что такое SIP-транк и подойдёт ли он моей компании?',
+                    'a' => 'SIP-транк соединяет телефонную службу и совместимую АТС по IP. Число одновременных звонков зависит от договора. Возможность использовать текущие номера, ёмкость каналов и требования к соединению проверяются с оператором и с учётом вашей конфигурации.',
+                ],
+                3 => [
+                    'q' => 'На каких телефонах работает ServerNet Voice?',
+                    'a' => 'Предварительная версия 0.1.0 доступна для Android 9+ и занимает около 30 МБ. Нужна активированная личная учётная запись SIP: установка приложения не создаёт телефонную линию или добавочный номер.',
+                ],
+                4 => [
+                    'q' => 'Приложение сначала звонит на мою SIM-карту?',
+                    'a' => 'Нет. Звук передаётся через интернет и подключённую учётную запись SIP, без предварительного вызова на SIM-карту для соединения. Для внешних звонков всё равно нужны активная исходящая линия и соответствующая настройка АТС.',
+                ],
+                5 => [
+                    'q' => 'Будут ли поступать звонки при закрытом приложении?',
+                    'a' => 'В предварительной версии для входящих вызовов нужны подключённая учётная запись и активная фоновая служба. Принудительная остановка, ограничения батареи или потеря связи могут помешать приёму. Уведомление, пробуждающее полностью остановленное приложение, пока не поддерживается.',
+                ],
+                6 => [
+                    'q' => 'Могу ли я настроить голосовое меню и запись в приложении?',
+                    'a' => 'IVR, очереди, маршруты номеров и правила записи — функции АТС, которые настраиваются при внедрении. Приложение Android предназначено для звонков пользователей. Эта предварительная версия не является панелью управления АТС.',
+                ],
+                7 => [
+                    'q' => 'Как рассчитывается стоимость подключения и использования?',
+                    'a' => 'Учитываем добавочные, одновременные звонки, номера или SIP-транк, функции и объём поддержки. Предложение адаптировано к вашей компании и отдельно указывает стоимость подключения, подписки, телефонии и звонков.',
+                ],
+            ],
+            'cta_t' => 'Спроектируем процесс деловых звонков вместе с вами',
+            'cta_d' => 'Расскажите о числе сотрудников и филиалов, текущих номерах и потребности в одновременных вызовах. ServerNet предложит подходящие варианты подключения и функции, а также оценит стоимость.',
+            'cta_btn' => 'Получить консультацию по облачной телефонии',
+            'cta_btn2' => 'Связаться с ServerNet',
+        ],
+        'az' => [
+            'meta_t' => 'Bulud telefonu, iş daxili nömrələri və SIP Trunk',
+            'meta_d' => 'Əməkdaşları və müştəriləri ServerNet bulud telefoniyası ilə birləşdirin: iş daxili nömrələri, IVR, zəng növbələri, SIP Trunk inteqrasiyası və Android üçün ServerNet Voice tətbiqi.',
+            'badge' => 'ServerNet bulud telefonu · komandanızı birləşdirin',
+            'h1a' => 'ServerNet bulud telefonu.',
+            'h1b' => 'Komandanızın işlədiyi hər yerdə.',
+            'lead' => 'Ofisi, filialları və uzaqdan işləyən komandanı bulud biznes telefon sistemi ilə birləşdirin. Həmkarlar daxili nömrələrlə əlaqə saxlayır, müştərilər lazımi şöbəyə çatır, xarici zənglər isə icazəli biznes xətti ilə gedir. ServerNet sistemi layihələndirmək, qurmaq və komandaya təqdim etməkdə kömək edir.',
+            'cta1' => [
+                'label' => 'Şirkətimin telefon sistemini planlaşdır',
+                'href' => 'contact',
+            ],
+            'cta2' => [
+                'label' => 'Android tətbiqi və yükləmə',
+                'href' => '#voice-app',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Daxili nömrələr',
+                    'l' => 'Əməkdaşları və filialları birləşdirin',
+                ],
+                1 => [
+                    'n' => 'Xarici zənglər',
+                    'l' => 'İcazəli biznes xəttindən istifadə edin',
+                ],
+                2 => [
+                    'n' => 'IVR menyusu',
+                    'l' => 'Zəng edənləri uyğun komandaya yönləndirin',
+                ],
+                3 => [
+                    'n' => 'Android tətbiqi',
+                    'l' => 'ServerNet Voice · sınaq buraxılışı',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'Daxili və xarici zənglər',
+                ],
+                1 => [
+                    'icon' => 'headset',
+                    't' => 'IVR və zəng növbələri',
+                ],
+                2 => [
+                    'icon' => 'flow',
+                    't' => 'SIP Trunk inteqrasiyasının planlaşdırılması',
+                ],
+                3 => [
+                    'icon' => 'smartphone',
+                    't' => 'ServerNet-in Android tətbiqi',
+                ],
+            ],
+            'features_badge' => 'Biznes telefoniyasının imkanları',
+            'features_t' => 'Həmkarlarla ünsiyyətdən müştəri xidmətinədək',
+            'features_d' => 'İmkanları komandanın ölçüsünə, telefon xidmətinə, eyni vaxtlı zəng tutumuna və cavablandırma qaydasına uyğun seçib qururuq.',
+            'features' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'Əməkdaşların və filialların daxili nömrələri',
+                    'd' => 'Komanda üzvlərinə daxili nömrə verin ki, ofisdəki, filialdakı və uzaqdan işləyən əməkdaşlar PBX vasitəsilə əlaqə saxlaya bilsin. Daxili nömrələrin sayı seçilən plandan asılıdır.',
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'Android üçün ServerNet Voice tətbiqi',
+                    'd' => 'Telefon və daxili nömrələrə internet zəngləri, kontaktlar, zəng tarixçəsi, mikrofonu susdurma, səsgücləndirici və gözlətmə. 0.1.0 sınaq buraxılışı Android 9+ dəstəkləyir və aktiv fərdi SIP hesabı tələb edir.',
+                ],
+                2 => [
+                    'icon' => 'phone',
+                    't' => 'Gələn və gedən iş zəngləri',
+                    'd' => 'Müştəri zənglərini və şəhər və ya mobil nömrələrə zəngləri icazəli iş xətti üzərindən qurun. Çıxış icazəsi, nömrənin göstərilməsi və danışıq tarifləri xəttə və xidmət müqaviləsinə bağlıdır.',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Avtomatik IVR səsli menyusu',
+                    'd' => 'Şirkətin strukturuna uyğun salamlama, satış və dəstək menyuları, iş saatlarında yönləndirmə və iş vaxtından sonrakı zəng qaydasını hazırlayın.',
+                ],
+                4 => [
+                    'icon' => 'flow',
+                    't' => 'SIP Trunk və PBX inteqrasiyası',
+                    'd' => 'Tələblərə cavab verən telefon xətti və ya SIP Trunk bağlantısını uyğun PBX üçün yoxlayıb qururuq. Nömrələr və eyni vaxtlı zəng tutumu operator dəstəyi, texniki uyğunluq və seçilən plandan asılıdır.',
+                ],
+                5 => [
+                    'icon' => 'user',
+                    't' => 'Zəng növbələri və cavab qrupları',
+                    'd' => 'Satış və ya dəstək üçün zəng qrupları və növbələr qurun; cavab prosesinizə uyğun olaraq buraxılmış zənglərin yönləndirilməsini və gözləmə musiqisini tənzimləyin.',
+                ],
+                6 => [
+                    'icon' => 'restore',
+                    't' => 'Müəyyən saxlanma müddətli zəng yazısı',
+                    'd' => 'Dəstəklənən planlarda zəng yazısını və arxivi qurun, təqib və keyfiyyət yoxlaması üçün əməkdaşların giriş hüquqlarını və saxlanma müddətlərini dəqiq müəyyən edin.',
+                ],
+                7 => [
+                    'icon' => 'gauge',
+                    't' => 'Zəng hesabatları və müştərilərlə təqib',
+                    'd' => 'Xidmətə daxil olan PBX imkanları çərçivəsində gələn, gedən, buraxılmış zənglər və müddət barədə hesabatlardan istifadə edin ki, təqibi yaxşılaşdırıb cavab performansını dəyərləndirəsiniz.',
+                ],
+                8 => [
+                    'icon' => 'headset',
+                    't' => 'Quraşdırma, təlim və dəstək',
+                    'd' => 'Daxili nömrələrin planından və uyğun cihazların tənzimlənməsindən əməkdaş təlimi və gələn-gedən zənglərin qəbul yoxlamalarınadək təhvil və dəstək həcmi xidmət təklifində müəyyən edilir.',
+                ],
+            ],
+            'usecases_badge' => 'İşinizə uyğun hazırlanır',
+            'usecases_t' => 'Ofis, uzaqdan iş və müştəri xidməti üçün vahid yanaşma',
+            'usecases_d' => 'Telefon sisteminin dizaynını filiallarınız, komanda ölçüsü və zəng qaydalarınız müəyyən edir.',
+            'usecases' => [
+                0 => [
+                    'icon' => 'user',
+                    't' => 'Ofis və şöbələr',
+                    'items' => [
+                        0 => 'Əməkdaşlar və şöbələr üçün müəyyən edilmiş daxili nömrələr',
+                        1 => 'Satış, dəstək və idarəetmə üçün səsli menyular',
+                        2 => 'İş saatlarında zənglərin cavablandırılması üçün marşrutlar',
+                    ],
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'Uzaqdan və bir neçə filialda işləyən komandalar',
+                    'items' => [
+                        0 => 'Uyğun cihazlardan internet üzərindən giriş',
+                        1 => 'Fərdi telefon hesabı ilə Android tətbiqi',
+                        2 => 'İcazəli xəttiniz üzərindən iş zəngləri',
+                    ],
+                ],
+                2 => [
+                    'icon' => 'headset',
+                    't' => 'Satış və müştəri xidməti',
+                    'items' => [
+                        0 => 'Tutumunuza uyğun zəng növbələri və qruplar',
+                        1 => 'Buraxılmış zənglərin və danışıq müddətinin izlənməsi',
+                        2 => 'Dəstəklənən planlarda zəng yazısı və hesabat',
+                    ],
+                ],
+            ],
+            'steps_badge' => 'Layihədən ilk zəngə qədər',
+            'steps_t' => 'Şirkətiniz üçün üç addımda telefon sistemi',
+            'steps' => [
+                0 => [
+                    't' => 'Tələbləri və bağlantını qiymətləndirin',
+                    'd' => 'Daxili nömrələri, eyni vaxtlı zəngləri, nömrələri, interneti və telefon xətti və ya SIP Trunk uyğunluğunu yoxlayırıq. Sonra texniki və qiymət təklifi hazırlayırıq.',
+                ],
+                1 => [
+                    't' => 'Zəngləri qurun və yoxlayın',
+                    'd' => 'Daxili nömrələri, IVR-ni və zəng marşrutlarını qururuq. Sonra icazəli sınaq xəttinizlə zəng edən nömrənin göstərilməsini və ikitərəfli səsi yoxlayırıq.',
+                ],
+                2 => [
+                    't' => 'Təlim keçin və zəngləri qəbul etməyə başlayın',
+                    'd' => 'İstifadəçilərə fərdi qoşulma məlumatı, uyğun cihazlar üzrə göstərişlər və gündəlik zənglər üçün təlim verilir.',
+                ],
+            ],
+            'faq_t' => 'Bulud telefonu və ServerNet Voice haqqında suallar',
+            'faq' => [
+                0 => [
+                    'q' => 'Bulud telefon sistemi biznesə nə verir?',
+                    'a' => 'Şirkətin PBX-i ofisdə fiziki quraşdırılmaq əvəzinə bulud infrastrukturunda qurulur. İşçilərin daxili nömrələri, IVR və müştəri zənglərinin marşrutları müəyyən iş axınına uyğun işləyir. Yekun funksiyalar və tutum xidmət planında göstərilir.',
+                ],
+                1 => [
+                    'q' => 'Əməkdaşlar daxili və xarici nömrələrə zəng edə bilərmi?',
+                    'a' => 'Bəli. Daxili nömrələr və istifadəçilər qurulduqdan sonra daxili zənglər PBX vasitəsilə gedir. Şəhər və mobil nömrələrə zəng üçün icazəli aktiv çıxış xətti və həmin daxili nömrəyə çıxış icazəsi lazımdır. Telefon, internet və xidmət haqları təklifdə göstərilir.',
+                ],
+                2 => [
+                    'q' => 'SIP Trunk nədir və biznesim ondan istifadə edə bilərmi?',
+                    'a' => 'SIP Trunk telefon xidməti ilə uyğun PBX arasında IP əsaslı bağlantı yaradır. Müqavilədən asılı olaraq bir neçə eyni vaxtlı zəngi dəstəkləyə bilər. Cari nömrələrin uyğunluğu, kanal tutumu və bağlantı tələbləri operatorla və texniki mühitinizə görə yoxlanılır.',
+                ],
+                3 => [
+                    'q' => 'ServerNet Voice hansı telefonları dəstəkləyir?',
+                    'a' => '0.1.0 sınaq buraxılışı Android 9+ telefonları üçündür və təxminən 30 MB-dır. Aktiv fərdi SIP hesabı tələb olunur; tətbiqi quraşdırmaq telefon xətti və ya daxili nömrə yaratmır.',
+                ],
+                4 => [
+                    'q' => 'Tətbiq əvvəlcə SIM kartıma zəng edirmi?',
+                    'a' => 'Xeyr. Səs internet və bağlı SIP hesabı üzərindən ötürülür; zəngi birləşdirmək üçün əvvəlcə SIM kartınıza zəng edilmir. Xarici zənglər yenə də aktiv çıxış xətti və PBX konfiqurasiyasından asılıdır.',
+                ],
+                5 => [
+                    'q' => 'Tətbiq bağlı olanda gələn zənglər çatacaqmı?',
+                    'a' => 'Bu sınaq versiyasında gələn zəng üçün hesab bağlantısı və fon xidməti aktiv qalmalıdır. Tətbiqi məcburi dayandırmaq, batareya məhdudiyyəti və ya bağlantının kəsilməsi zəngin çatmasına mane ola bilər. Tətbiq tam dayanandan sonra push bildirişi ilə oyatma hələ mövcud deyil.',
+                ],
+                6 => [
+                    'q' => 'IVR və zəng yazısını tətbiqdən qura bilərəmmi?',
+                    'a' => 'IVR, növbələr, nömrə marşrutları və zəng yazısı qaydası xidmət qurularkən tənzimlənən PBX imkanlarıdır. Android tətbiqi istifadəçinin zəng müştərisidir; bu sınaq buraxılışı PBX idarəetmə paneli deyil.',
+                ],
+                7 => [
+                    'q' => 'Quraşdırma və istifadə necə qiymətləndirilir?',
+                    'a' => 'Daxili nömrələri, eyni vaxtlı zəngləri, nömrələri və ya SIP Trunk bağlantısını, seçilən funksiyaları və dəstək həcmini nəzərdən keçiririk. Quraşdırma, abunə və telefon xidməti ilə danışıq haqları biznes tələblərinizə uyğun təklifdə açıqlanır.',
+                ],
+            ],
+            'cta_t' => 'İş zənglərinizin axınını birgə planlaşdıraq',
+            'cta_d' => 'Komanda və filial sayını, mövcud nömrələri və eyni vaxtlı zəng ehtiyacını bildirin. ServerNet uyğun bağlantı və funksiyaları təklif edib təxmini dəyəri açıqlayacaq.',
+            'cta_btn' => 'Bulud telefonu üçün məsləhət alın',
+            'cta_btn2' => 'ServerNet ilə əlaqə saxlayın',
+        ],
+        'fr' => [
+            'meta_t' => 'Téléphonie cloud, postes d’entreprise et SIP Trunk',
+            'meta_d' => 'Reliez vos équipes et vos clients avec la téléphonie cloud ServerNet : postes internes, serveur vocal IVR, files d’appels, intégration SIP Trunk et application ServerNet Voice pour Android.',
+            'badge' => 'Téléphonie cloud ServerNet · reliez votre équipe',
+            'h1a' => 'Téléphonie cloud ServerNet.',
+            'h1b' => 'Là où votre équipe travaille.',
+            'lead' => 'Au bureau, en agence ou à distance, réunissez vos équipes avec un standard téléphonique cloud. Les collègues s’appellent par leur poste, les clients atteignent le bon service et les appels externes passent par votre ligne professionnelle autorisée. ServerNet vous accompagne dans la conception, la configuration et la prise en main.',
+            'cta1' => [
+                'label' => 'Concevoir mon standard professionnel',
+                'href' => 'contact',
+            ],
+            'cta2' => [
+                'label' => 'Application Android et téléchargement',
+                'href' => '#voice-app',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'Postes internes',
+                    'l' => 'Reliez collègues et agences',
+                ],
+                1 => [
+                    'n' => 'Appels externes',
+                    'l' => 'Utilisez une ligne professionnelle autorisée',
+                ],
+                2 => [
+                    'n' => 'Menu vocal IVR',
+                    'l' => 'Orientez les appelants vers la bonne équipe',
+                ],
+                3 => [
+                    'n' => 'Application pour Android',
+                    'l' => 'ServerNet Voice · version de prévisualisation',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'Appels internes et externes',
+                ],
+                1 => [
+                    'icon' => 'headset',
+                    't' => 'Menu vocal IVR et files d’appels',
+                ],
+                2 => [
+                    'icon' => 'flow',
+                    't' => 'Préparation de l’intégration SIP Trunk',
+                ],
+                3 => [
+                    'icon' => 'smartphone',
+                    't' => 'Application Android de ServerNet',
+                ],
+            ],
+            'features_badge' => 'Fonctions de téléphonie professionnelle',
+            'features_t' => 'Des échanges entre collègues au service client',
+            'features_d' => 'Nous sélectionnons et configurons les fonctions selon la taille de votre équipe, la ligne disponible, le nombre d’appels simultanés et votre organisation de l’accueil téléphonique.',
+            'features' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'Postes internes pour les employés et les agences',
+                    'd' => 'Attribuez des postes pour que les collègues du bureau, des agences et en télétravail communiquent via le PBX. Le nombre de postes dépend de l’offre choisie.',
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'L’application ServerNet Voice pour Android',
+                    'd' => 'Appels Internet vers les numéros et les postes, contacts, historique, micro coupé, haut-parleur et mise en attente. La version de prévisualisation 0.1.0 est compatible avec Android 9+ et exige un compte SIP individuel activé.',
+                ],
+                2 => [
+                    'icon' => 'phone',
+                    't' => 'Appels professionnels entrants et sortants',
+                    'd' => 'Configurez les appels des clients et les appels vers les fixes ou les mobiles via une ligne professionnelle autorisée. Les permissions d’appel sortant, l’identification de l’appelant et les tarifs dépendent de la ligne et du contrat.',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'Standard automatique IVR',
+                    'd' => 'Adaptez le message d’accueil, les menus vente et assistance, le routage pendant les heures ouvrées et le traitement en dehors de ces heures à l’organisation de votre entreprise.',
+                ],
+                4 => [
+                    'icon' => 'flow',
+                    't' => 'Intégration SIP Trunk et PBX',
+                    'd' => 'Nous évaluons et configurons les connexions compatibles entre une ligne téléphonique ou un SIP Trunk et votre PBX. Les numéros et la capacité d’appels simultanés dépendent de l’opérateur, de la compatibilité technique et de l’offre choisie.',
+                ],
+                5 => [
+                    'icon' => 'user',
+                    't' => 'Files d’appels et groupes de réponse',
+                    'd' => 'Créez des groupes de sonnerie et des files pour la vente ou l’assistance, avec un traitement des appels manqués et une musique d’attente adaptés à votre accueil.',
+                ],
+                6 => [
+                    'icon' => 'restore',
+                    't' => 'Enregistrement avec durée de conservation définie',
+                    'd' => 'Sur les offres compatibles, configurez l’enregistrement et l’archivage avec des droits d’accès et des durées de conservation explicites, pour le suivi et le contrôle qualité.',
+                ],
+                7 => [
+                    'icon' => 'gauge',
+                    't' => 'Rapports d’appels et suivi client',
+                    'd' => 'Utilisez les rapports d’appels entrants, sortants et manqués ainsi que les durées pour améliorer le suivi et évaluer la prise en charge, selon les fonctions du PBX incluses dans votre service.',
+                ],
+                8 => [
+                    'icon' => 'headset',
+                    't' => 'Mise en service, formation et assistance',
+                    'd' => 'De la planification des postes et du réglage des appareils compatibles à la formation et aux tests d’acceptation des appels entrants et sortants, la proposition précise la livraison et l’assistance.',
+                ],
+            ],
+            'usecases_badge' => 'Pensé pour votre activité',
+            'usecases_t' => 'Une même approche pour le bureau, le télétravail et le service client',
+            'usecases_d' => 'Vos agences, la taille de l’équipe et les habitudes d’appel orientent la conception du standard.',
+            'usecases' => [
+                0 => [
+                    'icon' => 'user',
+                    't' => 'Bureau et services',
+                    'items' => [
+                        0 => 'Des postes définis pour les employés et les services',
+                        1 => 'Menus vocaux pour la vente, l’assistance et la direction',
+                        2 => 'Routage des réponses pendant les heures ouvrées',
+                    ],
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'Équipes à distance et multisites',
+                    'items' => [
+                        0 => 'Accès par Internet depuis des appareils compatibles',
+                        1 => 'Application Android avec un compte téléphonique individuel',
+                        2 => 'Appels professionnels via votre ligne autorisée',
+                    ],
+                ],
+                2 => [
+                    'icon' => 'headset',
+                    't' => 'Vente et service client',
+                    'items' => [
+                        0 => 'Files et groupes dimensionnés selon votre capacité',
+                        1 => 'Suivi des appels manqués et de la durée des échanges',
+                        2 => 'Enregistrement et rapports sur les offres compatibles',
+                    ],
+                ],
+            ],
+            'steps_badge' => 'De la conception au premier appel',
+            'steps_t' => 'Le standard de votre entreprise en trois étapes',
+            'steps' => [
+                0 => [
+                    't' => 'Évaluer les besoins et la connectivité',
+                    'd' => 'Nous examinons les postes, les appels simultanés, les numéros, la connexion Internet et la compatibilité de la ligne ou du SIP Trunk, puis nous présentons une proposition technique et tarifaire.',
+                ],
+                1 => [
+                    't' => 'Configurer et vérifier les appels',
+                    'd' => 'Configurons les postes, l’IVR et les routes d’appel, puis vérifions l’identification de l’appelant et l’audio dans les deux sens sur votre ligne de test autorisée.',
+                ],
+                2 => [
+                    't' => 'Former l’équipe et commencer à répondre',
+                    'd' => 'Chaque utilisateur reçoit ses paramètres de connexion et des conseils sur les appareils compatibles, ainsi qu’une formation aux appels de tous les jours.',
+                ],
+            ],
+            'faq_t' => 'Questions sur la téléphonie cloud et ServerNet Voice',
+            'faq' => [
+                0 => [
+                    'q' => 'À quoi sert un standard cloud pour une entreprise ?',
+                    'a' => 'Le PBX de l’entreprise est configuré sur une infrastructure cloud au lieu d’être installé physiquement au bureau. Les postes internes, l’IVR et le routage client suivent une organisation définie. Les fonctions et capacités finales figurent dans l’offre.',
+                ],
+                1 => [
+                    'q' => 'Les employés peuvent-ils appeler des postes et des numéros externes ?',
+                    'a' => 'Oui. Une fois les postes et les comptes configurés, les appels internes passent par le PBX. Pour joindre un fixe ou un mobile, il faut une ligne sortante active et autorisée ainsi que la permission d’appel pour le poste. Les frais de téléphonie, d’Internet et de service figurent dans la proposition.',
+                ],
+                2 => [
+                    'q' => 'Qu’est-ce qu’un SIP Trunk et mon entreprise peut-elle l’utiliser ?',
+                    'a' => 'Le SIP Trunk relie par IP un service téléphonique et un PBX compatible. Selon le contrat, il peut prendre en charge plusieurs appels simultanés. La conservation des numéros, le nombre de canaux et les exigences de connexion sont vérifiés auprès de l’opérateur et selon votre configuration.',
+                ],
+                3 => [
+                    'q' => 'Quels téléphones sont compatibles avec ServerNet Voice ?',
+                    'a' => 'La version de prévisualisation 0.1.0 est disponible sur Android 9+ et pèse environ 30 Mo. Elle nécessite un compte SIP individuel activé ; l’installation ne crée ni ligne ni poste.',
+                ],
+                4 => [
+                    'q' => 'L’application appelle-t-elle d’abord ma carte SIM ?',
+                    'a' => 'Non. Le son passe par Internet et le compte SIP connecté, sans faire sonner d’abord la carte SIM pour établir la communication. Les appels externes restent soumis à une ligne sortante active et à la configuration du PBX.',
+                ],
+                5 => [
+                    'q' => 'Les appels entrants arrivent-ils quand l’application est fermée ?',
+                    'a' => 'Dans cette préversion, la réception nécessite que le compte reste connecté et que le service d’arrière-plan soit actif. Un arrêt forcé, des restrictions de batterie ou une perte de connexion peuvent la bloquer. Le réveil par notification push après l’arrêt complet de l’application n’est pas encore disponible.',
+                ],
+                6 => [
+                    'q' => 'Puis-je régler l’IVR et l’enregistrement depuis l’application ?',
+                    'a' => 'L’IVR, les files, le routage des numéros et les règles d’enregistrement sont des fonctions du PBX configurées à la mise en service. L’application Android sert à passer des appels ; cette préversion n’est pas une console d’administration du PBX.',
+                ],
+                7 => [
+                    'q' => 'Comment sont calculés les frais d’installation et d’utilisation ?',
+                    'a' => 'Nous évaluons les postes, les appels simultanés, les numéros ou le SIP Trunk, les fonctions choisies et le périmètre d’assistance. Les frais de mise en service, d’abonnement, de téléphonie et d’appel sont détaillés dans une proposition adaptée à l’entreprise.',
+                ],
+            ],
+            'cta_t' => 'Concevons votre accueil téléphonique professionnel',
+            'cta_d' => 'Indiquez la taille de l’équipe et le nombre d’agences, vos numéros actuels et les besoins d’appels simultanés. ServerNet vous présentera les options de connexion et les fonctions adaptées avec une estimation de coût.',
+            'cta_btn' => 'Demander un conseil en téléphonie cloud',
+            'cta_btn2' => 'Contacter l’équipe ServerNet',
+        ],
+        'ar' => [
+            'meta_t' => 'الهاتف السحابي والأرقام الداخلية للشركات وSIP Trunk',
+            'meta_d' => 'اربط الموظفين والعملاء عبر الهاتف السحابي من ServerNet: أرقام داخلية للشركات، وقوائم IVR، وطوابير مكالمات، وتكامل SIP Trunk، وتطبيق ServerNet Voice لنظام Android.',
+            'badge' => 'هاتف ServerNet السحابي · اربط أفراد فريقك',
+            'h1a' => 'هاتف ServerNet السحابي.',
+            'h1b' => 'أينما يعمل فريقك.',
+            'lead' => 'اربط المكتب والفروع والفريق العامل عن بُعد بنظام هاتف أعمال سحابي. يتّصل الزملاء عبر أرقامهم الداخلية، ويصل العملاء إلى القسم المناسب، وتُجرى الاتصالات الخارجية عبر خط شركتك المخوّل. يساعدك ServerNet في تصميم الخدمة وإعدادها وتعريف فريقك بها.',
+            'cta1' => [
+                'label' => 'خطّط لنظام هاتف شركتي',
+                'href' => 'contact',
+            ],
+            'cta2' => [
+                'label' => 'تطبيق Android وتنزيله',
+                'href' => '#voice-app',
+            ],
+            'stats' => [
+                0 => [
+                    'n' => 'الأرقام الداخلية',
+                    'l' => 'اربط الزملاء والفروع',
+                ],
+                1 => [
+                    'n' => 'المكالمات الخارجية',
+                    'l' => 'استخدم خط أعمال مخوّلًا',
+                ],
+                2 => [
+                    'n' => 'قائمة IVR الصوتية',
+                    'l' => 'وجّه المتصلين إلى الفريق المناسب',
+                ],
+                3 => [
+                    'n' => 'تطبيق لنظام Android',
+                    'l' => 'ServerNet Voice · نسخة معاينة',
+                ],
+            ],
+            'trust' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'مكالمات داخلية وخارجية',
+                ],
+                1 => [
+                    'icon' => 'headset',
+                    't' => 'قائمة IVR وطوابير المكالمات',
+                ],
+                2 => [
+                    'icon' => 'flow',
+                    't' => 'التخطيط لتكامل SIP Trunk',
+                ],
+                3 => [
+                    'icon' => 'smartphone',
+                    't' => 'تطبيق ServerNet لنظام Android',
+                ],
+            ],
+            'features_badge' => 'إمكانات هاتف الأعمال',
+            'features_t' => 'من محادثات الزملاء إلى خدمة العملاء',
+            'features_d' => 'نختار الإمكانات ونضبطها بحسب حجم فريقك وخدمة الهاتف وسعة المكالمات المتزامنة وآلية الردّ.',
+            'features' => [
+                0 => [
+                    'icon' => 'phone',
+                    't' => 'أرقام داخلية للموظفين والفروع',
+                    'd' => 'خصّص رقمًا داخليًا لكل عضو ليتواصل موظفو المكتب والفروع والزملاء عن بُعد عبر PBX. يتوقّف عدد الأرقام الداخلية على الخطة المختارة.',
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'تطبيق ServerNet Voice لنظام Android',
+                    'd' => 'مكالمات إنترنت إلى الأرقام الهاتفية والداخلية، وجهات اتصال وسجلّ مكالمات وكتم للميكروفون ومكبّر صوت وانتظار. تدعم نسخة المعاينة 0.1.0 نظام Android 9+ وتتطلّب حساب SIP فرديًا مفعّلًا.',
+                ],
+                2 => [
+                    'icon' => 'phone',
+                    't' => 'مكالمات الأعمال الواردة والصادرة',
+                    'd' => 'اضبط مكالمات العملاء والاتصال بالأرقام الأرضية أو المحمولة عبر خط أعمال مخوّل. تعتمد أذونات المكالمات الصادرة ومعرّف المتصل وأسعار المكالمات على الخط واتفاقية الخدمة.',
+                ],
+                3 => [
+                    'icon' => 'headset',
+                    't' => 'ردّ آلي بقائمة IVR',
+                    'd' => 'صمّم رسالة الترحيب وقوائم المبيعات والدعم ومسار المكالمات خلال ساعات العمل وخارجها بما يناسب هيكل شركتك.',
+                ],
+                4 => [
+                    'icon' => 'flow',
+                    't' => 'تكامل SIP Trunk مع PBX',
+                    'd' => 'نقيّم توصيلات خط الهاتف أو SIP Trunk المؤهّلة ونضبطها مع PBX متوافق. تعتمد الأرقام وسعة المكالمات المتزامنة على دعم المشغّل والتوافق التقني والخطة المختارة.',
+                ],
+                5 => [
+                    'icon' => 'user',
+                    't' => 'طوابير المكالمات ومجموعات الردّ',
+                    'd' => 'أنشئ مجموعات رنين وطوابير للمبيعات أو الدعم، واضبط توجيه المكالمات الفائتة وموسيقى الانتظار بما يلائم آلية الردّ لديك.',
+                ],
+                6 => [
+                    'icon' => 'restore',
+                    't' => 'تسجيل بفترة احتفاظ محدّدة',
+                    'd' => 'في الخطط الداعمة، اضبط التسجيل والأرشفة مع تحديد صلاحيات الموظفين وفترات الاحتفاظ بوضوح لدعم المتابعة ومراجعة الجودة.',
+                ],
+                7 => [
+                    'icon' => 'gauge',
+                    't' => 'تقارير المكالمات ومتابعة العملاء',
+                    'd' => 'استخدم تقارير المكالمات الواردة والصادرة والفائتة ومددها لتحسين المتابعة وتقييم أداء الردّ، وفق إمكانات PBX المشمولة في خدمتك.',
+                ],
+                8 => [
+                    'icon' => 'headset',
+                    't' => 'الإعداد والتدريب والدعم',
+                    'd' => 'من تخطيط الأرقام الداخلية وضبط الأجهزة المتوافقة إلى تدريب الموظفين واختبارات قبول المكالمات الواردة والصادرة، يحدّد عرض الخدمة نطاق التسليم والدعم.',
+                ],
+            ],
+            'usecases_badge' => 'مصمّم لطريقة عملك',
+            'usecases_t' => 'نهج واحد للمكتب والعمل عن بُعد وخدمة العملاء',
+            'usecases_d' => 'يتشكّل تصميم نظام الهاتف بحسب فروعك وحجم فريقك وأنماط مكالماتك.',
+            'usecases' => [
+                0 => [
+                    'icon' => 'user',
+                    't' => 'المكتب والأقسام',
+                    'items' => [
+                        0 => 'أرقام داخلية محدّدة للموظفين والأقسام',
+                        1 => 'قوائم صوتية للمبيعات والدعم والإدارة',
+                        2 => 'مسارات الردّ خلال ساعات العمل',
+                    ],
+                ],
+                1 => [
+                    'icon' => 'smartphone',
+                    't' => 'الفرق عن بُعد ومتعدّدة الفروع',
+                    'items' => [
+                        0 => 'وصول عبر الإنترنت من الأجهزة المتوافقة',
+                        1 => 'تطبيق Android بحساب هاتف فردي',
+                        2 => 'مكالمات الأعمال عبر خطّك المخوّل',
+                    ],
+                ],
+                2 => [
+                    'icon' => 'headset',
+                    't' => 'المبيعات وخدمة العملاء',
+                    'items' => [
+                        0 => 'طوابير ومجموعات ملائمة لسعتك',
+                        1 => 'متابعة المكالمات الفائتة ومدد المكالمات',
+                        2 => 'التسجيل والتقارير في الخطط الداعمة',
+                    ],
+                ],
+            ],
+            'steps_badge' => 'من التصميم إلى المكالمة الأولى',
+            'steps_t' => 'نظام هاتف لشركتك في ثلاث خطوات',
+            'steps' => [
+                0 => [
+                    't' => 'تقييم الاحتياجات والاتصال',
+                    'd' => 'نراجع الأرقام الداخلية والمكالمات المتزامنة والأرقام واتصال الإنترنت وتوافق خط الهاتف أو SIP Trunk، ثم نقدّم عرضًا تقنيًا وتقديرًا للتكلفة.',
+                ],
+                1 => [
+                    't' => 'إعداد المكالمات والتحقّق منها',
+                    'd' => 'نضبط الأرقام الداخلية وقائمة IVR ومسارات المكالمات، ثم نتحقّق من معرّف المتصل والصوت في الاتجاهين باستخدام خط الاختبار المخوّل لديك.',
+                ],
+                2 => [
+                    't' => 'تدريب الفريق والبدء في الردّ',
+                    'd' => 'يتسلّم المستخدمون بيانات اتصالهم الفردية وإرشادات الأجهزة المتوافقة، مع تدريب على المكالمات اليومية.',
+                ],
+            ],
+            'faq_t' => 'أسئلة حول الهاتف السحابي وServerNet Voice',
+            'faq' => [
+                0 => [
+                    'q' => 'ماذا يقدّم نظام الهاتف السحابي للشركة؟',
+                    'a' => 'يُضبط PBX للشركة على البنية التحتية السحابية بدل تركيبه فعليًا في المكتب. تتبع أرقام الموظفين الداخلية وقائمة IVR ومسارات مكالمات العملاء آلية محدّدة، وتوضّح خطة الخدمة الإمكانات والسعة النهائية.',
+                ],
+                1 => [
+                    'q' => 'هل يستطيع الموظفون الاتصال بالأرقام الداخلية والخارجية؟',
+                    'a' => 'نعم. بعد إعداد الأرقام الداخلية والمستخدمين، تمرّ المكالمات الداخلية عبر PBX. ويتطلّب الاتصال بالأرضي أو المحمول خطًا صادرًا مخوّلًا ونشطًا وإذنًا للرقم الداخلي المعني. يوضّح العرض رسوم الهاتف والإنترنت والخدمة.',
+                ],
+                2 => [
+                    'q' => 'ما هو SIP Trunk وهل يلائم شركتي؟',
+                    'a' => 'يوفّر SIP Trunk اتصالًا عبر IP بين خدمة الهاتف وPBX متوافق. ويمكنه دعم عدة مكالمات متزامنة بحسب العقد. ويجري التحقّق من أهلية الأرقام الحالية وسعة القنوات ومتطلبات الاتصال مع المشغّل وبحسب إعداداتك التقنية.',
+                ],
+                3 => [
+                    'q' => 'ما الهواتف التي تدعم ServerNet Voice؟',
+                    'a' => 'تتوفر نسخة المعاينة 0.1.0 لهواتف Android 9+ ويبلغ حجمها نحو 30 ميغابايت. وتتطلّب حساب SIP فرديًا مفعّلًا؛ ولا ينشئ تثبيت التطبيق خط هاتف أو رقمًا داخليًا.',
+                ],
+                4 => [
+                    'q' => 'هل يتصل التطبيق بشريحة SIM أولًا؟',
+                    'a' => 'لا. ينتقل الصوت عبر الإنترنت وحساب SIP المتصل، دون الاتصال بشريحة SIM أولًا لربط المكالمة. وتظل المكالمات الخارجية مشروطة بخط صادر نشط وإعداد PBX المناسب.',
+                ],
+                5 => [
+                    'q' => 'هل تصل المكالمات الواردة عند إغلاق التطبيق؟',
+                    'a' => 'في نسخة المعاينة يجب أن يبقى الحساب متصلًا وخدمة الخلفية نشطة لاستقبال المكالمات. وقد يمنع الإيقاف الإجباري أو قيود البطارية أو انقطاع الاتصال وصولها. ولا تتوفر بعد ميزة إيقاظ التطبيق بإشعار دفع بعد إنهائه تمامًا.',
+                ],
+                6 => [
+                    'q' => 'هل أضبط IVR وسياسة التسجيل داخل التطبيق؟',
+                    'a' => 'تُضبط قائمة IVR والطوابير وتوجيه الأرقام وسياسة التسجيل ضمن إمكانات PBX عند إعداد الخدمة. أما تطبيق Android فهو برنامج مكالمات للمستخدم، وهذه النسخة ليست لوحة لإدارة PBX.',
+                ],
+                7 => [
+                    'q' => 'كيف تُسعَّر عملية الإعداد والاستخدام؟',
+                    'a' => 'نراجع الأرقام الداخلية والمكالمات المتزامنة والأرقام أو SIP Trunk والإمكانات المختارة ونطاق الدعم. يوضّح العرض رسوم الإعداد والاشتراك وخدمة الهاتف والمكالمات بما يتناسب مع متطلبات شركتك.',
+                ],
+            ],
+            'cta_t' => 'لنصمّم آلية مكالمات الأعمال لديك',
+            'cta_d' => 'أخبرنا بحجم فريقك وعدد فروعك والأرقام الحالية وعدد المكالمات المتزامنة المطلوب. يوضّح لك ServerNet خيارات الاتصال والإمكانات المناسبة والتكلفة التقديرية.',
+            'cta_btn' => 'اطلب استشارة بشأن الهاتف السحابي',
+            'cta_btn2' => 'تواصل مع ServerNet',
         ],
     ],
 

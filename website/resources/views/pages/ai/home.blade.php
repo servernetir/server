@@ -91,6 +91,7 @@
 <section class="ai-endcap"><div><h2>{{ __('ai_experience.start_title') }}</h2><p>{{ __('ai_experience.start_text') }}</p></div><div class="ai-actions"><a class="ai-btn primary" href="{{ lroute('account.ai') }}">{{ __('ai.start') }}</a><a class="ai-btn" href="{{ lroute('ai.compare') }}">{{ __('ai_experience.compare') }}</a></div></section>
 @include('pages.ai.compare-tray')
 </div>
+@include('partials.crypto-hosting-link')
 @endsection
 @push('head')
 @php $faq = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => collect([1,2,3])->map(fn ($i) => ['@type' => 'Question', 'name' => __('ai.q'.$i), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => __('ai.a'.$i)]])->all()]; @endphp

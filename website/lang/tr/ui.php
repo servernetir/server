@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'wt_ts_unix' => 'Unix zaman damgası',
+    'wt_cc_css_var' => 'CSS değişkeni',
+    'wt_cc_aa_large' => 'AA (büyük metin)',
+    'wt_password_entropy' => 'Yaklaşık :bits bit entropi',
     'sr_contract' => 'Güncel katalog fiyatı alınamıyor. Tutar, mevcut aylık sözleşmeniz ve geçerli dönem indirimiyle hesaplanmıştır. Yeni kurulum ücreti yoktur.',
     // Customer-selected catalog renewal periods.
     'sr_title' => 'Yenile ve dönem seç',
@@ -548,7 +552,8 @@ return [
 
     'wt_jwt_invalid' => 'Bu geçerli bir JWT token değil.',
     'wt_jwt_alg' => 'Algoritma', 'wt_jwt_issued' => 'Verilme zamanı', 'wt_jwt_expires' => 'Son kullanma',
-    'wt_jwt_valid' => 'hâlâ geçerli', 'wt_jwt_expired' => 'süresi dolmuş', 'wt_jwt_noexp' => 'son kullanma yok',
+    'wt_jwt_valid' => 'süresi henüz dolmadı', 'wt_jwt_expired' => 'süresi dolmuş', 'wt_jwt_noexp' => 'son kullanma yok',
+    'wt_jwt_header' => 'Başlık', 'wt_jwt_payload' => 'Yük',
     'wt_jwt_subject' => 'Konu (sub)',
     'wt_li_lang' => 'Dil', 'wt_li_fa' => 'Farsça', 'wt_li_latin' => 'Latince',
     'wt_li_kind' => 'Birim', 'wt_li_sentences' => 'Cümle',
@@ -621,6 +626,8 @@ return [
     'wt_brg_shuffle' => 'Rastgele damla',
     'wt_brg_none' => 'Sifirla',
     'wt_cp_mode' => 'Mod',
+    'wt_cp_example_heading' => 'Üretilen CSS kodunu sitenizde kullanın',
+    'wt_cp_example_description' => 'Aşağıdaki örnek clip-path tanımını yukarıdaki çıktıyla değiştirin. Öğeye boyut ve arka plan veya görsel verin. Araç CSS üretir; kırpılmış görsel dosyası dışa aktarmaz.',
     'wt_cp_poly' => 'Cokgen',
     'wt_cp_circle' => 'Daire',
     'wt_cp_ellipse' => 'Elips',

@@ -13,6 +13,7 @@ use App\Services\Cloud\CloudDeliveryWatch;
 use App\Services\Cloud\CloudManager;
 use App\Services\Cloud\CloudPricing;
 use App\Services\Cloud\CloudProvisioner;
+use App\Services\Cloud\GpuIdleRetention;
 use App\Services\Cloud\HourlyHold;
 use App\Services\Cloud\HourlyGpuStart;
 use App\Services\Cloud\HourlyCycleConverter;
@@ -338,7 +339,16 @@ class CloudMeterHourly extends Command
                 'last_error' => null,
             ], observedAt: $observedAt);
 
+            // The seven-day stopped-GPU policy uses the independently verified
+            // provider run. An already stopped GPU is free and can remain
+            // active in the customer's panel, even if its wallet is empty.
+            if (GpuIdleRetention::protectsLegacyGrace($service, $instance) && $live['status'] === 'off') {
+                return app(GpuIdleRetention::class)->consider($service, $instance, $live, $observedAt)
+                    ? 'stopped' : 'skipped';
+            }
+
             // A confirmed-off, unfunded GPU must still enter the 24-hour grace.
+            // (Legacy behavior when the new retention policy is not enabled.)
             // A pending restart already has its first hour reserved in Wallet.
             if ($live['status'] === 'off' && $service->provision_status === 'done'
                 && HourlyGpuStart::pending($service->fresh()) === 0
@@ -635,13 +645,21 @@ class CloudMeterHourly extends Command
         }
         $this->asCustomer($service->customer, fn () => ActivityLog::forService(
             $service, 'suspend', __('ui.act_hourly_suspend'), 'system'));
+        if (GpuIdleRetention::protectsLegacyGrace($service)) {
+            // The independent retention notice contains the proved deadline;
+            // credit-out confirmation must not promise the legacy 24 hours.
+            app(GpuIdleRetention::class)->notifyCreditOut($service);
+
+            return true;
+        }
         $holdRate = HourlyHold::enabled() ? (int) $service->hold_rate_irt : 0;
+        $grace = self::SUSPEND_GRACE_HOURS;
         $this->notifyCustomer($service, 'hourly_credit_out',
             'اعتبار سرویس ساعتی «'.$service->name.'» تمام شد و خاموش‌شدن تأیید شد. '
-            .'با شارژ کیف پول دوباره فعال می‌شود. مهلت نگهداری '.self::SUSPEND_GRACE_HOURS.' ساعت است'
+            .'با شارژ کیف پول دوباره فعال می‌شود. مهلت نگهداری '.$grace.' ساعت است'
             .($holdRate > 0 ? ' (هزینهٔ نگهداری از اعتبار ذخیره‌شده کسر می‌شود)' : '')
             .'؛ پس از آن سرور و داده‌هایش حذف می‌شوند.',
-            ['grace' => self::SUSPEND_GRACE_HOURS]);
+            ['grace' => $grace]);
 
         return true;
     }
@@ -663,7 +681,8 @@ class CloudMeterHourly extends Command
             Customer::whereKey($service->customer_id)->lockForUpdate()->first();
             $current = Service::whereKey($service->id)->lockForUpdate()->first();
             if ($current === null || ! $current->isHourly() || $current->isDead()
-                || $current->hourlyBillingHeld() || $current->isInternalInfrastructure()) {
+                || $current->hourlyBillingHeld() || $current->isInternalInfrastructure()
+                || GpuIdleRetention::protectsLegacyGrace($current)) {
                 return null;
             }
             $available = app(Wallet::class)->availableOf((int) $current->customer_id);
@@ -801,6 +820,13 @@ class CloudMeterHourly extends Command
                 }
 
                 // مهلت گذشت و هنوز خالی → حذف (سرورِ خاموش هم برای ما هزینه دارد)
+                if (GpuIdleRetention::protectsLegacyGrace($service)) {
+                    // Credit-out GPU and voluntarily stopped GPU share the
+                    // same verified run deadline and customer notice.
+                    app(GpuIdleRetention::class)->considerSuspended($service);
+
+                    continue;
+                }
                 $since = $service->suspended_at instanceof Carbon ? $service->suspended_at : null;
 
                 if ($since !== null && $since->diffInHours(now()) >= self::SUSPEND_GRACE_HOURS) {
@@ -866,7 +892,7 @@ class CloudMeterHourly extends Command
                 $powered = true;
 
                 $meta = (array) $current->provision_meta;
-                unset($meta['hourly_suspend']);
+                unset($meta['hourly_suspend'], $meta['gpu_idle_retention']);
                 $current->update([
                     'provision_meta' => $meta,
                     'status' => 'active', 'suspended_at' => null, 'last_metered_at' => now(),

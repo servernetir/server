@@ -44,10 +44,10 @@ class InfraAsset extends Model
     public const STATE_ZOMBIE   = 'zombie';
     public const STATE_GHOST    = 'ghost';
 
-    /** حالت‌هایی که یعنی «ماشین واقعاً هست و پولش را ما می‌دهیم» */
+    /** حالت‌هایی که یعنی تعریفِ منبع نزدِ زیرساخت هست؛ لزوماً در حال هزینه نیست. */
     public const BILLABLE_STATES = [self::STATE_ATTACHED, self::STATE_ORPHAN, self::STATE_ZOMBIE];
 
-    /** حالت‌هایی که پولِ ما را بی‌درآمد می‌سوزانند */
+    /** منابع موجود بدون سرویس زنده؛ نیازمند تطبیق، نه اثبات زیان. */
     public const LEAKING_STATES = [self::STATE_ORPHAN, self::STATE_ZOMBIE];
 
     public const ROLES = [
@@ -101,11 +101,59 @@ class InfraAsset extends Model
     }
 
     /**
-     * پولی که تا امروز بابتِ این ماشینِ بی‌درآمد داده‌ایم — به سنتِ یورو.
+     * آیا همین عکسِ معتبر Salad یک تعریف خاموش گزارش کرده است؟
      *
-     * ⚠️ عمداً از `unlinked_since` حساب می‌شود نه از `provider_created_at`:
-     * ماشینی که سه ماه به مشتری فروخته شده و هفتهٔ پیش رها شده، هفته‌ای ضرر
-     * داده نه سه ماهی. عددِ بزرگ‌ترِ نادرست، گزارش را غیرقابلِ استناد می‌کند.
+     * این فقط ردهٔ نمایش است، نه اثبات توقف صورتحساب: وضعیت off در فهرست
+     * گروه‌ها، فهرست معتبر نمونه‌های فعال یا رسید مصرف را جایگزین نمی‌کند.
+     * ردیف به همان اسکن موفق تعلق داشته باشد؛ دادهٔ قدیمی را صفر نکنیم.
+     */
+    public function wasReportedOffSalad(?\DateTimeInterface $scanAt): bool
+    {
+        return $scanAt !== null
+            && $this->provider === 'salad'
+            && $this->provider_status === 'off'
+            && in_array($this->link_state, self::BILLABLE_STATES, true)
+            && $this->last_seen_at?->getTimestamp() === $scanAt->getTimestamp();
+    }
+
+    /**
+     * سهم در برآورد مواجههٔ ماهانه، نه صورتحساب واقعی. null یعنی مبلغی
+     * قابل برآورد نیست، منبع وجود ندارد یا خاموشِ Salad جدا گزارش می‌شود.
+     * خاموشِ VMهای سایر زیرساخت‌ها همچنان ممکن است هزینه داشته باشد.
+     */
+    public function monthlyExposureEurCents(?\DateTimeInterface $saladScanAt): ?int
+    {
+        if (! in_array($this->link_state, self::BILLABLE_STATES, true)
+            || $this->cost_eur_cents <= 0 || $this->wasReportedOffSalad($saladScanAt)) {
+            return null;
+        }
+
+        return (int) $this->cost_eur_cents;
+    }
+
+    public function billingEstimateLabel(?\DateTimeInterface $saladScanAt): string
+    {
+        if (! in_array($this->link_state, self::BILLABLE_STATES, true)) {
+            return 'ماشین یافت نشد؛ هزینهٔ جاری تأیید نشده';
+        }
+
+        if ($this->wasReportedOffSalad($saladScanAt)) {
+            return 'خاموش گزارش‌شده؛ جدا از برآورد جاری، مصرف واقعی نیازمند استعلام';
+        }
+
+        if ($this->provider === 'salad' && $this->provider_status === 'off') {
+            return 'خاموش در عکس نامعتبر یا کهنه؛ برآورد محافظه‌کارانه';
+        }
+
+        return $this->cost_eur_cents > 0 ? 'برآورد کاتالوگ، نه رسید' : 'بهای کاتالوگ نامعلوم';
+    }
+
+    /**
+     * برآورد نظریِ دورهٔ رهاشدگی با فرض نرخ مداوم کاتالوگ — به سنتِ یورو.
+     *
+     * نه تاریخچهٔ اجرا را داریم و نه رسید؛ خاموشی امروز را به گذشته بسط
+     * نمی‌دهیم و این مقدار را نیز به‌عنوان زیان قطعی معرفی نمی‌کنیم.
+     * ⚠️ عمداً از `unlinked_since` حساب می‌شود نه از `provider_created_at`.
      */
     public function wastedEurCents(): int
     {
