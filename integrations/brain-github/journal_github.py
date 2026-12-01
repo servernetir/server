@@ -18,7 +18,7 @@ from urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Requ
 MAX_BODY = 4 * 1024 * 1024
 MAX_PAGE = 128 * 1024
 PER_PAGE = 100
-MAX_PAGES = 8
+MAX_PAGES = 16
 API_ROOT = "https://api.github.com/repos/"
 SHA = re.compile(r"[0-9a-f]{40}")
 STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
