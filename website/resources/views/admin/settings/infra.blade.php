@@ -294,6 +294,9 @@ html[data-theme="light"] .set-infra-status[data-state="review"]{ color:color-mix
       @if($cloud['hetzner_robot'])
         <label class="set-danger"><input form="infra-settings-form" type="checkbox" name="hetzner_robot_forget" value="1"> کاربر و رمز را فراموش کن</label>
       @endif
+      @if(!($cloud['robot_gpu']['contract_installed'] ?? false))
+        <p><small>GPU اختصاصی در مرحلهٔ نمایش تعرفه است؛ ثبت مجوز و فعال‌سازی فروش فقط پس از تکمیل و تأیید مستقل قرارداد پولی امکان‌پذیر خواهد بود.</small></p>
+      @else
       <input form="infra-settings-form" type="hidden" name="robot_gpu_config_present" value="1">
       <div class="set-grid">
         <label class="set-f full">
@@ -322,6 +325,7 @@ html[data-theme="light"] .set-infra-status[data-state="review"]{ color:color-mix
           <small>خاموشی این سخت‌افزار هزینه اجاره را قطع نمی‌کند.</small>
         </label>
       </div>
+      @endif
     </div>
   </details>
   <details class="set-infra-item" id="infra-lightnode" data-provider="lightnode">

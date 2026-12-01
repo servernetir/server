@@ -71,6 +71,6 @@
     @endforeach
   </div>
   <p class="gpu-dedicated-note">{{ __('dedicated_gpu.notice') }}
-    <a href="{{ lroute('contact') }}">{{ __('dedicated_gpu.review_link') }}</a>
+    <a href="{{ $dedicatedReviewUrl ?? lroute('contact') }}">{{ __('dedicated_gpu.review_link') }}</a>
   </p>
 </section>

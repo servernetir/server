@@ -79,4 +79,4 @@ jobs:
       - name: Fake Robot and existing billing/checkout paths only
         working-directory: website
         run: |
-          vendor/bin/phpunit tests/Feature/RobotDedicatedGpuTest.php tests/Feature/GpuImageCatalogueBatchTest.php tests/Feature/CloudHetznerRobotTest.php tests/Feature/ServiceRenewalCoverageTest.php tests/Feature/CloudPlanTableTest.php tests/Feature/GpuPageTest.php
+          vendor/bin/phpunit tests/Feature/RobotDedicatedGpuTest.php tests/Feature/GpuImageCatalogueBatchTest.php tests/Feature/CloudHetznerRobotTest.php tests/Feature/ServiceRenewalCoverageTest.php tests/Feature/CloudPlanTableTest.php tests/Feature/GpuPageTest.php tests/Feature/InfrastructureSettingsUiTest.php tests/Feature/AdminSettingsFormNestingTest.php

@@ -518,7 +518,8 @@ class SettingsController extends Controller
                 'hetzner_robot' => $ready && filled(Setting::getSecret('hetzner_robot_user'))
                     && filled(Setting::getSecret('hetzner_robot_pass')),
                 'robot_gpu' => [
-                    'enabled' => $ready && Setting::get('robot_gpu_sales_enabled') === '1',
+                    'contract_installed' => $ready && \App\Services\Cloud\RobotGpuSales::paidContractInstalled(),
+                    'enabled' => $ready && app(\App\Services\Cloud\RobotGpuSales::class)->enabled(),
                     'countries' => $ready ? Setting::get('robot_gpu_allowed_countries', '') : '',
                     'approval' => $ready ? Setting::get('robot_gpu_eligibility_approval', '') : '',
                     'profiles' => $ready ? implode(',', array_keys(app(\App\Services\Cloud\RobotGpuSales::class)->reviewedProfiles())) : '',
@@ -904,7 +905,7 @@ class SettingsController extends Controller
         // A different Robot account requires a fresh owner eligibility review.
         $robotCredentialsChanged = $request->boolean('hetzner_robot_forget')
             || filled($data['hetzner_robot_user'] ?? null) || filled($data['hetzner_robot_pass'] ?? null);
-        if ($request->boolean('robot_gpu_config_present')) {
+        if ($request->boolean('robot_gpu_config_present') && \App\Services\Cloud\RobotGpuSales::paidContractInstalled()) {
             Setting::put('robot_gpu_allowed_countries', strtoupper(trim((string) ($data['robot_gpu_allowed_countries'] ?? ''))));
             Setting::put('robot_gpu_eligibility_approval', trim((string) ($data['robot_gpu_eligibility_approval'] ?? '')));
             Setting::put('robot_gpu_expiry_mode', (string) ($data['robot_gpu_expiry_mode'] ?? ''));

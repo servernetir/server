@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 /** Public, white-labelled physical GPU cards; no supplier identifiers or costs. */
 final class RobotGpuPresentation
 {
-    public function cards(): array
+    public function cards(bool $allowOrderLinks = true): array
     {
         $rows = Schema::hasTable('cloud_plans') && Schema::hasColumn('cloud_plans', 'network_terms')
             ? CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids())
@@ -22,7 +22,7 @@ final class RobotGpuPresentation
         $sales = app(RobotGpuSales::class);
         $pricing = app(CloudPricingSnapshot::class);
         $current = Schema::hasTable('settings') && $pricing->current('hetzner-robot');
-        $eligibleIds = Schema::hasTable('cloud_plans') && Schema::hasColumn('cloud_plans', 'network_terms')
+        $eligibleIds = $allowOrderLinks && Schema::hasTable('cloud_plans') && Schema::hasColumn('cloud_plans', 'network_terms')
             ? CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids())
                 ->sellable()->pluck('id')->all() : [];
         $tax = Schema::hasTable('settings') ? CloudStoreController::taxPercent() : 0;

@@ -383,12 +383,15 @@ class RobotDedicatedGpuTest extends TestCase
 
     public function test_source_rollout_gate_keeps_verified_prices_visible_even_if_all_sale_settings_are_enabled(): void
     {
+        // Establish a reviewed fixture while the contract is installed, then
+        // close the source gate independently of all commercial settings.
+        $customer = $this->customer();
         config(['robot_gpu_launch.paid_contract_installed' => false]);
         $imagesBefore = \App\Models\CloudImage::where('provider', 'hetzner-robot')->count();
         $plan = $this->sync();
-        $customer = $this->customer();
         $sales = app(RobotGpuSales::class);
 
+        $this->assertNotEmpty($sales->reviewedProfiles());
         $this->assertFalse($sales->enabled());
         $this->assertFalse($sales->eligible($customer));
         $this->assertSame('off', $plan->blockedReason());
@@ -401,6 +404,66 @@ class RobotDedicatedGpuTest extends TestCase
         $this->assertNull($offer['url']);
         $this->assertSame(0, $this->purchases);
         $this->assertSame(0, CloudProviderOperation::count());
+    }
+
+    public function test_closed_source_gate_blocks_profile_approval_payment_delivery_and_cancellation(): void
+    {
+        $plan = $this->sync();
+        $customer = $this->customer();
+        [$service, $invoice] = $this->order($plan, $customer);
+        $sales = app(RobotGpuSales::class);
+        $profiles = $sales->reviewedProfiles();
+        $requests = Http::recorded()->count();
+        $this->assertNotEmpty($profiles);
+        config(['robot_gpu_launch.paid_contract_installed' => false]);
+
+        $sales->saveReviewedProfiles([], true);
+        $this->assertSame($profiles, $sales->reviewedProfiles());
+        $this->assertFalse($sales->eligibleForDelivery($service));
+        $this->assertFalse($sales->eligibleForRenewal($service));
+        $this->assertTrue(RobotGpuExpiry::paymentWindowClosed($invoice));
+        $this->assertNull($sales->review($plan, 'ubuntu-24.04'));
+        $orders = app(RobotGpuOrders::class);
+        $this->assertSame('hold', $orders->progress($service, $plan, true)['state']);
+        $this->assertFalse($orders->release($service));
+        $this->assertFalse(app(RobotGpuExpiry::class)->remind($service, $invoice, 1));
+        $this->assertSame('review', app(RobotGpuExpiry::class)->expire($service));
+        $driver = app(HetznerRobotClient::class);
+        $this->assertFalse($driver->submitDedicatedGpuOrder([])['ok']);
+        $this->assertFalse($driver->cancelDedicatedGpuServer(self::SID));
+        $this->assertSame('awaiting_provision', $service->fresh()->status);
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertSame(0, CloudProviderOperation::count());
+        $this->assertSame(0, $this->purchases);
+        $this->assertSame(0, $this->cancellations);
+        $this->assertSame($requests, Http::recorded()->count());
+        Mail::assertNothingSent();
+    }
+
+    public function test_published_informational_gpu_pages_share_prices_without_transactional_links(): void
+    {
+        $this->sync();
+        $this->customer();
+        $this->assertTrue(app(RobotGpuSales::class)->enabled());
+        config(['international-market.enabled_locales' => 'ru,az']);
+        $requests = Http::recorded()->count();
+        foreach (['ru', 'az'] as $locale) {
+            $response = $this->get('/'.$locale.'/gpu')->assertOk()
+                ->assertHeader('X-Cache', 'BYPASS')
+                ->assertSee(trans('dedicated_gpu.title', [], $locale));
+            $this->assertSame(1, preg_match('~<section id="gpu-dedicated"[^>]*>.*?</section>~s',
+                $response->getContent(), $section));
+            $this->assertSame(6, substr_count($section[0], 'data-dedicated-gpu-card'));
+            $this->assertStringContainsString('€', $section[0]);
+            $this->assertStringContainsString('/en/contact', $section[0]);
+            $this->assertStringNotContainsString('class="btn btn-primary"', $section[0]);
+            $this->assertStringNotContainsString('hetzner', strtolower($section[0]));
+            $this->assertStringNotContainsString('GEX45-1', $section[0]);
+        }
+        $this->get('/fr/gpu')->assertNotFound();
+        $this->get('/ar/gpu')->assertNotFound();
+        $this->assertSame($requests, Http::recorded()->count());
+        $this->assertSame(0, $this->purchases);
     }
 
     public function test_checkout_requires_consent_live_quote_and_deduplicates_initial_invoice(): void

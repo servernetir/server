@@ -19,6 +19,12 @@ final class RobotGpuSales
     public const EXPIRY_MODE = 'robot_gpu_expiry_mode';
     public const MAX_QUOTE_AGE_MINUTES = 90;
 
+    /** A reviewed, separate source release must precede any paid contract action. */
+    public static function paidContractInstalled(): bool
+    {
+        return config('robot_gpu_launch.paid_contract_installed', false) === true;
+    }
+
     public function countries(): array
     {
         $raw = strtoupper(trim((string) Setting::get(self::COUNTRIES, '')));
@@ -31,7 +37,7 @@ final class RobotGpuSales
 
     public function enabled(): bool
     {
-        return config('robot_gpu_launch.paid_contract_installed', false) === true
+        return self::paidContractInstalled()
             && Schema::hasTable('settings')
             && Schema::hasColumn('cloud_plans', 'network_terms')
             && Setting::get(self::ENABLED) === '1'
@@ -56,6 +62,10 @@ final class RobotGpuSales
     /** Store only IDs and signed fingerprints of explicitly reviewed end users. */
     public function saveReviewedProfiles(array $ids, bool $confirmReview): void
     {
+        // A public-price rollout must not stage new eligibility approvals.
+        if (! self::paidContractInstalled()) {
+            return;
+        }
         $old = $this->reviewedProfiles();
         $new = [];
         foreach (array_unique($ids) as $id) {
@@ -130,6 +140,9 @@ final class RobotGpuSales
     {
         // Closing the storefront need not strand a valid, already accepted
         // order. Revocation of the end-user approval does stop its delivery.
+        if (! self::paidContractInstalled()) {
+            return false;
+        }
         $customer = $service->customer;
         $profile = $customer?->defaultProfile();
         return self::handles($service) && $this->verifiedProfile($customer)
@@ -142,6 +155,9 @@ final class RobotGpuSales
     /** A completed customer's renewed and re-reviewed KYC may extend the same contract. */
     public function eligibleForRenewal(Service $service): bool
     {
+        if (! self::paidContractInstalled()) {
+            return false;
+        }
         $customer = $service->customer;
         $profile = $customer?->defaultProfile();
         return self::handles($service) && $this->verifiedProfile($customer)
@@ -233,7 +249,7 @@ final class RobotGpuSales
     /** Read-only, exact live product review; any price/image drift requires a fresh quote. */
     public function review(CloudPlan $plan, string $imageKey): ?array
     {
-        if (! $this->freshPlan($plan)) {
+        if (! self::paidContractInstalled() || ! $this->freshPlan($plan)) {
             return null;
         }
         $image = \App\Models\CloudImage::compatibleRefFor($plan, $imageKey);
