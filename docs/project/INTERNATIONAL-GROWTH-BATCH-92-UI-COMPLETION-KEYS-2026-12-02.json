@@ -1,0 +1,1363 @@
+{
+  "schema": "servernet.localization-reference-coverage.v1",
+  "reference_develop": "1fd67d5274e6cf872069b2d645254ead06a56c12",
+  "reference_groups": 70,
+  "reference_keys": 8312,
+  "package": "92 — complete remaining RU/AZ shared UI and repair base-locale structural mismatches",
+  "note": "Direct source dictionary audit; no Laravel fallback, route activation, CMS/product-data coverage, or production acceptance implied. Equality candidates reviewed as brands, metadata, units, loanwords or legitimate localized words, not missing prose.",
+  "locales": {
+    "fa": {
+      "added_in_package": 0,
+      "changed_existing_in_package": 9,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    },
+    "en": {
+      "added_in_package": 0,
+      "changed_existing_in_package": 0,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    },
+    "tr": {
+      "added_in_package": 0,
+      "changed_existing_in_package": 7,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    },
+    "ru": {
+      "added_in_package": 255,
+      "changed_existing_in_package": 5,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    },
+    "az": {
+      "added_in_package": 255,
+      "changed_existing_in_package": 1,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    },
+    "fr": {
+      "added_in_package": 0,
+      "changed_existing_in_package": 0,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    },
+    "ar": {
+      "added_in_package": 0,
+      "changed_existing_in_package": 6,
+      "present": 8312,
+      "groups": 70,
+      "missing": [],
+      "extra": [],
+      "invalid": []
+    }
+  },
+  "additional_contract_review": {
+    "ru": [
+      {
+        "group": "email-marketing",
+        "key": "stage_help",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      },
+      {
+        "group": "email-marketing",
+        "key": "csv_limit",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      },
+      {
+        "group": "equipment",
+        "key": "pf",
+        "reason": "numeric facts",
+        "review": "Localized decimal comma, identical numeric interval"
+      },
+      {
+        "group": "renewal",
+        "key": "currency",
+        "reason": "locked contract value",
+        "review": "Localized display currency name; not a machine currency code"
+      },
+      {
+        "group": "ui",
+        "key": "logos_label",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      }
+    ],
+    "az": [
+      {
+        "group": "email-marketing",
+        "key": "stage_help",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      },
+      {
+        "group": "email-marketing",
+        "key": "csv_limit",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      },
+      {
+        "group": "renewal",
+        "key": "currency",
+        "reason": "locked contract value",
+        "review": "Localized display currency name; not a machine currency code"
+      },
+      {
+        "group": "ui",
+        "key": "logos_label",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      }
+    ],
+    "fr": [
+      {
+        "group": "email-marketing",
+        "key": "stage_help",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      },
+      {
+        "group": "email-marketing",
+        "key": "csv_limit",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      },
+      {
+        "group": "equipment",
+        "key": "pf",
+        "reason": "numeric facts",
+        "review": "Localized decimal comma, identical numeric interval"
+      },
+      {
+        "group": "home_discovery",
+        "key": "meta_description",
+        "reason": "numeric facts",
+        "review": "French 24 h/24, 7 j/7 expresses exactly 24/7"
+      },
+      {
+        "group": "home_discovery",
+        "key": "meta_description_without_studio",
+        "reason": "numeric facts",
+        "review": "French 24 h/24, 7 j/7 expresses exactly 24/7"
+      },
+      {
+        "group": "ui",
+        "key": "hero_rot5",
+        "reason": "numeric facts",
+        "review": "French 24 h/24, 7 j/7 expresses exactly 24/7"
+      },
+      {
+        "group": "ui",
+        "key": "logos_label",
+        "reason": "numeric facts",
+        "review": "Localized thousands grouping; identical value"
+      }
+    ],
+    "ar": [
+      {
+        "group": "hosting-connection",
+        "key": "step3",
+        "reason": "numeric facts",
+        "review": "Natural Arabic dual form expresses 2 minutes"
+      },
+      {
+        "group": "n8n",
+        "key": "cpu",
+        "reason": "locked contract value",
+        "review": "Arabic display label for CPU"
+      },
+      {
+        "group": "renewal",
+        "key": "currency",
+        "reason": "locked contract value",
+        "review": "Localized display currency name; not a machine currency code"
+      },
+      {
+        "group": "vps-catalog",
+        "key": "cpu",
+        "reason": "locked contract value",
+        "review": "Arabic display label for CPU"
+      }
+    ]
+  },
+  "exact_english_review_candidates": {
+    "ru": [
+      {
+        "group": "ai",
+        "key": "eyebrow"
+      },
+      {
+        "group": "ai_studio",
+        "key": "name"
+      },
+      {
+        "group": "ai_studio",
+        "key": "api_name"
+      },
+      {
+        "group": "dns",
+        "key": "zone.title"
+      },
+      {
+        "group": "dns",
+        "key": "check.dnssec"
+      },
+      {
+        "group": "dns",
+        "key": "check.current_caa"
+      },
+      {
+        "group": "dns",
+        "key": "ux.eyebrow"
+      },
+      {
+        "group": "domain-suppliers",
+        "key": "operation_names.manage_dnssec"
+      },
+      {
+        "group": "google",
+        "key": "channel"
+      },
+      {
+        "group": "home_discovery",
+        "key": "services.studio.name"
+      },
+      {
+        "group": "home_slides",
+        "key": "host_woocommerce"
+      },
+      {
+        "group": "madar",
+        "key": "nav"
+      },
+      {
+        "group": "madar",
+        "key": "brand"
+      },
+      {
+        "group": "panel",
+        "key": "seller_legal_name"
+      },
+      {
+        "group": "panel",
+        "key": "seller_street"
+      },
+      {
+        "group": "panel",
+        "key": "category_plesk"
+      },
+      {
+        "group": "panel",
+        "key": "category_directadmin"
+      },
+      {
+        "group": "panel",
+        "key": "stored_product_cycle"
+      },
+      {
+        "group": "search-growth",
+        "key": "python.cards.1.fragment"
+      },
+      {
+        "group": "search-growth",
+        "key": "n8n.cards.0.fragment"
+      },
+      {
+        "group": "storage",
+        "key": "storage-box_title"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "brand"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "label"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_safari_name"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.2.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.2.0"
+      },
+      {
+        "group": "ui",
+        "key": "tb_cwv"
+      },
+      {
+        "group": "ui",
+        "key": "domain_ph"
+      },
+      {
+        "group": "ui",
+        "key": "brand"
+      },
+      {
+        "group": "ui",
+        "key": "tl_vitals"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ttl"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ping_ms"
+      },
+      {
+        "group": "ui",
+        "key": "lk_sp_ms"
+      },
+      {
+        "group": "ui",
+        "key": "wt_bc_ean"
+      },
+      {
+        "group": "ui",
+        "key": "wt_cs_sample"
+      },
+      {
+        "group": "ui",
+        "key": "wt_imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "wt_i2b_md"
+      },
+      {
+        "group": "ui",
+        "key": "wt_pc_px"
+      },
+      {
+        "group": "ui",
+        "key": "imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_s"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_b"
+      }
+    ],
+    "az": [
+      {
+        "group": "ai",
+        "key": "eyebrow"
+      },
+      {
+        "group": "ai",
+        "key": "audio"
+      },
+      {
+        "group": "ai",
+        "key": "video"
+      },
+      {
+        "group": "ai_experience",
+        "key": "model"
+      },
+      {
+        "group": "ai_studio",
+        "key": "name"
+      },
+      {
+        "group": "ai_studio",
+        "key": "api_name"
+      },
+      {
+        "group": "customer-api",
+        "key": "group_ai"
+      },
+      {
+        "group": "dns",
+        "key": "zone.title"
+      },
+      {
+        "group": "dns",
+        "key": "check.dnssec"
+      },
+      {
+        "group": "dns",
+        "key": "check.current_caa"
+      },
+      {
+        "group": "dns",
+        "key": "form.port"
+      },
+      {
+        "group": "dns",
+        "key": "import.status"
+      },
+      {
+        "group": "dns",
+        "key": "ux.eyebrow"
+      },
+      {
+        "group": "domain-suppliers",
+        "key": "operation_names.manage_dnssec"
+      },
+      {
+        "group": "google",
+        "key": "channel"
+      },
+      {
+        "group": "history",
+        "key": "history_berlin"
+      },
+      {
+        "group": "history",
+        "key": "history_london"
+      },
+      {
+        "group": "home_discovery",
+        "key": "services.studio.name"
+      },
+      {
+        "group": "home_slides",
+        "key": "host_woocommerce"
+      },
+      {
+        "group": "hourly",
+        "key": "ram"
+      },
+      {
+        "group": "hourly",
+        "key": "gb"
+      },
+      {
+        "group": "identity",
+        "key": "status"
+      },
+      {
+        "group": "madar",
+        "key": "nav"
+      },
+      {
+        "group": "madar",
+        "key": "brand"
+      },
+      {
+        "group": "madar",
+        "key": "status"
+      },
+      {
+        "group": "n8n",
+        "key": "plan"
+      },
+      {
+        "group": "panel",
+        "key": "seller_legal_name"
+      },
+      {
+        "group": "panel",
+        "key": "seller_street"
+      },
+      {
+        "group": "panel",
+        "key": "category_vps"
+      },
+      {
+        "group": "panel",
+        "key": "category_plesk"
+      },
+      {
+        "group": "panel",
+        "key": "category_directadmin"
+      },
+      {
+        "group": "panel",
+        "key": "stored_product_cycle"
+      },
+      {
+        "group": "refund",
+        "key": "status"
+      },
+      {
+        "group": "search-growth",
+        "key": "python.cards.1.fragment"
+      },
+      {
+        "group": "search-growth",
+        "key": "n8n.cards.0.fragment"
+      },
+      {
+        "group": "storage",
+        "key": "storage-box_title"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "brand"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "label"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "video"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "audio"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_safari_name"
+      },
+      {
+        "group": "studio_home",
+        "key": "video"
+      },
+      {
+        "group": "studio_home",
+        "key": "audio"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.2.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.2.0"
+      },
+      {
+        "group": "ui",
+        "key": "tb_cwv"
+      },
+      {
+        "group": "ui",
+        "key": "domain_ph"
+      },
+      {
+        "group": "ui",
+        "key": "brand"
+      },
+      {
+        "group": "ui",
+        "key": "tl_spt_ping"
+      },
+      {
+        "group": "ui",
+        "key": "tl_spt_jitter"
+      },
+      {
+        "group": "ui",
+        "key": "tl_vitals"
+      },
+      {
+        "group": "ui",
+        "key": "tl_wk_status"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ttl"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ping_ms"
+      },
+      {
+        "group": "ui",
+        "key": "lk_sp_ms"
+      },
+      {
+        "group": "ui",
+        "key": "wt_bc_ean"
+      },
+      {
+        "group": "ui",
+        "key": "wt_cs_sample"
+      },
+      {
+        "group": "ui",
+        "key": "wt_imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "wt_i2b_md"
+      },
+      {
+        "group": "ui",
+        "key": "wt_pc_px"
+      },
+      {
+        "group": "ui",
+        "key": "imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_s"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_b"
+      },
+      {
+        "group": "ui",
+        "key": "unit_gb"
+      },
+      {
+        "group": "ui",
+        "key": "unit_mb"
+      },
+      {
+        "group": "ui",
+        "key": "pt_plan"
+      },
+      {
+        "group": "ui",
+        "key": "cvb_plan"
+      },
+      {
+        "group": "vps-catalog",
+        "key": "plan"
+      },
+      {
+        "group": "vps-guide",
+        "key": "country_link"
+      }
+    ],
+    "fr": [
+      {
+        "group": "ai",
+        "key": "eyebrow"
+      },
+      {
+        "group": "ai",
+        "key": "rerank"
+      },
+      {
+        "group": "ai",
+        "key": "classification"
+      },
+      {
+        "group": "ai",
+        "key": "tokens"
+      },
+      {
+        "group": "ai",
+        "key": "workspace_currency"
+      },
+      {
+        "group": "ai_experience",
+        "key": "jump_related"
+      },
+      {
+        "group": "ai_studio",
+        "key": "name"
+      },
+      {
+        "group": "ai_studio",
+        "key": "api_name"
+      },
+      {
+        "group": "atlas",
+        "key": "iran"
+      },
+      {
+        "group": "atlas",
+        "key": "france"
+      },
+      {
+        "group": "birthday",
+        "key": "cycle"
+      },
+      {
+        "group": "browser-push",
+        "key": "settings"
+      },
+      {
+        "group": "customer-api",
+        "key": "group_ai"
+      },
+      {
+        "group": "dns",
+        "key": "zone.title"
+      },
+      {
+        "group": "dns",
+        "key": "check.dnssec"
+      },
+      {
+        "group": "dns",
+        "key": "check.current_caa"
+      },
+      {
+        "group": "dns",
+        "key": "form.type"
+      },
+      {
+        "group": "dns",
+        "key": "form.port"
+      },
+      {
+        "group": "dns",
+        "key": "ui.actions"
+      },
+      {
+        "group": "dns",
+        "key": "ui.minutes"
+      },
+      {
+        "group": "dns",
+        "key": "ux.eyebrow"
+      },
+      {
+        "group": "domain-suppliers",
+        "key": "operation_names.manage_dnssec"
+      },
+      {
+        "group": "email-marketing",
+        "key": "action"
+      },
+      {
+        "group": "google",
+        "key": "channel"
+      },
+      {
+        "group": "history",
+        "key": "history_berlin"
+      },
+      {
+        "group": "history",
+        "key": "history_washington"
+      },
+      {
+        "group": "history",
+        "key": "history_falkenstein"
+      },
+      {
+        "group": "history",
+        "key": "history_nuremberg"
+      },
+      {
+        "group": "history",
+        "key": "history_stockholm"
+      },
+      {
+        "group": "home_discovery",
+        "key": "services.studio.name"
+      },
+      {
+        "group": "home_slides",
+        "key": "host_woocommerce"
+      },
+      {
+        "group": "hourly",
+        "key": "jump_faq"
+      },
+      {
+        "group": "identity",
+        "key": "irt"
+      },
+      {
+        "group": "identity",
+        "key": "version"
+      },
+      {
+        "group": "identity",
+        "key": "application"
+      },
+      {
+        "group": "identity",
+        "key": "service"
+      },
+      {
+        "group": "identity",
+        "key": "date"
+      },
+      {
+        "group": "identity",
+        "key": "action"
+      },
+      {
+        "group": "identity",
+        "key": "workspace_application_count"
+      },
+      {
+        "group": "identity_product",
+        "key": "results"
+      },
+      {
+        "group": "madar",
+        "key": "nav"
+      },
+      {
+        "group": "madar",
+        "key": "brand"
+      },
+      {
+        "group": "madar",
+        "key": "missions"
+      },
+      {
+        "group": "n8n",
+        "key": "IR"
+      },
+      {
+        "group": "panel",
+        "key": "seller_legal_name"
+      },
+      {
+        "group": "panel",
+        "key": "seller_street"
+      },
+      {
+        "group": "panel",
+        "key": "field_code"
+      },
+      {
+        "group": "panel",
+        "key": "category_plesk"
+      },
+      {
+        "group": "panel",
+        "key": "category_directadmin"
+      },
+      {
+        "group": "panel",
+        "key": "category_other"
+      },
+      {
+        "group": "panel",
+        "key": "stored_product_cycle"
+      },
+      {
+        "group": "refund",
+        "key": "toman"
+      },
+      {
+        "group": "search-growth",
+        "key": "python.cards.1.fragment"
+      },
+      {
+        "group": "search-growth",
+        "key": "n8n.cards.0.fragment"
+      },
+      {
+        "group": "shop_seo",
+        "key": "category_page"
+      },
+      {
+        "group": "storage",
+        "key": "storage-box_title"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "slide_short"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "brand"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "label"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "short"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "image"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "audio"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_safari_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "version"
+      },
+      {
+        "group": "studio_home",
+        "key": "chat"
+      },
+      {
+        "group": "studio_home",
+        "key": "image"
+      },
+      {
+        "group": "studio_home",
+        "key": "audio"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.2.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "nav.3"
+      },
+      {
+        "group": "transactional-email",
+        "key": "nav.4"
+      },
+      {
+        "group": "transactional-email",
+        "key": "currency_toman"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.2.0"
+      },
+      {
+        "group": "ui",
+        "key": "faq_badge"
+      },
+      {
+        "group": "ui",
+        "key": "sol_badge"
+      },
+      {
+        "group": "ui",
+        "key": "nav_services"
+      },
+      {
+        "group": "ui",
+        "key": "nav_contact"
+      },
+      {
+        "group": "ui",
+        "key": "tb_diag"
+      },
+      {
+        "group": "ui",
+        "key": "tb_cwv"
+      },
+      {
+        "group": "ui",
+        "key": "menu"
+      },
+      {
+        "group": "ui",
+        "key": "domain_ph"
+      },
+      {
+        "group": "ui",
+        "key": "brand"
+      },
+      {
+        "group": "ui",
+        "key": "hp_infra_badge"
+      },
+      {
+        "group": "ui",
+        "key": "kb_articles"
+      },
+      {
+        "group": "ui",
+        "key": "tl_spt_ping"
+      },
+      {
+        "group": "ui",
+        "key": "tl_vitals"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ttl"
+      },
+      {
+        "group": "ui",
+        "key": "lk_type_col"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ping_ms"
+      },
+      {
+        "group": "ui",
+        "key": "lk_sp_ms"
+      },
+      {
+        "group": "ui",
+        "key": "wt_gr_type"
+      },
+      {
+        "group": "ui",
+        "key": "wt_bc_ean"
+      },
+      {
+        "group": "ui",
+        "key": "wt_cs_sample"
+      },
+      {
+        "group": "ui",
+        "key": "wt_imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "wt_i2b_md"
+      },
+      {
+        "group": "ui",
+        "key": "wt_pc_px"
+      },
+      {
+        "group": "ui",
+        "key": "imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_s"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_b"
+      },
+      {
+        "group": "ui",
+        "key": "sec_type"
+      },
+      {
+        "group": "ui",
+        "key": "cvb_cycle"
+      },
+      {
+        "group": "ui",
+        "key": "cs_crumb_services"
+      },
+      {
+        "group": "ui",
+        "key": "vnc_crumb_services"
+      },
+      {
+        "group": "ui",
+        "key": "invl_th_kind"
+      },
+      {
+        "group": "ui",
+        "key": "invl_kind_service"
+      },
+      {
+        "group": "ui",
+        "key": "err_503_h1b"
+      },
+      {
+        "group": "ui",
+        "key": "sec_other"
+      }
+    ],
+    "ar": [
+      {
+        "group": "ai",
+        "key": "eyebrow"
+      },
+      {
+        "group": "ai_studio",
+        "key": "name"
+      },
+      {
+        "group": "ai_studio",
+        "key": "api_name"
+      },
+      {
+        "group": "dns",
+        "key": "zone.title"
+      },
+      {
+        "group": "dns",
+        "key": "check.dnssec"
+      },
+      {
+        "group": "dns",
+        "key": "check.current_caa"
+      },
+      {
+        "group": "dns",
+        "key": "ux.eyebrow"
+      },
+      {
+        "group": "domain-suppliers",
+        "key": "operation_names.manage_dnssec"
+      },
+      {
+        "group": "google",
+        "key": "channel"
+      },
+      {
+        "group": "home_discovery",
+        "key": "services.studio.name"
+      },
+      {
+        "group": "home_slides",
+        "key": "host_woocommerce"
+      },
+      {
+        "group": "madar",
+        "key": "brand"
+      },
+      {
+        "group": "panel",
+        "key": "seller_legal_name"
+      },
+      {
+        "group": "panel",
+        "key": "seller_street"
+      },
+      {
+        "group": "panel",
+        "key": "category_plesk"
+      },
+      {
+        "group": "panel",
+        "key": "category_directadmin"
+      },
+      {
+        "group": "panel",
+        "key": "stored_product_cycle"
+      },
+      {
+        "group": "search-growth",
+        "key": "python.cards.1.fragment"
+      },
+      {
+        "group": "search-growth",
+        "key": "n8n.cards.0.fragment"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "brand"
+      },
+      {
+        "group": "studio_carousel",
+        "key": "label"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_chrome_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_name"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_edge_os"
+      },
+      {
+        "group": "studio_download",
+        "key": "web_safari_name"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "delivery_cards.2.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.0.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.1.0"
+      },
+      {
+        "group": "transactional-email",
+        "key": "guides.2.0"
+      },
+      {
+        "group": "ui",
+        "key": "domain_ph"
+      },
+      {
+        "group": "ui",
+        "key": "brand"
+      },
+      {
+        "group": "ui",
+        "key": "tl_vitals"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ttl"
+      },
+      {
+        "group": "ui",
+        "key": "lk_ping_ms"
+      },
+      {
+        "group": "ui",
+        "key": "lk_sp_ms"
+      },
+      {
+        "group": "ui",
+        "key": "wt_bc_ean"
+      },
+      {
+        "group": "ui",
+        "key": "wt_cs_sample"
+      },
+      {
+        "group": "ui",
+        "key": "wt_imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "wt_i2b_md"
+      },
+      {
+        "group": "ui",
+        "key": "wt_pc_px"
+      },
+      {
+        "group": "ui",
+        "key": "imc_px"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_s"
+      },
+      {
+        "group": "ui",
+        "key": "ntf_announce_b"
+      }
+    ]
+  },
+  "outside_shared_reference": [
+    "az/international-market.php",
+    "az/market-crypto-hosting.php",
+    "ru/international-market.php",
+    "ru/market-crypto-hosting.php"
+  ]
+}

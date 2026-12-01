@@ -381,15 +381,48 @@ foreach (stagedUiCoverage(dirname(__DIR__), TARGET_LOCALES) as $locale => $resul
 }
 $allGroups = array_map(static fn (string $file): string => basename($file, '.php'), glob($root.'/en/*.php') ?: []);
 expectSame([], providedLocalizationErrors($root, TARGET_LOCALES, $allGroups), 'Check every supplied candidate entry, even in incomplete groups');
-// The three established locales must continue to expose the full set of
-// reference keys. Region-specific wording and eligibility remain independent.
+// Every shared dictionary now has all seven language versions. Keep the
+// complete set and structural contract; regional eligibility remains separate.
 foreach ($allGroups as $group) {
     $reference = loadDictionary($root.'/en/'.$group.'.php');
-    foreach (['fa', 'tr'] as $locale) {
+    foreach (['fa', 'tr', ...TARGET_LOCALES] as $locale) {
         $target = loadDictionary($root.'/'.$locale.'/'.$group.'.php');
-        expectSame([], array_keys(array_diff_key($reference, $target)), "$locale/$group missing reference keys");
-        expectSame([], array_keys(array_diff_key($target, $reference)), "$locale/$group unexpected keys");
+        expectSame(['missing' => [], 'extra' => [], 'invalid' => []], compareDictionaries($reference, $target),
+            "$locale/$group must satisfy full shared dictionary parity without fallback");
     }
 }
 
-echo "Structural translation checks passed for all staged dictionaries.\n";
+foreach (TARGET_LOCALES as $locale) {
+    $model = loadDictionary($root.'/'.$locale.'/ai_model.php');
+    foreach ([
+        'native_video_size_safe' => ['750'],
+        'native_connect_ready' => ['ai:native', '/v1/inference', '202'],
+        'native_workflow_ready' => [':id', 'X-Request-Id', 'X-ServerNet-Charge-Irt', 'Idempotency-Key'],
+        'native_workflow_async' => ['HTTP 202', 'result_url'],
+        'native_formulas.seedance_video_tokens' => ['480p', '16:9', '4', '10'],
+        'native_formulas.input_video_duration' => ['H.264', 'MP4', ':seconds', ':size_limit'],
+        'connect_answer' => ['https://servernet.cloud/v1', ':id'],
+        'types.embedding.limit' => ['128'],
+        'types.rerank.limit' => ['128'],
+    ] as $key => $contractTokens) {
+        foreach ($contractTokens as $token) {
+            expectSame(true, str_contains($model[$key], $token), "$locale/ai_model.$key must preserve $token");
+        }
+    }
+    foreach (['image', 'audio', 'video', 'music', 'classification'] as $type) {
+        expectSame('', $model['types.'.$type.'.billing'], "$locale/ai_model.$type must preserve the deliberate empty billing field");
+    }
+}
+foreach (['ru', 'az'] as $locale) {
+    $ui = loadDictionary($root.'/'.$locale.'/ui.php');
+    expectSame('ServerNet - :title', $ui['ntf_announce_s'], "$locale/announcement keeps the brand and title placeholder");
+    expectSame(':body', $ui['ntf_announce_b'], "$locale/announcement remains a pure body placeholder");
+}
+$faUi = loadDictionary($root.'/fa/ui.php');
+expectSame('', $faUi['cvb_per_before'], 'Persian monthly price uses a suffix rather than repeating the period');
+foreach (['cvb_per_after', 'cvb_ip_suf', 'cvb_ip_opt_suf'] as $key) {
+    expectSame(true, str_contains($faUi[$key], 'در ماه'), "Persian $key includes the monthly period");
+}
+
+
+echo "Structural translation checks passed for all shared dictionaries in seven languages.\n";
