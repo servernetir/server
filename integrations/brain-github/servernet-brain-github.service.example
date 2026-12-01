@@ -1,0 +1,21 @@
+[Unit]
+Description=Index public GitHub develop commit references in the private Brain journal
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=brain-example
+Group=brain-example
+UMask=0077
+RuntimeDirectory=servernet-brain-github
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/flock -n /run/servernet-brain-github/sync.lock /usr/bin/python3 -B /usr/local/libexec/servernet-brain-github/journal_github.py --repository example-team/example --journal-root "/var/lib/brain-example/Operations Journal"
+ReadWritePaths="/var/lib/brain-example/Operations Journal"
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+TimeoutStartSec=180

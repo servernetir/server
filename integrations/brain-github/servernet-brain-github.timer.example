@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the private Brain GitHub journal every hour
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=240
+Persistent=true
+Unit=servernet-brain-github.service
+
+[Install]
+WantedBy=timers.target
