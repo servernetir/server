@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\CloudPlan;
 use App\Models\Setting;
 use App\Providers\AppServiceProvider;
+use App\Support\InternationalMarket;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Lang;
 use Tests\TestCase;
 
 class InternationalMarketSharedHomeTest extends TestCase
@@ -135,6 +137,44 @@ class InternationalMarketSharedHomeTest extends TestCase
             $this->assertStringContainsString('14', config('servernet.why.3.'.$locale.'.d'));
             $this->assertStringContainsString('24', config('servernet.faqs.0.'.$locale.'.a'));
         }
+    }
+
+    public function test_home_only_locales_do_not_publish_product_pilots_or_account_routes(): void
+    {
+        Http::preventStrayRequests();
+        config(['international-market.enabled_locales' => 'ru,az',
+            'international-market.shared_home_locales' => ['ru','az','fr','ar'],
+            'international-market.home_only_locales' => ['fr','ar']]);
+
+        // Even a future complete compact dictionary must not implicitly
+        // publish another product or account route via the home-only scope.
+        $fixturePages = InternationalMarket::content('ru')['pages'];
+        foreach (['fr','ar'] as $locale) {
+            Lang::addLines(['international-market.pages' => $fixturePages], $locale);
+            $this->assertSame(array_keys($fixturePages), array_keys(Lang::get('international-market.pages', [], $locale, false)));
+        }
+        $this->assertSame(['ru','az'], InternationalMarket::requestedLocales());
+        $this->assertSame(['ru','az'], InternationalMarket::publishedLocales());
+        $this->assertSame(['ru','az','fr','ar'], InternationalMarket::requestedSharedHomeLocales());
+        $this->assertSame(['fa','en','tr','ru','az','fr','ar'], array_keys(InternationalMarket::sharedHomeAlternateUrls()));
+        $entries = array_column(InternationalMarket::sitemapEntries(), 'loc');
+        foreach (['fr','ar'] as $locale) {
+            $path = '/'.$locale;
+            $response = $this->get($path)->assertOk()->assertViewIs('pages.home')->assertViewHas('marketFullHome', true);
+            $dom = $this->dom($response->getContent());
+            $this->assertSame($locale, $dom->evaluate('string(/html/@lang)'));
+            $this->assertSame($locale === 'ar' ? 'rtl' : 'ltr', $dom->evaluate('string(/html/@dir)'));
+            $this->assertSame(7, $dom->query('//*[@data-hero-slide]')->length);
+            $this->assertTrue(InternationalMarket::isPublishedPath($path));
+            $this->assertContains(InternationalMarket::url($locale,'home'), $entries);
+            $this->assertSame(InternationalMarket::url($locale,'home'), InternationalMarket::sharedHomeLink($locale,'home'));
+            $this->assertStringEndsWith('/en/cloud', InternationalMarket::sharedHomeLink($locale,'cloud.index'));
+            foreach (['/cloud','/vps/hourly','/cloud/n8n','/gpu','/ai','/crypto-hosting','/account','/login','/admin'] as $rest) {
+                $this->get($path.$rest)->assertNotFound();
+                $this->assertFalse(InternationalMarket::isPublishedPath($path.$rest));
+            }
+        }
+        Http::assertNothingSent();
     }
 
 

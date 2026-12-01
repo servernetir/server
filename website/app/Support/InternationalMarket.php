@@ -64,10 +64,21 @@ final class InternationalMarket
         return in_array($locale, self::publishedLocales(), true);
     }
 
+    /** @return list<string> The fully translated home needs its own publication scope. */
+    public static function requestedSharedHomeLocales(): array
+    {
+        // Explicitly home-only languages cannot activate informational product
+        // pilots even if their compact dictionaries arrive in a later release.
+        // The requested/published pilot lists remain unchanged.
+        $homeOnly = array_filter((array) config('international-market.home_only_locales', []), 'is_string');
+        $shared = array_filter((array) config('international-market.shared_home_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $shared, array_merge(self::requestedLocales(), $homeOnly)));
+    }
+
     public static function isSharedHomeLocale(string $locale): bool
     {
-        if (! in_array($locale, (array) config('international-market.shared_home_locales', []), true)
-            || ! in_array($locale, self::requestedLocales(), true)) {
+        if (! in_array($locale, self::requestedSharedHomeLocales(), true)) {
             return false;
         }
 
@@ -76,7 +87,9 @@ final class InternationalMarket
         foreach (['home_discovery.meta_title', 'home_discovery.meta_description',
             'home_discovery.meta_description_without_studio', 'home_discovery.restricted_vps_description',
             'home_discovery.restricted_metal_description', 'ui.brand', 'ui.hero_h1a', 'ui.hero_rot1',
-            'home_slides.vps_label', 'home_slides.vps_lead', 'home_slides.vps_cta'] as $key) {
+            'home_slides.vps_label', 'home_slides.vps_lead', 'home_slides.vps_cta',
+            'atlas.ai_eyebrow', 'atlas.gpu_compute', 'atlas.compute_caption', 'atlas.vision', 'atlas.audio',
+            'atlas.nav_main', 'atlas.nav_language', 'atlas.theme_switch'] as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);
             if (! is_string($value) || trim($value) === '' || $value === $key) {
                 return false;
@@ -153,7 +166,7 @@ final class InternationalMarket
         foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
             $urls[$locale] = ConsoleHost::siteUrl(route($prefix.'home', [], false));
         }
-        foreach (self::requestedLocales() as $locale) {
+        foreach (self::requestedSharedHomeLocales() as $locale) {
             if (self::isSharedHomeLocale($locale)) {
                 $urls[$locale] = self::url($locale, 'home');
             }
@@ -180,7 +193,7 @@ final class InternationalMarket
             if ($baseRoute === substr($definition['catalog'], 3)
                 && $parameters === $definition['params']) {
                 if ($page === 'home' && array_filter(
-                    self::requestedLocales(),
+                    self::requestedSharedHomeLocales(),
                     static fn (string $locale): bool => self::isSharedHomeLocale($locale),
                 ) !== []) {
                     return self::sharedHomeAlternateUrls();
@@ -208,7 +221,8 @@ final class InternationalMarket
                     $required = ['category' => 'cloud', 'slug' => 'n8n'];
                 }
                 $query = self::consumePublicParameters(Arr::wrap($parameters), $required);
-                if ($query !== null && self::isPublished($locale)) {
+                if ($query !== null && (self::isPublished($locale)
+                    || ($page === 'home' && self::isSharedHomeLocale($locale)))) {
                     return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
                 }
             }
@@ -251,7 +265,7 @@ final class InternationalMarket
 
     public static function isPublishedPath(string $path): bool
     {
-        foreach (self::requestedLocales() as $locale) {
+        foreach (self::requestedSharedHomeLocales() as $locale) {
             if (self::isSharedHomeLocale($locale)
                 && trim(self::path($locale, 'home'), '/') === trim($path, '/')) {
                 return true;
@@ -272,7 +286,7 @@ final class InternationalMarket
     public static function sitemapEntries(): array
     {
         $entries = [];
-        foreach (self::requestedLocales() as $locale) {
+        foreach (self::requestedSharedHomeLocales() as $locale) {
             if (self::isSharedHomeLocale($locale)) {
                 $entries[] = ['loc' => self::url($locale, 'home'), 'lastmod' => null];
             }
