@@ -1,0 +1,79 @@
+{
+  "status": "read_only_reconciled",
+  "source_commit": "08cb3b3e9ac1c9e8adf7ab8fd5e0b906493b5408",
+  "files": [
+    {
+      "source": "website/app/Services/Cloud/RobotGpuSales.php",
+      "prior_revision": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3",
+      "before": "3925b538b0b37dab82f6fed2bb669d4de29b9d7f5a147953b03637a8baf44d1f",
+      "after": "513355ed3a4cd4ca6e13f322d89cda45128c0691f4966c15793b824741970f37",
+      "operation": "replace"
+    },
+    {
+      "source": "website/app/Services/Cloud/HetznerRobotClient.php",
+      "prior_revision": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3",
+      "before": "5abaffa495e8ebe48cd8c562e7c8af41cd9f93b92b4599f1202dcd17b76417d9",
+      "after": "6bd40e0993859490c0a03437a5b7aaa0127a17ba81c8b987181219f7d876a105",
+      "operation": "replace"
+    },
+    {
+      "source": "website/app/Services/Cloud/RobotGpuPresentation.php",
+      "prior_revision": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3",
+      "before": "5dbe3027ae08dcfd9d6c7f1f150423e834aa77874014f0cdf53518c76a88ea9d",
+      "after": "488fe2fa6a99e5844987b773d8a5cbf8756b3f26f144cf07e380fc64497f01af",
+      "operation": "replace"
+    },
+    {
+      "source": "website/resources/views/partials/dedicated-gpu.blade.php",
+      "prior_revision": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3",
+      "before": "edd1172c7e1763581bc8f0abc26ff7a45c38f947a94e29bcec98fd6f69529bfc",
+      "after": "025f7714fc83763b28ca6d6b64d2f523515cb31ba82f64b1edcd5bd762821c39",
+      "operation": "replace"
+    },
+    {
+      "source": "website/app/Http/Controllers/InternationalMarketController.php",
+      "prior_revision": "245fa541b69823577c9c2f80f00d6d99b840027f",
+      "before": "b4e1f157b214b1f5ed35940288feed8076efd47d4a13484e0a2bce45c07a4f37",
+      "after": "17f892009a32b94c45efd03dd6a78646043195b05ead551e5554418393dd3b3e",
+      "operation": "overlay"
+    },
+    {
+      "source": "website/resources/views/pages/international-market.blade.php",
+      "prior_revision": "e6773c7bf4c130053180b54d23c32a0b2c3d6bdb",
+      "before": "5139148bac71c6b596c0c62fc3f19db24bcec344f3c32131e5756b80ee9dee77",
+      "after": "e4431774bf7955d83e12ce32aa1a8de79b2b913d427667bfa38005696002da72",
+      "operation": "overlay"
+    }
+  ],
+  "dependencies": {
+    "servernet_app/config/robot_gpu_launch.php": "12379dc8da2fb749c555b4e09c3237b30ba9ecb462c08dac1f89cacb4cd967e3",
+    "servernet_app/app/Models/CloudPlan.php": "cffab67a1e069d876a6a9998450a688283580f8bff30b90d89efa3d1273b7f75",
+    "servernet_app/app/Services/Cloud/RobotGpuCatalog.php": "3b2814b0b97ed52ce361b15f196d5eae76a4cf9e47b7127e6f229407b11bb07e",
+    "servernet_app/config/pagecache.php": "3624896ccd0cf1702c188633beed7308b293a747e66a9916950e1fa388f00408"
+  },
+  "paid_launch": {
+    "schema": {
+      "cloud_plans": true,
+      "services": true,
+      "cloud_instances": true,
+      "cloud_provider_operations": true,
+      "invoices": true,
+      "payments": true,
+      "customer_profiles": true
+    },
+    "journal_unique_key": true,
+    "gate": false,
+    "enabled": false,
+    "approval_present": false,
+    "country_count": 0,
+    "review_count": 0,
+    "holds": 9,
+    "sales": 0,
+    "attached": 0,
+    "contract_rows": 0
+  },
+  "paid_overlay_preview_summary": {
+    "reversible": 9,
+    "conflicts": 6
+  }
+}
