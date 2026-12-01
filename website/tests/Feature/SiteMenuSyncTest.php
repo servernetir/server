@@ -117,6 +117,26 @@ class SiteMenuSyncTest extends TestCase
         $this->assertStringContainsString('سرور مجازی سنگاپور', $this->joinedFa());
     }
 
+    public function test_live_country_and_catch_all_have_native_labels_in_every_locale(): void
+    {
+        $this->location('sg-singapore', 'SG', 'Singapore');
+        $this->plan('sg-singapore');
+
+        $items = $this->locationItems();
+        $live = array_values(array_filter($items, fn ($item) => ($item['iso'] ?? '') === 'SG'));
+        $this->assertCount(1, $live);
+        $this->assertSame('Singapore VPS', $live[0]['en']);
+        $this->assertSame('VPS — Сингапур', $live[0]['ru']);
+        $this->assertSame('Sinqapur VPS', $live[0]['az']);
+        $this->assertSame('VPS — Singapour', $live[0]['fr']);
+        $this->assertSame('VPS في سنغافورة', $live[0]['ar']);
+        $last = end($items);
+        $this->assertSame('Все виртуальные серверы', $last['ru']);
+        $this->assertSame('Bütün virtual serverlər', $last['az']);
+        $this->assertSame('Tous les serveurs virtuels', $last['fr']);
+        $this->assertSame('جميع الخوادم الافتراضية', $last['ar']);
+    }
+
     /** کشوری که هم config داردش هم زنده است، فقط **یک بار** می‌آید */
     public function test_country_in_both_config_and_catalog_is_not_duplicated(): void
     {

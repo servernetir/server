@@ -6,4 +6,6 @@ This batch adds 532 reviewed native values to 109 public/menu maps in ru, az, fr
 
 Direct runtime tests assert all 109 public maps have seven nonempty locale entries and proper title/description shape, verify native samples and unchanged model names, and ensure the two operational maps do not gain additional locale keys. Existing real shared-home PHP and browser workflows remain required.
 
+The live catalog-generated country menu previously emitted only FA/EN/TR. Native display labels are now carried into every dynamically derived country item, plus the single catch-all link, while the existing country membership, route selection, ordering, de-duplication, stock/price-free presentation and cache contract remain unchanged. The existing SiteMenuSyncTest fixture verifies a live country and catch-all in all four added languages; targeted menu-cache refresh is needed after a future production install.
+
 This prepares the shared home navigation; the production config currently has independent changes, so reconcile exact preimages and split the bounded overlay phases before installing. Full site translation still requires accepted routes, dynamic content and customer panel integration.

@@ -148,6 +148,10 @@ class SiteMenu
                     'fa' => 'همهٔ سرورهای مجازی',
                     'en' => 'All virtual servers',
                     'tr' => 'Tüm sanal sunucular',
+                    'ru' => 'Все виртуальные серверы',
+                    'az' => 'Bütün virtual serverlər',
+                    'fr' => 'Tous les serveurs virtuels',
+                    'ar' => 'جميع الخوادم الافتراضية',
                 ]]
             );
 
@@ -255,6 +259,10 @@ class SiteMenu
                     'fa' => 'سرور مجازی '.($name['fa'] ?? $iso),
                     'en' => ($name['en'] ?? $iso).' VPS',
                     'tr' => ($name['tr'] ?? $iso).' VPS',
+                    'ru' => 'VPS — '.($name['ru'] ?? $iso),
+                    'az' => ($name['az'] ?? $iso).' VPS',
+                    'fr' => 'VPS — '.($name['fr'] ?? $iso),
+                    'ar' => 'VPS في '.($name['ar'] ?? $iso),
                 ];
             }
 
