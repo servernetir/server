@@ -363,10 +363,31 @@ $cpuNicTokens = static function (string $text): array {
 
     return $tokens;
 };
-foreach (['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1], 'disk' => [3, 3], 'raid' => [3, 2], 'cpu' => [4, 3], 'nic' => [3, 2]] as $category => [$guideCount, $faqCount]) {
+// Power supply/chassis model identifiers, percentages, energy and bay sizes.
+$psuChassisTokens = static function (string $text): array {
+    preg_match_all('~HPE|ProLiant|Gen[0-9]+|Common Slot|Flex Slot|Platinum|GPU|iLO|PSU|DL[0-9]+|[Bb]arebone|SFF|LFF|IOPS|SSDs?|ECC|PCIe|[0-9]+U|(?<![A-Za-z0-9_])(?:W|kWh)(?![A-Za-z0-9_])|[0-9]+(?:[.,][0-9]+)?%?~u', $text, $matches);
+    $tokens = array_map(static function (string $token): string {
+        return match ($token) {
+            'SSDs' => 'SSD',
+            'Barebone' => 'barebone',
+            default => preg_match('~^[0-9]~', $token) === 1 ? str_replace(',', '.', $token) : $token,
+        };
+    }, $matches[0]);
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+$partsCategoryCounts = ['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1], 'disk' => [3, 3], 'raid' => [3, 2], 'cpu' => [4, 3], 'nic' => [3, 2], 'psu' => [3, 2], 'chassis' => [3, 1]];
+$literalCategories = array_keys(array_diff_key($parts, $equipment));
+$expectedCategories = array_keys($partsCategoryCounts);
+sort($literalCategories, SORT_STRING);
+sort($expectedCategories, SORT_STRING);
+$assert($literalCategories === $expectedCategories, 'Parts: all actual literal categories must be covered');
+foreach ($partsCategoryCounts as $category => [$guideCount, $faqCount]) {
     $tokensForCategory = match ($category) {
         'disk', 'raid' => $diskRaidTokens,
         'cpu', 'nic' => $cpuNicTokens,
+        'psu', 'chassis' => $psuChassisTokens,
         default => $partsTokens,
     };
     $content = $parts[$category];
@@ -402,5 +423,5 @@ foreach (['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1], 'disk' => [3, 3],
         }
     }
 }
-$assert($partsMaps === 84 && $partsNative === 336, 'Parts: all RAM, GPU, accessory, disk, RAID, CPU and NIC catalogue fields');
-echo "Native RAM, GPU, accessory, disk, RAID, CPU and NIC catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; direct shared config selection.\n";
+$assert($partsMaps === 106 && $partsNative === 424, 'Parts: all literal catalogue fields');
+echo "Native literal parts catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; all nine literal categories, direct shared config selection.\n";
