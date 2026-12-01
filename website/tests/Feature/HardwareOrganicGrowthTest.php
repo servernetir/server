@@ -79,7 +79,7 @@ class HardwareOrganicGrowthTest extends TestCase
         }
     }
 
-    public function test_hardware_guidance_copy_and_reviewed_guides_use_selected_locale(): void
+    public function test_hardware_guidance_copy_and_all_effective_guides_use_selected_locale(): void
     {
         $originalLocale = app()->getLocale();
         try {
@@ -95,8 +95,7 @@ class HardwareOrganicGrowthTest extends TestCase
                     $this->assertArrayHasKey($locale, $versions);
                     $this->assertSame($versions[$locale], lc($versions));
                 }
-                foreach (['server', 'cpu', 'ram', 'disk', 'raid', 'nic', 'psu'] as $category) {
-                    $guide = config('hardware_shop.guides.'.$category);
+                foreach (config('hardware_shop.guides') as $category => $guide) {
                     $this->assertSame($guide, \App\Services\Shop\HardwarePresentation::guide($category));
                     // Isolated rendering of the actual shared guide, not activation
                     // or public URL acceptance for the four new languages.
