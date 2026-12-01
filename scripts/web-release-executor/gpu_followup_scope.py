@@ -2,10 +2,13 @@
 
 GPU_FAQ_MORE_RELEASE = 'gpu-storage-faq-more-locales-20261202'
 GPU_IDLE_RETENTION_RELEASE = 'gpu-idle-retention-source-20261202'
-GPU_FOLLOWUP_RELEASES = (GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE)
+GPU_DISCLOSURE_FINAL_RELEASE = 'gpu-disclosure-final-source-20261202'
+GPU_FOLLOWUP_RELEASES = (GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE, GPU_DISCLOSURE_FINAL_RELEASE)
 GPU_FAQ_MORE_ROLLOUT = 'gpu_storage_four_more_dictionaries_without_locale_activation/v1'
 GPU_IDLE_RETENTION_ROLLOUT = 'gpu_idle_sources_with_both_flags_disabled_preview_before_enforcement/v1'
+GPU_DISCLOSURE_FINAL_ROLLOUT = 'gpu_final_wording_and_public_pilot_only_no_flag_changes/v1'
 MANIFEST_COMMIT = '4dc0dba776d10f0271c1ed5b91e63e5ff0834362'
+FINAL_MANIFEST_COMMIT = '6a8f179a82cc562484ca3799666bbffb9c1be18d'
 PINS = {
     GPU_FAQ_MORE_RELEASE: (
         ('website/lang/az/gpu.php', 'servernet_app/lang/az/gpu.php', 'replace',
@@ -103,6 +106,40 @@ PINS = {
          '8febc097d129edd23a675c3f3014259c67a6ef874ab2afcad33d8579d825434c',
          '37ad5c3d2f50da29113b607dbd4ab4e2e0f962f3e35a7b53daf8acbb05455068'),
     ),
+    GPU_DISCLOSURE_FINAL_RELEASE: (
+        ('website/lang/fa/gpu-idle.php', 'servernet_app/lang/fa/gpu-idle.php', 'replace',
+         '600b0ae9610cc348d1f72a0c3014ccadd7dc77ca7d67417e2421ddf0fb52389d',
+         '6ea7b9f5df7fa4d96acd10e77d7e1aaa1f0eae1cff86aa4a58b3eef2ccd125ed',
+         '6ea7b9f5df7fa4d96acd10e77d7e1aaa1f0eae1cff86aa4a58b3eef2ccd125ed'),
+        ('website/lang/en/gpu-idle.php', 'servernet_app/lang/en/gpu-idle.php', 'replace',
+         '1f69706311ba0e318bdf74828538a65d18ea28b46d774b645e4dc88cdec15689',
+         '9d85245b6f46516e142c9ca5b223d92c6f56132e80d6846eee6150720386733f',
+         '9d85245b6f46516e142c9ca5b223d92c6f56132e80d6846eee6150720386733f'),
+        ('website/lang/tr/gpu-idle.php', 'servernet_app/lang/tr/gpu-idle.php', 'replace',
+         'd3172555830942d39a8c4bca38cdc63a7da90e6ed72941c14025984d43c8615f',
+         '571f30b614e6b7a9714896907d4e4b02a636bd35b414f0185d2edbd47e74b15e',
+         '571f30b614e6b7a9714896907d4e4b02a636bd35b414f0185d2edbd47e74b15e'),
+        ('website/lang/az/gpu-idle.php', 'servernet_app/lang/az/gpu-idle.php', 'replace',
+         '24983a578690d7894e21fc209338db5a7420b5b4be86cfcba3338cde9523fe37',
+         '9f170733d0030c8dfc260882ffada7e8a1173b17bdbb9a649142169b28b48f96',
+         '9f170733d0030c8dfc260882ffada7e8a1173b17bdbb9a649142169b28b48f96'),
+        ('website/lang/ru/gpu-idle.php', 'servernet_app/lang/ru/gpu-idle.php', 'replace',
+         '35381ddd11c59b7d256015de4aa74d5887c852a0b2cd94b7826f4d7a7a054b46',
+         '35a497da4956e2323d2f04da955fe3e3ef88d6225eed1788bdc7df0f9a9c5df6',
+         '35a497da4956e2323d2f04da955fe3e3ef88d6225eed1788bdc7df0f9a9c5df6'),
+        ('website/lang/ar/gpu-idle.php', 'servernet_app/lang/ar/gpu-idle.php', 'replace',
+         'a842d355a42cdb92cc8c63be2846f1b1937c4de7cb91726561bf8fa83776e3ed',
+         '7d11a71a5ba6ed585cd1381f431dd4accf36d1aa68b25fd88eac1c9af69d5b84',
+         '7d11a71a5ba6ed585cd1381f431dd4accf36d1aa68b25fd88eac1c9af69d5b84'),
+        ('website/lang/fr/gpu-idle.php', 'servernet_app/lang/fr/gpu-idle.php', 'replace',
+         '3a603568098b2af0fa1cf70bcfae40ddbcb5d5e1fbd030625155c270f2a801d6',
+         'caf0f2ff120bcef8eb229f573ab1432323bdc7e296421fc197ba81956fdbab70',
+         'caf0f2ff120bcef8eb229f573ab1432323bdc7e296421fc197ba81956fdbab70'),
+        ('website/resources/views/pages/international-market.blade.php', 'servernet_app/resources/views/pages/international-market.blade.php', 'overlay',
+         '5139148bac71c6b596c0c62fc3f19db24bcec344f3c32131e5756b80ee9dee77',
+         '4e34f20491eed6bda9b3f89be5a798709d4f27057945007c482c7bbc4c7a4f8a',
+         'e439d21ae3f7fb170d63ff2f7867d1b264f2258e2bcb5074e8b37034e5a74a4a'),
+    ),
 }
 METADATA = {
     GPU_FAQ_MORE_RELEASE: ('8d09982d5d4f18f41f2a97aba7e14821cf6672bf',
@@ -111,6 +148,9 @@ METADATA = {
     GPU_IDLE_RETENTION_RELEASE: ('29e2b59ba3ee3a3101d5abe448a55e07260d7271',
         'cb8148921377ef404267f3012c9bde7eab0220ec9f73434f3eec49160c38bac0',
         '5a4452c0b812c1f284800e9833e5b28e4f81bbcc4b27d52fd6fdef725474b3a6'),
+    GPU_DISCLOSURE_FINAL_RELEASE: ('99aa257370ce5d89dac4e85d1538c0bdee44d3ed',
+        'b590742b0ebb013703959155320673872513fa5f9907958b881650116d07bd9a',
+        '261ba60a5101333cbc19d2e6369420c9337c14b6df6100b2b776e634bb73ae6e'),
 }
 OVERLAY_COUNTS = {
     'website/app/Console/Commands/CloudMeterHourly.php': 6,
@@ -120,6 +160,7 @@ OVERLAY_COUNTS = {
     'website/resources/views/account/cloud-store.blade.php': 1,
     'website/resources/views/pages/gpu.blade.php': 1,
 }
+FINAL_OVERLAY_COUNTS = {'website/resources/views/pages/international-market.blade.php': 2}
 
 
 def expected_rows(release):
@@ -134,7 +175,8 @@ def expected_profile(release):
     source_commit, manifest_sha, overlay_sha = METADATA[release]
     return {
         'release': release, 'repository': 'servernetir/server',
-        'manifest_commit': MANIFEST_COMMIT, 'git_source_commit': source_commit,
+        'manifest_commit': FINAL_MANIFEST_COMMIT if release == GPU_DISCLOSURE_FINAL_RELEASE else MANIFEST_COMMIT,
+        'git_source_commit': source_commit,
         'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha,
         'git_blobs': [
             {'source': source, 'destination': destination, 'sha256': blob}
@@ -145,4 +187,5 @@ def expected_profile(release):
 
 def rollout(release):
     return {GPU_FAQ_MORE_RELEASE: GPU_FAQ_MORE_ROLLOUT,
-            GPU_IDLE_RETENTION_RELEASE: GPU_IDLE_RETENTION_ROLLOUT}[release]
+            GPU_IDLE_RETENTION_RELEASE: GPU_IDLE_RETENTION_ROLLOUT,
+            GPU_DISCLOSURE_FINAL_RELEASE: GPU_DISCLOSURE_FINAL_ROLLOUT}[release]

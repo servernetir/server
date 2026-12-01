@@ -5,7 +5,7 @@
   "execution_authorized": false,
   "approved_profile": false,
   "complete_release_scope": false,
-  "develop_reference": "3d50eaff4dabe8d94cf31df2ff4219bfc4646442",
+  "develop_reference": "815ca02bb8c3f04f051dea1a02047593477b1371",
   "files_observed_utc": "2026-12-01T21:30:40.275945+00:00",
   "public_urls_observed_utc": "2026-12-01T21:31:15.686874+00:00",
   "note": "Read-only evidence, not an execute/install manifest or authorization. This rechecks the previous missing prerequisites and eleven drifted destinations, not a full refresh of all 68 homepage destinations. No source from another active rollout was overwritten. Live activation and browser acceptance remain separate.",
