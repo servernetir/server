@@ -1,0 +1,165 @@
+{
+  "release": "localization-dictionaries-20261202-03",
+  "repository": "servernetir/server",
+  "manifest_commit": "b21031b32233c9db2fe2b9b05cbd4d9e9835e5db",
+  "git_source_commit": "69768914fe8c631dabbb106717a989d43d6e5689",
+  "manifest_sha256": "b5614c7a62337d4c07b7142beed9fd29321f851d121f3032590755b335e83435",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/lang/az/bale-reporting.php",
+      "destination": "servernet_app/lang/az/bale-reporting.php",
+      "sha256": "b1fb397560363fd0c366a300e53656a44d7fa9c26691a9481e39a2894e8c654c"
+    },
+    {
+      "source": "website/lang/az/birthday.php",
+      "destination": "servernet_app/lang/az/birthday.php",
+      "sha256": "57844003d275ce5a847abade204da421984818e72529e49b8f27af010ef160f7"
+    },
+    {
+      "source": "website/lang/az/chat.php",
+      "destination": "servernet_app/lang/az/chat.php",
+      "sha256": "60abf9bbcdc1b0332a83ba6c068bb30e6df0f89f671b6029d8a313855c134d56"
+    },
+    {
+      "source": "website/lang/az/conversion.php",
+      "destination": "servernet_app/lang/az/conversion.php",
+      "sha256": "040b4207ca2a8b445e1f09c477ae81fac4b335c808dbafe9e66505c1c32e2d3b"
+    },
+    {
+      "source": "website/lang/az/country-seo.php",
+      "destination": "servernet_app/lang/az/country-seo.php",
+      "sha256": "e8093cbb9c799bc99ad8e14e0d5b784d162bad9e72cb4277a73c2dbf708c2fb1"
+    },
+    {
+      "source": "website/lang/az/crypto-hosting.php",
+      "destination": "servernet_app/lang/az/crypto-hosting.php",
+      "sha256": "64ac20c85e2f48f47392e0c6d33395cbb712254781e7df9bc6be75f24ce8747b"
+    },
+    {
+      "source": "website/lang/az/customer-api.php",
+      "destination": "servernet_app/lang/az/customer-api.php",
+      "sha256": "449a3bfffa68f2048331b311a6d3f3498dec102af73ef9502c2cc2dbae88e198"
+    },
+    {
+      "source": "website/lang/az/daily-blog.php",
+      "destination": "servernet_app/lang/az/daily-blog.php",
+      "sha256": "89704b6f0132ef2ad05ce4f50c5661d8e9caae0f6f3878d6579593ac1e7526d7"
+    },
+    {
+      "source": "website/lang/az/dns.php",
+      "destination": "servernet_app/lang/az/dns.php",
+      "sha256": "ae9cae49a039e5c26fe550352a137779d95b70f2196d081b70ecf4a3b5eb78ee"
+    },
+    {
+      "source": "website/lang/az/domain-management.php",
+      "destination": "servernet_app/lang/az/domain-management.php",
+      "sha256": "cb86efd5b87096a1b3cf01621f57ecd636de415ac4fb38e188b68edef31778c5"
+    },
+    {
+      "source": "website/lang/az/domain-pricing.php",
+      "destination": "servernet_app/lang/az/domain-pricing.php",
+      "sha256": "b4f1994a0ebeda9e66cbd76eca2356c51358f699c713a3f9e4d838fddbaafedc"
+    },
+    {
+      "source": "website/lang/az/domain-suppliers.php",
+      "destination": "servernet_app/lang/az/domain-suppliers.php",
+      "sha256": "4752693571dcaf50434205ba57be28d3526ad7c2da9e99a4d515ca55a7c9c113"
+    },
+    {
+      "source": "website/lang/az/email-campaigns.php",
+      "destination": "servernet_app/lang/az/email-campaigns.php",
+      "sha256": "aeba56fa541669752cd19cc928bb89509216ca5d65737eb06595a038254e88a9"
+    },
+    {
+      "source": "website/lang/az/email-evidence-review.php",
+      "destination": "servernet_app/lang/az/email-evidence-review.php",
+      "sha256": "e619ff67340da32d57e3593f2345cc0e10584c0ca04e016d4212bc06065513b6"
+    },
+    {
+      "source": "website/lang/az/email-marketing.php",
+      "destination": "servernet_app/lang/az/email-marketing.php",
+      "sha256": "de038ba338c5c70dfb5024ad38e5f6858c238222df4e655058753f528bf46b05"
+    },
+    {
+      "source": "website/lang/az/equipment.php",
+      "destination": "servernet_app/lang/az/equipment.php",
+      "sha256": "981730b4bcf1c3862b7675421b977295e6c2ab85fa12cecac567b602db23dc47"
+    },
+    {
+      "source": "website/lang/az/finance.php",
+      "destination": "servernet_app/lang/az/finance.php",
+      "sha256": "e05a3277e14d500492d3e86396b3a54b74a7ba7aae55570d0e00ca821da3156e"
+    },
+    {
+      "source": "website/lang/az/google-discovery.php",
+      "destination": "servernet_app/lang/az/google-discovery.php",
+      "sha256": "db000f7a6dadeab9a92cbb0be02e64f37a16cc44a9990b97f8b8d2a8e6e2f18c"
+    },
+    {
+      "source": "website/lang/az/google.php",
+      "destination": "servernet_app/lang/az/google.php",
+      "sha256": "49e18c0082f4aa1a80623d5f4241695719fd59e3ea616bf6c017be9988fd355f"
+    },
+    {
+      "source": "website/lang/az/growth.php",
+      "destination": "servernet_app/lang/az/growth.php",
+      "sha256": "89bd8d4a4b7065d09ffb8a178036f366286739d96158aeaacbde631c8dba1bb4"
+    },
+    {
+      "source": "website/lang/az/history.php",
+      "destination": "servernet_app/lang/az/history.php",
+      "sha256": "bcf6b332cf1e2ef8fb4ee93766fed98b515fb1d137ed3b5a908b1c26383f94f1"
+    },
+    {
+      "source": "website/lang/az/home_discovery.php",
+      "destination": "servernet_app/lang/az/home_discovery.php",
+      "sha256": "ee114179bf47ab86ea48a7b1acaf63e0073caa042c0933b724974f4c46307e50"
+    },
+    {
+      "source": "website/lang/az/hosting-connection.php",
+      "destination": "servernet_app/lang/az/hosting-connection.php",
+      "sha256": "a002dc5d19213e4f73cd7d322453dbd06d17459a22706c5d50b939d129cbe0c8"
+    },
+    {
+      "source": "website/lang/az/hosting-domains.php",
+      "destination": "servernet_app/lang/az/hosting-domains.php",
+      "sha256": "193de6e10f420925d1ec7d9aa2281b00f87a488eaebc041ee79b31dbdd6b75f8"
+    },
+    {
+      "source": "website/lang/az/hourly.php",
+      "destination": "servernet_app/lang/az/hourly.php",
+      "sha256": "a5c8b27cc5a86b2430407de60ced6be1532d425757ef35d47455b6a748329d14"
+    },
+    {
+      "source": "website/lang/az/identity_product.php",
+      "destination": "servernet_app/lang/az/identity_product.php",
+      "sha256": "962f512bcde3227b1fad483008c01a84bb126e2e754e7caf8b496defa6a46330"
+    },
+    {
+      "source": "website/lang/az/identity.php",
+      "destination": "servernet_app/lang/az/identity.php",
+      "sha256": "78556a53185e69afd3803969914442a0921e227f5b9fc626678dd208769a50f6"
+    },
+    {
+      "source": "website/lang/az/invoices.php",
+      "destination": "servernet_app/lang/az/invoices.php",
+      "sha256": "9f504c9c682c3271c68c9f917f3696cc8992065e8746c07164626a7b3f1210a4"
+    },
+    {
+      "source": "website/lang/az/madar.php",
+      "destination": "servernet_app/lang/az/madar.php",
+      "sha256": "b0435f8f5575b6db30ca10805672d0ac4d330d43ed882c8fdaa404af74555f7e"
+    },
+    {
+      "source": "website/lang/az/marketing.php",
+      "destination": "servernet_app/lang/az/marketing.php",
+      "sha256": "a267be7d9c0374f77887ac63828d07952fa870ce98d3a0aabd70fa9cc3cf2cbc"
+    },
+    {
+      "source": "website/lang/az/mcp_admin.php",
+      "destination": "servernet_app/lang/az/mcp_admin.php",
+      "sha256": "ffa1120dadf89471bc6213a9c024a5c1a780840cc3e18f88942e53d3513783fb"
+    }
+  ]
+}
