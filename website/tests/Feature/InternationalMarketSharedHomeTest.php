@@ -144,7 +144,10 @@ class InternationalMarketSharedHomeTest extends TestCase
         Http::preventStrayRequests();
         config(['international-market.enabled_locales' => 'ru,az',
             'international-market.shared_home_locales' => ['ru','az','fr','ar'],
-            'international-market.home_only_locales' => ['fr','ar']]);
+            'international-market.home_only_locales' => ['fr','ar'],
+            'studio.enabled' => true,
+            'studio.client_secret' => str_repeat('s', 48),
+            'studio.redirect_uri' => 'https://studio.servernet.test/auth/callback']);
 
         // Even a future complete compact dictionary must not implicitly
         // publish another product or account route via the home-only scope.
