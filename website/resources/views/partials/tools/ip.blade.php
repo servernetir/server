@@ -40,7 +40,7 @@
       <form class="tool-search reveal" id="ip-form" style="transition-delay:.24s"
             data-endpoint="{{ route($routePrefix.'api.ip') }}" data-auto="1">
         <svg class="icon"><use href="#i-globe"/></svg>
-        <input type="text" id="ip-input" placeholder="8.8.8.8 {{ $isFa ? 'یا example.com' : 'or example.com' }}" autocomplete="off" spellcheck="false" dir="ltr" value="{{ $prefill }}">
+        <input type="text" id="ip-input" placeholder="8.8.8.8 {{ __('ui.auth_or') }} example.com" autocomplete="off" spellcheck="false" dir="ltr" value="{{ $prefill }}">
         <button class="btn btn-primary" type="submit"><span class="tsb-label">{{ __('ui.tl_ip_btn') }}</span><span class="dr-spin" hidden></span></button>
       </form>
       <div class="tool-hint reveal" style="transition-delay:.3s">
