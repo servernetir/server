@@ -10,22 +10,31 @@ final class InternationalMarketController extends Controller
 {
     public function show(string $marketLocale, string $marketPage): View
     {
-        abort_unless(InternationalMarket::isPublished($marketLocale)
-            && isset(InternationalMarket::PAGES[$marketPage]), 404);
+        abort_unless(isset(InternationalMarket::PAGES[$marketPage]), 404);
 
-        $content = InternationalMarket::content($marketLocale);
+        $sharedHome = $marketPage === 'home'
+            && InternationalMarket::currentSharedHomeLocale() === $marketLocale;
+        abort_unless($sharedHome || InternationalMarket::isPublished($marketLocale), 404);
+
+        $content = $sharedHome ? [] : InternationalMarket::content($marketLocale);
         $definition = InternationalMarket::PAGES[$marketPage];
         $canonical = InternationalMarket::url($marketLocale, $marketPage);
 
-        return view('pages.international-market', [
+        $market = [
             'marketLocale' => $marketLocale,
             'marketPage' => $marketPage,
             'marketLanguage' => InternationalMarket::LANGUAGES[$marketLocale],
             'marketContent' => $content,
             'marketCanonical' => $canonical,
-            'marketAlternates' => InternationalMarket::alternateUrls($marketPage),
+            'marketAlternates' => InternationalMarket::alternateUrls($marketPage, $marketLocale),
             'marketCatalogUrl' => ConsoleHost::siteUrl(route($definition['catalog'], $definition['params'], false)),
             'marketLoginUrl' => ConsoleHost::panelUrl(route('en.login', [], false)),
-        ]);
+        ];
+
+        if ($sharedHome) {
+            return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
+        }
+
+        return view('pages.international-market', $market);
     }
 }

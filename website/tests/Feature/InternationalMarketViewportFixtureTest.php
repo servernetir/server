@@ -19,7 +19,7 @@ class InternationalMarketViewportFixtureTest extends TestCase
         $this->assertDirectoryIsWritable($directory);
 
         Http::preventStrayRequests();
-        config(['international-market.enabled_locales' => 'ru,az']);
+        config(['international-market.enabled_locales' => 'ru,az', 'international-market.shared_home_locales' => []]);
 
         $paths = [
             'home' => '', 'vps' => '/cloud', 'hourly' => '/vps/hourly',
@@ -34,6 +34,29 @@ class InternationalMarketViewportFixtureTest extends TestCase
             }
         }
 
+        Http::assertNothingSent();
+    }
+
+    public function test_export_the_real_market_homepages_for_the_shared_carousel_browser_suite(): void
+    {
+        $directory = getenv('INTERNATIONAL_MARKET_BROWSER_FIXTURES');
+        if ($directory === false || $directory === '') {
+            $this->markTestSkipped('Viewport CI supplies the temporary fixture directory.');
+        }
+        $this->assertDirectoryIsWritable($directory);
+        Http::preventStrayRequests();
+        config([
+            'international-market.enabled_locales' => 'ru,az,fr,ar',
+            'international-market.shared_home_locales' => ['ru', 'az', 'fr', 'ar'],
+            'studio.enabled' => true,
+            'studio.client_secret' => str_repeat('s', 48),
+            'studio.redirect_uri' => 'https://studio.servernet.test/auth/callback',
+        ]);
+
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+            $html = $this->get('http://localhost/'.$locale)->assertOk()->assertViewIs('pages.home')->getContent();
+            $this->assertSame(strlen($html), file_put_contents($directory.'/'.$locale.'.html', $html));
+        }
         Http::assertNothingSent();
     }
 }
