@@ -1,0 +1,11 @@
+# Private Araz and Hermes Brain notes
+
+A signed, dedicated write path for two existing local service identities. It does not grant SilverBullet space-wide Write or Runtime API. It does not expose a new TCP listener. The existing private TLS reverse proxy admits only the designated agent VM address to the exact route; the receiver is a Unix socket and additionally checks per-identity Ed25519 signatures with a fixed namespace. The Araz and Hermes operations OS accounts use different mode-0600 keys, generated locally; only their public keys go to Brain. Bundle the verified public TLS certificate on the agent VM, never its private key or an insecure TLS flag.
+
+Agent notes live only in `Operations Journal/Agent Notes/araz/` and `Operations Journal/Agent Notes/hermes/`. They are plain-text, bounded notes for summary, evidence and next step. Do not copy passwords, personal data, raw tickets, logs, or commands. The schema and field checks are backstops, not full anonymization. Leave existing pages, audit folders, permissions and runtime script settings intact.
+
+From the already authorized OS identity, call `servernet-brain-agent-note put SLUG --title "…" --summary "…" --evidence "…" --next-step "…"` for a new note. To update, first run `servernet-brain-agent-note get SLUG` and provide its returned `--revision REV` to `put`. A stale revision cannot overwrite a note; a pre-existing/manual-edited page is rejected. There is deliberately no delete, rename, path override, script execution or grant operation.
+
+Install from an exact reviewed Git pin on the two private VMs. The receiver's service sandbox permits writes only under Agent Notes. Apply the Nginx snippet with a preimage guard, private backup, config test and reload; do not modify any other listener or default route. Confirm both principals create and update test notes, anonymous or unsigned calls fail, a signature cannot be relabeled, stale updates fail, and the original Brain health/read path still works. Stop or disable only the receiver to suspend writes; remove only the installed include using its recorded preimage-safe rollback if needed. Retain all notes.
+
+Portable tests: `python3 -B -m unittest -v` (includes a real ephemeral Ed25519 sign/verify test).
