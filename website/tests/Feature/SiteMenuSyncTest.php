@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
+use App\Models\Setting;
+use App\Services\Cloud\CloudPricingSnapshot;
+use App\Services\ExchangeRate;
 use App\Services\SiteMenu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +29,23 @@ class SiteMenuSyncTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
+
+        // Synthetic, local-only rates and a matching quote snapshot are
+        // required by the real fail-closed sellable scope. Never bypass it.
+        $rates = ['USD' => 100_000, 'EUR' => 110_000, 'USDT' => 100_000, 'TRY' => 2_500];
+        $rows = [];
+        foreach ($rates as $currency => $rate) {
+            $rows[$currency] = [
+                'currency' => $currency, 'rate_toman' => $rate, 'source' => 'navasan.net',
+                'source_item' => ExchangeRate::SOURCE_ITEMS[$currency], 'unit' => 'IRT',
+                'at' => now()->toIso8601String(), 'source_at' => now()->toIso8601String(),
+            ];
+            Setting::put('fx_last_'.strtolower($currency), json_encode($rows[$currency], JSON_THROW_ON_ERROR));
+        }
+        Cache::put('fx.navasan.rates', $rows, now()->addHour());
+        $snapshot = app(CloudPricingSnapshot::class);
+        $snapshot->publish([$rates['USD'], $rates['EUR'], $rates['USDT']]);
+        $this->assertTrue($snapshot->current());
     }
 
     private function location(string $code, string $country, string $city): CloudLocation
@@ -115,6 +135,26 @@ class SiteMenuSyncTest extends TestCase
         $this->plan('sg-singapore');
 
         $this->assertStringContainsString('سرور مجازی سنگاپور', $this->joinedFa());
+    }
+
+    public function test_live_country_and_catch_all_have_native_labels_in_every_locale(): void
+    {
+        $this->location('sg-singapore', 'SG', 'Singapore');
+        $this->plan('sg-singapore');
+
+        $items = $this->locationItems();
+        $live = array_values(array_filter($items, fn ($item) => ($item['iso'] ?? '') === 'SG'));
+        $this->assertCount(1, $live);
+        $this->assertSame('Singapore VPS', $live[0]['en']);
+        $this->assertSame('VPS — Сингапур', $live[0]['ru']);
+        $this->assertSame('Sinqapur VPS', $live[0]['az']);
+        $this->assertSame('VPS — Singapour', $live[0]['fr']);
+        $this->assertSame('VPS في سنغافورة', $live[0]['ar']);
+        $last = end($items);
+        $this->assertSame('Все виртуальные серверы', $last['ru']);
+        $this->assertSame('Bütün virtual serverlər', $last['az']);
+        $this->assertSame('Tous les serveurs virtuels', $last['fr']);
+        $this->assertSame('جميع الخوادم الافتراضية', $last['ar']);
     }
 
     /** کشوری که هم config داردش هم زنده است، فقط **یک بار** می‌آید */
@@ -256,18 +296,30 @@ class SiteMenuSyncTest extends TestCase
     }
 
     /**
-     * کشوری که هنوز صفحهٔ بازاریابی ندارد (ژاپن) به صفحهٔ مکانش برمی‌گردد،
-     * نه ۴۰۴ — همان قاعدهٔ CloudCountry::marketingSlug.
+     * The current catalog gives each supported geography a stable marketing
+     * slug, including Japan, instead of the former location fallback.
      */
-    public function test_country_without_marketing_page_falls_back_to_location(): void
+    public function test_supported_country_links_to_its_marketing_page(): void
     {
         $this->location('jp-tokyo', 'JP', 'Tokyo');
         $this->plan('jp-tokyo');
 
+        $this->assertSame('japan', \App\Services\Cloud\CloudCountry::marketingSlug('JP'));
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('سرور مجازی ژاپن', $html);
-        $this->assertStringContainsString('/cloud/jp-tokyo', $html);
+        $this->assertStringContainsString('/vps/japan', $html);
+    }
+
+    public function test_display_only_country_names_do_not_introduce_catalog_routes(): void
+    {
+        $this->location('be-brussels', 'BE', 'Brussels');
+        $this->plan('be-brussels');
+
+        $this->assertNull(\App\Services\Cloud\CloudCountry::marketingSlug('BE'));
+        $this->assertSame([], array_values(array_filter(
+            $this->locationItems(), fn ($item) => ($item['iso'] ?? '') === 'BE'
+        )));
     }
 
     /** و در نسخهٔ انگلیسی هم برچسبِ درست و لینکِ صفحهٔ بازاریابی را بدهد */
