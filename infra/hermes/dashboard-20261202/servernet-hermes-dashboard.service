@@ -1,0 +1,26 @@
+[Unit]
+Description=ServerNet Araz Hermes management dashboard
+Wants=network-online.target
+After=network-online.target servernet-hermes.service
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/workspace
+Environment=HOME=/home/hermes
+Environment=HERMES_HOME=/home/hermes/.hermes
+Environment=HERMES_DASHBOARD_PUBLIC_URL=https://araz.servernet.cloud
+EnvironmentFile=/etc/servernet/hermes-dashboard.env
+ExecStart=/home/hermes/.local/bin/hermes dashboard --host 10.10.10.127 --port 9119 --no-open --skip-build
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryMax=768M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

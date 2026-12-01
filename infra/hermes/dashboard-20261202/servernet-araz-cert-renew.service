@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew the private Araz dashboard TLS certificate
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec root-app-1 /opt/certbot/bin/certbot renew --cert-name servernet-araz --quiet
+ExecStartPost=/usr/bin/docker exec root-app-1 nginx -t
+ExecStartPost=/usr/bin/docker exec root-app-1 nginx -s reload
+TimeoutStartSec=300

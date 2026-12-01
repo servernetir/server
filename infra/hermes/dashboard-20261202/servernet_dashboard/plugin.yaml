@@ -1,0 +1,5 @@
+name: servernet_dashboard
+version: 1.0.0
+description: Private Araz dashboard login with the existing ServerNet owner account and PKCE.
+author: ServerNet
+kind: backend
