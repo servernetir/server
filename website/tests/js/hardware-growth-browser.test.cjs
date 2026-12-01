@@ -6,10 +6,60 @@ const { chromium } = require('playwright');
 
 const fixtures = process.env.DATACENTER_BROWSER_FIXTURES;
 const publicRoot = path.resolve(__dirname, '../../public');
-const storage = require('../../database/catalog/datacenter-equipment-20261124.json').filter(record => record.data.category === 'storage');
-const catalog = [...require('../../database/catalog/hardware-growth-20261123.json'), ...storage];
+const catalog = [
+    ...require('../../database/catalog/hardware-growth-20261123.json').map(record => ({ record, source: 'growth' })),
+    ...require('../../database/catalog/datacenter-equipment-20261124.json').map(record => ({ record, source: 'datacenter' })),
+];
 
-test('growth and storage product fixtures keep the shared layout and direction on mobile and desktop', { timeout: 240000 }, async () => {
+function fixturePages(locale) {
+    const prefix = locale === 'fa' ? '' : ['en', 'tr'].includes(locale)
+        ? '/' + locale : '/__test-hardware-render/' + locale;
+    const pages = catalog.map(({ record, source }) => {
+        const server = record.kind === 'server';
+        return {
+            pathname: prefix + (server ? '/servers/' : '/parts/' + record.data.category + '/') + record.slug,
+            file: path.join(fixtures, source + '-' + record.slug + '-' + locale + '.html'),
+            label: record.slug + '/' + locale,
+            content: server ? '.sd-wrap' : '.sp-main',
+            heading: server ? 'h1.sd-name' : 'h1.sp-detail-name',
+            title: record.data.name[locale],
+            visible: server ? ['.sd-specs', '.sd-analysis', '.sd-ctas'] : ['.sp-spec-table', '.sp-body', '.sp-buy'],
+        };
+    });
+    // Enumerate the actual exported PHP fixtures rather than maintain another
+    // list of category, generation and editorial slugs in the browser test.
+    for (const [type, route, visible] of [
+        ['category', '/parts/', ['.sp-side', '.sp-hero']],
+        ['generation', '/servers/hp/', ['.sp-gen-sum', '.sp-pros']],
+        ['topic', '/parts/catalog/', ['.sp-body', '.sp-hero']],
+    ]) {
+        const names = fs.readdirSync(fixtures).filter(name => name.startsWith(type + '-') && name.endsWith('-fa.html'))
+            .map(name => name.slice(type.length + 1, -'-fa.html'.length));
+        assert.ok(names.length, 'Missing ' + type + ' fixtures');
+        for (const name of names) {
+            pages.push({
+                pathname: prefix + route + name,
+                file: path.join(fixtures, type + '-' + name + '-' + locale + '.html'),
+                label: type + '/' + name + '/' + locale,
+                content: '.sp-main',
+                heading: '.sp-hero h1',
+                visible,
+            });
+        }
+    }
+    pages.push({
+        pathname: prefix + '/parts/compare',
+        query: '?parts=apc-ar3100,apc-ar3157',
+        file: path.join(fixtures, 'compare-rack-' + locale + '.html'),
+        label: 'compare/' + locale,
+        content: '.sp-main',
+        heading: '.sp-hero h1',
+        visible: ['.sp-cmp-scroll', '.sp-cmp-table'],
+    });
+    return pages;
+}
+
+test('all hardware detail and public guide fixtures retain the shared layout and direction on mobile and desktop', { timeout: 480000 }, async () => {
     assert.ok(fixtures, 'Rendered Laravel fixtures are required');
     const browser = await chromium.launch();
     try {
@@ -33,27 +83,22 @@ test('growth and storage product fixtures keep the shared layout and direction o
                     return route.abort();
                 });
                 try {
-                    for (const record of catalog) {
-                        const server = record.kind === 'server';
-                        const prefix = locale === 'fa' ? '' : ['en', 'tr'].includes(locale)
-                            ? '/' + locale : '/__test-hardware-render/' + locale;
-                        fixture = {
-                            pathname: prefix + (server ? '/servers/' : '/parts/' + record.data.category + '/') + record.slug,
-                            file: path.join(fixtures, (record.data.category === 'storage' ? 'storage-' : 'growth-') + record.slug + '-' + locale + '.html'),
-                        };
-                        const label = record.slug + '/' + locale + '/' + width;
-                        await page.goto('http://localhost' + fixture.pathname, { waitUntil: 'domcontentloaded' });
+                    for (const target of fixturePages(locale)) {
+                        fixture = target;
+                        const label = fixture.label + '/' + width;
+                        await page.goto('http://localhost' + fixture.pathname + (fixture.query ?? ''), { waitUntil: 'domcontentloaded' });
                         await page.evaluate(() => document.fonts.ready);
                         assert.equal(await page.locator('html').getAttribute('lang'), locale, label);
                         assert.equal(await page.locator('html').getAttribute('dir'), ['fa', 'ar'].includes(locale) ? 'rtl' : 'ltr', label);
-                        const content = page.locator(server ? '.sd-wrap' : '.sp-main');
+                        const content = page.locator(fixture.content);
                         assert.ok(await content.isVisible(), label + ' shared product layout');
-                        const name = page.locator(server ? 'h1.sd-name' : 'h1.sp-detail-name');
-                        assert.equal(await name.textContent(), record.data.name[locale], label + ' name');
-                        assert.ok(await page.locator(server ? '.sd-specs' : '.sp-spec-table').isVisible(), label + ' specifications');
-                        assert.ok(await page.locator(server ? '.sd-analysis' : '.sp-body').first().isVisible(), label + ' full content');
+                        const name = page.locator(fixture.heading);
+                        assert.ok(await name.isVisible(), label + ' heading');
+                        if (fixture.title) assert.equal(await name.textContent(), fixture.title, label + ' name');
+                        for (const selector of fixture.visible) {
+                            assert.ok(await page.locator(selector).first().isVisible(), label + ' ' + selector);
+                        }
                         assert.ok(await content.evaluate(el => el.scrollWidth <= el.clientWidth + 2), label + ' content overflow');
-                        assert.ok(await page.locator(server ? '.sd-ctas' : '.sp-buy').isVisible(), label + ' existing actions');
                     }
                 } finally {
                     await page.close();
