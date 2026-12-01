@@ -1,0 +1,50 @@
+{
+  "release": "dedicated-gpu-compact-ui-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "35e98c41297aee4ec670e7e3752a667937afa7d5",
+  "git_source_commit": "52f53919bae68304e91a562baa1f110eedc0fa70",
+  "manifest_sha256": "313928efa64309d2a7c16e7eb7d92ca828cdd5b715a87ae2797db613f6b361e4",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/partials/dedicated-gpu.blade.php",
+      "destination": "servernet_app/resources/views/partials/dedicated-gpu.blade.php",
+      "sha256": "454cba08820d0d2eefc303166f2dc0610729c1ce301a961858af6e82ac4433d3"
+    },
+    {
+      "source": "website/lang/fa/dedicated_gpu.php",
+      "destination": "servernet_app/lang/fa/dedicated_gpu.php",
+      "sha256": "f8fe1ff8b210560cdbb630359da9126a6e861df144fcc44cb7a9b3fe9590b11a"
+    },
+    {
+      "source": "website/lang/en/dedicated_gpu.php",
+      "destination": "servernet_app/lang/en/dedicated_gpu.php",
+      "sha256": "de08bd76f621ef8510450a406b9f3fbbd38fcd76cc96a5f7b59868c1cef481d3"
+    },
+    {
+      "source": "website/lang/tr/dedicated_gpu.php",
+      "destination": "servernet_app/lang/tr/dedicated_gpu.php",
+      "sha256": "a9e92395018fb48634b948a1ced605dc7de287404a0f43f9ba1fe3f61f562e0e"
+    },
+    {
+      "source": "website/lang/az/dedicated_gpu.php",
+      "destination": "servernet_app/lang/az/dedicated_gpu.php",
+      "sha256": "03195e28f5223cc79fd01eb14acf9caccd4444dd457324ae00bb870ebee81125"
+    },
+    {
+      "source": "website/lang/ru/dedicated_gpu.php",
+      "destination": "servernet_app/lang/ru/dedicated_gpu.php",
+      "sha256": "e75635690417ed92b9a71c2d0417818387561a5ccb54745b5c06ed26858ee865"
+    },
+    {
+      "source": "website/lang/fr/dedicated_gpu.php",
+      "destination": "servernet_app/lang/fr/dedicated_gpu.php",
+      "sha256": "e5bfdf1b941f9a2cd5288f911d45b11d2778261c1efa4a928ea012aaa0c74dd6"
+    },
+    {
+      "source": "website/lang/ar/dedicated_gpu.php",
+      "destination": "servernet_app/lang/ar/dedicated_gpu.php",
+      "sha256": "89023f36f461876020e34c04c2b8dbc8096775fafc05c0e44c1800eb1e8a1b9c"
+    }
+  ]
+}
