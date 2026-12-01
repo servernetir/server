@@ -83,9 +83,9 @@ class BirthdayProgram
         }, 5);
     }
 
-    public function firstName(Customer $customer): string
+    public function firstName(Customer $customer, ?string $displayLocale = null): string
     {
-        $name = $customer->identityVerification?->first_name ?: $customer->defaultProfile()?->first_name ?: __('birthday.friend');
+        $name = $customer->identityVerification?->first_name ?: $customer->defaultProfile()?->first_name ?: __('birthday.friend', [], $displayLocale);
         return mb_substr(trim(preg_replace('/[\r\n\t]+/u', ' ', (string) $name)), 0, 60);
     }
 

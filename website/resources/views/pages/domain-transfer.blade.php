@@ -8,14 +8,15 @@
   | `TldPriceBook` خوانده می‌شود؛ عددِ تایپ‌شده در صفحهٔ بازاریابی اولین باری که
   | نرخِ ارز بپرد دروغ می‌گوید.
   |
-  | ⚠️ فرم به روتِ **پنل** پست می‌شود. مهمانِ واردنشده به ورود هدایت می‌شود و
-  | نامِ دامنه‌اش در کوئری می‌مانَد تا بعد از ورود دوباره تایپ نکند.
+  | فرم عمومی فقط نام را به کنسول می‌فرستد. سفارش در فرم احرازشدهٔ کنسول
+  | و تنها با POST صریح مشتری ساخته می‌شود.
   |
   | ⚠️ صفحهٔ تازه هیچ `padding-top` نمی‌گذارد — `#main` فضای هدرِ ثابت را
   | یک‌جا رزرو می‌کند (قانونِ ثبت‌شده در CLAUDE.md §۳).
   */
   $c    = require resource_path('content/domain-transfer.php');
-  $L    = fn (string $k) => lc($c[$k] ?? []);
+  $transferMarket = ($marketFullPage ?? false) && ($marketPage ?? null) === 'domain-transfer';
+  $L    = fn (string $k) => $transferMarket ? __('domains-public.transfer.'.$k) : lc($c[$k] ?? []);
   $isFa = app()->getLocale() === 'fa';
   $n    = fn ($v) => $isFa ? fa_num((string) $v) : (string) $v;
 
@@ -56,13 +57,12 @@
       <h1 class="reveal" style="transition-delay:.08s">{{ $L('title') }}</h1>
       <p class="lead reveal" style="transition-delay:.16s">{{ $L('lead') }}</p>
 
-      <form class="dt-form reveal" style="transition-delay:.24s"
-            method="POST" action="{{ $signedIn ? lroute('account.domains.transfer') : lroute('login') }}">
-        @csrf
+      <form class="dt-form reveal" style="transition-delay:.24s" method="GET" action="{{ console_lroute('account.domains') }}">
         <label class="dt-field">
           <span class="dt-lbl">{{ $L('form_label') }}</span>
-          <input type="text" name="domain" required dir="ltr" autocomplete="off"
-                 placeholder="example.com" pattern="[A-Za-z0-9\-\.]{3,253}">
+          <input type="text" name="transfer" required dir="ltr" autocomplete="off"
+                 placeholder="{{ $transferMarket ? $L('domain_placeholder') : 'example.com' }}" maxlength="253"
+                 pattern="[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+">
         </label>
         <button class="btn btn-primary" type="submit">
           <span>{{ $L('cta') }}</span>
@@ -70,9 +70,9 @@
         </button>
       </form>
 
-      @unless($signedIn)
+      @if($transferMarket || ! $signedIn)
         <p class="dt-note reveal" style="transition-delay:.3s">{{ $L('cta_note') }}</p>
-      @endunless
+      @endif
     </div>
   </div>
 </section>

@@ -58,7 +58,9 @@ class DomainController extends Controller
             ->orderBy('expires_at')
             ->get();
 
-        $query = trim((string) $request->query('register', ''));
+        $transfer = \App\Support\PublicDomainNavigation::transferDomain($request->query('transfer'));
+        $register = $request->query('register', '');
+        $query = $transfer === null && is_string($register) ? trim($register) : '';
         $results = [];
 
         // 🔴 سه پاسخِ متفاوت که تا امروز همه به یک جملهٔ «نتیجه‌ای پیدا نشد.
@@ -113,6 +115,7 @@ class DomainController extends Controller
             'results'      => $results,
             'lookupOk'     => $lookupOk,
             'searchFailed' => $searchFailed,
+            'transfer'     => $transfer,
         ]);
     }
 
@@ -1025,7 +1028,7 @@ class DomainController extends Controller
             ]);
         });
 
-        return redirect()->route('account.invoice', $invoice)
+        return redirect()->to(lroute('account.invoice', $invoice))
             ->with('ok', __('ui.dm_transfer_invoice_ok'));
     }
 

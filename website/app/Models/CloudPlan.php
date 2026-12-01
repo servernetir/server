@@ -414,6 +414,7 @@ class CloudPlan extends Model
             return match (app()->getLocale()) {
                 'en' => "$boot GB system + $data GB data SSD",
                 'tr' => "$boot GB sistem + $data GB veri SSD",
+                'ru', 'az' => __('vps-plan-labels.split_disk', ['boot' => $boot, 'data' => $data]),
                 default => "$boot GB سیستم + $data GB داده SSD",
             };
         }
@@ -429,6 +430,7 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Metered; traffic billed separately',
                 'tr' => 'Kullanıma göre; trafik ayrıca ücretlendirilir',
+                'ru', 'az' => __('vps-plan-labels.metered', [], $locale),
                 default => 'مصرفی؛ ترافیک جداگانه محاسبه می‌شود',
             };
         }
@@ -442,6 +444,7 @@ class CloudPlan extends Model
                 return match ($locale) {
                     'en' => $this->traffic_gb.' GB/month total in + out; then approx. '.$speed.' Mbit/s; no metered overage fee',
                     'tr' => $this->traffic_gb.' GB/ay toplam gelen + giden; sonra yaklaşık '.$speed.' Mbit/sn; aşım ücreti yok',
+                    'ru', 'az' => __('vps-plan-labels.throttled', ['quota' => $this->traffic_gb, 'speed' => $speed], $locale),
                     default => fa_num($this->traffic_gb).' گیگابایت ماهانه مجموع رفت‌وبرگشت؛ سپس حدود '.fa_num($speed).' مگابیت؛ بدون هزینهٔ مصرف مازاد',
                 };
             }
@@ -451,12 +454,14 @@ class CloudPlan extends Model
                     return match ($locale) {
                         'en' => 'Traffic terms require confirmation',
                         'tr' => 'Trafik koşulları için bilgi alın',
+                        'ru', 'az' => __('vps-plan-labels.confirm_traffic', [], $locale),
                         default => 'شرایط ترافیک با هماهنگی پشتیبانی',
                     };
                 }
                 return match ($locale) {
                     'en' => $this->traffic_gb.' GB included; extra traffic by arrangement',
                     'tr' => $this->traffic_gb.' GB dahil; ek trafik için iletişime geçin',
+                    'ru', 'az' => __('vps-plan-labels.traffic_arrangement', ['quota' => $this->traffic_gb], $locale),
                     default => fa_num($this->traffic_gb).' گیگابایت ترافیک پایه؛ مصرف بیشتر با هماهنگی',
                 };
             }
@@ -464,12 +469,14 @@ class CloudPlan extends Model
                 && ($this->network_terms['extra_charges'] ?? null) === false) {
                 return match ($locale) {
                     'en' => 'Unmetered, fair use', 'tr' => 'Ölçümsüz, adil kullanım',
+                    'ru', 'az' => __('vps-plan-labels.unmetered', [], $locale),
                     default => 'بدون اندازه‌گیری حجم، مصرف منصفانه',
                 };
             }
             return match ($locale) {
                 'en' => $this->traffic_gb.' GB/month, hard limit',
                 'tr' => $this->traffic_gb.' GB/ay, kesin sınır',
+                'ru', 'az' => __('vps-plan-labels.hard_limit', ['quota' => $this->traffic_gb], $locale),
                 default => fa_num($this->traffic_gb).' گیگابایت ماهانه با سقف قطعی',
             };
         }
@@ -483,6 +490,7 @@ class CloudPlan extends Model
                 return match ($locale) {
                     'en' => "$speed Mbps bandwidth plan",
                     'tr' => "$speed Mbps bant genişliği planı",
+                    'ru', 'az' => __('vps-plan-labels.bandwidth', ['speed' => $speed], $locale),
                     default => "پلن پهنای‌باند $speed Mbps",
                 };
             }
@@ -490,6 +498,7 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => "$quota GB/month, hourly allowance$speedText",
                 'tr' => "$quota GB/ay, saatlik kota$speedText",
+                'ru', 'az' => __('vps-plan-labels.hourly_allowance', ['quota' => $quota, 'speed' => $speedText], $locale),
                 default => "$quota GB ماهانه، سهم ساعتی$speedText",
             };
         }
@@ -510,6 +519,7 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Unlimited',
                 'tr' => 'Sınırsız',
+                'ru', 'az' => __('vps-plan-labels.unlimited', [], $locale),
                 default => 'نامحدود',
             };
         }
@@ -518,6 +528,7 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Fair use',
                 'tr' => 'Adil kullanım',
+                'ru', 'az' => __('vps-plan-labels.fair_use', [], $locale),
                 default => 'مصرفِ منصفانه',
             };
         }
@@ -570,6 +581,7 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Bare-metal',
                 'tr' => 'Bare-metal (fiziksel)',
+                'ru', 'az' => __('vps-plan-labels.bare_metal', [], $locale),
                 default => 'سرور فیزیکی (برمتال)',
             };
         }
@@ -579,6 +591,7 @@ class CloudPlan extends Model
         return match ($locale) {
             'en' => $dedicated ? 'Dedicated vCPU' : 'Shared vCPU',
             'tr' => $dedicated ? 'Ayrılmış vCPU' : 'Paylaşımlı vCPU',
+            'ru', 'az' => __($dedicated ? 'vps-plan-labels.dedicated_cpu' : 'vps-plan-labels.shared_cpu', [], $locale),
             default => $dedicated ? 'پردازندهٔ اختصاصی' : 'پردازندهٔ اشتراکی',
         };
     }

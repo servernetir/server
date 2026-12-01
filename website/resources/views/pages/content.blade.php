@@ -4,8 +4,6 @@
 @section('description', lc($page)['lead'])
 
 @section('content')
-@php $loc = app()->getLocale(); @endphp
-
 <section class="hero hero-sub" style="padding-bottom:40px">
   <div class="container">
     <div class="hero-sub-inner">
@@ -66,7 +64,7 @@
   {{-- ارزش‌ها --}}
   <section class="section" style="padding-top:20px">
     <div class="container">
-      <div class="section-head reveal"><h2 style="font-size:28px">{{ $isFa ? 'ارزش‌های ما' : ($loc === 'tr' ? 'Değerlerimiz' : 'Our values') }}</h2></div>
+      <div class="section-head reveal"><h2 style="font-size:28px">{{ __('public-information.about_values') }}</h2></div>
       <div class="why-grid">
         @foreach($page['values'] as $i => $v)
         <div class="witem reveal" style="transition-delay:{{ $i * 50 }}ms">
@@ -90,7 +88,7 @@
         @endforeach
         <div class="legal-foot">
           <svg class="icon"><use href="#i-{{ $page['icon'] }}"/></svg>
-          <span>{{ $isFa ? 'سوالی دارید؟ با ما تماس بگیرید:' : ($loc === 'tr' ? 'Sorunuz mu var? Bize ulaşın:' : 'Questions? Contact us:') }}</span>
+          <span>{{ __('public-information.questions_contact') }}</span>
           <a href="mailto:{{ $contact['email'] }}" dir="ltr">{{ $contact['email'] }}</a>
         </div>
       </div>

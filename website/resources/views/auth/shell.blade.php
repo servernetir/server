@@ -33,9 +33,11 @@
   $index   = $current ? array_search($current, array_column($steps, 'key'), true) : false;
   $index   = $index === false ? 0 : $index;
   $total   = count($steps);
+  $pageAuthLanguage = $registrationLanguage ?? $loginLanguage ?? null;
+  $authText = fn (string $key, array $params = []) => $pageAuthLanguage?->text($key, $params) ?? __($key, $params);
 @endphp
 
-<section class="auth-wrap">
+<section class="auth-wrap" @isset($pageAuthLanguage) lang="{{ $pageAuthLanguage->locale }}" @endisset>
   <div class="container">
 
     <div class="auth-title">
@@ -60,7 +62,7 @@
     @if($pending)
       <div class="auth-pending">
         <svg class="icon"><use href="#i-check"/></svg>
-        <span>{{ __('ui.auth_pending_kept') }} <b>{{ $pending }}</b></span>
+        <span>{{ $authText('ui.auth_pending_kept') }} <b>{{ $pending }}</b></span>
       </div>
     @endif
 
@@ -73,7 +75,7 @@
           <div class="auth-prog">
             <div class="auth-prog-h">
               <b>{{ $steps[$index]['title'] }}</b>
-              <span>{{ __('ui.auth_step_of', ['n' => fa_num($index + 1), 'total' => fa_num($total)]) }}</span>
+              <span>{{ $authText('ui.auth_step_of', ['n' => fa_num($index + 1), 'total' => fa_num($total)]) }}</span>
             </div>
             <div class="auth-prog-bar">
               <i style="width:{{ round((($index + 1) / $total) * 100) }}%"></i>
@@ -101,7 +103,7 @@
       <aside class="auth-rail">
         @if($total)
           <div>
-            <div class="auth-rail-t">{{ __('ui.auth_steps') }}</div>
+            <div class="auth-rail-t">{{ $authText('ui.auth_steps') }}</div>
             <ol class="stp" style="margin-top:16px">
               @foreach($steps as $i => $s)
                 <li class="{{ $i < $index ? 'done' : ($i === $index ? 'on' : '') }}">
@@ -116,7 +118,7 @@
           <div>
             <div class="auth-rail-t">ServerNet</div>
             <p style="margin:14px 0 0;font-size:13px;color:var(--muted);line-height:2">
-              {{ __('ui.auth_panel_intro') }}
+              {{ $authText('ui.auth_panel_intro') }}
             </p>
           </div>
         @endif
@@ -155,8 +157,8 @@
   نگه داشت، رمز آشکار روی صفحه نماند.
 */
 (function () {
-  var SHOW = @json(__('ui.auth_pw_show')),
-      HIDE = @json(__('ui.auth_pw_hide'));
+  var SHOW = @json($authText('ui.auth_pw_show')),
+      HIDE = @json($authText('ui.auth_pw_hide'));
 
   document.querySelectorAll('.auth-f input[type="password"]').forEach(function (input) {
     var wrap = document.createElement('div');

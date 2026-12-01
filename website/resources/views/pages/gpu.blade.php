@@ -13,29 +13,63 @@
 @extends('layouts.site')
 
 @php
+  $isMarketGpu = ($marketFullPage ?? false) && ($marketPage ?? null) === 'gpu';
+  $gpuLocale = $isMarketGpu ? $marketLocale : null;
+  $gpuText = static function (string $key, array $replace = []) use ($gpuLocale): string {
+      if ($gpuLocale === null) {
+          return __($key, $replace);
+      }
+
+      return \Illuminate\Support\Facades\Lang::get('gpu-public.'.substr($key, strpos($key, '.') + 1), $replace, $gpuLocale, fallback: false);
+  };
+  $gpuVisual = static fn (string $key, string $legacy): string => $isMarketGpu ? $gpuText('gpu.visual.'.$key) : $legacy;
+
   $gpuHours = $isFa ? fa_num((string) $minHours) : (string) $minHours;
-  $selectedCard = collect($cards)->firstWhere('slug', old('plan')) ?? ($cards[0] ?? null);
-  $selectedApp = old('image', in_array('gpu-jupyter', $selectedCard['apps'] ?? [], true) ? 'gpu-jupyter' : ($selectedCard['apps'][0] ?? ''));
+  $oldPlan = $isMarketGpu ? null : old('plan');
+  $selectedCard = collect($cards)->firstWhere('slug', $oldPlan) ?? ($cards[0] ?? null);
+  $prefillCard = null;
+  $prefillImage = null;
+  // Read-only EN handoff: the query can preselect only currently available
+  // choices. The original English form owns price confirmation and submission.
+  if (! $isMarketGpu && $oldPlan === null && request()->routeIs('en.gpu') && request()->isMethod('GET')) {
+      $query = request()->query();
+      $queryPlan = $query['plan'] ?? null;
+      $queryImage = $query['image'] ?? null;
+      if (is_string($queryPlan) && strlen($queryPlan) <= 128) {
+          $prefillCard = collect($cards)->first(static fn (array $card) => $card['slug'] === $queryPlan && ! empty($card['apps']));
+          if ($prefillCard !== null) {
+              $selectedCard = $prefillCard;
+              if (is_string($queryImage) && in_array($queryImage, $prefillCard['apps'], true)) {
+                  $prefillImage = $queryImage;
+              }
+          }
+      }
+  }
+  $defaultApp = in_array('gpu-jupyter', $selectedCard['apps'] ?? [], true) ? 'gpu-jupyter' : ($selectedCard['apps'][0] ?? '');
+  $selectedApp = $isMarketGpu || $prefillCard !== null ? ($prefillImage ?? $defaultApp) : old('image', $defaultApp);
+  $gpuFormAction = $isMarketGpu
+      ? \App\Http\Middleware\ConsoleHost::siteUrl(route('en.gpu', [], false)).'#gpu-configure'
+      : lroute('gpu.order');
   $appDescriptions = ['gpu-ollama' => 'gpu_app_llm_d', 'gpu-comfyui' => 'gpu_app_img_d', 'gpu-jupyter' => 'gpu_app_nb_d'];
 
   $gpuMetaD = $fromHourly
-      ? __('ui.gpu_meta_d', ['price' => $fromHourly])
-      : __('ui.gpu_meta_d_nop');
+      ? $gpuText('ui.gpu_meta_d', ['price' => $fromHourly])
+      : $gpuText('ui.gpu_meta_d_nop');
 
   // Describe the service without claiming that interruptible capacity is
   // reserved or exposing infrastructure names. The configurator owns quotes.
   $gpuService = [
-      'name' => __('ui.gpu_h1'),
+      'name' => $gpuText('ui.gpu_h1'),
       'description' => $gpuMetaD,
       'url' => lroute('gpu'),
-      'serviceType' => __('ui.gpu_h1'),
+      'serviceType' => $gpuText('ui.gpu_h1'),
       'provider' => ['@'.'id' => rtrim((string) config('app.url'), '/').'/#organization'],
   ];
 
   $gpuUses = [
-      ['i' => 'cpu',   't' => __('ui.gpu_use1_t'), 'd' => __('ui.gpu_use1_d')],
-      ['i' => 'zap',   't' => __('ui.gpu_use2_t'), 'd' => __('ui.gpu_use2_d')],
-      ['i' => 'flow',  't' => __('ui.gpu_use3_t'), 'd' => __('ui.gpu_use3_d')],
+      ['i' => 'cpu',   't' => $gpuText('ui.gpu_use1_t'), 'd' => $gpuText('ui.gpu_use1_d')],
+      ['i' => 'zap',   't' => $gpuText('ui.gpu_use2_t'), 'd' => $gpuText('ui.gpu_use2_d')],
+      ['i' => 'flow',  't' => $gpuText('ui.gpu_use3_t'), 'd' => $gpuText('ui.gpu_use3_d')],
   ];
 
   /*
@@ -49,22 +83,22 @@
       'fa'      => $isFa,
       'unit'    => $isFa ? 'تومان' : null,
       'rate'    => cloud_eur_rate(),
-      'perHour' => __('ui.gpu_per_hour'),
+      'perHour' => $gpuText('ui.gpu_per_hour'),
       'apps' => array_column($cards, 'apps', 'slug'),
       'minHours' => $minHours,
-      'minCredit' => __('ui.gpu_min_credit', ['amount' => '{amount}']),
+      'minCredit' => $gpuText('ui.gpu_min_credit', ['amount' => '{amount}']),
   ];
 
   $gpuCrumbs = [[
       '@'.'type' => 'BreadcrumbList',
       'itemListElement' => [
           ['@'.'type' => 'ListItem', 'position' => 1, 'name' => __('ui.brand'), 'item' => lroute('home')],
-          ['@'.'type' => 'ListItem', 'position' => 2, 'name' => __('ui.gpu_h1'), 'item' => lroute('gpu')],
+          ['@'.'type' => 'ListItem', 'position' => 2, 'name' => $gpuText('ui.gpu_h1'), 'item' => lroute('gpu')],
       ],
   ]];
 @endphp
 
-@section('title', __('ui.gpu_meta_t'))
+@section('title', $gpuText('ui.gpu_meta_t'))
 @section('description', $gpuMetaD)
 @push('head')
 @include('partials.gpu-styles')
@@ -206,26 +240,30 @@
   <div class="gpu-wrap">
 
     <div class="sn-product-hero sn-product-polish">
+    @if($isMarketGpu)
+    <div class="sn-product-horizon" aria-hidden="true"><span>SERVERNET ATLAS</span><span>{{ $gpuVisual('horizon', 'GLOBAL INFRASTRUCTURE') }}</span></div>
+    @else
     @include('partials.atlas-product-horizon')
+    @endif
     <div class="gpu-head">
-      <h1>{{ __('ui.gpu_h1') }}</h1>
-      <p>{{ __('ui.gpu_lead') }}</p>
+      <h1>{{ $gpuText('ui.gpu_h1') }}</h1>
+      <p>{{ $gpuText('ui.gpu_lead') }}</p>
       @if($fromHourly)
-        <div class="gpu-from">{{ __('ui.gpu_from', ['price' => $fromHourly]) }}</div>
+        <div class="gpu-from">{{ $gpuText('ui.gpu_from', ['price' => $fromHourly]) }}</div>
       @endif
       <div class="gpu-chips">
-        <span class="gpu-chip"><svg class="icon"><use href="#i-coins"/></svg>{{ __('ui.gpu_chip1') }}</span>
-        <span class="gpu-chip"><svg class="icon"><use href="#i-zap"/></svg>{{ __('gpu.delivery_auto') }}</span>
-        <span class="gpu-chip"><svg class="icon"><use href="#i-key"/></svg>{{ __('ui.gpu_chip3') }}</span>
+        <span class="gpu-chip"><svg class="icon"><use href="#i-coins"/></svg>{{ $gpuText('ui.gpu_chip1') }}</span>
+        <span class="gpu-chip"><svg class="icon"><use href="#i-zap"/></svg>{{ $gpuText('gpu.delivery_auto') }}</span>
+        <span class="gpu-chip"><svg class="icon"><use href="#i-key"/></svg>{{ $gpuText('ui.gpu_chip3') }}</span>
       </div>
       <div class="gpu-hero-links">
         <a class="btn btn-primary" href="#gpu-configure">{{ __('gpu.configure') }} <span aria-hidden="true">↓</span></a>
         <a class="gpu-secondary" href="#gpu-dedicated">{{ __('dedicated_gpu.nav') }}</a>
         <a class="gpu-secondary" href="#gpu-app-guide">{{ __('gpu.explore_apps') }}</a>
       </div>
-      <button type="button" class="gpu-motion-toggle" id="gpu-motion-toggle" hidden data-pause="{{ __('gpu.motion_pause') }}" data-play="{{ __('gpu.motion_play') }}">
+      <button type="button" class="gpu-motion-toggle" id="gpu-motion-toggle" hidden data-pause="{{ $gpuText('gpu.motion_pause') }}" data-play="{{ $gpuText('gpu.motion_play') }}">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="gpu-pause" d="M4 3h3v10H4zm5 0h3v10H9z"/><path class="gpu-play" d="m4 2 9 6-9 6z"/></svg>
-        <span>{{ __('gpu.motion_pause') }}</span>
+        <span>{{ $gpuText('gpu.motion_pause') }}</span>
       </button>
     </div>
     @include('partials.gpu-compute-art')
@@ -247,17 +285,19 @@
       <div class="gpu-errors" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
     @endif
     @if($cards)
-      <form class="gpu-cfg" id="gpu-configure" method="post" action="{{ lroute('gpu.order') }}">
+      <form class="gpu-cfg" id="gpu-configure" method="{{ $isMarketGpu ? 'get' : 'post' }}" action="{{ $gpuFormAction }}">
+        @unless($isMarketGpu)
         @csrf
+        @endunless
 
         <div class="gpu-panel">
           <div class="gpu-panel-h">
-            <div class="gpu-section-kicker"><span aria-hidden="true">01</span>{{ __('gpu.hardware') }}</div>
-            <h2>{{ __('ui.gpu_pick_t') }}</h2>
-            <span>{{ __('ui.gpu_pick_d') }}</span>
+            <div class="gpu-section-kicker"><span aria-hidden="true">01</span>{{ $gpuText('gpu.hardware') }}</div>
+            <h2>{{ $gpuText('ui.gpu_pick_t') }}</h2>
+            <span>{{ $gpuText('ui.gpu_pick_d') }}</span>
             <label class="gpu-search" hidden id="gpu-search-wrap">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <input type="search" id="gpu-search" placeholder="{{ __('gpu.search') }}" aria-label="{{ __('gpu.search') }}" autocomplete="off">
+              <input type="search" id="gpu-search" placeholder="{{ $gpuText('gpu.search') }}" aria-label="{{ $gpuText('gpu.search') }}" autocomplete="off">
             </label>
           </div>
           <div class="gpu-cards" id="gpu-cards">
@@ -265,95 +305,101 @@
               <label class="gpu-card{{ $c['slug'] === $selectedCard['slug'] ? ' on' : '' }}">
                 <input type="radio" name="plan" value="{{ $c['slug'] }}"
                        data-rate="{{ $c['hourly_raw'] }}" data-gpu="{{ $c['gpu'] }}" @checked($c['slug'] === $selectedCard['slug']) required>
-                <input type="hidden" name="quotes[{{ $c['slug'] }}]" value="{{ $c['hourly_raw'] }}">
+                @unless($isMarketGpu)
+                  <input type="hidden" name="quotes[{{ $c['slug'] }}]" value="{{ $c['hourly_raw'] }}">
+                @endunless
                 <span>
-                  <b>{{ $c['gpu'] }}@if($c['gpu_count'] > 1)<span class="gpu-badge">{{ $isFa ? fa_num((string) $c['gpu_count']) : $c['gpu_count'] }} {{ __('ui.gpu_cards_n') }}</span>@endif</b>
+                  <b>{{ $c['gpu'] }}@if($c['gpu_count'] > 1)<span class="gpu-badge">{{ $isFa ? fa_num((string) $c['gpu_count']) : $c['gpu_count'] }} {{ $gpuText('ui.gpu_cards_n') }}</span>@endif</b>
                   <span class="gpu-spec">
-                    {{ $isFa ? fa_num((string) $c['vcpu']) : $c['vcpu'] }} {{ __('ui.gpu_spec_cpu') }}
-                    · {{ $isFa ? fa_num((string) $c['ram_gb']) : $c['ram_gb'] }}GB {{ __('ui.gpu_spec_ram') }}
-                    · {{ $isFa ? fa_num((string) $c['disk_gb']) : $c['disk_gb'] }}GB {{ __('ui.gpu_spec_disk') }}
+                    {{ $isFa ? fa_num((string) $c['vcpu']) : $c['vcpu'] }} {{ $gpuText('ui.gpu_spec_cpu') }}
+                    · {{ $isFa ? fa_num((string) $c['ram_gb']) : $c['ram_gb'] }}{{ $isMarketGpu ? $gpuText('gpu.spec_gb') : 'GB' }} {{ $gpuText('ui.gpu_spec_ram') }}
+                    · {{ $isFa ? fa_num((string) $c['disk_gb']) : $c['disk_gb'] }}{{ $isMarketGpu ? $gpuText('gpu.spec_gb') : 'GB' }} {{ $gpuText('ui.gpu_spec_disk') }}
                   </span>
                 </span>
-                <span class="gpu-rate">{{ $c['hourly'] }}<small>{{ __('ui.gpu_per_hour') }}</small></span>
+                <span class="gpu-rate">{{ $c['hourly'] }}<small>{{ $gpuText('ui.gpu_per_hour') }}</small></span>
               </label>
             @endforeach
           </div>
-          <p class="gpu-search-empty" id="gpu-search-empty" role="status" hidden>{{ __('gpu.search_empty') }}</p>
+          <p class="gpu-search-empty" id="gpu-search-empty" role="status" hidden>{{ $gpuText('gpu.search_empty') }}</p>
         </div>
 
         <div class="gpu-side">
-          <div class="gpu-section-kicker"><span aria-hidden="true">02</span>{{ __('gpu.environment') }}</div>
-          <h2>{{ __('ui.cvb_gpu_app_title') }}</h2>
-          <p class="gpu-hint">{{ __('ui.gpu_units_d') }}</p>
-          <div class="gpu-selected-card"><span>{{ __('gpu.selected_gpu') }}</span><b id="gpu-selected-name" dir="ltr">{{ $selectedCard['gpu'] }}</b></div>
+          <div class="gpu-section-kicker"><span aria-hidden="true">02</span>{{ $gpuText('gpu.environment') }}</div>
+          <h2>{{ $gpuText('ui.cvb_gpu_app_title') }}</h2>
+          <p class="gpu-hint">{{ $gpuText('ui.gpu_units_d') }}</p>
+          <div class="gpu-selected-card"><span>{{ $gpuText('gpu.selected_gpu') }}</span><b id="gpu-selected-name" dir="ltr">{{ $selectedCard['gpu'] }}</b></div>
           <div class="gpu-app-options">
             @foreach($apps as $key => $app)
               <label class="gpu-app-option" data-app="{{ $key }}">
                 <input type="radio" name="image" value="{{ $key }}" @checked($selectedApp === $key) required>
                 @include('partials.gpu-app-art', ['art'=>str_replace('gpu-', '', $key)])
-                <span><b dir="ltr">{{ $app['label'] }}</b><small>{{ __('ui.'.$appDescriptions[$key]) }}</small></span>
+                <span><b dir="ltr">{{ $app['label'] }}</b><small>{{ $gpuText('ui.'.$appDescriptions[$key]) }}</small></span>
               </label>
             @endforeach
           </div>
-          <p id="gpu-app-empty" class="gpu-hint" @if($selectedCard['apps']) hidden @endif>{{ __('gpu.apps_unavailable') }}</p>
-          <label class="gpu-name"><span class="gpu-section-kicker"><span aria-hidden="true">03</span>{{ __('gpu.name_label') }}</span>
+          <p id="gpu-app-empty" class="gpu-hint" @if($selectedCard['apps']) hidden @endif>{{ $gpuText('gpu.apps_unavailable') }}</p>
+          @unless($isMarketGpu)
+          <label class="gpu-name"><span class="gpu-section-kicker"><span aria-hidden="true">03</span>{{ $gpuText('gpu.name_label') }}</span>
             <input name="label" type="text" maxlength="32" pattern="[a-z][a-z0-9\-]*" required autocomplete="off" dir="ltr" value="{{ old('label') }}" placeholder="my-gpu-project" aria-describedby="gpu-name-help">
-            <small id="gpu-name-help" class="gpu-hint">{{ __('gpu.name_help') }}</small>
+            <small id="gpu-name-help" class="gpu-hint">{{ $gpuText('gpu.name_help') }}</small>
           </label>
+          @endunless
 
           <div class="gpu-sum">
             <div class="gpu-sum-row">
-              <span>{{ __('ui.gpu_total') }} · {{ __('ui.gpu_per_hour') }}</span>
+              <span>{{ $gpuText('ui.gpu_total') }} · {{ $gpuText('ui.gpu_per_hour') }}</span>
               <b id="gpu-total">{{ $selectedCard['hourly'] }}</b>
             </div>
             <div class="gpu-sum-row sub">
-              <span>{{ __('ui.gpu_per_day') }}</span>
+              <span>{{ $gpuText('ui.gpu_per_day') }}</span>
               <b id="gpu-daily">—</b>
             </div>
           </div>
 
-          <p class="gpu-hint">{{ __('gpu.continue_note') }}</p>
-          <p class="gpu-hint" id="gpu-start-credit">{{ __('ui.gpu_min_credit', ['amount' => cloud_price($selectedCard['hourly_raw'] * $minHours)]) }}</p>
+          <p class="gpu-hint">{{ $isMarketGpu ? $gpuText('gpu.english_order_note') : $gpuText('gpu.continue_note') }}</p>
+          <p class="gpu-hint" id="gpu-start-credit">{{ $gpuText('ui.gpu_min_credit', ['amount' => cloud_price($selectedCard['hourly_raw'] * $minHours)]) }}</p>
           <button class="btn btn-primary" id="gpu-cta" type="submit" @disabled(! $selectedCard['apps'])>
-            {{ __('ui.gpu_cta') }} <span aria-hidden="true">{{ $isFa ? '←' : '→' }}</span>
+            {{ $isMarketGpu ? $gpuText('gpu.english_order') : $gpuText('ui.gpu_cta') }} <span aria-hidden="true">{{ $isFa ? '←' : '→' }}</span>
           </button>
         </div>
 
       </form>
     @else
       <div class="gpu-panel gpu-empty">
-        <b>{{ __('ui.gpu_empty_t') }}</b>
-        <p>{{ __('ui.gpu_empty_d') }}</p>
+        <b>{{ $gpuText('ui.gpu_empty_t') }}</b>
+        <p>{{ $gpuText('ui.gpu_empty_d') }}</p>
       </div>
     @endif
 
     @include('partials.dedicated-gpu', ['dedicatedCards' => $dedicatedCards ?? []])
 
     <div class="gpu-how">
-      <h2>{{ __('ui.gpu_how_t') }}</h2>
+      <h2>{{ $gpuText('ui.gpu_how_t') }}</h2>
       <div class="gpu-how-grid">
         @foreach([1, 2, 3] as $n)
           <div class="gpu-step-card">
             <span class="gpu-step-n">{{ $isFa ? fa_num((string) $n) : $n }}</span>
-            <b>{{ __('ui.gpu_how'.$n.'_t') }}</b>
-            <p>{{ __('ui.gpu_how'.$n.'_d') }}</p>
+            <b>{{ $gpuText('ui.gpu_how'.$n.'_t') }}</b>
+            <p>{{ $gpuText('ui.gpu_how'.$n.'_d') }}</p>
           </div>
         @endforeach
       </div>
     </div>
 
     <div class="gpu-apps" id="gpu-app-guide">
-      <h2>{{ __('ui.gpu_apps_t') }}</h2>
-      <p>{{ __('ui.gpu_apps_d') }}</p>
+      <h2>{{ $gpuText('ui.gpu_apps_t') }}</h2>
+      <p>{{ $gpuText('ui.gpu_apps_d') }}</p>
       <div class="gpu-apps-grid">
-        <div class="gpu-app" data-art="ollama"><div class="gpu-app-visual">@include('partials.gpu-app-art', ['art'=>'ollama'])</div><span class="gpu-app-tag">01 / LANGUAGE</span><b>Ollama <small>OpenAI API</small></b><p>{{ ($ollamaSalesPaused ?? false) ? __('ui.gpu_app_sales_paused', ['app' => 'Ollama']) : __('gpu.app_llm_details') }}</p></div>
-        <div class="gpu-app" data-art="comfyui"><div class="gpu-app-visual">@include('partials.gpu-app-art', ['art'=>'comfyui'])</div><span class="gpu-app-tag">02 / VISION</span><b>ComfyUI <small>Stable Diffusion</small></b><p>{{ ($comfyuiSalesPaused ?? false) ? __('ui.gpu_app_sales_paused', ['app' => 'ComfyUI']) : __('gpu.app_img_details') }}</p></div>
-        <div class="gpu-app" data-art="jupyter"><div class="gpu-app-visual">@include('partials.gpu-app-art', ['art'=>'jupyter'])</div><span class="gpu-app-tag">03 / NOTEBOOKS</span><b>Jupyter <small>PyTorch</small></b><p>{{ ($jupyterSalesPaused ?? false) ? __('ui.gpu_jupyter_sales_paused') : __('gpu.app_nb_details') }}</p></div>
+        <div class="gpu-app" data-art="ollama"><div class="gpu-app-visual">@include('partials.gpu-app-art', ['art'=>'ollama'])</div><span class="gpu-app-tag">01 / {{ $gpuVisual('language', 'LANGUAGE') }}</span><b>Ollama <small>OpenAI API</small></b><p>{{ ($ollamaSalesPaused ?? false) ? $gpuText('ui.gpu_app_sales_paused', ['app' => 'Ollama']) : $gpuText('gpu.app_llm_details') }}</p></div>
+        <div class="gpu-app" data-art="comfyui"><div class="gpu-app-visual">@include('partials.gpu-app-art', ['art'=>'comfyui'])</div><span class="gpu-app-tag">02 / {{ $gpuVisual('vision', 'VISION') }}</span><b>ComfyUI <small>Stable Diffusion</small></b><p>{{ ($comfyuiSalesPaused ?? false) ? $gpuText('ui.gpu_app_sales_paused', ['app' => 'ComfyUI']) : $gpuText('gpu.app_img_details') }}</p></div>
+        <div class="gpu-app" data-art="jupyter"><div class="gpu-app-visual">@include('partials.gpu-app-art', ['art'=>'jupyter'])</div><span class="gpu-app-tag">03 / {{ $gpuVisual('notebooks', 'NOTEBOOKS') }}</span><b>Jupyter <small>PyTorch</small></b><p>{{ ($jupyterSalesPaused ?? false) ? $gpuText('ui.gpu_jupyter_sales_paused') : $gpuText('gpu.app_nb_details') }}</p></div>
       </div>
     </div>
 
     @php
-      $gpuDecision = lc([
+      $gpuDecision = $isMarketGpu
+        ? \Illuminate\Support\Facades\Lang::get('gpu-public.decision', [], $gpuLocale, fallback: false)
+        : lc([
         'fa' => [
           'title' => 'پیش از اجاره GPU، نیاز پروژه را مشخص کنید',
           'memory_title' => 'RAM سیستم با VRAM کارت متفاوت است',
@@ -400,7 +446,22 @@
           'comfyui_link' => 'ComfyUI ve çıktı kaydetme rehberi',
         ],
       ]);
-      $gpuDecisionPosts = collect(app(\App\Services\BlogRepository::class)->index())->keyBy('slug');
+      $gpuDecisionPosts = collect($isMarketGpu ? ($gpuGuidePosts ?? []) : app(\App\Services\BlogRepository::class)->index())->keyBy('slug');
+      $gpuGuideLinks = ['jupyter-hourly-gpu-guide' => 'jupyter_link', 'comfyui-hourly-gpu-guide' => 'comfyui_link'];
+      $gpuEnglishSuffix = $isMarketGpu ? ' '.$gpuText('gpu.english_link') : '';
+      $gpuIsEnglish = static fn (string $url): bool => $isMarketGpu && preg_match('~^/en(?:/|$)~', (string) parse_url($url, PHP_URL_PATH)) === 1;
+      $gpuPractical = null;
+      if ($isMarketGpu) {
+          $gpuPractical = \Illuminate\Support\Facades\Lang::get('gpu-public.practical', [], $gpuLocale, fallback: false);
+          $englishGpuGuide = \Illuminate\Support\Facades\Lang::get('search-growth.gpu', [], 'en', fallback: false);
+          $gpuPractical['cards'] = array_map(static function (array $source, array $copy) use ($gpuEnglishSuffix, $gpuIsEnglish): array {
+              if (isset($source['route']) && $gpuIsEnglish(lroute($source['route'], $source['parameters'] ?? []))) {
+                  $copy['link'] .= $gpuEnglishSuffix;
+              }
+
+              return $copy + array_intersect_key($source, array_flip(['route', 'parameters', 'fragment']));
+          }, $englishGpuGuide['cards'], array_values($gpuPractical['cards']));
+      }
     @endphp
     <section class="gpu-decision" id="gpu-decision-guide" aria-labelledby="gpu-decision-title">
       <h2 id="gpu-decision-title">{{ $gpuDecision['title'] }}</h2>
@@ -414,9 +475,9 @@
           <p>{{ $gpuDecision['work_text'] }}</p>
           <p>{{ $gpuDecision['save_text'] }}</p>
           <div class="gpu-decision-links">
-            @foreach(['jupyter-hourly-gpu-guide' => 'jupyter_link', 'comfyui-hourly-gpu-guide' => 'comfyui_link'] as $guideSlug => $guideLabel)
+            @foreach($gpuGuideLinks as $guideSlug => $guideLabel)
               @if(($gpuDecisionPosts[$guideSlug] ?? null) && empty($gpuDecisionPosts[$guideSlug]['untranslated']))
-                <a href="{{ lroute('blog', $guideSlug) }}">{{ $gpuDecision[$guideLabel] }}</a>
+                <a href="{{ lroute('blog', $guideSlug) }}"@if($isMarketGpu) hreflang="en"@endif>{{ $gpuDecision[$guideLabel].$gpuEnglishSuffix }}</a>
               @endif
             @endforeach
           </div>
@@ -425,9 +486,10 @@
           <h3>{{ $gpuDecision['route_title'] }}</h3>
           <p>{{ $gpuDecision['route_text'] }}</p>
           <div class="gpu-decision-links">
-            <a href="{{ lroute('ai.models') }}">{{ $gpuDecision['models_link'] }}</a>
-            <a href="{{ lroute('ai.docs') }}">{{ $gpuDecision['docs_link'] }}</a>
-            <a href="{{ lroute('vps.hourly') }}">{{ $gpuDecision['vps_link'] }}</a>
+            <a href="{{ lroute('ai.models') }}"@if($isMarketGpu) hreflang="en"@endif>{{ $gpuDecision['models_link'].$gpuEnglishSuffix }}</a>
+            <a href="{{ lroute('ai.docs') }}"@if($isMarketGpu) hreflang="en"@endif>{{ $gpuDecision['docs_link'].$gpuEnglishSuffix }}</a>
+            @php $gpuHourlyLink = lroute('vps.hourly'); @endphp
+            <a href="{{ $gpuHourlyLink }}"@if($gpuIsEnglish($gpuHourlyLink)) hreflang="en"@endif>{{ $gpuDecision['vps_link'].($gpuIsEnglish($gpuHourlyLink) ? $gpuEnglishSuffix : '') }}</a>
           </div>
         </article>
       </div>
@@ -436,13 +498,13 @@
     <div class="gpu-notes">
       <div class="gpu-note">
         <svg class="icon"><use href="#i-coins"/></svg>
-        <b>{{ __('ui.gpu_hourly_t') }}</b>
-        <p>{{ __('ui.gpu_hourly_d', ['hours' => $gpuHours]) }}</p>
+        <b>{{ $gpuText('ui.gpu_hourly_t') }}</b>
+        <p>{{ $gpuText('ui.gpu_hourly_d', ['hours' => $gpuHours]) }}</p>
       </div>
       <div class="gpu-note">
         <svg class="icon"><use href="#i-key"/></svg>
-        <b>{{ __('ui.gpu_ssh_t') }}</b>
-        <p>{{ __('ui.gpu_ssh_d') }}</p>
+        <b>{{ $gpuText('ui.gpu_ssh_t') }}</b>
+        <p>{{ $gpuText('ui.gpu_ssh_d') }}</p>
       </div>
       @foreach($gpuUses as $u)
         <div class="gpu-note">
@@ -453,13 +515,22 @@
       @endforeach
     </div>
 
-    @include('partials.search-growth-guide', ['searchTopic' => 'gpu'])
-    @include('partials.growth-guides', ['growthPage' => 'gpu'])
+    @include('partials.search-growth-guide', [
+        'searchTopic' => 'gpu',
+        'searchGuideCopy' => $gpuPractical,
+        'searchGuidePosts' => $isMarketGpu ? ($gpuGuidePosts ?? []) : null,
+        'searchGuideEnglishHandoff' => $isMarketGpu,
+    ])
+    @if($isMarketGpu)
+      @include('partials.gpu-related-guides')
+    @else
+      @include('partials.growth-guides', ['growthPage' => 'gpu'])
+    @endif
 
     <section class="gpu-faq" aria-labelledby="gpu-faq-title">
-      <h2 id="gpu-faq-title">{{ __('gpu.faq_title') }}</h2>
+      <h2 id="gpu-faq-title">{{ $gpuText('gpu.faq_title') }}</h2>
       @foreach(range(1, 12) as $n)
-        <details><summary>{{ __('gpu.faq'.$n.'_q') }}</summary><p>{{ __('gpu.faq'.$n.'_a') }}</p></details>
+        <details><summary>{{ $gpuText('gpu.faq'.$n.'_q') }}</summary><p>{{ $gpuText('gpu.faq'.$n.'_a') }}</p></details>
       @endforeach
     </section>
 

@@ -12,7 +12,8 @@
 --}}
 @php
   // بذرِ پخش: مسیرِ همین صفحه — هر صفحهٔ محصول سه پستِ متفاوتِ همان دسته را لینک می‌دهد (ممیزی ۶)
-  $gPosts = blog_guides($guidesCat ?? null, 3, $guidesSeed ?? request()->path());
+  $gPosts = $guidePosts ?? blog_guides($guidesCat ?? null, 3, $guidesSeed ?? request()->path());
+  $gEnglish = $editorialHandoff ?? false;
   $gCats = config('blog.categories');
   $gCovers = config('blog.covers');
 @endphp
@@ -25,8 +26,8 @@
     <div class="blog-grid blog-grid-3">
       @foreach($gPosts as $i => $gp)
       @php $gc = $gCats[$gp['category']] ?? null; $gImg = img_url($gp['image'] ?? null); @endphp
-      <article class="blog-card reveal" style="transition-delay:{{ $i * 50 }}ms">
-        <a class="blog-card-cover {{ $gImg ? 'has-img' : '' }}" href="{{ lroute('blog', $gp['slug']) }}" @unless($gImg) style="background:{{ $gCovers[$gp['cover'] ?? 'a'] ?? '' }}" @endunless>
+      <article class="blog-card reveal" @if($gEnglish) lang="en" @endif style="transition-delay:{{ $i * 50 }}ms">
+        <a class="blog-card-cover {{ $gImg ? 'has-img' : '' }}" href="{{ lroute('blog', $gp['slug']) }}" @if($gEnglish) hreflang="en" @endif @unless($gImg) style="background:{{ $gCovers[$gp['cover'] ?? 'a'] ?? '' }}" @endunless>
           @if($gImg)
             <img src="{{ $gImg }}" alt="{{ $gp['title'] }}" loading="lazy" decoding="async">
           @else
@@ -37,14 +38,14 @@
         <div class="blog-card-body">
           <div class="blog-card-meta"><span>{{ blog_date($gp['date'] ?? '') }}</span></div>
           {{-- h2 عمدی است: site.css فقط `.blog-card h2` را استایل می‌دهد (الگوی خودِ بلاگ) --}}
-          <h2><a href="{{ lroute('blog', $gp['slug']) }}">{{ $gp['title'] }}</a></h2>
+          <h2><a href="{{ lroute('blog', $gp['slug']) }}" @if($gEnglish) hreflang="en" @endif>{{ $gp['title'] }}@if($gEnglish) <small>(EN)</small>@endif</a></h2>
           <p>{{ $gp['excerpt'] ?? '' }}</p>
         </div>
       </article>
       @endforeach
     </div>
     <div class="reveal" style="text-align:center;margin-top:22px">
-      <a class="btn btn-glass" href="{{ lroute('blog.index') }}{{ !empty($guidesCat) ? '?cat='.$guidesCat : '' }}">{{ __('ui.hp_guides_all') }}<svg class="icon dir" style="width:15px;height:15px"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-glass" href="{{ lroute('blog.index') }}{{ !empty($guidesCat) ? '?cat='.$guidesCat : '' }}" @if($gEnglish) hreflang="en" @endif>{{ __('ui.hp_guides_all') }}@if($gEnglish) <small lang="en">(EN)</small>@endif<svg class="icon dir" style="width:15px;height:15px"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>

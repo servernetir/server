@@ -395,6 +395,10 @@ if (! function_exists('lroute')) {
     /** آدرس روت داخلی با پیشوند زبان جاری (fa بدون پیشوند، en./tr. با پیشوند) */
     function lroute(string $name, mixed $params = []): string
     {
+        if (($marketLocale = \App\Support\InternationalMarket::currentSharedPublicLocale()) !== null) {
+            return \App\Support\InternationalMarket::sharedHomeLink($marketLocale, $name, $params);
+        }
+
         $prefix = \App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
 
         return route($prefix.$name, $params);
@@ -456,7 +460,9 @@ if (! function_exists('console_lroute')) {
      */
     function console_lroute(string $name, mixed $params = []): string
     {
-        $prefix = \App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
+        $prefix = \App\Support\InternationalMarket::currentSharedPublicLocale() !== null
+            ? \App\Providers\AppServiceProvider::LOCALES['en']
+            : (\App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '');
         // route(..., absolute:false) مسیر بدون میزبان می‌دهد؛ میزبان کنسول را جلو می‌گذاریم
         $path = route($prefix.$name, $params, false);
 

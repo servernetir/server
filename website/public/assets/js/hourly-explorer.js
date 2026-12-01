@@ -33,8 +33,9 @@
     var byId = new Map(plans.map(function (p) { return [String(p.id), p]; }));
     var get = function (id) { return d.getElementById(id); };
     var selector = get('hourly-plan'), number = get('hourly-hours'), range = get('hourly-range'), country = get('hourly-country'), ram = get('hourly-ram');
-    var formatNumber = new Intl.NumberFormat(cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB', {maximumFractionDigits:1});
-    var moneyFormat = new Intl.NumberFormat(cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB', {minimumFractionDigits:cfg.minor === 1 ? 0 : 2, maximumFractionDigits:cfg.minor === 1 ? 0 : 2});
+    var numberLocale = ({fa:'fa-IR', en:'en-GB', tr:'tr-TR', ru:'ru-RU', az:'az-AZ'})[cfg.locale] || 'en-GB';
+    var formatNumber = new Intl.NumberFormat(numberLocale, {maximumFractionDigits:1});
+    var moneyFormat = new Intl.NumberFormat(numberLocale, {minimumFractionDigits:cfg.minor === 1 ? 0 : 2, maximumFractionDigits:cfg.minor === 1 ? 0 : 2});
     function money(n) { return n === null ? '—' : cfg.minor === 1 ? moneyFormat.format(n) + ' تومان' : '€' + moneyFormat.format(n / cfg.minor); }
     function track(action) {
       if (w.ServerNetAnalytics && typeof w.ServerNetAnalytics.track === 'function') w.ServerNetAnalytics.track('hourly_vps_interaction', {interaction_type:action, content_language:cfg.locale, product_line:'hourly_vps'});

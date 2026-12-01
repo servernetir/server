@@ -15,6 +15,22 @@
 @if(session('ok'))<div class="dm-note ok">{{ \App\Support\PanelText::text(session('ok')) }}</div>@endif
 @if($errors->any())<div class="dm-note danger">{{ \App\Support\PanelText::text($errors->first()) }}</div>@endif
 
+@if($transfer ?? null)
+  <section class="pnl-sec" id="domain-transfer">
+    <div class="pnl-sec-h"><h2>{{ __('ui.dpg_transfer_h') }}</h2></div>
+    <div class="pnl-sec-b">
+      <p>{{ __('ui.dpg_transfer_pay') }}</p>
+      <form method="post" action="{{ lroute('account.domains.transfer') }}" class="dm-search">
+        @csrf
+        <label for="transfer-fqdn">{{ __('panel.field_domain') }}</label>
+        <input id="transfer-fqdn" type="text" name="domain" value="{{ $transfer }}" dir="ltr"
+               required maxlength="253" autocomplete="off">
+        <button class="pnl-btn" type="submit">{{ __('ui.dpg_transfer_start_btn') }}</button>
+      </form>
+    </div>
+  </section>
+@endif
+
 {{-- ثبتِ دامنهٔ تازه — همین‌جا، نه در صفحهٔ دیگر.
      استعلام سمتِ سرور گرفته می‌شود تا قیمتی که مشتری روی دکمه می‌بیند همانی
      باشد که پرداخت می‌کند (استعلام ۱۵ دقیقه اعتبار دارد). --}}

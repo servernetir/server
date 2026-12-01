@@ -6,7 +6,24 @@
     const plan = card && card.country === country ? card : null;
     return {country, plan, cycle:cycles.includes(cycle) ? cycle : 'monthly', hourly:Boolean(plan && plan.country !== 'TR' && plan.hourly > 0 && hourly)};
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = {selection};
+  function localeUrl(href, current, locale, state) {
+    const url = new URL(href, current);
+    if (url.origin !== new URL(current).origin || !/^\/(?:(?:en|tr|ru|az)\/)?cloud\/n8n$/.test(url.pathname)) return href;
+    url.search = '';
+    url.hash = '';
+    if (!['IR','DE','TR'].includes(state.country) || (state.country === 'IR' && locale !== 'fa')) return url.href;
+    url.searchParams.set('country', state.country);
+    url.hash = 'configure';
+    if (state.plan) {
+      url.searchParams.set('location', state.plan.location);
+      url.searchParams.set('plan', state.plan.slug);
+      url.searchParams.set('cycle', state.cycle);
+      if (state.hourly) url.searchParams.set('billing_mode','hourly');
+      url.hash = 'n8n-details';
+    }
+    return url.href;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {selection, localeUrl};
   if (typeof document === 'undefined') return;
   document.querySelectorAll('[data-n8n-config]').forEach(root => {
     let cards, labels;
@@ -19,6 +36,7 @@
     const input = name => form.elements.namedItem(name);
     const countryLinks = [...root.querySelectorAll('[data-n8n-country]')];
     const planLinks = [...root.querySelectorAll('[data-n8n-plan]')];
+    const languageLinks = [...document.querySelectorAll('a[data-n8n-lang-dest]')];
     const hourly = input('billing_mode');
     let country = root.dataset.country;
     let chosenIndex = cards.findIndex(card => card.slug === input('plan').value && card.location === input('location').value);
@@ -27,6 +45,7 @@
     function render() {
       const state = selection(cards, country, chosenIndex, input('cycle').value, hourly.checked);
       const card = state.plan;
+      for (const link of languageLinks) link.href = localeUrl(link.href, window.location.href, link.dataset.n8nLangDest, state);
       hourly.checked = state.hourly;
       hourly.disabled = !card || card.hourly <= 0 || card.country === 'TR';
       root.dataset.country = country;

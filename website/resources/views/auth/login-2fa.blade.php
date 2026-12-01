@@ -1,12 +1,10 @@
 @extends('auth.shell')
-@section('title', __('ui.tfa_login_h').' — ServerNet')
+@section('title', $loginLanguage->text('ui.tfa_login_h').' — ServerNet')
 
-@section('heading', __('ui.tfa_login_h'))
-@section('sub', __('ui.tfa_login_note'))
+@section('heading', $loginLanguage->text('ui.tfa_login_h'))
+@section('sub', $loginLanguage->text('ui.tfa_login_note'))
 
 @section('form')
-@if($errors->any())<div class="auth-note err" style="margin-bottom:14px">{{ $errors->first() }}</div>@endif
-
 {{--
   ⚠️ عمداً یک ورودیِ واحد است و نه شش خانهٔ جدا مثلِ صفحهٔ کدِ پیامکی.
 
@@ -15,22 +13,22 @@
   است یا گمش کرده — و دقیقاً برای حالتِ دوم است که این ورودی نباید فقط رقم
   بگیرد.
 --}}
-<form method="POST" action="{{ lroute('login.2fa.verify') }}" class="auth-f">
+<form method="POST" action="{{ lroute('login.2fa.verify', $loginLanguage->parameters()) }}" class="auth-f">
   @csrf
 
   <div class="auth-field">
-    <label for="tfa-code">{{ __('ui.tfa_code') }}</label>
+    <label for="tfa-code">{{ $loginLanguage->text('ui.tfa_code') }}</label>
     <input type="text" id="tfa-code" name="code" dir="ltr" required autofocus
            autocomplete="one-time-code" maxlength="24" inputmode="numeric"
            style="text-align:center;letter-spacing:6px;font-size:20px;font-weight:700">
-    <small>{{ __('ui.tfa_login_recovery') }}</small>
+    <small>{{ $loginLanguage->text('ui.tfa_login_recovery') }}</small>
   </div>
 
-  <button type="submit" class="auth-btn"><span class="spin"></span><span>{{ __('ui.tfa_login_submit') }}</span></button>
+  <button type="submit" class="auth-btn"><span class="spin"></span><span>{{ $loginLanguage->text('ui.tfa_login_submit') }}</span></button>
 </form>
 
 <div class="auth-row">
-  <a class="auth-ghost" href="{{ lroute('login') }}">{{ __('ui.tfa_login_back') }}</a>
+  <a class="auth-ghost" href="{{ lroute('login', $loginLanguage->parameters()) }}">{{ $loginLanguage->text('ui.tfa_login_back') }}</a>
 </div>
 
 <script>
@@ -53,6 +51,6 @@
 @section('assure')
   <div>
     <svg class="icon"><use href="#i-lock"/></svg>
-    <span>{{ __('ui.tfa_sub') }}</span>
+    <span>{{ $loginLanguage->text('ui.tfa_sub') }}</span>
   </div>
 @endsection

@@ -1,21 +1,23 @@
 @extends('layouts.site')
 
-@section('title', __('ui.kb_title').' — '.__('ui.brand'))
-@section('description', __('ui.kb_sub'))
+@php
+    $marketHub = $marketKnowledgeHub ?? false;
+    $kbText = fn (string $key, array $replace = []): string => __(($marketHub ? 'knowledge-public.' : 'ui.').$key, $replace);
+@endphp
+@section('title', $kbText('kb_title').' — '.__('ui.brand'))
+@section('description', $kbText($marketHub ? 'hub_intro' : 'kb_sub'))
 
 @section('content')
-@php $loc = app()->getLocale(); @endphp
-
 {{-- ============ HERO + SEARCH ============ --}}
 <section class="hero hero-sub" style="padding-bottom:55px">
   <div class="container">
     <div class="hero-sub-inner">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.nav_knowledge') }}</span></span>
-      <h1 class="reveal" style="transition-delay:.08s">{{ __('ui.kb_h1a') }} <span class="grad">{{ __('ui.kb_h1b') }}</span></h1>
-      <p class="lead reveal" style="transition-delay:.16s">{{ __('ui.kb_sub') }}</p>
+      <h1 class="reveal" style="transition-delay:.08s">{{ $kbText('kb_h1a') }} <span class="grad">{{ $kbText('kb_h1b') }}</span></h1>
+      <p class="lead reveal" style="transition-delay:.16s">{{ $kbText($marketHub ? 'hub_intro' : 'kb_sub') }}</p>
       <div class="kb-search reveal" style="transition-delay:.24s">
         <svg class="icon"><use href="#i-search"/></svg>
-        <input type="search" id="kb-search" placeholder="{{ __('ui.kb_search_ph') }}" autocomplete="off">
+        <input type="search" id="kb-search" placeholder="{{ $kbText($marketHub ? 'search_visible' : 'kb_search_ph') }}" @if($marketHub) aria-label="{{ $kbText('search_visible') }}" @endif autocomplete="off">
       </div>
     </div>
   </div>
@@ -25,9 +27,10 @@
 <section class="section" id="blog" style="padding-top:20px">
   <div class="container">
     <div class="section-head reveal">
-      <span class="badge">{{ lc(config('servernet.knowledge_menu')[0])['t'] }}</span>
-      <h2>{{ __('ui.kb_blog_title') }}</h2>
-      <p>{{ __('ui.kb_blog_sub') }}</p>
+      <span class="badge">{{ $marketHub ? $kbText('menu.blog') : lc(config('servernet.knowledge_menu')[0])['t'] }}</span>
+      <h2>{{ $kbText('kb_blog_title') }}</h2>
+      <p>{{ $kbText('kb_blog_sub') }}</p>
+      @if($marketHub)<p>{{ $kbText('article_handoff') }}</p>@endif
     </div>
     {{-- نوشته‌های **واقعیِ** بلاگ از دیتابیس (همان‌ها که در پنل مدیریت منتشر
          می‌شوند). اگر هنوز نوشته‌ای نیست، کارت‌های نمونهٔ config نشان داده
@@ -38,16 +41,16 @@
       <article class="kb-card reveal" style="transition-delay:{{ $i * 60 }}ms" data-search="{{ $p['title'] }} {{ $tag }} {{ $p['excerpt'] }}">
         <div class="kb-card-top">
           @if($tag)<span class="kb-tag">{{ $tag }}</span>@endif
-          <span class="kb-min"><svg class="icon"><use href="#i-clock"/></svg>{{ $isFa ? fa_num($p['reading']) : $p['reading'] }} {{ __('ui.kb_min') }}</span>
+          <span class="kb-min"><svg class="icon"><use href="#i-clock"/></svg>{{ $isFa ? fa_num($p['reading']) : $p['reading'] }} {{ $kbText('kb_min') }}</span>
         </div>
         <span class="kb-ico"><svg class="icon"><use href="#i-{{ $p['icon'] ?: 'book' }}"/></svg></span>
-        <h3><a href="{{ lroute('blog', $p['slug']) }}">{{ $p['title'] }}</a></h3>
-        <p>{{ \Illuminate\Support\Str::limit($p['excerpt'], 120) }}</p>
+        <h3><a href="{{ lroute('blog', $p['slug']) }}"@if($marketHub) lang="en" hreflang="en"@endif>{{ $p['title'] }}@if($marketHub) (EN)@endif</a></h3>
+        <p @if($marketHub) lang="en" @endif>{{ \Illuminate\Support\Str::limit($p['excerpt'], 120) }}</p>
         <div class="kb-card-foot">
           <time>{{ blog_date($p['date']) }}</time>
           {{-- لینکِ واقعی به نوشته؛ قبلاً href="#" بود و هم کاربر را به جایی
                نمی‌برد هم برای گوگل لینکِ مرده بود --}}
-          <a class="buy" href="{{ lroute('blog', $p['slug']) }}">{{ __('ui.kb_read') }} <svg class="icon dir"><use href="#i-arrow"/></svg></a>
+          <a class="buy" href="{{ lroute('blog', $p['slug']) }}"@if($marketHub) hreflang="en"@endif>{{ $kbText('kb_read') }}@if($marketHub) <small lang="en">(EN)</small>@endif <svg class="icon dir"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
       @empty
@@ -66,8 +69,8 @@
     {{-- لینک به آرشیوِ کاملِ بلاگ — هم برای کاربر و هم لینک‌سازیِ داخلی --}}
     @if(!empty($posts))
     <div style="text-align:center;margin-top:26px">
-      <a class="btn btn-glass" href="{{ lroute('blog.index') }}">
-        {{ __('ui.bl_all') }} <svg class="icon dir"><use href="#i-arrow"/></svg>
+      <a class="btn btn-glass" href="{{ lroute('blog.index') }}"@if($marketHub) hreflang="en"@endif>
+        {{ $kbText('bl_all') }}@if($marketHub) <small lang="en">(EN)</small>@endif <svg class="icon dir"><use href="#i-arrow"/></svg>
       </a>
     </div>
     @endif
@@ -115,9 +118,9 @@
 <section class="section" id="docs" style="padding-top:40px">
   <div class="container">
     <div class="section-head reveal">
-      <span class="badge">{{ lc(config('servernet.knowledge_menu')[2])['t'] }}</span>
-      <h2>{{ __('ui.kb_docs_title') }}</h2>
-      <p>{{ __('ui.kb_docs_sub') }}</p>
+      <span class="badge">{{ $marketHub ? $kbText('menu.docs') : lc(config('servernet.knowledge_menu')[2])['t'] }}</span>
+      <h2>{{ $kbText('kb_docs_title') }}</h2>
+      <p>{{ $kbText($marketHub ? 'docs_intro' : 'kb_docs_sub') }}</p>
     </div>
     {{-- 🔴 شمارش از خودِ پایگاه دانش می‌آید، نه از عددِ سخت‌کد. پیش از این شش
          دستهٔ ساختگی جمعاً «۱۶۴ مقاله» ادعا می‌کردند در حالی که کلِ مستندات
@@ -125,10 +128,14 @@
     <div class="kb-docs">
       @foreach($docSections as $i => $d)
       <a class="kb-doc reveal" style="transition-delay:{{ $i * 50 }}ms"
-         href="{{ $d['first'] ? lroute('docs', $d['first']) : lroute('docs.index') }}">
+         href="{{ $d['first'] ? lroute('docs', $d['first']) : lroute('docs.index') }}"@if($marketHub) hreflang="en"@endif>
         <span class="dc-icon"><svg class="icon"><use href="#i-{{ $d['icon'] }}"/></svg></span>
-        <b>{{ lc($d['meta'])['t'] }}</b>
+        <b>{{ $marketHub ? $kbText('doc_sections.'.$d['key'].'.t') : lc($d['meta'])['t'] }}</b>
+        @if($marketHub)
+        <small>{{ $kbText('docs_count', ['count' => $d['count']]) }} <span lang="en">(EN)</span></small>
+        @else
         <small>{{ $isFa ? fa_num($d['count']) : $d['count'] }} {{ __('ui.kb_articles') }}</small>
+        @endif
       </a>
       @endforeach
     </div>
@@ -172,10 +179,11 @@
   <div class="container">
     <div class="sig-panel sig-term reveal">
       <div class="section-head">
-        <span class="badge">{{ __('ui.kb_dev_badge') }}</span>
-        <h2>{{ __('ui.kb_dev_title') }}</h2>
-        <p>{{ __('ui.kb_dev_sub') }}</p>
+        <span class="badge">{{ $kbText('kb_dev_badge') }}</span>
+        <h2>{{ $kbText('kb_dev_title') }}</h2>
+        <p>{{ $kbText($marketHub ? 'dev_intro' : 'kb_dev_sub') }}</p>
       </div>
+      @unless($marketHub)
       <div class="terminal" aria-hidden="true">
         <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>api.servernet.cloud</span></div>
         <div class="body">
@@ -185,8 +193,9 @@
           <div class="ln c"># Full REST API · OpenAPI docs · Python & Node SDKs</div>
         </div>
       </div>
+      @endunless
       <div style="text-align:center;margin-top:30px">
-        <a class="btn btn-glass" href="#">{{ __('ui.kb_dev_cta') }}<svg class="icon dir" style="width:16px;height:16px"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-glass" href="{{ $marketHub ? lroute('developers.platform') : '#' }}"@if($marketHub) hreflang="en"@endif>{{ $kbText('kb_dev_cta') }}@if($marketHub) <small lang="en">(EN)</small>@endif<svg class="icon dir" style="width:16px;height:16px"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
   </div>
@@ -195,6 +204,11 @@
 {{-- ============ NEWSLETTER CTA ============ --}}
 <section class="cta-wrap reveal">
   <div class="cta">
+    @if($marketHub)
+    <h2>{{ $kbText('archive_title') }}</h2>
+    <p>{{ $kbText('archive_intro') }}</p>
+    <a class="btn btn-primary" href="{{ lroute('blog.index') }}" hreflang="en">{{ $kbText('archive_link') }} <small lang="en">(EN)</small></a>
+    @else
     <h2>{{ __('ui.kb_nl_title') }}</h2>
     <p>{{ __('ui.kb_nl_sub') }}</p>
     <form class="kb-nl" onsubmit="event.preventDefault(); this.querySelector('.kb-nl-ok').hidden=false; this.reset();">
@@ -202,6 +216,7 @@
       <button class="btn btn-primary" type="submit">{{ __('ui.kb_nl_btn') }}</button>
       <span class="kb-nl-ok" hidden>✓ {{ __('ui.kb_nl_ok') }}</span>
     </form>
+    @endif
   </div>
 </section>
 

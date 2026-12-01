@@ -260,13 +260,18 @@ class HourlyVpsPageTest extends TestCase
             $config = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
             $this->assertSame($locale, $config['locale']);
             $this->assertSame($locale === 'fa' ? 1 : 100, $config['minor']);
-            $plan = CloudPlan::where('slug', 'cv-1c-2g-25d-ir')->firstOrFail();
-            $quote = collect($config['plans'])->firstWhere('country', 'IR');
+            $slug = $locale === 'fa' ? 'cv-1c-2g-25d-ir' : 'cv-2c-4g-40d-de';
+            $country = $locale === 'fa' ? 'IR' : 'DE';
+            $plan = CloudPlan::where('slug', $slug)->firstOrFail();
+            $quote = collect($config['plans'])->firstWhere('country', $country);
             $this->assertNotNull($quote);
             $this->assertSame($locale === 'fa' ? $plan->hourlyIrt() : $plan->hourlyEurCents(), $quote['hourly']);
             $this->assertSame($locale === 'fa' ? (int) $plan->price_irt : (int) $plan->price_eur_cents, $quote['monthly']);
-            $this->assertSame(2048, $quote['ram']);
-            $this->assertStringContainsString('plan=cv-1c-2g-25d-ir', $quote['url']);
+            $this->assertSame((int) $plan->ram_mb, $quote['ram']);
+            $this->assertStringContainsString('plan='.$slug, $quote['url']);
+            if ($locale !== 'fa') {
+                $this->assertNotContains('IR', array_column($config['plans'], 'country'));
+            }
             $this->assertStringContainsString('billing_mode=hourly', $quote['url']);
             $this->assertStringNotContainsString('provider', $match[1]);
             $this->assertStringNotContainsString('hourly.title', $html);

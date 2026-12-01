@@ -5,7 +5,36 @@ on:
     branches: [develop]
     paths:
       - 'website/app/Support/InternationalMarket.php'
+      - 'website/app/Support/PublicPageParity.php'
+      - 'website/app/Support/PublicDomainNavigation.php'
+      - 'website/bootstrap/app.php'
+      - 'website/app/Support/CustomerDisplayLocale.php'
+      - 'website/app/Support/CustomerDashboardLanguage.php'
+      - 'website/app/Support/CustomerAuthLanguage.php'
+      - 'website/app/Http/Controllers/Auth/LoginController.php'
+      - 'website/app/Http/Controllers/Auth/RegisterController.php'
+      - 'website/app/Http/Controllers/Auth/GoogleController.php'
+      - 'website/app/Services/Otp/OtpService.php'
+      - 'website/app/Support/CustomerMessage.php'
+      - 'website/app/Models/Payment.php'
+      - 'website/app/Services/Birthday/BirthdayProgram.php'
+      - 'website/app/Services/Marketing/CheckoutRecovery.php'
+      - 'website/app/Http/Controllers/AiStorefrontController.php'
+      - 'website/app/Http/Controllers/CloudCatalogController.php'
+      - 'website/app/Http/Controllers/GpuController.php'
+      - 'website/app/Http/Controllers/HourlyVpsController.php'
+      - 'website/app/Http/Controllers/ManagedN8nController.php'
+      - 'website/app/Services/Cloud/ManagedN8nSeo.php'
+      - 'website/app/Models/CloudLocation.php'
+      - 'website/app/Models/CloudPlan.php'
+      - 'website/app/Services/Customer/IranSalesVisibility.php'
+      - 'website/app/Support/HomeServiceDirectory.php'
+      - 'website/app/Providers/AppServiceProvider.php'
+      - 'website/app/helpers.php'
+      - 'website/app/Services/MenuManager.php'
       - 'website/app/Http/Controllers/InternationalMarketController.php'
+      - 'website/app/Http/Controllers/Account/DomainController.php'
+      - 'website/app/Http/Controllers/Account/AccountController.php'
       - 'website/app/Http/Controllers/SiteController.php'
       - 'website/app/Http/Middleware/ConsoleHost.php'
       - 'website/app/Console/Commands/ReleaseGate.php'
@@ -13,9 +42,37 @@ on:
       - 'website/routes/international-market.php'
       - 'website/routes/web.php'
       - 'website/config/international-market.php'
+      - 'website/config/pages.php'
       - 'website/config/pagecache.php'
+      - 'website/config/servernet.php'
       - 'website/lang/**/international-market.php'
+      - 'website/lang/**/public-information.php'
+      - 'website/lang/ru/**'
+      - 'website/lang/az/**'
+      - 'website/lang/fr/**'
+      - 'website/lang/ar/**'
       - 'website/resources/views/layouts/site.blade.php'
+      - 'website/resources/views/pages/home.blade.php'
+      - 'website/resources/views/pages/content.blade.php'
+      - 'website/resources/views/pages/knowledge.blade.php'
+      - 'website/resources/views/pages/domain-search.blade.php'
+      - 'website/resources/views/pages/domain-transfer.blade.php'
+      - 'website/resources/views/account/domains.blade.php'
+      - 'website/resources/views/account/home.blade.php'
+      - 'website/resources/views/account/partials/birthday-notice.blade.php'
+      - 'website/resources/views/account/partials/checkout-recovery.blade.php'
+      - 'website/resources/views/panel/layout.blade.php'
+      - 'website/resources/views/auth/**'
+      - 'website/public/assets/js/otp-input.js'
+      - 'website/tests/js/otp-input.test.cjs'
+      - 'website/resources/views/pages/vps-hourly.blade.php'
+      - 'website/resources/views/pages/n8n.blade.php'
+      - 'website/resources/views/partials/n8n-*.blade.php'
+      - 'website/resources/views/partials/search-growth-guide.blade.php'
+      - 'website/resources/views/partials/hourly-*.blade.php'
+      - 'website/resources/views/partials/seo-hourly-estimate.blade.php'
+      - 'website/resources/views/partials/vps-plan-table.blade.php'
+      - 'website/public/assets/js/hourly-explorer.js'
       - 'website/resources/views/pages/international-market.blade.php'
       - 'website/resources/views/partials/header.blade.php'
       - 'website/resources/views/partials/language-switcher.blade.php'
@@ -27,10 +84,29 @@ on:
       - 'website/public/assets/css/site.min.css'
       - 'website/public/assets/js/site.js'
       - 'website/tests/Feature/InternationalMarketPilotTest.php'
+      - 'website/tests/Feature/InternationalMarketSharedHomeTest.php'
+      - 'website/tests/Feature/InternationalPublicParityTest.php'
+      - 'website/tests/Feature/InternationalHourlyParityTest.php'
+      - 'website/tests/Feature/InternationalN8nParityTest.php'
+      - 'website/tests/Feature/InternationalCloudGpuParityTest.php'
+      - 'website/tests/Feature/InternationalAiParityTest.php'
+      - 'website/tests/Feature/InternationalKnowledgeParityTest.php'
+      - 'website/tests/Feature/InternationalDomainParityTest.php'
+      - 'website/tests/js/domain-discovery-page.test.cjs'
+      - 'website/tests/Feature/KnowledgePageTellsTheTruthTest.php'
+      - 'website/tests/Feature/CustomerDisplayLocaleTest.php'
+      - 'website/tests/Feature/CustomerDashboardLanguageTest.php'
+      - 'website/tests/Feature/CustomerLoginLanguageTest.php'
+      - 'website/tests/Feature/CustomerRegistrationLanguageTest.php'
+      - 'website/tests/Feature/RegistrationFlowTest.php'
+      - 'website/tests/Feature/RegistrationLegalPolicyTest.php'
+      - 'website/tests/Feature/LegalAcceptanceTest.php'
+      - 'website/tests/Feature/HourlyVpsPageTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
       - 'website/tests/Feature/ForeignLocalePriceGuardTest.php'
       - 'website/tests/js/international-market-viewport.test.cjs'
+      - 'website/tests/js/home-parts-viewport.test.cjs'
       - 'website/tests/js/package.json'
       - 'website/tests/js/package-lock.json'
       - '.github/workflows/international-market-pilot.yml'
@@ -86,12 +162,26 @@ jobs:
         run: |
           set -euo pipefail
           php -l app/Support/InternationalMarket.php
+          php -l app/Support/PublicPageParity.php
+          php -l app/Support/PublicDomainNavigation.php
+          php -l app/Support/CustomerDisplayLocale.php
+          php -l app/Support/CustomerDashboardLanguage.php
+          php -l app/Support/CustomerAuthLanguage.php
+          php -l app/Http/Controllers/HourlyVpsController.php
+          php -l app/Http/Controllers/ManagedN8nController.php
+          php -l app/Services/Cloud/ManagedN8nSeo.php
           php -l app/Http/Controllers/InternationalMarketController.php
           php -l routes/international-market.php
           php -l config/international-market.php
+          php -l config/pages.php
           php -l lang/ru/international-market.php
           php -l lang/az/international-market.php
-          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          php -l lang/ru/hourly.php
+          php -l lang/az/hourly.php
+          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/InternationalPublicParityTest.php tests/Feature/InternationalHourlyParityTest.php tests/Feature/InternationalN8nParityTest.php tests/Feature/InternationalCloudGpuParityTest.php tests/Feature/InternationalAiParityTest.php tests/Feature/InternationalKnowledgeParityTest.php tests/Feature/InternationalDomainParityTest.php tests/Feature/DomainTransferTest.php tests/Feature/KnowledgePageTellsTheTruthTest.php tests/Feature/CustomerDisplayLocaleTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/ManagedN8nTest.php tests/Feature/GpuPageTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/CustomerDashboardLanguageTest.php tests/Feature/AccountPanelTest.php tests/Feature/CheckoutRecoveryTest.php tests/Feature/BirthdayRewardsTest.php tests/Feature/ImpersonateHostTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/CustomerLoginLanguageTest.php tests/Feature/OtpLoginTest.php tests/Feature/TwoFactorAppTest.php tests/Feature/GoogleAuthTest.php tests/Feature/IntlOtpSnsTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/CustomerRegistrationLanguageTest.php tests/Feature/RegistrationFlowTest.php tests/Feature/RegistrationLegalPolicyTest.php tests/Feature/LegalAcceptanceTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -101,7 +191,11 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --prefix tests/js --ignore-scripts
+          node --check public/assets/js/hourly-explorer.js
+          node --check public/assets/js/n8n-configurator.js
+          node --test tests/js/hourly-explorer.test.cjs tests/js/vps-catalog.test.cjs tests/js/n8n-configurator.test.cjs tests/js/domain-discovery-page.test.cjs tests/js/otp-input.test.cjs
           tests/js/node_modules/.bin/playwright install --with-deps chromium
           mkdir -p "$INTERNATIONAL_MARKET_BROWSER_FIXTURES"
           vendor/bin/phpunit tests/Feature/InternationalMarketViewportFixtureTest.php --fail-on-skipped --display-warnings --fail-on-warning --colors=never
           node --test tests/js/international-market-viewport.test.cjs
+          STUDIO_HOME_BROWSER_FIXTURES="$INTERNATIONAL_MARKET_BROWSER_FIXTURES" HOME_PARTS_ENGINE=chromium HOME_PARTS_LOCALES=ru,az,fr,ar node --test tests/js/home-parts-viewport.test.cjs

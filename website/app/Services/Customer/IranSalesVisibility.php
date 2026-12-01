@@ -22,8 +22,9 @@ class IranSalesVisibility
             return true;
         }
         $path = strtolower(rawurldecode((string) ($parts['path'] ?? '')));
-        $foreignPath = preg_match('~^/(?:en|tr)(?=/|$)~', $path);
-        $path = preg_replace('~^/(?:en|tr)(?=/|$)~', '', $path);
+        $foreignPrefix = '~^/(?:en|tr|ru|az)(?=/|$)~';
+        $foreignPath = preg_match($foreignPrefix, $path);
+        $path = preg_replace($foreignPrefix, '', $path);
         $iran = preg_match('~^/(?:vps|dedicated|hosting)/iran(?:-infrastructure)?(?:/|$)~', $path)
             || preg_match('~^/cloud/ir(?:-|/|$)~', $path);
         parse_str((string) ($parts['query'] ?? ''), $query);

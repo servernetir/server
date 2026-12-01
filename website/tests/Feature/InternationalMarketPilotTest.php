@@ -17,6 +17,12 @@ class InternationalMarketPilotTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['international-market.shared_home_locales' => []]);
+    }
+
     public function test_pilot_is_closed_by_default_and_unready_locales_cannot_be_enabled(): void
     {
         $this->assertSame([], InternationalMarket::publishedLocales());
@@ -240,7 +246,13 @@ class InternationalMarketPilotTest extends TestCase
     {
         config(['international-market.enabled_locales' => 'ru,az']);
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
-        $this->assertCount(count(InternationalMarket::PAGES) * count(InternationalMarket::PILOT_LOCALES), $routes);
+        $expectedNames = [];
+        foreach (InternationalMarket::PILOT_LOCALES as $locale) {
+            foreach (['home', 'vps', 'hourly', 'n8n', 'gpu', 'ai', 'about', 'speed', 'official', 'knowledge', 'domains', 'domain-transfer'] as $page) {
+                $expectedNames[] = InternationalMarket::routeNamePrefix($locale).$page;
+            }
+        }
+        $this->assertEqualsCanonicalizing($expectedNames, $routes->map(fn ($route) => $route->getName())->values()->all());
         foreach ($routes as $route) {
             $this->assertEqualsCanonicalizing(['GET', 'HEAD'], $route->methods());
         }

@@ -73,9 +73,13 @@
         <span class="topbar-status hide-sm"><span class="pulse"></span>{{ __('ui.topbar_status') }}</span>
         @include('partials.language-switcher', [
             'languageLinks' => $siteLanguageLinks,
-            'activeLanguage' => $loc,
-            'languageSwitcherLabel' => 'Language',
-            'languageSwitcherWrap' => $marketLanguageLinks !== [],
+            'activeLanguage' => $currentLanguageChoice,
+            'languageSwitcherLabel' => $languageChoiceLabel,
+            'languageSwitcherWrap' => $marketLanguageLinks !== [] || $accountLanguageLinks !== [],
+            'highlightMarketLocale' => $sharedMarketHome || $exactLanguageChoices,
+            'exactLanguages' => $exactLanguageChoices,
+            'keepN8nSelection' => $keepN8nLanguageSelection,
+            'keepDomainSelection' => $keepDomainLanguageSelection,
         ])
       </div>
     </div>
@@ -107,7 +111,7 @@
           <svg class="icon tt-sun"><use href="#i-sun"/></svg>
           <svg class="icon tt-moon"><use href="#i-moon"/></svg>
         </button>
-        @php $cust = auth('customer')->user(); @endphp
+        @php $cust = $sharedMarketHome ? null : auth('customer')->user(); @endphp
         @if($cust)
           @php $uinit = initials($cust->displayName(), $cust->email); $uav = avatar_url($cust->email); @endphp
           <div class="usr-menu" id="usr-menu">
@@ -128,7 +132,7 @@
             </div>
           </div>
         @else
-          <a class="login-btn" href="{{ console_lroute('login') }}"><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg><span>{{ __('ui.nav_login') }}</span></a>
+          <a class="login-btn" href="{{ $consoleLoginLink }}" @if($sharedMarketHome) hreflang="{{ $marketConsoleLocale }}" @endif><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg><span>{{ __('ui.nav_login') }}@if($sharedMarketHome && $marketConsoleLocale === 'en') <small lang="en">EN</small>@endif</span></a>
         @endif
         <button type="button" class="hamburger" id="hamburger" aria-label="{{ __('ui.menu') }}" aria-expanded="false" aria-controls="drawer" aria-haspopup="dialog"><span class="hb-bar hb-bar-1" aria-hidden="true"></span><span class="hb-bar hb-bar-2" aria-hidden="true"></span><span class="hb-bar hb-bar-3" aria-hidden="true"></span><span class="hb-node" aria-hidden="true"></span></button>
       </div>
@@ -415,14 +419,19 @@
     @if($cust ?? null)
       <form method="post" action="{{ console_lroute('logout') }}">@csrf<button type="submit" class="btn btn-glass" style="width:100%;justify-content:center"><svg class="icon" style="width:15px;height:15px"><use href="#i-x"/></svg>{{ __('ui.auth_logout') }}</button></form>
     @else
-      <a class="btn btn-primary" href="{{ console_lroute('login') }}" style="width:100%;justify-content:center"><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg>{{ __('ui.nav_login') }}</a>
+      <a class="btn btn-primary" href="{{ $consoleLoginLink }}" @if($sharedMarketHome) hreflang="{{ $marketConsoleLocale }}" @endif style="width:100%;justify-content:center"><svg class="icon" style="width:16px;height:16px"><use href="#i-user"/></svg>{{ __('ui.nav_login') }}@if($sharedMarketHome && $marketConsoleLocale === 'en') <small lang="en">EN</small>@endif</a>
     @endif
     <div class="drawer-meta">
       <a href="tel:{{ $contact['phone_link'] }}" dir="ltr"><svg class="icon"><use href="#i-phone"/></svg>{{ $contact['phone'] }}</a>
       @include('partials.language-switcher', [
           'languageLinks' => $siteLanguageLinks,
-          'activeLanguage' => $loc,
-          'languageSwitcherWrap' => $marketLanguageLinks !== [],
+          'activeLanguage' => $currentLanguageChoice,
+          'languageSwitcherLabel' => $accountLanguageLinks !== [] ? $languageChoiceLabel : null,
+          'languageSwitcherWrap' => $marketLanguageLinks !== [] || $accountLanguageLinks !== [],
+          'highlightMarketLocale' => $sharedMarketHome || $exactLanguageChoices,
+          'exactLanguages' => $exactLanguageChoices,
+          'keepN8nSelection' => $keepN8nLanguageSelection,
+          'keepDomainSelection' => $keepDomainLanguageSelection,
       ])
     </div>
   </div>

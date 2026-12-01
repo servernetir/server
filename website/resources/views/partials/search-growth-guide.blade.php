@@ -1,7 +1,7 @@
 @php
- $searchGuide = __('search-growth.'.$searchTopic);
+ $searchGuide = $searchGuideCopy ?? __('search-growth.'.$searchTopic);
  $searchPosts = collect($searchGuide['cards'])->contains(fn ($card) => ($card['route'] ?? null) === 'blog')
-    ? collect(app(\App\Services\BlogRepository::class)->index())->keyBy('slug') : collect();
+    ? collect($searchGuidePosts ?? app(\App\Services\BlogRepository::class)->index())->keyBy('slug') : collect();
 @endphp
 @once
 @push('head')
@@ -21,7 +21,7 @@
  <div class="search-growth-grid">
  @foreach($searchGuide['cards'] as $guideCard)
   @if(($guideCard['route'] ?? null) === 'blog' && (!isset($searchPosts[$guideCard['parameters']['slug']]) || !empty($searchPosts[$guideCard['parameters']['slug']]['untranslated']))) @continue @endif
-  <article class="search-growth-card"><h3>{{ $guideCard['title'] }}</h3><p>{{ $guideCard['text'] }}</p><a href="{{ $guideCard['fragment'] ?? lroute($guideCard['route'], $guideCard['parameters'] ?? []) }}">{{ $guideCard['link'] }}</a></article>
+  <article class="search-growth-card"><h3>{{ $guideCard['title'] }}</h3><p>{{ $guideCard['text'] }}</p><a href="{{ $guideCard['fragment'] ?? lroute($guideCard['route'], $guideCard['parameters'] ?? []) }}"@if((($n8nEnglishHandoff ?? false) || ($searchGuideEnglishHandoff ?? false)) && ($guideCard['route'] ?? null) === 'blog') hreflang="en"@endif>{{ $guideCard['link'] }}</a></article>
  @endforeach
  </div>
  <ul class="search-growth-checks">@foreach($searchGuide['checks'] as $guideCheck)<li>{{ $guideCheck }}</li>@endforeach</ul>

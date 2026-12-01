@@ -109,8 +109,10 @@ class CustomerMessage
         }
         $text = strtr($text, $countries);
         foreach (['berlin', 'washington', 'falkenstein', 'nuremberg', 'moscow', 'stockholm', 'vienna', 'london', 'distributed'] as $place) {
+            $key = 'history.history_'.$place;
+            $target = trans($key, [], trans()->hasForLocale($key, $locale) ? $locale : 'en');
             foreach (['fa', 'en', 'tr'] as $source) {
-                $text = str_replace(trans('history.history_'.$place, [], $source), trans('history.history_'.$place, [], $locale), $text);
+                $text = str_replace(trans($key, [], $source), $target, $text);
             }
         }
         foreach (\App\Models\CloudLocation::CITIES_FA as $slug => $label) {
@@ -203,6 +205,12 @@ class CustomerMessage
 
     private static function locale(?string $locale): string
     {
+        // Only explicit display callers can use the new dictionaries. Do not
+        // change what an ambient public-market locale does to stored text.
+        if (in_array($locale, ['ru', 'az'], true)) {
+            return $locale;
+        }
+
         $locale ??= app()->getLocale();
         return in_array($locale, ['fa', 'en', 'tr'], true) ? $locale : 'en';
     }

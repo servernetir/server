@@ -137,6 +137,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('admin.login');
             }
 
+            if (\App\Support\CustomerDashboardLanguage::isPreviewRequest($request)) {
+                return route('en.login');
+            }
+
+            // Auth can run before the locale middleware. The public domain
+            // transfer handoff must keep its explicit console language.
+            if ($request->isMethod('GET') && $request->routeIs('en.account.domains', 'tr.account.domains')
+                && \App\Support\PublicDomainNavigation::transferDomain($request->query('transfer')) !== null) {
+                return route($request->routeIs('en.account.domains') ? 'en.login' : 'tr.login');
+            }
+
             $prefix = \App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
 
             return route($prefix.'login');

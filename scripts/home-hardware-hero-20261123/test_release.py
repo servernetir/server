@@ -2,12 +2,15 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+RELEASE_COMMIT = 'a94631cffd384fd9bf767a4119b799a97ef502ee'
+HOME_VIEW = 'website/resources/views/pages/home.blade.php'
 spec = importlib.util.spec_from_file_location('parts_release', HERE / 'release.py')
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
@@ -33,6 +36,17 @@ class ManifestTests(unittest.TestCase):
             if following is not None:
                 self.assertEqual(following['before'], expected)
                 expected = following['after']
+            if row['source'] == HOME_VIEW:
+                self.assertTrue(row['patch'])
+                self.assertIsNone(following)
+                # Verify the immutable release bytes, not the current shared homepage.
+                original = subprocess.check_output(['git', 'show', f'{RELEASE_COMMIT}:{HOME_VIEW}'], cwd=REPO)
+                self.assertEqual(release.sha(original), expected)
+                current = (REPO / HOME_VIEW).read_bytes()
+                edits = json.loads((HERE / 'edits.json').read_text())[HOME_VIEW]
+                for edit in edits:
+                    self.assertEqual(current.count(edit['new'].encode()), edit['count'])
+                continue
             self.assertEqual(release.sha((REPO / row['source']).read_bytes()), expected)
         self.assertEqual(next_rows, {})
         for helper in manifest['helpers'].values():

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Account\AccountController;
 use App\Services\Cloud\ManagedN8nCatalog;
+use App\Support\InternationalMarket;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,6 +13,17 @@ class ManagedN8nController extends Controller
     public function landing(): View
     {
         $data = $this->data();
+        if (InternationalMarket::currentSharedPublicLocale() !== null) {
+            $locale = app()->getLocale();
+            try {
+                app()->setLocale('en');
+                $data['searchGuidePosts'] = app(\App\Services\BlogRepository::class)->index();
+                $data['n8nEnglishHandoff'] = true;
+            } finally {
+                app()->setLocale($locale);
+            }
+        }
+
         return view('pages.n8n', $data + ['n8nSeo' => app(\App\Services\Cloud\ManagedN8nSeo::class)
             ->present($data['n8nCards'], $data['n8nEnabled'], $data['n8nCountries'])]);
     }

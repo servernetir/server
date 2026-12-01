@@ -12,6 +12,7 @@ final class HomeServiceDirectory
     {
         $locale ??= app()->getLocale();
         $prefix = AppServiceProvider::LOCALES[$locale] ?? '';
+        $sharedHome = InternationalMarket::isSharedHomeLocale($locale);
         $definitions = [
             'vps' => ['cloud.index', [], 'server'],
             'gpu' => ['gpu', [], 'cpu'],
@@ -28,7 +29,7 @@ final class HomeServiceDirectory
         $entries = [];
         foreach ($definitions as $key => [$route, $params, $icon]) {
             $entries[$key] = [
-                'url' => route($prefix.$route, $params),
+                'url' => $sharedHome ? InternationalMarket::sharedHomeLink($locale, $route, $params) : route($prefix.$route, $params),
                 'icon' => $icon,
                 'name' => trans('home_discovery.services.'.$key.'.name', [], $locale),
                 'description' => trans('home_discovery.services.'.$key.'.description', [], $locale),

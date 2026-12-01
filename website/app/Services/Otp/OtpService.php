@@ -74,7 +74,8 @@ class OtpService
         $destination = $this->normalize($channel, $destination);
 
         if ($destination === '' || ($channel === 'email' && ! filter_var($destination, FILTER_VALIDATE_EMAIL))) {
-            return OtpIssue::fail($channel === 'email' ? 'ایمیل معتبر نیست' : 'شمارهٔ موبایل معتبر نیست');
+            return OtpIssue::fail($channel === 'email' ? 'ایمیل معتبر نیست' : 'شمارهٔ موبایل معتبر نیست',
+                failureReason: $channel === 'email' ? 'invalid_email' : 'invalid_phone');
         }
 
         /*
@@ -95,13 +96,15 @@ class OtpService
         if ($preAccount && $ip !== null && $this->countForIp($ip, $purpose) >= self::MAX_PER_IP) {
             return OtpIssue::fail(
                 'تعداد درخواست‌ها از این شبکه زیاد بوده است. اگر از اینترنت همراه استفاده می‌کنید '
-                .'شبکهٔ دیگری را امتحان کنید، یا با پشتیبانی تماس بگیرید.'
+                .'شبکهٔ دیگری را امتحان کنید، یا با پشتیبانی تماس بگیرید.',
+                failureReason: 'ip_limit',
             );
         }
 
         // ۲) سقف مقصد
         if ($this->countForDestination($destination, $purpose) >= self::MAX_PER_DESTINATION) {
-            return OtpIssue::fail('برای این شماره دفعات زیادی کد فرستاده شده. یک ساعت دیگر تلاش کنید.');
+            return OtpIssue::fail('برای این شماره دفعات زیادی کد فرستاده شده. یک ساعت دیگر تلاش کنید.',
+                failureReason: 'destination_limit');
         }
 
         // ۳) خنک‌کننده — چالش فعال موجود
@@ -120,6 +123,7 @@ class OtpService
                     'کد قبلی برای '.$destination.' هنوز معتبر است. '
                     .$wait.' ثانیه دیگر می‌توانید کد تازه بخواهید.',
                     retryAfter: $wait,
+                    failureReason: 'cooldown',
                 );
             }
         }
@@ -185,7 +189,8 @@ class OtpService
 
             return OtpIssue::fail($channel === 'email'
                 ? 'ارسال ایمیل انجام نشد. کمی بعد دوباره تلاش کنید یا از موبایل استفاده کنید.'
-                : 'ارسال پیامک انجام نشد. سرویس پیامک موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.');
+                : 'ارسال پیامک انجام نشد. سرویس پیامک موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.',
+                failureReason: $channel === 'email' ? 'email_unavailable' : 'sms_unavailable');
         }
 
         // بله موازی — اگر کاربر بله را وصل کرده باشد، کد آن‌جا هم می‌رود.
@@ -236,11 +241,11 @@ class OtpService
         $challenge   = $this->activeChallenge($destination, $purpose);
 
         if ($challenge === null) {
-            return OtpCheck::fail('کدی برای این شماره فعال نیست. دوباره درخواست کد بدهید.');
+            return OtpCheck::fail('کدی برای این شماره فعال نیست. دوباره درخواست کد بدهید.', 'inactive');
         }
 
         if ($challenge->attempts >= self::MAX_ATTEMPTS) {
-            return OtpCheck::fail('تعداد تلاش‌ها زیاد شد. کد تازه بخواهید.');
+            return OtpCheck::fail('تعداد تلاش‌ها زیاد شد. کد تازه بخواهید.', 'attempts');
         }
 
         // Compare-and-swap keeps the attempt budget and consumption atomic across workers.
@@ -261,7 +266,7 @@ class OtpService
             ->where('expires_at', '>', $now)
             ->update($updates);
         if ($changed !== 1 || ! $matches) {
-            return OtpCheck::fail('کد وارد شده معتبر نیست. دوباره تلاش کنید.');
+            return OtpCheck::fail('کد وارد شده معتبر نیست. دوباره تلاش کنید.', 'invalid_code');
         }
         $challenge->refresh();
 
@@ -494,11 +499,17 @@ final readonly class OtpIssue
         public ?int $retryAfter = null,
         /** فقط برای شماره‌های آزمایشی — روی شماره‌های واقعی همیشه null است */
         public ?string $debugCode = null,
+        private ?string $failureReason = null,
     ) {}
 
-    public static function fail(string $error, ?int $retryAfter = null): self
+    public static function fail(string $error, ?int $retryAfter = null, ?string $failureReason = null): self
     {
-        return new self(false, $error, retryAfter: $retryAfter);
+        return new self(false, $error, retryAfter: $retryAfter, failureReason: $failureReason);
+    }
+
+    public function failureReason(): ?string
+    {
+        return $this->failureReason;
     }
 }
 
@@ -508,10 +519,16 @@ final readonly class OtpCheck
         public bool $ok,
         public ?string $error = null,
         public ?OtpChallenge $challenge = null,
+        private ?string $failureReason = null,
     ) {}
 
-    public static function fail(string $error): self
+    public static function fail(string $error, ?string $failureReason = null): self
     {
-        return new self(false, $error);
+        return new self(false, $error, failureReason: $failureReason);
+    }
+
+    public function failureReason(): ?string
+    {
+        return $this->failureReason;
     }
 }

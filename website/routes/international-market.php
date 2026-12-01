@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InternationalMarketController;
 use App\Support\InternationalMarket;
+use App\Support\PublicPageParity;
 use Illuminate\Support\Facades\Route;
 
 // This is intentionally not the shared transactional $site closure. Until a
@@ -15,6 +16,12 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
         ->group(function () use ($marketLocale): void {
             foreach (InternationalMarket::PAGES as $marketPage => $definition) {
                 Route::get($definition['path'], [InternationalMarketController::class, 'show'])
+                    ->defaults('marketLocale', $marketLocale)
+                    ->defaults('marketPage', $marketPage)
+                    ->name($marketPage);
+            }
+            foreach (PublicPageParity::INFORMATION_PAGES as $marketPage => $definition) {
+                Route::get($definition['path'], [InternationalMarketController::class, 'showInformation'])
                     ->defaults('marketLocale', $marketLocale)
                     ->defaults('marketPage', $marketPage)
                     ->name($marketPage);

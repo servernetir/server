@@ -24,7 +24,10 @@
      هدرِ سایت fixed با top صفر و z-indexِ ۲۰۰ است، کاملاً پشتِ هدر می‌افتاد —
      نه دیده می‌شد و نه کلیک را می‌گرفت؛ مدیر راهِ بازگشت نداشت.
      نگهبانش: tests/Feature/ImpersonateBannerTest.php --}}
-<section class="pnl-wrap">
+@php
+  $panelMenuText = fn (string $key) => ($dashboardLanguage ?? null)?->text($key) ?? __($key);
+@endphp
+<section class="pnl-wrap" @isset($dashboardLanguage) lang="{{ $dashboardLanguage->locale }}" @endisset>
   <div class="container console-container">
     {{-- نوار موبایل: فقط زیر ۱۰۰۰px دیده می‌شود --}}
     <div class="pnl-mobar">
@@ -32,7 +35,7 @@
         @include('panel.avatar', ['user' => $pnlUser])
         <b>{{ $pnlUser['name'] ?? '' }}</b>
       </div>
-      <button type="button" class="pnl-menu-btn" id="pnl-menu" aria-label="{{ __('ui.menu') }}" aria-controls="pnl-side" aria-expanded="false">
+      <button type="button" class="pnl-menu-btn" id="pnl-menu" aria-label="{{ $panelMenuText('ui.menu') }}" aria-controls="pnl-side" aria-expanded="false">
         <svg class="icon"><use href="#i-list"/></svg>
       </button>
     </div>
@@ -41,13 +44,16 @@
 
       {{-- محتوا اول در DOM، سایدبار دوم: کاربر صفحه‌کلید زودتر به کار اصلی می‌رسد --}}
       <div class="pnl-main">
+        @if(($dashboardLanguage ?? null)?->isPreview())
+          <p class="dm-note" id="pnl-language-scope">{{ $dashboardLanguage->text('customer-dashboard.english_links') }}</p>
+        @endif
         @include('account.partials.birthday-notice')
         @yield('panel')
       </div>
 
-      <aside class="pnl-side" id="pnl-side" tabindex="-1" aria-label="{{ __('ui.menu') }}">
+      <aside class="pnl-side" id="pnl-side" tabindex="-1" aria-label="{{ $panelMenuText('ui.menu') }}">
         <div class="pnl-card">
-          <button type="button" class="pnl-nav-close" id="pnl-close">{{ __('ui.close') }}</button>
+          <button type="button" class="pnl-nav-close" id="pnl-close">{{ $panelMenuText('ui.close') }}</button>
 
           <div class="pnl-me">
             @include('panel.avatar', ['user' => $pnlUser])
@@ -81,7 +87,7 @@
               @csrf
               <button type="submit">
                 <svg class="icon"><use href="#i-arrow"/></svg>
-                <span>{{ __('ui.auth_logout') }}</span>
+                <span>{{ $panelMenuText('ui.auth_logout') }}</span>
               </button>
             </form>
           @endauth

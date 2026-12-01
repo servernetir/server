@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Support\CustomerDashboardLanguage;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -19,8 +22,9 @@ use Illuminate\View\View;
  */
 class AccountController extends Controller
 {
-    public function home(): View
+    public function home(Request $request): View|Response
     {
+        $dashboardLanguage = CustomerDashboardLanguage::forRequest($request);
         $customer = Auth::guard('customer')->user();
         $identity = $customer->identityVerification;
         $bank     = $customer->bankAccounts()->where('status', 'verified')->first();
@@ -42,20 +46,20 @@ class AccountController extends Controller
         if ($customer->locale === 'fa' && $identity?->status !== 'verified') {
             $todo[] = [
                 'icon' => 'user', 'tone' => 'd',
-                'title' => __('ui.auth_kyc_title'),
-                'note'  => __('ui.auth_kyc_sub'),
+                'title' => $dashboardLanguage->text('ui.auth_kyc_title'),
+                'note'  => $dashboardLanguage->text('ui.auth_kyc_sub'),
                 'url'   => lroute('account.profile'),
-                'btn'   => __('ui.pnl_act_verify'),
+                'btn'   => $dashboardLanguage->text('ui.pnl_act_verify'),
             ];
         }
 
         if ($identity?->status === 'verified' && $bank === null) {
             $todo[] = [
                 'icon' => 'db', 'tone' => 'w',
-                'title' => __('ui.pnl_bank_add'),
-                'note'  => __('ui.pnl_bank_why'),
+                'title' => $dashboardLanguage->text('ui.pnl_bank_add'),
+                'note'  => $dashboardLanguage->text('ui.pnl_bank_why'),
                 'url'   => lroute('account.bank'),
-                'btn'   => __('ui.pnl_act_bank'),
+                'btn'   => $dashboardLanguage->text('ui.pnl_act_bank'),
             ];
         }
 
@@ -65,15 +69,16 @@ class AccountController extends Controller
             }
             $todo[] = [
                 'icon' => 'coins', 'tone' => 'w',
-                'title' => __('ui.pnl_invoice_due', ['number' => $inv->number]),
+                'title' => $dashboardLanguage->text('ui.pnl_invoice_due', ['number' => $inv->number]),
                 // ارزِ خودِ فاکتور — «تومانِ» سخت‌کد برای فاکتورِ یورویی غلط بود
                 'note'  => invoice_money($inv->due(), $inv->currency_code),
                 'url'   => lroute('account.invoice', $inv),
-                'btn'   => __('ui.pnl_act_pay'),
+                'btn'   => $dashboardLanguage->text('ui.pnl_act_pay'),
             ];
         }
 
-        return view('account.home', $this->shell('dash') + [
+        $data = $this->shell('dash', $dashboardLanguage) + [
+            'dashboardLanguage' => $dashboardLanguage,
             'customer'     => $customer,
             'identity'     => $identity,
             'bank'         => $bank,
@@ -96,7 +101,14 @@ class AccountController extends Controller
                 ? $customer->services()->countsAsActive()->count() : 0,
             'ticketOpen'   => \Illuminate\Support\Facades\Schema::hasTable('tickets')
                 ? $customer->tickets()->whereIn('status', ['open', 'answered'])->count() : 0,
-        ]);
+        ];
+
+        if ($dashboardLanguage->isPreview()) {
+            return response()->view('account.home', $data)->header('Cache-Control', 'private, no-store')
+                ->header('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        return view('account.home', $data);
     }
 
     /**
@@ -125,9 +137,10 @@ class AccountController extends Controller
     }
 
     /** پوستهٔ پنل — همان ساختار پیش‌نمایش، ولی با دادهٔ واقعی */
-    public static function shell(string $active): array
+    public static function shell(string $active, ?CustomerDashboardLanguage $dashboardLanguage = null): array
     {
         $customer = Auth::guard('customer')->user();
+        $t = static fn (string $key, ?string $previewKey = null) => $dashboardLanguage?->navText($key, $previewKey) ?? __($key);
 
         return [
             'pnlActive' => $active,
@@ -139,7 +152,8 @@ class AccountController extends Controller
             ],
             'pnlNav' => [
                 ['label' => null, 'items' => [
-                    ['key' => 'dash', 'icon' => 'gauge', 'label' => __('ui.nav_dash'), 'url' => lroute('account.home')],
+                    ['key' => 'dash', 'icon' => 'gauge', 'label' => $t('ui.nav_dash'),
+                        'url' => $dashboardLanguage?->links[$dashboardLanguage->locale] ?? lroute('account.home')],
                 ]],
                 /*
                 | «دارایی‌های من» — چهار نوعِ سرویس، چهار در.
@@ -161,21 +175,21 @@ class AccountController extends Controller
                 | فاکتورها هم — بهای سراسری برای سودی تزئینی. شمارش‌ها روی
                 | سوییچرِ خودِ صفحه‌اند که مجموعه‌اش از قبل در حافظه است.
                 */
-                ['label' => __('ui.nav_my_services'), 'items' => [
-                    ['key' => 'hosting', 'icon' => 'hdd', 'label' => __('ui.nav_hosting'), 'url' => lroute('account.hosting')],
-                    ['key' => 'servers', 'icon' => 'cloud', 'label' => __('ui.nav_servers'), 'url' => lroute('account.servers')],
+                ['label' => $t('ui.nav_my_services'), 'items' => [
+                    ['key' => 'hosting', 'icon' => 'hdd', 'label' => $t('ui.nav_hosting'), 'url' => lroute('account.hosting')],
+                    ['key' => 'servers', 'icon' => 'cloud', 'label' => $t('ui.nav_servers'), 'url' => lroute('account.servers')],
                     // ⚠️ تا امروز این آیتم `url` نداشت و ویو به `'#'` برمی‌گرداند:
                     // یک لینکِ مرده در منوی اصلی که هیچ خطایی هم نمی‌داد.
-                    ['key' => 'domains', 'icon' => 'globe', 'label' => __('ui.nav_domains'), 'url' => lroute('account.domains')],
+                    ['key' => 'domains', 'icon' => 'globe', 'label' => $t('ui.nav_domains'), 'url' => lroute('account.domains')],
                     // [managed-dns:start]
                     // فقط وقتی سرویس واقعاً باز است (پرچمِ عرضه + primary + دو نیم‌سرور).
                     // `Route::has` چون این فایل روی سرور ممکن است پیش از
                     // routes/web.php برسد (opcache).
                     ...(\Illuminate\Support\Facades\Route::has('account.dns') && \App\Services\Dns\DnsConfig::serviceOpen()
-                        ? [['key' => 'dns', 'icon' => 'link', 'label' => __('dns.nav'), 'url' => lroute('account.dns')]]
+                        ? [['key' => 'dns', 'icon' => 'link', 'label' => $t('dns.nav', 'customer-dashboard.dns'), 'url' => lroute('account.dns')]]
                         : []),
                     // [managed-dns:end]
-                    ['key' => 'other', 'icon' => 'wrench', 'label' => __('ui.nav_other_services'), 'url' => lroute('account.other')],
+                    ['key' => 'other', 'icon' => 'wrench', 'label' => $t('ui.nav_other_services'), 'url' => lroute('account.other')],
                 ]],
                 /*
                 | نمایندگیِ دامنه — فقط برای نماینده.
@@ -188,29 +202,29 @@ class AccountController extends Controller
                 | عنوانِ بی‌آیتم در منو بگذارد.
                 */
                 ...($customer?->is_reseller ? [[
-                    'label' => __('activity.reseller_heading'), 'items' => [
-                        ['key' => 'reseller', 'icon' => 'globe', 'label' => __('activity.reseller_domains'), 'url' => lroute('account.reseller')],
+                    'label' => $t('activity.reseller_heading'), 'items' => [
+                        ['key' => 'reseller', 'icon' => 'globe', 'label' => $t('activity.reseller_domains'), 'url' => lroute('account.reseller')],
                     ],
                 ]] : []),
-                ['label' => __('ui.nav_finance'), 'items' => [
-                    ['key' => 'invoices', 'icon' => 'coins', 'label' => __('ui.nav_invoices'), 'url' => lroute('account.invoices')],
-                    ['key' => 'bank', 'icon' => 'db', 'label' => __('ui.nav_bank'), 'url' => lroute('account.bank')],
+                ['label' => $t('ui.nav_finance'), 'items' => [
+                    ['key' => 'invoices', 'icon' => 'coins', 'label' => $t('ui.nav_invoices'), 'url' => lroute('account.invoices')],
+                    ['key' => 'bank', 'icon' => 'db', 'label' => $t('ui.nav_bank'), 'url' => lroute('account.bank')],
                     ...(\Illuminate\Support\Facades\Route::has('account.wallet-refunds') && $customer
                         && app(\App\Services\Finance\WalletRefunds::class)->visible($customer->id)
-                        ? [['key' => 'wallet-refunds', 'icon' => 'coins', 'label' => __('refund.title'), 'url' => lroute('account.wallet-refunds')]] : []),
+                        ? [['key' => 'wallet-refunds', 'icon' => 'coins', 'label' => $t('refund.title', 'customer-dashboard.wallet_refunds'), 'url' => lroute('account.wallet-refunds')]] : []),
                 ]],
-                ['label' => __('ui.tk_title'), 'items' => [
-                    ['key' => 'tickets', 'icon' => 'lifebuoy', 'label' => __('ui.tk_title'), 'url' => lroute('account.tickets')],
+                ['label' => $t('ui.tk_title'), 'items' => [
+                    ['key' => 'tickets', 'icon' => 'lifebuoy', 'label' => $t('ui.tk_title'), 'url' => lroute('account.tickets')],
                 ]],
-                ['label' => __('ui.nav_account'), 'items' => [
+                ['label' => $t('ui.nav_account'), 'items' => [
                     ...(\Illuminate\Support\Facades\Route::has('account.madar')
-                        ? [['key' => 'madar', 'icon' => 'sparkles', 'label' => __('madar.nav'), 'url' => lroute('account.madar')]] : []),
+                        ? [['key' => 'madar', 'icon' => 'sparkles', 'label' => $t('madar.nav', 'customer-dashboard.madar'), 'url' => lroute('account.madar')]] : []),
                     // «پروفایل و احراز هویت» یک صفحه است؛ آیتمِ جدای verify حذف شد
                     // چون کاربر نمی‌فهمید تفاوتش با پروفایل چیست.
-                    ['key' => 'profile', 'icon' => 'user', 'label' => __('ui.nav_profile'), 'url' => lroute('account.profile')],
-                    ['key' => 'ai', 'icon' => 'code', 'label' => __('ai.usage'), 'url' => lroute('account.ai')],
-                    ['key' => 'identity', 'icon' => 'shield', 'label' => __('identity.menu'), 'url' => lroute('account.identity')],
-                    ...(\Illuminate\Support\Facades\Route::has('account.api') ? [['key' => 'api', 'icon' => 'code', 'label' => __('customer-api.title'), 'url' => lroute('account.api')]] : []),
+                    ['key' => 'profile', 'icon' => 'user', 'label' => $t('ui.nav_profile'), 'url' => lroute('account.profile')],
+                    ['key' => 'ai', 'icon' => 'code', 'label' => $t('ai.usage', 'customer-dashboard.ai_usage'), 'url' => lroute('account.ai')],
+                    ['key' => 'identity', 'icon' => 'shield', 'label' => $t('identity.menu', 'customer-dashboard.identity'), 'url' => lroute('account.identity')],
+                    ...(\Illuminate\Support\Facades\Route::has('account.api') ? [['key' => 'api', 'icon' => 'code', 'label' => $t('customer-api.title', 'customer-dashboard.api'), 'url' => lroute('account.api')]] : []),
                 ]],
             ],
         ];
