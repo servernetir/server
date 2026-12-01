@@ -1,0 +1,3103 @@
+{
+  "schema": "servernet-localization-production-source-review/v1",
+  "recorded_utc": "2026-12-01T19:36:51Z",
+  "review_develop": "ad17e412e4063da25ba25cee2ca287473f13e796",
+  "translation_source_snapshot": "909f30809c74ead4f1c11e78cafbc46e8c9c5a84",
+  "source_only": true,
+  "execution_authorized": false,
+  "trusted_enrollment": false,
+  "note": "Read-only comparison and source review of the merged localization work. Not an executable release manifest, operator profile, new authorization, deployment, or route activation. All proposed scopes require separate trusted enrollment, fresh preimage checks, dependency review and acceptance; preserve non-localization history.",
+  "initial_production_installation": [
+    {
+      "release": "localization-fr-ar-stage-20261129",
+      "attempt": "localization-fr-ar-stage-20261129-a66666fd1a43211fe9e35c20",
+      "plan_sha256": "8a200a8cc0be8c57f869bba6290e0f317462e461fb726795e11f349f191c1838",
+      "manifest_commit": "c0c6133e0df1c744d9eb35738e63d09f63abd166",
+      "authorization": "owner_delegated",
+      "verified_files": 28,
+      "public_activation": false
+    },
+    {
+      "release": "localization-ru-az-stage-20261129",
+      "attempt": "localization-ru-az-stage-20261129-3f14697cbff15dcc57436ddd",
+      "plan_sha256": "794deb1896ed182a6627f804cc06e976f80c5c6916b62f2ecf581f57ce2c7ac4",
+      "manifest_commit": "c0c6133e0df1c744d9eb35738e63d09f63abd166",
+      "authorization": "owner_delegated",
+      "verified_files": 31,
+      "existing_pilot_http_verified": true
+    }
+  ],
+  "live_locale_dictionary_file_counts": {
+    "ru": 15,
+    "az": 15,
+    "fr": 14,
+    "ar": 14
+  },
+  "counts": {
+    "candidate_known_preimage": 43,
+    "exclude_independent_change_after_localization": 5,
+    "candidate_absent": 215,
+    "candidate_known_normalized_preimage": 1,
+    "blocked_existing_executor_blob_limit": 1,
+    "already_matches_target": 53,
+    "candidate_reconciled_overlay": 4,
+    "candidate_parent_provisioning_required": 8,
+    "localization_overlay_installed_target_has_other_history": 1
+  },
+  "source_paths_reviewed": 331,
+  "candidate_review_files": 271,
+  "proposed_review_group_limit": 32,
+  "proposed_review_groups": [
+    {
+      "id": "new-dictionaries-01",
+      "count": 32,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "new-dictionaries-02",
+      "count": 32,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "new-dictionaries-03",
+      "count": 32,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "new-dictionaries-04",
+      "count": 32,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "new-dictionaries-05",
+      "count": 32,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "new-dictionaries-06",
+      "count": 32,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "new-dictionaries-07",
+      "count": 20,
+      "scope": "four new locales; dictionary source additions only"
+    },
+    {
+      "id": "base-dictionaries",
+      "count": 11,
+      "scope": "FA/EN/TR exact known replacements and narrow reversible UI overlays"
+    },
+    {
+      "id": "public-growth-copy",
+      "count": 8,
+      "scope": "new reviewed public JSON articles; exact missing parent provisioning prerequisite"
+    },
+    {
+      "id": "localized-data-and-helper",
+      "count": 19,
+      "scope": "static configuration, reviewed public catalog data, public tool content and direction helper"
+    },
+    {
+      "id": "shared-consumers",
+      "count": 21,
+      "scope": "reviewed localized controllers, models and Blade consumers; only after prerequisite groups and dependency review"
+    }
+  ],
+  "records": [
+    {
+      "source_path": "website/app/Http/Controllers/LookupController.php",
+      "git_sha256": "236ae1f0ae79595c93aeb9788a13e1f5fba4464ad52700e2a66ef72e4b025575",
+      "git_bytes": 7228,
+      "observed_sha256": "d95140efd220d79ea4fcff557db2b111e00a8d332ca81e73e0a7ebc05009ef1c",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "236ae1f0ae79595c93aeb9788a13e1f5fba4464ad52700e2a66ef72e4b025575",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/app/Http/Controllers/PartsShopController.php",
+      "git_sha256": "432e1b800d7ae2d7a76dca2651fe289381322484c32180578d3200b1f17dff12",
+      "git_bytes": 22115,
+      "observed_sha256": "0f85e78588baf86cbb339535c93e0dab8039b597ed9258566f1b5cefc41ccb71",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "432e1b800d7ae2d7a76dca2651fe289381322484c32180578d3200b1f17dff12",
+      "matched_git_commit": "7366568d49a60fc76e0e44dd63c20a9367b441ea",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/app/Http/Controllers/ServerShopController.php",
+      "git_sha256": "40627c7dec1631fb0e3c6aa1ba6dbabb53e22db2f8ec79cf41e5e9e01226c62d",
+      "git_bytes": 7365,
+      "observed_sha256": "ae41ac2507d73ebcc47df4eb3c0c36a626c4287ad1fab1880abc4a05818f845e",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "40627c7dec1631fb0e3c6aa1ba6dbabb53e22db2f8ec79cf41e5e9e01226c62d",
+      "matched_git_commit": "a96be24a1748e39e0b6433668336733ae82f3d45",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/app/Models/PhysicalServer.php",
+      "git_sha256": "0e1231e7c5a6715cde6049932da03ec59961480b4806fe992f9153fe9a03eb0c",
+      "git_bytes": 5482,
+      "observed_sha256": "55752c5bb6015ec9f35dfdb0d839e9820b9a109b94412cda17918da32a1a8bd7",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "0e1231e7c5a6715cde6049932da03ec59961480b4806fe992f9153fe9a03eb0c",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/app/Models/ServerPart.php",
+      "git_sha256": "04e9535cb91aed611e72d5b5f5926f0c1d545c1e42fb36699234830ce31ba857",
+      "git_bytes": 17729,
+      "observed_sha256": "2dd340a90c6f5add426e742ac55946d2bffdb1d948ce343750537db151db4590",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "04e9535cb91aed611e72d5b5f5926f0c1d545c1e42fb36699234830ce31ba857",
+      "matched_git_commit": "a96be24a1748e39e0b6433668336733ae82f3d45",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/app/Services/Domain/DomainTransfer.php",
+      "git_sha256": "b7266f901d29152b36554c8671bddf3253d90ce597bbbcc0620df8cb0d5cbe6b",
+      "git_bytes": 30732,
+      "observed_sha256": "a1a9ee0dc4310d516710f19359dda21d6f919ab326a5067188f29ecfb4a46810",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "b7266f901d29152b36554c8671bddf3253d90ce597bbbcc0620df8cb0d5cbe6b",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/app/Support/InternationalMarket.php",
+      "git_sha256": "6ac116ba6e0bf6e12b72d3f9e29ce8b0922499c80d3b15eac047ba0acbde5b56",
+      "git_bytes": 6847,
+      "observed_sha256": "903abb70f9ab40886976b41635f1eac717334b38343d722b6b28014f32402b79",
+      "review_status": "exclude_independent_change_after_localization",
+      "matched_git_commit": "2a7e0f10246831d72e2bc91ef0dd0aacffc9045c",
+      "independent_changes": [
+        "fe8b203c"
+      ]
+    },
+    {
+      "source_path": "website/app/helpers.php",
+      "git_sha256": "080157d10b673eb612a022772ae1323d867c279d00f0c2c7b4ff9750e59250b2",
+      "git_bytes": 74832,
+      "observed_sha256": "b61cc16769f6f3d68e86e52788d56751a5724d204afe36ab076ca2a29c584899",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "080157d10b673eb612a022772ae1323d867c279d00f0c2c7b4ff9750e59250b2",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/blog.php",
+      "git_sha256": "12f2b4e9dd8cc12c6f6a42d42829b0319e2348be7aec1425a6a9817477878615",
+      "git_bytes": 8219,
+      "observed_sha256": "9bdb7fd424347b8dcb001dec13d605d39f08ddc5bdbeb87bff0f7eebe5b76699",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "12f2b4e9dd8cc12c6f6a42d42829b0319e2348be7aec1425a6a9817477878615",
+      "matched_git_commit": "12e2bc6868524b0eaed40ced57d4a9d47c46c994",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/careers.php",
+      "git_sha256": "6f67200c16f277ef718dd32d3f6ea3e2bb8be0a08c165a7f918b8f0b802ae5c3",
+      "git_bytes": 22106,
+      "observed_sha256": "19963ab2168a01fb9b9b307d549d93bd82dcbea3435baf02e6fec22e290f15a0",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "6f67200c16f277ef718dd32d3f6ea3e2bb8be0a08c165a7f918b8f0b802ae5c3",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/datacenter_content.php",
+      "git_sha256": "a146a5758020c9cd6a7d6dd80a1d6cfa37bb150464744b91c9a5ee551df0a9b9",
+      "git_bytes": 44636,
+      "observed_sha256": "1096480e2b45657e5980e25573d429f78e19f9789a634c08628ffaddf89525ee",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "a146a5758020c9cd6a7d6dd80a1d6cfa37bb150464744b91c9a5ee551df0a9b9",
+      "matched_git_commit": "a96be24a1748e39e0b6433668336733ae82f3d45",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/docs.php",
+      "git_sha256": "5af73d89fdac9cf9ce4bf5088be3ba7e4efd81eb62e0e5960843bc1217117254",
+      "git_bytes": 9679,
+      "observed_sha256": "1a35efbdaac88d36ab5642e76e9b501cead28f9e160dc4250b0b4c8fb24898cf",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "5af73d89fdac9cf9ce4bf5088be3ba7e4efd81eb62e0e5960843bc1217117254",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/hardware_topics.php",
+      "git_sha256": "045b11b8e6fafab37d422f213120e3a210e25c7b21898025ffb6e6dfea61ce06",
+      "git_bytes": 51365,
+      "observed_sha256": "066d597c03fb81f9e6d7bcb77ee2a5e28d5973eda2b0e0a0544fca3e4dc63c92",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "045b11b8e6fafab37d422f213120e3a210e25c7b21898025ffb6e6dfea61ce06",
+      "matched_git_commit": "a605d977d5800a684823ec2783bd876a7420f535",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/hp_generations.php",
+      "git_sha256": "5e448c3bb5371ef1b23950f645b8ac534f32ce3b30be5db8997119922b584b8f",
+      "git_bytes": 28432,
+      "observed_sha256": "adfd1178d78eb9c262448374d23de09d52fa66fc39342051b7d839beade38716",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "5e448c3bb5371ef1b23950f645b8ac534f32ce3b30be5db8997119922b584b8f",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/lookup-navigation.php",
+      "git_sha256": "e718a33a292aa68fd54f8341c84163432d6a4ef0807c6d81a558f7b5b0077541",
+      "git_bytes": 4584,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e718a33a292aa68fd54f8341c84163432d6a4ef0807c6d81a558f7b5b0077541",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/lookup-record-copy.php",
+      "git_sha256": "ee139521ab79dec15a5ee30aed7ceff1828ebd367ad0b3deb9f0eb8830b32a52",
+      "git_bytes": 199638,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ee139521ab79dec15a5ee30aed7ceff1828ebd367ad0b3deb9f0eb8830b32a52",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/parts_content.php",
+      "git_sha256": "fb07625f651f8adacb1e308e321fe76c3c1f5666a15aa2e1b5b81ba02b046e80",
+      "git_bytes": 205142,
+      "observed_sha256": "15b4c82a3e4b4a4f302df9998315f54a4c4ac91319e97efa39f5cb5f0667f57f",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "fb07625f651f8adacb1e308e321fe76c3c1f5666a15aa2e1b5b81ba02b046e80",
+      "matched_git_commit": "a96be24a1748e39e0b6433668336733ae82f3d45",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/servers-localization.php",
+      "git_sha256": "79e78e122c91794a56dff9cc7d1edea777e8d677874dd1705a62ba06f85d8736",
+      "git_bytes": 73795,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "79e78e122c91794a56dff9cc7d1edea777e8d677874dd1705a62ba06f85d8736",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/servers.php",
+      "git_sha256": "d79a4f96d2b6e3bc975331b1bd9c361038bf2f2c51b2a220d03ac74986ec7f9c",
+      "git_bytes": 61728,
+      "observed_sha256": "820160b44ad225f0f6d47704262f60890290d394c1f2b06f128d71bcaa6eab6a",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "d79a4f96d2b6e3bc975331b1bd9c361038bf2f2c51b2a220d03ac74986ec7f9c",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/solutions.php",
+      "git_sha256": "1f0915e7bb0899e36fe7cf1f975d373e35699db2122a5ee770e3a784a3b56d2c",
+      "git_bytes": 276361,
+      "observed_sha256": "8a6034f013f30b619d9090a5275e65db0c0041c5754b977b350f281ff8737370",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "1f0915e7bb0899e36fe7cf1f975d373e35699db2122a5ee770e3a784a3b56d2c",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/toolhub.php",
+      "git_sha256": "c758674b1eb4d2d92aa14f50d249b3d3ad9b96f6c44e0eda3b1727cdf779d9c3",
+      "git_bytes": 26722,
+      "observed_sha256": "523385d69b47b028eb5589598f136e478565f7c29c49b552b2efab0c931810c8",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "c758674b1eb4d2d92aa14f50d249b3d3ad9b96f6c44e0eda3b1727cdf779d9c3",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/config/webtools.php",
+      "git_sha256": "7deb7f24fb005eef6eee088ec6751b1cdadf2cdc06fc151b365a3948b5c087af",
+      "git_bytes": 73805,
+      "observed_sha256": "41b1a2d1ec8ddca3e12b59d8835f2283fea57456fc9a33e453cc3cbb7924b472",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "7deb7f24fb005eef6eee088ec6751b1cdadf2cdc06fc151b365a3948b5c087af",
+      "matched_git_commit": "5b5a43bce7cd1d5a9499e94aa946fe7fd4801483",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/database/catalog/datacenter-equipment-20261124.json",
+      "git_sha256": "4924fc5199f351acb69aac16be275424533e8dcf586ce3e8fb525ebc801e2359",
+      "git_bytes": 840344,
+      "observed_sha256": "67ccc267053b5b14e8270db95507794dc729d672513952529e928adbc953dab1",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "4924fc5199f351acb69aac16be275424533e8dcf586ce3e8fb525ebc801e2359",
+      "matched_git_commit": "a96be24a1748e39e0b6433668336733ae82f3d45",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/database/catalog/hardware-growth-20261123.json",
+      "git_sha256": "653834dfdf1c8b99c0c016b5b658556fe8a2a5a585b38b3f264f10e60064b448",
+      "git_bytes": 53907,
+      "observed_sha256": "68b1b55882c00072c8c8849a79fdad265c041821eb48426c908f244e5fa86687",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "653834dfdf1c8b99c0c016b5b658556fe8a2a5a585b38b3f264f10e60064b448",
+      "matched_git_commit": "a605d977d5800a684823ec2783bd876a7420f535",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/database/catalog/hardware-guidance-20261014.json",
+      "git_sha256": "37113c1a5aa76066cda3179d0a137cfc5478af744ce34e56b1831d504ca558d7",
+      "git_bytes": 149606,
+      "observed_sha256": "70dfc105bba0644560e1f1e5d4c0a2197b438e660c1a3b7c2a966cedada4f266",
+      "review_status": "candidate_known_normalized_preimage",
+      "candidate_after_sha256": "37113c1a5aa76066cda3179d0a137cfc5478af744ce34e56b1831d504ca558d7",
+      "normalized_observed_sha256": "f1729ce1d4852ae564703b7654c6f61b6f66ca1e111ed2773653300537972db2",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/database/catalog/hardware-products-20261014.json",
+      "git_sha256": "1bb1277ee70b9280b8a0d3ca7e112ed36c8a994cc06f622197dd38547bd6eb51",
+      "git_bytes": 8567220,
+      "observed_sha256": "3f1f72085778866c5d2d43627a2daeaf63782c5472f23ce6b14327961f47988a",
+      "review_status": "blocked_existing_executor_blob_limit",
+      "observed_bytes": 3836534,
+      "maximum_bytes": 2097152,
+      "normalized_matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a"
+    },
+    {
+      "source_path": "website/lang/ar/activity.php",
+      "git_sha256": "f37bdc04fcdbf1b5a81ec43f89b980ac4679da6e8e26b072277b8c09d8f46843",
+      "git_bytes": 2569,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f37bdc04fcdbf1b5a81ec43f89b980ac4679da6e8e26b072277b8c09d8f46843",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/ai.php",
+      "git_sha256": "17c1574f2f933759b91b12e7784a5f0f2194941ada2205acc64ce78707be9e2e",
+      "git_bytes": 20188,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "17c1574f2f933759b91b12e7784a5f0f2194941ada2205acc64ce78707be9e2e",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/ai_experience.php",
+      "git_sha256": "6bcc5384cf97694719cd6cdb3d53704aa217d01122b2aaac303271842436e7b7",
+      "git_bytes": 11777,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "6bcc5384cf97694719cd6cdb3d53704aa217d01122b2aaac303271842436e7b7",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/ai_model.php",
+      "git_sha256": "f4c7af194ed714e279374608c1e708bad4016936bf19f6112040e1ecc03dff90",
+      "git_bytes": 31589,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f4c7af194ed714e279374608c1e708bad4016936bf19f6112040e1ecc03dff90",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/ai_studio.php",
+      "git_sha256": "d5319565c87cb550c8f9dc09067fd551da6078932a2b314e69cf50534bdd4dab",
+      "git_bytes": 692,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d5319565c87cb550c8f9dc09067fd551da6078932a2b314e69cf50534bdd4dab",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/atlas.php",
+      "git_sha256": "96903f7644db365396561b6c913800c21d266919631771f8f4528a43e2859791",
+      "git_bytes": 4059,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "96903f7644db365396561b6c913800c21d266919631771f8f4528a43e2859791",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/auth_notice.php",
+      "git_sha256": "3e36f7aa50c2de5c86c89848452f23ca1c4d20e00fe2b241d2eaad56e0200b77",
+      "git_bytes": 184,
+      "observed_sha256": "3e36f7aa50c2de5c86c89848452f23ca1c4d20e00fe2b241d2eaad56e0200b77",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/bale-evidence.php",
+      "git_sha256": "f8b42cd54269d7e108d6bf8f66f49eea8425a7f692a62805141faea6a4abc8b6",
+      "git_bytes": 1571,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f8b42cd54269d7e108d6bf8f66f49eea8425a7f692a62805141faea6a4abc8b6",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/bale-reporting.php",
+      "git_sha256": "4ec9592cdb0815cb454c6d659109a162ec20256df01d3a80dc9bd1d7a75e0af6",
+      "git_bytes": 5295,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4ec9592cdb0815cb454c6d659109a162ec20256df01d3a80dc9bd1d7a75e0af6",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ar/birthday.php",
+      "git_sha256": "c74467d9f50e121478f96fb366226108e4a2f782a7901a4b5737de16e6633169",
+      "git_bytes": 3821,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "c74467d9f50e121478f96fb366226108e4a2f782a7901a4b5737de16e6633169",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/chat.php",
+      "git_sha256": "b11170ba91764388d6d07136f119ad69159965929508d949f445ad751668d257",
+      "git_bytes": 1006,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b11170ba91764388d6d07136f119ad69159965929508d949f445ad751668d257",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/cloud-order.php",
+      "git_sha256": "27be552d91c674604e332f440c04e53e3c86b5b416f2bc93ea8cd095076bfafb",
+      "git_bytes": 1456,
+      "observed_sha256": "27be552d91c674604e332f440c04e53e3c86b5b416f2bc93ea8cd095076bfafb",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/cloud_store_guest.php",
+      "git_sha256": "b9c40ad66ce71114f7f3929fccf96614575b641130989ab7449de714b9fc6f77",
+      "git_bytes": 305,
+      "observed_sha256": "b9c40ad66ce71114f7f3929fccf96614575b641130989ab7449de714b9fc6f77",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/conversion.php",
+      "git_sha256": "7e90edd47a8f6ef52777b9a60ca0bfbb8e576f71786882a44727ab074367e81c",
+      "git_bytes": 2277,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "7e90edd47a8f6ef52777b9a60ca0bfbb8e576f71786882a44727ab074367e81c",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/country-seo.php",
+      "git_sha256": "b7cae9e68843e381bb1cfa27a6eb4a9e817423f08d67f482c25dbae7ef66ca4e",
+      "git_bytes": 27085,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b7cae9e68843e381bb1cfa27a6eb4a9e817423f08d67f482c25dbae7ef66ca4e",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/crypto-hosting.php",
+      "git_sha256": "411de67d1e15db64ee4bd1ab2097101a2ae889639f315edb42e51c04d7c24d37",
+      "git_bytes": 4241,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "411de67d1e15db64ee4bd1ab2097101a2ae889639f315edb42e51c04d7c24d37",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/customer-api.php",
+      "git_sha256": "0def9b42b6801184dc1eaebc43b109c7a6d9d18b40e09a77d5bfa92e0e809308",
+      "git_bytes": 10492,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "0def9b42b6801184dc1eaebc43b109c7a6d9d18b40e09a77d5bfa92e0e809308",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/daily-blog.php",
+      "git_sha256": "49bf3c8ada6baac9efd3cccab177f7a8a7f3a1013f4ba8bee222b5e675d2ed94",
+      "git_bytes": 904,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "49bf3c8ada6baac9efd3cccab177f7a8a7f3a1013f4ba8bee222b5e675d2ed94",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/dns.php",
+      "git_sha256": "e31f9ce79b361bef7b49528a6153cc6b957bb7c9ae013c73566118651e591841",
+      "git_bytes": 28618,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e31f9ce79b361bef7b49528a6153cc6b957bb7c9ae013c73566118651e591841",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ar/domain-discovery.php",
+      "git_sha256": "f86d9ce14d5aeea60254594ee2802cde00600b39a597355a0dc6f1228f37d430",
+      "git_bytes": 4814,
+      "observed_sha256": "f86d9ce14d5aeea60254594ee2802cde00600b39a597355a0dc6f1228f37d430",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/domain-management.php",
+      "git_sha256": "fbaf21748445e7bf3e3003d74353e3d5009488b7e26b65698eecfd859150e016",
+      "git_bytes": 1925,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "fbaf21748445e7bf3e3003d74353e3d5009488b7e26b65698eecfd859150e016",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/domain-pricing.php",
+      "git_sha256": "eb73de242b5fc691c3f6efcb0da8e212c9682522a821f88c7e3866183818dc42",
+      "git_bytes": 557,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "eb73de242b5fc691c3f6efcb0da8e212c9682522a821f88c7e3866183818dc42",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/domain-suppliers.php",
+      "git_sha256": "2be915e3b397bf37f4366befee4d1b409ad71f257d395e22c9822cdfa01f2f7b",
+      "git_bytes": 13924,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "2be915e3b397bf37f4366befee4d1b409ad71f257d395e22c9822cdfa01f2f7b",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/email-campaigns.php",
+      "git_sha256": "a21a5bbb443398942e8d6ec9c5311896e2464a31c32d12baf24643426d269c3a",
+      "git_bytes": 6903,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a21a5bbb443398942e8d6ec9c5311896e2464a31c32d12baf24643426d269c3a",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/email-evidence-review.php",
+      "git_sha256": "58877ab551d8a04e052b6c38ba21762a3360e0ff8c551e45c5bc0e9547d1839c",
+      "git_bytes": 15313,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "58877ab551d8a04e052b6c38ba21762a3360e0ff8c551e45c5bc0e9547d1839c",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/email-marketing.php",
+      "git_sha256": "45a7c4ea4e3362d4fda3ae2d63a402cbdd683f6a3d0e5bf310f3afe39a5564b2",
+      "git_bytes": 4895,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "45a7c4ea4e3362d4fda3ae2d63a402cbdd683f6a3d0e5bf310f3afe39a5564b2",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/equipment.php",
+      "git_sha256": "d0f136eb9a42644d1bab6670460df3fee01276b35b0beb1f3457f6b03d1e41c8",
+      "git_bytes": 5465,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d0f136eb9a42644d1bab6670460df3fee01276b35b0beb1f3457f6b03d1e41c8",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/finance.php",
+      "git_sha256": "37d51001bc6d5ddc3ed8cd52aef9db80f2c67b5bc8c94c868058d8f885b340f7",
+      "git_bytes": 33025,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "37d51001bc6d5ddc3ed8cd52aef9db80f2c67b5bc8c94c868058d8f885b340f7",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ar/google-discovery.php",
+      "git_sha256": "50ad5b89da8ca9a8d51ef3a1809a11db82e78b2d24dc559662889213f67eb2a3",
+      "git_bytes": 2278,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "50ad5b89da8ca9a8d51ef3a1809a11db82e78b2d24dc559662889213f67eb2a3",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/google.php",
+      "git_sha256": "abe50fb99630dc02e67b34bfc389538dad81315bdfb038817a6eddf61bceced0",
+      "git_bytes": 2127,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "abe50fb99630dc02e67b34bfc389538dad81315bdfb038817a6eddf61bceced0",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/gpu.php",
+      "git_sha256": "281160ef6ddb0a501b696f04ad175e05d0619957d19959883af96bec0b144b6b",
+      "git_bytes": 10244,
+      "observed_sha256": "64109ff3149a33fe66ae2198a2f3881f9b3f4519531843087b82a0b2aae1c98a",
+      "review_status": "exclude_independent_change_after_localization",
+      "matched_git_commit": "bc591a1c88a1c6763cc721d7121b0201b3aa1c7f",
+      "independent_changes": [
+        "adad1570"
+      ]
+    },
+    {
+      "source_path": "website/lang/ar/growth.php",
+      "git_sha256": "d348e19cffcab1d89e6e6a46beb488f23f7ee7b7a415ad4a62b8bf5d8952131f",
+      "git_bytes": 15216,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d348e19cffcab1d89e6e6a46beb488f23f7ee7b7a415ad4a62b8bf5d8952131f",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/history.php",
+      "git_sha256": "3fe7574a4669020c1892b9ffc105e88002934bdfa68065f52918a6df724e1389",
+      "git_bytes": 15673,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "3fe7574a4669020c1892b9ffc105e88002934bdfa68065f52918a6df724e1389",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/home_discovery.php",
+      "git_sha256": "e93e2d7a818f69ca6d11b0342e2de330b56c8e207932a7546c567e43c4979319",
+      "git_bytes": 5695,
+      "observed_sha256": "e93e2d7a818f69ca6d11b0342e2de330b56c8e207932a7546c567e43c4979319",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/home_slides.php",
+      "git_sha256": "685d8b6dcba8d0155f439b68dd2f1a5397f0ca064d0099f60c470aa8e6f5e9cf",
+      "git_bytes": 6521,
+      "observed_sha256": "685d8b6dcba8d0155f439b68dd2f1a5397f0ca064d0099f60c470aa8e6f5e9cf",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/hosting-connection.php",
+      "git_sha256": "bea38fb4ebabd664cbd5249a6a74971ee12fed88bb5d4074566977dba298b267",
+      "git_bytes": 2525,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "bea38fb4ebabd664cbd5249a6a74971ee12fed88bb5d4074566977dba298b267",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/hosting-domains.php",
+      "git_sha256": "6466039ab383f52079f986e8c6a19b8938260cff520cadc9abc0045614e41975",
+      "git_bytes": 1428,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "6466039ab383f52079f986e8c6a19b8938260cff520cadc9abc0045614e41975",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/hosting-seo.php",
+      "git_sha256": "b49e982eca38b3b01f7ecfc8d51ab88d719633352275003b00d7241fff99f44c",
+      "git_bytes": 3414,
+      "observed_sha256": "b49e982eca38b3b01f7ecfc8d51ab88d719633352275003b00d7241fff99f44c",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/hourly.php",
+      "git_sha256": "f11f3648f20890d1fc6966e4c4bcb1f446592e40300c80aed71c4d7bca06f9f9",
+      "git_bytes": 7349,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f11f3648f20890d1fc6966e4c4bcb1f446592e40300c80aed71c4d7bca06f9f9",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/identity.php",
+      "git_sha256": "2ad284db886b02bd0a21f312d4e2260fde6f9d5c8e612b5a9f518a64aff47258",
+      "git_bytes": 28686,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "2ad284db886b02bd0a21f312d4e2260fde6f9d5c8e612b5a9f518a64aff47258",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ar/identity_product.php",
+      "git_sha256": "74210b510fef30175af8ec91468fc7ef13a88bcefa027b8cebff7ec458d1e413",
+      "git_bytes": 10744,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "74210b510fef30175af8ec91468fc7ef13a88bcefa027b8cebff7ec458d1e413",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/invoices.php",
+      "git_sha256": "70e7956860866016d9f6d89b5aa4f2b83a8e7b027d129fb105ae987d63bf3b01",
+      "git_bytes": 380,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "70e7956860866016d9f6d89b5aa4f2b83a8e7b027d129fb105ae987d63bf3b01",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/madar.php",
+      "git_sha256": "ce13d01492274348edceae56687b619757e345f5900cb2e4d2f7034f332e7e54",
+      "git_bytes": 26093,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ce13d01492274348edceae56687b619757e345f5900cb2e4d2f7034f332e7e54",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/marketing.php",
+      "git_sha256": "f46e5b0141322d5b1977e558279baddf45d5251af887a1260157211e51b1a89b",
+      "git_bytes": 4854,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f46e5b0141322d5b1977e558279baddf45d5251af887a1260157211e51b1a89b",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/mcp_admin.php",
+      "git_sha256": "be0e7c1554e83aaddf7391103a2cfa51988720f0fd675a178b39485bcfc3755e",
+      "git_bytes": 5234,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "be0e7c1554e83aaddf7391103a2cfa51988720f0fd675a178b39485bcfc3755e",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/n8n.php",
+      "git_sha256": "8f232971154b548fc5bac3cd6cf7b091d1611eb61c3ab343f9d2b7c4f867b4e3",
+      "git_bytes": 6894,
+      "observed_sha256": "8f232971154b548fc5bac3cd6cf7b091d1611eb61c3ab343f9d2b7c4f867b4e3",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/pagination.php",
+      "git_sha256": "d7cd60b16aa7468ea6d7bcbd2c1f10eaf999fe6f3753f569ddbf3e0ddd430d96",
+      "git_bytes": 295,
+      "observed_sha256": "d7cd60b16aa7468ea6d7bcbd2c1f10eaf999fe6f3753f569ddbf3e0ddd430d96",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/panel.php",
+      "git_sha256": "ecfbbad4e4ec90efb7a574b8d8bbd42a82064f3965ab40f88906cc1d6312699a",
+      "git_bytes": 11483,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ecfbbad4e4ec90efb7a574b8d8bbd42a82064f3965ab40f88906cc1d6312699a",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/part_finder.php",
+      "git_sha256": "023c4a19f9505400f1dd9682ca90ce43fc660ceb3f4f6456612a5254a21be767",
+      "git_bytes": 2501,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "023c4a19f9505400f1dd9682ca90ce43fc660ceb3f4f6456612a5254a21be767",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/payment-security.php",
+      "git_sha256": "eeabbccb250a1f4bd981e26707e3d41e8d0dba848344fce15abf05e4d0d3e4cd",
+      "git_bytes": 138,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "eeabbccb250a1f4bd981e26707e3d41e8d0dba848344fce15abf05e4d0d3e4cd",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ar/refund.php",
+      "git_sha256": "faa76966b49ecaaf982bea1bbb879cc7ddcf29c84ba9b4b9ec00c128b083b0f6",
+      "git_bytes": 16444,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "faa76966b49ecaaf982bea1bbb879cc7ddcf29c84ba9b4b9ec00c128b083b0f6",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/renewal.php",
+      "git_sha256": "4bb20d58159e292f05e985931f6687cacbcacb83f05a5a1c586423eb12137b0f",
+      "git_bytes": 3472,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4bb20d58159e292f05e985931f6687cacbcacb83f05a5a1c586423eb12137b0f",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/search-growth.php",
+      "git_sha256": "512ee5b774e5e6dc4124a2a132397f34bda7bf5dbeb118d2f9e73347eb3cb5c5",
+      "git_bytes": 10938,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "512ee5b774e5e6dc4124a2a132397f34bda7bf5dbeb118d2f9e73347eb3cb5c5",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/server-menu.php",
+      "git_sha256": "878d86d0ebeb73ae4e5130190f0c9f84a14f6cb808400176050e81341e226761",
+      "git_bytes": 783,
+      "observed_sha256": "878d86d0ebeb73ae4e5130190f0c9f84a14f6cb808400176050e81341e226761",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/shop_seo.php",
+      "git_sha256": "76753c540b957f626ac108c388796386ce39436071e173d8c5f7202a5bf8a773",
+      "git_bytes": 9620,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "76753c540b957f626ac108c388796386ce39436071e173d8c5f7202a5bf8a773",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/storage.php",
+      "git_sha256": "2c6e791cd104d428df0c6182372abcf0396f9ea86b062402d42b75ff852f8c38",
+      "git_bytes": 3680,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "2c6e791cd104d428df0c6182372abcf0396f9ea86b062402d42b75ff852f8c38",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/studio.php",
+      "git_sha256": "9c14641a5973770cbe4b1663da1d3596887c1660b9ccad87198bfe74e599d06b",
+      "git_bytes": 639,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9c14641a5973770cbe4b1663da1d3596887c1660b9ccad87198bfe74e599d06b",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/studio_carousel.php",
+      "git_sha256": "50335278461c111771e762c4341d0a4606d284af4a60b30897e99b538b73595a",
+      "git_bytes": 2906,
+      "observed_sha256": "50335278461c111771e762c4341d0a4606d284af4a60b30897e99b538b73595a",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/studio_download.php",
+      "git_sha256": "25df63fa7f50c82123c97cfd1bf0cbce03e54a685828694a6b20015678cf1495",
+      "git_bytes": 4884,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "25df63fa7f50c82123c97cfd1bf0cbce03e54a685828694a6b20015678cf1495",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/studio_home.php",
+      "git_sha256": "98d207b20c33d48abd844ae48d46f8fa169ec105b173f4c33c98484f74658453",
+      "git_bytes": 3332,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "98d207b20c33d48abd844ae48d46f8fa169ec105b173f4c33c98484f74658453",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ar/studio_landing.php",
+      "git_sha256": "792c02109e151cee9558e798a8ca2129415d2ed19da5e194f10cfc048d4ba24b",
+      "git_bytes": 5952,
+      "observed_sha256": "792c02109e151cee9558e798a8ca2129415d2ed19da5e194f10cfc048d4ba24b",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/tool-next-step.php",
+      "git_sha256": "c92a08525d97385feff490600bb00e35181fbb2314a299692c2552e53232cae2",
+      "git_bytes": 1625,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "c92a08525d97385feff490600bb00e35181fbb2314a299692c2552e53232cae2",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ar/transactional-email.php",
+      "git_sha256": "ffc7de76b9150c15db8910806947d1848c11519db31c3e6ad0cc9541d77a9224",
+      "git_bytes": 14486,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ffc7de76b9150c15db8910806947d1848c11519db31c3e6ad0cc9541d77a9224",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ar/ui.php",
+      "git_sha256": "8c1febc1b409610d62eadf6fd9c277d3b9cbe6037103e1452138e3a079cf4ff8",
+      "git_bytes": 311756,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "8c1febc1b409610d62eadf6fd9c277d3b9cbe6037103e1452138e3a079cf4ff8",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ar/vps-catalog.php",
+      "git_sha256": "603b3fe0a19bc6282673c11801b6aaf85ac4082124bbee89fda8f779428ad5f2",
+      "git_bytes": 2051,
+      "observed_sha256": "603b3fe0a19bc6282673c11801b6aaf85ac4082124bbee89fda8f779428ad5f2",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ar/vps-guide.php",
+      "git_sha256": "94892047be644d5fdf868e5e749c1ddf047488138ec076bb6edbecf7077c060c",
+      "git_bytes": 2241,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "94892047be644d5fdf868e5e749c1ddf047488138ec076bb6edbecf7077c060c",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ar/workspace.php",
+      "git_sha256": "a37276c824cf1b2b20236ce68d9ee247c746cbddf9ae27645404036fb3021054",
+      "git_bytes": 1278,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a37276c824cf1b2b20236ce68d9ee247c746cbddf9ae27645404036fb3021054",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/az/activity.php",
+      "git_sha256": "83b23ed5df6899ec826a7e90bd79742b172acef169f23a45645965850ae63dde",
+      "git_bytes": 2407,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "83b23ed5df6899ec826a7e90bd79742b172acef169f23a45645965850ae63dde",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/ai.php",
+      "git_sha256": "f8fc9d5845e9351712b46c73dd4e93f329d9a85e2485a1a22755c84851933984",
+      "git_bytes": 17397,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f8fc9d5845e9351712b46c73dd4e93f329d9a85e2485a1a22755c84851933984",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/ai_experience.php",
+      "git_sha256": "a90b00bf8d1afbed3cea433d625d0ae71204daf62d360ab085aeb789199ef6c4",
+      "git_bytes": 9897,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a90b00bf8d1afbed3cea433d625d0ae71204daf62d360ab085aeb789199ef6c4",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/ai_model.php",
+      "git_sha256": "618157415813833ad91e462595d6145d63024e3ed5310721b9db16506227b344",
+      "git_bytes": 3257,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "618157415813833ad91e462595d6145d63024e3ed5310721b9db16506227b344",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/ai_studio.php",
+      "git_sha256": "b494eacf8860256592dad8edbccd6fc48f5da63d134aa7cbb6afa0fc0fbcc994",
+      "git_bytes": 595,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b494eacf8860256592dad8edbccd6fc48f5da63d134aa7cbb6afa0fc0fbcc994",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/atlas.php",
+      "git_sha256": "408763481d0f14a9a2f0ca81e3ae94ea53291d0f5f924e1b6552ff04f9d632b0",
+      "git_bytes": 3603,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "408763481d0f14a9a2f0ca81e3ae94ea53291d0f5f924e1b6552ff04f9d632b0",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/auth_notice.php",
+      "git_sha256": "fb6ba387a0fe9d7802f1aae1b6b2a74d50f282823058c6e5e153e8c4245e3cc7",
+      "git_bytes": 154,
+      "observed_sha256": "fb6ba387a0fe9d7802f1aae1b6b2a74d50f282823058c6e5e153e8c4245e3cc7",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/bale-evidence.php",
+      "git_sha256": "985b48793769afbb53b497cc01b3f5fe2c1610440c24a8fc4c3d664758a566a2",
+      "git_bytes": 1330,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "985b48793769afbb53b497cc01b3f5fe2c1610440c24a8fc4c3d664758a566a2",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/bale-reporting.php",
+      "git_sha256": "b1fb397560363fd0c366a300e53656a44d7fa9c26691a9481e39a2894e8c654c",
+      "git_bytes": 4477,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b1fb397560363fd0c366a300e53656a44d7fa9c26691a9481e39a2894e8c654c",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/az/birthday.php",
+      "git_sha256": "57844003d275ce5a847abade204da421984818e72529e49b8f27af010ef160f7",
+      "git_bytes": 3099,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "57844003d275ce5a847abade204da421984818e72529e49b8f27af010ef160f7",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/chat.php",
+      "git_sha256": "60abf9bbcdc1b0332a83ba6c068bb30e6df0f89f671b6029d8a313855c134d56",
+      "git_bytes": 842,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "60abf9bbcdc1b0332a83ba6c068bb30e6df0f89f671b6029d8a313855c134d56",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/cloud-order.php",
+      "git_sha256": "e5933d665c95770833f3d52667e44ec37abe395e420f854bd14e30f1fd8b7dce",
+      "git_bytes": 1280,
+      "observed_sha256": "e5933d665c95770833f3d52667e44ec37abe395e420f854bd14e30f1fd8b7dce",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/cloud_store_guest.php",
+      "git_sha256": "98be7c5a0e176e14020a436577a5e140bb22542c109174d9b18102bf3bebee97",
+      "git_bytes": 249,
+      "observed_sha256": "98be7c5a0e176e14020a436577a5e140bb22542c109174d9b18102bf3bebee97",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/conversion.php",
+      "git_sha256": "040b4207ca2a8b445e1f09c477ae81fac4b335c808dbafe9e66505c1c32e2d3b",
+      "git_bytes": 2047,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "040b4207ca2a8b445e1f09c477ae81fac4b335c808dbafe9e66505c1c32e2d3b",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/country-seo.php",
+      "git_sha256": "e8093cbb9c799bc99ad8e14e0d5b784d162bad9e72cb4277a73c2dbf708c2fb1",
+      "git_bytes": 22955,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e8093cbb9c799bc99ad8e14e0d5b784d162bad9e72cb4277a73c2dbf708c2fb1",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/crypto-hosting.php",
+      "git_sha256": "64ac20c85e2f48f47392e0c6d33395cbb712254781e7df9bc6be75f24ce8747b",
+      "git_bytes": 3804,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "64ac20c85e2f48f47392e0c6d33395cbb712254781e7df9bc6be75f24ce8747b",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/customer-api.php",
+      "git_sha256": "449a3bfffa68f2048331b311a6d3f3498dec102af73ef9502c2cc2dbae88e198",
+      "git_bytes": 8695,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "449a3bfffa68f2048331b311a6d3f3498dec102af73ef9502c2cc2dbae88e198",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/daily-blog.php",
+      "git_sha256": "89704b6f0132ef2ad05ce4f50c5661d8e9caae0f6f3878d6579593ac1e7526d7",
+      "git_bytes": 717,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "89704b6f0132ef2ad05ce4f50c5661d8e9caae0f6f3878d6579593ac1e7526d7",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/dns.php",
+      "git_sha256": "ae9cae49a039e5c26fe550352a137779d95b70f2196d081b70ecf4a3b5eb78ee",
+      "git_bytes": 24231,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ae9cae49a039e5c26fe550352a137779d95b70f2196d081b70ecf4a3b5eb78ee",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/az/domain-discovery.php",
+      "git_sha256": "fcb3a55cb453a75deea2a92d7ad1dea5ca1c2595da99b1484cfbc0c896e49f4c",
+      "git_bytes": 3951,
+      "observed_sha256": "fcb3a55cb453a75deea2a92d7ad1dea5ca1c2595da99b1484cfbc0c896e49f4c",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/domain-management.php",
+      "git_sha256": "cb86efd5b87096a1b3cf01621f57ecd636de415ac4fb38e188b68edef31778c5",
+      "git_bytes": 1579,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "cb86efd5b87096a1b3cf01621f57ecd636de415ac4fb38e188b68edef31778c5",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/domain-pricing.php",
+      "git_sha256": "b4f1994a0ebeda9e66cbd76eca2356c51358f699c713a3f9e4d838fddbaafedc",
+      "git_bytes": 512,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b4f1994a0ebeda9e66cbd76eca2356c51358f699c713a3f9e4d838fddbaafedc",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/domain-suppliers.php",
+      "git_sha256": "4752693571dcaf50434205ba57be28d3526ad7c2da9e99a4d515ca55a7c9c113",
+      "git_bytes": 11544,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4752693571dcaf50434205ba57be28d3526ad7c2da9e99a4d515ca55a7c9c113",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/email-campaigns.php",
+      "git_sha256": "aeba56fa541669752cd19cc928bb89509216ca5d65737eb06595a038254e88a9",
+      "git_bytes": 5485,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "aeba56fa541669752cd19cc928bb89509216ca5d65737eb06595a038254e88a9",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/email-evidence-review.php",
+      "git_sha256": "e619ff67340da32d57e3593f2345cc0e10584c0ca04e016d4212bc06065513b6",
+      "git_bytes": 12690,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e619ff67340da32d57e3593f2345cc0e10584c0ca04e016d4212bc06065513b6",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/email-marketing.php",
+      "git_sha256": "de038ba338c5c70dfb5024ad38e5f6858c238222df4e655058753f528bf46b05",
+      "git_bytes": 4059,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "de038ba338c5c70dfb5024ad38e5f6858c238222df4e655058753f528bf46b05",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/equipment.php",
+      "git_sha256": "981730b4bcf1c3862b7675421b977295e6c2ab85fa12cecac567b602db23dc47",
+      "git_bytes": 4411,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "981730b4bcf1c3862b7675421b977295e6c2ab85fa12cecac567b602db23dc47",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/finance.php",
+      "git_sha256": "e05a3277e14d500492d3e86396b3a54b74a7ba7aae55570d0e00ca821da3156e",
+      "git_bytes": 28168,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e05a3277e14d500492d3e86396b3a54b74a7ba7aae55570d0e00ca821da3156e",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/az/google-discovery.php",
+      "git_sha256": "db000f7a6dadeab9a92cbb0be02e64f37a16cc44a9990b97f8b8d2a8e6e2f18c",
+      "git_bytes": 2018,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "db000f7a6dadeab9a92cbb0be02e64f37a16cc44a9990b97f8b8d2a8e6e2f18c",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/google.php",
+      "git_sha256": "49e18c0082f4aa1a80623d5f4241695719fd59e3ea616bf6c017be9988fd355f",
+      "git_bytes": 1885,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "49e18c0082f4aa1a80623d5f4241695719fd59e3ea616bf6c017be9988fd355f",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/gpu.php",
+      "git_sha256": "fe1fc716ff69fd9a568d602b980ef1d754fab19132c7064ea0e58039ff4eef60",
+      "git_bytes": 8190,
+      "observed_sha256": "8e82a7b5b8cb25191c64bd314c0dcda23b650ae49172966b01d816a7e6c4c05a",
+      "review_status": "exclude_independent_change_after_localization",
+      "matched_git_commit": "bc591a1c88a1c6763cc721d7121b0201b3aa1c7f",
+      "independent_changes": [
+        "adad1570"
+      ]
+    },
+    {
+      "source_path": "website/lang/az/growth.php",
+      "git_sha256": "89bd8d4a4b7065d09ffb8a178036f366286739d96158aeaacbde631c8dba1bb4",
+      "git_bytes": 12966,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "89bd8d4a4b7065d09ffb8a178036f366286739d96158aeaacbde631c8dba1bb4",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/history.php",
+      "git_sha256": "bcf6b332cf1e2ef8fb4ee93766fed98b515fb1d137ed3b5a908b1c26383f94f1",
+      "git_bytes": 13973,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "bcf6b332cf1e2ef8fb4ee93766fed98b515fb1d137ed3b5a908b1c26383f94f1",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/home_discovery.php",
+      "git_sha256": "137a18a8c9bb453542fbac545c708a500ff27bc40b0f7953aaf60386a02980e3",
+      "git_bytes": 4518,
+      "observed_sha256": "137a18a8c9bb453542fbac545c708a500ff27bc40b0f7953aaf60386a02980e3",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/home_slides.php",
+      "git_sha256": "899ce44b2d1d1e36865fece9ef8ca33941536cd8163dc9a83abff80df91eaa33",
+      "git_bytes": 5509,
+      "observed_sha256": "899ce44b2d1d1e36865fece9ef8ca33941536cd8163dc9a83abff80df91eaa33",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/hosting-connection.php",
+      "git_sha256": "a002dc5d19213e4f73cd7d322453dbd06d17459a22706c5d50b939d129cbe0c8",
+      "git_bytes": 2152,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a002dc5d19213e4f73cd7d322453dbd06d17459a22706c5d50b939d129cbe0c8",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/hosting-domains.php",
+      "git_sha256": "193de6e10f420925d1ec7d9aa2281b00f87a488eaebc041ee79b31dbdd6b75f8",
+      "git_bytes": 1234,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "193de6e10f420925d1ec7d9aa2281b00f87a488eaebc041ee79b31dbdd6b75f8",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/hosting-seo.php",
+      "git_sha256": "6e3bfd63b22c05c8fc630eb39418a5047ed0ba5c3b4949b17da5d28aaf099a1a",
+      "git_bytes": 3085,
+      "observed_sha256": "6e3bfd63b22c05c8fc630eb39418a5047ed0ba5c3b4949b17da5d28aaf099a1a",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/hourly.php",
+      "git_sha256": "a5c8b27cc5a86b2430407de60ced6be1532d425757ef35d47455b6a748329d14",
+      "git_bytes": 6241,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a5c8b27cc5a86b2430407de60ced6be1532d425757ef35d47455b6a748329d14",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/identity.php",
+      "git_sha256": "78556a53185e69afd3803969914442a0921e227f5b9fc626678dd208769a50f6",
+      "git_bytes": 24374,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "78556a53185e69afd3803969914442a0921e227f5b9fc626678dd208769a50f6",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/az/identity_product.php",
+      "git_sha256": "962f512bcde3227b1fad483008c01a84bb126e2e754e7caf8b496defa6a46330",
+      "git_bytes": 9155,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "962f512bcde3227b1fad483008c01a84bb126e2e754e7caf8b496defa6a46330",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/invoices.php",
+      "git_sha256": "9f504c9c682c3271c68c9f917f3696cc8992065e8746c07164626a7b3f1210a4",
+      "git_bytes": 303,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9f504c9c682c3271c68c9f917f3696cc8992065e8746c07164626a7b3f1210a4",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/madar.php",
+      "git_sha256": "b0435f8f5575b6db30ca10805672d0ac4d330d43ed882c8fdaa404af74555f7e",
+      "git_bytes": 22218,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b0435f8f5575b6db30ca10805672d0ac4d330d43ed882c8fdaa404af74555f7e",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/marketing.php",
+      "git_sha256": "a267be7d9c0374f77887ac63828d07952fa870ce98d3a0aabd70fa9cc3cf2cbc",
+      "git_bytes": 4213,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a267be7d9c0374f77887ac63828d07952fa870ce98d3a0aabd70fa9cc3cf2cbc",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/mcp_admin.php",
+      "git_sha256": "ffa1120dadf89471bc6213a9c024a5c1a780840cc3e18f88942e53d3513783fb",
+      "git_bytes": 4556,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ffa1120dadf89471bc6213a9c024a5c1a780840cc3e18f88942e53d3513783fb",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/n8n.php",
+      "git_sha256": "10bb1b795dbecfcd0e077bc0540192a03829f30b59924e96e7c78e491f111575",
+      "git_bytes": 5817,
+      "observed_sha256": "10bb1b795dbecfcd0e077bc0540192a03829f30b59924e96e7c78e491f111575",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/pagination.php",
+      "git_sha256": "b17b579b4f5673ee28a016f2aea5d2e7be08ec4a93c9024bf67767fbd649a85e",
+      "git_bytes": 258,
+      "observed_sha256": "b17b579b4f5673ee28a016f2aea5d2e7be08ec4a93c9024bf67767fbd649a85e",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/panel.php",
+      "git_sha256": "11fb7f80d350ccf095000824827e24a1914918a26bfed64e33a28ff3a61372a5",
+      "git_bytes": 9971,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "11fb7f80d350ccf095000824827e24a1914918a26bfed64e33a28ff3a61372a5",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/part_finder.php",
+      "git_sha256": "0f6f08700ed6655da239585b47175c648d9d4c41133f42a03e7e9c7db10b768c",
+      "git_bytes": 2177,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "0f6f08700ed6655da239585b47175c648d9d4c41133f42a03e7e9c7db10b768c",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/payment-security.php",
+      "git_sha256": "3a2dc81aba566477a87fc27cd3868ea9ae675117fe9fd1d22fdba2e0a2fad847",
+      "git_bytes": 132,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "3a2dc81aba566477a87fc27cd3868ea9ae675117fe9fd1d22fdba2e0a2fad847",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/az/refund.php",
+      "git_sha256": "56d19de440fabd43dc51d62e61eedbe75c680fdeb2c9d5c3dcff3dc875e1f494",
+      "git_bytes": 14331,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "56d19de440fabd43dc51d62e61eedbe75c680fdeb2c9d5c3dcff3dc875e1f494",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/renewal.php",
+      "git_sha256": "5e339b03624f5741a599683011e9660a2e260e29da79419656dbdad13c2ebe65",
+      "git_bytes": 3056,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "5e339b03624f5741a599683011e9660a2e260e29da79419656dbdad13c2ebe65",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/search-growth.php",
+      "git_sha256": "8fbac6767f4b5f1648b33b080ca9bc2daf468960e8d1666c72f1ea9b3141a6d2",
+      "git_bytes": 326,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "8fbac6767f4b5f1648b33b080ca9bc2daf468960e8d1666c72f1ea9b3141a6d2",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/server-menu.php",
+      "git_sha256": "246bbfb3a9d0acee20ab16ef76ab3943cdcf8266733b834d0aba9f49f6183bfd",
+      "git_bytes": 641,
+      "observed_sha256": "246bbfb3a9d0acee20ab16ef76ab3943cdcf8266733b834d0aba9f49f6183bfd",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/shop_seo.php",
+      "git_sha256": "deffe6c497c7cb418dd2a4241a9bbde3d194ca80a8ee5993c756340e175446c6",
+      "git_bytes": 8144,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "deffe6c497c7cb418dd2a4241a9bbde3d194ca80a8ee5993c756340e175446c6",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/storage.php",
+      "git_sha256": "4652c56f1405e2478722bc4231181f958ae756d99f81e77769ad9eeec61fa094",
+      "git_bytes": 3034,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4652c56f1405e2478722bc4231181f958ae756d99f81e77769ad9eeec61fa094",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/studio.php",
+      "git_sha256": "18c7da1ad903eedc0ac3e026f76a2fe642af0fa3b5a0292ffe2a3b1de22e4bcc",
+      "git_bytes": 517,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "18c7da1ad903eedc0ac3e026f76a2fe642af0fa3b5a0292ffe2a3b1de22e4bcc",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/studio_carousel.php",
+      "git_sha256": "733ccc690e110392a5eb98d38cffe6a2be85b76a20dc9563649c9a32ff6d2fae",
+      "git_bytes": 2418,
+      "observed_sha256": "733ccc690e110392a5eb98d38cffe6a2be85b76a20dc9563649c9a32ff6d2fae",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/studio_download.php",
+      "git_sha256": "e070b8c98d936e1bfdbb229c1446d1e782914b0d29fa89fdc365dad923a13771",
+      "git_bytes": 4315,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e070b8c98d936e1bfdbb229c1446d1e782914b0d29fa89fdc365dad923a13771",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/studio_home.php",
+      "git_sha256": "bd4c0093f1beb7fa61a4c6c52aa0002f4f024b9a434f3c76bbfc64f0944c8d2b",
+      "git_bytes": 2881,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "bd4c0093f1beb7fa61a4c6c52aa0002f4f024b9a434f3c76bbfc64f0944c8d2b",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/az/studio_landing.php",
+      "git_sha256": "87f4baa5b3a7ebde3297ed280c46544b2caccad797b898bbfb44e16f10389dfe",
+      "git_bytes": 4943,
+      "observed_sha256": "87f4baa5b3a7ebde3297ed280c46544b2caccad797b898bbfb44e16f10389dfe",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/tool-next-step.php",
+      "git_sha256": "4a140b15237d23aadb69b5ba320d711401e9174f00c8ce008d37a316ed521590",
+      "git_bytes": 1463,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4a140b15237d23aadb69b5ba320d711401e9174f00c8ce008d37a316ed521590",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/az/transactional-email.php",
+      "git_sha256": "c47e970582560a0d4f8388783c22ce1d6554973479c316c901f66836aecb0272",
+      "git_bytes": 12085,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "c47e970582560a0d4f8388783c22ce1d6554973479c316c901f66836aecb0272",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/az/ui.php",
+      "git_sha256": "19d10e0757b90dbcd1339a905c9c452ed8b314069d58047f9e30f7be5f609dee",
+      "git_bytes": 242548,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "19d10e0757b90dbcd1339a905c9c452ed8b314069d58047f9e30f7be5f609dee",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/az/vps-catalog.php",
+      "git_sha256": "53c7e577d90e242b82cf6c9f28abcdc4c4673f1620bf33a539acc3f199f3f027",
+      "git_bytes": 1672,
+      "observed_sha256": "53c7e577d90e242b82cf6c9f28abcdc4c4673f1620bf33a539acc3f199f3f027",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/az/vps-guide.php",
+      "git_sha256": "b9af8e83c22e60523a10cc30c8ba167460a506fc3bd1a4de0db615d2778b1b14",
+      "git_bytes": 1958,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b9af8e83c22e60523a10cc30c8ba167460a506fc3bd1a4de0db615d2778b1b14",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/az/workspace.php",
+      "git_sha256": "8fe6bac0c338fc6c6f72b7c5a74538363904d2332a8d3b359c5fa904c901d73a",
+      "git_bytes": 1118,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "8fe6bac0c338fc6c6f72b7c5a74538363904d2332a8d3b359c5fa904c901d73a",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/en/domain-suppliers.php",
+      "git_sha256": "8d62c8107901d99c0881db92d7042910e74e2ed532376a5884ef499db970aa8e",
+      "git_bytes": 9609,
+      "observed_sha256": "dcb967553b50d7acea890ba6d5400ada2a14d6d07a2a6f89f2babab959811d23",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "8d62c8107901d99c0881db92d7042910e74e2ed532376a5884ef499db970aa8e",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/en/ui.php",
+      "git_sha256": "1a7dd870ef03b93a9345e065adb45d21eb9892ef83e5293a04c393137a1180e8",
+      "git_bytes": 234787,
+      "observed_sha256": "ab29a995933ef268c79258bec3b72427a977d7e5297dc06921bfc1f45043eefd",
+      "review_status": "candidate_reconciled_overlay",
+      "candidate_after_sha256": "060126f462f6a3f7ac85f537f8898c78ebbb7bc2585a47069f1a890a155f64b2",
+      "review_edits": [
+        {
+          "old": "    'wt_jwt_valid' => 'still valid', 'wt_jwt_expired' => 'expired', 'wt_jwt_noexp' => 'no expiry set',\n",
+          "after_text": "    'wt_jwt_valid' => 'not expired', 'wt_jwt_expired' => 'expired', 'wt_jwt_noexp' => 'no expiry set',\n    'wt_jwt_header' => 'Header', 'wt_jwt_payload' => 'Payload',\n",
+          "unique_count": 1
+        },
+        {
+          "old": "<?php\n\nreturn [\n",
+          "after_text": "<?php\n\nreturn [\n    'wt_ts_unix' => 'Unix timestamp',\n    'wt_cc_css_var' => 'CSS variable',\n    'wt_cc_aa_large' => 'AA (large text)',\n    'wt_password_entropy' => 'About :bits bits of entropy',\n",
+          "unique_count": 1
+        },
+        {
+          "old": "    'wt_cp_mode' => 'Mode',\n",
+          "after_text": "    'wt_cp_mode' => 'Mode',\n    'wt_cp_example_heading' => 'Use the generated CSS on your website',\n    'wt_cp_example_description' => 'Replace the example clip-path declaration below with the output above. Give the element dimensions and a background or image. This tool generates CSS; it does not export a cropped image file.',\n",
+          "unique_count": 1
+        }
+      ],
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/fa/dns.php",
+      "git_sha256": "721c09ed967329b0d10ccd8e52d6e14f4bf20ef940400d6cbd04bb772163ad4a",
+      "git_bytes": 32107,
+      "observed_sha256": "32efc2ca9db34d79d24e0e92eb1063dd35ba633028021f19dbe01de240f51de3",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "721c09ed967329b0d10ccd8e52d6e14f4bf20ef940400d6cbd04bb772163ad4a",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/fa/domain-suppliers.php",
+      "git_sha256": "964b06000e81ca59a0376041c54318c350f0600ec68fadf0c27e234cde52086f",
+      "git_bytes": 13092,
+      "observed_sha256": "62b304d5d3ea57abccbbb01fc62d1abb0c36c46599d3a7bf3458c77f20f387ef",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "964b06000e81ca59a0376041c54318c350f0600ec68fadf0c27e234cde52086f",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/fa/google.php",
+      "git_sha256": "c0a88f9f12891420ebde518aaf4e55319b2f7daf83b56485b914274844cd3e97",
+      "git_bytes": 2470,
+      "observed_sha256": "2c3f5a9d6c3ff31fdf86beff93ecb8ff99651c44fe4a884e018b629071e9d312",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "c0a88f9f12891420ebde518aaf4e55319b2f7daf83b56485b914274844cd3e97",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/fa/renewal.php",
+      "git_sha256": "eb3d077c3e6844f95abd48666714a0bd344797a3880a6eb85a19c45c8e82f49a",
+      "git_bytes": 3838,
+      "observed_sha256": "4dcbcb0b37496d8c653ca5a6ab0bf0cd89dee3055c804103bacf4b69e5ea8513",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "eb3d077c3e6844f95abd48666714a0bd344797a3880a6eb85a19c45c8e82f49a",
+      "matched_git_commit": "3f176c8f443382f1932f1035511f4adf423ee10b",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/fa/ui.php",
+      "git_sha256": "ab5c5ccf3c4aa6874f9d4d030beebeaaa7a4f17fdb6f64fa82033f642ec189ef",
+      "git_bytes": 326487,
+      "observed_sha256": "2c2491e9a24825647c6356cae79488379a9922dce6d32800b446aafbe7f87cbf",
+      "review_status": "candidate_reconciled_overlay",
+      "candidate_after_sha256": "abdd47e5c522da419bfab78ee9f27532e160ebb27183efc612b383d84c920c54",
+      "review_edits": [
+        {
+          "old": "    'wt_jwt_valid' => 'هنوز معتبر', 'wt_jwt_expired' => 'منقضی شده', 'wt_jwt_noexp' => 'تاریخ انقضا ندارد',\n",
+          "after_text": "    'wt_jwt_valid' => 'هنوز منقضی نشده', 'wt_jwt_expired' => 'منقضی شده', 'wt_jwt_noexp' => 'تاریخ انقضا ندارد',\n    'wt_jwt_header' => 'سرآیند', 'wt_jwt_payload' => 'محتوای توکن',\n",
+          "unique_count": 1
+        },
+        {
+          "old": "<?php\n\nreturn [\n",
+          "after_text": "<?php\n\nreturn [\n    'wt_ts_unix' => 'زمان‌مهر یونیکس',\n    'wt_cc_css_var' => 'متغیر CSS',\n    'wt_cc_aa_large' => 'AA (متن درشت)',\n    'wt_password_entropy' => 'حدود :bits بیت آنتروپی',\n",
+          "unique_count": 1
+        },
+        {
+          "old": "    'wt_cp_mode' => 'حالت',\n",
+          "after_text": "    'wt_cp_mode' => 'حالت',\n    'wt_cp_example_heading' => 'استفاده از کد در سایت',\n    'wt_cp_example_description' => 'خروجی بالا را در استایل عنصر جایگزین clip-path نمونه زیر کنید. عنصر باید ابعاد و پس‌زمینه یا تصویر داشته باشد؛ این ابزار فایل عکس بریده‌شده تولید نمی‌کند.',\n",
+          "unique_count": 1
+        }
+      ],
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/fr/activity.php",
+      "git_sha256": "18b01c65b5ab6aa324981cfd543e1e4453e611accc798c88cd7ceccf43eaf309",
+      "git_bytes": 2331,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "18b01c65b5ab6aa324981cfd543e1e4453e611accc798c88cd7ceccf43eaf309",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/ai.php",
+      "git_sha256": "d569a4b574591a7902dad48b34917b76c9cb45ccca264d5b12d55b59a72d7d5a",
+      "git_bytes": 17737,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d569a4b574591a7902dad48b34917b76c9cb45ccca264d5b12d55b59a72d7d5a",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/ai_experience.php",
+      "git_sha256": "893352801e0ac9d325bd3d9d008f8d4827c5751d3bd025399547dbde256a4cec",
+      "git_bytes": 10350,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "893352801e0ac9d325bd3d9d008f8d4827c5751d3bd025399547dbde256a4cec",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/ai_model.php",
+      "git_sha256": "fe2056c8a09af2f44bcb7195043caab111e74fd1ce8a874b1b5fd2d2f92ff1e6",
+      "git_bytes": 26910,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "fe2056c8a09af2f44bcb7195043caab111e74fd1ce8a874b1b5fd2d2f92ff1e6",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/ai_studio.php",
+      "git_sha256": "2d9ef8a776b96f5401c2c1e8db2ddb0bed50929695523a59e178d9d3eae2c883",
+      "git_bytes": 545,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "2d9ef8a776b96f5401c2c1e8db2ddb0bed50929695523a59e178d9d3eae2c883",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/atlas.php",
+      "git_sha256": "2f8ea34ac85c38ce13b7dd83a2eed01f327e8ce310e8e2ff049004912c990f50",
+      "git_bytes": 3640,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "2f8ea34ac85c38ce13b7dd83a2eed01f327e8ce310e8e2ff049004912c990f50",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/auth_notice.php",
+      "git_sha256": "43c6c39155624056241abf9ba9b126f0376140600ed37f3d1d800a838ce3aa3c",
+      "git_bytes": 160,
+      "observed_sha256": "43c6c39155624056241abf9ba9b126f0376140600ed37f3d1d800a838ce3aa3c",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/bale-evidence.php",
+      "git_sha256": "b74160f268adfa5494dc692fe084c4b72404f9f7fc4f9f31f808f8da985be974",
+      "git_bytes": 1322,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b74160f268adfa5494dc692fe084c4b72404f9f7fc4f9f31f808f8da985be974",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/bale-reporting.php",
+      "git_sha256": "3986a1f7588ccd17a596d7f50e131c9ba1ebb25a7b76adc2fc86afa0183c211e",
+      "git_bytes": 4703,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "3986a1f7588ccd17a596d7f50e131c9ba1ebb25a7b76adc2fc86afa0183c211e",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/fr/birthday.php",
+      "git_sha256": "8cc37a8d58b9268586a902bd3077c793c8a0da32cf1bd6b21b0dfb6682156dc6",
+      "git_bytes": 3085,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "8cc37a8d58b9268586a902bd3077c793c8a0da32cf1bd6b21b0dfb6682156dc6",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/chat.php",
+      "git_sha256": "3984462fe209dd12f24001be7c89eb1c5fdb1015fbae64a3433a17720d95d0df",
+      "git_bytes": 797,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "3984462fe209dd12f24001be7c89eb1c5fdb1015fbae64a3433a17720d95d0df",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/cloud-order.php",
+      "git_sha256": "296efd8d4b77bbbe25c54d9e88587656ec6e979d4f4b2ba4e7e6186c0132f40c",
+      "git_bytes": 1359,
+      "observed_sha256": "296efd8d4b77bbbe25c54d9e88587656ec6e979d4f4b2ba4e7e6186c0132f40c",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/cloud_store_guest.php",
+      "git_sha256": "c1f6ae485f4b60c0bb7a5a9261ca8e2f62931700d3060002ba7294abfdc2de58",
+      "git_bytes": 262,
+      "observed_sha256": "c1f6ae485f4b60c0bb7a5a9261ca8e2f62931700d3060002ba7294abfdc2de58",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/conversion.php",
+      "git_sha256": "91e49a35ec40cda892c2f7e2ac909497289cb64fae9ab68878ce613866d52de7",
+      "git_bytes": 2025,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "91e49a35ec40cda892c2f7e2ac909497289cb64fae9ab68878ce613866d52de7",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/country-seo.php",
+      "git_sha256": "6355f2dd9fc14d9214eeb7aa580549b5e5ae4909db0d821dd2b0e2a831b4b90e",
+      "git_bytes": 23128,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "6355f2dd9fc14d9214eeb7aa580549b5e5ae4909db0d821dd2b0e2a831b4b90e",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/crypto-hosting.php",
+      "git_sha256": "6d9abd489babbb4b18f4635da2c88c984149e9a33d34e67c49693791316d1df7",
+      "git_bytes": 3850,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "6d9abd489babbb4b18f4635da2c88c984149e9a33d34e67c49693791316d1df7",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/customer-api.php",
+      "git_sha256": "e80285a9d8320ce856d4882b86209e5b00a87df7e76838f266dfdc744132d4c3",
+      "git_bytes": 9094,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e80285a9d8320ce856d4882b86209e5b00a87df7e76838f266dfdc744132d4c3",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/daily-blog.php",
+      "git_sha256": "308533118d7eb1e97c17b032805db136881237ed85434c5dc52668e2a31e8818",
+      "git_bytes": 783,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "308533118d7eb1e97c17b032805db136881237ed85434c5dc52668e2a31e8818",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/dns.php",
+      "git_sha256": "a35677b50b8e07cb5fc9260bc896ffb1b9d28031aad4e3b773464e89bb68d7a8",
+      "git_bytes": 26222,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a35677b50b8e07cb5fc9260bc896ffb1b9d28031aad4e3b773464e89bb68d7a8",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/fr/domain-discovery.php",
+      "git_sha256": "74f464b8b04bdb321e180b17b841b2ee673f1a6a33ed126fb968cbb82c89a96e",
+      "git_bytes": 4062,
+      "observed_sha256": "74f464b8b04bdb321e180b17b841b2ee673f1a6a33ed126fb968cbb82c89a96e",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/domain-management.php",
+      "git_sha256": "e3a11dd54077062fa3762ac5e53f4cbb5f7fa06fb98208d5cd844978d5ad5ebe",
+      "git_bytes": 1652,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e3a11dd54077062fa3762ac5e53f4cbb5f7fa06fb98208d5cd844978d5ad5ebe",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/domain-pricing.php",
+      "git_sha256": "366926a05f5aa09b47707e0e294cc26839deeec7b80f935bd8e0dc13627b0f4e",
+      "git_bytes": 525,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "366926a05f5aa09b47707e0e294cc26839deeec7b80f935bd8e0dc13627b0f4e",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/domain-suppliers.php",
+      "git_sha256": "6658e28aced66f33c4777b46344def3be81bf8796852d87d89247a8b0d16b947",
+      "git_bytes": 11752,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "6658e28aced66f33c4777b46344def3be81bf8796852d87d89247a8b0d16b947",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/email-campaigns.php",
+      "git_sha256": "933a22610c0d09e3029ccfd6f826e915786bbc9b2b7b6455be3f8e1f25bc7da3",
+      "git_bytes": 5384,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "933a22610c0d09e3029ccfd6f826e915786bbc9b2b7b6455be3f8e1f25bc7da3",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/email-evidence-review.php",
+      "git_sha256": "75e3667476d8e9c68bce068abffe2b16a5b7734a198298186fad0d193d604a99",
+      "git_bytes": 13721,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "75e3667476d8e9c68bce068abffe2b16a5b7734a198298186fad0d193d604a99",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/email-marketing.php",
+      "git_sha256": "623de5a5b76c07d627e13e0108615a37653edf9cb33be2613c4ecac9330dbca1",
+      "git_bytes": 4165,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "623de5a5b76c07d627e13e0108615a37653edf9cb33be2613c4ecac9330dbca1",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/equipment.php",
+      "git_sha256": "9276d52fa6aaff102d7978961423887a318d9b2192cddaa5e2cb882dbef99c8d",
+      "git_bytes": 4455,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9276d52fa6aaff102d7978961423887a318d9b2192cddaa5e2cb882dbef99c8d",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/finance.php",
+      "git_sha256": "37be0ba95d8bc30185bc2522415ee27027636f8dc8859d2af6dba1709d0eb6bd",
+      "git_bytes": 27986,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "37be0ba95d8bc30185bc2522415ee27027636f8dc8859d2af6dba1709d0eb6bd",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/fr/google-discovery.php",
+      "git_sha256": "edfd8f82a055025c87f299351a0cf2e94c414a1bd0b762369e48b029f21206aa",
+      "git_bytes": 2059,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "edfd8f82a055025c87f299351a0cf2e94c414a1bd0b762369e48b029f21206aa",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/google.php",
+      "git_sha256": "020b508018ee6d3c1a92944204f1b326b7dce04af77e3aca995e1fc5a8e6a204",
+      "git_bytes": 1838,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "020b508018ee6d3c1a92944204f1b326b7dce04af77e3aca995e1fc5a8e6a204",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/gpu.php",
+      "git_sha256": "f537885026d7fb0682d43dc27d2b9195fc0ab4d497c66319de472e04905e53c9",
+      "git_bytes": 8944,
+      "observed_sha256": "8d85f0a52f4e1e29a0a585196092f80010cfb8400c0ddff980b26424b7e5d57f",
+      "review_status": "exclude_independent_change_after_localization",
+      "matched_git_commit": "bc591a1c88a1c6763cc721d7121b0201b3aa1c7f",
+      "independent_changes": [
+        "adad1570"
+      ]
+    },
+    {
+      "source_path": "website/lang/fr/growth.php",
+      "git_sha256": "c378acd7d5da6ebf0f3b8da24e99d9453a0a3fbe8a7c427efbf7956080c4e900",
+      "git_bytes": 13181,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "c378acd7d5da6ebf0f3b8da24e99d9453a0a3fbe8a7c427efbf7956080c4e900",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/history.php",
+      "git_sha256": "fdacb3b7700e9083ae3b6100fcb2018a5e21b1700c6311586286b272ce3ffcaa",
+      "git_bytes": 13835,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "fdacb3b7700e9083ae3b6100fcb2018a5e21b1700c6311586286b272ce3ffcaa",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/home_discovery.php",
+      "git_sha256": "8dbd030546500c0b73959e01042d4587cfc41176d53e405db865cc438a3ef995",
+      "git_bytes": 4489,
+      "observed_sha256": "8dbd030546500c0b73959e01042d4587cfc41176d53e405db865cc438a3ef995",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/home_slides.php",
+      "git_sha256": "56decc9f1e78ecf59bf6182e3407743efe77d5d77e78b9fc4fc17743d68ff5e8",
+      "git_bytes": 5345,
+      "observed_sha256": "56decc9f1e78ecf59bf6182e3407743efe77d5d77e78b9fc4fc17743d68ff5e8",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/hosting-connection.php",
+      "git_sha256": "d356d7290544d22764e2aff84cca03d5ccec5fafc79b4baf71fc4cfe21b814b5",
+      "git_bytes": 2288,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d356d7290544d22764e2aff84cca03d5ccec5fafc79b4baf71fc4cfe21b814b5",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/hosting-domains.php",
+      "git_sha256": "36d05a0c6089d8cc9dc84a810ed9aea0e62d3feb068a89ea0780059fc8370e84",
+      "git_bytes": 1281,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "36d05a0c6089d8cc9dc84a810ed9aea0e62d3feb068a89ea0780059fc8370e84",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/hosting-seo.php",
+      "git_sha256": "84226514488fab43ccc236ae1675e5aaee26af12e24ddf5b53c016cc101bf2b4",
+      "git_bytes": 3049,
+      "observed_sha256": "84226514488fab43ccc236ae1675e5aaee26af12e24ddf5b53c016cc101bf2b4",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/hourly.php",
+      "git_sha256": "5507834d14cd2fc8f2a351d7ae4541f0d7bb125d41339f3d72c56ce2dd8f8606",
+      "git_bytes": 6393,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "5507834d14cd2fc8f2a351d7ae4541f0d7bb125d41339f3d72c56ce2dd8f8606",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/identity.php",
+      "git_sha256": "0a926f821e3d62344f14cdf8a4c0ccff48b81c0cd2044f4257e6bf7d872d6f17",
+      "git_bytes": 25674,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "0a926f821e3d62344f14cdf8a4c0ccff48b81c0cd2044f4257e6bf7d872d6f17",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/fr/identity_product.php",
+      "git_sha256": "5061b11384bcee86fe928550f93edd085a1a1fd211ef1f729262208b0538e17c",
+      "git_bytes": 9387,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "5061b11384bcee86fe928550f93edd085a1a1fd211ef1f729262208b0538e17c",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/invoices.php",
+      "git_sha256": "d1cef3d789d62d8b2aa6bcdaf4d6f4b1f7bfed4418810b7d016584ce82ff9f76",
+      "git_bytes": 289,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d1cef3d789d62d8b2aa6bcdaf4d6f4b1f7bfed4418810b7d016584ce82ff9f76",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/madar.php",
+      "git_sha256": "5ab03d963a13e33bc0246260abff08dab2272ed09e2525335a53347d025903f6",
+      "git_bytes": 22780,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "5ab03d963a13e33bc0246260abff08dab2272ed09e2525335a53347d025903f6",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/marketing.php",
+      "git_sha256": "bdf2b5f9a604845a9ddb5023985f6af15cae1f0ec9bafc1364d632facc418eb5",
+      "git_bytes": 4305,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "bdf2b5f9a604845a9ddb5023985f6af15cae1f0ec9bafc1364d632facc418eb5",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/mcp_admin.php",
+      "git_sha256": "e6d0d06c3710c0d104213e46776d71329afb364262406c75b2d4ddc9fac69d39",
+      "git_bytes": 4448,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e6d0d06c3710c0d104213e46776d71329afb364262406c75b2d4ddc9fac69d39",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/n8n.php",
+      "git_sha256": "2bdc1240a7a3cab6e7d4ded1d49d73ab6ae60b31110246b4bc0836b251bf8ad6",
+      "git_bytes": 6035,
+      "observed_sha256": "2bdc1240a7a3cab6e7d4ded1d49d73ab6ae60b31110246b4bc0836b251bf8ad6",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/pagination.php",
+      "git_sha256": "da75ae912e0cc57452fedc3b6a58bfcde86e529317385bb56c0728dae38793bf",
+      "git_bytes": 227,
+      "observed_sha256": "da75ae912e0cc57452fedc3b6a58bfcde86e529317385bb56c0728dae38793bf",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/panel.php",
+      "git_sha256": "cd938022283281be93b6f694d4aa6cf0101fedf7d54ebf082dbd58818dfdfda2",
+      "git_bytes": 10545,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "cd938022283281be93b6f694d4aa6cf0101fedf7d54ebf082dbd58818dfdfda2",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/part_finder.php",
+      "git_sha256": "eeb839197ddf487f1e284e1956c5598c03d5bb720cd56bc4379856a2ffa8354c",
+      "git_bytes": 2170,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "eeb839197ddf487f1e284e1956c5598c03d5bb720cd56bc4379856a2ffa8354c",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/payment-security.php",
+      "git_sha256": "e609925c6f628b34734cf25ace791bcbd739432d507165e744c433126d7e6dff",
+      "git_bytes": 133,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e609925c6f628b34734cf25ace791bcbd739432d507165e744c433126d7e6dff",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/fr/refund.php",
+      "git_sha256": "cac136195f931d6954880665a96277cb09dfcf6e710fe27f7cceed08246e61f8",
+      "git_bytes": 14485,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "cac136195f931d6954880665a96277cb09dfcf6e710fe27f7cceed08246e61f8",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/renewal.php",
+      "git_sha256": "539a40261799efe36a4cd1167b193024a8a032534766bbe60e34512e74e0cfe1",
+      "git_bytes": 3084,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "539a40261799efe36a4cd1167b193024a8a032534766bbe60e34512e74e0cfe1",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/search-growth.php",
+      "git_sha256": "a3ee12c1dd879d48e80a1b61a6f959ea698435a3650acffc4b8100176b12e04d",
+      "git_bytes": 9421,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a3ee12c1dd879d48e80a1b61a6f959ea698435a3650acffc4b8100176b12e04d",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/server-menu.php",
+      "git_sha256": "cff4704453ccf7775da2af46dabcb2d71314a30eaaa10cd8bb46746e369d79d1",
+      "git_bytes": 640,
+      "observed_sha256": "cff4704453ccf7775da2af46dabcb2d71314a30eaaa10cd8bb46746e369d79d1",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/shop_seo.php",
+      "git_sha256": "1c689a3cc963e3f7a3784ed515b77abe5f901cf6dfd8aa4178992ba7c5325689",
+      "git_bytes": 8245,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "1c689a3cc963e3f7a3784ed515b77abe5f901cf6dfd8aa4178992ba7c5325689",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/storage.php",
+      "git_sha256": "f3b24f6ae8b9425ab09d53366007e31ecac75fe88a22d900bb5ec42a8a24f829",
+      "git_bytes": 3161,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "f3b24f6ae8b9425ab09d53366007e31ecac75fe88a22d900bb5ec42a8a24f829",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/studio.php",
+      "git_sha256": "fa2707bad20e8e9e575f55fc069e3e024820569cab79a00c27ba340f8d2853dc",
+      "git_bytes": 505,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "fa2707bad20e8e9e575f55fc069e3e024820569cab79a00c27ba340f8d2853dc",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/studio_carousel.php",
+      "git_sha256": "527f017f5dcc6c0058e07a8522825e5a4151d7d861e5607ce977c8beeca6173c",
+      "git_bytes": 2441,
+      "observed_sha256": "527f017f5dcc6c0058e07a8522825e5a4151d7d861e5607ce977c8beeca6173c",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/studio_download.php",
+      "git_sha256": "8cba92c1ba7681b6ad08c55c6c288fe71a59bcb67b2e59a7fe0f95e1f5b72484",
+      "git_bytes": 4378,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "8cba92c1ba7681b6ad08c55c6c288fe71a59bcb67b2e59a7fe0f95e1f5b72484",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/studio_home.php",
+      "git_sha256": "a6b2c51c5d493611b29d41b46cbdbdd25214110c10066fe8fdf3079f6c3c8543",
+      "git_bytes": 2841,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a6b2c51c5d493611b29d41b46cbdbdd25214110c10066fe8fdf3079f6c3c8543",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/fr/studio_landing.php",
+      "git_sha256": "ab67dd5a0441535afb4bce1b4e594e60233d11ffb91513c7dca3d3611d165fb1",
+      "git_bytes": 5080,
+      "observed_sha256": "ab67dd5a0441535afb4bce1b4e594e60233d11ffb91513c7dca3d3611d165fb1",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/tool-next-step.php",
+      "git_sha256": "a5059da63358459a3bb0ad1e3c2ae9d0ea3e92e48bce88998f7b23e6f8807581",
+      "git_bytes": 1521,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a5059da63358459a3bb0ad1e3c2ae9d0ea3e92e48bce88998f7b23e6f8807581",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/fr/transactional-email.php",
+      "git_sha256": "df4e36992e07b2ae02a1a0389ee7e3d75f0db8c82a58147099024c8169f31ef6",
+      "git_bytes": 12416,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "df4e36992e07b2ae02a1a0389ee7e3d75f0db8c82a58147099024c8169f31ef6",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/fr/ui.php",
+      "git_sha256": "836815b1f135ed81745a3a084343e3fc1dd740007b08a40ec9b7178d15f13231",
+      "git_bytes": 273932,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "836815b1f135ed81745a3a084343e3fc1dd740007b08a40ec9b7178d15f13231",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/fr/vps-catalog.php",
+      "git_sha256": "fcd0c09349c4825a23a8492e9d6002e68b5e6ad90f24771e3412aa0e7d636493",
+      "git_bytes": 1657,
+      "observed_sha256": "fcd0c09349c4825a23a8492e9d6002e68b5e6ad90f24771e3412aa0e7d636493",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/fr/vps-guide.php",
+      "git_sha256": "7f72006729bb6edbd902953045c4bb55a8391c3e810f52286597986ee99748b5",
+      "git_bytes": 1959,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "7f72006729bb6edbd902953045c4bb55a8391c3e810f52286597986ee99748b5",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/fr/workspace.php",
+      "git_sha256": "0dd21b5e3af7f4ee73829de855fff21ce4efadeccae0ac5b19aabe8ebb13654b",
+      "git_bytes": 1170,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "0dd21b5e3af7f4ee73829de855fff21ce4efadeccae0ac5b19aabe8ebb13654b",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ru/activity.php",
+      "git_sha256": "ece22ebcd1d3f33fad5a777ed0ea8d7f0cfac143cc35d4c0c0c802bc166052d8",
+      "git_bytes": 3350,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ece22ebcd1d3f33fad5a777ed0ea8d7f0cfac143cc35d4c0c0c802bc166052d8",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/ai.php",
+      "git_sha256": "bae837d4d3422530b87e377dcf018f788556f5e42ce3d270a1298f73ecd4c23f",
+      "git_bytes": 24627,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "bae837d4d3422530b87e377dcf018f788556f5e42ce3d270a1298f73ecd4c23f",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/ai_experience.php",
+      "git_sha256": "4bc9b8341c294a744c2abead82927ae97bcc8513bf78293fc2d0e3b06fe575ab",
+      "git_bytes": 14127,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4bc9b8341c294a744c2abead82927ae97bcc8513bf78293fc2d0e3b06fe575ab",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/ai_model.php",
+      "git_sha256": "ba0b3b6f84cfd91ff8cca6220df8eef23d710fc4fd2e2c392c1bbae3453501fb",
+      "git_bytes": 4603,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ba0b3b6f84cfd91ff8cca6220df8eef23d710fc4fd2e2c392c1bbae3453501fb",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/ai_studio.php",
+      "git_sha256": "05808c7e253ae7aa46360bfa9a61755d861dd774fd7c43bc68fa34a86ce1d785",
+      "git_bytes": 715,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "05808c7e253ae7aa46360bfa9a61755d861dd774fd7c43bc68fa34a86ce1d785",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/atlas.php",
+      "git_sha256": "3aa589bdb1aee01eb769873023154ffb7358f1d888ed7d1911b4bf9d93e23a0a",
+      "git_bytes": 4899,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "3aa589bdb1aee01eb769873023154ffb7358f1d888ed7d1911b4bf9d93e23a0a",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/auth_notice.php",
+      "git_sha256": "bc6468700a11c0841aec31993fb2185c8da586ec939ee92d5ee6c219c4e58302",
+      "git_bytes": 208,
+      "observed_sha256": "bc6468700a11c0841aec31993fb2185c8da586ec939ee92d5ee6c219c4e58302",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/bale-evidence.php",
+      "git_sha256": "cb81172ae6c2b34948cb87a6bf482f1b9d6a21091f9820ee2262cebf786c035a",
+      "git_bytes": 1687,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "cb81172ae6c2b34948cb87a6bf482f1b9d6a21091f9820ee2262cebf786c035a",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/bale-reporting.php",
+      "git_sha256": "4c3cf47685ace1e811910df5665e3d2df6b875447fa0b38131d98520a60560c6",
+      "git_bytes": 6272,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "4c3cf47685ace1e811910df5665e3d2df6b875447fa0b38131d98520a60560c6",
+      "review_group": "new-dictionaries-01"
+    },
+    {
+      "source_path": "website/lang/ru/birthday.php",
+      "git_sha256": "c1c2a3038fc84fb2039e7c0bedd26429a11f96ab514f64e09af1765f4fdada6b",
+      "git_bytes": 4425,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "c1c2a3038fc84fb2039e7c0bedd26429a11f96ab514f64e09af1765f4fdada6b",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/chat.php",
+      "git_sha256": "5df1920a27f4865f6055e4f5097f440021e2fccdfa12db09669cf30b4167b2fb",
+      "git_bytes": 1003,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "5df1920a27f4865f6055e4f5097f440021e2fccdfa12db09669cf30b4167b2fb",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/cloud-order.php",
+      "git_sha256": "a402846f96ecdecb447b0a0a40fad6aa2df415a5b69f404fe5c621c2e76eb139",
+      "git_bytes": 1834,
+      "observed_sha256": "a402846f96ecdecb447b0a0a40fad6aa2df415a5b69f404fe5c621c2e76eb139",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/cloud_store_guest.php",
+      "git_sha256": "1cee4f8db7b83898f3f5fad4832bd99d7608ef6cda629ff9fc274537a1e97d28",
+      "git_bytes": 335,
+      "observed_sha256": "1cee4f8db7b83898f3f5fad4832bd99d7608ef6cda629ff9fc274537a1e97d28",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/conversion.php",
+      "git_sha256": "df2bc364f009d754bc06acbdc41789f5886d99ec953f2aeca31f92423852a0ae",
+      "git_bytes": 2773,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "df2bc364f009d754bc06acbdc41789f5886d99ec953f2aeca31f92423852a0ae",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/country-seo.php",
+      "git_sha256": "7f0d877abca50e79601fd14742f582e0721dcad2ec62d17e96719e6dc1bdab40",
+      "git_bytes": 30748,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "7f0d877abca50e79601fd14742f582e0721dcad2ec62d17e96719e6dc1bdab40",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/crypto-hosting.php",
+      "git_sha256": "9d5748ffed1579e4581fefb5440ac3348c67efbe00d3697f87eedda8592f7a48",
+      "git_bytes": 5279,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9d5748ffed1579e4581fefb5440ac3348c67efbe00d3697f87eedda8592f7a48",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/customer-api.php",
+      "git_sha256": "daa5a47db83baf17f7ee2f174179973a7c1bde76ab2a11c6c820ffb53db20bcb",
+      "git_bytes": 12986,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "daa5a47db83baf17f7ee2f174179973a7c1bde76ab2a11c6c820ffb53db20bcb",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/daily-blog.php",
+      "git_sha256": "bdc2be33d10989b4b67fd9a7c66babc09f90ac05ccff027e7b84e05da2d0e152",
+      "git_bytes": 1131,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "bdc2be33d10989b4b67fd9a7c66babc09f90ac05ccff027e7b84e05da2d0e152",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/dns.php",
+      "git_sha256": "3ddcecc7d93934314735208153903a5777a54f3eaa4ee8affbd131dd3a15745a",
+      "git_bytes": 33408,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "3ddcecc7d93934314735208153903a5777a54f3eaa4ee8affbd131dd3a15745a",
+      "review_group": "new-dictionaries-02"
+    },
+    {
+      "source_path": "website/lang/ru/domain-discovery.php",
+      "git_sha256": "51fbe133e10aa07054bfaa8e427b8ae4004c52be2a7967103ab8c7193404b022",
+      "git_bytes": 5438,
+      "observed_sha256": "51fbe133e10aa07054bfaa8e427b8ae4004c52be2a7967103ab8c7193404b022",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/domain-management.php",
+      "git_sha256": "9c95c27ddd8748168b3b251a3a6eca7a947d828cceedd78b9f3e6bed0e6c486c",
+      "git_bytes": 2267,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9c95c27ddd8748168b3b251a3a6eca7a947d828cceedd78b9f3e6bed0e6c486c",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/domain-pricing.php",
+      "git_sha256": "97ef86028d20c115f32b4d8f2b0c63f18b1c00b493ec4d8737b9cca86ff23d1a",
+      "git_bytes": 682,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "97ef86028d20c115f32b4d8f2b0c63f18b1c00b493ec4d8737b9cca86ff23d1a",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/domain-suppliers.php",
+      "git_sha256": "913dc91fcc7c510cd176b26df59afa1987824b66d4f1ad3b4fd98bf329f8c514",
+      "git_bytes": 16608,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "913dc91fcc7c510cd176b26df59afa1987824b66d4f1ad3b4fd98bf329f8c514",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/email-campaigns.php",
+      "git_sha256": "d8a05e8cbb6c12db2a38e4c077541afebde115ba5f7e6e9f1d67b33c60c14f2f",
+      "git_bytes": 7581,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d8a05e8cbb6c12db2a38e4c077541afebde115ba5f7e6e9f1d67b33c60c14f2f",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/email-evidence-review.php",
+      "git_sha256": "2af7463e1896c8a985ab138de4eee55471db081af81f792a45c9db6aac014566",
+      "git_bytes": 19356,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "2af7463e1896c8a985ab138de4eee55471db081af81f792a45c9db6aac014566",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/email-marketing.php",
+      "git_sha256": "e82492e3a518bdd9d11dd0f5f9b8dfd64f2db9f415007af942c012a51ce6ac7c",
+      "git_bytes": 5773,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e82492e3a518bdd9d11dd0f5f9b8dfd64f2db9f415007af942c012a51ce6ac7c",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/equipment.php",
+      "git_sha256": "edcab09defc0034c8f71f2d28596c68f05f872a84a513850a0ab78b261d7462f",
+      "git_bytes": 6233,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "edcab09defc0034c8f71f2d28596c68f05f872a84a513850a0ab78b261d7462f",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/finance.php",
+      "git_sha256": "d32cca71d3f0f56c70ec7137422414dec4bbeea1533f108d25ca99eb5fb5824f",
+      "git_bytes": 41586,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "d32cca71d3f0f56c70ec7137422414dec4bbeea1533f108d25ca99eb5fb5824f",
+      "review_group": "new-dictionaries-03"
+    },
+    {
+      "source_path": "website/lang/ru/google-discovery.php",
+      "git_sha256": "445099cc61a66117ad570a304b6b5c24eabf51bcc6db996663a49123aeb79008",
+      "git_bytes": 2692,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "445099cc61a66117ad570a304b6b5c24eabf51bcc6db996663a49123aeb79008",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/google.php",
+      "git_sha256": "ba47d40ede09efb7d31e60d76e7ef451a032a34816e51cd3b61c4a7648c8549a",
+      "git_bytes": 2681,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ba47d40ede09efb7d31e60d76e7ef451a032a34816e51cd3b61c4a7648c8549a",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/gpu.php",
+      "git_sha256": "a11bab3cbdd1f9f1f36e0a83131b2b95f0d59cb496ae1c159af8b276254a867e",
+      "git_bytes": 12853,
+      "observed_sha256": "8108129492f9620c0d44bbff2961332eb0f9a1e37ac921bb1d653839582bbd3c",
+      "review_status": "exclude_independent_change_after_localization",
+      "matched_git_commit": "bc591a1c88a1c6763cc721d7121b0201b3aa1c7f",
+      "independent_changes": [
+        "adad1570"
+      ]
+    },
+    {
+      "source_path": "website/lang/ru/growth.php",
+      "git_sha256": "7d819ffc737d1276da959c894cca5032cc91aeef7ca4d75abafa4a8aa72fa0ac",
+      "git_bytes": 18224,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "7d819ffc737d1276da959c894cca5032cc91aeef7ca4d75abafa4a8aa72fa0ac",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/history.php",
+      "git_sha256": "5f7b2911b2fb5f2a56e6e65f5cd437e748eaff9fc017045cbe509034493d532b",
+      "git_bytes": 17644,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "5f7b2911b2fb5f2a56e6e65f5cd437e748eaff9fc017045cbe509034493d532b",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/home_discovery.php",
+      "git_sha256": "700db57e5e8cd67d51d6734a80f01fc16177ceb759d6e986e41e3410124c492b",
+      "git_bytes": 6171,
+      "observed_sha256": "700db57e5e8cd67d51d6734a80f01fc16177ceb759d6e986e41e3410124c492b",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/home_slides.php",
+      "git_sha256": "cc67d919b5ac49ae3bdf0f3f872cf3015b690d124be1b22b0fad9095bad592ac",
+      "git_bytes": 7205,
+      "observed_sha256": "cc67d919b5ac49ae3bdf0f3f872cf3015b690d124be1b22b0fad9095bad592ac",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/hosting-connection.php",
+      "git_sha256": "9dd8eaae2a31f14f99f343be381f0b53e4ac02770e9a14dae744964459df024f",
+      "git_bytes": 3071,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9dd8eaae2a31f14f99f343be381f0b53e4ac02770e9a14dae744964459df024f",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/hosting-domains.php",
+      "git_sha256": "56246a565a34b5305bb09e2ae83d54bf92644e1622599f7340f62cb6587c9c30",
+      "git_bytes": 1718,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "56246a565a34b5305bb09e2ae83d54bf92644e1622599f7340f62cb6587c9c30",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/hosting-seo.php",
+      "git_sha256": "9ce380b9ced3605b61bd63401c65200b2dcae4284faf8ea017508cfe46911862",
+      "git_bytes": 4106,
+      "observed_sha256": "9ce380b9ced3605b61bd63401c65200b2dcae4284faf8ea017508cfe46911862",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/hourly.php",
+      "git_sha256": "77761e3cf65a73b9c559c1c98165a26e6959a65e3ed63162cd6971b9331c7616",
+      "git_bytes": 8961,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "77761e3cf65a73b9c559c1c98165a26e6959a65e3ed63162cd6971b9331c7616",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/identity.php",
+      "git_sha256": "1575def717cac63c8e7158c7d6cbf32693e6b515f648f21a482fd067e2350ebc",
+      "git_bytes": 34411,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "1575def717cac63c8e7158c7d6cbf32693e6b515f648f21a482fd067e2350ebc",
+      "review_group": "new-dictionaries-04"
+    },
+    {
+      "source_path": "website/lang/ru/identity_product.php",
+      "git_sha256": "347e2d3697a7943e29cfad66e0b9594625a78e08c928b2405b9df60561a4e143",
+      "git_bytes": 12477,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "347e2d3697a7943e29cfad66e0b9594625a78e08c928b2405b9df60561a4e143",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/invoices.php",
+      "git_sha256": "661dc19901571b40ed6086ac4a24c2ede36e4372d42f24570544b9ec0123ae96",
+      "git_bytes": 379,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "661dc19901571b40ed6086ac4a24c2ede36e4372d42f24570544b9ec0123ae96",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/madar.php",
+      "git_sha256": "20a1d203f1bf4b011eccbd6e72eb90bb7a7a0c684c30eb35c1212d89c2e63584",
+      "git_bytes": 32996,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "20a1d203f1bf4b011eccbd6e72eb90bb7a7a0c684c30eb35c1212d89c2e63584",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/marketing.php",
+      "git_sha256": "aa2582d8063cf6f5fb8fab25015a3f38cde1c47db4d9184b465ad3cd2d44ace3",
+      "git_bytes": 5799,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "aa2582d8063cf6f5fb8fab25015a3f38cde1c47db4d9184b465ad3cd2d44ace3",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/mcp_admin.php",
+      "git_sha256": "74f3082fc1968e7647877d75ba582ca166fc40ba96f4ba29ab512a4ba0c6f7de",
+      "git_bytes": 6557,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "74f3082fc1968e7647877d75ba582ca166fc40ba96f4ba29ab512a4ba0c6f7de",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/n8n.php",
+      "git_sha256": "8df938b72b9b57443fb97a818c14456f80d7da1671b18e5ea4e15597049c6845",
+      "git_bytes": 8182,
+      "observed_sha256": "8df938b72b9b57443fb97a818c14456f80d7da1671b18e5ea4e15597049c6845",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/pagination.php",
+      "git_sha256": "d829fa5748830a03fd4965e24ac14ed6c2e32bb3a3ed5639dbf499d28fea558a",
+      "git_bytes": 301,
+      "observed_sha256": "d829fa5748830a03fd4965e24ac14ed6c2e32bb3a3ed5639dbf499d28fea558a",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/panel.php",
+      "git_sha256": "acdd6dd276c985644c1a6c0c77cfe8f437cdf4c37d90e396eff55b28b0cec30b",
+      "git_bytes": 13427,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "acdd6dd276c985644c1a6c0c77cfe8f437cdf4c37d90e396eff55b28b0cec30b",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/part_finder.php",
+      "git_sha256": "9e8744def83c155b47db62d995b7d19879df040f4208e43c87b4909a31d4653d",
+      "git_bytes": 3016,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "9e8744def83c155b47db62d995b7d19879df040f4208e43c87b4909a31d4653d",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/payment-security.php",
+      "git_sha256": "96665d54f214ff2ccb17d9032615596f341fb0259fc67e9d890eba502df89e9c",
+      "git_bytes": 159,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "96665d54f214ff2ccb17d9032615596f341fb0259fc67e9d890eba502df89e9c",
+      "review_group": "new-dictionaries-05"
+    },
+    {
+      "source_path": "website/lang/ru/refund.php",
+      "git_sha256": "253850306eac03f73d7cea2eaaed35577fc347fd19cb0c8a798907a6af9cc0f6",
+      "git_bytes": 19880,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "253850306eac03f73d7cea2eaaed35577fc347fd19cb0c8a798907a6af9cc0f6",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/renewal.php",
+      "git_sha256": "854e715949d9713d27799958c47b74245a0f674e8e5a5b27280b670cc175eeec",
+      "git_bytes": 4309,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "854e715949d9713d27799958c47b74245a0f674e8e5a5b27280b670cc175eeec",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/search-growth.php",
+      "git_sha256": "e76bed650e1efdfffbf94a2b028a19b3262c4419d3227d60b0c8142d997c9caa",
+      "git_bytes": 530,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "e76bed650e1efdfffbf94a2b028a19b3262c4419d3227d60b0c8142d997c9caa",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/server-menu.php",
+      "git_sha256": "3bb874e31033e891c243ea63ccbab46f73d4ab677d212644fc804d998b4220db",
+      "git_bytes": 872,
+      "observed_sha256": "3bb874e31033e891c243ea63ccbab46f73d4ab677d212644fc804d998b4220db",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/shop_seo.php",
+      "git_sha256": "ee044fede8b302b6929e3488f8d32eb19e11a0bd9bb244fa48601828d099e044",
+      "git_bytes": 11505,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "ee044fede8b302b6929e3488f8d32eb19e11a0bd9bb244fa48601828d099e044",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/storage.php",
+      "git_sha256": "0361d3c2199861267d846a5b96ab2ba0366cdf0a7549e3f5b43658b35b7149d5",
+      "git_bytes": 4403,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "0361d3c2199861267d846a5b96ab2ba0366cdf0a7549e3f5b43658b35b7149d5",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/studio.php",
+      "git_sha256": "58768cfbebf2e5f262903f29822a5b7fb10a3c0abcb637d14dac6a4287581ca3",
+      "git_bytes": 730,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "58768cfbebf2e5f262903f29822a5b7fb10a3c0abcb637d14dac6a4287581ca3",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/studio_carousel.php",
+      "git_sha256": "0d4bb7369cc0b4c9d06b005685343effae1644321ca717758f7ac7abd159723a",
+      "git_bytes": 3308,
+      "observed_sha256": "0d4bb7369cc0b4c9d06b005685343effae1644321ca717758f7ac7abd159723a",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/studio_download.php",
+      "git_sha256": "31882a60738ab3390abd83ea84733ee94be9f9321998f5491ca0b6c5b98b7654",
+      "git_bytes": 5764,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "31882a60738ab3390abd83ea84733ee94be9f9321998f5491ca0b6c5b98b7654",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/studio_home.php",
+      "git_sha256": "b2d3ec3d0a0549981691018bfd88ee9755732a18b5a8fec87c96a8684d2ce6e8",
+      "git_bytes": 3983,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "b2d3ec3d0a0549981691018bfd88ee9755732a18b5a8fec87c96a8684d2ce6e8",
+      "review_group": "new-dictionaries-06"
+    },
+    {
+      "source_path": "website/lang/ru/studio_landing.php",
+      "git_sha256": "c0d37f98cc6068178902c28195483ec9c1b5f85fff0086870a60e42c20e24196",
+      "git_bytes": 6853,
+      "observed_sha256": "c0d37f98cc6068178902c28195483ec9c1b5f85fff0086870a60e42c20e24196",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/tool-next-step.php",
+      "git_sha256": "de049af5aa33d933008cc517b030cd099422bba9b87b6a0c90a81191b8143261",
+      "git_bytes": 1977,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "de049af5aa33d933008cc517b030cd099422bba9b87b6a0c90a81191b8143261",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ru/transactional-email.php",
+      "git_sha256": "354aa81b6c97f77750009d79dc372be329751704ac9db63cd25ff7fc6cc17c00",
+      "git_bytes": 17188,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "354aa81b6c97f77750009d79dc372be329751704ac9db63cd25ff7fc6cc17c00",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ru/ui.php",
+      "git_sha256": "a1ccd5141df5bde07de77504c6b4ba98c40c19f7a07855e5c2733c783050d069",
+      "git_bytes": 331567,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "a1ccd5141df5bde07de77504c6b4ba98c40c19f7a07855e5c2733c783050d069",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ru/vps-catalog.php",
+      "git_sha256": "62bad83fe9e3fa4ab7bdd5b63f869bae34bdadeebdb3182c21ed21a6e9b37667",
+      "git_bytes": 2293,
+      "observed_sha256": "62bad83fe9e3fa4ab7bdd5b63f869bae34bdadeebdb3182c21ed21a6e9b37667",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/lang/ru/vps-guide.php",
+      "git_sha256": "581def07e95f799c3d71a8ce50e9acfc5e105ca3be459d572aa823a36c74e936",
+      "git_bytes": 2740,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "581def07e95f799c3d71a8ce50e9acfc5e105ca3be459d572aa823a36c74e936",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/ru/workspace.php",
+      "git_sha256": "be89e86db8953c6cb467ac258531ea79cb3ee27d90c0ca1a293b79e2b3c5d884",
+      "git_bytes": 1690,
+      "observed_sha256": null,
+      "review_status": "candidate_absent",
+      "candidate_after_sha256": "be89e86db8953c6cb467ac258531ea79cb3ee27d90c0ca1a293b79e2b3c5d884",
+      "review_group": "new-dictionaries-07"
+    },
+    {
+      "source_path": "website/lang/tr/dns.php",
+      "git_sha256": "578fc8a36114dae28773efc54f28f8970ad809c0f328296603cb0d4cbdd0f8cb",
+      "git_bytes": 25867,
+      "observed_sha256": "eb4ed4085ec4f2e774f21d77c0b0fba61a645b2d06dcaf0a2d8bf51fc2f732a8",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "578fc8a36114dae28773efc54f28f8970ad809c0f328296603cb0d4cbdd0f8cb",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/tr/domain-suppliers.php",
+      "git_sha256": "d2f6aceb753bc8a8acadf322d773950710c50b72e9b8963d2418baa8d289092d",
+      "git_bytes": 9966,
+      "observed_sha256": "5946e8670d3f6d061afee4a779594e42dc5e244023a557130f4db23e03dede59",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "d2f6aceb753bc8a8acadf322d773950710c50b72e9b8963d2418baa8d289092d",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/tr/renewal.php",
+      "git_sha256": "039819b8aee3a94e6924c6ed598d2ba24f6f0adb76d43773631d08bbbc5118f0",
+      "git_bytes": 2781,
+      "observed_sha256": "89c6fb3ef1df9064605a31daff83d84941883cca65ead45da0306234f7f66dcd",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "039819b8aee3a94e6924c6ed598d2ba24f6f0adb76d43773631d08bbbc5118f0",
+      "matched_git_commit": "3f176c8f443382f1932f1035511f4adf423ee10b",
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/lang/tr/ui.php",
+      "git_sha256": "64a730b22d5aed0769b17042e2d17baa29c60e5021b725efade81fc1f06b0d92",
+      "git_bytes": 244115,
+      "observed_sha256": "90700f33cbda222b9e1c6c56ba0aa7719aa063e5a51bbd26b43fc73d134be839",
+      "review_status": "candidate_reconciled_overlay",
+      "candidate_after_sha256": "bb0dba785d07cb776defe8ec060601399bc517a172fa9fea77d9c9db11da1ec4",
+      "review_edits": [
+        {
+          "old": "    'wt_jwt_valid' => 'hâlâ geçerli', 'wt_jwt_expired' => 'süresi dolmuş', 'wt_jwt_noexp' => 'son kullanma yok',\n",
+          "after_text": "    'wt_jwt_valid' => 'süresi henüz dolmadı', 'wt_jwt_expired' => 'süresi dolmuş', 'wt_jwt_noexp' => 'son kullanma yok',\n    'wt_jwt_header' => 'Başlık', 'wt_jwt_payload' => 'Yük',\n",
+          "unique_count": 1
+        },
+        {
+          "old": "<?php\n\nreturn [\n",
+          "after_text": "<?php\n\nreturn [\n    'wt_ts_unix' => 'Unix zaman damgası',\n    'wt_cc_css_var' => 'CSS değişkeni',\n    'wt_cc_aa_large' => 'AA (büyük metin)',\n    'wt_password_entropy' => 'Yaklaşık :bits bit entropi',\n",
+          "unique_count": 1
+        },
+        {
+          "old": "    'wt_cp_mode' => 'Mod',\n",
+          "after_text": "    'wt_cp_mode' => 'Mod',\n    'wt_cp_example_heading' => 'Üretilen CSS kodunu sitenizde kullanın',\n    'wt_cp_example_description' => 'Aşağıdaki örnek clip-path tanımını yukarıdaki çıktıyla değiştirin. Öğeye boyut ve arka plan veya görsel verin. Araç CSS üretir; kırpılmış görsel dosyası dışa aktarmaz.',\n",
+          "unique_count": 1
+        }
+      ],
+      "review_group": "base-dictionaries"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/comfyui-hourly-gpu-guide.json",
+      "git_sha256": "0f7a9c8e79a0b76dea3e3e628e83ce4f5bec81dcdce475d3392ce7ccbe37b4c4",
+      "git_bytes": 25698,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "0f7a9c8e79a0b76dea3e3e628e83ce4f5bec81dcdce475d3392ce7ccbe37b4c4",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/cpanel-vs-directadmin.json",
+      "git_sha256": "7f1829059866ba653ca94723faeb4327bcf67f603787688c7e3eda21b6222062",
+      "git_bytes": 24517,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "7f1829059866ba653ca94723faeb4327bcf67f603787688c7e3eda21b6222062",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/git-basics-for-deployment.json",
+      "git_sha256": "01ad71576513d51ae37973669b09d7d96435c65e7272ee7c4c158d587e36e373",
+      "git_bytes": 47111,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "01ad71576513d51ae37973669b09d7d96435c65e7272ee7c4c158d587e36e373",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/jupyter-hourly-gpu-guide.json",
+      "git_sha256": "9ad7369895e0ffc74ca30d78c67f9669a725e7465ef0cd3a291605f02e00a7a9",
+      "git_bytes": 27146,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "9ad7369895e0ffc74ca30d78c67f9669a725e7465ef0cd3a291605f02e00a7a9",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/n8n-backup-migration-guide.json",
+      "git_sha256": "f5e1edf6b8ae619afef894832039d0701bfe7baa5997cd5b52055fa9840c9475",
+      "git_bytes": 32088,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "f5e1edf6b8ae619afef894832039d0701bfe7baa5997cd5b52055fa9840c9475",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/object-storage-vs-block-storage.json",
+      "git_sha256": "4762815199a68fdfc6f7d30cdb7c5e44b0790427b73d555e92ec21fc1581e293",
+      "git_bytes": 57233,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "4762815199a68fdfc6f7d30cdb7c5e44b0790427b73d555e92ec21fc1581e293",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/php-version-upgrade-guide.json",
+      "git_sha256": "ef17a219faf9dc3ff74528c4b80e6094d9def08445110bcf65e8df67993d9ed2",
+      "git_bytes": 55728,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "ef17a219faf9dc3ff74528c4b80e6094d9def08445110bcf65e8df67993d9ed2",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/growth-locales/python-hosting-django-flask-deployment.json",
+      "git_sha256": "4379d2407853cac8479da86a831abd46d1272333e874b804e314a54c38987b81",
+      "git_bytes": 29658,
+      "observed_sha256": null,
+      "review_status": "candidate_parent_provisioning_required",
+      "candidate_after_sha256": "4379d2407853cac8479da86a831abd46d1272333e874b804e314a54c38987b81",
+      "required_parent": "servernet_app/resources/content/growth-locales",
+      "review_group": "public-growth-copy"
+    },
+    {
+      "source_path": "website/resources/content/webtools-seo.php",
+      "git_sha256": "2319792e204bd4f64a173fe40ca00d9fa8ea7d90cc2d896ce86c6a7a8783b3e4",
+      "git_bytes": 808033,
+      "observed_sha256": "c4312452b70b4184fea098b8ae0a4afea2b13afc25598863ff315cf33f3cb5cf",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "2319792e204bd4f64a173fe40ca00d9fa8ea7d90cc2d896ce86c6a7a8783b3e4",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "localized-data-and-helper"
+    },
+    {
+      "source_path": "website/resources/views/email-marketing/campaign-unsubscribe.blade.php",
+      "git_sha256": "4b4a66c9ef4bb2e701961702133b7b2b2a91817ee466524c17add20c81dd2516",
+      "git_bytes": 1176,
+      "observed_sha256": "cb6fcb2f02fc758bdbed8057731aaabc1fa209e56ed9c18a911ff07bf225bc8f",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "4b4a66c9ef4bb2e701961702133b7b2b2a91817ee466524c17add20c81dd2516",
+      "matched_git_commit": "c7be3e375928676aa730e403489843712ff4d8b9",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/email-marketing/unsubscribe.blade.php",
+      "git_sha256": "93fdc6e6224b45a800b5151b931571f8b702db0cd3295a2bcaf5cabfd3e6ea09",
+      "git_bytes": 1354,
+      "observed_sha256": "931104d82b02fad95f77f2ec0d1a1f04c2c6749fd880b4f642497bf00e12a508",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "93fdc6e6224b45a800b5151b931571f8b702db0cd3295a2bcaf5cabfd3e6ea09",
+      "matched_git_commit": "e59cebcec623a31b903c38ad05d455209e6f0cd2",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/emails/layout.blade.php",
+      "git_sha256": "670b87d07ba77c4bfdf4f90302cd36a130124ff7ee7c6713afbc324deaa9e404",
+      "git_bytes": 3808,
+      "observed_sha256": "a21cc9ab0b253d2487a209246b3b2c709659a1fbee3868a29be1c716bbe3acdd",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "670b87d07ba77c4bfdf4f90302cd36a130124ff7ee7c6713afbc324deaa9e404",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/emails/otp.blade.php",
+      "git_sha256": "328e99c6288f3ce436d594c3d1e5ca382c42b5e2b7c3474e32eefb15b331fcd8",
+      "git_bytes": 1877,
+      "observed_sha256": "491affb930a140385808557e6e35053b447e33d6a81063f2638c2448b697adc9",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "328e99c6288f3ce436d594c3d1e5ca382c42b5e2b7c3474e32eefb15b331fcd8",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/layouts/site.blade.php",
+      "git_sha256": "781a98f9d018598dda1c62235c3ea945cec37947a67d7a43f1969d419aa514c4",
+      "git_bytes": 16409,
+      "observed_sha256": "e4b8d66f9d95cdeca826836df6a6dcf998faedd5ea78faa84382aa8140f57030",
+      "review_status": "candidate_reconciled_overlay",
+      "candidate_after_sha256": "dcc02dd1dbc729ab15f05d87e8a1d7c965fde6eb16a29ddf7f438d6c830bcddc",
+      "review_edits": [
+        {
+          "old": "    $documentDirection = $isPublicMarket ? $marketLanguage['dir'] : ($isFa ? 'rtl' : 'ltr');\r\n",
+          "after_text": "    $documentDirection = locale_direction($documentLocale);\r\n",
+          "unique_count": 1
+        }
+      ],
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/pages/lookup.blade.php",
+      "git_sha256": "74e1919ef28954b116746b9e8bad1bed4e074dda522dd8f059908af907f61c24",
+      "git_bytes": 11412,
+      "observed_sha256": "ef79b44c2f9fea69fcb1b469156579021a917cd0001d30131d7ee3dd45a28237",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "74e1919ef28954b116746b9e8bad1bed4e074dda522dd8f059908af907f61c24",
+      "matched_git_commit": "5b5a43bce7cd1d5a9499e94aa946fe7fd4801483",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/pages/parts-compare.blade.php",
+      "git_sha256": "9606cf5b8b53ffbdafaef71a39ec87976c36675e5f957e1ece8adf724c91a01c",
+      "git_bytes": 5595,
+      "observed_sha256": "0243747df2bb249635efe22c569152958285587840c9b52fd7d95fb97978c9f8",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "9606cf5b8b53ffbdafaef71a39ec87976c36675e5f957e1ece8adf724c91a01c",
+      "matched_git_commit": "a96be24a1748e39e0b6433668336733ae82f3d45",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/pages/toolhub.blade.php",
+      "git_sha256": "85bb48a8fd72a4def343f5ed99921b63befeea4ea80c4c47237f8355bd53ffcc",
+      "git_bytes": 7275,
+      "observed_sha256": "4b5e76e6ebb41bca0901735adb18741ec6db3141cd672c7816462dd2c9c6a8f8",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "85bb48a8fd72a4def343f5ed99921b63befeea4ea80c4c47237f8355bd53ffcc",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/partials/chat.blade.php",
+      "git_sha256": "67dce55fa82011a5e72bcd1f9052eee84f2f77ff9e56d51c98d232cf58410606",
+      "git_bytes": 3649,
+      "observed_sha256": "39f9637f70e5b5d10cd2981a3bb956f25e3d5cee34c5eb3c0dc8c8816605a3be",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "67dce55fa82011a5e72bcd1f9052eee84f2f77ff9e56d51c98d232cf58410606",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/partials/header.blade.php",
+      "git_sha256": "a3108ddf4ae85a25bee6cf1dc71f8e5b799300589750a9f1006e304c2bdfd1eb",
+      "git_bytes": 31261,
+      "observed_sha256": "bf01502c67a6dd326febdaeeb02bdaec15435e99d3f541bd1e50ae9e2d60b20f",
+      "review_status": "localization_overlay_installed_target_has_other_history",
+      "installed_localization_sha256": "bf01502c67a6dd326febdaeeb02bdaec15435e99d3f541bd1e50ae9e2d60b20f"
+    },
+    {
+      "source_path": "website/resources/views/partials/public-market-header.blade.php",
+      "git_sha256": "4b7e50b6eea644846cdf035904c809a8184952623415f4af52f10c1f51d1a702",
+      "git_bytes": 1670,
+      "observed_sha256": "4b7e50b6eea644846cdf035904c809a8184952623415f4af52f10c1f51d1a702",
+      "review_status": "already_matches_target"
+    },
+    {
+      "source_path": "website/resources/views/webtools/byte-converter.blade.php",
+      "git_sha256": "0703046764595caa8bb9fe2f5377ba27a078380a3a4ba10c5043bab560cf96cd",
+      "git_bytes": 1728,
+      "observed_sha256": "7a1c4d7825870a87ed6dcf6c7efc5b0827a57fde5ce2ecb311da30482363bcea",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "0703046764595caa8bb9fe2f5377ba27a078380a3a4ba10c5043bab560cf96cd",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/webtools/clip-path-generator.blade.php",
+      "git_sha256": "86fccdcfd8ed65bd54d94037cac7f99c4e1836afcdfcfe6a0fcc549a657a2a2b",
+      "git_bytes": 17237,
+      "observed_sha256": "b815512c40afce27dda67ae29c2a96ec3c99d6d6611bbf1ad4cdc26c9dad895e",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "86fccdcfd8ed65bd54d94037cac7f99c4e1836afcdfcfe6a0fcc549a657a2a2b",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/webtools/color-converter.blade.php",
+      "git_sha256": "67089eba0c0c1f6a92b04b58af06482a00307e4c34a5ad7e7ff9b2f07ce07740",
+      "git_bytes": 4052,
+      "observed_sha256": "8bc42db0f057e27500a8f8965f55eab369d5a496ff16a01f0004de2d476acc65",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "67089eba0c0c1f6a92b04b58af06482a00307e4c34a5ad7e7ff9b2f07ce07740",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/webtools/jwt-decoder.blade.php",
+      "git_sha256": "3cacd324de3e6ed6c94853e9b31b1a956c7d8b0d739d3c7978bb4c7a3c8983f5",
+      "git_bytes": 3474,
+      "observed_sha256": "7f7d50a2c8d5379c921cdb3d1c027a685fcb283ab1ccd1c18c68ede5feb46d86",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "3cacd324de3e6ed6c94853e9b31b1a956c7d8b0d739d3c7978bb4c7a3c8983f5",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/webtools/password-generator.blade.php",
+      "git_sha256": "eb27c184a83769978c966e21897e10634f8ae3f70c028c9da45014886636b140",
+      "git_bytes": 2739,
+      "observed_sha256": "71d3afaefd0c46143031f222666435733fc60ef173813c19f802a037cc1614b0",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "eb27c184a83769978c966e21897e10634f8ae3f70c028c9da45014886636b140",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    },
+    {
+      "source_path": "website/resources/views/webtools/timestamp-converter.blade.php",
+      "git_sha256": "d0b8f60dbe10b1cffb9c34561f7ff7302acf4d675399e52a37895f8553a1a785",
+      "git_bytes": 3552,
+      "observed_sha256": "a391b29d727e20ad00e8695ea6556e424100515e6651b25d03d69d1cfd2b143e",
+      "review_status": "candidate_known_preimage",
+      "candidate_after_sha256": "d0b8f60dbe10b1cffb9c34561f7ff7302acf4d675399e52a37895f8553a1a785",
+      "matched_git_commit": "c3991baaddec4ba2811c98a2e371703a1624c44a",
+      "review_group": "shared-consumers"
+    }
+  ]
+}
