@@ -27,6 +27,10 @@ from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_follo
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
+from localization_shared_home_scope import (
+    RELEASES as SHARED_HOME_RELEASES, DATA_FIRST as SHARED_HOME_DATA_FIRST,
+    expected_rows as shared_home_rows,
+)
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
 from dedicated_gpu_compact_scope import GPU_COMPACT_RELEASE, expected_rows as gpu_compact_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
@@ -199,6 +203,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_dictionary_completion_transaction_scope')
     if release == PUBLIC_FOLLOWUP_RELEASE and rows != public_followup_rows():
         raise ReleaseError('invalid_public_followup_transaction_scope')
+    if release in SHARED_HOME_RELEASES and rows != shared_home_rows(release):
+        raise ReleaseError('invalid_shared_home_transaction_scope')
     if release == SEO_MAIL_RELEASE and rows != seo_mail_rows():
         raise ReleaseError('invalid_seo_mail_transaction_scope')
     seo_exact = release == SEO_DISCOVERY_RELEASE
@@ -243,9 +249,14 @@ def validate_transaction_scope(rows, *, release=None):
         # A single editorial destination is admitted only by the complete,
         # immutable three-row converter release. No general content prefix.
         is_jalali_exception = jalali_exact and destination == 'servernet_app/resources/content/webtools-seo.php'
+        # Both copies of this one reviewed stylesheet are pinned by the
+        # complete five-row data release. No general app/public exception.
+        is_shared_home_exception = (release == SHARED_HOME_DATA_FIRST
+                                    and destination == 'servernet_app/public/assets/css/home-localization.css')
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
         is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
-        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception or is_browser_push_exception)
+        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception
+                 or is_browser_push_exception or is_shared_home_exception)
                 or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))

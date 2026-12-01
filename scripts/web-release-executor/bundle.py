@@ -59,6 +59,11 @@ from localization_public_followup_scope import (
     PUBLIC_FOLLOWUP_RELEASE, OVERLAY_COUNTS as PUBLIC_FOLLOWUP_OVERLAY_COUNTS,
     expected_profile as public_followup_profile, expected_rows as public_followup_rows,
 )
+from localization_shared_home_scope import (
+    RELEASES as SHARED_HOME_RELEASES, PROFILE_NAMES as SHARED_HOME_PROFILE_NAMES,
+    OVERLAY_COUNTS as SHARED_HOME_OVERLAY_COUNTS,
+    expected_profile as shared_home_profile, expected_rows as shared_home_rows,
+)
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
@@ -70,6 +75,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    **SHARED_HOME_PROFILE_NAMES,
     ARAZ_ADMIN_RELEASE: 'araz-admin-entry-profile.json',
     PUBLIC_FOLLOWUP_RELEASE: 'localization-customer-public-followup-profile.json',
     **DICTIONARY_PROFILE_NAMES,
@@ -197,7 +203,7 @@ REGULAR_SOURCE_RELEASES = frozenset((ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *L
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
                                      JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES,
-                                     PUBLIC_FOLLOWUP_RELEASE))
+                                     PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -240,6 +246,8 @@ def profile(release=RELEASE):
         validate_araz_admin_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
         validate_public_followup_profile(enrolled)
+    if release in SHARED_HOME_RELEASES:
+        validate_shared_home_profile(enrolled)
     if release in DICTIONARY_RELEASES:
         validate_dictionary_profile(enrolled)
     if release == SEO_MAIL_RELEASE:
@@ -406,6 +414,12 @@ def validate_public_followup_profile(enrolled):
             'unexpected_public_followup_profile')
 
 
+def validate_shared_home_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled.get('release') in SHARED_HOME_RELEASES
+            and enrolled == shared_home_profile(enrolled['release']),
+            'unexpected_shared_home_profile')
+
+
 def validate_gpu_preview_followup_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == gpu_preview_followup_profile(),
             'unexpected_gpu_preview_followup_profile')
@@ -429,6 +443,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release in SHARED_HOME_RELEASES:
+        validate_shared_home_profile(enrolled)
+        require(rows == shared_home_rows(release), 'unexpected_shared_home_scope')
+        return
     if release == ARAZ_ADMIN_RELEASE:
         validate_araz_admin_profile(enrolled)
         require(rows == araz_admin_rows(), 'unexpected_araz_admin_scope')
@@ -522,6 +540,8 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] in SHARED_HOME_RELEASES:
+        validate_shared_home_profile(enrolled)
     if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
         validate_public_followup_profile(enrolled)
     if enrolled['release'] in DICTIONARY_RELEASES:
@@ -562,6 +582,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
             and manifest['deployment_authorized'] is False, 'manifest_identity_mismatch')
     rows = manifest['files']
     validate_scope(rows, enrolled)
+    if enrolled['release'] in SHARED_HOME_RELEASES:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_shared_home_overlays')
     if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_public_followup_overlays')
@@ -617,6 +640,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
+            if enrolled['release'] in SHARED_HOME_RELEASES:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == SHARED_HOME_OVERLAY_COUNTS[enrolled['release']][row['source']],
+                        'invalid_shared_home_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_shared_home_edit')
             if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list)

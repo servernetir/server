@@ -27,6 +27,8 @@ from bundle import validate_dictionary_profile
 from bundle import ARAZ_ADMIN_RELEASE, validate_araz_admin_profile
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE
 from bundle import validate_public_followup_profile
+from localization_shared_home_scope import RELEASES as SHARED_HOME_RELEASES
+from bundle import validate_shared_home_profile
 
 
 def git(repo, *args):
@@ -62,6 +64,8 @@ def put(path, value):
 
 def assemble(repo, output, enrolled):
     release = enrolled['release']
+    if release in SHARED_HOME_RELEASES:
+        validate_shared_home_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
         validate_public_followup_profile(enrolled)
     if release in DICTIONARY_RELEASES:
