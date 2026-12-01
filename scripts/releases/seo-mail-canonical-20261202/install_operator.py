@@ -52,7 +52,7 @@ def main():
     require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
     stage.mkdir(mode=0o700)
     for name, expected in after.items():
-        require(re.fullmatch('[a-z0-9_-]+\.(?:py|json|php)', name), 'invalid_operator_name')
+        require(re.fullmatch(r'[a-z0-9_-]+\.(?:py|json|php)', name), 'invalid_operator_name')
         url = f'https://raw.githubusercontent.com/servernetir/server/{args.commit}/scripts/web-release-executor/{name}'
         with urllib.request.urlopen(url, timeout=30) as response:
             data = response.read(2*1024*1024+1)
