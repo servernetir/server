@@ -21,6 +21,7 @@ on:
       - 'website/resources/views/admin/cloud.blade.php'
       - 'website/routes/console.php'
       - 'website/tests/Feature/RobotDedicatedGpuTest.php'
+      - 'website/tests/js/dedicated-gpu-disclosure.browser.cjs'
       - '.github/workflows/robot-dedicated-gpu.yml'
   pull_request:
     branches: [develop]
@@ -36,6 +37,7 @@ on:
       - 'website/resources/views/admin/cloud.blade.php'
       - 'website/lang/*/dedicated_gpu.php'
       - 'website/tests/Feature/RobotDedicatedGpuTest.php'
+      - 'website/tests/js/dedicated-gpu-disclosure.browser.cjs'
       - '.github/workflows/robot-dedicated-gpu.yml'
 permissions:
   contents: read
@@ -78,5 +80,15 @@ jobs:
           php artisan view:cache
       - name: Fake Robot and existing billing/checkout paths only
         working-directory: website
+        env:
+          GPU_DEDICATED_BROWSER_FIXTURES: ${{ runner.temp }}/servernet-dedicated-gpu-fixtures
         run: |
           vendor/bin/phpunit tests/Feature/RobotDedicatedGpuTest.php tests/Feature/GpuImageCatalogueBatchTest.php tests/Feature/CloudHetznerRobotTest.php tests/Feature/ServiceRenewalCoverageTest.php tests/Feature/CloudPlanTableTest.php tests/Feature/GpuPageTest.php tests/Feature/InfrastructureSettingsUiTest.php tests/Feature/AdminSettingsFormNestingTest.php
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify collapsed, expanded and fragment states in real Chromium
+        env:
+          GPU_DEDICATED_BROWSER_FIXTURES: ${{ runner.temp }}/servernet-dedicated-gpu-fixtures
+          TEST_CHROME: /usr/bin/google-chrome
+        run: node --test website/tests/js/dedicated-gpu-disclosure.browser.cjs

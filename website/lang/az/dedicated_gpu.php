@@ -2,7 +2,15 @@
 
 return [
     'title' => 'Ayrılmış GPU serverləri',
-    'nav' => 'Güclü ayrılmış GPU',
+    'nav' => 'Tam GPU serverləri',
+    'upgrade_question' => 'Saatlıq GPU istifadəsindən daha artığına ehtiyacınız var?',
+    'upgrade_teaser' => 'GPU ilə yanaşı əməliyyat sisteminə tam nəzarət, ayrıca prosessor, RAM və NVMe yaddaşı təklif edən fiziki serverləri müqayisə edin.',
+    'show_servers' => 'Müqayisə edin, modellərə baxın',
+    'hide_servers' => 'Modelləri gizlət',
+    'hourly_option' => 'Saatlıq GPU · tələb üzrə hesablama gücü',
+    'hourly_option_desc' => 'GPU, CPU və RAM ayrılmış hazır konteyner mühiti. Aktiv işləmə müddətinə görə ödəniş; sınaqlar və müvəqqəti işlər üçün. Hostun dəyişməsi və fasilələr mümkündür.',
+    'physical_option' => 'Ayrılmış GPU · bütöv fiziki server',
+    'physical_option_desc' => 'GPU, prosessor, RAM, NVMe və əməliyyat sisteminə root girişi olan fiziki avadanlıq. Uzunmüddətli işlər və bir neçə xidmət üçün; aylıq icarə və birdəfəlik quraşdırma haqqı.',
     'kicker' => 'Peşəkar fiziki infrastruktur',
     'description' => 'Model təlimi, inferensiya və ağır iş yükləri üçün Blackwell nəsil qrafik kartları, root girişi və tam ayrılmış resursları olan fiziki server. Saatlıq GPU xidmətindən ayrı, aylıq icarə və paylaşılmayan avadanlıq.',
     'physical' => 'Ayrılmış fiziki server',

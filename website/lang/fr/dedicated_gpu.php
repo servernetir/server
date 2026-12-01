@@ -2,7 +2,15 @@
 
 return [
     'title' => 'Serveurs GPU dédiés',
-    'nav' => 'Puissance GPU dédiée',
+    'nav' => 'Serveurs GPU complets',
+    'upgrade_question' => 'Besoin de plus que des heures de GPU ?',
+    'upgrade_teaser' => 'Comparez les serveurs physiques avec contrôle complet du système, CPU, RAM et stockage NVMe dédiés en plus du GPU.',
+    'show_servers' => 'Comparer et voir les modèles',
+    'hide_servers' => 'Masquer les modèles',
+    'hourly_option' => 'GPU à l’heure · calcul à la demande',
+    'hourly_option_desc' => 'Un conteneur prêt à l’emploi avec GPU, CPU et RAM alloués. Paiement selon le temps d’exécution actif, idéal pour les essais et les tâches temporaires. Des interruptions ou changements d’hôte sont possibles.',
+    'physical_option' => 'GPU dédié · un serveur entier',
+    'physical_option_desc' => 'Un serveur physique avec GPU, processeur, RAM, NVMe et accès root au système. Pour des charges durables et plusieurs services ; location mensuelle et frais de mise en service uniques.',
     'kicker' => 'Infrastructure physique professionnelle',
     'description' => 'Un serveur physique complet avec cartes de génération Blackwell, accès root et ressources dédiées pour entraîner des modèles, réaliser des inférences et traiter des charges importantes. Location mensuelle sans partage matériel, distincte des GPU horaires.',
     'physical' => 'Serveur physique dédié',

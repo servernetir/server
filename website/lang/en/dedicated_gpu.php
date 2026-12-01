@@ -2,7 +2,15 @@
 
 return [
     'title' => 'Dedicated GPU servers',
-    'nav' => 'Dedicated GPU power',
+    'nav' => 'Full GPU servers',
+    'upgrade_question' => 'Need more than hourly GPU time?',
+    'upgrade_teaser' => 'Compare physical servers with full operating-system control, dedicated CPU, RAM and NVMe storage alongside your GPU.',
+    'show_servers' => 'Compare & view models',
+    'hide_servers' => 'Hide models',
+    'hourly_option' => 'Hourly GPU · compute on demand',
+    'hourly_option_desc' => 'A ready-to-use container with allocated GPU, CPU and RAM. Pay for active runtime, ideal for experiments and temporary workloads. Host changes or interruptions are possible.',
+    'physical_option' => 'Dedicated GPU · an entire server',
+    'physical_option_desc' => 'Physical hardware with GPU, CPU, RAM, NVMe and root access to the operating system. For sustained workloads and multiple services; monthly rental and a one-time setup fee.',
     'kicker' => 'Professional bare metal',
     'description' => 'An entire physical server with Blackwell-generation graphics cards, root access and dedicated resources for model training, inference and demanding workloads. Separate from hourly GPUs, with monthly rental and no shared hardware.',
     'physical' => 'Dedicated physical server',

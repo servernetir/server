@@ -2,7 +2,15 @@
 
 return [
     'title' => 'Dedike GPU sunucuları',
-    'nav' => 'Güçlü dedike GPU',
+    'nav' => 'Tam GPU sunucuları',
+    'upgrade_question' => 'Saatlik GPU kullanımından fazlasına mı ihtiyacınız var?',
+    'upgrade_teaser' => 'GPU ile birlikte işletim sisteminin tam kontrolünü, size ayrılmış işlemciyi, RAM ve NVMe depolamayı sunan fiziksel sunucuları karşılaştırın.',
+    'show_servers' => 'Karşılaştırın, modelleri görün',
+    'hide_servers' => 'Modelleri gizle',
+    'hourly_option' => 'Saatlik GPU · ihtiyaç anında işlem gücü',
+    'hourly_option_desc' => 'GPU, CPU ve RAM ayrılmış hazır bir konteyner ortamı. Aktif çalışma süresine göre ödeme; denemeler ve kısa süreli işler için ideal. Ana makine değişebilir veya kesinti yaşanabilir.',
+    'physical_option' => 'Dedike GPU · başlı başına bir sunucu',
+    'physical_option_desc' => 'GPU, işlemci, RAM, NVMe ve işletim sisteminde root erişimi olan fiziksel donanım. Uzun süreli işler ve birden fazla servis için; aylık kira ve tek seferlik kurulum ücreti.',
     'kicker' => 'Profesyonel fiziksel altyapı',
     'description' => 'Model eğitimi, çıkarım ve ağır iş yükleri için Blackwell nesli grafik kartları, root erişimi ve tamamen size ayrılmış kaynaklar. Saatlik GPU hizmetinden ayrı, aylık kiralanan paylaşımsız fiziksel sunucu.',
     'physical' => 'Dedike fiziksel sunucu',
