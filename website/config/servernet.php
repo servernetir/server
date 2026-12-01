@@ -202,10 +202,10 @@ return [
     ],
 
     'plans' => [
-        ['pid' => 11, 'eur' => 4.90,  'irt' => 490000,  'cpu' => '1 vCPU', 'ram' => '2 GB RAM',  'ssd' => '25 GB NVMe',  'tb' => '1 TB', 'en' => 'Starter',  'fa' => 'اقتصادی', 'tr' => 'Başlangıç'],
-        ['pid' => 12, 'eur' => 9.90,  'irt' => 990000,  'cpu' => '2 vCPU', 'ram' => '4 GB RAM',  'ssd' => '60 GB NVMe',  'tb' => '3 TB', 'en' => 'Business', 'fa' => 'تجاری', 'tr' => 'İşletme', 'popular' => true],
-        ['pid' => 13, 'eur' => 18.90, 'irt' => 1890000, 'cpu' => '4 vCPU', 'ram' => '8 GB RAM',  'ssd' => '120 GB NVMe', 'tb' => '5 TB', 'en' => 'Pro',      'fa' => 'حرفه‌ای', 'tr' => 'Pro'],
-        ['pid' => 14, 'eur' => 34.90, 'irt' => 3490000, 'cpu' => '8 vCPU', 'ram' => '16 GB RAM', 'ssd' => '240 GB NVMe', 'tb' => '8 TB', 'en' => 'Elite',    'fa' => 'سازمانی', 'tr' => 'Elite'],
+        ['pid' => 11, 'eur' => 4.90,  'irt' => 490000,  'cpu' => '1 vCPU', 'ram' => '2 GB RAM',  'ssd' => '25 GB NVMe',  'tb' => '1 TB', 'en' => 'Starter',  'fa' => 'اقتصادی', 'tr' => 'Başlangıç', 'ru' => 'Стартовый', 'az' => 'Başlanğıc', 'fr' => 'Débutant', 'ar' => 'البداية'],
+        ['pid' => 12, 'eur' => 9.90,  'irt' => 990000,  'cpu' => '2 vCPU', 'ram' => '4 GB RAM',  'ssd' => '60 GB NVMe',  'tb' => '3 TB', 'en' => 'Business', 'fa' => 'تجاری', 'tr' => 'İşletme', 'ru' => 'Бизнес', 'az' => 'Biznes', 'fr' => 'Entreprise', 'ar' => 'الأعمال', 'popular' => true],
+        ['pid' => 13, 'eur' => 18.90, 'irt' => 1890000, 'cpu' => '4 vCPU', 'ram' => '8 GB RAM',  'ssd' => '120 GB NVMe', 'tb' => '5 TB', 'en' => 'Pro',      'fa' => 'حرفه‌ای', 'tr' => 'Pro', 'ru' => 'Профессиональный', 'az' => 'Peşəkar', 'fr' => 'Pro', 'ar' => 'احترافي'],
+        ['pid' => 14, 'eur' => 34.90, 'irt' => 3490000, 'cpu' => '8 vCPU', 'ram' => '16 GB RAM', 'ssd' => '240 GB NVMe', 'tb' => '8 TB', 'en' => 'Elite',    'fa' => 'سازمانی', 'tr' => 'Elite', 'ru' => 'Элитный', 'az' => 'Elit', 'fr' => 'Élite', 'ar' => 'النخبة'],
     ],
 
     'enterprise' => [
@@ -404,27 +404,27 @@ return [
             'icon' => 'globe',
             'fa' => ['t' => 'هاست', 'd' => 'میزبانی وب پرسرعت NVMe'],
             'en' => ['t' => 'Hosting', 'd' => 'Blazing-fast NVMe web hosting'],
-            'tr' => ['t' => 'Hosting', 'd' => 'Yüksek hızlı NVMe web hosting'],
+            'tr' => ['t' => 'Hosting', 'd' => 'Yüksek hızlı NVMe web hosting'], 'ru' => ['t' => 'Хостинг', 'd' => 'Быстрый веб-хостинг на NVMe'], 'az' => ['t' => 'Hostinq', 'd' => 'Yüksək sürətli NVMe veb-hostinq'], 'fr' => ['t' => 'Hébergement', 'd' => 'Hébergement web NVMe très rapide'], 'ar' => ['t' => 'الاستضافة', 'd' => 'استضافة ويب فائقة السرعة بتقنية NVMe'],
             'groups' => [
-                ['fa' => 'بر اساس کاربرد', 'en' => 'By use case', 'tr' => 'Kullanım amacına göre', 'items' => [
-                    ['slug' => 'wordpress',   'fa' => 'هاست وردپرس', 'en' => 'WordPress Hosting', 'tr' => 'WordPress Hosting'],
-                    ['slug' => 'woocommerce', 'fa' => 'هاست ووکامرس', 'en' => 'WooCommerce Hosting', 'tr' => 'WooCommerce Hosting'],
-                    ['slug' => 'python',      'fa' => 'هاست پایتون', 'en' => 'Python Hosting', 'tr' => 'Python Hosting'],
-                    ['slug' => 'download',    'fa' => 'هاست دانلود', 'en' => 'Download Hosting', 'tr' => 'İndirme Hosting'],
-                    ['slug' => 'email',       'fa' => 'هاست ایمیل', 'en' => 'Email Hosting', 'tr' => 'E-posta Hosting'],
-                    ['slug' => 'backup',      'fa' => 'هاست بکاپ', 'en' => 'Backup Hosting', 'tr' => 'Yedek Hosting'],
+                ['fa' => 'بر اساس کاربرد', 'en' => 'By use case', 'tr' => 'Kullanım amacına göre', 'ru' => 'По назначению', 'az' => 'İstifadə məqsədinə görə', 'fr' => 'Par usage', 'ar' => 'حسب الاستخدام', 'items' => [
+                    ['slug' => 'wordpress',   'fa' => 'هاست وردپرس', 'en' => 'WordPress Hosting', 'tr' => 'WordPress Hosting', 'ru' => 'Хостинг WordPress', 'az' => 'WordPress hostinqi', 'fr' => 'Hébergement WordPress', 'ar' => 'استضافة WordPress'],
+                    ['slug' => 'woocommerce', 'fa' => 'هاست ووکامرس', 'en' => 'WooCommerce Hosting', 'tr' => 'WooCommerce Hosting', 'ru' => 'Хостинг WooCommerce', 'az' => 'WooCommerce hostinqi', 'fr' => 'Hébergement WooCommerce', 'ar' => 'استضافة WooCommerce'],
+                    ['slug' => 'python',      'fa' => 'هاست پایتون', 'en' => 'Python Hosting', 'tr' => 'Python Hosting', 'ru' => 'Хостинг Python', 'az' => 'Python hostinqi', 'fr' => 'Hébergement Python', 'ar' => 'استضافة Python'],
+                    ['slug' => 'download',    'fa' => 'هاست دانلود', 'en' => 'Download Hosting', 'tr' => 'İndirme Hosting', 'ru' => 'Хостинг для загрузок', 'az' => 'Yükləmə hostinqi', 'fr' => 'Hébergement de téléchargements', 'ar' => 'استضافة التنزيلات'],
+                    ['slug' => 'email',       'fa' => 'هاست ایمیل', 'en' => 'Email Hosting', 'tr' => 'E-posta Hosting', 'ru' => 'Почтовый хостинг', 'az' => 'E-poçt hostinqi', 'fr' => 'Hébergement e-mail', 'ar' => 'استضافة البريد الإلكتروني'],
+                    ['slug' => 'backup',      'fa' => 'هاست بکاپ', 'en' => 'Backup Hosting', 'tr' => 'Yedek Hosting', 'ru' => 'Хостинг резервных копий', 'az' => 'Ehtiyat nüsxə hostinqi', 'fr' => 'Hébergement de sauvegarde', 'ar' => 'استضافة النسخ الاحتياطي'],
                 ]],
-                ['fa' => 'بر اساس سیستم‌عامل', 'en' => 'By operating system', 'tr' => 'İşletim sistemine göre', 'items' => [
-                    ['slug' => 'linux',   'fa' => 'هاست لینوکس', 'en' => 'Linux Hosting', 'tr' => 'Linux Hosting'],
-                    ['slug' => 'windows', 'fa' => 'هاست ویندوز', 'en' => 'Windows Hosting', 'tr' => 'Windows Hosting'],
+                ['fa' => 'بر اساس سیستم‌عامل', 'en' => 'By operating system', 'tr' => 'İşletim sistemine göre', 'ru' => 'По операционной системе', 'az' => 'Əməliyyat sisteminə görə', 'fr' => 'Par système d\'exploitation', 'ar' => 'حسب نظام التشغيل', 'items' => [
+                    ['slug' => 'linux',   'fa' => 'هاست لینوکس', 'en' => 'Linux Hosting', 'tr' => 'Linux Hosting', 'ru' => 'Хостинг Linux', 'az' => 'Linux hostinqi', 'fr' => 'Hébergement Linux', 'ar' => 'استضافة Linux'],
+                    ['slug' => 'windows', 'fa' => 'هاست ویندوز', 'en' => 'Windows Hosting', 'tr' => 'Windows Hosting', 'ru' => 'Хостинг Windows', 'az' => 'Windows hostinqi', 'fr' => 'Hébergement Windows', 'ar' => 'استضافة Windows'],
                 ]],
                 // ترتیب عمدی: ارزان‌ترین پله اول، تا کاربرِ مردد قیمتِ ورودی را
                 // اول ببیند. سی‌پنل زیرِ آن چون بیشترین جستجو را دارد.
-                ['fa' => 'نمایندگی هاست', 'en' => 'Reseller hosting', 'tr' => 'Bayilik (Reseller)', 'items' => [
-                    ['slug' => 'reseller-directadmin', 'fa' => 'نمایندگی هاست دایرکت‌ادمین', 'en' => 'DirectAdmin Reseller', 'tr' => 'DirectAdmin Reseller'],
-                    ['slug' => 'reseller-linux',       'fa' => 'نمایندگی هاست سی‌پنل', 'en' => 'cPanel Reseller', 'tr' => 'cPanel Reseller'],
-                    ['slug' => 'reseller-wordpress',   'fa' => 'نمایندگی هاست وردپرس', 'en' => 'WordPress Reseller', 'tr' => 'WordPress Reseller'],
-                    ['slug' => 'reseller-windows',     'fa' => 'نمایندگی هاست ویندوز (پلسک)', 'en' => 'Windows / Plesk Reseller', 'tr' => 'Windows / Plesk Reseller'],
+                ['fa' => 'نمایندگی هاست', 'en' => 'Reseller hosting', 'tr' => 'Bayilik (Reseller)', 'ru' => 'Реселлинг хостинга', 'az' => 'Reseller hostinqi', 'fr' => 'Hébergement revendeur', 'ar' => 'إعادة بيع الاستضافة', 'items' => [
+                    ['slug' => 'reseller-directadmin', 'fa' => 'نمایندگی هاست دایرکت‌ادمین', 'en' => 'DirectAdmin Reseller', 'tr' => 'DirectAdmin Reseller', 'ru' => 'Реселлинг DirectAdmin', 'az' => 'DirectAdmin reseller', 'fr' => 'Revendeur DirectAdmin', 'ar' => 'إعادة بيع DirectAdmin'],
+                    ['slug' => 'reseller-linux',       'fa' => 'نمایندگی هاست سی‌پنل', 'en' => 'cPanel Reseller', 'tr' => 'cPanel Reseller', 'ru' => 'Реселлинг cPanel', 'az' => 'cPanel reseller', 'fr' => 'Revendeur cPanel', 'ar' => 'إعادة بيع cPanel'],
+                    ['slug' => 'reseller-wordpress',   'fa' => 'نمایندگی هاست وردپرس', 'en' => 'WordPress Reseller', 'tr' => 'WordPress Reseller', 'ru' => 'Реселлинг WordPress', 'az' => 'WordPress reseller', 'fr' => 'Revendeur WordPress', 'ar' => 'إعادة بيع WordPress'],
+                    ['slug' => 'reseller-windows',     'fa' => 'نمایندگی هاست ویندوز (پلسک)', 'en' => 'Windows / Plesk Reseller', 'tr' => 'Windows / Plesk Reseller', 'ru' => 'Реселлинг Windows / Plesk', 'az' => 'Windows / Plesk reseller', 'fr' => 'Revendeur Windows / Plesk', 'ar' => 'إعادة بيع Windows / Plesk'],
                 ]],
             ],
         ],
@@ -432,7 +432,7 @@ return [
             'icon' => 'db',
             'fa' => ['t' => 'دامنه', 'd' => 'ثبت، انتقال و مدیریت دامنه'],
             'en' => ['t' => 'Domains', 'd' => 'Register, transfer & manage'],
-            'tr' => ['t' => 'Alan Adları', 'd' => 'Kayıt, transfer ve yönetim'],
+            'tr' => ['t' => 'Alan Adları', 'd' => 'Kayıt, transfer ve yönetim'], 'ru' => ['t' => 'Домены', 'd' => 'Регистрация, перенос и управление'], 'az' => ['t' => 'Domenlər', 'd' => 'Qeydiyyat, köçürmə və idarəetmə'], 'fr' => ['t' => 'Domaines', 'd' => 'Enregistrer, transférer et gérer'], 'ar' => ['t' => 'النطاقات', 'd' => 'التسجيل والنقل والإدارة'],
             'groups' => [
                 /*
                 | 🔴 اولین آیتم، **جستجوی واقعی** است.
@@ -442,24 +442,24 @@ return [
                 | کسی که روی «دامنه» می‌زند می‌خواهد نامش را جستجو کند، نه
                 | مقاله بخواند.
                 */
-                ['fa' => 'ثبت و انتقال دامنه', 'en' => 'Register & transfer', 'tr' => 'Kayıt ve transfer', 'items' => [
+                ['fa' => 'ثبت و انتقال دامنه', 'en' => 'Register & transfer', 'tr' => 'Kayıt ve transfer', 'ru' => 'Регистрация и перенос', 'az' => 'Qeydiyyat və köçürmə', 'fr' => 'Enregistrement et transfert', 'ar' => 'التسجيل والنقل', 'items' => [
                     ['route' => ['domain.search'], 'new' => true,
-                        'fa' => 'جستجو و ثبت دامنه', 'en' => 'Search & register', 'tr' => 'Ara ve kaydet'],
+                        'fa' => 'جستجو و ثبت دامنه', 'en' => 'Search & register', 'tr' => 'Ara ve kaydet', 'ru' => 'Поиск и регистрация', 'az' => 'Axtarış və qeydiyyat', 'fr' => 'Rechercher et enregistrer', 'ar' => 'البحث والتسجيل'],
                     /*
                     | ⚠️ عنوانِ همین گروه از روزِ اول «ثبت و انتقال» بود ولی
                     | هیچ لینکِ انتقالی نداشت — منویی که چیزی را وعده می‌دهد و
                     | راهش را نشان نمی‌دهد، از نبودنش بدتر است.
                     */
                     ['route' => ['domain.transfer.page'], 'new' => true,
-                        'fa' => 'انتقال دامنه', 'en' => 'Transfer a domain', 'tr' => 'Alan adi transferi'],
-                    ['slug' => 'popular-tlds', 'fa' => 'دامنه عمومی', 'en' => 'Popular TLDs', 'tr' => 'Popüler Uzantılar'],
-                    ['slug' => 'ir',           'fa' => 'دامنه IR', 'en' => '.ir Domains', 'tr' => '.ir Alan Adları'],
-                    ['slug' => 'persian',      'fa' => 'دامنه فارسی', 'en' => 'Persian IDN Domains', 'tr' => 'Farsça (IDN) Alan Adları'],
-                    ['slug' => 'premium',      'fa' => 'دامنه‌های خاص', 'en' => 'Premium TLDs', 'tr' => 'Premium Uzantılar'],
+                        'fa' => 'انتقال دامنه', 'en' => 'Transfer a domain', 'tr' => 'Alan adi transferi', 'ru' => 'Перенос домена', 'az' => 'Domen köçürməsi', 'fr' => 'Transférer un domaine', 'ar' => 'نقل نطاق'],
+                    ['slug' => 'popular-tlds', 'fa' => 'دامنه عمومی', 'en' => 'Popular TLDs', 'tr' => 'Popüler Uzantılar', 'ru' => 'Популярные доменные зоны', 'az' => 'Populyar domen uzantıları', 'fr' => 'Extensions populaires', 'ar' => 'امتدادات النطاقات الشائعة'],
+                    ['slug' => 'ir',           'fa' => 'دامنه IR', 'en' => '.ir Domains', 'tr' => '.ir Alan Adları', 'ru' => 'Домены .ir', 'az' => '.ir domenləri', 'fr' => 'Domaines .ir', 'ar' => 'نطاقات .ir'],
+                    ['slug' => 'persian',      'fa' => 'دامنه فارسی', 'en' => 'Persian IDN Domains', 'tr' => 'Farsça (IDN) Alan Adları', 'ru' => 'Персидские домены IDN', 'az' => 'Farsca IDN domenləri', 'fr' => 'Domaines persans IDN', 'ar' => 'النطاقات الفارسية IDN'],
+                    ['slug' => 'premium',      'fa' => 'دامنه‌های خاص', 'en' => 'Premium TLDs', 'tr' => 'Premium Uzantılar', 'ru' => 'Премиальные доменные зоны', 'az' => 'Premium domen uzantıları', 'fr' => 'Extensions premium', 'ar' => 'امتدادات النطاقات المميزة'],
                 ]],
-                ['fa' => 'سایر خدمات', 'en' => 'Other services', 'tr' => 'Diğer hizmetler', 'items' => [
-                    ['slug' => 'reseller',  'fa' => 'نمایندگی دامنه', 'en' => 'Domain Reseller', 'tr' => 'Alan Adı Bayiliği'],
-                    ['slug' => 'backorder', 'fa' => 'رزرو دامنه', 'en' => 'Domain Backorder', 'tr' => 'Alan Adı Rezervasyonu'],
+                ['fa' => 'سایر خدمات', 'en' => 'Other services', 'tr' => 'Diğer hizmetler', 'ru' => 'Другие услуги', 'az' => 'Digər xidmətlər', 'fr' => 'Autres services', 'ar' => 'خدمات أخرى', 'items' => [
+                    ['slug' => 'reseller',  'fa' => 'نمایندگی دامنه', 'en' => 'Domain Reseller', 'tr' => 'Alan Adı Bayiliği', 'ru' => 'Реселлинг доменов', 'az' => 'Domen reseller xidməti', 'fr' => 'Revente de domaines', 'ar' => 'إعادة بيع النطاقات'],
+                    ['slug' => 'backorder', 'fa' => 'رزرو دامنه', 'en' => 'Domain Backorder', 'tr' => 'Alan Adı Rezervasyonu', 'ru' => 'Предзаказ домена', 'az' => 'Domen öncədən rezervasiyası', 'fr' => 'Réservation de domaines', 'ar' => 'الحجز المسبق للنطاق'],
                 ]],
             ],
         ],
@@ -474,23 +474,23 @@ return [
             'icon' => 'cpu',
             'fa' => ['t' => 'سرور', 'd' => 'مجازی، پردازندهٔ اختصاصی و فیزیکی'],
             'en' => ['t' => 'Servers', 'd' => 'Virtual, dedicated-CPU and physical'],
-            'tr' => ['t' => 'Sunucular', 'd' => 'Sanal, özel CPU ve fiziksel'],
+            'tr' => ['t' => 'Sunucular', 'd' => 'Sanal, özel CPU ve fiziksel'], 'ru' => ['t' => 'Серверы', 'd' => 'Виртуальные, с выделенным CPU и физические'], 'az' => ['t' => 'Serverlər', 'd' => 'Virtual, ayrılmış CPU-lu və fiziki'], 'fr' => ['t' => 'Serveurs', 'd' => 'Virtuels, à CPU dédié et physiques'], 'ar' => ['t' => 'الخوادم', 'd' => 'افتراضية وبمعالج مخصّص وفعلية'],
             'groups' => [
-                ['fa' => 'سرور مجازی', 'en' => 'Virtual servers', 'tr' => 'Sanal sunucular', 'items' => [
-                    ['route' => ['cloud.index', []], 'fa' => 'سرور مجازی اشتراکی', 'en' => 'Shared-CPU VPS', 'tr' => 'Paylaşımlı CPU VPS'],
-                    ['slug' => 'iran',              'fa' => 'سرور مجازی ایران', 'en' => 'Iran VPS', 'tr' => 'İran VPS'],
-                    ['slug' => 'international',     'fa' => 'سرور مجازی خارج', 'en' => 'International VPS', 'tr' => 'Yurt Dışı VPS'],
+                ['fa' => 'سرور مجازی', 'en' => 'Virtual servers', 'tr' => 'Sanal sunucular', 'ru' => 'Виртуальные серверы', 'az' => 'Virtual serverlər', 'fr' => 'Serveurs virtuels', 'ar' => 'الخوادم الافتراضية', 'items' => [
+                    ['route' => ['cloud.index', []], 'fa' => 'سرور مجازی اشتراکی', 'en' => 'Shared-CPU VPS', 'tr' => 'Paylaşımlı CPU VPS', 'ru' => 'VPS с общим CPU', 'az' => 'Paylaşılan CPU ilə VPS', 'fr' => 'VPS à CPU partagé', 'ar' => 'VPS بمعالج مشترك'],
+                    ['slug' => 'iran',              'fa' => 'سرور مجازی ایران', 'en' => 'Iran VPS', 'tr' => 'İran VPS', 'ru' => 'VPS в Иране', 'az' => 'İran VPS', 'fr' => 'VPS en Iran', 'ar' => 'VPS في إيران'],
+                    ['slug' => 'international',     'fa' => 'سرور مجازی خارج', 'en' => 'International VPS', 'tr' => 'Yurt Dışı VPS', 'ru' => 'Международный VPS', 'az' => 'Beynəlxalq VPS', 'fr' => 'VPS international', 'ar' => 'VPS دولي'],
                     // صفحهٔ فرودِ فروشِ ساعتی — محصولِ زنده‌ای که تا مرداد ۱۴۰۵ هیچ
                     // لینکی در منو نداشت (و هیچ صفحه‌ای). لینکِ منو یعنی هر صفحهٔ
                     // سایت یک لینکِ داخلی با متنِ لنگرِ دقیقِ کلیدواژه به آن می‌دهد.
                     ['route' => ['vps.hourly', []], 'new' => true,
-                        'fa' => 'سرور مجازی ساعتی', 'en' => 'Hourly VPS', 'tr' => 'Saatlik VPS'],
+                        'fa' => 'سرور مجازی ساعتی', 'en' => 'Hourly VPS', 'tr' => 'Saatlik VPS', 'ru' => 'Почасовой VPS', 'az' => 'Saatlıq VPS', 'fr' => 'VPS à l\'heure', 'ar' => 'VPS بالساعة'],
                     // ⚠️ سرورِ گرافیکی عمداً **خطِ محصولِ خودش** است و زیرِ
                     // `/vps/` نیست (آن مسیر ۳۰۱ می‌خورد و وعدهٔ ماشینِ پایدار
                     // می‌دهد)، ولی در منو کنارِ ساعتی می‌نشیند چون مشتری هر دو
                     // را با یک نیت می‌جوید: «محاسبه، ساعتی، بی‌قرارداد».
                     ['route' => ['gpu', []], 'new' => true,
-                        'fa' => 'سرور گرافیکی (GPU)', 'en' => 'GPU servers', 'tr' => 'GPU sunucular'],
+                        'fa' => 'سرور گرافیکی (GPU)', 'en' => 'GPU servers', 'tr' => 'GPU sunucular', 'ru' => 'Серверы GPU', 'az' => 'GPU serverləri', 'fr' => 'Serveurs GPU', 'ar' => 'خوادم GPU'],
                 ]],
                 /*
                 | ستونِ سرورِ اختصاصی/برمتال. «برمتال» عمداً در عنوانِ ستون است:
@@ -498,18 +498,18 @@ return [
                 | دارند و مشتریِ حرفه‌ای دقیقاً با همین واژه می‌گردد — سه تیکتِ
                 | «سرور با SSH و سخت‌افزارِ اختصاصی» در یک هفته.
                 */
-                ['fa' => 'سرور اختصاصی و برمتال', 'en' => 'Dedicated & bare-metal', 'tr' => 'Özel / Bare-metal', 'items' => [
-                    ['route' => ['catalog', ['category' => 'dedicated', 'slug' => 'iran']],    'fa' => 'سرور اختصاصی ایران', 'en' => 'Iran dedicated', 'tr' => 'İran özel sunucu'],
+                ['fa' => 'سرور اختصاصی و برمتال', 'en' => 'Dedicated & bare-metal', 'tr' => 'Özel / Bare-metal', 'ru' => 'Выделенные и bare-metal серверы', 'az' => 'Ayrılmış və bare-metal serverlər', 'fr' => 'Serveurs dédiés et bare-metal', 'ar' => 'الخوادم المخصصة والفعلية', 'items' => [
+                    ['route' => ['catalog', ['category' => 'dedicated', 'slug' => 'iran']],    'fa' => 'سرور اختصاصی ایران', 'en' => 'Iran dedicated', 'tr' => 'İran özel sunucu', 'ru' => 'Выделенные серверы в Иране', 'az' => 'İranda ayrılmış serverlər', 'fr' => 'Serveurs dédiés en Iran', 'ar' => 'خوادم مخصصة في إيران'],
                     ['route' => ['catalog', ['category' => 'dedicated', 'slug' => 'germany']], 'new' => true,
-                        'fa' => 'سرور برمتال آلمان', 'en' => 'Germany bare-metal', 'tr' => 'Almanya bare-metal'],
+                        'fa' => 'سرور برمتال آلمان', 'en' => 'Germany bare-metal', 'tr' => 'Almanya bare-metal', 'ru' => 'Bare-metal в Германии', 'az' => 'Almaniyada bare-metal', 'fr' => 'Bare-metal en Allemagne', 'ar' => 'خوادم فعلية في ألمانيا'],
                     ['route' => ['catalog', ['category' => 'dedicated', 'slug' => 'finland']], 'new' => true,
-                        'fa' => 'سرور برمتال فنلاند', 'en' => 'Finland bare-metal', 'tr' => 'Finlandiya bare-metal'],
-                    ['route' => ['catalog', ['category' => 'dedicated', 'slug' => 'managed']], 'fa' => 'سرور مدیریت‌شده', 'en' => 'Managed servers', 'tr' => 'Yönetilen sunucular'],
+                        'fa' => 'سرور برمتال فنلاند', 'en' => 'Finland bare-metal', 'tr' => 'Finlandiya bare-metal', 'ru' => 'Bare-metal в Финляндии', 'az' => 'Finlandiyada bare-metal', 'fr' => 'Bare-metal en Finlande', 'ar' => 'خوادم فعلية في فنلندا'],
+                    ['route' => ['catalog', ['category' => 'dedicated', 'slug' => 'managed']], 'fa' => 'سرور مدیریت‌شده', 'en' => 'Managed servers', 'tr' => 'Yönetilen sunucular', 'ru' => 'Управляемые серверы', 'az' => 'İdarə olunan serverlər', 'fr' => 'Serveurs infogérés', 'ar' => 'خوادم مُدارة'],
                 ]],
-                ['fa' => 'سرور فیزیکی', 'en' => 'Physical servers', 'tr' => 'Fiziksel sunucular', 'items' => [
-                    ['route' => ['servers.show', 'hpe-proliant-dl380-gen10'], 'fa' => 'HPE ProLiant DL380 Gen10', 'en' => 'HPE ProLiant DL380 Gen10', 'tr' => 'HPE ProLiant DL380 Gen10'],
-                    ['route' => ['servers.show', 'hpe-proliant-dl380-gen9'],  'fa' => 'HPE ProLiant DL380 Gen9', 'en' => 'HPE ProLiant DL380 Gen9', 'tr' => 'HPE ProLiant DL380 Gen9'],
-                    ['route' => ['servers.index', []], 'fa' => 'همهٔ سرورهای فیزیکی', 'en' => 'All physical servers', 'tr' => 'Tüm fiziksel sunucular'],
+                ['fa' => 'سرور فیزیکی', 'en' => 'Physical servers', 'tr' => 'Fiziksel sunucular', 'ru' => 'Физические серверы', 'az' => 'Fiziki serverlər', 'fr' => 'Serveurs physiques', 'ar' => 'الخوادم الفعلية', 'items' => [
+                    ['route' => ['servers.show', 'hpe-proliant-dl380-gen10'], 'fa' => 'HPE ProLiant DL380 Gen10', 'en' => 'HPE ProLiant DL380 Gen10', 'tr' => 'HPE ProLiant DL380 Gen10', 'ru' => 'HPE ProLiant DL380 Gen10', 'az' => 'HPE ProLiant DL380 Gen10', 'fr' => 'HPE ProLiant DL380 Gen10', 'ar' => 'HPE ProLiant DL380 Gen10'],
+                    ['route' => ['servers.show', 'hpe-proliant-dl380-gen9'],  'fa' => 'HPE ProLiant DL380 Gen9', 'en' => 'HPE ProLiant DL380 Gen9', 'tr' => 'HPE ProLiant DL380 Gen9', 'ru' => 'HPE ProLiant DL380 Gen9', 'az' => 'HPE ProLiant DL380 Gen9', 'fr' => 'HPE ProLiant DL380 Gen9', 'ar' => 'HPE ProLiant DL380 Gen9'],
+                    ['route' => ['servers.index', []], 'fa' => 'همهٔ سرورهای فیزیکی', 'en' => 'All physical servers', 'tr' => 'Tüm fiziksel sunucular', 'ru' => 'Все физические серверы', 'az' => 'Bütün fiziki serverlər', 'fr' => 'Tous les serveurs physiques', 'ar' => 'جميع الخوادم الفعلية'],
                 ]],
                 /*
                 | فروشگاهِ قطعات — گروهِ جدا از «سرورِ فیزیکی».
@@ -518,35 +518,35 @@ return [
                 | یک **قطعه**. خریدارِ این دو یکی نیست و قاطی‌کردنشان یعنی هرکس
                 | باید از میانِ سیاههٔ دیگری رد شود.
                 */
-                ['fa' => 'قطعات سرور', 'en' => 'Server parts', 'tr' => 'Sunucu parçaları', 'items' => [
-                    ['route' => ['parts.category', 'cpu'],  'fa' => 'پردازندهٔ سرور', 'en' => 'Server processors', 'tr' => 'Sunucu işlemcileri'],
-                    ['route' => ['parts.category', 'ram'],  'fa' => 'رم سرور (ECC)', 'en' => 'Server memory (ECC)', 'tr' => 'Sunucu belleği (ECC)'],
-                    ['route' => ['parts.category', 'disk'], 'fa' => 'هارد و SSD سرور', 'en' => 'Server drives & SSD', 'tr' => 'Sunucu diskleri ve SSD'],
-                    ['route' => ['servers.generation', 'gen9'],  'fa' => 'قطعات HP نسل ۹', 'en' => 'HP Gen9 parts', 'tr' => 'HP Gen9 parçaları'],
-                    ['route' => ['servers.generation', 'gen10'], 'fa' => 'قطعات HP نسل ۱۰', 'en' => 'HP Gen10 parts', 'tr' => 'HP Gen10 parçaları'],
-                    ['route' => ['parts.index', []], 'fa' => 'همهٔ قطعات سرور', 'en' => 'All server parts', 'tr' => 'Tüm sunucu parçaları'],
+                ['fa' => 'قطعات سرور', 'en' => 'Server parts', 'tr' => 'Sunucu parçaları', 'ru' => 'Комплектующие для серверов', 'az' => 'Server hissələri', 'fr' => 'Composants de serveur', 'ar' => 'قطع غيار الخوادم', 'items' => [
+                    ['route' => ['parts.category', 'cpu'],  'fa' => 'پردازندهٔ سرور', 'en' => 'Server processors', 'tr' => 'Sunucu işlemcileri', 'ru' => 'Серверные процессоры', 'az' => 'Server prosessorları', 'fr' => 'Processeurs de serveur', 'ar' => 'معالجات الخوادم'],
+                    ['route' => ['parts.category', 'ram'],  'fa' => 'رم سرور (ECC)', 'en' => 'Server memory (ECC)', 'tr' => 'Sunucu belleği (ECC)', 'ru' => 'Серверная память (ECC)', 'az' => 'Server yaddaşı (ECC)', 'fr' => 'Mémoire de serveur (ECC)', 'ar' => 'ذاكرة الخوادم (ECC)'],
+                    ['route' => ['parts.category', 'disk'], 'fa' => 'هارد و SSD سرور', 'en' => 'Server drives & SSD', 'tr' => 'Sunucu diskleri ve SSD', 'ru' => 'Серверные диски и SSD', 'az' => 'Server diskləri və SSD', 'fr' => 'Disques et SSD de serveur', 'ar' => 'أقراص الخوادم وSSD'],
+                    ['route' => ['servers.generation', 'gen9'],  'fa' => 'قطعات HP نسل ۹', 'en' => 'HP Gen9 parts', 'tr' => 'HP Gen9 parçaları', 'ru' => 'Комплектующие HP Gen9', 'az' => 'HP Gen9 hissələri', 'fr' => 'Composants HP Gen9', 'ar' => 'قطع HP Gen9'],
+                    ['route' => ['servers.generation', 'gen10'], 'fa' => 'قطعات HP نسل ۱۰', 'en' => 'HP Gen10 parts', 'tr' => 'HP Gen10 parçaları', 'ru' => 'Комплектующие HP Gen10', 'az' => 'HP Gen10 hissələri', 'fr' => 'Composants HP Gen10', 'ar' => 'قطع HP Gen10'],
+                    ['route' => ['parts.index', []], 'fa' => 'همهٔ قطعات سرور', 'en' => 'All server parts', 'tr' => 'Tüm sunucu parçaları', 'ru' => 'Все комплектующие для серверов', 'az' => 'Bütün server hissələri', 'fr' => 'Tous les composants serveur', 'ar' => 'جميع قطع غيار الخوادم'],
                 ]],
-                ['fa' => 'تجهیزات دیتاسنتر و شبکه', 'en' => 'Datacenter equipment', 'tr' => 'Veri merkezi ekipmanı', 'items' => [
-                    ['route' => ['parts.category', 'storage'], 'fa' => 'استوریج SAN و NAS', 'en' => 'SAN & NAS storage', 'tr' => 'SAN ve NAS depolama'],
-                    ['route' => ['parts.category', 'rack'], 'fa' => 'رک سرور و شبکه', 'en' => 'Server racks', 'tr' => 'Sunucu rack kabinleri'],
-                    ['route' => ['parts.category', 'ups'], 'fa' => 'یو پی اس UPS', 'en' => 'UPS backup power', 'tr' => 'UPS yedek güç'],
-                    ['route' => ['parts.category', 'switch'], 'fa' => 'سوئیچ شبکه', 'en' => 'Network switches', 'tr' => 'Ağ anahtarları'],
-                    ['route' => ['parts.category', 'pdu'], 'fa' => 'PDU رک', 'en' => 'Rack PDUs', 'tr' => 'Rack PDU'],
-                    ['route' => ['parts.planner', []], 'fa' => 'ابزار طراحی و محاسبه ظرفیت', 'en' => 'Hardware planning tools', 'tr' => 'Donanım planlama araçları'],
+                ['fa' => 'تجهیزات دیتاسنتر و شبکه', 'en' => 'Datacenter equipment', 'tr' => 'Veri merkezi ekipmanı', 'ru' => 'Оборудование дата-центров', 'az' => 'Data mərkəzi avadanlığı', 'fr' => 'Équipements de datacenter', 'ar' => 'معدات مراكز البيانات', 'items' => [
+                    ['route' => ['parts.category', 'storage'], 'fa' => 'استوریج SAN و NAS', 'en' => 'SAN & NAS storage', 'tr' => 'SAN ve NAS depolama', 'ru' => 'Хранилища SAN и NAS', 'az' => 'SAN və NAS yaddaşı', 'fr' => 'Stockage SAN et NAS', 'ar' => 'تخزين SAN وNAS'],
+                    ['route' => ['parts.category', 'rack'], 'fa' => 'رک سرور و شبکه', 'en' => 'Server racks', 'tr' => 'Sunucu rack kabinleri', 'ru' => 'Серверные стойки', 'az' => 'Server rack şkafları', 'fr' => 'Baies de serveurs', 'ar' => 'خزائن الخوادم'],
+                    ['route' => ['parts.category', 'ups'], 'fa' => 'یو پی اس UPS', 'en' => 'UPS backup power', 'tr' => 'UPS yedek güç', 'ru' => 'Резервное питание UPS', 'az' => 'UPS ehtiyat enerjisi', 'fr' => 'Alimentation de secours UPS', 'ar' => 'طاقة احتياطية UPS'],
+                    ['route' => ['parts.category', 'switch'], 'fa' => 'سوئیچ شبکه', 'en' => 'Network switches', 'tr' => 'Ağ anahtarları', 'ru' => 'Сетевые коммутаторы', 'az' => 'Şəbəkə kommutatorları', 'fr' => 'Commutateurs réseau', 'ar' => 'مبدّلات الشبكة'],
+                    ['route' => ['parts.category', 'pdu'], 'fa' => 'PDU رک', 'en' => 'Rack PDUs', 'tr' => 'Rack PDU', 'ru' => 'Стоечные PDU', 'az' => 'Rack PDU-ları', 'fr' => 'PDU de baie', 'ar' => 'وحدات PDU للخزائن'],
+                    ['route' => ['parts.planner', []], 'fa' => 'ابزار طراحی و محاسبه ظرفیت', 'en' => 'Hardware planning tools', 'tr' => 'Donanım planlama araçları', 'ru' => 'Инструменты планирования оборудования', 'az' => 'Avadanlıq planlaşdırma alətləri', 'fr' => 'Outils de planification matérielle', 'ar' => 'أدوات تخطيط العتاد'],
                 ]],
-                ['fa' => 'بر اساس کاربرد', 'en' => 'By use case', 'tr' => 'Kullanım amacına göre', 'items' => [
-                    ['slug' => 'trading', 'fa' => 'سرور مجازی ترید', 'en' => 'Trading VPS', 'tr' => 'Trade VPS'],
-                    ['slug' => 'gpu',     'fa' => 'سرور مجازی گرافیکی', 'en' => 'GPU VPS', 'tr' => 'GPU VPS'],
-                    ['slug' => 'cloud',   'fa' => 'سرور مجازی ابری', 'en' => 'Cloud VPS', 'tr' => 'Bulut VPS'],
+                ['fa' => 'بر اساس کاربرد', 'en' => 'By use case', 'tr' => 'Kullanım amacına göre', 'ru' => 'По назначению', 'az' => 'İstifadə məqsədinə görə', 'fr' => 'Par usage', 'ar' => 'حسب الاستخدام', 'items' => [
+                    ['slug' => 'trading', 'fa' => 'سرور مجازی ترید', 'en' => 'Trading VPS', 'tr' => 'Trade VPS', 'ru' => 'VPS для трейдинга', 'az' => 'Ticarət üçün VPS', 'fr' => 'VPS de trading', 'ar' => 'VPS للتداول'],
+                    ['slug' => 'gpu',     'fa' => 'سرور مجازی گرافیکی', 'en' => 'GPU VPS', 'tr' => 'GPU VPS', 'ru' => 'VPS с GPU', 'az' => 'GPU VPS', 'fr' => 'VPS GPU', 'ar' => 'VPS مع GPU'],
+                    ['slug' => 'cloud',   'fa' => 'سرور مجازی ابری', 'en' => 'Cloud VPS', 'tr' => 'Bulut VPS', 'ru' => 'Облачный VPS', 'az' => 'Bulud VPS', 'fr' => 'VPS cloud', 'ar' => 'VPS سحابي'],
                 ]],
                 // ⚠️ این گروه را SiteMenu با کشورهای **زندهٔ** کاتالوگ پر می‌کند.
                 // 'wide' یعنی در مگامنو تمامِ عرض را بگیرد و آیتم‌ها دوردیفه بچینند
                 // (کشورها زیاد شده‌اند و یک ستون کشیده و بدنما می‌شد).
-                ['fa' => 'موقعیت مکانی', 'en' => 'Locations', 'tr' => 'Lokasyonlar', 'wide' => true, 'items' => [
-                    ['slug' => 'france',  'fa' => 'سرور مجازی فرانسه', 'en' => 'France VPS', 'tr' => 'Fransa VPS'],
-                    ['slug' => 'germany', 'fa' => 'سرور مجازی آلمان', 'en' => 'Germany VPS', 'tr' => 'Almanya VPS'],
-                    ['slug' => 'finland', 'fa' => 'سرور مجازی فنلاند', 'en' => 'Finland VPS', 'tr' => 'Finlandiya VPS'],
-                    ['slug' => 'usa',     'fa' => 'سرور مجازی آمریکا', 'en' => 'USA VPS', 'tr' => 'ABD VPS'],
+                ['fa' => 'موقعیت مکانی', 'en' => 'Locations', 'tr' => 'Lokasyonlar', 'ru' => 'Локации', 'az' => 'Məkanlar', 'fr' => 'Localisations', 'ar' => 'المواقع', 'wide' => true, 'items' => [
+                    ['slug' => 'france',  'fa' => 'سرور مجازی فرانسه', 'en' => 'France VPS', 'tr' => 'Fransa VPS', 'ru' => 'VPS во Франции', 'az' => 'Fransa VPS', 'fr' => 'VPS en France', 'ar' => 'VPS في فرنسا'],
+                    ['slug' => 'germany', 'fa' => 'سرور مجازی آلمان', 'en' => 'Germany VPS', 'tr' => 'Almanya VPS', 'ru' => 'VPS в Германии', 'az' => 'Almaniya VPS', 'fr' => 'VPS en Allemagne', 'ar' => 'VPS في ألمانيا'],
+                    ['slug' => 'finland', 'fa' => 'سرور مجازی فنلاند', 'en' => 'Finland VPS', 'tr' => 'Finlandiya VPS', 'ru' => 'VPS в Финляндии', 'az' => 'Finlandiya VPS', 'fr' => 'VPS en Finlande', 'ar' => 'VPS في فنلندا'],
+                    ['slug' => 'usa',     'fa' => 'سرور مجازی آمریکا', 'en' => 'USA VPS', 'tr' => 'ABD VPS', 'ru' => 'VPS в США', 'az' => 'ABŞ VPS', 'fr' => 'VPS aux États-Unis', 'ar' => 'VPS في الولايات المتحدة'],
                 ]],
             ],
         ],
@@ -554,32 +554,32 @@ return [
             'icon' => 'cloud',
             'fa' => ['t' => 'خدمات ابری', 'd' => 'زیرساخت مقیاس‌پذیر ابری'],
             'en' => ['t' => 'Cloud', 'd' => 'Scalable cloud infrastructure'],
-            'tr' => ['t' => 'Bulut', 'd' => 'Ölçeklenebilir bulut altyapısı'],
+            'tr' => ['t' => 'Bulut', 'd' => 'Ölçeklenebilir bulut altyapısı'], 'ru' => ['t' => 'Облако', 'd' => 'Масштабируемая облачная инфраструктура'], 'az' => ['t' => 'Bulud', 'd' => 'Miqyaslana bilən bulud infrastrukturu'], 'fr' => ['t' => 'Cloud', 'd' => 'Infrastructure cloud évolutive'], 'ar' => ['t' => 'السحابة', 'd' => 'بنية تحتية سحابية قابلة للتوسع'],
             'groups' => [
-                ['fa' => 'پردازش ابری', 'en' => 'Cloud compute', 'tr' => 'Bulut bilişim', 'items' => [
-                    ['slug' => 'iaas',       'fa' => 'زیرساخت ابری (IaaS)', 'en' => 'Cloud Infrastructure (IaaS)', 'tr' => 'Bulut Altyapı (IaaS)'],
+                ['fa' => 'پردازش ابری', 'en' => 'Cloud compute', 'tr' => 'Bulut bilişim', 'ru' => 'Облачные вычисления', 'az' => 'Bulud hesablamaları', 'fr' => 'Calcul cloud', 'ar' => 'الحوسبة السحابية', 'items' => [
+                    ['slug' => 'iaas',       'fa' => 'زیرساخت ابری (IaaS)', 'en' => 'Cloud Infrastructure (IaaS)', 'tr' => 'Bulut Altyapı (IaaS)', 'ru' => 'Облачная инфраструктура (IaaS)', 'az' => 'Bulud infrastrukturu (IaaS)', 'fr' => 'Infrastructure cloud (IaaS)', 'ar' => 'البنية التحتية السحابية (IaaS)'],
                     // خطِ واقعیِ GPU — صفحهٔ /gpu (کاتالوگِ قلابیِ gpuaas حذف و ۳۰۱ شد)
-                    ['route' => ['gpu'], 'fa' => 'سرور گرافیکی (GPU)', 'en' => 'GPU Servers', 'tr' => 'GPU Sunucular'],
-                    ['slug' => 'bmaas',      'fa' => 'زیرساخت اختصاصی (BMaaS)', 'en' => 'Bare-metal Cloud (BMaaS)', 'tr' => 'Bare-metal Bulut (BMaaS)'],
-                    ['slug' => 'kubernetes', 'fa' => 'کلاستر کوبرنتیز (KaaS)', 'en' => 'Kubernetes (KaaS)', 'tr' => 'Kubernetes (KaaS)'],
+                    ['route' => ['gpu'], 'fa' => 'سرور گرافیکی (GPU)', 'en' => 'GPU Servers', 'tr' => 'GPU Sunucular', 'ru' => 'Серверы GPU', 'az' => 'GPU serverləri', 'fr' => 'Serveurs GPU', 'ar' => 'خوادم GPU'],
+                    ['slug' => 'bmaas',      'fa' => 'زیرساخت اختصاصی (BMaaS)', 'en' => 'Bare-metal Cloud (BMaaS)', 'tr' => 'Bare-metal Bulut (BMaaS)', 'ru' => 'Облако bare-metal (BMaaS)', 'az' => 'Bare-metal bulud (BMaaS)', 'fr' => 'Cloud bare-metal (BMaaS)', 'ar' => 'سحابة الخوادم الفعلية (BMaaS)'],
+                    ['slug' => 'kubernetes', 'fa' => 'کلاستر کوبرنتیز (KaaS)', 'en' => 'Kubernetes (KaaS)', 'tr' => 'Kubernetes (KaaS)', 'ru' => 'Kubernetes (KaaS)', 'az' => 'Kubernetes (KaaS)', 'fr' => 'Kubernetes (KaaS)', 'ar' => 'Kubernetes (KaaS)'],
                 ]],
-                ['fa' => 'شبکه ابری', 'en' => 'Cloud network', 'tr' => 'Bulut ağ', 'items' => [
-                    ['slug' => 'cdn',             'fa' => 'شبکه توزیع محتوا (CDN)', 'en' => 'Content Delivery (CDN)', 'tr' => 'İçerik Dağıtım Ağı (CDN)'],
-                    ['slug' => 'ddos-protection', 'fa' => 'محافظت از حملات DDoS', 'en' => 'DDoS Protection', 'tr' => 'DDoS Koruması'],
+                ['fa' => 'شبکه ابری', 'en' => 'Cloud network', 'tr' => 'Bulut ağ', 'ru' => 'Облачная сеть', 'az' => 'Bulud şəbəkəsi', 'fr' => 'Réseau cloud', 'ar' => 'الشبكات السحابية', 'items' => [
+                    ['slug' => 'cdn',             'fa' => 'شبکه توزیع محتوا (CDN)', 'en' => 'Content Delivery (CDN)', 'tr' => 'İçerik Dağıtım Ağı (CDN)', 'ru' => 'Доставка контента (CDN)', 'az' => 'Məzmun çatdırılması (CDN)', 'fr' => 'Distribution de contenu (CDN)', 'ar' => 'توزيع المحتوى (CDN)'],
+                    ['slug' => 'ddos-protection', 'fa' => 'محافظت از حملات DDoS', 'en' => 'DDoS Protection', 'tr' => 'DDoS Koruması', 'ru' => 'Защита от DDoS', 'az' => 'DDoS-dan qorunma', 'fr' => 'Protection DDoS', 'ar' => 'الحماية من DDoS'],
                 ]],
-                ['fa' => 'فضای ابری', 'en' => 'Cloud storage', 'tr' => 'Bulut depolama', 'items' => [
-                    ['slug' => 'block-storage',  'fa' => 'بلاک‌استوریج', 'en' => 'Block Storage', 'tr' => 'Block Storage'],
-                    ['slug' => 'object-storage', 'fa' => 'آبجکت‌استوریج', 'en' => 'Object Storage', 'tr' => 'Object Storage'],
+                ['fa' => 'فضای ابری', 'en' => 'Cloud storage', 'tr' => 'Bulut depolama', 'ru' => 'Облачные хранилища', 'az' => 'Bulud yaddaşı', 'fr' => 'Stockage cloud', 'ar' => 'التخزين السحابي', 'items' => [
+                    ['slug' => 'block-storage',  'fa' => 'بلاک‌استوریج', 'en' => 'Block Storage', 'tr' => 'Block Storage', 'ru' => 'Блочные хранилища', 'az' => 'Blok yaddaşı', 'fr' => 'Stockage en blocs', 'ar' => 'التخزين الكتلي'],
+                    ['slug' => 'object-storage', 'fa' => 'آبجکت‌استوریج', 'en' => 'Object Storage', 'tr' => 'Object Storage', 'ru' => 'Объектные хранилища', 'az' => 'Obyekt yaddaşı', 'fr' => 'Stockage objet', 'ar' => 'التخزين الكائني'],
                 ]],
-                ['fa' => 'هوش مصنوعی', 'en' => 'AI', 'tr' => 'Yapay zeka', 'items' => [
-                    ['slug' => 'ai-infrastructure', 'fa' => 'زیرساخت هوش مصنوعی', 'en' => 'AI Infrastructure', 'tr' => 'AI Altyapısı'],
+                ['fa' => 'هوش مصنوعی', 'en' => 'AI', 'tr' => 'Yapay zeka', 'ru' => 'ИИ', 'az' => 'Süni intellekt', 'fr' => 'IA', 'ar' => 'الذكاء الاصطناعي', 'items' => [
+                    ['slug' => 'ai-infrastructure', 'fa' => 'زیرساخت هوش مصنوعی', 'en' => 'AI Infrastructure', 'tr' => 'AI Altyapısı', 'ru' => 'Инфраструктура ИИ', 'az' => 'Süni intellekt infrastrukturu', 'fr' => 'Infrastructure IA', 'ar' => 'البنية التحتية للذكاء الاصطناعي'],
                 ]],
-                ['fa' => 'برنامه‌های آماده', 'en' => 'One-click apps', 'tr' => 'Hazır uygulamalar', 'items' => [
-                    ['slug' => 'n8n', 'fa' => 'پلتفرم اتوماسیون n8n', 'en' => 'n8n Automation', 'tr' => 'n8n Otomasyon'],
+                ['fa' => 'برنامه‌های آماده', 'en' => 'One-click apps', 'tr' => 'Hazır uygulamalar', 'ru' => 'Приложения в один клик', 'az' => 'Bir kliklə tətbiqlər', 'fr' => 'Applications en un clic', 'ar' => 'تطبيقات بنقرة واحدة', 'items' => [
+                    ['slug' => 'n8n', 'fa' => 'پلتفرم اتوماسیون n8n', 'en' => 'n8n Automation', 'tr' => 'n8n Otomasyon', 'ru' => 'Автоматизация n8n', 'az' => 'n8n avtomatlaşdırması', 'fr' => 'Automatisation n8n', 'ar' => 'أتمتة n8n'],
                 ]],
-                ['fa' => 'ارتباطات ابری', 'en' => 'Cloud communications', 'tr' => 'Bulut iletişim', 'items' => [
-                    ['route' => ['email.transactional'], 'fa' => 'ایمیل تراکنشی و SMTP', 'en' => 'Transactional Email & SMTP', 'tr' => 'İşlemsel E-posta ve SMTP'],
-                    ['route' => ['solution', 'cloud-phone'], 'new' => true, 'fa' => 'تلفن ابری و منشی گویا', 'en' => 'Cloud Phone & IVR', 'tr' => 'Bulut Telefon & IVR'],
+                ['fa' => 'ارتباطات ابری', 'en' => 'Cloud communications', 'tr' => 'Bulut iletişim', 'ru' => 'Облачные коммуникации', 'az' => 'Bulud kommunikasiyaları', 'fr' => 'Communications cloud', 'ar' => 'الاتصالات السحابية', 'items' => [
+                    ['route' => ['email.transactional'], 'fa' => 'ایمیل تراکنشی و SMTP', 'en' => 'Transactional Email & SMTP', 'tr' => 'İşlemsel E-posta ve SMTP', 'ru' => 'Транзакционная почта и SMTP', 'az' => 'Tranzaksion e-poçt və SMTP', 'fr' => 'E-mail transactionnel et SMTP', 'ar' => 'البريد الإلكتروني للمعاملات وSMTP'],
+                    ['route' => ['solution', 'cloud-phone'], 'new' => true, 'fa' => 'تلفن ابری و منشی گویا', 'en' => 'Cloud Phone & IVR', 'tr' => 'Bulut Telefon & IVR', 'ru' => 'Облачная телефония и IVR', 'az' => 'Bulud telefonu və IVR', 'fr' => 'Téléphonie cloud et SVI (IVR)', 'ar' => 'الهاتف السحابي والرد الآلي IVR'],
                 ]],
             ],
         ],
@@ -591,18 +591,18 @@ return [
     |----------------------------------------------------------------------
     */
     'services_menu' => [
-        ['icon'=>'shield','route'=>['identity.home'],'fa'=>['t'=>'وب‌سرویس احراز هویت','d'=>'احراز هویت و استعلام با اعتبار مشترک سرورنت'],'en'=>['t'=>'Identity & Inquiry API','d'=>'Iranian identity, banking and utility inquiries'],'tr'=>['t'=>'Kimlik ve Sorgulama API','d'=>'İran kimlik, banka ve hizmet sorgulamaları']],
-        ['icon' => 'rocket',   'slug' => 'site-builder', 'fa' => ['t' => 'سایت‌ساز', 'd' => 'سریع‌ترین راه برای راه‌اندازی کسب‌وکار آنلاین'],      'en' => ['t' => 'Site Builder', 'd' => 'The fastest way to launch your business online'],   'tr' => ['t' => 'Site Oluşturucu', 'd' => 'Online işinizi başlatmanın en hızlı yolu']],
-        ['icon' => 'umbrella', 'slug' => 'premium-support', 'fa' => ['t' => 'پشتیبانی چتر آبی', 'd' => 'خدمات پشتیبانی باکیفیت و حرفه‌ای ۲۴ ساعته'],   'en' => ['t' => 'Premium Support', 'd' => 'Professional 24/7 support services'],            'tr' => ['t' => 'Premium Destek', 'd' => '7/24 profesyonel ve kaliteli destek']],
-        ['icon' => 'flow',     'slug' => 'devops', 'fa' => ['t' => 'خدمات دواپس', 'd' => 'مدیریت چالش‌های فناوری با رویکردی چابک و هوشمند'],  'en' => ['t' => 'DevOps Services', 'd' => 'Agile, intelligent technology management'],      'tr' => ['t' => 'DevOps Hizmetleri', 'd' => 'Teknoloji süreçlerinin çevik ve akıllı yönetimi']],
-        ['icon' => 'shield',   'slug' => 'security', 'fa' => ['t' => 'امنیت', 'd' => 'حفاظت از سرویس‌های شما در برابر تهدیدات سایبری'],          'en' => ['t' => 'Security', 'd' => 'Protect your services against cyber threats'],          'tr' => ['t' => 'Güvenlik', 'd' => 'Hizmetlerinizi siber tehditlere karşı koruyun']],
-        ['icon' => 'lifebuoy', 'slug' => 'wordpress-care', 'fa' => ['t' => 'پشتیبانی وردپرس', 'd' => 'حل مشکلات وب‌سایت وردپرسی شما'],                'en' => ['t' => 'WordPress Care', 'd' => 'We fix your WordPress site issues'],              'tr' => ['t' => 'WordPress Bakımı', 'd' => 'WordPress sitenizin sorunlarını çözüyoruz']],
-        ['icon' => 'lock',     'slug' => 'ssl', 'fa' => ['t' => 'گواهینامه SSL', 'd' => 'برای کاربران وب‌سایتتان محیطی امن‌تر بسازید'],     'en' => ['t' => 'SSL Certificates', 'd' => 'Build a safer environment for your users'],     'tr' => ['t' => 'SSL Sertifikaları', 'd' => 'Kullanıcılarınız için daha güvenli bir ortam']],
+        ['icon'=>'shield','route'=>['identity.home'],'fa'=>['t'=>'وب‌سرویس احراز هویت','d'=>'احراز هویت و استعلام با اعتبار مشترک سرورنت'],'en'=>['t'=>'Identity & Inquiry API','d'=>'Iranian identity, banking and utility inquiries'],'tr'=>['t'=>'Kimlik ve Sorgulama API','d'=>'İran kimlik, banka ve hizmet sorgulamaları'], 'ru' => ['t' => 'API проверки личности и запросов', 'd' => 'Запросы по удостоверению личности, банкам и коммунальным услугам в Иране'], 'az' => ['t' => 'Kimlik və sorğu API-si', 'd' => 'İran üzrə kimlik, bank və kommunal xidmət sorğuları'], 'fr' => ['t' => 'API d\'identité et de vérification', 'd' => 'Vérifications d\'identité, bancaires et de services publics en Iran'], 'ar' => ['t' => 'واجهة API للهوية والاستعلام', 'd' => 'استعلامات الهوية والبنوك والخدمات العامة في إيران']],
+        ['icon' => 'rocket',   'slug' => 'site-builder', 'fa' => ['t' => 'سایت‌ساز', 'd' => 'سریع‌ترین راه برای راه‌اندازی کسب‌وکار آنلاین'],      'en' => ['t' => 'Site Builder', 'd' => 'The fastest way to launch your business online'],   'tr' => ['t' => 'Site Oluşturucu', 'd' => 'Online işinizi başlatmanın en hızlı yolu'], 'ru' => ['t' => 'Конструктор сайтов', 'd' => 'Самый быстрый способ запустить ваш бизнес в интернете'], 'az' => ['t' => 'Sayt qurucusu', 'd' => 'Biznesinizi onlayn başlatmağın ən sürətli yolu'], 'fr' => ['t' => 'Créateur de sites', 'd' => 'Le moyen le plus rapide de lancer votre activité en ligne'], 'ar' => ['t' => 'منشئ المواقع', 'd' => 'أسرع طريقة لإطلاق نشاطك التجاري على الإنترنت']],
+        ['icon' => 'umbrella', 'slug' => 'premium-support', 'fa' => ['t' => 'پشتیبانی چتر آبی', 'd' => 'خدمات پشتیبانی باکیفیت و حرفه‌ای ۲۴ ساعته'],   'en' => ['t' => 'Premium Support', 'd' => 'Professional 24/7 support services'],            'tr' => ['t' => 'Premium Destek', 'd' => '7/24 profesyonel ve kaliteli destek'], 'ru' => ['t' => 'Премиум-поддержка', 'd' => 'Профессиональная поддержка 24/7'], 'az' => ['t' => 'Premium dəstək', 'd' => '24/7 peşəkar dəstək xidmətləri'], 'fr' => ['t' => 'Assistance premium', 'd' => 'Services d\'assistance professionnelle 24 h/24 et 7 j/7'], 'ar' => ['t' => 'الدعم المميز', 'd' => 'خدمات دعم احترافية على مدار الساعة 24/7']],
+        ['icon' => 'flow',     'slug' => 'devops', 'fa' => ['t' => 'خدمات دواپس', 'd' => 'مدیریت چالش‌های فناوری با رویکردی چابک و هوشمند'],  'en' => ['t' => 'DevOps Services', 'd' => 'Agile, intelligent technology management'],      'tr' => ['t' => 'DevOps Hizmetleri', 'd' => 'Teknoloji süreçlerinin çevik ve akıllı yönetimi'], 'ru' => ['t' => 'Услуги DevOps', 'd' => 'Гибкое и интеллектуальное управление технологиями'], 'az' => ['t' => 'DevOps xidmətləri', 'd' => 'Çevik və ağıllı texnologiya idarəetməsi'], 'fr' => ['t' => 'Services DevOps', 'd' => 'Gestion agile et intelligente des technologies'], 'ar' => ['t' => 'خدمات DevOps', 'd' => 'إدارة تقنية مرنة وذكية']],
+        ['icon' => 'shield',   'slug' => 'security', 'fa' => ['t' => 'امنیت', 'd' => 'حفاظت از سرویس‌های شما در برابر تهدیدات سایبری'],          'en' => ['t' => 'Security', 'd' => 'Protect your services against cyber threats'],          'tr' => ['t' => 'Güvenlik', 'd' => 'Hizmetlerinizi siber tehditlere karşı koruyun'], 'ru' => ['t' => 'Безопасность', 'd' => 'Защитите свои сервисы от киберугроз'], 'az' => ['t' => 'Təhlükəsizlik', 'd' => 'Xidmətlərinizi kibertəhdidlərdən qoruyun'], 'fr' => ['t' => 'Sécurité', 'd' => 'Protégez vos services contre les cybermenaces'], 'ar' => ['t' => 'الأمان', 'd' => 'احمِ خدماتك من التهديدات السيبرانية']],
+        ['icon' => 'lifebuoy', 'slug' => 'wordpress-care', 'fa' => ['t' => 'پشتیبانی وردپرس', 'd' => 'حل مشکلات وب‌سایت وردپرسی شما'],                'en' => ['t' => 'WordPress Care', 'd' => 'We fix your WordPress site issues'],              'tr' => ['t' => 'WordPress Bakımı', 'd' => 'WordPress sitenizin sorunlarını çözüyoruz'], 'ru' => ['t' => 'Поддержка WordPress', 'd' => 'Решаем проблемы вашего сайта WordPress'], 'az' => ['t' => 'WordPress dəstəyi', 'd' => 'WordPress saytınızdakı problemləri həll edirik'], 'fr' => ['t' => 'Maintenance WordPress', 'd' => 'Nous résolvons les problèmes de votre site WordPress'], 'ar' => ['t' => 'صيانة WordPress', 'd' => 'نعالج مشكلات موقع WordPress الخاص بك']],
+        ['icon' => 'lock',     'slug' => 'ssl', 'fa' => ['t' => 'گواهینامه SSL', 'd' => 'برای کاربران وب‌سایتتان محیطی امن‌تر بسازید'],     'en' => ['t' => 'SSL Certificates', 'd' => 'Build a safer environment for your users'],     'tr' => ['t' => 'SSL Sertifikaları', 'd' => 'Kullanıcılarınız için daha güvenli bir ortam'], 'ru' => ['t' => 'SSL-сертификаты', 'd' => 'Создайте более безопасную среду для пользователей'], 'az' => ['t' => 'SSL sertifikatları', 'd' => 'İstifadəçiləriniz üçün daha təhlükəsiz mühit yaradın'], 'fr' => ['t' => 'Certificats SSL', 'd' => 'Créez un environnement plus sûr pour vos utilisateurs'], 'ar' => ['t' => 'شهادات SSL', 'd' => 'أنشئ بيئة أكثر أمانًا لمستخدميك']],
         // ⚠️ توضیحِ این آیتم عمداً «اورجینال» نمی‌گوید — لایسنس‌ها اشتراکی‌اند.
         // دلیلِ کاملش در بالای بلوکِ `licenses` در config/catalog/services.php.
-        ['icon' => 'key',      'slug' => 'licenses', 'fa' => ['t' => 'لایسنس‌ها', 'd' => 'لایسنس کنترل‌پنل با قیمت اقتصادی'],                   'en' => ['t' => 'Licenses', 'd' => 'Control panel licenses, economically priced'],        'tr' => ['t' => 'Lisanslar', 'd' => 'Ekonomik kontrol paneli lisansları']],
-        ['icon' => 'restore',  'cat' => 'hosting', 'slug' => 'backup', 'fa' => ['t' => 'هاست بکاپ', 'd' => 'در صورت بروز مشکل، اطلاعات شما حفظ خواهد شد'],        'en' => ['t' => 'Backup Hosting', 'd' => 'Your data stays safe, whatever happens'],         'tr' => ['t' => 'Yedek Hosting', 'd' => 'Ne olursa olsun verileriniz güvende']],
-        ['icon' => 'box',      'slug' => 'more', 'fa' => ['t' => 'خدمات بیشتر', 'd' => 'سایر خدمات تکمیلی سرورنت'],                          'en' => ['t' => 'More Services', 'd' => 'Other complementary services'],                    'tr' => ['t' => 'Diğer Hizmetler', 'd' => 'ServerNet\'in tamamlayıcı hizmetleri']],
+        ['icon' => 'key',      'slug' => 'licenses', 'fa' => ['t' => 'لایسنس‌ها', 'd' => 'لایسنس کنترل‌پنل با قیمت اقتصادی'],                   'en' => ['t' => 'Licenses', 'd' => 'Control panel licenses, economically priced'],        'tr' => ['t' => 'Lisanslar', 'd' => 'Ekonomik kontrol paneli lisansları'], 'ru' => ['t' => 'Лицензии', 'd' => 'Доступные лицензии на панели управления'], 'az' => ['t' => 'Lisenziyalar', 'd' => 'Sərfəli idarəetmə paneli lisenziyaları'], 'fr' => ['t' => 'Licences', 'd' => 'Licences de panneaux de contrôle à prix abordable'], 'ar' => ['t' => 'التراخيص', 'd' => 'تراخيص لوحات التحكم بأسعار اقتصادية']],
+        ['icon' => 'restore',  'cat' => 'hosting', 'slug' => 'backup', 'fa' => ['t' => 'هاست بکاپ', 'd' => 'در صورت بروز مشکل، اطلاعات شما حفظ خواهد شد'],        'en' => ['t' => 'Backup Hosting', 'd' => 'Your data stays safe, whatever happens'],         'tr' => ['t' => 'Yedek Hosting', 'd' => 'Ne olursa olsun verileriniz güvende'], 'ru' => ['t' => 'Хостинг резервных копий', 'd' => 'Ваши данные остаются защищёнными даже при сбоях'], 'az' => ['t' => 'Ehtiyat nüsxə hostinqi', 'd' => 'Problem yarandıqda da məlumatlarınız qorunur'], 'fr' => ['t' => 'Hébergement de sauvegarde', 'd' => 'Vos données restent protégées en cas d\'incident'], 'ar' => ['t' => 'استضافة النسخ الاحتياطي', 'd' => 'تبقى بياناتك محفوظة عند حدوث مشكلة']],
+        ['icon' => 'box',      'slug' => 'more', 'fa' => ['t' => 'خدمات بیشتر', 'd' => 'سایر خدمات تکمیلی سرورنت'],                          'en' => ['t' => 'More Services', 'd' => 'Other complementary services'],                    'tr' => ['t' => 'Diğer Hizmetler', 'd' => 'ServerNet\'in tamamlayıcı hizmetleri'], 'ru' => ['t' => 'Другие услуги', 'd' => 'Дополнительные услуги ServerNet'], 'az' => ['t' => 'Digər xidmətlər', 'd' => 'ServerNet-in digər tamamlayıcı xidmətləri'], 'fr' => ['t' => 'Autres services', 'd' => 'Autres services complémentaires'], 'ar' => ['t' => 'خدمات إضافية', 'd' => 'خدمات ServerNet التكميلية الأخرى']],
     ],
 
     /*
@@ -611,12 +611,12 @@ return [
     |----------------------------------------------------------------------
     */
     'tools_menu' => [
-        ['icon' => 'gauge',      'slug' => 'seo',         'fa' => ['t' => 'بررسی سئو و سلامت سایت', 'd' => 'تحلیل سئو، سرعت، امنیت و موبایل'], 'en' => ['t' => 'SEO & Site Checker', 'd' => 'SEO, speed, security & mobile analysis'], 'tr' => ['t' => 'SEO ve Site Denetleyici', 'd' => 'SEO, hız ve güvenlik analizi']],
-        ['icon' => 'search',     'slug' => 'whois',       'fa' => ['t' => 'استعلام Whois', 'd' => 'اطلاعات کامل ثبت هر دامنه'],                       'en' => ['t' => 'Whois Lookup', 'd' => 'Full registration data for any domain'],          'tr' => ['t' => 'Whois Sorgu', 'd' => 'Her alan adının tam kayıt verisi']],
-        ['icon' => 'globe',      'slug' => 'ip',          'fa' => ['t' => 'بررسی IP', 'd' => 'موقعیت، ISP و اطلاعات کامل هر IP'],                     'en' => ['t' => 'IP Checker', 'd' => 'Location, ISP and full details of any IP'],          'tr' => ['t' => 'IP Sorgu', 'd' => 'Her IP\'nin konumu ve detayları']],
-        ['icon' => 'video',      'slug' => 'meet',        'fa' => ['t' => 'جلسات آنلاین', 'd' => 'ویدیوکنفرانس امن بدون نصب نرم‌افزار'],              'en' => ['t' => 'Online Meetings', 'd' => 'Secure video meetings, zero installation'],      'tr' => ['t' => 'Online Toplantı', 'd' => 'Kurulumsuz güvenli görüntülü toplantı']],
-        ['icon' => 'smartphone', 'slug' => 'app-builder', 'fa' => ['t' => 'اپلیکیشن‌ساز', 'd' => 'ساخت اپ اندروید و iOS بدون کدنویسی'],               'en' => ['t' => 'App Builder', 'd' => 'Build Android & iOS apps without code'],             'tr' => ['t' => 'Uygulama Oluşturucu', 'd' => 'Kodsuz Android ve iOS uygulaması']],
-        ['icon' => 'search',     'slug' => 'domain-ideas', 'fa' => ['t' => 'پیشنهادگر نام دامنه', 'd' => 'نام برنددار با هوش مصنوعی + ثبت همان‌جا'],   'en' => ['t' => 'Domain Name Ideas', 'd' => 'Brandable AI name ideas, register right here'], 'tr' => ['t' => 'Alan Adı Fikirleri', 'd' => 'Yapay zeka ile marka isim önerileri']],
+        ['icon' => 'gauge',      'slug' => 'seo',         'fa' => ['t' => 'بررسی سئو و سلامت سایت', 'd' => 'تحلیل سئو، سرعت، امنیت و موبایل'], 'en' => ['t' => 'SEO & Site Checker', 'd' => 'SEO, speed, security & mobile analysis'], 'tr' => ['t' => 'SEO ve Site Denetleyici', 'd' => 'SEO, hız ve güvenlik analizi'], 'ru' => ['t' => 'Проверка SEO и сайта', 'd' => 'Анализ SEO, скорости, безопасности и мобильной версии'], 'az' => ['t' => 'SEO və sayt yoxlaması', 'd' => 'SEO, sürət, təhlükəsizlik və mobil analiz'], 'fr' => ['t' => 'Analyse SEO et site web', 'd' => 'Analyse SEO, vitesse, sécurité et mobile'], 'ar' => ['t' => 'فحص SEO والموقع', 'd' => 'تحليل تحسين محركات البحث والسرعة والأمان والهواتف']],
+        ['icon' => 'search',     'slug' => 'whois',       'fa' => ['t' => 'استعلام Whois', 'd' => 'اطلاعات کامل ثبت هر دامنه'],                       'en' => ['t' => 'Whois Lookup', 'd' => 'Full registration data for any domain'],          'tr' => ['t' => 'Whois Sorgu', 'd' => 'Her alan adının tam kayıt verisi'], 'ru' => ['t' => 'Поиск Whois', 'd' => 'Полные сведения о регистрации домена'], 'az' => ['t' => 'Whois sorğusu', 'd' => 'İstənilən domenin tam qeydiyyat məlumatı'], 'fr' => ['t' => 'Recherche Whois', 'd' => 'Données d\'enregistrement complètes de tout domaine'], 'ar' => ['t' => 'استعلام Whois', 'd' => 'بيانات التسجيل الكاملة لأي نطاق']],
+        ['icon' => 'globe',      'slug' => 'ip',          'fa' => ['t' => 'بررسی IP', 'd' => 'موقعیت، ISP و اطلاعات کامل هر IP'],                     'en' => ['t' => 'IP Checker', 'd' => 'Location, ISP and full details of any IP'],          'tr' => ['t' => 'IP Sorgu', 'd' => 'Her IP\'nin konumu ve detayları'], 'ru' => ['t' => 'Проверка IP', 'd' => 'Местоположение, провайдер и сведения об IP'], 'az' => ['t' => 'IP yoxlaması', 'd' => 'İstənilən IP-nin yeri, provayderi və məlumatları'], 'fr' => ['t' => 'Vérification IP', 'd' => 'Localisation, FAI et détails d\'une adresse IP'], 'ar' => ['t' => 'فحص IP', 'd' => 'الموقع ومزود الإنترنت وتفاصيل أي عنوان IP']],
+        ['icon' => 'video',      'slug' => 'meet',        'fa' => ['t' => 'جلسات آنلاین', 'd' => 'ویدیوکنفرانس امن بدون نصب نرم‌افزار'],              'en' => ['t' => 'Online Meetings', 'd' => 'Secure video meetings, zero installation'],      'tr' => ['t' => 'Online Toplantı', 'd' => 'Kurulumsuz güvenli görüntülü toplantı'], 'ru' => ['t' => 'Онлайн-встречи', 'd' => 'Безопасные видеовстречи без установки'], 'az' => ['t' => 'Onlayn görüşlər', 'd' => 'Quraşdırma tələb etməyən təhlükəsiz videokonfrans'], 'fr' => ['t' => 'Réunions en ligne', 'd' => 'Visioconférences sécurisées sans installation'], 'ar' => ['t' => 'اجتماعات عبر الإنترنت', 'd' => 'اجتماعات فيديو آمنة دون تثبيت']],
+        ['icon' => 'smartphone', 'slug' => 'app-builder', 'fa' => ['t' => 'اپلیکیشن‌ساز', 'd' => 'ساخت اپ اندروید و iOS بدون کدنویسی'],               'en' => ['t' => 'App Builder', 'd' => 'Build Android & iOS apps without code'],             'tr' => ['t' => 'Uygulama Oluşturucu', 'd' => 'Kodsuz Android ve iOS uygulaması'], 'ru' => ['t' => 'Конструктор приложений', 'd' => 'Создавайте приложения Android и iOS без кода'], 'az' => ['t' => 'Tətbiq qurucusu', 'd' => 'Kodsuz Android və iOS tətbiqləri yaradın'], 'fr' => ['t' => 'Créateur d\'applications', 'd' => 'Créez des applications Android et iOS sans code'], 'ar' => ['t' => 'منشئ التطبيقات', 'd' => 'أنشئ تطبيقات Android وiOS دون برمجة']],
+        ['icon' => 'search',     'slug' => 'domain-ideas', 'fa' => ['t' => 'پیشنهادگر نام دامنه', 'd' => 'نام برنددار با هوش مصنوعی + ثبت همان‌جا'],   'en' => ['t' => 'Domain Name Ideas', 'd' => 'Brandable AI name ideas, register right here'], 'tr' => ['t' => 'Alan Adı Fikirleri', 'd' => 'Yapay zeka ile marka isim önerileri'], 'ru' => ['t' => 'Идеи доменных имён', 'd' => 'ИИ предложит имя бренда, регистрируйте сразу'], 'az' => ['t' => 'Domen adı ideyaları', 'd' => 'Süni intellektlə brend adı təklifləri və dərhal qeydiyyat'], 'fr' => ['t' => 'Idées de noms de domaine', 'd' => 'Des idées de marque par IA, à enregistrer directement'], 'ar' => ['t' => 'أفكار أسماء النطاقات', 'd' => 'اقتراح أسماء ملائمة للعلامات بالذكاء الاصطناعي مع تسجيلها فورًا']],
     ],
 
     /*
@@ -625,10 +625,10 @@ return [
     |----------------------------------------------------------------------
     */
     'knowledge_menu' => [
-        ['icon' => 'book',   'route' => 'blog.index', 'fa' => ['t' => 'بلاگ', 'd' => 'داستان‌های دنیای تکنولوژی و دیجیتال'],             'en' => ['t' => 'Blog', 'd' => 'Stories from the tech & digital world'],       'tr' => ['t' => 'Blog', 'd' => 'Teknoloji ve dijital dünyadan hikayeler']],
-        ['icon' => 'mic',    'anchor' => 'webinars', 'fa' => ['t' => 'وبینارها', 'd' => 'آخرین وبینارهای سرورنت'],                           'en' => ['t' => 'Webinars', 'd' => 'Latest ServerNet webinars'],               'tr' => ['t' => 'Webinarlar', 'd' => 'ServerNet\'in son webinarları']],
-        ['icon' => 'layout', 'route' => 'docs.index', 'fa' => ['t' => 'مستندات', 'd' => 'راهنمای استفاده از محصولات سرورنت'],           'en' => ['t' => 'Documentation', 'd' => 'Product guides & how-tos'],           'tr' => ['t' => 'Dokümantasyon', 'd' => 'Ürün kullanım kılavuzları']],
-        ['icon' => 'cap',    'anchor' => 'learning', 'fa' => ['t' => 'سایر موارد آموزشی', 'd' => 'رویداد، دوره آموزشی، پادکست و…'],          'en' => ['t' => 'Learning & Events', 'd' => 'Events, courses, podcasts & more'], 'tr' => ['t' => 'Eğitim & Etkinlikler', 'd' => 'Etkinlik, kurs, podcast ve daha fazlası']],
+        ['icon' => 'book',   'route' => 'blog.index', 'fa' => ['t' => 'بلاگ', 'd' => 'داستان‌های دنیای تکنولوژی و دیجیتال'],             'en' => ['t' => 'Blog', 'd' => 'Stories from the tech & digital world'],       'tr' => ['t' => 'Blog', 'd' => 'Teknoloji ve dijital dünyadan hikayeler'], 'ru' => ['t' => 'Блог', 'd' => 'Истории из мира технологий и цифровых решений'], 'az' => ['t' => 'Bloq', 'd' => 'Texnologiya və rəqəmsal dünyadan hekayələr'], 'fr' => ['t' => 'Blog', 'd' => 'Actualités du monde technologique et numérique'], 'ar' => ['t' => 'المدونة', 'd' => 'قصص من عالم التقنية والرقمنة']],
+        ['icon' => 'mic',    'anchor' => 'webinars', 'fa' => ['t' => 'وبینارها', 'd' => 'آخرین وبینارهای سرورنت'],                           'en' => ['t' => 'Webinars', 'd' => 'Latest ServerNet webinars'],               'tr' => ['t' => 'Webinarlar', 'd' => 'ServerNet\'in son webinarları'], 'ru' => ['t' => 'Вебинары', 'd' => 'Последние вебинары ServerNet'], 'az' => ['t' => 'Vebinarlar', 'd' => 'ServerNet-in son vebinarları'], 'fr' => ['t' => 'Webinaires', 'd' => 'Les derniers webinaires ServerNet'], 'ar' => ['t' => 'الندوات عبر الإنترنت', 'd' => 'أحدث ندوات ServerNet عبر الإنترنت']],
+        ['icon' => 'layout', 'route' => 'docs.index', 'fa' => ['t' => 'مستندات', 'd' => 'راهنمای استفاده از محصولات سرورنت'],           'en' => ['t' => 'Documentation', 'd' => 'Product guides & how-tos'],           'tr' => ['t' => 'Dokümantasyon', 'd' => 'Ürün kullanım kılavuzları'], 'ru' => ['t' => 'Документация', 'd' => 'Руководства и инструкции по продуктам'], 'az' => ['t' => 'Sənədləşdirmə', 'd' => 'Məhsul təlimatları və istifadə bələdçiləri'], 'fr' => ['t' => 'Documentation', 'd' => 'Guides et modes d\'emploi des produits'], 'ar' => ['t' => 'الوثائق', 'd' => 'أدلة المنتجات وتعليمات الاستخدام']],
+        ['icon' => 'cap',    'anchor' => 'learning', 'fa' => ['t' => 'سایر موارد آموزشی', 'd' => 'رویداد، دوره آموزشی، پادکست و…'],          'en' => ['t' => 'Learning & Events', 'd' => 'Events, courses, podcasts & more'], 'tr' => ['t' => 'Eğitim & Etkinlikler', 'd' => 'Etkinlik, kurs, podcast ve daha fazlası'], 'ru' => ['t' => 'Обучение и события', 'd' => 'События, курсы, подкасты и другое'], 'az' => ['t' => 'Təlim və tədbirlər', 'd' => 'Tədbirlər, kurslar, podkastlar və daha çox'], 'fr' => ['t' => 'Formation et événements', 'd' => 'Événements, cours, podcasts et plus'], 'ar' => ['t' => 'التعلّم والفعاليات', 'd' => 'فعاليات ودورات وبودكاست والمزيد']],
     ],
 
     /*
