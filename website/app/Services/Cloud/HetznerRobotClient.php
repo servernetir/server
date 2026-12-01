@@ -370,6 +370,9 @@ class HetznerRobotClient implements CloudProvider
     /** No supplier comment: Robot processes commented orders manually. */
     public function submitDedicatedGpuOrder(array $request): array
     {
+        if (! RobotGpuSales::paidContractInstalled()) {
+            return ['ok' => false, 'transaction' => null];
+        }
         $r = $this->req('POST', '/order/server/transaction', $request);
         return ['ok' => $r['ok'] && $r['status'] === 201,
             'transaction' => $r['body']['transaction'] ?? null];
@@ -394,6 +397,9 @@ class HetznerRobotClient implements CloudProvider
 
     public function cancelDedicatedGpuServer(string $id): bool
     {
+        if (! RobotGpuSales::paidContractInstalled()) {
+            return false;
+        }
         $r = $this->req('POST', '/server/'.rawurlencode($id).'/cancellation', [
             'cancellation_date' => 'now', 'reserve_location' => 'false',
         ]);

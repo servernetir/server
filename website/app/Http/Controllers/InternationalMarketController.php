@@ -35,6 +35,13 @@ final class InternationalMarketController extends Controller
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
         }
 
+        if ($marketPage === 'gpu') {
+            // Pilot routes remain informational, even after an independent
+            // paid launch. They never hand off a transactional order link.
+            $market['dedicatedCards'] = app(\App\Services\Cloud\RobotGpuPresentation::class)->cards(false);
+            $market['dedicatedReviewUrl'] = ConsoleHost::siteUrl(route('en.contact', [], false));
+        }
+
         return view('pages.international-market', $market);
     }
 }

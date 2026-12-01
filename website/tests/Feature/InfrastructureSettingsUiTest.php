@@ -209,6 +209,24 @@ class InfrastructureSettingsUiTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_gpu_eligibility_controls_cannot_be_submitted_before_reviewed_paid_source_release(): void
+    {
+        config(['robot_gpu_launch.paid_contract_installed' => false]);
+        $document = $this->document($this->page());
+        $this->assertSame(0, $document->query('//input[@name="robot_gpu_config_present"]')->length);
+        $this->assertSame(0, $document->query('//input[@name="robot_gpu_sales_enabled"]')->length);
+        $keys = ['robot_gpu_sales_enabled', 'robot_gpu_allowed_countries',
+            'robot_gpu_eligibility_approval', 'robot_gpu_reviewed_profiles', 'robot_gpu_expiry_mode'];
+        $before = Setting::whereIn('key', $keys)->orderBy('key')->pluck('value', 'key')->all();
+        $this->from('/admin/settings?tab=infra')->post('/admin/settings', [
+            'tab' => 'infra', 'robot_gpu_config_present' => 1, 'robot_gpu_sales_enabled' => 1,
+            'robot_gpu_allowed_countries' => 'DE', 'robot_gpu_eligibility_approval' => 'fixture-reference',
+            'robot_gpu_profile_ids' => '1', 'robot_gpu_review_confirmed' => 1, 'robot_gpu_expiry_mode' => 'terminate',
+        ])->assertRedirect('/admin/settings?tab=infra')->assertSessionHasNoErrors();
+        $this->assertSame($before, Setting::whereIn('key', $keys)->orderBy('key')->pluck('value', 'key')->all());
+        Http::assertNothingSent();
+    }
+
     public function test_inline_preflight_records_only_account_connection_evidence(): void
     {
         $preflight = $this->mock(\App\Services\Cloud\VpsTcPreflight::class);

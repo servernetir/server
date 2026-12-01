@@ -48,6 +48,7 @@ final class RobotGpuExpiry
         if (! $invoice->service_id) { return false; }
         $service = Service::find($invoice->service_id);
         if (! $service || ! RobotGpuSales::handles($service)) { return false; }
+        if (! RobotGpuSales::paidContractInstalled()) { return true; }
         if ((int) $invoice->id === (int) data_get($service->provision_meta, 'dedicated_gpu.invoice_id')) {
             return app(RobotGpuSales::class)->initialInvoiceClosed($invoice, $service);
         }
@@ -57,7 +58,7 @@ final class RobotGpuExpiry
 
     public function remind(Service $service, ?Invoice $invoice, int $stage): bool
     {
-        if (! $invoice || ! self::renewalInvoice($invoice, $service) || $invoice->due() <= 0
+        if (! RobotGpuSales::paidContractInstalled() || ! $invoice || ! self::renewalInvoice($invoice, $service) || $invoice->due() <= 0
             || ! $service->customer || blank($service->customer->email)) {
             return false;
         }
@@ -109,6 +110,7 @@ final class RobotGpuExpiry
 
     public function expire(Service $service, bool $dry = false): string
     {
+        if (! RobotGpuSales::paidContractInstalled()) { return 'review'; }
         $deadline = RenewalTerms::serviceDeadline($service);
         if (! $deadline || $deadline->copy()->addMinutes(35)->isFuture()) { return 'pending'; }
         if ($dry) { return 'pending'; }

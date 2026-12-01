@@ -48,7 +48,7 @@ final class RobotGpuOrders
 
     public function progress(Service $service, CloudPlan $plan, bool $allowCreate): array
     {
-        if (! RobotGpuSales::handles($service) || ! $plan->isRobotGpu()) {
+        if (! RobotGpuSales::paidContractInstalled() || ! RobotGpuSales::handles($service) || ! $plan->isRobotGpu()) {
             return $this->held('Dedicated GPU contract not verified.');
         }
         $lock = $this->lock($service);
@@ -304,7 +304,7 @@ final class RobotGpuOrders
      */
     public function release(Service $service): bool
     {
-        if (! RobotGpuSales::handles($service) || ! $service->fresh()?->isDead()) {
+        if (! RobotGpuSales::paidContractInstalled() || ! RobotGpuSales::handles($service) || ! $service->fresh()?->isDead()) {
             return false;
         }
         $lock = $this->lock($service);

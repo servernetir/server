@@ -49,6 +49,9 @@
                 </article>
             @endforeach
         </section>
+        @if($marketPage === 'gpu')
+            @include('partials.dedicated-gpu', ['dedicatedCards' => $dedicatedCards ?? []])
+        @endif
         <section class="market-related">
             <h2>{{ $marketPage === 'home' ? $marketContent['product_heading'] : $marketContent['related_heading'] }}</h2>
             <div class="market-grid">
