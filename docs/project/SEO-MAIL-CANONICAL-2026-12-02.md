@@ -35,9 +35,9 @@ Do not replay its old class or overwrite the new image to make its preimage pass
 
 The standing owner authorization permits enrollment after Git review and tests.
 The new immutable one-file profile adds no general enrollment or capsule authority.
-The reviewed operator installer checks all 26 current files against observed live
-hashes, preserves all 15 existing profiles and the delegation policy byte for byte,
-then swaps a verified 28-file directory under all four shared locks, retaining the
+The reviewed operator installer checks all 28 current files against observed live
+hashes, preserves all 16 existing profiles and the delegation policy byte for byte,
+then swaps a verified 30-file directory under all four shared locks, retaining the
 old directory. Runtime install uses the trusted operator's preimage, backup and
 journal. Its pending-activation result is not production acceptance.
 
@@ -60,7 +60,7 @@ Implementation prepared; current CI, Git merge, installation, FPM and public HTT
 receipts will be added after execution. No current production success is claimed
 by this initial document.
 
-The operator preimages were refreshed after the concurrent final-GPU profile was
-installed: the exact catalog from develop `327de141e429835b05e09291fb3d3ef1c1424b64`
-now matches the observed 26-file operator. That profile is preserved; its packet
+The operator preimages were refreshed after the concurrent final-GPU and GPU-preview profiles were
+installed: the exact catalog from develop `1fd67d5274e6cf872069b2d645254ead06a56c12`
+now matches the observed 28-file operator. That profile is preserved; its packet
 is not applied as part of this SEO release.

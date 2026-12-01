@@ -31,6 +31,10 @@ from gpu_followup_scope import (
     FINAL_OVERLAY_COUNTS as GPU_DISCLOSURE_FINAL_OVERLAY_COUNTS,
     expected_profile as gpu_followup_profile, expected_rows as gpu_followup_rows,
 )
+from dedicated_gpu_preview_followup_scope import (
+    GPU_PREVIEW_FOLLOWUP_RELEASE, OVERLAY_COUNTS as GPU_PREVIEW_OVERLAY_COUNTS,
+    expected_profile as gpu_preview_followup_profile, expected_rows as gpu_preview_followup_rows,
+)
 
 from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
                             expected_rows as seo_mail_rows)
@@ -61,6 +65,7 @@ PROFILE_NAMES = {
     GPU_FAQ_MORE_RELEASE: 'gpu-storage-faq-more-locales-profile.json',
     GPU_IDLE_RETENTION_RELEASE: 'gpu-idle-retention-source-profile.json',
     GPU_DISCLOSURE_FINAL_RELEASE: 'gpu-disclosure-final-source-profile.json',
+    GPU_PREVIEW_FOLLOWUP_RELEASE: 'dedicated-gpu-preview-followup-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -164,7 +169,7 @@ BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servern
 REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                     *GPU_FOLLOWUP_RELEASES, SEO_MAIL_RELEASE))
+                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, SEO_MAIL_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -223,6 +228,8 @@ def profile(release=RELEASE):
         validate_crypto_hosting_core_profile(enrolled)
     elif release in GPU_FOLLOWUP_RELEASES:
         validate_gpu_followup_profile(enrolled)
+    elif release == GPU_PREVIEW_FOLLOWUP_RELEASE:
+        validate_gpu_preview_followup_profile(enrolled)
     return enrolled
 
 
@@ -350,6 +357,11 @@ def validate_seo_mail_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == seo_mail_profile(), 'unexpected_seo_mail_profile')
 
 
+def validate_gpu_preview_followup_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == gpu_preview_followup_profile(),
+            'unexpected_gpu_preview_followup_profile')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
@@ -376,6 +388,10 @@ def validate_scope(rows, enrolled):
     if release in GPU_FOLLOWUP_RELEASES:
         validate_gpu_followup_profile(enrolled)
         require(rows == gpu_followup_rows(release), 'unexpected_gpu_followup_scope')
+        return
+    if release == GPU_PREVIEW_FOLLOWUP_RELEASE:
+        validate_gpu_preview_followup_profile(enrolled)
+        require(rows == gpu_preview_followup_rows(), 'unexpected_gpu_preview_followup_scope')
         return
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
@@ -435,6 +451,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_crypto_hosting_core_profile(enrolled)
     if enrolled['release'] in GPU_FOLLOWUP_RELEASES:
         validate_gpu_followup_profile(enrolled)
+    if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
+        validate_gpu_preview_followup_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
@@ -478,6 +496,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_gpu_disclosure_final_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
+    if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_gpu_preview_followup_overlays')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
         require(set(row) == {'source', 'destination', 'operation', 'before', 'after'}
@@ -566,6 +587,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_disclosure_final_edit')
+            if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == GPU_PREVIEW_OVERLAY_COUNTS[row['source']],
+                        'invalid_gpu_preview_followup_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_preview_followup_edit')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')

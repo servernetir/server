@@ -14,6 +14,7 @@ on:
       - 'scripts/releases/gpu-storage-faq-source-20261130/**'
       - 'scripts/releases/gpu-storage-faq-more-locales-20261202/**'
       - 'scripts/releases/gpu-idle-retention-source-20261202/**'
+      - 'scripts/releases/dedicated-gpu-preview-followup-20261202/**'
       - 'scripts/releases/gpu-disclosure-final-source-20261202/**'
       - 'scripts/international-market-pilot-20261128/reconciliation-overlays.json'
       - '.github/workflows/owner-web-release-executor.yml'

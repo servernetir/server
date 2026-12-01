@@ -23,6 +23,7 @@ from dedicated_gpu_public_prices_scope import GPU_PUBLIC_PRICES_RELEASE, expecte
 from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_storage_faq_rows
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
+from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
 
 
 class ReleaseError(RuntimeError):
@@ -197,6 +198,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gpu_storage_faq_transaction_scope')
     if release in GPU_FOLLOWUP_RELEASES and rows != gpu_followup_rows(release):
         raise ReleaseError('invalid_gpu_followup_transaction_scope')
+    if release == GPU_PREVIEW_FOLLOWUP_RELEASE and rows != gpu_preview_followup_rows():
+        raise ReleaseError('invalid_gpu_preview_followup_transaction_scope')
     if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():
         raise ReleaseError('invalid_crypto_hosting_core_transaction_scope')
     scope = []

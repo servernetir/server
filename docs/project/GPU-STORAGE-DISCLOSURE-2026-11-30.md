@@ -48,3 +48,7 @@ checks the FAQ even with no offers, direct translation values for all seven
 languages and placement of the explanatory purchase note before submit.
 Catalog and form values remain unchanged. No real provider requests, order
 or wallet transaction are made.
+
+## Production update — 2 December 2026
+
+See the [verified production acceptance and release receipt](GPU-IDLE-PRODUCTION-2026-12-02.md). The five currently public GPU pages show the new disclosure and active policy. Seven dictionaries are installed; no locale gate was changed. The actual pilot pages render the same storage FAQ, and shutdown and notice wording explicitly distinguish local-file loss from profile retention.

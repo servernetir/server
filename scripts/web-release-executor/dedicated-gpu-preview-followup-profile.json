@@ -1,0 +1,40 @@
+{
+  "release": "dedicated-gpu-preview-followup-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "394c7314327a0807760e8a05fc33d3d8a212bc3e",
+  "git_source_commit": "815ca02bb8c3f04f051dea1a02047593477b1371",
+  "manifest_sha256": "6236fe618c5260b1ec702577de1b186febad54e7f02e0787525d34a172f7df60",
+  "overlay_sha256": "04c7c4b9da3b497f42db26c69c2de1ba11f4c2cef7b3b8f6de47c1885f50b12c",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/RobotGpuSales.php",
+      "destination": "servernet_app/app/Services/Cloud/RobotGpuSales.php",
+      "sha256": "513355ed3a4cd4ca6e13f322d89cda45128c0691f4966c15793b824741970f37"
+    },
+    {
+      "source": "website/app/Services/Cloud/HetznerRobotClient.php",
+      "destination": "servernet_app/app/Services/Cloud/HetznerRobotClient.php",
+      "sha256": "6bd40e0993859490c0a03437a5b7aaa0127a17ba81c8b987181219f7d876a105"
+    },
+    {
+      "source": "website/app/Services/Cloud/RobotGpuPresentation.php",
+      "destination": "servernet_app/app/Services/Cloud/RobotGpuPresentation.php",
+      "sha256": "488fe2fa6a99e5844987b773d8a5cbf8756b3f26f144cf07e380fc64497f01af"
+    },
+    {
+      "source": "website/resources/views/partials/dedicated-gpu.blade.php",
+      "destination": "servernet_app/resources/views/partials/dedicated-gpu.blade.php",
+      "sha256": "025f7714fc83763b28ca6d6b64d2f523515cb31ba82f64b1edcd5bd762821c39"
+    },
+    {
+      "source": "website/app/Http/Controllers/InternationalMarketController.php",
+      "destination": "servernet_app/app/Http/Controllers/InternationalMarketController.php",
+      "sha256": "9fa37ed32ae8abded8917c6597766bb615ebce18e139605ba5dde21d5eca71b9"
+    },
+    {
+      "source": "website/resources/views/pages/international-market.blade.php",
+      "destination": "servernet_app/resources/views/pages/international-market.blade.php",
+      "sha256": "a492150b353cf8c40e403779229649240e3d78f6acf667982ed7e7f42add5164"
+    }
+  ]
+}

@@ -2,10 +2,12 @@
   "brain-audit-source-profile.json": "b4c1efd2aceb5f6e4b78863f39b0ceaf2510b70de6287f35ab156c309f04c9c4",
   "browser-push-source-a-profile.json": "a31f6cd765dafc70a5e835531d147e07857ed411c87975040d180629c0267994",
   "browser-push-source-b-profile.json": "d92589e37077ca675055b28f35236b57d949bf15aab5dbc7a919035bc2403062",
-  "bundle.py": "4dc4f768bfa634a39742b0e100996f81415e4e82bbb20a09106668668d19e7cb",
+  "bundle.py": "47dfa166238683fa79dd0cd3ca8a176bc5b97f6bc06ff7f7d509c54e6935118e",
   "crypto-hosting-core-profile.json": "1132994c801ed4bca693f4cba34164af07f5a9a4033345abd9ff926a5d10652b",
   "crypto_hosting_core_scope.py": "fe9fc89156555f15fc88f2e96f89d091d3095d6018b5ff1f2915fa98e8ca550b",
+  "dedicated-gpu-preview-followup-profile.json": "4f5daa0688d19246bd4f0e8f1d8f0a4522f5aa6def5da89f416e62a9332264da",
   "dedicated-gpu-public-prices-profile.json": "4d07e1ba803cf120fd1eb052fd6d96549c794e1bf0957fc64f774329afe06852",
+  "dedicated_gpu_preview_followup_scope.py": "db00cb71daee97ef4a530e9806c449e30daf3c38ee4ca99631b7046bdb76f56a",
   "dedicated_gpu_public_prices_scope.py": "bdb11d76e9be105394551520dab0835463783e2d1e30009e12d226e90afd11d1",
   "delegated_authorization.py": "def08201fb9913403684ff0a60389adaa6ec420a1928c6f95cea62b079ecec2b",
   "gpu-disclosure-final-source-profile.json": "5653fce1c2ddb339f04e63ab211d67f959a2759df477b5932cf889a9d2dce5fa",
@@ -20,9 +22,9 @@
   "localization-ru-az-stage-profile.json": "cc9a112cfcbb6d2b7639b646d0696979253a2c7c9a159824113a748f6f31dea8",
   "pilot-profile.json": "99956735edd5f120d90ade422fb349e60ea3af8f312e7e94d1cdf0fd1435cfbd",
   "relay-checkpoint-profile.json": "95c431d579dfbcd688a663d62ce4e769247f15b0ad55512f2d4a84dea741bb21",
-  "release_operator.py": "5e643ba1492d2e85cc6626540bcb806b3fe8ce295e7a372949bef3a87babd97b",
+  "release_operator.py": "5d755fad3ab512bc541823d614ae233df218cb8388a7b1f40c2a754f9bcb4b70",
   "seo-discovery-source-profile.json": "c99e6187b3ae4caf067f64e10a3bde6df67bdda7084c6d11c7addd0aa7f443aa",
   "seo_discovery_release_scope.py": "8917a164a7ac5d8829116e70433661761cd1134559cff3c37131fb9636bed99a",
   "seo_discovery_scope.py": "aa0323821a60b78c1c21b631da0993d04cfa0df7ee0a324272515322a6ac445e",
-  "transaction.py": "e95df09cc6bc6d4a893ad6b4f7d4d80174e914b581a2e1256fde8bd7280b6f6f"
+  "transaction.py": "6693035f8ac03e2744d6aea7810367eeee829e1259912598cff68413884d79b1"
 }

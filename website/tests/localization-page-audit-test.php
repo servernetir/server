@@ -51,7 +51,7 @@ foreach (['fa', 'tr'] as $locale) {
     pageAuditExpect(array_diff_key($modelKeys, $base) === [] && array_diff_key($base, $modelKeys) === [],
         "$locale/ai_model must agree on the reference key set");
 }
-foreach (['fr', 'ar'] as $locale) {
+foreach (TARGET_LOCALES as $locale) {
     $model = require $path.$locale.'/ai_model.php';
     $flat = flattenDictionary($model);
     pageAuditExpect(compareDictionaries($modelKeys, $flat) === ['missing' => [], 'extra' => [], 'invalid' => []],
@@ -70,12 +70,22 @@ foreach (['fr', 'ar'] as $locale) {
         pageAuditExpect($start[0] === $end[0], "$locale/ai_model.$key must preserve literal numbers");
     }
     foreach ([
+        'native_connect_ready' => ['ai:native', '/v1/inference', '202', 'URL'],
         'native_billing_ready' => ['PCM WAV', 'H.264 MP4'],
+        'native_legacy_intro_ready' => ['prompt'],
         'native_workflow_ready' => ['ai:native', '/v1/inference', 'model', ':id', 'X-Request-Id', 'X-ServerNet-Charge-Irt', 'Idempotency-Key'],
-        'native_workflow_async' => ['HTTP 202', 'result_url'],
+        'native_workflow_async' => ['HTTP 202', 'id', 'result_url'],
+        'native_token_billing_ready' => ['X-ServerNet-Charge-Irt'],
+        'native_legacy_uses.1' => ['max_tokens'],
         'native_formulas.seedance_video_tokens' => ['480p', '16:9', '4', '10'],
         'native_formulas.input_video_duration' => [':seconds', ':size_limit', 'H.264 MP4'],
+        'native_formulas.avatar_audio_duration' => ['PCM WAV', '10'],
+        'native_formulas.reference_media' => ['H.264 MP4', 'media', '10'],
         'native_limit_ready' => ['GET /v1/models'],
+        'gateway_date' => ['/v1/inference', 'UTF-8'],
+        'maxBytes' => ['UTF-8'],
+        'example_note' => [':scope', 'ai:models:read', 'SERVERNET_API_KEY'],
+        'native_file_download_ready' => ['24'],
         'types.embedding.workflow' => ['/v1/embeddings'],
         'types.rerank.workflow' => ['/v1/rerank'],
         'types.chat.workflow' => ['max_tokens', 'X-Request-Id'],
