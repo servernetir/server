@@ -29,6 +29,8 @@ on:
       - 'website/tests/localization-catalog-audit-test.mjs'
       - 'website/scripts/localize-legacy-cpu-catalog.py'
       - 'website/tests/localization-legacy-cpu-catalog-test.py'
+      - 'website/scripts/localize-legacy-storage-memory.py'
+      - 'website/tests/localization-legacy-storage-memory-test.py'
       - 'scripts/datacenter-equipment-20261124/**'
       - 'website/database/catalog/hardware-growth-20261123.json'
       - 'website/database/catalog/hardware-guidance-20261014.json'
@@ -93,6 +95,8 @@ jobs:
           node website/tests/localization-catalog-audit-test.mjs
           python3 -B website/scripts/localize-legacy-cpu-catalog.py --check
           python3 -B website/tests/localization-legacy-cpu-catalog-test.py
+          python3 -B website/scripts/localize-legacy-storage-memory.py --check
+          python3 -B website/tests/localization-legacy-storage-memory-test.py
           python3 -m unittest discover -s scripts/datacenter-equipment-20261124 -p 'test_release.py'
       - name: Test real mobile and desktop browser interactions
         working-directory: website
