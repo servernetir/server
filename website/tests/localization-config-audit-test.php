@@ -438,11 +438,18 @@ foreach (['copy', 'kinds'] as $section) {
         $guidanceMaps[$section.'.'.$key] = $versions;
     }
 }
-$reviewedGuideCounts = ['server' => 3, 'cpu' => 3, 'ram' => 3, 'disk' => 3, 'raid' => 2, 'nic' => 2, 'psu' => 2];
+$reviewedGuideCounts = ['cpu' => 3, 'ram' => 3, 'disk' => 3, 'raid' => 2, 'nic' => 2, 'psu' => 2, 'server' => 3, 'gpu' => 2, 'cooling' => 2, 'motherboard' => 2, 'caddy' => 2, 'rail' => 2, 'riser' => 2, 'battery' => 2, 'sfp' => 2, 'licence' => 2, 'accessory' => 2, 'cable' => 2, 'other' => 2, 'chassis' => 3, 'storage' => 3];
+$assert(array_keys($guidanceSource['guides']) === array_keys($reviewedGuideCounts), 'Hardware guidance: every JSON guide category must be covered');
+$assert(array_keys($hardware['guides']) === array_values(array_unique(array_merge(array_keys($reviewedGuideCounts), array_keys($equipment)))), 'Hardware guidance: effective guide inventory including datacenter overrides');
 foreach ($reviewedGuideCounts as $category => $expected) {
     $assert(count($guidanceSource['guides'][$category]) === $expected, "Hardware guidance {$category}: guide inventory");
-    $assert($hardware['guides'][$category] === $guidanceSource['guides'][$category], "Hardware guidance {$category}: real config source");
-    foreach ($hardware['guides'][$category] as $index => $row) {
+    // The datacenter config deliberately replaces the raw storage guide.
+    // Audit the original JSON as well as the actual effective config.
+    $effectiveGuide = isset($equipment[$category])
+        ? array_map(static fn (array $row): array => ['title' => $row['h'], 'body' => $row['p']], $equipment[$category]['guide'])
+        : $guidanceSource['guides'][$category];
+    $assert($hardware['guides'][$category] === $effectiveGuide, "Hardware guidance {$category}: effective config source");
+    foreach ($guidanceSource['guides'][$category] as $index => $row) {
         $assert(array_keys($row) === ['title', 'body'], "Hardware guidance {$category}: guide shape");
         foreach ($row as $field => $versions) {
             $guidanceMaps["guides.{$category}.{$index}.{$field}"] = $versions;
@@ -450,8 +457,8 @@ foreach ($reviewedGuideCounts as $category => $expected) {
     }
 }
 $guideTokens = static function (string $text): array {
-    preg_match_all('~Fibre Channel|Ethernet|VMs?|CPUs?|RAM|BIOS|TDP|ECC|DDR[345]|LRDIMM|RDIMM|UDIMM|IOPS|TB|SSD|SAS|SATA|NVMe|SFF|LFF|RAID|HBAs?|OS|NICs?|PCIe|FLR|FlexibleLOM|RJ45|SFP|DAC|PSUs?|GPUs?|AC/DC|PDUs?|UPS|[0-9]+(?:[.,][0-9]+)?~u', $text, $matches);
-    $tokens = array_map(static fn (string $token): string => rtrim($token, 's'), $matches[0]);
+    preg_match_all('~Fibre Channel|Ethernet|VMs?|CPUs?|RAM|BIOS|TDP|ECC|DDR[345]|LRDIMM|RDIMM|UDIMM|IOPS|TB|SSD|SAS|SATA|NVMe|SFF|LFF|RAID|HBAs?|OS|NICs?|PCIe|FLR|FlexibleLOM|RJ45|SFP|DAC|PSUs?|GPUs?|AC/DC|PDUs?|UPS|VRAM|CUDA|Smart/Basic Carriers|(?<![A-Za-z0-9_])U(?![A-Za-z0-9_])|AI|IA|[0-9]+(?:[.,][0-9]+)?~u', $text, $matches);
+    $tokens = array_map(static fn (string $token): string => $token === 'IA' ? 'AI' : rtrim($token, 's'), $matches[0]);
     sort($tokens, SORT_STRING);
 
     return $tokens;
@@ -475,5 +482,5 @@ foreach ($guidanceMaps as $key => $versions) {
         }
     }
 }
-$assert(count($guidanceMaps) === 70 && $guidanceNative === 280, 'Hardware guidance: complete copy, kinds and seven reviewed guides');
-echo "Native JSON hardware guidance fields: 70 maps and {$guidanceNative} new-locale values; direct real config selection.\n";
+$assert(count($guidanceMaps) === 130 && $guidanceNative === 520, 'Hardware guidance: all JSON copy, kinds and guide fields');
+echo "Native JSON hardware guidance fields: 130 maps and {$guidanceNative} new-locale values; all raw maps and effective guide inventory verified.\n";
