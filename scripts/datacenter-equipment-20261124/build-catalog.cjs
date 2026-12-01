@@ -166,7 +166,9 @@ server('hp','HPE ProLiant DL360 Gen10 Plus','hpe-proliant-dl360-gen10-plus',hpeP
 
 const out=path.resolve(__dirname,'../../website/database/catalog/datacenter-equipment-20261124.json');
 const slugs=new Set();
+const { localizeStorage } = require('./storage-locales.cjs');
 for(const row of rows){
+  localizeStorage(row);
   if(slugs.has(row.slug)||!/^https:\/\//.test(row.reference)) throw Error(row.slug);
   slugs.add(row.slug);
   for(const l of ['fa','en','tr']) if(row.data.body[l].length<300) throw Error(row.slug+' '+l);

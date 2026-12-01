@@ -7,12 +7,20 @@
       "benefit": {
         "fa": "برای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.",
         "en": "Consider for capacity-oriented storage with larger drives.",
-        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir."
+        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.",
+        "ru": "Рассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.",
+        "az": "Daha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.",
+        "fr": "À envisager pour un stockage axé sur la capacité avec des disques de plus grand format.",
+        "ar": "يمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر."
       },
       "limitation": {
         "fa": "برای سامانه استوک، مسیر پشتیبانی و سازگاری نسل دیسک و کنترلر را پیش از خرید بررسی کنید.",
         "en": "For used systems, verify lifecycle support and generation-specific drive/controller compatibility.",
-        "tr": "İkinci el sistemde yaşam döngüsü ve nesle özgü disk/denetleyici uyumunu doğrulayın."
+        "tr": "İkinci el sistemde yaşam döngüsü ve nesle özgü disk/denetleyici uyumunu doğrulayın.",
+        "ru": "Для бывших в употреблении систем проверьте поддержку в течение жизненного цикла и совместимость накопителей и контроллеров соответствующего поколения.",
+        "az": "İşlənmiş sistemlərdə həyat dövrü dəstəyini və nəslə uyğun disk/kontroller uyğunluğunu yoxlayın.",
+        "fr": "Pour les systèmes d’occasion, vérifiez le support du cycle de vie et la compatibilité disques/contrôleurs propre à la génération.",
+        "ar": "للأنظمة المستعملة، تحقّق من دعم دورة الحياة وتوافق الأقراص ووحدات التحكم الخاص بالجيل."
       }
     },
     "data": {
@@ -28,46 +36,78 @@
       "name": {
         "fa": "استوریج HPE MSA 2050 LFF",
         "en": "HPE MSA 2050 LFF storage system",
-        "tr": "HPE MSA 2050 LFF depolama sistemi"
+        "tr": "HPE MSA 2050 LFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 2050 LFF",
+        "az": "HPE MSA 2050 LFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 2050 LFF",
+        "ar": "نظام تخزين HPE MSA 2050 LFF"
       },
       "tagline": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "summary": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 2050 LFF — 12 جایگاه LFF 3.5″، شاسی 2U\n\nبرای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.\n\nبرای سامانه استوک، مسیر پشتیبانی و سازگاری نسل دیسک و کنترلر را پیش از خرید بررسی کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 2050 LFF storage system — 12 LFF 3.5″ bays, 2U chassis\n\nConsider for capacity-oriented storage with larger drives.\n\nFor used systems, verify lifecycle support and generation-specific drive/controller compatibility.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 2050 LFF depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nİkinci el sistemde yaşam döngüsü ve nesle özgü disk/denetleyici uyumunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 2050 LFF depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nİkinci el sistemde yaşam döngüsü ve nesle özgü disk/denetleyici uyumunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 2050 LFF — 12 отсеков LFF 3.5″, шасси 2U\n\nРассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.\n\nДля бывших в употреблении систем проверьте поддержку в течение жизненного цикла и совместимость накопителей и контроллеров соответствующего поколения.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 2050 LFF saxlama sistemi — 12 LFF 3.5″ yuvası, 2U şassi\n\nDaha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.\n\nİşlənmiş sistemlərdə həyat dövrü dəstəyini və nəslə uyğun disk/kontroller uyğunluğunu yoxlayın.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 2050 LFF — 12 baies LFF 3.5″, châssis 2U\n\nÀ envisager pour un stockage axé sur la capacité avec des disques de plus grand format.\n\nPour les systèmes d’occasion, vérifiez le support du cycle de vie et la compatibilité disques/contrôleurs propre à la génération.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 2050 LFF — 12 حجرة LFF 3.5″، هيكل 2U\n\nيمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر.\n\nللأنظمة المستعملة، تحقّق من دعم دورة الحياة وتوافق الأقراص ووحدات التحكم الخاص بالجيل.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "12",
             "en": "12",
-            "tr": "12"
+            "tr": "12",
+            "ru": "12",
+            "az": "12",
+            "fr": "12",
+            "ar": "12"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -86,12 +126,20 @@
       "benefit": {
         "fa": "تراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.",
         "en": "High bay density is useful when planning storage in limited rack space.",
-        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır."
+        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.",
+        "ru": "Высокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.",
+        "az": "Yuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.",
+        "fr": "La forte densité de baies est utile pour planifier le stockage dans un espace rack limité.",
+        "ar": "تُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة."
       },
       "limitation": {
         "fa": "کنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.",
         "en": "Controller, host-port option and expansion limit depend on exact configuration and part number.",
-        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır."
+        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.",
+        "ru": "Контроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.",
+        "az": "Kontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.",
+        "fr": "Le contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.",
+        "ar": "تعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة."
       }
     },
     "data": {
@@ -107,46 +155,78 @@
       "name": {
         "fa": "استوریج HPE MSA 2050 SFF",
         "en": "HPE MSA 2050 SFF storage system",
-        "tr": "HPE MSA 2050 SFF depolama sistemi"
+        "tr": "HPE MSA 2050 SFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 2050 SFF",
+        "az": "HPE MSA 2050 SFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 2050 SFF",
+        "ar": "نظام تخزين HPE MSA 2050 SFF"
       },
       "tagline": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "summary": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 2050 SFF — 24 جایگاه SFF 2.5″، شاسی 2U\n\nتراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.\n\nکنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 2050 SFF storage system — 24 SFF 2.5″ bays, 2U chassis\n\nHigh bay density is useful when planning storage in limited rack space.\n\nController, host-port option and expansion limit depend on exact configuration and part number.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 2050 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 2050 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 2050 SFF — 24 отсека SFF 2.5″, шасси 2U\n\nВысокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.\n\nКонтроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 2050 SFF saxlama sistemi — 24 SFF 2.5″ yuvası, 2U şassi\n\nYuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.\n\nKontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 2050 SFF — 24 baies SFF 2.5″, châssis 2U\n\nLa forte densité de baies est utile pour planifier le stockage dans un espace rack limité.\n\nLe contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 2050 SFF — 24 حجرة SFF 2.5″، هيكل 2U\n\nتُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة.\n\nتعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "24",
             "en": "24",
-            "tr": "24"
+            "tr": "24",
+            "ru": "24",
+            "az": "24",
+            "fr": "24",
+            "ar": "24"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -165,12 +245,20 @@
       "benefit": {
         "fa": "برای بررسی SAN سازمانی با شاسی 24 جایگاه و کنترلرهای دوگانه مناسب است.",
         "en": "Evaluate as an enterprise SAN with a 24-bay controller enclosure and dual controllers.",
-        "tr": "24 yuvalı denetleyici kasası ve çift denetleyici ile kurumsal SAN için değerlendirin."
+        "tr": "24 yuvalı denetleyici kasası ve çift denetleyici ile kurumsal SAN için değerlendirin.",
+        "ru": "Рассмотрите как корпоративную SAN с корпусом контроллеров на 24 отсека и двумя контроллерами.",
+        "az": "24 yuvalı kontroller şassisi və iki kontrolleri olan korporativ SAN kimi qiymətləndirin.",
+        "fr": "À évaluer comme SAN d’entreprise avec un boîtier de contrôleurs à 24 baies et deux contrôleurs.",
+        "ar": "قيّمه كنظام SAN مؤسسي بهيكل تحكم ذي 24 حجرة ووحدتي تحكم."
       },
       "limitation": {
         "fa": "نسخه 1060 شاسی 12 LFF را فقط به‌عنوان توسعه پشتیبانی می‌کند، نه شاسی اصلی.",
         "en": "The 1060 supports 12-LFF as expansion only, not the base controller chassis.",
-        "tr": "1060, 12 LFF kasayı yalnız genişletme olarak destekler; ana denetleyici kasası olarak değil."
+        "tr": "1060, 12 LFF kasayı yalnız genişletme olarak destekler; ana denetleyici kasası olarak değil.",
+        "ru": "Модель 1060 поддерживает 12-LFF только как модуль расширения, а не основной корпус контроллеров.",
+        "az": "1060 modeli 12-LFF şassisini yalnız genişləndirmə üçün dəstəkləyir, əsas kontroller şassisi kimi yox.",
+        "fr": "Le 1060 prend en charge le 12-LFF uniquement en extension, et non comme châssis de contrôleurs principal.",
+        "ar": "يدعم الطراز 1060 تهيئة 12-LFF للتوسعة فقط، وليس كهيكل وحدة التحكم الأساسي."
       }
     },
     "data": {
@@ -186,46 +274,78 @@
       "name": {
         "fa": "استوریج HPE MSA 1060 SFF",
         "en": "HPE MSA 1060 SFF storage system",
-        "tr": "HPE MSA 1060 SFF depolama sistemi"
+        "tr": "HPE MSA 1060 SFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 1060 SFF",
+        "az": "HPE MSA 1060 SFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 1060 SFF",
+        "ar": "نظام تخزين HPE MSA 1060 SFF"
       },
       "tagline": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "summary": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 1060 SFF — 24 جایگاه SFF 2.5″، شاسی 2U\n\nبرای بررسی SAN سازمانی با شاسی 24 جایگاه و کنترلرهای دوگانه مناسب است.\n\nنسخه 1060 شاسی 12 LFF را فقط به‌عنوان توسعه پشتیبانی می‌کند، نه شاسی اصلی.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 1060 SFF storage system — 24 SFF 2.5″ bays, 2U chassis\n\nEvaluate as an enterprise SAN with a 24-bay controller enclosure and dual controllers.\n\nThe 1060 supports 12-LFF as expansion only, not the base controller chassis.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 1060 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\n24 yuvalı denetleyici kasası ve çift denetleyici ile kurumsal SAN için değerlendirin.\n\n1060, 12 LFF kasayı yalnız genişletme olarak destekler; ana denetleyici kasası olarak değil.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 1060 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\n24 yuvalı denetleyici kasası ve çift denetleyici ile kurumsal SAN için değerlendirin.\n\n1060, 12 LFF kasayı yalnız genişletme olarak destekler; ana denetleyici kasası olarak değil.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 1060 SFF — 24 отсека SFF 2.5″, шасси 2U\n\nРассмотрите как корпоративную SAN с корпусом контроллеров на 24 отсека и двумя контроллерами.\n\nМодель 1060 поддерживает 12-LFF только как модуль расширения, а не основной корпус контроллеров.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 1060 SFF saxlama sistemi — 24 SFF 2.5″ yuvası, 2U şassi\n\n24 yuvalı kontroller şassisi və iki kontrolleri olan korporativ SAN kimi qiymətləndirin.\n\n1060 modeli 12-LFF şassisini yalnız genişləndirmə üçün dəstəkləyir, əsas kontroller şassisi kimi yox.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 1060 SFF — 24 baies SFF 2.5″, châssis 2U\n\nÀ évaluer comme SAN d’entreprise avec un boîtier de contrôleurs à 24 baies et deux contrôleurs.\n\nLe 1060 prend en charge le 12-LFF uniquement en extension, et non comme châssis de contrôleurs principal.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 1060 SFF — 24 حجرة SFF 2.5″، هيكل 2U\n\nقيّمه كنظام SAN مؤسسي بهيكل تحكم ذي 24 حجرة ووحدتي تحكم.\n\nيدعم الطراز 1060 تهيئة 12-LFF للتوسعة فقط، وليس كهيكل وحدة التحكم الأساسي.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "24",
             "en": "24",
-            "tr": "24"
+            "tr": "24",
+            "ru": "24",
+            "az": "24",
+            "fr": "24",
+            "ar": "24"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -244,12 +364,20 @@
       "benefit": {
         "fa": "برای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.",
         "en": "Consider for capacity-oriented storage with larger drives.",
-        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir."
+        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.",
+        "ru": "Рассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.",
+        "az": "Daha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.",
+        "fr": "À envisager pour un stockage axé sur la capacité avec des disques de plus grand format.",
+        "ar": "يمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر."
       },
       "limitation": {
         "fa": "کنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.",
         "en": "Controller, host-port option and expansion limit depend on exact configuration and part number.",
-        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır."
+        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.",
+        "ru": "Контроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.",
+        "az": "Kontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.",
+        "fr": "Le contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.",
+        "ar": "تعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة."
       }
     },
     "data": {
@@ -265,46 +393,78 @@
       "name": {
         "fa": "استوریج HPE MSA 2060 LFF",
         "en": "HPE MSA 2060 LFF storage system",
-        "tr": "HPE MSA 2060 LFF depolama sistemi"
+        "tr": "HPE MSA 2060 LFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 2060 LFF",
+        "az": "HPE MSA 2060 LFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 2060 LFF",
+        "ar": "نظام تخزين HPE MSA 2060 LFF"
       },
       "tagline": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "summary": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 2060 LFF — 12 جایگاه LFF 3.5″، شاسی 2U\n\nبرای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.\n\nکنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 2060 LFF storage system — 12 LFF 3.5″ bays, 2U chassis\n\nConsider for capacity-oriented storage with larger drives.\n\nController, host-port option and expansion limit depend on exact configuration and part number.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 2060 LFF depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 2060 LFF depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 2060 LFF — 12 отсеков LFF 3.5″, шасси 2U\n\nРассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.\n\nКонтроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 2060 LFF saxlama sistemi — 12 LFF 3.5″ yuvası, 2U şassi\n\nDaha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.\n\nKontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 2060 LFF — 12 baies LFF 3.5″, châssis 2U\n\nÀ envisager pour un stockage axé sur la capacité avec des disques de plus grand format.\n\nLe contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 2060 LFF — 12 حجرة LFF 3.5″، هيكل 2U\n\nيمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر.\n\nتعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "12",
             "en": "12",
-            "tr": "12"
+            "tr": "12",
+            "ru": "12",
+            "az": "12",
+            "fr": "12",
+            "ar": "12"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -323,12 +483,20 @@
       "benefit": {
         "fa": "تراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.",
         "en": "High bay density is useful when planning storage in limited rack space.",
-        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır."
+        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.",
+        "ru": "Высокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.",
+        "az": "Yuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.",
+        "fr": "La forte densité de baies est utile pour planifier le stockage dans un espace rack limité.",
+        "ar": "تُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة."
       },
       "limitation": {
         "fa": "کنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.",
         "en": "Controller, host-port option and expansion limit depend on exact configuration and part number.",
-        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır."
+        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.",
+        "ru": "Контроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.",
+        "az": "Kontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.",
+        "fr": "Le contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.",
+        "ar": "تعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة."
       }
     },
     "data": {
@@ -344,46 +512,78 @@
       "name": {
         "fa": "استوریج HPE MSA 2060 SFF",
         "en": "HPE MSA 2060 SFF storage system",
-        "tr": "HPE MSA 2060 SFF depolama sistemi"
+        "tr": "HPE MSA 2060 SFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 2060 SFF",
+        "az": "HPE MSA 2060 SFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 2060 SFF",
+        "ar": "نظام تخزين HPE MSA 2060 SFF"
       },
       "tagline": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "summary": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 2060 SFF — 24 جایگاه SFF 2.5″، شاسی 2U\n\nتراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.\n\nکنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 2060 SFF storage system — 24 SFF 2.5″ bays, 2U chassis\n\nHigh bay density is useful when planning storage in limited rack space.\n\nController, host-port option and expansion limit depend on exact configuration and part number.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 2060 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 2060 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 2060 SFF — 24 отсека SFF 2.5″, шасси 2U\n\nВысокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.\n\nКонтроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 2060 SFF saxlama sistemi — 24 SFF 2.5″ yuvası, 2U şassi\n\nYuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.\n\nKontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 2060 SFF — 24 baies SFF 2.5″, châssis 2U\n\nLa forte densité de baies est utile pour planifier le stockage dans un espace rack limité.\n\nLe contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 2060 SFF — 24 حجرة SFF 2.5″، هيكل 2U\n\nتُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة.\n\nتعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "24",
             "en": "24",
-            "tr": "24"
+            "tr": "24",
+            "ru": "24",
+            "az": "24",
+            "fr": "24",
+            "ar": "24"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -402,12 +602,20 @@
       "benefit": {
         "fa": "سازنده این مدل را با دو SSD از پیش نصب‌شده توصیف می‌کند؛ برای طراحی ترکیبی HDD/SSD بررسی شود.",
         "en": "The manufacturer specifies two pre-installed SSDs; evaluate it for a hybrid HDD/SSD design.",
-        "tr": "Üretici iki önceden takılmış SSD belirtir; hibrit HDD/SSD tasarımı için değerlendirin."
+        "tr": "Üretici iki önceden takılmış SSD belirtir; hibrit HDD/SSD tasarımı için değerlendirin.",
+        "ru": "Производитель указывает два предустановленных SSD; рассмотрите для гибридной конфигурации HDD/SSD.",
+        "az": "İstehsalçı əvvəlcədən quraşdırılmış iki SSD göstərir; hibrid HDD/SSD quruluşu üçün qiymətləndirin.",
+        "fr": "Le fabricant indique deux SSD préinstallés ; à évaluer pour une architecture hybride HDD/SSD.",
+        "ar": "يذكر المصنّع وحدتي SSD مثبتتين مسبقاً؛ قيّمه لتصميم هجين HDD/SSD."
       },
       "limitation": {
         "fa": "در دستگاه استوک وجود همان SSDها و سلامت آن‌ها باید مجدداً تأیید شود.",
         "en": "For refurbished units, reconfirm the presence and health of those SSDs.",
-        "tr": "Yenilenmiş cihazda bu SSD’lerin varlığı ve sağlığı yeniden doğrulanmalıdır."
+        "tr": "Yenilenmiş cihazda bu SSD’lerin varlığı ve sağlığı yeniden doğrulanmalıdır.",
+        "ru": "Для восстановленного оборудования повторно подтвердите наличие и состояние этих SSD.",
+        "az": "Bərpa edilmiş cihazlarda həmin SSD-lərin mövcudluğunu və sağlamlığını yenidən təsdiqləyin.",
+        "fr": "Pour les unités reconditionnées, reconfirmez la présence et l’état de santé de ces SSD.",
+        "ar": "للوحدات المجددة، أعد التأكد من وجود وحدات SSD المذكورة وسلامتها."
       }
     },
     "data": {
@@ -423,46 +631,78 @@
       "name": {
         "fa": "استوریج HPE MSA 2062 SFF",
         "en": "HPE MSA 2062 SFF storage system",
-        "tr": "HPE MSA 2062 SFF depolama sistemi"
+        "tr": "HPE MSA 2062 SFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 2062 SFF",
+        "az": "HPE MSA 2062 SFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 2062 SFF",
+        "ar": "نظام تخزين HPE MSA 2062 SFF"
       },
       "tagline": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "summary": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 2062 SFF — 24 جایگاه SFF 2.5″، شاسی 2U\n\nسازنده این مدل را با دو SSD از پیش نصب‌شده توصیف می‌کند؛ برای طراحی ترکیبی HDD/SSD بررسی شود.\n\nدر دستگاه استوک وجود همان SSDها و سلامت آن‌ها باید مجدداً تأیید شود.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 2062 SFF storage system — 24 SFF 2.5″ bays, 2U chassis\n\nThe manufacturer specifies two pre-installed SSDs; evaluate it for a hybrid HDD/SSD design.\n\nFor refurbished units, reconfirm the presence and health of those SSDs.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 2062 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nÜretici iki önceden takılmış SSD belirtir; hibrit HDD/SSD tasarımı için değerlendirin.\n\nYenilenmiş cihazda bu SSD’lerin varlığı ve sağlığı yeniden doğrulanmalıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 2062 SFF depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nÜretici iki önceden takılmış SSD belirtir; hibrit HDD/SSD tasarımı için değerlendirin.\n\nYenilenmiş cihazda bu SSD’lerin varlığı ve sağlığı yeniden doğrulanmalıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 2062 SFF — 24 отсека SFF 2.5″, шасси 2U\n\nПроизводитель указывает два предустановленных SSD; рассмотрите для гибридной конфигурации HDD/SSD.\n\nДля восстановленного оборудования повторно подтвердите наличие и состояние этих SSD.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 2062 SFF saxlama sistemi — 24 SFF 2.5″ yuvası, 2U şassi\n\nİstehsalçı əvvəlcədən quraşdırılmış iki SSD göstərir; hibrid HDD/SSD quruluşu üçün qiymətləndirin.\n\nBərpa edilmiş cihazlarda həmin SSD-lərin mövcudluğunu və sağlamlığını yenidən təsdiqləyin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 2062 SFF — 24 baies SFF 2.5″, châssis 2U\n\nLe fabricant indique deux SSD préinstallés ; à évaluer pour une architecture hybride HDD/SSD.\n\nPour les unités reconditionnées, reconfirmez la présence et l’état de santé de ces SSD.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 2062 SFF — 24 حجرة SFF 2.5″، هيكل 2U\n\nيذكر المصنّع وحدتي SSD مثبتتين مسبقاً؛ قيّمه لتصميم هجين HDD/SSD.\n\nللوحدات المجددة، أعد التأكد من وجود وحدات SSD المذكورة وسلامتها.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "24",
             "en": "24",
-            "tr": "24"
+            "tr": "24",
+            "ru": "24",
+            "az": "24",
+            "fr": "24",
+            "ar": "24"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -481,12 +721,20 @@
       "benefit": {
         "fa": "برای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.",
         "en": "Consider for capacity-oriented storage with larger drives.",
-        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir."
+        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.",
+        "ru": "Рассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.",
+        "az": "Daha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.",
+        "fr": "À envisager pour un stockage axé sur la capacité avec des disques de plus grand format.",
+        "ar": "يمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر."
       },
       "limitation": {
         "fa": "کنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.",
         "en": "Controller, host-port option and expansion limit depend on exact configuration and part number.",
-        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır."
+        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.",
+        "ru": "Контроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.",
+        "az": "Kontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.",
+        "fr": "Le contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.",
+        "ar": "تعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة."
       }
     },
     "data": {
@@ -502,46 +750,78 @@
       "name": {
         "fa": "استوریج Dell PowerVault ME5012",
         "en": "Dell PowerVault ME5012 storage system",
-        "tr": "Dell PowerVault ME5012 depolama sistemi"
+        "tr": "Dell PowerVault ME5012 depolama sistemi",
+        "ru": "Система хранения Dell PowerVault ME5012",
+        "az": "Dell PowerVault ME5012 saxlama sistemi",
+        "fr": "Système de stockage Dell PowerVault ME5012",
+        "ar": "نظام تخزين Dell PowerVault ME5012"
       },
       "tagline": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "summary": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج Dell PowerVault ME5012 — 12 جایگاه LFF 3.5″، شاسی 2U\n\nبرای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.\n\nکنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Dell PowerVault ME5012 storage system — 12 LFF 3.5″ bays, 2U chassis\n\nConsider for capacity-oriented storage with larger drives.\n\nController, host-port option and expansion limit depend on exact configuration and part number.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Dell PowerVault ME5012 depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Dell PowerVault ME5012 depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Dell PowerVault ME5012 — 12 отсеков LFF 3.5″, шасси 2U\n\nРассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.\n\nКонтроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Dell PowerVault ME5012 saxlama sistemi — 12 LFF 3.5″ yuvası, 2U şassi\n\nDaha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.\n\nKontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Dell PowerVault ME5012 — 12 baies LFF 3.5″, châssis 2U\n\nÀ envisager pour un stockage axé sur la capacité avec des disques de plus grand format.\n\nLe contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Dell PowerVault ME5012 — 12 حجرة LFF 3.5″، هيكل 2U\n\nيمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر.\n\nتعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "12",
             "en": "12",
-            "tr": "12"
+            "tr": "12",
+            "ru": "12",
+            "az": "12",
+            "fr": "12",
+            "ar": "12"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -560,12 +840,20 @@
       "benefit": {
         "fa": "تراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.",
         "en": "High bay density is useful when planning storage in limited rack space.",
-        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır."
+        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.",
+        "ru": "Высокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.",
+        "az": "Yuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.",
+        "fr": "La forte densité de baies est utile pour planifier le stockage dans un espace rack limité.",
+        "ar": "تُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة."
       },
       "limitation": {
         "fa": "کنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.",
         "en": "Controller, host-port option and expansion limit depend on exact configuration and part number.",
-        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır."
+        "tr": "Denetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.",
+        "ru": "Контроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.",
+        "az": "Kontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.",
+        "fr": "Le contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.",
+        "ar": "تعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة."
       }
     },
     "data": {
@@ -581,46 +869,78 @@
       "name": {
         "fa": "استوریج Dell PowerVault ME5024",
         "en": "Dell PowerVault ME5024 storage system",
-        "tr": "Dell PowerVault ME5024 depolama sistemi"
+        "tr": "Dell PowerVault ME5024 depolama sistemi",
+        "ru": "Система хранения Dell PowerVault ME5024",
+        "az": "Dell PowerVault ME5024 saxlama sistemi",
+        "fr": "Système de stockage Dell PowerVault ME5024",
+        "ar": "نظام تخزين Dell PowerVault ME5024"
       },
       "tagline": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "summary": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج Dell PowerVault ME5024 — 24 جایگاه SFF 2.5″، شاسی 2U\n\nتراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.\n\nکنترلر، گزینه اتصال میزبان و ظرفیت قابل توسعه باید بر اساس پیکربندی و شماره فنی مشخص شود.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Dell PowerVault ME5024 storage system — 24 SFF 2.5″ bays, 2U chassis\n\nHigh bay density is useful when planning storage in limited rack space.\n\nController, host-port option and expansion limit depend on exact configuration and part number.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Dell PowerVault ME5024 depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Dell PowerVault ME5024 depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\nDenetleyici, ana bilgisayar portu ve genişleme sınırı tam yapılandırma ve parça numarasına bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Dell PowerVault ME5024 — 24 отсека SFF 2.5″, шасси 2U\n\nВысокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.\n\nКонтроллер, вариант портов подключения хостов и предел расширения зависят от точной конфигурации и номера детали.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Dell PowerVault ME5024 saxlama sistemi — 24 SFF 2.5″ yuvası, 2U şassi\n\nYuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.\n\nKontroller, host portu seçimi və genişləndirmə həddi dəqiq konfiqurasiyadan və hissə nömrəsindən asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Dell PowerVault ME5024 — 24 baies SFF 2.5″, châssis 2U\n\nLa forte densité de baies est utile pour planifier le stockage dans un espace rack limité.\n\nLe contrôleur, le choix des ports hôtes et la limite d’extension dépendent de la configuration exacte et de la référence de pièce.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Dell PowerVault ME5024 — 24 حجرة SFF 2.5″، هيكل 2U\n\nتُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة.\n\nتعتمد وحدة التحكم وخيار منافذ المضيف وحد التوسعة على التهيئة الدقيقة ورقم القطعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "24",
             "en": "24",
-            "tr": "24"
+            "tr": "24",
+            "ru": "24",
+            "az": "24",
+            "fr": "24",
+            "ar": "24"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -639,12 +959,20 @@
       "benefit": {
         "fa": "تراکم 84 جایگاه برای پروژه‌های ظرفیت بالا ارزش بررسی دارد.",
         "en": "84 bays are worth evaluating for high-capacity projects.",
-        "tr": "84 yuva yüksek kapasiteli projelerde değerlendirilebilir."
+        "tr": "84 yuva yüksek kapasiteli projelerde değerlendirilebilir.",
+        "ru": "84 отсека стоит рассмотреть для проектов с высокой требуемой ёмкостью.",
+        "az": "84 yuva yüksək tutumlu layihələr üçün nəzərdən keçirilməyə dəyər.",
+        "fr": "Les 84 baies méritent d’être étudiées pour les projets à forte capacité.",
+        "ar": "تستحق 84 حجرة التقييم للمشروعات عالية السعة."
       },
       "limitation": {
         "fa": "شاسی 5U نسبت به مدل‌های 2U به فضای رک، برق، وزن و تهویه بیشتری نیاز دارد؛ مقادیر دقیق محل نصب باید تأیید شوند.",
         "en": "The 5U chassis uses more rack height than 2U alternatives; confirm weight, power and cooling at the site.",
-        "tr": "5U kasa 2U seçeneklerden daha fazla rack alanı kullanır; ağırlık, güç ve soğutmayı tesiste doğrulayın."
+        "tr": "5U kasa 2U seçeneklerden daha fazla rack alanı kullanır; ağırlık, güç ve soğutmayı tesiste doğrulayın.",
+        "ru": "Шасси 5U занимает больше высоты стойки, чем варианты 2U; уточните вес, питание и охлаждение на месте установки.",
+        "az": "5U şassi 2U alternativlərindən daha çox rəf hündürlüyü tutur; quraşdırma yerində çəki, enerji və soyutmanı təsdiqləyin.",
+        "fr": "Le châssis 5U occupe davantage de hauteur en rack que les options 2U ; confirmez le poids, l’alimentation et le refroidissement sur site.",
+        "ar": "يشغل هيكل 5U ارتفاعاً أكبر في الرف من بدائل 2U؛ أكّد الوزن والطاقة والتبريد في الموقع."
       }
     },
     "data": {
@@ -660,46 +988,78 @@
       "name": {
         "fa": "استوریج Dell PowerVault ME5084",
         "en": "Dell PowerVault ME5084 storage system",
-        "tr": "Dell PowerVault ME5084 depolama sistemi"
+        "tr": "Dell PowerVault ME5084 depolama sistemi",
+        "ru": "Система хранения Dell PowerVault ME5084",
+        "az": "Dell PowerVault ME5084 saxlama sistemi",
+        "fr": "Système de stockage Dell PowerVault ME5084",
+        "ar": "نظام تخزين Dell PowerVault ME5084"
       },
       "tagline": {
         "fa": "84 جایگاه HDD/SSD، شاسی 5U",
         "en": "84 HDD/SSD bays, 5U chassis",
-        "tr": "84 HDD/SSD yuva, 5U kasa"
+        "tr": "84 HDD/SSD yuva, 5U kasa",
+        "ru": "84 отсека HDD/SSD, шасси 5U",
+        "az": "84 HDD/SSD yuvası, 5U şassi",
+        "fr": "84 baies HDD/SSD, châssis 5U",
+        "ar": "84 حجرة HDD/SSD، هيكل 5U"
       },
       "summary": {
         "fa": "84 جایگاه HDD/SSD، شاسی 5U",
         "en": "84 HDD/SSD bays, 5U chassis",
-        "tr": "84 HDD/SSD yuva, 5U kasa"
+        "tr": "84 HDD/SSD yuva, 5U kasa",
+        "ru": "84 отсека HDD/SSD, шасси 5U",
+        "az": "84 HDD/SSD yuvası, 5U şassi",
+        "fr": "84 baies HDD/SSD, châssis 5U",
+        "ar": "84 حجرة HDD/SSD، هيكل 5U"
       },
       "body": {
         "fa": "استوریج Dell PowerVault ME5084 — 84 جایگاه HDD/SSD، شاسی 5U\n\nتراکم 84 جایگاه برای پروژه‌های ظرفیت بالا ارزش بررسی دارد.\n\nشاسی 5U نسبت به مدل‌های 2U به فضای رک، برق، وزن و تهویه بیشتری نیاز دارد؛ مقادیر دقیق محل نصب باید تأیید شوند.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Dell PowerVault ME5084 storage system — 84 HDD/SSD bays, 5U chassis\n\n84 bays are worth evaluating for high-capacity projects.\n\nThe 5U chassis uses more rack height than 2U alternatives; confirm weight, power and cooling at the site.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Dell PowerVault ME5084 depolama sistemi — 84 HDD/SSD yuva, 5U kasa\n\n84 yuva yüksek kapasiteli projelerde değerlendirilebilir.\n\n5U kasa 2U seçeneklerden daha fazla rack alanı kullanır; ağırlık, güç ve soğutmayı tesiste doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Dell PowerVault ME5084 depolama sistemi — 84 HDD/SSD yuva, 5U kasa\n\n84 yuva yüksek kapasiteli projelerde değerlendirilebilir.\n\n5U kasa 2U seçeneklerden daha fazla rack alanı kullanır; ağırlık, güç ve soğutmayı tesiste doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Dell PowerVault ME5084 — 84 отсека HDD/SSD, шасси 5U\n\n84 отсека стоит рассмотреть для проектов с высокой требуемой ёмкостью.\n\nШасси 5U занимает больше высоты стойки, чем варианты 2U; уточните вес, питание и охлаждение на месте установки.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Dell PowerVault ME5084 saxlama sistemi — 84 HDD/SSD yuvası, 5U şassi\n\n84 yuva yüksək tutumlu layihələr üçün nəzərdən keçirilməyə dəyər.\n\n5U şassi 2U alternativlərindən daha çox rəf hündürlüyü tutur; quraşdırma yerində çəki, enerji və soyutmanı təsdiqləyin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Dell PowerVault ME5084 — 84 baies HDD/SSD, châssis 5U\n\nLes 84 baies méritent d’être étudiées pour les projets à forte capacité.\n\nLe châssis 5U occupe davantage de hauteur en rack que les options 2U ; confirmez le poids, l’alimentation et le refroidissement sur site.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Dell PowerVault ME5084 — 84 حجرة HDD/SSD، هيكل 5U\n\nتستحق 84 حجرة التقييم للمشروعات عالية السعة.\n\nيشغل هيكل 5U ارتفاعاً أكبر في الرف من بدائل 2U؛ أكّد الوزن والطاقة والتبريد في الموقع.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "84",
             "en": "84",
-            "tr": "84"
+            "tr": "84",
+            "ru": "84",
+            "az": "84",
+            "fr": "84",
+            "ar": "84"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "5 U",
             "en": "5 U",
-            "tr": "5 U"
+            "tr": "5 U",
+            "ru": "5 U",
+            "az": "5 U",
+            "fr": "5 U",
+            "ar": "5 U"
           }
         }
       ],
@@ -718,12 +1078,20 @@
       "benefit": {
         "fa": "برای فایل اشتراکی و بکاپ کوچک که فضای فیزیکی محدود است قابل بررسی است.",
         "en": "Consider for small file-sharing and backup deployments with limited space.",
-        "tr": "Küçük dosya paylaşımı ve yedekleme için sınırlı alanda değerlendirilebilir."
+        "tr": "Küçük dosya paylaşımı ve yedekleme için sınırlı alanda değerlendirilebilir.",
+        "ru": "Рассмотрите для небольших систем общего доступа к файлам и резервного копирования при ограниченном пространстве.",
+        "az": "Məhdud sahədə kiçik fayl paylaşımı və ehtiyat nüsxələmə sistemləri üçün nəzərdən keçirin.",
+        "fr": "À envisager pour de petits déploiements de partage de fichiers et de sauvegarde en espace limité.",
+        "ar": "يمكن تقييمه لعمليات مشاركة الملفات والنسخ الاحتياطي الصغيرة في مساحة محدودة."
       },
       "limitation": {
         "fa": "دو جایگاه برای رشد و انواع RAID محدودیت دارد؛ برای ظرفیت بیشتر، مدل‌های 4 یا 8 جایگاه را مقایسه کنید.",
         "en": "Two bays limit expansion and RAID options; compare four- and eight-bay alternatives.",
-        "tr": "İki yuva genişleme ve RAID seçeneklerini sınırlar; 4 ve 8 yuvalı alternatifleri karşılaştırın."
+        "tr": "İki yuva genişleme ve RAID seçeneklerini sınırlar; 4 ve 8 yuvalı alternatifleri karşılaştırın.",
+        "ru": "Два отсека ограничивают расширение и варианты RAID; сравните модели на четыре и восемь отсеков.",
+        "az": "İki yuva genişləndirməni və RAID seçimlərini məhdudlaşdırır; dörd və səkkiz yuvalı alternativləri müqayisə edin.",
+        "fr": "Deux baies limitent l’extension et les options RAID ; comparez les modèles à quatre et huit baies.",
+        "ar": "تحدّ حجرتان من التوسعة وخيارات RAID؛ قارن البدائل ذات الأربع والثماني حجرات."
       }
     },
     "data": {
@@ -739,34 +1107,58 @@
       "name": {
         "fa": "استوریج Synology DS224+",
         "en": "Synology DS224+ storage system",
-        "tr": "Synology DS224+ depolama sistemi"
+        "tr": "Synology DS224+ depolama sistemi",
+        "ru": "Система хранения Synology DS224+",
+        "az": "Synology DS224+ saxlama sistemi",
+        "fr": "Système de stockage Synology DS224+",
+        "ar": "نظام تخزين Synology DS224+"
       },
       "tagline": {
         "fa": "NAS رومیزی 2 جایگاه SATA",
         "en": "2-bay desktop SATA NAS",
-        "tr": "2 yuvalı masaüstü SATA NAS"
+        "tr": "2 yuvalı masaüstü SATA NAS",
+        "ru": "Настольный SATA NAS на 2 отсека",
+        "az": "2 yuvalı masaüstü SATA NAS",
+        "fr": "NAS SATA de bureau à 2 baies",
+        "ar": "وحدة NAS مكتبية بواجهات SATA وحجرتين (2)"
       },
       "summary": {
         "fa": "NAS رومیزی 2 جایگاه SATA",
         "en": "2-bay desktop SATA NAS",
-        "tr": "2 yuvalı masaüstü SATA NAS"
+        "tr": "2 yuvalı masaüstü SATA NAS",
+        "ru": "Настольный SATA NAS на 2 отсека",
+        "az": "2 yuvalı masaüstü SATA NAS",
+        "fr": "NAS SATA de bureau à 2 baies",
+        "ar": "وحدة NAS مكتبية بواجهات SATA وحجرتين (2)"
       },
       "body": {
         "fa": "استوریج Synology DS224+ — NAS رومیزی 2 جایگاه SATA\n\nبرای فایل اشتراکی و بکاپ کوچک که فضای فیزیکی محدود است قابل بررسی است.\n\nدو جایگاه برای رشد و انواع RAID محدودیت دارد؛ برای ظرفیت بیشتر، مدل‌های 4 یا 8 جایگاه را مقایسه کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Synology DS224+ storage system — 2-bay desktop SATA NAS\n\nConsider for small file-sharing and backup deployments with limited space.\n\nTwo bays limit expansion and RAID options; compare four- and eight-bay alternatives.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Synology DS224+ depolama sistemi — 2 yuvalı masaüstü SATA NAS\n\nKüçük dosya paylaşımı ve yedekleme için sınırlı alanda değerlendirilebilir.\n\nİki yuva genişleme ve RAID seçeneklerini sınırlar; 4 ve 8 yuvalı alternatifleri karşılaştırın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Synology DS224+ depolama sistemi — 2 yuvalı masaüstü SATA NAS\n\nKüçük dosya paylaşımı ve yedekleme için sınırlı alanda değerlendirilebilir.\n\nİki yuva genişleme ve RAID seçeneklerini sınırlar; 4 ve 8 yuvalı alternatifleri karşılaştırın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Synology DS224+ — Настольный SATA NAS на 2 отсека\n\nРассмотрите для небольших систем общего доступа к файлам и резервного копирования при ограниченном пространстве.\n\nДва отсека ограничивают расширение и варианты RAID; сравните модели на четыре и восемь отсеков.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Synology DS224+ saxlama sistemi — 2 yuvalı masaüstü SATA NAS\n\nMəhdud sahədə kiçik fayl paylaşımı və ehtiyat nüsxələmə sistemləri üçün nəzərdən keçirin.\n\nİki yuva genişləndirməni və RAID seçimlərini məhdudlaşdırır; dörd və səkkiz yuvalı alternativləri müqayisə edin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Synology DS224+ — NAS SATA de bureau à 2 baies\n\nÀ envisager pour de petits déploiements de partage de fichiers et de sauvegarde en espace limité.\n\nDeux baies limitent l’extension et les options RAID ; comparez les modèles à quatre et huit baies.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Synology DS224+ — وحدة NAS مكتبية بواجهات SATA وحجرتين (2)\n\nيمكن تقييمه لعمليات مشاركة الملفات والنسخ الاحتياطي الصغيرة في مساحة محدودة.\n\nتحدّ حجرتان من التوسعة وخيارات RAID؛ قارن البدائل ذات الأربع والثماني حجرات.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "2",
             "en": "2",
-            "tr": "2"
+            "tr": "2",
+            "ru": "2",
+            "az": "2",
+            "fr": "2",
+            "ar": "2"
           }
         }
       ],
@@ -784,12 +1176,20 @@
       "benefit": {
         "fa": "تراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.",
         "en": "High bay density is useful when planning storage in limited rack space.",
-        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır."
+        "tr": "Yüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.",
+        "ru": "Высокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.",
+        "az": "Yuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.",
+        "fr": "La forte densité de baies est utile pour planifier le stockage dans un espace rack limité.",
+        "ar": "تُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة."
       },
       "limitation": {
         "fa": "برای شبکه 10GbE، گزینه کارت سازگار و هزینه آن را از مدل دقیق بررسی کنید.",
         "en": "For 10GbE, check compatible expansion card options and cost.",
-        "tr": "10GbE için uyumlu genişletme kartını ve maliyetini kontrol edin."
+        "tr": "10GbE için uyumlu genişletme kartını ve maliyetini kontrol edin.",
+        "ru": "Для 10GbE проверьте варианты совместимых плат расширения и их стоимость.",
+        "az": "10GbE üçün uyğun genişləndirmə kartı seçimlərini və qiymətini yoxlayın.",
+        "fr": "Pour le 10GbE, vérifiez les cartes d’extension compatibles et leur coût.",
+        "ar": "بالنسبة إلى 10GbE، تحقّق من خيارات بطاقات التوسعة المتوافقة وتكلفتها."
       }
     },
     "data": {
@@ -805,46 +1205,78 @@
       "name": {
         "fa": "استوریج Synology RS1221+",
         "en": "Synology RS1221+ storage system",
-        "tr": "Synology RS1221+ depolama sistemi"
+        "tr": "Synology RS1221+ depolama sistemi",
+        "ru": "Система хранения Synology RS1221+",
+        "az": "Synology RS1221+ saxlama sistemi",
+        "fr": "Système de stockage Synology RS1221+",
+        "ar": "نظام تخزين Synology RS1221+"
       },
       "tagline": {
         "fa": "NAS رک‌مونت 2U با 8 جایگاه",
         "en": "2U rackmount NAS with 8 bays",
-        "tr": "8 yuvalı 2U rack NAS"
+        "tr": "8 yuvalı 2U rack NAS",
+        "ru": "Стоечный NAS 2U на 8 отсеков",
+        "az": "8 yuvalı 2U rəf NAS sistemi",
+        "fr": "NAS rackable 2U à 8 baies",
+        "ar": "وحدة NAS للرف بارتفاع 2U و8 حجرات"
       },
       "summary": {
         "fa": "NAS رک‌مونت 2U با 8 جایگاه",
         "en": "2U rackmount NAS with 8 bays",
-        "tr": "8 yuvalı 2U rack NAS"
+        "tr": "8 yuvalı 2U rack NAS",
+        "ru": "Стоечный NAS 2U на 8 отсеков",
+        "az": "8 yuvalı 2U rəf NAS sistemi",
+        "fr": "NAS rackable 2U à 8 baies",
+        "ar": "وحدة NAS للرف بارتفاع 2U و8 حجرات"
       },
       "body": {
         "fa": "استوریج Synology RS1221+ — NAS رک‌مونت 2U با 8 جایگاه\n\nتراکم جایگاه در ارتفاع رک محدود برای طراحی فضای ذخیره‌سازی مفید است.\n\nبرای شبکه 10GbE، گزینه کارت سازگار و هزینه آن را از مدل دقیق بررسی کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Synology RS1221+ storage system — 2U rackmount NAS with 8 bays\n\nHigh bay density is useful when planning storage in limited rack space.\n\nFor 10GbE, check compatible expansion card options and cost.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Synology RS1221+ depolama sistemi — 8 yuvalı 2U rack NAS\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\n10GbE için uyumlu genişletme kartını ve maliyetini kontrol edin.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Synology RS1221+ depolama sistemi — 8 yuvalı 2U rack NAS\n\nYüksek yuva yoğunluğu sınırlı rack alanında yararlıdır.\n\n10GbE için uyumlu genişletme kartını ve maliyetini kontrol edin.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Synology RS1221+ — Стоечный NAS 2U на 8 отсеков\n\nВысокая плотность отсеков полезна при планировании хранилища в ограниченном пространстве стойки.\n\nДля 10GbE проверьте варианты совместимых плат расширения и их стоимость.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Synology RS1221+ saxlama sistemi — 8 yuvalı 2U rəf NAS sistemi\n\nYuva sıxlığının yüksək olması məhdud rəf sahəsində yaddaş sistemini planlaşdırarkən faydalıdır.\n\n10GbE üçün uyğun genişləndirmə kartı seçimlərini və qiymətini yoxlayın.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Synology RS1221+ — NAS rackable 2U à 8 baies\n\nLa forte densité de baies est utile pour planifier le stockage dans un espace rack limité.\n\nPour le 10GbE, vérifiez les cartes d’extension compatibles et leur coût.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Synology RS1221+ — وحدة NAS للرف بارتفاع 2U و8 حجرات\n\nتُفيد كثافة الحجرات العالية عند تخطيط التخزين في مساحة رف محدودة.\n\nبالنسبة إلى 10GbE، تحقّق من خيارات بطاقات التوسعة المتوافقة وتكلفتها.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "8",
             "en": "8",
-            "tr": "8"
+            "tr": "8",
+            "ru": "8",
+            "az": "8",
+            "fr": "8",
+            "ar": "8"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -863,12 +1295,20 @@
       "benefit": {
         "fa": "برای بکاپ و گردش کار فایل با شبکه 2.5GbE انتخاب قابل بررسی است.",
         "en": "A candidate for backup and file workflows using 2.5GbE networking.",
-        "tr": "2.5GbE ağ ile yedekleme ve dosya iş akışları için adaydır."
+        "tr": "2.5GbE ağ ile yedekleme ve dosya iş akışları için adaydır.",
+        "ru": "Вариант для резервного копирования и работы с файлами по сети 2.5GbE.",
+        "az": "2.5GbE şəbəkəsində ehtiyat nüsxələmə və fayl iş axınları üçün namizəddir.",
+        "fr": "Une option pour les sauvegardes et les flux de fichiers utilisant un réseau 2.5GbE.",
+        "ar": "خيار للنسخ الاحتياطي وسير عمل الملفات باستخدام شبكة 2.5GbE."
       },
       "limitation": {
         "fa": "دیسک‌ها جداگانه انتخاب می‌شوند و سرعت واقعی به شبکه و بار کاری وابسته است.",
         "en": "Drives are selected separately; actual throughput depends on network and workload.",
-        "tr": "Diskler ayrı seçilir; gerçek hız ağ ve iş yüküne bağlıdır."
+        "tr": "Diskler ayrı seçilir; gerçek hız ağ ve iş yüküne bağlıdır.",
+        "ru": "Накопители выбираются отдельно; фактическая пропускная способность зависит от сети и рабочей нагрузки.",
+        "az": "Disklər ayrıca seçilir; faktiki ötürmə sürəti şəbəkədən və iş yükündən asılıdır.",
+        "fr": "Les disques sont choisis séparément ; le débit réel dépend du réseau et de la charge de travail.",
+        "ar": "تُختار الأقراص بصورة منفصلة؛ يعتمد معدل النقل الفعلي على الشبكة وعبء العمل."
       }
     },
     "data": {
@@ -884,34 +1324,58 @@
       "name": {
         "fa": "استوریج QNAP TS-464",
         "en": "QNAP TS-464 storage system",
-        "tr": "QNAP TS-464 depolama sistemi"
+        "tr": "QNAP TS-464 depolama sistemi",
+        "ru": "Система хранения QNAP TS-464",
+        "az": "QNAP TS-464 saxlama sistemi",
+        "fr": "Système de stockage QNAP TS-464",
+        "ar": "نظام تخزين QNAP TS-464"
       },
       "tagline": {
         "fa": "NAS چهار جایگاه، دو پورت 2.5GbE",
         "en": "4-bay NAS with two 2.5GbE ports",
-        "tr": "Dört yuvalı NAS, iki 2.5GbE port"
+        "tr": "Dört yuvalı NAS, iki 2.5GbE port",
+        "ru": "NAS на 4 отсека с двумя портами 2.5GbE",
+        "az": "İki 2.5GbE portlu 4 yuvalı NAS",
+        "fr": "NAS à 4 baies avec deux ports 2.5GbE",
+        "ar": "وحدة NAS بأربع حجرات (4) ومنفذين 2.5GbE"
       },
       "summary": {
         "fa": "NAS چهار جایگاه، دو پورت 2.5GbE",
         "en": "4-bay NAS with two 2.5GbE ports",
-        "tr": "Dört yuvalı NAS, iki 2.5GbE port"
+        "tr": "Dört yuvalı NAS, iki 2.5GbE port",
+        "ru": "NAS на 4 отсека с двумя портами 2.5GbE",
+        "az": "İki 2.5GbE portlu 4 yuvalı NAS",
+        "fr": "NAS à 4 baies avec deux ports 2.5GbE",
+        "ar": "وحدة NAS بأربع حجرات (4) ومنفذين 2.5GbE"
       },
       "body": {
         "fa": "استوریج QNAP TS-464 — NAS چهار جایگاه، دو پورت 2.5GbE\n\nبرای بکاپ و گردش کار فایل با شبکه 2.5GbE انتخاب قابل بررسی است.\n\nدیسک‌ها جداگانه انتخاب می‌شوند و سرعت واقعی به شبکه و بار کاری وابسته است.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "QNAP TS-464 storage system — 4-bay NAS with two 2.5GbE ports\n\nA candidate for backup and file workflows using 2.5GbE networking.\n\nDrives are selected separately; actual throughput depends on network and workload.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "QNAP TS-464 depolama sistemi — Dört yuvalı NAS, iki 2.5GbE port\n\n2.5GbE ağ ile yedekleme ve dosya iş akışları için adaydır.\n\nDiskler ayrı seçilir; gerçek hız ağ ve iş yüküne bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "QNAP TS-464 depolama sistemi — Dört yuvalı NAS, iki 2.5GbE port\n\n2.5GbE ağ ile yedekleme ve dosya iş akışları için adaydır.\n\nDiskler ayrı seçilir; gerçek hız ağ ve iş yüküne bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения QNAP TS-464 — NAS на 4 отсека с двумя портами 2.5GbE\n\nВариант для резервного копирования и работы с файлами по сети 2.5GbE.\n\nНакопители выбираются отдельно; фактическая пропускная способность зависит от сети и рабочей нагрузки.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "QNAP TS-464 saxlama sistemi — İki 2.5GbE portlu 4 yuvalı NAS\n\n2.5GbE şəbəkəsində ehtiyat nüsxələmə və fayl iş axınları üçün namizəddir.\n\nDisklər ayrıca seçilir; faktiki ötürmə sürəti şəbəkədən və iş yükündən asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage QNAP TS-464 — NAS à 4 baies avec deux ports 2.5GbE\n\nUne option pour les sauvegardes et les flux de fichiers utilisant un réseau 2.5GbE.\n\nLes disques sont choisis séparément ; le débit réel dépend du réseau et de la charge de travail.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين QNAP TS-464 — وحدة NAS بأربع حجرات (4) ومنفذين 2.5GbE\n\nخيار للنسخ الاحتياطي وسير عمل الملفات باستخدام شبكة 2.5GbE.\n\nتُختار الأقراص بصورة منفصلة؛ يعتمد معدل النقل الفعلي على الشبكة وعبء العمل.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "4",
             "en": "4",
-            "tr": "4"
+            "tr": "4",
+            "ru": "4",
+            "az": "4",
+            "fr": "4",
+            "ar": "4"
           }
         }
       ],
@@ -929,12 +1393,20 @@
       "benefit": {
         "fa": "برای ظرفیت بیشتر و طراحی چند دیسکی نسبت به NAS چهار جایگاه مناسب بررسی است.",
         "en": "Evaluate for more capacity and multi-drive layouts compared with four-bay NAS.",
-        "tr": "Dört yuvalı NAS’a göre kapasite ve çoklu disk düzeni için değerlendirin."
+        "tr": "Dört yuvalı NAS’a göre kapasite ve çoklu disk düzeni için değerlendirin.",
+        "ru": "Рассмотрите для большей ёмкости и многодисковых конфигураций по сравнению с NAS на четыре отсека.",
+        "az": "Dörd yuvalı NAS ilə müqayisədə daha yüksək tutum və çoxdiskli quruluşlar üçün qiymətləndirin.",
+        "fr": "À évaluer pour une capacité accrue et des configurations à plusieurs disques par rapport à un NAS à quatre baies.",
+        "ar": "قيّمه لسعة أكبر وتهيئات متعددة الأقراص مقارنة بوحدة NAS ذات أربع حجرات."
       },
       "limitation": {
         "fa": "نوع حافظه، دیسک‌ها و کارت توسعه مورد نیاز را جداگانه استعلام کنید.",
         "en": "Quote the memory, drives and expansion cards individually.",
-        "tr": "Bellek, disk ve genişletme kartlarını ayrıca tekliflendirin."
+        "tr": "Bellek, disk ve genişletme kartlarını ayrıca tekliflendirin.",
+        "ru": "Запросите отдельное предложение на память, накопители и платы расширения.",
+        "az": "Yaddaş, disklər və genişləndirmə kartları üçün ayrı-ayrılıqda qiymət təklifi alın.",
+        "fr": "Demandez un devis distinct pour la mémoire, les disques et les cartes d’extension.",
+        "ar": "اطلب عرض سعر منفصلاً للذاكرة والأقراص وبطاقات التوسعة."
       }
     },
     "data": {
@@ -950,34 +1422,58 @@
       "name": {
         "fa": "استوریج QNAP TS-873A",
         "en": "QNAP TS-873A storage system",
-        "tr": "QNAP TS-873A depolama sistemi"
+        "tr": "QNAP TS-873A depolama sistemi",
+        "ru": "Система хранения QNAP TS-873A",
+        "az": "QNAP TS-873A saxlama sistemi",
+        "fr": "Système de stockage QNAP TS-873A",
+        "ar": "نظام تخزين QNAP TS-873A"
       },
       "tagline": {
         "fa": "NAS هشت جایگاه SATA با پردازنده AMD Ryzen Embedded",
         "en": "8-bay SATA NAS with AMD Ryzen Embedded CPU",
-        "tr": "AMD Ryzen Embedded işlemcili 8 yuvalı SATA NAS"
+        "tr": "AMD Ryzen Embedded işlemcili 8 yuvalı SATA NAS",
+        "ru": "SATA NAS на 8 отсеков с процессором AMD Ryzen Embedded",
+        "az": "AMD Ryzen Embedded prosessorlu 8 yuvalı SATA NAS",
+        "fr": "NAS SATA à 8 baies avec processeur AMD Ryzen Embedded",
+        "ar": "وحدة NAS بواجهات SATA و8 حجرات ومعالج AMD Ryzen Embedded"
       },
       "summary": {
         "fa": "NAS هشت جایگاه SATA با پردازنده AMD Ryzen Embedded",
         "en": "8-bay SATA NAS with AMD Ryzen Embedded CPU",
-        "tr": "AMD Ryzen Embedded işlemcili 8 yuvalı SATA NAS"
+        "tr": "AMD Ryzen Embedded işlemcili 8 yuvalı SATA NAS",
+        "ru": "SATA NAS на 8 отсеков с процессором AMD Ryzen Embedded",
+        "az": "AMD Ryzen Embedded prosessorlu 8 yuvalı SATA NAS",
+        "fr": "NAS SATA à 8 baies avec processeur AMD Ryzen Embedded",
+        "ar": "وحدة NAS بواجهات SATA و8 حجرات ومعالج AMD Ryzen Embedded"
       },
       "body": {
         "fa": "استوریج QNAP TS-873A — NAS هشت جایگاه SATA با پردازنده AMD Ryzen Embedded\n\nبرای ظرفیت بیشتر و طراحی چند دیسکی نسبت به NAS چهار جایگاه مناسب بررسی است.\n\nنوع حافظه، دیسک‌ها و کارت توسعه مورد نیاز را جداگانه استعلام کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "QNAP TS-873A storage system — 8-bay SATA NAS with AMD Ryzen Embedded CPU\n\nEvaluate for more capacity and multi-drive layouts compared with four-bay NAS.\n\nQuote the memory, drives and expansion cards individually.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "QNAP TS-873A depolama sistemi — AMD Ryzen Embedded işlemcili 8 yuvalı SATA NAS\n\nDört yuvalı NAS’a göre kapasite ve çoklu disk düzeni için değerlendirin.\n\nBellek, disk ve genişletme kartlarını ayrıca tekliflendirin.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "QNAP TS-873A depolama sistemi — AMD Ryzen Embedded işlemcili 8 yuvalı SATA NAS\n\nDört yuvalı NAS’a göre kapasite ve çoklu disk düzeni için değerlendirin.\n\nBellek, disk ve genişletme kartlarını ayrıca tekliflendirin.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения QNAP TS-873A — SATA NAS на 8 отсеков с процессором AMD Ryzen Embedded\n\nРассмотрите для большей ёмкости и многодисковых конфигураций по сравнению с NAS на четыре отсека.\n\nЗапросите отдельное предложение на память, накопители и платы расширения.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "QNAP TS-873A saxlama sistemi — AMD Ryzen Embedded prosessorlu 8 yuvalı SATA NAS\n\nDörd yuvalı NAS ilə müqayisədə daha yüksək tutum və çoxdiskli quruluşlar üçün qiymətləndirin.\n\nYaddaş, disklər və genişləndirmə kartları üçün ayrı-ayrılıqda qiymət təklifi alın.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage QNAP TS-873A — NAS SATA à 8 baies avec processeur AMD Ryzen Embedded\n\nÀ évaluer pour une capacité accrue et des configurations à plusieurs disques par rapport à un NAS à quatre baies.\n\nDemandez un devis distinct pour la mémoire, les disques et les cartes d’extension.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين QNAP TS-873A — وحدة NAS بواجهات SATA و8 حجرات ومعالج AMD Ryzen Embedded\n\nقيّمه لسعة أكبر وتهيئات متعددة الأقراص مقارنة بوحدة NAS ذات أربع حجرات.\n\nاطلب عرض سعر منفصلاً للذاكرة والأقراص وبطاقات التوسعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "8",
             "en": "8",
-            "tr": "8"
+            "tr": "8",
+            "ru": "8",
+            "az": "8",
+            "fr": "8",
+            "ar": "8"
           }
         }
       ],
@@ -3639,12 +4135,20 @@
       "benefit": {
         "fa": "برای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.",
         "en": "Consider for capacity-oriented storage with larger drives.",
-        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir."
+        "tr": "Daha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.",
+        "ru": "Рассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.",
+        "az": "Daha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.",
+        "fr": "À envisager pour un stockage axé sur la capacité avec des disques de plus grand format.",
+        "ar": "يمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر."
       },
       "limitation": {
         "fa": "در این نسخه، نوع و اقلام SSD همراه همچنین سازگاری دیسک بزرگ‌تر را با شماره فنی و پیش‌فاکتور تأیید کنید.",
         "en": "Confirm included SSDs and supported larger drives by part number and quote.",
-        "tr": "Dahil SSD’leri ve desteklenen büyük diskleri parça numarası ve teklifle doğrulayın."
+        "tr": "Dahil SSD’leri ve desteklenen büyük diskleri parça numarası ve teklifle doğrulayın.",
+        "ru": "Подтвердите комплектные SSD и поддерживаемые более крупные накопители по номеру детали и коммерческому предложению.",
+        "az": "Daxil olan SSD-ləri və dəstəklənən daha iri diskləri hissə nömrəsi və qiymət təklifi üzrə təsdiqləyin.",
+        "fr": "Confirmez les SSD inclus et les disques de plus grand format pris en charge à partir de la référence et du devis.",
+        "ar": "أكّد وحدات SSD المضمنة والأقراص الأكبر المدعومة وفق رقم القطعة وعرض السعر."
       }
     },
     "data": {
@@ -3660,46 +4164,78 @@
       "name": {
         "fa": "استوریج HPE MSA 2062 LFF",
         "en": "HPE MSA 2062 LFF storage system",
-        "tr": "HPE MSA 2062 LFF depolama sistemi"
+        "tr": "HPE MSA 2062 LFF depolama sistemi",
+        "ru": "Система хранения HPE MSA 2062 LFF",
+        "az": "HPE MSA 2062 LFF saxlama sistemi",
+        "fr": "Système de stockage HPE MSA 2062 LFF",
+        "ar": "نظام تخزين HPE MSA 2062 LFF"
       },
       "tagline": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "summary": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج HPE MSA 2062 LFF — 12 جایگاه LFF 3.5″، شاسی 2U\n\nبرای ذخیره‌سازی ظرفیت‌محور و دیسک‌های بزرگ‌تر قابل بررسی است.\n\nدر این نسخه، نوع و اقلام SSD همراه همچنین سازگاری دیسک بزرگ‌تر را با شماره فنی و پیش‌فاکتور تأیید کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "HPE MSA 2062 LFF storage system — 12 LFF 3.5″ bays, 2U chassis\n\nConsider for capacity-oriented storage with larger drives.\n\nConfirm included SSDs and supported larger drives by part number and quote.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "HPE MSA 2062 LFF depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nDahil SSD’leri ve desteklenen büyük diskleri parça numarası ve teklifle doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "HPE MSA 2062 LFF depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nDaha büyük disklerle kapasite odaklı depolama için değerlendirilebilir.\n\nDahil SSD’leri ve desteklenen büyük diskleri parça numarası ve teklifle doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения HPE MSA 2062 LFF — 12 отсеков LFF 3.5″, шасси 2U\n\nРассмотрите для систем хранения с приоритетом ёмкости и более крупными накопителями.\n\nПодтвердите комплектные SSD и поддерживаемые более крупные накопители по номеру детали и коммерческому предложению.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "HPE MSA 2062 LFF saxlama sistemi — 12 LFF 3.5″ yuvası, 2U şassi\n\nDaha iri disklərlə tutuma yönəlmiş saxlama üçün nəzərdən keçirin.\n\nDaxil olan SSD-ləri və dəstəklənən daha iri diskləri hissə nömrəsi və qiymət təklifi üzrə təsdiqləyin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage HPE MSA 2062 LFF — 12 baies LFF 3.5″, châssis 2U\n\nÀ envisager pour un stockage axé sur la capacité avec des disques de plus grand format.\n\nConfirmez les SSD inclus et les disques de plus grand format pris en charge à partir de la référence et du devis.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين HPE MSA 2062 LFF — 12 حجرة LFF 3.5″، هيكل 2U\n\nيمكن تقييمه للتخزين الذي يركز على السعة باستخدام محركات أقراص أكبر.\n\nأكّد وحدات SSD المضمنة والأقراص الأكبر المدعومة وفق رقم القطعة وعرض السعر.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "12",
             "en": "12",
-            "tr": "12"
+            "tr": "12",
+            "ru": "12",
+            "az": "12",
+            "fr": "12",
+            "ar": "12"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -3718,12 +4254,20 @@
       "benefit": {
         "fa": "محفظه توسعه برای برنامه‌ریزی افزودن دیسک به آرایه سازگار ME5 بررسی می‌شود.",
         "en": "Expansion enclosure to evaluate when adding drives to a compatible ME5 array.",
-        "tr": "Uyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin."
+        "tr": "Uyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.",
+        "ru": "Корпус расширения для рассмотрения при добавлении накопителей к совместимому массиву ME5.",
+        "az": "Uyğun ME5 massivi üçün disk əlavə edərkən qiymətləndiriləcək genişləndirmə şassisi.",
+        "fr": "Boîtier d’extension à évaluer pour ajouter des disques à une baie ME5 compatible.",
+        "ar": "هيكل توسعة يمكن تقييمه عند إضافة أقراص إلى مصفوفة ME5 متوافقة."
       },
       "limitation": {
         "fa": "این محفظه توسعه مستقل، جایگزین آرایه اصلی دارای کنترلر نیست؛ پشتیبانی و کابل توسعه را تأیید کنید.",
         "en": "This expansion enclosure is not a standalone controller array; confirm support and expansion cabling.",
-        "tr": "Genişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın."
+        "tr": "Genişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.",
+        "ru": "Этот корпус расширения не является самостоятельным массивом с контроллерами; подтвердите поддержку и кабели расширения.",
+        "az": "Bu genişləndirmə şassisi müstəqil kontroller massivi deyil; dəstək və genişləndirmə kabellərini təsdiqləyin.",
+        "fr": "Ce boîtier d’extension n’est pas une baie autonome à contrôleurs ; confirmez la prise en charge et le câblage d’extension.",
+        "ar": "هيكل التوسعة هذا ليس مصفوفة مستقلة بوحدة تحكم؛ أكّد الدعم وكابلات التوسعة."
       }
     },
     "data": {
@@ -3739,46 +4283,78 @@
       "name": {
         "fa": "استوریج Dell PowerVault ME412 Expansion",
         "en": "Dell PowerVault ME412 Expansion storage system",
-        "tr": "Dell PowerVault ME412 Expansion depolama sistemi"
+        "tr": "Dell PowerVault ME412 Expansion depolama sistemi",
+        "ru": "Система хранения Dell PowerVault ME412 Expansion",
+        "az": "Dell PowerVault ME412 Expansion saxlama sistemi",
+        "fr": "Système de stockage Dell PowerVault ME412 Expansion",
+        "ar": "نظام تخزين Dell PowerVault ME412 Expansion"
       },
       "tagline": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "summary": {
         "fa": "12 جایگاه LFF 3.5″، شاسی 2U",
         "en": "12 LFF 3.5″ bays, 2U chassis",
-        "tr": "12 LFF 3.5″ yuva, 2U kasa"
+        "tr": "12 LFF 3.5″ yuva, 2U kasa",
+        "ru": "12 отсеков LFF 3.5″, шасси 2U",
+        "az": "12 LFF 3.5″ yuvası, 2U şassi",
+        "fr": "12 baies LFF 3.5″, châssis 2U",
+        "ar": "12 حجرة LFF 3.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج Dell PowerVault ME412 Expansion — 12 جایگاه LFF 3.5″، شاسی 2U\n\nمحفظه توسعه برای برنامه‌ریزی افزودن دیسک به آرایه سازگار ME5 بررسی می‌شود.\n\nاین محفظه توسعه مستقل، جایگزین آرایه اصلی دارای کنترلر نیست؛ پشتیبانی و کابل توسعه را تأیید کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Dell PowerVault ME412 Expansion storage system — 12 LFF 3.5″ bays, 2U chassis\n\nExpansion enclosure to evaluate when adding drives to a compatible ME5 array.\n\nThis expansion enclosure is not a standalone controller array; confirm support and expansion cabling.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Dell PowerVault ME412 Expansion depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nUyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.\n\nGenişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Dell PowerVault ME412 Expansion depolama sistemi — 12 LFF 3.5″ yuva, 2U kasa\n\nUyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.\n\nGenişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Dell PowerVault ME412 Expansion — 12 отсеков LFF 3.5″, шасси 2U\n\nКорпус расширения для рассмотрения при добавлении накопителей к совместимому массиву ME5.\n\nЭтот корпус расширения не является самостоятельным массивом с контроллерами; подтвердите поддержку и кабели расширения.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Dell PowerVault ME412 Expansion saxlama sistemi — 12 LFF 3.5″ yuvası, 2U şassi\n\nUyğun ME5 massivi üçün disk əlavə edərkən qiymətləndiriləcək genişləndirmə şassisi.\n\nBu genişləndirmə şassisi müstəqil kontroller massivi deyil; dəstək və genişləndirmə kabellərini təsdiqləyin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Dell PowerVault ME412 Expansion — 12 baies LFF 3.5″, châssis 2U\n\nBoîtier d’extension à évaluer pour ajouter des disques à une baie ME5 compatible.\n\nCe boîtier d’extension n’est pas une baie autonome à contrôleurs ; confirmez la prise en charge et le câblage d’extension.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Dell PowerVault ME412 Expansion — 12 حجرة LFF 3.5″، هيكل 2U\n\nهيكل توسعة يمكن تقييمه عند إضافة أقراص إلى مصفوفة ME5 متوافقة.\n\nهيكل التوسعة هذا ليس مصفوفة مستقلة بوحدة تحكم؛ أكّد الدعم وكابلات التوسعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "12",
             "en": "12",
-            "tr": "12"
+            "tr": "12",
+            "ru": "12",
+            "az": "12",
+            "fr": "12",
+            "ar": "12"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -3797,12 +4373,20 @@
       "benefit": {
         "fa": "محفظه توسعه برای برنامه‌ریزی افزودن دیسک به آرایه سازگار ME5 بررسی می‌شود.",
         "en": "Expansion enclosure to evaluate when adding drives to a compatible ME5 array.",
-        "tr": "Uyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin."
+        "tr": "Uyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.",
+        "ru": "Корпус расширения для рассмотрения при добавлении накопителей к совместимому массиву ME5.",
+        "az": "Uyğun ME5 massivi üçün disk əlavə edərkən qiymətləndiriləcək genişləndirmə şassisi.",
+        "fr": "Boîtier d’extension à évaluer pour ajouter des disques à une baie ME5 compatible.",
+        "ar": "هيكل توسعة يمكن تقييمه عند إضافة أقراص إلى مصفوفة ME5 متوافقة."
       },
       "limitation": {
         "fa": "این محفظه توسعه مستقل، جایگزین آرایه اصلی دارای کنترلر نیست؛ پشتیبانی و کابل توسعه را تأیید کنید.",
         "en": "This expansion enclosure is not a standalone controller array; confirm support and expansion cabling.",
-        "tr": "Genişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın."
+        "tr": "Genişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.",
+        "ru": "Этот корпус расширения не является самостоятельным массивом с контроллерами; подтвердите поддержку и кабели расширения.",
+        "az": "Bu genişləndirmə şassisi müstəqil kontroller massivi deyil; dəstək və genişləndirmə kabellərini təsdiqləyin.",
+        "fr": "Ce boîtier d’extension n’est pas une baie autonome à contrôleurs ; confirmez la prise en charge et le câblage d’extension.",
+        "ar": "هيكل التوسعة هذا ليس مصفوفة مستقلة بوحدة تحكم؛ أكّد الدعم وكابلات التوسعة."
       }
     },
     "data": {
@@ -3818,46 +4402,78 @@
       "name": {
         "fa": "استوریج Dell PowerVault ME424 Expansion",
         "en": "Dell PowerVault ME424 Expansion storage system",
-        "tr": "Dell PowerVault ME424 Expansion depolama sistemi"
+        "tr": "Dell PowerVault ME424 Expansion depolama sistemi",
+        "ru": "Система хранения Dell PowerVault ME424 Expansion",
+        "az": "Dell PowerVault ME424 Expansion saxlama sistemi",
+        "fr": "Système de stockage Dell PowerVault ME424 Expansion",
+        "ar": "نظام تخزين Dell PowerVault ME424 Expansion"
       },
       "tagline": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "summary": {
         "fa": "24 جایگاه SFF 2.5″، شاسی 2U",
         "en": "24 SFF 2.5″ bays, 2U chassis",
-        "tr": "24 SFF 2.5″ yuva, 2U kasa"
+        "tr": "24 SFF 2.5″ yuva, 2U kasa",
+        "ru": "24 отсека SFF 2.5″, шасси 2U",
+        "az": "24 SFF 2.5″ yuvası, 2U şassi",
+        "fr": "24 baies SFF 2.5″, châssis 2U",
+        "ar": "24 حجرة SFF 2.5″، هيكل 2U"
       },
       "body": {
         "fa": "استوریج Dell PowerVault ME424 Expansion — 24 جایگاه SFF 2.5″، شاسی 2U\n\nمحفظه توسعه برای برنامه‌ریزی افزودن دیسک به آرایه سازگار ME5 بررسی می‌شود.\n\nاین محفظه توسعه مستقل، جایگزین آرایه اصلی دارای کنترلر نیست؛ پشتیبانی و کابل توسعه را تأیید کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Dell PowerVault ME424 Expansion storage system — 24 SFF 2.5″ bays, 2U chassis\n\nExpansion enclosure to evaluate when adding drives to a compatible ME5 array.\n\nThis expansion enclosure is not a standalone controller array; confirm support and expansion cabling.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Dell PowerVault ME424 Expansion depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nUyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.\n\nGenişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Dell PowerVault ME424 Expansion depolama sistemi — 24 SFF 2.5″ yuva, 2U kasa\n\nUyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.\n\nGenişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Dell PowerVault ME424 Expansion — 24 отсека SFF 2.5″, шасси 2U\n\nКорпус расширения для рассмотрения при добавлении накопителей к совместимому массиву ME5.\n\nЭтот корпус расширения не является самостоятельным массивом с контроллерами; подтвердите поддержку и кабели расширения.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Dell PowerVault ME424 Expansion saxlama sistemi — 24 SFF 2.5″ yuvası, 2U şassi\n\nUyğun ME5 massivi üçün disk əlavə edərkən qiymətləndiriləcək genişləndirmə şassisi.\n\nBu genişləndirmə şassisi müstəqil kontroller massivi deyil; dəstək və genişləndirmə kabellərini təsdiqləyin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Dell PowerVault ME424 Expansion — 24 baies SFF 2.5″, châssis 2U\n\nBoîtier d’extension à évaluer pour ajouter des disques à une baie ME5 compatible.\n\nCe boîtier d’extension n’est pas une baie autonome à contrôleurs ; confirmez la prise en charge et le câblage d’extension.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Dell PowerVault ME424 Expansion — 24 حجرة SFF 2.5″، هيكل 2U\n\nهيكل توسعة يمكن تقييمه عند إضافة أقراص إلى مصفوفة ME5 متوافقة.\n\nهيكل التوسعة هذا ليس مصفوفة مستقلة بوحدة تحكم؛ أكّد الدعم وكابلات التوسعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "24",
             "en": "24",
-            "tr": "24"
+            "tr": "24",
+            "ru": "24",
+            "az": "24",
+            "fr": "24",
+            "ar": "24"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "2 U",
             "en": "2 U",
-            "tr": "2 U"
+            "tr": "2 U",
+            "ru": "2 U",
+            "az": "2 U",
+            "fr": "2 U",
+            "ar": "2 U"
           }
         }
       ],
@@ -3876,12 +4492,20 @@
       "benefit": {
         "fa": "محفظه توسعه برای برنامه‌ریزی افزودن دیسک به آرایه سازگار ME5 بررسی می‌شود.",
         "en": "Expansion enclosure to evaluate when adding drives to a compatible ME5 array.",
-        "tr": "Uyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin."
+        "tr": "Uyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.",
+        "ru": "Корпус расширения для рассмотрения при добавлении накопителей к совместимому массиву ME5.",
+        "az": "Uyğun ME5 massivi üçün disk əlavə edərkən qiymətləndiriləcək genişləndirmə şassisi.",
+        "fr": "Boîtier d’extension à évaluer pour ajouter des disques à une baie ME5 compatible.",
+        "ar": "هيكل توسعة يمكن تقييمه عند إضافة أقراص إلى مصفوفة ME5 متوافقة."
       },
       "limitation": {
         "fa": "این محفظه توسعه مستقل، جایگزین آرایه اصلی دارای کنترلر نیست؛ پشتیبانی و کابل توسعه را تأیید کنید.",
         "en": "This expansion enclosure is not a standalone controller array; confirm support and expansion cabling.",
-        "tr": "Genişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın."
+        "tr": "Genişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.",
+        "ru": "Этот корпус расширения не является самостоятельным массивом с контроллерами; подтвердите поддержку и кабели расширения.",
+        "az": "Bu genişləndirmə şassisi müstəqil kontroller massivi deyil; dəstək və genişləndirmə kabellərini təsdiqləyin.",
+        "fr": "Ce boîtier d’extension n’est pas une baie autonome à contrôleurs ; confirmez la prise en charge et le câblage d’extension.",
+        "ar": "هيكل التوسعة هذا ليس مصفوفة مستقلة بوحدة تحكم؛ أكّد الدعم وكابلات التوسعة."
       }
     },
     "data": {
@@ -3897,46 +4521,78 @@
       "name": {
         "fa": "استوریج Dell PowerVault ME484 Expansion",
         "en": "Dell PowerVault ME484 Expansion storage system",
-        "tr": "Dell PowerVault ME484 Expansion depolama sistemi"
+        "tr": "Dell PowerVault ME484 Expansion depolama sistemi",
+        "ru": "Система хранения Dell PowerVault ME484 Expansion",
+        "az": "Dell PowerVault ME484 Expansion saxlama sistemi",
+        "fr": "Système de stockage Dell PowerVault ME484 Expansion",
+        "ar": "نظام تخزين Dell PowerVault ME484 Expansion"
       },
       "tagline": {
         "fa": "84 جایگاه HDD/SSD، شاسی 5U",
         "en": "84 HDD/SSD bays, 5U chassis",
-        "tr": "84 HDD/SSD yuva, 5U kasa"
+        "tr": "84 HDD/SSD yuva, 5U kasa",
+        "ru": "84 отсека HDD/SSD, шасси 5U",
+        "az": "84 HDD/SSD yuvası, 5U şassi",
+        "fr": "84 baies HDD/SSD, châssis 5U",
+        "ar": "84 حجرة HDD/SSD، هيكل 5U"
       },
       "summary": {
         "fa": "84 جایگاه HDD/SSD، شاسی 5U",
         "en": "84 HDD/SSD bays, 5U chassis",
-        "tr": "84 HDD/SSD yuva, 5U kasa"
+        "tr": "84 HDD/SSD yuva, 5U kasa",
+        "ru": "84 отсека HDD/SSD, шасси 5U",
+        "az": "84 HDD/SSD yuvası, 5U şassi",
+        "fr": "84 baies HDD/SSD, châssis 5U",
+        "ar": "84 حجرة HDD/SSD، هيكل 5U"
       },
       "body": {
         "fa": "استوریج Dell PowerVault ME484 Expansion — 84 جایگاه HDD/SSD، شاسی 5U\n\nمحفظه توسعه برای برنامه‌ریزی افزودن دیسک به آرایه سازگار ME5 بررسی می‌شود.\n\nاین محفظه توسعه مستقل، جایگزین آرایه اصلی دارای کنترلر نیست؛ پشتیبانی و کابل توسعه را تأیید کنید.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Dell PowerVault ME484 Expansion storage system — 84 HDD/SSD bays, 5U chassis\n\nExpansion enclosure to evaluate when adding drives to a compatible ME5 array.\n\nThis expansion enclosure is not a standalone controller array; confirm support and expansion cabling.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Dell PowerVault ME484 Expansion depolama sistemi — 84 HDD/SSD yuva, 5U kasa\n\nUyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.\n\nGenişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Dell PowerVault ME484 Expansion depolama sistemi — 84 HDD/SSD yuva, 5U kasa\n\nUyumlu ME5 dizisine disk eklemek için genişletme kasasını değerlendirin.\n\nGenişletme kasası bağımsız denetleyici dizisi değildir; destek ve genişletme kablosunu doğrulayın.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Dell PowerVault ME484 Expansion — 84 отсека HDD/SSD, шасси 5U\n\nКорпус расширения для рассмотрения при добавлении накопителей к совместимому массиву ME5.\n\nЭтот корпус расширения не является самостоятельным массивом с контроллерами; подтвердите поддержку и кабели расширения.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Dell PowerVault ME484 Expansion saxlama sistemi — 84 HDD/SSD yuvası, 5U şassi\n\nUyğun ME5 massivi üçün disk əlavə edərkən qiymətləndiriləcək genişləndirmə şassisi.\n\nBu genişləndirmə şassisi müstəqil kontroller massivi deyil; dəstək və genişləndirmə kabellərini təsdiqləyin.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Dell PowerVault ME484 Expansion — 84 baies HDD/SSD, châssis 5U\n\nBoîtier d’extension à évaluer pour ajouter des disques à une baie ME5 compatible.\n\nCe boîtier d’extension n’est pas une baie autonome à contrôleurs ; confirmez la prise en charge et le câblage d’extension.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Dell PowerVault ME484 Expansion — 84 حجرة HDD/SSD، هيكل 5U\n\nهيكل توسعة يمكن تقييمه عند إضافة أقراص إلى مصفوفة ME5 متوافقة.\n\nهيكل التوسعة هذا ليس مصفوفة مستقلة بوحدة تحكم؛ أكّد الدعم وكابلات التوسعة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "84",
             "en": "84",
-            "tr": "84"
+            "tr": "84",
+            "ru": "84",
+            "az": "84",
+            "fr": "84",
+            "ar": "84"
           }
         },
         {
           "label": {
             "fa": "ارتفاع",
             "en": "Rack units",
-            "tr": "Rack yüksekliği"
+            "tr": "Rack yüksekliği",
+            "ru": "Высота в юнитах стойки",
+            "az": "Rəf hündürlüyü",
+            "fr": "Hauteur en unités rack",
+            "ar": "وحدات ارتفاع الرف"
           },
           "value": {
             "fa": "5 U",
             "en": "5 U",
-            "tr": "5 U"
+            "tr": "5 U",
+            "ru": "5 U",
+            "az": "5 U",
+            "fr": "5 U",
+            "ar": "5 U"
           }
         }
       ],
@@ -3955,12 +4611,20 @@
       "benefit": {
         "fa": "برای فایل تیمی و بکاپ با گزینه‌های بیشتر RAID نسبت به مدل دو جایگاه قابل بررسی است.",
         "en": "Worth evaluating for team files and backup with more RAID options than a two-bay unit.",
-        "tr": "İki yuvalı modele göre daha çok RAID seçeneğiyle ekip dosyaları ve yedekleme için değerlendirin."
+        "tr": "İki yuvalı modele göre daha çok RAID seçeneğiyle ekip dosyaları ve yedekleme için değerlendirin.",
+        "ru": "Стоит рассмотреть для командных файлов и резервного копирования с большим выбором RAID, чем у двухотсековой модели.",
+        "az": "İki yuvalı cihazdan daha çox RAID seçimi ilə komanda faylları və ehtiyat nüsxələmə üçün nəzərdən keçirməyə dəyər.",
+        "fr": "À étudier pour les fichiers d’équipe et les sauvegardes, avec davantage d’options RAID qu’une unité à deux baies.",
+        "ar": "يستحق التقييم لملفات الفريق والنسخ الاحتياطي مع خيارات RAID أكثر من وحدة ذات حجرتين."
       },
       "limitation": {
         "fa": "محفظه توسعه و دیسک‌ها باید جداگانه بررسی و قیمت‌گذاری شوند.",
         "en": "Expansion enclosure and disks must be evaluated and quoted separately.",
-        "tr": "Genişletme kasası ve diskler ayrı değerlendirilmeli ve tekliflendirilmelidir."
+        "tr": "Genişletme kasası ve diskler ayrı değerlendirilmeli ve tekliflendirilmelidir.",
+        "ru": "Корпус расширения и накопители необходимо оценить и запросить в предложении отдельно.",
+        "az": "Genişləndirmə şassisi və disklər ayrıca qiymətləndirilməli və təklif edilməlidir.",
+        "fr": "Le boîtier d’extension et les disques doivent être évalués et faire l’objet de devis séparés.",
+        "ar": "يجب تقييم هيكل التوسعة والأقراص وطلب عروض أسعار منفصلة لها."
       }
     },
     "data": {
@@ -3976,34 +4640,58 @@
       "name": {
         "fa": "استوریج Synology DS923+",
         "en": "Synology DS923+ storage system",
-        "tr": "Synology DS923+ depolama sistemi"
+        "tr": "Synology DS923+ depolama sistemi",
+        "ru": "Система хранения Synology DS923+",
+        "az": "Synology DS923+ saxlama sistemi",
+        "fr": "Système de stockage Synology DS923+",
+        "ar": "نظام تخزين Synology DS923+"
       },
       "tagline": {
         "fa": "NAS چهار جایگاه SATA، امکان توسعه طبق مستند سازنده",
         "en": "4-bay SATA NAS with supported expansion options",
-        "tr": "4 yuvalı SATA NAS, desteklenen genişletme"
+        "tr": "4 yuvalı SATA NAS, desteklenen genişletme",
+        "ru": "SATA NAS на 4 отсека с поддерживаемыми вариантами расширения",
+        "az": "Dəstəklənən genişləndirmə seçimləri olan 4 yuvalı SATA NAS",
+        "fr": "NAS SATA à 4 baies avec options d’extension prises en charge",
+        "ar": "وحدة NAS بواجهات SATA و4 حجرات وخيارات توسعة مدعومة"
       },
       "summary": {
         "fa": "NAS چهار جایگاه SATA، امکان توسعه طبق مستند سازنده",
         "en": "4-bay SATA NAS with supported expansion options",
-        "tr": "4 yuvalı SATA NAS, desteklenen genişletme"
+        "tr": "4 yuvalı SATA NAS, desteklenen genişletme",
+        "ru": "SATA NAS на 4 отсека с поддерживаемыми вариантами расширения",
+        "az": "Dəstəklənən genişləndirmə seçimləri olan 4 yuvalı SATA NAS",
+        "fr": "NAS SATA à 4 baies avec options d’extension prises en charge",
+        "ar": "وحدة NAS بواجهات SATA و4 حجرات وخيارات توسعة مدعومة"
       },
       "body": {
         "fa": "استوریج Synology DS923+ — NAS چهار جایگاه SATA، امکان توسعه طبق مستند سازنده\n\nبرای فایل تیمی و بکاپ با گزینه‌های بیشتر RAID نسبت به مدل دو جایگاه قابل بررسی است.\n\nمحفظه توسعه و دیسک‌ها باید جداگانه بررسی و قیمت‌گذاری شوند.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Synology DS923+ storage system — 4-bay SATA NAS with supported expansion options\n\nWorth evaluating for team files and backup with more RAID options than a two-bay unit.\n\nExpansion enclosure and disks must be evaluated and quoted separately.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Synology DS923+ depolama sistemi — 4 yuvalı SATA NAS, desteklenen genişletme\n\nİki yuvalı modele göre daha çok RAID seçeneğiyle ekip dosyaları ve yedekleme için değerlendirin.\n\nGenişletme kasası ve diskler ayrı değerlendirilmeli ve tekliflendirilmelidir.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Synology DS923+ depolama sistemi — 4 yuvalı SATA NAS, desteklenen genişletme\n\nİki yuvalı modele göre daha çok RAID seçeneğiyle ekip dosyaları ve yedekleme için değerlendirin.\n\nGenişletme kasası ve diskler ayrı değerlendirilmeli ve tekliflendirilmelidir.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Synology DS923+ — SATA NAS на 4 отсека с поддерживаемыми вариантами расширения\n\nСтоит рассмотреть для командных файлов и резервного копирования с большим выбором RAID, чем у двухотсековой модели.\n\nКорпус расширения и накопители необходимо оценить и запросить в предложении отдельно.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Synology DS923+ saxlama sistemi — Dəstəklənən genişləndirmə seçimləri olan 4 yuvalı SATA NAS\n\nİki yuvalı cihazdan daha çox RAID seçimi ilə komanda faylları və ehtiyat nüsxələmə üçün nəzərdən keçirməyə dəyər.\n\nGenişləndirmə şassisi və disklər ayrıca qiymətləndirilməli və təklif edilməlidir.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Synology DS923+ — NAS SATA à 4 baies avec options d’extension prises en charge\n\nÀ étudier pour les fichiers d’équipe et les sauvegardes, avec davantage d’options RAID qu’une unité à deux baies.\n\nLe boîtier d’extension et les disques doivent être évalués et faire l’objet de devis séparés.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Synology DS923+ — وحدة NAS بواجهات SATA و4 حجرات وخيارات توسعة مدعومة\n\nيستحق التقييم لملفات الفريق والنسخ الاحتياطي مع خيارات RAID أكثر من وحدة ذات حجرتين.\n\nيجب تقييم هيكل التوسعة والأقراص وطلب عروض أسعار منفصلة لها.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "4",
             "en": "4",
-            "tr": "4"
+            "tr": "4",
+            "ru": "4",
+            "az": "4",
+            "fr": "4",
+            "ar": "4"
           }
         }
       ],
@@ -4021,12 +4709,20 @@
       "benefit": {
         "fa": "یک جایگاه بیشتر نسبت به مدل چهار دیسکی برای طراحی ظرفیت قابل بررسی است.",
         "en": "An additional bay compared with four-bay models for capacity planning.",
-        "tr": "Dört yuvalı modele göre kapasite planlamasında ek bir yuva."
+        "tr": "Dört yuvalı modele göre kapasite planlamasında ek bir yuva.",
+        "ru": "Дополнительный отсек по сравнению с четырёхотсековыми моделями для планирования ёмкости.",
+        "az": "Tutumu planlaşdırmaq üçün dörd yuvalı modellərlə müqayisədə əlavə yuva.",
+        "fr": "Une baie supplémentaire par rapport aux modèles à quatre baies pour planifier la capacité.",
+        "ar": "حجرة إضافية مقارنة بالطرازات ذات الأربع حجرات لتخطيط السعة."
       },
       "limitation": {
         "fa": "سازگاری دیسک، اقلام توسعه و توان عملکرد واقعی به پیکربندی وابسته است.",
         "en": "Drive compatibility, expansion items and actual throughput depend on configuration.",
-        "tr": "Disk uyumu, genişletme ekipmanı ve gerçek performans yapılandırmaya bağlıdır."
+        "tr": "Disk uyumu, genişletme ekipmanı ve gerçek performans yapılandırmaya bağlıdır.",
+        "ru": "Совместимость накопителей, компоненты расширения и фактическая пропускная способность зависят от конфигурации.",
+        "az": "Disk uyğunluğu, genişləndirmə hissələri və faktiki ötürmə sürəti konfiqurasiyadan asılıdır.",
+        "fr": "La compatibilité des disques, les éléments d’extension et le débit réel dépendent de la configuration.",
+        "ar": "يعتمد توافق الأقراص وعناصر التوسعة ومعدل النقل الفعلي على التهيئة."
       }
     },
     "data": {
@@ -4042,34 +4738,58 @@
       "name": {
         "fa": "استوریج Synology DS1522+",
         "en": "Synology DS1522+ storage system",
-        "tr": "Synology DS1522+ depolama sistemi"
+        "tr": "Synology DS1522+ depolama sistemi",
+        "ru": "Система хранения Synology DS1522+",
+        "az": "Synology DS1522+ saxlama sistemi",
+        "fr": "Système de stockage Synology DS1522+",
+        "ar": "نظام تخزين Synology DS1522+"
       },
       "tagline": {
         "fa": "NAS رومیزی 5 جایگاه",
         "en": "5-bay desktop NAS",
-        "tr": "5 yuvalı masaüstü NAS"
+        "tr": "5 yuvalı masaüstü NAS",
+        "ru": "Настольный NAS на 5 отсеков",
+        "az": "5 yuvalı masaüstü NAS",
+        "fr": "NAS de bureau à 5 baies",
+        "ar": "وحدة NAS مكتبية بخمس حجرات (5)"
       },
       "summary": {
         "fa": "NAS رومیزی 5 جایگاه",
         "en": "5-bay desktop NAS",
-        "tr": "5 yuvalı masaüstü NAS"
+        "tr": "5 yuvalı masaüstü NAS",
+        "ru": "Настольный NAS на 5 отсеков",
+        "az": "5 yuvalı masaüstü NAS",
+        "fr": "NAS de bureau à 5 baies",
+        "ar": "وحدة NAS مكتبية بخمس حجرات (5)"
       },
       "body": {
         "fa": "استوریج Synology DS1522+ — NAS رومیزی 5 جایگاه\n\nیک جایگاه بیشتر نسبت به مدل چهار دیسکی برای طراحی ظرفیت قابل بررسی است.\n\nسازگاری دیسک، اقلام توسعه و توان عملکرد واقعی به پیکربندی وابسته است.\n\nنوع دسترسی میزبان، تعداد و سلامت دیسک، کنترلر، لایسنس و ظرفیت قابل استفاده را در پیش‌فاکتور تعیین کنید. RAID جایگزین بکاپ مستقل نیست.\n\nقیمت روز، وضعیت نو یا استوک، اقلام همراه و گارانتی همان دستگاه پس از استعلام مشخص می‌شود.",
         "en": "Synology DS1522+ storage system — 5-bay desktop NAS\n\nAn additional bay compared with four-bay models for capacity planning.\n\nDrive compatibility, expansion items and actual throughput depend on configuration.\n\nConfirm host protocol, drive count and health, controller, licences and usable capacity in the quote. RAID is not independent backup.\n\nRequest current price, new or refurbished condition, included accessories and warranty for the exact unit. Availability is not a stock promise.",
-        "tr": "Synology DS1522+ depolama sistemi — 5 yuvalı masaüstü NAS\n\nDört yuvalı modele göre kapasite planlamasında ek bir yuva.\n\nDisk uyumu, genişletme ekipmanı ve gerçek performans yapılandırmaya bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir."
+        "tr": "Synology DS1522+ depolama sistemi — 5 yuvalı masaüstü NAS\n\nDört yuvalı modele göre kapasite planlamasında ek bir yuva.\n\nDisk uyumu, genişletme ekipmanı ve gerçek performans yapılandırmaya bağlıdır.\n\nAna bilgisayar protokolünü, disk sayısı ve sağlığını, denetleyiciyi, lisansı ve kullanılabilir kapasiteyi teklifte doğrulayın. RAID bağımsız yedek değildir.\n\nTam ürün için güncel fiyat, yeni veya ikinci el durum, dahil aksesuarlar ve garantiyi isteyin. Katalog kaydı stok taahhüdü değildir.",
+        "ru": "Система хранения Synology DS1522+ — Настольный NAS на 5 отсеков\n\nДополнительный отсек по сравнению с четырёхотсековыми моделями для планирования ёмкости.\n\nСовместимость накопителей, компоненты расширения и фактическая пропускная способность зависят от конфигурации.\n\nВ коммерческом предложении подтвердите протокол хоста, количество и состояние накопителей, контроллер, лицензии и полезную ёмкость. RAID не заменяет независимое резервное копирование.\n\nЗапросите актуальную цену, состояние (новое или восстановленное), комплектные аксессуары и гарантию для конкретного устройства. Доступность не является обещанием наличия на складе.",
+        "az": "Synology DS1522+ saxlama sistemi — 5 yuvalı masaüstü NAS\n\nTutumu planlaşdırmaq üçün dörd yuvalı modellərlə müqayisədə əlavə yuva.\n\nDisk uyğunluğu, genişləndirmə hissələri və faktiki ötürmə sürəti konfiqurasiyadan asılıdır.\n\nQiymət təklifində host protokolunu, disklərin sayını və sağlamlığını, kontrolleri, lisenziyaları və istifadə oluna bilən tutumu təsdiqləyin. RAID müstəqil ehtiyat nüsxəni əvəz etmir.\n\nMəhz seçilmiş cihaz üçün cari qiyməti, yeni və ya bərpa edilmiş vəziyyəti, daxil olan aksesuarları və zəmanəti soruşun. Mövcudluq anbarda olma vədi deyil.",
+        "fr": "Système de stockage Synology DS1522+ — NAS de bureau à 5 baies\n\nUne baie supplémentaire par rapport aux modèles à quatre baies pour planifier la capacité.\n\nLa compatibilité des disques, les éléments d’extension et le débit réel dépendent de la configuration.\n\nConfirmez dans le devis le protocole hôte, le nombre et l’état des disques, le contrôleur, les licences et la capacité utile. Le RAID ne remplace pas une sauvegarde indépendante.\n\nDemandez le prix actuel, l’état neuf ou reconditionné, les accessoires inclus et la garantie de l’unité exacte. La disponibilité ne constitue pas une promesse de stock.",
+        "ar": "نظام تخزين Synology DS1522+ — وحدة NAS مكتبية بخمس حجرات (5)\n\nحجرة إضافية مقارنة بالطرازات ذات الأربع حجرات لتخطيط السعة.\n\nيعتمد توافق الأقراص وعناصر التوسعة ومعدل النقل الفعلي على التهيئة.\n\nأكّد في عرض السعر بروتوكول المضيف وعدد الأقراص وسلامتها ووحدة التحكم والتراخيص والسعة القابلة للاستخدام. لا يُغني RAID عن النسخ الاحتياطي المستقل.\n\nاطلب السعر الحالي والحالة الجديدة أو المجددة والملحقات المضمنة والضمان للوحدة المحددة. التوفر ليس وعداً بالمخزون."
       },
       "specs": [
         {
           "label": {
             "fa": "جایگاه دیسک",
             "en": "Drive bays",
-            "tr": "Disk yuvası"
+            "tr": "Disk yuvası",
+            "ru": "Отсеки накопителей",
+            "az": "Disk yuvaları",
+            "fr": "Baies de disques",
+            "ar": "حجرات الأقراص"
           },
           "value": {
             "fa": "5",
             "en": "5",
-            "tr": "5"
+            "tr": "5",
+            "ru": "5",
+            "az": "5",
+            "fr": "5",
+            "ar": "5"
           }
         }
       ],
