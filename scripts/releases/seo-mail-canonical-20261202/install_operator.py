@@ -39,7 +39,7 @@ def main():
     before = json.loads((HERE/'operator-before.json').read_text())
     after = json.loads((HERE/'operator-after.json').read_text())
     require(set(after) - set(before) == {'seo_mail_scope.py', 'seo-mail-canonical-profile.json'}
-            and len(before) == 28 and len(after) == 30, 'unexpected_enrollment_scope')
+            and len(before) == 30 and len(after) == 32, 'unexpected_enrollment_scope')
     changed = {name for name in before if before[name] != after[name]}
     require(changed == {'bundle.py', 'transaction.py', 'release_operator.py'}, 'unexpected_operator_changes')
     for folder in (HOME, HOME/'deploy-backups', ROOT, ROOT/'operator'):
@@ -74,7 +74,7 @@ def main():
         require(all(before[name] == after[name] for name in before if name.endswith('.json')
                     or name == 'delegated_authorization.py'), 'existing_authorization_changed')
         subprocess.run([sys.executable, '-B', '-c',
-                        "from bundle import PROFILE_NAMES,profile; [profile(r) for r in PROFILE_NAMES]; assert len(PROFILE_NAMES)==17"],
+                        "from bundle import PROFILE_NAMES,profile; [profile(r) for r in PROFILE_NAMES]; assert len(PROFILE_NAMES)==18"],
                        cwd=stage, check=True, timeout=15, stdout=subprocess.DEVNULL)
         os.rename(current, backup)
         try:
@@ -89,8 +89,8 @@ def main():
             os.fsync(fd)
         finally:
             os.close(fd)
-    print(json.dumps({'status':'reviewed_fixed_profile_enrolled','commit':args.commit,'files':30,
-        'preserved_profiles':16,'profiles':17,'backup':str(backup),'owner_policy_changed':False}))
+    print(json.dumps({'status':'reviewed_fixed_profile_enrolled','commit':args.commit,'files':32,
+        'preserved_profiles':17,'profiles':18,'backup':str(backup),'owner_policy_changed':False}))
 
 
 if __name__ == '__main__':

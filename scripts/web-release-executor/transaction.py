@@ -24,6 +24,7 @@ from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
+from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
 
 
 class ReleaseError(RuntimeError):
@@ -202,6 +203,9 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gpu_preview_followup_transaction_scope')
     if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():
         raise ReleaseError('invalid_crypto_hosting_core_transaction_scope')
+    jalali_exact = release == JALALI_CONVERTER_RELEASE
+    if jalali_exact and rows != jalali_converter_rows():
+        raise ReleaseError('invalid_jalali_converter_transaction_scope')
     scope = []
     seen = set()
     for row in rows:
@@ -223,9 +227,12 @@ def validate_transaction_scope(rows, *, release=None):
             'servernet_app/public/robots.txt',
             'public_html/robots.txt',
         )
+        # A single editorial destination is admitted only by the complete,
+        # immutable three-row converter release. No general content prefix.
+        is_jalali_exception = jalali_exact and destination == 'servernet_app/resources/content/webtools-seo.php'
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
         is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
-        if (not (is_app or is_asset or is_seo_exception or is_browser_push_exception)
+        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception or is_browser_push_exception)
                 or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
