@@ -2,9 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\PartsShopController;
+use App\Http\Controllers\ServerShopController;
+use App\Models\PhysicalServer;
 use App\Models\ServerPart;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class HardwareOrganicGrowthTest extends TestCase
@@ -118,6 +125,24 @@ class HardwareOrganicGrowthTest extends TestCase
 
     public function test_competitor_gap_batch_is_quote_only_and_imports_with_real_specs(): void
     {
+        // Isolated fixture routes exercise the production controller, locale
+        // middleware, database model and shared Blade. They do not publish
+        // these paths, change the checkout locale set or enable a market.
+        self::assertTrue(app()->environment('testing'));
+        self::assertSame('sqlite', config('database.default'));
+        self::assertSame(':memory:', config('database.connections.sqlite.database'));
+        self::assertEmpty(config('database.connections.sqlite.url'));
+        Http::preventStrayRequests();
+        $prefixes = ['fa' => '', 'en' => '/en', 'tr' => '/tr'];
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+            $prefixes[$locale] = '/__test-hardware-render/'.$locale;
+            Route::prefix($prefixes[$locale])->name('hardware-render-fixture.'.$locale.'.')
+                ->middleware(['web', 'locale:'.$locale])
+                ->group(function (): void {
+                    Route::get('/servers/{slug}', [ServerShopController::class, 'show'])->name('servers.show');
+                    Route::get('/parts/{category}/{slug}', [PartsShopController::class, 'show'])->name('parts.show');
+                });
+        }
         $manifest = database_path('catalog/hardware-growth-20261123.json');
         $folder = sys_get_temp_dir().'/hardware-growth-'.bin2hex(random_bytes(8));
         mkdir($folder, 0700);
@@ -127,12 +152,47 @@ class HardwareOrganicGrowthTest extends TestCase
             $this->assertSame(5, $import->apply($manifest, $receipt)['insert']);
             $this->assertSame(5, $import->apply($manifest, $receipt, true)['insert']);
             foreach (json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR) as $record) {
-                $path = $record['kind'] === 'server'
+                $server = $record['kind'] === 'server';
+                $path = $server
                     ? '/servers/'.$record['slug'] : '/parts/gpu/'.$record['slug'];
-                foreach (['', '/en', '/tr'] as $prefix) {
-                    $html = $this->get($prefix.$path)->assertOk()->getContent();
+                foreach ($prefixes as $locale => $prefix) {
+                    $response = $this->get($prefix.$path)->assertOk()
+                        ->assertViewIs($server ? 'pages.server-detail' : 'pages.part-detail');
+                    $html = $response->getContent();
                     $this->assertStringContainsString($record['reference'], $html);
                     $this->assertStringNotContainsString('"@type":"Offer"', $html);
+                    $dom = $this->hardwareXPath($html);
+                    $label = $record['slug'].'/'.$locale;
+                    self::assertSame($locale, $dom->evaluate('string(/html/@lang)'), $label);
+                    self::assertSame(in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr', $dom->evaluate('string(/html/@dir)'), $label);
+                    $data = $record['data'];
+                    // Match each actual field within its product section,
+                    // rather than accepting a phrase found in unrelated UI.
+                    $fields = $server
+                        ? ['name' => 'h1[@class="sd-name"]', 'tag' => 'p[@class="sd-tag"]', 'hero_d' => 'p[@class="sd-desc"]', 'description' => 'p[@class="sd-lead"]']
+                        : ['name' => 'h1[@class="sp-detail-name"]', 'tagline' => 'p[@class="sp-detail-tag"]', 'summary' => 'p[@class="sp-detail-sum"]', 'body' => 'div[@class="sp-body"]'];
+                    foreach ($fields as $field => $selector) {
+                        self::assertSame($data[$field][$locale], trim($dom->evaluate('string(//'.$selector.')')), $label.'/'.$field);
+                    }
+                    if ($server) {
+                        $paragraphs = $dom->query('//div[@class="sd-about"]/p[not(@class)]');
+                        $copy = preg_split('/\n\s*\n/', $data['body'][$locale]);
+                        self::assertSame($copy, array_map(fn ($node) => trim($node->textContent), iterator_to_array($paragraphs)), $label.'/body');
+                        foreach (['strengths' => 'strong', 'weaknesses' => 'weak'] as $field => $class) {
+                            $items = $dom->query('//div[@class="sd-sw-col '.$class.'"]/ul/li');
+                            self::assertSame($data[$field][$locale], array_map(fn ($node) => trim($node->textContent), iterator_to_array($items)), $label.'/'.$field);
+                        }
+                    }
+                    $rows = $dom->query($server ? '//div[@class="sd-specs"]//tr' : '//table[@class="sp-spec-table"]//tr');
+                    self::assertCount(count($data['specs']), $rows);
+                    foreach ($data['specs'] as $index => $spec) {
+                        $row = $rows->item($index);
+                        self::assertSame($spec['label'][$locale], trim($dom->evaluate('string(th)', $row)), $label.'/spec label '.$index);
+                        self::assertSame($server ? $spec[$locale] : $spec['value'][$locale], trim($dom->evaluate('string(td)', $row)), $label.'/spec value '.$index);
+                    }
+                    if ($fixtureDir = getenv('DATACENTER_BROWSER_FIXTURES')) {
+                        self::assertNotFalse(file_put_contents($fixtureDir.'/growth-'.$record['slug'].'-'.$locale.'.html', $html));
+                    }
                 }
             }
             $this->assertSame(5, $import->rollback($receipt)['rolled_back']);
@@ -140,5 +200,41 @@ class HardwareOrganicGrowthTest extends TestCase
             if (is_file($receipt)) unlink($receipt);
             rmdir($folder);
         }
+    }
+
+    public function test_physical_server_projection_keeps_existing_fallback_for_untranslated_rows(): void
+    {
+        $server = new PhysicalServer([
+            'brand' => 'dell', 'condition' => 'catalog', 'price_contact' => true,
+            'name' => ['fa' => 'سرور', 'en' => 'Server', 'tr' => 'Sunucu'],
+            'description' => ['en' => 'Existing description'],
+            'strengths' => ['en' => ['Existing strength']],
+        ]);
+        $original = $server->toShopArray();
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+            self::assertArrayNotHasKey($locale, $original);
+        }
+        $server->name = $server->name + ['fr' => 'Serveur'];
+        $server->strengths = $server->strengths + ['fr' => ['Atout']];
+        $projected = $server->toShopArray();
+        self::assertSame('Serveur', $projected['fr']['name']);
+        self::assertSame(['Atout'], $projected['fr']['strengths']);
+        self::assertSame('Existing description', $projected['fr']['desc']);
+        self::assertSame($original, array_diff_key($projected, ['fr' => true]));
+        self::assertSame(['contact' => true], $projected['price_from']);
+    }
+
+    private function hardwareXPath(string $html): DOMXPath
+    {
+        $document = new DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        try {
+            self::assertTrue($document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET));
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+
+        return new DOMXPath($document);
     }
 }

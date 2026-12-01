@@ -11,6 +11,7 @@ on:
       - 'website/config/parts_content.php'
       - 'website/config/hardware_shop.php'
       - 'website/app/Models/ServerPart.php'
+      - 'website/app/Models/PhysicalServer.php'
       - 'website/database/catalog/datacenter-equipment-20261124.json'
       - 'website/resources/views/pages/hardware-planner.blade.php'
       - 'website/resources/views/partials/datacenter-*.blade.php'
@@ -21,6 +22,9 @@ on:
       - 'website/tests/Feature/DatacenterEquipmentTest.php'
       - 'website/tests/js/datacenter-planner.test.cjs'
       - 'website/tests/js/datacenter-browser.test.cjs'
+      - 'website/tests/js/hardware-growth-browser.test.cjs'
+      - 'website/scripts/localization-catalog-audit.mjs'
+      - 'website/tests/localization-catalog-audit-test.mjs'
       - 'scripts/datacenter-equipment-20261124/**'
       - 'website/database/catalog/hardware-growth-20261123.json'
       - 'website/database/catalog/hardware-guidance-20261014.json'
@@ -82,6 +86,7 @@ jobs:
           node scripts/datacenter-equipment-20261124/build-catalog.cjs
           git diff --exit-code -- website/database/catalog/datacenter-equipment-20261124.json
           node --test website/tests/js/datacenter-planner.test.cjs
+          node website/tests/localization-catalog-audit-test.mjs
           python3 -m unittest discover -s scripts/datacenter-equipment-20261124 -p 'test_release.py'
       - name: Test real mobile and desktop browser interactions
         working-directory: website
@@ -90,4 +95,4 @@ jobs:
         run: |
           npm ci --prefix tests/js --ignore-scripts
           tests/js/node_modules/.bin/playwright install --with-deps chromium
-          node --test tests/js/datacenter-browser.test.cjs
+          node --test tests/js/datacenter-browser.test.cjs tests/js/hardware-growth-browser.test.cjs

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\InternationalMarket;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -71,36 +72,47 @@ class PhysicalServer extends Model
      */
     public function toShopArray(): array
     {
-        $lang = fn (array $arr) => [
-            'fa' => (string) ($arr['fa'] ?? ''),
-            'en' => (string) ($arr['en'] ?? ''),
-            'tr' => (string) ($arr['tr'] ?? ''),
-        ];
-
-        $fa = $en = $tr = [];
-        foreach (['name' => 'name', 'tag' => 'tag', 'hero_d' => 'hero_d', 'desc' => 'description'] as $out => $col) {
-            $v = $lang((array) ($this->{$col} ?? []));
-            $fa[$out] = $v['fa'];
-            $en[$out] = $v['en'];
-            $tr[$out] = $v['tr'];
+        $fields = ['name' => 'name', 'tag' => 'tag', 'hero_d' => 'hero_d', 'desc' => 'description', 'body' => 'body'];
+        $lists = ['strengths', 'weaknesses'];
+        $localized = [];
+        // Keep the established buckets unchanged, even for an older row.
+        foreach (['fa', 'en', 'tr'] as $locale) {
+            foreach ($fields as $out => $col) {
+                $localized[$locale][$out] = (string) data_get($this->{$col}, $locale, '');
+            }
+            foreach ($lists as $field) {
+                $localized[$locale][$field] = array_values((array) data_get($this->{$field}, $locale, []));
+            }
         }
 
-        // محتوای غنیِ هر زبان: بدنهٔ بلند + فهرستِ قوت/ضعف
-        foreach (['fa', 'en', 'tr'] as $l) {
-            $bucket = &${$l};
-            $bucket['body'] = (string) data_get($this->body, $l, '');
-            $bucket['strengths'] = array_values((array) data_get($this->strengths, $l, []));
-            $bucket['weaknesses'] = array_values((array) data_get($this->weaknesses, $l, []));
-            unset($bucket);
+        // Preserve actual translated product content from the database, without
+        // enabling any locale or inventing empty buckets for untranslated rows.
+        // Partially translated legacy products retain the existing EN fallback
+        // for missing fields; only directly localized values count as coverage.
+        foreach (array_diff(array_keys(InternationalMarket::LANGUAGES), array_keys($localized)) as $locale) {
+            $bucket = [];
+            foreach ($fields as $out => $col) {
+                $value = data_get($this->{$col}, $locale);
+                if (is_string($value) && trim($value) !== '') {
+                    $bucket[$out] = $value;
+                }
+            }
+            foreach ($lists as $field) {
+                $value = data_get($this->{$field}, $locale);
+                if (is_array($value)) {
+                    $bucket[$field] = array_values($value);
+                }
+            }
+            if ($bucket !== []) {
+                $localized[$locale] = $bucket + $localized['en'];
+            }
         }
 
         return [
             'brand'      => $this->brand,
             'condition'  => $this->condition,
             'popular'    => (bool) $this->popular,
-            'fa'         => $fa,
-            'en'         => $en,
-            'tr'         => $tr,
+            ...$localized,
             'price_from' => $this->price_contact
                 ? ['contact' => true]
                 : ((int) $this->price_eur > 0
