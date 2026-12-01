@@ -95,6 +95,21 @@ const missingPublicUi = livePublic.plan.filter(job => job.group === 'ui')
 assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all four new locales, without Laravel fallback');
 
 const guideTargets = ['ru', 'az', 'fr', 'ar'];
+// Practical guides are read as whole nested topic arrays by the shared
+// Blade partial. Inspect their source dictionaries, not the literal plan.
+const practicalGuide = locale => flatten(parseDictionary(readFileSync(new URL('../lang/' + locale + '/search-growth.php', import.meta.url), 'utf8')));
+const practicalReference = practicalGuide('en');
+for (const locale of guideTargets) {
+    const target = practicalGuide(locale);
+    assert.deepEqual([...target.keys()].sort(), [...practicalReference.keys()].sort(), `${locale}/search-growth keys`);
+    for (const [key, source] of practicalReference) {
+        if (/\.(?:route|fragment|parameters\.\w+)$/.test(key)) {
+            assert.equal(target.get(key), source, `${locale}/search-growth.${key} route metadata`);
+        } else {
+            assert.equal(validateValue(key, source, target.get(key), locale), null, `${locale}/search-growth.${key} native text and contracts`);
+        }
+    }
+}
 const uiByLocale = new Map(['en', 'fa', 'tr', ...guideTargets].map(locale => [
     locale, flatten(parseDictionary(readFileSync(new URL('../lang/' + locale + '/ui.php', import.meta.url), 'utf8'))),
 ]));
