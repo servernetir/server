@@ -368,17 +368,42 @@ class RobotDedicatedGpuTest extends TestCase
             $this->assertNull($cards[0]['offers'][0]['url']);
             $this->assertNotNull($cards[0]['offers'][0]['monthly']);
             $html = view('partials.dedicated-gpu', ['dedicatedCards' => $cards])->render();
+            $this->assertCompactPublicSection($html, $locale);
             $this->assertSame(6, substr_count($html, 'data-dedicated-gpu-card'));
             $this->assertStringContainsString('384 GB', $html);
             $this->assertStringNotContainsString('dedicated_gpu.', $html);
             $this->assertStringNotContainsString('hetzner', strtolower($html));
+            $this->assertStringNotContainsString('salad', strtolower($html));
             $this->assertStringNotContainsString('GEX45-1', $html);
+            if ($directory = getenv('GPU_DEDICATED_BROWSER_FIXTURES')) {
+                if (! is_dir($directory)) {
+                    mkdir($directory, 0700, true);
+                }
+                file_put_contents($directory.'/'.$locale.'.html', $html);
+            }
         }
         $this->customer();
         $this->assertStringContainsString($plan->slug, app(RobotGpuPresentation::class)->cards()[0]['offers'][0]['url']);
         Carbon::setTestNow(now()->addMinutes(91));
         $this->assertNull(app(RobotGpuPresentation::class)->cards()[0]['offers'][0]['monthly']);
         $this->assertSame(0, $this->purchases);
+    }
+
+    private function assertCompactPublicSection(string $html, string $locale): void
+    {
+        // Native details must remain closed on a normal visit. The catalogue
+        // stays server-rendered, and the summary is only a comparison toggle.
+        $this->assertSame(1, preg_match('~<details class="gpu-dedicated-disclosure" data-dedicated-gpu-disclosure>\s*<summary class="gpu-dedicated-toggle">(.*?)</summary>(.*?)</details>~s',
+            $html, $disclosure));
+        $this->assertStringContainsString(e(trans('dedicated_gpu.upgrade_question', [], $locale)), $disclosure[1]);
+        $this->assertStringContainsString(e(trans('dedicated_gpu.upgrade_teaser', [], $locale)), $disclosure[1]);
+        $this->assertStringNotContainsString('data-dedicated-gpu-card', $disclosure[1]);
+        $this->assertStringContainsString('data-dedicated-gpu-comparison', $disclosure[2]);
+        foreach (['hourly_option', 'hourly_option_desc', 'physical_option', 'physical_option_desc'] as $key) {
+            $this->assertStringContainsString(e(trans('dedicated_gpu.'.$key, [], $locale)), $disclosure[2]);
+        }
+        $this->assertSame(6, substr_count($disclosure[2], 'data-dedicated-gpu-card'));
+        $this->assertStringContainsString('data-dedicated-gpu-anchor-script', $html);
     }
 
     public function test_source_rollout_gate_keeps_verified_prices_visible_even_if_all_sale_settings_are_enabled(): void
@@ -453,6 +478,7 @@ class RobotDedicatedGpuTest extends TestCase
                 ->assertSee(trans('dedicated_gpu.title', [], $locale));
             $this->assertSame(1, preg_match('~<section id="gpu-dedicated"[^>]*>.*?</section>~s',
                 $response->getContent(), $section));
+            $this->assertCompactPublicSection($section[0], $locale);
             $this->assertSame(6, substr_count($section[0], 'data-dedicated-gpu-card'));
             $this->assertStringContainsString('€', $section[0]);
             $this->assertStringContainsString('/en/contact', $section[0]);
