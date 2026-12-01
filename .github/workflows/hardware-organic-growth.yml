@@ -10,6 +10,9 @@ on:
       - 'website/config/datacenter_content.php'
       - 'website/config/parts_content.php'
       - 'website/config/hardware_shop.php'
+      - 'website/config/servers.php'
+      - 'website/config/servers-localization.php'
+      - 'website/tests/Feature/LegacyServerFallbackLocalizationTest.php'
       - 'website/app/Models/ServerPart.php'
       - 'website/app/Models/PhysicalServer.php'
       - 'website/database/catalog/datacenter-equipment-20261124.json'
@@ -91,7 +94,7 @@ jobs:
           DATACENTER_BROWSER_FIXTURES: ${{ runner.temp }}/datacenter-browser-fixtures
         run: |
           mkdir -p "$DATACENTER_BROWSER_FIXTURES"
-          vendor/bin/phpunit tests/Feature/DatacenterEquipmentTest.php tests/Feature/LegacyCpuCatalogLocalizationTest.php tests/Feature/LegacyServerPatchLocalizationTest.php tests/Feature/HardwareOrganicGrowthTest.php tests/Feature/HardwareCatalogTest.php tests/Feature/PartsAreCrawlableTest.php tests/Feature/PartsShopTest.php tests/Feature/PartsCategoryContentIsUniqueTest.php tests/Feature/PartsCatalogueContentTest.php tests/Feature/PartsShopSurvivesMissingTableTest.php tests/Feature/PhysicalServerShopTest.php tests/Feature/HardwareSeoOverlayTest.php tests/Feature/LlmsTxtIsCompleteTest.php --colors=never
+          vendor/bin/phpunit tests/Feature/DatacenterEquipmentTest.php tests/Feature/LegacyCpuCatalogLocalizationTest.php tests/Feature/LegacyServerPatchLocalizationTest.php tests/Feature/LegacyServerFallbackLocalizationTest.php tests/Feature/HardwareOrganicGrowthTest.php tests/Feature/HardwareCatalogTest.php tests/Feature/PartsAreCrawlableTest.php tests/Feature/PartsShopTest.php tests/Feature/PartsCategoryContentIsUniqueTest.php tests/Feature/PartsCatalogueContentTest.php tests/Feature/PartsShopSurvivesMissingTableTest.php tests/Feature/PhysicalServerShopTest.php tests/Feature/HardwareSeoOverlayTest.php tests/Feature/LlmsTxtIsCompleteTest.php --colors=never
       - name: Verify deterministic catalogue and calculator
         run: |
           node scripts/datacenter-equipment-20261124/build-catalog.cjs
