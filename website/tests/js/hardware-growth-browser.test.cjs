@@ -19,10 +19,15 @@ const legacyCpuModels = new Set([
 const legacyCpuCatalog = require('../../database/catalog/hardware-products-20261014.json')
     .filter(record => !record.existing_id && record.kind === 'part' && ['cpu', 'disk', 'ram', 'other', 'nic', 'raid', 'psu', 'chassis'].includes(record.data?.category) && legacyCpuModels.has(record.slug));
 assert.equal(legacyCpuCatalog.length, legacyCpuModels.size);
+const legacyServerModels = new Set(['hpe-proliant-ml110-gen10', 'hpe-proliant-dl380-gen11', 'hpe-proliant-bl460c-gen10']);
+const legacyServers = require('../../database/catalog/hardware-products-20261014.json')
+    .filter(record => !record.existing_id && record.kind === 'server' && legacyServerModels.has(record.slug));
+assert.equal(legacyServers.length, legacyServerModels.size);
 const catalog = [
     ...require('../../database/catalog/hardware-growth-20261123.json').map(record => ({ record, source: 'growth' })),
     ...require('../../database/catalog/datacenter-equipment-20261124.json').map(record => ({ record, source: 'datacenter' })),
     ...legacyCpuCatalog.map(record => ({ record, source: 'legacy-cpu' })),
+    ...legacyServers.map(record => ({ record, source: 'legacy-server' })),
 ];
 
 function fixturePages(locale) {
