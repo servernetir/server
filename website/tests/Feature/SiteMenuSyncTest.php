@@ -296,18 +296,30 @@ class SiteMenuSyncTest extends TestCase
     }
 
     /**
-     * کشوری که هنوز صفحهٔ بازاریابی ندارد (ژاپن) به صفحهٔ مکانش برمی‌گردد،
-     * نه ۴۰۴ — همان قاعدهٔ CloudCountry::marketingSlug.
+     * The current catalog gives each supported geography a stable marketing
+     * slug, including Japan, instead of the former location fallback.
      */
-    public function test_country_without_marketing_page_falls_back_to_location(): void
+    public function test_supported_country_links_to_its_marketing_page(): void
     {
         $this->location('jp-tokyo', 'JP', 'Tokyo');
         $this->plan('jp-tokyo');
 
+        $this->assertSame('japan', \App\Services\Cloud\CloudCountry::marketingSlug('JP'));
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('سرور مجازی ژاپن', $html);
-        $this->assertStringContainsString('/cloud/jp-tokyo', $html);
+        $this->assertStringContainsString('/vps/japan', $html);
+    }
+
+    public function test_display_only_country_names_do_not_introduce_catalog_routes(): void
+    {
+        $this->location('be-brussels', 'BE', 'Brussels');
+        $this->plan('be-brussels');
+
+        $this->assertNull(\App\Services\Cloud\CloudCountry::marketingSlug('BE'));
+        $this->assertSame([], array_values(array_filter(
+            $this->locationItems(), fn ($item) => ($item['iso'] ?? '') === 'BE'
+        )));
     }
 
     /** و در نسخهٔ انگلیسی هم برچسبِ درست و لینکِ صفحهٔ بازاریابی را بدهد */

@@ -10,4 +10,6 @@ The live catalog-generated country menu previously emitted only FA/EN/TR. Native
 
 The newly included older SiteMenuSyncTest initially had no valid synthetic quote snapshot, so the real fail-closed sellable scope correctly returned no test offers (eight failures, including the new assertion). The test fixture now seeds local-only Navasan-provenance rows and publishes a matching synthetic snapshot through the existing contract; no runtime guard or assertion was removed.
 
+The older Japan location-fallback example also assumed Japan had no marketing route; current CloudCountry::marketingSlugs() explicitly covers all supported country codes. The test now independently verifies the actual stable Japan marketing link and proves a display-only country (Belgium) does not enter the supported catalog menu. Existing route and eligibility implementation is unchanged.
+
 This prepares the shared home navigation; the production config currently has independent changes, so reconcile exact preimages and split the bounded overlay phases before installing. Full site translation still requires accepted routes, dynamic content and customer panel integration.
