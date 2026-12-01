@@ -2,13 +2,85 @@
 
 namespace App\Services\Billing;
 
+use App\Models\ActivityLog;
+use App\Models\Invoice;
 use App\Models\Service;
+use App\Services\Notify\CustomerNotifier;
 use App\Services\Provisioning\ProvisioningService;
 use App\Support\ErrorTracker;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class BillingLifecycleActions
 {
+    /** Restore only after the outermost payment transaction has committed. */
+    public static function afterPayment(Invoice $invoice): void
+    {
+        $invoiceId = $invoice->id;
+        $restore = static function () use ($invoiceId): void {
+            try {
+                $paid = Invoice::find($invoiceId);
+                if ($paid?->status === 'paid' && $paid->due() === 0 && $paid->service !== null) {
+                    self::restorePaid($paid->service, app(ProvisioningService::class));
+                }
+            } catch (\Throwable $e) {
+                // Funds stay settled; the lifecycle job retries restoration.
+                ErrorTracker::note('billing', $e, ['invoice' => $invoiceId]);
+            }
+        };
+
+        if (DB::transactionLevel() > 0) {
+            DB::afterCommit($restore);
+        } else {
+            $restore();
+        }
+    }
+
+    /** Shared by settlement and the scheduled retry; never extends a billing period. */
+    public static function restorePaid(Service $service, ProvisioningService $provisioner): string
+    {
+        $lock = Cache::lock('billing-paid-restoration:'.$service->id, 300);
+        if (! $lock->get()) {
+            return 'deferred';
+        }
+
+        try {
+            // A scheduler selection or a duplicate callback may hold a stale model.
+            $service->refresh();
+            if (! in_array($service->status, ['active', 'suspended'], true)
+                || $service->suspended_at === null || $service->isHourly()
+                || ! $service->isRecurring() || $service->next_due_at === null
+                || app(\App\Services\Cloud\VpsTcRenewal::class)->pending($service)) {
+                return 'deferred';
+            }
+
+            $outcome = self::run($service, 'unsuspend', $provisioner);
+            if ($outcome !== 'confirmed') {
+                return $outcome;
+            }
+
+            $service->forceFill([
+                'status' => 'active', 'suspended_at' => null,
+                'grace_alert_at' => null, 'reminder_stage' => null,
+            ])->save();
+            ActivityLog::forService($service, 'reactivate',
+                __('ui.act_auto_unsuspend', [], $service->customer?->locale ?: 'fa'), 'system');
+
+            try {
+                app(CustomerNotifier::class)->templated($service->customer, 'reactivated',
+                    ['service' => $service->name],
+                    'سرویسِ «'.$service->name.'» شما تمدید شد و دوباره فعال است. ممنون از پرداختتان.');
+            } catch (\Throwable $e) {
+                ErrorTracker::note('billing', $e, ['service' => $service->id]);
+            }
+
+            return 'confirmed';
+        } finally {
+            $lock->release();
+        }
+    }
+
     /** Returns confirmed, pending, failed or deferred. No successful state on a failed API call. */
     public static function run(Service $service, string $action, ProvisioningService $provisioner): string
     {

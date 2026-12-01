@@ -400,7 +400,7 @@ class PaymentService
                             // شمارندهٔ یادآوری برای دورهٔ تازه صفر می‌شود، وگرنه
                             // «۱ روز مانده»ِ دورهٔ قبل جلوی یادآوریِ دورهٔ بعد را
                             // می‌گرفت. تعلیقِ خودکار هم با پرداخت برداشته می‌شود
-                            // (رفعِ تعلیق روی سرور را کرونِ services:lifecycle می‌زند).
+                            // (رفع تعلیق پس از ثبت قطعی پرداخت تلاش می‌شود؛ کرون مسیر تلاش مجدد است).
                             if (Schema::hasColumn('services', 'reminder_stage')) {
                                 $service->reminder_stage = null;
                             }
@@ -632,6 +632,7 @@ class PaymentService
                 } else {
                     app(VpsTcRenewal::class)->process($renewalInvoice);
                 }
+                \App\Services\Billing\BillingLifecycleActions::afterPayment($renewalInvoice);
                 $outcome->payment->unsetRelation('invoice');
             }
             try {

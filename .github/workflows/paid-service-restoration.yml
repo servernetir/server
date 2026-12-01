@@ -1,0 +1,104 @@
+name: Paid service restoration checks
+
+on:
+  push:
+    branches: [develop, 'fix/immediate-paid-restoration-*']
+    paths:
+      - 'website/app/Services/Billing/BillingLifecycleActions.php'
+      - 'website/app/Services/Payment/PaymentService.php'
+      - 'website/app/Console/Commands/RunServiceLifecycle.php'
+      - 'website/tests/Feature/ImmediatePaidRestorationTest.php'
+      - 'website/tests/Feature/BillingRenewalSafetyTest.php'
+      - '.github/workflows/paid-service-restoration.yml'
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Services/Billing/BillingLifecycleActions.php'
+      - 'website/app/Services/Payment/PaymentService.php'
+      - 'website/app/Console/Commands/RunServiceLifecycle.php'
+      - 'website/tests/Feature/ImmediatePaidRestorationTest.php'
+      - 'website/tests/Feature/BillingRenewalSafetyTest.php'
+      - '.github/workflows/paid-service-restoration.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paid-service-restoration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regressions:
+    name: Paid restoration (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, mariadb]
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-test-only
+          MARIADB_DATABASE: paid_restoration_testing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    defaults:
+      run:
+        working-directory: website
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      APP_URL: http://localhost
+      DB_CONNECTION: ${{ matrix.database }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ${{ matrix.database == 'sqlite' && ':memory:' || 'paid_restoration_testing' }}
+      DB_USERNAME: root
+      DB_PASSWORD: ci-test-only
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      SMS_DRIVER: log
+      PAGE_CACHE: 'false'
+      EXCHANGE_ENABLED: 'false'
+      PAID_RESTORATION_EXPECTED_DB: ${{ matrix.database }}
+      COMPOSER_MAX_PARALLEL_HTTP: 2
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies without project install scripts
+        run: |
+          set -euo pipefail
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          for attempt in 1 2 3; do
+            composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins && break
+            test "$attempt" -lt 3 || exit 1
+            sleep "$((attempt * 10))"
+          done
+          composer check-platform-reqs
+          php artisan package:discover --ansi
+      - name: Lint restoration source
+        run: |
+          php -l app/Services/Billing/BillingLifecycleActions.php
+          php -l app/Services/Payment/PaymentService.php
+          php -l app/Console/Commands/RunServiceLifecycle.php
+          php -l tests/Feature/ImmediatePaidRestorationTest.php
+      - name: Run real-commit restoration and payment regressions
+        run: |
+          php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/ImmediatePaidRestorationTest.php tests/Feature/ServiceLifecycleTest.php tests/Feature/BillingPeriodAnchorTest.php tests/Feature/PaymentCallbackTest.php tests/Feature/ZarinPalPaymentTest.php tests/Feature/CreditInvoicePaymentTest.php
+          php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/BillingRenewalSafetyTest.php --filter='existing_storage_billing_suspension|failed_restoration|staff_manual_suspension|payment_keeps_suspension'
