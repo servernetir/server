@@ -2,11 +2,11 @@
 
 return [
     'admission' => 'İlk işə salınma üçün 24 saatlıq mövcud kredit tələb olunur; ödəniş xidmət hazır olduqda başlayır. Yenidən işə salmaq üçün bir saatlıq kredit kifayətdir.',
-    'hourly_policy' => 'Saatlıq GPU xidmətləri təsdiqlənmiş söndürülmədən sonra 7 gün saxlanılır. Yenidən işə salınma əvvəlki sayğacı ləğv edir. Müddət bitdikdə xidmətin söndürülmüş olduğu təsdiqlənərsə, xidmət və məlumatlar silinir.',
+    'hourly_policy' => 'Saatlıq GPU tam dayandırıldıqda yerli fayllar silinir. Təsdiqlənmiş dayandırmadan sonra yalnız xidmət profili 7 gün (168 saat) saxlanılır. Uğurlu yenidən işəsalma sayğacı ləğv edir; növbəti dayandırmada yeni sayğac başlayır. Yenidən işə salınmasa, müddət bitdikdən və son təsdiqdən sonra profil avtomatik silinir.',
     'credit_out_subject' => 'GPU balansı bitib — :service',
     'credit_out_body' => '«:service» GPU xidmətinizin balansı bitib və söndürülmə təsdiqlənib. Davam etmək üçün cüzdanınızı artırın. Təsdiqlənmiş saxlanma son tarixi xidmət səhifəsində göstərilir.',
     'title' => 'GPU xidmətinin saxlanma müddəti',
-    'policy' => 'Söndürülmə təsdiqləndikdən sonra xidmət profili 7 gün (168 saat) saxlanılır. Son tarixdən əvvəl uğurla işə salınmasa, xidmət avtomatik silinəcək və qalan məlumatlar həmişəlik itə bilər. Hər uğurlu işə salınma əvvəlki sayğacı ləğv edir. Saatlıq haqq yalnız xidmət işləyəndə tutulur. Profilin saxlanması məlumatların və ya ehtiyat nüsxənin qorunmasına zəmanət vermir; vacib məlumatları yedəkləyin.',
+    'policy' => 'Saatlıq GPU tam dayandırıldıqda yerli fayllar həmin anda silinir. Təsdiqlənmiş dayandırmadan sonrakı 7 günlük (168 saatlıq) müddət yalnız xidmət profilini saxlayır, məlumatları və ya ehtiyat nüsxəni deyil. Yenidən işə salınmasa, müddət bitdikdən və son təsdiqdən sonra profil avtomatik silinir. Uğurlu işəsalma əvvəlki sayğacı ləğv edir; növbəti dayandırmada yenisi başlayır. GPU-nun icra haqqı yalnız işləyərkən hesablanır. Vacib faylları dayandırmadan əvvəl müstəqil yaddaşda saxlayın.',
     'preview_policy' => '7 günlük söndürülmüş xidmətin saxlanma qaydası hazırlanır. Bu qayda üzrə avtomatik silinmə hələ aktiv deyil.',
     'running' => 'Xidmət işləyir; söndürülmə sayğacı ləğv edilib.',
     'checking' => 'Söndürülmə və saxlanma müddəti yoxlanılır; etibarlı təsdiq olmadan avtomatik silinmə aparılmır.',
@@ -15,8 +15,8 @@ return [
     'due' => 'Saxlanma müddəti bitib; xidmətin son yoxlaması gözlənilir.',
     'remaining' => ':days gün və :clock',
     'delete_at' => 'Saxlanma müddətinin sonu:',
-    'confirm_off' => 'Xidmət söndürülsün? Söndürülmə təsdiqləndikdən sonra onu yenidən işə salmaq üçün 7 gününüz var. Müddət bitdikdən sonra xidmət və məlumatlar həmişəlik silinə bilər.',
+    'confirm_off' => 'Xidmət dayandırılsın? Tam dayandırıldıqda yerli fayllar silinir. Əvvəlcə onları müstəqil yaddaşda saxlayın. Təsdiqlənmiş dayandırmadan sonra yalnız profil 7 gün saxlanılır; yenidən işə salınmasa, müddət bitdikdən və son təsdiqdən sonra avtomatik silinir.',
     'email_subject' => 'GPU xidmətinizin saxlanma son tarixi — :service',
-    'email_body' => '«:service» GPU xidmətiniz söndürülüb. Bu müddətin son tarixi :deadline. Xidməti saxlamaq üçün bu vaxtdan əvvəl idarəetmə panelində onu işə salın və vacib məlumatları yedəkləyin. Müddət bitdikdə xidmət söndürülmüş qalarsa və son yoxlama bunu təsdiqləyərsə, xidmət və məlumatlar avtomatik silinəcək. GPU haqqı yalnız işlədikdə hesablanır. İdarəetmə paneli: https://console.servernet.cloud',
+    'email_body' => '«:service» GPU xidmətiniz dayandırılıb. Tam dayandırmada yerli fayllar silinir; bu saxlama müddəti yalnız profil üçündür və :deadline tarixinədək davam edir. Xidməti saxlamaq üçün həmin vaxtdan əvvəl paneldə yenidən işə salın. Sönülü qalarsa, müddət bitdikdən və son təsdiqdən sonra profil avtomatik silinir. GPU-nun icra haqqı yalnız işləyərkən hesablanır. Panel: https://console.servernet.cloud',
     'terminated' => 'Təsdiqlənmiş 7 günlük söndürülmə müddəti bitdikdən sonra GPU xidməti dayandırıldı.',
 ];
