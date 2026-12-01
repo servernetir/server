@@ -1,0 +1,73 @@
+name: Audit tool localization
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/config/tools.php'
+      - 'website/resources/content/audit-fixes.php'
+      - 'website/scripts/localization-gateway.mjs'
+      - 'website/tests/localization-audit-content-test.mjs'
+      - 'website/tests/Feature/AuditLocaleRenderTest.php'
+      - 'website/app/Support/AuditViewData.php'
+      - 'website/app/Services/SiteAudit.php'
+      - 'website/app/Http/Controllers/ToolController.php'
+      - 'website/app/Http/Controllers/ReportController.php'
+      - 'website/resources/views/partials/tools/seo.blade.php'
+      - 'website/resources/views/partials/tools/_audit-results.blade.php'
+      - 'website/resources/views/pages/tool.blade.php'
+      - 'website/resources/views/pages/report.blade.php'
+      - '.github/workflows/audit-tool-localization.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify native metadata, identifiers and example contracts
+        run: node tests/localization-audit-content-test.mjs
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies for the isolated render
+        run: |
+          set -euo pipefail
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Render real audit tool and synthetic report without external requests
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          PAGE_CACHE: 'false'
+          EXCHANGE_ENABLED: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: |
+          set -euo pipefail
+          php -l config/tools.php
+          php -l resources/content/audit-fixes.php
+          php -l tests/Feature/AuditLocaleRenderTest.php
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
+            tests/Feature/AuditLocaleRenderTest.php --display-warnings --fail-on-warning --colors=never
