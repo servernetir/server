@@ -1,0 +1,475 @@
+{
+  "schema": "servernet.source-scope-review.v1",
+  "purpose": "Batch 91 AI model dictionaries and fresh read-only follow-up on batches 89–90",
+  "source_only": true,
+  "execution_authorized": false,
+  "approved_profile": false,
+  "complete_release_scope": false,
+  "develop_reference": "3d50eaff4dabe8d94cf31df2ff4219bfc4646442",
+  "files_observed_utc": "2026-12-01T21:30:40.275945+00:00",
+  "public_urls_observed_utc": "2026-12-01T21:31:15.686874+00:00",
+  "note": "Read-only evidence, not an execute/install manifest or authorization. This rechecks the previous missing prerequisites and eleven drifted destinations, not a full refresh of all 68 homepage destinations. No source from another active rollout was overwritten. Live activation and browser acceptance remain separate.",
+  "authorization": {
+    "mode": "owner_delegated",
+    "scope": "trusted_installed_profiles",
+    "installed_profile_count": 14,
+    "profile_pins": [
+      {
+        "release": "brain-audit-source-20261129",
+        "git_source_commit": "ffa719f7e0ffebed61738344126d20b7b5338621"
+      },
+      {
+        "release": "browser-push-source-a-20261129",
+        "git_source_commit": "a357ea78290620ba311a202908f9ca97c11020fc"
+      },
+      {
+        "release": "browser-push-source-b-20261129",
+        "git_source_commit": "a357ea78290620ba311a202908f9ca97c11020fc"
+      },
+      {
+        "release": "crypto-hosting-core-20261130",
+        "git_source_commit": "b06d7a43eedb594a06063df7d7680e39c6b32f4d"
+      },
+      {
+        "release": "dedicated-gpu-public-prices-20261130",
+        "git_source_commit": "84b3a43361a36dc80f1e9fe76cb1d614619be3c3"
+      },
+      {
+        "release": "gpu-idle-retention-source-20261202",
+        "git_source_commit": "29e2b59ba3ee3a3101d5abe448a55e07260d7271"
+      },
+      {
+        "release": "gpu-storage-faq-more-locales-20261202",
+        "git_source_commit": "8d09982d5d4f18f41f2a97aba7e14821cf6672bf"
+      },
+      {
+        "release": "gpu-storage-faq-source-20261130",
+        "git_source_commit": "8d09982d5d4f18f41f2a97aba7e14821cf6672bf"
+      },
+      {
+        "release": "international-market-shared-site-20261128",
+        "git_source_commit": "e6773c7bf4c130053180b54d23c32a0b2c3d6bdb"
+      },
+      {
+        "release": "localization-fr-ar-stage-20261129",
+        "git_source_commit": "2a7e0f10246831d72e2bc91ef0dd0aacffc9045c"
+      },
+      {
+        "release": "localization-ru-az-stage-20261129",
+        "git_source_commit": "2a7e0f10246831d72e2bc91ef0dd0aacffc9045c"
+      },
+      {
+        "release": "international-market-pilot-20261128",
+        "git_source_commit": "1df3c7d8f7c591283b26e48222b6f524448402bc"
+      },
+      {
+        "release": "relay-checkpoint-20261128",
+        "git_source_commit": "c795c3efc42f2fcad97dde8a7783c48738c7aee3"
+      },
+      {
+        "release": "seo-discovery-source-20261130",
+        "git_source_commit": "c602d9e3d790d88783820cddf9b10055c22a6599"
+      }
+    ],
+    "relevant_model_or_growth_enrolled_rows": 0,
+    "home_588_reviewed_profile_enrolled": false
+  },
+  "candidate_runtime": [
+    {
+      "source": "website/lang/ru/ai_model.php",
+      "sha256": "136b396655d1664bfafe90e5886389e823cef6b8a9d3d6a066d1341f027cf131",
+      "destination": "servernet_app/lang/ru/ai_model.php",
+      "batch": 91,
+      "observed_present": false,
+      "observed_parent_present": true
+    },
+    {
+      "source": "website/lang/ru/search-growth.php",
+      "sha256": "89f14f5290b21c10abaceb8f6ac382ff7a95aa95f57ca3fa10a3fb2c081742c3",
+      "destination": "servernet_app/lang/ru/search-growth.php",
+      "batch": 90,
+      "observed_present": false,
+      "observed_parent_present": true
+    },
+    {
+      "source": "website/lang/az/ai_model.php",
+      "sha256": "a40570c08319fdd72cf6615212b48678d6c7af0d0256d07afceee632f1648340",
+      "destination": "servernet_app/lang/az/ai_model.php",
+      "batch": 91,
+      "observed_present": false,
+      "observed_parent_present": true
+    },
+    {
+      "source": "website/lang/az/search-growth.php",
+      "sha256": "624ae2fa98257bc3552c3340dab7893f63e357bab7f197d4849911e24d7de77a",
+      "destination": "servernet_app/lang/az/search-growth.php",
+      "batch": 90,
+      "observed_present": false,
+      "observed_parent_present": true
+    }
+  ],
+  "previous_missing_prerequisites": [
+    {
+      "destination": "servernet_app/lang/ru/activity.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ru/atlas.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ru/chat.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ru/crypto-hosting.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ru/transactional-email.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ru/ui.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/az/activity.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/az/atlas.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/az/chat.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/az/crypto-hosting.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/az/transactional-email.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/az/ui.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/activity.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/atlas.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/chat.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/crypto-hosting.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/transactional-email.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/ui.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/activity.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/atlas.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/chat.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/crypto-hosting.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/transactional-email.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/ui.php",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "servernet_app/public/assets/css/home-localization.css",
+      "present": false,
+      "parent_present": true
+    },
+    {
+      "destination": "public_html/assets/css/home-localization.css",
+      "present": false,
+      "parent_present": true
+    }
+  ],
+  "prior_drift_recheck": [
+    {
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "present": true,
+      "current_sha256": "920ab08946e0e24a887bf0eedf35849edc42c08446f01352ae3da9fd35d147f0",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/app/Providers/AppServiceProvider.php",
+      "present": true,
+      "current_sha256": "2b11b7324c5415bd110f8840d8e24169f255cf2c0ed9ec71dcf023b6a97f8bd9",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/app/Services/MenuManager.php",
+      "present": true,
+      "current_sha256": "df7c0400faea885eeb9e1b86e6d75e77a99f4c610a7d2aecd7f8eceb04edcfa7",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/app/Support/InternationalMarket.php",
+      "present": true,
+      "current_sha256": "903abb70f9ab40886976b41635f1eac717334b38343d722b6b28014f32402b79",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/app/helpers.php",
+      "present": true,
+      "current_sha256": "b61cc16769f6f3d68e86e52788d56751a5724d204afe36ab076ca2a29c584899",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/config/servernet.php",
+      "present": true,
+      "current_sha256": "187d020b64aa0b33c19ca339907ed646a08bd6757d0b5bbc5b279648e3f2281d",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/resources/views/layouts/site.blade.php",
+      "present": true,
+      "current_sha256": "e4b8d66f9d95cdeca826836df6a6dcf998faedd5ea78faa84382aa8140f57030",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/resources/views/pages/home.blade.php",
+      "present": true,
+      "current_sha256": "2cb098d87e022e81055ac882d1a0fb5e5822943f2d13690280db1c5148c04353",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/resources/views/partials/header.blade.php",
+      "present": true,
+      "current_sha256": "bf01502c67a6dd326febdaeeb02bdaec15435e99d3f541bd1e50ae9e2d60b20f",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    },
+    {
+      "destination": "servernet_app/config/pagecache.php",
+      "present": true,
+      "current_sha256": "3624896ccd0cf1702c188633beed7308b293a747e66a9916950e1fa388f00408",
+      "match_source": true,
+      "match_previous": false,
+      "match_base": true
+    },
+    {
+      "destination": "servernet_app/resources/views/pages/international-market.blade.php",
+      "present": true,
+      "current_sha256": "5139148bac71c6b596c0c62fc3f19db24bcec344f3c32131e5756b80ee9dee77",
+      "match_source": false,
+      "match_previous": true,
+      "match_base": false
+    }
+  ],
+  "public_pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "final_path": "/",
+      "lang": "fa",
+      "direction": "rtl",
+      "slides": 7,
+      "home_sections": 8,
+      "alternates": [
+        "en",
+        "fa",
+        "tr",
+        "x-default"
+      ]
+    },
+    {
+      "path": "/en",
+      "status": 200,
+      "final_path": "/en",
+      "lang": "en",
+      "direction": "ltr",
+      "slides": 7,
+      "home_sections": 8,
+      "alternates": [
+        "en",
+        "fa",
+        "tr",
+        "x-default"
+      ]
+    },
+    {
+      "path": "/tr",
+      "status": 200,
+      "final_path": "/tr",
+      "lang": "tr",
+      "direction": "ltr",
+      "slides": 7,
+      "home_sections": 8,
+      "alternates": [
+        "en",
+        "fa",
+        "tr",
+        "x-default"
+      ]
+    },
+    {
+      "path": "/ru",
+      "status": 200,
+      "final_path": "/ru",
+      "lang": "ru",
+      "direction": "ltr",
+      "slides": 0,
+      "home_sections": 0,
+      "alternates": [
+        "az",
+        "ru"
+      ]
+    },
+    {
+      "path": "/az",
+      "status": 200,
+      "final_path": "/az",
+      "lang": "az",
+      "direction": "ltr",
+      "slides": 0,
+      "home_sections": 0,
+      "alternates": [
+        "az",
+        "ru"
+      ]
+    },
+    {
+      "path": "/fr",
+      "status": 404
+    },
+    {
+      "path": "/ar",
+      "status": 404
+    },
+    {
+      "path": "/ai/models",
+      "status": 200,
+      "final_path": "/ai/models",
+      "lang": "fa",
+      "direction": "rtl",
+      "slides": 0,
+      "home_sections": 0,
+      "alternates": [
+        "en",
+        "fa",
+        "tr",
+        "x-default"
+      ]
+    },
+    {
+      "path": "/en/ai/models",
+      "status": 200,
+      "final_path": "/en/ai/models",
+      "lang": "en",
+      "direction": "ltr",
+      "slides": 0,
+      "home_sections": 0,
+      "alternates": [
+        "en",
+        "fa",
+        "tr",
+        "x-default"
+      ]
+    },
+    {
+      "path": "/tr/ai/models",
+      "status": 200,
+      "final_path": "/tr/ai/models",
+      "lang": "tr",
+      "direction": "ltr",
+      "slides": 0,
+      "home_sections": 0,
+      "alternates": [
+        "en",
+        "fa",
+        "tr",
+        "x-default"
+      ]
+    },
+    {
+      "path": "/ru/ai/models",
+      "status": 404
+    },
+    {
+      "path": "/az/ai/models",
+      "status": 404
+    },
+    {
+      "path": "/fr/ai/models",
+      "status": 404
+    },
+    {
+      "path": "/ar/ai/models",
+      "status": 404
+    }
+  ]
+}
