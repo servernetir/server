@@ -50,6 +50,10 @@ from localization_dictionary_completion_scope import (
     OVERLAY_COUNTS as DICTIONARY_OVERLAY_COUNTS,
     expected_profile as dictionary_profile, expected_rows as dictionary_rows,
 )
+from localization_public_followup_scope import (
+    PUBLIC_FOLLOWUP_RELEASE, OVERLAY_COUNTS as PUBLIC_FOLLOWUP_OVERLAY_COUNTS,
+    expected_profile as public_followup_profile, expected_rows as public_followup_rows,
+)
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
@@ -61,6 +65,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    PUBLIC_FOLLOWUP_RELEASE: 'localization-customer-public-followup-profile.json',
     **DICTIONARY_PROFILE_NAMES,
     SEO_MAIL_RELEASE: 'seo-mail-canonical-profile.json',
     RELEASE: 'pilot-profile.json',
@@ -185,7 +190,8 @@ REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
-                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES))
+                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES,
+                                     PUBLIC_FOLLOWUP_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -224,6 +230,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == PUBLIC_FOLLOWUP_RELEASE:
+        validate_public_followup_profile(enrolled)
     if release in DICTIONARY_RELEASES:
         validate_dictionary_profile(enrolled)
     if release == SEO_MAIL_RELEASE:
@@ -385,6 +393,11 @@ def validate_dictionary_profile(enrolled):
             'unexpected_dictionary_completion_profile')
 
 
+def validate_public_followup_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == public_followup_profile(),
+            'unexpected_public_followup_profile')
+
+
 def validate_gpu_preview_followup_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == gpu_preview_followup_profile(),
             'unexpected_gpu_preview_followup_profile')
@@ -403,6 +416,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == PUBLIC_FOLLOWUP_RELEASE:
+        validate_public_followup_profile(enrolled)
+        require(rows == public_followup_rows(), 'unexpected_public_followup_scope')
+        return
     if release in DICTIONARY_RELEASES:
         validate_dictionary_profile(enrolled)
         require(rows == dictionary_rows(release), 'unexpected_dictionary_completion_scope')
@@ -488,6 +505,8 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
+        validate_public_followup_profile(enrolled)
     if enrolled['release'] in DICTIONARY_RELEASES:
         validate_dictionary_profile(enrolled)
     if enrolled['release'] == SEO_MAIL_RELEASE:
@@ -522,6 +541,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
             and manifest['deployment_authorized'] is False, 'manifest_identity_mismatch')
     rows = manifest['files']
     validate_scope(rows, enrolled)
+    if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_public_followup_overlays')
     if enrolled['release'] in DICTIONARY_RELEASES:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_dictionary_completion_overlays')
@@ -574,6 +596,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
+            if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == PUBLIC_FOLLOWUP_OVERLAY_COUNTS[row['source']],
+                        'invalid_public_followup_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_public_followup_edit')
             if enrolled['release'] in DICTIONARY_RELEASES:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list)

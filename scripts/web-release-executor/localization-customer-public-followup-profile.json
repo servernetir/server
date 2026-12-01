@@ -1,0 +1,130 @@
+{
+  "release": "localization-customer-public-followup-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "971cc68cbf4a2f37058ff5e245b7ee416eb42280",
+  "git_source_commit": "69768914fe8c631dabbb106717a989d43d6e5689",
+  "manifest_sha256": "88f9923d8323d125c86b84e7adca4319b93592d11cb3f6596531d5acc0ebfa4e",
+  "overlay_sha256": "cdc98c2ae7a3c8724eeeee8db288a76c8d668584ee4c4ac0d8db63efb167117d",
+  "git_blobs": [
+    {
+      "source": "website/lang/en/birthday.php",
+      "destination": "servernet_app/lang/en/birthday.php",
+      "sha256": "00a3131e23388eb02a4224b0c421ad154c8151605e5ca2256ea71dcc0611dd2c"
+    },
+    {
+      "source": "website/lang/en/crypto-hosting.php",
+      "destination": "servernet_app/lang/en/crypto-hosting.php",
+      "sha256": "5370566af5fab0c0d3420deb1a8bb6e890949caea3f29da583e647bc37e673a9"
+    },
+    {
+      "source": "website/lang/en/home_discovery.php",
+      "destination": "servernet_app/lang/en/home_discovery.php",
+      "sha256": "2f77032707a24668708fb431957563c8b14181263d24ad266275cd5c6fffaa59"
+    },
+    {
+      "source": "website/lang/en/invoices.php",
+      "destination": "servernet_app/lang/en/invoices.php",
+      "sha256": "b71a0c9036b271093031a673ce35c8f0cadec66eaf90a83475e07368ac0161fb"
+    },
+    {
+      "source": "website/lang/en/payment-security.php",
+      "destination": "servernet_app/lang/en/payment-security.php",
+      "sha256": "fd7c87d3cb1043edf4788c990d4cd57e45043130af1ebc435728140c645a728c"
+    },
+    {
+      "source": "website/lang/en/ui.php",
+      "destination": "servernet_app/lang/en/ui.php",
+      "sha256": "1a7dd870ef03b93a9345e065adb45d21eb9892ef83e5293a04c393137a1180e8"
+    },
+    {
+      "source": "website/lang/fa/birthday.php",
+      "destination": "servernet_app/lang/fa/birthday.php",
+      "sha256": "eb01aea5449954b4cccb1d4c4db30685a54aedc7320b6be9c1623094605808e7"
+    },
+    {
+      "source": "website/lang/fa/crypto-hosting.php",
+      "destination": "servernet_app/lang/fa/crypto-hosting.php",
+      "sha256": "42734ca96e46e52e5a40d83f1b225e43cffe6a8463fab20e1bbdd1c171d39e57"
+    },
+    {
+      "source": "website/lang/fa/home_discovery.php",
+      "destination": "servernet_app/lang/fa/home_discovery.php",
+      "sha256": "7590541a902eab41a40adc78adff4599576bbc2d052710f043e66160756d8f77"
+    },
+    {
+      "source": "website/lang/fa/invoices.php",
+      "destination": "servernet_app/lang/fa/invoices.php",
+      "sha256": "82cb57a51b8c816ad3b9f2d41a728f97f5bb13dd211b0d8cc9553c9efdafd00f"
+    },
+    {
+      "source": "website/lang/fa/payment-security.php",
+      "destination": "servernet_app/lang/fa/payment-security.php",
+      "sha256": "22536de9707fc2b96087e20b1fe64b37f86bbcd164ce8fadccb483af3054b511"
+    },
+    {
+      "source": "website/lang/fa/ui.php",
+      "destination": "servernet_app/lang/fa/ui.php",
+      "sha256": "105f13ae1249e0bc188d4b0aed8ecbb9353bab6c3acc4d7ebe0de8f6d497f88b"
+    },
+    {
+      "source": "website/lang/tr/birthday.php",
+      "destination": "servernet_app/lang/tr/birthday.php",
+      "sha256": "4061e2bba6d36f4d59c28549c9bff5d0c896a783db9f1d8eff67c1529da4d644"
+    },
+    {
+      "source": "website/lang/tr/crypto-hosting.php",
+      "destination": "servernet_app/lang/tr/crypto-hosting.php",
+      "sha256": "fffa5a2a5e37bd7cb8ec89348b8dba9f8ac3c5a1ba425baec914158b6ff6d4b8"
+    },
+    {
+      "source": "website/lang/tr/home_discovery.php",
+      "destination": "servernet_app/lang/tr/home_discovery.php",
+      "sha256": "85ab316bfb24298ecda2ee50d3fcec462dce60f865adcf07f53d8dd02b0f62a8"
+    },
+    {
+      "source": "website/lang/tr/invoices.php",
+      "destination": "servernet_app/lang/tr/invoices.php",
+      "sha256": "31e151388851c63517b8ed421db775afb98537a448932ea8bd457ffa57a4dee3"
+    },
+    {
+      "source": "website/lang/tr/payment-security.php",
+      "destination": "servernet_app/lang/tr/payment-security.php",
+      "sha256": "51ab370961e83162b388699c4266420cd597aaa06df1b382fc9436d857e63337"
+    },
+    {
+      "source": "website/lang/tr/ui.php",
+      "destination": "servernet_app/lang/tr/ui.php",
+      "sha256": "daecac585f576ccba9ac8bcdeb820c3243707af8716f3b123cf66f76afff6697"
+    },
+    {
+      "source": "website/resources/views/webtools/byte-converter.blade.php",
+      "destination": "servernet_app/resources/views/webtools/byte-converter.blade.php",
+      "sha256": "0703046764595caa8bb9fe2f5377ba27a078380a3a4ba10c5043bab560cf96cd"
+    },
+    {
+      "source": "website/resources/views/webtools/clip-path-generator.blade.php",
+      "destination": "servernet_app/resources/views/webtools/clip-path-generator.blade.php",
+      "sha256": "86fccdcfd8ed65bd54d94037cac7f99c4e1836afcdfcfe6a0fcc549a657a2a2b"
+    },
+    {
+      "source": "website/resources/views/webtools/color-converter.blade.php",
+      "destination": "servernet_app/resources/views/webtools/color-converter.blade.php",
+      "sha256": "67089eba0c0c1f6a92b04b58af06482a00307e4c34a5ad7e7ff9b2f07ce07740"
+    },
+    {
+      "source": "website/resources/views/webtools/jwt-decoder.blade.php",
+      "destination": "servernet_app/resources/views/webtools/jwt-decoder.blade.php",
+      "sha256": "3cacd324de3e6ed6c94853e9b31b1a956c7d8b0d739d3c7978bb4c7a3c8983f5"
+    },
+    {
+      "source": "website/resources/views/webtools/password-generator.blade.php",
+      "destination": "servernet_app/resources/views/webtools/password-generator.blade.php",
+      "sha256": "eb27c184a83769978c966e21897e10634f8ae3f70c028c9da45014886636b140"
+    },
+    {
+      "source": "website/resources/views/webtools/timestamp-converter.blade.php",
+      "destination": "servernet_app/resources/views/webtools/timestamp-converter.blade.php",
+      "sha256": "d0b8f60dbe10b1cffb9c34561f7ff7302acf4d675399e52a37895f8553a1a785"
+    }
+  ]
+}
