@@ -375,13 +375,13 @@ return [
             'tools' => [
                 'jalali-converter' => [
                     'icon' => 'clock',
-                    'fa' => ['t' => 'تبدیل تاریخ شمسی و میلادی', 'd' => 'تبدیل دقیق بین تقویم جلالی، میلادی و قمری.'],
-                    'en' => ['t' => 'Jalali ↔ Gregorian Date Converter', 'd' => 'Accurate conversion between Jalali, Gregorian and Hijri calendars.'],
-                    'tr' => ['t' => 'Celali ↔ Miladi Tarih Dönüştürücü', 'd' => 'Celali, Miladi ve Hicri takvimler arasında doğru dönüşüm.'],
-                    'ru' => ['t' => 'Преобразование дат Джалали ↔ григорианский календарь', 'd' => 'Точное преобразование дат между календарями Джалали, григорианским и хиджрой.'],
-                    'az' => ['t' => 'Cəlali ↔ Qriqorian tarix çeviricisi', 'd' => 'Cəlali, Qriqorian və hicri təqvimlər arasında dəqiq çevirmə.'],
-                    'fr' => ['t' => 'Convertisseur de dates Jalali ↔ grégoriennes', 'd' => 'Convertissez précisément les dates entre les calendriers jalali, grégorien et hégirien.'],
-                    'ar' => ['t' => 'محوّل التواريخ الجلالية ↔ الميلادية', 'd' => 'تحويل دقيق بين التقويم الجلالي والميلادي والهجري.'],
+                    'fa' => ['t' => 'تبدیل تاریخ شمسی به میلادی و برعکس', 'd' => 'تاریخ تولد یا هر تاریخ شمسی و میلادی را آنلاین تبدیل کنید؛ روز هفته و تاریخ معادل را ببینید. مبدل هجری شمسی رایگان، بدون ارسال تاریخ به سرور.'],
+                    'en' => ['t' => 'Persian (Jalali) to Gregorian Date Converter', 'd' => 'Convert a Persian birth date or any Solar Hijri date to Gregorian and back. See the equivalent date and weekday instantly in your browser.'],
+                    'tr' => ['t' => 'Hicrî Şemsî ↔ Miladi Tarih Dönüştürücü', 'd' => 'Doğum tarihinizi veya bir İran takvimi tarihini Miladi tarihe ve tersine çevirin. Karşılık gelen tarihi ve haftanın gününü tarayıcınızda görün.'],
+                    'ru' => ['t' => 'Конвертер дат иранского и григорианского календарей', 'd' => 'Преобразуйте дату рождения или другую дату иранского солнечного календаря в григорианскую и обратно. Результат и день недели прямо в браузере.'],
+                    'az' => ['t' => 'Hicri-şəmsi ↔ Qriqorian tarix çeviricisi', 'd' => 'Doğum tarixinizi və ya İran təqvimindəki başqa tarixi Qriqorian təqviminə və əksinə çevirin. Nəticəni və həftənin gününü brauzerdə görün.'],
+                    'fr' => ['t' => 'Convertisseur de dates iraniennes et grégoriennes', 'd' => 'Convertissez une date de naissance ou une date du calendrier solaire iranien en date grégorienne et inversement. Date équivalente et jour de la semaine dans le navigateur.'],
+                    'ar' => ['t' => 'تحويل التاريخ الهجري الشمسي والميلادي', 'd' => 'حوّل تاريخ الميلاد أو أي تاريخ هجري شمسي إيراني إلى الميلادي والعكس. اعرض التاريخ المقابل ويوم الأسبوع مباشرة في متصفحك.'],
                 ],
                 'timestamp-converter' => [
                     'icon' => 'clock',

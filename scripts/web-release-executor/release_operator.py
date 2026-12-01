@@ -22,7 +22,8 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOU
                     require, sha, validate_scope)
 from delegated_authorization import (MODE as DELEGATED, authorization as delegated_authorization,
                                      configure as configure_delegation, read_policy, verify as verify_delegation)
-from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, GPU_FAQ_MORE_RELEASE, rollout as gpu_followup_rollout
+from gpu_followup_scope import (GPU_FOLLOWUP_RELEASES, GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE,
+                                rollout as gpu_followup_rollout)
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
                          validate_transaction_scope)
@@ -197,8 +198,10 @@ def approval_for(plan, action, window_seconds, now=None):
                     'invalid_gpu_followup_rollout')
             if plan['release'] == GPU_FAQ_MORE_RELEASE:
                 window['gpu_storage_four_more_dictionaries_without_locale_activation_confirmed_by_owner'] = True
-            else:
+            elif plan['release'] == GPU_IDLE_RETENTION_RELEASE:
                 window['gpu_idle_both_flags_disabled_preview_before_enforcement_confirmed_by_owner'] = True
+            else:
+                window['gpu_final_wording_and_public_pilot_only_no_flag_changes_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     if plan.get('authorization', {}).get('mode') == DELEGATED:

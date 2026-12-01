@@ -11,7 +11,7 @@
   <div class="wt-pane">
     <label>{{ __('ui.wt_gregorian') }}</label>
     <div class="wt-date">
-      <input type="number" id="gy" placeholder="2026" min="700" max="2300" aria-label="{{ __('ui.wt_gregorian') }}">
+      <input type="number" id="gy" placeholder="2026" min="622" max="2322" aria-label="{{ __('ui.wt_gregorian') }}">
       <input type="number" id="gm" placeholder="3" min="1" max="12">
       <input type="number" id="gd" placeholder="21" min="1" max="31">
     </div>
@@ -82,17 +82,18 @@
     let jy = gy - 621;
     let r = jalCal(jy);
     if (!r) return null;
-    let k = jdn - g2d(r.gy, 3, r.march);
-    if (k >= 0) {
-      if (k <= 185) return [jy, 1 + div(k, 31), (k % 31) + 1];
-      k -= 186;
-    } else {
+    let start = g2d(r.gy, 3, r.march);
+    if (jdn < start) {
       jy -= 1;
       r = jalCal(jy);
       if (!r) return null;
-      k += 179;
-      if (r.leap === 1) k += 1;
+      start = g2d(r.gy, 3, r.march);
     }
+    // Measure from the actual first day of the selected Jalali year.
+    // This avoids a one-day offset when the previous year was a leap year.
+    let k = jdn - start;
+    if (k <= 185) return [jy, 1 + div(k, 31), (k % 31) + 1];
+    k -= 186;
     return [jy, 7 + div(k, 30), (k % 30) + 1];
   }
 
@@ -107,7 +108,28 @@
   };
   let busy = false;
 
-  function fail() { msg.textContent = L.err; msg.className = 'wt-status err'; out.innerHTML = ''; }
+  const limits = { j: [1, 1700], g: [622, 2322] };
+  const ids = prefix => [prefix + 'y', prefix + 'm', prefix + 'd'];
+  const readDate = prefix => {
+    const raw = ids(prefix).map(id => String($(id).value).trim());
+    return raw.some(value => value === '') ? null : raw.map(Number);
+  };
+  const validParts = (prefix, date) => date !== null
+    && date.every(Number.isInteger)
+    && date[0] >= limits[prefix][0] && date[0] <= limits[prefix][1]
+    && date[1] >= 1 && date[1] <= 12 && date[2] >= 1 && date[2] <= 31;
+  const sameDate = (a, b) => a !== null && b !== null && a.every((value, i) => value === b[i]);
+  function writeDate(prefix, date) {
+    busy = true;
+    ids(prefix).forEach((id, i) => { $(id).value = date[i]; });
+    busy = false;
+  }
+  function reset(prefix, invalid) {
+    writeDate(prefix === 'j' ? 'g' : 'j', ['', '', '']);
+    msg.textContent = invalid ? L.err : '';
+    msg.className = invalid ? 'wt-status err' : 'wt-status';
+    out.innerHTML = '';
+  }
 
   function render(jy, jm, jd, gy, gm, gd, jdn) {
     const iso = gy + '-' + String(gm).padStart(2, '0') + '-' + String(gd).padStart(2, '0');
@@ -122,33 +144,36 @@
 
   function fromJ() {
     if (busy) return;
-    const jy = +$('jy').value, jm = +$('jm').value, jd = +$('jd').value;
-    if (!jy || !jm || !jd) return;
-    if (jm < 1 || jm > 12 || jd < 1 || jd > 31) return fail();
-    const jdn = j2d(jy, jm, jd);
-    if (jdn === null) return fail();
+    const j = readDate('j');
+    if (j === null) return reset('j', false);
+    if (!validParts('j', j)) return reset('j', true);
+    const jdn = j2d(...j);
+    // Reject invalid civil dates rather than normalizing to the next month.
+    if (jdn === null || !sameDate(j, d2j(jdn))) return reset('j', true);
     const g = d2g(jdn);
-    busy = true; $('gy').value = g[0]; $('gm').value = g[1]; $('gd').value = g[2]; busy = false;
-    render(jy, jm, jd, g[0], g[1], g[2], jdn);
+    if (!validParts('g', g)) return reset('j', true);
+    writeDate('g', g);
+    render(...j, ...g, jdn);
   }
 
   function fromG() {
     if (busy) return;
-    const gy = +$('gy').value, gm = +$('gm').value, gd = +$('gd').value;
-    if (!gy || !gm || !gd) return;
-    if (gm < 1 || gm > 12 || gd < 1 || gd > 31) return fail();
-    const jdn = g2d(gy, gm, gd);
+    const g = readDate('g');
+    if (g === null) return reset('g', false);
+    if (!validParts('g', g)) return reset('g', true);
+    const jdn = g2d(...g);
+    if (!sameDate(g, d2g(jdn))) return reset('g', true);
     const j = d2j(jdn);
-    if (!j) return fail();
-    busy = true; $('jy').value = j[0]; $('jm').value = j[1]; $('jd').value = j[2]; busy = false;
-    render(j[0], j[1], j[2], gy, gm, gd, jdn);
+    if (!validParts('j', j)) return reset('g', true);
+    writeDate('j', j);
+    render(...j, ...g, jdn);
   }
 
   ['jy', 'jm', 'jd'].forEach(id => $(id).addEventListener('input', fromJ));
   ['gy', 'gm', 'gd'].forEach(id => $(id).addEventListener('input', fromG));
   $('d-today').onclick = () => {
     const d = new Date();
-    busy = true; $('gy').value = d.getFullYear(); $('gm').value = d.getMonth() + 1; $('gd').value = d.getDate(); busy = false;
+    writeDate('g', [d.getFullYear(), d.getMonth() + 1, d.getDate()]);
     fromG();
   };
   $('d-today').click();

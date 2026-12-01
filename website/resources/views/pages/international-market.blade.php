@@ -32,6 +32,9 @@
                 <h1>{{ $page['title'] }}</h1>
                 <p class="market-description">{{ $page['description'] }}</p>
                 <p class="market-lead">{{ $page['lead'] }}</p>
+                @if($marketPage === 'gpu')
+                    <p class="market-handoff"><a href="#gpu-storage-disclosure">{{ __('gpu.faq6_q', [], $marketLocale) }}</a></p>
+                @endif
                 <a class="btn btn-primary market-cta" href="{{ $marketCatalogUrl }}">{{ $page['catalog_cta'] ?? $marketContent['catalog_cta'] }} <span aria-hidden="true">↗</span></a>
                 <p class="market-handoff">{{ $marketContent['catalog_note'] }}</p>
             </div>
@@ -74,6 +77,15 @@
                     <p>{{ $question['a'] }}</p>
                 </article>
             @endforeach
+            @if($marketPage === 'gpu')
+                <article class="market-answer" id="gpu-storage-disclosure">
+                    <h3>{{ __('gpu.faq6_q', [], $marketLocale) }}</h3>
+                    <p>{{ __('gpu.faq6_a', [], $marketLocale) }}</p>
+                    @if(config('gpu_idle.enabled', false))
+                        <p>{{ __(config('gpu_idle.enforce', false) ? 'gpu-idle.hourly_policy' : 'gpu-idle.preview_policy', [], $marketLocale) }}</p>
+                    @endif
+                </article>
+            @endif
         </section>
     </div>
 @endsection

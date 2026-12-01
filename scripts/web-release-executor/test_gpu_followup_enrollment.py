@@ -12,8 +12,8 @@ import unittest
 from assemble import assemble, integration_blob
 from bundle import MAX_BLOB, canonical, load_bundle, profile, sha, validate_metadata
 from gpu_followup_scope import (
-    GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE, GPU_FOLLOWUP_RELEASES,
-    OVERLAY_COUNTS, expected_profile, expected_rows, rollout,
+    GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE, GPU_DISCLOSURE_FINAL_RELEASE, GPU_FOLLOWUP_RELEASES,
+    OVERLAY_COUNTS, FINAL_OVERLAY_COUNTS, expected_profile, expected_rows, rollout,
 )
 from release_operator import approval_for, identity
 from transaction import ReleaseError, SHARED, install, rollback, shared_locks, validate_transaction_scope
@@ -51,11 +51,14 @@ class GpuFollowupEnrollmentTest(unittest.TestCase):
                 self.assertEqual([r['source'] for r in rows],
                                  [f'website/lang/{l}/gpu.php' for l in ('az', 'ru', 'ar', 'fr')])
                 self.assertTrue(all(r['operation'] == 'replace' for r in rows))
-            else:
+            elif release == GPU_IDLE_RETENTION_RELEASE:
                 self.assertEqual(Counter(r['operation'] for r in rows),
                                  {'add': 10, 'replace': 3, 'overlay': 6})
                 self.assertEqual({p: len(e['edits']) for p, e in overlays.items()}, OVERLAY_COUNTS)
                 self.assertEqual(rows[0]['destination'], 'servernet_app/config/gpu_idle.php')
+            else:
+                self.assertEqual(Counter(r['operation'] for r in rows), {'replace': 7, 'overlay': 1})
+                self.assertEqual({p: len(e['edits']) for p, e in overlays.items()}, FINAL_OVERLAY_COUNTS)
 
     def test_metadata_and_transaction_tampering_fail_closed(self):
         for release in GPU_FOLLOWUP_RELEASES:
@@ -178,6 +181,38 @@ class GpuFollowupEnrollmentTest(unittest.TestCase):
             for row, before in zip(rows, old, strict=True):
                 self.assertEqual((home/row['destination']).read_bytes(), before)
                 self.assertEqual((home/row['destination']).stat().st_mode & 0o777, 0o640)
+
+    def test_final_disclosure_changes_only_wording_and_pilot_gpu_markup(self):
+        release = GPU_DISCLOSURE_FINAL_RELEASE
+        enrolled = profile(release)
+        raw, overlay = metadata(release)
+        rows, overlays = validate_metadata(raw, overlay, enrolled)
+        for row, pin in zip(rows, enrolled['git_blobs'], strict=True):
+            path = row['source']
+            candidate = integration_blob(REPO, enrolled['git_source_commit'], path, MAX_BLOB)
+            self.assertEqual(sha(candidate), pin['sha256'])
+            if row['operation'] == 'replace':
+                before = integration_blob(REPO, '29e2b59ba3ee3a3101d5abe448a55e07260d7271', path, MAX_BLOB)
+                self.assertEqual(sha(before), row['before'])
+                self.assertEqual(sha(candidate), row['after'])
+                def entries(blob):
+                    return dict(re.findall(rb"(?m)^    '([^']+)' => (.*),$", blob))
+                a, b = entries(before), entries(candidate)
+                self.assertEqual(list(a), list(b))
+                self.assertEqual({k for k in a if a[k] != b[k]},
+                                 {b'policy', b'hourly_policy', b'confirm_off', b'email_body'})
+                self.assertEqual(set(re.findall(rb':([a-z_]+)', b[b'email_body'])), {b'service', b'deadline'})
+            else:
+                original = integration_blob(REPO, '9de277db1f04cc8687eeeac35c5e781a5ecb9c37', path, MAX_BLOB)
+                expected = delta(original.decode(), candidate.decode())
+                removed, added = Counter(), Counter()
+                for edit in overlays[path]['edits']:
+                    self.assertIn(edit['old'], original.decode())
+                    self.assertIn(edit['new'], candidate.decode())
+                    left, right = delta(edit['old'], edit['new'])
+                    removed.update(left)
+                    added.update(right)
+                self.assertEqual((removed, added), expected)
 
     def test_capsule_assembler_exports_only_pinned_regular_git_objects(self):
         for release in GPU_FOLLOWUP_RELEASES:

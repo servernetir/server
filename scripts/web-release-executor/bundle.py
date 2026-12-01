@@ -26,8 +26,9 @@ from gpu_storage_faq_scope import (
     expected_rows as gpu_storage_faq_rows,
 )
 from gpu_followup_scope import (
-    GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE, GPU_FOLLOWUP_RELEASES,
+    GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE, GPU_DISCLOSURE_FINAL_RELEASE, GPU_FOLLOWUP_RELEASES,
     OVERLAY_COUNTS as GPU_IDLE_OVERLAY_COUNTS,
+    FINAL_OVERLAY_COUNTS as GPU_DISCLOSURE_FINAL_OVERLAY_COUNTS,
     expected_profile as gpu_followup_profile, expected_rows as gpu_followup_rows,
 )
 
@@ -59,6 +60,7 @@ PROFILE_NAMES = {
     CRYPTO_HOSTING_CORE_RELEASE: 'crypto-hosting-core-profile.json',
     GPU_FAQ_MORE_RELEASE: 'gpu-storage-faq-more-locales-profile.json',
     GPU_IDLE_RETENTION_RELEASE: 'gpu-idle-retention-source-profile.json',
+    GPU_DISCLOSURE_FINAL_RELEASE: 'gpu-disclosure-final-source-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -472,6 +474,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == GPU_IDLE_RETENTION_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_gpu_idle_retention_overlays')
+    if enrolled['release'] == GPU_DISCLOSURE_FINAL_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_gpu_disclosure_final_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -551,6 +556,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_idle_retention_edit')
+            if enrolled['release'] == GPU_DISCLOSURE_FINAL_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == GPU_DISCLOSURE_FINAL_OVERLAY_COUNTS[row['source']],
+                        'invalid_gpu_disclosure_final_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_disclosure_final_edit')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')
