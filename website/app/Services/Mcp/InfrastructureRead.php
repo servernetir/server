@@ -17,7 +17,8 @@ final class InfrastructureRead
                 'country' => $s->country, 'status' => $s->status, 'tls_verification' => $s->verify_tls])->all();
         return ['panels' => $panels, 'proxmox' => ['id' => 'proxmox',
             'configured' => filled(Setting::getSecret('proxmox_token_secret'))],
-            'ssh_targets' => app(SshGateway::class)->inventory()];
+            'ssh_targets' => app(SshGateway::class)->inventory(),
+            'release_automation' => app(ReleaseAutomationStatus::class)->read()];
     }
 
     public function status(string $target): array
