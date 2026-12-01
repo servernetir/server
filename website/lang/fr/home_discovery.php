@@ -17,6 +17,19 @@ return [
     'docs' => 'Documentation technique',
     'api' => 'Passerelle API d\'IA',
     'contact' => 'Conseil et assistance',
+    'domain_eyebrow' => 'Votre prochaine adresse',
+    'english_handoff' => "La recherche de domaine et la commande se poursuivent pour l'instant dans l'expérience en anglais.",
+    'english_link' => '(en anglais)',
+    'regions_eyebrow' => 'Régions / possibilités connectées',
+    'contact_art_line1' => 'Construisons',
+    'contact_art_line2' => 'La suite.',
+    'hourly_choice' => [
+        'title' => 'Quel serveur convient à un projet de courte durée ?',
+        'cpu' => 'VPS cloud à l’heure',
+        'cpu_description' => 'Exécutez des applications, testez des logiciels ou réalisez des tâches temporaires. Comparez les tarifs actuels, les emplacements disponibles et les conditions de facturation.',
+        'gpu' => 'Location de serveur GPU à l’heure',
+        'gpu_description' => 'Pour les charges d’IA et de graphisme. Vérifiez la mémoire GPU, les applications prêtes à l’emploi et les limites du service avant de commander.',
+    ],
     'services' => [
         'vps' => [
             'name' => 'Serveurs virtuels cloud (VPS)',

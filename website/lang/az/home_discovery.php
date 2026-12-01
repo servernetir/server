@@ -17,6 +17,19 @@ return [
     'docs' => 'Texniki sənədlər',
     'api' => 'Süni intellekt API şlüzü',
     'contact' => 'Məsləhət və dəstək',
+    'domain_eyebrow' => 'Növbəti ünvanınız',
+    'english_handoff' => 'Domen yoxlaması və sifariş prosesi hələlik ingilis dili versiyasında davam edir.',
+    'english_link' => '(ingiliscə)',
+    'regions_eyebrow' => 'Regionlar / əlaqəli imkanlar',
+    'contact_art_line1' => 'Gəlin yaradaq',
+    'contact_art_line2' => 'Növbəti addımı.',
+    'hourly_choice' => [
+        'title' => 'Qısamüddətli layihə üçün hansı server uyğundur?',
+        'cpu' => 'Saatlıq bulud VPS',
+        'cpu_description' => 'Tətbiqləri işə salın, proqram təminatını sınaqdan keçirin və ya müvəqqəti işləri tamamlayın. Cari tarifləri, mövcud məkanları və hesablaşma şərtlərini müqayisə edin.',
+        'gpu' => 'Saatlıq GPU server icarəsi',
+        'gpu_description' => 'Süni intellekt və qrafik iş yükləri üçün. Sifarişdən əvvəl GPU yaddaşını, hazır tətbiqləri və xidmət məhdudiyyətlərini yoxlayın.',
+    ],
     'services' => [
         'vps' => [
             'name' => 'Bulud virtual serverləri (VPS)',

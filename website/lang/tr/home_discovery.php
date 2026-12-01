@@ -17,6 +17,19 @@ return [
     'docs' => 'Teknik belgeler',
     'api' => 'Yapay zekâ API Gateway',
     'contact' => 'Danışmanlık ve destek',
+    'domain_eyebrow' => 'Sıradaki adresiniz',
+    'english_handoff' => 'Alan adı sorgulama ve sipariş işlemleri şimdilik İngilizce deneyimde devam eder.',
+    'english_link' => '(İngilizce)',
+    'regions_eyebrow' => 'Bölgeler / bağlantılı olanaklar',
+    'contact_art_line1' => 'Birlikte kuralım',
+    'contact_art_line2' => 'Sırada ne varsa.',
+    'hourly_choice' => [
+        'title' => 'Kısa süreli işler için hangi sunucu uygun?',
+        'cpu' => 'Saatlik bulut VPS',
+        'cpu_description' => 'Uygulama çalıştırın, yazılım test edin veya geçici işlerinizi tamamlayın. Güncel ücretleri, mevcut konumları ve faturalandırma koşullarını karşılaştırın.',
+        'gpu' => 'Saatlik GPU sunucu kiralama',
+        'gpu_description' => 'Yapay zekâ ve grafik iş yükleri için. Siparişten önce GPU belleğini, hazır uygulamaları ve hizmet sınırlarını inceleyin.',
+    ],
     'services' => [
         'vps' => [
             'name' => 'Bulut sanal sunucu (VPS)',

@@ -17,6 +17,19 @@ return [
     'docs' => 'Technical documentation',
     'api' => 'AI API Gateway',
     'contact' => 'Advice and support',
+    'domain_eyebrow' => 'Your next address',
+    'english_handoff' => 'Domain lookup and ordering currently continue in the English experience.',
+    'english_link' => '(English)',
+    'regions_eyebrow' => 'Regions / connected possibilities',
+    'contact_art_line1' => "Let's build",
+    'contact_art_line2' => "What's next.",
+    'hourly_choice' => [
+        'title' => 'Which server fits a short project?',
+        'cpu' => 'Hourly cloud VPS',
+        'cpu_description' => 'Run apps, test software or complete temporary jobs. Compare current rates, available locations and billing conditions.',
+        'gpu' => 'Hourly GPU server rental',
+        'gpu_description' => 'For AI and graphics workloads. Check GPU memory, ready-to-use apps and service limitations before ordering.',
+    ],
     'services' => [
         'vps' => [
             'name' => 'Cloud virtual servers (VPS)',
