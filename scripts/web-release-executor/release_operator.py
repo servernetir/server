@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Owner-operated ServerNet web release, local only; no application activation."""
+"""Trusted local web release with signed or standing owner authorization."""
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOU
                     SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE,
                     CRYPTO_HOSTING_CORE_RELEASE, canonical, checked_candidates, load_bundle, parse, profile,
                     require, sha, validate_scope)
+from delegated_authorization import (MODE as DELEGATED, authorization as delegated_authorization,
+                                     configure as configure_delegation, read_policy, verify as verify_delegation)
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
                          validate_transaction_scope)
@@ -112,12 +114,15 @@ def state_for(home, attempt, release=RELEASE):
     return private_dir(target_dir(home)/attempt)
 
 
-def identity(enrolled, state, manifest, key, rows):
+def identity(enrolled, state, manifest, key, rows, authorization=None):
     plan = {'schema': 'servernet-web-operator-plan/v1', 'environment': ENVIRONMENT,
             'attempt': state.name, 'release': enrolled['release'],
             'manifest_commit': enrolled['manifest_commit'], 'git_source_commit': enrolled['git_source_commit'],
-            'manifest_sha256': sha(manifest), 'signer_sha256': sha(key),
+            'manifest_sha256': sha(manifest), 'signer_sha256': sha(key) if key is not None else None,
             'files': rows, 'lint': 'php_and_compiled_blade', 'activation_included': False}
+    if authorization is not None:
+        require(key is None and authorization.get('mode') == DELEGATED, 'invalid_plan_authorization')
+        plan['authorization'] = authorization
     if enrolled['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
         plan['rollout_contract'] = INTEGRATION_ROLLOUT
     elif enrolled['release'] == LOCALIZATION_FR_AR_RELEASE:
@@ -178,6 +183,18 @@ def approval_for(plan, action, window_seconds, now=None):
             window['exclusive_maintenance_and_web_activation_before_reopen_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
+    if plan.get('authorization', {}).get('mode') == DELEGATED:
+        window['schema'] = 'servernet-web-delegated-approval/v1'
+        window['authorization'] = plan['authorization']
+        # Delegation changes who reviews runtime prerequisites; never record a
+        # new personal attestation or pretend activation was already verified.
+        for field in list(window):
+            if field.endswith('_confirmed_by_owner') or field.endswith('_confirmed_by_operator'):
+                del window[field]
+        window.pop('exclusive_window_and_runtime_review_confirmed', None)
+        window['runtime_review_responsibility'] = 'authorized_delegated_operator'
+        if 'rollout_contract' in plan:
+            window['rollout_contract'] = plan['rollout_contract']
     return window
 
 
@@ -221,7 +238,8 @@ def prepare(home, capsule, enrolled, duration):
     with shared_locks(home):
         check_caches(home)
         check_seo_dependency(home, enrolled['release'])
-        public = key_bytes(home)
+        authorization = delegated_authorization(home, enrolled['release'])
+        public = None if authorization is not None else key_bytes(home)
         candidates = checked_candidates(home, rows, overlays, blobs)
         state = target_dir(home)/(enrolled['release']+'-'+secrets.token_hex(12))
         state.mkdir(mode=0o700)
@@ -231,15 +249,17 @@ def prepare(home, capsule, enrolled, duration):
         # Copy only bounded, enrolled metadata; never a production snapshot.
         put(state/'manifest.json', manifest)
         lint(home, state, rows)
-        plan = identity(enrolled, state, manifest, public, rows)
+        plan = identity(enrolled, state, manifest, public, rows, authorization)
         put(state/'plan.json', canonical(plan))
         put(state/'approval.apply.json', canonical(approval_for(plan, 'apply', duration)))
-    return {'status': 'prepared_pending_owner_signature', 'attempt': state.name,
+    return {'status': 'prepared_automatically_authorized' if authorization is not None else 'prepared_pending_owner_signature',
+            'authorization_mode': DELEGATED if authorization is not None else 'owner_signature',
+            'requires_owner_signature': authorization is None, 'attempt': state.name,
             'files': len(rows), 'manifest_commit': enrolled['manifest_commit'],
             'plan_sha256': sha(canonical(plan)), 'runtime_source_writes': 0}
 
 
-def load_prepared(state, enrolled, public):
+def load_prepared(state, enrolled, public, authorization=None):
     raw = private_read(state, 'plan.json')
     plan = parse(raw)
     manifest = private_read(state, 'manifest.json')
@@ -249,30 +269,54 @@ def load_prepared(state, enrolled, public):
     if enrolled['release'] in TRANSACTION_SCOPE_PRECHECK_RELEASES:
         validate_transaction_scope(rows, release=enrolled['release'])
     require(state.name.startswith(enrolled['release']+'-'), 'attempt_release_mismatch')
-    require(raw == canonical(identity(enrolled, state, manifest, public, rows)), 'plan_identity_mismatch')
+    require(raw == canonical(identity(enrolled, state, manifest, public, rows, authorization)), 'plan_identity_mismatch')
     return plan, rows
 
 
 def apply_or_restore(home, state, enrolled, action):
     with shared_locks(home):
         check_caches(home)
-        public = key_bytes(home)
-        plan, rows = load_prepared(state, enrolled, public)
-        verify_approval(plan, private_read(state, f'approval.{action}.json'),
-                        private_read(state, f'approval.{action}.sig', 256), public, state, action)
+        plan_hint = parse(private_read(state, 'plan.json'))
+        require(isinstance(plan_hint, dict), 'invalid_prepared_plan')
+        if 'authorization' in plan_hint:
+            # Never silently convert a legacy signed attempt, or downgrade a
+            # revoked delegated attempt to another authorization mechanism.
+            authorization = verify_delegation(home, plan_hint, action)
+            plan, rows = load_prepared(state, enrolled, None, authorization)
+            if action == 'apply':
+                raw = private_read(state, 'approval.apply.json')
+                window = parse(raw)
+                require(isinstance(window, dict), 'invalid_delegated_approval')
+                now = int(time.time())
+                begin, end = window.get('not_before'), window.get('expires_at')
+                require(type(begin) is int and type(end) is int and 1 <= begin <= now < end
+                        and 60 <= end-begin <= MAX_WINDOW, 'approval_outside_window')
+                require(raw == canonical(approval_for(plan, action, end-begin, begin)),
+                        'approval_identity_mismatch')
+            else:
+                raw = canonical(approval_for(plan, action, 1800))
+            put(state/f'delegated-{action}-{secrets.token_hex(12)}.json', raw)
+        else:
+            public = key_bytes(home)
+            plan, rows = load_prepared(state, enrolled, public)
+            verify_approval(plan, private_read(state, f'approval.{action}.json'),
+                            private_read(state, f'approval.{action}.sig', 256), public, state, action)
         if action == 'rollback':
             result = rollback(home, state, rows, release=enrolled['release'])
         else:
             check_seo_dependency(home, enrolled['release'])
             candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]
             result = install(home, state, rows, candidates, release=enrolled['release'])
-    return result | {'attempt': state.name, 'activation_verified': False, 'production_http_verified': False}
+    return result | {'attempt': state.name, 'authorization_mode': DELEGATED if 'authorization' in plan else 'owner_signature',
+                     'activation_verified': False, 'production_http_verified': False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--release', choices=PROFILE_NAMES, default=RELEASE)
     commands = parser.add_subparsers(dest='action', required=True)
+    for action in ('automation-enable', 'automation-disable', 'automation-status'):
+        commands.add_parser(action)
     stage = commands.add_parser('prepare')
     stage.add_argument('capsule', type=Path)
     stage.add_argument('--window-seconds', type=int, default=1800)
@@ -284,13 +328,25 @@ def main():
     args = parser.parse_args()
     require(os.geteuid() != 0 and pwd.getpwuid(os.geteuid()).pw_name == 'servernetcloud'
             and Path.home() == HOME and HOME.resolve() == HOME, 'unexpected_account')
+    if args.action.startswith('automation-'):
+        with shared_locks(HOME):
+            policy = (read_policy(HOME) if args.action == 'automation-status' else
+                      configure_delegation(HOME, args.action == 'automation-enable'))
+        print(json.dumps({'status': 'automation_policy', 'enabled': policy is not None and policy['enabled'],
+                          'policy_id': policy['policy_id'] if policy else None,
+                          'authorization_mode': DELEGATED if policy is not None and policy['enabled'] else 'owner_signature',
+                          'requires_owner_signature': not (policy is not None and policy['enabled']),
+                          'scope': 'trusted_installed_profiles', 'actions': ['apply', 'rollback']}, sort_keys=True))
+        return
     enrolled = profile(args.release)
     if args.action == 'prepare':
         result = prepare(HOME, args.capsule, enrolled, args.window_seconds)
     else:
         state = state_for(HOME, args.attempt, args.release)
         if args.action == 'draft-rollback-approval':
-            plan, _ = load_prepared(state, enrolled, key_bytes(HOME))
+            hint = parse(private_read(state, 'plan.json'))
+            authorization = verify_delegation(HOME, hint, 'rollback') if 'authorization' in hint else None
+            plan, _ = load_prepared(state, enrolled, None if authorization is not None else key_bytes(HOME), authorization)
             print(canonical(approval_for(plan, 'rollback', args.window_seconds)).decode(), end='')
             return
         result = apply_or_restore(HOME, state, enrolled, args.action)
