@@ -214,7 +214,7 @@
       <a href="/admin/users" class="@yield('nav_users')"><svg class="icon"><use href="#i-user"/></svg>کاربران پنل</a>
       <a href="/admin/mcp"><svg class="icon"><use href="#i-lock"/></svg>{{ __('mcp_admin.title') }}</a>
       @if(\App\Services\Mcp\AdminAccess::owner(auth()->user()))
-      <a href="https://araz.servernet.cloud/" target="_blank" rel="noopener noreferrer" title="مدیریت مدل‌ها، مهارت‌ها و حافظهٔ آراز"><svg class="icon"><use href="#i-zap"/></svg>داشبورد آراز</a>
+      <a href="https://araz.servernet.cloud/" target="_blank" rel="noopener noreferrer" title="{{ __('araz_dashboard.tooltip') }}"><svg class="icon"><use href="#i-zap"/></svg>{{ __('araz_dashboard.nav') }}</a>
       @endif
       @endif
       @endunless {{-- پایانِ بخش‌های غیرپشتیبانی (از «هاست» تا این‌جا) --}}

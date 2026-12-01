@@ -14,6 +14,9 @@ import subprocess
 import sys
 import urllib.request
 
+# Importing the writable installed catalog must not mutate its exact file set.
+sys.dont_write_bytecode = True
+
 HOME = Path('/home/servernetcloud')
 HERE = Path(__file__).resolve().parent
 ROOT = HOME/'deploy-backups/web-release-executor'
@@ -39,7 +42,7 @@ def main():
     before = json.loads((HERE/'operator-before.json').read_text())
     after = json.loads((HERE/'operator-after.json').read_text())
     require(set(after) - set(before) == {'araz_admin_scope.py', 'araz-admin-entry-profile.json'}
-            and len(before) == 43 and len(after) == 45, 'unexpected_enrollment_scope')
+            and len(before) == 45 and len(after) == 47, 'unexpected_enrollment_scope')
     changed = {name for name in before if before[name] != after[name]}
     require(changed == {'bundle.py', 'transaction.py', 'release_operator.py'}, 'unexpected_operator_changes')
     for folder in (HOME, HOME/'deploy-backups', ROOT, ROOT/'operator'):
@@ -74,7 +77,7 @@ def main():
         require(all(before[name] == after[name] for name in before if name.endswith('.json')
                     or name == 'delegated_authorization.py'), 'existing_authorization_changed')
         subprocess.run([sys.executable, '-B', '-c',
-                        "from bundle import PROFILE_NAMES,profile; [profile(r) for r in PROFILE_NAMES]; assert len(PROFILE_NAMES)==28"],
+                        "from bundle import PROFILE_NAMES,profile; [profile(r) for r in PROFILE_NAMES]; assert len(PROFILE_NAMES)==29"],
                        cwd=stage, check=True, timeout=15, stdout=subprocess.DEVNULL)
         os.rename(current, backup)
         try:
@@ -89,8 +92,8 @@ def main():
             os.fsync(fd)
         finally:
             os.close(fd)
-    print(json.dumps({'status':'reviewed_fixed_profile_enrolled','commit':args.commit,'files':45,
-        'preserved_profiles':27,'profiles':28,'backup':str(backup),'owner_policy_changed':False}))
+    print(json.dumps({'status':'reviewed_fixed_profile_enrolled','commit':args.commit,'files':47,
+        'preserved_profiles':28,'profiles':29,'backup':str(backup),'owner_policy_changed':False}))
 
 
 if __name__ == '__main__':

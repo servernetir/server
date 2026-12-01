@@ -11,6 +11,9 @@ on:
       - 'website/config/seo.php'
       - 'website/public/robots.txt'
       - 'website/resources/content/tools-seo.php'
+      - 'website/resources/views/partials/tools/ip.blade.php'
+      - 'website/tests/localization-tool-guides-test.mjs'
+      - 'website/tests/Feature/ToolGuideLocaleRenderTest.php'
       - 'website/resources/views/pages/tool.blade.php'
       - 'website/resources/views/pages/domain-search.blade.php'
       - 'website/tests/Feature/SearchOpportunityNovemberTest.php'
@@ -25,6 +28,9 @@ on:
       - 'website/config/seo.php'
       - 'website/public/robots.txt'
       - 'website/resources/content/tools-seo.php'
+      - 'website/resources/views/partials/tools/ip.blade.php'
+      - 'website/tests/localization-tool-guides-test.mjs'
+      - 'website/tests/Feature/ToolGuideLocaleRenderTest.php'
       - 'website/resources/views/pages/tool.blade.php'
       - 'website/resources/views/pages/domain-search.blade.php'
       - 'website/tests/Feature/SearchOpportunityNovemberTest.php'
@@ -56,6 +62,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate direct seven-language tool guides and examples
+        working-directory: website
+        run: node tests/localization-tool-guides-test.mjs
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4'
@@ -84,6 +96,15 @@ jobs:
           php -l resources/content/tools-seo.php
           php -l tests/Feature/SearchOpportunityNovemberTest.php
           vendor/bin/phpunit tests/Feature/SearchOpportunityNovemberTest.php tests/Feature/DomainIdeasTest.php tests/Feature/ConsoleHostTest.php tests/Feature/RobotsPolicyTest.php --display-warnings --fail-on-warning --colors=never
+      - name: Render seven-language guides without external requests
+        working-directory: website
+        env:
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: |
+          set -euo pipefail
+          php -l tests/Feature/ToolGuideLocaleRenderTest.php
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
+            tests/Feature/ToolGuideLocaleRenderTest.php --display-warnings --fail-on-warning --colors=never
       - name: Record boundary
         if: always()
         run: |

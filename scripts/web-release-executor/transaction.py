@@ -26,6 +26,7 @@ from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
+from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
 from dedicated_gpu_compact_scope import GPU_COMPACT_RELEASE, expected_rows as gpu_compact_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
@@ -196,6 +197,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_araz_admin_transaction_scope')
     if release in DICTIONARY_RELEASES and rows != dictionary_rows(release):
         raise ReleaseError('invalid_dictionary_completion_transaction_scope')
+    if release == PUBLIC_FOLLOWUP_RELEASE and rows != public_followup_rows():
+        raise ReleaseError('invalid_public_followup_transaction_scope')
     if release == SEO_MAIL_RELEASE and rows != seo_mail_rows():
         raise ReleaseError('invalid_seo_mail_transaction_scope')
     seo_exact = release == SEO_DISCOVERY_RELEASE
