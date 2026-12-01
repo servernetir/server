@@ -24,7 +24,7 @@ return [
     'summary_service' => 'Xidmət fəaliyyəti qeydə alındı',
     'summary_other' => 'Hesab fəaliyyəti qeydə alındı',
     'detail' => 'Təfərrüatları dəstəkdən əldə edə bilərsiniz',
-    'reseller_heading' => 'RESELLER',
+    'reseller_heading' => 'TƏKRAR SATICI',
     'reseller_domains' => 'Domen reselleri',
     'customer_view' => 'Müştəri görünüşü —',
     'return_admin' => 'İdarəetməyə qayıdın',
