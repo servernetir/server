@@ -14,7 +14,7 @@ try {
     $rows = [['source'=>'website/app/Http/Middleware/ConsoleHost.php',
         'destination'=>'servernet_app/app/Http/Middleware/ConsoleHost.php', 'operation'=>'replace',
         'before'=>'5b8033fadeaf4c43ab7d819c508620faa8b5fd90db017a12c52825dccb938091',
-        'after'=>'eb5addc58db0f92a2a73565e1a121a557993e477bc7436ccf365a6362a6c934e']];
+        'after'=>'6b976d25d37c83e2aafd13776585ab8ea875a47395cfc4f003617af283760cb8']];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
     $file = '/home/servernetcloud/'.$rows[0]['destination'];
     if (is_link($file) || hash_file('sha256', $file) !== $rows[0][$phase]) throw new RuntimeException('source_drift');
@@ -28,7 +28,7 @@ try {
     $public = 0;
     $paths = [];
     foreach (['', '/en', '/tr'] as $prefix) {
-        foreach (['webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting'] as $path) $paths[] = $prefix.'/'.$path;
+        foreach (['webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting', 'identity-api/docs', 'identity-api/terms'] as $path) $paths[] = $prefix.'/'.$path;
     }
     foreach (['sitemap.xml','sitemap-index.xml','hardware-sitemap.xml','llms.txt',
         'sitemaps/products.xml','sitemaps/blog.xml','sitemaps/docs.xml','sitemaps/tools.xml',
@@ -45,7 +45,7 @@ try {
     $private = 0;
     foreach (['/robots.txt', '/webmail', '/mail', '/autoconfig/mail/config-v1.1.xml',
         '/autodiscover/autodiscover.xml', '/cpanel', '/v1/models', '/api/status', '/system/health',
-        '/en/login', '/tr/admin', '/webdesign-admin', '/status-private', '/developers-api', '/en/sitemap.xml'] as $path) {
+        '/en/login', '/tr/admin', '/identity-api', '/identity-api/docs/private', '/identity-api/terms-admin', '/webdesign-admin', '/status-private', '/developers-api', '/en/sitemap.xml'] as $path) {
         $response = $middleware->handle(Illuminate\Http\Request::create('https://mail.servernet.cloud'.$path), fn () => response('', 204));
         if ($response->getStatusCode() !== 204) throw new RuntimeException('private_contract_failed');
         $private++;
