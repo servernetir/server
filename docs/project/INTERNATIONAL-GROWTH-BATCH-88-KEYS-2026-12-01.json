@@ -1,5 +1,5 @@
 {
-  "reference_develop": "5252faddf57c012c090135737eb3ca1c5f4851f4",
+  "reference_develop": "291ef409f4be28d825e3b984a3139a0a983628ed",
   "package": "88: coordinated PR #508 country-seo",
   "note": "Exact flattened key paths on the merged candidate, counted from direct dictionary files without Laravel fallback. Shared lists stored once; this is not CMS, catalog, or render acceptance.",
   "reference_groups": 70,
