@@ -19,6 +19,10 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
                     JALALI_CONVERTER_RELEASE, validate_jalali_converter_profile)
 
 
+from seo_mail_scope import SEO_MAIL_RELEASE
+from bundle import validate_seo_mail_profile
+
+
 def git(repo, *args):
     return subprocess.run(['git', '--no-replace-objects', '-C', str(repo), *args],
                           check=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -52,6 +56,8 @@ def put(path, value):
 
 def assemble(repo, output, enrolled):
     release = enrolled['release']
+    if release == SEO_MAIL_RELEASE:
+        validate_seo_mail_profile(enrolled)
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
     elif release in LOCALIZATION_PATHS:

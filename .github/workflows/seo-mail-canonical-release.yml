@@ -1,0 +1,37 @@
+name: Public mail canonical routing
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/releases/seo-mail-canonical-20261202/**'
+      - 'scripts/web-release-executor/seo*mail*'
+      - 'website/app/Http/Middleware/ConsoleHost.php'
+      - '.github/workflows/seo-mail-canonical-release.yml'
+permissions:
+  contents: read
+jobs:
+  routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies without scripts or credentials
+        working-directory: website
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-progress --no-scripts --no-plugins
+      - name: Verify primary, mail, console and session boundaries
+        working-directory: website
+        run: |
+          : > .env
+          php artisan test --display-warnings tests/Feature/ConsoleHostTest.php tests/Feature/SessionCookieDomainTest.php tests/Feature/SearchOpportunityNovemberTest.php
+          php -l ../scripts/releases/seo-mail-canonical-20261202/activate.php

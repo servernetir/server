@@ -40,6 +40,9 @@ from jalali_converter_scope import (
     expected_profile as jalali_converter_profile, expected_rows as jalali_converter_rows,
 )
 
+from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
+                            expected_rows as seo_mail_rows)
+
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
@@ -50,6 +53,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    SEO_MAIL_RELEASE: 'seo-mail-canonical-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
     INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
@@ -170,7 +174,7 @@ BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servern
 REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, JALALI_CONVERTER_RELEASE))
+                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -209,6 +213,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == SEO_MAIL_RELEASE:
+        validate_seo_mail_profile(enrolled)
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
     elif release in LOCALIZATION_PATHS:
@@ -354,6 +360,10 @@ def validate_gpu_followup_profile(enrolled):
             'unexpected_gpu_followup_profile')
 
 
+def validate_seo_mail_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == seo_mail_profile(), 'unexpected_seo_mail_profile')
+
+
 def validate_gpu_preview_followup_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == gpu_preview_followup_profile(),
             'unexpected_gpu_preview_followup_profile')
@@ -367,6 +377,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == SEO_MAIL_RELEASE:
+        validate_seo_mail_profile(enrolled)
+        require(rows == seo_mail_rows(), 'unexpected_seo_mail_scope')
+        return
     if release == SEO_DISCOVERY_RELEASE:
         validate_seo_discovery_profile(enrolled)
         require(rows == seo_discovery_rows(), 'unexpected_seo_discovery_scope')
@@ -440,6 +454,9 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == SEO_MAIL_RELEASE:
+        validate_seo_mail_profile(enrolled)
+        require(overlays_raw == canonical({}), 'seo_mail_overlays_not_allowed')
     if enrolled['release'] == SEO_DISCOVERY_RELEASE:
         validate_seo_discovery_profile(enrolled)
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
