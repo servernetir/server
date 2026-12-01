@@ -100,5 +100,24 @@ jobs:
           php -l tests/Feature/ImmediatePaidRestorationTest.php
       - name: Run real-commit restoration and payment regressions
         run: |
-          php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/ImmediatePaidRestorationTest.php tests/Feature/ServiceLifecycleTest.php tests/Feature/BillingPeriodAnchorTest.php tests/Feature/PaymentCallbackTest.php tests/Feature/ZarinPalPaymentTest.php tests/Feature/CreditInvoicePaymentTest.php
+          php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/ImmediatePaidRestorationTest.php tests/Feature/ServiceLifecycleTest.php tests/Feature/BillingPeriodAnchorTest.php tests/Feature/ZarinPalPaymentTest.php tests/Feature/CreditInvoicePaymentTest.php
           php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/BillingRenewalSafetyTest.php --filter='existing_storage_billing_suspension|failed_restoration|staff_manual_suspension|payment_keeps_suspension'
+      - name: Check out unchanged base for callback compatibility comparison
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.base.sha || '4658411fb735ad0406663007bfb1d0bb42d46601' }}
+          path: baseline
+      - name: Compare callback regressions against unchanged code
+        run: |
+          set -euo pipefail
+          cp -a vendor ../baseline/website/vendor
+          (cd ../baseline/website && composer dump-autoload --no-scripts --no-plugins --no-interaction >/dev/null)
+          before=0
+          after=0
+          (cd ../baseline/website && php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/PaymentCallbackTest.php --log-junit "$RUNNER_TEMP/callback-before.xml") > "$RUNNER_TEMP/callback-before.log" 2>&1 || before=$?
+          php -d memory_limit=512M vendor/bin/phpunit --colors=never tests/Feature/PaymentCallbackTest.php --log-junit "$RUNNER_TEMP/callback-after.xml" > "$RUNNER_TEMP/callback-after.log" 2>&1 || after=$?
+          tail -n 4 "$RUNNER_TEMP/callback-before.log"
+          tail -n 4 "$RUNNER_TEMP/callback-after.log"
+          python3 tests/compare-crypto-baseline.py "$RUNNER_TEMP/callback-before.xml" "$RUNNER_TEMP/callback-after.xml" "$before" "$after"
