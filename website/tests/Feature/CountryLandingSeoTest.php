@@ -38,9 +38,9 @@ class CountryLandingSeoTest extends TestCase
     public function test_all_locales_have_complete_profiles_and_no_fabricated_network_numbers(): void
     {
         $keys = null;
-        foreach (['fa', 'en', 'tr'] as $locale) {
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
             app()->setLocale($locale);
-            $copy = Lang::get('country-seo');
+            $copy = Lang::get('country-seo', [], $locale, false);
             $this->assertIsArray($copy);
             $this->assertCount(42, $copy['profiles']);
             $keys ??= array_keys($copy);
@@ -53,6 +53,40 @@ class CountryLandingSeoTest extends TestCase
                 $this->assertSame($seo['faq'][0]['a'], $seo['faq_ld']['mainEntity'][0]['acceptedAnswer']['text']);
                 $this->assertCount(5, $seo['checks']);
             }
+        }
+    }
+
+    public function test_shared_country_guidance_uses_native_dictionary_for_each_locale(): void
+    {
+        $english = Lang::get('country-seo', [], 'en', false);
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $copy = Lang::get('country-seo', [], $locale, false);
+            $service = app(CountryLandingSeo::class);
+            $seo = $service->content('DE', locationLabel: 'Fixture City');
+            $this->assertSame(str_replace(':place', 'Fixture City', $copy['title']), $seo['title'], $locale);
+            $this->assertSame($copy['profiles']['DE'], $seo['profile'], $locale);
+            $this->assertSame($copy['network_title'], $seo['network_title'], $locale);
+            $this->assertSame($copy['network'], $seo['network'], $locale);
+            $this->assertSame($copy['checks'], $seo['checks'], $locale);
+            if ($locale !== 'en') {
+                $this->assertNotSame($english['network_title'], $seo['network_title'], $locale);
+            }
+
+            // Exercise the real shared section, without registering extra
+            // routes, enabling sales, or asserting full country-label parity.
+            $html = view('partials.country-selection-guide', ['countrySeo' => $seo, 'hasHourlyPlans' => false])->render();
+            $this->assertStringContainsString('id="country-selection"', $html, $locale);
+            foreach ([$seo['check_title'], $seo['profile'], $seo['network_title'], $seo['network'], ...$seo['checks']] as $text) {
+                $this->assertStringContainsString(e($text), $html, $locale);
+            }
+            $this->assertStringNotContainsString('country-seo.', $html, $locale);
+            $this->assertStringNotContainsString(':country', $html, $locale);
+
+            $restricted = $service->content('IR', catalogRestricted: true);
+            $this->assertSame($copy['restricted']['title'], $restricted['title'], $locale);
+            $this->assertSame($copy['restricted']['intro'], $restricted['intro'], $locale);
+            $this->assertSame($copy['restricted']['faq'], $restricted['faq'], $locale);
         }
     }
 

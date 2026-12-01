@@ -38,6 +38,19 @@ expectSame(true, count($clientUi) > 0, 'Support, services, client dashboard, pro
 // rendered by lc() are three distinct checks. None enables a route or claims
 // native coverage of the separate, long-form SEO guides.
 $website = dirname(__DIR__);
+// Check the document-direction contract without changing route publication.
+// The regular site, customer panel and sign-in shell use the same site layout.
+require_once $website.'/app/Support/InternationalMarket.php';
+require_once $website.'/app/helpers.php';
+foreach (['fa' => 'rtl', 'en' => 'ltr', 'tr' => 'ltr', 'ru' => 'ltr', 'az' => 'ltr', 'fr' => 'ltr', 'ar' => 'rtl'] as $locale => $direction) {
+    expectSame($direction, locale_direction($locale), "$locale document direction");
+}
+$siteLayout = file_get_contents($website.'/resources/views/layouts/site.blade.php');
+expectSame(true, str_contains($siteLayout, 'dir="{{ $documentDirection }}"'), 'Shared layout supplies the document direction');
+foreach (['panel/layout', 'auth/shell'] as $view) {
+    expectSame(true, str_contains(file_get_contents($website.'/resources/views/'.$view.'.blade.php'), "@extends('layouts.site')"),
+        "$view inherits shared site direction and layout");
+}
 $toolUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(wt|imc)_/', $key) === 1 || $key === 'bl_home', ARRAY_FILTER_USE_KEY);
 expectSame(true, count($toolUi) > 0, 'Web tool reference subset must not be empty');
 $networkUi = array_filter($referenceUi, static fn (string $key): bool => preg_match('/^(lk|tl)_/', $key) === 1, ARRAY_FILTER_USE_KEY);
@@ -124,6 +137,14 @@ foreach ($report as $locale => $groups) {
         expectSame(true, $result['complete'], "$locale/$group must have real entries for all reference keys");
     }
     $hosting = loadDictionary($root.'/'.$locale.'/hosting-seo.php');
+    $countryReference = loadDictionary($root.'/en/country-seo.php');
+    $countryCopy = loadDictionary($root.'/'.$locale.'/country-seo.php');
+    foreach ($countryReference as $key => $englishValue) {
+        expectSame(true, $countryCopy[$key] !== $englishValue, "$locale/country-seo.$key must not use English copy");
+    }
+    foreach (['Mbps', 'GB/TB'] as $unit) {
+        expectSame(true, str_contains($countryCopy['checks.2'], $unit), "$locale/country-seo must preserve $unit");
+    }
     expectSame('linux', $hosting['windows.other_slug'], "$locale/hosting-seo routing slug must not be translated");
     expectSame('windows', $hosting['linux.other_slug'], "$locale/hosting-seo routing slug must not be translated");
     expectSame('€', loadDictionary($root.'/'.$locale.'/domain-discovery.php')['currency_unit'], "$locale/domain-discovery currency must not change");
