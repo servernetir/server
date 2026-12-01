@@ -39,7 +39,7 @@ $row = fn (array $lbl, string $fa, string $en, string $tr) => [
     'label' => $lbl, 'fa' => $fa, 'en' => $en, 'tr' => $tr,
 ];
 
-return [
+$catalog = [
 
     'brands' => $brands,
 
@@ -416,3 +416,20 @@ return [
 
     ],
 ];
+
+// Localized fallback copy. Base data, product identity and prices are preserved.
+$localizations = require __DIR__.'/servers-localization.php';
+foreach ($catalog['models'] as $slug => &$model) {
+    foreach ($localizations['models'][$slug] ?? [] as $locale => $copy) {
+        $model[$locale] = $copy;
+    }
+    foreach ($model['specs'] as &$spec) {
+        $spec['label'] += $localizations['labels'][$spec['label']['en']] ?? [];
+        if (isset($localizations['models'][$slug])) {
+            $spec += $localizations['values'][$spec['en']] ?? [];
+        }
+    }
+    unset($spec);
+}
+unset($model);
+return $catalog;
