@@ -6,9 +6,17 @@ const { chromium } = require('playwright');
 
 const fixtures = process.env.DATACENTER_BROWSER_FIXTURES;
 const publicRoot = path.resolve(__dirname, '../../public');
+const legacyCpuModels = new Set([
+    'xeon-e5-2640-v1', 'xeon-gold-5215m', 'xeon-e5-2670-v3', 'xeon-e5-2698-v4',
+    'xeon-platinum-8444h', 'xeon-gold-5415', 'cpu-cpu-1650-v3', 'cpu-intel-xeon-bronze-3206r-processor',
+]);
+const legacyCpuCatalog = require('../../database/catalog/hardware-products-20261014.json')
+    .filter(record => !record.existing_id && record.kind === 'part' && record.data?.category === 'cpu' && legacyCpuModels.has(record.slug));
+assert.equal(legacyCpuCatalog.length, legacyCpuModels.size);
 const catalog = [
     ...require('../../database/catalog/hardware-growth-20261123.json').map(record => ({ record, source: 'growth' })),
     ...require('../../database/catalog/datacenter-equipment-20261124.json').map(record => ({ record, source: 'datacenter' })),
+    ...legacyCpuCatalog.map(record => ({ record, source: 'legacy-cpu' })),
 ];
 
 function fixturePages(locale) {
@@ -52,6 +60,15 @@ function fixturePages(locale) {
         query: '?parts=apc-ar3100,apc-ar3157',
         file: path.join(fixtures, 'compare-rack-' + locale + '.html'),
         label: 'compare/' + locale,
+        content: '.sp-main',
+        heading: '.sp-hero h1',
+        visible: ['.sp-cmp-scroll', '.sp-cmp-table'],
+    });
+    pages.push({
+        pathname: prefix + '/parts/compare',
+        query: '?parts=xeon-platinum-8444h,xeon-gold-5415',
+        file: path.join(fixtures, 'legacy-cpu-compare-' + locale + '.html'),
+        label: 'legacy-cpu-compare/' + locale,
         content: '.sp-main',
         heading: '.sp-hero h1',
         visible: ['.sp-cmp-scroll', '.sp-cmp-table'],
