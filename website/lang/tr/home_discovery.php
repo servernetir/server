@@ -4,6 +4,8 @@ return [
     'meta_title' => 'ServerNet | VPS, GPU Kiralama, Hosting ve Yapay Zekâ',
     'meta_description' => 'ServerNet ile saatlik ve aylık VPS, bulut GPU, web hosting, özel n8n, yapay zekâ stüdyosu ve işlemsel e-posta seçeneklerini güncel fiyatlarla karşılaştırın. 7/24 destek.',
     'meta_description_without_studio' => 'ServerNet ile saatlik ve aylık VPS, bulut GPU, web hosting, özel n8n, yapay zekâ API ve işlemsel e-posta seçeneklerini güncel fiyatlarla karşılaştırın. 7/24 destek.',
+    'restricted_vps_description' => 'Mevcut uluslararası konumlarda aylık veya saatlik sanal sunucular.',
+    'restricted_metal_description' => 'Mevcut uluslararası konumlarda fiziksel sunucular.',
     'eyebrow' => 'Altyapıdan yaratıcılığa',
     'heading' => 'ServerNet: hostingden yapay zekâ ile üretime',
     'intro' => 'Her projenin altyapı ihtiyacı farklıdır. ServerNet, mevcut paketlerde seçilebilir sunucu konumları, kaynaklar ve ödeme dönemlerini yaratıcılık ve otomasyon araçlarıyla bir araya getirir. İşinize uygun yolu seçin; güncel özellikler, koşullar ve fiyatlar her hizmetin sayfasında yer alır.',

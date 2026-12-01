@@ -4,6 +4,8 @@ return [
     'meta_title' => 'ServerNet | Bulud VPS, GPU icarəsi, hostinq və süni intellekt',
     'meta_description' => 'ServerNet-də saatlıq və aylıq VPS, bulud GPU, veb hostinq, xüsusi n8n, AI Studio və tranzaksiya e-poçtunu cari qiymətlər və 24/7 dəstək ilə müqayisə edin.',
     'meta_description_without_studio' => 'ServerNet-də saatlıq və aylıq VPS, bulud GPU, veb hostinq, xüsusi n8n, süni intellekt model API-ləri və tranzaksiya e-poçtunu cari qiymətlər və 24/7 dəstək ilə müqayisə edin.',
+    'restricted_vps_description' => 'Mövcud beynəlxalq məkanlarda saatlıq və ya aylıq ödənişli virtual serverlər.',
+    'restricted_metal_description' => 'Mövcud beynəlxalq məkanlarda fiziki serverlər.',
     'eyebrow' => 'İnfrastruktur yaradıcılıqla birləşir',
     'heading' => 'ServerNet: hostinqdən süni intellektlə yaradıcılığa',
     'intro' => 'Müxtəlif layihələrə müxtəlif infrastruktur lazımdır. ServerNet mövcud planlarda seçilə bilən server yerlərini, resursları və ödəniş dövrlərini yaradıcılıq və avtomatlaşdırma alətləri ilə birləşdirir. İşinizə uyğun yolu seçin; hər xidmət səhifəsində cari xüsusiyyətlər, şərtlər və qiymətlər göstərilir.',

@@ -4,6 +4,8 @@ return [
     'meta_title' => 'ServerNet | Cloud VPS, GPU Rental, Hosting & AI',
     'meta_description' => 'Compare hourly and monthly VPS, cloud GPUs, web hosting, dedicated n8n, AI Studio and transactional email at ServerNet, with current pricing and 24/7 support.',
     'meta_description_without_studio' => 'Compare hourly and monthly VPS, cloud GPUs, web hosting, dedicated n8n, AI model APIs and transactional email at ServerNet, with current pricing and 24/7 support.',
+    'restricted_vps_description' => 'Virtual servers in available international locations with monthly or hourly billing.',
+    'restricted_metal_description' => 'Bare-metal servers in available international locations.',
     'eyebrow' => 'Infrastructure meets creativity',
     'heading' => 'ServerNet: from hosting to creating with AI',
     'intro' => 'Different projects need different infrastructure. ServerNet brings together selectable server locations, resources and billing periods on available plans, alongside creative and automation tools. Choose the right path for your work; each service page explains current specifications, terms and prices.',
