@@ -33,7 +33,7 @@ class ArazAdminEnrollmentTest(unittest.TestCase):
         self.assertEqual(rows, expected_rows())
         self.assertEqual(overlays, expected_overlays())
         self.assertFalse(json.loads(self.manifest)['deployment_authorized'])
-        self.assertEqual(len(validate_transaction_scope(rows, release=RELEASE)), 4)
+        self.assertEqual(len(validate_transaction_scope(rows, release=RELEASE)), 8)
 
     def test_destination_operations_and_hashes_cannot_be_changed(self):
         row, *rest = expected_rows()
