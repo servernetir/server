@@ -23,6 +23,10 @@ const legacyServerModels = new Set(['hpe-proliant-ml110-gen10', 'hpe-proliant-dl
 const legacyServers = require('../../database/catalog/hardware-products-20261014.json')
     .filter(record => !record.existing_id && record.kind === 'server' && legacyServerModels.has(record.slug));
 assert.equal(legacyServers.length, legacyServerModels.size);
+const fallbackServers = [
+    'hpe-proliant-dl180-gen9', 'hpe-proliant-dl380p-gen8',
+    'hpe-proliant-dl360p-gen8', 'hpe-proliant-ml350-gen9',
+];
 const catalog = [
     ...require('../../database/catalog/hardware-growth-20261123.json').map(record => ({ record, source: 'growth' })),
     ...require('../../database/catalog/datacenter-equipment-20261124.json').map(record => ({ record, source: 'datacenter' })),
@@ -84,6 +88,19 @@ function fixturePages(locale) {
         heading: '.sp-hero h1',
         visible: ['.sp-cmp-scroll', '.sp-cmp-table'],
     });
+    for (const slug of fallbackServers) {
+        pages.push({
+            pathname: prefix + '/servers/' + slug,
+            file: path.join(fixtures, 'fallback-server-' + slug + '-' + locale + '.html'),
+            label: 'fallback-server/' + slug + '/' + locale,
+            content: '.sd-wrap',
+            heading: 'h1.sd-name',
+            title: slug === 'hpe-proliant-dl180-gen9' ? 'HPE ProLiant DL180 Gen9'
+                : slug === 'hpe-proliant-dl380p-gen8' ? 'HPE ProLiant DL380p Gen8'
+                    : slug === 'hpe-proliant-dl360p-gen8' ? 'HPE ProLiant DL360p Gen8' : 'HPE ProLiant ML350 Gen9',
+            visible: ['.sd-specs', '.sd-analysis', '.sd-ctas'],
+        });
+    }
     return pages;
 }
 
