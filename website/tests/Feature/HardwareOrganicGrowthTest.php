@@ -79,6 +79,42 @@ class HardwareOrganicGrowthTest extends TestCase
         }
     }
 
+    public function test_hardware_guidance_copy_and_server_guide_use_selected_locale(): void
+    {
+        $originalLocale = app()->getLocale();
+        try {
+            $copy = config('hardware_shop.copy');
+            $kinds = config('hardware_shop.kinds');
+            $guide = config('hardware_shop.guides.server');
+            foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+                app()->setLocale($locale);
+                foreach ($copy as $key => $versions) {
+                    $this->assertArrayHasKey($locale, $versions);
+                    $this->assertSame($versions[$locale], \App\Services\Shop\HardwarePresentation::text($key));
+                }
+                foreach ($kinds as $versions) {
+                    $this->assertArrayHasKey($locale, $versions);
+                    $this->assertSame($versions[$locale], lc($versions));
+                }
+                $this->assertSame($guide, \App\Services\Shop\HardwarePresentation::guide('server'));
+                // Isolated rendering of the actual shared guide, not activation
+                // or public URL acceptance for the four new languages.
+                $html = view('partials.hardware-guide', ['hardwareCategory' => 'server'])->render();
+                $this->assertStringContainsString(e($copy['decision_guide'][$locale]), $html);
+                foreach ($guide as $section) {
+                    foreach (['title', 'body'] as $field) {
+                        $this->assertStringContainsString(e($section[$field][$locale]), $html);
+                        if (in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
+                            $this->assertStringNotContainsString(e($section[$field]['en']), $html);
+                        }
+                    }
+                }
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
     public function test_competitor_gap_batch_is_quote_only_and_imports_with_real_specs(): void
     {
         $manifest = database_path('catalog/hardware-growth-20261123.json');

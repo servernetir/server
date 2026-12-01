@@ -23,6 +23,7 @@ on:
       - 'website/tests/js/datacenter-browser.test.cjs'
       - 'scripts/datacenter-equipment-20261124/**'
       - 'website/database/catalog/hardware-growth-20261123.json'
+      - 'website/database/catalog/hardware-guidance-20261014.json'
       - 'website/resources/views/pages/parts-*.blade.php'
       - 'website/resources/views/pages/part-detail.blade.php'
       - 'website/resources/views/pages/server*.blade.php'

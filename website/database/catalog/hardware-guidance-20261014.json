@@ -3,117 +3,209 @@
     "decision_guide": {
       "fa": "کاربرد، مقایسه و راهنمای انتخاب",
       "en": "Applications, trade-offs and selection guide",
-      "tr": "Kullanım, karşılaştırma ve seçim rehberi"
+      "tr": "Kullanım, karşılaştırma ve seçim rehberi",
+      "ru": "Применение, компромиссы и руководство по выбору",
+      "az": "Tətbiq sahələri, seçimdə nəzərə alınacaq məqamlar və seçim bələdçisi",
+      "fr": "Usages, compromis et guide de choix",
+      "ar": "الاستخدامات والمفاضلات ودليل الاختيار"
     },
     "configuration": {
       "fa": "کانفیگ و وضعیت کالا با استعلام",
       "en": "Configuration and condition on request",
-      "tr": "Yapılandırma ve durum için bilgi alın"
+      "tr": "Yapılandırma ve durum için bilgi alın",
+      "ru": "Конфигурация и состояние — по запросу",
+      "az": "Konfiqurasiya və vəziyyət sorğu əsasında",
+      "fr": "Configuration et état sur demande",
+      "ar": "التكوين والحالة عند الاستفسار"
     },
     "stock_check": {
       "fa": "استعلام موجودی",
       "en": "Check availability",
-      "tr": "Stok bilgisi alın"
+      "tr": "Stok bilgisi alın",
+      "ru": "Уточнить наличие",
+      "az": "Mövcudluğu yoxlayın",
+      "fr": "Vérifier la disponibilité",
+      "ar": "التحقق من التوفر"
     },
     "compat_check": {
       "fa": "نیازمند تطبیق مدل و پارت‌نامبر",
       "en": "Check the model and part number",
-      "tr": "Model ve parça numarasını doğrulayın"
+      "tr": "Model ve parça numarasını doğrulayın",
+      "ru": "Проверьте модель и номер детали",
+      "az": "Modeli və hissə nömrəsini yoxlayın",
+      "fr": "Vérifier le modèle et la référence de la pièce",
+      "ar": "التحقق من الطراز ورقم القطعة"
     },
     "photo_reference": {
       "fa": "تصویر، مرجع شناسایی این مدل یا خانواده است؛ عکس کالای قابل تحویل و شماره‌قطعه را هنگام استعلام دریافت کنید.",
       "en": "The image identifies the model or family. Request a photo and part number of the actual unit when enquiring.",
-      "tr": "Görsel model veya aile için referanstır. Teklif alırken teslim edilecek ürünün fotoğrafını ve parça numarasını isteyin."
+      "tr": "Görsel model veya aile için referanstır. Teklif alırken teslim edilecek ürünün fotoğrafını ve parça numarasını isteyin.",
+      "ru": "Изображение помогает определить модель или семейство. При запросе уточните фотографию и номер детали конкретного экземпляра.",
+      "az": "Şəkil modeli və ya məhsul ailəsini müəyyənləşdirir. Sorğu zamanı faktiki qurğunun şəklini və hissə nömrəsini istəyin.",
+      "fr": "L’image permet d’identifier le modèle ou la gamme. Lors de votre demande, sollicitez une photo et la référence de l’exemplaire réel.",
+      "ar": "توضح الصورة الطراز أو العائلة. اطلب صورة الوحدة الفعلية ورقم قطعتها عند الاستفسار."
     },
     "manufacturer_docs": {
       "fa": "مستندات و ابزار بررسی سازنده",
       "en": "Manufacturer documentation and lookup",
-      "tr": "Üretici belgeleri ve sorgulama"
+      "tr": "Üretici belgeleri ve sorgulama",
+      "ru": "Документация производителя и поиск",
+      "az": "İstehsalçı sənədləri və axtarış",
+      "fr": "Documentation et recherche du fabricant",
+      "ar": "وثائق الشركة المصنّعة والبحث عنها"
     },
     "next_steps": {
       "fa": "قطعات مرتبط و قدم بعدی",
       "en": "Related components and next steps",
-      "tr": "İlgili parçalar ve sonraki adımlar"
+      "tr": "İlgili parçalar ve sonraki adımlar",
+      "ru": "Связанные компоненты и дальнейшие шаги",
+      "az": "Əlaqəli hissələr və növbəti addımlar",
+      "fr": "Composants associés et prochaines étapes",
+      "ar": "المكونات ذات الصلة والخطوات التالية"
     },
     "pagination": {
       "fa": "صفحه‌های کاتالوگ",
       "en": "Catalog pages",
-      "tr": "Katalog sayfaları"
+      "tr": "Katalog sayfaları",
+      "ru": "Страницы каталога",
+      "az": "Kataloq səhifələri",
+      "fr": "Pages du catalogue",
+      "ar": "صفحات الكتالوج"
     },
     "previous": {
       "fa": "قبلی",
       "en": "Previous",
-      "tr": "Önceki"
+      "tr": "Önceki",
+      "ru": "Назад",
+      "az": "Əvvəlki",
+      "fr": "Précédent",
+      "ar": "السابق"
     },
     "next": {
       "fa": "بعدی",
       "en": "Next",
-      "tr": "Sonraki"
+      "tr": "Sonraki",
+      "ru": "Далее",
+      "az": "Növbəti",
+      "fr": "Suivant",
+      "ar": "التالي"
     },
     "search": {
       "fa": "جستجوی مدل یا شماره‌قطعه",
       "en": "Search a model or part number",
-      "tr": "Model veya parça numarası arayın"
+      "tr": "Model veya parça numarası arayın",
+      "ru": "Поиск модели или номера детали",
+      "az": "Model və ya hissə nömrəsini axtarın",
+      "fr": "Rechercher un modèle ou une référence",
+      "ar": "البحث عن طراز أو رقم قطعة"
     },
     "compare_servers": {
       "fa": "مقایسه سرورها",
       "en": "Compare servers",
-      "tr": "Sunucuları karşılaştırın"
+      "tr": "Sunucuları karşılaştırın",
+      "ru": "Сравнить серверы",
+      "az": "Serverləri müqayisə edin",
+      "fr": "Comparer les serveurs",
+      "ar": "مقارنة الخوادم"
     },
     "choose_server": {
       "fa": "انتخاب مدل",
       "en": "Choose a model",
-      "tr": "Model seçin"
+      "tr": "Model seçin",
+      "ru": "Выберите модель",
+      "az": "Model seçin",
+      "fr": "Choisir un modèle",
+      "ar": "اختيار طراز"
     },
     "compare_note": {
       "fa": "حداکثر چهار مدل را مقایسه کنید. ظرفیت نهایی به پردازنده، شاسی، بک‌پلین و قطعات سفارش بستگی دارد؛ مشخصات پلتفرم، مشخصات کانفیگ تحویلی نیست.",
       "en": "Compare up to four models. Final capacity depends on CPUs, chassis, backplane and ordered components. Platform limits do not describe the supplied configuration.",
-      "tr": "En fazla dört modeli karşılaştırın. Son kapasite işlemci, kasa, backplane ve sipariş edilen parçalara bağlıdır. Platform sınırları teslim edilecek yapılandırmayı göstermez."
+      "tr": "En fazla dört modeli karşılaştırın. Son kapasite işlemci, kasa, backplane ve sipariş edilen parçalara bağlıdır. Platform sınırları teslim edilecek yapılandırmayı göstermez.",
+      "ru": "Сравнивайте до четырёх моделей. Итоговая ёмкость зависит от процессоров, корпуса, объединительной платы и заказанных компонентов. Ограничения платформы не описывают поставляемую конфигурацию.",
+      "az": "Dörd modelədək müqayisə edin. Son tutum prosessorlardan, şassidən, arxa bağlantı lövhəsindən və sifariş edilən hissələrdən asılıdır. Platforma məhdudiyyətləri təhvil verilən konfiqurasiyanı təsvir etmir.",
+      "fr": "Comparez jusqu’à quatre modèles. La capacité finale dépend des processeurs, du châssis, du fond de panier et des composants commandés. Les limites de la plateforme ne décrivent pas la configuration livrée.",
+      "ar": "قارن ما يصل إلى أربعة طرازات. تعتمد السعة النهائية على المعالجات والهيكل واللوحة الخلفية والمكونات المطلوبة. ولا تعكس حدود المنصة التكوين الذي يتم تسليمه."
     },
     "catalog_intro": {
       "fa": "مدل را با نیاز واقعی انتخاب کنید: نوع شاسی، مسیر ارتقا، مدیریت از راه دور و قطعات سازگار را کنار هم ببینید. قیمت، وضعیت نو یا کارکرده و زمان تحویل برای کانفیگ دقیق استعلام می‌شود.",
       "en": "Choose a model by chassis, upgrade path, remote management and compatible components. Request pricing, condition and delivery time for your exact configuration.",
-      "tr": "Kasa, yükseltme yolu, uzaktan yönetim ve uyumlu parçalara göre seçim yapın. Fiyat, ürün durumu ve teslimat süresini tam yapılandırma için sorgulayın."
+      "tr": "Kasa, yükseltme yolu, uzaktan yönetim ve uyumlu parçalara göre seçim yapın. Fiyat, ürün durumu ve teslimat süresini tam yapılandırma için sorgulayın.",
+      "ru": "Выбирайте модель с учётом корпуса, возможностей модернизации, удалённого управления и совместимых компонентов. Уточните цену, состояние и срок поставки для вашей точной конфигурации.",
+      "az": "Modeli şassi, təkmilləşdirmə imkanları, uzaqdan idarəetmə və uyğun hissələrə görə seçin. Dəqiq konfiqurasiyanız üçün qiyməti, vəziyyəti və çatdırılma müddətini soruşun.",
+      "fr": "Choisissez un modèle selon le châssis, les possibilités d’évolution, la gestion à distance et les composants compatibles. Demandez le prix, l’état et le délai de livraison pour votre configuration exacte.",
+      "ar": "اختر الطراز وفق الهيكل وإمكانات الترقية والإدارة عن بُعد والمكونات المتوافقة. استعلم عن السعر والحالة ومدة التسليم للتكوين الذي تريده تحديداً."
     },
     "model": {
       "fa": "مدل / شناسه",
       "en": "Model / identifier",
-      "tr": "Model / tanımlayıcı"
+      "tr": "Model / tanımlayıcı",
+      "ru": "Модель / идентификатор",
+      "az": "Model / identifikator",
+      "fr": "Modèle / identifiant",
+      "ar": "الطراز / المعرّف"
     },
     "page": {
       "fa": "صفحه",
       "en": "Page",
-      "tr": "Sayfa"
+      "tr": "Sayfa",
+      "ru": "Страница",
+      "az": "Səhifə",
+      "fr": "Page du catalogue",
+      "ar": "الصفحة"
     },
     "schematic": {
       "fa": "نمای شماتیک برای شناسایی ردهٔ قطعه؛ عکس کالای انبار نیست.",
       "en": "Schematic identifying the component class; not a stock-unit photograph.",
-      "tr": "Parça sınıfını gösteren şema; stoktaki ürünün fotoğrafı değildir."
+      "tr": "Parça sınıfını gösteren şema; stoktaki ürünün fotoğrafı değildir.",
+      "ru": "Схема для определения класса компонента; это не фотография товара в наличии.",
+      "az": "Hissə sinfini müəyyənləşdirən sxem; anbardakı qurğunun şəkli deyil.",
+      "fr": "Schéma identifiant la classe du composant ; il ne s’agit pas d’une photo d’un exemplaire en stock.",
+      "ar": "رسم تخطيطي للتعرف على فئة المكوّن؛ وليس صورة لوحدة متوفرة في المخزون."
     },
     "compare_ready": {
       "fa": "مشخصات قطعی با کانفیگ",
       "en": "Confirm against the configuration",
-      "tr": "Yapılandırmayla doğrulayın"
+      "tr": "Yapılandırmayla doğrulayın",
+      "ru": "Уточните по конфигурации",
+      "az": "Konfiqurasiyaya əsasən təsdiqləyin",
+      "fr": "À confirmer selon la configuration",
+      "ar": "التحقق وفق التكوين"
     },
     "overview": {
       "fa": "شناخت محصول و تصمیم خرید",
       "en": "Product identity and purchase decision",
-      "tr": "Ürün bilgisi ve satın alma kararı"
+      "tr": "Ürün bilgisi ve satın alma kararı",
+      "ru": "Идентификация товара и решение о покупке",
+      "az": "Məhsulun tanınması və alış qərarı",
+      "fr": "Identification du produit et décision d’achat",
+      "ar": "التعرف على المنتج واتخاذ قرار الشراء"
     },
     "server_count": {
       "fa": "مدل سرور",
       "en": "server models",
-      "tr": "sunucu modeli"
+      "tr": "sunucu modeli",
+      "ru": "моделей серверов",
+      "az": "server modeli",
+      "fr": "modèles de serveurs",
+      "ar": "طرازات خوادم"
     },
     "reference_image": {
       "fa": "تصویر مرجع خانواده، عکس مدل تحویلی نیست",
       "en": "Family reference image, not the supplied model",
-      "tr": "Aile referans görseli; teslim edilen model değildir"
+      "tr": "Aile referans görseli; teslim edilen model değildir",
+      "ru": "Справочное изображение семейства, а не поставляемой модели",
+      "az": "Məhsul ailəsinin istinad şəkli, təhvil verilən model deyil",
+      "fr": "Image de référence de la gamme, pas du modèle livré",
+      "ar": "صورة مرجعية للعائلة، وليست للطراز الذي يتم تسليمه"
     },
     "schematic_label": {
       "fa": "نمای شماتیک",
       "en": "Schematic illustration",
-      "tr": "Şematik görsel"
+      "tr": "Şematik görsel",
+      "ru": "Схематическая иллюстрация",
+      "az": "Sxematik təsvir",
+      "fr": "Illustration schématique",
+      "ar": "رسم تخطيطي"
     }
   },
   "guides": {
@@ -314,36 +406,60 @@
         "title": {
           "fa": "سرور را برای بار کاری انتخاب کنید",
           "en": "Choose the platform for the workload",
-          "tr": "Platformu iş yüküne göre seçin"
+          "tr": "Platformu iş yüküne göre seçin",
+          "ru": "Выбирайте платформу под рабочую нагрузку",
+          "az": "Platformanı iş yükünə görə seçin",
+          "fr": "Choisir la plateforme en fonction de la charge de travail",
+          "ar": "اختر المنصة وفق عبء العمل"
         },
         "body": {
           "fa": "در مجازی‌سازی، تعداد VM، RAM موردنیاز، نرخ رشد و ذخیره‌سازی تعیین‌کننده‌اند. برای دیتابیس و حسابداری، رفتار نرم‌افزار، تأخیر دیسک و هزینهٔ لایسنس را هم حساب کنید. مدل پایهٔ یکسان با CPU و دیسک متفاوت، کارایی و قیمت یکسانی ندارد.",
           "en": "For virtualization, start with VM count, RAM, growth and storage needs. Databases and business software also depend on disk latency, application behavior and licensing. The same platform with different CPUs and drives can have very different performance and cost.",
-          "tr": "Sanallaştırmada VM sayısı, RAM, büyüme ve depolama ihtiyacıyla başlayın. Veritabanı ve iş yazılımında disk gecikmesi, uygulama davranışı ve lisans maliyeti de önemlidir. Aynı platform farklı işlemci ve disklerle farklı performans ve maliyet sunar."
+          "tr": "Sanallaştırmada VM sayısı, RAM, büyüme ve depolama ihtiyacıyla başlayın. Veritabanı ve iş yazılımında disk gecikmesi, uygulama davranışı ve lisans maliyeti de önemlidir. Aynı platform farklı işlemci ve disklerle farklı performans ve maliyet sunar.",
+          "ru": "При виртуализации начните с количества VM, объёма RAM, роста и потребностей в хранении. Для баз данных и бизнес-приложений также важны задержка дисков, поведение приложений и лицензирование. Одна и та же платформа с разными CPU и накопителями может существенно различаться по производительности и стоимости.",
+          "az": "Virtuallaşdırma üçün VM sayı, RAM, artım və saxlama ehtiyaclarından başlayın. Verilənlər bazaları və biznes proqramları həmçinin disk gecikməsindən, tətbiqin davranışından və lisenziyalaşdırmadan asılıdır. Eyni platforma fərqli CPU və disklərlə çox fərqli performans və xərc göstərə bilər.",
+          "fr": "Pour la virtualisation, partez du nombre de VM, de la RAM, de la croissance et des besoins de stockage. Les bases de données et logiciels de gestion dépendent aussi de la latence des disques, du comportement applicatif et des licences. Une même plateforme avec des CPU et disques différents peut présenter des performances et des coûts très différents.",
+          "ar": "للمحاكاة الافتراضية، ابدأ بعدد آلات VM وذاكرة RAM والنمو ومتطلبات التخزين. وتعتمد قواعد البيانات وبرامج الأعمال أيضاً على زمن وصول الأقراص وسلوك التطبيقات والتراخيص. وقد تختلف تكلفة وأداء المنصة نفسها كثيراً باختلاف وحدات CPU والأقراص."
         }
       },
       {
         "title": {
           "fa": "شاسی، ارتقا و محل نصب",
           "en": "Chassis, expansion and installation",
-          "tr": "Kasa, genişletme ve kurulum"
+          "tr": "Kasa, genişletme ve kurulum",
+          "ru": "Корпус, расширение и установка",
+          "az": "Şassi, genişləndirmə və quraşdırma",
+          "fr": "Châssis, extension et installation",
+          "ar": "الهيكل والتوسعة والتركيب"
         },
         "body": {
           "fa": "پیش از خرید SFF یا LFF، تعداد جایگاه دیسک و بک‌پلین را مشخص کنید. شاسی رک‌مونت، تاور و بلید نیازهای نصب متفاوت دارند. عمق رک، ریل، برق، تهویه و صدای دستگاه را در محل واقعی نصب بسنجید؛ سرور بلید به شاسی و تجهیزات مشترک سازگار نیاز دارد.",
           "en": "Choose SFF/LFF bays and backplane before ordering. Rack, tower and blade platforms have different installation needs. Check rack depth, rails, power, airflow and noise at the installation site. Blade servers also need a compatible enclosure and shared infrastructure.",
-          "tr": "Sipariş öncesinde SFF/LFF yuvalarını ve backplane seçimini belirleyin. Raf, tower ve blade sistemlerin kurulum ihtiyaçları farklıdır. Raf derinliği, ray, güç, hava akışı ve gürültüyü kontrol edin. Blade sunucular uyumlu kasa ve ortak altyapı gerektirir."
+          "tr": "Sipariş öncesinde SFF/LFF yuvalarını ve backplane seçimini belirleyin. Raf, tower ve blade sistemlerin kurulum ihtiyaçları farklıdır. Raf derinliği, ray, güç, hava akışı ve gürültüyü kontrol edin. Blade sunucular uyumlu kasa ve ortak altyapı gerektirir.",
+          "ru": "До заказа выберите отсеки SFF/LFF и объединительную плату. Стойковые, башенные и блейд-платформы предъявляют разные требования к установке. Проверьте глубину стойки, направляющие, электропитание, воздушный поток и шум на месте установки. Блейд-серверам также необходимы совместимый корпус и общая инфраструктура.",
+          "az": "Sifarişdən əvvəl SFF/LFF yuvalarını və arxa bağlantı lövhəsini seçin. Rack, tower və blade platformalarının quraşdırma ehtiyacları fərqlidir. Quraşdırma yerində rack dərinliyini, relsləri, enerji təchizatını, hava axınını və səs-küyü yoxlayın. Blade serverlərə uyğun şassi və ortaq infrastruktur da lazımdır.",
+          "fr": "Choisissez les baies SFF/LFF et le fond de panier avant de commander. Les plateformes en rack, en tour ou en lame ont des exigences d’installation différentes. Vérifiez la profondeur de la baie, les rails, l’alimentation, la circulation d’air et le bruit sur le site d’installation. Les serveurs lames nécessitent aussi un châssis compatible et une infrastructure partagée.",
+          "ar": "اختر فتحات SFF/LFF واللوحة الخلفية قبل الطلب. تختلف احتياجات التركيب بين منصات الرفوف والأبراج والخوادم النصلية. تحقق من عمق الحامل والقضبان والطاقة وتدفق الهواء والضجيج في موقع التركيب. كما تحتاج الخوادم النصلية إلى هيكل متوافق وبنية تحتية مشتركة."
         }
       },
       {
         "title": {
           "fa": "پیش‌فاکتور دقیق چگونه باشد؟",
           "en": "What an exact quotation should contain",
-          "tr": "Tam teklifte neler olmalı?"
+          "tr": "Tam teklifte neler olmalı?",
+          "ru": "Что должно содержать точное предложение",
+          "az": "Dəqiq qiymət təklifində nə olmalıdır",
+          "fr": "Ce que doit contenir un devis précis",
+          "ar": "ما الذي ينبغي أن يتضمنه عرض السعر الدقيق"
         },
         "body": {
           "fa": "مدل و نسل دقیق، تعداد و مدل CPU، ظرفیت و نوع RAM، دیسک‌ها و کدی، RAID، کارت شبکه، پاورها و لایسنس مدیریت را جدا بنویسید. وضعیت نو یا کارکرده، تست سلامت، قطعات همراه، شرایط گارانتی و زمان تحویل باید برای همان کانفیگ مشخص شود.",
           "en": "List the exact model, CPUs, RAM type/capacity, drives/carriers, RAID, NICs, PSUs and management licences. Specify condition, health testing, included accessories, warranty terms and delivery time for that exact configuration.",
-          "tr": "Tam model, işlemciler, RAM türü/kapasitesi, disk/taşıyıcı, RAID, NIC, PSU ve yönetim lisanslarını ayrı yazın. Durum, sağlık testi, aksesuarlar, garanti koşulları ve teslimat süresi bu yapılandırma için belirtilmelidir."
+          "tr": "Tam model, işlemciler, RAM türü/kapasitesi, disk/taşıyıcı, RAID, NIC, PSU ve yönetim lisanslarını ayrı yazın. Durum, sağlık testi, aksesuarlar, garanti koşulları ve teslimat süresi bu yapılandırma için belirtilmelidir.",
+          "ru": "Укажите точную модель, CPU, тип и объём RAM, накопители и салазки, RAID, NIC, PSU и лицензии управления. Уточните состояние, проверку работоспособности, комплектные аксессуары, условия гарантии и срок поставки именно этой конфигурации.",
+          "az": "Dəqiq modeli, CPU-ları, RAM növü və tutumunu, diskləri və çərçivələrini, RAID, NIC, PSU və idarəetmə lisenziyalarını sadalayın. Məhz bu konfiqurasiya üçün vəziyyəti, sağlamlıq sınağını, daxil olan aksesuarları, zəmanət şərtlərini və çatdırılma vaxtını göstərin.",
+          "fr": "Indiquez le modèle exact, les CPU, le type et la capacité de RAM, les disques et berceaux, le RAID, les NIC, les PSU et les licences de gestion. Précisez l’état, les tests de fonctionnement, les accessoires inclus, les conditions de garantie et le délai de livraison pour cette configuration précise.",
+          "ar": "اذكر الطراز الدقيق ووحدات CPU ونوع ذاكرة RAM وسعتها والأقراص وحواملها وRAID وبطاقات NIC ووحدات PSU وتراخيص الإدارة. وحدد الحالة واختبارات السلامة التشغيلية والملحقات المضمنة وشروط الضمان ومدة التسليم لهذا التكوين تحديداً."
         }
       }
     ],
@@ -740,57 +856,101 @@
     "cooling": {
       "fa": "فن و خنک‌کننده",
       "en": "Fans and cooling",
-      "tr": "Fan ve soğutma"
+      "tr": "Fan ve soğutma",
+      "ru": "Вентиляторы и охлаждение",
+      "az": "Ventilyatorlar və soyutma",
+      "fr": "Ventilateurs et refroidissement",
+      "ar": "المراوح والتبريد"
     },
     "motherboard": {
       "fa": "مادربرد",
       "en": "Motherboards",
-      "tr": "Anakartlar"
+      "tr": "Anakartlar",
+      "ru": "Системные платы",
+      "az": "Ana platalar",
+      "fr": "Cartes mères",
+      "ar": "اللوحات الأم"
     },
     "caddy": {
       "fa": "کدی دیسک",
       "en": "Drive caddies",
-      "tr": "Disk kızakları"
+      "tr": "Disk kızakları",
+      "ru": "Салазки для накопителей",
+      "az": "Disk çərçivələri",
+      "fr": "Berceaux de disques",
+      "ar": "حوامل الأقراص"
     },
     "rail": {
       "fa": "ریل و نصب رک",
       "en": "Rack rails",
-      "tr": "Rack rayları"
+      "tr": "Rack rayları",
+      "ru": "Направляющие для стоек",
+      "az": "Rack relsləri",
+      "fr": "Rails de baie",
+      "ar": "قضبان حوامل الخوادم"
     },
     "riser": {
       "fa": "رایزر",
       "en": "Risers",
-      "tr": "Riser kartları"
+      "tr": "Riser kartları",
+      "ru": "Райзер-карты",
+      "az": "Riser kartları",
+      "fr": "Cartes d’extension riser",
+      "ar": "بطاقات توسيع الفتحات (riser)"
     },
     "battery": {
       "fa": "باتری و کش",
       "en": "Batteries and cache",
-      "tr": "Batarya ve önbellek"
+      "tr": "Batarya ve önbellek",
+      "ru": "Батареи и кэш",
+      "az": "Batareyalar və keş",
+      "fr": "Batteries et cache",
+      "ar": "البطاريات والذاكرة المؤقتة"
     },
     "sfp": {
       "fa": "ماژول و ترنسیور",
       "en": "Transceivers",
-      "tr": "Alıcı vericiler"
+      "tr": "Alıcı vericiler",
+      "ru": "Трансиверы",
+      "az": "Ötürücü-qəbuledicilər",
+      "fr": "Émetteurs-récepteurs",
+      "ar": "وحدات الإرسال والاستقبال"
     },
     "storage": {
       "fa": "استوریج",
       "en": "Storage systems",
-      "tr": "Depolama sistemleri"
+      "tr": "Depolama sistemleri",
+      "ru": "Системы хранения",
+      "az": "Saxlama sistemləri",
+      "fr": "Systèmes de stockage",
+      "ar": "أنظمة التخزين"
     },
     "licence": {
       "fa": "لایسنس",
       "en": "Licences",
-      "tr": "Lisanslar"
+      "tr": "Lisanslar",
+      "ru": "Лицензии",
+      "az": "Lisenziyalar",
+      "fr": "Licences logicielles",
+      "ar": "التراخيص"
     },
     "accessory": {
       "fa": "لوازم جانبی",
       "en": "Accessories",
-      "tr": "Aksesuarlar"
+      "tr": "Aksesuarlar",
+      "ru": "Аксессуары",
+      "az": "Aksesuarlar",
+      "fr": "Accessoires matériels",
+      "ar": "الملحقات"
     },
     "cable": {
       "fa": "کابل",
       "en": "Cables",
-      "tr": "Kablolar"
+      "tr": "Kablolar",
+      "ru": "Кабели",
+      "az": "Kabellər",
+      "fr": "Câbles",
+      "ar": "الكابلات"
     }
   }
 }

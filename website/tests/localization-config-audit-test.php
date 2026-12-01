@@ -425,3 +425,51 @@ foreach ($partsCategoryCounts as $category => [$guideCount, $faqCount]) {
 }
 $assert($partsMaps === 106 && $partsNative === 424, 'Parts: all literal catalogue fields');
 echo "Native literal parts catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; all nine literal categories, direct shared config selection.\n";
+
+// The hardware guidance JSON is loaded by the real hardware_shop config.
+// Its shared copy and server guide are distinct from the parts category
+// introductions above. Cover every copy and kind entry, not a sample.
+$guidanceSource = json_decode(file_get_contents(dirname(__DIR__).'/database/catalog/hardware-guidance-20261014.json'), true, 512, JSON_THROW_ON_ERROR);
+$assert(count($guidanceSource['copy']) === 23 && count($guidanceSource['kinds']) === 11, 'Hardware guidance: copy and kind inventory');
+$assert(count($guidanceSource['guides']['server']) === 3, 'Hardware guidance: server guide inventory');
+$assert($hardware['copy'] === $guidanceSource['copy'] && $hardware['kinds'] === $guidanceSource['kinds'] && $hardware['guides']['server'] === $guidanceSource['guides']['server'], 'Hardware guidance: real config source');
+$guidanceMaps = [];
+foreach (['copy', 'kinds'] as $section) {
+    foreach ($hardware[$section] as $key => $versions) {
+        $guidanceMaps[$section.'.'.$key] = $versions;
+    }
+}
+foreach ($hardware['guides']['server'] as $index => $row) {
+    $assert(array_keys($row) === ['title', 'body'], 'Hardware guidance: server guide shape');
+    foreach ($row as $field => $versions) {
+        $guidanceMaps["server.{$index}.{$field}"] = $versions;
+    }
+}
+$guideTokens = static function (string $text): array {
+    preg_match_all('~VMs?|CPUs?|RAM|SFF|LFF|RAID|NICs?|PSUs?~u', $text, $matches);
+    $tokens = array_map(static fn (string $token): string => rtrim($token, 's'), $matches[0]);
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+$guidanceNative = 0;
+foreach ($guidanceMaps as $key => $versions) {
+    $assert(array_keys($versions) === $locales, "Hardware guidance {$key}: seven direct locale keys");
+    foreach ($locales as $locale) {
+        $fixtureLocale->locale = $locale;
+        $value = $versions[$locale];
+        $where = "Hardware guidance {$key}/{$locale}";
+        $assert(is_string($value) && trim($value) !== '' && strip_tags($value) === $value, "{$where}: nonempty plain text");
+        $assert(lc($versions) === $value, "{$where}: direct locale selection");
+        if (in_array($locale, TARGET_LOCALES, true)) {
+            $assert($value !== $versions['en'], "{$where}: English copy");
+            $assert(placeholders($value) === placeholders($versions['en']), "{$where}: placeholder drift");
+            if (str_starts_with($key, 'server.')) {
+                $assert($guideTokens($value) === $guideTokens($versions['en']), "{$where}: technical token drift");
+            }
+            $guidanceNative++;
+        }
+    }
+}
+$assert(count($guidanceMaps) === 40 && $guidanceNative === 160, 'Hardware guidance: complete copy/kinds/server guide');
+echo "Native JSON hardware guidance fields: 40 maps and {$guidanceNative} new-locale values; direct real config selection.\n";

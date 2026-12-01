@@ -29,6 +29,7 @@ on:
       - 'website/resources/content/webtools-seo.php'
       - 'website/resources/views/**'
       - 'website/config/**'
+      - 'website/database/catalog/hardware-guidance-20261014.json'
       - 'website/app/Http/Controllers/Auth/**'
       - 'website/app/Http/Controllers/BlogController.php'
       - 'website/app/Http/Controllers/LookupController.php'
