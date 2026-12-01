@@ -2,6 +2,11 @@
 import copy
 import json
 from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from araz_admin_scope import (
@@ -28,13 +33,13 @@ class ArazAdminEnrollmentTest(unittest.TestCase):
         self.assertEqual(rows, expected_rows())
         self.assertEqual(overlays, expected_overlays())
         self.assertFalse(json.loads(self.manifest)['deployment_authorized'])
-        self.assertEqual(len(validate_transaction_scope(rows, release=RELEASE)), 1)
+        self.assertEqual(len(validate_transaction_scope(rows, release=RELEASE)), 4)
 
     def test_destination_operations_and_hashes_cannot_be_changed(self):
-        row, = expected_rows()
+        row, *rest = expected_rows()
         for change in ({'destination':'servernet_app/routes/web.php'},
                        {'before':'0'*64}, {'after':'1'*64}, {'operation':'replace'}):
-            rows = [row | change]
+            rows = [row | change, *rest]
             with self.assertRaises(ReleaseError):
                 validate_transaction_scope(rows, release=RELEASE)
             with self.assertRaises(ReleaseError):
@@ -62,6 +67,21 @@ class ArazAdminEnrollmentTest(unittest.TestCase):
         self.assertTrue(approval['owner_only_dashboard_link_preserve_live_layout_confirmed_by_owner'])
         with self.assertRaisesRegex(ReleaseError, 'invalid_araz_admin_rollout'):
             approval_for(plan | {'rollout_contract':'changed'}, 'apply', 600, 2000000000)
+
+    def test_installer_imports_never_add_bytecode_to_the_catalog(self):
+        with TemporaryDirectory() as tmp:
+            operator = Path(tmp)/'operator'
+            shutil.copytree(Path(__file__).parent, operator,
+                            ignore=shutil.ignore_patterns('__pycache__', 'test_*'))
+            env = dict(os.environ)
+            env.pop('PYTHONDONTWRITEBYTECODE', None)
+            code = ("import sys,runpy; assert not sys.dont_write_bytecode; "
+                    f"runpy.run_path({str(FOLDER/'install_operator.py')!r},run_name='fixture'); "
+                    f"sys.path.insert(0,{str(operator)!r}); import transaction")
+            result = subprocess.run([sys.executable, '-c', code], env=env,
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(list(operator.rglob('__pycache__')), [])
 
 
 if __name__ == '__main__':

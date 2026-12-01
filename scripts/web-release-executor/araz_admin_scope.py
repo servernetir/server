@@ -1,23 +1,20 @@
-"""One fixed owner-only dashboard link, preserving the existing live layout."""
+"""One fixed owner dashboard link and its three dictionaries; preserve live bytes."""
 ARAZ_ADMIN_RELEASE = 'araz-admin-entry-20261202'
 ARAZ_ADMIN_ROLLOUT = 'owner_dashboard_navigation_only_preserve_live_layout/v1'
-MANIFEST_COMMIT = '157ea2e7abbc4dadb5f69c4c079ec954ed4d5733'
-SOURCE_COMMIT = 'abb0df408190c90953b42caca2d7c650d4f06aa8'
-MANIFEST_SHA256 = 'c3de6cc595d3f04561e7a637a4c6eddca5e2fc4e29e3b183aadd058317d2f1fc'
-OVERLAY_SHA256 = 'dcbde14475c336bc607212225a100d948776657d8d4bf0deab01d712945a9cef'
-SOURCE = 'website/resources/views/admin/layout.blade.php'
-DESTINATION = 'servernet_app/resources/views/admin/layout.blade.php'
-BEFORE = 'cfe7a803e2e76bc64b73f8009b688c65ef036bff45eb59707d9d2575bb5bcc8b'
-AFTER = '14419775a5b8b2f7437b16e0740e8d0e825cb4889d40619ffe937a07c9b78e92'
-BLOB = '6590a338b6aacfe9d7492d1caa8058aedf03c065649e30abae8ef91e5fff2242'
+MANIFEST_COMMIT = '3bccaddcef5ed2d403e995b0c441459740dca57a'
+SOURCE_COMMIT = 'ed639d1b1a21f2e9ba2a7200055af8c554303838'
+MANIFEST_SHA256 = 'f23414b8a8551f030cba046c3b1fba9fd3c0892a91285ea75d6545072772bd1c'
+OVERLAY_SHA256 = '76e78efc5339dd440dc79bdc628e77ab3908e2193622eafb5de086fc593986f7'
+PINS = (('website/resources/views/admin/layout.blade.php', 'servernet_app/resources/views/admin/layout.blade.php', 'overlay', 'cfe7a803e2e76bc64b73f8009b688c65ef036bff45eb59707d9d2575bb5bcc8b', 'a25951349e34a9d190cd91a0e2c84860d8ead86458b39afcce12109fce89fb84', '0fc460b0920a1b29e9f4db458d5c5ccbc4c3974b6f7eab121f4deb669a6aeaa1'), ('website/lang/fa/araz_dashboard.php', 'servernet_app/lang/fa/araz_dashboard.php', 'add', None, '910d28836e540a0a507e677519b8fe200f7f2533a53c010e2a161513899050fd', '910d28836e540a0a507e677519b8fe200f7f2533a53c010e2a161513899050fd'), ('website/lang/en/araz_dashboard.php', 'servernet_app/lang/en/araz_dashboard.php', 'add', None, '31d3a99ba0fe0828bfd34b3c42f72d1480271a2306906c6c573c41bf184f8a59', '31d3a99ba0fe0828bfd34b3c42f72d1480271a2306906c6c573c41bf184f8a59'), ('website/lang/tr/araz_dashboard.php', 'servernet_app/lang/tr/araz_dashboard.php', 'add', None, 'aa5afb7537c885e65e996d6ee7cd58a0727d29f92ebb254bcd081bb03ca2b5bb', 'aa5afb7537c885e65e996d6ee7cd58a0727d29f92ebb254bcd081bb03ca2b5bb'))
 ANCHOR = '      <a href="/admin/mcp"><svg class="icon"><use href="#i-lock"/></svg>{{ __(\'mcp_admin.title\') }}</a>\n'
-APPEND = '      @if(\\App\\Services\\Mcp\\AdminAccess::owner(auth()->user()))\n      <a href="https://araz.servernet.cloud/" target="_blank" rel="noopener noreferrer" title="مدیریت مدل\u200cها، مهارت\u200cها و حافظهٔ آراز"><svg class="icon"><use href="#i-zap"/></svg>داشبورد آراز</a>\n      @endif\n'
+APPEND = '      @if(\\App\\Services\\Mcp\\AdminAccess::owner(auth()->user()))\n      <a href="https://araz.servernet.cloud/" target="_blank" rel="noopener noreferrer" title="{{ __(\'araz_dashboard.tooltip\') }}"><svg class="icon"><use href="#i-zap"/></svg>{{ __(\'araz_dashboard.nav\') }}</a>\n      @endif\n'
 
 def expected_rows():
-    return [dict(source=SOURCE, destination=DESTINATION, operation="overlay", before=BEFORE, after=AFTER)]
+    return [dict(source=s,destination=d,operation=o,before=b,after=a) for s,d,o,b,a,_ in PINS]
 
 def expected_profile():
-    return dict(release=ARAZ_ADMIN_RELEASE, repository="servernetir/server", manifest_commit=MANIFEST_COMMIT, git_source_commit=SOURCE_COMMIT, manifest_sha256=MANIFEST_SHA256, overlay_sha256=OVERLAY_SHA256, git_blobs=[dict(source=SOURCE, destination=DESTINATION, sha256=BLOB)])
+    return dict(release=ARAZ_ADMIN_RELEASE,repository="servernetir/server",manifest_commit=MANIFEST_COMMIT,git_source_commit=SOURCE_COMMIT,manifest_sha256=MANIFEST_SHA256,overlay_sha256=OVERLAY_SHA256,git_blobs=[dict(source=s,destination=d,sha256=h) for s,d,_,_,_,h in PINS])
 
 def expected_overlays():
-    return {SOURCE: dict(source_sha256=BEFORE, proposed_sha256=AFTER, edits=[dict(old=ANCHOR, new=ANCHOR+APPEND, count=1)])}
+    s,d,o,b,a,h=PINS[0]
+    return {s:dict(source_sha256=b,proposed_sha256=a,edits=[dict(old=ANCHOR,new=ANCHOR+APPEND,count=1)])}
