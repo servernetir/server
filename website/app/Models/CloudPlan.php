@@ -414,6 +414,10 @@ class CloudPlan extends Model
             return match (app()->getLocale()) {
                 'en' => "$boot GB system + $data GB data SSD",
                 'tr' => "$boot GB sistem + $data GB veri SSD",
+                'ru' => "$boot GB для системы + $data GB SSD для данных",
+                'az' => "$boot GB sistem + $data GB məlumat SSD",
+                'fr' => "$boot GB système + $data GB SSD données",
+                'ar' => "$boot GB للنظام + $data GB SSD للبيانات",
                 default => "$boot GB سیستم + $data GB داده SSD",
             };
         }
@@ -429,6 +433,10 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Metered; traffic billed separately',
                 'tr' => 'Kullanıma göre; trafik ayrıca ücretlendirilir',
+                'ru' => 'По использованию; трафик оплачивается отдельно',
+                'az' => 'İstifadəyə görə; trafik ayrıca hesablanır',
+                'fr' => 'Au volume consommé ; trafic facturé séparément',
+                'ar' => 'حسب الاستهلاك؛ تُحتسب تكلفة حركة البيانات بشكل منفصل',
                 default => 'مصرفی؛ ترافیک جداگانه محاسبه می‌شود',
             };
         }
@@ -442,6 +450,10 @@ class CloudPlan extends Model
                 return match ($locale) {
                     'en' => $this->traffic_gb.' GB/month total in + out; then approx. '.$speed.' Mbit/s; no metered overage fee',
                     'tr' => $this->traffic_gb.' GB/ay toplam gelen + giden; sonra yaklaşık '.$speed.' Mbit/sn; aşım ücreti yok',
+                    'ru' => $this->traffic_gb.' GB/мес., входящий и исходящий суммарно; затем около '.$speed.' Мбит/с; без платы за превышение объёма',
+                    'az' => $this->traffic_gb.' GB/ay, daxil olan və çıxan trafik cəmi; sonra təxminən '.$speed.' Mbit/s; həcm aşımına görə ödəniş yoxdur',
+                    'fr' => $this->traffic_gb.' GB/mois au total entrant et sortant ; puis env. '.$speed.' Mbit/s ; pas de frais de dépassement au volume',
+                    'ar' => $this->traffic_gb.' GB شهريًا لإجمالي الوارد والصادر؛ ثم نحو '.$speed.' Mbit/s؛ دون رسوم تجاوز حسب الحجم',
                     default => fa_num($this->traffic_gb).' گیگابایت ماهانه مجموع رفت‌وبرگشت؛ سپس حدود '.fa_num($speed).' مگابیت؛ بدون هزینهٔ مصرف مازاد',
                 };
             }
@@ -451,12 +463,20 @@ class CloudPlan extends Model
                     return match ($locale) {
                         'en' => 'Traffic terms require confirmation',
                         'tr' => 'Trafik koşulları için bilgi alın',
+                        'ru' => 'Условия трафика нужно уточнить',
+                        'az' => 'Trafik şərtləri dəqiqləşdirilməlidir',
+                        'fr' => 'Conditions de trafic à confirmer',
+                        'ar' => 'تستلزم شروط حركة البيانات التأكيد',
                         default => 'شرایط ترافیک با هماهنگی پشتیبانی',
                     };
                 }
                 return match ($locale) {
                     'en' => $this->traffic_gb.' GB included; extra traffic by arrangement',
                     'tr' => $this->traffic_gb.' GB dahil; ek trafik için iletişime geçin',
+                    'ru' => $this->traffic_gb.' GB включено; дополнительный трафик по согласованию',
+                    'az' => $this->traffic_gb.' GB daxildir; əlavə trafik razılaşma ilə',
+                    'fr' => $this->traffic_gb.' GB inclus ; trafic supplémentaire sur accord',
+                    'ar' => $this->traffic_gb.' GB مشمولة؛ حركة البيانات الإضافية بالاتفاق',
                     default => fa_num($this->traffic_gb).' گیگابایت ترافیک پایه؛ مصرف بیشتر با هماهنگی',
                 };
             }
@@ -464,12 +484,20 @@ class CloudPlan extends Model
                 && ($this->network_terms['extra_charges'] ?? null) === false) {
                 return match ($locale) {
                     'en' => 'Unmetered, fair use', 'tr' => 'Ölçümsüz, adil kullanım',
+                    'ru' => 'Без учёта объёма, добросовестное использование',
+                    'az' => 'Həcm ölçülmür, ədalətli istifadə',
+                    'fr' => 'Volume non comptabilisé, utilisation raisonnable',
+                    'ar' => 'دون قياس الحجم، مع الاستخدام العادل',
                     default => 'بدون اندازه‌گیری حجم، مصرف منصفانه',
                 };
             }
             return match ($locale) {
                 'en' => $this->traffic_gb.' GB/month, hard limit',
                 'tr' => $this->traffic_gb.' GB/ay, kesin sınır',
+                'ru' => $this->traffic_gb.' GB/мес., жёсткий лимит',
+                'az' => $this->traffic_gb.' GB/ay, qəti limit',
+                'fr' => $this->traffic_gb.' GB/mois, plafond strict',
+                'ar' => $this->traffic_gb.' GB شهريًا، حد صارم',
                 default => fa_num($this->traffic_gb).' گیگابایت ماهانه با سقف قطعی',
             };
         }
@@ -483,6 +511,10 @@ class CloudPlan extends Model
                 return match ($locale) {
                     'en' => "$speed Mbps bandwidth plan",
                     'tr' => "$speed Mbps bant genişliği planı",
+                    'ru' => "Тариф с пропускной способностью $speed Mbps",
+                    'az' => "$speed Mbps bant genişliyi tarifi",
+                    'fr' => "Offre de bande passante $speed Mbps",
+                    'ar' => "خطة عرض نطاق $speed Mbps",
                     default => "پلن پهنای‌باند $speed Mbps",
                 };
             }
@@ -490,6 +522,10 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => "$quota GB/month, hourly allowance$speedText",
                 'tr' => "$quota GB/ay, saatlik kota$speedText",
+                'ru' => "$quota GB/мес., почасовая квота$speedText",
+                'az' => "$quota GB/ay, saatlıq kvota$speedText",
+                'fr' => "$quota GB/mois, quota horaire$speedText",
+                'ar' => "$quota GB شهريًا، حصة لكل ساعة$speedText",
                 default => "$quota GB ماهانه، سهم ساعتی$speedText",
             };
         }
@@ -510,6 +546,10 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Unlimited',
                 'tr' => 'Sınırsız',
+                'ru' => 'Безлимитный',
+                'az' => 'Limitsiz',
+                'fr' => 'Illimité',
+                'ar' => 'غير محدود',
                 default => 'نامحدود',
             };
         }
@@ -518,6 +558,10 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Fair use',
                 'tr' => 'Adil kullanım',
+                'ru' => 'Добросовестное использование',
+                'az' => 'Ədalətli istifadə',
+                'fr' => 'Utilisation raisonnable',
+                'ar' => 'الاستخدام العادل',
                 default => 'مصرفِ منصفانه',
             };
         }

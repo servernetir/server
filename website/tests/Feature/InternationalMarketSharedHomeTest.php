@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\CloudPlan;
+use App\Models\Setting;
 use App\Providers\AppServiceProvider;
 use DOMDocument;
 use DOMXPath;
@@ -43,6 +45,15 @@ class InternationalMarketSharedHomeTest extends TestCase
             $this->assertEquals($alternate, $actual, $path);
             $this->assertSame($slides, $this->attributes($dom, '//*[@data-hero-slide]', 'data-hero-slide'));
             $this->assertSame($slides, $this->attributes($dom, '//*[@data-hero-target]', 'data-hero-target'));
+            foreach (['ai_eyebrow', 'gpu_compute', 'compute_caption', 'vision', 'audio'] as $key) {
+                $expectedText = trans('atlas.'.$key, [], $locale);
+                $this->assertNotSame('atlas.'.$key, $expectedText);
+                $this->assertStringContainsString($expectedText, $dom->evaluate('string(//*[@id="intelligence"])'));
+            }
+            $this->assertSame('auto', $dom->evaluate('string(//*[@id="intelligence"]//*[contains(@class,"sn-eyebrow")]/@dir)'));
+            $this->assertSame(trans('atlas.nav_main', [], $locale), $dom->evaluate('string(//*[@id="desktop-nav"]/@aria-label)'));
+            $this->assertSame(trans('atlas.theme_switch', [], $locale), $dom->evaluate('string(//*[@id="theme-toggle"]/@aria-label)'));
+            $this->assertGreaterThan(0, $dom->query('//nav[@aria-label="'.trans('atlas.nav_language', [], $locale).'"]')->length);
 
             if (! in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
                 continue;
@@ -69,7 +80,7 @@ class InternationalMarketSharedHomeTest extends TestCase
             $this->assertNotSame(trans('ui.hero_h1a', [], 'en'), $localTitle);
             $this->assertStringContainsString($localTitle, $dom->evaluate('string(//*[@id="hero-infrastructure"]//h1)'));
             $this->assertStringContainsString(trans('home_discovery.english_handoff', [], $locale), $dom->evaluate('string(//main)'));
-            $this->assertDoesNotMatchRegularExpression('~\b(?:ui|home_slides|home_discovery|studio_carousel|transactional-email|server-menu)\.[a-z][a-z0-9_.-]*~i', $dom->evaluate('string(//main)'));
+            $this->assertDoesNotMatchRegularExpression('~\b(?:atlas|ui|home_slides|home_discovery|studio_carousel|transactional-email|server-menu)\.[a-z][a-z0-9_.-]*~i', $dom->evaluate('string(//main)'));
             $this->assertSame(url('/en/api/domain-check'), $dom->evaluate('string(//*[@id="discovery-domain-form"]/@data-endpoint)'));
             $this->assertSame('get', $dom->evaluate('string(//*[@id="discovery-domain-form"]/@method)'));
             $this->assertSame('https://console.servernet.cloud/en/login', $dom->evaluate('string(//a[@class="login-btn"]/@href)'));
@@ -123,6 +134,89 @@ class InternationalMarketSharedHomeTest extends TestCase
             }
             $this->assertStringContainsString('14', config('servernet.why.3.'.$locale.'.d'));
             $this->assertStringContainsString('24', config('servernet.faqs.0.'.$locale.'.a'));
+        }
+    }
+
+
+    public function test_cloud_plan_display_traffic_and_disk_labels_preserve_every_contract(): void
+    {
+        $throttled = ['charge_mode' => 'throttled', 'extra_charges' => false, 'counting' => 'combined',
+            'period' => 'monthly', 'overuse_mbps' => 10];
+        $cases = [
+            ['arvan', 0, [], [
+                'По использованию; трафик оплачивается отдельно',
+                'İstifadəyə görə; trafik ayrıca hesablanır',
+                'Au volume consommé ; trafic facturé séparément',
+                'حسب الاستهلاك؛ تُحتسب تكلفة حركة البيانات بشكل منفصل',
+            ]],
+            ['vpstc', 3072, $throttled, [
+                '3072 GB/мес., входящий и исходящий суммарно; затем около 10 Мбит/с; без платы за превышение объёма',
+                '3072 GB/ay, daxil olan və çıxan trafik cəmi; sonra təxminən 10 Mbit/s; həcm aşımına görə ödəniş yoxdur',
+                '3072 GB/mois au total entrant et sortant ; puis env. 10 Mbit/s ; pas de frais de dépassement au volume',
+                '3072 GB شهريًا لإجمالي الوارد والصادر؛ ثم نحو 10 Mbit/s؛ دون رسوم تجاوز حسب الحجم',
+            ]],
+            ['vpstc', 0, [], ['Условия трафика нужно уточнить', 'Trafik şərtləri dəqiqləşdirilməlidir',
+                'Conditions de trafic à confirmer', 'تستلزم شروط حركة البيانات التأكيد']],
+            ['vpstc', 3072, [], [
+                '3072 GB включено; дополнительный трафик по согласованию',
+                '3072 GB daxildir; əlavə trafik razılaşma ilə',
+                '3072 GB inclus ; trafic supplémentaire sur accord',
+                '3072 GB مشمولة؛ حركة البيانات الإضافية بالاتفاق',
+            ]],
+            ['vpstc', 0, ['charge_mode' => 'unmetered', 'extra_charges' => false], [
+                'Без учёта объёма, добросовестное использование', 'Həcm ölçülmür, ədalətli istifadə',
+                'Volume non comptabilisé, utilisation raisonnable', 'دون قياس الحجم، مع الاستخدام العادل',
+            ]],
+            ['vpstc', 3072, ['charge_mode' => 'hard_cap', 'extra_charges' => false], [
+                '3072 GB/мес., жёсткий лимит', '3072 GB/ay, qəti limit',
+                '3072 GB/mois, plafond strict', '3072 GB شهريًا، حد صارم',
+            ]],
+            ['lightnode', 1024, ['charge_mode' => 'PayByBandwidth', 'bandwidth_mbps' => 100], [
+                'Тариф с пропускной способностью 100 Mbps', '100 Mbps bant genişliyi tarifi',
+                'Offre de bande passante 100 Mbps', 'خطة عرض نطاق 100 Mbps',
+            ]],
+            ['lightnode', 1024, ['bandwidth_mbps' => 100], [
+                '1024 GB/мес., почасовая квота · 100 Mbps', '1024 GB/ay, saatlıq kvota · 100 Mbps',
+                '1024 GB/mois, quota horaire · 100 Mbps', '1024 GB شهريًا، حصة لكل ساعة · 100 Mbps',
+            ]],
+        ];
+        $locales = ['ru', 'az', 'fr', 'ar'];
+        Setting::put('cloud_traffic_unlimited', '1');
+        foreach ($cases as [$provider, $quota, $terms, $expected]) {
+            $plan = (new CloudPlan)->forceFill(['provider' => $provider, 'traffic_gb' => $quota, 'network_terms' => $terms]);
+            foreach ($locales as $i => $locale) {
+                $this->assertSame($expected[$i], $plan->trafficLabel($locale), $provider.'.'.$locale);
+            }
+            $this->assertSame($quota, (int) $plan->traffic_gb);
+            $this->assertSame($terms, $plan->network_terms);
+        }
+        $plan = (new CloudPlan)->forceFill(['provider' => 'hetzner', 'traffic_gb' => 2048]);
+        foreach (array_combine($locales, ['Безлимитный','Limitsiz','Illimité','غير محدود']) as $loc => $label) {
+            $this->assertSame($label, $plan->trafficLabel($loc));
+        }
+        $this->assertSame('Unlimited', $plan->trafficLabel('en'));
+        $this->assertSame('Sınırsız', $plan->trafficLabel('tr'));
+        $this->assertSame('نامحدود', $plan->trafficLabel('fa'));
+        Setting::put('cloud_traffic_unlimited', '0');
+        foreach ($locales as $locale) {
+            $this->assertSame('2 TB', $plan->trafficLabel($locale));
+        }
+        $plan->traffic_gb = 0;
+        foreach (array_combine($locales, ['Добросовестное использование','Ədalətli istifadə','Utilisation raisonnable','الاستخدام العادل']) as $loc => $label) {
+            $this->assertSame($label, $plan->trafficLabel($loc));
+        }
+        $plan->forceFill(['provider' => 'lightnode', 'boot_disk_gb' => 20, 'data_disk_gb' => 40]);
+        $original = app()->getLocale();
+        try {
+            foreach (array_combine($locales, [
+                '20 GB для системы + 40 GB SSD для данных', '20 GB sistem + 40 GB məlumat SSD',
+                '20 GB système + 40 GB SSD données', '20 GB للنظام + 40 GB SSD للبيانات',
+            ]) as $loc => $label) {
+                app()->setLocale($loc);
+                $this->assertSame($label, $plan->diskLabel());
+            }
+        } finally {
+            app()->setLocale($original);
         }
     }
 
