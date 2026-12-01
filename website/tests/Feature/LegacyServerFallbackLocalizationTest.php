@@ -33,9 +33,17 @@ class LegacyServerFallbackLocalizationTest extends TestCase
         $targets=[
             'dell-poweredge-r740', 'dell-poweredge-r640', 'lenovo-thinksystem-sr650', 'supermicro-superserver',
             'hpe-proliant-dl380-gen10', 'hpe-proliant-dl360-gen10', 'hpe-proliant-dl380-gen9', 'hpe-proliant-dl360-gen9',
+            'hpe-proliant-dl180-gen9', 'hpe-proliant-dl380p-gen8', 'hpe-proliant-dl360p-gen8', 'hpe-proliant-ml350-gen9',
         ];
-        $withAnalysis=['hpe-proliant-dl380-gen9', 'hpe-proliant-dl360-gen9'];
-        $technicalOnly=['Dell PERC H730P/H740P', 'iDRAC 9', 'XClarity Controller (XCC)', 'IPMI 2.0 + Redfish', 'iLO 4', 'iLO 5'];
+        $withAnalysis=[
+            'hpe-proliant-dl380-gen9', 'hpe-proliant-dl360-gen9', 'hpe-proliant-dl180-gen9',
+            'hpe-proliant-dl380p-gen8', 'hpe-proliant-dl360p-gen8', 'hpe-proliant-ml350-gen9',
+        ];
+        $browserTargets=['hpe-proliant-dl180-gen9', 'hpe-proliant-dl380p-gen8', 'hpe-proliant-dl360p-gen8', 'hpe-proliant-ml350-gen9'];
+        $technicalOnly=[
+            'Dell PERC H730P/H740P', 'iDRAC 9', 'XClarity Controller (XCC)', 'IPMI 2.0 + Redfish',
+            'HPE Smart Array (H240/P440)', 'HPE Smart Array P420i', 'iLO 4', 'iLO 5',
+        ];
         self::assertCount(12,$models);
         $labels=0;
         foreach ($models as $model) foreach ($model['specs'] as $spec) {
@@ -50,6 +58,9 @@ class LegacyServerFallbackLocalizationTest extends TestCase
                 $label=$slug.'/'.$locale;
                 $review=in_array($locale,['ru','az','fr','ar'],true);
                 $html=$this->get($prefix.'/servers/'.$slug)->assertOk()->assertViewIs('pages.server-detail')->getContent();
+                if (in_array($slug,$browserTargets,true) && ($directory=getenv('DATACENTER_BROWSER_FIXTURES'))) {
+                    self::assertNotFalse(file_put_contents($directory.'/fallback-server-'.$slug.'-'.$locale.'.html',$html));
+                }
                 $doc=new DOMDocument;$previous=libxml_use_internal_errors(true);
                 try {self::assertTrue($doc->loadHTML('<?xml encoding="UTF-8">'.$html,LIBXML_NONET));} finally {libxml_clear_errors();libxml_use_internal_errors($previous);}
                 $dom=new DOMXPath($doc);
