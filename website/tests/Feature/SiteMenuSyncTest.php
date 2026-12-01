@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
+use App\Models\Setting;
+use App\Services\Cloud\CloudPricingSnapshot;
+use App\Services\ExchangeRate;
 use App\Services\SiteMenu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +29,23 @@ class SiteMenuSyncTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
+
+        // Synthetic, local-only rates and a matching quote snapshot are
+        // required by the real fail-closed sellable scope. Never bypass it.
+        $rates = ['USD' => 100_000, 'EUR' => 110_000, 'USDT' => 100_000, 'TRY' => 2_500];
+        $rows = [];
+        foreach ($rates as $currency => $rate) {
+            $rows[$currency] = [
+                'currency' => $currency, 'rate_toman' => $rate, 'source' => 'navasan.net',
+                'source_item' => ExchangeRate::SOURCE_ITEMS[$currency], 'unit' => 'IRT',
+                'at' => now()->toIso8601String(), 'source_at' => now()->toIso8601String(),
+            ];
+            Setting::put('fx_last_'.strtolower($currency), json_encode($rows[$currency], JSON_THROW_ON_ERROR));
+        }
+        Cache::put('fx.navasan.rates', $rows, now()->addHour());
+        $snapshot = app(CloudPricingSnapshot::class);
+        $snapshot->publish([$rates['USD'], $rates['EUR'], $rates['USDT']]);
+        $this->assertTrue($snapshot->current());
     }
 
     private function location(string $code, string $country, string $city): CloudLocation
