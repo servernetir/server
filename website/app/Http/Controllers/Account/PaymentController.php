@@ -391,7 +391,7 @@ class PaymentController extends Controller
                 }
                 $evidence = app(\App\Services\Billing\BankReceiptEvidence::class)->store($request->file('receipt_evidence'), (int) $invoice->customer_id);
             }
-            $receipt = BankTransferReceipt::create([
+            $receiptAttributes = [
                 'customer_id' => $invoice->customer_id,
                 'invoice_id'  => $invoice->id,
                 'amount'      => $invoice->due(),
@@ -405,7 +405,23 @@ class PaymentController extends Controller
                 'payment_account_id' => $account?->id,
                 'sent_amount'   => isset($data['sent_amount']) ? (int) round((float) $data['sent_amount'] * 100) : null,
                 'sent_currency' => $account?->currency_code,
-            ] + $evidence);
+            ] + $evidence;
+            if ($invoice->service && \App\Services\Cloud\RobotGpuSales::handles($invoice->service)) {
+                $receipt = DB::transaction(function () use ($invoice, $receiptAttributes) {
+                    $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
+                    if (! $locked || ! $locked->isPayable() || $locked->due() !== $receiptAttributes['amount']) {
+                        return null;
+                    }
+                    return BankTransferReceipt::firstOrCreate(
+                        ['invoice_id' => $locked->id, 'status' => 'pending'], $receiptAttributes
+                    );
+                }, 3);
+                if (! $receipt) {
+                    return back()->withErrors(['reference' => __('ui.iv_not_payable')]);
+                }
+            } else {
+                $receipt = BankTransferReceipt::create($receiptAttributes);
+            }
 
             /*
             | 🔴 مدیر باید بداند — این رسید **منتظرِ اوست**.
@@ -804,6 +820,9 @@ class PaymentController extends Controller
                 /** @var Invoice $fresh */
                 $fresh = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
                 if ($fresh->kind === 'hosting_upgrade' && ($fresh->due_at === null || ! $fresh->due_at->isFuture())) {
+                    return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
+                }
+                if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($fresh)) {
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
                 app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($fresh);

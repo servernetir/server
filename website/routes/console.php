@@ -524,6 +524,13 @@ Schedule::command('cloud:sync --provider=salad')
     ->hourlyAt(15)
     ->withoutOverlapping(15);
 
+// The physical GPU catalog has its own read-only scoped refresh; a partial
+// response never retires or reprices unrelated Robot/Auction products.
+Schedule::command('cloud:sync-dedicated-gpu')
+    ->hourlyAt(35)
+    ->runInBackground()
+    ->withoutOverlapping(20);
+
 // نرخِ سرویس‌های ساعتی باید خودکار با قیمتِ تازهٔ کاتالوگ بالا بیاید؛ وگرنه
 // فاصلهٔ بینِ تغییرِ بهای زیرساخت و اجرای دستیِ مدیر، ضررِ نقدیِ ساعتی است.
 // دقیقه‌های ۰۵/۲۰/۳۵/۵۰ عمداً پنج دقیقه بعد از سینک‌های :۰۰/:۱۵/:۳۰/:۴۵ است:

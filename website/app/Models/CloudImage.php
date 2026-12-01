@@ -169,6 +169,10 @@ class CloudImage extends Model
                 && ! str_starts_with((string) $row->provider_ref, $plan->provider_ref.'|')) {
                 return false;
             }
+            if ($plan->isRobotGpu() && ($row->kind !== 'os'
+                || ! in_array((string) $row->provider_ref, (array) data_get($plan->network_terms, 'os_refs', []), true))) {
+                return false;
+            }
             if (! self::providerAccessIsAutomated((string) $plan->provider, $row)) {
                 return false;
             }

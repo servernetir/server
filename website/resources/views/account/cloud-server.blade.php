@@ -38,6 +38,7 @@
      VPS این‌جا دروغ است (واقعیت ۵ تا ۳۰ دقیقه). image_key در لحظهٔ ساخت روی
      نمونه هست؛ اگر هنوز نمونه نداریم از خودِ سرویس می‌خوانیم. */
   $gpuLine = str_starts_with((string) ($inst->image_key ?? $service->cloud_image_key ?? ''), 'gpu-');
+  $dedicatedGpu = \App\Services\Cloud\RobotGpuSales::handles($service);
   $capacityOrder = (array) data_get($service->provision_meta, 'gpu_capacity_order', []);
   $capacityDisplayState = \App\Services\Cloud\GpuCapacityOrders::displayState($service);
   $capacityWaiting = ($capacityOrder['version'] ?? null) === 1
@@ -73,6 +74,7 @@
     $steps = collect(['ordered', 'preparing', 'allocating', 'downloading', 'starting', 'ready'])
       ->map(fn($step) => ['k' => $step, 't' => __('ui.cs_stage_'.$step), 'd' => __('ui.cs_gpu_step_'.$step)])->all();
   }
+  $gpuIdle = $gpuIdle ?? null;
 @endphp
 
 {{-- ═══ رشته‌های JS سه‌زبانه ═══
@@ -116,6 +118,12 @@
     'gpu_phase_starting'    => __('ui.cs_gpu_phase_starting'),
     'gpu_phase_gateway'     => __('ui.cs_gpu_phase_gateway'),
     'gpu_elapsed'           => __('ui.cs_gpu_elapsed'),
+    'idle_running'          => __('gpu-idle.running'),
+    'idle_checking'         => __('gpu-idle.checking'),
+    'idle_countdown'        => __('gpu-idle.countdown'),
+    'idle_preview'          => __('gpu-idle.preview'),
+    'idle_due'              => __('gpu-idle.due'),
+    'idle_remaining'        => __('gpu-idle.remaining'),
   ];
 @endphp
 <script>window.T = @json($T);</script>
@@ -160,6 +168,20 @@
   <div class="pnl-sec" style="border-color:var(--danger-line)">
     <div class="pnl-sec-b" style="color:var(--danger);font-size:13.5px;line-height:2">{{ \App\Support\PanelText::text($errors->first()) }}</div>
   </div>
+@endif
+
+@if($gpuIdle)
+<section class="pnl-sec" id="gpu-idle-retention">
+  <div class="pnl-sec-h"><h2>{{ __('gpu-idle.title') }}</h2></div>
+  <div class="pnl-sec-b">
+    <p class="dm-note">{{ __(config('gpu_idle.enforce', false) ? 'gpu-idle.policy' : 'gpu-idle.preview_policy') }}</p>
+    <p id="gpu-idle-state" aria-live="polite" style="margin:12px 0 6px">{{ __('gpu-idle.checking') }}</p>
+    <div id="gpu-idle-clock-wrap" hidden>
+      <output id="gpu-idle-clock" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--warn)"></output>
+      <p class="dm-note" style="margin-top:8px">{{ __('gpu-idle.delete_at') }} <time id="gpu-idle-date"></time></p>
+    </div>
+  </div>
+</section>
 @endif
 
 {{-- ═══ سرور در حالِ ساخت — تجربهٔ زنده ═══
@@ -218,7 +240,7 @@
       <span class="cb-live"><i></i>{{ __('ui.cs_build_live') }}</span>
     </div>
     <div class="pnl-sec-b">
-      <p class="cb-lead">{!! __($gpuLine ? (\App\Services\Cloud\GpuCapacityOrders::unpaid($service) ? 'ui.gpu_building_unpaid' : 'ui.cs_building_gpu_p') : 'ui.cs_building_p') !!}</p>
+      <p class="cb-lead">{!! __($dedicatedGpu ? 'dedicated_gpu.delivery_wait' : ($gpuLine ? (\App\Services\Cloud\GpuCapacityOrders::unpaid($service) ? 'ui.gpu_building_unpaid' : 'ui.cs_building_gpu_p') : 'ui.cs_building_p')) !!}</p>
 
       <ol class="cb-steps" id="cb-steps" data-stage="{{ $stageIdx }}"
           data-status-url="{{ lroute('account.cloud.status', $service) }}">
@@ -552,7 +574,7 @@
              شود — مگر روی پلنِ interruptible که واقعاً رایگان است). --}}
         @if(in_array('off', $powerActions ?? [], true))
         <form method="post" action="{{ lroute('account.cloud.power', $service) }}"
-              data-confirm="{{ $billsWhileOff ? __('ui.cs_confirm_off_billed') : __('ui.cs_confirm_off') }}" data-confirm-danger>
+              data-confirm="{{ $billsWhileOff ? __('ui.cs_confirm_off_billed') : ($gpuIdle && config('gpu_idle.enforce', false) ? __('gpu-idle.confirm_off') : __('ui.cs_confirm_off')) }}" data-confirm-danger>
           @csrf<input type="hidden" name="action" value="off">
           <button class="pnl-btn danger"><svg class="icon"><use href="#i-zap"/></svg>{{ __('ui.cs_power_off') }}</button>
         </form>
@@ -644,7 +666,9 @@
     @endif
 
     @if($service->isHourly() && (bool) $service->cloudPlan?->is_interruptible)
-      <p class="dm-note">{{ __('ui.gpu_hourly_lifecycle') }}</p>
+      @unless($gpuIdle)
+        <p class="dm-note">{{ __('ui.gpu_hourly_lifecycle') }}</p>
+      @endunless
     @elseif(! empty($creditOut))
       <form method="post" action="{{ lroute('account.cloud.credit-out', $service) }}" style="margin-top:16px">
         @csrf
@@ -1096,6 +1120,54 @@
   var initialGpuStatus = {{ Illuminate\Support\Js::from($gpuLine ? $inst?->status : null) }};
   var steps     = document.getElementById('cb-steps');
 
+  // The browser only displays the server's absolute deadline. Never trigger
+  // release from a tab and never continue a stale countdown after verification
+  // expires, a failed status request, or a new running/building state.
+  var idleCard = document.getElementById('gpu-idle-retention');
+  var idleState = document.getElementById('gpu-idle-state');
+  var idleWrap = document.getElementById('gpu-idle-clock-wrap');
+  var idleClock = document.getElementById('gpu-idle-clock');
+  var idleDate = document.getElementById('gpu-idle-date');
+  var idleSnapshot = null;
+  var idleReceived = 0;
+  var idleLocale = document.documentElement.lang || 'en';
+  function setIdle(snapshot) {
+    if (!idleCard) { return; }
+    idleSnapshot = snapshot;
+    idleReceived = performance.now();
+    paintIdle();
+  }
+  function paintIdle() {
+    if (!idleCard) { return; }
+    var d = idleSnapshot;
+    var phase = d ? d.phase : 'checking';
+    var showClock = d && (phase === 'countdown' || phase === 'preview')
+      && Number.isFinite(d.deadline) && Number.isFinite(d.server_now) && Number.isFinite(d.valid_until);
+    var serverNow = showClock ? d.server_now + Math.max(0, performance.now() - idleReceived) / 1000 : 0;
+    if (showClock && serverNow >= d.valid_until) { showClock = false; phase = 'checking'; }
+    var remaining = showClock ? Math.max(0, Math.ceil(d.deadline - serverNow)) : 0;
+    var label = (showClock && remaining === 0 && phase === 'countdown') ? T.idle_due
+      : (T['idle_' + phase] || T.idle_checking);
+    if (idleState.textContent !== label) { idleState.textContent = label; }
+    idleWrap.hidden = !showClock;
+    if (!showClock) { return; }
+    var days = Math.floor(remaining / 86400);
+    var hours = Math.floor(remaining / 3600) % 24;
+    var minutes = Math.floor(remaining / 60) % 60;
+    var secs = remaining % 60;
+    var number = new Intl.NumberFormat(idleLocale, {useGrouping:false});
+    var digits = new Intl.NumberFormat(idleLocale, {useGrouping:false, minimumIntegerDigits:2});
+    var clock = [hours, minutes, secs].map(function(v){ return digits.format(v); }).join(':');
+    idleClock.textContent = T.idle_remaining.replace(':days', number.format(days)).replace(':clock', clock);
+    var date = new Date(d.deadline * 1000);
+    idleDate.dateTime = date.toISOString();
+    idleDate.textContent = date.toLocaleString(idleLocale, {dateStyle:'medium', timeStyle:'short'});
+  }
+  if (idleCard) {
+    setIdle({{ Illuminate\Support\Js::from($gpuIdle) }});
+    setInterval(paintIdle, 1000);
+  }
+
   /* ── نوارِ مرحله‌ها ──
      🔴 هیچ عددی این‌جا ساخته نمی‌شود. تنها کاری که می‌کند این است که کلاسِ
      مرحله‌ها را با شمارهٔ مرحله‌ای که **سرور** گفته هم‌تراز کند. اگر روزی
@@ -1178,6 +1250,7 @@
           window.location.reload();
           return;
         }
+        setIdle(d.ok === true ? (d.gpu_idle || null) : null);
         // The customer may be watching while provisioning fails or recovers.
         // Reload once when the safe issue code changes, then keep polling so
         // an admin reconciliation can restore the normal delivery screen.
@@ -1222,7 +1295,7 @@
 
         setTimeout(poll, tick);
       })
-      .catch(function(){ setTimeout(poll, tick * 2); });
+      .catch(function(){ setIdle(null); setTimeout(poll, tick * 2); });
   }
 
   setTimeout(poll, tick);

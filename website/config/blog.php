@@ -12,13 +12,13 @@ return [
     'per_page' => 9,
 
     'categories' => [
-        'hosting'   => ['icon' => 'server', 'accent' => 'cyan',   'fa' => 'هاست و سرور',        'en' => 'Hosting & Servers',   'tr' => 'Hosting & Sunucu'],
-        'cloud'     => ['icon' => 'cloud',  'accent' => 'violet', 'fa' => 'ابر و زیرساخت',       'en' => 'Cloud & Infrastructure', 'tr' => 'Bulut & Altyapı'],
-        'security'  => ['icon' => 'shield', 'accent' => 'green',  'fa' => 'امنیت',               'en' => 'Security',            'tr' => 'Güvenlik'],
-        'seo'       => ['icon' => 'trend',  'accent' => 'green',  'fa' => 'سئو و دیجیتال مارکتینگ', 'en' => 'SEO & Marketing',   'tr' => 'SEO & Pazarlama'],
-        'tutorial'  => ['icon' => 'book',   'accent' => 'amber',  'fa' => 'آموزش',               'en' => 'Tutorials',          'tr' => 'Eğitimler'],
-        'tech'      => ['icon' => 'cpu',    'accent' => 'cyan',   'fa' => 'تکنولوژی',            'en' => 'Technology',         'tr' => 'Teknoloji'],
-        'business'  => ['icon' => 'coins',  'accent' => 'violet', 'fa' => 'کسب‌وکار',            'en' => 'Business',           'tr' => 'İş'],
+        'hosting'   => ['icon' => 'server', 'accent' => 'cyan',   'fa' => 'هاست و سرور',        'en' => 'Hosting & Servers',   'tr' => 'Hosting & Sunucu', 'ru' => 'Хостинг и серверы', 'az' => 'Hostinq və serverlər', 'fr' => 'Hébergement et serveurs', 'ar' => 'الاستضافة والخوادم'],
+        'cloud'     => ['icon' => 'cloud',  'accent' => 'violet', 'fa' => 'ابر و زیرساخت',       'en' => 'Cloud & Infrastructure', 'tr' => 'Bulut & Altyapı', 'ru' => 'Облако и инфраструктура', 'az' => 'Bulud və infrastruktur', 'fr' => 'Cloud et infrastructure', 'ar' => 'السحابة والبنية التحتية'],
+        'security'  => ['icon' => 'shield', 'accent' => 'green',  'fa' => 'امنیت',               'en' => 'Security',            'tr' => 'Güvenlik', 'ru' => 'Безопасность', 'az' => 'Təhlükəsizlik', 'fr' => 'Sécurité', 'ar' => 'الأمان'],
+        'seo'       => ['icon' => 'trend',  'accent' => 'green',  'fa' => 'سئو و دیجیتال مارکتینگ', 'en' => 'SEO & Marketing',   'tr' => 'SEO & Pazarlama', 'ru' => 'SEO и маркетинг', 'az' => 'SEO və marketinq', 'fr' => 'SEO et marketing', 'ar' => 'تحسين محركات البحث والتسويق'],
+        'tutorial'  => ['icon' => 'book',   'accent' => 'amber',  'fa' => 'آموزش',               'en' => 'Tutorials',          'tr' => 'Eğitimler', 'ru' => 'Руководства', 'az' => 'Təlimatlar', 'fr' => 'Tutoriels', 'ar' => 'أدلة تعليمية'],
+        'tech'      => ['icon' => 'cpu',    'accent' => 'cyan',   'fa' => 'تکنولوژی',            'en' => 'Technology',         'tr' => 'Teknoloji', 'ru' => 'Технологии', 'az' => 'Texnologiya', 'fr' => 'Technologie', 'ar' => 'التقنية'],
+        'business'  => ['icon' => 'coins',  'accent' => 'violet', 'fa' => 'کسب‌وکار',            'en' => 'Business',           'tr' => 'İş', 'ru' => 'Бизнес', 'az' => 'Biznes', 'fr' => 'Entreprise', 'ar' => 'الأعمال'],
     ],
 
     /*

@@ -52,12 +52,17 @@ class ToolController extends Controller
             $all = is_file($file) ? (array) require $file : [];
         }
 
-        $entry = $all[$slug][app()->getLocale()] ?? $all[$slug]['fa'] ?? [];
+        $localized = $all[$slug][app()->getLocale()] ?? null;
+        $entry = $localized ?? $all[$slug]['fa'] ?? [];
 
         return [
             'intro' => $entry['intro'] ?? '',
             'steps' => $entry['steps'] ?? [],
             'faq'   => $entry['faq'] ?? [],
+            // Search metadata must be native to the requested locale; never
+            // use the Persian content fallback as another language's snippet.
+            'meta_title' => $localized['meta_title'] ?? null,
+            'meta_description' => $localized['meta_description'] ?? null,
         ];
     }
 

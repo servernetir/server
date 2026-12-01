@@ -39,10 +39,22 @@ class LookupController extends Controller
                 ?: $request->ip();
         }
 
+        $cfg = $types[$type];
+        $labels = $this->navigationLabels($types);
+        $locale = app()->getLocale();
+        $copy = config("lookup-record-copy.$type.$locale");
+        if (is_array($copy) && ! isset($cfg[$locale])) {
+            $cfg[$locale] = [
+                't' => $labels[$type],
+                'placeholder' => $copy['placeholder'] ?? $cfg['en']['placeholder'],
+            ] + $copy;
+        }
+
         return view('pages.lookup', [
             'type'    => $type,
-            'cfg'     => $types[$type],
+            'cfg'     => $cfg,
             'prefill' => $prefill,
+            'labels'  => $labels,
             /*
             | 🔴 canonical می‌گوید صفحه **چیست**، نه از کجا درخواست شده.
             |
@@ -126,7 +138,21 @@ class LookupController extends Controller
         return view('pages.toolhub', [
             'hub' => $hub,
             'cfg' => $hubs[$hub],
+            'labels' => $this->navigationLabels(config('lookup.types')),
         ]);
+    }
+
+    /** Keep partial navigation translations separate from complete detail copy. */
+    private function navigationLabels(array $types): array
+    {
+        $labels = [];
+        $locale = app()->getLocale();
+        $translated = config('lookup-navigation.labels', []);
+        foreach ($types as $key => $tool) {
+            $labels[$key] = $tool[$locale]['t'] ?? $translated[$key][$locale] ?? lc($tool)['t'];
+        }
+
+        return $labels;
     }
 
     /** POST /api/dns-report — گزارش کامل همه‌ی رکوردهای DNS یک دامنه */

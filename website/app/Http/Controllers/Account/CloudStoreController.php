@@ -114,7 +114,10 @@ class CloudStoreController extends Controller
         if ($n8n) {
             return app(\App\Services\Cloud\ManagedN8nCatalog::class)->quote($plan, $cycle);
         }
-        if ($plan->provider === 'vpstc' && $cycle !== 'monthly') {
+        if (($plan->provider === 'vpstc' || $plan->isRobotGpu()) && $cycle !== 'monthly') {
+            return 0;
+        }
+        if ($plan->isRobotGpu() && (int) ($addons['extra_ipv4'] ?? 0) !== 0) {
             return 0;
         }
         $months = Service::monthsIn($cycle);
@@ -123,7 +126,7 @@ class CloudStoreController extends Controller
             return 0;
         }
 
-        $discount = in_array($plan->provider, ['salad', 'lightnode', 'vpstc'], true) ? 0
+        $discount = $plan->isRobotGpu() || in_array($plan->provider, ['salad', 'lightnode', 'vpstc'], true) ? 0
             : (int) (config('billing.cycles.'.$cycle.'.discount_pct') ?? 0);
         $discount = max(0, min(90, $discount));
 
@@ -617,6 +620,10 @@ class CloudStoreController extends Controller
         ?\App\Services\Cloud\CloudImageRegionLookup $regions = null): bool
     {
         foreach ($rows as $row) {
+            if ($offer->isRobotGpu() && ($row->provider !== $offer->provider || $row->kind !== 'os'
+                || ! in_array((string) $row->provider_ref, (array) data_get($offer->network_terms, 'os_refs', []), true))) {
+                continue;
+            }
             if ((string) $row->provider === 'salad'
                 && \App\Services\Cloud\SaladClient::salesPaused((string) $row->key)) {
                 continue;
@@ -961,6 +968,7 @@ class CloudStoreController extends Controller
         $planCards = [];    // دادهٔ نمایشیِ امن (بی‌هیچ ستونِ زیرساخت)
         $hourlyMap = [];    // slug => ['rate','min','existing']
         $addonMap = [];     // slug => bool  (آیا IP اضافه روی این اسلاگ شدنی است)
+        $dedicatedGpuQuotes = [];
 
         $cycles = self::cycles();
         $taxPct = self::taxPercent();
@@ -1004,7 +1012,7 @@ class CloudStoreController extends Controller
                     'per' => self::monthlyEquivalent($offer, $cy),
                     'setup' => $setupIrt,
                     'first' => $price + $setupIrt + (int) round(($price + $setupIrt) * $taxPct / 100),
-                    'save' => in_array($offer->provider, ['salad', 'lightnode', 'vpstc'], true) ? 0 : (int) (config('billing.cycles.'.$cy.'.discount_pct') ?? 0),
+                    'save' => $offer->isRobotGpu() || in_array($offer->provider, ['salad', 'lightnode', 'vpstc'], true) ? 0 : (int) (config('billing.cycles.'.$cy.'.discount_pct') ?? 0),
                 ];
             }
 
@@ -1014,6 +1022,9 @@ class CloudStoreController extends Controller
                 // مدلِ کارتِ گرافیک — بی‌این، دو پلنِ GPU با هسته/رم/دیسکِ یکسان
                 // دو کارتِ بایت‌به‌بایت یکسان می‌شوند و مشتری «تکراری» می‌بیند
                 'gpu' => trim((string) $offer->gpu_model),
+                'dedicatedGpu' => $offer->isRobotGpu(),
+                'gpuCount' => max(1, (int) $offer->gpu_count),
+                'gpuVram' => (int) ((int) $offer->gpu_vram_mb / 1024),
                 'vcpu' => (int) $offer->vcpu,
                 'ram' => $offer->ramLabel(),
                 'disk' => $offer->diskLabel(),
@@ -1074,9 +1085,12 @@ class CloudStoreController extends Controller
             // ⚠️ به‌ازای **هر اسلاگ**، نه فقط اسلاگِ انتخابی. قبلاً یک بولینِ واحد
             // بود و عوض‌کردنِ پلن، انتخابگرِ IP را روی پلنی جا می‌گذاشت که سرِ
             // ثبتِ سفارش ردش می‌کرد.
-            $addonMap[(string) $slug] = $rows->contains(
+            $addonMap[(string) $slug] = ! $offer->isRobotGpu() && $rows->contains(
                 fn (CloudPlan $p) => $addonSvc->planSupports($p, ['extra_ipv4' => 1], $manager)
             );
+            if ($offer->isRobotGpu()) {
+                $dedicatedGpuQuotes[(string) $slug] = app(\App\Services\Cloud\RobotGpuSales::class)->offerToken($offer);
+            }
         }
 
         // کارت‌های «هست ولی الان نمی‌شود خرید» — با دلیلِ صادق، بی‌قیمت.
@@ -1134,6 +1148,7 @@ class CloudStoreController extends Controller
             'imageMap' => $imageMap,
             'imageReasons' => $imageReasons,
             'priceMap' => $priceMap,
+            'dedicatedGpuQuotes' => $dedicatedGpuQuotes,
             'cycles' => $cycles,
             'cycleLabels' => collect($cycles)->mapWithKeys(fn ($c) => [$c => Service::labelFor($c)])->all(),
             // ماه‌های هر دوره — جاوااسکریپت با همین، بهایِ IP اضافه را به مبلغِ
@@ -1225,6 +1240,9 @@ class CloudStoreController extends Controller
             'on_credit_out' => ['nullable', 'string', Rule::in(['suspend', 'convert', 'terminate'])],
             'quoted_hourly_irt' => ['nullable', 'integer', 'min:0'],
             'gpu_request_key' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{40}$/D'],
+            'robot_gpu_token' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/D'],
+            'robot_gpu_request_key' => ['nullable', 'string', 'regex:/^[a-f0-9]{40}$/D'],
+            'robot_gpu_accept' => ['nullable', 'boolean'],
         ], [], [
             'location' => __('ui.cvb_a_location'), 'plan' => __('ui.cvb_a_plan'),
             'image' => __('ui.cvb_a_image'), 'cycle' => __('ui.cvb_a_cycle'),
@@ -1293,6 +1311,34 @@ class CloudStoreController extends Controller
 
         if (! in_array($data['image'], $allowed, true)) {
             return back()->withInput()->withErrors(['image' => __('ui.cvb_e_image')]);
+        }
+
+        $dedicatedGpuMeta = null;
+        if ($offer->isRobotGpu()) {
+            $sales = app(\App\Services\Cloud\RobotGpuSales::class);
+            if (! $sales->eligible($customer)) {
+                return back()->withInput()->withErrors(['plan' => __('dedicated_gpu.gate_error')]);
+            }
+            if ($wantsHourly || $data['cycle'] !== 'monthly' || (int) ($data['extra_ipv4'] ?? 0) !== 0 || $n8n) {
+                return back()->withInput()->withErrors(['cycle' => __('dedicated_gpu.term_error')]);
+            }
+            if (! $request->boolean('robot_gpu_accept') || empty($data['robot_gpu_request_key'])) {
+                return back()->withInput()->withErrors(['plan' => __('dedicated_gpu.terms_error')]);
+            }
+            if (! hash_equals($sales->offerToken($offer), (string) ($data['robot_gpu_token'] ?? ''))
+                || ($liveQuote = $sales->review($offer, (string) $data['image'])) === null) {
+                return back()->withInput()->withErrors(['plan' => __('dedicated_gpu.price_changed')]);
+            }
+            $profile = $customer->defaultProfile();
+            $dedicatedGpuMeta = [
+                'contract' => \App\Services\Cloud\RobotGpuCatalog::CONTRACT,
+                'terms' => $sales->termsRevision(), 'accepted_at' => now()->toIso8601String(),
+                'expiry_mode' => 'terminate', 'request_key' => $data['robot_gpu_request_key'],
+                'profile_id' => (int) $profile->id, 'country' => strtoupper((string) $profile->country),
+                'eligibility_fingerprint' => $sales->eligibilityFingerprint($profile),
+                'product_signature' => $sales->productSignature($offer, $liveQuote['image_ref']),
+                'monthly_irt' => (int) $offer->price_irt, 'setup_irt' => $offer->setupIrt(),
+            ];
         }
 
         if ($offer->provider === 'lightnode') {
@@ -1422,10 +1468,33 @@ class CloudStoreController extends Controller
         | **هیچ ردیفِ خریدی در تاریخچهٔ سرویس ثبت نمی‌شد** و صفحهٔ تاریخچه برای
         | هر سرورِ ابری خالی می‌مانْد — با پاسخِ ۲۰۰ و بی‌هیچ خطایی.
         */
-        [$service, $invoice] = DB::transaction(function () use ($customer, $offer, $data, $cycle, $price, $taxPct, $label, $description, $addons, $sshKey) {
+        [$service, $invoice, $replayed] = DB::transaction(function () use ($customer, $offer, $data, $cycle, $price, $taxPct, $label, $description, $addons, $sshKey, $dedicatedGpuMeta) {
+            if ($dedicatedGpuMeta !== null) {
+                $lockedCustomer = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+                $previous = Service::where('customer_id', $customer->id)
+                    ->where('provision_meta->dedicated_gpu->request_key', $dedicatedGpuMeta['request_key'])->first();
+                if ($previous !== null) {
+                    $invoice = $previous->invoices()->whereKey(data_get($previous->provision_meta, 'dedicated_gpu.invoice_id'))->first();
+                    if ($invoice && (int) $previous->cloud_plan_id === (int) $offer->id
+                        && $previous->cloud_image_key === $data['image']
+                        && data_get($previous->provision_meta, 'dedicated_gpu.product_signature') === $dedicatedGpuMeta['product_signature']) {
+                        return [$previous, $invoice, true];
+                    }
+                    throw \Illuminate\Validation\ValidationException::withMessages(['plan' => __('dedicated_gpu.price_changed')]);
+                }
+                $fresh = CloudPlan::whereKey($offer->id)->lockForUpdate()->first();
+                $sales = app(\App\Services\Cloud\RobotGpuSales::class);
+                if (! $fresh || $fresh->blockedReason() !== null
+                    || ! $sales->eligible($lockedCustomer) || ! $lockedCustomer->defaultProfile()
+                    || $sales->eligibilityFingerprint($lockedCustomer->defaultProfile()) !== $dedicatedGpuMeta['eligibility_fingerprint']
+                    || ! hash_equals($sales->offerToken($fresh), (string) $data['robot_gpu_token'])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['plan' => __('dedicated_gpu.price_changed')]);
+                }
+            }
             $service = Service::create([
                 'customer_id' => $customer->id,
-                'name' => mb_substr((($data['application'] ?? null) === 'n8n' ? 'n8n · ' : '').__('ui.svc_name_vps', ['label' => $label]), 0, 150),
+                'name' => mb_substr($dedicatedGpuMeta !== null ? __('dedicated_gpu.service_name', ['label' => $label])
+                    : ((($data['application'] ?? null) === 'n8n' ? 'n8n · ' : '').__('ui.svc_name_vps', ['label' => $label])), 0, 150),
                 'description' => $description,
                 'currency_code' => 'IRT',
                 'price' => $price,
@@ -1437,9 +1506,10 @@ class CloudStoreController extends Controller
                 // `provision_status=pending` را می‌سازد **بی‌آنکه** پرداخت را
                 // بسنجد. پس گذاشتنِ «pending» در لحظهٔ سفارش یعنی خریدنِ سرورِ
                 // واقعی برای سفارشِ پرداخت‌نشده. صف بعد از پرداخت پر می‌شود.
-                'provision_meta' => ($data['application'] ?? null) === 'n8n'
+                'provision_meta' => $dedicatedGpuMeta !== null ? ['dedicated_gpu' => $dedicatedGpuMeta]
+                    : (($data['application'] ?? null) === 'n8n'
                     ? ['application' => 'n8n', 'n8n_price_basis' => 'catalog_plus_20',
-                        'n8n_source_plan_id' => app(\App\Services\Cloud\ManagedN8nCatalog::class)->source($offer)?->id] : null,
+                        'n8n_source_plan_id' => app(\App\Services\Cloud\ManagedN8nCatalog::class)->source($offer)?->id] : null),
                 'cloud_plan_id' => $offer->id,
                 'cloud_image_key' => (string) $data['image'],
                 'cloud_ssh_key_id' => $sshKey?->id,
@@ -1450,8 +1520,16 @@ class CloudStoreController extends Controller
                 'plan' => (string) $offer->public_name,
             ]);
 
-            return [$service, $this->issueOrderInvoice($service, $offer, $label)];
+            $invoice = $this->issueOrderInvoice($service, $offer, $label);
+            if ($dedicatedGpuMeta !== null) {
+                $service->forceFill(['provision_meta' => ['dedicated_gpu' => $dedicatedGpuMeta + ['invoice_id' => $invoice->id]]])->save();
+            }
+            return [$service, $invoice, false];
         });
+
+        if ($replayed) {
+            return redirect(lroute('account.invoice', $invoice));
+        }
 
         try {
             ActivityLog::forService($service, 'purchase',
@@ -1729,7 +1807,7 @@ class CloudStoreController extends Controller
             'paid' => 0,
             'status' => 'unpaid',
             'issued_at' => now(),
-            'note' => \App\Services\Cloud\ManagedN8nCatalog::handles($service) ? $service->name
+            'note' => (\App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
                 : __('ui.svc_name_vps', ['label' => $offer->public_name]),
         ]);
 
@@ -1737,7 +1815,7 @@ class CloudStoreController extends Controller
 
         InvoiceItem::create(app(\App\Services\Marketing\InvoiceContext::class)->attributes($service, 'purchase', cloud: $offer) + [
             'invoice_id' => $invoice->id,
-            'title' => (\App\Services\Cloud\ManagedN8nCatalog::handles($service) ? $service->name
+            'title' => ((\App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
                 : __('ui.svc_name_vps', ['label' => $offer->public_name])).' ('.$service->cycleLabel().')',
             'description' => $label,
             'quantity' => 1,

@@ -10,8 +10,13 @@ on:
       - 'website/config/datacenter_content.php'
       - 'website/config/parts_content.php'
       - 'website/config/hardware_shop.php'
+      - 'website/config/servers.php'
+      - 'website/config/servers-localization.php'
+      - 'website/tests/Feature/LegacyServerFallbackLocalizationTest.php'
       - 'website/app/Models/ServerPart.php'
+      - 'website/app/Models/PhysicalServer.php'
       - 'website/database/catalog/datacenter-equipment-20261124.json'
+      - 'website/database/catalog/hardware-products-20261014.json'
       - 'website/resources/views/pages/hardware-planner.blade.php'
       - 'website/resources/views/partials/datacenter-*.blade.php'
       - 'website/resources/views/partials/equipment-*.blade.php'
@@ -19,10 +24,24 @@ on:
       - 'website/public/assets/js/datacenter-planner.js'
       - 'website/lang/**/equipment.php'
       - 'website/tests/Feature/DatacenterEquipmentTest.php'
+      - 'website/tests/Feature/LegacyCpuCatalogLocalizationTest.php'
+      - 'website/tests/Feature/LegacyServerPatchLocalizationTest.php'
       - 'website/tests/js/datacenter-planner.test.cjs'
       - 'website/tests/js/datacenter-browser.test.cjs'
+      - 'website/tests/js/hardware-growth-browser.test.cjs'
+      - 'website/scripts/localization-catalog-audit.mjs'
+      - 'website/tests/localization-catalog-audit-test.mjs'
+      - 'website/scripts/localize-legacy-cpu-catalog.py'
+      - 'website/tests/localization-legacy-cpu-catalog-test.py'
+      - 'website/scripts/localize-legacy-storage-memory.py'
+      - 'website/tests/localization-legacy-storage-memory-test.py'
+      - 'website/scripts/localize-legacy-remaining-parts.py'
+      - 'website/tests/localization-legacy-remaining-parts-test.py'
+      - 'website/scripts/localize-legacy-server-patches.py'
+      - 'website/tests/localization-legacy-server-patches-test.py'
       - 'scripts/datacenter-equipment-20261124/**'
       - 'website/database/catalog/hardware-growth-20261123.json'
+      - 'website/database/catalog/hardware-guidance-20261014.json'
       - 'website/resources/views/pages/parts-*.blade.php'
       - 'website/resources/views/pages/part-detail.blade.php'
       - 'website/resources/views/pages/server*.blade.php'
@@ -75,12 +94,21 @@ jobs:
           DATACENTER_BROWSER_FIXTURES: ${{ runner.temp }}/datacenter-browser-fixtures
         run: |
           mkdir -p "$DATACENTER_BROWSER_FIXTURES"
-          vendor/bin/phpunit tests/Feature/DatacenterEquipmentTest.php tests/Feature/HardwareOrganicGrowthTest.php tests/Feature/HardwareCatalogTest.php tests/Feature/PartsAreCrawlableTest.php tests/Feature/PartsShopTest.php tests/Feature/PartsCategoryContentIsUniqueTest.php tests/Feature/PartsCatalogueContentTest.php tests/Feature/PartsShopSurvivesMissingTableTest.php tests/Feature/PhysicalServerShopTest.php tests/Feature/HardwareSeoOverlayTest.php tests/Feature/LlmsTxtIsCompleteTest.php --colors=never
+          vendor/bin/phpunit tests/Feature/DatacenterEquipmentTest.php tests/Feature/LegacyCpuCatalogLocalizationTest.php tests/Feature/LegacyServerPatchLocalizationTest.php tests/Feature/LegacyServerFallbackLocalizationTest.php tests/Feature/HardwareOrganicGrowthTest.php tests/Feature/HardwareCatalogTest.php tests/Feature/PartsAreCrawlableTest.php tests/Feature/PartsShopTest.php tests/Feature/PartsCategoryContentIsUniqueTest.php tests/Feature/PartsCatalogueContentTest.php tests/Feature/PartsShopSurvivesMissingTableTest.php tests/Feature/PhysicalServerShopTest.php tests/Feature/HardwareSeoOverlayTest.php tests/Feature/LlmsTxtIsCompleteTest.php --colors=never
       - name: Verify deterministic catalogue and calculator
         run: |
           node scripts/datacenter-equipment-20261124/build-catalog.cjs
           git diff --exit-code -- website/database/catalog/datacenter-equipment-20261124.json
           node --test website/tests/js/datacenter-planner.test.cjs
+          node website/tests/localization-catalog-audit-test.mjs
+          python3 -B website/scripts/localize-legacy-cpu-catalog.py --check
+          python3 -B website/tests/localization-legacy-cpu-catalog-test.py
+          python3 -B website/scripts/localize-legacy-storage-memory.py --check
+          python3 -B website/tests/localization-legacy-storage-memory-test.py
+          python3 -B website/scripts/localize-legacy-remaining-parts.py --check
+          python3 -B website/tests/localization-legacy-remaining-parts-test.py
+          python3 -B website/scripts/localize-legacy-server-patches.py --check
+          python3 -B website/tests/localization-legacy-server-patches-test.py
           python3 -m unittest discover -s scripts/datacenter-equipment-20261124 -p 'test_release.py'
       - name: Test real mobile and desktop browser interactions
         working-directory: website
@@ -89,4 +117,4 @@ jobs:
         run: |
           npm ci --prefix tests/js --ignore-scripts
           tests/js/node_modules/.bin/playwright install --with-deps chromium
-          node --test tests/js/datacenter-browser.test.cjs
+          node --test tests/js/datacenter-browser.test.cjs tests/js/hardware-growth-browser.test.cjs

@@ -539,4 +539,5 @@ body.imp-on #clp-results-title{ scroll-margin-top:calc(var(--header-h,112px) + v
   apply();
 })();
 </script>
+@include('partials.crypto-hosting-link')
 @endsection

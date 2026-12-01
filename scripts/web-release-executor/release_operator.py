@@ -17,8 +17,12 @@ from pathlib import Path
 
 from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
-                    canonical, checked_candidates, load_bundle, parse, profile, require, sha, validate_scope)
-from transaction import ReleaseError, install, read_relative, rollback, shared_locks
+                    SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE,
+                    CRYPTO_HOSTING_CORE_RELEASE, canonical, checked_candidates, load_bundle, parse, profile,
+                    require, sha, validate_scope)
+from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
+from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
+                         validate_transaction_scope)
 
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
@@ -30,8 +34,16 @@ MAX_WINDOW = 3600
 BRAIN_AUDIT_INERT_ROLLOUT = 'brain_audit_sources_only_with_credentials_unconfigured/v1'
 INTEGRATION_ROLLOUT = 'preserve_live_ru_az_urls_and_sequential_rollout/v1'
 FR_AR_STAGING_ROLLOUT = 'stage_unpublished_fr_ar_dictionaries_only/v1'
-BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v1'
-BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v1'
+# Stale v1 attempts were prepared without the final transaction allowlist.
+# A corrected operator requires a fresh plan and its matching owner signature.
+BROWSER_PUSH_INERT_ROLLOUT = 'stage_inert_browser_push_additions_with_both_flags_off/v2'
+BROWSER_PUSH_WIRING_ROLLOUT = 'bind_browser_push_after_source_a_locked_vendor_and_schema_with_both_flags_off/v2'
+SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_middleware/v1'
+GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
+CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
+GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
+                                       GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE)
 
 
 def run_tool(argv, reason):
@@ -84,6 +96,12 @@ def check_caches(home):
                     for path in cache.iterdir()), 'release_requires_separate_cached_config_plan')
 
 
+def check_seo_dependency(home, release):
+    if release == SEO_DISCOVERY_RELEASE:
+        destination, allowed = SEO_DISCOVERY_DEPENDENCY
+        require(sha(read_relative(home, destination)[0]) in allowed, 'seo_market_dependency_drift')
+
+
 def target_dir(home):
     parent = private_dir(home/'deploy-backups')
     return private_dir(parent/'web-release-executor')
@@ -110,6 +128,14 @@ def identity(enrolled, state, manifest, key, rows):
         plan['rollout_contract'] = BROWSER_PUSH_WIRING_ROLLOUT
     elif enrolled['release'] == BRAIN_AUDIT_RELEASE:
         plan['rollout_contract'] = BRAIN_AUDIT_INERT_ROLLOUT
+    elif enrolled['release'] == SEO_DISCOVERY_RELEASE:
+        plan['rollout_contract'] = SEO_DISCOVERY_ROLLOUT
+    elif enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
+        plan['rollout_contract'] = GPU_PUBLIC_PRICES_ROLLOUT
+    elif enrolled['release'] == GPU_STORAGE_FAQ_RELEASE:
+        plan['rollout_contract'] = GPU_STORAGE_FAQ_ROLLOUT
+    elif enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+        plan['rollout_contract'] = CRYPTO_HOSTING_CORE_ROLLOUT
     return plan
 
 
@@ -138,6 +164,18 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == BRAIN_AUDIT_RELEASE:
             require(plan.get('rollout_contract') == BRAIN_AUDIT_INERT_ROLLOUT, 'invalid_brain_audit_rollout')
             window['brain_audit_credentials_unconfigured_and_worker_disabled_confirmed_by_owner'] = True
+        elif plan['release'] == SEO_DISCOVERY_RELEASE:
+            require(plan.get('rollout_contract') == SEO_DISCOVERY_ROLLOUT, 'invalid_seo_discovery_rollout')
+            window['seo_scope_preserves_sitemap_language_gates_and_defers_mail_confirmed_by_owner'] = True
+        elif plan['release'] == GPU_PUBLIC_PRICES_RELEASE:
+            require(plan.get('rollout_contract') == GPU_PUBLIC_PRICES_ROLLOUT, 'invalid_gpu_public_prices_rollout')
+            window['dedicated_gpu_public_prices_only_paid_contract_closed_confirmed_by_owner'] = True
+        elif plan['release'] == GPU_STORAGE_FAQ_RELEASE:
+            require(plan.get('rollout_contract') == GPU_STORAGE_FAQ_ROLLOUT, 'invalid_gpu_storage_faq_rollout')
+            window['gpu_storage_faq_three_dictionaries_only_no_activation_confirmed_by_owner'] = True
+        elif plan['release'] == CRYPTO_HOSTING_CORE_RELEASE:
+            require(plan.get('rollout_contract') == CRYPTO_HOSTING_CORE_ROLLOUT, 'invalid_crypto_hosting_core_rollout')
+            window['exclusive_maintenance_and_web_activation_before_reopen_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     return window
@@ -178,8 +216,11 @@ def prepare(home, capsule, enrolled, duration):
     require(not capsule.is_relative_to(home/'public_html') and not capsule.is_relative_to(home/'servernet_app'),
             'capsule_must_be_outside_runtime')
     manifest, rows, overlays, blobs = load_bundle(private_dir(capsule), enrolled)
+    if enrolled['release'] in TRANSACTION_SCOPE_PRECHECK_RELEASES:
+        validate_transaction_scope(rows, release=enrolled['release'])
     with shared_locks(home):
         check_caches(home)
+        check_seo_dependency(home, enrolled['release'])
         public = key_bytes(home)
         candidates = checked_candidates(home, rows, overlays, blobs)
         state = target_dir(home)/(enrolled['release']+'-'+secrets.token_hex(12))
@@ -205,6 +246,8 @@ def load_prepared(state, enrolled, public):
     require(sha(manifest) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     rows = parse(manifest)['files']
     validate_scope(rows, enrolled)
+    if enrolled['release'] in TRANSACTION_SCOPE_PRECHECK_RELEASES:
+        validate_transaction_scope(rows, release=enrolled['release'])
     require(state.name.startswith(enrolled['release']+'-'), 'attempt_release_mismatch')
     require(raw == canonical(identity(enrolled, state, manifest, public, rows)), 'plan_identity_mismatch')
     return plan, rows
@@ -218,10 +261,11 @@ def apply_or_restore(home, state, enrolled, action):
         verify_approval(plan, private_read(state, f'approval.{action}.json'),
                         private_read(state, f'approval.{action}.sig', 256), public, state, action)
         if action == 'rollback':
-            result = rollback(home, state, rows)
+            result = rollback(home, state, rows, release=enrolled['release'])
         else:
+            check_seo_dependency(home, enrolled['release'])
             candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]
-            result = install(home, state, rows, candidates)
+            result = install(home, state, rows, candidates, release=enrolled['release'])
     return result | {'attempt': state.name, 'activation_verified': False, 'production_http_verified': False}
 
 

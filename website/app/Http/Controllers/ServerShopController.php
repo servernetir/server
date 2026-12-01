@@ -29,7 +29,11 @@ class ServerShopController extends Controller
             if ($activeBrand !== 'all' && $model['brand'] !== $activeBrand) {
                 return false;
             }
-            return $search === '' || mb_stripos(json_encode([$model['fa']['name'] ?? '', $model['en']['name'] ?? '', $model['specs'] ?? []], JSON_UNESCAPED_UNICODE), $search) !== false;
+            // Search the translated name visible to the visitor as well as
+            // the existing FA/EN and technical terms. Do not change filters.
+            return $search === ''
+                || mb_stripos((string) ($model[app()->getLocale()]['name'] ?? ''), $search) !== false
+                || mb_stripos(json_encode([$model['fa']['name'] ?? '', $model['en']['name'] ?? '', $model['specs'] ?? []], JSON_UNESCAPED_UNICODE), $search) !== false;
         });
         $compareRaw = is_string($request->query('compare')) ? mb_substr($request->query('compare'), 0, 600) : '';
         if ($compareRaw === '' && is_array($request->query('models'))) {

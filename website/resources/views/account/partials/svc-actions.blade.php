@@ -23,6 +23,7 @@
   $removalProtected = $s->isInternalInfrastructure() || $s->hasUnverifiedBillingTerms();
 
   $cancellable = ! $removalProtected
+      && ! \App\Services\Cloud\RobotGpuSales::orderMayExist($s)
       && (in_array($s->status, ['awaiting_provision', 'provision_failed'], true)
       || ($s->status === 'active' && $s->provision_status === 'failed')
       || ($pendingDelivery && in_array($s->status, ['active', 'suspended', 'expired'], true)));

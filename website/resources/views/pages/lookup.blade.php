@@ -4,6 +4,7 @@
     $c = lc($cfg);                          // محتوای زبان جاری
     $types = config('lookup.types');
     $groups = config('lookup.groups');
+    $groupLabels = config('lookup-navigation.groups', []);
     $loc = app()->getLocale();
 @endphp
 
@@ -31,10 +32,10 @@
           <svg class="icon lk-select-ico"><use href="#i-{{ $cfg['icon'] }}"/></svg>
           <select id="lk-type" class="lk-select" aria-label="{{ __('ui.lk_type') }}">
             @foreach($groups as $gk => $gl)
-              <optgroup label="{{ lc($gl) }}">
+              <optgroup label="{{ $gl[$loc] ?? $groupLabels[$gk][$loc] ?? lc($gl) }}">
                 @foreach($types as $tk => $tc)
                   @if(($tc['group'] ?? '') === $gk)
-                    <option value="{{ lroute('lookup', $tk) }}" @selected($tk === $type)>{{ lc($tc)['t'] }}</option>
+                    <option value="{{ lroute('lookup', $tk) }}" @selected($tk === $type)>{{ $labels[$tk] }}</option>
                   @endif
                 @endforeach
               </optgroup>
@@ -122,7 +123,7 @@
         @if($tk !== $type)
         <a class="lk-tile" href="{{ lroute('lookup', $tk) }}">
           <svg class="icon"><use href="#i-{{ $tc['icon'] }}"/></svg>
-          <span>{{ lc($tc)['t'] }}</span>
+          <span>{{ $labels[$tk] }}</span>
         </a>
         @endif
       @endforeach
