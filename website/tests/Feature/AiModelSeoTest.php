@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\AiStorefrontController;
 use App\Models\AiModel;
 use App\Models\AiModelUnitPrice;
 use App\Models\Setting;
@@ -13,6 +14,8 @@ use App\Services\Ai\AiPricing;
 use App\Services\Ai\PriceBook;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Route;
 use Tests\Feature\Concerns\AiGatewayFixture;
 use Tests\TestCase;
 
@@ -38,8 +41,33 @@ class AiModelSeoTest extends TestCase
         return $nodes;
     }
 
+    private function modelLocalePrefixes(): array
+    {
+        $prefixes = ['fa' => '', 'en' => '/en', 'tr' => '/tr'];
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+            // Use the real controller, Blade and locale middleware in an
+            // isolated GET fixture, without registering public production URLs.
+            $prefix = '/__test-ai-model-render/'.$locale;
+            Route::get($prefix.'/ai/models/{slug}', [AiStorefrontController::class, 'model'])
+                ->middleware(['web', 'locale:'.$locale])->name('ai-model-render-fixture.'.$locale);
+            $prefixes[$locale] = $prefix;
+        }
+
+        return $prefixes;
+    }
+
+    private function modelCopy(string $locale): array
+    {
+        $dictionary = require lang_path($locale.'/ai_model.php');
+        $this->assertSame($dictionary, Lang::get('ai_model', [], $locale, fallback: false));
+
+        return $dictionary;
+    }
+
     public function test_all_service_types_have_localized_facts_and_honest_offers(): void
     {
+        $prefixes = $this->modelLocalePrefixes();
+        $published = ['fa' => '', 'en' => '/en', 'tr' => '/tr'];
         foreach (AiModel::CATEGORIES as $category) {
             $model = $category === 'chat' ? $this->model : AiModel::create([
                 'ai_provider_id' => $this->provider->id, 'slug' => 'example-'.$category,
@@ -47,17 +75,51 @@ class AiModelSeoTest extends TestCase
                 'vendor' => 'Developer', 'category' => $category, 'status' => 'disabled',
                 'context_tokens' => 4096, 'max_output_tokens' => 1024,
             ]);
-            foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
+            foreach ($prefixes as $locale => $prefix) {
                 $path = $prefix.'/ai/models/'.$model->slug;
-                $html = $this->get($path)->assertOk()->assertSee($model->name)->getContent();
-                $this->assertStringContainsString('rel="canonical" href="http://localhost'.$path.'"', $html);
-                foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $other => $altPrefix) {
-                    $this->assertStringContainsString('hreflang="'.$other.'" href="http://localhost'.$altPrefix.'/ai/models/'.$model->slug.'"', $html);
+                $response = $this->get($path)->assertOk()->assertViewIs('pages.ai.model')->assertSee($model->name);
+                $html = $response->getContent();
+                if (array_key_exists($locale, $published)) {
+                    $this->assertStringContainsString('rel="canonical" href="http://localhost'.$path.'"', $html);
+                    foreach ($published as $other => $altPrefix) {
+                        $this->assertStringContainsString('hreflang="'.$other.'" href="http://localhost'.$altPrefix.'/ai/models/'.$model->slug.'"', $html);
+                    }
                 }
                 $this->assertStringNotContainsString('ai_model.', $html);
                 $dom = new \DOMDocument;
                 @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
-                $content = (new \DOMXPath($dom))->query('//article[@data-ai-model]')->item(0)->textContent;
+                $xpath = new \DOMXPath($dom);
+                $this->assertSame($locale, $xpath->evaluate('string(/html/@lang)'));
+                $this->assertSame(in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr', $xpath->evaluate('string(/html/@dir)'));
+                $this->assertSame(1, $xpath->query('//article[@data-ai-model]')->length);
+                $content = $xpath->query('//article[@data-ai-model]')->item(0)->textContent;
+                $words = $this->modelCopy($locale);
+                $type = $words['types'][$category];
+                $operation = Lang::get('ai.'.$category, [], $locale, fallback: false);
+                $replace = static fn (string $text): string => strtr($text, [
+                    ':name' => $model->name, ':vendor' => $model->vendor, ':id' => $model->slug, ':type' => $operation,
+                ]);
+                $seo = $response->viewData('seo');
+                foreach (['intro' => $type['intro'], 'summary' => $words['summary'],
+                    'workflow' => $type['workflow'], 'limit' => $type['limit']] as $field => $copy) {
+                    $this->assertSame($replace($copy), $seo[$field], $locale.'/'.$category.'/'.$field);
+                    $this->assertStringContainsString($replace($copy), $content);
+                }
+                $this->assertSame(array_map($replace, $type['uses']), $seo['uses']);
+                foreach ($seo['uses'] as $use) $this->assertStringContainsString($use, $content);
+                $token = in_array($category, ['chat', 'embedding', 'rerank'], true);
+                $expectedFaq = [
+                    ['q' => $words['faq_available'], 'a' => $words[$category === 'chat' ? 'available_answer' : 'pending_answer']],
+                    ['q' => $words['faq_connect'], 'a' => $words[$token ? 'connect_answer' : 'native_answer']],
+                    ['q' => $words['faq_price'], 'a' => $token ? $type['billing'] : $words['native_billing']],
+                    ['q' => $words['faq_limits'], 'a' => $type['limit']],
+                ];
+                foreach ($expectedFaq as $index => $faq) {
+                    $this->assertSame(array_map($replace, $faq), $seo['faq'][$index]);
+                    $this->assertStringContainsString($replace($faq['q']), $content);
+                    $this->assertStringContainsString($replace($faq['a']), $content);
+                }
+                $this->assertSame(4, $xpath->query('//*[@id="faq"]/details')->length);
                 $this->assertStringNotContainsString(':name', $content);
                 $this->assertStringNotContainsString('private/', $html);
                 $this->assertStringNotContainsString('sk-test', $html);
@@ -74,6 +136,8 @@ class AiModelSeoTest extends TestCase
                 }
             }
         }
+        $this->assertDatabaseCount('ai_calls', 0);
+        Http::assertNothingSent();
     }
 
     public function test_offer_currency_and_worked_cost_match_the_billing_engine(): void
@@ -293,9 +357,28 @@ class AiModelSeoTest extends TestCase
             return $keys;
         };
         $base = $flatten(require lang_path('en/ai_model.php'));
-        foreach (['fa', 'tr'] as $locale) {
-            $this->assertSame($base, $flatten(require lang_path($locale.'/ai_model.php')));
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $this->assertSame($base, $flatten($this->modelCopy($locale)), $locale);
         }
+    }
+
+    public function test_each_dynamic_family_selects_its_native_advice(): void
+    {
+        $families = (require lang_path('en/ai_model.php'))['families'];
+        $state = app(AiAvailability::class)->inspect($this->model);
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $words = $this->modelCopy($locale);
+            foreach ($families as $family => $unused) {
+                $model = clone $this->model;
+                $model->name = 'Review '.$family;
+                $model->vendor = 'Fixture';
+                $page = app(AiModelPage::class)->build($model, $state);
+                $expected = str_replace(':name', $model->name, $words['families'][$family]);
+                $this->assertSame($expected, $page['family'], $locale.'/'.$family);
+            }
+        }
+        Http::assertNothingSent();
     }
 
     public function test_native_schema_is_specific_and_cannot_activate_or_price_the_model(): void
@@ -310,7 +393,13 @@ class AiModelSeoTest extends TestCase
         $this->assertNull($page['example']);
         $this->assertNull($page['costExample']);
         $this->assertArrayNotHasKey('offers', $page['schema']['@graph'][2]);
-        $this->get('/ai/models/'.$this->model->slug)->assertOk()->assertSee('4000')->assertDontSee('ai_model.tasks.');
+        foreach ($this->modelLocalePrefixes() as $locale => $prefix) {
+            $words = $this->modelCopy($locale);
+            $this->get($prefix.'/ai/models/'.$this->model->slug)->assertOk()->assertViewIs('pages.ai.model')
+                ->assertSee($words['source_specs'])->assertSee($words['source_task'])
+                ->assertSee($words['tasks']['text-to-speech'])->assertSee($words['units']['input_character_length'])
+                ->assertSee($words['maxLength'])->assertSee('4000')->assertDontSee('ai_model.tasks.');
+        }
         $this->assertSame('disabled', $this->model->fresh()->status);
         $this->model->update(['capabilities' => ['catalogue_type' => 'automatic-speech-recognition']]);
         $other = app(AiModelPage::class)->build($this->model, app(AiAvailability::class)->inspect($this->model));
@@ -320,11 +409,13 @@ class AiModelSeoTest extends TestCase
     public function test_gap_legacy_page_describes_ready_execution_and_keeps_pending_copy(): void
     {
         $this->gapNativeModel('babbage-002', 'classification');
-        foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
+        foreach ($this->modelLocalePrefixes() as $locale => $prefix) {
             app()->setLocale($locale);
             $state = app(AiAvailability::class)->inspect($this->model);
             $this->assertTrue($state['ready']);
             $page = app(AiModelPage::class)->build($this->model, $state);
+            $words = $this->modelCopy($locale);
+            $this->assertSame(str_replace(':id', $this->model->slug, $words['native_workflow_ready']), $page['workflow']);
             $this->assertStringContainsString('prompt', $page['intro']);
             $this->assertStringContainsString('/v1/inference', $page['workflow']);
             $this->assertStringContainsString('X-ServerNet-Charge-Irt', $page['workflow']);
@@ -352,9 +443,11 @@ class AiModelSeoTest extends TestCase
     public function test_gap_parameter_table_matches_enforced_request_limits_and_defaults(): void
     {
         $contract = $this->gapNativeModel('gpt-image-1-mini', 'image');
-        foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
+        foreach ($this->modelLocalePrefixes() as $locale => $prefix) {
             app()->setLocale($locale);
             $page = app(AiModelPage::class)->build($this->model, app(AiAvailability::class)->inspect($this->model));
+            $words = $this->modelCopy($locale);
+            $this->assertSame(str_replace(':id', $this->model->slug, $words['native_workflow_ready']).' '.$words['native_file_download_ready'], $page['workflow']);
             $this->assertNull($page['sourceSpec']);
             $this->assertStringContainsString(__('ai_model.native_file_download_ready'), $page['workflow']);
             $fields = collect($page['gatewaySpec']['fields'])->keyBy('name');
@@ -364,9 +457,9 @@ class AiModelSeoTest extends TestCase
             $this->assertSame('low', $fields['quality']['default']);
             $this->assertSame(1, $fields['n']['maximum']);
             $this->get($prefix.'/ai/models/'.$this->model->slug)->assertOk()
-                ->assertSee('data-ai-input-schema="gateway"', false)->assertSee(__('ai_model.gateway_specs'))
-                ->assertSee(__('ai_model.maxBytes'))->assertSee('4096')->assertSee('1024x1024')->assertSee('low')
-                ->assertSee(__('ai_model.native_file_download_ready'))
+                ->assertViewIs('pages.ai.model')->assertSee('data-ai-input-schema="gateway"', false)->assertSee($words['gateway_specs'])
+                ->assertSee($words['maxBytes'])->assertSee('4096')->assertSee('1024x1024')->assertSee('low')
+                ->assertSee($words['native_file_download_ready'])
                 ->assertDontSee(__('ai_model.source_date', ['date' => $contract['schema_date']]));
             $this->model->update(['status'=>'disabled']);
             $pending = app(AiModelPage::class)->build($this->model, app(AiAvailability::class)->inspect($this->model));
