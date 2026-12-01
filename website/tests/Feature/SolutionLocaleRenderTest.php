@@ -53,16 +53,17 @@ class SolutionLocaleRenderTest extends TestCase
         }
     }
 
-    public function test_ai_agents_content_and_its_hub_card_use_native_values_in_the_shared_views(): void
+    public function test_reviewed_solution_content_and_hub_cards_use_native_values_in_the_shared_views(): void
     {
         $this->withoutExceptionHandling();
-        $solution = config('solutions.ai-agents');
-        foreach (self::LOCALES as $locale => $dir) {
+        foreach (['ai-agents', 'infrastructure', 'managed'] as $slug) {
+            $solution = config('solutions.'.$slug);
+            foreach (self::LOCALES as $locale => $dir) {
             self::assertArrayHasKey($locale, $solution, $locale.'/direct locale');
             $s = $solution[$locale];
             $path = in_array($locale, self::REVIEW, true) ? self::PREFIX.'/'.$locale : ($locale === 'fa' ? '' : '/'.$locale);
             $ui = require lang_path($locale.'/ui.php');
-            $page = $this->get($path.'/solutions/ai-agents')->assertOk()->assertViewIs('pages.solution');
+            $page = $this->get($path.'/solutions/'.$slug)->assertOk()->assertViewIs('pages.solution');
             $dom = $this->xpath($page->getContent(), $locale, $dir);
             self::assertSame($s['meta_t'].' — '.$ui['brand'], $dom->evaluate('normalize-space(/html/head/title)'), $locale.'/title');
             self::assertSame($s['meta_d'], $dom->evaluate('string(/html/head/meta[@name="description"]/@content)'), $locale.'/description');
@@ -115,20 +116,21 @@ class SolutionLocaleRenderTest extends TestCase
             self::assertCount(1, $schema, $locale.'/FAQ schema');
             self::assertSame($s['faq'], array_map(fn ($entry) => ['q' => $entry['name'], 'a' => $entry['acceptedAnswer']['text']], $schema[0]['mainEntity']), $locale.'/schema text');
 
-            // Only the reviewed card is asserted: other solution copy remains
-            // a separate inventory. A successful hub response is not full parity.
+            // Only reviewed cards are asserted: other solution copy remains a
+            // separate inventory. A successful hub response is not full parity.
             $hub = $this->get($path.'/solutions')->assertOk()->assertViewIs('pages.solutions');
-            $card = $hub->viewData('solutions')->firstWhere('slug', 'ai-agents');
+            $card = $hub->viewData('solutions')->firstWhere('slug', $slug);
             self::assertIsArray($card);
             $title = trim(explode('—', $s['meta_t'])[0]);
             self::assertSame($title, $card['title'], $locale.'/hub title');
             self::assertSame($s['meta_d'], $card['lead'], $locale.'/hub lead');
             self::assertSame($s['badge'], $card['badge'], $locale.'/hub badge');
             $hubDom = $this->xpath($hub->getContent(), $locale, $dir);
-            $cards = $hubDom->query('//a[contains(concat(" ",normalize-space(@class)," ")," sol-card ") and contains(@href,"/solutions/ai-agents")]');
+            $cards = $hubDom->query('//a[contains(concat(" ",normalize-space(@class)," ")," sol-card ") and contains(@href,"/solutions/'.$slug.'")]');
             self::assertCount(1, $cards);
             self::assertSame($title, $hubDom->evaluate('normalize-space(h2)', $cards->item(0)), $locale.'/rendered hub title');
             self::assertSame(Str::limit($s['meta_d'], 155), $hubDom->evaluate('normalize-space(p)', $cards->item(0)), $locale.'/rendered hub lead');
+            }
         }
         Http::assertNothingSent();
         Mail::assertNothingSent();
