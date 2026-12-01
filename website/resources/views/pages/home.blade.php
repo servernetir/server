@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="{{ asset_ver('assets/css/home-gpu-slide.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/email-showcase.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/home-parts-slide.css') }}">
+@if(($marketFullHome ?? false) === true)
+<link rel="stylesheet" href="{{ asset_ver('assets/css/home-localization.css') }}">
+@endif
 <script src="{{ asset_ver('assets/js/studio-carousel.js') }}" defer></script>
 @endpush
 @section('content')
@@ -71,7 +74,7 @@
 <script src="{{ asset_ver('assets/js/domain-home-discovery.js') }}" defer></script>
 @endpush
   <div class="container sn-domain-layout">
-    <div class="sn-domain-intro"><span class="sn-eyebrow" dir="ltr">{{ $isMarketFullHome ? __('home_discovery.domain_eyebrow') : 'YOUR NEXT ADDRESS' }}</span><h2 id="sn-domain-title">{{ __('ui.domain_title') }}</h2></div>
+    <div class="sn-domain-intro"><span class="sn-eyebrow" dir="{{ $isMarketFullHome ? 'auto' : 'ltr' }}">{{ $isMarketFullHome ? __('home_discovery.domain_eyebrow') : 'YOUR NEXT ADDRESS' }}</span><h2 id="sn-domain-title">{{ __('ui.domain_title') }}</h2></div>
     <div class="sn-domain-controls">
       <div class="domain-box">
         <p class="domain-title">{{ __('ui.domain_title') }}</p>
@@ -291,7 +294,7 @@
 
 <section class="section sn-network-section" id="regions">
   <div class="container">
-    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="ltr">{{ $isMarketFullHome ? __('home_discovery.regions_eyebrow') : 'REGIONS / CONNECTED POSSIBILITIES' }}</span><h2>{{ __('atlas.network') }}</h2></div><p>{{ __('atlas.network_sub') }}</p></div>
+    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="{{ $isMarketFullHome ? 'auto' : 'ltr' }}">{{ $isMarketFullHome ? __('home_discovery.regions_eyebrow') : 'REGIONS / CONNECTED POSSIBILITIES' }}</span><h2>{{ __('atlas.network') }}</h2></div><p>{{ __('atlas.network_sub') }}</p></div>
     <div class="sn-region-cards">
       @php
         $atlasLabels = ['IR'=>'iran','TR'=>'turkey','US'=>'usa','DE'=>'germany','FR'=>'france','NL'=>'netherlands'];

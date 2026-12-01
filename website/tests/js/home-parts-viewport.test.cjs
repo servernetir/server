@@ -154,10 +154,19 @@ for (const engine of engines) test(`${engine}: hardware scene fits the real head
       await page.setViewportSize({width:1280,height:680});
       await settle(page);
       await check(`${engine}/${locale}/measured fallback`,true,false);
+      if (locale === 'ru') {
+        const selectors = await page.locator('[data-hero-target]').evaluateAll(buttons => buttons.map(button => ({
+          label:button.getAttribute('aria-label'), visible:getComputedStyle(button.querySelector('.sn-hero-compact')).display !== 'none',
+          y:Math.round(button.getBoundingClientRect().top),
+        })));
+        assert.equal(selectors.length,7,'all seven carousel destinations remain available in Russian');
+        assert.ok(selectors.every(button=>button.label?.trim() && button.visible),'compact Russian labels retain their full accessible names');
+        assert.equal(new Set(selectors.map(button=>button.y)).size,1,'Russian laptop controls stay in one row');
+      }
       await fallback.evaluate(el => el.remove());
     }
     assert.deepEqual([...failures,...pageErrors.map(e=>'Uncaught page error: '+e)],[],'geometry, hit target and runtime failures across the full matrix');
-    console.log(`${engine}: ${count} responsive cases; all three languages, actual bars, zoom equivalents, light theme and measured fallback`);
+    console.log(`${engine}: ${count} responsive cases; ${locales.join(', ')}, actual bars, zoom equivalents, light theme and measured fallback`);
     await context.close();
   } finally { await browser.close(); }
 });

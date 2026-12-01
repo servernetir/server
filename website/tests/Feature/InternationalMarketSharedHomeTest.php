@@ -61,6 +61,8 @@ class InternationalMarketSharedHomeTest extends TestCase
             }
             $this->assertSame(1, $dom->query('//script[contains(@src,"/assets/js/studio-carousel.js")]')->length);
             $this->assertSame(1, $dom->query('//head/link[contains(@href,"/assets/css/studio-carousel.css")]')->length);
+            $this->assertSame(1, $dom->query('//head/link[contains(@href,"/assets/css/home-localization.css")]')->length);
+            $this->assertSame('auto', $dom->evaluate('string(//*[@id="regions"]//*[contains(@class,"sn-eyebrow")]/@dir)'));
             $this->assertSame(1, $dom->query('//head/meta[@name="csrf-token"]')->length);
             $this->assertGreaterThan(0, $dom->query('//a[@aria-current="page" and @lang="'.$locale.'"]')->length);
             $localTitle = trans('ui.hero_h1a', [], $locale);
@@ -103,6 +105,7 @@ class InternationalMarketSharedHomeTest extends TestCase
                     $this->assertArrayHasKey($locale, $item, $group.'.'.$index.'.'.$locale);
                     $value = $item[$locale];
                     if (is_array($value)) {
+                        $this->assertSame(array_keys($item['en']), array_keys($value), $group.'.'.$index.'.'.$locale);
                         foreach ($value as $field => $text) {
                             $this->assertIsString($text, $group.'.'.$index.'.'.$locale.'.'.$field);
                             $this->assertNotSame('', trim($text), $group.'.'.$index.'.'.$locale.'.'.$field);
@@ -113,6 +116,13 @@ class InternationalMarketSharedHomeTest extends TestCase
                     }
                 }
             }
+        }
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+            foreach (['.com', '.net', '.io', '.ir', '100', 'DNS'] as $term) {
+                $this->assertStringContainsString($term, config('servernet.products.5.'.$locale.'.d'));
+            }
+            $this->assertStringContainsString('14', config('servernet.why.3.'.$locale.'.d'));
+            $this->assertStringContainsString('24', config('servernet.faqs.0.'.$locale.'.a'));
         }
     }
 
