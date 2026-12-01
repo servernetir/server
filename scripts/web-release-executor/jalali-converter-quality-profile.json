@@ -1,0 +1,25 @@
+{
+  "release": "jalali-converter-quality-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "3d28690c69adb833b9de42b0de1f6b84c7361df9",
+  "git_source_commit": "c00e14bd310a7c88f1615f73f0e365a89b66fe82",
+  "manifest_sha256": "97a347447ef411c69fe3c51ba992329b74f6a71e0a9138ced945e737f15245a6",
+  "overlay_sha256": "d2c5dda19e394dd02962ea44a6b841cafada63c88174bf317cba3d5f22d26d2f",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/webtools/jalali-converter.blade.php",
+      "destination": "servernet_app/resources/views/webtools/jalali-converter.blade.php",
+      "sha256": "b1f6d483d8928e74c23294273ee3d7591ad0a484d6dec51718c9785841bfd5d1"
+    },
+    {
+      "source": "website/resources/content/webtools-seo.php",
+      "destination": "servernet_app/resources/content/webtools-seo.php",
+      "sha256": "6d757a12cf0a090cb0b9f14d20313d9acc85aaa987742dd6d369858a48bcbdcf"
+    },
+    {
+      "source": "website/config/webtools.php",
+      "destination": "servernet_app/config/webtools.php",
+      "sha256": "a21630190c2dd3be32e730b325ad9fb8105343713396422fd9b99726edc22856"
+    }
+  ]
+}

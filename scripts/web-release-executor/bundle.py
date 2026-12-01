@@ -35,6 +35,10 @@ from dedicated_gpu_preview_followup_scope import (
     GPU_PREVIEW_FOLLOWUP_RELEASE, OVERLAY_COUNTS as GPU_PREVIEW_OVERLAY_COUNTS,
     expected_profile as gpu_preview_followup_profile, expected_rows as gpu_preview_followup_rows,
 )
+from jalali_converter_scope import (
+    JALALI_CONVERTER_RELEASE, OVERLAY_COUNTS as JALALI_CONVERTER_OVERLAY_COUNTS,
+    expected_profile as jalali_converter_profile, expected_rows as jalali_converter_rows,
+)
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
@@ -62,6 +66,7 @@ PROFILE_NAMES = {
     GPU_IDLE_RETENTION_RELEASE: 'gpu-idle-retention-source-profile.json',
     GPU_DISCLOSURE_FINAL_RELEASE: 'gpu-disclosure-final-source-profile.json',
     GPU_PREVIEW_FOLLOWUP_RELEASE: 'dedicated-gpu-preview-followup-profile.json',
+    JALALI_CONVERTER_RELEASE: 'jalali-converter-quality-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -165,7 +170,7 @@ BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servern
 REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE))
+                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, JALALI_CONVERTER_RELEASE))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -224,6 +229,8 @@ def profile(release=RELEASE):
         validate_gpu_followup_profile(enrolled)
     elif release == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
+    elif release == JALALI_CONVERTER_RELEASE:
+        validate_jalali_converter_profile(enrolled)
     return enrolled
 
 
@@ -352,6 +359,11 @@ def validate_gpu_preview_followup_profile(enrolled):
             'unexpected_gpu_preview_followup_profile')
 
 
+def validate_jalali_converter_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == jalali_converter_profile(),
+            'unexpected_jalali_converter_profile')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
@@ -378,6 +390,10 @@ def validate_scope(rows, enrolled):
     if release == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
         require(rows == gpu_preview_followup_rows(), 'unexpected_gpu_preview_followup_scope')
+        return
+    if release == JALALI_CONVERTER_RELEASE:
+        validate_jalali_converter_profile(enrolled)
+        require(rows == jalali_converter_rows(), 'unexpected_jalali_converter_scope')
         return
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
@@ -436,6 +452,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_gpu_followup_profile(enrolled)
     if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
+    if enrolled['release'] == JALALI_CONVERTER_RELEASE:
+        validate_jalali_converter_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
@@ -478,6 +496,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == GPU_DISCLOSURE_FINAL_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_gpu_disclosure_final_overlays')
+    if enrolled['release'] == JALALI_CONVERTER_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_jalali_converter_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
@@ -580,6 +601,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_preview_followup_edit')
+            if enrolled['release'] == JALALI_CONVERTER_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == JALALI_CONVERTER_OVERLAY_COUNTS[row['source']],
+                        'invalid_jalali_converter_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_jalali_converter_edit')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')
