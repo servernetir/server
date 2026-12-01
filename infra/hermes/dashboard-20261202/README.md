@@ -22,6 +22,10 @@
 python3 -m unittest -v test_provider.py
 ```
 
+روی VM127، Python سیستم httpx ندارد. آزمون عملیِ موفق با launcher موجود و بدون نصب وابستگی تازه انجام شد: `hermes --run-module unittest discover -s <private-reviewed-test-directory> -p test_provider.py -v`. این مسیر bootstrap و dependencyهای خود Hermes را نگه می‌دارد.
+
+[رسید نصب و مانع باقی‌ماندهٔ مسیر مرورگر](../../../docs/project/ARAZ-WEB-DASHBOARD-DEPLOY-2026-12-02.md): نصب و حفاظت ورود تأیید شدند؛ ورود مالک هنوز پذیرفته نشده است. رکورد DNS فعلاً DNS-only است، چون proxy کلادفلر بدون استثنای دقیق Worker پاسخ ۴۰۴ می‌دهد.
+
 بسته فقط از SHA ثابت develop پس از PR/بازبینی ساخته می‌شود. `manifest.json` شامل SHA کد و hash همهٔ فایل‌های بسته، SHA موتور و پیش‌تصویر config است؛ `oauth-public.json` فقط شناسه‌های عمومی کلاینت و مالک دارد و جزو Git نیست. محل نصب خصوصی `/var/lib/servernet-araz-dashboard/releases/<SHA>` است.
 
 `deploy-vm.py` قبل از نوشتن، manifest، موتور، پیش‌تصویر، نبود مقصد قبلی و قفل را بررسی می‌کند. config در محل خصوصی backup و فقط opt-in افزونه با CLI خود Hermes اضافه می‌شود. سرویس بله دست‌کاری نمی‌شود. نتیجهٔ ناشناخته یا رسید موجود، مجوز تکرار خودکار نصب نیست.
