@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\InternationalMarket;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -320,6 +321,7 @@ class AppServiceProvider extends ServiceProvider
             $locale = app()->getLocale();
             $routeName = Route::currentRouteName() ?? 'home';
             $currentRoute = request()->route();
+            $sharedHomeLocale = InternationalMarket::currentSharedHomeLocale();
             $rawParams = $currentRoute?->parameters() ?? [];
             // Route::view پارامترهای داخلی `view` و `status` را هم در bag
             // نگه می‌دارد، با اینکه placeholder URL نیستند. فرستادنشان به
@@ -327,10 +329,15 @@ class AppServiceProvider extends ServiceProvider
             $params = $currentRoute
                 ? array_intersect_key($rawParams, array_flip($currentRoute->parameterNames()))
                 : [];
-            $cacheKey = $locale.'|'.$routeName.'|'.md5(serialize($params));
+            $cacheKey = $locale.'|'.$routeName.'|'.($sharedHomeLocale ?? '-').'|'.md5(serialize($params));
+            if ($sharedHomeLocale !== null) {
+                // Shared-home public links use the request origin. Do not
+                // memoize a test or alternate origin into another request.
+                $cacheKey .= '|'.request()->getSchemeAndHttpHost();
+            }
 
             if (! isset($cache[$cacheKey])) {
-                $baseRoute = preg_replace('/^(en|tr)\./', '', $routeName);
+                $baseRoute = $sharedHomeLocale !== null ? 'home' : preg_replace('/^(en|tr)\./', '', $routeName);
 
                 // برخی روت‌ها (مثل پنل ادمین) نسخه‌ی زبانی ندارند؛ در آن صورت به خانه fallback می‌شود
                 $localeUrls = [];
@@ -372,7 +379,9 @@ class AppServiceProvider extends ServiceProvider
                     }
                 }
 
-                $routePrefix = self::LOCALES[$locale] ?? '';
+                // The shared home has no localized form POST routes. Existing
+                // English public domain actions remain the only form handoff.
+                $routePrefix = $sharedHomeLocale !== null ? self::LOCALES['en'] : (self::LOCALES[$locale] ?? '');
 
                 $cache[$cacheKey] = [
                     'isFa'        => $locale === 'fa',
@@ -381,7 +390,7 @@ class AppServiceProvider extends ServiceProvider
                     'enUrl'       => $localeUrls['en'],
                     'trUrl'       => $localeUrls['tr'],
                     'routePrefix' => $routePrefix,
-                    'homeUrl'     => route($routePrefix.'home'),
+                    'homeUrl'     => $sharedHomeLocale !== null ? InternationalMarket::url($sharedHomeLocale, 'home') : route($routePrefix.'home'),
                     // ⚠️ `site_contact()` نه `config()` — شماره زبان‌محور است
                     'contact'     => site_contact(),
                     'social'      => site_social(),

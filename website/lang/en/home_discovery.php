@@ -4,6 +4,8 @@ return [
     'meta_title' => 'ServerNet | Cloud VPS, GPU Rental, Hosting & AI',
     'meta_description' => 'Compare hourly and monthly VPS, cloud GPUs, web hosting, dedicated n8n, AI Studio and transactional email at ServerNet, with current pricing and 24/7 support.',
     'meta_description_without_studio' => 'Compare hourly and monthly VPS, cloud GPUs, web hosting, dedicated n8n, AI model APIs and transactional email at ServerNet, with current pricing and 24/7 support.',
+    'restricted_vps_description' => 'Virtual servers in available international locations with monthly or hourly billing.',
+    'restricted_metal_description' => 'Bare-metal servers in available international locations.',
     'eyebrow' => 'Infrastructure meets creativity',
     'heading' => 'ServerNet: from hosting to creating with AI',
     'intro' => 'Different projects need different infrastructure. ServerNet brings together selectable server locations, resources and billing periods on available plans, alongside creative and automation tools. Choose the right path for your work; each service page explains current specifications, terms and prices.',
@@ -15,6 +17,19 @@ return [
     'docs' => 'Technical documentation',
     'api' => 'AI API Gateway',
     'contact' => 'Advice and support',
+    'domain_eyebrow' => 'Your next address',
+    'english_handoff' => 'Domain lookup and ordering currently continue in the English experience.',
+    'english_link' => '(English)',
+    'regions_eyebrow' => 'Regions / connected possibilities',
+    'contact_art_line1' => "Let's build",
+    'contact_art_line2' => "What's next.",
+    'hourly_choice' => [
+        'title' => 'Which server fits a short project?',
+        'cpu' => 'Hourly cloud VPS',
+        'cpu_description' => 'Run apps, test software or complete temporary jobs. Compare current rates, available locations and billing conditions.',
+        'gpu' => 'Hourly GPU server rental',
+        'gpu_description' => 'For AI and graphics workloads. Check GPU memory, ready-to-use apps and service limitations before ordering.',
+    ],
     'services' => [
         'vps' => [
             'name' => 'Cloud virtual servers (VPS)',

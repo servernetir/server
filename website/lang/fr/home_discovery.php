@@ -4,6 +4,8 @@ return [
     'meta_title' => 'ServerNet | VPS cloud, location GPU, hébergement et IA',
     'meta_description' => 'Comparez VPS horaires et mensuels, GPU cloud, hébergement web, n8n dédié, AI Studio et e-mail transactionnel chez ServerNet, avec des tarifs à jour et une assistance 24 h/24, 7 j/7.',
     'meta_description_without_studio' => 'Comparez VPS horaires et mensuels, GPU cloud, hébergement web, n8n dédié, API de modèles d\'IA et e-mail transactionnel chez ServerNet, avec des tarifs à jour et une assistance 24 h/24, 7 j/7.',
+    'restricted_vps_description' => 'Serveurs virtuels dans les emplacements internationaux disponibles, avec facturation mensuelle ou horaire.',
+    'restricted_metal_description' => 'Serveurs physiques dans les emplacements internationaux disponibles.',
     'eyebrow' => 'L\'infrastructure rencontre la créativité',
     'heading' => 'ServerNet : de l\'hébergement à la création avec l\'IA',
     'intro' => 'Chaque projet nécessite une infrastructure adaptée. ServerNet réunit les choix de localisation, de ressources et de périodes de facturation des offres disponibles, ainsi que des outils créatifs et d\'automatisation. Choisissez la solution adaptée : chaque page de service présente les caractéristiques, conditions et tarifs actuels.',
@@ -15,6 +17,19 @@ return [
     'docs' => 'Documentation technique',
     'api' => 'Passerelle API d\'IA',
     'contact' => 'Conseil et assistance',
+    'domain_eyebrow' => 'Votre prochaine adresse',
+    'english_handoff' => "La recherche de domaine et la commande se poursuivent pour l'instant dans l'expérience en anglais.",
+    'english_link' => '(en anglais)',
+    'regions_eyebrow' => 'Régions / possibilités connectées',
+    'contact_art_line1' => 'Construisons',
+    'contact_art_line2' => 'La suite.',
+    'hourly_choice' => [
+        'title' => 'Quel serveur convient à un projet de courte durée ?',
+        'cpu' => 'VPS cloud à l’heure',
+        'cpu_description' => 'Exécutez des applications, testez des logiciels ou réalisez des tâches temporaires. Comparez les tarifs actuels, les emplacements disponibles et les conditions de facturation.',
+        'gpu' => 'Location de serveur GPU à l’heure',
+        'gpu_description' => 'Pour les charges d’IA et de graphisme. Vérifiez la mémoire GPU, les applications prêtes à l’emploi et les limites du service avant de commander.',
+    ],
     'services' => [
         'vps' => [
             'name' => 'Serveurs virtuels cloud (VPS)',

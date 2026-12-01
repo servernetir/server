@@ -5,6 +5,10 @@ on:
     branches: [develop]
     paths:
       - 'website/app/Support/InternationalMarket.php'
+      - 'website/app/Support/HomeServiceDirectory.php'
+      - 'website/app/Providers/AppServiceProvider.php'
+      - 'website/app/helpers.php'
+      - 'website/app/Services/MenuManager.php'
       - 'website/app/Http/Controllers/InternationalMarketController.php'
       - 'website/app/Http/Controllers/SiteController.php'
       - 'website/app/Http/Middleware/ConsoleHost.php'
@@ -14,8 +18,14 @@ on:
       - 'website/routes/web.php'
       - 'website/config/international-market.php'
       - 'website/config/pagecache.php'
+      - 'website/config/servernet.php'
       - 'website/lang/**/international-market.php'
+      - 'website/lang/ru/**'
+      - 'website/lang/az/**'
+      - 'website/lang/fr/**'
+      - 'website/lang/ar/**'
       - 'website/resources/views/layouts/site.blade.php'
+      - 'website/resources/views/pages/home.blade.php'
       - 'website/resources/views/pages/international-market.blade.php'
       - 'website/resources/views/partials/header.blade.php'
       - 'website/resources/views/partials/language-switcher.blade.php'
@@ -25,12 +35,17 @@ on:
       - 'website/public/assets/css/international-market-shared.css'
       - 'website/public/assets/css/site.css'
       - 'website/public/assets/css/site.min.css'
+      - 'website/public/assets/css/home-parts-slide.css'
+      - 'website/public/assets/css/home-localization.css'
+      - 'website/public/assets/css/studio-carousel.css'
       - 'website/public/assets/js/site.js'
       - 'website/tests/Feature/InternationalMarketPilotTest.php'
+      - 'website/tests/Feature/InternationalMarketSharedHomeTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
       - 'website/tests/Feature/ForeignLocalePriceGuardTest.php'
       - 'website/tests/js/international-market-viewport.test.cjs'
+      - 'website/tests/js/home-parts-viewport.test.cjs'
       - 'website/tests/js/package.json'
       - 'website/tests/js/package-lock.json'
       - '.github/workflows/international-market-pilot.yml'
@@ -91,7 +106,7 @@ jobs:
           php -l config/international-market.php
           php -l lang/ru/international-market.php
           php -l lang/az/international-market.php
-          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -105,3 +120,4 @@ jobs:
           mkdir -p "$INTERNATIONAL_MARKET_BROWSER_FIXTURES"
           vendor/bin/phpunit tests/Feature/InternationalMarketViewportFixtureTest.php --fail-on-skipped --display-warnings --fail-on-warning --colors=never
           node --test tests/js/international-market-viewport.test.cjs
+          STUDIO_HOME_BROWSER_FIXTURES="$INTERNATIONAL_MARKET_BROWSER_FIXTURES" HOME_PARTS_ENGINE=chromium HOME_PARTS_LOCALES=ru,az,fr,ar node --test tests/js/home-parts-viewport.test.cjs

@@ -19,12 +19,15 @@
       $atlasNodes[$iso] = ['position'=>$atlasCoordinates[$iso], 'label'=>$country['name'], 'url'=>$country['url']];
     }
   }
-  $atlasDefault = match(app()->getLocale()) { 'tr'=>'TR', 'en'=>'US', default=>'IR' };
+  $atlasDefault = $homeAtlasDefault;
   $atlasLabels = ['IR'=>'iran','TR'=>'turkey','US'=>'usa','DE'=>'germany','FR'=>'france','NL'=>'netherlands'];
   $atlasPicker = array_values(array_unique(array_merge([$atlasDefault], ['US','TR','DE','FR','NL','IR'])));
   $atlasPicker = array_values(array_filter($atlasPicker, fn ($iso) => \App\Services\Customer\IranSalesVisibility::allowsCountry($iso)));
   foreach ($atlasPicker as $iso) {
     $atlasNodes[$iso] ??= ['position'=>$atlasCoordinates[$iso], 'label'=>__('atlas.'.$atlasLabels[$iso]), 'url'=>lroute('cloud.index')];
+    if ($isMarketFullHome) {
+      $atlasNodes[$iso]['label'] = __('atlas.'.$atlasLabels[$iso]);
+    }
   }
   $atlasRouteCountries = array_keys($atlasNodes);
   // Camera focus does not enable Iran sales or add Iran to the country picker.
@@ -33,7 +36,7 @@
 <div class="sn-atlas-display" data-sn-region-group data-sn-selected="{{ $atlasDefault }}" data-sn-nodes="{{ json_encode($atlasNodes, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) }}">
   @include('partials.atlas-home-globe')
   <div class="sn-region-detail" aria-live="polite">
-    <div><span class="sn-region-code" aria-hidden="true">REGION</span><strong data-sn-region-label>{{ $atlasNodes[$atlasDefault]['label'] }}</strong></div>
+    <div><span class="sn-region-code" aria-hidden="true">{{ $isMarketFullHome ? __('atlas.regions') : 'REGION' }}</span><strong data-sn-region-label>{{ $atlasNodes[$atlasDefault]['label'] }}</strong></div>
     <p data-sn-region-description>{{ __('atlas.region_'.$atlasLabels[$atlasDefault]) }}</p>
     <a data-sn-region-link href="{{ $atlasNodes[$atlasDefault]['url'] }}">{{ __('atlas.view_region') }}<svg class="icon dir"><use href="#i-arrow"/></svg></a>
   </div>

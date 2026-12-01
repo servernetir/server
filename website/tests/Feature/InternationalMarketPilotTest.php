@@ -17,6 +17,12 @@ class InternationalMarketPilotTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['international-market.shared_home_locales' => []]);
+    }
+
     public function test_pilot_is_closed_by_default_and_unready_locales_cannot_be_enabled(): void
     {
         $this->assertSame([], InternationalMarket::publishedLocales());

@@ -8,18 +8,25 @@
 <link rel="stylesheet" href="{{ asset_ver('assets/css/home-gpu-slide.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/email-showcase.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/home-parts-slide.css') }}">
+@if(($marketFullHome ?? false) === true)
+<link rel="stylesheet" href="{{ asset_ver('assets/css/home-localization.css') }}">
+@endif
 <script src="{{ asset_ver('assets/js/studio-carousel.js') }}" defer></script>
 @endpush
 @section('content')
 @php
   $loc = app()->getLocale();
+  $isMarketFullHome = ($marketFullHome ?? false) === true;
+  $englishHandoffLabel = $isMarketFullHome ? ' '.__('home_discovery.english_link') : '';
+  $marketLinkLabel = static fn (string $url) => $isMarketFullHome && preg_match('~^/en(?:/|$)~', (string) parse_url($url, PHP_URL_PATH))
+      ? $englishHandoffLabel : '';
   $studioCarouselAvailable = app(\App\Services\Studio\StudioAuthorization::class)->configured();
   // Reuse the same localized, permission-filtered geography in both home sections.
   $homeAtlasConfig = app(\App\Services\MenuManager::class)->mega(app(\App\Services\SiteMenu::class)->mega());
   $homeAtlasMenu = app(\App\Services\ServerMenu::class)->build($homeAtlasConfig['vps'] ?? []);
-  $atlasLead = __('ui.hero_lead');
-  $atlasLeadBreak = match($loc) { 'en'=>' for enterprises', 'tr'=>' özel sunucu', default=>' برای سازمان‌ها' };
-  $atlasLeadParts = explode($atlasLeadBreak, $atlasLead, 2);
+  // Choose an initial illustration from the existing region options, never
+  // an unoffered location inferred solely from the user's language.
+  $homeAtlasDefault = match($loc) { 'tr', 'ru', 'az' => 'TR', 'en' => 'US', default => 'IR' };
   $rotators = array_values(array_filter([__('ui.hero_rot1'), __('ui.hero_rot2'), __('ui.hero_rot3'), __('ui.hero_rot4'), __('ui.hero_rot5')]));
 @endphp
 <div class="sn-atlas sn-home">
@@ -28,14 +35,14 @@
 <div class="sn-hero-slides">
 <section class="hero sn-hero" id="hero-infrastructure" data-hero-slide="infrastructure" aria-label="{{ __('home_slides.vps_label') }}">
   <div class="container">
-    <div class="sn-display-top sn-hero-topline" aria-hidden="true"><span>SERVERNET ATLAS</span><span>GLOBAL INFRASTRUCTURE</span></div>
+    <div class="sn-display-top sn-hero-topline" aria-hidden="true"><span>SERVERNET ATLAS</span><span>{{ $isMarketFullHome ? __('home_slides.vps_eyebrow') : 'GLOBAL INFRASTRUCTURE' }}</span></div>
     <div class="sn-hero-grid">
     <div class="sn-hero-copy">
     <div class="sn-hero-heading"><span class="sn-eyebrow"><span></span>{{ __('home_slides.vps_eyebrow') }}</span><h1>{{ __('ui.hero_h1a') }} <span class="grad">{{ __('home_slides.vps_accent') }}</span></h1></div>
       <p class="lead">{{ __('home_slides.vps_lead') }}</p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="https://console.servernet.cloud{{ app()->getLocale() === 'fa' ? '' : '/'.app()->getLocale() }}/account/cloud-store"><span>{{ __('home_slides.vps_cta') }}</span><svg class="icon dir"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-glass" href="https://console.servernet.cloud{{ app()->getLocale() === 'fa' ? '' : '/'.app()->getLocale() }}/account/cloud-store?billing_mode=hourly">{{ __('home_slides.vps_hourly') }}</a>
+        <a class="btn btn-primary" href="{{ console_lroute('account.cloud.store') }}"><span>{{ __('home_slides.vps_cta').$englishHandoffLabel }}</span><svg class="icon dir"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-glass" href="{{ console_lroute('account.cloud.store', ['billing_mode' => 'hourly']) }}">{{ __('home_slides.vps_hourly').$englishHandoffLabel }}</a>
       </div>
       <div class="hero-rotator"><span class="dot"></span><span class="rot-txt" id="hero-rot">{{ $rotators[0] ?? '' }}</span></div>
       <a class="sn-discover" href="#products"><span class="sn-discover-line"></span>{{ __('atlas.scroll') }}<svg class="icon"><use href="#i-arrow"/></svg></a>
@@ -67,13 +74,14 @@
 <script src="{{ asset_ver('assets/js/domain-home-discovery.js') }}" defer></script>
 @endpush
   <div class="container sn-domain-layout">
-    <div class="sn-domain-intro"><span class="sn-eyebrow" dir="ltr">YOUR NEXT ADDRESS</span><h2 id="sn-domain-title">{{ __('ui.domain_title') }}</h2></div>
+    <div class="sn-domain-intro"><span class="sn-eyebrow" dir="{{ $isMarketFullHome ? 'auto' : 'ltr' }}">{{ $isMarketFullHome ? __('home_discovery.domain_eyebrow') : 'YOUR NEXT ADDRESS' }}</span><h2 id="sn-domain-title">{{ __('ui.domain_title') }}</h2></div>
     <div class="sn-domain-controls">
       <div class="domain-box">
         <p class="domain-title">{{ __('ui.domain_title') }}</p>
         <form class="domain-search" id="discovery-domain-form"
               data-endpoint="{{ route($routePrefix.'domain.check') }}"
               data-suggestions-url="{{ lroute('domain.search') }}"
+              @if($isMarketFullHome) aria-describedby="home-english-handoff" @endif
               {{-- 🔴 مسیرِ بدون‌جاوااسکریپت هم باید در سامانهٔ خودمان تمام شود.
                    تا امروز این فرم به سبدِ WHMCSِ بیرونی می‌رفت، در حالی که کنترلر
                    ماه‌ها بود از WHMCS جدا شده بود — یعنی هر کاربری که جاوااسکریپتش
@@ -87,14 +95,14 @@
                  data-i18n-free="{{ __('ui.domain_free') }}"
                  data-i18n-taken="{{ __('ui.domain_taken') }}"
                  data-i18n-suggest="{{ __('ui.domain_suggest') }}"
-                 data-i18n-cart="{{ __('ui.domain_cart') }}"
+                 data-i18n-cart="{{ __('ui.domain_cart').$englishHandoffLabel }}"
                  data-i18n-year="{{ __('ui.domain_year') }}"
                  data-i18n-error="{{ __('ui.domain_error') }}"
                  {{-- سه حالتِ «نمی‌دانیم». بی اینها جاوااسکریپت رشتهٔ undefined چاپ می‌کند --}}
                  data-i18n-unchecked="{{ __('ui.dsr_unchecked_note') }}"
                  data-i18n-unsupported="{{ __('ui.dsr_unsupported_note') }}"
                  data-i18n-noprice="{{ __('ui.dsr_no_price_pill') }}"
-                 data-i18n-ideas="{{ __('domain-discovery.suggestions_button') }}"
+                 data-i18n-ideas="{{ __('domain-discovery.suggestions_button').$englishHandoffLabel }}"
                  data-i18n-discount="{{ __('domain-discovery.discount_badge') }}"
                  data-i18n-regular="{{ __('domain-discovery.regular_price') }}"
                  data-i18n-promotion-expired="{{ __('domain-discovery.promotion_expired') }}"
@@ -103,6 +111,9 @@
           <button class="btn btn-primary" type="submit">{{ __('ui.domain_btn') }}</button>
         </form>
         <div class="domain-result" id="discovery-domain-result" hidden></div>
+        @if($isMarketFullHome)
+          <p class="muted" id="home-english-handoff">{{ __('home_discovery.english_handoff') }}</p>
+        @endif
         <div class="tld-strip" id="discovery-tld-strip">
           @foreach($tlds as $t)
           <button type="button" class="tld-chip" data-tld="{{ $t['tld'] }}"><b>{{ $t['tld'] }}</b><i>{{ site_price($t) }}@if(($t['min_years'] ?? 1) > 1) <small>· {{ __('ui.domain_period_years', ['years' => fa_num((string) $t['min_years'])]) }}</small>@endif</i></button>
@@ -159,7 +170,7 @@
             <b>{{ __('ui.hp_contact_price') }}</b>
           @endif
         </div>
-        <span class="buy">{{ __('ui.prod_view') }} <svg class="icon dir"><use href="#i-arrow"/></svg></span>
+        <span class="buy">{{ __('ui.prod_view').$marketLinkLabel($pHref) }} <svg class="icon dir"><use href="#i-arrow"/></svg></span>
       </a>
       @endforeach
     </div>
@@ -168,7 +179,7 @@
 
 <section class="section sn-ai-section" id="intelligence">
   <div class="container">
-    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="ltr">INTELLIGENCE / ON DEMAND</span><h2>{{ __('atlas.ai_title') }}</h2></div><p>{{ __('atlas.ai_sub') }}</p></div>
+    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="ltr">{{ $isMarketFullHome ? __('atlas.ai_eyebrow') : 'INTELLIGENCE / ON DEMAND' }}</span><h2>{{ __('atlas.ai_title') }}</h2></div><p>{{ __('atlas.ai_sub') }}</p></div>
     <div class="sn-ai-grid">
       <article class="sn-ai-card sn-gateway-card">
         <div class="sn-card-top"><span>AI GATEWAY</span><svg class="icon"><use href="#i-sparkles"/></svg></div>
@@ -215,8 +226,12 @@
         </ul>
         {{-- پلن‌های سرورِ مجازیِ صفحهٔ اصلی → فروشگاهِ **کنسولِ خودمان**.
              (قبلاً به WHMCSِ بیرونی می‌رفت؛ فروش و تحویل حالا کاملاً داخلی است.) --}}
+        @php
+          $planParams = ['location' => $p['location_code'], 'plan' => $p['slug']];
+          $planUrl = $isMarketFullHome ? console_lroute('account.cloud.store', $planParams) : lroute('account.cloud.store', $planParams);
+        @endphp
         <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}"
-           href="{{ lroute('account.cloud.store', ['location' => $p['location_code'], 'plan' => $p['slug']]) }}">{{ __('ui.choose') }}</a>
+           href="{{ $planUrl }}">{{ __('ui.choose').$englishHandoffLabel }}</a>
       </article>
       @endforeach
     </div>
@@ -246,7 +261,7 @@
         <div class="bicon"><svg class="icon"><use href="#i-{{ $e['icon'] }}"/></svg></div>
         <h3>{{ lc($e)['t'] }}</h3>
         <p>{{ lc($e)['d'] }}</p>
-        @if($solHref)<span class="bcard-more">{{ __('ui.ent_learn') }}<svg class="icon dir"><use href="#i-arrow"/></svg></span>@endif
+        @if($solHref)<span class="bcard-more">{{ __('ui.ent_learn').$marketLinkLabel($solHref) }}<svg class="icon dir"><use href="#i-arrow"/></svg></span>@endif
       </{{ $solHref ? 'a' : 'article' }}>
       @endforeach
     </div>
@@ -254,7 +269,7 @@
       <a class="btn btn-primary" href="#contact"><span>{{ __('ui.ent_cta') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
       {{-- لینک به هابِ راهکارها: کاربری که کارت‌ها را دید و تصمیم نگرفت، مسیرِ
            بعدی‌اش فهرستِ کاملِ راهکارهاست، نه بن‌بست. --}}
-      <a class="btn btn-glass" href="{{ lroute('solutions.index') }}">{{ __('ui.f_s_all') }}</a>
+      <a class="btn btn-glass" href="{{ lroute('solutions.index') }}">{{ __('ui.f_s_all').$englishHandoffLabel }}</a>
     </div>
   </div>
 </section>
@@ -279,12 +294,11 @@
 
 <section class="section sn-network-section" id="regions">
   <div class="container">
-    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="ltr">REGIONS / CONNECTED POSSIBILITIES</span><h2>{{ __('atlas.network') }}</h2></div><p>{{ __('atlas.network_sub') }}</p></div>
+    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="{{ $isMarketFullHome ? 'auto' : 'ltr' }}">{{ $isMarketFullHome ? __('home_discovery.regions_eyebrow') : 'REGIONS / CONNECTED POSSIBILITIES' }}</span><h2>{{ __('atlas.network') }}</h2></div><p>{{ __('atlas.network_sub') }}</p></div>
     <div class="sn-region-cards">
       @php
-        $atlasTileDefault = match(app()->getLocale()) { 'tr'=>'TR', 'en'=>'US', default=>'IR' };
         $atlasLabels = ['IR'=>'iran','TR'=>'turkey','US'=>'usa','DE'=>'germany','FR'=>'france','NL'=>'netherlands'];
-        $atlasPicker = array_values(array_filter(array_unique(array_merge([$atlasTileDefault], ['US','TR','DE','FR','NL','IR'])), fn ($iso) => \App\Services\Customer\IranSalesVisibility::allowsCountry($iso)));
+        $atlasPicker = array_values(array_filter(array_unique(array_merge([$homeAtlasDefault], ['US','TR','DE','FR','NL','IR'])), fn ($iso) => \App\Services\Customer\IranSalesVisibility::allowsCountry($iso)));
         $atlasNodes = $homeAtlasMenu['cloud'];
         @endphp
         @foreach($atlasPicker as $iso)
@@ -329,8 +343,8 @@
 
 <section class="sn-home-contact" id="contact">
   <div class="container sn-home-contact-grid">
-    <div class="sn-home-contact-copy"><span class="sn-eyebrow">{{ __('atlas.contact_eyebrow') }}</span><h2>{{ __('atlas.contact_title') }}</h2><p>{{ __('atlas.contact_sub') }}</p><a class="btn btn-primary" href="{{ lroute('contact') }}#form">{{ __('atlas.contact_cta') }}<svg class="icon dir"><use href="#i-arrow"/></svg></a><div class="cta-contacts"><a href="tel:{{ $contact['phone_link'] }}"><svg class="icon"><use href="#i-phone"/></svg><span dir="ltr">{{ $contact['phone'] }}</span></a><a href="mailto:{{ $contact['email'] }}"><svg class="icon"><use href="#i-mail"/></svg>{{ $contact['email'] }}</a><a href="https://wa.me/{{ $contact['whatsapp'] }}" target="_blank" rel="noopener">WhatsApp</a></div></div>
-    <div class="sn-home-contact-art" aria-hidden="true"><img src="{{ asset_ver('assets/img/atlas-earth.svg') }}" width="680" height="680" loading="lazy" decoding="async" alt=""><span>LET'S BUILD<br><b>WHAT'S NEXT.</b></span></div>
+    <div class="sn-home-contact-copy"><span class="sn-eyebrow">{{ __('atlas.contact_eyebrow') }}</span><h2>{{ __('atlas.contact_title') }}</h2><p>{{ __('atlas.contact_sub') }}</p><a class="btn btn-primary" href="{{ lroute('contact') }}#form">{{ __('atlas.contact_cta').$englishHandoffLabel }}<svg class="icon dir"><use href="#i-arrow"/></svg></a><div class="cta-contacts"><a href="tel:{{ $contact['phone_link'] }}"><svg class="icon"><use href="#i-phone"/></svg><span dir="ltr">{{ $contact['phone'] }}</span></a><a href="mailto:{{ $contact['email'] }}"><svg class="icon"><use href="#i-mail"/></svg>{{ $contact['email'] }}</a><a href="https://wa.me/{{ $contact['whatsapp'] }}" target="_blank" rel="noopener">WhatsApp</a></div></div>
+    <div class="sn-home-contact-art" aria-hidden="true"><img src="{{ asset_ver('assets/img/atlas-earth.svg') }}" width="680" height="680" loading="lazy" decoding="async" alt=""><span>{{ $isMarketFullHome ? __('home_discovery.contact_art_line1') : "LET'S BUILD" }}<br><b>{{ $isMarketFullHome ? __('home_discovery.contact_art_line2') : "WHAT'S NEXT." }}</b></span></div>
   </div>
 </section>
 {{-- چرخشِ شعارِ دیتاسنتر — سبک، بی‌کتابخانه (CSP هر منبعِ بیرونی را می‌بندد).

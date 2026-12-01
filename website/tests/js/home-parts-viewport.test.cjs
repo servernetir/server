@@ -4,13 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const playwright = require('playwright');
 
-// Full HTML exported by StudioHomeHeroTest from an isolated Laravel request.
+// Full HTML exported by the legacy or market home fixtures in isolated Laravel requests.
 // Route every request locally; this suite never visits the real website or
 // contacts external services, and exercises the exact production CSS order.
 const fixtures = process.env.STUDIO_HOME_BROWSER_FIXTURES;
 const publicRoot = path.resolve(__dirname, '../../public');
 const origin = 'http://localhost';
 const engines = process.env.HOME_PARTS_ENGINE ? [process.env.HOME_PARTS_ENGINE] : ['chromium', 'firefox', 'webkit'];
+const locales = process.env.HOME_PARTS_LOCALES ? process.env.HOME_PARTS_LOCALES.split(',') : ['fa', 'en', 'tr'];
+assert.ok(locales.length && new Set(locales).size === locales.length && locales.every(l => ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'].includes(l)), 'test only supported locale fixtures');
+const fixtureRoutes = new Map(locales.map(locale => [locale === 'fa' ? '/' : '/' + locale, locale]));
 const sizes = [
   [1440, 770, '13-inch laptop'], [1280, 680, 'compact laptop'],
   [1512, 781, '15-inch laptop'], [1440, 721, 'height breakpoint'],
@@ -96,7 +99,7 @@ async function assertHitTarget(page, selector) {
 }
 
 for (const engine of engines) test(`${engine}: hardware scene fits the real header and controls in all locales`, {timeout:180000}, async () => {
-  assert.ok(fixtures && fs.existsSync(path.join(fixtures, 'fa.html')), 'export the actual Laravel browser fixtures first');
+  assert.ok(fixtures && locales.every(locale => fs.existsSync(path.join(fixtures, locale + '.html'))), 'export the actual Laravel browser fixtures first');
   assert.ok(playwright[engine], `unknown browser engine: ${engine}`);
   const browser = await playwright[engine].launch();
   try {
@@ -104,8 +107,8 @@ for (const engine of engines) test(`${engine}: hardware scene fits the real head
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
-      if (['/','/en','/tr'].includes(url.pathname)) {
-        const locale = url.pathname === '/' ? 'fa' : url.pathname.slice(1);
+      if (fixtureRoutes.has(url.pathname)) {
+        const locale = fixtureRoutes.get(url.pathname);
         return route.fulfill({path:path.join(fixtures,locale+'.html'),contentType:'text/html; charset=utf-8'});
       }
       const asset = path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));
@@ -124,7 +127,7 @@ for (const engine of engines) test(`${engine}: hardware scene fits the real head
         count++;
       } catch(error) { failures.push(error.message); }
     };
-    for (const locale of ['fa','en','tr']) {
+    for (const locale of locales) {
       await page.setViewportSize({width:1440,height:770});
       await page.goto(origin+(locale==='fa'?'/':'/'+locale),{waitUntil:'domcontentloaded'});
       await page.locator('[data-hero-carousel][data-carousel-ready]').waitFor({state:'visible'});
@@ -151,10 +154,19 @@ for (const engine of engines) test(`${engine}: hardware scene fits the real head
       await page.setViewportSize({width:1280,height:680});
       await settle(page);
       await check(`${engine}/${locale}/measured fallback`,true,false);
+      if (locale === 'ru') {
+        const selectors = await page.locator('[data-hero-target]').evaluateAll(buttons => buttons.map(button => ({
+          label:button.getAttribute('aria-label'), visible:getComputedStyle(button.querySelector('.sn-hero-compact')).display !== 'none',
+          y:Math.round(button.getBoundingClientRect().top),
+        })));
+        assert.equal(selectors.length,7,'all seven carousel destinations remain available in Russian');
+        assert.ok(selectors.every(button=>button.label?.trim() && button.visible),'compact Russian labels retain their full accessible names');
+        assert.equal(new Set(selectors.map(button=>button.y)).size,1,'Russian laptop controls stay in one row');
+      }
       await fallback.evaluate(el => el.remove());
     }
     assert.deepEqual([...failures,...pageErrors.map(e=>'Uncaught page error: '+e)],[],'geometry, hit target and runtime failures across the full matrix');
-    console.log(`${engine}: ${count} responsive cases; all three languages, actual bars, zoom equivalents, light theme and measured fallback`);
+    console.log(`${engine}: ${count} responsive cases; ${locales.join(', ')}, actual bars, zoom equivalents, light theme and measured fallback`);
     await context.close();
   } finally { await browser.close(); }
 });

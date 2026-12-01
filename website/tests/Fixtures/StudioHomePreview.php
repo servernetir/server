@@ -12,6 +12,12 @@ function trans($key) { return __($key); }
 function app($class = null) { return new class { public function configured() { return true; } public function getLocale() { global $locale; return $locale; } }; }
 function asset_ver($path) { return $path; }
 function lroute($name, $slug = null) { global $locale; return ($locale === 'fa' ? '' : '/'.$locale).match ($name) { 'cloud.location' => '/cloud/'.$slug, 'hosting' => '/hosting/'.$slug, 'contact' => '/contact', 'gpu' => '/gpu', 'email.transactional' => '/transactional-email', 'parts.index' => '/parts', 'parts.category' => '/parts/'.$slug, 'servers.generation' => '/servers/hp/'.$slug, default => '/studio/download' }; }
+function console_lroute($name, array $params = []) {
+    global $locale;
+    if ($name !== 'account.cloud.store') throw new InvalidArgumentException('Unexpected preview console route');
+    return 'https://console.servernet.cloud'.($locale === 'fa' ? '' : '/'.$locale).'/account/cloud-store'
+        .($params === [] ? '' : '?'.http_build_query($params));
+}
 function fa_num($value) { return $value; }
 require "$root/vendor/autoload.php";
 $compiler = new Illuminate\View\Compilers\BladeCompiler(new Illuminate\Filesystem\Filesystem, $output);
@@ -29,6 +35,8 @@ $template = str_replace("@include('partials.home-parts-slide')", file_get_conten
 $template = str_replace("@include('partials.transactional-email-visual')", file_get_contents("$root/resources/views/partials/transactional-email-visual.blade.php"), $template);
 $template = str_replace("@include('partials.atlas-network')", '<div class="sn-atlas-display"><div class="sn-globe"><img class="sn-globe-poster" style="object-fit:contain" src="assets/img/atlas-earth.svg" alt=""></div><div class="sn-region-detail"><strong>'.__('atlas.iran').'</strong><p>'.__('atlas.region_iran').'</p><a href="#">'.__('atlas.view_region').'</a></div><div class="sn-region-picker"><button type="button" data-sn-region="IR">'.__('atlas.iran').'</button><button type="button" data-sn-region="TR">'.__('atlas.turkey').'</button></div></div>', $template);
 $studioCarouselAvailable = true;
+$isMarketFullHome = false;
+$englishHandoffLabel = '';
 $atlasLead = __('ui.hero_lead');
 $atlasLeadBreak = match ($locale) { 'en' => ' for enterprises', 'tr' => ' özel sunucu', default => ' برای سازمان‌ها' };
 $atlasLeadParts = explode($atlasLeadBreak, $atlasLead, 2);
