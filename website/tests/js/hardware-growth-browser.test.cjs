@@ -6,9 +6,10 @@ const { chromium } = require('playwright');
 
 const fixtures = process.env.DATACENTER_BROWSER_FIXTURES;
 const publicRoot = path.resolve(__dirname, '../../public');
-const catalog = require('../../database/catalog/hardware-growth-20261123.json');
+const storage = require('../../database/catalog/datacenter-equipment-20261124.json').filter(record => record.data.category === 'storage');
+const catalog = [...require('../../database/catalog/hardware-growth-20261123.json'), ...storage];
 
-test('all growth product fixtures keep the shared layout and direction on mobile and desktop', { timeout: 240000 }, async () => {
+test('growth and storage product fixtures keep the shared layout and direction on mobile and desktop', { timeout: 240000 }, async () => {
     assert.ok(fixtures, 'Rendered Laravel fixtures are required');
     const browser = await chromium.launch();
     try {
@@ -37,8 +38,8 @@ test('all growth product fixtures keep the shared layout and direction on mobile
                         const prefix = locale === 'fa' ? '' : ['en', 'tr'].includes(locale)
                             ? '/' + locale : '/__test-hardware-render/' + locale;
                         fixture = {
-                            pathname: prefix + (server ? '/servers/' : '/parts/gpu/') + record.slug,
-                            file: path.join(fixtures, 'growth-' + record.slug + '-' + locale + '.html'),
+                            pathname: prefix + (server ? '/servers/' : '/parts/' + record.data.category + '/') + record.slug,
+                            file: path.join(fixtures, (record.data.category === 'storage' ? 'storage-' : 'growth-') + record.slug + '-' + locale + '.html'),
                         };
                         const label = record.slug + '/' + locale + '/' + width;
                         await page.goto('http://localhost' + fixture.pathname, { waitUntil: 'domcontentloaded' });
