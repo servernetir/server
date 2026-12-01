@@ -333,7 +333,23 @@ $partsTokens = static function (string $text): array {
 
     return $tokens;
 };
-foreach (['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1]] as $category => [$guideCount, $faqCount]) {
+// Grouped thousands may use a comma or a typographic space depending on the
+// locale. Normalize only grouped integers, retaining the RAID level/model.
+$diskRaidTokens = static function (string $text): array {
+    preg_match_all('~RAID (?:10|[156])(?![0-9])|HPE|ProLiant|Gen[0-9]+|SSDs?|SAS|SATA|NVMe|IOPS|RAID|Smart Carrier|Basic Carrier|TLER|SMART|PCIe|HBAs?|Smart Array|P420i|P440ar|P408i(?:-a)?|MR416i|Windows Server|Linux|ext4|XFS|ZFS|Ceph|Storage Spaces|AROC|write-back|write-through|iLO|Cache Module|(?<![A-Za-z0-9_])TB(?![A-Za-z0-9_])|[0-9]{1,3}(?:[,\x{0020}\x{00a0}\x{202f}][0-9]{3})+(?![0-9])|[0-9]+~u', $text, $matches);
+    $tokens = array_map(static function (string $token): string {
+        return match ($token) {
+            'SSDs' => 'SSD',
+            'HBAs' => 'HBA',
+            default => preg_match('~^[0-9]~', $token) === 1 ? preg_replace('~[,\x{0020}\x{00a0}\x{202f}]~u', '', $token) : $token,
+        };
+    }, $matches[0]);
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+foreach (['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1], 'disk' => [3, 3], 'raid' => [3, 2]] as $category => [$guideCount, $faqCount]) {
+    $tokensForCategory = in_array($category, ['disk', 'raid'], true) ? $diskRaidTokens : $partsTokens;
     $content = $parts[$category];
     $assert(array_keys($content) === ['meta', 'intro', 'guide', 'faq'], "Parts {$category}: existing sections");
     $assert(count($content['guide']) === $guideCount && count($content['faq']) === $faqCount, "Parts {$category}: existing guide and FAQ counts");
@@ -362,10 +378,10 @@ foreach (['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1]] as $category => [
             }
             $assert($value !== $versions['en'], "{$where}: English fallback");
             $assert(placeholders($value) === placeholders($versions['en']), "{$where}: placeholder drift");
-            $assert($partsTokens($value) === $partsTokens($versions['en']), "{$where}: numerical or technical token drift");
+            $assert($tokensForCategory($value) === $tokensForCategory($versions['en']), "{$where}: numerical or technical token drift");
             $partsNative++;
         }
     }
 }
-$assert($partsMaps === 30 && $partsNative === 120, 'Parts: all RAM, GPU and accessory catalogue fields');
-echo "Native RAM, GPU and accessory catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; direct shared config selection.\n";
+$assert($partsMaps === 56 && $partsNative === 224, 'Parts: all RAM, GPU, accessory, disk and RAID catalogue fields');
+echo "Native RAM, GPU, accessory, disk and RAID catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; direct shared config selection.\n";
