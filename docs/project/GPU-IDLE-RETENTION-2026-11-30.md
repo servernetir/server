@@ -97,3 +97,6 @@ needs a separate baseline review; it is not changed to force a pass. The
 incident filter adds `GpuIdleRetentionTest` and `CloudFairHourlyMeteringTest`
 to the original coverage; the existing unrelated selected tests remain.
 
+## Production update — 2 December 2026
+
+See the [verified production acceptance and release receipt](GPU-IDLE-PRODUCTION-2026-12-02.md). Both flags are now active in production. Five confirmed stopped services entered countdown and received accepted notice records in the first natural enforcement cycle; no destructive test or new cleanup was performed.
