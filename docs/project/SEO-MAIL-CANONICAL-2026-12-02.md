@@ -1,80 +1,90 @@
-# Public mail-host canonical reconciliation — 2 December 2026
+# Public mail-host canonical routing — production acceptance, 2 December 2026
 
-Google's canonical validation started 24 November and failed 28 November. The current
-report lists 495 affected URLs (last index update 27 November), including
-`https://mail.servernet.cloud/webdesign`. Live HEAD checks on 1 December UTC still
-returned 200 for `/webdesign`, `/status`, `/transactional-email`, `/developers`,
-`/sitemap.xml`, and `/llms.txt` on that host. Those are duplicate public sources.
+Public pages on the mail hostname still served duplicate content, including the
+web-design page that failed Google's previous canonical validation. The complete
+one-file reconciliation is installed and verified in production.
 
-## Exact change
+## Published scope
 
-Install only `servernet_app/app/Http/Middleware/ConsoleHost.php`, taking the reviewed
-source from `be7fbdb892cc3cd0211e7db91010ee8f60fc1f2c`. No new page, translation,
-pricing, migration, feature flag, tracker, or account connection is installed.
+Only `servernet_app/app/Http/Middleware/ConsoleHost.php` was installed.
+GET/HEAD for the public page families, seven exact public paths and eleven
+discovery documents permanently redirect to the apex while preserving language,
+path and query. The two identity exceptions are exactly `identity-api/docs`
+and `identity-api/terms`; generic API paths, deeper paths, unsafe methods, mail
+protocols, authentication and private orders retain their handling. The source
+also retains the two existing Git exclusions for the console push assets; it
+does not enable browser push.
 
-- Before: `5b8033fadeaf4c43ab7d819c508620faa8b5fd90db017a12c52825dccb938091`
-- After: `6b976d25d37c83e2aafd13776585ab8ea875a47395cfc4f003617af283760cb8`
-- Manifest commit: `7adc1483a2744ef93211b327cca33363c429c7fa`
-- Fixed release: `seo-mail-canonical-20261202`
+| Pin | Value |
+|---|---|
+| Before SHA-256 | `5b8033fadeaf4c43ab7d819c508620faa8b5fd90db017a12c52825dccb938091` |
+| Installed SHA-256 | `6b976d25d37c83e2aafd13776585ab8ea875a47395cfc4f003617af283760cb8` |
+| Runtime source commit | `be7fbdb892cc3cd0211e7db91010ee8f60fc1f2c` |
+| Immutable manifest commit | `7adc1483a2744ef93211b327cca33363c429c7fa` |
+| Tested head | `651d862ccc00f2957fbc48365143449dab0a4438` |
+| Production merge | `d570c32f0805f0edbcb3e5fad63ace03c1b32a1f` |
 
-GET/HEAD for the seven exact public paths and eleven discovery documents redirect
-permanently to the apex, preserving language, complete path, and query string.
-The discovery paths are exact unlocalized URLs. Mail protocols, webmail, robots,
-API, authentication, similar prefixes and unsafe methods retain their handling.
-The source also preserves two existing Git exclusions for the console push worker
-and web manifest. Those route exclusions do not enable browser push or install its
-pending application files.
+PRs [602](https://github.com/servernetir/server/pull/602) and
+[611](https://github.com/servernetir/server/pull/611) record the registration and
+complete source. The first registration was completed before its first host
+enrollment or prepare; no old prepared attempt was rewritten or replayed.
 
-The separate eight-file SEO discovery release from 30 November already has public
-acceptance; it is not replayed. The old browser-push source-B packet pins this same
-class to an older after-image. After this reconciliation, its class row must be
-reconciled through a freshly reviewed fixed profile, preserving these redirects.
-Do not replay its old class or overwrite the new image to make its preimage pass.
+## Verification
 
-## Installation and verification contract
+- All 13 final-head workflows completed successfully. The operator suite passed
+  135 Python tests; routing, session and SEO tests passed 38 PHP tests with
+  1,271 assertions in an isolated checkout.
+- The reviewed operator was enrolled under the four shared locks, preserving all
+  17 current profiles and the owner delegation policy. It now has 32 files and
+  18 profiles, with the old operator directory retained as a private backup.
+- One runtime class was installed using the delegated operator's exact preimage,
+  backup and journal guards. Both observed same-account FPM pools loaded the
+  installed hash and passed 64 public, 18 private and 15 synthetic unsafe-method
+  contracts each. The HTTP-denied temporary primary was removed.
+- The full Google table had 495 examples: 478 public mail URLs, 15 legacy apex
+  plan URLs, one www URL and one private order URL. All 494 public examples
+  returned the expected permanent redirects. The order returned 200 with
+  `noindex,follow`. Another 34 GET/HEAD and query-preservation checks passed.
+  The bounded HTTPS audit ran from the application-host network in two batches,
+  continuing only unchecked or failed inputs. One copied UI icon suffix was
+  removed from the audit input before its actual URL was checked.
+- Independent destination checks returned 200 for four public HTML pages with
+  correct apex canonicals, plus the sitemap, sitemap index and llms document.
+  Both primary and console health endpoints returned 200.
 
-The standing owner authorization permits enrollment after Git review and tests.
-The new immutable one-file profile adds no general enrollment or capsule authority.
-The reviewed operator installer checks all 30 current files against observed live
-hashes, preserves all 17 existing profiles and the delegation policy byte for byte,
-then swaps a verified 32-file directory under all four shared locks, retaining the
-old directory. Runtime install uses the trusted operator's preimage, backup and
-journal. Its pending-activation result is not production acceptance.
+Private acceptance is recorded as `production-acceptance.json` in attempt
+`seo-mail-canonical-20261202-e19dbbba2c2da8ee661eee0b`, accepted at
+`2026-12-01T22:36:25Z` (2 December, 02:06 Tehran).
+`http-acceptance-direct-complete.json` contains the bounded HTTP evidence.
+The operator journal remains a source-transaction record; production acceptance
+is recorded separately rather than fabricating an owner signature or changing
+the original pending-activation output.
 
-The bounded activation helper verifies the plan and source hash, invalidates only
-this class in both observed same-account FPM pools, and exercises synthetic public,
-private and unsafe-method middleware contracts. Its temporary primary is private,
-HTTP-denied, and removed after use. Public HTTP acceptance follows activation.
-Rollback uses the same operator attempt, refuses concurrent source drift, restores
-the backup and requires the before-phase activation and public checks.
+## Search services and measurement
 
-Current analytics connectors do not provide a fresh comparison: GSC Wizard reports
-`payment_required`; Windsor has two connected accounts against a free allowance of
-one and reports data access paused. No account is disconnected or upgraded. The
-Ahrefs browser is signed out in this session. No new traffic figures or crawler
-success is inferred from old screenshots.
+Google accepted a fresh validation on 2 December: **Validation started**, with
+495 pending and zero failed at the observed initial state. Full Google validation
+is still pending; the old index report is not an immediate traffic measurement.
 
-## Status
+The Ahrefs UI now shows a completed crawl on 25 November, Health Score 100 and
+a 1,000-page maximum. That snapshot is incomplete for the whole site. Its existing
+weekly schedule is Wednesday, 08:00–08:59 Tehran. The Site Audit API returned
+`Insufficient plan`; no manual new crawl, subscription purchase, analytics
+connection, tracker or feature flag was added. No fresh search-traffic comparison
+was calculated in this release.
 
-Implementation prepared; current CI, Git merge, installation, FPM and public HTTP
-receipts will be added after execution. No current production success is claimed
-by this initial document.
+A sanitized Work Receipt with the decision, verified counts and next measurement
+was written to the private Brain journal.
 
-The operator preimages were refreshed after the concurrent final-GPU, GPU-preview and public-converter profiles were
-installed: the exact catalog from develop `694b4839bd853692edf78e453b69dc0117f9c624`
-now matches the observed 30-file operator. That profile is preserved; its packet
-is not applied as part of this SEO release.
+## Compatibility and rollback
 
-Full Google table inspection: 479 mail-host examples, 15 apex legacy cloud-plan URLs
-and one www URL. The 15 apex URLs already return permanent redirects to their
-current landing pages. Two additional public identity documentation URLs still
-returned 200 with mail-host canonicals, so their exact docs and terms paths were
-added before the first installation. The generic identity API path and descendants
-remain outside this exception. The order example already has noindex,follow.
+Do not replay the older browser-push source-B class row: its before/after pins
+predate these redirects. Reconcile that packet through a newly reviewed fixed
+profile while preserving this installed class. The already accepted eight-file
+SEO discovery packet is not replayed.
 
-PR 602 merged the first reviewed registration, but no operator enrollment, prepare
-or application install was executed from that version. This completion updates
-the still-uninstalled new profile to the complete one-file image; no prepared
-attempt is rewritten or replayed. Old private staging packets are retained and
-are not used. Ahrefs Site Audit API returned Insufficient plan; no subscription
-or account connection was changed.
+Rollback only this class through the same trusted operator attempt while the
+installed hash still matches. Then run the staged activation helper with
+`--phase before` and repeat the corresponding public checks. Concurrent source
+drift must stop rollback. Purchases, migrations, locale activation, global cache
+flushes and financial changes are outside this release.
