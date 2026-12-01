@@ -23,6 +23,10 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOU
 from delegated_authorization import (MODE as DELEGATED, authorization as delegated_authorization,
                                      configure as configure_delegation, read_policy, verify as verify_delegation)
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, GPU_FAQ_MORE_RELEASE, rollout as gpu_followup_rollout
+from dedicated_gpu_preview_followup_scope import (
+    GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_PREVIEW_FOLLOWUP_ROLLOUT,
+    DEPENDENCIES as GPU_PREVIEW_DEPENDENCIES,
+)
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
                          validate_transaction_scope)
@@ -47,7 +51,7 @@ CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_r
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                       *GPU_FOLLOWUP_RELEASES)
+                                       *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE)
 
 
 def run_tool(argv, reason):
@@ -106,6 +110,13 @@ def check_seo_dependency(home, release):
         require(sha(read_relative(home, destination)[0]) in allowed, 'seo_market_dependency_drift')
 
 
+def check_gpu_preview_dependencies(home, release):
+    if release == GPU_PREVIEW_FOLLOWUP_RELEASE:
+        for destination, digest in GPU_PREVIEW_DEPENDENCIES:
+            require(sha(read_relative(home, destination)[0]) == digest,
+                    'gpu_preview_closed_dependency_drift:'+destination)
+
+
 def target_dir(home):
     parent = private_dir(home/'deploy-backups')
     return private_dir(parent/'web-release-executor')
@@ -145,6 +156,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = CRYPTO_HOSTING_CORE_ROLLOUT
     elif enrolled['release'] in GPU_FOLLOWUP_RELEASES:
         plan['rollout_contract'] = gpu_followup_rollout(enrolled['release'])
+    elif enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
+        plan['rollout_contract'] = GPU_PREVIEW_FOLLOWUP_ROLLOUT
     return plan
 
 
@@ -192,6 +205,10 @@ def approval_for(plan, action, window_seconds, now=None):
                 window['gpu_storage_four_more_dictionaries_without_locale_activation_confirmed_by_owner'] = True
             else:
                 window['gpu_idle_both_flags_disabled_preview_before_enforcement_confirmed_by_owner'] = True
+        elif plan['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
+            require(plan.get('rollout_contract') == GPU_PREVIEW_FOLLOWUP_ROLLOUT,
+                    'invalid_gpu_preview_followup_rollout')
+            window['dedicated_gpu_preview_paid_contract_closed_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     if plan.get('authorization', {}).get('mode') == DELEGATED:
@@ -249,6 +266,7 @@ def prepare(home, capsule, enrolled, duration):
     with shared_locks(home):
         check_caches(home)
         check_seo_dependency(home, enrolled['release'])
+        check_gpu_preview_dependencies(home, enrolled['release'])
         authorization = delegated_authorization(home, enrolled['release'])
         public = None if authorization is not None else key_bytes(home)
         candidates = checked_candidates(home, rows, overlays, blobs)
@@ -316,6 +334,7 @@ def apply_or_restore(home, state, enrolled, action):
             result = rollback(home, state, rows, release=enrolled['release'])
         else:
             check_seo_dependency(home, enrolled['release'])
+            check_gpu_preview_dependencies(home, enrolled['release'])
             candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]
             result = install(home, state, rows, candidates, release=enrolled['release'])
     return result | {'attempt': state.name, 'authorization_mode': DELEGATED if 'authorization' in plan else 'owner_signature',
