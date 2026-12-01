@@ -1,0 +1,50 @@
+{
+  "release": "gpu-disclosure-final-source-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "6a8f179a82cc562484ca3799666bbffb9c1be18d",
+  "git_source_commit": "99aa257370ce5d89dac4e85d1538c0bdee44d3ed",
+  "manifest_sha256": "b590742b0ebb013703959155320673872513fa5f9907958b881650116d07bd9a",
+  "overlay_sha256": "261ba60a5101333cbc19d2e6369420c9337c14b6df6100b2b776e634bb73ae6e",
+  "git_blobs": [
+    {
+      "source": "website/lang/fa/gpu-idle.php",
+      "destination": "servernet_app/lang/fa/gpu-idle.php",
+      "sha256": "6ea7b9f5df7fa4d96acd10e77d7e1aaa1f0eae1cff86aa4a58b3eef2ccd125ed"
+    },
+    {
+      "source": "website/lang/en/gpu-idle.php",
+      "destination": "servernet_app/lang/en/gpu-idle.php",
+      "sha256": "9d85245b6f46516e142c9ca5b223d92c6f56132e80d6846eee6150720386733f"
+    },
+    {
+      "source": "website/lang/tr/gpu-idle.php",
+      "destination": "servernet_app/lang/tr/gpu-idle.php",
+      "sha256": "571f30b614e6b7a9714896907d4e4b02a636bd35b414f0185d2edbd47e74b15e"
+    },
+    {
+      "source": "website/lang/az/gpu-idle.php",
+      "destination": "servernet_app/lang/az/gpu-idle.php",
+      "sha256": "9f170733d0030c8dfc260882ffada7e8a1173b17bdbb9a649142169b28b48f96"
+    },
+    {
+      "source": "website/lang/ru/gpu-idle.php",
+      "destination": "servernet_app/lang/ru/gpu-idle.php",
+      "sha256": "35a497da4956e2323d2f04da955fe3e3ef88d6225eed1788bdc7df0f9a9c5df6"
+    },
+    {
+      "source": "website/lang/ar/gpu-idle.php",
+      "destination": "servernet_app/lang/ar/gpu-idle.php",
+      "sha256": "7d11a71a5ba6ed585cd1381f431dd4accf36d1aa68b25fd88eac1c9af69d5b84"
+    },
+    {
+      "source": "website/lang/fr/gpu-idle.php",
+      "destination": "servernet_app/lang/fr/gpu-idle.php",
+      "sha256": "caf0f2ff120bcef8eb229f573ab1432323bdc7e296421fc197ba81956fdbab70"
+    },
+    {
+      "source": "website/resources/views/pages/international-market.blade.php",
+      "destination": "servernet_app/resources/views/pages/international-market.blade.php",
+      "sha256": "e439d21ae3f7fb170d63ff2f7867d1b264f2258e2bcb5074e8b37034e5a74a4a"
+    }
+  ]
+}
