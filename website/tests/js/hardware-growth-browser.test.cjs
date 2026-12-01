@@ -9,9 +9,12 @@ const publicRoot = path.resolve(__dirname, '../../public');
 const legacyCpuModels = new Set([
     'xeon-e5-2640-v1', 'xeon-gold-5215m', 'xeon-e5-2670-v3', 'xeon-e5-2698-v4',
     'xeon-platinum-8444h', 'xeon-gold-5415', 'cpu-cpu-1650-v3', 'cpu-intel-xeon-bronze-3206r-processor',
+    'disk-hpe-1-2tb-sas-10k-12g-sff', 'disk-2-5-3-5-72f15b76',
+    'disk-storage-hp-d2700-disk-enclosure-aj941a', 'disk-hp-365gb-g2-pcie-iodrive-for-proliant-servers',
+    'ram-64gb-2666', 'ram-hpe-32gb-dual-rank-ddr5-4800',
 ]);
 const legacyCpuCatalog = require('../../database/catalog/hardware-products-20261014.json')
-    .filter(record => !record.existing_id && record.kind === 'part' && record.data?.category === 'cpu' && legacyCpuModels.has(record.slug));
+    .filter(record => !record.existing_id && record.kind === 'part' && ['cpu', 'disk', 'ram'].includes(record.data?.category) && legacyCpuModels.has(record.slug));
 assert.equal(legacyCpuCatalog.length, legacyCpuModels.size);
 const catalog = [
     ...require('../../database/catalog/hardware-growth-20261123.json').map(record => ({ record, source: 'growth' })),

@@ -20,9 +20,12 @@ class LegacyCpuCatalogLocalizationTest extends TestCase
     private const BROWSER_MODELS = [
         'xeon-e5-2640-v1', 'xeon-gold-5215m', 'xeon-e5-2670-v3', 'xeon-e5-2698-v4',
         'xeon-platinum-8444h', 'xeon-gold-5415', 'cpu-cpu-1650-v3', 'cpu-intel-xeon-bronze-3206r-processor',
+        'disk-hpe-1-2tb-sas-10k-12g-sff', 'disk-2-5-3-5-72f15b76',
+        'disk-storage-hp-d2700-disk-enclosure-aj941a', 'disk-hp-365gb-g2-pcie-iodrive-for-proliant-servers',
+        'ram-64gb-2666', 'ram-hpe-32gb-dual-rank-ddr5-4800',
     ];
 
-    public function test_every_legacy_cpu_is_importable_and_renders_exact_localized_data(): void
+    public function test_every_legacy_cpu_disk_and_ram_is_importable_and_renders_exact_localized_data(): void
     {
         self::assertTrue(app()->environment('testing'));
         self::assertSame('sqlite', config('database.default'));
@@ -43,8 +46,8 @@ class LegacyCpuCatalogLocalizationTest extends TestCase
 
         $catalog = json_decode(file_get_contents(database_path('catalog/hardware-products-20261014.json')), true, 512, JSON_THROW_ON_ERROR);
         $records = array_values(array_filter($catalog, fn ($row) => $row['kind'] === 'part'
-            && !isset($row['existing_id']) && ($row['data']['category'] ?? null) === 'cpu'));
-        self::assertCount(156, $records);
+            && !isset($row['existing_id']) && in_array($row['data']['category'] ?? null, ['cpu', 'disk', 'ram'], true)));
+        self::assertCount(334, $records);
         $folder = sys_get_temp_dir().'/legacy-cpu-'.bin2hex(random_bytes(8));
         mkdir($folder, 0700);
         $manifest = $folder.'/fixture.json';
@@ -54,9 +57,9 @@ class LegacyCpuCatalogLocalizationTest extends TestCase
             // Never replay the historic production patch guards/identity IDs.
             self::assertNotFalse(file_put_contents($manifest, json_encode($records, JSON_THROW_ON_ERROR)));
             $import = app(HardwareCatalogImport::class);
-            self::assertSame(156, $import->apply($manifest, $receipt)['insert']);
-            self::assertSame(156, $import->apply($manifest, $receipt, true)['insert']);
-            self::assertSame(156, ServerPart::count());
+            self::assertSame(334, $import->apply($manifest, $receipt)['insert']);
+            self::assertSame(334, $import->apply($manifest, $receipt, true)['insert']);
+            self::assertSame(334, ServerPart::count());
 
             foreach ($records as $record) {
                 $data = $record['data'];
@@ -75,7 +78,7 @@ class LegacyCpuCatalogLocalizationTest extends TestCase
                 }
 
                 foreach ($prefixes as $locale => $prefix) {
-                    $path = $prefix.'/parts/cpu/'.$slug;
+                    $path = $prefix.'/parts/'.$data['category'].'/'.$slug;
                     $html = $this->get($path)->assertOk()->assertViewIs('pages.part-detail')->getContent();
                     $label = $slug.'/'.$locale;
                     $dom = $this->xpath($html, $locale, $label);
@@ -136,7 +139,7 @@ class LegacyCpuCatalogLocalizationTest extends TestCase
                 $this->saveFixture('legacy-cpu-compare-'.$locale, $html);
             }
 
-            self::assertSame(156, $import->rollback($receipt)['rolled_back']);
+            self::assertSame(334, $import->rollback($receipt)['rolled_back']);
             self::assertSame(0, ServerPart::count());
         } finally {
             if (is_file($manifest)) unlink($manifest);
