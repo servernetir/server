@@ -179,4 +179,58 @@ foreach (TARGET_LOCALES as $locale) {
     batchExpect(substr_count($history['history_bank_notice'], 'IRR') === 2, "$locale/history must preserve both IRR amounts");
     batchExpect(! str_contains($history['history_tunnel_api_delete'], ':ip'), "$locale/history must not add an IP field to tunnel deletion");
 }
+// The shared practical-guide Blade partial asks for a whole topic array.
+// Pin the complete native dictionaries independently of literal-key detection.
+$guidePath = $lang.'/en/search-growth.php';
+$guideReference = require $guidePath;
+$guideKeys = loadDictionary($guidePath);
+foreach (['fa', 'tr'] as $locale) {
+    $baseGuide = loadDictionary($lang.'/'.$locale.'/search-growth.php');
+    batchExpect(array_diff_key($guideKeys, $baseGuide) === [] && array_diff_key($baseGuide, $guideKeys) === [],
+        "$locale/search-growth must agree on the reference key set");
+}
+foreach (['fr', 'ar'] as $locale) {
+    $guide = require $lang.'/'.$locale.'/search-growth.php';
+    $flatGuide = loadDictionary($lang.'/'.$locale.'/search-growth.php');
+    batchExpect(compareDictionaries($guideKeys, $flatGuide) === ['missing' => [], 'extra' => [], 'invalid' => []],
+        "$locale/search-growth must match the complete reference dictionary");
+    foreach (array_keys($guideReference) as $topic) {
+        if ($topic === 'curl_note') {
+            continue;
+        }
+        $group = $guide[$topic];
+        batchExpect(array_keys($group) === ['title', 'intro', 'cards', 'checks'],
+            "$locale/search-growth.$topic must keep the Blade array shape");
+        foreach (['cards', 'checks'] as $list) {
+            batchExpect(array_is_list($group[$list]) && count($group[$list]) === count($guideReference[$topic][$list]),
+                "$locale/search-growth.$topic.$list must retain the reference list structure");
+        }
+        foreach ($group['cards'] as $i => $card) {
+            $metadata = array_diff_key($card, array_flip(['title', 'text', 'link']));
+            $baseMetadata = array_diff_key($guideReference[$topic]['cards'][$i], array_flip(['title', 'text', 'link']));
+            batchExpect($metadata === $baseMetadata, "$locale/search-growth.$topic.cards.$i link contract changed");
+        }
+    }
+    foreach ($guideKeys as $key => $source) {
+        if (preg_match('/\.(?:route|fragment|parameters\.\w+)$/D', $key) === 1) {
+            continue;
+        }
+        batchExpect($flatGuide[$key] !== $source, "$locale/search-growth.$key must not use English copy");
+        preg_match_all('/[0-9]+/', $source, $sourceNumbers);
+        preg_match_all('/[0-9]+/', $flatGuide[$key], $targetNumbers);
+        batchExpect($sourceNumbers[0] === $targetNumbers[0], "$locale/search-growth.$key must retain numeric literals");
+    }
+    foreach ([
+        'ai.checks.2' => ['Idempotency-Key'],
+        'gpu.checks.1' => ['VPS', 'root', 'SSH', 'HTTPS'],
+        'python.checks.0' => ['DEBUG'],
+        'n8n.cards.0.text' => ['Listen for test event', 'Webhook'],
+        'n8n.cards.1.text' => ['Executions', '404', 'HTTPS'],
+        'n8n.cards.2.text' => ['JSON'],
+    ] as $key => $tokens) {
+        foreach ($tokens as $token) {
+            batchExpect(str_contains($flatGuide[$key], $token), "$locale/search-growth.$key must retain $token");
+        }
+    }
+}
 echo "Offline translation batch contract checks passed.\n";

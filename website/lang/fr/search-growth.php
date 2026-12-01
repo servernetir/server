@@ -1,6 +1,45 @@
 <?php
 
-// Staged public translations; remaining keys are inventoried separately.
 return [
+    'ai' => [
+        'title' => 'API d’IA, GPU à l’heure ou n8n : que choisir pour votre projet ?',
+        'intro' => 'Partez du résultat recherché : une réponse d’un modèle hébergé, l’exécution de votre propre code et de votre modèle sur un GPU, ou un workflow reliant plusieurs services. Les coûts d’utilisation et les responsabilités de maintenance diffèrent selon le choix.',
+        'cards' => [
+            ['title' => 'Une API de modèles hébergés pour votre application', 'text' => 'Pour une conversation, un résumé ou une recherche sémantique, choisissez un modèle prêt à l’emploi qui prend en charge l’opération. Vérifiez son unité de facturation, ses limites d’entrée et son calculateur de consommation. Un modèle disponible ne prend pas forcément en charge toutes les opérations.', 'route' => 'ai.models', 'link' => 'Comparer les modèles et estimer la consommation'],
+            ['title' => 'Un GPU pour votre propre code et votre modèle', 'text' => 'Pour PyTorch, des poids de modèle personnalisés ou le traitement de données sur GPU, vérifiez la compatibilité de l’application GPU. Choisissez une capacité de VRAM adaptée, conservez vos fichiers hors de l’espace temporaire et prévoyez comment lancer puis reprendre vos traitements.', 'route' => 'gpu', 'link' => 'Comparer les locations de GPU à l’heure'],
+            ['title' => 'n8n pour relier les étapes d’un processus métier', 'text' => 'n8n peut relier des formulaires, un CRM et un service d’IA dans un même workflow. L’hébergement et l’utilisation des API externes sont facturés séparément. Stockez les clés dans le gestionnaire d’identifiants plutôt que de les partager dans un export du workflow.', 'route' => 'cloud.location', 'parameters' => ['location' => 'n8n'], 'link' => 'Découvrir l’hébergement n8n'],
+        ],
+        'checks' => ['Avant d’alimenter votre solde, vérifiez l’opération et le modèle disponible : la clé doit disposer de l’autorisation nécessaire.', 'Faites une première requête courte avec une limite basse pour la sortie. Consultez son identifiant et le montant effectivement facturé dans l’historique d’utilisation.', 'Créez une nouvelle Idempotency-Key pour chaque requête logique. Si vous réessayez la même requête, gardez la même clé et le même corps.'],
+    ],
+    'gpu' => [
+        'title' => 'Premiers pas avec un GPU : choisir l’application et conserver vos résultats',
+        'intro' => 'Choisissez d’abord le traitement à exécuter, puis la carte graphique. Le GPU à l’heure est fourni avec un environnement applicatif prêt à l’emploi : vérifiez la mémoire nécessaire et le mode d’accès avant de commander.',
+        'cards' => [
+            ['title' => 'Traitement d’images avec ComfyUI', 'text' => 'Vérifiez que votre modèle et votre workflow sont compatibles avec l’application fournie. Les extensions et les interfaces d’autres distributions ne sont pas incluses automatiquement. Commencez par un résultat de petite taille et enregistrez-le.', 'route' => 'blog', 'parameters' => ['slug' => 'comfyui-hourly-gpu-guide'], 'link' => 'Lire le guide de démarrage ComfyUI'],
+            ['title' => 'Python et PyTorch avec Jupyter', 'text' => 'Préparez le code et ses dépendances pour vos analyses ou vos travaux sur les modèles. Avant un traitement long, vérifiez que CUDA est détecté, que l’espace disque suffit et que vous pouvez enregistrer les points de reprise hors de l’environnement.', 'route' => 'blog', 'parameters' => ['slug' => 'jupyter-hourly-gpu-guide'], 'link' => 'Lire le guide Jupyter et points de reprise'],
+            ['title' => 'Vous avez seulement besoin de réponses d’un modèle hébergé ?', 'text' => 'Si votre application a besoin d’un modèle prêt à l’emploi, comparez les offres d’API d’IA. Vérifiez l’unité de facturation des appels pour le modèle. Pour un GPU, tenez également compte de la durée de fonctionnement de l’environnement et du travail de maintenance.', 'route' => 'ai.home', 'link' => 'Découvrir l’API d’IA'],
+        ],
+        'checks' => ['Vérifiez le crédit de départ, le tarif affiché, l’application sélectionnée et son état de disponibilité dans votre compte.', 'Ce service ne fournit ni mot de passe root de VPS classique ni accès SSH public. Vérifiez le chemin HTTPS de l’application et ses limites avant de concevoir une intégration.', 'Enregistrez vos fichiers en dehors de l’environnement. Pour arrêter l’utilisation, arrêtez ou résiliez le service depuis votre compte et vérifiez son nouvel état.'],
+    ],
+    'python' => [
+        'title' => 'Du code Django ou Flask à une application web en production',
+        'intro' => 'Avant de choisir un hébergement Python, identifiez l’environnement d’exécution, la base de données et les processus d’arrière-plan nécessaires. Une petite application facile à vérifier aide à distinguer les problèmes de déploiement des erreurs de l’application.',
+        'cards' => [
+            ['title' => 'Déployer une application WSGI étape par étape', 'text' => 'L’environnement virtuel, les dépendances et le point d’entrée de l’application doivent être cohérents. Le guide Django et Flask fournit un point de contrôle de santé minimal et une liste de vérification avant la mise en production.', 'route' => 'blog', 'parameters' => ['slug' => 'python-hosting-django-flask-deployment'], 'link' => 'Lire le guide de déploiement Django et Flask'],
+            ['title' => 'Choisir une offre adaptée à vos besoins', 'text' => 'Comparez le nombre d’applications, la RAM, le stockage de fichiers et les besoins en bases MySQL/MariaDB. L’extension d’un fichier ou le nom d’un framework ne suffit pas à déterminer les ressources nécessaires.', 'fragment' => '#pricing', 'link' => 'Comparer les offres d’hébergement Python'],
+            ['title' => 'Envisager un VPS pour les workers et WebSockets', 'text' => 'Des workers Celery persistants, les WebSockets, les SSE et le contrôle complet du système d’exploitation exigent un environnement adapté. Comparez le VPS et l’hébergement mutualisé en tenant compte de la gestion de ces composants.', 'route' => 'vps.hourly', 'link' => 'Découvrir les VPS à l’heure'],
+        ],
+        'checks' => ['Désactivez DEBUG avant la mise en production. Gardez les secrets hors du dépôt et des répertoires publics.', 'Vérifiez séparément HTTPS, les ressources statiques, l’accès à la base et le point de contrôle de santé. Une page d’accueil fonctionnelle ne suffit pas à les valider.', 'En cas d’erreur 500, transmettez à l’assistance l’heure, le chemin de la requête et un message d’erreur expurgé. N’envoyez ni mots de passe ni fichiers d’environnement.'],
+    ],
+    'n8n' => [
+        'title' => 'Votre premier webhook n8n : testez-le avant de l’utiliser en production',
+        'intro' => 'Une fois l’adresse HTTPS disponible, créez un workflow de test qui renvoie une réponse fixe. Pour ce premier contrôle, évitez tout envoi de message, paiement ou modification des données clients.',
+        'cards' => [
+            ['title' => 'Distinguer les URL de test et de production', 'text' => 'Sélectionnez « Listen for test event » avant d’appeler l’URL de test. L’URL de production nécessite un workflow publié ou actif. Copiez la méthode et le chemin exacts depuis le nœud Webhook.', 'fragment' => '#n8n-faq', 'link' => 'Consulter les conditions d’accès et de service n8n'],
+            ['title' => 'Vérifier à la fois la réponse et l’exécution', 'text' => 'Envoyez des données de test fictives, vérifiez la réponse fixe et retrouvez la même exécution dans « Executions ». Une erreur 404 peut signaler un mauvais chemin, une mauvaise méthode ou un mode test ou production inadapté. Vérifiez également le certificat HTTPS.', 'route' => 'blog', 'parameters' => ['slug' => 'n8n-backup-migration-guide'], 'link' => 'Lire le guide sur les exécutions et la migration'],
+            ['title' => 'Tester la restauration avant de mettre en place des workflows importants', 'text' => 'Incluez la base de données, les workflows, les identifiants et la clé de chiffrement dans votre plan de sauvegarde. Conservez une copie externe et testez sa restauration. Un export JSON du workflow ne constitue pas à lui seul une sauvegarde complète.', 'route' => 'blog', 'parameters' => ['slug' => 'n8n-backup-migration-guide'], 'link' => 'Lire la liste de vérification des sauvegardes n8n'],
+        ],
+        'checks' => ['Configurez une authentification adaptée pour les webhooks publics sensibles. Une URL longue ne constitue pas un contrôle d’accès.', 'Les limites et frais des services connectés, y compris l’utilisation de l’API d’IA, sont distincts du prix de l’hébergement.', 'Le développement des workflows et les sauvegardes récurrentes gérées ne sont pas garantis dans l’offre de base. Consultez le périmètre de l’assistance avant de commander.'],
+    ],
     'curl_note' => 'Cet exemple entraîne une consommation réelle. Conservez la clé dans une variable d’environnement. Créez l’identifiant une seule fois par requête logique et conservez-le lors d’une nouvelle tentative de cette même requête.',
 ];
