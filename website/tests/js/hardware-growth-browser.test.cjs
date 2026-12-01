@@ -12,9 +12,12 @@ const legacyCpuModels = new Set([
     'disk-hpe-1-2tb-sas-10k-12g-sff', 'disk-2-5-3-5-72f15b76',
     'disk-storage-hp-d2700-disk-enclosure-aj941a', 'disk-hp-365gb-g2-pcie-iodrive-for-proliant-servers',
     'ram-64gb-2666', 'ram-hpe-32gb-dual-rank-ddr5-4800',
+    'other-cooling-dl380-g10-fan-module', 'other-rail-hp-dl360-sff-usedg8-g9-g10',
+    'nic-sfp-hp-ethernet-10gb-2-port-570flr-sfp-fio-adapter', 'raid-battery-hpe-96w-smart-storage-battery-g10',
+    'psu-hpe-1400w-g10', 'chassis-g11-proliant-dl380',
 ]);
 const legacyCpuCatalog = require('../../database/catalog/hardware-products-20261014.json')
-    .filter(record => !record.existing_id && record.kind === 'part' && ['cpu', 'disk', 'ram'].includes(record.data?.category) && legacyCpuModels.has(record.slug));
+    .filter(record => !record.existing_id && record.kind === 'part' && ['cpu', 'disk', 'ram', 'other', 'nic', 'raid', 'psu', 'chassis'].includes(record.data?.category) && legacyCpuModels.has(record.slug));
 assert.equal(legacyCpuCatalog.length, legacyCpuModels.size);
 const catalog = [
     ...require('../../database/catalog/hardware-growth-20261123.json').map(record => ({ record, source: 'growth' })),
