@@ -25,6 +25,11 @@ from gpu_storage_faq_scope import (
     GPU_STORAGE_FAQ_RELEASE, expected_profile as gpu_storage_faq_profile,
     expected_rows as gpu_storage_faq_rows,
 )
+from gpu_followup_scope import (
+    GPU_FAQ_MORE_RELEASE, GPU_IDLE_RETENTION_RELEASE, GPU_FOLLOWUP_RELEASES,
+    OVERLAY_COUNTS as GPU_IDLE_OVERLAY_COUNTS,
+    expected_profile as gpu_followup_profile, expected_rows as gpu_followup_rows,
+)
 
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
@@ -48,6 +53,8 @@ PROFILE_NAMES = {
     GPU_PUBLIC_PRICES_RELEASE: 'dedicated-gpu-public-prices-profile.json',
     GPU_STORAGE_FAQ_RELEASE: 'gpu-storage-faq-source-profile.json',
     CRYPTO_HOSTING_CORE_RELEASE: 'crypto-hosting-core-profile.json',
+    GPU_FAQ_MORE_RELEASE: 'gpu-storage-faq-more-locales-profile.json',
+    GPU_IDLE_RETENTION_RELEASE: 'gpu-idle-retention-source-profile.json',
 }
 RELAY_PATHS = (
     'app/Services/Cloud/HetznerInternalCheckpointClient.php',
@@ -150,7 +157,8 @@ BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdmin
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
 REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
-                                     GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE))
+                                     GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
+                                     *GPU_FOLLOWUP_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -205,6 +213,8 @@ def profile(release=RELEASE):
         validate_gpu_storage_faq_profile(enrolled)
     elif release == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
+    elif release in GPU_FOLLOWUP_RELEASES:
+        validate_gpu_followup_profile(enrolled)
     return enrolled
 
 
@@ -322,6 +332,12 @@ def validate_crypto_hosting_core_profile(enrolled):
             'unexpected_crypto_hosting_core_profile')
 
 
+def validate_gpu_followup_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled.get('release') in GPU_FOLLOWUP_RELEASES
+            and enrolled == gpu_followup_profile(enrolled['release']),
+            'unexpected_gpu_followup_profile')
+
+
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
@@ -340,6 +356,10 @@ def validate_scope(rows, enrolled):
     if release == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
         require(rows == crypto_hosting_core_rows(), 'unexpected_crypto_hosting_core_scope')
+        return
+    if release in GPU_FOLLOWUP_RELEASES:
+        validate_gpu_followup_profile(enrolled)
+        require(rows == gpu_followup_rows(release), 'unexpected_gpu_followup_scope')
         return
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
@@ -394,6 +414,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_gpu_storage_faq_profile(enrolled)
     if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
         validate_crypto_hosting_core_profile(enrolled)
+    if enrolled['release'] in GPU_FOLLOWUP_RELEASES:
+        validate_gpu_followup_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
@@ -428,6 +450,11 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == CRYPTO_HOSTING_CORE_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_crypto_hosting_core_overlays')
+    if enrolled['release'] == GPU_FAQ_MORE_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'gpu_faq_more_overlays_not_allowed')
+    if enrolled['release'] == GPU_IDLE_RETENTION_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
+                'invalid_gpu_idle_retention_overlays')
     require(len({row['destination'].casefold() for row in rows}) == len(rows), 'duplicate_destination')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
@@ -497,6 +524,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                             and isinstance(edit['old'], str) and edit['old']
                             and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                             and type(edit['count']) is int and edit['count'] == 1, 'invalid_crypto_hosting_core_edit')
+            if enrolled['release'] == GPU_IDLE_RETENTION_RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == GPU_IDLE_OVERLAY_COUNTS[row['source']],
+                        'invalid_gpu_idle_retention_overlay')
+                for edit in entry['edits']:
+                    require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                            and isinstance(edit['old'], str) and edit['old']
+                            and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                            and type(edit['count']) is int and edit['count'] == 1, 'invalid_gpu_idle_retention_edit')
             require(entry['source_sha256'] == row['before'] and entry['proposed_sha256'] == row['after'], 'overlay_identity_mismatch')
         else:
             require(row['after'] == pinned['sha256'], 'git_blob_not_candidate')

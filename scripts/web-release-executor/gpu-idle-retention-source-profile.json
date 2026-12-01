@@ -1,0 +1,105 @@
+{
+  "release": "gpu-idle-retention-source-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "4dc0dba776d10f0271c1ed5b91e63e5ff0834362",
+  "git_source_commit": "29e2b59ba3ee3a3101d5abe448a55e07260d7271",
+  "manifest_sha256": "cb8148921377ef404267f3012c9bde7eab0220ec9f73434f3eec49160c38bac0",
+  "overlay_sha256": "5a4452c0b812c1f284800e9833e5b28e4f81bbcc4b27d52fd6fdef725474b3a6",
+  "git_blobs": [
+    {
+      "source": "website/config/gpu_idle.php",
+      "destination": "servernet_app/config/gpu_idle.php",
+      "sha256": "626b380223a88373eba37a99f9cea62fee24747a278f6075e99d0192ef027bbd"
+    },
+    {
+      "source": "website/app/Services/Cloud/SaladIdleProof.php",
+      "destination": "servernet_app/app/Services/Cloud/SaladIdleProof.php",
+      "sha256": "d07e226d2af1722557cdd5e78e2d37d03791767331603ebe446837db8466934c"
+    },
+    {
+      "source": "website/app/Services/Cloud/GpuIdleRetention.php",
+      "destination": "servernet_app/app/Services/Cloud/GpuIdleRetention.php",
+      "sha256": "ea5e43dea832d5318a92ddc6a5489c1f17a6dc51b12ee5a0acb535b4961e4eec"
+    },
+    {
+      "source": "website/lang/fa/gpu-idle.php",
+      "destination": "servernet_app/lang/fa/gpu-idle.php",
+      "sha256": "600b0ae9610cc348d1f72a0c3014ccadd7dc77ca7d67417e2421ddf0fb52389d"
+    },
+    {
+      "source": "website/lang/en/gpu-idle.php",
+      "destination": "servernet_app/lang/en/gpu-idle.php",
+      "sha256": "1f69706311ba0e318bdf74828538a65d18ea28b46d774b645e4dc88cdec15689"
+    },
+    {
+      "source": "website/lang/tr/gpu-idle.php",
+      "destination": "servernet_app/lang/tr/gpu-idle.php",
+      "sha256": "d3172555830942d39a8c4bca38cdc63a7da90e6ed72941c14025984d43c8615f"
+    },
+    {
+      "source": "website/lang/az/gpu-idle.php",
+      "destination": "servernet_app/lang/az/gpu-idle.php",
+      "sha256": "24983a578690d7894e21fc209338db5a7420b5b4be86cfcba3338cde9523fe37"
+    },
+    {
+      "source": "website/lang/ru/gpu-idle.php",
+      "destination": "servernet_app/lang/ru/gpu-idle.php",
+      "sha256": "35381ddd11c59b7d256015de4aa74d5887c852a0b2cd94b7826f4d7a7a054b46"
+    },
+    {
+      "source": "website/lang/ar/gpu-idle.php",
+      "destination": "servernet_app/lang/ar/gpu-idle.php",
+      "sha256": "a842d355a42cdb92cc8c63be2846f1b1937c4de7cb91726561bf8fa83776e3ed"
+    },
+    {
+      "source": "website/lang/fr/gpu-idle.php",
+      "destination": "servernet_app/lang/fr/gpu-idle.php",
+      "sha256": "3a603568098b2af0fa1cf70bcfae40ddbcb5d5e1fbd030625155c270f2a801d6"
+    },
+    {
+      "source": "website/app/Services/Cloud/SaladOperations.php",
+      "destination": "servernet_app/app/Services/Cloud/SaladOperations.php",
+      "sha256": "bfaf5b78d9cbb67019d35ad0e780e777b4a67877f7740d445b9f51f8687397a0"
+    },
+    {
+      "source": "website/app/Services/Cloud/HourlyHold.php",
+      "destination": "servernet_app/app/Services/Cloud/HourlyHold.php",
+      "sha256": "09ab72c145410b389a97bb44d8247b355dc852ccf71d3133fc80a1e2041132d0"
+    },
+    {
+      "source": "website/app/Services/Cloud/InterruptibleBillingClock.php",
+      "destination": "servernet_app/app/Services/Cloud/InterruptibleBillingClock.php",
+      "sha256": "216cd06fc59006820c3b0ea0887210ad81baad0fa9a58eb74a84b7bae1756db1"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudProvisioner.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudProvisioner.php",
+      "sha256": "416cd760afecfbf6c618687906bcd996a60f94dde2f9995dbc644e1c0223bb10"
+    },
+    {
+      "source": "website/app/Console/Commands/CloudMeterHourly.php",
+      "destination": "servernet_app/app/Console/Commands/CloudMeterHourly.php",
+      "sha256": "ede7199545b6190b5f51fb6afff5efb4d84f3edcabe990235cc4f9a3afcdd327"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/CloudServerController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CloudServerController.php",
+      "sha256": "33cef532841e0ffee6aa2081b2238aa4f1dedfdb130165874977ac40d72a31e0"
+    },
+    {
+      "source": "website/resources/views/account/cloud-server.blade.php",
+      "destination": "servernet_app/resources/views/account/cloud-server.blade.php",
+      "sha256": "e653eae791de1415a0d4478b4194e87b664929cf4f2e7aed5b48d248cb35b156"
+    },
+    {
+      "source": "website/resources/views/account/cloud-store.blade.php",
+      "destination": "servernet_app/resources/views/account/cloud-store.blade.php",
+      "sha256": "e2ce66ee5ebf18a3c848ebbb0a094c4b221577100d5de7dd2b0c50f126c7c1af"
+    },
+    {
+      "source": "website/resources/views/pages/gpu.blade.php",
+      "destination": "servernet_app/resources/views/pages/gpu.blade.php",
+      "sha256": "37ad5c3d2f50da29113b607dbd4ab4e2e0f962f3e35a7b53daf8acbb05455068"
+    }
+  ]
+}
