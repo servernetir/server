@@ -6,6 +6,7 @@ on:
     paths:
       - 'website/app/Support/InternationalMarket.php'
       - 'website/app/Support/HomeServiceDirectory.php'
+      - 'website/app/Models/CloudLocation.php'
       - 'website/app/Providers/AppServiceProvider.php'
       - 'website/app/helpers.php'
       - 'website/app/Services/MenuManager.php'
@@ -41,6 +42,7 @@ on:
       - 'website/public/assets/js/site.js'
       - 'website/tests/Feature/InternationalMarketPilotTest.php'
       - 'website/tests/Feature/InternationalMarketSharedHomeTest.php'
+      - 'website/tests/Feature/CloudLocationLocalizedDisplayTest.php'
       - 'website/tests/Feature/InternationalMarketViewportFixtureTest.php'
       - 'website/tests/Feature/PageCacheTest.php'
       - 'website/tests/Feature/ForeignLocalePriceGuardTest.php'
@@ -101,12 +103,14 @@ jobs:
         run: |
           set -euo pipefail
           php -l app/Support/InternationalMarket.php
+          php -l app/Models/CloudLocation.php
+          php -l tests/Feature/CloudLocationLocalizedDisplayTest.php
           php -l app/Http/Controllers/InternationalMarketController.php
           php -l routes/international-market.php
           php -l config/international-market.php
           php -l lang/ru/international-market.php
           php -l lang/az/international-market.php
-          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit tests/Feature/InternationalMarketPilotTest.php tests/Feature/InternationalMarketSharedHomeTest.php tests/Feature/CloudLocationLocalizedDisplayTest.php tests/Feature/StudioHomeHeroTest.php tests/Feature/HomeDiscoveryTest.php tests/Feature/HomeDomainBoxTest.php tests/Feature/SitemapIndexTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/LocaleKeysNeverDriftTest.php tests/Feature/ForeignLocalePriceGuardTest.php tests/Feature/ConsoleRobotsTest.php tests/Feature/PageCacheTest.php tests/Feature/UrmiaIsPersianOnlyTest.php tests/Feature/SupportPhoneLocaleTest.php --display-warnings --fail-on-warning --colors=never
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
