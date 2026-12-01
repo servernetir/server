@@ -24,6 +24,8 @@ from seo_mail_scope import SEO_MAIL_RELEASE
 from bundle import validate_seo_mail_profile
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES
 from bundle import validate_dictionary_profile
+from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE
+from bundle import validate_public_followup_profile
 
 
 def git(repo, *args):
@@ -59,6 +61,8 @@ def put(path, value):
 
 def assemble(repo, output, enrolled):
     release = enrolled['release']
+    if release == PUBLIC_FOLLOWUP_RELEASE:
+        validate_public_followup_profile(enrolled)
     if release in DICTIONARY_RELEASES:
         validate_dictionary_profile(enrolled)
     if release == SEO_MAIL_RELEASE:
