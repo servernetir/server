@@ -83,6 +83,27 @@ class ConsoleHostTest extends TestCase
             ->assertRedirect('https://servernet.cloud/en/vps/hourly');
     }
 
+    public function test_only_public_identity_documentation_is_consolidated_on_the_mail_host(): void
+    {
+        foreach (['', '/en', '/tr'] as $locale) {
+            foreach (['identity-api/docs', 'identity-api/terms'] as $path) {
+                foreach (['GET', 'HEAD'] as $method) {
+                    $uri = $locale.'/'.$path.'?source=legacy%20link';
+                    $this->on('mail.servernet.cloud', $uri, $method)
+                        ->assertStatus(301)->assertRedirect('https://servernet.cloud'.$uri);
+                }
+            }
+        }
+        foreach (['/identity-api', '/identity-api/private', '/identity-api/docs/private', '/identity-api/terms-admin'] as $path) {
+            $this->assertNotSame(301, $this->on('mail.servernet.cloud', $path)->getStatusCode(), $path);
+        }
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as $method) {
+            foreach (['/identity-api/docs', '/identity-api/terms'] as $path) {
+                $this->assertNotSame(301, $this->on('mail.servernet.cloud', $path, $method)->getStatusCode());
+            }
+        }
+    }
+
     public function test_mail_host_keeps_nonmarketing_routes_and_unsafe_methods(): void
     {
         foreach (['/robots.txt', '/identity-api', '/order/python-1', '/en/account', '/api/status', '/autodiscover/autodiscover.xml'] as $path) {
