@@ -1,0 +1,24 @@
+[Unit]
+Description=Signed private Brain agent note receiver
+
+[Service]
+Type=simple
+User=brain-example
+Group=proxy-example
+UMask=0077
+RuntimeDirectory=servernet-brain-agent-write
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 -B /usr/local/libexec/servernet-brain-agent-write/agent_note.py serve --signers /etc/servernet-brain-agent-write/allowed_signers --notes "/var/lib/brain-example/Operations Journal/Agent Notes"
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths="/var/lib/brain-example/Operations Journal/Agent Notes"
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
