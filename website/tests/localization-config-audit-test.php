@@ -320,3 +320,52 @@ foreach ($equipment as $category => $content) {
 }
 $assert($equipmentMaps === 42 && $equipmentNative === 168, 'Datacenter: all existing native content fields');
 echo "Native datacenter catalogue fields: {$equipmentMaps} maps and {$equipmentNative} new-locale values; both real config consumers use the same content.\n";
+
+// The real PartsShopController supplies parts_content to the shared category
+// view, including its meta description, guide, FAQ and FAQ structured data.
+// Other hardware JSON content is independent; do not count it as covered.
+$partsNative = 0;
+$partsMaps = 0;
+$partsTokens = static function (string $text): array {
+    preg_match_all('~HPE|ProLiant|DDR[345]|Gen[0-9]+|RDIMM|LRDIMM|UDIMM|ECC|Xeon|CPU|NVIDIA|Tesla|P4|T4|A2|vGPU|GPU(?:s)?|Smart Carrier|Basic Carrier|iLO(?: Advanced)?|DIMM|(?<![A-Za-z0-9_])GB(?![A-Za-z0-9_])|[0-9]+(?:[.,][0-9]+)*~u', $text, $matches);
+    $tokens = array_map(static fn (string $token): string => $token === 'GPUs' ? 'GPU' : $token, $matches[0]);
+    sort($tokens, SORT_STRING);
+
+    return $tokens;
+};
+foreach (['ram' => [3, 3], 'gpu' => [2, 1], 'other' => [2, 1]] as $category => [$guideCount, $faqCount]) {
+    $content = $parts[$category];
+    $assert(array_keys($content) === ['meta', 'intro', 'guide', 'faq'], "Parts {$category}: existing sections");
+    $assert(count($content['guide']) === $guideCount && count($content['faq']) === $faqCount, "Parts {$category}: existing guide and FAQ counts");
+    $maps = ['meta' => $content['meta'], 'intro' => $content['intro']];
+    foreach ($content['guide'] as $i => $row) {
+        $assert(array_keys($row) === ['h', 'p'], "Parts {$category}: guide shape");
+        $maps["guide.{$i}.h"] = $row['h'];
+        $maps["guide.{$i}.p"] = $row['p'];
+    }
+    foreach ($content['faq'] as $i => $row) {
+        $assert(array_keys($row) === ['q', 'a'], "Parts {$category}: FAQ shape");
+        $maps["faq.{$i}.q"] = $row['q'];
+        $maps["faq.{$i}.a"] = $row['a'];
+    }
+    foreach ($maps as $field => $versions) {
+        $assert(array_keys($versions) === $locales, "Parts {$category}/{$field}: direct seven-locale map");
+        $partsMaps++;
+        foreach ($locales as $locale) {
+            $fixtureLocale->locale = $locale;
+            $value = $versions[$locale];
+            $where = "Parts {$category}/{$field}/{$locale}";
+            $assert(is_string($value) && trim($value) !== '' && strip_tags($value) === $value, "{$where}: plain text required");
+            $assert(lc($versions) === $value, "{$where}: actual locale helper selection");
+            if (! in_array($locale, TARGET_LOCALES, true)) {
+                continue;
+            }
+            $assert($value !== $versions['en'], "{$where}: English fallback");
+            $assert(placeholders($value) === placeholders($versions['en']), "{$where}: placeholder drift");
+            $assert($partsTokens($value) === $partsTokens($versions['en']), "{$where}: numerical or technical token drift");
+            $partsNative++;
+        }
+    }
+}
+$assert($partsMaps === 30 && $partsNative === 120, 'Parts: all RAM, GPU and accessory catalogue fields');
+echo "Native RAM, GPU and accessory catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; direct shared config selection.\n";
