@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { auditCatalog, locales } from '../scripts/localization-catalog-audit.mjs';
+import { parseDictionary } from '../scripts/localization-gateway.mjs';
 
 const text = { fa: 'متن', en: 'text', tr: 'metin' };
 const sample = auditCatalog([
@@ -141,3 +142,119 @@ function verifyStorageMap(map, label) {
 }
 for (const record of storage) verifyStorageMap(record, record.slug);
 console.log('Storage catalog: 19 product records, 720 locale slots, 132 invariant specification values.');
+
+const equipment = JSON.parse(readFileSync(new URL('../database/catalog/datacenter-equipment-20261124.json', import.meta.url)));
+const equipmentReport = auditCatalog(equipment).target;
+assert.equal(equipment.length, 74);
+assert.equal(equipmentReport.leaves, 817);
+const serverConstants = new Set(['Xeon E5-2600 v2', 'Xeon E5-2600 v3', 'Intel Xeon Scalable', 'DDR3', 'DDR4']);
+const equipmentInvariantPaths = equipment.flatMap(record => record.data.specs.flatMap((spec, index) => {
+    const root = '/'+record.slug+'/data/specs/'+index;
+    if (record.kind === 'server') return serverConstants.has(spec.en) ? [root] : [];
+    assert.match(spec.value.en, /^\d+(?: (?:U|mm|VA|W|Gb\/s|A|GB))?$/);
+    return [root+'/value'];
+}));
+assert.equal(equipmentInvariantPaths.length, 147);
+for (const locale of locales) {
+    assert.deepEqual(equipmentReport.locales[locale].missing, []);
+    assert.deepEqual(equipmentReport.locales[locale].invalid, []);
+    assert.deepEqual(equipmentReport.locales[locale].extra, []);
+    if (reviewLocales.includes(locale)) {
+        assert.deepEqual(equipmentReport.locales[locale].identicalToEnglish, equipmentInvariantPaths);
+    }
+}
+const previous = structuredClone(equipment);
+for (const record of previous) {
+    if (record.data.category !== 'storage') stripNewLocales(record);
+}
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+// Exact complete batch-78 baseline: keep the translated storage records as
+// well as every original FA/EN/TR value, reference and non-language property.
+assert.equal(digest(previous), '944273336659fa0574b5cb94fdf9641e59df364f481f29180e420107bd2f0b11');
+assert.equal(digest(storage), 'd718b72cee52041e08bd7447599720631388226c68d16a8f500e0d7e4c276315');
+
+const decimalTokens = value => (value.match(/\d+(?:\.\d+)?/g) ?? []).sort();
+const hardwareTokens = value => [...new Set(value.match(/(?:RAID|HDD|SSD|NAS|SAN|SATA|LFF|SFF|GbE|AMD Ryzen Embedded|ME5|PoE\+?|SFP\+?|QSFP\+?|DAC|10G|4G|SKU|CRS317|LAN Base|C13|C19|C20|C14|IEC-309|UPS|PDU|GDDR6|HBM2e|ECC|PCIe|Gen4|Gen5|TDP|SXM|HGX|NVL|A10|NVMe|SAS|Xeon|Scalable|Intel|DDR[345]|DIMM|Gen8|Gen9|Gen10|Gen11|Gen12|DL380|DL360|R730xd|R730|R750|PSU|iLO|EDSFF|E3\.S|HPC|RDIMM|LRDIMM|Proxmox|Smart Array|VPS|Gold|Silver|Platinum)/g) ?? [])];
+function verifyReviewedText(source, value, label) {
+    assert.equal(typeof value, 'string', label);
+    assert.ok(value.trim(), label);
+    assert.deepEqual(decimalTokens(value), decimalTokens(source), label+' numbers');
+    assert.deepEqual(syntax(value), syntax(source), label+' placeholders/HTML/URLs');
+    assert.deepEqual(value.match(/\*\*|🔴/g) ?? [], source.match(/\*\*|🔴/g) ?? [], label+' emphasis');
+    assert.equal(value.split('\n\n').length, source.split('\n\n').length, label+' paragraphs');
+    for (const token of hardwareTokens(source)) assert.ok(value.includes(token), label+' '+token);
+}
+function verifyEquipmentMap(object, label) {
+    if (!object || typeof object !== 'object') return;
+    if (Object.hasOwn(object, 'en')) {
+        for (const locale of reviewLocales) {
+            const source = Array.isArray(object.en) ? object.en : [object.en];
+            const values = Array.isArray(object[locale]) ? object[locale] : [object[locale]];
+            assert.equal(values.length, source.length, label+'/'+locale+' shape');
+            for (const [index, original] of source.entries()) verifyReviewedText(original, values[index], label+'/'+locale+'/'+index);
+        }
+    }
+    for (const [key, value] of Object.entries(object)) {
+        if (!locales.includes(key)) verifyEquipmentMap(value, label+'/'+key);
+    }
+}
+const suffixes = { rack: 'server rack', ups: 'UPS', switch: 'network switch', pdu: 'rack PDU', gpu: 'server GPU', storage: 'storage system', server: 'server' };
+for (const record of equipment) {
+    verifyEquipmentMap(record, record.slug);
+    const suffix = suffixes[record.data.category ?? 'server'];
+    const source = record.data.name.en;
+    assert.ok(source.endsWith(' '+suffix));
+    const model = source.slice(0, -suffix.length-1);
+    for (const locale of reviewLocales) assert.ok(record.data.name[locale].includes(model), record.slug+'/'+locale+' model');
+}
+console.log('Datacenter catalog: all 74 records, 817 locale slots per language, 147 explicit invariant specifications.');
+
+// These public maps are consumed as whole arrays/metadata, not necessarily
+// referenced through literal translation keys. Audit without executing PHP.
+const serializeMap = map => map instanceof Map ? [...map].map(([key, value]) => [key, serializeMap(value)]) : map;
+function verifyConfigMaps(map, label) {
+    if (!(map instanceof Map)) return 0;
+    let leaves = 0;
+    if (['fa','en','tr'].every(locale => map.has(locale))) {
+        const en = map.get('en');
+        const entries = en instanceof Map ? [...en] : [['', en]];
+        for (const locale of reviewLocales) {
+            const translated = map.get(locale);
+            assert.equal(translated instanceof Map, en instanceof Map, label+'/'+locale+' type');
+            if (en instanceof Map) assert.deepEqual([...translated.keys()], [...en.keys()], label+'/'+locale+' keys');
+            for (const [key, source] of entries) {
+                const value = translated instanceof Map ? translated.get(key) : translated;
+                verifyReviewedText(source, value, label+'/'+locale+'/'+key);
+                assert.notEqual(value, source, label+'/'+locale+' English fallback');
+            }
+        }
+        for (const locale of reviewLocales) map.delete(locale);
+        leaves += entries.length;
+    }
+    for (const [key, value] of map) {
+        if (!locales.includes(key)) leaves += verifyConfigMaps(value, label+'/'+key);
+    }
+    return leaves;
+}
+for (const [file, count, baseline] of [
+    ['hp_generations',40,'3bf58c5e4e2a931bcb5d152892b00d4e28a1180bcc9f366ebd9e6767181fe3eb'],
+    ['hardware_topics',36,'b62c6961a6a0edc013d4b48749e4ea28d7ec61be0b63a541c677d9744eac5461'],
+]) {
+    const source = readFileSync(new URL('../config/'+file+'.php', import.meta.url), 'utf8');
+    const map = parseDictionary(source);
+    assert.equal(verifyConfigMaps(map, file), count);
+    assert.equal(digest(serializeMap(map)), baseline, file+' reference values/metadata');
+}
+const modelSource = readFileSync(new URL('../app/Models/ServerPart.php', import.meta.url), 'utf8');
+for (const [key, count, baseline] of [
+    ['EQUIPMENT_CATEGORIES',5,'7bc2494179ec5ef27e24eacc0c5b4b656db25337682ad42d3844f0037777b1c7'],
+    ['CATEGORIES',9,'e5c518ac7f86409b06032c65f5dbcd4ab6fa0fb532328cf7232ad256782beb34'],
+    ['ATTR_LABELS',23,'c95c0c839d92d861c171242f8b837357853ea4f211389df50cae21ff8955f5c2'],
+]) {
+    const literal = modelSource.match(new RegExp('public const '+key+' = \\[([\\s\\S]*?)\\n    \\];'))[1];
+    if (key === 'CATEGORIES') assert.ok(literal.includes('...self::EQUIPMENT_CATEGORIES,'));
+    const map = parseDictionary('<?php return ['+literal.replace('...self::EQUIPMENT_CATEGORIES,','')+'];');
+    assert.equal(verifyConfigMaps(map, key), count);
+    assert.equal(digest(serializeMap(map)), baseline, key+' reference values/metadata');
+}
+console.log('Public dynamic hardware maps: 40 generation, 36 buying guide, 37 category/attribute leaves per language; base values preserved.');
