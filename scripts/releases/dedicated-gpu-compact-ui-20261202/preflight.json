@@ -1,0 +1,77 @@
+{
+  "status": "read_only_exact_preimages",
+  "base": "6fd5c124ad16c512fc6b3974e77655653e51e06d",
+  "source_commit": "52f53919bae68304e91a562baa1f110eedc0fa70",
+  "files": [
+    {
+      "destination": "servernet_app/resources/views/partials/dedicated-gpu.blade.php",
+      "before": "025f7714fc83763b28ca6d6b64d2f523515cb31ba82f64b1edcd5bd762821c39",
+      "after": "454cba08820d0d2eefc303166f2dc0610729c1ce301a961858af6e82ac4433d3",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/fa/dedicated_gpu.php",
+      "before": "c3b8594db6459d10f5ad432d7e1fdaec4acf65741f19d2efdf7f78eef1b37231",
+      "after": "f8fe1ff8b210560cdbb630359da9126a6e861df144fcc44cb7a9b3fe9590b11a",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/en/dedicated_gpu.php",
+      "before": "a90e7f76f56d238618000021e40889a2ab9b56f2ea511521db3e9ed48b05e193",
+      "after": "de08bd76f621ef8510450a406b9f3fbbd38fcd76cc96a5f7b59868c1cef481d3",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/tr/dedicated_gpu.php",
+      "before": "e9f79f401a8d0a2ec9796c600d5bdcea566242eafce507b44cbfc87913580a67",
+      "after": "a9e92395018fb48634b948a1ced605dc7de287404a0f43f9ba1fe3f61f562e0e",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/az/dedicated_gpu.php",
+      "before": "4f67ef84f681ebe2665bb7c015a62952fc90d4ecd6d43533580d6075f5db28ad",
+      "after": "03195e28f5223cc79fd01eb14acf9caccd4444dd457324ae00bb870ebee81125",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/ru/dedicated_gpu.php",
+      "before": "0cc0a10c34a72999413f58774458b4ac214bbf59d0e279a6eb8926ccc47c46b2",
+      "after": "e75635690417ed92b9a71c2d0417818387561a5ccb54745b5c06ed26858ee865",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/fr/dedicated_gpu.php",
+      "before": "c314f8a40da12ebe204efb25959720f0c68f98dfcb0ef49c44942107f5c181d4",
+      "after": "e5bfdf1b941f9a2cd5288f911d45b11d2778261c1efa4a928ea012aaa0c74dd6",
+      "live_preimage_matches": true
+    },
+    {
+      "destination": "servernet_app/lang/ar/dedicated_gpu.php",
+      "before": "2eb5f2d2f795e2dc9b8fb2d94343d54dd6a7b8d4db08e82fbd9cb6378c234643",
+      "after": "89023f36f461876020e34c04c2b8dbc8096775fafc05c0e44c1800eb1e8a1b9c",
+      "live_preimage_matches": true
+    }
+  ],
+  "dependencies": {
+    "servernet_app/config/robot_gpu_launch.php": "12379dc8da2fb749c555b4e09c3237b30ba9ecb462c08dac1f89cacb4cd967e3",
+    "servernet_app/app/Services/Cloud/RobotGpuPresentation.php": "488fe2fa6a99e5844987b773d8a5cbf8756b3f26f144cf07e380fc64497f01af",
+    "servernet_app/app/Services/Cloud/RobotGpuSales.php": "513355ed3a4cd4ca6e13f322d89cda45128c0691f4966c15793b824741970f37",
+    "servernet_app/config/pagecache.php": "3624896ccd0cf1702c188633beed7308b293a747e66a9916950e1fa388f00408"
+  },
+  "paid_gate": {
+    "gate": false,
+    "actual_sales": false,
+    "approval_present": false,
+    "country_count": 0,
+    "review_count": 0,
+    "holds": 9,
+    "rows": 9,
+    "sellable": 0,
+    "attached": 0,
+    "contract_rows": 0,
+    "fresh": 6
+  },
+  "hero_anchor": 1,
+  "pilot_partial": true,
+  "blocking_caches": []
+}
