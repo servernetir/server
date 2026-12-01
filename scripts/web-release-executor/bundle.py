@@ -35,6 +35,9 @@ from dedicated_gpu_preview_followup_scope import (
     GPU_PREVIEW_FOLLOWUP_RELEASE, OVERLAY_COUNTS as GPU_PREVIEW_OVERLAY_COUNTS,
     expected_profile as gpu_preview_followup_profile, expected_rows as gpu_preview_followup_rows,
 )
+from dedicated_gpu_compact_scope import (
+    GPU_COMPACT_RELEASE, expected_profile as gpu_compact_profile, expected_rows as gpu_compact_rows,
+)
 from jalali_converter_scope import (
     JALALI_CONVERTER_RELEASE, OVERLAY_COUNTS as JALALI_CONVERTER_OVERLAY_COUNTS,
     expected_profile as jalali_converter_profile, expected_rows as jalali_converter_rows,
@@ -76,6 +79,7 @@ PROFILE_NAMES = {
     GPU_IDLE_RETENTION_RELEASE: 'gpu-idle-retention-source-profile.json',
     GPU_DISCLOSURE_FINAL_RELEASE: 'gpu-disclosure-final-source-profile.json',
     GPU_PREVIEW_FOLLOWUP_RELEASE: 'dedicated-gpu-preview-followup-profile.json',
+    GPU_COMPACT_RELEASE: 'dedicated-gpu-compact-ui-profile.json',
     JALALI_CONVERTER_RELEASE: 'jalali-converter-quality-profile.json',
 }
 RELAY_PATHS = (
@@ -180,8 +184,8 @@ BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servern
 REGULAR_SOURCE_RELEASES = frozenset((INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, JALALI_CONVERTER_RELEASE,
-                                     SEO_MAIL_RELEASE, *DICTIONARY_RELEASES))
+                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
+                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
 
@@ -244,6 +248,8 @@ def profile(release=RELEASE):
         validate_gpu_followup_profile(enrolled)
     elif release == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
+    elif release == GPU_COMPACT_RELEASE:
+        validate_gpu_compact_profile(enrolled)
     elif release == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
     return enrolled
@@ -384,6 +390,11 @@ def validate_gpu_preview_followup_profile(enrolled):
             'unexpected_gpu_preview_followup_profile')
 
 
+def validate_gpu_compact_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == gpu_compact_profile(),
+            'unexpected_gpu_compact_profile')
+
+
 def validate_jalali_converter_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == jalali_converter_profile(),
             'unexpected_jalali_converter_profile')
@@ -423,6 +434,10 @@ def validate_scope(rows, enrolled):
     if release == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
         require(rows == gpu_preview_followup_rows(), 'unexpected_gpu_preview_followup_scope')
+        return
+    if release == GPU_COMPACT_RELEASE:
+        validate_gpu_compact_profile(enrolled)
+        require(rows == gpu_compact_rows(), 'unexpected_gpu_compact_scope')
         return
     if release == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
@@ -490,6 +505,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_gpu_followup_profile(enrolled)
     if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
+    if enrolled['release'] == GPU_COMPACT_RELEASE:
+        validate_gpu_compact_profile(enrolled)
     if enrolled['release'] == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
@@ -544,6 +561,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_gpu_preview_followup_overlays')
+    if enrolled['release'] == GPU_COMPACT_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'gpu_compact_overlays_not_allowed')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
         require(set(row) == {'source', 'destination', 'operation', 'before', 'after'}

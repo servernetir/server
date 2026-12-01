@@ -16,6 +16,7 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
                     CRYPTO_HOSTING_CORE_RELEASE, validate_crypto_hosting_core_profile,
                     GPU_FOLLOWUP_RELEASES, validate_gpu_followup_profile,
                     GPU_PREVIEW_FOLLOWUP_RELEASE, validate_gpu_preview_followup_profile,
+                    GPU_COMPACT_RELEASE, validate_gpu_compact_profile,
                     JALALI_CONVERTER_RELEASE, validate_jalali_converter_profile)
 
 
@@ -82,6 +83,8 @@ def assemble(repo, output, enrolled):
         validate_gpu_followup_profile(enrolled)
     elif release == GPU_PREVIEW_FOLLOWUP_RELEASE:
         validate_gpu_preview_followup_profile(enrolled)
+    elif release == GPU_COMPACT_RELEASE:
+        validate_gpu_compact_profile(enrolled)
     elif release == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
     read_blob = integration_blob if release in REGULAR_SOURCE_RELEASES else blob

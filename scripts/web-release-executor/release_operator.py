@@ -28,6 +28,9 @@ from dedicated_gpu_preview_followup_scope import (
     GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_PREVIEW_FOLLOWUP_ROLLOUT,
     DEPENDENCIES as GPU_PREVIEW_DEPENDENCIES,
 )
+from dedicated_gpu_compact_scope import (
+    GPU_COMPACT_RELEASE, GPU_COMPACT_ROLLOUT, DEPENDENCIES as GPU_COMPACT_DEPENDENCIES,
+)
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, JALALI_CONVERTER_ROLLOUT
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
 from transaction import (ReleaseError, install, read_relative, rollback, shared_locks,
@@ -56,8 +59,8 @@ CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_r
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                       *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, JALALI_CONVERTER_RELEASE,
-                                       SEO_MAIL_RELEASE, *DICTIONARY_RELEASES)
+                                       *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
+                                       JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES)
 
 
 def run_tool(argv, reason):
@@ -121,6 +124,10 @@ def check_gpu_preview_dependencies(home, release):
         for destination, digest in GPU_PREVIEW_DEPENDENCIES:
             require(sha(read_relative(home, destination)[0]) == digest,
                     'gpu_preview_closed_dependency_drift:'+destination)
+    elif release == GPU_COMPACT_RELEASE:
+        for destination, digest in GPU_COMPACT_DEPENDENCIES:
+            require(sha(read_relative(home, destination)[0]) == digest,
+                    'gpu_compact_closed_dependency_drift:'+destination)
 
 
 def target_dir(home):
@@ -166,6 +173,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = gpu_followup_rollout(enrolled['release'])
     elif enrolled['release'] == GPU_PREVIEW_FOLLOWUP_RELEASE:
         plan['rollout_contract'] = GPU_PREVIEW_FOLLOWUP_ROLLOUT
+    elif enrolled['release'] == GPU_COMPACT_RELEASE:
+        plan['rollout_contract'] = GPU_COMPACT_ROLLOUT
     elif enrolled['release'] == JALALI_CONVERTER_RELEASE:
         plan['rollout_contract'] = JALALI_CONVERTER_ROLLOUT
     elif enrolled['release'] in DICTIONARY_RELEASES:
@@ -226,6 +235,10 @@ def approval_for(plan, action, window_seconds, now=None):
             require(plan.get('rollout_contract') == GPU_PREVIEW_FOLLOWUP_ROLLOUT,
                     'invalid_gpu_preview_followup_rollout')
             window['dedicated_gpu_preview_paid_contract_closed_confirmed_by_owner'] = True
+        elif plan['release'] == GPU_COMPACT_RELEASE:
+            require(plan.get('rollout_contract') == GPU_COMPACT_ROLLOUT,
+                    'invalid_gpu_compact_rollout')
+            window['dedicated_gpu_compact_presentation_only_paid_contract_closed_confirmed_by_owner'] = True
         elif plan['release'] == JALALI_CONVERTER_RELEASE:
             require(plan.get('rollout_contract') == JALALI_CONVERTER_ROLLOUT, 'invalid_jalali_converter_rollout')
             window['jalali_converter_only_preserve_live_locale_gates_confirmed_by_owner'] = True
