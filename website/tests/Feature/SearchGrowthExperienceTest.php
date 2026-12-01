@@ -7,6 +7,7 @@ use App\Models\PostTranslation;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Lang;
 use Tests\Feature\Concerns\AiGatewayFixture;
 use Tests\TestCase;
 
@@ -84,6 +85,64 @@ class SearchGrowthExperienceTest extends TestCase
         $code = $this->nodes($html)->query('//*[@id="ai-home-curl"]/code')->item(0)->textContent;
         $this->assertStringContainsString('SELECT_A_READY_CHAT_MODEL', $code);
         $this->assertStringNotContainsString($this->model->slug, $code);
+        $this->assertDatabaseCount('ai_calls', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_shared_practical_guide_renders_complete_native_topic_arrays_in_all_seven_languages(): void
+    {
+        $locales = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
+        $articles = ['comfyui-hourly-gpu-guide', 'jupyter-hourly-gpu-guide', 'n8n-backup-migration-guide', 'python-hosting-django-flask-deployment'];
+        // Explicitly synthetic article translations keep every card eligible.
+        // This is a shared-component test, not activation of new public routes.
+        foreach ($articles as $slug) {
+            $post = Post::create(['slug' => $slug, 'type' => 'blog', 'category' => 'cloud', 'status' => 'published', 'published_at' => '2026-08-02 08:00:00']);
+            foreach ($locales as $locale) {
+                PostTranslation::create(['post_id' => $post->id, 'locale' => $locale, 'title' => 'fixture-'.$locale, 'excerpt' => 'fixture', 'content' => '<p>Fixture only.</p>']);
+            }
+        }
+
+        $reference = require lang_path('en/search-growth.php');
+        $previousLocale = app()->getLocale();
+        try {
+            foreach ($locales as $locale) {
+                app()->setLocale($locale);
+                $dictionary = require lang_path($locale.'/search-growth.php');
+                foreach (['ai', 'gpu', 'python', 'n8n'] as $topic) {
+                    // The view loads the whole array; a literal-key scan would
+                    // miss these nested cards, checks and contractual links.
+                    $native = Lang::get('search-growth.'.$topic, [], $locale, fallback: false);
+                    $this->assertIsArray($native, $locale.'.'.$topic);
+                    $this->assertSame($dictionary[$topic], $native);
+                    if ($locale !== 'en') {
+                        $this->assertNotSame($reference[$topic]['title'], $native['title']);
+                    }
+                    $html = view('partials.search-growth-guide', ['searchTopic' => $topic])->render();
+                    $nodes = $this->nodes($html);
+                    $section = '//*[@id="'.$topic.'-practical-guide"]';
+                    $this->assertSame(1, $nodes->query($section)->length);
+                    $this->assertSame($native['title'], trim($nodes->query($section.'/h2')->item(0)->textContent));
+                    $this->assertSame($native['intro'], trim($nodes->query($section.'/p')->item(0)->textContent));
+                    $cards = $nodes->query($section.'//article');
+                    $checks = $nodes->query($section.'//li');
+                    $this->assertSame(3, $cards->length);
+                    $this->assertSame(3, $checks->length);
+                    foreach ($native['cards'] as $index => $card) {
+                        $this->assertSame($card['title'], trim($nodes->query('./h3', $cards->item($index))->item(0)->textContent));
+                        $this->assertSame($card['text'], trim($nodes->query('./p', $cards->item($index))->item(0)->textContent));
+                        $link = $nodes->query('./a', $cards->item($index))->item(0);
+                        $this->assertSame($card['link'], trim($link->textContent));
+                        $this->assertSame($card['fragment'] ?? lroute($card['route'], $card['parameters'] ?? []), $link->getAttribute('href'));
+                    }
+                    foreach ($native['checks'] as $index => $check) {
+                        $this->assertSame($check, trim($checks->item($index)->textContent));
+                    }
+                    $this->assertStringNotContainsString('search-growth.', $html);
+                }
+            }
+        } finally {
+            app()->setLocale($previousLocale);
+        }
         $this->assertDatabaseCount('ai_calls', 0);
         Http::assertNothingSent();
     }

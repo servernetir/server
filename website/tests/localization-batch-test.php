@@ -189,7 +189,7 @@ foreach (['fa', 'tr'] as $locale) {
     batchExpect(array_diff_key($guideKeys, $baseGuide) === [] && array_diff_key($baseGuide, $guideKeys) === [],
         "$locale/search-growth must agree on the reference key set");
 }
-foreach (['fr', 'ar'] as $locale) {
+foreach (TARGET_LOCALES as $locale) {
     $guide = require $lang.'/'.$locale.'/search-growth.php';
     $flatGuide = loadDictionary($lang.'/'.$locale.'/search-growth.php');
     batchExpect(compareDictionaries($guideKeys, $flatGuide) === ['missing' => [], 'extra' => [], 'invalid' => []],
