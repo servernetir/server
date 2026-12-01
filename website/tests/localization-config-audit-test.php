@@ -427,26 +427,30 @@ $assert($partsMaps === 106 && $partsNative === 424, 'Parts: all literal catalogu
 echo "Native literal parts catalogue fields: {$partsMaps} maps and {$partsNative} new-locale values; all nine literal categories, direct shared config selection.\n";
 
 // The hardware guidance JSON is loaded by the real hardware_shop config.
-// Its shared copy and server guide are distinct from the parts category
+// Its shared copy and hardware guides are distinct from the parts category
 // introductions above. Cover every copy and kind entry, not a sample.
 $guidanceSource = json_decode(file_get_contents(dirname(__DIR__).'/database/catalog/hardware-guidance-20261014.json'), true, 512, JSON_THROW_ON_ERROR);
 $assert(count($guidanceSource['copy']) === 23 && count($guidanceSource['kinds']) === 11, 'Hardware guidance: copy and kind inventory');
-$assert(count($guidanceSource['guides']['server']) === 3, 'Hardware guidance: server guide inventory');
-$assert($hardware['copy'] === $guidanceSource['copy'] && $hardware['kinds'] === $guidanceSource['kinds'] && $hardware['guides']['server'] === $guidanceSource['guides']['server'], 'Hardware guidance: real config source');
+$assert($hardware['copy'] === $guidanceSource['copy'] && $hardware['kinds'] === $guidanceSource['kinds'], 'Hardware guidance: real config source');
 $guidanceMaps = [];
 foreach (['copy', 'kinds'] as $section) {
     foreach ($hardware[$section] as $key => $versions) {
         $guidanceMaps[$section.'.'.$key] = $versions;
     }
 }
-foreach ($hardware['guides']['server'] as $index => $row) {
-    $assert(array_keys($row) === ['title', 'body'], 'Hardware guidance: server guide shape');
-    foreach ($row as $field => $versions) {
-        $guidanceMaps["server.{$index}.{$field}"] = $versions;
+$reviewedGuideCounts = ['server' => 3, 'cpu' => 3, 'ram' => 3, 'disk' => 3, 'raid' => 2, 'nic' => 2, 'psu' => 2];
+foreach ($reviewedGuideCounts as $category => $expected) {
+    $assert(count($guidanceSource['guides'][$category]) === $expected, "Hardware guidance {$category}: guide inventory");
+    $assert($hardware['guides'][$category] === $guidanceSource['guides'][$category], "Hardware guidance {$category}: real config source");
+    foreach ($hardware['guides'][$category] as $index => $row) {
+        $assert(array_keys($row) === ['title', 'body'], "Hardware guidance {$category}: guide shape");
+        foreach ($row as $field => $versions) {
+            $guidanceMaps["guides.{$category}.{$index}.{$field}"] = $versions;
+        }
     }
 }
 $guideTokens = static function (string $text): array {
-    preg_match_all('~VMs?|CPUs?|RAM|SFF|LFF|RAID|NICs?|PSUs?~u', $text, $matches);
+    preg_match_all('~Fibre Channel|Ethernet|VMs?|CPUs?|RAM|BIOS|TDP|ECC|DDR[345]|LRDIMM|RDIMM|UDIMM|IOPS|TB|SSD|SAS|SATA|NVMe|SFF|LFF|RAID|HBAs?|OS|NICs?|PCIe|FLR|FlexibleLOM|RJ45|SFP|DAC|PSUs?|GPUs?|AC/DC|PDUs?|UPS|[0-9]+(?:[.,][0-9]+)?~u', $text, $matches);
     $tokens = array_map(static fn (string $token): string => rtrim($token, 's'), $matches[0]);
     sort($tokens, SORT_STRING);
 
@@ -464,12 +468,12 @@ foreach ($guidanceMaps as $key => $versions) {
         if (in_array($locale, TARGET_LOCALES, true)) {
             $assert($value !== $versions['en'], "{$where}: English copy");
             $assert(placeholders($value) === placeholders($versions['en']), "{$where}: placeholder drift");
-            if (str_starts_with($key, 'server.')) {
+            if (str_starts_with($key, 'guides.')) {
                 $assert($guideTokens($value) === $guideTokens($versions['en']), "{$where}: technical token drift");
             }
             $guidanceNative++;
         }
     }
 }
-$assert(count($guidanceMaps) === 40 && $guidanceNative === 160, 'Hardware guidance: complete copy/kinds/server guide');
-echo "Native JSON hardware guidance fields: 40 maps and {$guidanceNative} new-locale values; direct real config selection.\n";
+$assert(count($guidanceMaps) === 70 && $guidanceNative === 280, 'Hardware guidance: complete copy, kinds and seven reviewed guides');
+echo "Native JSON hardware guidance fields: 70 maps and {$guidanceNative} new-locale values; direct real config selection.\n";
