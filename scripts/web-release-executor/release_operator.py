@@ -15,6 +15,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from araz_admin_scope import ARAZ_ADMIN_RELEASE, ARAZ_ADMIN_ROLLOUT
+
 from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
                     SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE,
@@ -57,7 +59,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
                                        JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES)
@@ -177,6 +179,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = GPU_COMPACT_ROLLOUT
     elif enrolled['release'] == JALALI_CONVERTER_RELEASE:
         plan['rollout_contract'] = JALALI_CONVERTER_ROLLOUT
+    elif enrolled['release'] == ARAZ_ADMIN_RELEASE:
+        plan['rollout_contract'] = ARAZ_ADMIN_ROLLOUT
     elif enrolled['release'] in DICTIONARY_RELEASES:
         plan['rollout_contract'] = DICTIONARY_ROLLOUT
     return plan
@@ -242,6 +246,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == JALALI_CONVERTER_RELEASE:
             require(plan.get('rollout_contract') == JALALI_CONVERTER_ROLLOUT, 'invalid_jalali_converter_rollout')
             window['jalali_converter_only_preserve_live_locale_gates_confirmed_by_owner'] = True
+        elif plan['release'] == ARAZ_ADMIN_RELEASE:
+            require(plan.get('rollout_contract') == ARAZ_ADMIN_ROLLOUT, 'invalid_araz_admin_rollout')
+            window['owner_only_dashboard_link_preserve_live_layout_confirmed_by_owner'] = True
         elif plan['release'] in DICTIONARY_RELEASES:
             require(plan.get('rollout_contract') == DICTIONARY_ROLLOUT, 'invalid_dictionary_completion_rollout')
             window['dictionary_only_preserve_live_locale_gates_confirmed_by_owner'] = True

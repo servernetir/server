@@ -13,6 +13,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+
+from araz_admin_scope import ARAZ_ADMIN_RELEASE, expected_rows as araz_admin_rows
 import re
 import secrets
 import stat
@@ -190,6 +192,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == ARAZ_ADMIN_RELEASE and rows != araz_admin_rows():
+        raise ReleaseError('invalid_araz_admin_transaction_scope')
     if release in DICTIONARY_RELEASES and rows != dictionary_rows(release):
         raise ReleaseError('invalid_dictionary_completion_transaction_scope')
     if release == SEO_MAIL_RELEASE and rows != seo_mail_rows():

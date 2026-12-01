@@ -24,6 +24,7 @@ from seo_mail_scope import SEO_MAIL_RELEASE
 from bundle import validate_seo_mail_profile
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES
 from bundle import validate_dictionary_profile
+from bundle import ARAZ_ADMIN_RELEASE, validate_araz_admin_profile
 
 
 def git(repo, *args):
@@ -87,6 +88,8 @@ def assemble(repo, output, enrolled):
         validate_gpu_compact_profile(enrolled)
     elif release == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
+    if release == ARAZ_ADMIN_RELEASE:
+        validate_araz_admin_profile(enrolled)
     read_blob = integration_blob if release in REGULAR_SOURCE_RELEASES else blob
     for key in ('manifest_commit', 'git_source_commit'):
         git(repo, 'merge-base', '--is-ancestor', enrolled[key], 'refs/remotes/origin/develop')
