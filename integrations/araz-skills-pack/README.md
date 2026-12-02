@@ -26,11 +26,11 @@ Prepare dependencies separately from activation. `prepare_tools.py` refuses to r
 
 Build the manifest from exactly the intended `skills/` and `bin/` files, the reviewed engine SHA and the observed dependency lock hashes. Record the exact Git SHA, manifest hash and private preparation receipt. Fetch from that immutable source and check every file hash. Only activate from the reviewed develop commit after relevant checks.
 
-The root-run installer holds its dedicated lock, requires absent destinations, checks existing skill definitions and the actual engine revision, and atomically adds the new group. The three CLI wrappers use no-clobber creation. It records before/after evidence and rolls back only its own additive payload on installation failure. Existing Hermes services are not restarted. Record the real native/catalog and functional test results separately from an `installed` file receipt.
+The root-run installer holds its dedicated lock, requires absent destinations, checks existing skill definitions and the actual engine revision, and atomically adds the new group. Staged and archived copies stay in the sibling `servernet-skill-archives` directory on the same filesystem; Hermes indexes dot-prefixed directories inside its skill root too. The three CLI wrappers use no-clobber creation. It records before/after evidence and rolls back only its own additive payload on installation failure. Existing Hermes services are not restarted. Record the real native/catalog and functional test results separately from an `installed` file receipt.
 
 ## Rollback
 
-Run `install.py rollback VERIFIED_SOURCE` through the same authorized host path. It checks all installed bytes before starting, records `rolling_back`, archives the skill group in an inactive hidden directory, and removes only matching new wrappers. A partial rollback can finish from that explicit journal after rechecking the remaining files. A later manual edit stops rollback. Existing skills, notes, session data and prepared tool caches are retained. The source group is intentionally managed by this reviewed pack rather than an unpinned upstream update.
+Run `install.py rollback VERIFIED_SOURCE` through the same authorized host path. It checks all installed bytes before starting, records `rolling_back`, archives the skill group outside the native skill index, and removes only matching new wrappers. A partial rollback can finish from that explicit journal after rechecking the remaining files. A later manual edit stops rollback. Existing skills, notes, session data and prepared tool caches are retained. The source group is intentionally managed by this reviewed pack rather than an unpinned upstream update.
 
 ## Functional acceptance
 

@@ -15,6 +15,7 @@ import tempfile
 HOME = Path('/home/hermes')
 SKILLS = HOME / '.hermes/skills'
 DEST = SKILLS / 'servernet-approved'
+ARCHIVES = SKILLS.parent / 'servernet-skill-archives'
 STATE = Path('/var/lib/servernet-araz-skills')
 TOOLS = HOME / '.local/share/servernet-araz-skills/approved-v1-20261202'
 ENGINE = HOME / '.hermes/hermes-agent'
@@ -83,6 +84,18 @@ def record(path, value):
     temporary.replace(path)
 
 
+def archive_path(manifest, kind, require_absent=True):
+    # Hermes indexes dot-prefixed directories too; inactive copies stay outside SKILLS.
+    ARCHIVES.mkdir(mode=0o700, exist_ok=True)
+    require(ARCHIVES.is_dir() and not ARCHIVES.is_symlink()
+            and ARCHIVES.stat().st_dev == SKILLS.stat().st_dev, 'Unsafe or cross-device archive directory')
+    destination = ARCHIVES / (kind + '-' + manifest['package_id'][:16])
+    require(not destination.is_symlink(), 'Unsafe archive destination')
+    if require_absent:
+        require(not destination.exists(), 'Archive destination exists')
+    return destination
+
+
 def skill_payload_matches(directory, manifest):
     expected = manifest['files']
     if not directory.is_dir() or directory.is_symlink():
@@ -125,10 +138,12 @@ def apply(source, manifest):
     require(preparation.get('stage') == 'prepared', 'Tools are not prepared')
     for key, path in [('requirements_sha256', TOOLS / 'requirements.lock'), ('npm_lock_sha256', TOOLS / 'javascript/package-lock.json')]:
         require(preparation.get(key) == sha(path) == manifest['tool_locks'][key], 'Tool dependency lock changed')
+    failed_archive = archive_path(manifest, 'failed-stage')
+    rolled_back_archive = archive_path(manifest, 'rolled-back')
     data = {'status': 'applying', 'package_id': manifest['package_id'], 'engine_sha': current,
             'baseline': existing, 'manifest': manifest}
     record(receipt, data)
-    temporary = Path(tempfile.mkdtemp(prefix='.servernet-approved-stage-', dir=SKILLS))
+    temporary = Path(tempfile.mkdtemp(prefix='.servernet-approved-stage-', dir=ARCHIVES))
     linked = []
     activated = False
     try:
@@ -166,9 +181,9 @@ def apply(source, manifest):
             if dest.is_file() and not dest.is_symlink() and sha(dest) == manifest['files'][relative]:
                 dest.unlink()
         if activated:
-            os.rename(DEST, SKILLS / ('.servernet-rolled-back-' + manifest['package_id'][:16]))
+            os.rename(DEST, rolled_back_archive)
         elif temporary.exists():
-            os.rename(temporary, SKILLS / ('.servernet-failed-stage-' + manifest['package_id'][:16]))
+            os.rename(temporary, failed_archive)
         data['status'] = 'rolled_back'
         record(receipt, data)
         raise
@@ -177,10 +192,10 @@ def apply(source, manifest):
 def rollback(manifest):
     receipt = STATE / ('install-' + manifest['package_id'][:16] + '.json')
     previous = json.loads(receipt.read_text())
-    destination = SKILLS / ('.servernet-rollback-archive-' + manifest['package_id'][:16])
     if previous.get('status') == 'rolled_back':
         return {'status': 'already_rolled_back', 'package_id': manifest['package_id']}
     require(previous.get('status') in ('installed', 'rolling_back'), 'Rollback state requires reconciliation')
+    destination = archive_path(manifest, 'rollback', require_absent=False)
     if previous['status'] == 'installed':
         require(installed_matches(manifest) and not destination.exists(), 'Changed live payload; preserve it for review')
         previous['status'] = 'rolling_back'
