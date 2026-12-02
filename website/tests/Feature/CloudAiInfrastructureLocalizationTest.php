@@ -83,13 +83,15 @@ class CloudAiInfrastructureLocalizationTest extends TestCase
         $plans = $product['plans'];
         $this->assertSame(['AI-START', 'AI-SCALE', 'AI-ENT'], array_column($plans, 'name'));
         $this->assertSame([199, 200, 201], array_column($plans, 'pid'));
-        $this->assertSame([19900000, 49900000, 0], array_column($plans, 'irt'));
-        $this->assertSame([199.0, 499.0, 0.0], array_column($plans, 'eur'));
+        $this->assertSame([19900000, 49900000], array_column($plans, 'irt'));
+        $this->assertSame([199.0, 499.0], array_column($plans, 'eur'));
         $this->assertArrayNotHasKey('popular', $plans[0]);
         $this->assertTrue($plans[1]['popular']);
         $this->assertArrayNotHasKey('popular', $plans[2]);
         $this->assertArrayNotHasKey('contact', $plans[0]);
         $this->assertArrayNotHasKey('contact', $plans[1]);
+        $this->assertArrayNotHasKey('irt', $plans[2]);
+        $this->assertArrayNotHasKey('eur', $plans[2]);
         $this->assertTrue($plans[2]['contact']);
         $this->assertSame(['On-Prem / Private Cloud', 'RAG Pipelines', 'Custom Agents', 'Data Sovereignty', 'SLA-Backed'], $product['chips']);
         $this->assertCount(5, $plans[0]['specs']);
