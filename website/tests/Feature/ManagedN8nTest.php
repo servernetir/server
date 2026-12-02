@@ -283,7 +283,7 @@ class ManagedN8nTest extends TestCase
             $x = new \DOMXPath($doc);
             $this->assertSame(1, $x->query('//h1')->length);
             $this->assertSame(url($prefix.'/cloud/n8n'), $x->evaluate('string(//link[@rel="canonical"]/@href)'));
-            $this->assertSame(7, $x->query('//*[@id="n8n-faq"]//details')->length);
+            $this->assertSame(8, $x->query('//*[@id="n8n-faq"]//details')->length);
             $schemas = [];
             foreach ($x->query('//script[@type="application/ld+json"]') as $script) {
                 $d = json_decode($script->textContent, true, 512, JSON_THROW_ON_ERROR);
@@ -291,6 +291,8 @@ class ManagedN8nTest extends TestCase
             }
             $this->assertSame(rtrim(config('app.url'), '/').'/#organization', $schemas['Service']['provider']['@id']);
             $copy = $this->app->make(\App\Services\Cloud\ManagedN8nSeo::class)->present([], false, [])['copy'];
+            $this->assertCount(8, $schemas['FAQPage']['mainEntity']);
+            $this->assertStringContainsString(e($copy['faqs'][7]['q']), $html);
             foreach ($schemas['FAQPage']['mainEntity'] as $i => $question) {
                 $this->assertSame($copy['faqs'][$i]['q'], $question['name']);
                 $this->assertStringContainsString(e($question['acceptedAnswer']['text']), $html);

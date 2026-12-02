@@ -83,10 +83,10 @@ class ConsoleHostTest extends TestCase
             ->assertRedirect('https://servernet.cloud/en/vps/hourly');
     }
 
-    public function test_only_public_identity_documentation_is_consolidated_on_the_mail_host(): void
+    public function test_only_exact_public_identity_pages_are_consolidated_on_the_mail_host(): void
     {
         foreach (['', '/en', '/tr'] as $locale) {
-            foreach (['identity-api/docs', 'identity-api/terms'] as $path) {
+            foreach (['identity-api', 'identity-api/docs', 'identity-api/terms'] as $path) {
                 foreach (['GET', 'HEAD'] as $method) {
                     $uri = $locale.'/'.$path.'?source=legacy%20link';
                     $this->on('mail.servernet.cloud', $uri, $method)
@@ -94,11 +94,11 @@ class ConsoleHostTest extends TestCase
                 }
             }
         }
-        foreach (['/identity-api', '/identity-api/private', '/identity-api/docs/private', '/identity-api/terms-admin'] as $path) {
+        foreach (['/identity-api/openapi.json', '/identity-api/private', '/identity-api/docs/private', '/identity-api/terms-admin', '/identity-api-extra', '/api/v1/identity/verify'] as $path) {
             $this->assertNotSame(301, $this->on('mail.servernet.cloud', $path)->getStatusCode(), $path);
         }
         foreach (['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as $method) {
-            foreach (['/identity-api/docs', '/identity-api/terms'] as $path) {
+            foreach (['/identity-api', '/identity-api/docs', '/identity-api/terms'] as $path) {
                 $this->assertNotSame(301, $this->on('mail.servernet.cloud', $path, $method)->getStatusCode());
             }
         }
@@ -106,7 +106,7 @@ class ConsoleHostTest extends TestCase
 
     public function test_mail_host_keeps_nonmarketing_routes_and_unsafe_methods(): void
     {
-        foreach (['/robots.txt', '/identity-api', '/order/python-1', '/en/account', '/api/status', '/autodiscover/autodiscover.xml'] as $path) {
+        foreach (['/robots.txt', '/identity-api/openapi.json', '/order/python-1', '/en/account', '/api/status', '/autodiscover/autodiscover.xml'] as $path) {
             $this->assertNotSame(301, $this->on('mail.servernet.cloud', $path)->getStatusCode(), $path);
         }
 

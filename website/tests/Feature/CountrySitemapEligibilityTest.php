@@ -64,6 +64,13 @@ class CountrySitemapEligibilityTest extends TestCase
         $foreign = $this->withHeaders(['CF-IPCountry' => 'US'])->get('/sitemap.xml')->assertOk()->getContent();
         $domestic = $this->withHeaders(['CF-IPCountry' => 'IR'])->get('/sitemap.xml')->assertOk()->getContent();
         $this->assertSame($foreign, $domestic);
+        $productMap = $this->get('/sitemaps/products.xml')->assertOk()->getContent();
+        foreach ([$foreign, $productMap] as $map) {
+            $this->assertSame(1, substr_count($map, '<loc>'.url('/vps/iran').'</loc>'));
+            foreach (['en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+                $this->assertStringNotContainsString('<loc>'.url('/'.$locale.'/vps/iran').'</loc>', $map);
+            }
+        }
         foreach (['', '/en', '/tr'] as $prefix) {
             $this->assertSame($prefix === '' ? 1 : 0, substr_count($foreign, '<loc>'.url($prefix.'/vps/iran').'</loc>'));
             foreach (['germany', 'austria'] as $slug) {

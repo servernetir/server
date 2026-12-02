@@ -428,7 +428,11 @@
          صریح، هم به بازدیدکننده می‌گوید چه‌کار کند و هم به ما می‌گوید صفحه
          سالم است و **داده** نیست. --}}
     @if($product['plans'] === [])
+    @if($category === 'vps' && $slug === 'international' && isset($product['directory']))
+    @include('partials.international-vps-directory', ['directoryCopy' => lc($product['directory'])])
+    @else
     <p class="pt-empty reveal">{{ __('ui.hp_no_plans') }}</p>
+    @endif
     @else
     {{-- کشور صفحه دارد ولی کاتالوگِ زنده‌اش همین حالا چیزی برای فروش ندارد
          (رایج‌ترین علت: نرخِ روزِ یورو نیامده ⇒ `price_irt = 0` ⇒ ناموجود).

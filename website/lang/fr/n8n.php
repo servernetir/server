@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'title' => 'Hébergement n8n en Allemagne et en Turquie | Horaire et mensuel',
-    'description' => 'Serveurs n8n indépendants en Allemagne et en Turquie. Installation automatique, sous-domaine dédié, HTTPS et livraison dans votre compte. Facturation horaire en Allemagne ou périodes prépayées.',
+    'title' => 'Hébergement n8n sur VPS | Allemagne et Turquie',
+    'description' => 'Comparez les ressources et tarifs n8n en Allemagne et en Turquie. Installation automatique et HTTPS ; offres horaires éligibles en Allemagne, périodes prépayées en Turquie.',
     'eyebrow' => 'Automatisez sur votre propre serveur',
-    'intro' => 'Choisissez une localisation et des ressources. Après paiement, nous créons votre serveur, installons n8n et fournissons son adresse HTTPS dédiée et ses identifiants dans votre compte.',
+    'intro' => 'Choisissez les ressources et le pays pour vos automatisations. Après confirmation du paiement, n8n est installé sur votre serveur virtuel indépendant avec une adresse HTTPS dans votre compte. Vous gérez les workflows et comptes connectés.',
     'IR' => 'Iran',
     'DE' => 'Allemagne',
     'TR' => 'Turquie',
@@ -60,8 +60,8 @@ return [
     'select' => 'Sélectionner',
     'summary' => 'Récapitulatif de la commande',
     'back' => 'Voir toutes les offres',
-    'hero_title' => 'Connectez vos idées avec n8n.',
-    'hero_accent' => 'Laissez vos workflows faire le reste.',
+    'hero_title' => 'Hébergement n8n,',
+    'hero_accent' => 'sur votre propre serveur virtuel.',
     'dedicated' => 'Serveur dédié',
     'automatic' => 'Livraison automatique',
     'configure_eyebrow' => 'Votre espace d\'automatisation',

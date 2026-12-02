@@ -50,7 +50,7 @@ class ConsoleHost
     // In particular, never redirect a mail administration or discovery endpoint.
     private const MAIL_PUBLIC_EXACT_PATHS = [
         'webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting',
-        'identity-api/docs', 'identity-api/terms',
+        'identity-api', 'identity-api/docs', 'identity-api/terms',
     ];
 
     // Only the published web discovery documents use the marketing hostname.
