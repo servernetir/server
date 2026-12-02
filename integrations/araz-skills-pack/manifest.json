@@ -3,7 +3,7 @@
   "files": {
     "bin/hf": "67668609f0b60f9dc55d55cbaee10800081c53ddcd2bc377a102cbdb76dce9a9",
     "bin/hf-mem": "c7fcbda3b80040652c0092041b6778f5e1ea61c72f6227bd737faeb22e8b7760",
-    "bin/playwright-cli": "d565b984e49ae838fb467df2a7228817d5cf39661bc4b64ef4d65c04661617de",
+    "bin/playwright-cli": "1294978a83a52883c258f75b67284a805ac191ad0dcae603265c1dfe34468454",
     "skills/cross-browser-typography-qa/LICENSE": "2a627110ef2c36d4a3082cdc8ea02bbe9bf5b4d17079504aa8b023e86a676502",
     "skills/cross-browser-typography-qa/SKILL.md": "3c588b03fc637690c76ca877a84b02fbd0cf28cf81e08536514b8f8e42aad9a3",
     "skills/cross-browser-typography-qa/references/desktop-hero-scale-calibration.md": "d8a79b57ed4c011ae41b9ef6239f6ead48e5c4ac584dbc6552ea710a5deb8133",
@@ -32,12 +32,12 @@
     "skills/watchers/scripts/watch_http_json.py": "35c0f1f2d6370a8959d68ea4843fc9165e77f2afb8fb878e5d852972c0ccb88f",
     "skills/watchers/scripts/watch_rss.py": "eda7611b634384ecb072025c7be6e285fbccc12a0a7a4970cc2b3123d6247877"
   },
-  "package_id": "b660dba69ed3fa93535ab88af651f218fd67ceb609867e2f36f7669c7f479ffd",
+  "package_id": "f920b9a014094ab675e0072af31032fc5e69b1b4a31b12adbc2069b5bd292632",
   "runtime_files": {
     "fixtures/multilingual.html": "10f68c423d99bf33981928844f0684fdffe8bf5199c8b390e35880212bb85d71",
     "install.py": "b82ccd2ece4c22888218de007b541e6238cace94f30bbc9949e160abea8e9edd",
     "tests/native_acceptance.py": "a8fa9a4d9dbf69e8139dd07fd576b8f2983abb64a1dc25b68fbe671cc140e9af",
-    "tests/test_skills_pack.py": "44d9f2af6841fdadd0bbf129c22cda490ede74bf702ae100f8cb0a7479398279"
+    "tests/test_skills_pack.py": "e02bfecc84795f87cf8846e6499cbda0e01d6cddced166a81ab9108fd0bb3d73"
   },
   "schema": 1,
   "skills": [

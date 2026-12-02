@@ -191,6 +191,41 @@ class MetadataReviewTest(unittest.TestCase):
             self.assertIsNone(report['value']); self.assertEqual(report['state'], 'unavailable')
 
 
+class CliWrapperTest(unittest.TestCase):
+    def invoke(self, arguments):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            node = root / 'node/bin/node'
+            node.parent.mkdir(parents=True)
+            node.write_text('#!/usr/bin/env python3\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n')
+            node.chmod(0o700)
+            wrapper = root / 'wrapper'
+            wrapper.write_text((ROOT / 'bin/playwright-cli').read_text().replace(
+                '/home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202', str(root)))
+            wrapper.chmod(0o700)
+            result = subprocess.run([str(wrapper), *arguments], capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+    def test_browser_configuration_is_supplied_when_opening(self):
+        for prefix in [[], ['-s=review'], ['-s', 'review'], ['--json', '--session', 'review']]:
+            arguments = prefix + ['open', 'https://servernet.cloud/en']
+            with self.subTest(arguments=arguments):
+                actual = self.invoke(arguments)
+                self.assertEqual(actual[1], '--config')
+                self.assertTrue(actual[2].endswith('/playwright.config.json'))
+                self.assertEqual(actual[3:], arguments)
+
+    def test_existing_session_commands_receive_only_supported_arguments(self):
+        for command in [['snapshot'], ['eval', '() => document.title'], ['screenshot'], ['close'],
+                        ['snapshot', 'open'], ['--help']]:
+            arguments = ['-s=review', *command]
+            with self.subTest(command=command):
+                actual = self.invoke(arguments)
+                self.assertEqual(actual[1:], arguments)
+                self.assertNotIn('--config', actual)
+
+
 class PackageTest(unittest.TestCase):
     def test_payload_manifest_and_skill_scope(self):
         manifest = installer.verify_package(ROOT)
