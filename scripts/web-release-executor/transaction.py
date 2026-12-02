@@ -26,6 +26,7 @@ from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from seo_kb_scope import SEO_KB_RELEASE, expected_rows as seo_kb_rows
+from seo_commercial_scope import SEO_COMMERCIAL_RELEASE, expected_rows as seo_commercial_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
 from localization_shared_home_scope import (
@@ -211,6 +212,9 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_seo_mail_transaction_scope')
     if release == SEO_KB_RELEASE and rows != seo_kb_rows():
         raise ReleaseError('invalid_seo_kb_transaction_scope')
+    commercial_exact = release == SEO_COMMERCIAL_RELEASE
+    if commercial_exact and rows != seo_commercial_rows():
+        raise ReleaseError('invalid_seo_commercial_transaction_scope')
     seo_exact = release == SEO_DISCOVERY_RELEASE
     if seo_exact and rows != seo_discovery_rows():
         raise ReleaseError('invalid_seo_discovery_transaction_scope')
@@ -255,13 +259,19 @@ def validate_transaction_scope(rows, *, release=None):
         # A single editorial destination is admitted only by the complete,
         # immutable three-row converter release. No general content prefix.
         is_jalali_exception = jalali_exact and destination == 'servernet_app/resources/content/webtools-seo.php'
+        # These two data files are admitted only by the complete, immutable
+        # commercial discovery release above, not by a general content prefix.
+        is_commercial_exception = commercial_exact and destination in (
+            'servernet_app/resources/content/vps-international.php',
+            'servernet_app/resources/content/n8n-seo.php',
+        )
         # Both copies of this one reviewed stylesheet are pinned by the
         # complete five-row data release. No general app/public exception.
         is_shared_home_exception = (release == SHARED_HOME_DATA_FIRST
                                     and destination == 'servernet_app/public/assets/css/home-localization.css')
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
         is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
-        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception
+        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception)
                 or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen

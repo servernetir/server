@@ -1,0 +1,80 @@
+{
+  "release": "seo-commercial-discovery-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "55ec5a37396f361f0d4734b8da56227e71493720",
+  "git_source_commit": "63d137f729ae91597448bd819fa469db0a81d6d6",
+  "manifest_sha256": "f72e616e868fd08e65fddf4dcb65f55ba8bc6b29006b92d9051980abf67dbe6a",
+  "overlay_sha256": "52de60cffa986520a3f9839193035f5e2c3423ff364f649d2821cc70ca637be0",
+  "git_blobs": [
+    {
+      "source": "website/resources/content/vps-international.php",
+      "destination": "servernet_app/resources/content/vps-international.php",
+      "sha256": "b96d6bfe6a6e72918495387fd40d0922a4428fa713bdec58f6461f59a70216bb"
+    },
+    {
+      "source": "website/resources/views/partials/international-vps-directory.blade.php",
+      "destination": "servernet_app/resources/views/partials/international-vps-directory.blade.php",
+      "sha256": "b390055923df779404cf27e79bf12b5517c407ec44784e075616b7f198cc07e5"
+    },
+    {
+      "source": "website/resources/views/pages/hosting.blade.php",
+      "destination": "servernet_app/resources/views/pages/hosting.blade.php",
+      "sha256": "1264cad598f44ae8e2806826129e8c12aa0c21f090560ecbd702f125b1838b66"
+    },
+    {
+      "source": "website/config/catalog/vps.php",
+      "destination": "servernet_app/config/catalog/vps.php",
+      "sha256": "939298b7e541299c7f92987816592a7768e3e5766cbe677491f5465c1701b135"
+    },
+    {
+      "source": "website/config/hosting.php",
+      "destination": "servernet_app/config/hosting.php",
+      "sha256": "fafccb15e3b187f51824f12e0b5248f910fff8511db8c8397ccc992159eaae5b"
+    },
+    {
+      "source": "website/resources/content/n8n-seo.php",
+      "destination": "servernet_app/resources/content/n8n-seo.php",
+      "sha256": "69b4bb62f938ace1f487ea9d31a47311f9d1dad95851ad501a3a2125f9fdb5d1"
+    },
+    {
+      "source": "website/lang/fa/n8n.php",
+      "destination": "servernet_app/lang/fa/n8n.php",
+      "sha256": "d5b9c7cc88180405550ffbea3cb44a7edc89a0d6f74de59e5a29690b20f7988f"
+    },
+    {
+      "source": "website/lang/en/n8n.php",
+      "destination": "servernet_app/lang/en/n8n.php",
+      "sha256": "b0109a0f993e7d10a5e771408e8e30f41cb2562ba7797e001e9b86f2ee3caae1"
+    },
+    {
+      "source": "website/lang/tr/n8n.php",
+      "destination": "servernet_app/lang/tr/n8n.php",
+      "sha256": "f918cd86817e4d673039241326eea4181f6548b7c53f8ea3fa768f4432f82a38"
+    },
+    {
+      "source": "website/lang/az/n8n.php",
+      "destination": "servernet_app/lang/az/n8n.php",
+      "sha256": "8cbb01184a1497906107d1b8ab322eb96e737aca6b329bc5dbeb91528a461227"
+    },
+    {
+      "source": "website/lang/ru/n8n.php",
+      "destination": "servernet_app/lang/ru/n8n.php",
+      "sha256": "b7f66244692fc7a99228d2920fefdc97eb513554ef446e8ea645e55940da1200"
+    },
+    {
+      "source": "website/lang/fr/n8n.php",
+      "destination": "servernet_app/lang/fr/n8n.php",
+      "sha256": "20a02a544d8997a77e2a6905bd80f2fb4f049289b1f8a8356cc6b515a25ad21c"
+    },
+    {
+      "source": "website/lang/ar/n8n.php",
+      "destination": "servernet_app/lang/ar/n8n.php",
+      "sha256": "f642105a7eb67743fedfe28d13827948f71c9b2575d8187dcf0aa996e4013077"
+    },
+    {
+      "source": "website/app/Http/Controllers/SiteController.php",
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "sha256": "c346fbae09a7dc435f0dce44a36d238ffb6b835bc4766e3cc15e887a93d43e65"
+    }
+  ]
+}

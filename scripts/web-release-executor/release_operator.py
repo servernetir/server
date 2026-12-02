@@ -41,6 +41,7 @@ from transaction import (ReleaseError, install, read_relative, rollback, shared_
 
 from seo_mail_scope import SEO_MAIL_RELEASE, SEO_MAIL_ROLLOUT
 from seo_kb_scope import SEO_KB_RELEASE, SEO_KB_ROLLOUT
+from seo_commercial_scope import SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_ROLLOUT
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, ROLLOUT as DICTIONARY_ROLLOUT
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, PUBLIC_FOLLOWUP_ROLLOUT
 from localization_shared_home_scope import (
@@ -71,7 +72,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
                                        CLOUD_QUEUE_RELEASE,
-                                       JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, *DICTIONARY_RELEASES,
+                                       JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, *DICTIONARY_RELEASES,
                                        PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES)
 
 
@@ -169,6 +170,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = SEO_MAIL_ROLLOUT
     if enrolled['release'] == SEO_KB_RELEASE:
         plan['rollout_contract'] = SEO_KB_ROLLOUT
+    if enrolled['release'] == SEO_COMMERCIAL_RELEASE:
+        plan['rollout_contract'] = SEO_COMMERCIAL_ROLLOUT
     if authorization is not None:
         require(key is None and authorization.get('mode') == DELEGATED, 'invalid_plan_authorization')
         plan['authorization'] = authorization
@@ -227,6 +230,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == SEO_KB_RELEASE:
             require(plan.get('rollout_contract') == SEO_KB_ROLLOUT, 'invalid_seo_kb_rollout')
             window['kb_real_translations_only_preserve_live_market_sitemap_confirmed_by_owner'] = True
+        elif plan['release'] == SEO_COMMERCIAL_RELEASE:
+            require(plan.get('rollout_contract') == SEO_COMMERCIAL_ROLLOUT, 'invalid_seo_commercial_rollout')
+            window['commercial_public_only_preserve_purchase_and_locale_gates_confirmed_by_owner'] = True
         elif plan['release'] in (INTEGRATION_RELEASE, LOCALIZATION_RU_AZ_RELEASE):
             require(plan.get('rollout_contract') == INTEGRATION_ROLLOUT, 'invalid_integration_rollout_contract')
             window['live_ru_az_stable_urls_and_sequential_rollout_confirmed_by_owner'] = True
