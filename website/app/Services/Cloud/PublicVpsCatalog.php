@@ -46,7 +46,8 @@ class PublicVpsCatalog
             // Catalog visibility is based on locale; purchase eligibility is checked
             // independently below. Do not depend on the legacy purchase-navigation
             // helper during a staged deployment of the public VPS price shelf.
-            if ($loc->country === 'IR' && app()->getLocale() !== 'fa') {
+            $isIran = IranSalesGate::isIranTarget($loc->country) || IranSalesGate::isIranTarget($loc->code);
+            if ($isIran && app()->getLocale() !== 'fa') {
                 continue;
             }
             $quote = $quoteService->quote($plan);
@@ -62,7 +63,7 @@ class PublicVpsCatalog
             $base = lroute('account.cloud.store').'?'.http_build_query([
                 'location' => CloudLocation::canonicalCode($loc->code), 'plan' => $plan->slug,
             ], '', '&', PHP_QUERY_RFC3986);
-            $restricted = $loc->country === 'IR'
+            $restricted = $isIran
                 && ($iranRestricted ??= IranSalesGate::blocksIranFor(Auth::guard('customer')->user()));
             $rows[] = [
                 'slug' => $plan->slug, 'name' => $plan->public_name,

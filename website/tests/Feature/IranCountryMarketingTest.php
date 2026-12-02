@@ -77,6 +77,26 @@ class IranCountryMarketingTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_iran_location_code_also_requires_verification_even_if_country_metadata_is_inconsistent(): void
+    {
+        $plan = $this->offer();
+        $location = CloudLocation::where('code', $plan->location_code)->firstOrFail();
+        // Keep the mismatch in memory; no production or fixture DB change.
+        $location->country = 'de';
+        $locations = collect([$location->code => $location]);
+        app()->setLocale('fa');
+        $catalog = app(PublicVpsCatalog::class);
+        $rows = $catalog->rows(offers: collect([$plan]), hourlyOffers: collect(), locations: $locations);
+        $this->assertCount(1, $rows);
+        $this->assertNull($rows[0]['monthly_url']);
+        $this->assertNull($rows[0]['hourly_url']);
+        $this->assertSame(lroute('account.verify'), $rows[0]['verification_url']);
+
+        app()->setLocale('en');
+        $this->assertSame([], $catalog->rows(offers: collect([$plan]), hourlyOffers: collect(), locations: $locations));
+        Http::assertNothingSent();
+    }
+
     public function test_only_genuine_eligible_iran_stock_can_make_the_restricted_landing_indexable(): void
     {
         $plan = $this->offer();
