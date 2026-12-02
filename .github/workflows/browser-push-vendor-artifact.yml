@@ -1,0 +1,96 @@
+name: Browser Push isolated vendor artifact
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/browser-push-vendor-artifact.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FEATURE_COMMIT: a357ea78290620ba311a202908f9ca97c11020fc
+      COMPOSER_NO_INTERACTION: '1'
+      PAO_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: a357ea78290620ba311a202908f9ca97c11020fc
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Validate immutable inputs and install dependency-only tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FEATURE_COMMIT"
+          cd website
+          sha256sum --check <<'PINNED'
+          dd38bc9d752ed4f905dfbe5e56baac3ff7df25c38dc9afe97cac46690a90e2fa  composer.json
+          552ca38059e06789182ed48282641949252509eab9cf825b93f702b1a615d085  composer.lock
+          PINNED
+          build="$RUNNER_TEMP/browser-push-dependency-build"
+          mkdir -m 700 "$build"
+          cp composer.json composer.lock "$build/"
+          cd "$build"
+          test ! -e .env
+          export COMPOSER_HOME="$RUNNER_TEMP/browser-push-composer-home"
+          composer validate --no-check-publish --no-plugins
+          # Do not generate an app classmap from a development tree. The later,
+          # separately reviewed production install regenerates autoload against
+          # the exact installed app, offline, with scripts/plugins disabled.
+          composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          composer check-platform-reqs --no-dev --no-plugins
+          test ! -e .env
+          test ! -e vendor/autoload.php
+          sha256sum --check <<'PINNED'
+          dd38bc9d752ed4f905dfbe5e56baac3ff7df25c38dc9afe97cac46690a90e2fa  composer.json
+          552ca38059e06789182ed48282641949252509eab9cf825b93f702b1a615d085  composer.lock
+          PINNED
+          python3 - <<'PY'
+          import json, os, pathlib, stat
+          lock = json.loads(pathlib.Path('composer.lock').read_text())
+          installed = json.loads(pathlib.Path('vendor/composer/installed.json').read_text())
+          expected = {p['name']: p['version'] for p in lock['packages']}
+          actual = {p['name']: p['version'] for p in installed['packages']}
+          assert actual == expected and len(actual) == 97
+          assert actual['minishlink/web-push'] == 'v11.0.0'
+          for root, dirs, files in os.walk('vendor', followlinks=False):
+              for name in dirs + files:
+                  mode = os.lstat(pathlib.Path(root) / name).st_mode
+                  assert stat.S_ISDIR(mode) or stat.S_ISREG(mode), 'non-regular vendor entry'
+          metadata = {'source_commit': os.environ['FEATURE_COMMIT'], 'scope': 'dependency-only',
+                      'production_install_authorized': False, 'packages': len(actual),
+                      'autoload_generated': False, 'run_id': os.environ['GITHUB_RUN_ID']}
+          pathlib.Path('BUILD.json').write_text(json.dumps(metadata, sort_keys=True) + '\n')
+          PY
+      - name: Package immutable dependency artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/browser-push-dependency-build"
+          export LC_ALL=C
+          { sha256sum composer.json composer.lock BUILD.json; find vendor -type f -print0 | sort -z | xargs -0 sha256sum; } > FILES.sha256
+          sha256sum --check --quiet FILES.sha256
+          artifact="$RUNNER_TEMP/browser-push-release-artifact"
+          mkdir -m 700 "$artifact"
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$artifact/browser-push-vendor-a357ea78.tar.gz" composer.json composer.lock BUILD.json FILES.sha256 vendor
+          cd "$artifact"
+          sha256sum browser-push-vendor-a357ea78.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: browser-push-vendor-a357ea78-${{ github.run_id }}
+          path: ${{ runner.temp }}/browser-push-release-artifact
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
