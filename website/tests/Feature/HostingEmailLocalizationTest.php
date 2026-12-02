@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
+/** Guards the complete config-driven email product and its shared storefront render. */
 class HostingEmailLocalizationTest extends TestCase
 {
     private const ALL_LOCALES = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
