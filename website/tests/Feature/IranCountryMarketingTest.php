@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\CustomerProfile;
 use App\Models\Setting;
 use App\Services\Cloud\CountryLandingSeo;
+use App\Services\Cloud\PublicVpsCatalog;
 use App\Services\Customer\IranSalesGate;
 use App\Services\Customer\IranSalesVisibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,6 +55,45 @@ class IranCountryMarketingTest extends TestCase
             $this->assertStringNotContainsString('<loc>'.url($prefix.'/vps/iran').'</loc>', $xml);
         }
         $this->assertSame($original, $plan->fresh()->getRawOriginal());
+        Http::assertNothingSent();
+    }
+
+    public function test_public_price_rows_never_grant_a_guest_purchase_link_and_are_persian_only(): void
+    {
+        $this->offer();
+        app()->setLocale('fa');
+        $rows = app(PublicVpsCatalog::class)->rows('IR');
+        $this->assertCount(1, $rows);
+        $this->assertGreaterThan(0, $rows[0]['monthly']);
+        $this->assertNull($rows[0]['monthly_url']);
+        $this->assertNull($rows[0]['hourly_url']);
+        $this->assertSame(lroute('account.verify'), $rows[0]['verification_url']);
+        $this->assertTrue(IranSalesGate::blocksIranFor(null));
+
+        foreach (['en', 'tr', 'ar', 'ru', 'az', 'fr'] as $locale) {
+            app()->setLocale($locale);
+            $this->assertSame([], app(PublicVpsCatalog::class)->rows('IR'));
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_iran_location_code_also_requires_verification_even_if_country_metadata_is_inconsistent(): void
+    {
+        $plan = $this->offer();
+        $location = CloudLocation::where('code', $plan->location_code)->firstOrFail();
+        // Keep the mismatch in memory; no production or fixture DB change.
+        $location->country = 'de';
+        $locations = collect([$location->code => $location]);
+        app()->setLocale('fa');
+        $catalog = app(PublicVpsCatalog::class);
+        $rows = $catalog->rows(offers: collect([$plan]), hourlyOffers: collect(), locations: $locations);
+        $this->assertCount(1, $rows);
+        $this->assertNull($rows[0]['monthly_url']);
+        $this->assertNull($rows[0]['hourly_url']);
+        $this->assertSame(lroute('account.verify'), $rows[0]['verification_url']);
+
+        app()->setLocale('en');
+        $this->assertSame([], $catalog->rows(offers: collect([$plan]), hourlyOffers: collect(), locations: $locations));
         Http::assertNothingSent();
     }
 

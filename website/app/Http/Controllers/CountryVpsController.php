@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\CloudLocation;
 use App\Services\Cloud\CountryLandingSeo;
 use App\Services\Cloud\PublicVpsCatalog;
-use App\Services\Customer\IranSalesVisibility;
 use Illuminate\View\View;
 
 class CountryVpsController extends Controller
@@ -14,7 +13,9 @@ class CountryVpsController extends Controller
     {
         abort_unless(isset(CloudLocation::COUNTRIES[$iso]) && $iso !== 'XX', 404);
 
-        abort_if($iso === 'IR' && IranSalesVisibility::restricted(), 404);
+        // This is a public price shelf, not an ordering authorization decision.
+        // Keep its locale rule independent of the legacy purchase-navigation helper.
+        abort_if($iso === 'IR' && app()->getLocale() !== 'fa', 404);
         $rows = app(PublicVpsCatalog::class)->rows($iso);
         $catalogRestricted = false;
         $indexable = $rows !== [];
