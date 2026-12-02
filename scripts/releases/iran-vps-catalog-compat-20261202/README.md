@@ -1,0 +1,5 @@
+# Persian Iran VPS catalogue compatibility
+
+Publication candidate for the exact four source objects reviewed in merged PR #660. The earlier commercial discovery release has already filtered both public sitemap views to the Persian Iran URL; this separate release aligns the country landing, visible table and locale rule with that index policy. Four historical Git preimages match the freshly observed runtime file hashes. No other divergent files from the broader Iran rollout may be copied.
+
+Only public catalogue rendering is in scope. The existing live IranSalesGate implementation (including blocksIranFor, isIranTarget and blocksProduct), customer verification, payment, checkout, routes, flags, identities and provider operations are untouched. Guest Persian price rows retain null monthly/hourly purchase URLs and a verification CTA; non-Persian Iran route requests must return 404. Installation and rollback are through the exact independently enrolled owner-controlled executor with shared locks, lint, backups and public HTTP acceptance. Capsule metadata itself grants no authority.
