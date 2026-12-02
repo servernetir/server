@@ -24,7 +24,7 @@ python3 -m unittest -v test_provider.py
 
 روی VM127، Python سیستم httpx ندارد. آزمون عملیِ موفق با launcher موجود و بدون نصب وابستگی تازه انجام شد: `hermes --run-module unittest discover -s <private-reviewed-test-directory> -p test_provider.py -v`. این مسیر bootstrap و dependencyهای خود Hermes را نگه می‌دارد.
 
-[رسید نصب و مانع باقی‌ماندهٔ مسیر مرورگر](../../../docs/project/ARAZ-WEB-DASHBOARD-DEPLOY-2026-12-02.md): نصب و حفاظت ورود تأیید شدند؛ ورود مالک هنوز پذیرفته نشده است. رکورد DNS فعلاً DNS-only است، چون proxy کلادفلر بدون استثنای دقیق Worker پاسخ ۴۰۴ می‌دهد.
+[رسید نصب اولیه](../../../docs/project/ARAZ-WEB-DASHBOARD-DEPLOY-2026-12-02.md) و [رسید مسیر HTTPS و ورودی پنل مدیریت](../../../docs/project/ARAZ-ADMIN-ENTRY-DEPLOY-2026-12-02.md) مراحل جدا هستند. رکورد DNS اکنون proxied است و استثنای دقیق `araz.servernet.cloud/* → None` در Worker، داشبورد را به NPM می‌رساند. [اصلاح سازگاری NumericDate ورود](../../../docs/project/ARAZ-OAUTH-NUMERIC-DATES-2026-12-02.md) و نتیجهٔ پذیرش آن جدا ثبت می‌شوند.
 
 بسته فقط از SHA ثابت develop پس از PR/بازبینی ساخته می‌شود. `manifest.json` شامل SHA کد و hash همهٔ فایل‌های بسته، SHA موتور و پیش‌تصویر config است؛ `oauth-public.json` فقط شناسه‌های عمومی کلاینت و مالک دارد و جزو Git نیست. محل نصب خصوصی `/var/lib/servernet-araz-dashboard/releases/<SHA>` است.
 

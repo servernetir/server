@@ -57,6 +57,40 @@ class ProviderTests(unittest.TestCase):
         self.assertIsNone(self.provider.verify_session(access_token=token()))
         self.assertEqual(len(self.calls), 1)
 
+    def test_fractional_passport_dates_exchange_and_refresh(self):
+        # Actual Lcobucci default formatter emits both exp and nbf as floats.
+        self.grant["access_token"] = token(exp=2000.123456, nbf=999.123456)
+        session = self.provider.complete_login(
+            code="code", state="state", code_verifier="verifier", redirect_uri=CALLBACK)
+        self.assertEqual(session.expires_at, 2000)
+        self.assertIs(type(session.expires_at), int)
+        self.assertEqual(session.refresh_token, "rt")
+        self.assertEqual(len(self.calls), 2)  # exchange plus authoritative ping
+        self.assertEqual(self.provider.refresh_session(refresh_token="rt"), session)
+
+    def test_fractional_dates_still_require_authoritative_owner_validation(self):
+        self.status = 403
+        self.assertIsNone(self.provider.verify_session(
+            access_token=token(exp=2000.5, nbf=999.5)))
+        self.assertEqual(len(self.calls), 1)
+
+    def test_numeric_date_boundaries_and_malformed_types_fail_closed(self):
+        for field in ("exp", "nbf"):
+            for value in (True, False, None, "2000.1", [], {}, float("nan"),
+                          float("inf"), float("-inf")):
+                with self.subTest(field=field, value=value):
+                    self.assertIsNone(self.provider.verify_session(
+                        access_token=token(**{field: value})))
+        for changes in (dict(exp=1000.0), dict(exp=999.999999), dict(nbf=1000.000001)):
+            self.assertIsNone(self.provider.verify_session(access_token=token(**changes)))
+        self.assertEqual(self.calls, [])
+        self.assertIsNotNone(self.provider.verify_session(
+            access_token=token(exp=1001.1, nbf=1000.0)))
+        self.now = 1001.1
+        self.assertIsNone(self.provider.verify_session(
+            access_token=token(exp=1001.1, nbf=1000.0)))
+        self.assertEqual(len(self.calls), 1)  # expired cache entry cannot grant access
+
     def test_wrong_owner_client_resource_scopes_or_expiry_rejected_locally(self):
         for changes in [dict(sub="8"), dict(aud=[RESOURCE, "other"]), dict(aud=["araz-client"]),
                         dict(scopes=[SCOPE, "infrastructure:execute"]), dict(iss="https://evil.invalid"),
