@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Http\Controllers\SolutionController;
+use App\Providers\AppServiceProvider;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,7 +57,7 @@ class SolutionLocaleRenderTest extends TestCase
     public function test_reviewed_solution_content_and_hub_cards_use_native_values_in_the_shared_views(): void
     {
         $this->withoutExceptionHandling();
-        foreach (['ai-agents', 'infrastructure', 'managed'] as $slug) {
+        foreach (['ai-agents', 'infrastructure', 'managed', 'seo-services'] as $slug) {
             $solution = config('solutions.'.$slug);
             foreach (self::LOCALES as $locale => $dir) {
             self::assertArrayHasKey($locale, $solution, $locale.'/direct locale');
@@ -74,7 +75,7 @@ class SolutionLocaleRenderTest extends TestCase
             self::assertCount(2, $buttons);
             self::assertSame($s['cta1']['label'], $dom->evaluate('normalize-space(.)', $buttons->item(0)), $locale.'/primary call to action');
             self::assertSame($s['cta2']['label'], $dom->evaluate('normalize-space(.)', $buttons->item(1)), $locale.'/secondary call to action');
-            self::assertSame($s['cta2']['href'], $buttons->item(1)->getAttribute('href'), $locale.'/unchanged CTA target');
+            self::assertSame($this->resolvedHref($s['cta2']['href'], $locale), $buttons->item(1)->getAttribute('href'), $locale.'/unchanged CTA target');
 
             $stats = $dom->query('//*[contains(concat(" ",normalize-space(@class)," ")," sol-stat ")]');
             self::assertCount(count($s['stats']), $stats, $locale.'/statistics');
@@ -145,5 +146,21 @@ class SolutionLocaleRenderTest extends TestCase
         self::assertSame($dir, $dom->evaluate('string(/html/@dir)'), $locale.'/dir');
 
         return $dom;
+    }
+
+    private function resolvedHref(string $href, string $locale): string
+    {
+        if (str_starts_with($href, '#') || str_starts_with($href, 'http')) {
+            return $href;
+        }
+
+        $prefix = AppServiceProvider::LOCALES[$locale] ?? '';
+        if (str_contains($href, ':')) {
+            [$name, $parameter] = explode(':', $href, 2);
+
+            return route($prefix.$name, $parameter);
+        }
+
+        return route($prefix.$href);
     }
 }
