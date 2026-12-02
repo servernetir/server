@@ -1,0 +1,57 @@
+{
+  "engine_sha": "bc6ade94abdcb18b00274a74457e162207acd7ca",
+  "files": {
+    "bin/hf": "67668609f0b60f9dc55d55cbaee10800081c53ddcd2bc377a102cbdb76dce9a9",
+    "bin/hf-mem": "c7fcbda3b80040652c0092041b6778f5e1ea61c72f6227bd737faeb22e8b7760",
+    "bin/playwright-cli": "d565b984e49ae838fb467df2a7228817d5cf39661bc4b64ef4d65c04661617de",
+    "skills/cross-browser-typography-qa/LICENSE": "2a627110ef2c36d4a3082cdc8ea02bbe9bf5b4d17079504aa8b023e86a676502",
+    "skills/cross-browser-typography-qa/SKILL.md": "3c588b03fc637690c76ca877a84b02fbd0cf28cf81e08536514b8f8e42aad9a3",
+    "skills/cross-browser-typography-qa/references/desktop-hero-scale-calibration.md": "d8a79b57ed4c011ae41b9ef6239f6ead48e5c4ac584dbc6552ea710a5deb8133",
+    "skills/cross-browser-typography-qa/references/gradient-text-descenders.md": "17c53fc12aeb77ac39e59b6fbb96142c90092d96ccb572e756a49a015f7dc3fb",
+    "skills/cross-browser-typography-qa/references/responsive-heading-wrap-and-ui-state.md": "5195c76acf94793f73115d59494e4a7f5160945fcaa2337281357441b4e7693d",
+    "skills/cross-browser-typography-qa/references/responsive-product-card-grid-parity.md": "c8497cc22961acfed4773d7fbfcbd3c6c0595dbbb857ffa74e950bc80ecdae70",
+    "skills/cross-browser-typography-qa/scripts/site_qa.cjs": "f52acac9d8dd36b205abe71e33d97f788ab34a81744037003076b625c4e7200e",
+    "skills/hermes-self-evaluation/LICENSE": "2a627110ef2c36d4a3082cdc8ea02bbe9bf5b4d17079504aa8b023e86a676502",
+    "skills/hermes-self-evaluation/SKILL.md": "5a209b0c97692024829c2f7b0f660ac471a6f737693f75a27bd8e30256bc1f96",
+    "skills/hermes-self-evaluation/scripts/self_check.py": "1e8049c742e7e8c14dad7f38e166d562191282fcfafa13d08d014f50688d021c",
+    "skills/hf-cli/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "skills/hf-cli/SKILL.md": "8b23862bd61cd9d6b62535a5932e7ff1c151092a22433c2f044679e762780d60",
+    "skills/hf-mem/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "skills/hf-mem/SKILL.md": "d3dc7bb2cb14ce9b4571dc6cefe367cbb3c24f7777affd3df6794075565926e4",
+    "skills/huggingface-best/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "skills/huggingface-best/SKILL.md": "73ef92c4a5a07230c3bc9308c3595ef2c83c9f32e99d7e38ed90cb797865cfc5",
+    "skills/playwright-cli/LICENSE": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda",
+    "skills/playwright-cli/SKILL.md": "e23e8e8636b99871ffe6f9431f29f3f62a75a66ee664d0bfa108be66205b9c44",
+    "skills/skill-auditor/LICENSE": "2a627110ef2c36d4a3082cdc8ea02bbe9bf5b4d17079504aa8b023e86a676502",
+    "skills/skill-auditor/SKILL.md": "9ebf24450af56033286cf84ad23991e916d0a6133709c8e72bebdb1ae94549bd",
+    "skills/skill-auditor/scripts/audit_skills.py": "616b537f2af464514c878a3b030330764af7458f1086f812176943a77b72b165",
+    "skills/watchers/LICENSE": "821556e6336796450ab852d375117b48a4887e71d255794fd6318d99982a5ab6",
+    "skills/watchers/SKILL.md": "770c255ecd74f9aadf3814b12cf27d6455022fa82d9e35d45428b2737cb2a5fb",
+    "skills/watchers/scripts/_watermark.py": "1f03eef1fe065837fb74760c74c0788c02c1d7d2979a12fa85415dd769fe7a85",
+    "skills/watchers/scripts/watch_github.py": "ffb2d6c1a09cdaffc245d2fba215f771e7e08d08c743513f32d1e356c4b2a627",
+    "skills/watchers/scripts/watch_http_json.py": "35c0f1f2d6370a8959d68ea4843fc9165e77f2afb8fb878e5d852972c0ccb88f",
+    "skills/watchers/scripts/watch_rss.py": "eda7611b634384ecb072025c7be6e285fbccc12a0a7a4970cc2b3123d6247877"
+  },
+  "package_id": "3b7fb3217712896203c240bd9a0d819ff0c74fc10a8dac50bdd86ff142679f29",
+  "runtime_files": {
+    "fixtures/multilingual.html": "10f68c423d99bf33981928844f0684fdffe8bf5199c8b390e35880212bb85d71",
+    "install.py": "b82ccd2ece4c22888218de007b541e6238cace94f30bbc9949e160abea8e9edd",
+    "tests/native_acceptance.py": "a8fa9a4d9dbf69e8139dd07fd576b8f2983abb64a1dc25b68fbe671cc140e9af",
+    "tests/test_skills_pack.py": "44d9f2af6841fdadd0bbf129c22cda490ede74bf702ae100f8cb0a7479398279"
+  },
+  "schema": 1,
+  "skills": [
+    "cross-browser-typography-qa",
+    "hermes-self-evaluation",
+    "hf-cli",
+    "hf-mem",
+    "huggingface-best",
+    "playwright-cli",
+    "skill-auditor",
+    "watchers"
+  ],
+  "tool_locks": {
+    "npm_lock_sha256": "572cc66aa04a52c618bf41bebcd97fabe6845ffc508e0607a2e9f7a76e4576d5",
+    "requirements_sha256": "aaa99d9601697731306d89dc3bfa7aec13afd9a2594731c87ce29a30871bc206"
+  }
+}

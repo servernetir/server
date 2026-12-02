@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/python/bin/hf "$@"
