@@ -60,7 +60,7 @@ from localization_public_followup_scope import (
     expected_profile as public_followup_profile, expected_rows as public_followup_rows,
 )
 from localization_shared_home_scope import (
-    RELEASES as SHARED_HOME_RELEASES, PROFILE_NAMES as SHARED_HOME_PROFILE_NAMES,
+    ENROLLED_RELEASES as SHARED_HOME_RELEASES, PROFILE_NAMES as SHARED_HOME_PROFILE_NAMES,
     OVERLAY_COUNTS as SHARED_HOME_OVERLAY_COUNTS,
     expected_profile as shared_home_profile, expected_rows as shared_home_rows,
 )

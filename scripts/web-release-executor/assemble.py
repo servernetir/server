@@ -27,7 +27,7 @@ from bundle import validate_dictionary_profile
 from bundle import ARAZ_ADMIN_RELEASE, validate_araz_admin_profile
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE
 from bundle import validate_public_followup_profile
-from localization_shared_home_scope import RELEASES as SHARED_HOME_RELEASES
+from localization_shared_home_scope import ENROLLED_RELEASES as SHARED_HOME_RELEASES
 from bundle import validate_shared_home_profile
 
 
