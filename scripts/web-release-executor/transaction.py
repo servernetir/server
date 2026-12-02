@@ -34,6 +34,7 @@ from localization_shared_home_scope import (
 )
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
 from dedicated_gpu_compact_scope import GPU_COMPACT_RELEASE, expected_rows as gpu_compact_rows
+from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
 
 
@@ -223,6 +224,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gpu_preview_followup_transaction_scope')
     if release == GPU_COMPACT_RELEASE and rows != gpu_compact_rows():
         raise ReleaseError('invalid_gpu_compact_transaction_scope')
+    if release == CLOUD_QUEUE_RELEASE and rows != cloud_queue_rows():
+        raise ReleaseError('invalid_cloud_queue_transaction_scope')
     if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():
         raise ReleaseError('invalid_crypto_hosting_core_transaction_scope')
     jalali_exact = release == JALALI_CONVERTER_RELEASE
