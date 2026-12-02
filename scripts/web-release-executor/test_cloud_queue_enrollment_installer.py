@@ -11,6 +11,8 @@ from bundle import MAX_BLOB
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE
 
 OPERATOR_BASE = '311d9575b9d3c2b41bd882ca3e25e89d22941604'
+OPERATOR_AFTER = 'fd74863e4bbd980ee8dfda1ecbfd87dc0b08bec2'
+SHARED_EXECUTOR_FILES = {'bundle.py', 'transaction.py', 'release_operator.py'}
 
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +34,13 @@ class CloudQueueEnrollmentInstallerTest(unittest.TestCase):
             data = integration_blob(REPO, OPERATOR_BASE, 'scripts/web-release-executor/' + name, MAX_BLOB)
             self.assertEqual(hashlib.sha256(data).hexdigest(), pin, name)
         for name, pin in self.after.items():
-            self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), pin, name)
+            # The cloud-queue enrollment remains immutable, while later exact
+            # enrollments may add profiles to the three shared executor files.
+            historical = integration_blob(REPO, OPERATOR_AFTER,
+                                          'scripts/web-release-executor/' + name, MAX_BLOB)
+            self.assertEqual(hashlib.sha256(historical).hexdigest(), pin, name)
+            if name not in SHARED_EXECUTOR_FILES:
+                self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), pin, name)
         self.assertEqual(self.before['delegated_authorization.py'], self.after['delegated_authorization.py'])
         self.assertEqual(sum(name.endswith('-profile.json') for name in self.before), 41)
 
