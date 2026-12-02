@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Service;
 use App\Services\Provisioning\ProvisioningService;
+use App\Support\ErrorTracker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 
@@ -67,6 +68,10 @@ class RunProvisioning extends Command
                     $q->orWhereNotNull('cloud_plan_id');
                 }
             })
+            // A pending order that cannot be delivered yet must not occupy
+            // the front of every bounded batch. Claims/retries already advance
+            // updated_at; use that rotation, with a deterministic tie-breaker.
+            ->orderBy('updated_at')
             ->orderBy('id')
             ->limit((int) $this->option('limit'))
             ->get();
@@ -77,8 +82,38 @@ class RunProvisioning extends Command
 
         $ok = 0;
         foreach ($due as $service) {
-            if ($prov->provision($service)) {
-                $ok++;
+            $wasPending = $service->provision_status === 'pending';
+            $selectedAt = $service->getRawOriginal('updated_at');
+
+            try {
+                if ($prov->provision($service)) {
+                    $ok++;
+                }
+            } catch (\Throwable) {
+                // A failure outside the provisioner's inner catches (e.g. a
+                // failed claim) must not terminate the rest of the batch.
+                // Never log raw exceptions that may contain provider/customer
+                // secrets; the service ID is enough to correlate this incident.
+                ErrorTracker::noteOnce('provision',
+                    'Unexpected provisioning queue error for service #'.$service->id,
+                    900, ['service' => $service->id, 'phase' => 'queue_dispatch'], false);
+
+                if ($wasPending) {
+                    try {
+                        // Only rotate an unchanged, still-pending selection.
+                        // In particular, never release a running claim, change
+                        // its timestamp, or retry a possibly accepted purchase.
+                        Service::whereKey($service->id)
+                            ->whereNotIn('status', Service::DEAD_STATUSES)
+                            ->where('provision_status', 'pending')
+                            ->where('updated_at', $selectedAt)
+                            ->update(['updated_at' => now()]);
+                    } catch (\Throwable) {
+                        ErrorTracker::noteOnce('provision',
+                            'Could not defer pending provisioning queue row #'.$service->id,
+                            900, ['service' => $service->id, 'phase' => 'queue_defer'], false);
+                    }
+                }
             }
         }
 

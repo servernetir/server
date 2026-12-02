@@ -167,8 +167,10 @@ class CloudCatalogSync
         }
 
         $locations = $this->syncLocations((array) $cat['locations']);
-        $unverifiedLocations = $provider === 'lightnode' ? ($cat['unverified_locations'] ?? []) : [];
-        $images    = $this->syncImages($provider, (array) $cat['images'], $unverifiedLocations);
+        $unverifiedLocations = in_array($provider, ['lightnode', 'arvan'], true) ? ($cat['unverified_locations'] ?? []) : [];
+        // Arvan's marker concerns size evidence only. Its image reader must
+        // still complete normally before this catalog can be applied.
+        $images    = $this->syncImages($provider, (array) $cat['images'], $provider === 'lightnode' ? $unverifiedLocations : []);
         $plans     = $this->syncPlans($provider, (array) $cat['plans'], $unverifiedLocations);
 
         return [
@@ -316,6 +318,26 @@ class CloudCatalogSync
         $seen = [];
         $n = 0;
 
+        // A failed Arvan size read says nothing about availability in that
+        // exact provider region. Quarantine before applying peer rows. City
+        // codes can be shared by several regions, so do not let a healthy
+        // peer overwrite an unresolved region's existing product identity.
+        $unknownArvanKeys = [];
+        if ($provider === 'arvan' && $unverifiedLocations !== []) {
+            $unknownArvanPlans = CloudPlan::where('provider', $provider)
+                ->whereIn('provider_location', $unverifiedLocations)
+                ->when($onlyRefs !== null, fn ($q) => $q->whereIn('provider_ref', $onlyRefs))
+                ->get(['id', 'provider_ref', 'location_code', 'is_active']);
+            foreach ($unknownArvanPlans as $plan) {
+                $unknownArvanKeys[$plan->provider_ref.'@'.$plan->location_code] = true;
+            }
+            $ids = $unknownArvanPlans->filter(fn (CloudPlan $plan) => $plan->is_active)
+                ->map(fn (CloudPlan $plan) => (int) $plan->id)->values()->all();
+            if ($ids !== []) {
+                app(CloudPricingSnapshot::class)->excludePlans($ids);
+            }
+        }
+
         foreach ($rows as $r) {
             if (! is_array($r)) { continue; }
             if ((! is_string($r['provider_ref'] ?? null) && ! is_int($r['provider_ref'] ?? null))
@@ -323,6 +345,7 @@ class CloudCatalogSync
             $ref = (string) ($r['provider_ref'] ?? '');
             $code = (string) ($r['location_code'] ?? '');
             if ($ref === '' || $code === '' || ($onlyRefs !== null && ! in_array($ref, $onlyRefs, true))) { continue; }
+            if (isset($unknownArvanKeys[$ref.'@'.$code])) { continue; }
             $seen[] = $ref.'@'.$code;
             try {
                 $cost = (int) ($r['cost_eur_cents'] ?? 0);
@@ -462,6 +485,19 @@ class CloudCatalogSync
             }
         }
 
+        // If a partial Arvan response yielded no usable independent rows,
+        // preserve the no-seen retirement guard. Quarantine prices instead
+        // of selling stale quotes or treating failed mapping as retirement.
+        if ($provider === 'arvan' && $unverifiedLocations !== [] && $seen === []) {
+            $ids = CloudPlan::where('provider', $provider)->where('is_active', true)
+                ->when($onlyRefs !== null, fn ($q) => $q->whereIn('provider_ref', $onlyRefs))
+                ->pluck('id')->map(fn ($id) => (int) $id)->all();
+            if ($ids !== []) {
+                app(CloudPricingSnapshot::class)->excludePlans($ids);
+            }
+            return $n;
+        }
+
         // پلنی که این بار نیامد = برداشته شده. غیرفعال می‌شود تا از فروشگاه
         // بیرون برود، ولی ردیفش می‌ماند چون سرویسِ فعالِ مشتری به آن اشاره دارد.
         if ($onlyRefs !== null || $seen !== [] || in_array($provider, ['lightnode', 'vpstc'], true)) {
@@ -469,10 +505,13 @@ class CloudCatalogSync
             CloudPlan::where('provider', $provider)
                 ->when($onlyRefs !== null, fn ($q) => $q->whereIn('provider_ref', $onlyRefs))
                 ->get(['id', 'provider', 'provider_ref', 'provider_location', 'location_code', 'is_active'])
-                ->each(function (CloudPlan $p) use ($seen, $provider, $unverifiedLocations, &$unverifiedIds) {
+                ->each(function (CloudPlan $p) use ($seen, $provider, $unverifiedLocations, $unknownArvanKeys, &$unverifiedIds) {
                     if (ManagedN8nIranCatalog::owns($p)) { return; }
                     if (! in_array($p->provider_ref.'@'.$p->location_code, $seen, true) && $p->is_active) {
-                        if ($unverifiedLocations !== [] && LightNodeClient::hasUnverifiedLocation($p, $unverifiedLocations)) {
+                        if (isset($unknownArvanKeys[$p->provider_ref.'@'.$p->location_code])) {
+                            return;
+                        }
+                        if ($provider === 'lightnode' && $unverifiedLocations !== [] && LightNodeClient::hasUnverifiedLocation($p, $unverifiedLocations)) {
                             $unverifiedIds[] = (int) $p->id;
                             return;
                         }
