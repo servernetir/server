@@ -54,7 +54,11 @@ return [
         'uptime' => ['icon' => 'gauge',
             'fa' => ['t' => 'توافق‌نامه سطح خدمات', 'd' => 'دامنه پوشش، استثناها و شرایط دریافت اعتبار جبرانی را در SLA و شرایط سرویس انتخابی بررسی کنید.'],
             'en' => ['t' => 'Service-Level Agreement', 'd' => 'Review coverage, exclusions and service-credit eligibility in the SLA and terms for your selected service.'],
-            'tr' => ['t' => 'Hizmet Seviyesi Anlaşması', 'd' => 'Seçtiğiniz hizmetin SLA ve koşullarındaki kapsamı, istisnaları ve hizmet kredisi şartlarını inceleyin.']],
+            'tr' => ['t' => 'Hizmet Seviyesi Anlaşması', 'd' => 'Seçtiğiniz hizmetin SLA ve koşullarındaki kapsamı, istisnaları ve hizmet kredisi şartlarını inceleyin.'],
+            'ru' => ['t' => 'Соглашение об уровне обслуживания', 'd' => 'Проверьте объём покрытия, исключения и условия получения компенсации в SLA и условиях выбранного сервиса.'],
+            'az' => ['t' => 'Xidmət səviyyəsi razılaşması', 'd' => 'Seçdiyiniz xidmətin SLA və şərtlərində əhatə dairəsini, istisnaları və xidmət krediti almaq şərtlərini nəzərdən keçirin.'],
+            'fr' => ['t' => 'Accord de niveau de service', 'd' => 'Consultez le SLA et les conditions du service choisi pour connaître la couverture, les exclusions et les conditions d’obtention d’un avoir.'],
+            'ar' => ['t' => 'اتفاقية مستوى الخدمة', 'd' => 'راجع نطاق التغطية والاستثناءات وشروط استحقاق رصيد التعويض في اتفاقية SLA وشروط الخدمة المختارة.']],
         'ddos' => ['icon' => 'shield',
             'fa' => ['t' => 'Anti-DDoS و فایروال WAF', 'd' => 'محافظت سخت‌افزاری در برابر حملات DDoS به‌همراه فایروال اپلیکیشن (WAF) و ایزولاسیون کامل منابع.'],
             'en' => ['t' => 'Anti-DDoS & WAF', 'd' => 'Hardware DDoS protection plus a web application firewall and full resource isolation.'],
@@ -163,7 +167,11 @@ return [
         'manage' => [
             'fa' => ['q' => 'مدیریت سرور با من است یا شما؟', 'a' => 'پیش‌فرض، سرور Self-Managed است و کنترل کامل با شماست. اگر بخواهید، سرویس «مدیریت سرور» ما را اضافه کنید تا نصب، امن‌سازی، مانیتورینگ و بکاپ کاملاً با تیم ما باشد.'],
             'en' => ['q' => 'Is the server managed by me or by you?', 'a' => 'By default servers are self-managed and you have full control. Optionally add our Managed Services and our team handles setup, hardening, monitoring and backups end-to-end.'],
-            'tr' => ['q' => 'Sunucuyu ben mi yönetiyorum, siz mi?', 'a' => 'Varsayılan olarak sunucular self-managed\'dır, tam kontrol sizdedir. İsterseniz Yönetilen Hizmetler\'i ekleyin; kurulum, sıkılaştırma, izleme ve yedekleme ekibimizde olsun.']],
+            'tr' => ['q' => 'Sunucuyu ben mi yönetiyorum, siz mi?', 'a' => 'Varsayılan olarak sunucular self-managed\'dır, tam kontrol sizdedir. İsterseniz Yönetilen Hizmetler\'i ekleyin; kurulum, sıkılaştırma, izleme ve yedekleme ekibimizde olsun.'],
+            'ru' => ['q' => 'Кто управляет сервером — я или вы?', 'a' => 'По умолчанию серверы предполагают самостоятельное администрирование (Self-Managed), и вы сохраняете полный контроль. При желании подключите управляемые услуги: наша команда полностью возьмёт на себя настройку, усиление защиты, мониторинг и резервное копирование.'],
+            'az' => ['q' => 'Serveri mən idarə edirəm, yoxsa siz?', 'a' => 'Standart olaraq serverlər özünüz tərəfindən idarə olunur (Self-Managed) və tam nəzarət sizdədir. İstəsəniz idarə olunan xidmətlərimizi əlavə edin: quraşdırma, təhlükəsizliyin gücləndirilməsi, monitorinq və ehtiyat nüsxələrin hazırlanması tamamilə komandamızın üzərinə düşəcək.'],
+            'fr' => ['q' => 'Est-ce moi ou vous qui gérez le serveur ?', 'a' => 'Par défaut, les serveurs sont autogérés (Self-Managed) et vous en gardez le contrôle total. Si vous le souhaitez, ajoutez nos services managés : notre équipe prendra en charge de bout en bout la configuration, le renforcement de la sécurité, la supervision et les sauvegardes.'],
+            'ar' => ['q' => 'هل أتولى إدارة الخادم أم تتولونها أنتم؟', 'a' => 'بشكل افتراضي، تكون الخوادم ذاتية الإدارة (Self-Managed) ويكون التحكم الكامل بيدك. يمكنك اختيار خدماتنا المُدارة، ليتولى فريقنا الإعداد وتعزيز الأمان والمراقبة والنسخ الاحتياطي بالكامل.']],
     ],
 
     /*
