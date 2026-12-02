@@ -6,6 +6,7 @@
 
 - داشبورد وب آمادهٔ خود Hermes در SHA بالادستی `d923a5eb487a17c0a68801bba9ef0f56c81040a8`، با همان کاربر `hermes` و `HERMES_HOME=/home/hermes/.hermes`.
 - سرویس مستقل `servernet-hermes-dashboard.service`، آدرس خصوصی `10.10.10.127:9119`، سقف حافظه ۷۶۸MB و یک CPU؛ راه‌اندازی مجدد gateway بله لازم نیست.
+- سرویس با `HERMES_SUPERVISED_CHILD=1` اجرا می‌شود؛ راه‌انداز بومی، تکمیل build معوق را هنگام شروع یک سرویس مدیریت‌شده اجرا نمی‌کند. `--skip-build` به‌تنهایی جلوی مرحلهٔ source completion پیش از ورود به CLI را نمی‌گیرد. marker نگهداری حفظ می‌شود و این گزینه dependency یا کنترل ورود را غیرفعال نمی‌کند. [رخداد و پذیرش اصلاح](../../../docs/project/ARAZ-GUEST-AGENT-RECOVERY-2026-12-02.md).
 - `https://araz.servernet.cloud` از NPM در CT105 (`10.10.10.7`) به آن متصل می‌شود. Host و HTTPS ارسالی ثابت‌اند؛ IP پراکسی به `dashboard.trusted_proxies` افزوده می‌شود. این موتور گزینهٔ env مربوط به uvicorn را مصرف نمی‌کند. callback وارد access log نمی‌شود.
 - افزونهٔ بومی ورود، OAuth کد مجوز + PKCE حساب فعلی مالک سرورنت را استفاده می‌کند. callback دقیق، resource دقیق، همان owner و client، و فقط scope خواندن لازم‌اند. هیچ رمز، client secret یا grant/token در Git یا خروجی نصب قرار نمی‌گیرد.
 - کلاینت عمومی به‌وسیلهٔ API مدیریتی داخلی Passport و CLI مجاز ثبت می‌شود. ثبت کلاینت به‌تنهایی دسترسی ایجاد نمی‌کند؛ صفحهٔ رضایت مالک همچنان لازم است. سیاست ثبت عمومی DCR، فقط callbackهای ChatGPT، تغییر نمی‌کند.
