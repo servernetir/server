@@ -43,9 +43,10 @@ class PublicVpsCatalog
                 || CloudLocation::isGpuCode($loc->code)) {
                 continue;
             }
-            // The deployed visibility policy also covers authenticated foreign visitors.
-            if (class_exists(\App\Services\Customer\IranSalesVisibility::class)
-                && ! \App\Services\Customer\IranSalesVisibility::allowsCountry($loc->country)) {
+            // Catalog visibility is based on locale; purchase eligibility is checked
+            // independently below. Do not depend on the legacy purchase-navigation
+            // helper during a staged deployment of the public VPS price shelf.
+            if ($loc->country === 'IR' && app()->getLocale() !== 'fa') {
                 continue;
             }
             $quote = $quoteService->quote($plan);
