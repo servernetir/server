@@ -5,13 +5,25 @@ import { flatten, parseDictionary, validateValue } from '../scripts/localization
 const config = parseDictionary(readFileSync(new URL('../config/solutions.php', import.meta.url), 'utf8'));
 const languages = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 const reviewed = ['ru', 'az', 'fr', 'ar'];
-const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design'];
+const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design', 'remote'];
 const sorted = keys => [...keys].sort();
-const fixed = (key, value) => typeof value !== 'string' || key.endsWith('.href') || key.endsWith('.icon') || value === '24/7';
-const technical = ['ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'Google', 'CRM', 'API', 'SLA'];
+const fixedValues = new Set([
+    'E2E', 'Windows', 'Android', 'Mac', 'iPhone', 'Windows, Android, Mac, iPhone',
+    'ServerNet Remote',
+    'arm64 · APK', 'Apple Silicon · DMG', 'IPA · Sideload',
+]);
+const fixed = (key, value) => typeof value !== 'string'
+    || key.endsWith('.href') || key.endsWith('_href') || key.endsWith('.icon') || key.endsWith('.platform')
+    || value === '24/7' || /^\d+(?:ms)?$/.test(value) || fixedValues.has(value);
+const technical = [
+    'ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'Google', 'CRM', 'API', 'SLA',
+    'TeamViewer', 'AnyDesk', 'Windows', 'Android', 'Mac', 'iPhone', 'APK', 'DMG',
+    'IPA', 'VPN', 'IP',
+];
 const nativeSameAsEnglish = new Set([
     'infrastructure.cta2.label/fr', 'infrastructure.features_badge/fr',
     'managed.cta2.label/fr', 'managed.features_badge/fr',
+    'remote.downloads.0.meta/fr',
 ]);
 
 function shape(a, b, label) {

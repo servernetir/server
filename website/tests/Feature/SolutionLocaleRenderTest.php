@@ -57,7 +57,7 @@ class SolutionLocaleRenderTest extends TestCase
     public function test_reviewed_solution_content_and_hub_cards_use_native_values_in_the_shared_views(): void
     {
         $this->withoutExceptionHandling();
-        foreach (['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design'] as $slug) {
+        foreach (['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design', 'remote'] as $slug) {
             $solution = config('solutions.'.$slug);
             foreach (self::LOCALES as $locale => $dir) {
             self::assertArrayHasKey($locale, $solution, $locale.'/direct locale');
