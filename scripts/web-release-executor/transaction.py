@@ -27,6 +27,7 @@ from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_follo
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from seo_kb_scope import SEO_KB_RELEASE, expected_rows as seo_kb_rows
 from seo_commercial_scope import SEO_COMMERCIAL_RELEASE, expected_rows as seo_commercial_rows
+from iran_catalog_compat_scope import IRAN_CATALOG_RELEASE, expected_rows as iran_catalog_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
 from localization_shared_home_scope import (
@@ -215,6 +216,8 @@ def validate_transaction_scope(rows, *, release=None):
     commercial_exact = release == SEO_COMMERCIAL_RELEASE
     if commercial_exact and rows != seo_commercial_rows():
         raise ReleaseError('invalid_seo_commercial_transaction_scope')
+    if release == IRAN_CATALOG_RELEASE and rows != iran_catalog_rows():
+        raise ReleaseError('invalid_iran_catalog_transaction_scope')
     seo_exact = release == SEO_DISCOVERY_RELEASE
     if seo_exact and rows != seo_discovery_rows():
         raise ReleaseError('invalid_seo_discovery_transaction_scope')

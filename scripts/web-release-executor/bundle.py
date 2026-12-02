@@ -57,6 +57,10 @@ from seo_commercial_scope import (
     SEO_COMMERCIAL_RELEASE, OVERLAY_COUNTS as SEO_COMMERCIAL_OVERLAY_COUNTS,
     expected_profile as seo_commercial_profile, expected_rows as seo_commercial_rows,
 )
+from iran_catalog_compat_scope import (
+    IRAN_CATALOG_RELEASE, expected_profile as iran_catalog_profile,
+    expected_rows as iran_catalog_rows,
+)
 from seo_kb_scope import (SEO_KB_RELEASE, SITE_SOURCE as SEO_KB_SITE_SOURCE,
                           expected_profile as seo_kb_profile, expected_rows as seo_kb_rows)
 from localization_dictionary_completion_scope import (
@@ -91,6 +95,7 @@ PROFILE_NAMES = {
     SEO_MAIL_RELEASE: 'seo-mail-canonical-profile.json',
     SEO_KB_RELEASE: 'seo-kb-content-discovery-profile.json',
     SEO_COMMERCIAL_RELEASE: 'seo-commercial-discovery-profile.json',
+    IRAN_CATALOG_RELEASE: 'iran-vps-catalog-compat-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
     INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
@@ -215,7 +220,7 @@ REGULAR_SOURCE_RELEASES = frozenset((ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *L
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
                                      CLOUD_QUEUE_RELEASE,
-                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, *DICTIONARY_RELEASES,
+                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
@@ -269,6 +274,8 @@ def profile(release=RELEASE):
         validate_seo_kb_profile(enrolled)
     if release == SEO_COMMERCIAL_RELEASE:
         validate_seo_commercial_profile(enrolled)
+    if release == IRAN_CATALOG_RELEASE:
+        validate_iran_catalog_profile(enrolled)
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
     elif release in LOCALIZATION_PATHS:
@@ -431,6 +438,11 @@ def validate_seo_commercial_profile(enrolled):
             'unexpected_seo_commercial_profile')
 
 
+def validate_iran_catalog_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == iran_catalog_profile(),
+            'unexpected_iran_catalog_profile')
+
+
 def validate_dictionary_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled.get('release') in DICTIONARY_RELEASES
             and enrolled == dictionary_profile(enrolled['release']),
@@ -503,6 +515,10 @@ def validate_scope(rows, enrolled):
     if release == SEO_COMMERCIAL_RELEASE:
         validate_seo_commercial_profile(enrolled)
         require(rows == seo_commercial_rows(), 'unexpected_seo_commercial_scope')
+        return
+    if release == IRAN_CATALOG_RELEASE:
+        validate_iran_catalog_profile(enrolled)
+        require(rows == iran_catalog_rows(), 'unexpected_iran_catalog_scope')
         return
     if release == SEO_DISCOVERY_RELEASE:
         validate_seo_discovery_profile(enrolled)
@@ -598,6 +614,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_seo_kb_profile(enrolled)
     if enrolled['release'] == SEO_COMMERCIAL_RELEASE:
         validate_seo_commercial_profile(enrolled)
+    if enrolled['release'] == IRAN_CATALOG_RELEASE:
+        validate_iran_catalog_profile(enrolled)
+        require(overlays_raw == canonical({}), 'iran_catalog_overlays_not_allowed')
     if enrolled['release'] == SEO_DISCOVERY_RELEASE:
         validate_seo_discovery_profile(enrolled)
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
