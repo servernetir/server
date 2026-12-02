@@ -5,12 +5,13 @@ import { flatten, parseDictionary, validateValue } from '../scripts/localization
 const config = parseDictionary(readFileSync(new URL('../config/solutions.php', import.meta.url), 'utf8'));
 const languages = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 const reviewed = ['ru', 'az', 'fr', 'ar'];
-const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design', 'remote'];
+const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design', 'remote', 'bpmn-designer'];
 const sorted = keys => [...keys].sort();
 const fixedValues = new Set([
     'E2E', 'Windows', 'Android', 'Mac', 'iPhone', 'Windows, Android, Mac, iPhone',
     'ServerNet Remote',
     'arm64 · APK', 'Apple Silicon · DMG', 'IPA · Sideload',
+    'BPMN 2.0', 'XML + SVG', '—',
 ]);
 const fixed = (key, value) => typeof value !== 'string'
     || key.endsWith('.href') || key.endsWith('_href') || key.endsWith('.icon') || key.endsWith('.platform')
@@ -18,7 +19,8 @@ const fixed = (key, value) => typeof value !== 'string'
 const technical = [
     'ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'Google', 'CRM', 'API', 'SLA',
     'TeamViewer', 'AnyDesk', 'Windows', 'Android', 'Mac', 'iPhone', 'APK', 'DMG',
-    'IPA', 'VPN', 'IP',
+    'IPA', 'VPN', 'IP', 'BPMN', 'BPMS', 'ERP', 'XML', 'SVG', 'Camunda',
+    'Flowable', 'RTL', 'SMS', 'bpmn.io',
 ];
 const nativeSameAsEnglish = new Set([
     'infrastructure.cta2.label/fr', 'infrastructure.features_badge/fr',
