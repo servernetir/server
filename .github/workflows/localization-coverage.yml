@@ -69,6 +69,7 @@ jobs:
           growth_diff=$(git -C .. diff --name-only "$GROWTH_BASE" HEAD -- \
             .github/workflows/localization-coverage.yml website/tests/Feature/GrowthArticleLocaleRenderTest.php \
             website/tests/Feature/CloudIaasLocalizationTest.php \
+            website/tests/Feature/CloudBmaasLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/hosting.php \
             website/resources/content/growth website/resources/content/growth-locales \
@@ -154,8 +155,10 @@ jobs:
           set -euo pipefail
           php -l tests/Feature/GrowthArticleLocaleRenderTest.php
           php -l tests/Feature/CloudIaasLocalizationTest.php
+          php -l tests/Feature/CloudBmaasLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
             tests/Feature/GrowthArticleLocaleRenderTest.php tests/Feature/CloudIaasLocalizationTest.php \
+            tests/Feature/CloudBmaasLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
