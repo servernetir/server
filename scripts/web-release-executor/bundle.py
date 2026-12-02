@@ -50,6 +50,8 @@ from jalali_converter_scope import (
 
 from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
                             expected_rows as seo_mail_rows)
+from seo_kb_scope import (SEO_KB_RELEASE, SITE_SOURCE as SEO_KB_SITE_SOURCE,
+                          expected_profile as seo_kb_profile, expected_rows as seo_kb_rows)
 from localization_dictionary_completion_scope import (
     RELEASES as DICTIONARY_RELEASES, PROFILE_NAMES as DICTIONARY_PROFILE_NAMES,
     OVERLAY_COUNTS as DICTIONARY_OVERLAY_COUNTS,
@@ -80,6 +82,7 @@ PROFILE_NAMES = {
     PUBLIC_FOLLOWUP_RELEASE: 'localization-customer-public-followup-profile.json',
     **DICTIONARY_PROFILE_NAMES,
     SEO_MAIL_RELEASE: 'seo-mail-canonical-profile.json',
+    SEO_KB_RELEASE: 'seo-kb-content-discovery-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
     INTEGRATION_RELEASE: 'international-market-shared-site-profile.json',
@@ -202,7 +205,7 @@ REGULAR_SOURCE_RELEASES = frozenset((ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *L
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
-                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES,
+                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
@@ -252,6 +255,8 @@ def profile(release=RELEASE):
         validate_dictionary_profile(enrolled)
     if release == SEO_MAIL_RELEASE:
         validate_seo_mail_profile(enrolled)
+    if release == SEO_KB_RELEASE:
+        validate_seo_kb_profile(enrolled)
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
     elif release in LOCALIZATION_PATHS:
@@ -403,6 +408,10 @@ def validate_seo_mail_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == seo_mail_profile(), 'unexpected_seo_mail_profile')
 
 
+def validate_seo_kb_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == seo_kb_profile(), 'unexpected_seo_kb_profile')
+
+
 def validate_dictionary_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled.get('release') in DICTIONARY_RELEASES
             and enrolled == dictionary_profile(enrolled['release']),
@@ -462,6 +471,10 @@ def validate_scope(rows, enrolled):
     if release == SEO_MAIL_RELEASE:
         validate_seo_mail_profile(enrolled)
         require(rows == seo_mail_rows(), 'unexpected_seo_mail_scope')
+        return
+    if release == SEO_KB_RELEASE:
+        validate_seo_kb_profile(enrolled)
+        require(rows == seo_kb_rows(), 'unexpected_seo_kb_scope')
         return
     if release == SEO_DISCOVERY_RELEASE:
         validate_seo_discovery_profile(enrolled)
@@ -549,6 +562,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == SEO_MAIL_RELEASE:
         validate_seo_mail_profile(enrolled)
         require(overlays_raw == canonical({}), 'seo_mail_overlays_not_allowed')
+    if enrolled['release'] == SEO_KB_RELEASE:
+        validate_seo_kb_profile(enrolled)
     if enrolled['release'] == SEO_DISCOVERY_RELEASE:
         validate_seo_discovery_profile(enrolled)
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
@@ -604,6 +619,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == SEO_DISCOVERY_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_seo_discovery_overlays')
+    if enrolled['release'] == SEO_KB_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
+                and set(overlays) == {SEO_KB_SITE_SOURCE}, 'invalid_seo_kb_overlays')
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_gpu_public_prices_overlays')
@@ -697,6 +715,16 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                         and entry['edits'] == [fixed] and type(entry['edits'][0]['count']) is int
                         and entry['source_sha256'] == pinned['sha256'],
                         'unexpected_brain_audit_overlay')
+            if enrolled['release'] == SEO_KB_RELEASE:
+                require(row['source'] == SEO_KB_SITE_SOURCE and isinstance(entry, dict)
+                        and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list) and len(entry['edits']) == 1,
+                        'invalid_seo_kb_overlay')
+                edit = entry['edits'][0]
+                require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                        and isinstance(edit['old'], str) and edit['old']
+                        and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                        and type(edit['count']) is int and edit['count'] == 1, 'invalid_seo_kb_edit')
             if enrolled['release'] == SEO_DISCOVERY_RELEASE:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list)

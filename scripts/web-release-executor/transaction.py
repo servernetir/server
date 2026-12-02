@@ -25,6 +25,7 @@ from dedicated_gpu_public_prices_scope import GPU_PUBLIC_PRICES_RELEASE, expecte
 from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_storage_faq_rows
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
+from seo_kb_scope import SEO_KB_RELEASE, expected_rows as seo_kb_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
 from localization_shared_home_scope import (
@@ -207,6 +208,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_shared_home_transaction_scope')
     if release == SEO_MAIL_RELEASE and rows != seo_mail_rows():
         raise ReleaseError('invalid_seo_mail_transaction_scope')
+    if release == SEO_KB_RELEASE and rows != seo_kb_rows():
+        raise ReleaseError('invalid_seo_kb_transaction_scope')
     seo_exact = release == SEO_DISCOVERY_RELEASE
     if seo_exact and rows != seo_discovery_rows():
         raise ReleaseError('invalid_seo_discovery_transaction_scope')

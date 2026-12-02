@@ -22,6 +22,8 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
 
 from seo_mail_scope import SEO_MAIL_RELEASE
 from bundle import validate_seo_mail_profile
+from seo_kb_scope import SEO_KB_RELEASE
+from bundle import validate_seo_kb_profile
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES
 from bundle import validate_dictionary_profile
 from bundle import ARAZ_ADMIN_RELEASE, validate_araz_admin_profile
@@ -72,6 +74,8 @@ def assemble(repo, output, enrolled):
         validate_dictionary_profile(enrolled)
     if release == SEO_MAIL_RELEASE:
         validate_seo_mail_profile(enrolled)
+    if release == SEO_KB_RELEASE:
+        validate_seo_kb_profile(enrolled)
     if release == INTEGRATION_RELEASE:
         validate_integration_profile(enrolled)
     elif release in LOCALIZATION_PATHS:

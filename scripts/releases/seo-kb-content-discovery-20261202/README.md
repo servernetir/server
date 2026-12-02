@@ -1,0 +1,11 @@
+# KB translation discovery — source-only publication candidate, 2 December 2026
+
+PR #347 merged at `f95eab358721f55b5d563c7ab583017a85998d1e` and passed the Commercial SEO growth workflow. On 2 December the independent read-only comparison found its documentation behavior still absent on the four destinations listed in this manifest. GPU article CTAs and the layout's existing x-default fallback are already present and are intentionally excluded.
+
+Source pinned: `96e19062332e77b3e3e7af7a46f435ee22dd60e0`. This packet contains exactly four private app-source destinations with observed preimages. The optimized metadata-only DocsRepository is preserved: its prior bytes were reconstructed from the pinned source by reversing only the translation behavior, matching the observed live SHA-256. The SiteController has a separately maintained live sitemap including market-gate behavior, so the sole unique KB-tree hunk is the only permitted overlay; its proposed digest was measured in memory against that observed preimage. Never replace the complete live SiteController with the Git source.
+
+The core documentation route contract is still fa/en/tr: separate published market home and introduction routes are not KB routes. Neither this packet nor the tests activate ru/az/fr/ar documentation routes, change translations or records, or touch checkout, mail, pricing, operators' authorization policy, migrations, provider calls, global cache, or Google inspection requests.
+
+Install order follows dependency direction (repository, controller, view, SiteController); rollback reverses it. Verify the three-language genuinely translated pages and fallback noindex, full/sectioned XML partition, unchanged existing market/country/LLMS and health behavior, and no new KB routes outside the existing contract. Treat lack of an actual fallback article in live data as a limitation, not an instruction to create a test record in production.
+
+This manifest is a candidate for fixed-scope review and CI; it grants no deployment authority. No installation, enrollment, activation, or Google indexing validation has been performed by this source review. Revalidate all live preimages and existing shared operator policy before any later approved operation; concurrent drift must stop the release.

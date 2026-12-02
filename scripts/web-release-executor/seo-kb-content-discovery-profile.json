@@ -1,0 +1,30 @@
+{
+  "release": "seo-kb-content-discovery-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "8901ddafecf2bfd08a60e2e7542f617f7e91d846",
+  "git_source_commit": "96e19062332e77b3e3e7af7a46f435ee22dd60e0",
+  "manifest_sha256": "3f40fe70dfe60946348481f756e92bf8e497d59e8ef66c3ec5dc9522d7939a4f",
+  "overlay_sha256": "2956f68baf14725aeb554ba90a0b298feb9e514cfedccbaa0803fcc2a355dad8",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/DocsRepository.php",
+      "destination": "servernet_app/app/Services/DocsRepository.php",
+      "sha256": "f648abfddbe98af84c87ebc00bbab8e734d7ce231399005a3197d7fe63778a58"
+    },
+    {
+      "source": "website/app/Http/Controllers/DocsController.php",
+      "destination": "servernet_app/app/Http/Controllers/DocsController.php",
+      "sha256": "4c5453dab7e7beef0d1f632daba8684f0407e2b8cb2abc164a06e9852309aca1"
+    },
+    {
+      "source": "website/resources/views/pages/docs-article.blade.php",
+      "destination": "servernet_app/resources/views/pages/docs-article.blade.php",
+      "sha256": "71d744788f720f2fcb6ec6d125265116d2c10ce938d7b1be02a17b00aa256f66"
+    },
+    {
+      "source": "website/app/Http/Controllers/SiteController.php",
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "sha256": "c346fbae09a7dc435f0dce44a36d238ffb6b835bc4766e3cc15e887a93d43e65"
+    }
+  ]
+}
