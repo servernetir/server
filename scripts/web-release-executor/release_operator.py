@@ -42,7 +42,8 @@ from seo_mail_scope import SEO_MAIL_RELEASE, SEO_MAIL_ROLLOUT
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, ROLLOUT as DICTIONARY_ROLLOUT
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, PUBLIC_FOLLOWUP_ROLLOUT
 from localization_shared_home_scope import (
-    RELEASES as SHARED_HOME_RELEASES, DEPENDENCIES as SHARED_HOME_DEPENDENCIES,
+    ENROLLED_RELEASES as SHARED_HOME_RELEASES, DEPENDENCIES as SHARED_HOME_DEPENDENCIES,
+    COPY_QA as SHARED_HOME_COPY_QA, HOME_ONLY as SHARED_HOME_ONLY,
     rollout as shared_home_rollout,
 )
 
@@ -275,7 +276,12 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] in SHARED_HOME_RELEASES:
             require(plan.get('rollout_contract') == shared_home_rollout(plan['release']),
                     'invalid_shared_home_rollout')
-            window['shared_home_staged_ru_az_only_preserve_public_and_account_locale_gates_confirmed_by_owner'] = True
+            if plan['release'] == SHARED_HOME_COPY_QA:
+                window['shared_home_copy_only_preserve_live_locale_gates_confirmed_by_owner'] = True
+            elif plan['release'] == SHARED_HOME_ONLY:
+                window['shared_home_fr_ar_home_only_preserve_service_and_account_locale_gates_confirmed_by_owner'] = True
+            else:
+                window['shared_home_staged_ru_az_only_preserve_public_and_account_locale_gates_confirmed_by_owner'] = True
         else:
             window['disabled_feature_and_activation_plan_confirmed_by_operator'] = True
     if plan.get('authorization', {}).get('mode') == DELEGATED:

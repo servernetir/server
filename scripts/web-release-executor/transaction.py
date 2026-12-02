@@ -28,7 +28,7 @@ from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
 from localization_shared_home_scope import (
-    RELEASES as SHARED_HOME_RELEASES, DATA_FIRST as SHARED_HOME_DATA_FIRST,
+    ENROLLED_RELEASES as SHARED_HOME_RELEASES, DATA_FIRST as SHARED_HOME_DATA_FIRST,
     expected_rows as shared_home_rows,
 )
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
