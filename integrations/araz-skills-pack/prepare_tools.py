@@ -31,6 +31,47 @@ def run(args, timeout=180, env=None):
     subprocess.run(args, check=True, timeout=timeout, env=env, stdin=subprocess.DEVNULL)
 
 
+def tool_environment():
+    for name in ["npm-user.empty", "npm-global.empty"]:
+        p = ROOT / name
+        if p.exists() and p.read_bytes() != b"":
+            raise ValueError("Unexpected npm configuration preimage")
+        p.touch(mode=0o600, exist_ok=True)
+    env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+           "PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_INPUT": "1", "PIP_CONFIG_FILE": os.devnull,
+           "PIP_CACHE_DIR": str(ROOT / "pip-cache"), "PIP_DEFAULT_TIMEOUT": "30",
+           "NPM_CONFIG_USERCONFIG": str(ROOT / "npm-user.empty"), "NPM_CONFIG_GLOBALCONFIG": str(ROOT / "npm-global.empty"),
+           "PYTHONDONTWRITEBYTECODE": "1", "NPM_CONFIG_CACHE": str(ROOT / "npm-cache")}
+    return env
+
+
+def finish_tools(env):
+    python = str(ROOT / "python/bin/python")
+    node = str(ROOT / "node/bin/node")
+    npm = str(ROOT / "node/lib/node_modules/npm/bin/npm-cli.js")
+    status("javascript_lock")
+    javascript = ROOT / "javascript"
+    javascript.mkdir(mode=0o700, exist_ok=True)
+    (javascript / "package.json").write_text(json.dumps({"name": "servernet-araz-private-tools", "private": True,
+        "version": "1.0.0", "dependencies": {"@playwright/cli": "0.1.25"}}, indent=2) + "\n")
+    run([node, npm, "install", "--prefix", str(javascript), "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], env=env)
+    run([node, npm, "ci", "--prefix", str(javascript), "--ignore-scripts", "--no-audit", "--no-fund"], env=env)
+    status("browser_downloads")
+    env["PLAYWRIGHT_BROWSERS_PATH"] = str(ROOT / "browsers")
+    run([node, str(javascript / "node_modules/playwright/cli.js"), "install", "chromium", "webkit"], timeout=300, env=env)
+    versions = {}
+    for name, args in {"node": [node, "--version"], "hf": [str(ROOT / "python/bin/hf"), "version"],
+                       "hf-mem": [python, "-c", "import importlib.metadata; print(importlib.metadata.version('hf-mem'))"],
+                       "playwright-cli": [node, str(javascript / "node_modules/.bin/playwright-cli"), "--version"]}.items():
+        done = subprocess.run(args, capture_output=True, text=True, timeout=15, env=env)
+        versions[name] = {"exit": done.returncode, "output": (done.stdout + done.stderr).strip()[:250]}
+    if any(row["exit"] != 0 for row in versions.values()):
+        raise RuntimeError("A CLI version check failed")
+    status("prepared", versions=versions,
+           requirements_sha256=hashlib.sha256((ROOT / "requirements.lock").read_bytes()).hexdigest(),
+           npm_lock_sha256=hashlib.sha256((javascript / "package-lock.json").read_bytes()).hexdigest())
+
+
 def main():
     if os.getuid() == 0 or Path.home() != Path("/home/hermes"):
         raise SystemExit("Run only as the existing hermes identity")
@@ -44,11 +85,7 @@ def main():
             print("Existing preparation must be reconciled; refusing replay")
             return 3
         ROOT.mkdir(mode=0o700)
-        env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
-               "PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_INPUT": "1", "PIP_CONFIG_FILE": os.devnull,
-               "PIP_CACHE_DIR": str(ROOT / "pip-cache"), "PIP_DEFAULT_TIMEOUT": "30",
-               "NPM_CONFIG_USERCONFIG": os.devnull, "NPM_CONFIG_GLOBALCONFIG": os.devnull,
-               "PYTHONDONTWRITEBYTECODE": "1", "NPM_CONFIG_CACHE": str(ROOT / "npm-cache")}
+        env = tool_environment()
         try:
             status("download_node")
             name = f"node-v{NODE_VERSION}-linux-x64"
@@ -83,27 +120,7 @@ def main():
             run([python, "-m", "pip", "install", "--no-index", "--require-hashes", "--find-links", str(wheels),
                  "-r", str(ROOT / "requirements.lock")], env=env)
             run([python, "-m", "pip", "check"], env=env)
-            status("javascript_lock")
-            javascript = ROOT / "javascript"
-            javascript.mkdir(mode=0o700)
-            (javascript / "package.json").write_text(json.dumps({"name": "servernet-araz-private-tools", "private": True,
-                "version": "1.0.0", "dependencies": {"@playwright/cli": "0.1.25"}}, indent=2) + "\n")
-            run([node, npm, "install", "--prefix", str(javascript), "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], env=env)
-            run([node, npm, "ci", "--prefix", str(javascript), "--ignore-scripts", "--no-audit", "--no-fund"], env=env)
-            status("browser_downloads")
-            env["PLAYWRIGHT_BROWSERS_PATH"] = str(ROOT / "browsers")
-            run([node, str(javascript / "node_modules/playwright/cli.js"), "install", "chromium", "webkit"], timeout=300, env=env)
-            versions = {}
-            for name, args in {"node": [node, "--version"], "hf": [str(ROOT / "python/bin/hf"), "version"],
-                               "hf-mem": [python, "-c", "import importlib.metadata; print(importlib.metadata.version('hf-mem'))"],
-                               "playwright-cli": [node, str(javascript / "node_modules/.bin/playwright-cli"), "--version"]}.items():
-                done = subprocess.run(args, capture_output=True, text=True, timeout=15, env=env)
-                versions[name] = {"exit": done.returncode, "output": (done.stdout + done.stderr).strip()[:250]}
-            if any(row["exit"] != 0 for row in versions.values()):
-                raise RuntimeError("A CLI version check failed")
-            status("prepared", versions=versions,
-                   requirements_sha256=hashlib.sha256((ROOT / "requirements.lock").read_bytes()).hexdigest(),
-                   npm_lock_sha256=hashlib.sha256((javascript / "package-lock.json").read_bytes()).hexdigest())
+            finish_tools(env)
         except Exception as exc:
             status("failed", error_type=type(exc).__name__)
             raise
