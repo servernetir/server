@@ -1,0 +1,13 @@
+# Studio Ads private pilot — release enrollment
+
+This profile admits one fixed Studio build only. It adds no general Python deployment permission, creates no public Ads entitlement, and does not touch the runtime configuration, authentication data, databases, wallet, billing, or upstream provider access. The six-file order publishes the two versioned web assets before the HTML entrypoint. The existing owner-delegation policy, locks, candidate hashes, backups, rollback checks, and private journal still apply.
+
+## Candidate and release gates
+
+- Studio [PR 14](https://github.com/servernetir/servernet-studio/pull/14), source `ccd4bad1a4c0fb9b59e7f2adc0595d82a76d5d53`, tree `572b0b530f5cb249e8c577005cac6cc2ace36132`. This pin must be replaced and reviewed again if the Studio source changes. The workflow guard failures touch upstream/desktop CI and signing configuration; do not make those checks optional or claim a green gate based on the Studio hosted check alone.
+- Assemble against a clean checkout of the exact Studio revision. Build the web workspace with Node 24 and the committed npm lock; use the installed profile and `assemble.py --release studio-ads-pilot-20261202 --studio-tree <checkout> <new-private-capsule>`. The builder verifies the three Git source files and three output files against their reviewed byte hashes; a different build is not silently accepted.
+- Before enrollment/install, verify the existing Passenger registration, the preimages and absent additions, that this pin passed its release review, that the existing production Ads flags are unset, and that there are no concurrent changes. Keep the existing Studio SSO, wallet, jobs and runtime secrets out of the capsule.
+- Installation is not activation: after an approved successful transaction, reload only the registered Studio application. Its AGPL corresponding-source reference must identify the installed revision through the existing provenance process without exposing or rotating config credentials. Check the public homepage, asset hashes, `/healthz`, anonymous `/api/session` and unavailable pilot routes under the verified HTTPS hostname; confirm that the Laravel website/console were not altered. Do not send billable requests or use a genuine customer session as a release probe.
+- If acceptance fails, use the same enrolled operator and exact attempt for rollback under the shared lock; reload only Studio and restore its pre-release source reference. Check the former asset hashes and HTTP behavior again. Do not retry an uncertain installation before checking its journal.
+
+This document records a candidate; it is not evidence that the trusted profile was installed, the capsule was applied, or the feature was activated.

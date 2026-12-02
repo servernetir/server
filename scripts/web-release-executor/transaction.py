@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 
 from araz_admin_scope import ARAZ_ADMIN_RELEASE, expected_rows as araz_admin_rows
+from studio_ads_scope import STUDIO_ADS_RELEASE, expected_rows as studio_ads_rows
 import re
 import secrets
 import stat
@@ -197,6 +198,10 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == STUDIO_ADS_RELEASE:
+        if rows != studio_ads_rows():
+            raise ReleaseError('invalid_studio_ads_transaction_scope')
+        return [{key: row[key] for key in ('destination', 'before', 'after')} for row in rows]
     if release == ARAZ_ADMIN_RELEASE and rows != araz_admin_rows():
         raise ReleaseError('invalid_araz_admin_transaction_scope')
     if release in DICTIONARY_RELEASES and rows != dictionary_rows(release):

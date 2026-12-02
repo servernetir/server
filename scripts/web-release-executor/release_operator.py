@@ -13,9 +13,11 @@ import stat
 import subprocess
 import tempfile
 import time
+import sys
 from pathlib import Path
 
 from araz_admin_scope import ARAZ_ADMIN_RELEASE, ARAZ_ADMIN_ROLLOUT
+from studio_ads_scope import STUDIO_ADS_RELEASE, STUDIO_ADS_ROLLOUT, RUNTIME as STUDIO_ADS_RUNTIME
 
 from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
@@ -69,7 +71,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
                                        JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, *DICTIONARY_RELEASES,
-                                       PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES)
+                                       PUBLIC_FOLLOWUP_RELEASE, STUDIO_ADS_RELEASE, *SHARED_HOME_RELEASES)
 
 
 def run_tool(argv, reason):
@@ -162,6 +164,9 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
             'manifest_commit': enrolled['manifest_commit'], 'git_source_commit': enrolled['git_source_commit'],
             'manifest_sha256': sha(manifest), 'signer_sha256': sha(key) if key is not None else None,
             'files': rows, 'lint': 'php_and_compiled_blade', 'activation_included': False}
+    if enrolled['release'] == STUDIO_ADS_RELEASE:
+        plan['rollout_contract'] = STUDIO_ADS_ROLLOUT
+        plan['lint'] = 'python_ast'
     if enrolled['release'] == SEO_MAIL_RELEASE:
         plan['rollout_contract'] = SEO_MAIL_ROLLOUT
     if authorization is not None:
@@ -267,6 +272,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == ARAZ_ADMIN_RELEASE:
             require(plan.get('rollout_contract') == ARAZ_ADMIN_ROLLOUT, 'invalid_araz_admin_rollout')
             window['owner_only_dashboard_link_preserve_live_layout_confirmed_by_owner'] = True
+        elif plan['release'] == STUDIO_ADS_RELEASE:
+            require(plan.get('rollout_contract') == STUDIO_ADS_ROLLOUT, 'invalid_studio_ads_rollout')
+            window['studio_ads_pilot_flags_off_and_no_billing_confirmed_by_owner'] = True
         elif plan['release'] in DICTIONARY_RELEASES:
             require(plan.get('rollout_contract') == DICTIONARY_ROLLOUT, 'invalid_dictionary_completion_rollout')
             window['dictionary_only_preserve_live_locale_gates_confirmed_by_owner'] = True
@@ -320,7 +328,11 @@ def verify_approval(plan, raw, signature, public, scratch, action, now=None):
 def lint(home, state, rows):
     for index, row in enumerate(rows):
         path = state/'candidate'/f'{index:02d}'
-        if row['destination'].endswith('.blade.php'):
+        if row['destination'].startswith(STUDIO_ADS_RUNTIME) and row['destination'].endswith('.py'):
+            run_tool([sys.executable, '-I', '-B', '-c',
+                      'import ast,sys; from pathlib import Path; ast.parse(Path(sys.argv[1]).read_bytes())', str(path)],
+                     'studio_python_lint_failed:'+row['destination'])
+        elif row['destination'].endswith('.blade.php'):
             compiled = state/'candidate'/f'{index:02d}.compiled.php'
             run_tool([PHP, str(HERE/'lint-blade.php'), str(home/'servernet_app'), str(path), str(compiled),
                       str(home/row['destination'])], 'blade_compile_failed:'+row['destination'])
