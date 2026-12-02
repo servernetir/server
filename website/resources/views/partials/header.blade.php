@@ -75,7 +75,7 @@
         @include('partials.language-switcher', [
             'languageLinks' => $siteLanguageLinks,
             'activeLanguage' => $loc,
-            'languageSwitcherLabel' => 'Language',
+            'languageSwitcherLabel' => __('atlas.nav_language'),
             'languageSwitcherWrap' => $marketLanguageLinks !== [],
             'highlightMarketLocale' => $sharedMarketHome,
         ])
@@ -87,7 +87,7 @@
     <div class="container">
       <a href="{{ $brandHome }}" class="logo"><span class="logo-mark"><svg class="icon"><use href="#i-server"/></svg></span> {{ $isFa ? 'سرورنت' : 'ServerNet' }}</a>
 
-      <nav class="desktop" id="desktop-nav" aria-label="Main">
+      <nav class="desktop" id="desktop-nav" aria-label="{{ __('atlas.nav_main') }}">
         <div class="nav-item" data-menu="products">
           <button class="nav-link" aria-expanded="false">{{ __('ui.nav_products') }}<svg class="icon chev"><use href="#i-chev"/></svg></button>
         </div>
@@ -105,7 +105,7 @@
       </nav>
 
       <div class="header-actions">
-        <button class="theme-toggle" id="theme-toggle" aria-label="Light / Dark">
+        <button class="theme-toggle" id="theme-toggle" aria-label="{{ __('atlas.theme_switch') }}">
           <svg class="icon tt-sun"><use href="#i-sun"/></svg>
           <svg class="icon tt-moon"><use href="#i-moon"/></svg>
         </button>
@@ -424,6 +424,7 @@
       @include('partials.language-switcher', [
           'languageLinks' => $siteLanguageLinks,
           'activeLanguage' => $loc,
+          'languageSwitcherLabel' => __('atlas.nav_language'),
           'languageSwitcherWrap' => $marketLanguageLinks !== [],
           'highlightMarketLocale' => $sharedMarketHome,
       ])

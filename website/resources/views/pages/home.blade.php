@@ -179,17 +179,17 @@
 
 <section class="section sn-ai-section" id="intelligence">
   <div class="container">
-    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="ltr">{{ $isMarketFullHome ? __('atlas.ai_eyebrow') : 'INTELLIGENCE / ON DEMAND' }}</span><h2>{{ __('atlas.ai_title') }}</h2></div><p>{{ __('atlas.ai_sub') }}</p></div>
+    <div class="sn-section-heading"><div><span class="sn-eyebrow" dir="auto">{{ __('atlas.ai_eyebrow') }}</span><h2>{{ __('atlas.ai_title') }}</h2></div><p>{{ __('atlas.ai_sub') }}</p></div>
     <div class="sn-ai-grid">
       <article class="sn-ai-card sn-gateway-card">
         <div class="sn-card-top"><span>AI GATEWAY</span><svg class="icon"><use href="#i-sparkles"/></svg></div>
-        <div class="sn-ai-route" aria-hidden="true"><span class="sn-route-end"><svg class="icon"><use href="#i-code"/></svg>{{ __('atlas.application') }}</span><i class="sn-route-line"></i><span class="sn-route-core">S<span>N</span></span><i class="sn-route-line"></i><span class="sn-model-stack"><b>LLM</b><b>VISION</b><b>AUDIO</b></span></div>
+        <div class="sn-ai-route" aria-hidden="true"><span class="sn-route-end"><svg class="icon"><use href="#i-code"/></svg>{{ __('atlas.application') }}</span><i class="sn-route-line"></i><span class="sn-route-core">S<span>N</span></span><i class="sn-route-line"></i><span class="sn-model-stack"><b>LLM</b><b>{{ __('atlas.vision') }}</b><b>{{ __('atlas.audio') }}</b></span></div>
         <h3>{{ __('atlas.ai_gateway') }}</h3><p>{{ __('atlas.ai_desc') }}</p>
         <a class="sn-text-link" href="{{ lroute('ai.home') }}">{{ __('atlas.ai_cta') }}<svg class="icon dir"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="sn-ai-card sn-gpu-card">
-        <div class="sn-card-top"><span>GPU COMPUTE</span><svg class="icon"><use href="#i-cpu"/></svg></div>
-        <div class="sn-chip-stage" aria-hidden="true"><div class="sn-chip-lines"></div><div class="sn-chip"><span>SERVERNET</span><b>GPU</b><small>COMPUTE</small></div><span class="sn-chip-caption">Ollama · ComfyUI · Jupyter</span></div>
+        <div class="sn-card-top"><span>{{ __('atlas.gpu_compute') }}</span><svg class="icon"><use href="#i-cpu"/></svg></div>
+        <div class="sn-chip-stage" aria-hidden="true"><div class="sn-chip-lines"></div><div class="sn-chip"><span>SERVERNET</span><b>GPU</b><small>{{ __('atlas.compute_caption') }}</small></div><span class="sn-chip-caption">Ollama · ComfyUI · Jupyter</span></div>
         <h3>{{ __('atlas.gpu_title') }}</h3><p>{{ __('atlas.gpu_desc') }}</p>
         <a class="sn-text-link" href="{{ lroute('gpu') }}">{{ __('atlas.gpu_cta') }}<svg class="icon dir"><use href="#i-arrow"/></svg></a>
       </article>
@@ -222,7 +222,7 @@
           <li><svg class="icon"><use href="#i-check"/></svg>{{ $p['cpu'] }}</li>
           <li><svg class="icon"><use href="#i-check"/></svg>{{ $p['ram'] }}</li>
           <li><svg class="icon"><use href="#i-check"/></svg>{{ $p['ssd'] }}</li>
-          <li><svg class="icon"><use href="#i-check"/></svg>{{ $p['tb'] }} {{ __('ui.traffic') }}</li>
+          <li><svg class="icon"><use href="#i-check"/></svg>{{ __('ui.traffic') }}: {{ $p['tb'] }}</li>
         </ul>
         {{-- پلن‌های سرورِ مجازیِ صفحهٔ اصلی → فروشگاهِ **کنسولِ خودمان**.
              (قبلاً به WHMCSِ بیرونی می‌رفت؛ فروش و تحویل حالا کاملاً داخلی است.) --}}
