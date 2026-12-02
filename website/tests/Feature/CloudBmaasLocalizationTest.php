@@ -73,8 +73,10 @@ class CloudBmaasLocalizationTest extends TestCase
         $bmaas = config('catalog.cloud.bmaas');
         $this->assertSame(['BM-1', 'BM-2', 'BM-XL'], array_column($bmaas['plans'], 'name'));
         $this->assertSame([177, 178, 179], array_column($bmaas['plans'], 'pid'));
-        $this->assertSame([6900000, 9900000, 0], array_column($bmaas['plans'], 'irt'));
-        $this->assertSame([69.0, 99.0, 0.0], array_column($bmaas['plans'], 'eur'));
+        $this->assertSame([6900000, 9900000], array_column($bmaas['plans'], 'irt'));
+        $this->assertSame([69.0, 99.0], array_column($bmaas['plans'], 'eur'));
+        $this->assertArrayNotHasKey('irt', $bmaas['plans'][2]);
+        $this->assertArrayNotHasKey('eur', $bmaas['plans'][2]);
         $this->assertSame(['No Hypervisor', 'Hourly Billing', 'API Provisioning', 'NVMe Gen4', '2h Delivery'], $bmaas['chips']);
         $this->assertTrue($bmaas['plans'][2]['contact']);
         $this->assertSame('Ryzen 7 7700 · 8c/16t', $bmaas['plans'][0]['specs'][0]);
