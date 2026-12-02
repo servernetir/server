@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'title' => 'Almanya ve Türkiye n8n Sunucusu | Saatlik ve Aylık',
-    'description' => 'Almanya ve Türkiye konumlarında bağımsız n8n sunucusu. Otomatik kurulum, özel alt alan adı, HTTPS ve panelden teslim. Almanya saatlik, Türkiye dönemlik.',
+    'title' => 'n8n Hosting Satın Al | Almanya ve Türkiye',
+    'description' => 'Almanya ve Türkiye konumlarında n8n hosting kaynaklarını ve fiyatlarını karşılaştırın. Otomatik kurulum, HTTPS; uygun Almanya paketleri saatlik, Türkiye dönemlik.',
     'eyebrow' => 'Kendi sunucunuzda otomasyon',
-    'intro' => 'Konum ve kaynakları seçin. Ödemeden sonra sunucunuzu oluşturuyor, n8n kuruyor ve özel HTTPS adresiyle giriş bilgilerini panelinize teslim ediyoruz.',
+    'intro' => 'Otomasyon iş akışlarınız için kaynakları ve konumu seçin. Ödeme onayından sonra n8n bağımsız sanal sunucunuza kurulur ve HTTPS adresi panelinizde yer alır. İş akışları ve bağlı hesaplar sizin yönetiminizdedir.',
     'IR' => 'İran',
     'DE' => 'Almanya',
     'TR' => 'Türkiye',
@@ -60,8 +60,8 @@ return [
     'select' => 'Seç',
     'summary' => 'Sipariş özeti',
     'back' => 'Tüm planları gör',
-    'hero_title' => 'Fikirlerinizi n8n ile bağlayın.',
-    'hero_accent' => 'Gerisini iş akışlarına bırakın.',
+    'hero_title' => 'n8n hosting,',
+    'hero_accent' => 'kendi sanal sunucunuzda.',
     'dedicated' => 'Bağımsız sunucu',
     'automatic' => 'Otomatik teslimat',
     'configure_eyebrow' => 'Otomasyon çalışma alanınız',

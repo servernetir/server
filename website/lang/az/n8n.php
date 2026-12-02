@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'title' => 'Almaniya və Türkiyədə n8n hostinqi | Saatlıq və aylıq',
-    'description' => 'Almaniya və Türkiyədə müstəqil n8n serverləri. Avtomatik quraşdırma, xüsusi subdomen, HTTPS və hesabda təhvil. Almaniyada saatlıq və ya əvvəlcədən ödənilən dövrlər.',
+    'title' => 'n8n hostinqi al | Almaniya və Türkiyə',
+    'description' => 'Almaniya və Türkiyədə n8n hostinqi üçün resursları və qiymətləri müqayisə edin. Avtomatik quraşdırma və HTTPS; uyğun Almaniya paketləri saatlıq, Türkiyə dövrlük.',
     'eyebrow' => 'Öz serverinizdə avtomatlaşdırma',
-    'intro' => 'Yer və resursları seçin. Ödənişdən sonra serverinizi yaradırıq, n8n-i quraşdırırıq və hesabınızda xüsusi HTTPS ünvanını və giriş məlumatlarını təhvil veririk.',
+    'intro' => 'Avtomatlaşdırma üçün resurs və məkan seçin. Ödəniş təsdiqləndikdən sonra n8n müstəqil virtual serverə quraşdırılır və HTTPS ünvanı hesabınıza təqdim olunur. İş axınlarını və bağlı hesabları siz idarə edirsiniz.',
     'IR' => 'İran',
     'DE' => 'Almaniya',
     'TR' => 'Türkiyə',
@@ -60,8 +60,8 @@ return [
     'select' => 'Seçin',
     'summary' => 'Sifarişin xülasəsi',
     'back' => 'Bütün planlara baxın',
-    'hero_title' => 'İdeyalarınızı n8n ilə birləşdirin.',
-    'hero_accent' => 'Qalanını iş axınlarınız etsin.',
+    'hero_title' => 'n8n hostinqi,',
+    'hero_accent' => 'öz virtual serverinizdə.',
     'dedicated' => 'Xüsusi server',
     'automatic' => 'Avtomatik təhvil',
     'configure_eyebrow' => 'Avtomatlaşdırma iş məkanınız',

@@ -211,6 +211,39 @@ class CommercialSeoGrowthTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_international_directory_lists_only_eligible_foreign_countries_without_placeholder_offers(): void
+    {
+        $this->seedPlan('de-fsn', 'DE', 'Falkenstein');
+        $this->seedPlan('at-vienna', 'AT', 'Vienna');
+        $this->seedPlan('ir-tehran', 'IR', 'Tehran');
+        $this->seedPlan('sg-singapore', 'SG', 'Singapore')->update(['in_stock' => false]);
+
+        foreach (['', '/en', '/tr'] as $prefix) {
+            $html = $this->get($prefix.'/vps/international')->assertOk()->getContent();
+            $doc = new \DOMDocument;
+            @$doc->loadHTML('<?xml encoding="UTF-8">'.$html);
+            $xpath = new \DOMXPath($doc);
+            $directory = '//*[@id="international-vps-directory"]';
+            $this->assertSame(1, $xpath->query($directory)->length);
+            $this->assertSame(2, $xpath->query($directory.'//a[@data-vps-country]')->length);
+            foreach (['DE' => 'germany', 'AT' => 'austria'] as $iso => $slug) {
+                $this->assertSame(url($prefix.'/vps/'.$slug), $xpath->evaluate('string('.$directory.'//a[@data-vps-country="'.$iso.'"]/@href)'));
+            }
+            $this->assertSame(0, $xpath->query($directory.'//a[@data-vps-country="IR" or @data-vps-country="SG"]')->length);
+            $this->assertSame(1, $xpath->query($directory.'//a[@href="'.url($prefix.'/vps/hourly').'"]')->length);
+            $this->assertSame(url($prefix.'/vps/international'), $xpath->evaluate('string(//link[@rel="canonical"]/@href)'));
+            $this->assertArrayNotHasKey('offers', $this->service($this->schemas($html)));
+            $this->assertStringNotContainsString('EU-1', $html);
+            $this->assertStringNotContainsString('Delivered in under 60 seconds', $html);
+        }
+
+        CloudPlan::query()->update(['in_stock' => false]);
+        $empty = $this->get('/en/vps/international')->assertOk()->getContent();
+        $this->assertStringContainsString('No countries currently have an orderable monthly plan', $empty);
+        $this->assertStringNotContainsString('data-vps-country=', $empty);
+        Http::assertNothingSent();
+    }
+
     private function styles(?string $css): PublicPageStyles
     {
         return new class($css) extends PublicPageStyles
