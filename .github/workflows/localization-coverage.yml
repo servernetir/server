@@ -39,6 +39,7 @@ on:
       - 'website/tests/Feature/HostingBackupLocalizationTest.php'
       - 'website/tests/Feature/HostingLinuxLocalizationTest.php'
       - 'website/tests/Feature/HostingWindowsLocalizationTest.php'
+      - 'website/tests/Feature/HostingResellerWordpressLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/n8n-seo.php'
@@ -101,6 +102,7 @@ jobs:
             website/tests/Feature/HostingBackupLocalizationTest.php \
             website/tests/Feature/HostingLinuxLocalizationTest.php \
             website/tests/Feature/HostingWindowsLocalizationTest.php \
+            website/tests/Feature/HostingResellerWordpressLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/hosting.php \
             website/resources/content/n8n-seo.php \
@@ -203,6 +205,7 @@ jobs:
           php -l tests/Feature/HostingBackupLocalizationTest.php
           php -l tests/Feature/HostingLinuxLocalizationTest.php
           php -l tests/Feature/HostingWindowsLocalizationTest.php
+          php -l tests/Feature/HostingResellerWordpressLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
@@ -222,4 +225,5 @@ jobs:
             tests/Feature/HostingBackupLocalizationTest.php \
             tests/Feature/HostingLinuxLocalizationTest.php \
             tests/Feature/HostingWindowsLocalizationTest.php \
+            tests/Feature/HostingResellerWordpressLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
