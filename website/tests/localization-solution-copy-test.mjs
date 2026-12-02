@@ -5,10 +5,10 @@ import { flatten, parseDictionary, validateValue } from '../scripts/localization
 const config = parseDictionary(readFileSync(new URL('../config/solutions.php', import.meta.url), 'utf8'));
 const languages = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 const reviewed = ['ru', 'az', 'fr', 'ar'];
-const slugs = ['ai-agents', 'infrastructure', 'managed'];
+const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services'];
 const sorted = keys => [...keys].sort();
 const fixed = (key, value) => key.endsWith('.href') || key.endsWith('.icon') || value === '24/7';
-const technical = ['ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'CRM', 'API', 'SLA'];
+const technical = ['ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'Google', 'CRM', 'API', 'SLA'];
 const nativeSameAsEnglish = new Set([
     'infrastructure.cta2.label/fr', 'infrastructure.features_badge/fr',
     'managed.cta2.label/fr', 'managed.features_badge/fr',
