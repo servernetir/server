@@ -1,0 +1,76 @@
+{
+  "sources": [
+    {
+      "name": "hf-cli",
+      "repository": "huggingface/skills",
+      "commit": "6d0f08581306e0bf1e5570ba3976de3d39a14c55",
+      "path": "skills/hf-cli/SKILL.md",
+      "upstream_blob_sha": "2a01cd0f144f19d283196b02f3d5726a37733293",
+      "upstream_sha256": "a60115f0ca8fa0468e2e7878730925fc4dbf2fffdbed15391d14429a9830c4c1",
+      "adapted": true
+    },
+    {
+      "name": "hf-mem",
+      "repository": "huggingface/skills",
+      "commit": "6d0f08581306e0bf1e5570ba3976de3d39a14c55",
+      "path": "skills/hf-mem/SKILL.md",
+      "upstream_blob_sha": "d4dac3fd6a8901282affb33f2bf1892c71e24105",
+      "upstream_sha256": "f5e8976964d372b3c1f1fdf879317e6fdc00d04688d7ef2542ba78dd787bcbe1",
+      "adapted": true
+    },
+    {
+      "name": "huggingface-best",
+      "repository": "huggingface/skills",
+      "commit": "6d0f08581306e0bf1e5570ba3976de3d39a14c55",
+      "path": "skills/huggingface-best/SKILL.md",
+      "upstream_blob_sha": "766c5d84ee8fa5e5b0dfc51411ea3e62cf0a8f9f",
+      "upstream_sha256": "4566c02cb6da804dcc434b6b4d48a1895e937157cdaec4ec4c523a2f97cf16d0",
+      "adapted": true
+    },
+    {
+      "name": "playwright-cli",
+      "repository": "microsoft/playwright-cli",
+      "commit": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2",
+      "path": "skills/playwright-cli/SKILL.md",
+      "upstream_blob_sha": "4ad911bdb742adc1728ea4b3eb6c208e379386fa",
+      "upstream_sha256": "1c4c34000f6102ee71fe91bf25351a221f7da37f48f2d556e1756f66e17d356f",
+      "adapted": true
+    },
+    {
+      "name": "cross-browser-typography-qa",
+      "repository": "AtlasOmnia/hermes-custom-pack",
+      "commit": "bc1376b3c911d882f3e3b14f4a4af29c04ab1b7f",
+      "path": "skills/cross-browser-typography-qa/SKILL.md",
+      "upstream_blob_sha": "91df133b97af3eb9ea5875a02bfb0398931fe082",
+      "upstream_sha256": "46b46b770115c5a8ab314fdcb03777bc1287c7c83bcaaad6d3c2569889da2962",
+      "adapted": true
+    },
+    {
+      "name": "watchers",
+      "repository": "NousResearch/hermes-agent",
+      "commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "path": "optional-skills/devops/watchers/SKILL.md",
+      "upstream_blob_sha": "ad5d82d9bcbb8eefd8c018436390c9f541f2787c",
+      "upstream_sha256": "555250880ab002d8e07b71f9c9e67247ecbe696420e3b261a1584e0c81aab57e",
+      "adapted": true
+    },
+    {
+      "name": "skill-auditor",
+      "repository": "AtlasOmnia/hermes-custom-pack",
+      "commit": "bc1376b3c911d882f3e3b14f4a4af29c04ab1b7f",
+      "path": "skills/skill-auditor/SKILL.md",
+      "upstream_blob_sha": "de57c86ff8d6081c1a5b2b19cb3381ee3eb51936",
+      "upstream_sha256": "848759d9ad3663c643f69cf1e1b1a65da798fc4561010af44c962cb605744ae0",
+      "adapted": true
+    },
+    {
+      "name": "hermes-self-evaluation",
+      "repository": "AtlasOmnia/hermes-custom-pack",
+      "commit": "bc1376b3c911d882f3e3b14f4a4af29c04ab1b7f",
+      "path": "skills/hermes-self-evaluation/SKILL.md",
+      "upstream_blob_sha": "f050a10657df1e15d4a0889abaf830b28f5810d9",
+      "upstream_sha256": "f3eb1f6600daebba94384584a14171902aeb67b8feb0691130e3fba726db0fa8",
+      "adapted": true
+    }
+  ]
+}

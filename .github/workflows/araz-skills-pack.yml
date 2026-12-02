@@ -1,0 +1,33 @@
+name: Araz approved skill pack
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'integrations/araz-skills-pack/**'
+      - '.github/workflows/araz-skills-pack.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: araz-skills-pack-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  skill-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Create an isolated test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/araz-skills-tests"
+          "$RUNNER_TEMP/araz-skills-tests/bin/python" -m pip install PyYAML==6.0.3
+      - name: Run offline behavior and scoped rollback tests
+        run: |
+          "$RUNNER_TEMP/araz-skills-tests/bin/python" -B -m unittest discover -s integrations/araz-skills-pack/tests -p 'test_*.py' -v
+          node --check integrations/araz-skills-pack/skills/cross-browser-typography-qa/scripts/site_qa.cjs

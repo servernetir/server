@@ -1,0 +1,4 @@
+#!/bin/sh
+export PATH="/home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/node/bin:/usr/bin:/bin"
+export PLAYWRIGHT_BROWSERS_PATH="/home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/browsers"
+exec /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/node/bin/node /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/javascript/node_modules/.bin/playwright-cli --config /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/playwright.config.json "$@"
