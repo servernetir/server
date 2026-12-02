@@ -87,9 +87,9 @@ PR سورس: [#709](https://github.com/servernetir/server/pull/709)
 - ۹ آزمون Node آفلاین Gateway، lookup، crypto/blog، Bale، MCP، growth،
   email-evidence، finance و catalog: موفق.
 - CI `Localization coverage`، run `46990206430`: موفق.
-- CIهای Security، Incident reliability، Commercial SEO، Hosting domain و
-  Domain supplier روی همان head: موفق. workflowهای مالی نامرتبطی که هنگام
-  ثبت گزارش هنوز در حال اجرا بودند، شرط ادغام این دامنهٔ ترجمه نبودند.
+- هر ۹ workflow همان head موفق شدند: Localization، Security، Incident
+  reliability، Commercial SEO، Hosting domain، Domain supplier، Birthday،
+  Arvan traffic و Cloud quota. workflow ناموفق یا درحال‌اجرا باقی نماند.
 
 ## پذیرش زندهٔ فقط‌خواندنی
 
