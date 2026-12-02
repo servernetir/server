@@ -10,6 +10,7 @@ Group=hermes
 WorkingDirectory=/home/hermes/workspace
 Environment=HOME=/home/hermes
 Environment=HERMES_HOME=/home/hermes/.hermes
+Environment=HERMES_SUPERVISED_CHILD=1
 Environment=HERMES_DASHBOARD_PUBLIC_URL=https://araz.servernet.cloud
 EnvironmentFile=/etc/servernet/hermes-dashboard.env
 ExecStart=/home/hermes/.local/bin/hermes dashboard --host 10.10.10.127 --port 9119 --no-open --skip-build
