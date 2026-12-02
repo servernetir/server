@@ -27,6 +27,7 @@ on:
       - 'website/tests/Feature/CloudKubernetesLocalizationTest.php'
       - 'website/tests/Feature/CloudCdnLocalizationTest.php'
       - 'website/tests/Feature/CloudDdosProtectionLocalizationTest.php'
+      - 'website/tests/Feature/CloudBlockStorageLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/webtools-seo.php'
@@ -76,6 +77,7 @@ jobs:
             website/tests/Feature/CloudKubernetesLocalizationTest.php \
             website/tests/Feature/CloudCdnLocalizationTest.php \
             website/tests/Feature/CloudDdosProtectionLocalizationTest.php \
+            website/tests/Feature/CloudBlockStorageLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/hosting.php \
             website/resources/content/growth website/resources/content/growth-locales \
@@ -165,6 +167,7 @@ jobs:
           php -l tests/Feature/CloudKubernetesLocalizationTest.php
           php -l tests/Feature/CloudCdnLocalizationTest.php
           php -l tests/Feature/CloudDdosProtectionLocalizationTest.php
+          php -l tests/Feature/CloudBlockStorageLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
@@ -172,4 +175,5 @@ jobs:
             tests/Feature/CloudBmaasLocalizationTest.php tests/Feature/CloudKubernetesLocalizationTest.php \
             tests/Feature/CloudCdnLocalizationTest.php \
             tests/Feature/CloudDdosProtectionLocalizationTest.php \
+            tests/Feature/CloudBlockStorageLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
