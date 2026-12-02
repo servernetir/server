@@ -487,5 +487,13 @@ return [
             'hero_d' => 'Dedicated servers in Iran, Germany or Türkiye, with automatic installation, subdomain and HTTPS.'],
         'tr' => ['t' => 'Özel n8n', 'hero_t' => 'Özel n8n', 'hero_g' => 'otomatik teslimat',
             'hero_d' => 'İran, Almanya veya Türkiye konumunda özel sunucu, otomatik kurulum, alt alan adı ve HTTPS.'],
+        'ru' => ['t' => 'Выделенный n8n', 'hero_t' => 'Выделенный n8n', 'hero_g' => 'с автоматической выдачей',
+            'hero_d' => 'Отдельный сервер в Иране, Германии или Турции с автоматической установкой, поддоменом и HTTPS.'],
+        'az' => ['t' => 'Xüsusi n8n', 'hero_t' => 'Xüsusi n8n', 'hero_g' => 'avtomatik təhvil ilə',
+            'hero_d' => 'İran, Almaniya və ya Türkiyədə ayrıca server, avtomatik quraşdırma, subdomen və HTTPS.'],
+        'fr' => ['t' => 'n8n dédié', 'hero_t' => 'n8n dédié', 'hero_g' => 'livré automatiquement',
+            'hero_d' => 'Un serveur indépendant en Iran, en Allemagne ou en Turquie, avec installation automatique, sous-domaine et HTTPS.'],
+        'ar' => ['t' => 'n8n مخصص', 'hero_t' => 'n8n مخصص', 'hero_g' => 'بتسليم تلقائي',
+            'hero_d' => 'خادم مستقل في إيران أو ألمانيا أو تركيا، مع تثبيت تلقائي ونطاق فرعي وHTTPS.'],
     ],
 ];
