@@ -354,6 +354,8 @@ class ArvanClient implements CloudProvider
         $plans = [];
         $images = [];
         $seenImageKey = [];
+        $unverifiedLocations = [];
+        $verifiedRegions = 0;
 
         foreach ($regions as $region) {
             $code = (string) ($region['code'] ?? '');
@@ -380,8 +382,15 @@ class ArvanClient implements CloudProvider
                 'longitude' => null,
             ];
 
-            // پلن‌ها (sizes) این منطقه
-            foreach ($this->regionSizes($code) as $size) {
+            // An incomplete size list is not evidence of product retirement.
+            // Keep the other regions independently verifiable.
+            $sizes = $this->verifiedRegionSizes($code);
+            if ($sizes === null) {
+                $unverifiedLocations[] = $code;
+            } else {
+                $verifiedRegions++;
+            }
+            foreach ($sizes ?? [] as $size) {
                 $plan = $this->mapSize($size, $code, $locCode, $eurToman);
 
                 if ($plan !== null) {
@@ -407,11 +416,16 @@ class ArvanClient implements CloudProvider
             }
         }
 
+        if ($verifiedRegions === 0) {
+            return ['ok' => false, 'message' => 'فهرست معتبر سایز هیچ منطقه‌ای دریافت نشد.'] + $empty;
+        }
+
         return [
-            'ok' => true, 'message' => '',
+            'ok' => true, 'message' => $unverifiedLocations === [] ? '' : 'فهرست سایز برخی مناطق تأیید نشد.',
             'locations' => array_values($locations),
             'plans' => $plans,
             'images' => $images,
+            'unverified_locations' => $unverifiedLocations,
         ];
     }
 
@@ -439,21 +453,17 @@ class ArvanClient implements CloudProvider
         $quotes = [];
         $unavailable = [];
         $unverified = [];
+        $verifiedRegions = 0;
         foreach ($groups as $region => $products) {
-            $response = $this->req('GET', self::ECC.'/regions/'.rawurlencode($region).'/sizes');
-            if (! ($response['ok'] ?? false) || ! ($response['json_valid'] ?? false)
-                || ! ($response['data_present'] ?? false) || ! ($response['data_is_list'] ?? false)
-                || ! is_array($response['data']) || $response['data'] === []) {
-                return $fail('A complete nonempty Arvan regional price list was not received.');
-            }
-            $sizes = [];
-            foreach ($response['data'] as $size) {
-                $id = is_array($size) ? ($size['id'] ?? null) : null;
-                if (! is_string($id) || $id === '' || isset($sizes[$id])) {
-                    return $fail('Arvan regional prices contain invalid or duplicate identities.');
+            $sizes = $this->verifiedRegionSizes($region);
+            if ($sizes === null) {
+                foreach ($products as $plan) {
+                    $unverified[] = ['provider_ref' => $plan->provider_ref,
+                        'provider_location' => $region, 'location_code' => $plan->location_code];
                 }
-                $sizes[$id] = $size;
+                continue;
             }
+            $verifiedRegions++;
             foreach ($products as $plan) {
                 if (! isset($sizes[$plan->provider_ref])) {
                     $unavailable[] = ['provider_ref' => $plan->provider_ref,
@@ -474,6 +484,9 @@ class ArvanClient implements CloudProvider
             }
         }
 
+        if ($groups !== [] && $verifiedRegions === 0) {
+            return $fail('A complete nonempty Arvan regional price list was not received.');
+        }
         return ['ok' => true, 'plans' => $quotes, 'unavailable' => $unavailable, 'unverified' => $unverified, 'message' => ''];
     }
 
@@ -556,6 +569,28 @@ class ArvanClient implements CloudProvider
         $r = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/sizes');
 
         return $r['ok'] ? (array) $r['data'] : [];
+    }
+
+    /** Only a nonempty, well-formed list with unique identities proves which sizes were offered. */
+    private function verifiedRegionSizes(string $regionCode): ?array
+    {
+        $response = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/sizes');
+        if (! ($response['ok'] ?? false) || ! ($response['json_valid'] ?? false)
+            || ! ($response['data_present'] ?? false) || ! ($response['data_is_list'] ?? false)
+            || ! is_array($response['data']) || $response['data'] === []) {
+            return null;
+        }
+
+        $sizes = [];
+        foreach ($response['data'] as $size) {
+            $id = is_array($size) ? ($size['id'] ?? null) : null;
+            if (! is_string($id) || $id === '' || isset($sizes[$id])) {
+                return null;
+            }
+            $sizes[$id] = $size;
+        }
+
+        return $sizes;
     }
 
     /**
