@@ -53,12 +53,13 @@ def finish_tools(env):
     javascript = ROOT / "javascript"
     javascript.mkdir(mode=0o700, exist_ok=True)
     (javascript / "package.json").write_text(json.dumps({"name": "servernet-araz-private-tools", "private": True,
-        "version": "1.0.0", "dependencies": {"@playwright/cli": "0.1.25"}}, indent=2) + "\n")
+                "version": "1.0.0", "dependencies": {"@playwright/cli": "0.1.25", "@sparticuz/chromium": "158.0.0"}}, indent=2) + "\n")
     run([node, npm, "install", "--prefix", str(javascript), "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], env=env)
     run([node, npm, "ci", "--prefix", str(javascript), "--ignore-scripts", "--no-audit", "--no-fund"], env=env)
     status("browser_downloads")
     env["PLAYWRIGHT_BROWSERS_PATH"] = str(ROOT / "browsers")
-    run([node, str(javascript / "node_modules/playwright/cli.js"), "install", "chromium", "webkit"], timeout=300, env=env)
+    run([node, str(Path(__file__).with_name("prepare_chromium.cjs"))], timeout=120, env=env)
+    run([node, str(javascript / "node_modules/playwright/cli.js"), "install", "webkit"], timeout=300, env=env)
     versions = {}
     for name, args in {"node": [node, "--version"], "hf": [str(ROOT / "python/bin/hf"), "version"],
                        "hf-mem": [python, "-c", "import importlib.metadata; print(importlib.metadata.version('hf-mem'))"],
