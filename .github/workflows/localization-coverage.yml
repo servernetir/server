@@ -32,6 +32,7 @@ on:
       - 'website/tests/Feature/CloudAiInfrastructureLocalizationTest.php'
       - 'website/tests/Feature/CloudN8nLocalizationTest.php'
       - 'website/tests/Feature/HostingFeaturePoolLocalizationTest.php'
+      - 'website/tests/Feature/HostingWordpressLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/n8n-seo.php'
@@ -87,6 +88,7 @@ jobs:
             website/tests/Feature/CloudAiInfrastructureLocalizationTest.php \
             website/tests/Feature/CloudN8nLocalizationTest.php \
             website/tests/Feature/HostingFeaturePoolLocalizationTest.php \
+            website/tests/Feature/HostingWordpressLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/hosting.php \
             website/resources/content/n8n-seo.php \
@@ -182,6 +184,7 @@ jobs:
           php -l tests/Feature/CloudAiInfrastructureLocalizationTest.php
           php -l tests/Feature/CloudN8nLocalizationTest.php
           php -l tests/Feature/HostingFeaturePoolLocalizationTest.php
+          php -l tests/Feature/HostingWordpressLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
@@ -194,4 +197,5 @@ jobs:
             tests/Feature/CloudAiInfrastructureLocalizationTest.php \
             tests/Feature/CloudN8nLocalizationTest.php \
             tests/Feature/HostingFeaturePoolLocalizationTest.php \
+            tests/Feature/HostingWordpressLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
