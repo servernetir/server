@@ -42,6 +42,7 @@ on:
       - 'website/tests/Feature/HostingResellerWordpressLocalizationTest.php'
       - 'website/tests/Feature/HostingResellerLinuxLocalizationTest.php'
       - 'website/tests/Feature/HostingResellerDirectadminLocalizationTest.php'
+      - 'website/tests/Feature/HostingResellerWindowsLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/n8n-seo.php'
@@ -107,6 +108,7 @@ jobs:
             website/tests/Feature/HostingResellerWordpressLocalizationTest.php \
             website/tests/Feature/HostingResellerLinuxLocalizationTest.php \
             website/tests/Feature/HostingResellerDirectadminLocalizationTest.php \
+            website/tests/Feature/HostingResellerWindowsLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/hosting.php \
             website/resources/content/n8n-seo.php \
@@ -212,6 +214,7 @@ jobs:
           php -l tests/Feature/HostingResellerWordpressLocalizationTest.php
           php -l tests/Feature/HostingResellerLinuxLocalizationTest.php
           php -l tests/Feature/HostingResellerDirectadminLocalizationTest.php
+          php -l tests/Feature/HostingResellerWindowsLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
@@ -234,4 +237,5 @@ jobs:
             tests/Feature/HostingResellerWordpressLocalizationTest.php \
             tests/Feature/HostingResellerLinuxLocalizationTest.php \
             tests/Feature/HostingResellerDirectadminLocalizationTest.php \
+            tests/Feature/HostingResellerWindowsLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
