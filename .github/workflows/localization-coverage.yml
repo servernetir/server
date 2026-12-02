@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Select runtime fixture checks for article and rendering changes
+      - name: Select runtime fixture checks for article and catalog rendering changes
         id: growth_render
         env:
           GROWTH_BASE: ${{ github.event.pull_request.base.sha }}
@@ -68,7 +68,9 @@ jobs:
           fi
           growth_diff=$(git -C .. diff --name-only "$GROWTH_BASE" HEAD -- \
             .github/workflows/localization-coverage.yml website/tests/Feature/GrowthArticleLocaleRenderTest.php \
+            website/tests/Feature/CloudIaasLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
+            website/config/catalog/cloud.php website/config/hosting.php \
             website/resources/content/growth website/resources/content/growth-locales \
             'website/resources/views/pages/blog*.blade.php' website/resources/views/layouts/site.blade.php \
             website/app/Http/Controllers/BlogController.php website/app/Services/BlogRepository.php \
@@ -126,7 +128,7 @@ jobs:
           extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
           coverage: none
           tools: composer:v2
-      - name: Install locked dependencies for the isolated article render
+      - name: Install locked dependencies for isolated localization renders
         if: steps.growth_render.outputs.required == 'true'
         run: |
           set -euo pipefail
@@ -134,7 +136,7 @@ jobs:
           test ! -e bootstrap/cache/config.php
           composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
           composer check-platform-reqs
-      - name: Render all reviewed growth articles in the real shared blog
+      - name: Render reviewed content in the real shared templates
         if: steps.growth_render.outputs.required == 'true'
         env:
           APP_ENV: testing
@@ -151,7 +153,9 @@ jobs:
         run: |
           set -euo pipefail
           php -l tests/Feature/GrowthArticleLocaleRenderTest.php
+          php -l tests/Feature/CloudIaasLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
-            tests/Feature/GrowthArticleLocaleRenderTest.php --display-warnings --fail-on-warning --colors=never
+            tests/Feature/GrowthArticleLocaleRenderTest.php tests/Feature/CloudIaasLocalizationTest.php \
+            --display-warnings --fail-on-warning --colors=never

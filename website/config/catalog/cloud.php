@@ -6,8 +6,24 @@
 |--------------------------------------------------------------------------
 */
 
-$traffic = ['fa' => 'ترافیک نامحدود', 'en' => 'Unlimited traffic', 'tr' => 'Sınırsız trafik'];
-$api = ['fa' => 'API و CLI کامل', 'en' => 'Full API & CLI', 'tr' => 'Tam API ve CLI'];
+$traffic = [
+    'fa' => 'ترافیک نامحدود',
+    'en' => 'Unlimited traffic',
+    'tr' => 'Sınırsız trafik',
+    'ru' => 'Безлимитный трафик',
+    'az' => 'Limitsiz trafik',
+    'fr' => 'Trafic illimité',
+    'ar' => 'حركة مرور غير محدودة',
+];
+$api = [
+    'fa' => 'API و CLI کامل',
+    'en' => 'Full API & CLI',
+    'tr' => 'Tam API ve CLI',
+    'ru' => 'Полный API и CLI',
+    'az' => 'Tam API və CLI',
+    'fr' => 'API et CLI complets',
+    'ar' => 'واجهة API وCLI كاملتان',
+];
 
 $mk = fn (string $name, int $pid, int $irt, float $eur, array $specs, bool $pop = false) =>
     array_filter(['name' => $name, 'pid' => $pid, 'irt' => $irt, 'eur' => $eur, 'specs' => $specs, 'popular' => $pop]);
@@ -29,11 +45,27 @@ return [
         'tr' => ['t' => 'Bulut Altyapı (IaaS)', 'tag' => 'Saatlik ödeme · Tam API',
             'hero_t' => 'Saniyeler içinde, tek API ile', 'hero_g' => 'bulut altyapısı.',
             'hero_d' => 'Sunucular, özel ağlar, güvenlik duvarları ve depolama — hepsi API ile, saatlik faturalandırma.'],
+        'ru' => ['t' => 'Облачная инфраструктура (IaaS)', 'tag' => 'Почасовая оплата · Полный API',
+            'hero_t' => 'Облачная инфраструктура', 'hero_g' => 'за секунды через единый API.',
+            'hero_d' => 'Серверы, частные сети, межсетевые экраны и хранилища — всё управляется через API и оплачивается почасово. Инфраструктура как код, которая масштабируется вместе с вами.'],
+        'az' => ['t' => 'Bulud infrastrukturu (IaaS)', 'tag' => 'Saatlıq ödəniş · Tam API',
+            'hero_t' => 'Bulud infrastrukturu', 'hero_g' => 'bir API ilə saniyələr içində.',
+            'hero_d' => 'Serverlər, şəxsi şəbəkələr, təhlükəsizlik divarları və saxlanc — hamısı API ilə idarə olunur və saatlıq ödənilir. Sizinlə birlikdə miqyaslanan kod kimi infrastruktur.'],
+        'fr' => ['t' => 'Infrastructure cloud (IaaS)', 'tag' => 'Facturation horaire · API complète',
+            'hero_t' => 'Infrastructure cloud', 'hero_g' => 'en quelques secondes, via une seule API.',
+            'hero_d' => 'Serveurs, réseaux privés, pare-feu et stockage : tout est piloté par API et facturé à l’heure. Une infrastructure en tant que code qui évolue avec vous.'],
+        'ar' => ['t' => 'البنية التحتية السحابية (IaaS)', 'tag' => 'فوترة بالساعة · واجهة API كاملة',
+            'hero_t' => 'بنية تحتية سحابية', 'hero_g' => 'خلال ثوانٍ، عبر واجهة API واحدة.',
+            'hero_d' => 'الخوادم والشبكات الخاصة وجدران الحماية والتخزين — كلها تُدار عبر API وتُحاسب بالساعة. بنية تحتية كرمز تتوسع مع نمو أعمالك.'],
         'chips' => ['Hourly Billing', 'REST API + CLI', 'Terraform Provider', 'Private Networking', 'NVMe RAID-10'],
         'signature' => ['type' => 'term',
             'fa' => ['t' => 'زیرساخت با یک خط دستور', 'd' => 'CLI سرورنت — سرور بسازید، اسنپ‌شات بگیرید، مقیاس بدهید'],
             'en' => ['t' => 'Infrastructure in one command', 'd' => 'The ServerNet CLI — create servers, snapshot, scale'],
             'tr' => ['t' => 'Tek komutla altyapı', 'd' => 'ServerNet CLI — sunucu oluşturun, snapshot alın, ölçekleyin'],
+            'ru' => ['t' => 'Инфраструктура одной командой', 'd' => 'ServerNet CLI — создавайте серверы, снимки и масштабируйте ресурсы'],
+            'az' => ['t' => 'Bir əmrlə infrastruktur', 'd' => 'ServerNet CLI — server yaradın, snapshot alın və miqyaslandırın'],
+            'fr' => ['t' => 'L’infrastructure en une commande', 'd' => 'La CLI ServerNet : créez des serveurs, prenez des instantanés et adaptez les ressources'],
+            'ar' => ['t' => 'البنية التحتية بأمر واحد', 'd' => 'واجهة أوامر ServerNet — أنشئ الخوادم وخذ اللقطات ووسّع الموارد'],
             'lines' => [
                 ['c', '# Create a server with the ServerNet CLI'],
                 ['p', '$ snet server create --plan c-2 --image ubuntu-24.04 --region ir-thr'],
@@ -44,16 +76,20 @@ return [
                 ['ok', '✔ resized live — no reboot required'],
             ]],
         'plans' => [
-            $mk('C-1', 170, 590000, 5.90, ['1 vCPU / 2 GB RAM', '25 GB NVMe', ['fa' => '~۸۲۰ تومان/ساعت', 'en' => '~€0.009/hour', 'tr' => '~€0,009/saat'], $traffic, $api]),
-            $mk('C-2', 171, 1090000, 10.90, ['2 vCPU / 4 GB RAM', '60 GB NVMe', ['fa' => '~۱,۵۲۰ تومان/ساعت', 'en' => '~€0.016/hour', 'tr' => '~€0,016/saat'], $traffic, $api], true),
-            $mk('C-4', 172, 1990000, 19.90, ['4 vCPU / 8 GB RAM', '120 GB NVMe', ['fa' => '~۲,۷۷۰ تومان/ساعت', 'en' => '~€0.028/hour', 'tr' => '~€0,028/saat'], $traffic, $api]),
-            $mk('C-8', 173, 3790000, 37.90, ['8 vCPU / 16 GB RAM', '240 GB NVMe', ['fa' => '~۵,۲۷۰ تومان/ساعت', 'en' => '~€0.053/hour', 'tr' => '~€0,053/saat'], $traffic, $api]),
+            $mk('C-1', 170, 590000, 5.90, ['1 vCPU / 2 GB RAM', '25 GB NVMe', ['fa' => '~۸۲۰ تومان/ساعت', 'en' => '~€0.009/hour', 'tr' => '~€0,009/saat', 'ru' => '~€0.009/час', 'az' => '~€0.009/saat', 'fr' => '~€0.009/heure', 'ar' => '~€0.009/ساعة'], $traffic, $api]),
+            $mk('C-2', 171, 1090000, 10.90, ['2 vCPU / 4 GB RAM', '60 GB NVMe', ['fa' => '~۱,۵۲۰ تومان/ساعت', 'en' => '~€0.016/hour', 'tr' => '~€0,016/saat', 'ru' => '~€0.016/час', 'az' => '~€0.016/saat', 'fr' => '~€0.016/heure', 'ar' => '~€0.016/ساعة'], $traffic, $api], true),
+            $mk('C-4', 172, 1990000, 19.90, ['4 vCPU / 8 GB RAM', '120 GB NVMe', ['fa' => '~۲,۷۷۰ تومان/ساعت', 'en' => '~€0.028/hour', 'tr' => '~€0,028/saat', 'ru' => '~€0.028/час', 'az' => '~€0.028/saat', 'fr' => '~€0.028/heure', 'ar' => '~€0.028/ساعة'], $traffic, $api]),
+            $mk('C-8', 173, 3790000, 37.90, ['8 vCPU / 16 GB RAM', '240 GB NVMe', ['fa' => '~۵,۲۷۰ تومان/ساعت', 'en' => '~€0.053/hour', 'tr' => '~€0,053/saat', 'ru' => '~€0.053/час', 'az' => '~€0.053/saat', 'fr' => '~€0.053/heure', 'ar' => '~€0.053/ساعة'], $traffic, $api]),
         ],
         'features' => ['hourly', 'scale', 'instant', 'net10', 'backup', 'support'],
         'faqs' => ['activation',
             ['fa' => ['q' => 'Terraform و Ansible پشتیبانی می‌شود؟', 'a' => 'بله — Provider رسمی Terraform و کالکشن Ansible داریم؛ به‌علاوه REST API کامل با مستندات OpenAPI و SDK پایتون/Node.'],
              'en' => ['q' => 'Do you support Terraform and Ansible?', 'a' => 'Yes — we ship an official Terraform provider and Ansible collection, plus a full REST API with OpenAPI docs and Python/Node SDKs.'],
-             'tr' => ['q' => 'Terraform ve Ansible destekleniyor mu?', 'a' => 'Evet — resmi Terraform provider ve Ansible koleksiyonumuz var; ayrıca OpenAPI dokümanlı tam REST API.']],
+             'tr' => ['q' => 'Terraform ve Ansible destekleniyor mu?', 'a' => 'Evet — resmi Terraform provider ve Ansible koleksiyonumuz var; ayrıca OpenAPI dokümanlı tam REST API.'],
+             'ru' => ['q' => 'Поддерживаются ли Terraform и Ansible?', 'a' => 'Да — мы предоставляем официальный провайдер Terraform и коллекцию Ansible, а также полный REST API с документацией OpenAPI и SDK для Python/Node.'],
+             'az' => ['q' => 'Terraform və Ansible dəstəklənir?', 'a' => 'Bəli — rəsmi Terraform provider və Ansible kolleksiyası, həmçinin OpenAPI sənədləri və Python/Node SDK-ları olan tam REST API təqdim edirik.'],
+             'fr' => ['q' => 'Prenez-vous en charge Terraform et Ansible ?', 'a' => 'Oui — nous proposons un provider Terraform officiel et une collection Ansible, ainsi qu’une API REST complète avec documentation OpenAPI et SDK Python/Node.'],
+             'ar' => ['q' => 'هل تدعمون Terraform وAnsible؟', 'a' => 'نعم — نوفر مزود Terraform رسميًا ومجموعة Ansible، بالإضافة إلى واجهة REST API كاملة مع توثيق OpenAPI وحزم SDK لـ Python وNode.']],
             'os', 'refund',
         ],
     ],
