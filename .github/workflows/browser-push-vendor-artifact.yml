@@ -46,13 +46,21 @@ jobs:
           test ! -e .env
           export COMPOSER_HOME="$RUNNER_TEMP/browser-push-composer-home"
           composer validate --no-check-publish --no-plugins
-          # Do not generate an app classmap from a development tree. The later,
-          # separately reviewed production install regenerates autoload against
-          # the exact installed app, offline, with scripts/plugins disabled.
+          # Install dependencies without any application checkout/classmap.
           composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          # Production currently uses a non-authoritative App PSR-4 autoloader
+          # with zero app classmap entries, and has no Composer on PATH.
+          # Generate only dependency maps in an isolated minimal fixture. The
+          # app/ and database/ fixtures are never included in the archive.
+          mkdir -p app database/factories database/seeders
+          printf '%s\n' '<?php function servernet_artifact_fixture_smoke(): bool { return true; }' > app/helpers.php
+          composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+          # Place this fixture after the autoload build to prove PSR-4 fallback.
+          printf '%s\n' '<?php namespace App; final class ReleaseArtifactSmoke {}' > app/ReleaseArtifactSmoke.php
+          php -r '$l=require "vendor/autoload.php"; $app=getcwd()."/app/"; $map=array_filter($l->getClassMap(),fn($p)=>str_starts_with($p,$app)); if ($map || $l->isClassMapAuthoritative() || !isset($l->getPrefixesPsr4()["App\\"]) || !class_exists("App\\ReleaseArtifactSmoke") || !class_exists("Minishlink\\WebPush\\WebPush") || !class_exists("Illuminate\\Foundation\\Application") || !servernet_artifact_fixture_smoke()) exit(1); echo "Verified relative application PSR-4 and web-push dependency autoload\n";'
           composer check-platform-reqs --no-dev --no-plugins
           test ! -e .env
-          test ! -e vendor/autoload.php
+          test -f vendor/autoload.php
           sha256sum --check <<'PINNED'
           dd38bc9d752ed4f905dfbe5e56baac3ff7df25c38dc9afe97cac46690a90e2fa  composer.json
           552ca38059e06789182ed48282641949252509eab9cf825b93f702b1a615d085  composer.lock
@@ -71,7 +79,9 @@ jobs:
                   assert stat.S_ISDIR(mode) or stat.S_ISREG(mode), 'non-regular vendor entry'
           metadata = {'source_commit': os.environ['FEATURE_COMMIT'], 'scope': 'dependency-only',
                       'production_install_authorized': False, 'packages': len(actual),
-                      'autoload_generated': False, 'run_id': os.environ['GITHUB_RUN_ID']}
+                      'autoload_generated': True, 'application_source_included': False,
+                      'app_classmap_entries': 0, 'classmap_authoritative': False,
+                      'run_id': os.environ['GITHUB_RUN_ID']}
           pathlib.Path('BUILD.json').write_text(json.dumps(metadata, sort_keys=True) + '\n')
           PY
       - name: Package immutable dependency artifact
