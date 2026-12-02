@@ -13,6 +13,8 @@ from araz_admin_scope import (
 )
 
 from transaction import ReleaseError, read_relative
+from studio_ads_scope import (STUDIO_ADS_RELEASE, expected_profile as studio_ads_profile,
+                              expected_rows as studio_ads_rows)
 from seo_discovery_release_scope import (
     SEO_DISCOVERY_RELEASE, expected_profile as seo_discovery_profile,
     expected_rows as seo_discovery_rows,
@@ -75,6 +77,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    STUDIO_ADS_RELEASE: 'compiled-exact-studio-ads-profile',
     **SHARED_HOME_PROFILE_NAMES,
     ARAZ_ADMIN_RELEASE: 'araz-admin-entry-profile.json',
     PUBLIC_FOLLOWUP_RELEASE: 'localization-customer-public-followup-profile.json',
@@ -240,6 +243,8 @@ def profile(release=RELEASE):
     # Distributed beside, and reviewed with, the operator's trusted executor.
     # A bundle cannot enroll or modify a profile.
     require(release in PROFILE_NAMES, 'unknown_release')
+    if release == STUDIO_ADS_RELEASE:
+        return studio_ads_profile()
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
     if release == ARAZ_ADMIN_RELEASE:
@@ -443,6 +448,9 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == STUDIO_ADS_RELEASE:
+        require(enrolled == studio_ads_profile() and rows == studio_ads_rows(), 'unexpected_studio_ads_scope')
+        return
     if release in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
         require(rows == shared_home_rows(release), 'unexpected_shared_home_scope')
@@ -540,6 +548,8 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == STUDIO_ADS_RELEASE:
+        require(enrolled == studio_ads_profile() and overlays_raw == canonical({}), 'unexpected_studio_ads_metadata')
     if enrolled['release'] in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
     if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:

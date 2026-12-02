@@ -29,6 +29,9 @@ from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE
 from bundle import validate_public_followup_profile
 from localization_shared_home_scope import ENROLLED_RELEASES as SHARED_HOME_RELEASES
 from bundle import validate_shared_home_profile
+from studio_ads_scope import (STUDIO_ADS_RELEASE, SOURCE_COMMIT as STUDIO_ADS_COMMIT,
+                              expected_profile as studio_ads_profile, manifest as studio_ads_manifest)
+from transaction import read_relative
 
 
 def git(repo, *args):
@@ -62,8 +65,38 @@ def put(path, value):
         handle.write(value)
 
 
+def stage(output, manifest, overlays, blobs):
+    # Entire immutable input is verified before creating a capsule.
+    require(output.parent.is_dir() and output.parent.resolve() == output.parent, 'invalid_output_parent')
+    output.mkdir(mode=0o700)
+    (output/'sources').mkdir(mode=0o700)
+    put(output/'manifest.json', manifest)
+    put(output/'reconciliation-overlays.json', overlays)
+    for index, data in enumerate(blobs):
+        put(output/'sources'/f'{index:02d}', data)
+    return len(blobs)
+
+
+def assemble_studio_ads(studio_tree, output, enrolled):
+    require(enrolled == studio_ads_profile(), 'unexpected_studio_ads_profile')
+    require(git(studio_tree, 'rev-parse', 'HEAD').decode().strip() == STUDIO_ADS_COMMIT, 'unexpected_studio_checkout')
+    require(not git(studio_tree, 'status', '--porcelain', '--untracked-files=no'), 'dirty_studio_checkout')
+    manifest, overlays = studio_ads_manifest(), canonical({})
+    validate_metadata(manifest, overlays, enrolled)
+    blobs = []
+    for pin in enrolled['git_blobs']:
+        path = pin['source']
+        data = (integration_blob(studio_tree, STUDIO_ADS_COMMIT, path, MAX_BLOB) if path.endswith('.py')
+                else read_relative(studio_tree, path, MAX_BLOB)[0])
+        require(sha(data) == pin['sha256'], 'studio_release_blob_mismatch:'+path)
+        blobs.append(data)
+    return stage(output, manifest, overlays, blobs)
+
+
 def assemble(repo, output, enrolled):
     release = enrolled['release']
+    if release == STUDIO_ADS_RELEASE:
+        return assemble_studio_ads(repo, output, enrolled)
     if release in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
@@ -114,22 +147,17 @@ def assemble(repo, output, enrolled):
         data = read_blob(repo, enrolled['git_source_commit'], pinned['source'], MAX_BLOB)
         require(sha(data) == pinned['sha256'], 'git_blob_digest_mismatch')
         blobs.append(data)
-    # Entire immutable input is verified before creating a capsule.
-    require(output.parent.is_dir() and output.parent.resolve() == output.parent, 'invalid_output_parent')
-    output.mkdir(mode=0o700)
-    (output/'sources').mkdir(mode=0o700)
-    put(output/'manifest.json', manifest)
-    put(output/'reconciliation-overlays.json', overlays)
-    for index, data in enumerate(blobs):
-        put(output/'sources'/f'{index:02d}', data)
-    return len(blobs)
+    return stage(output, manifest, overlays, blobs)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='New absolute destination in a private development workspace')
     parser.add_argument('--release', choices=PROFILE_NAMES, default=RELEASE)
+    parser.add_argument('--studio-tree', type=Path, help='Exact Studio checkout with reviewed built assets; only for the Studio Ads capsule')
     args = parser.parse_args()
     require(args.output.is_absolute() and '..' not in args.output.parts, 'invalid_output_path')
-    count = assemble(HERE.parents[1], args.output, profile(args.release))
-    print(f'capsule_complete: {count} verified Git blobs; no runtime deployment')
+    require((args.studio_tree is not None) == (args.release == STUDIO_ADS_RELEASE), 'unexpected_studio_tree_argument')
+    count = assemble(args.studio_tree or HERE.parents[1], args.output, profile(args.release))
+    label = 'verified pinned inputs' if args.release == STUDIO_ADS_RELEASE else 'verified Git blobs'
+    print(f'capsule_complete: {count} {label}; no runtime deployment')
