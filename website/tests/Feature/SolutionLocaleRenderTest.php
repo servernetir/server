@@ -57,7 +57,7 @@ class SolutionLocaleRenderTest extends TestCase
     public function test_reviewed_solution_content_and_hub_cards_use_native_values_in_the_shared_views(): void
     {
         $this->withoutExceptionHandling();
-        foreach (['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design', 'remote'] as $slug) {
+        foreach (['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design', 'remote', 'bpmn-designer'] as $slug) {
             $solution = config('solutions.'.$slug);
             foreach (self::LOCALES as $locale => $dir) {
             self::assertArrayHasKey($locale, $solution, $locale.'/direct locale');
@@ -89,7 +89,18 @@ class SolutionLocaleRenderTest extends TestCase
                 self::assertSame($item['t'], $dom->evaluate('normalize-space(.)', $trust->item($i)), $locale.'/trust label');
             }
             foreach (['features' => 'sol-feat', 'steps' => 'sol-step'] as $group => $class) {
-                $cards = $dom->query('//*[contains(concat(" ",normalize-space(@class)," ")," '.$class.' ")]');
+                $context = null;
+                if ($group === 'features') {
+                    foreach ($dom->query('//section') as $section) {
+                        if ($dom->evaluate('normalize-space(.//h2)', $section) === $s['features_t']) {
+                            $context = $section;
+                            break;
+                        }
+                    }
+                    self::assertNotNull($context, $locale.'/features section');
+                }
+                $scope = $context === null ? '//*' : './/*';
+                $cards = $dom->query($scope.'[contains(concat(" ",normalize-space(@class)," ")," '.$class.' ")]', $context);
                 self::assertCount(count($s[$group]), $cards, $locale.'/'.$group.' count');
                 foreach ($s[$group] as $i => $card) {
                     self::assertSame($card['t'], $dom->evaluate('normalize-space(h3)', $cards->item($i)), $locale.'/'.$group.'/title');
