@@ -1,0 +1,30 @@
+{
+  "release": "iran-vps-catalog-compat-20261202",
+  "repository": "servernetir/server",
+  "manifest_commit": "14f3a9042096c6a9176cca16bd1a82ce59a4984b",
+  "git_source_commit": "2ee3351a3209e4c0d48108a324c918e1309e703f",
+  "manifest_sha256": "a791d6f4d1e13836e6877dc02dcf65fff07bfaa9627c2ff97c59f427e93a8fb2",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/partials/vps-plan-table.blade.php",
+      "destination": "servernet_app/resources/views/partials/vps-plan-table.blade.php",
+      "sha256": "603a0ec95b998533a86561a82f5be6be4cd5cae53dffde1d1b0aa52350f435fe"
+    },
+    {
+      "source": "website/resources/views/pages/vps-country.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-country.blade.php",
+      "sha256": "2b63fa53ca5e2d20c43525af8ce10fd953500d3317ab98c585b955d46b45c35e"
+    },
+    {
+      "source": "website/app/Services/Cloud/PublicVpsCatalog.php",
+      "destination": "servernet_app/app/Services/Cloud/PublicVpsCatalog.php",
+      "sha256": "1e14e16cf26c0d0f827ee5923876a4aada85296eb03f0025c526a33cb0b5b27e"
+    },
+    {
+      "source": "website/app/Http/Controllers/CountryVpsController.php",
+      "destination": "servernet_app/app/Http/Controllers/CountryVpsController.php",
+      "sha256": "64504480861736766573f23287df7e122c1e41e6963f00d7b872cb4dac9d9c94"
+    }
+  ]
+}
