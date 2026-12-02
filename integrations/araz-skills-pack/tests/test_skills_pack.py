@@ -275,6 +275,7 @@ class InstallationTest(unittest.TestCase):
         stack = contextlib.ExitStack()
         self.addCleanup(stack.close)
         for name, value in {'HOME': home, 'SKILLS': skills, 'DEST': skills / 'servernet-approved', 'STATE': state,
+                            'ARCHIVES': skills.parent / 'servernet-skill-archives',
                             'TOOLS': tools, 'ENGINE': home / 'engine'}.items():
             stack.enter_context(patch.object(installer, name, value))
         stack.enter_context(patch.object(installer.subprocess, 'run', return_value=SimpleNamespace(stdout=self.manifest['engine_sha'] + '\n')))
@@ -292,6 +293,8 @@ class InstallationTest(unittest.TestCase):
         self.assertTrue((installer.TOOLS / 'requirements.lock').exists())
         self.assertEqual(self.existing.read_bytes(), before)
         self.assertFalse((installer.HOME / '.local/bin/hf').exists())
+        self.assertEqual(list(installer.SKILLS.rglob('SKILL.md')), [self.existing])
+        self.assertEqual(len(list(installer.ARCHIVES.rglob('SKILL.md'))), 8)
 
     def test_rollback_refuses_a_later_manual_edit(self):
         installer.apply(ROOT, self.manifest)
@@ -336,6 +339,28 @@ class InstallationTest(unittest.TestCase):
         self.assertEqual(binary.read_text(), 'existing executable')
         self.assertFalse(installer.DEST.exists())
 
+    def test_archive_symlink_is_rejected_before_activation(self):
+        elsewhere = self.root / 'elsewhere'; elsewhere.mkdir()
+        installer.ARCHIVES.symlink_to(elsewhere, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'archive directory'):
+            installer.apply(ROOT, self.manifest)
+        self.assertFalse(installer.DEST.exists())
+        self.assertEqual(list(installer.SKILLS.rglob('SKILL.md')), [self.existing])
+        self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def test_staged_copies_are_absent_from_the_native_index(self):
+        rename = os.rename
+        checked = []
+        def verify_before_rename(source, target):
+            if Path(target) == installer.DEST:
+                self.assertEqual(list(installer.SKILLS.rglob('SKILL.md')), [self.existing])
+                self.assertEqual(Path(source).parent, installer.ARCHIVES)
+                checked.append(True)
+            return rename(source, target)
+        with patch.object(installer.os, 'rename', side_effect=verify_before_rename):
+            installer.apply(ROOT, self.manifest)
+        self.assertEqual(checked, [True])
+
     def test_partial_wrapper_failure_rolls_back_only_the_new_payload(self):
         real_link = os.link
         calls = []
@@ -351,6 +376,7 @@ class InstallationTest(unittest.TestCase):
         self.assertFalse(installer.DEST.exists())
         self.assertEqual(self.existing.read_bytes(), before)
         self.assertEqual(list((installer.HOME / '.local/bin').glob('*')), [])
+        self.assertEqual(list(installer.SKILLS.rglob('SKILL.md')), [self.existing])
         receipt = installer.STATE / ('install-' + self.manifest['package_id'][:16] + '.json')
         self.assertEqual(json.loads(receipt.read_text())['status'], 'rolled_back')
 

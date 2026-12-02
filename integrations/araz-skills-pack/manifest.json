@@ -32,12 +32,12 @@
     "skills/watchers/scripts/watch_http_json.py": "35c0f1f2d6370a8959d68ea4843fc9165e77f2afb8fb878e5d852972c0ccb88f",
     "skills/watchers/scripts/watch_rss.py": "eda7611b634384ecb072025c7be6e285fbccc12a0a7a4970cc2b3123d6247877"
   },
-  "package_id": "f920b9a014094ab675e0072af31032fc5e69b1b4a31b12adbc2069b5bd292632",
+  "package_id": "68e230cb31bd9b97e7f3d22937ad3711c540ac87a7ea6cae7496192a27f59227",
   "runtime_files": {
     "fixtures/multilingual.html": "10f68c423d99bf33981928844f0684fdffe8bf5199c8b390e35880212bb85d71",
-    "install.py": "b82ccd2ece4c22888218de007b541e6238cace94f30bbc9949e160abea8e9edd",
+    "install.py": "6b918fbd17ab3eadcfaf5acec6b68ab1e5a3888d80216f164c7921fc09c5391a",
     "tests/native_acceptance.py": "a8fa9a4d9dbf69e8139dd07fd576b8f2983abb64a1dc25b68fbe671cc140e9af",
-    "tests/test_skills_pack.py": "e02bfecc84795f87cf8846e6499cbda0e01d6cddced166a81ab9108fd0bb3d73"
+    "tests/test_skills_pack.py": "2826dc4411e6eb0660712231e2369a1667478714bc5c3d595458a3d5f3b2c55f"
   },
   "schema": 1,
   "skills": [
