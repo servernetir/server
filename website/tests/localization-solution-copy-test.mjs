@@ -5,9 +5,9 @@ import { flatten, parseDictionary, validateValue } from '../scripts/localization
 const config = parseDictionary(readFileSync(new URL('../config/solutions.php', import.meta.url), 'utf8'));
 const languages = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 const reviewed = ['ru', 'az', 'fr', 'ar'];
-const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services'];
+const slugs = ['ai-agents', 'infrastructure', 'managed', 'seo-services', 'web-design'];
 const sorted = keys => [...keys].sort();
-const fixed = (key, value) => key.endsWith('.href') || key.endsWith('.icon') || value === '24/7';
+const fixed = (key, value) => typeof value !== 'string' || key.endsWith('.href') || key.endsWith('.icon') || value === '24/7';
 const technical = ['ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'Google', 'CRM', 'API', 'SLA'];
 const nativeSameAsEnglish = new Set([
     'infrastructure.cta2.label/fr', 'infrastructure.features_badge/fr',
@@ -19,9 +19,11 @@ function shape(a, b, label) {
         assert.ok(b instanceof Map, label);
         assert.deepEqual(sorted(b.keys()), sorted(a.keys()), label);
         for (const [k, value] of a) shape(value, b.get(k), `${label}.${k}`);
-    } else {
+    } else if (typeof a === 'string') {
         assert.equal(typeof b, 'string', label);
         assert.ok(b.trim(), `${label}: empty text`);
+    } else {
+        assert.equal(b, a, `${label}: scalar contract`);
     }
 }
 
