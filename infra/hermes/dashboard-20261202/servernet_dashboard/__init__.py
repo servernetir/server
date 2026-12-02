@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import os
 import secrets
 import threading
@@ -34,6 +35,12 @@ MAX_TOKEN_BYTES = 16384
 
 def _b64(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def _numeric_date(value) -> bool:
+    # Passport/Lcobucci emits fractional NumericDates. Booleans, strings and
+    # non-finite floats are not dates; do not coerce untrusted claim values.
+    return type(value) is int or (type(value) is float and math.isfinite(value))
 
 
 class ServerNetProvider(DashboardAuthProvider):
@@ -118,8 +125,8 @@ class ServerNetProvider(DashboardAuthProvider):
             if (not isinstance(aud, list) or set(aud) != {self.client_id, RESOURCE}
                     or data.get("iss") != ORIGIN or str(data.get("sub")) != self.owner_id
                     or data.get("scopes") != [SCOPE]
-                    or type(data.get("exp")) is not int or data["exp"] <= now
-                    or type(data.get("nbf")) is not int or data["nbf"] > now):
+                    or not _numeric_date(data.get("exp")) or data["exp"] <= now
+                    or not _numeric_date(data.get("nbf")) or data["nbf"] > now):
                 return None
             return data
         except (ValueError, TypeError, AttributeError, UnicodeError):
@@ -156,7 +163,7 @@ class ServerNetProvider(DashboardAuthProvider):
             raise ProviderError("Unexpected ServerNet owner verification response") from None
         session = Session(
             user_id=self.owner_id, email="", display_name="ServerNet owner", org_id="",
-            provider=self.name, expires_at=claims["exp"],
+            provider=self.name, expires_at=int(claims["exp"]),
             access_token=access_token, refresh_token="",
         )
         with self._lock:
