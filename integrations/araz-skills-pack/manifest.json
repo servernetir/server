@@ -20,7 +20,7 @@
     "skills/hf-mem/SKILL.md": "d3dc7bb2cb14ce9b4571dc6cefe367cbb3c24f7777affd3df6794075565926e4",
     "skills/huggingface-best/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     "skills/huggingface-best/SKILL.md": "73ef92c4a5a07230c3bc9308c3595ef2c83c9f32e99d7e38ed90cb797865cfc5",
-    "skills/playwright-cli/LICENSE": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda",
+    "skills/playwright-cli/LICENSE": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b",
     "skills/playwright-cli/SKILL.md": "e23e8e8636b99871ffe6f9431f29f3f62a75a66ee664d0bfa108be66205b9c44",
     "skills/skill-auditor/LICENSE": "2a627110ef2c36d4a3082cdc8ea02bbe9bf5b4d17079504aa8b023e86a676502",
     "skills/skill-auditor/SKILL.md": "9ebf24450af56033286cf84ad23991e916d0a6133709c8e72bebdb1ae94549bd",
@@ -32,7 +32,7 @@
     "skills/watchers/scripts/watch_http_json.py": "35c0f1f2d6370a8959d68ea4843fc9165e77f2afb8fb878e5d852972c0ccb88f",
     "skills/watchers/scripts/watch_rss.py": "eda7611b634384ecb072025c7be6e285fbccc12a0a7a4970cc2b3123d6247877"
   },
-  "package_id": "3b7fb3217712896203c240bd9a0d819ff0c74fc10a8dac50bdd86ff142679f29",
+  "package_id": "b660dba69ed3fa93535ab88af651f218fd67ceb609867e2f36f7669c7f479ffd",
   "runtime_files": {
     "fixtures/multilingual.html": "10f68c423d99bf33981928844f0684fdffe8bf5199c8b390e35880212bb85d71",
     "install.py": "b82ccd2ece4c22888218de007b541e6238cace94f30bbc9949e160abea8e9edd",
