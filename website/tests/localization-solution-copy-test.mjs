@@ -5,12 +5,14 @@ import { flatten, parseDictionary, validateValue } from '../scripts/localization
 const config = parseDictionary(readFileSync(new URL('../config/solutions.php', import.meta.url), 'utf8'));
 const languages = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 const reviewed = ['ru', 'az', 'fr', 'ar'];
-const solution = config.get('ai-agents');
-const source = solution.get('en');
-const ref = flatten(source);
+const slugs = ['ai-agents', 'infrastructure', 'managed'];
 const sorted = keys => [...keys].sort();
-const fixed = key => key.endsWith('.href') || key.endsWith('.icon') || key === 'stats.0.n';
-const technical = ['ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'CRM', 'API'];
+const fixed = (key, value) => key.endsWith('.href') || key.endsWith('.icon') || value === '24/7';
+const technical = ['ServerNet', 'WhatsApp', 'Telegram', 'Instagram', 'CRM', 'API', 'SLA'];
+const nativeSameAsEnglish = new Set([
+    'infrastructure.cta2.label/fr', 'infrastructure.features_badge/fr',
+    'managed.cta2.label/fr', 'managed.features_badge/fr',
+]);
 
 function shape(a, b, label) {
     if (a instanceof Map) {
@@ -23,27 +25,39 @@ function shape(a, b, label) {
     }
 }
 
-assert.deepEqual(sorted(solution.keys()), sorted(['icon', 'accent', ...languages]));
-for (const locale of languages) shape(source, solution.get(locale), `ai-agents/${locale}`);
+let fields = 0;
+let fixedContracts = 0;
+for (const slug of slugs) {
+    const solution = config.get(slug);
+    const source = solution.get('en');
+    const ref = flatten(source);
+    fields += ref.size;
+    assert.deepEqual(sorted(solution.keys()), sorted(['icon', 'accent', ...languages]), slug);
+    for (const locale of languages) shape(source, solution.get(locale), `${slug}/${locale}`);
 
-for (const locale of reviewed) {
-    const target = flatten(solution.get(locale));
-    const allowed = locale === 'ru' ? /[\p{Script=Cyrillic}\p{Script=Latin}]/u
-        : locale === 'ar' ? /[\p{Script=Arabic}\p{Script=Latin}]/u : /\p{Script=Latin}/u;
-    for (const [key, value] of ref) {
-        const copy = target.get(key);
-        const label = `ai-agents.${key}/${locale}`;
-        if (fixed(key)) {
-            assert.equal(copy, value, `${label}: route, icon or numeric display constant`);
-            continue;
+    for (const locale of reviewed) {
+        const target = flatten(solution.get(locale));
+        const allowed = locale === 'ru' ? /[\p{Script=Cyrillic}\p{Script=Latin}]/u
+            : locale === 'ar' ? /[\p{Script=Arabic}\p{Script=Latin}]/u : /\p{Script=Latin}/u;
+        for (const [key, value] of ref) {
+            const copy = target.get(key);
+            const label = `${slug}.${key}/${locale}`;
+            if (fixed(key, value)) {
+                assert.equal(copy, value, `${label}: route, icon or numeric display constant`);
+                continue;
+            }
+            if (copy.trim().toLowerCase() === value.trim().toLowerCase()) {
+                assert.ok(nativeSameAsEnglish.has(label), `${label}: copied English`);
+            } else {
+                assert.equal(validateValue(`solutions.${slug}.${key}`, value, copy, locale), null, label);
+            }
+            for (const letter of copy) {
+                if (/\p{L}/u.test(letter)) assert.ok(allowed.test(letter), `${label}: unexpected script`);
+            }
+            for (const token of technical.filter(t => value.includes(t))) assert.ok(copy.includes(token), `${label}: missing ${token}`);
         }
-        assert.equal(validateValue(`solutions.ai-agents.${key}`, value, copy, locale), null, label);
-        assert.notEqual(copy.trim().toLowerCase(), value.trim().toLowerCase(), `${label}: copied English`);
-        for (const letter of copy) {
-            if (/\p{L}/u.test(letter)) assert.ok(allowed.test(letter), `${label}: unexpected script`);
-        }
-        for (const token of technical.filter(t => value.includes(t))) assert.ok(copy.includes(token), `${label}: missing ${token}`);
     }
+    fixedContracts += [...ref].filter(([key, value]) => fixed(key, value)).length;
 }
 
-console.log(`AI agents solution: ${ref.size} fields per locale in all seven languages, ${[...ref.keys()].filter(k => fixed(k)).length} fixed contracts preserved.`);
+console.log(`${slugs.length} solutions: ${fields} fields per locale in all seven languages, ${fixedContracts} fixed contracts preserved.`);
