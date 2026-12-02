@@ -1,4 +1,20 @@
 #!/bin/sh
 export PATH="/home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/node/bin:/usr/bin:/bin"
 export PLAYWRIGHT_BROWSERS_PATH="/home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/browsers"
-exec /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/node/bin/node /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/javascript/node_modules/.bin/playwright-cli --config /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/playwright.config.json "$@"
+command=
+skip_session_value=0
+for argument in "$@"; do
+    if [ "$skip_session_value" = 1 ]; then
+        skip_session_value=0
+        continue
+    fi
+    case "$argument" in
+        -s|--session) skip_session_value=1 ;;
+        -*) ;;
+        *) command="$argument"; break ;;
+    esac
+done
+if [ "$command" = open ]; then
+    set -- --config /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/playwright.config.json "$@"
+fi
+exec /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/node/bin/node /home/hermes/.local/share/servernet-araz-skills/approved-v1-20261202/javascript/node_modules/.bin/playwright-cli "$@"
