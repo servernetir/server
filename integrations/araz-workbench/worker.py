@@ -68,8 +68,8 @@ def transcribe(runtime: Path, request: dict) -> dict:
     with torch.inference_mode():
         output = model.generate(**inputs, max_new_tokens=768)
     generated = output[:, inputs['input_ids'].shape[1]:]
-    parsed = processor.decode(generated, return_format='parsed')[0]
-    return {'text': parsed['transcription'], 'language': parsed.get('language'),
+    parsed = processor.decode(generated[0], return_format='parsed')
+    return {'text': parsed['transcription'], 'language': parsed.get('language'), 'language_hint': language,
             'duration_seconds': round(info.duration, 2), 'model': load_manifest(runtime)['asr']}
 
 

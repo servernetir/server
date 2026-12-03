@@ -5,8 +5,8 @@
     "client.py": "dd7e948088b678c7a6a4a62d8823cadcd2f98f252d714f68672ece286523ba51",
     "config.example.json": "1ff8f4293c596e5a46c2beb6473f000a94efb81a88bfbfc8e676b6a69ec989b2",
     "config/dashboards/araz.json": "4e50dc5b61dc2b62c83c6edaa3f3058ebda717606816ac2deacd1c346a999271",
-    "config/grafana.ini": "6e939ee803b3d44e9eae989245cace200431caf325d5cf6ac52cfe98e00ab1de",
-    "config/loki.yaml": "db4546ea2f82fe9f9b7d5f2d3f9989e81721e6472eb8dfdbf7779e0dbf6987ab",
+    "config/grafana.ini": "e5da6620bae040e25400bc669923808903fdb353ab8e2f5dfa149b5e27fbf07d",
+    "config/loki.yaml": "acf5a5d15cf7ed6f18400dda785ba768f40018ad9bc45411f41a00200f511e77",
     "config/provisioning/dashboards/local.yaml": "c46f300a5a8b4a8494f0c448bb27505ec130123d1f8801065177afe8c59fde40",
     "config/provisioning/datasources/local.yaml": "92bacfe866227f320d3c2308bdaf17c95d2699006fe1c087522f812d14ffa9e4",
     "deploy.py": "7688f83643a0eee8e4dce9b7fdaa71a08854126c3be7fa5d0f6ceaf1600abb3e",
@@ -39,7 +39,7 @@
     "tests/test_release.py": "380dc4bf628b325331fe51a310025bf2b857e302283c6523f4643f1b118412e4",
     "tests/test_state.py": "fc226f69cc3054940fc06aba6bff5c08aee8c9c7f688df8a6d54caa682d97a45",
     "tests/test_transport.py": "83f6bbe24e263b287e1247d7ef10c2e1e321b49a0d0b72d037537625033cfc9c",
-    "worker.py": "eb4a290d7b107af2019f3c903636a36c37e5cba90b99c2c71f5350d110333866"
+    "worker.py": "b04eb652ad5cd73655d6257cb223f176ff2b82afde1a59d5078e1543f803fab5"
   },
   "schema": 1
 }

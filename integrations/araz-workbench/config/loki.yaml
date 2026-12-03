@@ -6,6 +6,7 @@ server:
   grpc_listen_port: 9096
   log_level: warn
 common:
+  instance_addr: 127.0.0.1
   path_prefix: /home/hermes/.hermes/state/araz-workbench/loki
   replication_factor: 1
   ring:
