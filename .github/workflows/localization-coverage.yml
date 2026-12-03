@@ -45,6 +45,7 @@ on:
       - 'website/tests/Feature/HostingResellerDirectadminLocalizationTest.php'
       - 'website/tests/Feature/HostingResellerWindowsLocalizationTest.php'
       - 'website/tests/Feature/HostingPythonLocalizationTest.php'
+      - 'website/tests/Feature/ServicesSiteBuilderLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/n8n-seo.php'
@@ -113,8 +114,9 @@ jobs:
             website/tests/Feature/HostingResellerDirectadminLocalizationTest.php \
             website/tests/Feature/HostingResellerWindowsLocalizationTest.php \
             website/tests/Feature/HostingPythonLocalizationTest.php \
+            website/tests/Feature/ServicesSiteBuilderLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
-            website/config/catalog/cloud.php website/config/hosting.php \
+            website/config/catalog/cloud.php website/config/catalog/services.php website/config/hosting.php \
             website/resources/content/n8n-seo.php \
             website/resources/content/growth website/resources/content/growth-locales \
             'website/resources/views/pages/blog*.blade.php' website/resources/views/layouts/site.blade.php \
@@ -221,6 +223,7 @@ jobs:
           php -l tests/Feature/HostingResellerDirectadminLocalizationTest.php
           php -l tests/Feature/HostingResellerWindowsLocalizationTest.php
           php -l tests/Feature/HostingPythonLocalizationTest.php
+          php -l tests/Feature/ServicesSiteBuilderLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
@@ -246,4 +249,5 @@ jobs:
             tests/Feature/HostingResellerDirectadminLocalizationTest.php \
             tests/Feature/HostingResellerWindowsLocalizationTest.php \
             tests/Feature/HostingPythonLocalizationTest.php \
+            tests/Feature/ServicesSiteBuilderLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
