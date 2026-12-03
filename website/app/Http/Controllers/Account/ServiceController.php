@@ -34,7 +34,7 @@ class ServiceController extends Controller
             return back()->withErrors(__('ui.svc_removal_protected'));
         }
 
-        if (! $this->terminable($service)) {
+        if ($service->customerRemovalAction() !== 'terminate') {
             return back()->withErrors(__('ui.svf_state'));
         }
 
@@ -69,7 +69,7 @@ class ServiceController extends Controller
             return back()->withErrors(__('ui.svc_terminate_restart'));
         }
 
-        if (! $this->terminable($service)) {
+        if ($service->customerRemovalAction() !== 'terminate') {
             $request->session()->forget('svc_terminate_ctx');
 
             return back()->withErrors(__('ui.svf_state'));
@@ -125,7 +125,7 @@ class ServiceController extends Controller
         $transitioned = DB::transaction(function () use ($service, $reasonCols): bool {
             $fresh = Service::whereKey($service->id)->lockForUpdate()->first();
 
-            if ($fresh === null || ! $this->terminable($fresh)) {
+            if ($fresh === null || $fresh->customerRemovalAction() !== 'terminate') {
                 return false; // Another request already closed or changed this service.
             }
 
@@ -178,41 +178,6 @@ class ServiceController extends Controller
             ->with('ok', __('ui.svf_deleted'));
     }
 
-    /**
-     * فقط سرویسی که واقعاً تحویل شده و هنوز باز است.
-     *
-     * ⚠️ `cloudUndelivered()` جفتِ دقیقِ همان شرط در
-     * `account/partials/svc-actions.blade.php` است. اگر یکی عوض شود و دیگری نه،
-     * یا دکمه‌ای رندر می‌شود که سرور ردش می‌کند، یا سرویسی حذف می‌شود که هنوز
-     * ماشینی ندارد و حذفش بی‌صدا هیچ‌کاری نمی‌کند.
-     */
-    private function terminable(Service $service): bool
-    {
-        return ! $service->hasUnverifiedBillingTerms() && ! $service->isInternalInfrastructure()
-            && in_array($service->status, ['active', 'suspended', 'expired'], true)
-            && $service->provision_status !== 'failed'
-            && ! $service->cloudUndelivered();
-    }
-
-    /**
-     * سفارشی که هنوز تحویل نشده و مشتری حق دارد لغوش کند.
-     *
-     * جفتِ `$cancellable` در همان ویو. شاخهٔ سوم تازه است: سرویسِ ابری‌ای که
-     * `active`+`done` نوشته شده ولی ماشینش نیامده. پیش از این نه لغو می‌شد نه
-     * (واقعاً) حذف — یعنی مشتریِ پول‌داده هیچ راهی نداشت.
-     */
-    private function cancellable(Service $service): bool
-    {
-        if (\App\Services\Cloud\RobotGpuSales::orderMayExist($service)) {
-            return false; // A possibly charged physical order needs exact supplier reconciliation.
-        }
-        return ! $service->hasUnverifiedBillingTerms() && ! $service->isInternalInfrastructure()
-            && (in_array($service->status, ['awaiting_provision', 'provision_failed'], true)
-            || ($service->status === 'active' && $service->provision_status === 'failed')
-            || ($service->cloudUndelivered()
-                && in_array($service->status, ['active', 'suspended', 'expired'], true)));
-    }
-
     private function ownedOr404(Service $service)
     {
         $customer = Auth::guard('customer')->user();
@@ -246,7 +211,7 @@ class ServiceController extends Controller
         }
 
         // فقط سفارشِ تحویل‌نشده. سرویسِ فعالِ تحویل‌شده مسیرِ خودش را دارد.
-        if (! $this->cancellable($service)) {
+        if ($service->customerRemovalAction() !== 'cancel') {
             return back()->withErrors(__('ui.svf_cancel_state'));
         }
 
@@ -257,7 +222,7 @@ class ServiceController extends Controller
             $lockedCustomer = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
             $fresh = Service::whereKey($service->id)->lockForUpdate()->first();
 
-            if ($fresh === null || ! $this->cancellable($fresh)) {
+            if ($fresh === null || $fresh->customerRemovalAction() !== 'cancel') {
                 return false;
             }
 
@@ -265,10 +230,7 @@ class ServiceController extends Controller
             $paidInvoices = (int) $fresh->invoices()->where('status', 'paid')->sum('paid');
 
             $hourlySpent = Schema::hasTable('credit_ledger')
-                ? (int) abs((int) CreditEntry::where('source_type', Service::class)
-                    ->where('source_id', $fresh->id)
-                    ->whereIn('reason', ['cloud_hourly', 'cloud_hourly_convert'])
-                    ->sum('amount'))
+                ? -(int) $fresh->refundableHourlyPrepayments()->where('currency_code', 'IRT')->sum('amount')
                 : 0;
 
             $gross = $paidInvoices + $hourlySpent;

@@ -14,33 +14,11 @@
 @php
   $unpaid = $s->hasUnverifiedBillingTerms() ? null : $s->invoices->firstWhere('status', 'unpaid');
 
-  /* 🔴 «هنوز تحویل نشده» سومین حالتِ لازم بود.
-     `finalize()` سرِ پذیرشِ سفارش `active` + `done` می‌نویسد، پس سرویسی که
-     ماشینش هنوز نیست در شرطِ قدیمی **حذف‌شدنی** بود و **لغوشدنی نبود** —
-     یعنی مشتریِ پول‌داده فقط یک دکمهٔ قرمزِ بی‌اثر می‌دید و هیچ راهی به
-     پولش نداشت. تعریف از مدل می‌آید تا با کنترلر یکی بمانَد. */
-  $pendingDelivery = $s->cloudUndelivered();
   $removalProtected = $s->isInternalInfrastructure() || $s->hasUnverifiedBillingTerms();
-
-  $cancellable = ! $removalProtected
-      && ! \App\Services\Cloud\RobotGpuSales::orderMayExist($s)
-      && (in_array($s->status, ['awaiting_provision', 'provision_failed'], true)
-      || ($s->status === 'active' && $s->provision_status === 'failed')
-      || ($pendingDelivery && in_array($s->status, ['active', 'suspended', 'expired'], true)));
-
-  /* ⚠️ دو شرط ناسازگار می‌مانند: `$pendingDelivery` از یکی کم و به دیگری
-     اضافه می‌کند، پس هیچ سرویسی هم‌زمان هر دو را نمی‌گیرد. */
-  $terminable = ! $removalProtected
-      && in_array($s->status, ['active', 'suspended', 'expired'], true)
-      && $s->provision_status !== 'failed'
-      && ! $pendingDelivery;
-
-  /* دکمهٔ حذفِ خاموش فقط در همان **پنجرهٔ خرابی** نشان داده می‌شود: جایی که
-     بدونِ این تغییر یک دکمهٔ فعالِ بی‌اثر رندر می‌شد. سفارشی که هنوز
-     `awaiting_provision` است هیچ‌وقت دکمهٔ حذف نداشته، پس افزودنِ یک دکمهٔ
-     خاموش به آن فقط نویز است — و بدتر، متنش («در حال تحویل») برای سفارشی که
-     به بازبینی رفته **نادرست** است. */
-  $deliveryLocked = ! $removalProtected && $pendingDelivery
+  $removalAction = $s->customerRemovalAction();
+  $cancellable = $removalAction === 'cancel';
+  $terminable = $removalAction === 'terminate';
+  $deliveryLocked = $cancellable && $s->cloudUndelivered()
       && in_array($s->status, ['active', 'suspended', 'expired'], true)
       && $s->provision_status !== 'failed';
 

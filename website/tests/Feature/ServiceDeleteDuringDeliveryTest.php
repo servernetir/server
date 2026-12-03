@@ -6,7 +6,9 @@ use App\Models\CloudInstance;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Models\Customer;
+use App\Models\CreditEntry;
 use App\Models\Service;
+use App\Services\Billing\UndeliveredRefund;
 use App\Services\Cloud\CloudProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -119,6 +121,83 @@ class ServiceDeleteDuringDeliveryTest extends TestCase
             'سرویسِ active+done بی‌IP باید «تحویل‌نشده» شمرده شود — همان‌جایی که پنل «در حالِ ساخت» می‌گوید');
 
         $this->assertFalse($this->delivered($c)->cloudUndelivered());
+    }
+
+    public function test_delivery_evidence_survives_instance_replacement(): void
+    {
+        $service = $this->orderAcceptedButUndelivered($this->customer());
+        $service->update(['provision_meta' => ['gpu_first_ready_at' => now()->subDay()->toIso8601String()]]);
+        $service->cloudInstance()->delete();
+
+        $this->assertTrue($service->fresh()->hasCloudDeliveryHistory());
+    }
+
+    public function test_recorded_delivery_notice_prevents_an_automatic_undelivered_refund(): void
+    {
+        $service = $this->orderAcceptedButUndelivered($this->customer());
+        $service->cloudInstance()->update(['ready_notified_at' => now()->subDay()]);
+        $service->update(['provision_status' => 'failed']);
+        $service = $service->fresh();
+
+        $this->assertTrue($service->hasCloudDeliveryHistory());
+        $this->assertFalse(app(UndeliveredRefund::class)->eligible($service));
+    }
+
+    public function test_prepaid_first_hour_remains_refundable_without_delivery_evidence(): void
+    {
+        $customer = $this->customer();
+        $service = $this->orderAcceptedButUndelivered($customer);
+        $service->update(['billing_mode' => 'hourly']);
+        CreditEntry::create([
+            'customer_id' => $customer->id, 'source_type' => Service::class, 'source_id' => $service->id,
+            'currency_code' => 'IRT', 'reason' => 'cloud_hourly', 'amount' => -1200, 'balance_after' => 0,
+            'note' => 'ساعتِ اولِ سرورِ ساعتی — 1,200 تومان',
+        ]);
+
+        $this->assertFalse($service->fresh()->hasCloudDeliveryHistory());
+        $this->actingAs($customer, 'customer')
+            ->post('/account/services/'.$service->id.'/cancel')->assertSessionHasNoErrors();
+
+        $this->assertSame('cancelled', $service->fresh()->status);
+        $this->assertDatabaseHas('credit_ledger', [
+            'customer_id' => $customer->id, 'source_type' => Service::class, 'source_id' => $service->id,
+            'currency_code' => 'IRT', 'reason' => 'refund', 'amount' => 1200,
+        ]);
+    }
+
+    public function test_an_unclassified_legacy_hourly_debit_is_not_returned_automatically(): void
+    {
+        $service = $this->orderAcceptedButUndelivered($this->customer());
+        CreditEntry::create([
+            'customer_id' => $service->customer_id, 'source_type' => Service::class, 'source_id' => $service->id,
+            'currency_code' => 'IRT', 'reason' => 'cloud_hourly', 'amount' => -1200, 'balance_after' => 0,
+            'note' => null,
+        ]);
+
+        $this->assertFalse($service->refundableHourlyPrepayments()->exists());
+    }
+
+    public function test_only_legacy_usage_for_the_same_service_blocks_undelivered_credit(): void
+    {
+        $customer = $this->customer();
+        $used = $this->orderAcceptedButUndelivered($customer);
+        $other = $this->orderAcceptedButUndelivered($customer);
+        $used->update(['billing_mode' => 'hourly', 'provision_status' => 'failed']);
+        CreditEntry::create([
+            'customer_id' => $customer->id, 'source_type' => Service::class, 'source_id' => $used->id,
+            'currency_code' => 'IRT', 'reason' => 'cloud_hourly', 'amount' => -1200, 'balance_after' => 0,
+            'note' => 'کسرِ ساعتیِ سرورِ ابری — 1 ساعت × 1,200 تومان',
+        ]);
+
+        $this->assertTrue($used->fresh()->hasCloudDeliveryHistory());
+        $this->assertFalse($other->fresh()->hasCloudDeliveryHistory());
+        $this->actingAs($customer, 'customer')
+            ->post('/account/services/'.$used->id.'/cancel')->assertSessionHasErrors();
+
+        $this->assertSame('active', $used->fresh()->status);
+        $this->assertDatabaseMissing('credit_ledger', [
+            'customer_id' => $customer->id, 'reason' => 'refund', 'source_id' => $used->id,
+        ]);
     }
 
     // ═══════════════ ۲) آنچه مشتری می‌بیند ═══════════════

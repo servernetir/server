@@ -47,6 +47,7 @@ class GpuDeliveryRecoveryTest extends TestCase
         $service->forceFill(['created_at' => now()->subMinutes($age)])->save();
         $debit = CreditEntry::create(['customer_id' => $customer->id, 'currency_code' => 'IRT',
             'amount' => -14000, 'balance_after' => 0, 'reason' => 'cloud_hourly',
+            'note' => 'ساعتِ اولِ سرورِ ساعتی — 14,000 تومان',
             'source_type' => Service::class, 'source_id' => $service->id, 'created_at' => now()->subMinutes($age)]);
         $debit->forceFill(['created_at' => now()->subMinutes($age)])->save();
         $instance = CloudInstance::create(['service_id' => $service->id, 'provider' => 'salad',

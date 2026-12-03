@@ -47,7 +47,7 @@ class UndeliveredRefund
         if (\App\Services\Cloud\RobotGpuSales::orderMayExist($service)) {
             return false; // Do not refund a paid order while its supplier outcome is unresolved.
         }
-        if ($service->billing_mode === 'hourly') {
+        if ($service->billing_mode === 'hourly' || $service->hasCloudDeliveryEvidence()) {
             return false;
         }
 
