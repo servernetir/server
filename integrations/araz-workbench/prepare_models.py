@@ -15,9 +15,9 @@ def download(runtime: Path, manifest: dict):
     checksums = {}
     for label, item in manifest.items():
         repo, revision = item['repo_id'], item['revision']
-        if not re.fullmatch(r'[a-z0-9]{40}', revision) or not repo.startswith(('Qwen/', 'docling-project/')):
+        if not re.fullmatch(r'[a-z0-9]{40}', revision) or not repo.startswith(('Qwen/', 'docling-project/', 'dropbox-dash/')):
             raise ValueError('unpinned_model')
-        directory = (runtime / 'models' / label if label in {'embedding', 'asr'}
+        directory = (runtime / 'models' / label if label in {'embedding', 'asr', 'asr_whisper'}
                      else runtime / 'docling-models' / repo.replace('/', '--'))
         directory.mkdir(parents=True, exist_ok=True)
         marker = directory / 'source.json'
@@ -31,7 +31,8 @@ def download(runtime: Path, manifest: dict):
         if metadata['sha'] != revision:
             raise ValueError('unexpected_model_revision')
         files = [s['rfilename'] for s in metadata['siblings']
-                 if s['rfilename'].endswith(('.json', '.safetensors', '.txt', '.jinja'))]
+                 if s['rfilename'].endswith(('.json', '.safetensors', '.txt', '.jinja'))
+                 or (label == 'asr_whisper' and s['rfilename'] == 'model.bin')]
         if label == 'table':
             files = [f for f in files if f.startswith('model_artifacts/tableformer/accurate/')]
         checksums[label] = {}

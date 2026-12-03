@@ -39,6 +39,12 @@ version = "1.0.0"
 requires-python = ">=3.12,<3.13"
 dependencies = ["cognee==1.6.11", "PyYAML==6.0.3"]
 '''
+VOICE = '''[project]
+name = "servernet-araz-voice"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["faster-whisper==1.2.1", "soundfile==0.13.1"]
+'''
 
 
 def receipt(root: Path, phase: str, **fields):
@@ -80,7 +86,7 @@ def prepare(root: Path, assets: list[dict]):
         raise FileExistsError('Preparation already exists; inspect its receipt')
     root.mkdir(parents=True)
     receipt(root, 'started')
-    for label, content in [('core', CORE), ('memory', COGNEE)]:
+    for label, content in [('core', CORE), ('memory', COGNEE), ('voice', VOICE)]:
         directory = root / label
         directory.mkdir()
         (directory / 'pyproject.toml').write_text(content)
@@ -109,7 +115,7 @@ def prepare(root: Path, assets: list[dict]):
                 bundle.extractall(directory, filter='data')
     receipt(root, 'prepared', runtime=str(root), assets=assets,
             locks={label: hashlib.sha256((root / label / 'uv.lock').read_bytes()).hexdigest()
-                   for label in ('core', 'memory')})
+                   for label in ('core', 'memory', 'voice')})
 
 
 if __name__ == '__main__':

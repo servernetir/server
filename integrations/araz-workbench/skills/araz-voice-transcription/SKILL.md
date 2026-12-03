@@ -13,19 +13,19 @@ metadata:
 
 # Araz Voice Transcription Skill
 
-Convert short uploaded voice recordings into text with the pinned Qwen3 ASR model on the local CPU. This is asynchronous transcription; it is not a live phone connection or a voice-command authorization system.
+Convert short uploaded voice recordings into draft text with pinned local speech models. Whisper Turbo runs on CPU int8 by default; Qwen3 ASR remains an explicitly selected experimental option after weak Persian and slow CPU acceptance results. This is asynchronous transcription, not a live phone connection or a voice-command authorization system.
 
 ## When to Use
 Use for a voice note, short support recording or a request to transcribe Persian, Turkish or English speech.
 
 ## Prerequisites
-The `araz_workbench` MCP service and local ASR model must be ready. Upload WAV, FLAC or OGG through Araz Operations and use its managed `upload_id`.
+The `araz_workbench` MCP service and local speech model must be ready. Upload WAV, FLAC or OGG through Araz Operations and use its managed `upload_id`.
 
 ## How to Run
 Call `workbench_run` with `operation="transcribe"`, `payload={"upload_id":"managed upload id","language":"fa"}` and a stable `request_key`. Poll with `workbench_job`.
 
 ## Quick Reference
-Languages: `fa`, `tr`, `en`, `auto`. Limits: 10 MiB, 120 seconds, maximum two channels. One CPU job runs at a time. Return text, detected language, duration and pinned model revision.
+Languages: `fa`, `tr`, `en`, `auto`. Optional `engine`: `whisper` (default) or `qwen` (experimental). Limits: 10 MiB, 120 seconds, maximum two channels. One CPU job runs at a time. Return text, language or hint, duration, segments where available, and pinned model revision. Processing can take minutes on this VM; these transcripts require review.
 
 ## Procedure
 1. Use the user's language hint when available; otherwise use `auto`.

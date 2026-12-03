@@ -61,6 +61,17 @@ class OperationTests(unittest.TestCase):
                     self.operations.execute('gpu_fit', value, 'a' * 32)
             run.assert_not_called()
 
+    def test_voice_engine_is_bounded_and_default_is_local_whisper(self):
+        item = self.operations.upload('voice.wav', base64.b64encode(b'synthetic').decode())
+        with patch.object(self.operations, 'worker', return_value={'text': 'test', 'model': {'repo_id': 'pinned-local'}}) as worker:
+            self.operations.execute('transcribe', {'upload_id': item['upload_id']}, 'a' * 32)
+            self.assertEqual(worker.call_args.args[0], 'transcribe_whisper')
+            self.assertEqual(self.state.checks()['transcribe']['evidence']['engine'], {'repo_id': 'pinned-local'})
+            worker.reset_mock()
+            with self.assertRaisesRegex(ValueError, 'unsupported_audio_engine'):
+                self.operations.execute('transcribe', {'upload_id': item['upload_id'], 'engine': '/arbitrary/code'}, 'b' * 32)
+            worker.assert_not_called()
+
     def test_brain_optimistic_revision_is_passed_without_shell(self):
         payload = {'slug': 'verified-note', 'title': 'Verified note', 'summary': 'Local result',
                    'evidence': 'Synthetic fixture passed', 'next_step': 'Review later', 'revision': 'b' * 32}

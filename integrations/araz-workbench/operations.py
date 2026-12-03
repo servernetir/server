@@ -75,7 +75,8 @@ class Operations:
         request.write_text(json.dumps(payload, ensure_ascii=False))
         environment = os.environ.copy()
         environment.update({'HF_HOME': str(self.runtime / 'model-cache'), 'DO_NOT_TRACK': '1', 'TELEMETRY_DISABLED': 'true'})
-        python = self.runtime / ('memory' if operation == 'graph' else 'core') / '.venv/bin/python'
+        component = 'memory' if operation == 'graph' else 'voice' if operation == 'transcribe_whisper' else 'core'
+        python = self.runtime / component / '.venv/bin/python'
         with (folder / 'worker.log').open('ab') as log:
             process = subprocess.Popen([str(python), str(self.source / 'worker.py'), operation,
                                         '--runtime', str(self.runtime), '--request', str(request), '--result', str(result)],
@@ -121,8 +122,12 @@ class Operations:
         if operation in {'document', 'transcribe'}:
             path = self.uploaded_path(payload['upload_id'], operation == 'transcribe')
             request = {'path': str(path), 'language': payload.get('language', 'fa')}
-            value = self.worker(operation, request, folder)
-            self.state.check(operation, 'passed', {'engine': value.get('engine', value.get('model')), 'job': ident})
+            engine = payload.get('engine', self.config.get('voice_default_engine', 'whisper'))
+            if operation == 'transcribe' and engine not in {'whisper', 'qwen'}:
+                raise ValueError('unsupported_audio_engine')
+            worker_operation = 'transcribe_whisper' if operation == 'transcribe' and engine == 'whisper' else operation
+            value = self.worker(worker_operation, request, folder)
+            self.state.check(operation, 'passed', {'engine': value.get('model', value.get('engine')), 'job': ident})
             return value
         if operation == 'memory_sync':
             sources = payload.get('sources', self.config['brain_seed_notes'])

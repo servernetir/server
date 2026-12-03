@@ -16,8 +16,9 @@
   "max_pdf_pages": 30,
   "max_audio_seconds": 120,
   "worker_timeout_seconds": 600,
-  "allow_remote_models": false
-  ,"model_connection": {
+  "voice_default_engine": "whisper",
+  "allow_remote_models": false,
+  "model_connection": {
     "gateway": "https://servernet.cloud/v1",
     "provider": "ServerNet AI Gateway / DeepInfra",
     "upstream": "Qwen/Qwen3-235B-A22B-Instruct-2507",

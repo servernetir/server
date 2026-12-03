@@ -185,6 +185,9 @@ def activate(source, commit, native_preimage):
     for name in ['memory', 'document', 'transcribe', 'site_qa', 'telemetry_export']:
         if summary['checks'].get(name, {}).get('status') not in {'passed', 'completed_with_findings'}:
             raise ValueError('functional_acceptance_missing_' + name)
+    models = json.loads((ROOT / '20261204-v1/models.lock.json').read_text())
+    if summary['checks']['transcribe']['evidence'].get('engine') != models['asr_whisper']:
+        raise ValueError('default_voice_engine_acceptance_missing')
     qa_id = summary['checks']['site_qa']['evidence']['job']
     qa = request('GET', '/jobs/' + qa_id)['result']
     review_path = STATE / 'qa-review.json'

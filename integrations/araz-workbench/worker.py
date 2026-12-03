@@ -96,7 +96,31 @@ def document(runtime: Path, request: dict) -> dict:
     markdown = result.document.export_to_markdown()
     return {'markdown': markdown[:100000], 'truncated': len(markdown) > 100000,
             'pages': len(result.document.pages), 'tables': len(result.document.tables),
-            'engine': 'Docling', 'ocr_languages': ['eng', 'fas', 'tur']}
+            'engine': 'Docling', 'ocr_languages': options.ocr_options.lang,
+            'full_page_ocr': options.ocr_options.force_full_page_ocr}
+
+
+def transcribe_whisper(runtime: Path, request: dict) -> dict:
+    import soundfile as sf
+    from faster_whisper import WhisperModel
+    source = Path(request['path'])
+    info = sf.info(source)
+    if not 0 < info.duration <= 120 or info.channels > 2:
+        raise ValueError('audio_duration_or_channels')
+    language = request.get('language', 'fa')
+    if language not in {'fa', 'tr', 'en', 'auto'}:
+        raise ValueError('unsupported_audio_language')
+    model = WhisperModel(str(model_path(runtime, 'asr_whisper')), device='cpu', compute_type='int8',
+                         cpu_threads=2, num_workers=1, local_files_only=True)
+    segments, details = model.transcribe(str(source), language=None if language == 'auto' else language,
+                                         beam_size=3, best_of=1, vad_filter=True,
+                                         condition_on_previous_text=False)
+    segments = [{'start': round(segment.start, 2), 'end': round(segment.end, 2), 'text': segment.text.strip()}
+                for segment in segments]
+    return {'text': ' '.join(s['text'] for s in segments), 'segments': segments,
+            'language': details.language, 'language_hint': language, 'duration_seconds': round(info.duration, 2),
+            'model': load_manifest(runtime)['asr_whisper'], 'engine': 'faster-whisper',
+            'compute_type': 'int8', 'truncated': False, 'review_required': True}
 
 
 def graph(runtime: Path, request: dict) -> dict:
@@ -145,7 +169,7 @@ def graph(runtime: Path, request: dict) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['embed', 'transcribe', 'document', 'graph'])
+    parser.add_argument('operation', choices=['embed', 'transcribe', 'transcribe_whisper', 'document', 'graph'])
     parser.add_argument('--runtime', type=Path, required=True)
     parser.add_argument('--request', type=Path, required=True)
     parser.add_argument('--result', type=Path, required=True)
