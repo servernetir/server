@@ -1956,15 +1956,11 @@ class CloudProvisioner
                 $customer = \App\Models\Customer::whereKey($service->customer_id)->lockForUpdate()->first();
                 $locked = Service::whereKey($service->id)->lockForUpdate()->first();
 
-                if ($customer === null || $locked === null) {
+                if ($customer === null || $locked === null || $locked->hasCloudDeliveryEvidence()) {
                     return;
                 }
 
-                $debits = abs((int) CreditEntry::where('source_type', Service::class)
-                    ->where('source_id', $locked->id)
-                    ->whereIn('reason', ['cloud_hourly', 'cloud_hourly_convert'])
-                    ->where('amount', '<', 0)
-                    ->sum('amount'));
+                $debits = -(int) $locked->refundableHourlyPrepayments()->where('currency_code', 'IRT')->sum('amount');
                 $already = (int) CreditEntry::where('source_type', Service::class)
                     ->where('source_id', $locked->id)
                     ->whereIn('reason', ['cloud_hourly_refund', 'refund'])

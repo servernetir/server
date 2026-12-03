@@ -115,24 +115,24 @@ class ServiceCancelTest extends TestCase
         $this->assertSame(0, $c->creditBalance('IRT'), 'نباید پولی برگردد');
     }
 
-    /** کسرهای ساعتی هم باید در بازگشتِ وجه حساب شوند */
-    public function test_hourly_charges_are_refunded_too(): void
+    /** پیش‌پرداختِ ثبت‌شدهٔ ساعت اول سفارشِ تحویل‌نشده برمی‌گردد */
+    public function test_checkout_hourly_prepayment_is_refunded(): void
     {
         $c = $this->customer();
         $s = Service::create([
             'customer_id' => $c->id, 'name' => 'سرور ساعتی', 'currency_code' => 'IRT',
             'price' => 720000, 'tax_percent' => 0, 'cycle' => 'monthly',
-            'billing_mode' => 'hourly', 'hourly_rate_irt' => 1000,
+            'billing_mode' => 'hourly', 'hourly_rate_irt' => 3000,
             'status' => 'awaiting_provision', 'provision_status' => 'failed', 'activated_at' => now(),
         ]);
 
-        // مشتری شارژ کرده و ۳ ساعت کسر شده
+        // مشتری شارژ کرده و هزینهٔ ساعت اول را پیش‌پرداخت کرده است
         CreditEntry::create(['customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => 50000,
             'balance_after' => 50000, 'reason' => 'topup', 'source_type' => Customer::class,
             'source_id' => $c->id, 'note' => 't']);
         CreditEntry::create(['customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => -3000,
             'balance_after' => 47000, 'reason' => 'cloud_hourly', 'source_type' => Service::class,
-            'source_id' => $s->id, 'note' => '۳ ساعت']);
+            'source_id' => $s->id, 'note' => 'ساعتِ اولِ سرورِ ساعتی — 3,000 تومان']);
 
         $this->actingAs($c, 'customer')->post("/account/services/{$s->id}/cancel")->assertRedirect();
 
@@ -154,7 +154,7 @@ class ServiceCancelTest extends TestCase
 
         CreditEntry::create(['customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => -1800,
             'balance_after' => -1800, 'reason' => 'cloud_hourly', 'source_type' => Service::class,
-            'source_id' => $s->id, 'note' => 'ساعت اول']);
+            'source_id' => $s->id, 'note' => 'ساعتِ اولِ سرورِ ساعتی — 1,800 تومان']);
         CreditEntry::create(['customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => 1800,
             'balance_after' => 0, 'reason' => 'cloud_hourly_refund', 'source_type' => Service::class,
             'source_id' => $s->id, 'note' => 'بازگشت ساعت اول']);
@@ -173,13 +173,13 @@ class ServiceCancelTest extends TestCase
         $s = Service::create([
             'customer_id' => $c->id, 'name' => 'سرور ساعتی نیمه‌بازگشت', 'currency_code' => 'IRT',
             'price' => 720000, 'tax_percent' => 0, 'cycle' => 'monthly',
-            'billing_mode' => 'hourly', 'hourly_rate_irt' => 1000,
+            'billing_mode' => 'hourly', 'hourly_rate_irt' => 3000,
             'status' => 'awaiting_provision', 'provision_status' => 'failed', 'activated_at' => now(),
         ]);
 
         CreditEntry::create(['customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => -3000,
             'balance_after' => -3000, 'reason' => 'cloud_hourly', 'source_type' => Service::class,
-            'source_id' => $s->id, 'note' => 'سه ساعت']);
+            'source_id' => $s->id, 'note' => 'ساعتِ اولِ سرورِ ساعتی — 3,000 تومان']);
         CreditEntry::create(['customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => 1000,
             'balance_after' => -2000, 'reason' => 'cloud_hourly_refund', 'source_type' => Service::class,
             'source_id' => $s->id, 'note' => 'بازگشت بخشی']);

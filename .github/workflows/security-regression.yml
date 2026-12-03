@@ -56,6 +56,10 @@ jobs:
             tests/Feature/PaymentCallbackTest.php \
             tests/Feature/PaymentTerminalStateTest.php \
             tests/Feature/WalletPrimitivesTest.php \
+            tests/Feature/ServiceDeleteDuringDeliveryTest.php \
+            tests/Feature/ServiceCancelTest.php \
+            tests/Feature/UndeliveredRefundTest.php \
+            tests/Feature/GpuDeliveryRecoveryTest.php \
             tests/Feature/TicketAttachmentTest.php \
             tests/Feature/N8nSmsRelayTest.php \
             tests/Feature/ErrorTrackerTest.php \

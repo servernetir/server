@@ -410,6 +410,87 @@ class Service extends Model
     }
 
     /**
+     * Evidence that continues to apply after a resource stops or its instance is replaced.
+     * Initial order prepayment, provision acceptance and activation are not delivery.
+     */
+    public function hasCloudDeliveryHistory(): bool
+    {
+        if (filled(data_get($this->provision_meta, 'gpu_first_ready_at'))) {
+            return true;
+        }
+
+        if (! $this->isCloud() && $this->billing_mode !== 'hourly') {
+            return false;
+        }
+
+        $instance = $this->cloudInstance;
+        if ($instance?->ready_notified_at || filled(data_get($instance?->meta, 'gpu_first_ready_at'))) {
+            return true;
+        }
+
+        // Older instances predate the permanent marker. These postings are made
+        // after service readiness, metered usage or conversion of a delivered service.
+        return CreditEntry::where('customer_id', $this->customer_id)
+            ->where('source_type', self::class)->where('source_id', $this->id)
+            ->where('amount', '<', 0)
+            ->where(function ($entry) {
+                $entry->where('reason', 'cloud_hourly_convert')
+                    ->orWhere(function ($hourly) {
+                        $hourly->where('reason', 'cloud_hourly')->where(function ($note) {
+                            $note->whereIn('note', [
+                                'ساعت اول GPU پس از تأیید آماده‌بودن برنامه',
+                                'ساعت اول پس از روشن‌شدن مجدد سرور گرافیکی',
+                                'روشن‌شدنِ دوبارهٔ سرورِ ساعتی — ساعتِ اول',
+                            ])->orWhere('note', 'like', 'کسرِ ساعتیِ سرورِ ابری%');
+                        });
+                    });
+            })->exists();
+    }
+
+    public function hasCloudDeliveryEvidence(): bool
+    {
+        return ($this->isCloud() && $this->cloudInstance?->isDelivered())
+            || $this->hasCloudDeliveryHistory();
+    }
+
+    /** Only the advance taken by hourly checkout is returnable on a failed delivery. */
+    public function refundableHourlyPrepayments(): \Illuminate\Database\Eloquent\Builder
+    {
+        return CreditEntry::where('customer_id', $this->customer_id)
+            ->where('source_type', self::class)->where('source_id', $this->id)
+            ->where('reason', 'cloud_hourly')->where('amount', '<', 0)
+            ->where('note', 'like', 'ساعتِ اولِ سرورِ ساعتی — %');
+    }
+
+    /** Choose the same removal action in the account screen and in the locked write. */
+    public function customerRemovalAction(): ?string
+    {
+        if ($this->isInternalInfrastructure() || $this->hasUnverifiedBillingTerms()) {
+            return null;
+        }
+
+        $pending = in_array($this->status, ['awaiting_provision', 'provision_failed'], true);
+        $open = in_array($this->status, ['active', 'suspended', 'expired'], true);
+        if (! $pending && ! $open) {
+            return null;
+        }
+
+        if ($this->hasCloudDeliveryEvidence()) {
+            return 'terminate';
+        }
+
+        if (\App\Services\Cloud\RobotGpuSales::orderMayExist($this)) {
+            return null;
+        }
+
+        if ($pending || ($this->status === 'active' && $this->provision_status === 'failed') || $this->cloudUndelivered()) {
+            return 'cancel';
+        }
+
+        return $this->provision_status === 'failed' ? null : 'terminate';
+    }
+
+    /**
      * سرورِ ابری‌ای که پولش گرفته شده ولی ماشینش هنوز واقعاً تحویل نشده.
      *
      * ═══ 🔴 چرا این متد لازم شد ═══

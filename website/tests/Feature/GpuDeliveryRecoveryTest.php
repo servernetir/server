@@ -47,6 +47,7 @@ class GpuDeliveryRecoveryTest extends TestCase
         $service->forceFill(['created_at' => now()->subMinutes($age)])->save();
         $debit = CreditEntry::create(['customer_id' => $customer->id, 'currency_code' => 'IRT',
             'amount' => -14000, 'balance_after' => 0, 'reason' => 'cloud_hourly',
+            'note' => 'ساعتِ اولِ سرورِ ساعتی — 14,000 تومان',
             'source_type' => Service::class, 'source_id' => $service->id, 'created_at' => now()->subMinutes($age)]);
         $debit->forceFill(['created_at' => now()->subMinutes($age)])->save();
         $instance = CloudInstance::create(['service_id' => $service->id, 'provider' => 'salad',
@@ -328,9 +329,11 @@ class GpuDeliveryRecoveryTest extends TestCase
         $provisioner = app(CloudProvisioner::class);
         $this->assertFalse($provisioner->provision($stale));
         (new \ReflectionMethod($provisioner, 'fail'))->invoke($provisioner, $stale, 'late failure');
-        (new \ReflectionMethod($provisioner, 'finalize'))->invoke($provisioner, $stale, $service->cloudInstance, $service->cloudPlan, null);
+        $finalized = (new \ReflectionMethod($provisioner, 'finalize'))->invoke($provisioner, $stale, $service->cloudInstance, $service->cloudPlan, null);
+        $this->assertFalse($finalized);
         $this->assertSame('cancelled', $service->fresh()->status);
-        $this->assertSame('none', $service->fresh()->provision_status);
+        // A stopped group still exists. Keep its exact identity in the release queue.
+        $this->assertSame(Service::PROVISION_RELEASING, $service->fresh()->provision_status);
         $this->assertSame(1, CreditEntry::where('reason', 'refund')->count());
     }
 

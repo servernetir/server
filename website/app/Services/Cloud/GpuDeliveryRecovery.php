@@ -179,13 +179,11 @@ class GpuDeliveryRecovery
             && str_starts_with((string) $service->cloud_image_key, 'gpu-')
             && $service->cloudPlan?->provider === 'salad'
             && ($instance === null || $instance->provider === 'salad')
-            && ! data_get($service->provision_meta, 'gpu_first_ready_at')
+            && ! $service->hasCloudDeliveryHistory()
             // An in-flight create must finish before stop can be confirmed; a late response
             // must not create a new group after we have already observed a 404.
             && ! ($service->provision_status === 'running' && $service->updated_at->gt(now()->subMinutes(15)))
             && ! ($instance?->readyForNotice() ?? false)
-            && $instance?->ready_notified_at === null
-            && ! data_get($instance?->meta, 'gpu_first_ready_at')
             && $this->charged($service) > 0;
     }
 
@@ -212,8 +210,9 @@ class GpuDeliveryRecovery
             $currency = (string) ($invoice->currency_code ?: 'IRT');
             $amounts[$currency] = ($amounts[$currency] ?? 0) + (int) $invoice->paid;
         }
-        foreach ($this->serviceLedger($service)->where('amount', '<', 0)
-            ->whereIn('reason', ['cloud_hourly', 'cloud_hourly_convert', 'cloud_hourly_hold'])->get() as $entry) {
+        $refundable = $service->refundableHourlyPrepayments()->get();
+        $holds = $this->serviceLedger($service)->where('reason', 'cloud_hourly_hold')->where('amount', '<', 0)->get();
+        foreach ($refundable->concat($holds) as $entry) {
             $amounts[$entry->currency_code] = ($amounts[$entry->currency_code] ?? 0) - (int) $entry->amount;
         }
         return $amounts;

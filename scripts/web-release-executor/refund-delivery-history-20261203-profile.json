@@ -1,0 +1,40 @@
+{
+  "release": "refund-delivery-history-20261203",
+  "repository": "servernetir/server",
+  "manifest_commit": "a46b4b0b878736d592724bb6b0721962534db890",
+  "git_source_commit": "8a68c352ff3151a201a2b5df1c8be8498a6d38ef",
+  "manifest_sha256": "384970462a59c2fae1745d5bd51877960aff8d5a621a0ade83d3593aed96285a",
+  "overlay_sha256": "25e5dd147e911ba4d15de5d0999082c06587ed166f4292902bf30b501303c350",
+  "git_blobs": [
+    {
+      "source": "website/app/Models/Service.php",
+      "destination": "servernet_app/app/Models/Service.php",
+      "sha256": "67ba5fda73efe30ea135f9693d7627d3810bf1df10d981f8a312f21e325e8314"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/ServiceController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/ServiceController.php",
+      "sha256": "6d853d53bf1d0913909164e923fb9e94648612dab230f371311399f1a4bc6dff"
+    },
+    {
+      "source": "website/resources/views/account/partials/svc-actions.blade.php",
+      "destination": "servernet_app/resources/views/account/partials/svc-actions.blade.php",
+      "sha256": "a172231351a327b095500db2d8c0675a1c3ecac59bff06c4cec841e06f5fcc74"
+    },
+    {
+      "source": "website/app/Services/Cloud/GpuDeliveryRecovery.php",
+      "destination": "servernet_app/app/Services/Cloud/GpuDeliveryRecovery.php",
+      "sha256": "5895428de930bff49ed8504510af1bd3b322e2020773cb7d931fedb058ab4ae0"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudProvisioner.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudProvisioner.php",
+      "sha256": "8353436629bc43bcbbd3e6fecd1028e4b3367911413f53803910b65d0ffebd12"
+    },
+    {
+      "source": "website/app/Services/Billing/UndeliveredRefund.php",
+      "destination": "servernet_app/app/Services/Billing/UndeliveredRefund.php",
+      "sha256": "8b54be469693dd7804bec59e614e219d51975f6c9f6d04bf9dc8a9de5f3a801e"
+    }
+  ]
+}
