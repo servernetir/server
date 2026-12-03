@@ -51,6 +51,7 @@ on:
       - 'website/tests/Feature/ServicesSecurityLocalizationTest.php'
       - 'website/tests/Feature/ServicesWordpressCareLocalizationTest.php'
       - 'website/tests/Feature/ServicesSslLocalizationTest.php'
+      - 'website/tests/Feature/ServicesLicensesLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
       - 'website/resources/content/n8n-seo.php'
@@ -125,6 +126,7 @@ jobs:
             website/tests/Feature/ServicesSecurityLocalizationTest.php \
             website/tests/Feature/ServicesWordpressCareLocalizationTest.php \
             website/tests/Feature/ServicesSslLocalizationTest.php \
+            website/tests/Feature/ServicesLicensesLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/catalog/services.php website/config/hosting.php \
             website/resources/content/n8n-seo.php \
@@ -239,6 +241,7 @@ jobs:
           php -l tests/Feature/ServicesSecurityLocalizationTest.php
           php -l tests/Feature/ServicesWordpressCareLocalizationTest.php
           php -l tests/Feature/ServicesSslLocalizationTest.php
+          php -l tests/Feature/ServicesLicensesLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
@@ -270,4 +273,5 @@ jobs:
             tests/Feature/ServicesSecurityLocalizationTest.php \
             tests/Feature/ServicesWordpressCareLocalizationTest.php \
             tests/Feature/ServicesSslLocalizationTest.php \
+            tests/Feature/ServicesLicensesLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
