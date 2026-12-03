@@ -90,6 +90,29 @@ class OperationTests(unittest.TestCase):
         result = dispatch({'method': 'tools/call', 'params': {'name': 'shell', 'arguments': {'command': 'unsafe'}}})
         self.assertTrue(result['isError'])
 
+    def test_partial_qa_failure_retains_the_completed_cases(self):
+        folder = self.operations.runs / ('c' * 32)
+        output = folder / 'site-qa'
+        output.mkdir(parents=True)
+        (output / 'result.json').write_text(json.dumps({'status': 'failed', 'results': [
+            {'browser': 'chromium', 'findings': []}, {'browser': 'webkit', 'findings': ['horizontal_overflow']}]}))
+        with patch('operations.subprocess.run') as run:
+            run.return_value.returncode = 2
+            run.return_value.stdout = ''
+            run.return_value.stderr = 'Synthetic browser startup error'
+            result = self.operations.execute('site_qa', {}, 'c' * 32)
+        self.assertEqual(result['case_count'], 2)
+        self.assertEqual(result['cases_with_findings'], 1)
+        self.assertEqual(self.state.checks()['site_qa']['status'], 'failed')
+        self.assertTrue((folder / 'qa-process.log').is_file())
+
+    def test_missing_brain_note_is_a_readable_status(self):
+        from mcp_server import call
+        with patch('mcp_server.subprocess.run') as run:
+            run.return_value.returncode = 3
+            run.return_value.stdout = '{"status":"not_found"}'
+            self.assertEqual(call('brain_note_revision', {'slug': 'new-note'}), {'status': 'not_found'})
+
 
 class HookTests(unittest.TestCase):
     def test_content_and_customer_identifiers_are_not_projected(self):

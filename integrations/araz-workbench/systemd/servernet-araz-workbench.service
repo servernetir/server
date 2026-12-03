@@ -32,7 +32,7 @@ RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 MemoryHigh=3500M
 MemoryMax=4500M
 CPUQuota=200%
-TasksMax=192
+TasksMax=384
 
 [Install]
 WantedBy=multi-user.target

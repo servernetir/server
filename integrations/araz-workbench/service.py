@@ -47,7 +47,9 @@ class Workbench:
             status, error_type = 'done', None
             try:
                 result = self.operations.execute(job['operation'], job['payload'], job['id'])
-                self.state.finish(job['id'], result)
+                if job['operation'] == 'site_qa' and result.get('status') == 'failed':
+                    status, error_type = 'failed', 'QualityCheckFailed'
+                self.state.finish(job['id'], result, error_type=error_type)
             except Exception as error:
                 status, error_type = 'failed', type(error).__name__
                 self.state.finish(job['id'], error_type=error_type)

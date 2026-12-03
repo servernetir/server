@@ -65,12 +65,14 @@ def transcribe(runtime: Path, request: dict) -> dict:
                                                     torch_dtype=torch.float32, device_map='cpu').eval()
     hint = {} if language == 'auto' else {'language': language}
     inputs = processor.apply_transcription_request(audio=str(source), **hint).to(model.device, model.dtype)
+    limit = min(768, max(64, int(info.duration * 16)))
     with torch.inference_mode():
-        output = model.generate(**inputs, max_new_tokens=768)
+        output = model.generate(**inputs, max_new_tokens=limit)
     generated = output[:, inputs['input_ids'].shape[1]:]
     parsed = processor.decode(generated[0], return_format='parsed')
     return {'text': parsed['transcription'], 'language': parsed.get('language'), 'language_hint': language,
-            'duration_seconds': round(info.duration, 2), 'model': load_manifest(runtime)['asr']}
+            'duration_seconds': round(info.duration, 2), 'model': load_manifest(runtime)['asr'],
+            'truncated': generated.shape[1] >= limit}
 
 
 def document(runtime: Path, request: dict) -> dict:

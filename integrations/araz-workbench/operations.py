@@ -179,10 +179,13 @@ class Operations:
         if operation == 'site_qa':
             output = folder / 'site-qa'
             result = subprocess.run([NODE, QA, '--output', str(output)], capture_output=True, text=True, timeout=900)
+            (folder / 'qa-process.log').write_text(result.stdout + '\n' + result.stderr)
             report = json.loads((output / 'result.json').read_text())
-            if report['status'] not in {'passed', 'completed_with_findings'}:
-                raise RuntimeError('qa_did_not_complete')
+            if report['status'] not in {'passed', 'completed_with_findings', 'failed'}:
+                raise RuntimeError('invalid_qa_report')
             report['process_exit'] = result.returncode
+            report.setdefault('case_count', len(report.get('results', [])))
+            report.setdefault('cases_with_findings', sum(bool(r.get('findings')) for r in report.get('results', [])))
             self.state.check('site_qa', report['status'], {'case_count': report['case_count'],
                                                         'cases_with_findings': report['cases_with_findings'], 'job': ident})
             return report

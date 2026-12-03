@@ -44,7 +44,7 @@
     function result(value) {
       if(!value)return null;
       if(value.citations)return h('div',{className:'list'},h('small',null,t.cite),value.citations.length ? value.citations.map(c=>h('div',{className:'item',key:c.source},h('h3',null,c.title),h('div',{className:'source',dir:'ltr'},c.source,':',c.line_start,'–',c.line_end),h('p',{className:'prose'},c.excerpt),h('small',null,date(c.indexed_at)))):h('p',null,t.empty));
-      if(value.markdown||value.text)return h('div',{className:'prose'},value.markdown||value.text);
+      if(value.markdown||value.text)return h('div',null,value.truncated&&h('div',{className:'banner',role:'alert'},lang==='fa'?'خروجی به سقف پردازش رسید؛ کامل بودن متن را با فایل اصلی بررسی کن.':lang==='tr'?'İşlem sınırına ulaşıldı; metnin tamamını kaynak dosyayla karşılaştır.':'The processing limit was reached; compare completeness with the source file.'),h('div',{className:'prose'},value.markdown||value.text));
       return h('pre',null,JSON.stringify(value,null,2));
     }
     let content=null;

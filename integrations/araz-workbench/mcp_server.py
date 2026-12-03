@@ -43,7 +43,7 @@ def call(name, arguments):
         response = subprocess.run(['/usr/local/bin/servernet-brain-agent-note', 'get', slug],
                                    capture_output=True, text=True, timeout=20)
         value = json.loads(response.stdout)
-        if response.returncode:
+        if response.returncode and value.get('status') != 'not_found':
             raise ValueError('brain_revision_unavailable')
         return value
     raise ValueError('unknown_tool')
