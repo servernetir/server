@@ -1,6 +1,6 @@
 {
   "files": {
-    "README.md": "318d8eda644b9f78fcc7a57ba61cadc955248acce00664ee08c8ee8e805d0291",
+    "README.md": "1ba2b9970e04596951bfbe5daabb00abc7f9652ffd2f815f945951561c655cfe",
     "assets.lock.json": "412629f151127a9d51d14f62d151cd85e77ed4f60b796dafcf332561271f4bdf",
     "client.py": "dd7e948088b678c7a6a4a62d8823cadcd2f98f252d714f68672ece286523ba51",
     "config.example.json": "5799a7e8fdeccb9f6ba1969b85406c3a191bfb9275699d1f4899f4f2ec322b23",
@@ -20,7 +20,7 @@
     "plugin/dashboard/plugin_api.py": "e2d1c53aab630d217b6fc47bb386a65c75521b465ce200ac72eeb042fa8a0757",
     "plugin/plugin.yaml": "9459975f5817f88c419c924494d03f562445d8a333961d1b1650c4eee8ce48e9",
     "prepare_models.py": "d3425144ba4c11a8d17b94ebaf230fa2bfadbd59d0924df797b245f3dfe0c9ea",
-    "prepare_runtime.py": "e59081841e7465a65b96a9792ceec5e9970fd9b5ecb1d9bce31c3afc49b576d2",
+    "prepare_runtime.py": "fddf4a299db5c10c68abf9141bcc7e8c92af8f6f560c218219ac083385eee560",
     "release_manifest.py": "bb610cab5287a8e967ddd4b5edf7966b51880b79d2e5281f3ac60528276259c2",
     "service.py": "81be613ce393e1b75cda3ae18c5abd0f656d3966af824eef00ea2bc368ce1a20",
     "skills/araz-brain-memory/SKILL.md": "3a1f1cc0c5f84b3a54f5faea83aa0fa7635112821b5c3ca5999abdb175d272c4",
@@ -39,7 +39,7 @@
     "tests/test_release.py": "e6de93f053b90566a5ca025943eece9bc12b8181e034f23ff60f2899fa13640f",
     "tests/test_state.py": "a9727c4843ee381635769256d83f3171bcebb05f8ddd89d8ff476773e9f5a178",
     "tests/test_transport.py": "83f6bbe24e263b287e1247d7ef10c2e1e321b49a0d0b72d037537625033cfc9c",
-    "worker.py": "c537f14606ba3bc9e300a3d2e4de626ef1f658f254cb34b978b428b5422c9e32"
+    "worker.py": "78d23d05d9179bc35a12084785b04cccfd1b09880f22366537c23f659e98d7f1"
   },
   "schema": 1
 }

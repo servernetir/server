@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
+import tempfile
 
 
 def load_manifest(runtime: Path) -> dict:
@@ -75,6 +77,39 @@ def transcribe(runtime: Path, request: dict) -> dict:
             'truncated': generated.shape[1] >= limit}
 
 
+def full_page_ocr(source: Path) -> list[tuple[int, str]]:
+    def extract(path):
+        result = subprocess.run(['/usr/bin/tesseract', str(path), 'stdout', '-l', 'fas+eng+tur'],
+                                capture_output=True, text=True, check=True, timeout=90)
+        return result.stdout.strip()[:100000]
+    if source.suffix.lower() in {'.png', '.jpg', '.jpeg'}:
+        return [(1, extract(source))]
+    if source.suffix.lower() != '.pdf':
+        return []
+    import pypdfium2 as pdfium
+    pdf = pdfium.PdfDocument(str(source))
+    if len(pdf) > 30:
+        raise ValueError('document_page_limit')
+    pages = []
+    with tempfile.TemporaryDirectory(prefix='araz-ocr-') as directory:
+        for i in range(len(pdf)):
+            page = pdf[i]
+            text_page = page.get_textpage()
+            native = text_page.get_text_range().strip()
+            text_page.close()
+            if not native:
+                if page.get_width() * page.get_height() * 4 > 40_000_000:
+                    raise ValueError('page_pixel_limit')
+                image = Path(directory) / f'page-{i + 1}.png'
+                bitmap = page.render(scale=2)
+                bitmap.to_pil().save(image)
+                bitmap.close()
+                pages.append((i + 1, extract(image)))
+            page.close()
+    pdf.close()
+    return pages
+
+
 def document(runtime: Path, request: dict) -> dict:
     from docling.document_converter import DocumentConverter, PdfFormatOption, ImageFormatOption
     from docling.datamodel.base_models import InputFormat
@@ -82,6 +117,11 @@ def document(runtime: Path, request: dict) -> dict:
     source = Path(request['path'])
     if source.stat().st_size > 10 * 1024 * 1024:
         raise ValueError('document_too_large')
+    if source.suffix.lower() in {'.png', '.jpg', '.jpeg'}:
+        from PIL import Image
+        with Image.open(source) as image:
+            if image.width * image.height > 40_000_000:
+                raise ValueError('image_pixel_limit')
     options = PdfPipelineOptions(artifacts_path=str(runtime / 'docling-models'),
                                  enable_remote_services=False, do_ocr=True)
     options.ocr_options = TesseractCliOcrOptions(lang=['fas', 'eng', 'tur'],
@@ -93,11 +133,15 @@ def document(runtime: Path, request: dict) -> dict:
                                   format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options),
                                                   InputFormat.IMAGE: ImageFormatOption(pipeline_options=options)})
     result = converter.convert(source, max_num_pages=30, max_file_size=10 * 1024 * 1024)
-    markdown = result.document.export_to_markdown()
+    structured = result.document.export_to_markdown()
+    ocr_pages = full_page_ocr(source)
+    ocr_text = '\n\n'.join(f'Page {page}\n{text}' for page, text in ocr_pages if text)
+    markdown = structured + ('\n\n## Full-page OCR\n\n' + ocr_text if ocr_text else '')
     return {'markdown': markdown[:100000], 'truncated': len(markdown) > 100000,
+            'structured_markdown': structured[:100000], 'full_page_text': ocr_text[:100000],
             'pages': len(result.document.pages), 'tables': len(result.document.tables),
-            'engine': 'Docling', 'ocr_languages': options.ocr_options.lang,
-            'full_page_ocr': options.ocr_options.force_full_page_ocr}
+            'engine': 'Docling + Tesseract' if ocr_pages else 'Docling', 'ocr_languages': options.ocr_options.lang,
+            'full_page_ocr': bool(ocr_pages), 'ocr_pages': [page for page, _ in ocr_pages]}
 
 
 def transcribe_whisper(runtime: Path, request: dict) -> dict:

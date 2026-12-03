@@ -43,7 +43,7 @@ VOICE = '''[project]
 name = "servernet-araz-voice"
 version = "1.0.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["faster-whisper==1.2.1", "soundfile==0.13.1"]
+dependencies = ["faster-whisper==1.2.1", "soundfile==0.13.1", "av==16.0.1"]
 '''
 
 
