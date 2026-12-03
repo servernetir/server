@@ -60,7 +60,7 @@ class VpsRussiaCatalogLocalizationTest extends TestCase
     {
         $expected = [
             'ru' => ['VPS в России', 'Задержка из ключевых точек', 'Тегеран'],
-            'az' => ['Rusiya VPS-i', 'Əsas məkanlardan gecikmə', 'Tehran'],
+            'az' => ['Rusiya VPS-i', 'Əsas məkanlardan gecikmə', 'Tehran şəhəri'],
             'fr' => ['VPS en Russie', 'Latence depuis les emplacements clés', 'Téhéran'],
             'ar' => ['خادم VPS في روسيا', 'زمن الاستجابة من المواقع الرئيسية', 'طهران'],
         ];
