@@ -209,7 +209,7 @@ class CloudDeliveryPromiseTest extends TestCase
             'customer_id' => $c->id, 'currency_code' => 'IRT', 'amount' => -$rate,
             'balance_after' => -$rate, 'reason' => 'cloud_hourly',
             'source_type' => Service::class, 'source_id' => $service->id,
-            'note' => 'ساعت اول',
+            'note' => 'ساعتِ اولِ سرورِ ساعتی — '.number_format($rate).' تومان',
         ]);
 
         return $service;
