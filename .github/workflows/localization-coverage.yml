@@ -64,6 +64,7 @@ on:
       - 'website/tests/Feature/VpsAustriaCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsEnglandCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsTradingCatalogLocalizationTest.php'
+      - 'website/tests/Feature/VpsGpuCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -152,6 +153,7 @@ jobs:
             website/tests/Feature/VpsAustriaCatalogLocalizationTest.php \
             website/tests/Feature/VpsEnglandCatalogLocalizationTest.php \
             website/tests/Feature/VpsTradingCatalogLocalizationTest.php \
+            website/tests/Feature/VpsGpuCatalogLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/hosting.php \
@@ -280,6 +282,7 @@ jobs:
           php -l tests/Feature/VpsAustriaCatalogLocalizationTest.php
           php -l tests/Feature/VpsEnglandCatalogLocalizationTest.php
           php -l tests/Feature/VpsTradingCatalogLocalizationTest.php
+          php -l tests/Feature/VpsGpuCatalogLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -325,5 +328,6 @@ jobs:
             tests/Feature/VpsAustriaCatalogLocalizationTest.php \
             tests/Feature/VpsEnglandCatalogLocalizationTest.php \
             tests/Feature/VpsTradingCatalogLocalizationTest.php \
+            tests/Feature/VpsGpuCatalogLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
