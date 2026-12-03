@@ -7,9 +7,13 @@
 | pid ها placeholder هستند و باید با محصولات واقعی WHMCS جایگزین شوند.
 */
 
-$traffic = ['fa' => 'ترافیک نامحدود', 'en' => 'Unlimited traffic', 'tr' => 'Sınırsız trafik'];
-$root = ['fa' => 'دسترسی کامل روت', 'en' => 'Full root access', 'tr' => 'Tam root erişimi'];
-$snap = ['fa' => 'بکاپ + اسنپ‌شات', 'en' => 'Backups + snapshots', 'tr' => 'Yedek + anlık görüntü'];
+$traffic = ['fa' => 'ترافیک نامحدود', 'en' => 'Unlimited traffic', 'tr' => 'Sınırsız trafik',
+    'ru' => 'Безлимитный трафик', 'az' => 'Limitsiz trafik', 'fr' => 'Trafic illimité', 'ar' => 'حركة مرور غير محدودة'];
+$root = ['fa' => 'دسترسی کامل روت', 'en' => 'Full root access', 'tr' => 'Tam root erişimi',
+    'ru' => 'Полный root-доступ', 'az' => 'Tam root girişi', 'fr' => 'Accès root complet', 'ar' => 'صلاحية root كاملة'];
+$snap = ['fa' => 'بکاپ + اسنپ‌شات', 'en' => 'Backups + snapshots', 'tr' => 'Yedek + anlık görüntü',
+    'ru' => 'Резервные копии и снимки', 'az' => 'Ehtiyat nüsxələri və ani görüntülər',
+    'fr' => 'Sauvegardes et instantanés', 'ar' => 'نسخ احتياطية ولقطات'];
 
 $mk = fn (string $name, int $pid, int $irt, float $eur, array $specs, bool $pop = false) =>
     array_filter(['name' => $name, 'pid' => $pid, 'irt' => $irt, 'eur' => $eur, 'specs' => $specs, 'popular' => $pop]);
@@ -75,19 +79,50 @@ return [
             'tag' => 'Frankfurt · Tier III+',
             'hero_t' => 'Germany VPS,', 'hero_g' => 'the heart of European internet.',
             'hero_d' => 'Frankfurt — home of DE-CIX, the world\'s largest internet exchange. The best choice to serve Iranian and European users at once.'],
-        'tr' => ['t' => 'Almanya VPS', 'tag' => 'Frankfurt · Tier III+',
+        'tr' => ['t' => 'Almanya VPS',
+            'seo_t' => 'Almanya VPS Satın Al | Frankfurt, NVMe, 10 Gbit',
+            'seo_d' => 'Frankfurt’ta (DE-CIX) NVMe depolama ve 10 Gbit portla Almanya VPS satın alın; anında teslimat, özel IP ve 7/24 destek.',
+            'tag' => 'Frankfurt · Tier III+',
             'hero_t' => 'Almanya VPS,', 'hero_g' => 'Avrupa internetinin kalbi.',
             'hero_d' => 'Frankfurt — dünyanın en büyük internet değişim noktası DE-CIX\'in evi. İran ve Avrupa kullanıcılarına aynı anda hizmet için en iyi seçim.'],
+        'ru' => ['t' => 'VPS в Германии',
+            'seo_t' => 'Купить VPS в Германии | Франкфурт, NVMe, порт 10 Гбит/с',
+            'seo_d' => 'Купите VPS в Германии во Франкфурте (DE-CIX) с хранилищем NVMe и портом 10 Гбит/с; мгновенная выдача, выделенный IP-адрес и круглосуточная поддержка.',
+            'tag' => 'Франкфурт · Tier III+',
+            'hero_t' => 'VPS в Германии —', 'hero_g' => 'в сердце европейского интернета.',
+            'hero_d' => 'Франкфурт — дом DE-CIX, крупнейшей в мире точки обмена интернет-трафиком. Лучший выбор для одновременного обслуживания пользователей в Иране и Европе.'],
+        'az' => ['t' => 'Almaniya VPS-i',
+            'seo_t' => 'Almaniya VPS-i alın | Frankfurt, NVMe, 10 Gbit port',
+            'seo_d' => 'Frankfurtda (DE-CIX) NVMe yaddaş və 10 Gbit portla Almaniya VPS-i alın; ani təhvil, xüsusi IP və 24/7 dəstək.',
+            'tag' => 'Frankfurt · Tier III+',
+            'hero_t' => 'Almaniya VPS-i,', 'hero_g' => 'Avropa internetinin mərkəzində.',
+            'hero_d' => 'Frankfurt — dünyanın ən böyük internet mübadilə nöqtəsi DE-CIX-in yerləşdiyi şəhərdir. İran və Avropa istifadəçilərinə eyni vaxtda xidmət göstərmək üçün ən yaxşı seçimdir.'],
+        'fr' => ['t' => 'VPS en Allemagne',
+            'seo_t' => 'Acheter un VPS en Allemagne | Francfort, NVMe, port 10 Gbit/s',
+            'seo_d' => 'Achetez un VPS en Allemagne à Francfort (DE-CIX), avec stockage NVMe et port 10 Gbit/s ; livraison instantanée, IP dédiée et assistance 24 h/24 et 7 j/7.',
+            'tag' => 'Francfort · Tier III+',
+            'hero_t' => 'VPS en Allemagne,', 'hero_g' => 'au cœur de l’Internet européen.',
+            'hero_d' => 'Francfort héberge DE-CIX, le plus grand point d’échange Internet au monde. Le meilleur choix pour desservir à la fois les utilisateurs en Iran et en Europe.'],
+        'ar' => ['t' => 'خادم VPS في ألمانيا',
+            'seo_t' => 'شراء VPS في ألمانيا | فرانكفورت، NVMe، منفذ 10 جيجابت/ثانية',
+            'seo_d' => 'اشترِ خادم VPS في ألمانيا داخل فرانكفورت (DE-CIX) مع تخزين NVMe ومنفذ 10 جيجابت/ثانية؛ تسليم فوري وعنوان IP مخصص ودعم على مدار الساعة.',
+            'tag' => 'فرانكفورت · Tier III+',
+            'hero_t' => 'VPS في ألمانيا،', 'hero_g' => 'في قلب الإنترنت الأوروبي.',
+            'hero_d' => 'فرانكفورت هي موطن DE-CIX، أكبر نقطة تبادل للإنترنت في العالم. خيار مثالي لخدمة المستخدمين في إيران وأوروبا معًا.'],
         'chips' => ['Frankfurt DC', 'DE-CIX', 'NVMe RAID-10', '10 Gbit', 'GDPR-Ready'],
         'signature' => ['type' => 'pings',
             'fa' => ['t' => 'فرانکفورت از نگاه شبکه', 'd' => 'میانگین تاخیر تا مقاصد کلیدی — چرا آلمان محبوب‌ترین لوکیشن کاربران ایرانی است'],
             'en' => ['t' => 'Frankfurt, network-wise', 'd' => 'Average latency to key destinations — why Germany is the most popular location'],
             'tr' => ['t' => 'Ağ açısından Frankfurt', 'd' => 'Önemli noktalara ortalama gecikme'],
+            'ru' => ['t' => 'Франкфурт с точки зрения сети', 'd' => 'Средняя задержка до ключевых направлений — почему Германия остаётся самым популярным расположением'],
+            'az' => ['t' => 'Şəbəkə baxımından Frankfurt', 'd' => 'Əsas istiqamətlərə orta gecikmə — Almaniyanın niyə ən populyar məkan olması'],
+            'fr' => ['t' => 'Francfort côté réseau', 'd' => 'Latence moyenne vers les destinations clés — pourquoi l’Allemagne est l’emplacement le plus prisé'],
+            'ar' => ['t' => 'فرانكفورت من منظور الشبكة', 'd' => 'متوسط زمن الاستجابة إلى الوجهات الرئيسية — لماذا تعد ألمانيا الموقع الأكثر شعبية'],
             'items' => [
-                ['fa' => 'تهران', 'en' => 'Tehran', 'tr' => 'Tahran', 'ms' => '45 ms'],
-                ['fa' => 'استانبول', 'en' => 'Istanbul', 'tr' => 'İstanbul', 'ms' => '28 ms'],
-                ['fa' => 'لندن', 'en' => 'London', 'tr' => 'Londra', 'ms' => '11 ms'],
-                ['fa' => 'دبی', 'en' => 'Dubai', 'tr' => 'Dubai', 'ms' => '88 ms'],
+                ['fa' => 'تهران', 'en' => 'Tehran', 'tr' => 'Tahran', 'ru' => 'Тегеран', 'az' => 'Tehran şəhəri', 'fr' => 'Téhéran', 'ar' => 'طهران', 'ms' => '45 ms'],
+                ['fa' => 'استانبول', 'en' => 'Istanbul', 'tr' => 'İstanbul', 'ru' => 'Стамбул', 'az' => 'İstanbul', 'fr' => 'Istanbul, Turquie', 'ar' => 'إسطنبول', 'ms' => '28 ms'],
+                ['fa' => 'لندن', 'en' => 'London', 'tr' => 'Londra', 'ru' => 'Лондон', 'az' => 'London şəhəri', 'fr' => 'Londres', 'ar' => 'لندن', 'ms' => '11 ms'],
+                ['fa' => 'دبی', 'en' => 'Dubai', 'tr' => 'Dubai', 'ru' => 'Дубай', 'az' => 'Dubay', 'fr' => 'Dubaï', 'ar' => 'دبي', 'ms' => '88 ms'],
             ]],
         'plans' => [
             $mk('DE-1', 81, 590000, 5.90, ['1 vCPU / 2 GB RAM', '25 GB NVMe', '20 TB Traffic', $root, $snap]),
