@@ -53,6 +53,7 @@ on:
       - 'website/tests/Feature/ServicesSslLocalizationTest.php'
       - 'website/tests/Feature/ServicesLicensesLocalizationTest.php'
       - 'website/tests/Feature/ServicesMoreLocalizationTest.php'
+      - 'website/tests/Feature/VpsFinlandCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsGermanyCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsIranCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
@@ -131,6 +132,7 @@ jobs:
             website/tests/Feature/ServicesSslLocalizationTest.php \
             website/tests/Feature/ServicesLicensesLocalizationTest.php \
             website/tests/Feature/ServicesMoreLocalizationTest.php \
+            website/tests/Feature/VpsFinlandCatalogLocalizationTest.php \
             website/tests/Feature/VpsGermanyCatalogLocalizationTest.php \
             website/tests/Feature/VpsIranCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
@@ -249,6 +251,7 @@ jobs:
           php -l tests/Feature/ServicesSslLocalizationTest.php
           php -l tests/Feature/ServicesLicensesLocalizationTest.php
           php -l tests/Feature/ServicesMoreLocalizationTest.php
+          php -l tests/Feature/VpsFinlandCatalogLocalizationTest.php
           php -l tests/Feature/VpsGermanyCatalogLocalizationTest.php
           php -l tests/Feature/VpsIranCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
@@ -284,6 +287,7 @@ jobs:
             tests/Feature/ServicesSslLocalizationTest.php \
             tests/Feature/ServicesLicensesLocalizationTest.php \
             tests/Feature/ServicesMoreLocalizationTest.php \
+            tests/Feature/VpsFinlandCatalogLocalizationTest.php \
             tests/Feature/VpsGermanyCatalogLocalizationTest.php \
             tests/Feature/VpsIranCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
