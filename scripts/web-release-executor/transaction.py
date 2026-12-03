@@ -37,6 +37,7 @@ from localization_shared_home_scope import (
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
 from dedicated_gpu_compact_scope import GPU_COMPACT_RELEASE, expected_rows as gpu_compact_rows
 from refund_history_scope import REFUND_HISTORY_RELEASE, expected_rows as refund_history_rows
+from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, expected_rows as refund_credit_netting_rows
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
 
@@ -234,6 +235,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gpu_compact_transaction_scope')
     if release == REFUND_HISTORY_RELEASE and rows != refund_history_rows():
         raise ReleaseError('invalid_refund_history_transaction_scope')
+    if release == REFUND_CREDIT_NETTING_RELEASE and rows != refund_credit_netting_rows():
+        raise ReleaseError('invalid_refund_credit_netting_transaction_scope')
     if release == CLOUD_QUEUE_RELEASE and rows != cloud_queue_rows():
         raise ReleaseError('invalid_cloud_queue_transaction_scope')
     if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():

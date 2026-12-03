@@ -123,6 +123,7 @@ class ServiceController extends Controller
         | جهت و نه در آن. متنِ تأیید همین را می‌گوید.
         */
         $transitioned = DB::transaction(function () use ($service, $reasonCols): bool {
+            Customer::whereKey($service->customer_id)->lockForUpdate()->firstOrFail();
             $fresh = Service::whereKey($service->id)->lockForUpdate()->first();
 
             if ($fresh === null || $fresh->customerRemovalAction() !== 'terminate') {

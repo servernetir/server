@@ -449,8 +449,12 @@ class Service extends Model
 
     public function hasCloudDeliveryEvidence(): bool
     {
-        return ($this->isCloud() && $this->cloudInstance?->isDelivered())
-            || $this->hasCloudDeliveryHistory();
+        $instance = $this->isCloud() ? $this->cloudInstance : null;
+        if ($instance && ($instance->isGpuApp() ? $instance->readyForNotice() : $instance->isDelivered())) {
+            return true;
+        }
+
+        return $this->hasCloudDeliveryHistory();
     }
 
     /** Only the advance taken by hourly checkout is returnable on a failed delivery. */
@@ -483,7 +487,7 @@ class Service extends Model
             return null;
         }
 
-        if ($pending || ($this->status === 'active' && $this->provision_status === 'failed') || $this->cloudUndelivered()) {
+        if ($pending || ($this->status === 'active' && $this->provision_status === 'failed') || $this->isCloud()) {
             return 'cancel';
         }
 

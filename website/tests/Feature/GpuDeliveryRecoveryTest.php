@@ -220,6 +220,19 @@ class GpuDeliveryRecoveryTest extends TestCase
         $this->assertSame('cancelled', app(GpuDeliveryRecovery::class)->recover($service)['action']);
     }
 
+    public function test_stopped_gpu_removal_uses_confirmed_delivery_history(): void
+    {
+        $neverReady = $this->order();
+        $neverReady->cloudInstance->update(['status' => 'off']);
+        $this->assertSame('cancel', $neverReady->fresh()->customerRemovalAction());
+        $this->assertSame(-14000, (int) $neverReady->refundableHourlyPrepayments()->sum('amount'));
+
+        $delivered = $this->order();
+        $delivered->cloudInstance->update(['status' => 'running']);
+        $delivered->cloudInstance->update(['status' => 'off']);
+        $this->assertSame('terminate', $delivered->fresh()->customerRemovalAction());
+    }
+
     public function test_previously_returned_credit_is_subtracted_from_the_refund(): void
     {
         $service = $this->order();
