@@ -408,10 +408,10 @@ return [
             'fr' => ['t' => 'Latence depuis les emplacements clés', 'd' => 'Moscou — un trajet court vers l’Iran et l’Europe de l’Est'],
             'ar' => ['t' => 'زمن الاستجابة من المواقع الرئيسية', 'd' => 'موسكو — مسار قصير إلى إيران وأوروبا الشرقية'],
             'items' => [
-                ['fa' => 'تهران', 'en' => 'Tehran', 'tr' => 'Tahran', 'ru' => 'Тегеран', 'az' => 'Tehran', 'fr' => 'Téhéran', 'ar' => 'طهران', 'ms' => '55 ms'],
-                ['fa' => 'استانبول', 'en' => 'Istanbul', 'tr' => 'İstanbul', 'ru' => 'Стамбул', 'az' => 'İstanbul', 'fr' => 'Istanbul', 'ar' => 'إسطنبول', 'ms' => '40 ms'],
-                ['fa' => 'هلسینکی', 'en' => 'Helsinki', 'tr' => 'Helsinki', 'ru' => 'Хельсинки', 'az' => 'Helsinki', 'fr' => 'Helsinki', 'ar' => 'هلسنكي', 'ms' => '18 ms'],
-                ['fa' => 'فرانکفورت', 'en' => 'Frankfurt', 'tr' => 'Frankfurt', 'ru' => 'Франкфурт', 'az' => 'Frankfurt', 'fr' => 'Francfort', 'ar' => 'فرانكفورت', 'ms' => '35 ms'],
+                ['fa' => 'تهران', 'en' => 'Tehran', 'tr' => 'Tahran', 'ru' => 'Тегеран', 'az' => 'Tehran şəhəri', 'fr' => 'Téhéran', 'ar' => 'طهران', 'ms' => '55 ms'],
+                ['fa' => 'استانبول', 'en' => 'Istanbul', 'tr' => 'İstanbul', 'ru' => 'Стамбул', 'az' => 'İstanbul', 'fr' => 'Istanbul, Turquie', 'ar' => 'إسطنبول', 'ms' => '40 ms'],
+                ['fa' => 'هلسینکی', 'en' => 'Helsinki', 'tr' => 'Helsinki', 'ru' => 'Хельсинки', 'az' => 'Helsinki şəhəri', 'fr' => 'Helsinki, Finlande', 'ar' => 'هلسنكي', 'ms' => '18 ms'],
+                ['fa' => 'فرانکفورت', 'en' => 'Frankfurt', 'tr' => 'Frankfurt', 'ru' => 'Франкфурт', 'az' => 'Frankfurt şəhəri', 'fr' => 'Francfort', 'ar' => 'فرانكفورت', 'ms' => '35 ms'],
             ]],
         'plans' => [
             $mk('RU-1', 130, 520000, 5.20, ['1 vCPU / 2 GB RAM', '25 GB NVMe', $traffic, $root, $snap]),
