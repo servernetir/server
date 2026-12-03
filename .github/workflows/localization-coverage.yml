@@ -57,6 +57,7 @@ on:
       - 'website/tests/Feature/VpsFranceCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsGermanyCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsIranCatalogLocalizationTest.php'
+      - 'website/tests/Feature/VpsRussiaCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -138,6 +139,7 @@ jobs:
             website/tests/Feature/VpsFranceCatalogLocalizationTest.php \
             website/tests/Feature/VpsGermanyCatalogLocalizationTest.php \
             website/tests/Feature/VpsIranCatalogLocalizationTest.php \
+            website/tests/Feature/VpsRussiaCatalogLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/hosting.php \
@@ -259,6 +261,7 @@ jobs:
           php -l tests/Feature/VpsFranceCatalogLocalizationTest.php
           php -l tests/Feature/VpsGermanyCatalogLocalizationTest.php
           php -l tests/Feature/VpsIranCatalogLocalizationTest.php
+          php -l tests/Feature/VpsRussiaCatalogLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -297,5 +300,6 @@ jobs:
             tests/Feature/VpsFranceCatalogLocalizationTest.php \
             tests/Feature/VpsGermanyCatalogLocalizationTest.php \
             tests/Feature/VpsIranCatalogLocalizationTest.php \
+            tests/Feature/VpsRussiaCatalogLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
