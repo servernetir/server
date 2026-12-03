@@ -3,8 +3,10 @@
 namespace App\Services\Billing;
 
 use App\Models\CreditEntry;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Service;
+use Illuminate\Support\Facades\DB;
 
 /**
  * بازگشتِ خودکارِ وجه برای سرویسِ «پول‌گرفته و هرگز تحویل‌نشده» در لحظهٔ لغو.
@@ -61,81 +63,96 @@ class UndeliveredRefund
      */
     public function maybeRefund(Service $service, string $actor = 'system'): int
     {
-        if (! $this->eligible($service) || $service->customer === null) {
-            return 0;
-        }
-
-        $total = 0;
-
-        $invoices = Invoice::query()
-            ->where('service_id', $service->id)
-            ->where('paid', '>', 0)
-            ->whereNotIn('status', ['refunded'])
-            ->get();
-
-        foreach ($invoices as $invoice) {
-            $amount = (int) $invoice->paid;
-
-            if ($amount <= 0) {
-                continue;
+        $total = DB::transaction(function () use ($service): int {
+            $customer = Customer::whereKey($service->customer_id)->lockForUpdate()->first();
+            $locked = Service::whereKey($service->getKey())->lockForUpdate()->first();
+            if (! $customer || ! $locked || $locked->customer_id != $customer->id || ! $this->eligible($locked)) {
+                return 0;
             }
 
-            // idempotency روی خودِ دیتابیس، نه «قبلاً چک کردم»
-            $already = CreditEntry::where('reason', self::REASON)
-                ->where('source_type', Invoice::class)
-                ->where('source_id', $invoice->id)
-                ->exists();
-
-            if ($already) {
-                continue;
-            }
-
-            $currency = (string) ($invoice->currency_code ?: 'IRT');
-
-            CreditEntry::create([
-                'customer_id'   => $service->customer_id,
-                'currency_code' => $currency,
-                'amount'        => $amount,
-                'balance_after' => $service->customer->creditBalance($currency) + $amount,
-                'reason'        => self::REASON,
-                'source_type'   => Invoice::class,
-                'source_id'     => $invoice->id,
-                'note'          => 'بازگشتِ خودکار — سرویسِ #'.$service->id.' («'.$service->name.'») تحویل نشد و لغو شد.',
-            ]);
-
-            $invoice->forceFill(['status' => 'refunded'])->save();
-
-            try {
-                app(\App\Services\Finance\BusinessLedger::class)
-                    ->recordInvoiceRefund($invoice, $amount,
-                        'بازگشتِ خودکارِ سرویسِ تحویل‌نشدهٔ #'.$service->id);
-            } catch (\Throwable) {
-                // دفترداری نباید بازگشتِ پولِ مشتری را بشکند؛ ردش در CreditEntry هست
-            }
-
-            $total += $amount;
-        }
+            return $this->settleInvoices($locked, $customer);
+        }, 3);
 
         if ($total > 0) {
-            try {
-                \App\Models\ActivityLog::forService($service, 'terminate',
-                    __('ui.act_auto_refund', ['amount' => number_format($total)], $service->customer?->locale ?: 'fa'), $actor);
-            } catch (\Throwable) {
-            }
-
-            try {
-                $c = $service->customer;
-                app()->setLocale($c->locale ?: 'fa');
-                app(\App\Services\Notify\CustomerNotifier::class)->templated(
-                    $c, 'undelivered_refund', ['service' => $service->name],
-                    'سرویسِ «'.$service->name.'» تحویل نشد و لغو شد؛ مبلغِ پرداختی به‌صورت خودکار به کیفِ پولِ شما برگشت.'
-                );
-            } catch (\Throwable) {
-            } finally {
-                app()->setLocale(config('app.locale'));
-            }
+            DB::afterCommit(function () use ($service, $actor, $total): void {
+                $this->notifyCustomer($service, $actor, $total);
+            });
         }
 
         return $total;
+    }
+
+    private function settleInvoices(Service $service, Customer $customer): int
+    {
+        $invoices = Invoice::where('service_id', $service->id)->where('customer_id', $customer->id)
+            ->where('paid', '>', 0)->orderByRaw('COALESCE(paid_at, updated_at)')->orderBy('id')
+            ->lockForUpdate()->get();
+        if ($invoices->isEmpty()) {
+            return 0;
+        }
+
+        // Older customer and staff cancellations issued a wallet receipt against
+        // the service. Consume each amount once across its already-paid invoices.
+        $serviceCredits = CreditEntry::where('customer_id', $customer->id)
+            ->where('source_type', Service::class)->where('source_id', $service->id)
+            ->where('reason', 'refund')->where('amount', '>', 0)->orderBy('id')->lockForUpdate()->get();
+        $invoiceCredits = CreditEntry::where('customer_id', $customer->id)
+            ->where('source_type', Invoice::class)->whereIn('source_id', $invoices->modelKeys())
+            ->where('reason', self::REASON)->where('amount', '>', 0)->lockForUpdate()->get()->groupBy('source_id');
+        $total = 0;
+        foreach ($invoices as $invoice) {
+            $currency = $invoice->currency_code ?: 'IRT';
+            $receipts = $invoiceCredits->get($invoice->id, collect())->where('currency_code', $currency);
+            $due = max(0, (int) $invoice->paid - (int) $receipts->sum('amount'));
+            $paidAt = $invoice->paid_at ?? $invoice->updated_at;
+            foreach ($serviceCredits as $receipt) {
+                if ($due === 0 || $receipt->currency_code !== $currency || $paidAt->gt($receipt->created_at)) {
+                    continue;
+                }
+                $matched = min($due, (int) $receipt->amount);
+                $due -= $matched;
+                $receipt->amount -= $matched; // Working allocation only. Original receipt stays immutable.
+            }
+            if ($invoice->status === 'refunded') {
+                continue;
+            }
+
+            if ($due > 0) {
+                CreditEntry::create([
+                    'customer_id' => $customer->id, 'currency_code' => $currency,
+                    'amount' => $due, 'balance_after' => $customer->creditBalance($currency) + $due,
+                    'reason' => self::REASON, 'source_type' => Invoice::class, 'source_id' => $invoice->id,
+                    'note' => 'بازگشت خودکار بابت لغو سرویس تحویل‌نشده شماره '.$service->id,
+                ]);
+                $total += $due;
+            }
+            $invoice->forceFill(['status' => 'refunded'])->save();
+            app(\App\Services\Finance\BusinessLedger::class)->recordInvoiceRefund(
+                $invoice, (int) $invoice->paid, 'بازپرداخت سفارش تحویل‌نشده شماره '.$service->id
+            );
+        }
+
+        return $total;
+    }
+
+    private function notifyCustomer(Service $service, string $actor, int $total): void
+    {
+        try {
+            \App\Models\ActivityLog::forService($service, 'terminate',
+                __('ui.act_auto_refund', ['amount' => number_format($total)], $service->customer?->locale ?: 'fa'), $actor);
+        } catch (\Throwable) {
+        }
+
+        try {
+            $c = $service->customer;
+            app()->setLocale($c->locale ?: 'fa');
+            app(\App\Services\Notify\CustomerNotifier::class)->templated(
+                $c, 'undelivered_refund', ['service' => $service->name],
+                'سرویسِ «'.$service->name.'» تحویل نشد و لغو شد؛ مبلغِ پرداختی به‌صورت خودکار به کیفِ پولِ شما برگشت.'
+            );
+        } catch (\Throwable) {
+        } finally {
+            app()->setLocale(config('app.locale'));
+        }
     }
 }

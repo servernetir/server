@@ -159,4 +159,74 @@ class UndeliveredRefundTest extends TestCase
         $this->assertSame('cancelled', $s->fresh()->status);
         $this->assertSame(0, $c->creditBalance('IRT'));
     }
+
+    public function test_a_closed_order_with_a_service_refund_is_reconciled_without_another_credit(): void
+    {
+        [$customer, $service, $invoice] = $this->paidUndelivered();
+        $service->update(['status' => 'cancelled']);
+        $invoice->update(['paid_at' => now()->subDay()]);
+        $this->serviceReceipt($customer, $service, 539000);
+
+        $refunds = app(UndeliveredRefund::class);
+        $this->assertSame(0, $refunds->maybeRefund($service, 'staff'));
+        $this->assertSame(0, $refunds->maybeRefund($service->fresh(), 'staff'));
+        $this->assertSame('refunded', $invoice->fresh()->status);
+        $this->assertSame(539000, $customer->creditBalance('IRT'));
+        $this->assertSame(0, CreditEntry::where('reason', UndeliveredRefund::REASON)->count());
+    }
+
+    public function test_a_closed_order_can_still_receive_the_outstanding_part_of_an_invoice(): void
+    {
+        [$customer, $service, $invoice] = $this->paidUndelivered();
+        $service->update(['status' => 'cancelled']);
+        $invoice->update(['paid_at' => now()->subDay()]);
+        $this->serviceReceipt($customer, $service, 100000);
+
+        $refunds = app(UndeliveredRefund::class);
+        $this->assertSame(439000, $refunds->maybeRefund($service, 'staff'));
+        $this->assertSame(0, $refunds->maybeRefund($service->fresh(), 'staff'));
+        $this->assertSame(539000, $customer->creditBalance('IRT'));
+        $this->assertDatabaseHas('credit_ledger', ['reason' => UndeliveredRefund::REASON,
+            'source_type' => Invoice::class, 'source_id' => $invoice->id, 'amount' => 439000]);
+    }
+
+    public function test_an_earlier_credit_or_another_currency_does_not_settle_a_later_payment(): void
+    {
+        [$customer, $service, $invoice] = $this->paidUndelivered();
+        $older = $this->serviceReceipt($customer, $service, 10000);
+        $older->forceFill(['created_at' => now()->subDays(2)])->save();
+        $this->serviceReceipt($customer, $service, 20000, 'EUR');
+        $invoice->update(['paid_at' => now()->subDay()]);
+
+        $this->assertSame(539000, app(UndeliveredRefund::class)->maybeRefund($service, 'staff'));
+        $this->assertSame(549000, $customer->creditBalance('IRT'));
+        $this->assertSame(20000, $customer->creditBalance('EUR'));
+    }
+
+    public function test_a_service_receipt_is_allocated_once_across_two_invoices(): void
+    {
+        [$customer, $service, $first] = $this->paidUndelivered();
+        $first->update(['paid_at' => now()->subDays(2)]);
+        $second = $first->replicate(['number']);
+        $second->paid_at = now()->subDay();
+        $second->save();
+        $this->serviceReceipt($customer, $service, 600000);
+
+        $refunds = app(UndeliveredRefund::class);
+        $this->assertSame(478000, $refunds->maybeRefund($service, 'staff'));
+        $this->assertSame(0, $refunds->maybeRefund($service->fresh(), 'staff'));
+        $this->assertSame(1078000, $customer->creditBalance('IRT'));
+        $this->assertDatabaseHas('credit_ledger', ['reason' => UndeliveredRefund::REASON,
+            'source_type' => Invoice::class, 'source_id' => $second->id, 'amount' => 478000]);
+    }
+
+    private function serviceReceipt(Customer $customer, Service $service, int $amount, string $currency = 'IRT'): CreditEntry
+    {
+        return CreditEntry::create([
+            'customer_id' => $customer->id, 'currency_code' => $currency,
+            'amount' => $amount, 'balance_after' => $customer->creditBalance($currency) + $amount,
+            'reason' => 'refund', 'source_type' => Service::class, 'source_id' => $service->id,
+        ]);
+    }
+
 }
