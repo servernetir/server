@@ -23,6 +23,8 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
 
 from refund_history_scope import REFUND_HISTORY_RELEASE
 from bundle import validate_refund_history_profile
+from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE
+from bundle import validate_refund_credit_netting_profile
 from seo_mail_scope import SEO_MAIL_RELEASE
 from bundle import validate_seo_mail_profile
 from seo_kb_scope import SEO_KB_RELEASE
@@ -75,6 +77,8 @@ def assemble(repo, output, enrolled):
     release = enrolled['release']
     if release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
+    if release == REFUND_CREDIT_NETTING_RELEASE:
+        validate_refund_credit_netting_profile(enrolled)
     if release in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:

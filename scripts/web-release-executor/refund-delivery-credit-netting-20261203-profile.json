@@ -1,0 +1,25 @@
+{
+  "release": "refund-delivery-credit-netting-20261203",
+  "repository": "servernetir/server",
+  "manifest_commit": "05497823ac2a42d48ddac931f4d5d0d305bbf558",
+  "git_source_commit": "9d60b76483633bba8b652957b62ba617bc4d4c7f",
+  "manifest_sha256": "52309be51064e94916b5d83c32aab4bdc096e83ba69bcee1e1f773a2cfefe1e0",
+  "overlay_sha256": "ffb370ecb3feef9939bbf9ab62f10772ad73b6a3c11ab9ce7cecff6cfef60e8c",
+  "git_blobs": [
+    {
+      "source": "website/app/Models/Service.php",
+      "destination": "servernet_app/app/Models/Service.php",
+      "sha256": "0bd6c1ee88d8c2eea9d06bec393fbd7476f6cbce0d8d1b153b65094b13aabd8b"
+    },
+    {
+      "source": "website/app/Services/Billing/UndeliveredRefund.php",
+      "destination": "servernet_app/app/Services/Billing/UndeliveredRefund.php",
+      "sha256": "93ba692e0ca926b36d6a48fd660f25f0dcd89d8cff7a171a7448b16618534272"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/ServiceController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/ServiceController.php",
+      "sha256": "0bfa4d677dbf4d52b03fc961505cfb6bc97b445425f994dc99e55bd396698304"
+    }
+  ]
+}
