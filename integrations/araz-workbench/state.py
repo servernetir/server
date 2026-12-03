@@ -144,6 +144,28 @@ class State:
         with self.db() as db:
             db.execute("UPDATE jobs SET status='interrupted',ended=?,error_type='worker_restarted' WHERE status='running'", (time.time(),))
 
+    def finish_note_and_index(self, ident: str, result: dict):
+        """Complete a committed note and enqueue its read-only index update atomically."""
+        key = validate_key('brain-index-' + result['revision'])
+        payload = json.dumps({'sources': [result['source']]}, sort_keys=True, ensure_ascii=False)
+        fingerprint = hashlib.sha256(('memory_sync' + payload).encode()).hexdigest()
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT status,operation FROM jobs WHERE id=?', (ident,)).fetchone()
+            if not row or row['status'] != 'running' or row['operation'] != 'memory_note':
+                raise ValueError('note_job_not_running')
+            previous = db.execute('SELECT id,fingerprint FROM jobs WHERE request_key=?', (key,)).fetchone()
+            if previous and previous['fingerprint'] != fingerprint:
+                raise ValueError('index_request_conflict')
+            followup = previous['id'] if previous else uuid.uuid4().hex
+            result = {**result, 'index_job_id': followup}
+            db.execute("UPDATE jobs SET status='done',ended=?,result=? WHERE id=?", (time.time(), json.dumps(result, ensure_ascii=False), ident))
+            if previous is None:
+                # The completed note frees one queue slot in this same transaction.
+                db.execute('INSERT INTO jobs(id,request_key,operation,payload,fingerprint,status,created) VALUES(?,?,?,?,?,?,?)',
+                           (followup, key, 'memory_sync', payload, fingerprint, 'queued', time.time()))
+        return result
+
     def event(self, payload: dict):
         clean = safe_event(payload)
         with self.db() as db:

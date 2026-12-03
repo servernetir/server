@@ -79,6 +79,26 @@ def native_config(original, current):
     return yaml.safe_dump(value, allow_unicode=True, sort_keys=False)
 
 
+def reviewed_qa(report, review, source_sha, job_id):
+    expected = {(browser, locale, width) for browser in ['chromium', 'webkit']
+                for locale in ['fa', 'en', 'tr', 'az', 'ar', 'fr', 'ru'] for width in [390, 1440]}
+    rows = report.get('results', [])
+    actual = {(r['browser'], r['locale'], r['width']) for r in rows}
+    if report.get('status') not in {'passed', 'completed_with_findings'} or len(rows) != 28 or actual != expected:
+        raise ValueError('qa_cases_incomplete')
+    findings = {f"{r['browser']}:{r['locale']}:{r['width']}" for r in rows if r.get('findings')}
+    if not findings:
+        return
+    digest = hashlib.sha256(json.dumps(report, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    acknowledgements = review.get('acknowledgements', [])
+    if (review.get('source_sha') != source_sha or review.get('qa_job_id') != job_id
+            or review.get('report_sha256') != digest
+            or review.get('disposition') != 'workbench_activation_only_website_findings_remain_open'
+            or {r.get('case') for r in acknowledgements} != findings
+            or not all(isinstance(r.get('reason'), str) and 10 <= len(r['reason']) <= 400 for r in acknowledgements)):
+        raise ValueError('qa_findings_require_exact_review')
+
+
 def stage(source, commit, native_preimage, expected_source):
     if sha(NATIVE) != native_preimage:
         raise ValueError('native_config_preimage_changed')
@@ -165,6 +185,11 @@ def activate(source, commit, native_preimage):
     for name in ['memory', 'document', 'transcribe', 'site_qa', 'telemetry_export']:
         if summary['checks'].get(name, {}).get('status') not in {'passed', 'completed_with_findings'}:
             raise ValueError('functional_acceptance_missing_' + name)
+    qa_id = summary['checks']['site_qa']['evidence']['job']
+    qa = request('GET', '/jobs/' + qa_id)['result']
+    review_path = STATE / 'qa-review.json'
+    review = json.loads(review_path.read_text()) if review_path.exists() else {}
+    reviewed_qa(qa, review, commit, qa_id)
     if any(j['status'] in {'queued', 'running'} for j in summary['jobs']):
         raise ValueError('workbench_jobs_in_progress')
     # Native services are restarted only after the caller has checked their idle status.

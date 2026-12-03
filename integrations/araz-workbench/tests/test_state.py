@@ -35,6 +35,21 @@ class StateTests(unittest.TestCase):
         self.assertEqual(self.state.job(a['id'])['status'], 'interrupted')
         self.assertIsNone(self.state.claim())
 
+    def test_committed_note_and_readonly_index_followup_are_atomic(self):
+        note = self.state.submit('memory_note', {'slug': 'note'}, 'request-key-note')
+        self.state.claim()
+        for i in range(4):
+            self.state.submit('document', {}, f'request-wait-{i:04d}')
+        result = self.state.finish_note_and_index(note['id'], {'revision': 'a' * 32,
+                        'status': 'created', 'source': 'Operations Journal/Agent Notes/araz/note.md'})
+        self.assertEqual(self.state.job(note['id'])['status'], 'done')
+        followup = self.state.job(result['index_job_id'])
+        self.assertEqual(followup['operation'], 'memory_sync')
+        self.assertEqual(followup['status'], 'queued')
+        self.assertEqual(sum(j['status'] in {'running', 'queued'} for j in self.state.jobs()), 5)
+        with self.assertRaisesRegex(ValueError, 'note_job_not_running'):
+            self.state.finish_note_and_index(note['id'], {'revision': 'a' * 32, 'source': 'Operations Journal/Agent Notes/araz/note.md'})
+
     def test_search_normalizes_persian_and_keeps_citations(self):
         self.state.index('Library/ServerNet/RTL.md', 'راهنمای فارسی', 'حروف فارسی و چینش راست به چپ')
         found = self.state.search('فارسي')

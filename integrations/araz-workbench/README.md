@@ -32,6 +32,8 @@ Run the pinned `deploy.py install` as root using the isolated core Python, with 
 
 Test real bounded operations with synthetic fixtures: document and OCR, Persian/Turkish/English audio, indexed citations, graph, signed Brain create/update/readback, GPU fit, QA and metadata export. Inspect findings; do not relabel them passed. Confirm existing Hermes services are idle, then run `deploy.py activate` with a fresh native preimage. This enables six native skills, two MCP servers, metadata hooks and the Operations tab; it restarts the existing dashboard and gateway while preserving their units and supervised-child setting.
 
+Activation requires all 28 QA cases. When findings exist, the private `qa-review.json` must name the exact source SHA, QA job, report SHA-256 and every affected case with a reason; the disposition is explicitly limited to workbench activation and keeps public-website findings open. Access-denied pages are unverified content, not successful page tests. Native note writes atomically queue a separate read-only index update; an indexing failure cannot replay or undo the committed write.
+
 Perform authenticated browser acceptance after activation, including Persian shaping, three panel languages and mobile overflow. Anonymous requests must not access the plugin API. A Git commit, active unit or green health endpoint alone is not functional acceptance. Record the pinned source, checks and limitations privately in Brain before reporting completion.
 
 ## Rollback

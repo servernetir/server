@@ -161,7 +161,7 @@ class Operations:
             value = json.loads(result.stdout)
             if result.returncode or value.get('status') not in {'created', 'updated'}:
                 raise RuntimeError('brain_write_rejected')
-            return value
+            return {**value, 'source': 'Operations Journal/Agent Notes/araz/' + slug + '.md'}
         if operation == 'gpu_fit':
             model = payload.get('model', '')
             if not isinstance(model, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', model):
@@ -171,9 +171,13 @@ class Operations:
                 raise ValueError('invalid_gpu_memory')
             if type(context) is not int or not 512 <= context <= 131072:
                 raise ValueError('invalid_context_length')
+            environment = os.environ.copy()
+            environment['HF_HUB_OFFLINE'] = '0'  # Metadata-only lookup; the helper never downloads weights.
             result = subprocess.run(['/home/hermes/.local/bin/hf-mem', model, '--gpu-memory', str(memory),
                                      '--max-model-len', str(context), '-o', 'json'], capture_output=True, text=True,
-                                    timeout=90, check=True)
+                                    timeout=90, env=environment)
+            (folder / 'gpu-process.log').write_text(result.stderr)
+            result.check_returncode()
             return {'estimate': json.loads(result.stdout), 'gpu_memory_gib': memory,
                     'context_tokens': context, 'availability_verified': False, 'purchase_created': False}
         if operation == 'site_qa':

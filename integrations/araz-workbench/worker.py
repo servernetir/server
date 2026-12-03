@@ -84,7 +84,8 @@ def document(runtime: Path, request: dict) -> dict:
         raise ValueError('document_too_large')
     options = PdfPipelineOptions(artifacts_path=str(runtime / 'docling-models'),
                                  enable_remote_services=False, do_ocr=True)
-    options.ocr_options = TesseractCliOcrOptions(lang=['eng', 'fas', 'tur'])
+    options.ocr_options = TesseractCliOcrOptions(lang=['fas', 'eng', 'tur'],
+                                               force_full_page_ocr=source.suffix.lower() in {'.png', '.jpg', '.jpeg'})
     options.document_timeout = 180
     options.layout_options.model_spec.revision = load_manifest(runtime)['layout']['revision']
     converter = DocumentConverter(allowed_formats=[InputFormat.PDF, InputFormat.DOCX, InputFormat.IMAGE,
