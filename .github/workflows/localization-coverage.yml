@@ -61,6 +61,7 @@ on:
       - 'website/tests/Feature/VpsSingaporeCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsSwedenCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsNetherlandsCatalogLocalizationTest.php'
+      - 'website/tests/Feature/VpsAustriaCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -146,6 +147,7 @@ jobs:
             website/tests/Feature/VpsSingaporeCatalogLocalizationTest.php \
             website/tests/Feature/VpsSwedenCatalogLocalizationTest.php \
             website/tests/Feature/VpsNetherlandsCatalogLocalizationTest.php \
+            website/tests/Feature/VpsAustriaCatalogLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/hosting.php \
@@ -271,6 +273,7 @@ jobs:
           php -l tests/Feature/VpsSingaporeCatalogLocalizationTest.php
           php -l tests/Feature/VpsSwedenCatalogLocalizationTest.php
           php -l tests/Feature/VpsNetherlandsCatalogLocalizationTest.php
+          php -l tests/Feature/VpsAustriaCatalogLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -313,5 +316,6 @@ jobs:
             tests/Feature/VpsSingaporeCatalogLocalizationTest.php \
             tests/Feature/VpsSwedenCatalogLocalizationTest.php \
             tests/Feature/VpsNetherlandsCatalogLocalizationTest.php \
+            tests/Feature/VpsAustriaCatalogLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
