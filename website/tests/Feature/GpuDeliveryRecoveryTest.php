@@ -329,9 +329,11 @@ class GpuDeliveryRecoveryTest extends TestCase
         $provisioner = app(CloudProvisioner::class);
         $this->assertFalse($provisioner->provision($stale));
         (new \ReflectionMethod($provisioner, 'fail'))->invoke($provisioner, $stale, 'late failure');
-        (new \ReflectionMethod($provisioner, 'finalize'))->invoke($provisioner, $stale, $service->cloudInstance, $service->cloudPlan, null);
+        $finalized = (new \ReflectionMethod($provisioner, 'finalize'))->invoke($provisioner, $stale, $service->cloudInstance, $service->cloudPlan, null);
+        $this->assertFalse($finalized);
         $this->assertSame('cancelled', $service->fresh()->status);
-        $this->assertSame('none', $service->fresh()->provision_status);
+        // A stopped group still exists. Keep its exact identity in the release queue.
+        $this->assertSame(Service::PROVISION_RELEASING, $service->fresh()->provision_status);
         $this->assertSame(1, CreditEntry::where('reason', 'refund')->count());
     }
 
