@@ -32,6 +32,7 @@ on:
       - 'website/tests/Feature/CloudAiInfrastructureLocalizationTest.php'
       - 'website/tests/Feature/CloudN8nLocalizationTest.php'
       - 'website/tests/Feature/HostingFeaturePoolLocalizationTest.php'
+      - 'website/tests/Feature/HostingFaqPoolLocalizationTest.php'
       - 'website/tests/Feature/HostingWordpressLocalizationTest.php'
       - 'website/tests/Feature/HostingWoocommerceLocalizationTest.php'
       - 'website/tests/Feature/HostingDownloadLocalizationTest.php'
@@ -99,6 +100,7 @@ jobs:
             website/tests/Feature/CloudAiInfrastructureLocalizationTest.php \
             website/tests/Feature/CloudN8nLocalizationTest.php \
             website/tests/Feature/HostingFeaturePoolLocalizationTest.php \
+            website/tests/Feature/HostingFaqPoolLocalizationTest.php \
             website/tests/Feature/HostingWordpressLocalizationTest.php \
             website/tests/Feature/HostingWoocommerceLocalizationTest.php \
             website/tests/Feature/HostingDownloadLocalizationTest.php \
@@ -206,6 +208,7 @@ jobs:
           php -l tests/Feature/CloudAiInfrastructureLocalizationTest.php
           php -l tests/Feature/CloudN8nLocalizationTest.php
           php -l tests/Feature/HostingFeaturePoolLocalizationTest.php
+          php -l tests/Feature/HostingFaqPoolLocalizationTest.php
           php -l tests/Feature/HostingWordpressLocalizationTest.php
           php -l tests/Feature/HostingWoocommerceLocalizationTest.php
           php -l tests/Feature/HostingDownloadLocalizationTest.php
@@ -230,6 +233,7 @@ jobs:
             tests/Feature/CloudAiInfrastructureLocalizationTest.php \
             tests/Feature/CloudN8nLocalizationTest.php \
             tests/Feature/HostingFeaturePoolLocalizationTest.php \
+            tests/Feature/HostingFaqPoolLocalizationTest.php \
             tests/Feature/HostingWordpressLocalizationTest.php \
             tests/Feature/HostingWoocommerceLocalizationTest.php \
             tests/Feature/HostingDownloadLocalizationTest.php \
