@@ -29,7 +29,7 @@ def sha(path):
 def validate(source):
     manifest = json.loads((source / 'manifest.json').read_text())
     actual = {str(p.relative_to(source)): sha(p) for p in source.rglob('*')
-              if p.is_file() and p.name != 'manifest.json' and '__pycache__' not in p.parts}
+              if p.is_file() and p != source / 'manifest.json' and '__pycache__' not in p.parts}
     if actual != manifest['files']:
         raise ValueError('release_manifest_mismatch')
 

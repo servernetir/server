@@ -8,7 +8,7 @@ from pathlib import Path
 
 def files(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(root.rglob('*')) if p.is_file() and p.name != 'manifest.json'
+            for p in sorted(root.rglob('*')) if p.is_file() and p != root / 'manifest.json'
             and '__pycache__' not in p.parts and not p.name.endswith('.pyc')}
 
 
