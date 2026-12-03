@@ -76,7 +76,11 @@ class VpsGpuCatalogLocalizationTest extends TestCase
                 lc($product['plans'][0]['specs'][3]),
             ], $locale);
 
-            $copy = $this->text(lc($product)).$this->text(lc($product['features'][0])).$this->text(lc($product['faqs'][0]));
+            $copy = $this->text(lc($product))
+                .$this->text(lc($product['features'][0]))
+                .$this->text(lc($product['faqs'][0]))
+                .$this->text($product['chips'])
+                .$this->text(array_column($product['plans'], 'specs'));
             foreach (['GPU', 'VPS', 'VRAM', 'SSH', 'root', 'ComfyUI', 'Jupyter', '/gpu'] as $term) {
                 $this->assertStringContainsString($term, $copy, $locale.'/'.$term);
             }
