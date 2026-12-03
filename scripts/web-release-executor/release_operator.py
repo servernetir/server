@@ -33,6 +33,7 @@ from dedicated_gpu_preview_followup_scope import (
 from dedicated_gpu_compact_scope import (
     GPU_COMPACT_RELEASE, GPU_COMPACT_ROLLOUT, DEPENDENCIES as GPU_COMPACT_DEPENDENCIES,
 )
+from refund_history_scope import REFUND_HISTORY_RELEASE, REFUND_HISTORY_ROLLOUT
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, CLOUD_QUEUE_ROLLOUT
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, JALALI_CONVERTER_ROLLOUT
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
@@ -72,7 +73,7 @@ GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
-                                       CLOUD_QUEUE_RELEASE,
+                                       REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE,
                                        JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                        PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES)
 
@@ -208,6 +209,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = GPU_PREVIEW_FOLLOWUP_ROLLOUT
     elif enrolled['release'] == GPU_COMPACT_RELEASE:
         plan['rollout_contract'] = GPU_COMPACT_ROLLOUT
+    elif enrolled['release'] == REFUND_HISTORY_RELEASE:
+        plan['rollout_contract'] = REFUND_HISTORY_ROLLOUT
     elif enrolled['release'] == CLOUD_QUEUE_RELEASE:
         plan['rollout_contract'] = CLOUD_QUEUE_ROLLOUT
     elif enrolled['release'] == JALALI_CONVERTER_RELEASE:
@@ -289,6 +292,9 @@ def approval_for(plan, action, window_seconds, now=None):
             require(plan.get('rollout_contract') == GPU_COMPACT_ROLLOUT,
                     'invalid_gpu_compact_rollout')
             window['dedicated_gpu_compact_presentation_only_paid_contract_closed_confirmed_by_owner'] = True
+        elif plan['release'] == REFUND_HISTORY_RELEASE:
+            require(plan.get('rollout_contract') == REFUND_HISTORY_ROLLOUT, 'invalid_refund_history_rollout')
+            window['delivery_history_source_only_no_account_transactions'] = True
         elif plan['release'] == CLOUD_QUEUE_RELEASE:
             require(plan.get('rollout_contract') == CLOUD_QUEUE_ROLLOUT,
                     'invalid_cloud_queue_rollout')
