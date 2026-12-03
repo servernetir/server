@@ -1,0 +1,6 @@
+{
+  "embedding": {"repo_id":"Qwen/Qwen3-Embedding-0.6B","revision":"97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"},
+  "asr": {"repo_id":"Qwen/Qwen3-ASR-0.6B-hf","revision":"7f1569a48a89f3e3f4dc3a5c9d28bddd903bc76c"},
+  "layout": {"repo_id":"docling-project/docling-layout-heron","revision":"8f39ad3c0b4c58e9c2d2c84a38465abf757272d8"},
+  "table": {"repo_id":"docling-project/docling-models","revision":"fc0f2d45e2218ea24bce5045f58a389aed16dc23"}
+}

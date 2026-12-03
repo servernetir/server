@@ -1,0 +1,25 @@
+[Unit]
+Description=ServerNet Araz private Langfuse Lite pilot
+After=network-online.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+Environment=HOME=/home/hermes
+Environment=TELEMETRY_ENABLED=false
+ExecStart=/home/hermes/.local/share/servernet-araz-workbench/20261204-v1/core/.venv/bin/langfuse-lite serve --host 127.0.0.1 --port 3301 --db /home/hermes/.hermes/state/araz-workbench/tracing/lite.db
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/hermes/.hermes/state/araz-workbench/tracing
+MemoryMax=250M
+CPUQuota=50%
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

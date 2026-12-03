@@ -1,0 +1,26 @@
+[Unit]
+Description=ServerNet Araz local Grafana
+After=network-online.target servernet-araz-loki.service
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/.local/share/servernet-araz-workbench/20261204-v1/grafana/usr/share/grafana
+Environment=HOME=/home/hermes
+EnvironmentFile=/etc/servernet/araz-grafana.env
+ExecStart=/home/hermes/.local/share/servernet-araz-workbench/20261204-v1/grafana/usr/share/grafana/bin/grafana server --homepath /home/hermes/.local/share/servernet-araz-workbench/20261204-v1/grafana/usr/share/grafana --config /home/hermes/.config/servernet-araz-workbench/grafana.ini
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/hermes/.hermes/state/araz-workbench/grafana
+MemoryMax=400M
+CPUQuota=50%
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

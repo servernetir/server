@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: ServerNet Araz
+    orgId: 1
+    folder: ServerNet
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /home/hermes/.config/servernet-araz-workbench/dashboards

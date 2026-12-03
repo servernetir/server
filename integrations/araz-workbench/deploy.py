@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Scoped VM installation. Services are tested before enabling native Hermes integration."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import secrets
+import shutil
+import subprocess
+import time
+
+import yaml
+
+HOME = Path('/home/hermes')
+ROOT = HOME / '.local/share/servernet-araz-workbench'
+CONFIG = HOME / '.config/servernet-araz-workbench'
+STATE = HOME / '.hermes/state/araz-workbench'
+NATIVE = HOME / '.hermes/config.yaml'
+UNITS = ['servernet-araz-loki', 'servernet-araz-grafana', 'servernet-araz-tracing', 'servernet-araz-workbench']
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def validate(source):
+    manifest = json.loads((source / 'manifest.json').read_text())
+    actual = {str(p.relative_to(source)): sha(p) for p in source.rglob('*')
+              if p.is_file() and p.name != 'manifest.json' and '__pycache__' not in p.parts}
+    if actual != manifest['files']:
+        raise ValueError('release_manifest_mismatch')
+
+
+def owned(path, text=None):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if text is not None:
+        temporary = path.with_name(path.name + '.tmp')
+        temporary.write_text(text)
+        temporary.chmod(0o600)
+        os.chown(temporary, 1000, 1000)
+        os.replace(temporary, path)
+    else:
+        path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chown(path, 1000, 1000)
+
+
+def native_config(original, current):
+    value = yaml.safe_load(original)
+    before = json.loads(json.dumps(value))
+    servers = value.setdefault('mcp_servers', {})
+    entries = {
+        'araz_workbench': {'command': '/usr/bin/python3', 'args': [str(current / 'mcp_server.py')], 'timeout': 15},
+        'araz_grafana': {'command': str(ROOT / '20261204-v1/grafana-mcp/mcp-grafana'),
+                         'args': ['--transport', 'stdio', '--disable-write', '--disable-api', '--disable-assistant',
+                                  '--enabled-tools', 'search,datasource,prometheus,loki,dashboard',
+                                  '--grafana-timeout', '8s', '--log-level', 'warn'],
+                         'env': {'GRAFANA_URL': 'http://127.0.0.1:3300'}, 'timeout': 15}}
+    for key, entry in entries.items():
+        if key in servers and servers[key] != entry:
+            raise ValueError('native_mcp_entry_conflict')
+        servers[key] = entry
+    platforms = value.setdefault('platform_toolsets', {})
+    api = platforms.setdefault('api_server', [])
+    for name in ['mcp-araz_workbench', 'mcp-araz_grafana', 'skills']:
+        if name not in api:
+            api.append(name)
+    plugins = value.setdefault('plugins', {})
+    enabled = plugins.setdefault('enabled', [])
+    if not isinstance(enabled, list) or 'araz-workbench' in plugins.get('disabled', []):
+        raise ValueError('native_plugin_policy_conflict')
+    if 'araz-workbench' not in enabled:
+        enabled.append('araz-workbench')
+    for key in set(before) | set(value):
+        if key not in {'mcp_servers', 'platform_toolsets', 'plugins'} and before.get(key) != value.get(key):
+            raise ValueError('unscoped_native_configuration_change')
+    return yaml.safe_dump(value, allow_unicode=True, sort_keys=False)
+
+
+def stage(source, commit, native_preimage, expected_source):
+    if sha(NATIVE) != native_preimage:
+        raise ValueError('native_config_preimage_changed')
+    record = ROOT / 'installation.json'
+    previous = json.loads(record.read_text()) if record.exists() else None
+    current = ROOT / 'current'
+    if previous:
+        if previous['source_sha'] != expected_source or current.resolve() != Path(previous['source']):
+            raise ValueError('active_source_preimage_changed')
+        for path, digest in previous['managed_files'].items():
+            if not Path(path).is_file() or sha(Path(path)) != digest:
+                raise ValueError('managed_file_preimage_changed')
+    elif current.exists() or expected_source:
+        raise ValueError('unmanaged_existing_installation')
+    import sys
+    sys.path.insert(0, str(source))
+    from state import State
+    state = State(STATE)
+    if any(j['status'] in {'running', 'queued'} for j in state.jobs()):
+        raise ValueError('workbench_jobs_in_progress')
+    backup = Path('/var/backups/servernet-araz-workbench') / (time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '-' + commit[:12])
+    backup.mkdir(parents=True, mode=0o700)
+    shutil.copy2(NATIVE, backup / 'native-config.yaml')
+    if previous:
+        (backup / 'previous-installation.json').write_text(json.dumps(previous, indent=2))
+    managed = {}
+    targets = [(CONFIG / 'config.json', source / 'config.example.json')]
+    targets += [(CONFIG / p.relative_to(source / 'config'), p) for p in (source / 'config').rglob('*') if p.is_file()]
+    targets += [(Path('/etc/systemd/system') / p.name, p) for p in (source / 'systemd').glob('*.service')]
+    if not previous:
+        for target, _ in targets:
+            if target.exists():
+                raise ValueError('unmanaged_target_exists')
+    for target, origin in targets:
+        if target.exists():
+            destination = backup / target.relative_to('/')
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(target, destination)
+    for name in UNITS:
+        subprocess.run(['systemctl', 'stop', name + '.service'], check=False, capture_output=True)
+    for folder in [CONFIG, STATE, STATE / 'uploads', STATE / 'runs', STATE / 'grafana', STATE / 'loki', STATE / 'tracing', ROOT / '20261204-v1/model-cache']:
+        owned(folder)
+    for path in STATE.glob('workbench.sqlite*'):
+        os.chown(path, 1000, 1000)
+        path.chmod(0o600)
+    for target, origin in targets:
+        owned(target, origin.read_text())
+        if str(target).startswith('/etc/systemd/'):
+            os.chown(target, 0, 0)
+            target.chmod(0o644)
+        managed[str(target)] = sha(target)
+    for folder in [CONFIG / 'provisioning', CONFIG / 'provisioning/datasources', CONFIG / 'provisioning/dashboards', CONFIG / 'dashboards']:
+        os.chown(folder, 1000, 1000)
+    env = Path('/etc/servernet/araz-grafana.env')
+    if not env.exists():
+        env.write_text('GF_SECURITY_ADMIN_USER=araz-local-admin\nGF_SECURITY_ADMIN_PASSWORD=' + secrets.token_urlsafe(36) + '\n')
+        env.chmod(0o600)
+    temporary = current.with_name('current-new')
+    if temporary.exists() or temporary.is_symlink():
+        raise ValueError('unfinished_source_switch')
+    temporary.symlink_to(source, target_is_directory=True)
+    os.replace(temporary, current)
+    subprocess.run(['systemctl', 'daemon-reload'], check=True)
+    for name in UNITS:
+        subprocess.run(['systemctl', 'enable', '--now', name + '.service'], check=True)
+    receipt = {'schema': 1, 'phase': 'services_started_pending_acceptance', 'source_sha': commit,
+               'source': str(source), 'native_preimage': native_preimage, 'managed_files': managed,
+               'backup': str(backup), 'previous': previous['source_sha'] if previous else None}
+    owned(record, json.dumps(receipt, indent=2))
+    return receipt
+
+
+def activate(source, commit, native_preimage):
+    record = ROOT / 'installation.json'
+    receipt = json.loads(record.read_text())
+    if receipt['source_sha'] != commit or Path(receipt['source']) != source or sha(NATIVE) != native_preimage:
+        raise ValueError('activation_preimage_changed')
+    import sys
+    sys.path.insert(0, str(source))
+    from client import request
+    summary = request('GET', '/summary')
+    if not all(s['reachable'] for s in summary['services'].values()):
+        raise ValueError('integration_service_unreachable')
+    for name in ['memory', 'document', 'transcribe', 'site_qa', 'telemetry_export']:
+        if summary['checks'].get(name, {}).get('status') not in {'passed', 'completed_with_findings'}:
+            raise ValueError('functional_acceptance_missing_' + name)
+    if any(j['status'] in {'queued', 'running'} for j in summary['jobs']):
+        raise ValueError('workbench_jobs_in_progress')
+    # Native services are restarted only after the caller has checked their idle status.
+    plugin = HOME / '.hermes/plugins/araz-workbench'
+    skills = HOME / '.hermes/skills/servernet-workbench'
+    for link, destination in [(plugin, ROOT / 'current/plugin')]:
+        if link.is_symlink() and link.readlink() == destination:
+            continue
+        if link.exists() or link.is_symlink():
+            raise ValueError('native_directory_conflict')
+        link.symlink_to(destination, target_is_directory=True)
+        os.lchown(link, 1000, 1000)
+    expected_skills = {str(p.relative_to(source / 'skills')): sha(p) for p in (source / 'skills').rglob('*') if p.is_file()}
+    if skills.exists():
+        existing = {str(p.relative_to(skills)): sha(p) for p in skills.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        if existing != receipt.get('native_skill_files', expected_skills):
+            raise ValueError('native_skills_preimage_changed')
+        if existing != expected_skills:
+            shutil.move(skills, Path(receipt['backup']) / 'previous-native-skills')
+    if not skills.exists():
+        temporary = ROOT / ('skill-stage-' + commit[:12])
+        shutil.copytree(source / 'skills', temporary)
+        for path in [temporary, *temporary.rglob('*')]:
+            os.chown(path, 1000, 1000)
+        os.replace(temporary, skills)
+    updated = native_config(NATIVE.read_text(), ROOT / 'current')
+    if sha(NATIVE) != native_preimage:
+        raise ValueError('native_config_preimage_changed')
+    owned(NATIVE, updated)
+    receipt.update(phase='native_enabled_pending_http_acceptance', native_installed=sha(NATIVE), native_skill_files=expected_skills)
+    owned(record, json.dumps(receipt, indent=2))
+    subprocess.run(['systemctl', 'restart', 'servernet-hermes-dashboard.service', 'servernet-hermes.service'], check=True)
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['install', 'activate'])
+    parser.add_argument('--source', required=True, type=Path)
+    parser.add_argument('--commit', required=True)
+    parser.add_argument('--native-preimage', required=True)
+    parser.add_argument('--expected-source', default='')
+    args = parser.parse_args()
+    if os.getuid() != 0 or pwd.getpwnam('hermes').pw_uid != 1000:
+        raise PermissionError('expected_owner_identity_required')
+    source = args.source.resolve()
+    if not source.is_relative_to(ROOT / 'releases') or source.is_symlink():
+        raise ValueError('invalid_release_directory')
+    if len(args.commit) != 40 or source.parent.name != args.commit:
+        raise ValueError('invalid_source_commit')
+    validate(source)
+    lock = open('/run/lock/servernet-araz-workbench.lock', 'a')
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    value = (stage(source, args.commit, args.native_preimage, args.expected_source) if args.action == 'install'
+             else activate(source, args.commit, args.native_preimage))
+    print(json.dumps({key: value[key] for key in ('phase', 'source_sha', 'backup')}))
+
+
+if __name__ == '__main__':
+    main()

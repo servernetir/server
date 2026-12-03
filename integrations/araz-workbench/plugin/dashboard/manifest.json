@@ -1,0 +1,11 @@
+{
+  "name": "araz-workbench",
+  "label": "Araz Operations",
+  "description": "Private operations, cited knowledge, files, voice and monitoring.",
+  "icon": "Activity",
+  "version": "1.0.0",
+  "tab": {"path": "/araz-workbench", "position": "after:skills"},
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

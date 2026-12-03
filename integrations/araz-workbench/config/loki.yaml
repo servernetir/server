@@ -1,0 +1,37 @@
+auth_enabled: false
+server:
+  http_listen_address: 127.0.0.1
+  http_listen_port: 3100
+  grpc_listen_address: 127.0.0.1
+  grpc_listen_port: 9096
+  log_level: warn
+common:
+  path_prefix: /home/hermes/.hermes/state/araz-workbench/loki
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /home/hermes/.hermes/state/araz-workbench/loki/chunks
+      rules_directory: /home/hermes/.hermes/state/araz-workbench/loki/rules
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: araz_index_
+        period: 24h
+compactor:
+  working_directory: /home/hermes/.hermes/state/araz-workbench/loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+limits_config:
+  retention_period: 72h
+  ingestion_rate_mb: 1
+  ingestion_burst_size_mb: 2
+  max_query_lookback: 72h
+analytics:
+  reporting_enabled: false

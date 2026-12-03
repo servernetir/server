@@ -1,0 +1,11 @@
+{
+  "uid":"servernet-araz-operations", "title":"ServerNet Araz Operations", "schemaVersion":41,
+  "version":1, "editable":false, "timezone":"Asia/Tehran", "refresh":"30s",
+  "tags":["servernet","araz"], "time":{"from":"now-1h","to":"now"},
+  "panels":[
+    {"id":1,"title":"Available memory (GiB)","type":"timeseries","gridPos":{"h":8,"w":12,"x":0,"y":0},"datasource":{"type":"prometheus","uid":"servernet_prometheus"},"targets":[{"refId":"A","expr":"node_memory_MemAvailable_bytes / 1024^3"}]},
+    {"id":2,"title":"CPU busy ratio","type":"timeseries","gridPos":{"h":8,"w":12,"x":12,"y":0},"datasource":{"type":"prometheus","uid":"servernet_prometheus"},"targets":[{"refId":"A","expr":"1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"}]},
+    {"id":3,"title":"Targets up (missing data is unknown)","type":"stat","gridPos":{"h":6,"w":24,"x":0,"y":8},"datasource":{"type":"prometheus","uid":"servernet_prometheus"},"targets":[{"refId":"A","expr":"up","instant":true}]},
+    {"id":4,"title":"Metadata only: jobs and model calls","type":"logs","gridPos":{"h":12,"w":24,"x":0,"y":14},"datasource":{"type":"loki","uid":"araz_loki"},"targets":[{"refId":"A","expr":"{app=\"araz-workbench\"}","queryType":"range"}]}
+  ]
+}

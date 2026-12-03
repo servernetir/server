@@ -1,0 +1,23 @@
+[
+  {
+    "name": "mcp-grafana_Linux_x86_64.tar.gz",
+    "url": "https://github.com/grafana/mcp-grafana/releases/download/v2.5.0/mcp-grafana_Linux_x86_64.tar.gz",
+    "digest": "sha256:2bea698df95be43c5e2210db3f4d085e71a1a4446f3482cbe67e0bc5cc6b1af6",
+    "size": 20189792,
+    "kind": "grafana-mcp"
+  },
+  {
+    "name": "grafana_13.3.2_44555861735_linux_amd64.deb",
+    "url": "https://github.com/grafana/grafana/releases/download/v13.3.2/grafana_13.3.2_44555861735_linux_amd64.deb",
+    "digest": "sha256:ab62d8122404cc7510778d4f1c8cd7e8414b95f781a7a3d13f89f07ebb9382a6",
+    "size": 401742676,
+    "kind": "grafana"
+  },
+  {
+    "name": "loki-linux-amd64.zip",
+    "url": "https://github.com/grafana/loki/releases/download/v3.7.11/loki-linux-amd64.zip",
+    "digest": "sha256:85063c20203a7c1f24c2eaab3b057ae088a849118a1ee7828351785ce195af79",
+    "size": 48290618,
+    "kind": "loki"
+  }
+]
