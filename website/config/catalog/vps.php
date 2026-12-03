@@ -809,6 +809,42 @@ return [
             'hero_g' => 'çalışma ortamınıza uygun.',
             'hero_d' => 'İşletim sistemi ve yönetici erişimli sanal makine gerekiyorsa GPU tahsisini, kaynakları ve veri kalıcılığını hizmet teklifinde doğrulayın. Hazır ComfyUI veya Jupyter için ayrı saatlik GPU sayfasını inceleyin.'
         ],
+        'ru' => [
+            't' => 'VPS с GPU',
+            'seo_t' => 'VPS с GPU | Проверьте оборудование, доступ и хранилище',
+            'seo_d' => 'Перед заказом VPS с GPU проверьте оборудование, виртуализацию, операционную систему и постоянное хранилище. Сравните его с почасовым GPU-сервисом ServerNet на базе приложений.',
+            'tag' => 'VPS с GPU · Проверка оборудования и доступа',
+            'hero_t' => 'VPS с GPU,',
+            'hero_g' => 'подходящий для вашей среды выполнения.',
+            'hero_d' => 'Если вам нужна виртуальная машина с операционной системой и административным доступом, подтвердите в предложении выделение GPU, ресурсы и сохранность данных. Для готовых сред ComfyUI или Jupyter откройте отдельную страницу почасового GPU.'
+        ],
+        'az' => [
+            't' => 'GPU VPS-i',
+            'seo_t' => 'GPU VPS | Avadanlığı, girişi və yaddaşı təsdiqləyin',
+            'seo_d' => 'GPU VPS sifariş etməzdən əvvəl avadanlığı, virtuallaşdırmanı, əməliyyat sistemini və daimi yaddaşı yoxlayın. Onu ServerNet-in tətbiq əsaslı saatlıq GPU xidməti ilə müqayisə edin.',
+            'tag' => 'GPU VPS · Avadanlıq və giriş yoxlaması',
+            'hero_t' => 'GPU VPS,',
+            'hero_g' => 'iş mühitinizə uyğun.',
+            'hero_d' => 'Əməliyyat sistemi və inzibatçı girişi olan virtual maşın lazımdırsa, GPU ayrılmasını, resursları və məlumatların saxlanmasını xidmət təklifində təsdiqləyin. Hazır ComfyUI və ya Jupyter mühiti üçün ayrıca saatlıq GPU səhifəsinə baxın.'
+        ],
+        'fr' => [
+            't' => 'VPS GPU',
+            'seo_t' => 'VPS GPU | Vérifiez le matériel, les accès et le stockage',
+            'seo_d' => 'Avant de commander un VPS GPU, vérifiez le matériel, la virtualisation, le système d’exploitation et le stockage persistant. Comparez-le au service GPU horaire de ServerNet fondé sur des applications.',
+            'tag' => 'VPS GPU · Vérification du matériel et des accès',
+            'hero_t' => 'Un VPS GPU,',
+            'hero_g' => 'adapté à votre environnement d’exécution.',
+            'hero_d' => 'Si vous avez besoin d’une machine virtuelle avec système d’exploitation et accès administrateur, faites confirmer dans le devis l’allocation du GPU, les ressources et la persistance des données. Pour un environnement ComfyUI ou Jupyter prêt à l’emploi, consultez la page GPU horaire distincte.'
+        ],
+        'ar' => [
+            't' => 'خادم VPS بوحدة GPU',
+            'seo_t' => 'خادم VPS بوحدة GPU | تحقّق من العتاد والوصول والتخزين',
+            'seo_d' => 'تحقّق من عتاد خادم VPS بوحدة GPU ونظام المحاكاة الافتراضية ونظام التشغيل والتخزين الدائم قبل الطلب، وقارنه بخدمة GPU الساعية المعتمدة على التطبيقات من ServerNet.',
+            'tag' => 'VPS بوحدة GPU · مراجعة العتاد والوصول',
+            'hero_t' => 'خادم VPS بوحدة GPU،',
+            'hero_g' => 'ملائم لبيئة التشغيل المطلوبة.',
+            'hero_d' => 'إذا كنت تحتاج إلى آلة افتراضية بنظام تشغيل وصلاحية إدارية، فتحقّق في عرض الخدمة من تخصيص GPU والموارد واستمرارية البيانات. ولبيئات ComfyUI أو Jupyter الجاهزة، راجع صفحة GPU الساعية المنفصلة.'
+        ],
         'chips' => ['GPU VPS', 'VRAM', 'OS & Access', 'Storage Scope'],
         'inc_strip' => false,
         'show_infra' => false,
@@ -816,13 +852,17 @@ return [
         'plan_note' => [
             'fa' => 'نام‌ها و مشخصات این بخش، جای تأیید موجودی و قرارداد نیستند. قیمت و امکان سفارش باید از پلن قابل تحویل همان پیشنهاد مشخص شود؛ وجود این صفحه به معنی عرضه همه کارت‌های نام‌برده نیست.',
             'en' => 'These resource classes do not confirm stock or a service contract. Confirm price and orderability for the deliverable plan in the quote; this page does not establish availability of every named card.',
-            'tr' => 'Bu kaynak sınıfları stok veya sözleşme onayı değildir. Teslim edilebilir planın fiyat ve sipariş durumunu teklifte doğrulayın; sayfa her kartın mevcut olduğunu göstermez.'
+            'tr' => 'Bu kaynak sınıfları stok veya sözleşme onayı değildir. Teslim edilebilir planın fiyat ve sipariş durumunu teklifte doğrulayın; sayfa her kartın mevcut olduğunu göstermez.',
+            'ru' => 'Эти классы ресурсов не подтверждают наличие или договор на услугу. Уточните в предложении цену и возможность заказа доступного плана; эта страница не означает, что в наличии есть каждая упомянутая карта.',
+            'az' => 'Bu resurs sinifləri stok və ya xidmət müqaviləsini təsdiqləmir. Təklifdə çatdırıla bilən planın qiymətini və sifariş imkanını yoxlayın; bu səhifə adı çəkilən bütün kartların mövcud olduğunu bildirmir.',
+            'fr' => 'Ces classes de ressources ne confirment ni le stock ni un contrat de service. Vérifiez dans le devis le prix et la possibilité de commander le plan livrable ; cette page n’établit pas la disponibilité de chaque carte mentionnée.',
+            'ar' => 'فئات الموارد هذه لا تؤكد المخزون أو عقد الخدمة. تحقّق في عرض السعر من سعر الخطة القابلة للتسليم وإمكانية طلبها؛ ولا تعني هذه الصفحة توفر كل بطاقة مذكورة.'
         ]
     ,
         'plans' => [
-            $quote('G-4000', ['RTX 4000 Ada · 20 GB', '8 vCPU / 32 GB RAM', '250 GB NVMe', ['fa' => 'سازگاری درایور و CUDA طبق پیشنهاد', 'en' => 'Driver and CUDA compatibility confirmed in the quote', 'tr' => 'Sürücü ve CUDA uyumluluğu teklifte doğrulanır'], ['fa' => 'ترافیک و ماندگاری دیسک طبق پیشنهاد', 'en' => 'Traffic and disk persistence defined in the quote', 'tr' => 'Trafik ve disk kalıcılığı teklifte belirlenir']]),
-            $quote('G-A5000', ['RTX A5000 · 24 GB', '12 vCPU / 64 GB RAM', '500 GB NVMe', ['fa' => 'سازگاری درایور و CUDA طبق پیشنهاد', 'en' => 'Driver and CUDA compatibility confirmed in the quote', 'tr' => 'Sürücü ve CUDA uyumluluğu teklifte doğrulanır'], ['fa' => 'ترافیک و ماندگاری دیسک طبق پیشنهاد', 'en' => 'Traffic and disk persistence defined in the quote', 'tr' => 'Trafik ve disk kalıcılığı teklifte belirlenir']], true),
-            $quote('G-A100', ['A100 · 40 GB HBM2e', '16 vCPU / 128 GB RAM', '1 TB NVMe', ['fa' => 'سازگاری درایور و CUDA طبق پیشنهاد', 'en' => 'Driver and CUDA compatibility confirmed in the quote', 'tr' => 'Sürücü ve CUDA uyumluluğu teklifte doğrulanır'], ['fa' => 'ترافیک و ماندگاری دیسک طبق پیشنهاد', 'en' => 'Traffic and disk persistence defined in the quote', 'tr' => 'Trafik ve disk kalıcılığı teklifte belirlenir']]),
+            $quote('G-4000', ['RTX 4000 Ada · 20 GB', '8 vCPU / 32 GB RAM', '250 GB NVMe', ['fa' => 'سازگاری درایور و CUDA طبق پیشنهاد', 'en' => 'Driver and CUDA compatibility confirmed in the quote', 'tr' => 'Sürücü ve CUDA uyumluluğu teklifte doğrulanır', 'ru' => 'Совместимость драйвера и CUDA подтверждается в предложении', 'az' => 'Drayver və CUDA uyğunluğu təklifdə təsdiqlənir', 'fr' => 'Compatibilité du pilote et de CUDA confirmée dans le devis', 'ar' => 'يتم تأكيد توافق برنامج التشغيل وCUDA في عرض السعر'], ['fa' => 'ترافیک و ماندگاری دیسک طبق پیشنهاد', 'en' => 'Traffic and disk persistence defined in the quote', 'tr' => 'Trafik ve disk kalıcılığı teklifte belirlenir', 'ru' => 'Трафик и сохранность диска определяются в предложении', 'az' => 'Trafik və disk davamlılığı təklifdə müəyyən edilir', 'fr' => 'Trafic et persistance du disque définis dans le devis', 'ar' => 'تُحدَّد حركة المرور واستمرارية القرص في عرض السعر']]),
+            $quote('G-A5000', ['RTX A5000 · 24 GB', '12 vCPU / 64 GB RAM', '500 GB NVMe', ['fa' => 'سازگاری درایور و CUDA طبق پیشنهاد', 'en' => 'Driver and CUDA compatibility confirmed in the quote', 'tr' => 'Sürücü ve CUDA uyumluluğu teklifte doğrulanır', 'ru' => 'Совместимость драйвера и CUDA подтверждается в предложении', 'az' => 'Drayver və CUDA uyğunluğu təklifdə təsdiqlənir', 'fr' => 'Compatibilité du pilote et de CUDA confirmée dans le devis', 'ar' => 'يتم تأكيد توافق برنامج التشغيل وCUDA في عرض السعر'], ['fa' => 'ترافیک و ماندگاری دیسک طبق پیشنهاد', 'en' => 'Traffic and disk persistence defined in the quote', 'tr' => 'Trafik ve disk kalıcılığı teklifte belirlenir', 'ru' => 'Трафик и сохранность диска определяются в предложении', 'az' => 'Trafik və disk davamlılığı təklifdə müəyyən edilir', 'fr' => 'Trafic et persistance du disque définis dans le devis', 'ar' => 'تُحدَّد حركة المرور واستمرارية القرص في عرض السعر']], true),
+            $quote('G-A100', ['A100 · 40 GB HBM2e', '16 vCPU / 128 GB RAM', '1 TB NVMe', ['fa' => 'سازگاری درایور و CUDA طبق پیشنهاد', 'en' => 'Driver and CUDA compatibility confirmed in the quote', 'tr' => 'Sürücü ve CUDA uyumluluğu teklifte doğrulanır', 'ru' => 'Совместимость драйвера и CUDA подтверждается в предложении', 'az' => 'Drayver və CUDA uyğunluğu təklifdə təsdiqlənir', 'fr' => 'Compatibilité du pilote et de CUDA confirmée dans le devis', 'ar' => 'يتم تأكيد توافق برنامج التشغيل وCUDA في عرض السعر'], ['fa' => 'ترافیک و ماندگاری دیسک طبق پیشنهاد', 'en' => 'Traffic and disk persistence defined in the quote', 'tr' => 'Trafik ve disk kalıcılığı teklifte belirlenir', 'ru' => 'Трафик и сохранность диска определяются в предложении', 'az' => 'Trafik və disk davamlılığı təklifdə müəyyən edilir', 'fr' => 'Trafic et persistance du disque définis dans le devis', 'ar' => 'تُحدَّد حركة المرور واستمرارية القرص في عرض السعر']]),
         ],
         'features' => [[
                 'icon' => 'key',
@@ -837,6 +877,22 @@ return [
                 'tr' => [
                     't' => 'Gerekli erişimi belirtin',
                     'd' => 'SSH, root, masaüstü ve genel portları teklifte ayrı kontrol edin; uygulama HTTPS adresi bunların yerine geçmez.'
+                ],
+                'ru' => [
+                    't' => 'Укажите необходимый доступ',
+                    'd' => 'Отдельно проверьте в предложении SSH, root-доступ, рабочий стол и публичные порты. HTTPS-адрес приложения не предоставляет эти возможности.'
+                ],
+                'az' => [
+                    't' => 'Tələb olunan girişi göstərin',
+                    'd' => 'SSH, root, masaüstü və açıq portları təklifdə ayrıca yoxlayın. Tətbiqin HTTPS ünvanı bu imkanları əvəz etmir.'
+                ],
+                'fr' => [
+                    't' => 'Précisez les accès nécessaires',
+                    'd' => 'Vérifiez séparément dans le devis SSH, l’accès root, le bureau et les ports publics. Un point d’accès HTTPS d’application ne fournit pas ces possibilités.'
+                ],
+                'ar' => [
+                    't' => 'حدّد الوصول المطلوب',
+                    'd' => 'تحقّق بصورة منفصلة في عرض السعر من SSH وصلاحية root وسطح المكتب والمنافذ العامة؛ فعنوان HTTPS للتطبيق لا يوفّر هذه الإمكانات.'
                 ]
             ], [
                 'icon' => 'cpu',
@@ -851,6 +907,22 @@ return [
                 'tr' => [
                     't' => 'GPU tahsisi ve bellek',
                     'd' => 'Kart, VRAM ve paylaşımlı veya özel tahsisi doğrulayın. Birden fazla hizmet, aynı makinede birden fazla kart demek değildir.'
+                ],
+                'ru' => [
+                    't' => 'Выделение GPU и память',
+                    'd' => 'Уточните модель карты, объём VRAM и тип выделения — общий или выделенный. Несколько сервисов не означают несколько карт в одной машине.'
+                ],
+                'az' => [
+                    't' => 'GPU ayrılması və yaddaş',
+                    'd' => 'Kartı, VRAM həcmini və ayrılmanın paylaşılan, yoxsa xüsusi olduğunu təsdiqləyin. Bir neçə xidmət eyni maşında bir neçə kart demək deyil.'
+                ],
+                'fr' => [
+                    't' => 'Allocation du GPU et mémoire',
+                    'd' => 'Confirmez la carte, la VRAM et le caractère partagé ou dédié de l’allocation. Plusieurs services n’impliquent pas plusieurs cartes dans une même machine.'
+                ],
+                'ar' => [
+                    't' => 'تخصيص GPU والذاكرة',
+                    'd' => 'تحقّق من طراز البطاقة وسعة VRAM وما إذا كان التخصيص مشتركًا أو مخصصًا. تعدد الخدمات لا يعني تعدد البطاقات في آلة واحدة.'
                 ]
             ], [
                 'icon' => 'database',
@@ -865,6 +937,22 @@ return [
                 'tr' => [
                     't' => 'Depolama ve süreklilik',
                     'd' => 'Veri kalıcılığı, yedekleme, kesinti ve kurtarmayı iş yükünüze göre değerlendirin.'
+                ],
+                'ru' => [
+                    't' => 'Хранилище и непрерывность работы',
+                    'd' => 'Сопоставьте сохранность данных, резервное копирование, поведение при прерывании и восстановление с требованиями рабочей нагрузки.'
+                ],
+                'az' => [
+                    't' => 'Yaddaş və işin davamlılığı',
+                    'd' => 'Məlumatların saxlanmasını, ehtiyat nüsxəni, kəsinti davranışını və bərpanı iş yükünüzə uyğunlaşdırın.'
+                ],
+                'fr' => [
+                    't' => 'Stockage et continuité',
+                    'd' => 'Adaptez la persistance des données, les sauvegardes, le comportement en cas d’interruption et la récupération à votre charge de travail.'
+                ],
+                'ar' => [
+                    't' => 'التخزين واستمرارية العمل',
+                    'd' => 'طابق استمرارية البيانات والنسخ الاحتياطية وسلوك الانقطاع والاستعادة مع متطلبات عبء العمل.'
                 ]
             ]],
         'faqs' => [[
@@ -879,6 +967,22 @@ return [
                 'tr' => [
                     'q' => 'Saatlik GPU’dan farkı nedir?',
                     'a' => 'Bu sayfa GPU sanal makine ihtiyacını değerlendirmek içindir. /gpu uyumlu uygulama ortamı sunar; VPS SSH, root veya özel işletim sistemi sağlamaz.'
+                ],
+                'ru' => [
+                    'q' => 'Чем это отличается от почасового GPU?',
+                    'a' => 'Эта страница предназначена для оценки потребностей в виртуальной машине с GPU. Сервис /gpu предоставляет совместимые среды приложений, но не включает SSH, root-доступ или произвольную операционную систему VPS.'
+                ],
+                'az' => [
+                    'q' => 'Bu, saatlıq GPU-dan nə ilə fərqlənir?',
+                    'a' => 'Bu səhifə GPU virtual maşın ehtiyacını qiymətləndirmək üçündür. /gpu xidməti uyğun tətbiq mühitləri təqdim edir, lakin VPS üçün SSH, root və ya seçilən əməliyyat sistemi vermir.'
+                ],
+                'fr' => [
+                    'q' => 'Quelle différence avec le GPU horaire ?',
+                    'a' => 'Cette page sert à évaluer les besoins d’une machine virtuelle avec GPU. Le service /gpu fournit des environnements d’applications compatibles, sans SSH de VPS, accès root ni système d’exploitation personnalisé.'
+                ],
+                'ar' => [
+                    'q' => 'ما الفرق بين هذه الخدمة وGPU الساعي؟',
+                    'a' => 'هذه الصفحة مخصّصة لتقييم احتياجات آلة افتراضية بوحدة GPU. توفّر خدمة /gpu بيئات تطبيقات متوافقة، من دون SSH أو صلاحية root أو نظام تشغيل VPS مخصص.'
                 ]
             ], [
                 'fa' => [
@@ -892,6 +996,22 @@ return [
                 'tr' => [
                     'q' => 'İstediğim kart veya yazılım mevcut mu?',
                     'a' => 'Sayfada isim geçmesi teslimat onayı değildir. Model, VRAM, yazılım lisansı, kurulum ve stoku talebiniz için destekle doğrulayın.'
+                ],
+                'ru' => [
+                    'q' => 'Доступны ли нужная мне карта или программа?',
+                    'a' => 'Упоминание карты или программы на странице не подтверждает поставку. Для конкретного запроса уточните модель, VRAM, лицензию программы, способ установки и наличие.'
+                ],
+                'az' => [
+                    'q' => 'İstədiyim kart və ya proqram təminatı mövcuddur?',
+                    'a' => 'Səhifədə kartın və ya proqramın adının çəkilməsi təhvili təsdiqləmir. Konkret sorğunuz üçün modeli, VRAM-i, proqram lisenziyasını, quraşdırma üsulunu və stoku dəstəklə yoxlayın.'
+                ],
+                'fr' => [
+                    'q' => 'La carte ou le logiciel souhaité est-il disponible ?',
+                    'a' => 'La mention d’une carte ou d’un logiciel sur la page ne confirme pas sa livraison. Pour votre demande précise, vérifiez le modèle, la VRAM, la licence logicielle, la méthode d’installation et le stock.'
+                ],
+                'ar' => [
+                    'q' => 'هل تتوفر البطاقة أو البرمجية التي أريدها؟',
+                    'a' => 'ذكر اسم بطاقة أو برمجية في الصفحة لا يؤكد إمكانية التسليم. تحقّق مع الدعم من الطراز وVRAM وترخيص البرمجية وطريقة التثبيت والمخزون لطلبك المحدد.'
                 ]
             ]],
     ],
