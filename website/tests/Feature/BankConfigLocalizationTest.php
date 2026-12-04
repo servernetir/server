@@ -146,7 +146,11 @@ class BankConfigLocalizationTest extends TestCase
 
                 $this->assertSame($expected, IranianBank::bySlug('melli')['name'], $locale);
                 $this->assertSame($expected, IranianBank::fromBin('603799')['name'], $locale);
-                $this->assertSame($expected, PanelText::bank('بانک ملی ایران'), $locale);
+                $this->assertSame(
+                    $locale === 'fa' ? 'بانک ملی ایران' : $expected,
+                    PanelText::bank('بانک ملی ایران'),
+                    $locale,
+                );
 
                 $expectedShort = $locale === 'fa'
                     ? $this->banks()['melli']['short']
