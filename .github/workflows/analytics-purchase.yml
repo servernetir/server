@@ -9,6 +9,9 @@ on:
       - 'website/tests/Unit/DataLayerServiceTest.php'
       - 'website/tests/Feature/Analytics*'
       - 'scripts/prepare-purchase-gtm-repair*'
+      - 'scripts/releases/analytics-wallet-separation-20261204/**'
+      - 'scripts/web-release-executor/analytics_wallet_scope.py'
+      - 'scripts/web-release-executor/test_analytics_wallet_enrollment.py'
       - '.github/workflows/analytics-purchase.yml'
 
 permissions:
