@@ -14,6 +14,7 @@ on:
       - 'website/tests/localization-batch-test.php'
       - 'website/tests/localization-page-audit-test.php'
       - 'website/tests/localization-config-audit-test.php'
+      - 'website/tests/localization-webdesign-opening-test.php'
       - 'website/tests/localization-gateway-test.mjs'
       - 'website/tests/localization-lookup-detail-test.mjs'
       - 'website/tests/localization-crypto-blog-test.mjs'
@@ -208,10 +209,13 @@ jobs:
           php -l tests/localization-page-audit-test.php
           php -l scripts/localization-config-audit.php
           php -l tests/localization-config-audit-test.php
+          php -l config/webdesign.php
+          php -l tests/localization-webdesign-opening-test.php
           php tests/localization-coverage-test.php
           php tests/localization-batch-test.php
           php tests/localization-page-audit-test.php
           php tests/localization-config-audit-test.php
+          php tests/localization-webdesign-opening-test.php
           php scripts/localization-coverage.php --check-staged
       - name: Report remaining work (not a release assertion)
         run: |
@@ -319,6 +323,7 @@ jobs:
           php -l tests/Feature/GrowthLinkLocalizationTest.php
           php -l tests/Feature/BillingConfigLocalizationTest.php
           php -l tests/Feature/BankConfigLocalizationTest.php
+          php -l tests/Feature/WebDesignLandingTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -377,5 +382,6 @@ jobs:
             tests/Feature/GrowthLinkLocalizationTest.php \
             tests/Feature/BillingConfigLocalizationTest.php \
             tests/Feature/BankConfigLocalizationTest.php \
+            tests/Feature/WebDesignLandingTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
