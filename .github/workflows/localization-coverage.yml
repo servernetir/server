@@ -69,6 +69,7 @@ on:
       - 'website/tests/Feature/DedicatedIranCatalogLocalizationTest.php'
       - 'website/tests/Feature/DedicatedLocationCatalogLocalizationTest.php'
       - 'website/tests/Feature/DedicatedProviderCatalogLocalizationTest.php'
+      - 'website/tests/Feature/DedicatedMoreCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -162,6 +163,7 @@ jobs:
             website/tests/Feature/DedicatedIranCatalogLocalizationTest.php \
             website/tests/Feature/DedicatedLocationCatalogLocalizationTest.php \
             website/tests/Feature/DedicatedProviderCatalogLocalizationTest.php \
+            website/tests/Feature/DedicatedMoreCatalogLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/catalog/dedicated.php website/config/hosting.php \
@@ -295,6 +297,7 @@ jobs:
           php -l tests/Feature/DedicatedIranCatalogLocalizationTest.php
           php -l tests/Feature/DedicatedLocationCatalogLocalizationTest.php
           php -l tests/Feature/DedicatedProviderCatalogLocalizationTest.php
+          php -l tests/Feature/DedicatedMoreCatalogLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -345,5 +348,6 @@ jobs:
             tests/Feature/DedicatedIranCatalogLocalizationTest.php \
             tests/Feature/DedicatedLocationCatalogLocalizationTest.php \
             tests/Feature/DedicatedProviderCatalogLocalizationTest.php \
+            tests/Feature/DedicatedMoreCatalogLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
