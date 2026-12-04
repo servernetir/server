@@ -14,7 +14,10 @@ function inspectDocument() {
     const assigned = image.currentSrc || image.getAttribute('src');
     // An inactive carousel slide intentionally has data-hero-image-src but no src.
     if (!assigned) continue;
-    if (!image.complete) pending.push(assigned.slice(0, 300));
+    // Below-the-fold lazy images are expected to remain unloaded until scrolled.
+    if (!image.complete) {
+      if (bounds.bottom > 0 && bounds.top < innerHeight) pending.push(assigned.slice(0, 300));
+    }
     else if (!image.naturalWidth) broken.push(assigned.slice(0, 300));
   }
   return {actual_lang: document.documentElement.lang,

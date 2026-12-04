@@ -2,6 +2,6 @@
   "engine": "bc6ade94abdcb18b00274a74457e162207acd7ca",
   "files": {
     "infra/hermes/dashboard-20261202/servernet_dashboard/__init__.py": "33a2e52aa5eca7ddb25885498758585c381a05e3358b9641c637380d23990a78",
-    "integrations/araz-skills-pack/skills/cross-browser-typography-qa/scripts/site_qa.cjs": "be08bab967463f2d1629837c00181344b156421dcd44b99ba5e7d055ad513234"
+    "integrations/araz-skills-pack/skills/cross-browser-typography-qa/scripts/site_qa.cjs": "d8496210c2e7df82fd7ab4ce3cbe85211cd006326b81113d56b5c1601b0ab953"
   }
 }
