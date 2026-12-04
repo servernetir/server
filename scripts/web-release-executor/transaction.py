@@ -16,6 +16,7 @@ from pathlib import Path
 
 from araz_admin_scope import ARAZ_ADMIN_RELEASE, expected_rows as araz_admin_rows
 from analytics_wallet_scope import ANALYTICS_WALLET_RELEASE, expected_rows as analytics_wallet_rows
+from closed_gpu_audit_scope import RELEASE as CLOSED_GPU_AUDIT, expected_rows as closed_gpu_rows
 import re
 import secrets
 import stat
@@ -244,6 +245,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_crypto_hosting_core_transaction_scope')
     if release == ANALYTICS_WALLET_RELEASE and rows != analytics_wallet_rows():
         raise ReleaseError('invalid_analytics_wallet_transaction_scope')
+    if release == CLOSED_GPU_AUDIT and rows != closed_gpu_rows():
+        raise ReleaseError('invalid_closed_gpu_audit_transaction_scope')
     jalali_exact = release == JALALI_CONVERTER_RELEASE
     if jalali_exact and rows != jalali_converter_rows():
         raise ReleaseError('invalid_jalali_converter_transaction_scope')

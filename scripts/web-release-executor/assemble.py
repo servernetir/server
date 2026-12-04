@@ -43,6 +43,8 @@ from bundle import validate_shared_home_profile
 
 from analytics_wallet_scope import ANALYTICS_WALLET_RELEASE
 from bundle import validate_analytics_wallet_profile
+from closed_gpu_audit_scope import RELEASE as CLOSED_GPU_AUDIT
+from bundle import validate_closed_gpu_audit_profile
 
 
 def git(repo, *args):
@@ -78,6 +80,8 @@ def put(path, value):
 
 def assemble(repo, output, enrolled):
     release = enrolled['release']
+    if release == CLOSED_GPU_AUDIT:
+        validate_closed_gpu_audit_profile(enrolled)
     if release == ANALYTICS_WALLET_RELEASE:
         validate_analytics_wallet_profile(enrolled)
     if release == REFUND_HISTORY_RELEASE:

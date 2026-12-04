@@ -54,6 +54,7 @@ from localization_shared_home_scope import (
 )
 
 from analytics_wallet_scope import ANALYTICS_WALLET_RELEASE, ANALYTICS_WALLET_ROLLOUT
+from closed_gpu_audit_scope import RELEASE as CLOSED_GPU_AUDIT, ROLLOUT as CLOSED_GPU_ROLLOUT
 
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
@@ -73,7 +74,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
                                        REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE,
@@ -220,6 +221,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = CLOUD_QUEUE_ROLLOUT
     elif enrolled['release'] == ANALYTICS_WALLET_RELEASE:
         plan['rollout_contract'] = ANALYTICS_WALLET_ROLLOUT
+    elif enrolled['release'] == CLOSED_GPU_AUDIT:
+        plan['rollout_contract'] = CLOSED_GPU_ROLLOUT
     elif enrolled['release'] == JALALI_CONVERTER_RELEASE:
         plan['rollout_contract'] = JALALI_CONVERTER_ROLLOUT
     elif enrolled['release'] == ARAZ_ADMIN_RELEASE:
@@ -312,6 +315,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == ANALYTICS_WALLET_RELEASE:
             require(plan.get('rollout_contract') == ANALYTICS_WALLET_ROLLOUT, 'invalid_analytics_wallet_rollout')
             window['analytics_event_only_no_financial_operations_confirmed_by_owner'] = True
+        elif plan['release'] == CLOSED_GPU_AUDIT:
+            require(plan.get('rollout_contract') == CLOSED_GPU_ROLLOUT, 'invalid_closed_gpu_audit_rollout')
+            window['closed_resource_audit_supplier_reads_only'] = True
         elif plan['release'] == JALALI_CONVERTER_RELEASE:
             require(plan.get('rollout_contract') == JALALI_CONVERTER_ROLLOUT, 'invalid_jalali_converter_rollout')
             window['jalali_converter_only_preserve_live_locale_gates_confirmed_by_owner'] = True

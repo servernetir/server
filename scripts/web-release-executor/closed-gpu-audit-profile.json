@@ -1,0 +1,20 @@
+{
+  "release": "closed-gpu-audit-20261204",
+  "repository": "servernetir/server",
+  "manifest_commit": "72ad58db7fa9a4077c567cac0297227309317654",
+  "git_source_commit": "4eb3f18a7439b0cac71173298d9811b5eee6b1f5",
+  "manifest_sha256": "e3c1b45da0fdecddebd50b066dc42091ee9a3b8000ef85c54f8034969e25b3f4",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/SaladOperations.php",
+      "destination": "servernet_app/app/Services/Cloud/SaladOperations.php",
+      "sha256": "0b8d93043488ffccf6592895d52362672e389492e741ff2ba2d96865dcd82864"
+    },
+    {
+      "source": "website/app/Services/Cloud/ClosedInfrastructureAudit.php",
+      "destination": "servernet_app/app/Services/Cloud/ClosedInfrastructureAudit.php",
+      "sha256": "c1ddb16bc8144b60af94dd333f150a876d055c66e480980d4aeea0d59b707ba9"
+    }
+  ]
+}
