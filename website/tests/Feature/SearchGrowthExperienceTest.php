@@ -39,7 +39,7 @@ class SearchGrowthExperienceTest extends TestCase
                 $html = view('errors.404')->render();
                 $this->assertMatchesRegularExpression('/<html lang="'.$locale.'" dir="'.(in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr').'"/', $html);
                 $this->assertMatchesRegularExpression('~<meta name="robots" content="[^"]*noindex~', $html);
-                $this->assertSame(1, preg_match('~<section[^>]+class="[^"]*err-page[^"]*">.*?</section>~s', $html, $error));
+                $this->assertSame(1, preg_match('~<section[^>]+class="[^"]*err-page[^"]*"[^>]*>.*?</section>~s', $html, $error));
                 $section = $error[0];
                 $prefix = \App\Providers\AppServiceProvider::LOCALES[$locale] ?? 'en.';
                 $home = in_array($locale, ['ru', 'az'], true) ? $market::url($locale, 'home') : route($prefix.'home');
