@@ -1,6 +1,6 @@
 {
   "files": {
-    "README.md": "4ad2d140538759ddb96c0fd03d917e11308f6964d49ef72461a189e9219ab121",
+    "README.md": "8a92109ac4f016fd6d6e149187b436430dfdde8198db22bfb5e5f6cf069be52a",
     "assets.lock.json": "412629f151127a9d51d14f62d151cd85e77ed4f60b796dafcf332561271f4bdf",
     "client.py": "dd7e948088b678c7a6a4a62d8823cadcd2f98f252d714f68672ece286523ba51",
     "config.example.json": "5799a7e8fdeccb9f6ba1969b85406c3a191bfb9275699d1f4899f4f2ec322b23",
@@ -9,7 +9,7 @@
     "config/loki.yaml": "acf5a5d15cf7ed6f18400dda785ba768f40018ad9bc45411f41a00200f511e77",
     "config/provisioning/dashboards/local.yaml": "c46f300a5a8b4a8494f0c448bb27505ec130123d1f8801065177afe8c59fde40",
     "config/provisioning/datasources/local.yaml": "92bacfe866227f320d3c2308bdaf17c95d2699006fe1c087522f812d14ffa9e4",
-    "deploy.py": "7a303790cd29fbd0884c25bf9cfa702038feb33487992691c50ac5e4fc010a32",
+    "deploy.py": "e329916d5d5adc01e713235391611ab43001f12259844aba2e4b466049483b85",
     "mcp_server.py": "cb0b45fa74ce5a4089918a66e2ba0cffd4b32f4b164decef6b2278e737b37f99",
     "models.lock.json": "5032533563de15ff54676f830aa165e51b05bc7b408a76626c78189173cb1643",
     "operations.py": "607ab73996c6fb75744bfa6a2405446a72f53a1a5896058991dcbe496d43495a",
@@ -36,7 +36,7 @@
     "systemd/servernet-araz-workbench.service": "29cd491213888d536a87db7b03127aac0705b3880c8e487ec708a080996b87d8",
     "telemetry.py": "4ba2aed865f380248bbe052db8b9236622026b6bdb3097f94c9279b6b4655a5a",
     "tests/test_operations.py": "daec3e1251efe55396c2c67f1cb9b43aab24b2d324a1d1480abf89c9e630d04c",
-    "tests/test_release.py": "2138666893ec833c0d27bee37d41d2f869daa6f7faf1cc293dc6cf80d4101b8d",
+    "tests/test_release.py": "305f0cd5ed66b4018fa8fe803f3e5c1a1da132bdcd05c8dda6944dfeca4d4170",
     "tests/test_state.py": "a9727c4843ee381635769256d83f3171bcebb05f8ddd89d8ff476773e9f5a178",
     "tests/test_transport.py": "83f6bbe24e263b287e1247d7ef10c2e1e321b49a0d0b72d037537625033cfc9c",
     "worker.py": "78d23d05d9179bc35a12084785b04cccfd1b09880f22366537c23f659e98d7f1"

@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import tempfile
 import subprocess
+import errno
+import shutil
 import unittest
 from unittest.mock import patch
 
@@ -218,6 +220,35 @@ class ActivationTransitionTests(unittest.TestCase):
             deploy.complete_native_restart(pending, self.record)
             run.assert_not_called()
         self.assertFalse(self.run_activation()[1])
+
+    def test_completed_replay_requires_the_native_plugin_link(self):
+        receipt, _ = self.run_activation()
+        with patch.object(deploy, 'native_unit_states', side_effect=[self.states('b'), self.states('c')]), \
+                patch.object(deploy.subprocess, 'run'):
+            deploy.complete_native_restart(receipt, self.record)
+        (self.home / '.hermes/plugins/araz-workbench').unlink()
+        with self.assertRaisesRegex(ValueError, 'activation_changed'):
+            self.run_activation()
+
+    def test_skill_archiving_never_renames_across_home_and_backup_filesystems(self):
+        real_replace = deploy.os.replace
+        def cross_device(source, target):
+            source, target = Path(source), Path(target)
+            if source.is_relative_to(self.home) and target.is_relative_to(self.backups):
+                raise OSError(errno.EXDEV, 'simulated separate backup filesystem')
+            return real_replace(source, target)
+        with patch.object(deploy.os, 'replace', side_effect=cross_device):
+            receipt, restart = self.run_activation()
+        self.assertTrue(restart)
+        old = receipt['native_activation']['skills_before']
+        self.assertEqual(deploy.skill_files(Path(receipt['backup']) / 'previous-native-skills'), old)
+        self.assertEqual(deploy.skill_files(Path(receipt['native_activation']['old_archive'])), old)
+
+    def test_missing_old_skill_directory_is_not_treated_as_a_first_install(self):
+        shutil.rmtree(self.skills)
+        with self.assertRaisesRegex(ValueError, 'preimage_changed'):
+            self.run_activation()
+        self.assertEqual(json.loads(self.record.read_text())['phase'], 'services_started_pending_acceptance')
 
 
 if __name__ == '__main__':

@@ -233,7 +233,8 @@ def apply_native(source, commit, native_preimage, receipt, record):
     existing = skill_files(skills)
     if receipt['phase'] in {'native_enabled_pending_http_acceptance', 'native_installed_pending_restart',
                             'native_restart_pending_reconciliation'}:
-        if existing != expected or sha(NATIVE) != receipt['native_installed']:
+        if (existing != expected or sha(NATIVE) != receipt['native_installed']
+                or not plugin.is_symlink() or plugin.readlink() != destination):
             raise ValueError('completed_native_activation_changed')
         if receipt['phase'] == 'native_enabled_pending_http_acceptance':
             if receipt.get('native_restart', {}).get('state') != 'completed':
@@ -242,27 +243,38 @@ def apply_native(source, commit, native_preimage, receipt, record):
         return receipt, True
     transition = receipt.get('native_activation')
     backup = Path(receipt['backup']) / 'previous-native-skills'
+    archives = HOME / '.hermes/servernet-skill-archives'
     if backup.parent.parent != BACKUPS or backup.parent.resolve() != backup.parent:
         raise ValueError('native_skill_backup_invalid')
     if transition is None:
         if receipt['phase'] != 'services_started_pending_acceptance':
             raise ValueError('native_activation_phase_unrecorded')
         before = native_skill_preimage(receipt)
-        if existing is not None and existing != (expected if before is None else before):
+        if (before is not None and existing != before) or (before is None and existing is not None and existing != expected):
             raise ValueError('native_skills_preimage_changed')
         if backup.exists() or backup.is_symlink():
             raise ValueError('native_skill_backup_exists')
         staged = None
+        old_archive = None
         if existing != expected:
-            staged = Path(tempfile.mkdtemp(prefix='skill-stage-' + commit[:12] + '-', dir=ROOT))
+            archives.mkdir(mode=0o700, exist_ok=True)
+            if (archives.resolve() != archives or not archives.is_dir()
+                    or archives.stat().st_dev != skills.parent.stat().st_dev):
+                raise ValueError('native_skill_archive_filesystem_changed')
+            staged = Path(tempfile.mkdtemp(prefix='skill-stage-' + commit[:12] + '-', dir=archives))
             shutil.copytree(source / 'skills', staged, dirs_exist_ok=True)
             for path in [staged, *staged.rglob('*')]:
                 os.chown(path, 1000, 1000)
             if skill_files(staged) != expected:
                 raise ValueError('native_skill_stage_changed')
+            if existing is not None:
+                old_archive = archives / ('workbench-old-' + commit[:12] + '-' + secrets.token_hex(8))
+                if old_archive.exists() or old_archive.is_symlink():
+                    raise ValueError('native_skill_archive_exists')
         transition = {'source_sha': commit, 'native_before': native_preimage,
                       'native_after': after_config, 'skills_before': existing, 'skills_after': expected,
-                      'staged': str(staged) if staged else None}
+                      'staged': str(staged) if staged else None,
+                      'old_archive': str(old_archive) if old_archive else None}
         receipt.update(phase='native_activation_prepared', native_activation=transition)
         owned(record, json.dumps(receipt, indent=2))
     elif (receipt['phase'] != 'native_activation_prepared' or transition['source_sha'] != commit
@@ -271,22 +283,42 @@ def apply_native(source, commit, native_preimage, receipt, record):
         raise ValueError('native_activation_transition_changed')
     # Resume only the three recorded states: old directory, archived old directory,
     # or fully installed new directory. No changed native bytes are overwritten.
-    if (existing == expected and transition['skills_before'] is not None
-            and transition['skills_before'] != expected
-            and skill_files(backup) != transition['skills_before']):
+    old_archive = Path(transition['old_archive']) if transition.get('old_archive') else None
+    if old_archive is not None and (old_archive.parent != archives or old_archive.resolve() != old_archive
+            or not old_archive.name.startswith('workbench-old-' + commit[:12] + '-')):
         raise ValueError('native_skill_archive_changed')
+    if existing == expected and transition['skills_before'] is not None and transition['skills_before'] != expected:
+        if (skill_files(backup) != transition['skills_before'] or old_archive is None
+                or skill_files(old_archive) != transition['skills_before']):
+            raise ValueError('native_skill_archive_changed')
     if existing != expected:
         staged = Path(transition['staged'])
-        if (staged.parent != ROOT or staged.resolve() != staged
+        if (staged.parent != archives or staged.resolve() != staged
                 or not staged.name.startswith('skill-stage-' + commit[:12] + '-')
                 or skill_files(staged) != expected):
             raise ValueError('native_skill_stage_changed')
         if existing is not None:
-            if existing != transition['skills_before'] or backup.exists() or backup.is_symlink():
+            if (existing != transition['skills_before'] or old_archive is None
+                    or old_archive.exists() or old_archive.is_symlink()):
                 raise ValueError('native_skills_preimage_changed')
-            os.replace(skills, backup)
-        elif transition['skills_before'] is not None and skill_files(backup) != transition['skills_before']:
-            raise ValueError('native_skill_archive_changed')
+            if not backup.exists() and not backup.is_symlink():
+                # The verified copy is prepared on the backup filesystem first.
+                temporary = Path(tempfile.mkdtemp(prefix='native-skills-copy-', dir=backup.parent))
+                shutil.copytree(skills, temporary, dirs_exist_ok=True)
+                temporary.chmod(0o700)
+                if skill_files(temporary) != existing:
+                    raise ValueError('native_skill_backup_changed')
+                os.replace(temporary, backup)
+            if skill_files(backup) != existing or skill_files(skills) != existing:
+                raise ValueError('native_skill_backup_changed')
+            # Archive atomically beside the skill filesystem, outside its index.
+            os.replace(skills, old_archive)
+            if skill_files(old_archive) != existing:
+                raise ValueError('native_skill_archive_changed')
+        elif transition['skills_before'] is not None:
+            if (old_archive is None or skill_files(backup) != transition['skills_before']
+                    or skill_files(old_archive) != transition['skills_before']):
+                raise ValueError('native_skill_archive_changed')
         os.replace(staged, skills)
     if not plugin.is_symlink():
         plugin.symlink_to(destination, target_is_directory=True)
