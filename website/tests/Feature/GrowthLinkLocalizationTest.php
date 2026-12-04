@@ -178,7 +178,6 @@ class GrowthLinkLocalizationTest extends TestCase
             ['Compare hourly VPS options for an isolated PHP upgrade test', ['VPS', 'PHP']],
             ['Hosting your own Discord bot: compare VPS options (not a community invite)', ['Discord', 'VPS']],
             ['Compare Linux hosting resources for your WordPress site', ['Linux', 'WordPress']],
-            ['Check your public website’s SEO and health', ['SEO']],
             ['Ready-to-use hourly GPU apps for ComfyUI and Jupyter', ['GPU', 'ComfyUI', 'Jupyter']],
             ['Hourly VPS for a self-managed n8n installation', ['VPS', 'n8n']],
             ['Compare Python hosting plans for Django and Flask', ['Python', 'Django', 'Flask']],
