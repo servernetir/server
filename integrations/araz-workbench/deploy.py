@@ -23,6 +23,7 @@ STATE = HOME / '.hermes/state/araz-workbench'
 NATIVE = HOME / '.hermes/config.yaml'
 UNITS = ['servernet-araz-loki', 'servernet-araz-grafana', 'servernet-araz-tracing', 'servernet-araz-workbench']
 BACKUPS = Path('/var/backups/servernet-araz-workbench')
+NATIVE_UNITS = ('servernet-hermes-dashboard.service', 'servernet-hermes.service')
 
 
 def sha(path):
@@ -230,10 +231,15 @@ def apply_native(source, commit, native_preimage, receipt, record):
     if not expected:
         raise ValueError('native_skill_source_missing')
     existing = skill_files(skills)
-    if receipt['phase'] == 'native_enabled_pending_http_acceptance':
+    if receipt['phase'] in {'native_enabled_pending_http_acceptance', 'native_installed_pending_restart',
+                            'native_restart_pending_reconciliation'}:
         if existing != expected or sha(NATIVE) != receipt['native_installed']:
             raise ValueError('completed_native_activation_changed')
-        return receipt, False
+        if receipt['phase'] == 'native_enabled_pending_http_acceptance':
+            if receipt.get('native_restart', {}).get('state') != 'completed':
+                raise ValueError('native_restart_receipt_missing')
+            return receipt, False
+        return receipt, True
     transition = receipt.get('native_activation')
     backup = Path(receipt['backup']) / 'previous-native-skills'
     if backup.parent.parent != BACKUPS or backup.parent.resolve() != backup.parent:
@@ -293,10 +299,50 @@ def apply_native(source, commit, native_preimage, receipt, record):
     if (skill_files(skills) != expected or sha(NATIVE) != after_config
             or not plugin.is_symlink() or plugin.readlink() != destination):
         raise ValueError('native_activation_postimage_changed')
-    receipt.update(phase='native_enabled_pending_http_acceptance', native_installed=after_config,
-                   native_skill_files=expected)
+    receipt.update(phase='native_installed_pending_restart', native_installed=after_config,
+                   native_skill_files=expected, native_restart={'state': 'not_started'})
     owned(record, json.dumps(receipt, indent=2))
     return receipt, True
+
+
+def native_unit_states():
+    result = {}
+    for unit in NATIVE_UNITS:
+        output = subprocess.run(['systemctl', 'show', unit,
+            '--property=InvocationID,ActiveState,MainPID', '--no-pager'],
+            check=True, capture_output=True, text=True, timeout=10).stdout
+        result[unit] = dict(line.split('=', 1) for line in output.splitlines() if '=' in line)
+    return result
+
+
+def complete_native_restart(receipt, record):
+    restart = receipt['native_restart']
+    def completed(before, after):
+        return set(after) == set(NATIVE_UNITS) and all(
+            value.get('ActiveState') == 'active' and value.get('MainPID', '0') != '0'
+            and value.get('InvocationID') and value['InvocationID'] != before.get(unit, {}).get('InvocationID')
+            for unit, value in after.items())
+    if restart['state'] == 'pending_reconciliation':
+        after = native_unit_states()
+        if not completed(restart['before'], after):
+            # Unknown or failed restarts are inspected, never blindly replayed.
+            raise ValueError('native_restart_requires_reconciliation')
+    elif restart['state'] == 'not_started':
+        before = native_unit_states()
+        receipt.update(phase='native_restart_pending_reconciliation',
+                       native_restart={'state': 'pending_reconciliation', 'before': before})
+        owned(record, json.dumps(receipt, indent=2))
+        subprocess.run(['systemctl', 'restart', *NATIVE_UNITS], check=True, timeout=30)
+        after = native_unit_states()
+        if not completed(before, after):
+            raise ValueError('native_restart_acceptance_missing')
+        restart = receipt['native_restart']
+    else:
+        raise ValueError('native_restart_state_unrecorded')
+    receipt.update(phase='native_enabled_pending_http_acceptance',
+                   native_restart={**restart, 'state': 'completed', 'after': after})
+    owned(record, json.dumps(receipt, indent=2))
+    return receipt
 
 
 def activate(source, commit, native_preimage):
@@ -326,7 +372,7 @@ def activate(source, commit, native_preimage):
     receipt, restart = apply_native(source, commit, native_preimage, receipt, record)
     # A recorded completed attempt is never blindly restarted on replay.
     if restart:
-        subprocess.run(['systemctl', 'restart', 'servernet-hermes-dashboard.service', 'servernet-hermes.service'], check=True)
+        receipt = complete_native_restart(receipt, record)
     return receipt
 
 

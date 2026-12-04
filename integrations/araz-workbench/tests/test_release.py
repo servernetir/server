@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -153,6 +154,10 @@ class ActivationTransitionTests(unittest.TestCase):
         receipt = json.loads(self.record.read_text())
         return deploy.apply_native(self.source, 'a' * 40, deploy.sha(self.native), receipt, self.record)
 
+    def states(self, generation):
+        return {unit: {'InvocationID': generation * 32, 'ActiveState': 'active', 'MainPID': '123'}
+                for unit in deploy.NATIVE_UNITS}
+
     def test_configuration_conflict_cannot_replace_native_skills(self):
         self.native.write_text(yaml.safe_dump({'plugins': {'enabled': [], 'disabled': ['araz-workbench']}}))
         with self.assertRaisesRegex(ValueError, 'policy_conflict'):
@@ -174,7 +179,10 @@ class ActivationTransitionTests(unittest.TestCase):
         self.assertEqual(self.native.read_text(), self.original)
         receipt, restart = self.run_activation()
         self.assertTrue(restart)
-        self.assertEqual(receipt['phase'], 'native_enabled_pending_http_acceptance')
+        self.assertEqual(receipt['phase'], 'native_installed_pending_restart')
+        with patch.object(deploy, 'native_unit_states', side_effect=[self.states('b'), self.states('c')]), \
+                patch.object(deploy.subprocess, 'run'):
+            deploy.complete_native_restart(receipt, self.record)
         with patch.object(deploy, 'owned', side_effect=AssertionError('completed activation must not write')):
             self.assertFalse(self.run_activation()[1])
 
@@ -193,6 +201,23 @@ class ActivationTransitionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'activation_changed'):
             self.run_activation()
         self.assertEqual((self.skills / 'example/SKILL.md').read_text(), 'later owner edit')
+
+    def test_failed_or_unknown_restart_is_reconciled_without_blind_replay(self):
+        receipt, _ = self.run_activation()
+        with patch.object(deploy, 'native_unit_states', return_value=self.states('b')), \
+                patch.object(deploy.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, ['systemctl'])) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                deploy.complete_native_restart(receipt, self.record)
+            pending = json.loads(self.record.read_text())
+            self.assertEqual(pending['phase'], 'native_restart_pending_reconciliation')
+            with self.assertRaisesRegex(ValueError, 'requires_reconciliation'):
+                deploy.complete_native_restart(pending, self.record)
+            self.assertEqual(run.call_count, 1)
+        with patch.object(deploy, 'native_unit_states', return_value=self.states('c')), \
+                patch.object(deploy.subprocess, 'run') as run:
+            deploy.complete_native_restart(pending, self.record)
+            run.assert_not_called()
+        self.assertFalse(self.run_activation()[1])
 
 
 if __name__ == '__main__':
