@@ -7,6 +7,7 @@ return [
     'plan' => 'Hesaplanacak örnek plan',
     'duration' => 'Kullanım süresi',
     'hours' => 'saat',
+    'preset_duration' => '{6} :duration saat|{24} :duration saat|{72} :duration saat|{168} :duration saat',
     'presets' => 'Yaygın süreler',
     'estimate' => 'Tahmini kaynak maliyeti',
     'credit' => 'Temel başlangıç bakiyesi',
