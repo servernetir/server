@@ -91,3 +91,8 @@
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>
+
+# Browser Push / PWA manifest: serve the registered media type for static manifests.
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
