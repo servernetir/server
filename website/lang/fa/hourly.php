@@ -7,6 +7,7 @@ return [
     'plan' => 'پلن نمونه برای محاسبه',
     'duration' => 'مدت استفاده',
     'hours' => 'ساعت',
+    'preset_duration' => '{6} :duration ساعت|{24} :duration ساعت|{72} :duration ساعت|{168} :duration ساعت',
     'presets' => 'زمان‌های پرکاربرد',
     'estimate' => 'برآورد هزینه منابع',
     'credit' => 'اعتبار پایه شروع',
