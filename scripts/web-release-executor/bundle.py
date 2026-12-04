@@ -86,6 +86,11 @@ from localization_shared_home_scope import (
     expected_profile as shared_home_profile, expected_rows as shared_home_rows,
 )
 
+from analytics_wallet_scope import (
+    ANALYTICS_WALLET_RELEASE, expected_profile as analytics_wallet_profile,
+    expected_rows as analytics_wallet_rows,
+)
+
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
@@ -96,6 +101,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    ANALYTICS_WALLET_RELEASE: 'analytics-wallet-separation-profile.json',
     **SHARED_HOME_PROFILE_NAMES,
     ARAZ_ADMIN_RELEASE: 'araz-admin-entry-profile.json',
     PUBLIC_FOLLOWUP_RELEASE: 'localization-customer-public-followup-profile.json',
@@ -225,7 +231,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+REGULAR_SOURCE_RELEASES = frozenset((ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE,
@@ -316,6 +322,8 @@ def profile(release=RELEASE):
         validate_cloud_queue_profile(enrolled)
     elif release == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
+    if release == ANALYTICS_WALLET_RELEASE:
+        validate_analytics_wallet_profile(enrolled)
     return enrolled
 
 
@@ -504,6 +512,11 @@ def validate_araz_admin_profile(enrolled):
             'unexpected_araz_admin_profile')
 
 
+def validate_analytics_wallet_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled == analytics_wallet_profile(),
+            'unexpected_analytics_wallet_profile')
+
+
 def validate_jalali_converter_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == jalali_converter_profile(),
             'unexpected_jalali_converter_profile')
@@ -583,6 +596,10 @@ def validate_scope(rows, enrolled):
     if release == CLOUD_QUEUE_RELEASE:
         validate_cloud_queue_profile(enrolled)
         require(rows == cloud_queue_rows(), 'unexpected_cloud_queue_scope')
+        return
+    if release == ANALYTICS_WALLET_RELEASE:
+        validate_analytics_wallet_profile(enrolled)
+        require(rows == analytics_wallet_rows(), 'unexpected_analytics_wallet_scope')
         return
     if release == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
@@ -671,6 +688,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_cloud_queue_profile(enrolled)
     if enrolled['release'] == JALALI_CONVERTER_RELEASE:
         validate_jalali_converter_profile(enrolled)
+    if enrolled['release'] == ANALYTICS_WALLET_RELEASE:
+        validate_analytics_wallet_profile(enrolled)
     require(len(manifest_raw) <= MAX_JSON and len(overlays_raw) <= MAX_JSON, 'metadata_too_large')
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
@@ -750,6 +769,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 'invalid_refund_credit_netting_overlays')
     if enrolled['release'] == CLOUD_QUEUE_RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'cloud_queue_overlays_not_allowed')
+    if enrolled['release'] == ANALYTICS_WALLET_RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'analytics_wallet_overlays_not_allowed')
     require({row['source'] for row in rows if row['operation'] == 'overlay'} == set(overlays), 'unexpected_overlays')
     for row, pinned in zip(rows, enrolled['git_blobs']):
         require(set(row) == {'source', 'destination', 'operation', 'before', 'after'}
