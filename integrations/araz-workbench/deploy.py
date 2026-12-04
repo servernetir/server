@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import re
 import secrets
 import shutil
 import subprocess
@@ -20,10 +21,38 @@ CONFIG = HOME / '.config/servernet-araz-workbench'
 STATE = HOME / '.hermes/state/araz-workbench'
 NATIVE = HOME / '.hermes/config.yaml'
 UNITS = ['servernet-araz-loki', 'servernet-araz-grafana', 'servernet-araz-tracing', 'servernet-araz-workbench']
+BACKUPS = Path('/var/backups/servernet-araz-workbench')
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def native_skill_preimage(receipt, depth=0):
+    """Retain the active skill bytes across a staged, not-yet-activated update."""
+    if depth > 4:
+        raise ValueError('native_skill_receipt_chain_too_deep')
+    if 'native_skill_files' in receipt:
+        value = receipt['native_skill_files']
+        if (not isinstance(value, dict) or not all(isinstance(k, str) and not Path(k).is_absolute()
+                and '..' not in Path(k).parts and isinstance(v, str)
+                and re.fullmatch('[a-f0-9]{64}', v) for k, v in value.items())):
+            raise ValueError('native_skill_receipt_invalid')
+        return value
+    if not receipt.get('previous'):
+        return None
+    # Older stage receipts omitted this field. Recover only the pinned prior
+    # installation from its private backup; do not infer consent from new bytes.
+    if receipt.get('phase') != 'services_started_pending_acceptance':
+        raise ValueError('native_skill_receipt_incomplete')
+    backup = Path(receipt['backup'])
+    previous = backup / 'previous-installation.json'
+    if (backup.parent != BACKUPS or previous.resolve() != previous or not previous.is_file()):
+        raise ValueError('native_skill_receipt_backup_invalid')
+    prior = json.loads(previous.read_text())
+    if prior.get('source_sha') != receipt['previous']:
+        raise ValueError('native_skill_receipt_identity_changed')
+    return native_skill_preimage(prior, depth + 1)
 
 
 def validate(source):
@@ -113,13 +142,14 @@ def stage(source, commit, native_preimage, expected_source):
                 raise ValueError('managed_file_preimage_changed')
     elif current.exists() or expected_source:
         raise ValueError('unmanaged_existing_installation')
+    prior_skills = native_skill_preimage(previous) if previous else None
     import sys
     sys.path.insert(0, str(source))
     from state import State
     state = State(STATE)
     if any(j['status'] in {'running', 'queued'} for j in state.jobs()):
         raise ValueError('workbench_jobs_in_progress')
-    backup = Path('/var/backups/servernet-araz-workbench') / (time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '-' + commit[:12])
+    backup = BACKUPS / (time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '-' + commit[:12])
     backup.mkdir(parents=True, mode=0o700)
     shutil.copy2(NATIVE, backup / 'native-config.yaml')
     if previous:
@@ -167,6 +197,8 @@ def stage(source, commit, native_preimage, expected_source):
     receipt = {'schema': 1, 'phase': 'services_started_pending_acceptance', 'source_sha': commit,
                'source': str(source), 'native_preimage': native_preimage, 'managed_files': managed,
                'backup': str(backup), 'previous': previous['source_sha'] if previous else None}
+    if prior_skills is not None:
+        receipt['native_skill_files'] = prior_skills
     owned(record, json.dumps(receipt, indent=2))
     return receipt
 
@@ -208,7 +240,8 @@ def activate(source, commit, native_preimage):
     expected_skills = {str(p.relative_to(source / 'skills')): sha(p) for p in (source / 'skills').rglob('*') if p.is_file()}
     if skills.exists():
         existing = {str(p.relative_to(skills)): sha(p) for p in skills.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
-        if existing != receipt.get('native_skill_files', expected_skills):
+        prior_skills = native_skill_preimage(receipt)
+        if existing != (expected_skills if prior_skills is None else prior_skills):
             raise ValueError('native_skills_preimage_changed')
         if existing != expected_skills:
             shutil.move(skills, Path(receipt['backup']) / 'previous-native-skills')

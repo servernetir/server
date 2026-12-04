@@ -3,7 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -13,6 +15,44 @@ import deploy
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_staged_update_recovers_the_exact_prior_native_skill_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            backup = root / 'specific-attempt'
+            backup.mkdir()
+            old = {'source_sha': 'a' * 40, 'native_skill_files': {'araz-brain-memory/SKILL.md': 'b' * 64}}
+            (backup / 'previous-installation.json').write_text(json.dumps(old))
+            staged = {'phase': 'services_started_pending_acceptance', 'source_sha': 'c' * 40,
+                      'previous': 'a' * 40, 'backup': str(backup)}
+            with patch.object(deploy, 'BACKUPS', root):
+                self.assertEqual(deploy.native_skill_preimage(staged), old['native_skill_files'])
+                old['source_sha'] = 'd' * 40
+                (backup / 'previous-installation.json').write_text(json.dumps(old))
+                with self.assertRaisesRegex(ValueError, 'identity_changed'):
+                    deploy.native_skill_preimage(staged)
+            with self.assertRaisesRegex(ValueError, 'backup_invalid'):
+                deploy.native_skill_preimage(staged)
+
+    def test_native_skill_receipt_cannot_follow_a_symlink_or_unrecorded_phase(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            backup = root / 'attempt'
+            backup.mkdir()
+            target = root / 'unrelated.json'
+            target.write_text(json.dumps({'source_sha': 'a' * 40, 'native_skill_files': {}}))
+            (backup / 'previous-installation.json').symlink_to(target)
+            staged = {'phase': 'services_started_pending_acceptance', 'previous': 'a' * 40, 'backup': str(backup)}
+            with patch.object(deploy, 'BACKUPS', root):
+                with self.assertRaisesRegex(ValueError, 'backup_invalid'):
+                    deploy.native_skill_preimage(staged)
+                with self.assertRaisesRegex(ValueError, 'incomplete'):
+                    deploy.native_skill_preimage({**staged, 'phase': 'unknown'})
+        self.assertIsNone(deploy.native_skill_preimage({'source_sha': 'a' * 40}))
+        for value in (None, [], {'a.md': 'bad'}, {'../a.md': 'a' * 64}):
+            with self.assertRaisesRegex(ValueError, 'receipt_invalid'):
+                deploy.native_skill_preimage({'native_skill_files': value})
+        self.assertEqual(deploy.native_skill_preimage({'native_skill_files': {}}), {})
+
     def test_partial_or_unreviewed_qa_cannot_activate(self):
         rows = [{'browser': browser, 'locale': locale, 'width': width, 'findings': []}
                 for browser in ['chromium', 'webkit'] for locale in ['fa', 'en', 'tr', 'az', 'ar', 'fr', 'ru'] for width in [390, 1440]]
