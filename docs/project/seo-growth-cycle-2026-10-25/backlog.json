@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261204-1935-framework-preflight",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "dc38ebbf2ac84b54c99bca8fd2bc2ee4a80c266f",
+      "started_at_utc": "2026-12-04T19:35:00Z",
+      "lease_expires_at_utc": "2026-12-04T20:20:00Z",
+      "phase": "building_isolated_profile_candidate",
+      "note": "Read-only live state checked; build a pinned vendor preflight/profile candidate and offline validation, no live writes or general operator scope expansion."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
