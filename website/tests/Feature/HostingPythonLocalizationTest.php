@@ -23,10 +23,10 @@ class HostingPythonLocalizationTest extends TestCase
                 continue;
             }
 
-            // Exercise the same controller and requested URL shape in the
+            // Exercise the same controller in the
             // isolated application only. No production route is registered.
             Route::middleware(['web', 'locale:'.$locale])
-                ->get('/'.$locale.'/hosting/python', [CatalogController::class, 'hosting'])
+                ->get('/__test/hosting-python/'.$locale, [CatalogController::class, 'hosting'])
                 ->defaults('slug', 'python')
                 ->name($name);
         }
@@ -121,7 +121,7 @@ class HostingPythonLocalizationTest extends TestCase
         ];
 
         foreach (self::NEW_LOCALES as $locale) {
-            $response = $this->get('/'.$locale.'/hosting/python')->assertOk()->assertViewIs('pages.hosting');
+            $response = $this->get('/__test/hosting-python/'.$locale)->assertOk()->assertViewIs('pages.hosting');
             $html = $response->getContent();
             $decoded = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $direction = $locale === 'ar' ? 'rtl' : 'ltr';
@@ -142,12 +142,19 @@ class HostingPythonLocalizationTest extends TestCase
         }
     }
 
+    public function test_no_unapproved_public_python_routes_are_enabled(): void
+    {
+        foreach (self::NEW_LOCALES as $locale) {
+            $this->get('/'.$locale.'/hosting/python')->assertNotFound();
+        }
+    }
+
     public function test_python_fit_handoffs_are_explicit_and_do_not_use_persian_routes(): void
     {
         $labels = ['ru' => 'на английском', 'az' => 'ingilis dilində', 'fr' => 'en anglais', 'ar' => 'بالإنجليزية'];
         $routes = ['vps.hourly', 'gpu', 'domain.search'];
         foreach ($labels as $locale => $label) {
-            $html = $this->get('/'.$locale.'/hosting/python')->assertOk()->getContent();
+            $html = $this->get('/__test/hosting-python/'.$locale)->assertOk()->getContent();
             $this->assertMatchesRegularExpression('~<section[^>]+id="python-fit"[^>]*>.*?</section>~s', $html);
             preg_match('~<section[^>]+id="python-fit"[^>]*>.*?</section>~s', $html, $match);
             $section = $match[0];
