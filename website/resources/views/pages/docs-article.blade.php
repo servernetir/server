@@ -72,8 +72,24 @@
 
         @if($doc['slug'] === 'gpu-server-setup-for-ai')
         <aside class="blog-note">
-          <strong>{{ lc(['fa' => 'دامنه دستورهای نصب این راهنما', 'en' => 'Scope of the installation commands', 'tr' => 'Kurulum komutlarının kapsamı']) }}</strong>
-          <p>{{ lc(['fa' => 'دستورهای نصب درایور و سیستم‌عامل زیر فقط برای ماشین لینوکسی است که اجازه مدیریت آن را دارید. در سرویس GPU ساعتی برنامه‌محور سرورنت، برنامه سازگار را از پیکربند انتخاب می‌کنید و دسترسی HTTPS دریافت می‌کنید؛ root، SSH و نصب درایور میزبان در اختیار این سرویس نیست. برای شروع کار با محیط تحویل‌شده، راهنمای برنامه خود را بخوانید.', 'en' => 'The driver and operating-system commands below apply to a Linux machine you are authorized to administer. ServerNet’s app-based hourly GPU service provides a compatible selected app over HTTPS, without root, SSH or host-driver installation access. Use the guide for your delivered application to get started.', 'tr' => 'Aşağıdaki sürücü ve sistem komutları yönetme yetkiniz olan Linux makine içindir. ServerNet uygulama tabanlı saatlik GPU hizmetinde uyumlu uygulama seçilir ve HTTPS erişimi verilir; root, SSH veya ana makine sürücü kurulumu erişimi sunulmaz. Başlamak için teslim edilen uygulamanın rehberini kullanın.']) }}</p>
+          <strong>{{ lc([
+              'fa' => 'دامنه دستورهای نصب این راهنما',
+              'en' => 'Scope of the installation commands',
+              'tr' => 'Kurulum komutlarının kapsamı',
+              'ru' => 'К каким системам относятся команды установки',
+              'az' => 'Quraşdırma əmrlərinin tətbiq sahəsi',
+              'fr' => 'Périmètre des commandes d’installation',
+              'ar' => 'نطاق أوامر التثبيت',
+          ]) }}</strong>
+          <p>{{ lc([
+              'fa' => 'دستورهای نصب درایور و سیستم‌عامل زیر فقط برای ماشین لینوکسی است که اجازه مدیریت آن را دارید. در سرویس GPU ساعتی برنامه‌محور سرورنت، برنامه سازگار را از پیکربند انتخاب می‌کنید و دسترسی HTTPS دریافت می‌کنید؛ root، SSH و نصب درایور میزبان در اختیار این سرویس نیست. برای شروع کار با محیط تحویل‌شده، راهنمای برنامه خود را بخوانید.',
+              'en' => 'The driver and operating-system commands below apply to a Linux machine you are authorized to administer. ServerNet’s app-based hourly GPU service provides a compatible selected app over HTTPS, without root, SSH or host-driver installation access. Use the guide for your delivered application to get started.',
+              'tr' => 'Aşağıdaki sürücü ve sistem komutları yönetme yetkiniz olan Linux makine içindir. ServerNet uygulama tabanlı saatlik GPU hizmetinde uyumlu uygulama seçilir ve HTTPS erişimi verilir; root, SSH veya ana makine sürücü kurulumu erişimi sunulmaz. Başlamak için teslim edilen uygulamanın rehberini kullanın.',
+              'ru' => 'Команды для драйверов и операционной системы ниже предназначены для Linux-машины, которой вы вправе управлять. В почасовом GPU-сервисе ServerNet с готовыми приложениями вы выбираете совместимое приложение и получаете доступ к нему по HTTPS, без root, SSH и возможности устанавливать драйверы на хосте. Для начала работы откройте руководство к предоставленному приложению.',
+              'az' => 'Aşağıdakı sürücü və əməliyyat sistemi əmrləri yalnız idarə etmək icazəniz olan Linux maşınına aiddir. ServerNet-in tətbiq əsaslı saatlıq GPU xidmətində uyğun tətbiqi seçir və HTTPS üzərindən ona giriş əldə edirsiniz. Bu xidmətdə root, SSH və host sürücülərini quraşdırmaq imkanı verilmir. Başlamaq üçün sizə təqdim edilmiş tətbiqin təlimatını oxuyun.',
+              'fr' => 'Les commandes ci-dessous concernent les pilotes et le système d’exploitation d’une machine Linux que vous êtes autorisé à administrer. Avec le GPU horaire de ServerNet, vous choisissez une application compatible et y accédez en HTTPS, sans accès root ni SSH et sans installation de pilotes sur l’hôte. Pour démarrer, consultez le guide de l’application mise à votre disposition.',
+              'ar' => 'تخصّ أوامر برامج التشغيل ونظام التشغيل أدناه جهاز Linux لديك صلاحية لإدارته. في خدمة GPU بالساعة من ServerNet، تختار تطبيقًا متوافقًا وتصل إليه عبر HTTPS دون صلاحية root أو SSH أو إمكانية تثبيت برامج التشغيل على المضيف. للبدء، راجع دليل التطبيق الذي تسلّمته.',
+          ]) }}</p>
         </aside>
         @include('partials.growth-guides', ['growthPage' => 'article-gpu-servers-for-ai'])
         @endif
