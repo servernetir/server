@@ -328,7 +328,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {"run_id":"tracker-iran-retained-links-20261204","task_id":"G12","base_sha":"e793a0737ed4da58da823dcd6fbabfd6b65b4282","scope":"Record production link evidence only"},
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -437,7 +437,16 @@
           "G06",
           "G07"
         ],
-        "acceptance": "Include only live canonical indexable equivalents; verify reciprocal hreflang, no overlap inflation or artificial lastmod."
+        "acceptance": "Include only live canonical indexable equivalents; verify reciprocal hreflang, no overlap inflation or artificial lastmod.",
+        "production_finding_20261204": {
+          "date": "2026-12-04",
+          "source": "Production release gate and public HTML checks",
+          "observed": [
+            "The Persian Iran VPS language switcher links to /en/vps/iran and /tr/vps/iran. The English URL returned 404. The Persian page is live.",
+            "Four public English and Turkish dedicated Iran URLs were discovered outside the sitemap: /en/dedicated/iran, /tr/dedicated/iran, /en/dedicated/iran-infrastructure and /tr/dedicated/iran-infrastructure. The English dedicated Iran page returned 200 and emitted self/reciprocal language tags."
+          ],
+          "acceptance": "Follow the existing Persian-only Iran catalog policy. Verify that desktop and mobile language links on Persian Iran catalog pages point to published destinations, and that English/Turkish discovery and page eligibility agree with the sitemap. Exercise an international catalog page as a control, retain the Shahkar purchasing checks, then rerun the full scheduled site gate. Preserve unrelated production differences."
+        }
       },
       {
         "id": "G13",
