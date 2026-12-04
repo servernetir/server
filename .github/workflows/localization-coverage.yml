@@ -66,6 +66,7 @@ on:
       - 'website/tests/Feature/VpsTradingCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsGpuCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsCloudOsCatalogLocalizationTest.php'
+      - 'website/tests/Feature/DedicatedIranCatalogLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -156,9 +157,10 @@ jobs:
             website/tests/Feature/VpsTradingCatalogLocalizationTest.php \
             website/tests/Feature/VpsGpuCatalogLocalizationTest.php \
             website/tests/Feature/VpsCloudOsCatalogLocalizationTest.php \
+            website/tests/Feature/DedicatedIranCatalogLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
-            website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/hosting.php \
+            website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/catalog/dedicated.php website/config/hosting.php \
             website/resources/content/n8n-seo.php \
             website/resources/content/growth website/resources/content/growth-locales \
             'website/resources/views/pages/blog*.blade.php' website/resources/views/layouts/site.blade.php \
@@ -286,6 +288,7 @@ jobs:
           php -l tests/Feature/VpsTradingCatalogLocalizationTest.php
           php -l tests/Feature/VpsGpuCatalogLocalizationTest.php
           php -l tests/Feature/VpsCloudOsCatalogLocalizationTest.php
+          php -l tests/Feature/DedicatedIranCatalogLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -333,5 +336,6 @@ jobs:
             tests/Feature/VpsTradingCatalogLocalizationTest.php \
             tests/Feature/VpsGpuCatalogLocalizationTest.php \
             tests/Feature/VpsCloudOsCatalogLocalizationTest.php \
+            tests/Feature/DedicatedIranCatalogLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
