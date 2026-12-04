@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261204-1627-framework-reconcile",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "ea4cdfb9248237588014b15743988c0178955237",
-      "started_at_utc": "2026-12-04T16:27:00Z",
-      "lease_expires_at_utc": "2026-12-04T17:27:00Z",
-      "phase": "building_isolated_candidate",
-      "note": "Continue PR809; reconcile generated Composer metadata without replacing live application mappings. No production writes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -850,6 +842,145 @@
         "outcome": "build_ci_passed_uninstalled",
         "pull_request": 809,
         "reason": "Expired build-only reservation; reviewed CI artifact downloaded, production still matches old framework and lock; no enrolled framework release profile."
+      }
+    ],
+    "security_prerequisite": {
+      "id": "SEC-framework-vendor",
+      "status": "merged_build_and_live_preflight_verified_pending_vendor_profile",
+      "latest_receipt": {
+        "run_id": "growth-20261204-1627-framework-reconcile",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "ea4cdfb9248237588014b15743988c0178955237",
+        "completed_at_utc": "2026-12-04T16:36:45Z",
+        "outcome": "merged_build_and_live_preflight_verified_pending_vendor_profile",
+        "pull_request": 809,
+        "tested_head_sha": "97da824a950da40cda1a169d9a909026df2df76f",
+        "merge_sha": "677c6a16ba31aecdfc1e76839190715aca89ef16",
+        "ci_runs": [
+          47377058744,
+          47377070673
+        ],
+        "artifact": {
+          "id": 15861996907,
+          "zip_sha256": "c1bb076bf0be8818bf55471dadc1d2af0305f396611b3f36c0abfa72d83c6b69",
+          "tar_sha256": "4dc94e12ea68ea17326628b1ec429c5d6f036e6a2f229fc88503611faa726d96",
+          "delta_paths": 50,
+          "new_paths": 2,
+          "removed_paths": 0,
+          "scope": "isolated build candidate; raw synthetic maps not authorized for installation"
+        },
+        "live": {
+          "php": "8.4.28",
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "framework_files": 1953,
+          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "candidate_lock_sha256": "9ea9373fbb22c47ca49f4fdde68f4d411fff993fa34aa292d4c98c53aaa4b749",
+          "metadata_map_count_before": 6835,
+          "metadata_map_count_after": 6837,
+          "application_entries_preserved": 992,
+          "computed_map_postimages": [
+            {
+              "file": "autoload_classmap.php",
+              "before_sha256": "8766eabf70169cc158484bb99a27a803ca519eb644d1d73a7b4a20936b6ef19d",
+              "after_sha256": "e4cbdc39db5a1f23389c3ef9c2b23d8113d2c96b8374965c52734f162903a798"
+            },
+            {
+              "file": "autoload_static.php",
+              "before_sha256": "81ae23693f97f63cd4bdf2876db907df00dd1c6da623c757089f88822a97ba88",
+              "after_sha256": "222f9de0f35174ea13079bfef805996eef832382359ac3033103ae6d14104116"
+            }
+          ],
+          "scope": "read-only in-memory preflight, not staged/installed"
+        },
+        "tests": {
+          "reconciliation": 8,
+          "ordinary_validation_fixtures": 4,
+          "rollback_fixture": "forward, exact rollback, forward conflict, rollback conflict passed",
+          "composer_audit": "candidate no advisories",
+          "php_lint": "two computed live map candidates passed; no database used",
+          "codex_automated_review": "completed_without_findings"
+        },
+        "git": "merged",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "blockers": [
+          "vendor-specific exact reviewed installed profile absent",
+          "private staging and locked preimage/backup of reconciled full payload not completed",
+          "coordinated FPM/worker activation and HTTP acceptance not performed"
+        ],
+        "report": "docs/project/SEO-FRAMEWORK-SECURITY-DELTA-2026-12-04.md"
+      },
+      "next_action": "Prepare/enroll a dedicated exact vendor release profile from Git after isolated tests and review. Use the fixed 90-package artifact only with the verified two-map reconciliation, recheck all live paths under shared locks, stage privately, back up exact preimages, and require coherent runtime transition/activation and public acceptance. No dependent production release until accepted; do not copy raw synthetic Composer maps."
+    },
+    "run_receipts": [
+      {
+        "run_id": "growth-20261204-1627-framework-reconcile",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "ea4cdfb9248237588014b15743988c0178955237",
+        "completed_at_utc": "2026-12-04T16:36:45Z",
+        "outcome": "merged_build_and_live_preflight_verified_pending_vendor_profile",
+        "pull_request": 809,
+        "tested_head_sha": "97da824a950da40cda1a169d9a909026df2df76f",
+        "merge_sha": "677c6a16ba31aecdfc1e76839190715aca89ef16",
+        "ci_runs": [
+          47377058744,
+          47377070673
+        ],
+        "artifact": {
+          "id": 15861996907,
+          "zip_sha256": "c1bb076bf0be8818bf55471dadc1d2af0305f396611b3f36c0abfa72d83c6b69",
+          "tar_sha256": "4dc94e12ea68ea17326628b1ec429c5d6f036e6a2f229fc88503611faa726d96",
+          "delta_paths": 50,
+          "new_paths": 2,
+          "removed_paths": 0,
+          "scope": "isolated build candidate; raw synthetic maps not authorized for installation"
+        },
+        "live": {
+          "php": "8.4.28",
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "framework_files": 1953,
+          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "candidate_lock_sha256": "9ea9373fbb22c47ca49f4fdde68f4d411fff993fa34aa292d4c98c53aaa4b749",
+          "metadata_map_count_before": 6835,
+          "metadata_map_count_after": 6837,
+          "application_entries_preserved": 992,
+          "computed_map_postimages": [
+            {
+              "file": "autoload_classmap.php",
+              "before_sha256": "8766eabf70169cc158484bb99a27a803ca519eb644d1d73a7b4a20936b6ef19d",
+              "after_sha256": "e4cbdc39db5a1f23389c3ef9c2b23d8113d2c96b8374965c52734f162903a798"
+            },
+            {
+              "file": "autoload_static.php",
+              "before_sha256": "81ae23693f97f63cd4bdf2876db907df00dd1c6da623c757089f88822a97ba88",
+              "after_sha256": "222f9de0f35174ea13079bfef805996eef832382359ac3033103ae6d14104116"
+            }
+          ],
+          "scope": "read-only in-memory preflight, not staged/installed"
+        },
+        "tests": {
+          "reconciliation": 8,
+          "ordinary_validation_fixtures": 4,
+          "rollback_fixture": "forward, exact rollback, forward conflict, rollback conflict passed",
+          "composer_audit": "candidate no advisories",
+          "php_lint": "two computed live map candidates passed; no database used",
+          "codex_automated_review": "completed_without_findings"
+        },
+        "git": "merged",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "blockers": [
+          "vendor-specific exact reviewed installed profile absent",
+          "private staging and locked preimage/backup of reconciled full payload not completed",
+          "coordinated FPM/worker activation and HTTP acceptance not performed"
+        ],
+        "report": "docs/project/SEO-FRAMEWORK-SECURITY-DELTA-2026-12-04.md"
       }
     ]
   }
