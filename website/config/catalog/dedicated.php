@@ -7,9 +7,12 @@
 | pid ها placeholder هستند. پلن‌های 'contact' قیمت ندارند و به فروش وصل می‌شوند.
 */
 
-$traffic = ['fa' => 'ترافیک نامحدود', 'en' => 'Unlimited traffic', 'tr' => 'Sınırsız trafik'];
-$ipmi = ['fa' => 'کنسول IPMI / KVM', 'en' => 'IPMI / KVM console', 'tr' => 'IPMI / KVM konsolu'];
-$setup = ['fa' => 'راه‌اندازی رایگان', 'en' => 'Free setup', 'tr' => 'Ücretsiz kurulum'];
+$traffic = ['fa' => 'ترافیک نامحدود', 'en' => 'Unlimited traffic', 'tr' => 'Sınırsız trafik',
+    'ru' => 'Неограниченный трафик', 'az' => 'Limitsiz trafik', 'fr' => 'Trafic illimité', 'ar' => 'نقل بيانات غير محدود'];
+$ipmi = ['fa' => 'کنسول IPMI / KVM', 'en' => 'IPMI / KVM console', 'tr' => 'IPMI / KVM konsolu',
+    'ru' => 'Консоль IPMI / KVM', 'az' => 'IPMI / KVM konsolu', 'fr' => 'Console IPMI / KVM', 'ar' => 'وحدة تحكم IPMI / KVM'];
+$setup = ['fa' => 'راه‌اندازی رایگان', 'en' => 'Free setup', 'tr' => 'Ücretsiz kurulum',
+    'ru' => 'Бесплатная установка', 'az' => 'Pulsuz quraşdırma', 'fr' => 'Installation gratuite', 'ar' => 'إعداد مجاني'];
 
 $mk = fn (string $name, int $pid, int $irt, float $eur, array $specs, bool $pop = false) =>
     array_filter(['name' => $name, 'pid' => $pid, 'irt' => $irt, 'eur' => $eur, 'specs' => $specs, 'popular' => $pop]);
@@ -18,12 +21,20 @@ $hwFaq = [
     'fa' => ['q' => 'سخت‌افزار دقیقاً اختصاصی خودم است؟', 'a' => 'بله — سرور اختصاصی یعنی کل سخت‌افزار فیزیکی (CPU، رم، دیسک و پورت شبکه) فقط در اختیار شماست؛ هیچ همسایه‌ای وجود ندارد و عملکرد همیشه قابل پیش‌بینی است.'],
     'en' => ['q' => 'Is the hardware truly dedicated to me?', 'a' => 'Yes — dedicated means the entire physical machine (CPU, RAM, disks and network port) is yours alone; no neighbors, always predictable performance.'],
     'tr' => ['q' => 'Donanım gerçekten bana mı özel?', 'a' => 'Evet — dedicated, tüm fiziksel makinenin (CPU, RAM, disk, ağ portu) yalnızca size ait olması demektir; komşu yok, performans daima öngörülebilir.'],
+    'ru' => ['q' => 'Аппаратные ресурсы действительно выделены только мне?', 'a' => 'Да — выделенный сервер означает, что вся физическая машина (CPU, RAM, диски и сетевой порт) принадлежит только вам; соседей нет, поэтому производительность всегда предсказуема.'],
+    'az' => ['q' => 'Avadanlıq həqiqətən yalnız mənə ayrılır?', 'a' => 'Bəli — dedicated server bütün fiziki maşının (CPU, RAM, disklər və şəbəkə portu) yalnız sizə aid olması deməkdir; qonşu yoxdur və performans həmişə proqnozlaşdırılandır.'],
+    'fr' => ['q' => 'Le matériel m’est-il réellement dédié ?', 'a' => 'Oui — un serveur dédié signifie que toute la machine physique (CPU, RAM, disques et port réseau) vous est exclusivement réservée ; aucun voisin et des performances toujours prévisibles.'],
+    'ar' => ['q' => 'هل العتاد مخصص لي بالكامل؟', 'a' => 'نعم — يعني الخادم المخصص أن الجهاز الفعلي بالكامل (CPU وRAM والأقراص ومنفذ الشبكة) مخصص لك وحدك؛ بلا مستخدمين مجاورين وبأداء متوقع دائماً.'],
 ];
 
 $deliveryFaq = [
     'fa' => ['q' => 'تحویل سرور اختصاصی چقدر طول می‌کشد؟', 'a' => 'کانفیگ‌های آماده معمولاً بین ۱ تا ۲۴ ساعت تحویل می‌شوند. کانفیگ‌های سفارشی بسته به قطعات، ۲ تا ۷ روز کاری زمان می‌برند.'],
     'en' => ['q' => 'How long does delivery take?', 'a' => 'Stock configurations are usually delivered within 1–24 hours. Custom builds take 2–7 business days depending on parts.'],
     'tr' => ['q' => 'Teslimat ne kadar sürer?', 'a' => 'Hazır yapılandırmalar genellikle 1–24 saat içinde teslim edilir. Özel yapılandırmalar parçalara bağlı olarak 2–7 iş günü sürer.'],
+    'ru' => ['q' => 'Сколько времени занимает выдача выделенного сервера?', 'a' => 'Готовые конфигурации обычно выдаются в течение 1–24 часов. Индивидуальная сборка занимает 2–7 рабочих дней в зависимости от комплектующих.'],
+    'az' => ['q' => 'Dedicated serverin təhvil verilməsi nə qədər çəkir?', 'a' => 'Hazır konfiqurasiyalar adətən 1–24 saat ərzində təhvil verilir. Fərdi yığımlar hissələrdən asılı olaraq 2–7 iş günü çəkir.'],
+    'fr' => ['q' => 'Quel est le délai de livraison d’un serveur dédié ?', 'a' => 'Les configurations en stock sont généralement livrées sous 1–24 heures. Les configurations sur mesure demandent 2–7 jours ouvrés selon les composants.'],
+    'ar' => ['q' => 'كم يستغرق تسليم الخادم المخصص؟', 'a' => 'تُسلَّم الإعدادات الجاهزة عادة خلال 1–24 ساعة. أما التجميعات المخصصة فتستغرق 2–7 أيام عمل بحسب القطع.'],
 ];
 
 return [
@@ -39,6 +50,18 @@ return [
         'tr' => ['t' => 'İran Fiziksel Sunucu', 'tag' => 'Tahran DC · Tier III',
             'hero_t' => 'İran dedicated —', 'hero_g' => 'paylaşımsız saf güç.',
             'hero_d' => 'Tier III Tahran veri merkezinde tamamen özel donanım — 1 ms yerel ping, sınırsız yurt içi trafik ve tam kontrol için IPMI.'],
+        'ru' => ['t' => 'Выделенный сервер в Иране', 'tag' => 'Дата-центр в Тегеране · Tier III',
+            'hero_t' => 'Выделенные серверы в Иране —', 'hero_g' => 'мощность без посредников.',
+            'hero_d' => 'Полностью выделенное оборудование в дата-центре Tier III в Тегеране — задержка 1 ms внутри страны, безлимитный внутренний трафик и доступ IPMI для полного контроля.'],
+        'az' => ['t' => 'İran dedicated serveri', 'tag' => 'Tehran data mərkəzi · Tier III',
+            'hero_t' => 'İran dedicated serverləri —', 'hero_g' => 'vasitəçisiz güc.',
+            'hero_d' => 'Tehrandakı Tier III data mərkəzində tam ayrılmış avadanlıq — ölkədaxili 1 ms gecikmə, limitsiz daxili trafik və tam idarəetmə üçün IPMI girişi.'],
+        'fr' => ['t' => 'Serveur dédié en Iran', 'tag' => 'Datacenter de Téhéran · Tier III',
+            'hero_t' => 'Serveurs dédiés en Iran —', 'hero_g' => 'la puissance sans intermédiaire.',
+            'hero_d' => 'Matériel entièrement dédié dans un datacenter Tier III à Téhéran — latence nationale de 1 ms, trafic local illimité et accès IPMI pour un contrôle total.'],
+        'ar' => ['t' => 'خادم مخصص في إيران', 'tag' => 'مركز بيانات طهران · Tier III',
+            'hero_t' => 'خوادم مخصصة في إيران —', 'hero_g' => 'قوة مباشرة بلا وسطاء.',
+            'hero_d' => 'عتاد مخصص بالكامل في مركز بيانات Tier III في طهران — زمن استجابة محلي 1 ms، ونقل بيانات داخلي غير محدود، ووصول IPMI للتحكم الكامل.'],
         'chips' => ['Tehran Tier III', '10 Gbit Port', 'IPMI / KVM', 'RAID Hardware', '24h Delivery'],
         'plans' => [
             $mk('T-1236', 120, 4900000, 49.00, ['Xeon E-2236 · 6c/12t', '32 GB DDR4 ECC', '2 × 480 GB NVMe (RAID-1)', $traffic, $ipmi]),
@@ -49,7 +72,11 @@ return [
             ['icon' => 'factory',
                 'fa' => ['t' => 'پشتیبانی حضوری دیتاسنتر', 'd' => 'تیم فنی ما در خود دیتاسنتر تهران مستقر است — تعویض قطعه و مداخله دستی در کمترین زمان ممکن.'],
                 'en' => ['t' => 'On-Site Datacenter Support', 'd' => 'Our engineers are stationed inside the Tehran datacenter — part swaps and manual intervention in record time.'],
-                'tr' => ['t' => 'Yerinde Veri Merkezi Desteği', 'd' => 'Mühendislerimiz Tahran veri merkezinde konuşlu — parça değişimi ve manuel müdahale rekor sürede.']],
+                'tr' => ['t' => 'Yerinde Veri Merkezi Desteği', 'd' => 'Mühendislerimiz Tahran veri merkezinde konuşlu — parça değişimi ve manuel müdahale rekor sürede.'],
+                'ru' => ['t' => 'Поддержка на месте в дата-центре', 'd' => 'Наши инженеры находятся непосредственно в тегеранском дата-центре — замена комплектующих и ручное вмешательство в кратчайшие сроки.'],
+                'az' => ['t' => 'Data mərkəzində yerində dəstək', 'd' => 'Mühəndislərimiz birbaşa Tehran data mərkəzindədir — hissələrin dəyişdirilməsi və əl ilə müdaxilə ən qısa müddətdə.'],
+                'fr' => ['t' => 'Assistance sur site au datacenter', 'd' => 'Nos ingénieurs sont présents dans le datacenter de Téhéran — remplacement de pièces et intervention manuelle dans les meilleurs délais.'],
+                'ar' => ['t' => 'دعم ميداني داخل مركز البيانات', 'd' => 'مهندسونا موجودون داخل مركز بيانات طهران — لاستبدال القطع والتدخل اليدوي بأقصر وقت ممكن.']],
         ],
         'faqs' => [$hwFaq, $deliveryFaq, 'manage', 'os'],
     ],
