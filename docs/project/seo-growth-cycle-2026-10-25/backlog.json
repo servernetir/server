@@ -322,5 +322,229 @@
       "render_receipt": "docs/project/seo-search-growth-20261102/release-render.json",
       "next_action": "Observe country/GPU cohort only after Google recrawl and a full comparable window. Three localized guides and real internal links accepted at390px with IRANSans, present CTA and no horizontal overflow. Form/analytics-loader HTML parity does not establish real purchase, GA4 delivery/revenue or mobile LCP improvement."
     }
-  ]
+  ],
+  "program_20261204": {
+    "schema": 1,
+    "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+    "owner_request_date": "2026-12-04",
+    "horizon_days": 90,
+    "active_run": null,
+    "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
+    "rules": [
+      "Read fresh AGENTS and current code before changes.",
+      "One coherent tested reversible improvement per run; no purchase, outreach or financial mutation by default.",
+      "Use standing authorization only for exact reviewed installed profiles; never bypass a real gate.",
+      "Keep raw account exports, financial aggregates, customers and credentials private.",
+      "Report Git, installation, production acceptance and future outcomes separately."
+    ],
+    "items": [
+      {
+        "id": "G01",
+        "priority": "P0",
+        "title": "Accept purchase Data Layer forwarding",
+        "status": "draft_pending_google_acceptance",
+        "depends_on": [],
+        "acceptance": "Verify exactly one purchase route, parameter forwarding and actual Google receipt; preserve consent and existing tag identities."
+      },
+      {
+        "id": "G02",
+        "priority": "P0",
+        "title": "Separate wallet funding from sales",
+        "status": "production_verified",
+        "depends_on": [],
+        "acceptance": "Wallet funding has no ecommerce object; subsequent service payment remains a purchase. Production evidence is in the execution receipt."
+      },
+      {
+        "id": "G03",
+        "priority": "P0",
+        "title": "Correct analytics net value and supported currency",
+        "status": "design_required",
+        "depends_on": [
+          "G02"
+        ],
+        "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes."
+      },
+      {
+        "id": "G04",
+        "priority": "P0",
+        "title": "Measure product choices and CTA clicks",
+        "status": "draft_imported_pending_google_acceptance",
+        "depends_on": [],
+        "acceptance": "Two exact event routes and six allowlisted variables; no duplicate sender, PII or public debug fixture."
+      },
+      {
+        "id": "G05",
+        "priority": "P0",
+        "title": "Preserve attribution through console and payment returns",
+        "status": "blocked_ga4_admin_error",
+        "depends_on": [],
+        "acceptance": "Verify real site/console session continuity and exact unwanted gateway referrals. Do not blanket-exclude all referrals."
+      },
+      {
+        "id": "G06",
+        "priority": "P0",
+        "title": "Publish complete French and Arabic commercial pages",
+        "status": "translation_task_active",
+        "depends_on": [],
+        "acceptance": "Shared full GPU, hourly VPS, n8n and Python pages, translated data, real checkout handoff, mobile/desktop acceptance."
+      },
+      {
+        "id": "G07",
+        "priority": "P0",
+        "title": "Complete Russian and Azerbaijani product parity",
+        "status": "translation_task_active",
+        "depends_on": [],
+        "acceptance": "Full shared GPU experience and Python pages; preserve existing URLs and eligibility, avoid silent English fallback."
+      },
+      {
+        "id": "G08",
+        "priority": "P0",
+        "title": "Improve measured GPU mobile LCP",
+        "status": "measurement_required",
+        "depends_on": [],
+        "acceptance": "Identify actual LCP and causes; compare equivalent lab runs, preserve conversions and layout, then observe field window. PageSpeed quota currently blocks a fresh lab run."
+      },
+      {
+        "id": "G09",
+        "priority": "P0",
+        "title": "Recover hourly VPS commercial search performance",
+        "status": "query_page_triage_required",
+        "depends_on": [],
+        "acceptance": "Diagnose query/page changes and intent before edits; retain live pricing, honest billing explanations and distinct canonical URLs."
+      },
+      {
+        "id": "G10",
+        "priority": "P1",
+        "title": "Resolve valuable canonical and indexing exceptions",
+        "status": "gsc_example_review_required",
+        "depends_on": [],
+        "acceptance": "Classify actual sample URLs by host, language, parameters and page type; do not make private or duplicate pages indexable."
+      },
+      {
+        "id": "G11",
+        "priority": "P1",
+        "title": "Resolve genuine broken URLs and server errors",
+        "status": "gsc_example_review_required",
+        "depends_on": [],
+        "acceptance": "Repair proven internal links and relevant obsolete routes; retain honest 404s, no blanket home redirects. Distinguish stale crawl errors from live failures."
+      },
+      {
+        "id": "G12",
+        "priority": "P1",
+        "title": "Synchronize product sitemap and reciprocal alternates",
+        "status": "waiting_for_publication",
+        "depends_on": [
+          "G06",
+          "G07"
+        ],
+        "acceptance": "Include only live canonical indexable equivalents; verify reciprocal hreflang, no overlap inflation or artificial lastmod."
+      },
+      {
+        "id": "G13",
+        "priority": "P1",
+        "title": "Explain low-engagement direct traffic",
+        "status": "ga4_segment_review_required",
+        "depends_on": [],
+        "acceptance": "Read hostname, landing page, country, device and time segments. Preserve raw history and avoid country-only bot blocking."
+      },
+      {
+        "id": "G14",
+        "priority": "P1",
+        "title": "Strengthen ComfyUI Jupyter and Ollama guides",
+        "status": "queued",
+        "depends_on": [],
+        "acceptance": "Verify current official versions, practical reproducible steps, checkpoints and limitations; link to the matching purchasable product."
+      },
+      {
+        "id": "G15",
+        "priority": "P1",
+        "title": "Help choose GPU by workload and VRAM",
+        "status": "queued",
+        "depends_on": [],
+        "acceptance": "Explain GPU VRAM separately from system RAM, use actual available resources and live pricing; no invented performance benchmark."
+      },
+      {
+        "id": "G16",
+        "priority": "P1",
+        "title": "Refine hourly cost and region selection",
+        "status": "queued",
+        "depends_on": [],
+        "acceptance": "Improve the existing calculator and country comparison only from observed user problems; preserve tariff and resource-reservation rules."
+      },
+      {
+        "id": "G17",
+        "priority": "P1",
+        "title": "Provide useful tested n8n workflows",
+        "status": "queued",
+        "depends_on": [],
+        "acceptance": "Versioned importable examples tested with synthetic services; explicit limits and setup instructions, relevant product links."
+      },
+      {
+        "id": "G18",
+        "priority": "P1",
+        "title": "Match Python framework guides to actual hosting",
+        "status": "queued",
+        "depends_on": [],
+        "acceptance": "Verify WSGI/ASGI and worker compatibility; route Django Flask and FastAPI to actually supported hosting or VPS."
+      },
+      {
+        "id": "G19",
+        "priority": "P1",
+        "title": "Publish citable product evidence for AI discovery",
+        "status": "queued",
+        "depends_on": [],
+        "acceptance": "Clear answers, decision tables, real author/review dates and sources. Structured data must match visible claims; no AI-only ranking guarantees."
+      },
+      {
+        "id": "G20",
+        "priority": "P1",
+        "title": "Connect product margin and successful delivery to growth",
+        "status": "design_required",
+        "depends_on": [
+          "G02",
+          "G03"
+        ],
+        "acceptance": "Reuse BusinessLedger and ServiceProfitability; distinguish funding, consumption, sale, renewal, refund, tax, supplier cost and delivery; no raw customer data in public reports."
+      },
+      {
+        "id": "G21",
+        "priority": "P2",
+        "title": "Develop real case studies and technical partnerships",
+        "status": "draft_only_until_outreach_authorized",
+        "depends_on": [],
+        "acceptance": "Use genuine public evidence or owner-approved anonymization; prepare reviewable outreach but do not send without explicit recipient/purpose authorization."
+      },
+      {
+        "id": "G22",
+        "priority": "P2",
+        "title": "Run a profitable acquisition experiment",
+        "status": "blocked_budget_and_attribution",
+        "depends_on": [
+          "G01",
+          "G03",
+          "G04",
+          "G20"
+        ],
+        "acceptance": "Prepare concrete experiment and stop rule; paid spend requires a specified budget, destination and accepted measurement."
+      },
+      {
+        "id": "G23",
+        "priority": "P2",
+        "title": "Improve activation retention and renewal",
+        "status": "queued",
+        "depends_on": [
+          "G20"
+        ],
+        "acceptance": "Measure time to successful use, renewal and cohort churn; preserve lifecycle and financial guards, no unapproved customer messaging."
+      },
+      {
+        "id": "G24",
+        "priority": "P1",
+        "title": "Review growth and data quality regularly",
+        "status": "weekly_schedule_active",
+        "depends_on": [],
+        "acceptance": "Use equal complete windows, fresh receipts, three evidence-based priorities and explicit unknowns. Scheduled execution is not proof of a successful future run."
+      }
+    ]
+  }
 }
