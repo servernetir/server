@@ -5,11 +5,15 @@ on:
     paths:
       - '.github/workflows/framework-security-delta.yml'
       - 'scripts/framework-security-delta/build.py'
+      - 'scripts/framework-security-delta/reconcile_autoload.py'
+      - 'scripts/framework-security-delta/test_reconcile_autoload.py'
   pull_request:
     branches: [develop]
     paths:
       - '.github/workflows/framework-security-delta.yml'
       - 'scripts/framework-security-delta/build.py'
+      - 'scripts/framework-security-delta/reconcile_autoload.py'
+      - 'scripts/framework-security-delta/test_reconcile_autoload.py'
 permissions:
   contents: read
 jobs:
@@ -69,6 +73,8 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/framework-build/after"
           php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::getPrettyVersion("laravel/framework")!=="v13.44.1") exit(1); $factory=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); foreach(["0","20","200"] as $amount){if(!$factory->make(["tax"=>$amount,"source"=>"200"],["tax"=>["numeric","lte:source","multiple_of:2"],"source"=>["numeric"]])->passes()) exit(2);} if(!$factory->make(["tax"=>"202","source"=>"200"],["tax"=>["numeric","lte:source"],"source"=>["numeric"]])->fails()) exit(3); echo "Candidate framework version and four ordinary validation fixtures passed\n";'
+      - name: Rehearse exact two-map reconciliation without dropping application mappings
+        run: python3 scripts/framework-security-delta/test_reconcile_autoload.py --candidate "$RUNNER_TEMP/framework-build/after/vendor/composer" --baseline "$RUNNER_TEMP/framework-build/before/vendor/composer"
       - name: Verify delta and package only changed files
         shell: bash
         run: |
