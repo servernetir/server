@@ -603,14 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261204-1946-inventory-order",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "7f30879267abe012da76b0ca4ec8cd2642000673",
-      "started_at_utc": "2026-12-04T19:46:00Z",
-      "lease_expires_at_utc": "2026-12-04T20:01:00Z",
-      "phase": "addressing_review"
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -853,59 +846,31 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "exact_payload_rebuild_verified_review_pending",
+      "status": "inventory_order_corrected_final_review_pending",
       "latest_receipt": {
-        "run_id": "growth-20261204-1935-framework-preflight",
+        "run_id": "growth-20261204-1946-inventory-order",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "dc38ebbf2ac84b54c99bca8fd2bc2ee4a80c266f",
-        "completed_at_utc": "2026-12-04T19:45:51Z",
-        "outcome": "exact_payload_rebuild_verified_review_pending",
+        "base_sha": "7f30879267abe012da76b0ca4ec8cd2642000673",
+        "completed_at_utc": "2026-12-04T19:48:00Z",
+        "outcome": "inventory_order_corrected_final_review_pending",
         "pull_request": 822,
-        "tested_head_sha": "0e5dac8c568463270e9a3c90061ec89447e272da",
-        "ci_runs": [
-          47411295431,
-          47411306900
-        ],
-        "initial_archive_ci_runs": [
-          47410407444,
-          47410454917
-        ],
-        "tests": {
-          "local_focused": 12,
-          "local_failed": 0,
-          "final_ci_focused_passed": 10,
-          "final_ci_original_zip_tests_skipped": 2,
-          "ci_reconcile": 8,
-          "ordinary_validation_fixtures": 4,
-          "composer_audit": "no advisories",
-          "rebuild_payload_equivalent": true,
-          "pins_sha256": "38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5",
-          "final_codex_review": "pending"
+        "tested_head_sha": "26e7d7c9e62d2fa752ef57eaf108be1d12b235e6",
+        "local_tests": 13,
+        "local_failures": 0,
+        "ci": {
+          "push": 47411977938,
+          "push_status": "success",
+          "pr": 47411988835,
+          "pr_status": "in_progress"
         },
-        "live": {
-          "php": "8.4.28",
-          "framework": "13.43.0",
-          "package_count": 90,
-          "framework_files": 1953,
-          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
-          "metadata_hashes_match": 6,
-          "nonregular_framework_entries": 0,
-          "installed_operator_max_transaction_paths": 32,
-          "required_delta_paths": 50
-        },
+        "review": "requested_on_exact_head_pending",
         "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
         "private_brain": "written",
-        "blockers": [
-          "final independent review pending",
-          "installed operator has no vendor profile and transaction limit 32 vs 50 required paths",
-          "private reconciled stage and scoped backup not verified",
-          "coherent FPM and worker transition and live acceptance not performed"
-        ],
         "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md"
       },
-      "next_action": "Continue PR822 final review, do not repeat fixed artifact build unless necessary. Build and independently test a dedicated exact vendor transaction/profile with 50 pinned paths and coherent FPM/worker transition, keeping ordinary 32-path cap and all existing guards unchanged. Preserve exact preimages, private backup, conflict-guarded rollback and verify full tree, reconciled maps, activation and public HTTP. Original archive SHA is distinct from rebuild equivalence; any new release artifact requires independent authorization and exact hashes. No dependent production releases before acceptance."
+      "next_action": "Reconcile final CI and Codex review for PR822 at 26e7d7c9e62d2fa752ef57eaf108be1d12b235e6. Then prepare dedicated exact 50-path vendor transaction/profile with shared lock, private backup, conflict-guarded rollback and coherent FPM/worker transition. Preserve ordinary 32-path cap. No dependent production release before acceptance."
     },
     "run_receipts": [
       {
@@ -1023,6 +988,29 @@
           "private reconciled stage and scoped backup not verified",
           "coherent FPM and worker transition and live acceptance not performed"
         ],
+        "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md"
+      },
+      {
+        "run_id": "growth-20261204-1946-inventory-order",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "7f30879267abe012da76b0ca4ec8cd2642000673",
+        "completed_at_utc": "2026-12-04T19:48:00Z",
+        "outcome": "inventory_order_corrected_final_review_pending",
+        "pull_request": 822,
+        "tested_head_sha": "26e7d7c9e62d2fa752ef57eaf108be1d12b235e6",
+        "local_tests": 13,
+        "local_failures": 0,
+        "ci": {
+          "push": 47411977938,
+          "push_status": "success",
+          "pr": 47411988835,
+          "pr_status": "in_progress"
+        },
+        "review": "requested_on_exact_head_pending",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
         "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md"
       }
     ]
