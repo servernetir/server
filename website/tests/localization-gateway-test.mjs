@@ -179,7 +179,10 @@ function runTool(slug, locale, elements, now) {
         }
     }
     const DateStub = class extends Date { static now() { return now; } };
-    runInNewContext(script, { document: { getElementById: id => elements[id] }, Date: DateStub }, { timeout: 500 });
+    // GitHub's shared runners can spend more than 500 ms compiling the real
+    // browser bundle under Node 22. Keep a finite guard, but leave enough room
+    // for the offline fixture to execute deterministically on a cold runner.
+    runInNewContext(script, { document: { getElementById: id => elements[id] }, Date: DateStub }, { timeout: 2000 });
 }
 const byteInput = {
     'y-in': { value: '1' },
