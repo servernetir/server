@@ -63,17 +63,17 @@ return [
         'monthly' => [
             'months' => 1,
             'discount_pct' => 0,
-            'label' => ['fa' => 'ماهانه', 'en' => 'Monthly', 'tr' => 'Aylık'],
+            'label' => ['fa' => 'ماهانه', 'en' => 'Monthly', 'tr' => 'Aylık', 'ru' => 'Ежемесячно', 'az' => 'Aylıq', 'fr' => 'Mensuel', 'ar' => 'شهري'],
         ],
         'quarterly' => [
             'months' => 3,
             'discount_pct' => 5,
-            'label' => ['fa' => 'سه‌ماهه', 'en' => 'Quarterly', 'tr' => 'Üç aylık'],
+            'label' => ['fa' => 'سه‌ماهه', 'en' => 'Quarterly', 'tr' => 'Üç aylık', 'ru' => 'Ежеквартально', 'az' => 'Rüblük', 'fr' => 'Trimestriel', 'ar' => 'ربع سنوي'],
         ],
         'semiannual' => [
             'months' => 6,
             'discount_pct' => 10,
-            'label' => ['fa' => 'شش‌ماهه', 'en' => 'Semi-annual', 'tr' => 'Altı aylık'],
+            'label' => ['fa' => 'شش‌ماهه', 'en' => 'Semi-annual', 'tr' => 'Altı aylık', 'ru' => 'Раз в полгода', 'az' => 'Yarımillik', 'fr' => 'Semestriel', 'ar' => 'نصف سنوي'],
         ],
         // ⚠️ صفحات بازاریابیِ سایت (home/hosting) همین درصد را به‌عنوان «تخفیفِ
         // سالانه» تبلیغ می‌کنند و از همین کلید می‌خوانند. اگر این‌جا عوض شود،
@@ -81,7 +81,7 @@ return [
         'yearly' => [
             'months' => 12,
             'discount_pct' => 20,
-            'label' => ['fa' => 'سالانه', 'en' => 'Yearly', 'tr' => 'Yıllık'],
+            'label' => ['fa' => 'سالانه', 'en' => 'Yearly', 'tr' => 'Yıllık', 'ru' => 'Ежегодно', 'az' => 'İllik', 'fr' => 'Annuel', 'ar' => 'سنوي'],
         ],
     ],
 
@@ -116,26 +116,30 @@ return [
     'locations' => [
         'FI' => [
             'multiplier' => 1.0,
-            'label' => ['fa' => 'فنلاند', 'en' => 'Finland', 'tr' => 'Finlandiya'],
-            'city' => ['fa' => 'هلسینکی', 'en' => 'Helsinki', 'tr' => 'Helsinki'],
+            'label' => ['fa' => 'فنلاند', 'en' => 'Finland', 'tr' => 'Finlandiya', 'ru' => 'Финляндия', 'az' => 'Finlandiya', 'fr' => 'Finlande', 'ar' => 'فنلندا'],
+            'city' => ['fa' => 'هلسینکی', 'en' => 'Helsinki', 'tr' => 'Helsinki', 'ru' => 'Хельсинки', 'az' => 'Helsinki', 'fr' => 'Helsinki', 'ar' => 'هلسنكي'],
             'flag' => '🇫🇮',
-            'note' => ['fa' => 'فضای ذخیره‌سازی در هلسینکی.', 'en' => 'Storage in Helsinki.', 'tr' => 'Helsinki depolama.'],
+            'note' => ['fa' => 'فضای ذخیره‌سازی در هلسینکی.', 'en' => 'Storage in Helsinki.', 'tr' => 'Helsinki depolama.', 'ru' => 'Хранилище в Хельсинки.', 'az' => 'Helsinkidə saxlama.', 'fr' => 'Stockage à Helsinki.', 'ar' => 'تخزين في هلسنكي.'],
         ],
         'IR' => [
             'multiplier' => 1.0,
-            'label' => ['fa' => 'ایران', 'en' => 'Iran', 'tr' => 'İran'],
-            'city' => ['fa' => 'تهران', 'en' => 'Tehran', 'tr' => 'Tahran'],
+            'label' => ['fa' => 'ایران', 'en' => 'Iran', 'tr' => 'İran', 'ru' => 'Иран', 'az' => 'İran', 'fr' => 'Iran', 'ar' => 'إيران'],
+            'city' => ['fa' => 'تهران', 'en' => 'Tehran', 'tr' => 'Tahran', 'ru' => 'Тегеран', 'az' => 'Tehran', 'fr' => 'Téhéran', 'ar' => 'طهران'],
             'flag' => '🇮🇷',
             'note' => [
                 'fa' => 'کم‌ترین پینگ برای کاربرانِ داخل ایران و پرداختِ ریالی.',
                 'en' => 'Lowest latency for visitors inside Iran.',
                 'tr' => 'İran içindeki ziyaretçiler için en düşük gecikme.',
+                'ru' => 'Минимальная задержка для посетителей из Ирана.',
+                'az' => 'İrandakı ziyarətçilər üçün ən aşağı gecikmə.',
+                'fr' => 'Latence minimale pour les visiteurs en Iran.',
+                'ar' => 'أقل زمن استجابة للزوار داخل إيران.',
             ],
         ],
         'DE' => [
             'multiplier' => 1.0,
-            'label' => ['fa' => 'آلمان', 'en' => 'Germany', 'tr' => 'Almanya'],
-            'city' => ['fa' => 'فرانکفورت', 'en' => 'Frankfurt', 'tr' => 'Frankfurt'],
+            'label' => ['fa' => 'آلمان', 'en' => 'Germany', 'tr' => 'Almanya', 'ru' => 'Германия', 'az' => 'Almaniya', 'fr' => 'Allemagne', 'ar' => 'ألمانيا'],
+            'city' => ['fa' => 'فرانکفورت', 'en' => 'Frankfurt', 'tr' => 'Frankfurt', 'ru' => 'Франкфурт', 'az' => 'Frankfurt', 'fr' => 'Francfort', 'ar' => 'فرانكفورت'],
             'flag' => '🇩🇪',
             'note' => [
                 // ممیزی ۷ (خطِ قرمزِ مارکتینگ): انگیزهٔ مجاز فقط فنی/تجاری است —
@@ -144,6 +148,10 @@ return [
                 'fa' => 'مناسبِ مخاطبِ بین‌المللی و اتصال به سرویس‌های خارجی‌ای که روی IP ایران در دسترس نیستند.',
                 'en' => 'Best for international audiences and global services.',
                 'tr' => 'Uluslararası kitleler için en iyisi.',
+                'ru' => 'Оптимально для международной аудитории и глобальных сервисов.',
+                'az' => 'Beynəlxalq auditoriya və qlobal xidmətlər üçün ən yaxşı seçimdir.',
+                'fr' => 'Idéal pour les publics internationaux et les services mondiaux.',
+                'ar' => 'الأفضل للجمهور الدولي والخدمات العالمية.',
             ],
         ],
     ],
