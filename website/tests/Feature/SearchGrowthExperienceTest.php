@@ -22,6 +22,47 @@ class SearchGrowthExperienceTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_not_found_actions_only_use_published_local_homes_or_explicit_english_handoffs(): void
+    {
+        config([
+            'international-market.enabled_locales' => 'ru,az',
+            'international-market.home_only_locales' => [],
+            'international-market.shared_home_locales' => [],
+        ]);
+        $market = \App\Support\InternationalMarket::class;
+        $handoffs = ['ru' => 'англоязычная версия', 'az' => 'ingiliscə versiya', 'fr' => 'version anglaise', 'ar' => 'النسخة الإنجليزية'];
+        $original = app()->getLocale();
+
+        try {
+            foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+                app()->setLocale($locale);
+                $html = view('errors.404')->render();
+                $this->assertMatchesRegularExpression('/<html lang="'.$locale.'" dir="'.(in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr').'"/', $html);
+                $this->assertMatchesRegularExpression('~<meta name="robots" content="[^"]*noindex~', $html);
+                $this->assertSame(1, preg_match('~<section[^>]+class="[^"]*err-page[^"]*"[^>]*>.*?</section>~s', $html, $error));
+                $section = $error[0];
+                $prefix = \App\Providers\AppServiceProvider::LOCALES[$locale] ?? 'en.';
+                $home = in_array($locale, ['ru', 'az'], true) ? $market::url($locale, 'home') : route($prefix.'home');
+                $this->assertStringContainsString('class="btn btn-primary" href="'.e($home).'"', $section);
+                $this->assertStringContainsString('class="btn btn-glass" href="'.e(route($prefix.'contact')).'"', $section);
+                $expected = match ($locale) {
+                    'ru', 'az' => 1,
+                    'fr', 'ar' => 2,
+                    default => 0,
+                };
+                $this->assertSame($expected, substr_count($section, 'data-handoff-lang="en"'), $locale);
+                if ($expected > 0) {
+                    $this->assertSame($expected, substr_count($section, '('.$handoffs[$locale].')'), $locale);
+                }
+            }
+        } finally {
+            app()->setLocale($original);
+        }
+
+        $this->get('/fr/gpu')->assertNotFound();
+        $this->get('/ar/vps/hourly')->assertNotFound();
+    }
+
     public function test_public_guidance_and_current_styles_render_in_all_languages_without_side_effects(): void
     {
         foreach (['comfyui-hourly-gpu-guide', 'jupyter-hourly-gpu-guide', 'n8n-backup-migration-guide', 'python-hosting-django-flask-deployment'] as $slug) {
