@@ -2,6 +2,7 @@
 
 namespace App\Services\Cloud;
 
+use App\Models\CloudInstance;
 use App\Models\CloudPlan;
 use App\Models\Setting;
 use App\Services\ExchangeRate;
@@ -887,9 +888,16 @@ SH;
     }
 
     /** Exact group identity and an empty, valid instance list; no power/delete call. */
-    public function closedBillingState(string $ref): array
+    public function closedBillingState(string $ref, ?CloudInstance $instance = null): array
     {
-        $group = $this->req('GET', $this->proj('/'.rawurlencode($ref)));
+        $collection = $this->proj();
+        $group = $this->req('GET', $collection.'/'.rawurlencode($ref));
+        if ($group['status'] === 404 && $instance !== null
+            && $instance->provider === $this->slug() && $instance->provider_ref === $ref
+            && $ref === 'sn-svc-'.$instance->service_id && $instance->created_at !== null
+            && $this->closedGroupMissingFromOriginalProject($instance, $collection)) {
+            return ['ok' => true, 'outcome' => 'deleted'];
+        }
         if (! $group['ok'] || (string) data_get($group['body'], 'name', '') !== $ref) {
             return ['ok' => false, 'outcome' => 'unknown'];
         }
@@ -906,6 +914,48 @@ SH;
         }
         return ['ok' => true, 'outcome' => $state === 'stopped' && $instances === [] && $countsValid
             ? 'stopped_empty' : 'present', 'state' => $state, 'instance_count' => count($instances)];
+    }
+
+    /** Corroborate an exact group 404 against the full, unpaginated project inventory. */
+    private function closedGroupMissingFromOriginalProject(CloudInstance $instance, string $collection): bool
+    {
+        $response = $this->req('GET', $collection);
+        $body = $response['body'];
+        if ($response['status'] !== 200 || !is_array($body) || array_keys($body) !== ['items']
+            || !is_array($body['items']) || !array_is_list($body['items']) || $body['items'] === []) {
+            return false;
+        }
+
+        // Legacy rows store the group name but not its project. Require both durable scope
+        // settings to predate the instance. Read them uncached after the supplier reads.
+        $scope = Setting::query()->whereIn('key', ['salad_org', 'salad_project'])
+            ->where('created_at', '<', $instance->created_at)->where('updated_at', '<', $instance->created_at)
+            ->pluck('value', 'key');
+        if (!$scope->has(['salad_org', 'salad_project'])) {
+            return false;
+        }
+        $org = trim((string) $scope['salad_org']);
+        $project = trim((string) $scope['salad_project']);
+        $project = $project === '' ? 'default' : $project;
+        if ($org === '' || $collection !== '/organizations/'.rawurlencode($org).'/projects/'.rawurlencode($project).'/containers') {
+            return false;
+        }
+
+        $names = [];
+        $ids = [];
+        foreach ($body['items'] as $row) {
+            $name = $row['name'] ?? null;
+            $id = $row['id'] ?? null;
+            if (($row['organization_name'] ?? null) !== $org || ($row['project_name'] ?? null) !== $project
+                || !is_string($name) || trim($name) === '' || $name === $instance->provider_ref
+                || !is_string($id) || !\Illuminate\Support\Str::isUuid($id)
+                || isset($names[$name]) || isset($ids[strtolower($id)])) {
+                return false;
+            }
+            $names[$name] = true;
+            $ids[strtolower($id)] = true;
+        }
+        return true;
     }
 
     /** Retention release/retry may touch only the exact, unchanged stopped run. */
