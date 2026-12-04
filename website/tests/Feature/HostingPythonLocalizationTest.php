@@ -37,7 +37,7 @@ class HostingPythonLocalizationTest extends TestCase
         $maps = [];
         $this->collectLocaleMaps(config('hosting.products.python'), 'python', $maps);
 
-        $this->assertCount(18, $maps, 'Keep every locale map in the Python-hosting product inside this audit.');
+        $this->assertCount(21, $maps, 'Keep every locale map in the Python-hosting product inside this audit.');
         foreach ($maps as $path => $map) {
             foreach (self::ALL_LOCALES as $locale) {
                 $this->assertArrayHasKey($locale, $map, $path.'/'.$locale.' must not use lc() fallback.');
@@ -170,6 +170,42 @@ class HostingPythonLocalizationTest extends TestCase
             preg_match('~<section[^>]+id="python-fit"[^>]*>.*?</section>~s', $html, $match);
             $this->assertNotEmpty($match);
             $this->assertStringNotContainsString('data-handoff-lang="en"', $match[0]);
+        }
+    }
+
+    public function test_python_terminal_translates_comments_but_keeps_literal_commands(): void
+    {
+        $lines = config('hosting.products.python.signature.lines');
+        $this->assertSame(['c', 'p', 'c', 'w', 'c'], array_column($lines, 0));
+        $this->assertSame('$ ssh user@ssh.example.com', $lines[1][1]);
+        $this->assertSame('(venv) $ pip install -r requirements.txt', $lines[3][1]);
+
+        foreach (self::ALL_LOCALES as $locale) {
+            $path = match ($locale) {
+                'fa' => '/hosting/python',
+                'en', 'tr' => '/'.$locale.'/hosting/python',
+                default => '/__test/hosting-python/'.$locale,
+            };
+            $html = $this->get($path)->assertOk()->assertViewIs('pages.hosting')->getContent();
+            preg_match('~<div class="terminal" aria-hidden="true">.*?</div>\s*</div>\s*</div>~s', $html, $match);
+            $this->assertNotEmpty($match, $locale.' lost the shared terminal');
+            $terminal = $match[0];
+            foreach ([0 => ['SSH', 'Python'], 2 => ['Python'], 4 => ['WSGI']] as $index => $terms) {
+                $copy = $lines[$index][1];
+                $this->assertSame(self::ALL_LOCALES, array_keys($copy));
+                $this->assertStringStartsWith('# ', $copy[$locale]);
+                $this->assertStringContainsString(e($copy[$locale]), $terminal);
+                foreach ($terms as $term) {
+                    $this->assertStringContainsString($term, $copy[$locale]);
+                }
+                if ($locale !== 'en') {
+                    $this->assertStringNotContainsString(e($copy['en']), $terminal);
+                }
+            }
+            foreach ([1, 3] as $index) {
+                $this->assertStringContainsString(e($lines[$index][1]), $terminal);
+            }
+            $this->assertSame(3, substr_count($terminal, 'dir="auto"'));
         }
     }
 

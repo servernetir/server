@@ -9,7 +9,7 @@
     <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>servernet ~ </span></div>
     <div class="body">
       @foreach($sig['lines'] as [$cls, $text])
-      <div class="ln {{ $cls }}">{{ $text }}</div>
+      <div class="ln {{ $cls }}" @if(is_array($text)) dir="auto" @endif>{{ is_array($text) ? lc($text) : $text }}</div>
       @endforeach
     </div>
   </div>

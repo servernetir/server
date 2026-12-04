@@ -498,11 +498,35 @@ return [
                 'fr' => ['t' => 'Schéma de déploiement Django', 'd' => 'Exemple de configuration des dépendances. Utilisez l’accès SSH et l’environnement Python attribués à votre service ; la configuration finale dépend de votre application.'],
                 'ar' => ['t' => 'مخطط نشر Django', 'd' => 'إعداد توضيحي للاعتماديات. استخدم وصول SSH وبيئة Python المخصصين لخدمتك؛ يعتمد الإعداد النهائي على تطبيقك.'],
                 'lines' => [
-                    ['c', '# Example only: use your actual SSH user, host and Python environment'],
+                    ['c', [
+                        'fa' => '# فقط نمونه است: از نام کاربری، میزبان و محیط Python واقعی اتصال SSH خود استفاده کنید',
+                        'en' => '# Example only: use your actual SSH user, host and Python environment',
+                        'tr' => '# Yalnızca örnek: gerçek SSH kullanıcınızı, sunucunuzu ve Python ortamınızı kullanın',
+                        'ru' => '# Это пример: укажите свои имя пользователя SSH, хост и окружение Python',
+                        'az' => '# Yalnız nümunədir: öz SSH istifadəçi adınızı, hostunuzu və Python mühitinizi göstərin',
+                        'fr' => '# Exemple uniquement : utilisez votre identifiant SSH, votre hôte et votre environnement Python',
+                        'ar' => '# هذا مثال فقط: استخدم اسم مستخدم SSH والمضيف وبيئة Python الخاصة بك',
+                    ]],
                     ['p', '$ ssh user@ssh.example.com'],
-                    ['c', '# Activate the Python environment assigned in your control panel'],
+                    ['c', [
+                        'fa' => '# محیط Python تخصیص‌یافته در پنل کنترل را فعال کنید',
+                        'en' => '# Activate the Python environment assigned in your control panel',
+                        'tr' => '# Kontrol panelinizde size atanan Python ortamını etkinleştirin',
+                        'ru' => '# Активируйте окружение Python, назначенное в панели управления',
+                        'az' => '# İdarəetmə panelində təyin edilmiş Python mühitini aktivləşdirin',
+                        'fr' => '# Activez l’environnement Python attribué dans votre panneau de contrôle',
+                        'ar' => '# فعّل بيئة Python المخصّصة لك في لوحة التحكم',
+                    ]],
                     ['w', '(venv) $ pip install -r requirements.txt'],
-                    ['c', '# Configure the WSGI entry point and restart the app from the panel'],
+                    ['c', [
+                        'fa' => '# نقطهٔ ورود WSGI را تنظیم کنید و برنامه را از پنل دوباره راه‌اندازی کنید',
+                        'en' => '# Configure the WSGI entry point and restart the app from the panel',
+                        'tr' => '# WSGI giriş noktasını yapılandırın ve uygulamayı panelden yeniden başlatın',
+                        'ru' => '# Настройте точку входа WSGI и перезапустите приложение через панель',
+                        'az' => '# WSGI giriş nöqtəsini konfiqurasiya edin və tətbiqi paneldən yenidən başladın',
+                        'fr' => '# Configurez le point d’entrée WSGI et redémarrez l’application depuis le panneau',
+                        'ar' => '# اضبط نقطة دخول WSGI وأعد تشغيل التطبيق من اللوحة',
+                    ]],
                 ]],
             'plans' => [
                 ['name' => 'PY-5', 'pid' => 29, 'irt' => 490000, 'eur' => 4.90, 'specs' => [
