@@ -102,6 +102,28 @@ class RebuildTests(unittest.TestCase):
         self.assertEqual(v.digest(pins), v.PINS_SHA)
         self.assertEqual(len(pins), 50)
 
+    def test_rebuild_inventory_order_is_incidental_but_duplicates_and_drift_fail(self):
+        root = Path(os.environ['FRAMEWORK_REBUILD']).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            copy = Path(work).resolve() / 'delta'
+            shutil.copytree(root, copy)
+            for name in v.INVENTORY_SHA:
+                file = copy / name
+                original = file.read_bytes()
+                parsed = json.loads(original)
+                file.write_text(json.dumps(dict(reversed(list(parsed.items())))))
+                self.assertNotEqual(v.sha(file.read_bytes()), v.INVENTORY_SHA[name])
+                self.assertEqual(v.digest(v.verify_rebuild(copy)), v.PINS_SHA)
+                key = next(iter(parsed))
+                file.write_text('{' + json.dumps(key) + ':' + json.dumps(parsed[key]) + ',' + file.read_text()[1:])
+                with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+                    v.verify_rebuild(copy)
+                parsed[key] = v.sha(b'changed')
+                file.write_text(json.dumps(parsed))
+                with self.assertRaisesRegex(ValueError, 'canonical inventory hash mismatch'):
+                    v.verify_rebuild(copy)
+                file.write_bytes(original)
+
     def test_rebuild_rejects_manifest_or_payload_change(self):
         root = Path(os.environ['FRAMEWORK_REBUILD']).resolve()
         with tempfile.TemporaryDirectory() as work:

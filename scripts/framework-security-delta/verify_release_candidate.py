@@ -22,6 +22,8 @@ MAPS = {
 }
 INVENTORY_SHA = {'before-inventory.json': 'c622d3d34d697943e93c22de92d4cca012912ee7c14e6c4482324dae95855617',
                  'after-inventory.json': '79acb3b072efa0ee421065eab27dd21958890cc252ebb1ebaa98131e1cfdfb83'}
+INVENTORY_CANONICAL_SHA = {'before-inventory.json': '68dcc03dd4c8044693bd20ac37db72425a876bb694dc05cea25c1f183ffb4226',
+                           'after-inventory.json': '059cb64da11cb3d4ebd428365d2e8e397fae0853d2106c9525cf283982c10d12'}
 DELTA_SHA = 'd41658495c64248f49b2fe8e38eeeb750bea7bf4a7d94e378a5feafcea304c32'
 PINS_SHA = '38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5'
 METADATA = {'composer.lock', 'vendor/composer/installed.json', 'vendor/composer/installed.php', *MAPS}
@@ -40,6 +42,14 @@ def sha(data):
 
 def digest(mapping):
     return sha(json.dumps(mapping, sort_keys=True, separators=(',', ':')).encode())
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'duplicate JSON key')
+        result[key] = value
+    return result
 
 
 def canonical(name):
@@ -109,9 +119,13 @@ def verify_rebuild(root):
 def verify_files(files, *, original):
     files = dict(files)
     names = ('delta.json', 'before-inventory.json', 'after-inventory.json')
-    for name, expected in INVENTORY_SHA.items():
-        require(sha(files[name]) == expected, 'inventory hash mismatch: ' + name)
-    d, before, after = [json.loads(files.pop(n)) for n in names]
+    if original:
+        for name, expected in INVENTORY_SHA.items():
+            require(sha(files[name]) == expected, 'original inventory byte hash mismatch: ' + name)
+    for name, expected in INVENTORY_CANONICAL_SHA.items():
+        require(digest(json.loads(files[name], object_pairs_hook=unique_object)) == expected,
+                'canonical inventory hash mismatch: ' + name)
+    d, before, after = [json.loads(files.pop(n), object_pairs_hook=unique_object) for n in names]
     run = d.pop('run_id')
     require(isinstance(run, str) and run.isascii() and run.isdigit(), 'invalid CI run ID')
     require(not original or run == '47377058744', 'wrong original artifact run')
