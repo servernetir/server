@@ -15,6 +15,19 @@ An independently enrolled bounded operator profile, isolated contract checks, ba
 shared locks, scoped activation and production verification remain required.
 This document is not a production acceptance receipt.
 
+PR790 merged as `cacca912dcfffa2be07cabb3f2f5ad53cbaa54bc` after all 12
+applicable workflows passed at `8643c99844ceb2e041d0084b7716515a0f5a747d`.
+That commit also upgrades only the Laravel package in the development lockfile
+to v13.44.1, resolving the mandatory audit prerequisite without an exception.
+Local PHP 8.4.27 passed 15 analytics/framework tests and 99 assertions;
+the initial analytics tests also passed independently on SQLite and MariaDB.
+This does not assert installation of the upgraded production vendor.
+
+The next exact operator enrollment adds only analytics-wallet-separation-20261204.
+All existing profiles, standing authorization and four shared locks are preserved.
+Its FPM activation invalidates only the analytics PHP source and verifies unsaved,
+synthetic wallet/service payloads without payment callbacks, session flashes or Google hits.
+
 ## Google workspace
 
 The authorized GTM workspace now contains exactly 10 additions (two event tags,
@@ -33,3 +46,14 @@ No live container publication or Google receipt is asserted here. Account export
 - Field Core Web Vitals require a later observation window; a lab change cannot
   immediately prove 28-day field improvement.
 - Paid advertising, purchases and external outreach have not been performed.
+
+## Continuing measurement and localization
+
+The existing SEO follow-up now runs weekly for 13 occurrences from 8 December,
+09:00 Asia/Tehran, retaining the original November-release evaluations. The existing
+translation task prioritizes the ten missing commercial URLs and full shared GPU
+pages; its acceptance requires real translated pages, not merely enabling routes.
+These are confirmed schedule/task updates, not completion of their future runs.
+
+The keyless PageSpeed request returned HTTP429 on 4 December. No repeated quota
+requests or paid quota purchase were made; a fresh before/after lab score is unavailable.

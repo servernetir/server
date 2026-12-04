@@ -1,0 +1,15 @@
+{
+  "release": "analytics-wallet-separation-20261204",
+  "repository": "servernetir/server",
+  "manifest_commit": "ab990268fb7beddd71f27102ecf2badd53dc29f4",
+  "git_source_commit": "7818b2209e6991a5da79f558601ff04a4dc7fde3",
+  "manifest_sha256": "f365b6bfe2d5f30dbe7cc50b5b360c9389b1df819f0d007b4a7d327d4b5516de",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Analytics/DataLayerService.php",
+      "destination": "servernet_app/app/Services/Analytics/DataLayerService.php",
+      "sha256": "5632c94dc954bb250c7a3a62c60a91acbd2de9f6f207d53785167538a78f98e6"
+    }
+  ]
+}

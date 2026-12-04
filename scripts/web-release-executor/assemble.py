@@ -41,6 +41,9 @@ from bundle import validate_public_followup_profile
 from localization_shared_home_scope import ENROLLED_RELEASES as SHARED_HOME_RELEASES
 from bundle import validate_shared_home_profile
 
+from analytics_wallet_scope import ANALYTICS_WALLET_RELEASE
+from bundle import validate_analytics_wallet_profile
+
 
 def git(repo, *args):
     return subprocess.run(['git', '--no-replace-objects', '-C', str(repo), *args],
@@ -75,6 +78,8 @@ def put(path, value):
 
 def assemble(repo, output, enrolled):
     release = enrolled['release']
+    if release == ANALYTICS_WALLET_RELEASE:
+        validate_analytics_wallet_profile(enrolled)
     if release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
     if release == REFUND_CREDIT_NETTING_RELEASE:
