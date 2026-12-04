@@ -7,6 +7,7 @@ return [
     'plan' => 'خطة نموذجية لحساب التكلفة',
     'duration' => 'مدة الاستخدام',
     'hours' => 'ساعة',
+    'preset_duration' => '{6} :duration ساعات|{24} :duration ساعة|{72} :duration ساعة|{168} :duration ساعة',
     'presets' => 'المدد الشائعة',
     'estimate' => 'تكلفة الموارد التقديرية',
     'credit' => 'الرصيد الأساسي للبدء',
