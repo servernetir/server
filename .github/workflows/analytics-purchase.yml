@@ -8,7 +8,11 @@ on:
       - 'website/resources/views/partials/gtm-head.blade.php'
       - 'website/tests/Unit/DataLayerServiceTest.php'
       - 'website/tests/Feature/Analytics*'
+      - 'website/tests/Feature/FrameworkNumericValidationTest.php'
       - 'scripts/prepare-purchase-gtm-repair*'
+      - 'scripts/releases/analytics-wallet-separation-20261204/**'
+      - 'scripts/web-release-executor/analytics_wallet_scope.py'
+      - 'scripts/web-release-executor/test_analytics_wallet_enrollment.py'
       - '.github/workflows/analytics-purchase.yml'
 
 permissions:
@@ -83,7 +87,7 @@ jobs:
           php -l app/Services/Analytics/DataLayerService.php
           php -l tests/Unit/DataLayerServiceTest.php
           php -l tests/Feature/AnalyticsSessionEventConsumptionTest.php
-          vendor/bin/phpunit --filter='DataLayerServiceTest|AnalyticsSessionEventConsumptionTest|AnalyticsDataLayerCatalogTest' --display-warnings --fail-on-warning --colors=never
+          vendor/bin/phpunit --filter='DataLayerServiceTest|AnalyticsSessionEventConsumptionTest|AnalyticsDataLayerCatalogTest|FrameworkNumericValidationTest' --display-warnings --fail-on-warning --colors=never
       - name: Test offline GTM repair guards
         run: |
           node scripts/prepare-purchase-gtm-repair.test.cjs
