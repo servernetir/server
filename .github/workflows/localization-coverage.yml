@@ -124,6 +124,8 @@ jobs:
           fi
           growth_diff=$(git -C .. diff --name-only "$GROWTH_BASE" HEAD -- \
             .github/workflows/localization-coverage.yml website/tests/Feature/GrowthArticleLocaleRenderTest.php \
+            website/config/webdesign.php website/tests/localization-webdesign-opening-test.php \
+            website/tests/Feature/WebDesignLandingTest.php website/resources/views/pages/webdesign.blade.php \
             website/tests/Feature/CloudIaasLocalizationTest.php \
             website/tests/Feature/CloudBmaasLocalizationTest.php \
             website/tests/Feature/CloudKubernetesLocalizationTest.php \
