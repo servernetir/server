@@ -328,7 +328,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {"run_id":"tracker-iran-retained-links-20261204","task_id":"G12","base_sha":"e793a0737ed4da58da823dcd6fbabfd6b65b4282","scope":"Record production link evidence only"},
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
