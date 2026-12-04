@@ -47,6 +47,16 @@ class InternationalMarketSharedHomeTest extends TestCase
             $this->assertEquals($alternate, $actual, $path);
             $this->assertSame($slides, $this->attributes($dom, '//*[@data-hero-slide]', 'data-hero-slide'));
             $this->assertSame($slides, $this->attributes($dom, '//*[@data-hero-target]', 'data-hero-target'));
+            // The camera, fallback illustration and active region must agree in all seven locales.
+            $hero = '//*[@id="hero-infrastructure"]';
+            $this->assertSame('US', $dom->evaluate('string('.$hero.'//*[@data-sn-region-group]/@data-sn-selected)'), $locale);
+            $this->assertSame('US', $dom->evaluate('string('.$hero.'//*[@data-sn-home-globe]/@data-country)'), $locale);
+            $this->assertSame(['US'], $this->attributes($dom, $hero.'//*[@data-sn-region and @aria-pressed="true"]', 'data-sn-region'), $locale);
+            $this->assertStringContainsString('/assets/img/atlas-earth-us.svg', $dom->evaluate('string('.$hero.'//*[@data-sn-home-globe]/img/@src)'), $locale);
+            $this->assertSame(trans('atlas.region_usa', [], $locale), $dom->evaluate('string('.$hero.'//*[@data-sn-region-description])'), $locale);
+            if ($locale !== 'fa') {
+                $this->assertSame(0, $dom->query($hero.'//*[@data-sn-region="IR"]')->length, $locale);
+            }
             foreach (['ai_eyebrow', 'gpu_compute', 'compute_caption', 'vision', 'audio'] as $key) {
                 $expectedText = trans('atlas.'.$key, [], $locale);
                 $this->assertNotSame('atlas.'.$key, $expectedText);
