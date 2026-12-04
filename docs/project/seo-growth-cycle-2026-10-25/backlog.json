@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261204-2227-framework-review",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "78c130743a18e3686d26fbc6678fda3f5874f867",
-      "started_at_utc": "2026-12-04T22:27:17Z",
-      "lease_expires_at_utc": "2026-12-04T23:12:17Z",
-      "phase": "reconcile_reviewed_pr822",
-      "note": "Merge previously reviewed build-only preflight if exact head and CI verified; no production writes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -854,31 +846,49 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "inventory_order_corrected_final_review_pending",
+      "status": "exact_preflight_merged_vendor_profile_required",
       "latest_receipt": {
-        "run_id": "growth-20261204-1946-inventory-order",
+        "run_id": "growth-20261204-2227-framework-review",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "7f30879267abe012da76b0ca4ec8cd2642000673",
-        "completed_at_utc": "2026-12-04T19:48:00Z",
-        "outcome": "inventory_order_corrected_final_review_pending",
+        "base_sha": "78c130743a18e3686d26fbc6678fda3f5874f867",
+        "completed_at_utc": "2026-12-04T22:31:00Z",
+        "outcome": "exact_preflight_merged_vendor_profile_required",
         "pull_request": 822,
         "tested_head_sha": "26e7d7c9e62d2fa752ef57eaf108be1d12b235e6",
-        "local_tests": 13,
-        "local_failures": 0,
+        "merge_sha": "1c8e61e06f7667b8b311cb3b68a8dc6e1495484b",
         "ci": {
           "push": 47411977938,
           "push_status": "success",
           "pr": 47411988835,
-          "pr_status": "in_progress"
+          "pr_status": "success"
         },
-        "review": "requested_on_exact_head_pending",
-        "git": "committed_open_pr",
+        "review": "completed_without_findings_on_exact_head",
+        "live": {
+          "php": "8.4.28",
+          "framework": "13.43.0",
+          "package_count": 90,
+          "framework_files": 1953,
+          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
+          "metadata_hashes_match": 6,
+          "installed_profile_files": 48,
+          "framework_named_profiles": 0,
+          "ordinary_transaction_cap": 32,
+          "vendor_scope_in_transaction": false,
+          "required_delta_paths": 50,
+          "scope": "fresh read-only checks outside lock"
+        },
+        "git": "merged",
         "production_installed": false,
         "production_verified": false,
         "private_brain": "written",
-        "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md"
+        "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md",
+        "blockers": [
+          "dedicated immutable vendor scope and coherent runtime transition not enrolled",
+          "private stage/backup/locked production preimages not verified",
+          "activation and HTTP acceptance not performed"
+        ]
       },
-      "next_action": "Reconcile final CI and Codex review for PR822 at 26e7d7c9e62d2fa752ef57eaf108be1d12b235e6. Then prepare dedicated exact 50-path vendor transaction/profile with shared lock, private backup, conflict-guarded rollback and coherent FPM/worker transition. Preserve ordinary 32-path cap. No dependent production release before acceptance."
+      "next_action": "Implement dedicated exact 50-path vendor release profile in isolated checkout with independent review, preserving the ordinary 32-path cap and rejecting other vendor paths. Verify journal size, shared lock, private backup, conflict-guarded rollback and coherent FPM/worker transition before enrollment or installation. Reconcile any unknown outcome first. No dependent production release before acceptance."
     },
     "run_receipts": [
       {
@@ -1020,6 +1030,47 @@
         "production_verified": false,
         "private_brain": "written",
         "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md"
+      },
+      {
+        "run_id": "growth-20261204-2227-framework-review",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "78c130743a18e3686d26fbc6678fda3f5874f867",
+        "completed_at_utc": "2026-12-04T22:31:00Z",
+        "outcome": "exact_preflight_merged_vendor_profile_required",
+        "pull_request": 822,
+        "tested_head_sha": "26e7d7c9e62d2fa752ef57eaf108be1d12b235e6",
+        "merge_sha": "1c8e61e06f7667b8b311cb3b68a8dc6e1495484b",
+        "ci": {
+          "push": 47411977938,
+          "push_status": "success",
+          "pr": 47411988835,
+          "pr_status": "success"
+        },
+        "review": "completed_without_findings_on_exact_head",
+        "live": {
+          "php": "8.4.28",
+          "framework": "13.43.0",
+          "package_count": 90,
+          "framework_files": 1953,
+          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
+          "metadata_hashes_match": 6,
+          "installed_profile_files": 48,
+          "framework_named_profiles": 0,
+          "ordinary_transaction_cap": 32,
+          "vendor_scope_in_transaction": false,
+          "required_delta_paths": 50,
+          "scope": "fresh read-only checks outside lock"
+        },
+        "git": "merged",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md",
+        "blockers": [
+          "dedicated immutable vendor scope and coherent runtime transition not enrolled",
+          "private stage/backup/locked production preimages not verified",
+          "activation and HTTP acceptance not performed"
+        ]
       }
     ]
   }
