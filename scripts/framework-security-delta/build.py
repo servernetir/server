@@ -5,6 +5,7 @@ import pathlib
 import shutil
 import stat
 import sys
+import tempfile
 
 OLD_REF = "5b69c756d59c3f6ec6f647c231b0ce003f75444c"
 FIX_REF = "8643c99844ceb2e041d0084b7716515a0f5a747d"
@@ -87,12 +88,61 @@ def verify_installed(root):
     }, "installed package identity mismatch"
 
 
+def rehearsal(before, after, changes):
+    # This fixture has no host paths, credentials, or deployment entrypoint.
+    # A conflict check covers the entire synthetic delta before any fixture write.
+    with tempfile.TemporaryDirectory(prefix="framework-delta-fixture-") as work:
+        root = pathlib.Path(work)
+        def current(path):
+            p = root / path
+            return sha(p) if p.is_file() else None
+        def put(path, source, expected):
+            p = root / path
+            if expected is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source / path, p)
+        def guarded_transition(source, pre, post):
+            if any(current(row["path"]) != row[pre] for row in changes):
+                return False
+            for row in changes:
+                put(row["path"], source, row[post])
+            assert all(current(row["path"]) == row[post] for row in changes)
+            return True
+        for row in changes:
+            put(row["path"], before, row["before_sha256"])
+        sentinel = root / "unrelated-synthetic-state"
+        sentinel.write_text("unchanged")
+        assert guarded_transition(after, "before_sha256", "after_sha256")
+        changed = next(row for row in changes if row["after_sha256"] is not None)
+        target = root / changed["path"]
+        target.write_bytes(b"synthetic subsequent edit")
+        prior = {row["path"]: current(row["path"]) for row in changes}
+        assert not guarded_transition(before, "after_sha256", "before_sha256")
+        assert prior == {row["path"]: current(row["path"]) for row in changes}
+        put(changed["path"], after, changed["after_sha256"])
+        assert guarded_transition(before, "after_sha256", "before_sha256")
+        assert sentinel.read_text() == "unchanged"
+        # Deliberately wrong preimage must also stop the forward fixture.
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"synthetic preimage conflict")
+        prior = {row["path"]: current(row["path"]) for row in changes}
+        assert not guarded_transition(after, "before_sha256", "after_sha256")
+        assert prior == {row["path"]: current(row["path"]) for row in changes}
+    print("Fixture forward, exact rollback, forward conflict and rollback conflict passed")
+
+
 def delta(before, after, out):
     verify_installed(before)
     verify_installed(after)
     a, b = inventory(before), inventory(after)
     assert a["composer.json"] == b["composer.json"] == OLD_MANIFEST
     assert a["composer.lock"] == OLD_LOCK
+    framework = {k: v for k, v in a.items() if k.startswith("vendor/laravel/framework/")}
+    preimage_digest = hashlib.sha256(json.dumps(framework, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert len(framework) == 1953 and preimage_digest == "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483", "framework tree differs from observed production preimage"
+    print("All 1953 framework file hashes match the observed production tree digest")
     changes = []
     out.mkdir(parents=True, exist_ok=False)
     for path in sorted(a.keys() | b.keys()):
@@ -109,6 +159,7 @@ def delta(before, after, out):
             assert sha(dst) == b[path]
     assert any(r["path"].startswith("vendor/laravel/framework/") for r in changes)
     assert any(r["path"] == "composer.lock" for r in changes)
+    rehearsal(before, after, changes)
     write(out / "delta.json", {
         "schema": 1, "production_install_authorized": False,
         "scope": "isolated build candidate; not an enrolled release",
@@ -116,6 +167,8 @@ def delta(before, after, out):
         "before": OLD_VERSION, "after": NEW_VERSION,
         "before_lock_sha256": a["composer.lock"], "after_lock_sha256": b["composer.lock"],
         "run_id": os.environ.get("GITHUB_RUN_ID"), "changes": changes,
+        "observed_framework_preimage_sha256": preimage_digest,
+        "fixture_rollback_rehearsed": True,
         "preimage_note": "Build-derived hashes must be reconciled with fresh live files. Missing/new/deleted paths require explicit guards.",
     })
     write(out / "before-inventory.json", a)
