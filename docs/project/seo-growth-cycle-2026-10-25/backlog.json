@@ -437,7 +437,16 @@
           "G06",
           "G07"
         ],
-        "acceptance": "Include only live canonical indexable equivalents; verify reciprocal hreflang, no overlap inflation or artificial lastmod."
+        "acceptance": "Include only live canonical indexable equivalents; verify reciprocal hreflang, no overlap inflation or artificial lastmod.",
+        "production_finding_20261204": {
+          "date": "2026-12-04",
+          "source": "Production release gate and public HTML checks",
+          "observed": [
+            "The Persian Iran VPS language switcher links to /en/vps/iran and /tr/vps/iran. The English URL returned 404. The Persian page is live.",
+            "Four public English and Turkish dedicated Iran URLs were discovered outside the sitemap: /en/dedicated/iran, /tr/dedicated/iran, /en/dedicated/iran-infrastructure and /tr/dedicated/iran-infrastructure. The English dedicated Iran page returned 200 and emitted self/reciprocal language tags."
+          ],
+          "acceptance": "Follow the existing Persian-only Iran catalog policy. Verify that desktop and mobile language links on Persian Iran catalog pages point to published destinations, and that English/Turkish discovery and page eligibility agree with the sitemap. Exercise an international catalog page as a control, retain the Shahkar purchasing checks, then rerun the full scheduled site gate. Preserve unrelated production differences."
+        }
       },
       {
         "id": "G13",
