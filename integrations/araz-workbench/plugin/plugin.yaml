@@ -1,0 +1,5 @@
+name: araz-workbench
+version: 1.0.0
+description: Private ServerNet operations, cited memory, and metadata tracing.
+author: Ehsan Ebrahimi, ServerNet
+kind: backend

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "runtime": "/home/hermes/.local/share/servernet-araz-workbench/20261204-v1",
+  "state": "/home/hermes/.hermes/state/araz-workbench",
+  "socket": "/run/servernet-araz-workbench/api.sock",
+  "prometheus": "http://127.0.0.1:9090",
+  "loki": "http://127.0.0.1:3100",
+  "grafana": "http://127.0.0.1:3300",
+  "langfuse": "http://127.0.0.1:3301",
+  "brain_seed_notes": [
+    "Operations/ServerNet Brain.md",
+    "Library/ServerNet/Appearance.md",
+    "Library/ServerNet/RTL.md"
+  ],
+  "max_upload_bytes": 10485760,
+  "max_pdf_pages": 30,
+  "max_audio_seconds": 120,
+  "worker_timeout_seconds": 600,
+  "voice_default_engine": "whisper",
+  "allow_remote_models": false,
+  "model_connection": {
+    "gateway": "https://servernet.cloud/v1",
+    "provider": "ServerNet AI Gateway / DeepInfra",
+    "upstream": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+    "verification": "configuration_and_existing_gateway_audit"
+  }
+}

@@ -1,0 +1,34 @@
+name: Araz operations workbench
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'integrations/araz-workbench/**'
+      - '.github/workflows/araz-workbench.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: araz-workbench-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  private-operations-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Create isolated offline-test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/araz-workbench-tests"
+          "$RUNNER_TEMP/araz-workbench-tests/bin/python" -m pip install PyYAML==6.0.3
+      - name: Verify bounded operations, privacy, transport and source manifest
+        run: |
+          "$RUNNER_TEMP/araz-workbench-tests/bin/python" -B -m unittest discover -s integrations/araz-workbench/tests -p 'test_*.py' -v
+          node --check integrations/araz-workbench/plugin/dashboard/dist/index.js
+          python3 -B integrations/araz-workbench/release_manifest.py --check

@@ -1,0 +1,38 @@
+[Unit]
+Description=ServerNet Araz bounded local operations
+After=network-online.target servernet-araz-loki.service servernet-araz-tracing.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/.local/share/servernet-araz-workbench/current
+Environment=HOME=/home/hermes
+Environment=DO_NOT_TRACK=1
+Environment=TELEMETRY_DISABLED=true
+Environment=HF_HUB_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+RuntimeDirectory=servernet-araz-workbench
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/home/hermes/.local/share/servernet-araz-workbench/20261204-v1/core/.venv/bin/python service.py --config /home/hermes/.config/servernet-araz-workbench/config.json
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+KillMode=control-group
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/hermes/.hermes/state/araz-workbench
+ReadWritePaths=/home/hermes/.cache
+ReadWritePaths=/home/hermes/.local/share/servernet-araz-workbench/20261204-v1/model-cache
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=3500M
+MemoryMax=4500M
+CPUQuota=200%
+TasksMax=384
+
+[Install]
+WantedBy=multi-user.target
