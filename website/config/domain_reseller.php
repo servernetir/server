@@ -87,28 +87,28 @@ return [
     'levels' => [
         [
             'key'                => 'starter',
-            'name'               => ['fa' => 'آغازین', 'en' => 'Starter',  'tr' => 'Başlangıç'],
+            'name'               => ['fa' => 'آغازین', 'en' => 'Starter',  'tr' => 'Başlangıç', 'ru' => 'Стартовый', 'az' => 'Başlanğıc', 'fr' => 'Débutant', 'ar' => 'مبتدئ'],
             'min_spend_irt'      => 0,
             'min_active_domains' => 0,
             'discount_pct'       => 0,
         ],
         [
             'key'                => 'bronze',
-            'name'               => ['fa' => 'برنز',   'en' => 'Bronze',   'tr' => 'Bronz'],
+            'name'               => ['fa' => 'برنز',   'en' => 'Bronze',   'tr' => 'Bronz', 'ru' => 'Бронзовый', 'az' => 'Bürünc', 'fr' => 'Niveau bronze', 'ar' => 'برونزي'],
             'min_spend_irt'      => 50_000_000,
             'min_active_domains' => 15,
             'discount_pct'       => 5,
         ],
         [
             'key'                => 'silver',
-            'name'               => ['fa' => 'نقره‌ای', 'en' => 'Silver',   'tr' => 'Gümüş'],
+            'name'               => ['fa' => 'نقره‌ای', 'en' => 'Silver',   'tr' => 'Gümüş', 'ru' => 'Серебряный', 'az' => 'Gümüş', 'fr' => 'Argent', 'ar' => 'فضي'],
             'min_spend_irt'      => 250_000_000,
             'min_active_domains' => 60,
             'discount_pct'       => 10,
         ],
         [
             'key'                => 'gold',
-            'name'               => ['fa' => 'طلایی',  'en' => 'Gold',     'tr' => 'Altın'],
+            'name'               => ['fa' => 'طلایی',  'en' => 'Gold',     'tr' => 'Altın', 'ru' => 'Золотой', 'az' => 'Qızıl', 'fr' => 'Or', 'ar' => 'ذهبي'],
             'min_spend_irt'      => 1_000_000_000,
             'min_active_domains' => 200,
             'discount_pct'       => 15,

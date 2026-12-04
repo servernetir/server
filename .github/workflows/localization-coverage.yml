@@ -72,6 +72,7 @@ on:
       - 'website/tests/Feature/DedicatedMoreCatalogLocalizationTest.php'
       - 'website/tests/Feature/DomainRegisterCatalogLocalizationTest.php'
       - 'website/tests/Feature/DomainServicesCatalogLocalizationTest.php'
+      - 'website/tests/Feature/DomainResellerLevelLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -168,6 +169,7 @@ jobs:
             website/tests/Feature/DedicatedMoreCatalogLocalizationTest.php \
             website/tests/Feature/DomainRegisterCatalogLocalizationTest.php \
             website/tests/Feature/DomainServicesCatalogLocalizationTest.php \
+            website/tests/Feature/DomainResellerLevelLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
             website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/catalog/dedicated.php website/config/catalog/domain.php website/config/hosting.php \
@@ -304,6 +306,7 @@ jobs:
           php -l tests/Feature/DedicatedMoreCatalogLocalizationTest.php
           php -l tests/Feature/DomainRegisterCatalogLocalizationTest.php
           php -l tests/Feature/DomainServicesCatalogLocalizationTest.php
+          php -l tests/Feature/DomainResellerLevelLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -357,5 +360,6 @@ jobs:
             tests/Feature/DedicatedMoreCatalogLocalizationTest.php \
             tests/Feature/DomainRegisterCatalogLocalizationTest.php \
             tests/Feature/DomainServicesCatalogLocalizationTest.php \
+            tests/Feature/DomainResellerLevelLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
