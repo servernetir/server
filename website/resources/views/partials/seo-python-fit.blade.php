@@ -106,16 +106,26 @@
         'domain_link' => 'ابحث عن النطاقات',
     ],
   ]);
+  // These public product destinations are not yet full equivalents in the
+  // four pilot languages. Keep the handoff explicit and do not advertise
+  // these links as translated pages or change purchase routes.
+  $pythonFitEnglish = [
+    'ru' => 'на английском',
+    'az' => 'ingilis dilində',
+    'fr' => 'en anglais',
+    'ar' => 'بالإنجليزية',
+  ][app()->getLocale()] ?? null;
+  $pythonFitLink = fn (string $name) => $pythonFitEnglish ? route('en.'.$name) : lroute($name);
 @endphp
 <section class="section python-fit" id="python-fit" aria-labelledby="python-fit-title" style="padding-top:30px">
   <div class="container">
     <div class="section-head"><h2 id="python-fit-title">{{ $pythonFit['title'] }}</h2><p>{{ $pythonFit['intro'] }}</p></div>
     <div class="why-grid">
       <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-code"/></svg></div><div><h3>{{ $pythonFit['hosting'] }}</h3><p>{{ $pythonFit['hosting_d'] }}</p><a href="#pricing">{{ $pythonFit['hosting_link'] }}</a></div></article>
-      <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cloud"/></svg></div><div><h3>{{ $pythonFit['vps'] }}</h3><p>{{ $pythonFit['vps_d'] }}</p><a href="{{ lroute('vps.hourly') }}">{{ $pythonFit['vps_link'] }}</a></div></article>
-      <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cpu"/></svg></div><div><h3>{{ $pythonFit['gpu'] }}</h3><p>{{ $pythonFit['gpu_d'] }}</p><a href="{{ lroute('gpu') }}">{{ $pythonFit['gpu_link'] }}</a></div></article>
+      <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cloud"/></svg></div><div><h3>{{ $pythonFit['vps'] }}</h3><p>{{ $pythonFit['vps_d'] }}</p><a href="{{ $pythonFitLink('vps.hourly') }}" @if($pythonFitEnglish) data-handoff-lang="en" @endif>{{ $pythonFit['vps_link'] }}@if($pythonFitEnglish) <span>({{ $pythonFitEnglish }})</span>@endif</a></div></article>
+      <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cpu"/></svg></div><div><h3>{{ $pythonFit['gpu'] }}</h3><p>{{ $pythonFit['gpu_d'] }}</p><a href="{{ $pythonFitLink('gpu') }}" @if($pythonFitEnglish) data-handoff-lang="en" @endif>{{ $pythonFit['gpu_link'] }}@if($pythonFitEnglish) <span>({{ $pythonFitEnglish }})</span>@endif</a></div></article>
     </div>
-    <p style="margin-top:20px">{{ $pythonFit['domain'] }} <a href="{{ lroute('domain.search') }}">{{ $pythonFit['domain_link'] }}</a></p>
+    <p style="margin-top:20px">{{ $pythonFit['domain'] }} <a href="{{ $pythonFitLink('domain.search') }}" @if($pythonFitEnglish) data-handoff-lang="en" @endif>{{ $pythonFit['domain_link'] }}@if($pythonFitEnglish) <span>({{ $pythonFitEnglish }})</span>@endif</a></p>
   </div>
 </section>
 <style>
