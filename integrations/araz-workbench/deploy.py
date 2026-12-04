@@ -11,6 +11,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import tempfile
 import time
 
 import yaml
@@ -203,6 +204,101 @@ def stage(source, commit, native_preimage, expected_source):
     return receipt
 
 
+def skill_files(directory):
+    if directory.is_symlink():
+        raise ValueError('native_skills_symlink')
+    if not directory.exists():
+        return None
+    if not directory.is_dir() or any(p.is_symlink() for p in directory.rglob('*')):
+        raise ValueError('native_skills_directory_invalid')
+    return {str(p.relative_to(directory)): sha(p) for p in directory.rglob('*')
+            if p.is_file() and '__pycache__' not in p.parts}
+
+
+def apply_native(source, commit, native_preimage, receipt, record):
+    # Validate configuration before any native namespace changes.
+    if sha(NATIVE) != native_preimage:
+        raise ValueError('native_config_preimage_changed')
+    updated = native_config(NATIVE.read_text(), ROOT / 'current')
+    after_config = hashlib.sha256(updated.encode()).hexdigest()
+    plugin = HOME / '.hermes/plugins/araz-workbench'
+    skills = HOME / '.hermes/skills/servernet-workbench'
+    destination = ROOT / 'current/plugin'
+    if (plugin.exists() or plugin.is_symlink()) and not (plugin.is_symlink() and plugin.readlink() == destination):
+        raise ValueError('native_directory_conflict')
+    expected = skill_files(source / 'skills')
+    if not expected:
+        raise ValueError('native_skill_source_missing')
+    existing = skill_files(skills)
+    if receipt['phase'] == 'native_enabled_pending_http_acceptance':
+        if existing != expected or sha(NATIVE) != receipt['native_installed']:
+            raise ValueError('completed_native_activation_changed')
+        return receipt, False
+    transition = receipt.get('native_activation')
+    backup = Path(receipt['backup']) / 'previous-native-skills'
+    if backup.parent.parent != BACKUPS or backup.parent.resolve() != backup.parent:
+        raise ValueError('native_skill_backup_invalid')
+    if transition is None:
+        if receipt['phase'] != 'services_started_pending_acceptance':
+            raise ValueError('native_activation_phase_unrecorded')
+        before = native_skill_preimage(receipt)
+        if existing is not None and existing != (expected if before is None else before):
+            raise ValueError('native_skills_preimage_changed')
+        if backup.exists() or backup.is_symlink():
+            raise ValueError('native_skill_backup_exists')
+        staged = None
+        if existing != expected:
+            staged = Path(tempfile.mkdtemp(prefix='skill-stage-' + commit[:12] + '-', dir=ROOT))
+            shutil.copytree(source / 'skills', staged, dirs_exist_ok=True)
+            for path in [staged, *staged.rglob('*')]:
+                os.chown(path, 1000, 1000)
+            if skill_files(staged) != expected:
+                raise ValueError('native_skill_stage_changed')
+        transition = {'source_sha': commit, 'native_before': native_preimage,
+                      'native_after': after_config, 'skills_before': existing, 'skills_after': expected,
+                      'staged': str(staged) if staged else None}
+        receipt.update(phase='native_activation_prepared', native_activation=transition)
+        owned(record, json.dumps(receipt, indent=2))
+    elif (receipt['phase'] != 'native_activation_prepared' or transition['source_sha'] != commit
+          or transition['skills_after'] != expected or transition['native_after'] != after_config
+          or sha(NATIVE) not in {transition['native_before'], transition['native_after']}):
+        raise ValueError('native_activation_transition_changed')
+    # Resume only the three recorded states: old directory, archived old directory,
+    # or fully installed new directory. No changed native bytes are overwritten.
+    if (existing == expected and transition['skills_before'] is not None
+            and transition['skills_before'] != expected
+            and skill_files(backup) != transition['skills_before']):
+        raise ValueError('native_skill_archive_changed')
+    if existing != expected:
+        staged = Path(transition['staged'])
+        if (staged.parent != ROOT or staged.resolve() != staged
+                or not staged.name.startswith('skill-stage-' + commit[:12] + '-')
+                or skill_files(staged) != expected):
+            raise ValueError('native_skill_stage_changed')
+        if existing is not None:
+            if existing != transition['skills_before'] or backup.exists() or backup.is_symlink():
+                raise ValueError('native_skills_preimage_changed')
+            os.replace(skills, backup)
+        elif transition['skills_before'] is not None and skill_files(backup) != transition['skills_before']:
+            raise ValueError('native_skill_archive_changed')
+        os.replace(staged, skills)
+    if not plugin.is_symlink():
+        plugin.symlink_to(destination, target_is_directory=True)
+        os.lchown(plugin, 1000, 1000)
+    current_config = sha(NATIVE)
+    if current_config == transition['native_before']:
+        owned(NATIVE, updated)
+    elif current_config != transition['native_after']:
+        raise ValueError('native_config_preimage_changed')
+    if (skill_files(skills) != expected or sha(NATIVE) != after_config
+            or not plugin.is_symlink() or plugin.readlink() != destination):
+        raise ValueError('native_activation_postimage_changed')
+    receipt.update(phase='native_enabled_pending_http_acceptance', native_installed=after_config,
+                   native_skill_files=expected)
+    owned(record, json.dumps(receipt, indent=2))
+    return receipt, True
+
+
 def activate(source, commit, native_preimage):
     record = ROOT / 'installation.json'
     receipt = json.loads(record.read_text())
@@ -227,37 +323,10 @@ def activate(source, commit, native_preimage):
     reviewed_qa(qa, review, commit, qa_id)
     if any(j['status'] in {'queued', 'running'} for j in summary['jobs']):
         raise ValueError('workbench_jobs_in_progress')
-    # Native services are restarted only after the caller has checked their idle status.
-    plugin = HOME / '.hermes/plugins/araz-workbench'
-    skills = HOME / '.hermes/skills/servernet-workbench'
-    for link, destination in [(plugin, ROOT / 'current/plugin')]:
-        if link.is_symlink() and link.readlink() == destination:
-            continue
-        if link.exists() or link.is_symlink():
-            raise ValueError('native_directory_conflict')
-        link.symlink_to(destination, target_is_directory=True)
-        os.lchown(link, 1000, 1000)
-    expected_skills = {str(p.relative_to(source / 'skills')): sha(p) for p in (source / 'skills').rglob('*') if p.is_file()}
-    if skills.exists():
-        existing = {str(p.relative_to(skills)): sha(p) for p in skills.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
-        prior_skills = native_skill_preimage(receipt)
-        if existing != (expected_skills if prior_skills is None else prior_skills):
-            raise ValueError('native_skills_preimage_changed')
-        if existing != expected_skills:
-            shutil.move(skills, Path(receipt['backup']) / 'previous-native-skills')
-    if not skills.exists():
-        temporary = ROOT / ('skill-stage-' + commit[:12])
-        shutil.copytree(source / 'skills', temporary)
-        for path in [temporary, *temporary.rglob('*')]:
-            os.chown(path, 1000, 1000)
-        os.replace(temporary, skills)
-    updated = native_config(NATIVE.read_text(), ROOT / 'current')
-    if sha(NATIVE) != native_preimage:
-        raise ValueError('native_config_preimage_changed')
-    owned(NATIVE, updated)
-    receipt.update(phase='native_enabled_pending_http_acceptance', native_installed=sha(NATIVE), native_skill_files=expected_skills)
-    owned(record, json.dumps(receipt, indent=2))
-    subprocess.run(['systemctl', 'restart', 'servernet-hermes-dashboard.service', 'servernet-hermes.service'], check=True)
+    receipt, restart = apply_native(source, commit, native_preimage, receipt, record)
+    # A recorded completed attempt is never blindly restarted on replay.
+    if restart:
+        subprocess.run(['systemctl', 'restart', 'servernet-hermes-dashboard.service', 'servernet-hermes.service'], check=True)
     return receipt
 
 

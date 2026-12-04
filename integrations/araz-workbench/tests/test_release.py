@@ -109,5 +109,91 @@ class ReleaseTests(unittest.TestCase):
                 self.assertIn('## ' + heading, text)
 
 
+class ActivationTransitionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.home, self.runtime, self.backups = root / 'home', root / 'runtime', root / 'backups'
+        self.source = self.runtime / 'releases' / ('a' * 40) / 'source'
+        self.skill_source = self.source / 'skills/example/SKILL.md'
+        self.skill_source.parent.mkdir(parents=True)
+        self.skill_source.write_text('new skill')
+        self.skills = self.home / '.hermes/skills/servernet-workbench'
+        old = self.skills / 'example/SKILL.md'
+        old.parent.mkdir(parents=True)
+        old.write_text('old skill')
+        (self.home / '.hermes/plugins').mkdir()
+        self.native = self.home / '.hermes/config.yaml'
+        self.original = yaml.safe_dump({'model': 'keep', 'plugins': {'enabled': [], 'disabled': []}})
+        self.native.write_text(self.original)
+        backup = self.backups / 'specific-attempt'
+        backup.mkdir(parents=True)
+        self.receipt = {'phase': 'services_started_pending_acceptance', 'source_sha': 'a' * 40,
+                        'backup': str(backup), 'native_skill_files': deploy.skill_files(self.skills)}
+        self.record = self.runtime / 'installation.json'
+        self.record.write_text(json.dumps(self.receipt))
+        self.patches = [patch.object(deploy, name, value) for name, value in
+                        [('HOME', self.home), ('ROOT', self.runtime), ('NATIVE', self.native), ('BACKUPS', self.backups)]]
+        self.patches += [patch.object(deploy.os, 'chown'), patch.object(deploy.os, 'lchown'),
+                         patch.object(deploy, 'owned', side_effect=self.write)]
+        for item in self.patches:
+            item.start()
+
+    def write(self, path, text=None):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if text is not None:
+            path.write_text(text)
+
+    def tearDown(self):
+        for item in reversed(self.patches):
+            item.stop()
+        self.temp.cleanup()
+
+    def run_activation(self):
+        receipt = json.loads(self.record.read_text())
+        return deploy.apply_native(self.source, 'a' * 40, deploy.sha(self.native), receipt, self.record)
+
+    def test_configuration_conflict_cannot_replace_native_skills(self):
+        self.native.write_text(yaml.safe_dump({'plugins': {'enabled': [], 'disabled': ['araz-workbench']}}))
+        with self.assertRaisesRegex(ValueError, 'policy_conflict'):
+            self.run_activation()
+        self.assertEqual((self.skills / 'example/SKILL.md').read_text(), 'old skill')
+        self.assertEqual(json.loads(self.record.read_text())['phase'], 'services_started_pending_acceptance')
+        self.assertEqual(list(self.runtime.glob('skill-stage-*')), [])
+
+    def test_failure_after_skill_replacement_resumes_without_overwriting_changes(self):
+        def fail_native(path, text=None):
+            if path == self.native:
+                raise OSError('simulated config write interruption')
+            self.write(path, text)
+        with patch.object(deploy, 'owned', side_effect=fail_native):
+            with self.assertRaisesRegex(OSError, 'interruption'):
+                self.run_activation()
+        self.assertEqual(json.loads(self.record.read_text())['phase'], 'native_activation_prepared')
+        self.assertEqual((self.skills / 'example/SKILL.md').read_text(), 'new skill')
+        self.assertEqual(self.native.read_text(), self.original)
+        receipt, restart = self.run_activation()
+        self.assertTrue(restart)
+        self.assertEqual(receipt['phase'], 'native_enabled_pending_http_acceptance')
+        with patch.object(deploy, 'owned', side_effect=AssertionError('completed activation must not write')):
+            self.assertFalse(self.run_activation()[1])
+
+    def test_recorded_archive_gap_can_resume_and_later_edits_are_preserved(self):
+        real_replace = deploy.os.replace
+        def fail_replacement(source, target):
+            if target == self.skills:
+                raise OSError('simulated directory replacement interruption')
+            return real_replace(source, target)
+        with patch.object(deploy.os, 'replace', side_effect=fail_replacement):
+            with self.assertRaisesRegex(OSError, 'interruption'):
+                self.run_activation()
+        self.assertFalse(self.skills.exists())
+        self.assertTrue(self.run_activation()[1])
+        (self.skills / 'example/SKILL.md').write_text('later owner edit')
+        with self.assertRaisesRegex(ValueError, 'activation_changed'):
+            self.run_activation()
+        self.assertEqual((self.skills / 'example/SKILL.md').read_text(), 'later owner edit')
+
+
 if __name__ == '__main__':
     unittest.main()
