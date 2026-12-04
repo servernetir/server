@@ -29,6 +29,36 @@ if (count($real) < 10 || ! isset($real['config/pages.php'], $real['config/catalo
 }
 echo "Static config localization inventory passed; no config execution or database access.\n";
 
+$speed = (require dirname(__DIR__).'/config/pages.php')['speed'];
+$sample = 'curl -s -o /dev/null -w "%{time_starttransfer}" PAGE-URL';
+foreach (TARGET_LOCALES as $locale) {
+    if (array_keys($speed[$locale]) !== array_keys($speed['en']) || count($speed['sections']) !== 4) {
+        throw new RuntimeException("Incomplete speed-report structure for $locale");
+    }
+    $maps = [[$speed['en'], $speed[$locale]]];
+    foreach ($speed['sections'] as $section) {
+        $maps[] = [$section['en'], $section[$locale]];
+    }
+    foreach ($maps as [$source, $target]) {
+        if (array_keys($source) !== array_keys($target)) {
+            throw new RuntimeException("Speed-report field drift for $locale");
+        }
+        foreach ($source as $key => $value) {
+            preg_match_all('/[0-9]+/', $value, $before);
+            preg_match_all('/[0-9]+/', $target[$key], $after);
+            if ($before[0] !== $after[0] || trim($target[$key]) === '' || $target[$key] === $value
+                || strip_tags($target[$key]) !== $target[$key]) {
+                throw new RuntimeException("Speed-report copy or numeric drift for $locale/$key");
+            }
+        }
+    }
+    foreach ([$sample, 'X-Cache: HIT', 'X-Cache: BYPASS', 'cache-buster', 'ServerNet'] as $literal) {
+        if (! str_contains($speed['sections'][1][$locale]['b'], $literal)) {
+            throw new RuntimeException("Missing speed-report method literal for $locale");
+        }
+    }
+}
+
 // careers.php is a known public literal; unlike the general inventory, it can
 // be loaded explicitly without bootstrapping Laravel or sending applications.
 $careers = require dirname(__DIR__).'/config/careers.php';
