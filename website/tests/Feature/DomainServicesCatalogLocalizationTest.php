@@ -101,8 +101,10 @@ class DomainServicesCatalogLocalizationTest extends TestCase
         $this->assertSame('services', $reseller['group']);
         $this->assertSame('yearly', $reseller['billing']);
         $this->assertSame(['شروع', 'حرفه‌ای', 'سازمانی'], array_column($reseller['plans'], 'name'));
-        $this->assertSame([5000000, 20000000, 0], array_column($reseller['plans'], 'irt'));
-        $this->assertSame([49.0, 199.0, 0.0], array_column($reseller['plans'], 'eur'));
+        $this->assertSame([5000000, 20000000], array_column($reseller['plans'], 'irt'));
+        $this->assertSame([49.0, 199.0], array_column($reseller['plans'], 'eur'));
+        $this->assertArrayNotHasKey('irt', $reseller['plans'][2]);
+        $this->assertArrayNotHasKey('eur', $reseller['plans'][2]);
         $this->assertSame(['account.reseller'], $reseller['plans'][0]['route']);
         $this->assertSame(['account.reseller'], $reseller['plans'][1]['route']);
         $this->assertNull($reseller['plans'][0]['url']);
