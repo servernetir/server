@@ -76,6 +76,7 @@ on:
       - 'website/tests/Feature/AiGrowthTopicLocalizationTest.php'
       - 'website/tests/Feature/GrowthLinkLocalizationTest.php'
       - 'website/tests/Feature/BillingConfigLocalizationTest.php'
+      - 'website/tests/Feature/BankConfigLocalizationTest.php'
       - 'website/tests/Feature/VpsUsaCatalogLocalizationTest.php'
       - 'website/resources/content/growth/**'
       - 'website/resources/content/growth-locales/**'
@@ -176,9 +177,10 @@ jobs:
             website/tests/Feature/AiGrowthTopicLocalizationTest.php \
             website/tests/Feature/GrowthLinkLocalizationTest.php \
             website/tests/Feature/BillingConfigLocalizationTest.php \
+            website/tests/Feature/BankConfigLocalizationTest.php \
             website/tests/Feature/VpsUsaCatalogLocalizationTest.php \
             website/tests/localization-customer-plural-test.php 'website/lang/*/dns.php' 'website/lang/*/renewal.php' \
-            website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/catalog/dedicated.php website/config/catalog/domain.php website/config/hosting.php website/config/ai_growth.php website/config/growth.php website/config/billing.php \
+            website/config/catalog/cloud.php website/config/catalog/services.php website/config/catalog/vps.php website/config/catalog/dedicated.php website/config/catalog/domain.php website/config/hosting.php website/config/ai_growth.php website/config/growth.php website/config/billing.php website/config/banks.php \
             website/resources/content/n8n-seo.php \
             website/resources/content/growth website/resources/content/growth-locales \
             'website/resources/views/pages/blog*.blade.php' website/resources/views/layouts/site.blade.php \
@@ -316,6 +318,7 @@ jobs:
           php -l tests/Feature/AiGrowthTopicLocalizationTest.php
           php -l tests/Feature/GrowthLinkLocalizationTest.php
           php -l tests/Feature/BillingConfigLocalizationTest.php
+          php -l tests/Feature/BankConfigLocalizationTest.php
           php -l tests/Feature/VpsUsaCatalogLocalizationTest.php
           php -l tests/localization-customer-plural-test.php
           python3 ../tools/security/run-offline.py -- php tests/localization-customer-plural-test.php
@@ -373,5 +376,6 @@ jobs:
             tests/Feature/AiGrowthTopicLocalizationTest.php \
             tests/Feature/GrowthLinkLocalizationTest.php \
             tests/Feature/BillingConfigLocalizationTest.php \
+            tests/Feature/BankConfigLocalizationTest.php \
             tests/Feature/VpsUsaCatalogLocalizationTest.php \
             --display-warnings --fail-on-warning --colors=never
