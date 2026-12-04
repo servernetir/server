@@ -40,3 +40,19 @@ only unchanged installed unit bytes, and restores the saved socket inode only
 after confirming the new listener is stopped. Restore the prior transport
 descriptor through the same guarded operator flow. Guest machines, customer
 credentials and financial checkpoints remain outside this transport change.
+
+When connection setup repeatedly consumes the five-second observation deadline,
+the optional `sn-arvan-query-master.service` keeps an authenticated connection
+to the same restricted collector. Its control socket is account-private under
+the user runtime directory. The SSH configuration, pinned hosts and the single
+allowed query destination stay the same. The connection template can use
+`sn-arvan-query@.service.d/40-reuse-collector-session.conf` after the master
+passes `ssh -O check`. If it is unavailable, the next individual request may
+use the original bounded SSH connection.
+
+Verify the units with systemd. Enable the master under the user manager and
+reload that manager after installing the drop-in. Leave the existing
+application-facing socket running. Confirm the application pin, new request
+latency, collector identity, and consecutive scheduled samples. To reverse
+this option, remove only the matching drop-in, reload the manager and disable
+the master. Keep the application listener and its pin.
