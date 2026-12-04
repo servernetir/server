@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -22,35 +23,12 @@ class HostingPythonLocalizationTest extends TestCase
                 continue;
             }
 
+            // Exercise the same controller in the
+            // isolated application only. No production route is registered.
             Route::middleware(['web', 'locale:'.$locale])
-                ->get('/__test/hosting-python/'.$locale, function () {
-                    $product = config('hosting.products.python');
-                    $featurePool = config('hosting.feature_pool');
-                    $faqPool = config('hosting.faq_pool');
-
-                    $features = array_values(array_map(
-                        fn ($feature): array => is_array($feature) ? $feature : $featurePool[$feature],
-                        $product['features']
-                    ));
-                    $faqs = array_values(array_map(
-                        fn ($faq): array => is_array($faq) ? $faq : $faqPool[$faq],
-                        $product['faqs']
-                    ));
-
-                    return view('pages.hosting', [
-                        'category' => 'hosting',
-                        'slug' => 'python',
-                        'product' => $product,
-                        'features' => $features,
-                        'faqs' => $faqs,
-                        'related' => [],
-                        'tlds' => [],
-                        'cloudStoreHref' => null,
-                        'planHrefs' => [],
-                        'liveStock' => null,
-                        'orderable' => [],
-                    ]);
-                })->name($name);
+                ->get('/__test/hosting-python/'.$locale, [CatalogController::class, 'hosting'])
+                ->defaults('slug', 'python')
+                ->name($name);
         }
     }
 
@@ -143,7 +121,7 @@ class HostingPythonLocalizationTest extends TestCase
         ];
 
         foreach (self::NEW_LOCALES as $locale) {
-            $response = $this->get('/__test/hosting-python/'.$locale)->assertOk();
+            $response = $this->get('/__test/hosting-python/'.$locale)->assertOk()->assertViewIs('pages.hosting');
             $html = $response->getContent();
             $decoded = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $direction = $locale === 'ar' ? 'rtl' : 'ltr';
@@ -161,6 +139,37 @@ class HostingPythonLocalizationTest extends TestCase
             foreach ($englishFallback as $copy) {
                 $this->assertStringNotContainsString($copy, $decoded, $locale.' rendered English fallback '.$copy);
             }
+        }
+    }
+
+    public function test_no_unapproved_public_python_routes_are_enabled(): void
+    {
+        foreach (self::NEW_LOCALES as $locale) {
+            $this->get('/'.$locale.'/hosting/python')->assertNotFound();
+        }
+    }
+
+    public function test_python_fit_handoffs_are_explicit_and_do_not_use_persian_routes(): void
+    {
+        $labels = ['ru' => 'на английском', 'az' => 'ingilis dilində', 'fr' => 'en anglais', 'ar' => 'بالإنجليزية'];
+        $routes = ['vps.hourly', 'gpu', 'domain.search'];
+        foreach ($labels as $locale => $label) {
+            $html = $this->get('/__test/hosting-python/'.$locale)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('~<section[^>]+id="python-fit"[^>]*>.*?</section>~s', $html);
+            preg_match('~<section[^>]+id="python-fit"[^>]*>.*?</section>~s', $html, $match);
+            $section = $match[0];
+            $this->assertSame(3, substr_count($section, 'data-handoff-lang="en"'));
+            $this->assertSame(3, substr_count($section, e($label)));
+            foreach ($routes as $route) {
+                $this->assertStringContainsString('href="'.e(route('en.'.$route)).'"', $section);
+            }
+            $this->assertStringContainsString('href="#pricing"', $section);
+        }
+        foreach (['/hosting/python', '/en/hosting/python', '/tr/hosting/python'] as $path) {
+            $html = $this->get($path)->assertOk()->assertViewIs('pages.hosting')->getContent();
+            preg_match('~<section[^>]+id="python-fit"[^>]*>.*?</section>~s', $html, $match);
+            $this->assertNotEmpty($match);
+            $this->assertStringNotContainsString('data-handoff-lang="en"', $match[0]);
         }
     }
 
