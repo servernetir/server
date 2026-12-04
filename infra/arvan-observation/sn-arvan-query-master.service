@@ -1,0 +1,17 @@
+[Unit]
+Description=ServerNet private connection to the Arvan observation collector
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+RuntimeDirectory=sn-arvan-query-master
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/ssh -F /home/servernetcloud/servernet_app/storage/app/private/arvan-observation/ssh-config-20261107 -N -T -o ControlMaster=yes -o ControlPersist=no -S %t/sn-arvan-query-master/connection -o ConnectTimeout=8 -o ConnectionAttempts=1 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 sn-arvan-collector-20261107
+Restart=always
+RestartSec=8
+TimeoutStopSec=5
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
