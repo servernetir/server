@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { batches, committedIrt, flatten, footerMenuReferences, isPublicKey, lockedValue, makePlan, makeStudioBatch, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, reviewStudioBatch, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
+import { batches, committedIrt, flatten, footerMenuReferences, inlineLocaleMaps, isPublicKey, lockedValue, makePlan, makeStudioBatch, parseDictionary, referencedKeys, requestHoldIrt, reviewCheckpoint, reviewStudioBatch, serializeDictionary, validateValue } from '../scripts/localization-gateway.mjs';
 
 const source = parseDictionary(`<?php
 return [
@@ -14,6 +14,13 @@ assert.equal(flat.get('list.0.label'), "Don't wait");
 assert.equal(flat.get('list.0.ram'), 2048);
 assert.throws(() => parseDictionary("<?php return ['label' => strtoupper('text')];"));
 assert.throws(() => parseDictionary("<?php return ['label' => 'a', 'label' => 'b'];"));
+const inlineExample = "{{-- {{ lc(['en' => 'hidden']) }} --}}\n"
+    + "{{ lc(['en' => ['title' => 'I\\'m [ready]'], /* ] */ 'fa' => 'نمونه']) }}";
+const sampleMaps = inlineLocaleMaps(inlineExample);
+assert.equal(sampleMaps.length, 1);
+assert.equal(sampleMaps[0].map.get('en').get('title'), "I'm [ready]");
+assert.equal(inlineExample.slice(sampleMaps[0].start, sampleMaps[0].end).at(-1), ']');
+assert.throws(() => inlineLocaleMaps("{{ lc(['en' => computed()]) }}"), /Unsupported/);
 
 const refs = referencedKeys(`@lang('test.heading') {{ __('test.list') }} {{ __('test.dynamic_'.$key) }} {{-- {{ __('test.hidden') }} --}}`);
 const refsForGroup = new Map(refs.map(ref => [ref.key, ref]));
@@ -95,6 +102,31 @@ const missingPublicUi = livePublic.plan.filter(job => job.group === 'ui')
 assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all four new locales, without Laravel fallback');
 
 const guideTargets = ['ru', 'az', 'fr', 'ar'];
+const inlineShape = copy => copy instanceof Map ? flatten(copy) : new Map([['copy', copy]]);
+for (const [template, expected] of [
+    ['pages/blog.blade.php', 1],
+    ['pages/docs-article.blade.php', 2],
+    ['partials/cloud-phone-voice.blade.php', 1],
+    ['partials/seo-blog-guides.blade.php', 2],
+    ['partials/seo-python-fit.blade.php', 1],
+]) {
+    const source = readFileSync(new URL('../resources/views/' + template, import.meta.url), 'utf8');
+    const maps = inlineLocaleMaps(source);
+    assert.equal(maps.length, expected, 'Reviewed inline maps: ' + template);
+    for (const { map } of maps) {
+        const en = inlineShape(map.get('en'));
+        assert(['fa', 'tr', ...guideTargets].every(locale => map.has(locale)), 'Locale coverage: ' + template);
+        for (const locale of guideTargets) {
+            const localized = inlineShape(map.get(locale));
+            assert.deepEqual([...localized.keys()], [...en.keys()], 'Inline structure: ' + template + '/' + locale);
+            for (const [key, value] of en) {
+                const copy = localized.get(key), context = template + '/' + locale + '/' + key;
+                assert.equal(validateValue(key, value, copy, locale), null, 'Inline wording: ' + context);
+                assert.equal(copy.match(/\s*$/u)[0], value.match(/\s*$/u)[0], 'Inline trailing separator: ' + context);
+            }
+        }
+    }
+}
 // Practical guides are read as whole nested topic arrays by the shared
 // Blade partial. Inspect their source dictionaries, not the literal plan.
 const practicalGuide = locale => flatten(parseDictionary(readFileSync(new URL('../lang/' + locale + '/search-growth.php', import.meta.url), 'utf8')));
