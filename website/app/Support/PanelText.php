@@ -81,12 +81,13 @@ final class PanelText
     public static function bank(?string $label): string
     {
         $label = (string) $label;
-        if (app()->getLocale() === 'fa') {
+        $locale = app()->getLocale();
+        if ($locale === 'fa') {
             return $label;
         }
         foreach ((array) config('banks.banks', []) as $bank) {
             if (in_array($label, [$bank['fa'], 'بانک '.$bank['fa']], true)) {
-                return $bank['en'];
+                return (string) ($bank[$locale] ?? $bank['en']);
             }
         }
         return CustomerMessage::fragment(strtr($label, ['بانک تجارت' => 'Tejarat', 'تجارت' => 'Tejarat', 'بانک رسالت' => 'Resalat', 'رسالت' => 'Resalat']));
