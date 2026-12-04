@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261204-2227-framework-review",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "78c130743a18e3686d26fbc6678fda3f5874f867",
+      "started_at_utc": "2026-12-04T22:27:17Z",
+      "lease_expires_at_utc": "2026-12-04T23:12:17Z",
+      "phase": "reconcile_reviewed_pr822",
+      "note": "Merge previously reviewed build-only preflight if exact head and CI verified; no production writes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
