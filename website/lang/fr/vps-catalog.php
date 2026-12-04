@@ -9,7 +9,7 @@ return [
     'plans' => 'Offres et tarifs',
     'intro' => 'Comparez villes et infrastructures dans un seul tableau. Chaque offre présente ses options de facturation disponibles.',
     'search' => 'Rechercher',
-    'search_hint' => 'Offre, ville ou caractéristiques…',
+    'search_hint' => 'Offre, ville ou caractéristiques (ex. 4 vCPU)…',
     'country' => 'Pays',
     'city' => 'Ville',
     'all' => 'Tous',

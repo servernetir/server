@@ -9,7 +9,7 @@ return [
     'plans' => 'Plans and pricing',
     'intro' => 'Compare cities and infrastructure in one table. Each offer shows its available billing options.',
     'search' => 'Search',
-    'search_hint' => 'Plan, city or specifications…',
+    'search_hint' => 'Plan name, city or specs (e.g. 4 vCPU)…',
     'country' => 'Country',
     'city' => 'City',
     'all' => 'All',
