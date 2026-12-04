@@ -20,6 +20,10 @@ MAPS = {
     'vendor/composer/autoload_classmap.php': ('8766eabf70169cc158484bb99a27a803ca519eb644d1d73a7b4a20936b6ef19d', 'e4cbdc39db5a1f23389c3ef9c2b23d8113d2c96b8374965c52734f162903a798'),
     'vendor/composer/autoload_static.php': ('81ae23693f97f63cd4bdf2876db907df00dd1c6da623c757089f88822a97ba88', '222f9de0f35174ea13079bfef805996eef832382359ac3033103ae6d14104116'),
 }
+INVENTORY_SHA = {'before-inventory.json': 'c622d3d34d697943e93c22de92d4cca012912ee7c14e6c4482324dae95855617',
+                 'after-inventory.json': '79acb3b072efa0ee421065eab27dd21958890cc252ebb1ebaa98131e1cfdfb83'}
+DELTA_SHA = 'd41658495c64248f49b2fe8e38eeeb750bea7bf4a7d94e378a5feafcea304c32'
+PINS_SHA = '38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5'
 METADATA = {'composer.lock', 'vendor/composer/installed.json', 'vendor/composer/installed.php', *MAPS}
 TREE = {'before': (1953, '0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483'),
         'after': (1955, 'bf17916e4d955cfca604dd92517f690253060de872aea2ef287fd12ecc4f9165')}
@@ -91,9 +95,27 @@ def verify_artifact(data):
             require(entry.isdir() or entry.isfile(), 'nonregular archive member')
             if entry.isfile():
                 files[name] = t.extractfile(entry).read()
+    return verify_files(files, original=True)
+
+
+def verify_rebuild(root):
+    # Isolated new build only. The ZIP and its run ID may expire/change, but
+    # every source/payload hash and all manifest fields except run ID must
+    # match the reviewed bytes. This is not authorization for a new artifact.
+    files = {name: read_regular(root, name) for name in inventory(root)}
+    return verify_files(files, original=False)
+
+
+def verify_files(files, *, original):
+    files = dict(files)
     names = ('delta.json', 'before-inventory.json', 'after-inventory.json')
+    for name, expected in INVENTORY_SHA.items():
+        require(sha(files[name]) == expected, 'inventory hash mismatch: ' + name)
     d, before, after = [json.loads(files.pop(n)) for n in names]
-    require(d['production_install_authorized'] is False and d['run_id'] == '47377058744', 'wrong artifact scope')
+    run = d.pop('run_id')
+    require(isinstance(run, str) and run.isascii() and run.isdigit(), 'invalid CI run ID')
+    require(not original or run == '47377058744', 'wrong original artifact run')
+    require(digest(d) == DELTA_SHA and d['production_install_authorized'] is False, 'delta manifest mismatch')
     require(d['before'] == 'v13.43.0' and d['after'] == 'v13.44.1', 'wrong package version')
     require(before['composer.json'] == after['composer.json'] == MANIFEST_SHA, 'manifest changed')
     require(len(before) == 7655 and len(after) == 7657, 'inventory count mismatch')
@@ -113,8 +135,10 @@ def verify_artifact(data):
     require(METADATA <= diff, 'missing metadata')
     # The only authorized *candidate* postimages for the two maps are the
     # previously reconciled hashes, not the synthetic bytes in the CI archive.
-    return {r['path']: dict(zip(('before', 'after'), MAPS.get(r['path'],
-              (r['before_sha256'], r['after_sha256'])))) for r in rows}
+    pins = {r['path']: dict(zip(('before', 'after'), MAPS.get(r['path'],
+            (r['before_sha256'], r['after_sha256'])))) for r in rows}
+    require(digest(pins) == PINS_SHA, 'reconciled pins mismatch')
+    return pins
 
 
 def verify_stage(root, pins):
@@ -136,13 +160,20 @@ def verify_live(root, pins, phase):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('archive', type=Path)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument('--archive', type=Path)
+    source.add_argument('--rebuild', type=Path, help='fresh isolated delta, exact payload equivalence only')
     p.add_argument('--stage', type=Path)
     p.add_argument('--live-root', type=Path)
     p.add_argument('--phase', choices=('before', 'after'), default='before')
     a = p.parse_args()
-    pins = verify_artifact(a.archive.read_bytes())
-    result = {'artifact_verified': True, 'paths': len(pins), 'pin_digest': digest(pins),
+    if a.rebuild is not None:
+        require(a.stage is None and a.live_root is None, 'rebuild evidence is not an installation candidate')
+        pins = verify_rebuild(a.rebuild)
+    else:
+        pins = verify_artifact(a.archive.read_bytes())
+    result = {'original_archive_verified': a.archive is not None, 'rebuild_payload_equivalent': a.rebuild is not None,
+              'paths': len(pins), 'pin_digest': digest(pins),
               'stage_verified': False, 'live': None, 'production_install_authorized': False}
     if a.stage is not None:
         verify_stage(a.stage, pins)

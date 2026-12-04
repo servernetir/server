@@ -1,4 +1,5 @@
 import json
+import shutil
 import os
 from pathlib import Path
 import tempfile
@@ -91,6 +92,35 @@ class RealArtifactTests(unittest.TestCase):
         data = Path(os.environ['FRAMEWORK_ARTIFACT']).read_bytes()
         with self.assertRaisesRegex(ValueError, 'ZIP hash mismatch'):
             v.verify_artifact(data[:-1] + bytes([data[-1] ^ 1]))
+
+
+@unittest.skipUnless(os.environ.get('FRAMEWORK_REBUILD'), 'isolated rebuild not supplied')
+class RebuildTests(unittest.TestCase):
+    def test_equivalent_payload(self):
+        root = Path(os.environ['FRAMEWORK_REBUILD']).resolve()
+        pins = v.verify_rebuild(root)
+        self.assertEqual(v.digest(pins), v.PINS_SHA)
+        self.assertEqual(len(pins), 50)
+
+    def test_rebuild_rejects_manifest_or_payload_change(self):
+        root = Path(os.environ['FRAMEWORK_REBUILD']).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            copy = Path(work).resolve() / 'delta'
+            shutil.copytree(root, copy)
+            manifest = copy / 'delta.json'
+            original = manifest.read_bytes()
+            parsed = json.loads(original)
+            parsed['run_id'] = '99999999999'
+            manifest.write_text(json.dumps(parsed))
+            self.assertEqual(v.digest(v.verify_rebuild(copy)), v.PINS_SHA)
+            parsed['scope'] = 'changed scope'
+            manifest.write_text(json.dumps(parsed))
+            with self.assertRaisesRegex(ValueError, 'delta manifest mismatch'):
+                v.verify_rebuild(copy)
+            manifest.write_bytes(original)
+            (copy / 'payload/composer.lock').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'payload hash mismatch'):
+                v.verify_rebuild(copy)
 
 
 if __name__ == '__main__':
