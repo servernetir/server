@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlsplit
@@ -214,6 +215,20 @@ class ProviderTests(unittest.TestCase):
         self.provider._http = httpx.Client(transport=httpx.MockTransport(logout))
         self.assertIsNone(self.provider.verify_session(access_token=token()))
         self.assertEqual(len(self.provider._cache), 0)
+
+    def test_waiting_owner_checks_fail_closed_with_bounded_lock_wait(self):
+        self.provider._verification_lock.acquire()
+        started = time.monotonic()
+        try:
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                futures = [executor.submit(self.provider.verify_session, access_token=token()) for _ in range(8)]
+                for future in futures:
+                    with self.assertRaisesRegex(ProviderError, 'busy'):
+                        future.result(timeout=3)
+        finally:
+            self.provider._verification_lock.release()
+        self.assertLess(time.monotonic() - started, 3)
+        self.assertEqual(self.calls, [])
 
     def test_expiry_during_ping_and_failed_recheck_cannot_use_stale_cache(self):
         self.provider.verify_session(access_token=token())

@@ -137,8 +137,14 @@ class ServerNetProvider(DashboardAuthProvider):
     def verify_session(self, *, access_token: str):
         # Concurrent polling must share one authoritative check after cache expiry.
         # No stale result is accepted when the resource cannot be reached.
-        with self._verification_lock:
+        # A failed check must not serialize an outage into N verification windows.
+        # Waiting requests fail closed promptly instead of occupying all workers.
+        if not self._verification_lock.acquire(timeout=1):
+            raise ProviderError("ServerNet owner verification is busy")
+        try:
             return self._verify_session(access_token)
+        finally:
+            self._verification_lock.release()
 
     def _verify_session(self, access_token: str):
         claims = self._candidate(access_token)
