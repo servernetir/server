@@ -9,7 +9,7 @@ return [
     'plans' => 'Planlar ve fiyatlar',
     'intro' => 'Şehirleri ve altyapıları tek tabloda karşılaştırın. Her planın ödeme seçenekleri ayrı gösterilir.',
     'search' => 'Ara',
-    'search_hint' => 'Plan, şehir veya özellikler…',
+    'search_hint' => 'Plan adı, şehir veya özellik (ör. 4 vCPU)…',
     'country' => 'Ülke',
     'city' => 'Şehir',
     'all' => 'Tümü',
