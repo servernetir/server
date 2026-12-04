@@ -10,7 +10,7 @@
     "skills/cross-browser-typography-qa/references/gradient-text-descenders.md": "17c53fc12aeb77ac39e59b6fbb96142c90092d96ccb572e756a49a015f7dc3fb",
     "skills/cross-browser-typography-qa/references/responsive-heading-wrap-and-ui-state.md": "5195c76acf94793f73115d59494e4a7f5160945fcaa2337281357441b4e7693d",
     "skills/cross-browser-typography-qa/references/responsive-product-card-grid-parity.md": "c8497cc22961acfed4773d7fbfcbd3c6c0595dbbb857ffa74e950bc80ecdae70",
-    "skills/cross-browser-typography-qa/scripts/site_qa.cjs": "f52acac9d8dd36b205abe71e33d97f788ab34a81744037003076b625c4e7200e",
+    "skills/cross-browser-typography-qa/scripts/site_qa.cjs": "d8496210c2e7df82fd7ab4ce3cbe85211cd006326b81113d56b5c1601b0ab953",
     "skills/hermes-self-evaluation/LICENSE": "2a627110ef2c36d4a3082cdc8ea02bbe9bf5b4d17079504aa8b023e86a676502",
     "skills/hermes-self-evaluation/SKILL.md": "5a209b0c97692024829c2f7b0f660ac471a6f737693f75a27bd8e30256bc1f96",
     "skills/hermes-self-evaluation/scripts/self_check.py": "1e8049c742e7e8c14dad7f38e166d562191282fcfafa13d08d014f50688d021c",
@@ -32,7 +32,7 @@
     "skills/watchers/scripts/watch_http_json.py": "35c0f1f2d6370a8959d68ea4843fc9165e77f2afb8fb878e5d852972c0ccb88f",
     "skills/watchers/scripts/watch_rss.py": "eda7611b634384ecb072025c7be6e285fbccc12a0a7a4970cc2b3123d6247877"
   },
-  "package_id": "68e230cb31bd9b97e7f3d22937ad3711c540ac87a7ea6cae7496192a27f59227",
+  "package_id": "04978d9a4d2150e077f01b5df0f683918bd6669863a13fdb1c97742477eb045d",
   "runtime_files": {
     "fixtures/multilingual.html": "10f68c423d99bf33981928844f0684fdffe8bf5199c8b390e35880212bb85d71",
     "install.py": "6b918fbd17ab3eadcfaf5acec6b68ab1e5a3888d80216f164c7921fc09c5391a",

@@ -23,9 +23,13 @@ SUFFIXES = {'.pdf', '.docx', '.md', '.csv', '.png', '.jpg', '.jpeg', '.wav', '.f
 
 def note_source(value: str) -> str:
     if (not isinstance(value, str) or not value.endswith('.md') or value.startswith('/')
-            or '..' in Path(value).parts or len(value) > 200 or '\\' in value):
+            or any(p in {'', '.', '..'} for p in value.split('/'))
+            or any(ord(c) < 32 or ord(c) == 127 for c in value)
+            or len(value) > 200 or '\\' in value):
         raise ValueError('invalid_note_source')
-    if not value.startswith(('Library/ServerNet/', 'Operations/', 'Operations Journal/Agent Notes/')):
+    # These are already curated summaries, never raw tickets or audit exports.
+    if not value.startswith(('Library/ServerNet/', 'Operations/', 'Operations Journal/Agent Notes/araz/',
+                             'Operations Journal/Support Lessons/', 'Operations Journal/GitHub Develop/')):
         raise ValueError('note_outside_approved_namespace')
     return value
 
@@ -97,7 +101,8 @@ class Operations:
 
     def read_note(self, source: str) -> str:
         source = note_source(source)
-        response = subprocess.run([READER, 'read', source], capture_output=True, text=True, timeout=20, check=True)
+        response = subprocess.run([READER, 'read', source], capture_output=True, text=True,
+                                  encoding='utf-8', timeout=20, check=True)
         if len(response.stdout) > 40000:
             raise ValueError('note_too_large')
         return response.stdout

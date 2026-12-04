@@ -1,0 +1,24 @@
+name: Araz dashboard patch guards
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'infra/hermes/dashboard-20261202/**'
+      - '.github/workflows/araz-dashboard-patch.yml'
+permissions:
+  contents: read
+concurrency:
+  group: araz-dashboard-patch-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  bounded-patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify partial failure, backups, race refusal and rollback
+        run: |
+          python3 -B infra/hermes/dashboard-20261202/test_acceptance_patch.py -v
+          python3 -c "import ast,pathlib; [ast.parse(p.read_text()) for p in pathlib.Path('infra/hermes/dashboard-20261202').rglob('*.py')]"

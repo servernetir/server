@@ -31,3 +31,4 @@ jobs:
         run: |
           "$RUNNER_TEMP/araz-skills-tests/bin/python" -B -m unittest discover -s integrations/araz-skills-pack/tests -p 'test_*.py' -v
           node --check integrations/araz-skills-pack/skills/cross-browser-typography-qa/scripts/site_qa.cjs
+          node integrations/araz-skills-pack/tests/site-qa.test.cjs

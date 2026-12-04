@@ -2,7 +2,10 @@
 import base64
 import hashlib
 import json
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -165,6 +168,85 @@ class ProviderTests(unittest.TestCase):
         with self.assertRaisesRegex(ProviderError, "unreachable") as caught:
             self.provider.verify_session(access_token=token())
         self.assertNotIn("fake credentials", str(caught.exception))
+
+    def test_only_readonly_ping_recovers_once_after_transient_failure(self):
+        responses = [503, 200]
+        def transient(request):
+            self.calls.append(request)
+            return httpx.Response(responses.pop(0), json=self.body)
+        self.provider._http = httpx.Client(transport=httpx.MockTransport(transient))
+        self.assertIsNotNone(self.provider.verify_session(access_token=token()))
+        self.assertEqual(len(self.calls), 2)
+        self.assertTrue(all(json.loads(r.content)['method'] == 'ping' for r in self.calls))
+        self.assertTrue(all(r.extensions['timeout']['read'] == 4 for r in self.calls))
+
+    def test_denial_and_rate_limit_are_never_retried(self):
+        for status in (401, 403, 429):
+            with self.subTest(status=status):
+                self.status = status
+                before = len(self.calls)
+                if status == 429:
+                    with self.assertRaises(ProviderError):
+                        self.provider.verify_session(access_token=token())
+                else:
+                    self.assertIsNone(self.provider.verify_session(access_token=token()))
+                self.assertEqual(len(self.calls) - before, 1)
+
+    def test_concurrent_polling_performs_one_authoritative_ping(self):
+        started, release = threading.Event(), threading.Event()
+        def delayed(request):
+            self.calls.append(request)
+            started.set()
+            if not release.wait(3):
+                raise AssertionError('Test release missing')
+            return httpx.Response(200, json=self.body)
+        self.provider._http = httpx.Client(transport=httpx.MockTransport(delayed))
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            futures = [executor.submit(self.provider.verify_session, access_token=token()) for _ in range(8)]
+            self.assertTrue(started.wait(3))
+            release.set()
+            self.assertTrue(all(f.result(timeout=3) is not None for f in futures))
+        self.assertEqual(len(self.calls), 1)
+
+    def test_logout_during_ping_cannot_refill_cache(self):
+        def logout(request):
+            self.provider.revoke_session(refresh_token='rt')
+            return httpx.Response(200, json=self.body)
+        self.provider._http = httpx.Client(transport=httpx.MockTransport(logout))
+        self.assertIsNone(self.provider.verify_session(access_token=token()))
+        self.assertEqual(len(self.provider._cache), 0)
+
+    def test_waiting_owner_checks_fail_closed_with_bounded_lock_wait(self):
+        self.provider._verification_lock.acquire()
+        started = time.monotonic()
+        try:
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                futures = [executor.submit(self.provider.verify_session, access_token=token()) for _ in range(8)]
+                for future in futures:
+                    with self.assertRaisesRegex(ProviderError, 'busy'):
+                        future.result(timeout=3)
+        finally:
+            self.provider._verification_lock.release()
+        self.assertLess(time.monotonic() - started, 3)
+        self.assertEqual(self.calls, [])
+
+    def test_expiry_during_ping_and_failed_recheck_cannot_use_stale_cache(self):
+        self.provider.verify_session(access_token=token())
+        self.now += 16
+        self.status = 503
+        with self.assertRaises(ProviderError):
+            self.provider.verify_session(access_token=token())
+        def expired(request):
+            self.now = 2000
+            return httpx.Response(200, json=self.body)
+        self.provider._http = httpx.Client(transport=httpx.MockTransport(expired))
+        self.assertIsNone(self.provider.verify_session(access_token=token()))
+
+    def test_exchange_service_failure_is_not_replayed(self):
+        self.status = 503
+        with self.assertRaises(ProviderError):
+            self.provider.refresh_session(refresh_token='rt')
+        self.assertEqual(len(self.calls), 1)
 
 
 if __name__ == "__main__":
