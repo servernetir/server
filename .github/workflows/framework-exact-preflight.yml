@@ -1,0 +1,39 @@
+name: Exact framework artifact preflight
+on:
+  push:
+    branches: [growth/framework-exact-preflight-20261204]
+    paths:
+      - '.github/workflows/framework-exact-preflight.yml'
+      - 'scripts/framework-security-delta/verify_release_candidate.py'
+      - 'scripts/framework-security-delta/test_verify_release_candidate.py'
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/framework-exact-preflight.yml'
+      - 'scripts/framework-security-delta/verify_release_candidate.py'
+      - 'scripts/framework-security-delta/test_verify_release_candidate.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch fixed reviewed public artifact (no production access)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/servernetir/server/actions/artifacts/15861996907/zip > "$RUNNER_TEMP/framework-fixed.zip"
+          echo "c1bb076bf0be8818bf55471dadc1d2af0305f396611b3f36c0abfa72d83c6b69  $RUNNER_TEMP/framework-fixed.zip" | sha256sum --check
+      - name: Run read-only exact artifact and synthetic staging tests
+        working-directory: scripts/framework-security-delta
+        run: |
+          set -euo pipefail
+          export FRAMEWORK_ARTIFACT="$RUNNER_TEMP/framework-fixed.zip"
+          python3 -m unittest -v test_verify_release_candidate
+          python3 verify_release_candidate.py "$FRAMEWORK_ARTIFACT"
