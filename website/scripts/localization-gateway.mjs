@@ -105,6 +105,46 @@ export function flatten(value, prefix = '', into = new Map()) {
     return into;
 }
 
+// Report literal lc([...]) calls in the particular Blade source passed by the
+// caller. Preserve locations for scoped reviews; never evaluate PHP or follow
+// variables, and do not add these values to the external translation planner.
+export function inlineLocaleMaps(text) {
+    const output = [];
+    const source = text.replace(/\{\{--[\s\S]*?--\}\}/g, comment => comment.replace(/[^\r\n]/g, ' '));
+    for (const match of source.matchAll(/\blc\s*\(\s*\[/g)) {
+        const start = match.index + match[0].length - 1;
+        let depth = 0, quote = '', end;
+        for (let i = start; i < source.length; i++) {
+            const ch = source[i];
+            if (quote) {
+                if (ch === '\\') i++;
+                else if (ch === quote) quote = '';
+                continue;
+            }
+            if (ch === '#' || source.startsWith('//', i)) {
+                while (i + 1 < source.length && !/[\r\n]/.test(source[i + 1])) i++;
+                continue;
+            }
+            if (source.startsWith('/*', i)) {
+                const close = source.indexOf('*/', i + 2);
+                if (close < 0) throw new Error('Unterminated inline locale comment');
+                i = close + 1;
+                continue;
+            }
+            if (ch === "'" || ch === '"') quote = ch;
+            else if (ch === '[') depth++;
+            else if (ch === ']' && --depth === 0) {
+                end = i + 1;
+                break;
+            }
+        }
+        if (end === undefined || !/^\s*\)/.test(source.slice(end))) throw new Error('Unsupported inline locale array');
+        const map = parseDictionary('<?php return ' + source.slice(start, end) + ';');
+        if (map.has('en')) output.push({ start, end, map });
+    }
+    return output;
+}
+
 function walk(directory) {
     if (!fs.existsSync(directory)) return [];
     const files = [];
