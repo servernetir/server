@@ -43,10 +43,13 @@ final class IranianBank
             return null;
         }
 
+        $locale = app()->getLocale();
+        $name = (string) ($b[$locale] ?? $b['en'] ?? $b['fa'] ?? $slug);
+
         return [
             'slug'  => $slug,
-            'name'  => app()->getLocale() === 'fa' ? $b['fa'] : $b['en'],
-            'short' => app()->getLocale() === 'fa' ? $b['short'] : mb_substr($b['en'], 0, 2),
+            'name'  => $name,
+            'short' => $locale === 'fa' ? $b['short'] : mb_substr($name, 0, 2),
             'color' => $b['color'],
         ];
     }
