@@ -59,6 +59,44 @@ class CommercialSeoGrowthTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_hourly_calculator_duration_presets_are_native_and_keep_numeric_values(): void
+    {
+        $expected = [
+            'fa' => ['۶ ساعت', '۲۴ ساعت', '۷۲ ساعت', '۱۶۸ ساعت'],
+            'en' => ['6 hours', '24 hours', '72 hours', '168 hours'],
+            'tr' => ['6 saat', '24 saat', '72 saat', '168 saat'],
+            'ru' => ['6 часов', '24 часа', '72 часа', '168 часов'],
+            'az' => ['6 saat', '24 saat', '72 saat', '168 saat'],
+            'fr' => ['6 heures', '24 heures', '72 heures', '168 heures'],
+            'ar' => ['٦ ساعات', '٢٤ ساعة', '٧٢ ساعة', '١٦٨ ساعة'],
+        ];
+        $url = '/account/cloud-store?billing_mode=hourly&plan=fixture';
+        $featured = ['fixture' => [
+            'name' => 'VPS Fixture', 'city' => 'Frankfurt', 'iso' => 'DE',
+            'ram_mb' => 2048, 'vcpu' => 2, 'disk' => 20, 'disk_type' => 'NVMe',
+            'hourly_minor' => 50, 'monthly_minor' => 1500, 'buy_url' => $url,
+        ]];
+
+        foreach ($expected as $locale => $labels) {
+            app()->setLocale($locale);
+            $this->assertTrue(app('translator')->hasForLocale('hourly.preset_duration', $locale));
+            $html = view('partials.hourly-calculator', [
+                'featured' => $featured,
+                'isFa' => $locale === 'fa',
+                'minHours' => 1,
+                'hvUx' => trans('hourly'),
+                'storeUrl' => '/account/cloud-store',
+            ])->render();
+
+            preg_match_all('/data-hourly-preset="(\d+)" aria-pressed="(true|false)">([^<]+)<\/button>/', $html, $matches);
+            $this->assertSame(['6', '24', '72', '168'], $matches[1], $locale);
+            $this->assertSame(['false', 'true', 'false', 'false'], $matches[2], $locale);
+            $this->assertSame($labels, $matches[3], $locale);
+            $this->assertStringContainsString('id="hourly-order" href="'.e($url).'"', $html);
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_gpu_blog_articles_link_to_the_localized_gpu_product(): void
     {
         foreach (['gpu-server-selection', 'gpu-servers-for-ai'] as $slug) {
