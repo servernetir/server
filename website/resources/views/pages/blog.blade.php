@@ -26,7 +26,7 @@
     $listingTitle = ($heading ? $htitle.' — ' : '').__('ui.bl_title');
     $listingDescription = __('ui.bl_meta_d');
     if ((int) $paged['page'] > 1) {
-        $pageLabel = lc(['fa' => 'صفحهٔ ', 'en' => 'Page ', 'tr' => 'Sayfa ']) . ($isFa ? fa_num($paged['page']) : $paged['page']);
+        $pageLabel = lc(['fa' => 'صفحهٔ ', 'en' => 'Page ', 'tr' => 'Sayfa ', 'ru' => 'Страница ', 'az' => 'Səhifə ', 'fr' => 'Page n° ', 'ar' => 'الصفحة ']) . ($isFa ? fa_num($paged['page']) : $paged['page']);
         $listingTitle .= ' — '.$pageLabel;
         $listingDescription = $pageLabel.' — '.$listingDescription;
     }
