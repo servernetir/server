@@ -35,3 +35,14 @@ asserted by this manifest.
 The standing owner-delegated release policy is active, limited to trusted
 installed profiles. The proposed release is not among those profiles and this
 PR does not change that boundary.
+
+## Additional read-only homepage proof
+
+The exact reviewed #796 hunk matches once in the current live homepage. An
+in-memory replacement only (no write) changed SHA256
+`3fc9c964eb2e92801edd20bbc6d8f9f4b28f779470775a79969fb30533c8043d` to
+`a54c82c249cf5b2b61083d85be1010fd406e62825132a6679f48a1330934c180`.
+Replacing the new hunk with the old one recovered the complete original bytes.
+This supports a separate exact-overlay review, not a production action. The
+speed-report complete hunk exceeded the authorized SSH request size limit;
+no attempt to work around that limit or write that file was made.
