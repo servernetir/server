@@ -41,7 +41,7 @@ class ClosedInfrastructureAudit
                         $outcome = ($snapshot['status'] ?? null) === 'deleted' ? 'deleted' : 'present';
                     }
                 } elseif ($instance->provider === 'salad') {
-                    $snapshot = app(SaladClient::class)->closedBillingState((string) $instance->provider_ref);
+                    $snapshot = app(SaladClient::class)->closedBillingState((string) $instance->provider_ref, $instance);
                     if ($snapshot['ok'] ?? false) { $outcome = $snapshot['outcome']; }
                 } else {
                     $snapshot = app(LightNodeClient::class)->confirmRelease((string) $instance->provider_ref);
@@ -52,7 +52,7 @@ class ClosedInfrastructureAudit
                 $service = Service::whereKey($instance->service_id)->lockForUpdate()->first();
                 $current = CloudInstance::whereKey($instance->id)->lockForUpdate()->first();
                 if (! $service || ! $service->isDead() || $service->isInternalInfrastructure()
-                    || $service->provision_status === 'releasing' || ! $current
+                    || $service->provision_status === 'releasing' || ! $current || $current->status === 'deleted'
                     || (string) $current->service_id !== (string) $instance->service_id
                     || $current->provider !== $instance->provider || $current->provider_ref !== $instance->provider_ref
                     || $this->ambiguous($current)) { return false; }

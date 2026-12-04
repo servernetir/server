@@ -266,6 +266,60 @@ class ClosedInfrastructureAuditTest extends TestCase
         Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
     }
 
+    public static function absentGroups(): array
+    {
+        return [
+            'confirmed absence in original project' => ['absent', true],
+            'detail forbidden' => ['forbidden', false],
+            'inventory unavailable' => ['unavailable', false],
+            'wrong project' => ['wrong_project', false],
+            'scope changed after provisioning' => ['changed_scope', false],
+            'target still listed' => ['present', false],
+            'truncated collection' => ['paged', false],
+            'empty collection without scope witness' => ['empty', false],
+            'malformed row' => ['malformed', false],
+            'duplicate membership' => ['duplicate', false],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('absentGroups')]
+    public function test_absence_requires_both_scoped_supplier_reads(string $case, bool $absent): void
+    {
+        Setting::put('salad_project', 'fixture-project');
+        Carbon::setTestNow(now()->addMinute());
+        $service = $this->service();
+        $instance = $service->cloudInstance;
+        $ref = 'sn-svc-'.$service->id;
+        $instance->update(['provider_ref' => $ref, 'status' => 'off']);
+        $row = ['name' => $case === 'present' ? $ref : 'other-group',
+            'id' => 'db5c4572-df57-4da0-8d75-03186d3db127', 'organization_name' => 'fixture-org',
+            'project_name' => $case === 'wrong_project' ? 'different-project' : 'fixture-project'];
+        $body = ['items' => match ($case) {
+            'empty' => [], 'malformed' => [['name' => 'partial']], 'duplicate' => [$row, $row], default => [$row],
+        }];
+        if ($case === 'paged') { $body['next'] = 'another-page'; }
+        Http::fake(function ($request) use ($case, $ref, $body) {
+            $this->assertSame('GET', $request->method());
+            $path = '/organizations/fixture-org/projects/fixture-project/containers';
+            if (str_ends_with($request->url(), $path.'/'.$ref)) {
+                return Http::response([], $case === 'forbidden' ? 403 : 404);
+            }
+            $this->assertStringEndsWith($path, $request->url());
+            if ($case === 'changed_scope') {
+                Carbon::setTestNow(now()->addMinute());
+                Setting::put('salad_project', 'replacement');
+            }
+            return Http::response($body, $case === 'unavailable' ? 503 : 200);
+        });
+
+        $result = app(ClosedInfrastructureAudit::class)->run();
+        $this->assertSame(1, $result[$absent ? 'deleted' : 'unknown']);
+        $this->assertSame($absent ? 'deleted' : 'off', $instance->fresh()->status);
+        $this->assertTrue($instance->fresh()->meta['keep']);
+        $this->assertSame('terminated', $service->fresh()->status);
+        Http::assertSentCount($case === 'forbidden' ? 1 : 2);
+    }
+
     public function test_missing_stale_or_failed_inventory_cannot_produce_a_healthy_audit(): void
     {
         $check = fn () => collect(app(SystemHealth::class)->checks())->firstWhere('key', 'infrastructure_audit');
