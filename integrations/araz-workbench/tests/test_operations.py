@@ -49,9 +49,28 @@ class OperationTests(unittest.TestCase):
 
     def test_notes_cannot_escape_namespaces(self):
         self.assertEqual(note_source('Library/ServerNet/RTL.md'), 'Library/ServerNet/RTL.md')
-        for name in ['private.md', '/etc/secret.md', 'Operations/../secret.md', 'Library/ServerNet\\bad.md']:
+        for name in ['private.md', '/etc/secret.md', 'Operations/../secret.md', 'Library/ServerNet\\bad.md',
+                     'Operations//secret.md', 'Operations/./secret.md', 'Operations/a\nsecret.md',
+                     'Operations Journal/Plugin Audit/2026-12-04.md',
+                     'Operations Journal/Agent Notes/hermes/private.md', 'Operations Journal/Raw Tickets/a.md']:
             with self.assertRaises(ValueError):
                 note_source(name)
+
+    def test_curated_history_is_indexed_with_original_source_and_unicode(self):
+        sources = ['Operations Journal/Support Lessons/2026-12-04.md',
+                   'Operations Journal/GitHub Develop/2026-12-04.md']
+        self.operations.config['brain_seed_notes'] = sources
+        content = '# دانش پشتیبانی\nنتیجهٔ ثبت‌شده، تأیید رفع فعلی نیست.\n'
+        vector = [1.0] + [0.0] * 1023
+        def worker(kind, payload, _):
+            return {'vectors': [vector, vector]} if kind == 'embed' else {'engine': 'explicit-links'}
+        with patch.object(self.operations, 'read_note', return_value=content), patch.object(self.operations, 'worker', side_effect=worker):
+            result = self.operations.execute('memory_sync', {}, 'd' * 32)
+        self.assertEqual(result['sources'], sources)
+        self.assertEqual(result['indexed_notes'], 2)
+        citations = self.state.search('دانش', vector)
+        self.assertEqual({c['source'] for c in citations}, set(sources))
+        self.assertTrue(all('دانش' in c['excerpt'] and c['line_start'] >= 1 for c in citations))
 
     def test_gpu_shell_text_and_invalid_capacity_never_spawn(self):
         with patch('operations.subprocess.run') as run:

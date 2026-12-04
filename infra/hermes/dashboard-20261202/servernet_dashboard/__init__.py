@@ -58,6 +58,8 @@ class ServerNetProvider(DashboardAuthProvider):
         )
         self._cache = OrderedDict()
         self._lock = threading.Lock()
+        self._verification_lock = threading.Lock()
+        self._generation = 0
 
     def start_login(self, *, redirect_uri: str) -> LoginStart:
         if redirect_uri != CALLBACK:
@@ -133,6 +135,12 @@ class ServerNetProvider(DashboardAuthProvider):
             return None
 
     def verify_session(self, *, access_token: str):
+        # Concurrent polling must share one authoritative check after cache expiry.
+        # No stale result is accepted when the resource cannot be reached.
+        with self._verification_lock:
+            return self._verify_session(access_token)
+
+    def _verify_session(self, access_token: str):
         claims = self._candidate(access_token)
         if claims is None:
             return None
@@ -141,13 +149,23 @@ class ServerNetProvider(DashboardAuthProvider):
             cached = self._cache.get(key)
             if cached and cached[0] > self._clock():
                 return cached[1]
-        try:
-            response = self._http.post(
-                RESOURCE, headers={"Authorization": "Bearer " + access_token},
-                json={"jsonrpc": "2.0", "id": "araz-owner-check", "method": "ping"},
-            )
-        except httpx.RequestError:
-            raise ProviderError("ServerNet owner verification is unreachable") from None
+            generation = self._generation
+        # Only the read-only MCP ping may retry. Never replay a code exchange or
+        # refresh-token grant, and never retry denial, throttling or invalid JSON.
+        for attempt in range(2):
+            try:
+                response = self._http.post(
+                    RESOURCE, headers={"Authorization": "Bearer " + access_token},
+                    json={"jsonrpc": "2.0", "id": "araz-owner-check", "method": "ping"},
+                    timeout=httpx.Timeout(4, connect=2),
+                )
+            except httpx.RequestError:
+                if attempt == 0:
+                    continue
+                raise ProviderError("ServerNet owner verification is unreachable") from None
+            if attempt == 0 and response.status_code in (502, 503, 504):
+                continue
+            break
         if response.status_code in (401, 403):
             with self._lock:
                 self._cache.pop(key, None)
@@ -167,6 +185,8 @@ class ServerNetProvider(DashboardAuthProvider):
             access_token=access_token, refresh_token="",
         )
         with self._lock:
+            if generation != self._generation or claims["exp"] <= self._clock():
+                return None
             self._cache[key] = (min(self._clock() + CACHE_SECONDS, claims["exp"]), session)
             self._cache.move_to_end(key)
             while len(self._cache) > MAX_CACHE_ENTRIES:
@@ -184,6 +204,7 @@ class ServerNetProvider(DashboardAuthProvider):
         # endpoint. Hermes removes the browser cookies. Clear local positive cache;
         # explicit connection revocation remains available in the owner's panel.
         with self._lock:
+            self._generation += 1
             self._cache.clear()
 
 
