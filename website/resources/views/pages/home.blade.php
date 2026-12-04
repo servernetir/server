@@ -24,9 +24,9 @@
   // Reuse the same localized, permission-filtered geography in both home sections.
   $homeAtlasConfig = app(\App\Services\MenuManager::class)->mega(app(\App\Services\SiteMenu::class)->mega());
   $homeAtlasMenu = app(\App\Services\ServerMenu::class)->build($homeAtlasConfig['vps'] ?? []);
-  // Choose an initial illustration from the existing region options, never
-  // an unoffered location inferred solely from the user's language.
-  $homeAtlasDefault = match($loc) { 'tr', 'ru', 'az' => 'TR', 'en' => 'US', default => 'IR' };
+  // Keep the first view of the global Atlas centred on the United States in
+  // every language. Available regions retain their existing visibility rules.
+  $homeAtlasDefault = 'US';
   $rotators = array_values(array_filter([__('ui.hero_rot1'), __('ui.hero_rot2'), __('ui.hero_rot3'), __('ui.hero_rot4'), __('ui.hero_rot5')]));
 @endphp
 <div class="sn-atlas sn-home">
