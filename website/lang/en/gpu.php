@@ -27,7 +27,7 @@ return [
     'faq2_q' => 'Which app should I choose?',
     'faq2_a' => 'Choose Jupyter for Python notebooks, PyTorch, data analysis and model development; Ollama for a language-model API; or ComfyUI for image-generation workflows. Only apps compatible with the selected GPU can be ordered.',
     'faq3_q' => 'How long does preparation take?',
-    'faq3_a' => 'Allow roughly an hour when planning; this is not a delivery guarantee. Allocation waiting, app download and startup are separate panel states. After more than an hour waiting for allocation, we explain a capacity shortage if the latest check confirms it. A large image download is different from a capacity shortage.',
+    'faq3_a' => 'Allow roughly an hour when planning; this is not a delivery guarantee. Allocation waiting, app download and startup are separate panel states. After more than an hour waiting for allocation, we explain a capacity shortage if the latest check confirms it. Downloading a large application image is not the same as a capacity shortage.',
     'faq4_q' => 'When do charges begin?',
     'faq4_a' => 'Submission and allocation waiting are free. For hourly orders, the first hour is charged after app readiness is confirmed, followed by hourly usage. Sufficient credit is required before starting. A rate increase requires your renewed approval.',
     'faq5_q' => 'Does credit for 24 hours require 24 continuous hours of use?',
