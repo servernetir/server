@@ -1,0 +1,19 @@
+name: G03 offline purchase preview
+on:
+  push:
+    branches: ['seo/20261205-g03-purchase-preview']
+    paths: ['scripts/analytics-g03/**', '.github/workflows/analytics-g03-preview.yml']
+  pull_request:
+    branches: [develop]
+    paths: ['scripts/analytics-g03/**', '.github/workflows/analytics-g03-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node --check scripts/analytics-g03/purchase-preview.cjs && node scripts/analytics-g03/purchase-preview.test.cjs
