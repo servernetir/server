@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261205-1331-g03-fx-boundary",
+      "task_id": "G03",
+      "base_sha": "712ed853538b298670ee57beefc2b80864b15293",
+      "started_at_utc": "2026-12-05T13:31:28Z",
+      "lease_expires_at_utc": "2026-12-05T14:31:28Z",
+      "phase": "offline_fx_evidence_contract",
+      "note": "Continue PR832 only: immutable timestamp/provenance fixture, no production data, dispatch, translation or vendor changes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
