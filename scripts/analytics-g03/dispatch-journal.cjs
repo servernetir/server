@@ -23,9 +23,16 @@ function candidate(input){
     const normalized={...e,lines:[...e.lines].sort((a,b)=>a.id-b.id)};
     const payments=input.payments.map(p=>({id:p.id,amount:p.amount,
       paid_at:new Date(p.paid_at).toISOString(),gateway:p.gateway})).sort((a,b)=>a.id-b.id);
+    // The matcher returns monetary totals, not source ledger row identities or
+    // invoice issue time. Bind these validated facts as well so replacing a
+    // ledger row or moving the issuance instant cannot look like an exact retry.
+    // Only the fingerprint is persisted; unrelated row metadata is excluded.
+    const ledgerRows=input.entries.map(r=>({id:r.id,source_id:r.source_id,
+      kind:r.kind,amount:r.amount,occurred_at:r.occurred_at})).sort((a,b)=>a.id-b.id);
     return {status:'fixture_candidate',id:e.invoice.id,fingerprint:digest({
-      contract:'g03-fixture-v1',legacy_disabled_at:new Date(input.cutover.legacy_disabled_at).toISOString(),
-      evidence:normalized,payments,projected
+      contract:'g03-fixture-v2',legacy_disabled_at:new Date(input.cutover.legacy_disabled_at).toISOString(),
+      invoice_issued_at:new Date(input.invoice.issued_at).toISOString(),
+      evidence:normalized,payments,ledgerRows,projected
     })};
   }catch{return block('fixture_candidate_invalid');}
 }
