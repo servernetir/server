@@ -604,13 +604,13 @@
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
     "active_run": {
-      "run_id": "growth-20261205-0126-vendor-rehearsal",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "dc8f4bea934f65bc3b686217fc258ffab34f4999",
-      "started_at_utc": "2026-12-05T01:26:00Z",
-      "lease_expires_at_utc": "2026-12-05T02:26:00Z",
-      "phase": "isolated_runtime_transition_rehearsal",
-      "note": "Independent offline release safety prerequisite; no operator enrollment, production write or shared localization files."
+      "run_id": "growth-20261205-0429-g03-contract",
+      "task_id": "G03",
+      "base_sha": "23df524748a6ac2c3871191378589dca9dc5ba49",
+      "started_at_utc": "2026-12-05T04:29:00Z",
+      "lease_expires_at_utc": "2026-12-05T05:29:00Z",
+      "phase": "isolated_contract_preview",
+      "note": "Independent offline G03 design and synthetic tests only while SEC review quota blocks release; no live writes, Google sending, translation changes or financial mutation."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
@@ -850,50 +850,52 @@
         "outcome": "build_ci_passed_uninstalled",
         "pull_request": 809,
         "reason": "Expired build-only reservation; reviewed CI artifact downloaded, production still matches old framework and lock; no enrolled framework release profile."
+      },
+      {
+        "run_id": "growth-20261205-0126-vendor-rehearsal",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "dc8f4bea934f65bc3b686217fc258ffab34f4999",
+        "started_at_utc": "2026-12-05T01:26:00Z",
+        "lease_expires_at_utc": "2026-12-05T02:26:00Z",
+        "phase": "isolated_runtime_transition_rehearsal",
+        "note": "Independent offline release safety prerequisite; no operator enrollment, production write or shared localization files.",
+        "reconciled_at_utc": "2026-12-05T04:29:00Z",
+        "outcome": "contract_ci_passed_review_quota_blocked_uninstalled",
+        "pull_request": 831,
+        "reason": "Expired offline-only lease; exact PR still open and fresh version/lock observation still old. No installation claimed; do not retry an unknown deployment."
       }
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "exact_preflight_merged_vendor_profile_required",
+      "status": "transaction_contract_ci_passed_review_and_runtime_fence_required",
       "latest_receipt": {
-        "run_id": "growth-20261204-2227-framework-review",
+        "run_id": "growth-20261205-0126-vendor-rehearsal",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "78c130743a18e3686d26fbc6678fda3f5874f867",
-        "completed_at_utc": "2026-12-04T22:31:00Z",
-        "outcome": "exact_preflight_merged_vendor_profile_required",
-        "pull_request": 822,
-        "tested_head_sha": "26e7d7c9e62d2fa752ef57eaf108be1d12b235e6",
-        "merge_sha": "1c8e61e06f7667b8b311cb3b68a8dc6e1495484b",
+        "base_sha": "dc8f4bea934f65bc3b686217fc258ffab34f4999",
+        "outcome": "contract_ci_passed_review_quota_blocked_uninstalled",
+        "pull_request": 831,
+        "tested_head_sha": "ce868a7d879c53804df403c585e1e9e057b2215f",
         "ci": {
-          "push": 47411977938,
-          "push_status": "success",
-          "pr": 47411988835,
-          "pr_status": "success"
+          "push": 47461634226,
+          "pr": 47461657887,
+          "conclusion": "success"
         },
-        "review": "completed_without_findings_on_exact_head",
-        "live": {
-          "php": "8.4.28",
-          "framework": "13.43.0",
-          "package_count": 90,
-          "framework_files": 1953,
-          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
-          "metadata_hashes_match": 6,
-          "installed_profile_files": 48,
-          "framework_named_profiles": 0,
-          "ordinary_transaction_cap": 32,
-          "vendor_scope_in_transaction": false,
-          "required_delta_paths": 50,
-          "scope": "fresh read-only checks outside lock"
-        },
-        "git": "merged",
+        "review": "failed_due_to_usage_limit",
+        "git": "open_pr",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written",
-        "report": "docs/project/SEO-FRAMEWORK-EXACT-PREFLIGHT-2026-12-04.md",
+        "reconciled_at_utc": "2026-12-05T04:29:00Z",
+        "live_observation": {
+          "php": "8.4.28",
+          "framework": "v13.43.0",
+          "framework_files": 1953,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only outside release lock; not a new complete tree digest or backup"
+        },
+        "report": "https://github.com/servernetir/server/blob/ce868a7d879c53804df403c585e1e9e057b2215f/docs/project/SEO-FRAMEWORK-TRANSACTION-CONTRACT-2026-12-05.md",
         "blockers": [
-          "dedicated immutable vendor scope and coherent runtime transition not enrolled",
-          "private stage/backup/locked production preimages not verified",
-          "activation and HTTP acceptance not performed"
+          "independent review unavailable due to quota",
+          "runtime fence and exact installed vendor profile not accepted"
         ]
       },
       "next_action": "Implement dedicated exact 50-path vendor release profile in isolated checkout with independent review, preserving the ordinary 32-path cap and rejecting other vendor paths. Verify journal size, shared lock, private backup, conflict-guarded rollback and coherent FPM/worker transition before enrollment or installation. Reconcile any unknown outcome first. No dependent production release before acceptance."
@@ -1078,6 +1080,36 @@
           "dedicated immutable vendor scope and coherent runtime transition not enrolled",
           "private stage/backup/locked production preimages not verified",
           "activation and HTTP acceptance not performed"
+        ]
+      },
+      {
+        "run_id": "growth-20261205-0126-vendor-rehearsal",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "dc8f4bea934f65bc3b686217fc258ffab34f4999",
+        "outcome": "contract_ci_passed_review_quota_blocked_uninstalled",
+        "pull_request": 831,
+        "tested_head_sha": "ce868a7d879c53804df403c585e1e9e057b2215f",
+        "ci": {
+          "push": 47461634226,
+          "pr": 47461657887,
+          "conclusion": "success"
+        },
+        "review": "failed_due_to_usage_limit",
+        "git": "open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "reconciled_at_utc": "2026-12-05T04:29:00Z",
+        "live_observation": {
+          "php": "8.4.28",
+          "framework": "v13.43.0",
+          "framework_files": 1953,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only outside release lock; not a new complete tree digest or backup"
+        },
+        "report": "https://github.com/servernetir/server/blob/ce868a7d879c53804df403c585e1e9e057b2215f/docs/project/SEO-FRAMEWORK-TRANSACTION-CONTRACT-2026-12-05.md",
+        "blockers": [
+          "independent review unavailable due to quota",
+          "runtime fence and exact installed vendor profile not accepted"
         ]
       }
     ]
