@@ -1,0 +1,66 @@
+'use strict';
+// A database-backed rehearsal, explicitly limited to synthetic in-memory SQLite.
+// No production connector, credentials, file path, FX capture, or dispatch authority.
+const PAYMENT='App\\Models\\Payment', INVOICE='App\\Models\\Invoice', SERVICE='App\\Models\\Service';
+const block=reason=>({status:'blocked',reason});
+function readSyntheticSnapshot(db, id) {
+  if(!Number.isSafeInteger(id)||id<=0)return block('invalid_invoice_id');
+  let own=false,result;
+  try {
+    const databases=db.prepare('PRAGMA database_list').all();
+    if(databases.length!==1||databases[0].name!=='main'||databases[0].file!=='')
+      return block('synthetic_memory_database_required');
+    if(db.isTransaction!==false||db.prepare('PRAGMA query_only').get().query_only!==1)
+      return block('isolated_read_only_connection_required');
+    db.exec('BEGIN DEFERRED TRANSACTION'); own=true;
+    result=readRows(db,id);
+  } catch {
+    // Never return the driver's error text, SQL, or data.
+    result=block('snapshot_read_failed');
+  } finally {
+    if(own)try{db.exec('ROLLBACK');}catch{result=block('snapshot_cleanup_failed');}
+  }
+  return result;
+}
+function readRows(db,id) {
+  const all=(sql,...args)=>db.prepare(sql).all(...args).map(row=>({...row}));
+  const invoices=all('SELECT id,kind,status,currency_code,subtotal,discount,tax,total,paid,issued_at,paid_at,service_id,domain_id FROM invoices WHERE id=? LIMIT 2',id);
+  if(invoices.length!==1)return block('missing_or_duplicate_invoice');
+  const {service_id,domain_id,...invoice}=invoices[0];
+  if(invoice.kind!=='service'||invoice.status!=='paid'||!Number.isSafeInteger(service_id)||service_id<=0||domain_id!==null)
+    return block('unsupported_invoice_scope');
+  const attempts=all('SELECT p.id,p.invoice_id,p.currency_code,p.status,p.amount,p.gateway,p.paid_at,CASE WHEN p.customer_id=i.customer_id THEN 1 ELSE 0 END AS same_customer FROM payments p JOIN invoices i ON i.id=p.invoice_id WHERE p.invoice_id=? ORDER BY p.id LIMIT 101',id);
+  if(!attempts.length||attempts.length>100)return block('unsupported_attempt_count');
+  if(attempts.some(p=>p.same_customer!==1||(!['paid','failed','expired','canceled'].includes(p.status))||(p.status!=='paid'&&p.paid_at!==null)))
+    return block('ambiguous_payment_attempt');
+  const paidIds=new Set(attempts.filter(p=>p.status==='paid').map(p=>p.id));
+  const payments=attempts.filter(p=>paidIds.has(p.id)).map(({same_customer,...p})=>p);
+  const related='((source_type=? AND source_id IN (SELECT id FROM payments WHERE invoice_id=?)) OR (source_type=? AND source_id=?) OR (source_type=? AND source_id=?))';
+  const relatedArgs=[PAYMENT,id,INVOICE,id,SERVICE,service_id];
+  // Query ALL related source rows, including failed attempts, not just revenue rows.
+  const entries=all('SELECT id,source_type,source_id,kind,direction,currency_code,amount,category,CASE WHEN created_by IS NULL THEN NULL ELSE 1 END AS created_by,occurred_at FROM business_ledger WHERE '+related+' ORDER BY id LIMIT 301',...relatedArgs);
+  if(entries.length>300)return block('oversized_ledger_scope');
+  if(entries.some(e=>e.source_type===PAYMENT&&!paidIds.has(e.source_id)))
+    return block('ledger_on_nonpaid_attempt');
+  const recon=all('SELECT payment_id FROM marketing_payment_reconciliations WHERE invoice_id=? OR payment_id IN (SELECT id FROM payments WHERE invoice_id=?) ORDER BY payment_id LIMIT 101',id,id);
+  if(recon.length>100)return block('oversized_reconciliation_scope');
+  // Any linked credit movement is ambiguous for the gateway-only prototype.
+  // Read only a constant: do not copy credit amounts, notes, balances or customers.
+  if(all('SELECT 1 AS found FROM credit_ledger WHERE '+related+' LIMIT 1',...relatedArgs).length)
+    return block('related_credit_evidence');
+  const nonPayment=entries.filter(e=>e.source_type!==PAYMENT);
+  if(nonPayment.some(e=>e.kind!=='refund'&&!(e.source_type===INVOICE&&['revenue','tax_collected'].includes(e.kind))))
+    return block('nonpayment_ledger_evidence');
+  const lines=all('SELECT id,invoice_id,quantity,line_total,discount,tax_amount FROM invoice_items WHERE invoice_id=? ORDER BY id LIMIT 101',id);
+  if(!lines.length||lines.length>100)return block('unsupported_line_count');
+  return {status:'synthetic_snapshot_only',snapshot:{
+    invoice,payments,entries:entries.filter(e=>e.source_type===PAYMENT),lines,
+    // Complete ONLY for these controlled fixture tables. Never promote this
+    // envelope to production completeness or accept it as dispatch evidence.
+    scope:{invoice_id:id,complete:true,ledger_timezone:'Asia/Tehran',
+      reconciliation_payment_ids:recon.map(e=>e.payment_id),adjustment_payment_ids:[],
+      credit_sale_invoice_ids:nonPayment.filter(e=>e.source_type===INVOICE&&['revenue','tax_collected'].includes(e.kind)).map(e=>e.source_id),
+      refund_source_ids:entries.filter(e=>e.kind==='refund').map(e=>e.id)}
+  }};
+}
+module.exports={readSyntheticSnapshot};
