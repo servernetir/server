@@ -20,3 +20,4 @@ jobs:
       - run: node --check scripts/analytics-g03/settlement-evidence.cjs && node scripts/analytics-g03/settlement-evidence.test.cjs
       - run: node --check scripts/analytics-g03/snapshot-reader.cjs && node scripts/analytics-g03/snapshot-reader.test.cjs
       - run: node --check scripts/analytics-g03/fx-observation.cjs && node scripts/analytics-g03/fx-observation.test.cjs
+      - run: node --check scripts/analytics-g03/dispatch-journal.cjs && node scripts/analytics-g03/dispatch-journal.test.cjs
