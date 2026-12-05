@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261205-1033-g03-snapshot",
+      "task_id": "G03",
+      "base_sha": "0861abee4717a9e3db252907994d0fc51922cb42",
+      "started_at_utc": "2026-12-05T10:33:25Z",
+      "lease_expires_at_utc": "2026-12-05T11:03:25Z",
+      "phase": "isolated_snapshot_reader",
+      "note": "Extend existing PR832 offline only; actual SQL against synthetic SQLite, no production data, no runtime sender or translation overlap. Vendor prerequisite remains independent."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
