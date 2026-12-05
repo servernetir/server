@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261205-1033-g03-snapshot",
-      "task_id": "G03",
-      "base_sha": "0861abee4717a9e3db252907994d0fc51922cb42",
-      "started_at_utc": "2026-12-05T10:33:25Z",
-      "lease_expires_at_utc": "2026-12-05T11:03:25Z",
-      "phase": "isolated_snapshot_reader",
-      "note": "Extend existing PR832 offline only; actual SQL against synthetic SQLite, no production data, no runtime sender or translation overlap. Vendor prerequisite remains independent."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -641,54 +633,56 @@
         "id": "G03",
         "priority": "P0",
         "title": "Correct analytics net value and supported currency",
-        "status": "offline_settlement_matcher_tested_pending_private_reader_and_review",
+        "status": "synthetic_sql_snapshot_tested_pending_private_mariadb_adapter_and_review",
         "depends_on": [
           "G02"
         ],
         "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes.",
         "latest_receipt": {
-          "run_id": "growth-20261205-0730-g03-evidence",
+          "run_id": "growth-20261205-1033-g03-snapshot",
           "task_id": "G03",
-          "base_sha": "c43f02e255c9b75a457a9a53edffd127b4087d35",
-          "lease_commit": "daed9a16849ffb96e08128f26578bba0856507a1",
-          "completed_at_utc": "2026-12-05T07:35:00Z",
-          "outcome": "offline_settlement_matcher_tested_pending_private_reader_and_review",
+          "base_sha": "0861abee4717a9e3db252907994d0fc51922cb42",
+          "lease_commit": "a0af6036dbdac35b14114c5eca5e4d9a2587dd15",
+          "completed_date_utc": "2026-12-05",
+          "outcome": "synthetic_sql_snapshot_tested_pending_private_mariadb_adapter_and_review",
           "pull_request": 832,
-          "head_sha": "9a52666b6ec9e2252f99b973cceacf1af3dde525",
+          "head_sha": "46da42dae922458419b745b5da6b406409783c9b",
           "ci": {
-            "push": 47494651070,
-            "pr": 47494655358,
+            "push": 47510407323,
+            "pr": 47510412142,
             "conclusion": "success"
           },
           "tests": {
-            "isolated_v8_matcher_assertions": 40,
-            "node_ci_matcher_and_projection_assertions": 44,
-            "prior_preview_suite": "success_on_final_head",
-            "production_tests": 0
+            "sql_snapshot_scenarios_each_ci": 29,
+            "settlement_checks_each_ci": 44,
+            "prior_projection_suite": "passed",
+            "node_syntax": "passed",
+            "production_tests": 0,
+            "local_checkout_tests": 0
           },
-          "review": "final_head_not_reviewed; prior PR review failed due to quota",
+          "review": "independent exact-head review not obtained; earlier quota failure, no new paid review requested",
           "git": "committed_open_pr",
           "production_installed": false,
           "production_verified": false,
           "google_receipt": false,
-          "private_brain": "not_written; documented launcher absent at inventory-confirmed Hermes guest; no alternate destination used",
+          "private_brain": "written",
           "live_security_observation": {
             "php": "8.4.28",
             "framework": "13.43.0",
             "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
             "framework_files": 1953,
-            "scope": "approved read-only version/lock/count; not a new complete tree digest or locked backup"
+            "scope": "approved read-only version/lock/count; not a new complete tree digest or release-locked backup"
           },
-          "rollback": "Revert the offline matcher, tests, workflow change and report only if merged; no live rollback",
-          "report": "docs/project/SEO-G03-SETTLEMENT-EVIDENCE-RECEIPT-2026-12-05.md",
+          "rollback": "Revert two offline snapshot files, CI step and report only if merged; no production rollback",
+          "report": "docs/project/SEO-G03-SQL-SNAPSHOT-RECEIPT-2026-12-05.md",
           "blockers": [
-            "Private consistent DB evidence reader, frozen actual FX provenance and durable cutover deduplication not implemented",
-            "Credit-only or mixed settlements and non-service invoice kinds deliberately excluded",
+            "Production MariaDB adapter and full live morph/refund coverage not established; fixture scope cannot authorize production",
+            "Frozen actual historical FX and durable cutover deduplication not implemented",
             "Independent exact-head review and actual Google Preview/DebugView pending",
             "Vendor security prerequisite not installed"
           ]
         },
-        "next_action": "Continue PR832 after exact-head review. Implement a private consistent read of all relevant Invoice/Payment/BusinessEntry and adjustment/refund/reconciliation evidence; prove actual frozen quote and durable cutover before runtime integration. Credit-only and mixed cases remain fail-closed. No dependent production release before accepted vendor upgrade and no Google claim without Preview/DebugView."
+        "next_action": "Continue PR832 after exact-head review. Port validated bounded SQL selection to a private consistent MariaDB read-only adapter with verified schema and all refund/adjustment morph coverage, trustworthy timestamp normalization, frozen genuine quote and durable cutover. No production dispatch based on synthetic evidence. Keep vendor gate independent."
       },
       {
         "id": "G04",
@@ -1228,6 +1222,50 @@
         "blockers": [
           "Private consistent DB evidence reader, frozen actual FX provenance and durable cutover deduplication not implemented",
           "Credit-only or mixed settlements and non-service invoice kinds deliberately excluded",
+          "Independent exact-head review and actual Google Preview/DebugView pending",
+          "Vendor security prerequisite not installed"
+        ]
+      },
+      {
+        "run_id": "growth-20261205-1033-g03-snapshot",
+        "task_id": "G03",
+        "base_sha": "0861abee4717a9e3db252907994d0fc51922cb42",
+        "lease_commit": "a0af6036dbdac35b14114c5eca5e4d9a2587dd15",
+        "completed_date_utc": "2026-12-05",
+        "outcome": "synthetic_sql_snapshot_tested_pending_private_mariadb_adapter_and_review",
+        "pull_request": 832,
+        "head_sha": "46da42dae922458419b745b5da6b406409783c9b",
+        "ci": {
+          "push": 47510407323,
+          "pr": 47510412142,
+          "conclusion": "success"
+        },
+        "tests": {
+          "sql_snapshot_scenarios_each_ci": 29,
+          "settlement_checks_each_ci": 44,
+          "prior_projection_suite": "passed",
+          "node_syntax": "passed",
+          "production_tests": 0,
+          "local_checkout_tests": 0
+        },
+        "review": "independent exact-head review not obtained; earlier quota failure, no new paid review requested",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "google_receipt": false,
+        "private_brain": "written",
+        "live_security_observation": {
+          "php": "8.4.28",
+          "framework": "13.43.0",
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "framework_files": 1953,
+          "scope": "approved read-only version/lock/count; not a new complete tree digest or release-locked backup"
+        },
+        "rollback": "Revert two offline snapshot files, CI step and report only if merged; no production rollback",
+        "report": "docs/project/SEO-G03-SQL-SNAPSHOT-RECEIPT-2026-12-05.md",
+        "blockers": [
+          "Production MariaDB adapter and full live morph/refund coverage not established; fixture scope cannot authorize production",
+          "Frozen actual historical FX and durable cutover deduplication not implemented",
           "Independent exact-head review and actual Google Preview/DebugView pending",
           "Vendor security prerequisite not installed"
         ]
