@@ -1,0 +1,15 @@
+# G03 dispatch evidence identity receipt — 6 December 2026 (Tehran)
+
+Base develop `9309ca93bdcdb7b182b263c099e33148e71fb935`; lease commit `78254a0a8ad5f4f43bb1703a316c507466afcf82`. The previous explicitly offline-only expired G03 reservation was archived intact after reviewing its exact-head CI logs, not treated as production acceptance. Continued [PR832](https://github.com/servernetir/server/pull/832), final head `c79ade87e8ba208f98d8c9ac002a823a9d6f4b47`.
+
+Finding: the existing synthetic dispatch fingerprint included aggregate monetary evidence and payment identities but omitted invoice issuance instant and validated ledger row identities. A replacement ledger row with equal totals, or a valid but changed issue instant, could appear to be an exact retry. The journal already prevented a second claim; this change adds conflict detection, not a second financial ledger or a revenue change.
+
+Changed only scripts/analytics-g03/dispatch-journal.cjs and its test file on the isolated PR branch. Version the fixture fingerprint, normalize the invoice issue instant, and bind sorted validated ledger row ID/source/kind/amount/accounting date, keeping unrelated metadata out. The expense evidence participates only in the conflict fingerprint, not purchase value. Exact equivalent timezone and unordered evidence remain idempotent. Six new regression scenarios cover changed issue time, equivalent offset, replaced revenue row, changed fee evidence, ignored unrelated metadata and a confirmed claim with changed ledger identity.
+
+[Push CI](https://github.com/servernetir/server/actions/runs/47577607916) and [PR CI](https://github.com/servernetir/server/actions/runs/47577612632) completed successfully; actual job logs show 31 dispatch scenarios, 44 settlement checks, 29 SQL snapshot scenarios and 41 FX checks on each isolated CI checkout. No local checkout tests, production DB tests or independent review were performed. The fixture has no sender and cannot prove real-world deduplication, historical FX, ledger durability or Google acceptance.
+
+Approved fresh read-only host observation: PHP 8.4.28, Laravel 13.43.0, 1,953 framework files and six metadata SHA256 hashes observed. Lock SHA256 `c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b`. This was not a fresh complete tree digest, release-locked backup or deployment. PR831 remains open and no review was submitted; the vendor security gate remains unresolved. No dependent production install; no translation, financial, migration, paid or Google action. G02 unchanged.
+
+Private Brain: installed launcher on inventory-confirmed guest under configured service identity returned brain_knowledge=written. No customer data or credentials copied.
+
+Git: two commits on open PR, not merged. Installation: no. Production acceptance: no. Google acceptance: no. Rollback: revert these two offline commits if necessary, with no production rollback. Next: independent exact-head review, real contemporaneous FX and approved durable capture, MariaDB evidence and legacy cutover/consent verification; keep unresolved security gate separate. No ranking or sales impact claimed.
