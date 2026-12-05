@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261205-0429-g03-contract",
-      "task_id": "G03",
-      "base_sha": "23df524748a6ac2c3871191378589dca9dc5ba49",
-      "started_at_utc": "2026-12-05T04:29:00Z",
-      "lease_expires_at_utc": "2026-12-05T05:29:00Z",
-      "phase": "isolated_contract_preview",
-      "note": "Independent offline G03 design and synthetic tests only while SEC review quota blocks release; no live writes, Google sending, translation changes or financial mutation."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -641,11 +633,47 @@
         "id": "G03",
         "priority": "P0",
         "title": "Correct analytics net value and supported currency",
-        "status": "design_required",
+        "status": "offline_preview_tested_pending_adapter_review",
         "depends_on": [
           "G02"
         ],
-        "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes."
+        "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes.",
+        "latest_receipt": {
+          "run_id": "growth-20261205-0429-g03-contract",
+          "task_id": "G03",
+          "base_sha": "23df524748a6ac2c3871191378589dca9dc5ba49",
+          "lease_commit": "099b1f405934510304c341b812c775d0e785f979",
+          "completed_at_utc": "2026-12-05T04:33:30Z",
+          "outcome": "offline_preview_tested_pending_private_adapter_and_review",
+          "pull_request": 832,
+          "head_sha": "9e3878b6f9d82697501d1bbe20f80de2d109c56b",
+          "ci": {
+            "push": 47479142038,
+            "pr": 47479157671,
+            "conclusion": "success"
+          },
+          "tests": {
+            "isolated_v8_synthetic_checks": 35,
+            "node_ci_synthetic_checks": 35,
+            "node_syntax": "passed",
+            "production_tests": 0
+          },
+          "review": "failed_due_to_usage_limit",
+          "git": "committed_open_pr",
+          "production_installed": false,
+          "production_verified": false,
+          "google_receipt": false,
+          "private_brain": "written",
+          "rollback": "Scoped revert of four offline feature files if merged; no live rollback",
+          "report": "docs/project/SEO-G03-PURCHASE-PREVIEW-RECEIPT-2026-12-05.md",
+          "blockers": [
+            "Frozen actual FX snapshot and read-only ledger adapter not implemented",
+            "Durable cutover deduplication not proven",
+            "Independent review and actual Google Preview/DebugView pending",
+            "Vendor security prerequisite not installed"
+          ]
+        },
+        "next_action": "Review PR832 and design private read-only adapter for matched Invoice/Payment/BusinessLedger evidence, frozen dated actual FX and cutover deduplication. No runtime use or dependent production release before SEC-framework-vendor acceptance and Google Preview/DebugView."
       },
       {
         "id": "G04",
@@ -1110,6 +1138,41 @@
         "blockers": [
           "independent review unavailable due to quota",
           "runtime fence and exact installed vendor profile not accepted"
+        ]
+      },
+      {
+        "run_id": "growth-20261205-0429-g03-contract",
+        "task_id": "G03",
+        "base_sha": "23df524748a6ac2c3871191378589dca9dc5ba49",
+        "lease_commit": "099b1f405934510304c341b812c775d0e785f979",
+        "completed_at_utc": "2026-12-05T04:33:30Z",
+        "outcome": "offline_preview_tested_pending_private_adapter_and_review",
+        "pull_request": 832,
+        "head_sha": "9e3878b6f9d82697501d1bbe20f80de2d109c56b",
+        "ci": {
+          "push": 47479142038,
+          "pr": 47479157671,
+          "conclusion": "success"
+        },
+        "tests": {
+          "isolated_v8_synthetic_checks": 35,
+          "node_ci_synthetic_checks": 35,
+          "node_syntax": "passed",
+          "production_tests": 0
+        },
+        "review": "failed_due_to_usage_limit",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "google_receipt": false,
+        "private_brain": "written",
+        "rollback": "Scoped revert of four offline feature files if merged; no live rollback",
+        "report": "docs/project/SEO-G03-PURCHASE-PREVIEW-RECEIPT-2026-12-05.md",
+        "blockers": [
+          "Frozen actual FX snapshot and read-only ledger adapter not implemented",
+          "Durable cutover deduplication not proven",
+          "Independent review and actual Google Preview/DebugView pending",
+          "Vendor security prerequisite not installed"
         ]
       }
     ]
