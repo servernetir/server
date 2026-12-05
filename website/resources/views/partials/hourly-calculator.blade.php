@@ -6,6 +6,9 @@
   }
   $hvCalcConfig = ['locale' => app()->getLocale(), 'minor' => $isFa ? 1 : 100, 'minHours' => $minHours, 'plans' => $hvCalcPlans, 'text' => array_intersect_key($hvUx, array_flip(['hours', 'results', 'no_match', 'no_country', 'suggested', 'compare_limit', 'compare_empty', 'remove', 'price', 'resources', 'estimate', 'monthly', 'valid_hours', 'choose']))];
   $hvFirst = $hvCalcPlans[0] ?? null;
+  $hvPresetNumber = static fn (int $hours): string => app()->getLocale() === 'ar'
+      ? strtr((string) $hours, ['0'=>'٠', '1'=>'١', '2'=>'٢', '3'=>'٣', '4'=>'٤', '5'=>'٥', '6'=>'٦', '7'=>'٧', '8'=>'٨', '9'=>'٩'])
+      : fa_num($hours);
   $hvMoney = fn ($amount) => $isFa ? fa_num(number_format($amount)).' تومان' : '€'.number_format($amount / 100, 2, '.', '');
 @endphp
 <section class="section hv-sec hv-explorer" id="hourly-calculator" aria-labelledby="hourly-calculator-title">
@@ -21,7 +24,7 @@
         <div class="hv-hours-heading"><label for="hourly-hours">{{ $hvUx['duration'] }}</label><div><input id="hourly-hours" type="number" inputmode="numeric" min="1" max="720" step="1" value="24" aria-describedby="hourly-hours-error"> <span>{{ $hvUx['hours'] }}</span></div></div>
         <input id="hourly-range" type="range" min="1" max="720" step="1" value="24" aria-label="{{ $hvUx['duration'] }}">
         <p id="hourly-hours-error" class="hv-field-error" role="status" hidden>{{ $hvUx['valid_hours'] }}</p>
-        <div class="hv-presets" role="group" aria-label="{{ $hvUx['presets'] }}">@foreach([6, 24, 72, 168] as $hours)<button type="button" data-hourly-preset="{{ $hours }}" aria-pressed="{{ $hours === 24 ? 'true' : 'false' }}">{{ $isFa ? fa_num($hours) : $hours }} {{ $hvUx['hours'] }}</button>@endforeach</div>
+        <div class="hv-presets" role="group" aria-label="{{ $hvUx['presets'] }}">@foreach([6, 24, 72, 168] as $hours)<button type="button" data-hourly-preset="{{ $hours }}" aria-pressed="{{ $hours === 24 ? 'true' : 'false' }}">{{ trans_choice('hourly.preset_duration', $hours, ['duration' => $hvPresetNumber($hours)]) }}</button>@endforeach</div>
         <p class="hv-small">{{ $hvUx['sample_note'] }} <a href="{{ $storeUrl }}" rel="nofollow">{{ $hvUx['all_plans'] }}</a></p>
       </div>
       <div class="hv-estimator-result">
