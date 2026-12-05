@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261205-1630-g03-durable-dispatch",
+      "task_id": "G03",
+      "base_sha": "ed9a17d878c78a578c15b5e65a1d2ab3ede2c946",
+      "started_at_utc": "2026-12-05T16:30:00Z",
+      "lease_expires_at_utc": "2026-12-05T17:30:00Z",
+      "phase": "isolated_synthetic_dispatch_rehearsal",
+      "note": "Continue PR832 only; no application, translation, financial, Google or production mutation. Security gate still not installed."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
