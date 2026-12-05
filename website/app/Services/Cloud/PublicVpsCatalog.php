@@ -36,6 +36,7 @@ class PublicVpsCatalog
         $offers = $iran->merge(CloudDominance::prune($offers->reject(fn ($p) => strtoupper(substr($p->location_code, 0, 2)) === 'IR')));
         $quoteService = app(CloudPublicQuote::class);
         $rows = [];
+        $locale = app()->getLocale();
         $iranRestricted = null;
         foreach ($offers as $plan) {
             $loc = $locations->get($plan->location_code);
@@ -71,7 +72,7 @@ class PublicVpsCatalog
                 'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg(),
                 'city' => ($locations->get(CloudLocation::canonicalCode($loc->code)) ?? $loc)->cityLabel(),
                 'location' => CloudLocation::canonicalCode($loc->code),
-                'cpu' => (int) $plan->vcpu, 'cpu_kind' => $plan->cpuKindLabel(), 'arch' => strtoupper((string) $plan->arch),
+                'cpu' => (int) $plan->vcpu, 'cpu_kind' => $this->cpuKindLabel($plan, $locale), 'arch' => strtoupper((string) $plan->arch),
                 'ram_mb' => (int) $plan->ram_mb, 'ram' => $plan->ramLabel(),
                 'disk' => $plan->diskLabel(), 'traffic' => $plan->trafficLabel(),
                 'monthly' => $monthly, 'monthly_label' => cloud_price($monthly),
@@ -87,5 +88,18 @@ class PublicVpsCatalog
             <=> [$b['monthly'], $b['country'], $b['city'], $b['cpu'], $b['ram_mb'], $b['slug']]);
 
         return $rows;
+    }
+
+    private function cpuKindLabel(CloudPlan $plan, string $locale): string
+    {
+        // This shelf excludes bare metal. Use the same shared/dedicated
+        // distinction as the model, without changing product data or eligibility.
+        $dedicated = $plan->cpu_kind === 'dedicated';
+
+        return match ($locale) {
+            'fr' => $dedicated ? 'vCPU dédiés' : 'vCPU partagés',
+            'ar' => $dedicated ? 'معالج افتراضي مخصص' : 'معالج افتراضي مشترك',
+            default => $plan->cpuKindLabel($locale),
+        };
     }
 }
