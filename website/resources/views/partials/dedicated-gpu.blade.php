@@ -79,7 +79,16 @@
       <article class="gpu-dedicated-card" data-dedicated-gpu-card>
         <div class="gpu-dedicated-name">
           <span dir="ltr">{{ $card['name'] }}</span>
-          <span class="gpu-dedicated-count" dir="ltr">{{ $card['count'] }} × GPU</span>
+          <span class="gpu-dedicated-count" dir="ltr" role="img"
+            aria-label="{{ str_replace(':count', (string) $card['count'], lc([
+                'fa' => 'تعداد کارت‌های گرافیک: :count',
+                'en' => 'Number of GPUs: :count',
+                'tr' => 'GPU sayısı: :count',
+                'ru' => 'Количество видеокарт: :count',
+                'az' => 'Videokartların sayı: :count',
+                'fr' => 'Nombre de GPU : :count',
+                'ar' => 'عدد وحدات معالجة الرسومات: :count',
+            ])) }}">{{ $card['count'] }} × GPU</span>
         </div>
         <h3 dir="ltr">{{ $card['gpu'] }}</h3>
         <span class="gpu-dedicated-pending">{{ __('dedicated_gpu.physical') }}</span>
@@ -96,10 +105,10 @@
             <div class="gpu-dedicated-offer">
               <h4>{{ $offer['location'] }}</h4>
               @if($offer['monthly'])
-                <div class="gpu-dedicated-price">{{ $offer['monthly'] }}</div>
+                <div class="gpu-dedicated-price"><bdi>{{ $offer['monthly'] }}</bdi></div>
                 <span class="gpu-dedicated-pending">{{ __('dedicated_gpu.monthly') }}</span>
-                <div class="gpu-dedicated-sub"><span>{{ __('dedicated_gpu.setup') }}</span><b>{{ $offer['setup'] }}</b></div>
-                <div class="gpu-dedicated-sub"><span>{{ __('dedicated_gpu.first') }}</span><b>{{ $offer['first'] }}</b></div>
+                <div class="gpu-dedicated-sub"><span>{{ __('dedicated_gpu.setup') }}</span><b><bdi>{{ $offer['setup'] }}</bdi></b></div>
+                <div class="gpu-dedicated-sub"><span>{{ __('dedicated_gpu.first') }}</span><b><bdi>{{ $offer['first'] }}</bdi></b></div>
                 @if($offer['url'])
                   <a class="btn btn-primary" href="{{ $offer['url'] }}">{{ __('dedicated_gpu.order') }}</a>
                 @elseif($offer['delivery_unavailable'] ?? false)
