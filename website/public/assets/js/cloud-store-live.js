@@ -38,7 +38,7 @@
     if (!a || !a.href || a.target && a.target !== '_self' || a.hasAttribute('download')) { return null; }
     if (a.getAttribute('aria-disabled') === 'true' || a.hasAttribute('data-no-live')) { return null; }
     var r = root();
-    if (!r || !r.contains(a)) { return null; }
+    if (!r || !r.contains(a) || r.hasAttribute('data-live-off')) { return null; }
     var u;
     try { u = new URL(a.href, location.href); } catch (e) { return null; }
     if (u.origin !== location.origin || u.pathname !== basePath) { return null; }
@@ -99,7 +99,24 @@
 
     var apply = function () {
       var node = document.importNode(fresh, true);
+
+      // کرهٔ زمین (cloud-store-globe.js) یک canvasِ زنده با شنونده‌های خودش است؛
+      // همان گره را نگه می‌داریم تا چرخش و حالتش قطع نشود و دوباره بوت نشود.
+      var oldGlobe = cur.querySelector('.cvx-globe-panel');
+      var newGlobe = node.querySelector('.cvx-globe-panel');
+      if (oldGlobe && newGlobe) { newGlobe.parentNode.replaceChild(oldGlobe, newGlobe); }
+
+      // جست‌وجو و اسکرولِ فهرستِ کشورها همان‌جا که کاربر رها کرده بود می‌ماند.
+      var oldSearch = cur.querySelector('#cvx-search');
+      var newSearch = node.querySelector('#cvx-search');
+      var query = oldSearch ? oldSearch.value : '';
+      if (newSearch && query) { newSearch.value = query; }
+      var oldList = cur.querySelector('#cvx-results');
+      var listTop = oldList ? oldList.scrollTop : 0;
+
       cur.parentNode.replaceChild(node, cur);
+      var newList = node.querySelector('#cvx-results');
+      if (newList && listTop) { newList.scrollTop = listTop; }
       if (doc.title) { document.title = doc.title; }
       if (push) { history.pushState({ cvbLive: 1 }, '', url); }
       runScripts(node);

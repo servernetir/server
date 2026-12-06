@@ -24,7 +24,7 @@
      در head و defer است تا با خودِ بخشِ جابه‌جاشونده دوباره اجرا نشود. --}}
 <script src="{{ asset_ver('assets/js/cloud-store-live.js') }}" defer></script>
 @endpush
-<div id="cvb-live" class="cvb-live">
+<div id="cvb-live" class="cvb-live"@if($gpuMode ?? false) data-live-off @endif>
 
 {{-- سرصفحهٔ صفحه: **یک سطر**، نه یک بلوکِ بازاریابی.
      تا دیروز این‌جا مسیرِ راهنما + عنوان + یک بندِ آموزشی + یک نشانِ تبلیغاتی
