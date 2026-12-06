@@ -44,6 +44,52 @@
         ->take(6)
         ->values();
 
+    $attrs    = (array) ($part->attrs ?? []);
+    $units    = (int) ($attrs['cores'] ?? 8);
+    $catLabel = $label;
+    $condTxt  = \App\Services\Shop\HardwarePresentation::condition($part->condition);
+    $stockTxt = \App\Services\Shop\HardwarePresentation::stock($part);
+
+    // مقایسهٔ سریع: ویژگی‌های عددیِ همین قطعه در برابرِ حداکثر سه گزینهٔ نزدیک.
+    $vsParts = collect([$part])->merge($related->take(3))->values();
+    $vsRows  = [];
+    foreach (\App\Models\ServerPart::ATTR_LABELS as $key => $meta2) {
+        if (! is_numeric($attrs[$key] ?? null)) {
+            continue;
+        }
+        $vals = $vsParts->map(fn ($p) => is_numeric(((array) ($p->attrs ?? []))[$key] ?? null) ? (float) $p->attrs[$key] : null)->all();
+        $nums = array_filter($vals, fn ($v) => $v !== null);
+        $best = count($nums) > 1 ? (($meta2['higher_better'] ?? true) ? max($nums) : min($nums)) : null;
+        $vsRows[] = ['label' => $meta2[$loc] ?? $meta2['en'], 'unit' => $meta2['unit'] ?? '', 'vals' => $vals, 'best' => $best];
+    }
+
+    // پرسش‌های متداول — فقط از داده‌ای که همین صفحه نشان می‌دهد ساخته می‌شوند.
+    $faq = [];
+    if ($keySpecs->isNotEmpty()) {
+        $faq[] = [__('part_page.faq_specs_q', ['name' => $part->label()]),
+                  $keySpecs->map(fn ($r) => $r['label'].': '."\u{2068}".$r['value']."\u{2069}")->implode(' · ')];
+    }
+    if ($gens) {
+        $faq[] = [__('part_page.faq_compat_q', ['name' => $part->label()]),
+                  __('part_page.faq_compat_a', ['name' => $part->label(), 'gens' => implode('، ', array_map(fn ($g) => str_replace('gen', 'Gen', $g), $gens)), 'note' => __('shop_seo.part_compat_note')])];
+    }
+    $faq[] = [__('part_page.faq_cond_q', ['name' => $part->label()]),
+              __('part_page.faq_cond_a', ['cond' => $condTxt, 'stock' => $stockTxt, 'photo' => \App\Services\Shop\HardwarePresentation::text('photo_reference')])];
+    $faq[] = [__('part_page.faq_price_q', ['name' => $part->label()]),
+              $price !== null
+                ? __('part_page.faq_price_a', ['name' => $part->label(), 'price' => $price, 'note' => __('ui.parts_eur_note')])
+                : __('part_page.faq_price_quote', ['copy' => __('shop_seo.stock_copy')])];
+    $faq[] = [__('part_page.faq_quote_q'), __('shop_seo.stock_copy')];
+
+    $faqLd = [
+        '@'.'context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(fn ($qa) => [
+            '@type' => 'Question', 'name' => $qa[0],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]],
+        ], $faq),
+    ];
+
     $ld = [
         '@'.'context' => 'https://schema.org',
         '@type' => 'Product',
@@ -65,6 +111,13 @@
         $ld['offers'] = $offer;
     }
     $ld['sku'] = $part->slug;
+    if ($specs) {
+        $ld['additionalProperty'] = array_values(array_map(fn ($row) => [
+            '@type' => 'PropertyValue',
+            'name' => (string) lc((array) ($row['label'] ?? [])),
+            'value' => (string) lc((array) ($row['value'] ?? [])),
+        ], $specs));
+    }
 
     $crumbs = [
         '@'.'context' => 'https://schema.org',
@@ -81,9 +134,11 @@
 
     $sections = array_filter([
         'pv-specs'    => $specs ? __('ui.parts_specs') : null,
+        'pv-vs'       => count($vsRows) && $vsParts->count() > 1 ? __('part_page.vs_title') : null,
         'pv-overview' => $paras ? __('ui.parts_overview') : null,
         'pv-guide'    => \App\Services\Shop\HardwarePresentation::text('decision_guide'),
         'pv-check'    => __('shop_seo.part_check_title', ['name' => $part->label()]),
+        'pv-faq'      => __('part_page.faq_title', ['name' => $part->label()]),
         'pv-related'  => $related->isNotEmpty() ? __('ui.parts_related') : null,
     ]);
 @endphp
@@ -92,6 +147,7 @@
 @if(isset($ld['offers']))
 <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endif
+<script type="application/ld+json">{!! json_encode($faqLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <script type="application/ld+json">{!! json_encode($crumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endpush
 
@@ -201,30 +257,37 @@
           </div>
           <div class="pv-buy-actions">
             <a class="btn btn-primary pv-cta" href="{{ $quoteUrl }}">
-              <svg class="icon"><use href="#i-headset"/></svg>{{ __('part_finder.quote_cta') }}
+              <svg class="icon"><use href="#i-headset"/></svg>{{ __('ui.parts_quote') }}
             </a>
-            <a class="btn btn-glass pv-cta-2" href="{{ $compareUrl }}">
-              <svg class="icon"><use href="#i-layout"/></svg>{{ __('ui.parts_compare') }}
-            </a>
+            {{-- «مقایسه» و «افزودن به مقایسه» یکی شدند: یک دکمهٔ دووضعیتی روی همان
+                 چک‌باکسِ `.sp-cmp-box` که نوارِ شناورِ مقایسه می‌شنود. --}}
+            <label class="btn btn-glass pv-cmp-toggle">
+              <input type="checkbox" class="sp-cmp-box" value="{{ $part->slug }}">
+              <svg class="icon pv-cmp-off"><use href="#i-plus"/></svg><svg class="icon pv-cmp-on"><use href="#i-check"/></svg>
+              <span class="pv-cmp-off">{{ __('ui.parts_compare_add') }}</span><span class="pv-cmp-on">{{ __('part_page.cmp_added') }}</span>
+            </label>
           </div>
-          <label class="pv-cmp sp-cmp standalone">
-            <input type="checkbox" class="sp-cmp-box" value="{{ $part->slug }}">
-            <span>{{ __('ui.parts_compare_add') }}</span>
-          </label>
         </div>
       </div>
     </div>
 
     {{-- کاشی‌های مشخصاتِ کلیدی --}}
     @if($keySpecs->isNotEmpty())
-      <ul class="pv-stats">
+      <ul class="pv-stats" data-pv-glow-scope>
+        <li class="pv-emblem pv-glow pv-in" data-glow>
+          @include('partials.part-emblem', ['emblemCat' => $part->category, 'emblemUnits' => $units])
+          <span class="pv-emblem-cap">
+            <b>{{ $catLabel }}</b>
+            <small><bdi>{{ $part->brand }}</bdi>@if($part->category === 'cpu' && isset($attrs['cores'])) · {{ __('part_page.emblem_units', ['count' => $attrs['cores']]) }}@endif</small>
+          </span>
+        </li>
         @foreach($keySpecs as $i => $ks)
           @php
             // فقط عددِ ابتدای مقدار شمرده می‌شود («2.6 GHz» ⇒ 2.6 + « GHz»)؛
             // مقدارِ متنی (مثلاً «Ivy Bridge-EP») همان‌طور که هست می‌ماند.
             $num = preg_match('/^(\d+(?:\.\d+)?)(.*)$/u', $ks['value'], $mm) ? $mm : null;
           @endphp
-          <li class="pv-stat pv-in" style="--d:{{ 0.05 * $i }}s">
+          <li class="pv-stat pv-glow pv-in" data-glow style="--d:{{ 0.05 * $i }}s">
             <span class="pv-stat-k">{{ $ks['label'] }}</span>
             <b class="pv-stat-v" dir="ltr">
               @if($num)
@@ -242,13 +305,14 @@
 
 {{-- ═══════════════ ناوبریِ بخش‌ها ═══════════════ --}}
 <nav class="pv-tabs" aria-label="{{ $part->label() }}">
+  <i class="pv-progress" data-pv-progress aria-hidden="true"></i>
   <div class="container pv-tabs-in">
     @foreach($sections as $id => $title)
       <a href="#{{ $id }}" data-pv-tab="{{ $id }}">{{ \Illuminate\Support\Str::limit($title, 34) }}</a>
     @endforeach
     <a class="pv-tabs-cta" href="{{ $quoteUrl }}">
       @if($price !== null)<b>{{ $price }}</b>@endif
-      <span>{{ __('part_finder.quote_cta') }}</span>
+      <span>{{ __('ui.parts_quote') }}</span>
     </a>
   </div>
 </nav>
@@ -272,6 +336,53 @@
             </div>
           @endforeach
         </div>
+      </section>
+    @endif
+
+    @if(isset($sections['pv-vs']))
+      <section class="pv-sec" id="pv-vs">
+        <h2 class="pv-h2"><svg class="icon"><use href="#i-gauge"/></svg>{{ __('part_page.vs_title') }}</h2>
+        <p class="pv-muted">{{ __('part_page.vs_note') }}</p>
+        <div class="pv-vs-wrap">
+          <table class="pv-vs">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                @foreach($vsParts as $j => $vp)
+                  <th scope="col" @class(['me' => $j === 0])>
+                    @if($j === 0)<span class="pv-vs-me">{{ __('part_page.vs_this') }}</span>@endif
+                    @if($j === 0){{ $vp->label() }}@else<a href="{{ lroute('parts.show', [$vp->category, $vp->slug]) }}">{{ $vp->label() }}</a>@endif
+                  </th>
+                @endforeach
+              </tr>
+            </thead>
+            <tbody>
+              @foreach($vsRows as $row)
+                <tr>
+                  <th scope="row">{{ $row['label'] }}</th>
+                  @foreach($row['vals'] as $j => $v)
+                    @php($pct = ($v !== null && $row['best']) ? max(6, min(100, round($v / max($row['vals']) * 100))) : 0)
+                    <td @class(['me' => $j === 0, 'best' => $v !== null && $row['best'] !== null && (float) $v === (float) $row['best']])>
+                      @if($v === null)
+                        <span class="pv-vs-na">—</span>
+                      @else
+                        <span class="pv-vs-v" dir="ltr">{{ rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.') }}<small>{{ $row['unit'] }}</small></span>
+                        <i class="pv-vs-bar" style="--w:{{ $pct }}%"></i>
+                      @endif
+                    </td>
+                  @endforeach
+                </tr>
+              @endforeach
+              <tr class="pv-vs-price">
+                <th scope="row">{{ __('part_page.vs_price') }}</th>
+                @foreach($vsParts as $j => $vp)
+                  <td @class(['me' => $j === 0])>{{ $vp->displayPrice() ?? __('ui.parts_quote') }}</td>
+                @endforeach
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="pv-vs-open" href="{{ $compareUrl }}">{{ __('part_page.vs_open') }} <svg class="icon dir"><use href="#i-arrow"/></svg></a>
       </section>
     @endif
 
@@ -312,7 +423,19 @@
       <p>{{ __('shop_seo.part_compat_note') }}</p>
     </section>
 
-    @include('partials.hardware-stock-quote', ['quoteSlug' => $part->slug])
+    <section class="pv-sec" id="pv-faq">
+      <h2 class="pv-h2"><svg class="icon"><use href="#i-message"/></svg>{{ __('part_page.faq_title', ['name' => $part->label()]) }}</h2>
+      <div class="pv-faq">
+        @foreach($faq as $i => $qa)
+          <details class="faq pv-faq-item" @if($i === 0) open @endif>
+            <summary>{{ $qa[0] }}<svg class="icon"><use href="#i-plus"/></svg></summary>
+            <div class="body">{{ $qa[1] }}</div>
+          </details>
+        @endforeach
+      </div>
+    </section>
+
+    @include('partials.hardware-stock-quote', ['quoteSlug' => $part->slug, 'quoteLabel' => __('ui.parts_quote')])
     @if($part->category === 'gpu')
       <p class="hw-note"><a href="{{ lroute('gpu') }}">{{ __('shop_seo.rent_gpu') }}</a></p>
     @endif
@@ -347,7 +470,7 @@
     <b>{{ $part->label() }}</b>
     <span>{{ $price ?? __('ui.parts_quote') }}</span>
   </div>
-  <a class="btn btn-primary" href="{{ $quoteUrl }}" tabindex="-1">{{ __('part_finder.quote_cta') }}</a>
+  <a class="btn btn-primary" href="{{ $quoteUrl }}" tabindex="-1">{{ __('ui.parts_quote') }}</a>
 </div>
 
 {{-- نمایشِ بزرگِ تصویر --}}

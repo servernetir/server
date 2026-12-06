@@ -124,13 +124,53 @@
     revealTargets.forEach(function (el) { el.classList.add('is-in'); });
   }
 
+  /* ── نشانِ متحرکِ دسته: «پرشدن» وقتی دیده شد ─────────────────────── */
+  var emblem = root.querySelector('.pv-emblem');
+  if (emblem && !reduce && 'IntersectionObserver' in window) {
+    emblem.classList.add('pv-anim');
+    var eo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        emblem.classList.add('is-in');
+        eo.disconnect();
+      });
+    }, { threshold: .35 });
+    eo.observe(emblem);
+  }
+
+  /* ── کارت‌های درخشان: موقعیتِ نشانگر نسبت به هر کارت ───────────────── */
+  var glowCards = root.querySelectorAll('[data-glow]');
+  if (glowCards.length && !reduce && window.matchMedia('(hover: hover)').matches) {
+    var gx = 0, gy = 0, gPending = false;
+    var paintGlow = function () {
+      gPending = false;
+      glowCards.forEach(function (c) {
+        var r = c.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+        c.style.setProperty('--x', (gx - r.left).toFixed(1));
+        c.style.setProperty('--y', (gy - r.top).toFixed(1));
+        c.style.setProperty('--xp', Math.max(0, Math.min(1, (gx - r.left) / r.width)).toFixed(3));
+        c.style.setProperty('--yp', Math.max(0, Math.min(1, (gy - r.top) / r.height)).toFixed(3));
+      });
+    };
+    document.addEventListener('pointermove', function (e) {
+      gx = e.clientX; gy = e.clientY;
+      if (!gPending) { gPending = true; requestAnimationFrame(paintGlow); }
+    }, { passive: true });
+  }
+
   /* ── نوارِ بخش‌ها: بخشِ فعال + نمایشِ دکمهٔ خرید پس از چسبیدن ─────── */
   var tabs = root.querySelector('.pv-tabs');
   var links = tabs ? tabs.querySelectorAll('[data-pv-tab]') : [];
   var buy = document.getElementById('pv-buy');
   var dock = root.querySelector('[data-pv-dock]');
 
+  var progress = root.querySelector('[data-pv-progress]');
   var onScroll = function () {
+    if (progress) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.setProperty('--p', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : 0);
+    }
     var headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 112;
     if (tabs) tabs.classList.toggle('stuck', tabs.getBoundingClientRect().top <= headerH + 1 && window.scrollY > 200);
 
