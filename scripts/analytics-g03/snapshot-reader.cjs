@@ -35,6 +35,30 @@ function readRows(db,id) {
     return block('ambiguous_payment_attempt');
   const paidIds=new Set(attempts.filter(p=>p.status==='paid').map(p=>p.id));
   const payments=attempts.filter(p=>paidIds.has(p.id)).map(({same_customer,...p})=>p);
+  // BusinessLedger::recordRefundFor uses SnappPayOrderEvent as its source,
+  // not the invoice/payment. Inspect both directions of the order link,
+  // before classifying a paid invoice as complete. Never read payloads,
+  // transaction IDs, mobile numbers or remote payment tokens.
+  const orderScope='(o.invoice_id=? OR o.payment_id IN (SELECT id FROM payments WHERE invoice_id=?))';
+  const snappOrders=all('SELECT o.id,o.invoice_id,o.payment_id,o.state,o.amount,CASE WHEN o.customer_id=i.customer_id THEN 1 ELSE 0 END AS same_customer FROM snapppay_orders o JOIN invoices i ON i.id=? WHERE '+orderScope+' ORDER BY o.id LIMIT 101',id,id,id);
+  if(snappOrders.length>100)return block('oversized_snappay_scope');
+  const snappPaid=payments.filter(p=>p.gateway==='snappay');
+  const seenOrders=new Set(),seenPayments=new Set();
+  for(const o of snappOrders){
+    const p=snappPaid.find(p=>p.id===o.payment_id);
+    if(!Number.isSafeInteger(o.id)||o.id<=0||seenOrders.has(o.id)||seenPayments.has(o.payment_id)||
+      !p||o.invoice_id!==id||o.same_customer!==1||o.state!=='settled'||o.amount!==p.amount)
+      return block('unverified_snappay_order');
+    seenOrders.add(o.id);seenPayments.add(o.payment_id);
+  }
+  if(seenPayments.size!==snappPaid.length)return block('unverified_snappay_order');
+  // A mutation attempt is ambiguous even if its audit row reports failure:
+  // remote success and local bookkeeping are not an atomic transaction.
+  // Any event-linked business ledger entry also requires reconciliation.
+  if(all("SELECT 1 AS found FROM snapppay_order_events e JOIN snapppay_orders o ON o.id=e.snapppay_order_id WHERE "+orderScope+" AND (e.kind IS NULL OR lower(e.kind) IN ('update','cancel','refund')) LIMIT 1",id,id).length)
+    return block('snappay_mutation_evidence');
+  if(all('SELECT 1 AS found FROM business_ledger b JOIN snapppay_order_events e ON b.source_id=e.id JOIN snapppay_orders o ON o.id=e.snapppay_order_id WHERE b.source_type=? AND '+orderScope+' LIMIT 1','App\\Models\\SnappPayOrderEvent',id,id).length)
+    return block('snappay_event_ledger_evidence');
   const related='((source_type=? AND source_id IN (SELECT id FROM payments WHERE invoice_id=?)) OR (source_type=? AND source_id=?) OR (source_type=? AND source_id=?))';
   const relatedArgs=[PAYMENT,id,INVOICE,id,SERVICE,service_id];
   // Query ALL related source rows, including failed attempts, not just revenue rows.
