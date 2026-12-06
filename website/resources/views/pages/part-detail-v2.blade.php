@@ -275,6 +275,7 @@
     @if($keySpecs->isNotEmpty())
       <ul class="pv-stats" data-pv-glow-scope>
         <li class="pv-emblem pv-glow pv-in" data-glow>
+          <span class="pv-glow-o" aria-hidden="true"></span>
           @include('partials.part-emblem', ['emblemCat' => $part->category, 'emblemUnits' => $units])
           <span class="pv-emblem-cap">
             <b>{{ $catLabel }}</b>
@@ -288,6 +289,7 @@
             $num = preg_match('/^(\d+(?:\.\d+)?)(.*)$/u', $ks['value'], $mm) ? $mm : null;
           @endphp
           <li class="pv-stat pv-glow pv-in" data-glow style="--d:{{ 0.05 * $i }}s">
+            <span class="pv-glow-o" aria-hidden="true"></span>
             <span class="pv-stat-k">{{ $ks['label'] }}</span>
             <b class="pv-stat-v" dir="ltr">
               @if($num)
