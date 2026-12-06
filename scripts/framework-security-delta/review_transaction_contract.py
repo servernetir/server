@@ -8,8 +8,10 @@ import io
 import json
 import os
 import re
+import shutil
 import stat
 import tarfile
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -98,14 +100,66 @@ def review_payload_capacity(payload, pins, *, reconciled):
             'reconciled_stage_verified': reconciled, 'production_install_authorized': False}
 
 
-def inspect_archive(data):
+def archive_payload(data):
     pins = v.verify_artifact(data)
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         tar = archive.read('framework-delta.tar.gz')
     with tarfile.open(fileobj=io.BytesIO(tar), mode='r:gz') as archive:
         payload = {m.name[len('payload/'):]: archive.extractfile(m).read()
                    for m in archive if m.isfile() and m.name.startswith('payload/')}
+    review_payload_capacity(payload, pins, reconciled=False)
+    return pins, payload
+
+
+def inspect_archive(data):
+    pins, payload = archive_payload(data)
     return pins, review_payload_capacity(payload, pins, reconciled=False)
+
+
+def assemble_private_stage(data, reconciled_maps, parent):
+    """Assemble a new offline private directory from the original pinned archive.
+
+    Map bytes must be supplied by an authorized private handoff; they are not
+    fetched from the live tree or inferred from the raw CI maps. Nothing here
+    enrolls a profile, acquires a release lock, or authorizes installation.
+    """
+    pins, raw = archive_payload(data)
+    return _assemble_verified_payload(raw, pins, reconciled_maps, parent)
+
+
+def _assemble_verified_payload(raw, pins, reconciled_maps, parent):
+    review_payload_capacity(raw, pins, reconciled=False)
+    require(type(reconciled_maps) is dict and set(reconciled_maps) == set(v.MAPS),
+            'exact two reconciled maps required')
+    payload = dict(raw)
+    payload.update(reconciled_maps)
+    # Verify all 50 final hashes and bounds before creating anything.
+    review_payload_capacity(payload, pins, reconciled=True)
+    require(isinstance(parent, Path) and parent.is_absolute() and parent.resolve() == parent,
+            'invalid private stage parent')
+    st = parent.lstat()
+    require(stat.S_ISDIR(st.st_mode) and st.st_uid == os.geteuid()
+            and stat.S_IMODE(st.st_mode) == 0o700, 'private stage parent required')
+    # Only a new random child of a caller-owned private directory is created.
+    # This is offline staging, not an installer or a hostile-writer boundary.
+    root = Path(tempfile.mkdtemp(prefix='framework-candidate-', dir=parent))
+    try:
+        for path, body in sorted(payload.items()):
+            target = root / path
+            directory = root
+            for part in Path(path).parts[:-1]:
+                directory = directory / part
+                directory.mkdir(mode=0o700, exist_ok=True)
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(body)
+        result = inspect_stage(root, pins)
+        return root, result
+    except BaseException:
+        # Only clean up the random child created above. Never touch the
+        # supplied parent or pre-existing candidate directories.
+        shutil.rmtree(root)
+        raise
 
 
 def inspect_rebuild(root):
