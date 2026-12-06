@@ -225,8 +225,9 @@ class InternationalMarketSharedHomeTest extends TestCase
                 '3072 GB/mois, plafond strict', '3072 GB شهريًا، حد صارم',
             ]],
             ['lightnode', 1024, ['charge_mode' => 'PayByBandwidth', 'bandwidth_mbps' => 100], [
-                'Тариф с пропускной способностью 100 Mbps', '100 Mbps bant genişliyi tarifi',
-                'Offre de bande passante 100 Mbps', 'خطة عرض نطاق 100 Mbps',
+                // PayByBandwidth bills port speed and hours only: no volume cap.
+                'Безлимитный объём · порт 100 Mbps', 'Limitsiz həcm · 100 Mbps port',
+                'Volume illimité · port 100 Mbps', 'حجم غير محدود · منفذ 100 Mbps',
             ]],
             ['lightnode', 1024, ['bandwidth_mbps' => 100], [
                 '1024 GB/мес., почасовая квота · 100 Mbps', '1024 GB/ay, saatlıq kvota · 100 Mbps',
