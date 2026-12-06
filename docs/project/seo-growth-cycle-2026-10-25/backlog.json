@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261206-0130-g03-pipeline",
+      "task_id": "G03",
+      "base_sha": "ee58e47c2c05eacaef4a72789c4d3ec67c521639",
+      "started_at_utc": "2026-12-06T01:30:00Z",
+      "lease_expires_at_utc": "2026-12-06T02:00:00Z",
+      "phase": "isolated_synthetic_pipeline_integration",
+      "note": "PR832 only; integrate isolated snapshot, frozen FX and dispatch fixture boundaries. No app, localization, financial, network, Google or production mutations."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
