@@ -603,7 +603,14 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261206-1034-g03-mixed-evidence",
+      "task_id": "G03",
+      "base_sha": "0b19dec74f57e9436f2ff764edd6c9e29d45eccb",
+      "claimed_at_utc": "2026-12-06T10:34:00Z",
+      "expires_at_utc": "2026-12-06T10:54:00Z",
+      "scope": "offline PR832 synthetic mixed settlement proof only; no runtime or financial changes"
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
