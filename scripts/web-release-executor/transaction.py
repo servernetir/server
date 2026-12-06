@@ -38,6 +38,7 @@ from localization_shared_home_scope import (
 )
 from dedicated_gpu_preview_followup_scope import GPU_PREVIEW_FOLLOWUP_RELEASE, expected_rows as gpu_preview_followup_rows
 from dedicated_gpu_compact_scope import GPU_COMPACT_RELEASE, expected_rows as gpu_compact_rows
+from parts_product_page_scope import PARTS_PAGE_RELEASE, expected_rows as parts_page_rows
 from refund_history_scope import REFUND_HISTORY_RELEASE, expected_rows as refund_history_rows
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, expected_rows as refund_credit_netting_rows
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
@@ -235,6 +236,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gpu_preview_followup_transaction_scope')
     if release == GPU_COMPACT_RELEASE and rows != gpu_compact_rows():
         raise ReleaseError('invalid_gpu_compact_transaction_scope')
+    if release == PARTS_PAGE_RELEASE and rows != parts_page_rows():
+        raise ReleaseError('invalid_parts_page_transaction_scope')
     if release == REFUND_HISTORY_RELEASE and rows != refund_history_rows():
         raise ReleaseError('invalid_refund_history_transaction_scope')
     if release == REFUND_CREDIT_NETTING_RELEASE and rows != refund_credit_netting_rows():
