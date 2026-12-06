@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -96,10 +97,60 @@ class ReviewTests(unittest.TestCase):
                 self.contract(fixture())
 
 
+    def test_payload_capacity_and_reconciled_map_boundary(self):
+        pins = fixture()
+        payload = {p: ('new:' + p).encode() for p in pins}
+        with patch.object(c, 'PIN_DIGEST', v.digest(pins)):
+            result = c.review_payload_capacity(payload, pins, reconciled=True)
+            self.assertEqual(result['payload_files'], 50)
+            self.assertTrue(result['reconciled_stage_verified'])
+            self.assertFalse(result['production_install_authorized'])
+            self.assertEqual(c.PAYLOAD_LIMIT, t.LIMIT)
+            raw = dict(payload)
+            raw[next(iter(v.MAPS))] = b'raw synthetic Composer map'
+            report = c.review_payload_capacity(raw, pins, reconciled=False)
+            self.assertFalse(report['reconciled_stage_verified'])
+            self.assertFalse(report['production_install_authorized'])
+            with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
+                c.review_payload_capacity(raw, pins, reconciled=True)
+            raw['composer.lock'] = b'wrong'
+            with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
+                c.review_payload_capacity(raw, pins, reconciled=False)
+            with self.assertRaisesRegex(ValueError, 'payload scope'):
+                c.review_payload_capacity({}, pins, reconciled=True)
+            with patch.object(c, 'PAYLOAD_LIMIT', 1), self.assertRaisesRegex(ValueError, 'byte limit'):
+                c.review_payload_capacity(payload, pins, reconciled=True)
+
+    def test_stage_rejects_extra_missing_and_symlink(self):
+        pins = fixture()
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
+            root = Path(directory).resolve()
+            for path in pins:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(('new:' + path).encode())
+            self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
+            extra = root / 'extra'
+            extra.write_bytes(b'wrong')
+            with self.assertRaisesRegex(ValueError, 'unexpected stage entry'):
+                c.inspect_stage(root, pins)
+            extra.unlink()
+            target = root / 'composer.lock'
+            target.unlink()
+            with self.assertRaisesRegex(ValueError, 'payload scope'):
+                c.inspect_stage(root, pins)
+            target.symlink_to(root / 'vendor/composer/installed.json')
+            with self.assertRaisesRegex(ValueError, 'nonregular stage entry'):
+                c.inspect_stage(root, pins)
+
+
 @unittest.skipUnless(os.environ.get('FRAMEWORK_REBUILD'), 'exact rebuild not supplied')
 class ExactRebuild(unittest.TestCase):
     def test_actual_reviewed_pins_and_journal(self):
-        pins = v.verify_rebuild(Path(os.environ['FRAMEWORK_REBUILD']).resolve())
+        pins, capacity = c.inspect_rebuild(Path(os.environ['FRAMEWORK_REBUILD']).resolve())
+        self.assertEqual(capacity['payload_files'], 50)
+        self.assertFalse(capacity['reconciled_stage_verified'])
+        self.assertFalse(capacity['production_install_authorized'])
         result = c.review_contract(pins)
         self.assertEqual(len(result['rows']), 50)
         self.assertEqual(result['pin_digest'], v.PINS_SHA)
