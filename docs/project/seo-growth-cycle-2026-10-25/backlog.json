@@ -603,14 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261206-0730-g03-credit-evidence",
-      "task_id": "G03",
-      "base_sha": "be294d8107c22a7620b0a9c230d2e48108741c73",
-      "started_at_utc": "2026-12-06T07:30:00Z",
-      "expires_at_utc": "2026-12-06T08:00:00Z",
-      "scope": "PR832 isolated synthetic credit-only settlement evidence; no live data, app, translations, or deployment"
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -640,35 +633,35 @@
         "id": "G03",
         "priority": "P0",
         "title": "Correct analytics net value and supported currency",
-        "status": "offline_wire_preview_ci_verified_pending_review_and_real_integration",
+        "status": "offline_credit_only_evidence_ci_verified_pending_review_and_real_integration",
         "depends_on": [
           "G02"
         ],
         "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes.",
         "latest_receipt": {
-          "run_id": "growth-20261206-0435-g03-wire-contract",
+          "run_id": "growth-20261206-0730-g03-credit-evidence",
           "task_id": "G03",
-          "base_sha": "5651803f6f837988835faf69f77bd80a57d10a68",
-          "lease_commit": "53b43542b1b23971cfeef33f15344f07ba73be34",
+          "base_sha": "be294d8107c22a7620b0a9c230d2e48108741c73",
+          "lease_commit": "abdabf42a98107db71c27b2d5551f3f7457c17e5",
           "completed_date_utc": "2026-12-06",
-          "outcome": "offline_wire_preview_ci_verified_pending_review_and_real_integration",
+          "outcome": "offline_credit_only_evidence_ci_verified_pending_review_and_real_integration",
           "pull_request": 832,
-          "head_sha": "5eefcbd3c8dc5b088a889c9bb856265cdb52168d",
+          "head_sha": "ddb8041d3f87bea794ae70bbd69e863438fa1002",
           "ci": {
-            "push": 47609228526,
-            "pr": 47609230082,
+            "push": 47623370154,
+            "pr": 47623375821,
             "conclusion": "success"
           },
           "tests": {
-            "wire": 28,
-            "local_isolated_v8_wire_checks": 28,
-            "projection": 35,
+            "integrated": 28,
+            "new_integrated": 15,
             "settlement": 44,
             "sql": 29,
-            "integrated": 13,
             "fx": 41,
             "dispatch": 31,
-            "scope": "actual logs from both isolated CI checkouts and same function bodies in isolated V8; no production DB or Google tests"
+            "wire": 28,
+            "projection": "passed",
+            "scope": "actual logs from both isolated GitHub CI checkouts; no local full checkout, production database or Google tests"
           },
           "review": "independent exact-head review not obtained",
           "git": "committed_open_pr",
@@ -683,16 +676,16 @@
             "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
             "scope": "approved read-only installed metadata, six hashes and count; not full digest or release-locked backup"
           },
-          "rollback": "Scoped revert of four offline commits on PR832 if necessary; no live rollback",
-          "report": "docs/project/SEO-G03-WIRE-PREVIEW-2026-12-06.md",
+          "rollback": "Scoped revert of ddb8041d3f87bea794ae70bbd69e863438fa1002 on PR832 if necessary; no live rollback",
+          "report": "docs/project/SEO-G03-CREDIT-EVIDENCE-RECEIPT-2026-12-06.md",
           "blockers": [
-            "Vendor security prerequisite not installed; PR831 open",
+            "Vendor security prerequisite not installed; PR831 open without independent review",
             "Independent exact-head review absent",
-            "No real MariaDB adapter, committed historical FX durability, legacy cutover/consent or sender",
+            "Synthetic credit-only path; mixed settlement, MariaDB schema and morph coverage, committed historical FX durability, legacy cutover/consent and sender not established",
             "Google Preview/DebugView acceptance pending"
           ]
         },
-        "next_action": "Obtain independent exact-head review, verify real historical FX provenance and approved durable capture, consistent MariaDB evidence and legacy cutover/consent. Offline wire validation is not a production sender or Google receipt. No dependent production release before security prerequisite and Google acceptance."
+        "next_action": "Obtain independent exact-head review, verify real historical FX provenance and approved durable capture, consistent MariaDB evidence and legacy cutover/consent. Reconcile mixed credit settlement separately. Offline wallet evidence is not a production sender or Google receipt. No dependent production release before security prerequisite and Google acceptance."
       },
       {
         "id": "G04",
@@ -1498,6 +1491,53 @@
           "Vendor security prerequisite not installed; PR831 open",
           "Independent exact-head review absent",
           "No real MariaDB adapter, committed historical FX durability, legacy cutover/consent or sender",
+          "Google Preview/DebugView acceptance pending"
+        ]
+      },
+      {
+        "run_id": "growth-20261206-0730-g03-credit-evidence",
+        "task_id": "G03",
+        "base_sha": "be294d8107c22a7620b0a9c230d2e48108741c73",
+        "lease_commit": "abdabf42a98107db71c27b2d5551f3f7457c17e5",
+        "completed_date_utc": "2026-12-06",
+        "outcome": "offline_credit_only_evidence_ci_verified_pending_review_and_real_integration",
+        "pull_request": 832,
+        "head_sha": "ddb8041d3f87bea794ae70bbd69e863438fa1002",
+        "ci": {
+          "push": 47623370154,
+          "pr": 47623375821,
+          "conclusion": "success"
+        },
+        "tests": {
+          "integrated": 28,
+          "new_integrated": 15,
+          "settlement": 44,
+          "sql": 29,
+          "fx": 41,
+          "dispatch": 31,
+          "wire": 28,
+          "projection": "passed",
+          "scope": "actual logs from both isolated GitHub CI checkouts; no local full checkout, production database or Google tests"
+        },
+        "review": "independent exact-head review not obtained",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "google_receipt": false,
+        "private_brain": "written",
+        "live_security_observation": {
+          "php": "8.4.28",
+          "framework": "13.43.0",
+          "framework_files": 1953,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "approved read-only installed metadata, six hashes and count; not full digest or release-locked backup"
+        },
+        "rollback": "Scoped revert of ddb8041d3f87bea794ae70bbd69e863438fa1002 on PR832 if necessary; no live rollback",
+        "report": "docs/project/SEO-G03-CREDIT-EVIDENCE-RECEIPT-2026-12-06.md",
+        "blockers": [
+          "Vendor security prerequisite not installed; PR831 open without independent review",
+          "Independent exact-head review absent",
+          "Synthetic credit-only path; mixed settlement, MariaDB schema and morph coverage, committed historical FX durability, legacy cutover/consent and sender not established",
           "Google Preview/DebugView acceptance pending"
         ]
       }
