@@ -1,0 +1,91 @@
+name: Framework transaction contract rehearsal
+on:
+  push:
+    branches: [growth/framework-transaction-contract-20261205]
+    paths:
+      - '.github/workflows/framework-transaction-contract.yml'
+      - 'scripts/framework-security-delta/review_transaction_contract.py'
+      - 'scripts/framework-security-delta/test_review_transaction_contract.py'
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/framework-transaction-contract.yml'
+      - 'scripts/framework-security-delta/review_transaction_contract.py'
+      - 'scripts/framework-security-delta/test_review_transaction_contract.py'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      COMPOSER_NO_INTERACTION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          path: baseline-source
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 8643c99844ceb2e041d0084b7716515a0f5a747d
+          path: reviewed-source
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Build exact 90-package candidate with one reviewed framework record
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline-source rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          test "$(git -C reviewed-source rev-parse HEAD)" = 8643c99844ceb2e041d0084b7716515a0f5a747d
+          python3 scripts/framework-security-delta/build.py prepare baseline-source/website reviewed-source/website "$RUNNER_TEMP/framework-build"
+          for variant in before after; do
+            (
+              cd "$RUNNER_TEMP/framework-build/$variant"
+              export COMPOSER_HOME="$RUNNER_TEMP/framework-composer-home"
+              test ! -e .env
+              composer validate --no-check-publish --no-plugins
+              if [ "$variant" = after ]; then
+                composer audit --locked --no-dev --no-plugins
+              fi
+              composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+              mkdir -p app database/factories database/seeders
+              printf '%s\n' '<?php function servernet_delta_fixture(): bool { return true; }' > app/helpers.php
+              composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+              composer check-platform-reqs --no-dev --no-plugins
+              printf '%s\n' '<?php namespace App; final class DeltaFixture {}' > app/DeltaFixture.php
+              php -r '$l=require "vendor/autoload.php"; $app=getcwd()."/app/"; $map=array_filter($l->getClassMap(),fn($p)=>str_starts_with($p,$app)); if ($map || $l->isClassMapAuthoritative() || !isset($l->getPrefixesPsr4()["App\\"]) || !class_exists("App\\DeltaFixture") || !class_exists("Illuminate\\Foundation\\Application") || !servernet_delta_fixture()) exit(1); echo Composer\InstalledVersions::getPrettyVersion("laravel/framework").PHP_EOL;'
+            )
+          done
+      - name: Verify candidate framework validation without application credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/framework-build/after"
+          php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::getPrettyVersion("laravel/framework")!=="v13.44.1") exit(1); $factory=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); foreach(["0","20","200"] as $amount){if(!$factory->make(["tax"=>$amount,"source"=>"200"],["tax"=>["numeric","lte:source","multiple_of:2"],"source"=>["numeric"]])->passes()) exit(2);} if(!$factory->make(["tax"=>"202","source"=>"200"],["tax"=>["numeric","lte:source"],"source"=>["numeric"]])->fails()) exit(3); echo "Candidate framework version and four ordinary validation fixtures passed\n";'
+      - name: Rehearse exact two-map reconciliation without dropping application mappings
+        run: python3 scripts/framework-security-delta/test_reconcile_autoload.py --candidate "$RUNNER_TEMP/framework-build/after/vendor/composer" --baseline "$RUNNER_TEMP/framework-build/before/vendor/composer"
+      - name: Rebuild and verify the exact reviewed payload without the expiring artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/framework-security-delta/build.py delta "$RUNNER_TEMP/framework-build/before" "$RUNNER_TEMP/framework-build/after" "$RUNNER_TEMP/framework-delta"
+          python3 scripts/framework-security-delta/verify_release_candidate.py --rebuild "$RUNNER_TEMP/framework-delta"
+          cd scripts/framework-security-delta
+          export FRAMEWORK_REBUILD="$RUNNER_TEMP/framework-delta"
+          python3 -m unittest -v test_verify_release_candidate
+      - name: Validate immutable candidate scope and journal bound without enrollment
+        run: |
+          set -euo pipefail
+          python3 scripts/framework-security-delta/review_transaction_contract.py --rebuild "$RUNNER_TEMP/framework-delta"
+          cd scripts/framework-security-delta
+          export FRAMEWORK_REBUILD="$RUNNER_TEMP/framework-delta"
+          python3 -m unittest -v test_review_transaction_contract

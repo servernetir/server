@@ -1,0 +1,152 @@
+"""Offline exact vendor transaction contract. Never grants install authority.
+
+The reviewed pin digest is immutable. This is intentionally not an installed
+operator profile: it does not change ordinary path limits or perform writes.
+"""
+import argparse
+import io
+import json
+import re
+import tarfile
+import zipfile
+from pathlib import Path
+
+import verify_release_candidate as v
+
+RELEASE = 'framework-security-delta-20261204'
+PIN_DIGEST = '38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5'
+JOURNAL_LIMIT = 32768
+PAYLOAD_LIMIT = 2_097_152
+RAW_MAP_SHA = {
+    'vendor/composer/autoload_classmap.php': 'a2dbef0bef03891fe01820366d767ba35f4f4f695e86fd0cb2c1b948ace22eac',
+    'vendor/composer/autoload_static.php': '4fa4121b8f2b20142319fcae450d6b879ba5fe0d57079c547025fbd710fd5326',
+}
+HASH = re.compile(r'[a-f0-9]{64}\Z')
+SEGMENT = re.compile(r'[A-Za-z0-9._-]{1,120}\Z')
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def review_rows(pins):
+    require(type(pins) is dict and len(pins) == 50, 'exact 50 paths required')
+    require(v.METADATA <= pins.keys(), 'missing metadata')
+    require(v.digest(pins) == PIN_DIGEST, 'reviewed pins mismatch')
+    rows, seen = [], set()
+    # Framework first, then metadata, with lockfile last. No order supplied
+    # by an artifact or operator request can change this sequence.
+    for path in sorted(pins, key=lambda p: (p == 'composer.lock', p in v.METADATA, p)):
+        entry = pins[path]
+        require(type(entry) is dict and set(entry) == {'before', 'after'}, 'invalid pin')
+        require(path in v.METADATA or path.startswith(v.FRAMEWORK), 'outside reviewed scope')
+        destination = 'servernet_app/' + path
+        require(len(destination) <= 320 and all(SEGMENT.fullmatch(p) and not p.startswith('.')
+                for p in destination.split('/')), 'invalid transaction path')
+        require(destination.lower() not in seen, 'case-fold collision')
+        seen.add(destination.lower())
+        before, after = entry['before'], entry['after']
+        require((before is None or isinstance(before, str) and HASH.fullmatch(before))
+                and isinstance(after, str) and HASH.fullmatch(after) and before != after,
+                'invalid or unchanged hashes')
+        require(path not in v.METADATA or before is not None, 'metadata must be replacement')
+        rows.append({'destination': destination, 'before': before, 'after': after})
+    require(sum(row['before'] is None for row in rows) == 2, 'two additions required')
+    return rows
+
+
+def journal_upper_bound(rows):
+    # Match the existing transaction._record encoding. Max-width Linux stat
+    # fields conservatively bound every recorded publication, including mtime.
+    # This is sizing evidence, not a proof of runtime drain or journal integrity.
+    wide = 2**64 - 1
+    signed_ns = -(2**63)
+    journal = {'schema': 1, 'phase': 'recovery_required', 'rows': rows,
+               'before_modes': [None if r['before'] is None else [511, wide] for r in rows],
+               'publications': [[wide, wide, 511, wide, signed_ns] for _ in rows]}
+    return len((json.dumps(journal, separators=(',', ':'), ensure_ascii=True) + '\n').encode())
+
+
+def review_contract(pins):
+    rows = review_rows(pins)
+    size = journal_upper_bound(rows)
+    require(size <= JOURNAL_LIMIT, 'journal limit exceeded')
+    return {'schema': 1, 'release': RELEASE, 'pin_digest': PIN_DIGEST,
+            'rows': rows, 'journal_upper_bound_bytes': size, 'journal_limit_bytes': JOURNAL_LIMIT,
+            'ordinary_transaction_cap': 32, 'production_install_authorized': False,
+            'operator_enrolled': False, 'runtime_transition_verified': False}
+
+
+def review_payload_capacity(payload, pins, *, reconciled):
+    """Bound real bytes; raw Composer maps are never a reconciled stage."""
+    review_rows(pins)
+    require(type(payload) is dict and set(payload) == set(pins), 'payload scope mismatch')
+    require(type(reconciled) is bool, 'invalid stage mode')
+    sizes = {}
+    for path, data in payload.items():
+        require(type(data) is bytes and 0 < len(data) <= PAYLOAD_LIMIT,
+                'transaction payload byte limit: ' + path)
+        expected = pins[path]['after'] if reconciled or path not in v.MAPS else RAW_MAP_SHA[path]
+        require(v.sha(data) == expected, 'payload postimage mismatch: ' + path)
+        sizes[path] = len(data)
+    return {'payload_files': len(sizes), 'payload_bytes': sum(sizes.values()),
+            'max_payload_bytes': max(sizes.values()), 'payload_limit_bytes': PAYLOAD_LIMIT,
+            'raw_map_sizes': {} if reconciled else {p: sizes[p] for p in sorted(v.MAPS)},
+            'reconciled_stage_verified': reconciled, 'production_install_authorized': False}
+
+
+def inspect_archive(data):
+    pins = v.verify_artifact(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        tar = archive.read('framework-delta.tar.gz')
+    with tarfile.open(fileobj=io.BytesIO(tar), mode='r:gz') as archive:
+        payload = {m.name[len('payload/'):]: archive.extractfile(m).read()
+                   for m in archive if m.isfile() and m.name.startswith('payload/')}
+    return pins, review_payload_capacity(payload, pins, reconciled=False)
+
+
+def inspect_rebuild(root):
+    pins = v.verify_rebuild(root)
+    payload = {p: v.read_regular(root, 'payload/' + p) for p in pins}
+    return pins, review_payload_capacity(payload, pins, reconciled=False)
+
+
+def inspect_stage(root, pins):
+    # A true stage check always requires both real reconciled Composer maps.
+    # This is read-only evidence outside the release lock, never an installer.
+    require(root.is_absolute() and root.is_dir() and root.resolve() == root, 'invalid stage root')
+    actual = {}
+    for p in root.rglob('*'):
+        if p.is_symlink():
+            raise ValueError('nonregular stage entry')
+        if p.is_dir():
+            continue
+        name = p.relative_to(root).as_posix()
+        require(name in pins and p.is_file(), 'unexpected stage entry')
+        require(0 < p.stat().st_size <= PAYLOAD_LIMIT, 'transaction payload byte limit: ' + name)
+        actual[name] = v.read_regular(root, name)
+    return review_payload_capacity(actual, pins, reconciled=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--rebuild', type=Path)
+    source.add_argument('--archive', type=Path)
+    parser.add_argument('--stage', type=Path)
+    args = parser.parse_args()
+    if args.rebuild is not None:
+        require(args.stage is None, 'rebuild evidence cannot authorize a stage')
+        pins, capacity = inspect_rebuild(args.rebuild.resolve())
+    else:
+        pins, capacity = inspect_archive(args.archive.read_bytes())
+    result = review_contract(pins)
+    result['raw_payload_capacity'] = capacity
+    result['stage_capacity'] = None if args.stage is None else inspect_stage(args.stage.absolute(), pins)
+    # Report only scope and sizing, not a release artifact or host information.
+    print(json.dumps({k: val for k, val in result.items() if k != 'rows'}, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()
