@@ -96,6 +96,11 @@ class PartsAreCrawlableTest extends TestCase
         $this->assertStringContainsString('"@type":"Offer"', $html);
         $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
         $this->assertStringContainsString('"availability":"https://schema.org/InStock"', $html);
+        // طراحیِ ۶ دسامبر: پرسش‌های پرتکرار با FAQPage و دکمهٔ یکپارچهٔ مقایسه
+        $this->assertStringContainsString('"@type":"FAQPage"', $html);
+        $this->assertStringContainsString('id="pv-faq"', $html);
+        $this->assertSame(1, substr_count($html, 'class="sp-cmp-box" value="xeon-e5-2680-v4"'));
+        $this->assertStringNotContainsString('part_page.', $html);
     }
 
     /**
