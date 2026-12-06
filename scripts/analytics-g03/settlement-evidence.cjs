@@ -19,7 +19,7 @@ function matchSettlementEvidence(input) {
   const {invoice,payments,entries,lines,scope,cutover,frozen_fx}=input;
   if(invoice.kind==='topup')return skip('wallet_funding');
   if(invoice.status!=='paid')return skip('not_fully_settled');
-  // Narrow initial adapter; never infer eligibility for other kinds or mixed credit settlements.
+  // Narrow initial adapter; never infer eligibility for other invoice kinds.
   if(invoice.kind!=='service')return block('sale_kind_not_supported');
   if(!pos(invoice.id)||!['IRT','IRR'].includes(invoice.currency_code)||
      !['subtotal','discount','tax','total','paid'].every(k=>nn(invoice[k]))||
@@ -36,18 +36,20 @@ function matchSettlementEvidence(input) {
   if(!boundary||cutover?.verified!==true||issued<=boundary)return block('legacy_cutover_unverified');
   if(!Array.isArray(payments)||!payments.length||payments.length>100)return block('unsupported_payment_set');
   // A credit payment represents a sale only with the separately matched
-  // invoice debit, not with a wallet funding event. Mixed settlements are
-  // deliberately out of scope until their allocation is independently proven.
+  // invoice debit, not with a wallet funding event. For mixed fixtures only
+  // the single credit payment that demonstrably settles the final remainder
+  // is eligible; same-second ordering is ambiguous and remains blocked.
   const creditPayments=payments.filter(p=>p?.gateway==='credit');
   const debit=scope.wallet_debit;
   if(creditPayments.length){
-    if(creditPayments.length!==1||payments.length!==1)return block('mixed_credit_settlement_unsupported');
+    if(creditPayments.length!==1)return block('multiple_credit_payments_unsupported');
     const p=creditPayments[0],debitAt=utc(debit?.created_at);
+    const creditAt=utc(p.paid_at);
     if(invoice.currency_code!=='IRT'||scope.credit_payment_reference_verified!==true||
        !debit||!pos(debit.id)||debit.source_type!=='App\\Models\\Invoice'||
        debit.source_id!==invoice.id||debit.same_customer!==true||debit.currency_code!=='IRT'||
        debit.reason!=='invoice_payment'||!Number.isSafeInteger(debit.amount)||
-       !pos(p.amount)||debit.amount!==-p.amount||!debitAt||debitAt<issued||debitAt>paid||
+       !pos(p.amount)||debit.amount!==-p.amount||!debitAt||!creditAt||debitAt<issued||debitAt>creditAt||
        scope.credit_business_entry_absent!==true)return block('unverified_wallet_debit');
   }else if(debit!=null)return block('unexpected_wallet_debit');
   const ids=new Map();
@@ -60,6 +62,15 @@ function matchSettlementEvidence(input) {
   }
   if([...ids.values()].map(x=>x.t).sort().at(-1)!==paid)return block('final_settlement_time_mismatch');
   if([...ids.values()].reduce((s,x)=>s+BigInt(x.p.amount),0n)!==BigInt(invoice.total))return block('payment_allocation_mismatch');
+  if(creditPayments.length&&payments.length>1){
+    const credit=ids.get(creditPayments[0].id), debitAt=utc(debit.created_at);
+    const prior=[...ids.values()].filter(x=>x.p.gateway!=='credit');
+    // payCredit debits the outstanding balance before creating/settling the
+    // credit Payment. No ambiguous chronological ties or later gateway payment.
+    if(credit.t!==paid||prior.some(x=>x.t>=debitAt||x.t>=credit.t))return block('mixed_credit_order_unverified');
+    const remaining=BigInt(invoice.total)-prior.reduce((sum,x)=>sum+BigInt(x.p.amount),0n);
+    if(remaining!==BigInt(credit.p.amount))return block('mixed_credit_remainder_mismatch');
+  }
   if(!Array.isArray(entries)||!entries.length||entries.length>300)return block('missing_ledger_entries');
   const matched=new Map(),ledgerIds=new Set();
   for(const e of entries){

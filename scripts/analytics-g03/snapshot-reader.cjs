@@ -44,13 +44,14 @@ function readRows(db,id) {
     return block('ledger_on_nonpaid_attempt');
   const recon=all('SELECT payment_id FROM marketing_payment_reconciliations WHERE invoice_id=? OR payment_id IN (SELECT id FROM payments WHERE invoice_id=?) ORDER BY payment_id LIMIT 101',id,id);
   if(recon.length>100)return block('oversized_reconciliation_scope');
-  // Support only the exact invoice-linked debit produced by payCredit.
+  // Support only the exact invoice-linked debit produced by payCredit;
+  // the matcher must prove any preceding gateway payments and final remainder.
   // All other linked credit movements remain ambiguous. No notes, balance
   // or customer identifier is returned from the read-only fixture.
   const credits=payments.filter(p=>p.gateway==='credit');
   let wallet_debit=null,credit_payment_reference_verified=false,credit_business_entry_absent=false;
   if(credits.length){
-    if(credits.length!==1||payments.length!==1)return block('mixed_credit_settlement_unsupported');
+    if(credits.length!==1||attempts.filter(p=>p.gateway==='credit').length!==1)return block('multiple_credit_payments_unsupported');
     const references=all("SELECT 1 AS matched FROM payments WHERE id=? AND invoice_id=? AND external_ref=('credit-inv-' || CAST(invoice_id AS TEXT)) LIMIT 2",credits[0].id,id);
     credit_payment_reference_verified=references.length===1;
     const debits=all('SELECT c.id,c.source_type,c.source_id,c.currency_code,c.amount,c.reason,c.created_at,CASE WHEN c.customer_id=i.customer_id THEN 1 ELSE 0 END AS same_customer FROM credit_ledger c JOIN invoices i ON i.id=? WHERE '+related+' ORDER BY c.id LIMIT 2',id,...relatedArgs);

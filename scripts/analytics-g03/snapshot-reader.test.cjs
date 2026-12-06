@@ -199,7 +199,7 @@ integration('close is idempotent and all operations fail closed',(d,p)=>{
 });
 
  // Credit-only settlement from the actual payCredit shape, deliberately no
- // mixed settlements or live payment execution. Synthetic fixture identity.
+ // live payment execution. Synthetic fixture identity.
 function creditOnly(d){
   d.exec("DELETE FROM payments WHERE id IN (81,83); UPDATE payments SET gateway='credit', amount=110000,external_ref='credit-inv-42' WHERE id=82; DELETE FROM business_ledger WHERE source_id=81; UPDATE business_ledger SET amount=100000 WHERE id=3; UPDATE business_ledger SET amount=10000 WHERE id=4;");
   d.prepare('INSERT INTO credit_ledger VALUES(?,?,?,?,?,?,?,?,?)').run(51,'App\\Models\\Invoice',42,-110000,'synthetic-private',1,'IRT','invoice_payment','2026-12-05T01:59:59Z');
@@ -225,7 +225,7 @@ for(const [name,sql,reason] of [
   ['after payment',"UPDATE credit_ledger SET created_at='2026-12-05T02:01:00Z'",'unverified_wallet_debit'],
   ['before invoice',"UPDATE credit_ledger SET created_at='2026-12-04T23:59:59Z'",'unverified_wallet_debit'],
   ['wrong external reference',"UPDATE payments SET external_ref='other' WHERE id=82",'unverified_wallet_debit'],
-  ['mixed settlement',"INSERT INTO payments VALUES(81,42,1,'IRT','paid',1,'bale','2026-12-05T01:00:00Z','other')",'mixed_credit_settlement_unsupported'],
+  ['mixed settlement',"INSERT INTO payments VALUES(81,42,1,'IRT','paid',1,'bale','2026-12-05T01:00:00Z','other')",'payment_allocation_mismatch'],
   ['wallet business entry duplication',"INSERT INTO business_ledger VALUES(9,'App\\Models\\CreditEntry',51,'revenue','in','IRT',110000,NULL,NULL,'2026-12-05','synthetic-private')",'unverified_wallet_debit']
 ]){
   integration('credit only '+name,(d,p)=>{
@@ -243,5 +243,44 @@ integration('wallet debit snapshot contains no customer or raw reference',(d,p)=
   assert.equal(JSON.stringify(r).includes('credit-inv-42'),false);
   assert.equal(r.snapshot.scope.wallet_debit.same_customer,true);
 });
+
+
+ // Mixed settlement: a real prior gateway payment and a final wallet
+ // debit of the remaining balance. All rows and amounts are synthetic.
+function mixedCredit(d){
+  d.exec("UPDATE payments SET gateway='credit',external_ref='credit-inv-42' WHERE id=82");
+  d.prepare('INSERT INTO credit_ledger VALUES(?,?,?,?,?,?,?,?,?)').run(51,'App\\Models\\Invoice',42,-55000,'synthetic-private',1,'IRT','invoice_payment','2026-12-05T01:59:59Z');
+}
+function prepareMixed(d,p){
+  d.exec('PRAGMA query_only=OFF');try{mixedCredit(d);}finally{d.exec('PRAGMA query_only=ON');}
+  freeze(p);
+}
+integration('mixed final remainder is one purchase, not two',(d,p)=>{
+  prepareMixed(d,p);
+  const r=p.preview(d,42,cutover);
+  assert.equal(r.status,'preview_only');assert.equal(r.value_cents,100);assert.equal(r.tax_cents,10);
+  assert.equal(r.transaction_id,'invoice:42');
+  const first=p.claim(d,42,cutover);assert.equal(first.status,'fixture_claimed_no_dispatch');
+  assert.equal(p.claim(d,42,cutover).status,'outcome_unknown_no_retry');
+  updateFixture(d,'UPDATE credit_ledger SET id=52');
+  assert.equal(p.claim(d,42,cutover).reason,'immutable_dispatch_conflict');
+});
+for(const [name,sql,reason] of [
+  ['wrong remaining debit','UPDATE credit_ledger SET amount=-55001','unverified_wallet_debit'],
+  ['prior payment same time as debit',"UPDATE payments SET paid_at='2026-12-05T01:59:59Z' WHERE id=81",'mixed_credit_order_unverified'],
+  ['prior payment same time as credit',"UPDATE payments SET paid_at='2026-12-05T02:00:00Z' WHERE id=81",'mixed_credit_order_unverified'],
+  ['debit before gateway',"UPDATE credit_ledger SET created_at='2026-12-05T00:59:59Z'",'mixed_credit_order_unverified'],
+  ['credit not final',"UPDATE payments SET paid_at='2026-12-05T01:59:59Z' WHERE id=82; UPDATE payments SET paid_at='2026-12-05T02:00:00Z' WHERE id=81",'mixed_credit_order_unverified'],
+  ['second paid credit',"UPDATE payments SET gateway='credit' WHERE id=81",'multiple_credit_payments_unsupported'],
+  ['second failed credit attempt',"UPDATE payments SET gateway='credit' WHERE id=83",'multiple_credit_payments_unsupported'],
+  ['partial tax rounding gap','UPDATE invoices SET tax=10001,discount=10001','aggregate_ledger_mismatch'],
+  ['reconciliation overlap','INSERT INTO marketing_payment_reconciliations VALUES(81,42)','non_sale_or_reconciliation_evidence']
+]){
+  integration('mixed '+name,(d,p)=>{
+    prepareMixed(d,p);updateFixture(d,sql);
+    assert.equal(p.claim(d,42,cutover).reason,reason);
+    assert.equal(p.inspect(42).reason,'no_fixture_claim');
+  });
+}
 
 console.log(integrated+' integrated snapshot, FX and dispatch fixture scenarios passed (no send)');
