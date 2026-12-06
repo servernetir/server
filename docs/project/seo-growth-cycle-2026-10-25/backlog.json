@@ -603,7 +603,14 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261206-0435-g03-wire-contract",
+      "task_id": "G03",
+      "base_sha": "5651803f6f837988835faf69f77bd80a57d10a68",
+      "started_at_utc": "2026-12-06T04:35:00Z",
+      "expires_at_utc": "2026-12-06T05:05:00Z",
+      "scope": "PR832 offline GA4 Data Layer wire-format validation only; no application or shared localization files, no send or production install"
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
