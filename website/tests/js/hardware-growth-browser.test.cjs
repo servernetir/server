@@ -43,10 +43,10 @@ function fixturePages(locale) {
             pathname: prefix + (server ? '/servers/' : '/parts/' + record.data.category + '/') + record.slug,
             file: path.join(fixtures, source + '-' + record.slug + '-' + locale + '.html'),
             label: record.slug + '/' + locale,
-            content: server ? '.sd-wrap' : '.sp-main',
+            content: server ? '.sd-wrap' : '.pv-main',
             heading: server ? 'h1.sd-name' : 'h1.sp-detail-name',
             title: record.data.name[locale],
-            visible: server ? ['.sd-specs', '.sd-analysis', '.sd-ctas'] : ['.sp-spec-table', '.sp-body', '.sp-buy'],
+            visible: server ? ['.sd-specs', '.sd-analysis', '.sd-ctas'] : ['.sp-spec-table', '.sp-body', '.pv-buy'],
         };
     });
     // Enumerate the actual exported PHP fixtures rather than maintain another
