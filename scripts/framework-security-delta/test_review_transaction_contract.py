@@ -147,6 +147,62 @@ class ReviewTests(unittest.TestCase):
                 c.inspect_stage(root, pins)
 
 
+    def test_stage_rejects_empty_extra_directory_hardlink_and_fifo(self):
+        pins = fixture()
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
+            base = Path(directory).resolve()
+            root = base / 'stage'
+            root.mkdir()
+            for path in pins:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(('new:' + path).encode())
+            self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
+            extra = root / 'empty-extra'
+            extra.mkdir()
+            with self.assertRaisesRegex(ValueError, 'unexpected stage entry'):
+                c.inspect_stage(root, pins)
+            extra.rmdir()
+            target = root / 'composer.lock'
+            alias = base / 'alias'
+            os.link(target, alias)
+            with self.assertRaisesRegex(ValueError, 'linked stage file'):
+                c.inspect_stage(root, pins)
+            alias.unlink()
+            target.unlink()
+            os.mkfifo(target)
+            with self.assertRaisesRegex(ValueError, 'nonregular stage entry'):
+                c.inspect_stage(root, pins)
+
+    def test_stage_rejects_mutation_during_read_even_with_identical_bytes(self):
+        pins = fixture()
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
+            root = Path(directory).resolve()
+            for path in pins:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(('new:' + path).encode())
+            original_read = os.read
+            target = root / 'composer.lock'
+            target_ino = target.stat().st_ino
+            changed = False
+
+            def mutate_after_read(fd, size):
+                nonlocal changed
+                block = original_read(fd, size)
+                if not changed and os.fstat(fd).st_ino == target_ino:
+                    changed = True
+                    target.write_bytes(b'new:composer.lock')
+                    # Make the metadata change deterministic on any filesystem.
+                    os.chmod(target, 0o400)
+                return block
+
+            with patch.object(c.os, 'read', side_effect=mutate_after_read):
+                with self.assertRaisesRegex(ValueError, 'stage entry changed'):
+                    c.inspect_stage(root, pins)
+            self.assertTrue(changed)
+
+
 @unittest.skipUnless(os.environ.get('FRAMEWORK_REBUILD'), 'exact rebuild not supplied')
 class ExactRebuild(unittest.TestCase):
     def test_actual_reviewed_pins_and_journal(self):
