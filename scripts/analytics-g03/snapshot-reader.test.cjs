@@ -11,6 +11,8 @@ function fixture(){
     +"CREATE TABLE payments(id INTEGER,invoice_id INTEGER,customer_id INTEGER,currency_code TEXT,status TEXT,amount INTEGER,gateway TEXT,paid_at TEXT,external_ref TEXT);"
     +"CREATE TABLE business_ledger(id INTEGER,source_type TEXT,source_id INTEGER,kind TEXT,direction TEXT,currency_code TEXT,amount INTEGER,category TEXT,created_by INTEGER,occurred_at TEXT,note TEXT);"
     +"CREATE TABLE marketing_payment_reconciliations(payment_id INTEGER,invoice_id INTEGER);"
+    +"CREATE TABLE snapppay_orders(id INTEGER,payment_id INTEGER,invoice_id INTEGER,customer_id INTEGER,state TEXT,amount INTEGER,mobile TEXT);"
+    +"CREATE TABLE snapppay_order_events(id INTEGER,snapppay_order_id INTEGER,kind TEXT,ok INTEGER,payload TEXT);"
     +"CREATE TABLE credit_ledger(id INTEGER,source_type TEXT,source_id INTEGER,amount INTEGER,note TEXT,customer_id INTEGER,currency_code TEXT,reason TEXT,created_at TEXT);"
     +"CREATE TABLE invoice_items(id INTEGER,invoice_id INTEGER,quantity INTEGER,line_total INTEGER,discount INTEGER,tax_amount INTEGER,title TEXT);"
     +"INSERT INTO invoices VALUES(42,1,'service','paid','IRT',110000,10000,10000,110000,110000,'2026-12-05T00:00:00Z','2026-12-05T02:00:00Z',7,NULL,'synthetic-private');"
@@ -64,6 +66,32 @@ check('reconciliation linked by invoice',d=>d.exec('INSERT INTO marketing_paymen
 for(const [type,source] of [['Payment',81],['Payment',83],['Invoice',42],['Service',7]]){
   check('related credit '+type+source,d=>d.prepare('INSERT INTO credit_ledger(id,source_type,source_id,amount,note) VALUES(?,?,?,?,?)').run(1,'App\\Models\\'+type,source,1,'synthetic-private'),expect('related_credit_evidence'));
 }
+function snappOrder(d){
+  d.exec("UPDATE payments SET gateway='snappay' WHERE id=81; INSERT INTO snapppay_orders VALUES(11,81,42,1,'settled',55000,'synthetic-private');");
+}
+check('settled SnappPay fixture, no private fields',snappOrder,r=>{
+  assert.equal(r.status,'synthetic_snapshot_only');
+  assert.equal(JSON.stringify(r).includes('synthetic-private'),false);
+  assert.equal(match({...r.snapshot,...syntheticBoundary}).status,'matched_fixture_evidence');
+});
+check('missing SnappPay order',d=>d.exec("UPDATE payments SET gateway='snappay' WHERE id=81"),expect('unverified_snappay_order'));
+for(const [field,value] of [['invoice_id','99'],['payment_id','99'],['customer_id','99'],['state',"'canceled'"],['amount','54000']]){
+  check('SnappPay mismatched '+field,d=>{snappOrder(d);d.exec('UPDATE snapppay_orders SET '+field+'='+value);},expect('unverified_snappay_order'));
+}
+check('duplicate SnappPay order',d=>{snappOrder(d);d.exec('INSERT INTO snapppay_orders SELECT id+1,payment_id,invoice_id,customer_id,state,amount,mobile FROM snapppay_orders');},expect('unverified_snappay_order'));
+for(const [kind,ok] of [['update',1],['cancel',1],['update',0],['refund',1]]){
+  check('SnappPay mutation '+kind+ok,d=>{snappOrder(d);d.prepare('INSERT INTO snapppay_order_events VALUES(?,?,?,?,?)').run(21,11,kind,ok,'synthetic-private');},expect('snappay_mutation_evidence'));
+}
+check('SnappPay event-linked ledger refund independent of event kind',d=>{
+  snappOrder(d);
+  d.exec("INSERT INTO snapppay_order_events VALUES(21,11,'check',1,'synthetic-private')");
+  d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\SnappPayOrderEvent',21,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private');
+},expect('snappay_event_ledger_evidence'));
+check('unrelated SnappPay refund ignored',d=>{
+  d.exec("INSERT INTO snapppay_orders VALUES(12,99,99,2,'settled',55000,'synthetic-private'); INSERT INTO snapppay_order_events VALUES(21,12,'cancel',1,'synthetic-private')");
+  d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\SnappPayOrderEvent',21,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private');
+},r=>assert.equal(r.status,'synthetic_snapshot_only'));
+check('missing SnappPay event table',d=>d.exec('DROP TABLE snapppay_order_events'),expect('snapshot_read_failed'));
 check('invoice refund',d=>d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\Invoice',42,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
 check('service refund',d=>d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\Service',7,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
 check('invoice credit sale',d=>d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\Invoice',42,'revenue','in','IRT',1,null,null,'2026-12-05','synthetic-private'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
@@ -152,6 +180,18 @@ integration('no caller completeness override',(d,p)=>{
   freeze(p);
   updateFixture(d,'INSERT INTO marketing_payment_reconciliations VALUES(81,42)');
   assert.equal(p.claim(d,42,{...cutover,scope:{complete:true,reconciliation_payment_ids:[]}}).reason,'non_sale_or_reconciliation_evidence');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('SnappPay event ledger refund blocks claim and preview',(d,p)=>{
+  freeze(p);
+  d.exec('PRAGMA query_only=OFF');
+  try{
+    snappOrder(d);
+    d.exec("INSERT INTO snapppay_order_events VALUES(21,11,'check',1,'synthetic-private')");
+    d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\SnappPayOrderEvent',21,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private');
+  }finally{d.exec('PRAGMA query_only=ON');}
+  assert.equal(p.preview(d,42,cutover).reason,'snappay_event_ledger_evidence');
+  assert.equal(p.claim(d,42,cutover).reason,'snappay_event_ledger_evidence');
   assert.equal(p.inspect(42).reason,'no_fixture_claim');
 });
 integration('refund blocks integrated claim',(d,p)=>{
