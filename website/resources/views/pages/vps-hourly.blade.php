@@ -633,6 +633,11 @@
 .hv-live-dot{ width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:hv-pulse 2s infinite }
 @keyframes hv-pulse{ 70%{ box-shadow:0 0 0 9px rgba(34,197,94,0) } 100%{ box-shadow:0 0 0 0 rgba(34,197,94,0) } }
 .hv-stage .sn-home-globe{ aspect-ratio:1.35; cursor:grab; touch-action:pan-y; isolation:isolate; margin-inline:auto; width:100% }
+/* قاعده‌های پایهٔ کره فقط در atlas.css (صفحهٔ خانه) هستند، نه atlas-public — بی این‌ها بوم بی‌وقفه بلند می‌شود */
+.hv-stage .sn-home-globe{ position:relative; contain:layout style; direction:ltr }
+.hv-stage .sn-globe-canvas,.hv-stage .sn-globe-fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.hv-stage .sn-globe-fallback{ opacity:.8; transition:opacity .3s }
+.hv-stage .sn-globe.is-ready .sn-globe-fallback{ opacity:0 }
 .hv-stage .sn-home-globe.is-dragging{ cursor:grabbing }
 .hv-stage .sn-home-globe.is-marker-hover{ cursor:pointer }
 .hv-stage .sn-home-globe canvas{ pointer-events:none }
@@ -670,6 +675,7 @@
 .hv-card-loc b{ font-size:13px; color:var(--text); font-weight:700 }
 .hv-card-loc small{ font-size:11px; color:var(--dim) }
 .hv-card-cta{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.hv-card-cta .hv-buy,.hv-panel-cta .hv-buy{ white-space:nowrap; padding-inline:8px }
 .hv-buy-alt{ background:transparent; color:var(--text); border:1px solid var(--line-2) }
 .hv-buy-alt:hover{ border-color:var(--cyan); color:var(--cyan); box-shadow:none }
 
@@ -697,13 +703,13 @@
 .hv-combo-empty{ font-size:12.5px; color:var(--dim); margin:4px }
 
 /* ── فهرستِ کشورها ── */
-.hv-dir{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px }
+.hv-dir{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px }
 .hv-dir a{ display:flex; align-items:center; gap:11px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface);
   color:var(--text); text-decoration:none; transition:border-color .18s,transform .18s,background .18s }
 .hv-dir a:hover,.hv-dir a:focus-visible{ border-color:rgba(34,211,238,.45); background:rgba(34,211,238,.06); transform:translateY(-2px) }
 .hv-dir a > span{ display:flex; flex-direction:column; min-width:0 }
 .hv-dir b{ font-size:13.4px; font-weight:700 }
-.hv-dir small{ font-size:11.6px; color:var(--cyan) }
+.hv-dir small{ font-size:11.6px; color:var(--cyan); white-space:nowrap }
 .hv-dir .hv-dir-off small{ color:var(--dim) }
 
 /* ── پرسش‌ها در دو ستون ── */
