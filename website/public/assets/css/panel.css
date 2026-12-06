@@ -1665,3 +1665,12 @@ html[data-theme="light"] .cvb-plan:hover{background:rgba(20,30,60,.04)}
 
 /* Navigation remains immediate when the user requests less motion. */
 @media(prefers-reduced-motion:reduce){.pnl-side,.pnl-side *,.pnl-drawer-bd{transition:none!important}}
+
+/* ══════════ سرورساز: تعویضِ آنیِ کشور/شهر (cloud-store-live.js) ══════════
+   فقط اگر پاسخ دیرتر از ۱۲۰ms برسد کم‌رنگ می‌شود؛ پیش‌خوانی معمولاً زودتر
+   می‌رسد و هیچ چشمکی دیده نمی‌شود. کلیک‌پذیر می‌ماند تا کلیکِ بعدی برنده شود. */
+.cvb-live{transition:opacity .18s ease}
+.cvb-live.is-live-busy{opacity:.55}
+.cvb-live.is-live-busy .cvb-wrap{cursor:progress}
+.cvb-city.is-live-pending,.cvb-nat.is-live-pending{position:relative;outline:2px solid rgba(56,189,248,.55);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cvb-live{transition:none}}

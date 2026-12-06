@@ -1,0 +1,35 @@
+{
+  "release": "cloud-store-live-city-20261206",
+  "repository": "servernetir/server",
+  "manifest_commit": "4513eb5be0049a1452d9a050562469fc58d567ed",
+  "git_source_commit": "9db7a493a8a721586c832db1725e28f0811254db",
+  "manifest_sha256": "503fecd9fd4d5338642c71b5f9ce414e6872f72b04911acbc5fa2964050dc846",
+  "overlay_sha256": "b85ae768f07c16591ffe59e59a29c4878e057e9b5a0e057730164ee3a2bab42f",
+  "git_blobs": [
+    {
+      "source": "website/public/assets/js/cloud-store-live.js",
+      "destination": "public_html/assets/js/cloud-store-live.js",
+      "sha256": "dd8cbde48ed0f689483ff8cca73bc51ea5f46e1c63cc1ceb9210e42dc3c54984"
+    },
+    {
+      "source": "website/public/assets/js/cloud-store-experience.js",
+      "destination": "public_html/assets/js/cloud-store-experience.js",
+      "sha256": "094b902e000b0f093afbec65263dc542d0f2110def9e72b581a423e207cbb19c"
+    },
+    {
+      "source": "website/public/assets/js/choice-hints.js",
+      "destination": "public_html/assets/js/choice-hints.js",
+      "sha256": "00f84e2d5acc3c439b1cb07b3fcdd0c813b09c2cbc9e11e4ce9d0f631311e35d"
+    },
+    {
+      "source": "website/public/assets/css/panel.css",
+      "destination": "public_html/assets/css/panel.css",
+      "sha256": "e49b2672170fe38c23552edff90af08b0734944debae24583a8c1ce5c663f759"
+    },
+    {
+      "source": "website/resources/views/account/cloud-store.blade.php",
+      "destination": "servernet_app/resources/views/account/cloud-store.blade.php",
+      "sha256": "cc95cd14d25b4be012cd6ba85c749b1ce03bde7aefe8fe715ceecfd7eb16efb7"
+    }
+  ]
+}
