@@ -256,7 +256,7 @@ class PartsShopController extends Controller
      * هم کار می‌کرد، هر قطعه با ۹ آدرسِ متفاوت در دسترس بود و گوگل نُه نسخهٔ
      * تکراری می‌دید. یک محصول، یک آدرس.
      */
-    public function show(string $category, string $slug): View
+    public function show(string $category, string $slug, ?string $view = null): View
     {
         abort_unless(isset(ServerPart::CATEGORIES[$category]), 404);
         abort_unless($this->catalog->available(), 404);
@@ -281,7 +281,7 @@ class PartsShopController extends Controller
             ->take(4)
             ->values();
 
-        return view('pages.part-detail', [
+        return view($view ?? 'pages.part-detail', [
             'categories'  => $this->catalog->categories(),
             'generations' => $this->catalog->generations(),
             'category'    => $category,
@@ -289,6 +289,16 @@ class PartsShopController extends Controller
             'part'        => $part,
             'related'     => $related,
         ]);
+    }
+
+    /**
+     * پیش‌نمایشِ طراحیِ تازهٔ صفحهٔ محصول (همان داده، قالبِ part-detail-v2).
+     * صفحه noindex است و canonicalش صفحهٔ اصلیِ محصول؛ تا تأیید، صفحاتِ زنده
+     * دست نمی‌خورند.
+     */
+    public function preview(string $category, string $slug): View
+    {
+        return $this->show($category, $slug, 'pages.part-detail-v2');
     }
 
     /** صفحهٔ نسل: مشخصاتِ نسل + قطعه‌های سازگار، دسته‌بندی‌شده. */

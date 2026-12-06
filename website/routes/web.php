@@ -161,6 +161,10 @@ $site = function (): void {
         ->name('parts.topic')->where('topic', '[a-z0-9-]+');
     Route::get('/parts/{category}', [PartsShopController::class, 'category'])
         ->name('parts.category')->where('category', '[a-z]+');
+    // پیش‌نمایشِ طراحیِ تازهٔ صفحهٔ محصول (noindex). تا تأییدِ کارفرما فقط
+    // همین آدرس طراحیِ تازه را نشان می‌دهد و صفحاتِ زنده دست نمی‌خورند.
+    Route::get('/parts/{category}/{slug}/preview', [PartsShopController::class, 'preview'])
+        ->name('parts.preview')->where(['category' => '[a-z]+', 'slug' => '[a-z0-9-]+']);
     Route::get('/parts/{category}/{slug}', [PartsShopController::class, 'show'])
         ->name('parts.show')->where(['category' => '[a-z]+', 'slug' => '[a-z0-9-]+']);
     Route::get('/servers/hp/{gen}', [PartsShopController::class, 'generation'])
