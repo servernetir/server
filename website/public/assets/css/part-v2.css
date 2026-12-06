@@ -182,8 +182,10 @@ html[dir="ltr"] .pv-stat-v{ text-align:start; }
 .pv-tabs.stuck a.pv-tabs-cta{ opacity:1; transform:none; pointer-events:auto; }
 
 /* ── بدنه ───────────────────────────────────────────────────────────── */
-.pv-shell{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:clamp(30px,3vw,56px); align-items:start; padding-block:34px 80px; }
+/* سایدبار در ابتدای سطر: راست در RTL، چپ در LTR (جهت گرید از dir صفحه پیروی می‌کند) */
+.pv-shell{ display:grid; grid-template-columns:300px minmax(0,1fr); gap:clamp(30px,3vw,56px); align-items:start; padding-block:34px 80px; }
 .pv .sp-main{ min-width:0; }
+.pv-aside{ order:-1; min-width:0; }
 .pv-aside .sp-side{ position:sticky; top:calc(var(--header-h) + 72px); }
 .pv-sec{ scroll-margin-top:calc(var(--header-h) + 72px); margin-bottom:34px; }
 #pv-check{ scroll-margin-top:calc(var(--header-h) + 72px); }
@@ -285,6 +287,7 @@ html[dir="rtl"] .pv-spec-v{ text-align:right; }
   .pv-gallery{ position:static; }
   .pv-shell{ grid-template-columns:minmax(0,1fr); }
   .pv-top{ grid-template-columns:minmax(0,1fr); }
+  .pv-aside{ order:0; }
   .pv-aside .sp-side{ position:static; }
 }
 @media (max-width:640px){
