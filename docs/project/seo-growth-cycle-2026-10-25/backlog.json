@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261206-2234-framework-stage-assembly",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "c171a33ca220885c3d69e95713664eb35830b254",
-      "started_at_utc": "2026-12-06T22:34:00Z",
-      "lease_expires_at_utc": "2026-12-06T23:04:00Z",
-      "phase": "offline_exact_stage_assembly",
-      "note": "PR831 offline private candidate assembly and tests only; no operator enrollment, live writes, translation or app files."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -929,56 +921,56 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "exact_stage_isolation_ci_verified_review_and_runtime_fence_pending",
+      "status": "offline_private_stage_assembly_ci_verified_real_stage_review_and_runtime_fence_pending",
       "latest_receipt": {
-        "run_id": "growth-20261206-1932-framework-stage-isolation",
+        "run_id": "growth-20261206-2234-framework-stage-assembly",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "84a317f18808f85a6c7896a125246169ad9e1d65",
-        "lease_commit": "040fc59cbbb49b4532e55ccfdc234ed46fd50096",
+        "base_sha": "c171a33ca220885c3d69e95713664eb35830b254",
+        "lease_commit": "50cfd8f6fe1df29c032f0cfe6e5d1a718e4c9a4b",
         "completed_date_utc": "2026-12-06",
-        "outcome": "exact_stage_isolation_ci_verified_review_and_runtime_fence_pending",
+        "outcome": "offline_private_stage_assembly_ci_verified_real_stage_review_and_runtime_fence_pending",
         "pull_request": 831,
-        "tested_head_sha": "11cf3d1b747855c5b82989778da8fa906de8fcb3",
+        "tested_head_sha": "e420bcf48a776dc04cf02827241165bfc0228708",
         "ci": {
-          "push": 47692392540,
-          "pr": 47692404648,
+          "push": 47710951710,
+          "pr": 47710956159,
           "conclusion": "success"
         },
         "tests": {
-          "transaction_contract_each_ci": 13,
-          "new_contract_tests": 2,
+          "transaction_contract_each_ci": 16,
+          "new_contract_tests": 3,
           "reconcile_each_ci": 8,
           "verifier_each_ci_passed": 11,
           "verifier_each_ci_skipped": 2,
+          "php_validation_each_ci": 4,
           "composer_audit": "no security advisories",
           "journal_upper_bound_bytes": 18388,
-          "journal_limit_bytes": 32768,
-          "scope": "isolated GitHub checkouts; full local checkout unavailable DNS; synthetic stage, exact 90-package rebuild, no production DB tests"
+          "scope": "isolated GitHub checkouts; synthetic private stage maps; full local checkout unavailable DNS; no production DB tests"
         },
         "live": {
           "framework": "v13.43.0",
-          "package_count": 90,
           "framework_files": 1953,
           "metadata_hashes_read": 6,
           "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
           "scope": "approved read-only snapshot; not locked preimage or full tree digest"
         },
-        "review": "no submitted independent review on final head",
+        "review": "no submitted independent review at pre-change observation",
         "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written",
-        "rollback": "Scoped revert of 11cf3d1b747855c5b82989778da8fa906de8fcb3 and 6f197ada576c8e03258c6a3e01e0d69af38683b7 on PR831; no live rollback",
-        "report": "docs/project/SEO-FRAMEWORK-STAGE-ISOLATION-RECEIPT-2026-12-06.md",
-        "report_commit": "a569e32a4833fcee4079b58e31d343b52039ac3a",
+        "private_brain": "not_written_launcher_rejected_value_error",
+        "rollback": "Scoped revert of e420bcf48a776dc04cf02827241165bfc0228708 and 52d056012140ebc6a60047c49ed0a4f6e8896c69 on PR831; no live rollback",
+        "report": "docs/project/SEO-FRAMEWORK-STAGE-ASSEMBLY-RECEIPT-2026-12-06.md",
+        "report_commit": "5520cfdbe2f0007698fa9fa812e45052733bfe59",
         "blockers": [
           "independent exact-head review absent",
-          "full private reconciled stage and locked production preimage/backup not verified",
-          "dedicated installed exact vendor profile and reviewed runtime admission fence/drain absent",
-          "activation and HTTP acceptance not performed"
+          "authorized real private map handoff and original archive stage assembly not performed",
+          "dedicated installed exact vendor profile, locked production preimage/backup and reviewed runtime admission fence/drain absent",
+          "activation and HTTP acceptance not performed",
+          "private Brain receipt rejected"
         ]
       },
-      "next_action": "Obtain independent exact-head review of PR831. Complete private exact 50-path stage using the verified original/rebuilt candidate and reconciled map postimages through an authorized artifact handoff. Offline stage inspection is not a lock or proof of runtime quiescence. Require a reviewed application-specific admission fence and verifiable FPM/CLI drain, locked preimages, private backup, conflict-guarded rollback and coordinated activation; retain ordinary 32-path cap and all existing gates. No dependent production release before acceptance."
+      "next_action": "Obtain independent exact-head review of PR831. Complete authorized private handoff of original pinned archive and two reconciled map byte sequences; use the tested offline assembly only in an owned private parent. Verify real stage and locked live preimages, backup, reviewed runtime admission fence/drain, dedicated installed profile, conflict-guarded rollback and coordinated activation/HTTP acceptance. No dependent production release before acceptance."
     },
     "run_receipts": [
       {
@@ -1773,6 +1765,54 @@
           "full private reconciled stage and locked production preimage/backup not verified",
           "dedicated installed exact vendor profile and reviewed runtime admission fence/drain absent",
           "activation and HTTP acceptance not performed"
+        ]
+      },
+      {
+        "run_id": "growth-20261206-2234-framework-stage-assembly",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "c171a33ca220885c3d69e95713664eb35830b254",
+        "lease_commit": "50cfd8f6fe1df29c032f0cfe6e5d1a718e4c9a4b",
+        "completed_date_utc": "2026-12-06",
+        "outcome": "offline_private_stage_assembly_ci_verified_real_stage_review_and_runtime_fence_pending",
+        "pull_request": 831,
+        "tested_head_sha": "e420bcf48a776dc04cf02827241165bfc0228708",
+        "ci": {
+          "push": 47710951710,
+          "pr": 47710956159,
+          "conclusion": "success"
+        },
+        "tests": {
+          "transaction_contract_each_ci": 16,
+          "new_contract_tests": 3,
+          "reconcile_each_ci": 8,
+          "verifier_each_ci_passed": 11,
+          "verifier_each_ci_skipped": 2,
+          "php_validation_each_ci": 4,
+          "composer_audit": "no security advisories",
+          "journal_upper_bound_bytes": 18388,
+          "scope": "isolated GitHub checkouts; synthetic private stage maps; full local checkout unavailable DNS; no production DB tests"
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "framework_files": 1953,
+          "metadata_hashes_read": 6,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "approved read-only snapshot; not locked preimage or full tree digest"
+        },
+        "review": "no submitted independent review at pre-change observation",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_launcher_rejected_value_error",
+        "rollback": "Scoped revert of e420bcf48a776dc04cf02827241165bfc0228708 and 52d056012140ebc6a60047c49ed0a4f6e8896c69 on PR831; no live rollback",
+        "report": "docs/project/SEO-FRAMEWORK-STAGE-ASSEMBLY-RECEIPT-2026-12-06.md",
+        "report_commit": "5520cfdbe2f0007698fa9fa812e45052733bfe59",
+        "blockers": [
+          "independent exact-head review absent",
+          "authorized real private map handoff and original archive stage assembly not performed",
+          "dedicated installed exact vendor profile, locked production preimage/backup and reviewed runtime admission fence/drain absent",
+          "activation and HTTP acceptance not performed",
+          "private Brain receipt rejected"
         ]
       }
     ]
