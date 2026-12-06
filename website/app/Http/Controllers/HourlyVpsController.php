@@ -46,6 +46,12 @@ class HourlyVpsController extends Controller
      */
     private const FEATURED_PER_COUNTRY = 1;
 
+    /**
+     * ماشین‌حساب: از هر کشور تا این تعداد پلنِ ساعتی با منابعِ متفاوت (vCPU/RAM)،
+     * ارزان‌ترین اول — تا کاربر بتواند هر کشوری را با چند اندازه حساب کند.
+     */
+    private const CALCULATOR_PER_COUNTRY = 6;
+
     public function show(): View
     {
         $locale = app()->getLocale();
@@ -55,6 +61,7 @@ class HourlyVpsController extends Controller
         $unavailableCountries = [];
         $countries = [];     // iso => ردیفِ جدولِ نرخ‌ها
         $featured = [];      // کارت‌های نمونه
+        $calcSamples = [];   // پلن‌های ماشین‌حساب (همهٔ کشورها، چند اندازه)
         $fromHourly = null;  // ارزان‌ترین نرخِ ساعتیِ کلِ کاتالوگ (برچسب)
         $fromHourlyRaw = 0;
         $minStart = null;    // کفِ اعتبارِ شروع برای ارزان‌ترین پلن (برچسب)
@@ -165,7 +172,8 @@ class HourlyVpsController extends Controller
                 $iso = strtoupper((string) $loc->country);
                 if (isset($countries[$iso]) || isset($unavailableCountries[$iso])) { continue; }
                 $unavailableCountries[$iso] = ['iso' => $iso, 'label' => $loc->countryLabel(),
-                    'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg()];
+                    'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg(),
+                    'url' => CloudCountry::url($iso, $locations)];
             }
 
             // ایران اول (کاربرِ فارسی بیشتر همین را می‌خواهد)، بعد ارزان‌ترین‌ها
@@ -181,6 +189,7 @@ class HourlyVpsController extends Controller
             });
 
             $featured = $this->featured($offers, $locations, $locale, $hourlyRates);
+            $calcSamples = $this->featured($offers, $locations, $locale, $hourlyRates, self::CALCULATOR_PER_COUNTRY);
             $monthlyOffers = $allOffers->groupBy('slug')->map(fn ($rows) => $selection->representative($rows));
             $catalogRows = app(\App\Services\Cloud\PublicVpsCatalog::class)->rows(
                 offers: $monthlyOffers, hourlyOffers: $offers->keyBy('slug'), locations: $locations, hourlyRates: $hourlyRates,
@@ -195,6 +204,7 @@ class HourlyVpsController extends Controller
             'countries' => $countries,
             'unavailableCountries' => array_values($unavailableCountries),
             'featured' => $featured,
+            'calcSamples' => $calcSamples,
             'fromHourly' => $fromHourly,
             'fromHourlyRaw' => $fromHourlyRaw,
             'minStart' => $minStart,
@@ -214,7 +224,7 @@ class HourlyVpsController extends Controller
      * @param  array<int, int>  $hourlyRates Rates computed once from CloudPlan::hourlyIrt().
      * @return array<int, array<string, mixed>>
      */
-    private function featured($offers, $locations, string $locale, array $hourlyRates): array
+    private function featured($offers, $locations, string $locale, array $hourlyRates, int $perCountry = self::FEATURED_PER_COUNTRY): array
     {
         $isFa = $locale === 'fa';
         $byCountry = [];
@@ -260,13 +270,25 @@ class HourlyVpsController extends Controller
         $out = [];
 
         foreach ($byCountry as $rows) {
-            $rows = array_slice($rows, 0, self::FEATURED_PER_COUNTRY);
+            // بیش از یک پلن در هر کشور: فقط اندازه‌های متفاوت (ارزان‌ترینِ هر vCPU/RAM)
+            $seen = [];
+            $rows = array_values(array_filter($rows, function (array $row) use (&$seen) {
+                $size = $row[0]->vcpu.'/'.$row[0]->ram_mb;
+                if (isset($seen[$size])) {
+                    return false;
+                }
+                $seen[$size] = true;
+
+                return true;
+            }));
+            $rows = array_slice($rows, 0, $perCountry);
 
             foreach ($rows as $pair) {
                 /** @var CloudPlan $offer */
                 [$offer, $loc, $hourly] = $pair;
 
                 $out[] = [
+                    'key' => $loc->code.'|'.$offer->slug,
                     'iso' => strtoupper((string) $loc->country),
                     'ram_mb' => (int) $offer->ram_mb,
                     'disk_type' => strtoupper((string) $offer->disk_type),
@@ -297,6 +319,11 @@ class HourlyVpsController extends Controller
                         .'?location='.urlencode((string) $loc->code)
                         .'&plan='.urlencode((string) $offer->slug)
                         .'&billing_mode=hourly',
+                    // همان پلن با صورت‌حسابِ ماهانه (الگوی لینکِ جدولِ پلن‌ها)
+                    'monthly_url' => lroute('account.cloud.store')
+                        .'?location='.urlencode((string) $loc->code)
+                        .'&plan='.urlencode((string) $offer->slug)
+                        .'&cycle=monthly',
                 ];
             }
         }

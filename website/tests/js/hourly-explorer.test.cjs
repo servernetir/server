@@ -33,3 +33,9 @@ test('filters combine country and minimum RAM', () => {
 test('country search normalizes Arabic/Persian letter forms', () => {
   assert.equal(api.normalize('  تركيه '),api.normalize('ترکیه'));
 });
+test('country and plan search matches localized names, ISO codes and Persian letter forms', () => {
+  const items=[{q:'ترکیه TR'},{q:'Germany DE'},{q:'ایران IR'}];
+  assert.deepEqual(api.search(items,'تركيه',i=>i.q),[items[0]]);
+  assert.deepEqual(api.search(items,'de',i=>i.q),[items[1]]);
+  assert.equal(api.search(items,'',i=>i.q).length,3);
+});
