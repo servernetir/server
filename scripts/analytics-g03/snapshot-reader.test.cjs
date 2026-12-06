@@ -11,7 +11,7 @@ function fixture(){
     +"CREATE TABLE payments(id INTEGER,invoice_id INTEGER,customer_id INTEGER,currency_code TEXT,status TEXT,amount INTEGER,gateway TEXT,paid_at TEXT,external_ref TEXT);"
     +"CREATE TABLE business_ledger(id INTEGER,source_type TEXT,source_id INTEGER,kind TEXT,direction TEXT,currency_code TEXT,amount INTEGER,category TEXT,created_by INTEGER,occurred_at TEXT,note TEXT);"
     +"CREATE TABLE marketing_payment_reconciliations(payment_id INTEGER,invoice_id INTEGER);"
-    +"CREATE TABLE credit_ledger(id INTEGER,source_type TEXT,source_id INTEGER,amount INTEGER,note TEXT);"
+    +"CREATE TABLE credit_ledger(id INTEGER,source_type TEXT,source_id INTEGER,amount INTEGER,note TEXT,customer_id INTEGER,currency_code TEXT,reason TEXT,created_at TEXT);"
     +"CREATE TABLE invoice_items(id INTEGER,invoice_id INTEGER,quantity INTEGER,line_total INTEGER,discount INTEGER,tax_amount INTEGER,title TEXT);"
     +"INSERT INTO invoices VALUES(42,1,'service','paid','IRT',110000,10000,10000,110000,110000,'2026-12-05T00:00:00Z','2026-12-05T02:00:00Z',7,NULL,'synthetic-private');"
     +"INSERT INTO payments VALUES(81,42,1,'IRT','paid',55000,'zarinpal','2026-12-05T01:00:00Z','synthetic-private'),(82,42,1,'IRT','paid',55000,'bale','2026-12-05T02:00:00Z','synthetic-private'),(83,42,1,'IRT','expired',55000,'bale',NULL,'synthetic-private');"
@@ -62,7 +62,7 @@ check('failed attempt ledger',d=>d.prepare('UPDATE business_ledger SET source_id
 check('reconciliation linked by payment despite wrong invoice',d=>d.exec('INSERT INTO marketing_payment_reconciliations VALUES(81,99)'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
 check('reconciliation linked by invoice',d=>d.exec('INSERT INTO marketing_payment_reconciliations VALUES(99,42)'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
 for(const [type,source] of [['Payment',81],['Payment',83],['Invoice',42],['Service',7]]){
-  check('related credit '+type+source,d=>d.prepare('INSERT INTO credit_ledger VALUES(?,?,?,?,?)').run(1,'App\\Models\\'+type,source,1,'synthetic-private'),expect('related_credit_evidence'));
+  check('related credit '+type+source,d=>d.prepare('INSERT INTO credit_ledger(id,source_type,source_id,amount,note) VALUES(?,?,?,?,?)').run(1,'App\\Models\\'+type,source,1,'synthetic-private'),expect('related_credit_evidence'));
 }
 check('invoice refund',d=>d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\Invoice',42,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
 check('service refund',d=>d.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(9,'App\\Models\\Service',7,'refund','out','IRT',1,null,null,'2026-12-05','synthetic-private'),r=>assert.equal(match({...r.snapshot,...syntheticBoundary}).reason,'non_sale_or_reconciliation_evidence'));
@@ -72,7 +72,7 @@ check('missing schema',d=>d.exec('DROP TABLE marketing_payment_reconciliations')
 check('missing lines',d=>d.exec('DELETE FROM invoice_items'),expect('unsupported_line_count'));
 check('too many attempts',d=>d.exec("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<101) INSERT INTO payments SELECT i+100,42,1,'IRT','expired',1,'bale',NULL,NULL FROM n"),expect('unsupported_attempt_count'));
 check('unsafe integer',d=>d.exec('UPDATE invoices SET subtotal=9007199254740993'),expect('snapshot_read_failed'));
-check('unrelated rows ignored',d=>d.prepare('INSERT INTO credit_ledger VALUES(?,?,?,?,?)').run(1,'App\\Models\\Invoice',999,1,'synthetic-private'),r=>assert.equal(r.status,'synthetic_snapshot_only'));
+check('unrelated rows ignored',d=>d.prepare('INSERT INTO credit_ledger(id,source_type,source_id,amount,note) VALUES(?,?,?,?,?)').run(1,'App\\Models\\Invoice',999,1,'synthetic-private'),r=>assert.equal(r.status,'synthetic_snapshot_only'));
 const db=fixture();
 try{
   assert.equal(read(db,42).reason,'isolated_read_only_connection_required');checks++;
@@ -197,4 +197,51 @@ integration('close is idempotent and all operations fail closed',(d,p)=>{
   assert.equal(p.inspect(42).reason,'fixture_pipeline_closed');
   assert.equal(p.resolveFixture(42,'token','unknown').reason,'fixture_pipeline_closed');
 });
+
+ // Credit-only settlement from the actual payCredit shape, deliberately no
+ // mixed settlements or live payment execution. Synthetic fixture identity.
+function creditOnly(d){
+  d.exec("DELETE FROM payments WHERE id IN (81,83); UPDATE payments SET gateway='credit', amount=110000,external_ref='credit-inv-42' WHERE id=82; DELETE FROM business_ledger WHERE source_id=81; UPDATE business_ledger SET amount=100000 WHERE id=3; UPDATE business_ledger SET amount=10000 WHERE id=4;");
+  d.prepare('INSERT INTO credit_ledger VALUES(?,?,?,?,?,?,?,?,?)').run(51,'App\\Models\\Invoice',42,-110000,'synthetic-private',1,'IRT','invoice_payment','2026-12-05T01:59:59Z');
+}
+integration('wallet debit exactly funds one sale, not a topup',(d,p)=>{
+  d.exec('PRAGMA query_only=OFF');try{creditOnly(d);}finally{d.exec('PRAGMA query_only=ON');}
+  freeze(p);
+  const r=p.preview(d,42,cutover);assert.equal(r.status,'preview_only');assert.equal(r.value_cents,100);assert.equal(r.tax_cents,10);
+  assert.equal(p.claim(d,42,cutover).status,'fixture_claimed_no_dispatch');
+  assert.equal(p.claim(d,42,cutover).status,'outcome_unknown_no_retry');
+  updateFixture(d,'UPDATE credit_ledger SET id=52');
+  assert.equal(p.claim(d,42,cutover).reason,'immutable_dispatch_conflict');
+});
+for(const [name,sql,reason] of [
+  ['missing debit','DELETE FROM credit_ledger','related_credit_evidence'],
+  ['extra debit','INSERT INTO credit_ledger SELECT 52,source_type,source_id,amount,note,customer_id,currency_code,reason,created_at FROM credit_ledger','related_credit_evidence'],
+  ['wrong debit amount','UPDATE credit_ledger SET amount=-109999','unverified_wallet_debit'],
+  ['positive credit movement','UPDATE credit_ledger SET amount=110000','unverified_wallet_debit'],
+  ['different customer','UPDATE credit_ledger SET customer_id=2','unverified_wallet_debit'],
+  ['wrong debit source','UPDATE credit_ledger SET source_id=7, source_type=\'App\\Models\\Service\'','unverified_wallet_debit'],
+  ['wrong reason',"UPDATE credit_ledger SET reason='refund'",'unverified_wallet_debit'],
+  ['wrong currency',"UPDATE credit_ledger SET currency_code='IRR'",'unverified_wallet_debit'],
+  ['after payment',"UPDATE credit_ledger SET created_at='2026-12-05T02:01:00Z'",'unverified_wallet_debit'],
+  ['before invoice',"UPDATE credit_ledger SET created_at='2026-12-04T23:59:59Z'",'unverified_wallet_debit'],
+  ['wrong external reference',"UPDATE payments SET external_ref='other' WHERE id=82",'unverified_wallet_debit'],
+  ['mixed settlement',"INSERT INTO payments VALUES(81,42,1,'IRT','paid',1,'bale','2026-12-05T01:00:00Z','other')",'mixed_credit_settlement_unsupported'],
+  ['wallet business entry duplication',"INSERT INTO business_ledger VALUES(9,'App\\Models\\CreditEntry',51,'revenue','in','IRT',110000,NULL,NULL,'2026-12-05','synthetic-private')",'unverified_wallet_debit']
+]){
+  integration('credit only '+name,(d,p)=>{
+    d.exec('PRAGMA query_only=OFF');try{creditOnly(d);}finally{d.exec('PRAGMA query_only=ON');}
+    freeze(p);updateFixture(d,sql);
+    assert.equal(p.claim(d,42,cutover).reason,reason);
+    assert.equal(p.inspect(42).reason,'no_fixture_claim');
+  });
+}
+integration('wallet debit snapshot contains no customer or raw reference',(d,p)=>{
+  d.exec('PRAGMA query_only=OFF');try{creditOnly(d);}finally{d.exec('PRAGMA query_only=ON');}
+  const r=read(d,42);assert.equal(r.status,'synthetic_snapshot_only');
+  assert.equal('customer_id' in r.snapshot.scope.wallet_debit,false);
+  assert.equal(JSON.stringify(r).includes('synthetic-private'),false);
+  assert.equal(JSON.stringify(r).includes('credit-inv-42'),false);
+  assert.equal(r.snapshot.scope.wallet_debit.same_customer,true);
+});
+
 console.log(integrated+' integrated snapshot, FX and dispatch fixture scenarios passed (no send)');

@@ -32,6 +32,8 @@ function candidate(input){
     return {status:'fixture_candidate',id:e.invoice.id,fingerprint:digest({
       contract:'g03-fixture-v2',legacy_disabled_at:new Date(input.cutover.legacy_disabled_at).toISOString(),
       invoice_issued_at:new Date(input.invoice.issued_at).toISOString(),
+      // Only already-validated wallet debit identity and facts, never customer data.
+      walletDebit:input.scope.wallet_debit==null?null:(({id,source_type,source_id,currency_code,amount,reason,created_at})=>({id,source_type,source_id,currency_code,amount,reason,created_at:new Date(created_at).toISOString()}))(input.scope.wallet_debit),
       evidence:normalized,payments,ledgerRows,projected
     })};
   }catch{return block('fixture_candidate_invalid');}

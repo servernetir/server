@@ -44,9 +44,23 @@ function readRows(db,id) {
     return block('ledger_on_nonpaid_attempt');
   const recon=all('SELECT payment_id FROM marketing_payment_reconciliations WHERE invoice_id=? OR payment_id IN (SELECT id FROM payments WHERE invoice_id=?) ORDER BY payment_id LIMIT 101',id,id);
   if(recon.length>100)return block('oversized_reconciliation_scope');
-  // Any linked credit movement is ambiguous for the gateway-only prototype.
-  // Read only a constant: do not copy credit amounts, notes, balances or customers.
-  if(all('SELECT 1 AS found FROM credit_ledger WHERE '+related+' LIMIT 1',...relatedArgs).length)
+  // Support only the exact invoice-linked debit produced by payCredit.
+  // All other linked credit movements remain ambiguous. No notes, balance
+  // or customer identifier is returned from the read-only fixture.
+  const credits=payments.filter(p=>p.gateway==='credit');
+  let wallet_debit=null,credit_payment_reference_verified=false,credit_business_entry_absent=false;
+  if(credits.length){
+    if(credits.length!==1||payments.length!==1)return block('mixed_credit_settlement_unsupported');
+    const references=all("SELECT 1 AS matched FROM payments WHERE id=? AND invoice_id=? AND external_ref=('credit-inv-' || CAST(invoice_id AS TEXT)) LIMIT 2",credits[0].id,id);
+    credit_payment_reference_verified=references.length===1;
+    const debits=all('SELECT c.id,c.source_type,c.source_id,c.currency_code,c.amount,c.reason,c.created_at,CASE WHEN c.customer_id=i.customer_id THEN 1 ELSE 0 END AS same_customer FROM credit_ledger c JOIN invoices i ON i.id=? WHERE '+related+' ORDER BY c.id LIMIT 2',id,...relatedArgs);
+    if(debits.length!==1)return block('related_credit_evidence');
+    const d=debits[0];
+    wallet_debit={...d,same_customer:d.same_customer===1};
+    // The existing business ledger records invoice_payment through Payment,
+    // never again through CreditEntry. Any linked business row blocks the preview.
+    credit_business_entry_absent=!all('SELECT 1 AS found FROM business_ledger WHERE source_type=? AND source_id=? LIMIT 1','App\\Models\\CreditEntry',d.id).length;
+  }else if(all('SELECT 1 AS found FROM credit_ledger WHERE '+related+' LIMIT 1',...relatedArgs).length)
     return block('related_credit_evidence');
   const nonPayment=entries.filter(e=>e.source_type!==PAYMENT);
   if(nonPayment.some(e=>e.kind!=='refund'&&!(e.source_type===INVOICE&&['revenue','tax_collected'].includes(e.kind))))
@@ -58,6 +72,7 @@ function readRows(db,id) {
     // Complete ONLY for these controlled fixture tables. Never promote this
     // envelope to production completeness or accept it as dispatch evidence.
     scope:{invoice_id:id,complete:true,ledger_timezone:'Asia/Tehran',
+      wallet_debit,credit_payment_reference_verified,credit_business_entry_absent,
       reconciliation_payment_ids:recon.map(e=>e.payment_id),adjustment_payment_ids:[],
       credit_sale_invoice_ids:nonPayment.filter(e=>e.source_type===INVOICE&&['revenue','tax_collected'].includes(e.kind)).map(e=>e.source_id),
       refund_source_ids:entries.filter(e=>e.kind==='refund').map(e=>e.id)}

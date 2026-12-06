@@ -35,10 +35,25 @@ function matchSettlementEvidence(input) {
   const boundary=utc(cutover?.legacy_disabled_at);
   if(!boundary||cutover?.verified!==true||issued<=boundary)return block('legacy_cutover_unverified');
   if(!Array.isArray(payments)||!payments.length||payments.length>100)return block('unsupported_payment_set');
+  // A credit payment represents a sale only with the separately matched
+  // invoice debit, not with a wallet funding event. Mixed settlements are
+  // deliberately out of scope until their allocation is independently proven.
+  const creditPayments=payments.filter(p=>p?.gateway==='credit');
+  const debit=scope.wallet_debit;
+  if(creditPayments.length){
+    if(creditPayments.length!==1||payments.length!==1)return block('mixed_credit_settlement_unsupported');
+    const p=creditPayments[0],debitAt=utc(debit?.created_at);
+    if(invoice.currency_code!=='IRT'||scope.credit_payment_reference_verified!==true||
+       !debit||!pos(debit.id)||debit.source_type!=='App\\Models\\Invoice'||
+       debit.source_id!==invoice.id||debit.same_customer!==true||debit.currency_code!=='IRT'||
+       debit.reason!=='invoice_payment'||!Number.isSafeInteger(debit.amount)||
+       !pos(p.amount)||debit.amount!==-p.amount||!debitAt||debitAt<issued||debitAt>paid||
+       scope.credit_business_entry_absent!==true)return block('unverified_wallet_debit');
+  }else if(debit!=null)return block('unexpected_wallet_debit');
   const ids=new Map();
   for(const p of payments){
     if(!p||!pos(p.id)||ids.has(p.id)||p.invoice_id!==invoice.id||p.currency_code!==invoice.currency_code||
-      p.status!=='paid'||!pos(p.amount)||!['zarinpal','bale','snappay'].includes(p.gateway))return block('unsupported_or_duplicate_payment');
+      p.status!=='paid'||!pos(p.amount)||!['zarinpal','bale','snappay','credit'].includes(p.gateway))return block('unsupported_or_duplicate_payment');
     const t=utc(p.paid_at);
     if(!t||t<=boundary||t<issued||t>paid)return block('invalid_payment_time');
     ids.set(p.id,{p,t});
