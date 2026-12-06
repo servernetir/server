@@ -46,7 +46,7 @@ function fixturePages(locale) {
             content: server ? '.sd-wrap' : '.sp-main',
             heading: server ? 'h1.sd-name' : 'h1.sp-detail-name',
             title: record.data.name[locale],
-            visible: server ? ['.sd-specs', '.sd-analysis', '.sd-ctas'] : ['.sp-spec-table', '.sp-body', '.pv-buy'],
+            visible: server ? ['.sd-specs', '.sd-analysis', '.sd-ctas'] : ['.sp-spec-table', '.sp-body', '.sp-buy'],
         };
     });
     // Enumerate the actual exported PHP fixtures rather than maintain another

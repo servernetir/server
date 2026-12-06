@@ -244,7 +244,7 @@
         </div>
 
         {{-- کارتِ خرید --}}
-        <div class="pv-buy" id="pv-buy">
+        <aside class="sp-buy" id="pv-buy">
           <div class="pv-buy-price">
             @if($price === null)
               <span class="pv-price contact">{{ __('ui.parts_quote') }}</span>
@@ -265,7 +265,7 @@
               <span class="pv-cmp-off">{{ __('ui.parts_compare_add') }}</span><span class="pv-cmp-on">{{ __('part_page.cmp_added') }}</span>
             </label>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
 

@@ -128,13 +128,13 @@ html[dir="ltr"] .pv .sp-detail-name{ text-align:start; }
 .pv-gen:hover{ background:var(--cyan); color:#05070f; }
 
 /* کارتِ خرید */
-.pv-buy{
+.pv .sp-buy{
   position:relative; margin-top:26px; padding:22px; border-radius:22px; overflow:hidden;
   background:linear-gradient(160deg, rgba(59,130,246,.13), rgba(255,255,255,.03) 55%);
   border:1px solid rgba(59,130,246,.28);
   box-shadow:0 20px 60px rgba(0,0,0,.3);
 }
-.pv-buy::before{
+.pv .sp-buy::before{
   content:''; position:absolute; width:260px; height:260px; border-radius:50%; top:-130px; inset-inline-end:-90px;
   background:radial-gradient(circle, rgba(34,211,238,.22), transparent 70%); pointer-events:none;
 }
