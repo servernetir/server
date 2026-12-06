@@ -124,6 +124,74 @@ class ReviewTests(unittest.TestCase):
             with patch.object(c, 'PAYLOAD_LIMIT', 1), self.assertRaisesRegex(ValueError, 'byte limit'):
                 c.review_payload_capacity(payload, pins, reconciled=True)
 
+    def test_private_stage_assembly_exact_and_non_overwriting(self):
+        pins = fixture()
+        payload = {p: ('new:' + p).encode() for p in pins}
+        maps = {p: payload[p] for p in v.MAPS}
+        raw = dict(payload)
+        raw.update({p: ('raw-ci:' + p).encode() for p in v.MAPS})
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)), patch.object(c, 'RAW_MAP_SHA', {p: v.sha(raw[p]) for p in v.MAPS}):
+            parent = Path(directory).resolve()
+            sentinel = parent / 'existing'
+            sentinel.write_bytes(b'preserve')
+            with patch.object(c, 'archive_payload', return_value=(pins, raw)) as verified:
+                root, report = c.assemble_private_stage(b'pinned-fixture', maps, parent)
+                verified.assert_called_once_with(b'pinned-fixture')
+            self.assertEqual(root.parent, parent)
+            self.assertEqual(root.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(report['payload_files'], 50)
+            self.assertTrue(report['reconciled_stage_verified'])
+            self.assertFalse(report['production_install_authorized'])
+            self.assertEqual({p: (root / p).read_bytes() for p in pins}, payload)
+            for path in root.rglob('*'):
+                self.assertEqual(path.stat().st_mode & 0o777, 0o700 if path.is_dir() else 0o600)
+            root2, _ = c._assemble_verified_payload(raw, pins, maps, parent)
+            self.assertNotEqual(root, root2)
+            self.assertEqual(sentinel.read_bytes(), b'preserve')
+
+    def test_private_stage_rejects_invalid_maps_and_unsafe_parent(self):
+        pins = fixture()
+        payload = {p: ('new:' + p).encode() for p in pins}
+        maps = {p: payload[p] for p in v.MAPS}
+        raw = dict(payload)
+        raw.update({p: ('raw-ci:' + p).encode() for p in v.MAPS})
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)), patch.object(c, 'RAW_MAP_SHA', {p: v.sha(raw[p]) for p in v.MAPS}):
+            parent = Path(directory).resolve()
+            for bad in ({}, {**maps, 'extra': b'extra'}, {p: raw[p] for p in v.MAPS}):
+                with self.subTest(bad=list(bad)), self.assertRaises(ValueError):
+                    c._assemble_verified_payload(raw, pins, bad, parent)
+                self.assertEqual(list(parent.iterdir()), [])
+            bad_raw = dict(raw)
+            bad_raw['composer.lock'] = b'wrong'
+            with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
+                c._assemble_verified_payload(bad_raw, pins, maps, parent)
+            self.assertEqual(list(parent.iterdir()), [])
+            parent.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, 'private stage parent required'):
+                c._assemble_verified_payload(raw, pins, maps, parent)
+            self.assertEqual(list(parent.iterdir()), [])
+            parent.chmod(0o700)
+            alias = parent / 'alias'
+            alias.symlink_to(parent, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'invalid private stage parent'):
+                c._assemble_verified_payload(raw, pins, maps, alias)
+            self.assertEqual(list(parent.iterdir()), [alias])
+
+    def test_private_stage_failure_removes_only_new_candidate(self):
+        pins = fixture()
+        payload = {p: ('new:' + p).encode() for p in pins}
+        maps = {p: payload[p] for p in v.MAPS}
+        raw = dict(payload)
+        raw.update({p: ('raw-ci:' + p).encode() for p in v.MAPS})
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)), patch.object(c, 'RAW_MAP_SHA', {p: v.sha(raw[p]) for p in v.MAPS}):
+            parent = Path(directory).resolve()
+            existing = parent / 'framework-candidate-existing'
+            existing.mkdir()
+            with patch.object(c, 'inspect_stage', side_effect=ValueError('failed post-write verification')):
+                with self.assertRaisesRegex(ValueError, 'failed post-write verification'):
+                    c._assemble_verified_payload(raw, pins, maps, parent)
+            self.assertEqual(list(parent.iterdir()), [existing])
+
     def test_stage_rejects_extra_missing_and_symlink(self):
         pins = fixture()
         with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
