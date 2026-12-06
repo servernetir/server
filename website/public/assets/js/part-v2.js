@@ -138,25 +138,50 @@
     eo.observe(emblem);
   }
 
-  /* ── کارت‌های درخشان: موقعیتِ نشانگر نسبت به هر کارت ───────────────── */
-  var glowCards = root.querySelectorAll('[data-glow]');
-  if (glowCards.length && !reduce && window.matchMedia('(hover: hover)').matches) {
-    var gx = 0, gy = 0, gPending = false;
+  /* ── کارت‌های درخشان (GlowCard): نورِ مشترکِ نشانگر، مختصاتِ پنجره ─── */
+  var glowScope = root.querySelector('[data-pv-glow-scope]');
+  if (glowScope && !reduce) {
+    var gx = 0, gy = 0, gPending = false, gReal = false;
+    var tiltEl = root.querySelector('.pv-emblem');
+    var glowCards = glowScope.querySelectorAll('[data-glow]');
     var paintGlow = function () {
       gPending = false;
+      glowScope.style.setProperty('--xp', (gx / window.innerWidth).toFixed(3));
       glowCards.forEach(function (c) {
-        var r = c.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
-        c.style.setProperty('--x', (gx - r.left).toFixed(1));
-        c.style.setProperty('--y', (gy - r.top).toFixed(1));
-        c.style.setProperty('--xp', Math.max(0, Math.min(1, (gx - r.left) / r.width)).toFixed(3));
-        c.style.setProperty('--yp', Math.max(0, Math.min(1, (gy - r.top) / r.height)).toFixed(3));
+        var cr = c.getBoundingClientRect();
+        c.style.setProperty('--x', (gx - cr.left).toFixed(1));
+        c.style.setProperty('--y', (gy - cr.top).toFixed(1));
       });
+      glowScope.style.setProperty('--yp', (gy / window.innerHeight).toFixed(3));
+      if (tiltEl) {
+        var r = tiltEl.getBoundingClientRect();
+        tiltEl.style.setProperty('--tx', Math.max(0, Math.min(1, (gx - r.left) / r.width)).toFixed(3));
+        tiltEl.style.setProperty('--ty', Math.max(0, Math.min(1, (gy - r.top) / r.height)).toFixed(3));
+      }
+    };
+    var moveTo = function (x, y) {
+      gx = x; gy = y;
+      if (!gPending) { gPending = true; requestAnimationFrame(paintGlow); }
     };
     document.addEventListener('pointermove', function (e) {
-      gx = e.clientX; gy = e.clientY;
-      if (!gPending) { gPending = true; requestAnimationFrame(paintGlow); }
+      if (e.pointerType === 'touch') return;
+      gReal = true;
+      moveTo(e.clientX, e.clientY);
     }, { passive: true });
+
+    // بی‌نشانگر (لمسی) یا تا پیش از اولین حرکتِ ماوس: نور آرام روی کارت‌ها می‌گردد
+    var auto = function (t) {
+      if (!gReal) {
+        var r = glowScope.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) {
+          var k = t / 1000;
+          moveTo(r.left + r.width * (0.5 + 0.42 * Math.sin(k * 0.55)),
+                 r.top + r.height * (0.5 + 0.45 * Math.sin(k * 0.9 + 1)));
+        }
+        requestAnimationFrame(auto);
+      }
+    };
+    requestAnimationFrame(auto);
   }
 
   /* ── نوارِ بخش‌ها: بخشِ فعال + نمایشِ دکمهٔ خرید پس از چسبیدن ─────── */
