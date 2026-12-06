@@ -17,7 +17,7 @@ return [
     'credit_note' => 'Temel başlangıç bakiyesi sabit ücret veya ek ödeme değildir. Saklama rezervleri ve diğer hizmetlerin taahhütleri gerekli bakiyeyi artırabilir.',
     'stop_note' => 'Sunucuyu kapatmak faturalandırmayı bitirmez. Silmeden önce yedek alın; hizmeti silmek faturalandırmayı sonlandırır.',
     'choose' => 'Bu planı oluştur',
-    'sample_note' => 'Hesaplayıcı örnek planları kapsar. Tüm konumları ve kaynakları mağazada inceleyin.',
+    'sample_note' => 'Hesaplayıcı her ülkedeki en uygun paketi kapsar. Tüm konum ve boyutlar için ücret tablosuna veya mağazaya bakın.',
     'all_plans' => 'Tüm saatlik planları incele',
     'usage' => 'Sunucuyu ne için kullanacaksınız?',
     'usage_note' => 'Kaynak önerileri başlangıç içindir. Gerçek iş yükünüzü ve işletim sistemi gereksinimlerini kontrol edin.',

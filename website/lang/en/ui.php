@@ -2972,6 +2972,7 @@ return [
     'hv_pill_nocommit' => 'No monthly commitment',
     'hv_pill_countries' => ':n countries',
     'hv_pill_iran' => 'International locations',
+    'hv_flags_t' => 'Hourly VPS locations',
     'hv_cta_order' => 'Order an hourly server',
     'hv_cta_rates' => 'See rates',
 
@@ -2996,8 +2997,8 @@ return [
     'hv_th_link' => 'Country page',
     'hv_rates_empty' => 'The rate list is being refreshed; live rates for every plan are shown in the store.',
 
-    'hv_featured_t' => 'Sample hourly plans',
-    'hv_featured_d' => 'A few small, popular plans to start with. Every plan in each country is listed on the country page and in the store.',
+    'hv_featured_t' => 'Cheapest hourly VPS in every country',
+    'hv_featured_d' => 'The cheapest orderable plan from each country with hourly billing. See the rates table or the country page for every plan.',
     'hv_card_monthly' => 'Monthly equivalent',
     'hv_card_min' => 'Base starting credit',
     'hv_card_buy' => 'Order hourly',

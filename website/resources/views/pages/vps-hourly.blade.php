@@ -108,6 +108,36 @@
       'provider' => ['@'.'id' => rtrim((string) config('app.url'), '/').'/#organization'],
       'offers' => $hvOffers,
   ];
+
+  // کاتالوگِ کشورها: برای هر کشور یک AggregateOffer (کمترین/بیشترین نرخِ ساعتی و
+  // تعدادِ پلن) با لینکِ صفحهٔ همان کشور — پاسخِ «سرور ساعتی کدام کشورها؟» برای
+  // موتورهای جست‌وجو و مدل‌های زبانی، از همان اعدادِ جدولِ صفحه.
+  $hvCatalog = [];
+  foreach ($countries as $hvC) {
+      if (($hvC['ld_low'] ?? null) === null) {
+          continue;
+      }
+      $hvCatalog[] = [
+          '@type' => 'AggregateOffer',
+          'name' => __('ui.hv_badge').' '.$hvC['label'],
+          'areaServed' => ['@type' => 'Country', 'name' => $hvC['label']],
+          'priceCurrency' => $hvCur,
+          'lowPrice' => $hvC['ld_low'],
+          'highPrice' => $hvC['ld_high'],
+          'offerCount' => (int) $hvC['plans'],
+          'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => $hvC['ld_low'], 'priceCurrency' => $hvCur, 'unitCode' => 'HUR', 'unitText' => $isFa ? 'ساعت' : 'hour'],
+          'url' => $hvC['url'] ?: url()->current(),
+      ];
+  }
+  if ($hvCatalog) {
+      $hvService['areaServed'] = array_map(fn ($c) => $c['areaServed'], $hvCatalog);
+      $hvService['hasOfferCatalog'] = [
+          '@type' => 'OfferCatalog',
+          'name' => __('ui.hv_rates_t'),
+          'numberOfItems' => count($hvCatalog),
+          'itemListElement' => $hvCatalog,
+      ];
+  }
   $hvFaqLd = [];
   foreach ($hvFaq as $hvQ) {
       $hvFaqLd[] = ['@type' => 'Question', 'name' => $hvQ['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $hvQ['a']]];
@@ -167,6 +197,16 @@
         <a class="btn btn-primary" href="{{ $storeUrl }}" rel="nofollow"><span>{{ __('ui.hv_cta_order') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="#hourly-calculator">{{ $hvUx['jump_calc'] }}</a>
       </div>
+
+      @if($hvN > 0)
+      {{-- نوارِ پرچم‌ها: «کدام کشورها؟» در نگاهِ اول + لینکِ داخلی به صفحهٔ هر کشور --}}
+      <nav class="hv-flags reveal" style="transition-delay:.34s" aria-label="{{ __('ui.hv_flags_t') }}">
+        <span class="hv-flags-t">{{ __('ui.hv_flags_t') }}</span>
+        @foreach($countries as $hvC)
+          <a class="hv-flag" href="{{ $hvC['url'] ?: '#rates' }}" title="{{ $hvC['label'] }} · {{ __('ui.from') }} {{ $hvC['hourly'] }} {{ __('ui.hv_per_hour') }}">@include('partials.flag', ['flagSrc' => $hvC['flag_svg'], 'flagEmoji' => $hvC['flag'], 'flagSize' => 16])<span>{{ $hvC['label'] }}</span></a>
+        @endforeach
+      </nav>
+      @endif
     </div>
     @include('partials.atlas-product-stage', ['atlasStage'=>'vps'])
     </div>
@@ -411,6 +451,13 @@
   border-radius:30px; padding:6px 14px; background:var(--surface) }
 .hv-pill-p{ border-color:rgba(34,211,238,.3); color:var(--text) }
 .hv-pill-p b{ color:var(--cyan); font-weight:700 }
+.hv-flags{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:20px; max-width:760px }
+.hv-flags-t{ font-size:12.5px; color:var(--muted); margin-inline-end:4px }
+.hv-flag{ display:inline-flex; align-items:center; gap:6px; padding:5px 10px; font-size:12.5px; color:var(--text);
+  border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.04); text-decoration:none;
+  transition:border-color .2s, background .2s, transform .2s }
+.hv-flag:hover,.hv-flag:focus-visible{ border-color:rgba(34,211,238,.45); background:rgba(34,211,238,.08); transform:translateY(-1px) }
+.hv-flag img{ border-radius:3px }
 .hv-head .hero-ctas{ margin-top:22px }
 
 .hv-sec-h{ margin-bottom:22px; max-width:860px }

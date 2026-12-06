@@ -13,6 +13,8 @@ return [
     'country' => 'Ülke',
     'city' => 'Şehir',
     'all' => 'Tümü',
+    'traffic_filter' => 'Veri hacmi',
+    'unmetered_only' => 'Yalnızca sınırsız',
     'billing' => 'Ödeme seçeneği',
     'hourly' => 'Saatlik sunulur',
     'monthly_only' => 'Yalnızca aylık',

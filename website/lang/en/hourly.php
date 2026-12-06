@@ -17,7 +17,7 @@ return [
     'credit_note' => 'The base starting balance is not a fixed fee or an additional payment. Retention reserves and commitments for other services may increase the required balance.',
     'stop_note' => 'Turning the server off does not end billing. Back up your data before deleting it; deleting the service ends billing.',
     'choose' => 'Create this plan',
-    'sample_note' => 'This calculator covers sample plans. Explore all locations and resources in the store.',
+    'sample_note' => 'The calculator covers the cheapest plan in each country. See the rates table or store for every location and size.',
     'all_plans' => 'Explore all hourly plans',
     'usage' => 'What will you use the server for?',
     'usage_note' => 'Resource suggestions are a starting point. Check your real workload and operating system requirements.',

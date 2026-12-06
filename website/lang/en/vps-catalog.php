@@ -13,6 +13,8 @@ return [
     'country' => 'Country',
     'city' => 'City',
     'all' => 'All',
+    'traffic_filter' => 'Data volume',
+    'unmetered_only' => 'Unmetered only',
     'billing' => 'Billing availability',
     'hourly' => 'Hourly available',
     'monthly_only' => 'Monthly only',
