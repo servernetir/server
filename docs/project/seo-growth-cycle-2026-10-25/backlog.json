@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261206-2234-framework-stage-assembly",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "c171a33ca220885c3d69e95713664eb35830b254",
+      "started_at_utc": "2026-12-06T22:34:00Z",
+      "lease_expires_at_utc": "2026-12-06T23:04:00Z",
+      "phase": "offline_exact_stage_assembly",
+      "note": "PR831 offline private candidate assembly and tests only; no operator enrollment, live writes, translation or app files."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
