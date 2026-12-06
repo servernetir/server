@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261206-0130-g03-pipeline",
-      "task_id": "G03",
-      "base_sha": "ee58e47c2c05eacaef4a72789c4d3ec67c521639",
-      "started_at_utc": "2026-12-06T01:30:00Z",
-      "lease_expires_at_utc": "2026-12-06T02:00:00Z",
-      "phase": "isolated_synthetic_pipeline_integration",
-      "note": "PR832 only; integrate isolated snapshot, frozen FX and dispatch fixture boundaries. No app, localization, financial, network, Google or production mutations."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -641,31 +633,31 @@
         "id": "G03",
         "priority": "P0",
         "title": "Correct analytics net value and supported currency",
-        "status": "synthetic_dispatch_evidence_identity_regression_ci_verified_pending_review_and_real_integration",
+        "status": "integrated_fixture_pipeline_ci_verified_pending_review_and_real_integration",
         "depends_on": [
           "G02"
         ],
         "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes.",
         "latest_receipt": {
-          "run_id": "growth-20261205-2232-g03-evidence-fingerprint",
+          "run_id": "growth-20261206-0130-g03-pipeline",
           "task_id": "G03",
-          "base_sha": "9309ca93bdcdb7b182b263c099e33148e71fb935",
-          "lease_commit": "78254a0a8ad5f4f43bb1703a316c507466afcf82",
-          "completed_date_utc": "2026-12-05",
-          "outcome": "synthetic_dispatch_evidence_identity_regression_ci_verified_pending_review_and_real_integration",
+          "base_sha": "ee58e47c2c05eacaef4a72789c4d3ec67c521639",
+          "lease_commit": "1c34bc52b69c593d45a87701d037a576a2597192",
+          "completed_date_utc": "2026-12-06",
+          "outcome": "integrated_fixture_pipeline_ci_verified_pending_review_and_real_integration",
           "pull_request": 832,
-          "head_sha": "c79ade87e8ba208f98d8c9ac002a823a9d6f4b47",
+          "head_sha": "d185b19d91eb6a2e454409afe1b13723f1aa9938",
           "ci": {
-            "push": 47577607916,
-            "pr": 47577612632,
+            "push": 47593524932,
+            "pr": 47593529180,
             "conclusion": "success"
           },
           "tests": {
-            "dispatch": 31,
-            "new_dispatch_regressions": 6,
-            "settlement": 44,
+            "integrated": 13,
             "sql": 29,
+            "settlement": 44,
             "fx": 41,
+            "dispatch": 31,
             "scope": "actual job logs from both isolated CI checkouts; no local or production DB tests"
           },
           "review": "no independent review submitted",
@@ -679,19 +671,17 @@
             "framework": "13.43.0",
             "framework_files": 1953,
             "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
-            "scope": "approved read-only version, six metadata SHA256 hashes and file count; not full tree digest or release-locked backup"
+            "scope": "approved read-only installed metadata, six hashes and file count; not full digest or release-locked backup; default CLI PHP 8.2 autoload attempt failed platform check; corrected observation without app bootstrap"
           },
-          "rollback": "Scoped revert of two offline commits if needed; no production rollback",
-          "report": "docs/project/SEO-G03-EVIDENCE-FINGERPRINT-RECEIPT-2026-12-06.md",
-          "report_commit": "d7db7e17460d5e8ee59cb46cf0bbc7405925cd5f",
+          "rollback": "Scoped revert of three offline paths on PR832 if needed; no production rollback",
+          "report": "docs/project/SEO-G03-INTEGRATED-FIXTURE-RECEIPT-2026-12-06.md",
           "blockers": [
-            "Vendor security prerequisite not installed; PR831 open",
-            "Independent exact-head review absent",
-            "Real historical FX provenance, approved durable capture, MariaDB evidence and legacy cutover/consent not established",
+            "Vendor security prerequisite not installed; PR831 open and independent review absent",
+            "No real MariaDB adapter, committed historical FX durability, legacy cutover/consent or sender",
             "Google Preview/DebugView acceptance pending"
           ]
         },
-        "next_action": "Continue PR832 after exact-head review. Prove real capture from the committed FX generation at settlement with verified timestamp and approved durable storage; missing historical capture remains blocked. Complete MariaDB consistent private evidence, refund scope and durable cutover independently. Do not send from fixtures or deploy before vendor gate and applicable production/Google acceptance."
+        "next_action": "Obtain independent exact-head review and verify real historical FX provenance and approved durable capture. Implement consistent MariaDB evidence and legacy cutover/consent independently; integrated fixtures are not a production adapter. No send or dependent production release before vendor and Google acceptance."
       },
       {
         "id": "G04",
@@ -1407,6 +1397,49 @@
           "Vendor security prerequisite not installed; PR831 open",
           "Independent exact-head review absent",
           "Real historical FX provenance, approved durable capture, MariaDB evidence and legacy cutover/consent not established",
+          "Google Preview/DebugView acceptance pending"
+        ]
+      },
+      {
+        "run_id": "growth-20261206-0130-g03-pipeline",
+        "task_id": "G03",
+        "base_sha": "ee58e47c2c05eacaef4a72789c4d3ec67c521639",
+        "lease_commit": "1c34bc52b69c593d45a87701d037a576a2597192",
+        "completed_date_utc": "2026-12-06",
+        "outcome": "integrated_fixture_pipeline_ci_verified_pending_review_and_real_integration",
+        "pull_request": 832,
+        "head_sha": "d185b19d91eb6a2e454409afe1b13723f1aa9938",
+        "ci": {
+          "push": 47593524932,
+          "pr": 47593529180,
+          "conclusion": "success"
+        },
+        "tests": {
+          "integrated": 13,
+          "sql": 29,
+          "settlement": 44,
+          "fx": 41,
+          "dispatch": 31,
+          "scope": "actual job logs from both isolated CI checkouts; no local or production DB tests"
+        },
+        "review": "no independent review submitted",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "google_receipt": false,
+        "private_brain": "written",
+        "live_security_observation": {
+          "php": "8.4.28",
+          "framework": "13.43.0",
+          "framework_files": 1953,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "approved read-only installed metadata, six hashes and file count; not full digest or release-locked backup; default CLI PHP 8.2 autoload attempt failed platform check; corrected observation without app bootstrap"
+        },
+        "rollback": "Scoped revert of three offline paths on PR832 if needed; no production rollback",
+        "report": "docs/project/SEO-G03-INTEGRATED-FIXTURE-RECEIPT-2026-12-06.md",
+        "blockers": [
+          "Vendor security prerequisite not installed; PR831 open and independent review absent",
+          "No real MariaDB adapter, committed historical FX durability, legacy cutover/consent or sender",
           "Google Preview/DebugView acceptance pending"
         ]
       }
