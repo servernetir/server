@@ -6,7 +6,9 @@ operator profile: it does not change ordinary path limits or perform writes.
 import argparse
 import io
 import json
+import os
 import re
+import stat
 import tarfile
 import zipfile
 from pathlib import Path
@@ -112,20 +114,78 @@ def inspect_rebuild(root):
     return pins, review_payload_capacity(payload, pins, reconciled=False)
 
 
+def _identity(st):
+    # Ignore atime: reading evidence may update it. Include metadata that
+    # changes when a file is replaced, written or linked.
+    return (st.st_dev, st.st_ino, st.st_mode, st.st_nlink, st.st_size,
+            st.st_mtime_ns, st.st_ctime_ns)
+
+
 def inspect_stage(root, pins):
-    # A true stage check always requires both real reconciled Composer maps.
-    # This is read-only evidence outside the release lock, never an installer.
+    # Read-only evidence, not an installer or a substitute for the release
+    # lock, private ownership checks or a verified runtime admission fence.
+    review_rows(pins)
     require(root.is_absolute() and root.is_dir() and root.resolve() == root, 'invalid stage root')
+    children = {}
+    for path in pins:
+        parts = path.split('/')
+        for i, part in enumerate(parts):
+            children.setdefault('/'.join(parts[:i]), set()).add(part)
     actual = {}
-    for p in root.rglob('*'):
-        if p.is_symlink():
-            raise ValueError('nonregular stage entry')
-        if p.is_dir():
-            continue
-        name = p.relative_to(root).as_posix()
-        require(name in pins and p.is_file(), 'unexpected stage entry')
-        require(0 < p.stat().st_size <= PAYLOAD_LIMIT, 'transaction payload byte limit: ' + name)
-        actual[name] = v.read_regular(root, name)
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    file_flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+
+    def walk(fd, prefix):
+        before = os.fstat(fd)
+        expected = children[prefix]
+        seen = set()
+        with os.scandir(fd) as entries:
+            for entry in entries:
+                name = entry.name
+                path = prefix + '/' + name if prefix else name
+                require(name in expected and name not in seen, 'unexpected stage entry')
+                seen.add(name)
+                entry_stat = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                if path in children:
+                    require(stat.S_ISDIR(entry_stat.st_mode), 'nonregular stage entry')
+                    child = os.open(name, dir_flags, dir_fd=fd)
+                    try:
+                        require(_identity(os.fstat(child)) == _identity(entry_stat), 'stage entry changed')
+                        walk(child, path)
+                    finally:
+                        os.close(child)
+                else:
+                    require(stat.S_ISREG(entry_stat.st_mode), 'nonregular stage entry')
+                    require(entry_stat.st_nlink == 1, 'linked stage file')
+                    require(0 < entry_stat.st_size <= PAYLOAD_LIMIT,
+                            'transaction payload byte limit: ' + path)
+                    child = os.open(name, file_flags, dir_fd=fd)
+                    try:
+                        require(_identity(os.fstat(child)) == _identity(entry_stat), 'stage entry changed')
+                        data = bytearray()
+                        while len(data) <= PAYLOAD_LIMIT:
+                            block = os.read(child, min(65536, PAYLOAD_LIMIT + 1 - len(data)))
+                            if not block:
+                                break
+                            data.extend(block)
+                        require(len(data) == entry_stat.st_size, 'stage file size changed')
+                        require(_identity(os.fstat(child)) == _identity(entry_stat), 'stage entry changed')
+                        actual[path] = bytes(data)
+                    finally:
+                        os.close(child)
+                require(_identity(os.stat(name, dir_fd=fd, follow_symlinks=False))
+                        == _identity(entry_stat), 'stage entry changed')
+        require(seen == expected, 'payload scope mismatch')
+        require(_identity(os.fstat(fd)) == _identity(before), 'stage directory changed')
+
+    root_stat = root.lstat()
+    fd = os.open(root, dir_flags)
+    try:
+        require(_identity(os.fstat(fd)) == _identity(root_stat), 'stage root changed')
+        walk(fd, '')
+        require(_identity(root.lstat()) == _identity(root_stat), 'stage root changed')
+    finally:
+        os.close(fd)
     return review_payload_capacity(actual, pins, reconciled=True)
 
 
