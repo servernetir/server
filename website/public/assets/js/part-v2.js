@@ -99,7 +99,7 @@
   };
 
   /* ── ظاهرشدن هنگامِ اسکرول ─────────────────────────────────────────── */
-  var revealTargets = root.querySelectorAll('.pv-sec, .pv-main > .hw-guide, .pv-main > .sp-ask, .pv-check');
+  var revealTargets = root.querySelectorAll('.pv-sec, .sp-main > .hw-guide, .sp-main > .sp-ask, .pv-check');
   if ('IntersectionObserver' in window && !reduce) {
     revealTargets.forEach(function (el) { el.classList.add('pv-reveal'); });
     var io = new IntersectionObserver(function (entries) {

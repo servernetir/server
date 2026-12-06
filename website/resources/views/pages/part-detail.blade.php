@@ -319,7 +319,7 @@
 
 {{-- ═══════════════ بدنه ═══════════════ --}}
 <div class="container pv-shell">
-  <div class="pv-main">
+  <div class="sp-main">
 
     @if($specs)
       <section class="pv-sec" id="pv-specs">

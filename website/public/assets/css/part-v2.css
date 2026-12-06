@@ -183,7 +183,7 @@ html[dir="ltr"] .pv-stat-v{ text-align:start; }
 
 /* ── بدنه ───────────────────────────────────────────────────────────── */
 .pv-shell{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:clamp(30px,3vw,56px); align-items:start; padding-block:34px 80px; }
-.pv-main{ min-width:0; }
+.pv .sp-main{ min-width:0; }
 .pv-aside .sp-side{ position:sticky; top:calc(var(--header-h) + 72px); }
 .pv-sec{ scroll-margin-top:calc(var(--header-h) + 72px); margin-bottom:34px; }
 #pv-check{ scroll-margin-top:calc(var(--header-h) + 72px); }
