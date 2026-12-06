@@ -44,7 +44,8 @@ from dedicated_gpu_compact_scope import (
     GPU_COMPACT_RELEASE, expected_profile as gpu_compact_profile, expected_rows as gpu_compact_rows,
 )
 from parts_product_page_scope import (
-    PARTS_PAGE_RELEASE, expected_profile as parts_page_profile, expected_rows as parts_page_rows,
+    PARTS_PAGE_RELEASE, PARTS_PAGE_RELEASES, profile_for as parts_page_profile, rows_for as parts_page_rows,
+    profile_name as parts_page_profile_name,
 )
 from refund_history_scope import (
     REFUND_HISTORY_RELEASE, expected_profile as refund_history_profile, expected_rows as refund_history_rows,
@@ -134,7 +135,7 @@ PROFILE_NAMES = {
     GPU_DISCLOSURE_FINAL_RELEASE: 'gpu-disclosure-final-source-profile.json',
     GPU_PREVIEW_FOLLOWUP_RELEASE: 'dedicated-gpu-preview-followup-profile.json',
     GPU_COMPACT_RELEASE: 'dedicated-gpu-compact-ui-profile.json',
-    PARTS_PAGE_RELEASE: 'parts-product-page-20261206-profile.json',
+    **{release: parts_page_profile_name(release) for release in PARTS_PAGE_RELEASES},
     REFUND_HISTORY_RELEASE: 'refund-delivery-history-20261203-profile.json',
     REFUND_CREDIT_NETTING_RELEASE: 'refund-delivery-credit-netting-20261203-profile.json',
     CLOUD_QUEUE_RELEASE: 'cloud-queue-regional-isolation-20261202-profile.json',
@@ -242,7 +243,7 @@ BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servern
 REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
-                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, PARTS_PAGE_RELEASE,
+                                     *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
                                      REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE,
                                      JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
@@ -322,7 +323,7 @@ def profile(release=RELEASE):
         validate_gpu_preview_followup_profile(enrolled)
     elif release == GPU_COMPACT_RELEASE:
         validate_gpu_compact_profile(enrolled)
-    elif release == PARTS_PAGE_RELEASE:
+    elif release in PARTS_PAGE_RELEASES:
         validate_parts_page_profile(enrolled)
     elif release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
@@ -505,7 +506,8 @@ def validate_gpu_compact_profile(enrolled):
 
 
 def validate_parts_page_profile(enrolled):
-    require(isinstance(enrolled, dict) and enrolled == parts_page_profile(),
+    require(isinstance(enrolled, dict) and enrolled.get('release') in PARTS_PAGE_RELEASES
+            and enrolled == parts_page_profile(enrolled['release']),
             'unexpected_parts_page_profile')
 
 
@@ -606,9 +608,9 @@ def validate_scope(rows, enrolled):
         validate_gpu_compact_profile(enrolled)
         require(rows == gpu_compact_rows(), 'unexpected_gpu_compact_scope')
         return
-    if release == PARTS_PAGE_RELEASE:
+    if release in PARTS_PAGE_RELEASES:
         validate_parts_page_profile(enrolled)
-        require(rows == parts_page_rows(), 'unexpected_parts_page_scope')
+        require(enrolled['release'] == release and rows == parts_page_rows(release), 'unexpected_parts_page_scope')
         return
     if release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
@@ -709,7 +711,7 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_gpu_preview_followup_profile(enrolled)
     if enrolled['release'] == GPU_COMPACT_RELEASE:
         validate_gpu_compact_profile(enrolled)
-    if enrolled['release'] == PARTS_PAGE_RELEASE:
+    if enrolled['release'] in PARTS_PAGE_RELEASES:
         validate_parts_page_profile(enrolled)
     if enrolled['release'] == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
@@ -794,7 +796,7 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 'invalid_gpu_preview_followup_overlays')
     if enrolled['release'] == GPU_COMPACT_RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'gpu_compact_overlays_not_allowed')
-    if enrolled['release'] == PARTS_PAGE_RELEASE:
+    if enrolled['release'] in PARTS_PAGE_RELEASES:
         require(overlays == {} and overlays_raw == canonical({}), 'parts_page_overlays_not_allowed')
     if enrolled['release'] == REFUND_HISTORY_RELEASE:
         require(valid_refund_history_overlays(overlays) and overlays_raw == canonical(overlays),

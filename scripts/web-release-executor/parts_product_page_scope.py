@@ -88,3 +88,69 @@ def expected_profile():
         'git_blobs': [{'source': source, 'destination': destination, 'sha256': after}
                       for source, destination, _, after in PINS],
     }
+
+
+# ── Owner-requested follow-ups of the same presentation-only page ────────────
+# Each follow-up is an exact, pinned replace of files that an earlier parts
+# page release installed. It reuses the same read-only dependencies and
+# rollout contract. Adding a follow-up changes only this module and adds one
+# profile; the generic operator hooks below already route every release here.
+FOLLOWUPS = {}
+
+
+def _register(release, manifest_commit, source_commit, source_base, manifest_sha, overlays_sha, pins):
+    FOLLOWUPS[release] = {
+        'manifest_commit': manifest_commit, 'source_commit': source_commit, 'source_base': source_base,
+        'manifest_sha256': manifest_sha, 'overlays_sha256': overlays_sha, 'pins': tuple(pins),
+    }
+
+
+_register(
+    'parts-product-page-stroke-20261206',
+    manifest_commit='ea70fac74bdcd6b3bf834f64add786fd6de2de8f',
+    source_commit='788bd255b6982a7788b8290fd2520ca65fe9aad7',
+    source_base='5293b98f07cb6328c8988b6d3e4ccf233ba7e084',
+    manifest_sha='19c05eae4b9a2ff49dcdc0024fe4888f177e3f73d3d5108bf1884a63b0edf525',
+    overlays_sha='ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356',
+    pins=(
+        # Uniform card stroke (owner feedback): CSS first, then the page that bumps its cache key.
+        ('website/public/assets/css/part-v2.css',
+         'public_html/assets/css/part-v2.css',
+         '858532d70b99a68b605080b62607ce9698f6f4b85db900ef16b80b34affd1f46',
+         'a280db54a401a2331efb8da4f187812560eb087c79aeff1edf1c2c4630b4c8f4'),
+        ('website/resources/views/pages/part-detail.blade.php',
+         'servernet_app/resources/views/pages/part-detail.blade.php',
+         'ae89dd864bbbd6e69f10379b3d9e30ea8abcec0efa8b4133f2c479d6d24405c4',
+         '284818b42499e64f3d3429135ea7f7cbfaf84c29c618690354f68c60534b328b'),
+    ),
+)
+
+PARTS_PAGE_RELEASES = (PARTS_PAGE_RELEASE, *FOLLOWUPS)
+
+
+def _spec(release):
+    if release == PARTS_PAGE_RELEASE:
+        return {'manifest_commit': MANIFEST_COMMIT, 'source_commit': SOURCE_COMMIT, 'source_base': SOURCE_BASE,
+                'manifest_sha256': MANIFEST_SHA256, 'overlays_sha256': OVERLAYS_SHA256, 'pins': PINS}
+    return FOLLOWUPS[release]
+
+
+def rows_for(release):
+    return [{'source': source, 'destination': destination,
+             'operation': 'add' if before is None else 'replace', 'before': before, 'after': after}
+            for source, destination, before, after in _spec(release)['pins']]
+
+
+def profile_for(release):
+    spec = _spec(release)
+    return {
+        'release': release, 'repository': 'servernetir/server',
+        'manifest_commit': spec['manifest_commit'], 'git_source_commit': spec['source_commit'],
+        'manifest_sha256': spec['manifest_sha256'], 'overlay_sha256': spec['overlays_sha256'],
+        'git_blobs': [{'source': source, 'destination': destination, 'sha256': after}
+                      for source, destination, _, after in spec['pins']],
+    }
+
+
+def profile_name(release):
+    return release + '-profile.json'

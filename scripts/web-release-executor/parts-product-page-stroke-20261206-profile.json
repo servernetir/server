@@ -1,0 +1,20 @@
+{
+  "release": "parts-product-page-stroke-20261206",
+  "repository": "servernetir/server",
+  "manifest_commit": "ea70fac74bdcd6b3bf834f64add786fd6de2de8f",
+  "git_source_commit": "788bd255b6982a7788b8290fd2520ca65fe9aad7",
+  "manifest_sha256": "19c05eae4b9a2ff49dcdc0024fe4888f177e3f73d3d5108bf1884a63b0edf525",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/public/assets/css/part-v2.css",
+      "destination": "public_html/assets/css/part-v2.css",
+      "sha256": "a280db54a401a2331efb8da4f187812560eb087c79aeff1edf1c2c4630b4c8f4"
+    },
+    {
+      "source": "website/resources/views/pages/part-detail.blade.php",
+      "destination": "servernet_app/resources/views/pages/part-detail.blade.php",
+      "sha256": "284818b42499e64f3d3429135ea7f7cbfaf84c29c618690354f68c60534b328b"
+    }
+  ]
+}

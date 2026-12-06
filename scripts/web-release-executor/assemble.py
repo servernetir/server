@@ -17,7 +17,7 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
                     GPU_FOLLOWUP_RELEASES, validate_gpu_followup_profile,
                     GPU_PREVIEW_FOLLOWUP_RELEASE, validate_gpu_preview_followup_profile,
                     GPU_COMPACT_RELEASE, validate_gpu_compact_profile,
-                    PARTS_PAGE_RELEASE, validate_parts_page_profile,
+                    PARTS_PAGE_RELEASES, validate_parts_page_profile,
                     CLOUD_QUEUE_RELEASE, validate_cloud_queue_profile,
                     JALALI_CONVERTER_RELEASE, validate_jalali_converter_profile)
 
@@ -125,7 +125,7 @@ def assemble(repo, output, enrolled):
         validate_gpu_preview_followup_profile(enrolled)
     elif release == GPU_COMPACT_RELEASE:
         validate_gpu_compact_profile(enrolled)
-    elif release == PARTS_PAGE_RELEASE:
+    elif release in PARTS_PAGE_RELEASES:
         validate_parts_page_profile(enrolled)
     elif release == CLOUD_QUEUE_RELEASE:
         validate_cloud_queue_profile(enrolled)
