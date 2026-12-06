@@ -343,9 +343,13 @@ html[dir="rtl"] .pv-spec-v{ text-align:right; }
   background-color:var(--backdrop);
   background-image:radial-gradient(var(--spotlight-size) var(--spotlight-size) at calc(var(--x, -999) * 1px) calc(var(--y, -999) * 1px),
     hsl(var(--hue, 210) 100% 70% / .1), transparent);
-  box-shadow:0 1rem 2rem -1rem #000;
+  box-shadow:0 1rem 2rem -1rem #000, 0 0 18px -6px hsl(var(--hue, 210) 90% 60% / .35);
   backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
 }
+/* خطِ دورِ کامل و یکدست (نه فقط گوشه‌ها): همیشه دیده می‌شود و رنگش با نور هم‌گام است؛
+   نورافکن فقط روی همین خط پررنگ‌تر می‌شود. */
+.pv .pv-glow{ border-color:hsl(var(--hue, 210) 90% 68% / .5); transition:border-color .3s, box-shadow .3s; }
+.pv .pv-glow:hover{ border-color:hsl(var(--hue, 210) 95% 72% / .85); }
 .pv-glow::before, .pv-glow::after,
 .pv-glow-o::before, .pv-glow-o::after{
   pointer-events:none; content:''; position:absolute; inset:calc(var(--border-size) * -1);
@@ -370,6 +374,11 @@ html[dir="rtl"] .pv-spec-v{ text-align:right; }
 }
 .pv-glow-o::before{ inset:-10px; border-width:10px; }
 .pv-glow > :not(.pv-glow-o){ position:relative; z-index:1; }
+/* لمسی: نورافکنِ ماسک‌دار در برخی مرورگرها فقط گوشه‌ها را روشن می‌کرد؛ آنجا فقط خطِ یکدست می‌ماند. */
+@media (hover:none){
+  .pv-glow{ --border:2; }
+  .pv-glow::before, .pv-glow::after, .pv-glow-o{ display:none; }
+}
 
 /* ── نشانِ شیشه‌ایِ دسته (بنتو: ۲×۲) ──────────────────────────────────── */
 .pv-emblem{
