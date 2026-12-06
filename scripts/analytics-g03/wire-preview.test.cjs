@@ -1,0 +1,37 @@
+'use strict';
+const {previewWire}=require('./wire-preview.cjs');
+function wireChecks(wire) {
+  const base=()=>({status:'preview_only',transaction_id:'invoice:42',currency:'USD',value_cents:101,tax_cents:19,items:[{item_id:'invoice_item:1',quantity:1,price_cents:33},{item_id:'invoice_item:1',quantity:2,price_cents:34}]});
+  let n=0;const check=(name,f)=>{if(!f())throw Error(name);n++};
+  const bad=(name,mutate,reason)=>check(name,()=>{let x=base();mutate(x);return wire(x).reason===reason});
+  check('clear prior object and exact payload',()=>JSON.stringify(wire(base()))===JSON.stringify({status:'wire_preview_only',messages:[{ecommerce:null},{event:'purchase',ecommerce:{transaction_id:'invoice:42',currency:'USD',value:1.01,tax:0.19,items:[{item_id:'invoice_item:1',price:0.33,quantity:1},{item_id:'invoice_item:1',price:0.34,quantity:2}]}}]}));
+  check('input unmodified',()=>{let x=base(),s=JSON.stringify(x);wire(x);return JSON.stringify(x)===s});
+  check('stable JSON replay',()=>JSON.stringify(wire(base()))===JSON.stringify(wire(base())));
+  check('zero priced item and zero tax allowed',()=>{let x=base();x.tax_cents=0;x.items.push({item_id:'invoice_item:2',quantity:1,price_cents:0});return wire(x).status==='wire_preview_only'});
+  bad('blocked is not purchase',x=>x.status='blocked','projection_required');
+  bad('wallet status rejected',x=>x.status='not_purchase','projection_required');
+  bad('unknown field rejected',x=>x.customer='private','projection_required');
+  bad('native currency rejected',x=>x.currency='IRR','invalid_projection');
+  bad('legacy payment ID rejected',x=>x.transaction_id='payment:42','invalid_projection');
+  bad('noncanonical identity rejected',x=>x.transaction_id='invoice:0042','invalid_projection');
+  bad('unsafe identity rejected',x=>x.transaction_id='invoice:9999999999999999','invalid_projection');
+  bad('no zero value',x=>x.value_cents=0,'invalid_projection');
+  bad('no negative tax',x=>x.tax_cents=-1,'invalid_projection');
+  bad('no fractional cents',x=>x.tax_cents=1.1,'invalid_projection');
+  bad('no string cents',x=>x.value_cents='101','invalid_projection');
+  bad('empty items',x=>x.items=[],'invalid_items');
+  bad('more than 200 rows',x=>x.items=Array(201).fill(x.items[0]),'invalid_items');
+  bad('free text forbidden',x=>x.items[0].item_name='private','invalid_item');
+  bad('foreign item identity',x=>x.items[0].item_id='service:1','invalid_item');
+  bad('zero quantity',x=>x.items[0].quantity=0,'invalid_item');
+  bad('negative price',x=>x.items[0].price_cents=-1,'invalid_item');
+  bad('same price split rejected',x=>x.items[1].price_cents=33,'invalid_split_item');
+  bad('nonadjacent split rejected',x=>x.items[1].price_cents=35,'invalid_split_item');
+  bad('third split rejected',x=>x.items.push({...x.items[0]}),'invalid_split_item');
+  bad('item sum mismatch',x=>x.value_cents=102,'item_value_mismatch');
+  bad('unsafe decimal representation',x=>x.tax_cents=Number.MAX_SAFE_INTEGER,'decimal_precision_loss');
+  bad('unsafe product sum does not round to success',x=>{x.items=[{item_id:'invoice_item:1',quantity:Number.MAX_SAFE_INTEGER,price_cents:101}];},'item_value_mismatch');
+  check('200 rows accepted at boundary',()=>{let x=base();x.items=Array.from({length:200},(_,i)=>({item_id:'invoice_item:'+(i+1),quantity:1,price_cents:1}));x.value_cents=200;return wire(x).status==='wire_preview_only'});
+  return n;
+}
+console.log(wireChecks(previewWire)+' offline wire-format checks passed');
