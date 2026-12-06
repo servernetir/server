@@ -18,7 +18,7 @@
 @if($hardwareShots) @section('image', url($hardwareShots[0])) @endif
 @include('partials.hardware-assets')
 @push('head')
-<link rel="stylesheet" href="{{ asset('assets/css/part-v2.css') }}?v=20261206-1">
+<link rel="stylesheet" href="{{ asset('assets/css/part-v2.css') }}?v=20261206-2">
 @endpush
 @section('content')
 
