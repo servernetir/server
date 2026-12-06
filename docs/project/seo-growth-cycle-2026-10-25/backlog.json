@@ -603,14 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261206-1329-framework-runtime-evidence",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "c81737734d882e478e0ea20976a54274731c4b8d",
-      "claimed_at_utc": "2026-12-06T13:29:00Z",
-      "expires_at_utc": "2026-12-06T13:49:00Z",
-      "scope": "read-only runtime/preimage feasibility and bounded offline evidence; no service stop or installation without accepted profile"
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -927,38 +920,72 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "transaction_contract_ci_passed_review_and_runtime_fence_required",
+      "status": "exact_payload_capacity_ci_verified_partial_stage_and_runtime_fence_pending",
       "latest_receipt": {
-        "run_id": "growth-20261205-0126-vendor-rehearsal",
+        "run_id": "growth-20261206-1329-framework-runtime-evidence",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "dc8f4bea934f65bc3b686217fc258ffab34f4999",
-        "outcome": "contract_ci_passed_review_quota_blocked_uninstalled",
+        "base_sha": "c81737734d882e478e0ea20976a54274731c4b8d",
+        "lease_commit": "b5d22c9b18f80eeb452730d99632bb579babca57",
+        "completed_date_utc": "2026-12-06",
+        "outcome": "exact_payload_capacity_ci_verified_partial_stage_and_runtime_fence_pending",
         "pull_request": 831,
-        "tested_head_sha": "ce868a7d879c53804df403c585e1e9e057b2215f",
+        "tested_head_sha": "1a2f7f98f97e6e01866773f29ffa10a246443616",
         "ci": {
-          "push": 47461634226,
-          "pr": 47461657887,
+          "push": 47656114184,
+          "pr": 47656118577,
           "conclusion": "success"
         },
-        "review": "failed_due_to_usage_limit",
-        "git": "open_pr",
+        "tests": {
+          "transaction_contract_each_ci": 11,
+          "new_contract_tests": 2,
+          "reconcile_each_ci": 8,
+          "verifier_each_ci_passed": 11,
+          "verifier_each_ci_skipped": 2,
+          "php_validation_each_ci": 4,
+          "composer_audit": "no advisories",
+          "local_original_archive_payload_hashes": 50,
+          "local_partial_stage_hashes": 48,
+          "live_readonly_map_postimage_hashes": 2,
+          "production_db_tests": 0,
+          "scope": "isolated GitHub checkouts; independent local archive verification; no local full checkout due DNS"
+        },
+        "capacity": {
+          "raw_payload_bytes": 3259691,
+          "expected_reconciled_payload_bytes": 3483855,
+          "expected_reconciled_max_file_bytes": 950038,
+          "per_file_limit": 2097152,
+          "journal_bound_bytes": 18388,
+          "journal_limit_bytes": 32768,
+          "pin_digest": "38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5",
+          "full_private_stage_verified": false
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "framework_files": 1953,
+          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
+          "metadata_hashes_match": 6,
+          "nonregular_framework_entries": 0,
+          "observed_app_identity_php_cli": 4,
+          "observed_app_identity_fpm": 26,
+          "runtime_fence_verified": false,
+          "scope": "read-only snapshots outside release lock; not a locked backup or proof of drain"
+        },
+        "review": "no submitted independent exact-head review; no paid retry",
+        "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
-        "reconciled_at_utc": "2026-12-05T04:29:00Z",
-        "live_observation": {
-          "php": "8.4.28",
-          "framework": "v13.43.0",
-          "framework_files": 1953,
-          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
-          "scope": "read-only outside release lock; not a new complete tree digest or backup"
-        },
-        "report": "https://github.com/servernetir/server/blob/ce868a7d879c53804df403c585e1e9e057b2215f/docs/project/SEO-FRAMEWORK-TRANSACTION-CONTRACT-2026-12-05.md",
+        "private_brain": "written",
+        "rollback": "Scoped revert of two offline commits 97b81522dc53197207c4144f08208a144883f835 and 1a2f7f98f97e6e01866773f29ffa10a246443616; no live rollback",
+        "report": "docs/project/SEO-FRAMEWORK-PAYLOAD-CAPACITY-RECEIPT-2026-12-06.md",
+        "report_commit": "eba326366c35e58a63154496fd00c8c5e5c3fe99",
         "blockers": [
-          "independent review unavailable due to quota",
-          "runtime fence and exact installed vendor profile not accepted"
+          "independent exact-head review absent",
+          "dedicated installed exact vendor profile and coherent runtime admission fence/drain not accepted",
+          "full private stage, locked preimage/backup, coordinated activation and HTTP acceptance not performed"
         ]
       },
-      "next_action": "Implement dedicated exact 50-path vendor release profile in isolated checkout with independent review, preserving the ordinary 32-path cap and rejecting other vendor paths. Verify journal size, shared lock, private backup, conflict-guarded rollback and coherent FPM/worker transition before enrollment or installation. Reconcile any unknown outcome first. No dependent production release before acceptance."
+      "next_action": "Obtain independent exact-head review of PR831. Complete private exact 50-path stage using the verified original/rebuilt candidate and reconciled map postimages through an authorized artifact handoff. Require a reviewed application-specific admission fence and verifiable FPM/CLI drain, locked preimages, private backup, conflict-guarded rollback and coordinated activation; retain ordinary 32-path cap and all existing gates. Do not equate current process counts or owner-delegated status with runtime quiescence. No dependent production release before acceptance."
     },
     "run_receipts": [
       {
@@ -1593,6 +1620,70 @@
           "Independent exact-head review absent",
           "Synthetic final-remainder only; timestamp ties, other mixed patterns and tax rounding gaps deliberately blocked; actual MariaDB scope, durable historical FX, cutover/consent and sender not established",
           "Google Preview/DebugView acceptance pending"
+        ]
+      },
+      {
+        "run_id": "growth-20261206-1329-framework-runtime-evidence",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "c81737734d882e478e0ea20976a54274731c4b8d",
+        "lease_commit": "b5d22c9b18f80eeb452730d99632bb579babca57",
+        "completed_date_utc": "2026-12-06",
+        "outcome": "exact_payload_capacity_ci_verified_partial_stage_and_runtime_fence_pending",
+        "pull_request": 831,
+        "tested_head_sha": "1a2f7f98f97e6e01866773f29ffa10a246443616",
+        "ci": {
+          "push": 47656114184,
+          "pr": 47656118577,
+          "conclusion": "success"
+        },
+        "tests": {
+          "transaction_contract_each_ci": 11,
+          "new_contract_tests": 2,
+          "reconcile_each_ci": 8,
+          "verifier_each_ci_passed": 11,
+          "verifier_each_ci_skipped": 2,
+          "php_validation_each_ci": 4,
+          "composer_audit": "no advisories",
+          "local_original_archive_payload_hashes": 50,
+          "local_partial_stage_hashes": 48,
+          "live_readonly_map_postimage_hashes": 2,
+          "production_db_tests": 0,
+          "scope": "isolated GitHub checkouts; independent local archive verification; no local full checkout due DNS"
+        },
+        "capacity": {
+          "raw_payload_bytes": 3259691,
+          "expected_reconciled_payload_bytes": 3483855,
+          "expected_reconciled_max_file_bytes": 950038,
+          "per_file_limit": 2097152,
+          "journal_bound_bytes": 18388,
+          "journal_limit_bytes": 32768,
+          "pin_digest": "38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5",
+          "full_private_stage_verified": false
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "framework_files": 1953,
+          "framework_digest": "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483",
+          "metadata_hashes_match": 6,
+          "nonregular_framework_entries": 0,
+          "observed_app_identity_php_cli": 4,
+          "observed_app_identity_fpm": 26,
+          "runtime_fence_verified": false,
+          "scope": "read-only snapshots outside release lock; not a locked backup or proof of drain"
+        },
+        "review": "no submitted independent exact-head review; no paid retry",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Scoped revert of two offline commits 97b81522dc53197207c4144f08208a144883f835 and 1a2f7f98f97e6e01866773f29ffa10a246443616; no live rollback",
+        "report": "docs/project/SEO-FRAMEWORK-PAYLOAD-CAPACITY-RECEIPT-2026-12-06.md",
+        "report_commit": "eba326366c35e58a63154496fd00c8c5e5c3fe99",
+        "blockers": [
+          "independent exact-head review absent",
+          "dedicated installed exact vendor profile and coherent runtime admission fence/drain not accepted",
+          "full private stage, locked preimage/backup, coordinated activation and HTTP acceptance not performed"
         ]
       }
     ]
