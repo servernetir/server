@@ -21,3 +21,4 @@ jobs:
       - run: node --check scripts/analytics-g03/fixture-pipeline.cjs && node --check scripts/analytics-g03/snapshot-reader.cjs && node scripts/analytics-g03/snapshot-reader.test.cjs
       - run: node --check scripts/analytics-g03/fx-observation.cjs && node scripts/analytics-g03/fx-observation.test.cjs
       - run: node --check scripts/analytics-g03/dispatch-journal.cjs && node scripts/analytics-g03/dispatch-journal.test.cjs
+      - run: node --check scripts/analytics-g03/wire-preview.cjs && node scripts/analytics-g03/wire-preview.test.cjs
