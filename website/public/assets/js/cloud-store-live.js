@@ -137,11 +137,9 @@
       document.dispatchEvent(new CustomEvent('cvb:live-swap', { detail: { url: url } }));
     };
 
-    if (document.startViewTransition) {
-      document.startViewTransition(apply);
-    } else {
-      apply();
-    }
+    // عمداً بی‌View Transition: جابه‌جایی همگام است تا خطا به مسیرِ پشتیبان
+    // (ناوبریِ معمولی) برسد و کلِ صفحه برای یک کراس‌فید قفل نشود.
+    apply();
   }
 
   function go(url, push, link) {
@@ -181,15 +179,23 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     var u = eligible(a);
     if (!u || u.href === location.href) { return; }
-    // لینکِ شهر plan/cycle/image را سرِ کلیک می‌گیرد؛ همین را از حالا بساز تا
-    // پیش‌خوانی و کلیک یک آدرس باشند.
+    // شنوندهٔ کلیکِ خودِ لینکِ شهر سرِ کلیک دوره را روی href می‌گذارد و
+    // plan/image/billing_mode را فقط برای همان شهرِ فعلی نگه می‌دارد. همان
+    // قاعده این‌جا ساخته می‌شود تا پیش‌خوانی و کلیک یک آدرس باشند.
     if (a.classList.contains('cvb-city')) {
       var form = document.getElementById('cvb-form');
       if (form) {
-        ['plan', 'cycle', 'image'].forEach(function (n) {
-          var el = form.querySelector('input[name="' + n + '"]:checked');
-          if (el) { u.searchParams.set(n, el.value); }
-        });
+        var pick = function (n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
+        var here = form.querySelector('input[name="location"]');
+        var same = here && a.getAttribute('data-city') === here.value;
+        u.searchParams.set('cycle', pick('cycle'));
+        ['plan', 'image', 'billing_mode'].forEach(function (k) { u.searchParams.delete(k); });
+        if (same) {
+          if (pick('plan')) { u.searchParams.set('plan', pick('plan')); }
+          if (pick('image')) { u.searchParams.set('image', pick('image')); }
+          var hourly = document.getElementById('cvb-hourly');
+          if (hourly && hourly.checked) { u.searchParams.set('billing_mode', 'hourly'); }
+        }
       }
     }
     load(u.href).catch(function () {});
