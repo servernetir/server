@@ -87,3 +87,114 @@ try{
   try{file.exec('PRAGMA query_only=ON');assert.equal(read(file,42).reason,'synthetic_memory_database_required');checks++;}finally{file.close();}
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
 console.log(checks+' SQL snapshot scenarios passed (synthetic SQLite only)');
+
+ // Integration uses the real synthetic SQL reader, immutable FX journal,
+ // projection and durable fixture dispatch journal together, not assembled
+ // caller evidence. No live connection or event send is involved.
+const {createFixturePipeline}=require('./fixture-pipeline.cjs');
+const capture={
+  invoice_id:42,paid_at:'2026-12-05T02:00:00Z',captured_at:'2026-12-05T02:00:00Z',
+  origin:'committed_setting_fixture',setting_key:'fx_last_usd',
+  setting_json:JSON.stringify(syntheticBoundary.frozen_fx.quote)
+};
+const cutover=syntheticBoundary.cutover;
+let integrated=0;
+function integration(name,fn){
+  const db=fixture(),p=createFixturePipeline();
+  try{
+    db.exec('PRAGMA query_only=ON');
+    fn(db,p);
+    assert.equal(db.isTransaction,false,name+' snapshot transaction closed');
+    assert.equal(db.prepare('PRAGMA query_only').get().query_only,1,name+' read-only preserved');
+    integrated++;
+  }finally{try{p.close();}finally{db.close();}}
+}
+function updateFixture(db,sql){
+  db.exec('PRAGMA query_only=OFF');
+  try{db.exec(sql);}finally{db.exec('PRAGMA query_only=ON');}
+}
+function freeze(p,input=capture){assert.equal(p.captureFx(input).status,'fixture_capture_created');}
+integration('preview reads actual owned FX and does not claim',(d,p)=>{
+  assert.equal(p.preview(d,42,cutover).reason,'missing_historical_capture');
+  freeze(p);
+  const r=p.preview(d,42,cutover);
+  assert.equal(r.status,'preview_only');
+  assert.equal(r.transaction_id,'invoice:42');
+  assert.equal(r.value_cents,100);
+  assert.equal(r.tax_cents,10);
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('no caller FX override',(d,p)=>{
+  assert.equal(p.claim(d,42,{...cutover,frozen_fx:syntheticBoundary.frozen_fx}).reason,'missing_historical_capture');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('other invoice capture not usable',(d,p)=>{
+  freeze(p,{...capture,invoice_id:99});
+  assert.equal(p.claim(d,42,cutover).reason,'missing_historical_capture');
+});
+integration('capture instant must match settlement',(d,p)=>{
+  freeze(p,{...capture,paid_at:'2026-12-05T02:01:00Z',captured_at:'2026-12-05T02:01:00Z'});
+  assert.equal(p.claim(d,42,cutover).reason,'missing_frozen_fx');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('unverified cutover cannot claim',(d,p)=>{
+  freeze(p);
+  assert.equal(p.claim(d,42,{...cutover,verified:false}).reason,'legacy_cutover_unverified');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('partial payment cannot claim',(d,p)=>{
+  freeze(p);
+  updateFixture(d,'UPDATE invoices SET paid=55000');
+  assert.equal(p.claim(d,42,cutover).reason,'invalid_invoice_totals');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('no caller completeness override',(d,p)=>{
+  freeze(p);
+  updateFixture(d,'INSERT INTO marketing_payment_reconciliations VALUES(81,42)');
+  assert.equal(p.claim(d,42,{...cutover,scope:{complete:true,reconciliation_payment_ids:[]}}).reason,'non_sale_or_reconciliation_evidence');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('refund blocks integrated claim',(d,p)=>{
+  freeze(p);
+  updateFixture(d,"UPDATE business_ledger SET kind='refund' WHERE id=1");
+  assert.equal(p.claim(d,42,cutover).reason,'non_sale_or_reconciliation_evidence');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('unknown claim never generates another token',(d,p)=>{
+  freeze(p);
+  const r=p.claim(d,42,cutover);
+  assert.equal(r.status,'fixture_claimed_no_dispatch');
+  assert.equal(p.claim(d,42,cutover).status,'outcome_unknown_no_retry');
+  assert.equal(p.resolveFixture(42,r.token,'unknown').status,'outcome_unknown_no_retry');
+  assert.equal(p.claim(d,42,cutover).status,'outcome_unknown_no_retry');
+});
+integration('confirmed claim remains confirmed across repeat snapshot',(d,p)=>{
+  freeze(p);
+  const r=p.claim(d,42,cutover);
+  assert.equal(p.resolveFixture(42,r.token,'fixture_confirmed').status,'fixture_confirmed_no_dispatch');
+  assert.deepEqual(p.claim(d,42,cutover),{status:'fixture_confirmed_no_dispatch'});
+});
+integration('changed ledger identity cannot silently reuse claim',(d,p)=>{
+  freeze(p);
+  assert.equal(p.claim(d,42,cutover).status,'fixture_claimed_no_dispatch');
+  updateFixture(d,'UPDATE business_ledger SET id=90 WHERE id=1');
+  assert.equal(p.claim(d,42,cutover).reason,'immutable_dispatch_conflict');
+  assert.equal(p.inspect(42).status,'outcome_unknown_no_retry');
+});
+integration('changed FX cannot overwrite frozen quote',(d,p)=>{
+  freeze(p);
+  assert.equal(p.claim(d,42,cutover).status,'fixture_claimed_no_dispatch');
+  const q={...syntheticBoundary.frozen_fx.quote,rate_toman:110000};
+  assert.equal(p.captureFx({...capture,setting_json:JSON.stringify(q)}).reason,'immutable_capture_conflict');
+  assert.equal(p.preview(d,42,cutover).value_cents,100);
+  assert.equal(p.claim(d,42,cutover).status,'outcome_unknown_no_retry');
+});
+integration('close is idempotent and all operations fail closed',(d,p)=>{
+  p.close();p.close();
+  assert.equal(p.claim(d,42,cutover).reason,'fixture_pipeline_closed');
+  assert.equal(p.preview(d,42,cutover).reason,'fixture_pipeline_closed');
+  assert.equal(p.captureFx(capture).reason,'fixture_pipeline_closed');
+  assert.equal(p.inspect(42).reason,'fixture_pipeline_closed');
+  assert.equal(p.resolveFixture(42,'token','unknown').reason,'fixture_pipeline_closed');
+});
+console.log(integrated+' integrated snapshot, FX and dispatch fixture scenarios passed (no send)');
