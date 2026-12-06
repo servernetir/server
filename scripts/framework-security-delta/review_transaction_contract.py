@@ -17,6 +17,10 @@ RELEASE = 'framework-security-delta-20261204'
 PIN_DIGEST = '38155b1c0db9c663feb6abdb58b21bf05ffd1b35f4f112e27abd682d3dd12ac5'
 JOURNAL_LIMIT = 32768
 PAYLOAD_LIMIT = 2_097_152
+RAW_MAP_SHA = {
+    'vendor/composer/autoload_classmap.php': 'a2dbef0bef03891fe01820366d767ba35f4f4f695e86fd0cb2c1b948ace22eac',
+    'vendor/composer/autoload_static.php': '4fa4121b8f2b20142319fcae450d6b879ba5fe0d57079c547025fbd710fd5326',
+}
 HASH = re.compile(r'[a-f0-9]{64}\Z')
 SEGMENT = re.compile(r'[A-Za-z0-9._-]{1,120}\Z')
 
@@ -83,8 +87,8 @@ def review_payload_capacity(payload, pins, *, reconciled):
     for path, data in payload.items():
         require(type(data) is bytes and 0 < len(data) <= PAYLOAD_LIMIT,
                 'transaction payload byte limit: ' + path)
-        if reconciled or path not in v.MAPS:
-            require(v.sha(data) == pins[path]['after'], 'payload postimage mismatch: ' + path)
+        expected = pins[path]['after'] if reconciled or path not in v.MAPS else RAW_MAP_SHA[path]
+        require(v.sha(data) == expected, 'payload postimage mismatch: ' + path)
         sizes[path] = len(data)
     return {'payload_files': len(sizes), 'payload_bytes': sum(sizes.values()),
             'max_payload_bytes': max(sizes.values()), 'payload_limit_bytes': PAYLOAD_LIMIT,

@@ -108,14 +108,17 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(c.PAYLOAD_LIMIT, t.LIMIT)
             raw = dict(payload)
             raw[next(iter(v.MAPS))] = b'raw synthetic Composer map'
-            report = c.review_payload_capacity(raw, pins, reconciled=False)
-            self.assertFalse(report['reconciled_stage_verified'])
-            self.assertFalse(report['production_install_authorized'])
-            with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
-                c.review_payload_capacity(raw, pins, reconciled=True)
-            raw['composer.lock'] = b'wrong'
             with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
                 c.review_payload_capacity(raw, pins, reconciled=False)
+            with patch.object(c, 'RAW_MAP_SHA', {p: v.sha(raw[p]) for p in v.MAPS}):
+                report = c.review_payload_capacity(raw, pins, reconciled=False)
+                self.assertFalse(report['reconciled_stage_verified'])
+                self.assertFalse(report['production_install_authorized'])
+                with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
+                    c.review_payload_capacity(raw, pins, reconciled=True)
+                raw['composer.lock'] = b'wrong'
+                with self.assertRaisesRegex(ValueError, 'postimage mismatch'):
+                    c.review_payload_capacity(raw, pins, reconciled=False)
             with self.assertRaisesRegex(ValueError, 'payload scope'):
                 c.review_payload_capacity({}, pins, reconciled=True)
             with patch.object(c, 'PAYLOAD_LIMIT', 1), self.assertRaisesRegex(ValueError, 'byte limit'):
