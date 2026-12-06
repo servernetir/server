@@ -283,7 +283,7 @@ class HourlyVpsPageTest extends TestCase
         foreach ($blocks[1] as $block) {
             $schema = json_decode($block, true, flags: JSON_THROW_ON_ERROR);
             if (($schema['@type'] ?? '') !== 'FAQPage') continue;
-            $this->assertCount(11, $schema['mainEntity']);
+            $this->assertGreaterThanOrEqual(12, count($schema['mainEntity']), "11 written answers plus the data-driven cheapest-country answer");
             foreach ($schema['mainEntity'] as $item) {
                 $this->assertStringContainsString(e($item['name']), $html);
                 $this->assertStringContainsString(e($item['acceptedAnswer']['text']), $html);

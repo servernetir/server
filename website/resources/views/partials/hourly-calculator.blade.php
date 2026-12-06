@@ -1,12 +1,31 @@
 @php
+  // پلن‌های ماشین‌حساب: کارت‌های «ارزان‌ترینِ هر کشور» با همان شناسه (برای مقایسه و
+  // فیلترِ کارت‌ها)، و پشتِ هرکدام اندازه‌های دیگرِ همان کشور — همهٔ کشورها در یک
+  // لیستِ قابل‌جست‌وجو، گروه‌بندی‌شده به ترتیبِ کارت‌ها (ایران اول).
   $hvCalcPlans = [];
+  $hvCalcRow = function (array $plan, int $id) {
+      return ['id' => $id, 'name' => $plan['name'], 'city' => $plan['city'], 'country' => $plan['iso'], 'countryLabel' => $plan['country'], 'flag' => img_url($plan['flag_svg'] ?? null), 'ram' => $plan['ram_mb'], 'cpu' => $plan['vcpu'], 'disk' => $plan['disk'], 'diskType' => $plan['disk_type'], 'hourly' => $plan['hourly_minor'], 'monthly' => $plan['monthly_minor'], 'url' => $plan['buy_url']];
+  };
+  $hvExtraByIso = [];
+  $hvFeaturedKeys = array_flip(array_column($featured, 'key'));
+  foreach ($calcSamples ?? [] as $sample) {
+      if (! isset($hvFeaturedKeys[$sample['key'] ?? ''])) $hvExtraByIso[$sample['iso']][] = $sample;
+  }
+  $hvNextId = count($featured);
   foreach ($featured as $key => $plan) {
       if (($plan['hourly_minor'] ?? 0) <= 0) continue;
-      $hvCalcPlans[] = ['id' => $key, 'name' => $plan['name'], 'city' => $plan['city'], 'country' => $plan['iso'], 'ram' => $plan['ram_mb'], 'cpu' => $plan['vcpu'], 'disk' => $plan['disk'], 'diskType' => $plan['disk_type'], 'hourly' => $plan['hourly_minor'], 'monthly' => $plan['monthly_minor'], 'url' => $plan['buy_url']];
+      $hvCalcPlans[] = $hvCalcRow($plan, $key);
+      foreach ($hvExtraByIso[$plan['iso']] ?? [] as $extra) {
+          if (($extra['hourly_minor'] ?? 0) > 0) $hvCalcPlans[] = $hvCalcRow($extra, $hvNextId++);
+      }
+      unset($hvExtraByIso[$plan['iso']]);
   }
-  $hvCalcConfig = ['locale' => app()->getLocale(), 'minor' => $isFa ? 1 : 100, 'minHours' => $minHours, 'plans' => $hvCalcPlans, 'text' => array_intersect_key($hvUx, array_flip(['hours', 'results', 'no_match', 'no_country', 'suggested', 'compare_limit', 'compare_empty', 'remove', 'price', 'resources', 'estimate', 'monthly', 'valid_hours', 'choose']))];
+  $hvCalcText = array_intersect_key($hvUx, array_flip(['hours', 'results', 'no_match', 'no_country', 'suggested', 'compare_limit', 'compare_empty', 'remove', 'price', 'resources', 'estimate', 'monthly', 'valid_hours', 'choose']));
+  $hvCalcText['per_hour'] = __('ui.hv_per_hour');
+  $hvCalcConfig = ['locale' => app()->getLocale(), 'minor' => $isFa ? 1 : 100, 'minHours' => $minHours, 'plans' => $hvCalcPlans, 'text' => $hvCalcText];
   $hvFirst = $hvCalcPlans[0] ?? null;
   $hvMoney = fn ($amount) => $isFa ? fa_num(number_format($amount)).' تومان' : '€'.number_format($amount / 100, 2, '.', '');
+  $hvPlanLabel = fn ($p) => $p['city'].' · '.$p['name'].' · '.($isFa ? fa_num($p['cpu']) : $p['cpu']).' vCPU / '.($isFa ? fa_num($p['ram'] / 1024) : $p['ram'] / 1024).' GB RAM';
 @endphp
 <section class="section hv-sec hv-explorer" id="hourly-calculator" aria-labelledby="hourly-calculator-title">
   <div class="container">
@@ -14,10 +33,21 @@
     @if($hvFirst)
     <div class="hv-estimator" data-hourly-enhance hidden>
       <div class="hv-estimator-controls">
-        <label for="hourly-plan">{{ $hvUx['plan'] }}</label>
-        <select id="hourly-plan">
-          @foreach($hvCalcPlans as $p)<option value="{{ $p['id'] }}">{{ $p['city'] }} · {{ $p['name'] }} · {{ $isFa ? fa_num($p['cpu']) : $p['cpu'] }} vCPU / {{ $isFa ? fa_num($p['ram'] / 1024) : $p['ram'] / 1024 }} GB RAM</option>@endforeach
-        </select>
+        <label for="hourly-plan" id="hourly-plan-label">{{ $hvUx['plan'] }}</label>
+        {{-- انتخابگرِ بومی منبعِ مقدار است؛ کمبوباکسِ قابل‌جست‌وجو (پرچم + قیمت) فقط نمایش است --}}
+        <div class="hv-combo" data-hv-combo>
+          <select id="hourly-plan" data-native-select>
+            @foreach(collect($hvCalcPlans)->groupBy('country') as $hvGroup)
+              <optgroup label="{{ $hvGroup[0]['countryLabel'] }}">@foreach($hvGroup as $p)<option value="{{ $p['id'] }}">{{ $hvPlanLabel($p) }}</option>@endforeach</optgroup>
+            @endforeach
+          </select>
+          <button type="button" class="hv-combo-btn" data-hv-combo-button aria-haspopup="listbox" aria-expanded="false" aria-labelledby="hourly-plan-label" hidden><img data-hv-combo-flag alt="" aria-hidden="true" width="22" height="22" hidden><span data-hv-combo-text></span><i class="hv-combo-caret" aria-hidden="true"></i></button>
+          <div class="hv-combo-pop" data-hv-combo-pop hidden>
+            <input type="search" autocomplete="off" placeholder="{{ $hvLive['plan_search'] }}" aria-label="{{ $hvLive['plan_search'] }}" data-hv-combo-search>
+            <ul role="listbox" aria-labelledby="hourly-plan-label" data-hv-combo-list></ul>
+            <p class="hv-combo-empty" data-hv-combo-empty hidden>{{ $hvUx['no_match'] }}</p>
+          </div>
+        </div>
         <div class="hv-hours-heading"><label for="hourly-hours">{{ $hvUx['duration'] }}</label><div><input id="hourly-hours" type="number" inputmode="numeric" min="1" max="720" step="1" value="24" aria-describedby="hourly-hours-error"> <span>{{ $hvUx['hours'] }}</span></div></div>
         <input id="hourly-range" type="range" min="1" max="720" step="1" value="24" aria-label="{{ $hvUx['duration'] }}">
         <p id="hourly-hours-error" class="hv-field-error" role="status" hidden>{{ $hvUx['valid_hours'] }}</p>

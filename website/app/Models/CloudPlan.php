@@ -425,6 +425,20 @@ class CloudPlan extends Model
     }
 
     /** ترافیک: ۰ یعنی «منصفانه/نامحدود» */
+    /** No transfer-volume quota on this plan's public network contract. */
+    public function hasUnmeteredTraffic(): bool
+    {
+        if ($this->provider === 'lightnode') {
+            return (($this->network_terms ?? [])['charge_mode'] ?? '') === 'PayByBandwidth';
+        }
+        if (in_array($this->provider, ['arvan', 'vpstc'], true)) {
+            return false;
+        }
+
+        // Mirrors trafficLabel(): only the business-wide unlimited label counts.
+        return Setting::get('cloud_traffic_unlimited') === '1';
+    }
+
     public function trafficLabel(?string $locale = null): string
     {
         $locale = $locale ?: app()->getLocale();
@@ -507,15 +521,18 @@ class CloudPlan extends Model
         if ($this->provider === 'lightnode') {
             $speed = (int) (($this->network_terms ?? [])['bandwidth_mbps'] ?? 0);
             $quota = (int) $this->traffic_gb;
+            // PayByBandwidth is billed only by port speed and hours (LightNode
+            // billing guide), never by transferred volume: there is no data
+            // quota to exhaust. Say so plainly, together with the fixed speed.
             if (($this->network_terms['charge_mode'] ?? '') === 'PayByBandwidth') {
                 return match ($locale) {
-                    'en' => "$speed Mbps bandwidth plan",
-                    'tr' => "$speed Mbps bant genişliği planı",
-                    'ru' => "Тариф с пропускной способностью $speed Mbps",
-                    'az' => "$speed Mbps bant genişliyi tarifi",
-                    'fr' => "Offre de bande passante $speed Mbps",
-                    'ar' => "خطة عرض نطاق $speed Mbps",
-                    default => "پلن پهنای‌باند $speed Mbps",
+                    'en' => "Unmetered data · $speed Mbps port",
+                    'tr' => "Sınırsız veri · $speed Mbps port",
+                    'ru' => "Безлимитный объём · порт $speed Mbps",
+                    'az' => "Limitsiz həcm · $speed Mbps port",
+                    'fr' => "Volume illimité · port $speed Mbps",
+                    'ar' => "حجم غير محدود · منفذ $speed Mbps",
+                    default => 'حجم نامحدود · سرعت '.fa_num($speed).' مگابیت',
                 };
             }
             $speedText = $speed > 0 ? " · $speed Mbps" : '';

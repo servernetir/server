@@ -13,6 +13,8 @@ return [
     'country' => 'Ölkə',
     'city' => 'Şəhər',
     'all' => 'Hamısı',
+    'traffic_filter' => 'Trafik həcmi',
+    'unmetered_only' => 'Yalnız limitsiz',
     'billing' => 'Mövcud ödəniş variantları',
     'hourly' => 'Saatlıq ödəniş mövcuddur',
     'monthly_only' => 'Yalnız aylıq',

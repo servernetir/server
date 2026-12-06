@@ -986,6 +986,7 @@ return [
     'hv_pill_nocommit' => 'Sans engagement mensuel',
     'hv_pill_countries' => ':n pays',
     'hv_pill_iran' => 'Emplacements internationaux',
+    'hv_flags_t' => 'Emplacements des VPS à l’heure',
     'hv_cta_order' => 'Commander un serveur horaire',
     'hv_cta_rates' => 'Consulter les tarifs',
     'hv_how_t' => 'Comment fonctionne un serveur horaire ?',

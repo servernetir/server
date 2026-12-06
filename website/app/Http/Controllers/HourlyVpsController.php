@@ -39,11 +39,18 @@ use Illuminate\View\View;
  */
 class HourlyVpsController extends Controller
 {
-    /** کشورهایی که کارت‌های «نمونه پلن» از آن‌ها پر می‌شود — به ترتیبِ اولویت */
-    private const FEATURED_COUNTRIES = ['IR', 'DE', 'FI', 'NL'];
+    /**
+     * کارتِ «ارزان‌ترین سرور ساعتیِ هر کشور»: از **همهٔ** کشورهای دارای پلنِ ساعتیِ
+     * زنده یک کارت (ایران اول، بعد به ترتیبِ نرخِ ساعتی). پیش‌تر فقط IR/DE/FI/NL
+     * نشان داده می‌شد و کاربر خیال می‌کرد ساعتی فقط در دو کشور هست.
+     */
+    private const FEATURED_PER_COUNTRY = 1;
 
-    /** حداکثر پلن در هر کشورِ نمونه */
-    private const FEATURED_PER_COUNTRY = 3;
+    /**
+     * ماشین‌حساب: از هر کشور تا این تعداد پلنِ ساعتی با منابعِ متفاوت (vCPU/RAM)،
+     * ارزان‌ترین اول — تا کاربر بتواند هر کشوری را با چند اندازه حساب کند.
+     */
+    private const CALCULATOR_PER_COUNTRY = 6;
 
     public function show(): View
     {
@@ -54,6 +61,7 @@ class HourlyVpsController extends Controller
         $unavailableCountries = [];
         $countries = [];     // iso => ردیفِ جدولِ نرخ‌ها
         $featured = [];      // کارت‌های نمونه
+        $calcSamples = [];   // پلن‌های ماشین‌حساب (همهٔ کشورها، چند اندازه)
         $fromHourly = null;  // ارزان‌ترین نرخِ ساعتیِ کلِ کاتالوگ (برچسب)
         $fromHourlyRaw = 0;
         $minStart = null;    // کفِ اعتبارِ شروع برای ارزان‌ترین پلن (برچسب)
@@ -121,10 +129,19 @@ class HourlyVpsController extends Controller
                         'hourly_raw' => PHP_INT_MAX,
                         'hourly' => '',
                         'monthly' => '',
+                        'ld_low' => null,
+                        'ld_high' => null,
                     ];
                 }
 
                 $countries[$iso]['plans']++;
+
+                // عددِ خامِ نشانه‌گذاری (ریال برای fa، یورو برای بقیه) برای AggregateOffer
+                $ld = $isFa ? (int) schema_price_irr($hourly) : ($offer->hourlyEurCents() > 0 ? $offer->hourlyEurCents() / 100 : null);
+                if ($ld !== null) {
+                    $countries[$iso]['ld_low'] = $countries[$iso]['ld_low'] === null ? $ld : min($countries[$iso]['ld_low'], $ld);
+                    $countries[$iso]['ld_high'] = $countries[$iso]['ld_high'] === null ? $ld : max($countries[$iso]['ld_high'], $ld);
+                }
 
                 if ($hourly < $countries[$iso]['hourly_raw']) {
                     $countries[$iso]['hourly_raw'] = $hourly;
@@ -155,7 +172,8 @@ class HourlyVpsController extends Controller
                 $iso = strtoupper((string) $loc->country);
                 if (isset($countries[$iso]) || isset($unavailableCountries[$iso])) { continue; }
                 $unavailableCountries[$iso] = ['iso' => $iso, 'label' => $loc->countryLabel(),
-                    'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg()];
+                    'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg(),
+                    'url' => CloudCountry::url($iso, $locations)];
             }
 
             // ایران اول (کاربرِ فارسی بیشتر همین را می‌خواهد)، بعد ارزان‌ترین‌ها
@@ -171,6 +189,7 @@ class HourlyVpsController extends Controller
             });
 
             $featured = $this->featured($offers, $locations, $locale, $hourlyRates);
+            $calcSamples = $this->featured($offers, $locations, $locale, $hourlyRates, self::CALCULATOR_PER_COUNTRY);
             $monthlyOffers = $allOffers->groupBy('slug')->map(fn ($rows) => $selection->representative($rows));
             $catalogRows = app(\App\Services\Cloud\PublicVpsCatalog::class)->rows(
                 offers: $monthlyOffers, hourlyOffers: $offers->keyBy('slug'), locations: $locations, hourlyRates: $hourlyRates,
@@ -185,6 +204,7 @@ class HourlyVpsController extends Controller
             'countries' => $countries,
             'unavailableCountries' => array_values($unavailableCountries),
             'featured' => $featured,
+            'calcSamples' => $calcSamples,
             'fromHourly' => $fromHourly,
             'fromHourlyRaw' => $fromHourlyRaw,
             'minStart' => $minStart,
@@ -204,7 +224,7 @@ class HourlyVpsController extends Controller
      * @param  array<int, int>  $hourlyRates Rates computed once from CloudPlan::hourlyIrt().
      * @return array<int, array<string, mixed>>
      */
-    private function featured($offers, $locations, string $locale, array $hourlyRates): array
+    private function featured($offers, $locations, string $locale, array $hourlyRates, int $perCountry = self::FEATURED_PER_COUNTRY): array
     {
         $isFa = $locale === 'fa';
         $byCountry = [];
@@ -219,30 +239,56 @@ class HourlyVpsController extends Controller
             }
 
             $iso = strtoupper((string) $loc->country);
-            $byCountry[$iso][] = [$offer, $loc, $hourly];
-        }
 
-        $out = [];
-
-        foreach (self::FEATURED_COUNTRIES as $iso) {
-            if (empty($byCountry[$iso])) {
+            if ($iso === '' || $iso === 'XX') {
                 continue;
             }
 
-            $rows = $byCountry[$iso];
+            $byCountry[$iso][] = [$offer, $loc, $hourly];
+        }
 
-            // ارزان‌ترین‌ها اول؛ پلنِ ارزان همان چیزی است که خریدارِ ساعتی می‌خواهد
-            usort($rows, function (array $a, array $b) {
-                return (int) $a[0]->price_irt <=> (int) $b[0]->price_irt;
-            });
+        // ارزان‌ترین نرخِ ساعتی اول؛ ایران همیشه کارتِ اول
+        foreach ($byCountry as &$rows) {
+            usort($rows, fn (array $a, array $b) => [$a[2], (int) $a[0]->price_irt] <=> [$b[2], (int) $b[0]->price_irt]);
+        }
+        unset($rows);
 
-            $rows = array_slice($rows, 0, self::FEATURED_PER_COUNTRY);
+        uksort($byCountry, function (string $a, string $b) use ($byCountry) {
+            if ($a === $b) {
+                return 0;
+            }
+            if ($a === 'IR') {
+                return -1;
+            }
+            if ($b === 'IR') {
+                return 1;
+            }
+
+            return $byCountry[$a][0][2] <=> $byCountry[$b][0][2] ?: strcmp($a, $b);
+        });
+
+        $out = [];
+
+        foreach ($byCountry as $rows) {
+            // بیش از یک پلن در هر کشور: فقط اندازه‌های متفاوت (ارزان‌ترینِ هر vCPU/RAM)
+            $seen = [];
+            $rows = array_values(array_filter($rows, function (array $row) use (&$seen) {
+                $size = $row[0]->vcpu.'/'.$row[0]->ram_mb;
+                if (isset($seen[$size])) {
+                    return false;
+                }
+                $seen[$size] = true;
+
+                return true;
+            }));
+            $rows = array_slice($rows, 0, $perCountry);
 
             foreach ($rows as $pair) {
                 /** @var CloudPlan $offer */
                 [$offer, $loc, $hourly] = $pair;
 
                 $out[] = [
+                    'key' => $loc->code.'|'.$offer->slug,
                     'iso' => strtoupper((string) $loc->country),
                     'ram_mb' => (int) $offer->ram_mb,
                     'disk_type' => strtoupper((string) $offer->disk_type),
@@ -257,6 +303,7 @@ class HourlyVpsController extends Controller
                     'ram' => $offer->ramLabel(),
                     'disk' => $offer->diskLabel(),
                     'traffic' => $offer->trafficLabel($locale),
+                    'unmetered' => $offer->hasUnmeteredTraffic(),
                     'cpu_kind' => $offer->cpuKindLabel($locale),
                     'hourly' => $this->hourlyLabel($offer, $locale, $hourly),
                     // عددِ خامِ نشانه‌گذاری: ریال برای fa (IRR = ریال، نه تومان)، یورو
@@ -272,6 +319,11 @@ class HourlyVpsController extends Controller
                         .'?location='.urlencode((string) $loc->code)
                         .'&plan='.urlencode((string) $offer->slug)
                         .'&billing_mode=hourly',
+                    // همان پلن با صورت‌حسابِ ماهانه (الگوی لینکِ جدولِ پلن‌ها)
+                    'monthly_url' => lroute('account.cloud.store')
+                        .'?location='.urlencode((string) $loc->code)
+                        .'&plan='.urlencode((string) $offer->slug)
+                        .'&cycle=monthly',
                 ];
             }
         }
