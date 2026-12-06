@@ -603,7 +603,14 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261206-1329-framework-runtime-evidence",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "c81737734d882e478e0ea20976a54274731c4b8d",
+      "claimed_at_utc": "2026-12-06T13:29:00Z",
+      "expires_at_utc": "2026-12-06T13:49:00Z",
+      "scope": "read-only runtime/preimage feasibility and bounded offline evidence; no service stop or installation without accepted profile"
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
