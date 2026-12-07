@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261207-0132-g03-service-binding",
-      "task_id": "G03",
-      "base_sha": "4063b9a7d270f1d4de2478b71ab8a65229fd010b",
-      "started_at_utc": "2026-12-07T01:32:00Z",
-      "lease_expires_at_utc": "2026-12-07T02:02:00Z",
-      "phase": "offline_service_identity_evidence",
-      "note": "PR832 isolated synthetic SQLite service identity regression; no app/translation files, financial writes, deploy or Google send."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -641,60 +633,60 @@
         "id": "G03",
         "priority": "P0",
         "title": "Correct analytics net value and supported currency",
-        "status": "offline_snappay_refund_evidence_ci_verified_pending_review_and_real_integration",
+        "status": "offline_service_identity_ci_verified_pending_review_and_real_integration",
         "depends_on": [
           "G02"
         ],
         "acceptance": "Define full/partial payments, discounts and tax; use a dated genuine FX snapshot and durable event identity. No currency relabeling or implicit financial writes.",
         "latest_receipt": {
-          "run_id": "growth-20261206-1634-g03-snappay-refund",
+          "run_id": "growth-20261207-0132-g03-service-binding",
           "task_id": "G03",
-          "base_sha": "eeaef149ecef1adcf28757674063a62a545ee6c3",
-          "lease_commit": "1e1b7539dae1011782dbaab22275f1bb7ba301ce",
-          "completed_date_utc": "2026-12-06",
-          "outcome": "offline_snappay_refund_evidence_ci_verified_pending_review_and_real_integration",
+          "base_sha": "4063b9a7d270f1d4de2478b71ab8a65229fd010b",
+          "lease_commit": "45eece498e7d59eace34b656ce44d8ec272928a4",
+          "completed_date_utc": "2026-12-07",
+          "outcome": "offline_service_identity_ci_verified_pending_review_and_real_integration",
           "pull_request": 832,
-          "head_sha": "4ff8e3c869975f1be373e6247f6b60a8a2f7c839",
+          "head_sha": "b68bd083096fdf2443fe2d9d2bfb49f2472709a4",
           "ci": {
-            "push": 47674094334,
-            "pr": 47674100367,
+            "push": 47729692649,
+            "pr": 47729698125,
             "conclusion": "success"
           },
           "tests": {
-            "sql": 44,
-            "new_sql": 15,
-            "integrated": 39,
+            "sql": 52,
+            "new_sql": 8,
+            "integrated": 40,
             "new_integrated": 1,
+            "projection": 35,
             "settlement": 44,
             "fx": 41,
             "dispatch": 31,
             "wire": 28,
-            "scope": "actual logs from both isolated GitHub checkouts; no local full checkout, production database or Google tests"
+            "scope": "actual logs from both isolated GitHub checkouts; synthetic SQLite only; no local full checkout, production database or Google tests"
           },
           "review": "no submitted independent review on PR831 or PR832",
           "git": "committed_open_pr",
           "production_installed": false,
           "production_verified": false,
           "google_receipt": false,
-          "private_brain": "written",
+          "private_brain": "not_written_documented_launcher_missing_on_verified_guest",
           "live_security_observation": {
             "framework": "13.43.0",
-            "package_count": 90,
             "framework_files": 1953,
             "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
-            "scope": "approved read-only version, six file hashes and count; not full digest or release-locked backup"
+            "scope": "approved read-only version, six metadata SHA256 hashes and count; not full digest or release-locked backup"
           },
-          "rollback": "Scoped revert of a9907c1c0c071bb207e548dcc57c025f6db0eb47 and 4ff8e3c869975f1be373e6247f6b60a8a2f7c839 on PR832 if necessary; no live rollback",
-          "report": "docs/project/SEO-G03-SNAPPAY-REFUND-EVIDENCE-RECEIPT-2026-12-06.md",
-          "report_commit": "e7987f87cf03dadf20445f93f16a16d868d5219b",
+          "rollback": "Scoped revert of b68bd083096fdf2443fe2d9d2bfb49f2472709a4 on PR832 if necessary; no live rollback",
+          "report": "docs/project/SEO-G03-SERVICE-IDENTITY-RECEIPT-2026-12-07.md",
           "blockers": [
             "Vendor security prerequisite not installed; PR831 open without independent review",
             "Independent exact-head review absent",
-            "Synthetic SnappPay order-event coverage only; failed-attempt histories may be excluded, actual remote state and MariaDB morph/refund coverage not established",
-            "Durable genuine historical FX, cutover/consent, dispatch and Google Preview/DebugView acceptance pending"
+            "Conservative fixture requires an existing same-owner service; historical deleted or transferred services need separate verified evidence; purchase is not successful delivery",
+            "Actual MariaDB scope, durable genuine historical FX, cutover/consent, dispatch and Google Preview/DebugView acceptance pending",
+            "Documented Brain launcher missing on verified running guest; no alternate route used"
           ]
         },
-        "next_action": "Obtain independent exact-head review; verify actual MariaDB consistent evidence including complete refund/morph coverage and SnappPay remote-state reconciliation. Retain conservative blocking for unknown/failed mutation outcomes; no dependent release before accepted vendor upgrade, genuine historical FX capture, cutover/consent, deduplication and Google receipt."
+        "next_action": "Obtain independent exact-head review; verify actual MariaDB consistent evidence including complete refund/morph coverage, historical service identity and SnappPay remote-state reconciliation. Distinguish paid purchase from delivery. No dependent release before accepted vendor upgrade, genuine historical FX capture, cutover/consent, deduplication and Google receipt."
       },
       {
         "id": "G04",
@@ -1821,6 +1813,54 @@
           "dedicated installed exact vendor profile, locked production preimage/backup and reviewed runtime admission fence/drain absent",
           "activation and HTTP acceptance not performed",
           "private Brain receipt rejected"
+        ]
+      },
+      {
+        "run_id": "growth-20261207-0132-g03-service-binding",
+        "task_id": "G03",
+        "base_sha": "4063b9a7d270f1d4de2478b71ab8a65229fd010b",
+        "lease_commit": "45eece498e7d59eace34b656ce44d8ec272928a4",
+        "completed_date_utc": "2026-12-07",
+        "outcome": "offline_service_identity_ci_verified_pending_review_and_real_integration",
+        "pull_request": 832,
+        "head_sha": "b68bd083096fdf2443fe2d9d2bfb49f2472709a4",
+        "ci": {
+          "push": 47729692649,
+          "pr": 47729698125,
+          "conclusion": "success"
+        },
+        "tests": {
+          "sql": 52,
+          "new_sql": 8,
+          "integrated": 40,
+          "new_integrated": 1,
+          "projection": 35,
+          "settlement": 44,
+          "fx": 41,
+          "dispatch": 31,
+          "wire": 28,
+          "scope": "actual logs from both isolated GitHub checkouts; synthetic SQLite only; no local full checkout, production database or Google tests"
+        },
+        "review": "no submitted independent review on PR831 or PR832",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "google_receipt": false,
+        "private_brain": "not_written_documented_launcher_missing_on_verified_guest",
+        "live_security_observation": {
+          "framework": "13.43.0",
+          "framework_files": 1953,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "approved read-only version, six metadata SHA256 hashes and count; not full digest or release-locked backup"
+        },
+        "rollback": "Scoped revert of b68bd083096fdf2443fe2d9d2bfb49f2472709a4 on PR832 if necessary; no live rollback",
+        "report": "docs/project/SEO-G03-SERVICE-IDENTITY-RECEIPT-2026-12-07.md",
+        "blockers": [
+          "Vendor security prerequisite not installed; PR831 open without independent review",
+          "Independent exact-head review absent",
+          "Conservative fixture requires an existing same-owner service; historical deleted or transferred services need separate verified evidence; purchase is not successful delivery",
+          "Actual MariaDB scope, durable genuine historical FX, cutover/consent, dispatch and Google Preview/DebugView acceptance pending",
+          "Documented Brain launcher missing on verified running guest; no alternate route used"
         ]
       }
     ]
