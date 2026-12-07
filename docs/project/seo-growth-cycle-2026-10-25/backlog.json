@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261207-0132-g03-service-binding",
+      "task_id": "G03",
+      "base_sha": "4063b9a7d270f1d4de2478b71ab8a65229fd010b",
+      "started_at_utc": "2026-12-07T01:32:00Z",
+      "lease_expires_at_utc": "2026-12-07T02:02:00Z",
+      "phase": "offline_service_identity_evidence",
+      "note": "PR832 isolated synthetic SQLite service identity regression; no app/translation files, financial writes, deploy or Google send."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
