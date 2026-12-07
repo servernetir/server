@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261207-0427-framework-private-stage-permissions",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "fd85b1da27e535385113e5fff3d8326c80f942a6",
+      "started_at_utc": "2026-12-07T04:27:00Z",
+      "lease_expires_at_utc": "2026-12-07T04:57:00Z",
+      "phase": "offline_private_stage_permissions",
+      "note": "PR831 offline verification only; reject incorrect owner, non-private permissions or special bits throughout candidate tree. No production writes or profile enrollment."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
