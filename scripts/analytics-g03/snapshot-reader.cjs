@@ -29,6 +29,11 @@ function readRows(db,id) {
   const {service_id,domain_id,...invoice}=invoices[0];
   if(invoice.kind!=='service'||invoice.status!=='paid'||!Number.isSafeInteger(service_id)||service_id<=0||domain_id!==null)
     return block('unsupported_invoice_scope');
+  // Invoice::service and Service::customer define ownership independently of
+  // provisioning status. A deleted, missing or transferred service cannot be
+  // attributed from this narrow fixture; do not infer delivery from payment.
+  const services=all('SELECT CASE WHEN s.customer_id=i.customer_id AND s.customer_id>0 THEN 1 ELSE 0 END AS same_customer FROM services s JOIN invoices i ON i.id=? WHERE s.id=? LIMIT 2',id,service_id);
+  if(services.length!==1||services[0].same_customer!==1)return block('unverified_invoice_service');
   const attempts=all('SELECT p.id,p.invoice_id,p.currency_code,p.status,p.amount,p.gateway,p.paid_at,CASE WHEN p.customer_id=i.customer_id THEN 1 ELSE 0 END AS same_customer FROM payments p JOIN invoices i ON i.id=p.invoice_id WHERE p.invoice_id=? ORDER BY p.id LIMIT 101',id);
   if(!attempts.length||attempts.length>100)return block('unsupported_attempt_count');
   if(attempts.some(p=>p.same_customer!==1||(!['paid','failed','expired','canceled'].includes(p.status))||(p.status!=='paid'&&p.paid_at!==null)))

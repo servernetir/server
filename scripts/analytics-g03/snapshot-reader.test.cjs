@@ -8,6 +8,7 @@ const {projectSettledInvoice:project}=require('./purchase-preview.cjs');
 function fixture(){
   const db=new DatabaseSync(':memory:');
   db.exec("CREATE TABLE invoices(id INTEGER,customer_id INTEGER,kind TEXT,status TEXT,currency_code TEXT,subtotal INTEGER,discount INTEGER,tax INTEGER,total INTEGER,paid INTEGER,issued_at TEXT,paid_at TEXT,service_id INTEGER,domain_id INTEGER,number TEXT);"
+    +"CREATE TABLE services(id INTEGER,customer_id INTEGER,status TEXT,provision_status TEXT,name TEXT);"
     +"CREATE TABLE payments(id INTEGER,invoice_id INTEGER,customer_id INTEGER,currency_code TEXT,status TEXT,amount INTEGER,gateway TEXT,paid_at TEXT,external_ref TEXT);"
     +"CREATE TABLE business_ledger(id INTEGER,source_type TEXT,source_id INTEGER,kind TEXT,direction TEXT,currency_code TEXT,amount INTEGER,category TEXT,created_by INTEGER,occurred_at TEXT,note TEXT);"
     +"CREATE TABLE marketing_payment_reconciliations(payment_id INTEGER,invoice_id INTEGER);"
@@ -16,6 +17,7 @@ function fixture(){
     +"CREATE TABLE credit_ledger(id INTEGER,source_type TEXT,source_id INTEGER,amount INTEGER,note TEXT,customer_id INTEGER,currency_code TEXT,reason TEXT,created_at TEXT);"
     +"CREATE TABLE invoice_items(id INTEGER,invoice_id INTEGER,quantity INTEGER,line_total INTEGER,discount INTEGER,tax_amount INTEGER,title TEXT);"
     +"INSERT INTO invoices VALUES(42,1,'service','paid','IRT',110000,10000,10000,110000,110000,'2026-12-05T00:00:00Z','2026-12-05T02:00:00Z',7,NULL,'synthetic-private');"
+    +"INSERT INTO services VALUES(7,1,'active','done','synthetic-private');"
     +"INSERT INTO payments VALUES(81,42,1,'IRT','paid',55000,'zarinpal','2026-12-05T01:00:00Z','synthetic-private'),(82,42,1,'IRT','paid',55000,'bale','2026-12-05T02:00:00Z','synthetic-private'),(83,42,1,'IRT','expired',55000,'bale',NULL,'synthetic-private');"
     +"INSERT INTO invoice_items VALUES(1,42,1,110000,10000,10000,'synthetic-private');");
   const add=db.prepare('INSERT INTO business_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?)');
@@ -55,6 +57,20 @@ check('positive and no authority',()=>{},r=>{
 check('missing invoice',d=>d.exec('DELETE FROM invoices'),expect('missing_or_duplicate_invoice'));
 check('duplicate invoice',d=>d.exec('INSERT INTO invoices SELECT * FROM invoices'),expect('missing_or_duplicate_invoice'));
 check('no service',d=>d.exec('UPDATE invoices SET service_id=NULL'),expect('unsupported_invoice_scope'));
+check('missing linked service',d=>d.exec('DELETE FROM services'),expect('unverified_invoice_service'));
+check('duplicate linked service',d=>d.exec('INSERT INTO services SELECT * FROM services'),expect('unverified_invoice_service'));
+check('different service owner',d=>d.exec('UPDATE services SET customer_id=2'),expect('unverified_invoice_service'));
+check('unknown service owner',d=>d.exec('UPDATE services SET customer_id=NULL'),expect('unverified_invoice_service'));
+check('invalid shared service owner',d=>d.exec('UPDATE services SET customer_id=0; UPDATE invoices SET customer_id=0; UPDATE payments SET customer_id=0'),expect('unverified_invoice_service'));
+check('missing services schema',d=>d.exec('DROP TABLE services'),expect('snapshot_read_failed'));
+check('service payment does not prove delivery',d=>d.exec("UPDATE services SET status='awaiting_provision',provision_status='failed'"),r=>{
+  assert.equal(r.status,'synthetic_snapshot_only');
+  assert.equal(match({...r.snapshot,...syntheticBoundary}).status,'matched_fixture_evidence');
+  assert.equal('provision_status' in r.snapshot.invoice,false);
+  assert.equal('service_id' in r.snapshot.invoice,false);
+  assert.equal(JSON.stringify(r).includes('synthetic-private'),false);
+});
+check('unrelated service ignored',d=>d.exec("INSERT INTO services VALUES(9,2,'active','done','synthetic-private')"),r=>assert.equal(r.status,'synthetic_snapshot_only'));
 check('domain overlap',d=>d.exec('UPDATE invoices SET domain_id=10'),expect('unsupported_invoice_scope'));
 check('partial',d=>d.exec("UPDATE invoices SET status='partial'"),expect('unsupported_invoice_scope'));
 check('foreign customer',d=>d.exec('UPDATE payments SET customer_id=2 WHERE id=81'),expect('ambiguous_payment_attempt'));
@@ -192,6 +208,14 @@ integration('SnappPay event ledger refund blocks claim and preview',(d,p)=>{
   }finally{d.exec('PRAGMA query_only=ON');}
   assert.equal(p.preview(d,42,cutover).reason,'snappay_event_ledger_evidence');
   assert.equal(p.claim(d,42,cutover).reason,'snappay_event_ledger_evidence');
+  assert.equal(p.inspect(42).reason,'no_fixture_claim');
+});
+integration('changed service ownership blocks preview and claim',(d,p)=>{
+  freeze(p);
+  assert.equal(p.preview(d,42,cutover).status,'preview_only');
+  updateFixture(d,'UPDATE services SET customer_id=2');
+  assert.equal(p.preview(d,42,cutover).reason,'unverified_invoice_service');
+  assert.equal(p.claim(d,42,cutover).reason,'unverified_invoice_service');
   assert.equal(p.inspect(42).reason,'no_fixture_claim');
 });
 integration('refund blocks integrated claim',(d,p)=>{
