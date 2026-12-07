@@ -7,6 +7,7 @@ return [
     'plan' => 'Offre de référence pour l’estimation',
     'duration' => 'Durée d’utilisation',
     'hours' => 'heures',
+    'preset_duration' => '{6} :duration heures|{24} :duration heures|{72} :duration heures|{168} :duration heures',
     'presets' => 'Durées courantes',
     'estimate' => 'Coût estimé des ressources',
     'credit' => 'Solde de départ de base',

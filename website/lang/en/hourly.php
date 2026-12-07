@@ -7,6 +7,7 @@ return [
     'plan' => 'Sample plan to estimate',
     'duration' => 'Usage duration',
     'hours' => 'hours',
+    'preset_duration' => '{6} :duration hours|{24} :duration hours|{72} :duration hours|{168} :duration hours',
     'presets' => 'Common durations',
     'estimate' => 'Estimated resource cost',
     'credit' => 'Base starting balance',

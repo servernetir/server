@@ -7,6 +7,7 @@ return [
     'plan' => 'Hesablama üçün nümunə plan',
     'duration' => 'İstifadə müddəti',
     'hours' => 'saat',
+    'preset_duration' => '{6} :duration saat|{24} :duration saat|{72} :duration saat|{168} :duration saat',
     'presets' => 'Tez seçilən müddətlər',
     'estimate' => 'Təxmini resurs xərci',
     'credit' => 'Baza başlanğıc balansı',
