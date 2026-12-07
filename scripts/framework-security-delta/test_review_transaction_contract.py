@@ -19,6 +19,19 @@ def fixture():
                 'after': v.sha(('new:' + p).encode())} for i, p in enumerate(paths)}
 
 
+def write_private_fixture(root, pins):
+    root.chmod(0o700)
+    for path in pins:
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        for directory in target.parents:
+            if directory == root:
+                break
+            directory.chmod(0o700)
+        target.write_bytes(('new:' + path).encode())
+        target.chmod(0o600)
+
+
 class ReviewTests(unittest.TestCase):
     def contract(self, pins):
         # Only the synthetic test substitutes the digest; runtime cannot.
@@ -196,10 +209,7 @@ class ReviewTests(unittest.TestCase):
         pins = fixture()
         with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
             root = Path(directory).resolve()
-            for path in pins:
-                target = root / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(('new:' + path).encode())
+            write_private_fixture(root, pins)
             self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
             extra = root / 'extra'
             extra.write_bytes(b'wrong')
@@ -221,10 +231,7 @@ class ReviewTests(unittest.TestCase):
             base = Path(directory).resolve()
             root = base / 'stage'
             root.mkdir()
-            for path in pins:
-                target = root / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(('new:' + path).encode())
+            write_private_fixture(root, pins)
             self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
             extra = root / 'empty-extra'
             extra.mkdir()
@@ -246,10 +253,7 @@ class ReviewTests(unittest.TestCase):
         pins = fixture()
         with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
             root = Path(directory).resolve()
-            for path in pins:
-                target = root / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(('new:' + path).encode())
+            write_private_fixture(root, pins)
             original_read = os.read
             target = root / 'composer.lock'
             target_ino = target.stat().st_ino
@@ -269,6 +273,38 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'stage entry changed'):
                     c.inspect_stage(root, pins)
             self.assertTrue(changed)
+
+
+    def test_stage_rejects_nonprivate_root_directory_and_file_modes(self):
+        pins = fixture()
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
+            root = Path(directory).resolve()
+            write_private_fixture(root, pins)
+            self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
+            for path, valid, bad_modes in (
+                (root, 0o700, (0o755, 0o770, 0o1700)),
+                (root / 'vendor', 0o700, (0o750, 0o710, 0o2700)),
+                (root / 'composer.lock', 0o600, (0o644, 0o660, 0o400, 0o4600)),
+            ):
+                for bad in bad_modes:
+                    with self.subTest(path=path.name, mode=oct(bad)):
+                        path.chmod(bad)
+                        try:
+                            with self.assertRaisesRegex(ValueError, 'nonprivate stage permissions or owner'):
+                                c.inspect_stage(root, pins)
+                        finally:
+                            path.chmod(valid)
+            self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
+
+    def test_stage_rejects_wrong_owner_even_when_mode_and_hash_match(self):
+        pins = fixture()
+        with tempfile.TemporaryDirectory() as directory, patch.object(c, 'PIN_DIGEST', v.digest(pins)):
+            root = Path(directory).resolve()
+            write_private_fixture(root, pins)
+            with patch.object(c.os, 'geteuid', return_value=os.geteuid() + 1):
+                with self.assertRaisesRegex(ValueError, 'nonprivate stage permissions or owner'):
+                    c.inspect_stage(root, pins)
+            self.assertTrue(c.inspect_stage(root, pins)['reconciled_stage_verified'])
 
 
 @unittest.skipUnless(os.environ.get('FRAMEWORK_REBUILD'), 'exact rebuild not supplied')
