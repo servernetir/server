@@ -172,12 +172,12 @@ def _identity(st):
     # Ignore atime: reading evidence may update it. Include metadata that
     # changes when a file is replaced, written or linked.
     return (st.st_dev, st.st_ino, st.st_mode, st.st_nlink, st.st_size,
-            st.st_mtime_ns, st.st_ctime_ns)
+            st.st_uid, st.st_gid, st.st_mtime_ns, st.st_ctime_ns)
 
 
 def inspect_stage(root, pins):
     # Read-only evidence, not an installer or a substitute for the release
-    # lock, private ownership checks or a verified runtime admission fence.
+    # lock, trusted parent ancestry or a verified runtime admission fence.
     review_rows(pins)
     require(root.is_absolute() and root.is_dir() and root.resolve() == root, 'invalid stage root')
     children = {}
@@ -186,11 +186,18 @@ def inspect_stage(root, pins):
         for i, part in enumerate(parts):
             children.setdefault('/'.join(parts[:i]), set()).add(part)
     actual = {}
+    owner = os.geteuid()
+
+    def private_entry(st, mode):
+        require(st.st_uid == owner and stat.S_IMODE(st.st_mode) == mode,
+                'nonprivate stage permissions or owner')
+
     dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     file_flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
 
     def walk(fd, prefix):
         before = os.fstat(fd)
+        private_entry(before, 0o700)
         expected = children[prefix]
         seen = set()
         with os.scandir(fd) as entries:
@@ -211,6 +218,7 @@ def inspect_stage(root, pins):
                 else:
                     require(stat.S_ISREG(entry_stat.st_mode), 'nonregular stage entry')
                     require(entry_stat.st_nlink == 1, 'linked stage file')
+                    private_entry(entry_stat, 0o600)
                     require(0 < entry_stat.st_size <= PAYLOAD_LIMIT,
                             'transaction payload byte limit: ' + path)
                     child = os.open(name, file_flags, dir_fd=fd)
