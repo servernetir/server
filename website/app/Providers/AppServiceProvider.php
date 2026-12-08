@@ -337,7 +337,8 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if (! isset($cache[$cacheKey])) {
-                $baseRoute = $sharedHomeLocale !== null ? 'home' : preg_replace('/^(en|tr)\./', '', $routeName);
+                $sharedPage = InternationalMarket::currentSharedPage();
+                $baseRoute = $sharedPage !== null ? InternationalMarket::baseRoute($sharedPage['page']) : preg_replace('/^(en|tr)\./', '', $routeName);
 
                 // برخی روت‌ها (مثل پنل ادمین) نسخه‌ی زبانی ندارند؛ در آن صورت به خانه fallback می‌شود
                 $localeUrls = [];

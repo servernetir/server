@@ -38,6 +38,16 @@ final class InternationalMarket
         'crypto' => ['path' => '/crypto-hosting', 'catalog' => 'en.crypto-hosting', 'params' => []],
     ];
 
+    /** Real site pages a shared-home language may render in full. */
+    public const SHARED_PAGES = ['hourly'];
+
+    /** A shared page is advertised only when its own copy is really translated. */
+    private const SHARED_PAGE_KEYS = [
+        'hourly' => ['ui.hv_meta_t', 'ui.hv_meta_d', 'ui.hv_h1', 'ui.hv_lead', 'ui.hv_badge',
+            'ui.hv_faq1_q', 'ui.hv_faq8_a', 'ui.hv_vs_t', 'ui.hv_uses_t', 'hourly.duration',
+            'hourly.compare_short', 'hourly.live.dir_title', 'vps-catalog.hourly_price', 'vps-catalog.order'],
+    ];
+
     /** @return list<string> */
     public static function publishedLocales(): array
     {
@@ -99,21 +109,88 @@ final class InternationalMarket
         return true;
     }
 
-    /** Match the actual public home request, not a worker's ambient locale. */
-    public static function currentSharedHomeLocale(): ?string
+    /** @return list<string> Pilot languages requested for a full shared page. */
+    public static function requestedSharedPageLocales(string $page): array
+    {
+        if (! in_array($page, self::SHARED_PAGES, true)) {
+            return [];
+        }
+        $shared = array_filter((array) config('international-market.shared_'.$page.'_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $shared));
+    }
+
+    public static function isSharedPageLocale(string $locale, string $page): bool
+    {
+        if ($page === 'home') {
+            return self::isSharedHomeLocale($locale);
+        }
+        // The header, menus and footer come from the shared homepage; without
+        // it the page would mix languages.
+        if (! in_array($locale, self::requestedSharedPageLocales($page), true) || ! self::isSharedHomeLocale($locale)) {
+            return false;
+        }
+        foreach (self::SHARED_PAGE_KEYS[$page] as $key) {
+            $value = Lang::get($key, [], $locale, fallback: false);
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @return list<string> */
+    public static function sharedPageLocales(string $page): array
+    {
+        return array_values(array_filter(self::requestedSharedPageLocales($page),
+            static fn (string $locale): bool => self::isSharedPageLocale($locale, $page)));
+    }
+
+    /**
+     * The real site page being rendered for a pilot language, if any.
+     *
+     * @return array{locale: string, page: string}|null
+     */
+    public static function currentSharedPage(): ?array
     {
         $locale = app()->getLocale();
         $request = request();
-        if ((! $request->isMethod('GET') && ! $request->isMethod('HEAD'))
-            || $request->route()?->getName() !== self::routeNamePrefix($locale).'home') {
+        if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             return null;
         }
-        $key = self::class.'.sharedHomeLocale';
+        $name = $request->route()?->getName();
+        $page = null;
+        foreach (['home', ...self::SHARED_PAGES] as $candidate) {
+            if ($name === self::routeNamePrefix($locale).$candidate) {
+                $page = $candidate;
+            }
+        }
+        if ($page === null) {
+            return null;
+        }
+        $key = self::class.'.sharedPage';
         if (! $request->attributes->has($key)) {
-            $request->attributes->set($key, self::isSharedHomeLocale($locale) ? $locale : false);
+            $request->attributes->set($key, self::isSharedPageLocale($locale, $page) ? $locale.'|'.$page : false);
         }
 
-        return $request->attributes->get($key) === $locale ? $locale : null;
+        return $request->attributes->get($key) === $locale.'|'.$page ? ['locale' => $locale, 'page' => $page] : null;
+    }
+
+    /**
+     * Match the actual public request, not a worker's ambient locale. Covers
+     * the shared homepage and every shared full page (links, menus and login
+     * hand off to English exactly as on the shared home).
+     */
+    public static function currentSharedHomeLocale(): ?string
+    {
+        return self::currentSharedPage()['locale'] ?? null;
+    }
+
+    /** Route name without locale prefix, e.g. vps.hourly. */
+    public static function baseRoute(string $page): string
+    {
+        return substr(self::PAGES[$page]['catalog'], 3);
     }
 
     /** Public sitemap/link tooling knows the pilot prefixes without enabling checkout. */
@@ -147,6 +224,10 @@ final class InternationalMarket
             return self::sharedHomeAlternateUrls();
         }
 
+        if (in_array($page, self::SHARED_PAGES, true) && self::sharedPageLocales($page) !== []) {
+            return self::sharedPageAlternateUrls($page);
+        }
+
         $urls = [];
         foreach (self::publishedLocales() as $locale) {
             // A legacy guide and the full homepage are not equivalent.
@@ -170,6 +251,17 @@ final class InternationalMarket
             if (self::isSharedHomeLocale($locale)) {
                 $urls[$locale] = self::url($locale, 'home');
             }
+        }
+
+        return $urls;
+    }
+
+    /** @return array<string, string> Full equivalents of an established page. */
+    public static function sharedPageAlternateUrls(string $page): array
+    {
+        $urls = self::establishedSwitcher($page);
+        foreach (self::sharedPageLocales($page) as $locale) {
+            $urls[$locale] = self::url($locale, $page);
         }
 
         return $urls;
@@ -222,7 +314,8 @@ final class InternationalMarket
                 }
                 $query = self::consumePublicParameters(Arr::wrap($parameters), $required);
                 if ($query !== null && (self::isPublished($locale)
-                    || ($page === 'home' && self::isSharedHomeLocale($locale)))) {
+                    || ($page === 'home' && self::isSharedHomeLocale($locale))
+                    || (in_array($page, self::SHARED_PAGES, true) && self::isSharedPageLocale($locale, $page)))) {
                     return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
                 }
             }
@@ -271,6 +364,13 @@ final class InternationalMarket
                 return true;
             }
         }
+        foreach (self::SHARED_PAGES as $page) {
+            foreach (self::sharedPageLocales($page) as $locale) {
+                if (trim(self::path($locale, $page), '/') === trim($path, '/')) {
+                    return true;
+                }
+            }
+        }
         foreach (self::publishedLocales() as $locale) {
             foreach (array_keys(self::PAGES) as $page) {
                 if (trim(self::path($locale, $page), '/') === trim($path, '/')) {
@@ -289,6 +389,14 @@ final class InternationalMarket
         foreach (self::requestedSharedHomeLocales() as $locale) {
             if (self::isSharedHomeLocale($locale)) {
                 $entries[] = ['loc' => self::url($locale, 'home'), 'lastmod' => null];
+            }
+        }
+        foreach (self::SHARED_PAGES as $page) {
+            foreach (self::sharedPageLocales($page) as $locale) {
+                // A published pilot already lists this path below.
+                if (! self::isPublished($locale)) {
+                    $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
+                }
             }
         }
         foreach (self::publishedLocales() as $locale) {
