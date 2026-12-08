@@ -1,0 +1,155 @@
+{
+  "release": "hourly-vps-store-20261208",
+  "repository": "servernetir/server",
+  "manifest_commit": "87e2f76db0b9dbcaf4c5fd2cf1b60e840e2efe02",
+  "git_source_commit": "f112eb2dead132586107bfd39de68d6c55c4f842",
+  "manifest_sha256": "9fb5797bb1668d6e94a3fc2caf086b634acde1e28b839923cab1b596a4bd31f8",
+  "overlay_sha256": "44164aa015403c07707d674cc3791382d6be98797ddd6c841924fea0c3d1aced",
+  "git_blobs": [
+    {
+      "source": "website/public/assets/js/hourly-explorer.js",
+      "destination": "public_html/assets/js/hourly-explorer.js",
+      "sha256": "f0b19737d35e38cc8de729edb9cc3c3a661f145a81cb8b5f5a8ee2760c848b49"
+    },
+    {
+      "source": "website/public/assets/js/vps-catalog.js",
+      "destination": "public_html/assets/js/vps-catalog.js",
+      "sha256": "6458f70af24aade212b96f393dfd6f3614ec94c6efe1cab99734cf0c6012fb6a"
+    },
+    {
+      "source": "website/lang/ar/hourly.php",
+      "destination": "servernet_app/lang/ar/hourly.php",
+      "sha256": "b0313e2841e26e5bdc8620b2bb00158aee7ab2679069aa4a597978e5a15f34a4"
+    },
+    {
+      "source": "website/lang/ar/ui.php",
+      "destination": "servernet_app/lang/ar/ui.php",
+      "sha256": "25505cdeb1649e173ca897fd53a77dd2193e504135d67cc5f496fd3868068266"
+    },
+    {
+      "source": "website/lang/ar/vps-catalog.php",
+      "destination": "servernet_app/lang/ar/vps-catalog.php",
+      "sha256": "c8795175ee1f53cbb42db5447daca39906ba0cbfc50cf9f7f7a862901cfbbcf5"
+    },
+    {
+      "source": "website/lang/az/hourly.php",
+      "destination": "servernet_app/lang/az/hourly.php",
+      "sha256": "e502c9032337b7474c87b59ebce82741fe6323cd497a8612143f57bcadb5f9ee"
+    },
+    {
+      "source": "website/lang/az/ui.php",
+      "destination": "servernet_app/lang/az/ui.php",
+      "sha256": "14949e9ca80b2e3853a3f0f00d7ea9bb08ff720a51dafab3f4f0ade26060b0ae"
+    },
+    {
+      "source": "website/lang/az/vps-catalog.php",
+      "destination": "servernet_app/lang/az/vps-catalog.php",
+      "sha256": "54388bb5507107a18ea2d13ab068b2a2ec6f0180bf3b9491f2a49141c9696454"
+    },
+    {
+      "source": "website/lang/en/hourly.php",
+      "destination": "servernet_app/lang/en/hourly.php",
+      "sha256": "6f180af1710ad593081e55a1810d66cce0e9731db048e7a11b46327297234b62"
+    },
+    {
+      "source": "website/lang/en/ui.php",
+      "destination": "servernet_app/lang/en/ui.php",
+      "sha256": "e11b712495066ff933cc587976392ee1b08da9800df55ae047f12c824227cf49"
+    },
+    {
+      "source": "website/lang/en/vps-catalog.php",
+      "destination": "servernet_app/lang/en/vps-catalog.php",
+      "sha256": "839f7740299ece4a56cbf539325526d2f37ca7c3508e62315ce302563fb91abc"
+    },
+    {
+      "source": "website/lang/fa/hourly.php",
+      "destination": "servernet_app/lang/fa/hourly.php",
+      "sha256": "c42e70e3fcd30627ee84c5f76014097c8cc8354378bb483d1fcfa60cd20528c7"
+    },
+    {
+      "source": "website/lang/fa/ui.php",
+      "destination": "servernet_app/lang/fa/ui.php",
+      "sha256": "a41cabd45878b7d9ee7c10514e678352f2d838bb4724a454d112e2ebee68f225"
+    },
+    {
+      "source": "website/lang/fa/vps-catalog.php",
+      "destination": "servernet_app/lang/fa/vps-catalog.php",
+      "sha256": "288389656ddf28e08358ffbca328014d2c59723be34e226b7d416456db2a01d3"
+    },
+    {
+      "source": "website/lang/fr/hourly.php",
+      "destination": "servernet_app/lang/fr/hourly.php",
+      "sha256": "7c4f3f7cf070ad699bd33c2bfb26312724ec8730bd72d5263c5d9c95dcd3029f"
+    },
+    {
+      "source": "website/lang/fr/ui.php",
+      "destination": "servernet_app/lang/fr/ui.php",
+      "sha256": "255a53441b280689f559fde80426f795d778e2e850a1346b00010c9f68e94383"
+    },
+    {
+      "source": "website/lang/fr/vps-catalog.php",
+      "destination": "servernet_app/lang/fr/vps-catalog.php",
+      "sha256": "c2e9ea19243cc54e245581078cca8a9c5f1f2017ef228d0854115813207bc24e"
+    },
+    {
+      "source": "website/lang/ru/hourly.php",
+      "destination": "servernet_app/lang/ru/hourly.php",
+      "sha256": "46528e877877a409def73349e0cc8c4385273cd02adf80e2ede4612dabcd3e07"
+    },
+    {
+      "source": "website/lang/ru/ui.php",
+      "destination": "servernet_app/lang/ru/ui.php",
+      "sha256": "30e62f91191808ef6e1bd4bc46f32c96f6343bc3d6074edb386201c5b0a7d531"
+    },
+    {
+      "source": "website/lang/ru/vps-catalog.php",
+      "destination": "servernet_app/lang/ru/vps-catalog.php",
+      "sha256": "34c81132a39648d26df61da55599349e09ce6a194f73af8a2c635cf786a72a4c"
+    },
+    {
+      "source": "website/lang/tr/hourly.php",
+      "destination": "servernet_app/lang/tr/hourly.php",
+      "sha256": "0292b4db1209cc9aa6a822abe4867e28dd772d160eabdb7ba5abdf58766fbccf"
+    },
+    {
+      "source": "website/lang/tr/ui.php",
+      "destination": "servernet_app/lang/tr/ui.php",
+      "sha256": "90f5bdd07eed79c43608a0bb68400c2caf7998fbe9cff85ab1e18b027d436f8a"
+    },
+    {
+      "source": "website/lang/tr/vps-catalog.php",
+      "destination": "servernet_app/lang/tr/vps-catalog.php",
+      "sha256": "c28709c4c85bc093f962f62f591bbff3d8d904081f50b40548c9495e9ea6665f"
+    },
+    {
+      "source": "scripts/releases/hourly-vps-store-20261208/reconciled/HourlyVpsController.php",
+      "destination": "servernet_app/app/Http/Controllers/HourlyVpsController.php",
+      "sha256": "43f142510e23166539809d14474a735ca6d95753af92b63ea52370aee27953b9"
+    },
+    {
+      "source": "website/app/Models/CloudPlan.php",
+      "destination": "servernet_app/app/Models/CloudPlan.php",
+      "sha256": "da1486a5b9f134259d4cd41a9019908b0992478abde447b1a0b8389de636bb6a"
+    },
+    {
+      "source": "website/app/Services/Cloud/PublicVpsCatalog.php",
+      "destination": "servernet_app/app/Services/Cloud/PublicVpsCatalog.php",
+      "sha256": "cb798b06ce0f766b4f94ef652cdb9ae6d34dd109a28d1e72e992091254d56bac"
+    },
+    {
+      "source": "website/resources/views/partials/hourly-calculator.blade.php",
+      "destination": "servernet_app/resources/views/partials/hourly-calculator.blade.php",
+      "sha256": "0f70d21706fecf394e99c81b8b752f19e262bdfd1dac9c45f10832d3177c05d5"
+    },
+    {
+      "source": "website/resources/views/partials/vps-plan-table.blade.php",
+      "destination": "servernet_app/resources/views/partials/vps-plan-table.blade.php",
+      "sha256": "ba4d1193f9be9046258903f9ee571910808370ff88336f5272044c2af926d3a0"
+    },
+    {
+      "source": "scripts/releases/hourly-vps-store-20261208/reconciled/vps-hourly.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-hourly.blade.php",
+      "sha256": "2ab6f74dca5698b310ac177334cc29ad0b603a2d5d3927ed10560678029f7ef7"
+    }
+  ]
+}
