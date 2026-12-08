@@ -94,51 +94,131 @@
     sync();
     return {sync: sync};
   }
-  /* Live country panel beside the globe. Globe markers set data-sn-selected on
-     the group (atlas-home-globe.js); the picker does the same and asks the globe
-     to turn. Everything is local data, so a choice never waits on the network. */
-  function liveGlobe(d, track) {
-    var group = d.querySelector('[data-hv-globe]');
-    if (!group) return;
-    var nodes;
-    try { nodes = JSON.parse(group.dataset.snNodes || '{}'); } catch (_) { return; }
-    var q = function (sel) { return group.querySelector(sel); };
-    var buttons = Array.prototype.slice.call(group.querySelectorAll('[data-hv-iso]'));
-    var shown = group.dataset.snSelected;
-    function render(iso) {
-      var n = nodes[iso]; if (!n) return;
-      shown = iso;
-      q('[data-sn-region-label]').textContent = n.label;
-      q('[data-sn-region-description]').textContent = n.plans;
-      q('[data-hv-price]').textContent = n.hourly;
-      q('[data-hv-monthly]').textContent = n.monthly;
-      q('[data-hv-link]').textContent = n.link;
-      q('[data-sn-region-link]').href = n.url;
-      q('[data-hv-buy]').href = n.buy;
-      var monthly = q('[data-hv-buy-monthly]'); if (n.buy_monthly) { monthly.href = n.buy_monthly; monthly.hidden = false; } else monthly.hidden = true;
-      var img = q('[data-hv-flag]'); if (img && n.flag) img.src = n.flag;
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.hvIso === iso)); });
+  /* Hourly store: country list (real links to country pages), shared globe and a
+     live slip. All data ships in #hourly-store-config, so every choice renders
+     at once with no request and no reload. Without JS the list links and the
+     slip's order buttons for the cheapest plan still work. */
+  function hourlyStore(d, w, track) {
+    var group = d.querySelector('[data-hv-store]'), node = d.getElementById('hourly-store-config');
+    if (!group || !node) return;
+    var cfg;
+    try { cfg = JSON.parse(node.textContent); } catch (_) { return; }
+    var list = cfg.countries || [], byIso = {}, text = cfg.text || {};
+    list.forEach(function (c) { byIso[c.iso] = c; });
+    if (!list.length) return;
+    var locale = cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB';
+    var whole = new Intl.NumberFormat(locale, {minimumFractionDigits: cfg.minor === 1 ? 0 : 2, maximumFractionDigits: cfg.minor === 1 ? 0 : 2});
+    var fine = new Intl.NumberFormat(locale, {minimumFractionDigits: cfg.minor === 1 ? 1 : 4, maximumFractionDigits: cfg.minor === 1 ? 1 : 4});
+    var count = new Intl.NumberFormat(locale);
+    function money(n, f) { return cfg.minor === 1 ? (f || whole).format(n) + ' تومان' : '€' + (f || whole).format(n / cfg.minor); }
+    function q(sel) { return group.querySelector(sel); }
+    function all(sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); }
+    function el(tag, value) { var e = d.createElement(tag); if (value !== undefined) e.textContent = value; return e; }
+    var state = {iso: group.dataset.snSelected || list[0].iso, city: 0, size: 0};
+    function plan() { var c = byIso[state.iso]; return c && c.cities[state.city] && c.cities[state.city].plans[state.size]; }
+    function chip(attr, index, pressed, content) {
+      var b = el('button'); b.type = 'button'; b.setAttribute(attr, String(index)); b.setAttribute('aria-pressed', String(pressed));
+      content.forEach(function (x) { b.append(x); }); return b;
+    }
+    function render() {
+      var c = byIso[state.iso]; if (!c) return;
+      var city = c.cities[state.city], p = plan(); if (!city || !p) return;
+      all('[data-hv-nat]').forEach(function (a) { if (a.dataset.hvNat === c.iso) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      var flag = q('[data-hv-s-flag]'); if (flag && c.flag) flag.src = c.flag;
+      q('[data-hv-s-country]').textContent = c.label;
+      q('[data-hv-s-city]').textContent = city.label;
+      var cities = q('[data-hv-cities]');
+      cities.replaceChildren.apply(cities, c.cities.map(function (x, i) { return chip('data-hv-city', i, i === state.city, [x.label]); }));
+      q('[data-hv-cities-wrap]').hidden = c.cities.length < 2;
+      var sizes = q('[data-hv-sizes]');
+      sizes.replaceChildren.apply(sizes, city.plans.map(function (x, i) {
+        var b = el('b', x.cpu + ' vCPU · ' + x.ram); b.dir = 'ltr';
+        return chip('data-hv-size', i, i === state.size, [b, el('small', money(x.hourly))]);
+      }));
+      var spec = q('[data-hv-spec]'), n = el('span', p.name), k = el('span', p.disk); n.dir = 'ltr'; k.dir = 'ltr';
+      spec.replaceChildren(n, ' · ', k, ' · ' + p.traffic);
+      q('[data-hv-s-price]').textContent = money(p.hourly);
+      all('[data-hv-m]').forEach(function (m) { m.textContent = money(p.hourly * Number(m.dataset.hvM)); });
+      q('[data-hv-s-start]').textContent = money(p.hourly * cfg.minHours);
+      var monthly = q('[data-hv-s-monthly]'); monthly.textContent = p.monthly > 0 ? money(p.monthly) : '—';
+      q('[data-hv-buy]').href = p.buy;
+      q('[data-hv-buy-monthly]').href = p.buy_monthly;
+      q('[data-sn-region-label]').textContent = c.label;
+      q('[data-sn-region-description]').textContent = city.label;
+      var link = q('[data-sn-region-link]'); link.href = c.url || '#rates'; link.textContent = String(text.country_link || '').replace(':country', c.label);
+      var bar = d.querySelector('[data-hv-bar]');
+      if (bar) {
+        var bf = bar.querySelector('[data-hv-bar-flag]'); if (bf && c.flag) bf.src = c.flag;
+        bar.querySelector('[data-hv-bar-name]').textContent = c.label + ' · ' + city.label;
+        bar.querySelector('[data-hv-bar-price]').textContent = money(p.hourly);
+        bar.querySelector('[data-hv-bar-buy]').href = p.buy;
+      }
+      tick();
+    }
+    function select(iso, fromGlobe) {
+      if (!byIso[iso]) return;
+      if (iso !== state.iso) { state.iso = iso; state.city = 0; state.size = 0; }
+      if (!fromGlobe) {
+        group.dataset.snSelected = iso;
+        group.dispatchEvent(new CustomEvent('sn-atlas-region', {detail: iso}));
+      }
+      render();
     }
     new MutationObserver(function () {
       var iso = group.dataset.snSelected;
-      if (iso && iso !== shown) { render(iso); track('globe_country'); }
+      if (iso && iso !== state.iso) { select(iso, true); track('store_globe_country'); }
+      else if (iso === state.iso) render();
     }).observe(group, {attributes: true, attributeFilter: ['data-sn-selected']});
-    buttons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var iso = b.dataset.hvIso;
-        group.dataset.snSelected = iso;
-        group.dispatchEvent(new CustomEvent('sn-atlas-region', {detail: iso}));
+    all('[data-hv-nat]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0) return;
+        e.preventDefault(); select(a.dataset.hvNat, false); track('store_country');
       });
     });
-    var input = q('[data-hv-picker-search]');
-    if (input) input.addEventListener('input', function () {
-      var match = new Set(search(buttons, input.value, function (b) { return b.dataset.hvQ; }));
-      buttons.forEach(function (b) { b.hidden = !match.has(b); });
+    q('[data-hv-cities]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hv-city]'); if (!b) return;
+      state.city = Number(b.dataset.hvCity); state.size = 0; render(); track('store_city');
     });
-    if (input) input.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
-      var first = buttons.find(function (b) { return !b.hidden; }); if (first) { e.preventDefault(); first.click(); }
+    q('[data-hv-sizes]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hv-size]'); if (!b) return;
+      state.size = Number(b.dataset.hvSize); render(); track('store_size');
     });
+    var search = q('[data-hv-store-search]'), region = '';
+    function filter() {
+      var query = normalize(search ? search.value : ''), shown = 0;
+      all('[data-hv-region-of]').forEach(function (li) {
+        li.hidden = !!(region && li.dataset.hvRegionOf !== region) || (query && normalize(li.dataset.hvQ).indexOf(query) === -1);
+        if (!li.hidden) shown++;
+      });
+      var empty = q('[data-hv-nats-empty]'); if (empty) empty.hidden = shown > 0;
+    }
+    if (search) {
+      search.addEventListener('input', filter);
+      search.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var first = all('[data-hv-region-of]').filter(function (li) { return !li.hidden; })[0];
+        if (first) { e.preventDefault(); select(first.querySelector('[data-hv-nat]').dataset.hvNat, false); }
+      });
+    }
+    all('[data-hv-region]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        region = b.dataset.hvRegion; all('[data-hv-region]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        filter();
+      });
+    });
+    // «اگر از وقتِ باز کردنِ صفحه روشن بود»: حسِ پرداختِ ثانیه‌به‌ثانیه، فقط نمایشی
+    var started = Date.now(), tickNode = q('[data-hv-tick]');
+    function tick() { var p = plan(); if (tickNode && p) tickNode.textContent = money(p.hourly * (Date.now() - started) / 3600000, fine); }
+    if (tickNode && !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) w.setInterval(tick, 1000);
+    // نوارِ ثابتِ موبایل: پس از رسیدن به فروشگاه، وقتی دکمه‌های برگه دیده نمی‌شوند
+    var bar = d.querySelector('[data-hv-bar]'), cta = q('[data-hv-buy]');
+    if (bar && cta && 'IntersectionObserver' in w) {
+      var ctaVisible = true, reached = false;
+      var update = function () { bar.hidden = !(reached && !ctaVisible); };
+      new IntersectionObserver(function (entries) { ctaVisible = entries[0].isIntersecting; update(); }).observe(cta);
+      w.addEventListener('scroll', function () { var r = group.getBoundingClientRect(); reached = r.top < w.innerHeight * .6; update(); }, {passive: true});
+    }
+    render();
   }
   function init(d, w) {
     if (!d || d.documentElement.dataset.hourlyExplorerReady) return;
@@ -244,7 +324,7 @@
       if (box.checked) state.selected.push(id);
       renderComparison();track('plan_compare');
     }); });
-    liveGlobe(d, track);
+    hourlyStore(d, w, track);
     d.querySelectorAll('[data-hourly-enhance]').forEach(function (e) {e.hidden=false;});
     d.documentElement.dataset.hourlyExplorerReady='true';
     renderQuote();filterPlans();
