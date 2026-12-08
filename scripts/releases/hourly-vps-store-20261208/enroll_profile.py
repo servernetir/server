@@ -22,8 +22,8 @@ HERE = Path(__file__).resolve().parent
 RELEASE = 'hourly-vps-store-20261208'
 NEW = {RELEASE + '-profile.json', 'hourly_vps_page_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
-BEFORE = {'bundle.py': 'b4319869b239e0e38443b98deca48530048514f0ea8b36b3a09fee9404f0b2fd', 'transaction.py': '09580b27e661da32a89c9a27e80f68e31e5aa8c0397301cdec831b555a68d4fb', 'release_operator.py': '5ae787d796f012d8a7e770886efb1401069f71deeb629a778ad6224cb7cb52f4'}
-AFTER = {'bundle.py': '17abc01e4968194e46c2fd01784030c43dbb1a7df802928fa294b7b790fe2a8b', 'transaction.py': '9f8c184d8bcd0ce864a8dc0f6d52272cc0da3033eefdd14d1825cf40457420b5', 'release_operator.py': 'fdae28e4da6fcf74c14801d40ceee8cdc2fba96b947a36fdaea6d8e4fe2dfd7c', 'hourly_vps_page_scope.py': 'f9f35a703fab19ee14ae5b7848d04c7ca81105d3c995846ee9f96c18efd28118', 'hourly-vps-store-20261208-profile.json': '6535fbc25e66beb79e748c9ce857d69171d3771f0a32f1d1146cf5d54001b13e'}
+BEFORE = {'bundle.py': 'd39b43c0b0390e1a76a6636e0689cb01ca461b1b2606357bee07bb92025f54ca', 'transaction.py': '98551bed622146504fa8980faecd8e08912f7d635802787eb2519167df945bb1', 'release_operator.py': '8c12dcdb9b096a66623ea40004ca5b1338278c7261e7f7dcd5609d1fda94fe6f'}
+AFTER = {'bundle.py': '73e6c688636fb5e5e0894e34839e0b8a31f5f1cb2b30fac7103045c15c1697a0', 'transaction.py': '0e7ab9e0144541b98c8075df9a468ea0df5a3b8a5324d1bd546d1df7ff4eac1f', 'release_operator.py': '1ac8d89def89d24ab1cc9eaf4194d9b8f09ac3a646bcb8ec566b6dbf52388bc2', 'hourly_vps_page_scope.py': 'f9f35a703fab19ee14ae5b7848d04c7ca81105d3c995846ee9f96c18efd28118', 'hourly-vps-store-20261208-profile.json': '6535fbc25e66beb79e748c9ce857d69171d3771f0a32f1d1146cf5d54001b13e'}
 
 
 def require(condition, reason):

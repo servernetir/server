@@ -26,6 +26,8 @@ from refund_history_scope import REFUND_HISTORY_RELEASE
 from bundle import validate_refund_history_profile
 from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASES
 from bundle import validate_cloud_store_live_profile
+from snapppay_certification_scope import SNAPPPAY_RELEASES
+from bundle import validate_snapppay_profile
 from hourly_vps_page_scope import HOURLY_VPS_RELEASES
 from bundle import validate_hourly_vps_profile
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE
@@ -93,6 +95,8 @@ def assemble(repo, output, enrolled):
         validate_refund_history_profile(enrolled)
     if release in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
+    if release in SNAPPPAY_RELEASES:
+        validate_snapppay_profile(enrolled)
     if release in HOURLY_VPS_RELEASES:
         validate_hourly_vps_profile(enrolled)
     if release == REFUND_CREDIT_NETTING_RELEASE:

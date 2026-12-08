@@ -1,0 +1,25 @@
+{
+  "release": "snapppay-certification-20261208",
+  "repository": "servernetir/server",
+  "manifest_commit": "5245e49a2629780e98ca99ffbc23e635bf798757",
+  "git_source_commit": "a28d5be0adba3fc96dc1ba21d607bc91ca108f0b",
+  "manifest_sha256": "8e88630e4892331d4940c04acc68fe1a383809f1ad48f9c12a3fa82b802533c9",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/config/snapppay.php",
+      "destination": "servernet_app/config/snapppay.php",
+      "sha256": "2cd0953662d2d6a14c928b24c98379ccd90a5baa87929c8ea845e34fbe163203"
+    },
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayClient.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayClient.php",
+      "sha256": "bd45b12e52f57baabf9ed29614b8c9b64739ee5f5a4698fb0596d7547cb602c8"
+    },
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayCart.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayCart.php",
+      "sha256": "f54072e7435477225bfd5c614a55554236a3f4163b363f82c959cc62ec279261"
+    }
+  ]
+}
