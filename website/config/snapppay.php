@@ -34,7 +34,7 @@ return [
     | دیگری بود، بی‌انتشار با SNAPPPAY_PAGE_HOSTS (با کاما) اضافه کنید.
     */
     'page_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env(
-        'SNAPPPAY_PAGE_HOSTS', 'https://*.snapppay.ir,https://snapppay.ir'
+        'SNAPPPAY_PAGE_HOSTS', 'https://*.snapppay.ir,https://snapppay.ir,https://*.snapppay.dev,https://snapppay.dev'
     ))))),
 
     'client_id'     => env('SNAPPPAY_CLIENT_ID'),

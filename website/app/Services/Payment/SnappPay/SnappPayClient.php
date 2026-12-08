@@ -39,6 +39,15 @@ class SnappPayClient
 
     private const TOKEN_CACHE_KEY = 'snapppay:access_token';
 
+    /**
+     * کلیدِ کش به آدرسِ پایه و نامِ کاربری گره خورده: با عوض شدنِ محیط
+     * (مثلاً استیجینگِ تازهٔ api.snapppay.dev) توکنِ محیطِ قبلی خوانده نمی‌شود.
+     */
+    private function tokenCacheKey(): string
+    {
+        return self::TOKEN_CACHE_KEY.':'.substr(sha1(config('snapppay.base_url').'|'.config('snapppay.username')), 0, 12);
+    }
+
     public function configured(): bool
     {
         return filled(config('snapppay.base_url'))
@@ -80,7 +89,7 @@ class SnappPayClient
     public function accessToken(bool $fresh = false): ?string
     {
         if (! $fresh) {
-            $cached = Cache::get(self::TOKEN_CACHE_KEY);
+            $cached = Cache::get($this->tokenCacheKey());
 
             if (is_string($cached) && $cached !== '') {
                 return $cached;
@@ -127,14 +136,14 @@ class SnappPayClient
         }
 
         $ttl = max(60, (int) data_get($res->json(), 'expires_in', 3600) - self::TOKEN_SAFETY_MARGIN);
-        Cache::put(self::TOKEN_CACHE_KEY, $token, $ttl);
+        Cache::put($this->tokenCacheKey(), $token, $ttl);
 
         return $token;
     }
 
     public function forgetToken(): void
     {
-        Cache::forget(self::TOKEN_CACHE_KEY);
+        Cache::forget($this->tokenCacheKey());
     }
 
     // ───────────────────────────── سرویس‌ها ─────────────────────────────
