@@ -232,6 +232,8 @@
       <div class="hv-store-h">
         <span class="hv-store-eyebrow"><span class="hv-live-dot" aria-hidden="true"></span>{{ $hvLive['store_eyebrow'] }}</span>
         <h2>{{ $hvLive['store_title'] }}</h2>
+        {{-- تازگیِ قیمت برای کاربر و موتورهای پاسخ: همان لحظهٔ ساختِ صفحه از کاتالوگ --}}
+        <p class="hv-store-upd"><time datetime="{{ now()->toIso8601String() }}">{{ __('hourly.live.store_updated', ['date' => sdate(now(), true)]) }}</time></p>
       </div>
       <div class="hv-store-grid">
         <div class="hv-store-list">
@@ -243,11 +245,13 @@
           <ul class="hv-nats" data-hv-nats>
             @foreach($store as $c)
               <li data-hv-region-of="{{ $c['region'] }}" data-hv-q="{{ $c['label'] }} {{ $c['iso'] }} {{ collect($c['cities'])->pluck('label')->implode(' ') }}">
-                <a class="hv-nat" href="{{ $c['url'] ?: '#rates' }}" data-hv-nat="{{ $c['iso'] }}" @if($loop->first) aria-current="true" @endif>
+                {{-- ردیف دکمه است (انتخابِ بی‌درنگ، چرخشِ کره)؛ لینکِ صفحهٔ کشور جداست تا کلیک هرگز صفحه را عوض نکند --}}
+                <button type="button" class="hv-nat" data-hv-nat="{{ $c['iso'] }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
                   @include('partials.flag', ['flagSrc' => $c['flag_svg'], 'flagSize' => 26])
                   <span class="hv-nat-t"><b>{{ $c['label'] }}</b><small>{{ $c['iso'] }}@if(count($c['cities']) > 1) · {{ __('hourly.live.cities_n', ['n' => $isFa ? fa_num(count($c['cities'])) : count($c['cities'])]) }}@endif</small></span>
                   <span class="hv-nat-p"><small>{{ __('ui.from') }}</small> <b>{{ $c['from'] }}</b> <small>{{ __('ui.hv_per_hour') }}</small></span>
-                </a>
+                </button>
+                @if($c['url'])<a class="hv-nat-go" href="{{ $c['url'] }}" title="{{ __('vps-guide.country_link', ['country' => $c['label']]) }}"><span class="hv-sr">{{ __('vps-guide.country_link', ['country' => $c['label']]) }}</span><svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>@endif
               </li>
             @endforeach
           </ul>
@@ -269,13 +273,12 @@
           <div class="hv-slip-price"><b data-hv-s-price>{{ $hvMinor($hvSelPlan['hourly']) }}</b><span>{{ __('ui.hv_per_hour') }}</span></div>
           <dl class="hv-meter" aria-label="{{ $hvLive['slip_meter'] }}">
             <dt>{{ $hvLive['slip_meter'] }}</dt>
-            @foreach([24, 168, 720] as $h)<div><span>{{ $h < 168 ? __('hourly.live.m_hours', ['n' => $isFa ? fa_num($h) : $h]) : __('hourly.live.m_days', ['n' => $isFa ? fa_num($h / 24) : $h / 24]) }}</span><b data-hv-m="{{ $h }}">{{ $hvMinor($hvSelPlan['hourly'] * $h) }}</b></div>@endforeach
+            @foreach([24, 168] as $h)<div><span>{{ $h < 168 ? __('hourly.live.m_hours', ['n' => $isFa ? fa_num($h) : $h]) : __('hourly.live.m_days', ['n' => $isFa ? fa_num($h / 24) : $h / 24]) }}</span><b data-hv-m="{{ $h }}">{{ $hvMinor($hvSelPlan['hourly'] * $h) }}</b></div>@endforeach
           </dl>
           <ul class="hv-slip-meta">
             <li><span>{{ __('hourly.live.slip_start', ['hours' => $hvHours]) }}</span><b data-hv-s-start>{{ $hvMinor($hvSelPlan['hourly'] * $minHours) }}</b></li>
             <li><span>{{ $hvLive['slip_monthly'] }}</span><b data-hv-s-monthly>{{ $hvMinor($hvSelPlan['monthly']) }}</b></li>
           </ul>
-          <p class="hv-ticker" data-hv-ticker data-hourly-enhance hidden><span>{{ $hvLive['ticker'] }}</span> <b data-hv-tick>0</b></p>
           <div class="hv-panel-cta">
             <a class="hv-buy" data-hv-buy href="{{ $hvSelPlan['buy'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>
             <a class="hv-buy hv-buy-alt" data-hv-buy-monthly href="{{ $hvSelPlan['buy_monthly'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>
@@ -644,21 +647,29 @@
 .hv-store-h{ display:flex; flex-direction:column; gap:4px; margin-bottom:16px }
 .hv-store-eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--cyan); font-weight:600 }
 .hv-store-h h2{ font-size:clamp(18px,2.2vw,24px); font-weight:700; margin:0 }
+.hv-store-upd{ margin:0; font-size:11.5px; color:var(--dim) }
 .hv-live-dot{ width:8px; height:8px; border-radius:50%; background:#22c55e; animation:hv-pulse 2s infinite; flex:none }
 @keyframes hv-pulse{ 0%{ box-shadow:0 0 0 0 rgba(34,197,94,.55) } 70%{ box-shadow:0 0 0 9px rgba(34,197,94,0) } 100%{ box-shadow:0 0 0 0 rgba(34,197,94,0) } }
 .hv-store-grid{ display:grid; grid-template-columns:minmax(250px,.9fr) minmax(0,1.15fr) minmax(290px,1fr); gap:18px; align-items:start }
 .hv-store-list{ display:flex; flex-direction:column; gap:10px; min-width:0 }
 .hv-store-search{ width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); color:var(--text); padding:8px 14px; font:inherit; font-size:13px }
 .hv-store-search:focus{ outline:none; border-color:var(--cyan) }
-.hv-store-search[hidden],.hv-regions[hidden],.hv-nats-empty[hidden],.hv-ticker[hidden],.hv-slip-row[hidden],.hv-bar[hidden]{ display:none }
+.hv-store-search[hidden],.hv-regions[hidden],.hv-nats-empty[hidden],.hv-slip-row[hidden],.hv-bar[hidden]{ display:none }
 .hv-regions{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none }
 .hv-regions button,.hv-chips button{ flex:none; min-height:34px; padding:5px 12px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-size:12.2px; cursor:pointer; transition:border-color .15s,color .15s,background .15s }
 .hv-regions button[aria-pressed="true"],.hv-chips button[aria-pressed="true"]{ color:var(--text); border-color:var(--cyan); background:rgba(34,211,238,.1) }
 .hv-nats{ list-style:none; margin:0; padding:0 0 0 2px; display:flex; flex-direction:column; gap:6px; max-height:480px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin }
 .hv-nats li[hidden]{ display:none }
-.hv-nat{ display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02); color:var(--text); text-decoration:none; transition:border-color .15s,background .15s }
+.hv-nats li{ position:relative }
+.hv-nat{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; padding-inline-end:44px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02); color:var(--text); font:inherit; text-align:start; cursor:pointer;
+  transition:border-color .25s var(--ease,ease),background .25s var(--ease,ease),transform .25s var(--ease,ease),box-shadow .25s var(--ease,ease) }
+.hv-nat:active{ transform:scale(.985) }
+.hv-nat-go{ position:absolute; inset-inline-end:8px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:var(--dim); transition:color .2s,background .2s }
+.hv-nat-go:hover,.hv-nat-go:focus-visible{ color:var(--cyan); background:rgba(34,211,238,.1) }
+.hv-nat-go .icon{ width:14px; height:14px }
+.hv-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .hv-nat:hover{ border-color:var(--line-2); background:rgba(255,255,255,.04) }
-.hv-nat[aria-current="true"]{ border-color:var(--cyan); background:rgba(34,211,238,.08); box-shadow:inset 3px 0 0 var(--cyan) }
+.hv-nat[aria-pressed="true"]{ border-color:var(--cyan); background:rgba(34,211,238,.08); box-shadow:inset 3px 0 0 var(--cyan) }
 .hv-nat-t{ display:flex; flex-direction:column; min-width:0; line-height:1.45 }
 .hv-nat-t b{ font-size:13.6px }
 .hv-nat-t small{ font-size:11px; color:var(--dim) }
@@ -667,7 +678,7 @@
 .hv-nat-p small{ font-size:10.5px; color:var(--dim) }
 .hv-nat-p small:first-child{ display:block }
 .hv-nats-empty{ font-size:12.5px; color:var(--dim) }
-.hv-store-globe{ min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px }
+.hv-store-globe{ min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; scroll-margin-top:calc(var(--header-h,80px) + 12px) }
 .hv-store .sn-home-globe{ position:relative; contain:layout style; direction:ltr; width:100%; aspect-ratio:1; cursor:grab; touch-action:pan-y; isolation:isolate }
 .hv-store .sn-home-globe.is-dragging{ cursor:grabbing }
 .hv-store .sn-home-globe.is-marker-hover{ cursor:pointer }
@@ -698,7 +709,7 @@
 .hv-slip-price{ display:flex; align-items:baseline; gap:8px; padding-top:10px; border-top:1px solid var(--line) }
 .hv-slip-price b{ font-size:28px; font-weight:800; color:var(--cyan); letter-spacing:-.5px; transition:opacity .15s }
 .hv-slip-price span{ font-size:12.5px; color:var(--dim) }
-.hv-meter{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 }
+.hv-meter{ display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:0 }
 .hv-meter dt{ grid-column:1/-1; font-size:11.5px; color:var(--dim) }
 .hv-meter div{ border:1px solid var(--line); border-radius:12px; padding:7px 8px; display:flex; flex-direction:column; gap:2px; background:rgba(255,255,255,.02) }
 .hv-meter span{ font-size:11px; color:var(--dim) }
@@ -706,8 +717,6 @@
 .hv-slip-meta{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px }
 .hv-slip-meta li{ display:flex; justify-content:space-between; gap:10px; font-size:11.8px; color:var(--dim) }
 .hv-slip-meta b{ color:var(--muted); font-weight:600; white-space:nowrap }
-.hv-ticker{ margin:0; font-size:11.8px; color:var(--muted); padding:8px 10px; border-radius:12px; background:rgba(34,197,94,.07); border:1px dashed rgba(34,197,94,.35) }
-.hv-ticker b{ color:#86efac; font-variant-numeric:tabular-nums }
 .hv-panel-cta{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
 .hv-buy[hidden]{ display:none }
 .hv-bar{ position:fixed; z-index:70; inset-inline:10px; bottom:10px; display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line-2); border-radius:16px;
@@ -745,27 +754,64 @@
 .hv-buy-alt:hover{ border-color:var(--cyan); color:var(--cyan); box-shadow:none }
 
 /* ── کمبوباکسِ ماشین‌حساب ── */
-.hv-combo{ position:relative }
+.hv-combo{ position:relative; z-index:5 }
+/* لیستِ بازشده نباید با overflow:hiddenِ قابِ ماشین‌حساب بریده شود */
+.hv-explorer .hv-estimator{ overflow:visible }
+.hv-explorer .hv-estimator-result{ border-start-end-radius:24px; border-end-end-radius:24px }
+@media(max-width:760px){ .hv-explorer .hv-estimator-result{ border-start-end-radius:0; border-end-start-radius:24px; border-end-end-radius:24px } }
+.hv-combo-pop input{ width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.04); color:var(--text); padding:8px 14px; font:inherit; font-size:13px;
+  transition:border-color .2s var(--hv-ease),box-shadow .2s var(--hv-ease) }
+.hv-combo-pop input:focus,.hv-combo-pop input:focus-visible{ outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,211,238,.12) }
 .hv-combo.is-enhanced select{ position:absolute; inset:0; opacity:0; pointer-events:none }
-.hv-combo-btn{ display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:8px 12px; border:1px solid var(--line); border-radius:12px;
-  background:var(--surface-2); color:var(--text); font:inherit; font-size:13px; text-align:start; cursor:pointer }
+.hv-combo-btn{ display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:8px 14px; border:1px solid var(--line-2); border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015)); color:var(--text); font:inherit; font-size:13.4px; text-align:start; cursor:pointer;
+  transition:border-color .25s var(--hv-ease),box-shadow .25s var(--hv-ease),background .25s var(--hv-ease) }
+.hv-combo-btn:hover{ border-color:rgba(34,211,238,.45) }
 .hv-combo-btn[hidden],.hv-combo-pop[hidden],.hv-combo-empty[hidden],.hv-combo-btn img[hidden]{ display:none }
-.hv-combo-btn:focus-visible,.hv-combo-btn[aria-expanded="true"]{ outline:none; border-color:var(--cyan) }
-.hv-combo-btn img{ width:22px; height:22px; border-radius:50%; flex:none }
+.hv-combo-btn:focus-visible,.hv-combo-btn[aria-expanded="true"]{ outline:none; border-color:var(--cyan); box-shadow:0 0 0 4px rgba(34,211,238,.12) }
+.hv-combo-btn img{ width:24px; height:24px; border-radius:50%; flex:none }
 .hv-combo-btn span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.hv-combo-caret{ width:8px; height:8px; border-inline-end:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); margin-top:-4px; flex:none }
-.hv-combo-pop{ position:absolute; z-index:30; inset-inline:0; top:calc(100% + 6px); display:flex; flex-direction:column; gap:8px; padding:10px;
-  border:1px solid var(--line-2); border-radius:14px; background:var(--bg,#0b1220); box-shadow:0 18px 50px rgba(0,0,0,.35) }
-.hv-combo-pop ul{ list-style:none; margin:0; padding:0; max-height:320px; overflow-y:auto; overscroll-behavior:contain }
-.hv-combo-pop li[role="presentation"]{ position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:7px; padding:7px 8px 5px; font-size:11.5px; font-weight:700; color:var(--dim); background:var(--bg,#0b1220) }
+.hv-combo-caret{ width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); margin-top:-4px; flex:none; transition:transform .3s var(--hv-ease),margin .3s var(--hv-ease) }
+.hv-combo-btn[aria-expanded="true"] .hv-combo-caret{ transform:rotate(225deg); margin-top:4px }
+.hv-combo-pop{ position:absolute; z-index:30; inset-inline:0; top:calc(100% + 8px); display:flex; flex-direction:column; gap:8px; padding:10px;
+  border:1px solid var(--line-2); border-radius:18px; background:rgba(10,14,28,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.06); transform-origin:top center; animation:hv-pop .28s var(--hv-ease) both }
+@keyframes hv-pop{ from{ opacity:0; transform:translateY(-6px) scale(.98) } to{ opacity:1; transform:none } }
+.hv-combo-pop ul{ list-style:none; margin:0; padding:0; max-height:340px; overflow-y:auto; overscroll-behavior:contain; scroll-behavior:smooth; scrollbar-width:thin }
+.hv-combo-pop li[role="presentation"]{ position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:7px; padding:8px 8px 6px; font-size:11.5px; font-weight:700; color:var(--dim); background:rgba(10,14,28,.97) }
 .hv-combo-pop li[role="presentation"] img{ width:16px; height:16px; border-radius:50% }
-.hv-combo-pop li[role="option"]{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:10px; cursor:pointer; font-size:12.6px }
-.hv-combo-pop li[role="option"] span{ flex:1; min-width:0; color:var(--muted) }
+.hv-combo-pop li[role="option"]{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; font-size:12.8px;
+  transition:background .2s var(--hv-ease),transform .2s var(--hv-ease) }
+.hv-combo-pop li[role="option"] span{ flex:1; min-width:0; color:var(--muted); transition:color .2s }
 .hv-combo-pop li[role="option"] b{ color:var(--cyan); font-weight:700; white-space:nowrap }
 .hv-combo-pop li[role="option"].is-active,.hv-combo-pop li[role="option"]:hover{ background:rgba(34,211,238,.09) }
+.hv-combo-pop li[role="option"].is-active span,.hv-combo-pop li[role="option"]:hover span{ color:var(--text) }
+.hv-combo-pop li[role="option"][aria-selected="true"]{ background:rgba(34,211,238,.13); box-shadow:inset 3px 0 0 var(--cyan) }
 .hv-combo-pop li[role="option"][aria-selected="true"] span{ color:var(--text) }
 .hv-combo-pop li[hidden]{ display:none }
 .hv-combo-empty{ font-size:12.5px; color:var(--dim); margin:4px }
+
+/* ── حرکت‌های نرم ── */
+.hv-top,.hv-sec{ --hv-ease:cubic-bezier(.22,.8,.24,1) }
+.hv-bar{ --hv-ease:cubic-bezier(.22,.8,.24,1) }
+.hv-chips button{ animation:hv-in .32s var(--hv-ease) both }
+.hv-chips button:nth-child(2){ animation-delay:.03s } .hv-chips button:nth-child(3){ animation-delay:.06s } .hv-chips button:nth-child(4){ animation-delay:.09s } .hv-chips button:nth-child(5){ animation-delay:.12s } .hv-chips button:nth-child(6){ animation-delay:.15s }
+@keyframes hv-in{ from{ opacity:0; transform:translateY(4px) } to{ opacity:1; transform:none } }
+.hv-slip-country,.hv-slip-spec{ transition:opacity .25s var(--hv-ease) }
+.hv-slip.is-swapping .hv-slip-country,.hv-slip.is-swapping .hv-slip-spec{ opacity:.25 }
+.hv-slip-country img{ transition:transform .4s var(--hv-ease) }
+.hv-slip.is-swapping .hv-slip-country img{ transform:scale(.8) rotate(-12deg) }
+.hv-bar:not([hidden]){ animation:hv-bar-in .35s var(--hv-ease) both }
+@keyframes hv-bar-in{ from{ opacity:0; transform:translateY(16px) } to{ opacity:1; transform:none } }
+.hv-faq{ interpolate-size:allow-keywords }
+.hv-faq details::details-content{ block-size:0; overflow:hidden; transition:block-size .35s var(--hv-ease),content-visibility .35s allow-discrete }
+.hv-faq details[open]::details-content{ block-size:auto }
+.hv-faq details{ transition:border-color .25s var(--hv-ease),background .25s var(--hv-ease) }
+.hv-faq details[open]{ border-color:rgba(34,211,238,.35) }
+.hv-faq summary{ display:flex; align-items:center; justify-content:space-between; gap:12px }
+.hv-faq summary::after{ content:""; width:8px; height:8px; flex:none; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .3s var(--hv-ease) }
+.hv-faq details[open] summary::after{ transform:rotate(225deg) }
+@media(prefers-reduced-motion:reduce){ .hv-chips button,.hv-combo-pop,.hv-bar:not([hidden]){ animation:none } .hv-faq details::details-content{ transition:none } }
 
 /* ── فهرستِ کشورها ── */
 .hv-dir{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px }

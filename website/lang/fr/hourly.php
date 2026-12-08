@@ -67,6 +67,7 @@ return [
     'valid_hours' => 'Saisissez une durée comprise entre 1 et 720 heures.',
     'live' => [
         'store_eyebrow' => 'Boutique à l’heure',
+        'store_updated' => 'Prix lus en direct dans le catalogue · mis à jour : :date',
         'store_title' => 'Choisissez un pays et une ville ; le prix horaire est ici',
         'store_search' => 'Rechercher un pays ou une ville...',
         'region_all' => 'Monde entier',
@@ -84,7 +85,6 @@ return [
         'm_days' => ':n jours',
         'slip_start' => 'Crédit requis pour démarrer (:hours heures)',
         'slip_monthly' => 'Prix mensuel de cette offre',
-        'ticker' => 'S’il tournait depuis l’ouverture de cette page :',
         'cities_n' => ':n villes',
         'bar_from' => 'par heure',
         'globe_eyebrow' => 'Carte en direct des serveurs à l’heure',

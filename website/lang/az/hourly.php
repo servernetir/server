@@ -67,6 +67,7 @@ return [
     'valid_hours' => '1 ilə 720 saat arasında müddət daxil edin.',
     'live' => [
         'store_eyebrow' => 'Saatlıq mağaza',
+        'store_updated' => 'Qiymətlər canlı kataloqdan oxunur · yenilənib: :date',
         'store_title' => 'Ölkə və şəhər seçin; saatlıq qiymət buradadır',
         'store_search' => 'Ölkə və ya şəhər axtar...',
         'region_all' => 'Bütün dünya',
@@ -84,7 +85,6 @@ return [
         'm_days' => ':n gün',
         'slip_start' => 'Başlamaq üçün lazım olan balans (:hours saat)',
         'slip_monthly' => 'Bu planın aylıq qiyməti',
-        'ticker' => 'Bu səhifəni açdığınızdan bəri işləsəydi:',
         'cities_n' => ':n şəhər',
         'bar_from' => 'saatlıq',
         'globe_eyebrow' => 'Saatlıq serverlərin canlı xəritəsi',

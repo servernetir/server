@@ -93,6 +93,7 @@ return [
     'valid_hours' => '1 ile 720 saat arasında bir süre girin.',
     'live' => [
         'store_eyebrow' => 'Saatlik mağaza',
+        'store_updated' => 'Fiyatlar canlı katalogdan okunur · güncelleme: :date',
         'store_title' => 'Ülke ve şehir seçin; saatlik fiyat burada',
         'store_search' => 'Ülke veya şehir ara...',
         'region_all' => 'Tüm dünya',
@@ -110,7 +111,6 @@ return [
         'm_days' => ':n gün',
         'slip_start' => 'Başlamak için gereken bakiye (:hours saat)',
         'slip_monthly' => 'Bu planın aylık fiyatı',
-        'ticker' => 'Bu sayfayı açtığınızdan beri çalışıyor olsaydı:',
         'cities_n' => ':n şehir',
         'bar_from' => 'saatlik',
         'globe_eyebrow' => 'Canlı saatlik sunucu haritası',

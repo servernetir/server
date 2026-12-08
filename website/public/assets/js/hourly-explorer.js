@@ -108,9 +108,24 @@
     if (!list.length) return;
     var locale = cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB';
     var whole = new Intl.NumberFormat(locale, {minimumFractionDigits: cfg.minor === 1 ? 0 : 2, maximumFractionDigits: cfg.minor === 1 ? 0 : 2});
-    var fine = new Intl.NumberFormat(locale, {minimumFractionDigits: cfg.minor === 1 ? 1 : 4, maximumFractionDigits: cfg.minor === 1 ? 1 : 4});
     var count = new Intl.NumberFormat(locale);
-    function money(n, f) { return cfg.minor === 1 ? (f || whole).format(n) + ' تومان' : '€' + (f || whole).format(n / cfg.minor); }
+    function money(n) { return cfg.minor === 1 ? whole.format(n) + ' تومان' : '€' + whole.format(n / cfg.minor); }
+    var still = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // عددِ قیمت نرم از مقدارِ قبلی به مقدارِ تازه می‌رسد (۳۵۰ میلی‌ثانیه)
+    function tween(node, to) {
+      var from = Number(node.dataset.hvValue || to);
+      node.dataset.hvValue = String(to);
+      if (still || from === to || !w.requestAnimationFrame) { node.textContent = money(to); return; }
+      var start = null, token = {};
+      node.hvTween = token;
+      w.requestAnimationFrame(function step(now) {
+        if (node.hvTween !== token) return;
+        if (start === null) start = now;
+        var k = Math.min(1, (now - start) / 350), e = 1 - Math.pow(1 - k, 3);
+        node.textContent = money(Math.round(from + (to - from) * e));
+        if (k < 1) w.requestAnimationFrame(step);
+      });
+    }
     function q(sel) { return group.querySelector(sel); }
     function all(sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); }
     function el(tag, value) { var e = d.createElement(tag); if (value !== undefined) e.textContent = value; return e; }
@@ -120,10 +135,16 @@
       var b = el('button'); b.type = 'button'; b.setAttribute(attr, String(index)); b.setAttribute('aria-pressed', String(pressed));
       content.forEach(function (x) { b.append(x); }); return b;
     }
+    var slip = q('[data-hv-slip]'), lastIso = null;
     function render() {
       var c = byIso[state.iso]; if (!c) return;
+      if (slip && lastIso && lastIso !== c.iso && !still) {
+        slip.classList.add('is-swapping');
+        w.setTimeout(function () { slip.classList.remove('is-swapping'); }, 180);
+      }
+      lastIso = c.iso;
       var city = c.cities[state.city], p = plan(); if (!city || !p) return;
-      all('[data-hv-nat]').forEach(function (a) { if (a.dataset.hvNat === c.iso) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      all('[data-hv-nat]').forEach(function (a) { a.setAttribute('aria-pressed', String(a.dataset.hvNat === c.iso)); });
       var flag = q('[data-hv-s-flag]'); if (flag && c.flag) flag.src = c.flag;
       q('[data-hv-s-country]').textContent = c.label;
       q('[data-hv-s-city]').textContent = city.label;
@@ -137,9 +158,9 @@
       }));
       var spec = q('[data-hv-spec]'), n = el('span', p.name), k = el('span', p.disk); n.dir = 'ltr'; k.dir = 'ltr';
       spec.replaceChildren(n, ' · ', k, ' · ' + p.traffic);
-      q('[data-hv-s-price]').textContent = money(p.hourly);
-      all('[data-hv-m]').forEach(function (m) { m.textContent = money(p.hourly * Number(m.dataset.hvM)); });
-      q('[data-hv-s-start]').textContent = money(p.hourly * cfg.minHours);
+      tween(q('[data-hv-s-price]'), p.hourly);
+      all('[data-hv-m]').forEach(function (m) { tween(m, p.hourly * Number(m.dataset.hvM)); });
+      tween(q('[data-hv-s-start]'), p.hourly * cfg.minHours);
       var monthly = q('[data-hv-s-monthly]'); monthly.textContent = p.monthly > 0 ? money(p.monthly) : '—';
       q('[data-hv-buy]').href = p.buy;
       q('[data-hv-buy-monthly]').href = p.buy_monthly;
@@ -153,7 +174,6 @@
         bar.querySelector('[data-hv-bar-price]').textContent = money(p.hourly);
         bar.querySelector('[data-hv-bar-buy]').href = p.buy;
       }
-      tick();
     }
     function select(iso, fromGlobe) {
       if (!byIso[iso]) return;
@@ -169,10 +189,12 @@
       if (iso && iso !== state.iso) { select(iso, true); track('store_globe_country'); }
       else if (iso === state.iso) render();
     }).observe(group, {attributes: true, attributeFilter: ['data-sn-selected']});
-    all('[data-hv-nat]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0) return;
-        e.preventDefault(); select(a.dataset.hvNat, false); track('store_country');
+    all('[data-hv-nat]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        select(b.dataset.hvNat, false); track('store_country');
+        // موبایل: کره و برگه زیرِ لیست‌اند؛ نرم پایین می‌رویم تا چرخش و قیمت دیده شود
+        var globe = q('.hv-store-globe');
+        if (globe && w.matchMedia && w.matchMedia('(max-width: 760px)').matches) globe.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'});
       });
     });
     q('[data-hv-cities]').addEventListener('click', function (e) {
@@ -206,10 +228,6 @@
         filter();
       });
     });
-    // «اگر از وقتِ باز کردنِ صفحه روشن بود»: حسِ پرداختِ ثانیه‌به‌ثانیه، فقط نمایشی
-    var started = Date.now(), tickNode = q('[data-hv-tick]');
-    function tick() { var p = plan(); if (tickNode && p) tickNode.textContent = money(p.hourly * (Date.now() - started) / 3600000, fine); }
-    if (tickNode && !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) w.setInterval(tick, 1000);
     // نوارِ ثابتِ موبایل: پس از رسیدن به فروشگاه، وقتی دکمه‌های برگه دیده نمی‌شوند
     var bar = d.querySelector('[data-hv-bar]'), cta = q('[data-hv-buy]');
     if (bar && cta && 'IntersectionObserver' in w) {

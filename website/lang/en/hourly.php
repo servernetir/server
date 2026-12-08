@@ -93,6 +93,7 @@ return [
     'valid_hours' => 'Enter a duration between 1 and 720 hours.',
     'live' => [
         'store_eyebrow' => 'Hourly store',
+        'store_updated' => 'Prices are read live from the catalogue · updated: :date',
         'store_title' => 'Pick a country and city; the hourly price is right here',
         'store_search' => 'Search country or city...',
         'region_all' => 'Whole world',
@@ -110,7 +111,6 @@ return [
         'm_days' => ':n days',
         'slip_start' => 'Credit needed to start (:hours hours)',
         'slip_monthly' => 'Monthly price of this plan',
-        'ticker' => 'If it had been running since you opened this page:',
         'cities_n' => ':n cities',
         'bar_from' => 'per hour',
         'globe_eyebrow' => 'Live hourly server map',
