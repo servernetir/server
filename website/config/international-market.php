@@ -11,5 +11,10 @@ return [
 
     // Optional separate approval for complete homepages whose service pilots
     // are not yet ready. Never enables any other public or account route.
+    // Full product pages a pilot language renders from the real site once its
+    // homepage is shared and the page dictionaries are complete. The compact
+    // pilot guide for that page is then replaced, never shown beside it.
+    'shared_hourly_locales' => [],
+
     'home_only_locales' => [],
 ];

@@ -12,11 +12,12 @@ final class InternationalMarketController extends Controller
     {
         abort_unless(isset(InternationalMarket::PAGES[$marketPage]), 404);
 
-        $sharedHome = $marketPage === 'home'
-            && InternationalMarket::currentSharedHomeLocale() === $marketLocale;
-        abort_unless($sharedHome || InternationalMarket::isPublished($marketLocale), 404);
+        $sharedPage = InternationalMarket::currentSharedPage();
+        $shared = $sharedPage !== null && $sharedPage === ['locale' => $marketLocale, 'page' => $marketPage];
+        $sharedHome = $shared && $marketPage === 'home';
+        abort_unless($shared || InternationalMarket::isPublished($marketLocale), 404);
 
-        $content = $sharedHome ? [] : InternationalMarket::content($marketLocale);
+        $content = $shared ? [] : InternationalMarket::content($marketLocale);
         $definition = InternationalMarket::PAGES[$marketPage];
         $canonical = InternationalMarket::url($marketLocale, $marketPage);
 
@@ -33,6 +34,11 @@ final class InternationalMarketController extends Controller
 
         if ($sharedHome) {
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && $marketPage === 'hourly') {
+            // The real hourly page, prices in EUR like every non-Persian page.
+            return app(HourlyVpsController::class)->show()->with($market + ['marketFullHome' => true]);
         }
 
         if ($marketPage === 'gpu') {

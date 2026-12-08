@@ -12,8 +12,8 @@
     }
 @endphp
 @if($growthLinks)
-<aside class="growth-guides" aria-label="{{ lc(['fa' => 'راهنما و انتخاب مرتبط', 'en' => 'Related guides and options', 'tr' => 'İlgili rehberler ve seçenekler']) }}">
-  <h2>{{ lc(['fa' => 'برای قدم بعدی', 'en' => 'Your next step', 'tr' => 'Sonraki adımınız']) }}</h2>
+<aside class="growth-guides" aria-label="{{ lc(['fa' => 'راهنما و انتخاب مرتبط', 'en' => 'Related guides and options', 'tr' => 'İlgili rehberler ve seçenekler', 'ru' => 'Связанные руководства и варианты', 'az' => 'Əlaqəli bələdçilər və seçimlər', 'fr' => 'Guides et options associés', 'ar' => 'أدلة وخيارات ذات صلة']) }}">
+  <h2>{{ lc(['fa' => 'برای قدم بعدی', 'en' => 'Your next step', 'tr' => 'Sonraki adımınız', 'ru' => 'Ваш следующий шаг', 'az' => 'Növbəti addımınız', 'fr' => 'Votre prochaine étape', 'ar' => 'خطوتك التالية']) }}</h2>
   <ul>@foreach($growthLinks as $growthLink)<li><a href="{{ $growthLink['href'] }}">{{ $growthLink['title'] }}</a></li>@endforeach</ul>
 </aside>
 <style>
