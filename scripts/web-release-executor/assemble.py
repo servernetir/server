@@ -24,7 +24,7 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
 
 from refund_history_scope import REFUND_HISTORY_RELEASE
 from bundle import validate_refund_history_profile
-from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASE
+from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASES
 from bundle import validate_cloud_store_live_profile
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE
 from bundle import validate_refund_credit_netting_profile
@@ -89,7 +89,7 @@ def assemble(repo, output, enrolled):
         validate_analytics_wallet_profile(enrolled)
     if release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
-    if release == CLOUD_STORE_LIVE_RELEASE:
+    if release in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
     if release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)

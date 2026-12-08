@@ -48,8 +48,8 @@ from parts_product_page_scope import (
     profile_name as parts_page_profile_name,
 )
 from cloud_store_live_scope import (
-    CLOUD_STORE_LIVE_RELEASE, expected_profile as cloud_store_live_profile, expected_rows as cloud_store_live_rows,
-    valid_overlays as valid_cloud_store_live_overlays,
+    CLOUD_STORE_LIVE_RELEASES, profile_for as cloud_store_live_profile, rows_for as cloud_store_live_rows,
+    overlays_ok as valid_cloud_store_live_overlays, profile_name as cloud_store_live_profile_name,
 )
 from refund_history_scope import (
     REFUND_HISTORY_RELEASE, expected_profile as refund_history_profile, expected_rows as refund_history_rows,
@@ -141,7 +141,7 @@ PROFILE_NAMES = {
     GPU_COMPACT_RELEASE: 'dedicated-gpu-compact-ui-profile.json',
     **{release: parts_page_profile_name(release) for release in PARTS_PAGE_RELEASES},
     REFUND_HISTORY_RELEASE: 'refund-delivery-history-20261203-profile.json',
-    CLOUD_STORE_LIVE_RELEASE: 'cloud-store-live-city-20261206-profile.json',
+    **{release: cloud_store_live_profile_name(release) for release in CLOUD_STORE_LIVE_RELEASES},
     REFUND_CREDIT_NETTING_RELEASE: 'refund-delivery-credit-netting-20261203-profile.json',
     CLOUD_QUEUE_RELEASE: 'cloud-queue-regional-isolation-20261202-profile.json',
     JALALI_CONVERTER_RELEASE: 'jalali-converter-quality-profile.json',
@@ -249,7 +249,7 @@ REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
-                                     REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, CLOUD_STORE_LIVE_RELEASE,
+                                     REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES,
                                      JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
@@ -332,7 +332,7 @@ def profile(release=RELEASE):
         validate_parts_page_profile(enrolled)
     elif release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
-    elif release == CLOUD_STORE_LIVE_RELEASE:
+    elif release in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
     elif release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
@@ -519,7 +519,8 @@ def validate_parts_page_profile(enrolled):
 
 
 def validate_cloud_store_live_profile(enrolled):
-    require(isinstance(enrolled, dict) and enrolled == cloud_store_live_profile(),
+    require(isinstance(enrolled, dict) and enrolled.get('release') in CLOUD_STORE_LIVE_RELEASES
+            and enrolled == cloud_store_live_profile(enrolled['release']),
             'unexpected_cloud_store_live_profile')
 
 
@@ -628,9 +629,9 @@ def validate_scope(rows, enrolled):
         validate_refund_history_profile(enrolled)
         require(rows == refund_history_rows(), 'unexpected_refund_history_scope')
         return
-    if release == CLOUD_STORE_LIVE_RELEASE:
+    if release in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
-        require(rows == cloud_store_live_rows(), 'unexpected_cloud_store_live_scope')
+        require(enrolled['release'] == release and rows == cloud_store_live_rows(release), 'unexpected_cloud_store_live_scope')
         return
     if release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
@@ -731,7 +732,7 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_parts_page_profile(enrolled)
     if enrolled['release'] == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
-    if enrolled['release'] == CLOUD_STORE_LIVE_RELEASE:
+    if enrolled['release'] in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
     if enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
@@ -819,8 +820,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == REFUND_HISTORY_RELEASE:
         require(valid_refund_history_overlays(overlays) and overlays_raw == canonical(overlays),
                 'invalid_refund_history_overlays')
-    if enrolled['release'] == CLOUD_STORE_LIVE_RELEASE:
-        require(valid_cloud_store_live_overlays(overlays) and overlays_raw == canonical(overlays),
+    if enrolled['release'] in CLOUD_STORE_LIVE_RELEASES:
+        require(valid_cloud_store_live_overlays(enrolled['release'], overlays) and overlays_raw == canonical(overlays),
                 'invalid_cloud_store_live_overlays')
     if enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         require(valid_refund_credit_netting_overlays(overlays) and overlays_raw == canonical(overlays),

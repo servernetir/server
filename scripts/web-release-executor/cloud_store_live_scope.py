@@ -74,3 +74,65 @@ def valid_overlays(overlays):
                     and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']):
                 return False
     return True
+
+
+# ── Owner-requested follow-ups of the same presentation-only page ────────────
+# Each follow-up is an exact, pinned replace of files an earlier cloud-store
+# live release installed. No overlays. It reuses the same read-only
+# dependencies and rollout contract. A later follow-up changes only this module
+# and adds one profile; the operator hooks route every release here.
+FOLLOWUPS = {}
+
+
+def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins):
+    FOLLOWUPS[release] = {'manifest_commit': manifest_commit, 'source_commit': source_commit,
+                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins)}
+
+
+EMPTY_OVERLAYS_SHA256 = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
+
+_register(
+    'cloud-store-instant-city-20261208',
+    manifest_commit='4383bac5b0f32d706c64c3f93245e961ad316967',
+    source_commit='f438fedcfeb26c8fb6044d11d261295469d06aca',
+    manifest_sha='cc41adfa127069ed0311a4c070a68fc8f1cbb96213d914dc40ca268018fcca54',
+    overlay_sha=EMPTY_OVERLAYS_SHA256,
+    pins=(
+        # Keep step and scroll, optimistic pick, country picks its first city.
+        ('website/public/assets/js/cloud-store-live.js',
+         'public_html/assets/js/cloud-store-live.js', 'replace',
+         'dd8cbde48ed0f689483ff8cca73bc51ea5f46e1c63cc1ceb9210e42dc3c54984',
+         'ec90a89509bbfaef931dbc23cf0c2ba4c3ff4d49299586c7dfcd09cfb1f2665f',
+         'ec90a89509bbfaef931dbc23cf0c2ba4c3ff4d49299586c7dfcd09cfb1f2665f'),
+    ),
+)
+
+CLOUD_STORE_LIVE_RELEASES = (CLOUD_STORE_LIVE_RELEASE, *FOLLOWUPS)
+
+
+def rows_for(release):
+    if release == CLOUD_STORE_LIVE_RELEASE:
+        return expected_rows()
+    return [{'source': p, 'destination': d, 'operation': op, 'before': old, 'after': new}
+            for p, d, op, old, new, _ in FOLLOWUPS[release]['pins']]
+
+
+def profile_for(release):
+    if release == CLOUD_STORE_LIVE_RELEASE:
+        return expected_profile()
+    spec = FOLLOWUPS[release]
+    return {'release': release, 'repository': 'servernetir/server',
+            'manifest_commit': spec['manifest_commit'], 'git_source_commit': spec['source_commit'],
+            'manifest_sha256': spec['manifest_sha256'], 'overlay_sha256': spec['overlay_sha256'],
+            'git_blobs': [{'source': p, 'destination': d, 'sha256': blob}
+                          for p, d, _, _, _, blob in spec['pins']]}
+
+
+def overlays_ok(release, overlays):
+    if release == CLOUD_STORE_LIVE_RELEASE:
+        return valid_overlays(overlays)
+    return overlays == {}
+
+
+def profile_name(release):
+    return release + '-profile.json'
