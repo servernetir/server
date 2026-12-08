@@ -250,6 +250,68 @@ def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha
 
 EMPTY_OVERLAYS_SHA256 = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
 
+_register(
+    'hourly-vps-cards-20261208',
+    manifest_commit='fe2aff790fdc7a4eb407400cb6c3ffa81c182884',
+    source_commit='c15be328d9ab2e3515b19e42f5ff745864434d78',
+    manifest_sha='5b81d7038622b4dea06c934b6cd9992626a1b444af68f744d071565caa0e45f4',
+    overlay_sha=EMPTY_OVERLAYS_SHA256,
+    pins=(
+        # Slider carries its own hour value; compact card header with plan
+        # name and a small compare pill. Page Blade stays the reconciled copy.
+        ('scripts/releases/hourly-vps-cards-20261208/reconciled/vps-hourly.blade.php',
+         'servernet_app/resources/views/pages/vps-hourly.blade.php', 'replace',
+         '2ab6f74dca5698b310ac177334cc29ad0b603a2d5d3927ed10560678029f7ef7',
+         '5b4f85574883ca210cc8bbf105d8eb9338c15f0734b26d51ad870f49bc249ab6',
+         '5b4f85574883ca210cc8bbf105d8eb9338c15f0734b26d51ad870f49bc249ab6'),
+        ('website/lang/ar/hourly.php',
+         'servernet_app/lang/ar/hourly.php', 'replace',
+         'b0313e2841e26e5bdc8620b2bb00158aee7ab2679069aa4a597978e5a15f34a4',
+         '0597ec0798c626bbf985924262bb9a8dbae73c585d4b30c3e4b243e47c058ea5',
+         '0597ec0798c626bbf985924262bb9a8dbae73c585d4b30c3e4b243e47c058ea5'),
+        ('website/lang/az/hourly.php',
+         'servernet_app/lang/az/hourly.php', 'replace',
+         'e502c9032337b7474c87b59ebce82741fe6323cd497a8612143f57bcadb5f9ee',
+         'ce65fede70b819e97788c602d2ab35c28acb04ef09cda8f8fd1dc1da0e68b016',
+         'ce65fede70b819e97788c602d2ab35c28acb04ef09cda8f8fd1dc1da0e68b016'),
+        ('website/lang/en/hourly.php',
+         'servernet_app/lang/en/hourly.php', 'replace',
+         '6f180af1710ad593081e55a1810d66cce0e9731db048e7a11b46327297234b62',
+         'a62e8ce02360803fd3a2329ee074bc87a4c8ee234df2a71a6cf37b9f2c248722',
+         'a62e8ce02360803fd3a2329ee074bc87a4c8ee234df2a71a6cf37b9f2c248722'),
+        ('website/lang/fa/hourly.php',
+         'servernet_app/lang/fa/hourly.php', 'replace',
+         'c42e70e3fcd30627ee84c5f76014097c8cc8354378bb483d1fcfa60cd20528c7',
+         '841d0550fe1932ff00aed17399401b37b37dd2d77b04b32b95aae34af281f883',
+         '841d0550fe1932ff00aed17399401b37b37dd2d77b04b32b95aae34af281f883'),
+        ('website/lang/fr/hourly.php',
+         'servernet_app/lang/fr/hourly.php', 'replace',
+         '7c4f3f7cf070ad699bd33c2bfb26312724ec8730bd72d5263c5d9c95dcd3029f',
+         '4ee15b085680ed47612fb563cad099d57d3597ebecc0d60f5aec56e30c4e2657',
+         '4ee15b085680ed47612fb563cad099d57d3597ebecc0d60f5aec56e30c4e2657'),
+        ('website/lang/ru/hourly.php',
+         'servernet_app/lang/ru/hourly.php', 'replace',
+         '46528e877877a409def73349e0cc8c4385273cd02adf80e2ede4612dabcd3e07',
+         '5e6f257c39343cbe0ed2dd2893071dfb796a672e8eb4e9526519e66652ddf895',
+         '5e6f257c39343cbe0ed2dd2893071dfb796a672e8eb4e9526519e66652ddf895'),
+        ('website/lang/tr/hourly.php',
+         'servernet_app/lang/tr/hourly.php', 'replace',
+         '0292b4db1209cc9aa6a822abe4867e28dd772d160eabdb7ba5abdf58766fbccf',
+         '98b09a5ff522f0dd2ea941895395417773c5dc1ae579f679d8b9a7950d859c7b',
+         '98b09a5ff522f0dd2ea941895395417773c5dc1ae579f679d8b9a7950d859c7b'),
+        ('website/public/assets/js/hourly-explorer.js',
+         'public_html/assets/js/hourly-explorer.js', 'replace',
+         'f0b19737d35e38cc8de729edb9cc3c3a661f145a81cb8b5f5a8ee2760c848b49',
+         'e543aa7e6393029c30978bc85d157be3871e3c6fdbfce0337a25f1fe3df86af7',
+         'e543aa7e6393029c30978bc85d157be3871e3c6fdbfce0337a25f1fe3df86af7'),
+        ('website/resources/views/partials/hourly-calculator.blade.php',
+         'servernet_app/resources/views/partials/hourly-calculator.blade.php', 'replace',
+         '0f70d21706fecf394e99c81b8b752f19e262bdfd1dac9c45f10832d3177c05d5',
+         '835478ab33ded91cd525656698069a5e6e2364449630f00b8fecbe09c0fe26d6',
+         '835478ab33ded91cd525656698069a5e6e2364449630f00b8fecbe09c0fe26d6'),
+    ),
+)
+
 HOURLY_VPS_RELEASES = (HOURLY_VPS_RELEASE, *FOLLOWUPS)
 
 
