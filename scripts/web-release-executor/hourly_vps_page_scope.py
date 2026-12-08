@@ -1,0 +1,281 @@
+"""Fixed 29-file presentation release: the hourly VPS store page (/vps/hourly)."""
+
+HOURLY_VPS_RELEASE = 'hourly-vps-store-20261208'
+HOURLY_VPS_ROLLOUT = 'hourly_vps_store_page_presentation_only/v1'
+MANIFEST_COMMIT = '87e2f76db0b9dbcaf4c5fd2cf1b60e840e2efe02'
+SOURCE_COMMIT = 'f112eb2dead132586107bfd39de68d6c55c4f842'
+MANIFEST_SHA256 = '9fb5797bb1668d6e94a3fc2caf086b634acde1e28b839923cab1b596a4bd31f8'
+OVERLAY_SHA256 = '44164aa015403c07707d674cc3791382d6be98797ddd6c841924fea0c3d1aced'
+
+# Source, destination, operation, live preimage, candidate, Git blob digest.
+# Controller and page Blade come from reconciled copies (live + PR edits);
+# CloudPlan and three ui dictionaries are string overlays on live preimages.
+PINS = (
+    ('website/public/assets/js/hourly-explorer.js',
+     'public_html/assets/js/hourly-explorer.js', 'replace',
+     'c5ca8835fda27f2ad4cc3fb519105d80ed34575befafbc0514e39ce21539ba10',
+     'f0b19737d35e38cc8de729edb9cc3c3a661f145a81cb8b5f5a8ee2760c848b49',
+     'f0b19737d35e38cc8de729edb9cc3c3a661f145a81cb8b5f5a8ee2760c848b49'),
+    ('website/public/assets/js/vps-catalog.js',
+     'public_html/assets/js/vps-catalog.js', 'replace',
+     '58407452ed57080d3f49e5ff6ee3d74d46e08056642e9ce219a94ca1a7e01e06',
+     '6458f70af24aade212b96f393dfd6f3614ec94c6efe1cab99734cf0c6012fb6a',
+     '6458f70af24aade212b96f393dfd6f3614ec94c6efe1cab99734cf0c6012fb6a'),
+    ('website/lang/ar/hourly.php',
+     'servernet_app/lang/ar/hourly.php', 'replace',
+     'f11f3648f20890d1fc6966e4c4bcb1f446592e40300c80aed71c4d7bca06f9f9',
+     'b0313e2841e26e5bdc8620b2bb00158aee7ab2679069aa4a597978e5a15f34a4',
+     'b0313e2841e26e5bdc8620b2bb00158aee7ab2679069aa4a597978e5a15f34a4'),
+    ('website/lang/ar/ui.php',
+     'servernet_app/lang/ar/ui.php', 'replace',
+     'b7cafe9312ffb0679be05ca8635fa4a9640057ad26a6c75afd9a37059fa727e1',
+     '25505cdeb1649e173ca897fd53a77dd2193e504135d67cc5f496fd3868068266',
+     '25505cdeb1649e173ca897fd53a77dd2193e504135d67cc5f496fd3868068266'),
+    ('website/lang/ar/vps-catalog.php',
+     'servernet_app/lang/ar/vps-catalog.php', 'replace',
+     '603b3fe0a19bc6282673c11801b6aaf85ac4082124bbee89fda8f779428ad5f2',
+     'c8795175ee1f53cbb42db5447daca39906ba0cbfc50cf9f7f7a862901cfbbcf5',
+     'c8795175ee1f53cbb42db5447daca39906ba0cbfc50cf9f7f7a862901cfbbcf5'),
+    ('website/lang/az/hourly.php',
+     'servernet_app/lang/az/hourly.php', 'replace',
+     'a5c8b27cc5a86b2430407de60ced6be1532d425757ef35d47455b6a748329d14',
+     'e502c9032337b7474c87b59ebce82741fe6323cd497a8612143f57bcadb5f9ee',
+     'e502c9032337b7474c87b59ebce82741fe6323cd497a8612143f57bcadb5f9ee'),
+    ('website/lang/az/ui.php',
+     'servernet_app/lang/az/ui.php', 'replace',
+     '2cff12c0788f5c77c6c72b535c16ccfe76cc75dba80a0f822164c35c6f781250',
+     '14949e9ca80b2e3853a3f0f00d7ea9bb08ff720a51dafab3f4f0ade26060b0ae',
+     '14949e9ca80b2e3853a3f0f00d7ea9bb08ff720a51dafab3f4f0ade26060b0ae'),
+    ('website/lang/az/vps-catalog.php',
+     'servernet_app/lang/az/vps-catalog.php', 'replace',
+     '53c7e577d90e242b82cf6c9f28abcdc4c4673f1620bf33a539acc3f199f3f027',
+     '54388bb5507107a18ea2d13ab068b2a2ec6f0180bf3b9491f2a49141c9696454',
+     '54388bb5507107a18ea2d13ab068b2a2ec6f0180bf3b9491f2a49141c9696454'),
+    ('website/lang/en/hourly.php',
+     'servernet_app/lang/en/hourly.php', 'replace',
+     '6a1fd780528c00acd67a250e163e47bc6af83ab3331561be977a913eb90ed0be',
+     '6f180af1710ad593081e55a1810d66cce0e9731db048e7a11b46327297234b62',
+     '6f180af1710ad593081e55a1810d66cce0e9731db048e7a11b46327297234b62'),
+    ('website/lang/en/ui.php',
+     'servernet_app/lang/en/ui.php', 'overlay',
+     '089aba8e7aadc92c245f74b6bc418d7d5a5ee3fcaa82fa5c51c11ce9b983e9e4',
+     '4ad9d73fe41f33cc2b59651860b1d972e47e54a8025a55fb9f23edb8a7a9ca1b',
+     'e11b712495066ff933cc587976392ee1b08da9800df55ae047f12c824227cf49'),
+    ('website/lang/en/vps-catalog.php',
+     'servernet_app/lang/en/vps-catalog.php', 'replace',
+     '05b7473882dcfea5a7954626f08cb5fd12a5a56f106c75dbe4a910740ea412d8',
+     '839f7740299ece4a56cbf539325526d2f37ca7c3508e62315ce302563fb91abc',
+     '839f7740299ece4a56cbf539325526d2f37ca7c3508e62315ce302563fb91abc'),
+    ('website/lang/fa/hourly.php',
+     'servernet_app/lang/fa/hourly.php', 'replace',
+     'f877b684ccce3f2e94931c356df4dd911363a9b4a7cd0f400bc97960de9bc563',
+     'c42e70e3fcd30627ee84c5f76014097c8cc8354378bb483d1fcfa60cd20528c7',
+     'c42e70e3fcd30627ee84c5f76014097c8cc8354378bb483d1fcfa60cd20528c7'),
+    ('website/lang/fa/ui.php',
+     'servernet_app/lang/fa/ui.php', 'overlay',
+     'bc62d148e9c584b9b1366c6b0a5e820005f9900ac56fbbcf710be15cb04f601d',
+     'bee944c77fcbb9a69c0271846940e1cc6615bb799503f967e1829c9b1485cbfd',
+     'a41cabd45878b7d9ee7c10514e678352f2d838bb4724a454d112e2ebee68f225'),
+    ('website/lang/fa/vps-catalog.php',
+     'servernet_app/lang/fa/vps-catalog.php', 'replace',
+     'c79b5145e240b45d3d0711ede05f34f5f488369b2ebe6ebe9527b30526e91680',
+     '288389656ddf28e08358ffbca328014d2c59723be34e226b7d416456db2a01d3',
+     '288389656ddf28e08358ffbca328014d2c59723be34e226b7d416456db2a01d3'),
+    ('website/lang/fr/hourly.php',
+     'servernet_app/lang/fr/hourly.php', 'replace',
+     '5507834d14cd2fc8f2a351d7ae4541f0d7bb125d41339f3d72c56ce2dd8f8606',
+     '7c4f3f7cf070ad699bd33c2bfb26312724ec8730bd72d5263c5d9c95dcd3029f',
+     '7c4f3f7cf070ad699bd33c2bfb26312724ec8730bd72d5263c5d9c95dcd3029f'),
+    ('website/lang/fr/ui.php',
+     'servernet_app/lang/fr/ui.php', 'replace',
+     '836815b1f135ed81745a3a084343e3fc1dd740007b08a40ec9b7178d15f13231',
+     '255a53441b280689f559fde80426f795d778e2e850a1346b00010c9f68e94383',
+     '255a53441b280689f559fde80426f795d778e2e850a1346b00010c9f68e94383'),
+    ('website/lang/fr/vps-catalog.php',
+     'servernet_app/lang/fr/vps-catalog.php', 'replace',
+     'fcd0c09349c4825a23a8492e9d6002e68b5e6ad90f24771e3412aa0e7d636493',
+     'c2e9ea19243cc54e245581078cca8a9c5f1f2017ef228d0854115813207bc24e',
+     'c2e9ea19243cc54e245581078cca8a9c5f1f2017ef228d0854115813207bc24e'),
+    ('website/lang/ru/hourly.php',
+     'servernet_app/lang/ru/hourly.php', 'replace',
+     '77761e3cf65a73b9c559c1c98165a26e6959a65e3ed63162cd6971b9331c7616',
+     '46528e877877a409def73349e0cc8c4385273cd02adf80e2ede4612dabcd3e07',
+     '46528e877877a409def73349e0cc8c4385273cd02adf80e2ede4612dabcd3e07'),
+    ('website/lang/ru/ui.php',
+     'servernet_app/lang/ru/ui.php', 'replace',
+     'a1b366f6b989cc3c7ffb355bba17c2c120574a426498da3e9472f7fc5c3ef6a9',
+     '30e62f91191808ef6e1bd4bc46f32c96f6343bc3d6074edb386201c5b0a7d531',
+     '30e62f91191808ef6e1bd4bc46f32c96f6343bc3d6074edb386201c5b0a7d531'),
+    ('website/lang/ru/vps-catalog.php',
+     'servernet_app/lang/ru/vps-catalog.php', 'replace',
+     '62bad83fe9e3fa4ab7bdd5b63f869bae34bdadeebdb3182c21ed21a6e9b37667',
+     '34c81132a39648d26df61da55599349e09ce6a194f73af8a2c635cf786a72a4c',
+     '34c81132a39648d26df61da55599349e09ce6a194f73af8a2c635cf786a72a4c'),
+    ('website/lang/tr/hourly.php',
+     'servernet_app/lang/tr/hourly.php', 'replace',
+     '7ed7fa9c9ed566c042c82808aae8d8c0b004a3d9551b8cb931d732d27c2041c4',
+     '0292b4db1209cc9aa6a822abe4867e28dd772d160eabdb7ba5abdf58766fbccf',
+     '0292b4db1209cc9aa6a822abe4867e28dd772d160eabdb7ba5abdf58766fbccf'),
+    ('website/lang/tr/ui.php',
+     'servernet_app/lang/tr/ui.php', 'overlay',
+     'c79410fb62ee70cbfd2b1c1892f92ad95f19009a305987bd550fd5ec48fedb86',
+     'db2aeaff591b892c9adedae52d039e2c136f19946ed5d0451b93f1507d44d59e',
+     '90f5bdd07eed79c43608a0bb68400c2caf7998fbe9cff85ab1e18b027d436f8a'),
+    ('website/lang/tr/vps-catalog.php',
+     'servernet_app/lang/tr/vps-catalog.php', 'replace',
+     '04f942c7b92ae3ead18ef608c1bf7b25968ad2e4fad4c4ac35b80f4c3e116e53',
+     'c28709c4c85bc093f962f62f591bbff3d8d904081f50b40548c9495e9ea6665f',
+     'c28709c4c85bc093f962f62f591bbff3d8d904081f50b40548c9495e9ea6665f'),
+    ('scripts/releases/hourly-vps-store-20261208/reconciled/HourlyVpsController.php',
+     'servernet_app/app/Http/Controllers/HourlyVpsController.php', 'replace',
+     '136f4caa787df60dc935fd35dd84a52715d481b1543e4dec619c41aed110d1bb',
+     '43f142510e23166539809d14474a735ca6d95753af92b63ea52370aee27953b9',
+     '43f142510e23166539809d14474a735ca6d95753af92b63ea52370aee27953b9'),
+    ('website/app/Models/CloudPlan.php',
+     'servernet_app/app/Models/CloudPlan.php', 'overlay',
+     'ea8c8300a32592bc6b9321cf80587527eab83b6720ab6e86875d86c6aa19b8eb',
+     '707d61bde2f8908cfa4be3cca2e818d6e7b2d705d8030c38c5cff8b1d08debd4',
+     'da1486a5b9f134259d4cd41a9019908b0992478abde447b1a0b8389de636bb6a'),
+    ('website/app/Services/Cloud/PublicVpsCatalog.php',
+     'servernet_app/app/Services/Cloud/PublicVpsCatalog.php', 'replace',
+     '1e14e16cf26c0d0f827ee5923876a4aada85296eb03f0025c526a33cb0b5b27e',
+     'cb798b06ce0f766b4f94ef652cdb9ae6d34dd109a28d1e72e992091254d56bac',
+     'cb798b06ce0f766b4f94ef652cdb9ae6d34dd109a28d1e72e992091254d56bac'),
+    ('website/resources/views/partials/hourly-calculator.blade.php',
+     'servernet_app/resources/views/partials/hourly-calculator.blade.php', 'replace',
+     'deebf83cc895a072084bb2c97a5c3361ac07401e6f85a32b5e550ddfccac59f1',
+     '0f70d21706fecf394e99c81b8b752f19e262bdfd1dac9c45f10832d3177c05d5',
+     '0f70d21706fecf394e99c81b8b752f19e262bdfd1dac9c45f10832d3177c05d5'),
+    ('website/resources/views/partials/vps-plan-table.blade.php',
+     'servernet_app/resources/views/partials/vps-plan-table.blade.php', 'replace',
+     '603a0ec95b998533a86561a82f5be6be4cd5cae53dffde1d1b0aa52350f435fe',
+     'ba4d1193f9be9046258903f9ee571910808370ff88336f5272044c2af926d3a0',
+     'ba4d1193f9be9046258903f9ee571910808370ff88336f5272044c2af926d3a0'),
+    ('scripts/releases/hourly-vps-store-20261208/reconciled/vps-hourly.blade.php',
+     'servernet_app/resources/views/pages/vps-hourly.blade.php', 'replace',
+     '69dbba81d49760203a3454206577e3d60b225c9f5e5f8b1e4c7acba433442dbf',
+     '2ab6f74dca5698b310ac177334cc29ad0b603a2d5d3927ed10560678029f7ef7',
+     '2ab6f74dca5698b310ac177334cc29ad0b603a2d5d3927ed10560678029f7ef7'),
+)
+OVERLAY_COUNTS = {'website/lang/en/ui.php': 2, 'website/lang/fa/ui.php': 11,
+                  'website/lang/tr/ui.php': 2, 'website/app/Models/CloudPlan.php': 3}
+
+# Live files the page relies on but does not change. Prepare and apply refuse drift.
+DEPENDENCIES = (
+    ('servernet_app/resources/views/partials/atlas-home-globe.blade.php',
+     '7a3107667a9f09d591ddd53d870b9f529bf74ab09cbf80f6d4d080b1dd84815c'),
+    ('servernet_app/resources/views/partials/atlas-product-horizon.blade.php',
+     '6cc61fcfebc4d76db325067c453c0a99a9a42afb47927472d38fb8a4fa448e53'),
+    ('servernet_app/resources/views/partials/atlas-product-stage.blade.php',
+     '2df31d82c9cda77cd85f25fec2c86b874f794d09bfdc36624c58a4009f2ca5ed'),
+    ('servernet_app/resources/views/partials/flag.blade.php',
+     '2a996e13271c8568d37dcf6c45676769b7c294a6698f821d19028e8cc4bdd3a6'),
+    ('servernet_app/resources/views/partials/growth-cta.blade.php',
+     '84e79d4ef589f8d784ead90dbcf5d380448ec93b1212b021a992695c49ba2069'),
+    ('servernet_app/resources/views/partials/growth-guides.blade.php',
+     'f413b7c5e21cca53e6bffb3a478d75acb202807dc04ff1814528d63c0eb17d64'),
+    ('servernet_app/resources/views/partials/hourly-comparison.blade.php',
+     '5021cf57468e9672b9447b1aaf252f4dcd792b47ca62090ccd49700e58c486ce'),
+    ('servernet_app/resources/views/partials/hourly-guide.blade.php',
+     '4198da8d12d9b574b8efad88be0a3303da8bc45a2a201ac0695e0403eea25dd3'),
+    ('servernet_app/resources/views/partials/hourly-linux-guide.blade.php',
+     '1c077bb254740672791af33c90148e238a05250a7c3044e60019889140a4ba88'),
+    ('servernet_app/resources/views/partials/product-guides.blade.php',
+     'f457c4d12b27d14f8502969ab9bd148809ebe526d9b1b7b16e87546f96810469'),
+    ('servernet_app/resources/views/partials/seo-hourly-estimate.blade.php',
+     '8d76038ebee0bbb500433dec0190e99334d8a6a922852b8198b826ab46a3e4b5'),
+    ('public_html/assets/css/hourly-explorer.css',
+     'd968a01ea1b40d1236d7df7a2103a4a9b655657ba7ddc9859b2d7f00e90fdea8'),
+    ('public_html/assets/css/vps-catalog.css',
+     '15be3d75ec3453db55b48924ead391a0f5535565b64970a9d03af2d1b748ded2'),
+    ('public_html/assets/js/atlas-home-globe.js',
+     '0b2a31e13f7588ef2eff9eb23f3dfe4949b25d5a45fffcdc28878a3754ce269d'),
+    ('servernet_app/app/Services/Cloud/CloudCountry.php',
+     'fd32afc10e7d5398f8e81ec1ff13a1ed8b1fc5b9cc38a01672bd3438e1823328'),
+    ('servernet_app/app/Models/CloudLocation.php',
+     'f5edbed5c4b1a4729b523e165691b0706d8df6cebc120c8df69ba9fb8aedfef4'),
+    ('servernet_app/app/Services/Customer/IranSalesVisibility.php',
+     'f81980f4b6d91757a07fa6dc17e88ded46720b15e501852b85ad300d9456043a'),
+)
+
+
+def expected_rows():
+    return [{'source': p, 'destination': d, 'operation': op, 'before': old, 'after': new}
+            for p, d, op, old, new, _ in PINS]
+
+
+def expected_profile():
+    return {'release': HOURLY_VPS_RELEASE, 'repository': 'servernetir/server',
+            'manifest_commit': MANIFEST_COMMIT, 'git_source_commit': SOURCE_COMMIT,
+            'manifest_sha256': MANIFEST_SHA256, 'overlay_sha256': OVERLAY_SHA256,
+            'git_blobs': [{'source': p, 'destination': d, 'sha256': blob}
+                          for p, d, _, _, _, blob in PINS]}
+
+
+def valid_overlays(overlays):
+    if not isinstance(overlays, dict) or set(overlays) != set(OVERLAY_COUNTS):
+        return False
+    befores = {p: old for p, _, op, old, _, _ in PINS if op == 'overlay'}
+    afters = {p: new for p, _, op, _, new, _ in PINS if op == 'overlay'}
+    for path, count in OVERLAY_COUNTS.items():
+        entry = overlays[path]
+        if not isinstance(entry, dict) or set(entry) != {'source_sha256', 'proposed_sha256', 'edits'}:
+            return False
+        if entry['source_sha256'] != befores[path] or entry['proposed_sha256'] != afters[path]:
+            return False
+        edits = entry['edits']
+        if not isinstance(edits, list) or len(edits) != count:
+            return False
+        for edit in edits:
+            if not (isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                    and type(edit['count']) is int and edit['count'] == 1
+                    and isinstance(edit['old'], str) and edit['old']
+                    and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']):
+                return False
+    return True
+
+
+# ── Owner-requested follow-ups of the same presentation-only page ────────────
+# Each follow-up is an exact, pinned replace of files an earlier hourly release
+# installed. No overlays. It reuses the same read-only dependencies and rollout
+# contract. A later follow-up changes only this module and adds one profile;
+# the operator hooks route every release here.
+FOLLOWUPS = {}
+
+
+def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins):
+    FOLLOWUPS[release] = {'manifest_commit': manifest_commit, 'source_commit': source_commit,
+                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins)}
+
+
+EMPTY_OVERLAYS_SHA256 = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
+
+HOURLY_VPS_RELEASES = (HOURLY_VPS_RELEASE, *FOLLOWUPS)
+
+
+def rows_for(release):
+    if release == HOURLY_VPS_RELEASE:
+        return expected_rows()
+    return [{'source': p, 'destination': d, 'operation': op, 'before': old, 'after': new}
+            for p, d, op, old, new, _ in FOLLOWUPS[release]['pins']]
+
+
+def profile_for(release):
+    if release == HOURLY_VPS_RELEASE:
+        return expected_profile()
+    spec = FOLLOWUPS[release]
+    return {'release': release, 'repository': 'servernetir/server',
+            'manifest_commit': spec['manifest_commit'], 'git_source_commit': spec['source_commit'],
+            'manifest_sha256': spec['manifest_sha256'], 'overlay_sha256': spec['overlay_sha256'],
+            'git_blobs': [{'source': p, 'destination': d, 'sha256': blob}
+                          for p, d, _, _, _, blob in spec['pins']]}
+
+
+def overlays_ok(release, overlays):
+    if release == HOURLY_VPS_RELEASE:
+        return valid_overlays(overlays)
+    return overlays == {}
+
+
+def profile_name(release):
+    return release + '-profile.json'
