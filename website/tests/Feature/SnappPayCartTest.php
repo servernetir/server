@@ -131,7 +131,7 @@ class SnappPayCartTest extends TestCase
         }
 
         $this->assertSame($items, $cart['totalAmount']);
-        $this->assertSame(1_000_000 * 10, $cart['taxAmount']);
+        $this->assertSame(100_000 * 10, $cart['taxAmount'], '۱۰٪ از ۱٬۰۰۰٬۰۰۰ تومان');
         $this->assertTrue($cart['isTaxIncluded'], 'اسنپ‌پی: همیشه true');
         $this->assertTrue($cart['isShipmentIncluded'], 'حمل‌ونقل نداریم');
         $this->assertSame(0, $cart['shippingAmount']);
