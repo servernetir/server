@@ -48,15 +48,17 @@
             <p class="hv-combo-empty" data-hv-combo-empty hidden>{{ $hvUx['no_match'] }}</p>
           </div>
         </div>
-        <div class="hv-hours-heading"><label for="hourly-hours">{{ $hvUx['duration'] }}</label><div><input id="hourly-hours" type="number" inputmode="numeric" min="1" max="720" step="1" value="24" aria-describedby="hourly-hours-error"> <span>{{ $hvUx['hours'] }}</span></div></div>
-        <input id="hourly-range" type="range" min="1" max="720" step="1" value="24" aria-label="{{ $hvUx['duration'] }}">
-        <p id="hourly-hours-error" class="hv-field-error" role="status" hidden>{{ $hvUx['valid_hours'] }}</p>
+        <div class="hv-hours-heading"><span id="hourly-hours-label">{{ $hvUx['duration'] }}</span></div>
+        <div class="hv-range" data-hv-range style="--hv-p:{{ round((24 - 1) / 719 * 100, 3) }}%;--hv-f:{{ round((24 - 1) / 719, 5) }}">
+          <output class="hv-range-bubble" id="hourly-hours-out" for="hourly-range" aria-hidden="true"><b>{{ $isFa ? fa_num(24) : 24 }}</b> {{ $hvUx['hours'] }}</output>
+          <input id="hourly-range" type="range" min="1" max="720" step="1" value="24" aria-labelledby="hourly-hours-label" aria-valuetext="{{ $isFa ? fa_num(24) : 24 }} {{ $hvUx['hours'] }}">
+        </div>
         <div class="hv-presets" role="group" aria-label="{{ $hvUx['presets'] }}">@foreach([6, 24, 72, 168] as $hours)<button type="button" data-hourly-preset="{{ $hours }}" aria-pressed="{{ $hours === 24 ? 'true' : 'false' }}">{{ $isFa ? fa_num($hours) : $hours }} {{ $hvUx['hours'] }}</button>@endforeach</div>
         <p class="hv-small">{{ $hvUx['sample_note'] }} <a href="{{ $storeUrl }}" rel="nofollow">{{ $hvUx['all_plans'] }}</a></p>
       </div>
       <div class="hv-estimator-result">
         <p class="hv-estimate-label">{{ $hvUx['estimate'] }}</p>
-        <output id="hourly-total" for="hourly-plan hourly-hours hourly-range" aria-live="polite">{{ $hvMoney($hvFirst['hourly'] * 24) }}</output>
+        <output id="hourly-total" for="hourly-plan hourly-range" aria-live="polite">{{ $hvMoney($hvFirst['hourly'] * 24) }}</output>
         <dl class="hv-quote-details"><div><dt>{{ $hvUx['credit'] }}</dt><dd id="hourly-credit">{{ $hvMoney($hvFirst['hourly'] * $minHours) }}</dd></div><div id="hourly-monthly-row"><dt>{{ $hvUx['monthly'] }}</dt><dd id="hourly-monthly">{{ $hvMoney($hvFirst['monthly']) }}</dd></div><div id="hourly-break-row"><dt>{{ $hvUx['break_even'] }}</dt><dd id="hourly-break"></dd></div></dl>
         <p class="hv-small" id="hourly-break-note">{{ $hvUx['break_note'] }}</p>
         <a class="hv-buy" id="hourly-order" href="{{ $hvFirst['url'] }}" rel="nofollow">{{ $hvUx['choose'] }}</a>

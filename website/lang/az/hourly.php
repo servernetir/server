@@ -38,6 +38,7 @@ return [
     'search' => 'Ölkələri axtarın',
     'no_country' => 'Axtarışa uyğun ölkə yoxdur.',
     'compare' => 'Bu planı müqayisə edin',
+    'compare_short' => 'Müqayisə',
     'compare_title' => 'Seçilmiş planları müqayisə edin',
     'compare_note' => 'Üç planadək; resurs xərci kalkulyatorda seçilən müddətə əsaslanır.',
     'compare_limit' => 'Müqayisə üçün ən çox üç plan seçin.',

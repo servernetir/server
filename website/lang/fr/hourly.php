@@ -38,6 +38,7 @@ return [
     'search' => 'Rechercher des pays',
     'no_country' => 'Aucun pays ne correspond à cette recherche.',
     'compare' => 'Comparer cette offre',
+    'compare_short' => 'Comparer',
     'compare_title' => 'Comparer les offres sélectionnées',
     'compare_note' => 'Jusqu’à trois offres ; le coût des ressources suit la durée sélectionnée dans le calculateur.',
     'compare_limit' => 'Sélectionnez au maximum trois offres à comparer.',

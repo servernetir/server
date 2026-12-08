@@ -52,6 +52,7 @@ return [
     'search' => 'Ülke ara',
     'no_country' => 'Aramanıza uygun ülke yok.',
     'compare' => 'Bu planı karşılaştır',
+    'compare_short' => 'Karşılaştır',
     'compare_title' => 'Seçilen planları karşılaştır',
     'compare_note' => 'En fazla üç plan; kaynak maliyetleri hesaplayıcıdaki süreye göre güncellenir.',
     'compare_limit' => 'Karşılaştırmak için en fazla üç plan seçin.',

@@ -273,12 +273,23 @@
       d.querySelectorAll('[data-hourly-preset]').forEach(function (b) { b.setAttribute('aria-pressed',String(Number(b.dataset.hourlyPreset) === state.hours)); });
       renderComparison();
     }
+    var rangeWrap = range && range.closest('[data-hv-range]'), bubble = get('hourly-hours-out');
+    function paintRange() {
+      if (!range || state.hours === null) return;
+      var lo = Number(range.min) || 1, hi = Number(range.max) || 720;
+      var f = (state.hours - lo) / (hi - lo);
+      if (rangeWrap) { rangeWrap.style.setProperty('--hv-p', (f * 100).toFixed(3) + '%'); rangeWrap.style.setProperty('--hv-f', f.toFixed(5)); }
+      var label = formatNumber.format(state.hours) + ' ' + text.hours;
+      if (bubble) { var b = bubble.querySelector('b'); if (b) b.textContent = formatNumber.format(state.hours); }
+      range.setAttribute('aria-valuetext', label);
+    }
     function setHours(value) {
       state.hours = hours(value);
       var invalid = state.hours === null;
-      get('hourly-hours-error').hidden = !invalid;
-      number.setAttribute('aria-invalid', String(invalid));
-      if (!invalid) { number.value = String(state.hours); range.value = String(state.hours); }
+      var error = get('hourly-hours-error');
+      if (error) error.hidden = !invalid;
+      if (number) number.setAttribute('aria-invalid', String(invalid));
+      if (!invalid) { if (number) number.value = String(state.hours); if (range) range.value = String(state.hours); paintRange(); }
       renderQuote();
     }
     function filterPlans() {
@@ -310,10 +321,18 @@
     var combo = selector ? planCombo(d, selector, plans, function (p) { return money(p.hourly) + ' ' + text.per_hour; }) : null;
     if (selector) {
       selector.addEventListener('change',function () {renderQuote();track('plan_select');});
-      number.addEventListener('input',function () {setHours(number.value);});
-      range.addEventListener('input',function () {setHours(range.value);});
-      number.addEventListener('change',function () {if(state.hours!==null)track('duration_change');});
-      range.addEventListener('change',function () {track('duration_change');});
+      if (number) number.addEventListener('input',function () {setHours(number.value);});
+      if (number) number.addEventListener('change',function () {if(state.hours!==null)track('duration_change');});
+      if (range) {
+        range.addEventListener('input',function () {setHours(range.value);});
+        range.addEventListener('change',function () {track('duration_change');});
+        var drag = function (on) { if (rangeWrap) rangeWrap.classList.toggle('is-dragging', on); };
+        range.addEventListener('pointerdown',function () {drag(true);});
+        ['pointerup','pointercancel','blur'].forEach(function (ev) { range.addEventListener(ev,function () {drag(false);}); });
+        w.addEventListener('pointerup',function () {drag(false);});
+        range.addEventListener('keydown',function () {drag(true);});
+        range.addEventListener('keyup',function () {drag(false);});
+      }
       d.querySelectorAll('[data-hourly-preset]').forEach(function (b) { b.addEventListener('click',function () {setHours(b.dataset.hourlyPreset);track('duration_preset');}); });
       d.querySelectorAll('[data-hourly-scenario]').forEach(function (b) { b.addEventListener('click',function () {
         var p = recommend(plans, Number(b.dataset.ram), Number(b.dataset.cpu));
