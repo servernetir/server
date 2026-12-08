@@ -41,6 +41,7 @@ from dedicated_gpu_compact_scope import GPU_COMPACT_RELEASE, expected_rows as gp
 from parts_product_page_scope import PARTS_PAGE_RELEASES, rows_for as parts_page_rows
 from refund_history_scope import REFUND_HISTORY_RELEASE, expected_rows as refund_history_rows
 from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASES, rows_for as cloud_store_live_rows
+from snapppay_certification_scope import SNAPPPAY_RELEASES, rows_for as snapppay_rows
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, expected_rows as refund_credit_netting_rows
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
@@ -243,6 +244,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_refund_history_transaction_scope')
     if release in CLOUD_STORE_LIVE_RELEASES and rows != cloud_store_live_rows(release):
         raise ReleaseError('invalid_cloud_store_live_transaction_scope')
+    if release in SNAPPPAY_RELEASES and rows != snapppay_rows(release):
+        raise ReleaseError('invalid_snapppay_transaction_scope')
     if release == REFUND_CREDIT_NETTING_RELEASE and rows != refund_credit_netting_rows():
         raise ReleaseError('invalid_refund_credit_netting_transaction_scope')
     if release == CLOUD_QUEUE_RELEASE and rows != cloud_queue_rows():

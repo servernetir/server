@@ -40,6 +40,9 @@ from refund_history_scope import REFUND_HISTORY_RELEASE, REFUND_HISTORY_ROLLOUT
 from cloud_store_live_scope import (
     CLOUD_STORE_LIVE_RELEASES, CLOUD_STORE_LIVE_ROLLOUT, DEPENDENCIES as CLOUD_STORE_LIVE_DEPENDENCIES,
 )
+from snapppay_certification_scope import (
+    SNAPPPAY_RELEASES, SNAPPPAY_ROLLOUT, DEPENDENCIES as SNAPPPAY_DEPENDENCIES,
+)
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, REFUND_CREDIT_NETTING_ROLLOUT
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, CLOUD_QUEUE_ROLLOUT
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, JALALI_CONVERTER_ROLLOUT
@@ -83,7 +86,7 @@ GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
-                                       REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES,
+                                       REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES,
                                        JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                        PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES)
 
@@ -167,6 +170,10 @@ def check_gpu_preview_dependencies(home, release):
         for destination, digest in CLOUD_STORE_LIVE_DEPENDENCIES:
             require(sha(read_relative(home, destination)[0]) == digest,
                     'cloud_store_live_dependency_drift:'+destination)
+    elif release in SNAPPPAY_RELEASES:
+        for destination, digest in SNAPPPAY_DEPENDENCIES:
+            require(sha(read_relative(home, destination)[0]) == digest,
+                    'snapppay_dependency_drift:'+destination)
 
 
 def check_shared_home_dependencies(home, release):
@@ -233,6 +240,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = REFUND_HISTORY_ROLLOUT
     elif enrolled['release'] in CLOUD_STORE_LIVE_RELEASES:
         plan['rollout_contract'] = CLOUD_STORE_LIVE_ROLLOUT
+    elif enrolled['release'] in SNAPPPAY_RELEASES:
+        plan['rollout_contract'] = SNAPPPAY_ROLLOUT
     elif enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         plan['rollout_contract'] = REFUND_CREDIT_NETTING_ROLLOUT
     elif enrolled['release'] == CLOUD_QUEUE_RELEASE:
@@ -326,6 +335,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] in CLOUD_STORE_LIVE_RELEASES:
             require(plan.get('rollout_contract') == CLOUD_STORE_LIVE_ROLLOUT, 'invalid_cloud_store_live_rollout')
             window['cloud_store_live_city_presentation_only_requested_by_owner'] = True
+        elif plan['release'] in SNAPPPAY_RELEASES:
+            require(plan.get('rollout_contract') == SNAPPPAY_ROLLOUT, 'invalid_snapppay_rollout')
+            window['snapppay_certification_payload_only_approved_by_owner'] = True
         elif plan['release'] == REFUND_HISTORY_RELEASE:
             require(plan.get('rollout_contract') == REFUND_HISTORY_ROLLOUT, 'invalid_refund_history_rollout')
             window['delivery_history_source_only_no_account_transactions'] = True

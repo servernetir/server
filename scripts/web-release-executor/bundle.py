@@ -51,6 +51,10 @@ from cloud_store_live_scope import (
     CLOUD_STORE_LIVE_RELEASES, profile_for as cloud_store_live_profile, rows_for as cloud_store_live_rows,
     overlays_ok as valid_cloud_store_live_overlays, profile_name as cloud_store_live_profile_name,
 )
+from snapppay_certification_scope import (
+    SNAPPPAY_RELEASES, profile_for as snapppay_profile, rows_for as snapppay_rows,
+    overlays_ok as valid_snapppay_overlays, profile_name as snapppay_profile_name,
+)
 from refund_history_scope import (
     REFUND_HISTORY_RELEASE, expected_profile as refund_history_profile, expected_rows as refund_history_rows,
     valid_overlays as valid_refund_history_overlays,
@@ -142,6 +146,7 @@ PROFILE_NAMES = {
     **{release: parts_page_profile_name(release) for release in PARTS_PAGE_RELEASES},
     REFUND_HISTORY_RELEASE: 'refund-delivery-history-20261203-profile.json',
     **{release: cloud_store_live_profile_name(release) for release in CLOUD_STORE_LIVE_RELEASES},
+    **{release: snapppay_profile_name(release) for release in SNAPPPAY_RELEASES},
     REFUND_CREDIT_NETTING_RELEASE: 'refund-delivery-credit-netting-20261203-profile.json',
     CLOUD_QUEUE_RELEASE: 'cloud-queue-regional-isolation-20261202-profile.json',
     JALALI_CONVERTER_RELEASE: 'jalali-converter-quality-profile.json',
@@ -249,7 +254,7 @@ REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
-                                     REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES,
+                                     REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES,
                                      JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
@@ -334,6 +339,8 @@ def profile(release=RELEASE):
         validate_refund_history_profile(enrolled)
     elif release in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
+    elif release in SNAPPPAY_RELEASES:
+        validate_snapppay_profile(enrolled)
     elif release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
     elif release == CLOUD_QUEUE_RELEASE:
@@ -524,6 +531,12 @@ def validate_cloud_store_live_profile(enrolled):
             'unexpected_cloud_store_live_profile')
 
 
+def validate_snapppay_profile(enrolled):
+    require(isinstance(enrolled, dict) and enrolled.get('release') in SNAPPPAY_RELEASES
+            and enrolled == snapppay_profile(enrolled['release']),
+            'unexpected_snapppay_profile')
+
+
 def validate_refund_history_profile(enrolled):
     require(isinstance(enrolled, dict) and enrolled == refund_history_profile(),
             'unexpected_refund_history_profile')
@@ -633,6 +646,10 @@ def validate_scope(rows, enrolled):
         validate_cloud_store_live_profile(enrolled)
         require(enrolled['release'] == release and rows == cloud_store_live_rows(release), 'unexpected_cloud_store_live_scope')
         return
+    if release in SNAPPPAY_RELEASES:
+        validate_snapppay_profile(enrolled)
+        require(enrolled['release'] == release and rows == snapppay_rows(release), 'unexpected_snapppay_scope')
+        return
     if release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
         require(rows == refund_credit_netting_rows(), 'unexpected_refund_credit_netting_scope')
@@ -734,6 +751,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_refund_history_profile(enrolled)
     if enrolled['release'] in CLOUD_STORE_LIVE_RELEASES:
         validate_cloud_store_live_profile(enrolled)
+    if enrolled['release'] in SNAPPPAY_RELEASES:
+        validate_snapppay_profile(enrolled)
     if enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
     if enrolled['release'] == CLOUD_QUEUE_RELEASE:
@@ -823,6 +842,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] in CLOUD_STORE_LIVE_RELEASES:
         require(valid_cloud_store_live_overlays(enrolled['release'], overlays) and overlays_raw == canonical(overlays),
                 'invalid_cloud_store_live_overlays')
+    if enrolled['release'] in SNAPPPAY_RELEASES:
+        require(valid_snapppay_overlays(enrolled['release'], overlays) and overlays_raw == canonical(overlays),
+                'invalid_snapppay_overlays')
     if enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         require(valid_refund_credit_netting_overlays(overlays) and overlays_raw == canonical(overlays),
                 'invalid_refund_credit_netting_overlays')
