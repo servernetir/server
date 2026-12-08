@@ -80,22 +80,23 @@
     });
   }
 
-  // هدرِ سایت ثابت است (CLAUDE.md §۳): اسکرولِ برنامه‌ای باید از --header-h کم کند.
-  function headerH() {
-    var v = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10);
-    return isNaN(v) ? 112 : v;
-  }
-
-  function inView(el) {
-    var r = el.getBoundingClientRect();
-    return r.top >= headerH() && r.top < window.innerHeight * 0.6;
+  // مرحله‌ای که کاربر الان در آن است. سرور پس از انتخابِ شهر مرحلهٔ «پلن» را باز
+  // می‌کند و اسکریپتِ صفحه تا بالای جادو اسکرول می‌کند؛ در جابه‌جاییِ زنده همین
+  // «ریست» حسِ ریلود می‌داد (گزارشِ کارفرما، ۱۷ آذر). پس مرحلهٔ فعلی حفظ می‌شود.
+  function activeStep() {
+    var f = document.getElementById('cvb-form');
+    var n = f && f.getAttribute('data-active-step');
+    return /^[1-9]$/.test(n || '') ? n : '';
   }
 
   function swap(html, url, push, focusCity) {
+    var keepStep = activeStep();
+    if (keepStep) { html = html.replace(/"openStep":\s*"?\d"?/, '"openStep":' + keepStep); }
     var doc = new DOMParser().parseFromString(html, 'text/html');
     var fresh = doc.getElementById(ROOT_ID);
     var cur = root();
     if (!fresh || !cur) { throw new Error('no root'); }
+    var keepY = window.pageYOffset;
 
     var apply = function () {
       var node = document.importNode(fresh, true);
@@ -121,18 +122,13 @@
       if (push) { history.pushState({ cvbLive: 1 }, '', url); }
       runScripts(node);
 
-      // مرحلهٔ بازِ تازه را در دید نگه دار — بی‌پرشِ اسکرول به بالای صفحه.
-      var open = node.querySelector('.cvb-step:not(.is-shut)');
-      if (open && !inView(open)) {
-        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var y = open.getBoundingClientRect().top + window.pageYOffset - headerH() - 12;
-        window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
-      }
+      // صفحه همان‌جا که بود می‌مانَد: نه پرش، نه بسته‌شدنِ فهرست.
+      var hold = function () { if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); } };
+      hold();
+      requestAnimationFrame(hold);
       if (focusCity) {
-        var on = node.querySelector('.cvb-city[aria-current="true"], .cvb-nat[aria-current="true"]');
-        var h = open && open.querySelector('.cvb-step-h');
-        var target = (open && open.getAttribute('data-step') !== '2' && h) ? h : on;
-        if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+        var on = node.querySelector('.cvb-city[aria-current="true"]');
+        if (on && on.focus) { try { on.focus({ preventScroll: true }); } catch (e) {} }
       }
       document.dispatchEvent(new CustomEvent('cvb:live-swap', { detail: { url: url } }));
     };
@@ -142,16 +138,74 @@
     apply();
   }
 
+  // فقط بخش‌هایی که با شهر عوض می‌شوند (پلن، ایمیج، برگهٔ خلاصه) کم‌رنگ
+  // می‌شوند؛ فهرستِ کشور/شهر و کره هیچ‌وقت.
+  function busy(on) {
+    var r = root();
+    if (!r) { return; }
+    r.querySelectorAll('#cvb-step-3, #cvb-step-4, .cvb-slip').forEach(function (el) {
+      el.style.transition = 'opacity .15s ease';
+      el.style.opacity = on ? '.55' : '';
+    });
+  }
+
+  // انتخاب همان لحظهٔ کلیک دیده می‌شود (خوش‌بینانه)؛ داده‌ها پشتِ صحنه می‌رسند.
+  function markCity(a) {
+    var r = root();
+    if (!r || !a) { return; }
+    r.querySelectorAll('.cvb-city.on, .cvb-city[aria-current]').forEach(function (c) {
+      c.classList.remove('on'); c.removeAttribute('aria-current');
+    });
+    r.querySelectorAll('.cvb-nat.on').forEach(function (n) { n.classList.remove('on'); });
+    a.classList.add('on'); a.setAttribute('aria-current', 'true');
+    var box = a.closest('details');
+    var nat = box && box.querySelector('summary.cvb-nat');
+    if (nat) { nat.classList.add('on'); }
+    if (box && !box.open) { box.open = true; }
+    var label = a.getAttribute('data-label') || '';
+    var v = r.querySelector('#cvb-step-1 .cvb-step-v > span');
+    if (v && label) { v.textContent = label; }
+    var g = document.getElementById('cvx-globe-name');
+    if (g && label) { g.textContent = label; }
+  }
+
+  // همان آدرسی که شنوندهٔ کلیکِ خودِ لینکِ شهر می‌سازد: دوره منتقل می‌شود؛
+  // plan/image/billing_mode فقط برای همان شهرِ فعلی می‌مانند.
+  function cityUrl(a) {
+    var u = new URL(a.href, location.href);
+    var form = document.getElementById('cvb-form');
+    if (!form) { return u; }
+    var pick = function (n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
+    var here = form.querySelector('input[name="location"]');
+    var same = here && a.getAttribute('data-city') === here.value;
+    if (pick('cycle')) { u.searchParams.set('cycle', pick('cycle')); }
+    ['plan', 'image', 'billing_mode'].forEach(function (k) { u.searchParams.delete(k); });
+    if (same) {
+      if (pick('plan')) { u.searchParams.set('plan', pick('plan')); }
+      if (pick('image')) { u.searchParams.set('image', pick('image')); }
+      var hourly = document.getElementById('cvb-hourly');
+      if (hourly && hourly.checked) { u.searchParams.set('billing_mode', 'hourly'); }
+    }
+    return u;
+  }
+
+  // اولین شهرِ قابلِ‌فروشِ یک کشور.
+  function firstCity(summary) {
+    var box = summary && summary.closest('details.cvx-country');
+    return box ? box.querySelector('a.cvb-city[href]:not([aria-disabled="true"]):not(.is-shut)') : null;
+  }
+
   function go(url, push, link) {
     var my = ++seq;
     var r = root();
-    var busyT = setTimeout(function () { if (my === seq && root()) { root().classList.add('is-live-busy'); } }, 120);
-    if (link) { link.classList.add('is-live-pending'); link.setAttribute('aria-busy', 'true'); }
+    var busyT = setTimeout(function () { if (my === seq) { busy(true); } }, 160);
+    if (link) { markCity(link); link.setAttribute('aria-busy', 'true'); }
     if (r) { r.setAttribute('aria-busy', 'true'); }
 
     load(url).then(function (html) {
       if (my !== seq) { return; }
       clearTimeout(busyT);
+      busy(false);
       // پاسخِ مصرف‌شده دوباره استفاده نمی‌شود: ممکن است CSRF/موجودی عوض شده باشد.
       delete cache[url];
       swap(html, url, push, !!link);
@@ -166,38 +220,42 @@
   // فعلی را روی href سوار می‌کند) پیش از این اجرا شده است.
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    var t = e.target && e.target.closest ? e.target : null;
+    var a = t ? t.closest('a[href]') : null;
     var u = eligible(a);
-    if (!u) { return; }
+    if (u) {
+      e.preventDefault();
+      if (u.href === location.href) { return; }
+      go(u.href, true, a);
+      return;
+    }
+    // کلیک روی نامِ کشور: فهرستِ شهرهایش باز می‌شود (رفتارِ خودِ <details>) و
+    // همان لحظه اولین شهرش انتخاب می‌شود؛ کاربر می‌تواند از همان فهرستِ باز
+    // شهرِ دیگری بردارد. بستنِ کشورِ باز چیزی را عوض نمی‌کند.
+    var nat = t ? t.closest('summary.cvb-nat') : null;
+    var box = nat && nat.parentNode;
+    if (!nat || !box || box.open || nat.classList.contains('is-shut') || nat.getAttribute('aria-disabled') === 'true') { return; }
+    var first = firstCity(nat);
+    if (!first || first.classList.contains('on') || box.querySelector('.cvb-city.on')) { return; }
+    var cu = eligible(first) && cityUrl(first);
+    if (!cu || cu.href === location.href) { return; }
+    // بازکردن را خودمان انجام می‌دهیم تا toggleِ پیش‌فرضِ <details> بعد از
+    // markCity آن را دوباره نبندد.
     e.preventDefault();
-    if (u.href === location.href) { return; }
-    go(u.href, true, a);
+    box.open = true;
+    go(cu.href, true, first);
   });
 
   // پیش‌خوانی: قصدِ کلیک (hover، لمس، فوکوس) ⇒ درخواست از همین حالا.
   var warm = function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a && e.target && e.target.closest) {
+      var nat = e.target.closest('summary.cvb-nat');
+      if (nat && !(nat.parentNode && nat.parentNode.open)) { a = firstCity(nat); }
+    }
     var u = eligible(a);
     if (!u || u.href === location.href) { return; }
-    // شنوندهٔ کلیکِ خودِ لینکِ شهر سرِ کلیک دوره را روی href می‌گذارد و
-    // plan/image/billing_mode را فقط برای همان شهرِ فعلی نگه می‌دارد. همان
-    // قاعده این‌جا ساخته می‌شود تا پیش‌خوانی و کلیک یک آدرس باشند.
-    if (a.classList.contains('cvb-city')) {
-      var form = document.getElementById('cvb-form');
-      if (form) {
-        var pick = function (n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
-        var here = form.querySelector('input[name="location"]');
-        var same = here && a.getAttribute('data-city') === here.value;
-        u.searchParams.set('cycle', pick('cycle'));
-        ['plan', 'image', 'billing_mode'].forEach(function (k) { u.searchParams.delete(k); });
-        if (same) {
-          if (pick('plan')) { u.searchParams.set('plan', pick('plan')); }
-          if (pick('image')) { u.searchParams.set('image', pick('image')); }
-          var hourly = document.getElementById('cvb-hourly');
-          if (hourly && hourly.checked) { u.searchParams.set('billing_mode', 'hourly'); }
-        }
-      }
-    }
+    if (a.classList.contains('cvb-city')) { u = cityUrl(a); }
     load(u.href).catch(function () {});
   };
   var hoverT = null;
