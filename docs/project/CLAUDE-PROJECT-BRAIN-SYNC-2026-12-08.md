@@ -43,10 +43,11 @@
 | ۸ دسامبر | تیکت‌های ۴۱۸ و ۴۲۰ | ۴۱۸ منتظر تصمیم قیمت نمایندگی |
 | ۸ دسامبر | همین قاعدهٔ همگام‌سازی | ثبت شد |
 
-## فاصلهٔ تولید و مخزن (کارهای باز)
+## فاصلهٔ تولید و مخزن (به‌روز ۸ دسامبر)
 
-- `LightNodePublicPricing` (خواندن مسیر site-info از JS سایت) و allowlist OAuth/CSP برای Claude در تولید اصلاح شده‌اند ولی در `develop` نیستند؛ انتقال آن‌ها با آزمون یک کار جداست.
-- زمان‌بندی `hetzner:volume-catalog --sync` در تولید هست؛ شاخهٔ مخزن هنوز PR ندارد.
-- پنل exit در مخزن از تولید عقب‌تر است ([`docs/exit-platform.md`](../exit-platform.md)).
+- `LightNodePublicPricing` (خواندن مسیر site-info از JS سایت) و allowlist OAuth/CSP برای Claude: عیناً مطابق diff تولید در [PR 844](https://github.com/servernetir/server/pull/844) به develop منتقل شدند، با آزمون.
+- زمان‌بندی `hetzner:volume-catalog --sync`: [PR 845](https://github.com/servernetir/server/pull/845).
+- پنل exit در مخزن هنوز از تولید عقب‌تر است ([`docs/exit-platform.md`](../exit-platform.md)).
+- رسید Brain: `port-prod-fixes-to-develop`.
 
 تغییر کد یا تولید در این PR نیست؛ فقط مستندات.
