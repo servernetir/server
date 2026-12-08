@@ -18,6 +18,8 @@ on:
       - 'scripts/releases/dedicated-gpu-compact-ui-20261202/**'
       - 'scripts/releases/cloud-queue-regional-isolation-20261202/**'
       - 'scripts/releases/gpu-disclosure-final-source-20261202/**'
+      - 'scripts/releases/parts-product-page-20261206/**'
+      - 'scripts/releases/parts-product-page-stroke-20261206/**'
       - 'scripts/international-market-pilot-20261128/reconciliation-overlays.json'
       - '.github/workflows/owner-web-release-executor.yml'
 

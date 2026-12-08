@@ -403,6 +403,38 @@ class CloudStoreLocationTest extends TestCase
             'نخستین بارگذاری باید روی مرحلهٔ ۱ بایستد، نه روی مرحله‌ای با پاسخِ ساختگی');
     }
 
+    /**
+     * تعویضِ آنیِ کشور/شهر (گزارشِ کارفرما، آذر ۱۴۰۵: «باید بدون ریلود و
+     * هنگی عوض شود»). سرورساز داخلِ یک ریشهٔ `#cvb-live` رندر می‌شود که
+     * `cloud-store-live.js` همان را با HTMLِ تازهٔ سرور جابه‌جا می‌کند؛ لینک‌ها
+     * لینکِ واقعی می‌مانند تا بی‌جاوااسکریپت و روی هر خطا رفتارِ قدیم برگردد.
+     */
+    public function test_the_location_switch_swaps_one_live_root_without_a_reload(): void
+    {
+        $this->sickCatalog();
+        $html = $this->page();
+
+        $this->assertSame(1, substr_count($html, 'id="cvb-live"'));
+        $this->assertStringContainsString('assets/js/cloud-store-live.js', $html);
+
+        // فرم، مرحله‌ها و اسکریپتِ داخلیِ سرورساز همه داخلِ همان ریشه‌اند،
+        // وگرنه پس از جابه‌جایی نیمی از صفحه کهنه می‌مانَد.
+        $root = strpos($html, 'id="cvb-live"');
+        $this->assertNotFalse($root);
+        $this->assertGreaterThan($root, strpos($html, 'id="cvb-form"'));
+        $this->assertGreaterThan($root, strpos($html, 'var D = '));
+
+        // اسکریپتِ تعویض فقط یک بار بار می‌شود (در head)، نه داخلِ ریشه.
+        $this->assertLessThan($root, strpos($html, 'assets/js/cloud-store-live.js'));
+
+        $js = (string) file_get_contents(public_path('assets/js/cloud-store-live.js'));
+        $this->assertStringContainsString("'cvb-live'", $js);
+        $this->assertStringContainsString('history.pushState', $js);
+        $this->assertStringContainsString('popstate', $js);
+        $this->assertStringContainsString('location.assign(url)', $js, 'هر خطا باید به ناوبریِ معمولی برگردد');
+        $this->assertStringNotContainsString('<'.'?', $js);
+    }
+
     /** صفحه هنوز هیچ نامِ زیرساختی بیرون نمی‌دهد — سطحِ تازه هم همین‌طور */
     public function test_the_new_datacenter_level_leaks_no_provider_identity(): void
     {

@@ -1,6 +1,8 @@
 (function () {
   'use strict';
-  var form=document.getElementById('cvb-form');if(!form)return;
+  if(!document.getElementById('cvb-form'))return;
+  // فرم با تعویضِ آنیِ شهر (cloud-store-live.js) عوض می‌شود؛ هر بار تازه خوانده شود.
+  function liveForm(){return document.getElementById('cvb-form');}
   var selector='.cvb-seg,.cvb-img,.cvb-image-card,.cvb-version-option';
   var tip=document.createElement('div');tip.className='cvb-choice-tooltip';tip.id='cvb-choice-tooltip';
   tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
@@ -24,7 +26,7 @@
   function sync(){
     scheduled=false;
     document.querySelectorAll(selector).forEach(function(el){
-      if(!form.contains(el)&&!el.classList.contains('cvb-version-option'))return;
+      var form=liveForm();if((!form||!form.contains(el))&&!el.classList.contains('cvb-version-option'))return;
       var off=disabled(el),reason=note(el);
       if(off&&reason){
         if(el.getAttribute('data-choice-hint')!==reason)el.setAttribute('data-choice-hint',reason);

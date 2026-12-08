@@ -1,0 +1,15 @@
+{
+  "release": "cloud-store-instant-city-20261208",
+  "repository": "servernetir/server",
+  "manifest_commit": "4383bac5b0f32d706c64c3f93245e961ad316967",
+  "git_source_commit": "f438fedcfeb26c8fb6044d11d261295469d06aca",
+  "manifest_sha256": "cc41adfa127069ed0311a4c070a68fc8f1cbb96213d914dc40ca268018fcca54",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/public/assets/js/cloud-store-live.js",
+      "destination": "public_html/assets/js/cloud-store-live.js",
+      "sha256": "ec90a89509bbfaef931dbc23cf0c2ba4c3ff4d49299586c7dfcd09cfb1f2665f"
+    }
+  ]
+}

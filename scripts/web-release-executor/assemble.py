@@ -17,12 +17,15 @@ from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_PATHS, HERE, INTEGRATION_R
                     GPU_FOLLOWUP_RELEASES, validate_gpu_followup_profile,
                     GPU_PREVIEW_FOLLOWUP_RELEASE, validate_gpu_preview_followup_profile,
                     GPU_COMPACT_RELEASE, validate_gpu_compact_profile,
+                    PARTS_PAGE_RELEASES, validate_parts_page_profile,
                     CLOUD_QUEUE_RELEASE, validate_cloud_queue_profile,
                     JALALI_CONVERTER_RELEASE, validate_jalali_converter_profile)
 
 
 from refund_history_scope import REFUND_HISTORY_RELEASE
 from bundle import validate_refund_history_profile
+from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASES
+from bundle import validate_cloud_store_live_profile
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE
 from bundle import validate_refund_credit_netting_profile
 from seo_mail_scope import SEO_MAIL_RELEASE
@@ -86,6 +89,8 @@ def assemble(repo, output, enrolled):
         validate_analytics_wallet_profile(enrolled)
     if release == REFUND_HISTORY_RELEASE:
         validate_refund_history_profile(enrolled)
+    if release in CLOUD_STORE_LIVE_RELEASES:
+        validate_cloud_store_live_profile(enrolled)
     if release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
     if release in SHARED_HOME_RELEASES:
@@ -124,6 +129,8 @@ def assemble(repo, output, enrolled):
         validate_gpu_preview_followup_profile(enrolled)
     elif release == GPU_COMPACT_RELEASE:
         validate_gpu_compact_profile(enrolled)
+    elif release in PARTS_PAGE_RELEASES:
+        validate_parts_page_profile(enrolled)
     elif release == CLOUD_QUEUE_RELEASE:
         validate_cloud_queue_profile(enrolled)
     elif release == JALALI_CONVERTER_RELEASE:
