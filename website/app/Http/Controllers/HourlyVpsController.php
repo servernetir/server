@@ -39,11 +39,32 @@ use Illuminate\View\View;
  */
 class HourlyVpsController extends Controller
 {
-    /** کشورهایی که کارت‌های «نمونه پلن» از آن‌ها پر می‌شود — به ترتیبِ اولویت */
-    private const FEATURED_COUNTRIES = ['IR', 'DE', 'FI', 'NL'];
+    /**
+     * کارتِ «ارزان‌ترین سرور ساعتیِ هر کشور»: از **همهٔ** کشورهای دارای پلنِ ساعتیِ
+     * زنده یک کارت (ایران اول، بعد به ترتیبِ نرخِ ساعتی). پیش‌تر فقط IR/DE/FI/NL
+     * نشان داده می‌شد و کاربر خیال می‌کرد ساعتی فقط در دو کشور هست.
+     */
+    private const FEATURED_PER_COUNTRY = 1;
 
-    /** حداکثر پلن در هر کشورِ نمونه */
-    private const FEATURED_PER_COUNTRY = 3;
+    /**
+     * ماشین‌حساب: از هر کشور تا این تعداد پلنِ ساعتی با منابعِ متفاوت (vCPU/RAM)،
+     * ارزان‌ترین اول — تا کاربر بتواند هر کشوری را با چند اندازه حساب کند.
+     */
+    private const CALCULATOR_PER_COUNTRY = 6;
+
+    /** فروشگاهِ ساعتیِ بالای صفحه: از هر شهر تا این تعداد اندازهٔ متفاوت */
+    private const STORE_PER_CITY = 6;
+
+    /**
+     * منطقهٔ هر کشور برای تب‌های فروشگاهِ ساعتی (همان دسته‌بندیِ فروشگاهِ کنسول).
+     * کشورِ ناشناخته در «سایر» می‌افتد، پس کشورِ تازه بی‌صدا گم نمی‌شود.
+     */
+    private const REGIONS = [
+        'me' => ['IR', 'TR', 'AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'EG', 'IL', 'JO'],
+        'eu' => ['DE', 'FI', 'FR', 'NL', 'GB', 'SE', 'AT', 'RU', 'BG', 'RO', 'GR', 'IT', 'ES', 'PT', 'PL', 'CZ', 'CH', 'IE', 'BE', 'DK', 'NO', 'HU', 'UA'],
+        'asia' => ['SG', 'JP', 'KR', 'HK', 'TW', 'TH', 'VN', 'MY', 'ID', 'PH', 'KH', 'MM', 'NP', 'BD', 'IN', 'PK', 'CN'],
+        'am' => ['US', 'CA', 'MX', 'BR', 'AR', 'CL', 'CO', 'EC', 'PE'],
+    ];
 
     public function show(): View
     {
@@ -54,6 +75,8 @@ class HourlyVpsController extends Controller
         $unavailableCountries = [];
         $countries = [];     // iso => ردیفِ جدولِ نرخ‌ها
         $featured = [];      // کارت‌های نمونه
+        $calcSamples = [];   // پلن‌های ماشین‌حساب (همهٔ کشورها، چند اندازه)
+        $store = [];         // فروشگاهِ ساعتیِ بالای صفحه: کشور ← شهر ← اندازه‌ها
         $fromHourly = null;  // ارزان‌ترین نرخِ ساعتیِ کلِ کاتالوگ (برچسب)
         $fromHourlyRaw = 0;
         $minStart = null;    // کفِ اعتبارِ شروع برای ارزان‌ترین پلن (برچسب)
@@ -121,10 +144,19 @@ class HourlyVpsController extends Controller
                         'hourly_raw' => PHP_INT_MAX,
                         'hourly' => '',
                         'monthly' => '',
+                        'ld_low' => null,
+                        'ld_high' => null,
                     ];
                 }
 
                 $countries[$iso]['plans']++;
+
+                // عددِ خامِ نشانه‌گذاری (ریال برای fa، یورو برای بقیه) برای AggregateOffer
+                $ld = $isFa ? (int) schema_price_irr($hourly) : ($offer->hourlyEurCents() > 0 ? $offer->hourlyEurCents() / 100 : null);
+                if ($ld !== null) {
+                    $countries[$iso]['ld_low'] = $countries[$iso]['ld_low'] === null ? $ld : min($countries[$iso]['ld_low'], $ld);
+                    $countries[$iso]['ld_high'] = $countries[$iso]['ld_high'] === null ? $ld : max($countries[$iso]['ld_high'], $ld);
+                }
 
                 if ($hourly < $countries[$iso]['hourly_raw']) {
                     $countries[$iso]['hourly_raw'] = $hourly;
@@ -155,7 +187,8 @@ class HourlyVpsController extends Controller
                 $iso = strtoupper((string) $loc->country);
                 if (isset($countries[$iso]) || isset($unavailableCountries[$iso])) { continue; }
                 $unavailableCountries[$iso] = ['iso' => $iso, 'label' => $loc->countryLabel(),
-                    'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg()];
+                    'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg(),
+                    'url' => CloudCountry::url($iso, $locations)];
             }
 
             // ایران اول (کاربرِ فارسی بیشتر همین را می‌خواهد)، بعد ارزان‌ترین‌ها
@@ -171,6 +204,8 @@ class HourlyVpsController extends Controller
             });
 
             $featured = $this->featured($offers, $locations, $locale, $hourlyRates);
+            $calcSamples = $this->featured($offers, $locations, $locale, $hourlyRates, self::CALCULATOR_PER_COUNTRY);
+            $store = $this->store($offers, $locations, $locale, $hourlyRates, $countries);
             $monthlyOffers = $allOffers->groupBy('slug')->map(fn ($rows) => $selection->representative($rows));
             $catalogRows = app(\App\Services\Cloud\PublicVpsCatalog::class)->rows(
                 offers: $monthlyOffers, hourlyOffers: $offers->keyBy('slug'), locations: $locations, hourlyRates: $hourlyRates,
@@ -185,6 +220,8 @@ class HourlyVpsController extends Controller
             'countries' => $countries,
             'unavailableCountries' => array_values($unavailableCountries),
             'featured' => $featured,
+            'calcSamples' => $calcSamples,
+            'store' => $store,
             'fromHourly' => $fromHourly,
             'fromHourlyRaw' => $fromHourlyRaw,
             'minStart' => $minStart,
@@ -204,7 +241,7 @@ class HourlyVpsController extends Controller
      * @param  array<int, int>  $hourlyRates Rates computed once from CloudPlan::hourlyIrt().
      * @return array<int, array<string, mixed>>
      */
-    private function featured($offers, $locations, string $locale, array $hourlyRates): array
+    private function featured($offers, $locations, string $locale, array $hourlyRates, int $perCountry = self::FEATURED_PER_COUNTRY): array
     {
         $isFa = $locale === 'fa';
         $byCountry = [];
@@ -219,30 +256,56 @@ class HourlyVpsController extends Controller
             }
 
             $iso = strtoupper((string) $loc->country);
-            $byCountry[$iso][] = [$offer, $loc, $hourly];
-        }
 
-        $out = [];
-
-        foreach (self::FEATURED_COUNTRIES as $iso) {
-            if (empty($byCountry[$iso])) {
+            if ($iso === '' || $iso === 'XX') {
                 continue;
             }
 
-            $rows = $byCountry[$iso];
+            $byCountry[$iso][] = [$offer, $loc, $hourly];
+        }
 
-            // ارزان‌ترین‌ها اول؛ پلنِ ارزان همان چیزی است که خریدارِ ساعتی می‌خواهد
-            usort($rows, function (array $a, array $b) {
-                return (int) $a[0]->price_irt <=> (int) $b[0]->price_irt;
-            });
+        // ارزان‌ترین نرخِ ساعتی اول؛ ایران همیشه کارتِ اول
+        foreach ($byCountry as &$rows) {
+            usort($rows, fn (array $a, array $b) => [$a[2], (int) $a[0]->price_irt] <=> [$b[2], (int) $b[0]->price_irt]);
+        }
+        unset($rows);
 
-            $rows = array_slice($rows, 0, self::FEATURED_PER_COUNTRY);
+        uksort($byCountry, function (string $a, string $b) use ($byCountry) {
+            if ($a === $b) {
+                return 0;
+            }
+            if ($a === 'IR') {
+                return -1;
+            }
+            if ($b === 'IR') {
+                return 1;
+            }
+
+            return $byCountry[$a][0][2] <=> $byCountry[$b][0][2] ?: strcmp($a, $b);
+        });
+
+        $out = [];
+
+        foreach ($byCountry as $rows) {
+            // بیش از یک پلن در هر کشور: فقط اندازه‌های متفاوت (ارزان‌ترینِ هر vCPU/RAM)
+            $seen = [];
+            $rows = array_values(array_filter($rows, function (array $row) use (&$seen) {
+                $size = $row[0]->vcpu.'/'.$row[0]->ram_mb;
+                if (isset($seen[$size])) {
+                    return false;
+                }
+                $seen[$size] = true;
+
+                return true;
+            }));
+            $rows = array_slice($rows, 0, $perCountry);
 
             foreach ($rows as $pair) {
                 /** @var CloudPlan $offer */
                 [$offer, $loc, $hourly] = $pair;
 
                 $out[] = [
+                    'key' => $loc->code.'|'.$offer->slug,
                     'iso' => strtoupper((string) $loc->country),
                     'ram_mb' => (int) $offer->ram_mb,
                     'disk_type' => strtoupper((string) $offer->disk_type),
@@ -257,6 +320,7 @@ class HourlyVpsController extends Controller
                     'ram' => $offer->ramLabel(),
                     'disk' => $offer->diskLabel(),
                     'traffic' => $offer->trafficLabel($locale),
+                    'unmetered' => $offer->hasUnmeteredTraffic(),
                     'cpu_kind' => $offer->cpuKindLabel($locale),
                     'hourly' => $this->hourlyLabel($offer, $locale, $hourly),
                     // عددِ خامِ نشانه‌گذاری: ریال برای fa (IRR = ریال، نه تومان)، یورو
@@ -272,11 +336,93 @@ class HourlyVpsController extends Controller
                         .'?location='.urlencode((string) $loc->code)
                         .'&plan='.urlencode((string) $offer->slug)
                         .'&billing_mode=hourly',
+                    // همان پلن با صورت‌حسابِ ماهانه (الگوی لینکِ جدولِ پلن‌ها)
+                    'monthly_url' => lroute('account.cloud.store')
+                        .'?location='.urlencode((string) $loc->code)
+                        .'&plan='.urlencode((string) $offer->slug)
+                        .'&cycle=monthly',
                 ];
             }
         }
 
         return $out;
+    }
+
+    /**
+     * دادهٔ فروشگاهِ ساعتی: برای هر کشور (به همان ترتیبِ جدولِ نرخ‌ها) شهرها و در
+     * هر شهر تا STORE_PER_CITY اندازهٔ متفاوت، ارزان‌ترین اول. همه‌چیز همین‌جا
+     * ساخته می‌شود تا انتخابِ کشور/شهر/اندازه در صفحه بی‌درنگ و بی‌درخواست باشد.
+     *
+     * @param  array<string, array<string, mixed>>  $countries  ردیف‌های مرتب‌شدهٔ جدولِ کشورها
+     * @return array<int, array<string, mixed>>
+     */
+    private function store($offers, $locations, string $locale, array $hourlyRates, array $countries): array
+    {
+        $isFa = $locale === 'fa';
+        $store = [];
+
+        foreach ($countries as $iso => $country) {
+            $region = 'other';
+            foreach (self::REGIONS as $key => $isos) {
+                if (in_array($iso, $isos, true)) {
+                    $region = $key;
+                    break;
+                }
+            }
+            $store[$iso] = [
+                'iso' => $iso, 'label' => $country['label'], 'flag' => img_url($country['flag_svg'] ?? null), 'flag_svg' => $country['flag_svg'] ?? null,
+                'url' => $country['url'], 'region' => $region, 'from' => $country['hourly'],
+                'plans' => $country['plans'], 'cities' => [],
+            ];
+        }
+
+        $rows = [];
+        foreach ($offers as $offer) {
+            $loc = $locations->get($offer->location_code);
+            $hourly = $hourlyRates[(int) $offer->getKey()] ?? 0;
+            $iso = $loc ? strtoupper((string) $loc->country) : '';
+            if ($loc === null || $hourly <= 0 || ! isset($store[$iso])) {
+                continue;
+            }
+            $rows[$iso][(string) $loc->code][] = [$offer, $loc, $hourly];
+        }
+
+        foreach ($rows as $iso => $cities) {
+            foreach ($cities as $code => $cityRows) {
+                usort($cityRows, fn (array $a, array $b) => [$a[2], (int) $a[0]->price_irt] <=> [$b[2], (int) $b[0]->price_irt]);
+                $seen = [];
+                $plans = [];
+                foreach ($cityRows as [$offer, $loc, $hourly]) {
+                    $size = $offer->vcpu.'/'.$offer->ram_mb;
+                    if (isset($seen[$size]) || count($plans) >= self::STORE_PER_CITY) {
+                        continue;
+                    }
+                    $seen[$size] = true;
+                    $base = lroute('account.cloud.store').'?location='.urlencode($code).'&plan='.urlencode((string) $offer->slug);
+                    $plans[] = [
+                        'name' => (string) $offer->public_name,
+                        'cpu' => (int) $offer->vcpu,
+                        'ram' => $offer->ramLabel(),
+                        'disk' => $offer->diskLabel(),
+                        'traffic' => $offer->trafficLabel($locale),
+                        'hourly' => $isFa ? $hourly : $offer->hourlyEurCents(),
+                        'monthly' => $isFa ? (int) $offer->price_irt : (int) $offer->price_eur_cents,
+                        'buy' => $base.'&billing_mode=hourly',
+                        'buy_monthly' => $base.'&cycle=monthly',
+                    ];
+                }
+                $first = $cityRows[0][1];
+                $store[$iso]['cities'][] = [
+                    'code' => $code,
+                    'label' => $first->cityLabel() !== '' ? $first->cityLabel() : $first->countryLabel(),
+                    'from' => $plans[0]['hourly'] ?? 0,
+                    'plans' => $plans,
+                ];
+            }
+            usort($store[$iso]['cities'], fn (array $a, array $b) => $a['from'] <=> $b['from']);
+        }
+
+        return array_values(array_filter($store, fn (array $c) => $c['cities'] !== []));
     }
 
     /** برچسبِ نرخِ ساعتی در ارزِ زبانِ جاری — همان منطقِ `priceLabel()` ولی برای ساعت */

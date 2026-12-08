@@ -18,6 +18,7 @@
 
 @php
   $hvUx = trans('hourly');
+  $hvLive = $hvUx['live'];
   $hvN = count($countries);
   $hvNLabel = $isFa ? fa_num($hvN) : (string) $hvN;
   $hvHours = $isFa ? fa_num($minHours) : (string) $minHours;
@@ -44,6 +45,17 @@
   ];
 
   $hvFaq = array_merge($hvFaq, $hvUx['faq']);
+
+  // پرسش‌های داده‌محور برای موتورهای پاسخ: «ارزان‌ترین کجاست؟» از همان نرخ‌های
+  // جدول ساخته می‌شود؛ پرسشِ ترافیک فقط وقتی هست که پلنِ حجم‌نامحدود واقعاً هست.
+  $hvCheapest = collect($countries)->sortBy('hourly_raw')->first();
+  if ($hvCheapest && $hvCheapest['hourly'] !== '') {
+      $hvFaq[] = ['q' => $hvLive['cheapest_q'], 'a' => __('hourly.live.cheapest_a', ['country' => $hvCheapest['label'], 'price' => $hvCheapest['hourly']])];
+  }
+  if (collect($vpsRows)->contains(fn ($r) => ! empty($r['unmetered']))) {
+      $hvFaq[] = ['q' => $hvLive['traffic_q'], 'a' => $hvLive['traffic_a']];
+  }
+
 
   $hvSteps = [
       ['t' => __('ui.hv_step1_t'), 'd' => $hvStep1],
@@ -108,6 +120,36 @@
       'provider' => ['@'.'id' => rtrim((string) config('app.url'), '/').'/#organization'],
       'offers' => $hvOffers,
   ];
+
+  // کاتالوگِ کشورها: برای هر کشور یک AggregateOffer (کمترین/بیشترین نرخِ ساعتی و
+  // تعدادِ پلن) با لینکِ صفحهٔ همان کشور — پاسخِ «سرور ساعتی کدام کشورها؟» برای
+  // موتورهای جست‌وجو و مدل‌های زبانی، از همان اعدادِ جدولِ صفحه.
+  $hvCatalog = [];
+  foreach ($countries as $hvC) {
+      if (($hvC['ld_low'] ?? null) === null) {
+          continue;
+      }
+      $hvCatalog[] = [
+          '@type' => 'AggregateOffer',
+          'name' => __('ui.hv_badge').' '.$hvC['label'],
+          'areaServed' => ['@type' => 'Country', 'name' => $hvC['label']],
+          'priceCurrency' => $hvCur,
+          'lowPrice' => $hvC['ld_low'],
+          'highPrice' => $hvC['ld_high'],
+          'offerCount' => (int) $hvC['plans'],
+          'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => $hvC['ld_low'], 'priceCurrency' => $hvCur, 'unitCode' => 'HUR', 'unitText' => $isFa ? 'ساعت' : 'hour'],
+          'url' => $hvC['url'] ?: url()->current(),
+      ];
+  }
+  if ($hvCatalog) {
+      $hvService['areaServed'] = array_map(fn ($c) => $c['areaServed'], $hvCatalog);
+      $hvService['hasOfferCatalog'] = [
+          '@type' => 'OfferCatalog',
+          'name' => __('ui.hv_rates_t'),
+          'numberOfItems' => count($hvCatalog),
+          'itemListElement' => $hvCatalog,
+      ];
+  }
   $hvFaqLd = [];
   foreach ($hvFaq as $hvQ) {
       $hvFaqLd[] = ['@type' => 'Question', 'name' => $hvQ['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $hvQ['a']]];
@@ -144,7 +186,7 @@
       <span>{{ __('ui.hv_badge') }}</span>
     </nav>
 
-    <div class="sn-product-hero sn-product-polish">
+    <div class="hv-hero">
     @include('partials.atlas-product-horizon')
     <div class="hv-head">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.hv_badge') }}</span></span>
@@ -164,19 +206,105 @@
       </div>
 
       <div class="hero-ctas reveal" style="transition-delay:.28s">
-        <a class="btn btn-primary" href="{{ $storeUrl }}" rel="nofollow"><span>{{ __('ui.hv_cta_order') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="{{ $store ? '#store' : $storeUrl }}" @if(! $store) rel="nofollow" @endif><span>{{ __('ui.hv_cta_order') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="#hourly-calculator">{{ $hvUx['jump_calc'] }}</a>
       </div>
     </div>
-    @include('partials.atlas-product-stage', ['atlasStage'=>'vps'])
     </div>
+
+    @if($store)
+    @php
+      $hvSel = $store[0];
+      $hvSelCity = $hvSel['cities'][0];
+      $hvSelPlan = $hvSelCity['plans'][0];
+      $hvMinor = fn ($n) => $isFa ? fa_num(number_format($n)).' تومان' : '€'.number_format($n / 100, 2);
+      $hvRegions = collect($store)->pluck('region')->unique()->values();
+      $hvGlobeNodes = collect($store)->mapWithKeys(fn ($c) => [$c['iso'] => ['label' => $c['label'], 'url' => $c['url'] ?: '#rates']])->all();
+      $hvStoreCfg = ['locale' => app()->getLocale(), 'minor' => $isFa ? 1 : 100, 'minHours' => $minHours, 'countries' => $store,
+          'text' => ['per_hour' => __('ui.hv_per_hour'), 'from' => __('ui.from'), 'hours' => $hvLive['m_hours'], 'days' => $hvLive['m_days'],
+              'country_link' => __('vps-guide.country_link'), 'no_match' => $hvUx['no_country']]];
+    @endphp
+    {{-- ═══ فروشگاهِ ساعتی: لیستِ کشورها (لینکِ واقعی به صفحهٔ هر کشور)، کره و برگهٔ زنده.
+         انتخابِ کشور/شهر/اندازه بی‌درنگ است و صفحه را دوباره بارگذاری نمی‌کند؛ بی‌جاوااسکریپت
+         هم لیست، لینک‌ها و دکمه‌های سفارشِ ارزان‌ترین پلن کار می‌کنند. کلاسِ sn-product-stage
+         همان قابِ صحنهٔ محصول است. ═══ --}}
+    <div class="sn-product-stage hv-store" id="store" data-sn-region-group data-hv-store data-sn-selected="{{ $hvSel['iso'] }}" data-sn-nodes="{{ json_encode($hvGlobeNodes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+      <div class="hv-store-h">
+        <span class="hv-store-eyebrow"><span class="hv-live-dot" aria-hidden="true"></span>{{ $hvLive['store_eyebrow'] }}</span>
+        <h2>{{ $hvLive['store_title'] }}</h2>
+        {{-- تازگیِ قیمت برای کاربر و موتورهای پاسخ: همان لحظهٔ ساختِ صفحه از کاتالوگ --}}
+        <p class="hv-store-upd"><time datetime="{{ now()->toIso8601String() }}">{{ __('hourly.live.store_updated', ['date' => sdate(now(), true)]) }}</time></p>
+      </div>
+      <div class="hv-store-grid">
+        <div class="hv-store-list">
+          <input type="search" autocomplete="off" class="hv-store-search" placeholder="{{ $hvLive['store_search'] }}" aria-label="{{ $hvLive['store_search'] }}" data-hv-store-search data-hourly-enhance hidden>
+          <div class="hv-regions" role="group" aria-label="{{ $hvLive['store_eyebrow'] }}" data-hourly-enhance hidden>
+            <button type="button" data-hv-region="" aria-pressed="true">{{ $hvLive['region_all'] }}</button>
+            @foreach($hvRegions as $hvR)<button type="button" data-hv-region="{{ $hvR }}" aria-pressed="false">{{ $hvLive['region_'.$hvR] }}</button>@endforeach
+          </div>
+          <ul class="hv-nats" data-hv-nats>
+            @foreach($store as $c)
+              <li data-hv-region-of="{{ $c['region'] }}" data-hv-q="{{ $c['label'] }} {{ $c['iso'] }} {{ collect($c['cities'])->pluck('label')->implode(' ') }}">
+                {{-- ردیف دکمه است (انتخابِ بی‌درنگ، چرخشِ کره)؛ لینکِ صفحهٔ کشور جداست تا کلیک هرگز صفحه را عوض نکند --}}
+                <button type="button" class="hv-nat" data-hv-nat="{{ $c['iso'] }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                  @include('partials.flag', ['flagSrc' => $c['flag_svg'], 'flagSize' => 26])
+                  <span class="hv-nat-t"><b>{{ $c['label'] }}</b><small>{{ $c['iso'] }}@if(count($c['cities']) > 1) · {{ __('hourly.live.cities_n', ['n' => $isFa ? fa_num(count($c['cities'])) : count($c['cities'])]) }}@endif</small></span>
+                  <span class="hv-nat-p"><small>{{ __('ui.from') }}</small> <b>{{ $c['from'] }}</b> <small>{{ __('ui.hv_per_hour') }}</small></span>
+                </button>
+                @if($c['url'])<a class="hv-nat-go" href="{{ $c['url'] }}" title="{{ __('vps-guide.country_link', ['country' => $c['label']]) }}"><span class="hv-sr">{{ __('vps-guide.country_link', ['country' => $c['label']]) }}</span><svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>@endif
+              </li>
+            @endforeach
+          </ul>
+          <p class="hv-nats-empty" data-hv-nats-empty hidden>{{ $hvUx['no_country'] }}</p>
+        </div>
+
+        <div class="hv-store-globe">
+          @include('partials.atlas-home-globe', ['atlasRouteCountries' => array_keys($hvGlobeNodes), 'atlasDefault' => $hvSel['iso']])
+          {{-- عنصرهایی که کرهٔ مشترک هنگامِ کلیک روی نقطه پر می‌کند --}}
+          <p class="hv-globe-cap"><strong data-sn-region-label>{{ $hvSel['label'] }}</strong> <span data-sn-region-description>{{ $hvSelCity['label'] }}</span> <a data-sn-region-link href="{{ $hvSel['url'] ?: '#rates' }}" data-hv-link>{{ __('vps-guide.country_link', ['country' => $hvSel['label']]) }}</a></p>
+        </div>
+
+        <aside class="hv-slip" aria-live="polite" data-hv-slip>
+          <header><b>{{ $hvLive['slip_title'] }}</b><span class="hv-slip-live"><span class="hv-live-dot" aria-hidden="true"></span>{{ $hvLive['slip_live'] }}</span></header>
+          <div class="hv-slip-country"><img data-hv-s-flag src="{{ $hvSel['flag'] }}" width="34" height="34" alt="" aria-hidden="true" decoding="async"><div><b data-hv-s-country>{{ $hvSel['label'] }}</b><small data-hv-s-city>{{ $hvSelCity['label'] }}</small></div></div>
+          <div class="hv-slip-row" data-hv-cities-wrap @if(count($hvSel['cities']) < 2) hidden @endif><span>{{ $hvLive['slip_city'] }}</span><div class="hv-chips" data-hv-cities>@foreach($hvSel['cities'] as $i => $city)<button type="button" data-hv-city="{{ $i }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}">{{ $city['label'] }}</button>@endforeach</div></div>
+          <div class="hv-slip-row"><span>{{ $hvLive['slip_size'] }}</span><div class="hv-chips hv-sizes" data-hv-sizes>@foreach($hvSelCity['plans'] as $i => $p)<button type="button" data-hv-size="{{ $i }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"><b dir="ltr">{{ $p['cpu'] }} vCPU · {{ $p['ram'] }}</b><small>{{ $hvMinor($p['hourly']) }}</small></button>@endforeach</div></div>
+          <p class="hv-slip-spec" data-hv-spec><span dir="ltr">{{ $hvSelPlan['name'] }}</span> · <span dir="ltr">{{ $hvSelPlan['disk'] }}</span> · {{ $hvSelPlan['traffic'] }}</p>
+          <div class="hv-slip-price"><b data-hv-s-price>{{ $hvMinor($hvSelPlan['hourly']) }}</b><span>{{ __('ui.hv_per_hour') }}</span></div>
+          <dl class="hv-meter" aria-label="{{ $hvLive['slip_meter'] }}">
+            <dt>{{ $hvLive['slip_meter'] }}</dt>
+            @foreach([24, 168] as $h)<div><span>{{ $h < 168 ? __('hourly.live.m_hours', ['n' => $isFa ? fa_num($h) : $h]) : __('hourly.live.m_days', ['n' => $isFa ? fa_num($h / 24) : $h / 24]) }}</span><b data-hv-m="{{ $h }}">{{ $hvMinor($hvSelPlan['hourly'] * $h) }}</b></div>@endforeach
+          </dl>
+          <ul class="hv-slip-meta">
+            <li><span>{{ __('hourly.live.slip_start', ['hours' => $hvHours]) }}</span><b data-hv-s-start>{{ $hvMinor($hvSelPlan['hourly'] * $minHours) }}</b></li>
+            <li><span>{{ $hvLive['slip_monthly'] }}</span><b data-hv-s-monthly>{{ $hvMinor($hvSelPlan['monthly']) }}</b></li>
+          </ul>
+          <div class="hv-panel-cta">
+            <a class="hv-buy" data-hv-buy href="{{ $hvSelPlan['buy'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>
+            <a class="hv-buy hv-buy-alt" data-hv-buy-monthly href="{{ $hvSelPlan['buy_monthly'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>
+          </div>
+        </aside>
+      </div>
+      <script type="application/json" id="hourly-store-config">{!! json_encode($hvStoreCfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    </div>
+    {{-- نوارِ ثابتِ موبایل: قیمتِ همین ساعت و دکمهٔ سفارش، وقتی برگه از دید خارج شد --}}
+    <div class="hv-bar" data-hv-bar hidden>
+      <img data-hv-bar-flag src="{{ $hvSel['flag'] }}" width="26" height="26" alt="" aria-hidden="true" decoding="async">
+      <div><b data-hv-bar-name>{{ $hvSel['label'] }} · {{ $hvSelCity['label'] }}</b><small><span data-hv-bar-price>{{ $hvMinor($hvSelPlan['hourly']) }}</span> {{ __('ui.hv_per_hour') }}</small></div>
+      <a class="hv-buy" data-hv-bar-buy href="{{ $hvSelPlan['buy'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>
+    </div>
+    @else
+    @include('partials.atlas-product-stage', ['atlasStage'=>'vps'])
+    @endif
   </div>
 </section>
 
 <nav class="hv-jump container" aria-label="{{ $hvUx['jump'] }}">
+  @if($store)<a href="#store">{{ $hvLive['store_eyebrow'] }}</a>@endif
   <a href="#hourly-calculator">{{ $hvUx['jump_calc'] }}</a>
   <a href="#plans">{{ $hvUx['jump_plans'] }}</a>
   <a href="#rates">{{ $hvUx['jump_rates'] }}</a>
+  <a href="#countries">{{ lc(['fa' => 'کشورها', 'en' => 'Countries', 'tr' => 'Ülkeler']) }}</a>
   <a href="#buying-guide">{{ $hvUx['jump_guide'] }}</a>
   <a href="#linux-hourly-guide">{{ lc(['fa' => 'راهنمای لینوکس و SSH', 'en' => 'Linux and SSH guide', 'tr' => 'Linux ve SSH rehberi']) }}</a>
   <a href="#faq">{{ $hvUx['jump_faq'] }}</a>
@@ -220,7 +348,7 @@
       @foreach($featured as $i => $f)
         <article class="hv-card reveal" data-hourly-plan="{{ $i }}" style="transition-delay:{{ ($i % 4) * 50 }}ms">
           <header>
-            <span class="hv-card-loc">@include('partials.flag', ['flagSrc' => $f['flag_svg'], 'flagEmoji' => $f['flag'], 'flagSize' => 16]) {{ $f['city'] }}</span>
+            <span class="hv-card-loc">@include('partials.flag', ['flagSrc' => $f['flag_svg'], 'flagEmoji' => $f['flag'], 'flagSize' => 24]) <span><b>{{ $f['country'] }}</b>@if($f['city'] !== $f['country'])<small>{{ $f['city'] }}</small>@endif</span></span>
             <b>{{ $f['name'] }}</b>
             <small>{{ $f['cpu_kind'] }}</small>
           </header>
@@ -238,7 +366,10 @@
             <li><span>{{ __('ui.hv_card_min') }}</span><b>{{ $f['min_start'] }}</b></li>
           </ul>
           <label class="hv-compare-check" data-hourly-enhance hidden><input type="checkbox" data-hourly-compare="{{ $i }}">{{ $hvUx['compare'] }}</label>
-          <a class="hv-buy" href="{{ $f['buy_url'] }}" rel="nofollow">{{ __('ui.hv_card_buy') }}</a>
+          <div class="hv-card-cta">
+            <a class="hv-buy" href="{{ $f['buy_url'] }}" rel="nofollow">{{ __('ui.hv_card_buy') }}</a>
+            <a class="hv-buy hv-buy-alt" href="{{ $f['monthly_url'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>
+          </div>
         </article>
       @endforeach
     </div>
@@ -301,6 +432,32 @@
     @endif
   </div>
 </section>
+
+{{-- ═══════════ سرور مجازی هر کشور (لینکِ داخلی به صفحهٔ همهٔ کشورها) ═══════════ --}}
+@php
+  $hvDir = collect($countries)->map(fn ($c) => $c + ['hourly_on' => true])
+      ->concat(collect($unavailableCountries ?? [])->map(fn ($c) => $c + ['hourly_on' => false, 'hourly' => '']))
+      ->filter(fn ($c) => ! empty($c['url']))->values();
+@endphp
+@if($hvDir->isNotEmpty())
+<section class="section hv-sec" id="countries">
+  <div class="container">
+    <div class="hv-sec-h">
+      <h2>{{ __('hourly.live.dir_title', ['n' => $isFa ? fa_num($hvDir->count()) : $hvDir->count()]) }}</h2>
+      <p>{{ $hvLive['dir_intro'] }}</p>
+    </div>
+    <ul class="hv-dir">
+      @foreach($hvDir as $c)
+        <li><a href="{{ $c['url'] }}" @class(['hv-dir-off' => ! $c['hourly_on']])>
+          @include('partials.flag', ['flagSrc' => $c['flag_svg'], 'flagEmoji' => $c['flag'], 'flagSize' => 30])
+          <span><b>{{ __('vps-guide.country_link', ['country' => $c['label']]) }}</b>
+          <small>@if($c['hourly_on']){{ __('ui.from') }} {{ $c['hourly'] }} {{ __('ui.hv_per_hour') }}@else{{ $hvLive['dir_monthly_only'] }}@endif</small></span>
+        </a></li>
+      @endforeach
+    </ul>
+  </div>
+</section>
+@endif
 
 @include('partials.hourly-guide')
 @include('partials.hourly-linux-guide')
@@ -482,6 +639,195 @@
 .hv-cross a{ font-size:12.8px; color:var(--muted); border:1px solid var(--line);
   border-radius:30px; padding:7px 15px; transition:.16s }
 .hv-cross a:hover{ border-color:var(--cyan); color:var(--cyan) }
+
+/* ── فروشگاهِ ساعتی (لیستِ کشور، کره، برگهٔ زنده) ── */
+.hv-hero{ position:relative }
+.hv-store.sn-product-stage{ display:block; min-height:0; max-height:none; margin-top:30px; padding:22px; gap:0; overflow:visible; isolation:isolate;
+  border:1px solid var(--line); border-radius:26px; background:radial-gradient(ellipse at 50% 35%,rgba(34,211,238,.09),transparent 60%),var(--surface) }
+.hv-store-h{ display:flex; flex-direction:column; gap:4px; margin-bottom:16px }
+.hv-store-eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--cyan); font-weight:600 }
+.hv-store-h h2{ font-size:clamp(18px,2.2vw,24px); font-weight:700; margin:0 }
+.hv-store-upd{ margin:0; font-size:11.5px; color:var(--dim) }
+.hv-live-dot{ width:8px; height:8px; border-radius:50%; background:#22c55e; animation:hv-pulse 2s infinite; flex:none }
+@keyframes hv-pulse{ 0%{ box-shadow:0 0 0 0 rgba(34,197,94,.55) } 70%{ box-shadow:0 0 0 9px rgba(34,197,94,0) } 100%{ box-shadow:0 0 0 0 rgba(34,197,94,0) } }
+.hv-store-grid{ display:grid; grid-template-columns:minmax(250px,.9fr) minmax(0,1.15fr) minmax(290px,1fr); gap:18px; align-items:start }
+.hv-store-list{ display:flex; flex-direction:column; gap:10px; min-width:0 }
+.hv-store-search{ width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); color:var(--text); padding:8px 14px; font:inherit; font-size:13px }
+.hv-store-search:focus{ outline:none; border-color:var(--cyan) }
+.hv-store-search[hidden],.hv-regions[hidden],.hv-nats-empty[hidden],.hv-slip-row[hidden],.hv-bar[hidden]{ display:none }
+.hv-regions{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none }
+.hv-regions button,.hv-chips button{ flex:none; min-height:34px; padding:5px 12px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-size:12.2px; cursor:pointer; transition:border-color .15s,color .15s,background .15s }
+.hv-regions button[aria-pressed="true"],.hv-chips button[aria-pressed="true"]{ color:var(--text); border-color:var(--cyan); background:rgba(34,211,238,.1) }
+.hv-nats{ list-style:none; margin:0; padding:0 0 0 2px; display:flex; flex-direction:column; gap:6px; max-height:480px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.hv-nats li[hidden]{ display:none }
+.hv-nats li{ position:relative }
+.hv-nat{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; padding-inline-end:44px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02); color:var(--text); font:inherit; text-align:start; cursor:pointer;
+  transition:border-color .25s var(--ease,ease),background .25s var(--ease,ease),transform .25s var(--ease,ease),box-shadow .25s var(--ease,ease) }
+.hv-nat:active{ transform:scale(.985) }
+.hv-nat-go{ position:absolute; inset-inline-end:8px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:var(--dim); transition:color .2s,background .2s }
+.hv-nat-go:hover,.hv-nat-go:focus-visible{ color:var(--cyan); background:rgba(34,211,238,.1) }
+.hv-nat-go .icon{ width:14px; height:14px }
+.hv-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.hv-nat:hover{ border-color:var(--line-2); background:rgba(255,255,255,.04) }
+.hv-nat[aria-pressed="true"]{ border-color:var(--cyan); background:rgba(34,211,238,.08); box-shadow:inset 3px 0 0 var(--cyan) }
+.hv-nat-t{ display:flex; flex-direction:column; min-width:0; line-height:1.45 }
+.hv-nat-t b{ font-size:13.6px }
+.hv-nat-t small{ font-size:11px; color:var(--dim) }
+.hv-nat-p{ margin-inline-start:auto; text-align:end; line-height:1.3; white-space:nowrap }
+.hv-nat-p b{ color:var(--cyan); font-size:13px }
+.hv-nat-p small{ font-size:10.5px; color:var(--dim) }
+.hv-nat-p small:first-child{ display:block }
+.hv-nats-empty{ font-size:12.5px; color:var(--dim) }
+.hv-store-globe{ min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; scroll-margin-top:calc(var(--header-h,80px) + 12px) }
+.hv-store .sn-home-globe{ position:relative; contain:layout style; direction:ltr; width:100%; aspect-ratio:1; cursor:grab; touch-action:pan-y; isolation:isolate }
+.hv-store .sn-home-globe.is-dragging{ cursor:grabbing }
+.hv-store .sn-home-globe.is-marker-hover{ cursor:pointer }
+.hv-store .sn-globe-canvas,.hv-store .sn-globe-fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.hv-store .sn-globe-canvas{ pointer-events:none }
+.hv-store .sn-globe-fallback{ opacity:.8; transition:opacity .3s }
+.hv-store .sn-globe.is-ready .sn-globe-fallback{ opacity:0 }
+.hv-store .sn-home-globe .sn-globe-fallback[hidden]{ display:none }
+.hv-globe-cap{ display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:8px; font-size:12.5px; color:var(--muted); margin:0; text-align:center }
+.hv-globe-cap strong{ color:var(--text); font-size:15px }
+.hv-globe-cap a{ color:var(--cyan) }
+.hv-slip{ display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--line-2); border-radius:20px;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); min-width:0 }
+.hv-slip header{ display:flex; align-items:center; justify-content:space-between; font-size:13px }
+.hv-slip-live{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:#86efac }
+.hv-slip-country{ display:flex; align-items:center; gap:10px }
+.hv-slip-country img{ width:34px; height:34px; border-radius:50%; box-shadow:0 0 0 3px rgba(34,211,238,.18) }
+.hv-slip-country div{ display:flex; flex-direction:column; line-height:1.45 }
+.hv-slip-country b{ font-size:16px }
+.hv-slip-country small{ font-size:12px; color:var(--dim) }
+.hv-slip-row{ display:flex; flex-direction:column; gap:6px }
+.hv-slip-row > span{ font-size:11.5px; color:var(--dim) }
+.hv-chips{ display:flex; flex-wrap:wrap; gap:6px }
+.hv-sizes button{ display:flex; flex-direction:column; align-items:flex-start; border-radius:12px; padding:6px 10px; line-height:1.4 }
+.hv-sizes button b{ font-size:11.8px; font-weight:600 }
+.hv-sizes button small{ font-size:10.8px; color:var(--cyan) }
+.hv-slip-spec{ font-size:11.8px; color:var(--muted); margin:0 }
+.hv-slip-price{ display:flex; align-items:baseline; gap:8px; padding-top:10px; border-top:1px solid var(--line) }
+.hv-slip-price b{ font-size:28px; font-weight:800; color:var(--cyan); letter-spacing:-.5px; transition:opacity .15s }
+.hv-slip-price span{ font-size:12.5px; color:var(--dim) }
+.hv-meter{ display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:0 }
+.hv-meter dt{ grid-column:1/-1; font-size:11.5px; color:var(--dim) }
+.hv-meter div{ border:1px solid var(--line); border-radius:12px; padding:7px 8px; display:flex; flex-direction:column; gap:2px; background:rgba(255,255,255,.02) }
+.hv-meter span{ font-size:11px; color:var(--dim) }
+.hv-meter b{ font-size:12.4px; font-weight:700; white-space:nowrap }
+.hv-slip-meta{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px }
+.hv-slip-meta li{ display:flex; justify-content:space-between; gap:10px; font-size:11.8px; color:var(--dim) }
+.hv-slip-meta b{ color:var(--muted); font-weight:600; white-space:nowrap }
+.hv-panel-cta{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.hv-buy[hidden]{ display:none }
+.hv-bar{ position:fixed; z-index:70; inset-inline:10px; bottom:10px; display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line-2); border-radius:16px;
+  background:rgba(8,12,24,.9); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 12px 40px rgba(0,0,0,.45) }
+.hv-bar img{ width:26px; height:26px; border-radius:50% }
+.hv-bar div{ display:flex; flex-direction:column; min-width:0; line-height:1.35 }
+.hv-bar b{ font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.hv-bar small{ font-size:11.5px; color:var(--cyan) }
+.hv-bar .hv-buy{ margin-inline-start:auto; white-space:nowrap; padding:9px 14px }
+@media(max-width:1100px){
+  .hv-store-grid{ grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .hv-store-globe{ grid-column:1/-1; order:-1 }
+  .hv-store .sn-home-globe{ aspect-ratio:2.1; max-width:620px }
+}
+@media(max-width:760px){
+  .hv-store.sn-product-stage{ padding:14px; border-radius:20px; margin-top:22px }
+  .hv-store-grid{ grid-template-columns:minmax(0,1fr) }
+  .hv-store-globe{ order:0 }
+  .hv-store-list{ order:-1 }
+  .hv-store .sn-home-globe{ aspect-ratio:1.7; max-width:340px }
+  .hv-nats{ max-height:330px }
+  .hv-meter b{ font-size:10.8px }
+  .hv-meter div{ padding:6px }
+}
+@media(min-width:761px){ .hv-bar{ display:none } }
+@media(prefers-reduced-motion:reduce){ .hv-live-dot{ animation:none } }
+
+/* ── کارت‌ها: دو دکمه ── */
+.hv-card-loc > span{ display:flex; flex-direction:column; line-height:1.4 }
+.hv-card-loc b{ font-size:13px; color:var(--text); font-weight:700 }
+.hv-card-loc small{ font-size:11px; color:var(--dim) }
+.hv-card-cta{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.hv-card-cta .hv-buy,.hv-panel-cta .hv-buy{ white-space:nowrap; padding-inline:8px }
+.hv-buy-alt{ background:transparent; color:var(--text); border:1px solid var(--line-2) }
+.hv-buy-alt:hover{ border-color:var(--cyan); color:var(--cyan); box-shadow:none }
+
+/* ── کمبوباکسِ ماشین‌حساب ── */
+.hv-combo{ position:relative; z-index:5 }
+/* لیستِ بازشده نباید با overflow:hiddenِ قابِ ماشین‌حساب بریده شود */
+.hv-explorer .hv-estimator{ overflow:visible }
+.hv-explorer .hv-estimator-result{ border-start-end-radius:24px; border-end-end-radius:24px }
+@media(max-width:760px){ .hv-explorer .hv-estimator-result{ border-start-end-radius:0; border-end-start-radius:24px; border-end-end-radius:24px } }
+.hv-combo-pop input{ width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.04); color:var(--text); padding:8px 14px; font:inherit; font-size:13px;
+  transition:border-color .2s var(--hv-ease),box-shadow .2s var(--hv-ease) }
+.hv-combo-pop input:focus,.hv-combo-pop input:focus-visible{ outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,211,238,.12) }
+.hv-combo.is-enhanced select{ position:absolute; inset:0; opacity:0; pointer-events:none }
+.hv-combo-btn{ display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:8px 14px; border:1px solid var(--line-2); border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015)); color:var(--text); font:inherit; font-size:13.4px; text-align:start; cursor:pointer;
+  transition:border-color .25s var(--hv-ease),box-shadow .25s var(--hv-ease),background .25s var(--hv-ease) }
+.hv-combo-btn:hover{ border-color:rgba(34,211,238,.45) }
+.hv-combo-btn[hidden],.hv-combo-pop[hidden],.hv-combo-empty[hidden],.hv-combo-btn img[hidden]{ display:none }
+.hv-combo-btn:focus-visible,.hv-combo-btn[aria-expanded="true"]{ outline:none; border-color:var(--cyan); box-shadow:0 0 0 4px rgba(34,211,238,.12) }
+.hv-combo-btn img{ width:24px; height:24px; border-radius:50%; flex:none }
+.hv-combo-btn span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.hv-combo-caret{ width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); margin-top:-4px; flex:none; transition:transform .3s var(--hv-ease),margin .3s var(--hv-ease) }
+.hv-combo-btn[aria-expanded="true"] .hv-combo-caret{ transform:rotate(225deg); margin-top:4px }
+.hv-combo-pop{ position:absolute; z-index:30; inset-inline:0; top:calc(100% + 8px); display:flex; flex-direction:column; gap:8px; padding:10px;
+  border:1px solid var(--line-2); border-radius:18px; background:rgba(10,14,28,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.06); transform-origin:top center; animation:hv-pop .28s var(--hv-ease) both }
+@keyframes hv-pop{ from{ opacity:0; transform:translateY(-6px) scale(.98) } to{ opacity:1; transform:none } }
+.hv-combo-pop ul{ list-style:none; margin:0; padding:0; max-height:340px; overflow-y:auto; overscroll-behavior:contain; scroll-behavior:smooth; scrollbar-width:thin }
+.hv-combo-pop li[role="presentation"]{ position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:7px; padding:8px 8px 6px; font-size:11.5px; font-weight:700; color:var(--dim); background:rgba(10,14,28,.97) }
+.hv-combo-pop li[role="presentation"] img{ width:16px; height:16px; border-radius:50% }
+.hv-combo-pop li[role="option"]{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; font-size:12.8px;
+  transition:background .2s var(--hv-ease),transform .2s var(--hv-ease) }
+.hv-combo-pop li[role="option"] span{ flex:1; min-width:0; color:var(--muted); transition:color .2s }
+.hv-combo-pop li[role="option"] b{ color:var(--cyan); font-weight:700; white-space:nowrap }
+.hv-combo-pop li[role="option"].is-active,.hv-combo-pop li[role="option"]:hover{ background:rgba(34,211,238,.09) }
+.hv-combo-pop li[role="option"].is-active span,.hv-combo-pop li[role="option"]:hover span{ color:var(--text) }
+.hv-combo-pop li[role="option"][aria-selected="true"]{ background:rgba(34,211,238,.13); box-shadow:inset 3px 0 0 var(--cyan) }
+.hv-combo-pop li[role="option"][aria-selected="true"] span{ color:var(--text) }
+.hv-combo-pop li[hidden]{ display:none }
+.hv-combo-empty{ font-size:12.5px; color:var(--dim); margin:4px }
+
+/* ── حرکت‌های نرم ── */
+.hv-top,.hv-sec{ --hv-ease:cubic-bezier(.22,.8,.24,1) }
+.hv-bar{ --hv-ease:cubic-bezier(.22,.8,.24,1) }
+.hv-chips button{ animation:hv-in .32s var(--hv-ease) both }
+.hv-chips button:nth-child(2){ animation-delay:.03s } .hv-chips button:nth-child(3){ animation-delay:.06s } .hv-chips button:nth-child(4){ animation-delay:.09s } .hv-chips button:nth-child(5){ animation-delay:.12s } .hv-chips button:nth-child(6){ animation-delay:.15s }
+@keyframes hv-in{ from{ opacity:0; transform:translateY(4px) } to{ opacity:1; transform:none } }
+.hv-slip-country,.hv-slip-spec{ transition:opacity .25s var(--hv-ease) }
+.hv-slip.is-swapping .hv-slip-country,.hv-slip.is-swapping .hv-slip-spec{ opacity:.25 }
+.hv-slip-country img{ transition:transform .4s var(--hv-ease) }
+.hv-slip.is-swapping .hv-slip-country img{ transform:scale(.8) rotate(-12deg) }
+.hv-bar:not([hidden]){ animation:hv-bar-in .35s var(--hv-ease) both }
+@keyframes hv-bar-in{ from{ opacity:0; transform:translateY(16px) } to{ opacity:1; transform:none } }
+.hv-faq{ interpolate-size:allow-keywords }
+.hv-faq details::details-content{ block-size:0; overflow:hidden; transition:block-size .35s var(--hv-ease),content-visibility .35s allow-discrete }
+.hv-faq details[open]::details-content{ block-size:auto }
+.hv-faq details{ transition:border-color .25s var(--hv-ease),background .25s var(--hv-ease) }
+.hv-faq details[open]{ border-color:rgba(34,211,238,.35) }
+.hv-faq summary{ display:flex; align-items:center; justify-content:space-between; gap:12px }
+.hv-faq summary::after{ content:""; width:8px; height:8px; flex:none; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .3s var(--hv-ease) }
+.hv-faq details[open] summary::after{ transform:rotate(225deg) }
+@media(prefers-reduced-motion:reduce){ .hv-chips button,.hv-combo-pop,.hv-bar:not([hidden]){ animation:none } .hv-faq details::details-content{ transition:none } }
+
+/* ── فهرستِ کشورها ── */
+.hv-dir{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px }
+.hv-dir a{ display:flex; align-items:center; gap:11px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface);
+  color:var(--text); text-decoration:none; transition:border-color .18s,transform .18s,background .18s }
+.hv-dir a:hover,.hv-dir a:focus-visible{ border-color:rgba(34,211,238,.45); background:rgba(34,211,238,.06); transform:translateY(-2px) }
+.hv-dir a > span{ display:flex; flex-direction:column; min-width:0 }
+.hv-dir b{ font-size:13.4px; font-weight:700 }
+.hv-dir small{ font-size:11.6px; color:var(--cyan); white-space:nowrap }
+.hv-dir .hv-dir-off small{ color:var(--dim) }
+
+/* ── پرسش‌ها در دو ستون ── */
+.hv-faq{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:none; align-items:start }
+@media(max-width:820px){ .hv-faq{ grid-template-columns:1fr } }
+@media(max-width:540px){ .hv-card-cta{ grid-template-columns:1fr } }
+@media(prefers-reduced-motion:reduce){ .hv-dir a,.hv-card{ transition:none } }
 
 @media(min-width:641px) and (max-width:1000px){
   .hv-rates .hv-link{display:inline-flex;align-items:center;min-height:44px}

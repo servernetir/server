@@ -1241,6 +1241,7 @@ return [
     'hv_pill_nocommit' => 'Aylıq öhdəlik yoxdur',
     'hv_pill_countries' => ':n ölkə',
     'hv_pill_iran' => 'Beynəlxalq məkanlar',
+    'hv_flags_t' => 'Saatlıq VPS məkanları',
     'hv_cta_order' => 'Saatlıq server sifariş edin',
     'hv_cta_rates' => 'Tariflərə baxın',
     'hv_how_t' => 'Saatlıq server necə işləyir?',

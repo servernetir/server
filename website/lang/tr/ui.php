@@ -2972,6 +2972,7 @@ return [
     'hv_pill_nocommit' => 'Aylık taahhüt yok',
     'hv_pill_countries' => ':n ülke',
     'hv_pill_iran' => 'Uluslararası konumlar',
+    'hv_flags_t' => 'Saatlik VPS konumları',
     'hv_cta_order' => 'Saatlik sunucu sipariş et',
     'hv_cta_rates' => 'Ücretleri gör',
 
@@ -2996,8 +2997,8 @@ return [
     'hv_th_link' => 'Ülke sayfası',
     'hv_rates_empty' => 'Ücret listesi güncelleniyor; her paketin anlık ücreti mağazada görünür.',
 
-    'hv_featured_t' => 'Örnek saatlik paketler',
-    'hv_featured_d' => 'Başlamak için birkaç küçük ve popüler paket. Her ülkenin tüm paketleri ülke sayfasında ve mağazada.',
+    'hv_featured_t' => 'Her ülkedeki en uygun saatlik VPS',
+    'hv_featured_d' => 'Saatlik faturalandırma sunan her ülkeden sipariş edilebilir en uygun paket. Tüm paketler için ücret tablosuna veya ülke sayfasına bakın.',
     'hv_card_monthly' => 'Aylık karşılığı',
     'hv_card_min' => 'Temel başlangıç bakiyesi',
     'hv_card_buy' => 'Saatlik sipariş',

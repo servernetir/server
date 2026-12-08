@@ -986,6 +986,7 @@ return [
     'hv_pill_nocommit' => 'دون التزام شهري',
     'hv_pill_countries' => ':n دولة',
     'hv_pill_iran' => 'مواقع دولية',
+    'hv_flags_t' => 'مواقع الخوادم بالساعة',
     'hv_cta_order' => 'طلب خادم بالساعة',
     'hv_cta_rates' => 'عرض الأسعار',
     'hv_how_t' => 'كيف يعمل الخادم بالساعة؟',

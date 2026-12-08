@@ -13,6 +13,8 @@ return [
     'country' => 'کشور',
     'city' => 'شهر',
     'all' => 'همه',
+    'traffic_filter' => 'حجم ترافیک',
+    'unmetered_only' => 'فقط حجم نامحدود',
     'billing' => 'نوع پرداخت',
     'hourly' => 'قابل سفارش ساعتی',
     'monthly_only' => 'فقط ماهانه',

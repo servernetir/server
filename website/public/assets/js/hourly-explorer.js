@@ -21,7 +21,223 @@
   function recommend(plans, ram, cpu) {
     return plans.filter(function (p) { return p.ram >= ram && p.cpu >= cpu && p.hourly > 0; }).sort(function (a, b) { return a.hourly - b.hourly || a.id - b.id; })[0] || null;
   }
+  function search(items, query, text) {
+    var q = normalize(query || '');
+    return items.filter(function (item) { return !q || normalize(text(item)).indexOf(q) !== -1; });
+  }
   function normalize(value) { return String(value).normalize('NFKC').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200d]/g, '').trim().toLowerCase(); }
+  /* Searchable plan picker: the native select stays the value source (forms,
+     no-JS, scenario buttons); this list only presents it with flags and prices. */
+  function planCombo(d, selector, plans, priceOf) {
+    var wrap = selector.closest('[data-hv-combo]');
+    if (!wrap) return null;
+    var button = wrap.querySelector('[data-hv-combo-button]'), pop = wrap.querySelector('[data-hv-combo-pop]');
+    var input = wrap.querySelector('[data-hv-combo-search]'), list = wrap.querySelector('[data-hv-combo-list]'), empty = wrap.querySelector('[data-hv-combo-empty]');
+    var flag = button.querySelector('[data-hv-combo-flag]'), label = button.querySelector('[data-hv-combo-text]');
+    var items = [], heads = {}, active = -1;
+    function make(tag, cls, value) { var e = d.createElement(tag); if (cls) e.className = cls; if (value !== undefined) e.textContent = value; return e; }
+    plans.forEach(function (p, i) {
+      if (!heads[p.country]) {
+        var head = make('li'); head.setAttribute('role', 'presentation');
+        if (p.flag) { var hi = make('img'); hi.src = p.flag; hi.alt = ''; hi.loading = 'lazy'; head.append(hi); }
+        head.append(make('span', '', p.countryLabel || p.country)); list.append(head); heads[p.country] = head;
+      }
+      var li = make('li'); li.id = 'hv-plan-opt-' + p.id; li.setAttribute('role', 'option'); li.dataset.id = String(p.id);
+      li.append(make('span', '', p.city + ' · ' + p.name + ' · ' + p.cpu + ' vCPU / ' + (p.ram / 1024) + ' GB'), make('b', '', priceOf(p)));
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      li.addEventListener('click', function () { choose(p.id); });
+      list.append(li);
+      items.push({plan: p, el: li});
+    });
+    function visible() { return items.filter(function (it) { return !it.el.hidden; }); }
+    function highlight(index) {
+      var shown = visible(); if (!shown.length) return;
+      active = Math.max(0, Math.min(index, shown.length - 1));
+      items.forEach(function (it) { it.el.classList.remove('is-active'); });
+      shown[active].el.classList.add('is-active'); input.setAttribute('aria-activedescendant', shown[active].el.id);
+      if (shown[active].el.scrollIntoView) shown[active].el.scrollIntoView({block: 'nearest'});
+    }
+    function filter() {
+      var match = search(items, input.value, function (it) { return [it.plan.countryLabel, it.plan.country, it.plan.city, it.plan.name, it.plan.cpu + ' vcpu', (it.plan.ram / 1024) + ' gb'].join(' '); });
+      var keep = new Set(match);
+      items.forEach(function (it) { it.el.hidden = !keep.has(it); });
+      Object.keys(heads).forEach(function (iso) { heads[iso].hidden = !match.some(function (it) { return it.plan.country === iso; }); });
+      empty.hidden = match.length > 0; active = -1; if (match.length) highlight(0);
+    }
+    function open() {
+      pop.hidden = false; button.setAttribute('aria-expanded', 'true'); input.value = ''; filter();
+      var current = visible().findIndex(function (it) { return String(it.plan.id) === selector.value; });
+      highlight(current < 0 ? 0 : current); input.focus();
+    }
+    function close(focus) { if (pop.hidden) return; pop.hidden = true; button.setAttribute('aria-expanded', 'false'); if (focus) button.focus(); }
+    function choose(id) {
+      selector.value = String(id); selector.dispatchEvent(new Event('change', {bubbles: true})); sync(); close(true);
+    }
+    function sync() {
+      var p = plans.find(function (x) { return String(x.id) === selector.value; }); if (!p) return;
+      label.textContent = (p.countryLabel || p.country) + ' · ' + p.city + ' · ' + p.name + ' — ' + priceOf(p);
+      if (p.flag) { flag.src = p.flag; flag.hidden = false; } else flag.hidden = true;
+      items.forEach(function (it) { it.el.setAttribute('aria-selected', String(String(it.plan.id) === selector.value)); });
+    }
+    button.addEventListener('click', function () { if (pop.hidden) open(); else close(true); });
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); var shown = visible(); if (shown[active]) choose(shown[active].plan.id); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    });
+    d.addEventListener('pointerdown', function (e) { if (!wrap.contains(e.target)) close(false); });
+    wrap.addEventListener('focusout', function (e) { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close(false); });
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-controls', list.id || (list.id = 'hv-plan-options')); input.setAttribute('aria-autocomplete', 'list');
+    wrap.classList.add('is-enhanced'); selector.tabIndex = -1; selector.setAttribute('aria-hidden', 'true'); button.hidden = false;
+    sync();
+    return {sync: sync};
+  }
+  /* Hourly store: country list (real links to country pages), shared globe and a
+     live slip. All data ships in #hourly-store-config, so every choice renders
+     at once with no request and no reload. Without JS the list links and the
+     slip's order buttons for the cheapest plan still work. */
+  function hourlyStore(d, w, track) {
+    var group = d.querySelector('[data-hv-store]'), node = d.getElementById('hourly-store-config');
+    if (!group || !node) return;
+    var cfg;
+    try { cfg = JSON.parse(node.textContent); } catch (_) { return; }
+    var list = cfg.countries || [], byIso = {}, text = cfg.text || {};
+    list.forEach(function (c) { byIso[c.iso] = c; });
+    if (!list.length) return;
+    var locale = cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB';
+    var whole = new Intl.NumberFormat(locale, {minimumFractionDigits: cfg.minor === 1 ? 0 : 2, maximumFractionDigits: cfg.minor === 1 ? 0 : 2});
+    var count = new Intl.NumberFormat(locale);
+    function money(n) { return cfg.minor === 1 ? whole.format(n) + ' تومان' : '€' + whole.format(n / cfg.minor); }
+    var still = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // عددِ قیمت نرم از مقدارِ قبلی به مقدارِ تازه می‌رسد (۳۵۰ میلی‌ثانیه)
+    function tween(node, to) {
+      var from = Number(node.dataset.hvValue || to);
+      node.dataset.hvValue = String(to);
+      if (still || from === to || !w.requestAnimationFrame) { node.textContent = money(to); return; }
+      var start = null, token = {};
+      node.hvTween = token;
+      w.requestAnimationFrame(function step(now) {
+        if (node.hvTween !== token) return;
+        if (start === null) start = now;
+        var k = Math.min(1, (now - start) / 350), e = 1 - Math.pow(1 - k, 3);
+        node.textContent = money(Math.round(from + (to - from) * e));
+        if (k < 1) w.requestAnimationFrame(step);
+      });
+    }
+    function q(sel) { return group.querySelector(sel); }
+    function all(sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); }
+    function el(tag, value) { var e = d.createElement(tag); if (value !== undefined) e.textContent = value; return e; }
+    var state = {iso: group.dataset.snSelected || list[0].iso, city: 0, size: 0};
+    function plan() { var c = byIso[state.iso]; return c && c.cities[state.city] && c.cities[state.city].plans[state.size]; }
+    function chip(attr, index, pressed, content) {
+      var b = el('button'); b.type = 'button'; b.setAttribute(attr, String(index)); b.setAttribute('aria-pressed', String(pressed));
+      content.forEach(function (x) { b.append(x); }); return b;
+    }
+    var slip = q('[data-hv-slip]'), lastIso = null;
+    function render() {
+      var c = byIso[state.iso]; if (!c) return;
+      if (slip && lastIso && lastIso !== c.iso && !still) {
+        slip.classList.add('is-swapping');
+        w.setTimeout(function () { slip.classList.remove('is-swapping'); }, 180);
+      }
+      lastIso = c.iso;
+      var city = c.cities[state.city], p = plan(); if (!city || !p) return;
+      all('[data-hv-nat]').forEach(function (a) { a.setAttribute('aria-pressed', String(a.dataset.hvNat === c.iso)); });
+      var flag = q('[data-hv-s-flag]'); if (flag && c.flag) flag.src = c.flag;
+      q('[data-hv-s-country]').textContent = c.label;
+      q('[data-hv-s-city]').textContent = city.label;
+      var cities = q('[data-hv-cities]');
+      cities.replaceChildren.apply(cities, c.cities.map(function (x, i) { return chip('data-hv-city', i, i === state.city, [x.label]); }));
+      q('[data-hv-cities-wrap]').hidden = c.cities.length < 2;
+      var sizes = q('[data-hv-sizes]');
+      sizes.replaceChildren.apply(sizes, city.plans.map(function (x, i) {
+        var b = el('b', x.cpu + ' vCPU · ' + x.ram); b.dir = 'ltr';
+        return chip('data-hv-size', i, i === state.size, [b, el('small', money(x.hourly))]);
+      }));
+      var spec = q('[data-hv-spec]'), n = el('span', p.name), k = el('span', p.disk); n.dir = 'ltr'; k.dir = 'ltr';
+      spec.replaceChildren(n, ' · ', k, ' · ' + p.traffic);
+      tween(q('[data-hv-s-price]'), p.hourly);
+      all('[data-hv-m]').forEach(function (m) { tween(m, p.hourly * Number(m.dataset.hvM)); });
+      tween(q('[data-hv-s-start]'), p.hourly * cfg.minHours);
+      var monthly = q('[data-hv-s-monthly]'); monthly.textContent = p.monthly > 0 ? money(p.monthly) : '—';
+      q('[data-hv-buy]').href = p.buy;
+      q('[data-hv-buy-monthly]').href = p.buy_monthly;
+      q('[data-sn-region-label]').textContent = c.label;
+      q('[data-sn-region-description]').textContent = city.label;
+      var link = q('[data-sn-region-link]'); link.href = c.url || '#rates'; link.textContent = String(text.country_link || '').replace(':country', c.label);
+      var bar = d.querySelector('[data-hv-bar]');
+      if (bar) {
+        var bf = bar.querySelector('[data-hv-bar-flag]'); if (bf && c.flag) bf.src = c.flag;
+        bar.querySelector('[data-hv-bar-name]').textContent = c.label + ' · ' + city.label;
+        bar.querySelector('[data-hv-bar-price]').textContent = money(p.hourly);
+        bar.querySelector('[data-hv-bar-buy]').href = p.buy;
+      }
+    }
+    function select(iso, fromGlobe) {
+      if (!byIso[iso]) return;
+      if (iso !== state.iso) { state.iso = iso; state.city = 0; state.size = 0; }
+      if (!fromGlobe) {
+        group.dataset.snSelected = iso;
+        group.dispatchEvent(new CustomEvent('sn-atlas-region', {detail: iso}));
+      }
+      render();
+    }
+    new MutationObserver(function () {
+      var iso = group.dataset.snSelected;
+      if (iso && iso !== state.iso) { select(iso, true); track('store_globe_country'); }
+      else if (iso === state.iso) render();
+    }).observe(group, {attributes: true, attributeFilter: ['data-sn-selected']});
+    all('[data-hv-nat]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        select(b.dataset.hvNat, false); track('store_country');
+        // موبایل: کره و برگه زیرِ لیست‌اند؛ نرم پایین می‌رویم تا چرخش و قیمت دیده شود
+        var globe = q('.hv-store-globe');
+        if (globe && w.matchMedia && w.matchMedia('(max-width: 760px)').matches) globe.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'});
+      });
+    });
+    q('[data-hv-cities]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hv-city]'); if (!b) return;
+      state.city = Number(b.dataset.hvCity); state.size = 0; render(); track('store_city');
+    });
+    q('[data-hv-sizes]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hv-size]'); if (!b) return;
+      state.size = Number(b.dataset.hvSize); render(); track('store_size');
+    });
+    var search = q('[data-hv-store-search]'), region = '';
+    function filter() {
+      var query = normalize(search ? search.value : ''), shown = 0;
+      all('[data-hv-region-of]').forEach(function (li) {
+        li.hidden = !!(region && li.dataset.hvRegionOf !== region) || (query && normalize(li.dataset.hvQ).indexOf(query) === -1);
+        if (!li.hidden) shown++;
+      });
+      var empty = q('[data-hv-nats-empty]'); if (empty) empty.hidden = shown > 0;
+    }
+    if (search) {
+      search.addEventListener('input', filter);
+      search.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var first = all('[data-hv-region-of]').filter(function (li) { return !li.hidden; })[0];
+        if (first) { e.preventDefault(); select(first.querySelector('[data-hv-nat]').dataset.hvNat, false); }
+      });
+    }
+    all('[data-hv-region]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        region = b.dataset.hvRegion; all('[data-hv-region]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        filter();
+      });
+    });
+    // نوارِ ثابتِ موبایل: پس از رسیدن به فروشگاه، وقتی دکمه‌های برگه دیده نمی‌شوند
+    var bar = d.querySelector('[data-hv-bar]'), cta = q('[data-hv-buy]');
+    if (bar && cta && 'IntersectionObserver' in w) {
+      var ctaVisible = true, reached = false;
+      var update = function () { bar.hidden = !(reached && !ctaVisible); };
+      new IntersectionObserver(function (entries) { ctaVisible = entries[0].isIntersecting; update(); }).observe(cta);
+      w.addEventListener('scroll', function () { var r = group.getBoundingClientRect(); reached = r.top < w.innerHeight * .6; update(); }, {passive: true});
+    }
+    render();
+  }
   function init(d, w) {
     if (!d || d.documentElement.dataset.hourlyExplorerReady) return;
     var configNode = d.getElementById('hourly-explorer-config');
@@ -50,6 +266,7 @@
       get('hourly-break-row').hidden = q.breakEven === null;
       get('hourly-break-note').hidden = q.breakEven === null;
       get('hourly-break').textContent = q.breakEven === null ? '—' : formatNumber.format(q.breakEven) + ' ' + text.hours;
+      if (combo) combo.sync();
       var order = get('hourly-order');
       if (state.hours === null) { order.removeAttribute('href'); order.setAttribute('aria-disabled','true'); }
       else { order.href = p.url; order.removeAttribute('aria-disabled'); }
@@ -90,6 +307,7 @@
         var remove = el('button',text.remove);remove.type='button';remove.setAttribute('aria-label',text.remove+' · '+p.name+' · '+p.city);remove.addEventListener('click',function () { state.selected=state.selected.filter(function (x) { return x!==id; }); var box=d.querySelector('[data-hourly-compare="'+id+'"]');if(box)box.checked=false;renderComparison();var next=d.querySelector('[data-hourly-compare="'+id+'"]');if(next&&!next.closest('[hidden]'))next.focus(); });card.append(remove);target.append(card);
       });
     }
+    var combo = selector ? planCombo(d, selector, plans, function (p) { return money(p.hourly) + ' ' + text.per_hour; }) : null;
     if (selector) {
       selector.addEventListener('change',function () {renderQuote();track('plan_select');});
       number.addEventListener('input',function () {setHours(number.value);});
@@ -124,9 +342,10 @@
       if (box.checked) state.selected.push(id);
       renderComparison();track('plan_compare');
     }); });
+    hourlyStore(d, w, track);
     d.querySelectorAll('[data-hourly-enhance]').forEach(function (e) {e.hidden=false;});
     d.documentElement.dataset.hourlyExplorerReady='true';
     renderQuote();filterPlans();
   }
-  return {hours:hours,quote:quote,matches:matches,recommend:recommend,normalize:normalize,init:init};
+  return {hours:hours,quote:quote,matches:matches,recommend:recommend,normalize:normalize,search:search,init:init};
 });

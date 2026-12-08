@@ -13,6 +13,8 @@ return [
     'country' => 'Pays',
     'city' => 'Ville',
     'all' => 'Tous',
+    'traffic_filter' => 'Volume de données',
+    'unmetered_only' => 'Illimité uniquement',
     'billing' => 'Options de facturation',
     'hourly' => 'Facturation horaire disponible',
     'monthly_only' => 'Mensuel uniquement',
