@@ -1,0 +1,60 @@
+{
+  "release": "hourly-vps-cards-20261208",
+  "repository": "servernetir/server",
+  "manifest_commit": "fe2aff790fdc7a4eb407400cb6c3ffa81c182884",
+  "git_source_commit": "c15be328d9ab2e3515b19e42f5ff745864434d78",
+  "manifest_sha256": "5b81d7038622b4dea06c934b6cd9992626a1b444af68f744d071565caa0e45f4",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "scripts/releases/hourly-vps-cards-20261208/reconciled/vps-hourly.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-hourly.blade.php",
+      "sha256": "5b4f85574883ca210cc8bbf105d8eb9338c15f0734b26d51ad870f49bc249ab6"
+    },
+    {
+      "source": "website/lang/ar/hourly.php",
+      "destination": "servernet_app/lang/ar/hourly.php",
+      "sha256": "0597ec0798c626bbf985924262bb9a8dbae73c585d4b30c3e4b243e47c058ea5"
+    },
+    {
+      "source": "website/lang/az/hourly.php",
+      "destination": "servernet_app/lang/az/hourly.php",
+      "sha256": "ce65fede70b819e97788c602d2ab35c28acb04ef09cda8f8fd1dc1da0e68b016"
+    },
+    {
+      "source": "website/lang/en/hourly.php",
+      "destination": "servernet_app/lang/en/hourly.php",
+      "sha256": "a62e8ce02360803fd3a2329ee074bc87a4c8ee234df2a71a6cf37b9f2c248722"
+    },
+    {
+      "source": "website/lang/fa/hourly.php",
+      "destination": "servernet_app/lang/fa/hourly.php",
+      "sha256": "841d0550fe1932ff00aed17399401b37b37dd2d77b04b32b95aae34af281f883"
+    },
+    {
+      "source": "website/lang/fr/hourly.php",
+      "destination": "servernet_app/lang/fr/hourly.php",
+      "sha256": "4ee15b085680ed47612fb563cad099d57d3597ebecc0d60f5aec56e30c4e2657"
+    },
+    {
+      "source": "website/lang/ru/hourly.php",
+      "destination": "servernet_app/lang/ru/hourly.php",
+      "sha256": "5e6f257c39343cbe0ed2dd2893071dfb796a672e8eb4e9526519e66652ddf895"
+    },
+    {
+      "source": "website/lang/tr/hourly.php",
+      "destination": "servernet_app/lang/tr/hourly.php",
+      "sha256": "98b09a5ff522f0dd2ea941895395417773c5dc1ae579f679d8b9a7950d859c7b"
+    },
+    {
+      "source": "website/public/assets/js/hourly-explorer.js",
+      "destination": "public_html/assets/js/hourly-explorer.js",
+      "sha256": "e543aa7e6393029c30978bc85d157be3871e3c6fdbfce0337a25f1fe3df86af7"
+    },
+    {
+      "source": "website/resources/views/partials/hourly-calculator.blade.php",
+      "destination": "servernet_app/resources/views/partials/hourly-calculator.blade.php",
+      "sha256": "835478ab33ded91cd525656698069a5e6e2364449630f00b8fecbe09c0fe26d6"
+    }
+  ]
+}
