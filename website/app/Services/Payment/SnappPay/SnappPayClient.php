@@ -103,7 +103,7 @@ class SnappPayClient
         $basic = base64_encode(config('snapppay.client_id').':'.config('snapppay.client_secret'));
 
         try {
-            $res = Http::withHeaders(['Authorization' => 'Basic '.$basic])
+            $res = $this->http()->withHeaders(['Authorization' => 'Basic '.$basic])
                 ->asForm()
                 ->timeout((int) config('snapppay.timeout', 20))
                 ->post($this->url('/api/online/v1/oauth/token'), [
@@ -303,7 +303,7 @@ class SnappPayClient
         }
 
         $attempt = function (string $bearer) use ($method, $path, $query, $body, $timeout) {
-            $req = Http::withHeaders([
+            $req = $this->http()->withHeaders([
                 'Authorization' => 'Bearer '.$bearer,
                 'Accept'        => 'application/json',
             ])->timeout($timeout ?? (int) config('snapppay.timeout', 20));
@@ -357,6 +357,16 @@ class SnappPayClient
         }
 
         return $json;
+    }
+
+    /**
+     * درخواستِ پایه — با پراکسیِ ایران وقتی SNAPPPAY_PROXY تنظیم شده است.
+     */
+    private function http(): \Illuminate\Http\Client\PendingRequest
+    {
+        $proxy = trim((string) config('snapppay.proxy', ''));
+
+        return $proxy === '' ? Http::withOptions([]) : Http::withOptions(['proxy' => $proxy]);
     }
 
     private function url(string $path): string

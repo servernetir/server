@@ -37,6 +37,16 @@ return [
         'SNAPPPAY_PAGE_HOSTS', 'https://*.snapppay.ir,https://snapppay.ir,https://*.snapppay.dev,https://snapppay.dev'
     ))))),
 
+    /*
+    | پراکسیِ خروجیِ ایران برای تماس‌های API اسنپ‌پی (مثلاً
+    | `http://85.9.108.114:31288`).
+    |
+    | 🔴 استیجینگِ api.snapppay.dev فقط درخواستِ آی‌پیِ ایران را می‌پذیرد و به
+    |    سرورِ آلمان 403 می‌دهد. پراکسی CONNECT است، پس TLS تا خودِ اسنپ‌پی
+    |    سرتاسری می‌ماند و رمز/توکن روی پراکسی دیده نمی‌شود. خالی = مستقیم.
+    */
+    'proxy' => (string) env('SNAPPPAY_PROXY', ''),
+
     'client_id'     => env('SNAPPPAY_CLIENT_ID'),
     'client_secret' => env('SNAPPPAY_CLIENT_SECRET'),
     'username'      => env('SNAPPPAY_USERNAME'),
