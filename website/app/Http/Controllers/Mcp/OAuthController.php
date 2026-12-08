@@ -48,7 +48,7 @@ final class OAuthController
             'response_types.*' => ['in:code'],
         ]);
         foreach ($data['redirect_uris'] as $uri) {
-            if (preg_match('~\Ahttps://chatgpt\.com/(?:connector/oauth/[A-Za-z0-9_-]+|connector_platform_oauth_redirect)\z~D', $uri) !== 1) {
+            if (preg_match('~\Ahttps://(?:chatgpt\.com/(?:connector/oauth/[A-Za-z0-9_-]+|connector_platform_oauth_redirect)|claude\.ai/api/mcp/auth_callback)\z~D', $uri) !== 1) {
                 return response()->json(['error' => 'invalid_redirect_uri'], 400);
             }
         }

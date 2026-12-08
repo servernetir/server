@@ -68,7 +68,7 @@ class LightNodePublicPricingTest extends TestCase
             $rows = match ($path) {
                 '/product' => null,
                 '/_next/static/chunks/pages/_app-abcd.js' => null,
-                '/__internal/site-info' => null,
+                '/localApi/site-info' => null,
                 '/api/site/sku/getRegionAndZoneDetailInfo.do' => [['regionCode' => 'ph-test',
                     'saleStatus' => $soldOut ? 'SOLD_OUT' : 'IN_SELL', 'zones' => [['zoneCode' => 'ph-test-a', 'saleStatus' => 'IN_SELL']]]],
                 '/api/site/sku/getBuyConfigInfo.do' => match ($r['resourceType']) {
@@ -80,7 +80,7 @@ class LightNodePublicPricingTest extends TestCase
             return match ($path) {
                 '/product' => Http::response('<script src="/_next/static/chunks/pages/_app-abcd.js"></script>'),
                 '/_next/static/chunks/pages/_app-abcd.js' => Http::response($source),
-                '/__internal/site-info' => Http::response(['id' => 34]),
+                '/localApi/site-info' => Http::response(['id' => 34]),
                 default => Http::response(['success' => true, 'httpStatus' => 202, 'data' => $rows], 202),
             };
         });
