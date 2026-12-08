@@ -105,7 +105,8 @@ class SnappPayCartTest extends TestCase
         $body = $this->body($inv);
 
         // ۱٬۰۰۰٬۰۰۰ تومان = ۱۰٬۰۰۰٬۰۰۰ ریال
-        $this->assertSame(10_000_000, $body['cartList'][0]['cartItems'][0]['amount']);
+        // مالیات داخلِ مبلغِ ردیف: ۱٬۱۰۰٬۰۰۰ تومان = ۱۱٬۰۰۰٬۰۰۰ ریال
+        $this->assertSame(11_000_000, $body['cartList'][0]['cartItems'][0]['amount']);
         $this->assertSame(1_000_000, $body['cartList'][0]['taxAmount'], '۱۰۰٬۰۰۰ تومان مالیات');
         $this->assertSame(11_000_000, $body['cartList'][0]['totalAmount']);
         $this->assertSame(11_000_000, $body['amount']);
@@ -114,7 +115,7 @@ class SnappPayCartTest extends TestCase
 
     // ─────────────────────────── فرمولِ اسنپ‌پی ───────────────────────────
 
-    public function test_the_cart_total_is_items_plus_tax(): void
+    public function test_the_cart_total_is_the_sum_of_tax_inclusive_items(): void
     {
         $inv = $this->invoice([
             ['qty' => 2, 'unit' => 300_000],
@@ -129,8 +130,9 @@ class SnappPayCartTest extends TestCase
             $items += $it['count'] * $it['amount'];
         }
 
-        $this->assertSame($items + $cart['taxAmount'], $cart['totalAmount']);
-        $this->assertFalse($cart['isTaxIncluded'], 'مالیات بیرونِ قیمتِ ردیف‌هاست');
+        $this->assertSame($items, $cart['totalAmount']);
+        $this->assertSame(100_000 * 10, $cart['taxAmount'], '۱۰٪ از ۱٬۰۰۰٬۰۰۰ تومان');
+        $this->assertTrue($cart['isTaxIncluded'], 'اسنپ‌پی: همیشه true');
         $this->assertTrue($cart['isShipmentIncluded'], 'حمل‌ونقل نداریم');
         $this->assertSame(0, $cart['shippingAmount']);
     }
@@ -140,13 +142,36 @@ class SnappPayCartTest extends TestCase
         $inv = $this->invoice([['qty' => 1, 'unit' => 1_000_000, 'discount' => 200_000]], taxRateBp: 1000);
         $body = $this->body($inv);
 
-        $this->assertSame(2_000_000, $body['discountAmount'], 'تخفیف جدا می‌رود، نه داخلِ قیمت');
+        // ۲۰۰٬۰۰۰ تخفیف + ۲۰٬۰۰۰ سهمِ مالیاتش = ۲۲۰٬۰۰۰ تومان
+        $this->assertSame(2_200_000, $body['discountAmount'], 'تخفیف جدا می‌رود، نه داخلِ قیمت');
+        $this->assertSame(8_800_000, $body['amount']);
         $this->assertSame(
             $body['cartList'][0]['totalAmount'] - $body['discountAmount'],
             $body['amount'],
             'amount = totalAmount − discount − externalSource',
         );
         $this->assertSame(0, $body['externalSourceAmount']);
+    }
+
+    /** سبدِ سناریوی تستِ اسنپ‌پی: ۲×۳۷٬۰۰۰ + ۱×۱۸٬۰۰۰ با ۳٬۰۰۰ تخفیف و ۱۰٪ مالیات. */
+    public function test_the_certification_demo_cart(): void
+    {
+        $inv = $this->invoice([
+            ['qty' => 2, 'unit' => 37_000],
+            ['qty' => 1, 'unit' => 18_000, 'discount' => 3_000],
+        ], taxRateBp: 1000);
+        $body = $this->body($inv);
+        $cart = $body['cartList'][0];
+
+        $this->assertSame(97_900, $inv->total);
+        $this->assertSame(979_000, $body['amount']);
+        $this->assertSame([407_000, 198_000], array_column($cart['cartItems'], 'amount'));
+        $this->assertSame(1_012_000, $cart['totalAmount']);
+        $this->assertSame(33_000, $body['discountAmount']);
+        $this->assertSame(89_000, $cart['taxAmount']);
+        $this->assertTrue($cart['isShipmentIncluded']);
+        $this->assertTrue($cart['isTaxIncluded']);
+        $this->assertSame('سرور و میزبانی ابری', $cart['cartItems'][0]['category']);
     }
 
     /** 🔴 مبلغِ نهایی باید مو‌به‌مو با فاکتور یکی باشد. */

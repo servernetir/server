@@ -22,17 +22,11 @@ use App\Models\Payment;
  *
  * · یک سبد به‌ازای هر فاکتور؛ `cartId` همان شناسهٔ فاکتور است.
  * · حمل‌ونقل نداریم ⇒ `isShipmentIncluded = true` و `shippingAmount = 0`.
- * · مالیات **بیرونِ** قیمتِ ردیف‌هاست ⇒ `isTaxIncluded = false` و
- *   `taxAmount = invoice.tax`.
- * · تخفیف در سطحِ سفارش می‌نشیند، همان‌جا که فرمولِ اسنپ‌پی می‌خواهد.
+ * · مالیات **داخلِ** مبلغِ ردیف‌ها ⇒ `isTaxIncluded = true` و `taxAmount`
+ *   فقط برای اطلاع (جزئیات در `body()`).
+ * · تخفیف (به‌همراهِ سهمِ مالیاتش) در سطحِ سفارش می‌نشیند.
  *
- * پس: amount = subtotal + tax − discount = `invoice.total` ✓
- *
- * ⚠️ **نکتهٔ ظریفِ مالیات:** مالیاتِ ما روی مبلغِ *خالص* (پس از تخفیف) حساب
- * می‌شود، ولی فرمولِ اسنپ‌پی تخفیف را *بعد از* مالیات کم می‌کند. این تناقض
- * نیست: ما عددِ مالیاتِ واقعیِ خودمان را به‌عنوان `taxAmount` می‌فرستیم و
- * جمع‌ها دقیقاً می‌خوانند. اسنپ‌پی نرخ را بازمحاسبه نمی‌کند، فقط جمع را
- * می‌سنجد.
+ * پس: amount = Σ(count × unit با مالیات) − discount = `invoice.total` ✓
  *
  * 🔴 و اگر روزی نخواند، این کلاس **پرداخت را شروع نمی‌کند**. سبدی که با
  * فاکتور یکی نباشد یا همان‌جا رد می‌شود یا — بدتر — پذیرفته می‌شود و مبلغی
@@ -91,6 +85,21 @@ class SnappPayCart
     /**
      * @param  array<string,mixed>  $extra
      * @return array<string,mixed>
+     *
+     * ═══ مالیات داخلِ قیمتِ ردیف (درخواستِ بازبینیِ اسنپ‌پی، آذر ۱۴۰۵) ═══
+     *
+     * اسنپ‌پی خواست `isShipmentIncluded` و `isTaxIncluded` **همیشه true** باشند.
+     * پس مالیات دیگر جدا به totalAmount اضافه نمی‌شود؛ داخلِ مبلغِ واحدِ هر
+     * ردیف می‌نشیند و `taxAmount` فقط برای اطلاع (جمعِ مالیاتِ داخلِ سبد) است:
+     *
+     *   rate         = tax ÷ (subtotal − discount)      ← نرخِ مؤثرِ همین فاکتور
+     *   unit (ریال)  = ⌈unit × (1 + rate)⌉
+     *   totalAmount  = Σ count × unit
+     *   discount     = totalAmount − invoice.total     ← تخفیف به‌علاوهٔ مالیاتِ سهمِ آن
+     *   amount       = totalAmount − discount = invoice.total ✓
+     *
+     * چون گرد کردن رو به بالاست، تخفیف هرگز منفی نمی‌شود؛ وقتی فاکتور تخفیف
+     * ندارد، اختلافِ گرد کردن حداکثر چند ریال است.
      */
     private function body(Invoice $invoice, array $extra): array
     {
@@ -100,48 +109,65 @@ class SnappPayCart
             throw new \RuntimeException('فاکتور '.$invoice->number.' هیچ ردیفی ندارد؛ سبدِ اسنپ‌پی ساخته نمی‌شود.');
         }
 
-        $cartItems = [];
+        $taxToman      = (int) $invoice->tax;
+        $discountToman = (int) $invoice->discount;
+        $netToman      = (int) $invoice->subtotal - $discountToman;
+
         $itemsToman = 0;
+        foreach ($items as $item) {
+            $itemsToman += max(1, (int) $item->quantity) * (int) $item->unit_price;
+        }
+
+        $orderToman = $itemsToman + $taxToman - $discountToman;
+        $this->assertMatchesInvoice($invoice, $itemsToman, $orderToman);
+
+        $cartItems = [];
+        $cartRial  = 0;
 
         foreach ($items as $item) {
-            $count = max(1, (int) $item->quantity);
-            $unit  = (int) $item->unit_price;
+            $count    = max(1, (int) $item->quantity);
+            $unitRial = $this->client->toRial((int) $item->unit_price);
 
-            $itemsToman += $count * $unit;
+            // ⌈unit × tax ÷ net⌉ با حسابِ صحیح، بی‌خطای اعشار
+            $unitTaxRial = ($taxToman > 0 && $netToman > 0)
+                ? intdiv($unitRial * $taxToman + $netToman - 1, $netToman)
+                : 0;
+            $grossRial = $unitRial + $unitTaxRial;
+
+            $cartRial += $count * $grossRial;
 
             $cartItems[] = [
                 'id'             => (int) $item->id,
                 'name'           => mb_substr((string) $item->title, 0, 120),
                 'category'       => $this->categoryOf($invoice),
                 'count'          => $count,
-                'amount'         => $this->client->toRial($unit),
+                'amount'         => $grossRial,
                 'commissionType' => (int) config('snapppay.commission_type', 100),
             ];
         }
 
-        $taxToman      = (int) $invoice->tax;
-        $discountToman = (int) $invoice->discount;
+        $orderRial    = $this->client->toRial($orderToman);
+        $discountRial = $cartRial - $orderRial;
 
-        // طبق فرمول: چون مالیات «included» نیست، به جمعِ سبد اضافه می‌شود
-        $cartTotalToman = $itemsToman + $taxToman;
-        $orderToman     = $cartTotalToman - $discountToman;
-
-        $this->assertMatchesInvoice($invoice, $itemsToman, $orderToman);
+        if ($discountRial < 0) {
+            // با گرد کردنِ رو به بالا ممکن نیست؛ اگر شد، سبد را نمی‌فرستیم
+            throw new \RuntimeException('سبدِ اسنپ‌پی با فاکتور '.$invoice->number.' نمی‌خوانَد: تخفیفِ منفی.');
+        }
 
         return $extra + [
-            'amount'   => $this->client->toRial($orderToman),
+            'amount'   => $orderRial,
             'cartList' => [[
-                'cartId'              => (int) $invoice->id,
-                'cartItems'           => $cartItems,
-                // حمل‌ونقل نداریم؛ «included» با مبلغِ صفر صادق‌ترین حالت است
-                'isShipmentIncluded'  => true,
-                'shippingAmount'      => 0,
-                // مالیات جدا محاسبه و جدا نشان داده می‌شود
-                'isTaxIncluded'       => false,
-                'taxAmount'           => $this->client->toRial($taxToman),
-                'totalAmount'         => $this->client->toRial($cartTotalToman),
+                'cartId'             => (int) $invoice->id,
+                'cartItems'          => $cartItems,
+                // حمل‌ونقل نداریم؛ «included» با مبلغِ صفر
+                'isShipmentIncluded' => true,
+                'shippingAmount'     => 0,
+                // مالیات داخلِ مبلغِ ردیف‌هاست؛ taxAmount فقط اطلاع است
+                'isTaxIncluded'      => true,
+                'taxAmount'          => $this->client->toRial($taxToman),
+                'totalAmount'        => $cartRial,
             ]],
-            'discountAmount'       => $this->client->toRial($discountToman),
+            'discountAmount'       => $discountRial,
             // امروز صفر است: پرداختِ ترکیبیِ اعتبار + اقساط را عمداً نمی‌پذیریم
             'externalSourceAmount' => 0,
         ];
@@ -174,15 +200,14 @@ class SnappPayCart
     }
 
     /**
-     * دستهٔ کالا. تا وقتی در قرارداد دسته‌بندیِ اختصاصی تعریف نشده، نوعِ
-     * فاکتور خواناترین چیزی است که داریم.
+     * دستهٔ کالا — به فارسی (درخواستِ بازبینیِ اسنپ‌پی).
      */
     private function categoryOf(Invoice $invoice): string
     {
         return match ((string) $invoice->kind) {
-            'domain' => 'domain',
-            'topup'  => 'wallet',
-            default  => 'hosting',
+            'domain' => 'ثبت و تمدید دامنه',
+            'topup'  => 'شارژ کیف پول',
+            default  => 'سرور و میزبانی ابری',
         };
     }
 
