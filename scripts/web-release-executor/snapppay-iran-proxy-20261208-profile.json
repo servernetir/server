@@ -1,0 +1,20 @@
+{
+  "release": "snapppay-iran-proxy-20261208",
+  "repository": "servernetir/server",
+  "manifest_commit": "6b9dd0f55fc975501b292efc7e96163280caa3dc",
+  "git_source_commit": "5cf5fdc41cfa0d504dc3efee24a472a589ad5833",
+  "manifest_sha256": "255573f0395249a08af72994cc8eba52e8508ff81ac252cf47992034469bf981",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/config/snapppay.php",
+      "destination": "servernet_app/config/snapppay.php",
+      "sha256": "10059d8b2d94e28050ac32a618620c29e8d6b7c264ce1f11528a6f04125e93bd"
+    },
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayClient.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayClient.php",
+      "sha256": "78c8a96d0b5a81addd54e33e05f174de61f5ab8ccf3de6fd116fcd4852a7ab24"
+    }
+  ]
+}

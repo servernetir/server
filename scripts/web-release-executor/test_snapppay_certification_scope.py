@@ -29,8 +29,19 @@ class SnappPayCertificationScopeTest(unittest.TestCase):
         self.assertTrue(overlays_ok(SNAPPPAY_RELEASE, {}))
         self.assertFalse(overlays_ok(SNAPPPAY_RELEASE, {'x': 1}))
         self.assertFalse({d for d, _ in DEPENDENCIES} & {p[1] for p in PINS})
-        self.assertEqual(SNAPPPAY_RELEASES, (SNAPPPAY_RELEASE,))
+        self.assertEqual(SNAPPPAY_RELEASES[0], SNAPPPAY_RELEASE)
         self.assertTrue(SNAPPPAY_ROLLOUT.endswith('/v1'))
+
+    def test_iran_proxy_followup_chains_from_the_first_release(self):
+        release = 'snapppay-iran-proxy-20261208'
+        self.assertIn(release, SNAPPPAY_RELEASES)
+        self.assertEqual(profile(release), profile_for(release))
+        first = {r['destination']: r['after'] for r in rows_for(SNAPPPAY_RELEASE)}
+        rows = rows_for(release)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(first[r['destination']] == r['before'] for r in rows))
+        manifest = json.loads((HERE.parent / 'releases' / release / 'manifest.json').read_text())
+        self.assertEqual(manifest['files'], rows)
 
 
 if __name__ == '__main__':
