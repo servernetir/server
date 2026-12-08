@@ -52,6 +52,7 @@ return [
     'search' => 'Search countries',
     'no_country' => 'No country matches this search.',
     'compare' => 'Compare this plan',
+    'compare_short' => 'Compare',
     'compare_title' => 'Compare selected plans',
     'compare_note' => 'Up to three plans; resource costs follow the duration selected in the calculator.',
     'compare_limit' => 'Select up to three plans to compare.',

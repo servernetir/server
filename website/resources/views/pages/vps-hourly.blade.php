@@ -349,8 +349,10 @@
         <article class="hv-card reveal" data-hourly-plan="{{ $i }}" style="transition-delay:{{ ($i % 4) * 50 }}ms">
           <header>
             <span class="hv-card-loc">@include('partials.flag', ['flagSrc' => $f['flag_svg'], 'flagEmoji' => $f['flag'], 'flagSize' => 24]) <span><b>{{ $f['country'] }}</b>@if($f['city'] !== $f['country'])<small>{{ $f['city'] }}</small>@endif</span></span>
-            <b>{{ $f['name'] }}</b>
-            <small>{{ $f['cpu_kind'] }}</small>
+            <span class="hv-card-plan">
+              <b class="hv-card-name" dir="ltr">{{ $f['name'] }}</b>
+              <label class="hv-compare-check" data-hourly-enhance hidden><input type="checkbox" data-hourly-compare="{{ $i }}" aria-label="{{ $hvUx['compare'] }} · {{ $f['name'] }} · {{ $f['city'] }}"><span>{{ $hvUx['compare_short'] }}</span></label>
+            </span>
           </header>
           <dl>
             <div><dt>vCPU</dt><dd dir="ltr">{{ $isFa ? fa_num($f['vcpu']) : $f['vcpu'] }}</dd></div>
@@ -365,7 +367,6 @@
             <li><span>{{ __('ui.hv_card_monthly') }}</span><b>{{ $f['monthly'] }}</b></li>
             <li><span>{{ __('ui.hv_card_min') }}</span><b>{{ $f['min_start'] }}</b></li>
           </ul>
-          <label class="hv-compare-check" data-hourly-enhance hidden><input type="checkbox" data-hourly-compare="{{ $i }}">{{ $hvUx['compare'] }}</label>
           <div class="hv-card-cta">
             <a class="hv-buy" href="{{ $f['buy_url'] }}" rel="nofollow">{{ __('ui.hv_card_buy') }}</a>
             <a class="hv-buy hv-buy-alt" href="{{ $f['monthly_url'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>
@@ -598,7 +599,7 @@
 .hv-card{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:18px;
   background:var(--surface); padding:18px; transition:border-color .18s var(--ease), transform .18s var(--ease) }
 .hv-card:hover{ border-color:var(--line-2); transform:translateY(-3px) }
-.hv-card header{ display:flex; flex-direction:column; gap:4px; padding-bottom:12px; border-bottom:1px solid var(--line) }
+.hv-card header{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--line) }
 .hv-card-loc{ font-size:11.8px; color:var(--dim); display:flex; align-items:center; gap:6px }
 .hv-card header b{ font-size:15.5px; font-weight:700 }
 .hv-card header small{ font-size:11.5px; color:var(--dim) }
@@ -606,7 +607,7 @@
 .hv-card dl div{ display:flex; justify-content:space-between; gap:10px }
 .hv-card dt{ font-size:12px; color:var(--dim) }
 .hv-card dd{ font-size:12.8px; font-weight:600 }
-.hv-card-price{ display:flex; align-items:baseline; gap:6px; margin-top:auto; padding-top:10px; border-top:1px solid var(--line) }
+.hv-card-price{ display:flex; align-items:baseline; justify-content:center; gap:6px; margin-top:auto; padding-top:10px; border-top:1px solid var(--line); text-align:center }
 .hv-card-price b{ font-size:20px; font-weight:700; color:var(--cyan); letter-spacing:-.3px }
 .hv-card-price span{ font-size:12px; color:var(--dim) }
 .hv-card-meta{ list-style:none; margin:10px 0 14px; display:flex; flex-direction:column; gap:5px }
@@ -848,6 +849,39 @@
   .hv-rates .hv-link{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--cyan);text-decoration:none;text-align:center}
   .hv-card,.hv-card dl div,.hv-card-meta li{min-width:0;overflow-wrap:anywhere}
 }
+/* Card header: plan name + compact compare toggle facing the location */
+.hv-card-plan{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto; text-align:end }
+.hv-card header .hv-card-name{ font-size:14px; font-weight:700; letter-spacing:.2px; color:var(--text); white-space:nowrap }
+.hv-card .hv-compare-check{ display:inline-flex; align-items:center; gap:6px; min-height:0; margin:0; padding-block:3px; padding-inline:4px 9px; border:1px solid var(--line); border-radius:999px; font-size:11px; color:var(--dim); background:var(--surface-2); cursor:pointer; user-select:none; transition:border-color .2s var(--hv-ease,ease), color .2s var(--hv-ease,ease), background .2s var(--hv-ease,ease) }
+.hv-card .hv-compare-check[hidden]{ display:none }
+.hv-card .hv-compare-check input{ appearance:none; -webkit-appearance:none; width:16px; height:16px; margin:0; border-radius:50%; border:1.5px solid var(--line-2,var(--line)); background:transparent; display:grid; place-content:center; cursor:pointer; transition:border-color .2s, background .2s }
+.hv-card .hv-compare-check input::after{ content:""; width:7px; height:4px; border:solid #04121c; border-width:0 0 2px 2px; transform:rotate(-45deg) scale(0); margin-top:-2px; transition:transform .18s var(--hv-ease,ease) }
+.hv-card .hv-compare-check input:checked{ background:var(--cyan); border-color:var(--cyan) }
+.hv-card .hv-compare-check input:checked::after{ transform:rotate(-45deg) scale(1) }
+.hv-card .hv-compare-check:has(input:checked){ border-color:var(--cyan); color:var(--text); background:color-mix(in srgb,var(--cyan) 12%,transparent) }
+.hv-card .hv-compare-check:hover{ border-color:var(--line-2,var(--line)); color:var(--muted) }
+.hv-card .hv-compare-check input:focus-visible{ outline:2px solid var(--text); outline-offset:2px }
+
+/* Calculator duration: the slider carries its own value; no separate number box */
+.hv-explorer .hv-hours-heading{ margin-bottom:2px }
+.hv-explorer .hv-hours-heading span{ font-weight:600; font-size:13px; color:var(--text) }
+.hv-range{ --hv-p:3.199%; --hv-f:.03199; position:relative; padding-top:34px; direction:ltr }
+.hv-range #hourly-range{ -webkit-appearance:none; appearance:none; display:block; width:100%; height:6px; min-height:0; margin:14px 0 18px; border-radius:999px; outline:none;
+  background:linear-gradient(90deg,var(--cyan) 0,var(--cyan) var(--hv-p),var(--line-2,var(--line)) var(--hv-p)) }
+.hv-range #hourly-range::-webkit-slider-thumb{ -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--cyan); box-shadow:0 2px 10px rgba(0,0,0,.35); cursor:grab; transition:transform .18s var(--hv-ease,ease) }
+.hv-range #hourly-range::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--cyan); box-shadow:0 2px 10px rgba(0,0,0,.35); cursor:grab }
+.hv-range #hourly-range:focus-visible::-webkit-slider-thumb{ outline:2px solid var(--text); outline-offset:3px }
+.hv-range.is-dragging #hourly-range::-webkit-slider-thumb{ transform:scale(1.15); cursor:grabbing }
+.hv-range-bubble{ position:absolute; top:0; left:clamp(34px, calc(var(--hv-p) + 11px - 22px * var(--hv-f)), calc(100% - 34px)); transform:translateX(-50%) scale(.92); transform-origin:50% 100%;
+  display:inline-flex; align-items:baseline; gap:4px; padding:4px 10px; border-radius:999px; white-space:nowrap; pointer-events:none;
+  font-size:11.5px; color:var(--muted); background:var(--surface-2); border:1px solid var(--line-2,var(--line)); direction:rtl;
+  transition:transform .2s var(--hv-ease,ease), color .2s, border-color .2s, background .2s }
+[dir="ltr"] .hv-range-bubble{ direction:ltr }
+.hv-range-bubble b{ font-size:14px; font-weight:700; color:var(--text) }
+.hv-range-bubble::after{ content:""; position:absolute; left:50%; bottom:-5px; width:8px; height:8px; transform:translateX(-50%) rotate(45deg); background:inherit; border-right:1px solid var(--line-2,var(--line)); border-bottom:1px solid var(--line-2,var(--line)) }
+.hv-range.is-dragging .hv-range-bubble{ transform:translateX(-50%) scale(1.06); color:var(--text); border-color:var(--cyan); background:color-mix(in srgb,var(--cyan) 16%,var(--surface-2)) }
+.hv-range.is-dragging .hv-range-bubble::after{ border-color:var(--cyan) }
+@media(prefers-reduced-motion:reduce){ .hv-range-bubble,.hv-range #hourly-range::-webkit-slider-thumb{ transition:none } }
 </style>
 @endpush
 <script src="{{ asset_ver('assets/js/hourly-explorer.js') }}" defer></script>
