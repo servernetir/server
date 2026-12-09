@@ -104,7 +104,8 @@ async def probe(grants):
         if len(set(identities)) != 2:
             raise ValueError("expected two members")
         tracks = [rtc.LocalAudioTrack.create_audio_track("probe-mic", src) for src in sources]
-        await asyncio.gather(*(room.local_participant.publish_track(track)
+        options = rtc.TrackPublishOptions(source=rtc.TrackSource.SOURCE_MICROPHONE)
+        await asyncio.gather(*(room.local_participant.publish_track(track, options)
                                for room, track in zip(rooms, tracks)))
         frames = [rtc.AudioFrame(tone(freq).tobytes(), RATE, 1, SAMPLES) for freq in FREQUENCIES]
         for _ in range(600):
