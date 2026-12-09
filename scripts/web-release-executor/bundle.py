@@ -67,7 +67,7 @@ from refund_credit_netting_scope import (
     REFUND_CREDIT_NETTING_RELEASE, expected_profile as refund_credit_netting_profile, expected_rows as refund_credit_netting_rows,
     valid_overlays as valid_refund_credit_netting_overlays,
 )
-from community_backend_scope import (RELEASE as COMMUNITY_BACKEND, expected_profile as community_backend_profile,
+from community_backend_scope import (RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_profile as community_backend_profile,
                                      expected_rows as community_backend_rows)
 from cloud_queue_regional_scope import (
     CLOUD_QUEUE_RELEASE, expected_profile as cloud_queue_profile, expected_rows as cloud_queue_rows,
@@ -156,7 +156,7 @@ PROFILE_NAMES = {
     **{release: snapppay_profile_name(release) for release in SNAPPPAY_RELEASES},
     **{release: hourly_vps_profile_name(release) for release in HOURLY_VPS_RELEASES},
     REFUND_CREDIT_NETTING_RELEASE: 'refund-delivery-credit-netting-20261203-profile.json',
-    COMMUNITY_BACKEND: COMMUNITY_BACKEND + '-profile.json',
+    **{release: release + '-profile.json' for release in COMMUNITY_BACKEND_RELEASES},
     CLOUD_QUEUE_RELEASE: 'cloud-queue-regional-isolation-20261202-profile.json',
     JALALI_CONVERTER_RELEASE: 'jalali-converter-quality-profile.json',
 }
@@ -263,7 +263,7 @@ REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
-                                     REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, COMMUNITY_BACKEND, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
+                                     REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, *COMMUNITY_BACKEND_RELEASES, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
                                      JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, *SEO_COMMERCIAL_RELEASES, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
@@ -354,8 +354,8 @@ def profile(release=RELEASE):
         validate_hourly_vps_profile(enrolled)
     elif release == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
-    elif release == COMMUNITY_BACKEND:
-        require(enrolled == community_backend_profile(), 'invalid_community_backend_profile')
+    elif release in COMMUNITY_BACKEND_RELEASES:
+        require(enrolled == community_backend_profile(enrolled['release']), 'invalid_community_backend_profile')
     elif release == CLOUD_QUEUE_RELEASE:
         validate_cloud_queue_profile(enrolled)
     elif release == JALALI_CONVERTER_RELEASE:
@@ -678,8 +678,8 @@ def validate_scope(rows, enrolled):
         validate_refund_credit_netting_profile(enrolled)
         require(rows == refund_credit_netting_rows(), 'unexpected_refund_credit_netting_scope')
         return
-    if release == COMMUNITY_BACKEND:
-        require(enrolled == community_backend_profile() and rows == community_backend_rows(), 'invalid_community_backend_scope')
+    if release in COMMUNITY_BACKEND_RELEASES:
+        require(enrolled == community_backend_profile(enrolled['release']) and rows == community_backend_rows(release), 'invalid_community_backend_scope')
         return
     if release == CLOUD_QUEUE_RELEASE:
         validate_cloud_queue_profile(enrolled)
@@ -784,8 +784,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         validate_hourly_vps_profile(enrolled)
     if enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         validate_refund_credit_netting_profile(enrolled)
-    if enrolled['release'] == COMMUNITY_BACKEND:
-        require(enrolled == community_backend_profile(), 'invalid_community_backend_profile')
+    if enrolled['release'] in COMMUNITY_BACKEND_RELEASES:
+        require(enrolled == community_backend_profile(enrolled['release']), 'invalid_community_backend_profile')
     if enrolled['release'] == CLOUD_QUEUE_RELEASE:
         validate_cloud_queue_profile(enrolled)
     if enrolled['release'] == JALALI_CONVERTER_RELEASE:
@@ -899,7 +899,7 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
-            if enrolled['release'] == COMMUNITY_BACKEND:
+            if enrolled['release'] in COMMUNITY_BACKEND_RELEASES:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 24
                         and all(isinstance(e, dict) and set(e) == {'old', 'new', 'count'}

@@ -12,6 +12,22 @@ $exists=App\Models\Service::whereNotIn('status', App\Models\Service::DEAD_STATUS
 exit($enabled || $exists ? 1 : 0);
 """
 
+SFTP_RELEASE = 'community-sftp-20261209'
+RELEASES = (RELEASE, SFTP_RELEASE)
+SFTP_PROFILE = {'release': 'community-sftp-20261209',
+ 'repository': 'servernetir/server',
+ 'manifest_commit': '78fdb600cc4c7fe3c9c2efd4af8f59c62a06a8ea',
+ 'git_source_commit': '05c178ef48231a600aeb4ea358c28307f23fa089',
+ 'manifest_sha256': '5bdcda4cf12430275f0f69f9f861aef9d3e8aaf5aaf7e5d0cf81819550391826',
+ 'overlay_sha256': 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356',
+ 'git_blobs': [{'source': 'website/app/Services/Cloud/ManagedCommunityDelivery.php',
+                'destination': 'servernet_app/app/Services/Cloud/ManagedCommunityDelivery.php',
+                'sha256': '015c79182e132c1ca56f9d82d0b3ff0c3b48ba798a81f017565ca64083769513'}]}
+SFTP_ROW = {'source': 'website/app/Services/Cloud/ManagedCommunityDelivery.php',
+ 'destination': 'servernet_app/app/Services/Cloud/ManagedCommunityDelivery.php',
+ 'operation': 'replace',
+ 'before': 'a34bb01dd0a48afeac176f9bc7d9223feda0763d85f1ddd539fb809a2ce88593',
+ 'after': '015c79182e132c1ca56f9d82d0b3ff0c3b48ba798a81f017565ca64083769513'}
 PINS = (('website/config/community.php',
   'servernet_app/config/community.php',
   'add',
@@ -122,12 +138,16 @@ PINS = (('website/config/community.php',
   'a521253b3e32312e558c1d6f296a5c4c6b7f596a3b0d6f72c040680353615898'))
 
 
-def expected_rows():
+def expected_rows(release=RELEASE):
+    if release == SFTP_RELEASE:
+        return [SFTP_ROW]
     return [dict(source=src, destination=dst, operation=op, before=before, after=after)
             for src, dst, op, before, after, _ in PINS]
 
 
-def expected_profile():
+def expected_profile(release=RELEASE):
+    if release == SFTP_RELEASE:
+        return SFTP_PROFILE
     return dict(release=RELEASE, repository='servernetir/server',
                 manifest_commit='3d6e62312fdc68eb44dffb0217c2cb82f5b23ceb',
                 git_source_commit='791a0ca23b1ec9fd8f78ea9cb2ab37a6d8a649dc',
