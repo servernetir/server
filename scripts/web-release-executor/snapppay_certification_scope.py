@@ -39,9 +39,10 @@ DEPENDENCIES = (
 FOLLOWUPS = {}
 
 
-def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins):
+def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins, overlays=None):
     FOLLOWUPS[release] = {'manifest_commit': manifest_commit, 'source_commit': source_commit,
-                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins)}
+                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins),
+                          'overlays': overlays or {}}
 
 
 _register(
@@ -63,6 +64,34 @@ _register(
          '78c8a96d0b5a81addd54e33e05f174de61f5ab8ccf3de6fd116fcd4852a7ab24',
          '78c8a96d0b5a81addd54e33e05f174de61f5ab8ccf3de6fd116fcd4852a7ab24'),
     ),
+)
+
+_INVOICE = 'website/resources/views/account/invoice.blade.php'
+_INVOICE_LIVE = '9a2a504c50a4adebeddc330ce8a999eaceb28c9ad585e0d1343a2f6895ca1540'
+_INVOICE_PROPOSED = 'bae26f23e00cea3d43b2d8aa8c51901eb10977d5ed75e3bab10ecc4e117b94f6'
+
+_register(
+    'snapppay-logo-20261209',
+    manifest_commit='e6d49443792ea8b49d36e8d81e7f84d90cad1957',
+    source_commit='5a22a2545f23d43687d30a1dba6fff1a4c4d1e7d',
+    manifest_sha='cfa017e72d417b62cced0a9d366dc49a90040db8b6de0b80f636580381be2d9b',
+    overlay_sha='6577148e669ea0225f39d5db08c915851cd0c9049e5bb4fbb6b6e211ef851ac3',
+    pins=(
+        # Owner-supplied official square mark on a white padded badge.
+        ('website/public/assets/img/snapppay-mark.svg',
+         'public_html/assets/img/snapppay-mark.svg', 'add',
+         None,
+         '4b3b0153a332a7807ac97ba22ab3e76b01fbae5a5c9234e69c8691f2cf4cd20f',
+         '4b3b0153a332a7807ac97ba22ab3e76b01fbae5a5c9234e69c8691f2cf4cd20f'),
+        # One exact edit of the live invoice template's SnappPay <img> src.
+        (_INVOICE,
+         'servernet_app/resources/views/account/invoice.blade.php', 'overlay',
+         _INVOICE_LIVE, _INVOICE_PROPOSED,
+         '15b78066cb72950bb42f4633dee35a948707b49c935c9ee991f6b8f3de69e503'),
+    ),
+    overlays={_INVOICE: {'source_sha256': _INVOICE_LIVE, 'proposed_sha256': _INVOICE_PROPOSED, 'edits': [
+        {'old': "asset('assets/img/snapppay.svg').'?v=1cff8dbe9b68'",
+         'new': "asset('assets/img/snapppay-mark.svg').'?v=4b3b0153a332'", 'count': 1}]}},
 )
 
 SNAPPPAY_RELEASES = (SNAPPPAY_RELEASE, *FOLLOWUPS)
@@ -91,7 +120,9 @@ def profile_for(release):
 
 
 def overlays_ok(release, overlays):
-    return release in SNAPPPAY_RELEASES and overlays == {}
+    if release == SNAPPPAY_RELEASE:
+        return overlays == {}
+    return release in FOLLOWUPS and overlays == FOLLOWUPS[release]['overlays']
 
 
 def profile_name(release):
