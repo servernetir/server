@@ -60,13 +60,7 @@ class ManagedCommunityDelivery
                 $this->save($instance, $state);
             }
             // The existing host agent publishes SSH forwards only after a public port is assigned.
-            if (! $instance->publicPort()) {
-                $portLock = Cache::lock('community-bootstrap-port', 30);
-                if (! $portLock->get()) { return false; }
-                try {
-                    if (! app(PublicPortAllocator::class)->allocate($instance)) { return false; }
-                } finally { $portLock->release(); }
-            }
+            if (! $instance->publicPort() && ! app(PublicPortAllocator::class)->allocate($instance)) { return false; }
             if (! $this->guestReady($instance, $state, $media)) { return false; }
 
             $host = $state['hostname'];
