@@ -1137,7 +1137,7 @@ return [
     'gpu_apps_t' => 'Applications prêtes à l’emploi',
     'gpu_apps_d' => 'Choisissez-en une lors de la commande ; elle sera livrée configurée et prête.',
     'gpu_app_llm_d' => 'LLM avec une API compatible OpenAI, à appeler depuis votre code.',
-    'gpu_app_img_d' => 'Génération d’images avec Stable Diffusion, API prête avec documentation web.',
+    'gpu_app_img_d' => 'Éditeur web ComfyUI complet avec terminal et ComfyUI Manager.',
     'gpu_app_nb_d' => 'Notebook Python sur GPU, pour les expériences et le travail sur les modèles.',
     'gpu_jupyter_sales_paused' => 'Les nouvelles commandes Jupyter sont temporairement suspendues pendant la vérification de la connectivité pour l’exécution du code. Vos services existants restent inchangés.',
     'gpu_app_sales_paused' => 'Les nouvelles commandes de :app sont temporairement suspendues pendant la vérification des résultats réels.',

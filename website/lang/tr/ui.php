@@ -3271,7 +3271,7 @@ return [
     'gpu_apps_t' => 'Hazir uygulamalar',
     'gpu_apps_d' => 'Satin alirken birini secersiniz; yapilandirilmis olarak teslim edilir.',
     'gpu_app_llm_d' => 'OpenAI uyumlu API ile LLM - kendi kodunuzdan cagirin.',
-    'gpu_app_img_d' => 'Stable Diffusion ile goruntu uretimi - web belgeleri bulunan hazir API.',
+    'gpu_app_img_d' => 'Terminal ve ComfyUI Manager ile tam ComfyUI web düzenleyicisi.',
     'gpu_app_nb_d' => 'GPU uzerinde Python not defteri - deney ve model gelistirme icin.',
 
     // Musteri panelinde GPU hizmet erisimi

@@ -21,7 +21,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
 {
     public static function gpuApps(): array
     {
-        return [['gpu-comfyui', 3000], ['gpu-ollama', 11434], ['gpu-jupyter', 8888]];
+        return [['gpu-comfyui', 8888], ['gpu-ollama', 11434], ['gpu-jupyter', 8888]];
     }
 
     public static function rejectedPurchaseCases(): array

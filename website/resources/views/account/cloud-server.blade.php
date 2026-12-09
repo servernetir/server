@@ -347,6 +347,14 @@
             @endphp
             <p style="margin:6px 0 8px;font-size:12.5px;color:var(--muted);line-height:1.9">{{ __('ui.cs_gpu_ollama_d') }}</p>
             <code dir="ltr" class="cs-copy" data-copy="{{ $gpuCmd }}" style="white-space:pre-wrap;word-break:break-all">{{ $gpuCmd }}</code>
+          @elseif($inst->image_key === 'gpu-comfyui' && \App\Services\Cloud\GpuComfyUi::isFull($inst))
+            {{-- Full ComfyUI: JupyterLab (terminal, files) with the ComfyUI web UI at /comfyui/. --}}
+            <p style="margin:6px 0 8px;font-size:12.5px;color:var(--muted);line-height:1.9">{{ __('gpu-comfyui.panel_d') }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <a class="btn btn-glass" dir="ltr" href="{{ $gpuUrl }}/comfyui/{{ $gpuTok ? '?sn_token='.$gpuTok : '' }}" target="_blank" rel="noopener">{{ __('gpu-comfyui.open_comfyui') }}</a>
+              <a class="btn btn-glass" dir="ltr" href="{{ $gpuUrl }}/lab{{ $gpuTok ? '?sn_token='.$gpuTok : '' }}" target="_blank" rel="noopener">{{ __('gpu-comfyui.open_lab') }}</a>
+            </div>
+            <p style="margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.9">{{ __('gpu-comfyui.storage_note') }}</p>
           @elseif($inst->image_key === 'gpu-comfyui')
             @php
               // این ایمیج فقط API است (رَپرِ comfyui-api روی پورت ۳۰۰۰)؛ ریشهٔ

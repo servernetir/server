@@ -106,6 +106,24 @@ class GpuCustomerGuideTest extends CloudProvisionTest
         $this->assertStringContainsString(__('ui.cs_gpu_protected_address'), $html);
     }
 
+    /** Full ComfyUI (new orders, or converted by support) links the editor and JupyterLab, not the API curl. */
+    public function test_full_comfyui_links_the_editor_and_jupyterlab(): void
+    {
+        Setting::putSecret('salad_gateway_secret', 's3cr3t');
+        Setting::put('salad_branded_domain', 'servernet.cloud');
+        [$service, $instance] = $this->gpuService('gpu-comfyui', ['meta' => ['gpu_app_ui' => 'comfyui-full']]);
+        $tok = $instance->accessToken();
+
+        $html = (string) $this->actingAs($service->customer, 'customer')
+            ->get(route('account.cloud.show', $service))->assertOk()->getContent();
+
+        $this->assertStringContainsString('/comfyui/?sn_token='.$tok, $html);
+        $this->assertStringContainsString('/lab?sn_token='.$tok, $html);
+        $this->assertStringContainsString(e(__('gpu-comfyui.open_comfyui')), $html);
+        $this->assertStringNotContainsString('/workflow/sd1.5/txt2img', $html, 'The API guide is for the legacy image only.');
+        $this->assertStringNotContainsString('salad', $html);
+    }
+
     public function test_stopped_gpu_keeps_its_address_but_not_the_open_application_link(): void
     {
         Setting::putSecret('salad_gateway_secret', 'fake-test-only');
