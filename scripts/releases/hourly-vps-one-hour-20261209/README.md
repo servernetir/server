@@ -21,3 +21,5 @@ scope module gains optional per-follow-up overlay counts; earlier follow-ups
 keep `{}`.
 
     /usr/bin/python3 -B enroll_profile.py --commit <reviewed commit>
+
+Not applied: prepare refused n8n-seo.php (outside the transaction scope). Use release b.
