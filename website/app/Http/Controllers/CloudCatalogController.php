@@ -582,7 +582,7 @@ class CloudCatalogController extends Controller
             $cont = self::CONTINENT_OF[$country] ?? 'xx';
             $cheapest = $plans->sortBy('price_irt')->first();
 
-            $tree[$cont] ??= ['key' => $cont, 'label' => $this->pick(self::CONTINENTS[$cont] ?? self::CONTINENTS['xx']), 'countries' => [], 'plans' => 0, 'cities' => 0, 'min' => PHP_INT_MAX, 'from' => null];
+            $tree[$cont] ??= ['key' => $cont, 'label' => $this->localized('continents.'.$cont, self::CONTINENTS[$cont] ?? self::CONTINENTS['xx']), 'countries' => [], 'plans' => 0, 'cities' => 0, 'min' => PHP_INT_MAX, 'from' => null];
             $tree[$cont]['countries'][$country] ??= [
                 'code' => $country,
                 'label' => $loc->countryLabel(),
@@ -788,7 +788,7 @@ class CloudCatalogController extends Controller
             ]);
         }
 
-        return isset(self::COUNTRY_NOTE[$country]) ? $this->pick(self::COUNTRY_NOTE[$country]) : null;
+        return isset(self::COUNTRY_NOTE[$country]) ? $this->localized('country_note.'.$country, self::COUNTRY_NOTE[$country]) : null;
     }
 
     /**
@@ -804,9 +804,9 @@ class CloudCatalogController extends Controller
 
         $city = $loc->cityLabel() !== '' ? $loc->cityLabel() : $loc->countryLabel();
         $countryLabel = $loc->countryLabel();
-        $contLabel = $this->pick(self::CONTINENTS[$cont] ?? self::CONTINENTS['xx']);
+        $contLabel = $this->localized('continents.'.$cont, self::CONTINENTS[$cont] ?? self::CONTINENTS['xx']);
 
-        $why = match (app()->getLocale()) {
+        $why = Lang::hasForLocale('cloud-catalog.why') ? (string) __('cloud-catalog.why') : match (app()->getLocale()) {
             'en' => 'Our :city location sits in :country (:cont) and is delivered from a carrier-grade datacentre with plan-specific storage and a dedicated IPv4. Latency from Iran is roughly :ir ms and from central Europe roughly :eu ms, so it is the right pick whenever your visitors — or the services you talk to — are on that side of the map.',
             'tr' => ':city konumumuz :country (:cont) içinde yer alır ve pakete göre disk ve özel IPv4 sunan operatör sınıfı bir veri merkezinden teslim edilir. İran’dan gecikme yaklaşık :ir ms, Orta Avrupa’dan yaklaşık :eu ms’dir; ziyaretçileriniz veya konuştuğunuz servisler haritanın o tarafındaysa doğru seçimdir.',
             default => 'مکانِ :city در :country (:cont) قرار دارد و از مرکزِ دادهٔ عملیاتی با دیسک طبق مشخصات پلن و آی‌پی اختصاصی تحویل داده می‌شود. تأخیر از ایران حدودِ :ir میلی‌ثانیه و از مرکزِ اروپا حدودِ :eu میلی‌ثانیه است؛ پس هرجا مخاطبِ شما — یا سرویسی که با آن حرف می‌زنید — آن سمتِ نقشه باشد، انتخابِ درستی است.',
@@ -823,7 +823,7 @@ class CloudCatalogController extends Controller
             'note' => $this->locationNote($country),
             'lat_ir' => fa_num((string) $ir),
             'lat_eu' => fa_num((string) $eu),
-            'good' => $this->pick(self::GOOD_FOR[$cont] ?? self::GOOD_FOR['xx']),
+            'good' => $this->localized('good_for.'.$cont, self::GOOD_FOR[$cont] ?? self::GOOD_FOR['xx']),
         ];
     }
 
@@ -1021,9 +1021,10 @@ class CloudCatalogController extends Controller
     {
         $out = [];
         foreach (self::STRINGS as $key => $tr) {
-            $out[$key] = Lang::has('ui.'.$key)
-                ? (string) __('ui.'.$key)
-                : $this->pick($tr);
+            // ru/az/fr/ar: lang/<loc>/cloud-catalog.php, without the en fallback of Lang::has().
+            $out[$key] = Lang::hasForLocale('cloud-catalog.strings.'.$key)
+                ? (string) __('cloud-catalog.strings.'.$key)
+                : (Lang::has('ui.'.$key) ? (string) __('ui.'.$key) : $this->pick($tr));
         }
 
         return $out;
@@ -1038,6 +1039,18 @@ class CloudCatalogController extends Controller
     private function pick(array $tr): mixed
     {
         return $tr[app()->getLocale()] ?? $tr['en'] ?? $tr['fa'] ?? '';
+    }
+
+    /**
+     * متنِ زبان‌های ru/az/fr/ar از lang/<loc>/cloud-catalog.php؛ بقیه از آرایهٔ سه‌زبانه.
+     *
+     * @param  array<string, mixed>  $tr
+     */
+    private function localized(string $path, array $tr): mixed
+    {
+        $key = 'cloud-catalog.'.$path;
+
+        return Lang::hasForLocale($key) ? __($key) : $this->pick($tr);
     }
 
     /** مسیرِ زبانی: fa بی‌پیشوند، بقیه با /en و /tr */
@@ -1071,6 +1084,9 @@ class CloudCatalogController extends Controller
         if (CloudLocation::isGpuCode($code)) {
             return lroute('gpu');
         }
+        if (\App\Support\InternationalMarket::currentSharedHomeLocale() !== null) {
+            return lroute('cloud.location', ['location' => $code]);
+        }
 
         $prefix = AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
 
@@ -1082,6 +1098,9 @@ class CloudCatalogController extends Controller
     /** نشانیِ صفحهٔ فهرست — با همان محافظِ «روتِ هنوز ثبت‌نشده» */
     private function indexUrl(): string
     {
+        if (\App\Support\InternationalMarket::currentSharedHomeLocale() !== null) {
+            return lroute('cloud.index');
+        }
         $prefix = AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
 
         return Route::has($prefix.'cloud.index')
