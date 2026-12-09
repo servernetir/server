@@ -575,7 +575,6 @@ return [
                     ['slug' => 'ai-infrastructure', 'fa' => 'زیرساخت هوش مصنوعی', 'en' => 'AI Infrastructure', 'tr' => 'AI Altyapısı', 'ru' => 'Инфраструктура ИИ', 'az' => 'Süni intellekt infrastrukturu', 'fr' => 'Infrastructure IA', 'ar' => 'البنية التحتية للذكاء الاصطناعي'],
                 ]],
                 ['fa' => 'برنامه‌های آماده', 'en' => 'One-click apps', 'tr' => 'Hazır uygulamalar', 'ru' => 'Приложения в один клик', 'az' => 'Bir kliklə tətbiqlər', 'fr' => 'Applications en un clic', 'ar' => 'تطبيقات بنقرة واحدة', 'items' => [
-                    ['route' => ['community.show'], 'country' => 'IR', 'fa' => 'گفت‌وگوی سرورنت'],
                     ['slug' => 'n8n', 'fa' => 'پلتفرم اتوماسیون n8n', 'en' => 'n8n Automation', 'tr' => 'n8n Otomasyon', 'ru' => 'Автоматизация n8n', 'az' => 'n8n avtomatlaşdırması', 'fr' => 'Automatisation n8n', 'ar' => 'أتمتة n8n'],
                 ]],
                 ['fa' => 'ارتباطات ابری', 'en' => 'Cloud communications', 'tr' => 'Bulut iletişim', 'ru' => 'Облачные коммуникации', 'az' => 'Bulud kommunikasiyaları', 'fr' => 'Communications cloud', 'ar' => 'الاتصالات السحابية', 'items' => [

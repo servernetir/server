@@ -12,6 +12,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Services\Cloud\CloudPricingSnapshot;
 use App\Services\Cloud\ManagedCommunityCatalog;
+use App\Services\Cloud\ProxmoxClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -25,12 +26,16 @@ class CommunityCheckoutTest extends TestCase
     private CloudPlan $plan;
     private Customer $buyer;
     private array $order;
+    private int $nodeRam = 8192;
 
     protected function setUp(): void
     {
         parent::setUp();
         Http::preventStrayRequests();
         Mail::fake();
+        $this->mock(ProxmoxClient::class, function ($mock) {
+            $mock->shouldReceive('availableManagedRamMb')->andReturnUsing(fn () => $this->nodeRam);
+        });
         $this->mock(CloudPricingSnapshot::class, function ($mock) {
             $mock->shouldReceive('current')->andReturn(true);
             $mock->shouldReceive('excludedProviders')->andReturn([]);
@@ -123,6 +128,36 @@ class CommunityCheckoutTest extends TestCase
         $this->assertNotSame('pending', $service->provision_status);
         $this->assertEquals($service->id, $invoice->service_id);
         $this->assertSame('unpaid', $invoice->status);
+    }
+
+    public function test_checkout_measures_the_node_again_after_a_plan_was_displayed(): void
+    {
+        $this->verifyBuyer();
+        $catalog = app(ManagedCommunityCatalog::class);
+        $this->nodeRam = 4096;
+        $this->assertCount(1, $catalog->cards());
+        $this->nodeRam = 4095;
+        $this->submit()->assertSessionHasErrors('plan');
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, Service::count());
+        $this->travel(21)->seconds();
+        $this->assertSame([], $catalog->cards());
+        $this->nodeRam = 0;
+        $this->submit()->assertSessionHasErrors('plan');
+        $this->assertSame(0, Invoice::count());
+    }
+
+    public function test_a_paid_unbooted_order_holds_ram_for_the_next_buyer(): void
+    {
+        $this->verifyBuyer();
+        $this->submit()->assertSessionHasNoErrors();
+        $service = Service::sole();
+        $service->update(['status' => 'awaiting_provision', 'provision_status' => 'pending']);
+        $this->nodeRam = 7000;
+        $this->assertSame([], app(ManagedCommunityCatalog::class)->cards());
+        $this->submit(['community_request_key' => Str::random(40)])->assertSessionHasErrors('plan');
+        $this->assertSame(1, Invoice::count());
+        $this->assertSame(1, Service::count());
     }
 
     public function test_hourly_retries_share_one_debit_and_one_provisioning_request(): void

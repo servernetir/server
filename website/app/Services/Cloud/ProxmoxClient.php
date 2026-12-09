@@ -602,9 +602,7 @@ class ProxmoxClient implements CloudProvider
             }
 
             if ($community || $managedSize) {
-                $capacity = $this->req('GET', '/nodes/'.rawurlencode($node).'/status');
-                $free = (int) ($capacity['body']['data']['memory']['free'] ?? 0);
-                if (! $capacity['ok'] || $free < ((int) ($spec['ram_mb'] ?? 0) + 2048) * 1048576) {
+                if ($this->availableManagedRamMb() < max(1, (int) ($spec['ram_mb'] ?? 0))) {
                     return ['ok' => false, 'transient' => true, 'message' => 'ظرفیت حافظه برای ساخت این سرویس کافی نیست.'] + $fail;
                 }
             }
@@ -727,6 +725,15 @@ class ProxmoxClient implements CloudProvider
 
             return ['ok' => false, 'message' => 'ساختِ سرور با خطای غیرمنتظره روبه‌رو شد.'] + $fail;
         }
+    }
+
+    /** Leave two GiB on the node for host processes. An unreadable capacity cannot back a sale. */
+    public function availableManagedRamMb(): int
+    {
+        $status = $this->req('GET', '/nodes/'.rawurlencode($this->node()).'/status');
+        $free = $status['body']['data']['memory']['free'] ?? null;
+        if (! $status['ok'] || ! is_numeric($free)) { return 0; }
+        return max(0, intdiv((int) $free, 1048576) - 2048);
     }
 
     /** The clone operation reserves its IP in the provider config before copying the disk. */

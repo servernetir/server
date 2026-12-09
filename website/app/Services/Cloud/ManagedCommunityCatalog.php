@@ -7,6 +7,7 @@ use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Models\Service;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
 class ManagedCommunityCatalog
@@ -61,11 +62,26 @@ class ManagedCommunityCatalog
 
     public function cards(): array
     {
-        return $this->plans()->map(fn (CloudPlan $plan) => [
+        $plans = $this->plans();
+        if ($plans->isEmpty()) { return []; }
+        $free = Cache::remember('community:node-capacity', 20, fn () => app(ProxmoxClient::class)->availableManagedRamMb());
+        $available = $free - $this->pendingRamMb();
+        return $plans->filter(fn ($plan) => $plan->ram_mb <= $available)->map(fn (CloudPlan $plan) => [
             'slug' => $plan->slug, 'location' => $plan->location_code, 'name' => $plan->public_name,
             'cpu' => (int) $plan->vcpu, 'ram' => $plan->ramLabel(), 'disk' => $plan->diskLabel(),
             'monthly' => CloudStoreController::priceForCycle($plan, 'monthly'), 'hourly' => $plan->hourlyIrt(),
-        ])->all();
+        ])->values()->all();
+    }
+
+    private function pendingRamMb(bool $lock = false): int
+    {
+        $pending = Service::where('services.status', 'awaiting_provision')
+            ->where('services.cloud_image_key', self::IMAGE)
+            ->where('services.provision_meta->application', self::APPLICATION)
+            ->whereDoesntHave('cloudInstance', fn ($query) => $query->where('status', 'running'))
+            ->join('cloud_plans', 'cloud_plans.id', '=', 'services.cloud_plan_id');
+        if ($lock) { $pending->sharedLock(); }
+        return (int) $pending->pluck('cloud_plans.ram_mb')->sum();
     }
 
     public function find(string $slug, string $location): ?CloudPlan
@@ -76,12 +92,15 @@ class ManagedCommunityCatalog
     /** Recheck the vetted plan and displayed price before committing an invoice or first-hour debit. */
     public function assertQuote(CloudPlan $plan, array $data, int $charge): void
     {
+        // All approved sizes share the Iran node. Serialize admission on one plan, including orders for different sizes.
+        CloudPlan::whereIn('id', (array) config('community.plan_ids'))->orderBy('id')->lockForUpdate()->firstOrFail(['id']);
         $fresh = CloudPlan::whereKey($plan->id)->lockForUpdate()->firstOrFail();
         $available = $this->find($data['plan'], $data['location']);
         $hourly = ($data['billing_mode'] ?? 'cycle') === 'hourly';
         $current = $hourly ? $fresh->hourlyIrt() : CloudStoreController::priceForCycle($fresh, 'monthly');
         $quoted = $data[$hourly ? 'quoted_hourly_irt' : 'quoted_monthly_irt'] ?? null;
-        if (! $available || $available->id !== $fresh->id || $charge <= 0
+        $room = app(ProxmoxClient::class)->availableManagedRamMb() - $this->pendingRamMb(true);
+        if (! $available || $available->id !== $fresh->id || $charge <= 0 || $fresh->ram_mb > $room
             || $current !== $charge || $quoted === null || (int) $quoted !== $charge) {
             throw ValidationException::withMessages(['plan' => 'قیمت یا ظرفیت این پلن تغییر کرده است. گزینه‌های تازه را بررسی کنید.']);
         }
