@@ -94,15 +94,69 @@ OVERLAY_COUNTS = {
 }
 
 
-def expected_rows():
+# Independently pinned Persian community storefront. The live overlay introduces
+# only the public GET and its discovery links. Checkout remains separately deployed.
+COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
+SEO_COMMERCIAL_RELEASES = (SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE)
+COMMUNITY_PINS = (
+    ('website/resources/views/pages/community.blade.php',
+     'servernet_app/resources/views/pages/community.blade.php', 'add',
+     None,
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed',
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed'),
+    ('website/routes/web.php',
+     'servernet_app/routes/web.php', 'overlay',
+     '67158745727caee76f597e21f33d3daad07e95937e63438162cec500de7b5114',
+     '7f61eafd2f1bde48da555782fcecd834b6d7decf3697ed00b6bb341367c8b469',
+     'f96be1dde203b380fc1bbca5d28c11031293d1759d0a7353fe9e9de7d5ec0309'),
+    ('website/app/Providers/AppServiceProvider.php',
+     'servernet_app/app/Providers/AppServiceProvider.php', 'overlay',
+     '2f5d3a1f3e82147a63702b8bf8d202e29a70981aa25d2fc346c00514f9cbc2f7',
+     '8308cce483f5fb2a29ab0c748551178e17ab151d06b6294384fc3dc9e7f1251e',
+     '77cae2e65a64a88ad33ec960213d8fd91675b1f2f4192e05135820f1139a0226'),
+    ('website/config/servernet.php',
+     'servernet_app/config/servernet.php', 'overlay',
+     '507266267bd1327ee2c84ffa0ba16a9be6ba48c88bbe565a2a7b7edbb2a22f01',
+     'e3a6fbba62084c7f72088d55989581f0df3ef1c5e4333cbbdb160b0a1aa6a95a',
+     '4c9db6372548fd876cd926ad35caca71f514ef32ce5f72f3b16036c3b1bd6c63'),
+    ('website/resources/views/pages/blog-post.blade.php',
+     'servernet_app/resources/views/pages/blog-post.blade.php', 'replace',
+     '2ee6775799c39b582f3f9fcef9c3c700e4749f608c0e3bada0bd94c62fcbeb3f',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26'),
+    ('website/app/Http/Controllers/SiteController.php',
+     'servernet_app/app/Http/Controllers/SiteController.php', 'overlay',
+     'a996df57ea37797a749b8af904256058a447b202a741540dc2621e29c6a8dc57',
+     '56e8810c8ff67d16809bc7593af92a2ff2a606db1885c210a0d53060d98c539a',
+     '53ac7c59665a626fe52f92c3138d219cffe3fbcdab1ef7964c32992a82a361e7'),
+)
+COMMUNITY_OVERLAYS = {'website/app/Http/Controllers/SiteController.php': 1,
+ 'website/app/Providers/AppServiceProvider.php': 1,
+ 'website/config/servernet.php': 1,
+ 'website/routes/web.php': 1}
+
+
+def overlay_counts(release):
+    return {SEO_COMMERCIAL_RELEASE: OVERLAY_COUNTS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_OVERLAYS}[release]
+
+
+def expected_rows(release=SEO_COMMERCIAL_RELEASE):
+    pins = {SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS}[release]
     return [{'source': source, 'destination': destination, 'operation': operation,
              'before': before, 'after': after}
-            for source, destination, operation, before, after, _ in PINS]
+            for source, destination, operation, before, after, _ in pins]
 
 
-def expected_profile():
-    return {'release': SEO_COMMERCIAL_RELEASE, 'repository': 'servernetir/server',
-            'manifest_commit': MANIFEST_COMMIT, 'git_source_commit': SOURCE_COMMIT,
-            'manifest_sha256': MANIFEST_SHA256, 'overlay_sha256': OVERLAYS_SHA256,
+def expected_profile(release=SEO_COMMERCIAL_RELEASE):
+    specs = {
+        SEO_COMMERCIAL_RELEASE: (MANIFEST_COMMIT, SOURCE_COMMIT, MANIFEST_SHA256, OVERLAYS_SHA256, PINS),
+        COMMUNITY_PUBLIC_RELEASE: ('ff1acd404b162a1afed9b9b9ba1da44b8f006163', '030e8de25128f70564dd76957dbc7519ce151364',
+                                   '14bccffe33214dcbe680786d1cb90643ee3c9c23d69ff8e69cb2203a558ec4a0',
+                                   '8e1443c1fa212b38aa75934adc02f44ca1f5eea9d48bf6c5b96ae5b677236ead', COMMUNITY_PINS),
+    }
+    manifest, source_commit, manifest_sha, overlay_sha, pins = specs[release]
+    return {'release': release, 'repository': 'servernetir/server',
+            'manifest_commit': manifest, 'git_source_commit': source_commit,
+            'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha,
             'git_blobs': [{'source': source, 'destination': destination, 'sha256': blob}
-                          for source, destination, _, _, _, blob in PINS]}
+                          for source, destination, _, _, _, blob in pins]}
