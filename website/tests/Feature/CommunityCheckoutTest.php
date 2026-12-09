@@ -226,4 +226,15 @@ class CommunityCheckoutTest extends TestCase
         $this->assertEquals(-$this->order['quoted_hourly_irt'], CreditEntry::where('reason', 'cloud_hourly')->sole()->amount);
         $this->assertSame(0, Invoice::count());
     }
+    public function test_public_community_page_targets_iranian_discord_search_intent(): void
+    {
+        $this->get('/cloud/community')
+            ->assertOk()
+            ->assertSee('دیسکورد ایرانی | ساخت سرور اختصاصی مشابه دیسکورد در ایران - سرورنت')
+            ->assertSee('دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران')
+            ->assertSee('community-seo-guide')
+            ->assertSee('این محصول، اپلیکیشن رسمی Discord')
+            ->assertDontSee('دیسکورت ایرانی');
+    }
+
 }
