@@ -133,6 +133,36 @@ class ManagedN8nTest extends TestCase
         $this->assertFalse(app(ManagedN8nCatalog::class)->plans()->contains('id', $iran->id));
     }
 
+    public function test_iran_keeps_selling_at_the_last_turkish_price_while_turkey_is_unverified(): void
+    {
+        Setting::put('n8n_iran_sales_enabled', '1');
+        Setting::put('cloud_disabled_providers', 'proxmox');
+        $ir = $this->plan('proxmox', ['price_irt' => 100000]);
+        $tr = $this->plan('vpstc', ['price_irt' => 1000000]);
+        // Turkish catalogue read failed: Turkey is excluded and its plan is no longer sellable.
+        $this->mock(CloudPricingSnapshot::class, function ($m) {
+            $m->shouldReceive('current')->andReturnUsing(fn ($provider = null) => $provider !== 'vpstc');
+            $m->shouldReceive('excludedProviders')->andReturn(['vpstc']);
+        });
+        $tr->update(['is_active' => false, 'in_stock' => false]);
+        $catalog = app(ManagedN8nCatalog::class);
+        $this->assertSame($tr->id, $catalog->source($ir, true)->id);
+        $this->assertSame(1200000, $catalog->quote($ir, 'monthly', true));
+        $this->assertTrue($catalog->plans()->contains('id', $ir->id));
+        $this->assertFalse($catalog->plans()->contains('id', $tr->id));
+        $cards = collect($catalog->cards());
+        $this->assertSame(['IR'], $cards->pluck('country')->unique()->values()->all());
+        $this->assertSame(1200000, $cards->firstWhere('country', 'IR')['cycles']['monthly']);
+        // Once Turkey recovers, Iran follows the fresh Turkish price again.
+        $this->mock(CloudPricingSnapshot::class, function ($m) {
+            $m->shouldReceive('current')->andReturn(true);
+            $m->shouldReceive('excludedProviders')->andReturn([]);
+        });
+        $tr->update(['is_active' => true, 'in_stock' => true, 'price_irt' => 1500000]);
+        $this->assertSame(1800000, app(ManagedN8nCatalog::class)->quote($ir, 'monthly', true));
+        Http::assertNothingSent();
+    }
+
     public function test_no_iran_price_without_a_comparable_turkish_plan(): void
     {
         $ir = $this->plan('proxmox');
