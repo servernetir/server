@@ -1158,7 +1158,8 @@ SystemHealth::stuckServices() فقط pending/running/failed/manual را می‌�
   جلو می‌برد، این قاعده هرگز نمی‌تواند اضافه‌کسر کند.
 - توقفِ متر «سواریِ مجانی» نیست: همان ردیف‌ها در `CloudDeliveryWatch::stalled()`
   و `SystemHealth::undeliveredCloud()` قرمزند.
-- کف اعتبار شروع یک منبع دارد: `CloudPlan::HOURLY_START_MIN_HOURS = 24`.
+- کف اعتبار شروع یک منبع دارد: `CloudPlan::hourlyStartHours()` — GPU
+  `HOURLY_START_MIN_HOURS = 24`، سرور مجازی `HOURLY_VPS_START_MIN_HOURS = 1` (تصمیم مالک ۹ دسامبر ۲۰۲۶).
   پیش از کسر ساعت نخست سنجیده می‌شود و شرط نگه‌داشتن دائمی مانده نیست.
   `ui.cvb_hourly_min_suf` همچنان بی‌عدد است و پیام کنترلر `:hours` را از ثابت می‌گیرد.
 - سیاست مصوب ۳۱ اکتبر در [گزارش اعتبار ساعتی](../docs/project/HOURLY-RUNTIME-CREDIT-2026-10-31.md):

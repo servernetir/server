@@ -733,10 +733,33 @@ class CloudPlan extends Model
      */
     public const HOURLY_START_MIN_HOURS = 24;
 
-    /** حداقلِ اعتبارِ لازم برای شروعِ ساعتی = ۲۴ ساعت (تومان). */
+    /**
+     * Hourly VPS (and VPS-based apps) start with one paid hour of credit.
+     * Owner decision, 9 Dec 2026: «مشتری بتونه همون پول یک ساعتشو بده و یک
+     * ساعت هم استفاده کنه». The 24-hour start rule stays for GPU only.
+     * Paid standby after credit-out is still funded by `HourlyHold`'s reserve,
+     * so this floor no longer has to match the retention window.
+     */
+    public const HOURLY_VPS_START_MIN_HOURS = 1;
+
+    /** GPU line: Salad/interruptible cards, any plan with a GPU model, dedicated GPU. */
+    public function isGpuPlan(): bool
+    {
+        return (bool) $this->is_interruptible || filled($this->gpu_model)
+            || (int) $this->gpu_count > 0 || $this->isRobotGpu()
+            || CloudLocation::isGpuCode((string) $this->location_code);
+    }
+
+    /** Hours of credit needed to start this plan hourly: 24 for GPU, 1 for VPS. */
+    public function hourlyStartHours(): int
+    {
+        return $this->isGpuPlan() ? self::HOURLY_START_MIN_HOURS : self::HOURLY_VPS_START_MIN_HOURS;
+    }
+
+    /** حداقلِ اعتبارِ لازم برای شروعِ ساعتی (تومان): GPU ۲۴ ساعت، سرور مجازی ۱ ساعت. */
     public function hourlyStartMinIrt(): int
     {
-        return $this->hourlyIrt() * self::HOURLY_START_MIN_HOURS;
+        return $this->hourlyIrt() * $this->hourlyStartHours();
     }
 
     public function costRose(): bool

@@ -84,10 +84,13 @@ class CloudHourlyBillingTest extends TestCase
         $this->assertSame(5000, $plan->hourlyIrt());
         // ۷۲۰ سنت ÷ ۷۲۰ = ۱ سنت/ساعت
         $this->assertSame(1, $plan->hourlyEurCents());
-        // حداقلِ شروع = ۲۴ ساعت (تصمیمِ کارفرما، شهریور ۱۴۰۵: برابر با مهلتِ
-        // تعلیق، تا نه ما ضرر کنیم نه مشتری) — و از **یک** ثابت
+        // حداقلِ شروع (تصمیمِ کارفرما، ۹ دسامبر ۲۰۲۶): سرور مجازی ۱ ساعت، GPU ۲۴ ساعت.
+        // نگهداریِ پس از اتمامِ اعتبار جدا از ذخیرهٔ HourlyHold پرداخت می‌شود.
         $this->assertSame(24, CloudPlan::HOURLY_START_MIN_HOURS);
-        $this->assertSame(5000 * CloudPlan::HOURLY_START_MIN_HOURS, $plan->hourlyStartMinIrt());
+        $this->assertSame(1, CloudPlan::HOURLY_VPS_START_MIN_HOURS);
+        $this->assertSame(5000 * CloudPlan::HOURLY_VPS_START_MIN_HOURS, $plan->hourlyStartMinIrt());
+        $gpu = new CloudPlan(['price_irt' => 3_600_000, 'price_eur_cents' => 720, 'gpu_model' => 'RTX 4090']);
+        $this->assertSame(5000 * CloudPlan::HOURLY_START_MIN_HOURS, $gpu->hourlyStartMinIrt());
     }
 
     // ═══════════ کسرِ ساعتی ═══════════

@@ -258,7 +258,6 @@ foreach ($report as $locale => $groups) {
         'ct_hours_d' => ['24/7', '9:00', '18:00'],
         'tl_seo_lead' => ['40+'],
         'cvb_e_rate' => [':sec'],
-        'cvb_hourly_existing_suf' => ['24'],
         'cvb_hourly_end_suspend' => ['24'],
         'cvb_e_hourly_credit' => [':hours', ':min', ':bal'],
         'cvb_e_hourly_credit_combined' => [':hours', ':min', ':bal'],

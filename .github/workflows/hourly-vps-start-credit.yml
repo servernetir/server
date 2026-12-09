@@ -1,0 +1,101 @@
+name: Hourly VPS start credit and top-up page
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Models/CloudPlan.php'
+      - 'website/app/Services/Cloud/HourlyStartCredit.php'
+      - 'website/app/Services/Cloud/HourlyHold.php'
+      - 'website/app/Http/Controllers/Account/CloudStoreController.php'
+      - 'website/app/Http/Controllers/Account/PaymentController.php'
+      - 'website/app/Http/Controllers/HourlyVpsController.php'
+      - 'website/resources/views/account/topup.blade.php'
+      - 'website/resources/views/account/payment-result.blade.php'
+      - 'website/resources/views/account/cloud-store.blade.php'
+      - 'website/resources/views/pages/vps-hourly.blade.php'
+      - 'website/lang/*/topup.php'
+      - 'website/lang/*/ui.php'
+      - 'website/tests/Feature/TopupPageTest.php'
+      - 'website/tests/Feature/HourlyStartCreditTest.php'
+      - 'website/tests/Feature/HourlyRuntimeCreditTest.php'
+      - '.github/workflows/hourly-vps-start-credit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hourly-vps-start-credit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ENV: testing
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install exact dependencies in isolated checkout
+        run: |
+          test ! -e .env
+          composer install --prefer-dist --no-progress --no-scripts --no-plugins
+          php artisan package:discover --ansi
+      - name: Lint changed PHP
+        run: |
+          for f in app/Models/CloudPlan.php app/Services/Cloud/HourlyStartCredit.php \
+                   app/Http/Controllers/Account/CloudStoreController.php app/Http/Controllers/Account/PaymentController.php \
+                   app/Http/Controllers/HourlyVpsController.php lang/*/topup.php lang/*/ui.php resources/content/n8n-seo.php; do
+            php -l "$f" >/dev/null
+          done
+      - name: Hourly start credit, top-up and related billing tests (head)
+        env:
+          FILTER: 'TopupPageTest|HourlyStartCreditTest|CloudStoreTest|CloudHourlyBillingTest|HourlyVpsPageTest|HourlyCreditControlTest|HourlyBillingHoldTest|HourlyRuntimeCreditTest|AiBillingDisplayTest|ForeignPanelLocaleTest|GpuRequestFundingTest|GpuRequestPresentationTest|GpuCapacityOrdersTest|CommunityStore|N8n'
+        run: |
+          php vendor/bin/phpunit --filter="$FILTER" --log-junit "$RUNNER_TEMP/head.xml" || true
+          test -s "$RUNNER_TEMP/head.xml"
+      # Several of these suites are not run by any other workflow and already fail
+      # on develop in a bare CI checkout (no pricing snapshot / sale gates). Run the
+      # same filter on the base commit and fail only on tests this PR breaks.
+      - name: Same tests on the base commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FILTER: 'TopupPageTest|HourlyStartCreditTest|CloudStoreTest|CloudHourlyBillingTest|HourlyVpsPageTest|HourlyCreditControlTest|HourlyBillingHoldTest|HourlyRuntimeCreditTest|AiBillingDisplayTest|ForeignPanelLocaleTest|GpuRequestFundingTest|GpuRequestPresentationTest|GpuCapacityOrdersTest|CommunityStore|N8n'
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git worktree add "$RUNNER_TEMP/base" FETCH_HEAD
+          cd "$RUNNER_TEMP/base/website"
+          composer install --prefer-dist --no-progress --no-scripts --no-plugins
+          php artisan package:discover --ansi
+          php vendor/bin/phpunit --filter="$FILTER" --log-junit "$RUNNER_TEMP/base.xml" || true
+          test -s "$RUNNER_TEMP/base.xml"
+      - name: Fail on tests this PR breaks
+        run: |
+          python3 - "$RUNNER_TEMP/base.xml" "$RUNNER_TEMP/head.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          def load(path):
+              res = {}
+              for tc in ET.parse(path).iter('testcase'):
+                  name = tc.get('class', '') + '::' + tc.get('name', '')
+                  bad = tc.find('failure') is not None or tc.find('error') is not None
+                  res[name] = 'bad' if bad else ('skip' if tc.find('skipped') is not None else 'ok')
+              return res
+          base, head = load(sys.argv[1]), load(sys.argv[2])
+          pre = sorted(n for n, s in head.items() if s == 'bad' and base.get(n) == 'bad')
+          new = sorted(n for n, s in head.items() if s == 'bad' and base.get(n) != 'bad')
+          fixed = sorted(n for n, s in base.items() if s == 'bad' and head.get(n) == 'ok')
+          print(f'head: {len(head)} tests, {sum(s == "bad" for s in head.values())} failing')
+          print(f'already failing on base (not caused by this PR): {len(pre)}')
+          for n in pre: print('  base-red ', n)
+          for n in fixed: print('  now-green', n)
+          for n in new: print('  NEW FAIL ', n)
+          if not head or new:
+              sys.exit(1)
+          PY

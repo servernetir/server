@@ -712,23 +712,18 @@ class CloudStoreTest extends TestCase
         $floor = $plan->hourlyStartMinIrt();
 
         $this->assertSame(800, $rate);
-        $this->assertSame(800 * \App\Models\CloudPlan::HOURLY_START_MIN_HOURS, $floor);
+        $this->assertSame(800 * \App\Models\CloudPlan::HOURLY_VPS_START_MIN_HOURS, $floor);
 
         /*
-        | 🔴 کف و مهلتِ تعلیق باید برابر بمانند — تصمیمِ صریحِ کارفرما.
-        |
-        | اگر کف کمتر از مهلت شود، مشتری کمتر از آنچه رایگان نگهش می‌داریم
-        | پرداخت کرده و تفاوت از جیبِ ما می‌رود؛ اگر بیشتر شود، پولی گرفته‌ایم
-        | که بابتش سرویسی نداده‌ایم. این ادعا همان چیزی است که «نه ما ضرر کنیم
-        | نه مشتری» را قفل می‌کند، و عمداً عددِ خام نمی‌نویسد تا با تغییرِ
-        | آگاهانهٔ هر دو، همچنان درست بماند.
+        | 🔴 تصمیمِ کارفرما (۹ دسامبر ۲۰۲۶): سرور مجازیِ ساعتی با اعتبارِ **یک
+        | ساعت** شروع می‌شود؛ قاعدهٔ ۲۴ ساعت فقط برای GPU است. ضررِ نگهداری
+        | دیگر به برابریِ کف و مهلت بند نیست: `HourlyHold` ذخیرهٔ جدا دارد.
+        | پس فقط GPU باید با مهلت برابر بماند.
         */
         $grace = new \ReflectionClassConstant(\App\Console\Commands\CloudMeterHourly::class, 'SUSPEND_GRACE_HOURS');
-        $this->assertSame(
-            $grace->getValue(),
-            \App\Models\CloudPlan::HOURLY_START_MIN_HOURS,
-            'کفِ اعتبارِ خرید و مهلتِ تعلیق باید برابر باشند — یکی را بدونِ دیگری عوض نکن'
-        );
+        $this->assertSame($grace->getValue(), \App\Models\CloudPlan::HOURLY_START_MIN_HOURS,
+            'کفِ شروعِ GPU همان ۲۴ ساعت می‌ماند');
+        $this->assertSame(1, $plan->hourlyStartHours(), 'سرور مجازیِ ساعتی فقط اعتبارِ یک ساعت می‌خواهد');
 
         // یک تومان کم‌تر → رد، و هیچ کسری
         $poor = $this->customer();
@@ -752,7 +747,7 @@ class CloudStoreTest extends TestCase
 
         $plan = \App\Models\CloudPlan::where('slug', 'cv-2c-4g-40d-de-frankfurt')->firstOrFail();
         $customer = $this->customer();
-        $this->topup($customer, 1000);
+        $this->topup($customer, 500);
 
         $errors = $this->order($customer, ['billing_mode' => 'hourly'])
             ->assertSessionHasErrors('billing_mode')
@@ -762,7 +757,7 @@ class CloudStoreTest extends TestCase
 
         $this->assertStringContainsString(cloud_price($plan->hourlyStartMinIrt()), $msg,
             'مبلغِ پیام باید از hourlyStartMinIrt() بیاید، نه از یک حسابِ دومِ داخلِ کنترلر');
-        $this->assertStringContainsString(fa_num(\App\Models\CloudPlan::HOURLY_START_MIN_HOURS), $msg);
+        $this->assertStringContainsString(fa_num($plan->hourlyStartHours()).' ساعت', $msg);
 
         /*
         | ⚠️ این ادعا قبلاً «۲۴ ساعت نباشد» بود، چون آن روز ۲۴ عددِ کهنه بود.

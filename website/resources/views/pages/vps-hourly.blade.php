@@ -36,7 +36,7 @@
   $hvFaq = [
       ['q' => __('ui.hv_faq1_q'), 'a' => __('ui.hv_faq1_a')],
       ['q' => __('ui.hv_faq2_q'), 'a' => $hvFaq2],
-      ['q' => __('ui.hv_faq3_q'), 'a' => __('ui.hv_faq3_a', $hvRep)],
+      ['q' => __('ui.hv_faq3_q'), 'a' => __('ui.hv_faq3_a', ['hours' => $isFa ? fa_num(\App\Services\Cloud\HourlyHold::GRACE_HOURS) : (string) \App\Services\Cloud\HourlyHold::GRACE_HOURS] + $hvRep)],
       ['q' => __('ui.hv_faq4_q'), 'a' => __('ui.hv_faq4_a')],
       ['q' => __('ui.hv_faq5_q'), 'a' => $hvFaq5],
       ['q' => __('ui.hv_faq6_q'), 'a' => __('ui.hv_faq6_a')],

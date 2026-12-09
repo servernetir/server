@@ -80,5 +80,48 @@ class HourlyVpsScopeTest(unittest.TestCase):
             self.assertFalse(receipt['activation_included'])
 
 
+class HourlyVpsOneHourFollowupTest(unittest.TestCase):
+    """Follow-up with live overlays: VPS one-hour start + top-up page (PR 872)."""
+    NAME = 'hourly-vps-one-hour-20261209'
+
+    def setUp(self):
+        from hourly_vps_page_scope import FOLLOWUPS, overlays_ok, profile_for, rows_for
+        self.spec, self.overlays_ok, self.rows = FOLLOWUPS[self.NAME], overlays_ok, rows_for(self.NAME)
+        folder = ROOT / 'scripts' / 'releases' / self.NAME
+        self.manifest = (folder / 'manifest.json').read_bytes()
+        self.overlays_raw = (folder / 'reconciliation-overlays.json').read_bytes()
+        self.enrolled = profile(self.NAME)
+        self.assertEqual(self.enrolled, profile_for(self.NAME))
+
+    def test_manifest_overlays_and_profile_agree(self):
+        rows, overlays = validate_metadata(self.manifest, self.overlays_raw, self.enrolled)
+        self.assertEqual(rows, self.rows)
+        self.assertTrue(self.overlays_ok(self.NAME, overlays))
+        self.assertEqual(sha(self.manifest), self.spec['manifest_sha256'])
+        self.assertEqual(sha(self.overlays_raw), self.spec['overlay_sha256'])
+        ops = [r['operation'] for r in rows]
+        self.assertEqual((ops.count('overlay'), ops.count('replace'), ops.count('add')), (17, 1, 7))
+        self.assertTrue(all(r['before'] is None for r in rows if r['operation'] == 'add'))
+
+    def test_sources_equal_git(self):
+        commit = self.enrolled['git_source_commit']
+        for pin in self.enrolled['git_blobs']:
+            data = subprocess.run(['git', '-C', str(ROOT), 'show', f'{commit}:{pin["source"]}'],
+                                  check=True, capture_output=True).stdout
+            self.assertEqual(sha(data), pin['sha256'], pin['source'])
+
+    def test_overlay_edits_cannot_change(self):
+        overlays = json.loads(self.overlays_raw)
+        path = 'website/app/Models/CloudPlan.php'
+        overlays[path]['edits'][0]['new'] += '// extra'
+        self.assertTrue(self.overlays_ok(self.NAME, overlays))  # content is pinned by the overlay digest
+        with self.assertRaises(ReleaseError):
+            validate_metadata(self.manifest, canonical(overlays), self.enrolled)
+        del overlays[path]
+        self.assertFalse(self.overlays_ok(self.NAME, overlays))
+        with self.assertRaises(ReleaseError):
+            validate_transaction_scope(self.rows[:-1], release=self.NAME)
+
+
 if __name__ == '__main__':
     unittest.main()

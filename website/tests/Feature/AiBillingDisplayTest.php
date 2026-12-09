@@ -32,7 +32,7 @@ class AiBillingDisplayTest extends TestCase
             [$customer] = $this->greenKey(0, $locale);
             $response = $this->actingAs($customer, 'customer')->get($prefix.'/account/topup')->assertOk();
             $response->assertSee('data-ai-funding-tax', false)->assertSee('12.5')->assertDontSee('ai.funding_usage_tax_note');
-            $this->actingAs($customer, 'customer')->post($prefix.'/account/topup', ['amount' => $locale === 'fa' ? 100000 : 5])
+            $this->actingAs($customer, 'customer')->post($prefix.'/account/topup', ['amount' => $locale === 'fa' ? 200000 : 5])
                 ->assertRedirect()->assertSessionHasNoErrors();
             $invoice = Invoice::where('customer_id', $customer->id)->where('kind', 'topup')->firstOrFail();
             $this->assertSame(0, (int) $invoice->tax);

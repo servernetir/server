@@ -1,0 +1,135 @@
+{
+  "release": "hourly-vps-one-hour-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "6a70f3f3efb9d04b8001ebbb9c39024d8cccfd1e",
+  "git_source_commit": "2482b59743f8789ffef752531d9158aa12210c41",
+  "manifest_sha256": "40f15b6b99bd635ffbfe5bcc753187c00291ae0e415ee3112c9356642177667a",
+  "overlay_sha256": "73d9e70978baa25eb3866676769476c4c621b0efd23064f2045fe2a2f384d1cc",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Controllers/Account/CloudStoreController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CloudStoreController.php",
+      "sha256": "bc482142c5d8069fb42f0db0614ae7263077e512436002d9ad9b9baba497f6da"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/PaymentController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/PaymentController.php",
+      "sha256": "39dbc0cdd168fea7628b65c5e95867ff54df1804541fbdb50275ee81082fde70"
+    },
+    {
+      "source": "website/app/Http/Controllers/HourlyVpsController.php",
+      "destination": "servernet_app/app/Http/Controllers/HourlyVpsController.php",
+      "sha256": "892c2a649ea06e1af58e6add43151c823be44d64dad88496ebf1dd5df35b189b"
+    },
+    {
+      "source": "website/app/Models/CloudPlan.php",
+      "destination": "servernet_app/app/Models/CloudPlan.php",
+      "sha256": "cddf9c3b042df58ab410f7c6e985576f7a8c83d5009158a4641b13cf6ecbb950"
+    },
+    {
+      "source": "website/app/Services/Cloud/HourlyStartCredit.php",
+      "destination": "servernet_app/app/Services/Cloud/HourlyStartCredit.php",
+      "sha256": "b0b8b0f1f14d062c7acf0a1607bc2040d4885427190e546cbcf3ae4508aa775c"
+    },
+    {
+      "source": "website/lang/ar/ui.php",
+      "destination": "servernet_app/lang/ar/ui.php",
+      "sha256": "98ce59534c34ed6eb1ba4d84240577c25ecac4f9b1bff307a580a180279d03b5"
+    },
+    {
+      "source": "website/lang/az/ui.php",
+      "destination": "servernet_app/lang/az/ui.php",
+      "sha256": "bf4ce05c8becf6ee327f41c3f6037222be2d14e988c4e8387ed60b407b83ddcf"
+    },
+    {
+      "source": "website/lang/en/ui.php",
+      "destination": "servernet_app/lang/en/ui.php",
+      "sha256": "899b5834b164279fc64b500409c6d980c7fbe9f8f139737448d43ad6ba97760b"
+    },
+    {
+      "source": "website/lang/fa/ui.php",
+      "destination": "servernet_app/lang/fa/ui.php",
+      "sha256": "fabbd20305be3ddea5c4f0271ca7342053e648d513ce9132c8cdf9d0ee2f7ff5"
+    },
+    {
+      "source": "website/lang/fr/ui.php",
+      "destination": "servernet_app/lang/fr/ui.php",
+      "sha256": "ed57bd63478cd37bca8e5cf6d9d1a198d1ef2e87a08975915eb102520e3714d9"
+    },
+    {
+      "source": "website/lang/ru/ui.php",
+      "destination": "servernet_app/lang/ru/ui.php",
+      "sha256": "abbfddd38a3ade48693c8e179efd01a445335fc4b8f77349e80eb9a38845ba53"
+    },
+    {
+      "source": "website/lang/tr/ui.php",
+      "destination": "servernet_app/lang/tr/ui.php",
+      "sha256": "3b04b4aac2c973351b0e8dd855d17f81bdb58d8deb1d8c8481fe111a207d0d27"
+    },
+    {
+      "source": "website/resources/content/n8n-seo.php",
+      "destination": "servernet_app/resources/content/n8n-seo.php",
+      "sha256": "87ddc4a2524d40bdf1f600d1603b71ffb1456bf55656777e1608827b97618ef8"
+    },
+    {
+      "source": "website/resources/views/account/cloud-store.blade.php",
+      "destination": "servernet_app/resources/views/account/cloud-store.blade.php",
+      "sha256": "1b40eeef014b9df64555841aaf8e21d9800f13f3aa0630a578eccea786acbf08"
+    },
+    {
+      "source": "website/resources/views/account/community-store.blade.php",
+      "destination": "servernet_app/resources/views/account/community-store.blade.php",
+      "sha256": "a8ae623e784a4b43e51a06a91d8e43f90d5f8211da8c11d8c11b401c30091546"
+    },
+    {
+      "source": "website/resources/views/account/payment-result.blade.php",
+      "destination": "servernet_app/resources/views/account/payment-result.blade.php",
+      "sha256": "1414f42d74b25425a0a4f01f4c0fc952a6bfeef2684d7e514b0ab97586aa61fa"
+    },
+    {
+      "source": "website/resources/views/pages/vps-hourly.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-hourly.blade.php",
+      "sha256": "412e5e180db5518c49ba032aba0c4263305fe2e0ef6881aa7e9394217d0c98b4"
+    },
+    {
+      "source": "website/resources/views/account/topup.blade.php",
+      "destination": "servernet_app/resources/views/account/topup.blade.php",
+      "sha256": "94ae449c515302d7134892cc7dedf1b14d86b0df3c9ce4e053498111d4dd97eb"
+    },
+    {
+      "source": "website/lang/fa/topup.php",
+      "destination": "servernet_app/lang/fa/topup.php",
+      "sha256": "967b956139cf4ade3f1ee8faaf4b735d8234bb9571003baf7cedeb31bfefb691"
+    },
+    {
+      "source": "website/lang/en/topup.php",
+      "destination": "servernet_app/lang/en/topup.php",
+      "sha256": "a555f0cdf0302f902b1ebd4b6ea96c66653993a64f0a947aa0e3dc1a06a62ac6"
+    },
+    {
+      "source": "website/lang/tr/topup.php",
+      "destination": "servernet_app/lang/tr/topup.php",
+      "sha256": "87cedd21d9e9a5ed00aeafc6b45a3e4d5096e25b9eebbee73a7c6286447baa6f"
+    },
+    {
+      "source": "website/lang/ru/topup.php",
+      "destination": "servernet_app/lang/ru/topup.php",
+      "sha256": "bc520e7a356d1ebe1e1e8cd665f883fd7c774cf8881c2efe474977fe1cea3b10"
+    },
+    {
+      "source": "website/lang/az/topup.php",
+      "destination": "servernet_app/lang/az/topup.php",
+      "sha256": "970d8e62df2841430ca20a43a99e70b2836465107403d8ec8a4cf9e910d925cf"
+    },
+    {
+      "source": "website/lang/fr/topup.php",
+      "destination": "servernet_app/lang/fr/topup.php",
+      "sha256": "c4fa0e1b8c19ec1feb75f5f28e171af850746ba57663f5284c4ce813ee1e093f"
+    },
+    {
+      "source": "website/lang/ar/topup.php",
+      "destination": "servernet_app/lang/ar/topup.php",
+      "sha256": "2ae6f079270b423101e2c7712534013a55844812905a18bbee1befb62acbce18"
+    }
+  ]
+}

@@ -652,7 +652,7 @@ class PaymentController extends Controller
 
         // روش پرداخت دیگر این‌جا انتخاب نمی‌شود؛ فقط مبلغ. بعد به صفحهٔ فاکتور
         // می‌رود که همهٔ روش‌ها (آنلاین، بله، واریز به حساب، کریپتو) آن‌جاست.
-        return view('account.topup', AccountController::shell('invoices') + [
+        return view('account.topup', AccountController::shell('invoices') + $this->topupContext() + [
             'balance' => $this->balance($customer->id),
         ]);
     }
@@ -705,6 +705,48 @@ class PaymentController extends Controller
         return $invoice ? redirect()->route($this->rp().'account.invoice', $invoice) : back();
     }
 
+    /**
+     * Owner decision (9 Dec 2026): the smallest manual top-up is 200,000 toman.
+     * Arvan traffic funding and GPU shortfall invoices keep their own amounts.
+     */
+    public const MIN_TOPUP_IRT = 200_000;
+
+    /**
+     * Order hand-off for the top-up page: the store sends `return` (its own
+     * order URL) and `need` (the shortfall). The path is kept in the session
+     * so the payment result can offer "continue your order" after the gateway.
+     *
+     * @return array{topupReturn: ?string, topupNeed: int, topupSuggest: int}
+     */
+    private function topupContext(): array
+    {
+        $request = request();
+        $return = self::safeReturnPath((string) $request->query('return', ''));
+        if ($return !== null) {
+            session(['topup_return' => $return]);
+        }
+        $return ??= self::safeReturnPath((string) session('topup_return', ''));
+        $need = max(0, min((int) $request->query('need', 0), self::MAX_TOPUP));
+        $suggest = $need > 0 ? max(self::MIN_TOPUP_IRT, (int) (ceil($need / 10_000) * 10_000)) : 0;
+
+        return ['topupReturn' => $return, 'topupNeed' => $need, 'topupSuggest' => min($suggest, self::MAX_TOPUP)];
+    }
+
+    /** Only a same-site panel path (never a host, scheme or protocol-relative URL). */
+    public static function safeReturnPath(string $path): ?string
+    {
+        $path = trim($path);
+        if ($path === '' || strlen($path) > 1000 || ! str_starts_with($path, '/') || str_starts_with($path, '//')
+            || str_contains($path, '\\') || preg_match('/[\x00-\x20\x7F]/', $path)) {
+            return null;
+        }
+
+        $route = (string) parse_url($path, PHP_URL_PATH);
+
+        return preg_match('#^(/[a-z]{2})?/account/[a-z0-9/_-]+$#', $route) === 1
+            && ! preg_match('#/account/(topup|invoices?)(/|$)#', $route) ? $path : null;
+    }
+
     public function topup(Request $request): RedirectResponse
     {
         if ($request->has('gpu_service_id')) {
@@ -734,7 +776,7 @@ class PaymentController extends Controller
             $amount = (int) (ceil(((int) $request->integer('amount')) * $rate / 10_000) * 10_000);
         } else {
             $request->validate([
-                'amount' => ['required', 'integer', 'min:1000', 'max:'.self::MAX_TOPUP],
+                'amount' => ['required', 'integer', 'min:'.($request->has('traffic_service_id') ? 1000 : self::MIN_TOPUP_IRT), 'max:'.self::MAX_TOPUP],
             ], [], ['amount' => __('ui.top_amount_label')]);
 
             $amount = (int) $request->integer('amount');

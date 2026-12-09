@@ -243,9 +243,10 @@ def valid_overlays(overlays):
 FOLLOWUPS = {}
 
 
-def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins):
+def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins, overlay_counts=None):
     FOLLOWUPS[release] = {'manifest_commit': manifest_commit, 'source_commit': source_commit,
-                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins)}
+                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins),
+                          'overlay_counts': dict(overlay_counts or {})}
 
 
 EMPTY_OVERLAYS_SHA256 = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
@@ -393,6 +394,165 @@ _register(
     ),
 )
 
+_register(
+    'hourly-vps-one-hour-20261209',
+    manifest_commit='6a70f3f3efb9d04b8001ebbb9c39024d8cccfd1e',
+    source_commit='2482b59743f8789ffef752531d9158aa12210c41',
+    manifest_sha='40f15b6b99bd635ffbfe5bcc753187c00291ae0e415ee3112c9356642177667a',
+    overlay_sha='73d9e70978baa25eb3866676769476c4c621b0efd23064f2045fe2a2f384d1cc',
+    pins=(
+        # Owner decision (9 Dec 2026, PR 872): an hourly VPS starts with one
+        # hour of credit (GPU keeps 24), the top-up page is redesigned with a
+        # 200,000 toman minimum and hands the customer back to the pending
+        # order. Live files drift from develop, so code/dictionary changes are
+        # exact string overlays on the live preimages; the top-up Blade is a
+        # full replace (it already carries the live Arvan traffic funding
+        # block) and the seven topup dictionaries are new files.
+        ('website/app/Http/Controllers/Account/CloudStoreController.php',
+         'servernet_app/app/Http/Controllers/Account/CloudStoreController.php', 'overlay',
+         '5c8a4489ce840cc066788e947b9dec0bbcb1559a23a3247373de6cb4c62e492d',
+         'f5370849c6338c92379ab42bc76d0fb24fa1128b2d3b3ed9e0e87b53e474d22a',
+         'bc482142c5d8069fb42f0db0614ae7263077e512436002d9ad9b9baba497f6da'),
+        ('website/app/Http/Controllers/Account/PaymentController.php',
+         'servernet_app/app/Http/Controllers/Account/PaymentController.php', 'overlay',
+         '6d6ffe7149b493e38a42eca09d7421dc55f189ad8dc06a2083e0ee82ab1d7467',
+         'a30f055f0d2bd8b495b780ee21fbb8d3e6d20a9e2ab18bbd254d001220b2d4cc',
+         '39dbc0cdd168fea7628b65c5e95867ff54df1804541fbdb50275ee81082fde70'),
+        ('website/app/Http/Controllers/HourlyVpsController.php',
+         'servernet_app/app/Http/Controllers/HourlyVpsController.php', 'overlay',
+         '43f142510e23166539809d14474a735ca6d95753af92b63ea52370aee27953b9',
+         '47a6f15548b7650a4f10b393093f761fc92c898226b1645cbb44dc28264f9541',
+         '892c2a649ea06e1af58e6add43151c823be44d64dad88496ebf1dd5df35b189b'),
+        ('website/app/Models/CloudPlan.php',
+         'servernet_app/app/Models/CloudPlan.php', 'overlay',
+         '707d61bde2f8908cfa4be3cca2e818d6e7b2d705d8030c38c5cff8b1d08debd4',
+         'cd41ccd1a668ce9e4181121a5f196c72ec583dbed7075125b12bf2c0ec426633',
+         'cddf9c3b042df58ab410f7c6e985576f7a8c83d5009158a4641b13cf6ecbb950'),
+        ('website/app/Services/Cloud/HourlyStartCredit.php',
+         'servernet_app/app/Services/Cloud/HourlyStartCredit.php', 'overlay',
+         '795fc79aa7e9ac6de4cb94d9303274bbf3fc1ee97c87bfa7feda3c0340ba3880',
+         '2d5f4480326fa2f73e92b36aa38706834e608f6ed1ab33e7949e636105aafb7c',
+         'b0b8b0f1f14d062c7acf0a1607bc2040d4885427190e546cbcf3ae4508aa775c'),
+        ('website/lang/ar/ui.php',
+         'servernet_app/lang/ar/ui.php', 'overlay',
+         '25505cdeb1649e173ca897fd53a77dd2193e504135d67cc5f496fd3868068266',
+         '98ce59534c34ed6eb1ba4d84240577c25ecac4f9b1bff307a580a180279d03b5',
+         '98ce59534c34ed6eb1ba4d84240577c25ecac4f9b1bff307a580a180279d03b5'),
+        ('website/lang/az/ui.php',
+         'servernet_app/lang/az/ui.php', 'overlay',
+         '14949e9ca80b2e3853a3f0f00d7ea9bb08ff720a51dafab3f4f0ade26060b0ae',
+         'bf4ce05c8becf6ee327f41c3f6037222be2d14e988c4e8387ed60b407b83ddcf',
+         'bf4ce05c8becf6ee327f41c3f6037222be2d14e988c4e8387ed60b407b83ddcf'),
+        ('website/lang/en/ui.php',
+         'servernet_app/lang/en/ui.php', 'overlay',
+         '4ad9d73fe41f33cc2b59651860b1d972e47e54a8025a55fb9f23edb8a7a9ca1b',
+         'a66b6eb35ac6f80110ebe948ab394d4195e7a57afcfecec94fae6d37135d8429',
+         '899b5834b164279fc64b500409c6d980c7fbe9f8f139737448d43ad6ba97760b'),
+        ('website/lang/fa/ui.php',
+         'servernet_app/lang/fa/ui.php', 'overlay',
+         'bee944c77fcbb9a69c0271846940e1cc6615bb799503f967e1829c9b1485cbfd',
+         '09563bae6aa4645c758ec7319dcf094e7bdcd384cb675fff9c1c804516044258',
+         'fabbd20305be3ddea5c4f0271ca7342053e648d513ce9132c8cdf9d0ee2f7ff5'),
+        ('website/lang/fr/ui.php',
+         'servernet_app/lang/fr/ui.php', 'overlay',
+         '255a53441b280689f559fde80426f795d778e2e850a1346b00010c9f68e94383',
+         'ed57bd63478cd37bca8e5cf6d9d1a198d1ef2e87a08975915eb102520e3714d9',
+         'ed57bd63478cd37bca8e5cf6d9d1a198d1ef2e87a08975915eb102520e3714d9'),
+        ('website/lang/ru/ui.php',
+         'servernet_app/lang/ru/ui.php', 'overlay',
+         '30e62f91191808ef6e1bd4bc46f32c96f6343bc3d6074edb386201c5b0a7d531',
+         'abbfddd38a3ade48693c8e179efd01a445335fc4b8f77349e80eb9a38845ba53',
+         'abbfddd38a3ade48693c8e179efd01a445335fc4b8f77349e80eb9a38845ba53'),
+        ('website/lang/tr/ui.php',
+         'servernet_app/lang/tr/ui.php', 'overlay',
+         'db2aeaff591b892c9adedae52d039e2c136f19946ed5d0451b93f1507d44d59e',
+         'a78f50ac615e050bf1c8ebaf38bb7e05be89e2739c569a8d93221bb9ffe05f23',
+         '3b04b4aac2c973351b0e8dd855d17f81bdb58d8deb1d8c8481fe111a207d0d27'),
+        ('website/resources/content/n8n-seo.php',
+         'servernet_app/resources/content/n8n-seo.php', 'overlay',
+         '69b4bb62f938ace1f487ea9d31a47311f9d1dad95851ad501a3a2125f9fdb5d1',
+         '1522545e7332de510755d36235053343c97d19643441a644269f66d93c6c0e2b',
+         '87ddc4a2524d40bdf1f600d1603b71ffb1456bf55656777e1608827b97618ef8'),
+        ('website/resources/views/account/cloud-store.blade.php',
+         'servernet_app/resources/views/account/cloud-store.blade.php', 'overlay',
+         'ffa16dfb425121447e1bcce16c6257da9be18a9d7cf4d5934ae58d0b4f174fca',
+         'fd2661ee0214708b51c0e619bd04ec184b1e73bae90abac4d9153a748cc59172',
+         '1b40eeef014b9df64555841aaf8e21d9800f13f3aa0630a578eccea786acbf08'),
+        ('website/resources/views/account/community-store.blade.php',
+         'servernet_app/resources/views/account/community-store.blade.php', 'overlay',
+         'bc2387350e16b05e1eeb4e1e83025dbcbe9eead40fe36d914f6c69d49710cde4',
+         'a8ae623e784a4b43e51a06a91d8e43f90d5f8211da8c11d8c11b401c30091546',
+         'a8ae623e784a4b43e51a06a91d8e43f90d5f8211da8c11d8c11b401c30091546'),
+        ('website/resources/views/account/payment-result.blade.php',
+         'servernet_app/resources/views/account/payment-result.blade.php', 'overlay',
+         '860a48e87df3ebda6eba03f75d84a4442c226ea95aadd1ff37188f653ea2620f',
+         '1414f42d74b25425a0a4f01f4c0fc952a6bfeef2684d7e514b0ab97586aa61fa',
+         '1414f42d74b25425a0a4f01f4c0fc952a6bfeef2684d7e514b0ab97586aa61fa'),
+        ('website/resources/views/pages/vps-hourly.blade.php',
+         'servernet_app/resources/views/pages/vps-hourly.blade.php', 'overlay',
+         'dab36507502ee575e2079b4a90ed5fc379a223bc3388917a035248842d378d1d',
+         '9bce076efebcd3b6c01cc5b3c9a31cd572cbd2d56452152b428986277564d603',
+         '412e5e180db5518c49ba032aba0c4263305fe2e0ef6881aa7e9394217d0c98b4'),
+        ('website/resources/views/account/topup.blade.php',
+         'servernet_app/resources/views/account/topup.blade.php', 'replace',
+         '89d438725f37f207b02333b81fdda6233fac86dccbae6596e762680748b96ffc',
+         '94ae449c515302d7134892cc7dedf1b14d86b0df3c9ce4e053498111d4dd97eb',
+         '94ae449c515302d7134892cc7dedf1b14d86b0df3c9ce4e053498111d4dd97eb'),
+        ('website/lang/fa/topup.php',
+         'servernet_app/lang/fa/topup.php', 'add',
+         None,
+         '967b956139cf4ade3f1ee8faaf4b735d8234bb9571003baf7cedeb31bfefb691',
+         '967b956139cf4ade3f1ee8faaf4b735d8234bb9571003baf7cedeb31bfefb691'),
+        ('website/lang/en/topup.php',
+         'servernet_app/lang/en/topup.php', 'add',
+         None,
+         'a555f0cdf0302f902b1ebd4b6ea96c66653993a64f0a947aa0e3dc1a06a62ac6',
+         'a555f0cdf0302f902b1ebd4b6ea96c66653993a64f0a947aa0e3dc1a06a62ac6'),
+        ('website/lang/tr/topup.php',
+         'servernet_app/lang/tr/topup.php', 'add',
+         None,
+         '87cedd21d9e9a5ed00aeafc6b45a3e4d5096e25b9eebbee73a7c6286447baa6f',
+         '87cedd21d9e9a5ed00aeafc6b45a3e4d5096e25b9eebbee73a7c6286447baa6f'),
+        ('website/lang/ru/topup.php',
+         'servernet_app/lang/ru/topup.php', 'add',
+         None,
+         'bc520e7a356d1ebe1e1e8cd665f883fd7c774cf8881c2efe474977fe1cea3b10',
+         'bc520e7a356d1ebe1e1e8cd665f883fd7c774cf8881c2efe474977fe1cea3b10'),
+        ('website/lang/az/topup.php',
+         'servernet_app/lang/az/topup.php', 'add',
+         None,
+         '970d8e62df2841430ca20a43a99e70b2836465107403d8ec8a4cf9e910d925cf',
+         '970d8e62df2841430ca20a43a99e70b2836465107403d8ec8a4cf9e910d925cf'),
+        ('website/lang/fr/topup.php',
+         'servernet_app/lang/fr/topup.php', 'add',
+         None,
+         'c4fa0e1b8c19ec1feb75f5f28e171af850746ba57663f5284c4ce813ee1e093f',
+         'c4fa0e1b8c19ec1feb75f5f28e171af850746ba57663f5284c4ce813ee1e093f'),
+        ('website/lang/ar/topup.php',
+         'servernet_app/lang/ar/topup.php', 'add',
+         None,
+         '2ae6f079270b423101e2c7712534013a55844812905a18bbee1befb62acbce18',
+         '2ae6f079270b423101e2c7712534013a55844812905a18bbee1befb62acbce18'),
+    ),
+    overlay_counts={'website/app/Http/Controllers/Account/CloudStoreController.php': 4,
+                    'website/app/Http/Controllers/Account/PaymentController.php': 3,
+                    'website/app/Http/Controllers/HourlyVpsController.php': 3,
+                    'website/app/Models/CloudPlan.php': 1,
+                    'website/app/Services/Cloud/HourlyStartCredit.php': 1,
+                    'website/lang/ar/ui.php': 2,
+                    'website/lang/az/ui.php': 2,
+                    'website/lang/en/ui.php': 2,
+                    'website/lang/fa/ui.php': 3,
+                    'website/lang/fr/ui.php': 2,
+                    'website/lang/ru/ui.php': 2,
+                    'website/lang/tr/ui.php': 2,
+                    'website/resources/content/n8n-seo.php': 3,
+                    'website/resources/views/account/cloud-store.blade.php': 2,
+                    'website/resources/views/account/community-store.blade.php': 1,
+                    'website/resources/views/account/payment-result.blade.php': 1,
+                    'website/resources/views/pages/vps-hourly.blade.php': 1},
+)
+
 HOURLY_VPS_RELEASES = (HOURLY_VPS_RELEASE, *FOLLOWUPS)
 
 
@@ -414,10 +574,37 @@ def profile_for(release):
                           for p, d, _, _, _, blob in spec['pins']]}
 
 
+def _followup_overlays_ok(spec, overlays):
+    counts = spec['overlay_counts']
+    if not isinstance(overlays, dict) or set(overlays) != set(counts):
+        return False
+    rows = {p: (op, old, new) for p, _, op, old, new, _ in spec['pins']}
+    for path, count in counts.items():
+        entry = overlays[path]
+        op, old, new = rows.get(path, (None, None, None))
+        if op != 'overlay' or not isinstance(entry, dict) or set(entry) != {'source_sha256', 'proposed_sha256', 'edits'}:
+            return False
+        if entry['source_sha256'] != old or entry['proposed_sha256'] != new:
+            return False
+        edits = entry['edits']
+        if not isinstance(edits, list) or len(edits) != count:
+            return False
+        for edit in edits:
+            if not (isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                    and type(edit['count']) is int and edit['count'] == 1
+                    and isinstance(edit['old'], str) and edit['old']
+                    and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']):
+                return False
+    return True
+
+
 def overlays_ok(release, overlays):
     if release == HOURLY_VPS_RELEASE:
         return valid_overlays(overlays)
-    return overlays == {}
+    spec = FOLLOWUPS[release]
+    if not spec['overlay_counts']:
+        return overlays == {}
+    return _followup_overlays_ok(spec, overlays)
 
 
 def profile_name(release):

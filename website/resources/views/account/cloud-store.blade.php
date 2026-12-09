@@ -882,7 +882,7 @@
                 </span>
               </span>
             </p>
-            <p class="cvb-warn" id="cvb-h-low" @if($isGuestStore || $creditIrt >= $hMin) hidden @endif>{{ __('ui.cvb_hourly_low') }}</p>
+            <p class="cvb-warn" id="cvb-h-low" @if($isGuestStore || $creditIrt >= $hMin) hidden @endif>{{ __('ui.cvb_hourly_low') }} <a id="cvb-h-topup" class="cvb-topup-link" style="font-weight:700;color:inherit;text-decoration:underline;white-space:nowrap" href="{{ lroute('account.topup') }}" data-topup="{{ lroute('account.topup') }}">{{ __('ui.top_heading') }}</a></p>
             <p class="cvb-note" id="cvb-retention-note" @if($hRetention === 0) hidden @endif>
               {{ __('ui.cvb_retention_pre') }}<b id="cvb-retention">{{ cloud_price($hRetention) }}</b>{{ __('ui.cvb_retention_suf') }}
             </p>
@@ -1399,6 +1399,20 @@
     if (existingNote) existingNote.hidden = !(h.existing > 0);
     var low = document.getElementById('cvb-h-low');
     if (low) low.hidden = D.guest || (D.credit >= startMinimum);
+    // Top-up hand-off: the shortfall plus this exact order, so the customer lands back here after paying.
+    var topLink = document.getElementById('cvb-h-topup');
+    if (topLink && low && !low.hidden) {
+      var back = new URLSearchParams(location.search);
+      ['plan', 'location', 'image'].forEach(function (k) {
+        var el = form.querySelector('[name="' + k + '"]:checked') || form.querySelector('select[name="' + k + '"], input[type="hidden"][name="' + k + '"]');
+        if (el && el.value) back.set(k, el.value);
+      });
+      back.set('billing_mode', 'hourly');
+      topLink.href = topLink.dataset.topup + '?' + new URLSearchParams({
+        'return': location.pathname + '?' + back.toString(),
+        need: String(Math.max(0, Math.ceil(startMinimum - (D.credit || 0))))
+      }).toString();
+    }
 
     var bill = document.getElementById('cvb-bill');
     if (bill) bill.classList.toggle('is-hourly', hourly);

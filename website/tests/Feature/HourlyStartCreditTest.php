@@ -10,6 +10,8 @@ use App\Models\CreditEntry;
 use App\Models\Customer;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Services\Cloud\CloudPricingSnapshot;
+use Tests\Support\NavasanRates;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -28,6 +30,9 @@ class HourlyStartCreditTest extends TestCase
         Http::fake();
         Mail::fake();
         Setting::put('pricing_rate_override', '120000');
+        // Hourly prices are only quoted from a current published pricing snapshot.
+        NavasanRates::store(['USD' => 100000, 'EUR' => 100000, 'USDT' => 100000]);
+        app(CloudPricingSnapshot::class)->publish([100000, 100000, 100000]);
 
         $this->customer = Customer::create([
             'email' => 'hourly-start@example.test', 'phone' => '09121112222',
@@ -126,11 +131,14 @@ class HourlyStartCreditTest extends TestCase
         $this->assertSame(1_936_600, $this->customer->creditBalance('IRT'));
     }
 
-    public function test_non_interruptible_server_still_counts_while_off(): void
+    public function test_a_regular_hourly_vps_still_counts_while_off_but_only_for_one_hour(): void
     {
         $this->existing('off', false);
-        $this->order()->assertSessionHasErrors('billing_mode');
-        $this->assertSame(1, Service::where('customer_id', $this->customer->id)->count());
+        // GPU ۶۴٬۶۰۰×۲۴ + سرور مجازیِ موجود ۶۳٬۴۰۰×۱ = ۱٬۶۱۳٬۸۰۰ ≤ ۱٬۹۳۶٬۶۰۰
+        $this->assertSame(1_613_800, app(\App\Services\Cloud\HourlyStartCredit::class)
+            ->minimum($this->customer->id, 64_600, null, $this->plan->hourlyStartHours()));
+        $this->order()->assertSessionHasNoErrors();
+        $this->assertSame(2, Service::where('customer_id', $this->customer->id)->count());
     }
 
     public function test_powering_on_stopped_gpu_requires_credit_for_both_servers(): void

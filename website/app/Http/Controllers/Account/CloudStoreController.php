@@ -975,7 +975,7 @@ class CloudStoreController extends Controller
         $taxPct = self::taxPercent();
         $customerId = (int) Auth::guard('customer')->id();
         $existingHourlyMinimum = $customerId > 0
-            ? app(HourlyStartCredit::class)->existingRate($customerId) * CloudPlan::HOURLY_START_MIN_HOURS : 0;
+            ? app(HourlyStartCredit::class)->existingMinimum($customerId) : 0;
 
         // A region has many OS images; keep its identical SQL eligibility check
         // within this render, without caching prices or a later order's gates.
@@ -1693,7 +1693,7 @@ class CloudStoreController extends Controller
                     }
                     $catalog->assertQuote($offer, $data, $hourly);
                 }
-                $minStart = $credit->minimum($customer->id, $hourly) + (HourlyHold::enabled()
+                $minStart = $credit->minimum($customer->id, $hourly, null, $offer->hourlyStartHours()) + (HourlyHold::enabled()
                     ? HourlyHold::fullReserve(app(HourlyHold::class)->rateForPlan($offer, $hourly), $onCreditOut) : 0);
                 $balance = $wallet->availableOf($customer->id);
                 if ($balance < $minStart) {
@@ -1757,7 +1757,7 @@ class CloudStoreController extends Controller
             });
         } catch (WalletException) {
             $service = null;
-            $minStart = $credit->minimum($customer->id, $hourly) + (HourlyHold::enabled()
+            $minStart = $credit->minimum($customer->id, $hourly, null, $offer->hourlyStartHours()) + (HourlyHold::enabled()
                     ? HourlyHold::fullReserve(app(HourlyHold::class)->rateForPlan($offer, $hourly), $onCreditOut) : 0);
             $balance = $wallet->availableOf($customer->id);
         }
@@ -1766,7 +1766,7 @@ class CloudStoreController extends Controller
             $message = $credit->existingRate($customer->id) > 0
                 ? 'ui.cvb_e_hourly_credit_combined' : 'ui.cvb_e_hourly_credit';
             return back()->withInput()->withErrors(['billing_mode' => __($message, [
-                'hours' => fa_num(CloudPlan::HOURLY_START_MIN_HOURS),
+                'hours' => fa_num($offer->hourlyStartHours()),
                 'min'   => cloud_price($minStart),
                 'bal'   => cloud_price($balance),
             ])]);
