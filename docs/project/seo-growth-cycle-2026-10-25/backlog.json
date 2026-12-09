@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261209-1329-g12-offline-hreflang-graph",
-      "task_id": "G12",
-      "base_sha": "42365f96c6f7f9b6ce3658ef72224035fe603b0f",
-      "started_at_utc": "2026-12-09T13:29:35.407Z",
-      "lease_expires_at_utc": "2026-12-09T13:49:35.407Z",
-      "phase": "offline_hreflang_graph_acceptance_only",
-      "note": "Independent acceptance checker only; new script path outside shared storefront, route, translation, and installed release files. G06/G07/PR875 untouched; no production writes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -764,7 +756,71 @@
         "id": "G12",
         "priority": "P1",
         "title": "Synchronize product sitemap and reciprocal alternates",
-        "status": "waiting_for_publication",
+        "status": "offline_checker_ci_verified_waiting_for_publication",
+        "latest_receipt": {
+          "run_id": "growth-20261209-1329-g12-offline-hreflang-graph",
+          "task_id": "G12",
+          "base_sha": "42365f96c6f7f9b6ce3658ef72224035fe603b0f",
+          "lease_commit": "030955c7edf5cb03d5725c35f15c79c55387893c",
+          "completed_at_utc": "2026-12-09T13:35:59.080Z",
+          "outcome": "offline_reciprocal_graph_checker_ci_verified_waiting_for_translation_publication",
+          "pull_request": 877,
+          "tested_head_sha": "35faa39b3cae4dc7bdf1afbaad4c6b033b462bcf",
+          "ci": {
+            "push": 48313449635,
+            "pr": 48313481477,
+            "conclusion": "success",
+            "pr_merge_sha": "42737f44068776d84b951bd52bdc31dd6ed64afd"
+          },
+          "tests": {
+            "isolated_v8": 32,
+            "node_fixtures_each_ci": 32,
+            "node_syntax_each_ci": "passed",
+            "failed": 0,
+            "public_http_observations": 7,
+            "checker_issues": 0,
+            "scope": "exact committed functions; isolated CI checkouts and anonymous public metadata, no full local checkout or production database tests"
+          },
+          "public_observation": {
+            "product": "n8n",
+            "full_page_locales": [
+              "fa",
+              "en",
+              "tr"
+            ],
+            "compact_pilot_locales": [
+              "ru",
+              "az"
+            ],
+            "published_http_200": 5,
+            "excluded_http_404": [
+              "fr",
+              "ar"
+            ],
+            "sitemap_http": 200,
+            "sitemap_members_each_once": 5,
+            "scope": "two distinct explicit clusters; metadata only, not translation parity, delivery or indexing proof"
+          },
+          "security_observation": {
+            "framework": "v13.43.0",
+            "package_count": 90,
+            "metadata_hashes_read": 6,
+            "scope": "fresh read-only, not locked backup or vendor installation"
+          },
+          "git": "committed_open_pr",
+          "production_installed": false,
+          "production_verified": false,
+          "private_brain": "not_written_launcher_dry_run_exit_1_no_diagnostic",
+          "rollback": "Scoped revert of two candidate-only files on PR877 branch; no production rollback applicable",
+          "report": "docs/project/SEO-G12-HREFLANG-GRAPH-2026-12-09.md",
+          "report_commit": "bd8eed29f93c4a8d84043a7fa558428021ab10b6",
+          "blockers": [
+            "G06/G07 full publication remains pending; PR875 not touched",
+            "Full Iran-specific G12 policy acceptance and independent PR877 review pending",
+            "Laravel production upgrade not installed; no dependent release",
+            "Brain dry-run unsuccessful, no receipt written"
+          ]
+        },
         "depends_on": [
           "G06",
           "G07"
@@ -1930,6 +1986,70 @@
           "two original fixed archive tests skipped; real private stage and locked production backup not verified",
           "dedicated installed exact vendor profile and reviewed runtime admission fence/drain pending",
           "production activation and HTTP acceptance not performed"
+        ]
+      },
+      {
+        "run_id": "growth-20261209-1329-g12-offline-hreflang-graph",
+        "task_id": "G12",
+        "base_sha": "42365f96c6f7f9b6ce3658ef72224035fe603b0f",
+        "lease_commit": "030955c7edf5cb03d5725c35f15c79c55387893c",
+        "completed_at_utc": "2026-12-09T13:35:59.080Z",
+        "outcome": "offline_reciprocal_graph_checker_ci_verified_waiting_for_translation_publication",
+        "pull_request": 877,
+        "tested_head_sha": "35faa39b3cae4dc7bdf1afbaad4c6b033b462bcf",
+        "ci": {
+          "push": 48313449635,
+          "pr": 48313481477,
+          "conclusion": "success",
+          "pr_merge_sha": "42737f44068776d84b951bd52bdc31dd6ed64afd"
+        },
+        "tests": {
+          "isolated_v8": 32,
+          "node_fixtures_each_ci": 32,
+          "node_syntax_each_ci": "passed",
+          "failed": 0,
+          "public_http_observations": 7,
+          "checker_issues": 0,
+          "scope": "exact committed functions; isolated CI checkouts and anonymous public metadata, no full local checkout or production database tests"
+        },
+        "public_observation": {
+          "product": "n8n",
+          "full_page_locales": [
+            "fa",
+            "en",
+            "tr"
+          ],
+          "compact_pilot_locales": [
+            "ru",
+            "az"
+          ],
+          "published_http_200": 5,
+          "excluded_http_404": [
+            "fr",
+            "ar"
+          ],
+          "sitemap_http": 200,
+          "sitemap_members_each_once": 5,
+          "scope": "two distinct explicit clusters; metadata only, not translation parity, delivery or indexing proof"
+        },
+        "security_observation": {
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "scope": "fresh read-only, not locked backup or vendor installation"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_launcher_dry_run_exit_1_no_diagnostic",
+        "rollback": "Scoped revert of two candidate-only files on PR877 branch; no production rollback applicable",
+        "report": "docs/project/SEO-G12-HREFLANG-GRAPH-2026-12-09.md",
+        "report_commit": "bd8eed29f93c4a8d84043a7fa558428021ab10b6",
+        "blockers": [
+          "G06/G07 full publication remains pending; PR875 not touched",
+          "Full Iran-specific G12 policy acceptance and independent PR877 review pending",
+          "Laravel production upgrade not installed; no dependent release",
+          "Brain dry-run unsuccessful, no receipt written"
         ]
       }
     ]
