@@ -217,4 +217,55 @@ class SnappPayReconcileTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    /**
+     * 🔴 دسامبرِ ۲۰۲۶: سفارش‌های pendingِ آزمایشیِ قدیمی هر پنج دقیقه پرسیده
+     * می‌شدند و لبهٔ اسنپ‌پی با 429 همهٔ استعلام‌ها را بست.
+     */
+    public function test_an_old_pending_order_is_no_longer_polled(): void
+    {
+        $this->fake([
+            '*payment/v1/verify'  => Http::response(['successful' => false], 500),
+            '*payment/v1/status*' => Http::response(['successful' => false], 500),
+        ]);
+
+        $order = $this->strandedOrder();
+        $order->forceFill(['created_at' => now()->subDays(3)])->save();
+
+        $this->artisan('snapppay:reconcile')->assertOk();
+
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'payment/v1/'));
+        $this->assertSame('pending', $order->fresh()->state, 'وضعیت دست نمی‌خورد، فقط دیگر پرسیده نمی‌شود');
+    }
+
+    /** پولِ مشتری در verified معلق است: هر قدر قدیمی، پیگیری ادامه دارد. */
+    public function test_an_old_verified_order_is_still_settled(): void
+    {
+        $this->fake([
+            '*payment/v1/settle' => Http::response(['successful' => true, 'response' => ['transactionId' => 'S1']]),
+        ]);
+
+        $order = $this->strandedOrder('verified');
+        $order->forceFill(['created_at' => now()->subDays(5)])->save();
+
+        $this->artisan('snapppay:reconcile')->assertOk();
+
+        $this->assertSame('settled', $order->fresh()->state);
+    }
+
+    /** سفارشِ قدیمی‌تر از یک ساعت که تازه بررسی شده، تا پایانِ فاصله صبر می‌کند. */
+    public function test_a_recently_checked_old_order_waits_for_the_backoff(): void
+    {
+        $this->fake([
+            '*payment/v1/verify'  => Http::response(['successful' => false], 500),
+            '*payment/v1/status*' => Http::response(['successful' => false], 500),
+        ]);
+
+        $order = $this->strandedOrder();
+        $order->forceFill(['created_at' => now()->subHours(3), 'checked_at' => now()->subMinutes(5)])->save();
+
+        $this->artisan('snapppay:reconcile')->assertOk();
+
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'payment/v1/'));
+    }
 }

@@ -239,7 +239,7 @@ class SnappPayGateway implements PaymentGateway
         $st = $this->client->status($token);
 
         $order->forceFill([
-            'remote_status' => $st['status'],
+            'remote_status' => $st['status'] ?? $order->remote_status,
             'checked_at'    => now(),
         ])->save();
 

@@ -40,6 +40,12 @@ class SnappPayClient
     private const TOKEN_CACHE_KEY = 'snapppay:access_token';
 
     /**
+     * دلیلِ آخرین «پاسخی نیامد»: `rate-limited` وقتی لبهٔ اسنپ‌پی HTTP 429
+     * داد (محدودیتِ تعدادِ درخواست)، وگرنه `no-response`.
+     */
+    private ?string $lastFailure = null;
+
+    /**
      * کلیدِ کش به آدرسِ پایه و نامِ کاربری گره خورده: با عوض شدنِ محیط
      * (مثلاً استیجینگِ تازهٔ api.snapppay.dev) توکنِ محیطِ قبلی خوانده نمی‌شود.
      */
@@ -277,7 +283,7 @@ class SnappPayClient
     private function errorOf(?array $json): ?string
     {
         if ($json === null) {
-            return 'no-response';
+            return $this->lastFailure ?? 'no-response';
         }
 
         if (data_get($json, 'successful') === true) {
@@ -296,6 +302,7 @@ class SnappPayClient
      */
     private function send(string $method, string $path, array $query = [], array $body = [], ?int $timeout = null): ?array
     {
+        $this->lastFailure = null;
         $token = $this->accessToken();
 
         if ($token === null) {
@@ -337,6 +344,17 @@ class SnappPayClient
         }
 
         $json = $res->json();
+
+        /*
+        | 🔴 429 از لبهٔ اسنپ‌پی (صفحهٔ HTML) یعنی «زیاد پرسیدی»، نه «سرور
+        | خراب است». جدا گزارشش می‌کنیم تا پیامِ ادمین و کرون گمراه‌کننده نباشد.
+        */
+        if ($res->status() === 429) {
+            $this->lastFailure = 'rate-limited';
+            Log::warning('اسنپ‌پی محدودیتِ تعدادِ درخواست داد (429)', ['path' => $path]);
+
+            return null;
+        }
 
         if (! is_array($json)) {
             Log::warning('اسنپ‌پی پاسخِ غیرِ JSON داد', [
