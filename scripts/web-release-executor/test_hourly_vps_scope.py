@@ -82,7 +82,7 @@ class HourlyVpsScopeTest(unittest.TestCase):
 
 class HourlyVpsOneHourFollowupTest(unittest.TestCase):
     """Follow-up with live overlays: VPS one-hour start + top-up page (PR 872)."""
-    NAME = 'hourly-vps-one-hour-20261209'
+    NAME = 'hourly-vps-one-hour-b-20261209'
 
     def setUp(self):
         from hourly_vps_page_scope import FOLLOWUPS, overlays_ok, profile_for, rows_for
@@ -100,8 +100,9 @@ class HourlyVpsOneHourFollowupTest(unittest.TestCase):
         self.assertEqual(sha(self.manifest), self.spec['manifest_sha256'])
         self.assertEqual(sha(self.overlays_raw), self.spec['overlay_sha256'])
         ops = [r['operation'] for r in rows]
-        self.assertEqual((ops.count('overlay'), ops.count('replace'), ops.count('add')), (17, 1, 7))
+        self.assertEqual((ops.count('overlay'), ops.count('replace'), ops.count('add')), (16, 1, 7))
         self.assertTrue(all(r['before'] is None for r in rows if r['operation'] == 'add'))
+        validate_transaction_scope(rows, release=self.NAME)
 
     def test_sources_equal_git(self):
         commit = self.enrolled['git_source_commit']
