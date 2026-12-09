@@ -1,0 +1,15 @@
+{
+  "release": "hourly-vps-home-link-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "b4bfe84724df656e4b13be640f6c471cfee76911",
+  "git_source_commit": "cfd3279b1ae4ae4b491d8b2278654da95e5a0b1f",
+  "manifest_sha256": "7592ccc349f155882f9a605a4b1b7d751a0b9738391231eaaf8eb09ecfd69628",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "scripts/releases/hourly-vps-home-link-20261209/reconciled/home.blade.php",
+      "destination": "servernet_app/resources/views/pages/home.blade.php",
+      "sha256": "6adf4fe9564bdde4ac1a3f424e20d974cdbc4caa5678049f478e5d80323176f4"
+    }
+  ]
+}

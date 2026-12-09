@@ -11,7 +11,7 @@ function __($key) { global $dictionary; [$domain, $name] = explode('.', $key, 2)
 function trans($key) { return __($key); }
 function app($class = null) { return new class { public function configured() { return true; } public function getLocale() { global $locale; return $locale; } }; }
 function asset_ver($path) { return $path; }
-function lroute($name, $slug = null) { global $locale; return ($locale === 'fa' ? '' : '/'.$locale).match ($name) { 'cloud.location' => '/cloud/'.$slug, 'hosting' => '/hosting/'.$slug, 'contact' => '/contact', 'gpu' => '/gpu', 'email.transactional' => '/transactional-email', 'parts.index' => '/parts', 'parts.category' => '/parts/'.$slug, 'servers.generation' => '/servers/hp/'.$slug, default => '/studio/download' }; }
+function lroute($name, $slug = null) { global $locale; return ($locale === 'fa' ? '' : '/'.$locale).match ($name) { 'cloud.location' => '/cloud/'.$slug, 'hosting' => '/hosting/'.$slug, 'contact' => '/contact', 'gpu' => '/gpu', 'email.transactional' => '/transactional-email', 'parts.index' => '/parts', 'vps.hourly' => '/vps/hourly', 'parts.category' => '/parts/'.$slug, 'servers.generation' => '/servers/hp/'.$slug, default => '/studio/download' }; }
 function console_lroute($name, array $params = []) {
     global $locale;
     if ($name !== 'account.cloud.store') throw new InvalidArgumentException('Unexpected preview console route');
@@ -37,6 +37,7 @@ $template = str_replace("@include('partials.atlas-network')", '<div class="sn-at
 $studioCarouselAvailable = true;
 $isMarketFullHome = false;
 $englishHandoffLabel = '';
+$marketLinkLabel = static fn (string $url) => '';
 $atlasLead = __('ui.hero_lead');
 $atlasLeadBreak = match ($locale) { 'en' => ' for enterprises', 'tr' => ' özel sunucu', default => ' برای سازمان‌ها' };
 $atlasLeadParts = explode($atlasLeadBreak, $atlasLead, 2);

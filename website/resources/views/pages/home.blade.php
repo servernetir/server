@@ -42,7 +42,8 @@
       <p class="lead">{{ __('home_slides.vps_lead') }}</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="{{ console_lroute('account.cloud.store') }}"><span>{{ __('home_slides.vps_cta').$englishHandoffLabel }}</span><svg class="icon dir"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-glass" href="{{ console_lroute('account.cloud.store', ['billing_mode' => 'hourly']) }}">{{ __('home_slides.vps_hourly').$englishHandoffLabel }}</a>
+        @php $heroHourlyHref = lroute('vps.hourly'); @endphp
+        <a class="btn btn-glass" href="{{ $heroHourlyHref }}">{{ __('home_slides.vps_hourly').$marketLinkLabel($heroHourlyHref) }}</a>
       </div>
       <div class="hero-rotator"><span class="dot"></span><span class="rot-txt" id="hero-rot">{{ $rotators[0] ?? '' }}</span></div>
       <a class="sn-discover" href="#products"><span class="sn-discover-line"></span>{{ __('atlas.scroll') }}<svg class="icon"><use href="#i-arrow"/></svg></a>
