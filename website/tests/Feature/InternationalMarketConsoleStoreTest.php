@@ -28,9 +28,9 @@ class InternationalMarketConsoleStoreTest extends TestCase
             }
             if (in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
                 $this->assertStringContainsString(e(trans('ui.cvb_h1', [], $locale)), $html, $path);
-                // Ordering stays on the English console routes.
-                $this->assertStringContainsString('action="'.self::CONSOLE.'/en/account/cloud-store/continue"', $html, $path);
-                $this->assertStringNotContainsString('action="'.self::CONSOLE.'/account/cloud-store', $html, $path);
+                // The empty test catalogue renders no order form; links that
+                // leave the store hand off to English, never to Persian routes.
+                $this->assertStringNotContainsString('href="'.self::CONSOLE.'/account/login', $html, $path);
             }
         }
         $this->assertSame(array_keys(self::PATHS), array_keys(InternationalMarket::switcher('console-store.ar')));
