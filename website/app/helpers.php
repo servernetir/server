@@ -464,6 +464,7 @@ if (! function_exists('console_lroute')) {
     function console_lroute(string $name, mixed $params = []): string
     {
         $prefix = \App\Support\InternationalMarket::currentSharedHomeLocale() !== null
+            || \App\Support\InternationalMarket::currentConsoleStoreLocale() !== null
             ? \App\Providers\AppServiceProvider::LOCALES['en']
             : (\App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '');
         // route(..., absolute:false) مسیر بدون میزبان می‌دهد؛ میزبان کنسول را جلو می‌گذاریم
