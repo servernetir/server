@@ -549,6 +549,8 @@ $site = function (): void {
         | همین کار داخلِ GETِ صفحه انجام می‌شد و هر رفرش یا prefetch رمز را
         | پیش از دیده‌شدن می‌سوزاند — مشتری سرور داشت و راهی به داخلش نداشت.
         */
+        Route::post('/cloud/{service}/community-access', [Account\CloudServerController::class, 'communityAccess'])
+            ->name('cloud.community-access')->middleware('throttle:6,1');
         Route::post('/cloud/{service}/n8n-access', [Account\CloudServerController::class, 'n8nAccess'])
             ->name('cloud.n8n-access')->middleware('throttle:6,1');
         Route::post('/cloud/{service}/reveal-password', [Account\CloudServerController::class, 'revealPassword'])
@@ -795,6 +797,11 @@ Route::get('/cloud/community', static function () {
 
     return view('pages.community', ['plans' => $plans]);
 })->middleware('locale:fa')->name('community.show');
+
+Route::get('/account/community/order', \App\Http\Controllers\Account\CommunityStoreController::class)
+    ->middleware(['locale:fa', 'auth:customer', \App\Http\Middleware\EnsureCustomerActive::class,
+        \App\Http\Middleware\EnforceCustomerIp::class, \App\Http\Middleware\PrepareBirthdayReward::class, 'throttle:60,1'])
+    ->name('account.community.store');
 
 Route::middleware('locale:fa')->group($site);
 Route::prefix('en')->name('en.')->middleware('locale:en')->group($site);

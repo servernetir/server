@@ -510,6 +510,19 @@ class ProxmoxClient implements CloudProvider
 
         try {
             $node = $this->node();
+            $community = ($spec['managed_application'] ?? null) === 'community';
+            $managedSize = ($spec['managed_application'] ?? null) === 'n8n';
+            if ($community) {
+                $sid = (int) ($spec['labels']['snet-service'] ?? 0);
+                $allocation = CloudInstance::where('provider', 'proxmox')->where('service_id', $sid)
+                    ->where('image_key', 'community')->with('service')->first();
+                if (! $allocation || ! $allocation->service || ! ManagedCommunityCatalog::handles($allocation->service)
+                    || $allocation->service->status !== 'awaiting_provision' || $allocation->service->provision_status !== 'running'
+                    || $name !== 'sn-svc-'.$sid || ! is_string($spec['community_vm_password'] ?? null)
+                    || ! $allocation->hasPassword() || ! hash_equals((string) $allocation->password(), $spec['community_vm_password'])) {
+                    return ['ok' => false, 'transient' => true, 'message' => 'سفارش پرداخت‌شده برای کلون تأیید نشد.'] + $fail;
+                }
+            }
 
             // ── (الف) idempotency ──
             $list = $this->req('GET', '/nodes/'.rawurlencode($node).'/qemu');
@@ -524,6 +537,17 @@ class ProxmoxClient implements CloudProvider
                 if ((string) ($vm['name'] ?? '') === $name) {
                     $vmid = (string) ($vm['vmid'] ?? '');
 
+                    if ($community) {
+                        $existing = $this->req('GET', '/nodes/'.rawurlencode($node).'/qemu/'.$vmid.'/config');
+                        $cfg = $existing['body']['data'] ?? [];
+                        $expected = (array) data_get($allocation->meta, 'community_reservation');
+                        if (! $existing['ok'] || ! $this->communityReservation($cfg, $spec, $ip)
+                            || (string) ($expected['vmid'] ?? '') !== $vmid || ($expected['ip'] ?? '') !== $ip) {
+                            return ['ok' => false, 'transient' => true, 'message' => 'هویت کلون در انتظار تطبیق است.'] + $fail;
+                        }
+                        return ['ok' => true, 'message' => '', 'ref' => $vmid, 'ipv4' => $ip, 'ipv6' => null,
+                            'root_password' => $spec['community_vm_password'] ?? null, 'status' => 'building'];
+                    }
                     return [
                         'ok' => true, 'message' => 'سرور از قبل ساخته شده بود.',
                         'ref'  => $vmid,
@@ -545,17 +569,39 @@ class ProxmoxClient implements CloudProvider
                 return ['ok' => false, 'message' => 'شناسهٔ آزاد برای ماشین گرفته نشد.'] + $fail;
             }
 
+            // Outstanding clone requests retain their VMID even when a provider response is lost.
+            $reservations = CloudInstance::where('provider', 'proxmox')
+                ->whereNotIn('status', ['terminated', 'deleted'])->whereNotNull('meta->community_reservation')
+                ->get(['service_id', 'meta']);
+            $reservation = $community ? data_get($reservations->firstWhere('service_id', $spec['labels']['snet-service']), 'meta.community_reservation') : null;
+            if ($reservation) {
+                $vmid = (string) $reservation['vmid'];
+            } else {
+                $reservedIds = $reservations->map(fn ($row) => (int) data_get($row->meta, 'community_reservation.vmid'))->all();
+                if (in_array((int) $vmid, $reservedIds, true)) {
+                    $inventory = $this->req('GET', '/cluster/resources', ['type' => 'vm']);
+                    if (! $inventory['ok'] || ! is_array($inventory['body']['data'] ?? null)) {
+                        return ['ok' => false, 'transient' => true, 'message' => 'فهرست شناسه‌های آزاد در دسترس نیست.'] + $fail;
+                    }
+                    $taken = array_flip(array_merge($reservedIds, array_column($inventory['body']['data'], 'vmid')));
+                    while (isset($taken[(int) $vmid])) { $vmid = (string) ((int) $vmid + 1); }
+                }
+            }
+
             $used = $this->usedIps($node, $vms);
             if ($used === null) {
                 return ['ok' => false, 'transient' => true, 'message' => 'فهرست آدرس‌های موجود برای تخصیص امن تأیید نشد.'] + $fail;
             }
-            $ip = $this->allocateIp($used);
+            foreach ($reservations as $row) {
+                $used[(string) data_get($row->meta, 'community_reservation.ip')] = true;
+            }
+            $ip = $reservation ? (string) $reservation['ip'] : $this->allocateIp($used);
 
             if ($ip === null) {
                 return ['ok' => false, 'message' => 'آدرسِ IP آزاد در محدوده پیدا نشد.'] + $fail;
             }
 
-            if (($spec['managed_application'] ?? null) === 'n8n') {
+            if ($community || $managedSize) {
                 $capacity = $this->req('GET', '/nodes/'.rawurlencode($node).'/status');
                 $free = (int) ($capacity['body']['data']['memory']['free'] ?? 0);
                 if (! $capacity['ok'] || $free < ((int) ($spec['ram_mb'] ?? 0) + 2048) * 1048576) {
@@ -568,6 +614,34 @@ class ProxmoxClient implements CloudProvider
             $imageRef = (string) ($spec['image_ref'] ?? '');
             $tpl = ctype_digit($imageRef) ? $imageRef : (string) $this->templateVmid();
 
+            if ($community) {
+                $network = ManagedCommunityDelivery::mediaFor($ip);
+                if (! $network || ! ctype_digit($imageRef) || (int) $imageRef < 100
+                    || in_array((int) $imageRef, [9001, 9002, $this->templateVmid()], true)
+                    || (int) $imageRef !== (int) config('community.template_vmid')) {
+                    return ['ok' => false, 'transient' => true, 'message' => 'تنظیمات قالب یا شبکه گفت‌وگو در دسترس نیست.'] + $fail;
+                }
+                $template = $this->req('GET', '/nodes/'.rawurlencode($node).'/qemu/'.$imageRef.'/config');
+                $conf = $template['body']['data'] ?? [];
+                $version = (string) config('community.release_version');
+                if (! $template['ok'] || (int) ($conf['template'] ?? 0) !== 1 || $version === ''
+                    || ! in_array('servernet-community-template='.$version, preg_split('/\s+/', trim((string) ($conf['description'] ?? ''))), true)
+                    || empty($conf['hookscript']) || $conf['hookscript'] !== config('community.media_hook')) {
+                    return ['ok' => false, 'transient' => true, 'message' => 'هویت قالب گفت‌وگو تأیید نشد.'] + $fail;
+                }
+            }
+            if ($community && ! $reservation) {
+                $saved = \Illuminate\Support\Facades\DB::transaction(function () use ($spec, $vmid, $ip) {
+                    $id = (int) $spec['labels']['snet-service'];
+                    $service = \App\Models\Service::whereKey($id)->lockForUpdate()->first();
+                    $row = CloudInstance::where('service_id', $id)->lockForUpdate()->first();
+                    if (! $service || $service->status !== 'awaiting_provision' || $service->provision_status !== 'running'
+                        || ! $row || $row->provider !== 'proxmox' || $row->provider_ref || $row->image_key !== 'community') { return false; }
+                    $row->update(['meta' => [...(array) $row->meta, 'community_reservation' => ['vmid' => $vmid, 'ip' => $ip]]]);
+                    return true;
+                });
+                if (! $saved) { return ['ok' => false, 'transient' => true, 'message' => 'رزرو ماشین تأیید نشد.'] + $fail; }
+            }
             $password = $this->randomPassword();
 
             /*
@@ -580,6 +654,8 @@ class ProxmoxClient implements CloudProvider
             | بعدیِ همین توکن (config/start/حذف) نامرئی می‌ماند.
             */
             $clone = $this->req('POST', '/nodes/'.rawurlencode($node).'/qemu/'.rawurlencode($tpl).'/clone', [
+                ...($community ? ['description' => $this->describe($spec).' application=community community-ip='.$ip
+                    .' media-ip='.$network['media_public_ip'].' media-port='.$network['media_port']] : []),
                 'newid'   => (int) $vmid,
                 'name'    => $name,
                 'full'    => 1,
@@ -587,6 +663,14 @@ class ProxmoxClient implements CloudProvider
                 'pool'    => $this->pool(),
             ]);
 
+            if ($community && $clone['ok']) {
+                // Capture identity immediately. The next cycle finishes the same clone after its disk copy.
+                return ['ok' => true, 'message' => '', 'ref' => $vmid, 'ipv4' => $ip, 'ipv6' => null,
+                    'root_password' => $spec['community_vm_password'] ?? null, 'status' => 'building'];
+            }
+            if ($community && (! $clone['ok']) && ($clone['status'] === 0 || $clone['status'] >= 500)) {
+                return ['ok' => false, 'transient' => true, 'message' => 'نتیجهٔ درخواست ساخت در انتظار تطبیق است.'] + $fail;
+            }
             if (! $clone['ok']) {
                 return ['ok' => false, 'message' => 'ساختِ ماشین از قالب انجام نشد.', 'raw' => ['detail' => $clone['message']]] + $fail;
             }
@@ -604,7 +688,7 @@ class ProxmoxClient implements CloudProvider
                 'description' => $this->describe($spec),
             ];
 
-            if (($spec['managed_application'] ?? null) === 'n8n') {
+            if ($managedSize) {
                 $config['cores'] = max(1, min(64, (int) ($spec['vcpu'] ?? 1)));
                 $config['memory'] = max(2048, min(524288, (int) ($spec['ram_mb'] ?? 2048)));
                 $config['balloon'] = 0;
@@ -616,7 +700,7 @@ class ProxmoxClient implements CloudProvider
             }
 
             $configured = $this->req('PUT', '/nodes/'.rawurlencode($node).'/qemu/'.rawurlencode($vmid).'/config', $config);
-            if (($spec['managed_application'] ?? null) === 'n8n' && ! $configured['ok']) {
+            if ($managedSize && ! $configured['ok']) {
                 return ['ok' => false, 'ref' => $vmid, 'ipv4' => $ip, 'ipv6' => null,
                     'root_password' => $password, 'status' => 'error', 'message' => 'تنظیم منابع ماشین تأیید نشد.'];
             }
@@ -645,7 +729,66 @@ class ProxmoxClient implements CloudProvider
         }
     }
 
-    /** description‌ِ VM — برچسب‌ها (سرویس و کشورِ خروجِ اختیاری) را نگه می‌دارد */
+    /** The clone operation reserves its IP in the provider config before copying the disk. */
+    private function communityReservation(array $conf, array $spec, ?string &$ip): bool
+    {
+        $tags = preg_split('/\s+/', trim((string) ($conf['description'] ?? '')));
+        $sid = (string) ($spec['labels']['snet-service'] ?? '');
+        if (! ctype_digit($sid) || ($conf['name'] ?? '') !== 'sn-svc-'.$sid || ! empty($conf['template'])
+            || array_diff(['managed-by=servernet', 'service='.$sid, 'application=community'], $tags)
+            || ! preg_match('/(?:^|\s)community-ip=(\S+)/', (string) ($conf['description'] ?? ''), $match)) { return false; }
+        $ip = $match[1];
+        return (bool) ManagedCommunityDelivery::mediaFor($ip);
+    }
+
+    /** Resume hardware, network and boot only for the already allocated, tagged customer VM. */
+    public function prepareCommunity(CloudInstance $instance, array $media): bool
+    {
+        $reserved = (array) data_get($instance->meta, 'community_reservation');
+        if ($instance->provider !== 'proxmox' || ! ctype_digit((string) $instance->provider_ref)
+            || (string) ($reserved['vmid'] ?? '') !== (string) $instance->provider_ref
+            || ($reserved['ip'] ?? '') !== $instance->ipv4) { return false; }
+        $path = '/nodes/'.rawurlencode($this->node()).'/qemu/'.$instance->provider_ref;
+        $r = $this->req('GET', $path.'/config');
+        $conf = $r['body']['data'] ?? [];
+        $spec = ['labels' => ['snet-service' => $instance->service_id]];
+        if (! $r['ok'] || ! empty($conf['lock']) || ! $this->communityReservation($conf, $spec, $ip)
+            || $ip !== $instance->ipv4 || empty($conf['hookscript']) || $conf['hookscript'] !== config('community.media_hook')) { return false; }
+        $tags = preg_split('/\s+/', trim($conf['description']));
+        if (array_diff(['media-ip='.$media['media_public_ip'], 'media-port='.$media['media_port']], $tags)) { return false; }
+
+        $wanted = ['cores' => (int) data_get($instance->specs, 'vcpu'), 'memory' => (int) data_get($instance->specs, 'ram_mb'),
+            'balloon' => 0, 'ciuser' => 'root', 'ipconfig0' => 'ip='.$ip.'/24,gw='.$this->gateway()];
+        $status = $this->req('GET', $path.'/status/current');
+        $power = $status['body']['data']['status'] ?? '';
+        if (! $status['ok'] || ! in_array($power, ['running', 'stopped'], true)) { return false; }
+        $configured = in_array('community-configured=1', $tags, true);
+        foreach ($wanted as $key => $value) {
+            if ((string) ($conf[$key] ?? '') !== (string) $value) { $configured = false; }
+        }
+        if (! $configured) {
+            if ($power !== 'stopped' || ! $instance->hasPassword()) { return false; }
+            $this->req('PUT', $path.'/config', $wanted + ['cipassword' => $instance->password(),
+                'description' => implode(' ', array_unique([...$tags, 'community-configured=1'])),
+                'net0' => 'virtio,bridge='.$this->bridge()]);
+            return false; // Read back exact hardware and IP before starting.
+        }
+        $disks = array_intersect_key($conf, array_flip(['scsi0', 'virtio0', 'sata0']));
+        $disk = array_key_first($disks);
+        if (! $disk || ! preg_match('/(?:^|,)size=([0-9.]+)([MGT])(?:,|$)/', $disks[$disk], $m)) { return false; }
+        $size = (float) $m[1] * ['M' => 1 / 1024, 'G' => 1, 'T' => 1024][$m[2]];
+        $ordered = (int) data_get($instance->specs, 'disk_gb');
+        if ($size < $ordered) {
+            if ($power === 'stopped') { $this->req('PUT', $path.'/resize', ['disk' => $disk, 'size' => $ordered.'G']); }
+            return false;
+        }
+        if ($power === 'stopped') {
+            $this->req('POST', $path.'/status/start');
+            return false;
+        }
+        return true;
+    }
+
     private function describe(array $spec): string
     {
         $labels = (array) ($spec['labels'] ?? []);
@@ -681,6 +824,10 @@ class ProxmoxClient implements CloudProvider
             if ($ref === '') { return null; }
             $r = $this->req('GET', '/nodes/'.rawurlencode($node).'/'.$vm['kind'].'/'.rawurlencode($ref).'/config');
             if (! $r['ok'] || ! is_array($r['body']['data'] ?? null)) { return null; }
+            // Include the reserved address while a community clone still has its template network settings.
+            if (preg_match('/(?:^|\s)community-ip=([0-9.]+)(?:\s|$)/', (string) ($r['body']['data']['description'] ?? ''), $reserved)) {
+                $used[$reserved[1]] = true;
+            }
             foreach ($r['body']['data'] as $key => $value) {
                 if (preg_match('/^(?:ipconfig|net)\d+$/D', (string) $key)
                     && preg_match_all('/(?:^|,)ip=([0-9]{1,3}(?:\.[0-9]{1,3}){3})(?:\/|,|$)/', (string) $value, $matches)) {

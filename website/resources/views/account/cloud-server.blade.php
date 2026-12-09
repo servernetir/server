@@ -11,6 +11,20 @@
 
 @section('panel')
 @include('account.partials.n8n-access')
+@if(\App\Services\Cloud\ManagedCommunityCatalog::handles($service))
+  <section class="pnl-card" dir="rtl">
+    <h2>مدیریت فضای گفت‌وگو</h2>
+    @if($service->status === 'active' && $service->provision_status === 'done' && data_get($instance?->meta, 'community.state') === 'ready')
+      <p dir="ltr"><a href="{{ $instance->webUrl() }}" target="_blank" rel="noopener noreferrer">{{ $instance->webUrl() }}</a></p>
+      <form method="post" action="{{ lroute('account.cloud.community-access', $service) }}">@csrf
+        <button class="pnl-btn" type="submit">مشاهدهٔ اطلاعات ورود مدیر</button>
+      </form>
+      <a href="{{ $instance->webUrl() }}/brand/software.html">مجوزهای نرم‌افزار و کد منبع</a>
+    @elseif($service->status === 'awaiting_provision')
+      <p>فضای گفت‌وگو در حال آماده‌سازی است. پس از بررسی اتصال، نشانی سرور و اطلاعات ورود را همین‌جا می‌بینید.</p>
+    @endif
+  </section>
+@endif
 
 @php
   $inst  = $instance;

@@ -1,0 +1,143 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CloudLocation;
+use App\Models\CloudPlan;
+use App\Models\CreditEntry;
+use App\Models\Customer;
+use App\Models\CustomerProfile;
+use App\Models\Invoice;
+use App\Models\Service;
+use App\Models\Setting;
+use App\Services\Cloud\CloudPricingSnapshot;
+use App\Services\Cloud\ManagedCommunityCatalog;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class CommunityCheckoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private CloudPlan $plan;
+    private Customer $buyer;
+    private array $order;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+        Mail::fake();
+        $this->mock(CloudPricingSnapshot::class, function ($mock) {
+            $mock->shouldReceive('current')->andReturn(true);
+            $mock->shouldReceive('excludedProviders')->andReturn([]);
+        });
+        CloudLocation::firstOrCreate(['code' => 'ir-tehran'], ['country' => 'IR', 'city' => 'Tehran', 'is_active' => true]);
+        $this->plan = CloudPlan::create([
+            'provider' => 'proxmox', 'provider_ref' => 'fixture-c4', 'provider_location' => 'fixture',
+            'location_code' => 'ir-tehran', 'slug' => 'fixture-c4', 'public_name' => 'CV-2-4',
+            'vcpu' => 2, 'ram_mb' => 4096, 'disk_gb' => 40, 'disk_type' => 'ssd', 'arch' => 'x86',
+            'cpu_kind' => 'shared', 'cost_eur_cents' => 300, 'price_eur_cents' => 1000,
+            'price_irt' => 1000000, 'is_active' => true, 'in_stock' => true, 'admin_disabled' => false,
+        ]);
+        config([
+            'community.sales_enabled' => true, 'community.plan_ids' => [$this->plan->id],
+            'community.template_vmid' => 9050, 'community.release_version' => 'test-2026.12.09',
+            'community.private_subnet' => '10.22.17.0/24', 'community.media_public_ip' => '9.9.9.9',
+            'community.media_hook' => 'local:snippets/servernet-community-media', 'community.media_port_base' => 28000,
+        ]);
+        $this->buyer = Customer::create(['email' => 'demo@example.test', 'phone' => '09121234567',
+            'status' => 'active', 'password' => 'test-password', 'locale' => 'fa']);
+        $this->order = ['application' => 'community', 'image' => 'community', 'plan' => $this->plan->slug,
+            'location' => 'ir-tehran', 'cycle' => 'monthly', 'billing_mode' => 'cycle',
+            'community_request_key' => Str::random(40), 'quoted_monthly_irt' => 1000000,
+            'quoted_hourly_irt' => $this->plan->hourlyIrt()];
+    }
+
+    private function verifyBuyer(): void
+    {
+        CustomerProfile::create(['customer_id' => $this->buyer->id, 'is_default' => true,
+            'type' => 'individual', 'status' => 'verified', 'email' => $this->buyer->email, 'mobile' => $this->buyer->phone]);
+        $this->buyer->identityVerification()->create(['national_id_enc' => 'fixture',
+            'national_id_hash' => hash('sha256', $this->buyer->email), 'birth_date' => '1990-01-01',
+            'mobile' => $this->buyer->phone, 'status' => 'verified', 'shahkar_matched' => true]);
+    }
+
+    private function submit(array $overrides = [], string $route = 'account.cloud.store.place')
+    {
+        return $this->actingAs($this->buyer, 'customer')->post(route($route, [], false), array_replace($this->order, $overrides));
+    }
+
+    public function test_private_checkout_requires_login_and_buying_is_persian_only(): void
+    {
+        $url = route('account.community.store', [], false);
+        $this->get($url)->assertRedirect();
+        $this->actingAs($this->buyer, 'customer')->get($url)->assertOk()->assertSee('خرید گفت‌وگوی سرورنت');
+        $this->get('/en/account/community/order')->assertNotFound();
+        $this->submit([], 'en.account.cloud.store.place')->assertNotFound();
+        $this->submit()->assertSessionHasErrors('location');
+        $this->assertSame(0, Service::count());
+    }
+
+    public function test_unavailable_configuration_wrong_template_or_stale_quote_cannot_create_an_invoice(): void
+    {
+        $this->verifyBuyer();
+        $this->submit(['cycle' => 'yearly'])->assertSessionHasErrors('application');
+        $this->submit(['image' => 'ubuntu-24.04'])->assertSessionHasErrors('image');
+        $this->submit(['plan' => 'elsewhere'])->assertSessionHasErrors('application');
+        $this->submit(['quoted_monthly_irt' => 1])->assertSessionHasErrors('plan');
+        config(['community.sales_enabled' => false]);
+        $this->submit()->assertSessionHasErrors('application');
+        $this->assertSame(0, Service::count());
+        $this->assertSame(0, Invoice::count());
+    }
+
+    public function test_catalog_excludes_admin_disabled_and_quarantined_or_unprepared_plans(): void
+    {
+        $catalog = app(ManagedCommunityCatalog::class);
+        $this->assertCount(1, $catalog->cards());
+        $this->plan->update(['admin_disabled' => true]);
+        $this->assertSame([], $catalog->cards());
+        $this->plan->update(['admin_disabled' => false]);
+        Setting::put(CloudPricingSnapshot::KEY, json_encode(['excluded_plans' => [$this->plan->id]]));
+        $this->assertSame([], $catalog->cards());
+        config(['community.template_vmid' => 9001]);
+        $this->assertFalse($catalog->enabled());
+        config(['community.template_vmid' => 9050, 'community.media_hook' => '']);
+        $this->assertFalse($catalog->enabled());
+    }
+
+    public function test_monthly_retries_share_one_pending_service_and_one_unpaid_invoice(): void
+    {
+        $this->verifyBuyer();
+        $this->submit()->assertSessionHasNoErrors();
+        $this->submit()->assertSessionHasNoErrors();
+        $service = Service::sole();
+        $invoice = Invoice::sole();
+        $this->assertTrue(ManagedCommunityCatalog::handles($service));
+        $this->assertSame('community', $service->cloud_image_key);
+        $this->assertSame('pending', $service->status);
+        $this->assertNotSame('pending', $service->provision_status);
+        $this->assertEquals($service->id, $invoice->service_id);
+        $this->assertSame('unpaid', $invoice->status);
+    }
+
+    public function test_hourly_retries_share_one_debit_and_one_provisioning_request(): void
+    {
+        $this->verifyBuyer();
+        CreditEntry::create(['customer_id' => $this->buyer->id, 'currency_code' => 'IRT', 'amount' => 5000000,
+            'balance_after' => 5000000, 'reason' => 'topup', 'source_type' => Customer::class,
+            'source_id' => $this->buyer->id, 'note' => 'fixture']);
+        $this->submit(['billing_mode' => 'hourly'])->assertSessionHasNoErrors();
+        $this->submit(['billing_mode' => 'hourly'])->assertSessionHasNoErrors();
+        $service = Service::sole();
+        $this->assertTrue(ManagedCommunityCatalog::handles($service));
+        $this->assertTrue($service->isHourly());
+        $this->assertSame('pending', $service->provision_status);
+        $this->assertEquals(-$this->order['quoted_hourly_irt'], CreditEntry::where('reason', 'cloud_hourly')->sole()->amount);
+        $this->assertSame(0, Invoice::count());
+    }
+}

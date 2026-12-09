@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Proxmox hook for the two real-time media transports of a managed community VM."""
+import ipaddress
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def table_name(vmid):
+    if not re.fullmatch(r"[1-9][0-9]{2,8}", vmid):
+        raise ValueError("Invalid VM identifier")
+    return "sn_community_" + vmid
+
+
+def mapping(vmid, config, policy):
+    fields = dict(line.split(": ", 1) for line in config.splitlines() if ": " in line)
+    tags = dict(item.split("=", 1) for item in fields.get("description", "").split() if "=" in item)
+    if tags.get("managed-by") != "servernet" or tags.get("application") != "community":
+        raise ValueError("Missing service identity")
+    if not re.fullmatch(r"[1-9][0-9]*", tags.get("service", "")) or fields.get("template") == "1":
+        raise ValueError("Not a customer clone")
+    if fields.get("name") != "sn-svc-" + tags["service"]:
+        raise ValueError("VM name does not match the service")
+    net = ipaddress.IPv4Network(policy["subnet"], strict=True)
+    ip_config = dict(kv.split("=", 1) for kv in fields["ipconfig0"].split(",") if "=" in kv)
+    guest = ipaddress.IPv4Interface(ip_config["ip"])
+    public = ipaddress.IPv4Address(policy["public_ip"])
+    port = int(policy["port_base"]) + int(guest.ip) % 256
+    interface = policy["interface"]
+    if (net.prefixlen != 24 or guest.network != net or guest.ip in (net.network_address, net.broadcast_address)
+            or not public.is_global or str(public) != tags.get("media-ip")
+            or str(port) != tags.get("media-port") or not 1024 <= int(policy["port_base"]) <= 65280
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,15}", interface)):
+        raise ValueError("VM network does not match the reserved media range")
+    table = table_name(vmid)
+    lines = [f"add table ip {table}",
+             f"add chain ip {table} media {{ type nat hook prerouting priority -101; policy accept; }}"]
+    for protocol in ("tcp", "udp"):
+        lines.append(f'add rule ip {table} media iifname "{interface}" ip daddr {public} '
+                     f'{protocol} dport {port} dnat to {guest.ip}:{port}')
+    return lines
+
+
+def run(vmid, phase):
+    table = table_name(vmid)
+    if phase not in ("pre-start", "post-stop"):
+        return
+    tables = subprocess.check_output(["nft", "-j", "list", "tables"], text=True)
+    exists = any(row.get("table", {}).get("family") == "ip" and row["table"].get("name") == table
+                 for row in json.loads(tables)["nftables"])
+    rules = [f"delete table ip {table}"] if exists else []
+    if phase == "pre-start":
+        policy = json.loads(Path("/etc/servernet/community-media.json").read_text())
+        config = subprocess.check_output(["qm", "config", vmid, "--current"], text=True)
+        rules.extend(mapping(vmid, config, policy))
+    if rules:
+        subprocess.run(["nft", "-f", "-"], input="\n".join(rules) + "\n", text=True, check=True)
+
+
+if __name__ == "__main__":
+    run(*sys.argv[1:])

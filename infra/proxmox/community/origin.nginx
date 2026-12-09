@@ -1,0 +1,41 @@
+map $http_upgrade $sn_community_connection {
+    default upgrade;
+    ''      close;
+}
+server {
+    listen PRIVATE_IP:80 default_server;
+    server_name _;
+    return 444;
+}
+map $realip_remote_addr $sn_community_from_proxy {
+    default 0;
+    NPM_IP 1;
+}
+server {
+    listen PRIVATE_IP:80;
+    server_name TENANT_DOMAIN;
+    set_real_ip_from NPM_IP;
+    real_ip_header X-Forwarded-For;
+    if ($sn_community_from_proxy = 0) { return 403; }
+    client_max_body_size 0;
+    location = /.well-known/servernet-community {
+        alias /usr/share/servernet-community/ready.json;
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+    }
+    location ^~ /brand/ {
+        alias /usr/share/servernet-community/brand/;
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $sn_community_connection;
+        proxy_buffering off;
+        proxy_read_timeout 1h;
+    }
+}
