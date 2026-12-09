@@ -20,7 +20,7 @@ class CommunityPublicScopeTest(unittest.TestCase):
 
     def test_exact_published_sources_and_reversible_public_overlays(self):
         rows, overlays = validate_metadata(self.manifest, self.overlay, self.profile)
-        self.assertEqual(len(validate_transaction_scope(rows, release=COMMUNITY_PUBLIC_RELEASE)), 6)
+        self.assertEqual(len(validate_transaction_scope(rows, release=COMMUNITY_PUBLIC_RELEASE)), 5)
         for pin in self.profile['git_blobs']:
             data = integration_blob(ROOT, self.profile['git_source_commit'], pin['source'], MAX_BLOB)
             self.assertEqual(sha(data), pin['sha256'])

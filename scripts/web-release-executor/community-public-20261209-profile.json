@@ -1,10 +1,10 @@
 {
   "release": "community-public-20261209",
   "repository": "servernetir/server",
-  "manifest_commit": "ff1acd404b162a1afed9b9b9ba1da44b8f006163",
-  "git_source_commit": "030e8de25128f70564dd76957dbc7519ce151364",
-  "manifest_sha256": "14bccffe33214dcbe680786d1cb90643ee3c9c23d69ff8e69cb2203a558ec4a0",
-  "overlay_sha256": "8e1443c1fa212b38aa75934adc02f44ca1f5eea9d48bf6c5b96ae5b677236ead",
+  "manifest_commit": "efc1a8757d161594286b1e37af34b512e77e784a",
+  "git_source_commit": "cd3fe79ee7fbfd71c3318bc2d42a632d8997971f",
+  "manifest_sha256": "d4dd44b0b1ade4b2555a73ca006e9333808a58bca19d97f03631e5c53069f740",
+  "overlay_sha256": "faff7bd9d0a83705ac78ca5e2b7e9d54111777936e075bf8c97c5d8f9361f8cd",
   "git_blobs": [
     {
       "source": "website/resources/views/pages/community.blade.php",
@@ -17,14 +17,9 @@
       "sha256": "f96be1dde203b380fc1bbca5d28c11031293d1759d0a7353fe9e9de7d5ec0309"
     },
     {
-      "source": "website/app/Providers/AppServiceProvider.php",
-      "destination": "servernet_app/app/Providers/AppServiceProvider.php",
-      "sha256": "77cae2e65a64a88ad33ec960213d8fd91675b1f2f4192e05135820f1139a0226"
-    },
-    {
-      "source": "website/config/servernet.php",
-      "destination": "servernet_app/config/servernet.php",
-      "sha256": "4c9db6372548fd876cd926ad35caca71f514ef32ce5f72f3b16036c3b1bd6c63"
+      "source": "website/app/Services/SiteMenu.php",
+      "destination": "servernet_app/app/Services/SiteMenu.php",
+      "sha256": "40ba9c053f4803caabe6cba595b682e8530cc8b85e9a72df0cad96156f724703"
     },
     {
       "source": "website/resources/views/pages/blog-post.blade.php",
