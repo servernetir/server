@@ -17,5 +17,9 @@ return [
     'shared_hourly_locales' => ['ru', 'az', 'fr', 'ar'],
     'shared_gpu_locales' => ['ru', 'az', 'fr', 'ar'],
 
+    // Pilot languages that may open the console cloud store
+    // (/{locale}/account/cloud-store). Ordering and sign-in stay in English.
+    'console_store_locales' => ['ru', 'az', 'fr', 'ar'],
+
     'home_only_locales' => ['fr', 'ar'],
 ];

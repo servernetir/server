@@ -50,6 +50,57 @@ final class InternationalMarket
             'gpu.faq_title', 'gpu.faq1_q', 'gpu.faq12_a', 'gpu.app_llm_details', 'gpu.app_nb_details'],
     ];
 
+    /** Console route name prefix of the cloud store in a pilot language. */
+    public const CONSOLE_STORE_ROUTE_PREFIX = 'console-store.';
+
+    /** @return list<string> Pilot languages whose console cloud store is open. */
+    public static function consoleStoreLocales(): array
+    {
+        $configured = array_filter((array) config('international-market.console_store_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $configured));
+    }
+
+    /** The pilot language of the console cloud store being rendered, if any. */
+    public static function currentConsoleStoreLocale(): ?string
+    {
+        $name = (string) request()->route()?->getName();
+        if (! preg_match('/^console-store\.(ru|az|fr|ar)$/', $name, $match)
+            || ! in_array($match[1], self::consoleStoreLocales(), true)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+
+    /** @return array<string, string> The console cloud store in every open language. */
+    public static function consoleStoreUrls(): array
+    {
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route($prefix.'account.cloud.store', [], false);
+        }
+        foreach (self::consoleStoreLocales() as $locale) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, [], false);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Links inside the console store of a pilot language: the store itself
+     * stays in that language; ordering, sign-in and every other page hand
+     * off to the English console and site.
+     */
+    public static function consoleStoreLink(string $locale, string $name, mixed $parameters = []): string
+    {
+        if ($name === 'account.cloud.store') {
+            return route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, $parameters);
+        }
+
+        return route(AppServiceProvider::LOCALES['en'].$name, $parameters);
+    }
+
     /** @return list<string> */
     public static function publishedLocales(): array
     {
@@ -280,6 +331,10 @@ final class InternationalMarket
     {
         if ($routeName === null) {
             return [];
+        }
+        if (in_array($routeName, ['account.cloud.store', 'en.account.cloud.store', 'tr.account.cloud.store'], true)
+            || str_starts_with($routeName, self::CONSOLE_STORE_ROUTE_PREFIX)) {
+            return self::consoleStoreLocales() === [] ? [] : self::consoleStoreUrls();
         }
         // A pilot route is named after its page (international.ar.hourly),
         // not after the site route it mirrors (vps.hourly).

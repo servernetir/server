@@ -17,5 +17,9 @@ return [
     'shared_hourly_locales' => [],
     'shared_gpu_locales' => [],
 
+    // Pilot languages that may open the console cloud store
+    // (/{locale}/account/cloud-store). Ordering and sign-in stay in English.
+    'console_store_locales' => [],
+
     'home_only_locales' => [],
 ];

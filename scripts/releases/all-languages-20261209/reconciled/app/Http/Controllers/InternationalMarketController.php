@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Middleware\ConsoleHost;
 use App\Support\InternationalMarket;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 final class InternationalMarketController extends Controller
@@ -54,5 +55,13 @@ final class InternationalMarketController extends Controller
         }
 
         return view('pages.international-market', $market);
+    }
+
+    /** The console cloud store in a pilot language, once that language is open. */
+    public function consoleStore(Request $request, string $marketLocale): mixed
+    {
+        abort_unless(InternationalMarket::currentConsoleStoreLocale() === $marketLocale, 404);
+
+        return app(Account\CloudStoreController::class)->index($request);
     }
 }

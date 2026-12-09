@@ -338,7 +338,12 @@ class AppServiceProvider extends ServiceProvider
 
             if (! isset($cache[$cacheKey])) {
                 $sharedPage = InternationalMarket::currentSharedPage();
-                $baseRoute = $sharedPage !== null ? InternationalMarket::baseRoute($sharedPage['page']) : preg_replace('/^(en|tr)\./', '', $routeName);
+                $consoleStoreLocale = InternationalMarket::currentConsoleStoreLocale();
+                $baseRoute = match (true) {
+                    $sharedPage !== null => InternationalMarket::baseRoute($sharedPage['page']),
+                    $consoleStoreLocale !== null => 'account.cloud.store',
+                    default => preg_replace('/^(en|tr)\./', '', $routeName),
+                };
 
                 // برخی روت‌ها (مثل پنل ادمین) نسخه‌ی زبانی ندارند؛ در آن صورت به خانه fallback می‌شود
                 $localeUrls = [];
@@ -382,7 +387,8 @@ class AppServiceProvider extends ServiceProvider
 
                 // The shared home has no localized form POST routes. Existing
                 // English public domain actions remain the only form handoff.
-                $routePrefix = $sharedHomeLocale !== null ? self::LOCALES['en'] : (self::LOCALES[$locale] ?? '');
+                $routePrefix = $sharedHomeLocale !== null || $consoleStoreLocale !== null
+                    ? self::LOCALES['en'] : (self::LOCALES[$locale] ?? '');
 
                 $cache[$cacheKey] = [
                     'isFa'        => $locale === 'fa',

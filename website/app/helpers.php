@@ -398,6 +398,9 @@ if (! function_exists('lroute')) {
         if (($marketLocale = \App\Support\InternationalMarket::currentSharedHomeLocale()) !== null) {
             return \App\Support\InternationalMarket::sharedHomeLink($marketLocale, $name, $params);
         }
+        if (($storeLocale = \App\Support\InternationalMarket::currentConsoleStoreLocale()) !== null) {
+            return \App\Support\InternationalMarket::consoleStoreLink($storeLocale, $name, $params);
+        }
 
         $prefix = \App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
 

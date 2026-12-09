@@ -21,3 +21,16 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
             }
         });
 }
+
+// The console cloud store in a pilot language: browse only (GET). Ordering
+// posts to the English console routes; the controller checks publication.
+foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
+    Route::prefix($marketLocale)
+        ->middleware(['locale:'.$marketLocale, \App\Http\Middleware\EnsureCustomerActive::class,
+            \App\Http\Middleware\EnforceCustomerIp::class, \App\Http\Middleware\CloudStoreBrowse::class, 'throttle:60,1'])
+        ->group(function () use ($marketLocale): void {
+            Route::get('/account/cloud-store', [InternationalMarketController::class, 'consoleStore'])
+                ->defaults('marketLocale', $marketLocale)
+                ->name(InternationalMarket::CONSOLE_STORE_ROUTE_PREFIX.$marketLocale);
+        });
+}
