@@ -34,7 +34,7 @@ class CloudSalesRecoveryTest extends TestCase
     public function test_failed_catalogue_reads_retry_at_separate_intervals_without_touching_services(): void
     {
         $this->setupFailedSupplier();
-        $this->mock(CloudCatalogSync::class)->shouldReceive('sync')->with('salad', true)->times(3)
+        $this->mock(CloudCatalogSync::class)->shouldReceive('sync')->with('salad', true)->times(4)
             ->andReturn(['providers' => ['salad' => ['ok' => false]]]);
         $this->artisan('cloud:recover-sales')->assertSuccessful();
         $first = json_decode(Setting::get(RecoverCloudSales::STATE_KEY), true)['salad'];
@@ -51,7 +51,13 @@ class CloudSalesRecoveryTest extends TestCase
         $this->artisan('cloud:recover-sales')->assertSuccessful();
         $third = json_decode(Setting::get(RecoverCloudSales::STATE_KEY), true)['salad'];
         $this->assertSame(3, $third['attempts']);
-        $this->assertSame(now()->addHour()->timestamp, $third['next_at']);
+        $this->assertSame(now()->addMinutes(30)->timestamp, $third['next_at']);
+        // Retries continue every 30 minutes until the catalogue is read again.
+        $this->travel(30)->minutes();
+        $this->artisan('cloud:recover-sales')->assertSuccessful();
+        $fourth = json_decode(Setting::get(RecoverCloudSales::STATE_KEY), true)['salad'];
+        $this->assertSame(4, $fourth['attempts']);
+        $this->assertSame(now()->addMinutes(30)->timestamp, $fourth['next_at']);
         $this->assertFalse(CloudPlan::first()->is_active);
         Http::assertNothingSent();
     }
