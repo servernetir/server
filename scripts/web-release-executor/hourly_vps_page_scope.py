@@ -173,17 +173,17 @@ DEPENDENCIES = (
     ('servernet_app/resources/views/partials/growth-cta.blade.php',
      '84e79d4ef589f8d784ead90dbcf5d380448ec93b1212b021a992695c49ba2069'),
     ('servernet_app/resources/views/partials/growth-guides.blade.php',
-     'f413b7c5e21cca53e6bffb3a478d75acb202807dc04ff1814528d63c0eb17d64'),
+     'aa720161b26e4267867196ae78678502c3977c8152cbbfc320cb05ec8d5e6dcf'),
     ('servernet_app/resources/views/partials/hourly-comparison.blade.php',
      '5021cf57468e9672b9447b1aaf252f4dcd792b47ca62090ccd49700e58c486ce'),
     ('servernet_app/resources/views/partials/hourly-guide.blade.php',
      '4198da8d12d9b574b8efad88be0a3303da8bc45a2a201ac0695e0403eea25dd3'),
     ('servernet_app/resources/views/partials/hourly-linux-guide.blade.php',
-     '1c077bb254740672791af33c90148e238a05250a7c3044e60019889140a4ba88'),
+     'c413d68a13c48ec5707c0e28937b2d0e63f84edfad15e7499b3ecf1168cc6c1b'),
     ('servernet_app/resources/views/partials/product-guides.blade.php',
      'f457c4d12b27d14f8502969ab9bd148809ebe526d9b1b7b16e87546f96810469'),
     ('servernet_app/resources/views/partials/seo-hourly-estimate.blade.php',
-     '8d76038ebee0bbb500433dec0190e99334d8a6a922852b8198b826ab46a3e4b5'),
+     '381bf73fb412a49f83b287c987d11a3f5c7a4695bed923b59d2fab6fa1cb39e0'),
     ('public_html/assets/css/hourly-explorer.css',
      'd968a01ea1b40d1236d7df7a2103a4a9b655657ba7ddc9859b2d7f00e90fdea8'),
     ('public_html/assets/css/vps-catalog.css',
@@ -372,6 +372,24 @@ _register(
          '8d76038ebee0bbb500433dec0190e99334d8a6a922852b8198b826ab46a3e4b5',
          '381bf73fb412a49f83b287c987d11a3f5c7a4695bed923b59d2fab6fa1cb39e0',
          '381bf73fb412a49f83b287c987d11a3f5c7a4695bed923b59d2fab6fa1cb39e0'),
+    ),
+)
+
+_register(
+    'hourly-vps-home-link-20261209',
+    manifest_commit='b4bfe84724df656e4b13be640f6c471cfee76911',
+    source_commit='cfd3279b1ae4ae4b491d8b2278654da95e5a0b1f',
+    manifest_sha='7592ccc349f155882f9a605a4b1b7d751a0b9738391231eaaf8eb09ecfd69628',
+    overlay_sha=EMPTY_OVERLAYS_SHA256,
+    pins=(
+        # Homepage first hero: the hourly VPS button opens this page
+        # (/vps/hourly in the visitor's language) instead of the console
+        # store. One-line change on the reconciled live homepage Blade.
+        ('scripts/releases/hourly-vps-home-link-20261209/reconciled/home.blade.php',
+         'servernet_app/resources/views/pages/home.blade.php', 'replace',
+         '3fc9c964eb2e92801edd20bbc6d8f9f4b28f779470775a79969fb30533c8043d',
+         '6adf4fe9564bdde4ac1a3f424e20d974cdbc4caa5678049f478e5d80323176f4',
+         '6adf4fe9564bdde4ac1a3f424e20d974cdbc4caa5678049f478e5d80323176f4'),
     ),
 )
 
