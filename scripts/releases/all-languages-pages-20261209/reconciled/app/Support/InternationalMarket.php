@@ -49,7 +49,7 @@ final class InternationalMarket
             'ui.gpu_apps_d', 'ui.gpu_hourly_t', 'ui.gpu_hourly_d', 'ui.gpu_per_hour', 'ui.gpu_use1_t',
             'gpu.faq_title', 'gpu.faq1_q', 'gpu.faq12_a', 'gpu.app_llm_details', 'gpu.app_nb_details'],
         'vps' => ['ui.sol_h1', 'ui.from', 'ui.mo', 'ui.traffic', 'ui.nav_contact'],
-        'ai' => ['ai.q', 'ai.a', 'ai.docs', 'ai_experience.steps', 'ai_experience.copy'],
+        'ai' => ['ai.title', 'ai.desc', 'ai.faq', 'ai.docs', 'ai_experience.hero_title', 'ai_experience.hero_lead'],
     ];
 
     /** The real site controller action behind each shared full page. */
