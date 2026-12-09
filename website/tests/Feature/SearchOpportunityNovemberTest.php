@@ -85,7 +85,15 @@ class SearchOpportunityNovemberTest extends TestCase
     public function test_llms_lists_published_market_pages_and_real_guide_translations_only(): void
     {
         Http::preventStrayRequests();
-        config(['international-market.enabled_locales' => '']);
+        // This fixture tests only compact pilots and editorial translations.
+        // Shared-home and shared-product publication have their own test below.
+        config([
+            'international-market.enabled_locales' => '',
+            'international-market.shared_home_locales' => [],
+            'international-market.home_only_locales' => [],
+            'international-market.shared_hourly_locales' => [],
+            'international-market.shared_gpu_locales' => [],
+        ]);
         $section = array_key_first((array) config('docs.sections'));
         $this->assertIsString($section);
 
