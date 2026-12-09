@@ -36,7 +36,7 @@ final class ReceptionDeskTest extends TestCase
         $customer = Customer::create(['email' => $email, 'phone' => $phone, 'password' => 'test-only-password']);
         CustomerProfile::create([
             'customer_id' => $customer->id, 'type' => 'individual', 'is_default' => true,
-            'status' => 'pending', 'country' => 'IR', 'first_name' => 'آزمایشی', 'last_name' => 'نمونه',
+            'status' => 'pending', 'country' => 'IR', 'email' => $email, 'mobile' => $phone, 'first_name' => 'آزمایشی', 'last_name' => 'نمونه',
         ]);
         return $customer;
     }

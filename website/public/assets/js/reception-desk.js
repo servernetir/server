@@ -18,10 +18,18 @@
         return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(v=>String(v).padStart(2,'0')).join(':');
     };
     const detailUrl = id => desk.dataset.detail.replace(/\/0$/, '/'+String(Number(id)));
-    const authFailure = () => { state.ready=false; pill('نشست منقضی شده','error'); notice('برای ادامه دوباره وارد شوید.',true); };
+    function clearDesk() {
+        state.ready=false;state.detailSeq++;state.rows=[];state.selection=null;state.detail=null;state.loaded=false;state.dirty=false;state.page=0;state.more=false;state.lastIncoming=null;state.drafts.clear();
+        $('calls').replaceChildren();$('pages').hidden=true;$('selected').hidden=true;$('empty').hidden=false;
+        $('customer-name').textContent='';$('match-status').textContent='';$('greeting').textContent='';
+        $('number').textContent='';$('started').textContent='';$('ended').textContent='';$('duration').textContent='—';$('last-event').textContent='';
+        $('customer-data').hidden=true;$('balance').textContent='—';$('available').textContent='—';$('services').replaceChildren();
+        $('caller-name').value='';$('summary').value='';$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;$('save-state').textContent='';$('reload').hidden=true;
+    }
+    const authFailure = () => { clearDesk(); pill('نشست منقضی شده یا دسترسی قطع شده','error'); notice('برای ادامه دوباره وارد شوید.',true); };
     async function request(url, options={}) {
         const response = await fetch(url,{credentials:'same-origin',cache:'no-store',...options,headers:{'Accept':'application/json',...(options.headers||{})}});
-        if (response.status===401 || response.status===403 || response.redirected) { authFailure(); throw new Error('ورود مجدد لازم است.'); }
+        if (response.status===401 || response.status===403 || response.redirected) { authFailure(); const error=new Error('ورود مجدد لازم است.');error.auth=true;throw error; }
         const json = await response.json().catch(()=>({}));
         if (!response.ok) { const error=new Error(json.message||'خطا در دریافت اطلاعات');error.status=response.status;throw error; }
         return json;
@@ -29,7 +37,7 @@
     function make(tag, text, cls) { const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el; }
     function storeDraft() {
         if (state.selection && state.loaded && state.dirty) {
-            state.drafts.set(state.selection,{name:$('caller-name').value,summary:$('summary').value,version:state.detail?.note?.version??0});
+            state.drafts.set(state.selection,{name:$('caller-name').value,summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
         }
     }
     function list(rows) {
@@ -119,7 +127,7 @@
         try {
             const data=await request(desk.dataset.poll);
             state.ready=!!data.ready;
-            if(!data.ready){pill('راه‌اندازی ناقص','error');notice(data.message||'میز پذیرش آماده نیست.',true);return;}
+            if(!data.ready){clearDesk();pill('راه‌اندازی ناقص','error');notice(data.message||'میز پذیرش آماده نیست.',true);return;}
             pill('ارتباط پنل برقرار','live');
             const incoming=data.calls.find(r=>r.state==='incoming');
             const latest=data.calls[0];
@@ -137,7 +145,7 @@
             }else if(incoming && incoming.id!==state.lastIncoming){
                 state.lastIncoming=incoming.id;notice('تماس جدید دریافت شد؛ برای مشاهده، تماس‌های تازه را انتخاب کنید.',true);
             }
-        }catch(e){pill('ارتباط پنل نامطمئن','error');notice('به‌روزرسانی تماس ناموفق بود. اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.',true);}
+        }catch(e){if(e.auth)return;pill('ارتباط پنل نامطمئن','error');notice('به‌روزرسانی تماس ناموفق بود. اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.',true);}
         finally{state.polling=false;}
     }
     async function history(page) {
@@ -162,13 +170,17 @@
         e.preventDefault();if(!state.loaded||!state.detail||state.saving||!state.ready)return;
         const id=state.selection;
         const summary=$('summary').value.trim();if(!summary)return;
+        const version=state.drafts.get(id)?.version??state.detail.note?.version??0;
+        if(version!==(state.detail.note?.version??0)){$('save').disabled=true;$('reload').hidden=false;$('save-state').textContent='تعارض نسخه؛ پیش‌نویس را کپی و نسخه سرور را بازخوانی کنید.';return;}
+        const seq=state.detailSeq;
         const csrf=document.querySelector('meta[name=csrf-token]').content;
         state.saving=true;$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;$('save-state').textContent='در حال ذخیره…';
         try{
-            const data=await request(detailUrl(id)+'/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({caller_name:$('caller-name').value,summary,version:state.detail.note?.version??0})});
+            const data=await request(detailUrl(id)+'/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({caller_name:$('caller-name').value,summary,version})});
+            if(seq!==state.detailSeq)return;
             state.detail.note=data.note;state.drafts.delete(id);state.dirty=false;$('save-state').textContent='خلاصه تماس ذخیره شد: '+date(data.note.updated_at);
-        }catch(e){$('save-state').textContent=e.message;if(e.status===409)$('reload').hidden=false;}
-        finally{state.saving=false;$('save').disabled=!$('reload').hidden;$('caller-name').disabled=false;$('summary').disabled=false;}
+        }catch(e){if(seq===state.detailSeq){$('save-state').textContent=e.message;if(e.status===409)$('reload').hidden=false;}}
+        finally{state.saving=false;if(seq===state.detailSeq){$('save').disabled=!$('reload').hidden;$('caller-name').disabled=false;$('summary').disabled=false;}}
     });
     window.addEventListener('beforeunload',event=>{if(state.dirty||state.drafts.size||state.saving){event.preventDefault();event.returnValue='';}});
     poll();window.setInterval(poll,4000);window.setInterval(renderClock,1000);
