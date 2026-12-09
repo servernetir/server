@@ -16,6 +16,7 @@ Schedule::command('cache:prune-expired-file')->hourlyAt(37)->withoutOverlapping(
 // Storage tariffs refresh through the existing application scheduler; this never buys resources.
 Schedule::command('hetzner:storage-catalog --sync')->everySixHours()->withoutOverlapping(20)->runInBackground();
 Schedule::command('hetzner:object-catalog --sync')->everySixHours()->withoutOverlapping(20)->runInBackground();
+Schedule::command('hetzner:volume-catalog --sync')->everySixHours()->withoutOverlapping(20)->runInBackground();
 Schedule::command('hetzner:object-gateway-lifecycle')->hourly()->withoutOverlapping(20)->runInBackground();
 
 // [ai-launch-schedule:start]
