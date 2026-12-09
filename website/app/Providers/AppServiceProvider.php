@@ -219,10 +219,7 @@ class AppServiceProvider extends ServiceProvider
                 config(['servernet.mega' => app(\App\Services\MenuManager::class)
                     ->mega(app(\App\Services\SiteMenu::class)->mega())]);
             } catch (\Throwable) {
-                // The raw menu also carries routes registered only for the Persian market.
-                config(['servernet.mega' => \App\Services\Customer\IranSalesVisibility::menu(
-                    (array) config(\App\Services\SiteMenu::SOURCE, [])
-                )]);
+                // منو هرگز نباید صفحه را بشکند؛ در بدترین حالت همان config می‌مانَد
             }
         });
     }
