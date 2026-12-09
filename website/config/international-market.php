@@ -15,6 +15,7 @@ return [
     // homepage is shared and the page dictionaries are complete. The compact
     // pilot guide for that page is then replaced, never shown beside it.
     'shared_hourly_locales' => [],
+    'shared_gpu_locales' => [],
 
     'home_only_locales' => [],
 ];
