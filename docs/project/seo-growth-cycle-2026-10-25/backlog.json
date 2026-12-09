@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261209-1636-g12-iran-locale-visibility",
+      "task_id": "G12",
+      "base_sha": "e22d9bb528df8b385370d75b78b8f5fa7cf4eedc",
+      "started_at_utc": "2026-12-09T16:36:30Z",
+      "lease_expires_at_utc": "2026-12-09T16:56:30Z",
+      "phase": "isolated_iran_catalog_visibility_prefix_fix",
+      "note": "Only IranSalesVisibility and standalone regression test, no shared translation files or live writes. Keep Shahkar purchase authorization unchanged. Independent review and vendor prerequisite before deployment."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
