@@ -117,7 +117,7 @@ class ManagedCommunityDelivery
         $file = '/run/servernet-community/'.Str::random(24).'.json';
         $input = ['service_id' => $instance->service_id, 'hostname' => $state['hostname'], 'nonce' => $state['nonce'],
             'admin_password' => Crypt::decryptString($state['password_enc']), 'private_ip' => $instance->ipv4] + $media;
-        if (! $ssh->put($file, json_encode($input, JSON_THROW_ON_ERROR))) { return false; }
+        $ssh->put($file, json_encode($input, JSON_THROW_ON_ERROR));
         $ssh->exec('systemd-run --quiet --collect --unit=servernet-community-init --property=UMask=0077 '
             .'--property=RuntimeMaxSec=900 --property=StandardOutput=null --property=StandardError=null '
             .'/bin/sh -c '.escapeshellarg('exec 3<'.$file.' && rm -f '.$file.' && exec /usr/local/sbin/servernet-community-init <&3'));
