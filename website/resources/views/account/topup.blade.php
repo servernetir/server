@@ -12,7 +12,7 @@
 @php
   $euroMode = app()->getLocale() !== 'fa';
   $isFa = ! $euroMode;
-  $minAmount = $euroMode ? 5 : \App\Http\Controllers\Account\PaymentController::MIN_TOPUP_IRT;
+  $minAmount = $euroMode ? 5 : (! empty($trafficFunding) ? 1000 : \App\Http\Controllers\Account\PaymentController::MIN_TOPUP_IRT);
   $presets = $euroMode ? [5, 10, 25, 50, 100] : [200000, 500000, 1000000, 2000000, 5000000];
   $topupReturn = $topupReturn ?? null;
   $topupNeed = (int) ($topupNeed ?? 0);
@@ -112,7 +112,7 @@
       </div>
       <input type="hidden" name="amount" id="amount" value="{{ $prefill }}">
       <small id="tu-min" class="tu-min" data-tu-min>
-        {{ __('ui.top_min_note') }}@if($euroMode) {{ __('ui.top_rate_note') }}@endif
+        @if(empty($trafficFunding)){{ __('ui.top_min_note') }}@endif @if($euroMode) {{ __('ui.top_rate_note') }}@endif
       </small>
       @if($aiFundingTax !== null)
         <p data-ai-funding-tax class="tu-min">
