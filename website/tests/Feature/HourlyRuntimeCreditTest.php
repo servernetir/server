@@ -124,7 +124,7 @@ class HourlyRuntimeCreditTest extends TestCase
             ->where('source_id', $service->id)->where('reason', 'cloud_hourly')->count());
     }
 
-    public function test_creation_still_requires_twenty_four_hours_and_debits_only_the_first_hour(): void
+    public function test_vps_creation_requires_one_hour_plus_standby_reserve_and_debits_the_first_hour(): void
     {
         NavasanRates::store(['USD' => 100000, 'EUR' => 100000, 'USDT' => 100000]);
         app(CloudPricingSnapshot::class)->publish([100000, 100000, 100000]);
@@ -141,7 +141,8 @@ class HourlyRuntimeCreditTest extends TestCase
         $rate = $plan->hourlyIrt();
         $this->assertGreaterThan(0, $rate);
         $reserve = 24 * app(HourlyHold::class)->rateForPlan($plan, $rate);
-        $minimum = 24 * $rate + $reserve;
+        $this->assertSame(1, $plan->hourlyStartHours());
+        $minimum = $rate + $reserve;
         $customer = $this->funded($minimum - 1);
         $order = ['location' => 'de-test', 'plan' => $plan->slug,
             'image' => 'ubuntu-24.04', 'cycle' => 'monthly', 'billing_mode' => 'hourly'];
@@ -155,7 +156,7 @@ class HourlyRuntimeCreditTest extends TestCase
         $this->assertSame(1, Service::where('customer_id', $customer->id)->count());
         $this->assertSame($minimum - $rate, app(Wallet::class)->balanceOf($customer->id));
         $this->assertSame($reserve, (int) Service::where('customer_id', $customer->id)->first()->hold_reserve_irt);
-        $this->assertSame(23 * $rate, app(Wallet::class)->availableOf($customer->id));
+        $this->assertSame(0, app(Wallet::class)->availableOf($customer->id));
     }
 
     public function test_paid_standby_is_protected_separately_and_not_spent_on_running_hours(): void
