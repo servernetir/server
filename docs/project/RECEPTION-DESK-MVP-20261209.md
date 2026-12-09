@@ -1,0 +1,26 @@
+# Reception desk — MVP / release acceptance
+
+Proposed route: /admin/reception/login (staff 2FA) → /admin/reception.
+Role: receptionist, created by an administrator under /admin/users. Do not grant the support or administrator role to the outsourced receptionist. The global web allowlist blocks other authenticated routes, including legacy content-only routes. The existing admin remains authorized. No new login or OTP implementation.
+
+## Telephony contract and privacy
+
+Reuse CloudPhoneWebhookController → CallIngestor → PhoneCall and CustomerMatcher. The current repository proves incoming started/ended events for the original company line. The separate remote-secretary line displayed in the operator portal was 02171058496; this is not evidence that its events reach production or use the same CalleeExtension. The original webhook fixtures used 71057757. Before enabling the desk, test each intended call route and record only the verified CalleeExtension (without city prefix) in RECEPTION_PHONE_EXTENSIONS, comma-separated if more than one line is explicitly authorized. Blank/invalid config is fail-closed. Do not change the existing cloud-phone outbound extension or webhook secret.
+
+Four-second authenticated polling; immediate detail fetch on new call. A matched phone is not authentication. Show the minimum account card only for a current exact unique match on an authorized line. Ambiguous, incomplete or unknown numbers show no customer data. No arbitrary phone search, raw event payloads, identity documents, email, addresses, tokens, credentials, or account mutations. The wallet uses IRT ledger balance and availableOf (holds deducted); unavailable is not zero. The receptionist should not disclose account details over an unverified call. Notes are encrypted using the existing application key, stored independently by stable CallReferenceId, and guarded by optimistic versioning. The 30-day recent-history limit constrains the desk; older notes remain stored under the company's retention rules. Before release, the owner should confirm retention and permitted outsourcing access; do not export the database.
+
+Incoming duration in the current aggregate can include ringing/IVR/waiting. Label it total recorded call duration, not verified talk seconds. The provider has not supplied a reliable answered timestamp for all calls; do not claim exact conversation duration until its CDR or an appropriate answer event is verified. Dates are formatted in Tehran time with the Persian calendar in the UI. No automatic transfer or outbound calling. Araz is a static reserved panel; nothing is sent to an AI service.
+
+## Production gate (not performed by this source change)
+
+1. Review the PR, run the focused feature tests and security regression, verify migration with the production database version, and use the approved release workflow.
+2. Apply the additive reception_call_notes migration; avoid destructive rollback after notes are recorded.
+3. Confirm the office-phone webhook is enabled for the actual secretary line and delivers real inbound start and end events. Configure only the observed allowed extension(s), refresh configuration.
+4. Create an individual receptionist account with the receptionist role and verified 2FA delivery. Share the login URL using the organization's secure onboarding process; do not share administrator credentials.
+5. Call once from a test customer and once from an unknown test number. Verify the screen updates while ringing, scoped matching, service list, wallet, unknown name field, notes surviving end-event rebuild, correct local dates, and no access to admin pages. Test duplicate/reordered/missing events and a second incoming call while a draft is open. Verify logout and access revocation.
+6. Verify true talk-time separately from total elapsed call duration before advertising it. Add Araz later only with deliberate, minimal, audited data access.
+
+Tests: website/tests/Feature/ReceptionDeskTest.php; existing CloudPhoneWebhookTest, AdminRoleBoundaryTest and SupportRoleTest. Synthetic fixture values only. This document and a merged PR are not proof of a production deployment, configured line, or live telephony acceptance.
+
+
+Friendly entry: `/reception/` redirects to the console login. PIN `141414` is stored as a hash, rate-limited, and changeable from the desk. Individual account login and 2FA remain required.
