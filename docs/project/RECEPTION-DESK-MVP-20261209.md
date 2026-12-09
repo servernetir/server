@@ -21,3 +21,6 @@ Incoming duration in the current aggregate can include ringing/IVR/waiting. Labe
 6. Verify true talk-time separately from total elapsed call duration before advertising it. Add Araz later only with deliberate, minimal, audited data access.
 
 Tests: website/tests/Feature/ReceptionDeskTest.php; existing CloudPhoneWebhookTest, AdminRoleBoundaryTest and SupportRoleTest. Synthetic fixture values only. This document and a merged PR are not proof of a production deployment, configured line, or live telephony acceptance.
+
+
+Friendly entry: `/reception/` redirects to the console login. PIN `141414` is stored as a hash, rate-limited, and changeable from the desk. Individual account login and 2FA remain required.

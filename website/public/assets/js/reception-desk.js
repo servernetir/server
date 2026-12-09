@@ -183,5 +183,8 @@
         finally{state.saving=false;if(seq===state.detailSeq){$('save').disabled=!$('reload').hidden;$('caller-name').disabled=false;$('summary').disabled=false;}}
     });
     window.addEventListener('beforeunload',event=>{if(state.dirty||state.drafts.size||state.saving){event.preventDefault();event.returnValue='';}});
+    $('security-open')?.addEventListener('click',()=> $('security-dialog').showModal());
+    $('security-close')?.addEventListener('click',()=> $('security-dialog').close());
+    $('security-form')?.addEventListener('submit',async e=>{e.preventDefault();try{const csrf=document.querySelector('meta[name=csrf-token]').content;const r=await request('/admin/reception/security/pin',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({current_pin:$('current-pin').value,new_pin:$('new-pin').value,new_pin_confirmation:$('new-pin-confirm').value})});$('security-state').textContent=r.message;$('security-form').reset();}catch(e){$('security-state').textContent=e.message;}});
     poll();window.setInterval(poll,4000);window.setInterval(renderClock,1000);
 })();

@@ -16,20 +16,40 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 final class ReceptionDeskController extends Controller
 {
     public function login(Request $request)
     {
-        if (Auth::guard('web')->check()) {
-            return redirect()->route('reception.index');
-        }
-
+        if (Auth::guard('web')->check() && session('reception.gate_passed_at')) return redirect()->route('reception.index');
+        if (! session('reception.gate_passed_at')) return response()->view('admin.login', ['receptionLogin' => true, 'receptionGateRequired' => true], 200, ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow']);
         $request->session()->put('url.intended', route('reception.index', [], false));
 
         return response()->view('admin.login', ['receptionLogin' => true], 200, [
             'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow',
         ]);
+    }
+
+    public function gate(Request $request)
+    {
+        $request->validate(['pin' => ['required','string','regex:/^[0-9]{6,12}$/']]);
+        $key = 'reception-gate:'.hash('sha256',(string)$request->ip());
+        if (RateLimiter::tooManyAttempts($key,5)) return back()->withErrors(['pin'=>'تعداد تلاش بیش از حد است.']);
+        $row = DB::table('reception_access_settings')->where('id',1)->first();
+        if (!$row || !Hash::check($request->input('pin'),$row->password_hash)) { RateLimiter::hit($key,300); return back()->withErrors(['pin'=>'رمز ورود صحیح نیست.']); }
+        RateLimiter::clear($key); $request->session()->regenerate(); $request->session()->put('reception.gate_passed_at',now()->timestamp);
+        return redirect()->route('reception.login');
+    }
+
+    public function changePin(Request $request)
+    {
+        $d=$request->validate(['current_pin'=>['required','regex:/^[0-9]{6,12}$/'],'new_pin'=>['required','regex:/^[0-9]{6,12}$/','confirmed','different:current_pin']]);
+        $row=DB::table('reception_access_settings')->where('id',1)->first();
+        if (!$row || !Hash::check($d['current_pin'],$row->password_hash)) return response()->json(['message'=>'رمز فعلی صحیح نیست.'],422);
+        DB::table('reception_access_settings')->where('id',1)->update(['password_hash'=>Hash::make($d['new_pin']),'updated_at'=>now()]);
+        return response()->json(['message'=>'رمز ورود میز پذیرش تغییر کرد.']);
     }
 
     public function index()

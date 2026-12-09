@@ -15,6 +15,7 @@
     <div class="top-end">
       <span id="connection" class="pill" role="status">در حال اتصال به پنل…</span>
       <span class="operator">{{ auth('web')->user()->name }}</span>
+      <button class="secondary" type="button" id="security-open">تغییر رمز میز پذیرش</button>
       @if(auth('web')->user()->isAdmin())
       <a class="secondary" href="/admin">پنل مدیریت</a>
       @endif
@@ -77,6 +78,7 @@
       </aside>
     </div>
   </main>
+  <dialog id="security-dialog"><form id="security-form" class="note"><h3>تغییر رمز ورود</h3><label>رمز فعلی</label><input id="current-pin" type="password" inputmode="numeric" required><label>رمز جدید (۶ تا ۱۲ رقم)</label><input id="new-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required><label>تکرار رمز جدید</label><input id="new-pin-confirm" type="password" required><div class="form-actions"><button class="primary-button">ذخیره</button><button type="button" id="security-close" class="secondary">بستن</button></div><p id="security-state"></p></form></dialog>
   <script defer src="{{ asset_ver('assets/js/reception-desk.js') }}"></script>
 </body>
 </html>

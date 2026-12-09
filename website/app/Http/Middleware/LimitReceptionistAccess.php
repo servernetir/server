@@ -19,7 +19,7 @@ final class LimitReceptionistAccess
         }
 
         if ($request->routeIs('reception.login', 'reception.index', 'reception.poll',
-            'reception.detail', 'reception.note', 'reception.history')
+            'reception.detail', 'reception.note', 'reception.history', 'reception.pin.change')
             || ($request->isMethod('POST') && $request->is('admin/logout'))) {
             return $next($request);
         }

@@ -13,6 +13,7 @@ final class EnsureReceptionDesk
     {
         $user = Auth::guard('web')->user();
         abort_unless($user && in_array($user->role, ['admin', 'receptionist'], true), 403);
+        if ($user->role === 'receptionist' && !session('reception.gate_passed_at')) return redirect()->route('reception.login');
 
         $response = $next($request);
         $response->headers->set('Cache-Control', 'private, no-store, max-age=0');

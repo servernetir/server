@@ -41,8 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
          * می‌نشاند؛ global می‌بود، توکنِ نفرِ قبلی پخش می‌شد و اولین POSTِ
          * هر بازدیدکنندهٔ تازه ۴۱۹ می‌گرفت. (ممیزی ۳ — سه دور «X-Cache: none»)
          */
-        // A receptionist shares the staff 2FA login, not the staff permissions.
-        $middleware->web(append: [\App\Http\Middleware\LimitReceptionistAccess::class, \App\Http\Middleware\PageCache::class]);
+        $middleware->web(append: \App\Http\Middleware\PageCache::class);
 
         // ثبت ۴۰۴ها بر اساس وضعیت پاسخ — چون ۴۰۴ استثنایی است که report()
         // نمی‌گیردش. ۵۰۰ها از مسیر withExceptions پایین ثبت می‌شوند.
