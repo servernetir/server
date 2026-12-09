@@ -63,6 +63,16 @@ class SnappPayCertificationScopeTest(unittest.TestCase):
         overlays = json.loads((HERE.parent / 'releases' / release / 'reconciliation-overlays.json').read_text())
         self.assertTrue(overlays_ok(release, overlays))
 
+    def test_status_backoff_followup_is_four_exact_replaces(self):
+        release = 'snapppay-status-backoff-20261209'
+        self.assertEqual(profile(release), profile_for(release))
+        rows = rows_for(release)
+        self.assertEqual([r['operation'] for r in rows], ['replace'] * 4)
+        manifest = json.loads((HERE.parent / 'releases' / release / 'manifest.json').read_text())
+        self.assertEqual(manifest['files'], rows)
+        overlays = json.loads((HERE.parent / 'releases' / release / 'reconciliation-overlays.json').read_text())
+        self.assertTrue(overlays_ok(release, overlays))
+
 
 if __name__ == '__main__':
     unittest.main()
