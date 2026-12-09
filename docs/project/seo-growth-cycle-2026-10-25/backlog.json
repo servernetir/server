@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261209-1934-g19-shared-discovery",
-      "task_id": "G19",
-      "base_sha": "699e8572b44e232cc5ed345d089d5fb51d31c9d3",
-      "started_at_utc": "2026-12-09T19:34:00Z",
-      "lease_expires_at_utc": "2026-12-09T19:54:00Z",
-      "phase": "isolated_shared_product_discovery_fix",
-      "note": "Only llms directory shared GPU/hourly publication scope and focused test; no translation, checkout, or live writes. Vendor prerequisite blocks dependent deployment."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -882,9 +874,135 @@
         "id": "G19",
         "priority": "P1",
         "title": "Publish citable product evidence for AI discovery",
-        "status": "queued",
+        "status": "shared_discovery_fix_committed_targeted_ci_passed_pending_full_review_and_production",
         "depends_on": [],
-        "acceptance": "Clear answers, decision tables, real author/review dates and sources. Structured data must match visible claims; no AI-only ranking guarantees."
+        "acceptance": "Clear answers, decision tables, real author/review dates and sources. Structured data must match visible claims; no AI-only ranking guarantees.",
+        "latest_receipt": {
+          "run_id": "growth-20261209-1934-g19-shared-discovery",
+          "task_id": "G19",
+          "base_sha": "699e8572b44e232cc5ed345d089d5fb51d31c9d3",
+          "lease_commit": "750225d5586802bf7997add75ce88d23144b77ff",
+          "completed_date_utc": "2026-12-09",
+          "outcome": "shared_discovery_fix_committed_targeted_ci_passed_pending_full_review_and_production",
+          "pull_request": 882,
+          "tested_head_sha": "306dd974b0b3d6447ccba7a92bc08a048f48874b",
+          "ci": {
+            "initial_failed": [
+              48387804990,
+              48387805052
+            ],
+            "targeted_final": 48388268011,
+            "conclusion": "success",
+            "pr_merge_sha": "63d3b5d9397d9c37b4ec72fc5130610d21974325",
+            "other_workflows_at_observation": [
+              {
+                "id": 48388268071,
+                "name": "Hardware shop organic growth checks",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388268201,
+                "name": "Incident reliability regressions",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388268100,
+                "name": "Birthday reward financial checks",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267839,
+                "name": "Domain supplier financial and account isolation checks",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267907,
+                "name": "Arvan traffic financial regressions",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267885,
+                "name": "International market pilot",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388268010,
+                "name": "Security regression",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267920,
+                "name": "Commercial SEO growth checks",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 48388268297,
+                "name": "Cloud account quota regressions",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 48388267929,
+                "name": "Existing hosting adoption checks",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          "tests": {
+            "local_php_excerpt_cases": 4096,
+            "local_php_excerpt_assertions": 146432,
+            "ci_feature_tests": 50,
+            "ci_feature_assertions": 1809,
+            "ci_render_tests": 1,
+            "ci_render_assertions": 1222,
+            "scope": "Local PHP 8.4.24 excerpt with fake publication predicates; actual isolated CI application checkout and render tests. Full local checkout unavailable DNS. No live PHP or production DB tests."
+          },
+          "public_observation": {
+            "gpu_metadata_passed": 7,
+            "llms_http": 200,
+            "llms_unique_links": 197,
+            "gpu_links_present": 5,
+            "missing_gpu_locales": [
+              "fr",
+              "ar"
+            ],
+            "scope": "Anonymous HTTP status, final URL, lang, self canonical, single h1 and no noindex; not full translation parity or Google indexing."
+          },
+          "security_observation": {
+            "framework": "v13.43.0",
+            "package_count": 90,
+            "metadata_hashes_read": 6,
+            "scope": "fresh approved read-only observation, not locked backup"
+          },
+          "production_divergence": {
+            "controller_git_blob_base": "112f13c56298f49f33f658ad144ab40fa2c0fd22",
+            "controller_git_blob_candidate": "a438549170f55789d9422110fd435ae2302a0f64",
+            "controller_live_git_blob": "1f40aee7ef220ae331c9dcd84c068cf93f12f458",
+            "scope": "live source differs from both; no overwrite"
+          },
+          "git": "committed_open_pr",
+          "production_installed": false,
+          "production_verified": false,
+          "private_brain": "written",
+          "rollback": "Scoped revert of d0d4d8d10820f3fb027ea12339b35320bee102a6 and 306dd974b0b3d6447ccba7a92bc08a048f48874b on PR882 branch; no production rollback applicable.",
+          "report": "docs/project/SEO-G19-SHARED-PRODUCT-DISCOVERY-2026-12-09.md",
+          "blockers": [
+            "Independent review and remaining CI pending at observation",
+            "Live controller divergence needs exact reconciliation, scoped manifest and reviewed profile",
+            "Laravel vendor prerequisite remains uninstalled",
+            "No live publication or search/AI citation acceptance"
+          ]
+        },
+        "next_action": "Complete final-head CI and independent review, reconcile exact live controller without overwriting unrelated changes, and use bounded authorized release only after accepted vendor security upgrade. Verify llms links and exclusions in production; G06/G07 and PR881 remain separate."
       },
       {
         "id": "G20",
@@ -2094,6 +2212,131 @@
           "Laravel vendor prerequisite remains uninstalled",
           "G12 actual desktop/mobile links, sitemap, HTTP and hreflang acceptance; G06/G07 ongoing",
           "Private Brain launcher returned guest exit 1"
+        ]
+      },
+      {
+        "run_id": "growth-20261209-1934-g19-shared-discovery",
+        "task_id": "G19",
+        "base_sha": "699e8572b44e232cc5ed345d089d5fb51d31c9d3",
+        "lease_commit": "750225d5586802bf7997add75ce88d23144b77ff",
+        "completed_date_utc": "2026-12-09",
+        "outcome": "shared_discovery_fix_committed_targeted_ci_passed_pending_full_review_and_production",
+        "pull_request": 882,
+        "tested_head_sha": "306dd974b0b3d6447ccba7a92bc08a048f48874b",
+        "ci": {
+          "initial_failed": [
+            48387804990,
+            48387805052
+          ],
+          "targeted_final": 48388268011,
+          "conclusion": "success",
+          "pr_merge_sha": "63d3b5d9397d9c37b4ec72fc5130610d21974325",
+          "other_workflows_at_observation": [
+            {
+              "id": 48388268071,
+              "name": "Hardware shop organic growth checks",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388268201,
+              "name": "Incident reliability regressions",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388268100,
+              "name": "Birthday reward financial checks",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267839,
+              "name": "Domain supplier financial and account isolation checks",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267907,
+              "name": "Arvan traffic financial regressions",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267885,
+              "name": "International market pilot",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388268010,
+              "name": "Security regression",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267920,
+              "name": "Commercial SEO growth checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 48388268297,
+              "name": "Cloud account quota regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 48388267929,
+              "name": "Existing hosting adoption checks",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        "tests": {
+          "local_php_excerpt_cases": 4096,
+          "local_php_excerpt_assertions": 146432,
+          "ci_feature_tests": 50,
+          "ci_feature_assertions": 1809,
+          "ci_render_tests": 1,
+          "ci_render_assertions": 1222,
+          "scope": "Local PHP 8.4.24 excerpt with fake publication predicates; actual isolated CI application checkout and render tests. Full local checkout unavailable DNS. No live PHP or production DB tests."
+        },
+        "public_observation": {
+          "gpu_metadata_passed": 7,
+          "llms_http": 200,
+          "llms_unique_links": 197,
+          "gpu_links_present": 5,
+          "missing_gpu_locales": [
+            "fr",
+            "ar"
+          ],
+          "scope": "Anonymous HTTP status, final URL, lang, self canonical, single h1 and no noindex; not full translation parity or Google indexing."
+        },
+        "security_observation": {
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "scope": "fresh approved read-only observation, not locked backup"
+        },
+        "production_divergence": {
+          "controller_git_blob_base": "112f13c56298f49f33f658ad144ab40fa2c0fd22",
+          "controller_git_blob_candidate": "a438549170f55789d9422110fd435ae2302a0f64",
+          "controller_live_git_blob": "1f40aee7ef220ae331c9dcd84c068cf93f12f458",
+          "scope": "live source differs from both; no overwrite"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Scoped revert of d0d4d8d10820f3fb027ea12339b35320bee102a6 and 306dd974b0b3d6447ccba7a92bc08a048f48874b on PR882 branch; no production rollback applicable.",
+        "report": "docs/project/SEO-G19-SHARED-PRODUCT-DISCOVERY-2026-12-09.md",
+        "blockers": [
+          "Independent review and remaining CI pending at observation",
+          "Live controller divergence needs exact reconciliation, scoped manifest and reviewed profile",
+          "Laravel vendor prerequisite remains uninstalled",
+          "No live publication or search/AI citation acceptance"
         ]
       }
     ]
