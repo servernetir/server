@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261209-1329-g12-offline-hreflang-graph",
+      "task_id": "G12",
+      "base_sha": "42365f96c6f7f9b6ce3658ef72224035fe603b0f",
+      "started_at_utc": "2026-12-09T13:29:35.407Z",
+      "lease_expires_at_utc": "2026-12-09T13:49:35.407Z",
+      "phase": "offline_hreflang_graph_acceptance_only",
+      "note": "Independent acceptance checker only; new script path outside shared storefront, route, translation, and installed release files. G06/G07/PR875 untouched; no production writes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
