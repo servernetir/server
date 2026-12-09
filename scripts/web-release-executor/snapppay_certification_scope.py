@@ -34,22 +34,60 @@ DEPENDENCIES = (
     ('servernet_app/resources/views/admin/snapppay-order.blade.php', 'dd5780dd26e6edffbb20a69f3ad01b4ce0be530c8311b823e8afff65d1a00b83'),
 )
 
-SNAPPPAY_RELEASES = (SNAPPPAY_RELEASE,)
+# ── Owner-requested follow-ups (exact replaces of files an earlier release installed) ──
+# A later follow-up changes only this module and adds one profile.
+FOLLOWUPS = {}
+
+
+def _register(release, manifest_commit, source_commit, manifest_sha, overlay_sha, pins):
+    FOLLOWUPS[release] = {'manifest_commit': manifest_commit, 'source_commit': source_commit,
+                          'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha, 'pins': tuple(pins)}
+
+
+_register(
+    'snapppay-iran-proxy-20261208',
+    manifest_commit='6b9dd0f55fc975501b292efc7e96163280caa3dc',
+    source_commit='5cf5fdc41cfa0d504dc3efee24a472a589ad5833',
+    manifest_sha='255573f0395249a08af72994cc8eba52e8508ff81ac252cf47992034469bf981',
+    overlay_sha=OVERLAY_SHA256,
+    pins=(
+        # SNAPPPAY_PROXY: Iranian egress for the geo-restricted staging host.
+        ('website/config/snapppay.php',
+         'servernet_app/config/snapppay.php', 'replace',
+         '2cd0953662d2d6a14c928b24c98379ccd90a5baa87929c8ea845e34fbe163203',
+         '10059d8b2d94e28050ac32a618620c29e8d6b7c264ce1f11528a6f04125e93bd',
+         '10059d8b2d94e28050ac32a618620c29e8d6b7c264ce1f11528a6f04125e93bd'),
+        ('website/app/Services/Payment/SnappPay/SnappPayClient.php',
+         'servernet_app/app/Services/Payment/SnappPay/SnappPayClient.php', 'replace',
+         'bd45b12e52f57baabf9ed29614b8c9b64739ee5f5a4698fb0596d7547cb602c8',
+         '78c8a96d0b5a81addd54e33e05f174de61f5ab8ccf3de6fd116fcd4852a7ab24',
+         '78c8a96d0b5a81addd54e33e05f174de61f5ab8ccf3de6fd116fcd4852a7ab24'),
+    ),
+)
+
+SNAPPPAY_RELEASES = (SNAPPPAY_RELEASE, *FOLLOWUPS)
+
+
+def _spec(release):
+    assert release in SNAPPPAY_RELEASES
+    if release == SNAPPPAY_RELEASE:
+        return {'manifest_commit': MANIFEST_COMMIT, 'source_commit': SOURCE_COMMIT,
+                'manifest_sha256': MANIFEST_SHA256, 'overlay_sha256': OVERLAY_SHA256, 'pins': PINS}
+    return FOLLOWUPS[release]
 
 
 def rows_for(release):
-    assert release in SNAPPPAY_RELEASES
     return [{'source': p, 'destination': d, 'operation': op, 'before': old, 'after': new}
-            for p, d, op, old, new, _ in PINS]
+            for p, d, op, old, new, _ in _spec(release)['pins']]
 
 
 def profile_for(release):
-    assert release in SNAPPPAY_RELEASES
+    spec = _spec(release)
     return {'release': release, 'repository': 'servernetir/server',
-            'manifest_commit': MANIFEST_COMMIT, 'git_source_commit': SOURCE_COMMIT,
-            'manifest_sha256': MANIFEST_SHA256, 'overlay_sha256': OVERLAY_SHA256,
+            'manifest_commit': spec['manifest_commit'], 'git_source_commit': spec['source_commit'],
+            'manifest_sha256': spec['manifest_sha256'], 'overlay_sha256': spec['overlay_sha256'],
             'git_blobs': [{'source': p, 'destination': d, 'sha256': blob}
-                          for p, d, _, _, _, blob in PINS]}
+                          for p, d, _, _, _, blob in spec['pins']]}
 
 
 def overlays_ok(release, overlays):
