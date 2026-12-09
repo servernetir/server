@@ -30,7 +30,7 @@ class InternationalMarketConsoleStoreTest extends TestCase
                 $this->assertStringContainsString(e(trans('ui.cvb_h1', [], $locale)), $html, $path);
                 // The empty test catalogue renders no order form; links that
                 // leave the store hand off to English, never to Persian routes.
-                $this->assertStringNotContainsString('href="'.self::CONSOLE.'/account/login', $html, $path);
+                $this->assertStringNotContainsString('href="'.self::CONSOLE.'/login"', $html, $path);
             }
         }
         $this->assertSame(array_keys(self::PATHS), array_keys(InternationalMarket::switcher('console-store.ar')));
