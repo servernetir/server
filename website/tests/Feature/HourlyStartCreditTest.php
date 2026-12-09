@@ -10,6 +10,8 @@ use App\Models\CreditEntry;
 use App\Models\Customer;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Services\Cloud\CloudPricingSnapshot;
+use Tests\Support\NavasanRates;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -28,6 +30,9 @@ class HourlyStartCreditTest extends TestCase
         Http::fake();
         Mail::fake();
         Setting::put('pricing_rate_override', '120000');
+        // Hourly prices are only quoted from a current published pricing snapshot.
+        NavasanRates::store(['USD' => 100000, 'EUR' => 100000, 'USDT' => 100000]);
+        app(CloudPricingSnapshot::class)->publish([100000, 100000, 100000]);
 
         $this->customer = Customer::create([
             'email' => 'hourly-start@example.test', 'phone' => '09121112222',
