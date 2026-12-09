@@ -786,6 +786,16 @@ $site = function (): void {
     });
 };
 
+// The independent community storefront is a Persian-market service.
+Route::get('/cloud/community', static function () {
+    // The independently deployable storefront can open before checkout and delivery are installed.
+    $canOrder = config('community.sales_enabled', false) && Route::has('account.community.store')
+        && class_exists(\App\Services\Cloud\ManagedCommunityCatalog::class);
+    $plans = $canOrder ? app(\App\Services\Cloud\ManagedCommunityCatalog::class)->cards() : [];
+
+    return view('pages.community', ['plans' => $plans]);
+})->middleware('locale:fa')->name('community.show');
+
 Route::middleware('locale:fa')->group($site);
 Route::prefix('en')->name('en.')->middleware('locale:en')->group($site);
 Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($site);
