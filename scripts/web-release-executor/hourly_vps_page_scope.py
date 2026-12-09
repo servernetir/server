@@ -708,6 +708,45 @@ _register(
                     'website/resources/views/pages/vps-hourly.blade.php': 1},
 )
 
+_register(
+    'all-languages-gpu-20261209',
+    manifest_commit='1c0b116f2be862589b5b5a5e5a4d43b71e786b37',
+    source_commit='cd43339b84adb4e84c77d3b4cdafec451dc5458c',
+    manifest_sha='f08cca34990afa38431730911728684a2f0d5fa1e735b8db9e65f273bbe7be0b',
+    overlay_sha=EMPTY_OVERLAYS_SHA256,
+    pins=(
+        # Owner request (9 Dec 2026, PR 875): the top language switcher lists
+        # all seven languages on shared pages (it missed international.<loc>.*
+        # route names, so /ar/vps/hourly showed only fa/en/tr), and /gpu is a
+        # shared full page in ru/az/fr/ar. Five reconciled live files.
+        ('scripts/releases/all-languages-gpu-20261209/reconciled/app/Support/InternationalMarket.php',
+         'servernet_app/app/Support/InternationalMarket.php', 'replace',
+         '890e0dce476865297a4a551e9a13fca929bee498c868111a9551784fb87f5bfc',
+         '18752e554cc3b1b93b121513c8d61873bfb5dd13bbf2253a3ffdf7c6a36f2353',
+         '18752e554cc3b1b93b121513c8d61873bfb5dd13bbf2253a3ffdf7c6a36f2353'),
+        ('scripts/releases/all-languages-gpu-20261209/reconciled/app/Http/Controllers/InternationalMarketController.php',
+         'servernet_app/app/Http/Controllers/InternationalMarketController.php', 'replace',
+         'bbdfffc4db6a8772e0a2c3f19e5a9170bf43e7f6958ace61de45f4e990d966af',
+         '58f52370a533cb40b23704e40f53cf4ce2798c738339bba9c9bcb77622bada0d',
+         '58f52370a533cb40b23704e40f53cf4ce2798c738339bba9c9bcb77622bada0d'),
+        ('scripts/releases/all-languages-gpu-20261209/reconciled/config/international-market.php',
+         'servernet_app/config/international-market.php', 'replace',
+         '2adee62c6ce1e3fe45787e81e7c0e02999d33df36e37ac623289757082eebb9f',
+         'bf0e613921797fde432222f4628835bcc8369969a29f56d67b09af0f9f06879b',
+         'bf0e613921797fde432222f4628835bcc8369969a29f56d67b09af0f9f06879b'),
+        ('scripts/releases/all-languages-gpu-20261209/reconciled/resources/views/layouts/site.blade.php',
+         'servernet_app/resources/views/layouts/site.blade.php', 'replace',
+         'd6ad775d7c520cf0ef592fe1329117056971e8b1959dba5e2a6931baace63f21',
+         '6b65b506d1c194227b73e59ecb37d27399faefd728d2b3e542b7c4599f8bb6fd',
+         '6b65b506d1c194227b73e59ecb37d27399faefd728d2b3e542b7c4599f8bb6fd'),
+        ('scripts/releases/all-languages-gpu-20261209/reconciled/resources/views/pages/gpu.blade.php',
+         'servernet_app/resources/views/pages/gpu.blade.php', 'replace',
+         '8febc097d129edd23a675c3f3014259c67a6ef874ab2afcad33d8579d825434c',
+         'd43b40d9a62c8da983236ba3234838d955c48a36bffa6c1daf49d5fa7d2d9308',
+         'd43b40d9a62c8da983236ba3234838d955c48a36bffa6c1daf49d5fa7d2d9308'),
+    ),
+)
+
 HOURLY_VPS_RELEASES = (HOURLY_VPS_RELEASE, *FOLLOWUPS)
 
 
