@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261209-1032-framework-ci-path-coverage",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "08268d435a9646d15745408dafd9aa2cddf32d77",
-      "started_at_utc": "2026-12-09T10:32:00Z",
-      "lease_expires_at_utc": "2026-12-09T11:02:00Z",
-      "phase": "offline_ci_dependency_trigger_coverage",
-      "note": "PR831 isolated branch only; test and fix workflow trigger coverage for framework candidate inputs. No production writes, profile enrollment, translation, financial changes or paid review."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -942,56 +934,56 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "offline_private_stage_assembly_ci_verified_real_stage_review_and_runtime_fence_pending",
+      "status": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
       "latest_receipt": {
-        "run_id": "growth-20261206-2234-framework-stage-assembly",
+        "run_id": "growth-20261209-1032-framework-ci-path-coverage",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "c171a33ca220885c3d69e95713664eb35830b254",
-        "lease_commit": "50cfd8f6fe1df29c032f0cfe6e5d1a718e4c9a4b",
-        "completed_date_utc": "2026-12-06",
-        "outcome": "offline_private_stage_assembly_ci_verified_real_stage_review_and_runtime_fence_pending",
+        "base_sha": "08268d435a9646d15745408dafd9aa2cddf32d77",
+        "lease_commit": "27594f14e024798964480e887d474e18686aea98",
+        "completed_date_utc": "2026-12-09",
+        "outcome": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
         "pull_request": 831,
-        "tested_head_sha": "e420bcf48a776dc04cf02827241165bfc0228708",
+        "tested_head_sha": "42378f45c8bbb25637bd2cf80112b4e2483ad3bf",
         "ci": {
-          "push": 47710951710,
-          "pr": 47710956159,
-          "conclusion": "success"
+          "push": 48282306767,
+          "pr": 48282321649,
+          "conclusion": "success",
+          "pr_merge_sha": "2ac794344eab8a9576e22aa78ca0d69fa1eba1ad",
+          "pr_base_sha": "27594f14e024798964480e887d474e18686aea98"
         },
         "tests": {
-          "transaction_contract_each_ci": 16,
-          "new_contract_tests": 3,
+          "local_path_fixtures": 30,
+          "prior_missed_positive_cases": 16,
+          "transaction_contract_each_ci": 18,
           "reconcile_each_ci": 8,
           "verifier_each_ci_passed": 11,
           "verifier_each_ci_skipped": 2,
           "php_validation_each_ci": 4,
-          "composer_audit": "no security advisories",
-          "journal_upper_bound_bytes": 18388,
-          "scope": "isolated GitHub checkouts; synthetic private stage maps; full local checkout unavailable DNS; no production DB tests"
+          "composer_audit": "no advisories",
+          "scope": "actual new CI logs, isolated branch and temporary merge; local V8 literal/prefix path fixtures; no production DB or runtime test"
         },
         "live": {
           "framework": "v13.43.0",
-          "framework_files": 1953,
-          "metadata_hashes_read": 6,
-          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
-          "scope": "approved read-only snapshot; not locked preimage or full tree digest"
+          "package_count": 90,
+          "metadata_hashes_match": 6,
+          "scope": "fresh approved read-only observation, not locked backup"
         },
-        "review": "no submitted independent review at pre-change observation",
+        "review": "independent exact-head review not obtained",
         "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "not_written_launcher_rejected_value_error",
-        "rollback": "Scoped revert of e420bcf48a776dc04cf02827241165bfc0228708 and 52d056012140ebc6a60047c49ed0a4f6e8896c69 on PR831; no live rollback",
-        "report": "docs/project/SEO-FRAMEWORK-STAGE-ASSEMBLY-RECEIPT-2026-12-06.md",
-        "report_commit": "5520cfdbe2f0007698fa9fa812e45052733bfe59",
+        "private_brain": "written",
+        "rollback": "Scoped revert of 42378f45c8bbb25637bd2cf80112b4e2483ad3bf on PR831 branch; no production rollback",
+        "report": "docs/project/SEO-FRAMEWORK-CI-DEPENDENCY-COVERAGE-2026-12-09.md",
+        "report_commit": "2fd7c13cb53f7cf85e5d7e509709fca07368eb16",
         "blockers": [
           "independent exact-head review absent",
-          "authorized real private map handoff and original archive stage assembly not performed",
-          "dedicated installed exact vendor profile, locked production preimage/backup and reviewed runtime admission fence/drain absent",
-          "activation and HTTP acceptance not performed",
-          "private Brain receipt rejected"
+          "two original fixed archive tests skipped; real private stage and locked production backup not verified",
+          "dedicated installed exact vendor profile and reviewed runtime admission fence/drain pending",
+          "production activation and HTTP acceptance not performed"
         ]
       },
-      "next_action": "Obtain independent exact-head review of PR831. Complete authorized private handoff of original pinned archive and two reconciled map byte sequences; use the tested offline assembly only in an owned private parent. Verify real stage and locked live preimages, backup, reviewed runtime admission fence/drain, dedicated installed profile, conflict-guarded rollback and coordinated activation/HTTP acceptance. No dependent production release before acceptance."
+      "next_action": "Obtain independent exact-head review of PR831. Complete real private stage, locked preimage/backup, dedicated installed profile, reviewed runtime admission fence/drain, conflict-guarded rollback and coordinated activation/HTTP acceptance. No dependent production release before acceptance."
     },
     "run_receipts": [
       {
@@ -1882,6 +1874,54 @@
           "Conservative fixture requires an existing same-owner service; historical deleted or transferred services need separate verified evidence; purchase is not successful delivery",
           "Actual MariaDB scope, durable genuine historical FX, cutover/consent, dispatch and Google Preview/DebugView acceptance pending",
           "Documented Brain launcher missing on verified running guest; no alternate route used"
+        ]
+      },
+      {
+        "run_id": "growth-20261209-1032-framework-ci-path-coverage",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "08268d435a9646d15745408dafd9aa2cddf32d77",
+        "lease_commit": "27594f14e024798964480e887d474e18686aea98",
+        "completed_date_utc": "2026-12-09",
+        "outcome": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
+        "pull_request": 831,
+        "tested_head_sha": "42378f45c8bbb25637bd2cf80112b4e2483ad3bf",
+        "ci": {
+          "push": 48282306767,
+          "pr": 48282321649,
+          "conclusion": "success",
+          "pr_merge_sha": "2ac794344eab8a9576e22aa78ca0d69fa1eba1ad",
+          "pr_base_sha": "27594f14e024798964480e887d474e18686aea98"
+        },
+        "tests": {
+          "local_path_fixtures": 30,
+          "prior_missed_positive_cases": 16,
+          "transaction_contract_each_ci": 18,
+          "reconcile_each_ci": 8,
+          "verifier_each_ci_passed": 11,
+          "verifier_each_ci_skipped": 2,
+          "php_validation_each_ci": 4,
+          "composer_audit": "no advisories",
+          "scope": "actual new CI logs, isolated branch and temporary merge; local V8 literal/prefix path fixtures; no production DB or runtime test"
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "metadata_hashes_match": 6,
+          "scope": "fresh approved read-only observation, not locked backup"
+        },
+        "review": "independent exact-head review not obtained",
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Scoped revert of 42378f45c8bbb25637bd2cf80112b4e2483ad3bf on PR831 branch; no production rollback",
+        "report": "docs/project/SEO-FRAMEWORK-CI-DEPENDENCY-COVERAGE-2026-12-09.md",
+        "report_commit": "2fd7c13cb53f7cf85e5d7e509709fca07368eb16",
+        "blockers": [
+          "independent exact-head review absent",
+          "two original fixed archive tests skipped; real private stage and locked production backup not verified",
+          "dedicated installed exact vendor profile and reviewed runtime admission fence/drain pending",
+          "production activation and HTTP acceptance not performed"
         ]
       }
     ]
