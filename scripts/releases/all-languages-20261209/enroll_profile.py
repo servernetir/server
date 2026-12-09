@@ -23,7 +23,7 @@ RELEASE = 'all-languages-20261209'
 NEW = {RELEASE + '-profile.json'}
 CHANGED = {'hourly_vps_page_scope.py'}
 BEFORE = {'hourly_vps_page_scope.py': '84b3b5136cffa1f188756983a30db5d63feef1de34d535d5d7a1a46ad6ed67d6'}
-AFTER = {'hourly_vps_page_scope.py': 'a1e7f9ca848c049696462983b8e45b3056ed6c21e20280fdbcbe5e96be006756', 'all-languages-20261209-profile.json': 'e0be7d906630029bcc1a9728f6ca5919af9e6bcd7d643863eec4730fbf707044'}
+AFTER = {'hourly_vps_page_scope.py': 'a22bd28c1e99fd4f4b2cca0d586592240087180f3850a55629d2a08eaf92eb5c', 'all-languages-20261209-profile.json': '96d5730ec65e2dbf7b8e1037e515f668a5caec9ccbc38d788e53d75b4c311c34'}
 
 
 def require(condition, reason):

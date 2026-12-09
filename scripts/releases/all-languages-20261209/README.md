@@ -25,6 +25,6 @@ stay on `/ar/account/cloud-store?location=…`; the order form posts to
 redirects 301 to the console.
 
 Registered as an hourly-page follow-up (no overlays). Operator hourly scope
-before: 84b3b513…, after: a1e7f9ca….
+before: 84b3b513…, after: a22bd28c….
 
     /usr/bin/python3 -B enroll_profile.py --commit <reviewed commit>
