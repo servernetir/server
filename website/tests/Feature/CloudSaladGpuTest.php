@@ -194,16 +194,38 @@ class CloudSaladGpuTest extends TestCase
         $this->assertSame('unknown', $r['status']);
     }
 
-    public function test_comfyui_gateway_waits_for_the_application_warmup(): void
+    public function test_new_comfyui_orders_get_the_full_web_ui_behind_a_jupyter_login(): void
+    {
+        $this->configure();
+        $this->seedPlan();
+        Http::fake(['api.salad.com/*' => Http::response(['name' => 'sn-svc-9'])]);
+        $image = SaladClient::APPS['gpu-comfyui']['ref'];
+        $this->assertStringStartsWith(SaladClient::COMFYUI_FULL_REPO.':', $image);
+        $r = app(SaladClient::class)->createServer([
+            'name' => 'sn-svc-9', 'plan_ref' => 'gc-4090', 'image_ref' => $image,
+        ]);
+        $this->assertTrue($r['ok']);
+        $this->assertSame(40, strlen((string) $r['root_password']), 'The Jupyter login token is shown once like gpu-jupyter.');
+        Http::assertSent(fn ($req) => data_get($req->data(), 'container.image') === $image
+            && data_get($req->data(), 'networking.port') === 8888
+            && data_get($req->data(), 'container.environment_variables.NOTEBOOK_ARGS') === '--ip=*'
+            && data_get($req->data(), 'container.environment_variables.JUPYTER_TOKEN') === $r['root_password']
+            && ! array_key_exists('command', $req->data()['container'])
+            && data_get($req->data(), 'readiness_probe.http.path') === '/login'
+            && data_get($req->data(), 'readiness_probe.http.port') === 8888);
+    }
+
+    public function test_the_legacy_api_comfyui_keeps_its_warmup_probes_and_routes(): void
     {
         $this->configure();
         $this->seedPlan();
         Http::fake(['api.salad.com/*' => Http::response(['name' => 'sn-svc-9'])]);
         $r = app(SaladClient::class)->createServer([
             'name' => 'sn-svc-9', 'plan_ref' => 'gc-4090',
-            'image_ref' => SaladClient::APPS['gpu-comfyui']['ref'],
+            'image_ref' => SaladClient::COMFYUI_API_LEGACY_REF,
         ]);
         $this->assertTrue($r['ok']);
+        $this->assertNull($r['root_password']);
         Http::assertSent(fn ($req) => data_get($req->data(), 'networking.port') === 3000
             && data_get($req->data(), 'container.environment_variables.HOST') === '::'
             && data_get($req->data(), 'container.environment_variables.PORT') === '3000'
@@ -211,7 +233,20 @@ class CloudSaladGpuTest extends TestCase
             && data_get($req->data(), 'readiness_probe.http.port') === 3000
             && data_get($req->data(), 'startup_probe.http.path') === '/health'
             && data_get($req->data(), 'startup_probe.failure_threshold') === 20
-            && data_get($req->data(), 'startup_probe.period_seconds') === 5);
+            && str_contains(data_get($req->data(), 'container.command.2', ''), '/workflows/sd1.5'));
+    }
+
+    public function test_full_comfyui_is_refused_on_pascal_before_allocating_a_gpu(): void
+    {
+        $this->configure();
+        $this->seedPlan();
+        \App\Models\CloudPlan::where('provider_ref', 'gc-4090')->update(['gpu_model' => 'GTX 1080 Ti (11 GB)']);
+        Http::fake();
+        $r = app(SaladClient::class)->createServer([
+            'name' => 'sn-svc-9', 'plan_ref' => 'gc-4090', 'image_ref' => SaladClient::APPS['gpu-comfyui']['ref'],
+        ]);
+        $this->assertFalse($r['ok']);
+        Http::assertNothingSent();
     }
 
     public function test_legacy_comfyui_is_rejected_on_blackwell_before_allocating_a_gpu(): void
@@ -229,23 +264,18 @@ class CloudSaladGpuTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_default_comfyui_uses_blackwell_compatible_cuda_without_overriding_the_choice(): void
+    public function test_default_comfyui_runs_on_blackwell(): void
     {
         $this->configure();
         $this->seedPlan();
         \App\Models\CloudPlan::where('provider_ref', 'gc-4090')->update(['gpu_model' => 'RTX 5060 Ti (16 GB)']);
         Http::fake(['api.salad.com/*' => Http::response(['name' => 'sn-svc-9'])]);
         $image = SaladClient::APPS['gpu-comfyui']['ref'];
-        $this->assertStringContainsString('-cuda12.8-', $image);
         $r = app(SaladClient::class)->createServer([
             'name' => 'sn-svc-9', 'plan_ref' => 'gc-4090', 'image_ref' => $image,
         ]);
         $this->assertTrue($r['ok']);
-        Http::assertSent(fn ($req) => data_get($req->data(), 'container.image') === $image
-            && data_get($req->data(), 'readiness_probe.http.path') === '/ready'
-            && data_get($req->data(), 'container.command.0') === '/bin/sh'
-            && ! str_contains(data_get($req->data(), 'container.command.2', ''), "\n")
-            && str_contains(data_get($req->data(), 'container.command.2', ''), '/workflows/sd1.5'));
+        Http::assertSent(fn ($req) => data_get($req->data(), 'container.image') === $image);
     }
 
     public function test_legacy_comfyui_on_an_older_gpu_keeps_its_original_entrypoint(): void

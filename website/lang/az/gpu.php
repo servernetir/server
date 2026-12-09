@@ -19,7 +19,7 @@ return [
     'resuming' => 'GPU sorğunuz göndərilir',
     'resume_note' => 'Seçimləriniz saxlanılıb və sorğunuz avtomatik göndərilir. Davam etməzsə aşağıdakı düymədən istifadə edin.',
     'app_llm_details' => 'Çatbotları və mətn alətlərini OpenAI ilə uyğun API vasitəsilə dil modelinə qoşun. Cavablar, xülasə və mətn yaratma modeldən və GPU yaddaşından asılıdır. Bu seçim masaüstü və ya notebook mühiti deyil.',
-    'app_img_details' => 'Stable Diffusion iş axınları ilə şəkillər yaradın və emal edin. Bu paket öz API-sini və veb sənədlərini təqdim edir; digər ComfyUI paylamalarının hər bir əlavəsi, modeli və ya qrafik interfeysi təmin edilmir. Video yaratma modeli daxil deyil.',
+    'app_img_details' => 'Şəkil və video işləri üçün vizual redaktorlu tam ComfyUI: JSON iş axınlarını açın, node-ları görün və redaktə edin, ComfyUI Manager ilə model və xüsusi node quraşdırın. Terminal və fayl idarəsi JupyterLab vasitəsilə təqdim olunur, DreamShaper 8 əvvəlcədən quraşdırılıb. Server söndürüldükdə əlavə etdiyiniz fayllar silinir.',
     'app_nb_details' => 'Python, PyTorch, məlumat təhlili, model təcrübələri və seçilmiş GPU yaddaşına uyğun təlim üçün Jupyter notebooklarından istifadə edin. Uyğun asılılıqları quraşdırın və vacib məlumatları və checkpointləri müvəqqəti diskdən kənarda saxlayın.',
     'faq_title' => 'GPU haqqında suallar və cavablar',
     'faq1_q' => 'Bu xidmət nədir və VPS-dən nə ilə fərqlənir?',

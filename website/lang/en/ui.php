@@ -3271,7 +3271,7 @@ return [
     'gpu_apps_t' => 'Ready-made apps',
     'gpu_apps_d' => 'Pick one at checkout; it arrives configured and ready.',
     'gpu_app_llm_d' => 'LLM with an OpenAI-compatible API - call it from your own code.',
-    'gpu_app_img_d' => 'Image generation with Stable Diffusion - ready API with web documentation.',
+    'gpu_app_img_d' => 'Full ComfyUI web editor with a terminal and ComfyUI Manager.',
     'gpu_app_nb_d' => 'Python notebook on a GPU - for experiments and model work.',
 
     // GPU service access in the customer panel

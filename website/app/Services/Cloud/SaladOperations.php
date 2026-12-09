@@ -31,15 +31,17 @@ trait SaladOperations
         // This aggregate class does not guarantee a CUDA architecture.
         if (strcasecmp(trim($gpu), 'Stable Diffusion Compatible') === 0
             && (str_starts_with($image, 'saladtechnologies/comfyui:')
-                || str_starts_with($image, 'quay.io/jupyter/pytorch-notebook:'))) {
+                || str_starts_with($image, 'quay.io/jupyter/pytorch-notebook:')
+                || str_starts_with($image, self::COMFYUI_FULL_REPO.':'))) {
             return false;
         }
 
         $legacyGpu = (bool) preg_match('/\bGTX\s*(?:9\d{2}|10\d{2})\b|\b(?:Tesla|Quadro)\s*P\d+/i', $gpu);
-        if ($legacyGpu && in_array($image, [
+        if ($legacyGpu && (in_array($image, [
             'quay.io/jupyter/pytorch-notebook:cuda12-latest',
             'quay.io/jupyter/pytorch-notebook:cuda12-2026-10-05',
-        ], true)) {
+        ], true) || str_starts_with($image, self::COMFYUI_FULL_REPO.':'))) {
+            // The full ComfyUI image is built on that notebook (torch 2.11, CUDA 12.8): no Pascal/Maxwell kernels.
             return false;
         }
 
@@ -244,6 +246,15 @@ SH;
         .'test -f /workflows/sd1.5/txt2img.js || test -f /workflows/sd1.5/txt2img.ts; '
         .'exec ./comfyui-api';
 
+    /** Our full ComfyUI build (docker/gpu-comfyui): web UI + Manager inside JupyterLab. */
+    public const COMFYUI_FULL_REPO = 'ghcr.io/servernetir/gpu-comfyui';
+
+    /**
+     * The API-only image sold until Dec 2026. Existing groups keep it; it is no longer offered.
+     * Customers expected the editor and a terminal (ticket 402), so new orders get the full build.
+     */
+    public const COMFYUI_API_LEGACY_REF = 'saladtechnologies/comfyui:comfy0.3.61-api1.9.2-torch2.8.0-cuda12.8-dreamshaper8';
+
     public const APPS = [
         // New deliveries use the explicitly approved official image.
         'gpu-ollama' => [
@@ -254,12 +265,13 @@ SH;
             'token_env' => null,
         ],
         'gpu-comfyui' => [
-            // CUDA 12.8 includes the kernels needed by RTX 50-series (Blackwell).
-            'ref'       => 'saladtechnologies/comfyui:comfy0.3.61-api1.9.2-torch2.8.0-cuda12.8-dreamshaper8',
-            'label'     => 'ComfyUI — Stable Diffusion',
-            'port'      => 3000,
-            'env'       => ['PORT' => '3000', 'HOST' => '::'],
-            'token_env' => null,
+            // Full ComfyUI (CUDA 12.8, so RTX 50-series works) behind JupyterLab's token login.
+            // Tag is pinned; bump it together with TAG in .github/workflows/gpu-comfyui-image.yml.
+            'ref'       => self::COMFYUI_FULL_REPO.':0.47.5-sn2',
+            'label'     => 'ComfyUI — Full web UI',
+            'port'      => 8888,
+            'env'       => ['NOTEBOOK_ARGS' => '--ip=*'],
+            'token_env' => 'JUPYTER_TOKEN',
         ],
         'gpu-jupyter' => [
             'ref'       => 'quay.io/jupyter/pytorch-notebook:cuda12-2026-10-05',
@@ -291,6 +303,12 @@ SH;
     private function appFor(string $imageRef): ?array
     {
         $repo = SaladOllamaImage::repoOf($imageRef);
+
+        // Legacy API-only ComfyUI groups still need their own port/env/probes if recreated.
+        if ($repo === SaladOllamaImage::repoOf(self::COMFYUI_API_LEGACY_REF)) {
+            return ['ref' => $imageRef, 'label' => 'ComfyUI — API', 'port' => 3000,
+                'env' => ['PORT' => '3000', 'HOST' => '::'], 'token_env' => null, 'key' => 'gpu-comfyui-api'];
+        }
 
         foreach ($this->apps() as $key => $app) {
             if (SaladOllamaImage::repoOf($app['ref']) === $repo
@@ -723,7 +741,7 @@ SH;
             $body['container']['command'] = ['/bin/sh', '-c', self::OLLAMA_START_COMMAND];
         }
 
-        if ($image === self::APPS['gpu-comfyui']['ref']) {
+        if ($image === self::COMFYUI_API_LEGACY_REF) {
             $body['container']['command'] = ['/bin/sh', '-c', self::COMFYUI_LEGACY_ROUTES_COMMAND];
         }
 
@@ -747,7 +765,7 @@ SH;
 
         // Use HTTP probes for ComfyUI; the current create API caps failures at 20.
         // A running process can still be loading the checkpoint and warming up.
-        if (($app['key'] ?? null) === 'gpu-comfyui') {
+        if (($app['key'] ?? null) === 'gpu-comfyui-api') {
             $body['readiness_probe'] = [
                 'http' => ['path' => '/ready', 'port' => 3000, 'scheme' => 'http', 'headers' => []],
                 'initial_delay_seconds' => 0, 'period_seconds' => 2, 'timeout_seconds' => 2,
@@ -770,7 +788,8 @@ SH;
             ];
         }
 
-        if (($app['key'] ?? null) === 'gpu-jupyter') {
+        // The full ComfyUI app is JupyterLab on 8888; ComfyUI itself starts on first open.
+        if (in_array($app['key'] ?? null, ['gpu-jupyter', 'gpu-comfyui'], true)) {
             $body['readiness_probe'] = [
                 'http' => ['path' => '/login', 'port' => 8888, 'scheme' => 'http', 'headers' => []],
                 'initial_delay_seconds' => 0, 'period_seconds' => 5, 'timeout_seconds' => 2,

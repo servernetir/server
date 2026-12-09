@@ -1392,7 +1392,7 @@ return [
     'gpu_apps_t' => 'Hazır tətbiqlər',
     'gpu_apps_d' => 'Sifariş zamanı birini seçin — konfiqurasiya edilmiş və istifadəyə hazır təhvil veriləcək.',
     'gpu_app_llm_d' => 'OpenAI ilə uyğun API-li LLM — öz kodunuzdan çağırın.',
-    'gpu_app_img_d' => 'Stable Diffusion ilə şəkil yaratma — veb sənədləri olan hazır API.',
+    'gpu_app_img_d' => 'Terminal və ComfyUI Manager ilə tam ComfyUI veb redaktoru.',
     'gpu_app_nb_d' => 'GPU-da Python notebook-u — təcrübələr və modellərlə iş üçün.',
     'gpu_jupyter_sales_paused' => 'Kod icrası bağlantısı yoxlanılarkən yeni Jupyter sifarişləri müvəqqəti dayandırılıb. Mövcud xidmətləriniz dəyişməyib.',
     'gpu_app_sales_paused' => 'Faktiki nəticə yoxlanılarkən yeni :app sifarişləri müvəqqəti dayandırılıb.',

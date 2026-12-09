@@ -19,7 +19,7 @@ return [
     'resuming' => 'Submitting your GPU request',
     'resume_note' => 'Your choices were preserved and your request is being submitted automatically. If it does not continue, use the button below.',
     'app_llm_details' => 'Connect chatbots and text tools to a language model through an OpenAI-compatible API. Answers, summarization and text generation depend on the model and GPU memory. This option is not a desktop or notebook environment.',
-    'app_img_details' => 'Generate and process images with Stable Diffusion workflows. This package provides its own API and web documentation; every extension, model or graphical interface from other ComfyUI distributions is not guaranteed. A video-generation model is not included.',
+    'app_img_details' => 'Full ComfyUI with its web editor for image and video work: open JSON workflows, see and edit nodes, and install models and custom nodes with ComfyUI Manager. A terminal and file manager come through JupyterLab, and DreamShaper 8 is preinstalled. Files you add are removed when the server is powered off.',
     'app_nb_details' => 'Use Jupyter notebooks for Python, PyTorch, data analysis, model experiments and training that fits the selected GPU memory. Install compatible dependencies and keep important data and checkpoints outside the temporary disk.',
     'faq_title' => 'GPU questions and answers',
     'faq1_q' => 'What is this service, and how is it different from a VPS?',
