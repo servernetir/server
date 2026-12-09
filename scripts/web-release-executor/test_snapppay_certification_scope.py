@@ -43,6 +43,17 @@ class SnappPayCertificationScopeTest(unittest.TestCase):
         manifest = json.loads((HERE.parent / 'releases' / release / 'manifest.json').read_text())
         self.assertEqual(manifest['files'], rows)
 
+    def test_logo_followup_is_an_asset_add_and_one_exact_template_edit(self):
+        release = 'snapppay-logo-20261209'
+        self.assertEqual(profile(release), profile_for(release))
+        rows = rows_for(release)
+        self.assertEqual([r['operation'] for r in rows], ['add', 'overlay'])
+        overlays = json.loads((HERE.parent / 'releases' / release / 'reconciliation-overlays.json').read_text())
+        self.assertTrue(overlays_ok(release, overlays))
+        self.assertFalse(overlays_ok(release, {}))
+        manifest = json.loads((HERE.parent / 'releases' / release / 'manifest.json').read_text())
+        self.assertEqual(manifest['files'], rows)
+
 
 if __name__ == '__main__':
     unittest.main()

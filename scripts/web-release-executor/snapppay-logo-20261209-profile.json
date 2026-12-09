@@ -1,0 +1,20 @@
+{
+  "release": "snapppay-logo-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "e6d49443792ea8b49d36e8d81e7f84d90cad1957",
+  "git_source_commit": "5a22a2545f23d43687d30a1dba6fff1a4c4d1e7d",
+  "manifest_sha256": "cfa017e72d417b62cced0a9d366dc49a90040db8b6de0b80f636580381be2d9b",
+  "overlay_sha256": "6577148e669ea0225f39d5db08c915851cd0c9049e5bb4fbb6b6e211ef851ac3",
+  "git_blobs": [
+    {
+      "source": "website/public/assets/img/snapppay-mark.svg",
+      "destination": "public_html/assets/img/snapppay-mark.svg",
+      "sha256": "4b3b0153a332a7807ac97ba22ab3e76b01fbae5a5c9234e69c8691f2cf4cd20f"
+    },
+    {
+      "source": "website/resources/views/account/invoice.blade.php",
+      "destination": "servernet_app/resources/views/account/invoice.blade.php",
+      "sha256": "15b78066cb72950bb42f4633dee35a948707b49c935c9ee991f6b8f3de69e503"
+    }
+  ]
+}
