@@ -22,14 +22,15 @@ class CommunityLandingTest extends TestCase
     public function test_storefront_language_menu_and_index_are_persian_only(): void
     {
         $path = '/cloud/community';
-        $page = $this->get($path)->assertOk()->assertSee('دیسکورت ایرانی')
+        $page = $this->get($path)->assertOk()->assertSee('دیسکورد ایرانی')
             ->assertSee('پلنی برای خرید این سرویس در دسترس نیست')
             ->assertDontSee('console.servernet.cloud/account/community/order', false);
         $dom = new \DOMDocument();
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$page->getContent());
         $xp = new \DOMXPath($dom);
         $this->assertSame(1, $xp->query('//h1')->length);
-        $this->assertStringStartsWith('دیسکورت ایرانی', $xp->evaluate('string(//title)'));
+        $this->assertStringStartsWith('دیسکورد ایرانی', $xp->evaluate('string(//title)'));
+        $this->assertSame('دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران', trim($xp->evaluate('string(//h1)')));
         $this->assertSame(1, $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]')->length);
         $this->assertSame('fa', $xp->evaluate('string(//link[@hreflang]/@hreflang)'));
         $this->assertSame(1, $xp->query('//link[@hreflang]')->length);
