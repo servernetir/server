@@ -39,14 +39,68 @@ final class InternationalMarket
     ];
 
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly'];
+    public const SHARED_PAGES = ['hourly', 'gpu'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
         'hourly' => ['ui.hv_meta_t', 'ui.hv_meta_d', 'ui.hv_h1', 'ui.hv_lead', 'ui.hv_badge',
             'ui.hv_faq1_q', 'ui.hv_faq8_a', 'ui.hv_vs_t', 'ui.hv_uses_t', 'hourly.duration',
             'hourly.compare_short', 'hourly.live.dir_title', 'vps-catalog.hourly_price', 'vps-catalog.order'],
+        'gpu' => ['ui.gpu_meta_t', 'ui.gpu_meta_d', 'ui.gpu_meta_d_nop', 'ui.gpu_h1', 'ui.gpu_cta', 'ui.gpu_apps_t',
+            'ui.gpu_apps_d', 'ui.gpu_hourly_t', 'ui.gpu_hourly_d', 'ui.gpu_per_hour', 'ui.gpu_use1_t',
+            'gpu.faq_title', 'gpu.faq1_q', 'gpu.faq12_a', 'gpu.app_llm_details', 'gpu.app_nb_details'],
     ];
+
+    /** Console route name prefix of the cloud store in a pilot language. */
+    public const CONSOLE_STORE_ROUTE_PREFIX = 'console-store.';
+
+    /** @return list<string> Pilot languages whose console cloud store is open. */
+    public static function consoleStoreLocales(): array
+    {
+        $configured = array_filter((array) config('international-market.console_store_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $configured));
+    }
+
+    /** The pilot language of the console cloud store being rendered, if any. */
+    public static function currentConsoleStoreLocale(): ?string
+    {
+        $name = (string) request()->route()?->getName();
+        if (! preg_match('/^console-store\.(ru|az|fr|ar)$/', $name, $match)
+            || ! in_array($match[1], self::consoleStoreLocales(), true)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+
+    /** @return array<string, string> The console cloud store in every open language. */
+    public static function consoleStoreUrls(): array
+    {
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route($prefix.'account.cloud.store', [], false);
+        }
+        foreach (self::consoleStoreLocales() as $locale) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, [], false);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Links inside the console store of a pilot language: the store itself
+     * stays in that language; ordering, sign-in and every other page hand
+     * off to the English console and site.
+     */
+    public static function consoleStoreLink(string $locale, string $name, mixed $parameters = []): string
+    {
+        if ($name === 'account.cloud.store') {
+            return route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, $parameters);
+        }
+
+        return route(AppServiceProvider::LOCALES['en'].$name, $parameters);
+    }
 
     /** @return list<string> */
     public static function publishedLocales(): array
@@ -279,8 +333,19 @@ final class InternationalMarket
         if ($routeName === null) {
             return [];
         }
+        if (in_array($routeName, ['account.cloud.store', 'en.account.cloud.store', 'tr.account.cloud.store'], true)
+            || str_starts_with($routeName, self::CONSOLE_STORE_ROUTE_PREFIX)) {
+            return self::consoleStoreLocales() === [] ? [] : self::consoleStoreUrls();
+        }
+        // A pilot route is named after its page (international.ar.hourly),
+        // not after the site route it mirrors (vps.hourly).
+        if (preg_match('/^international\.(?:ru|az|fr|ar)\.([a-z0-9]+)$/', $routeName, $match)
+            && isset(self::PAGES[$match[1]])) {
+            $definition = self::PAGES[$match[1]];
+            $routeName = $definition['catalog'];
+            $parameters = $definition['params'];
+        }
         $baseRoute = preg_replace('/^(?:en|tr)\./', '', $routeName);
-        $baseRoute = preg_replace('/^international\.(?:ru|az|fr|ar)\./', '', $baseRoute);
         foreach (self::PAGES as $page => $definition) {
             if ($baseRoute === substr($definition['catalog'], 3)
                 && $parameters === $definition['params']) {

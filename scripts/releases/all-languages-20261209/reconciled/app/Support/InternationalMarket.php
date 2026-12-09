@@ -1,0 +1,496 @@
+<?php
+
+namespace App\Support;
+
+use App\Http\Middleware\ConsoleHost;
+use App\Providers\AppServiceProvider;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Lang;
+
+/**
+ * Public discovery pilots, distinct from the fully localized checkout locales.
+ * Never expand AppServiceProvider::LOCALES until all its consumers are ready.
+ */
+final class InternationalMarket
+{
+    public const LANGUAGES = [
+        'fa' => ['label' => 'فارسی', 'dir' => 'rtl', 'og' => 'fa_IR'],
+        'en' => ['label' => 'English', 'dir' => 'ltr', 'og' => 'en_US'],
+        'tr' => ['label' => 'Türkçe', 'dir' => 'ltr', 'og' => 'tr_TR'],
+        'ru' => ['label' => 'Русский', 'dir' => 'ltr', 'og' => 'ru_RU'],
+        'az' => ['label' => 'Azərbaycanca', 'dir' => 'ltr', 'og' => 'az_AZ'],
+        'fr' => ['label' => 'Français', 'dir' => 'ltr', 'og' => 'fr_FR'],
+        'ar' => ['label' => 'العربية', 'dir' => 'rtl', 'og' => 'ar'],
+    ];
+
+    public const PILOT_LOCALES = ['ru', 'az', 'fr', 'ar'];
+
+    public const ROUTE_NAME_PREFIX = 'international.';
+
+    /** Only these public GET pages exist in the pilot. Handoffs stay on en. */
+    public const PAGES = [
+        'home' => ['path' => '/', 'catalog' => 'en.home', 'params' => []],
+        'vps' => ['path' => '/cloud', 'catalog' => 'en.cloud.index', 'params' => []],
+        'hourly' => ['path' => '/vps/hourly', 'catalog' => 'en.vps.hourly', 'params' => []],
+        'n8n' => ['path' => '/cloud/n8n', 'catalog' => 'en.cloud.location', 'params' => ['location' => 'n8n']],
+        'gpu' => ['path' => '/gpu', 'catalog' => 'en.gpu', 'params' => []],
+        'ai' => ['path' => '/ai', 'catalog' => 'en.ai.home', 'params' => []],
+    ];
+
+    /** Real site pages a shared-home language may render in full. */
+    public const SHARED_PAGES = ['hourly', 'gpu'];
+
+    /** A shared page is advertised only when its own copy is really translated. */
+    private const SHARED_PAGE_KEYS = [
+        'hourly' => ['ui.hv_meta_t', 'ui.hv_meta_d', 'ui.hv_h1', 'ui.hv_lead', 'ui.hv_badge',
+            'ui.hv_faq1_q', 'ui.hv_faq8_a', 'ui.hv_vs_t', 'ui.hv_uses_t', 'hourly.duration',
+            'hourly.compare_short', 'hourly.live.dir_title', 'vps-catalog.hourly_price', 'vps-catalog.order'],
+        'gpu' => ['ui.gpu_meta_t', 'ui.gpu_meta_d', 'ui.gpu_meta_d_nop', 'ui.gpu_h1', 'ui.gpu_cta', 'ui.gpu_apps_t',
+            'ui.gpu_apps_d', 'ui.gpu_hourly_t', 'ui.gpu_hourly_d', 'ui.gpu_per_hour', 'ui.gpu_use1_t',
+            'gpu.faq_title', 'gpu.faq1_q', 'gpu.faq12_a', 'gpu.app_llm_details', 'gpu.app_nb_details'],
+    ];
+
+    /** Console route name prefix of the cloud store in a pilot language. */
+    public const CONSOLE_STORE_ROUTE_PREFIX = 'console-store.';
+
+    /** @return list<string> Pilot languages whose console cloud store is open. */
+    public static function consoleStoreLocales(): array
+    {
+        $configured = array_filter((array) config('international-market.console_store_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $configured));
+    }
+
+    /** The pilot language of the console cloud store being rendered, if any. */
+    public static function currentConsoleStoreLocale(): ?string
+    {
+        $name = (string) request()->route()?->getName();
+        if (! preg_match('/^console-store\.(ru|az|fr|ar)$/', $name, $match)
+            || ! in_array($match[1], self::consoleStoreLocales(), true)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+
+    /** @return array<string, string> The console cloud store in every open language. */
+    public static function consoleStoreUrls(): array
+    {
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route($prefix.'account.cloud.store', [], false);
+        }
+        foreach (self::consoleStoreLocales() as $locale) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, [], false);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Links inside the console store of a pilot language: the store itself
+     * stays in that language; ordering, sign-in and every other page hand
+     * off to the English console and site.
+     */
+    public static function consoleStoreLink(string $locale, string $name, mixed $parameters = []): string
+    {
+        if ($name === 'account.cloud.store') {
+            return route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, $parameters);
+        }
+
+        return route(AppServiceProvider::LOCALES['en'].$name, $parameters);
+    }
+
+    /** @return list<string> */
+    public static function publishedLocales(): array
+    {
+        // An unrecognized language, or a dictionary not installed on this
+        // deployment, must not produce compact product pages or alternates.
+        return array_values(array_filter(
+            self::requestedLocales(),
+            static fn (string $locale): bool => self::dictionary($locale) !== null,
+        ));
+    }
+
+    /** @return list<string> */
+    public static function requestedLocales(): array
+    {
+        $configured = config('international-market.enabled_locales', '');
+        $requested = is_string($configured) ? explode(',', $configured) : (array) $configured;
+        $requested = array_map(static fn ($code) => is_string($code) ? trim($code) : '', $requested);
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $requested));
+    }
+
+    public static function isPublished(string $locale): bool
+    {
+        return in_array($locale, self::publishedLocales(), true);
+    }
+
+    /** @return list<string> The fully translated home needs its own publication scope. */
+    public static function requestedSharedHomeLocales(): array
+    {
+        // Explicitly home-only languages cannot activate informational product
+        // pilots even if their compact dictionaries arrive in a later release.
+        // The requested/published pilot lists remain unchanged.
+        $homeOnly = array_filter((array) config('international-market.home_only_locales', []), 'is_string');
+        $shared = array_filter((array) config('international-market.shared_home_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $shared, array_merge(self::requestedLocales(), $homeOnly)));
+    }
+
+    public static function isSharedHomeLocale(string $locale): bool
+    {
+        if (! in_array($locale, self::requestedSharedHomeLocales(), true)) {
+            return false;
+        }
+
+        // File installation and publication can happen separately. Never
+        // advertise parity for a homepage rendered from fallback dictionaries.
+        foreach (['home_discovery.meta_title', 'home_discovery.meta_description',
+            'home_discovery.meta_description_without_studio', 'home_discovery.restricted_vps_description',
+            'home_discovery.restricted_metal_description', 'ui.brand', 'ui.hero_h1a', 'ui.hero_rot1',
+            'home_slides.vps_label', 'home_slides.vps_lead', 'home_slides.vps_cta',
+            'atlas.ai_eyebrow', 'atlas.gpu_compute', 'atlas.compute_caption', 'atlas.vision', 'atlas.audio',
+            'atlas.nav_main', 'atlas.nav_language', 'atlas.theme_switch'] as $key) {
+            $value = Lang::get($key, [], $locale, fallback: false);
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @return list<string> Pilot languages requested for a full shared page. */
+    public static function requestedSharedPageLocales(string $page): array
+    {
+        if (! in_array($page, self::SHARED_PAGES, true)) {
+            return [];
+        }
+        $shared = array_filter((array) config('international-market.shared_'.$page.'_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $shared));
+    }
+
+    public static function isSharedPageLocale(string $locale, string $page): bool
+    {
+        if ($page === 'home') {
+            return self::isSharedHomeLocale($locale);
+        }
+        // The header, menus and footer come from the shared homepage; without
+        // it the page would mix languages.
+        if (! in_array($locale, self::requestedSharedPageLocales($page), true) || ! self::isSharedHomeLocale($locale)) {
+            return false;
+        }
+        foreach (self::SHARED_PAGE_KEYS[$page] as $key) {
+            $value = Lang::get($key, [], $locale, fallback: false);
+            if (! is_string($value) || trim($value) === '' || $value === $key) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @return list<string> */
+    public static function sharedPageLocales(string $page): array
+    {
+        return array_values(array_filter(self::requestedSharedPageLocales($page),
+            static fn (string $locale): bool => self::isSharedPageLocale($locale, $page)));
+    }
+
+    /**
+     * The real site page being rendered for a pilot language, if any.
+     *
+     * @return array{locale: string, page: string}|null
+     */
+    public static function currentSharedPage(): ?array
+    {
+        $locale = app()->getLocale();
+        $request = request();
+        if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
+            return null;
+        }
+        $name = $request->route()?->getName();
+        $page = null;
+        foreach (['home', ...self::SHARED_PAGES] as $candidate) {
+            if ($name === self::routeNamePrefix($locale).$candidate) {
+                $page = $candidate;
+            }
+        }
+        if ($page === null) {
+            return null;
+        }
+        $key = self::class.'.sharedPage';
+        if (! $request->attributes->has($key)) {
+            $request->attributes->set($key, self::isSharedPageLocale($locale, $page) ? $locale.'|'.$page : false);
+        }
+
+        return $request->attributes->get($key) === $locale.'|'.$page ? ['locale' => $locale, 'page' => $page] : null;
+    }
+
+    /**
+     * Match the actual public request, not a worker's ambient locale. Covers
+     * the shared homepage and every shared full page (links, menus and login
+     * hand off to English exactly as on the shared home).
+     */
+    public static function currentSharedHomeLocale(): ?string
+    {
+        return self::currentSharedPage()['locale'] ?? null;
+    }
+
+    /** Route name without locale prefix, e.g. vps.hourly. */
+    public static function baseRoute(string $page): string
+    {
+        return substr(self::PAGES[$page]['catalog'], 3);
+    }
+
+    /** Public sitemap/link tooling knows the pilot prefixes without enabling checkout. */
+    public static function localeFromPath(string $path): string
+    {
+        $prefix = explode('/', trim((string) parse_url($path, PHP_URL_PATH), '/'))[0];
+
+        return (isset(AppServiceProvider::LOCALES[$prefix]) || in_array($prefix, self::PILOT_LOCALES, true))
+            ? $prefix : 'fa';
+    }
+
+    public static function routeNamePrefix(string $locale): string
+    {
+        return self::ROUTE_NAME_PREFIX.$locale.'.';
+    }
+
+    public static function path(string $locale, string $page): string
+    {
+        return route(self::routeNamePrefix($locale).$page, [], false);
+    }
+
+    public static function url(string $locale, string $page): string
+    {
+        return ConsoleHost::siteUrl(self::path($locale, $page));
+    }
+
+    /** @return array<string, string> Exact, reciprocal equivalents only. */
+    public static function alternateUrls(string $page, ?string $locale = null): array
+    {
+        if ($page === 'home' && $locale !== null && self::isSharedHomeLocale($locale)) {
+            return self::sharedHomeAlternateUrls();
+        }
+
+        if (in_array($page, self::SHARED_PAGES, true) && self::sharedPageLocales($page) !== []) {
+            return self::sharedPageAlternateUrls($page);
+        }
+
+        $urls = [];
+        foreach (self::publishedLocales() as $locale) {
+            // A legacy guide and the full homepage are not equivalent.
+            if ($page === 'home' && self::isSharedHomeLocale($locale)) {
+                continue;
+            }
+            $urls[$locale] = self::url($locale, $page);
+        }
+
+        return $urls;
+    }
+
+    /** @return array<string, string> Exact home equivalents, not fallback navigation. */
+    public static function sharedHomeAlternateUrls(): array
+    {
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = ConsoleHost::siteUrl(route($prefix.'home', [], false));
+        }
+        foreach (self::requestedSharedHomeLocales() as $locale) {
+            if (self::isSharedHomeLocale($locale)) {
+                $urls[$locale] = self::url($locale, 'home');
+            }
+        }
+
+        return $urls;
+    }
+
+    /** @return array<string, string> Full equivalents of an established page. */
+    public static function sharedPageAlternateUrls(string $page): array
+    {
+        $urls = self::establishedSwitcher($page);
+        foreach (self::sharedPageLocales($page) as $locale) {
+            $urls[$locale] = self::url($locale, $page);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Navigation only, not hreflang. Match the actual named route and all its
+     * path parameters. An untranslated page must not silently jump to a
+     * different product (or to the market home).
+     *
+     * @return array<string, string>
+     */
+    public static function switcher(?string $routeName = null, array $parameters = []): array
+    {
+        if ($routeName === null) {
+            return [];
+        }
+        if (in_array($routeName, ['account.cloud.store', 'en.account.cloud.store', 'tr.account.cloud.store'], true)
+            || str_starts_with($routeName, self::CONSOLE_STORE_ROUTE_PREFIX)) {
+            return self::consoleStoreLocales() === [] ? [] : self::consoleStoreUrls();
+        }
+        // A pilot route is named after its page (international.ar.hourly),
+        // not after the site route it mirrors (vps.hourly).
+        if (preg_match('/^international\.(?:ru|az|fr|ar)\.([a-z0-9]+)$/', $routeName, $match)
+            && isset(self::PAGES[$match[1]])) {
+            $definition = self::PAGES[$match[1]];
+            $routeName = $definition['catalog'];
+            $parameters = $definition['params'];
+        }
+        $baseRoute = preg_replace('/^(?:en|tr)\./', '', $routeName);
+        foreach (self::PAGES as $page => $definition) {
+            if ($baseRoute === substr($definition['catalog'], 3)
+                && $parameters === $definition['params']) {
+                if ($page === 'home' && array_filter(
+                    self::requestedSharedHomeLocales(),
+                    static fn (string $locale): bool => self::isSharedHomeLocale($locale),
+                ) !== []) {
+                    return self::sharedHomeAlternateUrls();
+                }
+
+                return self::alternateUrls($page);
+            }
+        }
+
+        return [];
+    }
+
+    /** Resolve shared-home links to a published public route or an English handoff. */
+    public static function sharedHomeLink(string $locale, string $name, mixed $parameters = []): string
+    {
+        $english = AppServiceProvider::LOCALES['en'].$name;
+        if (self::currentSharedHomeLocale() === $locale || self::isSharedHomeLocale($locale)) {
+            foreach (self::PAGES as $page => $definition) {
+                $required = $definition['params'];
+                if ($english !== $definition['catalog']) {
+                    // Both catalogue names resolve to the same existing n8n page.
+                    if ($page !== 'n8n' || $name !== 'catalog') {
+                        continue;
+                    }
+                    $required = ['category' => 'cloud', 'slug' => 'n8n'];
+                }
+                $query = self::consumePublicParameters(Arr::wrap($parameters), $required);
+                if ($query !== null && (self::isPublished($locale)
+                    || ($page === 'home' && self::isSharedHomeLocale($locale))
+                    || (in_array($page, self::SHARED_PAGES, true) && self::isSharedPageLocale($locale, $page)))) {
+                    return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
+                }
+            }
+        }
+
+        $path = route($english, $parameters, false);
+        if (str_starts_with($name, 'account.') || str_starts_with($name, 'password.')
+            || in_array($name, ['login', 'logout', 'register'], true)) {
+            return 'https://console.servernet.cloud'.$path;
+        }
+
+        return ConsoleHost::siteUrl($path);
+    }
+
+    private static function consumePublicParameters(array $parameters, array $required): ?array
+    {
+        foreach ($required as $name => $value) {
+            $key = array_key_exists($name, $parameters) ? $name : array_key_first($parameters);
+            if ((! is_int($key) && $key !== $name) || ($parameters[$key] ?? null) !== $value) {
+                return null;
+            }
+            unset($parameters[$key]);
+        }
+
+        return array_filter(array_keys($parameters), 'is_int') === [] ? $parameters : null;
+    }
+
+    /** @return array<string, string> Corresponding established site pages. */
+    public static function establishedSwitcher(string $page): array
+    {
+        $definition = self::PAGES[$page];
+        $baseRoute = substr($definition['catalog'], 3);
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = ConsoleHost::siteUrl(route($prefix.$baseRoute, $definition['params'], false));
+        }
+
+        return $urls;
+    }
+
+    public static function isPublishedPath(string $path): bool
+    {
+        foreach (self::requestedSharedHomeLocales() as $locale) {
+            if (self::isSharedHomeLocale($locale)
+                && trim(self::path($locale, 'home'), '/') === trim($path, '/')) {
+                return true;
+            }
+        }
+        foreach (self::SHARED_PAGES as $page) {
+            foreach (self::sharedPageLocales($page) as $locale) {
+                if (trim(self::path($locale, $page), '/') === trim($path, '/')) {
+                    return true;
+                }
+            }
+        }
+        foreach (self::publishedLocales() as $locale) {
+            foreach (array_keys(self::PAGES) as $page) {
+                if (trim(self::path($locale, $page), '/') === trim($path, '/')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<array{loc: string, lastmod: null}> */
+    public static function sitemapEntries(): array
+    {
+        $entries = [];
+        foreach (self::requestedSharedHomeLocales() as $locale) {
+            if (self::isSharedHomeLocale($locale)) {
+                $entries[] = ['loc' => self::url($locale, 'home'), 'lastmod' => null];
+            }
+        }
+        foreach (self::SHARED_PAGES as $page) {
+            foreach (self::sharedPageLocales($page) as $locale) {
+                // A published pilot already lists this path below.
+                if (! self::isPublished($locale)) {
+                    $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
+                }
+            }
+        }
+        foreach (self::publishedLocales() as $locale) {
+            foreach (array_keys(self::PAGES) as $page) {
+                if ($page === 'home' && self::isSharedHomeLocale($locale)) {
+                    continue;
+                }
+                $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
+            }
+        }
+
+        return $entries;
+    }
+
+    public static function content(string $locale): array
+    {
+        if (! in_array($locale, self::PILOT_LOCALES, true)) {
+            throw new \InvalidArgumentException('Unknown public market locale');
+        }
+
+        return self::dictionary($locale) ?? throw new \UnexpectedValueException('Public market translation is incomplete');
+    }
+
+    private static function dictionary(string $locale): ?array
+    {
+        // Use the same Laravel translation loader as the regular site. Do not
+        // advertise English fallback content as a translated public page.
+        $content = Lang::get('international-market', [], $locale, fallback: false);
+
+        return is_array($content) && is_array($content['pages'] ?? null)
+            && array_keys($content['pages']) === array_keys(self::PAGES) ? $content : null;
+    }
+}

@@ -86,6 +86,7 @@
         $isRealMarketHome && ($marketPage ?? 'home') !== 'home' => $marketAlternates,
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
+        request()->routeIs('gpu', 'en.gpu', 'tr.gpu') => \App\Support\InternationalMarket::sharedPageAlternateUrls('gpu'),
         $isCompactMarket => $marketAlternates,
         ! empty($altUrls) && is_array($altUrls) => $altUrls,
         default => $localeUrls,

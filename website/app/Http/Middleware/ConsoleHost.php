@@ -73,6 +73,8 @@ class ConsoleHost
         'tr/admin/identity-api', 'tr/admin/identity-api/*',
         'en/login', 'en/login/*', 'en/logout', 'en/register', 'en/register/*', 'en/account', 'en/account/*',
         'tr/login', 'tr/login/*', 'tr/logout', 'tr/register', 'tr/register/*', 'tr/account', 'tr/account/*',
+        // Only the browse page of the cloud store exists in the pilot languages.
+        'ru/account/cloud-store', 'az/account/cloud-store', 'fr/account/cloud-store', 'ar/account/cloud-store',
     ];
 
     /** روی کنسول اینها هم مجازند (علاوه بر پنل) */
