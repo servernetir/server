@@ -230,7 +230,7 @@ class CommunityCheckoutTest extends TestCase
     {
         $this->get('/cloud/community')
             ->assertOk()
-            ->assertSee('دیسکورد ایرانی | ساخت سرور اختصاصی مشابه دیسکورد در ایران - سرورنت')
+            ->assertSee('دیسکورد ایرانی؛ ساخت سرور اختصاصی در ایران | سرورنت')
             ->assertSee('دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران')
             ->assertSee('community-seo-guide')
             ->assertSee('این محصول، اپلیکیشن رسمی Discord')
