@@ -1,3 +1,4 @@
+server_names_hash_bucket_size 512;
 map $http_upgrade $sn_community_connection {
     default upgrade;
     ''      close;

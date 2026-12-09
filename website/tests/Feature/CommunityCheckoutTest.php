@@ -3,18 +3,23 @@
 namespace Tests\Feature;
 
 use App\Models\CloudLocation;
+use App\Models\CloudInstance;
 use App\Models\CloudPlan;
 use App\Models\CreditEntry;
 use App\Models\Customer;
 use App\Models\CustomerProfile;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Services\Cloud\CloudPricingSnapshot;
 use App\Services\Cloud\ManagedCommunityCatalog;
+use App\Services\Cloud\ManagedCommunityDelivery;
 use App\Services\Cloud\ProxmoxClient;
+use App\Services\Payment\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -158,6 +163,52 @@ class CommunityCheckoutTest extends TestCase
         $this->submit(['community_request_key' => Str::random(40)])->assertSessionHasErrors('plan');
         $this->assertSame(1, Invoice::count());
         $this->assertSame(1, Service::count());
+    }
+
+    public function test_invoice_settlement_and_the_scheduled_worker_hand_the_owner_one_ready_instance(): void
+    {
+        $this->verifyBuyer();
+        $this->submit()->assertSessionHasNoErrors();
+        $invoice = Invoice::sole();
+        $service = Service::sole();
+        $driver = app(ProxmoxClient::class);
+        $driver->shouldReceive('isConfigured')->andReturn(true);
+        $driver->shouldReceive('capabilities')->andReturn([]);
+        $driver->shouldReceive('slug')->andReturn('proxmox');
+        $driver->shouldReceive('createServer')->once()->andReturnUsing(function ($spec) use ($service) {
+            $this->assertSame('community', $spec['managed_application']);
+            $this->assertEquals($service->id, $spec['labels']['snet-service']);
+            return ['ok' => true, 'ref' => '9108', 'ipv4' => '10.22.17.84', 'ipv6' => null,
+                'root_password' => $spec['community_vm_password'], 'status' => 'building'];
+        });
+        $ownerPassword = 'isolated-owner-fixture';
+        $delivery = $this->mock(ManagedCommunityDelivery::class);
+        $delivery->shouldReceive('advance')->once()->ordered()->andReturn(false);
+        $delivery->shouldReceive('advance')->once()->ordered()->andReturnUsing(function ($order, $instance) use ($ownerPassword) {
+            $instance->update(['status' => 'running', 'meta' => [...(array) $instance->meta,
+                'public_domain' => 'isolated.example.test', 'community' => ['state' => 'ready',
+                    'hostname' => 'isolated.example.test', 'password_enc' => Crypt::encryptString($ownerPassword)]]]);
+            return true;
+        });
+        $this->artisan('provision:run')->assertSuccessful();
+        $this->assertSame(0, CloudInstance::count());
+        $payment = Payment::create(['invoice_id' => $invoice->id, 'customer_id' => $this->buyer->id,
+            'gateway' => 'credit', 'currency_code' => 'IRT', 'amount' => $invoice->total, 'status' => 'pending']);
+        $payments = app(PaymentService::class);
+        $payments->settleConfirmed($payment, 'isolated-synthetic-settlement');
+        $payments->settleConfirmed($payment->fresh(), 'isolated-synthetic-settlement');
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertSame('awaiting_provision', $service->fresh()->status);
+        $this->artisan('provision:run')->assertSuccessful();
+        $this->assertEquals(1, CloudInstance::count(), (string) $service->fresh()->provision_error);
+        $url = route('account.cloud.community-access', $service, false);
+        $this->post($url)->assertNotFound();
+        $this->artisan('provision:run')->assertSuccessful();
+        $this->assertSame('done', $service->fresh()->provision_status, (string) $service->fresh()->provision_error);
+        $this->assertSame('active', $service->fresh()->status);
+        $this->post($url)->assertOk()->assertSee($ownerPassword);
+        $this->artisan('provision:run')->assertSuccessful();
+        $this->assertEquals(1, CloudInstance::count());
     }
 
     public function test_hourly_retries_share_one_debit_and_one_provisioning_request(): void
