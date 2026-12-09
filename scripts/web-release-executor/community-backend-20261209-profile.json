@@ -1,0 +1,100 @@
+{
+  "release": "community-backend-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "3d6e62312fdc68eb44dffb0217c2cb82f5b23ceb",
+  "git_source_commit": "791a0ca23b1ec9fd8f78ea9cb2ab37a6d8a649dc",
+  "manifest_sha256": "ee90bd3a397f923f7135384010d6e41550ea57a68ed9195f278b93f57a032ba6",
+  "overlay_sha256": "0330294e631d62ae328ab81321081bcea8f7aebc951c5e248548530d36371ab5",
+  "git_blobs": [
+    {
+      "source": "website/config/community.php",
+      "destination": "servernet_app/config/community.php",
+      "sha256": "40d6e22c7819cc8d50dcce9d98d977356728dadd11da1f8a92e1d519fc3c3182"
+    },
+    {
+      "source": "website/app/Services/Cloud/ManagedCommunityCatalog.php",
+      "destination": "servernet_app/app/Services/Cloud/ManagedCommunityCatalog.php",
+      "sha256": "b95f6b65c763e3725bb1a98f1e96cbc14f4ade965355cae48d76147606832e42"
+    },
+    {
+      "source": "website/app/Services/Cloud/ManagedCommunityDelivery.php",
+      "destination": "servernet_app/app/Services/Cloud/ManagedCommunityDelivery.php",
+      "sha256": "a34bb01dd0a48afeac176f9bc7d9223feda0763d85f1ddd539fb809a2ce88593"
+    },
+    {
+      "source": "website/resources/views/account/community-access.blade.php",
+      "destination": "servernet_app/resources/views/account/community-access.blade.php",
+      "sha256": "4332e8f6eb07e97b4e5d72d594dacaf36fbf4226b19ac20342243a160a52ae41"
+    },
+    {
+      "source": "website/resources/views/account/community-store.blade.php",
+      "destination": "servernet_app/resources/views/account/community-store.blade.php",
+      "sha256": "bc2387350e16b05e1eeb4e1e83025dbcbe9eead40fe36d914f6c69d49710cde4"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/CommunityStoreController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CommunityStoreController.php",
+      "sha256": "48cbd4f694a8b84e2e0304ffb699de0864957a9b6efa34a05d452b1c65248481"
+    },
+    {
+      "source": "website/app/Services/Cloud/ProxmoxClient.php",
+      "destination": "servernet_app/app/Services/Cloud/ProxmoxClient.php",
+      "sha256": "12495a6de6435ceed1579d042e6c8f79cb3238e34753cd8c9ba73fa460f54bff"
+    },
+    {
+      "source": "website/app/Services/Dns/CloudflareDns.php",
+      "destination": "servernet_app/app/Services/Dns/CloudflareDns.php",
+      "sha256": "65a1da832448a4e02fa58ebc7baa6db9816facbd7f66a2a66caab288ec41fcc5"
+    },
+    {
+      "source": "website/app/Services/Cloud/PublicPortAllocator.php",
+      "destination": "servernet_app/app/Services/Cloud/PublicPortAllocator.php",
+      "sha256": "b85c698fc99ee4f9c6a4a932eda266de14b172547a024e4f8906d17ae1b50cbc"
+    },
+    {
+      "source": "website/app/Models/CloudInstance.php",
+      "destination": "servernet_app/app/Models/CloudInstance.php",
+      "sha256": "8d1b71519d1dc9d716e8164b59b495b5875d85c3e3c42bdfc8091a6c2ac3b68e"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudProvisioner.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudProvisioner.php",
+      "sha256": "cfc2132479a9678b3ec7254679bfef2b87c0bbacd058a0bce5ef2729a0bb93ba"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudOperations.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudOperations.php",
+      "sha256": "a2746455063ef78d70155af99152dd3265af68f112ebb1ac3fc4a9a26112e440"
+    },
+    {
+      "source": "website/app/Services/Billing/ServiceRenewals.php",
+      "destination": "servernet_app/app/Services/Billing/ServiceRenewals.php",
+      "sha256": "c60f7cde968e1aa9bd2c705c1082ff9c963fb83226663cd4f3372ae98a10dd6e"
+    },
+    {
+      "source": "website/app/Services/Cloud/HourlyCycleConverter.php",
+      "destination": "servernet_app/app/Services/Cloud/HourlyCycleConverter.php",
+      "sha256": "90a380b322960dd9cea44c31655fc54855e5185c4c86395f3dea248323a120b4"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/CloudStoreController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CloudStoreController.php",
+      "sha256": "e24307c188a811cefc528885b3a5aceb560dba94f8635fc6723a8c8d0229ab34"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/CloudServerController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CloudServerController.php",
+      "sha256": "1365d2427f1db417e115bc37520e07d90e6e5531f500240d0a8d3651e9c859ee"
+    },
+    {
+      "source": "website/resources/views/account/cloud-server.blade.php",
+      "destination": "servernet_app/resources/views/account/cloud-server.blade.php",
+      "sha256": "9611ac6c7e693ced44501f9cf1cc1868a78cc32ed3f31a63d3a118df569021b5"
+    },
+    {
+      "source": "website/routes/web.php",
+      "destination": "servernet_app/routes/web.php",
+      "sha256": "a521253b3e32312e558c1d6f296a5c4c6b7f596a3b0d6f72c040680353615898"
+    }
+  ]
+}

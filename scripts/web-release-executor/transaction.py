@@ -44,6 +44,7 @@ from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASES, rows_for as cloud_
 from snapppay_certification_scope import SNAPPPAY_RELEASES, rows_for as snapppay_rows
 from hourly_vps_page_scope import HOURLY_VPS_RELEASES, rows_for as hourly_vps_rows
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, expected_rows as refund_credit_netting_rows
+from community_backend_scope import RELEASE as COMMUNITY_BACKEND, expected_rows as community_backend_rows
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
 
@@ -251,6 +252,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_hourly_vps_transaction_scope')
     if release == REFUND_CREDIT_NETTING_RELEASE and rows != refund_credit_netting_rows():
         raise ReleaseError('invalid_refund_credit_netting_transaction_scope')
+    if release == COMMUNITY_BACKEND and rows != community_backend_rows():
+        raise ReleaseError('invalid_community_backend_transaction_scope')
     if release == CLOUD_QUEUE_RELEASE and rows != cloud_queue_rows():
         raise ReleaseError('invalid_cloud_queue_transaction_scope')
     if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():

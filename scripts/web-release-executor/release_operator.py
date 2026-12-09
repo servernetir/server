@@ -47,6 +47,7 @@ from hourly_vps_page_scope import (
     HOURLY_VPS_RELEASES, HOURLY_VPS_ROLLOUT, DEPENDENCIES as HOURLY_VPS_DEPENDENCIES,
 )
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, REFUND_CREDIT_NETTING_ROLLOUT
+from community_backend_scope import RELEASE as COMMUNITY_BACKEND, ROLLOUT as COMMUNITY_BACKEND_ROLLOUT, CLOSED_CHECK
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, CLOUD_QUEUE_ROLLOUT
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, JALALI_CONVERTER_ROLLOUT
 from seo_discovery_scope import SEO_DISCOVERY_DEPENDENCY
@@ -89,7 +90,7 @@ GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
-                                       REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
+                                       REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, COMMUNITY_BACKEND, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
                                        JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, *SEO_COMMERCIAL_RELEASES, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                        PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES)
 
@@ -253,6 +254,8 @@ def identity(enrolled, state, manifest, key, rows, authorization=None):
         plan['rollout_contract'] = HOURLY_VPS_ROLLOUT
     elif enrolled['release'] == REFUND_CREDIT_NETTING_RELEASE:
         plan['rollout_contract'] = REFUND_CREDIT_NETTING_ROLLOUT
+    elif enrolled['release'] == COMMUNITY_BACKEND:
+        plan['rollout_contract'] = COMMUNITY_BACKEND_ROLLOUT
     elif enrolled['release'] == CLOUD_QUEUE_RELEASE:
         plan['rollout_contract'] = CLOUD_QUEUE_ROLLOUT
     elif enrolled['release'] == ANALYTICS_WALLET_RELEASE:
@@ -356,6 +359,9 @@ def approval_for(plan, action, window_seconds, now=None):
         elif plan['release'] == REFUND_CREDIT_NETTING_RELEASE:
             require(plan.get('rollout_contract') == REFUND_CREDIT_NETTING_ROLLOUT, 'invalid_refund_credit_netting_rollout')
             window['delivery_credit_netting_source_only_no_account_transactions'] = True
+        elif plan['release'] == COMMUNITY_BACKEND:
+            require(plan.get('rollout_contract') == COMMUNITY_BACKEND_ROLLOUT, 'invalid_community_backend_rollout')
+            window['website_sources_only_preserving_live_provider_and_billing_state'] = True
         elif plan['release'] == CLOUD_QUEUE_RELEASE:
             require(plan.get('rollout_contract') == CLOUD_QUEUE_ROLLOUT,
                     'invalid_cloud_queue_rollout')
@@ -443,6 +449,8 @@ def prepare(home, capsule, enrolled, duration):
         validate_transaction_scope(rows, release=enrolled['release'])
     with shared_locks(home):
         check_caches(home)
+        if enrolled['release'] == COMMUNITY_BACKEND:
+            run_tool([PHP, '-r', CLOSED_CHECK, '--', str(home / 'servernet_app')], 'community_sales_open_or_existing_service')
         check_seo_dependency(home, enrolled['release'])
         check_gpu_preview_dependencies(home, enrolled['release'])
         check_shared_home_dependencies(home, enrolled['release'])
@@ -484,6 +492,8 @@ def load_prepared(state, enrolled, public, authorization=None):
 def apply_or_restore(home, state, enrolled, action):
     with shared_locks(home):
         check_caches(home)
+        if enrolled['release'] == COMMUNITY_BACKEND:
+            run_tool([PHP, '-r', CLOSED_CHECK, '--', str(home / 'servernet_app')], 'community_sales_open_or_existing_service')
         plan_hint = parse(private_read(state, 'plan.json'))
         require(isinstance(plan_hint, dict), 'invalid_prepared_plan')
         if 'authorization' in plan_hint:
