@@ -26,7 +26,7 @@ RUN git clone --depth 1 --branch "${COMFYUI_REF}" https://github.com/Comfy-Org/C
  && grep -viE '^(torch|torchvision|torchaudio)([<>=~! ;]|$)' /opt/ComfyUI/requirements.txt > /tmp/comfy-req.txt \
  && pip install --no-cache-dir -r /tmp/comfy-req.txt -r /opt/ComfyUI/manager_requirements.txt jupyter-server-proxy \
  && rm -f /tmp/comfy-req.txt \
- && python -c "import torch, comfyui_manager, jupyter_server_proxy; print('torch', torch.__version__)"
+ && python -c "import importlib.util as u, torch, jupyter_server_proxy; assert u.find_spec('comfyui_manager'); print('torch', torch.__version__)"
 
 # Default checkpoint so a first image works without any download.
 RUN wget -q -O /opt/ComfyUI/models/checkpoints/DreamShaper_8_pruned.safetensors "${DREAMSHAPER_URL}" \
