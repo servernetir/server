@@ -1,0 +1,15 @@
+{
+  "release": "snapppay-logo-inline-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "87fe5258e78c361375cc9112a584786a08ee2f14",
+  "git_source_commit": "ea9d3245cfc1367e83bc7a9c0c775ae1337664b1",
+  "manifest_sha256": "75aaa25c1bdabb8ca1f03661ae065b53e90bbf9aa27fa07c6a5c52c52c96f880",
+  "overlay_sha256": "9e5151526058b88ceaa0f9c48ab6bcf27bd26ec79c04cee6d6cd16069f3bcc87",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/account/invoice.blade.php",
+      "destination": "servernet_app/resources/views/account/invoice.blade.php",
+      "sha256": "89d59320bd61cacacd8d79fdf23820ebeacb3828342feac046b08d71abce7a1d"
+    }
+  ]
+}

@@ -53,7 +53,9 @@ class CloudflareDns
 
         // رکوردِ موجود؟ → به‌روزرسانی، وگرنه ساخت. (idempotent: اجرای دوباره
         // رکوردِ تکراری نمی‌سازد، چون Cloudflare چند A همنام را قبول می‌کند.)
-        $existing = $this->findRecord($token, $zoneId, $fqdn);
+        $lookup = $this->findRecord($token, $zoneId, $fqdn);
+        if (! $lookup['ok']) { return $lookup; }
+        $existing = $lookup['id'];
 
         $payload = [
             'type'    => 'A',
@@ -103,7 +105,9 @@ class CloudflareDns
             return ['ok' => false, 'reason' => 'Zone در Cloudflare پیدا نشد.'];
         }
 
-        $id = $this->findRecord($token, $zoneId, $fqdn);
+        $lookup = $this->findRecord($token, $zoneId, $fqdn);
+        if (! $lookup['ok']) { return $lookup; }
+        $id = $lookup['id'];
 
         if ($id === null) {
             return ['ok' => true, 'reason' => null];      // از قبل نبود
@@ -140,13 +144,16 @@ class CloudflareDns
     }
 
     /** شناسهٔ رکوردِ A همین نام، اگر باشد */
-    private function findRecord(string $token, string $zoneId, string $fqdn): ?string
+    private function findRecord(string $token, string $zoneId, string $fqdn): array
     {
         $res = $this->request($token, 'get', "/zones/{$zoneId}/dns_records", ['type' => 'A', 'name' => $fqdn]);
 
         $id = $res['data'][0]['id'] ?? null;
 
-        return is_string($id) && $id !== '' ? $id : null;
+        if (! $res['ok'] || count($res['data']) > 1 || ($res['data'] !== [] && (! is_string($id) || $id === ''))) {
+            return ['ok' => false, 'reason' => 'وضعیت رکورد DNS قابل تأیید نیست.', 'id' => null];
+        }
+        return ['ok' => true, 'reason' => null, 'id' => $id];
     }
 
     /** @return array{ok:bool, reason:?string, data:array} */

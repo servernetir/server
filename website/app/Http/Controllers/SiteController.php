@@ -621,6 +621,7 @@ class SiteController extends Controller
             $urls[] = ['loc' => route($name, $params), 'lastmod' => null];
         };
 
+        $addFa('community.show');
         $addFa('urmia.hub');
         foreach (array_keys((array) config('urmia.pages')) as $slug) {
             $addFa('urmia.page', $slug);

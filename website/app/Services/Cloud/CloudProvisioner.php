@@ -94,6 +94,7 @@ class CloudProvisioner
 
         // ── لایهٔ ۱: قفلِ اتمی ──
         $claimed = Service::whereKey($service->id)
+            ->when(ManagedCommunityCatalog::handles($service), fn ($q) => $q->where('status', 'awaiting_provision'))
             ->whereNotIn('status', Service::DEAD_STATUSES)
             ->where(function ($q) {
                 $q->whereIn('provision_status', ['pending', 'failed', 'manual'])
@@ -174,6 +175,20 @@ class CloudProvisioner
             return false;
         }
 
+        $community = ManagedCommunityCatalog::handles($service);
+        if (($service->cloud_image_key === 'community' || $community)
+            && (! $community || $service->cloud_image_key !== 'community' || $ordered->provider !== 'proxmox'
+                || ! str_starts_with((string) $ordered->location_code, 'ir-'))) {
+            $this->needsReview($service, 'مشخصات سفارش گفت‌وگو با زیرساخت ایران مطابقت ندارد.');
+            return false;
+        }
+        if ($community) {
+            $allocated = CloudInstance::where('service_id', $service->id)->whereNotNull('provider_ref')->first();
+            if ($allocated && $allocated->provider === 'proxmox' && $allocated->image_key === 'community') {
+                return $this->finalize($service, $allocated, $ordered, $allocated->password());
+            }
+        }
+
         // انتخابِ دیرهنگامِ زیرساخت — با دو قید: موجودی، و توانِ تحویلِ
         // **افزودنی‌های خریده‌شده**. اگر مشتری IP اضافه خریده و ارزان‌ترین
         // زیرساخت آن را نمی‌دهد، سراغِ بعدی می‌رویم؛ وگرنه پولِ چیزی را گرفته‌ایم
@@ -186,7 +201,8 @@ class CloudProvisioner
         $hourly = $service->isHourly();
 
         // A managed application is bound to its purchased region and dedicated VM provider.
-        $plan = ManagedN8nCatalog::handles($service) ? $ordered
+        $fixedLocation = $community || ManagedN8nCatalog::handles($service);
+        $plan = $fixedLocation ? $ordered
             : ($this->addons->bestPlanFor((string) $ordered->slug, $wanted, $this->manager, $hourly)
                 ?? CloudPlan::bestForSlug((string) $ordered->slug, $hourly) ?? $ordered);
 
@@ -230,12 +246,12 @@ class CloudProvisioner
 
         // ── سیستم‌عاملِ انتخابیِ مشتری → شناسهٔ بومیِ همین زیرساخت ──
         $imageKey = (string) ($service->cloud_image_key ?: config('cloud.default_image', 'ubuntu-24.04'));
-        $imageRef = CloudImage::compatibleRefFor($plan, $imageKey);
+        $imageRef = $community ? (string) config('community.template_vmid') : CloudImage::compatibleRefFor($plan, $imageKey);
 
         if ($imageRef === null) {
             // نبودِ همان سیستم‌عامل روی این زیرساخت: به‌جای شکست، سراغِ
             // زیرساختِ دیگری برو که داردش. مشتری اوبونتو خواسته، نه یک برند.
-            $alt = ManagedN8nCatalog::handles($service) ? null
+            $alt = $fixedLocation ? null
                 : $this->planWithImage((string) $ordered->slug, $imageKey, $hourly);
 
             if ($alt === null) {
@@ -347,9 +363,15 @@ class CloudProvisioner
             return false;
         }
 
+        if ($community && ! $instance->hasPassword()) {
+            // Persist first, so a lost clone response cannot orphan its OS credential.
+            $instance->setPassword(\Illuminate\Support\Str::random(48).'9!a');
+            $instance->save();
+        }
         // ── لایهٔ ۲: نامِ قطعی ──
         $result = $driver->createServer([
-            'managed_application' => ManagedN8nCatalog::handles($service) ? 'n8n' : null,
+            'managed_application' => $community ? 'community' : (ManagedN8nCatalog::handles($service) ? 'n8n' : null),
+            ...($community ? ['community_vm_password' => $instance->password()] : []),
             'name' => $this->serverName($service),
             'plan_ref' => (string) $plan->provider_ref,
             'location_ref' => (string) ($plan->provider_location ?: $plan->location_code),
@@ -709,6 +731,15 @@ class CloudProvisioner
 
     private function finalize(Service $service, CloudInstance $instance, CloudPlan $plan, ?string $password, ?array $robotGpuReceipt = null): bool
     {
+        if (ManagedCommunityCatalog::handles($service) && ! $service->fresh()?->isDead()) {
+            if (! app(ManagedCommunityDelivery::class)->advance($service, $instance)) {
+                if ($service->fresh()?->provision_status === 'running') {
+                    $this->retryLater($service, 'در حال آماده‌سازی فضای گفت‌وگو و بررسی دسترسی مدیریت.');
+                }
+                return false;
+            }
+            $instance->refresh();
+        }
         $delivered = DB::transaction(function () use ($service, $instance, $plan, $password, $robotGpuReceipt): bool {
             $current = Service::whereKey($service->id)->lockForUpdate()->firstOrFail();
             if (in_array($current->status, Service::DEAD_STATUSES, true)) {
@@ -775,6 +806,12 @@ class CloudProvisioner
             } else {
                 $credentialFields = ['password' => $password ?: $current->password];
             }
+            if (ManagedCommunityCatalog::handles($current)) {
+                if ($current->provision_status === 'done') { return true; }
+                if ($current->status !== 'awaiting_provision' || data_get($instance->meta, 'community.state') !== 'ready') {
+                    return false;
+                }
+            }
             $service->setRawAttributes($current->getAttributes(), true);
             $service->forceFill([
                 'cloud_plan_id' => $plan->id,      // زیرساختِ واقعیِ تحویل
@@ -790,6 +827,7 @@ class CloudProvisioner
                 'domain' => $service->domain ?: ($instance->isGpuApp()
                     ? ($instance->accessHost() ?: null)
                     : ($instance->ipv4 ?: null)),
+                ...(ManagedCommunityCatalog::handles($service) ? ['domain' => data_get($instance->meta, 'community.hostname')] : []),
                 'panel_url' => url('/account/cloud/'.$service->id),
                 'provision_status' => 'done',
                 'provision_error' => null,
@@ -856,7 +894,7 @@ class CloudProvisioner
      */
     private function ensureWebGateway(Service $service, CloudInstance $instance): void
     {
-        if (ManagedN8nCatalog::handles($service)) { return; }
+        if (ManagedN8nCatalog::handles($service) || ManagedCommunityCatalog::handles($service)) { return; }
         if (! $instance->hasPrivateIp() || filled(($instance->meta ?? [])['public_domain'] ?? null)) {
             return;
         }
@@ -1188,6 +1226,12 @@ class CloudProvisioner
 
         foreach ($rows as $instance) {
             $gpuService = $instance->service;
+            if ($gpuService && ManagedCommunityCatalog::handles($gpuService) && $gpuService->provision_status !== 'done') {
+                // Initial clone discovery, addressing and readiness belong to the paid order worker.
+                // A cloud-init address from the source image is not the reserved tenant address.
+                $instance->update(['synced_at' => now()]);
+                continue;
+            }
             if ($gpuService && RobotGpuSales::handles($gpuService)) {
                 // Never let the generic order resolver or status updater
                 // publish an unverified physical server or initiate a purchase.
@@ -2306,7 +2350,11 @@ class CloudProvisioner
      */
     private function retryLater(Service $service, string $reason): void
     {
-        $updated = Service::whereKey($service->id)->whereNotIn('status', Service::DEAD_STATUSES)->update([
+        $query = Service::whereKey($service->id)->whereNotIn('status', Service::DEAD_STATUSES);
+        if (ManagedCommunityCatalog::handles($service)) {
+            $query->where('status', 'awaiting_provision')->where('provision_status', 'running');
+        }
+        $updated = $query->update([
             'provision_status' => 'pending',
             'provision_error' => mb_substr($reason, 0, 290),
             'status' => 'awaiting_provision',
@@ -2376,6 +2424,8 @@ class CloudProvisioner
      */
     private function notify(Service $service, CloudInstance $instance): bool
     {
+        $community = ManagedCommunityCatalog::handles($service);
+        if ($community && ($service->provision_status !== 'done' || data_get($instance->meta, 'community.state') !== 'ready')) { return false; }
         $managedN8n = ManagedN8nCatalog::handles($service);
         if ($managedN8n && data_get($instance->meta, 'n8n.state') !== 'ready') { return false; }
         // ── قفلِ اتمیِ «یک بار» ──
@@ -2408,11 +2458,11 @@ class CloudProvisioner
                 | عمداً همان `ip` ماند: الگوهای ذخیره‌شدهٔ مدیر در /admin/templates با
                 | `{ip}` نوشته شده‌اند و تغییرِ نام بی‌صدا از کارشان می‌انداخت.
                 */
-                ['service' => $service->name, 'ip' => $managedN8n ? (string) $instance->webUrl() : ($instance->isGpuApp()
+                ['service' => $service->name, 'ip' => ($managedN8n || $community) ? (string) $instance->webUrl() : ($instance->isGpuApp()
                     ? (string) $instance->accessHost()
                     : (string) $instance->address())],
-                $managedN8n
-                    ? 'سرویس n8n «'.$service->name.'» آماده شد. نشانی: '.$instance->webUrl().' — اطلاعات ورود در پنل سرویس است.'
+                ($managedN8n || $community)
+                    ? 'سرویس «'.$service->name.'» آماده شد. نشانی: '.$instance->webUrl().' — اطلاعات ورود در پنل سرویس است.'
                     : ($instance->isGpuApp()
                     ? 'سرویسِ «'.$service->name.'» شما آماده شد. نشانی: '.$instance->gatewayUrl()
                         .' — توکنِ دسترسی در صفحهٔ مدیریتِ سرویس در پنل است.'
@@ -2427,9 +2477,9 @@ class CloudProvisioner
 
             if ($customer && filled($customer->email)) {
                 Mail::mailer('smtp')->to($customer->email)->send(
-                    $managedN8n ? new ServiceReadyMail(
+                    ($managedN8n || $community) ? new ServiceReadyMail(
                         $service->name, $instance->webUrl(), url('/account/cloud/'.$service->id),
-                        data_get($instance->meta, 'n8n.owner_email'), null, $customer->locale ?: 'fa',
+                        $community ? 'owner' : data_get($instance->meta, 'n8n.owner_email'), null, $customer->locale ?: 'fa',
                         passwordInPanel: true, withSshGuide: false,
                     ) : (
                     /*
@@ -2702,7 +2752,9 @@ class CloudProvisioner
             if (! $driver instanceof LightNodeClient) { return false; }
             $r = $driver->confirmRelease((string) $instance->provider_ref);
         } else {
-            if (ManagedN8nCatalog::handles($service)) {
+            if (ManagedCommunityCatalog::handles($service)) {
+                if (! app(ManagedCommunityDelivery::class)->retire($instance)) { return false; }
+            } elseif (ManagedN8nCatalog::handles($service)) {
                 if (! app(ManagedN8n::class)->removeGateway($instance)) { return false; }
             } else { $this->removeWebGateway($instance); }
             $r = $driver->deleteServer((string) $instance->provider_ref);

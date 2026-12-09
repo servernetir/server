@@ -241,7 +241,10 @@ class SiteMenuSyncTest extends TestCase
         $before = config('servernet.mega');
         $after = app(SiteMenu::class)->mega();
 
-        // فقط vps کشورمحور می‌شود؛ بقیه (شاملِ dedicated) باید یکی باشند.
+        // The Persian product is the only change outside the live VPS catalogue.
+        $readyApps = array_search('One-click apps', array_column($before['cloud']['groups'], 'en'), true);
+        $this->assertNotFalse($readyApps);
+        $before['cloud']['groups'][$readyApps]['items'][] = ['route' => ['community.show'], 'fa' => 'گفت‌وگوی سرورنت'];
         foreach (array_keys($before) as $key) {
             if ($key === 'vps') {
                 continue;
@@ -453,6 +456,12 @@ class SiteMenuSyncTest extends TestCase
         $twice = app(SiteMenu::class)->mega();
 
         $this->assertSame($once, $twice, 'حتی روی مسیرِ fallback هم خروجی باید پایدار بمانَد');
+
+        app()->setLocale('en');
+        $english = app(SiteMenu::class)->mega();
+        foreach ($english['cloud']['groups'] as $group) {
+            $this->assertNotContains(['community.show'], array_column($group['items'], 'route'));
+        }
 
         // نه کشورِ زنده دوتا شده، نه لینکِ فراگیر
         foreach ($twice['vps']['groups'] as $g) {

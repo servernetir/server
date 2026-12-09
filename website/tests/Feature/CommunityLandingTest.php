@@ -1,0 +1,73 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Post;
+use App\Models\PostTranslation;
+use App\Services\Cloud\ManagedCommunityCatalog;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class CommunityLandingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+    }
+
+    public function test_storefront_language_menu_and_index_are_persian_only(): void
+    {
+        $path = '/cloud/community';
+        $page = $this->get($path)->assertOk()->assertSee('دیسکورد ایرانی')
+            ->assertSee('پلنی برای خرید این سرویس در دسترس نیست')
+            ->assertDontSee('console.servernet.cloud/account/community/order', false);
+        $dom = new \DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8">'.$page->getContent());
+        $xp = new \DOMXPath($dom);
+        $this->assertSame(1, $xp->query('//h1')->length);
+        $this->assertStringStartsWith('دیسکورد ایرانی', $xp->evaluate('string(//title)'));
+        $this->assertSame('دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران', trim($xp->evaluate('string(//h1)')));
+        $this->assertSame(1, $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]')->length);
+        $this->assertSame('fa', $xp->evaluate('string(//link[@hreflang]/@hreflang)'));
+        $this->assertSame(1, $xp->query('//link[@hreflang]')->length);
+        $this->assertSame($path, parse_url($xp->evaluate('string(//link[@rel="canonical"]/@href)'), PHP_URL_PATH));
+
+        foreach (['en', 'tr', 'fr', 'az', 'ru', 'ar'] as $lang) {
+            $this->get('/'.$lang.$path)->assertNotFound();
+            $this->get('/'.$lang)->assertDontSee($path.'"', false);
+        }
+        $this->get('/sitemap.xml')->assertOk()->assertSee($path.'</loc>', false)
+            ->assertDontSee('/en'.$path.'</loc>', false);
+    }
+
+    public function test_available_catalog_links_to_the_persian_checkout_with_no_payment_on_get(): void
+    {
+        config(['community.sales_enabled' => true]);
+        $catalog = $this->mock(ManagedCommunityCatalog::class);
+        $catalog->shouldReceive('cards')->once()->andReturn([[
+            'name' => 'آزمایشی', 'cpu' => 2, 'ram' => '4 GB', 'disk' => '40 GB',
+            'monthly' => 120000, 'hourly' => 200,
+        ]]);
+        $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
+            ->assertSee('https://console.servernet.cloud/account/community/order', false)
+            ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200));
+    }
+
+    public function test_existing_discord_guide_links_to_storefront_only_in_persian(): void
+    {
+        $slug = 'iranian-discord-servers';
+        $post = Post::create(['slug' => $slug, 'type' => 'blog', 'category' => 'hosting',
+            'status' => 'published', 'published_at' => now()->subDay()]);
+        foreach (['fa', 'en'] as $locale) {
+            PostTranslation::create(['post_id' => $post->id, 'locale' => $locale,
+                'title' => 'Community guide', 'content' => '<p>Guide</p>', 'excerpt' => 'Guide']);
+        }
+        $this->get('/blog/'.$slug)->assertOk()->assertSee('مشاهدهٔ امکانات و پلن‌های دیسکورد ایرانی')
+            ->assertDontSee('دیسکورت ایرانی');
+        $this->get('/en/blog/'.$slug)->assertOk()->assertDontSee('/cloud/community"', false);
+    }
+}

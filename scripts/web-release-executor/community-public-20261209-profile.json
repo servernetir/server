@@ -1,0 +1,35 @@
+{
+  "release": "community-public-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "8ec13adab6340bfa125c5039a3ca3bafac8b67ef",
+  "git_source_commit": "92f42ed2aea5d32e9955a10f6da3eb193be92efd",
+  "manifest_sha256": "e1ad1a216432c2dfe590d7103e554eb75e8cb49ea4dbe1bd41c382d9cdd5ff1a",
+  "overlay_sha256": "faff7bd9d0a83705ac78ca5e2b7e9d54111777936e075bf8c97c5d8f9361f8cd",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/pages/community.blade.php",
+      "destination": "servernet_app/resources/views/pages/community.blade.php",
+      "sha256": "daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed"
+    },
+    {
+      "source": "website/routes/web.php",
+      "destination": "servernet_app/routes/web.php",
+      "sha256": "f96be1dde203b380fc1bbca5d28c11031293d1759d0a7353fe9e9de7d5ec0309"
+    },
+    {
+      "source": "website/app/Services/SiteMenu.php",
+      "destination": "servernet_app/app/Services/SiteMenu.php",
+      "sha256": "71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc"
+    },
+    {
+      "source": "website/resources/views/pages/blog-post.blade.php",
+      "destination": "servernet_app/resources/views/pages/blog-post.blade.php",
+      "sha256": "9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26"
+    },
+    {
+      "source": "website/app/Http/Controllers/SiteController.php",
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "sha256": "53ac7c59665a626fe52f92c3138d219cffe3fbcdab1ef7964c32992a82a361e7"
+    }
+  ]
+}

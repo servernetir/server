@@ -303,4 +303,25 @@ class SnappPayAdminTest extends TestCase
 
         Http::assertNotSent(fn ($r) => str_contains($r->url(), 'payment/v1/cancel'));
     }
+
+    /**
+     * 🔴 استعلامِ ناموفق (مثلاً 429 از لبهٔ اسنپ‌پی) وضعیتِ قبلی را پاک نمی‌کند
+     * و پیامِ روشن می‌دهد، نه «پاسخ نداد».
+     */
+    public function test_a_rate_limited_status_keeps_the_last_known_state(): void
+    {
+        Http::fake([
+            '*oauth/token'        => Http::response(['access_token' => 'jwt', 'expires_in' => 3600]),
+            '*payment/v1/status*' => Http::response('<html>Error 429</html>', 429),
+        ]);
+        $order = $this->settledOrder();
+        $order->forceFill(['state' => 'canceled', 'remote_status' => 'CANCEL'])->save();
+        $order->payment->forceFill(['external_ref' => 'tok-1'])->save();
+
+        $res = app(\App\Services\Payment\SnappPay\SnappPayAdmin::class)->refreshStatus($order->fresh());
+
+        $this->assertFalse($res['ok']);
+        $this->assertStringContainsString('429', (string) $res['message']);
+        $this->assertSame('CANCEL', $order->fresh()->remote_status);
+    }
 }

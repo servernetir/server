@@ -94,15 +94,83 @@ OVERLAY_COUNTS = {
 }
 
 
-def expected_rows():
+# Independently pinned Persian community storefront. The live overlay introduces
+# only the public GET and its discovery links. Checkout remains separately deployed.
+COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
+COMMUNITY_SEO_RELEASE = 'community-seo-20261209'
+SEO_COMMERCIAL_RELEASES = (SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE)
+COMMUNITY_PINS = (
+    ('website/resources/views/pages/community.blade.php',
+     'servernet_app/resources/views/pages/community.blade.php', 'add',
+     None,
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed',
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed'),
+    ('website/routes/web.php',
+     'servernet_app/routes/web.php', 'overlay',
+     '67158745727caee76f597e21f33d3daad07e95937e63438162cec500de7b5114',
+     '7f61eafd2f1bde48da555782fcecd834b6d7decf3697ed00b6bb341367c8b469',
+     'f96be1dde203b380fc1bbca5d28c11031293d1759d0a7353fe9e9de7d5ec0309'),
+    ('website/app/Services/SiteMenu.php',
+     'servernet_app/app/Services/SiteMenu.php', 'replace',
+     'eeadee1b4bdc61dfa9ecadfc3133e20111e301a5bd562c8ae6bc72803fb80c5e',
+     '71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc',
+     '71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc'),
+    ('website/resources/views/pages/blog-post.blade.php',
+     'servernet_app/resources/views/pages/blog-post.blade.php', 'replace',
+     '2ee6775799c39b582f3f9fcef9c3c700e4749f608c0e3bada0bd94c62fcbeb3f',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26'),
+    ('website/app/Http/Controllers/SiteController.php',
+     'servernet_app/app/Http/Controllers/SiteController.php', 'overlay',
+     'a996df57ea37797a749b8af904256058a447b202a741540dc2621e29c6a8dc57',
+     '56e8810c8ff67d16809bc7593af92a2ff2a606db1885c210a0d53060d98c539a',
+     '53ac7c59665a626fe52f92c3138d219cffe3fbcdab1ef7964c32992a82a361e7'),
+)
+COMMUNITY_OVERLAYS = {'website/app/Http/Controllers/SiteController.php': 1, 'website/routes/web.php': 1}
+
+
+# Two exact public view replacements for the approved Iranian Discord SEO follow-up.
+# Existing commerce, locale, article data and infrastructure state remain untouched.
+COMMUNITY_SEO_PINS = (
+    ('website/resources/views/pages/community.blade.php',
+     'servernet_app/resources/views/pages/community.blade.php', 'replace',
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed',
+     '100b7d5f34756467967a64106d43b242766b267baeb8bce1d3876bed98f181f8',
+     '100b7d5f34756467967a64106d43b242766b267baeb8bce1d3876bed98f181f8'),
+    ('website/resources/views/pages/blog-post.blade.php',
+     'servernet_app/resources/views/pages/blog-post.blade.php', 'replace',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26',
+     '8131082a7b16bf45667cc5b5b23c6b3ef8088ea775d52685c1845d4fca2eb164',
+     '8131082a7b16bf45667cc5b5b23c6b3ef8088ea775d52685c1845d4fca2eb164'),
+)
+
+
+def overlay_counts(release):
+    return {SEO_COMMERCIAL_RELEASE: OVERLAY_COUNTS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_OVERLAYS,
+            COMMUNITY_SEO_RELEASE: {}}[release]
+
+
+def expected_rows(release=SEO_COMMERCIAL_RELEASE):
+    pins = {SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
+            COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS}[release]
     return [{'source': source, 'destination': destination, 'operation': operation,
              'before': before, 'after': after}
-            for source, destination, operation, before, after, _ in PINS]
+            for source, destination, operation, before, after, _ in pins]
 
 
-def expected_profile():
-    return {'release': SEO_COMMERCIAL_RELEASE, 'repository': 'servernetir/server',
-            'manifest_commit': MANIFEST_COMMIT, 'git_source_commit': SOURCE_COMMIT,
-            'manifest_sha256': MANIFEST_SHA256, 'overlay_sha256': OVERLAYS_SHA256,
+def expected_profile(release=SEO_COMMERCIAL_RELEASE):
+    specs = {
+        SEO_COMMERCIAL_RELEASE: (MANIFEST_COMMIT, SOURCE_COMMIT, MANIFEST_SHA256, OVERLAYS_SHA256, PINS),
+        COMMUNITY_PUBLIC_RELEASE: ('8ec13adab6340bfa125c5039a3ca3bafac8b67ef', '92f42ed2aea5d32e9955a10f6da3eb193be92efd',
+                                   'e1ad1a216432c2dfe590d7103e554eb75e8cb49ea4dbe1bd41c382d9cdd5ff1a',
+                                   'faff7bd9d0a83705ac78ca5e2b7e9d54111777936e075bf8c97c5d8f9361f8cd', COMMUNITY_PINS),
+        COMMUNITY_SEO_RELEASE: ('5ce00d0d20be5b2c0c9b9c1ea31ac0d4c1201c9c', 'ea9364a24f70904eaabc7772d2ccb19082250f77',
+                                'b7a954315d6a76861070a8f452a3ce7acf492b1243d81fe46781becb9dc140c6',
+                                'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356', COMMUNITY_SEO_PINS),
+    }
+    manifest, source_commit, manifest_sha, overlay_sha, pins = specs[release]
+    return {'release': release, 'repository': 'servernetir/server',
+            'manifest_commit': manifest, 'git_source_commit': source_commit,
+            'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha,
             'git_blobs': [{'source': source, 'destination': destination, 'sha256': blob}
-                          for source, destination, _, _, _, blob in PINS]}
+                          for source, destination, _, _, _, blob in pins]}

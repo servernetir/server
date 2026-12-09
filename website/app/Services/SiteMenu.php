@@ -93,6 +93,21 @@ class SiteMenu
         // دیگر (کاربرد/سیستم‌عامل) دست‌نخورده می‌مانند.
         $this->fillVpsLocations($mega['vps']);
 
+        // A fallback render may pass a previously localized menu back in. Rebuild
+        // only this storefront entry before administrator menu overrides are applied.
+        foreach ($mega['cloud']['groups'] ?? [] as $index => $group) {
+            if (! in_array('n8n', array_column($group['items'] ?? [], 'slug'), true)) {
+                continue;
+            }
+            $items = array_values(array_filter($group['items'], static fn (array $item) =>
+                ($item['route'] ?? null) !== ['community.show']));
+            if (app()->isLocale('fa')) {
+                $items[] = ['route' => ['community.show'], 'fa' => 'گفت‌وگوی سرورنت'];
+            }
+            $mega['cloud']['groups'][$index]['items'] = $items;
+            break;
+        }
+
         // Stable roles survive translated/relabelled admin menu overlays.
         $roles = ['Virtual servers' => 'cloud', 'Dedicated & bare-metal' => 'dedicated',
             'Physical servers' => 'hardware', 'Server parts' => 'parts',

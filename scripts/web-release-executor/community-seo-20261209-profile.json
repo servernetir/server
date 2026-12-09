@@ -1,0 +1,20 @@
+{
+  "release": "community-seo-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "5ce00d0d20be5b2c0c9b9c1ea31ac0d4c1201c9c",
+  "git_source_commit": "ea9364a24f70904eaabc7772d2ccb19082250f77",
+  "manifest_sha256": "b7a954315d6a76861070a8f452a3ce7acf492b1243d81fe46781becb9dc140c6",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/pages/community.blade.php",
+      "destination": "servernet_app/resources/views/pages/community.blade.php",
+      "sha256": "100b7d5f34756467967a64106d43b242766b267baeb8bce1d3876bed98f181f8"
+    },
+    {
+      "source": "website/resources/views/pages/blog-post.blade.php",
+      "destination": "servernet_app/resources/views/pages/blog-post.blade.php",
+      "sha256": "8131082a7b16bf45667cc5b5b23c6b3ef8088ea775d52685c1845d4fca2eb164"
+    }
+  ]
+}

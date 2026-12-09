@@ -78,6 +78,10 @@ class CloudServerController extends Controller
      */
     private function denyIfNotWritable(Service $service): ?RedirectResponse
     {
+        if (\App\Services\Cloud\ManagedCommunityCatalog::handles($service)
+            && ($service->status !== 'active' || $service->provision_status !== 'done')) {
+            return back()->withErrors(__('ui.cx_not_ready'));
+        }
         if (in_array($service->status, ['suspended', 'cancelled', 'expired', 'terminated', 'pending'], true)) {
             return back()->withErrors(
                 __('panel.cloud_suspended')
@@ -132,6 +136,23 @@ class CloudServerController extends Controller
             ->withHeaders(['Cache-Control' => 'no-store, private']);
     }
 
+    public function communityAccess(Service $service): \Illuminate\Http\Response
+    {
+        $this->ownedService($service);
+        abort_unless(\App\Services\Cloud\ManagedCommunityCatalog::handles($service)
+            && $service->status === 'active' && $service->provision_status === 'done', 404);
+        $instance = $this->instanceOf($service);
+        abort_unless($instance && data_get($instance->meta, 'community.state') === 'ready'
+            && $instance->webUrl(), 404);
+        $encrypted = data_get($instance->meta, 'community.password_enc');
+        abort_unless(is_string($encrypted) && $encrypted !== '', 404);
+        ActivityLog::forService($service, 'access', 'Community owner viewed the initial administrator password.', 'customer');
+        return response()->view('account.community-access', AccountController::shell('servers') + [
+            'service' => $service, 'instance' => $instance,
+            'initialPassword' => \Illuminate\Support\Facades\Crypt::decryptString($encrypted),
+        ])->withHeaders(['Cache-Control' => 'no-store, private', 'Pragma' => 'no-cache', 'Referrer-Policy' => 'no-referrer']);
+    }
+
     // ───────────────────────── نمایش ─────────────────────────
 
     public function show(Service $service): \Illuminate\Http\Response
@@ -170,6 +191,11 @@ class CloudServerController extends Controller
         // Scope the transient value to this instance and consume it on display.
         $password = $instance ? session()->pull('revealed_root_password_'.$instance->id) : null;
         $canReveal = $instance && $instance->hasPassword();
+        if (\App\Services\Cloud\ManagedCommunityCatalog::handles($service)
+            && ($service->status !== 'active' || ! $instance?->isDelivered())) {
+            $password = null; $canReveal = false;
+            $caps['reset_password'] = false;
+        }
         if ($instance?->provider === 'lightnode'
             && (! $instance->ready_notified_at || ! in_array($instance->status, ['running', 'off'], true))) {
             $password = null; $canReveal = false;
@@ -578,6 +604,10 @@ class CloudServerController extends Controller
 
         $instance = $service->cloudInstance;
 
+        if (\App\Services\Cloud\ManagedCommunityCatalog::handles($service)
+            && ($service->status !== 'active' || ! $instance?->isDelivered())) {
+            return back()->withErrors(__('ui.cx_not_ready'));
+        }
         if (\App\Services\Cloud\RobotGpuSales::handles($service)
             && ($service->isDead() || ! $instance?->isDelivered())) {
             return back()->withErrors(__('ui.cx_not_ready'));

@@ -28,7 +28,7 @@ from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from seo_kb_scope import SEO_KB_RELEASE, expected_rows as seo_kb_rows
-from seo_commercial_scope import SEO_COMMERCIAL_RELEASE, expected_rows as seo_commercial_rows
+from seo_commercial_scope import SEO_COMMERCIAL_RELEASES, expected_rows as seo_commercial_rows
 from iran_catalog_compat_scope import IRAN_CATALOG_RELEASE, expected_rows as iran_catalog_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
@@ -44,6 +44,7 @@ from cloud_store_live_scope import CLOUD_STORE_LIVE_RELEASES, rows_for as cloud_
 from snapppay_certification_scope import SNAPPPAY_RELEASES, rows_for as snapppay_rows
 from hourly_vps_page_scope import HOURLY_VPS_RELEASES, rows_for as hourly_vps_rows
 from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, expected_rows as refund_credit_netting_rows
+from community_backend_scope import RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_rows as community_backend_rows
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
 
@@ -221,8 +222,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_seo_mail_transaction_scope')
     if release == SEO_KB_RELEASE and rows != seo_kb_rows():
         raise ReleaseError('invalid_seo_kb_transaction_scope')
-    commercial_exact = release == SEO_COMMERCIAL_RELEASE
-    if commercial_exact and rows != seo_commercial_rows():
+    commercial_exact = release in SEO_COMMERCIAL_RELEASES
+    if commercial_exact and rows != seo_commercial_rows(release):
         raise ReleaseError('invalid_seo_commercial_transaction_scope')
     if release == IRAN_CATALOG_RELEASE and rows != iran_catalog_rows():
         raise ReleaseError('invalid_iran_catalog_transaction_scope')
@@ -251,6 +252,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_hourly_vps_transaction_scope')
     if release == REFUND_CREDIT_NETTING_RELEASE and rows != refund_credit_netting_rows():
         raise ReleaseError('invalid_refund_credit_netting_transaction_scope')
+    if release in COMMUNITY_BACKEND_RELEASES and rows != community_backend_rows(release):
+        raise ReleaseError('invalid_community_backend_transaction_scope')
     if release == CLOUD_QUEUE_RELEASE and rows != cloud_queue_rows():
         raise ReleaseError('invalid_cloud_queue_transaction_scope')
     if release == CRYPTO_HOSTING_CORE_RELEASE and rows != crypto_hosting_core_rows():
