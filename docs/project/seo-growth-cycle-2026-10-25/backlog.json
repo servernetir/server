@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261209-1934-g19-shared-discovery",
+      "task_id": "G19",
+      "base_sha": "699e8572b44e232cc5ed345d089d5fb51d31c9d3",
+      "started_at_utc": "2026-12-09T19:34:00Z",
+      "lease_expires_at_utc": "2026-12-09T19:54:00Z",
+      "phase": "isolated_shared_product_discovery_fix",
+      "note": "Only llms directory shared GPU/hourly publication scope and focused test; no translation, checkout, or live writes. Vendor prerequisite blocks dependent deployment."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
