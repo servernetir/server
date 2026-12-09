@@ -604,13 +604,13 @@
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
     "active_run": {
-      "run_id": "growth-20261207-0427-framework-private-stage-permissions",
+      "run_id": "growth-20261209-1032-framework-ci-path-coverage",
       "task_id": "SEC-framework-vendor",
-      "base_sha": "fd85b1da27e535385113e5fff3d8326c80f942a6",
-      "started_at_utc": "2026-12-07T04:27:00Z",
-      "lease_expires_at_utc": "2026-12-07T04:57:00Z",
-      "phase": "offline_private_stage_permissions",
-      "note": "PR831 offline verification only; reject incorrect owner, non-private permissions or special bits throughout candidate tree. No production writes or profile enrollment."
+      "base_sha": "08268d435a9646d15745408dafd9aa2cddf32d77",
+      "started_at_utc": "2026-12-09T10:32:00Z",
+      "lease_expires_at_utc": "2026-12-09T11:02:00Z",
+      "phase": "offline_ci_dependency_trigger_coverage",
+      "note": "PR831 isolated branch only; test and fix workflow trigger coverage for framework candidate inputs. No production writes, profile enrollment, translation, financial changes or paid review."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
@@ -925,6 +925,19 @@
         "outcome": "expired_offline_run_ci_verified_pending_review_and_real_integration",
         "pull_request": 832,
         "reason": "Expired explicitly offline-only reservation. Exact PR head and both CI job logs verified. No production install asserted; old live version freshly verified. Preserve original lease fields in archive."
+      },
+      {
+        "run_id": "growth-20261207-0427-framework-private-stage-permissions",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "fd85b1da27e535385113e5fff3d8326c80f942a6",
+        "started_at_utc": "2026-12-07T04:27:00Z",
+        "lease_expires_at_utc": "2026-12-07T04:57:00Z",
+        "phase": "offline_private_stage_permissions",
+        "note": "PR831 offline verification only; reject incorrect owner, non-private permissions or special bits throughout candidate tree. No production writes or profile enrollment.",
+        "reconciled_at_utc": "2026-12-09T10:32:00Z",
+        "outcome": "expired_offline_run_ci_success_uninstalled",
+        "pull_request": 831,
+        "reason": "Expired explicitly offline-only reservation. Exact PR head a2a2cb6dd44fef984e715f9744af5e8cea35d9b4, completed CI 47749487577, no submitted reviews and fresh live old framework v13.43.0 plus six matching metadata hashes verified. Original lease fields retained; no production installation or independent review asserted."
       }
     ],
     "security_prerequisite": {
