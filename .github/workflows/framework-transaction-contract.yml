@@ -4,14 +4,14 @@ on:
     branches: [growth/framework-transaction-contract-20261205]
     paths:
       - '.github/workflows/framework-transaction-contract.yml'
-      - 'scripts/framework-security-delta/review_transaction_contract.py'
-      - 'scripts/framework-security-delta/test_review_transaction_contract.py'
+      - 'scripts/framework-security-delta/**'
+      - 'scripts/web-release-executor/**'
   pull_request:
     branches: [develop]
     paths:
       - '.github/workflows/framework-transaction-contract.yml'
-      - 'scripts/framework-security-delta/review_transaction_contract.py'
-      - 'scripts/framework-security-delta/test_review_transaction_contract.py'
+      - 'scripts/framework-security-delta/**'
+      - 'scripts/web-release-executor/**'
 permissions:
   contents: read
 jobs:
