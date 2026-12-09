@@ -14,7 +14,9 @@ class RecoverCloudSales extends Command
     protected $signature = 'cloud:recover-sales';
     protected $description = 'Recover failed cloud quotes with independent, bounded retry intervals';
     public const STATE_KEY = 'cloud_sales_recovery_v1';
-    private const DELAYS = [300, 900, 3600, 10800, 21600];
+    // Owner rule (2026-12-09): a failed supplier catalogue keeps being retried
+    // until it is read again; the wait is capped at 30 minutes, never hours.
+    private const DELAYS = [300, 900, 1800];
 
     public function handle(CloudCatalogSync $catalog, CloudPricingSnapshot $snapshot, CloudManager $manager, ExchangeRate $fx): int
     {

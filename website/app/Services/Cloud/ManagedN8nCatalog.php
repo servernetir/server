@@ -48,25 +48,30 @@ class ManagedN8nCatalog
         return null;
     }
 
-    /** Iran uses the least expensive Turkish tier meeting every purchased resource. */
+    /**
+     * Iran uses the least expensive Turkish tier meeting every purchased resource.
+     * Iranian n8n runs on owned hardware, so a Turkish catalogue outage must never
+     * stop it: a new order prefers a currently sellable Turkish tier and otherwise
+     * follows the last known Turkish price for the same tier (owner rule, 2026-12-09).
+     */
     public function source(CloudPlan $plan, bool $newOrder = false): ?CloudPlan
     {
         if (! $this->eligible($plan)) { return null; }
         if ($plan->provider !== 'proxmox') { return $plan; }
         $exact = ManagedN8nIranCatalog::owns($plan);
         if ($this->batchSources !== null) {
-            return $this->batchSources->first(fn ($p) => ($exact
+            $matches = $this->batchSources->filter(fn ($p) => ($exact
                 ? (int) $p->vcpu === (int) $plan->vcpu && (int) $p->ram_mb === (int) $plan->ram_mb && (int) $p->disk_gb === (int) $plan->disk_gb
                 : (int) $p->vcpu >= (int) $plan->vcpu && (int) $p->ram_mb >= (int) $plan->ram_mb && (int) $p->disk_gb >= (int) $plan->disk_gb)
-                && $p->arch === $plan->arch && $p->cpu_kind === $plan->cpu_kind
-                && (! $newOrder || isset($this->batchSellableSources[$p->id])));
+                && $p->arch === $plan->arch && $p->cpu_kind === $plan->cpu_kind);
+            return ($newOrder ? $matches->first(fn ($p) => isset($this->batchSellableSources[$p->id])) : null)
+                ?? $matches->first();
         }
-        $q = CloudPlan::where('provider', 'vpstc')->where('location_code', 'like', 'tr-%')
+        $q = fn () => CloudPlan::where('provider', 'vpstc')->where('location_code', 'like', 'tr-%')
             ->where('vcpu', $exact ? '=' : '>=', (int) $plan->vcpu)->where('ram_mb', $exact ? '=' : '>=', (int) $plan->ram_mb)
             ->where('disk_gb', $exact ? '=' : '>=', (int) $plan->disk_gb)->where('price_irt', '>', 0)
-            ->where('arch', $plan->arch)->where('cpu_kind', $plan->cpu_kind);
-        if ($newOrder) { $q->sellable(); }
-        return $q->orderBy('price_irt')->orderBy('id')->first();
+            ->where('arch', $plan->arch)->where('cpu_kind', $plan->cpu_kind)->orderBy('price_irt')->orderBy('id');
+        return ($newOrder ? $q()->sellable()->first() : null) ?? $q()->first();
     }
 
     /** No term discount: prepayment must preserve the approved markup. */
@@ -74,8 +79,10 @@ class ManagedN8nCatalog
     {
         if (! in_array($cycle, ['monthly', 'quarterly', 'semiannual', 'yearly'], true)) { return 0; }
         $source = $this->source($plan, $newOrder);
+        // Iran follows the last known Turkish price even while the Turkish
+        // supplier catalogue is being retried; only Iran's own prices must be current.
         if (! $source || (int) $source->price_irt <= 0
-            || ! $this->snapshotCurrent((string) $source->provider)
+            || ($plan->provider !== 'proxmox' && ! $this->snapshotCurrent((string) $source->provider))
             || ! $this->snapshotCurrent((string) $plan->provider)) { return 0; }
         $months = Service::monthsIn($cycle);
         return Product::roundUpToman(intdiv((int) $source->price_irt * $months * 120 + 99, 100));
