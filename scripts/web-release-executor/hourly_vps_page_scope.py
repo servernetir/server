@@ -808,6 +808,66 @@ _register(
     ),
 )
 
+_register(
+    'all-languages-pages-20261209',
+    manifest_commit='0526394cec7ca62c754c8fc6bbe3ae909a78f53b',
+    source_commit='c2a79b875956452d88b171f172b395959b0cf0bd',
+    manifest_sha='7ce98b77971488085cf82703a099328bbff400406853a8de9bebc3d9407f149a',
+    overlay_sha=EMPTY_OVERLAYS_SHA256,
+    pins=(
+        # Owner request (9 Dec 2026, after PR 875): the rest of the site in all
+        # seven languages. /cloud (vps) and /ai become shared full pages in
+        # ru/az/fr/ar through a generic renderer map; the cloud catalogue copy
+        # for those locales lives in lang/<loc>/cloud-catalog.php. Five
+        # reconciled live replaces and four adds.
+        ('scripts/releases/all-languages-pages-20261209/reconciled/app/Support/InternationalMarket.php',
+         'servernet_app/app/Support/InternationalMarket.php', 'replace',
+         '2639c8b333a7247fde75a1abb86a12b97cc46346c8463b7ae487cbff4ce991d5',
+         '571c7bbcad5a7340841fd64c1ce5044cf57fbf947b7c3ee8348afc5b10d89715',
+         '571c7bbcad5a7340841fd64c1ce5044cf57fbf947b7c3ee8348afc5b10d89715'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/app/Http/Controllers/InternationalMarketController.php',
+         'servernet_app/app/Http/Controllers/InternationalMarketController.php', 'replace',
+         'fe4cfa8a03985d2d8c3e433383077393e8a9d761742cf7f4b5daa37ac62a8b88',
+         'c668d3c13901679a6f23b3185bd049254e1c5642be2242a485d7f12be9c4a47a',
+         'c668d3c13901679a6f23b3185bd049254e1c5642be2242a485d7f12be9c4a47a'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/app/Http/Controllers/CloudCatalogController.php',
+         'servernet_app/app/Http/Controllers/CloudCatalogController.php', 'replace',
+         'bf7749c69a263e5860d3b9e749d75e6f37834e1a19453814a627178a5055b5ef',
+         '7cca63aee68d3105d8febf9f118e7ff16cb49ac5ff2d67c9685158a3d8129cdf',
+         '7cca63aee68d3105d8febf9f118e7ff16cb49ac5ff2d67c9685158a3d8129cdf'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/config/international-market.php',
+         'servernet_app/config/international-market.php', 'replace',
+         '62e2e0c0359c72437ccb36ecc30fa6a318c58be8dbd1dccf1a7cfdb74e2c4ab8',
+         '6b4cb05a4544d17de84aa0d2b42bc95948c748731c7604b1736c7698a6606146',
+         '6b4cb05a4544d17de84aa0d2b42bc95948c748731c7604b1736c7698a6606146'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/resources/views/layouts/site.blade.php',
+         'servernet_app/resources/views/layouts/site.blade.php', 'replace',
+         '6b65b506d1c194227b73e59ecb37d27399faefd728d2b3e542b7c4599f8bb6fd',
+         'b40e1c571357f7e3f98bbcfdc00cae7c9954a28f74ae2d3272bd5926250305d6',
+         'b40e1c571357f7e3f98bbcfdc00cae7c9954a28f74ae2d3272bd5926250305d6'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/lang/ru/cloud-catalog.php',
+         'servernet_app/lang/ru/cloud-catalog.php', 'add',
+         None,
+         '17a09691e815a2f2732088c36a07fcb4a056039dd5fba043d540b87b3fae9baa',
+         '17a09691e815a2f2732088c36a07fcb4a056039dd5fba043d540b87b3fae9baa'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/lang/az/cloud-catalog.php',
+         'servernet_app/lang/az/cloud-catalog.php', 'add',
+         None,
+         '9b29f7e87f071daf006f8bd135ab37e01e23924e6909578295fd74f3b188448c',
+         '9b29f7e87f071daf006f8bd135ab37e01e23924e6909578295fd74f3b188448c'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/lang/fr/cloud-catalog.php',
+         'servernet_app/lang/fr/cloud-catalog.php', 'add',
+         None,
+         '2199617704e17794142e46020805fcad9fef7692e5cf4e43a5c60959196526be',
+         '2199617704e17794142e46020805fcad9fef7692e5cf4e43a5c60959196526be'),
+        ('scripts/releases/all-languages-pages-20261209/reconciled/lang/ar/cloud-catalog.php',
+         'servernet_app/lang/ar/cloud-catalog.php', 'add',
+         None,
+         'f55299e1ce4e881193a05c4707fc047a2c4556b085b96f0dd4dafe8c39fa4639',
+         'f55299e1ce4e881193a05c4707fc047a2c4556b085b96f0dd4dafe8c39fa4639'),
+    ),
+)
+
 HOURLY_VPS_RELEASES = (HOURLY_VPS_RELEASE, *FOLLOWUPS)
 
 
