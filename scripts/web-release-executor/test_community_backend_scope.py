@@ -43,7 +43,7 @@ class CommunityBackendScopeTest(unittest.TestCase):
         after = before | enrollment.AFTER
         enrollment.validate_scope(before, after)
         for name, digest in enrollment.AFTER.items():
-            self.assertEqual(hashlib.sha256((ROOT / 'scripts/web-release-executor' / name).read_bytes()).hexdigest(), digest)
+            self.assertEqual(hashlib.sha256(integration_blob(ROOT, '1a86584d8c895976c45dc449d824504c7524946a', 'scripts/web-release-executor/' + name, MAX_BLOB)).hexdigest(), digest)
         after['retained-profile.json'] = '4' * 64
         with self.assertRaises(RuntimeError):
             enrollment.validate_scope(before, after)

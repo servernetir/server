@@ -1,0 +1,15 @@
+{
+  "release": "community-sftp-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "78fdb600cc4c7fe3c9c2efd4af8f59c62a06a8ea",
+  "git_source_commit": "05c178ef48231a600aeb4ea358c28307f23fa089",
+  "manifest_sha256": "5bdcda4cf12430275f0f69f9f861aef9d3e8aaf5aaf7e5d0cf81819550391826",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/ManagedCommunityDelivery.php",
+      "destination": "servernet_app/app/Services/Cloud/ManagedCommunityDelivery.php",
+      "sha256": "015c79182e132c1ca56f9d82d0b3ff0c3b48ba798a81f017565ca64083769513"
+    }
+  ]
+}
