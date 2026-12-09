@@ -112,8 +112,8 @@ COMMUNITY_PINS = (
     ('website/app/Services/SiteMenu.php',
      'servernet_app/app/Services/SiteMenu.php', 'replace',
      'eeadee1b4bdc61dfa9ecadfc3133e20111e301a5bd562c8ae6bc72803fb80c5e',
-     '40ba9c053f4803caabe6cba595b682e8530cc8b85e9a72df0cad96156f724703',
-     '40ba9c053f4803caabe6cba595b682e8530cc8b85e9a72df0cad96156f724703'),
+     '71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc',
+     '71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc'),
     ('website/resources/views/pages/blog-post.blade.php',
      'servernet_app/resources/views/pages/blog-post.blade.php', 'replace',
      '2ee6775799c39b582f3f9fcef9c3c700e4749f608c0e3bada0bd94c62fcbeb3f',
@@ -142,8 +142,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
 def expected_profile(release=SEO_COMMERCIAL_RELEASE):
     specs = {
         SEO_COMMERCIAL_RELEASE: (MANIFEST_COMMIT, SOURCE_COMMIT, MANIFEST_SHA256, OVERLAYS_SHA256, PINS),
-        COMMUNITY_PUBLIC_RELEASE: ('efc1a8757d161594286b1e37af34b512e77e784a', 'cd3fe79ee7fbfd71c3318bc2d42a632d8997971f',
-                                   'd4dd44b0b1ade4b2555a73ca006e9333808a58bca19d97f03631e5c53069f740',
+        COMMUNITY_PUBLIC_RELEASE: ('8ec13adab6340bfa125c5039a3ca3bafac8b67ef', '92f42ed2aea5d32e9955a10f6da3eb193be92efd',
+                                   'e1ad1a216432c2dfe590d7103e554eb75e8cb49ea4dbe1bd41c382d9cdd5ff1a',
                                    'faff7bd9d0a83705ac78ca5e2b7e9d54111777936e075bf8c97c5d8f9361f8cd', COMMUNITY_PINS),
     }
     manifest, source_commit, manifest_sha, overlay_sha, pins = specs[release]

@@ -27,9 +27,9 @@ BEFORE = {'bundle.py': '73e6c688636fb5e5e0894e34839e0b8a31f5f1cb2b30fac7103045c1
  'seo_commercial_scope.py': '324afbe40cf140890cd2fe0d8cff5f11a6300a85b577e5c4d6afaaabefd5af8e',
  'transaction.py': '0e7ab9e0144541b98c8075df9a468ea0df5a3b8a5324d1bd546d1df7ff4eac1f'}
 AFTER = {'bundle.py': '9b34e18a72a39c88ad08814cc63e49f4562503a3a2708229230f2be1835cb066',
- 'community-public-20261209-profile.json': '4afadb1272a4feb937737d3e7e2a9fc6ed2ea0b9e1b779f6fb2675fc3f651c5e',
+ 'community-public-20261209-profile.json': 'd7818c011886bed03c9e328921eb865c1832c639a50bd1d4dbabb0b6c30d5136',
  'release_operator.py': 'd303b9f9ac8f5574ad5f64ade0750b3fb6efff523706d404a4ed06d88c89c194',
- 'seo_commercial_scope.py': '57e8c1a71865d9bcba3dfbc89a1717e2e0af70c476654a65b809053f081c7555',
+ 'seo_commercial_scope.py': '09cb26b9a2371e6d89dd45db05cbd7e317147d1dd1f12f13a381cbfc8bb8bf6b',
  'transaction.py': 'ca647765b8b48a7810b717fea17993e211d73671c21cbf01a29a775bdfb1febb'}
 
 
