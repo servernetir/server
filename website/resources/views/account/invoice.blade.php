@@ -194,7 +194,7 @@
         @if($snapppay['show'])
           <label class="pm-card" data-m="snapppay">
             <input type="radio" name="pm" value="snapppay" hidden>
-            <span class="pm-badge sp"><img src="{{ asset('assets/img/snapppay.svg').'?v=1cff8dbe9b68' }}" alt="اسنپ‌پی" width="40" height="40"></span>
+            <span class="pm-badge sp"><img src="{{ asset('assets/img/snapppay-mark.svg').'?v=4b3b0153a332' }}" alt="اسنپ‌پی" width="40" height="40"></span>
             <span class="pm-tt"><b>{{ $snapppay['title'] }}</b><small>{{ $snapppay['description'] }}</small></span>
             <span class="pm-tick"><svg class="icon"><use href="#i-check"/></svg></span>
           </label>
