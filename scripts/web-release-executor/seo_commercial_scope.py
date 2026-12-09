@@ -94,15 +94,61 @@ OVERLAY_COUNTS = {
 }
 
 
-def expected_rows():
+# Independently pinned Persian community storefront. The live overlay introduces
+# only the public GET and its discovery links. Checkout remains separately deployed.
+COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
+SEO_COMMERCIAL_RELEASES = (SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE)
+COMMUNITY_PINS = (
+    ('website/resources/views/pages/community.blade.php',
+     'servernet_app/resources/views/pages/community.blade.php', 'add',
+     None,
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed',
+     'daf15c5688dccaecdbff2c5ed7ebb36b34ff1dd3c95eb9b3c8b4fa240ac1dfed'),
+    ('website/routes/web.php',
+     'servernet_app/routes/web.php', 'overlay',
+     '67158745727caee76f597e21f33d3daad07e95937e63438162cec500de7b5114',
+     '7f61eafd2f1bde48da555782fcecd834b6d7decf3697ed00b6bb341367c8b469',
+     'f96be1dde203b380fc1bbca5d28c11031293d1759d0a7353fe9e9de7d5ec0309'),
+    ('website/app/Services/SiteMenu.php',
+     'servernet_app/app/Services/SiteMenu.php', 'replace',
+     'eeadee1b4bdc61dfa9ecadfc3133e20111e301a5bd562c8ae6bc72803fb80c5e',
+     '71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc',
+     '71f1e9e574ac39f6e8f60c6f695c2f7acd0282384a16be505e3908d48a6566bc'),
+    ('website/resources/views/pages/blog-post.blade.php',
+     'servernet_app/resources/views/pages/blog-post.blade.php', 'replace',
+     '2ee6775799c39b582f3f9fcef9c3c700e4749f608c0e3bada0bd94c62fcbeb3f',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26',
+     '9ac6bd77b014743f8aadb301f61048035c37e4a04bb40ca9a6e47a4bacd70c26'),
+    ('website/app/Http/Controllers/SiteController.php',
+     'servernet_app/app/Http/Controllers/SiteController.php', 'overlay',
+     'a996df57ea37797a749b8af904256058a447b202a741540dc2621e29c6a8dc57',
+     '56e8810c8ff67d16809bc7593af92a2ff2a606db1885c210a0d53060d98c539a',
+     '53ac7c59665a626fe52f92c3138d219cffe3fbcdab1ef7964c32992a82a361e7'),
+)
+COMMUNITY_OVERLAYS = {'website/app/Http/Controllers/SiteController.php': 1, 'website/routes/web.php': 1}
+
+
+def overlay_counts(release):
+    return {SEO_COMMERCIAL_RELEASE: OVERLAY_COUNTS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_OVERLAYS}[release]
+
+
+def expected_rows(release=SEO_COMMERCIAL_RELEASE):
+    pins = {SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS}[release]
     return [{'source': source, 'destination': destination, 'operation': operation,
              'before': before, 'after': after}
-            for source, destination, operation, before, after, _ in PINS]
+            for source, destination, operation, before, after, _ in pins]
 
 
-def expected_profile():
-    return {'release': SEO_COMMERCIAL_RELEASE, 'repository': 'servernetir/server',
-            'manifest_commit': MANIFEST_COMMIT, 'git_source_commit': SOURCE_COMMIT,
-            'manifest_sha256': MANIFEST_SHA256, 'overlay_sha256': OVERLAYS_SHA256,
+def expected_profile(release=SEO_COMMERCIAL_RELEASE):
+    specs = {
+        SEO_COMMERCIAL_RELEASE: (MANIFEST_COMMIT, SOURCE_COMMIT, MANIFEST_SHA256, OVERLAYS_SHA256, PINS),
+        COMMUNITY_PUBLIC_RELEASE: ('8ec13adab6340bfa125c5039a3ca3bafac8b67ef', '92f42ed2aea5d32e9955a10f6da3eb193be92efd',
+                                   'e1ad1a216432c2dfe590d7103e554eb75e8cb49ea4dbe1bd41c382d9cdd5ff1a',
+                                   'faff7bd9d0a83705ac78ca5e2b7e9d54111777936e075bf8c97c5d8f9361f8cd', COMMUNITY_PINS),
+    }
+    manifest, source_commit, manifest_sha, overlay_sha, pins = specs[release]
+    return {'release': release, 'repository': 'servernetir/server',
+            'manifest_commit': manifest, 'git_source_commit': source_commit,
+            'manifest_sha256': manifest_sha, 'overlay_sha256': overlay_sha,
             'git_blobs': [{'source': source, 'destination': destination, 'sha256': blob}
-                          for source, destination, _, _, _, blob in PINS]}
+                          for source, destination, _, _, _, blob in pins]}

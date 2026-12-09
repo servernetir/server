@@ -78,7 +78,7 @@ from jalali_converter_scope import (
 from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
                             expected_rows as seo_mail_rows)
 from seo_commercial_scope import (
-    SEO_COMMERCIAL_RELEASE, OVERLAY_COUNTS as SEO_COMMERCIAL_OVERLAY_COUNTS,
+    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, overlay_counts as commercial_overlay_counts,
     expected_profile as seo_commercial_profile, expected_rows as seo_commercial_rows,
 )
 from iran_catalog_compat_scope import (
@@ -129,6 +129,7 @@ PROFILE_NAMES = {
     SEO_MAIL_RELEASE: 'seo-mail-canonical-profile.json',
     SEO_KB_RELEASE: 'seo-kb-content-discovery-profile.json',
     SEO_COMMERCIAL_RELEASE: 'seo-commercial-discovery-profile.json',
+    COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PUBLIC_RELEASE + '-profile.json',
     IRAN_CATALOG_RELEASE: 'iran-vps-catalog-compat-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
@@ -260,7 +261,7 @@ REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
                                      REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
-                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, SEO_COMMERCIAL_RELEASE, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
+                                     JALALI_CONVERTER_RELEASE, SEO_MAIL_RELEASE, SEO_KB_RELEASE, *SEO_COMMERCIAL_RELEASES, IRAN_CATALOG_RELEASE, *DICTIONARY_RELEASES,
                                      PUBLIC_FOLLOWUP_RELEASE, *SHARED_HOME_RELEASES))
 MAX_BLOB = 2 * 1024 * 1024
 MAX_JSON = 32768
@@ -312,7 +313,7 @@ def profile(release=RELEASE):
         validate_seo_mail_profile(enrolled)
     if release == SEO_KB_RELEASE:
         validate_seo_kb_profile(enrolled)
-    if release == SEO_COMMERCIAL_RELEASE:
+    if release in SEO_COMMERCIAL_RELEASES:
         validate_seo_commercial_profile(enrolled)
     if release == IRAN_CATALOG_RELEASE:
         validate_iran_catalog_profile(enrolled)
@@ -490,7 +491,8 @@ def validate_seo_kb_profile(enrolled):
 
 
 def validate_seo_commercial_profile(enrolled):
-    require(isinstance(enrolled, dict) and enrolled == seo_commercial_profile(),
+    require(isinstance(enrolled, dict) and enrolled.get('release') in SEO_COMMERCIAL_RELEASES
+            and enrolled == seo_commercial_profile(enrolled['release']),
             'unexpected_seo_commercial_profile')
 
 
@@ -611,9 +613,9 @@ def validate_scope(rows, enrolled):
         validate_seo_kb_profile(enrolled)
         require(rows == seo_kb_rows(), 'unexpected_seo_kb_scope')
         return
-    if release == SEO_COMMERCIAL_RELEASE:
+    if release in SEO_COMMERCIAL_RELEASES:
         validate_seo_commercial_profile(enrolled)
-        require(rows == seo_commercial_rows(), 'unexpected_seo_commercial_scope')
+        require(rows == seo_commercial_rows(release), 'unexpected_seo_commercial_scope')
         return
     if release == IRAN_CATALOG_RELEASE:
         validate_iran_catalog_profile(enrolled)
@@ -743,7 +745,7 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays_raw == canonical({}), 'seo_mail_overlays_not_allowed')
     if enrolled['release'] == SEO_KB_RELEASE:
         validate_seo_kb_profile(enrolled)
-    if enrolled['release'] == SEO_COMMERCIAL_RELEASE:
+    if enrolled['release'] in SEO_COMMERCIAL_RELEASES:
         validate_seo_commercial_profile(enrolled)
     if enrolled['release'] == IRAN_CATALOG_RELEASE:
         validate_iran_catalog_profile(enrolled)
@@ -824,9 +826,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == SEO_KB_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
                 and set(overlays) == {SEO_KB_SITE_SOURCE}, 'invalid_seo_kb_overlays')
-    if enrolled['release'] == SEO_COMMERCIAL_RELEASE:
+    if enrolled['release'] in SEO_COMMERCIAL_RELEASES:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
-                and set(overlays) == set(SEO_COMMERCIAL_OVERLAY_COUNTS),
+                and set(overlays) == set(commercial_overlay_counts(enrolled['release'])),
                 'invalid_seo_commercial_overlays')
     if enrolled['release'] == GPU_PUBLIC_PRICES_RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
@@ -954,10 +956,10 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                         and isinstance(edit['old'], str) and edit['old']
                         and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
                         and type(edit['count']) is int and edit['count'] == 1, 'invalid_seo_kb_edit')
-            if enrolled['release'] == SEO_COMMERCIAL_RELEASE:
+            if enrolled['release'] in SEO_COMMERCIAL_RELEASES:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list)
-                        and len(entry['edits']) == SEO_COMMERCIAL_OVERLAY_COUNTS[row['source']],
+                        and len(entry['edits']) == commercial_overlay_counts(enrolled['release'])[row['source']],
                         'invalid_seo_commercial_overlay')
                 for edit in entry['edits']:
                     require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
