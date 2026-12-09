@@ -80,7 +80,8 @@ from jalali_converter_scope import (
 from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
                             expected_rows as seo_mail_rows)
 from seo_commercial_scope import (
-    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, overlay_counts as commercial_overlay_counts,
+    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
+    overlay_counts as commercial_overlay_counts,
     expected_profile as seo_commercial_profile, expected_rows as seo_commercial_rows,
 )
 from iran_catalog_compat_scope import (
@@ -132,6 +133,7 @@ PROFILE_NAMES = {
     SEO_KB_RELEASE: 'seo-kb-content-discovery-profile.json',
     SEO_COMMERCIAL_RELEASE: 'seo-commercial-discovery-profile.json',
     COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PUBLIC_RELEASE + '-profile.json',
+    COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_RELEASE + '-profile.json',
     IRAN_CATALOG_RELEASE: 'iran-vps-catalog-compat-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
