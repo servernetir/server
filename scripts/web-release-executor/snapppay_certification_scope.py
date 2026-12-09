@@ -117,6 +117,38 @@ _register(
                          'edits': [{'old': _INLINE_OLD, 'new': _INLINE_NEW, 'count': 1}]}},
 )
 
+_register(
+    'snapppay-status-backoff-20261209',
+    manifest_commit='fd42b4a40155c62e5cfcf37432b94f6f35f584d8',
+    source_commit='d1f79dbb4b3be9d5319492c089ec83cff5405130',
+    manifest_sha='f1ba61b88cb83a263772addc6b5ecccc957bfa6e15b59cc33e522113d4213cf7',
+    overlay_sha=OVERLAY_SHA256,
+    pins=(
+        # Stop the reconcile cron from tripping SnappPay's 429 on status; keep
+        # the last known remote status when a status call fails.
+        ('website/app/Services/Payment/SnappPay/SnappPayClient.php',
+         'servernet_app/app/Services/Payment/SnappPay/SnappPayClient.php', 'replace',
+         '78c8a96d0b5a81addd54e33e05f174de61f5ab8ccf3de6fd116fcd4852a7ab24',
+         '663b989ff8cf91abe0c444ce3ae10bd1d25ca07c422be1164a373a80500412b8',
+         '663b989ff8cf91abe0c444ce3ae10bd1d25ca07c422be1164a373a80500412b8'),
+        ('website/app/Services/Payment/SnappPay/SnappPayAdmin.php',
+         'servernet_app/app/Services/Payment/SnappPay/SnappPayAdmin.php', 'replace',
+         'e892fa654848c9e11cff4bb87fbe61414e93a4b651dce0ebd63f1566fe9b7eba',
+         'd6b29cfe76ca038920b66c8aa35355714916d209d2c0fdc2dd83e70dd86cd9c3',
+         'd6b29cfe76ca038920b66c8aa35355714916d209d2c0fdc2dd83e70dd86cd9c3'),
+        ('website/app/Services/Payment/SnappPay/SnappPayGateway.php',
+         'servernet_app/app/Services/Payment/SnappPay/SnappPayGateway.php', 'replace',
+         'ed80f2f3e403a97e976b1068272ff35a773efd3407a4d08b45a225143b97ad18',
+         '1d543a841eb9027fb2f12c2309195baf5f6b4a6c3e75fd0c3e7942a61b25ca14',
+         '1d543a841eb9027fb2f12c2309195baf5f6b4a6c3e75fd0c3e7942a61b25ca14'),
+        ('website/app/Console/Commands/SnappPayReconcile.php',
+         'servernet_app/app/Console/Commands/SnappPayReconcile.php', 'replace',
+         '77bb341eb9311beb3e6c98756f10f33a9ff84ee9be9d6c6183daab64d973d31a',
+         'be6447a53c871555d5d194f66cf14f05ee1396297231615badc7048d786741f2',
+         'be6447a53c871555d5d194f66cf14f05ee1396297231615badc7048d786741f2'),
+    ),
+)
+
 SNAPPPAY_RELEASES = (SNAPPPAY_RELEASE, *FOLLOWUPS)
 
 

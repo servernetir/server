@@ -1,0 +1,30 @@
+{
+  "release": "snapppay-status-backoff-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "fd42b4a40155c62e5cfcf37432b94f6f35f584d8",
+  "git_source_commit": "d1f79dbb4b3be9d5319492c089ec83cff5405130",
+  "manifest_sha256": "f1ba61b88cb83a263772addc6b5ecccc957bfa6e15b59cc33e522113d4213cf7",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayClient.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayClient.php",
+      "sha256": "663b989ff8cf91abe0c444ce3ae10bd1d25ca07c422be1164a373a80500412b8"
+    },
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayAdmin.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayAdmin.php",
+      "sha256": "d6b29cfe76ca038920b66c8aa35355714916d209d2c0fdc2dd83e70dd86cd9c3"
+    },
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayGateway.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayGateway.php",
+      "sha256": "1d543a841eb9027fb2f12c2309195baf5f6b4a6c3e75fd0c3e7942a61b25ca14"
+    },
+    {
+      "source": "website/app/Console/Commands/SnappPayReconcile.php",
+      "destination": "servernet_app/app/Console/Commands/SnappPayReconcile.php",
+      "sha256": "be6447a53c871555d5d194f66cf14f05ee1396297231615badc7048d786741f2"
+    }
+  ]
+}

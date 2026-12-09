@@ -30,7 +30,9 @@ class SnappPayReconcile extends Command
 {
     protected $signature = 'snapppay:reconcile
                             {--minutes=10 : فقط سفارش‌هایی که دست‌کم این‌قدر از شروعشان گذشته}
-                            {--limit=50 : سقفِ هر اجرا}';
+                            {--limit=50 : سقفِ هر اجرا}
+                            {--max-pending-hours=48 : سفارشِ pendingِ قدیمی‌تر از این دیگر پرسیده نمی‌شود}
+                            {--backoff=30 : سفارشِ قدیمی‌تر از یک ساعت حداکثر هر این‌قدر دقیقه یک بار}';
 
     protected $description = 'پیگیریِ خودکارِ سفارش‌های نیمه‌کارهٔ اسنپ‌پی (verify/settle/status)';
 
@@ -47,8 +49,25 @@ class SnappPayReconcile extends Command
         | کاربرش هنوز روی صفحهٔ اسنپ‌پی است. پرسیدنِ وضعیتش نه چیزی را حل
         | می‌کند نه چیزی را خراب، ولی بی‌جهت به API فشار می‌آورد.
         */
+        /*
+        | 🔴 دسامبرِ ۲۰۲۶: سیزده سفارشِ pendingِ آزمایشیِ مهر (با توکن‌های استیجینگِ
+        | قبلی) هر پنج دقیقه verify+status می‌شدند — ۵۰۰+ درخواستِ بی‌حاصل در سه
+        | ساعت — و لبهٔ اسنپ‌پی با 429 همهٔ استعلام‌ها را، حتی دکمهٔ ادمین را،
+        | بست. پس:
+        |  - pending فقط تا --max-pending-hours پرسیده می‌شود (پرداختِ verify‌نشده
+        |    را اسنپ‌پی خودش برمی‌گرداند؛ بعد از دو روز پرسیدن چیزی را عوض نمی‌کند).
+        |  - verified همیشه — پولِ مشتری آنجا معلق است — ولی با فاصله.
+        |  - سفارشِ قدیمی‌تر از یک ساعت حداکثر هر --backoff دقیقه یک بار.
+        | دکمهٔ «استعلام» ادمین همچنان هر سفارشی را می‌پرسد.
+        */
+        $now = now();
         $orders = SnappPayOrder::whereIn('state', ['pending', 'verified'])
-            ->where('created_at', '<=', now()->subMinutes((int) $this->option('minutes')))
+            ->where('created_at', '<=', $now->copy()->subMinutes((int) $this->option('minutes')))
+            ->where(fn ($q) => $q->where('state', 'verified')
+                ->orWhere('created_at', '>=', $now->copy()->subHours((int) $this->option('max-pending-hours'))))
+            ->where(fn ($q) => $q->whereNull('checked_at')
+                ->orWhere('created_at', '>=', $now->copy()->subHour())
+                ->orWhere('checked_at', '<=', $now->copy()->subMinutes((int) $this->option('backoff'))))
             ->orderBy('id')
             ->limit((int) $this->option('limit'))
             ->get();

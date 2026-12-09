@@ -59,8 +59,9 @@ class SnappPayAdmin
 
         $st = $this->client->status($token);
 
+        // ⚠️ استعلامِ ناموفق وضعیتِ قبلی (مثلاً CANCEL) را پاک نمی‌کند
         $order->forceFill([
-            'remote_status' => $st['status'],
+            'remote_status' => $st['status'] ?? $order->remote_status,
             'checked_at'    => now(),
         ])->save();
 
@@ -69,7 +70,7 @@ class SnappPayAdmin
         return [
             'ok'      => (bool) $st['ok'],
             'status'  => $st['status'],
-            'message' => $st['ok'] ? null : ($st['error'] ?: 'استعلام انجام نشد.'),
+            'message' => $st['ok'] ? null : $this->explain($st['error']),
         ];
     }
 
@@ -351,6 +352,7 @@ class SnappPayAdmin
     {
         return match ($error) {
             'no-response' => 'اسنپ‌پی پاسخ نداد. وضعیت را استعلام کنید و دوباره تلاش کنید.',
+            'rate-limited' => 'اسنپ‌پی فعلاً درخواستِ زیاد را محدود کرده (429). چند دقیقه بعد دوباره تلاش کنید.',
             null, ''      => 'اسنپ‌پی درخواست را نپذیرفت.',
             default       => 'اسنپ‌پی: '.$error,
         };
