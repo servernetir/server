@@ -11,13 +11,18 @@ fi
 for cmd in nginx docker cloud-init python3 systemctl; do command -v "$cmd" >/dev/null; done
 systemctl cat qemu-guest-agent.service >/dev/null
 # Use a signed, preloaded amd64 image. No pull or application start on this machine.
-[[ "$(docker image inspect -f '{{.Id}}' "$COMMUNITY_AMD64_IMAGE_ID")" == "$COMMUNITY_AMD64_IMAGE_ID" ]]
+selected=$COMMUNITY_IMAGE
+if ! docker image inspect "$selected" >/dev/null 2>&1; then selected=$COMMUNITY_AMD64_IMAGE_ID; fi
+pin=$(docker image inspect -f '{{.Id}}' "$selected")
+[[ "$pin" == "$COMMUNITY_AMD64_IMAGE_ID" || "$pin" == "${COMMUNITY_IMAGE##*@}" ]]
+[[ "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$selected")" == linux/amd64 ]]
 [[ -z "$(docker ps -aq)" && -z "$(docker volume ls -q)" ]]
 [[ ! -e /var/lib/servernet-community && ! -e /etc/nginx/conf.d/servernet-community.conf ]]
 if find /etc/nginx/sites-enabled -mindepth 1 ! -name default -print -quit | grep -q .; then exit 1; fi
 if find /etc/nginx/conf.d -name '*.conf' -print -quit | grep -q .; then exit 1; fi
 install -d -m 0755 /etc/servernet-community /usr/share/servernet-community
 install -m 0644 image.env /etc/servernet-community/image.env
+printf '%s\n' "$selected" > /etc/servernet-community/image-reference
 printf '%s\n' "$npm_ip" > /etc/servernet-community/npm-ip
 install -m 0644 brand/branding.env /etc/servernet-community/branding.env
 install -d -m 0755 /usr/share/servernet-community/brand

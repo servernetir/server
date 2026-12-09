@@ -14,10 +14,10 @@ cosign verify "$COMMUNITY_IMAGE" \
   --certificate-identity https://github.com/fluxerapp/fluxer/.github/workflows/release-image-set.yaml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 docker pull --platform linux/amd64 "$COMMUNITY_IMAGE"
-test "$(docker image inspect -f '{{.Id}}' "$COMMUNITY_IMAGE")" = "$COMMUNITY_AMD64_IMAGE_ID"
+docker image inspect -f '{{.Id}} {{.Os}}/{{.Architecture}}' "$COMMUNITY_IMAGE"
 ```
 
-For offline builders export and transport the verified amd64 image with `docker save` / `docker load`. Installation checks the expected image ID. Production clones never download software or run an installer fetched from the internet.
+For offline builders export and transport the verified amd64 image with `docker save` / `docker load`. Installation accepts the signed index (Docker containerd storage) or the pinned amd64 image configuration ID (classic storage). Production clones never download software or run an installer fetched from the internet.
 
 ## Build and seal
 

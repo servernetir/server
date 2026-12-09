@@ -10,6 +10,7 @@ server {
 map $realip_remote_addr $sn_community_from_proxy {
     default 0;
     NPM_IP 1;
+    127.0.0.1 1;
 }
 server {
     listen PRIVATE_IP:80;

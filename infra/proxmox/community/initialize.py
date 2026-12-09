@@ -98,15 +98,17 @@ def api(host, method, path, body=None, token=None, operator=False):
 
 
 def start_app(req, owner):
-    image = dict(line.split("=", 1) for line in (CONFIG / "image.env").read_text().splitlines()
-                 if line.startswith("COMMUNITY_AMD64_IMAGE_ID="))["COMMUNITY_AMD64_IMAGE_ID"]
-    require(re.fullmatch(r"sha256:[0-9a-f]{64}", image), "image_pin")
-    require(run(["docker", "image", "inspect", "-f", "{{.Id}}", image]) == image, "image_mismatch")
+    pins = dict(line.split("=", 1) for line in (CONFIG / "image.env").read_text().splitlines()
+                if line.startswith("COMMUNITY_"))
+    image = (CONFIG / "image-reference").read_text().strip()
+    image_ids = {pins["COMMUNITY_AMD64_IMAGE_ID"], pins["COMMUNITY_IMAGE"].split("@")[1]}
+    require(image in {pins["COMMUNITY_IMAGE"], pins["COMMUNITY_AMD64_IMAGE_ID"]}, "image_pin")
+    require(run(["docker", "image", "inspect", "-f", "{{.Id}}", image]) in image_ids, "image_mismatch")
     current = run(["docker", "ps", "-aq", "--filter", "name=^/" + CONTAINER + "$"])
     if current:
         info = json.loads(run(["docker", "inspect", CONTAINER]))[0]
         require(info["Config"]["Labels"].get("servernet.allocation") == owner and
-                info["Image"] == image, "container_owner_mismatch")
+                info["Image"] in image_ids and info["Config"]["Image"] == image, "container_owner_mismatch")
         if not info["State"]["Running"]:
             run(["docker", "start", CONTAINER])
     else:
@@ -178,6 +180,30 @@ def configure_owner(req, password):
         api(host, "POST", "/api/v1/auth/logout", {}, token=token)
 
 
+def verify_origin(req):
+    # A successful nginx reload signal can still fail while binding the new socket.
+    # Inspect the actual private vhost and the live application's discovery data.
+    expected = next(line.split("=", 1)[1] for line in (CONFIG / "branding.env").read_text().splitlines()
+                    if line.startswith("FLUXER_APP_PRODUCT_NAME="))
+    for _ in range(10):
+        conn = http.client.HTTPConnection(req["private_ip"], 80, timeout=5, source_address=("127.0.0.1", 0))
+        try:
+            conn.request("GET", "/.well-known/fluxer", headers={"Host": req["hostname"]})
+            response = conn.getresponse()
+            raw = response.read(2**20)
+            if response.status == 200:
+                public = json.loads(raw)["app_public"]
+                if (public["setup"]["configured"] is True and public["branding"]["product_name"] == expected
+                        and public["branding"]["logo_url"] == "https://" + req["hostname"] + "/brand/wordmark.svg"):
+                    return
+        except (OSError, KeyError, ValueError, http.client.HTTPException):
+            pass
+        finally:
+            conn.close()
+        time.sleep(1)
+    raise RuntimeError("origin_not_ready")
+
+
 def initialize(req):
     allocation = validate(req)
     STATE.mkdir(mode=0o700, exist_ok=True)
@@ -204,7 +230,9 @@ def initialize(req):
         conf = source.replace("PRIVATE_IP", req["private_ip"]).replace("TENANT_DOMAIN", host).replace("NPM_IP", proxy_ip)
         atomic(Path("/etc/nginx/conf.d/servernet-community.conf"), conf, 0o644)
         run(["nginx", "-t"])
-        run(["systemctl", "reload", "nginx"])
+        operation = "reload" if (PUBLIC / "ready.json").is_file() else "restart"
+        run(["systemctl", operation, "nginx"])
+        verify_origin(req)
         atomic(PUBLIC / "ready.json", json.dumps(marker), 0o644)
         return marker
 
