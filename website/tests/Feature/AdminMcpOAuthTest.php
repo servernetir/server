@@ -125,6 +125,21 @@ class AdminMcpOAuthTest extends TestCase
         $this->assertDatabaseCount('oauth_clients', 0);
     }
 
+    public function test_registration_allows_exact_claude_callback_only(): void
+    {
+        $this->enable();
+        $this->postJson('/api/mcp/oauth/register', [
+            'client_name' => 'Claude test', 'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
+            'token_endpoint_auth_method' => 'none',
+        ])->assertCreated();
+        foreach (['http://claude.ai/api/mcp/auth_callback', 'https://claude.ai.evil.test/api/mcp/auth_callback',
+            'https://claude.ai/api/mcp/auth_callback?next=evil', 'https://claude.ai/other',
+            'http://localhost:3000/callback'] as $uri) {
+            $this->postJson('/api/mcp/oauth/register', ['redirect_uris' => [$uri]])->assertBadRequest();
+        }
+        $this->assertDatabaseCount('oauth_clients', 1);
+    }
+
     public function test_authorization_rejects_customer_staff_and_non_allowlisted_admin(): void
     {
         $this->enable();

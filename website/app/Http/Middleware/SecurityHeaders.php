@@ -72,7 +72,7 @@ class SecurityHeaders
             if ($request->isMethod('GET') && $response->getStatusCode() === 200
                 && $request->routeIs('passport.authorizations.authorize')
                 && \App\Services\Mcp\AdminAccess::allowed($request->user('web'))) {
-                $formAction .= ' https://chatgpt.com';
+                $formAction .= ' https://chatgpt.com https://claude.ai';
             }
             // The Search Console consent form redirects its POST to Google.
             // Permit that destination only on the authenticated discovery page.

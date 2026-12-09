@@ -39,7 +39,11 @@ class LightNodePublicPricing
                 throw new \RuntimeException('Public calculator bootstrap changed');
             }
             $script = $this->http()->get(self::ORIGIN.$asset[1]);
-            $info = $this->http()->get(self::ORIGIN.'/__internal/site-info');
+            // LightNode moved site-info (2026-12: /__internal -> /localApi). Read the
+            // path the published app itself fetches; only a same-origin path is used.
+            $infoPath = $script->successful() && preg_match('~fetch\\("(/[A-Za-z0-9_/-]{0,60}site-info)"\\)~', $script->body(), $path)
+                ? $path[1] : '/localApi/site-info';
+            $info = $this->http()->get(self::ORIGIN.$infoPath);
             // Parse the published anonymous certificate recipe, without executing
             // vendor code or copying a browser/account credential. Changed code
             // stops quotes rather than falling back to a saved rate or cookie.
