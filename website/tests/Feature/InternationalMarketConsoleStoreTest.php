@@ -27,7 +27,7 @@ class InternationalMarketConsoleStoreTest extends TestCase
                 $this->assertStringContainsString('href="'.$url.'"', $html, $path);
             }
             if (in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
-                $this->assertStringContainsString(e(trans('cloud-store.location_title', [], $locale)), $html, $path);
+                $this->assertStringContainsString(e(trans('ui.cvb_h1', [], $locale)), $html, $path);
                 // Ordering stays on the English console routes.
                 $this->assertStringContainsString('action="'.self::CONSOLE.'/en/account/cloud-store/continue"', $html, $path);
                 $this->assertStringNotContainsString('action="'.self::CONSOLE.'/account/cloud-store', $html, $path);
