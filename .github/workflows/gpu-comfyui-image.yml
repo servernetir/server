@@ -17,7 +17,7 @@ concurrency:
 env:
   IMAGE: ghcr.io/servernetir/gpu-comfyui
   # Bump the -snN suffix for any image change; SaladOperations pins this exact tag.
-  TAG: 0.47.5-sn1
+  TAG: 0.47.5-sn2
 
 jobs:
   build:
@@ -40,6 +40,13 @@ jobs:
             && test -s /opt/ComfyUI/models/checkpoints/DreamShaper_8_pruned.safetensors \
             && jupyter server extension list 2>&1 | grep -q jupyter_server_proxy \
             && command -v ffmpeg'
+      - name: Smoke test (JupyterLab lists the ComfyUI proxy)
+        run: |
+          docker run -d --name sn-smoke -p 8888:8888 -e JUPYTER_TOKEN=smoke -e NOTEBOOK_ARGS='--ip=*' "$IMAGE:$TAG"
+          for i in $(seq 1 60); do curl -fs "http://127.0.0.1:8888/api/status?token=smoke" >/dev/null && break; sleep 2; done
+          curl -fs "http://127.0.0.1:8888/server-proxy/servers-info?token=smoke" | tee servers.json
+          grep -q '"comfyui"' servers.json || { docker logs sn-smoke | tail -50; exit 1; }
+          docker rm -f sn-smoke
       - name: Push
         run: |
           docker push "$IMAGE:$TAG"

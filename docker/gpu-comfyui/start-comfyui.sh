@@ -1,5 +1,5 @@
 #!/bin/bash
-# Started on demand by jupyter-server-proxy (see comfyui-proxy.json).
+# Started on demand by jupyter-server-proxy (see comfyui-proxy.py).
 # Listens on loopback only: the outside world reaches it through JupyterLab's login.
 # --enable-cors-header turns off ComfyUI's same-host Origin check, which cannot pass
 # behind the proxy (Host is rewritten to 127.0.0.1); the gateway cookie is SameSite=Lax.

@@ -14,8 +14,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY start-comfyui.sh /usr/local/bin/start-comfyui
-COPY comfyui-proxy.json /etc/jupyter/jupyter_server_config.d/servernet-comfyui.json
-RUN chmod 0755 /usr/local/bin/start-comfyui \
+COPY comfyui-proxy.py /tmp/comfyui-proxy.py
+RUN test -f /etc/jupyter/jupyter_server_config.py \
+ && cat /tmp/comfyui-proxy.py >> /etc/jupyter/jupyter_server_config.py \
+ && rm /tmp/comfyui-proxy.py \
+ && chmod 0755 /usr/local/bin/start-comfyui \
  && mkdir -p /opt/ComfyUI \
  && chown "${NB_UID}:${NB_GID}" /opt/ComfyUI
 

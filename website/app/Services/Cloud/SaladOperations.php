@@ -267,7 +267,7 @@ SH;
         'gpu-comfyui' => [
             // Full ComfyUI (CUDA 12.8, so RTX 50-series works) behind JupyterLab's token login.
             // Tag is pinned; bump it together with TAG in .github/workflows/gpu-comfyui-image.yml.
-            'ref'       => self::COMFYUI_FULL_REPO.':0.47.5-sn1',
+            'ref'       => self::COMFYUI_FULL_REPO.':0.47.5-sn2',
             'label'     => 'ComfyUI — Full web UI',
             'port'      => 8888,
             'env'       => ['NOTEBOOK_ARGS' => '--ip=*'],
