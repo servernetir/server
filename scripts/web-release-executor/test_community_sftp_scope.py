@@ -11,6 +11,7 @@ from transaction import validate_transaction_scope
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / 'scripts/releases' / SFTP_RELEASE
+ENROLLMENT_COMMIT = 'efae8949eb3f2d46f0e233b0baf0b1122040712e'
 
 
 class CommunitySftpScopeTest(unittest.TestCase):
@@ -33,4 +34,6 @@ class CommunitySftpScopeTest(unittest.TestCase):
         spec.loader.exec_module(helper)
         helper.validate_scope(helper.BEFORE, helper.BEFORE | helper.AFTER)
         for name, digest in helper.AFTER.items():
-            self.assertEqual(hashlib.sha256((ROOT/'scripts/web-release-executor'/name).read_bytes()).hexdigest(), digest)
+            code = integration_blob(ROOT, ENROLLMENT_COMMIT,
+                                    'scripts/web-release-executor/' + name, MAX_BLOB)
+            self.assertEqual(hashlib.sha256(code).hexdigest(), digest)

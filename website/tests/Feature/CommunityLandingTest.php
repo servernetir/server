@@ -66,7 +66,8 @@ class CommunityLandingTest extends TestCase
             PostTranslation::create(['post_id' => $post->id, 'locale' => $locale,
                 'title' => 'Community guide', 'content' => '<p>Guide</p>', 'excerpt' => 'Guide']);
         }
-        $this->get('/blog/'.$slug)->assertOk()->assertSee('مشاهدهٔ امکانات و پلن‌های سرور گفت‌وگو');
+        $this->get('/blog/'.$slug)->assertOk()->assertSee('مشاهدهٔ امکانات و پلن‌های دیسکورد ایرانی')
+            ->assertDontSee('دیسکورت ایرانی');
         $this->get('/en/blog/'.$slug)->assertOk()->assertDontSee('/cloud/community"', false);
     }
 }

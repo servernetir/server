@@ -104,9 +104,9 @@
         <article class="blog-prose reveal" id="bp-article">{!! $post['content'] ?? '' !!}</article>
         @if(app()->getLocale() === 'fa' && $post['slug'] === 'iranian-discord-servers')
           <aside class="sla-doc">
-            <h2>دنبال «دیسکورت ایرانی» برای گروه خودتان هستید؟</h2>
+            <h2>دنبال «دیسکورد ایرانی» برای گروه خودتان هستید؟</h2>
             <p>با سرویس اختصاصی سرورنت می‌توانید در ایران کانال‌های متنی و صوتی بسازید و دسترسی اعضای گروهتان را مدیریت کنید.</p>
-            <a class="btn btn-primary" href="{{ lroute('community.show') }}">مشاهدهٔ امکانات و پلن‌های سرور گفت‌وگو</a>
+            <a class="btn btn-primary" href="{{ lroute('community.show') }}">مشاهدهٔ امکانات و پلن‌های دیسکورد ایرانی</a>
           </aside>
         @endif
         @if(config('growth.article-'.$post['slug']))
