@@ -37,7 +37,9 @@ class StudioHomeHeroTest extends TestCase
             $this->assertStringContainsString('assets/js/studio-carousel.js', $html);
             $prefix = $locale === 'fa' ? '' : '/'.$locale;
             $this->assertStringContainsString('https://console.servernet.cloud'.$prefix.'/account/cloud-store"', $html);
-            $this->assertStringContainsString('https://console.servernet.cloud'.$prefix.'/account/cloud-store?billing_mode=hourly"', $html);
+            // The hero hourly button opens the public /vps/hourly landing page in the same language.
+            $this->assertStringContainsString('class="btn btn-glass" href="'.url($prefix.'/vps/hourly').'"', $html);
+            $this->assertStringNotContainsString('cloud-store?billing_mode=hourly"', $html);
             $this->assertLessThan(strpos($html, 'id="hero-gpu"'), strpos($html, 'id="hero-infrastructure"'));
             $this->assertLessThan(strpos($html, 'id="studio"'), strpos($html, 'id="hero-gpu"'));
             $this->assertLessThan(strpos($html, 'id="hero-email"'), strpos($html, 'id="hero-hosting"'));
