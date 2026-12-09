@@ -13,7 +13,8 @@ exit($enabled || $exists ? 1 : 0);
 """
 
 SFTP_RELEASE = 'community-sftp-20261209'
-RELEASES = (RELEASE, SFTP_RELEASE)
+ROUTE_FIX_RELEASE = 'community-route-fix-20261209'
+RELEASES = (RELEASE, SFTP_RELEASE, ROUTE_FIX_RELEASE)
 SFTP_PROFILE = {'release': 'community-sftp-20261209',
  'repository': 'servernetir/server',
  'manifest_commit': '78fdb600cc4c7fe3c9c2efd4af8f59c62a06a8ea',
@@ -28,6 +29,22 @@ SFTP_ROW = {'source': 'website/app/Services/Cloud/ManagedCommunityDelivery.php',
  'operation': 'replace',
  'before': 'a34bb01dd0a48afeac176f9bc7d9223feda0763d85f1ddd539fb809a2ce88593',
  'after': '015c79182e132c1ca56f9d82d0b3ff0c3b48ba798a81f017565ca64083769513'}
+# The backend release copied the develop order route, whose birthday middleware
+# was never installed in production (HTTP 500). Drop only that reference.
+ROUTE_FIX_PROFILE = {'release': ROUTE_FIX_RELEASE,
+ 'repository': 'servernetir/server',
+ 'manifest_commit': '22d8d40a97fd0bf48be1fc6e844d2ac9a5c7a0cf',
+ 'git_source_commit': '5b76ca54ae6f99404abde6688a138ff38623ec39',
+ 'manifest_sha256': '6a0eea10c0ea81ea5e884374adc45b239ae779b4c99992f37436ae5cfdb9f976',
+ 'overlay_sha256': 'cca07c2ce1c4e11074d3823dcb8001cc908d70ebd42eb78eed9ad0d802d488af',
+ 'git_blobs': [{'source': 'website/routes/web.php',
+                'destination': 'servernet_app/routes/web.php',
+                'sha256': 'a521253b3e32312e558c1d6f296a5c4c6b7f596a3b0d6f72c040680353615898'}]}
+ROUTE_FIX_ROW = {'source': 'website/routes/web.php',
+ 'destination': 'servernet_app/routes/web.php',
+ 'operation': 'overlay',
+ 'before': '97404108028d6283e09366ee14b354b85f5638816d398d503535f54c0309ee8c',
+ 'after': '0182b4c049b0e967355f7a8443c182fb75d98e11a4b75dcfc8e1c9a4fe496d60'}
 PINS = (('website/config/community.php',
   'servernet_app/config/community.php',
   'add',
@@ -141,6 +158,8 @@ PINS = (('website/config/community.php',
 def expected_rows(release=RELEASE):
     if release == SFTP_RELEASE:
         return [SFTP_ROW]
+    if release == ROUTE_FIX_RELEASE:
+        return [ROUTE_FIX_ROW]
     return [dict(source=src, destination=dst, operation=op, before=before, after=after)
             for src, dst, op, before, after, _ in PINS]
 
@@ -148,6 +167,8 @@ def expected_rows(release=RELEASE):
 def expected_profile(release=RELEASE):
     if release == SFTP_RELEASE:
         return SFTP_PROFILE
+    if release == ROUTE_FIX_RELEASE:
+        return ROUTE_FIX_PROFILE
     return dict(release=RELEASE, repository='servernetir/server',
                 manifest_commit='3d6e62312fdc68eb44dffb0217c2cb82f5b23ceb',
                 git_source_commit='791a0ca23b1ec9fd8f78ea9cb2ab37a6d8a649dc',

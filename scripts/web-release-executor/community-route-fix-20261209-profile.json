@@ -1,0 +1,15 @@
+{
+  "release": "community-route-fix-20261209",
+  "repository": "servernetir/server",
+  "manifest_commit": "22d8d40a97fd0bf48be1fc6e844d2ac9a5c7a0cf",
+  "git_source_commit": "5b76ca54ae6f99404abde6688a138ff38623ec39",
+  "manifest_sha256": "6a0eea10c0ea81ea5e884374adc45b239ae779b4c99992f37436ae5cfdb9f976",
+  "overlay_sha256": "cca07c2ce1c4e11074d3823dcb8001cc908d70ebd42eb78eed9ad0d802d488af",
+  "git_blobs": [
+    {
+      "source": "website/routes/web.php",
+      "destination": "servernet_app/routes/web.php",
+      "sha256": "a521253b3e32312e558c1d6f296a5c4c6b7f596a3b0d6f72c040680353615898"
+    }
+  ]
+}
