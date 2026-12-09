@@ -169,8 +169,8 @@ class HourlyVpsController extends Controller
                 $fromHourly = $this->hourlyLabel($cheapestAll, $locale, $cheapestHourly);
                 $fromHourlyRaw = $cheapestHourly;
                 $minStart = $isFa
-                    ? fa_num(number_format($cheapestHourly * CloudPlan::HOURLY_START_MIN_HOURS)).' تومان'
-                    : '€'.number_format($cheapestAll->hourlyEurCents() * CloudPlan::HOURLY_START_MIN_HOURS / 100, 2);
+                    ? fa_num(number_format($cheapestHourly * CloudPlan::HOURLY_VPS_START_MIN_HOURS)).' تومان'
+                    : '€'.number_format($cheapestAll->hourlyEurCents() * CloudPlan::HOURLY_VPS_START_MIN_HOURS / 100, 2);
 
                 // Use the displayed plan quote in the current currency. Converting
                 // the IRT total again can disagree with the rounded EUR hourly quote.
@@ -225,7 +225,7 @@ class HourlyVpsController extends Controller
             'fromHourly' => $fromHourly,
             'fromHourlyRaw' => $fromHourlyRaw,
             'minStart' => $minStart,
-            'minHours' => CloudPlan::HOURLY_START_MIN_HOURS,
+            'minHours' => CloudPlan::HOURLY_VPS_START_MIN_HOURS,
             'irCities' => $irCities,
             'storeUrl' => lroute('account.cloud.store').'?billing_mode=hourly',
             'cloudUrl' => lroute('cloud.index'),
@@ -330,8 +330,8 @@ class HourlyVpsController extends Controller
                         : ($offer->hourlyEurCents() > 0 ? $offer->hourlyEurCents() / 100 : null),
                     'monthly' => $offer->priceLabel($locale),
                     'min_start' => $isFa
-                        ? fa_num(number_format($hourly * CloudPlan::HOURLY_START_MIN_HOURS)).' تومان'
-                        : '€'.number_format($offer->hourlyEurCents() * CloudPlan::HOURLY_START_MIN_HOURS / 100, 2),
+                        ? fa_num(number_format($hourly * CloudPlan::HOURLY_VPS_START_MIN_HOURS)).' تومان'
+                        : '€'.number_format($offer->hourlyEurCents() * CloudPlan::HOURLY_VPS_START_MIN_HOURS / 100, 2),
                     'buy_url' => lroute('account.cloud.store')
                         .'?location='.urlencode((string) $loc->code)
                         .'&plan='.urlencode((string) $offer->slug)

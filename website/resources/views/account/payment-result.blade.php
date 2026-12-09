@@ -83,7 +83,17 @@
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
           @auth('customer')
-            <a class="auth-btn" style="width:auto;flex:1;min-width:180px"
+            {{-- بازگشت به سفارشی که برایش شارژ شد (صفحهٔ افزایش اعتبار مسیرش را نگه داشته) --}}
+            @php
+              $topupReturn = $ok && $payment?->invoice?->kind === 'topup'
+                ? \App\Http\Controllers\Account\PaymentController::safeReturnPath((string) session()->pull('topup_return', '')) : null;
+            @endphp
+            @if($topupReturn)
+              <a class="auth-btn" data-topup-return style="width:100%;flex-basis:100%" href="{{ $topupReturn }}">
+                {{ __('topup.continue_order') }}
+              </a>
+            @endif
+            <a class="{{ $topupReturn ? 'auth-ghost' : 'auth-btn' }}" style="width:auto;flex:1;min-width:180px"
                href="{{ $payment?->invoice ? lroute('account.invoice', $payment->invoice) : lroute('account.invoices') }}">
               {{ __('ui.pres_view_invoice') }}
             </a>
