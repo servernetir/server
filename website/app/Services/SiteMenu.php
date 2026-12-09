@@ -93,18 +93,19 @@ class SiteMenu
         // دیگر (کاربرد/سیستم‌عامل) دست‌نخورده می‌مانند.
         $this->fillVpsLocations($mega['vps']);
 
-        // This product has a Persian storefront of its own. Its public link is
-        // independent of eligibility to buy an Iranian infrastructure plan.
-        if (app()->isLocale('fa')) {
-            foreach ($mega['cloud']['groups'] ?? [] as $index => $group) {
-                if (in_array('n8n', array_column($group['items'] ?? [], 'slug'), true)) {
-                    $mega['cloud']['groups'][$index]['items'][] = [
-                        'route' => ['community.show'],
-                        'fa' => 'گفت‌وگوی سرورنت',
-                    ];
-                    break;
-                }
+        // A fallback render may pass a previously localized menu back in. Rebuild
+        // only this storefront entry before administrator menu overrides are applied.
+        foreach ($mega['cloud']['groups'] ?? [] as $index => $group) {
+            if (! in_array('n8n', array_column($group['items'] ?? [], 'slug'), true)) {
+                continue;
             }
+            $items = array_values(array_filter($group['items'], static fn (array $item) =>
+                ($item['route'] ?? null) !== ['community.show']));
+            if (app()->isLocale('fa')) {
+                $items[] = ['route' => ['community.show'], 'fa' => 'گفت‌وگوی سرورنت'];
+            }
+            $mega['cloud']['groups'][$index]['items'] = $items;
+            break;
         }
 
         // Stable roles survive translated/relabelled admin menu overlays.
