@@ -88,7 +88,8 @@ class ServiceRenewals
             || $count < 0 || $count > CloudAddons::MAX_EXTRA_IP
             || ($count > 0 && app(CloudAddons::class)->monthlyToman($addons) <= 0)) { return []; }
         $out = [];
-        foreach (CloudStoreController::cycles() as $cycle) {
+        $cycles = \App\Services\Cloud\ManagedCommunityCatalog::handles($s) ? ['monthly'] : CloudStoreController::cycles();
+        foreach ($cycles as $cycle) {
             // The shared checkout pricing applies supplier-specific period limits,
             // discounts, addon pricing and cost floors (including no term discount).
             $price = CloudStoreController::priceForCycle($plan, $cycle, $addons, \App\Services\Cloud\ManagedN8nCatalog::handles($s));

@@ -83,6 +83,10 @@ class PublicPortAllocator
     public function allocate(CloudInstance $instance): ?int
     {
         return DB::transaction(function () use ($instance) {
+            // SSH forwards use one shared range and are stored in JSON. Serialize all writers,
+            // including the admin and batch commands, before reading the occupied ports.
+            CloudInstance::where('provider', 'proxmox')->orderBy('id')->lockForUpdate()->first(['id']);
+
             // داخلِ تراکنش دوباره می‌خوانیم: ممکن است بینِ تصمیم و قفل، کسِ
             // دیگری همین ماشین را تخصیص داده باشد.
             $fresh = CloudInstance::query()->whereKey($instance->getKey())->lockForUpdate()->first();

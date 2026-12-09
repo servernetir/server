@@ -131,7 +131,8 @@ final class HourlyCycleConverter
     {
         $plan = $service->cloudPlan;
 
-        if ($plan === null || Service::monthsIn($cycle) <= 0) {
+        if ($plan === null || Service::monthsIn($cycle) <= 0
+            || (ManagedCommunityCatalog::handles($service) && $cycle !== 'monthly')) {
             return 0;
         }
 

@@ -17,6 +17,7 @@ use App\Models\TaxRate;
 use App\Services\Cloud\CloudAddons;
 use App\Services\Cloud\HourlyStartCredit;
 use App\Services\Cloud\HourlyHold;
+use App\Services\Cloud\ManagedCommunityCatalog;
 use App\Services\Finance\Wallet;
 use App\Services\Finance\WalletException;
 use App\Services\Notify\AdminNotifier;
@@ -1203,7 +1204,16 @@ class CloudStoreController extends Controller
             abort(403);
         }
 
-        $gpuKey = (string) $request->input('gpu_request_key', '');
+        $community = $request->input('application') === ManagedCommunityCatalog::APPLICATION;
+        if ($community) {
+            abort_unless(app()->getLocale() === 'fa', 404);
+        }
+        // The managed template is never an operating system in the general VPS store.
+        if ($community !== ($request->input('image') === ManagedCommunityCatalog::IMAGE)) {
+            return back()->withErrors(['image' => __('ui.cvb_e_image')]);
+        }
+
+        $gpuKey = $community ? '' : (string) $request->input('gpu_request_key', '');
         if (preg_match('/^[A-Za-z0-9]{40}$/D', $gpuKey)
             && ($existing = app(\App\Services\Cloud\GpuCapacityOrders::class)->replay((int) $customer->id, $gpuKey))) {
             return redirect(lroute('account.cloud.show', $existing));
@@ -1223,7 +1233,9 @@ class CloudStoreController extends Controller
         RateLimiter::hit($key, 60);
 
         $data = $request->validate([
-            'application' => ['nullable', 'string', Rule::in(['n8n'])],
+            'application' => ['nullable', 'string', Rule::in(['n8n', ManagedCommunityCatalog::APPLICATION])],
+            'community_request_key' => [Rule::requiredIf($community), 'nullable', 'string', 'regex:/^[A-Za-z0-9]{40}$/D'],
+            'quoted_monthly_irt' => ['nullable', 'integer', 'min:0'],
             'location' => ['required', 'string', 'max:32'],
             'plan' => ['required', 'string', 'max:96'],
             'image' => ['required', 'string', 'max:64'],
@@ -1257,15 +1269,18 @@ class CloudStoreController extends Controller
         $n8n = ($data['application'] ?? null) === 'n8n';
         $n8nCatalog = app(\App\Services\Cloud\ManagedN8nCatalog::class);
         // ── مکان باید همین حالا موجودی داشته باشد ──
-        $codes = $n8n ? $n8nCatalog->plans()->pluck('location_code')->unique()->all() : [];
-        foreach ($this->locationGroups() as $g) {
-            foreach ($g['locations'] as $l) {
-                $codes[] = (string) $l->code;
+        $communityCatalog = app(ManagedCommunityCatalog::class);
+        if (! $community) {
+            $codes = $n8n ? $n8nCatalog->plans()->pluck('location_code')->unique()->all() : [];
+            foreach ($this->locationGroups() as $g) {
+                foreach ($g['locations'] as $l) {
+                    $codes[] = (string) $l->code;
+                }
             }
-        }
 
-        if (! in_array($data['location'], $codes, true)) {
-            return back()->withInput()->withErrors(['location' => __('ui.cvb_e_loc')]);
+            if (! in_array($data['location'], $codes, true)) {
+                return back()->withInput()->withErrors(['location' => __('ui.cvb_e_loc')]);
+            }
         }
 
         // ── پلن باید در همین مکان قابلِ فروش باشد ──
@@ -1281,9 +1296,18 @@ class CloudStoreController extends Controller
         | زیرساخت اصلاً ساعتی نفروشدش. آن‌وقت نرخِ نمایش‌داده‌شده مالِ ردیفی
         | بود که سفارش رویش رد می‌شد، و پولِ کیفِ پول قبلِ کشفِ آن کم شده بود.
         */
-        $offer = $n8n
-            ? $n8nCatalog->find($data['plan'], $data['location'], $wantsHourly)
-            : CloudPlan::offers($data['location'], $wantsHourly)->get($data['plan']);
+        if ($community) {
+            $offer = $communityCatalog->find($data['plan'], $data['location']);
+            if (! $offer || $data['cycle'] !== 'monthly'
+                || filled($data['ssh_key_id'] ?? null) || filled($data['ssh_key_new'] ?? null)
+                || (int) ($data['extra_ipv4'] ?? 0) !== 0 || ! filter_var($customer->email, FILTER_VALIDATE_EMAIL)) {
+                return back()->withErrors(['application' => 'این تنظیمات برای سفارش گفت‌وگوی سرورنت در دسترس نیست.']);
+            }
+        } else {
+            $offer = $n8n
+                ? $n8nCatalog->find($data['plan'], $data['location'], $wantsHourly)
+                : CloudPlan::offers($data['location'], $wantsHourly)->get($data['plan']);
+        }
         if ($n8n && (! filter_var($customer->email, FILTER_VALIDATE_EMAIL)
             || filled($data['ssh_key_id'] ?? null) || filled($data['ssh_key_new'] ?? null)
             || (int) ($data['extra_ipv4'] ?? 0) > 0
@@ -1304,10 +1328,11 @@ class CloudStoreController extends Controller
         // ── ایمیج باید روی همین پلن قابلِ تحویل باشد ──
         // ورودیِ دلخواهِ کاربر هرگز مستقیم به API نمی‌رود؛ فقط کلیدی که خودمان
         // ساخته‌ایم و دستِ‌کم یک زیرساختِ فروشندهٔ همین اسلاگ داردش.
-        $allowed = $n8n ? [$n8nCatalog->image($offer)] : array_merge(
-            self::imageKeysFor($offer, 'os'),
-            self::imageKeysFor($offer, 'app'),
-        );
+        $allowed = match (true) {
+            $community => [ManagedCommunityCatalog::IMAGE],
+            $n8n => [$n8nCatalog->image($offer)],
+            default => array_merge(self::imageKeysFor($offer, 'os'), self::imageKeysFor($offer, 'app')),
+        };
 
         if (! in_array($data['image'], $allowed, true)) {
             return back()->withInput()->withErrors(['image' => __('ui.cvb_e_image')]);
@@ -1432,7 +1457,7 @@ class CloudStoreController extends Controller
                 'traffic' => $offer->trafficLabel(),
             ]),
             __('ui.svd_loc', ['loc' => $locText]),
-            __('ui.svd_os', ['os' => $image?->label ?: $data['image']]),
+            __('ui.svd_os', ['os' => $community ? 'گفت‌وگوی سرورنت' : ($image?->label ?: $data['image'])]),
             __('ui.svd_srvname', ['name' => $label]),
             ($addons['extra_ipv4'] ?? 0) > 0
                 ? __('ui.svd_extra_ip', ['n' => fa_num((int) $addons['extra_ipv4'])])
@@ -1468,7 +1493,14 @@ class CloudStoreController extends Controller
         | **هیچ ردیفِ خریدی در تاریخچهٔ سرویس ثبت نمی‌شد** و صفحهٔ تاریخچه برای
         | هر سرورِ ابری خالی می‌مانْد — با پاسخِ ۲۰۰ و بی‌هیچ خطایی.
         */
-        [$service, $invoice, $replayed] = DB::transaction(function () use ($customer, $offer, $data, $cycle, $price, $taxPct, $label, $description, $addons, $sshKey, $dedicatedGpuMeta) {
+        [$service, $invoice, $replayed] = DB::transaction(function () use ($customer, $offer, $data, $cycle, $price, $taxPct, $label, $description, $addons, $sshKey, $dedicatedGpuMeta, $community, $communityCatalog) {
+            if ($community) {
+                Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+                if ($previous = $communityCatalog->previousOrder($customer->id, $data, $offer)) {
+                    return [$previous, $previous->invoices()->where('kind', 'service')->oldest('id')->firstOrFail(), true];
+                }
+                $communityCatalog->assertQuote($offer, $data, $price);
+            }
             if ($dedicatedGpuMeta !== null) {
                 $lockedCustomer = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
                 $previous = Service::where('customer_id', $customer->id)
@@ -1494,7 +1526,8 @@ class CloudStoreController extends Controller
             $service = Service::create([
                 'customer_id' => $customer->id,
                 'name' => mb_substr($dedicatedGpuMeta !== null ? __('dedicated_gpu.service_name', ['label' => $label])
-                    : ((($data['application'] ?? null) === 'n8n' ? 'n8n · ' : '').__('ui.svc_name_vps', ['label' => $label])), 0, 150),
+                    : ($community ? 'گفت‌وگوی سرورنت · '.$label
+                    : ((($data['application'] ?? null) === 'n8n' ? 'n8n · ' : '').__('ui.svc_name_vps', ['label' => $label]))), 0, 150),
                 'description' => $description,
                 'currency_code' => 'IRT',
                 'price' => $price,
@@ -1507,9 +1540,7 @@ class CloudStoreController extends Controller
                 // بسنجد. پس گذاشتنِ «pending» در لحظهٔ سفارش یعنی خریدنِ سرورِ
                 // واقعی برای سفارشِ پرداخت‌نشده. صف بعد از پرداخت پر می‌شود.
                 'provision_meta' => $dedicatedGpuMeta !== null ? ['dedicated_gpu' => $dedicatedGpuMeta]
-                    : (($data['application'] ?? null) === 'n8n'
-                    ? ['application' => 'n8n', 'n8n_price_basis' => 'catalog_plus_20',
-                        'n8n_source_plan_id' => app(\App\Services\Cloud\ManagedN8nCatalog::class)->source($offer)?->id] : null),
+                    : $this->applicationMeta($data, $offer),
                 'cloud_plan_id' => $offer->id,
                 'cloud_image_key' => (string) $data['image'],
                 'cloud_ssh_key_id' => $sshKey?->id,
@@ -1593,6 +1624,19 @@ class CloudStoreController extends Controller
             ->with('ok', __('ui.cvb_ok_ordered'));
     }
 
+    private function applicationMeta(array $data, CloudPlan $plan): ?array
+    {
+        return match ($data['application'] ?? null) {
+            ManagedCommunityCatalog::APPLICATION => [
+                'application' => ManagedCommunityCatalog::APPLICATION,
+                'community_request_key' => $data['community_request_key'],
+            ],
+            'n8n' => ['application' => 'n8n', 'n8n_price_basis' => 'catalog_plus_20',
+                'n8n_source_plan_id' => app(\App\Services\Cloud\ManagedN8nCatalog::class)->source($plan)?->id],
+            default => null,
+        };
+    }
+
     /**
      * سفارشِ **ساعتی** — پیش‌پرداخت از کیفِ پول، بی‌فاکتور.
      *
@@ -1608,6 +1652,7 @@ class CloudStoreController extends Controller
      */
     private function orderHourly(Request $request, Customer $customer, CloudPlan $offer, array $data, array $addons, $sshKey, string $label, string $locText, string $description): RedirectResponse
     {
+        $community = ($data['application'] ?? null) === ManagedCommunityCatalog::APPLICATION;
         $n8n = ($data['application'] ?? null) === 'n8n';
         $n8nCatalog = app(\App\Services\Cloud\ManagedN8nCatalog::class);
         $hourly = $n8n ? $n8nCatalog->hourly($offer) : $offer->hourlyIrt();
@@ -1634,13 +1679,20 @@ class CloudStoreController extends Controller
         $balance = 0;
 
         try {
-            $service = DB::transaction(function () use ($customer, $offer, $data, $sshKey, $label, $description, $hourly, $hourlyEur, $monthly, $onCreditOut, $credit, $wallet, &$minStart, &$balance) {
+            $service = DB::transaction(function () use ($customer, $offer, $data, $sshKey, $label, $description, $hourly, $hourlyEur, $monthly, $onCreditOut, $credit, $wallet, $community, &$minStart, &$balance) {
                 /*
                 | 🔴 قفلِ مشتری **اول** — ترتیبِ سراسریِ قفل (مشتری ← سرویس ←
                 | دفتر). حداقلِ ۲۴ ساعت و اعتبارِ در دسترس را زیر همان قفل دوباره
                 | می‌خوانیم تا دو سفارشِ هم‌زمان از یک موجودی عبور نکنند.
                 */
                 Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+                if ($community) {
+                    $catalog = app(ManagedCommunityCatalog::class);
+                    if ($previous = $catalog->previousOrder($customer->id, $data, $offer)) {
+                        return $previous;
+                    }
+                    $catalog->assertQuote($offer, $data, $hourly);
+                }
                 $minStart = $credit->minimum($customer->id, $hourly) + (HourlyHold::enabled()
                     ? HourlyHold::fullReserve(app(HourlyHold::class)->rateForPlan($offer, $hourly), $onCreditOut) : 0);
                 $balance = $wallet->availableOf($customer->id);
@@ -1650,7 +1702,8 @@ class CloudStoreController extends Controller
 
                 $service = Service::create([
                     'customer_id'      => $customer->id,
-                    'name'             => mb_substr((($data['application'] ?? null) === 'n8n' ? 'n8n · ' : '').__('ui.svc_name_vps_hourly', ['label' => $label]), 0, 150),
+                    'name'             => mb_substr($community ? 'گفت‌وگوی سرورنت ساعتی · '.$label
+                        : ((($data['application'] ?? null) === 'n8n' ? 'n8n · ' : '').__('ui.svc_name_vps_hourly', ['label' => $label])), 0, 150),
                     'description'      => $description,
                     'currency_code'    => 'IRT',
                     'price'            => $monthly,        // مرجعِ تبدیل به ماهانه
@@ -1665,9 +1718,7 @@ class CloudStoreController extends Controller
                     'status'           => 'awaiting_provision',
                     'provision_status' => 'pending',
                     'activated_at'     => now(),
-                    'provision_meta' => ($data['application'] ?? null) === 'n8n'
-                        ? ['application' => 'n8n', 'n8n_price_basis' => 'catalog_plus_20',
-                            'n8n_source_plan_id' => app(\App\Services\Cloud\ManagedN8nCatalog::class)->source($offer)?->id] : null,
+                    'provision_meta' => $this->applicationMeta($data, $offer),
                     'cloud_plan_id'    => $offer->id,
                     'cloud_image_key'  => (string) $data['image'],
                     'cloud_ssh_key_id' => $sshKey?->id,
@@ -1719,6 +1770,10 @@ class CloudStoreController extends Controller
                 'min'   => cloud_price($minStart),
                 'bal'   => cloud_price($balance),
             ])]);
+        }
+
+        if ($community && ! $service->wasRecentlyCreated) {
+            return redirect(lroute('account.cloud.show', $service));
         }
 
         try {
@@ -1807,7 +1862,7 @@ class CloudStoreController extends Controller
             'paid' => 0,
             'status' => 'unpaid',
             'issued_at' => now(),
-            'note' => (\App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
+            'note' => (ManagedCommunityCatalog::handles($service) || \App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
                 : __('ui.svc_name_vps', ['label' => $offer->public_name]),
         ]);
 
@@ -1815,7 +1870,7 @@ class CloudStoreController extends Controller
 
         InvoiceItem::create(app(\App\Services\Marketing\InvoiceContext::class)->attributes($service, 'purchase', cloud: $offer) + [
             'invoice_id' => $invoice->id,
-            'title' => ((\App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
+            'title' => ((ManagedCommunityCatalog::handles($service) || \App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
                 : __('ui.svc_name_vps', ['label' => $offer->public_name])).' ('.$service->cycleLabel().')',
             'description' => $label,
             'quantity' => 1,
