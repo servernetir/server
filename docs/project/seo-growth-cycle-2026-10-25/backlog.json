@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261210-1630-fresh-security-gate",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "dc794b63114042cf0f1f1403978cabd182bf90ef",
-      "started_at_utc": "2026-12-10T16:30:00Z",
-      "lease_expires_at_utc": "2026-12-10T17:00:00Z",
-      "phase": "isolated_targeted_dependency_resolution",
-      "note": "Independent isolated fresh audit candidate for Laravel, Guzzle, Carbon; no writes to existing PR883/884, translation, live application or profiles. Preserve previous receipts. No production install."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1118,68 +1110,98 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "fresh_framework_carbon_preimages_match_isolated_ci_composer_metadata_drift_blocks_install",
+      "status": "fresh_five_package_lock_candidates_ci_verified_final_mcp_audit_blocks_release",
       "latest_receipt": {
-        "run_id": "growth-20261210-1000-security-preimage-reconcile",
+        "run_id": "growth-20261210-1630-fresh-security-gate",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "f4ace25889dc89a1e5be220dfafe135210f04ebd",
-        "lease_commit": "5143776323f3f783308d5f53ffac0a2344dbb83d",
+        "base_sha": "dc794b63114042cf0f1f1403978cabd182bf90ef",
+        "lease_commit": "1ba95daad649759dbc0384467fcb8ff35513523b",
         "completed_date_utc": "2026-12-10",
-        "outcome": "fresh_framework_carbon_preimages_match_isolated_ci_composer_metadata_drift_blocks_install",
-        "pull_request": 884,
-        "head_sha": "95fd875958d42f27e57959fc8638229e9a33c1d1",
+        "outcome": "fresh_five_package_lock_candidates_ci_verified_final_mcp_audit_blocks_release",
+        "pull_request": 901,
+        "head_sha": "7dee7e060e8bc825a3fc390edc06463b39b9ccb8",
+        "git": "committed_open_draft_pr",
         "ci": {
-          "push": 48525411092,
-          "pr": 48525424160,
+          "isolated_run": 48593895102,
+          "isolated_head": "a91c2e8d53a7732c8a17dc3c74fea55ed9963efc",
+          "matrix_jobs": 2,
           "conclusion": "success",
-          "scope_tests": 8,
-          "ordinary_validation_fixtures": 4,
-          "date_fixtures": 3,
-          "version_checks": 3,
-          "locked_audit": "no advisories",
-          "fixture_rollback": "forward, rollback and both conflict cases passed"
+          "locked_audit_at_isolated_run": "no advisories on either candidate",
+          "tests_per_job": {
+            "versions": 5,
+            "fixture_autoload": 1,
+            "validation": 2,
+            "leap_day": 1,
+            "offline_psr7_request": 1
+          },
+          "final_head_security": {
+            "run": 48594740623,
+            "job": 149324089531,
+            "conclusion": "failure",
+            "advisory": "GHSA-m25c-38v7-94p8"
+          },
+          "final_head_mcp_contract": {
+            "run": 48594740456,
+            "jobs": [
+              149324090143,
+              149324090989
+            ],
+            "conclusion": "failure",
+            "cause": "same mandatory audit"
+          },
+          "other_final_head_workflows": {
+            "success": 6,
+            "in_progress": 1,
+            "scope": "observed after final commit; no completion claim for running workflow"
+          }
+        },
+        "candidate": {
+          "updated": {
+            "laravel/framework": "13.46.0",
+            "guzzlehttp/guzzle": "8.6.4",
+            "guzzlehttp/psr7": "3.6.1",
+            "nesbot/carbon": "3.15.2"
+          },
+          "added": {
+            "symfony/polyfill-time": "1.42.0"
+          },
+          "removed": 0,
+          "develop": {
+            "packages_before": 99,
+            "packages_after": 100,
+            "lock_sha256": "92dffec4bd355f384d14a03e486c8a7e84456c49e3fc9b71a6456b602c04c3fe",
+            "git_blob": "101e1bcd14287b09863df7e122d03c1931071afb",
+            "artifact": 16428535592
+          },
+          "production_baseline": {
+            "packages_before": 90,
+            "packages_after": 91,
+            "lock_sha256": "fdd0a45085bea99110a80fed57f3f6b8a39d8483a4c0c017d5c46176ec3e571c",
+            "artifact": 16427886269
+          },
+          "scope": "both downloaded lock bytes independently hashed; not a new bounded file manifest"
         },
         "live": {
-          "framework": "v13.43.0",
+          "framework": "13.43.0",
+          "guzzle": "8.5.4",
           "carbon": "3.13.1",
-          "package_count": 90,
-          "lock_installed_reference_match": true,
-          "framework_tree": {
-            "files": 1953,
-            "match": true
-          },
-          "carbon_tree": {
-            "files": 928,
-            "match": true
-          },
-          "time_polyfill_absent": true,
-          "autoload_entry_match": true,
-          "composer_metadata": {
-            "files": 12,
-            "aggregate_match": false
-          },
-          "scope": "fresh read-only, not locked backup"
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "scope": "read-only, not locked backup"
         },
-        "delta": {
-          "paths": 122,
-          "added": 12,
-          "removed": 0,
-          "generated_composer_metadata_paths": 5
-        },
-        "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written",
-        "rollback": "Revert single isolated PR commit if necessary; no live rollback applicable",
-        "report": "docs/project/SEO-SECURITY-PREIMAGE-RECONCILIATION-2026-12-10.md",
-        "report_commit": "ee2bb6a5a152185b4a23e94366ecfd422f633b3a",
+        "private_brain": "two_work_receipts_written",
+        "report": "docs/project/SEO-FRESH-DEPENDENCY-SECURITY-RESOLUTION-2026-12-10.md",
+        "report_commit": "7234d222582b7d1d39fdd275c002a59a6bb1bd4a",
+        "rollback": "Close draft PR901 or revert its isolated commits; no production rollback applicable",
         "blockers": [
-          "Generated Composer metadata aggregate differs from live; reconcile exact generated maps and live preimages, do not copy fixture maps",
-          "Independent review, exact reviewed transaction/profile, private artifact, shared lock, durable backup/rollback and runtime fence/drain required",
-          "No installation or activation/HTTP acceptance"
+          "Final exact-head mandatory security and MCP contract audit failed on laravel/mcp v1.2.1, GHSA-m25c-38v7-94p8; upstream supported remediation and fresh gate required; no audit bypass",
+          "Reconcile earlier PR883/884, independent review, new exact file delta and application Composer metadata preimages, reviewed profile and durable private backup/rollback under shared locks, runtime fence/drain and activation plus HTTP acceptance",
+          "No production install, final acceptance or Google receipt"
         ]
       },
-      "next_action": "Reconcile five generated Composer delta paths with real live application autoload semantics and exact locked preimages; independent review and approved bounded transaction/runtime fencing before installation."
+      "next_action": "Verify official Laravel MCP advisory and supported remediation separately; retain existing access controls and mandatory audit. Reconcile PR883/884 with byte-exact PR901 candidate, derive new limited file delta and reviewed release profile only after security gate passes."
     },
     "run_receipts": [
       {
@@ -2635,6 +2657,96 @@
           "Generated Composer metadata aggregate differs from live; reconcile exact generated maps and live preimages, do not copy fixture maps",
           "Independent review, exact reviewed transaction/profile, private artifact, shared lock, durable backup/rollback and runtime fence/drain required",
           "No installation or activation/HTTP acceptance"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-1630-fresh-security-gate",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "dc794b63114042cf0f1f1403978cabd182bf90ef",
+        "lease_commit": "1ba95daad649759dbc0384467fcb8ff35513523b",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "fresh_five_package_lock_candidates_ci_verified_final_mcp_audit_blocks_release",
+        "pull_request": 901,
+        "head_sha": "7dee7e060e8bc825a3fc390edc06463b39b9ccb8",
+        "git": "committed_open_draft_pr",
+        "ci": {
+          "isolated_run": 48593895102,
+          "isolated_head": "a91c2e8d53a7732c8a17dc3c74fea55ed9963efc",
+          "matrix_jobs": 2,
+          "conclusion": "success",
+          "locked_audit_at_isolated_run": "no advisories on either candidate",
+          "tests_per_job": {
+            "versions": 5,
+            "fixture_autoload": 1,
+            "validation": 2,
+            "leap_day": 1,
+            "offline_psr7_request": 1
+          },
+          "final_head_security": {
+            "run": 48594740623,
+            "job": 149324089531,
+            "conclusion": "failure",
+            "advisory": "GHSA-m25c-38v7-94p8"
+          },
+          "final_head_mcp_contract": {
+            "run": 48594740456,
+            "jobs": [
+              149324090143,
+              149324090989
+            ],
+            "conclusion": "failure",
+            "cause": "same mandatory audit"
+          },
+          "other_final_head_workflows": {
+            "success": 6,
+            "in_progress": 1,
+            "scope": "observed after final commit; no completion claim for running workflow"
+          }
+        },
+        "candidate": {
+          "updated": {
+            "laravel/framework": "13.46.0",
+            "guzzlehttp/guzzle": "8.6.4",
+            "guzzlehttp/psr7": "3.6.1",
+            "nesbot/carbon": "3.15.2"
+          },
+          "added": {
+            "symfony/polyfill-time": "1.42.0"
+          },
+          "removed": 0,
+          "develop": {
+            "packages_before": 99,
+            "packages_after": 100,
+            "lock_sha256": "92dffec4bd355f384d14a03e486c8a7e84456c49e3fc9b71a6456b602c04c3fe",
+            "git_blob": "101e1bcd14287b09863df7e122d03c1931071afb",
+            "artifact": 16428535592
+          },
+          "production_baseline": {
+            "packages_before": 90,
+            "packages_after": 91,
+            "lock_sha256": "fdd0a45085bea99110a80fed57f3f6b8a39d8483a4c0c017d5c46176ec3e571c",
+            "artifact": 16427886269
+          },
+          "scope": "both downloaded lock bytes independently hashed; not a new bounded file manifest"
+        },
+        "live": {
+          "framework": "13.43.0",
+          "guzzle": "8.5.4",
+          "carbon": "3.13.1",
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "scope": "read-only, not locked backup"
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "two_work_receipts_written",
+        "report": "docs/project/SEO-FRESH-DEPENDENCY-SECURITY-RESOLUTION-2026-12-10.md",
+        "report_commit": "7234d222582b7d1d39fdd275c002a59a6bb1bd4a",
+        "rollback": "Close draft PR901 or revert its isolated commits; no production rollback applicable",
+        "blockers": [
+          "Final exact-head mandatory security and MCP contract audit failed on laravel/mcp v1.2.1, GHSA-m25c-38v7-94p8; upstream supported remediation and fresh gate required; no audit bypass",
+          "Reconcile earlier PR883/884, independent review, new exact file delta and application Composer metadata preimages, reviewed profile and durable private backup/rollback under shared locks, runtime fence/drain and activation plus HTTP acceptance",
+          "No production install, final acceptance or Google receipt"
         ]
       }
     ]
