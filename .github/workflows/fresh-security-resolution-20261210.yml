@@ -1,4 +1,4 @@
-name: Fresh bounded dependency security resolution
+name: Fresh bounded dependency security and MCP resolution
 on:
   push:
     branches: [growth/fresh-security-resolution-20261210]
@@ -33,7 +33,7 @@ jobs:
           extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
           coverage: none
           tools: composer:2.11.3
-      - name: Prepare pinned isolated manifest and resolve only the five named packages
+      - name: Prepare pinned isolated manifest and resolve only the six named packages
         env:
           BASE_SHA: ${{ matrix.ref }}
         shell: bash
@@ -48,7 +48,7 @@ jobs:
           test ! -e .env
           cp composer.lock before.lock
           cp composer.json before.json
-          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 --with symfony/polyfill-time:1.42.0 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
+          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 laravel/mcp:1.3.0 --with symfony/polyfill-time:1.42.0 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
           cmp composer.json before.json
       - name: Enforce exact package versions, references and unchanged unrelated packages
         env:
@@ -72,6 +72,7 @@ jobs:
               "guzzlehttp/guzzle": ("8.6.4", "f2ac974d8335478af49fe4a1dc201e5a338b990d"),
               "guzzlehttp/psr7": ("3.6.1", "6f23394b2526b93712bd77d2036243304c90beaa"),
               "nesbot/carbon": ("3.15.2", "43b160763c066ffa86450b215fde6253e5c866b1"),
+              "laravel/mcp": ("1.3.0", "f63967363cd6a41b50036cb9250beab21ee8b1c4"),
               "symfony/polyfill-time": ("1.42.0", "ac9f1ed802dd58f37e720388130c088434aa09fc"),
           }
           before = json.loads(Path("before.lock").read_text())
@@ -105,7 +106,7 @@ jobs:
           printf '%s\n' '<?php function servernet_security_fixture(): bool { return true; }' > app/helpers.php
           composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
           composer check-platform-reqs --no-dev --no-plugins
-          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","symfony/polyfill-time"=>"1.42.0"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_security_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Five versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
+          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","symfony/polyfill-time"=>"1.42.0"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_security_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Six versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
       - name: Retain only the tested lockfile (not a deployment artifact)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
