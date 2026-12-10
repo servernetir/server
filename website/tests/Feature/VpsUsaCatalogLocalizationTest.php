@@ -79,6 +79,34 @@ class VpsUsaCatalogLocalizationTest extends TestCase
         }
     }
 
+    public function test_public_catalog_plans_have_native_traffic_labels(): void
+    {
+        $labels = [
+            'fa' => '۲۰ ترابایت ترافیک',
+            'en' => '20 TB Traffic',
+            'tr' => '20 TB trafik',
+            'ru' => '20 ТБ трафика',
+            'az' => '20 TB şəbəkə trafiki',
+            'fr' => '20 To de trafic',
+            'ar' => '20 تيرابايت لنقل البيانات',
+        ];
+
+        foreach (['germany', 'finland', 'france', 'usa', 'singapore', 'sweden', 'netherlands', 'austria', 'england'] as $location) {
+            $plans = config('catalog.vps.'.$location.'.plans');
+            $this->assertCount(3, $plans, $location);
+
+            foreach ($plans as $plan) {
+                $traffic = $plan['specs'][2];
+                $this->assertSame($labels, $traffic, $plan['name']);
+
+                foreach ($labels as $locale => $label) {
+                    app()->setLocale($locale);
+                    $this->assertSame($label, lc($traffic), $plan['name'].'/'.$locale);
+                }
+            }
+        }
+    }
+
     public function test_plan_identity_prices_and_network_measurements_are_unchanged(): void
     {
         $product = config('catalog.vps.usa');
