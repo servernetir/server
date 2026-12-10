@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261210-2228-mcp-audit-rehearsal",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "9af3b4aca9da9a4ee887c8aeedd86d99187e5896",
+      "started_at_utc": "2026-12-10T22:28:28Z",
+      "lease_expires_at_utc": "2026-12-10T23:00:00Z",
+      "phase": "offline_mcp_audit_rehearsal",
+      "note": "PR901 only: bounded MCP candidate at upstream signed release, unchanged unrelated packages and mandatory audit. No application, translation, policy or production mutation."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
