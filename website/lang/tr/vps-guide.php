@@ -15,7 +15,7 @@ return [
     'dev_text' => 'Yeni sürüm testi, Linux öğrenimi veya geçici bir iş için rezervasyon süresini ve toplam maliyeti hesaplayın. SSH erişimini ve proje araçlarınızın uyumluluğunu plan ve işletim sistemi ayrıntılarından kontrol edin.',
     'dev_link' => 'Linux sunucuya SSH bağlantı rehberini okuyun',
     'worker_title' => 'Otomasyon ve arka plan işlemleri',
-    'worker_text' => 'Worker, konteyner veya zamanlanmış işlemler için belleği, eşzamanlılığı ve çıktı depolamasını gerçek iş yüküne göre seçin. CUDA veya ekran kartı gerektiren uygulamalar için ayrıca GPU hizmetini değerlendirin.',
+    'worker_text' => 'Arka plan görevleri, konteynerler veya zamanlanmış işler için belleği, eşzamanlılığı ve çıktı depolamasını gerçek iş yüküne göre seçin. CUDA veya ekran kartı gerektiren uygulamalar için ayrıca GPU hizmetini değerlendirin.',
     'worker_link' => 'Saatlik GPU sunucularını inceleyin',
     'hourly' => 'Geçici projeniz için saatlik VPS maliyetini hesaplayın',
     'catalog' => 'Tüm konumlardaki VPS planlarını karşılaştırın',
