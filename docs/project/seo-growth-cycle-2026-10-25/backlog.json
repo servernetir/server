@@ -603,7 +603,14 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261210-1927-g22-experiment-gate",
+      "task_id": "G22",
+      "base_sha": "b815d90cef8a42f8f4a8c2f45068d57e922494ac",
+      "started_at_utc": "2026-12-10T19:27:22Z",
+      "expires_at_utc": "2026-12-10T20:12:22Z",
+      "scope": "Offline acquisition experiment decision contract and synthetic tests; no shared app, lockfile, translation, ads or live changes"
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
