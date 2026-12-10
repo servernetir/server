@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261210-2228-mcp-audit-rehearsal",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "9af3b4aca9da9a4ee887c8aeedd86d99187e5896",
-      "started_at_utc": "2026-12-10T22:28:28Z",
-      "lease_expires_at_utc": "2026-12-10T23:00:00Z",
-      "phase": "offline_mcp_audit_rehearsal",
-      "note": "PR901 only: bounded MCP candidate at upstream signed release, unchanged unrelated packages and mandatory audit. No application, translation, policy or production mutation."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1148,98 +1140,66 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "fresh_five_package_lock_candidates_ci_verified_final_mcp_audit_blocks_release",
+      "status": "eight_package_lock_rehearsals_passed_pending_artifact_and_final_application_acceptance",
       "latest_receipt": {
-        "run_id": "growth-20261210-1630-fresh-security-gate",
+        "run_id": "growth-20261210-2228-mcp-audit-rehearsal",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "dc794b63114042cf0f1f1403978cabd182bf90ef",
-        "lease_commit": "1ba95daad649759dbc0384467fcb8ff35513523b",
+        "base_sha": "9af3b4aca9da9a4ee887c8aeedd86d99187e5896",
+        "started_at_utc": "2026-12-10T22:28:28Z",
+        "lease_expires_at_utc": "2026-12-10T23:00:00Z",
+        "phase": "offline_mcp_audit_rehearsal",
+        "note": "PR901 only: bounded MCP candidate at upstream signed release, unchanged unrelated packages and mandatory audit. No application, translation, policy or production mutation.",
         "completed_date_utc": "2026-12-10",
-        "outcome": "fresh_five_package_lock_candidates_ci_verified_final_mcp_audit_blocks_release",
+        "status": "eight_package_lock_rehearsals_passed_pending_artifact_and_final_application_acceptance",
         "pull_request": 901,
-        "head_sha": "7dee7e060e8bc825a3fc390edc06463b39b9ccb8",
-        "git": "committed_open_draft_pr",
+        "head_sha": "df298c3fc35317d594cb17a59a37ff42a1bf9a09",
+        "lease_commit": "7e8fdc7f875aa4dcf3a536685fc580f5f9a065b2",
+        "report": "docs/project/SEO-MCP-COMMONMARK-SECURITY-REHEARSAL-2026-12-10.md",
+        "report_commit": "5aaf63b9b0cf2331dc67dbd712c3f5597252542b",
         "ci": {
-          "isolated_run": 48593895102,
-          "isolated_head": "a91c2e8d53a7732c8a17dc3c74fea55ed9963efc",
-          "matrix_jobs": 2,
-          "conclusion": "success",
-          "locked_audit_at_isolated_run": "no advisories on either candidate",
-          "tests_per_job": {
-            "versions": 5,
-            "fixture_autoload": 1,
-            "validation": 2,
-            "leap_day": 1,
-            "offline_psr7_request": 1
-          },
-          "final_head_security": {
-            "run": 48594740623,
-            "job": 149324089531,
-            "conclusion": "failure",
-            "advisory": "GHSA-m25c-38v7-94p8"
-          },
-          "final_head_mcp_contract": {
-            "run": 48594740456,
-            "jobs": [
-              149324090143,
-              149324090989
-            ],
-            "conclusion": "failure",
-            "cause": "same mandatory audit"
-          },
-          "other_final_head_workflows": {
-            "success": 6,
-            "in_progress": 1,
-            "scope": "observed after final commit; no completion claim for running workflow"
-          }
+          "initial_scope_rejected": 48663033078,
+          "commonmark_audit_failed": 48663192723,
+          "final_rehearsal": 48663453970,
+          "successful_jobs": [
+            149570196057,
+            149570196726
+          ],
+          "scope": "both isolated exact version/reference, unchanged unrelated packages, locked audit, no-dev installation, platform check, eight version checks and synthetic behavior; final application/MCP authorization tests not executed"
         },
-        "candidate": {
-          "updated": {
-            "laravel/framework": "13.46.0",
-            "guzzlehttp/guzzle": "8.6.4",
-            "guzzlehttp/psr7": "3.6.1",
-            "nesbot/carbon": "3.15.2"
-          },
-          "added": {
-            "symfony/polyfill-time": "1.42.0"
-          },
-          "removed": 0,
+        "artifacts": {
           "develop": {
-            "packages_before": 99,
-            "packages_after": 100,
-            "lock_sha256": "92dffec4bd355f384d14a03e486c8a7e84456c49e3fc9b71a6456b602c04c3fe",
-            "git_blob": "101e1bcd14287b09863df7e122d03c1931071afb",
-            "artifact": 16428535592
+            "count": 101,
+            "id": 16463848040,
+            "ci_sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
           },
           "production_baseline": {
-            "packages_before": 90,
-            "packages_after": 91,
-            "lock_sha256": "fdd0a45085bea99110a80fed57f3f6b8a39d8483a4c0c017d5c46176ec3e571c",
-            "artifact": 16427886269
+            "count": 92,
+            "id": 16464820284,
+            "ci_sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
           },
-          "scope": "both downloaded lock bytes independently hashed; not a new bounded file manifest"
+          "independently_rehashed": false
         },
         "live": {
           "framework": "13.43.0",
+          "mcp": "1.2.1",
           "guzzle": "8.5.4",
           "carbon": "3.13.1",
           "packages": 90,
           "metadata_hashes_read": 6,
-          "scope": "read-only, not locked backup"
+          "scope": "approved read-only; no locked backup"
         },
+        "git": "workflow committed to draft PR; prior candidate lock still present",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "two_work_receipts_written",
-        "report": "docs/project/SEO-FRESH-DEPENDENCY-SECURITY-RESOLUTION-2026-12-10.md",
-        "report_commit": "7234d222582b7d1d39fdd275c002a59a6bb1bd4a",
-        "rollback": "Close draft PR901 or revert its isolated commits; no production rollback applicable",
+        "private_brain": "written",
+        "rollback": "revert isolated workflow commits or close draft; no production rollback needed",
         "blockers": [
-          "Final exact-head mandatory security and MCP contract audit failed on laravel/mcp v1.2.1, GHSA-m25c-38v7-94p8; upstream supported remediation and fresh gate required; no audit bypass",
-          "Reconcile earlier PR883/884, independent review, new exact file delta and application Composer metadata preimages, reviewed profile and durable private backup/rollback under shared locks, runtime fence/drain and activation plus HTTP acceptance",
-          "No production install, final acceptance or Google receipt"
-        ]
+          "Independently verify and commit artifact bytes, mandatory exact-head application and MCP gates, independent review",
+          "Reconcile earlier PRs and live metadata; derive exact file delta, reviewed profile, shared locks, private backup and runtime fence before installation"
+        ],
+        "cost": "zero"
       },
-      "next_action": "Verify official Laravel MCP advisory and supported remediation separately; retain existing access controls and mandatory audit. Reconcile PR883/884 with byte-exact PR901 candidate, derive new limited file delta and reviewed release profile only after security gate passes."
+      "next_action": "Independently rehash lock artifacts, commit exact develop bytes, run final full application and MCP gates, then derive production-scoped reviewed release delta and reconcile preimages under shared locks."
     },
     "run_receipts": [
       {
@@ -2816,6 +2776,64 @@
           "independent review",
           "security audit remains blocked on PR901"
         ]
+      },
+      {
+        "run_id": "growth-20261210-2228-mcp-audit-rehearsal",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "9af3b4aca9da9a4ee887c8aeedd86d99187e5896",
+        "started_at_utc": "2026-12-10T22:28:28Z",
+        "lease_expires_at_utc": "2026-12-10T23:00:00Z",
+        "phase": "offline_mcp_audit_rehearsal",
+        "note": "PR901 only: bounded MCP candidate at upstream signed release, unchanged unrelated packages and mandatory audit. No application, translation, policy or production mutation.",
+        "completed_date_utc": "2026-12-10",
+        "status": "eight_package_lock_rehearsals_passed_pending_artifact_and_final_application_acceptance",
+        "pull_request": 901,
+        "head_sha": "df298c3fc35317d594cb17a59a37ff42a1bf9a09",
+        "lease_commit": "7e8fdc7f875aa4dcf3a536685fc580f5f9a065b2",
+        "report": "docs/project/SEO-MCP-COMMONMARK-SECURITY-REHEARSAL-2026-12-10.md",
+        "report_commit": "5aaf63b9b0cf2331dc67dbd712c3f5597252542b",
+        "ci": {
+          "initial_scope_rejected": 48663033078,
+          "commonmark_audit_failed": 48663192723,
+          "final_rehearsal": 48663453970,
+          "successful_jobs": [
+            149570196057,
+            149570196726
+          ],
+          "scope": "both isolated exact version/reference, unchanged unrelated packages, locked audit, no-dev installation, platform check, eight version checks and synthetic behavior; final application/MCP authorization tests not executed"
+        },
+        "artifacts": {
+          "develop": {
+            "count": 101,
+            "id": 16463848040,
+            "ci_sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
+          },
+          "production_baseline": {
+            "count": 92,
+            "id": 16464820284,
+            "ci_sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
+          },
+          "independently_rehashed": false
+        },
+        "live": {
+          "framework": "13.43.0",
+          "mcp": "1.2.1",
+          "guzzle": "8.5.4",
+          "carbon": "3.13.1",
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "scope": "approved read-only; no locked backup"
+        },
+        "git": "workflow committed to draft PR; prior candidate lock still present",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "revert isolated workflow commits or close draft; no production rollback needed",
+        "blockers": [
+          "Independently verify and commit artifact bytes, mandatory exact-head application and MCP gates, independent review",
+          "Reconcile earlier PRs and live metadata; derive exact file delta, reviewed profile, shared locks, private backup and runtime fence before installation"
+        ],
+        "cost": "zero"
       }
     ]
   }
