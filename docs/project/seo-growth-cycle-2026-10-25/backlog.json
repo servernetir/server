@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261210-1630-fresh-security-gate",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "dc794b63114042cf0f1f1403978cabd182bf90ef",
+      "started_at_utc": "2026-12-10T16:30:00Z",
+      "lease_expires_at_utc": "2026-12-10T17:00:00Z",
+      "phase": "isolated_targeted_dependency_resolution",
+      "note": "Independent isolated fresh audit candidate for Laravel, Guzzle, Carbon; no writes to existing PR883/884, translation, live application or profiles. Preserve previous receipts. No production install."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
