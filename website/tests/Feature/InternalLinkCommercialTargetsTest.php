@@ -43,7 +43,7 @@ class InternalLinkCommercialTargetsTest extends TestCase
                 'domain.search' => ['/domains', []],
             ] as $routeName => [$path, $sharedLocales]) {
                 $shared = in_array($locale, $sharedLocales, true);
-                $url = $shared ? 'https://servernet.cloud/'.$locale.$path : route('en.'.$routeName);
+                $url = $shared ? url($locale.$path) : route('en.'.$routeName);
                 $anchor = '~<a href="'.preg_quote(e($url), '~').'"([^>]*)>(.*?)</a>~s';
                 $this->assertSame(1, preg_match($anchor, $section, $link), $locale.' '.$routeName);
                 if ($shared) {
