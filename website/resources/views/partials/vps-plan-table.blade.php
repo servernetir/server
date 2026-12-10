@@ -20,10 +20,23 @@
   @else
   <div class="section-head"><span class="badge">{{ __('vps-catalog.live') }}</span><h2>{{ __('vps-catalog.plans') }}</h2><p>{{ __('vps-catalog.intro') }}</p></div>
   @if($vpsRows)
+  @php
+    $catalogRows = collect($vpsRows);
+    $catalogCollator = class_exists(\Collator::class) ? \Collator::create(app()->getLocale()) : null;
+    $catalogCompare = static function (string $left, string $right) use ($catalogCollator): int {
+        $comparison = $catalogCollator instanceof \Collator ? $catalogCollator->compare($left, $right) : false;
+
+        return $comparison === false ? strcmp($left, $right) : $comparison;
+    };
+    $catalogCountries = $hourlyPage
+        ? $catalogRows->unique('country')->sort(fn (array $a, array $b): int => $catalogCompare($a['country_label'], $b['country_label']))
+        : collect();
+    $catalogCities = $catalogRows->unique('location')->sort(fn (array $a, array $b): int => $catalogCompare($a['city'], $b['city']));
+  @endphp
   <form class="vpsc-filters" data-vps-filters role="search">
     <label>{{ __('vps-catalog.search') }}<input type="search" data-vps-search placeholder="{{ __('vps-catalog.search_hint') }}"></label>
-    @if($hourlyPage)<label>{{ __('vps-catalog.country') }}<select data-vps-country><option value="">{{ __('vps-catalog.all') }}</option>@foreach(collect($vpsRows)->unique('country')->sortBy('country_label') as $r)<option value="{{ $r['country'] }}">{{ $r['country_label'] }}</option>@endforeach</select></label>@endif
-    <label>{{ __('vps-catalog.city') }}<select data-vps-city><option value="">{{ __('vps-catalog.all') }}</option>@foreach(collect($vpsRows)->unique('location')->sortBy('city') as $r)<option value="{{ $r['location'] }}" data-country="{{ $r['country'] }}">{{ $r['city'] }}</option>@endforeach</select></label>
+    @if($hourlyPage)<label>{{ __('vps-catalog.country') }}<select data-vps-country><option value="">{{ __('vps-catalog.all') }}</option>@foreach($catalogCountries as $r)<option value="{{ $r['country'] }}">{{ $r['country_label'] }}</option>@endforeach</select></label>@endif
+    <label>{{ __('vps-catalog.city') }}<select data-vps-city><option value="">{{ __('vps-catalog.all') }}</option>@foreach($catalogCities as $r)<option value="{{ $r['location'] }}" data-country="{{ $r['country'] }}">{{ $r['city'] }}</option>@endforeach</select></label>
     <label>{{ __('vps-catalog.cpu') }}<select data-vps-cpu><option value="">{{ __('vps-catalog.all') }}</option>@foreach(collect($vpsRows)->pluck('cpu')->unique()->sort() as $cpu)<option value="{{ $cpu }}">{{ fa_num($cpu) }} vCPU</option>@endforeach</select></label>
     <label>{{ __('vps-catalog.ram') }}<select data-vps-ram><option value="">{{ __('vps-catalog.all') }}</option>@foreach(collect($vpsRows)->unique('ram_mb')->sortBy('ram_mb') as $r)<option value="{{ $r['ram_mb'] }}">{{ $r['ram'] }}</option>@endforeach</select></label>
     @if(collect($vpsRows)->contains('unmetered', true))<label>{{ __('vps-catalog.traffic_filter') }}<select data-vps-traffic><option value="">{{ __('vps-catalog.all') }}</option><option value="unmetered">{{ __('vps-catalog.unmetered_only') }}</option></select></label>@endif
