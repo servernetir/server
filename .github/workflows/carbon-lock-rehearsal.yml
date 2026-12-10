@@ -1,0 +1,63 @@
+name: Isolated Carbon lock rehearsal
+on:
+  push:
+    branches: [growth/carbon-lock-rehearsal-20261210]
+    paths: ['.github/workflows/carbon-lock-rehearsal.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      COMPOSER_NO_INTERACTION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Resolve only Carbon and necessary dependency in disposable directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/carbon-stage"
+          cp website/composer.json website/composer.lock "$RUNNER_TEMP/carbon-stage/"
+          cd "$RUNNER_TEMP/carbon-stage"
+          export COMPOSER_HOME="$RUNNER_TEMP/carbon-composer-home"
+          test ! -e .env
+          cp composer.lock original.lock
+          composer update nesbot/carbon:3.15.2 --with-dependencies --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          python3 - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          before=json.loads(Path('original.lock').read_text())
+          after=json.loads(Path('composer.lock').read_text())
+          for k in set(before)|set(after):
+              if k not in ('packages','packages-dev'):
+                  assert before.get(k)==after.get(k), k
+          for section in ('packages','packages-dev'):
+              a={p['name']:p for p in before[section]}
+              b={p['name']:p for p in after[section]}
+              changed={n for n in a.keys()|b.keys() if a.get(n)!=b.get(n)}
+              assert changed <= ({'nesbot/carbon','symfony/polyfill-time'} if section=='packages' else set()), changed
+              if section=='packages':
+                  assert b['nesbot/carbon']['version']=='3.15.2'
+                  assert 'nesbot/carbon' in changed
+                  assert not (a.keys()-b.keys())
+                  for name in sorted(changed):
+                      print('LOCK_RECORD '+json.dumps(b[name],ensure_ascii=False,separators=(',',':')))
+          print('LOCK_SHA256 '+hashlib.sha256(Path('composer.lock').read_bytes()).hexdigest())
+          PY
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          mkdir -p app database/factories database/seeders
+          printf '%s\n' '<?php function servernet_carbon_fixture(): bool { return true; }' > app/helpers.php
+          composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+          composer check-platform-reqs --no-dev --no-plugins
+          php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::getPrettyVersion("nesbot/carbon")!=="3.15.2" || Composer\InstalledVersions::getPrettyVersion("laravel/framework")!=="v13.44.1") exit(1); $d=Carbon\CarbonImmutable::parse("2024-02-29 12:00:00","UTC"); if ($d->isoFormat("YYYY-MM-DD")!=="2024-02-29" || Carbon\CarbonInterval::fromString("1h 30m")->totalMinutes!=90 || $d->addDay()->toDateString()!=="2024-03-01") exit(2); echo "Carbon version, Laravel version and three ordinary date fixtures passed".PHP_EOL;'
