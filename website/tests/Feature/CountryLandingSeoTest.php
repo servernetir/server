@@ -10,6 +10,41 @@ class CountryLandingSeoTest extends TestCase
 {
     use \Illuminate\Foundation\Testing\RefreshDatabase;
 
+    public function test_catalog_geography_filters_use_the_page_alphabet_and_keep_plan_order(): void
+    {
+        $this->assertTrue(class_exists(\Collator::class));
+        foreach ([
+            'fr' => [['France', 'Lyon'], ['États-Unis', 'Évry']],
+            'tr' => [['Danimarka', 'Denizli'], ['Çekya', 'Çorum']],
+            'az' => [['Fransa', 'Füzuli'], ['Əlcəzair', 'Ərdəbil']],
+        ] as $locale => [$later, $earlier]) {
+            app()->setLocale($locale);
+            $vpsRows = [];
+            foreach (['ZZ' => $later, 'AA' => $earlier] as $country => [$label, $city]) {
+                $vpsRows[] = [
+                    'country' => $country, 'country_label' => $label, 'city' => $city, 'location' => $country.'-01',
+                    'name' => 'Plan '.$country, 'cpu' => 2, 'cpu_kind' => 'Shared', 'arch' => 'x86_64',
+                    'ram_mb' => 4096, 'ram' => '4 GB', 'disk' => '40 GB', 'traffic' => '1 TB',
+                    'monthly' => 100, 'hourly' => 1, 'monthly_label' => '100', 'hourly_label' => '1',
+                    'setup_label' => null, 'flag_svg' => null, 'flag' => '',
+                    'monthly_url' => '/fixture/'.$country, 'hourly_url' => '/fixture/'.$country,
+                ];
+            }
+
+            $html = view('partials.vps-plan-table', ['hourlyPage' => true, 'vpsRows' => $vpsRows])->render();
+            foreach (['country' => ['', 'AA', 'ZZ'], 'city' => ['', 'AA-01', 'ZZ-01']] as $filter => $expected) {
+                $this->assertSame(1, preg_match('~<select data-vps-'.$filter.'>(.*?)</select>~s', $html, $options));
+                preg_match_all('~<option value="([^"]*)"~', $options[1], $values);
+                $this->assertSame($expected, $values[1], $locale.' '.$filter);
+            }
+
+            preg_match_all('~<tr data-vps-row[^>]+data-country="([^"]+)"~', $html, $rows);
+            $this->assertSame(['ZZ', 'AA'], $rows[1]);
+            $this->assertStringContainsString('value="AA-01" data-country="AA"', $html);
+            $this->assertStringContainsString('href="/fixture/ZZ"', $html);
+        }
+    }
+
     public function test_country_marketing_renders_localized_guidance_and_schema_without_changing_other_products(): void
     {
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
