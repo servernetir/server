@@ -603,14 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261210-0433-carbon-lock-candidate",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "549de70c34fb59983a92db200bb34f735535bc99",
-      "started_at_utc": "2026-12-10T04:33:09Z",
-      "lease_expires_at_utc": "2026-12-10T05:03:09Z",
-      "scope": "isolated Carbon 3.15.2 lock candidate and audit; no production mutation"
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1117,67 +1110,112 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "private_map_output_hardened_new_carbon_audit_blocker",
+      "status": "carbon_minimal_lock_audited_open_pr_pending_full_ci_and_vendor_scope",
       "latest_receipt": {
-        "run_id": "growth-20261210-0127-framework-private-map-output",
+        "run_id": "growth-20261210-0433-carbon-lock-candidate",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "9b462a2147fbdb22f7c1ae3789e69fd7a0676ecb",
-        "lease_commit": "5ee424f43e74a8499c9c7edeb10df10ac698a406",
+        "base_sha": "549de70c34fb59983a92db200bb34f735535bc99",
+        "lease_commit": "b5430e5997a35f594d3afc171ef5637dd5c8e066",
         "completed_date_utc": "2026-12-10",
-        "outcome": "private_map_output_hardened_new_carbon_audit_blocker",
-        "pull_request": 831,
-        "tested_head_sha": "aa737a88f789de88075f032d67a10c821f4debf2",
-        "candidate_commits": [
-          "1de5bd2250cb9e04919d17b2913cbd5683c2e5f6",
-          "aa737a88f789de88075f032d67a10c821f4debf2"
+        "outcome": "carbon_minimal_lock_audited_open_pr_pending_full_ci_and_vendor_scope",
+        "pull_request": 883,
+        "head_sha": "d245ba20f6670fab7b1796d914a635382de2835c",
+        "rehearsal": {
+          "branch": "growth/carbon-lock-rehearsal-20261210",
+          "initial_run": 48473091279,
+          "initial_result": "rejected nine updates plus one install by exact allowlist",
+          "final_run": 48473167312,
+          "final_head": "5a761575d8e5ee5dde6c0c2dee7e8263ab3280ef",
+          "final_result": "success",
+          "lock_sha256": "7f1d9e84cb119765766023a5be593583d741c453257e27d1fb25a81d152c9156",
+          "tests": [
+            "Composer validate",
+            "Composer audit locked including dev, no advisories",
+            "isolated no-dev install",
+            "platform requirements",
+            "two version checks",
+            "three ordinary date fixtures"
+          ],
+          "scope": "disposable CI stage; no production DB or runtime tests; local Git DNS unavailable"
+        },
+        "pr_ci": [
+          {
+            "id": 48473297449,
+            "name": "Security regression",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296472,
+            "name": "Incident reliability regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48473296496,
+            "name": "Browser push notification checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296487,
+            "name": "Email preference consent checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296570,
+            "name": "Arvan traffic financial regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48473296471,
+            "name": "Offline targeted Arvan finance inspection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296468,
+            "name": "Route source integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296444,
+            "name": "Administrator MCP security contract",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296459,
+            "name": "Cloud account quota regressions",
+            "status": "completed",
+            "conclusion": "success"
+          }
         ],
-        "tests": {
-          "local_helper_tests_passed": 3,
-          "baseline_umask_modes": [
-            "0666",
-            "0644",
-            "0600"
-          ],
-          "fixed_umask_modes": [
-            "0600",
-            "0600",
-            "0600"
-          ],
-          "scope": "extracted helper fixture in isolated temporary directory, not actual maps or full checkout"
-        },
-        "ci": {
-          "push": 48448806515,
-          "pr": 48448809197,
-          "isolated_delta": 48448809037,
-          "conclusion": "failure",
-          "cause": "fresh Carbon advisories in mandatory Composer audit; new regression tests not reached",
-          "advisories": [
-            "CVE-2026-141398",
-            "CVE-2026-140253"
-          ]
-        },
         "live": {
           "framework": "v13.43.0",
           "carbon": "3.13.1",
           "package_count": 90,
           "metadata_hashes_read": 6,
-          "scope": "fresh approved read-only observation, not locked backup"
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only, not locked backup"
         },
         "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_launcher_dry_run_guest_exit_1",
-        "rollback": "Scoped revert of two candidate commits on PR831 branch; no production rollback",
-        "report": "docs/project/SEO-FRAMEWORK-PRIVATE-MAP-OUTPUT-2026-12-10.md",
-        "report_commit": "023032da9150ca54421e7152aa7a79b98a2d8b24",
+        "rollback": "Do not merge candidate or revert the single lock commit if required; no production rollback applicable. Rehearsal workflow confined to separate branch.",
+        "report": "docs/project/SEO-CARBON-SECURITY-LOCK-2026-12-10.md",
         "blockers": [
-          "Current mandatory audit fails on Carbon 3.13.1; no exception",
-          "Full exact-head CI and independent review pending",
-          "Prior 50-path framework-only candidate scope no longer sufficient for current audit; regenerate reviewed pins and scope after remediation",
-          "Private stage, locked preimage/backup, runtime fence/drain, activation and HTTP acceptance pending"
-        ]
+          "Full PR CI and independent review remain required",
+          "Current 100-package development lock is not the 90-package production lock; generate exact scoped audited production candidate from reconciled live baseline, including Carbon and time polyfill",
+          "PR831 framework-only 50-path scope not sufficient; reviewed profile, private stage, locked preimage/backup, runtime fence/drain and activation/HTTP acceptance remain pending"
+        ],
+        "report_commit": "cbd752aa9859e430b21fb45d2e6687701bde17c2"
       },
-      "next_action": "Review compatible fixed Carbon release from official evidence; build and audit new isolated lock, regenerate exact reviewed candidate pins and scope, and rerun full CI. Do not install old framework-only candidate or bypass audit; then complete independent review and guarded runtime acceptance."
+      "next_action": "Review PR883 exact lock and full CI. Reconcile production baseline separately and rebuild limited, audited Laravel plus Carbon plus required time polyfill candidate; regenerate exact transaction pins and obtain independently reviewed scope and runtime admission fence before guarded installation."
     },
     "run_receipts": [
       {
@@ -2415,6 +2453,110 @@
           "Prior 50-path framework-only candidate scope no longer sufficient for current audit; regenerate reviewed pins and scope after remediation",
           "Private stage, locked preimage/backup, runtime fence/drain, activation and HTTP acceptance pending"
         ]
+      },
+      {
+        "run_id": "growth-20261210-0433-carbon-lock-candidate",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "549de70c34fb59983a92db200bb34f735535bc99",
+        "lease_commit": "b5430e5997a35f594d3afc171ef5637dd5c8e066",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "carbon_minimal_lock_audited_open_pr_pending_full_ci_and_vendor_scope",
+        "pull_request": 883,
+        "head_sha": "d245ba20f6670fab7b1796d914a635382de2835c",
+        "rehearsal": {
+          "branch": "growth/carbon-lock-rehearsal-20261210",
+          "initial_run": 48473091279,
+          "initial_result": "rejected nine updates plus one install by exact allowlist",
+          "final_run": 48473167312,
+          "final_head": "5a761575d8e5ee5dde6c0c2dee7e8263ab3280ef",
+          "final_result": "success",
+          "lock_sha256": "7f1d9e84cb119765766023a5be593583d741c453257e27d1fb25a81d152c9156",
+          "tests": [
+            "Composer validate",
+            "Composer audit locked including dev, no advisories",
+            "isolated no-dev install",
+            "platform requirements",
+            "two version checks",
+            "three ordinary date fixtures"
+          ],
+          "scope": "disposable CI stage; no production DB or runtime tests; local Git DNS unavailable"
+        },
+        "pr_ci": [
+          {
+            "id": 48473297449,
+            "name": "Security regression",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296472,
+            "name": "Incident reliability regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48473296496,
+            "name": "Browser push notification checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296487,
+            "name": "Email preference consent checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296570,
+            "name": "Arvan traffic financial regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48473296471,
+            "name": "Offline targeted Arvan finance inspection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296468,
+            "name": "Route source integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296444,
+            "name": "Administrator MCP security contract",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296459,
+            "name": "Cloud account quota regressions",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "live": {
+          "framework": "v13.43.0",
+          "carbon": "3.13.1",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only, not locked backup"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_launcher_dry_run_guest_exit_1",
+        "rollback": "Do not merge candidate or revert the single lock commit if required; no production rollback applicable. Rehearsal workflow confined to separate branch.",
+        "report": "docs/project/SEO-CARBON-SECURITY-LOCK-2026-12-10.md",
+        "blockers": [
+          "Full PR CI and independent review remain required",
+          "Current 100-package development lock is not the 90-package production lock; generate exact scoped audited production candidate from reconciled live baseline, including Carbon and time polyfill",
+          "PR831 framework-only 50-path scope not sufficient; reviewed profile, private stage, locked preimage/backup, runtime fence/drain and activation/HTTP acceptance remain pending"
+        ],
+        "report_commit": "cbd752aa9859e430b21fb45d2e6687701bde17c2"
       }
     ]
   }
