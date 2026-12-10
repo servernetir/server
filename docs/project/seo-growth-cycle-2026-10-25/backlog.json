@@ -603,14 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261210-1927-g22-experiment-gate",
-      "task_id": "G22",
-      "base_sha": "b815d90cef8a42f8f4a8c2f45068d57e922494ac",
-      "started_at_utc": "2026-12-10T19:27:22Z",
-      "expires_at_utc": "2026-12-10T20:12:22Z",
-      "scope": "Offline acquisition experiment decision contract and synthetic tests; no shared app, lockfile, translation, ads or live changes"
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1034,14 +1027,44 @@
         "id": "G22",
         "priority": "P2",
         "title": "Run a profitable acquisition experiment",
-        "status": "blocked_budget_and_attribution",
+        "status": "draft_gate_tested_paid_blocked",
         "depends_on": [
           "G01",
           "G03",
           "G04",
           "G20"
         ],
-        "acceptance": "Prepare concrete experiment and stop rule; paid spend requires a specified budget, destination and accepted measurement."
+        "acceptance": "Prepare concrete experiment and stop rule; paid spend requires a specified budget, destination and accepted measurement.",
+        "latest_receipt": {
+          "run_id": "growth-20261210-1927-g22-experiment-gate",
+          "task_id": "G22",
+          "base_sha": "b815d90cef8a42f8f4a8c2f45068d57e922494ac",
+          "date": "2026-12-10",
+          "status": "draft_gate_tested_paid_blocked",
+          "git": {
+            "pr": 908,
+            "head_sha": "86b1b0152a5040bd2d95b9af8983a0b9956c1910",
+            "state": "open_draft",
+            "report_commit": "d3289ebbb517034f0910001e4f7b8d16cc9895b6"
+          },
+          "tests": {
+            "synthetic_v8_passed": 35,
+            "full_checkout": false,
+            "ci": "no runs observed"
+          },
+          "install": "not performed",
+          "production": "not accepted; draft only",
+          "rollback": "close draft PR or revert isolated candidate commits; no production rollback needed",
+          "brain": "written",
+          "cost": "zero",
+          "blockers": [
+            "explicit approved budget",
+            "G01/G03/G04/G20 acceptance",
+            "actual delivered contribution and attribution reconciliation",
+            "independent review",
+            "security audit remains blocked on PR901"
+          ]
+        }
       },
       {
         "id": "G23",
@@ -2754,6 +2777,36 @@
           "Final exact-head mandatory security and MCP contract audit failed on laravel/mcp v1.2.1, GHSA-m25c-38v7-94p8; upstream supported remediation and fresh gate required; no audit bypass",
           "Reconcile earlier PR883/884, independent review, new exact file delta and application Composer metadata preimages, reviewed profile and durable private backup/rollback under shared locks, runtime fence/drain and activation plus HTTP acceptance",
           "No production install, final acceptance or Google receipt"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-1927-g22-experiment-gate",
+        "task_id": "G22",
+        "base_sha": "b815d90cef8a42f8f4a8c2f45068d57e922494ac",
+        "date": "2026-12-10",
+        "status": "draft_gate_tested_paid_blocked",
+        "git": {
+          "pr": 908,
+          "head_sha": "86b1b0152a5040bd2d95b9af8983a0b9956c1910",
+          "state": "open_draft",
+          "report_commit": "d3289ebbb517034f0910001e4f7b8d16cc9895b6"
+        },
+        "tests": {
+          "synthetic_v8_passed": 35,
+          "full_checkout": false,
+          "ci": "no runs observed"
+        },
+        "install": "not performed",
+        "production": "not accepted; draft only",
+        "rollback": "close draft PR or revert isolated candidate commits; no production rollback needed",
+        "brain": "written",
+        "cost": "zero",
+        "blockers": [
+          "explicit approved budget",
+          "G01/G03/G04/G20 acceptance",
+          "actual delivered contribution and attribution reconciliation",
+          "independent review",
+          "security audit remains blocked on PR901"
         ]
       }
     ]
