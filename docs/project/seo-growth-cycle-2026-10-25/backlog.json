@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261210-0127-framework-private-map-output",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "9b462a2147fbdb22f7c1ae3789e69fd7a0676ecb",
+      "started_at_utc": "2026-12-10T01:27:00Z",
+      "lease_expires_at_utc": "2026-12-10T01:57:00Z",
+      "phase": "offline_private_map_output_permissions",
+      "note": "PR831 isolated source and fixtures only; no production writes, no shared translation files."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
