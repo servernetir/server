@@ -67,6 +67,34 @@ def prepare(old, reviewed, output):
     print("Candidate 91 packages; lock SHA256=" + sha(output / "after" / "composer.lock"))
 
 
+# Fresh read-only live observation, 2026-12-10; aggregate digests only.
+# These pins are NOT locked transaction preimages or installation authorization.
+OBSERVED_TREES = {
+    "vendor/laravel/framework/": (1953, "0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483"),
+    "vendor/nesbot/carbon/": (928, "654f4d55d37db734f74f689d7cf2b0063ff29530c31274b6ecf0d8a42252e67c"),
+    "vendor/symfony/polyfill-time/": (0, None),
+    "vendor/composer/": (12, "e0054735e843113c5adb96aed22173c09670250486e455d03d2069bad3d43e5f"),
+}
+OBSERVED_AUTOLOAD = "f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439"
+
+
+def tree_summary(entries, prefix):
+    subset = {p: v for p, v in entries.items() if p.startswith(prefix)}
+    digest = hashlib.sha256(json.dumps(subset, sort_keys=True, separators=(",", ":")).encode()).hexdigest() if subset else None
+    return len(subset), digest
+
+
+def reconcile_observation(entries, observed=OBSERVED_TREES, autoload=OBSERVED_AUTOLOAD):
+    result = {prefix: tree_summary(entries, prefix) == expected
+              for prefix, expected in observed.items()}
+    result["vendor/autoload.php"] = entries.get("vendor/autoload.php") == autoload
+    # Code package mismatch invalidates the isolated baseline. Generated
+    # metadata mismatch instead requires live-aware reconciliation, not copying.
+    require(all(result[p] for p in observed if p != "vendor/composer/"),
+            "observed package tree differs from isolated baseline")
+    return result
+
+
 def verify_installed(root):
     lock = index(json.loads((root / "composer.lock").read_text()))
     installed = index(json.loads((root / "vendor/composer/installed.json").read_text()))
@@ -81,6 +109,10 @@ def delta(before, after):
     verify_installed(before)
     verify_installed(after)
     a, b = inventory(before), inventory(after)
+    observation = reconcile_observation(a)
+    print(json.dumps({"read_only_preimage_comparison": observation,
+                      "locked_preimages_verified": False,
+                      "production_install_authorized": False}, sort_keys=True))
     changes = []
     counts = {}
     prefixes = ("vendor/laravel/framework/", "vendor/nesbot/carbon/", "vendor/symfony/polyfill-time/", "vendor/composer/")
@@ -107,6 +139,26 @@ class ScopeTests(unittest.TestCase):
         self.reviewed = {"packages": [{"name": n, "version": v[1]} for n,v in UPDATES.items()] +
                          [{"name": n, "version": v} for n,v in ADDITIONS.items()] +
                          [{"name": "fixture/p1", "version": "2"}, {"name": "unrelated/new", "version": "1"}]}
+    def test_observation_exact_and_metadata_drift(self):
+        entries = {"vendor/laravel/framework/a": "a", "vendor/nesbot/carbon/a": "b",
+                   "vendor/composer/map": "c", "vendor/autoload.php": "d"}
+        observed = {p: tree_summary(entries, p) for p in OBSERVED_TREES}
+        self.assertTrue(all(reconcile_observation(entries, observed, "d").values()))
+        entries["vendor/composer/map"] = "changed"
+        entries["vendor/autoload.php"] = "changed"
+        result = reconcile_observation(entries, observed, "d")
+        self.assertFalse(result["vendor/composer/"])
+        self.assertFalse(result["vendor/autoload.php"])
+        self.assertTrue(result["vendor/nesbot/carbon/"])
+
+    def test_observation_package_drift_and_unexpected_addition(self):
+        entries = {"vendor/laravel/framework/a": "a", "vendor/nesbot/carbon/a": "b"}
+        observed = {p: tree_summary(entries, p) for p in OBSERVED_TREES}
+        for path in ("vendor/nesbot/carbon/a", "vendor/symfony/polyfill-time/bootstrap.php"):
+            changed = dict(entries, **{path: "unexpected"})
+            with self.assertRaises(ValueError):
+                reconcile_observation(changed, observed, "d")
+
     def test_exact_scope(self):
         out = candidate(self.old, self.reviewed)
         self.assertEqual(len(index(out)), 91)
