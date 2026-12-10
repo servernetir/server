@@ -85,8 +85,7 @@
     $hrefLangUrls = match (true) {
         $isRealMarketHome && ($marketPage ?? 'home') !== 'home' => $marketAlternates,
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
-        request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
-        request()->routeIs('gpu', 'en.gpu', 'tr.gpu') => \App\Support\InternationalMarket::sharedPageAlternateUrls('gpu'),
+        ($sharedSitePage = \App\Support\InternationalMarket::sharedPageForRoute(request()->route()?->getName())) !== null => \App\Support\InternationalMarket::sharedPageAlternateUrls($sharedSitePage),
         $isCompactMarket => $marketAlternates,
         ! empty($altUrls) && is_array($altUrls) => $altUrls,
         default => $localeUrls,

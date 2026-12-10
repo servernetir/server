@@ -39,7 +39,7 @@ final class InternationalMarket
     ];
 
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly', 'gpu'];
+    public const SHARED_PAGES = ['hourly', 'gpu', 'vps', 'ai'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
@@ -49,7 +49,30 @@ final class InternationalMarket
         'gpu' => ['ui.gpu_meta_t', 'ui.gpu_meta_d', 'ui.gpu_meta_d_nop', 'ui.gpu_h1', 'ui.gpu_cta', 'ui.gpu_apps_t',
             'ui.gpu_apps_d', 'ui.gpu_hourly_t', 'ui.gpu_hourly_d', 'ui.gpu_per_hour', 'ui.gpu_use1_t',
             'gpu.faq_title', 'gpu.faq1_q', 'gpu.faq12_a', 'gpu.app_llm_details', 'gpu.app_nb_details'],
+        'vps' => ['ui.sol_h1', 'ui.from', 'ui.mo', 'ui.traffic', 'ui.nav_contact'],
+        'ai' => ['ai.title', 'ai.desc', 'ai.faq', 'ai.docs', 'ai_experience.hero_title', 'ai_experience.hero_lead'],
     ];
+
+    /** The real site controller action behind each shared full page. */
+    public const SHARED_RENDERERS = [
+        'hourly' => [\App\Http\Controllers\HourlyVpsController::class, 'show'],
+        'gpu' => [\App\Http\Controllers\GpuController::class, 'show'],
+        'vps' => [\App\Http\Controllers\CloudCatalogController::class, 'index'],
+        'ai' => [\App\Http\Controllers\AiStorefrontController::class, 'home'],
+    ];
+
+    /** The shared page a site route (fa/en/tr) shows, if it is one. */
+    public static function sharedPageForRoute(?string $routeName): ?string
+    {
+        $base = preg_replace('/^(?:en|tr)\./', '', (string) $routeName);
+        foreach (self::SHARED_PAGES as $page) {
+            if ($base === self::baseRoute($page) && self::PAGES[$page]['params'] === []) {
+                return $page;
+            }
+        }
+
+        return null;
+    }
 
     /** Console route name prefix of the cloud store in a pilot language. */
     public const CONSOLE_STORE_ROUTE_PREFIX = 'console-store.';

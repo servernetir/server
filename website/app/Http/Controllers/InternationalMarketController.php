@@ -9,7 +9,7 @@ use Illuminate\View\View;
 
 final class InternationalMarketController extends Controller
 {
-    public function show(string $marketLocale, string $marketPage): View
+    public function show(string $marketLocale, string $marketPage): mixed
     {
         abort_unless(isset(InternationalMarket::PAGES[$marketPage]), 404);
 
@@ -37,14 +37,13 @@ final class InternationalMarketController extends Controller
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
         }
 
-        if ($shared && $marketPage === 'hourly') {
-            // The real hourly page, prices in EUR like every non-Persian page.
-            return app(HourlyVpsController::class)->show()->with($market + ['marketFullHome' => true]);
-        }
+        if ($shared && isset(InternationalMarket::SHARED_RENDERERS[$marketPage])) {
+            // The real site page; prices in EUR like every non-Persian page.
+            // Ordering and sign-in hand off to English.
+            [$controller, $method] = InternationalMarket::SHARED_RENDERERS[$marketPage];
+            $page = app()->call([app($controller), $method]);
 
-        if ($shared && $marketPage === 'gpu') {
-            // The real GPU page. Ordering and sign-in hand off to English.
-            return app(GpuController::class)->show()->with($market + ['marketFullHome' => true]);
+            return $page instanceof View ? $page->with($market + ['marketFullHome' => true]) : $page;
         }
 
         if ($marketPage === 'gpu') {
