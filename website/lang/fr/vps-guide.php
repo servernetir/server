@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'country_link' => 'VPS :country',
+    'country_link' => 'Serveurs VPS — :country',
     'jump' => 'Liens rapides du guide des serveurs',
     'plans' => 'Comparer les offres et les tarifs',
     'selection' => 'Guide de choix de localisation',
@@ -15,7 +15,7 @@ return [
     'dev_text' => 'Pour tester une nouvelle version, apprendre Linux ou réaliser une tâche temporaire, calculez le temps de réservation et le coût total. Vérifiez l’accès SSH et la compatibilité des outils de votre projet dans les détails de l’offre et du système d’exploitation.',
     'dev_link' => 'Lire le guide de connexion SSH à Linux',
     'worker_title' => 'Automatisation et traitements en arrière-plan',
-    'worker_text' => 'Pour des workers, des conteneurs ou des traitements planifiés, adaptez la mémoire, la concurrence et le stockage des résultats à votre charge réelle. Les applications nécessitant CUDA ou une carte graphique demandent une évaluation distincte d’un service GPU.',
+    'worker_text' => 'Pour des tâches en arrière-plan, des conteneurs ou des traitements planifiés, adaptez la mémoire, la concurrence et le stockage des résultats à votre charge réelle. Les applications nécessitant CUDA ou une carte graphique demandent une évaluation distincte d’un service GPU.',
     'worker_link' => 'Découvrir les serveurs GPU à l’heure',
     'hourly' => 'Calculer le coût horaire d’un VPS pour un projet temporaire',
     'catalog' => 'Comparer les offres VPS de toutes les localisations',
