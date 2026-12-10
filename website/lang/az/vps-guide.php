@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'country_link' => ':country VPS',
+    'country_link' => 'Virtual serverlər — :country',
     'jump' => 'Server bələdçisinin sürətli keçidləri',
     'plans' => 'Planları və qiymətləri müqayisə edin',
     'selection' => 'Məkan seçimi bələdçisi',
@@ -15,7 +15,7 @@ return [
     'dev_text' => 'Yeni buraxılışın sınağı, Linux öyrənmək və ya müvəqqəti tapşırıq üçün rezerv müddətini və ümumi xərci hesablayın. Plan və əməliyyat sistemi məlumatlarında SSH girişini və layihə alətlərinizlə uyğunluğu yoxlayın.',
     'dev_link' => 'Linux SSH bağlantı bələdçisini oxuyun',
     'worker_title' => 'Avtomatlaşdırma və fon emalı',
-    'worker_text' => 'Worker-lər, konteynerlər və ya planlı emal üçün yaddaşı, paralelliyi və çıxış yaddaşını faktiki yükünüzə uyğunlaşdırın. CUDA və ya qrafik kartı tələb edən tətbiqlər üçün ayrıca GPU xidməti qiymətləndirilməlidir.',
+    'worker_text' => 'Fon tapşırıqları, konteynerlər və ya planlı emal üçün yaddaşı, paralelliyi və çıxış yaddaşını faktiki yükünüzə uyğunlaşdırın. CUDA və ya qrafik kartı tələb edən tətbiqlər üçün ayrıca GPU xidməti qiymətləndirilməlidir.',
     'worker_link' => 'Saatlıq GPU serverlərini araşdırın',
     'hourly' => 'Müvəqqəti layihə üçün saatlıq VPS xərcini hesablayın',
     'catalog' => 'Bütün məkanlarda VPS planlarını müqayisə edin',
