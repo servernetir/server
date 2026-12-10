@@ -50,6 +50,31 @@ class PublicPageStylesTest extends TestCase
         }
     }
 
+    public function test_hourly_buying_guide_uses_the_shared_cards_and_locale_digits(): void
+    {
+        config([
+            'international-market.enabled_locales' => 'ru,az,fr,ar',
+            'international-market.shared_hourly_locales' => ['ru', 'az', 'fr', 'ar'],
+        ]);
+
+        foreach ([
+            'fa' => ['۱', '۲', '۳', '۴'],
+            'en' => ['1', '2', '3', '4'],
+            'tr' => ['1', '2', '3', '4'],
+            'ru' => ['1', '2', '3', '4'],
+            'az' => ['1', '2', '3', '4'],
+            'fr' => ['1', '2', '3', '4'],
+            'ar' => ['١', '٢', '٣', '٤'],
+        ] as $locale => $steps) {
+            $path = ($locale === 'fa' ? '' : '/'.$locale).'/vps/hourly';
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('~<section[^>]+id="buying-guide"[^>]*>(.*?)</section>~s', $html, $guide), $path);
+            $this->assertStringContainsString(e(__('hourly.guide_title', [], $locale)), $guide[1], $path);
+            preg_match_all('~<span class="hv-guide-n">([^<]+)</span>~', $guide[1], $numbers);
+            $this->assertSame($steps, $numbers[1], $path);
+        }
+    }
+
     public function test_only_explicit_public_paths_are_eligible_in_three_locales(): void
     {
         foreach (['', '/en', '/tr'] as $prefix) {
