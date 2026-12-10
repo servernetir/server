@@ -31,7 +31,8 @@ jobs:
           export COMPOSER_HOME="$RUNNER_TEMP/carbon-composer-home"
           test ! -e .env
           cp composer.lock original.lock
-          composer update nesbot/carbon:3.15.2 --with-dependencies --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          unset COMPOSER_NO_AUDIT
+          composer update nesbot/carbon:3.15.2 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --no-progress
           python3 - <<'PY'
           import json, hashlib
           from pathlib import Path
