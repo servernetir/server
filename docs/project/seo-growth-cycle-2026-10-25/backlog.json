@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261210-0127-framework-private-map-output",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "9b462a2147fbdb22f7c1ae3789e69fd7a0676ecb",
-      "started_at_utc": "2026-12-10T01:27:00Z",
-      "lease_expires_at_utc": "2026-12-10T01:57:00Z",
-      "phase": "offline_private_map_output_permissions",
-      "note": "PR831 isolated source and fixtures only; no production writes, no shared translation files."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1118,56 +1110,67 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
+      "status": "private_map_output_hardened_new_carbon_audit_blocker",
       "latest_receipt": {
-        "run_id": "growth-20261209-1032-framework-ci-path-coverage",
+        "run_id": "growth-20261210-0127-framework-private-map-output",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "08268d435a9646d15745408dafd9aa2cddf32d77",
-        "lease_commit": "27594f14e024798964480e887d474e18686aea98",
-        "completed_date_utc": "2026-12-09",
-        "outcome": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
+        "base_sha": "9b462a2147fbdb22f7c1ae3789e69fd7a0676ecb",
+        "lease_commit": "5ee424f43e74a8499c9c7edeb10df10ac698a406",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "private_map_output_hardened_new_carbon_audit_blocker",
         "pull_request": 831,
-        "tested_head_sha": "42378f45c8bbb25637bd2cf80112b4e2483ad3bf",
-        "ci": {
-          "push": 48282306767,
-          "pr": 48282321649,
-          "conclusion": "success",
-          "pr_merge_sha": "2ac794344eab8a9576e22aa78ca0d69fa1eba1ad",
-          "pr_base_sha": "27594f14e024798964480e887d474e18686aea98"
-        },
+        "tested_head_sha": "aa737a88f789de88075f032d67a10c821f4debf2",
+        "candidate_commits": [
+          "1de5bd2250cb9e04919d17b2913cbd5683c2e5f6",
+          "aa737a88f789de88075f032d67a10c821f4debf2"
+        ],
         "tests": {
-          "local_path_fixtures": 30,
-          "prior_missed_positive_cases": 16,
-          "transaction_contract_each_ci": 18,
-          "reconcile_each_ci": 8,
-          "verifier_each_ci_passed": 11,
-          "verifier_each_ci_skipped": 2,
-          "php_validation_each_ci": 4,
-          "composer_audit": "no advisories",
-          "scope": "actual new CI logs, isolated branch and temporary merge; local V8 literal/prefix path fixtures; no production DB or runtime test"
+          "local_helper_tests_passed": 3,
+          "baseline_umask_modes": [
+            "0666",
+            "0644",
+            "0600"
+          ],
+          "fixed_umask_modes": [
+            "0600",
+            "0600",
+            "0600"
+          ],
+          "scope": "extracted helper fixture in isolated temporary directory, not actual maps or full checkout"
+        },
+        "ci": {
+          "push": 48448806515,
+          "pr": 48448809197,
+          "isolated_delta": 48448809037,
+          "conclusion": "failure",
+          "cause": "fresh Carbon advisories in mandatory Composer audit; new regression tests not reached",
+          "advisories": [
+            "CVE-2026-141398",
+            "CVE-2026-140253"
+          ]
         },
         "live": {
           "framework": "v13.43.0",
+          "carbon": "3.13.1",
           "package_count": 90,
-          "metadata_hashes_match": 6,
+          "metadata_hashes_read": 6,
           "scope": "fresh approved read-only observation, not locked backup"
         },
-        "review": "independent exact-head review not obtained",
         "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written",
-        "rollback": "Scoped revert of 42378f45c8bbb25637bd2cf80112b4e2483ad3bf on PR831 branch; no production rollback",
-        "report": "docs/project/SEO-FRAMEWORK-CI-DEPENDENCY-COVERAGE-2026-12-09.md",
-        "report_commit": "2fd7c13cb53f7cf85e5d7e509709fca07368eb16",
+        "private_brain": "not_written_launcher_dry_run_guest_exit_1",
+        "rollback": "Scoped revert of two candidate commits on PR831 branch; no production rollback",
+        "report": "docs/project/SEO-FRAMEWORK-PRIVATE-MAP-OUTPUT-2026-12-10.md",
+        "report_commit": "023032da9150ca54421e7152aa7a79b98a2d8b24",
         "blockers": [
-          "independent exact-head review absent",
-          "two original fixed archive tests skipped; real private stage and locked production backup not verified",
-          "dedicated installed exact vendor profile and reviewed runtime admission fence/drain pending",
-          "production activation and HTTP acceptance not performed"
+          "Current mandatory audit fails on Carbon 3.13.1; no exception",
+          "Full exact-head CI and independent review pending",
+          "Prior 50-path framework-only candidate scope no longer sufficient for current audit; regenerate reviewed pins and scope after remediation",
+          "Private stage, locked preimage/backup, runtime fence/drain, activation and HTTP acceptance pending"
         ]
       },
-      "next_action": "Obtain independent exact-head review of PR831. Complete real private stage, locked preimage/backup, dedicated installed profile, reviewed runtime admission fence/drain, conflict-guarded rollback and coordinated activation/HTTP acceptance. No dependent production release before acceptance."
+      "next_action": "Review compatible fixed Carbon release from official evidence; build and audit new isolated lock, regenerate exact reviewed candidate pins and scope, and rerun full CI. Do not install old framework-only candidate or bypass audit; then complete independent review and guarded runtime acceptance."
     },
     "run_receipts": [
       {
@@ -2345,6 +2348,65 @@
           "Live controller divergence needs exact reconciliation, scoped manifest and reviewed profile",
           "Laravel vendor prerequisite remains uninstalled",
           "No live publication or search/AI citation acceptance"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-0127-framework-private-map-output",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "9b462a2147fbdb22f7c1ae3789e69fd7a0676ecb",
+        "lease_commit": "5ee424f43e74a8499c9c7edeb10df10ac698a406",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "private_map_output_hardened_new_carbon_audit_blocker",
+        "pull_request": 831,
+        "tested_head_sha": "aa737a88f789de88075f032d67a10c821f4debf2",
+        "candidate_commits": [
+          "1de5bd2250cb9e04919d17b2913cbd5683c2e5f6",
+          "aa737a88f789de88075f032d67a10c821f4debf2"
+        ],
+        "tests": {
+          "local_helper_tests_passed": 3,
+          "baseline_umask_modes": [
+            "0666",
+            "0644",
+            "0600"
+          ],
+          "fixed_umask_modes": [
+            "0600",
+            "0600",
+            "0600"
+          ],
+          "scope": "extracted helper fixture in isolated temporary directory, not actual maps or full checkout"
+        },
+        "ci": {
+          "push": 48448806515,
+          "pr": 48448809197,
+          "isolated_delta": 48448809037,
+          "conclusion": "failure",
+          "cause": "fresh Carbon advisories in mandatory Composer audit; new regression tests not reached",
+          "advisories": [
+            "CVE-2026-141398",
+            "CVE-2026-140253"
+          ]
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "carbon": "3.13.1",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "scope": "fresh approved read-only observation, not locked backup"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_launcher_dry_run_guest_exit_1",
+        "rollback": "Scoped revert of two candidate commits on PR831 branch; no production rollback",
+        "report": "docs/project/SEO-FRAMEWORK-PRIVATE-MAP-OUTPUT-2026-12-10.md",
+        "report_commit": "023032da9150ca54421e7152aa7a79b98a2d8b24",
+        "blockers": [
+          "Current mandatory audit fails on Carbon 3.13.1; no exception",
+          "Full exact-head CI and independent review pending",
+          "Prior 50-path framework-only candidate scope no longer sufficient for current audit; regenerate reviewed pins and scope after remediation",
+          "Private stage, locked preimage/backup, runtime fence/drain, activation and HTTP acceptance pending"
         ]
       }
     ]
