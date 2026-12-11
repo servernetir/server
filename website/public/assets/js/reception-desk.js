@@ -29,7 +29,7 @@
     const dateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'medium'});
     const dateOnly = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium'});
     const statuses = {incoming:'تماس ورودی',ended:'پایان‌یافته',missed:'بی‌پاسخ',unknown:'پایان تأیید نشده',active:'فعال',awaiting_provision:'در انتظار تحویل',suspended:'معلق',expired:'منقضی',pending:'در انتظار',failed:'ناموفق',provision_failed:'خطای تحویل',transferring:'در حال انتقال'};
-    const state = {rows:[], selection:null, detail:null, loaded:false, dirty:false, saving:false, polling:false, page:0, more:false, lastIncoming:null, drafts:new Map(), detailSeq:0, ready:false};
+    const state = {rows:[], selection:null, detail:null, loaded:false, dirty:false, saving:false, polling:false, page:0, more:false, drafts:new Map(), detailSeq:0, ready:false};
     const notice = (s,warn=false) => { $('notice').hidden=!s; $('notice').textContent=s; $('notice').classList.toggle('warn',warn); };
     const pill = (s,type) => { $('connection').textContent=s; $('connection').className='pill'+(type?' '+type:''); };
     const date = (v, only=false) => { const d = new Date(v); return v && Number.isFinite(d.getTime()) ? (only?dateOnly:dateTime).format(d) : '—'; };
@@ -98,9 +98,121 @@
             }
         }
     });
+    const usualTitle = document.title;
+    let activeRings = new Set(), alertCall = null, audioContext = null, alertsOn = false, notification = null;
+    const ringToggle = $('ring-toggle');
+    function chime() {
+        if (audioContext?.state !== 'running') return;
+        for (const [offset, frequency] of [[0, 660], [.2, 880]]) {
+            const osc = audioContext.createOscillator(), volume = audioContext.createGain();
+            const t = audioContext.currentTime + offset;
+            osc.frequency.value = frequency;
+            volume.gain.setValueAtTime(.001, t);
+            volume.gain.exponentialRampToValueAtTime(.13, t + .025);
+            volume.gain.exponentialRampToValueAtTime(.001, t + .18);
+            osc.connect(volume); volume.connect(audioContext.destination);
+            osc.start(t); osc.stop(t + .2);
+        }
+    }
+    ringToggle?.addEventListener('click', async () => {
+        if (ringToggle.disabled) return;
+        ringToggle.disabled = true;
+        try {
+            if (alertsOn) {
+                alertsOn = false;
+                notification?.close();
+            } else {
+                const Audio = window.AudioContext || window.webkitAudioContext;
+                if (Audio) {
+                    audioContext ??= new Audio();
+                    await audioContext.resume();
+                    chime();
+                }
+                alertsOn = audioContext?.state === 'running';
+                if ('Notification' in window) {
+                    if (Notification.permission === 'default') await Notification.requestPermission();
+                    alertsOn ||= Notification.permission === 'granted';
+                }
+            }
+        } catch { alertsOn = audioContext?.state === 'running'; }
+        finally {
+            ringToggle.disabled = false;
+            ringToggle.setAttribute('aria-pressed', String(alertsOn));
+            ringToggle.textContent = alertsOn ? 'خاموش‌کردن زنگ و اعلان' : 'فعال‌کردن زنگ و اعلان';
+        }
+    });
+    function updateRings(rows) {
+        const ringing = rows.filter(row => row.ringing === true);
+        const fresh = ringing.find(row => !activeRings.has(row.id));
+        activeRings = new Set(ringing.map(row => row.id));
+        alertCall = fresh || ringing[0] || null;
+        $('ring-banner').hidden = !alertCall;
+        if (!alertCall) {
+            document.title = usualTitle;
+            notification?.close(); notification = null;
+            return;
+        }
+        const label = 'تماس ورودی' + (alertCall.number ? ' از ' + alertCall.number : '');
+        if ($('ring-message').textContent !== label) $('ring-message').textContent = label;
+        document.title = '☎ تماس ورودی | میز منشی';
+        if (!fresh) return;
+        $('recording-audio').pause();
+        if (!alertsOn) return;
+        chime();
+        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+            try {
+                notification?.close();
+                notification = new Notification('تماس ورودی سرورنت', {body:'برای پاسخ‌گویی میز منشی را باز کنید.', tag:'servernet-reception'});
+                notification.onclick = () => { window.focus(); notification?.close(); };
+            } catch { /* The in-page alert remains available. */ }
+        }
+    }
+    $('ring-show')?.addEventListener('click', async () => {
+        if (!alertCall || state.saving) return;
+        state.page = 0;
+        $('pages').hidden = true;
+        await select(alertCall.id);
+        $('selected').scrollIntoView({block:'nearest'});
+    });
+    let playback = 0;
+    function stopPlayback() {
+        ++playback;
+        const audio = $('recording-audio');
+        if (!audio) return;
+        audio.pause();
+        audio.removeAttribute('src'); audio.load(); audio.hidden = true;
+        $('recording-player').hidden = true;
+    }
+    $('recording-audio')?.addEventListener('error', () => {
+        if ($('recording-audio').getAttribute('src')) {
+            $('recording-status').textContent = 'پخش فایل ممکن نشد. دوباره روی پخش همین تماس بزنید.';
+        }
+    });
+    async function playRecording(row) {
+        stopPlayback();
+        const seq = playback, audio = $('recording-audio'), status = $('recording-status');
+        const url = detailUrl(row.id) + '/recording';
+        const label = (row.number || 'شماره نامشخص') + '، ' + date(row.started_at);
+        $('recording-player').hidden = false;
+        status.textContent = 'در حال دریافت ضبط ' + label;
+        try {
+            const result = await request(url + '?check=1');
+            if (seq !== playback) return;
+            if (!result.available) { status.textContent = 'هنوز فایل ضبط قابل پخش برای این تماس دریافت نشده.'; return; }
+            status.textContent = 'ضبط تماس ' + label;
+            audio.src = url; audio.hidden = false;
+            await audio.play();
+        } catch (error) {
+            if (seq === playback && error.name !== 'NotAllowedError') {
+                status.textContent = 'دریافت ضبط تماس ممکن نشد. دوباره تلاش کنید.';
+            }
+        }
+    }
     function clearDesk() {
+        updateRings([]);
+        stopPlayback();
         clearAraz();
-        state.ready=false;state.detailSeq++;state.rows=[];state.selection=null;state.detail=null;state.loaded=false;state.dirty=false;state.page=0;state.more=false;state.lastIncoming=null;state.drafts.clear();
+        state.ready=false;state.detailSeq++;state.rows=[];state.selection=null;state.detail=null;state.loaded=false;state.dirty=false;state.page=0;state.more=false;state.drafts.clear();
         $('calls').replaceChildren();$('pages').hidden=true;$('selected').hidden=true;$('empty').hidden=false;
         $('customer-name').textContent='';$('match-status').textContent='';$('greeting').textContent='';
         $('number').textContent='';$('started').textContent='';$('ended').textContent='';$('duration').textContent='—';$('last-event').textContent='';
@@ -131,7 +243,17 @@
             line.append(make('span',statuses[row.state]||'وضعیت نامشخص',row.state==='incoming'?'live-dot':'muted small'));
             line.append(make('span',row.match==='exact'?'شماره تطبیق دارد':row.match==='local'||row.match==='many'?'تطبیق مبهم':'ناشناس','small muted'));
             b.append(line,make('span',date(row.started_at),'small muted'));
-            b.addEventListener('click',()=>select(row.id));host.append(b);
+            b.addEventListener('click',()=>select(row.id));
+            const entry = make('div', undefined, 'history-entry');
+            entry.append(b);
+            if (row.ended_at && ['ended','missed'].includes(row.state)) {
+                const play = make('button', '▶ پخش', 'secondary recording-play');
+                play.type = 'button';
+                play.setAttribute('aria-label', 'پخش ضبط تماس ' + (row.number || '') + '، ' + date(row.started_at));
+                play.addEventListener('click', () => playRecording(row));
+                entry.append(play);
+            }
+            host.append(entry);
         }
     }
     function renderClock() {
@@ -353,21 +475,25 @@
             state.ready=!!data.ready;
             if(!data.ready){clearDesk();pill('راه‌اندازی ناقص','error');notice(data.message||'میز پذیرش آماده نیست.',true);return;}
             pill('متصل','live');
+            const fresh = data.calls.find(row => row.ringing === true && !activeRings.has(row.id));
+            updateRings(data.calls);
+            if (fresh && !state.dirty && !state.saving) {
+                state.page = 0;
+                $('pages').hidden = true;
+            }
             const incoming=data.calls.find(r=>r.state==='incoming');
             const latest=data.calls[0];
             $('last-event').textContent=latest?.last_event_at?'آخرین رویداد ثبت‌شده: '+date(latest.last_event_at):'هنوز رویدادی دریافت نشده است.';
             if(state.page===0){
                 state.rows=data.calls;list(state.rows);
-                const isNew=incoming && incoming.id!==state.lastIncoming;
-                if(incoming) state.lastIncoming=incoming.id;
                 if(!state.selection && (incoming||latest)) await select((incoming||latest).id);
-                else if(isNew && incoming.id!==state.selection){
+                else if(fresh && fresh.id!==state.selection){
                     if(state.dirty||state.saving){notice('تماس تازه دریافت شد؛ پیش‌نویس فعلی حفظ شده است. تماس تازه را از فهرست انتخاب کنید.',true);}
-                    else {await select(incoming.id);notice('تماس ورودی جدید دریافت شد.');}
+                    else {await select(fresh.id);notice('تماس ورودی جدید دریافت شد.');}
                 }else if(!state.dirty && !state.saving)notice('');
                 renderClock();
-            }else if(incoming && incoming.id!==state.lastIncoming){
-                state.lastIncoming=incoming.id;notice('تماس جدید دریافت شد؛ برای مشاهده، تماس‌های تازه را انتخاب کنید.',true);
+            }else if(fresh){
+                notice('تماس تازه دریافت شد؛ یادداشت فعلی حفظ شده است.',true);
             }
         }catch(e){if(e.auth)return;pill('ارتباط پنل نامطمئن','error');notice('به‌روزرسانی تماس ناموفق بود. اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.',true);}
         finally{state.polling=false;}
@@ -410,5 +536,6 @@
     $('security-open')?.addEventListener('click',()=> $('security-dialog').showModal());
     $('security-close')?.addEventListener('click',()=> $('security-dialog').close());
     $('security-form')?.addEventListener('submit',async e=>{e.preventDefault();try{const csrf=document.querySelector('meta[name=csrf-token]').content;const r=await request('/admin/reception/security/pin',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({current_pin:$('current-pin').value,new_pin:$('new-pin').value,new_pin_confirmation:$('new-pin-confirm').value})});$('security-state').textContent=r.message;$('security-form').reset();}catch(e){$('security-state').textContent=e.message;}});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
     poll();window.setInterval(poll,4000);window.setInterval(renderClock,1000);
 })();

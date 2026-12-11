@@ -13,6 +13,7 @@ use App\Models\ServerPart;
 use App\Services\Hermes\ReceptionAraz;
 use App\Services\Shop\PartFinder;
 use App\Services\CloudPhone\CustomerMatcher;
+use App\Services\CloudPhone\ReceptionRecording;
 use App\Services\Dns\HostingDnsStatus;
 use App\Services\Finance\Wallet;
 use Illuminate\Database\Eloquent\Builder;
@@ -145,6 +146,7 @@ final class ReceptionDeskController extends Controller
             'id' => (int) $call->id,
             'number' => $call->caller_number,
             'state' => $state,
+            'ringing' => $state === 'incoming' && $call->started_at?->between(now()->subMinutes(2), now()->addSeconds(10)),
             'match' => $call->match_confidence,
             'started_at' => $call->started_at?->toIso8601String(),
             'ended_at' => $call->ended_at?->toIso8601String(),
@@ -178,6 +180,18 @@ final class ReceptionDeskController extends Controller
             'calls' => collect($rows->items())->map(fn (PhoneCall $call) => $this->row($call))->values(),
             'page' => $page, 'has_more' => $rows->hasMorePages(),
         ]);
+    }
+
+    public function recording(Request $request, string $id, ReceptionRecording $recordings)
+    {
+        abort_unless($this->ready(), 503);
+        $call = $this->calls()->whereKey($id)->whereNotNull('ended_at')->firstOrFail();
+        $record = $recordings->recordingId($call);
+        if ($request->boolean('check')) {
+            return response()->json(['available' => $record !== null]);
+        }
+        abort_if($record === null, 404);
+        return $recordings->audio($record, $request->header('Range'));
     }
 
     public function detail(string $id, CustomerMatcher $matcher, Wallet $wallet)

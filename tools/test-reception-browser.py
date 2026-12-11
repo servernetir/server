@@ -16,16 +16,19 @@ css = (site / 'public/assets/css/reception-desk.css').read_text()
 page = re.sub(r'<link rel="stylesheet".*?>', lambda _: '<style>' + re.sub(r'@font-face\{[^}]+\}', '', css) + '</style>', page)
 page = re.sub(r'{{.*?}}|@csrf|@if\(.*?\)\)|@endif', '', page)
 fixture = """
-const call = {id: 20, number: '00000', state: 'incoming', started_at: '2026-01-01T10:00:00Z'};
+const call = {id: 20, number: '00000', state: 'incoming', ringing:true, started_at: '2026-01-01T10:00:00Z'};
 const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [], domains: []};
-const unknown = {...call,id:21,number:'00001',state:'ended'};
+const unknown = {...call,id:21,number:'00001',state:'ended',ringing:false,ended_at:call.started_at};
 let savedUnknown;
+let mediaUrl;
+HTMLMediaElement.prototype.play = function() { mediaUrl = this.getAttribute('src'); return Promise.resolve(); };
 window.fetch = async (url, options = {}) => {
     if (url === '/call/21/note') savedUnknown = JSON.parse(options.body);
     const data = {
         '/araz': {source:'araz', answer:'راهنمای سرویس نمونه'},
         '/poll': {ready: true, calls: [call, unknown]},
         '/index?part_query=P440ar': {total: 1, items: [{name:'Smart Array P440ar', category:'raid', slug:'p440ar'}]},
+        '/call/21/recording?check=1': {available:true},
         '/call/21': {call:unknown, customer:null, match:'none'},
         '/call/21/note': {note:{version:1,updated_at:call.started_at}},
         '/call/20': {call, customer, match: 'exact'},
@@ -41,6 +44,16 @@ window.addEventListener('load', () => setTimeout(async () => {
     const id = key => document.getElementById(key);
     const assert = (test, msg) => {if (!test) throw Error(msg);};
     try {
+        assert(!id('ring-banner').hidden && id('ring-message').textContent.includes(call.number), 'incoming call banner');
+        assert(document.title.includes('تماس ورودی'), 'tab title alarm');
+        assert(id('calls').querySelectorAll('.recording-play').length === 1, 'ended calls only');
+        id('calls').querySelector('.recording-play').click();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert(mediaUrl === '/call/21/recording', 'play the scoped call');
+        const player = id('recording-audio');
+        id('recent').click();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert(player === id('recording-audio') && player.getAttribute('src') === mediaUrl, 'keep playback on poll');
         assert(id('hosting-results').textContent.includes('ns2.example.test'), 'assigned nameservers');
         const wide = innerWidth >= 900;
         const guide = id('faq-search').closest('details');
@@ -83,7 +96,7 @@ window.addEventListener('load', () => setTimeout(async () => {
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('save-state').textContent.includes('ذخیره شد'), 'saved note');
         id('calls').closest('details').open = true;
-        id('calls').querySelectorAll('button')[1].click();
+        id('calls').querySelectorAll('.call-item')[1].click();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('customer-data').hidden && id('customer-name').textContent.includes('ناشناس'), 'unknown caller');
         id('caller-name').value = 'نام خانوادگی آزمایشی';

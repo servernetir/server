@@ -15,6 +15,8 @@ Route::middleware(EnsureReceptionRuntime::class)->prefix('admin/reception')->nam
         Route::get('/history', [ReceptionDeskController::class, 'history'])->middleware('throttle:30,1')->name('history');
         Route::post('/security/pin', [ReceptionDeskController::class, 'changePin'])->middleware('throttle:5,1')->name('pin.change');
         Route::get('/call/{id}', [ReceptionDeskController::class, 'detail'])->whereNumber('id')->middleware('throttle:40,1')->name('detail');
+        Route::get('/call/{id}/recording', [ReceptionDeskController::class, 'recording'])
+            ->whereNumber('id')->middleware('throttle:60,1')->name('recording');
         Route::get('/call/{id}/hosting/{service}/dns', [ReceptionDeskController::class, 'hostingDns'])
             ->whereNumber('id')->whereNumber('service')->middleware('throttle:90,1')->name('hosting.dns');
         Route::post('/call/{id}/note', [ReceptionDeskController::class, 'note'])->whereNumber('id')->middleware('throttle:20,1')->name('note');
