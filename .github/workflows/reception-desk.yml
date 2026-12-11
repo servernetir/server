@@ -43,3 +43,5 @@ jobs:
         working-directory: website
         run: |
           python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ReceptionDeskTest.php tests/Feature/ReceptionDeskGateTest.php tests/Feature/CloudPhoneWebhookTest.php tests/Feature/AdminRoleBoundaryTest.php tests/Feature/SupportRoleTest.php tests/Feature/AdminAuthOtpTest.php
+      - name: Reception controls at mobile and desktop widths
+        run: python3 tools/test-reception-browser.py
