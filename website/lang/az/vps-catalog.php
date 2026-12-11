@@ -9,7 +9,7 @@ return [
     'plans' => 'Planlar və qiymətlər',
     'intro' => 'Şəhərləri və infrastrukturu bir cədvəldə müqayisə edin. Hər təklifdə mövcud ödəniş variantları göstərilir.',
     'search' => 'Axtarış',
-    'search_hint' => 'Plan, şəhər və ya texniki göstəricilər…',
+    'search_hint' => 'Planın adı, şəhər və ya göstərici (məsələn, 4 vCPU)…',
     'country' => 'Ölkə',
     'city' => 'Şəhər',
     'all' => 'Hamısı',
