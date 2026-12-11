@@ -1,120 +1,155 @@
 @extends('layouts.site')
 
 @section('faOnly', true)
-@section('title', 'دیسکورد ایرانی؛ ساخت سرور اختصاصی در ایران | سرورنت')
-@section('description', 'دنبال دیسکورد ایرانی هستید؟ سرور گفت‌وگوی مستقل با کانال متنی و صوتی، آدرس اختصاصی و میزبانی ایران؛ پلن ساعتی و ماهانه سرورنت.')
+@section('title', 'دیسکورد ایرانی | ساخت سرور اختصاصی در ایران | سرورنت')
+@section('description', 'دیسکورد ایرانی با میزبانی ایران برای تیم‌ها و گروه‌ها. تصاویر محیط برنامه، امکانات گفت‌وگوی متنی و صوتی، پلن‌های ساعتی و ماهانه و تحویل دسترسی مدیر را ببینید.')
+
+@push('head')
+<link rel="stylesheet" href="{{ asset_ver('assets/css/community-product.css') }}">
+<script src="{{ asset_ver('assets/js/community-gallery.js') }}" defer></script>
+@endpush
 
 @section('content')
-<script type="application/ld+json">{!! schema_ld([
-    'name' => 'میزبانی سرور دیسکورد ایرانی - سرور گفت‌وگوی اختصاصی سرورنت',
-    'description' => 'میزبانی مدیریت‌شدهٔ یک سرور گفت‌وگوی مستقل با کانال‌های متنی و صوتی در ایران؛ این سرویس محصول رسمی Discord نیست.',
-    'serviceType' => 'میزبانی مدیریت‌شدهٔ گفت‌وگوی گروهی',
-    'url' => route('community.show'),
-    'provider' => ['@'.'type' => 'Organization', 'name' => 'سرورنت', 'url' => route('home')],
-], 'Service') !!}</script>
+<div class="sn-community">
+  <script type="application/ld+json">{!! schema_ld([
+      'name' => 'گفت‌وگوی اختصاصی سرورنت؛ جایگزین مستقل دیسکورد با میزبانی ایران',
+      'description' => 'میزبانی مدیریت‌شدهٔ سرور مستقل گفت‌وگوی متنی و صوتی در ایران، با نشانی HTTPS و دسترسی مدیر انجمن.',
+      'serviceType' => 'میزبانی مدیریت‌شدهٔ گفت‌وگوی گروهی',
+      'url' => lroute('community.show'),
+      'provider' => ['@'.'type' => 'Organization', 'name' => 'سرورنت', 'url' => lroute('home')],
+  ], 'Service') !!}</script>
 
-<section class="hero hero-sub sol-hero sol-cyan" aria-labelledby="community-title">
-  <div class="sol-hero-glow" aria-hidden="true"></div>
-  <div class="container hero-sub-inner">
-    <h1 id="community-title">دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران</h1>
-    <p class="lead">اگر با جست‌وجوی «دیسکورد ایرانی» به‌دنبال ساخت فضای اختصاصی برای گروهتان هستید، سرور گفت‌وگوی مستقل خود را با کانال‌های متنی و صوتی، آدرس اختصاصی و مدیریت اعضا در زیرساخت ایران راه‌اندازی کنید. این سرویس مستقل از شرکت Discord است.</p>
-    <div class="sol-hero-cta">
-      <a class="btn btn-primary" href="#community-plans">پلن‌ها و شرایط خرید</a>
-      <a class="btn btn-glass" href="#community-delivery">بعد از خرید چه تحویل می‌گیرم؟</a>
+  <section class="community-hero" aria-labelledby="community-title">
+    <div class="container">
+      <div class="community-hero-copy">
+        <p class="community-eyebrow"><span aria-hidden="true"></span>گفت‌وگوی سرورنت · میزبانی اختصاصی در ایران</p>
+        <h1 id="community-title">دیسکورد ایرانی <span>فضای اختصاصی برای گروه شما</span></h1>
+        <p class="community-lead">برای تیم، گروه بازی یا انجمن خودتان، یک فضای گفت‌وگوی متنی و صوتی با آدرس اختصاصی بسازید. سرورنت راه‌اندازی و میزبانی سرور شما در ایران را انجام می‌دهد.</p>
+        <div class="community-actions">
+          <a class="btn btn-primary" href="#community-plans">انتخاب پلن و ساخت سرور<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-glass" href="#community-preview">دیدن محیط برنامه<svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></a>
+        </div>
+        <ul class="community-highlights" aria-label="ویژگی‌های سرویس">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>میزبانی ایران</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>آدرس اختصاصی و HTTPS</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>دسترسی مدیر انجمن</li>
+        </ul>
+      </div>
+      <div class="community-preview" id="community-preview" aria-labelledby="community-preview-title">
+        <div class="community-preview-heading">
+          <h2 id="community-preview-title">قبل از خرید، داخل برنامه را ببینید</h2>
+          <p>تصاویر واقعی محیط سرویس؛ برای دیدن جزئیات، هر تصویر را باز کنید.</p>
+        </div>
+        <div class="community-gallery" data-community-gallery>
+          <figure class="community-shot">
+            <a href="{{ asset_ver('assets/images/community/community-chat.webp') }}" data-community-image data-caption="گفت‌وگوی گروهی و کانال‌های متنی" aria-label="بزرگ‌نمایی تصویر گفت‌وگوی گروهی و کانال‌های متنی">
+              <img src="{{ asset_ver('assets/images/community/community-chat.webp') }}" width="1363" height="936" fetchpriority="high" decoding="async" alt="محیط واقعی دیسکورد ایرانی سرورنت؛ گفت‌وگوی گروهی در کانال متنی">
+              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>مشاهدهٔ تصویر</span>
+            </a>
+            <figcaption>گفت‌وگو و کانال‌های انجمن</figcaption>
+          </figure>
+          <figure class="community-shot">
+            <a href="{{ asset_ver('assets/images/community/community-channels.webp') }}" data-community-image data-caption="تنظیمات کانال انجمن" aria-label="بزرگ‌نمایی تصویر تنظیمات کانال انجمن">
+              <img src="{{ asset_ver('assets/images/community/community-channels.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="نمای واقعی تنظیم نام و دسترسی کانال در سرویس گفت‌وگوی سرورنت">
+              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>مشاهدهٔ تصویر</span>
+            </a>
+            <figcaption>تنظیمات کانال</figcaption>
+          </figure>
+          <figure class="community-shot">
+            <a href="{{ asset_ver('assets/images/community/community-roles.webp') }}" data-community-image data-caption="مدیریت نقش‌ها و دسترسی اعضا" aria-label="بزرگ‌نمایی تصویر مدیریت نقش‌ها و دسترسی اعضا">
+              <img src="{{ asset_ver('assets/images/community/community-roles.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="نمای واقعی تنظیم نقش‌ها و دسترسی اعضا در پنل مدیر انجمن">
+              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>مشاهدهٔ تصویر</span>
+            </a>
+            <figcaption>نقش‌ها و دسترسی اعضا</figcaption>
+          </figure>
+        </div>
+        <p class="community-preview-note">رابط نسخهٔ فعلی برنامه انگلیسی است؛ پیام‌ها و نام کانال‌ها می‌توانند فارسی باشند. نوشته‌ها و کانال‌های این تصاویر برای نمایش محیط برنامه ساخته شده‌اند. در موبایل، تصاویر را به طرفین بکشید.</p>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section" id="community-delivery" aria-labelledby="community-delivery-title">
-  <div class="container">
-    <div class="section-head"><h2 id="community-delivery-title">سرور دیسکورد ایرانی با آدرس و مدیریت اختصاصی</h2></div>
-    <div class="sol-feat-grid">
-      <article class="sol-feat">
-        <span class="sol-feat-ic" aria-hidden="true"><svg class="icon"><use href="#i-link"/></svg></span>
-        <h3>آدرس اختصاصی با HTTPS</h3>
-        <p>پس از پرداخت، سامانه برای سفارش شما یک سرور مستقل در ایران آماده می‌کند. پس از بررسی آماده‌بودن سرویس، آدرس ورود در حساب سرورنت شما نمایش داده می‌شود.</p>
-      </article>
-      <article class="sol-feat">
-        <span class="sol-feat-ic" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span>
-        <h3>دسترسی مدیر انجمن</h3>
-        <p>با حساب مدیر، کانال خصوصی یا عمومی بسازید، ناظر تعیین کنید و انتخاب کنید چه کسی اجازهٔ ورود، نوشتن یا دعوت اعضای جدید را دارد.</p>
-      </article>
-      <article class="sol-feat">
-        <span class="sol-feat-ic" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></span>
-        <h3>گفت‌وگوی متنی و صوتی</h3>
-        <p>برای خبرهای گروه یک کانال متنی و برای بازی یا جلسه یک اتاق صوتی بسازید. اعضا با مرورگر به آدرس اختصاصی جمع شما وصل می‌شوند.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="community-seo-guide" aria-labelledby="community-seo-guide-title">
-  <div class="container">
-    <div class="section-head"><h2 id="community-seo-guide-title">دیسکورد ایرانی؛ عضویت در سرورهای موجود یا ساخت سرور خودتان؟</h2></div>
-    <div class="content-narrow">
-      <p>عبارت <strong>دیسکورد ایرانی</strong> برای همه یک معنی ندارد. بعضی کاربران می‌خواهند سرورهای فارسی و کامیونیتی‌های ایرانی را پیدا کنند و به آن‌ها بپیوندند؛ بعضی دیگر می‌خواهند برای دوستان، تیم بازی، کلاس یا انجمن خودشان یک فضای مستقل بسازند. این صفحه برای گروه دوم است: راه‌اندازی و میزبانی سرور گفت‌وگوی اختصاصی در ایران.</p>
-      <h3>سرور دیسکورد ایرانیِ اختصاصی چه امکاناتی دارد؟</h3>
-      <p>در این سرویس، یک نمونهٔ مستقل از نرم‌افزار گفت‌وگوی گروهی مبتنی بر Fluxer برای شما آماده می‌شود. اعضای گروه از طریق نشانی اختصاصی وارد می‌شوند؛ مدیر می‌تواند کانال متنی و اتاق صوتی ایجاد کند، نقش و سطح دسترسی تعریف کند و با دعوت‌نامه اعضای جدید را اضافه کند. منابع هر سرور از سفارش همان مشتری تأمین می‌شود و فضای گفت‌وگو با حساب‌های عمومی Discord یکی نیست.</p>
-      <h3>تفاوت این سرویس با سرورهای عمومی Discord چیست؟</h3>
-      <p>اگر قصدتان پیدا کردن کامیونیتی‌های موجود، دنبال‌کردن استریمرها یا پیوستن به گروه‌های عمومی است، این محصول جای فهرست سرورهای عمومی را نمی‌گیرد؛ <a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی و فارسی دیسکورد</a> برای آن نیاز مناسب‌تر است. اما اگر می‌خواهید فضای گفت‌وگوی جداگانه‌ای داشته باشید که مدیریت و منابع میزبانی آن در اختیار خودتان باشد، می‌توانید سرور اختصاصی سرورنت را سفارش دهید.</p>
-      <p><strong>نکتهٔ شفافیت:</strong> این محصول، اپلیکیشن رسمی Discord یا نمایندگی آن نیست و حساب‌ها، دوستان، پیام‌ها و سرورهای قبلی Discord را به‌صورت خودکار منتقل نمی‌کند. شما یک محیط مستقل برای اعضای خودتان دریافت می‌کنید.</p>
-      <h3>برای انتخاب پلن دیسکورد ایرانی به چه چیزی توجه کنیم؟</h3>
-      <p>تعداد کاربران هم‌زمان، تعداد افرادی که هم‌زمان از تماس صوتی استفاده می‌کنند و میزان تبادل فایل روی مصرف CPU، RAM و فضای ذخیره‌سازی اثر می‌گذارند. برای شروع، پلن‌های موجود را بر اساس منابع و دورهٔ پرداخت مقایسه کنید. ظرفیت واقعی به الگوی استفادهٔ گروه بستگی دارد؛ بنابراین بدون آزمون بار نمی‌توان عدد ثابتی برای تعداد تماس هم‌زمان تضمین کرد.</p>
-      <p>پس از انتخاب پلن، سفارش از طریق حساب سرورنت ثبت می‌شود. پس از تأیید پرداخت و آماده‌شدن ماشین، آدرس HTTPS و اطلاعات ورود مدیر در حساب کاربری شما قرار می‌گیرد. برای دیدن منابع و هزینه‌ها به <a href="#community-plans">جدول پلن‌های میزبانی سرور دیسکورد ایرانی</a> بروید.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="community-plans" aria-labelledby="community-plans-title">
-  <div class="container">
-    <div class="section-head"><h2 id="community-plans-title">پلن‌های میزبانی در ایران</h2></div>
-    @if(count($plans))
-      <div class="plan-table-wrap">
-        <table class="plan-table">
-          <thead><tr><th scope="col">پلن</th><th scope="col">هستهٔ مجازی</th><th scope="col">رم</th><th scope="col">فضای ذخیره‌سازی</th><th scope="col">ساعتی</th><th scope="col">ماهانه</th></tr></thead>
-          <tbody>
+  <section class="community-section community-plans-section" id="community-plans" aria-labelledby="community-plans-title">
+    <div class="container">
+      <div class="community-section-heading">
+        <span class="community-eyebrow">منابع مشخص، انتخاب ساده</span>
+        <h2 id="community-plans-title">پلن‌های دیسکورد ایرانی با میزبانی ایران</h2>
+        <p>بر اساس منابع موردنیاز گروهتان انتخاب کنید؛ پرداخت ساعتی یا ماهانه را در مرحلهٔ سفارش تعیین می‌کنید.</p>
+      </div>
+      @if(count($plans))
+        <div class="community-plan-grid">
           @foreach($plans as $plan)
-            <tr>
-              <th scope="row">{{ $plan['name'] }}</th>
-              <td>{{ fa_num($plan['cpu']) }}</td><td><bdi>{{ $plan['ram'] }}</bdi></td><td><bdi>{{ $plan['disk'] }}</bdi></td>
-              <td>{{ $plan['hourly'] > 0 ? cloud_hourly_price($plan['hourly']) : 'عرضه نمی‌شود' }}</td>
-              <td>{{ $plan['monthly'] > 0 ? cloud_price($plan['monthly']) : 'عرضه نمی‌شود' }}</td>
-            </tr>
+            @php
+              $ramGb = (int) $plan['ram'];
+              $tierTitle = $ramGb >= 8 ? 'انجمن' : ($ramGb >= 4 ? 'گروه' : 'شروع');
+              $tierDescription = $ramGb >= 8 ? 'منابع بیشتر برای فعالیت گسترده‌تر' : ($ramGb >= 4 ? 'فضای بیشتر برای رشد گروه' : 'برای آغاز و سنجیدن نیاز گروه');
+              $planHref = console_lroute('account.community.store').(isset($plan['slug']) ? '#community-plan-'.rawurlencode($plan['slug']) : '');
+            @endphp
+            <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}" aria-labelledby="community-plan-title-{{ $loop->index }}">
+              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
+              <h3 id="community-plan-title-{{ $loop->index }}">{{ $tierTitle }}</h3>
+              <p class="community-plan-description">{{ $tierDescription }}</p>
+              <p class="community-plan-code"><bdi>{{ $plan['name'] }}</bdi></p>
+              <dl class="community-plan-specs">
+                <div><dt>حافظهٔ RAM</dt><dd><bdi>{{ $plan['ram'] }}</bdi></dd></div>
+                <div><dt>پردازنده</dt><dd>{{ fa_num($plan['cpu']) }} هستهٔ مجازی</dd></div>
+                <div><dt>فضای ذخیره‌سازی</dt><dd><bdi>{{ $plan['disk'] }}</bdi></dd></div>
+              </dl>
+              <div class="community-plan-price">@if($plan['monthly'] > 0)<strong>{{ cloud_price($plan['monthly']) }}</strong> <span>در ماه</span>@else<strong>ماهانه عرضه نمی‌شود</strong>@endif</div>
+              <p class="community-plan-hourly">@if($plan['hourly'] > 0)یا <strong>{{ cloud_hourly_price($plan['hourly']) }}</strong> در ساعت@elseپرداخت ساعتی عرضه نمی‌شود@endif</p>
+              <a class="btn {{ $ramGb === 4 ? 'btn-primary' : 'btn-glass' }}" href="{{ $planHref }}">انتخاب پلن {{ $tierTitle }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <p class="community-plan-included"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>راه‌اندازی خودکار و دسترسی مدیر</p>
+            </article>
           @endforeach
-          </tbody>
-        </table>
-      </div>
-      <div class="sol-hero-cta"><a class="btn btn-primary" href="{{ console_lroute('account.community.store') }}">انتخاب پلن و ادامهٔ سفارش</a></div>
-    @else
-      <div class="sla-doc">
-        <p>در حال حاضر پلنی برای خرید این سرویس در دسترس نیست.</p>
-        <a href="{{ lroute('contact') }}">پرسش دربارهٔ زمان عرضه</a>
-      </div>
-    @endif
-  </div>
-</section>
-
-<section class="section" aria-labelledby="community-faq">
-  <div class="container">
-    <div class="section-head"><h2 id="community-faq">پیش از سفارش</h2></div>
-    <div class="lk-faq">
-      <details class="lk-faq-item">
-        <summary>آیا این سرویس همان دیسکورد ایرانی یا برنامهٔ رسمی Discord است؟</summary>
-        <p>خیر. این یک سرویس مستقل میزبانی سرور گفت‌وگوی گروهی مبتنی بر Fluxer است و به شرکت Discord وابستگی یا نمایندگی رسمی ندارد. اگر منظورتان پیدا کردن گروه‌های عمومی هستید، <a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی و فارسی دیسکورد</a> را ببینید.</p>
-      </details>
-      <details class="lk-faq-item">
-        <summary>آیا می‌توانم سرور یا حساب فعلی Discord را منتقل کنم؟</summary>
-        <p>خیر؛ انتقال خودکار حساب‌ها، پیام‌ها، دوستان یا سرورهای موجود Discord در این محصول ارائه نمی‌شود. این سفارش یک محیط مستقل با حساب‌های جداگانه برای اعضای گروه شما ایجاد می‌کند.</p>
-      </details>
-      <details class="lk-faq-item">
-        <summary>اعضا با چه حسابی وارد می‌شوند؟</summary>
-        <p>هر عضو در آدرس اختصاصی انجمن شما حساب می‌سازد. گفت‌وگوی سرورنت مستقل از شرکت Discord است. عضویت‌ها و پیام‌های قبلی در حساب دیسکورد هر فرد می‌مانند.</p>
-      </details>
-      <details class="lk-faq-item">
-        <summary>چطور منابع مورد نیاز گروه را انتخاب کنم؟</summary>
-        <p>تعداد افرادی که هم‌زمان در تماس هستند و حجم فایل‌هایی که به اشتراک می‌گذارند روی مصرف منابع اثر می‌گذارد. برای سنجیدن نیاز گروه، می‌توانید ابتدا یک پلن ساعتی در دسترس را با اعضای خود امتحان کنید.</p>
-      </details>
+        </div>
+        <p class="community-price-note">قیمت‌های ماهانه پیش از مالیات‌اند؛ مبلغ نهایی در مرحلهٔ سفارش نمایش داده می‌شود. پرداخت ساعتی از اعتبار کیف پول انجام می‌شود. پلن‌های قابل سفارش بر اساس ظرفیت موجود نمایش داده می‌شوند.</p>
+      @else
+        <div class="community-empty" role="status"><h3>ظرفیت تازه در راه است</h3><p>در حال حاضر پلنی برای خرید این سرویس در دسترس نیست.</p><a class="btn btn-glass" href="{{ lroute('contact') }}">پرسش دربارهٔ زمان عرضه</a></div>
+      @endif
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="community-section" id="community-delivery" aria-labelledby="community-delivery-title">
+    <div class="container">
+      <div class="community-section-heading"><span class="community-eyebrow">از سفارش تا شروع گفت‌وگو</span><h2 id="community-delivery-title">یک سرور برای جمع خودتان</h2><p>شما روی اعضا و گفت‌وگوها تمرکز کنید؛ آماده‌سازی سرویس را سرورنت انجام می‌دهد.</p></div>
+      <div class="community-feature-grid">
+        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-link"/></svg></span><h3>آدرس اختصاصی با HTTPS</h3><p>پس از ثبت و پرداخت سفارش، سرور مستقل شما آماده می‌شود. آدرس ورود پس از بررسی آماده‌بودن سرویس در حساب سرورنت قرار می‌گیرد.</p></article>
+        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span><h3>اختیار مدیریت انجمن</h3><p>کانال بسازید، نقش مدیر و ناظر تعریف کنید و سطح دسترسی اعضا را تعیین کنید. فضای گروه مطابق نیاز شما شکل می‌گیرد.</p></article>
+        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></span><h3>کنار هم، با متن و صدا</h3><p>برای خبرها و گفت‌وگوهای روزانه کانال متنی داشته باشید و برای بازی یا جلسه، یک اتاق صوتی در همان محیط بسازید.</p></article>
+      </div>
+      <ol class="community-steps" aria-label="مراحل راه‌اندازی سرویس">
+        <li><span>۱</span><div><h3>انتخاب پلن</h3><p>منابع و دورهٔ پرداخت را مشخص کنید.</p></div></li>
+        <li><span>۲</span><div><h3>ساخت خودکار سرور</h3><p>سرویس و آدرس اختصاصی آماده می‌شوند.</p></div></li>
+        <li><span>۳</span><div><h3>دعوت از اعضا</h3><p>با دسترسی مدیر، گروهتان را راه بیندازید.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="community-section community-guide-section" id="community-seo-guide" aria-labelledby="community-seo-guide-title">
+    <div class="container community-guide">
+      <div><span class="community-eyebrow">انتخاب مناسب برای نیاز شما</span><h2 id="community-seo-guide-title">دیسکورد ایرانی برای تیم، بازی و انجمن</h2><p>اگر با جست‌وجوی «دیسکورد ایرانی» به‌دنبال ساخت فضایی برای گروه خودتان هستید، این سرویس یک محیط مستقل با میزبانی ایران در اختیارتان می‌گذارد. کانال‌های متنی، اتاق‌های صوتی و نقش اعضا را در یک آدرس اختصاصی مدیریت می‌کنید.</p><p>برای انتخاب منابع، تعداد افراد هم‌زمان در گفت‌وگوی صوتی و حجم فایل‌ها را در نظر بگیرید. می‌توانید با یک پلن ساعتی شروع کنید و نیاز واقعی گروه را بسنجید؛ ظرفیت کاربران به الگوی استفاده بستگی دارد.</p></div>
+      <aside class="community-guide-card" aria-labelledby="community-existing-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><h3 id="community-existing-title">دنبال گروه‌های ایرانی موجود هستید؟</h3><p>برای پیدا کردن گروه‌ها و کامیونیتی‌های فارسی در Discord، راهنمای سرورهای ایرانی را ببینید.</p><a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی دیسکورد<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></aside>
+    </div>
+  </section>
+
+  <section class="community-section" aria-labelledby="community-faq">
+    <div class="container">
+      <div class="community-section-heading"><span class="community-eyebrow">پیش از شروع</span><h2 id="community-faq">سؤالات متداول</h2><p>آنچه پیش از خرید سرور گفت‌وگوی اختصاصی لازم است بدانید.</p></div>
+      <div class="community-faq-grid">
+        <details class="community-faq-item"><summary>آیا این سرویس، برنامهٔ رسمی Discord است؟<span aria-hidden="true">+</span></summary><p>این محصول، اپلیکیشن رسمی Discord یا نمایندگی آن نیست؛ یک سرویس مستقل گفت‌وگوی گروهی با میزبانی ایران است. حساب‌ها، دوستان، پیام‌ها و سرورهای قبلی Discord به‌صورت خودکار منتقل نمی‌شوند.</p></details>
+        <details class="community-faq-item"><summary>پس از خرید چه چیزی تحویل می‌گیرم؟<span aria-hidden="true">+</span></summary><p>پس از آماده‌شدن سرویس، آدرس اختصاصی با HTTPS و دسترسی مدیر انجمن در حساب کاربری سرورنت شما نمایش داده می‌شود. از همان پنل می‌توانید وضعیت سرویس خود را ببینید.</p></details>
+        <details class="community-faq-item"><summary>اعضای گروه چطور وارد می‌شوند؟<span aria-hidden="true">+</span></summary><p>هر عضو در آدرس اختصاصی سرویس شما حساب می‌سازد و با دعوت‌نامه به انجمن می‌پیوندد. حساب و عضویت او متعلق به همین محیط مستقل است.</p></details>
+        <details class="community-faq-item"><summary>کدام پلن برای گروه من مناسب است؟<span aria-hidden="true">+</span></summary><p>تعداد کاربران هم‌زمان، تماس‌های صوتی و حجم فایل‌ها روی منابع موردنیاز اثر می‌گذارند. برای شروع و سنجیدن نیاز گروه، پلن ساعتی کوچک‌تر را امتحان کنید؛ برای مصرف بیشتر، منابع بالاتر را در نظر بگیرید.</p></details>
+        <details class="community-faq-item"><summary>پرداخت ساعتی و ماهانه چه تفاوتی دارند؟<span aria-hidden="true">+</span></summary><p>در پرداخت ساعتی، هزینه از اعتبار کیف پول کسر می‌شود. در پرداخت ماهانه، هزینهٔ دوره هنگام سفارش مشخص است. نرخ هر دو روش در پلن‌ها و مبلغ نهایی پیش از ثبت سفارش نمایش داده می‌شود.</p></details>
+        <details class="community-faq-item"><summary>مدیر انجمن چه دسترسی‌هایی دارد؟<span aria-hidden="true">+</span></summary><p>مدیر می‌تواند کانال متنی و اتاق صوتی بسازد، نقش اعضا و سطح دسترسی آن‌ها را تنظیم کند و دعوت‌نامه‌های گروه را مدیریت کند.</p></details>
+      </div>
+      <div class="community-closing"><div><h2>جای گفت‌وگوی گروهتان را بسازید</h2><p>پلن‌ها را مقایسه کنید و از منابع مناسب گروهتان شروع کنید.</p></div><a class="btn btn-primary" href="#community-plans">مشاهدهٔ پلن‌ها<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </section>
+
+  <dialog class="community-lightbox" data-community-lightbox aria-labelledby="community-lightbox-caption">
+    <div class="community-lightbox-bar"><p id="community-lightbox-caption"></p><button type="button" class="community-lightbox-close" data-community-close aria-label="بستن تصویر">بستن<span aria-hidden="true">×</span></button></div>
+    <img data-community-full-image alt="" width="1363" height="936">
+    <div class="community-lightbox-controls"><button type="button" data-community-previous aria-label="تصویر قبلی">→ <span>قبلی</span></button><span data-community-position aria-live="polite"></span><button type="button" data-community-next aria-label="تصویر بعدی"><span>بعدی</span> ←</button></div>
+  </dialog>
+</div>
 @endsection

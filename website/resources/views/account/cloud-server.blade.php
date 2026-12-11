@@ -254,7 +254,11 @@
       <span class="cb-live"><i></i>{{ __('ui.cs_build_live') }}</span>
     </div>
     <div class="pnl-sec-b">
+      @if(app()->getLocale() === 'fa' && \App\Services\Cloud\ManagedCommunityCatalog::handles($service))
+        <p class="cb-lead">سرور اختصاصی شما در حال آماده‌سازی است. راه‌اندازی برنامه، تنظیم آدرس و HTTPS و بررسی دسترسی مدیر چند مرحله دارد. پس از تأیید آماده‌بودن سرویس، اطلاعات ورود در همین صفحه نمایش داده می‌شود.</p>
+      @else
       <p class="cb-lead">{!! __($dedicatedGpu ? 'dedicated_gpu.delivery_wait' : ($gpuLine ? (\App\Services\Cloud\GpuCapacityOrders::unpaid($service) ? 'ui.gpu_building_unpaid' : 'ui.cs_building_gpu_p') : 'ui.cs_building_p')) !!}</p>
+      @endif
 
       <ol class="cb-steps" id="cb-steps" data-stage="{{ $stageIdx }}"
           data-status-url="{{ lroute('account.cloud.status', $service) }}">
