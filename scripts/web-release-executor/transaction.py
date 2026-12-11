@@ -43,7 +43,8 @@ from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from seo_kb_scope import SEO_KB_RELEASE, expected_rows as seo_kb_rows
-from seo_commercial_scope import SEO_COMMERCIAL_RELEASES, expected_rows as seo_commercial_rows
+from seo_commercial_scope import (SEO_COMMERCIAL_RELEASES, COMMUNITY_UX_RELEASE,
+                                  COMMUNITY_UX_ASSET_DESTINATIONS, expected_rows as seo_commercial_rows)
 from iran_catalog_compat_scope import IRAN_CATALOG_RELEASE, expected_rows as iran_catalog_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
@@ -353,10 +354,14 @@ def validate_transaction_scope(rows, *, release=None):
                                     and destination == 'servernet_app/public/assets/css/home-localization.css')
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
         is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
+        # WebP and the application-public copies are admitted only when
+        # every row matches the complete independently enrolled release.
+        is_community_ux_exception = (release == COMMUNITY_UX_RELEASE
+                                     and destination in COMMUNITY_UX_ASSET_DESTINATIONS)
         is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
         web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
         if (not (is_app or is_asset or web_exception or is_reception_exception or is_seo_exception or is_jalali_exception or is_commercial_exception
-                 or is_browser_push_exception or is_shared_home_exception)
+                 or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
