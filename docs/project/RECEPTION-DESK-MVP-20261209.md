@@ -24,3 +24,7 @@ Tests: website/tests/Feature/ReceptionDeskTest.php; existing CloudPhoneWebhookTe
 
 
 Friendly entry: `/reception/` redirects to the console login. PIN `141414` is stored as a hash, rate-limited, and changeable from the desk. Individual account login and 2FA remain required.
+
+## راهنمای فروش منشی
+
+پاسخ‌های GPU ساعتی و خرید کارت فیزیکی و پرسش‌های هر ۱۴ دستهٔ قطعات در «راهنمای پاسخ‌گویی» قرار دارند. جست‌وجوی سؤال محلی است. «یافتن مدل در فروشگاه قطعات» از همان جست‌وجوی عمومی فروشگاه روی قطعات فعال استفاده می‌کند و لینک هر مدل را در میز نشان می‌دهد. استعلام قیمت، موجودی و سازگاری از مسیر فروش انجام می‌شود.

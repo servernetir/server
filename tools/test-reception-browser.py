@@ -20,6 +20,7 @@ const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting:
 window.fetch = async (url) => {
     const data = {
         '/poll': {ready: true, calls: [call]},
+        '/index?part_query=P440ar': {total: 1, items: [{name:'Smart Array P440ar', category:'raid', slug:'p440ar'}]},
         '/call/20': {call, customer, match: 'exact'},
         '/call/20/hosting/1/dns': {status: 'mismatch', expected: ['ns1.example.test', 'ns2.example.test']},
         '/call/20/note': {note: {version: 1, updated_at: call.started_at}}
@@ -42,9 +43,21 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('faq-search').value = 'هاست';
         id('faq-search').dispatchEvent(new Event('input'));
         const matches = [...id('faq-list').children].filter(item => !item.hidden);
-        assert(matches.length > 0 && matches.length < 17, 'relevant questions');
+        assert(matches.length > 0 && matches.length < id('faq-list').children.length, 'relevant questions');
         matches[0].querySelector('summary').click();
         assert(matches[0].open && matches[0].querySelector('p').offsetHeight, 'answer disclosure');
+        for (const [term, expected] of [['ترمینال','Jupyter'],['سی پی یو','پردازنده'],['هارد','SAS'],['یو پی اس','پشتیبانی']]) {
+            id('faq-search').value = term;
+            id('faq-search').dispatchEvent(new Event('input'));
+            const row = [...id('faq-list').children].find(item => !item.hidden);
+            assert(row && row.textContent.includes(expected), 'keyword ' + term);
+            if (term !== 'ترمینال') assert(row.textContent.includes('۰۹۱۴۲۲۲۳۳۴۳'), 'parts contact');
+        }
+        id('faq-search').value = 'P440ar';
+        id('faq-search').dispatchEvent(new Event('input'));
+        id('parts-search').requestSubmit();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert(id('parts-matches').querySelector('a').href === 'https://servernet.cloud/parts/raid/p440ar', 'live catalog detail');
         id('summary').value = 'درخواست نمونه';
         id('summary').dispatchEvent(new Event('input'));
         id('note-form').requestSubmit();

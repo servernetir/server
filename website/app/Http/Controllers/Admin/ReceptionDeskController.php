@@ -9,6 +9,8 @@ use App\Models\Domain;
 use App\Models\PhoneCall;
 use App\Models\ReceptionCallNote;
 use App\Models\Service;
+use App\Models\ServerPart;
+use App\Services\Shop\PartFinder;
 use App\Services\CloudPhone\CustomerMatcher;
 use App\Services\Dns\HostingDnsStatus;
 use App\Services\Finance\Wallet;
@@ -79,9 +81,28 @@ final class ReceptionDeskController extends Controller
         return response()->json(['message' => 'رمز ورود میز پذیرش تغییر کرد.']);
     }
 
-    public function index()
+    public function index(Request $request, PartFinder $finder)
     {
-        return response()->view('reception.index');
+        if (! $request->expectsJson() || ! $request->has('part_query')) {
+            return response()->view('reception.index');
+        }
+
+        $input = $request->validate(['part_query' => ['required', 'string', 'max:60']]);
+        $query = PartFinder::normalize($input['part_query']);
+        if (mb_strlen($query) < 2) {
+            return response()->json(['items' => [], 'total' => 0]);
+        }
+
+        $ids = $finder->ids($query, null, null);
+        if ($ids === []) {
+            return response()->json(['items' => [], 'total' => 0]);
+        }
+        $first = array_slice($ids, 0, 6);
+        $parts = ServerPart::query()->active()->whereIn('id', $first)->get(['id', 'slug', 'category', 'name'])->keyBy('id');
+        $items = collect($first)->map(fn ($id) => $parts->get($id))->filter()
+            ->map(fn (ServerPart $part) => ['name' => $part->label('fa'), 'category' => $part->category, 'slug' => $part->slug])->values();
+
+        return response()->json(['items' => $items, 'total' => count($ids)]);
     }
 
     private function extensions(): array

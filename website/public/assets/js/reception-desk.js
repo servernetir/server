@@ -155,16 +155,72 @@
         }
     }
 
-    const foldSearch = value => value.toLocaleLowerCase('fa').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌\s]+/g,' ').trim();
-    $('faq-search').addEventListener('input', event => {
-        const query = foldSearch(event.target.value);
-        let matches = 0;
-        for (const item of $('faq-list').children) {
-            item.hidden = !foldSearch(item.dataset.topic+' '+item.textContent).includes(query);
-            if (item.hidden) item.open = false;
-            else matches++;
+    let partsSearchVersion = 0;
+    const purchaseInfo = 'برای استعلام، پارت‌نامبر، عکس یا اسم قطعه رو در واتساپ یا بله به شمارهٔ ۰۹۱۴۲۲۲۳۳۴۳ بفرستید.';
+    function catalogLink(title, path) {
+        const link = make('a', title);
+        link.href = 'https://servernet.cloud/parts' + path;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        return link;
+    }
+    $('parts-search')?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = $('faq-search');
+        const query = input.value.trim();
+        const output = $('parts-matches');
+        const version = ++partsSearchVersion;
+        output.hidden = false;
+        output.replaceChildren();
+        if (foldSearch(query).length < 2) {
+            output.append(make('p', 'برای پیدا کردن مدل، حداقل دو حرف از اسم یا شمارهٔ قطعه رو وارد کنید.', 'small'));
+            input.focus();
+            return;
         }
-        $('faq-empty').hidden = matches > 0;
+
+        const allResults = catalogLink('نتایج کامل فروشگاه', '?q='+encodeURIComponent(query)+'#part-results');
+        output.append(make('p', 'در حال جست‌وجوی قطعات…', 'muted small'));
+        try {
+            const url = event.currentTarget.dataset.deskUrl + '?part_query=' + encodeURIComponent(query);
+            const data = await request(url);
+            if (version !== partsSearchVersion) return;
+            output.replaceChildren(make('p', data.total ? fmt.format(data.total)+' مدل در کاتالوگ' : 'مدلی با این مشخصات پیدا نشد.'));
+            if (data.items.length) {
+                const list = make('ul');
+                for (const part of data.items) {
+                    const row = make('li');
+                    row.append(catalogLink(part.name, '/'+encodeURIComponent(part.category)+'/'+encodeURIComponent(part.slug)));
+                    list.append(row);
+                }
+                output.append(list);
+            }
+        } catch (error) {
+            if (version !== partsSearchVersion) return;
+            output.replaceChildren(make('p', error.auth ? 'برای ادامه دوباره وارد میز شوید.' : 'جست‌وجوی مدل فعلاً در دسترس نیست.'));
+        }
+        output.append(make('p', purchaseInfo, 'small'), allResults);
+    });
+
+    const foldSearch = value => value.toLocaleLowerCase('fa').replace(/ي/g,'ی').replace(/ك/g,'ک')
+        .replace(/[\u064b-\u065f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const entries = Array.from($('faq-list').children, item => ({
+        item, text: foldSearch(item.dataset.topic+' '+item.textContent), topic: foldSearch(item.dataset.topic)
+    }));
+    $('faq-search').addEventListener('input', event => {
+        ++partsSearchVersion;
+        if ($('parts-matches')) { $('parts-matches').hidden = true; $('parts-matches').replaceChildren(); }
+        const terms = foldSearch(event.target.value).split(' ').filter(Boolean);
+        const contains = (text, term) => term.length <= 2 ? (' '+text+' ').includes(' '+term+' ') : text.includes(term);
+        const ranked = [];
+        for (const entry of entries) {
+            const visible = terms.every(term => contains(entry.text, term));
+            entry.item.hidden = !visible;
+            if (!visible) entry.item.open = false;
+            else ranked.push({item: entry.item, score: terms.filter(term => contains(entry.topic, term)).length});
+        }
+        ranked.sort((a,b) => b.score-a.score);
+        for (const entry of ranked) $('faq-list').append(entry.item);
+        $('faq-empty').hidden = ranked.length > 0;
     });
     function renderDetail(draft) {
         const d=state.detail,c=d.customer;

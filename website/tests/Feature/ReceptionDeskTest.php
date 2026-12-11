@@ -105,6 +105,19 @@ final class ReceptionDeskTest extends TestCase
         $this->getJson('/admin/reception/call/'.$unknown->id)->assertStatus(503);
     }
 
+    public function test_desk_catalog_search_matches_public_part_numbers_and_hides_inactive_items(): void
+    {
+        foreach ([true, false] as $active) {
+            \App\Models\ServerPart::create(['slug' => $active ? 'desk-test-memory' : 'desk-test-hidden',
+                'category' => 'ram', 'active' => $active, 'name' => ['fa' => 'حافظه آزمایشی'],
+                'attrs' => ['part_number' => 'SX-87001']]);
+        }
+        $this->actingAs($this->receptionist(), 'web')->getJson('/admin/reception?part_query=SX87001')
+            ->assertOk()->assertJsonPath('total', 1)->assertJsonPath('items.0.slug', 'desk-test-memory')
+            ->assertJsonMissingPath('items.0.attrs');
+        $this->getJson('/admin/reception?part_query=not-found-example')->assertOk()->assertJsonCount(0, 'items');
+    }
+
     public function test_hosting_dns_is_scoped_to_the_current_caller_and_assigned_host(): void
     {
         $this->actingAs($this->receptionist(), 'web');
