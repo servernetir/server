@@ -105,6 +105,40 @@ final class ReceptionDeskTest extends TestCase
         $this->getJson('/admin/reception/call/'.$unknown->id)->assertStatus(503);
     }
 
+    public function test_hosting_dns_is_scoped_to_the_current_caller_and_assigned_host(): void
+    {
+        $this->actingAs($this->receptionist(), 'web');
+        $this->get('/admin/reception')->assertOk()->assertSee('راهنمای پاسخ‌گویی')->assertSee('faq-search');
+        $customer = $this->customer('09120004111', 'host@example.test');
+        $other = $this->customer('09120004222', 'other-host@example.test');
+        $call = $this->started('host-call', '09120004111');
+        $otherCall = $this->started('other-host', '09120004222');
+        $foreignLine = $this->started('foreign-line', '09120004111', '71000009');
+        $server = \App\Models\Server::create(['name' => 'example', 'type' => 'whm',
+            'nameservers' => 'ns2.example.test ns1.example.test']);
+        $service = Service::create(['customer_id' => $customer->id, 'name' => 'Linux', 'status' => 'active',
+            'cycle' => 'monthly', 'price' => 100, 'server_id' => $server->id,
+            'provision_status' => 'done', 'domain' => 'hosted.example.test']);
+        $url = '/admin/reception/call/'.$call->id.'/hosting/'.$service->id.'/dns';
+        \Illuminate\Support\Facades\Http::fake(['dns.google/*' => \Illuminate\Support\Facades\Http::response([
+            'Status' => 0, 'Answer' => [['type' => 2, 'name' => 'hosted.example.test.', 'data' => 'elsewhere.example.test.']],
+        ])]);
+        $this->getJson('/admin/reception/call/'.$call->id)->assertOk()
+            ->assertJsonPath('customer.surname', 'نمونه')->assertJsonPath('customer.hosting.0.id', $service->id);
+        $this->getJson($url)->assertOk()->assertJsonPath('status', 'mismatch')
+            ->assertJsonPath('expected', ['ns1.example.test', 'ns2.example.test']);
+        foreach ([$foreignLine, $otherCall] as $unrelated) {
+            $this->getJson('/admin/reception/call/'.$unrelated->id.'/hosting/'.$service->id.'/dns')->assertNotFound();
+        }
+        $server->update(['type' => 'plesk']);
+        $service->update(['provision_meta' => ['dns_preserved' => true, 'dns_nameservers' => ['elsewhere.example.test', 'ns2.example.test']]]);
+        $this->getJson($url)->assertOk()->assertJsonPath('expected', ['elsewhere.example.test', 'ns2.example.test']);
+        $service->update(['domain' => 'demo.servernet.cloud']);
+        $this->getJson($url)->assertOk()->assertJsonPath('status', 'managed');
+        $service->update(['provision_status' => 'pending']);
+        $this->getJson($url)->assertOk()->assertJsonPath('status', 'pending');
+    }
+
     public function test_note_survives_call_end_rebuild_is_encrypted_and_rejects_stale_writes(): void
     {
         $call = $this->started('test-note', '09120003333');

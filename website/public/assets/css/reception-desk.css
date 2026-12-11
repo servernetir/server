@@ -18,3 +18,45 @@ main{max-width:1700px;margin:auto;padding:20px 24px}.notice{padding:11px 15px;bo
 @media(max-width:1100px){.layout{grid-template-columns:minmax(200px,1fr) minmax(370px,2fr)}.assistant{grid-column:1/-1}}@media(max-width:720px){.top{padding:13px;flex-wrap:wrap}.layout{grid-template-columns:1fr}.primary{grid-row:1}.inbox{grid-row:2}.assistant{grid-column:1}.calls{max-height:300px}main{padding:12px}.call-top{flex-wrap:wrap}.clock{text-align:right}.operator{display:none}.wallet strong{font-size:16px}}
 
 .gate-page{min-height:100vh;display:grid;place-items:center;padding:18px}.gate-card{width:min(100%,400px);padding:28px}.gate-card form{margin-top:20px}.gate-card .primary-button{align-self:flex-start}
+
+/* Reception workspace */
+#desk { max-width:1100px; padding-block:24px; }
+.top { padding:12px max(20px,calc((100vw - 1050px)/2)); }
+.layout { grid-template-columns:minmax(0,2fr) minmax(245px,1fr); gap:18px; }
+.desk-tools { display:grid; gap:12px; align-content:start; }
+.panel { box-shadow:none; }
+.panel > summary,.fold > summary { cursor:pointer; font-weight:700; color:var(--text); }
+summary:focus-visible,select:focus-visible { outline:3px solid #78b9e8; outline-offset:3px; }
+.faq input { margin:14px 0 8px; width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; }
+#faq-list { max-height:56vh; overflow:auto; }
+#faq-list details { border-bottom:1px solid var(--border); padding:9px 0; }
+#faq-list summary { cursor:pointer; font-weight:500; }
+#faq-list p { color:#43576b; padding:6px 0; line-height:1.9; }
+.account-menu { position:relative; }
+.account-menu summary { cursor:pointer; }
+.account-actions { position:absolute; inset-inline-end:0; z-index:2; width:max-content; display:grid; gap:6px; background:white; border:1px solid var(--border); padding:10px; border-radius:10px; }
+.account-actions button { width:100%; }
+.call-top { padding-bottom:9px; align-items:start; }
+.call-top h2 { font-size:17px; }
+.clock { min-width:85px; }
+.clock strong { font-size:18px; }
+.customer { padding:14px 0; }
+.customer-head h2 { font-size:22px; }
+.greeting { border-inline-start:3px solid var(--accent); display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.greeting select { font:inherit; font-size:11px; border:1px solid var(--border); border-radius:6px; background:white; padding:3px; color:var(--muted); }
+.fold { border-top:1px solid var(--border); margin-top:12px; padding-top:10px; }
+.fold[open] > summary { margin-bottom:8px; }
+.hosting { margin-top:14px; }
+.dns-entry { padding:8px 0; overflow-wrap:anywhere; }
+.dns-entry + .dns-entry { border-top:1px solid var(--border); }
+.dns-result[data-status="correct"] .dns-status { color:var(--green); }
+.dns-result[data-status="mismatch"] .dns-status,.dns-result[data-status="missing"] .dns-status { color:#8d4614; }
+.dns-result code { display:inline-block; margin:4px; background:#edf2f7; border-radius:5px; padding:2px 6px; }
+.note textarea { min-height:70px; }
+@media(max-width:720px) {
+  #desk { padding:12px; }
+  .layout { grid-template-columns:minmax(0,1fr); }
+  .desk-tools { grid-row:2; }
+  .top { padding:12px; }
+  #faq-list { max-height:45vh; }
+}

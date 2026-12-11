@@ -6,9 +6,9 @@
     const fmt = new Intl.NumberFormat('fa-IR');
     const dateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'medium'});
     const dateOnly = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium'});
-    const statuses = {incoming:'تماس ورودی؛ وضعیت پاسخ نامعلوم',ended:'پایان ثبت شده',missed:'بی‌پاسخ طبق گزارش',unknown:'پایان تأیید نشده',active:'فعال',awaiting_provision:'در انتظار تحویل',suspended:'معلق',expired:'منقضی',pending:'در انتظار',failed:'ناموفق',provision_failed:'خطای تحویل',transferring:'در حال انتقال'};
+    const statuses = {incoming:'تماس ورودی',ended:'پایان‌یافته',missed:'بی‌پاسخ',unknown:'پایان تأیید نشده',active:'فعال',awaiting_provision:'در انتظار تحویل',suspended:'معلق',expired:'منقضی',pending:'در انتظار',failed:'ناموفق',provision_failed:'خطای تحویل',transferring:'در حال انتقال'};
     const state = {rows:[], selection:null, detail:null, loaded:false, dirty:false, saving:false, polling:false, page:0, more:false, lastIncoming:null, drafts:new Map(), detailSeq:0, ready:false};
-    const notice = (s,warn=false) => { $('notice').textContent=s; $('notice').classList.toggle('warn',warn); };
+    const notice = (s,warn=false) => { $('notice').hidden=!s; $('notice').textContent=s; $('notice').classList.toggle('warn',warn); };
     const pill = (s,type) => { $('connection').textContent=s; $('connection').className='pill'+(type?' '+type:''); };
     const date = (v, only=false) => { const d = new Date(v); return v && Number.isFinite(d.getTime()) ? (only?dateOnly:dateTime).format(d) : '—'; };
     const money = n => Number.isSafeInteger(n) ? fmt.format(n)+' تومان' : 'نامشخص';
@@ -60,7 +60,7 @@
         $('state').className='pill'+(call.state==='incoming'?' live':'');
         $('number').textContent=call.number||'شماره نامشخص';
         $('started').textContent='شروع تماس: '+date(call.started_at)+' (تهران)';
-        $('ended').textContent=call.ended_at?'پایان تماس: '+date(call.ended_at):'پایان تماس هنوز تأیید نشده است.';
+        $('ended').textContent=call.ended_at?'پایان تماس: '+date(call.ended_at):'';
         let seconds=call.duration_seconds;
         if(call.state==='incoming' && call.started_at) seconds=(Date.now()-new Date(call.started_at).getTime())/1000;
         if(call.state==='unknown') seconds=null;
@@ -84,11 +84,96 @@
         group('سرویس‌ها',customer.services,customer.more_services);
         group('دامنه‌ها',customer.domains,customer.more_domains);
     }
+    function renderGreeting() {
+        const surname = state.detail?.customer?.surname?.trim();
+        const title = $('honorific').value;
+        const clean = value => value.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+        const address = surname ? (title ? title+' '+clean(surname) : clean(surname)+' عزیز') : '';
+        $('greeting').textContent = 'سلام، وقتتون بخیر'+(address ? '، '+address : '')+'. چطور می‌تونیم کمکتون کنیم؟';
+    }
+    $('honorific').addEventListener('change', renderGreeting);
+
+    const dnsLabels = {
+        correct: 'نیم‌سرورها درست تنظیم شده‌اند.',
+        mismatch: 'نیم‌سرورهای فعلی با تنظیمات این هاست متفاوت‌اند.',
+        missing: 'برای این دامنه نیم‌سروری در پاسخ DNS دیده نشد.',
+        managed: 'زیردامنه را سرورنت مدیریت می‌کند.',
+        pending: 'در انتظار تحویل هاست',
+        unconfigured: 'نیم‌سرورهای این هاست هنوز مشخص نیست. به پشتیبانی ارجاع دهید.',
+        unknown: 'نتیجهٔ استعلام مشخص نیست. کمی بعد دوباره بررسی کنید.'
+    };
+    function showDns(row, dns) {
+        row.replaceChildren(make('p', dnsLabels[dns.status] || dnsLabels.unknown, 'dns-status'));
+        row.dataset.status = dns.status;
+        if (!['mismatch','missing'].includes(dns.status) || !dns.expected?.length) return;
+        row.append(make('p', 'برای اتصال مستقیم به این هاست، این نیم‌سرورها را در پنل ثبت دامنه تنظیم کنید:', 'small'));
+        for (const name of dns.expected) {
+            const ns = make('code', name); ns.dir = 'ltr'; row.append(ns);
+        }
+        row.append(make('p', 'اگر مشتری از CDN یا DNS جداگانه استفاده می‌کند، پیش از تغییر به پشتیبانی ارجاع دهید.', 'small muted'));
+    }
+    async function renderHosting(services, sequence) {
+        const root = $('hosting-results');
+        root.replaceChildren();
+        $('hosting-panel').hidden = !services.length;
+        const callUrl = detailUrl(state.selection);
+        for (const service of services) {
+            const entry = make('div', undefined, 'dns-entry');
+            const title = make('strong', service.domain || service.name);
+            title.dir = 'auto';
+            const result = make('div', 'در حال بررسی…', 'dns-result');
+            entry.append(title, result);
+            root.append(entry);
+        }
+        async function check(service, row) {
+            try {
+                const dns = await request(callUrl+'/hosting/'+service.id+'/dns');
+                if (sequence === state.detailSeq) showDns(row, dns);
+            } catch (error) {
+                if (sequence === state.detailSeq && !error.auth) showDns(row, {status:'unknown'});
+            }
+        }
+        // Keep DNS out of the call and notes path and bound resolver concurrency.
+        for (const [index, service] of services.entries()) {
+            if (sequence !== state.detailSeq) return;
+            const row = root.children[index].lastElementChild;
+            await check(service, row);
+            if (sequence !== state.detailSeq) return;
+            if (row.dataset.status === 'unknown') {
+                const retry = make('button', 'بررسی دوباره', 'secondary');
+                retry.type = 'button';
+                retry.addEventListener('click', async () => {
+                    retry.disabled = true;
+                    await check(service, row);
+                    if (sequence === state.detailSeq && row.dataset.status === 'unknown') {
+                        retry.disabled = false;
+                        row.append(retry);
+                    }
+                });
+                row.append(retry);
+            }
+        }
+    }
+
+    const foldSearch = value => value.toLocaleLowerCase('fa').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌\s]+/g,' ').trim();
+    $('faq-search').addEventListener('input', event => {
+        const query = foldSearch(event.target.value);
+        let matches = 0;
+        for (const item of $('faq-list').children) {
+            item.hidden = !foldSearch(item.dataset.topic+' '+item.textContent).includes(query);
+            if (item.hidden) item.open = false;
+            else matches++;
+        }
+        $('faq-empty').hidden = matches > 0;
+    });
     function renderDetail(draft) {
         const d=state.detail,c=d.customer;
         $('customer-name').textContent=c?(c.name||'مشتری با نام ثبت‌نشده'):'تماس‌گیرنده ناشناس';
         $('match-status').textContent=c?'تطبیق دقیق شماره — هویت تأیید نشده':(d.match==='many'||d.match==='local'?'شماره مبهم؛ اطلاعات مشتری نمایش داده نمی‌شود':'تطبیق قطعی پیدا نشد');
-        $('greeting').textContent=c?.name?'سلام، وقت شما بخیر. آیا با '+c.name+' صحبت می‌کنم؟ بفرمایید در خدمتتان هستیم.':'سلام، وقت شما بخیر. سرورنت، لطفاً نام و نام خانوادگی‌تان را بفرمایید.';
+        $('honorific').value='';
+        $('honorific').hidden=!c?.surname;
+        renderGreeting();
+        renderHosting(c?.hosting || [], state.detailSeq);
         $('customer-data').hidden=!c;
         if(c){$('balance').textContent=money(c.balance_irt);$('available').textContent=money(c.available_irt);renderServices(c);}
         else {$('balance').textContent='—';$('available').textContent='—';$('services').replaceChildren();}
@@ -107,6 +192,7 @@
         else state.drafts.delete(id);
         const seq=++state.detailSeq; state.selection=id;state.detail=null;state.loaded=false;state.dirty=false;
         $('empty').hidden=true;$('selected').hidden=false;
+        $('account-fold').open=false;$('honorific').hidden=true;$('hosting-results').replaceChildren();
         $('customer-name').textContent='در حال بررسی…';$('customer-data').hidden=true;
         $('match-status').textContent='';$('greeting').textContent='در حال تطبیق شماره…';
         $('caller-name').value='';$('summary').value='';$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;
@@ -128,7 +214,7 @@
             const data=await request(desk.dataset.poll);
             state.ready=!!data.ready;
             if(!data.ready){clearDesk();pill('راه‌اندازی ناقص','error');notice(data.message||'میز پذیرش آماده نیست.',true);return;}
-            pill('ارتباط پنل برقرار','live');
+            pill('متصل','live');
             const incoming=data.calls.find(r=>r.state==='incoming');
             const latest=data.calls[0];
             $('last-event').textContent=latest?.last_event_at?'آخرین رویداد ثبت‌شده: '+date(latest.last_event_at):'هنوز رویدادی دریافت نشده است.';
@@ -140,7 +226,7 @@
                 else if(isNew && incoming.id!==state.selection){
                     if(state.dirty||state.saving){notice('تماس تازه دریافت شد؛ پیش‌نویس فعلی حفظ شده است. تماس تازه را از فهرست انتخاب کنید.',true);}
                     else {await select(incoming.id);notice('تماس ورودی جدید دریافت شد.');}
-                }else if(!state.dirty && !state.saving)notice(incoming?'تماس ورودی در حال پیگیری؛ پاسخ قطعی تا رویداد پایان مشخص نیست.':'در انتظار تماس بعدی. سوابق از سامانه تلفن دریافت می‌شوند.');
+                }else if(!state.dirty && !state.saving)notice('');
                 renderClock();
             }else if(incoming && incoming.id!==state.lastIncoming){
                 state.lastIncoming=incoming.id;notice('تماس جدید دریافت شد؛ برای مشاهده، تماس‌های تازه را انتخاب کنید.',true);

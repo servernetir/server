@@ -7,6 +7,7 @@ fetch assets, change settings or cache, or claim public-site acceptance.
 
 import reception_desk_scope as reception
 import reception_runtime_scope as reception_web
+import reception_guide_scope as reception_guide
 from contextlib import ExitStack, contextmanager
 import ctypes
 import errno
@@ -217,6 +218,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release in DOMAIN_CHECKOUT_RELEASES and rows != domain_registrant_rows(release):
         raise ReleaseError('invalid_domain_checkout_transaction_scope')
+    if release == reception_guide.RELEASE and not reception_guide.matches(rows, reception_guide.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_guide_transaction_scope')
     audited_web = release == reception_web.RELEASE
     if audited_web and not reception_web.matches(rows, reception_web.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_runtime_transaction_scope')
