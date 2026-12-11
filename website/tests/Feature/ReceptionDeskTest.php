@@ -160,7 +160,7 @@ final class ReceptionDeskTest extends TestCase
         foreach ([$ready, $missing, $unknown, $foreign] as $call) $call->update(['ended_at'=>now()]);
         $uuid = 'b39b0ca6-a2fc-4ed1-8d14-1d73319bfe1e';
         $row = ['extension'=>self::LINE, 'direction'=>'Incoming', 'recordName'=>'recorded', 'recordingId'=>$uuid];
-        Http::fake(['*/CustomerCallSearch'=>Http::response(['totalCount'=>3,'data'=>[
+        Http::fake(['*/CustomerCallSearch'=>Http::response(['totalCount'=>9,'pageSize'=>200,'data'=>[
             $row, array_merge($row, ['recordName'=>'no-audio','recordingId'=>null]),
             array_merge($row, ['recordName'=>'not-in-report','extension'=>'71000002']),
         ]])]);

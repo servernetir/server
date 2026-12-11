@@ -89,8 +89,10 @@ final class ReceptionRecording
             ]);
             $rows = $report['data'] ?? null;
             abort_unless(is_array($rows), 503);
-            // A partial page cannot establish whether a leg has another recording.
-            if (!isset($report['totalCount']) || (int) $report['totalCount'] > count($rows)) {
+            // The provider counts calls before applying its line filter. A full
+            // range fits on page one even when the filtered row count is smaller.
+            $pageSize = min(200, (int) ($report['pageSize'] ?? count($rows)));
+            if (!isset($report['totalCount']) || (int) $report['totalCount'] > $pageSize) {
                 continue;
             }
             foreach ($group as $call) {
