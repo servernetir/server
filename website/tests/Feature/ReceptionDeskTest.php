@@ -80,7 +80,7 @@ final class ReceptionDeskTest extends TestCase
         $this->actingAs($this->receptionist(), 'web')->postJson($url, ['question' => 'روی GPU ترمینال دارم؟'])
             ->assertOk()->assertJsonPath('source', 'guide')->assertSee('Jupyter');
         $this->postJson($url, ['question' => 'آدرس example@example.test مشکل دارد'])->assertOk()->assertJsonPath('source', 'handoff');
-        $this->postJson($url, ['question' => str_repeat('الف', 150)])->assertUnprocessable();
+        $this->postJson($url, ['question' => str_repeat('الف', 150)])->assertSessionHasErrors('question');
     }
 
     public function test_araz_free_question_uses_support_writer_and_falls_back_when_the_model_fails(): void
