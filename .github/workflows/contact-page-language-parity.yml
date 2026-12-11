@@ -4,6 +4,11 @@ on:
   pull_request:
     branches: [develop]
     paths:
+      - 'website/app/Support/InternationalMarket.php'
+      - 'website/routes/international-market.php'
+      - 'website/config/international-market.php'
+      - 'website/app/Http/Controllers/InternationalMarketController.php'
+      - 'website/tests/Feature/ContactMenuLocaleRoutingTest.php'
       - 'website/resources/views/pages/contact.blade.php'
       - 'website/tests/Feature/ContactPageLanguageParityTest.php'
       - '.github/workflows/contact-page-language-parity.yml'
@@ -53,4 +58,4 @@ jobs:
           EXCHANGE_ENABLED: 'false'
           PAGE_CACHE: 'false'
           INTERNATIONAL_MARKET_LOCALES: ''
-        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ContactPageLanguageParityTest.php
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ContactPageLanguageParityTest.php tests/Feature/ContactMenuLocaleRoutingTest.php
