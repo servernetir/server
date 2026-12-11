@@ -338,6 +338,10 @@ class AppServiceProvider extends ServiceProvider
 
             if (! isset($cache[$cacheKey])) {
                 $sharedPage = InternationalMarket::currentSharedPage();
+                if ($sharedPage !== null) {
+                    // Shared routes can fix a product slug in their definition rather than in the URL pattern.
+                    $params = InternationalMarket::pageDefinitions()[$sharedPage['page']]['params'];
+                }
                 $consoleStoreLocale = InternationalMarket::currentConsoleStoreLocale();
                 $baseRoute = match (true) {
                     $sharedPage !== null => InternationalMarket::baseRoute($sharedPage['page']),

@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Support\InternationalMarket;
+use DOMDocument;
+use DOMXPath;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PythonHostingSharedPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const URLS = [
+        'fa' => '/hosting/python',
+        'en' => '/en/hosting/python',
+        'tr' => '/tr/hosting/python',
+        'ru' => '/ru/hosting/python',
+        'az' => '/az/hosting/python',
+        'fr' => '/fr/hosting/python',
+        'ar' => '/ar/hosting/python',
+    ];
+
+    public function test_python_renders_the_same_product_in_seven_languages_when_enabled(): void
+    {
+        $this->enablePythonPreview();
+
+        foreach (self::URLS as $locale => $url) {
+            $response = $this->get('https://servernet.cloud'.$url)
+                ->assertOk()->assertViewIs('pages.hosting')->assertViewHas('slug', 'python');
+            $html = $response->getContent();
+            [$heading, $direction] = [config("hosting.products.python.$locale.hero_t"), in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr'];
+            $document = new DOMDocument;
+            self::assertTrue($document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING));
+            $dom = new DOMXPath($document);
+
+            self::assertSame($locale, $dom->evaluate('string(/html/@lang)'), $url);
+            self::assertSame($direction, $dom->evaluate('string(/html/@dir)'), $url);
+            self::assertStringContainsString($heading, $dom->evaluate('normalize-space(//main//h1)'), $url);
+            self::assertStringContainsString('PY-5', $html, $url);
+            self::assertStringContainsString('id="python-fit"', $html, $url);
+            self::assertStringContainsString('id="faq"', $html, $url);
+            foreach (self::URLS as $targetLocale => $alternate) {
+                $destination = 'https://servernet.cloud'.$alternate;
+                self::assertGreaterThan(0.0, $dom->evaluate('count(//*[@id="header-wrap"]//nav[contains(@class,"lang-links")]/a[@href="'.$destination.'"])'), $url.' → '.$alternate);
+                self::assertSame($destination, $dom->evaluate('string(//link[@rel="alternate" and @hreflang="'.$targetLocale.'"]/@href)'), $url);
+            }
+        }
+
+        self::assertSame('https://servernet.cloud/ar/hosting/python', InternationalMarket::sharedHomeLink('ar', 'hosting', ['slug' => 'python']));
+        self::assertSame('https://servernet.cloud/en/hosting/linux', InternationalMarket::sharedHomeLink('ar', 'hosting', ['slug' => 'linux']));
+        self::assertSame('https://servernet.cloud/en/order/python-1', InternationalMarket::sharedHomeLink('ar', 'order.summary', ['slug' => 'python-1']));
+        self::assertNotContains('https://servernet.cloud/ar/hosting/python', array_column(InternationalMarket::sitemapEntries(), 'loc'));
+        $this->get('https://servernet.cloud/ar/hosting/linux')->assertNotFound();
+        $this->get('https://servernet.cloud/en/hosting/linux')->assertOk()
+            ->assertDontSee('hreflang="ar" href="https://servernet.cloud/ar/hosting/python"', false);
+    }
+
+    public function test_python_stays_unavailable_until_explicitly_enabled_and_catalogue_copy_is_ready(): void
+    {
+        $this->enablePythonPreview();
+        config(['international-market.shared_python_locales' => []]);
+        foreach (InternationalMarket::PILOT_LOCALES as $locale) {
+            $this->get('https://servernet.cloud'.self::URLS[$locale])->assertNotFound();
+        }
+
+        $this->enablePythonPreview();
+        config(['hosting.products.python.ar.hero_d' => null]);
+        $this->get('https://servernet.cloud/ar/hosting/python')->assertNotFound();
+        self::assertArrayNotHasKey('ar', InternationalMarket::switcher('en.hosting', ['slug' => 'python']));
+    }
+
+    private function enablePythonPreview(): void
+    {
+        config([
+            'international-market.home_only_locales' => InternationalMarket::PILOT_LOCALES,
+            'international-market.shared_home_locales' => InternationalMarket::PILOT_LOCALES,
+            'international-market.shared_python_locales' => InternationalMarket::PILOT_LOCALES,
+        ]);
+    }
+}

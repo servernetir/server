@@ -12,6 +12,7 @@ import reception_sales_scope as reception_sales
 import reception_ticket_scope as reception_ticket
 import contact_menu_scope as contact_menu
 import contact_menu_fixed_scope as contact_menu_fixed
+import python_hosting_menu_scope as python_hosting_menu
 import reception_araz_scope as reception_araz
 import reception_fullscreen_scope as reception_fullscreen
 import reception_recordings_scope as reception_recordings
@@ -248,6 +249,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_contact_menu_transaction_scope')
     if release == contact_menu_fixed.RELEASE and not contact_menu_fixed.matches(rows, contact_menu_fixed.ROWS_DIGEST):
         raise ReleaseError('invalid_contact_menu_fixed_transaction_scope')
+    if release == python_hosting_menu.RELEASE and not python_hosting_menu.matches(rows, python_hosting_menu.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_hosting_menu_transaction_scope')
     if release == reception_ticket.RELEASE and not reception_ticket.matches(rows, reception_ticket.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_ticket_transaction_scope')
     audited_web = release == reception_web.RELEASE
