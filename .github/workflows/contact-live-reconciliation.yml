@@ -33,6 +33,7 @@ jobs:
           php -l app/Http/Controllers/InternationalMarketController.php
           php -l app/Support/InternationalMarket.php
           php -l config/international-market.php
+          php -r 'require "app/Support/InternationalMarket.php"; foreach (["contact" => "contact", "en.contact" => "contact", "tr.contact" => "contact", "en.cloud.index" => "vps", "en.ai.home" => "ai", "en.gpu" => "gpu", "en.about" => null] as $route => $expected) { $actual = \App\Support\InternationalMarket::sharedPageForRoute($route); if ($actual !== $expected) { fwrite(STDERR, $route." did not resolve as expected\n"); exit(1); } }'
           php -r 'function env($key, $default) { return $default; } $config = require "config/international-market.php"; foreach (["home", "gpu", "hourly", "vps", "ai"] as $page) { if ($config["shared_".$page."_locales"] !== ["ru", "az", "fr", "ar"]) { exit(1); } } if ($config["shared_contact_locales"] !== []) { exit(1); }'
       - name: Install locked dependencies
         run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins

@@ -77,7 +77,7 @@ final class InternationalMarket
     {
         $base = preg_replace('/^(?:en|tr)\./', '', (string) $routeName);
         foreach (self::SHARED_PAGES as $page) {
-            if ($base === self::baseRoute($page) && self::PAGES[$page]['params'] === []) {
+            if ($base === self::baseRoute($page) && self::pageDefinitions()[$page]['params'] === []) {
                 return $page;
             }
         }
