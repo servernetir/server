@@ -3,23 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\ConsoleHost;
+use App\Services\Shop\PartFinder;
 use App\Support\InternationalMarket;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 final class InternationalMarketController extends Controller
 {
-    public function show(string $marketLocale, string $marketPage): View
+    public function show(Request $request, string $marketLocale, string $marketPage): View
     {
-        abort_unless(isset(InternationalMarket::PAGES[$marketPage]), 404);
+        $definition = InternationalMarket::pageDefinitions()[$marketPage] ?? null;
+        abort_if($definition === null, 404);
 
         $sharedPage = InternationalMarket::currentSharedPage();
         $shared = $sharedPage !== null && $sharedPage === ['locale' => $marketLocale, 'page' => $marketPage];
         $sharedHome = $shared && $marketPage === 'home';
         abort_unless($shared || InternationalMarket::isPublished($marketLocale), 404);
 
+        abort_unless($shared || isset(InternationalMarket::PAGES[$marketPage]), 404);
         $content = $shared ? [] : InternationalMarket::content($marketLocale);
-        $definition = InternationalMarket::PAGES[$marketPage];
         $canonical = InternationalMarket::url($marketLocale, $marketPage);
 
         $market = [
@@ -32,6 +34,11 @@ final class InternationalMarketController extends Controller
             'marketCatalogUrl' => ConsoleHost::siteUrl(route($definition['catalog'], $definition['params'], false)),
             'marketLoginUrl' => ConsoleHost::panelUrl(route('en.login', [], false)),
         ];
+
+        if ($shared && $marketPage === 'contact') {
+            return app(SiteController::class)->contact($request, app(PartFinder::class))
+                ->with($market + ['marketFullHome' => true]);
+        }
 
         if ($sharedHome) {
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
