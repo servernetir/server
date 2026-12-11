@@ -13,7 +13,7 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
         ->name('international.'.$marketLocale.'.')
         ->middleware('locale:'.$marketLocale)
         ->group(function () use ($marketLocale): void {
-            foreach (InternationalMarket::PAGES as $marketPage => $definition) {
+            foreach (InternationalMarket::pageDefinitions() as $marketPage => $definition) {
                 Route::get($definition['path'], [InternationalMarketController::class, 'show'])
                     ->defaults('marketLocale', $marketLocale)
                     ->defaults('marketPage', $marketPage)
