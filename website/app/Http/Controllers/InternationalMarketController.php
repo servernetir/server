@@ -40,6 +40,10 @@ final class InternationalMarketController extends Controller
                 ->with($market + ['marketFullHome' => true]);
         }
 
+        if ($shared && $marketPage === 'python') {
+            return app(CatalogController::class)->hosting('python')->with($market + ['marketFullHome' => true]);
+        }
+
         if ($sharedHome) {
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
         }

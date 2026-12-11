@@ -7,6 +7,11 @@ on:
       - 'website/resources/views/pages/hosting.blade.php'
       - 'website/lang/**/hosting-product.php'
       - 'website/tests/Feature/HostingProductLanguageTest.php'
+      - 'website/tests/Feature/PythonHostingSharedPageTest.php'
+      - 'website/app/Support/InternationalMarket.php'
+      - 'website/app/Http/Controllers/InternationalMarketController.php'
+      - 'website/app/Http/Controllers/CatalogController.php'
+      - 'website/config/international-market.php'
       - '.github/workflows/hosting-product-language.yml'
 
 permissions:
@@ -31,6 +36,8 @@ jobs:
           tools: composer:v2
       - name: Install locked dependencies
         run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Report current dictionary coverage
+        run: php scripts/localization-coverage.php
       - name: Test shared hosting product presentation
         env:
           APP_ENV: testing
@@ -44,4 +51,4 @@ jobs:
           EXCHANGE_ENABLED: 'false'
           PAGE_CACHE: 'false'
           INTERNATIONAL_MARKET_LOCALES: ''
-        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/PythonHostingSharedPageTest.php

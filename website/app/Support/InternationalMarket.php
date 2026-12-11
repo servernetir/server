@@ -40,6 +40,7 @@ final class InternationalMarket
 
     private const SHARED_ONLY_PAGES = [
         'contact' => ['path' => '/contact', 'catalog' => 'en.contact', 'params' => []],
+        'python' => ['path' => '/hosting/python', 'catalog' => 'en.hosting', 'params' => ['slug' => 'python']],
     ];
 
     public static function pageDefinitions(): array
@@ -48,10 +49,12 @@ final class InternationalMarket
     }
 
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly', 'gpu', 'contact'];
+    public const SHARED_PAGES = ['hourly', 'gpu', 'contact', 'python'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
+        'python' => ['hosting-product.git_deploy', 'ui.cvb_s4', 'ui.bill_monthly', 'ui.bill_yearly',
+            'search-growth.python.title', 'search-growth.python.intro'],
         'contact' => ['ui.ct_title', 'ui.ct_sub', 'ui.ct_h1a', 'ui.ct_h1b', 'ui.ct_f_name',
             'ui.ct_f_phone', 'ui.ct_f_email', 'ui.ct_f_msg', 'ui.ct_f_send', 'atlas.contact_form',
             'atlas.contact_eyebrow', 'atlas.contact_caption', 'atlas.contact_channels'],
@@ -195,6 +198,14 @@ final class InternationalMarket
         // it the page would mix languages.
         if (! in_array($locale, self::requestedSharedPageLocales($page), true) || ! self::isSharedHomeLocale($locale)) {
             return false;
+        }
+        if ($page === 'python') {
+            $copy = (array) config('hosting.products.python.'.$locale, []);
+            foreach (['t', 'seo_t', 'seo_d', 'tag', 'hero_t', 'hero_g', 'hero_d'] as $field) {
+                if (! is_string($copy[$field] ?? null) || trim($copy[$field]) === '') {
+                    return false;
+                }
+            }
         }
         foreach (self::SHARED_PAGE_KEYS[$page] as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);

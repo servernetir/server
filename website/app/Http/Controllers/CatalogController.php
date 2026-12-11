@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Domain\DomainSearch;
 use App\Services\Domain\TldPriceBook;
 use App\Services\Whmcs;
+use App\Support\InternationalMarket;
 use Illuminate\View\View;
 
 /**
@@ -21,7 +22,13 @@ class CatalogController extends Controller
 
     public function hosting(string $slug): View
     {
-        return $this->render('hosting', $slug);
+        $view = $this->render('hosting', $slug);
+
+        if ($slug === 'python' && InternationalMarket::sharedPageLocales('python') !== []) {
+            $view->with('altUrls', InternationalMarket::sharedPageAlternateUrls('python'));
+        }
+
+        return $view;
     }
 
     /**
