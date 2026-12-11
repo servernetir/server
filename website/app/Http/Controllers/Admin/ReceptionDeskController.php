@@ -10,6 +10,7 @@ use App\Models\PhoneCall;
 use App\Models\ReceptionCallNote;
 use App\Models\Service;
 use App\Services\CloudPhone\CustomerMatcher;
+use App\Services\Dns\HostingDnsStatus;
 use App\Services\Finance\Wallet;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -158,9 +159,7 @@ final class ReceptionDeskController extends Controller
 
         // Re-evaluate the exact match, rather than trusting a stale linkage or
         // showing a probable match. Caller ID still is NOT authentication.
-        $match = $matcher->match($call->caller_number);
-        $customer = $match['confidence'] === PhoneCall::MATCH_EXACT && $match['customer_id'] !== null
-            ? Customer::find($match['customer_id']) : null;
+        [$match, $customer] = $this->matchCustomer($call, $matcher);
 
         $note = ReceptionCallNote::where('call_reference_id', $call->call_reference_id)->first();
 
@@ -172,16 +171,53 @@ final class ReceptionDeskController extends Controller
         ]);
     }
 
+    private function matchCustomer(PhoneCall $call, CustomerMatcher $matcher): array
+    {
+        $match = $matcher->match($call->caller_number);
+        $customer = $match['confidence'] === PhoneCall::MATCH_EXACT && $match['customer_id'] !== null
+            ? Customer::find($match['customer_id']) : null;
+
+        return [$match, $customer];
+    }
+
+    private function visibleServices(Customer $customer)
+    {
+        return $customer->services()
+            ->whereNotIn('id', (array) config('billing.internal_service_ids', []))
+            ->whereNotIn('status', Service::DEAD_STATUSES)
+            ->where(fn ($query) => $query->whereNull('provision_meta->internal_infrastructure')
+                ->orWhere('provision_meta->internal_infrastructure', '!=', true));
+    }
+
+    private function hosting(Customer $customer)
+    {
+        return $this->visibleServices($customer)->whereNull('cloud_plan_id')
+            ->whereHas('server', fn ($query) => $query->whereIn('type', ['whm', 'plesk', 'directadmin']));
+    }
+
+    public function hostingDns(string $id, string $service, CustomerMatcher $matcher, HostingDnsStatus $dns)
+    {
+        abort_unless($this->ready(), 503);
+        $call = $this->calls()->whereKey($id)->firstOrFail();
+        [, $customer] = $this->matchCustomer($call, $matcher);
+        abort_unless($customer, 404);
+        $hosting = $this->hosting($customer)->with('server:id,type,nameservers')->whereKey($service)
+            ->firstOrFail(['id', 'server_id', 'domain', 'provision_status', 'provision_meta']);
+        if ($hosting->provision_status !== 'done') {
+            return response()->json(['status' => 'pending']);
+        }
+
+        return response()->json($dns->check($hosting));
+    }
+
     private function customerCard(Customer $customer, Wallet $wallet): array
     {
         $identity = $customer->identityVerification()
             ->where('status', 'verified')->first(['first_name', 'last_name', 'status']);
         $profile = $customer->profiles()->where('is_default', true)->first(['first_name', 'last_name']);
-        $name = trim((string) $identity?->first_name.' '.(string) $identity?->last_name);
-        if ($name === '') {
-            $name = trim((string) $profile?->first_name.' '.(string) $profile?->last_name);
-        }
-
+        $contact = $identity && trim($identity->first_name.' '.$identity->last_name) !== '' ? $identity : $profile;
+        $name = trim($contact?->first_name.' '.$contact?->last_name);
+        $surname = trim((string) $contact?->last_name);
         $balance = null;
         $available = null;
         try {
@@ -197,11 +233,7 @@ final class ReceptionDeskController extends Controller
         $services = null;
         $moreServices = false;
         if (Schema::hasTable('services')) {
-            $rows = $customer->services()
-                ->whereNotIn('id', (array) config('billing.internal_service_ids', []))
-                ->whereNotIn('status', Service::DEAD_STATUSES)
-                ->where(fn ($query) => $query->whereNull('provision_meta->internal_infrastructure')
-                    ->orWhere('provision_meta->internal_infrastructure', '!=', true))
+            $rows = $this->visibleServices($customer)
                 ->latest('id')->limit(51)->get(['name', 'status', 'next_due_at']);
             $moreServices = $rows->count() > 50;
             $services = $rows->take(50)->map(fn (Service $service) => [
@@ -229,6 +261,11 @@ final class ReceptionDeskController extends Controller
         // payment details, supplier metadata, tokens or infrastructure IDs.
         return [
             'name' => $name === '' ? null : $name,
+            'surname' => $surname === '' ? null : $surname,
+            'hosting' => $services === null ? [] : $this->hosting($customer)->latest('id')
+                ->get(['id', 'domain', 'name'])->map(fn (Service $service) => [
+                    'id' => (int) $service->id, 'domain' => $service->domain, 'name' => $service->name,
+                ])->values(),
             'balance_irt' => $balance,
             'available_irt' => $available,
             'services' => $services,
