@@ -44,6 +44,10 @@ final class InternationalMarketController extends Controller
             return app(CatalogController::class)->hosting('python')->with($market + ['marketFullHome' => true]);
         }
 
+        if ($shared && $marketPage === 'n8n') {
+            return app(ManagedN8nController::class)->landing()->with($market + ['marketFullHome' => true]);
+        }
+
         if ($sharedHome) {
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
         }

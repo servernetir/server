@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Http\Middleware\ConsoleHost;
 use App\Providers\AppServiceProvider;
+use App\Services\Cloud\ManagedN8nSeo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
 
@@ -49,10 +50,12 @@ final class InternationalMarket
     }
 
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly', 'gpu', 'contact', 'python'];
+    public const SHARED_PAGES = ['hourly', 'gpu', 'contact', 'python', 'n8n'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
+        'n8n' => ['n8n.title', 'n8n.description', 'n8n.hero_title', 'n8n.configure_title',
+            'n8n.country_step', 'n8n.package_step', 'n8n.details_step', 'search-growth.n8n.title'],
         'python' => ['hosting-product.git_deploy', 'ui.cvb_s4', 'ui.bill_monthly', 'ui.bill_yearly',
             'search-growth.python.title', 'search-growth.python.intro'],
         'contact' => ['ui.ct_title', 'ui.ct_sub', 'ui.ct_h1a', 'ui.ct_h1b', 'ui.ct_f_name',
@@ -199,6 +202,9 @@ final class InternationalMarket
         if (! in_array($locale, self::requestedSharedPageLocales($page), true) || ! self::isSharedHomeLocale($locale)) {
             return false;
         }
+        if ($page === 'n8n' && ! app(ManagedN8nSeo::class)->hasLocalizedCopy($locale)) {
+            return false;
+        }
         if ($page === 'python') {
             $copy = (array) config('hosting.products.python.'.$locale, []);
             foreach (['t', 'seo_t', 'seo_d', 'tag', 'hero_t', 'hero_g', 'hero_d'] as $field) {
@@ -301,7 +307,8 @@ final class InternationalMarket
             return self::sharedHomeAlternateUrls();
         }
 
-        if (in_array($page, self::SHARED_PAGES, true) && self::sharedPageLocales($page) !== []) {
+        $shared = self::sharedPageLocales($page);
+        if ($shared !== [] && ($page !== 'n8n' || $locale === null || in_array($locale, $shared, true))) {
             return self::sharedPageAlternateUrls($page);
         }
 
@@ -310,8 +317,8 @@ final class InternationalMarket
             return $urls;
         }
         foreach (self::publishedLocales() as $locale) {
-            // A legacy guide and the full homepage are not equivalent.
-            if ($page === 'home' && self::isSharedHomeLocale($locale)) {
+            // A compact guide and an equivalent full page must not share a hreflang cluster.
+            if (($page === 'home' && self::isSharedHomeLocale($locale)) || ($page === 'n8n' && in_array($locale, $shared, true))) {
                 continue;
             }
             $urls[$locale] = self::url($locale, $page);
@@ -485,7 +492,7 @@ final class InternationalMarket
         foreach (self::SHARED_PAGES as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 // A published pilot already lists this path below.
-                if (! isset(self::SHARED_ONLY_PAGES[$page]) && ! self::isPublished($locale)) {
+                if ($page !== 'n8n' && ! isset(self::SHARED_ONLY_PAGES[$page]) && ! self::isPublished($locale)) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }

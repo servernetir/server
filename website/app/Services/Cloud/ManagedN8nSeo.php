@@ -2,8 +2,21 @@
 
 namespace App\Services\Cloud;
 
+use Illuminate\Support\Arr;
+
 class ManagedN8nSeo
 {
+    public function hasLocalizedCopy(string $locale): bool
+    {
+        $copy = require resource_path('content/n8n-seo.php');
+        $reference = Arr::dot($copy['en']);
+        $local = Arr::dot($copy[$locale] ?? []);
+
+        return array_diff_key($reference, $local) === []
+            && array_diff_key($local, $reference) === []
+            && array_all($local, static fn ($value) => is_string($value) && trim($value) !== '');
+    }
+
     public function present(array $cards, bool $enabled, array $countries): array
     {
         $copy = (require resource_path('content/n8n-seo.php'))[app()->getLocale()];
