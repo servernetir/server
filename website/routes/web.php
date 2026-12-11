@@ -39,6 +39,8 @@ require __DIR__.'/urmia-auth.php';
 require __DIR__.'/ai-growth.php';
 require __DIR__.'/domain-suppliers.php';
 require __DIR__.'/madar-admin.php';
+require __DIR__.'/reception.php';
+Route::get('/reception', fn () => redirect()->away('https://console.servernet.cloud/admin/reception/login', 302))->name('reception.entry');
 
 // Private n8n registration callback: dedicated Bearer credential, no browser session.
 Route::post('/api/internal/chat-leads', \App\Http\Controllers\ChatLeadIngestController::class)

@@ -22,15 +22,15 @@ HERE = Path(__file__).resolve().parent
 RELEASE = 'domain-wallet-floor-20261211'
 NEW = {'domain-wallet-floor-20261211-profile.json'}
 CHANGED = {'bundle.py', 'release_operator.py', 'transaction.py', 'domain_registrant_scope.py'}
-BEFORE = {'bundle.py': '77d7d232d29cbba807250c654259c64773474b611ec44aba8841813f6fd27b37',
+BEFORE = {'bundle.py': 'f68f13a9c1720302426c1db5b983176b9eab2dab8cf37ea6905431575156354d',
  'domain_registrant_scope.py': '8305916530eea49e58ca6803f8c99c9bdc8712f173bd663fb8ebce5f5c57463c',
- 'release_operator.py': 'f0208c9edde472325b7c1d32b814b0d21781dfad627ee8f6cf4ee817094aa9c0',
- 'transaction.py': 'b01f274a85abf9fbdb5dfbf90c624f1a7305638cc3949fe089b836a91fad6779'}
-AFTER = {'bundle.py': '760fbb45db8219e9ae324ca6d7d2a820fe77a64c89e730ba039602f89f7757d3',
+ 'release_operator.py': '16764e3cbb901e776ded0f85e799684d54d4c5f721546b2448a008187b867d9b',
+ 'transaction.py': '288eb4e99911aae779ed1dc0b9731aca85390cb4d9a8530875239bb9d9b69462'}
+AFTER = {'bundle.py': 'b05be7c6ae45f06f422cadbba522656d941d66b5aa7e7e4eb9f06b5056938137',
  'domain-wallet-floor-20261211-profile.json': '4666afb9fe8c87b05a6c777adebb10636725059b923551798c11f65ecb3a6c85',
  'domain_registrant_scope.py': 'd2c15f4526fa49191967953a8f2f9f5fcf4ab897a3ca0f66e3704b17c71aeccd',
- 'release_operator.py': 'db61ebda75c43e1d87f3aca21096c2d72973d86cc324ad57aedcaba0063e6e13',
- 'transaction.py': 'cf954a5692d3c9c2b7d21ebde5ba2e8fc3a59662aecd8f07a6dc9f09d25524bc'}
+ 'release_operator.py': 'f33f60da3c685a6b9238992af77266eeecd034480f06fda905463c3cd299aac3',
+ 'transaction.py': '72f4e4ac939eadc27e1177fd762b0bb9bc1c021c20357267f81397f365f40f92'}
 
 
 def require(condition, reason):
