@@ -4,6 +4,7 @@ namespace App\Services\CloudPhone;
 
 use App\Models\PhoneCall;
 use App\Support\IranianPhone;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -65,24 +66,71 @@ final class ReceptionRecording
         return $recording;
     }
 
+    public static function availability(PhoneCall $call): string
+    {
+        if (Str::isUuid($call->recording_id)) {
+            return 'available';
+        }
+        $freshSince = $call->ended_at?->gt(now()->subDay()) ? now()->subMinutes(2) : now()->subDay();
+        return $call->recording_checked_at?->gt($freshSince) ? 'unavailable' : 'unchecked';
+    }
+
+    /** Resolve one page of scoped history without delaying incoming-call polling. */
+    public function refreshHistory(Collection $calls): void
+    {
+        $pending = $calls->filter(fn (PhoneCall $call) => $call->ended_at && self::availability($call) === 'unchecked');
+        $pending->loadMissing('events:call_reference_id,call_id');
+        foreach ($pending->groupBy('callee_extension') as $group) {
+            $line = (string) $group->first()->callee_extension;
+            $report = $this->query('CustomerCallSearch', [
+                'fromDate' => $group->min('started_at')->copy()->subDay()->format('Y-m-d'),
+                'toDate' => $group->max('ended_at')->copy()->addDay()->format('Y-m-d'),
+                'extention' => $line, 'directionType' => 'Incoming', 'limit' => 200, 'pagination' => 1,
+            ]);
+            $rows = $report['data'] ?? null;
+            abort_unless(is_array($rows), 503);
+            // The provider counts calls before applying its line filter. A full
+            // range fits on page one even when the filtered row count is smaller.
+            $pageSize = min(200, (int) ($report['pageSize'] ?? count($rows)));
+            if (!isset($report['totalCount']) || (int) $report['totalCount'] > $pageSize) {
+                continue;
+            }
+            foreach ($group as $call) {
+                $ids = $call->events->pluck('call_id')->push($call->call_reference_id)->unique()->all();
+                $matched = $this->matchingRows($call, $rows, $ids);
+                if (!$matched) continue;
+                $root = array_filter($matched, fn ($row) => $row['recordName'] === $call->call_reference_id);
+                $recordings = $this->ids($root) ?: $this->ids($matched);
+                if (count($recordings) > 1) continue;
+                $values = ['recording_checked_at' => now()];
+                if ($recordings) $values['recording_id'] = $recordings[0];
+                PhoneCall::whereKey($call->getKey())->whereNull('recording_id')->update($values);
+            }
+        }
+    }
+
     private function matches(PhoneCall $call, array $filters, array $ids): array
     {
         $report = $this->query('CustomerCallSearch', $filters);
         abort_unless(is_array($report['data'] ?? null), 503);
+        return $this->ids($this->matchingRows($call, $report['data'], $ids));
+    }
+
+    private function ids(array $rows): array
+    {
+        return array_values(array_unique(array_filter(array_column($rows, 'recordingId'), fn ($id) => Str::isUuid($id))));
+    }
+
+    private function matchingRows(PhoneCall $call, array $rows, array $ids): array
+    {
         $line = IranianPhone::normalize((string) $call->callee_extension);
         $lines = [$line];
         if (strlen((string) $line) === 8) {
             $lines[] = '21'.$line; // Our Tehran lines omit 021 in incoming webhooks.
         }
-        $matches = [];
-        foreach ($report['data'] as $row) {
-            if (($row['direction'] ?? null) === 'Incoming' && in_array($row['recordName'] ?? null, $ids, true)
-                && in_array(IranianPhone::normalize((string) ($row['extension'] ?? '')), $lines, true)
-                && Str::isUuid($row['recordingId'] ?? null)) {
-                $matches[] = $row['recordingId'];
-            }
-        }
-        return array_values(array_unique($matches));
+        return array_filter($rows, fn ($row) => ($row['direction'] ?? null) === 'Incoming'
+            && is_string($row['recordName'] ?? null) && in_array($row['recordName'], $ids, true)
+            && in_array(IranianPhone::normalize((string) ($row['extension'] ?? '')), $lines, true));
     }
 
     public function audio(string $id, ?string $range): Response

@@ -150,6 +150,7 @@ final class ReceptionDeskController extends Controller
             'match' => $call->match_confidence,
             'started_at' => $call->started_at?->toIso8601String(),
             'ended_at' => $call->ended_at?->toIso8601String(),
+            'recording_status' => $call->ended_at ? ReceptionRecording::availability($call) : null,
             // Inbound fallback in CallIngestor is elapsed call time, not talk time.
             'duration_seconds' => $call->duration_seconds,
             'last_event_at' => $call->last_event_at?->toIso8601String(),
@@ -169,12 +170,16 @@ final class ReceptionDeskController extends Controller
         return response()->json(['ready' => true, 'calls' => $calls->map(fn (PhoneCall $call) => $this->row($call))->values()]);
     }
 
-    public function history(Request $request)
+    public function history(Request $request, ReceptionRecording $recordings)
     {
         abort_unless($this->ready(), 503);
         $validated = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:1000']]);
         $page = (int) ($validated['page'] ?? 1);
         $rows = $this->calls()->orderByDesc('started_at')->orderByDesc('id')->simplePaginate(40, ['*'], 'page', $page);
+        if ($request->boolean('recordings')) {
+            $recordings->refreshHistory($rows->getCollection());
+            $rows->setCollection($rows->getCollection()->fresh());
+        }
 
         return response()->json([
             'calls' => collect($rows->items())->map(fn (PhoneCall $call) => $this->row($call))->values(),

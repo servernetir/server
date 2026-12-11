@@ -18,7 +18,8 @@ page = re.sub(r'{{.*?}}|@csrf|@if\(.*?\)\)|@endif', '', page)
 fixture = """
 const call = {id: 20, number: '00000', state: 'incoming', ringing:true, started_at: '2026-01-01T10:00:00Z'};
 const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [], domains: []};
-const unknown = {...call,id:21,number:'00001',state:'ended',ringing:false,ended_at:call.started_at};
+const unknown = {...call,id:21,number:'00001',state:'ended',ringing:false,ended_at:call.started_at,recording_status:'available'};
+const missed = {...unknown,id:22,state:'missed',recording_status:'unavailable'};
 let savedUnknown;
 let mediaUrl;
 HTMLMediaElement.prototype.play = function() { mediaUrl = this.getAttribute('src'); return Promise.resolve(); };
@@ -26,7 +27,7 @@ window.fetch = async (url, options = {}) => {
     if (url === '/call/21/note') savedUnknown = JSON.parse(options.body);
     const data = {
         '/araz': {source:'araz', answer:'راهنمای سرویس نمونه'},
-        '/poll': {ready: true, calls: [call, unknown]},
+        '/poll': {ready: true, calls: [call, unknown, missed]},
         '/index?part_query=P440ar': {total: 1, items: [{name:'Smart Array P440ar', category:'raid', slug:'p440ar'}]},
         '/call/21/recording?check=1': {available:true},
         '/call/21': {call:unknown, customer:null, match:'none'},
@@ -46,7 +47,7 @@ window.addEventListener('load', () => setTimeout(async () => {
     try {
         assert(!id('ring-banner').hidden && id('ring-message').textContent.includes(call.number), 'incoming call banner');
         assert(document.title.includes('تماس ورودی'), 'tab title alarm');
-        assert(id('calls').querySelectorAll('.recording-play').length === 1, 'ended calls only');
+        assert(id('calls').querySelectorAll('.recording-play').length === 1 && id('calls').textContent.includes('بدون فایل ضبط'), 'play only confirmed recordings');
         id('calls').querySelector('.recording-play').click();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(mediaUrl === '/call/21/recording', 'play the scoped call');

@@ -149,6 +149,33 @@ final class ReceptionDeskTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_history_discovers_recorded_calls_and_distinguishes_missing_files_without_blocking_poll(): void
+    {
+        config()->set('services.cloud_phone.token', 'test-only');
+        $this->actingAs($this->receptionist(), 'web');
+        $ready = $this->started('recorded', '09120001111');
+        $missing = $this->started('no-audio', '09120001111');
+        $unknown = $this->started('not-in-report', '09120001111');
+        $foreign = $this->started('foreign', '09120001111', '71000002');
+        foreach ([$ready, $missing, $unknown, $foreign] as $call) $call->update(['ended_at'=>now()]);
+        $uuid = 'b39b0ca6-a2fc-4ed1-8d14-1d73319bfe1e';
+        $row = ['extension'=>self::LINE, 'direction'=>'Incoming', 'recordName'=>'recorded', 'recordingId'=>$uuid];
+        Http::fake(['*/CustomerCallSearch'=>Http::response(['totalCount'=>9,'pageSize'=>200,'data'=>[
+            $row, array_merge($row, ['recordName'=>'no-audio','recordingId'=>null]),
+            array_merge($row, ['recordName'=>'not-in-report','extension'=>'71000002']),
+        ]])]);
+        $this->getJson('/admin/reception/poll')->assertOk();
+        $this->getJson('/admin/reception/history')->assertOk();
+        Http::assertNothingSent();
+        $rows = collect($this->getJson('/admin/reception/history?recordings=1')->assertOk()->json('calls'))->keyBy('id');
+        $this->assertSame('available', $rows[$ready->id]['recording_status']);
+        $this->assertSame('unavailable', $rows[$missing->id]['recording_status']);
+        $this->assertSame('unchecked', $rows[$unknown->id]['recording_status']);
+        $this->assertFalse($rows->has($foreign->id));
+        $this->assertNull($foreign->fresh()->recording_checked_at);
+        Http::assertSentCount(1);
+    }
+
     public function test_incoming_call_is_visible_before_end_and_details_are_minimal_and_scoped(): void
     {
         $customer = $this->customer('+989120001111', 'synthetic@example.test');
