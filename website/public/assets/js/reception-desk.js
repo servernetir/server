@@ -194,17 +194,25 @@
         const url = detailUrl(row.id) + '/recording';
         const label = (row.number || 'شماره نامشخص') + '، ' + date(row.started_at);
         $('recording-player').hidden = false;
+        $('recording-player').scrollIntoView({block:'nearest'});
         status.textContent = 'در حال دریافت ضبط ' + label;
         try {
-            const result = await request(url + '?check=1');
-            if (seq !== playback) return;
-            if (!result.available) { status.textContent = 'هنوز فایل ضبط قابل پخش برای این تماس دریافت نشده.'; return; }
+            if (row.recording_status !== 'available') {
+                const result = await request(url + '?check=1');
+                if (seq !== playback) return;
+                const listed = state.rows.find(item => item.id === row.id);
+                if (listed) listed.recording_status = result.available ? 'available' : 'unavailable';
+                list(state.rows);
+                if (!result.available) { status.textContent = 'دفترشما برای این تماس فایل ضبط برنگرداند.'; return; }
+            }
             status.textContent = 'ضبط تماس ' + label;
             audio.src = url; audio.hidden = false;
             await audio.play();
         } catch (error) {
-            if (seq === playback && error.name !== 'NotAllowedError') {
-                status.textContent = 'دریافت ضبط تماس ممکن نشد. دوباره تلاش کنید.';
+            if (seq === playback) {
+                status.textContent = error.name === 'NotAllowedError'
+                    ? 'برای شروع، دکمهٔ پخش روی پخش‌کننده را بزنید.'
+                    : 'دریافت ضبط تماس ممکن نشد. دوباره تلاش کنید.';
             }
         }
     }
@@ -233,6 +241,28 @@
             state.drafts.set(state.selection,{name:$('caller-name').value,summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
         }
     }
+    const inbox = $('calls').closest('details');
+    let checkingHistory = false, previousCheck = '', nextCheck = 0;
+    async function checkHistory() {
+        if (!inbox.open || checkingHistory || !state.rows.some(row => row.ended_at && row.recording_status === 'unchecked')) return;
+        const page = state.page;
+        const key = page + '/' + state.rows.map(row => row.id).join(',');
+        if (key === previousCheck && Date.now() < nextCheck) return;
+        checkingHistory = true;
+        previousCheck = key;
+        nextCheck = Date.now() + 60000;
+        try {
+            const result = await request(desk.dataset.history + '?recordings=1&page=' + (page || 1));
+            if (state.page !== page || !inbox.open) return;
+            const statuses = new Map(result.calls.map(row => [row.id, row.recording_status]));
+            for (const row of state.rows) {
+                if (statuses.has(row.id)) row.recording_status = statuses.get(row.id);
+            }
+            list(state.rows);
+        } catch { /* Individual lookup is available when the provider is temporarily offline. */ }
+        finally { checkingHistory = false; }
+    }
+    inbox.addEventListener('toggle', checkHistory);
     function list(rows) {
         const host=$('calls'); host.replaceChildren();
         if (!rows.length) { host.append(make('p','هنوز تماسی در این بازه ثبت نشده است.','muted small'));return; }
@@ -246,15 +276,19 @@
             b.addEventListener('click',()=>select(row.id));
             const entry = make('div', undefined, 'history-entry');
             entry.append(b);
-            if (row.ended_at && ['ended','missed'].includes(row.state)) {
-                const play = make('button', '▶ پخش', 'secondary recording-play');
+            if (row.ended_at && row.recording_status === 'unavailable') {
+                entry.append(make('span', 'بدون فایل ضبط', 'muted small'));
+            } else if (row.ended_at && ['ended','missed'].includes(row.state)) {
+                const ready = row.recording_status === 'available';
+                const play = make('button', ready ? '▶ پخش' : 'بررسی ضبط', 'secondary recording-play');
                 play.type = 'button';
-                play.setAttribute('aria-label', 'پخش ضبط تماس ' + (row.number || '') + '، ' + date(row.started_at));
+                play.setAttribute('aria-label', (ready ? 'پخش ضبط تماس ' : 'بررسی ضبط تماس ') + (row.number || '') + '، ' + date(row.started_at));
                 play.addEventListener('click', () => playRecording(row));
                 entry.append(play);
             }
             host.append(entry);
         }
+        checkHistory();
     }
     function renderClock() {
         const call=state.rows.find(r=>r.id===state.selection)||state.detail?.call;
