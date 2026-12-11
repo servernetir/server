@@ -26,7 +26,7 @@ final class ReceptionDeskController extends Controller
     {
         $headers = ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow'];
         if (! EnsureReceptionDesk::passed($request)) {
-            return response()->view('admin.login', ['receptionLogin' => true, 'receptionGateRequired' => true], 200, $headers);
+            return response()->view('reception.gate', [], 200, $headers);
         }
         if (Auth::guard('web')->check()) {
             return redirect()->route('reception.index');
@@ -39,6 +39,9 @@ final class ReceptionDeskController extends Controller
     public function gate(Request $request)
     {
         $pin = $request->input('pin');
+        if (is_string($pin)) {
+            $pin = strtr($pin, array_combine(mb_str_split('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'), str_split('01234567890123456789')));
+        }
         $key = 'reception-gate:'.hash('sha256', (string) $request->ip());
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['pin' => 'تعداد تلاش بیش از حد است. چند دقیقه دیگر دوباره امتحان کنید.']);

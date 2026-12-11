@@ -3,14 +3,8 @@
 @section('content')
 <div class="ad-card">
   <div class="ad-brand"><span class="m"><svg class="icon"><use href="#i-server"/></svg></span> سرورنت</div>
-  <h2>{{ !empty($receptionLogin) ? (!empty($receptionGateRequired) ? 'رمز میز پذیرش' : 'ورود به میز پذیرش سرورنت') : 'ورود به پنل مدیریت' }}</h2>
+  <h2>{{ !empty($receptionLogin) ? 'ورود به میز پذیرش سرورنت' : 'ورود به پنل مدیریت' }}</h2>
   @if($errors->any())<div class="ad-flash err">{{ $errors->first() }}</div>@endif
-  @if(!empty($receptionGateRequired))
-  <form method="post" action="{{ route('reception.gate') }}">@csrf
-    <div class="ad-field"><label>رمز میز پذیرش</label><input class="ad-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required></div>
-    <button class="btn btn-primary" type="submit">ادامه</button>
-  </form>
-  @else
   <form method="post" action="/admin/login">
     @csrf
     <div class="ad-field"><label>ایمیل</label><input class="ad-input" type="email" name="email" dir="ltr" required value="{{ old('email') }}"></div>
@@ -35,7 +29,6 @@
     <div class="ad-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" name="remember" value="1"> مرا به خاطر بسپار</label></div>
     <button class="btn btn-primary" type="submit">ورود</button>
   </form>
-  @endif
 </div>
 <script>
 (function () {
