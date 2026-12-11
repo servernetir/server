@@ -65,7 +65,10 @@ class CommunitySeoScopeTest(unittest.TestCase):
         self.assertEqual(enrollment.CHANGED, {'bundle.py', 'seo_commercial_scope.py'})
         self.assertEqual(enrollment.NEW, {RELEASE + '-profile.json'})
         for name, digest in enrollment.AFTER.items():
-            self.assertEqual(sha((ROOT / 'scripts/web-release-executor' / name).read_bytes()), digest)
+            # The installer pins its own historical catalogue snapshot.
+            data = integration_blob(ROOT, 'd9256d897b62b142e1b8c337f19b909053308d5f',
+                                    'scripts/web-release-executor/' + name, MAX_BLOB)
+            self.assertEqual(sha(data), digest)
         changed = after | {'delegated_authorization.py': 'c' * 64}
         with self.assertRaises(RuntimeError):
             enrollment.validate_scope(before, changed)
