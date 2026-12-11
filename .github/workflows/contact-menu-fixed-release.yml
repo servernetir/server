@@ -1,0 +1,55 @@
+name: Contact menu fixed release
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/releases/contact-menu-fixed-20261211/**'
+      - '.github/workflows/contact-menu-fixed-release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Apply reviewed overlays in CI only
+        run: |
+          cp -R ../scripts/releases/contact-menu-20261211/reconciled/. .
+          cp ../scripts/releases/contact-menu-fixed-20261211/international-market-active.php config/international-market.php
+          python3 -B -m unittest discover -s ../scripts/web-release-executor -p test_contact_menu_fixed_scope.py
+          php -l app/Http/Controllers/InternationalMarketController.php
+          php -l app/Support/InternationalMarket.php
+          php -l config/international-market.php
+          php -r 'require "app/Support/InternationalMarket.php"; foreach (["contact" => "contact", "en.contact" => "contact", "tr.contact" => "contact", "en.cloud.index" => "vps", "en.ai.home" => "ai", "en.gpu" => "gpu", "en.about" => null] as $route => $expected) { $actual = \App\Support\InternationalMarket::sharedPageForRoute($route); if ($actual !== $expected) { fwrite(STDERR, $route." did not resolve as expected\n"); exit(1); } }'
+          php -r 'function env($key, $default) { return $default; } $config = require "config/international-market.php"; foreach (["home", "gpu", "hourly", "vps", "ai"] as $page) { if ($config["shared_".$page."_locales"] !== ["ru", "az", "fr", "ar"]) { exit(1); } } if ($config["shared_contact_locales"] !== ["ru", "az", "fr", "ar"]) { exit(1); }'
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Test full Contact routes on the reconciled source
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+          PAGE_CACHE: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ContactPageLanguageParityTest.php tests/Feature/ContactMenuLocaleRoutingTest.php
