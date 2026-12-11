@@ -277,12 +277,15 @@ class InternationalMarketPilotTest extends TestCase
     {
         config(['international-market.enabled_locales' => 'ru,az']);
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
-        $contactRoutes = $routes->filter(fn ($route) => str_ends_with($route->getName(), '.contact'));
-        $this->assertCount(count(InternationalMarket::PAGES) * count(InternationalMarket::PILOT_LOCALES), $routes->reject(fn ($route) => str_ends_with($route->getName(), '.contact')));
-        $this->assertEqualsCanonicalizing(
-            array_map(fn ($locale) => $locale.'/contact', InternationalMarket::PILOT_LOCALES),
-            $contactRoutes->map(fn ($route) => $route->uri())->values()->all(),
-        );
+        $paths = array_column(InternationalMarket::PAGES, 'path');
+        array_push($paths, '/contact', '/hosting/python');
+        $expected = [];
+        foreach (InternationalMarket::PILOT_LOCALES as $locale) {
+            foreach ($paths as $path) {
+                $expected[] = $locale.rtrim($path, '/');
+            }
+        }
+        $this->assertEqualsCanonicalizing($expected, $routes->map(fn ($route) => $route->uri())->values()->all());
         foreach ($routes as $route) {
             $this->assertEqualsCanonicalizing(['GET', 'HEAD'], $route->methods());
         }
