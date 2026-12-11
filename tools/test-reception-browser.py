@@ -11,6 +11,7 @@ views = site / 'resources/views/reception'
 page = (views / 'index.blade.php').read_text().replace("@include('reception.guide')", (views / 'guide.blade.php').read_text())
 page = re.sub(r"{{ route\('reception\.(\w+)'.*?}}", lambda m: '/call/0' if m[1] == 'detail' else '/' + m[1], page)
 page = re.sub(r'<link rel="icon".*?>', '', page)
+page = re.sub(r'<datalist id="araz-examples">.*?</datalist>', '<datalist id="araz-examples"><option value="روی GPU ترمینال دارم؟" data-answer="پاسخ Jupyter"></option></datalist>', page, flags=re.S)
 css = (site / 'public/assets/css/reception-desk.css').read_text()
 page = re.sub(r'<link rel="stylesheet".*?>', lambda _: '<style>' + re.sub(r'@font-face\{[^}]+\}', '', css) + '</style>', page)
 page = re.sub(r'{{.*?}}|@csrf|@if\(.*?\)\)|@endif', '', page)
@@ -19,6 +20,7 @@ const call = {id: 20, number: '00000', state: 'incoming', started_at: '2026-01-0
 const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [], domains: []};
 window.fetch = async (url) => {
     const data = {
+        '/araz': {source:'araz', answer:'راهنمای سرویس نمونه'},
         '/poll': {ready: true, calls: [call]},
         '/index?part_query=P440ar': {total: 1, items: [{name:'Smart Array P440ar', category:'raid', slug:'p440ar'}]},
         '/call/20': {call, customer, match: 'exact'},
@@ -58,6 +60,13 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('parts-search').requestSubmit();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('parts-matches').querySelector('a').href === 'https://servernet.cloud/parts/raid/p440ar', 'live catalog detail');
+        id('araz-question').value = 'روی GPU ترمینال دارم؟';
+        id('araz-form').requestSubmit();
+        assert(id('araz-result').textContent.includes('Jupyter'), 'instant phone answer');
+        id('araz-question').value = 'سرویس نمونه چطور کار می‌کند؟';
+        id('araz-form').requestSubmit();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert(id('araz-result').textContent.includes('راهنمای سرویس نمونه'), 'free phone answer');
         id('summary').value = 'درخواست نمونه';
         id('summary').dispatchEvent(new Event('input'));
         id('note-form').requestSubmit();

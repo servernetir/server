@@ -75,6 +75,23 @@
 
       </aside>
     </div>
+    <section class="panel araz" aria-labelledby="araz-title">
+      <h2 id="araz-title">از آراز بپرس</h2>
+      <form id="araz-form" method="post" action="{{ route('reception.araz', [], false) }}">
+        @csrf
+        <label for="araz-question">مشتری می‌پرسه:</label>
+        <input id="araz-question" name="question" type="text" list="araz-examples" autocomplete="off" minlength="3" maxlength="350" required placeholder="مثلاً روی GPU ترمینال دارم؟">
+        <datalist id="araz-examples">
+          @foreach(\App\Services\Hermes\ReceptionAraz::QUICK as [$examples, $answer])
+            @foreach($examples as $example)
+              <option value="{{ $example }}" data-answer="{{ $answer }}"></option>
+            @endforeach
+          @endforeach
+        </datalist>
+        <button class="primary-button" type="submit">پاسخ آراز</button>
+      </form>
+      <div id="araz-result" aria-live="polite" aria-atomic="true"></div>
+    </section>
   </main>
   <dialog id="security-dialog"><form id="security-form" class="note"><h3>تغییر رمز ورود</h3><label>رمز فعلی</label><input id="current-pin" type="password" inputmode="numeric" required><label>رمز جدید (۶ تا ۱۲ رقم)</label><input id="new-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required><label>تکرار رمز جدید</label><input id="new-pin-confirm" type="password" required><div class="form-actions"><button class="primary-button">ذخیره</button><button type="button" id="security-close" class="secondary">بستن</button></div><p id="security-state"></p></form></dialog>
   <script defer src="{{ asset_ver('assets/js/reception-desk.js') }}"></script>

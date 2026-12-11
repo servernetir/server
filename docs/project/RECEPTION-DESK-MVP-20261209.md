@@ -30,3 +30,7 @@ Friendly entry: `/reception/` redirects to the console login. PIN `141414` is st
 پاسخ‌های GPU ساعتی و خرید کارت فیزیکی و پرسش‌های هر ۱۴ دستهٔ قطعات در «راهنمای پاسخ‌گویی» قرار دارند. جست‌وجوی سؤال محلی است. «یافتن مدل در فروشگاه قطعات» از همان جست‌وجوی عمومی فروشگاه روی قطعات فعال استفاده می‌کند و لینک هر مدل را در میز نشان می‌دهد. استعلام قیمت، موجودی و سازگاری از مسیر فروش انجام می‌شود.
 
 در اعتراض به پاسخ خودکار، منشی توضیح می‌دهد که سرورنت از هوش مصنوعی برای تسریع رسیدگی استفاده می‌کند و مشتری می‌تواند در همان تیکت درخواست بررسی انسانی کند. متن یکسان از جست‌وجوی راهنما و داخل پاسخ‌هایی که به تیکت ارجاع می‌دهند در دسترس است.
+
+## Araz during a call
+
+The desk offers reviewed spoken answers locally and posts free questions through its authenticated, PIN-gated, rate-limited endpoint. Araz uses its support model route with a four-second provider budget, the current desk guide, reviewed public runbooks and general lessons from recently answered ticket topics. A topic hit is historical guidance only. The model receives no account record, ticket text or privileged tool. The answer stays in the desk. New calls clear the previous draft. Browser acceptance covers both local and server paths at phone and desktop widths.
