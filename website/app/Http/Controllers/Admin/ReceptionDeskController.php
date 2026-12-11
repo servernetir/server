@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\Domain;
+use App\Models\PhoneCall;
+use App\Models\ReceptionCallNote;
+use App\Models\Service;
+use App\Services\CloudPhone\CustomerMatcher;
+use App\Services\Finance\Wallet;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+
+final class ReceptionDeskController extends Controller
+{
+    public function login(Request $request)
+    {
+        if (Auth::guard('web')->check() && session('reception.gate_passed_at')) return redirect()->route('reception.index');
+        if (! session('reception.gate_passed_at')) return response()->view('admin.login', ['receptionLogin' => true, 'receptionGateRequired' => true], 200, ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow']);
+        $request->session()->put('url.intended', route('reception.index', [], false));
+
+        return response()->view('admin.login', ['receptionLogin' => true], 200, [
+            'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow',
+        ]);
+    }
+
+    public function gate(Request $request)
+    {
+        $request->validate(['pin' => ['required','string','regex:/^[0-9]{6,12}$/']]);
+        $key = 'reception-gate:'.hash('sha256',(string)$request->ip());
+        if (RateLimiter::tooManyAttempts($key,5)) return back()->withErrors(['pin'=>'تعداد تلاش بیش از حد است.']);
+        $row = DB::table('reception_access_settings')->where('id',1)->first();
+        if (!$row || !Hash::check($request->input('pin'),$row->password_hash)) { RateLimiter::hit($key,300); return back()->withErrors(['pin'=>'رمز ورود صحیح نیست.']); }
+        RateLimiter::clear($key); $request->session()->regenerate(); $request->session()->put('reception.gate_passed_at',now()->timestamp);
+        return redirect()->route('reception.login');
+    }
+
+    public function changePin(Request $request)
+    {
+        $d=$request->validate(['current_pin'=>['required','regex:/^[0-9]{6,12}$/'],'new_pin'=>['required','regex:/^[0-9]{6,12}$/','confirmed','different:current_pin']]);
+        $row=DB::table('reception_access_settings')->where('id',1)->first();
+        if (!$row || !Hash::check($d['current_pin'],$row->password_hash)) return response()->json(['message'=>'رمز فعلی صحیح نیست.'],422);
+        DB::table('reception_access_settings')->where('id',1)->update(['password_hash'=>Hash::make($d['new_pin']),'updated_at'=>now()]);
+        return response()->json(['message'=>'رمز ورود میز پذیرش تغییر کرد.']);
+    }
+
+    public function index()
+    {
+        return response()->view('reception.index');
+    }
+
+    private function extensions(): array
+    {
+        return array_values(array_unique(array_filter(
+            (array) config('reception.extensions', []),
+            fn ($value) => is_string($value) && preg_match('/\A[0-9]{8,15}\z/D', $value) === 1,
+        )));
+    }
+
+    private function ready(): bool
+    {
+        return $this->extensions() !== [] && Schema::hasTable('phone_calls')
+            && Schema::hasTable('reception_call_notes');
+    }
+
+    private function calls(): Builder
+    {
+        // Do not expose outgoing calls, other lines, arbitrary caller lookups, or
+        // old customer records to the receptionist.
+        return PhoneCall::query()->where('direction', 'incoming')
+            ->whereIn('callee_extension', $this->extensions())
+            ->where('started_at', '>=', now()->subDays(max(1, min(30, (int) config('reception.history_days', 30)))));
+    }
+
+    private function row(PhoneCall $call): array
+    {
+        $state = $call->ended_at !== null
+            ? ($call->answered === false ? 'missed' : 'ended')
+            : (($call->last_event_at ?? $call->started_at)?->lt(now()->subHours(2)) ? 'unknown' : 'incoming');
+
+        return [
+            'id' => (int) $call->id,
+            'number' => $call->caller_number,
+            'state' => $state,
+            'match' => $call->match_confidence,
+            'started_at' => $call->started_at?->toIso8601String(),
+            'ended_at' => $call->ended_at?->toIso8601String(),
+            // Inbound fallback in CallIngestor is elapsed call time, not talk time.
+            'duration_seconds' => $call->duration_seconds,
+            'last_event_at' => $call->last_event_at?->toIso8601String(),
+        ];
+    }
+
+    public function poll()
+    {
+        if (! $this->ready()) {
+            return response()->json(['ready' => false, 'calls' => [], 'message' => 'خط مجاز یا مهاجرت میز پذیرش هنوز آماده نیست.']);
+        }
+
+        // Include unfinished recent calls, then the latest records. Never infer
+        // a missed call just because Ended has not arrived.
+        $calls = $this->calls()->orderByDesc('started_at')->orderByDesc('id')->limit(40)->get();
+
+        return response()->json(['ready' => true, 'calls' => $calls->map(fn (PhoneCall $call) => $this->row($call))->values()]);
+    }
+
+    public function history(Request $request)
+    {
+        abort_unless($this->ready(), 503);
+        $validated = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:1000']]);
+        $page = (int) ($validated['page'] ?? 1);
+        $rows = $this->calls()->orderByDesc('started_at')->orderByDesc('id')->simplePaginate(40, ['*'], 'page', $page);
+
+        return response()->json([
+            'calls' => collect($rows->items())->map(fn (PhoneCall $call) => $this->row($call))->values(),
+            'page' => $page, 'has_more' => $rows->hasMorePages(),
+        ]);
+    }
+
+    public function detail(string $id, CustomerMatcher $matcher, Wallet $wallet)
+    {
+        abort_unless($this->ready(), 503);
+        $call = $this->calls()->whereKey($id)->firstOrFail();
+
+        // Re-evaluate the exact match, rather than trusting a stale linkage or
+        // showing a probable match. Caller ID still is NOT authentication.
+        $match = $matcher->match($call->caller_number);
+        $customer = $match['confidence'] === PhoneCall::MATCH_EXACT && $match['customer_id'] !== null
+            ? Customer::find($match['customer_id']) : null;
+
+        $note = ReceptionCallNote::where('call_reference_id', $call->call_reference_id)->first();
+
+        return response()->json([
+            'call' => $this->row($call),
+            'match' => $customer ? PhoneCall::MATCH_EXACT : ($match['confidence'] === PhoneCall::MATCH_EXACT ? PhoneCall::MATCH_NONE : $match['confidence']),
+            'customer' => $customer ? $this->customerCard($customer, $wallet) : null,
+            'note' => $note ? $this->noteData($note) : null,
+        ]);
+    }
+
+    private function customerCard(Customer $customer, Wallet $wallet): array
+    {
+        $identity = $customer->identityVerification()
+            ->where('status', 'verified')->first(['first_name', 'last_name', 'status']);
+        $profile = $customer->profiles()->where('is_default', true)->first(['first_name', 'last_name']);
+        $name = trim((string) $identity?->first_name.' '.(string) $identity?->last_name);
+        if ($name === '') {
+            $name = trim((string) $profile?->first_name.' '.(string) $profile?->last_name);
+        }
+
+        $balance = null;
+        $available = null;
+        try {
+            if (Schema::hasTable('credit_ledger')) {
+                $balance = $wallet->balanceOf((int) $customer->id, 'IRT');
+                $available = $wallet->availableOf((int) $customer->id, 'IRT');
+            }
+        } catch (\Throwable) {
+            // Unavailable is not zero. Do not log account or payment data.
+            Log::warning('Reception desk wallet read unavailable.');
+        }
+
+        $services = null;
+        $moreServices = false;
+        if (Schema::hasTable('services')) {
+            $rows = $customer->services()
+                ->whereNotIn('id', (array) config('billing.internal_service_ids', []))
+                ->whereNotIn('status', Service::DEAD_STATUSES)
+                ->where(fn ($query) => $query->whereNull('provision_meta->internal_infrastructure')
+                    ->orWhere('provision_meta->internal_infrastructure', '!=', true))
+                ->latest('id')->limit(51)->get(['name', 'status', 'next_due_at']);
+            $moreServices = $rows->count() > 50;
+            $services = $rows->take(50)->map(fn (Service $service) => [
+                'name' => (string) $service->name,
+                'status' => (string) $service->status,
+                'due_at' => $service->next_due_at?->toDateString(),
+            ])->values();
+        }
+
+        $domains = null;
+        $moreDomains = false;
+        if (Schema::hasTable('domains')) {
+            $rows = Domain::where('customer_id', $customer->id)
+                ->whereNotIn('status', Domain::DEAD_STATUSES)->latest('id')->limit(51)
+                ->get(['domain', 'status', 'expires_at']);
+            $moreDomains = $rows->count() > 50;
+            $domains = $rows->take(50)->map(fn (Domain $domain) => [
+                'name' => (string) $domain->domain,
+                'status' => (string) $domain->status,
+                'due_at' => $domain->expires_at?->toDateString(),
+            ])->values();
+        }
+
+        // Explicit projection: no address, email, national ID, credentials,
+        // payment details, supplier metadata, tokens or infrastructure IDs.
+        return [
+            'name' => $name === '' ? null : $name,
+            'balance_irt' => $balance,
+            'available_irt' => $available,
+            'services' => $services,
+            'more_services' => $moreServices,
+            'domains' => $domains,
+            'more_domains' => $moreDomains,
+        ];
+    }
+
+    private function noteData(ReceptionCallNote $note): array
+    {
+        return [
+            'caller_name' => $note->caller_name,
+            'summary' => $note->summary,
+            'version' => $note->version,
+            'updated_at' => $note->updated_at?->toIso8601String(),
+        ];
+    }
+
+    public function note(Request $request, string $id)
+    {
+        abort_unless($this->ready(), 503);
+        $data = $request->validate([
+            'caller_name' => ['nullable', 'string', 'max:120'],
+            'summary' => ['required', 'string', 'max:4000'],
+            'version' => ['required', 'integer', 'min:0'],
+        ]);
+
+        return DB::transaction(function () use ($request, $data, $id) {
+            $call = $this->calls()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $note = ReceptionCallNote::where('call_reference_id', $call->call_reference_id)->lockForUpdate()->first();
+            if ((int) ($note?->version ?? 0) !== (int) $data['version']) {
+                // Never overwrite another editor's note on a stale browser tab.
+                return response()->json(['message' => 'یادداشت در نشست دیگری تغییر کرده است. ابتدا نسخه تازه را بررسی کنید.'], 409);
+            }
+
+            $note ??= new ReceptionCallNote(['call_reference_id' => $call->call_reference_id, 'version' => 0]);
+            $name = trim((string) ($data['caller_name'] ?? ''));
+            $note->fill([
+                'caller_name' => $name === '' ? null : $name,
+                'summary' => trim($data['summary']),
+                'editor_user_id' => Auth::guard('web')->id(),
+                'version' => (int) $note->version + 1,
+            ]);
+            $note->save();
+
+            return response()->json(['note' => $this->noteData($note)]);
+        });
+    }
+}
