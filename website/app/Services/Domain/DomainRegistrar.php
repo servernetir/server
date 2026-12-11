@@ -122,6 +122,17 @@ class DomainRegistrar
         return $c;
     }
 
+    public function companyRegistrantConfigured(): bool
+    {
+        foreach (['first_name', 'last_name', 'email', 'address', 'city', 'phone', 'company', 'postal_code'] as $field) {
+            if (filled(config('services.openprovider.registrant.'.$field))) {
+                return true;
+            }
+        }
+
+        return filled(Setting::get('openprovider_company_handle'));
+    }
+
     /**
      * شناسهٔ مالکِ ثابتِ شرکت — یک بار ساخته و برای همیشه استفاده می‌شود.
      *
@@ -140,11 +151,30 @@ class DomainRegistrar
             return ['ok' => true, 'handle' => $cached, 'message' => ''];
         }
 
-        $phone = $this->splitPhone((string) $reg['phone'], (string) ($reg['country'] ?: 'IR'));
-
-        if ($phone === null) {
+        $payload = $this->companyContactPayload($reg);
+        if ($payload === null) {
             return ['ok' => false, 'handle' => null,
                 'message' => 'شمارهٔ تلفنِ مالکِ شرکت در .env معتبر نیست (DOMAIN_OWNER_PHONE).'];
+        }
+
+        $res = $this->op->createCustomer($payload);
+
+        if (! $res['ok'] || blank($res['handle'])) {
+            return ['ok' => false, 'handle' => null,
+                'message' => $res['message'] ?: 'ساختِ شناسهٔ مالکِ شرکت نزدِ رجیسترار ناموفق بود.'];
+        }
+
+        Setting::put('openprovider_company_handle', $res['handle']);
+
+        return ['ok' => true, 'handle' => $res['handle'], 'message' => ''];
+    }
+
+    public function companyContactPayload(array $reg): ?array
+    {
+        $country = strtoupper(trim((string) ($reg['country'] ?? ''))) ?: 'IR';
+        $phone = $this->splitPhone((string) $reg['phone'], $country);
+        if ($phone === null) {
+            return null;
         }
 
         $payload = [
@@ -157,7 +187,7 @@ class DomainRegistrar
                 'city' => trim((string) $reg['city']),
                 'state' => trim((string) ($reg['province'] ?? '')),
                 'zipcode' => trim((string) ($reg['postal_code'] ?? '')),
-                'country' => strtoupper((string) ($reg['country'] ?: 'IR')),
+                'country' => $country,
                 'number' => '1',
             ],
             'phone' => $phone,
@@ -168,18 +198,7 @@ class DomainRegistrar
             $payload['company_name'] = trim((string) $reg['company']);
         }
 
-        $res = $this->op->createCustomer($payload);
-
-        if (! $res['ok'] || blank($res['handle'])) {
-            return ['ok' => false, 'handle' => null,
-                'message' => $res['message'] ?: 'ساختِ شناسهٔ مالکِ شرکت نزدِ رجیسترار ناموفق بود.'];
-        }
-
-        // ⚠️ ذخیره لازم است: بی‌آن، هر ثبت یک مخاطبِ تازه نزدِ رجیسترار می‌سازد
-        //    و حسابِ ما پر از مخاطبِ تکراری می‌شود.
-        Setting::put('openprovider_company_handle', $res['handle']);
-
-        return ['ok' => true, 'handle' => $res['handle'], 'message' => ''];
+        return $payload;
     }
 
     public function handleFor(CustomerProfile $profile): array
@@ -457,8 +476,12 @@ class DomainRegistrar
             return 'قراردادِ رجیستریِ پسوندِ «.'.$domain->tld.'» هنوز امضا نشده است.';
         }
 
-        // مالکِ ثابتِ شرکت که باشد، پروفایلِ مشتری هیچ نقشی در ثبت ندارد.
-        if ($this->companyRegistrant() === null) {
+        $companyOwner = $this->companyRegistrantConfigured();
+        if ($companyOwner && $this->companyRegistrant() === null) {
+            return 'مشخصات ثبت‌کنندهٔ سرورنت کامل تنظیم نشده است.';
+        }
+
+        if (! $companyOwner) {
             $profile = $domain->customer?->defaultProfile();
 
             if ($profile === null || $this->profileToCustomer($profile) === null) {
@@ -520,13 +543,18 @@ class DomainRegistrar
             return $this->fail($domain, 'اتصالِ رجیسترار پیکربندی نشده است.', manual: true);
         }
 
-        $profile = $domain->customer?->defaultProfile();
+        $companyOwner = $this->companyRegistrantConfigured();
+        $company = $this->companyRegistrant();
+        if ($companyOwner && $company === null) {
+            return $this->fail($domain, 'مشخصات ثبت‌کنندهٔ سرورنت کامل تنظیم نشده است.', manual: true);
+        }
 
-        if (! $profile) {
+        $profile = $companyOwner ? null : $domain->customer?->defaultProfile();
+        if ($company === null && $profile === null) {
             return $this->fail($domain, 'مشتری پروفایلِ مالک ندارد — بدونِ آن ثبتِ دامنه ممکن نیست.', manual: true);
         }
 
-        $handle = $this->handleFor($profile);
+        $handle = $company !== null ? $this->companyHandle($company) : $this->handleFor($profile);
 
         if (! $handle['ok']) {
             return $this->fail($domain, $handle['message'], manual: true);

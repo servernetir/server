@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Currency, Customer, CustomerProfile, Domain, DomainQuote, DomainSupplierAccount, DomainSupplierContact, DomainSupplierOperation, Invoice, Payment, Product, Server, Service, Setting};
+use App\Models\{Currency, Customer, CustomerProfile, Domain, DomainQuote, DomainSupplierAccount, DomainSupplierContact, DomainSupplierContactRequest, DomainSupplierOperation, Invoice, Payment, Product, Server, Service, Setting};
 use App\Services\Domain\{DomainProcurement, DomainRegistrar, DomainSaleAuthorization, LiveDomainPricing, TldGate};
 use App\Services\Domain\Providers\{DomainProvider, DomainProviderFactory};
 use App\Services\ExchangeRate;
@@ -16,8 +16,10 @@ class DomainPurchasePathsTest extends TestCase
     use RefreshDatabase;
 
     private array $accounts = [];
+    private array $providers = [];
     private array $reads = [];
     private array $submissions = [];
+    private array $submittedHandles = [];
     private bool $taken = false;
 
     protected function setUp(): void
@@ -47,6 +49,7 @@ class DomainPurchasePathsTest extends TestCase
                 'capabilities' => ['default' => DomainSupplierAccount::STANDARD_PROFILE]]);
             $this->accounts[$provider] = $a;
             $p = \Mockery::mock(DomainProvider::class);
+            $this->providers[$provider] = $p;
             $p->shouldReceive('quote')->andReturnUsing(function ($fqdn, $operation, $months) use ($provider) {
                 $this->reads[] = [$provider, $fqdn, $months];
                 $cloud = str_ends_with($fqdn, '.cloud');
@@ -57,11 +60,12 @@ class DomainPurchasePathsTest extends TestCase
             });
             $p->shouldReceive('probe')->andReturn(['healthy' => true, 'balance_minor' => 100000, 'currency' => 'USD']);
             $p->shouldReceive('find')->andReturn(['found' => false]);
-            $p->shouldReceive('submit')->andReturnUsing(function ($operation, $fqdn, $months) use ($provider) {
+            $p->shouldReceive('submit')->andReturnUsing(function ($operation, $fqdn, $months, $context) use ($provider) {
                 $this->submissions[] = [$provider, $operation, $fqdn, $months];
+                $this->submittedHandles[] = $context['contact_handles']['owner'];
                 return ['status' => 'queued', 'process_id' => 'SYNTHETIC-REGISTRATION'];
             });
-            $p->shouldNotReceive('createContact'); $p->shouldNotReceive('manage');
+            $p->shouldNotReceive('manage');
             $factory->shouldReceive('forAccount')->withArgs(fn ($account) => $account->id === $a->id)->andReturn($p);
         }
         $this->app->instance(DomainProviderFactory::class, $factory);
@@ -173,6 +177,60 @@ class DomainPurchasePathsTest extends TestCase
         $this->assertCount(1, $this->submissions);
     }
 
+    public function test_fixed_registrant_is_shared_across_customers_and_used_for_both_checkout_paths(): void
+    {
+        $ownerEmail = 'registrant@example.test';
+        config(['domain_suppliers.contact_provisioning_enabled' => true, 'services.openprovider.registrant' => [
+            'first_name' => 'Fixed', 'last_name' => 'Registrant', 'email' => $ownerEmail,
+            'address' => 'Example 12', 'city' => 'Example', 'postal_code' => '12345', 'country' => 'DE', 'phone' => '+49123456789',
+        ]]);
+        $first = $this->customer();
+        $first->profiles()->delete();
+        $second = $this->customer(); // Has a verified customer contact. It must not be used.
+        $this->providers['openprovider']->shouldReceive('createContact')->once()
+            ->withArgs(fn ($tld, $payload) => $tld === 'com' && $payload['email'] === $ownerEmail)
+            ->andReturn(['status' => 'succeeded', 'handle' => 'FIXED-OPENPROVIDER']);
+        $this->providers['joker']->shouldReceive('createContact')->once()
+            ->withArgs(fn ($tld, $payload) => $tld === 'cloud' && $payload['email'] === $ownerEmail)
+            ->andReturn(['status' => 'queued', 'process_id' => 'QUEUED-FIXED-CONTACT']);
+        $this->providers['joker']->shouldReceive('reconcileContact')->once()
+            ->withArgs(fn ($context) => $context['process_id'] === 'QUEUED-FIXED-CONTACT')
+            ->andReturn(['status' => 'succeeded', 'handle' => 'FIXED-JOKER']);
+
+        $direct = $this->quote($first, 'standalone-owner.com');
+        $this->actingAs($first, 'customer')->get('/account/domains/checkout/'.$direct['quote_id'])->assertOk()
+            ->assertSee(__('hosting-domains.registration_owner'))->assertDontSee('name="postal_code"', false);
+        $this->post('/account/domains/order', ['quote_id' => $direct['quote_id'], 'years' => 1])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('invoices', 1);
+
+        $product = $this->product();
+        $mixed = $this->quote($second, 'combined-owner.cloud');
+        $this->place($second, $product, $mixed)->assertSessionHasErrors(['domain_buy' => __('hosting-domains.registration_contact')]);
+        $this->assertDatabaseCount('invoices', 1);
+        $this->assertDatabaseCount('services', 0);
+        $this->place($second, $product, $mixed)->assertSessionHasNoErrors();
+        $other = $this->quote($first, 'reused-owner.cloud');
+        $this->place($first, $product, $other)->assertSessionHasNoErrors();
+
+        $this->assertSame([], $this->submissions);
+        $this->assertDatabaseCount('domain_supplier_contact_requests', 2);
+        $this->assertSame([0, 0], DomainSupplierContactRequest::orderBy('id')->pluck('customer_profile_id')->all());
+
+        foreach ([$direct['domain'], $mixed['domain']] as $name) {
+            $domain = Domain::where('domain', $name)->firstOrFail();
+            $invoice = Invoice::findOrFail($domain->invoice_id);
+            app(DomainSaleAuthorization::class)->record($invoice, $domain->customer, 'panel');
+            $payment = Payment::create(['invoice_id' => $invoice->id, 'customer_id' => $domain->customer_id,
+                'gateway' => 'bale', 'currency_code' => 'IRT', 'amount' => $invoice->total, 'status' => 'pending']);
+            $this->assertTrue(app(PaymentService::class)->settleConfirmed($payment, 'SYNTHETIC-'.$invoice->id)->ok);
+            app(DomainRegistrar::class)->register($domain->fresh());
+        }
+
+        $this->assertSame(['FIXED-OPENPROVIDER', 'FIXED-JOKER'], $this->submittedHandles);
+        Http::assertNothingSent();
+    }
+
     public function test_other_customers_quote_changed_name_expiry_and_missing_profile_do_not_create_orders(): void
     {
         $c = $this->customer(); $other = $this->customer(); $p = $this->product(); $quote = $this->quote($c);
@@ -185,6 +243,18 @@ class DomainPurchasePathsTest extends TestCase
         $this->place($c, $p, $quote)->assertSessionHasErrors('domain_buy');
         $this->assertDatabaseCount('services', 0); $this->assertDatabaseCount('invoices', 0); $this->assertDatabaseCount('domains', 0);
         $this->assertSame([], $this->submissions);
+    }
+
+    public function test_incomplete_fixed_registrant_never_falls_back_to_a_verified_customer_contact(): void
+    {
+        config(['services.openprovider.registrant' => ['email' => 'registrant@example.test']]);
+        $customer = $this->customer();
+        $quote = $this->quote($customer);
+        $this->post('/account/domains/order', ['quote_id' => $quote['quote_id']])->assertSessionHasErrors();
+        $this->place($customer, $this->product(), $quote)
+            ->assertSessionHasErrors(['domain_buy' => __('hosting-domains.registration_contact')]);
+        $this->assertDatabaseCount('invoices', 0);
+        $this->assertDatabaseCount('domain_supplier_contact_requests', 0);
     }
 
     public function test_registered_name_cannot_be_ordered_and_having_a_domain_does_not_buy_one(): void
