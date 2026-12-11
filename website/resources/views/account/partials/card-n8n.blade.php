@@ -27,5 +27,17 @@
     <div class="n8n-service-progress" aria-label="{{ __('n8n.steps') }}">@foreach(['step_server','step_install','step_https','step_ready'] as $step)<span class="{{ $n8nStage > $loop->index ? 'is-complete' : '' }}"><i aria-hidden="true"></i>{{ __('n8n.'.$step) }}</span>@endforeach</div>
     <p class="n8n-small">{{ $n8nState === 'failed' ? __('n8n.failed') : __('n8n.delivery_lead') }}</p>
   @endif
-  <footer><a href="{{ lroute('account.cloud.show', $service) }}">{{ __('n8n.manage') }}</a>@if($service->next_due_at && $service->isRecurring())<span>{{ __('n8n.renewal') }}: {{ blog_date((string) $service->next_due_at) }}</span>@endif</footer>
+  <footer>
+    <a href="{{ lroute('account.cloud.show', $service) }}">{{ __('n8n.manage') }}</a>
+    @if($service->next_due_at && $service->isRecurring())
+      @php
+        $renewalDate = $service->next_due_at;
+        $locale = app()->getLocale();
+        $renewalLabel = in_array($locale, ['fa', 'en'], true)
+            ? blog_date($renewalDate->toDateString())
+            : $renewalDate->copy()->locale($locale)->isoFormat('D MMMM YYYY');
+      @endphp
+      <span>{{ __('n8n.renewal') }}: <time datetime="{{ $renewalDate->toDateString() }}">{{ $renewalLabel }}</time></span>
+    @endif
+  </footer>
 </article>
