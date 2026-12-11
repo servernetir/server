@@ -5,6 +5,7 @@ on:
     branches: [develop]
     paths:
       - 'website/resources/views/pages/hosting.blade.php'
+      - 'website/resources/views/partials/seo-python-fit.blade.php'
       - 'website/lang/**/hosting-product.php'
       - 'website/tests/Feature/HostingProductLanguageTest.php'
       - 'website/tests/Feature/PythonHostingSharedPageTest.php'
