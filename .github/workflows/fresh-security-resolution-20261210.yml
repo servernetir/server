@@ -1,0 +1,118 @@
+name: Fresh bounded dependency security and MCP resolution
+on:
+  push:
+    branches: [growth/fresh-security-resolution-20261210]
+    paths:
+      - '.github/workflows/fresh-security-resolution-20261210.yml'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: develop
+            ref: dc794b63114042cf0f1f1403978cabd182bf90ef
+            count: 99
+          - variant: production-baseline
+            ref: 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+            count: 90
+    env:
+      COMPOSER_NO_INTERACTION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Prepare pinned isolated manifest and resolve only the eight named packages
+        env:
+          BASE_SHA: ${{ matrix.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          export COMPOSER_HOME="$RUNNER_TEMP/isolated-composer-home"
+          unset COMPOSER_NO_AUDIT
+          mkdir -p "$RUNNER_TEMP/lock-rehearsal"
+          cp website/composer.json website/composer.lock "$RUNNER_TEMP/lock-rehearsal/"
+          cd "$RUNNER_TEMP/lock-rehearsal"
+          test ! -e .env
+          cp composer.lock before.lock
+          cp composer.json before.json
+          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 laravel/mcp:1.3.0 league/commonmark:2.10.11 --with symfony/polyfill-time:1.42.0 --with symfony/yaml:8.1.14 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
+          cmp composer.json before.json
+      - name: Enforce exact package versions, references and unchanged unrelated packages
+        env:
+          EXPECTED_COUNT: ${{ matrix.count }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/lock-rehearsal"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+          def index(rows):
+              out = {p["name"]: p for p in rows}
+              require(len(out) == len(rows), "duplicate package")
+              return out
+          expected = {
+              "laravel/framework": ("13.46.0", "7129f8a374a0fa604800440050edb827a3d9113e"),
+              "guzzlehttp/guzzle": ("8.6.4", "f2ac974d8335478af49fe4a1dc201e5a338b990d"),
+              "guzzlehttp/psr7": ("3.6.1", "6f23394b2526b93712bd77d2036243304c90beaa"),
+              "nesbot/carbon": ("3.15.2", "43b160763c066ffa86450b215fde6253e5c866b1"),
+              "laravel/mcp": ("1.3.0", "f63967363cd6a41b50036cb9250beab21ee8b1c4"),
+              "league/commonmark": ("2.10.11", "6b3e51fc89ef73ae5f0178ebe4e426492c230c07"),
+              "symfony/polyfill-time": ("1.42.0", "ac9f1ed802dd58f37e720388130c088434aa09fc"),
+              "symfony/yaml": ("8.1.14", "b6e733299bb83667fbe4cb06f155ac1b5481784f"),
+          }
+          before = json.loads(Path("before.lock").read_text())
+          after = json.loads(Path("composer.lock").read_text())
+          a, b = index(before["packages"]), index(after["packages"])
+          require(len(a) == int(os.environ["EXPECTED_COUNT"]), "unexpected baseline count")
+          require(set(b) - set(a) == {"symfony/polyfill-time", "symfony/yaml"}, "unexpected additions")
+          require(not set(a) - set(b), "unexpected removals")
+          changed = {n for n in a if a[n] != b[n]}
+          require(changed == set(expected) - {"symfony/polyfill-time", "symfony/yaml"}, "unrelated or missing change: " + repr(sorted(changed)))
+          require({k:v for k,v in before.items() if k != "packages"} == {k:v for k,v in after.items() if k != "packages"}, "lock metadata or development dependencies changed")
+          for name, (version, ref) in expected.items():
+              p = b[name]
+              require(p["version"].lstrip("v") == version, "wrong version: " + name)
+              require(p.get("source", {}).get("reference") == ref and p.get("dist", {}).get("reference") == ref, "wrong upstream reference: " + name)
+          print("Exact changed packages:", sorted(changed), "additions: symfony/polyfill-time, symfony/yaml")
+          print("Package count:", len(a), "->", len(b))
+          print("Candidate lock SHA256:", hashlib.sha256(Path("composer.lock").read_bytes()).hexdigest())
+          PY
+      - name: Mandatory fresh audit, install, platform requirements and synthetic behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/lock-rehearsal"
+          export COMPOSER_HOME="$RUNNER_TEMP/isolated-composer-home"
+          unset COMPOSER_NO_AUDIT
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          mkdir -p app database/factories database/seeders
+          printf '%s\n' '<?php function servernet_security_fixture(): bool { return true; }' > app/helpers.php
+          composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+          composer check-platform-reqs --no-dev --no-plugins
+          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","symfony/polyfill-time"=>"1.42.0","symfony/yaml"=>"8.1.14"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_security_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Eight versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
+      - name: Retain only the tested lockfile (not a deployment artifact)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: isolated-audited-lock-${{ matrix.variant }}
+          path: ${{ runner.temp }}/lock-rehearsal/composer.lock
+          if-no-files-found: error
+          retention-days: 7
