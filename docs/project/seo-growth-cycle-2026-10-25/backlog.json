@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261211-2133-exact-production-delta",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "e6367b94b005f07edce5402c3948a9c77b85a5a2",
+      "started_at_utc": "2026-12-11T21:33:00Z",
+      "lease_expires_at_utc": "2026-12-11T22:03:00Z",
+      "phase": "offline_exact_production_delta",
+      "note": "Independent isolated branch; reconstruct exact audited 92-package production lock, derive bounded vendor delta and test rollback. No installed operator, production, translation or financial mutation."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
