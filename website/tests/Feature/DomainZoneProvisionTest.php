@@ -195,7 +195,7 @@ class DomainZoneProvisionTest extends TestCase
         $this->actingAs($d->customer, 'customer')
             ->post('/account/domains/'.$d->id.'/nameservers', [
                 'ns' => ['ns1.servernet.cloud', 'ns2.servernet.cloud'],
-            ])->assertRedirect();
+            ])->assertRedirect()->assertSessionHas('ok', __('ui.dm_ns_ok'));
 
         Http::assertSent(fn ($req) => str_contains($req->url(), '/json-api/adddns'));
     }
