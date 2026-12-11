@@ -21,6 +21,7 @@ use App\Services\ExchangeRate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DomainSupplierCheckoutTest extends TestCase
@@ -116,6 +117,27 @@ class DomainSupplierCheckoutTest extends TestCase
         $this->assertNotSame($q->id, $invoice->fresh()->supplier_quote['quote_id']);
         $this->assertSame($this->account->id, $invoice->fresh()->supplier_account_id);
         app(\App\Services\Domain\LiveDomainPricing::class)->assertInvoice($invoice->fresh());
+    }
+
+    public function test_payment_validation_does_not_resolve_birthday_service_without_reward_schema(): void
+    {
+        $this->order($this->customer(), $this->quote())->assertSessionHasNoErrors();
+        $invoice = Invoice::firstOrFail();
+        $schema = Schema::getFacadeRoot();
+        $withoutBirthday = \Mockery::mock($schema);
+        $withoutBirthday->shouldReceive('hasTable')->andReturnUsing(fn ($table) => $schema->hasTable($table))->byDefault();
+        $withoutBirthday->shouldReceive('hasTable')->with('birthday_redemptions')->once()->andReturn(false);
+        Schema::swap($withoutBirthday);
+        $this->app->bind(\App\Services\Birthday\BirthdayInvoices::class, function () {
+            throw new \RuntimeException('The optional birthday module is not installed.');
+        });
+
+        try {
+            app(\App\Services\Domain\LiveDomainPricing::class)->assertInvoice($invoice);
+            $this->assertSame('unpaid', $invoice->fresh()->status);
+        } finally {
+            Schema::swap($schema);
+        }
     }
 
     public function test_expired_quote_with_pending_payment_never_refreshes_or_changes_total(): void
