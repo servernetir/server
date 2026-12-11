@@ -14,6 +14,24 @@ DEPENDENCIES = (
      '96780714440d9da30ca83d4c4f36ff95130a4bbd3931ff20cc5712f6b5f2ca95'),
 )
 
+WALLET_FLOOR_RELEASE = 'domain-wallet-floor-20261211'
+RELEASES = (RELEASE, WALLET_FLOOR_RELEASE)
+_WALLET_FLOOR_ROWS = [{'source': 'website/app/Services/Domain/LiveDomainPricing.php',
+  'destination': 'servernet_app/app/Services/Domain/LiveDomainPricing.php',
+  'operation': 'overlay',
+  'before': 'a54a326dec1ecc01b92c81f5ab3b3355ad5d32b12d0052869c47dca1e81550a6',
+  'after': '9db6c75196e320fa23f7484dddb916b4a6332b223b489589597f1e44f5196d8a'}]
+_WALLET_FLOOR_PROFILE = {'release': 'domain-wallet-floor-20261211',
+ 'repository': 'servernetir/server',
+ 'manifest_commit': '29a7464f604bae709b8fa6e21d16c88472459551',
+ 'git_source_commit': '7e343a08a187923b45b79b40057534253fd44a18',
+ 'manifest_sha256': '65336f12b1a6d5b19c0a5db95ed94b81b13c15b0d5d9be0ff4180307ef7dea20',
+ 'overlay_sha256': 'e2cc81198a3f917b0017a12e6bbbaa58d688336541038c3ae5661f76f336bb04',
+ 'git_blobs': [{'source': 'website/app/Services/Domain/LiveDomainPricing.php',
+                'destination': 'servernet_app/app/Services/Domain/LiveDomainPricing.php',
+                'sha256': 'b0201175b95b1e67740987ac0c9930e83b04aec284fd4bcf53c01d75b63ffcf2'}]}
+
+
 PINS = (('website/app/Http/Controllers/Account/DomainController.php',
   'servernet_app/app/Http/Controllers/Account/DomainController.php',
   '008f0efd78a1fa0a66fb5d3f838e295f8c889ab2a76f3132aa3fdfd44c322771',
@@ -84,14 +102,18 @@ PINS = (('website/app/Http/Controllers/Account/DomainController.php',
   'ce945f5a4e10b8cff24b538743f300825372d9612fd601a76e6e1d11a034f4ee'))
 
 
-def expected_rows():
+def expected_rows(release=RELEASE):
+    if release == WALLET_FLOOR_RELEASE:
+        return [row.copy() for row in _WALLET_FLOOR_ROWS]
     return [
         {'source': source, 'destination': target, 'operation': 'replace', 'before': before, 'after': after}
         for source, target, before, after in PINS
     ]
 
 
-def expected_profile():
+def expected_profile(release=RELEASE):
+    if release == WALLET_FLOOR_RELEASE:
+        return _WALLET_FLOOR_PROFILE | {'git_blobs': [pin.copy() for pin in _WALLET_FLOOR_PROFILE['git_blobs']]}
     return {
         'release': RELEASE,
         'repository': 'servernetir/server',
