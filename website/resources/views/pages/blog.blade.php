@@ -13,6 +13,7 @@
 @php
     $cats = config('blog.categories');
     $covers = config('blog.covers');
+    $blogLocale = app()->getLocale();
     $htitle = __('ui.bl_title');
     $hsub = __('ui.bl_sub');
     if ($heading) {
@@ -92,7 +93,13 @@
               @if($c)<span class="blog-card-cat">{{ lc($c) }}</span>@endif
             </a>
             <div class="blog-card-body">
-              <div class="blog-card-meta"><span>{{ blog_date($p['date'] ?? '') }}</span><span>·</span><span>{{ $isFa ? fa_num($p['reading']) : $p['reading'] }} {{ __('ui.bl_min') }}</span></div>
+              <div class="blog-card-meta">@php
+                $cardDate = $p['date'] ?? '';
+                $cardDateLabel = $cardDate === '' || in_array($blogLocale, ['fa', 'en'], true)
+                    ? blog_date($cardDate)
+                    : \Illuminate\Support\Carbon::parse($cardDate)->locale($blogLocale)->isoFormat('D MMMM YYYY');
+              @endphp
+              <span>@if($cardDate !== '')<time datetime="{{ $cardDate }}">{{ $cardDateLabel }}</time>@endif</span><span>·</span><span>{{ $isFa ? fa_num($p['reading']) : $p['reading'] }} {{ __('ui.bl_min') }}</span></div>
               <h2><a href="{{ lroute('blog', $p['slug']) }}">{{ $p['title'] }}</a></h2>
               <p>{{ $p['excerpt'] ?? '' }}</p>
               <a class="blog-card-more" href="{{ lroute('blog', $p['slug']) }}">{{ __('ui.bl_read_more') }}<svg class="icon dir"><use href="#i-arrow"/></svg></a>
@@ -107,7 +114,7 @@
 
         {{-- pagination --}}
         @if($paged['pages'] > 1)
-        <nav class="blog-pager reveal" aria-label="pagination">
+        <nav class="blog-pager reveal" aria-label="{{ lc(['fa' => 'صفحه‌بندی بلاگ', 'en' => 'Blog pagination', 'tr' => 'Blog sayfaları', 'ru' => 'Страницы блога', 'az' => 'Bloq səhifələri', 'fr' => 'Pages du blog', 'ar' => 'صفحات المدونة']) }}">
           @php
             /* فقط پارامترِ معناییِ همان نمای فعال؛ UTM/sort/filterهای ناشناخته
                نباید از یک ورودی بیرونی به تمام لینک‌های pagination تکثیر شوند. */
@@ -128,7 +135,7 @@
           @endphp
           @if($paged['page'] > 1)<a href="{{ $pageUrl($paged['page'] - 1) }}">‹ {{ __('ui.bl_prev') }}</a>@endif
           @for($n = 1; $n <= $paged['pages']; $n++)
-          <a href="{{ $pageUrl($n) }}" class="@if($n===$paged['page']) active @endif">{{ $isFa ? fa_num($n) : $n }}</a>
+          <a href="{{ $pageUrl($n) }}" class="@if($n===$paged['page']) active @endif" @if($n===$paged['page']) aria-current="page" @endif>{{ $isFa ? fa_num($n) : $n }}</a>
           @endfor
           @if($paged['page'] < $paged['pages'])<a href="{{ $pageUrl($paged['page'] + 1) }}">{{ __('ui.bl_next') }} ›</a>@endif
         </nav>
