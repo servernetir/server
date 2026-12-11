@@ -2,9 +2,10 @@
 
 use App\Http\Controllers\Admin\ReceptionDeskController;
 use App\Http\Middleware\EnsureReceptionDesk;
+use App\Http\Middleware\EnsureReceptionRuntime;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin/reception')->name('reception.')->group(function () {
+Route::middleware(EnsureReceptionRuntime::class)->prefix('admin/reception')->name('reception.')->group(function () {
     Route::get('/login', [ReceptionDeskController::class, 'login'])->name('login');
     Route::post('/gate', [ReceptionDeskController::class, 'gate'])->middleware('throttle:5,1')->name('gate');
     Route::middleware(['auth:web', EnsureReceptionDesk::class])->group(function () {
