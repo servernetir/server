@@ -27,7 +27,7 @@ return [
     'faq2_q' => 'Quelle application choisir ?',
     'faq2_a' => 'Choisissez Jupyter pour les notebooks Python, PyTorch, l\'analyse de données et le développement de modèles ; Ollama pour une API de modèle de langage ; ComfyUI pour les workflows de génération d\'images. Seules les applications compatibles avec le GPU sélectionné peuvent être commandées.',
     'faq3_q' => 'Combien de temps dure la préparation ?',
-    'faq3_a' => 'Prévoyez environ une heure ; ce n\'est pas un délai de livraison garanti. L\'attente d\'allocation, le téléchargement de l\'application et le démarrage sont des états distincts du panneau. Après plus d\'une heure d\'attente, nous signalons un manque de capacité si la dernière vérification le confirme. Le téléchargement d\'une image volumineuse est différent d\'un manque de capacité.',
+    'faq3_a' => 'Prévoyez environ une heure ; ce n\'est pas un délai de livraison garanti. L\'attente d\'allocation, le téléchargement de l\'application et le démarrage sont des états distincts du panneau. Après plus d\'une heure d\'attente, nous signalons un manque de capacité si la dernière vérification le confirme. Le téléchargement d’une image d’exécution volumineuse de l’application n’est pas un manque de capacité.',
     'faq4_q' => 'Quand débute la facturation ?',
     'faq4_a' => 'La soumission et l\'attente d\'allocation sont gratuites. Pour une commande horaire, la première heure est facturée après confirmation que l\'application est prête, puis l\'utilisation est facturée à l\'heure. Un crédit suffisant est requis avant le démarrage. Une hausse tarifaire nécessite votre nouvel accord.',
     'faq5_q' => 'Le crédit nécessaire pour 24 heures impose-t-il 24 heures d\'utilisation continue ?',
