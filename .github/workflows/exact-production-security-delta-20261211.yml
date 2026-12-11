@@ -1,0 +1,201 @@
+name: Exact audited production vendor delta rehearsal
+on:
+  push:
+    branches: [growth/exact-production-security-delta-20261211]
+    paths:
+      - '.github/workflows/exact-production-security-delta-20261211.yml'
+permissions:
+  contents: read
+jobs:
+  delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: e6367b94b005f07edce5402c3948a9c77b85a5a2
+          path: reviewed
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Reconstruct only the exact independently audited lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          test "$(git -C reviewed rev-parse HEAD)" = e6367b94b005f07edce5402c3948a9c77b85a5a2
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          old, fixed = Path("baseline/website"), Path("reviewed/website")
+          require(sha(old/"composer.json") == "a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34", "wrong manifest")
+          require(sha(old/"composer.lock") == "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b", "wrong baseline")
+          require(sha(fixed/"composer.lock") == "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f", "wrong reviewed lock")
+          a, b = [json.loads((x/"composer.lock").read_text()) for x in (old,fixed)]
+          def index(obj):
+              m = {p["name"]:p for p in obj["packages"]}
+              require(len(m)==len(obj["packages"]), "duplicate package")
+              return m
+          updates = {"laravel/framework","laravel/mcp","league/commonmark","guzzlehttp/guzzle","guzzlehttp/psr7","nesbot/carbon"}
+          additions = {"symfony/yaml","symfony/polyfill-time"}
+          before, reviewed = index(a), index(b)
+          require(len(before)==90 and len(reviewed)==101, "package counts")
+          require(updates <= before.keys() and not additions & before.keys(), "wrong package preimage")
+          require(updates | additions <= reviewed.keys(), "missing candidate record")
+          after = {**before, **{n:reviewed[n] for n in updates | additions}}
+          require(set(after)-set(before)==additions and not set(before)-set(after), "package set drift")
+          require({n for n in before if before[n]!=after[n]}==updates, "package record drift")
+          candidate = {**a,"packages":[after[n] for n in sorted(after)]}
+          require(len(index(candidate))==92, "candidate count")
+          root = Path(os.environ["RUNNER_TEMP"])/"exact-delta"
+          for label in ("before","after"):
+              dst = root/label
+              dst.mkdir(parents=True,exist_ok=False)
+              shutil.copyfile(old/"composer.json", dst/"composer.json")
+              if label=="before":
+                  shutil.copyfile(old/"composer.lock", dst/"composer.lock")
+              else:
+                  (dst/"composer.lock").write_text(json.dumps(candidate,ensure_ascii=False,indent=4)+"\n",encoding="utf-8")
+              # Only synthetic application autoload inputs; never production maps.
+              for folder in ("app","database/factories","database/seeders"):
+                  (dst/folder).mkdir(parents=True)
+              (dst/"app/helpers.php").write_text("<?php function servernet_delta_fixture(): bool { return true; }\n")
+          require(sha(root/"after/composer.lock")=="654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d","candidate is not byte-identical to audited artifact")
+          print("Exact audited production lock reconstructed, 90 -> 92 packages; no resolution performed")
+          PY
+      - name: Build isolated before and after vendor trees and enforce fresh audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          export COMPOSER_HOME="$RUNNER_TEMP/exact-delta-composer-home"
+          unset COMPOSER_NO_AUDIT
+          cd "$RUNNER_TEMP/exact-delta/after"
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          for variant in before after; do
+            cd "$RUNNER_TEMP/exact-delta/$variant"
+            composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+            composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+          done
+          composer check-platform-reqs --no-dev --no-plugins
+          php -r 'require "vendor/autoload.php"; if (!servernet_delta_fixture()) exit(1); foreach (["laravel/framework"=>"13.46.0","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","symfony/yaml"=>"8.1.14","symfony/polyfill-time"=>"1.42.0"] as $p=>$v) { if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(2); } if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(3); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(4); echo "Eight version checks and offline behavior passed\n";'
+      - name: Reconcile package trees and rehearse bounded delta and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, stat, tempfile
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def inventory(root):
+              result={}
+              for p in (root/"vendor").rglob("*"):
+                  mode=p.lstat().st_mode
+                  require(stat.S_ISDIR(mode) or stat.S_ISREG(mode), "nonregular entry")
+                  if stat.S_ISREG(mode):
+                      result[p.relative_to(root).as_posix()]=sha(p)
+              for name in ("composer.json","composer.lock"):
+                  result[name]=sha(root/name)
+              return result
+          def identity(root):
+              lock=json.loads((root/"composer.lock").read_text())["packages"]
+              installed=json.loads((root/"vendor/composer/installed.json").read_text())["packages"]
+              def records(rows):
+                  d={p["name"]:(p["version"],p.get("source",{}).get("reference"),p.get("dist",{}).get("reference")) for p in rows}
+                  require(len(d)==len(rows),"duplicate identity")
+                  return d
+              require(records(lock)==records(installed),"installed identity mismatch")
+          observed = {
+              "vendor/laravel/framework/": [1953,"0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483"],
+              "vendor/laravel/mcp/": [197,"9c476b0516cfda291f5418d303c18015c17efd0c2663b45001ae810dc4d7e81e"],
+              "vendor/league/commonmark/": [307,"5bdf47940ba69458d8fcfdbb06f5359a301d41bea66039b2354bcd71665ed4f3"],
+              "vendor/guzzlehttp/guzzle/": [83,"197d6f04d59ca5085705a6621037f42056bd8838ad29d98104f133c7b40017bf"],
+              "vendor/guzzlehttp/psr7/": [63,"3c64c1a734e90389219b52d4d99e11ec248f023284baf55edad852402d05a429"],
+              "vendor/nesbot/carbon/": [928,"654f4d55d37db734f74f689d7cf2b0063ff29530c31274b6ecf0d8a42252e67c"],
+              "vendor/symfony/yaml/": [0,None],
+              "vendor/symfony/polyfill-time/": [0,None],
+              "vendor/composer/": [12,"e0054735e843113c5adb96aed22173c09670250486e455d03d2069bad3d43e5f"],
+          }
+          root=Path(os.environ["RUNNER_TEMP"])/"exact-delta"
+          before,after=root/"before",root/"after"
+          identity(before); identity(after)
+          a,b=inventory(before),inventory(after)
+          def summary(entries,prefix):
+              rows={k:v for k,v in entries.items() if k.startswith(prefix)}
+              return [len(rows),hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest() if rows else None]
+          matches={p:summary(a,p)==v for p,v in observed.items()}
+          print("Read-only observations vs isolated baseline:",json.dumps(matches,sort_keys=True))
+          require(all(v for p,v in matches.items() if p!="vendor/composer/"),"package preimage drift; stop")
+          rows=[]
+          counts={}
+          for path in sorted(a.keys() | b.keys()):
+              if a.get(path)==b.get(path):
+                  continue
+              category=next((p for p in observed if path.startswith(p)),path)
+              require(category in observed or path in ("composer.lock","vendor/autoload.php"),"unrelated file delta: "+path)
+              counts[category]=counts.get(category,0)+1
+              rows.append({"path":path,"before":a.get(path),"after":b.get(path)})
+          require(set(observed)-{"vendor/composer/"} <= counts.keys(),"incomplete package delta")
+          require("composer.lock" in counts and rows,"missing lock delta")
+          # Exercise all changed bytes including added/deleted paths in a disposable fixture.
+          with tempfile.TemporaryDirectory() as td:
+              fixture=Path(td)
+              def current(row):
+                  p=fixture/row["path"]
+                  return sha(p) if p.is_file() else None
+              def put(row,side):
+                  p=fixture/row["path"]
+                  if row[side] is None:
+                      p.unlink(missing_ok=True)
+                  else:
+                      p.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copyfile((before if side=="before" else after)/row["path"],p)
+              def transition(pre,post):
+                  if any(current(r)!=r[pre] for r in rows):
+                      return False
+                  for r in rows: put(r,post)
+                  require(all(current(r)==r[post] for r in rows),"fixture hash mismatch")
+                  return True
+              for r in rows: put(r,"before")
+              sentinel=fixture/"unrelated-sentinel"; sentinel.write_text("unchanged")
+              require(transition("before","after"),"forward failed")
+              changed=next(r for r in rows if r["before"] and r["after"])
+              target=fixture/changed["path"]; target.write_bytes(b"fixture conflict")
+              snapshot=[current(r) for r in rows]
+              require(not transition("after","before") and snapshot==[current(r) for r in rows],"rollback conflict not guarded")
+              put(changed,"after")
+              require(transition("after","before"),"rollback failed")
+              target.write_bytes(b"fixture conflict")
+              snapshot=[current(r) for r in rows]
+              require(not transition("before","after") and snapshot==[current(r) for r in rows],"forward conflict not guarded")
+              require(sentinel.read_text()=="unchanged","unrelated fixture changed")
+          receipt={"files":len(rows),"added":sum(r["before"] is None for r in rows),"removed":sum(r["after"] is None for r in rows),"groups":counts,"package_observations":matches,"autoload_entry_matches":a.get("vendor/autoload.php")=="f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439","fixture_rollback_checks":4,"production_install_authorized":False}
+          print(json.dumps(receipt,sort_keys=True))
+          # Build-derived hashes only; no live maps or vendor payload leave the runner.
+          (root/"offline-delta.json").write_text(json.dumps({"summary":receipt,"changes":rows},indent=2)+"\n")
+          PY
+      - name: Retain isolated delta receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-offline-delta-receipt
+          path: ${{ runner.temp }}/exact-delta/offline-delta.json
+          if-no-files-found: error
+          retention-days: 7
