@@ -99,6 +99,8 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('calls').querySelectorAll('.call-item')[1].click();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('customer-data').hidden && id('customer-name').textContent.includes('ناشناس'), 'unknown caller');
+        assert(id('greeting').textContent === 'سلام سرورنت بفرمایید', 'unknown caller greeting');
+        assert(id('match-status').hidden && !id('match-status').textContent, 'omit redundant unknown match status');
         id('caller-name').value = 'نام خانوادگی آزمایشی';
         id('caller-name').dispatchEvent(new Event('input'));
         id('summary').value = 'درخواست و راهنمایی آزمایشی';

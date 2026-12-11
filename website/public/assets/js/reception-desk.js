@@ -288,7 +288,12 @@
         group('دامنه‌ها',customer.domains,customer.more_domains);
     }
     function renderGreeting() {
-        const surname = state.detail?.customer?.surname?.trim();
+        const customer = state.detail?.customer;
+        if (!customer) {
+            $('greeting').textContent = 'سلام سرورنت بفرمایید';
+            return;
+        }
+        const surname = customer.surname?.trim();
         const title = $('honorific').value;
         const clean = value => value.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
         const address = surname ? (title ? title+' '+clean(surname) : clean(surname)+' عزیز') : '';
@@ -428,7 +433,10 @@
     function renderDetail(draft) {
         const d=state.detail,c=d.customer;
         $('customer-name').textContent=c?(c.name||'مشتری با نام ثبت‌نشده'):'تماس‌گیرنده ناشناس';
-        $('match-status').textContent=c?'تطبیق دقیق شماره — هویت تأیید نشده':(d.match==='many'||d.match==='local'?'شماره مبهم؛ اطلاعات مشتری نمایش داده نمی‌شود':'تطبیق قطعی پیدا نشد');
+        const matchStatus = $('match-status');
+        matchStatus.textContent = c ? 'تطبیق دقیق شماره — هویت تأیید نشده'
+            : (d.match === 'many' || d.match === 'local' ? 'شماره مبهم؛ اطلاعات مشتری نمایش داده نمی‌شود' : '');
+        matchStatus.hidden = !matchStatus.textContent;
         $('honorific').value='';
         $('honorific').hidden=!c?.surname;
         renderGreeting();
