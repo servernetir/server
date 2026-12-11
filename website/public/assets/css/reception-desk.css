@@ -60,3 +60,10 @@ summary:focus-visible,select:focus-visible { outline:3px solid #78b9e8; outline-
   .top { padding:12px; }
   #faq-list { max-height:45vh; }
 }
+
+.araz { margin-top:16px; }
+.araz h2 { margin:0 0 10px; font-size:17px; }
+#araz-form { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+#araz-question { flex:1 1 200px; min-width:0; width:auto; }
+#araz-result:not(:empty) { margin-top:12px; border-inline-start:3px solid var(--accent); padding-inline-start:12px; overflow-wrap:anywhere; }
+@media(max-width:520px) { #araz-form label { width:100%; } #araz-question { flex-basis:130px; } }

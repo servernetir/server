@@ -9,7 +9,7 @@ Reuse CloudPhoneWebhookController → CallIngestor → PhoneCall and CustomerMat
 
 Four-second authenticated polling; immediate detail fetch on new call. A matched phone is not authentication. Show the minimum account card only for a current exact unique match on an authorized line. Ambiguous, incomplete or unknown numbers show no customer data. No arbitrary phone search, raw event payloads, identity documents, email, addresses, tokens, credentials, or account mutations. The wallet uses IRT ledger balance and availableOf (holds deducted); unavailable is not zero. The receptionist should not disclose account details over an unverified call. Notes are encrypted using the existing application key, stored independently by stable CallReferenceId, and guarded by optimistic versioning. The 30-day recent-history limit constrains the desk; older notes remain stored under the company's retention rules. Before release, the owner should confirm retention and permitted outsourcing access; do not export the database.
 
-Incoming duration in the current aggregate can include ringing/IVR/waiting. Label it total recorded call duration, not verified talk seconds. The provider has not supplied a reliable answered timestamp for all calls; do not claim exact conversation duration until its CDR or an appropriate answer event is verified. Dates are formatted in Tehran time with the Persian calendar in the UI. No automatic transfer or outbound calling. Araz is a static reserved panel; nothing is sent to an AI service.
+Incoming duration in the current aggregate can include ringing/IVR/waiting. Label it total recorded call duration, not verified talk seconds. The provider has not supplied a reliable answered timestamp for all calls; do not claim exact conversation duration until its CDR or an appropriate answer event is verified. Dates are formatted in Tehran time with the Persian calendar in the UI. No automatic transfer or outbound calling. The phone assistant and its data sources are described below.
 
 ## Production gate (not performed by this source change)
 
@@ -30,3 +30,7 @@ Friendly entry: `/reception/` redirects to the console login. PIN `141414` is st
 پاسخ‌های GPU ساعتی و خرید کارت فیزیکی و پرسش‌های هر ۱۴ دستهٔ قطعات در «راهنمای پاسخ‌گویی» قرار دارند. جست‌وجوی سؤال محلی است. «یافتن مدل در فروشگاه قطعات» از همان جست‌وجوی عمومی فروشگاه روی قطعات فعال استفاده می‌کند و لینک هر مدل را در میز نشان می‌دهد. استعلام قیمت، موجودی و سازگاری از مسیر فروش انجام می‌شود.
 
 در اعتراض به پاسخ خودکار، منشی توضیح می‌دهد که سرورنت از هوش مصنوعی برای تسریع رسیدگی استفاده می‌کند و مشتری می‌تواند در همان تیکت درخواست بررسی انسانی کند. متن یکسان از جست‌وجوی راهنما و داخل پاسخ‌هایی که به تیکت ارجاع می‌دهند در دسترس است.
+
+## Araz during a call
+
+The desk offers reviewed spoken answers locally and posts free questions through its authenticated, PIN-gated, rate-limited endpoint. Araz uses its support model route with a four-second provider budget, the current desk guide, reviewed public runbooks and general lessons from recently answered ticket topics. A topic hit is historical guidance only. The model receives no account record, ticket text or privileged tool. The answer stays in the desk. New calls clear the previous draft. Browser acceptance covers both local and server paths at phone and desktop widths.

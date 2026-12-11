@@ -10,6 +10,7 @@ use App\Models\ReceptionCallNote;
 use App\Models\Service;
 use App\Models\User;
 use App\Services\CloudPhone\CallIngestor;
+use App\Services\Hermes\ReceptionAraz;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -68,6 +69,39 @@ final class ReceptionDeskTest extends TestCase
         }
         $this->actingAs(User::factory()->create(['role' => 'admin']), 'web')
             ->getJson('/admin/reception/poll')->assertOk();
+    }
+
+    public function test_araz_answers_behind_the_desk_gate_and_rejects_private_inputs_before_generation(): void
+    {
+        $url = '/admin/reception/araz';
+        $this->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertRedirect();
+        $this->actingAs(User::factory()->create(['role' => 'support']), 'web')
+            ->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertForbidden();
+        $this->actingAs($this->receptionist(), 'web')->postJson($url, ['question' => 'روی GPU ترمینال دارم؟'])
+            ->assertOk()->assertJsonPath('source', 'guide')->assertSee('Jupyter');
+        $this->postJson($url, ['question' => 'آدرس example@example.test مشکل دارد'])->assertOk()->assertJsonPath('source', 'handoff');
+        $this->postJson($url, ['question' => str_repeat('الف', 150)])->assertSessionHasErrors('question');
+    }
+
+    public function test_araz_free_question_uses_support_writer_and_falls_back_when_the_model_fails(): void
+    {
+        $writer = new class extends ReceptionAraz {
+            public bool $fail = false;
+            public array $payload = [];
+            protected function call(string $system, string $user, int $maxTokens, int $timeout = 140, bool $stream = false): ?string
+            {
+                $this->payload = json_decode($user, true);
+                return $this->fail ? null : json_encode(['ref' => 0, 'answer' => 'برای شروع، برنامهٔ ژوپیتر رو انتخاب کنید.']);
+            }
+        };
+        $this->app->instance(ReceptionAraz::class, $writer);
+        $url = '/admin/reception/araz';
+        $body = ['question' => 'آیا با GPU میشه توی محیط ژوپیتر کد پایتون نوشت؟'];
+        $this->actingAs($this->receptionist(), 'web')->postJson($url, $body)->assertOk()->assertJsonPath('source', 'araz');
+        $this->assertSame(['question','references'], array_keys($writer->payload));
+        $this->assertNotEmpty($writer->payload['references']);
+        $writer->fail = true;
+        $this->postJson($url, $body)->assertOk()->assertJsonPath('source', 'handoff');
     }
 
     public function test_incoming_call_is_visible_before_end_and_details_are_minimal_and_scoped(): void

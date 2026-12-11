@@ -72,6 +72,7 @@ import reception_runtime_scope as reception_web
 import reception_guide_scope as reception_guide
 import reception_sales_scope as reception_sales
 import reception_ticket_scope as reception_ticket
+import reception_araz_scope as reception_araz
 import customer_panel_scope as customer_panel
 from community_backend_scope import (RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_profile as community_backend_profile,
                                      expected_rows as community_backend_rows)
@@ -143,6 +144,7 @@ PROFILE_NAMES = {
     reception_guide.RELEASE: reception_guide.RELEASE + '-profile.json',
     reception_sales.RELEASE: reception_sales.RELEASE + '-profile.json',
     reception_ticket.RELEASE: reception_ticket.RELEASE + '-profile.json',
+    reception_araz.RELEASE: reception_araz.RELEASE + '-profile.json',
     CLOSED_GPU_AUDIT: 'closed-gpu-audit-profile.json',
     ANALYTICS_WALLET_RELEASE: 'analytics-wallet-separation-profile.json',
     **SHARED_HOME_PROFILE_NAMES,
@@ -282,7 +284,7 @@ BRAIN_AUDIT_PATHS = (
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
 REGULAR_SOURCE_RELEASES = frozenset((customer_panel.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_ticket.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_araz.RELEASE, reception_ticket.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -335,6 +337,8 @@ def profile(release=RELEASE):
         require(reception_guide.matches(enrolled, reception_guide.PROFILE_DIGEST), 'invalid_reception_guide_profile')
     if release == reception_sales.RELEASE:
         require(reception_sales.matches(enrolled, reception_sales.PROFILE_DIGEST), 'invalid_reception_sales_profile')
+    if release == reception_araz.RELEASE:
+        require(reception_araz.matches(enrolled, reception_araz.PROFILE_DIGEST), 'invalid_reception_araz_profile')
     if release == reception_ticket.RELEASE:
         require(reception_ticket.matches(enrolled, reception_ticket.PROFILE_DIGEST), 'invalid_reception_ticket_profile')
     if release == reception_web.RELEASE:
@@ -646,6 +650,10 @@ def validate_scope(rows, enrolled):
     if release == reception_sales.RELEASE:
         require(reception_sales.matches(enrolled, reception_sales.PROFILE_DIGEST) and reception_sales.matches(rows, reception_sales.ROWS_DIGEST),
                 'invalid_reception_sales_scope')
+        return
+    if release == reception_araz.RELEASE:
+        require(reception_araz.matches(enrolled, reception_araz.PROFILE_DIGEST) and reception_araz.matches(rows, reception_araz.ROWS_DIGEST),
+                'invalid_reception_araz_scope')
         return
     if release == reception_ticket.RELEASE:
         require(reception_ticket.matches(enrolled, reception_ticket.PROFILE_DIGEST) and reception_ticket.matches(rows, reception_ticket.ROWS_DIGEST),

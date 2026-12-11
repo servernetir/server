@@ -18,7 +18,66 @@
         return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(v=>String(v).padStart(2,'0')).join(':');
     };
     const detailUrl = id => desk.dataset.detail.replace(/\/0$/, '/'+String(Number(id)));
+    const arazForm = $('araz-form');
+    let arazRequest;
+    function clearAraz() {
+        arazRequest?.abort();
+        arazRequest = null;
+        if (!arazForm) return;
+        arazForm.reset();
+        $('araz-result').textContent = '';
+        arazForm.querySelector('button').disabled = false;
+    }
+    const arazKey = value => value.toLocaleLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک')
+        .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    $('araz-question')?.addEventListener('input', () => {
+        arazRequest?.abort();
+        arazRequest = null;
+        arazForm.querySelector('button').disabled = false;
+        $('araz-result').textContent = '';
+    });
+    arazForm?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const field = $('araz-question'), result = $('araz-result');
+        const question = field.value.trim();
+        if (question.length < 3 || arazRequest) return;
+        const quick = [...$('araz-examples').options].find(option => arazKey(option.value) === arazKey(question));
+        if (quick?.dataset.answer) {
+            result.textContent = quick.dataset.answer;
+            field.select();
+            return;
+        }
+        const controller = new AbortController();
+        arazRequest = controller;
+        const button = arazForm.querySelector('button');
+        button.disabled = true;
+        result.textContent = 'آراز داره راهنما رو بررسی می‌کنه…';
+        const clock = setTimeout(() => controller.abort(), 5200);
+        try {
+            const response = await request(arazForm.getAttribute('action'), {
+                method:'POST', signal:controller.signal,
+                headers:{'Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},
+                body:JSON.stringify({question})
+            });
+            if (arazRequest === controller) {
+                result.textContent = response.answer;
+                field.select();
+            }
+        } catch (error) {
+            if (arazRequest !== controller) return;
+            result.textContent = error.auth || error.status === 419 ? 'برای ادامه دوباره وارد میز بشید.'
+                : error.status === 429 ? 'تعداد سؤال‌ها زیاده. تا چند لحظهٔ دیگه از راهنمای پاسخ‌گویی استفاده کنید.'
+                : 'پاسخ آراز نرسید. از راهنمای پاسخ‌گویی استفاده کنید یا درخواست بررسی کارشناس رو ثبت کنید.';
+        } finally {
+            clearTimeout(clock);
+            if (arazRequest === controller) {
+                arazRequest = null;
+                button.disabled = false;
+            }
+        }
+    });
     function clearDesk() {
+        clearAraz();
         state.ready=false;state.detailSeq++;state.rows=[];state.selection=null;state.detail=null;state.loaded=false;state.dirty=false;state.page=0;state.more=false;state.lastIncoming=null;state.drafts.clear();
         $('calls').replaceChildren();$('pages').hidden=true;$('selected').hidden=true;$('empty').hidden=false;
         $('customer-name').textContent='';$('match-status').textContent='';$('greeting').textContent='';
@@ -244,6 +303,7 @@
     }
     async function select(id, discardDraft=false) {
         if (state.saving || !Number.isInteger(id) || id<1) return;
+        if (state.selection !== id) clearAraz();
         if (!discardDraft) storeDraft();
         else state.drafts.delete(id);
         const seq=++state.detailSeq; state.selection=id;state.detail=null;state.loaded=false;state.dirty=false;

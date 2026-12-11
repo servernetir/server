@@ -10,6 +10,7 @@ use App\Models\PhoneCall;
 use App\Models\ReceptionCallNote;
 use App\Models\Service;
 use App\Models\ServerPart;
+use App\Services\Hermes\ReceptionAraz;
 use App\Services\Shop\PartFinder;
 use App\Services\CloudPhone\CustomerMatcher;
 use App\Services\Dns\HostingDnsStatus;
@@ -79,6 +80,12 @@ final class ReceptionDeskController extends Controller
         $request->session()->put('reception.gate_version', hash('sha256', $newHash));
 
         return response()->json(['message' => 'رمز ورود میز پذیرش تغییر کرد.']);
+    }
+
+    public function askAraz(Request $request, ReceptionAraz $araz)
+    {
+        $data = $request->validate(['question' => ['required', 'string', 'min:3', 'max:350']]);
+        return response()->json($araz->answer($data['question']))->header('Cache-Control', 'private, no-store');
     }
 
     public function index(Request $request, PartFinder $finder)
