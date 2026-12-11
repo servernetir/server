@@ -38,11 +38,23 @@ final class InternationalMarket
         'crypto' => ['path' => '/crypto-hosting', 'catalog' => 'en.crypto-hosting', 'params' => []],
     ];
 
+    private const SHARED_ONLY_PAGES = [
+        'contact' => ['path' => '/contact', 'catalog' => 'en.contact', 'params' => []],
+    ];
+
+    public static function pageDefinitions(): array
+    {
+        return self::PAGES + self::SHARED_ONLY_PAGES;
+    }
+
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly', 'gpu'];
+    public const SHARED_PAGES = ['hourly', 'gpu', 'contact'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
+        'contact' => ['ui.ct_title', 'ui.ct_sub', 'ui.ct_h1a', 'ui.ct_h1b', 'ui.ct_f_name',
+            'ui.ct_f_phone', 'ui.ct_f_email', 'ui.ct_f_msg', 'ui.ct_f_send', 'atlas.contact_form',
+            'atlas.contact_eyebrow', 'atlas.contact_caption', 'atlas.contact_channels'],
         'hourly' => ['ui.hv_meta_t', 'ui.hv_meta_d', 'ui.hv_h1', 'ui.hv_lead', 'ui.hv_badge',
             'ui.hv_faq1_q', 'ui.hv_faq8_a', 'ui.hv_vs_t', 'ui.hv_uses_t', 'hourly.duration',
             'hourly.compare_short', 'hourly.live.dir_title', 'vps-catalog.hourly_price', 'vps-catalog.order'],
@@ -244,7 +256,7 @@ final class InternationalMarket
     /** Route name without locale prefix, e.g. vps.hourly. */
     public static function baseRoute(string $page): string
     {
-        return substr(self::PAGES[$page]['catalog'], 3);
+        return substr(self::pageDefinitions()[$page]['catalog'], 3);
     }
 
     /** Public sitemap/link tooling knows the pilot prefixes without enabling checkout. */
@@ -283,6 +295,9 @@ final class InternationalMarket
         }
 
         $urls = [];
+        if (isset(self::SHARED_ONLY_PAGES[$page])) {
+            return $urls;
+        }
         foreach (self::publishedLocales() as $locale) {
             // A legacy guide and the full homepage are not equivalent.
             if ($page === 'home' && self::isSharedHomeLocale($locale)) {
@@ -340,13 +355,13 @@ final class InternationalMarket
         // A pilot route is named after its page (international.ar.hourly),
         // not after the site route it mirrors (vps.hourly).
         if (preg_match('/^international\.(?:ru|az|fr|ar)\.([a-z0-9]+)$/', $routeName, $match)
-            && isset(self::PAGES[$match[1]])) {
-            $definition = self::PAGES[$match[1]];
+            && isset(self::pageDefinitions()[$match[1]])) {
+            $definition = self::pageDefinitions()[$match[1]];
             $routeName = $definition['catalog'];
             $parameters = $definition['params'];
         }
         $baseRoute = preg_replace('/^(?:en|tr)\./', '', $routeName);
-        foreach (self::PAGES as $page => $definition) {
+        foreach (self::pageDefinitions() as $page => $definition) {
             if ($baseRoute === substr($definition['catalog'], 3)
                 && $parameters === $definition['params']) {
                 if ($page === 'home' && array_filter(
@@ -368,7 +383,7 @@ final class InternationalMarket
     {
         $english = AppServiceProvider::LOCALES['en'].$name;
         if (self::currentSharedHomeLocale() === $locale || self::isSharedHomeLocale($locale)) {
-            foreach (self::PAGES as $page => $definition) {
+            foreach (self::pageDefinitions() as $page => $definition) {
                 $required = $definition['params'];
                 if ($english !== $definition['catalog']) {
                     // Both catalogue names resolve to the same existing n8n page.
@@ -378,7 +393,7 @@ final class InternationalMarket
                     $required = ['category' => 'cloud', 'slug' => 'n8n'];
                 }
                 $query = self::consumePublicParameters(Arr::wrap($parameters), $required);
-                if ($query !== null && (self::isPublished($locale)
+                if ($query !== null && ((! isset(self::SHARED_ONLY_PAGES[$page]) && self::isPublished($locale))
                     || ($page === 'home' && self::isSharedHomeLocale($locale))
                     || (in_array($page, self::SHARED_PAGES, true) && self::isSharedPageLocale($locale, $page)))) {
                     return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
@@ -411,7 +426,7 @@ final class InternationalMarket
     /** @return array<string, string> Corresponding established site pages. */
     public static function establishedSwitcher(string $page): array
     {
-        $definition = self::PAGES[$page];
+        $definition = self::pageDefinitions()[$page];
         $baseRoute = substr($definition['catalog'], 3);
         $urls = [];
         foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
@@ -459,7 +474,7 @@ final class InternationalMarket
         foreach (self::SHARED_PAGES as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 // A published pilot already lists this path below.
-                if (! self::isPublished($locale)) {
+                if (! isset(self::SHARED_ONLY_PAGES[$page]) && ! self::isPublished($locale)) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }
