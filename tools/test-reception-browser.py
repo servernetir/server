@@ -18,11 +18,16 @@ page = re.sub(r'{{.*?}}|@csrf|@if\(.*?\)\)|@endif', '', page)
 fixture = """
 const call = {id: 20, number: '00000', state: 'incoming', started_at: '2026-01-01T10:00:00Z'};
 const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [], domains: []};
-window.fetch = async (url) => {
+const unknown = {...call,id:21,number:'00001',state:'ended'};
+let savedUnknown;
+window.fetch = async (url, options = {}) => {
+    if (url === '/call/21/note') savedUnknown = JSON.parse(options.body);
     const data = {
         '/araz': {source:'araz', answer:'راهنمای سرویس نمونه'},
-        '/poll': {ready: true, calls: [call]},
+        '/poll': {ready: true, calls: [call, unknown]},
         '/index?part_query=P440ar': {total: 1, items: [{name:'Smart Array P440ar', category:'raid', slug:'p440ar'}]},
+        '/call/21': {call:unknown, customer:null, match:'none'},
+        '/call/21/note': {note:{version:1,updated_at:call.started_at}},
         '/call/20': {call, customer, match: 'exact'},
         '/call/20/hosting/1/dns': {status: 'mismatch', expected: ['ns1.example.test', 'ns2.example.test']},
         '/call/20/note': {note: {version: 1, updated_at: call.started_at}}
@@ -37,11 +42,16 @@ window.addEventListener('load', () => setTimeout(async () => {
     const assert = (test, msg) => {if (!test) throw Error(msg);};
     try {
         assert(id('hosting-results').textContent.includes('ns2.example.test'), 'assigned nameservers');
-        assert(!id('account-fold').open && !id('faq-search').closest('details').open, 'collapsed sections');
+        const wide = innerWidth >= 900;
+        const guide = id('faq-search').closest('details');
+        assert(!id('account-fold').open && guide.open === wide, 'initial disclosures');
+        assert(!document.querySelector('a[href="/admin"]'), 'independent phone desk');
+        assert(Math.abs(id('desk').getBoundingClientRect().width - innerWidth) < 2, 'full workspace width');
+        if (wide) assert(id('araz-form').getBoundingClientRect().bottom <= innerHeight + 1, 'visible bottom assistant');
         id('honorific').value = 'آقای';
         id('honorific').dispatchEvent(new Event('change'));
         assert(id('greeting').textContent.includes('آقای نمونه. چطور می‌تونیم کمکتون کنیم؟'), 'family-name greeting');
-        id('faq-search').closest('details').querySelector('summary').click();
+        if (!guide.open) guide.querySelector('summary').click();
         id('faq-search').value = 'هاست';
         id('faq-search').dispatchEvent(new Event('input'));
         const matches = [...id('faq-list').children].filter(item => !item.hidden);
@@ -72,6 +82,17 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('note-form').requestSubmit();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('save-state').textContent.includes('ذخیره شد'), 'saved note');
+        id('calls').closest('details').open = true;
+        id('calls').querySelectorAll('button')[1].click();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert(id('customer-data').hidden && id('customer-name').textContent.includes('ناشناس'), 'unknown caller');
+        id('caller-name').value = 'نام خانوادگی آزمایشی';
+        id('caller-name').dispatchEvent(new Event('input'));
+        id('summary').value = 'درخواست و راهنمایی آزمایشی';
+        id('summary').dispatchEvent(new Event('input'));
+        id('note-form').requestSubmit();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert(savedUnknown?.caller_name === id('caller-name').value && savedUnknown?.summary === id('summary').value, 'unknown contact note');
         assert(document.documentElement.scrollWidth <= innerWidth, 'viewport overflow');
         parent.document.body.setAttribute('data-result', 'passed');
     } catch (e) { parent.document.body.setAttribute('data-result', e.message); }
@@ -84,7 +105,7 @@ if not chrome:
     raise SystemExit('Chrome is required')
 with tempfile.TemporaryDirectory() as temp:
     root = Path(temp)
-    for width in (375, 1200):
+    for width in (375, 1024, 1440):
         outer = root / 'fixture.html'
         outer.write_text(f'<body><iframe style="border:0;width:{width}px;height:850px" srcdoc="{escape(page, quote=True)}"></iframe></body>')
         run = subprocess.run([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
@@ -94,4 +115,4 @@ with tempfile.TemporaryDirectory() as temp:
         status = re.search(r'<body data-result="([^"]+)">', run.stdout)
         if not status or status[1] != 'passed':
             raise SystemExit(f'Browser acceptance at {width}px: {status[1] if status else "incomplete"}')
-        print(f'{width}px: FAQ, greeting, scoped nameservers, note and viewport passed')
+        print(f'{width}px: full desk, FAQ, Araz, matched and unknown call notes passed')

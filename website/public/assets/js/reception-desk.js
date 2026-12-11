@@ -3,6 +3,28 @@
     const desk = document.getElementById('desk');
     if (!desk) return;
     const $ = id => document.getElementById(id);
+    const fullscreenButton = $('fullscreen');
+    if (fullscreenButton && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        const syncFullscreen = () => {
+            const active = Boolean(document.fullscreenElement);
+            fullscreenButton.setAttribute('aria-pressed', String(active));
+            $('fullscreen-label').textContent = active ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه';
+        };
+        fullscreenButton.hidden = false;
+        document.addEventListener('fullscreenchange', syncFullscreen);
+        syncFullscreen();
+        fullscreenButton.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await document.documentElement.requestFullscreen();
+            } catch {
+                notice('مرورگر اجازهٔ تغییر حالت تمام‌صفحه را نداد.', true);
+            }
+        });
+    }
+    const guide = $('faq-list')?.closest('details');
+    if (guide && window.matchMedia('(min-width: 900px)').matches) guide.open = true;
+
     const fmt = new Intl.NumberFormat('fa-IR');
     const dateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'medium'});
     const dateOnly = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium'});

@@ -34,3 +34,7 @@ Friendly entry: `/reception/` redirects to the console login. PIN `141414` is st
 ## Araz during a call
 
 The desk offers reviewed spoken answers locally and posts free questions through its authenticated, PIN-gated, rate-limited endpoint. Araz uses its support model route with a four-second provider budget, the current desk guide, reviewed public runbooks and general lessons from recently answered ticket topics. A topic hit is historical guidance only. The model receives no account record, ticket text or privileged tool. The answer stays in the desk. New calls clear the previous draft. Browser acceptance covers both local and server paths at phone and desktop widths.
+
+## Dedicated phone workspace
+
+The desk uses the available viewport. On a wide screen the call record and guide scroll independently while Araz stays at the bottom. Smaller screens use ordinary page scrolling. The header offers the browser's native fullscreen toggle where supported and the desk account controls. The receptionist route allowlist remains in force. Known and unknown calls share the scoped note form for the stated name, request and guidance. Motion follows the device preference.

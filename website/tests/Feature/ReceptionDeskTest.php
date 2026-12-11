@@ -69,6 +69,7 @@ final class ReceptionDeskTest extends TestCase
         }
         $this->actingAs(User::factory()->create(['role' => 'admin']), 'web')
             ->getJson('/admin/reception/poll')->assertOk();
+        $this->get('/admin/reception')->assertOk()->assertDontSee('پنل مدیریت')->assertDontSee('href="/admin"', false);
     }
 
     public function test_araz_answers_behind_the_desk_gate_and_rejects_private_inputs_before_generation(): void
