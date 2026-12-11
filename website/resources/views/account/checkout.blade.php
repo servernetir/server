@@ -173,7 +173,9 @@
           <label>{{ __('ui.chk_lbl_want_domain') }}
             <input type="text" name="domain_buy" dir="ltr" placeholder="new-domain.com" value="{{ old('domain_buy') }}">
           </label>
-          @include('account.partials.hosting-domain-purchase')
+          @include('account.partials.hosting-domain-purchase', [
+            'companyRegistrant' => app(\App\Services\Domain\DomainRegistrar::class)->companyRegistrantConfigured(),
+          ])
         </div>
         <div class="co-field" data-for="subdomain" hidden>
           <label>{{ __('ui.chk_lbl_sub') }}

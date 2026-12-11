@@ -20,18 +20,21 @@ HOME = Path('/home/servernetcloud')
 ROOT = HOME / 'deploy-backups/web-release-executor'
 HERE = Path(__file__).resolve().parent
 RELEASE = 'reception-audited-web-20261211'
-NEW = {RELEASE + '-profile.json', 'reception_runtime_scope.py'}
+PREDECESSOR = 'reception-desk-20261211'
+NEW = {RELEASE + '-profile.json', PREDECESSOR + '-profile.json', 'reception_desk_scope.py', 'reception_runtime_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "fe07d6f7a5afe2058fb3e4fa662dc5426f5d48a3549d89234a792a2805c2d7d0",
-    "transaction.py": "fe6fac5161cb828adafc1b84570d8cd5b27b796d26167b67fa76a13fb5b6be85",
-    "release_operator.py": "9929f0527400ce8d87cdab72faa5ea33ebe76efb9b4bf85b8685e744ce15fb29"
+    "bundle.py": "77d7d232d29cbba807250c654259c64773474b611ec44aba8841813f6fd27b37",
+    "release_operator.py": "f0208c9edde472325b7c1d32b814b0d21781dfad627ee8f6cf4ee817094aa9c0",
+    "transaction.py": "b01f274a85abf9fbdb5dfbf90c624f1a7305638cc3949fe089b836a91fad6779"
 }
 AFTER = {
-    "bundle.py": "869fb3aefccbd695cdad26d2712cfab8984994be8984e688389a8a162eed92e7",
-    "transaction.py": "047a3b694bbdd8ecd1b188e65861af1456ea2e59bd62569c33491e59f5bb0af8",
-    "release_operator.py": "bd90df566f0bf3b189a7b6d3cf059b947b9e64ee39ed7f153f86051fd83b7aa9",
+    "bundle.py": "f68f13a9c1720302426c1db5b983176b9eab2dab8cf37ea6905431575156354d",
+    "release_operator.py": "16764e3cbb901e776ded0f85e799684d54d4c5f721546b2448a008187b867d9b",
+    "transaction.py": "288eb4e99911aae779ed1dc0b9731aca85390cb4d9a8530875239bb9d9b69462",
+    "reception_desk_scope.py": "1b1ae8febbcfbef15069ac407b7ee14d71d869f7257c356000b5f219ead59c86",
     "reception_runtime_scope.py": "a2ad712a2687f0af4b1ac9d596bbe167869c9ca9e40fa778f4f165b7ac0066c9",
+    "reception-desk-20261211-profile.json": "d48f9b1f90783c2dc1942a0232591e0da53fbc8ff6ce5862407a1bc1e3fbf076",
     "reception-audited-web-20261211-profile.json": "f5341660155b762a13d49599169d6d4c0d53b669e26aa46646d6e5a33d66dd1b"
 }
 
@@ -149,7 +152,7 @@ def main():
         for name in sorted(set(before) - CHANGED):
             put(stage / name, (current / name).read_bytes(), after[name])
         verify(stage, after)
-        require(profiles(stage) == old_profiles | {RELEASE}, 'existing_profiles_changed')
+        require(profiles(stage) == old_profiles | {PREDECESSOR, RELEASE}, 'existing_profiles_changed')
         os.rename(current, backup)
         try:
             os.rename(stage, current)
@@ -164,7 +167,7 @@ def main():
         finally:
             os.close(fd)
     print(json.dumps({'status': 'reviewed_fixed_profile_enrolled', 'commit': args.commit,
-                      'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + 1,
+                      'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + 2,
                       'backup': str(backup), 'owner_policy_changed': False}))
 
 

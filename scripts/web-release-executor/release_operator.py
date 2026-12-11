@@ -71,6 +71,8 @@ from localization_shared_home_scope import (
 from analytics_wallet_scope import ANALYTICS_WALLET_RELEASE, ANALYTICS_WALLET_ROLLOUT
 from closed_gpu_audit_scope import RELEASE as CLOSED_GPU_AUDIT, ROLLOUT as CLOSED_GPU_ROLLOUT
 
+from domain_registrant_scope import RELEASE as DOMAIN_REGISTRANT_RELEASE, DEPENDENCIES as DOMAIN_REGISTRANT_DEPENDENCIES
+
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
 KEY = '.config/servernet/release/owner-ed25519.pub.pem'
@@ -89,7 +91,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (DOMAIN_REGISTRANT_RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
                                        REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, *COMMUNITY_BACKEND_RELEASES, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
@@ -157,6 +159,13 @@ def check_seo_dependency(home, release):
         for destination, pin in IRAN_CATALOG_DEPENDENCIES:
             require(sha(read_relative(home, destination)[0]) == pin,
                     'iran_catalog_dependency_drift:'+destination)
+
+
+def check_domain_registrant_dependencies(home, release):
+    if release == DOMAIN_REGISTRANT_RELEASE:
+        for destination, digest in DOMAIN_REGISTRANT_DEPENDENCIES:
+            require(sha(read_relative(home, destination)[0]) == digest,
+                    'domain_registrant_dependency_drift:'+destination)
 
 
 def check_gpu_preview_dependencies(home, release):
@@ -454,6 +463,7 @@ def prepare(home, capsule, enrolled, duration):
         if enrolled['release'] in COMMUNITY_BACKEND_RELEASES:
             run_tool([PHP, '-r', CLOSED_CHECK, '--', str(home / 'servernet_app')], 'community_sales_open_or_existing_service')
         check_seo_dependency(home, enrolled['release'])
+        check_domain_registrant_dependencies(home, enrolled['release'])
         check_gpu_preview_dependencies(home, enrolled['release'])
         check_shared_home_dependencies(home, enrolled['release'])
         authorization = delegated_authorization(home, enrolled['release'])
@@ -525,6 +535,7 @@ def apply_or_restore(home, state, enrolled, action):
             result = rollback(home, state, rows, release=enrolled['release'])
         else:
             check_seo_dependency(home, enrolled['release'])
+            check_domain_registrant_dependencies(home, enrolled['release'])
             check_gpu_preview_dependencies(home, enrolled['release'])
             check_shared_home_dependencies(home, enrolled['release'])
             candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]

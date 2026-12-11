@@ -51,6 +51,9 @@ from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as clo
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
 
 
+from domain_registrant_scope import RELEASE as DOMAIN_REGISTRANT_RELEASE, expected_rows as domain_registrant_rows
+
+
 class ReleaseError(RuntimeError):
     """A bounded status for the release operator, not raw filesystem output."""
 
@@ -212,6 +215,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == DOMAIN_REGISTRANT_RELEASE and rows != domain_registrant_rows():
+        raise ReleaseError('invalid_domain_registrant_transaction_scope')
     audited_web = release == reception_web.RELEASE
     if audited_web and not reception_web.matches(rows, reception_web.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_runtime_transaction_scope')
