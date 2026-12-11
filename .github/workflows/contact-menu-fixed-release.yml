@@ -31,6 +31,8 @@ jobs:
         run: |
           cp -R ../scripts/releases/contact-menu-20261211/reconciled/. .
           cp ../scripts/releases/contact-menu-fixed-20261211/international-market-active.php config/international-market.php
+          printf '%s  %s\n' 'b40e1c571357f7e3f98bbcfdc00cae7c9954a28f74ae2d3272bd5926250305d6' '../scripts/releases/contact-menu-fixed-20261211/fixtures/live-site.blade.php' | sha256sum --check
+          cp ../scripts/releases/contact-menu-fixed-20261211/fixtures/live-site.blade.php resources/views/layouts/site.blade.php
           python3 -B -m unittest discover -s ../scripts/web-release-executor -p test_contact_menu_fixed_scope.py
           php -l app/Http/Controllers/InternationalMarketController.php
           php -l app/Support/InternationalMarket.php
