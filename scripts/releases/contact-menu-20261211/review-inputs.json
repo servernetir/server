@@ -7,35 +7,45 @@
       "base": "fe4cfa8a03985d2d8c3e433383077393e8a9d761742cf7f4b5daa37ac62a8b88",
       "source": "a17839571fee4ae393a490f6ea3bf474623b13eb8feed4e2b2825344ef1791ff",
       "live": "c668d3c13901679a6f23b3185bd049254e1c5642be2242a485d7f12be9c4a47a",
-      "candidate": "reconciled/app/Http/Controllers/InternationalMarketController.php"
+      "candidate": "reconciled/app/Http/Controllers/InternationalMarketController.php",
+      "candidate_sha256": "65790d9a237202d3ea3b53dfbac1fc28d7c08d983a38dd312ba13ceb07ac21a2"
     },
     {
       "path": "app/Support/InternationalMarket.php",
       "base": "c3e394fef8e10a2ac6a680de31cfd40cc3f363c12dc29b4e4e827ef6ac06fe37",
       "source": "9f66f4dc1690e1ecd9d0db035a62802458ca6af86b7c3e71fc6e4112af4a5338",
       "live": "571c7bbcad5a7340841fd64c1ce5044cf57fbf947b7c3ee8348afc5b10d89715",
-      "candidate": "reconciled/app/Support/InternationalMarket.php"
+      "candidate": "reconciled/app/Support/InternationalMarket.php",
+      "candidate_sha256": "1a315f905b053081c1074dae675508f848658b452d3e8aabbc90535a375927e4"
     },
     {
       "path": "config/international-market.php",
       "base": "f66369f90de34642f2bbcc75a873e793d9ae1d064a942b92d782b40371389676",
       "source": "95f91d754e9c991612361f318643cbcfb6216dfec57fbf12993714ff22dfa7e9",
       "live": "6b4cb05a4544d17de84aa0d2b42bc95948c748731c7604b1736c7698a6606146",
-      "candidate": "reconciled/config/international-market.php"
+      "candidate": "reconciled/config/international-market.php",
+      "candidate_sha256": "07de4bb689063a069de531f28ba358d0a25c4ecb9dd869e24875f3d9057b0797"
     },
     {
       "path": "routes/international-market.php",
       "base": "ab079d11ed31206b66aa9d21525f70f69a51bf5e9c004ddebbd945c83167da1d",
       "source": "c200fd3bfcb611b788e9172c4d7f70080afd8ab0af37376483c95ac9ef7a2b27",
       "live": "ab079d11ed31206b66aa9d21525f70f69a51bf5e9c004ddebbd945c83167da1d",
-      "candidate": "website/routes/international-market.php"
+      "candidate": "website/routes/international-market.php",
+      "candidate_sha256": "c200fd3bfcb611b788e9172c4d7f70080afd8ab0af37376483c95ac9ef7a2b27"
     },
     {
       "path": "resources/views/pages/contact.blade.php",
       "base": "078de97f2c5eb1cb252f23d3570892872c19721341def9d6b1def73077190973",
       "source": "078de97f2c5eb1cb252f23d3570892872c19721341def9d6b1def73077190973",
       "live": "5d6b7c66a0b18617e26ab3f774f79537ea029a2d6627dd9622dc7fb2f57e6f6a",
-      "candidate": "website/resources/views/pages/contact.blade.php"
+      "candidate": "website/resources/views/pages/contact.blade.php",
+      "candidate_sha256": "078de97f2c5eb1cb252f23d3570892872c19721341def9d6b1def73077190973",
+      "live_match": {
+        "git_commit": "6865d7fc53e70d5977d4ea39c446c2849dd7446c",
+        "normalized_sha256": "a48b93579b046027b89e41bb9cb8193f26665e31d1c430e6f1fb99d0b0f19d95",
+        "line_endings": "CRLF"
+      }
     }
   ]
 }
