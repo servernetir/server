@@ -23,7 +23,7 @@ class HostingDomainPurchase
         if (! DomainSearch::sells($quote->tld) || TldGate::isBlocked($quote->tld)) $this->reject('unavailable');
         $this->availableTo($customer, $quote->domain);
         if (! app(DomainRegistrationReadiness::class)->ready($customer, (int) $quote->supplier_account_id, $quote->tld)) {
-            $this->reject('profile');
+            $this->reject(app(DomainRegistrar::class)->companyRegistrantConfigured() ? 'registration_contact' : 'profile');
         }
         return app(DomainProcurement::class)->revalidate($quote);
     }

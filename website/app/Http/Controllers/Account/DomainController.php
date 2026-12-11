@@ -554,6 +554,7 @@ class DomainController extends Controller
         return view('account.domain-checkout', AccountController::shell('domains') + [
             'quote'   => $quote,
             'profile' => $profile,
+            'companyRegistrant' => $this->registrar->companyRegistrantConfigured(),
             // 🔴 «چه چیزی کم است» از همان تابعِ رجیسترار می‌آید، نه از فهرستِ
             //    دستی. یک منبعِ حقیقت برای «کامل یعنی چه».
             'missing' => $profile === null
@@ -713,14 +714,14 @@ class DomainController extends Controller
             }
         }
 
-        /*
-        | ⚠️ اگر مالکِ ثابتِ شرکت پیکربندی شده باشد، مشخصاتِ مشتری برای **ثبت**
-        | لازم نیست و نباید جلوی فروش را بگیرد. هنوز پرسیده می‌شوند (صورت‌حساب
-        | و تماس لازمشان دارد) ولی اجباری نیستند.
-        */
-        $needsOwner = $this->registrar->companyRegistrant() === null;
+        // A configured company registrant must never fall back to the customer's identity.
+        $companyRegistrant = $this->registrar->companyRegistrantConfigured();
 
-        if ($needsOwner && ($profile === null || $this->registrar->profileToCustomer($profile) === null)) {
+        if ($companyRegistrant && $this->registrar->companyRegistrant() === null) {
+            return back()->withErrors(__('hosting-domains.registration_contact'));
+        }
+
+        if (! $companyRegistrant && ($profile === null || $this->registrar->profileToCustomer($profile) === null)) {
             return redirect()->route('account.domains.checkout', ['quote' => $quote->id])
                 ->withErrors(__('ui.dch_need_owner'));
         }
@@ -771,7 +772,7 @@ class DomainController extends Controller
             }
             if (! app(\App\Services\Domain\DomainRegistrationReadiness::class)
                 ->ready(auth('customer')->user(), (int) $quote->supplier_account_id, $quote->tld)) {
-                return back()->withErrors(__('domain-management.profile_review_required'));
+                return back()->withErrors(__($companyRegistrant ? 'hosting-domains.registration_contact' : 'domain-management.profile_review_required'));
             }
             $supplierQuote = $procurement->revalidate($quote);
             $snapshot = $procurement->snapshot($supplierQuote);
@@ -956,7 +957,7 @@ class DomainController extends Controller
             $quoted = DomainQuote::findOrFail((int) ($gate['quote_id'] ?? 0));
             abort_unless($quoted->claimFor($this->customerId()), 404);
             if (! app(\App\Services\Domain\DomainRegistrationReadiness::class)
-                ->ready(auth('customer')->user(), (int) $quoted->supplier_account_id, $quoted->tld)) {
+                ->ready(auth('customer')->user(), (int) $quoted->supplier_account_id, $quoted->tld, forRegistration: false)) {
                 return back()->withErrors(__('domain-management.profile_review_required'));
             }
             $procurement = app(\App\Services\Domain\DomainProcurement::class);
