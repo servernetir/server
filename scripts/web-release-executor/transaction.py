@@ -12,6 +12,7 @@ import reception_sales_scope as reception_sales
 import reception_ticket_scope as reception_ticket
 import contact_menu_scope as contact_menu
 import reception_araz_scope as reception_araz
+import reception_fullscreen_scope as reception_fullscreen
 import customer_panel_scope as customer_panel
 from contextlib import ExitStack, contextmanager
 import ctypes
@@ -229,6 +230,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_guide_transaction_scope')
     if release == reception_sales.RELEASE and not reception_sales.matches(rows, reception_sales.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_sales_transaction_scope')
+    if release == reception_fullscreen.RELEASE and not reception_fullscreen.matches(rows, reception_fullscreen.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_fullscreen_transaction_scope')
     if release == reception_araz.RELEASE and not reception_araz.matches(rows, reception_araz.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_araz_transaction_scope')
     if release == contact_menu.RELEASE and not contact_menu.matches(rows, contact_menu.ROWS_DIGEST):
