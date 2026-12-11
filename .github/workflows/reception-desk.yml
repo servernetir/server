@@ -1,0 +1,45 @@
+name: Reception desk MVP
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/**'
+      - '.github/workflows/reception-desk.yml'
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PAO_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Locked dependencies
+        working-directory: website
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: PHP and JavaScript syntax
+        run: |
+          php -l website/app/Http/Controllers/Admin/ReceptionDeskController.php
+          php -l website/app/Http/Middleware/EnsureReceptionDesk.php
+          php -l website/app/Http/Middleware/LimitReceptionistAccess.php
+          php -l website/app/Models/ReceptionCallNote.php
+          php -l website/routes/reception.php
+          php -l website/database/migrations/2026_12_09_120000_create_reception_call_notes.php
+          node --check website/public/assets/js/reception-desk.js
+      - name: Offline reception and role boundaries
+        working-directory: website
+        run: |
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/ReceptionDeskTest.php tests/Feature/ReceptionDeskGateTest.php tests/Feature/CloudPhoneWebhookTest.php tests/Feature/AdminRoleBoundaryTest.php tests/Feature/SupportRoleTest.php tests/Feature/AdminAuthOtpTest.php

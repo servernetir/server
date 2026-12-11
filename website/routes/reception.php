@@ -1,0 +1,19 @@
+<?php
+
+use App\Http\Controllers\Admin\ReceptionDeskController;
+use App\Http\Middleware\EnsureReceptionDesk;
+use App\Http\Middleware\EnsureReceptionRuntime;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(EnsureReceptionRuntime::class)->prefix('admin/reception')->name('reception.')->group(function () {
+    Route::get('/login', [ReceptionDeskController::class, 'login'])->name('login');
+    Route::post('/gate', [ReceptionDeskController::class, 'gate'])->middleware('throttle:5,1')->name('gate');
+    Route::middleware(['auth:web', EnsureReceptionDesk::class])->group(function () {
+        Route::get('/', [ReceptionDeskController::class, 'index'])->name('index');
+        Route::get('/poll', [ReceptionDeskController::class, 'poll'])->middleware('throttle:40,1')->name('poll');
+        Route::get('/history', [ReceptionDeskController::class, 'history'])->middleware('throttle:30,1')->name('history');
+        Route::post('/security/pin', [ReceptionDeskController::class, 'changePin'])->middleware('throttle:5,1')->name('pin.change');
+        Route::get('/call/{id}', [ReceptionDeskController::class, 'detail'])->whereNumber('id')->middleware('throttle:40,1')->name('detail');
+        Route::post('/call/{id}/note', [ReceptionDeskController::class, 'note'])->whereNumber('id')->middleware('throttle:20,1')->name('note');
+    });
+});
