@@ -1,0 +1,75 @@
+{
+  "release": "community-ux-20261211",
+  "repository": "servernetir/server",
+  "manifest_commit": "c81e54f5b6ecf70bf1fe2a1a078db0513c1706c4",
+  "git_source_commit": "ef0b0dcd75fbc7c7ce90f09631528c406e22ce4c",
+  "manifest_sha256": "dc5d0ddca3da5b4631e856911edee0ab526046eddedf91e2eba02594e8d40e56",
+  "overlay_sha256": "367ab829b2d6bdad60f4b9d10ac8164263dac622f272cccbcd756b6368bb41b5",
+  "git_blobs": [
+    {
+      "source": "website/public/assets/css/community-product.css",
+      "destination": "servernet_app/public/assets/css/community-product.css",
+      "sha256": "ab09fea9695da8c1fdc9db052e082ece1d3ecf3750cc9e5aab5bd38c73c3f1bd"
+    },
+    {
+      "source": "website/public/assets/css/community-product.css",
+      "destination": "public_html/assets/css/community-product.css",
+      "sha256": "ab09fea9695da8c1fdc9db052e082ece1d3ecf3750cc9e5aab5bd38c73c3f1bd"
+    },
+    {
+      "source": "website/public/assets/js/community-gallery.js",
+      "destination": "servernet_app/public/assets/js/community-gallery.js",
+      "sha256": "a7fa4dca9035c89524c114c7865115b962cbe0b51597d26f605c6a5235515c47"
+    },
+    {
+      "source": "website/public/assets/js/community-gallery.js",
+      "destination": "public_html/assets/js/community-gallery.js",
+      "sha256": "a7fa4dca9035c89524c114c7865115b962cbe0b51597d26f605c6a5235515c47"
+    },
+    {
+      "source": "website/public/assets/images/community/community-chat.webp",
+      "destination": "servernet_app/public/assets/images/community/community-chat.webp",
+      "sha256": "42e7fee1def1354899325364732e4f8990a61a5aff439e9057c8330b0fe13aa5"
+    },
+    {
+      "source": "website/public/assets/images/community/community-chat.webp",
+      "destination": "public_html/assets/images/community/community-chat.webp",
+      "sha256": "42e7fee1def1354899325364732e4f8990a61a5aff439e9057c8330b0fe13aa5"
+    },
+    {
+      "source": "website/public/assets/images/community/community-channels.webp",
+      "destination": "servernet_app/public/assets/images/community/community-channels.webp",
+      "sha256": "ac2fd786c0c24efa6b258c7ec13f34b171660b8c339898e55a5a2b73e655d406"
+    },
+    {
+      "source": "website/public/assets/images/community/community-channels.webp",
+      "destination": "public_html/assets/images/community/community-channels.webp",
+      "sha256": "ac2fd786c0c24efa6b258c7ec13f34b171660b8c339898e55a5a2b73e655d406"
+    },
+    {
+      "source": "website/public/assets/images/community/community-roles.webp",
+      "destination": "servernet_app/public/assets/images/community/community-roles.webp",
+      "sha256": "0de8844a97b9555024ddf8b7efc201f73b9ff4e2d417ed8d62f078a5aac3e861"
+    },
+    {
+      "source": "website/public/assets/images/community/community-roles.webp",
+      "destination": "public_html/assets/images/community/community-roles.webp",
+      "sha256": "0de8844a97b9555024ddf8b7efc201f73b9ff4e2d417ed8d62f078a5aac3e861"
+    },
+    {
+      "source": "website/resources/views/pages/community.blade.php",
+      "destination": "servernet_app/resources/views/pages/community.blade.php",
+      "sha256": "c5393609450260f3a3d55ef081a55e7b29921274d2c2a5a38442f8f0d61b0189"
+    },
+    {
+      "source": "website/resources/views/account/community-store.blade.php",
+      "destination": "servernet_app/resources/views/account/community-store.blade.php",
+      "sha256": "d0b26caa09520d72c36c688026d96f18f44817505b9a802a68e8de8a073028bd"
+    },
+    {
+      "source": "website/resources/views/account/cloud-server.blade.php",
+      "destination": "servernet_app/resources/views/account/cloud-server.blade.php",
+      "sha256": "3b1d5a5fbe7e31530b44f8a1b09d2bde93b32bc64290530f9df1cfc6dfb0ee7e"
+    }
+  ]
+}

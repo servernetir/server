@@ -12,7 +12,7 @@
     </div></div>
 @endif
 @forelse($cards as $card)
-    <section class="pnl-sec">
+    <section class="pnl-sec" id="community-plan-{{ $card['slug'] }}" style="scroll-margin-top:calc(var(--header-h, 112px) + 24px)">
         <div class="pnl-sec-h"><h2>{{ $card['name'] }}</h2></div>
         <div class="pnl-sec-b">
         <p>ایران · {{ fa_num($card['cpu']) }} هسته · حافظه <bdi>{{ $card['ram'] }}</bdi> · دیسک <bdi>{{ $card['disk'] }}</bdi></p>

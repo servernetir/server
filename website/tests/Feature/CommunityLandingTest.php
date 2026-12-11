@@ -30,7 +30,7 @@ class CommunityLandingTest extends TestCase
         $xp = new \DOMXPath($dom);
         $this->assertSame(1, $xp->query('//h1')->length);
         $this->assertStringStartsWith('دیسکورد ایرانی', $xp->evaluate('string(//title)'));
-        $this->assertSame('دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران', trim($xp->evaluate('string(//h1)')));
+        $this->assertSame('دیسکورد ایرانی فضای اختصاصی برای گروه شما', trim($xp->evaluate('string(//h1)')));
         $this->assertSame(1, $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]')->length);
         $this->assertSame('fa', $xp->evaluate('string(//link[@hreflang]/@hreflang)'));
         $this->assertSame(1, $xp->query('//link[@hreflang]')->length);
@@ -49,11 +49,12 @@ class CommunityLandingTest extends TestCase
         config(['community.sales_enabled' => true]);
         $catalog = $this->mock(ManagedCommunityCatalog::class);
         $catalog->shouldReceive('cards')->once()->andReturn([[
-            'name' => 'آزمایشی', 'cpu' => 2, 'ram' => '4 GB', 'disk' => '40 GB',
+            'name' => 'آزمایشی', 'slug' => 'cv-fixture', 'location' => 'ir-tehran',
+            'cpu' => 2, 'ram' => '4 GB', 'disk' => '40 GB',
             'monthly' => 120000, 'hourly' => 200,
         ]]);
         $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
-            ->assertSee('https://console.servernet.cloud/account/community/order', false)
+            ->assertSee('https://console.servernet.cloud/account/community/order#community-plan-cv-fixture', false)
             ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200));
     }
 
