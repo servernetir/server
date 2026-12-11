@@ -71,6 +71,34 @@ class PythonHostingSharedPageTest extends TestCase
         self::assertArrayNotHasKey('ar', InternationalMarket::switcher('en.hosting', ['slug' => 'python']));
     }
 
+    public function test_python_comparison_uses_native_copy_and_only_published_local_destinations(): void
+    {
+        $this->enablePythonPreview();
+        config([
+            'international-market.shared_gpu_locales' => ['ar', 'fr'],
+            'international-market.shared_hourly_locales' => ['ru', 'az'],
+        ]);
+
+        foreach ([
+            'ru' => ['Хостинг Python или VPS?', '/en/gpu', '/ru/vps/hourly'],
+            'az' => ['Python hostinqi, yoxsa VPS?', '/en/gpu', '/az/vps/hourly'],
+            'fr' => ['Hébergement Python ou VPS ?', '/fr/gpu', '/en/vps/hourly'],
+            'ar' => ['استضافة Python أم VPS؟', '/ar/gpu', '/en/vps/hourly'],
+        ] as $locale => [$heading, $gpu, $hourly]) {
+            $response = $this->get('https://servernet.cloud'.self::URLS[$locale])->assertOk();
+            $document = new DOMDocument;
+            self::assertTrue($document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING));
+            $dom = new DOMXPath($document);
+
+            self::assertStringContainsString($heading, $dom->evaluate('normalize-space(//*[@id="python-fit-title"])'));
+            foreach ([$gpu, $hourly, '/en/domains'] as $path) {
+                $base = '//*[@id="python-fit"]//a[@href="https://servernet.cloud'.$path.'"]';
+                self::assertSame(1.0, $dom->evaluate('count('.$base.')'));
+                self::assertSame(str_starts_with($path, '/en/') ? 'en' : '', $dom->evaluate('string('.$base.'/@data-handoff-lang)'));
+            }
+        }
+    }
+
     private function enablePythonPreview(): void
     {
         config([
