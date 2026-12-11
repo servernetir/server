@@ -85,7 +85,15 @@ class SearchOpportunityNovemberTest extends TestCase
     public function test_llms_lists_published_market_pages_and_real_guide_translations_only(): void
     {
         Http::preventStrayRequests();
-        config(['international-market.enabled_locales' => '']);
+        // This fixture tests only compact pilots and editorial translations.
+        // Shared-home and shared-product publication have their own test below.
+        config([
+            'international-market.enabled_locales' => '',
+            'international-market.shared_home_locales' => [],
+            'international-market.home_only_locales' => [],
+            'international-market.shared_hourly_locales' => [],
+            'international-market.shared_gpu_locales' => [],
+        ]);
         $section = array_key_first((array) config('docs.sections'));
         $this->assertIsString($section);
 
@@ -126,6 +134,54 @@ class SearchOpportunityNovemberTest extends TestCase
             }
         }
         foreach (['/fr', '/ar', '/fr/gpu', '/ar/gpu'] as $path) {
+            $this->assertStringNotContainsString('('.url($path).')', $body);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_llms_shared_pages_use_their_own_publication_gate_without_duplicate_pilots(): void
+    {
+        Http::preventStrayRequests();
+        config([
+            'international-market.enabled_locales' => 'ru,az',
+            'international-market.shared_home_locales' => ['ru', 'az', 'fr', 'ar'],
+            'international-market.home_only_locales' => ['fr', 'ar'],
+            'international-market.shared_hourly_locales' => ['ru', 'az', 'fr', 'ar'],
+            'international-market.shared_gpu_locales' => ['ru', 'az', 'fr', 'ar'],
+        ]);
+
+        $body = $this->get('/llms.txt')->assertOk()->getContent();
+        $sections = explode('## Published localized service introductions', $body, 2);
+        $this->assertCount(2, $sections);
+        $this->assertStringContainsString('## Published localized shared site pages', $sections[0]);
+        foreach (['ru', 'az', 'fr', 'ar'] as $locale) {
+            foreach (['', '/gpu', '/vps/hourly'] as $suffix) {
+                $link = '('.url('/'.$locale.$suffix).')';
+                $this->assertSame(1, substr_count($body, $link), $link);
+                $this->assertStringContainsString($link, $sections[0]);
+            }
+        }
+        foreach (['ru', 'az'] as $locale) {
+            $this->assertStringContainsString('('.url('/'.$locale.'/cloud/n8n').')', $sections[1]);
+        }
+        foreach (['fr', 'ar'] as $locale) {
+            foreach (['/cloud/n8n', '/ai', '/account/cloud-store'] as $suffix) {
+                $this->assertStringNotContainsString('('.url('/'.$locale.$suffix).')', $body);
+            }
+        }
+
+        // A shared page becoming disabled must not remove the compact pilot,
+        // nor invent product links for a home-only language.
+        config([
+            'international-market.shared_hourly_locales' => [],
+            'international-market.shared_gpu_locales' => ['ru', 'az'],
+            'international-market.shared_home_locales' => ['ru', 'az', 'fr'],
+        ]);
+        $body = $this->get('/llms.txt')->assertOk()->getContent();
+        foreach (['/ru/gpu', '/az/gpu', '/ru/vps/hourly', '/az/vps/hourly', '/fr'] as $path) {
+            $this->assertSame(1, substr_count($body, '('.url($path).')'), $path);
+        }
+        foreach (['/fr/gpu', '/fr/vps/hourly', '/ar', '/ar/gpu', '/ar/vps/hourly'] as $path) {
             $this->assertStringNotContainsString('('.url($path).')', $body);
         }
         Http::assertNothingSent();
