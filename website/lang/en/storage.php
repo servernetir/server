@@ -21,4 +21,6 @@ return [
   'Each order receives a dedicated box in the chosen location and capacity. Customers remain responsible for backups of their original data.',
   'Billing is monthly. Price and setup charges are recorded on the invoice. Delivery follows payment and confirmation of provider capacity.',
  ],
+ 'volume_id' => 'Volume ID',
+ 'linux_device' => 'Linux device',
 ];
