@@ -1,0 +1,77 @@
+name: Scoped production security lock rehearsal
+on:
+  push:
+    branches: [growth/production-security-lock-20261210]
+    paths:
+      - '.github/workflows/production-security-lock-rehearsal.yml'
+      - 'scripts/framework-security-delta/**'
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/production-security-lock-rehearsal.yml'
+      - 'scripts/framework-security-delta/**'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      COMPOSER_NO_INTERACTION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          path: baseline-source
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: d245ba20f6670fab7b1796d914a635382de2835c
+          path: candidate-source
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Verify isolated scope and fixed inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline-source rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          test "$(git -C candidate-source rev-parse HEAD)" = d245ba20f6670fab7b1796d914a635382de2835c
+          python3 scripts/framework-security-delta/prepare_production_security_lock.py test
+          python3 scripts/framework-security-delta/prepare_production_security_lock.py prepare baseline-source/website candidate-source/website "$RUNNER_TEMP/security-lock"
+      - name: Validate, audit and install from the exact scoped lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset COMPOSER_NO_AUDIT
+          for variant in before after; do
+            (
+              cd "$RUNNER_TEMP/security-lock/$variant"
+              export COMPOSER_HOME="$RUNNER_TEMP/security-lock-composer-home"
+              test ! -e .env
+              composer validate --no-check-publish --no-plugins
+              if [ "$variant" = after ]; then
+                composer audit --locked --no-plugins
+              fi
+              composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+              mkdir -p app database/factories database/seeders
+              printf '%s\n' '<?php function servernet_delta_fixture(): bool { return true; }' > app/helpers.php
+              composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+              composer check-platform-reqs --no-dev --no-plugins
+            )
+          done
+      - name: Ordinary framework validation and Carbon date fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/security-lock/after"
+          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"v13.44.1","nesbot/carbon"=>"3.15.2","symfony/polyfill-time"=>"v1.42.0"] as $p=>$v){if(Composer\InstalledVersions::getPrettyVersion($p)!==$v) exit(1);} if(!servernet_delta_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); foreach(["0","20","200"] as $a){if(!$f->make(["tax"=>$a,"source"=>"200"],["tax"=>["numeric","lte:source","multiple_of:2"],"source"=>["numeric"]])->passes()) exit(3);} if(!$f->make(["tax"=>"202","source"=>"200"],["tax"=>["numeric","lte:source"],"source"=>["numeric"]])->fails()) exit(4); foreach(["2024-02-29"=>"2024-03-01","2026-12-31"=>"2027-01-01","2026-01-01"=>"2026-01-02"] as $a=>$b){if(Carbon\CarbonImmutable::parse($a,"UTC")->addDay()->toDateString()!==$b) exit(5);} echo "Three versions, four validation and three date fixtures passed\n";'
+      - name: Derive bounded file delta and rehearse fixture rollback
+        run: python3 scripts/framework-security-delta/prepare_production_security_lock.py delta "$RUNNER_TEMP/security-lock/before" "$RUNNER_TEMP/security-lock/after"
