@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261211-0737-promote-exact-audited-lock",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "f069c13cd5defff6ed816e1b869f2ee303ec643f",
-      "started_at_utc": "2026-12-11T07:37:00Z",
-      "lease_expires_at_utc": "2026-12-11T08:07:00Z",
-      "phase": "offline_exact_lock_promotion",
-      "note": "PR901 only, independently rehashed lock artifact; exact blob identity required before non-force commit. No production mutation, translation, policy or financial change."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1161,66 +1153,115 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "eight_package_lock_rehearsals_passed_pending_artifact_and_final_application_acceptance",
+      "status": "exact_audited_develop_lock_committed_new_ci_pending_final_acceptance_uninstalled",
       "latest_receipt": {
-        "run_id": "growth-20261210-2228-mcp-audit-rehearsal",
+        "run_id": "growth-20261211-0737-promote-exact-audited-lock",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "9af3b4aca9da9a4ee887c8aeedd86d99187e5896",
-        "started_at_utc": "2026-12-10T22:28:28Z",
-        "lease_expires_at_utc": "2026-12-10T23:00:00Z",
-        "phase": "offline_mcp_audit_rehearsal",
-        "note": "PR901 only: bounded MCP candidate at upstream signed release, unchanged unrelated packages and mandatory audit. No application, translation, policy or production mutation.",
-        "completed_date_utc": "2026-12-10",
-        "status": "eight_package_lock_rehearsals_passed_pending_artifact_and_final_application_acceptance",
+        "base_sha": "f069c13cd5defff6ed816e1b869f2ee303ec643f",
+        "started_at_utc": "2026-12-11T07:37:00Z",
+        "lease_expires_at_utc": "2026-12-11T08:07:00Z",
+        "phase": "offline_exact_lock_promotion",
+        "note": "PR901 only, independently rehashed lock artifact; exact blob identity required before non-force commit. No production mutation, translation, policy or financial change.",
+        "completed_date_utc": "2026-12-11",
+        "outcome": "exact_audited_develop_lock_committed_new_ci_pending_final_acceptance_uninstalled",
+        "lease_commit": "5f0be7992158d23588e5c874eda99bb0a3d0665f",
         "pull_request": 901,
-        "head_sha": "df298c3fc35317d594cb17a59a37ff42a1bf9a09",
-        "lease_commit": "7e8fdc7f875aa4dcf3a536685fc580f5f9a065b2",
-        "report": "docs/project/SEO-MCP-COMMONMARK-SECURITY-REHEARSAL-2026-12-10.md",
-        "report_commit": "5aaf63b9b0cf2331dc67dbd712c3f5597252542b",
-        "ci": {
-          "initial_scope_rejected": 48663033078,
-          "commonmark_audit_failed": 48663192723,
-          "final_rehearsal": 48663453970,
-          "successful_jobs": [
-            149570196057,
-            149570196726
-          ],
-          "scope": "both isolated exact version/reference, unchanged unrelated packages, locked audit, no-dev installation, platform check, eight version checks and synthetic behavior; final application/MCP authorization tests not executed"
-        },
+        "head_sha": "0d777e5180d6f478841c0b306f9f5bb11d236e6e",
+        "lock_blob_sha": "eb3eb5a741caa92c24fd0e0043a59e56cd368b08",
+        "report": "docs/project/SEO-EXACT-AUDITED-LOCK-PROMOTION-2026-12-11.md",
+        "report_commit": "baf875bf024645ad853f6ed3cf72fb2fd27597a7",
         "artifacts": {
+          "rehearsal_run": 48663453970,
           "develop": {
-            "count": 101,
             "id": 16463848040,
-            "ci_sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
+            "packages": 101,
+            "sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
           },
           "production_baseline": {
-            "count": 92,
             "id": 16464820284,
-            "ci_sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
+            "packages": 92,
+            "sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
           },
-          "independently_rehashed": false
+          "independent_hash_checks_passed": 4,
+          "archive_integrity_checks_passed": 2
         },
+        "ci": [
+          {
+            "id": 48738394857,
+            "name": "Arvan traffic financial regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48738394820,
+            "name": "Offline targeted Arvan finance inspection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394811,
+            "name": "Route source integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394986,
+            "name": "Browser push notification checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394837,
+            "name": "Administrator MCP security contract",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394808,
+            "name": "Cloud account quota regressions",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394861,
+            "name": "Security regression",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394821,
+            "name": "Email preference consent checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394817,
+            "name": "Incident reliability regressions",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
         "live": {
-          "framework": "13.43.0",
-          "mcp": "1.2.1",
-          "guzzle": "8.5.4",
-          "carbon": "3.13.1",
+          "framework": "v13.43.0",
+          "mcp": "v1.2.1",
+          "commonmark": "2.10.7",
           "packages": 90,
           "metadata_hashes_read": 6,
-          "scope": "approved read-only; no locked backup"
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only, not locked backup"
         },
-        "git": "workflow committed to draft PR; prior candidate lock still present",
+        "git": "committed_open_draft_pr",
         "production_installed": false,
         "production_verified": false,
         "private_brain": "written",
-        "rollback": "revert isolated workflow commits or close draft; no production rollback needed",
+        "rollback": "Revert isolated PR lock commit or leave draft; no production rollback applies.",
         "blockers": [
-          "Independently verify and commit artifact bytes, mandatory exact-head application and MCP gates, independent review",
-          "Reconcile earlier PRs and live metadata; derive exact file delta, reviewed profile, shared locks, private backup and runtime fence before installation"
+          "Exact-head CI and independent review; superseded PR reconciliation",
+          "Production 92-package artifact is lock-only; reconcile real Composer metadata, bounded artifact, reviewed profile, durable backup, runtime fence/drain and activation plus HTTP acceptance"
         ],
         "cost": "zero"
       },
-      "next_action": "Independently rehash lock artifacts, commit exact develop bytes, run final full application and MCP gates, then derive production-scoped reviewed release delta and reconcile preimages under shared locks."
+      "next_action": "Review exact PR901 head and all mandatory CI, reconcile superseded PRs, derive and review bounded production vendor delta from verified production-baseline lock; live metadata, approved profile, locked backup, runtime fencing and activation still required."
     },
     "run_receipts": [
       {
@@ -2853,6 +2894,113 @@
         "blockers": [
           "Independently verify and commit artifact bytes, mandatory exact-head application and MCP gates, independent review",
           "Reconcile earlier PRs and live metadata; derive exact file delta, reviewed profile, shared locks, private backup and runtime fence before installation"
+        ],
+        "cost": "zero"
+      },
+      {
+        "run_id": "growth-20261211-0737-promote-exact-audited-lock",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "f069c13cd5defff6ed816e1b869f2ee303ec643f",
+        "started_at_utc": "2026-12-11T07:37:00Z",
+        "lease_expires_at_utc": "2026-12-11T08:07:00Z",
+        "phase": "offline_exact_lock_promotion",
+        "note": "PR901 only, independently rehashed lock artifact; exact blob identity required before non-force commit. No production mutation, translation, policy or financial change.",
+        "completed_date_utc": "2026-12-11",
+        "outcome": "exact_audited_develop_lock_committed_new_ci_pending_final_acceptance_uninstalled",
+        "lease_commit": "5f0be7992158d23588e5c874eda99bb0a3d0665f",
+        "pull_request": 901,
+        "head_sha": "0d777e5180d6f478841c0b306f9f5bb11d236e6e",
+        "lock_blob_sha": "eb3eb5a741caa92c24fd0e0043a59e56cd368b08",
+        "report": "docs/project/SEO-EXACT-AUDITED-LOCK-PROMOTION-2026-12-11.md",
+        "report_commit": "baf875bf024645ad853f6ed3cf72fb2fd27597a7",
+        "artifacts": {
+          "rehearsal_run": 48663453970,
+          "develop": {
+            "id": 16463848040,
+            "packages": 101,
+            "sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
+          },
+          "production_baseline": {
+            "id": 16464820284,
+            "packages": 92,
+            "sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
+          },
+          "independent_hash_checks_passed": 4,
+          "archive_integrity_checks_passed": 2
+        },
+        "ci": [
+          {
+            "id": 48738394857,
+            "name": "Arvan traffic financial regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48738394820,
+            "name": "Offline targeted Arvan finance inspection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394811,
+            "name": "Route source integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394986,
+            "name": "Browser push notification checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394837,
+            "name": "Administrator MCP security contract",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394808,
+            "name": "Cloud account quota regressions",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394861,
+            "name": "Security regression",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394821,
+            "name": "Email preference consent checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394817,
+            "name": "Incident reliability regressions",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "live": {
+          "framework": "v13.43.0",
+          "mcp": "v1.2.1",
+          "commonmark": "2.10.7",
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only, not locked backup"
+        },
+        "git": "committed_open_draft_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Revert isolated PR lock commit or leave draft; no production rollback applies.",
+        "blockers": [
+          "Exact-head CI and independent review; superseded PR reconciliation",
+          "Production 92-package artifact is lock-only; reconcile real Composer metadata, bounded artifact, reviewed profile, durable backup, runtime fence/drain and activation plus HTTP acceptance"
         ],
         "cost": "zero"
       }
