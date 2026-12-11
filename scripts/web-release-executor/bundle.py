@@ -113,6 +113,11 @@ from closed_gpu_audit_scope import (
     RELEASE as CLOSED_GPU_AUDIT, expected_profile as closed_gpu_profile, expected_rows as closed_gpu_rows,
 )
 
+from domain_registrant_scope import (
+    RELEASE as DOMAIN_REGISTRANT_RELEASE, expected_profile as domain_registrant_profile,
+    expected_rows as domain_registrant_rows,
+)
+
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
@@ -123,6 +128,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    DOMAIN_REGISTRANT_RELEASE: 'domain-registrant-20261211-profile.json',
     CLOSED_GPU_AUDIT: 'closed-gpu-audit-profile.json',
     ANALYTICS_WALLET_RELEASE: 'analytics-wallet-separation-profile.json',
     **SHARED_HOME_PROFILE_NAMES,
@@ -261,7 +267,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+REGULAR_SOURCE_RELEASES = frozenset((DOMAIN_REGISTRANT_RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -306,6 +312,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == DOMAIN_REGISTRANT_RELEASE:
+        require(enrolled == domain_registrant_profile(), 'invalid_domain_registrant_profile')
     if release == ARAZ_ADMIN_RELEASE:
         validate_araz_admin_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
@@ -596,6 +604,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == DOMAIN_REGISTRANT_RELEASE:
+        require(enrolled == domain_registrant_profile() and rows == domain_registrant_rows(),
+                'invalid_domain_registrant_scope')
+        return
     if release in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
         require(rows == shared_home_rows(release), 'unexpected_shared_home_scope')
@@ -744,6 +756,8 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == DOMAIN_REGISTRANT_RELEASE:
+        require(overlays_raw == canonical({}), 'domain_registrant_overlays_not_allowed')
     if enrolled['release'] in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
     if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:

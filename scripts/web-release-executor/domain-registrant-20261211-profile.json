@@ -1,0 +1,95 @@
+{
+  "release": "domain-registrant-20261211",
+  "repository": "servernetir/server",
+  "manifest_commit": "36ced59b47a133cf3429795109d79f84e8675776",
+  "git_source_commit": "4a4b9d319493e2dd7fba72524ccc475724f34850",
+  "manifest_sha256": "161b9745b0ac3b7b0144932e15a1446f862843a5096f1cf6ed04af46bbeb985f",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Controllers/Account/DomainController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/DomainController.php",
+      "sha256": "00121910128da1ed0e69003d1f724cc9ef415a190a7941ef066bb312f4913d7d"
+    },
+    {
+      "source": "website/app/Services/Domain/DomainRegistrar.php",
+      "destination": "servernet_app/app/Services/Domain/DomainRegistrar.php",
+      "sha256": "1395502eed15787b958bcd37ffece17868beff06ae2e31369f0734c00591c1d6"
+    },
+    {
+      "source": "website/app/Services/Domain/DomainRegistrationReadiness.php",
+      "destination": "servernet_app/app/Services/Domain/DomainRegistrationReadiness.php",
+      "sha256": "28909f27951cdc2810931ee9e9600c57be758c2763076c97d994b3ae445deeb6"
+    },
+    {
+      "source": "website/app/Services/Domain/DomainSupplierContactProvisioner.php",
+      "destination": "servernet_app/app/Services/Domain/DomainSupplierContactProvisioner.php",
+      "sha256": "76995d4193df47ce4e5d49f69edd8241d3dae0650766b0ca67b334100d672d4d"
+    },
+    {
+      "source": "website/app/Services/Domain/DomainSupplierLifecycle.php",
+      "destination": "servernet_app/app/Services/Domain/DomainSupplierLifecycle.php",
+      "sha256": "c7fbc5e56cb93b411ba52ca862420ff362a953e75ec03235d1add127f77d5c52"
+    },
+    {
+      "source": "website/app/Services/Domain/HostingDomainPurchase.php",
+      "destination": "servernet_app/app/Services/Domain/HostingDomainPurchase.php",
+      "sha256": "ac14fc545ab07d16dc66969260b1643b7b5496743606021b9ea323ec05af6445"
+    },
+    {
+      "source": "website/app/Services/Domain/Reseller/ResellerOrderService.php",
+      "destination": "servernet_app/app/Services/Domain/Reseller/ResellerOrderService.php",
+      "sha256": "1d8fcdadf03369f684e08e8d53d304af78655b90543565c434c9d2689d998deb"
+    },
+    {
+      "source": "website/lang/ar/hosting-domains.php",
+      "destination": "servernet_app/lang/ar/hosting-domains.php",
+      "sha256": "9a0f153ada66522864a53a1722cb232487e3c9da88fed93f5b32ed58159c80b6"
+    },
+    {
+      "source": "website/lang/az/hosting-domains.php",
+      "destination": "servernet_app/lang/az/hosting-domains.php",
+      "sha256": "de687bbcc1b207a52fb305f770b3c9ca3fcd9dd51401e524bbfdea3fb7628a6e"
+    },
+    {
+      "source": "website/lang/en/hosting-domains.php",
+      "destination": "servernet_app/lang/en/hosting-domains.php",
+      "sha256": "0c8acc7ce24ee1fc225f1389ec6e8ce583c5133de19498dcb3121bd883f43681"
+    },
+    {
+      "source": "website/lang/fa/hosting-domains.php",
+      "destination": "servernet_app/lang/fa/hosting-domains.php",
+      "sha256": "ee89d0e0b8b2d3be99c60afaa0ca47b303ba61dd68f1d93963e9dadb8b5147f0"
+    },
+    {
+      "source": "website/lang/fr/hosting-domains.php",
+      "destination": "servernet_app/lang/fr/hosting-domains.php",
+      "sha256": "77c357de81e2b1939546515996ddde318422a8042c99bdad65b15328a0bb6a26"
+    },
+    {
+      "source": "website/lang/ru/hosting-domains.php",
+      "destination": "servernet_app/lang/ru/hosting-domains.php",
+      "sha256": "87d4131c2a65b7456a424e32f3d533696f9db0daa2d3fdb38ef290431fbe5e2a"
+    },
+    {
+      "source": "website/lang/tr/hosting-domains.php",
+      "destination": "servernet_app/lang/tr/hosting-domains.php",
+      "sha256": "d7681d86f741c32bede23b1360415621c55f069c6ed5149ee5db99680d89850a"
+    },
+    {
+      "source": "website/resources/views/account/checkout.blade.php",
+      "destination": "servernet_app/resources/views/account/checkout.blade.php",
+      "sha256": "58c0d1d431181815aa8a6b5e70e64fbf72ed23fe4e9465b829708c262893f192"
+    },
+    {
+      "source": "website/resources/views/account/domain-checkout.blade.php",
+      "destination": "servernet_app/resources/views/account/domain-checkout.blade.php",
+      "sha256": "a8e800bd12c85e58168cccd90eaa77db1a995b2614cba79596159e2ab80c52a5"
+    },
+    {
+      "source": "website/resources/views/account/partials/hosting-domain-purchase.blade.php",
+      "destination": "servernet_app/resources/views/account/partials/hosting-domain-purchase.blade.php",
+      "sha256": "ce945f5a4e10b8cff24b538743f300825372d9612fd601a76e6e1d11a034f4ee"
+    }
+  ]
+}
