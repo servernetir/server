@@ -9,57 +9,59 @@
   <link rel="icon" href="{{ asset('favicon.svg') }}">
   <link rel="stylesheet" href="{{ asset_ver('assets/css/reception-desk.css') }}">
 </head>
-<body>
+<body class="desk-page">
   <header class="top">
-    <div><h1>میز پذیرش تلفنی</h1></div>
+    <div class="desk-brand"><img src="{{ asset('favicon.svg') }}" width="36" height="36" alt=""><h1>میز پذیرش تلفنی سرورنت</h1></div>
     <div class="top-end">
-      <span id="connection" class="pill" role="status">در حال اتصال به پنل…</span>
-      <details class="account-menu"><summary>{{ auth('web')->user()->name }}</summary><div class="account-actions">
-      <button class="secondary" type="button" id="security-open">تغییر رمز میز پذیرش</button>
-      @if(auth('web')->user()->isAdmin())
-      <a class="secondary" href="/admin">پنل مدیریت</a>
-      @endif
-      <form method="post" action="/admin/logout">@csrf<button class="secondary" type="submit">خروج</button></form></div></details>
+      <span id="connection" class="pill" role="status">در حال اتصال…</span>
+      <button id="fullscreen" class="secondary" type="button" aria-pressed="false" hidden><span class="screen-icon" aria-hidden="true"></span><span id="fullscreen-label">تمام‌صفحه</span></button>
+      <details class="account-menu"><summary>حساب منشی</summary><div class="account-actions">
+        <button class="secondary" type="button" id="security-open">تغییر رمز میز پذیرش</button>
+        <form method="post" action="/admin/logout">@csrf<button class="secondary" type="submit">خروج از میز</button></form>
+      </div></details>
     </div>
   </header>
   <main id="desk" data-poll="{{ route('reception.poll', [], false) }}" data-history="{{ route('reception.history', [], false) }}" data-detail="{{ route('reception.detail', ['id' => 0], false) }}" data-login="{{ route('reception.login', [], false) }}">
     <div class="notice" id="notice" role="status" hidden></div>
     <div class="layout">
-      <section class="panel primary">
+      <section class="panel primary" aria-labelledby="call-title">
+        <h2 class="panel-heading" id="call-title">پروندهٔ تماس</h2>
         <div id="empty" class="empty"><span class="empty-symbol" aria-hidden="true">☎</span><h2>آماده پذیرش تماس</h2><p>با زنگ بعدی، مشخصات تماس اینجا نمایش داده می‌شود.</p></div>
         <div id="selected" hidden>
           <div class="call-top">
             <div><span id="state" class="pill">تماس</span><h2 id="number" dir="ltr"></h2><p id="started" class="muted"></p><p id="ended" class="muted small"></p></div>
             <div class="clock"><span id="time-label" class="small muted">زمان سپری‌شده</span><strong id="duration" dir="ltr">—</strong></div>
           </div>
-          <section class="customer">
-            <div class="customer-head"><div><h2 id="customer-name">در حال بررسی…</h2><span id="match-status" class="muted small"></span></div></div>
-            <div class="greeting"><p id="greeting"></p><select aria-label="نحوهٔ خطاب" id="honorific" hidden>
-              <option value="">بدون عنوان</option><option value="آقای">آقای</option><option value="خانم">خانم</option>
-            </select></div>
-            
-            <div id="customer-data" hidden>
-              <section id="hosting-panel" class="hosting" hidden><h3>نیم‌سرورهای هاست</h3><div id="hosting-results"></div></section>
-              <details class="fold" id="account-fold"><summary>سرویس‌ها و اعتبار مشتری</summary>
-              <p class="small muted">اطلاعات حساب را پس از احراز هویت از مسیر رسمی اعلام کنید.</p>
-              <div class="wallet">
-                <div><span>موجودی کیف پول</span><strong id="balance">—</strong></div>
-                <div><span>اعتبار قابل استفاده</span><strong id="available">—</strong></div>
-              </div>
-              <div id="services" class="services"></div>
-              </details>
-            </div>
-          </section>
+          <div class="call-entry">
+            <section class="customer">
+              <div class="customer-head"><div><h2 id="customer-name">در حال بررسی…</h2><span id="match-status" class="muted small"></span></div></div>
+              <div class="greeting"><p id="greeting"></p><select aria-label="نحوهٔ خطاب" id="honorific" hidden>
+                <option value="">بدون عنوان</option><option value="آقای">آقای</option><option value="خانم">خانم</option>
+              </select></div>
+            </section>
 
-          <form id="note-form" class="note">
-            
-            <label for="caller-name" id="name-label">نام و نام خانوادگی تماس‌گیرنده</label>
-            <input id="caller-name" maxlength="120" autocomplete="off" placeholder="نام اعلام‌شده توسط تماس‌گیرنده">
-            <label for="summary">خلاصه درخواست مشتری</label>
-            <textarea id="summary" rows="2" maxlength="4000" required placeholder="موضوع تماس، درخواست، نتیجه راهنمایی یا ارجاع به تیکت…"></textarea>
-            <p class="small muted">رمز و اطلاعات بانکی را در یادداشت ننویسید.</p>
-            <div class="form-actions"><button type="submit" id="save" class="primary-button">ذخیره خلاصه تماس</button><button type="button" id="reload" class="secondary" hidden>بازخوانی نسخه سرور</button><span role="status" id="save-state" class="muted small"></span></div>
-          </form>
+            <form id="note-form" class="note" aria-labelledby="note-title">
+              <h3 id="note-title">ثبت درخواست تماس‌گیرنده</h3>
+
+              <label for="caller-name" id="name-label">نام و نام خانوادگی تماس‌گیرنده</label>
+              <input id="caller-name" maxlength="120" autocomplete="off" placeholder="نام اعلام‌شده توسط تماس‌گیرنده">
+              <label for="summary">درخواست و راهنمایی انجام‌شده</label>
+              <textarea id="summary" rows="2" maxlength="4000" required placeholder="مشتری چه خواست و چه راهنمایی یا پیگیری‌ای براش انجام شد؟"></textarea>
+              <p class="small muted">رمز و اطلاعات بانکی را در یادداشت ننویسید.</p>
+              <div class="form-actions"><button type="submit" id="save" class="primary-button">ذخیره خلاصه تماس</button><button type="button" id="reload" class="secondary" hidden>بازخوانی نسخه سرور</button><span role="status" id="save-state" class="muted small"></span></div>
+            </form>
+          </div>
+          <div id="customer-data" hidden>
+            <section id="hosting-panel" class="hosting" hidden><h3>نیم‌سرورهای هاست</h3><div id="hosting-results"></div></section>
+            <details class="fold" id="account-fold"><summary>سرویس‌ها و اعتبار مشتری</summary>
+            <p class="small muted">اطلاعات حساب را پس از احراز هویت از مسیر رسمی اعلام کنید.</p>
+            <div class="wallet">
+              <div><span>موجودی کیف پول</span><strong id="balance">—</strong></div>
+              <div><span>اعتبار قابل استفاده</span><strong id="available">—</strong></div>
+            </div>
+            <div id="services" class="services"></div>
+            </details>
+          </div>
         </div>
       </section>
 
