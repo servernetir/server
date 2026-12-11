@@ -82,11 +82,11 @@ class GrowthLinkLocalizationTest extends TestCase
             'fr' => 'VPS à l’heure pour une installation n8n autogérée',
             'ar' => 'VPS بالساعة لتثبيت n8n مُدار ذاتيًا',
         ],
-        'Hourly VPS for workers and OS control' => [
-            'ru' => 'Почасовой VPS для воркеров и управления ОС',
-            'az' => 'Worker-lər və əməliyyat sisteminə nəzarət üçün saatlıq VPS',
-            'fr' => 'VPS à l’heure pour les workers et le contrôle du système d’exploitation',
-            'ar' => 'VPS بالساعة لتشغيل مهام worker والتحكم في نظام التشغيل',
+        'Hourly VPS for background workers and OS control' => [
+            'ru' => 'Почасовой VPS для фоновых процессов и управления ОС',
+            'az' => 'Fon prosesləri və əməliyyat sisteminə nəzarət üçün saatlıq VPS',
+            'fr' => 'VPS à l’heure pour les processus en arrière-plan et le contrôle du système d’exploitation',
+            'ar' => 'VPS بالساعة لتشغيل العمليات في الخلفية والتحكم في نظام التشغيل',
         ],
         'Compare Python hosting plans for Django and Flask' => [
             'ru' => 'Сравните тарифы Python-хостинга для Django и Flask',
@@ -94,11 +94,11 @@ class GrowthLinkLocalizationTest extends TestCase
             'fr' => 'Comparez les offres d’hébergement Python pour Django et Flask',
             'ar' => 'قارن خطط استضافة Python لتطبيقات Django وFlask',
         ],
-        'Hourly VPS for WebSockets and persistent workers' => [
-            'ru' => 'Почасовой VPS для WebSocket и постоянных воркеров',
-            'az' => 'WebSocket və daimi worker-lər üçün saatlıq VPS',
-            'fr' => 'VPS à l’heure pour WebSocket et les workers persistants',
-            'ar' => 'VPS بالساعة لاتصالات WebSocket ومهام worker الدائمة',
+        'Hourly VPS for WebSockets and persistent background workers' => [
+            'ru' => 'Почасовой VPS для WebSocket и постоянно работающих фоновых процессов',
+            'az' => 'WebSocket və fasiləsiz işləyən fon prosesləri üçün saatlıq VPS',
+            'fr' => 'VPS à l’heure pour les connexions WebSocket et les processus en arrière-plan persistants',
+            'ar' => 'VPS بالساعة لاتصالات WebSocket والعمليات المستمرة في الخلفية',
         ],
         'Compress an image after cropping' => [
             'ru' => 'Сожмите изображение после обрезки',
@@ -156,9 +156,9 @@ class GrowthLinkLocalizationTest extends TestCase
             'article-wordpress-speed-optimization|tools|{"slug":"seo"}|Check your public website’s SEO and health',
             'gpu-vps|gpu|[]|Ready-to-use hourly GPU apps for ComfyUI and Jupyter',
             'n8n|vps.hourly|[]|Hourly VPS for a self-managed n8n installation',
-            'python|vps.hourly|[]|Hourly VPS for workers and OS control',
+            'python|vps.hourly|[]|Hourly VPS for background workers and OS control',
             'article-python-hosting-django-flask-deployment|hosting|{"slug":"python"}|Compare Python hosting plans for Django and Flask',
-            'article-python-hosting-django-flask-deployment|vps.hourly|[]|Hourly VPS for WebSockets and persistent workers',
+            'article-python-hosting-django-flask-deployment|vps.hourly|[]|Hourly VPS for WebSockets and persistent background workers',
             'image-cropper|webtools|{"slug":"image-compressor"}|Compress an image after cropping',
             'clip-path-generator|webtools|{"slug":"css-triangle"}|Build CSS triangles and compare methods',
         ], $this->routeSignatures());
@@ -181,7 +181,7 @@ class GrowthLinkLocalizationTest extends TestCase
             ['Ready-to-use hourly GPU apps for ComfyUI and Jupyter', ['GPU', 'ComfyUI', 'Jupyter']],
             ['Hourly VPS for a self-managed n8n installation', ['VPS', 'n8n']],
             ['Compare Python hosting plans for Django and Flask', ['Python', 'Django', 'Flask']],
-            ['Hourly VPS for WebSockets and persistent workers', ['VPS', 'WebSocket']],
+            ['Hourly VPS for WebSockets and persistent background workers', ['VPS', 'WebSocket']],
             ['Build CSS triangles and compare methods', ['CSS']],
         ];
     }
