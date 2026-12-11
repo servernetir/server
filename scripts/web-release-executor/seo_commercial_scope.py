@@ -3,6 +3,10 @@
 No generic content exception, signer change, or release authorization.
 The pending Browser Push B middleware dependency is deliberately out of scope.
 """
+from community_ux_scope import (RELEASE as COMMUNITY_UX_RELEASE, PINS as COMMUNITY_UX_PINS,
+                                PROFILE as COMMUNITY_UX_PROFILE,
+                                EXTRA_DESTINATIONS as COMMUNITY_UX_ASSET_DESTINATIONS)
+
 SEO_COMMERCIAL_RELEASE = 'seo-commercial-discovery-20261202'
 SEO_COMMERCIAL_ROLLOUT = 'public_commercial_discovery_preserve_iran_purchase_locale_and_push_gates/v1'
 MANIFEST_COMMIT = '55ec5a37396f361f0d4734b8da56227e71493720'
@@ -98,7 +102,7 @@ OVERLAY_COUNTS = {
 # only the public GET and its discovery links. Checkout remains separately deployed.
 COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
 COMMUNITY_SEO_RELEASE = 'community-seo-20261209'
-SEO_COMMERCIAL_RELEASES = (SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE)
+SEO_COMMERCIAL_RELEASES = (SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE, COMMUNITY_UX_RELEASE)
 COMMUNITY_PINS = (
     ('website/resources/views/pages/community.blade.php',
      'servernet_app/resources/views/pages/community.blade.php', 'add',
@@ -146,11 +150,17 @@ COMMUNITY_SEO_PINS = (
 
 
 def overlay_counts(release):
+    if release == COMMUNITY_UX_RELEASE:
+        return {'website/resources/views/account/cloud-server.blade.php': 1}
     return {SEO_COMMERCIAL_RELEASE: OVERLAY_COUNTS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_OVERLAYS,
             COMMUNITY_SEO_RELEASE: {}}[release]
 
 
 def expected_rows(release=SEO_COMMERCIAL_RELEASE):
+    if release == COMMUNITY_UX_RELEASE:
+        return [{'source': source, 'destination': destination, 'operation': operation,
+                 'before': before, 'after': after}
+                for source, destination, operation, before, after, _ in COMMUNITY_UX_PINS]
     pins = {SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
             COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS}[release]
     return [{'source': source, 'destination': destination, 'operation': operation,
@@ -159,6 +169,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
 
 
 def expected_profile(release=SEO_COMMERCIAL_RELEASE):
+    if release == COMMUNITY_UX_RELEASE:
+        return COMMUNITY_UX_PROFILE
     specs = {
         SEO_COMMERCIAL_RELEASE: (MANIFEST_COMMIT, SOURCE_COMMIT, MANIFEST_SHA256, OVERLAYS_SHA256, PINS),
         COMMUNITY_PUBLIC_RELEASE: ('8ec13adab6340bfa125c5039a3ca3bafac8b67ef', '92f42ed2aea5d32e9955a10f6da3eb193be92efd',
