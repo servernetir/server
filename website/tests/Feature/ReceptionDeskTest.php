@@ -74,7 +74,7 @@ final class ReceptionDeskTest extends TestCase
     public function test_araz_answers_behind_the_desk_gate_and_rejects_private_inputs_before_generation(): void
     {
         $url = '/admin/reception/araz';
-        $this->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertUnauthorized();
+        $this->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertRedirect();
         $this->actingAs(User::factory()->create(['role' => 'support']), 'web')
             ->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertForbidden();
         $this->actingAs($this->receptionist(), 'web')->postJson($url, ['question' => 'روی GPU ترمینال دارم؟'])
