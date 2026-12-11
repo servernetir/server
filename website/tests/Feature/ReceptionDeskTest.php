@@ -1,0 +1,129 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CreditEntry;
+use App\Models\Customer;
+use App\Models\CustomerProfile;
+use App\Models\PhoneCall;
+use App\Models\ReceptionCallNote;
+use App\Models\Service;
+use App\Models\User;
+use App\Services\CloudPhone\CallIngestor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+final class ReceptionDeskTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const LINE = '71000001';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('reception.extensions', [self::LINE]);
+    }
+
+    private function receptionist(): User
+    {
+        return User::factory()->create(['role' => 'receptionist']);
+    }
+
+    private function customer(string $phone, string $email): Customer
+    {
+        $customer = Customer::create(['email' => $email, 'phone' => $phone, 'password' => 'test-only-password']);
+        CustomerProfile::create([
+            'customer_id' => $customer->id, 'type' => 'individual', 'is_default' => true,
+            'status' => 'pending', 'country' => 'IR', 'email' => $email, 'mobile' => $phone, 'first_name' => 'آزمایشی', 'last_name' => 'نمونه',
+        ]);
+        return $customer;
+    }
+
+    private function started(string $ref, string $phone, string $line = self::LINE): PhoneCall
+    {
+        app(CallIngestor::class)->ingest([
+            'EventType' => 'CallIncomingStarted', 'CallId' => $ref, 'CallReferenceId' => $ref,
+            'ClientReferenceId' => 'start-'.$ref, 'CallerNumber' => $phone, 'CalleeExtension' => $line,
+            'DateTime' => now()->toIso8601String(), 'StartDateTime' => now()->toIso8601String(),
+        ]);
+        return PhoneCall::where('call_reference_id', $ref)->firstOrFail();
+    }
+
+    public function test_receptionist_can_open_only_reception_routes_and_others_cannot_open_desk(): void
+    {
+        $this->get('/admin/reception/login')->assertOk()->assertSee('ورود به میز پذیرش');
+        $this->get('/admin/reception')->assertRedirect();
+        $user = $this->receptionist();
+        $this->actingAs($user, 'web')->get('/admin/reception')->assertOk()->assertSee('میز پذیرش تلفنی');
+        $this->get('/admin')->assertRedirect('/admin/reception');
+        foreach (['/admin/posts', '/admin/posts/new', '/admin/comments', '/admin/users', '/admin/customers', '/admin/tickets', '/admin/finance', '/admin/calls'] as $path) {
+            $this->get($path)->assertForbidden();
+        }
+        foreach (['author', 'support'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]), 'web')
+                ->getJson('/admin/reception/poll')->assertForbidden();
+        }
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'web')
+            ->getJson('/admin/reception/poll')->assertOk();
+    }
+
+    public function test_incoming_call_is_visible_before_end_and_details_are_minimal_and_scoped(): void
+    {
+        $customer = $this->customer('+989120001111', 'synthetic@example.test');
+        CreditEntry::create(['customer_id' => $customer->id, 'currency_code' => 'IRT', 'amount' => 250000, 'balance_after' => 250000, 'reason' => 'topup']);
+        Service::create(['customer_id' => $customer->id, 'name' => 'VPS نمونه', 'status' => 'active', 'cycle' => 'monthly', 'price' => 10000]);
+        $call = $this->started('test-one', '09120001111');
+        $other = $this->started('test-two', '09120001111', '71000002');
+        $this->actingAs($this->receptionist(), 'web');
+        $poll = $this->getJson('/admin/reception/poll')->assertOk()->assertJsonCount(1, 'calls')
+            ->assertJsonPath('calls.0.id', $call->id)->assertJsonPath('calls.0.state', 'incoming');
+        $this->assertStringContainsString('no-store', $poll->headers->get('Cache-Control'));
+        $detail = $this->getJson('/admin/reception/call/'.$call->id)->assertOk()
+            ->assertJsonPath('match', 'exact')->assertJsonPath('customer.name', 'آزمایشی نمونه')
+            ->assertJsonPath('customer.balance_irt', 250000)
+            ->assertJsonPath('customer.services.0.name', 'VPS نمونه');
+        $detail->assertJsonMissingPath('customer.email')->assertJsonMissingPath('call.call_reference_id')
+            ->assertJsonMissingPath('customer.services.0.password');
+        $this->getJson('/admin/reception/call/'.$other->id)->assertNotFound();
+        $this->postJson('/admin/reception/call/'.$other->id.'/note', ['summary'=>'test', 'version'=>0])->assertNotFound();
+    }
+
+    public function test_unmatched_and_local_calls_never_reveal_customer_details_and_scope_fails_closed(): void
+    {
+        $this->customer('02170001111', 'synthetic-local@example.test');
+        $local = $this->started('test-local', '70001111');
+        $unknown = $this->started('test-unknown', '09120002222');
+        $this->actingAs($this->receptionist(), 'web');
+        foreach ([$local, $unknown] as $call) {
+            $this->getJson('/admin/reception/call/'.$call->id)->assertOk()->assertJsonPath('customer', null);
+        }
+        config()->set('reception.extensions', []);
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('ready', false)->assertJsonCount(0, 'calls');
+        $this->getJson('/admin/reception/call/'.$unknown->id)->assertStatus(503);
+    }
+
+    public function test_note_survives_call_end_rebuild_is_encrypted_and_rejects_stale_writes(): void
+    {
+        $call = $this->started('test-note', '09120003333');
+        $user = $this->receptionist();
+        $this->actingAs($user, 'web');
+        $payload = ['caller_name'=>'نام آزمایشی', 'summary'=>'درخواست خرید آزمایشی', 'version'=>0];
+        $this->postJson('/admin/reception/call/'.$call->id.'/note', $payload)
+            ->assertOk()->assertJsonPath('note.version', 1);
+        $this->assertSame('درخواست خرید آزمایشی', ReceptionCallNote::firstOrFail()->summary);
+        $this->assertNotSame('درخواست خرید آزمایشی', DB::table('reception_call_notes')->value('summary'));
+        $this->assertDatabaseHas('reception_call_notes', ['editor_user_id' => $user->id, 'version'=>1]);
+        $this->postJson('/admin/reception/call/'.$call->id.'/note', $payload)->assertStatus(409);
+        app(CallIngestor::class)->ingest([
+            'EventType'=>'CallIncomingEnded','CallId'=>'test-note','CallReferenceId'=>'test-note','ClientReferenceId'=>'end-test-note',
+            'CallerNumber'=>'09120003333','CalleeExtension'=>self::LINE,'Result'=>true,
+            'DateTime'=>now()->addSeconds(25)->toIso8601String(),
+            'StartDateTime'=>$call->started_at->toIso8601String(),'EndDateTime'=>now()->addSeconds(25)->toIso8601String(),
+        ]);
+        $this->getJson('/admin/reception/call/'.$call->id)->assertOk()->assertJsonPath('call.state','ended')
+            ->assertJsonPath('note.summary','درخواست خرید آزمایشی');
+        $this->getJson('/admin/reception/history')->assertOk()->assertJsonCount(1,'calls');
+    }
+}

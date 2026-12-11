@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Deny by default, including legacy content routes protected only by auth:web. */
+final class LimitReceptionistAccess
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = Auth::guard('web')->user();
+
+        if ($user === null || $user->role !== 'receptionist') {
+            return $next($request);
+        }
+
+        if ($request->routeIs('reception.login', 'reception.index', 'reception.poll',
+            'reception.detail', 'reception.note', 'reception.history')
+            || ($request->isMethod('POST') && $request->is('admin/logout'))) {
+            return $next($request);
+        }
+
+        if ($request->isMethod('GET') && $request->is('admin', 'admin/login')) {
+            return redirect()->route('reception.index');
+        }
+
+        abort(403, 'حساب منشی فقط به میز پذیرش تلفنی دسترسی دارد.');
+    }
+}
