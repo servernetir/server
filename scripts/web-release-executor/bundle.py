@@ -67,6 +67,7 @@ from refund_credit_netting_scope import (
     REFUND_CREDIT_NETTING_RELEASE, expected_profile as refund_credit_netting_profile, expected_rows as refund_credit_netting_rows,
     valid_overlays as valid_refund_credit_netting_overlays,
 )
+import reception_desk_scope as reception
 from community_backend_scope import (RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_profile as community_backend_profile,
                                      expected_rows as community_backend_rows)
 from cloud_queue_regional_scope import (
@@ -123,6 +124,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    reception.RELEASE: reception.RELEASE + '-profile.json',
     CLOSED_GPU_AUDIT: 'closed-gpu-audit-profile.json',
     ANALYTICS_WALLET_RELEASE: 'analytics-wallet-separation-profile.json',
     **SHARED_HOME_PROFILE_NAMES,
@@ -261,7 +263,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+REGULAR_SOURCE_RELEASES = frozenset((reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -306,6 +308,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == reception.RELEASE:
+        require(reception.matches(enrolled, reception.PROFILE_DIGEST), 'invalid_reception_profile')
     if release == ARAZ_ADMIN_RELEASE:
         validate_araz_admin_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
@@ -596,6 +600,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == reception.RELEASE:
+        require(reception.matches(enrolled, reception.PROFILE_DIGEST) and reception.matches(rows, reception.ROWS_DIGEST),
+                'invalid_reception_scope')
+        return
     if release in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
         require(rows == shared_home_rows(release), 'unexpected_shared_home_scope')

@@ -5,6 +5,7 @@ preflight, installation, and any rollback. This module does not execute code,
 fetch assets, change settings or cache, or claim public-site acceptance.
 """
 
+import reception_desk_scope as reception
 from contextlib import ExitStack, contextmanager
 import ctypes
 import errno
@@ -210,6 +211,9 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    reception_exact = release == reception.RELEASE
+    if reception_exact and not reception.matches(rows, reception.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_transaction_scope')
     if release == ARAZ_ADMIN_RELEASE and rows != araz_admin_rows():
         raise ReleaseError('invalid_araz_admin_transaction_scope')
     if release in DICTIONARY_RELEASES and rows != dictionary_rows(release):
@@ -301,7 +305,8 @@ def validate_transaction_scope(rows, *, release=None):
                                     and destination == 'servernet_app/public/assets/css/home-localization.css')
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
         is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
-        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception or is_commercial_exception
+        is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
+        if (not (is_app or is_asset or is_reception_exception or is_seo_exception or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception)
                 or any(p.startswith('.') for p in parts)
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
