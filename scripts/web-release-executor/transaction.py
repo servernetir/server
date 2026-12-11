@@ -11,6 +11,7 @@ import reception_guide_scope as reception_guide
 import reception_sales_scope as reception_sales
 import reception_ticket_scope as reception_ticket
 import contact_menu_scope as contact_menu
+import contact_menu_fixed_scope as contact_menu_fixed
 import reception_araz_scope as reception_araz
 import customer_panel_scope as customer_panel
 from contextlib import ExitStack, contextmanager
@@ -233,6 +234,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_araz_transaction_scope')
     if release == contact_menu.RELEASE and not contact_menu.matches(rows, contact_menu.ROWS_DIGEST):
         raise ReleaseError('invalid_contact_menu_transaction_scope')
+    if release == contact_menu_fixed.RELEASE and not contact_menu_fixed.matches(rows, contact_menu_fixed.ROWS_DIGEST):
+        raise ReleaseError('invalid_contact_menu_fixed_transaction_scope')
     if release == reception_ticket.RELEASE and not reception_ticket.matches(rows, reception_ticket.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_ticket_transaction_scope')
     audited_web = release == reception_web.RELEASE
