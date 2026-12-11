@@ -13,6 +13,7 @@ use App\Services\CloudPhone\CallIngestor;
 use App\Services\Hermes\ReceptionAraz;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 final class ReceptionDeskTest extends TestCase
@@ -103,6 +104,49 @@ final class ReceptionDeskTest extends TestCase
         $this->assertNotEmpty($writer->payload['references']);
         $writer->fail = true;
         $this->postJson($url, $body)->assertOk()->assertJsonPath('source', 'handoff');
+    }
+
+    public function test_recording_is_scoped_and_exactly_linked_then_streamed_without_provider_credentials(): void
+    {
+        config()->set('services.cloud_phone.token', 'test-only');
+        $this->actingAs($this->receptionist(), 'web');
+        $call = $this->started('same-ref', '09120001111');
+        $other = $this->started('other-ref', '09120001111', '71000002');
+        $url = '/admin/reception/call/'.$call->id.'/recording';
+        $this->getJson($url.'?check=1')->assertNotFound();
+        $other->update(['ended_at'=>now()]);
+        $this->getJson('/admin/reception/call/'.$other->id.'/recording')->assertNotFound();
+        $call->update(['ended_at'=>now()]);
+        $uuid = 'b39b0ca6-a2fc-4ed1-8d14-1d73319bfe1e';
+        $row = ['id'=>'report-id', 'extension'=>'+9821'.self::LINE, 'direction'=>'Incoming', 'recordName'=>'same-ref', 'recordingId'=>$uuid];
+        Http::fake([
+            '*/CustomerCallSearch'=>Http::response(['data'=>[
+                array_merge($row, ['recordName'=>'other-ref','recordingId'=>'31a7a4cd-5ad4-426e-af8f-05f36ad074a0']),
+                $row,
+            ]]),
+            '*/RecordUrlList*'=>Http::response(['success'=>true,'url'=>'https://cdn.daftareshoma.com/example.mp3']),
+            'https://cdn.daftareshoma.com/*'=>Http::response('ID3', 206, ['Content-Type'=>'audio/mpeg','Content-Range'=>'bytes 0-2/999','Content-Length'=>'3']),
+        ]);
+        $this->getJson($url.'?check=1')->assertExactJson(['available'=>true]);
+        $this->assertSame($uuid, $call->fresh()->recording_id);
+        $audio = $this->get($url, ['Range'=>'bytes=0-2'])->assertStatus(206)->assertHeader('Content-Type','audio/mpeg');
+        $this->assertSame('ID3', $audio->streamedContent());
+        Http::assertSent(fn ($request) => str_contains($request->url(),'cdn.daftareshoma.com')
+            && !$request->hasHeader('Authorization') && $request->hasHeader('Range','bytes=0-2'));
+    }
+
+    public function test_another_calls_recording_is_never_played(): void
+    {
+        config()->set('services.cloud_phone.token', 'test-only');
+        $call = $this->started('my-ref', '09120001111');
+        $call->update(['ended_at'=>now()]);
+        Http::fake(['*/CustomerCallSearch' => Http::response(['data'=>[
+            ['extension'=>self::LINE,'direction'=>'Incoming','recordName'=>'another-ref','recordingId'=>'31a7a4cd-5ad4-426e-af8f-05f36ad074a0'],
+        ]])]);
+        $url = '/admin/reception/call/'.$call->id.'/recording';
+        $this->actingAs($this->receptionist(), 'web')->getJson($url.'?check=1')->assertExactJson(['available'=>false]);
+        $this->getJson($url)->assertNotFound();
+        Http::assertSentCount(1);
     }
 
     public function test_incoming_call_is_visible_before_end_and_details_are_minimal_and_scoped(): void

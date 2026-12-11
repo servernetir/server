@@ -198,3 +198,13 @@ dialog::backdrop { background: #173a4e55; }
   .secondary, .primary-button, input, textarea, .call-item { transition: background-color .14s, border-color .14s; }
   @keyframes desk-appear { from { opacity: .75; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
 }
+
+.ring-banner { position: sticky; top: 5px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border: 1px solid #6fae99; border-radius: 12px; background: #d7f4e7; color: #114f40; }
+.ring-banner strong::before { content: '☎'; margin-inline-end: 8px; }
+#ring-toggle[aria-pressed="true"] { color: #095743; background: #daf3e9; }
+.history-entry { display: flex; gap: 6px; align-items: stretch; }
+.history-entry .call-item { flex: 1; min-width: 0; }
+.recording-play { align-self: center; white-space: nowrap; }
+#recording-player { margin-block: 8px; padding: 9px; border-radius: 10px; background: #e9f4f4; }
+#recording-audio { width: 100%; margin-top: 5px; }
+@media (prefers-reduced-motion: no-preference) { .ring-banner:not([hidden]) { animation: desk-appear .2s ease-out; } }

@@ -14,6 +14,7 @@
     <div class="desk-brand"><img src="{{ asset('favicon.svg') }}" width="36" height="36" alt=""><h1>میز پذیرش تلفنی سرورنت</h1></div>
     <div class="top-end">
       <span id="connection" class="pill" role="status">در حال اتصال…</span>
+      <button id="ring-toggle" class="secondary" type="button" aria-pressed="false">فعال‌کردن زنگ و اعلان</button>
       <button id="fullscreen" class="secondary" type="button" aria-pressed="false" hidden><span class="screen-icon" aria-hidden="true"></span><span id="fullscreen-label">تمام‌صفحه</span></button>
       <details class="account-menu"><summary>حساب منشی</summary><div class="account-actions">
         <button class="secondary" type="button" id="security-open">تغییر رمز میز پذیرش</button>
@@ -22,6 +23,10 @@
     </div>
   </header>
   <main id="desk" data-poll="{{ route('reception.poll', [], false) }}" data-history="{{ route('reception.history', [], false) }}" data-detail="{{ route('reception.detail', ['id' => 0], false) }}" data-login="{{ route('reception.login', [], false) }}">
+    <div id="ring-banner" class="ring-banner" hidden>
+      <strong id="ring-message" role="status" aria-live="assertive"></strong>
+      <button id="ring-show" class="secondary" type="button">نمایش تماس</button>
+    </div>
     <div class="notice" id="notice" role="status" hidden></div>
     <div class="layout">
       <section class="panel primary" aria-labelledby="call-title">
@@ -70,6 +75,10 @@
       <details class="panel inbox"><summary>تاریخچهٔ تماس‌ها</summary>
         <p class="muted small">سوابق ۳۰ روز اخیر • فقط خط مجاز</p>
         <div class="history-nav"><button id="recent" type="button" class="secondary">تماس‌های تازه</button><button id="older" type="button" class="secondary">سوابق قدیمی‌تر</button></div>
+        <div id="recording-player" hidden>
+          <p id="recording-status" role="status" class="small"></p>
+          <audio id="recording-audio" controls preload="none" aria-label="پخش مکالمهٔ انتخاب‌شده" hidden></audio>
+        </div>
         <div id="calls" class="calls" aria-label="فهرست تماس‌ها"></div>
         <div class="history-nav" id="pages" hidden><button id="prev" class="secondary" type="button">قبلی</button><span id="page-number"></span><button id="next" class="secondary" type="button">بعدی</button></div>
         <p class="muted small" id="last-event"></p>
