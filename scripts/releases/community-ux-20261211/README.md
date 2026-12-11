@@ -82,5 +82,8 @@ after-images still match. Newly created empty directories may remain. Newer
 changes or customer files are preserved by stopping on drift. A code rollback
 does not undo a paid service, the added plans or infrastructure resources.
 
-Status: release preparation only. A production receipt must be added after
-actual installation and acceptance; this file does not claim publication.
+Status: production installation and desktop/browser acceptance verified.
+See `docs/project/COMMUNITY-UX-PUBLICATION-2026-12-11.md` for immutable Git pins,
+CI results, reconciliation of the existing installed attempt, rollback scope,
+and the distinction between mobile replay and live viewport verification.
+Do not rerun this release: its absent-file preconditions no longer hold.
