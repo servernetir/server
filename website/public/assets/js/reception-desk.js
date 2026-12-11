@@ -1,0 +1,190 @@
+(() => {
+    'use strict';
+    const desk = document.getElementById('desk');
+    if (!desk) return;
+    const $ = id => document.getElementById(id);
+    const fmt = new Intl.NumberFormat('fa-IR');
+    const dateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'medium'});
+    const dateOnly = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium'});
+    const statuses = {incoming:'تماس ورودی؛ وضعیت پاسخ نامعلوم',ended:'پایان ثبت شده',missed:'بی‌پاسخ طبق گزارش',unknown:'پایان تأیید نشده',active:'فعال',awaiting_provision:'در انتظار تحویل',suspended:'معلق',expired:'منقضی',pending:'در انتظار',failed:'ناموفق',provision_failed:'خطای تحویل',transferring:'در حال انتقال'};
+    const state = {rows:[], selection:null, detail:null, loaded:false, dirty:false, saving:false, polling:false, page:0, more:false, lastIncoming:null, drafts:new Map(), detailSeq:0, ready:false};
+    const notice = (s,warn=false) => { $('notice').textContent=s; $('notice').classList.toggle('warn',warn); };
+    const pill = (s,type) => { $('connection').textContent=s; $('connection').className='pill'+(type?' '+type:''); };
+    const date = (v, only=false) => { const d = new Date(v); return v && Number.isFinite(d.getTime()) ? (only?dateOnly:dateTime).format(d) : '—'; };
+    const money = n => Number.isSafeInteger(n) ? fmt.format(n)+' تومان' : 'نامشخص';
+    const duration = n => {
+        if (!Number.isFinite(n)) return '—';
+        const s=Math.max(0,Math.floor(n));
+        return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(v=>String(v).padStart(2,'0')).join(':');
+    };
+    const detailUrl = id => desk.dataset.detail.replace(/\/0$/, '/'+String(Number(id)));
+    function clearDesk() {
+        state.ready=false;state.detailSeq++;state.rows=[];state.selection=null;state.detail=null;state.loaded=false;state.dirty=false;state.page=0;state.more=false;state.lastIncoming=null;state.drafts.clear();
+        $('calls').replaceChildren();$('pages').hidden=true;$('selected').hidden=true;$('empty').hidden=false;
+        $('customer-name').textContent='';$('match-status').textContent='';$('greeting').textContent='';
+        $('number').textContent='';$('started').textContent='';$('ended').textContent='';$('duration').textContent='—';$('last-event').textContent='';
+        $('customer-data').hidden=true;$('balance').textContent='—';$('available').textContent='—';$('services').replaceChildren();
+        $('caller-name').value='';$('summary').value='';$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;$('save-state').textContent='';$('reload').hidden=true;
+    }
+    const authFailure = () => { clearDesk(); pill('نشست منقضی شده یا دسترسی قطع شده','error'); notice('برای ادامه دوباره وارد شوید.',true); };
+    async function request(url, options={}) {
+        const response = await fetch(url,{credentials:'same-origin',cache:'no-store',...options,headers:{'Accept':'application/json',...(options.headers||{})}});
+        if (response.status===401 || response.status===403 || response.redirected) { authFailure(); const error=new Error('ورود مجدد لازم است.');error.auth=true;throw error; }
+        const json = await response.json().catch(()=>({}));
+        if (!response.ok) { const error=new Error(json.message||'خطا در دریافت اطلاعات');error.status=response.status;throw error; }
+        return json;
+    }
+    function make(tag, text, cls) { const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el; }
+    function storeDraft() {
+        if (state.selection && state.loaded && state.dirty) {
+            state.drafts.set(state.selection,{name:$('caller-name').value,summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
+        }
+    }
+    function list(rows) {
+        const host=$('calls'); host.replaceChildren();
+        if (!rows.length) { host.append(make('p','هنوز تماسی در این بازه ثبت نشده است.','muted small'));return; }
+        for(const row of rows) {
+            const b=make('button',undefined,'call-item'+(row.id===state.selection?' current':''));b.type='button';
+            const title=make('strong',row.number||'شماره نامشخص');title.dir='ltr';b.append(title);
+            const line=make('span',undefined,'line');
+            line.append(make('span',statuses[row.state]||'وضعیت نامشخص',row.state==='incoming'?'live-dot':'muted small'));
+            line.append(make('span',row.match==='exact'?'شماره تطبیق دارد':row.match==='local'||row.match==='many'?'تطبیق مبهم':'ناشناس','small muted'));
+            b.append(line,make('span',date(row.started_at),'small muted'));
+            b.addEventListener('click',()=>select(row.id));host.append(b);
+        }
+    }
+    function renderClock() {
+        const call=state.rows.find(r=>r.id===state.selection)||state.detail?.call;
+        if (!call) return;
+        $('state').textContent=statuses[call.state]||'وضعیت نامشخص';
+        $('state').className='pill'+(call.state==='incoming'?' live':'');
+        $('number').textContent=call.number||'شماره نامشخص';
+        $('started').textContent='شروع تماس: '+date(call.started_at)+' (تهران)';
+        $('ended').textContent=call.ended_at?'پایان تماس: '+date(call.ended_at):'پایان تماس هنوز تأیید نشده است.';
+        let seconds=call.duration_seconds;
+        if(call.state==='incoming' && call.started_at) seconds=(Date.now()-new Date(call.started_at).getTime())/1000;
+        if(call.state==='unknown') seconds=null;
+        $('duration').textContent=duration(seconds);
+        $('time-label').textContent=call.state==='incoming'?'از شروع تماس':'مدت ثبت‌شده تماس';
+    }
+    function renderServices(customer) {
+        const host=$('services');host.replaceChildren();
+        const group=(title,rows,more)=>{
+            host.append(make('p',title,'small muted'));
+            if(rows===null){host.append(make('p','اطلاعات در دسترس نیست.','muted'));return;}
+            if(!rows.length){host.append(make('p','موردی ثبت نشده است.','muted small'));return;}
+            for(const s of rows){
+                const row=make('div',undefined,'service');
+                row.append(make('strong',s.name),make('span',statuses[s.status]||s.status,'pill'));
+                if(s.due_at)row.append(make('span','سررسید ثبت‌شده: '+date(s.due_at,true),'due'));
+                host.append(row);
+            }
+            if(more)host.append(make('p','موارد بیشتر در پرونده مشتری؛ به پشتیبانی ارجاع شود.','muted small'));
+        };
+        group('سرویس‌ها',customer.services,customer.more_services);
+        group('دامنه‌ها',customer.domains,customer.more_domains);
+    }
+    function renderDetail(draft) {
+        const d=state.detail,c=d.customer;
+        $('customer-name').textContent=c?(c.name||'مشتری با نام ثبت‌نشده'):'تماس‌گیرنده ناشناس';
+        $('match-status').textContent=c?'تطبیق دقیق شماره — هویت تأیید نشده':(d.match==='many'||d.match==='local'?'شماره مبهم؛ اطلاعات مشتری نمایش داده نمی‌شود':'تطبیق قطعی پیدا نشد');
+        $('greeting').textContent=c?.name?'سلام، وقت شما بخیر. آیا با '+c.name+' صحبت می‌کنم؟ بفرمایید در خدمتتان هستیم.':'سلام، وقت شما بخیر. سرورنت، لطفاً نام و نام خانوادگی‌تان را بفرمایید.';
+        $('customer-data').hidden=!c;
+        if(c){$('balance').textContent=money(c.balance_irt);$('available').textContent=money(c.available_irt);renderServices(c);}
+        else {$('balance').textContent='—';$('available').textContent='—';$('services').replaceChildren();}
+        $('name-label').textContent=c?'نام اعلام‌شده (در صورت تفاوت یا نیاز)':'نام و نام خانوادگی تماس‌گیرنده';
+        $('caller-name').value=draft?.name??d.note?.caller_name??'';
+        $('summary').value=draft?.summary??d.note?.summary??'';
+        state.dirty=!!draft;
+        $('save-state').textContent=draft?'پیش‌نویس ذخیره‌نشده':(d.note?'ذخیره شده: '+date(d.note.updated_at):'');
+        $('reload').hidden=true;
+        $('save').disabled=false;
+        renderClock();
+    }
+    async function select(id, discardDraft=false) {
+        if (state.saving || !Number.isInteger(id) || id<1) return;
+        if (!discardDraft) storeDraft();
+        else state.drafts.delete(id);
+        const seq=++state.detailSeq; state.selection=id;state.detail=null;state.loaded=false;state.dirty=false;
+        $('empty').hidden=true;$('selected').hidden=false;
+        $('customer-name').textContent='در حال بررسی…';$('customer-data').hidden=true;
+        $('match-status').textContent='';$('greeting').textContent='در حال تطبیق شماره…';
+        $('caller-name').value='';$('summary').value='';$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;
+        $('save-state').textContent='در حال دریافت پرونده…';$('reload').hidden=true;list(state.rows);renderClock();
+        try {
+            const d=await request(detailUrl(id));
+            if(seq!==state.detailSeq)return;
+            state.detail=d;state.loaded=true;$('caller-name').disabled=false;$('summary').disabled=false;
+            renderDetail(state.drafts.get(id));
+            if(state.drafts.has(id) && state.drafts.get(id).version!==(d.note?.version??0)){
+                $('save').disabled=true;$('reload').hidden=false;$('save-state').textContent='تعارض نسخه؛ پیش‌نویس را کپی و نسخه سرور را بازخوانی کنید.';
+            }
+        }catch(e){if(seq===state.detailSeq){$('customer-name').textContent='پرونده در دسترس نیست';$('save-state').textContent=e.message;$('reload').hidden=false;}}
+    }
+    async function poll() {
+        if(state.polling)return;
+        state.polling=true;
+        try {
+            const data=await request(desk.dataset.poll);
+            state.ready=!!data.ready;
+            if(!data.ready){clearDesk();pill('راه‌اندازی ناقص','error');notice(data.message||'میز پذیرش آماده نیست.',true);return;}
+            pill('ارتباط پنل برقرار','live');
+            const incoming=data.calls.find(r=>r.state==='incoming');
+            const latest=data.calls[0];
+            $('last-event').textContent=latest?.last_event_at?'آخرین رویداد ثبت‌شده: '+date(latest.last_event_at):'هنوز رویدادی دریافت نشده است.';
+            if(state.page===0){
+                state.rows=data.calls;list(state.rows);
+                const isNew=incoming && incoming.id!==state.lastIncoming;
+                if(incoming) state.lastIncoming=incoming.id;
+                if(!state.selection && (incoming||latest)) await select((incoming||latest).id);
+                else if(isNew && incoming.id!==state.selection){
+                    if(state.dirty||state.saving){notice('تماس تازه دریافت شد؛ پیش‌نویس فعلی حفظ شده است. تماس تازه را از فهرست انتخاب کنید.',true);}
+                    else {await select(incoming.id);notice('تماس ورودی جدید دریافت شد.');}
+                }else if(!state.dirty && !state.saving)notice(incoming?'تماس ورودی در حال پیگیری؛ پاسخ قطعی تا رویداد پایان مشخص نیست.':'در انتظار تماس بعدی. سوابق از سامانه تلفن دریافت می‌شوند.');
+                renderClock();
+            }else if(incoming && incoming.id!==state.lastIncoming){
+                state.lastIncoming=incoming.id;notice('تماس جدید دریافت شد؛ برای مشاهده، تماس‌های تازه را انتخاب کنید.',true);
+            }
+        }catch(e){if(e.auth)return;pill('ارتباط پنل نامطمئن','error');notice('به‌روزرسانی تماس ناموفق بود. اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.',true);}
+        finally{state.polling=false;}
+    }
+    async function history(page) {
+        if(state.saving)return;
+        try{
+            const data=await request(desk.dataset.history+'?page='+page);
+            state.page=data.page;state.more=data.has_more;state.rows=data.calls;
+            $('pages').hidden=false;$('page-number').textContent='صفحه '+fmt.format(page);
+            $('prev').disabled=page===1;$('next').disabled=!data.has_more;list(state.rows);
+        }catch(e){notice(e.message,true);}
+    }
+    $('recent').addEventListener('click',()=>{state.page=0;$('pages').hidden=true;poll();});
+    $('older').addEventListener('click',()=>history(1));
+    $('prev').addEventListener('click',()=>{if(state.page>1)history(state.page-1);});
+    $('next').addEventListener('click',()=>{if(state.more)history(state.page+1);});
+    $('caller-name').addEventListener('input',()=>{state.dirty=true;storeDraft();$('save-state').textContent='پیش‌نویس ذخیره‌نشده';});
+    $('summary').addEventListener('input',()=>{state.dirty=true;storeDraft();$('save-state').textContent='پیش‌نویس ذخیره‌نشده';});
+    $('reload').addEventListener('click',()=>{
+        if(state.selection && (!state.dirty || window.confirm('نسخه تازه از سرور خوانده شود؟ ابتدا متن پیش‌نویس را کپی کنید.')))select(state.selection,true);
+    });
+    $('note-form').addEventListener('submit',async e=>{
+        e.preventDefault();if(!state.loaded||!state.detail||state.saving||!state.ready)return;
+        const id=state.selection;
+        const summary=$('summary').value.trim();if(!summary)return;
+        const version=state.drafts.get(id)?.version??state.detail.note?.version??0;
+        if(version!==(state.detail.note?.version??0)){$('save').disabled=true;$('reload').hidden=false;$('save-state').textContent='تعارض نسخه؛ پیش‌نویس را کپی و نسخه سرور را بازخوانی کنید.';return;}
+        const seq=state.detailSeq;
+        const csrf=document.querySelector('meta[name=csrf-token]').content;
+        state.saving=true;$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;$('save-state').textContent='در حال ذخیره…';
+        try{
+            const data=await request(detailUrl(id)+'/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({caller_name:$('caller-name').value,summary,version})});
+            if(seq!==state.detailSeq)return;
+            state.detail.note=data.note;state.drafts.delete(id);state.dirty=false;$('save-state').textContent='خلاصه تماس ذخیره شد: '+date(data.note.updated_at);
+        }catch(e){if(seq===state.detailSeq){$('save-state').textContent=e.message;if(e.status===409)$('reload').hidden=false;}}
+        finally{state.saving=false;if(seq===state.detailSeq){$('save').disabled=!$('reload').hidden;$('caller-name').disabled=false;$('summary').disabled=false;}}
+    });
+    window.addEventListener('beforeunload',event=>{if(state.dirty||state.drafts.size||state.saving){event.preventDefault();event.returnValue='';}});
+    $('security-open')?.addEventListener('click',()=> $('security-dialog').showModal());
+    $('security-close')?.addEventListener('click',()=> $('security-dialog').close());
+    $('security-form')?.addEventListener('submit',async e=>{e.preventDefault();try{const csrf=document.querySelector('meta[name=csrf-token]').content;const r=await request('/admin/reception/security/pin',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({current_pin:$('current-pin').value,new_pin:$('new-pin').value,new_pin_confirmation:$('new-pin-confirm').value})});$('security-state').textContent=r.message;$('security-form').reset();}catch(e){$('security-state').textContent=e.message;}});
+    poll();window.setInterval(poll,4000);window.setInterval(renderClock,1000);
+})();
