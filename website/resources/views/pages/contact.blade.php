@@ -5,14 +5,25 @@
 @section('description', __('ui.ct_sub'))
 @if($partQuoteRequested) @section('noindex', true) @endif
 @section('content')
-@php $loc = app()->getLocale(); @endphp
+@php
+  $loc = app()->getLocale();
+  $contactDisplay = lc([
+    'fa' => ['ارتباط از اینجا آغاز می‌شود', 'تماس با سرورنت'],
+    'en' => ['CONNECTIONS START HERE', 'SERVERNET / CONTACT'],
+    'tr' => ['İletişim burada başlar', 'ServerNet / İletişim'],
+    'ru' => ['Связь начинается здесь', 'ServerNet / Контакты'],
+    'az' => ['Əlaqə buradan başlayır', 'ServerNet / Əlaqə'],
+    'fr' => ['Le contact commence ici', 'ServerNet / Contact'],
+    'ar' => ['التواصل يبدأ هنا', 'ServerNet / اتصل بنا'],
+  ]);
+@endphp
 <div class="sn-atlas sn-contact-page">
 <section class="sn-contact-section" id="form">
   <div class="container">
     <div class="sn-contact-header"><span class="sn-eyebrow">{{ __('atlas.contact_eyebrow') }}</span><h1>{{ __('ui.ct_h1a') }} <span class="grad">{{ __('ui.ct_h1b') }}</span></h1><p>{{ __('ui.ct_sub') }}</p></div>
     <div class="sn-contact-grid">
       <div class="sn-contact-world">
-        <div class="sn-display-top" aria-hidden="true"><span>CONNECTIONS START HERE</span><span>SERVERNET / CONTACT</span></div>
+        <div class="sn-display-top" aria-hidden="true"><span>{{ $contactDisplay[0] }}</span><span>{{ $contactDisplay[1] }}</span></div>
         @include('partials.atlas-globe', ['wireframe' => true])
         <p class="sn-contact-caption">{{ __('atlas.contact_caption') }}</p>
         <nav class="sn-contact-channels" aria-label="{{ __('atlas.contact_channels') }}">
