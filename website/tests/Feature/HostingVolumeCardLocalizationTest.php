@@ -22,7 +22,10 @@ class HostingVolumeCardLocalizationTest extends TestCase
             'username' => 'fixture-volume',
             'status' => 'active',
             'provision_status' => 'done',
-            'billing_mode' => 'hourly',
+            'billing_mode' => 'prepaid',
+            'cycle' => 'monthly',
+            'price' => 1000,
+            'currency_code' => 'IRT',
             'provision_meta' => [
                 'volume_ref' => 'vol-12345',
                 'linux_device' => '/dev/disk/by-id/scsi-fixture-12345',
