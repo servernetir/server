@@ -281,7 +281,7 @@ class InternationalMarketPilotTest extends TestCase
         $this->assertCount(count(InternationalMarket::PAGES) * count(InternationalMarket::PILOT_LOCALES), $routes->reject(fn ($route) => str_ends_with($route->getName(), '.contact')));
         $this->assertEqualsCanonicalizing(
             array_map(fn ($locale) => $locale.'/contact', InternationalMarket::PILOT_LOCALES),
-            $contactRoutes->map(fn ($route) => $route->uri())->all(),
+            $contactRoutes->map(fn ($route) => $route->uri())->values()->all(),
         );
         foreach ($routes as $route) {
             $this->assertEqualsCanonicalizing(['GET', 'HEAD'], $route->methods());
