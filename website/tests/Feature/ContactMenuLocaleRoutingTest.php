@@ -20,7 +20,7 @@ class ContactMenuLocaleRoutingTest extends TestCase
         $urls = ['fa' => '/contact', 'en' => '/en/contact', 'tr' => '/tr/contact',
             'ru' => '/ru/contact', 'az' => '/az/contact', 'fr' => '/fr/contact', 'ar' => '/ar/contact'];
         foreach ($urls as $locale => $url) {
-            $page = $this->get($url)->assertOk()->assertViewIs('pages.contact');
+            $page = $this->get('https://servernet.cloud'.$url)->assertOk()->assertViewIs('pages.contact');
             $page->assertSee('<html lang="'.$locale.'" dir="'.(in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr').'">', false);
             $page->assertSee('id="ct-form"', false);
             $document = new DOMDocument;
@@ -45,7 +45,7 @@ class ContactMenuLocaleRoutingTest extends TestCase
             'international-market.shared_contact_locales' => [],
         ]);
 
-        $this->get('/fr/contact')->assertNotFound();
+        $this->get('https://servernet.cloud/fr/contact')->assertNotFound();
         self::assertSame([], InternationalMarket::switcher('en.contact'));
     }
 }
