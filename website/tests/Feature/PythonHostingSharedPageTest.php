@@ -53,6 +53,8 @@ class PythonHostingSharedPageTest extends TestCase
         self::assertSame('https://servernet.cloud/en/order/python-1', InternationalMarket::sharedHomeLink('ar', 'order.summary', ['slug' => 'python-1']));
         self::assertNotContains('https://servernet.cloud/ar/hosting/python', array_column(InternationalMarket::sitemapEntries(), 'loc'));
         $this->get('https://servernet.cloud/ar/hosting/linux')->assertNotFound();
+        $this->get('https://servernet.cloud/en/hosting/linux')->assertOk()
+            ->assertDontSee('hreflang="ar" href="https://servernet.cloud/ar/hosting/python"', false);
     }
 
     public function test_python_stays_unavailable_until_explicitly_enabled_and_catalogue_copy_is_ready(): void

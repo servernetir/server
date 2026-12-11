@@ -9,6 +9,7 @@ on:
       - 'website/tests/Feature/HostingProductLanguageTest.php'
       - 'website/tests/Feature/PythonHostingSharedPageTest.php'
       - 'website/app/Support/InternationalMarket.php'
+      - 'website/app/Providers/AppServiceProvider.php'
       - 'website/app/Http/Controllers/InternationalMarketController.php'
       - 'website/app/Http/Controllers/CatalogController.php'
       - 'website/config/international-market.php'
