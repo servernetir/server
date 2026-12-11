@@ -38,3 +38,17 @@ class DomainRegistrantScopeTest(unittest.TestCase):
             release_operator, 'sha', side_effect=[digest for _, digest in scope.DEPENDENCIES]
         ):
             release_operator.check_domain_registrant_dependencies(Path('/isolated-test'), scope.RELEASE)
+
+    def test_wallet_floor_has_one_exact_overlay_and_keeps_original_profile(self):
+        release = scope.WALLET_FLOOR_RELEASE
+        directory = self.directory.parent / release
+        enrolled = bundle.profile(release)
+        rows, overlay = bundle.validate_metadata((directory / 'manifest.json').read_bytes(),
+                                                 (directory / 'reconciliation-overlays.json').read_bytes(), enrolled)
+        row, = rows
+        self.assertEqual(row['destination'], 'servernet_app/app/Services/Domain/LiveDomainPricing.php')
+        self.assertEqual(len(validate_transaction_scope(rows, release=release)), 1)
+        self.assertEqual(len(overlay[row['source']]['edits']), 1)
+        with self.assertRaises(ReleaseError):
+            validate_transaction_scope(rows, release=scope.RELEASE)
+        self.assertEqual(bundle.profile(scope.RELEASE), self.enrolled)

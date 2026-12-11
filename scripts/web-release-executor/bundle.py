@@ -116,7 +116,8 @@ from closed_gpu_audit_scope import (
 )
 
 from domain_registrant_scope import (
-    RELEASE as DOMAIN_REGISTRANT_RELEASE, expected_profile as domain_registrant_profile,
+    RELEASE as DOMAIN_REGISTRANT_RELEASE, RELEASES as DOMAIN_CHECKOUT_RELEASES, WALLET_FLOOR_RELEASE,
+    expected_profile as domain_registrant_profile,
     expected_rows as domain_registrant_rows,
 )
 
@@ -131,6 +132,7 @@ BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
     DOMAIN_REGISTRANT_RELEASE: 'domain-registrant-20261211-profile.json',
+    WALLET_FLOOR_RELEASE: 'domain-wallet-floor-20261211-profile.json',
     reception.RELEASE: reception.RELEASE + '-profile.json',
     reception_web.RELEASE: reception_web.RELEASE + '-profile.json',
     CLOSED_GPU_AUDIT: 'closed-gpu-audit-profile.json',
@@ -271,7 +273,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((DOMAIN_REGISTRANT_RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+REGULAR_SOURCE_RELEASES = frozenset((*DOMAIN_CHECKOUT_RELEASES, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -316,8 +318,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
-    if release == DOMAIN_REGISTRANT_RELEASE:
-        require(enrolled == domain_registrant_profile(), 'invalid_domain_registrant_profile')
+    if release in DOMAIN_CHECKOUT_RELEASES:
+        require(enrolled == domain_registrant_profile(release), 'invalid_domain_checkout_profile')
     if release == reception_web.RELEASE:
         require(reception_web.matches(enrolled, reception_web.PROFILE_DIGEST), 'invalid_reception_runtime_profile')
     if release == reception.RELEASE:
@@ -612,9 +614,9 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
-    if release == DOMAIN_REGISTRANT_RELEASE:
-        require(enrolled == domain_registrant_profile() and rows == domain_registrant_rows(),
-                'invalid_domain_registrant_scope')
+    if release in DOMAIN_CHECKOUT_RELEASES:
+        require(enrolled == domain_registrant_profile(release) and rows == domain_registrant_rows(release),
+                'invalid_domain_checkout_scope')
         return
     if release == reception_web.RELEASE:
         require(reception_web.matches(enrolled, reception_web.PROFILE_DIGEST) and reception_web.matches(rows, reception_web.ROWS_DIGEST),
@@ -843,6 +845,17 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
             and manifest['deployment_authorized'] is False, 'manifest_identity_mismatch')
     rows = manifest['files']
     validate_scope(rows, enrolled)
+    if enrolled['release'] == WALLET_FLOOR_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
+                and set(overlays) == {rows[0]['source']}, 'invalid_wallet_floor_overlay')
+        overlay = overlays[rows[0]['source']]
+        require(isinstance(overlay, dict) and set(overlay) == {'source_sha256', 'proposed_sha256', 'edits'}
+                and isinstance(overlay['edits'], list) and len(overlay['edits']) == 1, 'invalid_wallet_floor_overlay')
+        edit = overlay['edits'][0]
+        require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                and isinstance(edit['old'], str) and edit['old']
+                and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                and type(edit['count']) is int and edit['count'] == 1, 'invalid_wallet_floor_edit')
     if enrolled['release'] in SHARED_HOME_RELEASES:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_shared_home_overlays')
