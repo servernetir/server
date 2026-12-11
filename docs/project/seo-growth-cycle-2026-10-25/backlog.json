@@ -604,13 +604,13 @@
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
     "active_run": {
-      "run_id": "growth-20261211-0132-audited-lock-promotion",
+      "run_id": "growth-20261211-0737-promote-exact-audited-lock",
       "task_id": "SEC-framework-vendor",
-      "base_sha": "279258e4c130b4100f944e8f194099adac24f1c4",
-      "started_at_utc": "2026-12-11T01:32:12Z",
-      "lease_expires_at_utc": "2026-12-11T02:00:00Z",
-      "phase": "offline_lock_artifact_verification",
-      "note": "PR901 only; exact lock artifact bytes, mandatory CI; no production mutation or translation files."
+      "base_sha": "f069c13cd5defff6ed816e1b869f2ee303ec643f",
+      "started_at_utc": "2026-12-11T07:37:00Z",
+      "lease_expires_at_utc": "2026-12-11T08:07:00Z",
+      "phase": "offline_exact_lock_promotion",
+      "note": "PR901 only, independently rehashed lock artifact; exact blob identity required before non-force commit. No production mutation, translation, policy or financial change."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
@@ -1144,6 +1144,19 @@
         "outcome": "expired_offline_run_ci_success_uninstalled",
         "pull_request": 831,
         "reason": "Expired explicitly offline-only reservation. Exact PR head a2a2cb6dd44fef984e715f9744af5e8cea35d9b4, completed CI 47749487577, no submitted reviews and fresh live old framework v13.43.0 plus six matching metadata hashes verified. Original lease fields retained; no production installation or independent review asserted."
+      },
+      {
+        "run_id": "growth-20261211-0132-audited-lock-promotion",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "279258e4c130b4100f944e8f194099adac24f1c4",
+        "started_at_utc": "2026-12-11T01:32:12Z",
+        "lease_expires_at_utc": "2026-12-11T02:00:00Z",
+        "phase": "offline_lock_artifact_verification",
+        "note": "PR901 only; exact lock artifact bytes, mandatory CI; no production mutation or translation files.",
+        "reconciled_at_utc": "2026-12-11T07:37:00Z",
+        "outcome": "expired_offline_run_artifacts_independently_reverified_uninstalled",
+        "pull_request": 901,
+        "reason": "Expired offline-only lease, original fields retained. Fresh PR901 draft head df298c3fc35317d594cb17a59a37ff42a1bf9a09 still has earlier lock; both archive and inner lock SHA256 reverified against CI, six live hashes read, production still 90 packages and Laravel v13.43.0. No production operation asserted."
       }
     ],
     "security_prerequisite": {
