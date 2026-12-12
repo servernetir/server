@@ -50,11 +50,22 @@ use Illuminate\View\View;
  */
 class OrderSummaryController extends Controller
 {
-    public function show(string $slug): View
+    public function show(string $slug): View|RedirectResponse
     {
         abort_unless(Schema::hasTable('products'), 404);
 
-        $product = Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $product = Product::where('slug', $slug)->where('is_active', true)->first();
+        if ($product === null) {
+            // Recover only known retired public links. Never substitute a checkout SKU.
+            $category = match ($slug) {
+                'backup-2' => 'backup',
+                'download-1', 'download-4' => 'download',
+                default => null,
+            };
+            abort_unless($category !== null && in_array(app()->getLocale(), ['fa', 'en', 'tr'], true), 404);
+
+            return redirect()->to(lroute('hosting', $category), 301);
+        }
 
         $setup = $product->setup_fee > 0 ? $product->effectiveSetup() : 0;
         $setupTax = (int) round($setup * $product->effectiveTaxPercent() / 100);

@@ -50,6 +50,7 @@ class ConsoleHost
     // In particular, never redirect a mail administration or discovery endpoint.
     private const MAIL_PUBLIC_EXACT_PATHS = [
         'webdesign', 'status', 'transactional-email', 'developers', 'crypto-hosting',
+        'developers/platform', 'developers/tunnel',
         'identity-api', 'identity-api/docs', 'identity-api/terms',
     ];
 

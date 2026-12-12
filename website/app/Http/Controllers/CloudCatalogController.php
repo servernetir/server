@@ -269,19 +269,19 @@ class CloudCatalogController extends Controller
     public const STRINGS = [
         'cloud_meta_t' => [
             'fa' => 'خرید سرور مجازی (VPS) | ایران و ده‌ها کشور، تحویل آنی | سرورنت',
-            'en' => 'Buy a Cloud VPS | Iran and dozens of countries, instant delivery | ServerNet',
-            'tr' => 'Bulut VPS satın al | İran ve onlarca ülke, anında teslim | ServerNet',
+            'en' => 'Cloud VPS Hosting | Compare Locations and Prices | ServerNet',
+            'tr' => 'Bulut VPS Fiyatları ve Sunucu Konumları | ServerNet',
         ],
         'cloud_meta_d' => [
             'fa' => 'خرید سرور مجازی با منابع و دیسک مشخص در هر پلن، آی‌پی اختصاصی و تحویل خودکار در ایران و ده‌ها شهر جهان. قیمت شفاف، پرداخت ریالی و انتخاب پرداخت ساعتی یا ماهانه.',
-            'en' => 'Buy a cloud VPS with resources and storage specified per plan, a dedicated IP and automatic delivery in Iran and dozens of cities worldwide. Transparent hourly or monthly pricing.',
-            'tr' => 'İran ve dünya genelindeki onlarca şehirde pakete göre belirtilen kaynak ve disk, özel IP ve otomatik teslim ile bulut VPS. Şeffaf saatlik veya aylık fiyat.',
+            'en' => 'Compare cloud VPS plans by city, vCPU, RAM, storage and network limits. Check monthly prices and see which plans support hourly billing.',
+            'tr' => 'Bulut VPS paketlerini şehir, vCPU, RAM, disk ve ağ sınırlarına göre karşılaştırın. Aylık fiyatları ve saatlik ödeme sunan seçenekleri inceleyin.',
         ],
         'cloud_badge' => ['fa' => 'سرور مجازی ابری', 'en' => 'Cloud VPS', 'tr' => 'Bulut VPS'],
         'cloud_h1' => [
             'fa' => 'سرور مجازی، در هر کشوری که بخواهید',
-            'en' => 'A cloud server in any country you need',
-            'tr' => 'İstediğiniz her ülkede bulut sunucu',
+            'en' => 'Compare cloud VPS plans by location',
+            'tr' => 'Bulut VPS paketlerini konuma göre karşılaştırın',
         ],
         'cloud_lead' => [
             'fa' => 'پلن و مکان را انتخاب کنید تا پس از تأیید پرداخت ساخت خودکار شروع شود. نوع و ظرفیت دیسک، مشخصات شبکه و گزینه‌های مدیریت به پلن انتخابی بستگی دارند؛ منابع و قیمت پیش از سفارش نمایش داده می‌شوند.',
