@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'card' => 'Ouvrez la gestion du serveur pour accéder à JupyterLab.',
+    'unavailable' => 'Espace de travail indisponible. Vérifiez l’état du service et contactez l’assistance si le problème persiste.',
+    'intro' => 'Le bouton vert copie le mot de passe Jupyter et ouvre votre espace. Si le formulaire apparaît, collez ce mot de passe dans « Password or token » et cliquez sur Log in.',
+    'launch' => 'Copier le mot de passe et ouvrir JupyterLab',
+    'open' => 'Ouvrir sans copier',
+    'show' => 'Afficher le mot de passe Jupyter',
+    'login' => 'Mot de passe Jupyter · visible pendant 30 secondes',
+    'clipboard' => 'Déjà connecté ? Ouvrez sans copier. Après la connexion, copiez un autre texte pour effacer le mot de passe du presse-papiers.',
+    'terminal' => 'Terminal et SSH',
+    'shell' => 'Dans JupyterLab, cliquez sur + puis sur Terminal. Cette commande affiche le modèle et l’utilisation du GPU.',
+    'ssh' => 'Le terminal fonctionne dans cet espace. Les connexions directes SSH et SFTP sont désactivées pour ce service.',
+    'files' => 'Transfert de fichiers',
+    'transfer' => 'Ouvrez le dossier dans la barre latérale de JupyterLab. Glissez un fichier dans le dossier pour l’envoyer. Pour le télécharger, faites un clic droit et choisissez Download.',
+    'api' => 'Accès par API',
+    'apiHelp' => 'Envoyez deux en-têtes. Placez le jeton de passerelle dans X-SN-Token. Dans Authorization, saisissez token, une espace et le mot de passe Jupyter. Le formulaire de connexion refuse le jeton de passerelle.',
+    'apiShow' => 'Afficher le jeton de la passerelle API',
+    'copy' => 'Copier le jeton API',
+    'backup' => 'Téléchargez vos fichiers avant l’arrêt. Les fichiers locaux sont perdus en cas d’arrêt ou de réaffectation.',
+    'sample' => 'Dernière mesure du processeur et de la mémoire système',
+    'wait' => 'Vérification de l’accès…',
+    'copied' => 'Copié.',
+    'retry' => 'Connexion impossible. Actualisez la page et réessayez.',
+    'manual' => 'Accès au presse-papiers refusé. Affichez le mot de passe Jupyter, copiez-le manuellement et ouvrez sans copier.',
+    'hidden' => 'Identifiants masqués.',
+];

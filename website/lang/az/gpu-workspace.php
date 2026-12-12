@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'card' => 'JupyterLab-a daxil olmaq üçün serverin idarəetmə bölməsini açın.',
+    'unavailable' => 'İş sahəsi əlçatan deyil. Xidmətin vəziyyətini yoxlayın və problem davam edərsə dəstəyə müraciət edin.',
+    'intro' => 'Yaşıl düymə Jupyter parolunu kopyalayır və iş sahəsini açır. Giriş forması görünərsə parolu “Password or token” xanasına yapışdırın və Log in seçin.',
+    'launch' => 'Parolu kopyala və JupyterLab-ı aç',
+    'open' => 'Kopyalamadan aç',
+    'show' => 'Jupyter parolunu göstər',
+    'login' => 'Jupyter parolu · 30 saniyə görünür',
+    'clipboard' => 'Artıq daxil olmusunuzsa, kopyalamadan açın. Girişdən sonra parolu mübadilə buferindən silmək üçün başqa mətn kopyalayın.',
+    'terminal' => 'Terminal və SSH',
+    'shell' => 'JupyterLab-da + işarəsini, sonra Terminal seçin. GPU modelini və istifadəni görmək üçün bu əmri işlədin.',
+    'ssh' => 'Terminal iş sahəsində işləyir. Bu xidmətdə birbaşa SSH və SFTP bağlantısı aktiv deyil.',
+    'files' => 'Fayl köçürmə',
+    'transfer' => 'JupyterLab yan panelində qovluğu açın. Faylı yükləmək üçün qovluğa sürükləyin. Endirmək üçün üzərinə sağ klikləyib Download seçin.',
+    'api' => 'API ilə bağlantı',
+    'apiHelp' => 'İki başlıq göndərin. X-SN-Token üçün şlüz tokenindən, Authorization üçün token sözündən, bir boşluqdan və Jupyter parolundan istifadə edin. Şlüz tokeni giriş formasında işləmir.',
+    'apiShow' => 'API şlüz tokenini göstər',
+    'copy' => 'API tokenini kopyala',
+    'backup' => 'Söndürməzdən əvvəl faylları endirin. Söndürüldükdə və ya başqa qovşağa köçürüldükdə yerli fayllar itir.',
+    'sample' => 'Prosessor və sistem yaddaşının son göstəriciləri',
+    'wait' => 'Giriş yoxlanılır…',
+    'copied' => 'Kopyalandı.',
+    'retry' => 'Daxil olmaq mümkün olmadı. Səhifəni yeniləyib yenidən cəhd edin.',
+    'manual' => 'Kopyalama icazəsi verilmədi. Jupyter parolunu göstərin, əl ilə kopyalayın və Kopyalamadan aç seçin.',
+    'hidden' => 'Giriş məlumatları gizlədildi.',
+];

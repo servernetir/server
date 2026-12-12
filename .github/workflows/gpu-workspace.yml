@@ -1,0 +1,43 @@
+name: GPU workspace
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/gpu-workspace.yml'
+      - 'website/app/Services/Cloud/GpuWorkspace.php'
+      - 'website/app/Services/Cloud/Salad*.php'
+      - 'website/app/Http/Controllers/Account/CloudServerController.php'
+      - 'website/resources/views/account/cloud-server.blade.php'
+      - 'website/resources/views/account/partials/gpu-workspace.blade.php'
+      - 'website/resources/views/account/partials/card-server.blade.php'
+      - 'website/lang/*/gpu-workspace.php'
+      - 'website/public/assets/js/gpu-workspace.js'
+      - 'website/tests/Feature/GpuWorkspaceTest.php'
+      - 'website/tests/js/gpu-workspace.test.cjs'
+permissions:
+  contents: read
+jobs:
+  notebook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Check notebook access and existing GPU and VPS contracts with fakes
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          node --check public/assets/js/gpu-workspace.js
+          composer install --no-scripts --no-plugins --no-interaction --prefer-dist --no-progress
+          php artisan package:discover
+          php vendor/bin/phpunit tests/Feature/GpuWorkspaceTest.php tests/Feature/GpuCustomerGuideTest.php tests/Feature/GpuNoSshSurfaceTest.php tests/Feature/CloudRootPasswordRevealTest.php tests/Feature/CloudSaladGpuTest.php

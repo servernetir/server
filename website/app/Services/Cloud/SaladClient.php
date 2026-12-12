@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Http;
  *    متدها **واقعاً** پیاده‌شدنی نیستند و `capabilities()` صریح false می‌گوید:
  *    `rebuild` · `reset_password` · `resize` · `console` · `extra_ip`.
  *    ⚠️ آنچه هست: نمونه‌ها `ssh_ip`/`ssh_port`/`ssh_host_key_fingerprint`
- *    دارند، پس مشتری واقعاً به جعبه SSH می‌زند.
+ *    دارند. احراز کلید در سطح کاربر پورتال است. این نشانی مجوز دسترسی مشتری نیست.
  *
  * ۲) 🔴 **قطعِ شدنی است — حتی در بالاترین اولویت.**
  *    مستنداتِ خودشان: در بالاترین اولویت نمونه‌ها توسطِ بارهای کاریِ دیگر قطع
@@ -148,7 +148,7 @@ class SaladClient implements CloudProvider
             'reset_password' => false,
             'ipv6'           => false,
             'rescue'         => false,
-            // کلیدِ سطحِ حساب نداریم؛ هرچه لازم است هنگامِ ساخت تزریق می‌شود.
+            // ثبت کلید پورتال برای هر حساب است و به سرویس خاصی محدود نمی‌شود.
             'ssh_key'        => false,
             'extra_ip'       => false,
         ];
