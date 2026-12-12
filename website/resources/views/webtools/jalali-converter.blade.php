@@ -1,19 +1,79 @@
-@php $jcDays = [__('ui.wt_sat'), __('ui.wt_sun'), __('ui.wt_mon'), __('ui.wt_tue'), __('ui.wt_wed'), __('ui.wt_thu'), __('ui.wt_fri')]; @endphp
+@php
+  $jcDays = [__('ui.wt_sat'), __('ui.wt_sun'), __('ui.wt_mon'), __('ui.wt_tue'), __('ui.wt_wed'), __('ui.wt_thu'), __('ui.wt_fri')];
+  $jcFields = lc([
+    'fa' => [
+      'jy' => 'سال جلالی',
+      'jm' => 'ماه جلالی',
+      'jd' => 'روز ماه جلالی',
+      'gy' => 'سال میلادی',
+      'gm' => 'ماه میلادی',
+      'gd' => 'روز ماه میلادی',
+    ],
+    'en' => [
+      'jy' => 'Jalali year',
+      'jm' => 'Jalali month',
+      'jd' => 'Jalali day of the month',
+      'gy' => 'Gregorian year',
+      'gm' => 'Gregorian month',
+      'gd' => 'Gregorian day of the month',
+    ],
+    'tr' => [
+      'jy' => 'Celali yılı',
+      'jm' => 'Celali ayı',
+      'jd' => 'Celali ayının günü',
+      'gy' => 'Miladi yıl',
+      'gm' => 'Miladi ay',
+      'gd' => 'Miladi ayın günü',
+    ],
+    'ru' => [
+      'jy' => 'Год по календарю Джалали',
+      'jm' => 'Месяц по календарю Джалали',
+      'jd' => 'День месяца по календарю Джалали',
+      'gy' => 'Год по григорианскому календарю',
+      'gm' => 'Месяц по григорианскому календарю',
+      'gd' => 'День месяца по григорианскому календарю',
+    ],
+    'az' => [
+      'jy' => 'Cəlali təqvimi üzrə il',
+      'jm' => 'Cəlali təqvimi üzrə ay',
+      'jd' => 'Cəlali təqvimi üzrə ayın günü',
+      'gy' => 'Qriqorian təqvimi üzrə il',
+      'gm' => 'Qriqorian təqvimi üzrə ay',
+      'gd' => 'Qriqorian təqvimi üzrə ayın günü',
+    ],
+    'fr' => [
+      'jy' => 'Année du calendrier jalali',
+      'jm' => 'Mois du calendrier jalali',
+      'jd' => 'Jour du mois du calendrier jalali',
+      'gy' => 'Année du calendrier grégorien',
+      'gm' => 'Mois du calendrier grégorien',
+      'gd' => 'Jour du mois du calendrier grégorien',
+    ],
+    'ar' => [
+      'jy' => 'السنة في التقويم الجلالي',
+      'jm' => 'الشهر في التقويم الجلالي',
+      'jd' => 'اليوم من الشهر في التقويم الجلالي',
+      'gy' => 'السنة في التقويم الميلادي',
+      'gm' => 'الشهر في التقويم الميلادي',
+      'gd' => 'اليوم من الشهر في التقويم الميلادي',
+    ],
+  ]);
+@endphp
 <div class="wt-two">
   <div class="wt-pane">
     <label>{{ __('ui.wt_jalali') }}</label>
     <div class="wt-date">
-      <input type="number" id="jy" placeholder="1405" min="1" max="1700" aria-label="{{ __('ui.wt_jalali') }}">
-      <input type="number" id="jm" placeholder="1" min="1" max="12">
-      <input type="number" id="jd" placeholder="1" min="1" max="31">
+      <input type="number" id="jy" placeholder="1405" min="1" max="1700" aria-label="{{ $jcFields['jy'] }}">
+      <input type="number" id="jm" placeholder="1" min="1" max="12" aria-label="{{ $jcFields['jm'] }}">
+      <input type="number" id="jd" placeholder="1" min="1" max="31" aria-label="{{ $jcFields['jd'] }}">
     </div>
   </div>
   <div class="wt-pane">
     <label>{{ __('ui.wt_gregorian') }}</label>
     <div class="wt-date">
-      <input type="number" id="gy" placeholder="2026" min="622" max="2322" aria-label="{{ __('ui.wt_gregorian') }}">
-      <input type="number" id="gm" placeholder="3" min="1" max="12">
-      <input type="number" id="gd" placeholder="21" min="1" max="31">
+      <input type="number" id="gy" placeholder="2026" min="622" max="2322" aria-label="{{ $jcFields['gy'] }}">
+      <input type="number" id="gm" placeholder="3" min="1" max="12" aria-label="{{ $jcFields['gm'] }}">
+      <input type="number" id="gd" placeholder="21" min="1" max="31" aria-label="{{ $jcFields['gd'] }}">
     </div>
   </div>
 </div>
