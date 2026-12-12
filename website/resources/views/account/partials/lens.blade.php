@@ -1,3 +1,4 @@
+@include('account.partials.service-design')
 {{--
   سوییچرِ بخش‌ها — «همه · هاست · سرور · دامنه · خدمات».
 
@@ -28,6 +29,7 @@
     <a class="svc-lens-i {{ $it['k'] === $lensNow ? 'on' : '' }}"
        href="{{ $it['url'] }}"
        @if($it['k'] === $lensNow) aria-current="page" @endif>
+      <svg class="icon" aria-hidden="true"><use href="#i-{{ ['all'=>'box','hosting'=>'hdd','servers'=>'cloud','domains'=>'globe','other'=>'flow'][$it['k']] }}"/></svg>
       <span>{{ $it['label'] }}</span>
       <em>{{ fa_num($it['n']) }}</em>
     </a>

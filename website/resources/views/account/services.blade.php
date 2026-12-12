@@ -24,12 +24,14 @@
 
 @section('panel')
 
-<div class="pnl-head">
+<header class="cw-hero sn-assets">
   <div>
+    <p class="cw-eyebrow">{{ __('workspace.eyebrow') }}</p>
     <h1>{{ __('ui.svc_heading') }}</h1>
-    <p>{{ __('ui.svc_subtitle') }}</p>
+    <p class="cw-lead">{{ __('ui.svc_subtitle') }}</p>
   </div>
-</div>
+  <div class="cw-orbit" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></div>
+</header>
 
 @include('account.partials.lens', ['secCounts' => $secCounts, 'secLens' => 'all'])
 
