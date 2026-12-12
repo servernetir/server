@@ -461,6 +461,8 @@ class HetznerStorageProvisioningTest extends TestCase
 
         $this->assertSame('done', $service->fresh()->provision_status);
         $this->assertSame('u123456', $service->fresh()->username);
+        $this->actingAs($service->customer, 'customer')->get('/account/other')->assertOk()
+            ->assertSee('data-box-access')->assertDontSee('Known-Storage-Password!9');
     }
 
     /* ─────────── تلهٔ `default => WhmProvisioner` در رجیستری ─────────── */
@@ -491,5 +493,149 @@ class HetznerStorageProvisioningTest extends TestCase
             $this->assertStringContainsString("'".$type."'=>", str_replace(' ', '', $blade),
                 "نوعِ «{$type}» در فهرستِ فرمِ سرور نیست و در پنل انتخاب نمی‌شود.");
         }
+    }
+
+    private function deliveredBox(): Service
+    {
+        $server = $this->server();
+
+        return $this->service($server, [
+            'username' => 'u123456', 'provision_status' => 'done',
+            'password' => 'box-test-only', 'plan' => 'sn_storage_box_bx11_fsn1',
+            'provision_meta' => [
+                'driver' => 'hetzner_storage', 'box_type' => 'bx11', 'location' => 'fsn1',
+                'host' => 'u123456.your-storagebox.de', 'hetzner_box_id' => 4711, 'reused' => true,
+                'hetzner_create_attempted_at' => now()->toIso8601String(), 'hetzner_password_known' => true,
+                'storage_box_offer' => ['type' => 'bx11', 'location' => 'fsn1', 'server_id' => $server->id],
+            ],
+        ])->fresh();
+    }
+
+    private function liveBox(Service $service): array
+    {
+        return $this->box(['name' => 'sn-svc-'.$service->id,
+            'labels' => ['source' => 'servernet', 'service' => (string) $service->id],
+            'access_settings' => ['reachable_externally' => true, 'ssh_enabled' => true, 'webdav_enabled' => true]]);
+    }
+
+    public function test_automatic_delivery_reaches_both_service_lists_and_owner_only_reveal(): void
+    {
+        $s = $this->deliveredBox();
+        $box = $this->liveBox($s);
+        $url = route('account.services.storage-access', $s, false);
+        Http::fake(function ($request) use ($box) {
+            $this->assertSame('GET', $request->method());
+            $this->assertSame('https://api.hetzner.com/v1/storage_boxes/4711', $request->url());
+
+            return Http::response(['storage_box' => $box]);
+        });
+        $this->actingAs($s->customer, 'customer');
+        foreach (['account.other', 'account.services'] as $name) {
+            $this->get(route($name, [], false))->assertOk()->assertSee('data-box-access')
+                ->assertSee($url)->assertSee('u123456.your-storagebox.de')->assertSee('storage-box-access.js')
+                ->assertDontSee('box-test-only')->assertDontSee($s->getRawOriginal('password'));
+        }
+        Http::assertNothingSent();
+        $this->getJson($url)->assertStatus(405);
+        $this->post($url)->assertNotFound();
+        $result = $this->postJson($url)->assertOk()
+            ->assertExactJson(['port' => 23, 'webdav' => true, 'password' => 'box-test-only']);
+        $this->assertTrue($result->headers->hasCacheControlDirective('no-store'));
+        $this->assertTrue($result->headers->hasCacheControlDirective('private'));
+        $this->assertDatabaseHas('activity_logs', ['customer_id' => $s->customer_id, 'action' => 'password_reveal']);
+        $this->assertStringNotContainsString('box-test-only', json_encode(session()->all()));
+        $this->assertSame($s->getRawOriginal(), $s->fresh()->getRawOriginal());
+        $this->get('/account/other')->assertDontSee('box-test-only');
+        Http::assertSentCount(1);
+    }
+
+    public function test_storage_reveal_rejects_nonowners_and_impersonation_before_remote_reads(): void
+    {
+        Http::fake();
+        $s = $this->deliveredBox();
+        $url = route('account.services.storage-access', $s, false);
+        $this->postJson($url)->assertRedirect()->assertDontSee('box-test-only');
+        $this->actingAs($this->service($s->server)->customer, 'customer');
+        $this->get('/account/other')->assertOk()->assertDontSee('u123456.your-storagebox.de');
+        $this->postJson($url)->assertNotFound();
+        $this->actingAs($s->customer, 'customer')->withSession(['impersonator_id' => 1]);
+        $this->get('/account/other')->assertOk()->assertDontSee('data-box-access');
+        $this->postJson($url)->assertNotFound();
+        Http::assertNothingSent();
+    }
+
+    public function test_storage_reveal_never_falls_through_from_legacy_or_incomplete_delivery(): void
+    {
+        Http::fake();
+        $s = $this->deliveredBox();
+        $meta = $s->provision_meta;
+        $owner = $s->customer_id;
+        foreach (['existing_storage_binding' => null, 'hetzner_password_known' => 1, 'driver' => 'whm',
+            'host' => 'u123456.your-storagebox.de.test', 'hetzner_box_id' => '0', 'manual_action' => ['action' => 'suspend'],
+            'storage_box_offer' => ['server_id' => 99], 'hetzner_pending_action' => 42] as $key => $value) {
+            $s->provision_meta = [$key => $value] + $meta;
+            $this->assertNull(\App\Support\StorageBoxConnection::automatic($s, $owner), $key);
+        }
+        $s->provision_meta = $meta;
+        $this->actingAs($s->customer, 'customer');
+        foreach ([['status' => 'suspended'], ['status' => 'terminated'], ['provision_status' => 'failed'],
+            ['password' => null], ['username' => 'u321']] as $fields) {
+            $s->forceFill($fields + ['status' => 'active', 'provision_status' => 'done',
+                'password' => 'fixture-only', 'username' => 'u123456'])->save();
+            $this->postJson(route('account.services.storage-access', $s, false))->assertNotFound();
+        }
+        $this->get('/account/other')->assertOk()->assertSee(__('storage-access.pending'))->assertDontSee('data-box-access');
+        Http::assertNothingSent();
+    }
+
+    public function test_storage_reveal_needs_live_identity_and_strict_external_access(): void
+    {
+        $s = $this->deliveredBox();
+        $box = $this->liveBox($s);
+        $responses = Http::sequence()->push(['error' => ['message' => 'upstream-test-only']], 503);
+        foreach (['id' => 4712, 'name' => 'sn-svc-0', 'labels' => [], 'status' => 'creating',
+            'username' => 'u9', 'server' => 'u9.your-storagebox.de', 'storage_box_type' => ['name' => 'bx21'],
+            'location' => ['name' => 'hel1'], 'access_settings' => ['reachable_externally' => 'true']] as $key => $value) {
+            $responses->push(['storage_box' => [$key => $value] + $box]);
+        }
+        Http::fake(['api.hetzner.com/*' => $responses]);
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertNull(\App\Support\StorageBoxConnection::protocols($s, $s->customer_id));
+        }
+        Http::assertSentCount(10);
+        $this->assertDatabaseMissing('activity_logs', ['action' => 'password_reveal']);
+    }
+
+    public function test_storage_reveal_api_failure_is_generic_and_can_be_retried_without_changing_the_service(): void
+    {
+        $s = $this->deliveredBox();
+        Http::fake(['api.hetzner.com/*' => Http::sequence()
+            ->push(['error' => ['message' => 'private-upstream-message']], 503)
+            ->push(['storage_box' => $this->liveBox($s)])]);
+        $this->actingAs($s->customer, 'customer');
+        $url = route('account.services.storage-access', $s, false);
+        $this->postJson($url)->assertStatus(409)->assertExactJson(['ok' => false]);
+        $this->postJson($url)->assertOk()->assertJsonPath('password', 'box-test-only');
+        $this->assertSame($s->getRawOriginal(), $s->fresh()->getRawOriginal());
+        Http::assertSentCount(2);
+    }
+
+    public function test_storage_reveal_uses_only_enabled_protocols_and_rechecks_after_provider_read(): void
+    {
+        $s = $this->deliveredBox();
+        $box = $this->liveBox($s);
+        $box['access_settings'] = ['reachable_externally' => true, 'ssh_enabled' => 'true', 'webdav_enabled' => 1];
+        $calls = 0;
+        Http::fake(function () use ($box, $s, &$calls) {
+            if (++$calls === 2) {
+                $s->update(['status' => 'suspended']);
+            }
+
+            return Http::response(['storage_box' => $box]);
+        });
+        $this->actingAs($s->customer, 'customer');
+        $url = route('account.services.storage-access', $s, false);
+        $this->postJson($url)->assertOk()->assertExactJson(['port' => 22, 'webdav' => false, 'password' => 'box-test-only']);
+        $this->postJson($url)->assertStatus(409)->assertExactJson(['ok' => false]);
     }
 }
