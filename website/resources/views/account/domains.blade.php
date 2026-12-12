@@ -3,12 +3,14 @@
 
 @section('panel')
 
-<div class="pnl-head">
+<header class="cw-hero sn-assets">
   <div>
+    <p class="cw-eyebrow">{{ __('workspace.eyebrow') }}</p>
     <h1>{{ __('ui.dsr_my_title') }}</h1>
-    <p>{{ __('ui.dsr_my_lead') }}</p>
+    <p class="cw-lead">{{ __('ui.dsr_my_lead') }}</p>
   </div>
-</div>
+  <div class="cw-orbit" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></div>
+</header>
 
 @include('account.partials.lens', ['secCounts' => $secCounts, 'secLens' => 'domains'])
 
