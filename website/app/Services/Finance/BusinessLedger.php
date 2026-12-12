@@ -386,7 +386,7 @@ class BusinessLedger
      * ⚠️ فقط دلیل‌های سفیدشده. `invoice_payment` از مسیرِ رسمیِ `Payment` رد
      * می‌شود و اگر این‌جا هم ثبت شود، درآمد **دو برابر** می‌شود.
      */
-    public const CREDIT_SPEND_REASONS = ['cloud_hourly', 'cloud_hourly_hold', 'cloud_hourly_convert'];
+    public const CREDIT_SPEND_REASONS = ['verify_success', 'cloud_hourly', 'cloud_hourly_hold', 'cloud_hourly_convert'];
 
     /** Same outer transaction as wallet capture. Source/kind uniqueness supplies dedup. */
     public function recordIdentitySale(IdentityRequest $request): void
