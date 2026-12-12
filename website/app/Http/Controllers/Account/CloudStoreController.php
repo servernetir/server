@@ -1235,6 +1235,8 @@ class CloudStoreController extends Controller
         $data = $request->validate([
             'application' => ['nullable', 'string', Rule::in(['n8n', ManagedCommunityCatalog::APPLICATION])],
             'community_request_key' => [Rule::requiredIf($community), 'nullable', 'string', 'regex:/^[A-Za-z0-9]{40}$/D'],
+            'quoted_terms' => ['sometimes', 'array:monthly,quarterly,semiannual,yearly'],
+            'quoted_terms.*' => ['integer', 'min:1'],
             'quoted_monthly_irt' => ['nullable', 'integer', 'min:0'],
             'location' => ['required', 'string', 'max:32'],
             'plan' => ['required', 'string', 'max:96'],
@@ -1298,7 +1300,7 @@ class CloudStoreController extends Controller
         */
         if ($community) {
             $offer = $communityCatalog->find($data['plan'], $data['location']);
-            if (! $offer || $data['cycle'] !== 'monthly'
+            if (! $offer || $wantsHourly || ! in_array($data['cycle'], ManagedCommunityCatalog::CYCLES, true)
                 || filled($data['ssh_key_id'] ?? null) || filled($data['ssh_key_new'] ?? null)
                 || (int) ($data['extra_ipv4'] ?? 0) !== 0 || ! filter_var($customer->email, FILTER_VALIDATE_EMAIL)) {
                 return back()->withErrors(['application' => 'این تنظیمات برای سفارش گفت‌وگوی سرورنت در دسترس نیست.']);

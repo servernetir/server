@@ -55,7 +55,7 @@ class CommunityLandingTest extends TestCase
         ]]);
         $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
             ->assertSee('https://console.servernet.cloud/account/community/order?plan=cv-fixture', false)
-            ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200))
+            ->assertSee(cloud_price(120000))->assertDontSee('community-plan-hourly')->assertDontSee('پرداخت ساعتی')->assertDontSee('پلن ساعتی')->assertSee('سه‌ماهه')->assertSee('شش‌ماهه')->assertSee('سالانه')
             ->assertSee('community-plan-banner')
             ->assertSee('دانلود برنامهٔ رسمی Fluxer')
             ->assertSee('api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup')

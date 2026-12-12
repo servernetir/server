@@ -15,6 +15,8 @@ class ManagedCommunityCatalog
     public const APPLICATION = 'community';
     public const IMAGE = 'community';
 
+    public const CYCLES = ['monthly', 'quarterly', 'semiannual', 'yearly'];
+
     public static function handles(Service $service): bool
     {
         return data_get($service->provision_meta, 'application') === self::APPLICATION;
@@ -69,7 +71,10 @@ class ManagedCommunityCatalog
         return $plans->filter(fn ($plan) => $plan->ram_mb <= $available)->map(fn (CloudPlan $plan) => [
             'slug' => $plan->slug, 'location' => $plan->location_code, 'name' => $plan->public_name,
             'cpu' => (int) $plan->vcpu, 'ram' => $plan->ramLabel(), 'disk' => $plan->diskLabel(),
-            'monthly' => CloudStoreController::priceForCycle($plan, 'monthly'), 'hourly' => $plan->hourlyIrt(),
+            'monthly' => CloudStoreController::priceForCycle($plan, 'monthly'),
+            'prices' => collect(self::CYCLES)->mapWithKeys(fn ($cycle) => [
+                $cycle => CloudStoreController::priceForCycle($plan, $cycle),
+            ])->all(),
         ])->values()->all();
     }
 
@@ -89,16 +94,19 @@ class ManagedCommunityCatalog
         return $this->plans()->first(fn ($plan) => $plan->slug === $slug && $plan->location_code === $location);
     }
 
-    /** Recheck the vetted plan and displayed price before committing an invoice or first-hour debit. */
+    /** Recheck the vetted plan and displayed price before committing a term invoice. */
     public function assertQuote(CloudPlan $plan, array $data, int $charge): void
     {
         // All approved sizes share the Iran node. Serialize admission on one plan, including orders for different sizes.
         CloudPlan::whereIn('id', (array) config('community.plan_ids'))->orderBy('id')->lockForUpdate()->firstOrFail(['id']);
         $fresh = CloudPlan::whereKey($plan->id)->lockForUpdate()->firstOrFail();
         $available = $this->find($data['plan'], $data['location']);
-        $hourly = ($data['billing_mode'] ?? 'cycle') === 'hourly';
-        $current = $hourly ? $fresh->hourlyIrt() : CloudStoreController::priceForCycle($fresh, 'monthly');
-        $quoted = $data[$hourly ? 'quoted_hourly_irt' : 'quoted_monthly_irt'] ?? null;
+        $cycle = $data['cycle'] ?? '';
+        if (($data['billing_mode'] ?? 'cycle') !== 'cycle' || ! in_array($cycle, self::CYCLES, true)) {
+            throw ValidationException::withMessages(['cycle' => 'حداقل دورهٔ خرید یک ماه است.']);
+        }
+        $current = CloudStoreController::priceForCycle($fresh, $cycle);
+        $quoted = $data['quoted_terms'][$cycle] ?? ($cycle === 'monthly' ? ($data['quoted_monthly_irt'] ?? null) : null);
         $room = app(ProxmoxClient::class)->availableManagedRamMb() - $this->pendingRamMb(true);
         if (! $available || $available->id !== $fresh->id || $charge <= 0 || $fresh->ram_mb > $room
             || $current !== $charge || $quoted === null || (int) $quoted !== $charge) {
@@ -113,7 +121,7 @@ class ManagedCommunityCatalog
             ->where('provision_meta->application', self::APPLICATION)
             ->where('provision_meta->community_request_key', $data['community_request_key'])->first();
         if ($previous && ((int) $previous->cloud_plan_id !== (int) $plan->id
-            || $previous->isHourly() !== (($data['billing_mode'] ?? 'cycle') === 'hourly'))) {
+            || $previous->isHourly() || $previous->cycle !== $data['cycle'])) {
             throw ValidationException::withMessages(['plan' => 'این درخواست قبلاً با گزینه‌های دیگری ثبت شده است. صفحهٔ سفارش را دوباره باز کنید.']);
         }
 
