@@ -279,6 +279,7 @@ class InternationalMarketPilotTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
         $paths = array_column(InternationalMarket::PAGES, 'path');
         array_push($paths, '/contact', '/hosting/python');
+        array_push($paths, ...array_column(InternationalMarket::menuProducts(), 'path'));
         $expected = [];
         foreach (InternationalMarket::PILOT_LOCALES as $locale) {
             foreach ($paths as $path) {

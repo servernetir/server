@@ -17,6 +17,7 @@ return [
     'shared_hourly_locales' => [],
     'shared_gpu_locales' => [],
     'shared_contact_locales' => [],
+    'shared_products_locales' => [],
     'shared_python_locales' => [],
     'shared_n8n_locales' => [],
 
