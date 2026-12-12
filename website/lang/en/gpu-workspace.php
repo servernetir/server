@@ -32,4 +32,5 @@ return [
     'pinHelp' => 'Compare the host fingerprint before connecting. Access ends on expiry, revocation or a change of instance.',
     'invalidKey' => 'Enter the SHA256 fingerprint of your public key.',
     'expires' => 'Expires at (UTC)',
+    'publicFile' => 'You can choose your public .pub file here. Your browser computes its fingerprint locally.',
 ];

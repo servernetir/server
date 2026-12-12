@@ -32,4 +32,5 @@ return [
     'pinHelp' => 'Vérifiez l’empreinte du serveur avant la connexion. L’accès prend fin à l’expiration, à la révocation ou au changement d’instance.',
     'invalidKey' => 'Saisissez l’empreinte SHA256 de votre clé publique.',
     'expires' => 'Expiration (UTC)',
+    'publicFile' => 'Vous pouvez choisir un fichier public .pub. Votre navigateur calcule son empreinte sur cet appareil.',
 ];

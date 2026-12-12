@@ -32,4 +32,5 @@ return [
     'pinHelp' => 'Qoşulmazdan əvvəl serverin açar izini müqayisə edin. Vaxt bitdikdə, icazə ləğv edildikdə və ya instansiya dəyişdikdə giriş bağlanır.',
     'invalidKey' => 'Açıq açarınızın SHA256 izini daxil edin.',
     'expires' => 'Bitmə vaxtı (UTC)',
+    'publicFile' => 'Açıq .pub faylını seçə bilərsiniz. Açar izi brauzerinizdə hesablanır.',
 ];

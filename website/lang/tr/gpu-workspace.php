@@ -32,4 +32,5 @@ return [
     'pinHelp' => 'Bağlanmadan önce sunucu parmak izini karşılaştırın. Süre dolduğunda, izin iptal edildiğinde veya örnek değiştiğinde erişim sona erer.',
     'invalidKey' => 'Açık anahtarınızın SHA256 parmak izini girin.',
     'expires' => 'Bitiş zamanı (UTC)',
+    'publicFile' => 'Açık .pub dosyanızı seçebilirsiniz. Parmak izi tarayıcınızda hesaplanır.',
 ];

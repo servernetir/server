@@ -111,6 +111,37 @@
     }
   }
 
+
+  // The optional file input is never named. Only the derived fingerprint is submitted.
+  const keyFile = root.querySelector('[data-public-file]');
+  if (keyFile && window.crypto?.subtle) {
+    const input = keyFile.querySelector('input');
+    const fp = root.querySelector('#gpu-ssh-fingerprint');
+    const error = root.querySelector('[data-file-error]');
+    keyFile.hidden = false;
+    let version = 0;
+    fp.addEventListener('input', () => { version++; error.hidden = true; });
+    input.addEventListener('change', async () => {
+      const current = ++version;
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      fp.value = '';
+      error.hidden = true;
+      try {
+        if (file.size > 4096 || !/\.pub$/i.test(file.name)) throw new Error();
+        const match = /^ssh-ed25519[ \t]+([a-zA-Z0-9+/]{68})(?:[ \t]+[^\n\r]*)?$/.exec((await file.text()).trim());
+        if (!match) throw new Error();
+        const wire = atob(match[1]);
+        if (wire.length !== 51 || !wire.startsWith('\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20')) throw new Error();
+        const sum = await window.crypto.subtle.digest('SHA-256', Uint8Array.from(wire, c => c.charCodeAt(0)));
+        if (current === version) fp.value = 'SHA256:' + btoa(String.fromCharCode(...new Uint8Array(sum))).replace(/=+$/, '');
+      } catch {
+        if (current === version) error.hidden = false;
+      }
+    });
+  }
+
   const cta = form.querySelector('[data-cta]');
   cta.textContent = cta.dataset.cta;
   form.addEventListener('submit', event => { event.preventDefault(); act('launch'); });

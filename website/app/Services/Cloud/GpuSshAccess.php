@@ -85,6 +85,9 @@ final class GpuSshAccess
             if ($request->input('action') !== 'allow' || ! is_string($fp) || ! preg_match(self::SHA, $fp)) {
                 return back()->withErrors(['gpu_ssh' => __('gpu-workspace.invalidKey')]);
             }
+            if (Cache::has($key)) {
+                return back()->withErrors(['gpu_ssh' => __('gpu-workspace.retry')]);
+            }
             $target = app(SaladClient::class)->resolveSshTarget($service->cloudInstance);
             if (! $target || ! Cache::add($key, [
                 'fingerprint' => $fp, 'binding' => self::binding($service),

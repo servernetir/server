@@ -169,7 +169,7 @@ class GpuWorkspaceTest extends CloudProvisionTest
         $node = $this->node();
         Http::fake([
             'api.salad.com/*/instances' => Http::sequence()->push(['instances' => [$node]])
-                ->push(['instances' => [$node]])->push(['instances' => [$node]])
+                ->push(['instances' => [$node]])
                 ->push(['instances' => [['id' => '35d43c5b-1e3c-4826-863f-3f53bf284954'] + $node]]),
             'api.salad.com/*' => Http::response($group),
         ]);
@@ -205,6 +205,6 @@ class GpuWorkspaceTest extends CloudProvisionTest
         $this->post($url, ['action' => 'revoke'])->assertRedirect();
         $s->update(['status' => 'active']);
         $request($make($fp, $s->id))->assertForbidden();
-        Http::assertSentCount(8);
+        Http::assertSentCount(6);
     }
 }

@@ -113,6 +113,11 @@
           <code>sftp -P {{ $gpuSsh['port'] }} {{ $gpuSsh['address'] }}</code>
           <button type="submit" class="pnl-btn" name="action" value="revoke">{{ __('gpu-workspace.revoke') }}</button>
         @else
+          <label data-public-file hidden style="display:block;margin:8px 0">
+            {{ __('gpu-workspace.publicFile') }}
+            <input type="file" accept=".pub" style="display:block;max-width:100%" dir="ltr">
+          </label>
+          <p role="alert" data-file-error hidden>{{ __('gpu-workspace.invalidKey') }}</p>
           <p>{{ __('gpu-workspace.keyHelp') }}</p>
           <code>ssh-keygen -lf ~/.ssh/id_ed25519.pub -E sha256</code>
           <label for="gpu-ssh-fingerprint" dir="ltr">SHA256</label>
