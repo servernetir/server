@@ -15,6 +15,7 @@ import contact_menu_fixed_scope as contact_menu_fixed
 import python_hosting_menu_scope as python_hosting_menu
 import python_hosting_catalog_scope as python_hosting_catalog
 import python_fit_localization_scope as python_fit_localization
+import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
 import menu_products_scope as menu_products
 import menu_country_storage_scope as menu_country_storage
@@ -273,6 +274,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_python_hosting_catalog_transaction_scope')
     if release == python_fit_localization.RELEASE and not python_fit_localization.matches(rows, python_fit_localization.ROWS_DIGEST):
         raise ReleaseError('invalid_python_fit_localization_transaction_scope')
+    if release == menu_hardware_transfer.RELEASE and not menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_hardware_transfer_transaction_scope')
     if release == menu_tools_solutions.RELEASE and not menu_tools_solutions.matches(rows, menu_tools_solutions.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_tools_solutions_transaction_scope')
     if release == menu_products.RELEASE and not menu_products.matches(rows, menu_products.ROWS_DIGEST):
