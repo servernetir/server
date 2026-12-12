@@ -103,9 +103,10 @@ OVERLAY_COUNTS = {
 COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
 COMMUNITY_SEO_RELEASE = 'community-seo-20261209'
 COMMUNITY_PLAN_LINK_RELEASE = 'community-plan-link-20261212'
+SEARCH_DISCOVERY_RELEASE = 'search-discovery-20261212'
 SEO_COMMERCIAL_RELEASES = (
     SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
-    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE,
+    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE,
 )
 COMMUNITY_PINS = (
     ('website/resources/views/pages/community.blade.php',
@@ -169,7 +170,47 @@ COMMUNITY_PLAN_LINK_PINS = (
 )
 
 
+SEARCH_DISCOVERY_PINS = (
+    ('website/app/Http/Middleware/ConsoleHost.php',
+     'servernet_app/app/Http/Middleware/ConsoleHost.php',
+     'replace',
+     '818693f426ecc7561c58644a437b55779b01afa859d0d39c0370409e3169a43a',
+     '33e1499fcb59ec93cb8ad0b838d4c272c5f30ad156c29de091062892760d592a',
+     '33e1499fcb59ec93cb8ad0b838d4c272c5f30ad156c29de091062892760d592a'),
+    ('website/app/Http/Controllers/OrderSummaryController.php',
+     'servernet_app/app/Http/Controllers/OrderSummaryController.php',
+     'overlay',
+     '558b6663528be45adcef673eeddc0005011deb3348a12d8276d046279b43f9b7',
+     '49bcc47419abc66bbc40a089c84f03ec5724aec10a7e768962dbf4d3962a4f4b',
+     'd4fd000a99974c12394829dacb6eb9dfa2b796630c0ef7fea1c421a00af2642d'),
+    ('website/app/Http/Controllers/CloudCatalogController.php',
+     'servernet_app/app/Http/Controllers/CloudCatalogController.php',
+     'overlay',
+     '7cca63aee68d3105d8febf9f118e7ff16cb49ac5ff2d67c9685158a3d8129cdf',
+     'dac3df17a28d836c2960728dd3fa079e6ecfa2c5ad2da045d88d0b2b1be017db',
+     'b2ba7caeba657d0f28bd1b271ddc2c05614a50c8d262692222db19c854d735d1'),
+    ('website/resources/views/pages/lookup.blade.php',
+     'servernet_app/resources/views/pages/lookup.blade.php',
+     'overlay',
+     'ef79b44c2f9fea69fcb1b469156579021a917cd0001d30131d7ee3dd45a28237',
+     '17a386ce4664bb95381f48e52815ff8457b6beae53cf04b182c905ec0aa5ec62',
+     '49c788ac2989c3d6b88b74f11a8ee2845cd700ed5744a5eb92758264b016d0e8'),
+    ('website/resources/views/pages/vps-country.blade.php',
+     'servernet_app/resources/views/pages/vps-country.blade.php',
+     'replace',
+     '2b63fa53ca5e2d20c43525af8ce10fd953500d3317ab98c585b955d46b45c35e',
+     '8d1f97d4aff66b0c2ab8afce71c0d35200784f247bee2a11090dacc755d3cf7b',
+     '8d1f97d4aff66b0c2ab8afce71c0d35200784f247bee2a11090dacc755d3cf7b'),
+)
+
+
 def overlay_counts(release):
+    if release == SEARCH_DISCOVERY_RELEASE:
+        return {
+            "website/app/Http/Controllers/OrderSummaryController.php": 2,
+            "website/app/Http/Controllers/CloudCatalogController.php": 6,
+            "website/resources/views/pages/lookup.blade.php": 1
+        }
     if release == COMMUNITY_UX_RELEASE:
         return {'website/resources/views/account/cloud-server.blade.php': 1}
     return {SEO_COMMERCIAL_RELEASE: OVERLAY_COUNTS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_OVERLAYS,
@@ -181,7 +222,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
         return [{'source': source, 'destination': destination, 'operation': operation,
                  'before': before, 'after': after}
                 for source, destination, operation, before, after, _ in COMMUNITY_UX_PINS]
-    pins = {SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
+    pins = {SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_PINS,
+            SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
             COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS,
             COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_PINS}[release]
     return [{'source': source, 'destination': destination, 'operation': operation,
@@ -193,6 +235,9 @@ def expected_profile(release=SEO_COMMERCIAL_RELEASE):
     if release == COMMUNITY_UX_RELEASE:
         return COMMUNITY_UX_PROFILE
     specs = {
+        SEARCH_DISCOVERY_RELEASE: ('48e9db167910a2e910ab1d0ca4e105b69fc200fc', 'fe26c404a8cf17fb35b64a280b0eddab1ff4842c',
+                                   '70a32e7deac3f048e9ad1ff8380b844994d6c9934a27b439b9192d88b7113552', '60fa3c7bb75a1998add77cb6d7ae30acc659b2550e3f0cc2382923c1b4e0f0af',
+                                   SEARCH_DISCOVERY_PINS),
         SEO_COMMERCIAL_RELEASE: (MANIFEST_COMMIT, SOURCE_COMMIT, MANIFEST_SHA256, OVERLAYS_SHA256, PINS),
         COMMUNITY_PUBLIC_RELEASE: ('8ec13adab6340bfa125c5039a3ca3bafac8b67ef', '92f42ed2aea5d32e9955a10f6da3eb193be92efd',
                                    'e1ad1a216432c2dfe590d7103e554eb75e8cb49ea4dbe1bd41c382d9cdd5ff1a',
