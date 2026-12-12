@@ -91,6 +91,7 @@ import reception_greeting_scope as reception_greeting
 import reception_playback_scope as reception_playback
 import reception_cdr_scope as reception_cdr
 import reception_summary_report_scope as reception_summary_report
+import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
@@ -193,6 +194,7 @@ PROFILE_NAMES = {
     reception_playback.RELEASE: reception_playback.RELEASE + '-profile.json',
     reception_cdr.RELEASE: reception_cdr.RELEASE + '-profile.json',
     reception_summary_report.RELEASE: reception_summary_report.RELEASE + '-profile.json',
+    reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
     reception_caller_name.RELEASE: reception_caller_name.RELEASE + '-profile.json',
     reception_corporate.RELEASE: reception_corporate.RELEASE + '-profile.json',
@@ -346,6 +348,7 @@ BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servern
 REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
+                                     reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
                                      reception_caller_name.RELEASE,
                                      *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
@@ -417,6 +420,8 @@ def profile(release=RELEASE):
         require(reception_cdr.matches(enrolled, reception_cdr.PROFILE_DIGEST), 'invalid_reception_cdr_profile')
     if release == reception_summary_report.RELEASE:
         require(reception_summary_report.matches(enrolled, reception_summary_report.PROFILE_DIGEST), 'invalid_reception_summary_report_profile')
+    if release == reception_ring_fallback.RELEASE:
+        require(reception_ring_fallback.matches(enrolled, reception_ring_fallback.PROFILE_DIGEST), 'invalid_reception_ring_fallback_profile')
     if release == reception_ring_preference.RELEASE:
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
     if release == reception_caller_name.RELEASE:
@@ -800,6 +805,10 @@ def validate_scope(rows, enrolled):
     if release == reception_summary_report.RELEASE:
         require(reception_summary_report.matches(enrolled, reception_summary_report.PROFILE_DIGEST) and reception_summary_report.matches(rows, reception_summary_report.ROWS_DIGEST),
                 'invalid_reception_summary_report_scope')
+        return
+    if release == reception_ring_fallback.RELEASE:
+        require(reception_ring_fallback.matches(enrolled, reception_ring_fallback.PROFILE_DIGEST) and reception_ring_fallback.matches(rows, reception_ring_fallback.ROWS_DIGEST),
+                'invalid_reception_ring_fallback_scope')
         return
     if release == reception_ring_preference.RELEASE:
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST) and reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST),
