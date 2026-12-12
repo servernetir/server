@@ -57,6 +57,9 @@ class CareersMenuLanguagesTest extends TestCase
                         self::assertLessThanOrEqual(80, mb_strlen($title));
                         self::assertSame($title, $dom->evaluate('string(//select[@id="cr-position"]/option['.$n.']/@value)'));
                         self::assertSame($title, $dom->evaluate('string((//main//details)['.$n.']//a/@data-position)'));
+                        $handler = $dom->evaluate('string((//main//details)['.$n.']//a/@onclick)');
+                        self::assertStringContainsString("role.value = this.dataset.position; role.dispatchEvent(new Event('change', { bubbles: true }))", $handler);
+                        self::assertStringNotContainsString($title, $handler);
                         self::assertSame(str_replace(':position', $title, $application['label']),
                             $dom->evaluate('string((//main//details)['.$n.']//a/@aria-label)'));
                     }
