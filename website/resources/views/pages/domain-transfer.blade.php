@@ -15,7 +15,9 @@
   | یک‌جا رزرو می‌کند (قانونِ ثبت‌شده در CLAUDE.md §۳).
   */
   $c    = require resource_path('content/domain-transfer.php');
-  $L    = fn (string $k) => lc($c[$k] ?? []);
+  $localCopy = in_array(app()->getLocale(), \App\Support\InternationalMarket::PILOT_LOCALES, true)
+      ? trans('domain-transfer') : [];
+  $L = fn (string $k) => $localCopy[$k] ?? lc($c[$k] ?? []);
   $isFa = app()->getLocale() === 'fa';
   $n    = fn ($v) => $isFa ? fa_num((string) $v) : (string) $v;
 

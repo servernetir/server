@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 final class InternationalMarketController extends Controller
 {
-    public function show(Request $request, string $marketLocale, string $marketPage): View
+    public function show(Request $request, string $marketLocale, string $marketPage): View|\Illuminate\Http\Response
     {
         $definition = InternationalMarket::pageDefinitions()[$marketPage] ?? null;
         abort_if($definition === null, 404);
@@ -41,8 +41,17 @@ final class InternationalMarketController extends Controller
                 ->with($market + ['marketFullHome' => true]);
         }
 
+        if ($shared && $marketPage === 'identity') {
+            return app(IdentityStorefrontController::class)->home(app(\App\Services\IdentityApi\Catalog::class), $market + ['marketFullHome' => true]);
+        }
+
         if ($shared && isset(PublicMenuPages::definitions()[$marketPage])) {
-            return PublicMenuPages::render($marketPage)->with($market + ['marketFullHome' => true]);
+            $view = PublicMenuPages::render($marketPage);
+            if ($definition['catalog'] === 'en.parts.category') {
+                $market['marketAlternates'] = $view->getData()['altUrls'];
+            }
+
+            return $view->with($market + ['marketFullHome' => true]);
         }
 
         if ($shared && isset($definition['storage'])) {
