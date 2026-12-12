@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/gpu-workspace.yml'
       - 'website/app/Services/Cloud/GpuWorkspace.php'
+      - 'website/app/Services/Cloud/GpuSshAccess.php'
+      - 'website/config/gpu_ssh.php'
       - 'website/app/Services/Cloud/Salad*.php'
       - 'website/app/Http/Controllers/Account/CloudServerController.php'
       - 'website/resources/views/account/cloud-server.blade.php'

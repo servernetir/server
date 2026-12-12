@@ -89,13 +89,41 @@
       <summary>{{ __('gpu-workspace.terminal') }}</summary>
       <p>{{ __('gpu-workspace.shell') }}</p>
       <code>nvidia-smi</code>
-      <p>{{ __('gpu-workspace.ssh') }}</p>
+      @if(! ($gpuSsh = \App\Services\Cloud\GpuSshAccess::panel($service)))
+        <p>{{ __('gpu-workspace.ssh') }}</p>
+      @endif
     </details>
     <details>
       <summary>{{ __('gpu-workspace.files') }}</summary>
       <p>{{ __('gpu-workspace.transfer') }}</p>
     </details>
   </div>
+  @if($gpuSsh)
+    <details id="gpu-ssh" @if($gpuSsh['fingerprint'] || $errors->has('gpu_ssh')) open @endif>
+      <summary>SSH / SFTP · {{ __('gpu-workspace.keyTitle') }}</summary>
+      @error('gpu_ssh')<p role="alert">{{ $message }}</p>@enderror
+      <form method="post" action="{{ lroute('account.cloud.gpu-ssh', $service) }}" autocomplete="off">
+        @csrf
+        @if($gpuSsh['fingerprint'])
+          <p>{{ __('gpu-workspace.expires') }} <bdi dir="ltr">{{ gmdate('Y-m-d H:i:s', $gpuSsh['expires']) }}</bdi></p>
+          <code>{{ $gpuSsh['fingerprint'] }}</code>
+          <p>{{ __('gpu-workspace.pinHelp') }}</p>
+          <code>{{ $gpuSsh['pin'] }}</code>
+          <code>ssh -p {{ $gpuSsh['port'] }} {{ $gpuSsh['address'] }}</code>
+          <code>sftp -P {{ $gpuSsh['port'] }} {{ $gpuSsh['address'] }}</code>
+          <button type="submit" class="pnl-btn" name="action" value="revoke">{{ __('gpu-workspace.revoke') }}</button>
+        @else
+          <p>{{ __('gpu-workspace.keyHelp') }}</p>
+          <code>ssh-keygen -lf ~/.ssh/id_ed25519.pub -E sha256</code>
+          <label for="gpu-ssh-fingerprint" dir="ltr">SHA256</label>
+          <input id="gpu-ssh-fingerprint" name="fingerprint" type="text" dir="ltr" spellcheck="false"
+            maxlength="50" required pattern="SHA256:[A-Za-z0-9+\/]{43}" placeholder="SHA256:…"
+            style="display:block;width:100%;min-width:0;margin:8px 0;padding:10px;box-sizing:border-box">
+          <button type="submit" class="pnl-btn" name="action" value="allow">{{ __('gpu-workspace.allow') }}</button>
+        @endif
+      </form>
+    </details>
+  @endif
   <details>
     <summary>{{ __('gpu-workspace.api') }}</summary>
     <p>{{ __('gpu-workspace.apiHelp') }}</p>

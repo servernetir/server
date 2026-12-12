@@ -1,5 +1,11 @@
 <?php
 
+// Only a detached Ed25519 signature from the isolated broker authenticates this exact request.
+\Illuminate\Support\Facades\Route::post('/system/gpu-ssh-lease',
+    [\App\Services\Cloud\GpuSshAccess::class, 'lease'])
+    ->middleware('throttle:120,1')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
+
 // Dedicated VM-console broker; HMAC replaces browser CSRF only on this exact route.
 \Illuminate\Support\Facades\Route::post('/system/vpstc-console-broker',
     [\App\Services\Cloud\VpsTcConsoleBroker::class, 'handle'])
@@ -535,6 +541,8 @@ $site = function (): void {
         // مدیریتِ سرورِ ابری — روشن/خاموش، نصبِ دوباره، رمز، کنسول، نمودارِ مصرف.
         // عملیاتِ حساس همه POST‌اند تا با یک لینکِ جعلی (CSRF/prefetch) اجرا نشوند.
         Route::get('/cloud/{service}', [Account\CloudServerController::class, 'show'])->name('cloud.show');
+        Route::post('/cloud/{service}/gpu-ssh', [\App\Services\Cloud\GpuSshAccess::class, 'change'])
+            ->name('cloud.gpu-ssh')->middleware('throttle:10,1');
         // ⚠️ این دو GET با زیرساخت تماس می‌گیرند، پس مثلِ POSTها سقف دارند.
         // بی‌سقف، یک حلقهٔ ساده با کوکیِ نشست سهمیهٔ APIِ **مشترکِ کلِ پروژه** را
         // می‌سوزاند و از آن لحظه تحویلِ سرورِ همهٔ مشتریانِ دیگر شکست می‌خورد.

@@ -25,4 +25,11 @@ return [
     'retry' => 'Giriş yapılamadı. Sayfayı yenileyip tekrar deneyin.',
     'manual' => 'Pano izni verilmedi. Jupyter parolasını gösterip elle kopyalayın, ardından Kopyalamadan aç seçeneğini kullanın.',
     'hidden' => 'Giriş bilgileri gizlendi.',
+    'keyTitle' => 'Ed25519 anahtarıyla bir saatlik erişim',
+    'keyHelp' => 'Bu komutu kendi cihazınızda çalıştırın. Yalnızca SHA256 parmak izini girin. Özel anahtarınızı asla göndermeyin.',
+    'allow' => 'Bir saatliğine izin ver',
+    'revoke' => 'SSH ve SFTP erişimini iptal et',
+    'pinHelp' => 'Bağlanmadan önce sunucu parmak izini karşılaştırın. Süre dolduğunda, izin iptal edildiğinde veya örnek değiştiğinde erişim sona erer.',
+    'invalidKey' => 'Açık anahtarınızın SHA256 parmak izini girin.',
+    'expires' => 'Bitiş zamanı (UTC)',
 ];
