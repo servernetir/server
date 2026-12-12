@@ -77,6 +77,7 @@ import contact_menu_fixed_scope as contact_menu_fixed
 import python_hosting_menu_scope as python_hosting_menu
 import python_hosting_catalog_scope as python_hosting_catalog
 import python_fit_localization_scope as python_fit_localization
+import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
 import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
@@ -167,6 +168,7 @@ PROFILE_NAMES = {
     python_hosting_menu.RELEASE: python_hosting_menu.RELEASE + '-profile.json',
     python_hosting_catalog.RELEASE: python_hosting_catalog.RELEASE + '-profile.json',
     python_fit_localization.RELEASE: python_fit_localization.RELEASE + '-profile.json',
+    menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
     menu_server_catalog.RELEASE: menu_server_catalog.RELEASE + '-profile.json',
     menu_hardware_transfer.RELEASE: menu_hardware_transfer.RELEASE + '-profile.json',
     menu_tools_solutions.RELEASE: menu_tools_solutions.RELEASE + '-profile.json',
@@ -324,7 +326,7 @@ BRAIN_AUDIT_PATHS = (
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
 REGULAR_SOURCE_RELEASES = frozenset((customer_panel.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, menu_server_catalog.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -405,6 +407,8 @@ def profile(release=RELEASE):
         require(python_hosting_catalog.matches(enrolled, python_hosting_catalog.PROFILE_DIGEST), 'invalid_python_hosting_catalog_profile')
     if release == python_fit_localization.RELEASE:
         require(python_fit_localization.matches(enrolled, python_fit_localization.PROFILE_DIGEST), 'invalid_python_fit_localization_profile')
+    if release == menu_cpu_labels.RELEASE:
+        require(menu_cpu_labels.matches(enrolled, menu_cpu_labels.PROFILE_DIGEST), 'invalid_menu_cpu_labels_profile')
     if release == menu_server_catalog.RELEASE:
         require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST), 'invalid_menu_server_catalog_profile')
     if release == menu_hardware_transfer.RELEASE:
@@ -782,6 +786,10 @@ def validate_scope(rows, enrolled):
     if release == python_fit_localization.RELEASE:
         require(python_fit_localization.matches(enrolled, python_fit_localization.PROFILE_DIGEST) and python_fit_localization.matches(rows, python_fit_localization.ROWS_DIGEST),
                 'invalid_python_fit_localization_scope')
+        return
+    if release == menu_cpu_labels.RELEASE:
+        require(menu_cpu_labels.matches(enrolled, menu_cpu_labels.PROFILE_DIGEST) and menu_cpu_labels.matches(rows, menu_cpu_labels.ROWS_DIGEST),
+                'invalid_menu_cpu_labels_scope')
         return
     if release == menu_server_catalog.RELEASE:
         require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST) and menu_server_catalog.matches(rows, menu_server_catalog.ROWS_DIGEST),
