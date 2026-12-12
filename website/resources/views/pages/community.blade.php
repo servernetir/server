@@ -2,7 +2,7 @@
 
 @section('faOnly', true)
 @section('title', 'دیسکورد ایرانی | ساخت سرور اختصاصی در ایران | سرورنت')
-@section('description', 'دیسکورد ایرانی با میزبانی ایران برای تیم‌ها و گروه‌ها. تصاویر محیط برنامه، امکانات گفت‌وگوی متنی و صوتی، پلن‌های ساعتی و ماهانه و تحویل دسترسی مدیر را ببینید.')
+@section('description', 'دیسکورد ایرانی با میزبانی ایران برای تیم‌ها و گروه‌ها. تصاویر محیط برنامه، امکانات گفت‌وگوی متنی و صوتی، پلن‌های یک‌ماهه تا سالانه و تحویل دسترسی مدیر را ببینید.')
 
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/community-product.css') }}">
@@ -118,7 +118,7 @@
       <div class="community-section-heading">
         <span class="community-eyebrow">منابع مشخص، انتخاب ساده</span>
         <h2 id="community-plans-title">پلن‌های دیسکورد ایرانی با میزبانی ایران</h2>
-        <p>بر اساس منابع موردنیاز گروهتان انتخاب کنید؛ پرداخت ساعتی یا ماهانه را در مرحلهٔ سفارش تعیین می‌کنید.</p>
+        <p>پلن مناسب گروهتان را انتخاب کنید. در مرحلهٔ سفارش می‌توانید دورهٔ یک‌ماهه، سه‌ماهه، شش‌ماهه یا سالانه را انتخاب کنید.</p>
       </div>
       @if(count($plans))
         <div class="community-plan-grid">
@@ -148,7 +148,7 @@
                 <div><dt>فضای ذخیره‌سازی</dt><dd><bdi>{{ $plan['disk'] }}</bdi></dd></div>
               </dl>
               <div class="community-plan-price">@if($plan['monthly'] > 0)<strong>{{ cloud_price($plan['monthly']) }}</strong> <span>در ماه</span>@else<strong>ماهانه عرضه نمی‌شود</strong>@endif</div>
-              <p class="community-plan-hourly">@if($plan['hourly'] > 0)یا <strong>{{ cloud_hourly_price($plan['hourly']) }}</strong> در ساعت@elseپرداخت ساعتی عرضه نمی‌شود@endif</p>
+              <p class="community-plan-term">حداقل خرید یک ماه · امکان خرید ۳، ۶ و ۱۲ ماهه</p>
               <a class="btn {{ $ramGb === 4 ? 'btn-primary' : 'btn-glass' }}" href="{{ $planHref }}">انتخاب پلن {{ $tierTitle }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               <p class="community-plan-included"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>راه‌اندازی خودکار و دسترسی مدیر</p>
             
@@ -156,7 +156,7 @@
           </article>
           @endforeach
         </div>
-        <p class="community-price-note">قیمت‌های ماهانه پیش از مالیات‌اند؛ مبلغ نهایی در مرحلهٔ سفارش نمایش داده می‌شود. پرداخت ساعتی از اعتبار کیف پول انجام می‌شود. پلن‌های قابل سفارش بر اساس ظرفیت موجود نمایش داده می‌شوند.</p>
+        <p class="community-price-note">قیمت‌های ماهانه پیش از مالیات‌اند؛ مبلغ نهایی در مرحلهٔ سفارش نمایش داده می‌شود. مبلغ کل هر دوره را هنگام انتخاب آن می‌بینید. پلن‌های قابل سفارش بر اساس ظرفیت موجود نمایش داده می‌شوند.</p>
       @else
         <div class="community-empty" role="status"><h3>ظرفیت تازه در راه است</h3><p>در حال حاضر پلنی برای خرید این سرویس در دسترس نیست.</p><a class="btn btn-glass" href="{{ lroute('contact') }}">پرسش دربارهٔ زمان عرضه</a></div>
       @endif
@@ -181,7 +181,7 @@
 
   <section class="community-section community-guide-section" id="community-seo-guide" aria-labelledby="community-seo-guide-title">
     <div class="container community-guide">
-      <div><span class="community-eyebrow">انتخاب مناسب برای نیاز شما</span><h2 id="community-seo-guide-title">دیسکورد ایرانی برای تیم، بازی و انجمن</h2><p>اگر با جست‌وجوی «دیسکورد ایرانی» به‌دنبال ساخت فضایی برای گروه خودتان هستید، این سرویس یک محیط مستقل با میزبانی ایران در اختیارتان می‌گذارد. کانال‌های متنی، اتاق‌های صوتی و نقش اعضا را در یک آدرس اختصاصی مدیریت می‌کنید.</p><p>برای انتخاب منابع، تعداد افراد هم‌زمان در گفت‌وگوی صوتی و حجم فایل‌ها را در نظر بگیرید. می‌توانید با یک پلن ساعتی شروع کنید و نیاز واقعی گروه را بسنجید؛ ظرفیت کاربران به الگوی استفاده بستگی دارد.</p></div>
+      <div><span class="community-eyebrow">انتخاب مناسب برای نیاز شما</span><h2 id="community-seo-guide-title">دیسکورد ایرانی برای تیم، بازی و انجمن</h2><p>اگر با جست‌وجوی «دیسکورد ایرانی» به‌دنبال ساخت فضایی برای گروه خودتان هستید، این سرویس یک محیط مستقل با میزبانی ایران در اختیارتان می‌گذارد. کانال‌های متنی، اتاق‌های صوتی و نقش اعضا را در یک آدرس اختصاصی مدیریت می‌کنید.</p><p>برای انتخاب منابع، تعداد افراد هم‌زمان در گفت‌وگوی صوتی و حجم فایل‌ها را در نظر بگیرید. می‌توانید با یک دورهٔ یک‌ماهه شروع کنید و نیاز واقعی گروه را بسنجید؛ ظرفیت کاربران به الگوی استفاده بستگی دارد.</p></div>
       <aside class="community-guide-card" aria-labelledby="community-existing-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><h3 id="community-existing-title">دنبال گروه‌های ایرانی موجود هستید؟</h3><p>برای پیدا کردن گروه‌ها و کامیونیتی‌های فارسی در Discord، راهنمای سرورهای ایرانی را ببینید.</p><a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی دیسکورد<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></aside>
     </div>
   </section>
@@ -193,8 +193,8 @@
         <details class="community-faq-item"><summary>آیا این سرویس، برنامهٔ رسمی Discord است؟<span aria-hidden="true">+</span></summary><p>این محصول، اپلیکیشن رسمی Discord یا نمایندگی آن نیست؛ یک سرویس مستقل گفت‌وگوی گروهی با میزبانی ایران است. حساب‌ها، دوستان، پیام‌ها و سرورهای قبلی Discord به‌صورت خودکار منتقل نمی‌شوند.</p></details>
         <details class="community-faq-item"><summary>پس از خرید چه چیزی تحویل می‌گیرم؟<span aria-hidden="true">+</span></summary><p>پس از آماده‌شدن سرویس، آدرس اختصاصی با HTTPS و دسترسی مدیر انجمن در حساب کاربری سرورنت شما نمایش داده می‌شود. از همان پنل می‌توانید وضعیت سرویس خود را ببینید.</p></details>
         <details class="community-faq-item"><summary>اعضای گروه چطور وارد می‌شوند؟<span aria-hidden="true">+</span></summary><p>هر عضو در آدرس اختصاصی سرویس شما حساب می‌سازد و با دعوت‌نامه به انجمن می‌پیوندد. حساب و عضویت او متعلق به همین محیط مستقل است.</p></details>
-        <details class="community-faq-item"><summary>کدام پلن برای گروه من مناسب است؟<span aria-hidden="true">+</span></summary><p>تعداد کاربران هم‌زمان، تماس‌های صوتی و حجم فایل‌ها روی منابع موردنیاز اثر می‌گذارند. برای شروع و سنجیدن نیاز گروه، پلن ساعتی کوچک‌تر را امتحان کنید؛ برای مصرف بیشتر، منابع بالاتر را در نظر بگیرید.</p></details>
-        <details class="community-faq-item"><summary>پرداخت ساعتی و ماهانه چه تفاوتی دارند؟<span aria-hidden="true">+</span></summary><p>در پرداخت ساعتی، هزینه از اعتبار کیف پول کسر می‌شود. در پرداخت ماهانه، هزینهٔ دوره هنگام سفارش مشخص است. نرخ هر دو روش در پلن‌ها و مبلغ نهایی پیش از ثبت سفارش نمایش داده می‌شود.</p></details>
+        <details class="community-faq-item"><summary>کدام پلن برای گروه من مناسب است؟<span aria-hidden="true">+</span></summary><p>تعداد کاربران هم‌زمان، تماس‌های صوتی و حجم فایل‌ها روی منابع موردنیاز اثر می‌گذارند. برای شروع و سنجیدن نیاز گروه، پلن کوچک‌تر را برای یک ماه امتحان کنید؛ برای مصرف بیشتر، منابع بالاتر را در نظر بگیرید.</p></details>
+        <details class="community-faq-item"><summary>حداقل دورهٔ خرید و گزینه‌های تمدید چیست؟<span aria-hidden="true">+</span></summary><p>حداقل دورهٔ خرید یک ماه است. برای خرید یا تمدید، یکی از دوره‌های یک‌ماهه، سه‌ماهه، شش‌ماهه یا سالانه را انتخاب کنید. مبلغ کل دوره پیش از پرداخت نمایش داده می‌شود.</p></details>
         <details class="community-faq-item"><summary>مدیر انجمن چه دسترسی‌هایی دارد؟<span aria-hidden="true">+</span></summary><p>مدیر می‌تواند کانال متنی و اتاق صوتی بسازد، نقش اعضا و سطح دسترسی آن‌ها را تنظیم کند و دعوت‌نامه‌های گروه را مدیریت کند.</p></details>
       </div>
       <div class="community-closing"><div><h2>جای گفت‌وگوی گروهتان را بسازید</h2><p>پلن‌ها را مقایسه کنید و از منابع مناسب گروهتان شروع کنید.</p></div><a class="btn btn-primary" href="#community-plans">مشاهدهٔ پلن‌ها<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
