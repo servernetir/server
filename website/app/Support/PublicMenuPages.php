@@ -22,6 +22,7 @@ final class PublicMenuPages
             return $pages;
         }
         $pages = [
+            'about' => ['/about', 'about', []],
             'dnslookup' => ['/dns-lookup', 'hub.dns', []],
             'networkscan' => ['/network-scan', 'hub.network', []],
             'webtools' => ['/webtools', 'webtools.index', []],
@@ -67,6 +68,7 @@ final class PublicMenuPages
         $params = $definition['params'];
 
         return match ($definition['catalog']) {
+            'en.about' => self::aboutPage($locale) !== null,
             'en.blog.index', 'en.docs.index', 'en.knowledge' => filled(config('menu-reading.'.$locale.'.groups.blog')) && filled(config('menu-reading.'.$locale.'.groups.docs')),
             'en.servers.index' => trans()->hasForLocale('shop_seo.servers_hub_title', $locale),
             'en.servers.show' => filled(config('menu-hardware.copy.'.$params['slug'].'.'.$locale.'.hero_d')),
@@ -90,6 +92,40 @@ final class PublicMenuPages
         };
     }
 
+    private static function aboutPage(string $locale): ?array
+    {
+        $page = config('pages.about');
+        $copy = config('menu-about.'.$locale);
+        if (! is_array($page) || ! is_array($copy)) {
+            return null;
+        }
+
+        $expected = ['hero' => $page['en'], 'values_title' => 'Our values'];
+        foreach (['stats', 'story', 'values'] as $group) {
+            $expected[$group] = array_column($page[$group], 'en');
+        }
+        $reference = \Illuminate\Support\Arr::dot($expected);
+        $local = \Illuminate\Support\Arr::dot($copy);
+        if (array_diff_key($reference, $local) || array_diff_key($local, $reference)) {
+            return null;
+        }
+        foreach ($reference as $key => $original) {
+            if (! is_string($local[$key]) || trim($local[$key]) === '' || trim($local[$key]) === $original) {
+                return null;
+            }
+        }
+
+        $page[$locale] = $copy['hero'];
+        $page['values_title'] = $copy['values_title'];
+        foreach (['stats', 'story', 'values'] as $group) {
+            foreach ($page[$group] as $i => $item) {
+                $page[$group][$i][$locale] = $copy[$group][$i];
+            }
+        }
+
+        return $page;
+    }
+
     private static function hasGuide(string $slug, string $locale): bool
     {
         static $guides;
@@ -104,6 +140,7 @@ final class PublicMenuPages
         $params = $page['params'];
 
         return match ($page['catalog']) {
+            'en.about' => view('pages.content', ['slug' => 'about', 'page' => self::aboutPage(app()->getLocale())]),
             'en.blog.index', 'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [
                 'section' => ['readingblog' => 'blog', 'readingdocs' => 'docs', 'readinghub' => 'knowledge'][$id],
                 'copy' => config('menu-reading.'.app()->getLocale()),
