@@ -17,6 +17,10 @@ use App\Services\CloudPhone\ReceptionCallRecovery;
 use App\Services\CloudPhone\ReceptionRecording;
 use App\Services\Dns\HostingDnsStatus;
 use App\Services\Finance\Wallet;
+use App\Support\CardRedactor;
+use App\Support\IranianPhone;
+use App\Support\Jalali;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -177,7 +181,7 @@ final class ReceptionDeskController extends Controller
         // a missed call just because Ended has not arrived.
         $calls = $this->calls()->orderByDesc('started_at')->orderByDesc('id')->limit(40)->get();
 
-        return response()->json(['ready' => true, 'calls' => $calls->map(fn (PhoneCall $call) => $this->row($call))->values()]);
+        return response()->json(['ready' => true, 'server_time' => now()->toIso8601String(), 'calls' => $calls->map(fn (PhoneCall $call) => $this->row($call))->values()]);
     }
 
     public function history(Request $request, ReceptionRecording $recordings)
@@ -270,7 +274,7 @@ final class ReceptionDeskController extends Controller
         return response()->json($dns->check($hosting));
     }
 
-    private function customerCard(Customer $customer, Wallet $wallet): array
+    private function contactName(Customer $customer): array
     {
         $identity = $customer->identityVerification()
             ->where('status', 'verified')->first(['first_name', 'last_name', 'status']);
@@ -278,6 +282,12 @@ final class ReceptionDeskController extends Controller
         $contact = $identity && trim($identity->first_name.' '.$identity->last_name) !== '' ? $identity : $profile;
         $name = trim($contact?->first_name.' '.$contact?->last_name);
         $surname = trim((string) $contact?->last_name);
+        return [$name, $surname];
+    }
+
+    private function customerCard(Customer $customer, Wallet $wallet): array
+    {
+        [$name, $surname] = $this->contactName($customer);
         $balance = null;
         $available = null;
         try {
@@ -332,7 +342,127 @@ final class ReceptionDeskController extends Controller
             'more_services' => $moreServices,
             'domains' => $domains,
             'more_domains' => $moreDomains,
+            'tickets' => $this->ticketPage($customer, 1),
         ];
+    }
+
+    /** Never expose message bodies, staff notes, attachments or an admin link. */
+    private function ticketPage(Customer $customer, int $page): ?array
+    {
+        try {
+            $tickets = $customer->tickets()->orderByDesc('created_at')->orderByDesc('id')
+                ->paginate(6, ['subject', 'created_at'], 'page', $page);
+            return [
+                'total' => $tickets->total(), 'page' => $tickets->currentPage(),
+                'has_more' => $tickets->hasMorePages(),
+                'items' => $tickets->getCollection()->map(fn ($ticket) => [
+                    'subject' => CardRedactor::mask((string) $ticket->subject),
+                    'created_at' => $ticket->created_at?->toIso8601String(),
+                ])->values(),
+            ];
+        } catch (\Throwable) {
+            Log::warning('Reception ticket titles unavailable.');
+            return null;
+        }
+    }
+
+    public function tickets(Request $request, string $id, CustomerMatcher $matcher)
+    {
+        abort_unless($this->ready(), 503);
+        $check = Validator::make($request->all(), ['page' => ['required', 'integer', 'min:1', 'max:10000']]);
+        if ($check->fails()) return response()->json(['message' => 'شماره صفحه معتبر نیست.'], 422);
+        $input = $check->validated();
+        $call = $this->calls()->whereKey($id)->firstOrFail();
+        [, $customer] = $this->matchCustomer($call, $matcher);
+        abort_unless($customer, 404);
+        return response()->json(['tickets' => $this->ticketPage($customer, (int) $input['page'])]);
+    }
+
+    private function searchText(?string $value): string
+    {
+        $map = array_combine(mb_str_split('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'), str_split('01234567890123456789'));
+        $text = strtr(mb_strtolower((string) $value), $map + ['ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک']);
+        return (string) preg_replace('/[\s\x{200C}\x{200D}\x{064B}-\x{065F}]+/u', '', $text);
+    }
+
+    public function summaries(Request $request, CustomerMatcher $matcher)
+    {
+        abort_unless($this->ready(), 503);
+        $check = Validator::make($request->all(), [
+            'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
+            'from' => ['nullable', 'string', 'max:10'], 'to' => ['nullable', 'string', 'max:10'],
+            'number' => ['nullable', 'string', 'max:24'], 'name' => ['nullable', 'string', 'max:120'],
+            'summary' => ['nullable', 'string', 'max:200'],
+        ]);
+        if ($check->fails()) return response()->json(['message' => 'مقادیر فیلترها را بررسی کنید.'], 422);
+        $input = $check->validated();
+        $calls = $this->calls();
+        $days = [];
+        foreach (['from', 'to'] as $field) {
+            if (trim($input[$field] ?? '') === '') continue;
+            $ymd = Jalali::parse($input[$field]);
+            if (!$ymd || $ymd[0] < 1300 || $ymd[0] > 1600) {
+                return response()->json(['message' => 'تاریخ شمسی معتبر وارد کنید.'], 422);
+            }
+            $days[$field] = Jalali::startOfDay($ymd[0], $ymd[1], $ymd[2], 'Asia/Tehran');
+        }
+        if (isset($days['from'], $days['to']) && $days['from']->gt($days['to'])) {
+            return response()->json(['message' => 'تاریخ پایان باید بعد از تاریخ شروع یا برابر آن باشد.'], 422);
+        }
+        if (isset($days['from'])) $calls->where('started_at', '>=', $days['from']->utc());
+        if (isset($days['to'])) $calls->where('started_at', '<', $days['to']->addDay()->utc());
+
+        $nameFilter = $this->searchText($input['name'] ?? '');
+        $textFilter = $this->searchText($input['summary'] ?? '');
+        $digits = IranianPhone::digits($input['number'] ?? '');
+        if (trim($input['number'] ?? '') !== '' && $digits === '') {
+            return response()->json(['message' => 'شماره را با رقم وارد کنید.'], 422);
+        }
+        $page = (int) ($input['page'] ?? 1);
+        $perPage = 15;
+        $result = [];
+        $count = 0;
+        $contacts = [];
+        // Search the encrypted notes only after call scoping. Do not copy plaintext
+        // into a search index, URL, cache, or the response for an unrelated page.
+        $query = $calls->select(['id', 'call_reference_id', 'caller_number', 'started_at'])
+            ->whereIn('call_reference_id', ReceptionCallNote::select('call_reference_id'))
+            ->addSelect([
+                'desk_summary' => ReceptionCallNote::select('summary')->whereColumn('call_reference_id', 'phone_calls.call_reference_id'),
+                'desk_name' => ReceptionCallNote::select('caller_name')->whereColumn('call_reference_id', 'phone_calls.call_reference_id'),
+            ])->withCasts(['desk_summary' => 'encrypted', 'desk_name' => 'encrypted'])
+            ->orderByDesc('started_at')->orderByDesc('id');
+        foreach ($query->lazy(60) as $call) {
+            $number = (string) $call->caller_number;
+            if ($digits !== '') {
+                $national = IranianPhone::normalize($number);
+                if (!str_contains(IranianPhone::digits($number), $digits)
+                    && (!$national || (!str_contains('0'.$national, $digits) && !str_contains('98'.$national, $digits)))) continue;
+            }
+            if ($textFilter !== '' && !str_contains($this->searchText($call->desk_summary), $textFilter)) continue;
+            $onPage = $count >= ($page - 1) * $perPage && $count < $page * $perPage;
+            if ($nameFilter === '' && !$onPage) {
+                $count++;
+                continue;
+            }
+            if (!isset($contacts[$number])) {
+                [, $customer] = $this->matchCustomer($call, $matcher);
+                $contacts[$number] = [$customer !== null, $customer ? $this->contactName($customer)[0] : ''];
+            }
+            [$matched, $registered] = $contacts[$number];
+            $name = $registered !== '' ? $registered : (string) $call->desk_name;
+            if ($nameFilter !== '' && !str_contains($this->searchText($name), $nameFilter)) continue;
+            $count++;
+            if ($onPage) {
+                $result[] = [
+                    'id' => (int) $call->id, 'started_at' => $call->started_at->toIso8601String(),
+                    'number' => $number, 'name' => $name, 'matched' => $matched, 'summary' => $call->desk_summary,
+                ];
+            }
+        }
+        return response()->json([
+            'items' => $result, 'total' => $count, 'page' => $page, 'has_more' => $count > $page * $perPage,
+        ]);
     }
 
     private function noteData(ReceptionCallNote $note): array

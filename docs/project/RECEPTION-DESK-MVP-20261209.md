@@ -60,3 +60,13 @@ The webhook remains authoritative. Saving a note never ends a call. After 30 sec
 Only the confirmed seconds and disposition are cached under a digest of the call and its event version. The desk projects the result onto a copy for polling, history, detail and recording authorization. No webhook rows, call aggregates or notes are rewritten. A new leg changes the key, a real hangup takes precedence, and loss of the cache triggers fresh verification on the next visits. Missing or conflicting evidence retains the existing unconfirmed state after two hours. Rechecks use the shared cache and slow down for old calls. A closed desk does not run a background poll.
 
 Release scope covers the recovery service, recording report reader and desk controller. Roll back the exact operator transaction to remove this projection. Its private cache entries expire without any database rollback.
+
+## Summary report, ticket titles and idle desk
+
+Both report shortcuts open `/admin/reception#summaries` in the same authenticated desk. Filter values travel in a CSRF-protected POST body. The report uses the existing rolling 30-day inbound-line scope and the call's Tehran start time. The inclusive Persian date range becomes UTC day boundaries. Number, displayed name and summary filters combine across pages. Encrypted notes stay in their original table. The report decrypts only in memory. An exact current match can supply a name. Otherwise only the manually recorded name is used.
+
+Opening an edit reads the latest note version. A write uses the existing scoped endpoint and optimistic concurrency guard. The editor keeps profile names read-only and never copies a registered name into a manual note. The profile view and main desk show ticket subjects and registration times after fresh exact matching, six per page. They expose no conversations, attachments, staff comments or admin navigation. A missing ticket response and an empty list have different states.
+
+With no active call, the desk clears the selected case a minute after hangup. A manual review or new input grants a minute to finish. Unsaved drafts remain in the current tab only, with anonymous recall controls while idle. The recent list does not reselect an expired call on every refresh. The next incoming call opens normally. Each history card contains its own status or play button. One shared audio element stays mounted during polling and pauses on a new ring.
+
+Release plan covers just the desk controller, role allowlist, reception routes, template and two versioned assets. There are no schema changes. Roll back the fixed release transaction as a unit.
