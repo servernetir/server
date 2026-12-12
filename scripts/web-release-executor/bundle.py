@@ -96,6 +96,7 @@ import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
 import storage_box_access_scope as storage_box_access
+import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
 import customer_panel_scope as customer_panel
 from community_backend_scope import (RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_profile as community_backend_profile,
@@ -161,6 +162,7 @@ BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
     storage_box_access.RELEASE: storage_box_access.RELEASE + '-profile.json',
+    storage_box_preview.RELEASE: storage_box_preview.RELEASE + '-profile.json',
     gpu_workspace.RELEASE: gpu_workspace.RELEASE + '-profile.json',
     customer_panel.RELEASE: customer_panel.RELEASE + '-profile.json',
     DOMAIN_REGISTRANT_RELEASE: 'domain-registrant-20261211-profile.json',
@@ -337,7 +339,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_caller_name.RELEASE,
@@ -388,6 +390,8 @@ def profile(release=RELEASE):
     require(enrolled['release'] == release, 'profile_release_mismatch')
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST), 'invalid_storage_box_access_profile')
+    if release == storage_box_preview.RELEASE:
+        require(storage_box_preview.matches(enrolled, storage_box_preview.PROFILE_DIGEST), 'invalid_storage_box_preview_profile')
     if release == gpu_workspace.RELEASE:
         require(gpu_workspace.matches(enrolled, gpu_workspace.PROFILE_DIGEST), 'invalid_gpu_workspace_profile')
     if release == customer_panel.RELEASE:
@@ -744,6 +748,10 @@ def validate_scope(rows, enrolled):
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST)
                 and storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST), 'invalid_storage_box_access_scope')
         return
+    if release == storage_box_preview.RELEASE:
+        require(storage_box_preview.matches(enrolled, storage_box_preview.PROFILE_DIGEST)
+                and storage_box_preview.matches(rows, storage_box_preview.ROWS_DIGEST), 'invalid_storage_box_preview_scope')
+        return
     if release == gpu_workspace.RELEASE:
         require(gpu_workspace.matches(enrolled, gpu_workspace.PROFILE_DIGEST)
                 and gpu_workspace.matches(rows, gpu_workspace.ROWS_DIGEST), 'invalid_gpu_workspace_scope')
@@ -1076,6 +1084,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
     if enrolled['release'] == storage_box_access.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
+    if enrolled['release'] == storage_box_preview.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_preview_overlays')
     if enrolled['release'] == gpu_workspace.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_gpu_workspace_overlays')
     if enrolled['release'] == customer_panel.RELEASE:
