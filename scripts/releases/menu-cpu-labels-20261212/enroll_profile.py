@@ -23,12 +23,12 @@ RELEASE = 'menu-cpu-labels-20261212'
 NEW = {RELEASE + '-profile.json', 'menu_cpu_labels_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "d4ba43dcebaf974f98e016e92b183751283b3728b8bf793c69e7db8cb2d33dca",
+    "bundle.py": "89966c64989c399ab212901fb4ad5237f1c36be763403e7b59b63a62cf73137c",
     "transaction.py": "c062d709de31118d690f5ba2c8c6f5824fe54186f027ef172b697a5145f66619",
     "release_operator.py": "bbbdf748d680c50fd7501b01a158bdb5496c3980d26b4d30630bc9069ab37460"
 }
 AFTER = {
-    "bundle.py": "423ba1feec188e6edcc53e803c7dbccfc182cdb92d6346d678198e72978f47bd",
+    "bundle.py": "02c3f6c866647965cdba7a6cdec4ea8aaca3f9b79f304366d89848d2292c4d95",
     "transaction.py": "85d5c263d478827eb59d7d8c03b32f4198bb3b2fc0c6d2abd2d6e9adff2c5743",
     "release_operator.py": "d604d908d4c4bf7653af70c5bc882f6e835367657eac9245dcd282ee2e4e4c35",
     "menu_cpu_labels_scope.py": "76d964c4e13d49b3a2f074ce248887f79fb486ccdb671ad350cff519ae300b8f",

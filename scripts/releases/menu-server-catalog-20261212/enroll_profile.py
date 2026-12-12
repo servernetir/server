@@ -23,12 +23,12 @@ RELEASE = 'menu-server-catalog-20261212'
 NEW = {RELEASE + '-profile.json', 'menu_server_catalog_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "ee94deb88b856a74f0838c5db52eb20aa9be0980821a4c70554f2307e8056282",
+    "bundle.py": "beaf30ebe907e1fc61e88bb54d561560e7c70de227ef50bcbae3532641ccedc2",
     "transaction.py": "e3df55a4c5e169b6d9dc509e19ed908196b489c59e14cacbcbda09c6e9bd19c6",
     "release_operator.py": "fb89b23b3d76e0f3ef823921e7b7f940908a4baef9cb0530e95ca37b065f89ba"
 }
 AFTER = {
-    "bundle.py": "d4ba43dcebaf974f98e016e92b183751283b3728b8bf793c69e7db8cb2d33dca",
+    "bundle.py": "89966c64989c399ab212901fb4ad5237f1c36be763403e7b59b63a62cf73137c",
     "transaction.py": "c062d709de31118d690f5ba2c8c6f5824fe54186f027ef172b697a5145f66619",
     "release_operator.py": "bbbdf748d680c50fd7501b01a158bdb5496c3980d26b4d30630bc9069ab37460",
     "menu_server_catalog_scope.py": "abe81359a09d496cf94dd3e50afe0ff8ec6a1ff5bd8d693e1ab8a15796a564d6",
