@@ -11,7 +11,10 @@ views = site / 'resources/views/reception'
 page = (views / 'index.blade.php').read_text().replace("@include('reception.guide')", (views / 'guide.blade.php').read_text())
 page = re.sub(r"{{ route\('reception\.(\w+)'.*?}}", lambda m: '/call/0' if m[1] == 'detail' else '/' + m[1], page)
 page = re.sub(r'<link rel="icon".*?>', '', page)
-page = re.sub(r'<datalist id="araz-examples">.*?</datalist>', '<datalist id="araz-examples"><option value="روی GPU ترمینال دارم؟" data-answer="پاسخ Jupyter"></option></datalist>', page, flags=re.S)
+page = re.sub(r'<datalist id="araz-examples">.*?</datalist>', '''<datalist id="araz-examples">
+    <option value="روی GPU ترمینال دارم؟" data-answer="پاسخ Jupyter"></option>
+    <option value="فاکتور رسمی می‌دید؟" data-answer="پاسخ رسمی شرکت"></option>
+</datalist>''', page, flags=re.S)
 css = (site / 'public/assets/css/reception-desk.css').read_text()
 page = re.sub(r'<link rel="stylesheet".*?>', lambda _: '<style>' + re.sub(r'@font-face\{[^}]+\}', '', css) + '</style>', page)
 page = re.sub(r'{{.*?}}|@csrf|@if\(.*?\)\)|@endif', '', page)
@@ -95,6 +98,12 @@ window.addEventListener('load', () => setTimeout(async () => {
             assert(row && row.textContent.includes(expected), 'keyword ' + term);
             if (term !== 'ترمینال') assert(row.textContent.includes('۰۹۱۴۲۲۲۳۳۴۳'), 'parts contact');
         }
+        for (const [term, expected] of [['شرکت حقوقی','حقوقی'],['سامانه مودیان','مؤدیان'],['نظام صنفی','مجوز'],['کد اقتصادی','ثبتی']]) {
+            id('faq-search').value = term;
+            id('faq-search').dispatchEvent(new Event('input'));
+            const row = [...id('faq-list').children].find(item => !item.hidden);
+            assert(row && row.querySelector('summary').textContent.includes(expected), 'company search ' + term);
+        }
         id('faq-search').value = 'P440ar';
         id('faq-search').dispatchEvent(new Event('input'));
         id('parts-search').requestSubmit();
@@ -103,6 +112,9 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('araz-question').value = 'روی GPU ترمینال دارم؟';
         id('araz-form').requestSubmit();
         assert(id('araz-result').textContent.includes('Jupyter'), 'instant phone answer');
+        id('araz-question').value = 'فاکتور رسمی میدید؟';
+        id('araz-form').requestSubmit();
+        assert(id('araz-result').textContent.includes('پاسخ رسمی شرکت'), 'instant company answer');
         id('araz-question').value = 'سرویس نمونه چطور کار می‌کند؟';
         id('araz-form').requestSubmit();
         await new Promise(resolve => setTimeout(resolve, 50));

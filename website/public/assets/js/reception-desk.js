@@ -50,8 +50,9 @@
         $('araz-result').textContent = '';
         arazForm.querySelector('button').disabled = false;
     }
-    const arazKey = value => value.toLocaleLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک')
-        .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const foldSearch = value => value.toLocaleLowerCase('fa').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ؤ/g,'و')
+        .replace(/[\u064b-\u065f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const arazKey = value => foldSearch(value).replace(/ /g,'');
     $('araz-question')?.addEventListener('input', () => {
         arazRequest?.abort();
         arazRequest = null;
@@ -63,7 +64,8 @@
         const field = $('araz-question'), result = $('araz-result');
         const question = field.value.trim();
         if (question.length < 3 || arazRequest) return;
-        const quick = [...$('araz-examples').options].find(option => arazKey(option.value) === arazKey(question));
+        const key = arazKey(question);
+        const quick = [...$('araz-examples').options].find(option => arazKey(option.value) === key);
         if (quick?.dataset.answer) {
             result.textContent = quick.dataset.answer;
             field.select();
@@ -489,8 +491,6 @@
         output.append(make('p', purchaseInfo, 'small'), allResults);
     });
 
-    const foldSearch = value => value.toLocaleLowerCase('fa').replace(/ي/g,'ی').replace(/ك/g,'ک')
-        .replace(/[\u064b-\u065f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     const entries = Array.from($('faq-list').children, item => ({
         item, text: foldSearch(item.dataset.topic+' '+item.textContent), topic: foldSearch(item.dataset.topic)
     }));

@@ -141,6 +141,23 @@
           <p>{{ $ticketHumanReply }}</p>
         </details>
     </details>
+    <details name="desk-question" data-topic="شرکت شخص اشخاص حقوقی خرید حقوقی شرکتی سازمانی همکاری حقوقی ما شرکت حقوقی هستیم میتونیم حقوقی کار کنیم باهم دیگه">
+      <summary>ما شرکت حقوقی هستیم، می‌تونیم با شما همکاری کنیم؟</summary>
+      <p>{{ \App\Services\Hermes\ReceptionAraz::CORPORATE }}</p>
+    </details>
+    <details name="desk-question" data-topic="فاکتور رسمی فاکتور حقوقی شرکت صورتحساب صورت حساب الکترونیکی سامانه مؤدیان مالیات مالیاتی دارایی ارسال ثبت">
+      <summary>فاکتور رسمی رو به سامانهٔ مؤدیان می‌فرستید؟</summary>
+      <p>{{ \App\Services\Hermes\ReceptionAraz::INVOICING }}</p>
+    </details>
+    <details name="desk-question" data-topic="اطلاعات شرکت نام ثبتی مشخصات شماره ثبت شناسه ملی کد اقتصادی درباره ما">
+      <summary>مشخصات ثبتی شرکت رو از کجا ببینم؟</summary>
+      <p>{{ \App\Services\Hermes\ReceptionAraz::REGISTRATION }}</p>
+      <p><a href="https://servernet.cloud/about" target="_blank" rel="noopener noreferrer">مشاهدهٔ مشخصات ثبتی شرکت</a></p>
+    </details>
+    <details name="desk-question" data-topic="مجوزها قانونی سازمان نظام صنفی رایانه ای کشور نصر اینماد ای نماد اعتماد الکترونیکی">
+      <summary>مجوز نظام صنفی و اینماد دارید؟</summary>
+      <p>{{ \App\Services\Hermes\ReceptionAraz::LICENSES }}</p>
+    </details>
     <details name="desk-question" data-topic="فروش سازمانی"><summary>برای خرید سازمانی یا کانفیگ سفارشی چه اطلاعاتی لازم است؟</summary><p>نوع خدمت، تعداد سرویس، کشور، مشخصات فنی، زمان‌بندی و راه تماس را ثبت کنید تا واحد فروش سازمانی بررسی کند و با مشتری تماس بگیرد.</p></details>
     <details name="desk-question" data-topic="مدیریت سرور">
       <summary>خدمات مدیریت سرور و DevOps دارید؟</summary>
