@@ -40,12 +40,20 @@ class TicketController extends Controller
 
     public function create(): View
     {
+        $lang = request()->query('verify');
+        if (\App\Support\ManagedVerify::supported($lang)) {
+            return view('account.verify-request', AccountController::shell('tickets') + \App\Support\ManagedVerify::data($lang));
+        }
         return view('account.ticket-new', AccountController::shell('tickets'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $customer = Auth::guard('customer')->user();
+
+        if ($request->has('verify')) {
+            \App\Support\ManagedVerify::prepareTicket($request);
+        }
 
         $data = $request->validate([
             'subject'    => ['required', 'string', 'max:200'],
