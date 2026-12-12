@@ -124,13 +124,16 @@ class OtpService
             }
         }
 
-        $code = $this->randomCode();
+        $managed = !$smsOnly && $beforeDelivery===null && $channel==='sms'
+            && str_starts_with($destination,'+') && in_array($purpose,['login','register'],true)
+            && app(\App\Services\Messaging\NotifyGateway::class)->useInternal($channel,$destination,$purpose);
+        $code = $managed ? '' : $this->randomCode();
 
         $challengeData = [
             'channel'     => $channel,
             'destination' => $destination,
             'purpose'     => $purpose,
-            'code_hash'   => $this->hash($code),
+            'code_hash'   => $managed ? 'vn:'.bin2hex(random_bytes(24)) : $this->hash($code),
             'attempts'    => 0,
             'resends'     => ($active->resends ?? -1) + 1,
             'ip'          => $ip,
@@ -151,6 +154,13 @@ class OtpService
         // «به هیچ عنوان» روی صفحه نیاید. حالا همه‌ی شماره‌ها پیامک واقعی
         // می‌گیرند و درایور صف، اگر chat_id بله موجود باشد، هم‌زمان بله هم
         // می‌فرستد.
+        if ($managed) {
+            if (app(\App\Services\Messaging\NotifyGateway::class)->internal($purpose,$destination,$challenge->code_hash)) {
+                return new OtpIssue(true,challengeId:$challenge->id,expiresAt:$challenge->expires_at);
+            }
+            $challenge->forceFill(['expires_at'=>now()->subSecond()])->save();
+            return OtpIssue::fail(__('ui.auth_sms_stage_fail'));
+        }
         $sent = match ($channel) {
             'sms'   => $this->sendSms($destination, $code, $purpose),
             'email' => $this->sendEmail($destination, $code, $purpose),
@@ -244,7 +254,10 @@ class OtpService
         }
 
         // Compare-and-swap keeps the attempt budget and consumption atomic across workers.
-        $matches = hash_equals($challenge->code_hash, $this->hash($this->digits($code)));
+        $matches = str_starts_with($challenge->code_hash,'vn:')
+            ? ($channel==='sms' && $challenge->channel==='sms' && in_array($purpose,['login','register'],true)
+                && app(\App\Services\Messaging\NotifyGateway::class)->internal($purpose,$destination,$challenge->code_hash,$this->digits($code)))
+            : hash_equals($challenge->code_hash, $this->hash($this->digits($code)));
         $now = now();
         $updates = ['attempts' => DB::raw('attempts + 1')];
         if ($matches) {

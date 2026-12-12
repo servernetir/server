@@ -296,14 +296,15 @@ class RegisterController extends Controller
                 // دیتابیسِ لنگ = رفتارِ پیش‌فرض (مرحلهٔ پیامکی سرِ جایش)
             }
 
-            if (! $phoneStageOff && $sns->enabled() && str_starts_with((string) $reg['phone'], '+')) {
+            $managedVerify = app(\App\Services\Messaging\NotifyGateway::class)->useInternal('sms',(string)$reg['phone'],'register');
+            if (! $phoneStageOff && ($managedVerify || ($sns->enabled() && str_starts_with((string) $reg['phone'], '+')))) {
                 /*
                 | حسابِ AWS هنوز در SMS Sandbox؟ Publish به شمارهٔ تأییدنشده
                 | ۲۰۰ می‌دهد ولی هرگز تحویل نمی‌شود. راهِ دررو: خودِ AWS کد
                 | بفرستد (CreateSMSSandboxPhoneNumber) و ما همان را بسنجیم.
                 | شماره‌ای که قبلاً در سندباکس Verified شده مسیرِ عادی می‌رود.
                 */
-                if ($sns->sandboxMode() && $sns->sandboxStatus((string) $reg['phone']) !== 'Verified') {
+                if (!$managedVerify && $sns->sandboxMode() && $sns->sandboxStatus((string) $reg['phone']) !== 'Verified') {
                     if ($sns->sandboxAdd((string) $reg['phone'])) {
                         $reg['channel'] = 'sms';
                         $reg['sandbox'] = true;

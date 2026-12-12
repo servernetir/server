@@ -13,7 +13,7 @@ class IdentityPrivacy
 {
     public static function sensitive(Request $request): bool
     {
-        return $request->is('api/v1/identity*', 'api/internal/urmia-auth*', 'account/identity-api*', 'en/account/identity-api*', 'tr/account/identity-api*',
+        return $request->is('api/v1/verify*', 'api/v1/identity*', 'api/internal/urmia-auth*', 'account/identity-api*', 'en/account/identity-api*', 'tr/account/identity-api*',
             'admin/identity-api*', 'en/admin/identity-api*', 'tr/admin/identity-api*');
     }
 

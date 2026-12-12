@@ -9,6 +9,8 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+require __DIR__.'/verify.php';
+
 Route::prefix('api/v1/identity')->withoutMiddleware([
     StartSession::class,
     ShareErrorsFromSession::class,
