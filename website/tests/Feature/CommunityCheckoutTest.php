@@ -92,6 +92,27 @@ class CommunityCheckoutTest extends TestCase
         $this->assertSame(0, Service::count());
     }
 
+    public function test_selected_community_plan_survives_login_and_only_available_cards_can_be_prioritized(): void
+    {
+        $base = route('account.community.store');
+        $selected = $base.'?plan=fixture-c4';
+        $this->get($selected)->assertRedirect()->assertSessionHas('url.intended', $selected);
+
+        $card = app(ManagedCommunityCatalog::class)->cards()[0];
+        $alternative = array_replace($card, ['slug' => 'fixture-c2', 'name' => 'CV-2-2']);
+        $this->mock(ManagedCommunityCatalog::class)->shouldReceive('cards')->times(3)
+            ->andReturn([$alternative, $card]);
+
+        $this->actingAs($this->buyer, 'customer')->get(session('url.intended'))
+            ->assertOk()->assertSeeInOrder(['CV-2-4', 'پلن انتخاب‌شدهٔ شما', 'CV-2-2']);
+        foreach (['?plan=not-offered', '?plan[]=fixture-c4'] as $query) {
+            $this->get($base.$query)->assertOk()->assertSeeInOrder(['CV-2-2', 'CV-2-4'])
+                ->assertDontSee('پلن انتخاب‌شدهٔ شما');
+        }
+        $this->assertSame(0, Service::count());
+        $this->assertSame(0, Invoice::count());
+    }
+
     public function test_unavailable_configuration_wrong_template_or_stale_quote_cannot_create_an_invoice(): void
     {
         $this->verifyBuyer();
