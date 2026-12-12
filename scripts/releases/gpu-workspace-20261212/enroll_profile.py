@@ -31,8 +31,8 @@ AFTER = {
     "bundle.py": "b1941fd9726c6dc4920d73d9f9e1c8af8b748990cd661124ca5c93cb8aec60de",
     "transaction.py": "75124c8caf10f4ccfaefdd941fddd61a293008cb8920559f7929fe264288fc05",
     "release_operator.py": "a4cd0b2ef82a4c0806a4902cd540beec044243dec67f4614a3ea46bed5776234",
-    "gpu_workspace_scope.py": "4ed881c29b20bab2baf10d4a75d9064696cefb7abf748b07f8e347473444a9c8",
-    "gpu-workspace-20261212-profile.json": "7a53513dd93f358ce4cae0c2d2db063b010662991cb4e6e78d941b864241d9ce"
+    "gpu_workspace_scope.py": "4d882b95229abfde66bd7e900484924c09182af281f266fc217f1f04e5b88e86",
+    "gpu-workspace-20261212-profile.json": "090d447718b8ec91423e58407d094004bc23c445cd9d18cdd7bd6b6cc9a27ac4"
 }
 
 
