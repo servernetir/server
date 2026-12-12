@@ -29,6 +29,7 @@ import reception_greeting_scope as reception_greeting
 import reception_playback_scope as reception_playback
 import reception_cdr_scope as reception_cdr
 import reception_summary_report_scope as reception_summary_report
+import reception_ring_preference_scope as reception_ring_preference
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
@@ -271,6 +272,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_cdr_transaction_scope')
     if release == reception_summary_report.RELEASE and not reception_summary_report.matches(rows, reception_summary_report.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_summary_report_transaction_scope')
+    if release == reception_ring_preference.RELEASE and not reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
     if release == reception_caller_name.RELEASE and not reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_caller_name_transaction_scope')
     if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):

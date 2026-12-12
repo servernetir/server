@@ -299,6 +299,92 @@ window.addEventListener('load', () => setTimeout(async () => {
 }, 100));
 """
 js = (site / 'public/assets/js/reception-desk.js').read_text()
+# Reload a complete desk in the same frame and browser profile. Stub only the
+# device capabilities, never request the runner's real notification permission.
+alert_devices = """
+const pass = parent.round;
+recent = pass === 1 || pass === 3 ? [call] : [];
+let starts = 0, notices = 0, closed = 0, unlocked = pass !== 1;
+Object.defineProperty(document, 'hidden', {value: true});
+if (pass === 4) {
+    Object.defineProperty(window, 'localStorage', {get(){throw new Error('storage blocked');}});
+}
+window.Notification = class {
+    static permission = pass === 1 ? 'granted' : pass >= 3 ? 'denied' : 'default';
+    static requestPermission() {
+        parent.prompts++;
+        this.permission = 'granted';
+        return Promise.resolve('granted');
+    }
+    constructor(){ notices++; }
+    close(){ closed++; }
+};
+window.AudioContext = class {
+    state = unlocked ? 'running' : 'suspended';
+    currentTime = 0;
+    resume() {
+        if (!unlocked) return new Promise(() => {});
+        this.state = 'running';
+        this.onstatechange?.();
+        return Promise.resolve();
+    }
+    createOscillator(){ return {frequency:{},connect(){},start(){starts++;},stop(){}}; }
+    createGain(){ return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}; }
+};
+"""
+alert_checks = """
+window.addEventListener('load', () => setTimeout(async () => {
+    const button = document.getElementById('ring-toggle');
+    const on = () => button.getAttribute('aria-pressed') === 'true';
+    const check = (v, msg) => {if (!v) throw Error(msg);};
+    const tick = () => new Promise(resolve=>setTimeout(resolve,25));
+    try {
+        if (pass === 0) {
+            check(!on() && parent.prompts===0, 'opt in required');
+            button.click();
+            await tick();
+            check(on() && starts===2 && parent.prompts===1, 'explicit activation');
+        } else if (pass === 1) {
+            check(on() && !button.disabled && starts===0 && notices===1, 'restore, suspended audio, notification');
+            check(button.nextElementSibling.textContent.includes('کلیک'), 'audio hint');
+            unlocked = true;
+            document.body.click();
+            await tick();
+            document.getElementById('recent').click();
+            await tick();
+            check(on() && starts===2 && notices===1 && button.nextElementSibling.hidden, 'one deferred chime');
+            recent = [];
+            document.getElementById('recent').click();
+            await tick();
+            check(closed===1, 'close incoming notification');
+        } else if (pass === 2) {
+            check(on() && starts===0 && notices===0 && parent.prompts===1, 'silent reload without permission request');
+            recent = [call];
+            document.getElementById('recent').click();
+            await tick();
+            check(starts===2 && notices===0, 'restored sound independent of permission');
+            button.click();
+            check(!on(), 'manual mute');
+        } else if (pass === 3) {
+            check(!on() && starts===0 && notices===0, 'mute survives reload');
+            const key = 'servernet.reception.alerts.v1';
+            localStorage.setItem(key, '1');
+            window.dispatchEvent(new StorageEvent('storage', {key,newValue:'1'}));
+            check(on() && starts===0 && parent.prompts===1, 'cross-tab enable without preview');
+            localStorage.removeItem(key);
+            window.dispatchEvent(new StorageEvent('storage', {key,newValue:null}));
+            check(!on(), 'cross-tab reset');
+        } else {
+            button.click();
+            check(on() && starts===2 && button.nextElementSibling.textContent.includes('ذخیره'), 'storage blocked');
+            button.click();
+            check(!on() && parent.prompts===1, 'mute still works');
+        }
+        parent.nextDesk();
+    } catch (e) { parent.document.body.setAttribute('data-result', pass + ' ' + e.message); }
+}, 50));
+"""
+alerts = re.sub(r'<script defer[^>]*></script>', lambda _: '<script>' + fixture + alert_devices + js + alert_checks + '</script>', page)
 page = re.sub(r'<script defer[^>]*></script>', lambda _: '<script>' + fixture + js + checks + '</script>', page)
 chrome = shutil.which('google-chrome') or shutil.which('chromium')
 if not chrome:
@@ -316,3 +402,21 @@ with tempfile.TemporaryDirectory() as temp:
         if not status or status[1] != 'passed':
             raise SystemExit(f'Browser acceptance at {width}px: {status[1] if status else "incomplete"}')
         print(f'{width}px: full desk, FAQ, Araz, notes, tickets, summary report, inline audio and idle reset passed')
+    outer = root / 'alerts.html'
+    outer.write_text("""<body><script>
+        window.round = 0;
+        window.prompts = 0;
+        window.nextDesk = () => {
+            if (++window.round === 5) {document.body.setAttribute('data-result', 'passed'); return;}
+            const frame = document.querySelector('iframe');
+            frame.srcdoc = frame.srcdoc;
+        };
+        </script>""" + f'<iframe srcdoc="{escape(alerts, quote=True)}"></iframe></body>')
+    run = subprocess.run([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
+                          '--disable-dev-shm-usage', '--virtual-time-budget=4000',
+                          '--user-data-dir=' + str(root / 'alert-browser'), '--dump-dom', outer.as_uri()],
+                         capture_output=True, text=True, timeout=30, check=True)
+    status = re.search(r'<body data-result="([^"]+)">', run.stdout)
+    if not status or status[1] != 'passed':
+        raise SystemExit(f'Alert preference: {status[1] if status else "incomplete"}')
+    print('Alert preference: reload, permission, audio recovery, mute, cross-tab and blocked storage passed')

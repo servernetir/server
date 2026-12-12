@@ -103,8 +103,16 @@
     const usualTitle = document.title;
     let activeRings = new Set(), audioContext = null, alertsOn = false, notification = null;
     const ringToggle = $('ring-toggle');
+    // The preference belongs to this desk browser. Audio and notification
+    // permission are separate, transient capabilities and never overwrite it.
+    const alertKey = 'servernet.reception.alerts.v1';
+    const ringHint = make('span', '', 'small muted');
+    ringHint.setAttribute('role', 'status');
+    ringHint.hidden = true;
+    ringToggle.after(ringHint);
+    let storageFailed = false, waitingRing = null;
     function chime() {
-        if (audioContext?.state !== 'running') return;
+        if (!alertsOn || audioContext?.state !== 'running') return;
         for (const [offset, frequency] of [[0, 660], [.2, 880]]) {
             const osc = audioContext.createOscillator(), volume = audioContext.createGain();
             const t = audioContext.currentTime + offset;
@@ -116,37 +124,88 @@
             osc.start(t); osc.stop(t + .2);
         }
     }
-    ringToggle?.addEventListener('click', async () => {
-        if (ringToggle.disabled) return;
-        ringToggle.disabled = true;
-        try {
-            if (alertsOn) {
-                alertsOn = false;
-                notification?.close();
-            } else {
-                const Audio = window.AudioContext || window.webkitAudioContext;
-                if (Audio) {
-                    audioContext ??= new Audio();
-                    await audioContext.resume();
-                    chime();
-                }
-                alertsOn = audioContext?.state === 'running';
-                if ('Notification' in window) {
-                    if (Notification.permission === 'default') await Notification.requestPermission();
-                    alertsOn ||= Notification.permission === 'granted';
-                }
-            }
-        } catch { alertsOn = audioContext?.state === 'running'; }
-        finally {
-            ringToggle.disabled = false;
-            ringToggle.setAttribute('aria-pressed', String(alertsOn));
-            ringToggle.textContent = alertsOn ? 'خاموش‌کردن زنگ و اعلان' : 'فعال‌کردن زنگ و اعلان';
+    function renderAlerts() {
+        ringToggle.setAttribute('aria-pressed', String(alertsOn));
+        ringToggle.textContent = alertsOn ? 'خاموش‌کردن زنگ و اعلان' : 'فعال‌کردن زنگ و اعلان';
+        const hints = [];
+        if (storageFailed) hints.push('ذخیرهٔ تنظیم زنگ در این مرورگر ممکن نشد.');
+        if (alertsOn) {
+            if (!audioContext) hints.push('صدای زنگ در دسترس نیست.');
+            else if (audioContext.state !== 'running') hints.push('برای شنیدن زنگ روی صفحه کلیک کنید.');
+            if (!window.Notification || Notification.permission !== 'granted') hints.push('اعلان مرورگر مجاز نیست.');
         }
+        ringHint.textContent = hints.join(' ');
+        ringHint.hidden = !hints.length;
+    }
+    function soundStateChanged() {
+        renderAlerts();
+        if (alertsOn && audioContext?.state === 'running' && activeRings.has(waitingRing)) {
+            waitingRing = null;
+            chime();
+        }
+    }
+    function startSound(preview = false) {
+        if (!alertsOn) return;
+        try {
+            if (!audioContext || audioContext.state === 'closed') {
+                const Audio = window.AudioContext || window.webkitAudioContext;
+                audioContext = Audio ? new Audio() : null;
+                if (audioContext) audioContext.onstatechange = soundStateChanged;
+            }
+            // A blocked resume can stay pending until the next gesture. Never
+            // wait for it before saving the setting or allowing a manual mute.
+            if (audioContext && audioContext.state !== 'running') {
+                audioContext.resume().then(() => {
+                    if (preview && !activeRings.size) chime();
+                    soundStateChanged();
+                }, renderAlerts);
+            } else if (preview) chime();
+        } catch { /* Notification delivery can still work without audio. */ }
+        soundStateChanged();
+    }
+    function setAlerts(enabled, manual = false) {
+        alertsOn = enabled;
+        if (!enabled) {
+            waitingRing = null;
+            notification?.close();
+            notification = null;
+            renderAlerts();
+            return;
+        }
+        startSound(manual);
+        if (manual && window.Notification?.permission === 'default') {
+            try { Promise.resolve(Notification.requestPermission()).then(renderAlerts, renderAlerts); }
+            catch { renderAlerts(); }
+        }
+    }
+    function restoreAlerts() {
+        let value;
+        try { value = localStorage.getItem(alertKey); }
+        catch { return; }
+        storageFailed = false;
+        setAlerts(value === '1');
+    }
+    ringToggle.addEventListener('click', () => {
+        const enabled = !alertsOn;
+        try { localStorage.setItem(alertKey, enabled ? '1' : '0'); storageFailed = false; }
+        catch { storageFailed = true; }
+        setAlerts(enabled, true);
     });
+    window.addEventListener('storage', e => {
+        if (e.key === alertKey || e.key === null) restoreAlerts();
+    });
+    window.addEventListener('pageshow', e => { if (e.persisted) restoreAlerts(); });
+    function unlockSound(e) {
+        if (alertsOn && audioContext?.state !== 'running' && !ringToggle.contains(e.target)) startSound();
+    }
+    document.addEventListener('click', unlockSound, true);
+    document.addEventListener('keydown', unlockSound, true);
+    restoreAlerts();
     function updateRings(rows) {
         const ringing = rows.filter(row => row.ringing === true);
         const fresh = ringing.find(row => !activeRings.has(row.id));
         activeRings = new Set(ringing.map(row => row.id));
+        if (!activeRings.has(waitingRing)) waitingRing = null;
         if (!ringing.length) {
             document.title = usualTitle;
             notification?.close(); notification = null;
@@ -156,8 +215,9 @@
         if (!fresh) return;
         if (loadingTrack) stopPlayback(); else audio.pause();
         if (!alertsOn) return;
-        chime();
-        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        waitingRing = fresh.id;
+        startSound();
+        if (document.hidden && window.Notification?.permission === 'granted') {
             try {
                 notification?.close();
                 notification = new Notification('تماس ورودی سرورنت', {body:'برای پاسخ‌گویی میز منشی را باز کنید.', tag:'servernet-reception'});
