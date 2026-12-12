@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Http\Controllers\DomainSearchController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\PartsShopController;
+use App\Http\Controllers\ServerShopController;
 use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\TransactionalEmailController;
@@ -27,6 +28,12 @@ final class PublicMenuPages
             'transfer' => ['/domains/transfer', 'domain.transfer.page', []],
             'identity' => ['/identity-api', 'identity.home', []],
             'planner' => ['/parts/planner', 'parts.planner', []],
+            'readingblog' => ['/blog', 'blog.index', []],
+            'readingdocs' => ['/docs', 'docs.index', []],
+            'readinghub' => ['/knowledge', 'knowledge', []],
+            'servershome' => ['/servers', 'servers.index', []],
+            'dl380gen9' => ['/servers/hpe-proliant-dl380-gen9', 'servers.show', ['slug' => 'hpe-proliant-dl380-gen9']],
+            'dl380gen10' => ['/servers/hpe-proliant-dl380-gen10', 'servers.show', ['slug' => 'hpe-proliant-dl380-gen10']],
             'partshome' => ['/parts', 'parts.index', []],
             'domains' => ['/domains', 'domain.search', []],
             'solutions' => ['/solutions', 'solutions.index', []],
@@ -60,6 +67,9 @@ final class PublicMenuPages
         $params = $definition['params'];
 
         return match ($definition['catalog']) {
+            'en.blog.index', 'en.docs.index', 'en.knowledge' => filled(config('menu-reading.'.$locale.'.groups.blog')) && filled(config('menu-reading.'.$locale.'.groups.docs')),
+            'en.servers.index' => trans()->hasForLocale('shop_seo.servers_hub_title', $locale),
+            'en.servers.show' => filled(config('menu-hardware.copy.'.$params['slug'].'.'.$locale.'.hero_d')),
             'en.parts.index' => trans()->hasForLocale('shop_seo.parts_hub_h1', $locale),
             'en.parts.planner' => trans()->hasForLocale('equipment.planner_title', $locale),
             'en.parts.category' => filled(config('parts_content.'.$params['category'].'.meta.'.$locale)),
@@ -94,6 +104,12 @@ final class PublicMenuPages
         $params = $page['params'];
 
         return match ($page['catalog']) {
+            'en.blog.index', 'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [
+                'section' => ['readingblog' => 'blog', 'readingdocs' => 'docs', 'readinghub' => 'knowledge'][$id],
+                'copy' => config('menu-reading.'.app()->getLocale()),
+            ]),
+            'en.servers.index' => app(ServerShopController::class)->index(request()),
+            'en.servers.show' => app(ServerShopController::class)->show($params['slug']),
             'en.parts.index' => app()->call([app(PartsShopController::class), 'index']),
             'en.parts.planner' => app(PartsShopController::class)->planner(),
             'en.parts.category' => app(PartsShopController::class)->category(request(), $params['category']),

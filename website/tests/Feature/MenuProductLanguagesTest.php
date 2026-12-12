@@ -89,7 +89,7 @@ class MenuProductLanguagesTest extends TestCase
         config(['international-market.home_only_locales' => Market::PILOT_LOCALES,
             'international-market.shared_products_locales' => Market::PILOT_LOCALES]);
         $pages = Market::menuProducts();
-        self::assertCount(31, $pages);
+        self::assertCount(36, $pages);
         $this->get('https://servernet.cloud/fr/hosting/linux')->assertOk();
         $sitemap = array_column(Market::sitemapEntries(), 'loc');
         foreach (array_keys(Market::LANGUAGES) as $locale) {

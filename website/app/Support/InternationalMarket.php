@@ -48,6 +48,8 @@ final class InternationalMarket
 
     /** Only products using the standard storefront. Storage and n8n have separate controllers. */
     private const MENU_PRODUCTS = [
+        'dedicated' => ['germany', 'finland', 'managed'],
+        'vps' => ['international', 'trading'],
         'hosting' => ['wordpress', 'woocommerce', 'download', 'email', 'backup', 'linux', 'windows', 'reseller-linux', 'reseller-windows', 'reseller-wordpress', 'reseller-directadmin'],
         'domain' => ['popular-tlds', 'ir', 'persian', 'premium', 'reseller', 'backorder'],
         'services' => ['site-builder', 'premium-support', 'devops', 'security', 'wordpress-care', 'ssl', 'licenses', 'more'],

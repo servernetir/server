@@ -51,6 +51,10 @@ class ServerShopController extends Controller
             $altUrls[$locale] = route($prefix.'servers.index').($page > 1 ? '?page='.$page : '');
         }
 
+        foreach (\App\Support\InternationalMarket::sharedPageLocales('servershome') as $language) {
+            $altUrls[$language] = \App\Support\InternationalMarket::url($language, 'servershome').($page > 1 ? '?page='.$page : '');
+        }
+
         return view('pages.servers-index', [
             'brands' => (array) config('servers.brands'),
             'models' => $pagination->getCollection()->all(),
@@ -134,10 +138,42 @@ class ServerShopController extends Controller
             $rows = PhysicalServer::query()->active()->ordered()->get();
 
             if ($rows->isNotEmpty()) {
-                return $rows->keyBy('slug')->map->toShopArray()->all();
+                return $this->localizedCatalog($rows->keyBy('slug')->map->toShopArray()->all());
             }
         }
 
-        return (array) config('servers.models');
+        return $this->localizedCatalog((array) config('servers.models'));
+    }
+
+    private function localizedCatalog(array $models): array
+    {
+        $locale = app()->getLocale();
+        if (! in_array($locale, \App\Support\InternationalMarket::PILOT_LOCALES, true)) {
+            return $models;
+        }
+
+        $copy = config('menu-hardware');
+        foreach ($models as $slug => &$model) {
+            $base = $model['en'] ?? [];
+            $local = $model[$locale] ?? [];
+            foreach ($copy['copy'][$slug][$locale] ?? [] as $field => $value) {
+                if (($base[$field] ?? null) === ($copy['source'][$slug][$field] ?? null)) {
+                    $local[$field] ??= $value;
+                }
+            }
+            $local['tag'] ??= $copy['tags'][$base['tag'] ?? ''][$locale] ?? ($base['tag'] ?? '');
+            $model[$locale] = $local + $base;
+            foreach ($model['specs'] ?? [] as $i => $spec) {
+                if (isset($copy['specs'][$spec['en'] ?? ''][$locale])) {
+                    $model['specs'][$i][$locale] ??= $copy['specs'][$spec['en']][$locale];
+                }
+                if (isset($copy['labels'][$spec['label']['en'] ?? ''][$locale])) {
+                    $model['specs'][$i]['label'][$locale] ??= $copy['labels'][$spec['label']['en']][$locale];
+                }
+            }
+        }
+        unset($model);
+
+        return $models;
     }
 }
