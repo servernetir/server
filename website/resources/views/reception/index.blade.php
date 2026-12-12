@@ -23,25 +23,24 @@
     </div>
   </header>
   <main id="desk" data-poll="{{ route('reception.poll', [], false) }}" data-history="{{ route('reception.history', [], false) }}" data-detail="{{ route('reception.detail', ['id' => 0], false) }}" data-login="{{ route('reception.login', [], false) }}">
-    <div id="ring-banner" class="ring-banner" hidden>
-      <strong id="ring-message" role="status" aria-live="assertive"></strong>
-      <button id="ring-show" class="secondary" type="button">نمایش تماس</button>
-    </div>
     <div class="notice" id="notice" role="status" hidden></div>
     <div class="layout">
       <section class="panel primary" aria-labelledby="call-title">
-        <h2 class="panel-heading" id="call-title">پروندهٔ تماس</h2>
+        <div class="case-heading">
+          <h2 class="panel-heading" id="call-title">پروندهٔ تماس</h2>
+          <div id="call-switcher" role="group" aria-label="انتخاب پروندهٔ تماس" aria-live="polite" hidden></div>
+        </div>
         <div id="empty" class="empty"><span class="empty-symbol" aria-hidden="true">☎</span><h2>آماده پذیرش تماس</h2><p>با زنگ بعدی، مشخصات تماس اینجا نمایش داده می‌شود.</p></div>
         <div id="selected" hidden>
           <div class="call-top">
-            <div><span id="state" class="pill">تماس</span><h2 id="number" dir="ltr"></h2><p id="started" class="muted"></p><p id="ended" class="muted small"></p></div>
+            <div><span id="state" class="pill" role="status">تماس</span><h2 id="number" dir="ltr"></h2><p id="started" class="muted"></p><p id="ended" class="muted small"></p></div>
             <div class="clock"><span id="time-label" class="small muted">زمان سپری‌شده</span><strong id="duration" dir="ltr">—</strong></div>
           </div>
           <div class="call-entry">
             <section class="customer">
               <div class="customer-head"><div><h2 id="customer-name">در حال بررسی…</h2><span id="match-status" class="muted small"></span></div></div>
               <div class="greeting"><p id="greeting"></p><select aria-label="نحوهٔ خطاب" id="honorific" hidden>
-                <option value="">بدون عنوان</option><option value="آقای">آقای</option><option value="خانم">خانم</option>
+                <option value="">انتخاب عنوان</option><option value="آقای">آقای</option><option value="خانم">خانم</option>
               </select></div>
             </section>
 
@@ -52,7 +51,6 @@
               <input id="caller-name" maxlength="120" autocomplete="off" placeholder="نام اعلام‌شده توسط تماس‌گیرنده">
               <label for="summary">درخواست و راهنمایی انجام‌شده</label>
               <textarea id="summary" rows="2" maxlength="4000" required placeholder="مشتری چه خواست و چه راهنمایی یا پیگیری‌ای براش انجام شد؟"></textarea>
-              <p class="small muted">رمز و اطلاعات بانکی را در یادداشت ننویسید.</p>
               <div class="form-actions"><button type="submit" id="save" class="primary-button">ذخیره خلاصه تماس</button><button type="button" id="reload" class="secondary" hidden>بازخوانی نسخه سرور</button><span role="status" id="save-state" class="muted small"></span></div>
             </form>
           </div>

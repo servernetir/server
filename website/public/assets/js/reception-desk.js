@@ -29,7 +29,7 @@
     const dateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'medium'});
     const dateOnly = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', dateStyle:'medium'});
     const statuses = {incoming:'تماس ورودی',ended:'پایان‌یافته',missed:'بی‌پاسخ',unknown:'پایان تأیید نشده',active:'فعال',awaiting_provision:'در انتظار تحویل',suspended:'معلق',expired:'منقضی',pending:'در انتظار',failed:'ناموفق',provision_failed:'خطای تحویل',transferring:'در حال انتقال'};
-    const state = {rows:[], selection:null, detail:null, loaded:false, dirty:false, saving:false, polling:false, page:0, more:false, drafts:new Map(), detailSeq:0, ready:false};
+    const state = {rows:[], recent:[], selection:null, detail:null, loaded:false, dirty:false, saving:false, polling:false, page:0, more:false, drafts:new Map(), titles:new Map(), detailSeq:0, ready:false};
     const notice = (s,warn=false) => { $('notice').hidden=!s; $('notice').textContent=s; $('notice').classList.toggle('warn',warn); };
     const pill = (s,type) => { $('connection').textContent=s; $('connection').className='pill'+(type?' '+type:''); };
     const date = (v, only=false) => { const d = new Date(v); return v && Number.isFinite(d.getTime()) ? (only?dateOnly:dateTime).format(d) : '—'; };
@@ -99,7 +99,7 @@
         }
     });
     const usualTitle = document.title;
-    let activeRings = new Set(), alertCall = null, audioContext = null, alertsOn = false, notification = null;
+    let activeRings = new Set(), audioContext = null, alertsOn = false, notification = null;
     const ringToggle = $('ring-toggle');
     function chime() {
         if (audioContext?.state !== 'running') return;
@@ -145,15 +145,11 @@
         const ringing = rows.filter(row => row.ringing === true);
         const fresh = ringing.find(row => !activeRings.has(row.id));
         activeRings = new Set(ringing.map(row => row.id));
-        alertCall = fresh || ringing[0] || null;
-        $('ring-banner').hidden = !alertCall;
-        if (!alertCall) {
+        if (!ringing.length) {
             document.title = usualTitle;
             notification?.close(); notification = null;
             return;
         }
-        const label = 'تماس ورودی' + (alertCall.number ? ' از ' + alertCall.number : '');
-        if ($('ring-message').textContent !== label) $('ring-message').textContent = label;
         document.title = '☎ تماس ورودی | میز منشی';
         if (!fresh) return;
         $('recording-audio').pause();
@@ -164,16 +160,9 @@
                 notification?.close();
                 notification = new Notification('تماس ورودی سرورنت', {body:'برای پاسخ‌گویی میز منشی را باز کنید.', tag:'servernet-reception'});
                 notification.onclick = () => { window.focus(); notification?.close(); };
-            } catch { /* The in-page alert remains available. */ }
+            } catch { /* The case still displays the active call. */ }
         }
     }
-    $('ring-show')?.addEventListener('click', async () => {
-        if (!alertCall || state.saving) return;
-        state.page = 0;
-        $('pages').hidden = true;
-        await select(alertCall.id);
-        $('selected').scrollIntoView({block:'nearest'});
-    });
     let playback = 0;
     function stopPlayback() {
         ++playback;
@@ -218,9 +207,12 @@
     }
     function clearDesk() {
         updateRings([]);
+        state.recent = [];
+        state.titles.clear();
         stopPlayback();
         clearAraz();
         state.ready=false;state.detailSeq++;state.rows=[];state.selection=null;state.detail=null;state.loaded=false;state.dirty=false;state.page=0;state.more=false;state.drafts.clear();
+        renderSwitcher();
         $('calls').replaceChildren();$('pages').hidden=true;$('selected').hidden=true;$('empty').hidden=false;
         $('customer-name').textContent='';$('match-status').textContent='';$('greeting').textContent='';
         $('number').textContent='';$('started').textContent='';$('ended').textContent='';$('duration').textContent='—';$('last-event').textContent='';
@@ -238,8 +230,53 @@
     function make(tag, text, cls) { const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el; }
     function storeDraft() {
         if (state.selection && state.loaded && state.dirty) {
-            state.drafts.set(state.selection,{name:$('caller-name').value,summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
+            state.drafts.set(state.selection,{call:state.detail.call,name:$('caller-name').value,summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
         }
+    }
+    // Keep active calls independent of the history page and key all edits by call ID.
+    function renderSwitcher() {
+        const host = $('call-switcher');
+        const live = new Map(state.recent.filter(row => row.state === 'incoming')
+            .reverse().map(row => [row.id, row]));
+        const choices = new Map(live);
+        for (const [id, draft] of state.drafts) {
+            if (!choices.has(id)) choices.set(id, draft.call);
+        }
+        host.hidden = choices.size === 0 || (choices.size === 1 && choices.has(state.selection));
+        if (host.hidden) {
+            host.replaceChildren();
+            return;
+        }
+        const numbers = [...choices.values()].map(row => row.number);
+        const buttons = new Map([...host.children].map(button => [Number(button.dataset.id), button]));
+        let index = 0;
+        for (const [id, row] of choices) {
+            const active = live.has(id);
+            const duplicate = numbers.indexOf(row.number) !== numbers.lastIndexOf(row.number);
+            let label = active ? '' : 'پیش‌نویس';
+            if (active && !live.has(state.selection)) label = 'تماس در جریان';
+            if (duplicate) label = (label || 'تماس') + ' ' + fmt.format(index + 1);
+            let button = buttons.get(id);
+            if (!button) {
+                button = make('button');
+                button.type = 'button';
+                button.dataset.id = id;
+                button.addEventListener('click', () => {
+                    if (state.selection !== id) select(id);
+                });
+            }
+            const number = row.number || 'شماره نامشخص';
+            const caption = label ? label + ' · ' + number : number;
+            if (button.textContent !== caption) {
+                button.replaceChildren(label ? label + ' · ' : '', make('bdi', number));
+            }
+            button.className = 'secondary call-choice' + (active ? ' live-call' : '');
+            button.setAttribute('aria-pressed', String(id === state.selection));
+            button.setAttribute('aria-label', caption + '، ' + date(row.started_at));
+            if (host.children[index] !== button) host.insertBefore(button, host.children[index] || null);
+            index++;
+        }
+        for (const [id, button] of buttons) if (!choices.has(id)) button.remove();
     }
     const inbox = $('calls').closest('details');
     let checkingHistory = false, previousCheck = '', nextCheck = 0;
@@ -291,9 +328,15 @@
         checkHistory();
     }
     function renderClock() {
-        const call=state.rows.find(r=>r.id===state.selection)||state.detail?.call;
-        if (!call) return;
-        $('state').textContent=statuses[call.state]||'وضعیت نامشخص';
+        const call = state.recent.find(row => row.id === state.selection)
+            || state.rows.find(row => row.id === state.selection)
+            || state.detail?.call || state.drafts.get(state.selection)?.call;
+        if (!call) {
+            for (const id of ['number', 'started', 'ended', 'state', 'duration', 'time-label']) $(id).textContent = '';
+            return;
+        }
+        const status = call.state === 'incoming' ? 'تماس در جریان' : statuses[call.state] || 'وضعیت نامشخص';
+        if ($('state').textContent !== status) $('state').textContent = status;
         $('state').className='pill'+(call.state==='incoming'?' live':'');
         $('number').textContent=call.number||'شماره نامشخص';
         $('started').textContent='شروع تماس: '+date(call.started_at)+' (تهران)';
@@ -328,12 +371,15 @@
             return;
         }
         const surname = customer.surname?.trim();
-        const title = $('honorific').value;
+        const title = $('honorific').value || 'آقا/خانم';
         const clean = value => value.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
-        const address = surname ? (title ? title+' '+clean(surname) : clean(surname)+' عزیز') : '';
-        $('greeting').textContent = 'سلام، وقتتون بخیر'+(address ? '، '+address : '')+'. چطور می‌تونیم کمکتون کنیم؟';
+        const address = surname ? ' ' + title + ' ' + clean(surname) : '';
+        $('greeting').textContent = 'سلام وقتتون بخیر' + address + '، در خدمتتون هستیم.';
     }
-    $('honorific').addEventListener('change', renderGreeting);
+    $('honorific').addEventListener('change', () => {
+        state.titles.set(state.selection, $('honorific').value);
+        renderGreeting();
+    });
 
     const dnsLabels = {
         correct: 'نیم‌سرورها درست تنظیم شده‌اند.',
@@ -468,10 +514,10 @@
         const d=state.detail,c=d.customer;
         $('customer-name').textContent=c?(c.name||'مشتری با نام ثبت‌نشده'):'تماس‌گیرنده ناشناس';
         const matchStatus = $('match-status');
-        matchStatus.textContent = c ? 'تطبیق دقیق شماره — هویت تأیید نشده'
-            : (d.match === 'many' || d.match === 'local' ? 'شماره مبهم؛ اطلاعات مشتری نمایش داده نمی‌شود' : '');
+        matchStatus.textContent = !c && (d.match === 'many' || d.match === 'local')
+            ? 'شماره مبهم؛ اطلاعات مشتری نمایش داده نمی‌شود' : '';
         matchStatus.hidden = !matchStatus.textContent;
-        $('honorific').value='';
+        $('honorific').value=state.titles.get(state.selection) || '';
         $('honorific').hidden=!c?.surname;
         renderGreeting();
         renderHosting(c?.hosting || [], state.detailSeq);
@@ -493,6 +539,7 @@
         if (!discardDraft) storeDraft();
         else state.drafts.delete(id);
         const seq=++state.detailSeq; state.selection=id;state.detail=null;state.loaded=false;state.dirty=false;
+        renderSwitcher();
         $('empty').hidden=true;$('selected').hidden=false;
         $('account-fold').open=false;$('honorific').hidden=true;$('hosting-results').replaceChildren();
         $('customer-name').textContent='در حال بررسی…';$('customer-data').hidden=true;
@@ -502,6 +549,7 @@
         try {
             const d=await request(detailUrl(id));
             if(seq!==state.detailSeq)return;
+            if (d.call?.id !== id) throw new Error('پروندهٔ تماس مطابقت ندارد.');
             state.detail=d;state.loaded=true;$('caller-name').disabled=false;$('summary').disabled=false;
             renderDetail(state.drafts.get(id));
             if(state.drafts.has(id) && state.drafts.get(id).version!==(d.note?.version??0)){
@@ -519,24 +567,25 @@
             pill('متصل','live');
             const fresh = data.calls.find(row => row.ringing === true && !activeRings.has(row.id));
             updateRings(data.calls);
-            if (fresh && !state.dirty && !state.saving) {
+            state.recent = data.calls;
+            const currentLive = data.calls.some(row => row.id === state.selection && row.state === 'incoming');
+            const openNew = fresh && !currentLive && !state.dirty && !state.saving;
+            if (openNew) {
                 state.page = 0;
                 $('pages').hidden = true;
             }
             const incoming=data.calls.find(r=>r.state==='incoming');
             const latest=data.calls[0];
             $('last-event').textContent=latest?.last_event_at?'آخرین رویداد ثبت‌شده: '+date(latest.last_event_at):'هنوز رویدادی دریافت نشده است.';
-            if(state.page===0){
-                state.rows=data.calls;list(state.rows);
-                if(!state.selection && (incoming||latest)) await select((incoming||latest).id);
-                else if(fresh && fresh.id!==state.selection){
-                    if(state.dirty||state.saving){notice('تماس تازه دریافت شد؛ پیش‌نویس فعلی حفظ شده است. تماس تازه را از فهرست انتخاب کنید.',true);}
-                    else {await select(fresh.id);notice('تماس ورودی جدید دریافت شد.');}
-                }else if(!state.dirty && !state.saving)notice('');
-                renderClock();
-            }else if(fresh){
-                notice('تماس تازه دریافت شد؛ یادداشت فعلی حفظ شده است.',true);
+            if (state.page === 0) {
+                state.rows = data.calls;
+                list(state.rows);
             }
+            notice('');
+            if (!state.selection && (incoming || latest)) await select((incoming || latest).id);
+            else if (openNew) await select(fresh.id);
+            renderSwitcher();
+            renderClock();
         }catch(e){if(e.auth)return;pill('ارتباط پنل نامطمئن','error');notice('به‌روزرسانی تماس ناموفق بود. اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.',true);}
         finally{state.polling=false;}
     }
@@ -570,7 +619,7 @@
         try{
             const data=await request(detailUrl(id)+'/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({caller_name:$('caller-name').value,summary,version})});
             if(seq!==state.detailSeq)return;
-            state.detail.note=data.note;state.drafts.delete(id);state.dirty=false;$('save-state').textContent='خلاصه تماس ذخیره شد: '+date(data.note.updated_at);
+            state.detail.note=data.note;state.drafts.delete(id);state.dirty=false;renderSwitcher();$('save-state').textContent='خلاصه تماس ذخیره شد: '+date(data.note.updated_at);
         }catch(e){if(seq===state.detailSeq){$('save-state').textContent=e.message;if(e.status===409)$('reload').hidden=false;}}
         finally{state.saving=false;if(seq===state.detailSeq){$('save').disabled=!$('reload').hidden;$('caller-name').disabled=false;$('summary').disabled=false;}}
     });
