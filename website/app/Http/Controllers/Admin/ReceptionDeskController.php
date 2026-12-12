@@ -13,6 +13,7 @@ use App\Models\ServerPart;
 use App\Services\Hermes\ReceptionAraz;
 use App\Services\Shop\PartFinder;
 use App\Services\CloudPhone\CustomerMatcher;
+use App\Services\CloudPhone\ReceptionCallRecovery;
 use App\Services\CloudPhone\ReceptionRecording;
 use App\Services\Dns\HostingDnsStatus;
 use App\Services\Finance\Wallet;
@@ -28,6 +29,8 @@ use Illuminate\Support\Facades\RateLimiter;
 
 final class ReceptionDeskController extends Controller
 {
+    public function __construct(private readonly ReceptionCallRecovery $recovery) {}
+
     public function login(Request $request)
     {
         // Retire the runtime's legacy staff-login routing hint at the desk boundary.
@@ -144,6 +147,7 @@ final class ReceptionDeskController extends Controller
 
     private function row(PhoneCall $call): array
     {
+        $call = $this->recovery->forDesk($call);
         $state = $call->ended_at !== null
             ? ($call->answered === false ? 'missed' : 'ended')
             : (($call->last_event_at ?? $call->started_at)?->lt(now()->subHours(2)) ? 'unknown' : 'incoming');
@@ -183,7 +187,9 @@ final class ReceptionDeskController extends Controller
         $page = (int) ($validated['page'] ?? 1);
         $rows = $this->calls()->orderByDesc('started_at')->orderByDesc('id')->simplePaginate(40, ['*'], 'page', $page);
         if ($request->boolean('recordings')) {
-            $recordings->refreshHistory($rows->getCollection());
+            $recordings->refreshHistory($rows->getCollection()->map(
+                fn (PhoneCall $call) => $this->recovery->forDesk($call)
+            ));
             $rows->setCollection($rows->getCollection()->fresh());
         }
 
@@ -196,7 +202,8 @@ final class ReceptionDeskController extends Controller
     public function recording(Request $request, string $id, ReceptionRecording $recordings)
     {
         abort_unless($this->ready(), 503);
-        $call = $this->calls()->whereKey($id)->whereNotNull('ended_at')->firstOrFail();
+        $call = $this->recovery->forDesk($this->calls()->whereKey($id)->firstOrFail());
+        abort_unless($call->ended_at, 404);
         $record = $recordings->recordingId($call);
         if ($request->boolean('check')) {
             return response()->json(['available' => $record !== null]);
