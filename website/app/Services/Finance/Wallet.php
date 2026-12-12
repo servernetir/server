@@ -63,6 +63,10 @@ class Wallet
         $refunds = Schema::hasTable('wallet_refund_requests')
             ? $this->total(\App\Models\WalletRefundRequest::where('customer_id', $customerId)->where('currency_code', $currency)
                 ->whereIn('status', \App\Models\WalletRefundRequest::OPEN), 'amount_irt', $currentRead) : 0;
+        if ($currency==='IRT' && (self::$verifyTable ??= Schema::hasTable('verify_challenges'))) {
+            $traffic += $this->total(\App\Models\VerifyChallenge::where('customer_id',$customerId)
+                ->whereIn('state',['sending','pending','checking'])->where('expires_at','>',now()),'amount',$currentRead);
+        }
         $identity = 0;
         if (self::$identityTable ??= Schema::hasTable('identity_requests')) {
             $identity = $this->total(\App\Models\IdentityRequest::where('customer_id', $customerId)
@@ -104,6 +108,7 @@ class Wallet
 
     /** جدولِ رزروِ AI یک بار در هر پروسه پرسیده می‌شود (سرِ راهِ هر کسر است) */
     private static ?bool $aiTable = null;
+    private static ?bool $verifyTable = null;
     private static ?bool $identityTable = null;
 
     private static function aiReservationsTable(): bool
@@ -116,6 +121,7 @@ class Wallet
     {
         self::$aiTable = null;
         self::$identityTable = null;
+        self::$verifyTable = null;
     }
 
     /** در دسترس = دفتر − نگه‌دارنده‌ها */
