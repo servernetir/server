@@ -112,7 +112,7 @@ class BlogController extends Controller
 
         return [
             'canonical'      => lroute('blog.index').$suffix,
-            'altUrls'        => $alt,
+            'altUrls'        => $suffix === '' ? (\App\Support\PublicMenuPages::alternates() ?: $alt) : $alt,
             'listingNoindex' => false,
         ];
     }

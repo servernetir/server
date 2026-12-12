@@ -47,7 +47,7 @@ final class InternationalMarketController extends Controller
 
         if ($shared && isset(PublicMenuPages::definitions()[$marketPage])) {
             $view = PublicMenuPages::render($marketPage);
-            if ($definition['catalog'] === 'en.parts.category') {
+            if (in_array($definition['catalog'], ['en.parts.category', 'en.servers.index'], true)) {
                 $market['marketAlternates'] = $view->getData()['altUrls'];
             }
 
