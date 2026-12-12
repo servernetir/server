@@ -465,6 +465,8 @@ $site = function (): void {
         Route::get('/hosting', [Account\SectionController::class, 'hosting'])->name('hosting');
         Route::get('/servers', [Account\SectionController::class, 'servers'])->name('servers');
         Route::get('/other', [Account\SectionController::class, 'other'])->name('other');
+        Route::post('/services/{service}/storage-access', Account\StorageBoxAccessController::class)
+            ->whereNumber('service')->name('services.storage-access')->middleware('throttle:6,1');
         // [managed-dns:start]
         /*
         |----------------------------------------------------------------------
