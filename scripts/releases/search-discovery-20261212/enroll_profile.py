@@ -23,11 +23,11 @@ RELEASE = 'search-discovery-20261212'
 NEW = {'search-discovery-20261212-profile.json'}
 CHANGED = {'bundle.py', 'seo_commercial_scope.py'}
 BEFORE = {
-    "bundle.py": "b0b9e295c3942fa2b1c1516047dd49f1d7f6acf84ad186f58d3f1e1f47bf8ff6",
+    "bundle.py": "fc9f65552d17abc30206763f09c5a34168c0dd1870e47afd2a6ad5e4d9bf7df4",
     "seo_commercial_scope.py": "8e2d55393e81c05571bcfdfc68e8e75f1143d486db154c3f6efd3b8940f3914b"
 }
 AFTER = {
-    "bundle.py": "736a5e20e2830eb055ade07a028164eaea9619a04f2795c6c132028b4a7ce001",
+    "bundle.py": "8b9f4f26fde69338aac881a7191cc5e253ce9419f1e299fff363b5637f1e6ba4",
     "seo_commercial_scope.py": "43979d3fa537b3a68b291e3b14532a68cb77bba543e7405e070354707cd48bfc",
     "search-discovery-20261212-profile.json": "44e53623f4c30d4f7d222b764e521148a1f14a95fea4abf491746203e4020358"
 }
@@ -105,6 +105,17 @@ def profiles(directory):
     return set(values)
 
 
+def update_live_bundle(data):
+    edits = (
+        (b'COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE,', b'COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE,'),
+        (b"    COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_RELEASE + '-profile.json',", b"    COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_RELEASE + '-profile.json',\n    SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_RELEASE + '-profile.json',"),
+    )
+    for original, updated in edits:
+        require(data.count(original) == 1, 'bundle_enrollment_anchor_changed')
+        data = data.replace(original, updated, 1)
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--commit', required=True)
@@ -128,8 +139,9 @@ def main():
     require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
     stage.mkdir(mode=0o700)
 
-    # Each file is pinned to the reviewed catalog delta, including bundle.py.
-    for name in sorted(NEW | CHANGED):
+    # Preserve the concurrent menu and localization registrations.
+    put(stage / 'bundle.py', update_live_bundle((current / 'bundle.py').read_bytes()), after['bundle.py'])
+    for name in sorted((NEW | CHANGED) - {'bundle.py'}):
         url = f'https://raw.githubusercontent.com/servernetir/server/{args.commit}/scripts/web-release-executor/{name}'
         with urllib.request.urlopen(url, timeout=30) as response:
             data = response.read(2*1024*1024 + 1)
