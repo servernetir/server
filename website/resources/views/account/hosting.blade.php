@@ -6,12 +6,14 @@
 
 @section('panel')
 
-<div class="pnl-head">
+<header class="cw-hero sn-assets">
   <div>
+    <p class="cw-eyebrow">{{ __('workspace.eyebrow') }}</p>
     <h1>{{ __('ui.sec_hosting') }}</h1>
-    <p>{{ __('ui.sec_hosting_lead') }}</p>
+    <p class="cw-lead">{{ __('ui.sec_hosting_lead') }}</p>
   </div>
-</div>
+  <div class="cw-orbit" aria-hidden="true"><svg class="icon"><use href="#i-hdd"/></svg></div>
+</header>
 
 @include('account.partials.lens', ['secCounts' => $secCounts, 'secLens' => 'hosting'])
 @include('account.partials.sec-hosting', ['items' => $services, 'room' => true])
