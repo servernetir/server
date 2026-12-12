@@ -34,6 +34,28 @@ final class ReceptionRecording
         return $response->json();
     }
 
+    /** Read only the original inbound call. Recording legs are not whole-call reports. */
+    public function rootReport(PhoneCall $call): ?array
+    {
+        $ref = (string) $call->call_reference_id;
+        if ($ref === '' || !$call->started_at || !$call->callee_extension || $call->direction !== 'incoming') {
+            return null;
+        }
+        $report = $this->query('CustomerCallSearch', [
+            'fromDate' => $call->started_at->copy()->subDay()->format('Y-m-d'),
+            'toDate' => $call->started_at->copy()->addDay()->format('Y-m-d'),
+            'extention' => $call->callee_extension,
+            'directionType' => 'Incoming', 'recordName' => $ref, 'limit' => 80, 'pagination' => 1,
+        ]);
+        if (!is_array($report['data'] ?? null) || ($report['success'] ?? true) !== true
+            || !is_int($report['totalCount'] ?? null) || !is_int($report['pageSize'] ?? null)
+            || $report['totalCount'] < 1 || $report['totalCount'] > min(80, $report['pageSize'])) {
+            return null;
+        }
+        $matches = $this->matchingRows($call, $report['data'], [$ref]);
+        return count($matches) === 1 ? reset($matches) : null;
+    }
+
     public function recordingId(PhoneCall $call): ?string
     {
         if (Str::isUuid($call->recording_id)) {

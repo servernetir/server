@@ -313,4 +313,121 @@ final class ReceptionDeskTest extends TestCase
         ])->assertOk()->assertJsonPath('note.version', 1);
         $this->assertDatabaseHas('reception_call_notes', ['editor_user_id' => null, 'version' => 1]);
     }
+
+    private function pendingTransfer(): array
+    {
+        config()->set('services.cloud_phone.token', 'test-only');
+        $this->freezeSecond();
+        $call = $this->started('transfer-cdr', '09120003333');
+        $leg = $call->started_at->copy()->addSeconds(25);
+        app(CallIngestor::class)->ingest([
+            'EventType' => 'CallIncomingStarted', 'CallId' => 'transfer-cdr', 'CallReferenceId' => 'transfer-cdr',
+            'ClientReferenceId' => 'desk-leg', 'CallerNumber' => '09120003333', 'CalleeExtension' => self::LINE,
+            'DateTime' => $leg->toIso8601String(), 'StartDateTime' => $leg->toIso8601String(),
+            'CallEntryType' => 'Secretary',
+        ]);
+        $this->travel(6)->minutes();
+        $row = [
+            'extension' => '021'.self::LINE, 'direction' => 'Incoming', 'recordName' => 'transfer-cdr',
+            'fromNumber' => '+989120003333', 'reportDispositionType' => 'Answered',
+            'startTime' => $call->started_at->copy()->utc()->format('Y-m-d\TH:i:s'),
+            'endTime' => $leg->copy()->utc()->format('Y-m-d\TH:i:s'),
+            'duration' => '00:00:25', 'totalCallTime' => '00:04:36',
+        ];
+        return [$call->fresh(), $row];
+    }
+
+    public function test_two_stable_whole_call_reports_stop_the_desk_clock_and_late_webhooks_win(): void
+    {
+        [$call, $row] = $this->pendingTransfer();
+        $this->started('different-line', '09120003333', '71000009');
+        $report = ['totalCount' => 1, 'pageSize' => 80, 'data' => [$row]];
+        Http::fake(['*/CustomerCallSearch' => Http::response($report)]);
+        $uri = '/admin/reception/call/'.$call->id;
+        $this->postJson($uri.'/note', ['summary' => 'test summary', 'version' => 0])->assertOk();
+        $note = DB::table('reception_call_notes')->first();
+        Http::assertNothingSent();
+        $events = $call->events()->count();
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonCount(1, 'calls')
+            ->assertJsonPath('calls.0.state', 'incoming');
+        $this->getJson($uri)->assertOk()->assertJsonPath('call.state', 'incoming');
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request['recordName'] === 'transfer-cdr'
+            && $request['extention'] === self::LINE && $request['directionType'] === 'Incoming');
+        $this->travel(21)->seconds();
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('calls.0.state', 'incoming');
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('calls.0.state', 'ended')
+            ->assertJsonPath('calls.0.duration_seconds', 276)->assertJsonPath('calls.0.ringing', false)
+            ->assertJsonMissingPath('calls.0.recordName');
+        $this->getJson('/admin/reception/history')->assertOk()->assertJsonPath('calls.0.state', 'ended');
+        $this->getJson($uri)->assertOk()->assertJsonPath('note.summary', 'test summary')
+            ->assertJsonPath('call.ended_at', $call->started_at->copy()->addSeconds(276)->toIso8601String());
+        Http::assertSentCount(2);
+        $this->assertNull($call->fresh()->ended_at);
+        $this->assertNull($call->fresh()->answered);
+        $this->assertSame($events, $call->events()->count());
+        $this->assertEquals($note, DB::table('reception_call_notes')->first());
+        $end = $call->started_at->copy()->addSeconds(280)->toIso8601String();
+        app(CallIngestor::class)->ingest([
+            'EventType' => 'CallIncomingEnded', 'CallId' => 'transfer-cdr', 'CallReferenceId' => 'transfer-cdr',
+            'ClientReferenceId' => 'late-hangup', 'CallerNumber' => '09120003333', 'CalleeExtension' => self::LINE,
+            'Result' => true, 'DateTime' => $end, 'EndDateTime' => $end,
+            'StartDateTime' => $call->started_at->toIso8601String(),
+        ]);
+        $this->getJson($uri)->assertOk()->assertJsonPath('call.duration_seconds', 280)
+            ->assertJsonPath('note.version', 1);
+        Http::assertSentCount(2);
+    }
+
+    public function test_unconfirmed_or_ambiguous_reports_and_provider_failure_cannot_end_a_call(): void
+    {
+        [$call, $row] = $this->pendingTransfer();
+        $bad = [
+            ['totalCallTime' => '00:00:25'], ['totalCallTime' => '01:00:00'], ['totalCallTime' => 'bad'],
+            ['recordName' => 'another-call'], ['extension' => '71000099'], ['direction' => 'Outgoing'],
+            ['fromNumber' => '09120002222'], ['startTime' => '2001-01-01T10:00:00'], ['endTime' => null],
+            ['reportDispositionType' => 'InProgress'], ['totalCallTime' => null],
+        ];
+        $cases = array_map(fn ($change) => [array_replace($row, $change)], $bad);
+        $cases[] = [$row, $row];
+        $cases[] = [];
+        $seq = Http::sequence()->pushStatus(503);
+        foreach ($cases as $rows) {
+            for ($i = 0; $i < 2; $i++) {
+                $seq->push(['pageSize' => 80, 'totalCount' => count($rows), 'data' => $rows]);
+            }
+        }
+        foreach (['00:04:36', '00:04:58'] as $duration) {
+            $seq->push(['pageSize' => 80, 'totalCount' => 1, 'data' => [array_replace($row, ['totalCallTime' => $duration])]]);
+        }
+        Http::fake(['*/CustomerCallSearch' => $seq]);
+        $attempts = 2 * count($cases) + 3;
+        for ($i = 0; $i < $attempts; $i++) {
+            $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('calls.0.state', 'incoming');
+            $this->travel(31)->seconds();
+        }
+        Http::assertSentCount($attempts);
+        $this->getJson('/admin/reception/call/'.$call->id.'/recording?check=1')->assertNotFound();
+        $this->assertNull($call->fresh()->ended_at);
+    }
+
+    public function test_a_new_leg_discards_previous_cdr_samples_and_restores_the_live_clock(): void
+    {
+        [$call, $row] = $this->pendingTransfer();
+        $row['reportDispositionType'] = 'MissedCalls';
+        Http::fake(['*/CustomerCallSearch' => Http::response(['totalCount' => 1, 'pageSize' => 80, 'data' => [$row]])]);
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('calls.0.state', 'incoming');
+        $this->travel(21)->seconds();
+        $this->getJson('/admin/reception/poll')->assertOk();
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('calls.0.state', 'missed');
+        app(CallIngestor::class)->ingest([
+            'EventType' => 'CallIncomingStarted', 'CallId' => 'new-leg', 'CallReferenceId' => 'transfer-cdr',
+            'ClientReferenceId' => 'late-start', 'CallerNumber' => '09120003333', 'CalleeExtension' => self::LINE,
+            'DateTime' => now()->toIso8601String(), 'StartDateTime' => now()->toIso8601String(),
+        ]);
+        $this->getJson('/admin/reception/poll')->assertOk()->assertJsonPath('calls.0.state', 'incoming')
+            ->assertJsonPath('calls.0.ended_at', null);
+        Http::assertSentCount(2);
+        $this->assertNull($call->fresh()->answered);
+    }
 }
