@@ -54,7 +54,7 @@
           <ul>@foreach(lc($job)['req'] as $r)<li><svg class="icon"><use href="#i-check"/></svg>{{ $r }}</li>@endforeach</ul>
           <a class="btn btn-glass" href="#apply" data-position="{{ lc($job)['t'] }}"
              aria-label="{{ str_replace(':position', lc($job)['t'], $application['label']) }}"
-             onclick="document.getElementById('cr-position').value=this.dataset.position">{{ __('ui.cr_apply_this') }}</a>
+             onclick="const role = document.getElementById('cr-position'); role.value = this.dataset.position; role.dispatchEvent(new Event('change', { bubbles: true }))">{{ __('ui.cr_apply_this') }}</a>
         </div>
       </details>
       @endforeach
