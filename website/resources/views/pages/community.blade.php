@@ -101,7 +101,15 @@
           </div>
         </article>
       </div>
-      <p class="community-download-note">در ویندوز، هنگام شروع گزینهٔ افزودن Instance را انتخاب کن. در اندروید، کنار Instance گزینهٔ Change را بزن؛ نشانی سرور را از پنل سرورنت وارد کن و Connect را بزن. برای این سرویس باید Instance سرورنت را انتخاب کنی، نه fluxer.com. اعلان‌های Push موبایل به راه‌اندازی جداگانهٔ Push Relay وابسته‌اند و تا فعال‌سازی آن تضمین نمی‌شوند.</p>
+      <nav class="community-download-note" aria-label="نسخه‌های دیگر برنامه" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px">
+        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/win32/x64/latest/portable" target="_blank" rel="noopener noreferrer">ویندوز بدون نصب x64</a>
+        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/win32/arm64/latest/portable" target="_blank" rel="noopener noreferrer">ویندوز بدون نصب ARM64</a>
+        <a class="community-download-secondary" href="https://fluxer.com/download/android" target="_blank" rel="noopener noreferrer">انتخاب نسخهٔ APK در Fluxer</a>
+        <a class="community-download-secondary" href="https://apps.apple.com/app/id6761338365" target="_blank" rel="noopener noreferrer">آیفون و آیپد</a>
+        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/darwin/arm64/latest/dmg" target="_blank" rel="noopener noreferrer">مک با Apple Silicon</a>
+        <a class="community-download-secondary" href="https://flathub.org/apps/app.fluxer.Fluxer" target="_blank" rel="noopener noreferrer">لینوکس (Flatpak)</a>
+      </nav>
+      <p class="community-download-note">برای پیوستن به گروه، نشانی سرور و لینک دعوت را از مدیر گروه بگیر. در ویندوز، هنگام شروع گزینهٔ افزودن Instance را انتخاب کن. در اندروید، کنار Instance گزینهٔ Change را بزن؛ نشانی کامل سرور را وارد کن و Connect را بزن. برای این سرویس باید Instance سرورنت را انتخاب کنی، نه fluxer.com. اعلان‌های Push موبایل به راه‌اندازی جداگانهٔ Push Relay وابسته‌اند و تا فعال‌سازی آن تضمین نمی‌شوند.</p>
     </div>
   </section>
 
