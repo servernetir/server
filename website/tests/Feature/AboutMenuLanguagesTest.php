@@ -21,6 +21,8 @@ class AboutMenuLanguagesTest extends TestCase
             'international-market.shared_menu_locales' => Market::PILOT_LOCALES,
             'international-market.shared_contact_locales' => Market::PILOT_LOCALES]);
 
+        // Use the public request origin before Laravel generates absolute alternate URLs.
+        $this->get('https://servernet.cloud/about')->assertOk();
         $urls = Market::sharedPageAlternateUrls('about');
         self::assertCount(7, $urls);
         foreach ($urls as $locale => $url) {
