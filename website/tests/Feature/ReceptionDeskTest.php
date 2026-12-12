@@ -88,6 +88,26 @@ final class ReceptionDeskTest extends TestCase
         $this->postJson($url, ['question' => str_repeat('الف', 150)])->assertSessionHasErrors('question');
     }
 
+    public function test_corporate_questions_share_reviewed_answers_in_araz_and_the_phone_guide(): void
+    {
+        $page = $this->get('/admin/reception')->assertOk()->assertSee('href="https://servernet.cloud/about"', false);
+        $guide = explode('id="faq-empty"', explode('id="faq-list"', $page->getContent())[1])[0];
+        foreach ([
+            'ما شرکت حقوقی هستیم می‌تونیم حقوقی کار کنیم با هم دیگه؟' => ReceptionAraz::CORPORATE,
+            'با شركت ها كار ميكنيد؟' => ReceptionAraz::CORPORATE,
+            'فاکتور رسمی میدید؟' => ReceptionAraz::INVOICING,
+            'سامانهٔ مودیان' => ReceptionAraz::INVOICING,
+            'نام ثبتی شرکت چیه؟' => ReceptionAraz::REGISTRATION,
+            'ای نماد دارید؟' => ReceptionAraz::LICENSES,
+            'مجوز نظام صنفی رایانه‌ای کشور دارید؟' => ReceptionAraz::LICENSES,
+        ] as $question => $answer) {
+            $this->assertStringContainsString(e($answer), $guide);
+            $page->assertSee('data-answer="'.e($answer).'"', false);
+            $this->postJson('/admin/reception/araz', compact('question'))
+                ->assertOk()->assertJsonPath('source', 'guide')->assertJsonPath('answer', $answer);
+        }
+    }
+
     public function test_araz_free_question_uses_support_writer_and_falls_back_when_the_model_fails(): void
     {
         $writer = new class extends ReceptionAraz {
