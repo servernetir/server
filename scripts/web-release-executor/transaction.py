@@ -32,6 +32,7 @@ import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
+import storage_box_access_scope as storage_box_access
 import gpu_workspace_scope as gpu_workspace
 import customer_panel_scope as customer_panel
 from contextlib import ExitStack, contextmanager
@@ -243,6 +244,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == storage_box_access.RELEASE and not storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST):
+        raise ReleaseError('invalid_storage_box_access_transaction_scope')
     if release == gpu_workspace.RELEASE and not gpu_workspace.matches(rows, gpu_workspace.ROWS_DIGEST):
         raise ReleaseError('invalid_gpu_workspace_transaction_scope')
     if release == customer_panel.RELEASE and not customer_panel.matches(rows, customer_panel.ROWS_DIGEST):

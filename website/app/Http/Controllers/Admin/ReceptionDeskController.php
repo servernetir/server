@@ -20,7 +20,7 @@ use App\Services\Finance\Wallet;
 use App\Support\CardRedactor;
 use App\Support\IranianPhone;
 use App\Support\Jalali;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -369,7 +369,9 @@ final class ReceptionDeskController extends Controller
     public function tickets(Request $request, string $id, CustomerMatcher $matcher)
     {
         abort_unless($this->ready(), 503);
-        $input = $request->validate(['page' => ['required', 'integer', 'min:1', 'max:10000']]);
+        $check = Validator::make($request->all(), ['page' => ['required', 'integer', 'min:1', 'max:10000']]);
+        if ($check->fails()) return response()->json(['message' => 'شماره صفحه معتبر نیست.'], 422);
+        $input = $check->validated();
         $call = $this->calls()->whereKey($id)->firstOrFail();
         [, $customer] = $this->matchCustomer($call, $matcher);
         abort_unless($customer, 404);
@@ -386,24 +388,26 @@ final class ReceptionDeskController extends Controller
     public function summaries(Request $request, CustomerMatcher $matcher)
     {
         abort_unless($this->ready(), 503);
-        $input = $request->validate([
+        $check = Validator::make($request->all(), [
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'from' => ['nullable', 'string', 'max:10'], 'to' => ['nullable', 'string', 'max:10'],
             'number' => ['nullable', 'string', 'max:24'], 'name' => ['nullable', 'string', 'max:120'],
             'summary' => ['nullable', 'string', 'max:200'],
         ]);
+        if ($check->fails()) return response()->json(['message' => 'مقادیر فیلترها را بررسی کنید.'], 422);
+        $input = $check->validated();
         $calls = $this->calls();
         $days = [];
         foreach (['from', 'to'] as $field) {
-            if (empty($input[$field])) continue;
+            if (trim($input[$field] ?? '') === '') continue;
             $ymd = Jalali::parse($input[$field]);
             if (!$ymd || $ymd[0] < 1300 || $ymd[0] > 1600) {
-                throw ValidationException::withMessages([$field => 'تاریخ شمسی معتبر وارد کنید.']);
+                return response()->json(['message' => 'تاریخ شمسی معتبر وارد کنید.'], 422);
             }
             $days[$field] = Jalali::startOfDay($ymd[0], $ymd[1], $ymd[2], 'Asia/Tehran');
         }
         if (isset($days['from'], $days['to']) && $days['from']->gt($days['to'])) {
-            throw ValidationException::withMessages(['to' => 'تاریخ پایان باید بعد از تاریخ شروع یا برابر آن باشد.']);
+            return response()->json(['message' => 'تاریخ پایان باید بعد از تاریخ شروع یا برابر آن باشد.'], 422);
         }
         if (isset($days['from'])) $calls->where('started_at', '>=', $days['from']->utc());
         if (isset($days['to'])) $calls->where('started_at', '<', $days['to']->addDay()->utc());
@@ -412,7 +416,7 @@ final class ReceptionDeskController extends Controller
         $textFilter = $this->searchText($input['summary'] ?? '');
         $digits = IranianPhone::digits($input['number'] ?? '');
         if (trim($input['number'] ?? '') !== '' && $digits === '') {
-            throw ValidationException::withMessages(['number' => 'شماره را با رقم وارد کنید.']);
+            return response()->json(['message' => 'شماره را با رقم وارد کنید.'], 422);
         }
         $page = (int) ($input['page'] ?? 1);
         $perPage = 15;

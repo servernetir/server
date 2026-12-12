@@ -27,6 +27,8 @@
       && in_array($binding['server_id'] ?? null, [(int) $s->server_id, (string) $s->server_id], true)
       && in_array($binding['box_id'] ?? null, [(int) $storageId, (string) $storageId], true);
   $storageAccess = $storageBound ? (array) ($binding['access_settings'] ?? []) : [];
+  $automaticBox = ! session()->has('impersonator_id')
+      ? \App\Support\StorageBoxConnection::automatic($s, auth('customer')->id()) : null;
   $storageReachable = ($storageAccess['reachable_externally'] ?? null) === true;
 @endphp
 
@@ -69,6 +71,37 @@
         <div><span>WebDAV</span><a href="{{ 'https://'.$storageHost }}" target="_blank" rel="noopener noreferrer" dir="ltr">{{ 'https://'.$storageHost }}</a></div>
       @endif
     </div>
+  @elseif($automaticBox)
+    <section data-storage-connection data-box-access="{{ lroute('account.services.storage-access', $s) }}"
+             aria-label="{{ __('storage-access.title') }}">
+      <h3>{{ __('storage-access.title') }}</h3>
+      <div class="svc-cred">
+        <div><span>{{ __('ui.srv_hostname') }}</span><b dir="ltr" class="copyable" data-box-host>{{ $automaticBox['host'] }}</b></div>
+        <div><span>{{ __('ui.svc_cred_username') }}</span><b dir="ltr" class="copyable" data-box-user>{{ $automaticBox['username'] }}</b></div>
+      </div>
+      <div class="pnl-acts svc-acts">
+        <button type="button" class="pnl-btn primary" data-box-show
+                data-hide="{{ __('ui.auth_pw_hide') }}" data-wait="{{ __('storage-access.wait') }}"
+                aria-expanded="false">{{ __('storage-access.show') }}</button>
+        <span class="svc-pw" dir="ltr"><b class="copyable" data-clarity-mask="true" data-hj-suppress data-box-password></b></span>
+      </div>
+      <p class="svc-note" data-box-note>{{ __('storage-access.note') }}</p>
+      <p class="svc-note warn" role="alert" data-box-error hidden>{{ __('storage-access.error') }}
+        <a href="{{ lroute('account.tickets') }}">{{ __('storage-access.support') }}</a>
+      </p>
+      <div data-box-details hidden>
+        <div class="svc-cred">
+          <div><span>{{ __('storage-access.port') }}</span><b dir="ltr" data-box-port></b></div>
+          <div><span>SFTP</span><b dir="ltr" class="copyable" data-box-command></b></div>
+          <div><span data-box-dav hidden>WebDAV · 443</span><a data-box-link hidden target="_blank" rel="noopener noreferrer" dir="ltr">{{ 'https://'.$automaticBox['host'] }}</a></div>
+        </div>
+      </div>
+      @once
+        <script defer src="{{ asset_ver('assets/js/storage-box-access.js') }}"></script>
+      @endonce
+    </section>
+  @elseif($s->server?->type === 'hetzner_storage' && $s->status === 'active' && ! session()->has('impersonator_id'))
+    <p class="svc-note warn">{{ __('storage-access.pending') }} <a href="{{ lroute('account.tickets') }}">{{ __('storage-access.support') }}</a></p>
   @endif
 
   <div class="svc-row-a">
