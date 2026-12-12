@@ -1,0 +1,86 @@
+{
+  "fa": [
+    "در دست بررسی برای عرضه",
+    "پیامک بین‌المللی رمز یک‌بارمصرف",
+    "ارسال کد ورود و تأیید شمارهٔ موبایل به کاربران خارج از کشور از طریق API پیامک. پوشش و هزینه به کشور مقصد و شرایط فرستنده بستگی دارد.",
+    "هزینهٔ پیامک چگونه حساب می‌شود؟",
+    "مقصد، اپراتور و تعداد قطعه‌های پیام روی قیمت اثر می‌گذارند. متن طولانی ممکن است چند پیامک حساب شود. ارسال دوباره هزینهٔ جداگانه دارد.",
+    "تأیید کاربران در واتساپ",
+    "ارسال کد ورود در واتساپ با قالب احراز هویت برای کاربرانی که این روش را انتخاب کرده‌اند. این کانال به شماره و هویت تجاری تأییدشده نیاز دارد.",
+    "اگر کاربر واتساپ نداشته باشد چه می‌شود؟",
+    "پیام واتساپ به‌صورت خودکار به پیامک تبدیل نمی‌شود. برای ارسال جایگزین باید رضایت کاربر، پوشش مقصد و هزینهٔ پیامک جداگانه بررسی شود.",
+    "درخواست بررسی پوشش و هزینه"
+  ],
+  "en": [
+    "Under evaluation",
+    "International SMS OTP API",
+    "Send sign-in codes and verify phone numbers by SMS. Destination coverage, sender registration and message length affect availability and cost.",
+    "How is an SMS priced?",
+    "Country, carrier and billable segments determine the price. Long messages can use several segments. Resends can incur additional charges.",
+    "WhatsApp authentication API",
+    "Deliver sign-in codes through an authentication template to users who opt in to WhatsApp. A verified business sender and phone number are required.",
+    "What if a user does not have WhatsApp?",
+    "WhatsApp messages do not automatically become SMS. A fallback needs separate consent, destination coverage and a separate SMS budget.",
+    "Request a coverage and cost review"
+  ],
+  "tr": [
+    "Değerlendirme aşamasında",
+    "Uluslararası SMS OTP API’si",
+    "Giriş kodlarını SMS ile gönderin ve telefon numaralarını doğrulayın. Kapsam ve ücret, hedef ülkeye ve gönderici kaydına bağlıdır.",
+    "SMS ücreti nasıl hesaplanır?",
+    "Ülke, operatör ve mesaj parçası sayısı fiyatı belirler. Uzun mesajlar birden fazla parça tutabilir. Tekrar gönderim ayrıca ücretlendirilebilir.",
+    "WhatsApp doğrulama API’si",
+    "WhatsApp ile iletişime izin veren kullanıcılara doğrulama şablonuyla giriş kodu gönderin. Doğrulanmış işletme ve telefon numarası gerekir.",
+    "Kullanıcı WhatsApp kullanmıyorsa ne olur?",
+    "Mesaj otomatik olarak SMS’e dönüşmez. Alternatif SMS için ayrıca izin, ülke desteği ve bütçe gerekir.",
+    "Kapsam ve maliyet incelemesi isteyin"
+  ],
+  "az": [
+    "Təklif qiymətləndirilir",
+    "Beynəlxalq SMS OTP API-si",
+    "Giriş kodlarını SMS ilə göndərin və telefon nömrələrini təsdiqləyin. Əhatə və qiymət təyinat ölkəsindən və göndərənin qeydiyyatından asılıdır.",
+    "SMS haqqı necə hesablanır?",
+    "Ölkə, operator və mesaj hissələrinin sayı qiyməti müəyyən edir. Uzun mətn bir neçə hissəyə bölünə bilər. Təkrar göndəriş əlavə xərc yarada bilər.",
+    "WhatsApp təsdiq API-si",
+    "WhatsApp mesajlarına razılıq verən istifadəçilərə təsdiq şablonu ilə giriş kodu göndərin. Təsdiqlənmiş biznes hesabı və telefon nömrəsi tələb olunur.",
+    "İstifadəçinin WhatsApp hesabı yoxdursa nə baş verir?",
+    "Mesaj avtomatik SMS olmur. Alternativ SMS üçün ayrıca razılıq, ölkə üzrə əhatə və büdcə lazımdır.",
+    "Əhatə və qiymət barədə məlumat istəyin"
+  ],
+  "ru": [
+    "Возможность запуска изучается",
+    "API для отправки одноразовых кодов по SMS за рубеж",
+    "Отправка кодов входа и проверка номеров по SMS. Доступность и стоимость зависят от страны назначения и регистрации отправителя.",
+    "Как рассчитывается стоимость SMS?",
+    "Цена зависит от страны, оператора и числа сегментов. Длинный текст может занять несколько сегментов. Повторная отправка может оплачиваться отдельно.",
+    "API для аутентификации в WhatsApp",
+    "Отправка кодов входа по шаблону аутентификации с согласия получателя. Нужны подтверждённый бизнес-аккаунт и номер телефона.",
+    "Что делать, если у клиента нет WhatsApp?",
+    "Сообщение не превращается в SMS автоматически. Для запасного канала нужны отдельное согласие, доступность SMS в стране и бюджет.",
+    "Уточнить покрытие и стоимость"
+  ],
+  "fr": [
+    "Offre à l’étude",
+    "API SMS pour codes à usage unique à l’international",
+    "Envoyez des codes de connexion et vérifiez les numéros par SMS. La couverture et les frais dépendent du pays destinataire et de l’enregistrement de l’expéditeur.",
+    "Comment le prix d’un SMS est-il calculé ?",
+    "Le pays, l’opérateur et le nombre de segments déterminent le prix. Un texte long peut compter plusieurs segments. Un nouvel envoi peut être facturé.",
+    "API d’authentification WhatsApp",
+    "Envoyez des codes de connexion avec un modèle d’authentification aux utilisateurs ayant accepté ce canal. Un compte professionnel vérifié et un numéro sont requis.",
+    "Et si le destinataire n’utilise pas WhatsApp ?",
+    "La conversion en SMS n’est pas automatique. Il faut vérifier le consentement, la couverture et le budget SMS séparément.",
+    "Demander une étude de couverture et de coût"
+  ],
+  "ar": [
+    "قيد دراسة الإطلاق",
+    "واجهة إرسال رموز التحقق الدولية عبر SMS",
+    "إرسال رموز الدخول والتحقق من أرقام الهواتف عبر الرسائل النصية. تعتمد التغطية والتكلفة على بلد الوجهة وتسجيل المرسل.",
+    "كيف تُحسب تكلفة الرسالة النصية؟",
+    "يعتمد السعر على الدولة والمشغّل وعدد أجزاء الرسالة. قد ينقسم النص الطويل إلى عدة أجزاء وقد تُحتسب تكلفة إضافية عند إعادة الإرسال.",
+    "واجهة التحقق عبر واتساب",
+    "إرسال رموز الدخول بقالب مصادقة للمستخدمين الذين وافقوا على استقبال الرسائل عبر واتساب. يلزم حساب أعمال موثّق ورقم هاتف.",
+    "ماذا لو لم يستخدم العميل واتساب؟",
+    "لن تتحول الرسالة تلقائيًا إلى رسالة نصية. يتطلب الإرسال البديل موافقة منفصلة وتغطية في بلد الوجهة وميزانية للرسائل النصية.",
+    "طلب مراجعة التغطية والتكلفة"
+  ]
+}
