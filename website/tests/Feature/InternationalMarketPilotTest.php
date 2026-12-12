@@ -281,6 +281,7 @@ class InternationalMarketPilotTest extends TestCase
         array_push($paths, '/contact', '/hosting/python');
         array_push($paths, ...array_column(InternationalMarket::menuProducts(), 'path'));
         array_push($paths, ...array_column(InternationalMarket::storagePages(), 'path'));
+        array_push($paths, ...array_column(\App\Support\PublicMenuPages::definitions(), 'path'));
         array_push($paths, ...array_column(InternationalMarket::countryPages(), 'path'));
         $expected = [];
         foreach (InternationalMarket::PILOT_LOCALES as $locale) {

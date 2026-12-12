@@ -116,12 +116,12 @@ final class InternationalMarket
 
     private static function sharedPages(): array
     {
-        return array_merge(self::SHARED_PAGES, array_keys(self::menuProducts()), array_keys(self::countryPages()), array_keys(self::storagePages()));
+        return array_merge(self::SHARED_PAGES, array_keys(PublicMenuPages::definitions()), array_keys(self::menuProducts()), array_keys(self::countryPages()), array_keys(self::storagePages()));
     }
 
     public static function pageDefinitions(): array
     {
-        return self::PAGES + self::SHARED_ONLY_PAGES + self::menuProducts() + self::countryPages() + self::storagePages();
+        return self::PAGES + self::SHARED_ONLY_PAGES + PublicMenuPages::definitions() + self::menuProducts() + self::countryPages() + self::storagePages();
     }
 
     /** Real site pages a shared-home language may render in full. */
@@ -262,7 +262,9 @@ final class InternationalMarket
         if (! in_array($page, self::sharedPages(), true)) {
             return [];
         }
-        if (isset(self::menuProducts()[$page])) {
+        if (isset(PublicMenuPages::definitions()[$page])) {
+            $page = 'menu';
+        } elseif (isset(self::menuProducts()[$page])) {
             $page = 'products';
         } elseif (isset(self::countryPages()[$page])) {
             $page = 'countries';
@@ -286,6 +288,9 @@ final class InternationalMarket
         }
         if ($page === 'n8n' && ! app(ManagedN8nSeo::class)->hasLocalizedCopy($locale)) {
             return false;
+        }
+        if (isset(PublicMenuPages::definitions()[$page])) {
+            return PublicMenuPages::ready($page, $locale);
         }
         if (isset(self::countryPages()[$page])) {
             $iso = self::countryPages()[$page]['iso'];
@@ -602,7 +607,7 @@ final class InternationalMarket
         foreach (self::sharedPages() as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 // A published pilot already lists this path below.
-                if (isset(self::menuProducts()[$page]) || isset(self::storagePages()[$page]) || ($page !== 'n8n' && isset(self::PAGES[$page]) && ! self::isPublished($locale))) {
+                if (isset(PublicMenuPages::definitions()[$page]) || isset(self::menuProducts()[$page]) || isset(self::storagePages()[$page]) || ($page !== 'n8n' && isset(self::PAGES[$page]) && ! self::isPublished($locale))) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }

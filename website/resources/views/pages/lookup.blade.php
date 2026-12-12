@@ -79,6 +79,82 @@
     <div class="lk-prose reveal">
       <h2>{{ __('ui.lk_about') }}</h2>
       <p>{{ $c['intro'] }}</p>
+      @if(in_array($type, ['ping', 'global-ping'], true) && in_array($loc, ['fa', 'en', 'tr', 'fr', 'ru', 'az', 'ar'], true))
+        @php
+          $pingGuide = [
+            'fa' => [
+              'کدام تست پینگ را انتخاب کنم؟',
+              'اگر بازی یا تماس روی اینترنت خودتان قطع و وصل می‌شود، پینگ و جیتر را یک بار با وای‌فای و یک بار با کابل تا همان مقصد بسنجید.',
+              'تست سرعت، پینگ و جیتر اینترنت من',
+              'برای مقایسهٔ تأخیر و افت بسته از شهرهای مختلف، یک دامنهٔ ثابت را در ساعت‌های مشابه بررسی کنید.',
+              'تست پینگ جهانی از ایران و سایر کشورها',
+              'برای بررسی زمان برقراری اتصال به سرویس از یک نقطهٔ ثابت، از تست TCP استفاده کنید. نتیجه را با پینگ شهرهای دیگر یکی نگیرید.',
+              'تست پینگ TCP دامنه یا IP',
+            ],
+            'en' => [
+              'Which ping test should I use?',
+              'For lag on your own connection, compare latency and jitter over Wi-Fi and Ethernet using the same speed test endpoint.',
+              'Test my internet speed, ping and jitter',
+              'To compare latency and packet loss across cities, test the same domain at similar times of day.',
+              'Compare global ping by location',
+              'To measure time to establish a connection from a single location, use the TCP test. Its readings can differ from other probes.',
+              'Check TCP latency for a domain or IP',
+            ],
+            'tr' => [
+              'Hangi ping testini kullanmalıyım?',
+              'Oyun veya görüşme sırasında gecikme yaşıyorsanız aynı test noktasına Wi-Fi ve kablolu bağlantıyla erişip ping ve jitter değerlerini karşılaştırın.',
+              'İnternet hızımı, ping ve jitter değerlerini ölç',
+              'Şehirler arasındaki gecikmeyi ve paket kaybını karşılaştırmak için aynı alan adını benzer saatlerde test edin.',
+              'Farklı şehirlerden ping testi yap',
+              'Tek noktadan bağlantı kurulma süresini ölçmek için TCP testini kullanın. Sonuçlar diğer konumlardaki ölçümlerden farklı olabilir.',
+              'Alan adı veya IP için TCP gecikmesini ölç',
+            ],
+            'fr' => [
+              'Quel test de latence choisir ?',
+              'En cas de décalage, comparez le Wi-Fi et le câble sur le même serveur de test.',
+              'Mesurer le débit, la latence et la gigue',
+              'Comparez les délais et les pertes de paquets vers un même domaine depuis plusieurs villes à la même heure.',
+              'Comparer la latence par ville',
+              'Le test TCP mesure le temps de connexion depuis un seul point. Les résultats peuvent varier selon le lieu.',
+              'Mesurer la latence TCP d’un domaine ou d’une IP',
+            ],
+            'ru' => [
+              'Какой тест задержки выбрать?',
+              'При задержках сравните Wi-Fi и проводное подключение на одном тестовом сервере.',
+              'Измерить скорость, пинг и джиттер',
+              'Сравните задержку и потерю пакетов для одного домена из разных городов в одно время.',
+              'Сравнить пинг по городам',
+              'Тест TCP измеряет время установки соединения из одной точки. Результаты зависят от места проверки.',
+              'Проверить задержку TCP для домена или IP',
+            ],
+            'az' => [
+              'Hansı pinq testini seçim?',
+              'Gecikmə varsa, eyni test serverində Wi-Fi və kabel bağlantısını müqayisə edin.',
+              'Sürəti, pinqi və gecikmə dəyişkənliyini ölçün',
+              'Eyni vaxtda bir domenə müxtəlif şəhərlərdən gecikməni və paket itkisini müqayisə edin.',
+              'Şəhərlər üzrə pinqi müqayisə edin',
+              'TCP testi bir nöqtədən bağlantının qurulma vaxtını ölçür. Nəticə məkana görə dəyişə bilər.',
+              'Domen və ya IP üçün TCP gecikməsini yoxlayın',
+            ],
+            'ar' => [
+              'أي اختبار لزمن الاستجابة أختار؟',
+              'عند حدوث تأخير، قارن اتصال الواي فاي والكابل باستخدام خادم الاختبار نفسه.',
+              'قياس السرعة وزمن الاستجابة والتذبذب',
+              'قارن التأخير وفقدان الحزم للنطاق نفسه من مدن مختلفة في الوقت نفسه.',
+              'مقارنة زمن الاستجابة حسب المدينة',
+              'يقيس اختبار TCP زمن إنشاء الاتصال من نقطة واحدة. قد تختلف النتائج باختلاف الموقع.',
+              'اختبار زمن اتصال TCP لنطاق أو عنوان IP',
+            ],
+          ][$loc];
+        @endphp
+        <h2>{{ $pingGuide[0] }}</h2>
+        <p>{{ $pingGuide[1] }} <a href="{{ lroute('tools', 'speedtest') }}">{{ $pingGuide[2] }}</a></p>
+        @if($type === 'ping')
+          <p>{{ $pingGuide[3] }} <a href="{{ lroute('lookup', 'global-ping') }}">{{ $pingGuide[4] }}</a></p>
+        @else
+          <p>{{ $pingGuide[5] }} <a href="{{ lroute('lookup', 'ping') }}">{{ $pingGuide[6] }}</a></p>
+        @endif
+      @endif
     </div>
 
     @if(!empty($c['faq']))
