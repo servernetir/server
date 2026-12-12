@@ -1,0 +1,66 @@
+name: Python to domain search language continuity
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/releases/python-domain-links-20261212/**'
+      - '.github/workflows/python-domain-links-release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Check release pins against this checkout
+        run: python3 -B -m unittest discover -s ../scripts/web-release-executor -p 'test_python_domain_links_scope.py'
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Report current dictionary coverage
+        run: |
+          php scripts/localization-coverage.php
+          php scripts/localization-config-audit.php
+          php -r '
+            require "scripts/localization-coverage.php";
+            $groups = array_intersect(...array_map(fn($l) => array_map("basename", glob("lang/$l/*.php")), ["fa", "en", "tr"]));
+            foreach (["fa","en","tr","ru","az","fr","ar"] as $locale) {
+              $keys = $missing = $extra = $invalid = 0;
+              foreach ($groups as $g) {
+                $ref = loadDictionary("lang/en/$g");
+                $map = is_file("lang/$locale/$g") ? loadDictionary("lang/$locale/$g") : [];
+                $keys += count($map);
+                $missing += count(array_diff_key($ref, $map));
+                $extra += count(array_diff_key($map, $ref));
+                $invalid += count(array_filter($map, fn($v) => !is_string($v) || trim($v) === ""));
+              }
+              echo "$locale shared=".count($groups)." keys=$keys missing=$missing extra=$extra emptyOrNonString=$invalid\n";
+            }'
+      - name: Test shared hosting product presentation
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+          PAGE_CACHE: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/PythonHostingSharedPageTest.php

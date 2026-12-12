@@ -12,7 +12,7 @@
       'gpu' => 'برای پردازش مدل‌های هوش مصنوعی',
       'gpu_d' => 'اگر بار اصلی پروژه آموزش یا اجرای مدل روی کارت گرافیک است، حافظهٔ GPU و برنامه‌های آمادهٔ سرویس گرافیکی را جدا از هاست وب بررسی کنید.',
       'gpu_link' => 'گزینه‌های اجارهٔ سرور GPU را ببینید',
-      'domain' => 'برای انتشار روی نام دلخواه، وضعیت و پسوند دامنه را هم بررسی کنید.',
+      'domain' => 'برای انتشار برنامه روی دامنهٔ خودتان، بررسی کنید نام دلخواهتان با کدام پسوندها آزاد است.',
       'domain_link' => 'جستجوی دامنه',
     ],
     'en' => [
@@ -27,7 +27,7 @@
       'gpu' => 'For AI model workloads',
       'gpu_d' => 'If training or running a model on a graphics card is the main job, assess GPU memory and ready-to-use apps separately from web hosting.',
       'gpu_link' => 'Explore GPU server rental',
-      'domain' => 'To publish on your own name, check the domain and available extensions as well.',
+      'domain' => 'To publish your app on a custom domain, check which extensions are available for the name you want.',
       'domain_link' => 'Search domains',
     ],
     'tr' => [
@@ -42,7 +42,7 @@
       'gpu' => 'Yapay zekâ modelleri için',
       'gpu_d' => 'Asıl işiniz modeli ekran kartında eğitmek veya çalıştırmaksa GPU belleğini ve hazır uygulamaları web hostingden ayrı değerlendirin.',
       'gpu_link' => 'GPU sunucu kiralama seçenekleri',
-      'domain' => 'Uygulamanızı kendi adınızla yayınlamak için alan adı ve uzantı durumunu da kontrol edin.',
+      'domain' => 'Uygulamanızı kendi alan adınızda yayımlamak için seçtiğiniz adın hangi uzantılarla alınabildiğini kontrol edin.',
       'domain_link' => 'Alan adı arayın',
     ],
     'ru' => [
@@ -57,7 +57,7 @@
         'gpu' => 'Для работы с моделями ИИ',
         'gpu_d' => 'Если основная задача — обучение или запуск модели на видеокарте, оцените объём памяти GPU и наличие готовых приложений отдельно от веб-хостинга.',
         'gpu_link' => 'Посмотреть варианты аренды GPU-сервера',
-        'domain' => 'Если хотите опубликовать приложение под своим именем, проверьте домен и доступные доменные зоны.',
+        'domain' => 'Чтобы разместить приложение на своём домене, проверьте, в каких доменных зонах свободно выбранное имя.',
         'domain_link' => 'Проверить домены',
     ],
     'az' => [
@@ -72,7 +72,7 @@
         'gpu' => 'Süni intellekt modellərinin iş yükləri üçün',
         'gpu_d' => 'Əsas iş modeli qrafik kartında öyrətmək və ya işə salmaqdırsa, GPU yaddaşını və hazır tətbiqləri veb hostinqdən ayrıca qiymətləndirin.',
         'gpu_link' => 'GPU server icarəsi seçimlərinə baxın',
-        'domain' => 'Tətbiqi öz adınızla yayımlamaq üçün domeni və mövcud uzantıları da yoxlayın.',
+        'domain' => 'Tətbiqinizi öz domeninizdə yayımlamaq üçün seçdiyiniz adın hansı domen uzantıları ilə boş olduğunu yoxlayın.',
         'domain_link' => 'Domen axtar',
     ],
     'fr' => [
@@ -87,7 +87,7 @@
         'gpu' => 'Pour les modèles d’IA',
         'gpu_d' => 'Si l’essentiel consiste à entraîner ou à exécuter un modèle sur carte graphique, évaluez la mémoire GPU et les applications prêtes à l’emploi indépendamment de l’hébergement web.',
         'gpu_link' => 'Voir les options de location de serveurs GPU',
-        'domain' => 'Pour publier sous votre propre nom, vérifiez également le domaine et les extensions disponibles.',
+        'domain' => 'Pour publier votre application sur votre propre domaine, vérifiez les extensions disponibles pour le nom choisi.',
         'domain_link' => 'Rechercher un nom de domaine',
     ],
     'ar' => [
@@ -102,7 +102,7 @@
         'gpu' => 'لأعباء تشغيل نماذج الذكاء الاصطناعي',
         'gpu_d' => 'إذا كانت مهمّتك الأساسية تدريب نموذج أو تشغيله على بطاقة رسومية، فقيّم ذاكرة GPU والتطبيقات الجاهزة بمعزل عن استضافة الويب.',
         'gpu_link' => 'استعرض خيارات استئجار خادم GPU',
-        'domain' => 'للنشر باسمك الخاص، تحقّق أيضًا من النطاق والامتدادات المتاحة.',
+        'domain' => 'لنشر تطبيقك على نطاقك الخاص، تحقّق من الامتدادات المتاحة للاسم الذي اخترته.',
         'domain_link' => 'ابحث عن النطاقات',
     ],
   ]);
@@ -126,7 +126,7 @@
   };
   $pythonFitVps = $pythonFitLink('vps.hourly', 'hourly');
   $pythonFitGpu = $pythonFitLink('gpu', 'gpu');
-  $pythonFitDomain = $pythonFitLink('domain.search');
+  $pythonFitDomain = $pythonFitLink('domain.search', 'domains');
 @endphp
 <section class="section python-fit" id="python-fit" aria-labelledby="python-fit-title" style="padding-top:30px">
   <div class="container">
