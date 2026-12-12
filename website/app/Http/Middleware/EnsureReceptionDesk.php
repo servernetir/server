@@ -24,7 +24,9 @@ final class EnsureReceptionDesk
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::guard('web')->user();
-        abort_unless($user && in_array($user->role, ['admin', 'receptionist'], true), 403);
+        if ($user && ! in_array($user->role, ['admin', 'receptionist'], true)) {
+            abort(403);
+        }
         if (! self::passed($request)) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'رمز میز پذیرش را دوباره وارد کنید.'], 401)

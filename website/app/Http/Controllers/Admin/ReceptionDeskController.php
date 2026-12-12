@@ -19,6 +19,7 @@ use App\Services\Finance\Wallet;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
@@ -29,16 +30,13 @@ final class ReceptionDeskController extends Controller
 {
     public function login(Request $request)
     {
+        // Retire the runtime's legacy staff-login routing hint at the desk boundary.
+        Cookie::queue(Cookie::forget('sn_reception_flow', '/admin'));
         $headers = ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow'];
         if (! EnsureReceptionDesk::passed($request)) {
             return response()->view('reception.gate', [], 200, $headers);
         }
-        if (Auth::guard('web')->check()) {
-            return redirect()->route('reception.index');
-        }
-        $request->session()->put('url.intended', route('reception.index', [], false));
-
-        return response()->view('admin.login', ['receptionLogin' => true], 200, $headers);
+        return redirect()->route('reception.index');
     }
 
     public function gate(Request $request)
@@ -57,8 +55,16 @@ final class ReceptionDeskController extends Controller
             return back()->withErrors(['pin' => 'رمز میز پذیرش صحیح نیست.']);
         }
         RateLimiter::clear($key);
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         $request->session()->put('reception.gate_version', hash('sha256', $hash));
+
+        return redirect()->route('reception.index');
+    }
+
+    public function logout(Request $request)
+    {
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('reception.login');
     }

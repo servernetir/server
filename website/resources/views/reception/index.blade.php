@@ -18,7 +18,7 @@
       <button id="fullscreen" class="secondary" type="button" aria-pressed="false" hidden><span class="screen-icon" aria-hidden="true"></span><span id="fullscreen-label">تمام‌صفحه</span></button>
       <details class="account-menu"><summary>حساب منشی</summary><div class="account-actions">
         <button class="secondary" type="button" id="security-open">تغییر رمز میز پذیرش</button>
-        <form method="post" action="/admin/logout">@csrf<button class="secondary" type="submit">خروج از میز</button></form>
+        <form method="post" action="{{ route('reception.logout', [], false) }}">@csrf<button class="secondary" type="submit">خروج از میز</button></form>
       </div></details>
     </div>
   </header>

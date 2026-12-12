@@ -1,7 +1,7 @@
 # Reception desk — MVP / release acceptance
 
-Proposed route: /admin/reception/login (staff 2FA) → /admin/reception.
-Role: receptionist, created by an administrator under /admin/users. Do not grant the support or administrator role to the outsourced receptionist. The global web allowlist blocks other authenticated routes, including legacy content-only routes. The existing admin remains authorized. No new login or OTP implementation.
+The public entry at /reception/ redirects to /admin/reception/login. A successful desk PIN submission opens /admin/reception directly.
+The desk uses a separate host-only session cookie and checks the PIN version for every protected request. Signing into the desk does not establish a staff account. The separate staff console keeps its existing authentication and role checks. A shared desk note may have no individual staff editor.
 
 ## Telephony contract and privacy
 
@@ -16,14 +16,14 @@ Incoming duration in the current aggregate can include ringing/IVR/waiting. Labe
 1. Review the PR, run the focused feature tests and security regression, verify migration with the production database version, and use the approved release workflow.
 2. Apply the additive reception_call_notes migration; avoid destructive rollback after notes are recorded.
 3. Confirm the office-phone webhook is enabled for the actual secretary line and delivers real inbound start and end events. Configure only the observed allowed extension(s), refresh configuration.
-4. Create an individual receptionist account with the receptionist role and verified 2FA delivery. Share the login URL using the organization's secure onboarding process; do not share administrator credentials.
+4. Verify the desk credential with the owner. Check that the isolated session can reach only reception functionality. Test logout, PIN rotation and revocation of earlier sessions.
 5. Call once from a test customer and once from an unknown test number. Verify the screen updates while ringing, scoped matching, service list, wallet, unknown name field, notes surviving end-event rebuild, correct local dates, and no access to admin pages. Test duplicate/reordered/missing events and a second incoming call while a draft is open. Verify logout and access revocation.
 6. Verify true talk-time separately from total elapsed call duration before advertising it. Add Araz later only with deliberate, minimal, audited data access.
 
 Tests: website/tests/Feature/ReceptionDeskTest.php; existing CloudPhoneWebhookTest, AdminRoleBoundaryTest and SupportRoleTest. Synthetic fixture values only. This document and a merged PR are not proof of a production deployment, configured line, or live telephony acceptance.
 
 
-Friendly entry: `/reception/` redirects to the console login. PIN `141414` is stored as a hash, rate-limited, and changeable from the desk. Individual account login and 2FA remain required.
+The PIN is rate-limited and changeable from the desk. A POST to /admin/reception/logout ends the desk session. Staff console sessions are independent.
 
 ## راهنمای فروش منشی
 

@@ -16,7 +16,7 @@
       <label for="desk-pin">رمز میز پذیرش</label>
       <input id="desk-pin" name="pin" type="password" dir="ltr" inputmode="numeric" minlength="6" maxlength="12" required autofocus autocomplete="off">
       @error('pin')<p role="alert" class="notice warn">{{ $message }}</p>@enderror
-      <button class="primary-button" type="submit">ادامه</button>
+      <button class="primary-button" type="submit">ورود به میز منشی</button>
     </form>
   </main>
 </body>
