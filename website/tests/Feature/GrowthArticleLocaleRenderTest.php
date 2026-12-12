@@ -304,7 +304,12 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 $response = $this->get($path)->assertOk()->assertViewIs('pages.lookup');
                 $dom = $this->xpath($response->getContent());
                 $this->assertDirection($dom, $locale, $dir, $path);
-                self::assertStringStartsWith($copy['meta_t'].' — ', $dom->evaluate('string(//title)'), $path.'/title');
+                if ($locale === 'fa' && $record === 'ping') {
+                    // The specific Persian search title shipped in #999 includes its own brand suffix.
+                    self::assertSame('تست پینگ سایت و IP آنلاین | اندازه‌گیری تأخیر TCP | سرورنت', $dom->evaluate('string(//title)'), $path.'/title');
+                } else {
+                    self::assertStringStartsWith($copy['meta_t'].' — ', $dom->evaluate('string(//title)'), $path.'/title');
+                }
                 self::assertSame($copy['h1a'].' '.$copy['h1b'], $dom->evaluate('normalize-space(//h1)'), $path.'/heading');
                 self::assertSame($copy['meta_d'], $dom->evaluate('string(//meta[@name="description"]/@content)'), $path.'/description');
                 self::assertSame($copy['lead'], $dom->evaluate('string(//section[contains(@class,"hero-sub")]//p[contains(@class,"lead")])'), $path.'/lead');
