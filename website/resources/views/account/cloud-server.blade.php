@@ -16,7 +16,8 @@
     <h2>مدیریت فضای گفت‌وگو</h2>
     @if($service->status === 'active' && $service->provision_status === 'done' && data_get($instance?->meta, 'community.state') === 'ready')
       <p>برای مدیریت کانال‌ها، نقش اعضا و دعوت از دوستان، وارد فضای گفت‌وگوی اختصاصی خودت شو.</p>
-      <p dir="ltr"><a class="pnl-btn primary" href="{{ $instance->webUrl() }}" target="_blank" rel="noopener noreferrer">ورود به فضای گفت‌وگو ↗</a></p>
+      <p dir="ltr"><a class="pnl-btn primary" href="{{ $instance->webUrl() }}" target="_blank" rel="noopener noreferrer">ورود به فضای گفت‌وگو ↗</a>
+        <a class="pnl-btn" href="{{ $instance->webUrl() }}/admin" target="_blank" rel="noopener noreferrer">ورود به پنل مدیریت ↗</a></p>
       <p dir="ltr"><code class="cs-copy" data-copy="{{ $instance->webUrl() }}">{{ $instance->webUrl() }}</code></p>
       <form method="post" action="{{ lroute('account.cloud.community-access', $service) }}">@csrf
         <button class="pnl-btn" type="submit">مشاهدهٔ امن اطلاعات ورود مدیر</button>
