@@ -85,5 +85,6 @@
   @foreach($seo['faq'] as $faq)<details><summary>{{ $faq['q'] }}</summary><p>{{ $faq['a'] }}</p></details>@endforeach
   <script type="application/ld+json">{!! schema_ld($seo['faq_ld'], 'FAQPage') !!}</script>
 </div></section>
+@include('partials.growth-cta')
 @endsection
 

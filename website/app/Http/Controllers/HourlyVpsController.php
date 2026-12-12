@@ -68,6 +68,36 @@ class HourlyVpsController extends Controller
 
     public function show(): View
     {
+        // Reuse a single validated batch for this public catalogue only.
+        // Leave legacy keys and last-known fallback to the normal pricing path.
+        $rates = app(\App\Services\ExchangeRate::class);
+        $batch = [];
+        foreach (['USD', 'EUR', 'USDT', 'TRY'] as $currency) {
+            $row = $rates->current($currency);
+            if ($row !== null) {
+                $batch[$currency] = $row;
+            }
+        }
+
+        $started = false;
+        try {
+            return \App\Services\ExchangeRate::withPreparedRates($batch, function () use (&$started): View {
+                $started = true;
+
+                return $this->catalogue();
+            });
+        } catch (\InvalidArgumentException $exception) {
+            // Never retry rendering when the exception came from the catalogue.
+            if ($started) {
+                throw $exception;
+            }
+
+            return $this->catalogue();
+        }
+    }
+
+    private function catalogue(): View
+    {
         $locale = app()->getLocale();
         $isFa = $locale === 'fa';
 
