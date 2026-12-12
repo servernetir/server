@@ -30,14 +30,15 @@ class CloudflareDns
     }
 
     /** Return true only when Cloudflare reports no DNS record of any type for this exact name. */
-    public function isSubdomainAvailable(string $fqdn): bool
+    public function isSubdomainAvailable(string $fqdn): ?bool
     {
         $token = Setting::getSecret('cloudflare_token');
-        if (blank($token)) { return false; }
+        if (blank($token)) { return null; }
         $zoneId = $this->zoneId($token);
-        if ($zoneId === null) { return false; }
+        if ($zoneId === null) { return null; }
         $result = $this->request($token, 'get', "/zones/{$zoneId}/dns_records", ['name' => $fqdn]);
-        return $result['ok'] && is_array($result['data']) && count($result['data']) === 0;
+        if (! $result['ok'] || ! is_array($result['data'])) { return null; }
+        return count($result['data']) === 0;
     }
 
     /**

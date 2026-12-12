@@ -44,23 +44,27 @@ class CommunityHostnameAllocator
                 return null;
             }
 
-            // Collisions are consumed, never overwritten. A failed/retired
-            // hostname is never assigned to a different customer later.
             for ($attempt = 0; $attempt < 50; $attempt++) {
-                $number = DB::transaction(function () {
-                    $counter = Setting::whereKey('community_hostname_counter')->lockForUpdate()->first();
-                    if (! $counter) {
-                        $counter = Setting::create(['key' => 'community_hostname_counter', 'value' => '0']);
-                    }
-                    $next = (int) $counter->value + 1;
-                    $counter->value = (string) $next;
-                    $counter->save();
-                    return $next;
-                });
-
+                $number = $this->nextNumber();
                 $hostname = 'dc'.$number.'.'.$base;
-                if (! $this->dns->isSubdomainAvailable($hostname)
-                    || ! $this->proxy->isProxyHostnameAvailable($hostname)) {
+
+                // null means the provider could not confirm availability. Do
+                // not burn a number during an outage; retry the same candidate.
+                $dnsAvailable = $this->dns->isSubdomainAvailable($hostname);
+                if ($dnsAvailable === null) { return null; }
+                if (! $dnsAvailable) {
+                    $this->consumeNumber($number);
+                    continue;
+                }
+
+                $proxyAvailable = $this->proxy->isProxyHostnameAvailable($hostname);
+                if ($proxyAvailable === null) { return null; }
+                if (! $proxyAvailable) {
+                    $this->consumeNumber($number);
+                    continue;
+                }
+
+                if (! $this->consumeNumber($number)) {
                     continue;
                 }
 
@@ -72,7 +76,7 @@ class CommunityHostnameAllocator
                     'password_enc' => Crypt::encryptString(Str::random(40).'9!a'),
                 ];
 
-                $saved = DB::transaction(function () use ($instance, $state) {
+                return DB::transaction(function () use ($instance, $state) {
                     $fresh = CloudInstance::whereKey($instance->id)->lockForUpdate()->firstOrFail();
                     $meta = (array) $fresh->meta;
                     $current = (array) data_get($meta, 'community', []);
@@ -83,13 +87,39 @@ class CommunityHostnameAllocator
                     $fresh->update(['meta' => $meta]);
                     return $state;
                 });
-
-                return $saved;
             }
 
             return null;
         } finally {
             $lock->release();
         }
+    }
+
+    private function nextNumber(): int
+    {
+        return DB::transaction(function () {
+            $counter = Setting::whereKey('community_hostname_counter')->lockForUpdate()->first();
+            if (! $counter) {
+                $counter = Setting::create(['key' => 'community_hostname_counter', 'value' => '0']);
+            }
+            return (int) $counter->value + 1;
+        });
+    }
+
+    /** Persist a collision or a successfully assigned number without skipping during provider outages. */
+    private function consumeNumber(int $number): bool
+    {
+        return DB::transaction(function () use ($number) {
+            $counter = Setting::whereKey('community_hostname_counter')->lockForUpdate()->first();
+            if (! $counter) {
+                $counter = Setting::create(['key' => 'community_hostname_counter', 'value' => '0']);
+            }
+            if ((int) $counter->value + 1 !== $number) {
+                return false;
+            }
+            $counter->value = (string) $number;
+            $counter->save();
+            return true;
+        });
     }
 }

@@ -185,14 +185,14 @@ class NpmClient
     }
 
     /** Return true only when the exact hostname is absent from the proxy catalogue. */
-    public function isProxyHostnameAvailable(string $hostname): bool
+    public function isProxyHostnameAvailable(string $hostname): ?bool
     {
-        if (! $this->isConfigured()) { return false; }
+        if (! $this->isConfigured()) { return null; }
         $token = $this->token();
-        if (! $token) { return false; }
+        if (! $token) { return null; }
         $response = Http::withToken($token)->acceptJson()->timeout(20)
             ->get($this->baseUrl().'/api/nginx/proxy-hosts');
-        if (! $response->successful() || ! is_array($response->json())) { return false; }
+        if (! $response->successful() || ! is_array($response->json())) { return null; }
         foreach ((array) $response->json() as $row) {
             if (in_array($hostname, (array) ($row['domain_names'] ?? []), true)) { return false; }
         }
