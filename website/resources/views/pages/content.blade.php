@@ -66,7 +66,7 @@
   {{-- ارزش‌ها --}}
   <section class="section" style="padding-top:20px">
     <div class="container">
-      <div class="section-head reveal"><h2 style="font-size:28px">{{ $isFa ? 'ارزش‌های ما' : ($loc === 'tr' ? 'Değerlerimiz' : 'Our values') }}</h2></div>
+      <div class="section-head reveal"><h2 style="font-size:28px">{{ $page['values_title'] ?? ($isFa ? 'ارزش‌های ما' : ($loc === 'tr' ? 'Değerlerimiz' : 'Our values')) }}</h2></div>
       <div class="why-grid">
         @foreach($page['values'] as $i => $v)
         <div class="witem reveal" style="transition-delay:{{ $i * 50 }}ms">
