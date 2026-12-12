@@ -54,7 +54,7 @@ class CommunityLandingTest extends TestCase
             'monthly' => 120000, 'hourly' => 200,
         ]]);
         $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
-            ->assertSee('https://console.servernet.cloud/account/community/order#community-plan-cv-fixture', false)
+            ->assertSee('https://console.servernet.cloud/account/community/order?plan=cv-fixture', false)
             ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200));
     }
 

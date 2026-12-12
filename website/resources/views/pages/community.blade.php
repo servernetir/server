@@ -82,7 +82,7 @@
               $ramGb = (int) $plan['ram'];
               $tierTitle = $ramGb >= 8 ? 'انجمن' : ($ramGb >= 4 ? 'گروه' : 'شروع');
               $tierDescription = $ramGb >= 8 ? 'منابع بیشتر برای فعالیت گسترده‌تر' : ($ramGb >= 4 ? 'فضای بیشتر برای رشد گروه' : 'برای آغاز و سنجیدن نیاز گروه');
-              $planHref = console_lroute('account.community.store').(isset($plan['slug']) ? '#community-plan-'.rawurlencode($plan['slug']) : '');
+              $planHref = console_lroute('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : []);
             @endphp
             <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}" aria-labelledby="community-plan-title-{{ $loop->index }}">
               <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
