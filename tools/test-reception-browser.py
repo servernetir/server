@@ -20,19 +20,28 @@ const call = {id: 20, number: '00000', state: 'incoming', ringing:true, started_
 const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [], domains: []};
 const unknown = {...call,id:21,number:'00001',state:'ended',ringing:false,ended_at:call.started_at,recording_status:'available'};
 const missed = {...unknown,id:22,state:'missed',recording_status:'unavailable'};
+const second = {...call,id:23,number:'00002'};
+let recent = [call, unknown, missed];
+let secondDelay = 0;
+const saved = new Map();
 let savedUnknown;
 let mediaUrl;
 HTMLMediaElement.prototype.play = function() { mediaUrl = this.getAttribute('src'); return Promise.resolve(); };
 window.fetch = async (url, options = {}) => {
     if (url === '/call/21/note') savedUnknown = JSON.parse(options.body);
+    if (url === '/call/23' && secondDelay) await new Promise(resolve => setTimeout(resolve, secondDelay));
+    if (url.endsWith('/note')) saved.set(url, JSON.parse(options.body));
     const data = {
         '/araz': {source:'araz', answer:'راهنمای سرویس نمونه'},
-        '/poll': {ready: true, calls: [call, unknown, missed]},
+        '/poll': {ready: true, calls: recent},
+        '/history?page=1': {page:1,has_more:false,calls:[unknown, missed]},
         '/index?part_query=P440ar': {total: 1, items: [{name:'Smart Array P440ar', category:'raid', slug:'p440ar'}]},
         '/call/21/recording?check=1': {available:true},
         '/call/21': {call:unknown, customer:null, match:'none'},
         '/call/21/note': {note:{version:1,updated_at:call.started_at}},
         '/call/20': {call, customer, match: 'exact'},
+        '/call/23': {call:second, customer:null, match:'none'},
+        '/call/23/note': {note:{version:1,updated_at:call.started_at}},
         '/call/20/hosting/1/dns': {status: 'mismatch', expected: ['ns1.example.test', 'ns2.example.test']},
         '/call/20/note': {note: {version: 1, updated_at: call.started_at}}
     }[url];
@@ -45,7 +54,11 @@ window.addEventListener('load', () => setTimeout(async () => {
     const id = key => document.getElementById(key);
     const assert = (test, msg) => {if (!test) throw Error(msg);};
     try {
-        assert(!id('ring-banner').hidden && id('ring-message').textContent.includes(call.number), 'incoming call banner');
+        assert(!id('ring-banner') && !id('ring-show') && id('notice').hidden, 'no call banner');
+        assert(id('state').textContent === 'تماس در جریان' && id('call-switcher').hidden, 'one inline status');
+        assert(id('match-status').hidden && !id('match-status').textContent, 'omit exact match message');
+        assert(!id('note-form').textContent.includes('رمز و اطلاعات بانکی'), 'compact note form');
+        assert(id('greeting').textContent === 'سلام وقتتون بخیر آقا/خانم نمونه، در خدمتتون هستیم.', 'suggested greeting');
         assert(document.title.includes('تماس ورودی'), 'tab title alarm');
         assert(id('calls').querySelectorAll('.recording-play').length === 1 && id('calls').textContent.includes('بدون فایل ضبط'), 'play only confirmed recordings');
         id('calls').querySelector('.recording-play').click();
@@ -64,7 +77,10 @@ window.addEventListener('load', () => setTimeout(async () => {
         if (wide) assert(id('araz-form').getBoundingClientRect().bottom <= innerHeight + 1, 'visible bottom assistant');
         id('honorific').value = 'آقای';
         id('honorific').dispatchEvent(new Event('change'));
-        assert(id('greeting').textContent.includes('آقای نمونه. چطور می‌تونیم کمکتون کنیم؟'), 'family-name greeting');
+        assert(id('greeting').textContent === 'سلام وقتتون بخیر آقای نمونه، در خدمتتون هستیم.', 'family-name greeting');
+        id('honorific').value = 'خانم';
+        id('honorific').dispatchEvent(new Event('change'));
+        assert(id('greeting').textContent.includes('خانم نمونه، در خدمتتون هستیم.'), 'selected honorific');
         if (!guide.open) guide.querySelector('summary').click();
         id('faq-search').value = 'هاست';
         id('faq-search').dispatchEvent(new Event('input'));
@@ -91,13 +107,62 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('araz-form').requestSubmit();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('araz-result').textContent.includes('راهنمای سرویس نمونه'), 'free phone answer');
-        id('summary').value = 'درخواست نمونه';
-        id('summary').dispatchEvent(new Event('input'));
+        const tick = (ms = 40) => new Promise(resolve => setTimeout(resolve, ms));
+        const choose = callId => id('call-switcher').querySelector('[data-id="' + callId + '"]').click();
+        const edit = (field, value) => {
+            id(field).value = value;
+            id(field).dispatchEvent(new Event('input'));
+        };
+        recent = [second, call, unknown, missed];
+        id('recent').click();
+        await tick();
+        assert(id('number').textContent === call.number && id('notice').hidden, 'second call does not steal focus');
+        assert(!id('call-switcher').hidden && id('call-switcher').children.length === 2, 'two live cases');
+        assert(document.documentElement.scrollWidth <= innerWidth, 'concurrent calls fit');
+        edit('caller-name','نام اول');
+        edit('summary','درخواست اول');
+        choose(second.id);
+        await tick();
+        assert(id('number').textContent === second.number && id('summary').value === '' && id('caller-name').value === '', 'clean second case');
+        assert(id('greeting').textContent === 'سلام سرورنت بفرمایید' && id('customer-data').hidden, 'second caller privacy');
+        edit('caller-name','نام دوم');
+        edit('summary','درخواست دوم');
+        second.number = call.number;
+        id('recent').click();
+        await tick();
+        const options = [...id('call-switcher').children];
+        assert(options[0].textContent !== options[1].textContent, 'same number and start still distinguishable');
+        choose(call.id);
+        await tick();
+        assert(id('caller-name').value === 'نام اول' && id('summary').value === 'درخواست اول', 'first draft restored');
+        assert(id('honorific').value === 'خانم' && id('greeting').textContent.includes('خانم نمونه'), 'first title restored');
+        secondDelay = 70;
+        choose(second.id);
+        choose(call.id);
+        await tick(100);
+        assert(id('summary').value === 'درخواست اول' && !id('customer-data').hidden, 'late response cannot replace current case');
+        secondDelay = 0;
+        choose(second.id);
+        await tick();
+        assert(id('caller-name').value === 'نام دوم' && id('summary').value === 'درخواست دوم', 'second draft restored');
+        second.state = 'ended'; second.ringing = false; second.ended_at = call.started_at;
+        id('recent').click();
+        await tick();
+        assert(id('state').textContent === 'پایان‌یافته' && id('summary').value === 'درخواست دوم', 'ending preserves correct note');
+        id('note-form').requestSubmit();
+        await tick();
+        assert(saved.get('/call/23/note')?.summary === 'درخواست دوم', 'second note submitted to second call');
+        id('older').click();
+        await tick();
+        choose(call.id);
+        await tick();
+        assert(id('state').textContent === 'تماس در جریان' && id('summary').value === 'درخواست اول', 'live case reachable while browsing history');
         id('note-form').requestSubmit();
         await new Promise(resolve => setTimeout(resolve, 50));
+        assert(saved.get('/call/20/note')?.summary === 'درخواست اول', 'first note submitted to first call');
         assert(id('save-state').textContent.includes('ذخیره شد'), 'saved note');
         id('calls').closest('details').open = true;
-        id('calls').querySelectorAll('.call-item')[1].click();
+        id('calls').querySelector('.call-item').click();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('customer-data').hidden && id('customer-name').textContent.includes('ناشناس'), 'unknown caller');
         assert(id('greeting').textContent === 'سلام سرورنت بفرمایید', 'unknown caller greeting');

@@ -41,6 +41,6 @@ The desk uses the available viewport. On a wide screen the call record and guide
 
 ## Ring alerts and recorded calls
 
-An open authenticated desk polls every four seconds and on return to the tab. A fresh incoming call selects the call and raises a visible alert. A pending note stays with its original call. A user gesture enables the chime and, with browser permission, a system notification while the tab is in the background. Browser suspension or a closed tab stops polling.
+An open authenticated desk polls every four seconds and on return to the tab. The first call opens its case with an inline status. Concurrent calls appear in a selector inside the case, preserving the selected active conversation. Call IDs keep drafts and chosen honorifics separate even for identical phone numbers. A pending note stays accessible after the call ends. A user gesture enables the chime and, with browser permission, a system notification while the tab is in the background. Browser suspension or a closed tab stops polling.
 
 The desk verifies a completed call on the authorised line and within history retention before serving audio. On demand it looks up the provider's incoming CDR with CustomerCallSearch, binds the exact recordName to the local webhook reference or a known leg on the same line, and uses RecordUrlList for the matched recording UUID. Only the server uses the temporary CDN URL. The player supports range requests and remains mounted across polls. Transient errors are retryable. Missing or ambiguous recordings never resolve by caller number alone.
