@@ -92,6 +92,7 @@
           return go(data.url);
         }
         message.textContent = root.dataset.manual;
+        root.querySelector('[data-act=password]').disabled = false;
         root.querySelector('[data-act=password]').focus();
         return;
       }

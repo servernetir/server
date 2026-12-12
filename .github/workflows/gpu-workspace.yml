@@ -38,6 +38,7 @@ jobs:
           test ! -e .env
           test ! -e bootstrap/cache/config.php
           node --check public/assets/js/gpu-workspace.js
+          node --test tests/js/gpu-workspace.test.cjs
           composer install --no-scripts --no-plugins --no-interaction --prefer-dist --no-progress
           php artisan package:discover
           php vendor/bin/phpunit tests/Feature/GpuWorkspaceTest.php tests/Feature/GpuCustomerGuideTest.php tests/Feature/GpuNoSshSurfaceTest.php tests/Feature/CloudRootPasswordRevealTest.php tests/Feature/CloudSaladGpuTest.php

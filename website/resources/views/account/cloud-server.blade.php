@@ -1262,10 +1262,13 @@
   var deliveryIssue = {{ Illuminate\Support\Js::from($deliveryIssue) }};
   var tick = capacityWaiting ? 60000 : (building ? 5000 : 30000);
   var tries = 0;
+  // Fetch an initial notebook sample promptly, then resume the usual cadence.
+  if (document.getElementById('gpu-workspace')) tick = 800;
 
   function poll(){
     if (++tries > 120) { return; }              // سقفِ ایمنی: تبِ رهاشده تا ابد نپرسد
 
+    if (document.getElementById('gpu-workspace')) tick = 30000;
     fetch(statusUrl, { headers: { 'Accept': 'application/json' } })
       .then(function(r){ return r.json(); })
       .then(function(d){
@@ -1275,7 +1278,7 @@
           return;
         }
         setIdle(d.ok === true ? (d.gpu_idle || null) : null);
-        document.dispatchEvent(new CustomEvent('gpu:sample', {detail:d.ok ? d.gpu_usage : null}));
+        if (document.getElementById('gpu-workspace')) document.dispatchEvent(new CustomEvent('gpu:sample', {detail:d.ok ? d.gpu_usage : null}));
         // The customer may be watching while provisioning fails or recovers.
         // Reload once when the safe issue code changes, then keep polling so
         // an admin reconciliation can restore the normal delivery screen.
@@ -1321,12 +1324,12 @@
         setTimeout(poll, tick);
       })
       .catch(function(){
-        document.dispatchEvent(new CustomEvent('gpu:sample', {detail:null}));
+        if (document.getElementById('gpu-workspace')) document.dispatchEvent(new CustomEvent('gpu:sample', {detail:null}));
         setIdle(null); setTimeout(poll, tick * 2);
       });
   }
 
-  setTimeout(poll, document.getElementById('gpu-workspace') ? 800 : tick);
+  setTimeout(poll, tick);
   paintElapsed();
 
   // ── نمودارِ پردازنده ── SVG ساده، بی‌کتابخانه (CSP هر منبعِ خارجی را می‌بندد)
