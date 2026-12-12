@@ -21,7 +21,9 @@ class PythonDomainLinksScopeTest(unittest.TestCase):
     def test_exact_comparison_partial(self):
         self.assertEqual(len(self.rows), 1)
         self.assertEqual(self.rows[0]['operation'], 'replace')
-        source = Path(__file__).resolve().parents[2] / self.rows[0]['source']
+        # The deployed #1021 source is immutable. The working view has advanced.
+        self.assertEqual(self.rows[0]['source'], 'website/resources/views/partials/seo-python-fit.blade.php')
+        source = Path(__file__).resolve().parents[1] / 'releases' / RELEASE / 'fixtures' / 'seo-python-fit.blade.php'
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), self.rows[0]['after'])
         validate_scope(self.rows, self.enrolled)
         validate_transaction_scope(self.rows, release=RELEASE)
