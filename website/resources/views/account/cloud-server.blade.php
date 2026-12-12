@@ -160,7 +160,7 @@
       {{-- برای GPU نشانیِ دروازه، نه `ssh_ip`ِ زیرساخت (بدنهٔ صفحه از قبل
            پشتِ $gpuApp بود ولی همین سربرگ جا مانده بود). --}}
       @if($inst?->isGpuApp())
-        @if($inst->accessHost())<span dir="ltr">{{ $inst->accessHost() }}</span> · @endif
+        @if($inst->image_key !== 'gpu-jupyter' && $inst->accessHost())<span dir="ltr">{{ $inst->accessHost() }}</span> · @endif
       @elseif($inst?->address())<span dir="ltr">{{ $inst->address() }}</span> · @endif
       @if($loc){{ $loc->label() }} · @endif{{ \App\Support\PanelText::text($osLbl) }}
     </p>
@@ -330,7 +330,8 @@
       */
       $gpuApp = str_starts_with((string) ($inst->image_key ?? ''), 'gpu-');
       $gpuHost = $gpuApp ? $inst->accessHost() : null;
-      $gpuTok  = $gpuApp ? $inst->accessToken() : null;
+      $notebook = \App\Services\Cloud\GpuWorkspace::isNotebook($inst);
+      $gpuTok  = $gpuApp && ! $notebook ? $inst->accessToken() : null;
       $gpuUrl = $gpuHost ? 'https://'.$gpuHost : null;
       $windows = ! $gpuApp && $inst->isWindows();
       $windowsConsoleSetup = $windows && $inst->provider === 'arvan' && ! $inst->hasPassword()
@@ -338,7 +339,9 @@
           && $inst->arvanWindowsConsoleAvailable();
     @endphp
 
-    @if($gpuApp)
+    @if($notebook)
+      @include('account.partials.gpu-workspace')
+    @elseif($gpuApp)
       <div class="cs-grid">
         <div class="cs-kv" style="grid-column:1/-1"><small>{{ __('ui.cs_gpu_endpoint') }}</small>
           @if($gpuUrl)
@@ -381,10 +384,7 @@
             <p style="margin:6px 0 8px;font-size:12.5px;color:var(--muted);line-height:1.9">{{ __('ui.cs_gpu_comfy_d') }}</p>
             <code dir="ltr" class="cs-copy" data-copy="{{ $gpuCmd }}" style="white-space:pre-wrap;word-break:break-all">{{ $gpuCmd }}</code>
             <a class="btn btn-glass" dir="ltr" href="{{ $gpuUrl }}/docs{{ $gpuTok ? '?sn_token='.$gpuTok : '' }}" target="_blank" rel="noopener" style="margin-top:8px">{{ __('ui.cs_gpu_docs') }}</a>
-          @elseif($inst->image_key === 'gpu-jupyter')
-            <p style="margin:6px 0 8px;font-size:12.5px;color:var(--muted);line-height:1.9">{{ __('ui.cs_gpu_jupyter_d') }}</p>
-            <a class="btn btn-glass" dir="ltr" href="{{ $gpuUrl }}{{ $gpuTok ? '?sn_token='.$gpuTok : '' }}" target="_blank" rel="noopener">{{ __('ui.cs_gpu_open') }}</a>
-          @else
+          @else {{-- Generic GPU application, without notebook credentials. --}}
             <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.9">{{ __('ui.cs_gpu_generic_d') }}</p>
           @endif
         </div>
@@ -430,7 +430,9 @@
     @endif
 
     {{-- Credentials stay hidden until an explicit, repeatable owner request. --}}
-    @if($password)
+    @if($notebook)
+      {{-- The managed notebook handles its own login, including the no-JavaScript fallback. --}}
+    @elseif($password)
       {{--
         رمز **پنهان** نشان داده می‌شود؛ چشم بازش می‌کند، کپی می‌بردش.
 
@@ -1260,10 +1262,13 @@
   var deliveryIssue = {{ Illuminate\Support\Js::from($deliveryIssue) }};
   var tick = capacityWaiting ? 60000 : (building ? 5000 : 30000);
   var tries = 0;
+  // Fetch an initial notebook sample promptly, then resume the usual cadence.
+  if (document.getElementById('gpu-workspace')) tick = 800;
 
   function poll(){
     if (++tries > 120) { return; }              // سقفِ ایمنی: تبِ رهاشده تا ابد نپرسد
 
+    if (document.getElementById('gpu-workspace')) tick = 30000;
     fetch(statusUrl, { headers: { 'Accept': 'application/json' } })
       .then(function(r){ return r.json(); })
       .then(function(d){
@@ -1273,6 +1278,7 @@
           return;
         }
         setIdle(d.ok === true ? (d.gpu_idle || null) : null);
+        if (document.getElementById('gpu-workspace')) document.dispatchEvent(new CustomEvent('gpu:sample', {detail:d.ok ? d.gpu_usage : null}));
         // The customer may be watching while provisioning fails or recovers.
         // Reload once when the safe issue code changes, then keep polling so
         // an admin reconciliation can restore the normal delivery screen.
@@ -1317,7 +1323,10 @@
 
         setTimeout(poll, tick);
       })
-      .catch(function(){ setIdle(null); setTimeout(poll, tick * 2); });
+      .catch(function(){
+        if (document.getElementById('gpu-workspace')) document.dispatchEvent(new CustomEvent('gpu:sample', {detail:null}));
+        setIdle(null); setTimeout(poll, tick * 2);
+      });
   }
 
   setTimeout(poll, tick);

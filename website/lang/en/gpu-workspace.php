@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'card' => 'Use Manage server to sign in to JupyterLab.',
+    'unavailable' => 'Workspace access is unavailable. Check your service status and contact support if this continues.',
+    'intro' => 'The green button copies your Jupyter password and opens your workspace. If you see a login form, paste it into “Password or token” and select Log in.',
+    'launch' => 'Copy password and open JupyterLab',
+    'open' => 'Open without copying',
+    'show' => 'Show Jupyter password',
+    'login' => 'Jupyter password · visible for 30 seconds',
+    'clipboard' => 'Already signed in? Open without copying. After signing in, copy other text to replace the password on your clipboard.',
+    'terminal' => 'Terminal and SSH',
+    'shell' => 'In JupyterLab select + and then Terminal. Run this command to check your GPU model and usage.',
+    'ssh' => 'The terminal runs inside this workspace. Direct SSH and SFTP are unavailable for this service.',
+    'files' => 'File transfer',
+    'transfer' => 'Open the folder icon in the JupyterLab sidebar. Drag a file into the folder to upload it. To save a copy locally, right-click the file and choose Download.',
+    'api' => 'Connect via API',
+    'apiHelp' => 'Send two headers. Use the gateway token in X-SN-Token and the word token, a space and your Jupyter password in Authorization. The login form does not accept the gateway token.',
+    'apiShow' => 'Show API gateway token',
+    'copy' => 'Copy API token',
+    'backup' => 'Download your files before shutting down. Local files are lost on shutdown or reallocation.',
+    'sample' => 'Latest CPU and system memory sample',
+    'wait' => 'Checking access…',
+    'copied' => 'Copied.',
+    'retry' => 'Could not sign in. Refresh the page and try again.',
+    'manual' => 'Clipboard access was denied. Select Show Jupyter password, copy it manually, then Open without copying.',
+    'hidden' => 'Credentials hidden.',
+];

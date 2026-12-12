@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'card' => 'JupyterLab’a girmek için Sunucuyu yönet bölümünü açın.',
+    'unavailable' => 'Çalışma alanına erişilemiyor. Hizmet durumunu kontrol edin ve sorun sürerse destek talebi oluşturun.',
+    'intro' => 'Yeşil düğme Jupyter parolanızı kopyalar ve çalışma alanını açar. Giriş ekranı gelirse parolayı “Password or token” alanına yapıştırıp Log in seçeneğine basın.',
+    'launch' => 'Parolayı kopyala ve JupyterLab’ı aç',
+    'open' => 'Kopyalamadan aç',
+    'show' => 'Jupyter parolasını göster',
+    'login' => 'Jupyter parolası · 30 saniye görünür',
+    'clipboard' => 'Oturumunuz açıksa kopyalamadan açın. Girişten sonra panodaki parolayı silmek için başka bir metin kopyalayın.',
+    'terminal' => 'Terminal ve SSH',
+    'shell' => 'JupyterLab’da + simgesine, sonra Terminal’e basın. GPU modelini ve kullanımını görmek için şu komutu çalıştırın.',
+    'ssh' => 'Terminal bu çalışma alanında çalışır. Bu hizmette doğrudan SSH ve SFTP erişimi etkin değil.',
+    'files' => 'Dosya aktarımı',
+    'transfer' => 'JupyterLab yan çubuğundaki klasörü açın. Yüklemek için dosyayı klasöre sürükleyin. İndirmek için dosyaya sağ tıklayıp Download’u seçin.',
+    'api' => 'API ile bağlantı',
+    'apiHelp' => 'İki başlık gönderin. X-SN-Token için ağ geçidi belirtecini, Authorization için token kelimesini, bir boşluğu ve Jupyter parolanızı kullanın. Ağ geçidi belirteci giriş formunda çalışmaz.',
+    'apiShow' => 'API ağ geçidi belirtecini göster',
+    'copy' => 'API belirtecini kopyala',
+    'backup' => 'Kapatmadan önce dosyalarınızı indirin. Kapatma veya yeniden tahsis sırasında yerel veriler kaybolur.',
+    'sample' => 'Son işlemci ve sistem belleği ölçümü',
+    'wait' => 'Erişim kontrol ediliyor…',
+    'copied' => 'Kopyalandı.',
+    'retry' => 'Giriş yapılamadı. Sayfayı yenileyip tekrar deneyin.',
+    'manual' => 'Pano izni verilmedi. Jupyter parolasını gösterip elle kopyalayın, ardından Kopyalamadan aç seçeneğini kullanın.',
+    'hidden' => 'Giriş bilgileri gizlendi.',
+];
