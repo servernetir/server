@@ -13,7 +13,7 @@
       'gpu_d' => 'اگر بار اصلی پروژه آموزش یا اجرای مدل روی کارت گرافیک است، حافظهٔ GPU و برنامه‌های آمادهٔ سرویس گرافیکی را جدا از هاست وب بررسی کنید.',
       'gpu_link' => 'گزینه‌های اجارهٔ سرور GPU را ببینید',
       'domain' => 'برای انتشار برنامه روی دامنهٔ خودتان، بررسی کنید نام دلخواهتان با کدام پسوندها آزاد است.',
-      'domain_link' => 'جستجوی دامنه',
+      'domain_link' => 'بررسی آزاد بودن دامنه',
     ],
     'en' => [
       'title' => 'Python hosting or a VPS? Choose by runtime needs',
@@ -28,7 +28,7 @@
       'gpu_d' => 'If training or running a model on a graphics card is the main job, assess GPU memory and ready-to-use apps separately from web hosting.',
       'gpu_link' => 'Explore GPU server rental',
       'domain' => 'To publish your app on a custom domain, check which extensions are available for the name you want.',
-      'domain_link' => 'Search domains',
+      'domain_link' => 'Check domain availability',
     ],
     'tr' => [
       'title' => 'Python hosting mi VPS mi? Çalışma biçimine göre seçin',
@@ -43,7 +43,7 @@
       'gpu_d' => 'Asıl işiniz modeli ekran kartında eğitmek veya çalıştırmaksa GPU belleğini ve hazır uygulamaları web hostingden ayrı değerlendirin.',
       'gpu_link' => 'GPU sunucu kiralama seçenekleri',
       'domain' => 'Uygulamanızı kendi alan adınızda yayımlamak için seçtiğiniz adın hangi uzantılarla alınabildiğini kontrol edin.',
-      'domain_link' => 'Alan adı arayın',
+      'domain_link' => 'Alan adı uygunluğunu kontrol et',
     ],
     'ru' => [
         'title' => 'Хостинг Python или VPS? Выбирайте по способу запуска',
@@ -58,7 +58,7 @@
         'gpu_d' => 'Если основная задача — обучение или запуск модели на видеокарте, оцените объём памяти GPU и наличие готовых приложений отдельно от веб-хостинга.',
         'gpu_link' => 'Посмотреть варианты аренды GPU-сервера',
         'domain' => 'Чтобы разместить приложение на своём домене, проверьте, в каких доменных зонах свободно выбранное имя.',
-        'domain_link' => 'Проверить домены',
+        'domain_link' => 'Проверить доступность домена',
     ],
     'az' => [
         'title' => 'Python hostinqi, yoxsa VPS? İş mühitinə görə seçin',
@@ -73,7 +73,7 @@
         'gpu_d' => 'Əsas iş modeli qrafik kartında öyrətmək və ya işə salmaqdırsa, GPU yaddaşını və hazır tətbiqləri veb hostinqdən ayrıca qiymətləndirin.',
         'gpu_link' => 'GPU server icarəsi seçimlərinə baxın',
         'domain' => 'Tətbiqinizi öz domeninizdə yayımlamaq üçün seçdiyiniz adın hansı domen uzantıları ilə boş olduğunu yoxlayın.',
-        'domain_link' => 'Domen axtar',
+        'domain_link' => 'Domenin boş olub-olmadığını yoxla',
     ],
     'fr' => [
         'title' => 'Hébergement Python ou VPS ? Choisissez selon vos besoins d’exécution',
@@ -88,7 +88,7 @@
         'gpu_d' => 'Si l’essentiel consiste à entraîner ou à exécuter un modèle sur carte graphique, évaluez la mémoire GPU et les applications prêtes à l’emploi indépendamment de l’hébergement web.',
         'gpu_link' => 'Voir les options de location de serveurs GPU',
         'domain' => 'Pour publier votre application sur votre propre domaine, vérifiez les extensions disponibles pour le nom choisi.',
-        'domain_link' => 'Rechercher un nom de domaine',
+        'domain_link' => 'Vérifier la disponibilité du domaine',
     ],
     'ar' => [
         'title' => 'استضافة Python أم VPS؟ اختر بحسب احتياجات التشغيل',
@@ -103,7 +103,7 @@
         'gpu_d' => 'إذا كانت مهمّتك الأساسية تدريب نموذج أو تشغيله على بطاقة رسومية، فقيّم ذاكرة GPU والتطبيقات الجاهزة بمعزل عن استضافة الويب.',
         'gpu_link' => 'استعرض خيارات استئجار خادم GPU',
         'domain' => 'لنشر تطبيقك على نطاقك الخاص، تحقّق من الامتدادات المتاحة للاسم الذي اخترته.',
-        'domain_link' => 'ابحث عن النطاقات',
+        'domain_link' => 'تحقّق من توفّر النطاق',
     ],
   ]);
   $pythonFitLocale = app()->getLocale();
@@ -136,12 +136,13 @@
       <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cloud"/></svg></div><div><h3>{{ $pythonFit['vps'] }}</h3><p>{{ $pythonFit['vps_d'] }}</p><a href="{{ $pythonFitVps['url'] }}" @if($pythonFitVps['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['vps_link'] }}@if($pythonFitVps['handoff']) <span>({{ $pythonFitVps['handoff'] }})</span>@endif</a></div></article>
       <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cpu"/></svg></div><div><h3>{{ $pythonFit['gpu'] }}</h3><p>{{ $pythonFit['gpu_d'] }}</p><a href="{{ $pythonFitGpu['url'] }}" @if($pythonFitGpu['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['gpu_link'] }}@if($pythonFitGpu['handoff']) <span>({{ $pythonFitGpu['handoff'] }})</span>@endif</a></div></article>
     </div>
-    <p style="margin-top:20px">{{ $pythonFit['domain'] }} <a href="{{ $pythonFitDomain['url'] }}" @if($pythonFitDomain['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['domain_link'] }}@if($pythonFitDomain['handoff']) <span>({{ $pythonFitDomain['handoff'] }})</span>@endif</a></p>
+    <p style="margin-top:20px">{{ $pythonFit['domain'] }} <a href="{{ $pythonFitDomain['url'] }}" class="python-domain-link" @if($pythonFitDomain['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['domain_link'] }}@if($pythonFitDomain['handoff']) <span>({{ $pythonFitDomain['handoff'] }})</span>@endif</a></p>
   </div>
 </section>
 <style>
 .python-fit .witem h3{font-size:15.5px;font-weight:600;margin:0 0 7px}
 .python-fit .witem a{display:inline-block;margin-top:12px;color:var(--green,#34d399);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.python-fit .witem a:focus-visible,.python-fit>div>p a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.python-fit .python-domain-link{display:block;box-sizing:border-box;width:fit-content;max-width:100%;min-height:44px;margin-block-start:6px;padding-block:10px;line-height:1.6;overflow-wrap:anywhere;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.python-fit .witem a:focus-visible,.python-fit .python-domain-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 @include('partials.search-growth-guide', ['searchTopic' => 'python'])
