@@ -464,6 +464,58 @@
     @endphp
     <section class="gpu-decision" id="gpu-decision-guide" aria-labelledby="gpu-decision-title">
       <h2 id="gpu-decision-title">{{ $gpuDecision['title'] }}</h2>
+      @if(app()->isLocale('en') && empty($marketLocale) && $gpuCfg['rate'] > 0)
+        @php
+          $gpuCostExamples = [];
+          $compatibleApps = [
+            'gpu-comfyui' => ['ComfyUI', $comfyuiSalesPaused ?? false],
+            'gpu-jupyter' => ['Jupyter', $jupyterSalesPaused ?? false],
+            'gpu-ollama' => ['Ollama', $ollamaSalesPaused ?? false],
+          ];
+          foreach ($cards as $costCard) {
+              if ($costCard['gpu_count'] !== 1 || $costCard['hourly_raw'] <= 0
+                  || ! preg_match('/\(([0-9]+) GB\)$/', $costCard['gpu'], $memory)
+                  || str_contains($costCard['gpu'], ',')) {
+                  continue;
+              }
+              $gb = (int) $memory[1];
+              if (! in_array($gb, [8, 12, 16, 24], true) || isset($gpuCostExamples[$gb])) {
+                  continue;
+              }
+              $tools = [];
+              foreach ($compatibleApps as $key => [$name, $paused]) {
+                  if (! $paused && isset($apps[$key]) && in_array($key, $costCard['apps'], true)) {
+                      $tools[] = $name;
+                  }
+              }
+              if (in_array('ComfyUI', $tools, true)) {
+                  $gpuCostExamples[$gb] = [$costCard, implode(', ', $tools)];
+              }
+              if (count($gpuCostExamples) === 4) {
+                  break;
+              }
+          }
+          ksort($gpuCostExamples);
+        @endphp
+        @if($gpuCostExamples)
+          <article class="gpu-decision-card" data-gpu-cost-examples style="margin-block:16px">
+            <h3>How much would two hours of ComfyUI cost?</h3>
+            <p>For a two-hour session with one GPU, multiply the hourly rate by two. The examples below use current plan prices before rounding. Your workflow, model and image size determine how much memory and time you need.</p>
+            <div style="overflow-x:auto" tabindex="0" role="region" aria-label="GPU cost comparison">
+              <table style="width:100%;text-align:start;border-spacing:10px;font-size:14px">
+                <caption>Single GPU plans compatible with ComfyUI</caption>
+                <thead><tr><th scope="col">Card</th><th scope="col">VRAM</th><th scope="col">Supported apps</th><th scope="col">1 hour</th><th scope="col">2 hours</th></tr></thead>
+                <tbody>
+                  @foreach($gpuCostExamples as $gb => [$sample, $toolsLabel])
+                    <tr><th scope="row">{{ preg_replace('/\s*\([0-9]+ GB\)$/', '', $sample['gpu']) }}</th><td>{{ $gb }} GB</td><td>{{ $toolsLabel }}</td><td>{{ $sample['hourly'] }}</td><td>{{ cloud_price($sample['hourly_raw'] * 2) }}</td></tr>
+                  @endforeach
+                </tbody>
+              </table>
+            </div>
+            <p>These are cost estimates. Check current capacity and the minimum starting credit in the <a href="#gpu-configure">GPU configurator</a>. Save your output before ending the session.</p>
+          </article>
+        @endif
+      @endif
       <div class="gpu-decision-grid">
         <article class="gpu-decision-card">
           <h3>{{ $gpuDecision['memory_title'] }}</h3>

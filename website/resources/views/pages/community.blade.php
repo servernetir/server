@@ -182,7 +182,7 @@
   <section class="community-section community-guide-section" id="community-seo-guide" aria-labelledby="community-seo-guide-title">
     <div class="container community-guide">
       <div><span class="community-eyebrow">انتخاب مناسب برای نیاز شما</span><h2 id="community-seo-guide-title">دیسکورد ایرانی برای تیم، بازی و انجمن</h2><p>اگر با جست‌وجوی «دیسکورد ایرانی» به‌دنبال ساخت فضایی برای گروه خودتان هستید، این سرویس یک محیط مستقل با میزبانی ایران در اختیارتان می‌گذارد. کانال‌های متنی، اتاق‌های صوتی و نقش اعضا را در یک آدرس اختصاصی مدیریت می‌کنید.</p><p>برای انتخاب منابع، تعداد افراد هم‌زمان در گفت‌وگوی صوتی و حجم فایل‌ها را در نظر بگیرید. می‌توانید با یک دورهٔ یک‌ماهه شروع کنید و نیاز واقعی گروه را بسنجید؛ ظرفیت کاربران به الگوی استفاده بستگی دارد.</p></div>
-      <aside class="community-guide-card" aria-labelledby="community-existing-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><h3 id="community-existing-title">دنبال گروه‌های ایرانی موجود هستید؟</h3><p>برای پیدا کردن گروه‌ها و کامیونیتی‌های فارسی در Discord، راهنمای سرورهای ایرانی را ببینید.</p><a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی دیسکورد<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></aside>
+      <aside class="community-guide-card" aria-labelledby="community-existing-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><h3 id="community-existing-title">برای اجرای بات دیسکورد سرور می‌خواهید؟</h3><p>این سرویس برای ساخت فضای گفت‌وگوی مستقل است. برای اجرای بات پایتون یا Node.js روی Discord از <a href="{{ lroute('catalog', ['category' => 'vps', 'slug' => 'discord']) }}">هاست بات دیسکورد</a> استفاده کنید.</p><h3>دنبال گروه‌های ایرانی موجود هستید؟</h3><p>برای پیدا کردن گروه‌ها و کامیونیتی‌های فارسی در Discord، راهنمای سرورهای ایرانی را ببینید.</p><a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی دیسکورد<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></aside>
     </div>
   </section>
 
@@ -207,4 +207,5 @@
     <div class="community-lightbox-controls"><button type="button" data-community-previous aria-label="تصویر قبلی">→ <span>قبلی</span></button><span data-community-position aria-live="polite"></span><button type="button" data-community-next aria-label="تصویر بعدی"><span>بعدی</span> ←</button></div>
   </dialog>
 </div>
+@include('partials.growth-cta')
 @endsection
