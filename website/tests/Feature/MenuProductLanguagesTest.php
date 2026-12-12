@@ -24,6 +24,56 @@ class MenuProductLanguagesTest extends TestCase
         $this->get('https://servernet.cloud/fr/hosting/windows')->assertOk();
     }
 
+    public function test_country_pages_keep_localized_copy_and_exclude_iran(): void
+    {
+        config(['international-market.home_only_locales' => Market::PILOT_LOCALES,
+            'international-market.shared_countries_locales' => Market::PILOT_LOCALES]);
+        self::assertNotEmpty(Market::countryPages());
+        foreach (Market::PILOT_LOCALES as $locale) {
+            $this->get('https://servernet.cloud/'.$locale.'/vps/iran')->assertNotFound();
+        }
+        foreach (Market::countryPages() as $page => $definition) {
+            $links = Market::sharedPageAlternateUrls($page);
+            self::assertCount(7, $links);
+            foreach ($links as $locale => $link) {
+                $response = $this->get($link)->assertOk()->assertViewIs('pages.vps-country');
+                $doc = new DOMDocument;
+                $doc->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+                $dom = new DOMXPath($doc);
+                self::assertSame($locale, $dom->evaluate('string(/html/@lang)'), $link);
+                self::assertSame('noindex,follow', $dom->evaluate('string(//meta[@name="robots"]/@content)'), $link);
+                self::assertStringContainsString($response->viewData('country'), $dom->evaluate('string(//main//h1)'), $link);
+                foreach ($links as $lang => $url) {
+                    self::assertGreaterThan(0, $dom->evaluate('count(//nav[contains(@class,"lang-links")]/a[@href="'.$url.'"])'), $link.' '.$lang);
+                }
+                if (in_array($locale, Market::PILOT_LOCALES, true)) {
+                    self::assertSame($link, Market::sharedHomeLink($locale, 'catalog', $definition['params']));
+                }
+            }
+        }
+    }
+
+    public function test_storage_links_use_the_real_catalog(): void
+    {
+        config(['international-market.home_only_locales' => Market::PILOT_LOCALES,
+            'international-market.shared_storage_locales' => Market::PILOT_LOCALES]);
+        $this->get('https://servernet.cloud/fr/cloud/object-storage')->assertOk();
+        foreach (Market::storagePages() as $page => $definition) {
+            $links = Market::sharedPageAlternateUrls($page);
+            self::assertCount(7, $links);
+            foreach ($links as $locale => $url) {
+                $response = $this->get($url)->assertOk()->assertViewIs('pages.storage-catalog');
+                $response->assertSeeText(trans('storage.'.$definition['storage'].'_title', [], $locale));
+                foreach ($links as $target => $destination) {
+                    $response->assertSee('hreflang="'.$target.'" href="'.$destination.'"', false);
+                }
+                if (in_array($locale, Market::PILOT_LOCALES, true)) {
+                    self::assertSame($url, Market::sharedHomeLink($locale, 'catalog', ['category' => 'cloud', 'slug' => $definition['storage']]));
+                }
+            }
+        }
+    }
+
     public function test_product_labels_match_in_all_languages(): void
     {
         $base = require base_path('lang/en/product-labels.php');

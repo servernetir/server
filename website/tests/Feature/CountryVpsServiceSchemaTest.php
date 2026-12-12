@@ -113,6 +113,27 @@ class CountryVpsServiceSchemaTest extends TestCase
         }
     }
 
+    public function test_in_stock_country_has_reciprocal_public_links(): void
+    {
+        $languages = \App\Support\InternationalMarket::PILOT_LOCALES;
+        config(['international-market.home_only_locales' => $languages,
+            'international-market.shared_countries_locales' => $languages]);
+        $this->seedPlan('ph-manila', 'Manila', 'CV-PH-2', 810000);
+        $this->get('https://servernet.cloud/fr/vps/philippines')->assertOk();
+        $links = \App\Support\InternationalMarket::sharedPageAlternateUrls('countryph');
+        self::assertCount(7, $links);
+        foreach ($links as $url) {
+            $response = $this->get($url)->assertOk()->assertViewHas('indexable', true);
+            $doc = new DOMDocument;
+            $doc->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+            $dom = new DOMXPath($doc);
+            self::assertSame($url, $dom->evaluate('string(//link[@rel="canonical"]/@href)'));
+            foreach ($links as $locale => $link) {
+                self::assertSame($link, $dom->evaluate('string(//link[@rel="alternate" and @hreflang="'.$locale.'"]/@href)'), $url);
+            }
+        }
+    }
+
     private function seedPlan(string $code, string $city, string $name, int $price, array $overrides = []): CloudPlan
     {
         CloudLocation::firstOrCreate(['code' => $code], ['country' => 'PH', 'city' => $city, 'is_active' => true]);

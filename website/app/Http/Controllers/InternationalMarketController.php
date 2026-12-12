@@ -40,6 +40,14 @@ final class InternationalMarketController extends Controller
                 ->with($market + ['marketFullHome' => true]);
         }
 
+        if ($shared && isset($definition['storage'])) {
+            return app(StorageCatalogController::class)->show($definition['storage'])->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && isset($definition['iso'])) {
+            return app(CountryVpsController::class)->show($definition['iso'])->with($market + ['marketFullHome' => true]);
+        }
+
         if ($shared && isset(InternationalMarket::menuProducts()[$marketPage])) {
             $controller = app(CatalogController::class);
             $view = $definition['category'] === 'hosting'
