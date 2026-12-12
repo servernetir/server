@@ -8,7 +8,7 @@
     $loc = app()->getLocale();
 @endphp
 
-@section('title', $c['meta_t'].' — '.__('ui.brand'))
+@section('title', $loc === 'fa' && $type === 'ping' ? 'تست پینگ سایت و IP آنلاین | اندازه‌گیری تأخیر TCP | سرورنت' : $c['meta_t'].' — '.__('ui.brand'))
 @section('description', $c['meta_d'])
 
 {{-- `/lookup` همان `/lookup/a` را رندر می‌کند؛ بی‌این خط هر دو خودشان را
