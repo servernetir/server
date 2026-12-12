@@ -116,7 +116,7 @@ class CommunityCheckoutTest extends TestCase
     public function test_unavailable_configuration_wrong_template_or_stale_quote_cannot_create_an_invoice(): void
     {
         $this->verifyBuyer();
-        $this->submit(['cycle' => 'yearly'])->assertSessionHasErrors('application');
+        $this->submit(['cycle' => 'yearly'])->assertSessionHasErrors('plan');
         $this->submit(['image' => 'ubuntu-24.04'])->assertSessionHasErrors('image');
         $this->submit(['plan' => 'elsewhere'])->assertSessionHasErrors('application');
         $this->submit(['quoted_monthly_irt' => 1])->assertSessionHasErrors('plan');
@@ -232,21 +232,35 @@ class CommunityCheckoutTest extends TestCase
         $this->assertEquals(1, CloudInstance::count());
     }
 
-    public function test_hourly_retries_share_one_debit_and_one_provisioning_request(): void
+    public function test_hourly_requests_never_debit_or_provision(): void
     {
         $this->verifyBuyer();
         CreditEntry::create(['customer_id' => $this->buyer->id, 'currency_code' => 'IRT', 'amount' => 5000000,
             'balance_after' => 5000000, 'reason' => 'topup', 'source_type' => Customer::class,
             'source_id' => $this->buyer->id, 'note' => 'fixture']);
-        $this->submit(['billing_mode' => 'hourly'])->assertSessionHasNoErrors();
-        $this->submit(['billing_mode' => 'hourly'])->assertSessionHasNoErrors();
-        $service = Service::sole();
-        $this->assertTrue(ManagedCommunityCatalog::handles($service));
-        $this->assertTrue($service->isHourly());
-        $this->assertSame('pending', $service->provision_status);
-        $this->assertEquals(-$this->order['quoted_hourly_irt'], CreditEntry::where('reason', 'cloud_hourly')->sole()->amount);
+        $this->submit(['billing_mode' => 'hourly'])->assertSessionHasErrors('application');
+        $this->assertSame(0, Service::count());
         $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, CreditEntry::where('reason', 'cloud_hourly')->count());
     }
+
+    public function test_prepaid_terms_match_catalog_and_cannot_replay_another_term(): void
+    {
+        $this->verifyBuyer();
+        $prices = app(ManagedCommunityCatalog::class)->cards()[0]['prices'];
+        $this->assertSame(['monthly', 'quarterly', 'semiannual', 'yearly'], array_keys($prices));
+        foreach ($prices as $cycle => $total) {
+            $input = ['cycle' => $cycle, 'quoted_terms' => $prices, 'community_request_key' => Str::random(40)];
+            $this->submit($input)->assertSessionHasNoErrors();
+            $s = Service::where('cycle', $cycle)->sole();
+            $this->assertEquals($total, $s->price);
+            $this->assertFalse($s->isHourly());
+        }
+        $input['cycle'] = 'monthly';
+        $this->submit($input)->assertSessionHasErrors('plan');
+        $this->assertSame(4, Invoice::count());
+    }
+
     public function test_managed_community_hostname_sequence_is_short_unique_and_retry_safe(): void
     {
         $this->verifyBuyer();
