@@ -430,4 +430,94 @@ final class ReceptionDeskTest extends TestCase
         Http::assertSentCount(2);
         $this->assertNull($call->fresh()->answered);
     }
+
+    public function test_summary_report_scopes_encrypted_notes_and_matches_all_filters_in_tehran(): void
+    {
+        $this->travelTo(now()->setDate(2026, 9, 8)->setTime(1, 0));
+        $this->customer('+989120002111', 'report@example.test');
+        $this->actingAs($this->receptionist(), 'web');
+        $call = $this->started('matched-report', '9120002111');
+        $manual = $this->started('manual-report', '09120002222');
+        $foreign = $this->started('foreign-report', '09120002222', '71000009');
+        $old = $this->started('old-report', '09120002222');
+        $outgoing = $this->started('outgoing-report', '09120002222');
+        $this->started('no-note', '09120002222');
+        $call->update(['started_at' => '2026-09-07 20:30:00']);
+        $manual->update(['started_at' => '2026-09-07 20:29:59']);
+        $old->update(['started_at' => now()->subDays(31)]);
+        $outgoing->update(['direction' => 'outgoing']);
+        foreach ([$foreign, $old, $outgoing, $manual, $call] as $entry) {
+            ReceptionCallNote::create([
+                'call_reference_id' => $entry->call_reference_id,
+                'caller_name' => 'نام دستی', 'summary' => 'راهنمایی شماره ۴۲', 'version' => 1,
+            ]);
+        }
+        $report = '/admin/reception/summaries';
+        $this->postJson($report)->assertOk()->assertJsonPath('total', 2)
+            ->assertJsonPath('items.0.name', 'آزمایشی نمونه')->assertJsonPath('items.0.matched', true)
+            ->assertJsonPath('items.1.name', 'نام دستی')->assertJsonPath('items.1.matched', false)
+            ->assertJsonMissingPath('items.0.caller_name')->assertJsonMissingPath('items.0.customer_id')
+            ->assertJsonMissingPath('items.0.call_reference_id')->assertJsonMissingPath('items.0.balance_irt');
+        $date = \App\Support\Jalali::format(...\App\Support\Jalali::fromGregorian(2026, 9, 8));
+        $persian = strtr($date, array_combine(str_split('0123456789-'), mb_str_split('۰۱۲۳۴۵۶۷۸۹/')));
+        $this->postJson($report, ['from' => $persian, 'to' => $date])
+            ->assertOk()->assertJsonCount(1, 'items')->assertJsonPath('items.0.id', $call->id);
+        $filters = ['from' => $persian, 'to' => $date, 'number' => '۰۹۱۲۰۰۰۲۱۱۱', 'name' => 'آزمايشي', 'summary' => 'راهنمايي شماره42'];
+        $this->postJson($report, $filters)->assertOk()->assertJsonPath('total', 1)->assertJsonPath('items.0.id', $call->id);
+        foreach (['name' => 'دیگر', 'number' => '555', 'summary' => 'غایب'] as $key => $value) {
+            $this->postJson($report, array_replace($filters, [$key => $value]))->assertOk()->assertJsonPath('total', 0);
+        }
+        $this->postJson($report, ['from' => '۱۴۰۵/۱۳/۰۱'])->assertStatus(422);
+        $this->postJson($report, ['from' => '1405/06/09', 'to' => '1405/06/08'])->assertStatus(422);
+        $this->postJson('/admin/reception/call/'.$manual->id.'/note', [
+            'caller_name' => 'نام اصلاحی', 'summary' => 'ویرایش موفق', 'version' => 1,
+        ])->assertOk()->assertJsonPath('note.version', 2);
+        $this->postJson($report, ['name' => 'اصلاحی'])->assertOk()->assertJsonPath('items.0.summary', 'ویرایش موفق');
+        config()->set('reception.extensions', []);
+        $this->postJson($report)->assertStatus(503);
+    }
+
+    public function test_summaries_filter_across_pages_before_paginating_and_reject_revoked_access(): void
+    {
+        foreach (range(1, 17) as $i) {
+            $call = $this->started('page-'.$i, '09120002222');
+            ReceptionCallNote::create([
+                'call_reference_id' => $call->call_reference_id,
+                'summary' => $i === 1 ? 'قدیمی' : 'تازه', 'version' => 1,
+            ]);
+        }
+        $path = '/admin/reception/summaries';
+        $this->postJson($path)->assertOk()->assertJsonCount(15, 'items')->assertJsonPath('has_more', true);
+        $this->postJson($path, ['page' => 2])->assertOk()->assertJsonCount(2, 'items')->assertJsonPath('has_more', false);
+        $this->postJson($path, ['summary' => 'قدیمی'])->assertOk()->assertJsonCount(1, 'items');
+        $this->post('/admin/reception/logout');
+        $this->postJson($path)->assertStatus(401);
+        $this->getJson('/admin/reception/call/'.$call->id.'/tickets?page=1')->assertStatus(401);
+    }
+
+    public function test_only_exact_call_matches_receive_paginated_ticket_titles_and_times(): void
+    {
+        $customer = $this->customer('09120001111', 'support@example.test');
+        $other = $this->customer('09120002222', 'other@example.test');
+        $call = $this->started('desk-tickets', '09120001111');
+        $foreign = $this->started('foreign-desk-tickets', '09120001111', '71000009');
+        $none = $this->started('unknown-tickets', '09120003333');
+        $empty = $this->started('empty-tickets', '09120002222');
+        $detail = '/admin/reception/call/';
+        $this->getJson($detail.$empty->id)->assertOk()->assertJsonPath('customer.tickets.total', 0);
+        foreach (range(1, 8) as $i) {
+            ($i === 8 ? $other : $customer)->tickets()->create([
+                'subject' => 'subject-'.$i, 'department' => 'technical', 'priority' => 'normal', 'status' => 'open',
+            ]);
+        }
+        $first = $this->getJson($detail.$call->id)->assertOk()->assertJsonPath('customer.tickets.total', 7)
+            ->assertJsonCount(6, 'customer.tickets.items')->assertJsonPath('customer.tickets.items.0.subject', 'subject-7')
+            ->assertJsonPath('customer.tickets.has_more', true);
+        $this->assertSame(['subject', 'created_at'], array_keys($first->json('customer.tickets.items.0')));
+        $this->assertNotEmpty($first->json('customer.tickets.items.0.created_at'));
+        $this->getJson($detail.$call->id.'/tickets?page=2')->assertOk()->assertJsonCount(1, 'tickets.items')
+            ->assertJsonPath('tickets.items.0.subject', 'subject-1')->assertJsonPath('tickets.has_more', false);
+        foreach ([$none, $foreign] as $hidden) $this->getJson($detail.$hidden->id.'/tickets?page=1')->assertNotFound();
+        $this->getJson($detail.$none->id)->assertOk()->assertJsonPath('customer', null);
+    }
 }

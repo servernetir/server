@@ -13,6 +13,8 @@ Route::middleware(EnsureReceptionRuntime::class)->prefix('admin/reception')->nam
         Route::get('/', [ReceptionDeskController::class, 'index'])->name('index');
         Route::post('/araz', [ReceptionDeskController::class, 'askAraz'])->middleware('throttle:20,1')->name('araz');
         Route::get('/poll', [ReceptionDeskController::class, 'poll'])->middleware('throttle:40,1')->name('poll');
+        Route::post('/summaries', [ReceptionDeskController::class, 'summaries'])->middleware('throttle:30,1')->name('summaries');
+        Route::get('/call/{id}/tickets', [ReceptionDeskController::class, 'tickets'])->whereNumber('id')->middleware('throttle:40,1')->name('tickets');
         Route::get('/history', [ReceptionDeskController::class, 'history'])->middleware('throttle:30,1')->name('history');
         Route::post('/security/pin', [ReceptionDeskController::class, 'changePin'])->middleware('throttle:5,1')->name('pin.change');
         Route::get('/call/{id}', [ReceptionDeskController::class, 'detail'])->whereNumber('id')->middleware('throttle:40,1')->name('detail');

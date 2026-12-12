@@ -20,7 +20,8 @@ page = re.sub(r'<link rel="stylesheet".*?>', lambda _: '<style>' + re.sub(r'@fon
 page = re.sub(r'{{.*?}}|@csrf|@if\(.*?\)\)|@endif', '', page)
 fixture = """
 const call = {id: 20, number: '00000', state: 'incoming', ringing:true, started_at: '2026-01-01T10:00:00Z'};
-const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [], domains: []};
+const customer = {name: 'کاربر نمونه', surname: 'نمونه', hosting: [{id: 1, domain: 'example.test'}], services: [{name:'هاست تمرینی',status:'active'}], domains: [], balance_irt:14000, available_irt:12000,
+    tickets:{total:2,page:1,has_more:true,items:[{subject:'نمونه تیکت <b>ساده</b>',created_at:call.started_at}]}};
 const unknown = {...call,id:21,number:'00001',state:'ended',ringing:false,ended_at:call.started_at,recording_status:'available'};
 const missed = {...unknown,id:22,state:'missed',recording_status:'unavailable'};
 const second = {...call,id:23,number:'00002'};
@@ -29,13 +30,19 @@ let firstDetail = {call, customer, match:'exact'};
 let secondDelay = 0;
 const saved = new Map();
 let savedUnknown;
-let mediaUrl;
-HTMLMediaElement.prototype.play = function() { mediaUrl = this.getAttribute('src'); return Promise.resolve(); };
+let mediaUrl, reportQuery;
+const mediaState = new WeakMap();
+Object.defineProperty(HTMLMediaElement.prototype,'paused',{get(){return !mediaState.get(this);}});
+HTMLMediaElement.prototype.pause=function(){mediaState.set(this,false); this.dispatchEvent(new Event('pause'));};
+HTMLMediaElement.prototype.play = function() { mediaUrl = this.getAttribute('src'); mediaState.set(this,true); this.dispatchEvent(new Event('play')); return Promise.resolve(); };
 window.fetch = async (url, options = {}) => {
+    if (url === '/summaries') reportQuery = JSON.parse(options.body);
     if (url === '/call/21/note') savedUnknown = JSON.parse(options.body);
     if (url === '/call/23' && secondDelay) await new Promise(resolve => setTimeout(resolve, secondDelay));
     if (url.endsWith('/note')) saved.set(url, JSON.parse(options.body));
     const data = {
+        '/summaries': {page:1,total:1,has_more:false,items:[{...call,name:customer.name,matched:true,summary:'نمونه <script-tag> راهنمایی'}]},
+        '/call/20/tickets?page=2':{tickets:{total:2,page:2,has_more:false,items:[{subject:'قدیمی',created_at:call.started_at}]}},
         '/araz': {source:'araz', answer:'راهنمای سرویس نمونه'},
         '/poll': {ready: true, calls: recent},
         '/history?page=1': {page:1,has_more:false,calls:[unknown, missed]},
@@ -72,6 +79,14 @@ window.addEventListener('load', () => setTimeout(async () => {
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(mediaUrl === '/call/21/recording', 'play the scoped call');
         const player = id('recording-audio');
+        const control = id('calls').querySelector('.recording-play');
+        assert(control.closest('.history-entry') === player.closest('.history-entry') && control.dataset.icon==='pause', 'inline pause');
+        assert(id('calls').querySelector('.call-item .no-audio')?.textContent==='بدون فایل ضبط','missing audio within call');
+        control.click();
+        assert(player.paused && control.dataset.icon==='play', 'pause restores play');
+        control.click();
+        assert(!player.paused && control.dataset.icon==='pause','resume after pause');
+        assert(id('live-tickets').textContent.includes('نمونه تیکت') && !id('live-tickets').querySelector('b'), 'ticket title as text');
         id('recent').click();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(player === id('recording-audio') && player.getAttribute('src') === mediaUrl, 'keep playback on poll');
@@ -213,6 +228,72 @@ window.addEventListener('load', () => setTimeout(async () => {
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(savedUnknown?.caller_name === id('caller-name').value && savedUnknown?.summary === id('summary').value, 'unknown contact note');
         assert(document.documentElement.scrollWidth <= innerWidth, 'viewport overflow');
+        assert(!id('live-tickets').childElementCount,'unknown caller has no tickets');
+        recent = [{...call, state:'ended', ringing:false, ended_at: new Date(Date.now()-61000).toISOString()},unknown,missed];
+        id('recent').click();
+        await tick();
+        assert(id('empty').hidden && id('number').textContent===unknown.number,'manual history review survives polls');
+        firstDetail = {call:recent[0], match:'exact', customer, note:{caller_name:'ثبت دستی',summary:'شرح قبلی',version:1,updated_at:call.started_at}};
+        id('report-open').click();
+        await tick();
+        assert(id('summaries').open && id('report-body').querySelectorAll('tr').length===1 && id('report-body').textContent.includes('راهنمایی'),'summary list');
+        assert(id('summaries').scrollWidth<=id('summaries').clientWidth+1,'summary dialog fits');
+        assert(id('report-from').options.length===32 && id('report-to').options[1].value.includes('/'), 'Persian date options');
+        const form=id('report-filters');
+        form.elements.namedItem('name').value='نمونه';
+        form.elements.namedItem('summary').value='راهنمایی';
+        form.elements.namedItem('number').value='۰۹';
+        id('report-week').click();
+        await tick();
+        assert(reportQuery.from && reportQuery.to && reportQuery.number==='۰۹' && reportQuery.summary==='راهنمایی' && reportQuery.name==='نمونه','combined filters');
+        id('report-body').querySelector('button').click();
+        await tick();
+        assert(id('report-case').open && !id('case-profile').hidden && id('case-balance').textContent.includes('تومان') && id('case-services').textContent.includes('تمرینی'),'report profile');
+        assert(id('case-tickets').textContent.includes('نمونه تیکت'),'profile tickets');
+        id('case-tickets').querySelector('button:last-child').click();
+        await tick();
+        assert(id('case-tickets').textContent.includes('قدیمی'),'more tickets');
+        id('case-close').click();
+        id('report-body').querySelector('button:last-child').click();
+        await tick();
+        assert(id('case-name').readOnly && id('case-summary').value==='شرح قبلی','edit restores previous summary');
+        edit('case-summary','اصلاح خلاصه');
+        id('case-form').requestSubmit();
+        await tick();
+        assert(!id('report-case').open && saved.get('/call/20/note')?.summary==='اصلاح خلاصه' && saved.get('/call/20/note')?.version===1 && saved.get('/call/20/note')?.caller_name==='ثبت دستی','scoped edit and version');
+        id('report-back').click();
+        await tick();
+        assert(!id('summaries').open,'return from report');
+        const clockNow = Date.now;
+        Date.now = () => clockNow()+61000;
+        id('recent').click();
+        await tick();
+        id('recent').click();
+        await tick();
+        assert(!id('empty').hidden && id('selected').hidden && !id('number').textContent && !name.value && !id('summary').value && !id('customer-name').textContent && !id('live-tickets').textContent,'idle clears caller and stays empty');
+        id('idle-report').click();
+        await tick();
+        assert(id('summaries').open,'idle desk report shortcut');
+        id('report-back').click();
+        Date.now=clockNow;
+        recent=[call, unknown];
+        firstDetail={call,match:'exact',customer};
+        id('recent').click();
+        await tick();
+        assert(!id('selected').hidden && name.value===customer.name, 'incoming call reopens desk');
+        edit('summary','پیش‌نویس مهم');
+        recent=[{...call,state:'ended',ringing:false,ended_at:new Date().toISOString()}];
+        Date.now=()=>clockNow()+59000;
+        id('recent').click();
+        await tick();
+        assert(!id('selected').hidden,'post-call grace period');
+        Date.now=()=>clockNow()+62000;
+        id('recent').click();
+        await tick();
+        assert(id('selected').hidden && !id('call-switcher').textContent.includes(call.number),'draft survives without exposing number');
+        choose(call.id);
+        await tick();
+        assert(id('summary').value==='پیش‌نویس مهم','reopen draft');
         parent.document.body.setAttribute('data-result', 'passed');
     } catch (e) { parent.document.body.setAttribute('data-result', e.message); }
 }, 100));
@@ -228,10 +309,10 @@ with tempfile.TemporaryDirectory() as temp:
         outer = root / 'fixture.html'
         outer.write_text(f'<body><iframe style="border:0;width:{width}px;height:850px" srcdoc="{escape(page, quote=True)}"></iframe></body>')
         run = subprocess.run([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
-                              '--disable-dev-shm-usage', '--hide-scrollbars', '--virtual-time-budget=2000',
+                              '--disable-dev-shm-usage', '--hide-scrollbars', '--virtual-time-budget=3500',
                               '--user-data-dir=' + str(root / 'browser'), '--dump-dom', outer.as_uri()],
                              capture_output=True, text=True, timeout=30, check=True)
         status = re.search(r'<body data-result="([^"]+)">', run.stdout)
         if not status or status[1] != 'passed':
             raise SystemExit(f'Browser acceptance at {width}px: {status[1] if status else "incomplete"}')
-        print(f'{width}px: full desk, FAQ, Araz, matched and unknown call notes passed')
+        print(f'{width}px: full desk, FAQ, Araz, notes, tickets, summary report, inline audio and idle reset passed')
