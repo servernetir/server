@@ -25,6 +25,7 @@ const unknown = {...call,id:21,number:'00001',state:'ended',ringing:false,ended_
 const missed = {...unknown,id:22,state:'missed',recording_status:'unavailable'};
 const second = {...call,id:23,number:'00002'};
 let recent = [call, unknown, missed];
+let firstDetail = {call, customer, match:'exact'};
 let secondDelay = 0;
 const saved = new Map();
 let savedUnknown;
@@ -42,7 +43,7 @@ window.fetch = async (url, options = {}) => {
         '/call/21/recording?check=1': {available:true},
         '/call/21': {call:unknown, customer:null, match:'none'},
         '/call/21/note': {note:{version:1,updated_at:call.started_at}},
-        '/call/20': {call, customer, match: 'exact'},
+        '/call/20': firstDetail,
         '/call/23': {call:second, customer:null, match:'none'},
         '/call/23/note': {note:{version:1,updated_at:call.started_at}},
         '/call/20/hosting/1/dns': {status: 'mismatch', expected: ['ns1.example.test', 'ns2.example.test']},
@@ -60,6 +61,9 @@ window.addEventListener('load', () => setTimeout(async () => {
         assert(!id('ring-banner') && !id('ring-show') && id('notice').hidden, 'no call banner');
         assert(id('state').textContent === 'تماس در جریان' && id('call-switcher').hidden, 'one inline status');
         assert(id('match-status').hidden && !id('match-status').textContent, 'omit exact match message');
+        const name = id('caller-name');
+        assert(name.value === customer.name && name.readOnly && !name.disabled, 'lock exact customer name');
+        assert(!id('summary').readOnly && !id('summary').disabled && !id('save-state').textContent, 'autofill leaves summary editable and clean');
         assert(!id('note-form').textContent.includes('رمز و اطلاعات بانکی'), 'compact note form');
         assert(id('greeting').textContent === 'سلام وقتتون بخیر آقا/خانم نمونه، در خدمتتون هستیم.', 'suggested greeting');
         assert(document.title.includes('تماس ورودی'), 'tab title alarm');
@@ -131,11 +135,10 @@ window.addEventListener('load', () => setTimeout(async () => {
         assert(id('number').textContent === call.number && id('notice').hidden, 'second call does not steal focus');
         assert(!id('call-switcher').hidden && id('call-switcher').children.length === 2, 'two live cases');
         assert(document.documentElement.scrollWidth <= innerWidth, 'concurrent calls fit');
-        edit('caller-name','نام اول');
         edit('summary','درخواست اول');
         choose(second.id);
         await tick();
-        assert(id('number').textContent === second.number && id('summary').value === '' && id('caller-name').value === '', 'clean second case');
+        assert(id('number').textContent === second.number && id('summary').value === '' && name.value === '' && !name.readOnly && !name.disabled, 'clean editable second case');
         assert(id('greeting').textContent === 'سلام سرورنت بفرمایید' && id('customer-data').hidden, 'second caller privacy');
         edit('caller-name','نام دوم');
         edit('summary','درخواست دوم');
@@ -146,17 +149,30 @@ window.addEventListener('load', () => setTimeout(async () => {
         assert(options[0].textContent !== options[1].textContent, 'same number and start still distinguishable');
         choose(call.id);
         await tick();
-        assert(id('caller-name').value === 'نام اول' && id('summary').value === 'درخواست اول', 'first draft restored');
+        assert(name.value === customer.name && name.readOnly && id('summary').value === 'درخواست اول', 'first draft restored with locked name');
         assert(id('honorific').value === 'خانم' && id('greeting').textContent.includes('خانم نمونه'), 'first title restored');
         secondDelay = 70;
         choose(second.id);
         choose(call.id);
         await tick(100);
-        assert(id('summary').value === 'درخواست اول' && !id('customer-data').hidden, 'late response cannot replace current case');
+        assert(name.readOnly && name.value === customer.name && id('summary').value === 'درخواست اول' && !id('customer-data').hidden, 'late response cannot replace current case');
         secondDelay = 0;
+        firstDetail = {call, match:'many', customer:null};
         choose(second.id);
         await tick();
-        assert(id('caller-name').value === 'نام دوم' && id('summary').value === 'درخواست دوم', 'second draft restored');
+        choose(call.id);
+        await tick();
+        assert(!name.readOnly && !name.value && id('summary').value === 'درخواست اول', 'an ambiguous match cannot inherit a profile name from a draft');
+        firstDetail = {call, match:'exact', customer:{...customer, name:null, surname:null}};
+        choose(second.id);
+        await tick();
+        choose(call.id);
+        await tick();
+        assert(!name.readOnly && !name.value && !name.disabled, 'a missing profile name permits manual entry');
+        firstDetail = {call, match:'exact', customer};
+        choose(second.id);
+        await tick();
+        assert(!name.readOnly && name.value === 'نام دوم' && id('summary').value === 'درخواست دوم', 'second draft restored');
         second.state = 'ended'; second.ringing = false; second.ended_at = call.started_at;
         id('recent').click();
         await tick();
@@ -172,11 +188,21 @@ window.addEventListener('load', () => setTimeout(async () => {
         id('note-form').requestSubmit();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(saved.get('/call/20/note')?.summary === 'درخواست اول', 'first note submitted to first call');
+        assert(saved.get('/call/20/note').caller_name === '' && name.value === customer.name && name.readOnly && !name.disabled, 'save keeps the name locked without copying profile data to the note');
         assert(id('save-state').textContent.includes('ذخیره شد'), 'saved note');
+        firstDetail = {call, match:'exact', customer, note:{caller_name:'نام اعلامی',summary:'شرح قبلی',version:1,updated_at:call.started_at}};
+        id('reload').click();
+        await tick();
+        assert(name.readOnly && name.value === customer.name && id('summary').value === 'شرح قبلی', 'current profile takes precedence over an earlier reported name');
+        edit('summary', 'شرح تازه');
+        id('note-form').requestSubmit();
+        await tick();
+        assert(saved.get('/call/20/note').caller_name === 'نام اعلامی', 'editing a summary preserves an earlier reported name');
         id('calls').closest('details').open = true;
         id('calls').querySelector('.call-item').click();
         await new Promise(resolve => setTimeout(resolve, 50));
         assert(id('customer-data').hidden && id('customer-name').textContent.includes('ناشناس'), 'unknown caller');
+        assert(!name.readOnly && !name.disabled && !name.value, 'history switches back to manual entry');
         assert(id('greeting').textContent === 'سلام سرورنت بفرمایید', 'unknown caller greeting');
         assert(id('match-status').hidden && !id('match-status').textContent, 'omit redundant unknown match status');
         id('caller-name').value = 'نام خانوادگی آزمایشی';

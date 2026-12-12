@@ -41,6 +41,12 @@ The desk offers reviewed spoken answers locally and posts free questions through
 
 The desk uses the available viewport. On a wide screen the call record and guide scroll independently while Araz stays at the bottom. Smaller screens use ordinary page scrolling. The header offers the browser's native fullscreen toggle where supported and the desk account controls. The receptionist route allowlist remains in force. Known and unknown calls share the scoped note form for the stated name, request and guidance. Motion follows the device preference.
 
+## نام تماس‌گیرنده در فرم ثبت درخواست
+
+در تطبیق دقیق و یکتای شماره، کادر نام همان نام ثبت‌شده در کارت مشتری را با علامت قفل نشان می‌دهد. منشی فقط شرح درخواست و راهنمایی را وارد می‌کند. اگر نامی در حساب نباشد یا تطبیق قطعی نباشد، منشی می‌تواند نام را دستی وارد کند. هنگام باز کردن هر پرونده، نام و وضعیت قفل از پاسخ تازهٔ همان تماس تعیین می‌شوند.
+
+نام خودکار در پیش‌نویس یا یادداشت کپی نمی‌شود. به این ترتیب، اگر شماره دیگر به آن حساب تعلق نداشته باشد، نام حساب از یادداشت قبلی برنمی‌گردد. ویرایش شرح تماس، نامی را که منشی قبلاً برای آن تماس ثبت کرده تغییر نمی‌دهد.
+
 ## Ring alerts and recorded calls
 
 An open authenticated desk polls every four seconds and on return to the tab. The first call opens its case with an inline status. Concurrent calls appear in a selector inside the case, preserving the selected active conversation. Call IDs keep drafts and chosen honorifics separate even for identical phone numbers. A pending note stays accessible after the call ends. A user gesture enables the chime and, with browser permission, a system notification while the tab is in the background. Browser suspension or a closed tab stops polling.

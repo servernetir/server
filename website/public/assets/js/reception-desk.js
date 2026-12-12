@@ -219,7 +219,7 @@
         $('customer-name').textContent='';$('match-status').textContent='';$('greeting').textContent='';
         $('number').textContent='';$('started').textContent='';$('ended').textContent='';$('duration').textContent='—';$('last-event').textContent='';
         $('customer-data').hidden=true;$('balance').textContent='—';$('available').textContent='—';$('services').replaceChildren();
-        $('caller-name').value='';$('summary').value='';$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;$('save-state').textContent='';$('reload').hidden=true;
+        resetNoteForm();$('save-state').textContent='';$('reload').hidden=true;
     }
     const authFailure = () => { clearDesk(); pill('نشست منقضی شده یا دسترسی قطع شده','error'); notice('برای ادامه دوباره وارد شوید.',true); };
     async function request(url, options={}) {
@@ -230,9 +230,29 @@
         return json;
     }
     function make(tag, text, cls) { const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el; }
+    const callerName = $('caller-name');
+    const manualLabel = $('name-label').textContent;
+    function resetNoteForm() {
+        callerName.value = '';
+        callerName.readOnly = false;
+        callerName.disabled = true;
+        $('name-label').textContent = manualLabel;
+        $('summary').value = '';
+        $('summary').disabled = true;
+        $('save').disabled = true;
+    }
+    function registeredName(detail) {
+        return detail.match === 'exact' ? detail.customer?.name?.trim() : '';
+    }
+    // The profile name belongs to the current exact match only. Keep the
+    // independently reported name in drafts and notes if the match changes.
+    function reportedName() {
+        if (!registeredName(state.detail)) return callerName.value;
+        return state.drafts.get(state.selection)?.name ?? state.detail.note?.caller_name ?? '';
+    }
     function storeDraft() {
         if (state.selection && state.loaded && state.dirty) {
-            state.drafts.set(state.selection,{call:state.detail.call,name:$('caller-name').value,summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
+            state.drafts.set(state.selection,{call:state.detail.call,name:reportedName(),summary:$('summary').value,version:state.drafts.get(state.selection)?.version??state.detail?.note?.version??0});
         }
     }
     // Keep active calls independent of the history page and key all edits by call ID.
@@ -524,8 +544,10 @@
         $('customer-data').hidden=!c;
         if(c){$('balance').textContent=money(c.balance_irt);$('available').textContent=money(c.available_irt);renderServices(c);}
         else {$('balance').textContent='—';$('available').textContent='—';$('services').replaceChildren();}
-        $('name-label').textContent=c?'نام اعلام‌شده (در صورت تفاوت یا نیاز)':'نام و نام خانوادگی تماس‌گیرنده';
-        $('caller-name').value=draft?.name??d.note?.caller_name??'';
+        const name = registeredName(d);
+        callerName.readOnly = Boolean(name);
+        callerName.value = name || (draft?.name ?? d.note?.caller_name ?? '');
+        $('name-label').textContent = name ? 'نام و نام خانوادگی مشتری' : manualLabel;
         $('summary').value=draft?.summary??d.note?.summary??'';
         state.dirty=!!draft;
         $('save-state').textContent=draft?'پیش‌نویس ذخیره‌نشده':(d.note?'ذخیره شده: '+date(d.note.updated_at):'');
@@ -544,13 +566,13 @@
         $('account-fold').open=false;$('honorific').hidden=true;$('hosting-results').replaceChildren();
         $('customer-name').textContent='در حال بررسی…';$('customer-data').hidden=true;
         $('match-status').textContent='';$('greeting').textContent='در حال تطبیق شماره…';
-        $('caller-name').value='';$('summary').value='';$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;
+        resetNoteForm();
         $('save-state').textContent='در حال دریافت پرونده…';$('reload').hidden=true;list(state.rows);renderClock();
         try {
             const d=await request(detailUrl(id));
             if(seq!==state.detailSeq)return;
             if (d.call?.id !== id) throw new Error('پروندهٔ تماس مطابقت ندارد.');
-            state.detail=d;state.loaded=true;$('caller-name').disabled=false;$('summary').disabled=false;
+            state.detail=d;state.loaded=true;callerName.disabled=false;$('summary').disabled=false;
             renderDetail(state.drafts.get(id));
             if(state.drafts.has(id) && state.drafts.get(id).version!==(d.note?.version??0)){
                 $('save').disabled=true;$('reload').hidden=false;$('save-state').textContent='تعارض نسخه؛ پیش‌نویس را کپی و نسخه سرور را بازخوانی کنید.';
@@ -602,7 +624,7 @@
     $('older').addEventListener('click',()=>history(1));
     $('prev').addEventListener('click',()=>{if(state.page>1)history(state.page-1);});
     $('next').addEventListener('click',()=>{if(state.more)history(state.page+1);});
-    $('caller-name').addEventListener('input',()=>{state.dirty=true;storeDraft();$('save-state').textContent='پیش‌نویس ذخیره‌نشده';});
+    callerName.addEventListener('input',()=>{state.dirty=true;storeDraft();$('save-state').textContent='پیش‌نویس ذخیره‌نشده';});
     $('summary').addEventListener('input',()=>{state.dirty=true;storeDraft();$('save-state').textContent='پیش‌نویس ذخیره‌نشده';});
     $('reload').addEventListener('click',()=>{
         if(state.selection && (!state.dirty || window.confirm('نسخه تازه از سرور خوانده شود؟ ابتدا متن پیش‌نویس را کپی کنید.')))select(state.selection,true);
@@ -615,13 +637,13 @@
         if(version!==(state.detail.note?.version??0)){$('save').disabled=true;$('reload').hidden=false;$('save-state').textContent='تعارض نسخه؛ پیش‌نویس را کپی و نسخه سرور را بازخوانی کنید.';return;}
         const seq=state.detailSeq;
         const csrf=document.querySelector('meta[name=csrf-token]').content;
-        state.saving=true;$('save').disabled=true;$('caller-name').disabled=true;$('summary').disabled=true;$('save-state').textContent='در حال ذخیره…';
+        state.saving=true;$('save').disabled=true;callerName.disabled=true;$('summary').disabled=true;$('save-state').textContent='در حال ذخیره…';
         try{
-            const data=await request(detailUrl(id)+'/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({caller_name:$('caller-name').value,summary,version})});
+            const data=await request(detailUrl(id)+'/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({caller_name:reportedName(),summary,version})});
             if(seq!==state.detailSeq)return;
             state.detail.note=data.note;state.drafts.delete(id);state.dirty=false;renderSwitcher();$('save-state').textContent='خلاصه تماس ذخیره شد: '+date(data.note.updated_at);
         }catch(e){if(seq===state.detailSeq){$('save-state').textContent=e.message;if(e.status===409)$('reload').hidden=false;}}
-        finally{state.saving=false;if(seq===state.detailSeq){$('save').disabled=!$('reload').hidden;$('caller-name').disabled=false;$('summary').disabled=false;}}
+        finally{state.saving=false;if(seq===state.detailSeq){$('save').disabled=!$('reload').hidden;callerName.disabled=false;$('summary').disabled=false;}}
     });
     window.addEventListener('beforeunload',event=>{if(state.dirty||state.drafts.size||state.saving){event.preventDefault();event.returnValue='';}});
     $('security-open')?.addEventListener('click',()=> $('security-dialog').showModal());
