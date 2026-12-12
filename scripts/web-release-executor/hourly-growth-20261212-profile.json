@@ -1,0 +1,25 @@
+{
+  "release": "hourly-growth-20261212",
+  "repository": "servernetir/server",
+  "manifest_commit": "cce107da3c1ce5d7b09a81ad7d68ffcfb0665e9b",
+  "git_source_commit": "23f78b03fac99bbf93fb87ca9803804c63c9915e",
+  "manifest_sha256": "1dfdb68119e883a1ebcaffb4887291dd13763fa063924e27b42adb227f1c5521",
+  "overlay_sha256": "6897b6133cdd728e30b2b18003400b95e417269abe60c801245c491d5ede16f1",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Controllers/HourlyVpsController.php",
+      "destination": "servernet_app/app/Http/Controllers/HourlyVpsController.php",
+      "sha256": "447749d41f0ab961618e9d698946620334541067bc251d3237c7e0e0f8ede461"
+    },
+    {
+      "source": "website/public/assets/js/growth-cta.js",
+      "destination": "public_html/assets/js/growth-cta.js",
+      "sha256": "92c48e3b818478802946a68561503e6fb35c34957af063a06ef320225f1c3b7b"
+    },
+    {
+      "source": "website/resources/views/pages/vps-country.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-country.blade.php",
+      "sha256": "f22d8033c01aae5854b04a55d7cffd95790ca44a270c94480e0419367fad5388"
+    }
+  ]
+}
