@@ -105,9 +105,10 @@ COMMUNITY_SEO_RELEASE = 'community-seo-20261209'
 COMMUNITY_PLAN_LINK_RELEASE = 'community-plan-link-20261212'
 SEARCH_DISCOVERY_RELEASE = 'search-discovery-20261212'
 GPU_QUERIES_RELEASE = 'gpu-page-queries-20261212'
+HOURLY_GROWTH_RELEASE = 'hourly-growth-20261212'
 SEO_COMMERCIAL_RELEASES = (
     SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
-    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE,
+    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE, HOURLY_GROWTH_RELEASE,
 )
 COMMUNITY_PINS = (
     ('website/resources/views/pages/community.blade.php',
@@ -221,7 +222,31 @@ GPU_QUERIES_PINS = (
 )
 
 
+HOURLY_GROWTH_PINS = (
+    ('website/app/Http/Controllers/HourlyVpsController.php',
+     'servernet_app/app/Http/Controllers/HourlyVpsController.php',
+     'overlay',
+     '47a6f15548b7650a4f10b393093f761fc92c898226b1645cbb44dc28264f9541',
+     'fc4c611ae353e814e903464d46ca15a4a38935b5993645ed13c06e7535493fd2',
+     '447749d41f0ab961618e9d698946620334541067bc251d3237c7e0e0f8ede461'),
+    ('website/public/assets/js/growth-cta.js',
+     'public_html/assets/js/growth-cta.js',
+     'replace',
+     '0ead0ecf4c91e4e71cad6b4643f50df9239f76e98b8a3789de8e90def33e24d3',
+     '92c48e3b818478802946a68561503e6fb35c34957af063a06ef320225f1c3b7b',
+     '92c48e3b818478802946a68561503e6fb35c34957af063a06ef320225f1c3b7b'),
+    ('website/resources/views/pages/vps-country.blade.php',
+     'servernet_app/resources/views/pages/vps-country.blade.php',
+     'replace',
+     '8d1f97d4aff66b0c2ab8afce71c0d35200784f247bee2a11090dacc755d3cf7b',
+     'f22d8033c01aae5854b04a55d7cffd95790ca44a270c94480e0419367fad5388',
+     'f22d8033c01aae5854b04a55d7cffd95790ca44a270c94480e0419367fad5388'),
+)
+
+
 def overlay_counts(release):
+    if release == HOURLY_GROWTH_RELEASE:
+        return {'website/app/Http/Controllers/HourlyVpsController.php': 1}
     if release == GPU_QUERIES_RELEASE:
         return {'website/app/Http/Controllers/Account/CloudStoreController.php': 1}
     if release == SEARCH_DISCOVERY_RELEASE:
@@ -241,7 +266,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
         return [{'source': source, 'destination': destination, 'operation': operation,
                  'before': before, 'after': after}
                 for source, destination, operation, before, after, _ in COMMUNITY_UX_PINS]
-    pins = {GPU_QUERIES_RELEASE: GPU_QUERIES_PINS,
+    pins = {HOURLY_GROWTH_RELEASE: HOURLY_GROWTH_PINS,
+            GPU_QUERIES_RELEASE: GPU_QUERIES_PINS,
             SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_PINS,
             SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
             COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS,
@@ -255,6 +281,9 @@ def expected_profile(release=SEO_COMMERCIAL_RELEASE):
     if release == COMMUNITY_UX_RELEASE:
         return COMMUNITY_UX_PROFILE
     specs = {
+        HOURLY_GROWTH_RELEASE: ('cce107da3c1ce5d7b09a81ad7d68ffcfb0665e9b', '23f78b03fac99bbf93fb87ca9803804c63c9915e',
+                                '1dfdb68119e883a1ebcaffb4887291dd13763fa063924e27b42adb227f1c5521', '6897b6133cdd728e30b2b18003400b95e417269abe60c801245c491d5ede16f1',
+                                HOURLY_GROWTH_PINS),
         GPU_QUERIES_RELEASE: ('327fef3d58a66feb712950b6865cd2a2d54c5d24', 'ac982704e1dfaccaef83e678546982bfbeafbde3',
                               'd0dbfc7af53e1cc7d5e19f2ae4e075f012edd41bd0aa168326ee168110737897', '6b60088d307b2190875c1007e077b861d2c4a42c573f5d059e771631a870ce4a',
                               GPU_QUERIES_PINS),
