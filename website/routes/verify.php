@@ -8,5 +8,5 @@ Route::post('api/v1/verify/{operation}', \App\Http\Controllers\Api\VerifyControl
         \Illuminate\View\Middleware\ShareErrorsFromSession::class,
         \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
         \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
-    ])->middleware(['throttle:30,1',\App\Http\Middleware\CustomerApiToken::class.':verify:execute'])
+    ])->middleware([\App\Http\Middleware\IdentityPrivacy::class,'throttle:30,1',\App\Http\Middleware\CustomerApiToken::class.':verify:execute'])
     ->name('verify.usage');
