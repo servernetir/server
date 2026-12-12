@@ -52,12 +52,9 @@ class ManagedCommunityDelivery
             if (! $media || ! app(ProxmoxClient::class)->prepareCommunity($instance, $media)
                 || ! $proxy->isConfigured() || ! $dns->isConfigured()) { return false; }
             if (! $state) {
-                $domain = $proxy->baseDomain();
-                if (! $domain || ! filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) { return false; }
-                $state = ['hostname' => 'chat-'.$service->id.'-'.strtolower(Str::random(10)).'.'.$domain,
-                    'state' => 'installing', 'nonce' => Str::random(48),
-                    'password_enc' => Crypt::encryptString(Str::random(40).'9!a')];
-                $this->save($instance, $state);
+                $state = app(CommunityHostnameAllocator::class)->reserve($service, $instance);
+                if (! $state || blank($state['hostname'] ?? null)) { return false; }
+                $instance->refresh();
             }
             // The existing host agent publishes SSH forwards only after a public port is assigned.
             if (! $instance->publicPort() && ! app(PublicPortAllocator::class)->allocate($instance)) { return false; }

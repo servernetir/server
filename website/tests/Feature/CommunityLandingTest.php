@@ -54,8 +54,14 @@ class CommunityLandingTest extends TestCase
             'monthly' => 120000, 'hourly' => 200,
         ]]);
         $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
-            ->assertSee('https://console.servernet.cloud/account/community/order#community-plan-cv-fixture', false)
-            ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200));
+            ->assertSee('https://console.servernet.cloud/account/community/order?plan=cv-fixture', false)
+            ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200))
+            ->assertSee('community-plan-banner')
+            ->assertSee('دانلود برنامهٔ رسمی Fluxer')
+            ->assertSee('api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup')
+            ->assertSee('api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup')
+            ->assertSee('play.google.com/store/apps/details?id=com.fluxer')
+            ->assertSee('github.com/fluxerapp/flutter_client/releases');
     }
 
     public function test_existing_discord_guide_links_to_storefront_only_in_persian(): void

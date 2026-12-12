@@ -184,6 +184,21 @@ class NpmClient
         return ['ok' => true, 'message' => '', 'id' => (int) ($r->json('id') ?? 0)];
     }
 
+    /** Return true only when the exact hostname is absent from the proxy catalogue. */
+    public function isProxyHostnameAvailable(string $hostname): bool
+    {
+        if (! $this->isConfigured()) { return false; }
+        $token = $this->token();
+        if (! $token) { return false; }
+        $response = Http::withToken($token)->acceptJson()->timeout(20)
+            ->get($this->baseUrl().'/api/nginx/proxy-hosts');
+        if (! $response->successful() || ! is_array($response->json())) { return false; }
+        foreach ((array) $response->json() as $row) {
+            if (in_array($hostname, (array) ($row['domain_names'] ?? []), true)) { return false; }
+        }
+        return true;
+    }
+
     /**
      * درخواستِ گواهیِ Let's Encrypt برای یک پروکسی‌هاستِ موجود.
      *

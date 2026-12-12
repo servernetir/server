@@ -15,10 +15,13 @@
   <section class="pnl-card" dir="rtl">
     <h2>مدیریت فضای گفت‌وگو</h2>
     @if($service->status === 'active' && $service->provision_status === 'done' && data_get($instance?->meta, 'community.state') === 'ready')
-      <p dir="ltr"><a href="{{ $instance->webUrl() }}" target="_blank" rel="noopener noreferrer">{{ $instance->webUrl() }}</a></p>
+      <p>برای مدیریت کانال‌ها، نقش اعضا و دعوت از دوستان، وارد فضای گفت‌وگوی اختصاصی خودت شو.</p>
+      <p dir="ltr"><a class="pnl-btn primary" href="{{ $instance->webUrl() }}" target="_blank" rel="noopener noreferrer">ورود به فضای گفت‌وگو ↗</a></p>
+      <p dir="ltr"><code class="cs-copy" data-copy="{{ $instance->webUrl() }}">{{ $instance->webUrl() }}</code></p>
       <form method="post" action="{{ lroute('account.cloud.community-access', $service) }}">@csrf
-        <button class="pnl-btn" type="submit">مشاهدهٔ اطلاعات ورود مدیر</button>
+        <button class="pnl-btn" type="submit">مشاهدهٔ امن اطلاعات ورود مدیر</button>
       </form>
+      <p><a href="{{ lroute('community.show') }}#community-downloads">دانلود برنامهٔ ویندوز و اندروید و راهنمای اتصال</a></p>
       <a href="{{ $instance->webUrl() }}/brand/software.html">مجوزهای نرم‌افزار و کد منبع</a>
     @elseif($service->status === 'awaiting_provision')
       <p>فضای گفت‌وگو در حال آماده‌سازی است. پس از بررسی اتصال، نشانی سرور و اطلاعات ورود را همین‌جا می‌بینید.</p>

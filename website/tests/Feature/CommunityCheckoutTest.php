@@ -92,6 +92,27 @@ class CommunityCheckoutTest extends TestCase
         $this->assertSame(0, Service::count());
     }
 
+    public function test_selected_community_plan_survives_login_and_only_available_cards_can_be_prioritized(): void
+    {
+        $base = route('account.community.store');
+        $selected = $base.'?plan=fixture-c4';
+        $this->get($selected)->assertRedirect()->assertSessionHas('url.intended', $selected);
+
+        $card = app(ManagedCommunityCatalog::class)->cards()[0];
+        $alternative = array_replace($card, ['slug' => 'fixture-c2', 'name' => 'CV-2-2']);
+        $this->mock(ManagedCommunityCatalog::class)->shouldReceive('cards')->times(3)
+            ->andReturn([$alternative, $card]);
+
+        $this->actingAs($this->buyer, 'customer')->get(session('url.intended'))
+            ->assertOk()->assertSeeInOrder(['CV-2-4', 'پلن انتخاب‌شدهٔ شما', 'CV-2-2']);
+        foreach (['?plan=not-offered', '?plan[]=fixture-c4'] as $query) {
+            $this->get($base.$query)->assertOk()->assertSeeInOrder(['CV-2-2', 'CV-2-4'])
+                ->assertDontSee('پلن انتخاب‌شدهٔ شما');
+        }
+        $this->assertSame(0, Service::count());
+        $this->assertSame(0, Invoice::count());
+    }
+
     public function test_unavailable_configuration_wrong_template_or_stale_quote_cannot_create_an_invoice(): void
     {
         $this->verifyBuyer();
@@ -226,6 +247,43 @@ class CommunityCheckoutTest extends TestCase
         $this->assertEquals(-$this->order['quoted_hourly_irt'], CreditEntry::where('reason', 'cloud_hourly')->sole()->amount);
         $this->assertSame(0, Invoice::count());
     }
+    public function test_managed_community_hostname_sequence_is_short_unique_and_retry_safe(): void
+    {
+        $this->verifyBuyer();
+        $this->submit();
+        $first = Service::sole();
+        $firstInstance = CloudInstance::create([
+            'service_id' => $first->id, 'provider' => 'proxmox', 'provider_ref' => 'fixture-1',
+            'image_key' => 'community', 'status' => 'running', 'ipv4' => '10.22.17.10',
+            'meta' => [],
+        ]);
+
+        Setting::whereKey('community_hostname_counter')->delete();
+        $dns = $this->mock(\App\Services\Dns\CloudflareDns::class);
+        $dns->shouldReceive('isSubdomainAvailable')->once()->with('dc1.servernet.cloud')->andReturn(false);
+        $dns->shouldReceive('isSubdomainAvailable')->once()->with('dc2.servernet.cloud')->andReturn(true);
+        $dns->shouldReceive('isSubdomainAvailable')->once()->with('dc3.servernet.cloud')->andReturn(true);
+        $proxy = $this->mock(\App\Services\Cloud\NpmClient::class);
+        $proxy->shouldReceive('isProxyHostnameAvailable')->once()->with('dc2.servernet.cloud')->andReturn(true);
+        $proxy->shouldReceive('isProxyHostnameAvailable')->once()->with('dc3.servernet.cloud')->andReturn(true);
+
+        $allocator = app(\App\Services\Cloud\CommunityHostnameAllocator::class);
+        $reserved = $allocator->reserve($first, $firstInstance);
+        $this->assertSame('dc2.servernet.cloud', $reserved['hostname']);
+        $this->assertSame(2, $reserved['hostname_number']);
+        $this->assertSame($reserved['hostname'], $allocator->reserve($first, $firstInstance)['hostname']);
+
+        $this->submit(['community_request_key' => Str::random(40)])->assertSessionHasNoErrors();
+        $secondService = Service::where('id', '<>', $first->id)->sole();
+        $secondInstance = CloudInstance::create([
+            'service_id' => $secondService->id, 'provider' => 'proxmox', 'provider_ref' => 'fixture-2',
+            'image_key' => 'community', 'status' => 'running', 'ipv4' => '10.22.17.11',
+            'meta' => [],
+        ]);
+        $secondReserved = $allocator->reserve($secondService, $secondInstance);
+        $this->assertSame('dc3.servernet.cloud', $secondReserved['hostname']);
+    }
+
     public function test_public_community_page_targets_iranian_discord_search_intent(): void
     {
         $this->get('/cloud/community')
