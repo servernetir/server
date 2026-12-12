@@ -106,9 +106,10 @@ COMMUNITY_PLAN_LINK_RELEASE = 'community-plan-link-20261212'
 SEARCH_DISCOVERY_RELEASE = 'search-discovery-20261212'
 GPU_QUERIES_RELEASE = 'gpu-page-queries-20261212'
 HOURLY_GROWTH_RELEASE = 'hourly-growth-20261212'
+GROWTH_CYCLE_RELEASE = 'growth-cycle-20261212'
 SEO_COMMERCIAL_RELEASES = (
     SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
-    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE, HOURLY_GROWTH_RELEASE,
+    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE, HOURLY_GROWTH_RELEASE, GROWTH_CYCLE_RELEASE,
 )
 COMMUNITY_PINS = (
     ('website/resources/views/pages/community.blade.php',
@@ -244,7 +245,49 @@ HOURLY_GROWTH_PINS = (
 )
 
 
+GROWTH_CYCLE_PINS = (
+    ('website/resources/views/pages/lookup.blade.php',
+     'servernet_app/resources/views/pages/lookup.blade.php',
+     'replace',
+     'b115489cd4b47d604d1eef1a90fcc781d4e4c72250d7516abe1b747866bc9382',
+     '3e992e1e2ac80dbc9e24fd5e976257f1165af6a43075ae94d6e3bef343ca470f',
+     '3e992e1e2ac80dbc9e24fd5e976257f1165af6a43075ae94d6e3bef343ca470f'),
+    ('website/resources/views/pages/vps-hourly.blade.php',
+     'servernet_app/resources/views/pages/vps-hourly.blade.php',
+     'overlay',
+     '9bce076efebcd3b6c01cc5b3c9a31cd572cbd2d56452152b428986277564d603',
+     '4e2359df7adc9d1be00a086ec30cb2ef09d4678500e85a9a253e704e60d37e90',
+     'e49007732a565672d59356d1a7d6b09f333044e9502f987269b4b66977887647'),
+    ('website/resources/views/pages/gpu.blade.php',
+     'servernet_app/resources/views/pages/gpu.blade.php',
+     'overlay',
+     'd43b40d9a62c8da983236ba3234838d955c48a36bffa6c1daf49d5fa7d2d9308',
+     '2dbaaba1a52c0cfecb6541361a64695bf3aaedf4cd3486ea0e40dc0e852f9727',
+     '8196e344109051337c97db2298365cec493fe9b082b315f1731c227c29e95c8d'),
+    ('website/resources/views/pages/community.blade.php',
+     'servernet_app/resources/views/pages/community.blade.php',
+     'replace',
+     '2c2b535a40ed996296697ad4ef0192b57e7be8641757641c00466758b3f216cd',
+     '944df346007a990f72255a9106ddd677725d6970a667227815fd20f20710249d',
+     '944df346007a990f72255a9106ddd677725d6970a667227815fd20f20710249d'),
+    ('website/resources/views/partials/growth-cta.blade.php',
+     'servernet_app/resources/views/partials/growth-cta.blade.php',
+     'replace',
+     '84e79d4ef589f8d784ead90dbcf5d380448ec93b1212b021a992695c49ba2069',
+     'e969823fcc441634d2cfb31d7f26756263482116e6c8b2dac80053d053c61ade',
+     'e969823fcc441634d2cfb31d7f26756263482116e6c8b2dac80053d053c61ade'),
+    ('website/public/assets/js/growth-cta.js',
+     'public_html/assets/js/growth-cta.js',
+     'replace',
+     '92c48e3b818478802946a68561503e6fb35c34957af063a06ef320225f1c3b7b',
+     '14a707f799381f895689bb2770cfe2c785c1aff08fd77fbcacdaba3b0cf61535',
+     '14a707f799381f895689bb2770cfe2c785c1aff08fd77fbcacdaba3b0cf61535'),
+)
+
+
 def overlay_counts(release):
+    if release == GROWTH_CYCLE_RELEASE:
+        return {'website/resources/views/pages/vps-hourly.blade.php': 3, 'website/resources/views/pages/gpu.blade.php': 1}
     if release == HOURLY_GROWTH_RELEASE:
         return {'website/app/Http/Controllers/HourlyVpsController.php': 1}
     if release == GPU_QUERIES_RELEASE:
@@ -266,7 +309,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
         return [{'source': source, 'destination': destination, 'operation': operation,
                  'before': before, 'after': after}
                 for source, destination, operation, before, after, _ in COMMUNITY_UX_PINS]
-    pins = {HOURLY_GROWTH_RELEASE: HOURLY_GROWTH_PINS,
+    pins = {GROWTH_CYCLE_RELEASE: GROWTH_CYCLE_PINS,
+            HOURLY_GROWTH_RELEASE: HOURLY_GROWTH_PINS,
             GPU_QUERIES_RELEASE: GPU_QUERIES_PINS,
             SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_PINS,
             SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
@@ -281,6 +325,9 @@ def expected_profile(release=SEO_COMMERCIAL_RELEASE):
     if release == COMMUNITY_UX_RELEASE:
         return COMMUNITY_UX_PROFILE
     specs = {
+        GROWTH_CYCLE_RELEASE: ('cd7f017585a09e3da7a98d98a0a2ad5adffb2b42', '02f7efbba5186405ecdecc46b0d068125b254be3',
+                               'bcc33125beae355e129b7967ed9e34d3f6ad76fd6c8a189a3981cfe0a2d1df3d', '2cf1423b677c1c22c85949ee2a58d2c3d3bdb0aaaad96d03078bd7a85208a08f',
+                               GROWTH_CYCLE_PINS),
         HOURLY_GROWTH_RELEASE: ('cce107da3c1ce5d7b09a81ad7d68ffcfb0665e9b', '23f78b03fac99bbf93fb87ca9803804c63c9915e',
                                 '1dfdb68119e883a1ebcaffb4887291dd13763fa063924e27b42adb227f1c5521', '6897b6133cdd728e30b2b18003400b95e417269abe60c801245c491d5ede16f1',
                                 HOURLY_GROWTH_PINS),
