@@ -102,7 +102,11 @@ OVERLAY_COUNTS = {
 # only the public GET and its discovery links. Checkout remains separately deployed.
 COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
 COMMUNITY_SEO_RELEASE = 'community-seo-20261209'
-SEO_COMMERCIAL_RELEASES = (SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE, COMMUNITY_UX_RELEASE)
+COMMUNITY_PLAN_LINK_RELEASE = 'community-plan-link-20261212'
+SEO_COMMERCIAL_RELEASES = (
+    SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
+    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE,
+)
 COMMUNITY_PINS = (
     ('website/resources/views/pages/community.blade.php',
      'servernet_app/resources/views/pages/community.blade.php', 'add',
@@ -149,11 +153,27 @@ COMMUNITY_SEO_PINS = (
 )
 
 
+COMMUNITY_PLAN_LINK_PINS = (
+    ('website/resources/views/account/community-store.blade.php',
+     'servernet_app/resources/views/account/community-store.blade.php',
+     'replace',
+     'd0b26caa09520d72c36c688026d96f18f44817505b9a802a68e8de8a073028bd',
+     '5f9d8411bff3c1b238a9fe5bc71cf3e13dcd1153c5144ccc95f7779dab08e0de',
+     '5f9d8411bff3c1b238a9fe5bc71cf3e13dcd1153c5144ccc95f7779dab08e0de'),
+    ('website/resources/views/pages/community.blade.php',
+     'servernet_app/resources/views/pages/community.blade.php',
+     'replace',
+     'c5393609450260f3a3d55ef081a55e7b29921274d2c2a5a38442f8f0d61b0189',
+     '247755aa7da971187292afad3ce68b050469d056d9d950e92506649f4482b9f6',
+     '247755aa7da971187292afad3ce68b050469d056d9d950e92506649f4482b9f6'),
+)
+
+
 def overlay_counts(release):
     if release == COMMUNITY_UX_RELEASE:
         return {'website/resources/views/account/cloud-server.blade.php': 1}
     return {SEO_COMMERCIAL_RELEASE: OVERLAY_COUNTS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_OVERLAYS,
-            COMMUNITY_SEO_RELEASE: {}}[release]
+            COMMUNITY_SEO_RELEASE: {}, COMMUNITY_PLAN_LINK_RELEASE: {}}[release]
 
 
 def expected_rows(release=SEO_COMMERCIAL_RELEASE):
@@ -162,7 +182,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
                  'before': before, 'after': after}
                 for source, destination, operation, before, after, _ in COMMUNITY_UX_PINS]
     pins = {SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
-            COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS}[release]
+            COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS,
+            COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_PINS}[release]
     return [{'source': source, 'destination': destination, 'operation': operation,
              'before': before, 'after': after}
             for source, destination, operation, before, after, _ in pins]
@@ -179,6 +200,9 @@ def expected_profile(release=SEO_COMMERCIAL_RELEASE):
         COMMUNITY_SEO_RELEASE: ('5ce00d0d20be5b2c0c9b9c1ea31ac0d4c1201c9c', 'ea9364a24f70904eaabc7772d2ccb19082250f77',
                                 'b7a954315d6a76861070a8f452a3ce7acf492b1243d81fe46781becb9dc140c6',
                                 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356', COMMUNITY_SEO_PINS),
+        COMMUNITY_PLAN_LINK_RELEASE: ('ce7c25bb8df8eb1b073471757162d830965ff2e6', 'c43ef83a5814e3186eacd8f61f437692b1aa08d7',
+                                     'd303c1407eefee2fbdc6464ad4af5a1d7242fd9b5b50b0d29b4838410267a873', 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356',
+                                     COMMUNITY_PLAN_LINK_PINS),
     }
     manifest, source_commit, manifest_sha, overlay_sha, pins = specs[release]
     return {'release': release, 'repository': 'servernetir/server',
