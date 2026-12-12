@@ -2,6 +2,8 @@
 Description=ServerNet GPU SSH session
 Requires=gpu-ssh.socket
 After=network-online.target
+# One unit per client. Retire closed connections, including denied handshakes.
+CollectMode=inactive-or-failed
 ConditionPathExists=/etc/servernet-gpu/ready
 
 [Service]
