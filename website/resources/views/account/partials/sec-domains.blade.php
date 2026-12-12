@@ -54,7 +54,7 @@
                 $bare = ! isset($attached[mb_strtolower($d->domain)]);
               @endphp
               <tr>
-                <td>
+                <td data-label="{{ __('ui.dmn_th_domain') }}">
                   <b dir="ltr">{{ $d->domain }}</b>
                   {{-- تنها ایدهٔ ارزشمندِ «برگهٔ دارایی» که بی‌هیچ پرس‌وجوی تازه
                        زنده می‌ماند: دامنه‌ای که چیزی رویش سوار نیست. --}}
@@ -63,18 +63,18 @@
                       <a href="{{ lroute('account.store') }}">{{ __('ui.dmn_get_hosting') }}</a></small>
                   @endif
                 </td>
-                <td>
+                <td data-label="{{ __('ui.dmn_th_state') }}">
                   <span class="pnl-pill {{ $pillClass }}">{{ __('ui.'.$pillKey) }}</span>
                   @if($pillNum !== null)
                     <small class="dmn-days">{{ fa_num($pillNum) }}
                       {{ $pillClass === 'danger' ? __('ui.dmn_days_to_delete') : __('ui.dmn_days_left') }}</small>
                   @endif
                 </td>
-                <td>{{ $d->expires_at ? sdate($d->expires_at) : '—' }}</td>
-                <td>
+                <td data-label="{{ __('ui.dmn_th_expiry') }}">{{ $d->expires_at ? sdate($d->expires_at) : '—' }}</td>
+                <td data-label="{{ __('ui.dmn_th_autorenew') }}">
                   <span class="pnl-pill {{ $d->auto_renew ? 'ok' : 'mute' }}">{{ $d->auto_renew ? __('ui.dmn_on') : __('ui.dmn_off') }}</span>
                 </td>
-                <td>
+                <td data-label="{{ __('ui.dmn_th_lock') }}">
                   <span class="pnl-pill {{ $d->is_locked ? 'ok' : 'mute' }}">{{ $d->is_locked ? __('ui.dmn_on') : __('ui.dmn_off') }}</span>
                 </td>
                 <td class="dmn-acts">
