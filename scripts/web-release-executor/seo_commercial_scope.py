@@ -104,9 +104,10 @@ COMMUNITY_PUBLIC_RELEASE = 'community-public-20261209'
 COMMUNITY_SEO_RELEASE = 'community-seo-20261209'
 COMMUNITY_PLAN_LINK_RELEASE = 'community-plan-link-20261212'
 SEARCH_DISCOVERY_RELEASE = 'search-discovery-20261212'
+GPU_QUERIES_RELEASE = 'gpu-page-queries-20261212'
 SEO_COMMERCIAL_RELEASES = (
     SEO_COMMERCIAL_RELEASE, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
-    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE,
+    COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE,
 )
 COMMUNITY_PINS = (
     ('website/resources/views/pages/community.blade.php',
@@ -204,7 +205,25 @@ SEARCH_DISCOVERY_PINS = (
 )
 
 
+GPU_QUERIES_PINS = (
+    ('website/app/Http/Controllers/Account/CloudStoreController.php',
+     'servernet_app/app/Http/Controllers/Account/CloudStoreController.php',
+     'overlay',
+     'f5370849c6338c92379ab42bc76d0fb24fa1128b2d3b3ed9e0e87b53e474d22a',
+     '97da3e7bbaf73669b60172bccfd3454f12b17df88533c45ef1c41ff9dbd0bebb',
+     'bc482142c5d8069fb42f0db0614ae7263077e512436002d9ad9b9baba497f6da'),
+    ('website/app/Http/Controllers/GpuController.php',
+     'servernet_app/app/Http/Controllers/GpuController.php',
+     'replace',
+     '6902ba35845820172bf43a87c889e0c8ee3765b2196df14be73daaf5454a80ef',
+     '654477886d8019c14d1d51cadcfab6003dde491914838d407344ac3fcca16aa0',
+     '654477886d8019c14d1d51cadcfab6003dde491914838d407344ac3fcca16aa0'),
+)
+
+
 def overlay_counts(release):
+    if release == GPU_QUERIES_RELEASE:
+        return {'website/app/Http/Controllers/Account/CloudStoreController.php': 1}
     if release == SEARCH_DISCOVERY_RELEASE:
         return {
             "website/app/Http/Controllers/OrderSummaryController.php": 2,
@@ -222,7 +241,8 @@ def expected_rows(release=SEO_COMMERCIAL_RELEASE):
         return [{'source': source, 'destination': destination, 'operation': operation,
                  'before': before, 'after': after}
                 for source, destination, operation, before, after, _ in COMMUNITY_UX_PINS]
-    pins = {SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_PINS,
+    pins = {GPU_QUERIES_RELEASE: GPU_QUERIES_PINS,
+            SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_PINS,
             SEO_COMMERCIAL_RELEASE: PINS, COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PINS,
             COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_PINS,
             COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_PINS}[release]
@@ -235,6 +255,9 @@ def expected_profile(release=SEO_COMMERCIAL_RELEASE):
     if release == COMMUNITY_UX_RELEASE:
         return COMMUNITY_UX_PROFILE
     specs = {
+        GPU_QUERIES_RELEASE: ('327fef3d58a66feb712950b6865cd2a2d54c5d24', 'ac982704e1dfaccaef83e678546982bfbeafbde3',
+                              'd0dbfc7af53e1cc7d5e19f2ae4e075f012edd41bd0aa168326ee168110737897', '6b60088d307b2190875c1007e077b861d2c4a42c573f5d059e771631a870ce4a',
+                              GPU_QUERIES_PINS),
         SEARCH_DISCOVERY_RELEASE: ('48e9db167910a2e910ab1d0ca4e105b69fc200fc', 'fe26c404a8cf17fb35b64a280b0eddab1ff4842c',
                                    '70a32e7deac3f048e9ad1ff8380b844994d6c9934a27b439b9192d88b7113552', '60fa3c7bb75a1998add77cb6d7ae30acc659b2550e3f0cc2382923c1b4e0f0af',
                                    SEARCH_DISCOVERY_PINS),
