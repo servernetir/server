@@ -22,6 +22,7 @@ class CustomerApiToken extends Model
 {
     /** دسترسی‌های شناخته‌شده — رابطِ صدور و مستنداتِ API از همین می‌خوانند. */
     public const ABILITIES = [
+        'verify:execute' => 'ServerNet Verify — charge wallet on successful verification',
         'cloud:read'     => 'Read GPU and VPS status, billing and metrics',
         'cloud:power'    => 'Start, stop and reboot GPU/VPS; starting enables usage charges',
         'read'           => 'خواندنِ حساب، سرویس‌ها، فاکتورها و اعتبار',
@@ -189,6 +190,9 @@ class CustomerApiToken extends Model
                 && in_array($ability, (array) $this->abilities, true);
         }
 
+        if (str_starts_with($ability, 'verify:')) {
+            return $ability==='verify:execute' && in_array($ability,(array)$this->abilities,true);
+        }
         if (str_starts_with($ability, 'cloud:')) {
             return in_array($ability, (array) $this->abilities, true);
         }
