@@ -19,6 +19,7 @@ import reception_fullscreen_scope as reception_fullscreen
 import reception_recordings_scope as reception_recordings
 import reception_greeting_scope as reception_greeting
 import reception_playback_scope as reception_playback
+import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
 import customer_panel_scope as customer_panel
 from contextlib import ExitStack, contextmanager
@@ -240,6 +241,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_sales_transaction_scope')
     if release == reception_pin_session.RELEASE and not reception_pin_session.matches(rows, reception_pin_session.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_pin_session_transaction_scope')
+    if release == reception_desk_login.RELEASE and not reception_desk_login.matches(rows, reception_desk_login.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_desk_login_transaction_scope')
     if release == reception_playback.RELEASE and not reception_playback.matches(rows, reception_playback.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_playback_transaction_scope')
     if release == reception_greeting.RELEASE and not reception_greeting.matches(rows, reception_greeting.ROWS_DIGEST):
