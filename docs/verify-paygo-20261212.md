@@ -46,6 +46,23 @@ The shared wallet reserves the quoted price for up to three minutes. The verifie
 
 Run php tools/messaging/verify-paygo-check.php from website with dependencies installed. SQLite memory only, dummy transport. The SDK was also checked with an in-memory AWS MockHandler. Production checks covered public pages, the 401 response without a token, existing login pages and an empty challenge table. No real code was sent and no customer wallet was charged.
 
-## Unsent AWS Support draft
+## Support follow-up
 
-Please review the ACCESS_DENIED_CONTACT_SUPPORT status for our AWS End User Messaging Notify SMS configuration in us-east-1. Our first use case is user-initiated one-time codes for ServerNet login and registration. We are also considering offering a managed, separately approved verification service to business customers. Please clarify whether either use is eligible for our account, what restrictions apply, and what supporting documents and sender registrations are required. We will not enable delivery before approval.
+The English AWS Support form included the requested www.servernet.cloud/en URL, the actual configuration ID, user-initiated login and signup, and the proposed managed service for reviewed businesses. The Support Center saved a draft but both submission attempts failed with "Fail to request credentials". No case number was issued. Check case history for duplicates before retrying. Keep account identifiers and login information out of source control.
+
+Hello AWS Support,
+
+Please review the ACCESS_DENIED_CONTACT_SUPPORT status on our AWS End User Messaging Notify configuration for ServerNet in US East (N. Virginia), us-east-1.
+
+Configuration ID: <insert from the private console>
+Use case: CODE_VERIFICATION, SMS
+Website: https://www.servernet.cloud/en
+
+Our initial use case is to send one-time codes when users request verification during ServerNet sign-up and login. We have configured six-digit codes with a three-minute lifetime and a maximum of five attempts. No marketing messages are planned for this workflow.
+
+Separately, we are evaluating ServerNet Verify, a managed verification API for individually reviewed business customers using our infrastructure. Please clarify whether this use is permitted, any required separate registrations or account structure, and the eligibility and destination restrictions for SMS and WhatsApp authentication.
+
+Could you explain the reason for the denial, advise what documents or evidence you need and review our eligibility for first-party activation? We will keep sending disabled pending approval.
+
+Thank you,
+ServerNet
