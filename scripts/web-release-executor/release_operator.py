@@ -38,6 +38,7 @@ import reception_fullscreen_scope as reception_fullscreen
 import reception_recordings_scope as reception_recordings
 import reception_greeting_scope as reception_greeting
 import reception_playback_scope as reception_playback
+import reception_cdr_scope as reception_cdr
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
@@ -118,6 +119,7 @@ GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
 TRANSACTION_SCOPE_PRECHECK_RELEASES = (gpu_workspace.RELEASE, customer_panel.RELEASE,
+                                       reception_cdr.RELEASE,
                                        reception_caller_name.RELEASE,
                                        *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
