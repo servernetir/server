@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Controllers\CareersController;
 use App\Http\Controllers\DomainSearchController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\PartsShopController;
@@ -22,6 +23,7 @@ final class PublicMenuPages
             return $pages;
         }
         $pages = [
+            'careers' => ['/careers', 'careers', []],
             'about' => ['/about', 'about', []],
             'dnslookup' => ['/dns-lookup', 'hub.dns', []],
             'networkscan' => ['/network-scan', 'hub.network', []],
@@ -68,6 +70,7 @@ final class PublicMenuPages
         $params = $definition['params'];
 
         return match ($definition['catalog']) {
+            'en.careers' => self::careersReady($locale),
             'en.about' => self::aboutPage($locale) !== null,
             'en.blog.index', 'en.docs.index', 'en.knowledge' => filled(config('menu-reading.'.$locale.'.groups.blog')) && filled(config('menu-reading.'.$locale.'.groups.docs')),
             'en.servers.index' => trans()->hasForLocale('shop_seo.servers_hub_title', $locale),
@@ -90,6 +93,64 @@ final class PublicMenuPages
             'en.tools' => self::hasGuide($params['slug'], $locale),
             default => false,
         };
+    }
+
+    private static function careersReady(string $locale): bool
+    {
+        $keys = [
+            'ui.cr_title', 'ui.cr_meta_d', 'ui.cr_badge', 'ui.cr_h1a', 'ui.cr_h1b',
+            'ui.cr_lead', 'ui.cr_see_jobs', 'ui.cr_perks_t', 'ui.cr_perks_d', 'ui.cr_open_badge',
+            'ui.cr_open_t', 'ui.cr_fulltime', 'ui.cr_req', 'ui.cr_apply_this', 'ui.cr_apply_t',
+            'ui.cr_apply_d', 'ui.cr_ok', 'ui.cr_busy', 'ui.cr_err', 'ui.cr_f_name',
+            'ui.cr_f_email', 'ui.cr_f_phone', 'ui.cr_f_position', 'ui.cr_other', 'ui.cr_f_resume',
+            'ui.cr_resume_note', 'ui.cr_f_message', 'ui.cr_submit', 'ui.cr_or_email',
+        ];
+        foreach ($keys as $key) {
+            $value = trans()->get($key, [], $locale, false);
+            if (! is_string($value) || trim($value) === '' || $value === $key
+                || trim($value) === trans()->get($key, [], 'en', false)) {
+                return false;
+            }
+        }
+
+        $application = config('careers.application');
+        if (! is_array($application) || ! self::hasCareerCopy($application, $locale)
+            || substr_count($application[$locale]['label'] ?? '', ':position') !== 1) {
+            return false;
+        }
+        foreach (['perks', 'positions'] as $group) {
+            $items = config('careers.'.$group);
+            if (! is_array($items) || $items === []) {
+                return false;
+            }
+            foreach ($items as $item) {
+                if (! is_array($item) || ! self::hasCareerCopy($item, $locale)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static function hasCareerCopy(array $item, string $locale): bool
+    {
+        if (! is_array($item['en'] ?? null) || ! is_array($item[$locale] ?? null)) {
+            return false;
+        }
+        $source = \Illuminate\Support\Arr::dot($item['en']);
+        $copy = \Illuminate\Support\Arr::dot($item[$locale]);
+        if ($source === [] || array_diff_key($source, $copy) || array_diff_key($copy, $source)) {
+            return false;
+        }
+        foreach ($source as $key => $original) {
+            if (! is_string($copy[$key]) || trim($copy[$key]) === ''
+                || (trim($copy[$key]) === $original && $original !== 'HTML/CSS/JavaScript')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static function aboutPage(string $locale): ?array
@@ -140,6 +201,7 @@ final class PublicMenuPages
         $params = $page['params'];
 
         return match ($page['catalog']) {
+            'en.careers' => app(CareersController::class)->show(),
             'en.about' => view('pages.content', ['slug' => 'about', 'page' => self::aboutPage(app()->getLocale())]),
             'en.blog.index', 'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [
                 'section' => ['readingblog' => 'blog', 'readingdocs' => 'docs', 'readinghub' => 'knowledge'][$id],

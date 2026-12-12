@@ -90,7 +90,18 @@ $assert(array_column($careers['positions'], 'slug') === [
     'linux-network-engineer', 'devops-sre', 'fullstack-developer',
     'technical-support', 'sales-account', 'content-seo',
 ], 'Careers: role slugs and ordering must remain unchanged');
-$assert(count($real['config/careers.php']) === 10, 'Careers: expected ten public locale maps');
+$assert(count($real['config/careers.php']) === 11, 'Careers: expected ten listings and one application locale map');
+foreach ($locales as $locale) {
+    $application = $careers['application'][$locale] ?? [];
+    $fixtureLocale->locale = $locale;
+    $assert(lc($careers['application']) === $application, 'Careers: application fallback '.$locale);
+    $assert(array_keys($application) === ['label', 'subject'], 'Careers: missing application fields '.$locale);
+    $assert(substr_count($application['label'], ':position') === 1, 'Careers: role placeholder '.$locale);
+    $assert(trim($application['subject']) !== '', 'Careers: empty subject '.$locale);
+    foreach ($application as $key => $value) {
+        $assert($locale === 'en' || $value !== $careers['application']['en'][$key], 'Careers: English application copy '.$locale);
+    }
+}
 foreach ($real['config/careers.php'] as $map) {
     $assert($map['complete'], 'Careers: missing locale map');
 }
@@ -132,7 +143,7 @@ foreach ($locales as $locale) {
         $assert(isset($ui[$key]) && is_string($ui[$key]) && trim($ui[$key]) !== '', "Careers: missing UI {$locale}.{$key}");
     }
 }
-echo "Careers public copy: 10 maps, 44 fields in each of seven locales, no submission or external service.\n";
+echo "Careers public copy: 11 maps, 46 fields in each of seven locales, no submission or external service.\n";
 
 $blog = require dirname(__DIR__).'/config/blog.php';
 $docs = require dirname(__DIR__).'/config/docs.php';

@@ -16,6 +16,7 @@ import python_hosting_menu_scope as python_hosting_menu
 import python_hosting_catalog_scope as python_hosting_catalog
 import python_fit_localization_scope as python_fit_localization
 import python_domain_links_scope as python_domain_links
+import careers_menu_languages_scope as careers_menu_languages
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -305,6 +306,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_python_fit_localization_transaction_scope')
     if release == python_domain_links.RELEASE and not python_domain_links.matches(rows, python_domain_links.ROWS_DIGEST):
         raise ReleaseError('invalid_python_domain_links_transaction_scope')
+    if release == careers_menu_languages.RELEASE and not careers_menu_languages.matches(rows, careers_menu_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_careers_menu_languages_transaction_scope')
     if release == about_menu_languages.RELEASE and not about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST):
         raise ReleaseError('invalid_about_menu_languages_transaction_scope')
     if release == python_domain_mobile.RELEASE and not python_domain_mobile.matches(rows, python_domain_mobile.ROWS_DIGEST):
