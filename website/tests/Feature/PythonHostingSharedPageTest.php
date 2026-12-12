@@ -104,6 +104,15 @@ class PythonHostingSharedPageTest extends TestCase
     {
         $this->enablePythonPreview();
         config(['international-market.shared_menu_locales' => InternationalMarket::PILOT_LOCALES]);
+        $labels = [
+            'fa' => 'بررسی آزاد بودن دامنه',
+            'en' => 'Check domain availability',
+            'tr' => 'Alan adı uygunluğunu kontrol et',
+            'ru' => 'Проверить доступность домена',
+            'az' => 'Domenin boş olub-olmadığını yoxla',
+            'fr' => 'Vérifier la disponibilité du domaine',
+            'ar' => 'تحقّق من توفّر النطاق',
+        ];
 
         foreach (self::URLS as $locale => $url) {
             $path = ($locale === 'fa' ? '' : '/'.$locale).'/domains';
@@ -112,6 +121,8 @@ class PythonHostingSharedPageTest extends TestCase
             self::assertTrue($document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING));
             $dom = new DOMXPath($document);
             $link = '//*[@id="python-fit"]/div/p/a';
+            self::assertSame($labels[$locale], $dom->evaluate('normalize-space('.$link.')'));
+            self::assertSame('python-domain-link', $dom->evaluate('string('.$link.'/@class)'));
             self::assertSame(1.0, $dom->evaluate('count('.$link.')'));
             self::assertSame('https://servernet.cloud'.$path, $dom->evaluate('string('.$link.'/@href)'));
             self::assertSame(0.0, $dom->evaluate('count('.$link.'/@data-handoff-lang | '.$link.'/span)'));
