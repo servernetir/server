@@ -81,6 +81,8 @@ class CareersMenuLanguagesTest extends TestCase
             $url = 'https://servernet.cloud/'.$locale.'/careers';
             $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($i + 1)]);
             $this->get($url)->assertOk();
+            // The test client needs a stable, synthetic session across redirects to display flash data.
+            $this->withCookie(session()->getName(), hash('sha1', 'offline-careers-'.$locale));
             $action = 'https://servernet.cloud/en/careers/apply';
             $this->from($url)->post($action, [])->assertRedirect($url)->assertSessionHasErrors(['name','email','position']);
             $this->get($url)->assertSeeText(__('ui.cr_err'));
