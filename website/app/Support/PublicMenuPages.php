@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Http\Controllers\DomainSearchController;
 use App\Http\Controllers\LookupController;
+use App\Http\Controllers\PartsShopController;
 use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\TransactionalEmailController;
@@ -23,10 +24,20 @@ final class PublicMenuPages
             'dnslookup' => ['/dns-lookup', 'hub.dns', []],
             'networkscan' => ['/network-scan', 'hub.network', []],
             'webtools' => ['/webtools', 'webtools.index', []],
+            'transfer' => ['/domains/transfer', 'domain.transfer.page', []],
+            'identity' => ['/identity-api', 'identity.home', []],
+            'planner' => ['/parts/planner', 'parts.planner', []],
+            'partshome' => ['/parts', 'parts.index', []],
             'domains' => ['/domains', 'domain.search', []],
             'solutions' => ['/solutions', 'solutions.index', []],
             'transactionalemail' => ['/transactional-email', 'email.transactional', []],
         ];
+        foreach (['cpu', 'ram', 'disk', 'storage', 'rack', 'ups', 'switch', 'pdu'] as $category) {
+            $pages['parts'.$category] = ['/parts/'.$category, 'parts.category', compact('category')];
+        }
+        foreach (['gen9', 'gen10'] as $gen) {
+            $pages['hp'.$gen] = ['/servers/hp/'.$gen, 'servers.generation', compact('gen')];
+        }
         foreach (['ip', 'whois', 'seo', 'meet', 'app-builder', 'domain-ideas', 'speedtest'] as $slug) {
             $pages[InternationalMarket::productKey('tool', $slug)] = ['/tools/'.$slug, 'tools', compact('slug')];
         }
@@ -49,6 +60,12 @@ final class PublicMenuPages
         $params = $definition['params'];
 
         return match ($definition['catalog']) {
+            'en.parts.index' => trans()->hasForLocale('shop_seo.parts_hub_h1', $locale),
+            'en.parts.planner' => trans()->hasForLocale('equipment.planner_title', $locale),
+            'en.parts.category' => filled(config('parts_content.'.$params['category'].'.meta.'.$locale)),
+            'en.servers.generation' => filled(config('hp_generations.'.$params['gen'].'.headline.'.$locale)),
+            'en.domain.transfer.page' => trans()->hasForLocale('domain-transfer.title', $locale),
+            'en.identity.home' => trans()->hasForLocale('identity.title', $locale) && trans()->hasForLocale('identity_product.eyebrow', $locale),
             'en.hub.dns' => is_array(config('toolhub.dns.'.$locale)),
             'en.hub.network' => is_array(config('toolhub.network.'.$locale)),
             'en.lookup' => is_array(config('lookup-record-copy.'.$params['type'].'.'.$locale)),
@@ -77,6 +94,11 @@ final class PublicMenuPages
         $params = $page['params'];
 
         return match ($page['catalog']) {
+            'en.parts.index' => app()->call([app(PartsShopController::class), 'index']),
+            'en.parts.planner' => app(PartsShopController::class)->planner(),
+            'en.parts.category' => app(PartsShopController::class)->category(request(), $params['category']),
+            'en.servers.generation' => app(PartsShopController::class)->generation($params['gen']),
+            'en.domain.transfer.page' => view('pages.domain-transfer'),
             'en.hub.dns' => app(LookupController::class)->hub('dns', request()),
             'en.hub.network' => app(LookupController::class)->hub('network', request()),
             'en.lookup' => app(LookupController::class)->show($params['type'], request()),
