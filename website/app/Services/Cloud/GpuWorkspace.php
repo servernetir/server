@@ -52,11 +52,11 @@ final class GpuWorkspace
             || ! filter_var($node['ssh_ip'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_GLOBAL_RANGE)
             || ! is_int($node['ssh_port'] ?? null) || $node['ssh_port'] < 1 || $node['ssh_port'] > 65535
             || ! is_string($node['ssh_host_key_fingerprint'] ?? null)
-            || ! preg_match('~\ASHA256:[A-Za-z0-9+/]{43}\z~', $node['ssh_host_key_fingerprint'])) {
+            || ! preg_match('~\A(SHA256:[A-Za-z0-9+/]{43})(?: \(ED25519\))?\z~', $node['ssh_host_key_fingerprint'], $pin)) {
             return null;
         }
 
         return ['instance' => $node['id'], 'ip' => $node['ssh_ip'], 'port' => $node['ssh_port'],
-            'fingerprint' => $node['ssh_host_key_fingerprint']];
+            'fingerprint' => $pin[1]];
     }
 }
