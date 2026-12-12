@@ -27,6 +27,7 @@ final class ReceptionDeskGateTest extends TestCase
     {
         $this->get('https://console.servernet.cloud/admin/reception/login')->assertOk()
             ->assertCookie('__Host-servernet_reception')
+            ->assertCookieExpired('sn_reception_flow')
             ->assertCookieMissing('__Host-servernet_session');
     }
 

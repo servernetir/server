@@ -19,6 +19,7 @@ use App\Services\Finance\Wallet;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
@@ -29,6 +30,8 @@ final class ReceptionDeskController extends Controller
 {
     public function login(Request $request)
     {
+        // Retire the runtime's legacy staff-login routing hint at the desk boundary.
+        Cookie::queue(Cookie::forget('sn_reception_flow', '/admin'));
         $headers = ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow'];
         if (! EnsureReceptionDesk::passed($request)) {
             return response()->view('reception.gate', [], 200, $headers);
