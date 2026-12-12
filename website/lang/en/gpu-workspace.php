@@ -25,4 +25,12 @@ return [
     'retry' => 'Could not sign in. Refresh the page and try again.',
     'manual' => 'Clipboard access was denied. Select Show Jupyter password, copy it manually, then Open without copying.',
     'hidden' => 'Credentials hidden.',
+    'keyTitle' => 'One-hour access with an Ed25519 key',
+    'keyHelp' => 'Run this on your computer. Enter only the SHA256 fingerprint. Never send your private key.',
+    'allow' => 'Allow access for one hour',
+    'revoke' => 'Revoke SSH and SFTP',
+    'pinHelp' => 'Compare the host fingerprint before connecting. Access ends on expiry, revocation or a change of instance.',
+    'invalidKey' => 'Enter the SHA256 fingerprint of your public key.',
+    'expires' => 'Expires at (UTC)',
+    'publicFile' => 'You can choose your public .pub file here. Your browser computes its fingerprint locally.',
 ];

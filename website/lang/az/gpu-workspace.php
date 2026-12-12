@@ -25,4 +25,12 @@ return [
     'retry' => 'Daxil olmaq mümkün olmadı. Səhifəni yeniləyib yenidən cəhd edin.',
     'manual' => 'Kopyalama icazəsi verilmədi. Jupyter parolunu göstərin, əl ilə kopyalayın və Kopyalamadan aç seçin.',
     'hidden' => 'Giriş məlumatları gizlədildi.',
+    'keyTitle' => 'Ed25519 açarı ilə bir saatlıq giriş',
+    'keyHelp' => 'Bu əmri öz cihazınızda icra edin. Yalnız SHA256 izini daxil edin. Şəxsi açarınızı heç vaxt göndərməyin.',
+    'allow' => 'Bir saatlıq girişə icazə ver',
+    'revoke' => 'SSH və SFTP girişini ləğv et',
+    'pinHelp' => 'Qoşulmazdan əvvəl serverin açar izini müqayisə edin. Vaxt bitdikdə, icazə ləğv edildikdə və ya instansiya dəyişdikdə giriş bağlanır.',
+    'invalidKey' => 'Açıq açarınızın SHA256 izini daxil edin.',
+    'expires' => 'Bitmə vaxtı (UTC)',
+    'publicFile' => 'Açıq .pub faylını seçə bilərsiniz. Açar izi brauzerinizdə hesablanır.',
 ];

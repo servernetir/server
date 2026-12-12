@@ -25,4 +25,12 @@ return [
     'retry' => 'Connexion impossible. Actualisez la page et réessayez.',
     'manual' => 'Accès au presse-papiers refusé. Affichez le mot de passe Jupyter, copiez-le manuellement et ouvrez sans copier.',
     'hidden' => 'Identifiants masqués.',
+    'keyTitle' => 'Accès d’une heure avec une clé Ed25519',
+    'keyHelp' => 'Exécutez cette commande sur votre appareil. Saisissez seulement l’empreinte SHA256. Ne transmettez jamais votre clé privée.',
+    'allow' => 'Autoriser pour une heure',
+    'revoke' => 'Révoquer SSH et SFTP',
+    'pinHelp' => 'Vérifiez l’empreinte du serveur avant la connexion. L’accès prend fin à l’expiration, à la révocation ou au changement d’instance.',
+    'invalidKey' => 'Saisissez l’empreinte SHA256 de votre clé publique.',
+    'expires' => 'Expiration (UTC)',
+    'publicFile' => 'Vous pouvez choisir un fichier public .pub. Votre navigateur calcule son empreinte sur cet appareil.',
 ];

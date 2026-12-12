@@ -145,4 +145,66 @@ class GpuWorkspaceTest extends CloudProvisionTest
             $this->assertSame($base, array_keys(require lang_path($lang.'/gpu-workspace.php')));
         }
     }
+
+    public function test_broker_needs_owner_opt_in_signed_nonce_and_exact_allocation(): void
+    {
+        [$s, $i] = $this->notebook();
+        $url = route('account.cloud.gpu-ssh', $s);
+        $fp = 'SHA256:'.str_repeat('C', 43);
+        $grant = ['action' => 'allow', 'fingerprint' => $fp];
+        $this->post($url, $grant)->assertNotFound();
+        $pair = sodium_crypto_sign_keypair();
+        config(['gpu_ssh.services' => (string) $s->id, 'gpu_ssh.host' => 'fixture.servernet.cloud',
+            'gpu_ssh.port' => '2244', 'gpu_ssh.host_pin' => 'SHA256:'.str_repeat('B', 43),
+            'gpu_ssh.broker_verify_key' => base64_encode(sodium_crypto_sign_publickey($pair))]);
+        $this->actingAs($this->customer(), 'customer')->post($url, $grant)->assertNotFound();
+        $this->actingAs($s->customer, 'customer');
+        $this->withSession(['impersonator_id' => 999])->post($url, $grant)->assertNotFound();
+        session()->forget('impersonator_id');
+        $this->post($url, ['action' => 'allow', 'fingerprint' => 'invalid'])->assertSessionHasErrors('gpu_ssh');
+        $this->get(route('account.cloud.show', $s))->assertOk()->assertSee('gpu-ssh-fingerprint')
+            ->assertDontSee('fixture.servernet.cloud');
+        $group = ['name' => $i->provider_ref, 'current_state' => ['status' => 'running'],
+            'networking' => ['dns' => $i->hostname]];
+        $node = $this->node();
+        Http::fake([
+            'api.salad.com/*/instances' => Http::sequence()->push(['instances' => [$node]])
+                ->push(['instances' => [$node]])
+                ->push(['instances' => [['id' => '35d43c5b-1e3c-4826-863f-3f53bf284954'] + $node]]),
+            'api.salad.com/*' => Http::response($group),
+        ]);
+        $request = function (string $body, bool $valid = true) use ($pair) {
+            $sig = sodium_crypto_sign_detached($body, sodium_crypto_sign_secretkey($pair));
+
+            return $this->call('POST', '/system/gpu-ssh-lease', [], [], [], [
+                'CONTENT_TYPE' => 'text/plain', 'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_BROKER_SIGNATURE' => $valid ? base64_encode($sig) : 'invalid',
+            ], $body);
+        };
+        $make = static fn ($fingerprint, $service, $age = 0) => "gpu-ssh-v1\n".(time() - $age)."\n"
+            .bin2hex(random_bytes(16))."\ngpu-".$service."\n".$fingerprint;
+        $request($make($fp, $s->id))->assertForbidden();
+        Http::assertNothingSent();
+        $this->post($url, $grant)->assertRedirect();
+        $this->post($url, ['action' => 'allow', 'fingerprint' => 'SHA256:'.str_repeat('D', 43)])
+            ->assertSessionHasErrors('gpu_ssh');
+        $this->get(route('account.cloud.show', $s))->assertOk()->assertSee($fp)
+            ->assertSee('gpu-'.$s->id.'@fixture.servernet.cloud')->assertDontSee('8.8.8.8');
+        $body = $make($fp, $s->id);
+        $request($body, false)->assertForbidden();
+        $request($make($fp, $s->id, 60))->assertForbidden();
+        $request($make('SHA256:'.str_repeat('D', 43), $s->id))->assertForbidden();
+        $request($make($fp, $s->id + 1))->assertForbidden();
+        $request($body)->assertOk()->assertJsonPath('service', 'gpu-'.$s->id)
+            ->assertJsonPath('address', '8.8.8.8:22117')->assertJsonPath('key', $fp)
+            ->assertDontSee('notebook-fixture')->assertDontSee('fake-provider-key');
+        $request($body)->assertForbidden();
+        $request($make($fp, $s->id))->assertForbidden();
+        $s->update(['status' => 'suspended']);
+        $request($make($fp, $s->id))->assertForbidden();
+        $this->post($url, ['action' => 'revoke'])->assertRedirect();
+        $s->update(['status' => 'active']);
+        $request($make($fp, $s->id))->assertForbidden();
+        Http::assertSentCount(6);
+    }
 }
