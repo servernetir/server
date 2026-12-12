@@ -23,14 +23,14 @@ RELEASE = 'reception-ring-preference-20261212'
 NEW = {RELEASE + '-profile.json', 'reception_ring_preference_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "35a91e8eb8e7dcc5e1cc5aa9fc0fc227752bc9eba691b7e3219cdbe9844f6425",
-    "transaction.py": "168f04069fd8d3b95445713189388a9aa85889b07597c898099e0e397429c306",
-    "release_operator.py": "f7dba9a15805a6d61027c2ee010a1fd3764973c9d1433bc66708df6f5b6678ed"
+    "bundle.py": "49b42262dbaf106917ae6eb59c8a9d5cb1761c8c91d2123504caaee88eedb2bc",
+    "transaction.py": "b678fe3a7b59b354c56167296fed860ad8bec08e16ccde2edee12c865c032a7b",
+    "release_operator.py": "5cb23340523e4427b557f3290895e40e32f32197ff1fca19af0f59f515e32b51"
 }
 AFTER = {
-    "bundle.py": "697a063d38cdca2eb8fae7ac2aeb7c28cde79ab7ac4c45565ddbccad6d454f2f",
-    "transaction.py": "76073a85fd2fa287fbee448509bad5cb6d01c41d5f91c87a61bb206bc8ff4de4",
-    "release_operator.py": "19a28c1cf7267fd6e75f5bd067048fcc9e2bce9369bce703d3bd437b836b9859",
+    "bundle.py": "77be6046d264f0d096437fda736d7a9e3964a21303d11530c4d6b14e59b85b4a",
+    "transaction.py": "529ee7705c6b709321e60af4b47c982955e9cec190b37abbb9503cd5bfc4d16d",
+    "release_operator.py": "955d844829df93785abcf76f55d5124cb383118c55da0c9471f562b9d62f292b",
     "reception_ring_preference_scope.py": "6266aa0182db401b1bf2212ffe4e8e3a45d6fffd5d99830221ba33b88dabd312",
     "reception-ring-preference-20261212-profile.json": "bdcd41b7b1067b48c56397f98a765804e9f1db98d859701939f543fcaf5386a8"
 }

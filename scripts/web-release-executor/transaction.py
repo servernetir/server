@@ -15,6 +15,7 @@ import contact_menu_fixed_scope as contact_menu_fixed
 import python_hosting_menu_scope as python_hosting_menu
 import python_hosting_catalog_scope as python_hosting_catalog
 import python_fit_localization_scope as python_fit_localization
+import python_domain_links_scope as python_domain_links
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
 import menu_hardware_transfer_scope as menu_hardware_transfer
@@ -297,6 +298,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_python_hosting_catalog_transaction_scope')
     if release == python_fit_localization.RELEASE and not python_fit_localization.matches(rows, python_fit_localization.ROWS_DIGEST):
         raise ReleaseError('invalid_python_fit_localization_transaction_scope')
+    if release == python_domain_links.RELEASE and not python_domain_links.matches(rows, python_domain_links.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_domain_links_transaction_scope')
     if release == menu_cpu_labels.RELEASE and not menu_cpu_labels.matches(rows, menu_cpu_labels.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_cpu_labels_transaction_scope')
     if release == menu_server_catalog.RELEASE and not menu_server_catalog.matches(rows, menu_server_catalog.ROWS_DIGEST):
