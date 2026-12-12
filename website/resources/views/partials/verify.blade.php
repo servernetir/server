@@ -40,5 +40,6 @@
     <article><b dir="ltr">0{{ $loop->iteration }}</b><h2>{{ $vc[$step] }}</h2><p>{{ $vc[$step.'Text'] }}</p></article>
   @endforeach
  </div>
+ @include('partials.verify-rates')
  <section class="snv-price"><div><h2>{{ $vc['price'] }}</h2><p>{{ $vc['priceText'] }}</p></div><a href="{{ $verifyLink }}">{{ $vc['cta'] }} ↗</a></section>
 </section>
