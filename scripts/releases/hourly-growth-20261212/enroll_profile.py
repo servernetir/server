@@ -23,11 +23,11 @@ RELEASE = 'hourly-growth-20261212'
 NEW = {'hourly-growth-20261212-profile.json'}
 CHANGED = {'bundle.py', 'seo_commercial_scope.py'}
 BEFORE = {
-    "bundle.py": "6790f6fa57e6d74e8a9352cfe4c70b721cf3dd1b5aa6b85ebe4ba85ca9e726a9",
+    "bundle.py": "ee94deb88b856a74f0838c5db52eb20aa9be0980821a4c70554f2307e8056282",
     "seo_commercial_scope.py": "5354d652776ed5bd43273848b38618f4f33263030dab4d157e4024a9a0cc2d0a"
 }
 AFTER = {
-    "bundle.py": "f9d4f4475e2e1cbd081211cec07960cff6d5701b3a1fbdf6d441209a0439f5e3",
+    "bundle.py": "beaf30ebe907e1fc61e88bb54d561560e7c70de227ef50bcbae3532641ccedc2",
     "seo_commercial_scope.py": "a983024dc587b1947aa9acfa77832b61c2993b396b3315710bc16d33f8cbae7f",
     "hourly-growth-20261212-profile.json": "56529a0e06a659eae9ed1f16d97e1009f8e6877bb0eb85a61b17d0cd37de8d85"
 }
