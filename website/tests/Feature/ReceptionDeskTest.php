@@ -13,6 +13,7 @@ use App\Services\CloudPhone\CallIngestor;
 use App\Services\Hermes\ReceptionAraz;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -26,7 +27,8 @@ final class ReceptionDeskTest extends TestCase
     {
         parent::setUp();
         config()->set('reception.extensions', [self::LINE]);
-        $this->post('/admin/reception/gate', ['pin' => '141414'])->assertRedirect('/admin/reception/login');
+        DB::table('reception_access_settings')->where('id', 1)->update(['password_hash' => Hash::make('26015734')]);
+        $this->post('/admin/reception/gate', ['pin' => '26015734'])->assertRedirect('/admin/reception');
     }
 
     private function receptionist(): User
@@ -56,8 +58,9 @@ final class ReceptionDeskTest extends TestCase
 
     public function test_receptionist_can_open_only_reception_routes_and_others_cannot_open_desk(): void
     {
-        $this->get('/admin/reception/login')->assertOk()->assertSee('ورود به میز پذیرش');
-        $this->get('/admin/reception')->assertRedirect();
+        $this->get('/admin/reception/login')->assertRedirect('/admin/reception');
+        $this->get('/admin/reception')->assertOk();
+        $this->assertGuest('web');
         $user = $this->receptionist();
         $this->actingAs($user, 'web')->get('/admin/reception')->assertOk()->assertSee('میز پذیرش تلفنی');
         $this->get('/admin')->assertRedirect('/admin/reception');
@@ -76,7 +79,7 @@ final class ReceptionDeskTest extends TestCase
     public function test_araz_answers_behind_the_desk_gate_and_rejects_private_inputs_before_generation(): void
     {
         $url = '/admin/reception/araz';
-        $this->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertRedirect();
+        $this->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertOk();
         $this->actingAs(User::factory()->create(['role' => 'support']), 'web')
             ->postJson($url, ['question' => 'دامنه آزاد هست؟'])->assertForbidden();
         $this->actingAs($this->receptionist(), 'web')->postJson($url, ['question' => 'روی GPU ترمینال دارم؟'])
@@ -109,7 +112,7 @@ final class ReceptionDeskTest extends TestCase
     public function test_recording_is_scoped_and_exactly_linked_then_streamed_without_provider_credentials(): void
     {
         config()->set('services.cloud_phone.token', 'test-only');
-        $this->actingAs($this->receptionist(), 'web');
+        $this->assertGuest('web');
         $call = $this->started('same-ref', '09120001111');
         $other = $this->started('other-ref', '09120001111', '71000002');
         $url = '/admin/reception/call/'.$call->id.'/recording';
@@ -279,5 +282,15 @@ final class ReceptionDeskTest extends TestCase
         $this->getJson('/admin/reception/call/'.$call->id)->assertOk()->assertJsonPath('call.state','ended')
             ->assertJsonPath('note.summary','درخواست خرید آزمایشی');
         $this->getJson('/admin/reception/history')->assertOk()->assertJsonCount(1,'calls');
+    }
+
+    public function test_pin_only_caller_notes_are_saved_without_a_staff_account(): void
+    {
+        $call = $this->started('desk-note', '09120003333');
+        $this->assertGuest('web');
+        $this->postJson('/admin/reception/call/'.$call->id.'/note', [
+            'caller_name' => 'آزمایشی', 'summary' => 'راهنمایی تماس', 'version' => 0,
+        ])->assertOk()->assertJsonPath('note.version', 1);
+        $this->assertDatabaseHas('reception_call_notes', ['editor_user_id' => null, 'version' => 1]);
     }
 }

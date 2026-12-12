@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(EnsureReceptionRuntime::class)->prefix('admin/reception')->name('reception.')->group(function () {
     Route::get('/login', [ReceptionDeskController::class, 'login'])->name('login');
     Route::post('/gate', [ReceptionDeskController::class, 'gate'])->middleware('throttle:5,1')->name('gate');
-    Route::middleware(['auth:web', EnsureReceptionDesk::class])->group(function () {
+    Route::post('/logout', [ReceptionDeskController::class, 'logout'])->name('logout');
+    Route::middleware(EnsureReceptionDesk::class)->group(function () {
         Route::get('/', [ReceptionDeskController::class, 'index'])->name('index');
         Route::post('/araz', [ReceptionDeskController::class, 'askAraz'])->middleware('throttle:20,1')->name('araz');
         Route::get('/poll', [ReceptionDeskController::class, 'poll'])->middleware('throttle:40,1')->name('poll');

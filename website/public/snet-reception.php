@@ -32,11 +32,8 @@ if (! is_file($root.'/vendor/autoload.php') || ! is_file($root.'/bootstrap/app.p
     header('Retry-After: 60');
     exit;
 }
-if ($isDesk && rtrim($path, '/') === '/admin/reception/login') {
-    // Routing hint only. The Laravel session, PIN check and staff 2FA enforce access.
-    setcookie('sn_reception_flow', 'desk', ['expires' => 0, 'path' => '/admin', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
-}
-if ($isDeskAuth && rtrim($path, '/') === '/admin/logout') {
+// Retire the legacy staff-login routing hint when a browser returns to the desk.
+if (($isDesk && isset($_COOKIE['sn_reception_flow'])) || ($isDeskAuth && rtrim($path, '/') === '/admin/logout')) {
     setcookie('sn_reception_flow', '', ['expires' => 1, 'path' => '/admin', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 }
 

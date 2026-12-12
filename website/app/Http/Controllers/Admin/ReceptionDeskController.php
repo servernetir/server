@@ -33,12 +33,7 @@ final class ReceptionDeskController extends Controller
         if (! EnsureReceptionDesk::passed($request)) {
             return response()->view('reception.gate', [], 200, $headers);
         }
-        if (Auth::guard('web')->check()) {
-            return redirect()->route('reception.index');
-        }
-        $request->session()->put('url.intended', route('reception.index', [], false));
-
-        return response()->view('admin.login', ['receptionLogin' => true], 200, $headers);
+        return redirect()->route('reception.index');
     }
 
     public function gate(Request $request)
@@ -57,8 +52,16 @@ final class ReceptionDeskController extends Controller
             return back()->withErrors(['pin' => 'رمز میز پذیرش صحیح نیست.']);
         }
         RateLimiter::clear($key);
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         $request->session()->put('reception.gate_version', hash('sha256', $hash));
+
+        return redirect()->route('reception.index');
+    }
+
+    public function logout(Request $request)
+    {
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('reception.login');
     }
