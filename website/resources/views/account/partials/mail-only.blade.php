@@ -11,8 +11,15 @@
     <p>{{ $fa ? 'رکوردهای تأیید ارسال هنوز آماده نیستند. فعلاً نیازی به تغییر DNS ندارید.' : 'Sending verification records are pending. No DNS changes are needed yet.' }}</p>
   @else
     <p>{{ $fa ? 'وضعیت تأیید دامنه در آخرین بررسی' : 'Domain verification at last check' }} · {{ $identity['status'] }} · <bdi>{{ $identity['checked'] }}</bdi></p>
+    @if(isset($identity['dns_checked']))
+      <p>{{ $fa ? 'آخرین بررسی DNS' : 'Last DNS check' }} · <bdi>{{ $identity['dns_checked'] }}</bdi></p>
+    @endif
+    <small>{{ $fa ? 'اگر DMARC دارید، آن را جایگزین نکنید. رکورد MX زیر فقط برای زیردامنهٔ bounce است.' : 'Keep any existing DMARC policy. The MX below applies only to bounce.' }}</small>
     @foreach($records as $row)
       <div dir="ltr" style="margin:.6rem 0">
+        @if(isset($identity['matches'][$loop->index]))
+          <span>{{ $identity['matches'][$loop->index] ? '✓ DNS' : ($fa ? 'در انتظار تطبیق' : 'Pending DNS') }}</span>
+        @endif
         <b>{{ $row[0] }}</b> <code>{{ $row[1] }}</code>
         <input style="width:100%" readonly aria-label="{{ $row[1] }}" value="{{ $row[2] }}" onclick="this.select()">
         <button type="button" onclick="this.previousElementSibling.select();navigator.clipboard?.writeText(this.previousElementSibling.value)">{{ $fa ? 'کپی مقدار' : 'Copy value' }}</button>
