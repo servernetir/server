@@ -1,0 +1,54 @@
+name: Python comparison localization release
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/releases/python-fit-localization-20261212/**'
+      - '.github/workflows/python-fit-localization-release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Verify the exact scope and stage the live shared layout
+        run: |
+          python3 -B -m unittest discover -s ../scripts/web-release-executor -p 'test_python_fit_localization_scope.py'
+          cp -R ../scripts/releases/python-hosting-menu-20261211/reconciled/. .
+          cp ../scripts/releases/contact-menu-fixed-20261211/fixtures/live-site.blade.php resources/views/layouts/site.blade.php
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Report current dictionary coverage
+        run: |
+          php scripts/localization-coverage.php
+          php scripts/localization-config-audit.php
+      - name: Test shared hosting product presentation
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+          PAGE_CACHE: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/PythonHostingSharedPageTest.php tests/Feature/ContactMenuLocaleRoutingTest.php
