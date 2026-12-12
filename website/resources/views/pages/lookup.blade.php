@@ -79,7 +79,7 @@
     <div class="lk-prose reveal">
       <h2>{{ __('ui.lk_about') }}</h2>
       <p>{{ $c['intro'] }}</p>
-      @if(in_array($type, ['ping', 'global-ping'], true) && in_array($loc, ['fa', 'en', 'tr'], true))
+      @if(in_array($type, ['ping', 'global-ping'], true) && in_array($loc, ['fa', 'en', 'tr', 'fr', 'ru', 'az', 'ar'], true))
         @php
           $pingGuide = [
             'fa' => [
@@ -108,6 +108,42 @@
               'Farklı şehirlerden ping testi yap',
               'Tek noktadan bağlantı kurulma süresini ölçmek için TCP testini kullanın. Sonuçlar diğer konumlardaki ölçümlerden farklı olabilir.',
               'Alan adı veya IP için TCP gecikmesini ölç',
+            ],
+            'fr' => [
+              'Quel test de latence choisir ?',
+              'En cas de décalage, comparez le Wi-Fi et le câble sur le même serveur de test.',
+              'Mesurer le débit, la latence et la gigue',
+              'Comparez les délais et les pertes de paquets vers un même domaine depuis plusieurs villes à la même heure.',
+              'Comparer la latence par ville',
+              'Le test TCP mesure le temps de connexion depuis un seul point. Les résultats peuvent varier selon le lieu.',
+              'Mesurer la latence TCP d’un domaine ou d’une IP',
+            ],
+            'ru' => [
+              'Какой тест задержки выбрать?',
+              'При задержках сравните Wi-Fi и проводное подключение на одном тестовом сервере.',
+              'Измерить скорость, пинг и джиттер',
+              'Сравните задержку и потерю пакетов для одного домена из разных городов в одно время.',
+              'Сравнить пинг по городам',
+              'Тест TCP измеряет время установки соединения из одной точки. Результаты зависят от места проверки.',
+              'Проверить задержку TCP для домена или IP',
+            ],
+            'az' => [
+              'Hansı pinq testini seçim?',
+              'Gecikmə varsa, eyni test serverində Wi-Fi və kabel bağlantısını müqayisə edin.',
+              'Sürəti, pinqi və gecikmə dəyişkənliyini ölçün',
+              'Eyni vaxtda bir domenə müxtəlif şəhərlərdən gecikməni və paket itkisini müqayisə edin.',
+              'Şəhərlər üzrə pinqi müqayisə edin',
+              'TCP testi bir nöqtədən bağlantının qurulma vaxtını ölçür. Nəticə məkana görə dəyişə bilər.',
+              'Domen və ya IP üçün TCP gecikməsini yoxlayın',
+            ],
+            'ar' => [
+              'أي اختبار لزمن الاستجابة أختار؟',
+              'عند حدوث تأخير، قارن اتصال الواي فاي والكابل باستخدام خادم الاختبار نفسه.',
+              'قياس السرعة وزمن الاستجابة والتذبذب',
+              'قارن التأخير وفقدان الحزم للنطاق نفسه من مدن مختلفة في الوقت نفسه.',
+              'مقارنة زمن الاستجابة حسب المدينة',
+              'يقيس اختبار TCP زمن إنشاء الاتصال من نقطة واحدة. قد تختلف النتائج باختلاف الموقع.',
+              'اختبار زمن اتصال TCP لنطاق أو عنوان IP',
             ],
           ][$loc];
         @endphp

@@ -15,6 +15,7 @@ import contact_menu_fixed_scope as contact_menu_fixed
 import python_hosting_menu_scope as python_hosting_menu
 import python_hosting_catalog_scope as python_hosting_catalog
 import python_fit_localization_scope as python_fit_localization
+import menu_tools_solutions_scope as menu_tools_solutions
 import menu_products_scope as menu_products
 import menu_country_storage_scope as menu_country_storage
 import reception_araz_scope as reception_araz
@@ -272,6 +273,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_python_hosting_catalog_transaction_scope')
     if release == python_fit_localization.RELEASE and not python_fit_localization.matches(rows, python_fit_localization.ROWS_DIGEST):
         raise ReleaseError('invalid_python_fit_localization_transaction_scope')
+    if release == menu_tools_solutions.RELEASE and not menu_tools_solutions.matches(rows, menu_tools_solutions.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_tools_solutions_transaction_scope')
     if release == menu_products.RELEASE and not menu_products.matches(rows, menu_products.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_products_transaction_scope')
     if release == menu_country_storage.RELEASE and not menu_country_storage.matches(rows, menu_country_storage.ROWS_DIGEST):
@@ -362,6 +365,9 @@ def validate_transaction_scope(rows, *, release=None):
         )
         # A single editorial destination is admitted only by the complete,
         # immutable three-row converter release. No general content prefix.
+        # Only the full digest-checked public tools release includes this editorial file.
+        is_tools_guide = (release == menu_tools_solutions.RELEASE
+                          and destination == 'servernet_app/resources/content/tools-seo.php')
         is_jalali_exception = jalali_exact and destination == 'servernet_app/resources/content/webtools-seo.php'
         # These two data files are admitted only by the complete, immutable
         # commercial discovery release above, not by a general content prefix.
@@ -381,7 +387,7 @@ def validate_transaction_scope(rows, *, release=None):
                                      and destination in COMMUNITY_UX_ASSET_DESTINATIONS)
         is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
         web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
-        if (not (is_app or is_asset or web_exception or is_reception_exception or is_seo_exception or is_jalali_exception or is_commercial_exception
+        if (not (is_app or is_asset or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen

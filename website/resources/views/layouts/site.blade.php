@@ -89,7 +89,7 @@
         request()->routeIs('gpu', 'en.gpu', 'tr.gpu') => \App\Support\InternationalMarket::sharedPageAlternateUrls('gpu'),
         $isCompactMarket => $marketAlternates,
         ! empty($altUrls) && is_array($altUrls) => $altUrls,
-        default => $localeUrls,
+        default => \App\Support\PublicMenuPages::alternates() ?: $localeUrls,
     };
 @endphp
 @foreach($hrefLangUrls as $langCode => $langUrl)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\ConsoleHost;
 use App\Services\Shop\PartFinder;
 use App\Support\InternationalMarket;
+use App\Support\PublicMenuPages;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -38,6 +39,10 @@ final class InternationalMarketController extends Controller
         if ($shared && $marketPage === 'contact') {
             return app(SiteController::class)->contact($request, app(PartFinder::class))
                 ->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && isset(PublicMenuPages::definitions()[$marketPage])) {
+            return PublicMenuPages::render($marketPage)->with($market + ['marketFullHome' => true]);
         }
 
         if ($shared && isset($definition['storage'])) {
