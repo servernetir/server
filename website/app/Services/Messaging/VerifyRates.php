@@ -12,7 +12,14 @@ final class VerifyRates
     {
         if(preg_match('/^\+[1-9]\d{7,14}$/D',$number)){
             foreach(config('managed_verify.rates') as $iso=>[$prefix]){
-                if(str_starts_with($number,'+'.$prefix)) return $iso;
+                $mobile=match($iso){
+                    'DE'=>'/^\+491[567]\d{8,9}$/D',
+                    'FR'=>'/^\+33[67]\d{8}$/D',
+                    'IT'=>'/^\+393\d{8,9}$/D',
+                    'GB'=>'/^\+447(?:[1-5]|[789])\d{8}$/D',
+                    default=>null,
+                };
+                if($mobile && preg_match($mobile,$number)) return $iso;
             }
         }
         throw new DomainException('destination_unsupported');
