@@ -64,7 +64,7 @@
 
     {{-- ── حقایقِ سرویس ── --}}
     <div class="svc-facts">
-      <div class="svc-fact"><small>{{ __('ui.hst_panel_type') }}</small><b>{{ $s->server?->typeLabel() ?? '—' }}</b></div>
+      <div class="svc-fact"><small>{{ __('ui.hst_panel_type') }}</small><b>{{ $isVolume ? __('storage.block-storage_title') : ($s->server?->typeLabel() ?? '—') }}</b></div>
       @if($s->username)
         <div class="svc-fact"><small>{{ __('ui.svc_cred_username') }}</small><b dir="ltr" class="copyable" title="{{ __('ui.svc_copy_title') }}">{{ $s->username }}</b></div>
       @endif
@@ -88,10 +88,10 @@
          (`CloudInstance::password_seen`) بی‌صدا دور زده می‌شد. --}}
     @if($isVolume)
       <div class="svc-cred">
-        <div><span>Volume ID</span><b dir="ltr" class="copyable">{{ data_get($s->provision_meta, 'volume_ref', $s->username) }}</b></div>
+        <div><span>{{ __('storage.volume_id') }}</span><b dir="ltr" class="copyable">{{ data_get($s->provision_meta, 'volume_ref', $s->username) }}</b></div>
         <div><span>{{ __('storage.capacity') }}</span><b dir="ltr">{{ data_get($s->provision_meta, 'size_gb') }} GB</b></div>
         <div><span>{{ __('storage.location') }}</span><b dir="ltr">{{ strtoupper((string) data_get($s->provision_meta, 'location')) }}</b></div>
-        <div><span>Linux device</span><b dir="ltr" class="copyable">{{ data_get($s->provision_meta, 'linux_device') }}</b></div>
+        <div><span>{{ __('storage.linux_device') }}</span><b dir="ltr" class="copyable">{{ data_get($s->provision_meta, 'linux_device') }}</b></div>
       </div>
     @else
     <div class="svc-cred">

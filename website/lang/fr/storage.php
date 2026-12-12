@@ -40,4 +40,6 @@ return [
         1 => 'Chaque commande reçoit un espace dédié dans la localisation et la capacité choisies. Il incombe aux clients de sauvegarder leurs données d’origine.',
         2 => 'La facturation est mensuelle. Le prix et les frais d’installation sont indiqués sur la facture. La livraison intervient après paiement et confirmation de la capacité du fournisseur.',
     ],
+    'volume_id' => 'Identifiant du volume',
+    'linux_device' => 'Périphérique Linux',
 ];
