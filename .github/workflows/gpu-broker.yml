@@ -24,8 +24,9 @@ jobs:
           cache: false
       - name: Check public module sums and canonical formatting
         run: |
-          go mod tidy
-          cat go.sum
-          for f in gateway.go gateway_test.go; do echo "SOURCE-$f"; gofmt "$f"; echo "END-$f"; done
+          go mod download
+          go mod verify
+          test -z "$(gofmt -l *.go)"
+          git diff --exit-code -- go.mod go.sum
       - name: Exercise local SSH and SFTP handshakes and deny cross-service access
         run: go test -mod=readonly -race -v -count=2 -timeout=90s ./...
