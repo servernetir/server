@@ -838,8 +838,9 @@ class SiteController extends Controller
             $add('ai.studio');
         }
         $add('identity.home');
-        $add('identity.docs');
-        $add('identity.terms');
+        foreach (['identity.docs','identity.terms'] as $faResource) {
+            $urls[] = ['loc'=>route($faResource),'lastmod'=>null];
+        }
         $add('ai.models');
         $add('ai.compare');
         $add('ai.docs');

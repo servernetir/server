@@ -21,6 +21,11 @@ class IdentityController extends Controller
     public function index(Request $request, Controls $controls, Catalog $catalog, Wallet $wallet)
     {
         $c = Auth::guard('customer')->user();
+        if (\App\Support\ManagedVerify::supported(app()->getLocale())) {
+            $legacy = $controls->ready() && IdentityApplication::where('customer_id',$c->id)->exists();
+            return view('account.managed-verify', AccountController::shell('identity')
+                + \App\Support\ManagedVerify::data(app()->getLocale()) + compact('legacy'));
+        }
         $ready = $controls->ready();
         $query = $ready ? IdentityRequest::where('customer_id', $c->id) : null;
         foreach (['service', 'financial_status', 'processing_status'] as $filter) {
@@ -50,6 +55,7 @@ class IdentityController extends Controller
 
     public function activate(Request $request, Controls $controls)
     {
+        abort_unless(app()->getLocale()==='fa', 404);
         if (! $controls->ready()) {
             throw new IdentityError('service_unavailable', 503);
         }
@@ -81,6 +87,7 @@ class IdentityController extends Controller
 
     public function inquire(Request $request, Engine $engine, Catalog $catalog)
     {
+        abort_unless(app()->getLocale()==='fa', 404);
         $d = $request->validate(['application_id' => ['required', 'integer'], 'service' => ['required', 'string', 'max:100'], 'input' => ['required', 'array'],
             'idempotency_key' => ['required', 'string', 'max:128'], 'max_charge_irt' => ['required', 'integer', 'min:0'], 'price_version' => ['nullable', 'integer', 'min:1'], 'real_charge' => ['accepted']]);
         $a = IdentityApplication::where('customer_id', Auth::guard('customer')->id())->findOrFail($d['application_id']);
@@ -109,6 +116,7 @@ class IdentityController extends Controller
 
     public function sandbox()
     {
+        abort_unless(app()->getLocale()==='fa', 404);
         return response()->json(['simulated' => true, 'charged_irt' => 0, 'message' => __('identity.sandbox_help'),
             'processing_status' => 'completed', 'inquiry_outcome' => 'unmatched', 'financial_status' => 'not_applicable', 'result' => ['matched' => false]]);
     }

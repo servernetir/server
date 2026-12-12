@@ -83,6 +83,8 @@
     // A fully translated homepage can be equivalent to an existing homepage.
     // Compact discovery guides are not equivalent to full catalog pages.
     $hrefLangUrls = match (true) {
+        isset($verifyAlternates) => $verifyAlternates,
+        request()->routeIs('identity.home','identity.docs','identity.terms') => ['fa'=>$canonicalUrl],
         $isRealMarketHome && ($marketPage ?? 'home') !== 'home' => $marketAlternates,
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
