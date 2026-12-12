@@ -323,7 +323,7 @@
         @foreach(\App\Models\CustomerApiToken::ABILITIES as $key => $desc)
           <label class="sec-chk">
             <input type="checkbox" name="abilities[]" value="{{ $key }}" @checked($key === 'read')>
-            <span><code dir="ltr">{{ $key }}</code> — {{ str_starts_with($key, 'cloud:') ? __('customer-api.scope_'.str_replace(':', '_', $key)) : __('panel.ability_'.str_replace(':', '_', $key)) }}</span>
+            <span><code dir="ltr">{{ $key }}</code> — {{ $key==='verify:execute' ? (app()->getLocale()==='fa' ? 'ارسال رمز و کسر هزینه از اعتبار در تأیید موفق' : $desc) : (str_starts_with($key, 'cloud:') ? __('customer-api.scope_'.str_replace(':', '_', $key)) : __('panel.ability_'.str_replace(':', '_', $key))) }}</span>
           </label>
         @endforeach
       </div>
