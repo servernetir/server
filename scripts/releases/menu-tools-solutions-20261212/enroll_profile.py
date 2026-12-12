@@ -23,12 +23,12 @@ RELEASE = 'menu-tools-solutions-20261212'
 NEW = {RELEASE + '-profile.json', 'menu_tools_solutions_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "fc9f65552d17abc30206763f09c5a34168c0dd1870e47afd2a6ad5e4d9bf7df4",
+    "bundle.py": "fe6ea291c08f493f8fc44795ad07c4b132998ac82520ae59e66c743aabad2658",
     "transaction.py": "e4166307dc9291963af60b70d54ce624c5aaf43f112af09f58f72d52bf243def",
     "release_operator.py": "d5adf25165d7cd8ba2ae7e557fbe0b28eabe7d4d3841d1a90a8858e7cf0a6a94"
 }
 AFTER = {
-    "bundle.py": "b6eb7962e1d8addbd51a22c0e44fe906ff22c1ff0d26661e5d1d4e1607d1ea66",
+    "bundle.py": "6790f6fa57e6d74e8a9352cfe4c70b721cf3dd1b5aa6b85ebe4ba85ca9e726a9",
     "transaction.py": "61a9bb97d0fec0e403b3e59758b267fd15a92dc339ea0b5435141abd0acb4c5e",
     "release_operator.py": "097c090a954e835ec1f967851d2968e2fb443896af145110b0396f1c53865f4d",
     "menu_tools_solutions_scope.py": "c2407502ef12839998ae51b28f85b0a5d1d3621ad254a2e066322028409f8372",

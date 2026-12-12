@@ -1,6 +1,22 @@
 @extends('layouts.site')
-@section('title', $seo['title'])
-@section('description', $seo['description'])
+@php
+  $catalogLocale = app()->getLocale();
+  $dubaiOnly = $iso === 'AE' && $catalogLocale === 'en' && $indexable
+      && !($catalogRestricted ?? false) && count($vpsRows) > 0
+      && collect($vpsRows)->every(fn ($row) => ($row['location'] ?? '') === 'ae-dubai');
+  $lowestMonthly = null;
+  if ($indexable && !($catalogRestricted ?? false) && in_array($catalogLocale, ['fa', 'en', 'tr'], true)) {
+      foreach ($vpsRows as $option) {
+          if (!empty($option['monthly_url']) && ($option['monthly'] ?? 0) > 0
+              && !empty($option['monthly_label']) && !empty($option['city'])
+              && ($lowestMonthly === null || $option['monthly'] < $lowestMonthly['monthly'])) {
+              $lowestMonthly = $option;
+          }
+      }
+  }
+@endphp
+@section('title', $dubaiOnly ? 'Dubai VPS Hosting in the UAE | Plans and Prices | ServerNet' : $seo['title'])
+@section('description', $dubaiOnly ? 'Compare Dubai VPS plans in the UAE by RAM, vCPU, disk and port speed. Check monthly rates and see which plans offer hourly billing.' : $seo['description'])
 @if($iso === 'IR')
 @section('faOnly', 'y')
 @endif
@@ -20,7 +36,11 @@
       @include('partials.atlas-product-horizon')
       <span class="badge">@include('partials.flag', ['flagSrc' => $flag_svg, 'flagEmoji' => $flag, 'flagSize' => 24, 'flagEager' => true]) {{ $country }}</span>
       <h1>{{ $seo['h1'] }}</h1>
-      <p>{{ $seo['intro'] }}</p>
+      @if($dubaiOnly)
+        <p>These UAE VPS plans are hosted in Dubai. For file delivery, compare port speed as well as traffic allowance. Two plans with unmetered traffic can transfer the same file at very different speeds.</p>
+      @else
+        <p>{{ $seo['intro'] }}</p>
+      @endif
     </div>
     <div class="vpsc-cities">@foreach(collect($vpsRows)->pluck('city')->unique() as $city)<span>{{ $city }}</span>@endforeach</div>
     <nav class="vps-workload-links" aria-label="{{ __('vps-guide.jump') }}">
@@ -31,6 +51,28 @@
   </div>
 </section>
 <section class="section vpsc-plans" id="pricing"><div class="container">
+  @if($lowestMonthly !== null)
+    @php
+      $summaryLabels = [
+          'fa' => ['کمترین نرخ ماهانه در فهرست فعلی', 'هزینهٔ راه‌اندازی', 'مقایسه با هزینهٔ ساعتی'],
+          'en' => ['Lowest monthly rate currently listed', 'Setup fee', 'Compare hourly costs'],
+          'tr' => ['Listedeki en düşük aylık ücret', 'Kurulum ücreti', 'Saatlik maliyeti karşılaştır'],
+      ][$catalogLocale];
+    @endphp
+    <div class="vpsc-info" data-plan-summary>
+      <p><strong>{{ $summaryLabels[0] }}</strong> · <bdi>{{ $lowestMonthly['monthly_label'] }}</bdi> ·
+        <bdi>{{ $lowestMonthly['city'] }}</bdi> · <bdi>{{ $lowestMonthly['name'] }}</bdi> ·
+        <bdi dir="ltr">{{ $lowestMonthly['cpu'] }} vCPU / {{ $lowestMonthly['ram'] }} RAM</bdi> ·
+        <bdi>{{ $lowestMonthly['disk'] }}</bdi> · <bdi>{{ $lowestMonthly['traffic'] }}</bdi>
+        @if(!empty($lowestMonthly['setup_label']))
+          · {{ $summaryLabels[1] }} <bdi>{{ $lowestMonthly['setup_label'] }}</bdi>
+        @endif
+      </p>
+      @if(!empty($lowestMonthly['hourly_url']) && ($lowestMonthly['hourly'] ?? 0) > 0)
+        <a href="{{ lroute('vps.hourly') }}#hourly-calculator">{{ $summaryLabels[2] }} · <bdi>{{ $lowestMonthly['hourly_label'] }}</bdi> {{ __('vps-catalog.per_hour') }}</a>
+      @endif
+    </div>
+  @endif
   @include('partials.vps-plan-table', ['hourlyPage' => false])
 </div></section>
 @include('partials.country-selection-guide', [

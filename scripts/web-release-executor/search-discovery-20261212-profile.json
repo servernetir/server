@@ -1,0 +1,35 @@
+{
+  "release": "search-discovery-20261212",
+  "repository": "servernetir/server",
+  "manifest_commit": "48e9db167910a2e910ab1d0ca4e105b69fc200fc",
+  "git_source_commit": "fe26c404a8cf17fb35b64a280b0eddab1ff4842c",
+  "manifest_sha256": "70a32e7deac3f048e9ad1ff8380b844994d6c9934a27b439b9192d88b7113552",
+  "overlay_sha256": "60fa3c7bb75a1998add77cb6d7ae30acc659b2550e3f0cc2382923c1b4e0f0af",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Middleware/ConsoleHost.php",
+      "destination": "servernet_app/app/Http/Middleware/ConsoleHost.php",
+      "sha256": "33e1499fcb59ec93cb8ad0b838d4c272c5f30ad156c29de091062892760d592a"
+    },
+    {
+      "source": "website/app/Http/Controllers/OrderSummaryController.php",
+      "destination": "servernet_app/app/Http/Controllers/OrderSummaryController.php",
+      "sha256": "d4fd000a99974c12394829dacb6eb9dfa2b796630c0ef7fea1c421a00af2642d"
+    },
+    {
+      "source": "website/app/Http/Controllers/CloudCatalogController.php",
+      "destination": "servernet_app/app/Http/Controllers/CloudCatalogController.php",
+      "sha256": "b2ba7caeba657d0f28bd1b271ddc2c05614a50c8d262692222db19c854d735d1"
+    },
+    {
+      "source": "website/resources/views/pages/lookup.blade.php",
+      "destination": "servernet_app/resources/views/pages/lookup.blade.php",
+      "sha256": "49c788ac2989c3d6b88b74f11a8ee2845cd700ed5744a5eb92758264b016d0e8"
+    },
+    {
+      "source": "website/resources/views/pages/vps-country.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-country.blade.php",
+      "sha256": "8d1f97d4aff66b0c2ab8afce71c0d35200784f247bee2a11090dacc755d3cf7b"
+    }
+  ]
+}
