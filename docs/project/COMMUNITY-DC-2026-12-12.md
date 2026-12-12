@@ -1,0 +1,12 @@
+# Community storefront and dc hostnames · 2026-12-12
+
+Source: #977 (e2ba7b39) plus this branch. Production accepted through a scoped SSH deployment with the shared application locks, byte checks, private backups, atomic replacements and HTTP verification. No change to payment, plan inventory, existing tenant identity, DNS or proxy records.
+
+## Production overlay
+Do not replace the live proxy client with the older develop implementation. Starting from live NpmClient.php SHA256 a78ea7edce13a779099d95c93c6205b159c90069ff3e7819c73f904e24924ae3 apply scripts/releases/community-dc-20261212/npm-production.patch with -p1 -F0 from the app root. Expected 66cfcc751604a2fe1c562f78025628757c3dd16ae3226770b86f7842caced95c. Keep existing validation of the forwarding target, certificate and ownership. Only positive numbered dc hosts under servernet.cloud are added. Keep the public_domain default. The other drifted file, account/cloud-server.blade.php, received only the community hunk from #977 and the admin link. Before 86db56f3bf4a03c02d138df5d7b245eb997c3cd6a0b2cf6c1db3660ebaf06c1d, final 0cf5800dfeeb6e7db1c3132dae14101bb665f01b56235fe1aa4ea8f45a747d19. Both CSS copies match 843cace134e22ae4370d58dd476b8f6d389d797dc62c85b41a5652e97bb8acee.
+
+## Acceptance
+* PHP 8.4 syntax, Blade compilation and isolated SQLite allocation passed. Unknown DNS leaves counter untouched. DNS collision at 1 plus proxy collision at 2 assigns 3 and then 4, with stable retries. Production read-only check found dc1 free on both providers. No paid provisioning or new certificate attempted.
+* Live storefront had one plan. Chrome banner widths matched the grid (1793 and 335 CSS pixels at 1920 and 390). Checked downloads via HTTP, no installation.
+* Existing owner instance remained active and ready. From DE the root, health and discovery returned 200, /admin redirected to /admin/auth/start with 200. Connected Chrome failed with ERR_CONNECTION_CLOSED before an HTTP request appeared in the tenant access log. Console session redirected to login. No signed-in UI or native client connection claimed.
+* Rollback under shared locks only after checking postimages. Restore before/ and css.before from the private community-dc-20261212 release directory, reversing delivery first. Preserve the counter and existing DNS, certificates and assigned names. If a dc host is allocated, retain the proxy compatibility patch for its lifecycle.
