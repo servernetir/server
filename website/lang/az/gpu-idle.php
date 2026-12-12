@@ -2,7 +2,7 @@
 
 return [
     'admission' => 'İlk işə salınma üçün 24 saatlıq mövcud kredit tələb olunur; ödəniş xidmət hazır olduqda başlayır. Yenidən işə salmaq üçün bir saatlıq kredit kifayətdir.',
-    'hourly_policy' => 'Saatlıq GPU tam dayandırıldıqda yerli fayllar silinir. Təsdiqlənmiş dayandırmadan sonra yalnız xidmət profili 7 gün (168 saat) saxlanılır. Uğurlu yenidən işəsalma sayğacı ləğv edir; növbəti dayandırmada yeni sayğac başlayır. Yenidən işə salınmasa, müddət bitdikdən və son təsdiqdən sonra profil avtomatik silinir.',
+    'hourly_policy' => 'Saatlıq GPU tam dayandırıldıqda onun yerli faylları silinir. Dayandırma təsdiqlənəndən sonra 7 gün (168 saat) ərzində yalnız xidmət profili saxlanılır. GPU uğurla yenidən işə salındıqda geri sayım ləğv olunur, növbəti dayandırmada isə yenidən başlayır. GPU yenidən işə salınmazsa, müddət bitəndən və yekun təsdiqdən sonra profil avtomatik silinir.',
     'credit_out_subject' => 'GPU balansı bitib — :service',
     'credit_out_body' => '«:service» GPU xidmətinizin balansı bitib və söndürülmə təsdiqlənib. Davam etmək üçün cüzdanınızı artırın. Təsdiqlənmiş saxlanma son tarixi xidmət səhifəsində göstərilir.',
     'title' => 'GPU xidmətinin saxlanma müddəti',
