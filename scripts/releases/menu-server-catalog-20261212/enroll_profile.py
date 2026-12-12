@@ -31,8 +31,8 @@ AFTER = {
     "bundle.py": "d4ba43dcebaf974f98e016e92b183751283b3728b8bf793c69e7db8cb2d33dca",
     "transaction.py": "c062d709de31118d690f5ba2c8c6f5824fe54186f027ef172b697a5145f66619",
     "release_operator.py": "bbbdf748d680c50fd7501b01a158bdb5496c3980d26b4d30630bc9069ab37460",
-    "menu_server_catalog_scope.py": "361610a2ab96702466e824d55e0a583951ee1a4096fa57252b1b8505e01bc583",
-    "menu-server-catalog-20261212-profile.json": "4104440117dd5f41240f957a481e9fbd2a76081b0311557f6de10e276fe1b1ea"
+    "menu_server_catalog_scope.py": "abe81359a09d496cf94dd3e50afe0ff8ec6a1ff5bd8d693e1ab8a15796a564d6",
+    "menu-server-catalog-20261212-profile.json": "bc29e5d4c60de7e692bf5dd51c14b89f486089e2c802ef8f508b8da9b1066417"
 }
 
 

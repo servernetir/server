@@ -18,7 +18,7 @@ class menuservercatalogScopeTest(unittest.TestCase):
         self.assertEqual(edits, {})
 
     def test_exact_public_pages(self):
-        self.assertEqual(len(self.rows), 10)
+        self.assertEqual(len(self.rows), 11)
         self.assertEqual(self.rows[4]['operation'], 'replace')
         validate_scope(self.rows, self.enrolled)
         validate_transaction_scope(self.rows, release=RELEASE)
