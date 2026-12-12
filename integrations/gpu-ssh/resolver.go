@@ -69,8 +69,8 @@ func resolver(identity ed25519.PrivateKey, client *http.Client) Resolve {
 		}
 		var data struct {
 			Nonce, Service, Key, Instance, Address, Grant string
-			HostKey                                      string `json:"host_key"`
-			Until                                        int64
+			HostKey                                       string `json:"host_key"`
+			Until                                         int64
 		}
 		buf, err := io.ReadAll(io.LimitReader(res.Body, 2049))
 		if err != nil || len(buf) > 2048 || json.Unmarshal(buf, &data) != nil ||
