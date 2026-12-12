@@ -29,6 +29,18 @@ class CloudflareDns
         return filled(Setting::getSecret('cloudflare_token'));
     }
 
+    /** Return true only when Cloudflare reports no DNS record of any type for this exact name. */
+    public function isSubdomainAvailable(string $fqdn): ?bool
+    {
+        $token = Setting::getSecret('cloudflare_token');
+        if (blank($token)) { return null; }
+        $zoneId = $this->zoneId($token);
+        if ($zoneId === null) { return null; }
+        $result = $this->request($token, 'get', "/zones/{$zoneId}/dns_records", ['name' => $fqdn]);
+        if (! $result['ok'] || ! is_array($result['data'])) { return null; }
+        return count($result['data']) === 0;
+    }
+
     /**
      * رکوردِ A زیردامنه را به IP می‌نشاند (اگر بود، به‌روزرسانی می‌کند).
      *

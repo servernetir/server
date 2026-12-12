@@ -68,6 +68,43 @@
     </div>
   </section>
 
+  <section class="community-section community-downloads-section" id="community-downloads" aria-labelledby="community-downloads-title">
+    <div class="container">
+      <div class="community-section-heading">
+        <span class="community-eyebrow">روی دستگاه خودت ادامه بده</span>
+        <h2 id="community-downloads-title">دانلود برنامهٔ رسمی Fluxer</h2>
+        <p>برنامه را از ناشر اصلی دریافت کن؛ سپس نشانی سرور اختصاصی‌ات را از پنل سرورنت در برنامه وارد کن.</p>
+      </div>
+      <div class="community-download-grid">
+        <article class="community-download-card">
+          <span class="community-download-icon" aria-hidden="true">▣</span>
+          <div><h3>ویندوز ۱۰ و ۱۱</h3><p>نسخهٔ مناسب پردازندهٔ دستگاهت را انتخاب کن.</p></div>
+          <div class="community-download-actions">
+            <a class="btn btn-primary" href="https://api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup" rel="noopener">دانلود Windows x64</a>
+            <a class="community-download-secondary" href="https://api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup" rel="noopener">Windows ARM64</a>
+          </div>
+        </article>
+        <article class="community-download-card">
+          <span class="community-download-icon" aria-hidden="true">▯</span>
+          <div><h3>اندروید</h3><p>نسخهٔ رسمی Google Play یا فایل APK از منبع رسمی Fluxer.</p></div>
+          <div class="community-download-actions">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.fluxer" target="_blank" rel="noopener noreferrer">دریافت از Google Play</a>
+            <a class="community-download-secondary" href="https://github.com/fluxerapp/flutter_client/releases" target="_blank" rel="noopener noreferrer">نسخه‌های APK رسمی</a>
+          </div>
+        </article>
+        <article class="community-download-card community-download-web">
+          <span class="community-download-icon" aria-hidden="true">↗</span>
+          <div><h3>نسخهٔ وب و نصب روی گوشی</h3><p>بدون نصب فایل؛ در Chrome باز کن و از منو گزینهٔ «Install app» را بزن.</p></div>
+          <div class="community-download-actions">
+            <a class="btn btn-glass" href="https://web.fluxer.app/" target="_blank" rel="noopener noreferrer">باز کردن Fluxer Web</a>
+            <a class="community-download-secondary" href="https://fluxer.com/download" target="_blank" rel="noopener noreferrer">راهنمای همهٔ دانلودها</a>
+          </div>
+        </article>
+      </div>
+      <p class="community-download-note">در ویندوز، هنگام شروع گزینهٔ افزودن Instance را انتخاب کن. در اندروید، کنار Instance گزینهٔ Change را بزن؛ نشانی سرور را از پنل سرورنت وارد کن و Connect را بزن. برای این سرویس باید Instance سرورنت را انتخاب کنی، نه fluxer.com. اعلان‌های Push موبایل به راه‌اندازی جداگانهٔ Push Relay وابسته‌اند و تا فعال‌سازی آن تضمین نمی‌شوند.</p>
+    </div>
+  </section>
+
   <section class="community-section community-plans-section" id="community-plans" aria-labelledby="community-plans-title">
     <div class="container">
       <div class="community-section-heading">
@@ -84,8 +121,16 @@
               $tierDescription = $ramGb >= 8 ? 'منابع بیشتر برای فعالیت گسترده‌تر' : ($ramGb >= 4 ? 'فضای بیشتر برای رشد گروه' : 'برای آغاز و سنجیدن نیاز گروه');
               $planHref = console_lroute('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : []);
             @endphp
-            <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}" aria-labelledby="community-plan-title-{{ $loop->index }}">
-              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
+            <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}{{ count($plans) === 1 ? ' community-plan-banner' : '' }}" aria-labelledby="community-plan-title-{{ $loop->index }}">
+@if(count($plans) === 1)
+              <div class="community-plan-banner-art" aria-hidden="true">
+                <img class="community-plan-art-main" src="{{ asset_ver('assets/images/community/community-chat.webp') }}" alt="" loading="lazy" decoding="async">
+                <img class="community-plan-art-channels" src="{{ asset_ver('assets/images/community/community-channels.webp') }}" alt="" loading="lazy" decoding="async">
+                <img class="community-plan-art-roles" src="{{ asset_ver('assets/images/community/community-roles.webp') }}" alt="" loading="lazy" decoding="async">
+                <span>فضای اختصاصی گروه شما</span>
+              </div>
+            @endif
+            <div class="community-plan-content">              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
               <h3 id="community-plan-title-{{ $loop->index }}">{{ $tierTitle }}</h3>
               <p class="community-plan-description">{{ $tierDescription }}</p>
               <p class="community-plan-code"><bdi>{{ $plan['name'] }}</bdi></p>
@@ -98,7 +143,9 @@
               <p class="community-plan-hourly">@if($plan['hourly'] > 0)یا <strong>{{ cloud_hourly_price($plan['hourly']) }}</strong> در ساعت@elseپرداخت ساعتی عرضه نمی‌شود@endif</p>
               <a class="btn {{ $ramGb === 4 ? 'btn-primary' : 'btn-glass' }}" href="{{ $planHref }}">انتخاب پلن {{ $tierTitle }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               <p class="community-plan-included"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>راه‌اندازی خودکار و دسترسی مدیر</p>
-            </article>
+            
+            </div>
+          </article>
           @endforeach
         </div>
         <p class="community-price-note">قیمت‌های ماهانه پیش از مالیات‌اند؛ مبلغ نهایی در مرحلهٔ سفارش نمایش داده می‌شود. پرداخت ساعتی از اعتبار کیف پول انجام می‌شود. پلن‌های قابل سفارش بر اساس ظرفیت موجود نمایش داده می‌شوند.</p>
