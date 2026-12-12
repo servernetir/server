@@ -144,17 +144,50 @@ jobs:
           matches={p:summary(a,p)==v for p,v in observed.items()}
           print("Read-only observations vs isolated baseline:",json.dumps(matches,sort_keys=True))
           require(all(v for p,v in matches.items() if p!="vendor/composer/"),"package preimage drift; stop")
+          # Composer creates exactly one new bin proxy for the newly added YAML package.
+          # Prove its ownership from the exact audited lock and installed package metadata.
+          proxy="vendor/bin/yaml-lint"
+          bin_entry="Resources/bin/yaml-lint"
+          target="vendor/symfony/yaml/"+bin_entry
+          def bin_owners(packages):
+              return [(p["name"],entry) for p in packages for entry in p.get("bin",[]) if Path(entry).name=="yaml-lint"]
+          old_packages=json.loads((before/"composer.lock").read_text())["packages"]
+          new_packages=json.loads((after/"composer.lock").read_text())["packages"]
+          installed_packages=json.loads((after/"vendor/composer/installed.json").read_text())["packages"]
+          require(bin_owners(old_packages)==[],"unexpected old YAML bin owner")
+          expected_owner=[("symfony/yaml",bin_entry)]
+          require(bin_owners(new_packages)==expected_owner and bin_owners(installed_packages)==expected_owner,"wrong or ambiguous YAML bin owner")
+          require(proxy not in a and proxy in b and target in b and target not in a,"YAML proxy or target not a new regular file")
+          proxy_bytes=(after/proxy).read_bytes()
+          require(b"/symfony/yaml/Resources/bin/yaml-lint" in proxy_bytes,"generated proxy target mismatch")
+          require(bool((after/proxy).stat().st_mode & stat.S_IXUSR),"generated proxy not executable")
+          def delta_category(path,old_hash,new_hash):
+              if path==proxy:
+                  require(old_hash is None and new_hash is not None,"YAML proxy must be a new file")
+                  return proxy
+              category=next((p for p in observed if path.startswith(p)),path)
+              require(category in observed or path in ("composer.lock","vendor/autoload.php"),"unrelated file delta: "+path)
+              return category
+          require(delta_category(proxy,None,"fixture-hash")==proxy,"new YAML proxy rejected")
+          rejected=0
+          for args in [(proxy,"old","new"),(proxy,"old",None),("vendor/bin/other",None,"new"),(proxy+".bak",None,"new")]:
+              try:
+                  delta_category(*args)
+              except ValueError:
+                  rejected+=1
+          require(rejected==4,"proxy scope regression")
+          print("Exact lock-declared YAML proxy: one positive and four negative scope checks passed")
           rows=[]
           counts={}
           for path in sorted(a.keys() | b.keys()):
               if a.get(path)==b.get(path):
                   continue
-              category=next((p for p in observed if path.startswith(p)),path)
-              require(category in observed or path in ("composer.lock","vendor/autoload.php"),"unrelated file delta: "+path)
+              category=delta_category(path,a.get(path),b.get(path))
               counts[category]=counts.get(category,0)+1
               rows.append({"path":path,"before":a.get(path),"after":b.get(path)})
           require(set(observed)-{"vendor/composer/"} <= counts.keys(),"incomplete package delta")
           require("composer.lock" in counts and rows,"missing lock delta")
+          require(counts.get(proxy)==1,"missing exact YAML proxy delta")
           # Exercise all changed bytes including added/deleted paths in a disposable fixture.
           with tempfile.TemporaryDirectory() as td:
               fixture=Path(td)
@@ -187,7 +220,7 @@ jobs:
               snapshot=[current(r) for r in rows]
               require(not transition("before","after") and snapshot==[current(r) for r in rows],"forward conflict not guarded")
               require(sentinel.read_text()=="unchanged","unrelated fixture changed")
-          receipt={"files":len(rows),"added":sum(r["before"] is None for r in rows),"removed":sum(r["after"] is None for r in rows),"groups":counts,"package_observations":matches,"autoload_entry_matches":a.get("vendor/autoload.php")=="f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439","fixture_rollback_checks":4,"production_install_authorized":False}
+          receipt={"files":len(rows),"added":sum(r["before"] is None for r in rows),"removed":sum(r["after"] is None for r in rows),"groups":counts,"package_observations":matches,"autoload_entry_matches":a.get("vendor/autoload.php")=="f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439","fixture_rollback_checks":4,"yaml_proxy_scope_checks":5,"production_install_authorized":False}
           print(json.dumps(receipt,sort_keys=True))
           # Build-derived hashes only; no live maps or vendor payload leave the runner.
           (root/"offline-delta.json").write_text(json.dumps({"summary":receipt,"changes":rows},indent=2)+"\n")
