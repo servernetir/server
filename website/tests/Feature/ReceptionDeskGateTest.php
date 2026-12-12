@@ -72,7 +72,7 @@ final class ReceptionDeskGateTest extends TestCase
         $this->assertGuest('web');
         $this->getJson('/admin/reception/poll')->assertOk();
         $this->get('/admin')->assertRedirect('/admin/login');
-        $this->getJson('/admin/customers')->assertUnauthorized();
+        $this->get('/admin/customers')->assertRedirect('/admin/login');
         $this->post('/admin/reception/logout')->assertRedirect('/admin/reception/login')
             ->assertSessionMissing('reception.gate_version');
         $this->getJson('/admin/reception/poll')->assertUnauthorized();
