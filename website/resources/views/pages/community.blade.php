@@ -119,10 +119,10 @@
               $ramGb = (int) $plan['ram'];
               $tierTitle = $ramGb >= 8 ? 'انجمن' : ($ramGb >= 4 ? 'گروه' : 'شروع');
               $tierDescription = $ramGb >= 8 ? 'منابع بیشتر برای فعالیت گسترده‌تر' : ($ramGb >= 4 ? 'فضای بیشتر برای رشد گروه' : 'برای آغاز و سنجیدن نیاز گروه');
-              $planHref = console_lroute('account.community.store').(isset($plan['slug']) ? '#community-plan-'.rawurlencode($plan['slug']) : '');
+              $planHref = console_lroute('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : []);
             @endphp
-            <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}{{ count($plans) === 1 ? ' community-plan-banner' : '' }}" aria-labelledby="community-plan-title-{{ $loop->
-            @if(count($plans) === 1)
+            <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}{{ count($plans) === 1 ? ' community-plan-banner' : '' }}" aria-labelledby="community-plan-title-{{ $loop->index }}">
+@if(count($plans) === 1)
               <div class="community-plan-banner-art" aria-hidden="true">
                 <img class="community-plan-art-main" src="{{ asset_ver('assets/images/community/community-chat.webp') }}" alt="" loading="lazy" decoding="async">
                 <img class="community-plan-art-channels" src="{{ asset_ver('assets/images/community/community-channels.webp') }}" alt="" loading="lazy" decoding="async">
@@ -130,8 +130,7 @@
                 <span>فضای اختصاصی گروه شما</span>
               </div>
             @endif
-            <div class="community-plan-content">index }}">
-              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
+            <div class="community-plan-content">              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
               <h3 id="community-plan-title-{{ $loop->index }}">{{ $tierTitle }}</h3>
               <p class="community-plan-description">{{ $tierDescription }}</p>
               <p class="community-plan-code"><bdi>{{ $plan['name'] }}</bdi></p>
