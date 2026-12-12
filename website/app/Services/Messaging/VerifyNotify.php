@@ -8,7 +8,7 @@ use DomainException;
 use RuntimeException;
 
 /**
- * Internal transport only. No public controller or enabled provider by default.
+ * Internal transport only. Only approved server-held credentials and destinations.
  * Supply one approved tenant's server-held channel configuration per instance.
  * The application must enforce opt-in, cost reservation and limits before send.
  */
