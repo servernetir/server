@@ -297,7 +297,7 @@ class RegisterController extends Controller
             }
 
             $managedVerify = app(\App\Services\Messaging\NotifyGateway::class)->useInternal('sms',(string)$reg['phone'],'register');
-            if ($managedVerify || (! $phoneStageOff && $sns->enabled() && str_starts_with((string) $reg['phone'], '+'))) {
+            if (! $phoneStageOff && ($managedVerify || ($sns->enabled() && str_starts_with((string) $reg['phone'], '+')))) {
                 /*
                 | حسابِ AWS هنوز در SMS Sandbox؟ Publish به شمارهٔ تأییدنشده
                 | ۲۰۰ می‌دهد ولی هرگز تحویل نمی‌شود. راهِ دررو: خودِ AWS کد
