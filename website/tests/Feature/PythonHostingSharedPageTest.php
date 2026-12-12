@@ -75,6 +75,7 @@ class PythonHostingSharedPageTest extends TestCase
     {
         $this->enablePythonPreview();
         config([
+            'international-market.shared_menu_locales' => [],
             'international-market.shared_gpu_locales' => ['ar', 'fr'],
             'international-market.shared_hourly_locales' => ['ru', 'az'],
         ]);
@@ -96,6 +97,26 @@ class PythonHostingSharedPageTest extends TestCase
                 self::assertSame(1.0, $dom->evaluate('count('.$base.')'));
                 self::assertSame(str_starts_with($path, '/en/') ? 'en' : '', $dom->evaluate('string('.$base.'/@data-handoff-lang)'));
             }
+        }
+    }
+
+    public function test_domain_search_keeps_the_language_of_the_python_comparison(): void
+    {
+        $this->enablePythonPreview();
+        config(['international-market.shared_menu_locales' => InternationalMarket::PILOT_LOCALES]);
+
+        foreach (self::URLS as $locale => $url) {
+            $path = ($locale === 'fa' ? '' : '/'.$locale).'/domains';
+            $response = $this->get('https://servernet.cloud'.$url)->assertOk();
+            $document = new DOMDocument;
+            self::assertTrue($document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING));
+            $dom = new DOMXPath($document);
+            $link = '//*[@id="python-fit"]/div/p/a';
+            self::assertSame(1.0, $dom->evaluate('count('.$link.')'));
+            self::assertSame('https://servernet.cloud'.$path, $dom->evaluate('string('.$link.'/@href)'));
+            self::assertSame(0.0, $dom->evaluate('count('.$link.'/@data-handoff-lang | '.$link.'/span)'));
+            $this->get('https://servernet.cloud'.$path)->assertOk()
+                ->assertSee('lang="'.$locale.'"', false);
         }
     }
 
