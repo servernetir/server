@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Services\ObjectStorage\HetznerObjectCosts;
 use App\Services\Provisioning\HetznerStorageCosts;
+use App\Support\InternationalMarket;
 use Illuminate\View\View;
 
 class StorageCatalogController extends Controller
@@ -29,7 +30,11 @@ class StorageCatalogController extends Controller
         $locations = $rows->pluck('meta.location')->filter()->unique()->sort()->values();
         $selected = (string) request('location', $locations->first() ?? '');
         if (! $locations->contains($selected)) $selected = (string) ($locations->first() ?? '');
-        return view('pages.storage-catalog', [
+        $page = InternationalMarket::productKey('cloud', $kind);
+        $alternates = InternationalMarket::sharedPageLocales($page) !== []
+            ? ['altUrls' => InternationalMarket::sharedPageAlternateUrls($page)] : [];
+
+        return view('pages.storage-catalog', $alternates + [
             'kind' => $kind, 'rows' => $rows->where('meta.location', $selected)->values(),
             'locations' => $locations, 'selected' => $selected,
         ]);

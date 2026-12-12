@@ -331,7 +331,11 @@ class CatalogController extends Controller
         // چیپ‌های TLD فقط برای امضای «جستجوی دامنه» لازم‌اند
         $tlds = ($product['signature']['type'] ?? null) === 'domainsearch' ? $this->tlds() : [];
 
-        return view('pages.hosting', [
+        $key = InternationalMarket::productKey($category, $slug);
+        $alternates = isset(InternationalMarket::menuProducts()[$key]) && InternationalMarket::sharedPageLocales($key) !== []
+            ? ['altUrls' => InternationalMarket::sharedPageAlternateUrls($key)] : [];
+
+        return view('pages.hosting', $alternates + [
             'category' => $category,
             'slug'     => $slug,
             'product'  => $product,

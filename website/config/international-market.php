@@ -17,6 +17,9 @@ return [
     'shared_hourly_locales' => [],
     'shared_gpu_locales' => [],
     'shared_contact_locales' => [],
+    'shared_storage_locales' => explode(',', env('SHARED_STORAGE_LOCALES', '')),
+    'shared_countries_locales' => explode(',', env('SHARED_COUNTRY_LOCALES', '')),
+    'shared_products_locales' => explode(',', env('SHARED_PRODUCT_LOCALES', '')),
     'shared_python_locales' => [],
     'shared_n8n_locales' => [],
 

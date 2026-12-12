@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CloudLocation;
 use App\Services\Cloud\CountryLandingSeo;
 use App\Services\Cloud\PublicVpsCatalog;
+use App\Support\InternationalMarket;
 use Illuminate\View\View;
 
 class CountryVpsController extends Controller
@@ -35,7 +36,11 @@ class CountryVpsController extends Controller
             ]];
         }
 
-        return view('pages.vps-country', [
+        $page = 'country'.strtolower($iso);
+        $alternates = isset(InternationalMarket::countryPages()[$page]) && InternationalMarket::sharedPageLocales($page) !== []
+            ? ['altUrls' => InternationalMarket::sharedPageAlternateUrls($page)] : [];
+
+        return view('pages.vps-country', $alternates + [
             'iso' => $iso,
             'country' => $country,
             'flag' => CloudLocation::COUNTRIES[$iso]['flag'],
