@@ -24,6 +24,7 @@ var (
 // and current allocation. Customer input never supplies a network address.
 type Grant struct {
 	Service, CustomerKey, Instance, HostKey string
+	ID                                      string
 	Address                                 netip.AddrPort
 	Until                                   time.Time
 }
@@ -69,7 +70,7 @@ func publicNode(ip netip.Addr) bool {
 }
 
 func (g Grant) same(other Grant) bool {
-	return g.Instance == other.Instance && g.Address == other.Address && g.HostKey == other.HostKey &&
+	return g.ID == other.ID && g.Instance == other.Instance && g.Address == other.Address && g.HostKey == other.HostKey &&
 		g.Service == other.Service && g.CustomerKey == other.CustomerKey
 }
 

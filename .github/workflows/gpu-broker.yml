@@ -26,7 +26,14 @@ jobs:
         run: |
           go mod download
           go mod verify
-          test -z "$(gofmt -l *.go)"
+          gofmt -d .
+          test -z "$(gofmt -l .)"
           git diff --exit-code -- go.mod go.sum
+          go vet -mod=readonly ./...
+          CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$RUNNER_TEMP/gpu-ssh" ./cmd/broker
+          mkdir -p "$RUNNER_TEMP/units"
+          cp systemd/gpu-ssh.socket "$RUNNER_TEMP/units/"
+          sed "s|/usr/local/libexec/servernet-gpu-ssh|$RUNNER_TEMP/gpu-ssh|" systemd/gpu-ssh@.service > "$RUNNER_TEMP/units/gpu-ssh@.service"
+          systemd-analyze verify "$RUNNER_TEMP/units/gpu-ssh.socket" "$RUNNER_TEMP/units/gpu-ssh@.service"
       - name: Exercise local SSH and SFTP handshakes and deny cross-service access
         run: go test -mod=readonly -race -v -count=2 -timeout=90s ./...
