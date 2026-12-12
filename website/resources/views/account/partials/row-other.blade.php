@@ -27,8 +27,7 @@
       && in_array($binding['server_id'] ?? null, [(int) $s->server_id, (string) $s->server_id], true)
       && in_array($binding['box_id'] ?? null, [(int) $storageId, (string) $storageId], true);
   $storageAccess = $storageBound ? (array) ($binding['access_settings'] ?? []) : [];
-  $automaticBox = ! session()->has('impersonator_id')
-      ? \App\Support\StorageBoxConnection::automatic($s, auth('customer')->id()) : null;
+  $automaticBox = \App\Support\StorageBoxConnection::automatic($s, auth('customer')->id());
   $storageReachable = ($storageAccess['reachable_externally'] ?? null) === true;
 @endphp
 
@@ -71,6 +70,16 @@
         <div><span>WebDAV</span><a href="{{ 'https://'.$storageHost }}" target="_blank" rel="noopener noreferrer" dir="ltr">{{ 'https://'.$storageHost }}</a></div>
       @endif
     </div>
+  @elseif($automaticBox && session()->has('impersonator_id'))
+    {{-- Preview the owner's action without embedding the reveal route or connection data. --}}
+    <section data-box-preview aria-label="{{ __('storage-access.title') }}">
+      <h3>{{ __('storage-access.title') }}</h3>
+      <div class="pnl-acts svc-acts">
+        <button type="button" class="pnl-btn" disabled
+                aria-describedby="box-preview-{{ $s->id }}">{{ __('storage-access.show') }}</button>
+      </div>
+      <p class="svc-note" id="box-preview-{{ $s->id }}">{{ __('storage-access.preview') }}</p>
+    </section>
   @elseif($automaticBox)
     <section data-storage-connection data-box-access="{{ lroute('account.services.storage-access', $s) }}"
              aria-label="{{ __('storage-access.title') }}">
@@ -100,7 +109,7 @@
         <script defer src="{{ asset_ver('assets/js/storage-box-access.js') }}"></script>
       @endonce
     </section>
-  @elseif($s->server?->type === 'hetzner_storage' && $s->status === 'active' && ! session()->has('impersonator_id'))
+  @elseif($s->server?->type === 'hetzner_storage' && $s->status === 'active')
     <p class="svc-note warn">{{ __('storage-access.pending') }} <a href="{{ lroute('account.tickets') }}">{{ __('storage-access.support') }}</a></p>
   @endif
 

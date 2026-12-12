@@ -532,6 +532,7 @@ class HetznerStorageProvisioningTest extends TestCase
         $this->actingAs($s->customer, 'customer');
         foreach (['account.other', 'account.services'] as $name) {
             $this->get(route($name, [], false))->assertOk()->assertSee('data-box-access')
+                ->assertSee('data-box-show')->assertDontSee('data-box-preview')
                 ->assertSee($url)->assertSee('u123456.your-storagebox.de')->assertSee('storage-box-access.js')
                 ->assertDontSee('box-test-only')->assertDontSee($s->getRawOriginal('password'));
         }
@@ -559,8 +560,20 @@ class HetznerStorageProvisioningTest extends TestCase
         $this->get('/account/other')->assertOk()->assertDontSee('u123456.your-storagebox.de');
         $this->postJson($url)->assertNotFound();
         $this->actingAs($s->customer, 'customer')->withSession(['impersonator_id' => 1]);
-        $this->get('/account/other')->assertOk()->assertDontSee('data-box-access');
+        foreach (['account.other', 'account.services'] as $name) {
+            $this->get(route($name, [], false))->assertOk()
+                ->assertSee('data-box-preview')->assertSee(__('storage-access.title'))
+                ->assertSee(__('storage-access.show'))->assertSee(__('storage-access.preview'))
+                ->assertSee('class="pnl-btn" disabled', false)
+                ->assertDontSee('data-box-access')->assertDontSee('data-box-show')
+                ->assertDontSee('storage-box-access.js')->assertDontSee($url)
+                ->assertDontSee($s->username)->assertDontSee('your-storagebox.de')
+                ->assertDontSee('box-test-only')->assertDontSee($s->getRawOriginal('password'));
+        }
         $this->postJson($url)->assertNotFound();
+        $s->forceFill(['password' => null])->save();
+        $this->get('/account/other')->assertOk()->assertSee(__('storage-access.pending'))
+            ->assertDontSee('data-box-preview')->assertDontSee('data-box-access');
         Http::assertNothingSent();
     }
 
