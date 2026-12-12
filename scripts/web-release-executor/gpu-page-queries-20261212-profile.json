@@ -1,0 +1,20 @@
+{
+  "release": "gpu-page-queries-20261212",
+  "repository": "servernetir/server",
+  "manifest_commit": "327fef3d58a66feb712950b6865cd2a2d54c5d24",
+  "git_source_commit": "ac982704e1dfaccaef83e678546982bfbeafbde3",
+  "manifest_sha256": "d0dbfc7af53e1cc7d5e19f2ae4e075f012edd41bd0aa168326ee168110737897",
+  "overlay_sha256": "6b60088d307b2190875c1007e077b861d2c4a42c573f5d059e771631a870ce4a",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Controllers/Account/CloudStoreController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CloudStoreController.php",
+      "sha256": "bc482142c5d8069fb42f0db0614ae7263077e512436002d9ad9b9baba497f6da"
+    },
+    {
+      "source": "website/app/Http/Controllers/GpuController.php",
+      "destination": "servernet_app/app/Http/Controllers/GpuController.php",
+      "sha256": "654477886d8019c14d1d51cadcfab6003dde491914838d407344ac3fcca16aa0"
+    }
+  ]
+}

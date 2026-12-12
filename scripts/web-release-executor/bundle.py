@@ -102,7 +102,7 @@ from jalali_converter_scope import (
 from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
                             expected_rows as seo_mail_rows)
 from seo_commercial_scope import (
-    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE, COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE,
+    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE, COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE,
     overlay_counts as commercial_overlay_counts,
     expected_profile as seo_commercial_profile, expected_rows as seo_commercial_rows,
 )
@@ -189,6 +189,7 @@ PROFILE_NAMES = {
     COMMUNITY_UX_RELEASE: COMMUNITY_UX_RELEASE + '-profile.json',
     COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_RELEASE + '-profile.json',
     SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_RELEASE + '-profile.json',
+    GPU_QUERIES_RELEASE: GPU_QUERIES_RELEASE + '-profile.json',
     IRAN_CATALOG_RELEASE: 'iran-vps-catalog-compat-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
