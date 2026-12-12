@@ -305,7 +305,8 @@ alert_devices = """
 const pass = parent.round;
 recent = pass === 1 || pass === 3 ? [call] : [];
 let starts = 0, notices = 0, closed = 0, unlocked = pass !== 1;
-Object.defineProperty(document, 'hidden', {value: true});
+let background = pass !== 1;
+Object.defineProperty(document, 'hidden', {get: () => background});
 if (pass === 4) {
     Object.defineProperty(window, 'localStorage', {get(){throw new Error('storage blocked');}});
 }
@@ -345,7 +346,7 @@ window.addEventListener('load', () => setTimeout(async () => {
             await tick();
             check(on() && starts===2 && parent.prompts===1, 'explicit activation');
         } else if (pass === 1) {
-            check(on() && !button.disabled && starts===0 && notices===1, 'restore, suspended audio, notification');
+            check(on() && !button.disabled && starts===0 && notices===1, 'foreground fallback when audio is suspended');
             check(button.nextElementSibling.textContent.includes('کلیک'), 'audio hint');
             unlocked = true;
             document.body.click();
@@ -357,6 +358,15 @@ window.addEventListener('load', () => setTimeout(async () => {
             document.getElementById('recent').click();
             await tick();
             check(closed===1, 'close incoming notification');
+            recent = [call];
+            document.getElementById('recent').click();
+            await tick();
+            check(starts===4 && notices===1, 'no extra foreground notification with live sound');
+            background = true;
+            recent = [second,call];
+            document.getElementById('recent').click();
+            await tick();
+            check(starts===6 && notices===2, 'background notification remains available');
         } else if (pass === 2) {
             check(on() && starts===0 && notices===0 && parent.prompts===1, 'silent reload without permission request');
             recent = [call];

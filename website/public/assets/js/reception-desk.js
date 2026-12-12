@@ -217,10 +217,14 @@
         if (!alertsOn) return;
         waitingRing = fresh.id;
         startSound();
-        if (document.hidden && window.Notification?.permission === 'granted') {
+        // A visible desk can still be silent after a reload until the first
+        // gesture. Use the existing permission for that gap as well.
+        const needsNotice = document.hidden || audioContext?.state !== 'running';
+        if (needsNotice && window.Notification?.permission === 'granted') {
             try {
                 notification?.close();
-                notification = new Notification('تماس ورودی سرورنت', {body:'برای پاسخ‌گویی میز منشی را باز کنید.', tag:'servernet-reception'});
+                const body = document.hidden ? 'برای پاسخ‌گویی میز منشی را باز کنید.' : 'برای شنیدن زنگ روی صفحهٔ میز کلیک کنید.';
+                notification = new Notification('تماس ورودی سرورنت', {body, tag:'servernet-reception'});
                 notification.onclick = () => { window.focus(); notification?.close(); };
             } catch { /* The case still displays the active call. */ }
         }
