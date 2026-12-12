@@ -124,6 +124,20 @@ class GpuWorkspaceTest extends CloudProvisionTest
             GpuWorkspace::usage(['memory_usage_mb' => -5, 'memory_usage_percent' => 0, 'ssh_ip' => '8.8.8.8']));
     }
 
+    public function test_live_ed25519_suffix_is_normalized_without_accepting_arbitrary_suffixes(): void
+    {
+        $node = $this->node();
+        $digest = $node['ssh_host_key_fingerprint'];
+        foreach (['', ' (ED25519)'] as $suffix) {
+            $node['ssh_host_key_fingerprint'] = $digest.$suffix;
+            $this->assertSame($digest, GpuWorkspace::sshTarget([$node])['fingerprint']);
+        }
+        foreach ([' (unknown)', ' (ED25519) extra', ' (ED25519)'.PHP_EOL] as $suffix) {
+            $node['ssh_host_key_fingerprint'] = $digest.$suffix;
+            $this->assertNull(GpuWorkspace::sshTarget([$node]));
+        }
+    }
+
     public function test_language_parity(): void
     {
         $base = array_keys(require lang_path('fa/gpu-workspace.php'));
