@@ -18,12 +18,13 @@
 .co-issue-compact .co-issue-actions{margin-top:16px}
 
 /* Shared actions, scoped to the order notice and its server card. */
-.co-issue .co-action,.svc-card:has(> .co-issue[data-cloud-order-issue="suspended"]) > .pnl-acts .pnl-btn.primary{
+.co-issue .co-action,.svc-card:has(> .co-issue[data-cloud-order-issue="suspended"]) > .pnl-acts:not(.svc-acts) .pnl-btn.primary{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
   max-width:100%;padding:10px 17px;border-radius:12px;border:1px solid var(--line-2);
   background:var(--surface-2);color:var(--text);font-size:13px;font-weight:600;line-height:1.75;
   text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;box-shadow:none;
 }
+.svc-card:has(> .co-issue[data-cloud-order-issue="suspended"]) > .svc-acts .pnl-btn{min-height:44px;border-radius:12px}
 .co-action .icon{width:18px;height:18px}
 .co-issue .co-primary{
   background:linear-gradient(108deg,#69adff 0%,#4bd2f2 54%,#5be7d4 100%);color:#062339;
@@ -51,7 +52,7 @@
 .co-renew{display:grid;grid-template-areas:"notice" "help";align-items:center;gap:14px;overflow-wrap:anywhere}
 .co-renew.has-invoice{grid-template-areas:"notice" "receipt" "help";grid-template-columns:minmax(0,1fr)}
 .co-notice{grid-area:notice;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}
-.co-notice h2{margin:0;font-size:clamp(16px,2.1cqi,20px)}
+.co-notice h2{margin:0;text-wrap:balance;font-size:clamp(16px,2.1cqi,20px)}
 .co-notice .co-issue-icon{width:42px;height:42px;border-radius:13px}
 .co-notice .co-issue-icon .icon{width:21px;height:21px}
 .co-notice p{grid-column:1/-1;color:color-mix(in srgb,var(--text) 66%,var(--muted));line-height:1.9}
@@ -84,7 +85,9 @@ html[data-theme="light"] .co-receipt{background:linear-gradient(140deg,#f1fbff,#
   .co-notice{column-gap:9px}
   .co-notice .co-issue-icon{width:34px;height:34px;border-radius:10px}
   .co-receipt{gap:10px;padding:12px}
-  .co-receipt-head,.co-due{flex-direction:column;align-items:flex-start;gap:3px}
+  .co-receipt-head,.co-due{gap:3px 8px}
+  .co-receipt-head bdi{font-size:11px}
+  .co-due strong{font-size:16px}
   .co-receipt .co-primary{padding-inline:10px;gap:6px}
 }
 @media(max-width:560px){

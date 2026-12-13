@@ -179,7 +179,7 @@ class AezaLifecycleReviewTest extends TestCase
     {
         Http::fake();
         $service = $this->service(['status' => 'suspended', 'next_due_at' => '2026-11-05']);
-        $service->cloudInstance->update(['status' => 'unknown', 'meta' => [
+        $service->cloudInstance->update(['status' => 'unknown', 'ipv4' => '192.0.2.7', 'ready_notified_at' => now(), 'meta' => [
             'provider_lifecycle_review' => ['reason' => 'expired'],
         ]]);
         $this->actingAs($service->customer, 'customer');
@@ -201,6 +201,7 @@ class AezaLifecycleReviewTest extends TestCase
                     ->assertSee(invoice_money(120000, 'IRT'))->assertDontSee('prolong_wait');
                 $this->assertStringContainsString($prefix.'/account/invoices/'.$valid->id.'" data-renewal-pay', $page->getContent());
                 $this->assertSame(1, substr_count($page->getContent(), 'data-renewal-pay'));
+                $this->assertSame(1, preg_match_all('~/account/invoices/[0-9]+"~', $page->getContent()));
             }
         }
         $this->assertSame($before, $valid->fresh()->getRawOriginal());
@@ -231,7 +232,8 @@ class AezaLifecycleReviewTest extends TestCase
         $this->assertNull(CloudOrderIssue::renewalInvoice($service));
         $this->renewal($service);
         $this->get('/en/account/cloud/'.$service->id)->assertOk()->assertDontSee('data-renewal-pay', false)
-            ->assertSee('Contact support')->assertDontSee('Pay renewal invoice');
+            ->assertSee('Contact support')->assertDontSee('Pay renewal invoice')
+            ->assertDontSee('/account/invoices/', false);
         Http::assertNothingSent();
     }
 
