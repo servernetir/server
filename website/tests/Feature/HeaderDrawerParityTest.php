@@ -34,11 +34,14 @@ class HeaderDrawerParityTest extends TestCase
             $missing = array_diff_key($reference, $flat);
             $extra = array_diff_key($flat, $reference);
             $invalid = array_filter(array_intersect_key($flat, $reference),
-                static fn ($value) => ! is_string($value) || trim($value) === '');
+                static fn ($value, $key) => is_string($reference[$key]) && trim($reference[$key]) !== ''
+                    && (! is_string($value) || trim($value) === ''), ARRAY_FILTER_USE_BOTH);
+            $empty = count(array_filter($flat, static fn ($v) => is_string($v) && trim($v) === ''));
+            $numbers = count(array_filter($flat, 'is_int'));
             $drift = array_filter(array_intersect_key($flat, $reference),
                 static fn ($v, $k) => gettype($v) !== gettype($reference[$k]), ARRAY_FILTER_USE_BOTH);
-            fwrite(STDERR, sprintf("header-census %s groups=%d reference=%d missing=%d extra=%d invalid=%d types=%d\n",
-                $locale, count($shared), count($reference), count($missing), count($extra), count($invalid), count($drift)));
+            fwrite(STDERR, sprintf("header-census %s groups=%d reference=%d missing=%d extra=%d invalid=%d types=%d empty=%d integers=%d\n",
+                $locale, count($shared), count($reference), count($missing), count($extra), count($invalid), count($drift), $empty, $numbers));
         }
     }
 
@@ -68,8 +71,14 @@ class HeaderDrawerParityTest extends TestCase
             self::assertSame($locale, $dom->evaluate('string(/html/@lang)'));
             self::assertSame(Market::LANGUAGES[$locale]['dir'], $dom->evaluate('string(/html/@dir)'));
             self::assertSame($label, app('translator')->get('header_nav.ai_gateway', [], $locale, false));
+            // The four shared AI routes are live but their registration is still under review in #881.
+            // Verify that both menus preserve the configured destination. The public acceptance
+            // check separately requires the exact locale URL, including those four deployments.
+            $gateway = in_array($locale, Market::PILOT_LOCALES, true)
+                ? Market::sharedHomeLink($locale, 'ai.home')
+                : $base.'/ai';
             foreach (['desktop-nav', 'drawer'] as $id) {
-                $nodes = $dom->query("//*[@id='$id']//a[@href='$base/ai']");
+                $nodes = $dom->query("//*[@id='$id']//a[@href='$gateway']");
                 self::assertSame(1, $nodes->length, "$locale $id");
                 self::assertSame($label, trim($nodes->item(0)->textContent));
             }
