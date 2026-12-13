@@ -189,7 +189,8 @@ class DomainProcurement
             'supplier_account_id' => $best['account_id'], 'operation' => $operation,
             'period_months' => $months, 'purchase_minor' => $best['amount_minor'], 'currency' => $best['currency'],
             'cost_amount' => $best['amount_minor'], 'cost_currency' => $best['currency'],
-            'is_premium' => $best['premium'], 'sell_toman' => $best['sell_toman'], 'renew_toman' => null,
+            'is_premium' => $best['premium'], 'sell_toman' => $best['sell_toman'],
+            'renew_toman' => $best['renewal']['sell_toman'] ?? null,
             'honour_until' => $expiry, 'fx_snapshot' => $best['fx_snapshot'],
             'cost_components' => $best['components'],
             'selection_reason' => $reason, 'customer_id' => $customerId && $customerId > 0 ? $customerId : null,
@@ -315,6 +316,8 @@ class DomainProcurement
         if ($fresh['currency'] !== $old['currency'] || $fresh['amount_minor'] > $old['amount_minor']
             || (isset($old['provider_debit_minor']) && ($fresh['provider_debit_minor'] ?? PHP_INT_MAX) > $old['provider_debit_minor'])
             || (isset($old['provider_terms_hash']) && ($fresh['provider_terms_hash'] ?? null) !== $old['provider_terms_hash'])
+            || ($fresh['renewal']['sell_toman'] ?? 0) > ($old['renewal']['sell_toman'] ?? 0)
+            || ($fresh['renewal']['provider_terms_hash'] ?? null) !== ($old['renewal']['provider_terms_hash'] ?? null)
             || $fresh['premium'] !== $old['premium'] || $fresh['terms_hash'] !== $old['terms_hash']
             || $fresh['floor_toman'] > (int) $quote->sell_toman) {
             throw new DomainProcurementException('supplier_quote_changed');
@@ -393,7 +396,10 @@ class DomainProcurement
         // sales restriction as a read-only result. Never persist an offer here.
         $availableIsPremium = $this->searchReads && $operation === 'create' && $bound === null
             ? $q['premium'] : null;
-        if ($q['premium'] && ($account->tldCapabilities($tld)['premium'] ?? false) !== true) {
+        $retailPremium = $q['premium'] && config('domain_suppliers.authorization_mode') === 'production';
+        if ($q['premium'] && ($retailPremium
+            ? ($options['privacy'] !== 'none' || ! DomainSaleAuthorization::premiumPermitted($account, $tld, $operation, $q))
+            : ($account->tldCapabilities($tld)['premium'] ?? false) !== true)) {
             throw new DomainProcurementException('premium_not_supported', $availableIsPremium);
         }
         $fx = $this->rate($q['currency']);
@@ -411,6 +417,27 @@ class DomainProcurement
         }
         if ($balance['balance_minor'] < $debit) {
             throw new DomainProcurementException('supplier_balance_insufficient', $availableIsPremium);
+        }
+        // Only the same registrar's current, exact one-year renewal is displayed.
+        // It is not a debit today and is re-quoted when a renewal is requested.
+        unset($q['renewal']);
+        if ($retailPremium && $operation === 'create') {
+            try {
+                $this->capabilityGate($account, $tld, 'renew', 12, 'none', $fqdn);
+                $renew = $provider->quote($fqdn, 'renew', 12, ['privacy' => 'none']);
+                if (($renew['period_months'] ?? null) !== 12 || ($renew['currency'] ?? null) !== $q['currency']
+                    || ! is_array($renew['components'] ?? null) || empty($renew['valid_until']) || empty($q['valid_until'])
+                    || ! DomainSaleAuthorization::premiumPermitted($account, $tld, 'renew', $renew)
+                    || ! Carbon::parse($renew['valid_until'])->isFuture()) {
+                    throw new DomainProcurementException('premium_renewal_unverified');
+                }
+                $q['valid_until'] = Carbon::parse($q['valid_until'])->min(Carbon::parse($renew['valid_until']))->toIso8601String();
+                $q['renewal'] = array_intersect_key($renew, array_flip(['period_months', 'currency', 'premium',
+                    'provider_debit_minor', 'amount_minor', 'tax_included', 'provider_terms_hash']))
+                    + ['sell_toman' => $this->costedOffer($tld, $renew)['sell_toman']];
+            } catch (\Throwable) {
+                throw new DomainProcurementException('premium_renewal_unverified', $availableIsPremium);
+            }
         }
         $priced = $this->costedOffer($tld, $q);
         $fx = $priced['fx_snapshot']; $numerator = $priced['comparison_numerator'];

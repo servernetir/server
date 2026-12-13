@@ -574,6 +574,58 @@ class DomainSupplierLifecycleTest extends TestCase
         $this->assertSame(1, $op->fresh()->attempts);
     }
 
+    public function test_paid_premium_create_uses_verified_contact_and_never_resubmits_after_acceptance(): void
+    {
+        [$domain, $account, $invoice] = $this->productionSale();
+        $account->update(['capabilities' => ['default' => DomainSupplierAccount::STANDARD_PROFILE]]);
+        $renew = ['period_months' => 12, 'amount_minor' => 950, 'provider_debit_minor' => 850,
+            'premium' => true, 'tax_included' => true, 'currency' => 'EUR', 'provider_terms_hash' => hash('sha256', 'renew')];
+        $quote = array_replace($invoice->supplier_quote, ['operation' => 'create', 'premium' => true, 'tax_included' => true,
+            'provider_debit_minor' => 900, 'provider_terms_hash' => hash('sha256', 'create'), 'renewal' => $renew]);
+        $invoice->update(['supplier_quote' => $quote]);
+        $domain->forceFill(['status' => 'pending', 'invoice_id' => $invoice->id, 'supplier_object_id' => null,
+            'name_servers' => ['ns1.example.test', 'ns2.example.test'], 'supplier_quote' => $quote])->save();
+        $profile = \App\Models\CustomerProfile::create(['customer_id' => $domain->customer_id, 'is_default' => true,
+            'type' => 'individual', 'status' => 'verified', 'first_name' => 'Fixture', 'last_name' => 'Owner', 'email' => 'fixture@example.test']);
+        \App\Models\DomainSupplierContact::create(['customer_profile_id' => $profile->id, 'supplier_account_id' => $account->id,
+            'role' => 'registrant', 'handle' => 'premium-fixture', 'status' => 'active', 'verified_at' => now()]);
+        app(\App\Services\Domain\DomainSaleAuthorization::class)->record($invoice, $domain->customer, 'panel');
+        $this->pricing->shouldReceive('revalidateDomain')->andReturn($quote + ['floor_toman' => 100000, 'wholesale_toman' => 90000]);
+        $this->provider->shouldReceive('submit')->once()->withArgs(fn ($kind, $name, $months, $ctx) => $kind === 'create'
+            && $ctx['contact_handles']['owner'] === 'premium-fixture' && $ctx['quoted_premium'] === true
+            && $ctx['provider_price_ceiling_minor'] === 900 && $ctx['max_price_minor'] === 1000)
+            ->andReturn(['status' => 'queued']);
+        $this->assertSame('queued', $this->lifecycle->execute($domain->fresh(), 'create', 12)['status']);
+        $this->provider->shouldReceive('reconcile')->once()->andReturn(['status' => 'queued']);
+        $this->assertSame('queued', $this->lifecycle->execute($domain->fresh(), 'create', 12)['status']);
+        $this->assertSame(1, DomainSupplierOperation::sole()->attempts);
+    }
+
+    public function test_premium_dispatch_still_requires_intent_exact_debit_and_live_production_controls(): void
+    {
+        [$domain, $account, $invoice] = $this->productionSale();
+        $account->update(['capabilities' => ['default' => DomainSupplierAccount::STANDARD_PROFILE]]);
+        $quote = array_replace($invoice->supplier_quote, ['premium' => true, 'tax_included' => true,
+            'provider_debit_minor' => 900, 'provider_terms_hash' => hash('sha256', 'premium-terms')]);
+        $invoice->update(['supplier_quote' => $quote]);
+        $domain->update(['supplier_quote' => $quote]);
+        $auth = app(\App\Services\Domain\DomainSaleAuthorization::class);
+        $op = new DomainSupplierOperation(['invoice_id' => $invoice->id, 'operation' => 'renew', 'quote_snapshot' => $quote]);
+        $this->assertFalse($auth->allows($op, $domain, $account));
+        $auth->record($invoice, $domain->customer, 'panel');
+        $domain->refresh();
+        $this->assertTrue($auth->allows($op, $domain, $account));
+        config(['domain_suppliers.premium_providers' => []]);
+        $this->assertFalse($auth->allows($op, $domain, $account));
+        config(['domain_suppliers.premium_providers' => ['joker']]);
+        $this->pricing->shouldReceive('revalidateDomain')->andReturn($quote + ['floor_toman' => 100000, 'wholesale_toman' => 90000]);
+        $this->provider->shouldReceive('submit')->once()->andReturn(['status' => 'queued']);
+        $this->assertSame('queued', $this->lifecycle->execute($domain, 'renew', 12)['status']);
+        $operation = DomainSupplierOperation::sole();
+        $this->assertTrue($operation->request_context['quoted_premium']);
+        $this->assertSame(900, $operation->request_context['provider_price_ceiling_minor']);
+    }
+
     public function test_production_still_requires_exact_customer_intent_and_a_configured_cost_cap(): void
     {
         [$d] = $this->productionSale();
