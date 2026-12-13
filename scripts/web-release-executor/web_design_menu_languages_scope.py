@@ -2,5 +2,5 @@
 from reception_desk_scope import matches
 
 RELEASE = 'web-design-menu-languages-20261213'
-PROFILE_DIGEST = '9cc502fab758087231c47be6a155aebf3b2cd80366c3697695783f2adc92e5ae'
-ROWS_DIGEST = 'f50dc902a36740b8755a758b9466bd4fe9a2853ad9afc130b8e206068c2ec80a'
+PROFILE_DIGEST = 'dff9210c9d92aa08cdc8a8b3405bf6a44ff915c76096d4f4ef04dbecbb53480f'
+ROWS_DIGEST = 'ad0b67acfa0a332da7a9e280d8bca2a7a5b71dc9cbab0967b1400dab29520d4c'
