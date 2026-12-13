@@ -112,24 +112,27 @@ class AezaLifecycleReviewTest extends TestCase
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
     }
 
-    public function test_overdue_billing_queues_review_and_backs_off_without_confirmation_or_financial_change(): void
+    public function test_overdue_billing_on_supplier_expired_resource_is_a_real_suspension_without_financial_change(): void
     {
+        // #819: unpaid and already stopped by the supplier, so the customer has no
+        // running service. The suspension is confirmed locally instead of retrying
+        // forever every six hours while the panel kept saying "active".
         $service = $this->service(['next_due_at' => '2026-11-05']);
         $invoice = Invoice::create(['customer_id' => $service->customer_id, 'service_id' => $service->id,
             'kind' => 'service', 'currency_code' => 'IRT', 'subtotal' => 100000, 'tax' => 0,
             'total' => 100000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now()]);
         $this->fake($service, 'prolong_wait');
-        $this->assertSame('pending', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
+        $this->assertSame('confirmed', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
         $state = $service->fresh()->provision_meta['billing_suspend'];
-        $this->assertTrue($state['review_required']);
-        $this->assertNull($state['confirmed_at']);
-        $this->assertSame(now()->addHours(6)->toIso8601String(), $state['retry_at']);
-        $this->assertSame('deferred', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
+        $this->assertFalse($state['review_required']);
+        $this->assertSame('expired', $state['supplier_stopped']);
+        $this->assertNotNull($state['confirmed_at']);
+        $this->assertNull($state['retry_at']);
         $this->assertCount(1, Http::recorded());
         $this->assertSame('unpaid', $invoice->fresh()->status);
         $this->assertEquals(0, $invoice->fresh()->paid);
         $this->assertSame('2026-11-05', $service->fresh()->next_due_at->toDateString());
-        $this->assertSame('active', $service->fresh()->status);
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
     }
 
     public function test_verified_recovery_clears_review_and_can_confirm_existing_off_state(): void

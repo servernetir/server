@@ -161,6 +161,12 @@ Schedule::command('services:lifecycle')
     ->everyFiveMinutes()
     ->withoutOverlapping(45);
 
+// تمدید دستی Aeza: هشدار به مدیر وقتی مشتری پرداخت کرده و انقضای Aeza نزدیک یا گذشته است.
+// API آن زیرساخت تمدید ندارد؛ بی‌این هشدار سرور پرداخت‌شده منقضی و پنج روز بعد حذف می‌شود.
+Schedule::command('aeza:renewal-watch')
+    ->everyThirtyMinutes()
+    ->withoutOverlapping(25);
+
 /*
 | پیش‌فاکتورِ سفارشِ پرداخت‌نشده بعد از ۷۲ ساعت لغو می‌شود.
 |
