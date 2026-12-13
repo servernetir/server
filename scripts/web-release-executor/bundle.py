@@ -470,10 +470,6 @@ def profile(release=RELEASE):
         require(careers_menu_languages.matches(enrolled, careers_menu_languages.PROFILE_DIGEST), 'invalid_careers_menu_languages_profile')
     if release == careers_role_sync.RELEASE:
         require(careers_role_sync.matches(enrolled, careers_role_sync.PROFILE_DIGEST), 'invalid_careers_role_sync_profile')
-    if release == seo_services_menu_languages.RELEASE:
-        require(seo_services_menu_languages.matches(enrolled, seo_services_menu_languages.PROFILE_DIGEST) and seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST),
-                'invalid_seo_services_menu_languages_scope')
-        return
     if release == about_menu_languages.RELEASE:
         require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST), 'invalid_about_menu_languages_profile')
     if release == python_domain_mobile.RELEASE:
@@ -909,6 +905,10 @@ def validate_scope(rows, enrolled):
     if release == web_design_menu_languages.RELEASE:
         require(web_design_menu_languages.matches(enrolled, web_design_menu_languages.PROFILE_DIGEST) and web_design_menu_languages.matches(rows, web_design_menu_languages.ROWS_DIGEST),
                 'invalid_web_design_menu_languages_scope')
+        return
+    if release == seo_services_menu_languages.RELEASE:
+        require(seo_services_menu_languages.matches(enrolled, seo_services_menu_languages.PROFILE_DIGEST) and seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST),
+                'invalid_seo_services_menu_languages_scope')
         return
     if release == about_menu_languages.RELEASE:
         require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST) and about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST),
