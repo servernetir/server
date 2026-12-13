@@ -45,6 +45,8 @@ class WebDesignSolutionLanguagesTest extends TestCase
             self::assertSame($locale, $dom->evaluate('string(/html/@lang)'));
             self::assertSame(Market::LANGUAGES[$locale]['dir'], $dom->evaluate('string(/html/@dir)'));
             self::assertSame($url, $dom->evaluate('string(//link[@rel="canonical"]/@href)'));
+            self::assertStringContainsString(config('solutions.web-design.'.$locale.'.meta_t'), $dom->evaluate('string(//title)'));
+            self::assertSame(config('solutions.web-design.'.$locale.'.meta_d'), $dom->evaluate('string(//meta[@name="description"]/@content)'));
             foreach ($urls as $language => $to) {
                 self::assertGreaterThan(0, $dom->evaluate('count(//nav[contains(@class,"lang-links")]/a[@href="'.$to.'"])'), $url.' '.$language);
                 self::assertSame($to, $dom->evaluate('string(//link[@rel="alternate" and @hreflang="'.$language.'"]/@href)'), $url);
@@ -70,9 +72,11 @@ class WebDesignSolutionLanguagesTest extends TestCase
                 self::assertIsString($value, $locale.' '.$key);
                 self::assertNotSame('', trim($value), $locale.' '.$key);
                 if (! str_ends_with($key, '.href') && ! str_ends_with($key, '.icon')) {
-                    self::assertStringContainsString($value, $doc->textContent, $url.' '.$key);
                     if (in_array($locale, Market::PILOT_LOCALES, true)) {
                         self::assertNotSame($reference[$key], $value, $locale.' '.$key);
+                    }
+                    if (! in_array($key, ['meta_t', 'meta_d'], true)) {
+                        self::assertStringContainsString($value, $doc->textContent, $url.' '.$key);
                     }
                 }
             }
