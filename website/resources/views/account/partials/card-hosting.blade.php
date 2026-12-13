@@ -78,7 +78,11 @@
     </div>
 
     @if($s->domain && in_array($type, ['whm', 'plesk', 'directadmin'], true) && ! $s->isDead())
-      @include('account.partials.hosting-domain-connection', ['s' => $s])
+      @if(preg_match('/^sn_email_[0-9]+$/D', (string)$s->plan))
+        @include('account.partials.mail-only', ['s' => $s])
+      @else
+        @include('account.partials.hosting-domain-connection', ['s' => $s])
+      @endif
     @endif
 
     {{-- ── اطلاعاتِ ورود ──
