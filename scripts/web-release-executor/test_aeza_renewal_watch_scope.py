@@ -17,10 +17,9 @@ class AezaRenewalWatchScopeTest(unittest.TestCase):
         self.overlays = (self.root / 'reconciliation-overlays.json').read_bytes()
         self.rows, self.edits = validate_metadata(self.manifest, self.overlays, self.enrolled)
 
-    def test_exact_three_rows(self):
+    def test_exact_two_rows(self):
         self.assertEqual([(r['operation'], r['destination']) for r in self.rows], [
             ('add', 'servernet_app/app/Console/Commands/AezaRenewalWatch.php'),
-            ('replace', 'servernet_app/app/Services/Billing/BillingLifecycleActions.php'),
             ('overlay', 'servernet_app/routes/console.php'),
         ])
         self.assertEqual(set(self.edits), {'website/routes/console.php'})
@@ -36,7 +35,7 @@ class AezaRenewalWatchScopeTest(unittest.TestCase):
 
     def test_preimage_mismatch_is_rejected_by_both_gates(self):
         rows = deepcopy(self.rows)
-        rows[1]['before'] = '0' * 64
+        rows[1]['before'] = '0' * 64  # live console.php preimage
         with self.assertRaisesRegex(ReleaseError, 'invalid_aeza_renewal_watch_scope'):
             validate_scope(rows, self.enrolled)
         with self.assertRaisesRegex(ReleaseError, 'invalid_aeza_renewal_watch_transaction_scope'):
