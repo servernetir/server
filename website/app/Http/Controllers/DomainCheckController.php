@@ -64,6 +64,7 @@ class DomainCheckController extends Controller
         // The common available-name path needs one exact quote, across all
         // eligible suppliers, rather than waiting for eight alternative names.
         $rows = $search->search($name, [$primaryTld]);
+        $primaryLookupOk = $search->lookupOk();
         $primaryRow = collect($rows)->first(fn ($row) => ($row['domain'] ?? '') === $name.'.'.$primaryTld);
         if ($primaryRow && ($primaryRow['status'] ?? '') === 'unavailable') {
             $alternatives = array_slice(array_values(array_diff(self::SUGGEST, [$primaryTld])), 0, self::MAX_SUGGESTIONS);
@@ -77,6 +78,7 @@ class DomainCheckController extends Controller
 
         $fqdn = $name.'.'.$primaryTld;
         $primary = $byDomain[$fqdn] ?? null;
+        $paused = ($primary['reason'] ?? null) === 'registration_paused';
 
         /*
         | اگر رسیلری جواب ندهد، `available` همان `false` می‌مانَد.
@@ -105,8 +107,10 @@ class DomainCheckController extends Controller
             'state'     => $primary !== null
                 ? ($primary['state'] ?? DomainSearch::stateOf($primary))
                 : DomainSearch::STATE_UNCHECKED,
-            'price'     => $this->priceLabel($primary),
-            'cart_url'  => $this->checkoutUrl($primary, $fqdn),
+            'orderable' => ! $paused && ($primary['orderable'] ?? false) && (int) ($primary['quote_id'] ?? 0) > 0,
+            'registration_paused' => $paused,
+            'price'     => $paused ? null : $this->priceLabel($primary),
+            'cart_url'  => $paused ? null : $this->checkoutUrl($primary, $fqdn),
             'period_label' => $this->periodLabel(['min_years' => max(1, (int) ($primary['period_years'] ?? 1))]),
         ] + $this->promotionFields($primary);
 
@@ -115,7 +119,7 @@ class DomainCheckController extends Controller
         // for a cheaper confirmed offer or a premium quote.
         $book = $this->priceBook($book, $tlds);
 
-        if ($result['price'] === null && ! ($primary['is_premium'] ?? false)) {
+        if ($result['orderable'] && $result['price'] === null && ! ($primary['is_premium'] ?? false)) {
             $cached = $book[$primaryTld] ?? null;
             if ($cached !== null) {
                 $result['price'] = cloud_price($cached['register']);
@@ -131,7 +135,8 @@ class DomainCheckController extends Controller
                     break;
                 }
 
-                if (! ($r['available'] ?? false) || ($r['domain'] ?? '') === $fqdn) {
+                if (! ($r['available'] ?? false) || ! ($r['orderable'] ?? false)
+                    || (int) ($r['quote_id'] ?? 0) < 1 || ($r['domain'] ?? '') === $fqdn) {
                     continue;
                 }
 
@@ -161,7 +166,7 @@ class DomainCheckController extends Controller
             'suggestions' => $suggestions,
             // آیا رجیسترار اصلاً جواب داد — برای اینکه رابط بتواند «نمی‌دانیم»
             // را از «گرفته‌شده» جدا کند بی‌آنکه ردیف‌به‌ردیف حدس بزند.
-            'lookup_ok'   => $search->lookupOk(),
+            'lookup_ok'   => $primaryLookupOk,
             // «…» → صفحهٔ کاملِ جستجوی خودمان، نه دامنه‌چکرِ WHMCS
             'more_url'    => $this->buyUrl($fqdn),
             'suggestion_names' => $search->similarNames($fqdn),
@@ -174,6 +179,7 @@ class DomainCheckController extends Controller
     {
         $q = strtolower(trim($raw));
         $q = preg_replace('~^https?://~', '', $q) ?? '';
+        $q = preg_split('~[/?#]~', $q, 2)[0] ?? '';
         $q = preg_replace('~^www\.~', '', $q) ?? '';
 
         return trim($q, "./ \t");

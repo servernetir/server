@@ -69,13 +69,24 @@
   </div>
 </div>
 </div>
-<section class="sn-domain sn-domain-discovery" aria-labelledby="sn-domain-title">
+<section class="sn-domain sn-domain-discovery" id="domain-lookup" aria-labelledby="sn-domain-title">
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/domain-home-discovery.css') }}">
 <script src="{{ asset_ver('assets/js/domain-home-discovery.js') }}" defer></script>
 @endpush
   <div class="container sn-domain-layout">
-    <div class="sn-domain-intro"><span class="sn-eyebrow" dir="{{ $isMarketFullHome ? 'auto' : 'ltr' }}">{{ $isMarketFullHome ? __('home_discovery.domain_eyebrow') : 'YOUR NEXT ADDRESS' }}</span><h2 id="sn-domain-title">{{ __('ui.domain_title') }}</h2></div>
+    <div class="sn-domain-intro">
+      <svg class="ddh-globe" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="30" cy="31" r="21"/><path d="M9 31h42M13 19q17 8 34 0M13 43q12-6 22-4"/>
+        <ellipse cx="30" cy="31" rx="9" ry="21"/>
+        <path class="ddh-pointer" d="m36 34 22 8-9 4 5 9-5 3-5-9-6 7Z"/>
+        <path d="M51 4v10m-5-5h10M6 48v6m-3-3h6"/>
+      </svg>
+      <div>
+        <span class="sn-eyebrow">{{ __('domain-discovery.live_check') }}</span>
+        <h2 id="sn-domain-title">{{ __('ui.domain_title') }}</h2>
+      </div>
+    </div>
     <div class="sn-domain-controls">
       <div class="domain-box">
         <p class="domain-title">{{ __('ui.domain_title') }}</p>
@@ -89,18 +100,25 @@
                    نمی‌آمد (یا پیش از بارِ اسکریپت Enter می‌زد) به سیستمِ قدیمی و
                    قیمتِ دیگری پرتاب می‌شد. --}}
               action="{{ lroute('domain.search') }}" method="get">
-          <svg class="icon"><use href="#i-search"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input name="q" id="discovery-domain-input" type="text" placeholder="{{ __('ui.domain_ph') }}" aria-label="{{ __('domain-discovery.search_label') }}" required maxlength="100" dir="ltr"
-                 autocomplete="off" spellcheck="false"
+                 autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off"
+                 inputmode="url" enterkeyhint="search" aria-controls="discovery-domain-result"
                  data-i18n-checking="{{ __('ui.domain_checking') }}"
                  data-i18n-free="{{ __('ui.domain_free') }}"
                  data-i18n-taken="{{ __('ui.domain_taken') }}"
                  data-i18n-suggest="{{ __('ui.domain_suggest') }}"
-                 data-i18n-cart="{{ __('ui.domain_cart').$englishHandoffLabel }}"
+                 data-i18n-cart="{{ __('ui.dsr_register_btn').$englishHandoffLabel }}"
+                 data-i18n-available="{{ __('ui.dsr_free_pill') }}"
+                 data-i18n-paused="{{ __('ui.dsr_not_orderable_pill') }}"
+                 data-i18n-premium="{{ __('ui.dsr_premium_pill') }}"
+                 data-i18n-retry="{{ __('domain-discovery.retry_search') }}"
+                 data-i18n-check-name="{{ __('domain-discovery.check_name') }}"
+                 data-i18n-invalid="{{ __('domain-discovery.invalid_name') }}"
                  data-i18n-year="{{ __('ui.domain_year') }}"
                  data-i18n-error="{{ __('ui.domain_error') }}"
                  {{-- سه حالتِ «نمی‌دانیم». بی اینها جاوااسکریپت رشتهٔ undefined چاپ می‌کند --}}
-                 data-i18n-unchecked="{{ __('ui.dsr_unchecked_note') }}"
+                 data-i18n-unchecked="{{ __('ui.dsr_unchecked_pill') }}"
                  data-i18n-unsupported="{{ __('ui.dsr_unsupported_note') }}"
                  data-i18n-noprice="{{ __('ui.dsr_no_price_pill') }}"
                  data-i18n-ideas="{{ __('domain-discovery.suggestions_button').$englishHandoffLabel }}"
@@ -111,13 +129,13 @@
                  data-i18n-term="{{ __('domain-discovery.first_term') }}">
           <button class="btn btn-primary" type="submit">{{ __('ui.domain_btn') }}</button>
         </form>
-        <div class="domain-result" id="discovery-domain-result" hidden></div>
+        <div class="domain-result" id="discovery-domain-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
         @if($isMarketFullHome)
           <p class="muted" id="home-english-handoff">{{ __('home_discovery.english_handoff') }}</p>
         @endif
         <div class="tld-strip" id="discovery-tld-strip">
           @foreach($tlds as $t)
-          <button type="button" class="tld-chip" data-tld="{{ $t['tld'] }}"><b>{{ $t['tld'] }}</b><i>{{ site_price($t) }}@if(($t['min_years'] ?? 1) > 1) <small>· {{ __('ui.domain_period_years', ['years' => fa_num((string) $t['min_years'])]) }}</small>@endif</i></button>
+          <button type="button" class="tld-chip" data-tld="{{ $t['tld'] }}"><b dir="ltr">{{ $t['tld'] }}</b><i>{{ site_price($t) }}@if(($t['min_years'] ?? 1) > 1) <small>· {{ __('ui.domain_period_years', ['years' => fa_num((string) $t['min_years'])]) }}</small>@endif</i></button>
           @endforeach
         </div>
       </div>
