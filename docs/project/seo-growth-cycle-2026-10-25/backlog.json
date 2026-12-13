@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261213-1931-pint-rehearsal",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "6609d7f749f4ce92352093c28883501d89e1f055",
+      "started_at_utc": "2026-12-13T19:31:10Z",
+      "lease_expires_at_utc": "2026-12-13T20:01:10Z",
+      "phase": "offline_pint_rehearsal",
+      "note": "PR901 only; exact upstream Pint dev-package fix in two isolated lock scopes, keep all production pins and audit checks, no live writes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
