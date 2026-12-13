@@ -384,7 +384,7 @@ final class InternationalMarket
      */
     public static function currentSharedHomeLocale(): ?string
     {
-        return self::currentSharedPage()['locale'] ?? null;
+        return self::currentSharedPage()['locale'] ?? request()->attributes->get(LocalizedPublicDetails::class.'.locale');
     }
 
     /** Route name without locale prefix, e.g. vps.hourly. */
@@ -483,6 +483,10 @@ final class InternationalMarket
         if ($routeName === null) {
             return [];
         }
+        $details = LocalizedPublicDetails::alternates($routeName, $parameters);
+        if ($details !== []) {
+            return $details;
+        }
         if (in_array($routeName, ['account.cloud.store', 'en.account.cloud.store', 'tr.account.cloud.store'], true)
             || str_starts_with($routeName, self::CONSOLE_STORE_ROUTE_PREFIX)) {
             return self::consoleStoreLocales() === [] ? [] : self::consoleStoreUrls();
@@ -533,6 +537,9 @@ final class InternationalMarket
                     || (in_array($page, self::sharedPages(), true) && self::isSharedPageLocale($locale, $page)))) {
                     return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
                 }
+            }
+            if ($detail = LocalizedPublicDetails::link($locale, $name, Arr::wrap($parameters))) {
+                return $detail;
             }
         }
 

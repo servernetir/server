@@ -19,6 +19,7 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
                     ->defaults('marketPage', $marketPage)
                     ->name($marketPage);
             }
+            \App\Support\LocalizedPublicDetails::register($marketLocale);
         });
 }
 
