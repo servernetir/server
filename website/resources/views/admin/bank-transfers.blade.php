@@ -2,6 +2,7 @@
 @section('title', 'واریز به حساب')
 @section('nav_bank', 'on')
 @section('content')
+@include('admin.partials.finance-navigation')
 
 @if($errors->any())<div class="ad-note" style="border-color:#ff6b6b;color:#ff6b6b">{{ $errors->first() }}</div>@endif
 

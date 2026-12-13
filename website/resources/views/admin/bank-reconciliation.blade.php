@@ -2,6 +2,7 @@
 @section('title',__('finance.bank_reconciliation'))
 @section('nav_finance','on')
 @section('content')
+@include('admin.partials.finance-navigation')
 @php $m=fn($n,$c)=>\App\Services\Finance\AccountingMoney::display((int)$n,$c); @endphp
 @if($errors->any())<p class="ad-note">{{ $errors->first() }}</p>@endif
 @if(session('ok'))<p class="ad-note">{{ session('ok') }}</p>@endif

@@ -2,6 +2,7 @@
 @section('title', __('refund.queue'))
 @section('nav_wallet_refunds','on')
 @section('content')
+@include('admin.partials.finance-navigation')
 <h2>{{ __('refund.queue') }}</h2>
 <p>{{ __('refund.accounting_note') }}</p>
 <form method="get" action="{{ route('admin.wallet-refunds') }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
