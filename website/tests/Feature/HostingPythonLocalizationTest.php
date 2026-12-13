@@ -209,6 +209,52 @@ class HostingPythonLocalizationTest extends TestCase
         }
     }
 
+    public function test_shared_product_artwork_uses_localized_captions_without_touching_technical_labels(): void
+    {
+        $all = config('product-hero-copy');
+        $this->assertSame(self::ALL_LOCALES, array_keys($all));
+        foreach (self::ALL_LOCALES as $locale) {
+            $copy = $all[$locale];
+            $this->assertSame(array_keys($all['en']), array_keys($copy), $locale);
+            foreach ($copy as $key => $value) {
+                $this->assertNotSame('', trim($value), $locale.'/'.$key);
+                $this->assertDoesNotMatchRegularExpression('~https?://|<[^>]*>|:[a-z_]+|[0-9]~i', $value, $locale.'/'.$key);
+                if ($locale !== 'en' && ! in_array($key, ['web', 'cloud', 'applications'], true)) {
+                    $this->assertNotSame($all['en'][$key], $value, $locale.'/'.$key);
+                }
+            }
+
+            $path = match ($locale) {
+                'fa' => '/hosting/python',
+                'en', 'tr' => '/'.$locale.'/hosting/python',
+                default => '/__test/hosting-python/'.$locale,
+            };
+            $html = $this->get($path)->assertOk()->assertViewIs('pages.hosting')->getContent();
+            $this->assertStringContainsString('<span>SERVERNET ATLAS</span><span dir="auto">'.e($copy['horizon']).'</span>', $html);
+            $this->assertStringContainsString('<span>SERVERNET / <bdi>'.e($copy['hosting']).'</bdi></span>', $html);
+            $this->assertStringContainsString('<span dir="auto">'.e($copy['growth']).'</span>', $html);
+            $this->assertStringContainsString('<span>WORDPRESS</span>', $html);
+            $this->assertStringContainsString('<span>your-next-website</span>', $html);
+
+            $this->app->setLocale($locale);
+            foreach ([
+                'gpu' => [['compute', 'models', 'rendering', 'data_science'], ['GPU']],
+                'vps' => [['cloud', 'next_project'], ['NVMe']],
+                'dedicated' => [['dedicated', 'cloud', 'next_project'], ['NVMe']],
+                'storage' => [['storage', 'object-storage'], ['S3']],
+            ] as $variant => [$keys, $technical]) {
+                $stage = view('partials.atlas-product-stage', ['atlasStage' => $variant, 'storageKind' => 'object-storage'])->render();
+                $this->assertStringContainsString('sn-stage-'.$variant.'" aria-hidden="true"', $stage);
+                foreach ($keys as $key) {
+                    $this->assertStringContainsString('>'.e($copy[$key]).'<', $stage, $locale.'/'.$variant.'/'.$key);
+                }
+                foreach ($technical as $token) {
+                    $this->assertStringContainsString('>'.$token.'<', $stage);
+                }
+            }
+        }
+    }
+
     private function collectLocaleMaps(array $node, string $path, array &$maps): void
     {
         if (array_key_exists('fa', $node) || array_key_exists('en', $node) || array_key_exists('tr', $node)) {
