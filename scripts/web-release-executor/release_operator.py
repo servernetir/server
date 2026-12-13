@@ -54,6 +54,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import finance_sidebar_scope as finance_sidebar
 import domain_lookup_exact_scope as domain_lookup_exact
 import finance_mobile_scope as finance_mobile
 import domain_lookup_scope as domain_lookup
@@ -146,6 +147,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (admin_radar.RELEASE, storage_box_access.R
                                        reception_ring_fallback.RELEASE,
                                        reception_ring_preference.RELEASE,
                                        finance_center.RELEASE,
+                                       finance_sidebar.RELEASE,
                                        domain_lookup_exact.RELEASE,
                                        finance_mobile.RELEASE,
                                        domain_lookup.RELEASE,
