@@ -25,6 +25,20 @@ class CountryVpsServiceSchemaTest extends TestCase
         $this->seedCatalogPricing(100000);
     }
 
+    public function test_catalog_country_links_keep_localized_place_names_and_terms(): void
+    {
+        foreach ([
+            'ru' => ['Германия', 'Виртуальные серверы — Германия', 'фоновых задач'],
+            'az' => ['Almaniya', 'Virtual serverlər — Almaniya', 'Fon tapşırıqları'],
+            'fr' => ['Allemagne', 'Serveurs VPS — Allemagne', 'tâches en arrière-plan'],
+            'ar' => ['ألمانيا', 'خوادم VPS في ألمانيا', 'مهام الخلفية'],
+        ] as $locale => [$country, $expectedLink, $expectedTerm]) {
+            $this->assertSame($expectedLink, trans('vps-guide.country_link', ['country' => $country], $locale));
+            $this->assertStringContainsString($expectedTerm, trans('vps-guide.worker_text', [], $locale));
+            $this->assertStringContainsString('CUDA', trans('vps-guide.worker_text', [], $locale));
+        }
+    }
+
     public function test_country_list_describes_services_while_retaining_offers_order_and_checkout_links(): void
     {
         $first = $this->seedPlan('ph-manila', 'Manila', 'CV-PH-2', 810000);
