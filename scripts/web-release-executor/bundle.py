@@ -106,6 +106,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import workspace_motion_scope as workspace_motion
 import service_workspaces_scope as service_workspaces
 import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
@@ -237,6 +238,7 @@ PROFILE_NAMES = {
     reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
     finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
+    workspace_motion.RELEASE: workspace_motion.RELEASE + '-profile.json',
     service_workspaces.RELEASE: service_workspaces.RELEASE + '-profile.json',
     domain_console.RELEASE: domain_console.RELEASE + '-profile.json',
     domain_premium.RELEASE: domain_premium.RELEASE + '-profile.json',
@@ -405,6 +407,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
                                      finance_center.RELEASE,
+                                     workspace_motion.RELEASE,
                                      service_workspaces.RELEASE,
                                      domain_console.RELEASE,
                                      domain_premium.RELEASE,
@@ -500,6 +503,8 @@ def profile(release=RELEASE):
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
+    if release == workspace_motion.RELEASE:
+        require(workspace_motion.matches(enrolled, workspace_motion.PROFILE_DIGEST), 'invalid_workspace_motion_profile')
     if release == service_workspaces.RELEASE:
         require(service_workspaces.matches(enrolled, service_workspaces.PROFILE_DIGEST), 'invalid_service_workspaces_profile')
     if release == domain_console.RELEASE:
@@ -939,6 +944,10 @@ def validate_scope(rows, enrolled):
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST) and finance_center.matches(rows, finance_center.ROWS_DIGEST),
                 'invalid_finance_center_scope')
+        return
+    if release == workspace_motion.RELEASE:
+        require(workspace_motion.matches(enrolled, workspace_motion.PROFILE_DIGEST) and workspace_motion.matches(rows, workspace_motion.ROWS_DIGEST),
+                'invalid_workspace_motion_scope')
         return
     if release == service_workspaces.RELEASE:
         require(service_workspaces.matches(enrolled, service_workspaces.PROFILE_DIGEST) and service_workspaces.matches(rows, service_workspaces.ROWS_DIGEST),
