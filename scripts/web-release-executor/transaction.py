@@ -43,6 +43,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import renewal_card_scope as renewal_card
 import domain_lookup_exact_scope as domain_lookup_exact
@@ -300,6 +301,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
     if release == finance_center.RELEASE and not finance_center.matches(rows, finance_center.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_center_transaction_scope')
+    if release == finance_tax_review.RELEASE and not finance_tax_review.matches(rows, finance_tax_review.ROWS_DIGEST):
+        raise ReleaseError('invalid_finance_tax_review_transaction_scope')
     if release == finance_sidebar.RELEASE and not finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_sidebar_transaction_scope')
     if release == renewal_card.RELEASE and not renewal_card.matches(rows, renewal_card.ROWS_DIGEST):
