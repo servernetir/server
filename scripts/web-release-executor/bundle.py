@@ -106,6 +106,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import market_desk_scope as market_desk
@@ -234,6 +235,7 @@ PROFILE_NAMES = {
     reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
     finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
+    domain_premium.RELEASE: domain_premium.RELEASE + '-profile.json',
     finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
     market_desk.RELEASE: market_desk.RELEASE + '-profile.json',
@@ -399,6 +401,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
                                      finance_center.RELEASE,
+                                     domain_premium.RELEASE,
                                      finance_tax_review.RELEASE,
                                      finance_sidebar.RELEASE,
                                      market_desk.RELEASE,
@@ -491,6 +494,8 @@ def profile(release=RELEASE):
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
+    if release == domain_premium.RELEASE:
+        require(domain_premium.matches(enrolled, domain_premium.PROFILE_DIGEST), 'invalid_domain_premium_profile')
     if release == finance_tax_review.RELEASE:
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
     if release == finance_sidebar.RELEASE:
@@ -924,6 +929,10 @@ def validate_scope(rows, enrolled):
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST) and finance_center.matches(rows, finance_center.ROWS_DIGEST),
                 'invalid_finance_center_scope')
+        return
+    if release == domain_premium.RELEASE:
+        require(domain_premium.matches(enrolled, domain_premium.PROFILE_DIGEST) and domain_premium.matches(rows, domain_premium.ROWS_DIGEST),
+                'invalid_domain_premium_scope')
         return
     if release == finance_tax_review.RELEASE:
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST) and finance_tax_review.matches(rows, finance_tax_review.ROWS_DIGEST),
