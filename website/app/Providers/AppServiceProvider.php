@@ -255,6 +255,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadRoutesFrom(base_path('routes/radar.php'));
         \Illuminate\Support\Facades\Auth::extend('host-session', function ($app, $name, $config) {
             $guard = new \App\Auth\HostSessionGuard(
                 $name,

@@ -215,6 +215,14 @@ Schedule::call(fn () => File::put(
     ->everyMinute()
     ->name('cron-heartbeat');
 
+// Read-only owner dashboard. Reuse the existing scheduler and keep the tick off the billing path.
+Schedule::command('radar:collect --active')
+    ->name('servernet-radar')
+    ->everyMinute()
+    ->when(static fn () => is_file(storage_path('app/private/servernet-radar/enabled')))
+    ->withoutOverlapping(3)
+    ->runInBackground();
+
 /*
 | نگهبانِ سلامت — هر ۱۵ دقیقه می‌پرسد «آیا خودکارسازی واقعاً کار می‌کند؟» و اگر
 | نه، به مدیر خبر می‌دهد.
