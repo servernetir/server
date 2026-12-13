@@ -106,6 +106,31 @@ class GrowthArticleLocaleRenderTest extends TestCase
         }
     }
 
+    public function test_python_related_vps_links_render_native_background_process_labels(): void
+    {
+        $expected = [
+            'fa' => ['VPS ساعتی برای پردازش‌های پس‌زمینه و کنترل سیستم‌عامل', 'VPS ساعتی برای WebSocket و پردازش‌های پس‌زمینهٔ دائمی'],
+            'en' => ['Hourly VPS for background workers and OS control', 'Hourly VPS for WebSockets and persistent background workers'],
+            'tr' => ['Arka plan süreçleri ve işletim sistemi kontrolü için saatlik VPS', 'WebSocket ve sürekli çalışan arka plan süreçleri için saatlik VPS'],
+            'ru' => ['Почасовой VPS для фоновых процессов и управления ОС', 'Почасовой VPS для WebSocket и постоянно работающих фоновых процессов'],
+            'az' => ['Fon prosesləri və əməliyyat sisteminə nəzarət üçün saatlıq VPS', 'WebSocket və fasiləsiz işləyən fon prosesləri üçün saatlıq VPS'],
+            'fr' => ['VPS à l’heure pour les processus en arrière-plan et le contrôle du système d’exploitation', 'VPS à l’heure pour les connexions WebSocket et les processus en arrière-plan persistants'],
+            'ar' => ['VPS بالساعة لتشغيل العمليات في الخلفية والتحكم في نظام التشغيل', 'VPS بالساعة لاتصالات WebSocket والعمليات المستمرة في الخلفية'],
+        ];
+
+        foreach ($expected as $locale => $labels) {
+            app()->setLocale($locale);
+            foreach (['python', 'article-python-hosting-django-flask-deployment'] as $index => $page) {
+                $html = view('partials.growth-guides', ['growthPage' => $page])->render();
+                $links = $this->xpath($html)->query('//aside[@class="growth-guides"]//a');
+                $matched = array_values(array_filter(iterator_to_array($links), static fn ($link) =>
+                    $link->getAttribute('href') === lroute('vps.hourly')));
+                self::assertCount(1, $matched, $locale.'/'.$page);
+                self::assertSame($labels[$index], trim($matched[0]->textContent), $locale.'/'.$page);
+            }
+        }
+    }
+
     public function test_the_real_listing_uses_native_article_metadata_in_all_seven_fixture_locales(): void
     {
         $this->withoutExceptionHandling();
