@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Models\Invoice;
 use App\Models\Service;
+use App\Services\Billing\AutomaticHostingRenewal;
 use App\Services\Billing\BillingRunMonitor;
 use App\Services\Billing\ComplimentaryServices;
 use App\Services\Billing\RenewalTerms;
@@ -75,6 +76,13 @@ class GenerateServiceRenewals extends Command
                 $errors++;
                 ErrorTracker::noteOnce('billing', 'صدور تمدید سرویس #'.$service->id.' ناموفق بود؛ سایر سرویس‌ها ادامه یافتند.', 900, ['service' => $service->id, 'exception' => $e::class]);
             }
+        }
+
+        try {
+            app(AutomaticHostingRenewal::class)->recover();
+        } catch (\Throwable $e) {
+            $errors++;
+            ErrorTracker::noteOnce('notify', 'بازیابی صف اعلان تمدید هاست ناموفق بود.', 900, ['exception' => $e::class]);
         }
 
         $this->info("فاکتور تمدید صادرشده: {$made}");
