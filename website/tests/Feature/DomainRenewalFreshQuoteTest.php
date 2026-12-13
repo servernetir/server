@@ -50,7 +50,7 @@ class DomainRenewalFreshQuoteTest extends TestCase
     {
         parent::setUp();
         config(['services.openprovider.username' => 'u', 'services.openprovider.password' => 'p', 'domain_pricing.supplier_vat_pct' => 20, 'domain_pricing.supplier_fee_pct' => 0, 'domain_reseller.min_margin_pct' => 8]);
-        Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         Setting::put('domain_margin_pct', '0');
         Http::preventStrayRequests();
     }
@@ -256,5 +256,47 @@ class DomainRenewalFreshQuoteTest extends TestCase
         $this->assertSame(3914000, $result['invoice']->subtotal);
         $this->assertTrue($result['pricing']['floored']);
         $this->assertEquals(round((1 - 3914000 / $result['pricing']['retail']) * 100, 2), $result['pricing']['applied_pct']);
+    }
+
+    public function test_concurrent_expiry_change_invalidates_the_prelock_quote(): void
+    {
+        $this->prices();
+        $d = $this->domain();
+        Domain::whereKey($d->id)->update(['expires_at' => now()->addYear()]);
+        try {
+            app(DomainRenewalInvoicer::class)->issue($d);
+            $this->fail('Stale expiry');
+        } catch (ValidationException) {
+            $this->assertSame(0, Invoice::where('domain_id', $d->id)->count());
+        }
+    }
+
+    public function test_an_unsafe_discount_is_blocked_without_rewriting_the_invoice(): void
+    {
+        $this->prices();
+        $d = $this->domain();
+        $issuer = app(DomainRenewalInvoicer::class);
+        $invoice = $issuer->issue($d);
+        $invoice->update(['discount' => $invoice->subtotal - 1, 'total' => 1, 'tax' => 0]);
+        try {
+            $issuer->issue($d->fresh());
+            $this->fail('Discount exceeded margin');
+        } catch (ValidationException) {
+            $this->assertSame(1, $invoice->fresh()->total);
+            $this->assertSame(1, Invoice::where('domain_id', $d->id)->count());
+        }
+    }
+
+    public function test_requoting_the_same_unpaid_invoice_keeps_target_and_term_consistent(): void
+    {
+        $this->prices();
+        $d = $this->domain();
+        $issuer = app(DomainRenewalInvoicer::class);
+        $one = $issuer->issue($d);
+        $two = $issuer->issue($d->fresh(), 2);
+        $this->assertSame($one->id, $two->id);
+        $this->assertSame(2, $d->fresh()->renewYears());
+        $this->assertSame($d->expires_at->copy()->addYears(2)->toIso8601String(), $d->fresh()->meta['renewal_target']);
+        $this->assertTrue($two->due_at->equalTo($d->expires_at));
     }
 }

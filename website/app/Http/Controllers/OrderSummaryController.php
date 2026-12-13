@@ -73,7 +73,7 @@ class OrderSummaryController extends Controller
         $monthlyGrand = null;
         $rows = [];
 
-        foreach (Service::cycles() as $cycle) {
+        foreach ($product->isStorageCatalogProduct() ? $product->orderCycles() : Service::cycles() as $cycle) {
             $months = Service::monthsIn($cycle);
 
             if ($months <= 0) {
@@ -81,6 +81,10 @@ class OrderSummaryController extends Controller
             }
 
             $total = $product->priceForCycle($cycle);
+            // An unsupported storage term has no quote. Never list it as a free offer.
+            if ($product->isStorageCatalogProduct() && $total <= 0) {
+                abort(503);
+            }
             $tax = (int) round($total * $product->effectiveTaxPercent() / 100);
             $grand = $total + $tax;
 
@@ -107,6 +111,7 @@ class OrderSummaryController extends Controller
             ];
         }
 
+        abort_if($product->isStorageCatalogProduct() && $rows === [], 503);
         if ($rows === []) {
             $total = $product->effectivePrice();
             $tax = (int) round($total * $product->effectiveTaxPercent() / 100);
@@ -135,6 +140,10 @@ class OrderSummaryController extends Controller
             $r['saved'] = ($monthlyGrand !== null && $r['months'] > 1)
                 ? max(0, $monthlyGrand * $r['months'] - $r['grand'])
                 : 0;
+            if ($product->group === 'backup' && $monthlyGrand > 0 && $r['months'] > 1) {
+                // A margin floor can reduce the nominal cycle saving.
+                $r['saving'] = (int) floor($r['saved'] * 100 / ($monthlyGrand * $r['months']));
+            }
         }
         unset($r);
 
@@ -204,6 +213,16 @@ class OrderSummaryController extends Controller
 
         if (! in_array($cycle, array_merge($cycles, ['once']), true)) {
             $cycle = (string) config('billing.default_cycle', 'monthly');
+        }
+
+        // A cached link must not silently swap a retired term for a different contract.
+        $summaryProduct = $product ?? (Schema::hasTable('products') ? Product::where('slug', $sku)->first() : null);
+        if ($summaryProduct?->isStorageCatalogProduct()
+            && (! in_array($cycle, $summaryProduct->orderCycles(), true) || ! $summaryProduct->is_active
+                || $summaryProduct->priceForCycle($cycle) <= 0)) {
+            return redirect()->to(lroute('order.summary', $sku), 302, [
+                'Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex',
+            ]);
         }
 
         $sid = OrderHandoff::clean($request->query('sid'), OrderHandoff::SID_RE);

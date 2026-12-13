@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\CloudInstance;
+use App\Models\CreditEntry;
+use App\Services\Cloud\CloudProvisioner;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Models\Customer;
@@ -28,7 +30,9 @@ class HourlyUnderwaterGuardTest extends TestCase
     {
         parent::setUp();
         Http::fake();
-        Setting::put('pricing_rate_override', '100000'); // ۱€ = ۱۰۰هزار تومان
+        \Tests\Support\NavasanRates::store(['USD' => 90000, 'EUR' => 100000, 'USDT' => 90000]);
+        $snapshot = app(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $snapshot->publish($snapshot->rates()); // ۱€ = ۱۰۰هزار تومان
         CloudLocation::create(['code' => 'de-frankfurt', 'country' => 'DE', 'city' => 'Frankfurt', 'is_active' => true]);
     }
 
@@ -198,5 +202,36 @@ class HourlyUnderwaterGuardTest extends TestCase
         );
         $this->assertStringContainsString("->cron('5,20,35,50 * * * *')", $console,
             'اصلاح باید پس از سینک‌های قیمت، چند بار در ساعت اجرا شود.');
+    }
+
+    public function test_runtime_must_cover_the_full_cost_even_with_free_standby(): void
+    {
+        $p = $this->plan('hetzner', 720, 1000000, 1000);
+        $p->cost_hour_eur_micro = 50001;
+        $guard = app(\App\Services\Cloud\HourlyHold::class);
+        foreach ([false, true] as $spot) {
+            $p->is_interruptible = $spot;
+            $this->assertFalse($guard->fundablePlan($p, 5000));
+            $this->assertTrue($guard->fundablePlan($p, 5001));
+        }
+        $p->cost_hour_eur_micro = $p->cost_eur_cents = 0;
+        $this->assertFalse($guard->fundablePlan($p, 5001));
+    }
+
+    public function test_accepted_hourly_stop_is_pending_without_failed_action_or_early_retention(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \App\Services\Cloud\HourlyHold::flush();
+        $service = $this->hourlyService($this->customer(), $this->plan('aeza', 300, 720000, 720), 1000, 1);
+        $service->forceFill(['last_metered_at' => now()->subHour(), 'on_credit_out' => 'suspend',
+            'activated_at' => now()->subDay()])->save();
+        $prov = \Mockery::mock(CloudProvisioner::class);
+        $prov->shouldReceive('suspend')->once()->andReturnFalse();
+        $prov->shouldReceive('lifecyclePending')->withArgs(fn ($s, $target) => $s->id === $service->id && $target === 'off')->once()->andReturnTrue();
+        $prov->shouldNotReceive('recordSuspendFailure');
+        $this->app->instance(CloudProvisioner::class, $prov);
+        $this->artisan('cloud:meter')->assertSuccessful();
+        $this->assertNull($service->fresh()->suspended_at);
+        $this->assertSame(0, CreditEntry::count());
     }
 }

@@ -16,6 +16,11 @@ class StorageOrderReadiness
             return;
         }
         $service = Service::find($invoice->service_id);
+        $guard = app(BackupCostGuard::class);
+        if ($service && $guard->applies($service)) {
+            $guard->checkNet($service, $invoice, $service->provision_status !== 'done'
+                && ! $service->provisioned_at && ! $service->activated_at);
+        }
         if (! $service || (! str_starts_with((string) $service->plan, 'sn_storage_box_')
             && ! str_starts_with((string) $service->plan, 'sn_object_'))) {
             return;

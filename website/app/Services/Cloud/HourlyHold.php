@@ -142,12 +142,19 @@ final class HourlyHold
         return $this->fromCost($plan, $sellRateIrt);
     }
 
-    /** Unknown paid standby is unavailable for new hourly orders, never advertised as free. */
+    /** Require covered runtime even if the standby policy charges zero. */
     public function fundablePlan(CloudPlan $plan, int $sellRateIrt): bool
     {
-        return (bool) $plan->is_interruptible
-            || in_array((string) $plan->provider, self::STANDBY_FREE_PROVIDERS, true)
-            || $this->rateForPlan($plan, $sellRateIrt) > 0;
+        // Free standby does not mean free runtime. Use landed micro-EUR
+        // once, including for interruptible offers. Never count the reserve as revenue.
+        $micro = $plan->hourlyCostEurMicro();
+        $rate = $this->pricing->eurToToman();
+        if ($sellRateIrt <= 0 || ! $plan->supportsHourly() || $micro <= 0 || $rate <= 0
+            || $micro > intdiv(PHP_INT_MAX - 999999, $rate)) {
+            return false;
+        }
+
+        return $sellRateIrt >= intdiv($micro * $rate + 999999, 1000000);
     }
 
     /** ذخیرهٔ کاملِ یک سرورِ **در حالِ کار** با این نرخ و سیاستِ اتمامِ اعتبار */

@@ -82,6 +82,16 @@ class HetznerStorageProvisioner implements Provisioner
         if (! empty($service->provision_meta['hetzner_create_attempted_at'])) {
             return ProvisionResult::manual('نتیجه تلاش قبلی ساخت باکس قطعی نیست؛ پیش از خرید دوباره موجودی پروژه باید بررسی شود.');
         }
+        // Adoption is safe above. A new paid POST needs settled revenue and a current quote.
+        $invoice = $service->invoices()->where('kind', 'service')->latest('id')->first();
+        if (! $invoice || $invoice->status !== 'paid' || $invoice->paid < $invoice->total) {
+            return ProvisionResult::manual('پرداخت کامل سفارش تأیید نشد. خرید جدید انجام نشد.');
+        }
+        try {
+            app(BackupCostGuard::class)->checkNet($service, $invoice, true);
+        } catch (\Illuminate\Validation\ValidationException) {
+            return ProvisionResult::manual('پوشش هزینه بکاپ تأیید نشد. پیش از خرید بررسی مالی لازم است.');
+        }
         if ($error = $this->validateCatalogueOffer($service, $client)) {
             return ProvisionResult::manual($error);
         }
@@ -399,8 +409,14 @@ class HetznerStorageProvisioner implements Provisioner
     private function validateCatalogueOffer(Service $service, HetznerStorageClient $client): ?string
     {
         $costs = app(HetznerStorageCosts::class);
-        if (! $costs->isCatalogPlan((string) $service->plan)) return null;
-        $meta = $service->provision_meta['storage_box_offer'] ?? null;
+        $book = $costs->offerForBilling((string) $service->plan);
+        $meta = $costs->isCatalogPlan((string) $service->plan)
+            ? ($service->provision_meta['storage_box_offer'] ?? null) : $book;
+        if (! $book || ($meta['type'] ?? null) !== $book['type'] || ($meta['location'] ?? null) !== $book['location']
+            || ($service->provision_meta['storage_box_offer']['type'] ?? $book['type']) !== $book['type']
+            || ($service->provision_meta['storage_box_offer']['location'] ?? $book['location']) !== $book['location']) {
+            return 'نوع و منطقه بکاپ با تعرفه معتبر تطابق ندارد. خرید انجام نشد.';
+        }
         if (! is_array($meta) || (int) ($meta['server_id'] ?? 0) !== (int) $service->server_id
             || ($meta['currency'] ?? null) !== 'EUR' || empty($meta['type']) || empty($meta['location'])
             || (int) ($meta['size'] ?? 0) <= 0 || (int) ($meta['net_monthly_cents'] ?? 0) <= 0
@@ -430,7 +446,8 @@ class HetznerStorageProvisioner implements Provisioner
                 foreach (['price_monthly' => 'net_monthly_cents', 'setup_fee' => 'net_setup_cents'] as $field => $key) {
                     $net = $p[$field]['net'] ?? null;
                     if (! is_string($net) || ! preg_match('/^\d+(?:\.\d+)?$/D', $net)
-                        || (int) ceil((float) $net * 100 - 0.0000001) > (int) $meta[$key]) {
+                        || ($field === 'price_monthly' && (float) $net <= 0)
+                        || (int) ceil((float) $net * 100 - 0.0000001) > min((int) $meta[$key], $book[$key])) {
                         return 'بهای زیرساخت تغییر کرده یا نامعتبر است؛ خرید متوقف شد.';
                     }
                 }
