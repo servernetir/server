@@ -2,6 +2,20 @@
 @php
     $prefix = ['blog' => 'bl', 'docs' => 'dc', 'knowledge' => 'kb'][$section];
     $groups = $section === 'knowledge' ? $copy['groups'] : [$section => $copy['groups'][$section]];
+    if (isset($groups['blog'])) {
+        $translatedPosts = collect(app(\App\Services\BlogRepository::class)->index())
+            ->mapWithKeys(fn (array $post) => [$post['slug'] => [$post['title'], $post['excerpt']]])
+            ->all();
+        $groups['blog'] = $translatedPosts + $groups['blog'];
+    }
+    if (isset($groups['docs'])) {
+        foreach (app(\App\Services\DocsRepository::class)->tree() as $chapter) {
+            foreach ($chapter['items'] as $item) {
+                $groups['docs'][$item['slug']] ??= [$item['title'], ''];
+            }
+        }
+    }
+
 @endphp
 @section('title', __('ui.'.$prefix.'_title').' — '.__('ui.brand'))
 @section('description', __('ui.'.$prefix.'_sub'))
@@ -29,7 +43,9 @@
                     @endphp
                     <article class="docs-card" data-reading-card>
                         <h3>{{ $title }}</h3>
-                        <p style="line-height:1.85;margin-block:12px">{{ $intro }}</p>
+                        @if($intro !== '')
+                            <p style="line-height:1.85;margin-block:12px">{{ $intro }}</p>
+                        @endif
                         <a class="buy" hreflang="{{ $translated ? app()->getLocale() : 'en' }}" href="{{ $articleUrl }}" aria-label="{{ $title }} · {{ $articleLabel }}">{{ $articleLabel }} <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                     </article>
                 @endforeach

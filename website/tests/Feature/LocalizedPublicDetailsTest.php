@@ -50,5 +50,17 @@ final class LocalizedPublicDetailsTest extends TestCase
         $this->get('https://servernet.cloud/fr/parts/ram/test-disk')->assertNotFound();
         $this->get('https://servernet.cloud/fr/parts/disk')->assertOk()->assertSee('/fr/parts/disk/test-disk');
         $this->get('https://servernet.cloud/fr/docs')->assertOk()->assertSee('/fr/docs/uploading-your-website');
+        $article = Post::create(['slug' => 'translated-blog-entry', 'type' => 'blog', 'status' => 'published', 'category' => 'hosting']);
+        $article->translations()->create([
+            'locale' => 'fr', 'title' => 'Article complet', 'excerpt' => 'Extrait traduit', 'content' => '<p>Article traduit.</p>',
+        ]);
+        \Illuminate\Support\Facades\Cache::forget('blog.index.blog.fr');
+        $this->get('https://servernet.cloud/fr/blog')->assertOk()
+            ->assertSee('Article complet')->assertSee('/fr/blog/translated-blog-entry');
+        $this->get('https://servernet.cloud/fr/knowledge')->assertOk()
+            ->assertSee('/fr/blog/translated-blog-entry');
+        $this->get('https://servernet.cloud/fr/blog/translated-blog-entry')->assertOk()
+            ->assertSee('Article traduit.');
+
     }
 }
