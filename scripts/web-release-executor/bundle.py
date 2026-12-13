@@ -104,6 +104,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import domain_lookup_exact_scope as domain_lookup_exact
 import finance_mobile_scope as finance_mobile
 import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
@@ -221,6 +222,7 @@ PROFILE_NAMES = {
     reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
     finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
+    domain_lookup_exact.RELEASE: domain_lookup_exact.RELEASE + '-profile.json',
     finance_mobile.RELEASE: finance_mobile.RELEASE + '-profile.json',
     domain_lookup.RELEASE: domain_lookup.RELEASE + '-profile.json',
     aeza_suspension.RELEASE: aeza_suspension.RELEASE + '-profile.json',
@@ -379,6 +381,7 @@ REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_pre
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
                                      finance_center.RELEASE,
+                                     domain_lookup_exact.RELEASE,
                                      finance_mobile.RELEASE,
                                      domain_lookup.RELEASE,
                                      aeza_suspension.RELEASE,
@@ -462,6 +465,8 @@ def profile(release=RELEASE):
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
+    if release == domain_lookup_exact.RELEASE:
+        require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST), 'invalid_domain_lookup_exact_profile')
     if release == finance_mobile.RELEASE:
         require(finance_mobile.matches(enrolled, finance_mobile.PROFILE_DIGEST), 'invalid_finance_mobile_profile')
     if release == domain_lookup.RELEASE:
@@ -873,6 +878,10 @@ def validate_scope(rows, enrolled):
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST) and finance_center.matches(rows, finance_center.ROWS_DIGEST),
                 'invalid_finance_center_scope')
+        return
+    if release == domain_lookup_exact.RELEASE:
+        require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST) and domain_lookup_exact.matches(rows, domain_lookup_exact.ROWS_DIGEST),
+                'invalid_domain_lookup_exact_scope')
         return
     if release == finance_mobile.RELEASE:
         require(finance_mobile.matches(enrolled, finance_mobile.PROFILE_DIGEST) and finance_mobile.matches(rows, finance_mobile.ROWS_DIGEST),
