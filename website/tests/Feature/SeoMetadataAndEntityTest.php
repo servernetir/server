@@ -13,6 +13,31 @@ class SeoMetadataAndEntityTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_n8n_guide_and_contact_disclose_the_destination_language(): void
+    {
+        $content = require resource_path('content/n8n-seo.php');
+        $labels = [
+            'ru' => 'на английском',
+            'az' => 'ingilis dilində',
+            'fr' => 'en anglais',
+            'ar' => 'بالإنجليزية',
+        ];
+
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $html = view('partials.n8n-guide', ['copy' => $content[$locale], 'rates' => []])->render();
+            $label = $labels[$locale] ?? null;
+            $prefix = $label !== null ? 'en.' : AppServiceProvider::LOCALES[$locale];
+
+            $this->assertStringContainsString('href="'.e(route($prefix.'blog', ['slug' => 'n8n-backup-migration-guide'])).'"', $html);
+            $this->assertStringContainsString('href="'.e(route($prefix.'contact')).'"', $html);
+            $this->assertSame($label !== null ? 2 : 0, substr_count($html, 'data-handoff-lang="en"'));
+            if ($label !== null) {
+                $this->assertSame(2, substr_count($html, '<bdi>('.e($label).')</bdi>'));
+            }
+        }
+    }
+
     public function test_blog_freshness_uses_the_rendered_translations_update_date(): void
     {
         $post = Post::create([
