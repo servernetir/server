@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale()==='fa'?'rtl':'ltr' }}">
-<head>
-<meta charset="UTF-8">
+<head><meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'مدیریت') — ServerNet</title>
@@ -179,22 +179,28 @@
       <a href="/admin/mail" class="@yield('nav_mail')"><svg class="icon"><use href="#i-mail"/></svg>صندوق ایمیل@if($mailOpen)<span class="ad-pill">{{ $mailOpen }}</span>@endif</a>
       @endif
 
+      @if($navAdmin)
       <div class="ad-nav-sep">مالی</div>
-      @if(auth()->user()->isAdmin() && app(\App\Services\Finance\WalletRefunds::class)->ready())
-        @php $pendingRefunds = \App\Models\WalletRefundRequest::whereIn('status', \App\Models\WalletRefundRequest::OPEN)->count(); @endphp
-        <a href="{{ route('admin.wallet-refunds') }}" class="@yield('nav_wallet_refunds')"><svg class="icon"><use href="#i-coins"/></svg>{{ __('refund.queue') }}@if($pendingRefunds)<span class="ad-pill">{{ fa_num($pendingRefunds) }}</span>@endif</a>
+      @php
+        $financeOpen = request()->routeIs(
+            'admin.finance', 'admin.finance.*', 'admin.accounting', 'admin.accounting.*',
+            'admin.bank-reconciliation', 'admin.bank-reconciliation.*', 'admin.bank_transfers',
+            'admin.bank-transfers.*', 'admin.wallet-refunds', 'admin.wallet-refunds.*',
+            'admin.transactions', 'admin.transactions.*', 'admin.snapppay', 'admin.snapppay.*', 'admin.reports'
+        );
+        $pendingRefunds = app(\App\Services\Finance\WalletRefunds::class)->ready()
+            ? \App\Models\WalletRefundRequest::whereIn('status', \App\Models\WalletRefundRequest::OPEN)->count() : 0;
+        $pendingBank = \Illuminate\Support\Facades\Schema::hasTable('bank_transfer_receipts')
+            ? \App\Models\BankTransferReceipt::where('status', 'pending')->count() : 0;
+      @endphp
+      <a href="{{ route('admin.finance') }}" class="{{ $financeOpen ? 'on' : '' }}"
+         @if($financeOpen) aria-current="{{ request()->routeIs('admin.finance') ? 'page' : 'location' }}" @endif>
+        <svg class="icon"><use href="#i-coins"/></svg>{{ __('finance_center.home') }}
+        @if($pendingRefunds + $pendingBank > 0)
+          <span class="ad-pill" title="{{ __('finance_center.queue_bank') }} {{ fa_num($pendingBank) }} · {{ __('finance_center.queue_refunds') }} {{ fa_num($pendingRefunds) }}">{{ fa_num($pendingBank + $pendingRefunds) }}</span>
+        @endif
+      </a>
       @endif
-      <a href="/admin/finance" class="@yield('nav_finance')"><svg class="icon"><use href="#i-coins"/></svg>مالی و سود</a>
-      <a href="/admin/reports" class="@yield('nav_reports')"><svg class="icon"><use href="#i-gauge"/></svg>گزارشِ کسب‌وکار</a>
-      <a href="/admin/transactions" class="@yield('nav_transactions')"><svg class="icon"><use href="#i-list"/></svg>تراکنش‌ها و اعتبار</a>
-      {{-- [snapppay-admin-nav:start] --}}
-      {{-- اسنپ‌پی خواسته شمارهٔ تراکنش در پنل ادمین قابل جست‌وجو باشد؛
-           لینکِ منو یعنی ادمین بدونِ دانستنِ آدرس هم پیدایش کند. --}}
-      <a href="/admin/snapppay" class="@yield('nav_snapppay')"><svg class="icon"><use href="#i-coins"/></svg>سفارش‌های اسنپ‌پی</a>
-      {{-- [snapppay-admin-nav:end] --}}
-      @php $pendingBank = \Illuminate\Support\Facades\Schema::hasTable('bank_transfer_receipts')
-              ? \App\Models\BankTransferReceipt::where('status', 'pending')->count() : 0; @endphp
-      <a href="/admin/bank-transfers" class="@yield('nav_bank')"><svg class="icon"><use href="#i-db"/></svg>واریز به حساب@if($pendingBank)<span class="ad-pill">{{ $pendingBank }}</span>@endif</a>
       {{--
         «حساب‌های ارزی»، «کیف‌های رمزارز» و «هزینه‌های سرویس‌ها» از این‌جا
         برداشته شدند و داخلِ **تنظیمات** رفتند (تبِ حساب‌ها و تبِ هزینه‌ها).

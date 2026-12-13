@@ -155,6 +155,11 @@ final class FinanceControlCenterTest extends TestCase
         $this->get('/admin/finance/export?sheet=suppliers&preview=1')->assertStatus(422);
         foreach (['finance', 'finance/accounting', 'finance/bank-reconciliation', 'reports', 'transactions', 'snapppay', 'bank-transfers', 'wallet-refunds'] as $uri) {
             $page = $this->get('/admin/'.$uri)->assertOk()->assertSee('class="fc-nav"', false);
+            $html = $page->getContent();
+            $this->assertSame(1, preg_match('~<aside\b[^>]*id="ad-side"[^>]*>(.*?)</aside>~s', $html, $parts));
+            $this->assertSame(1, substr_count($parts[1], 'href="'.route('admin.finance').'"'));
+            $active = $uri === 'finance' ? 'page' : 'location';
+            $this->assertMatchesRegularExpression('~href="'.preg_quote(route('admin.finance'), '~').'" class="on"\s+aria-current="'.$active.'"~', $parts[1]);
             if ($uri === 'finance') {
                 $page->assertSee('data-finance-center', false)->assertSee('data-mode="zarinpal"', false)
                      ->assertDontSee('finance_center.');
