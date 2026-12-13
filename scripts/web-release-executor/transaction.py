@@ -44,6 +44,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
@@ -306,6 +307,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
     if release == finance_center.RELEASE and not finance_center.matches(rows, finance_center.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_center_transaction_scope')
+    if release == domain_console.RELEASE and not domain_console.matches(rows, domain_console.ROWS_DIGEST):
+        raise ReleaseError('invalid_domain_console_transaction_scope')
     if release == domain_premium.RELEASE and not domain_premium.matches(rows, domain_premium.ROWS_DIGEST):
         raise ReleaseError('invalid_domain_premium_transaction_scope')
     if release == finance_tax_review.RELEASE and not finance_tax_review.matches(rows, finance_tax_review.ROWS_DIGEST):
