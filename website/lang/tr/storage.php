@@ -21,4 +21,6 @@ return [
   'Her sipariş seçilen konum ve kapasitede bağımsız bir kutu alır. Asıl verilerin yedeklenmesi müşterinin sorumluluğundadır.',
   'Faturalama aylıktır. Fiyat ve kurulum bedeli faturaya kaydedilir. Teslimat ödeme ve sağlayıcı kapasitesinin doğrulanmasından sonra yapılır.',
  ],
+ 'volume_id' => 'Disk birimi kimliği',
+ 'linux_device' => 'Linux aygıtı',
 ];

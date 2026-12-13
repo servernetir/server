@@ -40,4 +40,6 @@ return [
         1 => 'Hər sifariş seçilmiş məkanda və tutumda ayrılmış yaddaş alır. Müştərilər əsas məlumatlarının ehtiyat nüsxələrinə özləri cavabdehdirlər.',
         2 => 'Hesablaşma aylıqdır. Qiymət və quraşdırma haqqı hesab-fakturada qeydə alınır. Təhvil ödənişdən və təminatçı tutumunun təsdiqindən sonra həyata keçirilir.',
     ],
+    'volume_id' => 'Disk həcminin identifikatoru',
+    'linux_device' => 'Linux qurğusu',
 ];
