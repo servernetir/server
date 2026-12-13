@@ -18,7 +18,7 @@
         <div class="fc-actions">
             <a href="#fc-zarin">{{ $fcText('zarinpal') }}</a>
             <a href="#fc-fx">{{ $fcText('fx') }}</a>
-            <a href="#fc-tax">{{ $fcText('tax') }}</a>
+            <a href="#fc-tax-review" data-tax-jump>{{ $fcText('tax') }} · {{ $fcText('compare') }}</a>
             <a href="#ledger">{{ $fcText('ledger') }}</a>
         </div>
     </div>
@@ -150,5 +150,18 @@
             <div class="fc-actions"><a href="{{ $fcSheet('trial') }}">{{ $fcText('trial') }} CSV</a></div>
         </article>
     </div>
+    <article id="fc-tax-review" class="fc-panel" data-tax-room
+        data-pay="{{ $fcUrl('finance.export',['sheet'=>'zarinpal','preview'=>1]) }}"
+        data-bills="{{ $fcUrl('finance.export',['sheet'=>'invoices','preview'=>1]) }}"
+        data-period="{{ $fcDate('from') }} — {{ $fcDate('to') }}"
+        data-today="{{ now('Asia/Tehran')->toDateString() }}"
+        data-run="{{ $fcText('compare') }}" data-error="{{ $fcText('invalid') }}" data-busy="{{ $fcText('busy') }}">
+        <h3>{{ $fcText('tax') }} · {{ $fcText('compare') }}</h3>
+        <div class="fc-actions"><a href="#fc-tax">{{ $fcText('check_tax') }}</a>
+            <a href="{{ $fcUrl('bank-reconciliation') }}">{{ $fcText('bank') }}</a>
+            <a href="https://tp.tax.gov.ir/" target="_blank" rel="noopener noreferrer">tp.tax.gov.ir</a>
+        </div>
+    </article>
 </section>
+<script src="{{ asset_ver('assets/js/finance-tax-review.js') }}" defer></script>
 <script src="{{ asset_ver('assets/js/finance-center.js') }}" defer></script>
