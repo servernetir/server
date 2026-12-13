@@ -23,14 +23,14 @@ RELEASE = 'admin-radar-20261213'
 NEW = {RELEASE + '-profile.json', 'admin_radar_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "61aedb4bfda95db9c2972bc5dfc4734a49e8f24d82a67ffabcf02b059aae4d36",
-    "release_operator.py": "3b30440c172a7f489559a5cde192b60f9eaae718d3f43d01fa9e59e784b50fcf",
-    "transaction.py": "c1d956b0850d545d89f652d8a68166681d758efe340737b2c7a5ea3db48a3475"
+    "bundle.py": "ca5265fe7b4e602d3b07998ed96bffcbc2d98306911ece8e2d0c2f2c2f9d42c7",
+    "release_operator.py": "43e89afe6d4ff428c03ac1520549c8bc96701f404f067e59809aacdcb629bd02",
+    "transaction.py": "0965767db22e392cafd90d784c16f4393e99eef949505dce14a6c8c5145bd5d8"
 }
 AFTER = {
-    "bundle.py": "9310631674baf300eaee25b96710017e54879e71bea7dbc674b60f1361be9077",
-    "release_operator.py": "8b7799f20ed252f8371c9ab8004e7f03eb5569aa7bb0bef26a169798a2da8edd",
-    "transaction.py": "d3c7e373edcaab642c84cc878759b94272c19a1e35f4430031f0b3ff899071fb",
+    "bundle.py": "dfccbbf9761694dd74c4d86580954d5da01c4fc113f3630dde065ecaff5bdb84",
+    "release_operator.py": "7989acafe189268cf785814407cb663bb352b95fbe02145191af24009321b9a9",
+    "transaction.py": "406a2d577009d660177e01b46770c3c4c96b9e916715ced2a8cd5128f785fa01",
     "admin_radar_scope.py": "e0225d3cfa53552310b18e590efc5ffa23d2a40855b004c15d7f4610d10db8d4",
     "admin-radar-20261213-profile.json": "06d0c725fb46c1841add06a9b0b2978dbd5679f3534e3bbcceeb445557930a34"
 }

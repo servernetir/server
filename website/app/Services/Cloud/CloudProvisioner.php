@@ -1186,6 +1186,16 @@ class CloudProvisioner
         $rows = CloudInstance::query()
             ->where(function ($q) {
                 $q->whereIn('status', ['building', 'unknown'])
+                    // A prepaid server can enter renewal suspension without a
+                    // power event, an open browser or a local invoice deadline.
+                    ->orWhere(function ($q) {
+                        $q->where('provider', 'aeza')->whereIn('status', ['running', 'off'])
+                            ->where(fn ($age) => $age->whereNull('synced_at')
+                                ->orWhere('synced_at', '<=', now()->subMinutes(15)))
+                            ->whereHas('service', fn ($s) => $s->where('status', 'active')
+                                ->where('provision_status', 'done')
+                                ->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
+                    })
                     ->orWhere('provider_ref', 'like', 'order:%')
                     // 🔴 ردیفِ **بی‌شناسه** هم باید دیده شود. پیش از این از
                     // پرس‌وجو بیرون بود و بعد هم با `blank()` رد می‌شد، پس
@@ -1313,6 +1323,11 @@ class CloudProvisioner
                 $review = app(AezaLifecycleReview::class)->observe($instance, $r);
                 if (($review['reason'] ?? null) === 'identity_unverified') {
                     $out['failed']++;
+                    continue;
+                }
+                if ($review !== null) {
+                    // The locked observation owns this state, including inconclusive retries.
+                    $out['refreshed']++;
                     continue;
                 }
 

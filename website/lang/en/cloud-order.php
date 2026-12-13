@@ -6,6 +6,12 @@ return [
     'choose' => 'Choose another server',
     'support' => 'Contact support',
     'hourly' => 'Hourly usage charges begin only after your server is delivered.',
+    'suspended' => [
+        'label' => 'Suspended',
+        'title' => 'Access to this server is suspended',
+        'body' => 'You cannot connect to or manage this server while it is suspended.',
+        'next' => 'Check your renewal invoice. If you have already paid, contact support with your payment reference. Please do not pay twice.',
+    ],
     'capacity' => [
         'label' => 'Capacity unavailable',
         'title' => 'Sorry, this plan has reached capacity',

@@ -104,6 +104,10 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import domain_lookup_exact_scope as domain_lookup_exact
+import finance_mobile_scope as finance_mobile
+import domain_lookup_scope as domain_lookup
+import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
@@ -220,6 +224,10 @@ PROFILE_NAMES = {
     reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
     finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
+    domain_lookup_exact.RELEASE: domain_lookup_exact.RELEASE + '-profile.json',
+    finance_mobile.RELEASE: finance_mobile.RELEASE + '-profile.json',
+    domain_lookup.RELEASE: domain_lookup.RELEASE + '-profile.json',
+    aeza_suspension.RELEASE: aeza_suspension.RELEASE + '-profile.json',
     reception_caller_name.RELEASE: reception_caller_name.RELEASE + '-profile.json',
     reception_corporate.RELEASE: reception_corporate.RELEASE + '-profile.json',
     reception_active_calls.RELEASE: reception_active_calls.RELEASE + '-profile.json',
@@ -375,6 +383,10 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
                                      finance_center.RELEASE,
+                                     domain_lookup_exact.RELEASE,
+                                     finance_mobile.RELEASE,
+                                     domain_lookup.RELEASE,
+                                     aeza_suspension.RELEASE,
                                      reception_caller_name.RELEASE,
                                      *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, translated_reading_index.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
@@ -457,6 +469,14 @@ def profile(release=RELEASE):
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
     if release == finance_center.RELEASE:
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
+    if release == domain_lookup_exact.RELEASE:
+        require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST), 'invalid_domain_lookup_exact_profile')
+    if release == finance_mobile.RELEASE:
+        require(finance_mobile.matches(enrolled, finance_mobile.PROFILE_DIGEST), 'invalid_finance_mobile_profile')
+    if release == domain_lookup.RELEASE:
+        require(domain_lookup.matches(enrolled, domain_lookup.PROFILE_DIGEST), 'invalid_domain_lookup_profile')
+    if release == aeza_suspension.RELEASE:
+        require(aeza_suspension.matches(enrolled, aeza_suspension.PROFILE_DIGEST), 'invalid_aeza_suspension_profile')
     if release == reception_caller_name.RELEASE:
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST), 'invalid_reception_caller_name_profile')
     if release == reception_corporate.RELEASE:
@@ -867,6 +887,22 @@ def validate_scope(rows, enrolled):
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST) and finance_center.matches(rows, finance_center.ROWS_DIGEST),
                 'invalid_finance_center_scope')
         return
+    if release == domain_lookup_exact.RELEASE:
+        require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST) and domain_lookup_exact.matches(rows, domain_lookup_exact.ROWS_DIGEST),
+                'invalid_domain_lookup_exact_scope')
+        return
+    if release == finance_mobile.RELEASE:
+        require(finance_mobile.matches(enrolled, finance_mobile.PROFILE_DIGEST) and finance_mobile.matches(rows, finance_mobile.ROWS_DIGEST),
+                'invalid_finance_mobile_scope')
+        return
+    if release == domain_lookup.RELEASE:
+        require(domain_lookup.matches(enrolled, domain_lookup.PROFILE_DIGEST) and domain_lookup.matches(rows, domain_lookup.ROWS_DIGEST),
+                'invalid_domain_lookup_scope')
+        return
+    if release == aeza_suspension.RELEASE:
+        require(aeza_suspension.matches(enrolled, aeza_suspension.PROFILE_DIGEST) and aeza_suspension.matches(rows, aeza_suspension.ROWS_DIGEST),
+                'invalid_aeza_suspension_scope')
+        return
     if release == reception_caller_name.RELEASE:
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST) and reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST),
                 'invalid_reception_caller_name_scope')
@@ -1207,6 +1243,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
     if enrolled['release'] == storage_box_preview.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_preview_overlays')
+    if enrolled['release'] == aeza_suspension.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_aeza_suspension_overlays')
     if enrolled['release'] == gpu_workspace.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_gpu_workspace_overlays')
     if enrolled['release'] == customer_panel.RELEASE:
@@ -1323,6 +1361,14 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
+            if enrolled['release'] == aeza_suspension.RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == aeza_suspension.OVERLAY_COUNTS.get(row['source'])
+                        and all(isinstance(e, dict) and set(e) == {'old', 'new', 'count'}
+                                and all(isinstance(e[k], str) and e[k] for k in ('old', 'new'))
+                                and type(e['count']) is int and e['count'] == 1 for e in entry['edits']),
+                        'invalid_aeza_suspension_edits')
             if enrolled['release'] in COMMUNITY_BACKEND_RELEASES:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 24
