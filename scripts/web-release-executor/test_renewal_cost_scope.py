@@ -14,7 +14,7 @@ class RenewalCostScopeTest(unittest.TestCase):
         self.enrolled = profile(RELEASE)
         self.manifest = (self.root / 'manifest.json').read_bytes()
         self.rows, edits = validate_metadata(self.manifest, (self.root / 'reconciliation-overlays.json').read_bytes(), self.enrolled)
-        self.assertEqual(list(edits), ['website/app/Services/Billing/ProductInvoiceIssuer.php'])
+        self.assertEqual(list(edits), ['website/app/Services/Billing/ProductInvoiceIssuer.php', 'website/app/Http/Controllers/OrderSummaryController.php'])
 
     def test_exact_files_and_order(self):
         self.assertEqual([r['destination'] for r in self.rows], [
@@ -26,6 +26,7 @@ class RenewalCostScopeTest(unittest.TestCase):
             'servernet_app/app/Services/Billing/RenewalTerms.php',
             'servernet_app/app/Services/Provisioning/StorageOrderReadiness.php',
             'servernet_app/app/Services/Provisioning/HetznerStorageProvisioner.php',
+            'servernet_app/app/Http/Controllers/OrderSummaryController.php',
         ])
         validate_transaction_scope(self.rows, release=RELEASE)
         self.assertEqual(sum(r['operation'] == 'replace' for r in self.rows), 6)

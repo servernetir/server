@@ -31,8 +31,8 @@ AFTER = {
     "bundle.py": "1ae38cddc9de1e27489097018c42d8638f955a6b25e837c1f4436b6b9f2935cb",
     "transaction.py": "165a5cc8cfc594f637f392bad3a19c31234d1673f87d84132e95acc49cb2420b",
     "release_operator.py": "379f10cfea9717cfebd915da6cb3e151762cf34aa1eaac218a472c74adbb7d03",
-    "renewal-cost-20261213-profile.json": "e6e7e0165f6322ab84fbeca229802146b69f5aec3b79c6cd882b2b0478be8804",
-    "renewal_cost_scope.py": "0d99e7117749c4f5a8c47eb3d6d25cafb7887685a6344a6c1945535ca26056ff"
+    "renewal-cost-20261213-profile.json": "e1dc212941468f8adcf41e8b723238a550f58e13d26f37143aef992d3ddd5ebc",
+    "renewal_cost_scope.py": "63c927e56d64e4325306f8a7a3c47ce60af3d73b1e5b1d55e2ca41d5e52ac11e"
 }
 
 def require(condition, reason):

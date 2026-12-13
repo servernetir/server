@@ -12,7 +12,7 @@ try {
         || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
     $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
     $manifest = dirname($plan).'/manifest.json';
-    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'eeae24382ec2cd92314575c7278178975afedb2896f3efd9e8b60f2bbfdec305') throw new RuntimeException('invalid_manifest');
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== '9a2133c637a7c65804f5b9c5a19767ea753575cf4de462babe6e3d23e14a1c18') throw new RuntimeException('invalid_manifest');
     $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
     $home = '/home/servernetcloud/';
@@ -45,6 +45,7 @@ try {
     if ($phase === 'after') {
         $route = app('router')->getRoutes()->getByName('account.invoice');
         if (!$route || !in_array('auth:customer', $route->gatherMiddleware(), true)
+            || !method_exists(App\Http\Controllers\OrderSummaryController::class, 'show')
             || !method_exists(App\Services\Cloud\HourlyHold::class, 'fundablePlan')
             || !method_exists(App\Services\Domain\DomainRenewalInvoicer::class, 'issue')
             || !method_exists(App\Services\Billing\RenewalTerms::class, 'ensureInvoice')

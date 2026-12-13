@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\CloudInstance;
+use App\Models\CreditEntry;
+use App\Services\Cloud\CloudProvisioner;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Models\Customer;
@@ -214,5 +216,22 @@ class HourlyUnderwaterGuardTest extends TestCase
         }
         $p->cost_hour_eur_micro = $p->cost_eur_cents = 0;
         $this->assertFalse($guard->fundablePlan($p, 5001));
+    }
+
+    public function test_accepted_hourly_stop_is_pending_without_failed_action_or_early_retention(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \App\Services\Cloud\HourlyHold::flush();
+        $service = $this->hourlyService($this->customer(), $this->plan('aeza', 300, 720000, 720), 1000, 1);
+        $service->forceFill(['last_metered_at' => now()->subHour(), 'on_credit_out' => 'suspend',
+            'activated_at' => now()->subDay()])->save();
+        $prov = \Mockery::mock(CloudProvisioner::class);
+        $prov->shouldReceive('suspend')->once()->andReturnFalse();
+        $prov->shouldReceive('lifecyclePending')->withArgs(fn ($s, $target) => $s->id === $service->id && $target === 'off')->once()->andReturnTrue();
+        $prov->shouldNotReceive('recordSuspendFailure');
+        $this->app->instance(CloudProvisioner::class, $prov);
+        $this->artisan('cloud:meter')->assertSuccessful();
+        $this->assertNull($service->fresh()->suspended_at);
+        $this->assertSame(0, CreditEntry::count());
     }
 }

@@ -716,17 +716,4 @@ class BillingRenewalSafetyTest extends TestCase
         $this->assertGreaterThan(0, BillingRunMonitor::read('cloud:meter')['counts']['pending']);
         $this->assertNull(BillingRunMonitor::read('cloud:meter')['last_success_at']);
     }
-
-    public function test_accepted_hourly_stop_is_pending_without_failed_action_or_early_retention(): void
-    {
-        $service = $this->hourly();
-        $prov = \Mockery::mock(CloudProvisioner::class);
-        $prov->shouldReceive('suspend')->once()->andReturnFalse();
-        $prov->shouldReceive('lifecyclePending')->withArgs(fn ($s, $target) => $s->id === $service->id && $target === 'off')->once()->andReturnTrue();
-        $prov->shouldNotReceive('recordSuspendFailure');
-        $this->app->instance(CloudProvisioner::class, $prov);
-        $this->artisan('cloud:meter')->assertSuccessful();
-        $this->assertNull($service->fresh()->suspended_at);
-        $this->assertSame(0, CreditEntry::count());
-    }
 }
