@@ -23,14 +23,14 @@ RELEASE = 'translated-reading-index-20261213'
 NEW = {RELEASE + '-profile.json', 'translated_reading_index_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "e7f4b31e1b4456d5ebfa78c9c801ae472fd77c4e21e2ff848882182a8e93e16d",
-    "transaction.py": "33b356f171f4d92dc183919bf6c1ca3bc0471ee81f634d29179b21475773c813",
-    "release_operator.py": "0f6e2f1a68b22764eb80a0496135999b3b9c8edef185dbc7c707b62a55518e48"
+    "bundle.py": "6adfbcee9a96eaa3d75cc2c615b4b221408c441d2b6c92f652893f9ed8b0e70c",
+    "transaction.py": "0d1332449ffff4c7ba818a9adf1fc53f9874696afa8b13b5a5ec3cb24c5d67b0",
+    "release_operator.py": "455aad4838c85d39209fc4c0559bbda1a9120086cd6d0b207945a70c643ae91a"
 }
 AFTER = {
-    "bundle.py": "3086947f47c354a94f0ccea934228ae5499b62d02df3ad9ac49d1d6c2469083f",
-    "transaction.py": "cc415c6cbe316315b045e2d11d8945edd92f36b44ea3b607d3d58176adf2a9bc",
-    "release_operator.py": "80f4a083209b0478ff4abd510e4883c14a5aa2cbc15ad9676b8e512406ad8613",
+    "bundle.py": "295ba090668475c2ebac3c18345985ca8f0c024b6f123af1ae7091026876f31b",
+    "transaction.py": "542fceee60ba89dbd9cc753410608d765611d2fd50271cb0f4a2cf024208404b",
+    "release_operator.py": "694a520446ddef10f647e060d2f38d81e8f020c539d542643319dd6cb85fa764",
     "translated_reading_index_scope.py": "536acdd88cf749e12c1f8e4ee11c546d27faa2cae594d83d5756b158c349ec5f",
     "translated-reading-index-20261213-profile.json": "8dfc216f97d07b75c9c8f350258981d8cf3a55c3a8f8c143d92caa3c2c226a2d"
 }
