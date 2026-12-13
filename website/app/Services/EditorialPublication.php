@@ -74,11 +74,16 @@ final class EditorialPublication
                 if (! $this->hasTranslation($type, $parts[3], $locale)) {
                     return $match[2];
                 }
+                if (($parts[1] ?: 'fa') === $locale && ! str_ends_with($host, 'servernet.ir')) {
+                    $targets[rtrim($path, '/')] = true;
+
+                    return $match[0];
+                }
                 $sameLocale = self::articleUrl($type, $parts[3], $locale);
                 if ($sameLocale === null) {
                     return $match[2];
                 }
-                $targets[$sameLocale] = true;
+                $targets[(string) parse_url($sameLocale, PHP_URL_PATH)] = true;
             } else {
                 $sameLocale = $this->publicPage($path, $locale);
                 if ($sameLocale === null) {
@@ -140,7 +145,7 @@ final class EditorialPublication
         $links = [];
         foreach ($related as $post) {
             $url = self::articleUrl($post->type, $post->slug, $locale);
-            if ($url && ! in_array($url, $used, true)) {
+            if ($url && ! in_array(parse_url($url, PHP_URL_PATH), $used, true)) {
                 $links[] = '<li><a href="'.e($url).'">'.e($post->translations->first()->title).'</a></li>';
                 if (count($links) >= $limit) {
                     break;
