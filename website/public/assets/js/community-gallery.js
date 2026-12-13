@@ -15,7 +15,8 @@
   if (!image || !caption || !position || !close || !previous || !next) return;
   let current = 0;
   let opener = null;
-  const number = new Intl.NumberFormat('fa-IR');
+  const number = new Intl.NumberFormat(document.documentElement.lang || 'fa');
+  const forward = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   function show(index) {
     current = (index + links.length) % links.length;
     const link = links[current];
@@ -39,8 +40,9 @@
   previous.addEventListener('click', function () { show(current - 1); });
   next.addEventListener('click', function () { show(current + 1); });
   dialog.addEventListener('keydown', function (event) {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); show(current + 1); }
-    else if (event.key === 'ArrowRight') { event.preventDefault(); show(current - 1); }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(current + (event.key === forward ? 1 : -1));
   });
   dialog.addEventListener('click', function (event) {
     if (event.target !== dialog) return;
