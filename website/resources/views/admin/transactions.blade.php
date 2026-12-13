@@ -2,13 +2,13 @@
 @section('title', 'تراکنش‌ها و اعتبار')
 @section('nav_transactions', 'on')
 @section('content')
+@include('admin.partials.finance-navigation')
 @include('admin.partials.finance-periods')
 
 @php
   $money = function ($amount, $cur = 'IRT') {
     if ($cur === 'IRT') return fa_num(number_format((int) $amount)).' ت';
-    if ($cur === 'EUR') return '€'.number_format($amount / 100, 2);
-    return fa_num(number_format((int) $amount)).' '.$cur;
+    return \App\Services\Finance\AccountingMoney::display((int) $amount, $cur);
   };
   $payStatus = ['paid'=>['موفق','#34d399'],'pending'=>['در انتظار','#fbbf24'],'redirected'=>['هدایت‌شده','#22d3ee'],'failed'=>['ناموفق','#ff6b6b'],'canceled'=>['لغو','var(--dim)'],'expired'=>['منقضی','var(--dim)']];
   $gwLabel = ['zarinpal'=>'زرین‌پال','bale'=>'بله','bank_transfer'=>'واریز به حساب'];

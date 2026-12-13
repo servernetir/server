@@ -1,7 +1,8 @@
 @extends('admin.layout')
-@section('title', 'مالی و سود')
+@section('title', __('finance_center.home'))
 @section('nav_finance', 'on')
 @section('content')
+@include('admin.partials.finance-navigation')
 @include('admin.partials.finance-periods')
 
 @php
@@ -45,7 +46,7 @@
 
 {{-- ══ بازهٔ زمانی ══ --}}
 <div class="ad-toolbar">
-  <a class="ad-btn" href="{{ route('admin.accounting') }}">{{ __('finance.accounting') }}</a>
+  <a class="ad-btn" href="{{ route('admin.accounting', $controls['dates'] ?? []) }}#new_voucher">{{ __('finance_center.record') }}</a>
   <a class="ad-btn" href="{{ route('admin.finance.export', request()->query()) }}">{{ __('finance.export') }}</a>
 </div>
 <form method="get" action="{{ route('admin.finance') }}" class="fin-filter ad-panel" style="padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px">
@@ -61,6 +62,13 @@
 </form>
 <p class="ad-note">{{ __('finance.filtered_note') }}<br>{{ __('finance.report_limits') }}</p>
 
+@if(isset($controls))
+  @include('admin.partials.finance-center', ['fc' => $controls])
+@else
+  <p class="ad-note" role="alert">{{ __('finance_center.unavailable') }}</p>
+@endif
+
+<h2 id="ledger">{{ __('finance_center.ledger') }}</h2>
 {{-- ══ چهار عدد اصلی ══ --}}
 <div class="fin-kpis">
   <div class="fin-kpi">
@@ -200,7 +208,8 @@
 
     {{-- ثبت دستی --}}
     <div class="ad-panel" style="margin-top:16px">
-      <div class="ad-panel-h"><h2>ثبت رویداد مالی</h2></div>
+      <div class="ad-panel-h"><h2>{{ __('finance_center.manual') }}</h2></div>
+      <p class="ad-note"><a href="{{ route('admin.accounting') }}#new_voucher">{{ __('finance_center.manual_note') }}</a></p>
       <form method="post" action="/admin/finance" class="fin-form">
         @csrf
         <label>نوع</label>
@@ -228,7 +237,7 @@
         <x-admin-jdate name="occurred_at" class="ad-input" :value="now('Asia/Tehran')->toDateString()" />
 
         <label>توضیح (اختیاری)</label>
-        <input type="text" name="note" class="ad-input" maxlength="255" placeholder="مثلاً: شارژ سرور هتزنر">
+        <input type="text" name="note" class="ad-input" maxlength="255" placeholder="مثلاً توضیح آوردهٔ نقدی">
 
         <button type="submit" class="fin-submit">ثبت</button>
       </form>

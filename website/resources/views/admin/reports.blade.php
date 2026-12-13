@@ -2,6 +2,7 @@
 @section('title', 'گزارشِ کسب‌وکار')
 @section('nav_reports', 'on')
 @section('content')
+@include('admin.partials.finance-navigation')
 
 @php
   $t   = fn ($n) => fa_num(number_format((int) $n)).' ت';
