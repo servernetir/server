@@ -23,6 +23,7 @@ class DomainProcurementTest extends TestCase
 
     private DomainProcurement $procurement;
     private array $remote = [];
+    private array $renewal = [];
     private array $calls = [];
     private array $probes = [];
 
@@ -55,7 +56,7 @@ class DomainProcurementTest extends TestCase
                     'period_months' => $months, 'premium' => false, 'tax_included' => true,
                     'components' => ['subtotal_minor' => 1000, 'tax_minor' => 0, 'privacy_minor' => 0],
                     'terms_hash' => 'same-terms',
-                ], $this->remote[$id] ?? []);
+                ], $this->remote[$id] ?? [], $operation === 'renew' ? ($this->renewal[$id] ?? []) : []);
             });
             $provider->shouldReceive('probe')->andReturnUsing(function () use ($id) {
                 $this->probes[] = $id;
@@ -338,6 +339,98 @@ class DomainProcurementTest extends TestCase
             ->assertJsonPath('result.orderable', true)->assertJsonPath('result.registration_paused', false);
         $this->assertDatabaseCount('domain_quotes', 1);
         Http::assertNothingSent();
+    }
+
+    private function retailPremiumAccount(string $provider = 'joker'): DomainSupplierAccount
+    {
+        $account = $this->account($provider, ['capabilities' => ['default' => DomainSupplierAccount::STANDARD_PROFILE]]);
+        config(['domain_suppliers.authorization_mode' => 'production',
+            'domain_suppliers.production_account_ids' => [$account->id],
+            'domain_reseller.min_margin_pct' => 8, 'domain_suppliers.production_caps_minor' => ['EUR' => 1500]]);
+        Setting::put('domain_min_margin_pct', '8');
+        $this->remote[$account->id] = ['premium' => true, 'provider_debit_minor' => 900,
+            'valid_until' => now()->addMinutes(10)->toIso8601String(), 'provider_terms_hash' => hash('sha256', 'create')];
+        $this->renewal[$account->id] = ['amount_minor' => 1200, 'provider_debit_minor' => 1100,
+            'provider_terms_hash' => hash('sha256', 'renew'), 'valid_until' => now()->addMinutes(5)->toIso8601String()];
+        return $account;
+    }
+
+    public function test_guest_premium_sale_uses_separate_exact_prices_and_the_current_margin_floor(): void
+    {
+        $a = $this->retailPremiumAccount();
+        $this->postJson('/api/domain-check', ['domain' => 'EXAMPLE.PARTS', 'exact_only' => true])
+            ->assertOk()->assertJsonPath('result.state', 'premium')->assertJsonPath('result.orderable', true)
+            ->assertJsonPath('result.registration_paused', false)->assertJsonPath('result.is_premium', true)
+            ->assertJsonPath('result.cart_url', fn ($url) => is_string($url) && $url !== '')
+            ->assertJsonPath('result.price', fn ($value) => filled($value))
+            ->assertDontSee('provider_debit_minor')->assertDontSee('supplier_account_id');
+        $q = \App\Models\DomainQuote::sole();
+        $this->assertSame(2160000, (int) $q->sell_toman);
+        $this->assertSame(2592000, (int) $q->renew_toman);
+        $this->assertSame(['create', 'renew'], array_column($this->calls, 2));
+        $this->assertSame(['example.parts', 'example.parts'], array_column($this->calls, 1));
+        $this->assertLessThanOrEqual(now()->addMinutes(5), $q->honour_until);
+        $this->procurement->revalidate($q);
+        $this->renewal[$a->id]['amount_minor']++;
+        $this->assertReason('supplier_quote_changed', fn () => $this->procurement->revalidate($q));
+        Setting::put('domain_margin_pct', '15');
+        $this->assertSame(2300000, (int) $this->procurement->quote('another.parts', 'create', 12)->sell_toman);
+        Http::assertNothingSent();
+    }
+
+    public function test_premium_checkout_and_domain_workspace_keep_prices_term_lock_and_all_nameservers(): void
+    {
+        $account = $this->retailPremiumAccount();
+        $customer = Customer::create(['email' => 'panel@example.test', 'phone' => '09121020304',
+            'password' => bcrypt('synthetic'), 'status' => 'active', 'locale' => 'fa']);
+        $q = $this->procurement->quote('example.parts', 'create', 12);
+        $this->actingAs($customer, 'customer');
+        $this->get(route('account.domains.checkout', ['quote' => $q->id, 'years' => 5]))
+            ->assertOk()->assertSee(__('ui.dsr_premium_pill'))->assertSee('name="years" value="1"', false)
+            ->assertSee(cloud_price(2160000))->assertSee(cloud_price(2592000))->assertDontSee('provider_debit_minor');
+        $ns = array_map(fn ($n) => 'ns'.$n.'.example.test', range(1, 5));
+        $domain = Domain::create(['customer_id' => $customer->id, 'domain' => $q->domain, 'sld' => 'example', 'tld' => 'parts',
+            'registrar' => 'joker', 'supplier_account_id' => $account->id, 'supplier_object_id' => 'real-object-'.$account->id,
+            'supplier_quote' => $this->procurement->snapshot($q), 'name_servers' => $ns, 'is_locked' => true,
+            'status' => 'active', 'provision_status' => 'done', 'period_years' => 1,
+            'expires_at' => now()->addYear()->startOfDay(), 'registered_at' => today()]);
+        $url = '/account/domains/'.$domain->id;
+        $this->get($url)->assertOk()->assertSee('id="ds-name"', false)->assertSee('ns5.example.test')
+            ->assertSee('id="ds-renew"', false)->assertSee('id="ds-security"', false)
+            ->assertDontSee(__('ui.dpg_get_epp_btn'))->assertDontSee('provider_terms_hash');
+        $domain->update(['is_locked' => false]);
+        $this->get($url)->assertOk()->assertSee(__('ui.dpg_get_epp_btn'));
+        Http::assertNothingSent();
+    }
+
+    public function test_retail_premium_fails_closed_for_unverified_renewal_funding_caps_or_explicit_denial(): void
+    {
+        $a = $this->retailPremiumAccount('openprovider');
+        $valid = $this->renewal[$a->id];
+        $blocked = fn () => $this->assertReason('no_eligible_supplier',
+            fn () => $this->procurement->quote('example.parts', 'create', 12));
+        foreach ([['amount_minor' => 1501], ['currency' => 'USD'], ['premium' => null], ['period_months' => 24],
+            ['valid_until' => now()->subMinute()->toIso8601String()], ['provider_terms_hash' => ''], ['tax_included' => false]] as $bad) {
+            $this->renewal[$a->id] = $bad + $valid;
+            $blocked();
+        }
+        $this->renewal[$a->id] = $valid;
+        $this->remote[$a->id]['balance_minor'] = 899;
+        $this->postJson('/api/domain-check', ['domain' => 'example.parts', 'exact_only' => true])
+            ->assertJsonPath('result.is_premium', true)->assertJsonPath('result.orderable', false)
+            ->assertJsonPath('result.registration_paused', true)->assertJsonPath('result.cart_url', null);
+        $this->remote[$a->id]['balance_minor'] = 900;
+        $this->remote[$a->id]['amount_minor'] = 1501;
+        $blocked();
+        $this->remote[$a->id]['amount_minor'] = 1000;
+        config(['domain_suppliers.production_account_ids' => []]);
+        $blocked();
+        config(['domain_suppliers.production_account_ids' => [$a->id]]);
+        $a->update(['capabilities' => $a->capabilities + ['tlds' => ['parts' => DomainSupplierAccount::STANDARD_PROFILE]]]);
+        $blocked();
+        $this->assertDatabaseCount('domain_quotes', 0);
+        $a->update(['capabilities' => ['default' => DomainSupplierAccount::STANDARD_PROFILE]]);
+        $this->assertTrue($this->procurement->quote('example.parts', 'create', 12)->is_premium);
     }
 
     public function test_premium_restriction_requires_valid_consistent_availability_across_all_suppliers(): void

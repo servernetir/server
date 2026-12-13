@@ -19,6 +19,9 @@ return [
         (string) env('DOMAIN_SUPPLIER_PRODUCTION_ACCOUNT_IDS', ''))), fn ($id) => $id > 0)),
     // JSON mapping of ISO currency to an integer landed-cost ceiling per operation.
     'production_caps_minor' => json_decode((string) env('DOMAIN_SUPPLIER_PRODUCTION_CAPS_MINOR', '{}'), true) ?: [],
+    // Separate opt-in for exact-name retail quotes on reviewed adapters.
+    // Production account, per-currency cap and explicit suffix restrictions still apply.
+    'premium_providers' => env('DOMAIN_SUPPLIER_PREMIUM_SALES', true) ? ['joker', 'openprovider'] : [],
     'approver_user_ids' => array_values(array_filter(array_map('intval', explode(',',
         (string) env('DOMAIN_SUPPLIER_APPROVER_USER_IDS', ''))), fn ($id) => $id > 0)),
 ];

@@ -39,15 +39,21 @@
 <form method="POST" action="{{ lroute('account.domains.order') }}" class="pnl-card" style="padding:22px">
   @csrf
   <input type="hidden" name="quote_id" value="{{ $quote->id }}">
+  @php $premiumOffer = $quote->is_premium && $quote->supplier_account_id && $quote->period_months >= 12; @endphp
 
   {{-- ── خلاصهٔ سفارش ── --}}
   <div class="dch-sum">
     <div>
-      <span class="dch-lbl">{{ __('ui.dch_domain') }}</span>
+      <span class="dch-lbl">{{ __('ui.dch_domain') }} @if($premiumOffer)<span class="pnl-pill info">{{ __('ui.dsr_premium_pill') }}</span>@endif</span>
       <b dir="ltr" class="dch-dom">{{ $quote->domain }}</b>
     </div>
     <div>
       <span class="dch-lbl">{{ __('ui.dch_years') }}</span>
+      @if($premiumOffer)
+        @php $quotedYears = intdiv((int) $quote->period_months, 12); @endphp
+        <input type="hidden" name="years" value="{{ $quotedYears }}">
+        <b>{{ fa_num($quotedYears) }} {{ __('ui.dch_year_unit') }}</b>
+      @else
       <select name="years" class="pnl-input" style="max-width:130px">
         @php
           $minimumYears = intdiv(\App\Services\Domain\DomainProcurement::minimumCreateMonths((string) $quote->tld), 12);
@@ -57,10 +63,15 @@
           <option value="{{ $y }}" @selected($selectedYears === $y)>{{ fa_num($y) }} {{ __('ui.dch_year_unit') }}</option>
         @endfor
       </select>
+      @endif
     </div>
     <div>
       <span class="dch-lbl">{{ __('ui.dch_price') }}</span>
-      <b>{{ __('domain-pricing.quote') }}</b>
+      <b>{{ $premiumOffer ? cloud_price((int) $quote->sell_toman) : __('domain-pricing.quote') }}</b>
+      @if($premiumOffer && $quote->renew_toman > 0)
+        <span>{{ __('ui.dpg_renew_cost') }} ({{ fa_num(1) }} {{ __('ui.dch_year_unit') }}) · <b>{{ cloud_price((int) $quote->renew_toman) }}</b></span>
+        <small class="dch-lbl">{{ __('ui.dpg_tax_note') }}</small>
+      @endif
       <small class="dch-lbl">{{ __('domain-pricing.note') }}</small>
     </div>
   </div>
@@ -127,7 +138,7 @@
 <style>
 .dch-sum{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;
   padding-bottom:18px;border-bottom:1px solid var(--bg2)}
-.dch-sum > div{display:flex;flex-direction:column;gap:6px}
+.dch-sum > div{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .dch-lbl{font-size:12.5px;color:var(--muted)}
 .dch-dom{font-size:19px}
 .dch-h2{font-size:15px;margin:22px 0 6px}

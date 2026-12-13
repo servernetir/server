@@ -40,7 +40,34 @@ class DomainSaleAuthorization
         });
     }
 
-    /** A deployment allowlist and cap authorize normal sales only after separate live acceptance. */
+    /** Shared by discovery, repricing and the final dispatch gate. Never a catalogue price. */
+    public static function premiumPermitted(DomainSupplierAccount $account, string $tld, string $operation, array $quote): bool
+    {
+        $tld = strtolower(trim($tld, " \t."));
+        $caps = $account->tldCapabilities($tld);
+        $explicit = array_key_exists($tld, (array) data_get($account->capabilities, 'tlds', []));
+        // Only the unmodified ordinary profile can inherit the deployment opt-in.
+        // A custom profile or explicit suffix must affirm premium support itself.
+        if ($caps === [] || (($caps['premium'] ?? false) !== true && ($explicit || ! $account->usesStandardProfile()))
+            || ! in_array($operation, ['create', 'renew'], true)
+            || ! in_array($operation, (array) ($caps['operations'] ?? []), true)
+            || ! in_array($quote['period_months'] ?? null, (array) ($caps['period_months'] ?? []), true)
+            || config('domain_suppliers.authorization_mode') !== 'production'
+            || ! in_array($account->provider, (array) config('domain_suppliers.premium_providers', []), true)
+            || ! in_array((int) $account->id, array_map('intval', (array) config('domain_suppliers.production_account_ids', [])), true)
+            || ! $account->saleEligible()) return false;
+
+        $cap = config('domain_suppliers.production_caps_minor.'.($quote['currency'] ?? ''));
+        $amount = $quote['amount_minor'] ?? null;
+        $debit = $quote['provider_debit_minor'] ?? null;
+        return is_int($cap) && is_int($amount) && $amount > 0 && $amount <= $cap
+            && is_int($debit) && $debit > 0 && $debit <= $amount
+            && ($quote['tax_included'] ?? false) === true && is_bool($quote['premium'] ?? null)
+            && is_string($quote['provider_terms_hash'] ?? null)
+            && preg_match('/\A[a-f0-9]{64}\z/D', $quote['provider_terms_hash']) === 1;
+    }
+
+    /** A deployment allowlist and cap authorize sales only after separate live acceptance. */
     public function allows(DomainSupplierOperation $op, Domain $domain, DomainSupplierAccount $account): bool
     {
         if (config('domain_suppliers.authorization_mode', 'pilot') !== 'production'
@@ -50,8 +77,17 @@ class DomainSaleAuthorization
         $cap = config('domain_suppliers.production_caps_minor.'.($quote['currency'] ?? ''));
         if (! is_int($cap) || $cap < 1 || ! is_int($quote['amount_minor'] ?? null)
             || $quote['amount_minor'] < 1 || $quote['amount_minor'] > $cap
-            || ($quote['premium'] ?? true) !== false || data_get($quote, 'options.privacy') !== 'none'
+            || ! is_bool($quote['premium'] ?? null) || data_get($quote, 'options.privacy') !== 'none'
             || $account->environment !== 'production' || ! $account->saleEligible()) return false;
+        if ($quote['premium']) {
+            if (! self::premiumPermitted($account, $domain->tld, $op->operation, $quote)) return false;
+            if ($op->operation === 'create') {
+                $renewal = $quote['renewal'] ?? null;
+                if (! is_array($renewal) || ($renewal['period_months'] ?? null) !== 12
+                    || ($renewal['currency'] ?? null) !== $quote['currency']
+                    || ! self::premiumPermitted($account, $domain->tld, 'renew', $renewal)) return false;
+            }
+        }
         $invoice = Invoice::find($op->invoice_id);
         $customer = Customer::find($domain->customer_id);
         $record = data_get($domain->meta, 'supplier_customer_authorizations.'.(string) $op->invoice_id);

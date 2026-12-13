@@ -300,8 +300,8 @@ class DomainSearch
                             'status' => $quote->is_premium ? 'premium' : 'available',
                             'available' => true, 'is_premium' => (bool) $quote->is_premium,
                             'orderable' => true, 'price_toman' => (int) $quote->sell_toman,
-                            // Renewal and transfer need their own operation-specific quote.
-                            'renew_toman' => null, 'transfer_toman' => null,
+                            // Never project an ordinary suffix rate onto a premium name.
+                            'renew_toman' => $quote->renew_toman, 'transfer_toman' => null,
                             'reason' => null, 'quote_id' => $quote->id,
                             'period_months' => (int) $quote->period_months,
                             'period_years' => intdiv((int) $quote->period_months, 12),
