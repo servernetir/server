@@ -20,6 +20,8 @@ import careers_menu_languages_scope as careers_menu_languages
 import careers_role_sync_scope as careers_role_sync
 import web_design_menu_languages_scope as web_design_menu_languages
 import seo_services_menu_languages_scope as seo_services_menu_languages
+import header_drawer_parity_scope as header_drawer_parity
+import community_intro_languages_scope as community_intro_languages
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -319,6 +321,10 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_web_design_menu_languages_transaction_scope')
     if release == seo_services_menu_languages.RELEASE and not seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST):
         raise ReleaseError('invalid_seo_services_menu_languages_transaction_scope')
+    if release == header_drawer_parity.RELEASE and not header_drawer_parity.matches(rows, header_drawer_parity.ROWS_DIGEST):
+        raise ReleaseError('invalid_header_drawer_parity_transaction_scope')
+    if release == community_intro_languages.RELEASE and not community_intro_languages.matches(rows, community_intro_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_community_intro_languages_transaction_scope')
     if release == about_menu_languages.RELEASE and not about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST):
         raise ReleaseError('invalid_about_menu_languages_transaction_scope')
     if release == python_domain_mobile.RELEASE and not python_domain_mobile.matches(rows, python_domain_mobile.ROWS_DIGEST):

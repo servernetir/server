@@ -22,45 +22,45 @@
   <section class="community-hero" aria-labelledby="community-title">
     <div class="container">
       <div class="community-hero-copy">
-        <p class="community-eyebrow"><span aria-hidden="true"></span>گفت‌وگوی سرورنت · میزبانی اختصاصی در ایران</p>
-        <h1 id="community-title">دیسکورد ایرانی <span>فضای اختصاصی برای گروه شما</span></h1>
-        <p class="community-lead">برای تیم، گروه بازی یا انجمن خودتان، یک فضای گفت‌وگوی متنی و صوتی با آدرس اختصاصی بسازید. سرورنت راه‌اندازی و میزبانی سرور شما در ایران را انجام می‌دهد.</p>
+        <p class="community-eyebrow"><span aria-hidden="true"></span>{{ __('community_intro.eyebrow') }}</p>
+        <h1 id="community-title">{{ __('community_intro.title') }} <span>{{ __('community_intro.subtitle') }}</span></h1>
+        <p class="community-lead">{{ __('community_intro.intro') }}</p>
         <div class="community-actions">
-          <a class="btn btn-primary" href="#community-plans">انتخاب پلن و ساخت سرور<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-glass" href="#community-preview">دیدن محیط برنامه<svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></a>
+          <a class="btn btn-primary" href="#community-plans">{{ __('community_intro.choose') }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-glass" href="#community-preview">{{ __('community_intro.preview') }}<svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></a>
         </div>
-        <ul class="community-highlights" aria-label="ویژگی‌های سرویس">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>میزبانی ایران</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>آدرس اختصاصی و HTTPS</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>دسترسی مدیر انجمن</li>
+        <ul class="community-highlights" aria-label="{{ __('community_intro.features') }}">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>{{ __('community_intro.hosting') }}</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>{{ __('community_intro.address') }}</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>{{ __('community_intro.admin') }}</li>
         </ul>
       </div>
       <div class="community-preview" id="community-preview" aria-labelledby="community-preview-title">
         <div class="community-preview-heading">
-          <h2 id="community-preview-title">قبل از خرید، داخل برنامه را ببینید</h2>
-          <p>تصاویر واقعی محیط سرویس؛ برای دیدن جزئیات، هر تصویر را باز کنید.</p>
+          <h2 id="community-preview-title">{{ __('community_intro.heading') }}</h2>
+          <p>{{ __('community_intro.lead') }}</p>
         </div>
         <div class="community-gallery" data-community-gallery>
           <figure class="community-shot community-shot-main">
-            <a href="{{ asset_ver('assets/images/community/community-chat.webp') }}" data-community-image data-caption="گفت‌وگوی گروهی و کانال‌های متنی" aria-label="بزرگ‌نمایی تصویر گفت‌وگوی گروهی و کانال‌های متنی">
-              <img src="{{ asset_ver('assets/images/community/community-chat.webp') }}" width="1363" height="936" fetchpriority="high" decoding="async" alt="محیط واقعی دیسکورد ایرانی سرورنت؛ گفت‌وگوی گروهی در کانال متنی">
-              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>مشاهدهٔ تصویر</span>
+            <a href="{{ asset_ver('assets/images/community/community-chat.webp') }}" data-community-image data-caption="{{ __('community_intro.chat_caption') }}" aria-label="{{ __('community_intro.chat_zoom') }}">
+              <img src="{{ asset_ver('assets/images/community/community-chat.webp') }}" width="1363" height="936" fetchpriority="high" decoding="async" alt="{{ __('community_intro.chat_alt') }}">
+              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>{{ __('community_intro.view') }}</span>
             </a>
-            <figcaption><span>۰۱</span>گفت‌وگوی گروهی</figcaption>
+            <figcaption><span>{{ app()->getLocale() === 'fa' ? '۰۱' : '01' }}</span>{{ __('community_intro.chat_label') }}</figcaption>
           </figure>
           <figure class="community-shot community-shot-channels">
-            <a href="{{ asset_ver('assets/images/community/community-channels.webp') }}" data-community-image data-caption="تنظیمات کانال‌های انجمن" aria-label="بزرگ‌نمایی تصویر تنظیمات کانال‌های انجمن">
-              <img src="{{ asset_ver('assets/images/community/community-channels.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="نمای واقعی تنظیمات کانال در فضای اختصاصی گفت‌وگوی سرورنت">
-              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>مشاهدهٔ تصویر</span>
+            <a href="{{ asset_ver('assets/images/community/community-channels.webp') }}" data-community-image data-caption="{{ __('community_intro.channels_caption') }}" aria-label="{{ __('community_intro.channels_zoom') }}">
+              <img src="{{ asset_ver('assets/images/community/community-channels.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="{{ __('community_intro.channels_alt') }}">
+              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>{{ __('community_intro.view') }}</span>
             </a>
-            <figcaption><span>۰۲</span>تنظیمات کانال‌ها</figcaption>
+            <figcaption><span>{{ app()->getLocale() === 'fa' ? '۰۲' : '02' }}</span>{{ __('community_intro.channels_label') }}</figcaption>
           </figure>
           <figure class="community-shot community-shot-roles">
-            <a href="{{ asset_ver('assets/images/community/community-roles.webp') }}" data-community-image data-caption="مدیریت نقش‌ها و دسترسی اعضا" aria-label="بزرگ‌نمایی تصویر مدیریت نقش‌ها و دسترسی اعضا">
-              <img src="{{ asset_ver('assets/images/community/community-roles.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="نمای واقعی تنظیم نقش‌ها و دسترسی اعضا در پنل مدیر انجمن">
-              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>مشاهدهٔ تصویر</span>
+            <a href="{{ asset_ver('assets/images/community/community-roles.webp') }}" data-community-image data-caption="{{ __('community_intro.roles_caption') }}" aria-label="{{ __('community_intro.roles_zoom') }}">
+              <img src="{{ asset_ver('assets/images/community/community-roles.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="{{ __('community_intro.roles_alt') }}">
+              <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>{{ __('community_intro.view') }}</span>
             </a>
-            <figcaption><span>۰۳</span>مدیریت و دسترسی‌ها</figcaption>
+            <figcaption><span>{{ app()->getLocale() === 'fa' ? '۰۳' : '03' }}</span>{{ __('community_intro.roles_label') }}</figcaption>
           </figure>
         </div>
         <p class="community-preview-note">رابط نسخهٔ فعلی برنامه انگلیسی است؛ پیام‌ها و نام کانال‌ها می‌توانند فارسی باشند. نوشته‌ها و کانال‌های این تصاویر برای نمایش محیط برنامه ساخته شده‌اند. در موبایل، تصاویر را به طرفین بکشید.</p>
@@ -202,9 +202,9 @@
   </section>
 
   <dialog class="community-lightbox" data-community-lightbox aria-labelledby="community-lightbox-caption">
-    <div class="community-lightbox-bar"><p id="community-lightbox-caption"></p><button type="button" class="community-lightbox-close" data-community-close aria-label="بستن تصویر">بستن<span aria-hidden="true">×</span></button></div>
+    <div class="community-lightbox-bar"><p id="community-lightbox-caption"></p><button type="button" class="community-lightbox-close" data-community-close aria-label="{{ __('community_intro.close_image') }}">{{ __('community_intro.close') }}<span aria-hidden="true">×</span></button></div>
     <img data-community-full-image alt="" width="1363" height="936">
-    <div class="community-lightbox-controls"><button type="button" data-community-previous aria-label="تصویر قبلی">→ <span>قبلی</span></button><span data-community-position aria-live="polite"></span><button type="button" data-community-next aria-label="تصویر بعدی"><span>بعدی</span> ←</button></div>
+    <div class="community-lightbox-controls"><button type="button" data-community-previous aria-label="{{ __('community_intro.previous_image') }}">{{ locale_direction() === 'rtl' ? '→' : '←' }} <span>{{ __('community_intro.previous') }}</span></button><span data-community-position aria-live="polite"></span><button type="button" data-community-next aria-label="{{ __('community_intro.next_image') }}"><span>{{ __('community_intro.next') }}</span> {{ locale_direction() === 'rtl' ? '←' : '→' }}</button></div>
   </dialog>
 </div>
 @include('partials.growth-cta')

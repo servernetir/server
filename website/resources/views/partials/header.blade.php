@@ -100,7 +100,7 @@
         <div class="nav-item" data-menu="knowledge">
           <button class="nav-link" aria-expanded="false">{{ __('ui.nav_knowledge') }}<svg class="icon chev"><use href="#i-chev"/></svg></button>
         </div>
-        <a class="nav-link" href="{{ lroute('ai.home') }}">AI Gateway</a>
+        <a class="nav-link" href="{{ lroute('ai.home') }}">{{ __('header_nav.ai_gateway') }}</a>
                 <a class="nav-link" href="{{ lroute('contact') }}">{{ __('ui.nav_contact') }}</a>
       </nav>
 
@@ -401,6 +401,7 @@
         @foreach(['meet', 'app-builder'] as $slug)@if($t = $tbOther[$slug] ?? null)<a href="{{ lroute('tools', $slug) }}"><b><svg class="icon" style="width:14px;height:14px"><use href="#i-{{ $t['icon'] }}"/></svg>{{ lc($t)['t'] }}</b><small>{{ lc($t)['d'] }}</small></a>@endif @endforeach
         <a href="{{ lroute('solution', 'remote') }}"><b><svg class="icon" style="width:14px;height:14px"><use href="#i-monitor"/></svg>{{ __('ui.tb_remote') }}</b><small>{{ __('ui.tb_remote_d') }}</small></a>
         <a href="{{ lroute('solution', 'bpmn-designer') }}"><b><svg class="icon" style="width:14px;height:14px"><use href="#i-flow"/></svg>{{ __('ui.tb_bpmn') }}</b><small>{{ __('ui.tb_bpmn_d') }}</small></a>
+        <a href="{{ lroute('solutions.index') }}"><b><svg class="icon" style="width:14px;height:14px"><use href="#i-box"/></svg>{{ __('ui.sol_h1') }}</b><small>{{ __('ui.f_s_all') }}</small></a>
         <a href="{{ lroute('webtools.index') }}"><b><svg class="icon" style="width:14px;height:14px"><use href="#i-wrench"/></svg>{{ __('ui.wt_title') }}</b><small>{{ __('ui.wt_sub') }}</small></a>
       </div></div>
     </div>
@@ -410,7 +411,7 @@
         @foreach($knowledgeMenu as $k)<a href="{{ isset($k['route']) ? lroute($k['route']) : lroute('knowledge').(isset($k['anchor']) ? '#'.$k['anchor'] : '') }}"><b><svg class="icon" style="width:14px;height:14px"><use href="#i-{{ $k['icon'] }}"/></svg>{{ lc($k)['t'] }}</b><small>{{ lc($k)['d'] }}</small></a>@endforeach
       </div></div>
     </div>
-    <a class="drawer-link" href="{{ lroute('ai.home') }}"><span class="dc-icon sm"><svg class="icon"><use href="#i-flow"/></svg></span>AI Gateway</a>
+    <a class="drawer-link" href="{{ lroute('ai.home') }}"><span class="dc-icon sm"><svg class="icon"><use href="#i-flow"/></svg></span>{{ __('header_nav.ai_gateway') }}</a>
     <a class="drawer-link" href="{{ lroute('contact') }}"><span class="dc-icon sm"><svg class="icon"><use href="#i-message"/></svg></span>{{ __('ui.nav_contact') }}</a>
   </div>
   <div class="drawer-foot">
