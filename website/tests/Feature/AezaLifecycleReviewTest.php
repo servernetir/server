@@ -108,7 +108,9 @@ class AezaLifecycleReviewTest extends TestCase
         $this->assertFalse(data_get($instance->meta, 'provider_billing_observation.auto_prolong'));
         $this->assertSame('2026-11-05T00:00:00Z', data_get($instance->meta, 'provider_billing_observation.expires_at'));
         $this->assertNull(data_get($instance->meta, 'suspend_failed_at'));
-        $this->assertSame('active', $service->fresh()->status);
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertSame('2026-11-09', $service->fresh()->next_due_at->toDateString());
+        $this->assertNull(data_get($service->fresh()->provision_meta, 'billing_suspend.confirmed_at'));
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
     }
 
@@ -129,7 +131,89 @@ class AezaLifecycleReviewTest extends TestCase
         $this->assertSame('unpaid', $invoice->fresh()->status);
         $this->assertEquals(0, $invoice->fresh()->paid);
         $this->assertSame('2026-11-05', $service->fresh()->next_due_at->toDateString());
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertFalse(Service::countsAsActive()->whereKey($service->id)->exists());
+        $this->assertSame('معلق', $service->fresh()->statusBadge()[0]);
+    }
+
+    public function test_live_status_blocks_access_and_both_customer_pages_show_suspension(): void
+    {
+        $service = $this->service();
+        $service->cloudInstance->update(['ipv4' => '192.0.2.7', 'ready_notified_at' => now()]);
+        $this->fake($service, 'prolong_wait');
+        $this->actingAs($service->customer, 'customer');
+        $url = '/en/account/cloud/'.$service->id;
+        $this->getJson($url.'/status')->assertOk()->assertJsonPath('status', 'suspended')
+            ->assertJsonPath('label', 'Suspended')->assertJsonPath('delivery_issue', 'suspended')
+            ->assertJsonPath('ready', false)->assertJsonPath('stage_index', null)
+            ->assertDontSee('aeza')->assertDontSee('prolong_wait');
+        $this->assertSame('suspended', $service->fresh()->status);
+        foreach ([$url, '/en/account/servers'] as $page) {
+            $this->get($page)->assertOk()->assertSee('data-cloud-order-issue="suspended"', false)
+                ->assertSee('Access to this server is suspended')
+                ->assertSee('/en/account/invoices', false)->assertDontSee('id="cb-steps"', false)
+                ->assertDontSee('prolong_wait')->assertDontSee('>Running<', false);
+        }
+        $this->getJson($url.'/status')->assertJsonPath('ready', false);
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_scheduled_refresh_discovers_delivered_servers_and_keeps_the_first_suspension_time(): void
+    {
+        $service = $this->service();
+        $service->cloudInstance->update(['ipv4' => '192.0.2.9', 'ready_notified_at' => now(), 'synced_at' => now()]);
+        $this->fake($service, 'prolong_wait');
+        $sync = app(\App\Services\Cloud\CloudProvisioner::class);
+        $sync->syncInstances();
+        Http::assertNothingSent();
+        Carbon::setTestNow(now()->addMinutes(16));
+        $sync->syncInstances();
+        $first = $service->fresh()->suspended_at;
+        $this->assertNotNull($first);
+        $this->assertSame('suspended', $service->fresh()->status);
+        Carbon::setTestNow(now()->addMinute());
+        $sync->syncInstances();
+        $this->assertTrue($service->fresh()->suspended_at->equalTo($first));
+        $this->assertSame('expired', AezaLifecycleReview::forService($service)['reason']);
+        $this->assertSame(0, Invoice::count());
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_paid_access_needs_verified_recovery_and_old_snapshots_cannot_remove_a_hold(): void
+    {
+        $service = $this->service();
+        $stale = $service->cloudInstance->fresh();
+        $this->fake($service, 'prolong_wait');
+        $provisioner = app(ProvisioningService::class);
+        $provisioner->suspend($service);
+        $this->assertSame('pending', BillingLifecycleActions::restorePaid($service, $provisioner));
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->fake($service, 'active');
+        $snapshot = app(AezaClient::class)->serverStatus($stale->provider_ref);
+        $this->assertNotNull(app(AezaLifecycleReview::class)->observe($stale, $snapshot));
+        $this->assertSame('expired', AezaLifecycleReview::forService($service)['reason']);
+        Carbon::setTestNow(now()->addHours(7));
+        $this->assertSame('confirmed', BillingLifecycleActions::restorePaid($service, $provisioner));
         $this->assertSame('active', $service->fresh()->status);
+        $this->assertNull($service->fresh()->suspended_at);
+        $this->assertNull(AezaLifecycleReview::forService($service));
+        $this->assertSame('2026-11-09', $service->fresh()->next_due_at->toDateString());
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_waiting_cannot_override_staff_terminal_or_unfulfilled_states_or_start_an_hourly_hold(): void
+    {
+        foreach (['terminated', 'cancelled', 'awaiting_provision', 'suspended', 'active'] as $state) {
+            $service = $this->service(['status' => $state, 'billing_mode' => 'hourly',
+                'provision_meta' => $state === 'suspended' ? ['staff_suspend' => true] : []]);
+            $this->fake($service, 'prolong_wait');
+            $snapshot = app(AezaClient::class)->serverStatus($service->cloudInstance->provider_ref);
+            app(AezaLifecycleReview::class)->observe($service->cloudInstance, $snapshot);
+            $this->assertSame($state === 'active' ? 'suspended' : $state, $service->fresh()->status);
+            $this->assertNull($service->fresh()->suspended_at);
+            $this->assertSame($service->provision_meta, $service->fresh()->provision_meta);
+        }
+        $this->assertSame(0, Invoice::count());
     }
 
     public function test_verified_recovery_clears_review_and_can_confirm_existing_off_state(): void

@@ -6,6 +6,12 @@ return [
     'choose' => 'Choisir un autre serveur',
     'support' => 'Contacter l\'assistance',
     'hourly' => 'Les frais d\'utilisation horaire commencent uniquement après la livraison du serveur.',
+    'suspended' => [
+        'label' => 'Suspendu',
+        'title' => 'Accès au serveur suspendu',
+        'body' => 'La connexion et la gestion du serveur sont indisponibles pendant la suspension.',
+        'next' => 'Vérifiez votre facture de renouvellement. Si vous avez déjà payé, ne payez pas une seconde fois. Communiquez la référence du paiement au support.',
+    ],
     'capacity' => [
         'label' => 'Capacité indisponible',
         'title' => 'Désolé, cette offre a atteint sa capacité maximale',
