@@ -13,6 +13,35 @@ class HeaderDrawerParityTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_header_group_matches_all_reference_languages_without_fallback(): void
+    {
+        $catalogues = [];
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            foreach (glob(lang_path($locale.'/*.php')) as $file) {
+                $catalogues[$locale][basename($file, '.php')] = (static fn ($path) => require $path)($file);
+            }
+            self::assertSame(['ai_gateway'], array_keys($catalogues[$locale]['header_nav']));
+        }
+
+        // Report the full dictionary surface separately from public URL coverage.
+        $shared = array_intersect_key($catalogues['fa'], $catalogues['en'], $catalogues['tr']);
+        $reference = [];
+        foreach (['fa', 'en', 'tr'] as $locale) {
+            $reference += \Illuminate\Support\Arr::dot(array_intersect_key($catalogues[$locale], $shared));
+        }
+        foreach ($catalogues as $locale => $groups) {
+            $flat = \Illuminate\Support\Arr::dot($groups);
+            $missing = array_diff_key($reference, $flat);
+            $extra = array_diff_key($flat, $reference);
+            $invalid = array_filter(array_intersect_key($flat, $reference),
+                static fn ($value) => ! is_string($value) || trim($value) === '');
+            $drift = array_filter(array_intersect_key($flat, $reference),
+                static fn ($v, $k) => gettype($v) !== gettype($reference[$k]), ARRAY_FILTER_USE_BOTH);
+            fwrite(STDERR, sprintf("header-census %s groups=%d reference=%d missing=%d extra=%d invalid=%d types=%d\n",
+                $locale, count($shared), count($reference), count($missing), count($extra), count($invalid), count($drift)));
+        }
+    }
+
     public function test_both_header_menus_render_the_localized_gateway_and_solutions_hub(): void
     {
         Http::preventStrayRequests();
@@ -45,7 +74,7 @@ class HeaderDrawerParityTest extends TestCase
                 self::assertSame($label, trim($nodes->item(0)->textContent));
             }
             foreach (['tmega-link', 'drawer'] as $layout) {
-                $selector = $layout === 'drawer' ? "//*[@id='drawer']//a" : "//a[@class='tmega-link']";
+                $selector = $layout === 'drawer' ? "//*[@id='drawer']//*[@class='drawer-body']//a" : "//a[@class='tmega-link']";
                 $nodes = $dom->query($selector."[@href='$base/solutions']");
                 self::assertSame(1, $nodes->length, "$locale $layout");
                 foreach (['b' => 'ui.sol_h1', 'small' => 'ui.f_s_all'] as $tag => $key) {
