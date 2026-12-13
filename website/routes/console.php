@@ -130,24 +130,14 @@ Schedule::command('content:generate --limit=1 --plan=docs-1405')
     ->dailyAt('16:40')
     ->withoutOverlapping(30);
 
-/*
-| تکمیل ترجمه‌هایی که در تولید جا مانده‌اند — دو بار در روز.
-|
-| 🔴 نرخِ قبلی (روزی ۲) از نرخِ تولید (روزی ۵) کمتر بود. تا وقتی ترجمه سرِ
-| تولید موفق است اهمیتی ندارد، ولی یک قطعیِ چندساعتهٔ ارائه‌دهنده یعنی چند
-| مقاله بی‌ترجمه می‌مانند و این جبران‌کننده **هرگز** به آنها نمی‌رسد — عقب‌ماندگی
-| هر روز بیشتر می‌شود.
-|
-| ۰۶:۰۰ عمداً پیش از پنجرهٔ انتشار است: `content:publish-due` مقالهٔ ناقص را
-| ۲۴ ساعت نگه می‌دارد، پس این اجرا آخرین فرصتِ جبران پیش از انتشار است.
-*/
-Schedule::command('content:translate-missing --limit=6')
-    ->dailyAt('06:00')
-    ->withoutOverlapping(30);
-
-Schedule::command('content:translate-missing --limit=6')
-    ->dailyAt('12:30')
-    ->withoutOverlapping(30);
+// Seven-language publication queue. The four windows share a daily request cap.
+foreach (['06:00', '12:30', '17:20', '22:30'] as $translationWindow) {
+    Schedule::command('content:translate-missing --all-locales --limit=6')
+        ->dailyAt($translationWindow)
+        ->timezone('Asia/Tehran')
+        ->runInBackground()
+        ->withoutOverlapping(45);
+}
 
 // صدور تمدید هر ۱۵ دقیقه؛ هر دو فرمان صدور فاکتور را با قفل مشترک انجام می‌دهند.
 Schedule::command('services:renew-due')

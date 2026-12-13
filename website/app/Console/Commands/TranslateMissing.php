@@ -7,6 +7,7 @@ use App\Models\PostTranslation;
 use App\Services\AiContent;
 use App\Services\BlogRepository;
 use App\Services\DocsRepository;
+use App\Services\EditorialTranslationQueue;
 use App\Services\InternalLinks;
 use Illuminate\Console\Command;
 
@@ -15,12 +16,18 @@ use Illuminate\Console\Command;
  */
 class TranslateMissing extends Command
 {
-    protected $signature = 'content:translate-missing {--limit=3 : چند پست در این اجرا}';
+    protected $signature = 'content:translate-missing {--limit=3 : سقف این اجرا} {--all-locales : صف هفت‌زبانه} {--dry-run : فقط پیش‌نمایش صف}';
 
     protected $description = 'ساخت ترجمه‌های en/tr که جا افتاده‌اند';
 
     public function handle(AiContent $ai, InternalLinks $links): int
     {
+        if ($this->option('all-locales') || $this->option('dry-run')) {
+            $result = app(EditorialTranslationQueue::class)->run((int) $this->option('limit'), (bool) $this->option('dry-run'));
+            $this->line(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+
+            return $result['state'] === 'provider_missing' ? self::FAILURE : self::SUCCESS;
+        }
         if (! $ai->enabled()) {
             $this->error('کلید هوش مصنوعی تنظیم نشده است.');
 
