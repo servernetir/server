@@ -1,4 +1,4 @@
-@if(($identityApplications ?? collect())->isNotEmpty())
+@if(app()->getLocale()==='fa' && ($identityApplications ?? collect())->isNotEmpty())
 <fieldset><legend>{{ __('identity.menu') }}</legend>
 @foreach(\App\Models\CustomerApiToken::IDENTITY_ABILITIES as $ability=>$label)
 <label class="sec-chk"><input type="checkbox" name="abilities[]" value="{{ $ability }}"><span><code dir="ltr">{{ $ability }}</code> — {{ __($label) }}</span></label>

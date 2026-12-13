@@ -13,7 +13,7 @@
   </header>
   <nav class="sn-api-categories" aria-label="{{ __('customer-api.categories') }}">
     @foreach(['cloud', 'account', 'domains', 'ai', 'identity', 'tunnel', 'other'] as $group)
-      <a href="#api-{{ $group }}">{{ __('customer-api.group_'.$group) }}</a>
+      <a href="#api-{{ $group }}">{{ $group==='identity' && app()->getLocale()!=='fa' ? 'ServerNet Verify' : __('customer-api.group_'.$group) }}</a>
     @endforeach
   </nav>
   <section class="sn-api-card">
@@ -43,9 +43,15 @@ Idempotency-Key: &lt;unique UUID per intended power command&gt;</code></pre>
   @endforeach
   @foreach(['domains' => 'developers', 'ai' => 'ai.docs', 'identity' => 'identity.docs', 'tunnel' => 'developers.tunnel'] as $group => $route)
   <section class="sn-api-card" id="api-{{ $group }}">
-    <h2>{{ __('customer-api.group_'.$group) }}</h2>
-    <p>{{ __('customer-api.note_'.$group) }}</p>
-    <a href="{{ lroute($route) }}">{{ __('customer-api.full_reference') }} →</a>
+    @if($group==='identity' && app()->getLocale()!=='fa')
+      <h2>ServerNet Verify</h2>
+      <p>{{ __('workspace.services_identity_note') }}</p>
+      <a href="{{ lroute('identity.home') }}">ServerNet Verify ↗</a>
+    @else
+      <h2>{{ __('customer-api.group_'.$group) }}</h2>
+      <p>{{ __('customer-api.note_'.$group) }}</p>
+      <a href="{{ lroute($route) }}">{{ __('customer-api.full_reference') }} →</a>
+    @endif
   </section>
   @endforeach
   <section class="sn-api-card" id="api-other">

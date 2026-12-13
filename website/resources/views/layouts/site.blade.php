@@ -88,6 +88,8 @@
         $detailRoute ? array_intersect_key($detailRoute->parameters(), array_flip($detailRoute->parameterNames())) : [],
     );
     $hrefLangUrls = match (true) {
+        isset($verifyAlternates) => $verifyAlternates,
+        request()->routeIs('identity.home','identity.docs','identity.terms') => ['fa'=>$canonicalUrl],
         $isRealMarketHome && ($marketPage ?? 'home') !== 'home' => $marketAlternates,
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
