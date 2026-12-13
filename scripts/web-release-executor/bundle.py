@@ -108,6 +108,7 @@ import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import market_desk_scope as market_desk
 import hosting_renewal_scope as hosting_renewal
 import renewal_cost_scope as renewal_cost
 import renewal_card_scope as renewal_card
@@ -235,6 +236,7 @@ PROFILE_NAMES = {
     finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
     finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    market_desk.RELEASE: market_desk.RELEASE + '-profile.json',
     hosting_renewal.RELEASE: hosting_renewal.RELEASE + '-profile.json',
     renewal_cost.RELEASE: renewal_cost.RELEASE + '-profile.json',
     renewal_card.RELEASE: renewal_card.RELEASE + '-profile.json',
@@ -399,6 +401,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      finance_center.RELEASE,
                                      finance_tax_review.RELEASE,
                                      finance_sidebar.RELEASE,
+                                     market_desk.RELEASE,
                                      hosting_renewal.RELEASE,
                                      renewal_cost.RELEASE,
                                      renewal_card.RELEASE,
@@ -492,6 +495,8 @@ def profile(release=RELEASE):
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == market_desk.RELEASE:
+        require(market_desk.matches(enrolled, market_desk.PROFILE_DIGEST), 'invalid_market_desk_profile')
     if release == hosting_renewal.RELEASE:
         require(hosting_renewal.matches(enrolled, hosting_renewal.PROFILE_DIGEST), 'invalid_hosting_renewal_profile')
     if release == renewal_cost.RELEASE:
@@ -928,6 +933,10 @@ def validate_scope(rows, enrolled):
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
                 'invalid_finance_sidebar_scope')
         return
+    if release == market_desk.RELEASE:
+        require(market_desk.matches(enrolled, market_desk.PROFILE_DIGEST) and market_desk.matches(rows, market_desk.ROWS_DIGEST),
+                'invalid_market_desk_scope')
+        return
     if release == hosting_renewal.RELEASE:
         require(hosting_renewal.matches(enrolled, hosting_renewal.PROFILE_DIGEST) and hosting_renewal.matches(rows, hosting_renewal.ROWS_DIGEST),
                 'invalid_hosting_renewal_scope')
@@ -1302,6 +1311,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_admin_radar_overlays')
     if enrolled['release'] == storage_box_access.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
+    if enrolled['release'] == market_desk.RELEASE:
+        require(market_desk.matches(overlays, enrolled['overlay_sha256']) and overlays_raw == canonical(overlays), 'invalid_market_desk_overlays')
     if enrolled['release'] == hosting_renewal.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_hosting_renewal_overlays')
     if enrolled['release'] == renewal_cost.RELEASE:
