@@ -44,12 +44,53 @@ class HetznerStorageProvisioningTest extends TestCase
             'password' => bcrypt('x'), 'status' => 'active', 'locale' => 'fa',
         ]);
 
-        return Service::create(array_merge([
+        $s = Service::create(array_merge([
             'customer_id' => $c->id, 'server_id' => $server->id,
             'name' => 'هاست بکاپ — BK-500', 'plan' => 'sn_backup_2',
             'currency_code' => 'IRT', 'price' => 530000, 'cycle' => 'monthly',
             'status' => 'active', 'provision_status' => 'pending',
         ], $over));
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
+        \App\Services\Provisioning\HetznerStorageCosts::rememberCatalog(['sn_storage_box_bx11_fsn1' => [
+            'type' => 'bx11', 'location' => 'fsn1', 'net_monthly_cents' => 320, 'net_setup_cents' => 0,
+            'size' => 1099511627776, 'subaccounts_limit' => 100, 'snapshot_limit' => 10, 'automatic_snapshot_limit' => 10,
+        ]], $server->id);
+        $i = $s->invoices()->create(['customer_id' => $c->id, 'kind' => 'service', 'currency_code' => 'IRT',
+            'subtotal' => $s->price, 'total' => $s->price, 'paid' => $s->price, 'status' => 'paid', 'issued_at' => now()]);
+        $i->items()->create(['title' => 'backup', 'quantity' => 1, 'unit_price' => $s->price, 'line_total' => $s->price]);
+
+        return $s;
+    }
+
+    private function typesResponse(string $monthly = '3.20')
+    {
+        return Http::response(['storage_box_types' => [[
+            'name' => 'bx11', 'size' => 1099511627776, 'subaccounts_limit' => 100,
+            'snapshot_limit' => 10, 'automatic_snapshot_limit' => 10, 'prices' => [[
+                'location' => 'fsn1', 'currency' => 'EUR', 'price_monthly' => ['net' => $monthly], 'setup_fee' => ['net' => '0.00'],
+            ]],
+        ]], 'meta' => ['pagination' => ['last_page' => 1]]]);
+    }
+
+    public function test_a_supplier_price_rise_after_payment_blocks_the_legacy_paid_post(): void
+    {
+        $this->mapPlan();
+        $s = $this->service($this->server());
+        Http::fake(['*/storage_box_types*' => $this->typesResponse('8.00'), '*' => Http::response(['storage_boxes' => []])]);
+        $this->assertFalse((new HetznerStorageProvisioner())->create($s)->ok);
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'storage_box_types'));
+        Http::assertNotSent(fn ($r) => $r->method() === 'POST');
+        $this->assertEmpty($s->fresh()->provision_meta['hetzner_create_attempted_at'] ?? null);
+    }
+
+    public function test_an_unpaid_box_cannot_trigger_a_new_supplier_purchase(): void
+    {
+        $this->mapPlan();
+        $s = $this->service($this->server());
+        $s->invoices()->update(['status' => 'partial', 'paid' => 1]);
+        Http::fake(['*' => Http::response(['storage_boxes' => []])]);
+        $this->assertFalse((new HetznerStorageProvisioner())->create($s)->ok);
+        Http::assertNotSent(fn ($r) => $r->method() === 'POST');
     }
 
     private function mapPlan(string $plan = 'sn_backup_2', string $type = 'bx11'): void
@@ -124,6 +165,7 @@ class HetznerStorageProvisioningTest extends TestCase
         $service = $this->service($server, ["password" => "PASSWORD-THAT-IS-NOT-THE-BOX"]);
 
         Http::fake([
+            'api.hetzner.com/v1/storage_box_types*' => $this->typesResponse(),
             "api.hetzner.com/v1/storage_boxes?*" => Http::response(["storage_boxes" => []], 200),
             "api.hetzner.com/v1/storage_boxes"   => Http::response(["storage_box" => $this->box(["name" => "sn-svc-".$service->id])], 201),
         ]);
@@ -175,6 +217,7 @@ class HetznerStorageProvisioningTest extends TestCase
         $service = $this->service($server);
 
         Http::fake([
+            'api.hetzner.com/v1/storage_box_types*' => $this->typesResponse(),
             'api.hetzner.com/v1/storage_boxes?*' => Http::response(['storage_boxes' => []], 200),
             'api.hetzner.com/v1/storage_boxes'   => Http::response(['storage_box' => $this->box(['name' => 'sn-svc-'.$service->id])], 201),
         ]);
@@ -213,6 +256,7 @@ class HetznerStorageProvisioningTest extends TestCase
         $posts = 0;
 
         Http::fake(function ($request) use (&$posts) {
+            if (str_contains($request->url(), 'storage_box_types')) return $this->typesResponse();
             if ($request->method() === 'POST') {
                 $posts++;
 
@@ -303,6 +347,7 @@ class HetznerStorageProvisioningTest extends TestCase
         $listCall = 0;
 
         Http::fake(function ($req) use ($name, &$listCall) {
+            if (str_contains($req->url(), 'storage_box_types')) return $this->typesResponse();
             if ($req->method() === 'POST') {
                 throw new ConnectionException('timeout');
             }

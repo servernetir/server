@@ -131,18 +131,59 @@ class HetznerStorageCosts
         ], JSON_UNESCAPED_UNICODE));
     }
 
-    /** @return array<string,int> نوع → سنتِ یورو */
+    /** All legacy packages use the same region as the provisioning driver. */
     public function types(): array
     {
-        $raw = Setting::get(self::SETTING);
+        $location = (string) config('provisioning.hetzner_storage.location', 'fsn1');
+        $raw = Setting::get(self::CATALOG_SETTING);
+        if (filled($raw)) {
+            $catalog = json_decode($raw, true);
+            if (! is_array($catalog) || ($catalog['currency'] ?? null) !== 'EUR'
+                || ! $this->isFresh($catalog) || ! is_array($catalog['plans'] ?? null)) {
+                return [];
+            }
+            $book = [];
+            foreach ($catalog['plans'] as $key => $p) {
+                if (! is_array($p) || ($p['location'] ?? null) !== $location || empty($p['type'])
+                    || $key !== 'sn_storage_box_'.$p['type'].'_'.$location
+                    || ! is_int($p['net_monthly_cents'] ?? null) || $p['net_monthly_cents'] <= 0
+                    || ! $this->isFresh($p + ['at' => $catalog['at']])) {
+                    continue;
+                }
+                $book[$p['type']] = $p['net_monthly_cents'];
+            }
 
-        if (blank($raw)) {
+            return $book;
+        }
+
+        // Compatibility only for installations that have never synchronized
+        // a full catalog. Never revive a removed type or a stale snapshot.
+        $data = json_decode((string) Setting::get(self::SETTING), true);
+        if (! is_array($data) || ! $this->isFresh($data) || ($data['location'] ?? null) !== $location) {
             return [];
         }
 
-        $data = json_decode((string) $raw, true);
-
         return is_array($data['types'] ?? null) ? $data['types'] : [];
+    }
+
+    /** Resolve the exact legacy type/region without changing the product or its SKU. */
+    public function offerForBilling(string $plan): ?array
+    {
+        $type = $this->typeFor($plan);
+        if (! $type) {
+            return null;
+        }
+        $region = (string) config('provisioning.hetzner_storage.location', 'fsn1');
+        $key = $this->isCatalogPlan($plan) ? $plan : 'sn_storage_box_'.$type.'_'.$region;
+        $meta = $this->metadataForPlan($key);
+        if (! $meta || ! $this->isFresh($meta) || ($meta['currency'] ?? null) !== 'EUR'
+            || ($meta['type'] ?? null) !== $type || $key !== 'sn_storage_box_'.$type.'_'.($meta['location'] ?? '')
+            || ! is_int($meta['net_monthly_cents'] ?? null) || $meta['net_monthly_cents'] <= 0
+            || ! is_int($meta['net_setup_cents'] ?? null) || $meta['net_setup_cents'] < 0) {
+            return null;
+        }
+
+        return $meta;
     }
 
     /** نوعِ هتزنرِ متناظر با پلنِ ما — `null` یعنی این پلن اصلاً از هتزنر نیست */
@@ -154,13 +195,7 @@ class HetznerStorageCosts
         return filled($map[$plan] ?? null) ? (string) $map[$plan] : null;
     }
 
-    /**
-     * بهای تمام‌شدهٔ **ماهانه** به تومان.
-     *
-     * `null` یعنی «نمی‌دانیم» و هرگز نباید «رایگان» خوانده شود — فراخوان در آن
-     * حالت کف نمی‌گذارد ولی فریاد ثبت می‌شود. بستنِ فروش هم جواب نبود: یک کشِ
-     * خالی نباید محصولِ سالم را بی‌صدا از فروشگاه بیرون بگذارد.
-     */
+    /** Missing costs are unavailable. Financial gates require a positive verified floor. */
     public function monthlyToman(string $plan): ?int
     {
         $type = $this->typeFor($plan);
@@ -169,11 +204,13 @@ class HetznerStorageCosts
             return null;   // پلنِ غیرِ هتزنر — به این کف ربطی ندارد
         }
 
-        $meta = $this->metadataForPlan($plan);
-        if ($this->isCatalogPlan($plan) && (! $meta || ! $this->isFresh($meta))) return null;
-        $net = $meta ? ($meta['net_monthly_cents'] ?? null) : ($this->types()[$type] ?? null);
+        $meta = $this->offerForBilling($plan);
+        $net = $meta['net_monthly_cents'] ?? null;
+        if (! $this->isCatalogPlan($plan) && blank(Setting::get(self::CATALOG_SETTING))) {
+            $net = $this->types()[$type] ?? null;
+        }
 
-        if ($net === null || (int) $net <= 0) {
+        if (! is_int($net) || $net <= 0) {
             ErrorTracker::noteOnce('pricing',
                 'بهای تمام‌شدهٔ نوعِ «'.$type.'» در کشِ کاتالوگ نیست — کفِ قیمت برای پلنِ '
                 .$plan.' اعمال نشد. یک بار `hetzner:storage-catalog` را بزنید.', 3600);

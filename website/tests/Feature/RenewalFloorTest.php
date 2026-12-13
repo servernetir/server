@@ -34,7 +34,7 @@ class RenewalFloorTest extends TestCase
         ]);
 
         Setting::put('pricing_fx_fee_pct_hetzner', '10');
-        Setting::put('pricing_rate_override', '250000');
+        \Tests\Support\NavasanRates::store(['EUR' => 250000]);
 
         HetznerStorageCosts::remember(['bx11' => 320], 'fsn1');
     }
@@ -139,5 +139,62 @@ class RenewalFloorTest extends TestCase
         app(ServiceController::class)->issueInvoice($s);
 
         $this->assertSame(100_000, (int) $s->fresh()->price);
+    }
+
+    private function pricedBackup(int $monthly = 400): Service
+    {
+        $this->seedCosts();
+        $server = \App\Models\Server::create(['name' => 'Storage fixture', 'type' => 'hetzner_storage',
+            'hostname' => 'api.hetzner.com', 'status' => 'active']);
+        HetznerStorageCosts::rememberCatalog(['sn_storage_box_bx11_fsn1' => [
+            'type' => 'bx11', 'location' => 'fsn1', 'net_monthly_cents' => $monthly, 'net_setup_cents' => 0,
+        ]], $server->id);
+
+        return $this->service(['server_id' => $server->id, 'billing_mode' => 'cycle', 'provision_status' => 'done']);
+    }
+
+    public function test_the_newer_catalogue_controls_automatic_backup_renewal_and_payment_after_discount(): void
+    {
+        $s = $this->pricedBackup();
+        $i = \App\Services\Billing\RenewalTerms::ensureInvoice($s);
+        $this->assertSame((int) ceil(1100000 * 1.05), $i->subtotal);
+        $check = app(\App\Services\Provisioning\StorageOrderReadiness::class);
+        $check->assertInvoice($i);
+        $i->update(['discount' => 1, 'total' => $i->total - 1]);
+        $this->assertSame($i->id, \App\Services\Billing\RenewalTerms::ensureInvoice($s)->id);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $check->assertInvoice($i->fresh());
+    }
+
+    public function test_stale_catalogue_cannot_fall_back_to_the_cheaper_old_book(): void
+    {
+        $s = $this->pricedBackup();
+        $this->travel(2)->days();
+        HetznerStorageCosts::remember(['bx11' => 50], 'fsn1');
+        try {
+            \App\Services\Billing\RenewalTerms::ensureInvoice($s);
+            $this->fail('Stale catalogue');
+        } catch (\Illuminate\Validation\ValidationException) {
+            $this->assertSame(0, $s->invoices()->count());
+            $this->assertSame(700000, $s->fresh()->price);
+        }
+    }
+
+    public function test_a_mismatched_region_or_server_does_not_authorize_backup_checkout(): void
+    {
+        $s = $this->pricedBackup();
+        $s->price = 5000000;
+        $check = app(\App\Services\Provisioning\BackupCostGuard::class);
+        $check->beforeIssue($s, 0);
+        $s->server_id++;
+        try {
+            $check->beforeIssue($s, 0);
+            $this->fail('Unexpected server');
+        } catch (\Illuminate\Validation\ValidationException) {
+            $s->server_id--;
+        }
+        config(['provisioning.hetzner_storage.location' => 'hel1']);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $check->beforeIssue($s, 0);
     }
 }

@@ -37,7 +37,7 @@ class StorageMarginFloorTest extends TestCase
         ]);
 
         Setting::put('pricing_fx_fee_pct_hetzner', '10');
-        Setting::put('pricing_rate_override', '250000');
+        \Tests\Support\NavasanRates::store(['EUR' => 250000]);
 
         HetznerStorageCosts::remember(['bx11' => 320], 'fsn1');
     }
@@ -47,7 +47,7 @@ class StorageMarginFloorTest extends TestCase
         return Product::create([
             'name' => 'هاست بکاپ — BK-1T', 'slug' => 'backup-3', 'category' => 'shared',
             'group' => 'backup', 'plan' => 'sn_backup_3', 'currency_code' => 'IRT',
-            'price' => $monthlyPrice, 'cycle' => 'monthly', 'tax_percent' => 10,
+            'base_price_eur' => (string) ($monthlyPrice / 250000), 'price' => $monthlyPrice, 'cycle' => 'monthly', 'tax_percent' => 10,
             'is_active' => true,
         ]);
     }
@@ -110,7 +110,7 @@ class StorageMarginFloorTest extends TestCase
         $p = Product::create([
             'name' => 'هاست لینوکس — LX-2', 'slug' => 'linux-1', 'category' => 'shared',
             'group' => 'linux', 'plan' => 'sn_linux_1', 'currency_code' => 'IRT',
-            'price' => 170_000, 'cycle' => 'monthly', 'tax_percent' => 10, 'is_active' => true,
+            'base_price_eur' => '0.68', 'price' => 170_000, 'cycle' => 'monthly', 'tax_percent' => 10, 'is_active' => true,
         ]);
 
         $this->assertSame(0, app(HetznerStorageCosts::class)->floorToman('sn_linux_1', 12));
@@ -118,8 +118,8 @@ class StorageMarginFloorTest extends TestCase
             'کفِ فضای بکاپ نباید روی محصولی که از هتزنر نیست اثر بگذارد.');
     }
 
-    /** کشِ خالی ⇒ کفی نیست، ولی فروش هم بسته نمی‌شود */
-    public function test_an_empty_cost_cache_does_not_block_sales(): void
+    /** A zero display floor is never authorization to collect payment. */
+    public function test_an_empty_cost_cache_has_no_display_floor(): void
     {
         config(['provisioning.hetzner_storage.plans' => ['sn_backup_3' => 'bx11']]);
         Setting::put(HetznerStorageCosts::SETTING, null);

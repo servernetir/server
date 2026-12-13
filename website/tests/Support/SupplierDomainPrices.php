@@ -15,7 +15,7 @@ trait SupplierDomainPrices
         config(['services.openprovider.username' => 'u', 'services.openprovider.password' => 'p',
             'domain_pricing.supplier_vat_pct' => 0, 'domain_pricing.supplier_fee_pct' => 0,
             'domain_reseller.min_margin_pct' => 8]);
-        Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         Http::preventStrayRequests();
     }
 

@@ -37,6 +37,7 @@ class ProductInvoiceIssuer
 
         $unitPrice = (int) $service->price;
         $setupFee  = $product->effectiveSetup();
+        app(\App\Services\Provisioning\BackupCostGuard::class)->beforeIssue($service, $setupFee);
 
         $subtotal = $unitPrice + $setupFee;
         $tax      = $lineTax($unitPrice) + $lineTax($setupFee);
