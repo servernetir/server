@@ -862,6 +862,11 @@ class SiteController extends Controller
         $add('official');
 
         $urls = array_merge($urls, \App\Support\InternationalMarket::sitemapEntries());
+        try {
+            $urls = array_merge($urls, \App\Services\EditorialPublication::localizedSitemap());
+        } catch (\Illuminate\Database\QueryException) {
+            // Keep the rest of the sitemap available during a database outage.
+        }
 
         return collect($urls)->unique('loc')->values()->all();
     }

@@ -93,7 +93,7 @@
         </aside>
         @include('partials.growth-guides', ['growthPage' => 'article-gpu-servers-for-ai'])
         @endif
-        <article class="blog-prose docs-prose" id="bp-article">{!! $doc['content'] !!}</article>
+        <article class="blog-prose docs-prose" id="bp-article">{!! app(\App\Services\EditorialPublication::class)->articleBody($doc['content'] ?? '', app()->getLocale(), 'kb', $doc['slug'], $doc['category'] ?? '') !!}</article>
 
         @if(!empty($doc['tags']))
         <div class="blog-post-tags">

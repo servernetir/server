@@ -101,7 +101,7 @@
     <div class="bp-layout">
 
       <div class="bp-col">
-        <article class="blog-prose reveal" id="bp-article">{!! $post['content'] ?? '' !!}</article>
+        <article class="blog-prose reveal" id="bp-article">{!! app(\App\Services\EditorialPublication::class)->articleBody($post['content'] ?? '', app()->getLocale(), 'blog', $post['slug'], $post['category'] ?? '') !!}</article>
         @if(app()->getLocale() === 'fa' && $post['slug'] === 'iranian-discord-servers')
           <aside class="sla-doc">
             <h2>دنبال «دیسکورد ایرانی» برای گروه خودتان هستید؟</h2>

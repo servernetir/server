@@ -10,8 +10,10 @@ use App\Models\Invoice;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Services\Billing\BillingLifecycleActions;
+use App\Services\Billing\RenewalTerms;
 use App\Services\Cloud\AezaClient;
 use App\Services\Cloud\AezaLifecycleReview;
+use App\Services\Cloud\CloudOrderIssue;
 use App\Services\Notify\AdminNotifier;
 use App\Services\Provisioning\ProvisioningService;
 use App\Services\SystemHealth;
@@ -151,11 +153,88 @@ class AezaLifecycleReviewTest extends TestCase
         foreach ([$url, '/en/account/servers'] as $page) {
             $this->get($page)->assertOk()->assertSee('data-cloud-order-issue="suspended"', false)
                 ->assertSee('Access to this server is suspended')
-                ->assertSee('/en/account/invoices', false)->assertDontSee('id="cb-steps"', false)
+                ->assertDontSee('data-renewal-pay', false)
+                ->assertSee('/en/account/tickets', false)->assertDontSee('id="cb-steps"', false)
                 ->assertDontSee('prolong_wait')->assertDontSee('>Running<', false);
         }
         $this->getJson($url.'/status')->assertJsonPath('ready', false);
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    private function renewal(Service $service, array $attributes = [], string $operation = 'renewal'): Invoice
+    {
+        $invoice = Invoice::create($attributes + [
+            'customer_id' => $service->customer_id, 'service_id' => $service->id,
+            'kind' => 'service', 'currency_code' => 'IRT', 'subtotal' => 130000, 'tax' => 0,
+            'total' => 130000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now()->subDays(5),
+            'due_at' => RenewalTerms::serviceDeadline($service),
+        ]);
+        $invoice->items()->create(['title' => 'Fixture', 'quantity' => 1, 'unit_price' => 130000,
+            'line_total' => 130000, 'marketing_context' => ['operation' => $operation]]);
+
+        return $invoice;
+    }
+
+    public function test_both_surfaces_link_only_the_current_payable_renewal_and_show_the_balance(): void
+    {
+        Http::fake();
+        $service = $this->service(['status' => 'suspended', 'next_due_at' => '2026-11-05']);
+        $service->cloudInstance->update(['status' => 'unknown', 'ipv4' => '192.0.2.7', 'ready_notified_at' => now(), 'meta' => [
+            'provider_lifecycle_review' => ['reason' => 'expired'],
+        ]]);
+        $this->actingAs($service->customer, 'customer');
+        $this->renewal($service, ['status' => 'canceled']);
+        $valid = $this->renewal($service, ['paid' => 10000]);
+        $this->renewal($service, ['due_at' => now()->subMonth()]);
+        $this->renewal($service, ['kind' => 'hosting_upgrade']);
+        $this->renewal($service, [], 'purchase');
+        $other = $this->service(['next_due_at' => '2026-11-05']);
+        $this->renewal($service, ['customer_id' => $other->customer_id]);
+        $this->renewal($other, ['customer_id' => $service->customer_id]);
+        $this->assertSame($valid->id, CloudOrderIssue::renewalInvoice($service)->id);
+        $before = $valid->fresh()->getRawOriginal();
+        foreach (['' => 'fa', '/en' => 'en'] as $prefix => $lang) {
+            foreach (['/account/servers', '/account/cloud/'.$service->id] as $path) {
+                $page = $this->get($prefix.$path)->assertOk()
+                    ->assertSee('data-renewal-invoice', false)->assertSee($valid->number)
+                    ->assertSee(__('cloud-order.suspended.pay', [], $lang))
+                    ->assertSee(invoice_money(120000, 'IRT'))->assertDontSee('prolong_wait');
+                $this->assertStringContainsString($prefix.'/account/invoices/'.$valid->id.'" data-renewal-pay', $page->getContent());
+                $this->assertSame(1, substr_count($page->getContent(), 'data-renewal-pay'));
+                $this->assertSame(1, preg_match_all('~/account/invoices/[0-9]+"~', $page->getContent()));
+            }
+        }
+        $this->assertSame($before, $valid->fresh()->getRawOriginal());
+        $this->assertSame('suspended', $service->fresh()->status);
+        Http::assertNothingSent();
+    }
+
+    public function test_ambiguous_paid_and_ineligible_renewals_never_request_payment(): void
+    {
+        Http::fake();
+        $service = $this->service(['status' => 'suspended', 'next_due_at' => '2026-11-05']);
+        $this->actingAs($service->customer, 'customer');
+        $invoice = $this->renewal($service);
+        $second = $this->renewal($service);
+        $this->assertNull(CloudOrderIssue::renewalInvoice($service));
+        $second->update(['status' => 'canceled']);
+        $this->assertSame($invoice->id, CloudOrderIssue::renewalInvoice($service)->id);
+        foreach ([
+            ['billing_mode' => 'hourly'], ['status' => 'active'], ['provision_meta' => ['staff_suspend' => true]],
+            ['currency_code' => 'EUR'], ['next_due_at' => '2026-12-05'],
+        ] as $changes) {
+            $this->assertNull(CloudOrderIssue::renewalInvoice($service->fresh()->forceFill($changes)));
+        }
+        $deleted = $service->fresh();
+        $deleted->cloudInstance->status = 'deleted';
+        $this->assertNull(CloudOrderIssue::renewalInvoice($deleted));
+        $invoice->update(['status' => 'paid', 'paid' => 130000, 'paid_at' => now()]);
+        $this->assertNull(CloudOrderIssue::renewalInvoice($service));
+        $this->renewal($service);
+        $this->get('/en/account/cloud/'.$service->id)->assertOk()->assertDontSee('data-renewal-pay', false)
+            ->assertSee('Contact support')->assertDontSee('Pay renewal invoice')
+            ->assertDontSee('/account/invoices/', false);
+        Http::assertNothingSent();
     }
 
     public function test_scheduled_refresh_discovers_delivered_servers_and_keeps_the_first_suspension_time(): void
