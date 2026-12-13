@@ -57,6 +57,7 @@ import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import hosting_renewal_scope as hosting_renewal
 import renewal_card_scope as renewal_card
 import domain_lookup_exact_scope as domain_lookup_exact
 import finance_mobile_scope as finance_mobile
@@ -152,6 +153,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (admin_radar.RELEASE, storage_box_access.R
                                        finance_center.RELEASE,
                                        finance_tax_review.RELEASE,
                                        finance_sidebar.RELEASE,
+                                       hosting_renewal.RELEASE,
                                        renewal_card.RELEASE,
                                        domain_lookup_exact.RELEASE,
                                        finance_mobile.RELEASE,
