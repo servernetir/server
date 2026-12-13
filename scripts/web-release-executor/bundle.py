@@ -109,6 +109,7 @@ import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
+import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -175,6 +176,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    admin_radar.RELEASE: admin_radar.RELEASE + '-profile.json',
     storage_box_access.RELEASE: storage_box_access.RELEASE + '-profile.json',
     storage_box_preview.RELEASE: storage_box_preview.RELEASE + '-profile.json',
     gpu_workspace.RELEASE: gpu_workspace.RELEASE + '-profile.json',
@@ -367,7 +369,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -423,6 +425,8 @@ def profile(release=RELEASE):
         require(header_drawer_parity.matches(enrolled, header_drawer_parity.PROFILE_DIGEST), 'invalid_header_drawer_parity_profile')
     if release == community_intro_languages.RELEASE:
         require(community_intro_languages.matches(enrolled, community_intro_languages.PROFILE_DIGEST), 'invalid_community_intro_languages_profile')
+    if release == admin_radar.RELEASE:
+        require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST), 'invalid_admin_radar_profile')
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST), 'invalid_storage_box_access_profile')
     if release == storage_box_preview.RELEASE:
@@ -799,6 +803,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == admin_radar.RELEASE:
+        require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST)
+                and admin_radar.matches(rows, admin_radar.ROWS_DIGEST), 'invalid_admin_radar_scope')
+        return
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST)
                 and storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST), 'invalid_storage_box_access_scope')
@@ -1193,6 +1201,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
+    if enrolled['release'] == admin_radar.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_admin_radar_overlays')
     if enrolled['release'] == storage_box_access.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
     if enrolled['release'] == storage_box_preview.RELEASE:

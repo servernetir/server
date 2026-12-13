@@ -47,6 +47,7 @@ import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
+import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -260,6 +261,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == admin_radar.RELEASE and not admin_radar.matches(rows, admin_radar.ROWS_DIGEST):
+        raise ReleaseError('invalid_admin_radar_transaction_scope')
     if release == storage_box_access.RELEASE and not storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST):
         raise ReleaseError('invalid_storage_box_access_transaction_scope')
     if release == storage_box_preview.RELEASE and not storage_box_preview.matches(rows, storage_box_preview.ROWS_DIGEST):
