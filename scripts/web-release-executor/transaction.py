@@ -45,6 +45,7 @@ import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import market_desk_scope as market_desk
 import hosting_renewal_scope as hosting_renewal
 import renewal_cost_scope as renewal_cost
 import renewal_card_scope as renewal_card
@@ -307,6 +308,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_finance_tax_review_transaction_scope')
     if release == finance_sidebar.RELEASE and not finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_sidebar_transaction_scope')
+    if release == market_desk.RELEASE and not market_desk.matches(rows, market_desk.ROWS_DIGEST):
+        raise ReleaseError('invalid_market_desk_transaction_scope')
     if release == hosting_renewal.RELEASE and not hosting_renewal.matches(rows, hosting_renewal.ROWS_DIGEST):
         raise ReleaseError('invalid_hosting_renewal_transaction_scope')
     if release == renewal_cost.RELEASE and not renewal_cost.matches(rows, renewal_cost.ROWS_DIGEST):
