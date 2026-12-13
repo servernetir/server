@@ -163,7 +163,7 @@ def main():
             os.fsync(fd)
         finally:
             os.close(fd)
-    print(json.dumps({'status': 'reviewed_header_drawer_profile_enrolled', 'commit': args.commit,
+    print(json.dumps({'status': 'reviewed_community_intro_profile_enrolled', 'commit': args.commit,
                       'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + 1,
                       'backup': str(backup), 'owner_policy_changed': False}))
 
