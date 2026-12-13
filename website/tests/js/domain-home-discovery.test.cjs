@@ -25,7 +25,7 @@ const response=(extra={},top={})=>({ok:true,json:async()=>({result:{domain:'bran
 test('legacy envelope works without any promo fields; shared script and duplicate module do not double-submit',async()=>{
  const calls=[];const e=setup(async(_u,opt)=>{calls.push(JSON.parse(opt.body));return response();});
  try{
-  e.w.eval(code);submit(e);await settle();assert.equal(calls.length,1);assert.deepEqual(calls[0],{domain:'brand.com'});
+  e.w.eval(code);submit(e);await settle();assert.equal(calls.length,1);assert.deepEqual(calls[0],{domain:'brand.com',exact_only:true});
   assert.equal(e.doc.getElementById('domain-form'),null);assert.ok(e.doc.querySelector('.ddh-cart'));assert.equal(e.doc.querySelector('del'),null);
   assert.equal(e.doc.querySelector('.ddh-cart').href,'https://servernet.cloud/en/domains?q=brand.com');
   assert.equal(e.doc.querySelector('.ddh-ideas').href,'https://servernet.cloud/en/domains?q=brand.com');
@@ -56,6 +56,24 @@ test('local suffix chip fills the new input without submitting or inventing a br
   const input=e.doc.getElementById('discovery-domain-input');input.value='brand.co.uk';
   e.doc.querySelector('#discovery-tld-strip [data-tld=".net"]').click();assert.equal(input.value,'brand.net');assert.equal(calls,0);
   input.value='';e.doc.querySelector('#discovery-tld-strip [data-tld=".com"]').click();assert.equal(input.value,'');assert.equal(calls,0);
+ }finally{e.w.close();}
+});
+test('a taken name returns immediately and only checks a second suffix after a click',async()=>{
+ const calls=[];
+ const e=setup(async(_url,opt)=>{
+  const body=JSON.parse(opt.body);calls.push(body);
+  return response({domain:body.domain,state:'taken',available:false,orderable:false,price:null,cart_url:null});
+ });
+ try{
+  submit(e);await settle();
+  assert.deepEqual(calls,[{domain:'brand.com',exact_only:true}]);
+  const result=e.doc.getElementById('discovery-domain-result');
+  assert.equal(result.querySelector('.ddh-cart, .dr-price, [data-check="brand.com"]'),null);
+  assert.ok(result.querySelector('.ddh-ideas'));
+  result.querySelector('[data-check="brand.net"]').click();await settle();
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[1],{domain:'brand.net',exact_only:true});
+  assert.equal(result.querySelector('.dr-domain').textContent,'brand.net');
  }finally{e.w.close();}
 });
 test('unavailable legacy response keeps supplied suggestion URLs and adds a separate exact-query ideas CTA',async()=>{

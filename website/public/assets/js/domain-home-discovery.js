@@ -102,7 +102,7 @@
     const message = isExpired ? t.i18nPromotionExpired : paused ? t.i18nAvailable : taken ? t.i18nTaken
       : state === 'unsupported' ? t.i18nUnsupported
       : state === 'no_price' || state === 'noPrice' ? t.i18nNoprice : t.i18nUnchecked;
-    const shortcuts = paused ? quickChecks(domain) : '';
+    const shortcuts = paused || (taken && !suggestions) ? quickChecks(domain) : '';
     result.innerHTML = '<div class="dr-row">' + headline(domain, paused ? 'pending' : taken ? 'taken' : 'info', message, paused ? t.i18nPaused : '')
       + (shortcuts ? '<div class="ddh-checks">' + shortcuts + '</div>' : '') + controls(submitted, !paused && !taken && state !== 'unsupported') + '</div>'
       + (suggestions ? '<div class="dr-suggest"><p>' + esc(t.i18nSuggest) + '</p><div class="dr-alts">' + suggestions + '</div></div>' : '');
@@ -149,7 +149,7 @@
     result.innerHTML = '<div class="dr-row"><span class="dr-spin" aria-hidden="true"></span><span class="dr-msg">' + esc(t.i18nChecking) + '</span></div>';
     let invalid = false;
     try {
-      const request = fetch(form.dataset.endpoint, {method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({domain:submitted})});
+      const request = fetch(form.dataset.endpoint, {method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({domain:submitted,exact_only:true})});
       timeoutTimer = setTimeout(() => controller.abort(), 30000);
       try { window.ServerNetAnalytics?.domainSearch?.(submitted); } catch (_) { /* Optional analytics */ }
       const response = await request;
