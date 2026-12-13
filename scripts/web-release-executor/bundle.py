@@ -82,6 +82,7 @@ import careers_menu_languages_scope as careers_menu_languages
 import careers_role_sync_scope as careers_role_sync
 import web_design_menu_languages_scope as web_design_menu_languages
 import seo_services_menu_languages_scope as seo_services_menu_languages
+import header_drawer_parity_scope as header_drawer_parity
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -193,6 +194,7 @@ PROFILE_NAMES = {
     careers_role_sync.RELEASE: careers_role_sync.RELEASE + '-profile.json',
     web_design_menu_languages.RELEASE: web_design_menu_languages.RELEASE + '-profile.json',
     seo_services_menu_languages.RELEASE: seo_services_menu_languages.RELEASE + '-profile.json',
+    header_drawer_parity.RELEASE: header_drawer_parity.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
@@ -412,6 +414,8 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == header_drawer_parity.RELEASE:
+        require(header_drawer_parity.matches(enrolled, header_drawer_parity.PROFILE_DIGEST), 'invalid_header_drawer_parity_profile')
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST), 'invalid_storage_box_access_profile')
     if release == storage_box_preview.RELEASE:
@@ -909,6 +913,10 @@ def validate_scope(rows, enrolled):
     if release == seo_services_menu_languages.RELEASE:
         require(seo_services_menu_languages.matches(enrolled, seo_services_menu_languages.PROFILE_DIGEST) and seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST),
                 'invalid_seo_services_menu_languages_scope')
+        return
+    if release == header_drawer_parity.RELEASE:
+        require(header_drawer_parity.matches(enrolled, header_drawer_parity.PROFILE_DIGEST) and header_drawer_parity.matches(rows, header_drawer_parity.ROWS_DIGEST),
+                'invalid_header_drawer_parity_scope')
         return
     if release == about_menu_languages.RELEASE:
         require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST) and about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST),
