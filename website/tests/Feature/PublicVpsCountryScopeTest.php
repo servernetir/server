@@ -112,6 +112,48 @@ class PublicVpsCountryScopeTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_public_vps_rows_render_native_french_and_arabic_cpu_kinds(): void
+    {
+        $shared = $this->plan('shared-fixture', 'de-frankfurt');
+        $dedicated = $this->plan('dedicated-fixture', 'tr-istanbul', ['cpu_kind' => 'dedicated']);
+        $offers = collect([$shared, $dedicated]);
+        $locations = collect([
+            'de-frankfurt' => $this->location('de-frankfurt', 'DE'),
+            'tr-istanbul' => $this->location('tr-istanbul', 'TR'),
+        ]);
+        $catalog = app(PublicVpsCatalog::class);
+        $expected = [
+            'fr' => ['shared-fixture' => 'vCPU partagés', 'dedicated-fixture' => 'vCPU dédiés'],
+            'ar' => ['shared-fixture' => 'معالج افتراضي مشترك', 'dedicated-fixture' => 'معالج افتراضي مخصص'],
+        ];
+
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $rows = $catalog->rows(null, $offers, collect(), $locations);
+            $this->assertCount(2, $rows);
+            $bySlug = array_column($rows, null, 'slug');
+            foreach ($offers as $plan) {
+                $row = $bySlug[$plan->slug];
+                $this->assertSame($expected[$locale][$plan->slug] ?? $plan->cpuKindLabel($locale), $row['cpu_kind']);
+                $this->assertSame($plan->location_code, $row['location']);
+                $this->assertSame((int) $plan->vcpu, $row['cpu']);
+                $this->assertSame((int) $plan->ram_mb, $row['ram_mb']);
+                $this->assertGreaterThan(0, $row['monthly']);
+                $this->assertStringContainsString('plan='.$plan->slug, $row['monthly_url']);
+                $this->assertStringContainsString('cycle=monthly', $row['monthly_url']);
+                $this->assertNull($row['hourly_url']);
+            }
+            if (isset($expected[$locale])) {
+                $html = view('partials.vps-plan-table', ['hourlyPage' => true, 'vpsRows' => $rows])->render();
+                foreach ($expected[$locale] as $label) {
+                    $this->assertStringContainsString(e($label), $html);
+                }
+                $this->assertStringNotContainsString('پردازندهٔ', $html);
+            }
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_inactive_canonical_city_offer_still_dominates_its_visible_alias(): void
     {
         $canonical = $this->plan('canonical-cheap', 'tr-istanbul');
