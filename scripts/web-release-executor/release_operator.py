@@ -58,6 +58,7 @@ import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
+import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -134,7 +135,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                        reception_cdr.RELEASE,
                                        reception_summary_report.RELEASE,
                                        reception_ring_fallback.RELEASE,
