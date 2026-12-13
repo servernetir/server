@@ -27,6 +27,8 @@ final class RobotGpuPresentation
                 ->sellable()->pluck('id')->all() : [];
         $tax = Schema::hasTable('settings') ? CloudStoreController::taxPercent() : 0;
         $cards = [];
+        $locale = app()->getLocale();
+        $useCatalogLocation = in_array($locale, ['ru', 'az', 'fr', 'ar'], true);
         foreach (RobotGpuCatalog::ids() as $id) {
             $spec = RobotGpuCatalog::specs($id);
             $offers = [];
@@ -48,9 +50,18 @@ final class RobotGpuPresentation
                 $first = $month + $setup;
                 $first += (int) round($first * $tax / 100);
                 $loc = $locations->get($code);
+                $locationLabel = __('dedicated_gpu.location_'.$site);
+
+                if (! $useCatalogLocation) {
+                    $locationLabel = $loc?->label() ?: $locationLabel;
+                } elseif (filled($manualLabel = $loc?->getAttribute('label_'.$locale))) {
+                    $locationLabel = $manualLabel;
+                }
+                // These are fixed sites. A provider's raw city or a country
+                // capital placeholder is not a localized name for this offer.
                 $canOrder = $verified && in_array($plan->id, $eligibleIds, true);
                 $offers[] = [
-                    'location' => $loc?->label() ?: __('dedicated_gpu.location_'.$site),
+                    'location' => $locationLabel,
                     'monthly' => $month > 0 ? cloud_price($month) : null,
                     'setup' => $month > 0 ? cloud_price($setup) : null,
                     'first' => $month > 0 ? cloud_price($first) : null,

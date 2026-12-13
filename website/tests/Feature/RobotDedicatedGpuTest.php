@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\Account\CloudStoreController;
 use App\Models\CloudInstance;
+use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Models\CloudProviderOperation;
 use App\Models\CloudSshKey;
@@ -386,6 +387,57 @@ class RobotDedicatedGpuTest extends TestCase
         $this->assertStringContainsString($plan->slug, app(RobotGpuPresentation::class)->cards()[0]['offers'][0]['url']);
         Carbon::setTestNow(now()->addMinutes(91));
         $this->assertNull(app(RobotGpuPresentation::class)->cards()[0]['offers'][0]['monthly']);
+        $this->assertSame(0, $this->purchases);
+    }
+
+    public function test_public_offer_location_uses_native_fixed_site_copy_when_catalog_city_is_incomplete(): void
+    {
+        $this->sync();
+        $presentation = app(RobotGpuPresentation::class);
+        $labels = [
+            'ru' => ['Хельсинки, Финляндия', 'Фалькенштайн, Германия'],
+            'az' => ['Helsinki, Finlandiya', 'Falkenştayn, Almaniya'],
+            'fr' => ['Helsinki, Finlande', 'Falkenstein, Allemagne'],
+            'ar' => ['هلسنكي، فنلندا', 'فالكنشتاين، ألمانيا'],
+        ];
+        $original = [];
+        foreach (['fa', 'en', 'tr', ...array_keys($labels)] as $locale) {
+            app()->setLocale($locale);
+            $original[$locale] = $presentation->cards(false);
+        }
+
+        // Read-only acceptance's two known physical sites are stable even when
+        // the dynamic cloud catalogue is missing one city or uses a raw label.
+        $helsinki = CloudLocation::where('code', 'fi-helsinki')->firstOrFail();
+        $falkenstein = CloudLocation::where('code', 'de-falkenstein')->firstOrFail();
+        $helsinki->forceFill(['city' => 'Raw Provider City', 'label_en' => 'Reviewed public location'])->save();
+        $falkenstein->forceFill(['city' => ''])->save();
+
+        foreach ($labels as $locale => [$fi, $de]) {
+            app()->setLocale($locale);
+            $cards = $presentation->cards(false);
+            $expected = $original[$locale];
+            $seen = [];
+            foreach ($cards as $i => $card) {
+                $siteLabels = count($card['offers']) === 1 ? [$fi] : [$fi, $de];
+                $this->assertSame($siteLabels, array_column($card['offers'], 'location'), $locale);
+                foreach ($card['offers'] as $j => $offer) {
+                    $this->assertNull($offer['url'], $locale.' is informational only');
+                    $expected[$i]['offers'][$j]['location'] = $siteLabels[$j];
+                }
+                $seen = array_merge($seen, $siteLabels);
+            }
+            $this->assertSame($expected, $cards, $locale.' changes fields outside location copy');
+            $this->assertContains($fi, $seen);
+            $this->assertContains($de, $seen);
+            $html = view('partials.dedicated-gpu', ['dedicatedCards' => $cards])->render();
+            $this->assertStringContainsString('<h4>'.e($fi).'</h4>', $html);
+            $this->assertStringContainsString('<h4>'.e($de).'</h4>', $html);
+            $this->assertStringNotContainsString('Raw Provider City', $html);
+        }
+
+        app()->setLocale('en');
+        $this->assertSame('Reviewed public location', $presentation->cards(false)[0]['offers'][0]['location']);
         $this->assertSame(0, $this->purchases);
     }
 

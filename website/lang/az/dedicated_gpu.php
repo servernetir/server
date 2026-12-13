@@ -27,7 +27,7 @@ return [
     'quote_pending' => 'Təsdiqlənmiş qiymət və mövcudluq gözlənilir',
     'not_open' => 'Satış uyğunluğu təsdiqləndikdən sonra mövcud olacaq',
     'location_HEL1' => 'Helsinki, Finlandiya',
-    'location_FSN1' => 'Falkenstein, Almaniya',
+    'location_FSN1' => 'Falkenştayn, Almaniya',
     'notice' => 'Qiymətlər təsdiqlənmiş təklif və valyuta məzənnəsi ilə yenilənir. Çatdırılma təchizatçı təsdiqindən asılıdır və modelə görə bir neçə iş günü və ya daha çox çəkə bilər. Sifariş üçün şəxsiyyət və istifadə uyğunluğu təsdiqlənməlidir.',
     'checkout' => 'Ayrılmış GPU serveri: aylıq icarə və birdəfəlik quraşdırma haqqı. İlk ödəniş və yenilənmə qiyməti faktura zamanı təsdiqlənmiş təkliflə məzənnəyə əsaslanır.',
     'accept' => 'Şərtləri qəbul edirəm: çatdırılma ödəniş və təchizatçı təsdiqindən sonra həyata keçirilir. Xatırlatmalardan sonra yeniləməsəm, ödənilmiş dövrün sonunda server ləğv edilir və məlumatlar həmişəlik silinir. Ehtiyat nüsxələrinə mən cavabdehəm. İstifadəm qüvvədə olan qaydalara və satış uyğunluğuna uyğundur.',
