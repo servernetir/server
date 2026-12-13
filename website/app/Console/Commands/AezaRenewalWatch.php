@@ -74,8 +74,11 @@ class AezaRenewalWatch extends Command
 
                 $paidThrough = RenewalTerms::serviceDeadline($service);
                 if ($instance->status === 'deleted' || $paidThrough === null
-                    || ! $paidThrough->gt($expires->copy()->addHour())) {
-                    continue; // دورهٔ پرداخت‌شدهٔ مشتری هنوز زیر پوشش Aeza است
+                    || ! $paidThrough->gt($expires->copy()->addDay())) {
+                    // دورهٔ پرداخت‌شده زیر پوشش Aeza است. سررسید ما تا پایان روز تهران
+                    // است و انقضای Aeza ساعت دقیق ساخت؛ اختلاف چندساعتهٔ همان روز
+                    // یعنی مشتری هنوز پرداخت نکرده و نباید به‌جایش تمدید کنیم.
+                    continue;
                 }
                 $hoursLeft = (int) floor(now()->diffInHours($expires, false));
                 if ($hoursLeft > self::WARN_HOURS) { continue; }
