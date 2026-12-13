@@ -63,6 +63,10 @@ class WebDesignSolutionLanguagesTest extends TestCase
             self::assertSame(array_keys($reference), array_keys($copy));
             self::assertCount(101, $copy);
             foreach ($copy as $key => $value) {
+                if (! is_string($reference[$key])) {
+                    self::assertSame($reference[$key], $value, $locale.' '.$key);
+                    continue;
+                }
                 self::assertIsString($value, $locale.' '.$key);
                 self::assertNotSame('', trim($value), $locale.' '.$key);
                 if (! str_ends_with($key, '.href') && ! str_ends_with($key, '.icon')) {

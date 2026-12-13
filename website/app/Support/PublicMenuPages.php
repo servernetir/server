@@ -113,11 +113,17 @@ final class PublicMenuPages
 
         foreach ($reference as $key => $original) {
             $value = $copy[$key];
+            if (! is_string($original)) {
+                if ($value !== $original) {
+                    return false;
+                }
+                continue;
+            }
             if (! is_string($value) || trim($value) === '') {
                 return false;
             }
             $portable = str_ends_with($key, '.href') || str_ends_with($key, '.icon');
-            if ($locale !== 'en' && ! $portable && trim($value) === trim((string) $original)) {
+            if ($locale !== 'en' && ! $portable && trim($value) === trim($original)) {
                 return false;
             }
         }
