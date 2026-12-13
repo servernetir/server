@@ -3,6 +3,7 @@
 
 
 @push('head')
+<link rel="stylesheet" href="{{ asset_ver('assets/css/workspace-motion.css') }}">
 <style>
 .sn-domain{--ds-edge:var(--cw-border,var(--line-2));--ds-glass:var(--cw-glass,var(--surface));--ds-tint:color-mix(in srgb,var(--info) 9%,transparent);--ds-gap:clamp(14px,1.35vw,22px);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-gap);width:100%;min-width:0;container:domain / inline-size;color:var(--text);overflow-wrap:anywhere}
 .sn-domain :is(h1,h2,p,dl,dd,form,fieldset){margin:0}
@@ -161,13 +162,17 @@ html[data-theme=light] .ds-state.enabled{color:#007361}
         <g transform="translate(114 72) rotate(-17)">
           <g stroke="url(#ds-orbit)">
             <ellipse rx="108" ry="28" opacity=".3" stroke-dasharray="4 5"/>
+            <g stroke="#70fff1" stroke-linecap="round" stroke-dasharray=".1 99.9">
+              <ellipse class="wm-orbit" rx="108" ry="28" pathLength="100" stroke-width="14" opacity=".17"/>
+              <ellipse class="wm-orbit" rx="108" ry="28" pathLength="100" stroke-width="6"/>
+            </g>
             <circle r="57" fill="url(#ds-planet)" stroke-width="1.8"/>
             <g opacity=".68"><ellipse rx="27" ry="57"/><ellipse rx="47" ry="57"/>
               <path d="M0-57V57M-57 0H57M-51-26Q0-13 51-26M-51 26Q0 13 51 26M-36-44Q0-36 36-44M-36 44Q0 36 36 44"/>
             </g>
             <path d="M-65-17C-121-11-121 13-65 19S103 28 102 2Q102-12 64-16" stroke-width="2"/>
           </g>
-          <g fill="#4ddfda"><circle cx="-71" cy="18" r="4"/><circle cx="-71" cy="18" r="10" opacity=".15"/><circle cx="27" cy="-21" r="3"/><circle cx="-51" cy="-26" r="3"/></g>
+          <g fill="#4ddfda"><circle cx="-71" cy="18" r="4"/><circle class="wm-halo" cx="-71" cy="18" r="10" opacity=".15"/><circle cx="27" cy="-21" r="3"/><circle cx="-51" cy="-26" r="3"/></g>
           <circle cx="83" cy="15" r="4" fill="#68abff"/>
         </g>
       </svg>
