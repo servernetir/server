@@ -132,6 +132,30 @@ class CloudN8nLocalizationTest extends TestCase
         }
     }
 
+    public function test_public_and_console_heroes_localize_canvas_nodes(): void
+    {
+        $expected = [
+            'fa' => ['هوش مصنوعی', 'داده‌ها'],
+            'en' => ['AI', 'Data'],
+            'tr' => ['Yapay zekâ', 'Veri'],
+            'ru' => ['ИИ', 'Данные'],
+            'az' => ['Süni intellekt', 'Verilənlər'],
+            'fr' => ['IA', 'Données'],
+            'ar' => ['الذكاء الاصطناعي', 'البيانات'],
+        ];
+
+        foreach ($expected as $locale => [$ai, $data]) {
+            app()->setLocale($locale);
+            foreach ([false, true] as $n8nConsole) {
+                $html = view('partials.n8n-hero', compact('n8nConsole'))->render();
+                $this->assertStringContainsString('<div class="n8n-canvas" aria-hidden="true">', $html);
+                $this->assertStringContainsString('<use href="#i-sparkles"/></svg><bdi>'.e($ai).'</bdi>', $html);
+                $this->assertStringContainsString('<use href="#i-db"/></svg><bdi>'.e($data).'</bdi>', $html);
+                $this->assertStringContainsString('<use href="#i-code"/></svg>API', $html);
+            }
+        }
+    }
+
     public function test_real_customer_service_card_uses_each_new_language(): void
     {
         $expected = [
