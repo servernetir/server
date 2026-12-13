@@ -53,19 +53,26 @@ class DomainProcurement
             && Schema::hasColumn('domain_quotes', 'supplier_account_id');
     }
 
+    /** A generic account profile or a one-year unit price cannot lower the registry minimum. */
+    public static function minimumCreateMonths(string $tld): int
+    {
+        return strtolower(trim($tld, " .\t")) === 'ai' ? 24 : 12;
+    }
+
     /** Use one supported initial term; every competing account is quoted for that exact term. */
     public function initialRegistrationMonths(string $tld): int
     {
+        $minimum = self::minimumCreateMonths($tld);
         $periods = [];
         foreach (DomainSupplierAccount::eligibleForSales()->get() as $account) {
             if (! $account->saleEligible()) continue;
             $caps = $account->tldCapabilities($tld);
             if (! in_array('create', (array) ($caps['operations'] ?? []), true)) continue;
             foreach ((array) ($caps['period_months'] ?? []) as $months) {
-                if (is_int($months) && $months >= 12 && $months <= 120 && $months % 12 === 0) $periods[] = $months;
+                if (is_int($months) && $months >= $minimum && $months <= 120 && $months % 12 === 0) $periods[] = $months;
             }
         }
-        return $periods === [] ? 12 : min($periods);
+        return $periods === [] ? $minimum : min($periods);
     }
 
     public function quote(string $fqdn, string $operation, int $months, array $options = [], ?Domain $bound = null, ?int $customerId = null): DomainQuote
@@ -118,6 +125,12 @@ class DomainProcurement
             }
         }
         if ($best === null) {
+            // Only unanimous, verified availability can survive a funding rejection.
+            // No quote is persisted. Keep checkout, renewal and mixed errors fail-closed.
+            if ($this->searchReads && $operation === 'create' && $unavailable === 0
+                && array_unique(array_column($failures, 'reason')) === ['registration_paused']) {
+                throw new DomainProcurementException('registration_paused');
+            }
             // An authentication/price error must never become a taken result.
             throw new DomainProcurementException($unavailable > 0 && $failures === []
                 ? 'domain_unavailable' : 'no_eligible_supplier');
@@ -384,8 +397,12 @@ class DomainProcurement
             if ($balance instanceof \Throwable) throw $balance;
         } else $balance = $provider->probe();
         if (($balance['healthy'] ?? false) !== true || ! is_int($balance['balance_minor'] ?? null)
-            || ($balance['currency'] ?? null) !== $q['currency'] || $balance['balance_minor'] < $debit) {
+            || ($balance['currency'] ?? null) !== $q['currency']) {
             throw new DomainProcurementException('supplier_balance_insufficient');
+        }
+        if ($balance['balance_minor'] < $debit) {
+            throw new DomainProcurementException($this->searchReads && $operation === 'create'
+                ? 'registration_paused' : 'supplier_balance_insufficient');
         }
         $priced = $this->costedOffer($tld, $q);
         $fx = $priced['fx_snapshot']; $numerator = $priced['comparison_numerator'];
@@ -562,7 +579,8 @@ class DomainProcurement
         string $privacy, string $fqdn): void
     {
         $caps = $account->tldCapabilities($tld);
-        if (! in_array($operation, (array) ($caps['operations'] ?? []), true)
+        if (($operation === 'create' && $months < self::minimumCreateMonths($tld))
+            || ! in_array($operation, (array) ($caps['operations'] ?? []), true)
             || ! in_array($months, (array) ($caps['period_months'] ?? []), true)
             || ! in_array($privacy, (array) ($caps['privacy'] ?? []), true)) {
             throw new DomainProcurementException('supplier_capability_missing');

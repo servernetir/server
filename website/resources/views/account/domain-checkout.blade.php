@@ -49,8 +49,12 @@
     <div>
       <span class="dch-lbl">{{ __('ui.dch_years') }}</span>
       <select name="years" class="pnl-input" style="max-width:130px">
-        @for($y = 1; $y <= 5; $y++)
-          <option value="{{ $y }}" @selected($years === $y)>{{ fa_num($y) }} {{ __('ui.dch_year_unit') }}</option>
+        @php
+          $minimumYears = intdiv(\App\Services\Domain\DomainProcurement::minimumCreateMonths((string) $quote->tld), 12);
+          $selectedYears = max($minimumYears, (int) request()->query('years', intdiv((int) $quote->period_months, 12) ?: $years));
+        @endphp
+        @for($y = $minimumYears; $y <= max(5, min(10, $selectedYears)); $y++)
+          <option value="{{ $y }}" @selected($selectedYears === $y)>{{ fa_num($y) }} {{ __('ui.dch_year_unit') }}</option>
         @endfor
       </select>
     </div>

@@ -71,7 +71,7 @@ test('transport failure keeps discovery action and never labels domain taken; in
 test('only verified future promo reference renders and expiry disables the cart',async()=>{
  const now=Date.now();const data={is_promotion:true,regular_price:'€25.00',discount_percent:50,promotion_ends_at:new Date(now+60000).toISOString()};
  const e=setup(async()=>response(data));const timers=[];e.w.setTimeout=(fn,delay)=>{timers.push({fn,delay});return timers.length;};e.w.clearTimeout=()=>{};
- try{submit(e);await settle();assert.equal(e.doc.querySelector('del').textContent,'€25.00');assert.equal(e.doc.querySelector('.ddh-discount').textContent,'50% off');e.w.Date.now=()=>now+70000;timers[0].fn();assert.equal(e.doc.querySelector('.ddh-cart'),null);assert.equal(e.doc.querySelector('del'),null);assert.ok(e.doc.querySelector('.ddh-ideas'));}
+ try{submit(e);await settle();assert.equal(e.doc.querySelector('del').textContent,'€25.00');assert.equal(e.doc.querySelector('.ddh-discount').textContent,'50% off');e.w.Date.now=()=>now+70000;timers.find(timer=>timer.delay>30000).fn();assert.equal(e.doc.querySelector('.ddh-cart'),null);assert.equal(e.doc.querySelector('del'),null);assert.ok(e.doc.querySelector('.ddh-ideas'));}
  finally{e.w.close();}
 });
 test('all locales render real labels and localized routes with no undeclared backend dependency',async()=>{
@@ -82,4 +82,43 @@ test('an incomplete legacy response remains unchecked rather than claiming the n
  const e=setup(async()=>({ok:true,json:async()=>({result:{domain:'brand.com'},suggestions:[]})}));
  try{submit(e);await settle();assert.equal(e.doc.getElementById('discovery-domain-result').className,'domain-result warn');assert.equal(e.doc.querySelector('.ddh-cart'),null);assert.ok(e.doc.querySelector('.ddh-ideas'));}
  finally{e.w.close();}
+});
+
+test('confirmed but paused names have no cart or price, shortcuts run an exact fresh lookup',async()=>{
+ const calls=[];
+ const e=setup(async(_url,opt)=>{
+  const {domain}=JSON.parse(opt.body);calls.push(domain);
+  return calls.length===1 ? response({domain,state:'no_price',registration_paused:true,orderable:false})
+   : response({domain,cart_url:'/en/account/domains/checkout/123'});
+ });
+ try{
+  submit(e,'brand.ai');await settle();
+  const result=e.doc.getElementById('discovery-domain-result');
+  assert.equal(result.dataset.state,'paused');assert.match(result.textContent,/Available/);assert.match(result.textContent,/Not orderable/);
+  assert.equal(result.querySelector('.ddh-cart, .dr-price'),null);
+  const check=result.querySelector('button[data-check="brand.com"]');assert.ok(check);
+  check.click();await settle();
+  assert.deepEqual(calls,['brand.ai','brand.com']);assert.equal(result.querySelector('.dr-domain').textContent,'brand.com');
+  e.doc.querySelector('#discovery-tld-strip [data-tld=".net"]').click();
+  assert.equal(result.hidden,true);assert.equal(result.querySelector('.ddh-cart'),null);
+ }finally{e.w.close();}
+});
+
+test('retry a timeout without showing taken, then discard the quote on edit',async()=>{
+ let calls=0;
+ const e=setup(async(_url,opt)=>{
+  calls++;
+  if(calls===1)return new Promise((resolve,reject)=>opt.signal.addEventListener('abort',()=>reject(new Error('timeout'))));
+  return response();
+ });
+ try{
+  let abort;e.w.setTimeout=(fn,delay)=>{if(delay===30000)abort=fn;return 1;};
+  submit(e);abort();await settle();
+  const result=e.doc.getElementById('discovery-domain-result');
+  assert.equal(result.dataset.state,'error');assert.equal(result.querySelector('.ddh-cart'),null);
+  result.querySelector('.ddh-retry').click();await settle();assert.ok(result.querySelector('.ddh-cart'));
+  const input=e.doc.getElementById('discovery-domain-input');
+  input.value='changed';input.dispatchEvent(new e.w.Event('input'));
+  assert.equal(result.hidden,true);assert.equal(result.textContent,'');
+ }finally{e.w.close();}
 });
