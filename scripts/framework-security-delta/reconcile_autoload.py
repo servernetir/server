@@ -6,6 +6,7 @@ snapshot is an independent, private input; this is not a release operator.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 
@@ -101,6 +102,15 @@ def reconcile(live, candidate, expected_live_sha, expected_candidate_sha):
     return result
 
 
+def write_private_maps(output, maps):
+    require(set(maps) == set(NAMES), 'exact two-map scope required')
+    output.mkdir(mode=0o700)
+    for name in NAMES:
+        fd = os.open(output / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(maps[name])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live-snapshot', type=Path, required=True)
@@ -111,10 +121,7 @@ def main():
     args = parser.parse_args()
     require(not args.output.exists(), 'output must not already exist')
     out = reconcile({n: (args.live_snapshot / n).read_bytes() for n in NAMES}, {n: (args.candidate / n).read_bytes() for n in NAMES}, json.loads(args.expected_live.read_text()), json.loads(args.expected_candidate.read_text()))
-    args.output.mkdir(mode=0o700)
-    for name, data in out.items():
-        with (args.output / name).open('xb') as f:
-            f.write(data)
+    write_private_maps(args.output, out)
     print(json.dumps({'scope': 'private stage only; not installed', 'after_sha256': {n: sha(v) for n, v in out.items()}}))
 
 
