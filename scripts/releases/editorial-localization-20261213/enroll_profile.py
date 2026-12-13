@@ -23,16 +23,16 @@ RELEASE = 'editorial-localization-20261213'
 NEW = {RELEASE + '-profile.json', 'editorial_localization_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "ca5265fe7b4e602d3b07998ed96bffcbc2d98306911ece8e2d0c2f2c2f9d42c7",
-    "transaction.py": "0965767db22e392cafd90d784c16f4393e99eef949505dce14a6c8c5145bd5d8",
-    "release_operator.py": "43e89afe6d4ff428c03ac1520549c8bc96701f404f067e59809aacdcb629bd02"
+    "bundle.py": "dfccbbf9761694dd74c4d86580954d5da01c4fc113f3630dde065ecaff5bdb84",
+    "transaction.py": "406a2d577009d660177e01b46770c3c4c96b9e916715ced2a8cd5128f785fa01",
+    "release_operator.py": "7989acafe189268cf785814407cb663bb352b95fbe02145191af24009321b9a9"
 }
 AFTER = {
-    "bundle.py": "99a94a556edb9b4404e493e31c0c6f85472fd77f5f81aaf829da33125521c544",
-    "transaction.py": "3a9f03846a33054dc312b4241b315e3680fffda648981169607f5b5aeb1404d4",
-    "release_operator.py": "5355d766a291327766eb2df21a7c6f47638697c94c0572d7105801333c9ed18a",
-    "editorial_localization_scope.py": "76212f708da1aaca093f76b499896fc4baca9afeeabe7cd8cca262241bba14f1",
-    "editorial-localization-20261213-profile.json": "9cdfbfba6b6592b700c513954316b24d3983b3439eac4c378f4ea27dfa5af42e"
+    "bundle.py": "aeda7e16f671ec3aec7c7b02784a36a78b17b396c0184f0a171795abca2fe704",
+    "transaction.py": "ca966e515fa8b6459dfa2359d9ecdf8a00dd99c72ee85fdf558ad01804061df0",
+    "release_operator.py": "ec65f26ec53de83eee0d053ec4c021953374677d88542e10062802aa23de7d0a",
+    "editorial_localization_scope.py": "d69400f035651712e8f36ef1fe53a648ba9eb1a9aa815662dd3ba1d8b3f3b450",
+    "editorial-localization-20261213-profile.json": "142fdb07fa155273ee896aaa4e82f683caa4621ac348a4b7c9a96145a3f68d39"
 }
 
 
