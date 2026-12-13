@@ -1,4 +1,4 @@
-/* Expected order outcomes. Uses panel tokens, logical spacing and no animation. */
+/* Expected order outcomes. Uses panel tokens, logical spacing and accessible actions. */
 .co-issue{display:flex;align-items:flex-start;gap:22px;padding:30px;margin-block:20px;border:1px solid var(--warn-line);border-radius:18px;background:linear-gradient(135deg,var(--warn-bg),transparent 70%),var(--surface);color:var(--text)}
 .co-issue-icon{display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid var(--warn-line);border-radius:16px;background:var(--warn-bg);color:var(--warn)}
 .co-issue-icon .icon{width:26px;height:26px}
@@ -10,13 +10,91 @@
 .co-issue-next b{font-size:12px;line-height:1.9;font-weight:600}
 .co-issue .co-issue-assurance{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:12px}
 .co-issue-assurance .icon{flex:none;width:16px;height:16px;margin-top:4px;color:var(--ok)}
-.co-issue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;margin-top:24px}
-.co-issue .pnl-btn{min-height:44px;white-space:normal;line-height:1.8;justify-content:center;text-align:center;gap:8px}
-.co-issue-support{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
-.co-issue a:focus-visible{outline:2px solid var(--info);outline-offset:4px;border-radius:8px}
+.co-issue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px}
 .co-issue-compact{padding:20px;gap:14px;margin-block:16px}
 .co-issue-compact .co-issue-icon{width:42px;height:42px;border-radius:12px}
 .co-issue-compact h2{font-size:16px}
 .co-issue-compact .co-issue-next{margin-block:14px}
 .co-issue-compact .co-issue-actions{margin-top:16px}
-@media(max-width:560px){.co-issue{padding:20px;gap:14px;flex-direction:column;border-radius:14px}.co-issue-icon{width:44px;height:44px;border-radius:13px}.co-issue-content{width:100%}.co-issue-actions{align-items:stretch;gap:8px;flex-direction:column}.co-issue .pnl-btn{width:100%}.co-issue-support{justify-content:center}.co-issue-compact{padding:16px}}
+
+/* Shared actions, scoped to the order notice and its server card. */
+.co-issue .co-action,.svc-card:has(> .co-issue[data-cloud-order-issue="suspended"]) > .pnl-acts:not(.svc-acts) .pnl-btn.primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
+  max-width:100%;padding:10px 17px;border-radius:12px;border:1px solid var(--line-2);
+  background:var(--surface-2);color:var(--text);font-size:13px;font-weight:600;line-height:1.75;
+  text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;box-shadow:none;
+}
+.svc-card:has(> .co-issue[data-cloud-order-issue="suspended"]) > .svc-acts .pnl-btn{min-height:44px;border-radius:12px}
+.co-action .icon{width:18px;height:18px}
+.co-issue .co-primary{
+  background:linear-gradient(108deg,#69adff 0%,#4bd2f2 54%,#5be7d4 100%);color:#062339;
+  border-color:transparent;box-shadow:inset 0 1px 0 #ffffff45,0 5px 16px #0594de20;
+}
+.co-issue .co-help .icon{color:var(--info)}
+.co-issue .co-action:focus-visible{outline:3px solid var(--info);outline-offset:3px}
+.co-action .co-arrow{width:17px;height:17px}
+.co-action:dir(rtl) .co-arrow{transform:rotate(180deg)}
+@media(hover:hover){
+  .co-issue .co-help:hover{background:var(--info-bg);border-color:var(--info-line)}
+  .co-issue .co-primary:hover{box-shadow:0 6px 20px #10add93b;filter:brightness(1.06)}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .co-issue .co-action{transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease}
+  .co-issue .co-action:hover{transform:translateY(-2px)}
+  .co-issue .co-action:active{transform:translateY(0)}
+}
+
+/* The grid follows the individual card width, including multi-server lists. */
+.co-issue[data-cloud-order-issue="suspended"]{
+  display:block;container:renewal / inline-size;min-width:0;
+  background:linear-gradient(235deg,var(--warn-bg),transparent 68%),var(--surface);
+}
+.co-renew{display:grid;grid-template-areas:"notice" "help";align-items:center;gap:14px;overflow-wrap:anywhere}
+.co-renew.has-invoice{grid-template-areas:"notice" "receipt" "help";grid-template-columns:minmax(0,1fr)}
+.co-notice{grid-area:notice;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}
+.co-notice h2{margin:0;text-wrap:balance;font-size:clamp(16px,2.1cqi,20px)}
+.co-notice .co-issue-icon{width:42px;height:42px;border-radius:13px}
+.co-notice .co-issue-icon .icon{width:21px;height:21px}
+.co-notice p{grid-column:1/-1;color:color-mix(in srgb,var(--text) 66%,var(--muted));line-height:1.9}
+.co-notice .co-hint{font-size:12px;color:color-mix(in srgb,var(--text) 43%,var(--muted))}
+.co-renew .co-help{grid-area:help}
+.co-receipt{
+  grid-area:receipt;min-width:0;display:grid;gap:13px;padding:clamp(13px,3cqi,20px);
+  border:1px solid var(--info-line);border-radius:16px;
+  background:linear-gradient(115deg,var(--info-bg),transparent 76%),var(--bg2);
+}
+html[data-theme="light"] .co-receipt{background:linear-gradient(140deg,#f1fbff,#fff 78%);border-color:#b9deee}
+.co-receipt-head,.co-due{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;font-size:12px}
+.co-receipt-head{border-bottom:1px dashed var(--line-2);padding-bottom:12px}
+.co-receipt-head span{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.co-receipt-head .icon{width:17px;height:17px;color:var(--info)}
+.co-receipt-head bdi{font:500 12px/1.6 ui-monospace,monospace;letter-spacing:.025em;direction:ltr}
+.co-due span{color:color-mix(in srgb,var(--text) 60%,var(--muted))}
+.co-due strong{font-size:clamp(16px,3cqi,20px);line-height:1.6;font-variant-numeric:tabular-nums}
+.co-receipt .co-primary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:48px}
+@container renewal (min-width:660px){
+  .co-renew.has-invoice{
+    grid-template-areas:"notice receipt" "help receipt";grid-template-columns:1fr minmax(310px,39%);
+    column-gap:clamp(24px,5cqi,68px);align-content:center;
+  }
+  .co-notice{align-self:end}
+  .co-notice p{grid-column:2}
+  .co-renew .co-help{align-self:start;justify-self:start;margin-inline-start:56px}
+}
+@container renewal (max-width:320px){
+  .co-notice{column-gap:9px}
+  .co-notice .co-issue-icon{width:34px;height:34px;border-radius:10px}
+  .co-receipt{gap:10px;padding:12px}
+  .co-receipt-head,.co-due{gap:3px 8px}
+  .co-receipt-head bdi{font-size:11px}
+  .co-due strong{font-size:16px}
+  .co-receipt .co-primary{padding-inline:10px;gap:6px}
+}
+@media(max-width:560px){
+  .co-issue{padding:16px;gap:14px;flex-direction:column;border-radius:14px}
+  .co-issue-icon{width:44px;height:44px;border-radius:13px}
+  .co-issue-content{width:100%}
+  .co-issue-actions{align-items:stretch;gap:8px;flex-direction:column}
+  .co-issue .co-action{width:100%}
+  .co-issue-compact{padding:12px}
+}

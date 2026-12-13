@@ -6,6 +6,16 @@ return [
     'choose' => 'Başqa server seçin',
     'support' => 'Dəstəklə əlaqə saxlayın',
     'hourly' => 'Saatlıq istifadə haqqı yalnız server təhvil verildikdən sonra başlayır.',
+    'suspended' => [
+        'label' => 'Dayandırılıb',
+        'title' => 'Bu serverə giriş dayandırılıb',
+        'body' => 'Giriş bərpa olunanadək serverə qoşula və onu idarə edə bilməzsiniz.',
+        'next' => 'Artıq ödəmisinizsə, təkrar ödəniş etməyin. Ödəniş kodunu dəstək xidmətinə göndərin.',
+        'invoice' => 'Yeniləmə hesab-fakturası',
+        'due' => 'Ödəniləcək məbləğ',
+        'pay' => 'Yeniləmə haqqını ödə',
+        'help' => 'Yeniləməni yoxlamaq və girişi bərpa etmək üçün dəstək xidmətinə müraciət edin.',
+    ],
     'capacity' => [
         'label' => 'Boş tutum yoxdur',
         'title' => 'Təəssüf ki, bu planın tutumu dolub',

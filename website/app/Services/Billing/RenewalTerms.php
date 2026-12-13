@@ -2,7 +2,6 @@
 
 namespace App\Services\Billing;
 
-use App\Http\Controllers\Admin\ServiceController;
 use App\Models\Domain;
 use App\Models\Invoice;
 use App\Models\Service;
@@ -52,8 +51,20 @@ class RenewalTerms
                 return null;
             }
 
-            return self::openInvoice($locked)
-                ?? app(ServiceController::class)->issueInvoice($locked);
+            if ($existing = self::openInvoice($locked)) {
+                return $existing;
+            }
+            $guard = app(\App\Services\Provisioning\BackupCostGuard::class);
+            $backup = $guard->applies($locked);
+            if ($backup) {
+                $guard->required($locked, false);
+            }
+            $invoice = app(AutomaticHostingRenewal::class)->issueLocked($locked);
+            if ($backup) {
+                $guard->checkNet($locked->refresh(), $invoice, false);
+            }
+
+            return $invoice;
         });
     }
 }

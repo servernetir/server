@@ -40,7 +40,7 @@ class HetznerStorageCatalogTest extends TestCase
         // عددهای گرد تا حساب با چشم قابلِ دنبال‌کردن باشد
         Setting::put('cloud_margin_pct', '0');          // حاشیه صفر ⇒ فقط اثرِ سربار دیده شود
         Setting::put('pricing_fx_fee_pct_hetzner', '10');
-        Setting::put('pricing_rate_override', '100000'); // ۱ € = ۱۰۰٬۰۰۰ ت
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]); // ۱ € = ۱۰۰٬۰۰۰ ت
         config()->set('provisioning.hetzner_storage.min_margin_pct', 0);
 
         Http::fake([
@@ -95,7 +95,7 @@ class HetznerStorageCatalogTest extends TestCase
 
         Setting::put('cloud_margin_pct', '0');
         Setting::put('pricing_fx_fee_pct_hetzner', '0');
-        Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         config()->set('provisioning.hetzner_storage.min_margin_pct', 0);
 
         Http::fake([

@@ -89,8 +89,8 @@ import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
 import localized_details_scope as localized_details
-import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
+import editorial_localization_scope as editorial_localization
 import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
 import menu_products_scope as menu_products
@@ -104,11 +104,22 @@ import reception_cdr_scope as reception_cdr
 import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
+import finance_center_scope as finance_center
+import finance_tax_review_scope as finance_tax_review
+import finance_sidebar_scope as finance_sidebar
+import hosting_renewal_scope as hosting_renewal
+import renewal_cost_scope as renewal_cost
+import renewal_card_scope as renewal_card
+import domain_lookup_exact_scope as domain_lookup_exact
+import finance_mobile_scope as finance_mobile
+import domain_lookup_scope as domain_lookup
+import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
+import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -175,6 +186,7 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    admin_radar.RELEASE: admin_radar.RELEASE + '-profile.json',
     storage_box_access.RELEASE: storage_box_access.RELEASE + '-profile.json',
     storage_box_preview.RELEASE: storage_box_preview.RELEASE + '-profile.json',
     gpu_workspace.RELEASE: gpu_workspace.RELEASE + '-profile.json',
@@ -203,8 +215,8 @@ PROFILE_NAMES = {
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
     menu_server_catalog.RELEASE: menu_server_catalog.RELEASE + '-profile.json',
     localized_details.RELEASE: localized_details.RELEASE + '-profile.json',
-    aeza_renewal_watch.RELEASE: aeza_renewal_watch.RELEASE + '-profile.json',
     translated_reading_index.RELEASE: translated_reading_index.RELEASE + '-profile.json',
+    editorial_localization.RELEASE: editorial_localization.RELEASE + '-profile.json',
     menu_hardware_transfer.RELEASE: menu_hardware_transfer.RELEASE + '-profile.json',
     menu_tools_solutions.RELEASE: menu_tools_solutions.RELEASE + '-profile.json',
     menu_products.RELEASE: menu_products.RELEASE + '-profile.json',
@@ -218,6 +230,16 @@ PROFILE_NAMES = {
     reception_summary_report.RELEASE: reception_summary_report.RELEASE + '-profile.json',
     reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
+    finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
+    finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
+    finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    hosting_renewal.RELEASE: hosting_renewal.RELEASE + '-profile.json',
+    renewal_cost.RELEASE: renewal_cost.RELEASE + '-profile.json',
+    renewal_card.RELEASE: renewal_card.RELEASE + '-profile.json',
+    domain_lookup_exact.RELEASE: domain_lookup_exact.RELEASE + '-profile.json',
+    finance_mobile.RELEASE: finance_mobile.RELEASE + '-profile.json',
+    domain_lookup.RELEASE: domain_lookup.RELEASE + '-profile.json',
+    aeza_suspension.RELEASE: aeza_suspension.RELEASE + '-profile.json',
     reception_caller_name.RELEASE: reception_caller_name.RELEASE + '-profile.json',
     reception_corporate.RELEASE: reception_corporate.RELEASE + '-profile.json',
     reception_active_calls.RELEASE: reception_active_calls.RELEASE + '-profile.json',
@@ -367,13 +389,23 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
+                                     finance_center.RELEASE,
+                                     finance_tax_review.RELEASE,
+                                     finance_sidebar.RELEASE,
+                                     hosting_renewal.RELEASE,
+                                     renewal_cost.RELEASE,
+                                     renewal_card.RELEASE,
+                                     domain_lookup_exact.RELEASE,
+                                     finance_mobile.RELEASE,
+                                     domain_lookup.RELEASE,
+                                     aeza_suspension.RELEASE,
                                      reception_caller_name.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -422,6 +454,8 @@ def profile(release=RELEASE):
         require(header_drawer_parity.matches(enrolled, header_drawer_parity.PROFILE_DIGEST), 'invalid_header_drawer_parity_profile')
     if release == community_intro_languages.RELEASE:
         require(community_intro_languages.matches(enrolled, community_intro_languages.PROFILE_DIGEST), 'invalid_community_intro_languages_profile')
+    if release == admin_radar.RELEASE:
+        require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST), 'invalid_admin_radar_profile')
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST), 'invalid_storage_box_access_profile')
     if release == storage_box_preview.RELEASE:
@@ -450,6 +484,26 @@ def profile(release=RELEASE):
         require(reception_ring_fallback.matches(enrolled, reception_ring_fallback.PROFILE_DIGEST), 'invalid_reception_ring_fallback_profile')
     if release == reception_ring_preference.RELEASE:
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
+    if release == finance_center.RELEASE:
+        require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
+    if release == finance_tax_review.RELEASE:
+        require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
+    if release == finance_sidebar.RELEASE:
+        require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == hosting_renewal.RELEASE:
+        require(hosting_renewal.matches(enrolled, hosting_renewal.PROFILE_DIGEST), 'invalid_hosting_renewal_profile')
+    if release == renewal_cost.RELEASE:
+        require(renewal_cost.matches(enrolled, renewal_cost.PROFILE_DIGEST), 'invalid_renewal_cost_profile')
+    if release == renewal_card.RELEASE:
+        require(renewal_card.matches(enrolled, renewal_card.PROFILE_DIGEST), 'invalid_renewal_card_profile')
+    if release == domain_lookup_exact.RELEASE:
+        require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST), 'invalid_domain_lookup_exact_profile')
+    if release == finance_mobile.RELEASE:
+        require(finance_mobile.matches(enrolled, finance_mobile.PROFILE_DIGEST), 'invalid_finance_mobile_profile')
+    if release == domain_lookup.RELEASE:
+        require(domain_lookup.matches(enrolled, domain_lookup.PROFILE_DIGEST), 'invalid_domain_lookup_profile')
+    if release == aeza_suspension.RELEASE:
+        require(aeza_suspension.matches(enrolled, aeza_suspension.PROFILE_DIGEST), 'invalid_aeza_suspension_profile')
     if release == reception_caller_name.RELEASE:
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST), 'invalid_reception_caller_name_profile')
     if release == reception_corporate.RELEASE:
@@ -490,10 +544,10 @@ def profile(release=RELEASE):
         require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST), 'invalid_menu_server_catalog_profile')
     if release == localized_details.RELEASE:
         require(localized_details.matches(enrolled, localized_details.PROFILE_DIGEST), 'invalid_localized_details_profile')
-    if release == aeza_renewal_watch.RELEASE:
-        require(aeza_renewal_watch.matches(enrolled, aeza_renewal_watch.PROFILE_DIGEST), 'invalid_aeza_renewal_watch_profile')
     if release == translated_reading_index.RELEASE:
         require(translated_reading_index.matches(enrolled, translated_reading_index.PROFILE_DIGEST), 'invalid_translated_reading_index_profile')
+    if release == editorial_localization.RELEASE:
+        require(editorial_localization.matches(enrolled, editorial_localization.PROFILE_DIGEST), 'invalid_editorial_localization_profile')
     if release == menu_hardware_transfer.RELEASE:
         require(menu_hardware_transfer.matches(enrolled, menu_hardware_transfer.PROFILE_DIGEST), 'invalid_menu_hardware_transfer_profile')
     if release == menu_tools_solutions.RELEASE:
@@ -798,6 +852,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == admin_radar.RELEASE:
+        require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST)
+                and admin_radar.matches(rows, admin_radar.ROWS_DIGEST), 'invalid_admin_radar_scope')
+        return
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST)
                 and storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST), 'invalid_storage_box_access_scope')
@@ -853,6 +911,46 @@ def validate_scope(rows, enrolled):
     if release == reception_ring_preference.RELEASE:
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST) and reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST),
                 'invalid_reception_ring_preference_scope')
+        return
+    if release == finance_center.RELEASE:
+        require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST) and finance_center.matches(rows, finance_center.ROWS_DIGEST),
+                'invalid_finance_center_scope')
+        return
+    if release == finance_tax_review.RELEASE:
+        require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST) and finance_tax_review.matches(rows, finance_tax_review.ROWS_DIGEST),
+                'invalid_finance_tax_review_scope')
+        return
+    if release == finance_sidebar.RELEASE:
+        require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
+                'invalid_finance_sidebar_scope')
+        return
+    if release == hosting_renewal.RELEASE:
+        require(hosting_renewal.matches(enrolled, hosting_renewal.PROFILE_DIGEST) and hosting_renewal.matches(rows, hosting_renewal.ROWS_DIGEST),
+                'invalid_hosting_renewal_scope')
+        return
+    if release == renewal_cost.RELEASE:
+        require(renewal_cost.matches(enrolled, renewal_cost.PROFILE_DIGEST) and renewal_cost.matches(rows, renewal_cost.ROWS_DIGEST),
+                'invalid_renewal_cost_scope')
+        return
+    if release == renewal_card.RELEASE:
+        require(renewal_card.matches(enrolled, renewal_card.PROFILE_DIGEST) and renewal_card.matches(rows, renewal_card.ROWS_DIGEST),
+                'invalid_renewal_card_scope')
+        return
+    if release == domain_lookup_exact.RELEASE:
+        require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST) and domain_lookup_exact.matches(rows, domain_lookup_exact.ROWS_DIGEST),
+                'invalid_domain_lookup_exact_scope')
+        return
+    if release == finance_mobile.RELEASE:
+        require(finance_mobile.matches(enrolled, finance_mobile.PROFILE_DIGEST) and finance_mobile.matches(rows, finance_mobile.ROWS_DIGEST),
+                'invalid_finance_mobile_scope')
+        return
+    if release == domain_lookup.RELEASE:
+        require(domain_lookup.matches(enrolled, domain_lookup.PROFILE_DIGEST) and domain_lookup.matches(rows, domain_lookup.ROWS_DIGEST),
+                'invalid_domain_lookup_scope')
+        return
+    if release == aeza_suspension.RELEASE:
+        require(aeza_suspension.matches(enrolled, aeza_suspension.PROFILE_DIGEST) and aeza_suspension.matches(rows, aeza_suspension.ROWS_DIGEST),
+                'invalid_aeza_suspension_scope')
         return
     if release == reception_caller_name.RELEASE:
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST) and reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST),
@@ -950,13 +1048,13 @@ def validate_scope(rows, enrolled):
         require(localized_details.matches(enrolled, localized_details.PROFILE_DIGEST) and localized_details.matches(rows, localized_details.ROWS_DIGEST),
                 'invalid_localized_details_scope')
         return
-    if release == aeza_renewal_watch.RELEASE:
-        require(aeza_renewal_watch.matches(enrolled, aeza_renewal_watch.PROFILE_DIGEST) and aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST),
-                'invalid_aeza_renewal_watch_scope')
-        return
     if release == translated_reading_index.RELEASE:
         require(translated_reading_index.matches(enrolled, translated_reading_index.PROFILE_DIGEST) and translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST),
                 'invalid_translated_reading_index_scope')
+        return
+    if release == editorial_localization.RELEASE:
+        require(editorial_localization.matches(enrolled, editorial_localization.PROFILE_DIGEST) and editorial_localization.matches(rows, editorial_localization.ROWS_DIGEST),
+                'invalid_editorial_localization_scope')
         return
     if release == menu_hardware_transfer.RELEASE:
         require(menu_hardware_transfer.matches(enrolled, menu_hardware_transfer.PROFILE_DIGEST) and menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST),
@@ -1192,10 +1290,20 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
+    if enrolled['release'] == admin_radar.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_admin_radar_overlays')
     if enrolled['release'] == storage_box_access.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
+    if enrolled['release'] == hosting_renewal.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_hosting_renewal_overlays')
+    if enrolled['release'] == renewal_cost.RELEASE:
+        require(renewal_cost.matches(overlays, enrolled['overlay_sha256']) and overlays_raw == canonical(overlays), 'invalid_renewal_cost_overlays')
+    if enrolled['release'] == renewal_card.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_renewal_card_overlays')
     if enrolled['release'] == storage_box_preview.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_preview_overlays')
+    if enrolled['release'] == aeza_suspension.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_aeza_suspension_overlays')
     if enrolled['release'] == gpu_workspace.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_gpu_workspace_overlays')
     if enrolled['release'] == customer_panel.RELEASE:
@@ -1312,6 +1420,14 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
+            if enrolled['release'] == aeza_suspension.RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list)
+                        and len(entry['edits']) == aeza_suspension.OVERLAY_COUNTS.get(row['source'])
+                        and all(isinstance(e, dict) and set(e) == {'old', 'new', 'count'}
+                                and all(isinstance(e[k], str) and e[k] for k in ('old', 'new'))
+                                and type(e['count']) is int and e['count'] == 1 for e in entry['edits']),
+                        'invalid_aeza_suspension_edits')
             if enrolled['release'] in COMMUNITY_BACKEND_RELEASES:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 24

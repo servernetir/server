@@ -6,6 +6,16 @@ return [
     'choose' => 'Başka bir sunucu seçin',
     'support' => 'Destek ekibine ulaşın',
     'hourly' => 'Saatlik kullanım ücreti yalnızca sunucunuz teslim edildikten sonra işlemeye başlar.',
+    'suspended' => [
+        'label' => 'Askıya alındı',
+        'title' => 'Bu sunucuya erişim askıya alındı',
+        'body' => 'Erişim yeniden açılana kadar sunucuya bağlanamaz veya sunucuyu yönetemezsiniz.',
+        'next' => 'Ödeme yaptıysanız tekrar ödeme yapmayın. Ödeme referansınızı destek ekibine iletin.',
+        'invoice' => 'Yenileme faturası',
+        'due' => 'Ödenecek tutar',
+        'pay' => 'Yenileme faturasını öde',
+        'help' => 'Yenilemeyi kontrol etmek ve erişimi geri almak için destek ekibine başvurun.',
+    ],
     'capacity' => [
         'label' => 'Kapasite doldu',
         'title' => 'Üzgünüz, bu planın kapasitesi doldu',

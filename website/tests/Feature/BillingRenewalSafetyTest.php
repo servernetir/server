@@ -288,7 +288,8 @@ class BillingRenewalSafetyTest extends TestCase
         $service = $this->hourly();
         $prov = \Mockery::mock(CloudProvisioner::class);
         $prov->shouldReceive('suspend')->once()->andReturnFalse();
-        $prov->shouldReceive('recordSuspendFailure')->once();
+        $prov->shouldReceive('lifecyclePending')->withArgs(fn ($s, $target) => $s->id === $service->id && $target === 'off')->once()->andReturnFalse();
+        $prov->shouldReceive('recordSuspendFailure')->withArgs(fn ($s) => $s->id === $service->id)->once();
         $this->app->instance(CloudProvisioner::class, $prov);
         $this->artisan('cloud:meter')->assertFailed();
         $this->assertNull($service->fresh()->suspended_at);
@@ -704,7 +705,8 @@ class BillingRenewalSafetyTest extends TestCase
         $second = $this->hourly();
         $prov = \Mockery::mock(CloudProvisioner::class);
         $prov->shouldReceive('suspend')->withArgs(fn ($s) => $s->id === $first->id)->once()->andReturnFalse();
-        $prov->shouldReceive('recordSuspendFailure')->once();
+        $prov->shouldReceive('lifecyclePending')->withArgs(fn ($s, $target) => $s->id === $first->id && $target === 'off')->once()->andReturnFalse();
+        $prov->shouldReceive('recordSuspendFailure')->withArgs(fn ($s) => $s->id === $first->id)->once();
         $prov->shouldReceive('suspend')->withArgs(fn ($s) => $s->id === $second->id)->once()->andReturnTrue();
         $this->app->instance(CloudProvisioner::class, $prov);
         $this->artisan('cloud:meter')->assertFailed();

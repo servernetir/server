@@ -8,6 +8,7 @@ use App\Models\FinanceVoucher;
 use App\Models\Service;
 use App\Services\Finance\BusinessLedger;
 use App\Services\Finance\FinanceFilter;
+use App\Services\Finance\FinanceControlCenter;
 use App\Support\FinanceDates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,19 @@ class FinanceController extends Controller
         $filter = FinanceFilter::fromRequest($request);
         $entries = $this->ledger->ready() ? $filter->apply(BusinessEntry::query()) : null;
 
+        $center = app(FinanceControlCenter::class);
+        $controls = null;
+        try {
+            if ($center->available()) {
+                $controls = $center->dashboard($filter);
+            }
+        } catch (\Throwable $e) {
+            // A missing reporting dependency must not disable the existing ledger.
+            report($e);
+        }
+
         return view('admin.finance', [
+            'controls' => $controls,
             'ready' => $this->ledger->ready(),
             'range' => $filter->values['range'],
             'filters' => $filter->values,
@@ -48,6 +61,54 @@ class FinanceController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $filter = FinanceFilter::fromRequest($request);
+
+        if ($request->has('sheet')) {
+            $sheet = $request->query('sheet');
+            abort_unless(in_array($sheet, ['zarinpal', 'invoices', 'suppliers', 'trial', 'bank'], true), 422);
+            $center = app(FinanceControlCenter::class);
+            abort_unless($center->available(), 409);
+            $preview = $request->boolean('preview');
+            abort_if(($sheet === 'bank' && ! $preview) || ($preview && ! in_array($sheet, ['zarinpal', 'invoices', 'bank'], true)), 422);
+            $rows = match ($sheet) {
+                'zarinpal' => $center->zarinpal($filter),
+                'invoices' => $center->invoices($filter),
+                'suppliers' => $center->suppliers($filter),
+                'bank' => $center->bankCredits(),
+                'trial' => $center->trial($filter),
+            };
+            $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+            if ($preview) {
+                // IDs, refs and amounts stay lossless through JSON and browser BigInt.
+                return response()->stream(function () use ($rows) {
+                    echo '[';
+                    $sep = '';
+                    foreach ($rows as $row) {
+                        echo $sep.json_encode(array_map(fn ($v) => is_int($v) ? (string) $v : $v, $row), JSON_THROW_ON_ERROR);
+                        $sep = ',';
+                    }
+                    echo ']';
+                }, 200, $headers + ['Content-Type' => 'application/json']);
+            }
+
+            return response()->streamDownload(function () use ($rows) {
+                $out = fopen('php://output', 'w');
+                fwrite($out, "\xEF\xBB\xBF");
+                $first = true;
+                foreach ($rows as $row) {
+                    if ($first) {
+                        fputcsv($out, array_keys($row), escape: '');
+                        $first = false;
+                    }
+                    fputcsv($out, array_map(static function ($value) {
+                        return is_string($value) && preg_match('/^[\s\p{C}]*[=+@\-]/u', $value) ? "'".$value : $value;
+                    }, $row), escape: '');
+                }
+                if ($first) {
+                    fputcsv($out, ['no_records_in_period'], escape: '');
+                }
+                fclose($out);
+            }, 'servernet-'.$sheet.'-'.now('Asia/Tehran')->format('Ymd-His').'.csv', $headers + ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
 
         return response()->streamDownload(function () use ($filter) {
             $out = fopen('php://output', 'w');

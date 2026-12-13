@@ -458,6 +458,9 @@ class CloudServerController extends Controller
         // A definitive delivery failure is a terminal presentation state, not
         // another build step. Return safe codes only; keep raw errors internal.
         $orderIssue = \App\Services\Cloud\CloudOrderIssue::kind($service, $instance);
+        if ($orderIssue === 'suspended') {
+            return $this->suspendedStatus();
+        }
         if ($orderIssue !== null) {
             return response()->json([
                 'ok' => true, 'status' => 'delivery_failed', 'ready' => false,
@@ -489,10 +492,12 @@ class CloudServerController extends Controller
         // کوکیِ نشست) می‌تواند سهمیه را بسوزاند و از آن لحظه **تحویلِ سرورِ
         // همهٔ مشتریانِ دیگر** شکست بخورد. ۲۰ ثانیه برای نشانگرِ روشن/خاموش
         // کافی است و بار را ~۹۰٪ کم می‌کند.
+        $freshRead = false;
         $r = Cache::remember(
             'cloud-st:'.$instance->id,
             now()->addSeconds(20),
-            function () use ($driver, $instance): array {
+            function () use ($driver, $instance, &$freshRead): array {
+                $freshRead = true;
                 $observedAt = now()->toISOString();
 
                 $snapshot = $driver->serverStatus((string) $instance->provider_ref);
@@ -501,6 +506,25 @@ class CloudServerController extends Controller
                 return $snapshot;
             }
         );
+
+        if ($instance->provider === 'aeza') {
+            // Observe once per live GET. A cached reply must never undo a later
+            // suspension, reapply an old one or refer to a replacement server.
+            $review = $freshRead ? app(\App\Services\Cloud\AezaLifecycleReview::class)->observe($instance, $r) : null;
+            if (! $freshRead || $review !== null) {
+                $current = $this->instanceOf($service->refresh());
+                if (\App\Services\Cloud\CloudOrderIssue::kind($service, $current) === 'suspended') {
+                    return $this->suspendedStatus();
+                }
+                if (! $current || $current->getKey() !== $instance->getKey()
+                    || $current->provider_ref !== $instance->provider_ref
+                    || ($review['reason'] ?? null) === 'identity_unverified') {
+                    return response()->json(['ok' => false, 'status' => 'unknown', 'ready' => false]);
+                }
+
+                return response()->json($this->statePayload($current, (bool) $r['ok']));
+            }
+        }
 
         if ($r['ok']) {
             // Reconciliation may have persisted verified access and the
@@ -529,6 +553,15 @@ class CloudServerController extends Controller
                 && ($r['status'] ?? null) === 'running' && is_array($r['gpu_usage'] ?? null)
                 ? ['gpu_usage' => array_intersect_key($r['gpu_usage'], array_flip(['cpu', 'ram_mb', 'ram_percent']))] : [])
         );
+    }
+
+    private function suspendedStatus(): JsonResponse
+    {
+        return response()->json([
+            'ok' => true, 'status' => 'suspended', 'ready' => false,
+            'delivery_issue' => 'suspended', 'stage' => 'suspended', 'stage_index' => null,
+            'label' => __('cloud-order.suspended.label'), 'color' => 'var(--warn)',
+        ]);
     }
 
     /**

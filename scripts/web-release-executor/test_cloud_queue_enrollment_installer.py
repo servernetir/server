@@ -12,6 +12,10 @@ from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE
 
 OPERATOR_BASE = '311d9575b9d3c2b41bd882ca3e25e89d22941604'
 OPERATOR_AFTER = 'fd74863e4bbd980ee8dfda1ecbfd87dc0b08bec2'
+# The offline compiler has a separate, byte-pinned update. Both historical
+# snapshots and the precise successor must keep matching their own digests.
+COMPILER_BEFORE = '64e27c6ad4b4d32ff4238fba73e810c79a1c514192ce2ce12d2a3dc2c678e9f2'
+COMPILER_AFTER = '34e7c250814f2bc532b6a09f7a1be0d8be655c998bce8caf652216bda78299ab'
 SHARED_EXECUTOR_FILES = {'bundle.py', 'transaction.py', 'release_operator.py'}
 
 
@@ -40,7 +44,12 @@ class CloudQueueEnrollmentInstallerTest(unittest.TestCase):
                                           'scripts/web-release-executor/' + name, MAX_BLOB)
             self.assertEqual(hashlib.sha256(historical).hexdigest(), pin, name)
             if name not in SHARED_EXECUTOR_FILES:
-                self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), pin, name)
+                current_pin = pin
+                if name == 'lint-blade.php':
+                    self.assertEqual(pin, COMPILER_BEFORE)
+                    self.assertEqual(self.before[name], COMPILER_BEFORE)
+                    current_pin = COMPILER_AFTER
+                self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), current_pin, name)
         self.assertEqual(self.before['delegated_authorization.py'], self.after['delegated_authorization.py'])
         self.assertEqual(sum(name.endswith('-profile.json') for name in self.before), 41)
 

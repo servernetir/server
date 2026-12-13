@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{{ asset_ver('assets/css/finance-funding.css') }}">
 @endsection
 @section('content')
+@include('admin.partials.finance-navigation')
 @include('admin.partials.finance-periods')
 @php
   $money=fn($n)=>$n===null?__('finance.unconfigured'):number_format((int)$n).' IRT';
@@ -99,6 +100,7 @@
 <p class="ff-guide-note">{{ __('finance.guide_gateway_body') }}</p>
 </section>
 <section class="acc-panel" id="new_voucher"><h2>{{ __('finance.new_voucher') }}</h2><p class="acc-muted">{{ __('finance.purchase_help') }}</p><p class="ff-guide-note">{{ __('finance.advance_workflow_help') }}</p>
+@include('admin.partials.finance-exchange')
 <form method="post" action="{{ route('admin.accounting.store') }}" class="acc-form" data-finance-voucher>@csrf<input type="hidden" name="idempotency_key" value="{{ old('idempotency_key',(string)\Illuminate\Support\Str::uuid()) }}">
 <label>{{ __('finance.type') }}<select name="type" class="ad-input">@foreach(array_diff(\App\Services\Finance\DocumentedAccounting::TYPES,['bank_collection']) as $type)<option value="{{ $type }}" @selected(old('type')===$type)>{{ __('finance.'.$type) }}</option>@endforeach</select></label>
 <label>{{ __('finance.date') }}<x-admin-jdate name="occurred_at" class="ad-input" :value="old('occurred_at',now('Asia/Tehran')->toDateString())" required /></label>

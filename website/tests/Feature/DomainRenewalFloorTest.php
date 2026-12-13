@@ -72,7 +72,7 @@ class DomainRenewalFloorTest extends TestCase
     // نرخِ ثابتِ آزمون: هر یورو ۱۰۰٬۰۰۰ تومان
     private function rate(): void
     {
-        Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
     }
 
     // €14.90 × ۱۰۰٬۰۰۰ × ۱٫۰۸ = ۱٬۶۰۹٬۲۰۰ → گرد به پلهٔ ۱٬۰۰۰
@@ -125,7 +125,8 @@ class DomainRenewalFloorTest extends TestCase
 
     public function test_a_missing_exchange_rate_blocks_the_invoice(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '0');
+        \Illuminate\Support\Facades\Cache::forget('fx.navasan.rates');
+        Setting::put('fx_last_eur', null);
         config(['services.exchange.enabled' => false]);
         $d = $this->domain();
         try {

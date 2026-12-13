@@ -6,6 +6,16 @@ return [
     'choose' => 'Choisir un autre serveur',
     'support' => 'Contacter l\'assistance',
     'hourly' => 'Les frais d\'utilisation horaire commencent uniquement après la livraison du serveur.',
+    'suspended' => [
+        'label' => 'Suspendu',
+        'title' => 'Accès au serveur suspendu',
+        'body' => 'La connexion et la gestion du serveur sont indisponibles pendant la suspension.',
+        'next' => 'Если вы уже оплатили счёт, не платите повторно. Сообщите номер платежа службе поддержки.',
+        'invoice' => 'Счёт на продление',
+        'due' => 'К оплате',
+        'pay' => 'Оплатить продление',
+        'help' => 'Свяжитесь с поддержкой, чтобы проверить продление и восстановить доступ.',
+    ],
     'capacity' => [
         'label' => 'Capacité indisponible',
         'title' => 'Désolé, cette offre a atteint sa capacité maximale',

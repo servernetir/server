@@ -109,10 +109,28 @@ class AdminMenuGroupingTest extends TestCase
             '/admin/tickets', '/admin/broadcasts', '/admin/servers',
             '/admin/products', '/admin/cloud', '/admin/server-shop',
             '/admin/exit-infra', '/admin/domains', '/admin/finance',
-            '/admin/transactions', '/admin/bank-transfers', '/admin/errors',
+            '/admin/errors',
             '/admin/status', '/admin/settings', '/admin/users',
         ] as $href) {
             $this->assertStringContainsString($href, $nav, "لینکِ «{$href}» از منو گم شد");
+        }
+    }
+
+    public function test_finance_has_one_sidebar_entry_and_the_tabs_keep_every_destination(): void
+    {
+        $nav = $this->nav();
+        $this->assertSame(1, substr_count($nav, 'href="'.route('admin.finance').'"'));
+        $this->assertStringContainsString(__('finance_center.home'), $nav);
+        $this->assertStringNotContainsString('مالی و سود', $nav);
+        $this->assertMatchesRegularExpression('~>مالی</div>\s*<a [^>]+>.*?</a>\s*<div class="ad-nav-sep">سیستم~su', $nav);
+        $html = $this->get('/admin/finance')->assertOk()->getContent();
+        $this->assertSame(1, preg_match('~<nav class="fc-nav"[^>]*>(.*?)</nav>~s', $html, $tabs));
+        $this->assertSame(8, substr_count($tabs[1], '<a '));
+        foreach (['accounting','transactions','bank-reconciliation','snapppay','bank_transfers','wallet-refunds','reports'] as $name) {
+            $href = route('admin.'.$name);
+            $this->assertStringNotContainsString('href="'.$href.'"', $nav);
+            $this->assertStringNotContainsString('href="'.parse_url($href, PHP_URL_PATH).'"', $nav);
+            $this->assertStringContainsString('href="'.$href.'"', $tabs[1]);
         }
     }
 

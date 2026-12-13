@@ -27,8 +27,8 @@ import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
 import localized_details_scope as localized_details
-import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
+import editorial_localization_scope as editorial_localization
 import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
 import menu_products_scope as menu_products
@@ -42,11 +42,22 @@ import reception_cdr_scope as reception_cdr
 import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
+import finance_center_scope as finance_center
+import finance_tax_review_scope as finance_tax_review
+import finance_sidebar_scope as finance_sidebar
+import hosting_renewal_scope as hosting_renewal
+import renewal_cost_scope as renewal_cost
+import renewal_card_scope as renewal_card
+import domain_lookup_exact_scope as domain_lookup_exact
+import finance_mobile_scope as finance_mobile
+import domain_lookup_scope as domain_lookup
+import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
+import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -260,6 +271,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == admin_radar.RELEASE and not admin_radar.matches(rows, admin_radar.ROWS_DIGEST):
+        raise ReleaseError('invalid_admin_radar_transaction_scope')
     if release == storage_box_access.RELEASE and not storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST):
         raise ReleaseError('invalid_storage_box_access_transaction_scope')
     if release == storage_box_preview.RELEASE and not storage_box_preview.matches(rows, storage_box_preview.ROWS_DIGEST):
@@ -288,6 +301,26 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_ring_fallback_transaction_scope')
     if release == reception_ring_preference.RELEASE and not reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
+    if release == finance_center.RELEASE and not finance_center.matches(rows, finance_center.ROWS_DIGEST):
+        raise ReleaseError('invalid_finance_center_transaction_scope')
+    if release == finance_tax_review.RELEASE and not finance_tax_review.matches(rows, finance_tax_review.ROWS_DIGEST):
+        raise ReleaseError('invalid_finance_tax_review_transaction_scope')
+    if release == finance_sidebar.RELEASE and not finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST):
+        raise ReleaseError('invalid_finance_sidebar_transaction_scope')
+    if release == hosting_renewal.RELEASE and not hosting_renewal.matches(rows, hosting_renewal.ROWS_DIGEST):
+        raise ReleaseError('invalid_hosting_renewal_transaction_scope')
+    if release == renewal_cost.RELEASE and not renewal_cost.matches(rows, renewal_cost.ROWS_DIGEST):
+        raise ReleaseError('invalid_renewal_cost_transaction_scope')
+    if release == renewal_card.RELEASE and not renewal_card.matches(rows, renewal_card.ROWS_DIGEST):
+        raise ReleaseError('invalid_renewal_card_transaction_scope')
+    if release == domain_lookup_exact.RELEASE and not domain_lookup_exact.matches(rows, domain_lookup_exact.ROWS_DIGEST):
+        raise ReleaseError('invalid_domain_lookup_exact_transaction_scope')
+    if release == finance_mobile.RELEASE and not finance_mobile.matches(rows, finance_mobile.ROWS_DIGEST):
+        raise ReleaseError('invalid_finance_mobile_transaction_scope')
+    if release == domain_lookup.RELEASE and not domain_lookup.matches(rows, domain_lookup.ROWS_DIGEST):
+        raise ReleaseError('invalid_domain_lookup_transaction_scope')
+    if release == aeza_suspension.RELEASE and not aeza_suspension.matches(rows, aeza_suspension.ROWS_DIGEST):
+        raise ReleaseError('invalid_aeza_suspension_transaction_scope')
     if release == reception_caller_name.RELEASE and not reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_caller_name_transaction_scope')
     if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):
@@ -336,10 +369,10 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_menu_server_catalog_transaction_scope')
     if release == localized_details.RELEASE and not localized_details.matches(rows, localized_details.ROWS_DIGEST):
         raise ReleaseError('invalid_localized_details_transaction_scope')
-    if release == aeza_renewal_watch.RELEASE and not aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST):
-        raise ReleaseError('invalid_aeza_renewal_watch_transaction_scope')
     if release == translated_reading_index.RELEASE and not translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST):
         raise ReleaseError('invalid_translated_reading_index_transaction_scope')
+    if release == editorial_localization.RELEASE and not editorial_localization.matches(rows, editorial_localization.ROWS_DIGEST):
+        raise ReleaseError('invalid_editorial_localization_transaction_scope')
     if release == menu_hardware_transfer.RELEASE and not menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_hardware_transfer_transaction_scope')
     if release == menu_tools_solutions.RELEASE and not menu_tools_solutions.matches(rows, menu_tools_solutions.ROWS_DIGEST):

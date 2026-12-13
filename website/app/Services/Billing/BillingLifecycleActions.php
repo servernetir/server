@@ -106,27 +106,13 @@ class BillingLifecycleActions
             return 'pending';
         }
 
-        $supplierStopped = null;
         try {
             $result = $provisioner->{$action}($service);
             $confirmed = $result->ok && ! $result->manual;
             $manual = $result->manual;
             $review = ($result->meta['review'] ?? false) === true;
             $error = $result->error;
-            /*
-            | Unpaid and already stopped by the supplier for non-renewal (#819):
-            | the customer has no running service, so the billing suspension is
-            | real even though our own power-off was not sent. Without this the
-            | panel showed "active" forever and the customer never got notice.
-            */
-            if ($action === 'suspend' && $review
-                && in_array($result->meta['reason'] ?? null, ['expired', 'deleted'], true)) {
-                $confirmed = true;
-                $review = false;
-                $supplierStopped = $result->meta['reason'];
-            }
         } catch (\Throwable $e) {
-            $supplierStopped = null;
             $confirmed = false;
             $manual = false;
             $review = false;
@@ -143,7 +129,6 @@ class BillingLifecycleActions
             'confirmed_at' => $confirmed ? now()->toIso8601String() : null,
             'manual' => $manual,
             'review_required' => $review,
-            'supplier_stopped' => $supplierStopped,
             'error' => $confirmed ? null : mb_substr((string) $error, 0, 290),
             'retry_at' => $confirmed ? null : now()->addMinutes($review ? 360
                 : max(1, (int) config('billing.lifecycle_retry_minutes', 15)))->toIso8601String(),

@@ -9,9 +9,7 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Service;
 use App\Models\Setting;
-use App\Services\Billing\BillingLifecycleActions;
 use App\Services\Notify\AdminNotifier;
-use App\Services\Provisioning\ProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Carbon;
@@ -23,7 +21,7 @@ use Tests\TestCase;
 /**
  * رخداد #769: مشتری تمدید را پرداخت کرد، کسی نزد Aeza تمدید نکرد، سرور منقضی
  * و پنج روز بعد حذف شد. این تست‌ها هشدار مدیر و نبود هر فرمان غیر GET را
- * می‌سنجند، و تعلیق واقعی سرویس پرداخت‌نشده‌ای که Aeza خودش قطع کرده (#819).
+ * می‌سنجند. سرویس پرداخت‌نشده‌ای که Aeza قطع کرده هشدار نمی‌گیرد و فقط معلق می‌شود.
  */
 class AezaRenewalWatchTest extends TestCase
 {
@@ -159,7 +157,7 @@ class AezaRenewalWatchTest extends TestCase
         $this->assertCount(0, $this->seen);
     }
 
-    public function test_unpaid_service_stopped_by_supplier_is_locally_suspended(): void
+    public function test_unpaid_service_stopped_by_supplier_is_suspended_without_alert_or_financial_change(): void
     {
         Carbon::setTestNow('2026-12-09 14:40:00');
         $service = $this->service('2026-12-08');
@@ -168,12 +166,10 @@ class AezaRenewalWatchTest extends TestCase
             'total' => 100000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now()]);
         $this->fake($service, 'prolong_wait', '2026-12-08T14:20:05.000Z');
 
-        $this->assertSame('confirmed', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
+        $this->artisan('aeza:renewal-watch')->assertSuccessful();
 
-        $state = $service->fresh()->provision_meta['billing_suspend'];
-        $this->assertNotNull($state['confirmed_at']);
-        $this->assertSame('expired', $state['supplier_stopped']);
-        $this->assertFalse($state['review_required']);
+        $this->assertCount(0, $this->seen);
+        $this->assertSame('suspended', $service->fresh()->status);
         $this->assertSame('unpaid', $invoice->fresh()->status);
         $this->assertSame('2026-12-08', $service->fresh()->next_due_at->toDateString());
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');

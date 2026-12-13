@@ -10,8 +10,10 @@ use App\Models\Invoice;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Services\Billing\BillingLifecycleActions;
+use App\Services\Billing\RenewalTerms;
 use App\Services\Cloud\AezaClient;
 use App\Services\Cloud\AezaLifecycleReview;
+use App\Services\Cloud\CloudOrderIssue;
 use App\Services\Notify\AdminNotifier;
 use App\Services\Provisioning\ProvisioningService;
 use App\Services\SystemHealth;
@@ -108,31 +110,189 @@ class AezaLifecycleReviewTest extends TestCase
         $this->assertFalse(data_get($instance->meta, 'provider_billing_observation.auto_prolong'));
         $this->assertSame('2026-11-05T00:00:00Z', data_get($instance->meta, 'provider_billing_observation.expires_at'));
         $this->assertNull(data_get($instance->meta, 'suspend_failed_at'));
-        $this->assertSame('active', $service->fresh()->status);
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertSame('2026-11-09', $service->fresh()->next_due_at->toDateString());
+        $this->assertNull(data_get($service->fresh()->provision_meta, 'billing_suspend.confirmed_at'));
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
     }
 
-    public function test_overdue_billing_on_supplier_expired_resource_is_a_real_suspension_without_financial_change(): void
+    public function test_overdue_billing_queues_review_and_backs_off_without_confirmation_or_financial_change(): void
     {
-        // #819: unpaid and already stopped by the supplier, so the customer has no
-        // running service. The suspension is confirmed locally instead of retrying
-        // forever every six hours while the panel kept saying "active".
         $service = $this->service(['next_due_at' => '2026-11-05']);
         $invoice = Invoice::create(['customer_id' => $service->customer_id, 'service_id' => $service->id,
             'kind' => 'service', 'currency_code' => 'IRT', 'subtotal' => 100000, 'tax' => 0,
             'total' => 100000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now()]);
         $this->fake($service, 'prolong_wait');
-        $this->assertSame('confirmed', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
+        $this->assertSame('pending', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
         $state = $service->fresh()->provision_meta['billing_suspend'];
-        $this->assertFalse($state['review_required']);
-        $this->assertSame('expired', $state['supplier_stopped']);
-        $this->assertNotNull($state['confirmed_at']);
-        $this->assertNull($state['retry_at']);
+        $this->assertTrue($state['review_required']);
+        $this->assertNull($state['confirmed_at']);
+        $this->assertSame(now()->addHours(6)->toIso8601String(), $state['retry_at']);
+        $this->assertSame('deferred', BillingLifecycleActions::run($service, 'suspend', app(ProvisioningService::class)));
         $this->assertCount(1, Http::recorded());
         $this->assertSame('unpaid', $invoice->fresh()->status);
         $this->assertEquals(0, $invoice->fresh()->paid);
         $this->assertSame('2026-11-05', $service->fresh()->next_due_at->toDateString());
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertFalse(Service::countsAsActive()->whereKey($service->id)->exists());
+        $this->assertSame('معلق', $service->fresh()->statusBadge()[0]);
+    }
+
+    public function test_live_status_blocks_access_and_both_customer_pages_show_suspension(): void
+    {
+        $service = $this->service();
+        $service->cloudInstance->update(['ipv4' => '192.0.2.7', 'ready_notified_at' => now()]);
+        $this->fake($service, 'prolong_wait');
+        $this->actingAs($service->customer, 'customer');
+        $url = '/en/account/cloud/'.$service->id;
+        $this->getJson($url.'/status')->assertOk()->assertJsonPath('status', 'suspended')
+            ->assertJsonPath('label', 'Suspended')->assertJsonPath('delivery_issue', 'suspended')
+            ->assertJsonPath('ready', false)->assertJsonPath('stage_index', null)
+            ->assertDontSee('aeza')->assertDontSee('prolong_wait');
+        $this->assertSame('suspended', $service->fresh()->status);
+        foreach ([$url, '/en/account/servers'] as $page) {
+            $this->get($page)->assertOk()->assertSee('data-cloud-order-issue="suspended"', false)
+                ->assertSee('Access to this server is suspended')
+                ->assertDontSee('data-renewal-pay', false)
+                ->assertSee('/en/account/tickets', false)->assertDontSee('id="cb-steps"', false)
+                ->assertDontSee('prolong_wait')->assertDontSee('>Running<', false);
+        }
+        $this->getJson($url.'/status')->assertJsonPath('ready', false);
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    private function renewal(Service $service, array $attributes = [], string $operation = 'renewal'): Invoice
+    {
+        $invoice = Invoice::create($attributes + [
+            'customer_id' => $service->customer_id, 'service_id' => $service->id,
+            'kind' => 'service', 'currency_code' => 'IRT', 'subtotal' => 130000, 'tax' => 0,
+            'total' => 130000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now()->subDays(5),
+            'due_at' => RenewalTerms::serviceDeadline($service),
+        ]);
+        $invoice->items()->create(['title' => 'Fixture', 'quantity' => 1, 'unit_price' => 130000,
+            'line_total' => 130000, 'marketing_context' => ['operation' => $operation]]);
+
+        return $invoice;
+    }
+
+    public function test_both_surfaces_link_only_the_current_payable_renewal_and_show_the_balance(): void
+    {
+        Http::fake();
+        $service = $this->service(['status' => 'suspended', 'next_due_at' => '2026-11-05']);
+        $service->cloudInstance->update(['status' => 'unknown', 'ipv4' => '192.0.2.7', 'ready_notified_at' => now(), 'meta' => [
+            'provider_lifecycle_review' => ['reason' => 'expired'],
+        ]]);
+        $this->actingAs($service->customer, 'customer');
+        $this->renewal($service, ['status' => 'canceled']);
+        $valid = $this->renewal($service, ['paid' => 10000]);
+        $this->renewal($service, ['due_at' => now()->subMonth()]);
+        $this->renewal($service, ['kind' => 'hosting_upgrade']);
+        $this->renewal($service, [], 'purchase');
+        $other = $this->service(['next_due_at' => '2026-11-05']);
+        $this->renewal($service, ['customer_id' => $other->customer_id]);
+        $this->renewal($other, ['customer_id' => $service->customer_id]);
+        $this->assertSame($valid->id, CloudOrderIssue::renewalInvoice($service)->id);
+        $before = $valid->fresh()->getRawOriginal();
+        foreach (['' => 'fa', '/en' => 'en'] as $prefix => $lang) {
+            foreach (['/account/servers', '/account/cloud/'.$service->id] as $path) {
+                $page = $this->get($prefix.$path)->assertOk()
+                    ->assertSee('data-renewal-invoice', false)->assertSee($valid->number)
+                    ->assertSee(__('cloud-order.suspended.pay', [], $lang))
+                    ->assertSee(invoice_money(120000, 'IRT'))->assertDontSee('prolong_wait');
+                $this->assertStringContainsString($prefix.'/account/invoices/'.$valid->id.'" data-renewal-pay', $page->getContent());
+                $this->assertSame(1, substr_count($page->getContent(), 'data-renewal-pay'));
+                $this->assertSame(1, preg_match_all('~/account/invoices/[0-9]+"~', $page->getContent()));
+            }
+        }
+        $this->assertSame($before, $valid->fresh()->getRawOriginal());
+        $this->assertSame('suspended', $service->fresh()->status);
+        Http::assertNothingSent();
+    }
+
+    public function test_ambiguous_paid_and_ineligible_renewals_never_request_payment(): void
+    {
+        Http::fake();
+        $service = $this->service(['status' => 'suspended', 'next_due_at' => '2026-11-05']);
+        $this->actingAs($service->customer, 'customer');
+        $invoice = $this->renewal($service);
+        $second = $this->renewal($service);
+        $this->assertNull(CloudOrderIssue::renewalInvoice($service));
+        $second->update(['status' => 'canceled']);
+        $this->assertSame($invoice->id, CloudOrderIssue::renewalInvoice($service)->id);
+        foreach ([
+            ['billing_mode' => 'hourly'], ['status' => 'active'], ['provision_meta' => ['staff_suspend' => true]],
+            ['currency_code' => 'EUR'], ['next_due_at' => '2026-12-05'],
+        ] as $changes) {
+            $this->assertNull(CloudOrderIssue::renewalInvoice($service->fresh()->forceFill($changes)));
+        }
+        $deleted = $service->fresh();
+        $deleted->cloudInstance->status = 'deleted';
+        $this->assertNull(CloudOrderIssue::renewalInvoice($deleted));
+        $invoice->update(['status' => 'paid', 'paid' => 130000, 'paid_at' => now()]);
+        $this->assertNull(CloudOrderIssue::renewalInvoice($service));
+        $this->renewal($service);
+        $this->get('/en/account/cloud/'.$service->id)->assertOk()->assertDontSee('data-renewal-pay', false)
+            ->assertSee('Contact support')->assertDontSee('Pay renewal invoice')
+            ->assertDontSee('/account/invoices/', false);
+        Http::assertNothingSent();
+    }
+
+    public function test_scheduled_refresh_discovers_delivered_servers_and_keeps_the_first_suspension_time(): void
+    {
+        $service = $this->service();
+        $service->cloudInstance->update(['ipv4' => '192.0.2.9', 'ready_notified_at' => now(), 'synced_at' => now()]);
+        $this->fake($service, 'prolong_wait');
+        $sync = app(\App\Services\Cloud\CloudProvisioner::class);
+        $sync->syncInstances();
+        Http::assertNothingSent();
+        Carbon::setTestNow(now()->addMinutes(16));
+        $sync->syncInstances();
+        $first = $service->fresh()->suspended_at;
+        $this->assertNotNull($first);
+        $this->assertSame('suspended', $service->fresh()->status);
+        Carbon::setTestNow(now()->addMinute());
+        $sync->syncInstances();
+        $this->assertTrue($service->fresh()->suspended_at->equalTo($first));
+        $this->assertSame('expired', AezaLifecycleReview::forService($service)['reason']);
+        $this->assertSame(0, Invoice::count());
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_paid_access_needs_verified_recovery_and_old_snapshots_cannot_remove_a_hold(): void
+    {
+        $service = $this->service();
+        $stale = $service->cloudInstance->fresh();
+        $this->fake($service, 'prolong_wait');
+        $provisioner = app(ProvisioningService::class);
+        $provisioner->suspend($service);
+        $this->assertSame('pending', BillingLifecycleActions::restorePaid($service, $provisioner));
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->fake($service, 'active');
+        $snapshot = app(AezaClient::class)->serverStatus($stale->provider_ref);
+        $this->assertNotNull(app(AezaLifecycleReview::class)->observe($stale, $snapshot));
+        $this->assertSame('expired', AezaLifecycleReview::forService($service)['reason']);
+        Carbon::setTestNow(now()->addHours(7));
+        $this->assertSame('confirmed', BillingLifecycleActions::restorePaid($service, $provisioner));
+        $this->assertSame('active', $service->fresh()->status);
+        $this->assertNull($service->fresh()->suspended_at);
+        $this->assertNull(AezaLifecycleReview::forService($service));
+        $this->assertSame('2026-11-09', $service->fresh()->next_due_at->toDateString());
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_waiting_cannot_override_staff_terminal_or_unfulfilled_states_or_start_an_hourly_hold(): void
+    {
+        foreach (['terminated', 'cancelled', 'awaiting_provision', 'suspended', 'active'] as $state) {
+            $service = $this->service(['status' => $state, 'billing_mode' => 'hourly',
+                'provision_meta' => $state === 'suspended' ? ['staff_suspend' => true] : []]);
+            $this->fake($service, 'prolong_wait');
+            $snapshot = app(AezaClient::class)->serverStatus($service->cloudInstance->provider_ref);
+            app(AezaLifecycleReview::class)->observe($service->cloudInstance, $snapshot);
+            $this->assertSame($state === 'active' ? 'suspended' : $state, $service->fresh()->status);
+            $this->assertNull($service->fresh()->suspended_at);
+            $this->assertSame($service->provision_meta, $service->fresh()->provision_meta);
+        }
+        $this->assertSame(0, Invoice::count());
     }
 
     public function test_verified_recovery_clears_review_and_can_confirm_existing_off_state(): void

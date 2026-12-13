@@ -77,6 +77,9 @@
           @elseif($st === 'unsupported')
             <span class="pnl-pill mute">{{ __('ui.dsr_unsupported_pill') }}</span>
             <span style="{{ $noteStyle }}">{{ __('ui.dsr_unsupported_note') }}</span>
+          @elseif($st === 'no_price' && ($r['reason'] ?? '') === 'registration_paused')
+            <span class="pnl-pill ok">{{ __('ui.dsr_free_pill') }}</span>
+            <span style="{{ $noteStyle }}">{{ __('ui.dsr_not_orderable_pill') }}</span>
           @elseif($st === 'no_price')
             <span class="pnl-pill warn">{{ __('ui.dsr_no_price_pill') }}</span>
             <span style="{{ $noteStyle }}">{{ ($r['reason'] ?? '') === 'fx_unavailable' ? __('ui.dsr_fx_unavailable') : __('ui.dsr_no_price') }}</span>
@@ -87,7 +90,7 @@
             <span class="pnl-pill {{ $st === 'premium' ? 'warn' : 'ok' }}">
               {{ $st === 'premium' ? __('ui.dsr_premium_pill') : __('ui.dsr_free_pill') }}
             </span>
-            <span class="dm-res-p">{{ cloud_price($r['price_toman']) }} <small>{{ __('ui.dsr_year_suffix') }}</small></span>
+            <span class="dm-res-p">{{ cloud_price($r['price_toman']) }} <small>{{ ($r['period_years'] ?? 1) > 1 ? __('ui.domain_period_years', ['years' => fa_num((string) $r['period_years'])]) : __('ui.dsr_year_suffix') }}</small></span>
             @if($st === 'premium')
               <span style="{{ $noteStyle }}">{{ __('ui.dsr_premium_note') }}</span>
             @endif
