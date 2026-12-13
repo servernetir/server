@@ -134,6 +134,30 @@ class CloudServerPageLayoutTest extends TestCase
         $this->assertSidebarIsSibling($this->render($s), 'در حالِ ساخت');
     }
 
+    public function test_workspace_links_are_live_only_for_delivered_controls_and_specs_are_unique(): void
+    {
+        $service = $this->service();
+        $this->delivered($service);
+        $html = $this->render($service);
+        $this->assertStringContainsString('assets/css/service-workspaces.css', $html);
+        $this->assertStringContainsString('class="sn-workbench sw-cloud"', $html);
+        $this->assertSame(1, substr_count($html, 'id="tr-used"'));
+        $this->assertSame(1, substr_count($html, 'id="st-pill"'));
+        foreach (['sw-access', 'sw-controls'] as $id) {
+            $this->assertStringContainsString('href="#'.$id.'"', $html);
+            $this->assertSame(1, substr_count($html, 'id="'.$id.'"'));
+        }
+        $this->assertLessThan(strpos($html, 'id="sw-access"'), strpos($html, 'id="tr-used"'));
+        $this->assertLessThan(strpos($html, 'id="service-lifecycle"'), strpos($html, 'id="sw-controls"'));
+        $this->assertStringNotContainsString('href="#service-lifecycle"', $html);
+        $pending = $this->service();
+        $this->building($pending);
+        $before = $this->render($pending);
+        $this->assertStringNotContainsString('class="sw-jump"', $before);
+        $this->assertStringNotContainsString('id="sw-controls"', $before);
+        $this->assertStringNotContainsString('id="tr-used"', $before);
+    }
+
     /**
      * 🔴 سربرگِ صفحه — نوارِ خالیِ بالای صفحه دقیقاً همین بود.
      *

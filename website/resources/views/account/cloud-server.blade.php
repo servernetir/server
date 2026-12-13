@@ -2,6 +2,7 @@
 @section('title', __('ui.cs_title'))
 
 @push('head')
+<link rel="stylesheet" href="{{ asset_ver('assets/css/service-workspaces.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/cloud-request.css') }}">
 <script src="{{ asset_ver('assets/js/gpu-request-expiry.js') }}" defer></script>
 @endpush
@@ -146,17 +147,32 @@
 @endphp
 <script>window.T = @json($T);</script>
 
-<div class="pnl-head">
-  <div>
-    <nav class="blog-crumbs" style="margin-bottom:8px">
+@php
+  $swReady = $ready && ! $deliveryIssue;
+  $swRenew = $swReady && app(\App\Services\Billing\ServiceRenewals::class)->eligible($service);
+  $swBilling = !empty($cycleConvert) || !empty($creditOut);
+@endphp
+<div class="sn-workbench sw-cloud">
+  <header class="sw-hero">
+    <div class="pnl-head">
+      <div class="sw-intro">
+        <nav class="blog-crumbs">
       {{-- ⚠️ `lroute` و نه `route`: نسخهٔ خام، مشتریِ /en و /tr را به پنلِ
            فارسی می‌انداخت. --}}
       <a href="{{ lroute('account.home') }}">{{ __('ui.cs_crumb_panel') }}</a><span>/</span>
       <a href="{{ lroute('account.servers') }}">{{ __('ui.cs_crumb_services') }}</a><span>/</span>
       <span>{{ __('ui.cs_crumb_cloud') }}</span>
     </nav>
-    <h1>{{ \App\Support\PanelText::text($service->name) }}</h1>
-    <p>
+        <div class="sw-title">
+          <h1>{{ \App\Support\PanelText::text($service->name) }}</h1>
+          <span class="pnl-pill {{ ($deliveryIssue || (! $closed && ($capacityWaiting || $gpuAwaitingInvoice))) ? 'warn' : ($inst?->status === 'running' ? 'ok' : '') }}" id="st-pill" role="status"
+        style="font-size:12.5px;padding:7px 15px;color:{{ ($deliveryIssue || (! $closed && ($capacityWaiting || $gpuAwaitingInvoice))) ? 'var(--warn)' : ($inst?->statusColor() ?? 'var(--dim)') }}">
+    {{-- تا پیش از تحویل، نشانگر **مرحله** را می‌گوید نه رشتهٔ خامِ زیرساخت؛
+         وگرنه مشتری روی سرورِ در حالِ ساخت کلمهٔ «نامشخص» می‌دید. --}}
+    {{ $deliveryIssue ? __('cloud-order.'.$deliveryIssue.'.label') : ($closed ? __($fundingExpired ? 'ui.gpu_order_expired' : 'ui.cs_closed_h') : (($capacityWaiting || $gpuAwaitingInvoice) ? __('ui.gpu_order_'.$capacityDisplayState) : ($ready ? $inst->statusLabel() : ($inst ? __('ui.cs_stage_'.$stage) : __('ui.cs_status_preparing'))))) }}
+  </span>
+        </div>
+        <p>
       {{-- برای GPU نشانیِ دروازه، نه `ssh_ip`ِ زیرساخت (بدنهٔ صفحه از قبل
            پشتِ $gpuApp بود ولی همین سربرگ جا مانده بود). --}}
       @if($inst?->isGpuApp())
@@ -164,14 +180,71 @@
       @elseif($inst?->address())<span dir="ltr">{{ $inst->address() }}</span> · @endif
       @if($loc){{ $loc->label() }} · @endif{{ \App\Support\PanelText::text($osLbl) }}
     </p>
-  </div>
-  <span class="pnl-pill {{ ($deliveryIssue || (! $closed && ($capacityWaiting || $gpuAwaitingInvoice))) ? 'warn' : ($inst?->status === 'running' ? 'ok' : '') }}" id="st-pill"
-        style="font-size:12.5px;padding:7px 15px;color:{{ ($deliveryIssue || (! $closed && ($capacityWaiting || $gpuAwaitingInvoice))) ? 'var(--warn)' : ($inst?->statusColor() ?? 'var(--dim)') }}">
-    {{-- تا پیش از تحویل، نشانگر **مرحله** را می‌گوید نه رشتهٔ خامِ زیرساخت؛
-         وگرنه مشتری روی سرورِ در حالِ ساخت کلمهٔ «نامشخص» می‌دید. --}}
-    {{ $deliveryIssue ? __('cloud-order.'.$deliveryIssue.'.label') : ($closed ? __($fundingExpired ? 'ui.gpu_order_expired' : 'ui.cs_closed_h') : (($capacityWaiting || $gpuAwaitingInvoice) ? __('ui.gpu_order_'.$capacityDisplayState) : ($ready ? $inst->statusLabel() : ($inst ? __('ui.cs_stage_'.$stage) : __('ui.cs_status_preparing'))))) }}
-  </span>
-</div>
+        @if($swReady)
+          <nav class="sw-jump" aria-label="{{ __('ui.pnl_quick') }}">
+            <a href="#sw-access"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 8l4 4-4 4m6 0h4"/></svg>{{ __('ui.cs_access_h') }}</a>
+            <a href="#sw-controls"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M6.5 5a9 9 0 1 0 11 0"/></svg>{{ __('ui.cs_ctrl_h') }}</a>
+            @if($swRenew)<a href="#billing-renewal"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>{{ __('ui.sr_title') }}</a>@endif
+            @if($swBilling)<a href="#billing-mode"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20M6 15h4"/></svg>{{ __('panel.cycle_convert_h') }}</a>@endif
+            @if($caps['metrics'] ?? false)<a href="#sw-monitor"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg>{{ __('ui.cs_cpu_usage_h') }}</a>@endif
+          </nav>
+        @endif
+      </div>
+      <svg class="sw-art" viewBox="0 0 254 154" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="sw-edge" x2="1" y2="1"><stop stop-color="#66f3d9"/><stop offset="1" stop-color="#458eff"/></linearGradient>
+          <linearGradient id="sw-glass" x2=".8" y2=".6"><stop stop-color="#2abbd8" stop-opacity=".85"/><stop offset="1" stop-color="#143a6b" stop-opacity=".93"/></linearGradient>
+          <g id="sw-layer" stroke="url(#sw-edge)" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M66 39v17l61 29 61-29V39Z" fill="#123255"/>
+            <path d="M66 39l61-29 61 29-61 29z" fill="url(#sw-glass)"/>
+            <path d="M127 68v17m-53-33 22 10m45 5 36-17" stroke-linecap="round"/>
+            <path d="M104 66l.4.2m6 2.8.4.2" stroke="#75f7d1" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+        </defs>
+        <g stroke="url(#sw-edge)" stroke-linejoin="round" stroke-width="1.4">
+          <path d="M53 109l74 36 74-36-74-36z" opacity=".53"/>
+          <path d="M6 73l51 24m-31 34 31-15M193 75l46-22m-44 51 35 17M46 35l23 11" stroke-dasharray="3 5"/>
+          <path d="M39 66l29 14m121 6 37-18m-99 61v15"/>
+        </g>
+        <use href="#sw-layer" y="46"/><use href="#sw-layer" y="23"/><use href="#sw-layer"/>
+        <g stroke="#aefff9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M105 42h38q11-2 7-8-3-4-10-4-4-6-15-5-8 1-11 6-14 0-14 6 0 4 5 5Z" fill="#51eeda" fill-opacity=".09" transform="translate(0 5)"/>
+        </g>
+        <g fill="#44dbc9"><circle cx="40" cy="66" r="3.2"/><circle cx="40" cy="66" r="8" opacity=".15"/><circle cx="230" cy="121" r="3"/>
+          <circle cx="127" cy="145" r="3"/><circle cx="226" cy="68" r="3.3"/><circle cx="226" cy="68" r="9" opacity=".16"/></g>
+      </svg>
+    </div>
+    @if($swReady)
+      <dl class="sw-specs" aria-label="{{ __('ui.cs_specs_h') }}">
+        <div>
+          <dt><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 9h6v6H9zM8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3M20 8h3m-3 8h3"/></svg>{{ __('ui.cs_cpu') }}</dt>
+          <dd>{{ isset($specs['vcpu']) ? fa_num($specs['vcpu']).' '.__('ui.cs_cores') : '—' }}</dd>
+        </div>
+        <div>
+          <dt><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v12H2zM6 9v4m4-4v4m4-4v4m4-4v4M5 17v3m4-3v3m6-3v3m4-3v3"/></svg>{{ __('ui.cs_ram') }}</dt>
+          <dd><bdi dir="ltr">{{ isset($specs['ram_mb']) ? fa_num(round($specs['ram_mb'] / 1024, 1)).' GB' : '—' }}</bdi></dd>
+        </div>
+        <div>
+          <dt><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l3 10v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4zM2 14h20M6 17h1m3 0h1"/></svg>{{ __('ui.cs_disk') }}</dt>
+          <dd><bdi dir="ltr">{{ isset($specs['disk_gb']) ? fa_num($specs['disk_gb']).' GB '.strtoupper($specs['disk_type'] ?? '') : '—' }}</bdi></dd>
+        </div>
+        <div>
+          <dt><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4m-5 5 5-5 5 5m5-5v16m5-5-5 5-5-5"/></svg>{{ __('ui.cs_traffic') }}</dt>
+          <dd><bdi dir="ltr" id="tr-used">{{ !isset($specs['traffic_gb']) ? '—' : ($specs['traffic_gb'] > 0 ? fa_num(round($specs['traffic_gb'] / 1024, 1)).' TB' : __('ui.cs_traffic_fair')) }}</bdi></dd>
+        </div>
+      </dl>
+      <div class="sw-account">
+        @if($service->isHourly())
+          <span><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"/></svg>{{ __('ui.srv_hourly') }}
+            @if(($service->hourly_rate_irt ?? 0) > 0)<b>{{ cloud_hourly_price((int) $service->hourly_rate_irt) }}{{ __('ui.cvb_hourly_per') }}</b>@endif
+          </span>
+        @else
+          <span><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"/></svg>{{ __('ui.cs_next_due') }} <b>{{ $service->next_due_at ? sdate($service->next_due_at) : '—' }}</b></span>
+        @endif
+        <a href="{{ lroute('account.invoices') }}"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3"/></svg>{{ __('ui.cs_invoices') }}</a>
+      </div>
+    @endif
+  </header>
 
 {{-- همان قالبِ اعلانِ بقیهٔ صفحاتِ پنل (pnl-sec با رنگِ حاشیه) — کلاسِ تازه
      نمی‌سازیم چون کلاسِ نبود، بی‌هیچ خطایی بی‌استایل رندر می‌شود. --}}
@@ -318,9 +391,9 @@
   </section>
 @else
 
-{{-- ═══ دسترسی ═══ --}}
-<section class="pnl-sec">
-  <div class="pnl-sec-h"><h2>{{ __('ui.cs_access_h') }}</h2></div>
+<div @class(['sw-core', 'sw-stacked' => $gpuLine])>
+<section class="pnl-sec" id="sw-access">
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 8l4 4-4 4m6 0h4"/></svg>{{ __('ui.cs_access_h') }}</h2></div>
   <div class="pnl-sec-b">
     @php
       /*
@@ -526,9 +599,9 @@
 </section>
 
 {{-- ═══ کنترل ═══ --}}
-<section class="pnl-sec">
+<section class="pnl-sec" id="sw-controls">
   <div class="pnl-sec-h">
-    <h2>{{ __('ui.cs_ctrl_h') }}</h2>
+    <h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M6.5 5a9 9 0 1 0 11 0"/></svg>{{ __('ui.cs_ctrl_h') }}</h2>
     <span style="font-size:12px;color:var(--dim)" id="st-seen">
       @if($inst->synced_at) {{ __('ui.cs_last_check') }} {{ $inst->synced_at->diffForHumans() }} @endif
     </span>
@@ -629,12 +702,14 @@
   </div>
 </section>
 
+</div>
+
 {{-- ═══ نحوهٔ پرداخت: ساعتی → دوره‌ای (TK-261018-5379) ═══
      دکمه فقط وقتی دیده می‌شود که تبدیل واقعاً شدنی است (HourlyCycleConverter::blocker)؛
      دکمه‌ای که بعد از کلیک خطا بدهد همان تیکتی را می‌سازد که این بخش برای حذفش است. --}}
-@if(app(\App\Services\Billing\ServiceRenewals::class)->eligible($service))
+@if($swRenew)
 <section class="pnl-sec" id="billing-renewal">
-  <div class="pnl-sec-h"><h2>{{ __('ui.sr_title') }}</h2></div>
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>{{ __('ui.sr_title') }}</h2></div>
   <div class="pnl-sec-b">
     <p class="dm-note">{{ __('renewal.cloud_manage') }}</p>
     <a class="pnl-btn primary" href="{{ lroute('account.services.renew', $service) }}">{{ __('ui.sr_title') }}</a>
@@ -642,9 +717,9 @@
 </section>
 @endif
 
-@if(! empty($cycleConvert) || ! empty($creditOut))
+@if($swBilling)
 <section class="pnl-sec" id="billing-mode">
-  <div class="pnl-sec-h"><h2>{{ __('panel.cycle_convert_h') }}</h2></div>
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20M6 15h4"/></svg>{{ __('panel.cycle_convert_h') }}</h2></div>
   <div class="pnl-sec-b">
     @if(! empty($cycleConvert))
       @if($cycleConvert['pending'] && $cycleConvert['pendingInvoice'])
@@ -714,7 +789,7 @@
 {{-- ═══ کشورِ خروج (فازِ A) — فقط اگر سرور اکسیتِ کشوری داشته باشد ═══ --}}
 @if($exitCapable ?? false)
 <section class="pnl-sec">
-  <div class="pnl-sec-h"><h2>{{ __('ui.cxp_egress_h') }}</h2></div>
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg>{{ __('ui.cxp_egress_h') }}</h2></div>
   <div class="pnl-sec-b">
     <p style="margin:0 0 12px;font-size:12.5px;color:var(--dim);line-height:1.9">
       {{ __('ui.cxp_egress_note') }}
@@ -755,7 +830,7 @@
 {{-- ═══ اکانت‌های اتصال (WireGuard روی TCP) ═══ --}}
 @if($tunnel ?? null)
 <section class="pnl-sec" id="tunnel">
-  <div class="pnl-sec-h"><h2>{{ __('ui.cxp_tun_h') }}</h2></div>
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg>{{ __('ui.cxp_tun_h') }}</h2></div>
   <div class="pnl-sec-b">
 
     <p style="margin:0 0 14px;font-size:12.5px;color:var(--dim);line-height:1.9">
@@ -954,30 +1029,11 @@
 </section>
 @endif
 
-{{-- ═══ مشخصات ═══ --}}
-<section class="pnl-sec">
-  <div class="pnl-sec-h"><h2>{{ __('ui.cs_specs_h') }}</h2></div>
-  <div class="pnl-sec-b">
-    <div class="cs-grid">
-      <div class="cs-kv"><small>{{ __('ui.cs_cpu') }}</small><b>{{ fa_num($specs['vcpu'] ?? '—') }} {{ __('ui.cs_cores') }}</b></div>
-      <div class="cs-kv"><small>{{ __('ui.cs_ram') }}</small><b dir="ltr">{{ isset($specs['ram_mb']) ? fa_num(round($specs['ram_mb'] / 1024, 1)).' GB' : '—' }}</b></div>
-      <div class="cs-kv"><small>{{ __('ui.cs_disk') }}</small><b dir="ltr">{{ fa_num($specs['disk_gb'] ?? '—') }} GB {{ strtoupper($specs['disk_type'] ?? '') }}</b></div>
-      <div class="cs-kv"><small>{{ __('ui.cs_traffic') }}</small><b dir="ltr" id="tr-used">
-        {{ ($specs['traffic_gb'] ?? 0) > 0 ? fa_num(round($specs['traffic_gb'] / 1024, 1)).' TB' : __('ui.cs_traffic_fair') }}
-      </b></div>
-    </div>
-    <p style="margin:14px 0 0;font-size:12.5px;color:var(--dim);line-height:1.9">
-      {{ __('ui.cs_next_due') }} <b>{{ $service->next_due_at ? sdate($service->next_due_at) : '—' }}</b>
-      · <a href="{{ route('account.invoices') }}" style="color:var(--info)">{{ __('ui.cs_invoices') }}</a>
-    </p>
-  </div>
-</section>
-
 {{-- ═══ نمودارِ مصرف ═══ فقط اگر واقعاً در دسترس باشد --}}
 @if($caps['metrics'] ?? false)
-<section class="pnl-sec">
+<section class="pnl-sec" id="sw-monitor">
   <div class="pnl-sec-h">
-    <h2>{{ __('ui.cs_cpu_usage_h') }}</h2>
+    <h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg>{{ __('ui.cs_cpu_usage_h') }}</h2>
     <span style="font-size:12px;color:var(--dim)">{{ __('ui.cs_last_24h') }}</span>
   </div>
   <div class="pnl-sec-b">
@@ -993,7 +1049,7 @@
      details و با تأییدِ تایپی. یک کلیکِ اشتباه نباید دادهٔ مشتری را ببرد. --}}
 @if($caps['rebuild'] ?? false)
 <section class="pnl-sec cs-danger">
-  <div class="pnl-sec-h"><h2>{{ __('ui.cs_rebuild_h') }}</h2></div>
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a10 10 0 0 1 17 0m0-5v5h-5m6 8a10 10 0 0 1-17 0m0 5v-5h5"/></svg>{{ __('ui.cs_rebuild_h') }}</h2></div>
   <div class="pnl-sec-b">
     <p style="font-size:13px;color:var(--warn);line-height:1.9;margin:0 0 12px">
       {!! __('ui.cs_rebuild_warn') !!}
@@ -1052,13 +1108,14 @@
 </section>
 @else
 <section class="pnl-sec cs-danger" id="service-lifecycle">
-  <div class="pnl-sec-h"><h2>{{ __('ui.svc_terminate') }}</h2></div>
+  <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 6l1 15h10l1-15M10 10v7m4-7v7M9 6V3h6v3"/></svg>{{ __('ui.svc_terminate') }}</h2></div>
   <div class="pnl-sec-b">
     @include('account.partials.svc-actions', ['s' => $service, 'kind' => 'server', 'hideRenewal' => true])
   </div>
 </section>
 @endif
 @endunless
+</div>
 
 <style>
 .cs-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px }
@@ -1097,23 +1154,25 @@
 
   // ── کپی با یک کلیک ──
   document.querySelectorAll('.cs-copy').forEach(function(el){
+    if (!el.matches('button, a') && el.getAttribute('data-copy') && navigator.clipboard) {
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.title = @json(__('ui.svc_copy_title'));
+      el.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); }
+      });
+    }
+    var feedback;
     el.addEventListener('click', function(){
       var v = el.getAttribute('data-copy') || el.textContent.trim();
       if (!navigator.clipboard) { return; }
       navigator.clipboard.writeText(v).then(function(){
-        /* ⚠️ دکمهٔ آیکون‌دار متن ندارد؛ عوض‌کردنِ textContent آیکنش را پاک
-         * می‌کرد و دکمه برای همیشه خالی می‌مانْد. پس بازخورد روی **کلاس**
-         * است، نه روی محتوا. */
-        if (el.querySelector('svg')) {
-          el.classList.add('is-done');
-          setTimeout(function(){ el.classList.remove('is-done'); }, 1100);
-
-          return;
-        }
-
-        var old = el.textContent;
-        el.textContent = T.copied;
-        setTimeout(function(){ el.textContent = old; }, 1100);
+        clearTimeout(feedback);
+        el.classList.add('is-done');
+        if (window.snToast) window.snToast(T.copied, 'ok');
+        feedback = setTimeout(function(){ el.classList.remove('is-done'); }, 1400);
+      }).catch(function(){
+        if (!el.matches('button, a') && window.getSelection()) window.getSelection().selectAllChildren(el);
       });
     });
   });

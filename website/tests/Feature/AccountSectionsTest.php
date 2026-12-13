@@ -382,6 +382,30 @@ class AccountSectionsTest extends TestCase
 
     // ═══════════════ ۴) مترِ مصرف فقط جایی که کار می‌کند ═══════════════
 
+    public function test_hosting_has_fast_panel_access_before_dns_and_a_customer_scoped_multi_site_index(): void
+    {
+        $customer = $this->customer();
+        $a = $this->hosting($customer);
+        $html = $this->html($customer, 'account.hosting');
+        $this->assertStringContainsString('assets/css/service-workspaces.css', $html);
+        $this->assertStringContainsString('class="sn-workbench sw-hosting"', $html);
+        $this->assertStringNotContainsString('class="sw-index"', $html);
+        $this->assertStringContainsString('<details class="sw-login">', $html);
+        $this->assertStringContainsString('data-hosting-connection', $html);
+        $this->assertStringContainsString('class="svc-quick"', $html);
+        $this->assertLessThan(strpos($html, 'data-hosting-connection'), strpos($html, 'class="svc-quick"'));
+        $b = $this->hosting($customer, ['domain' => 'second.test', 'username' => 'seconduser']);
+        $other = $this->hosting($this->customer(), ['domain' => 'private.test', 'username' => 'otheruser']);
+        $html = $this->html($customer, 'account.hosting');
+        foreach ([$a, $b] as $site) {
+            $this->assertSame(1, substr_count($html, 'id="sw-host-'.$site->id.'"'));
+            $this->assertStringContainsString('href="#sw-host-'.$site->id.'"', $html);
+        }
+        $this->assertStringNotContainsString('sw-host-'.$other->id.'"', $html);
+        $this->assertStringNotContainsString('private.test', $html);
+        $this->assertStringNotContainsString('sw-host-body', $this->html($customer, 'account.services'));
+    }
+
     /**
      * 🔴 ویجتِ آمار برای هر کنترل‌پنلی جز WHM یک کارتِ همیشه-خالی می‌سازد **و**
      * یکی از ۶۰ درخواستِ سقف‌دارِ دقیقه را می‌سوزاند: `ServiceController::stats()`
