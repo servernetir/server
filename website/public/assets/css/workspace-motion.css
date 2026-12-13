@@ -1,0 +1,160 @@
+/* Motion for the domain, cloud and hosting workspaces. Static markup is the default.
+   Use the console DNS easing and short, bounded delays even on multi-site accounts. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(.sn-workbench,.sn-domain) {
+    --wm-ease: var(--ease,cubic-bezier(.22,1,.36,1));
+    --wm-edge: color-mix(in srgb,var(--info) 43%,transparent);
+    --wm-wash: color-mix(in srgb,var(--info) 9%,transparent);
+    --wm-rise: 8px;
+  }
+
+  @keyframes wm-rise {
+    from { opacity: .35; translate: 0 var(--wm-rise) }
+    to { opacity: 1; translate: 0 0 }
+  }
+  @keyframes wm-reveal {
+    from { opacity: .45; translate: 0 -4px }
+    to { opacity: 1; translate: 0 0 }
+  }
+  @keyframes wm-ack {
+    0% { scale: .8 }
+    55% { scale: 1.14 }
+    100% { scale: 1 }
+  }
+  @keyframes wm-arrive {
+    from { box-shadow: inset 0 0 0 2px var(--wm-edge),0 0 22px var(--wm-wash) }
+    to { box-shadow: inset 0 0 0 2px transparent,0 0 22px transparent }
+  }
+  @keyframes wm-fill { from { transform: scaleX(0) } }
+  @keyframes wm-orbit { to { stroke-dashoffset: -100 } }
+  @keyframes wm-signal {
+    0%,100% { opacity: .15 }
+    32% { opacity: 1 }
+    65% { opacity: .32 }
+  }
+  @keyframes wm-ring {
+    0% { scale: .55; opacity: .48 }
+    80%,100% { scale: 1.6; opacity: 0 }
+  }
+  @keyframes wm-pulse {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb,currentColor 35%,transparent) }
+    72%,100% { box-shadow: 0 0 0 7px transparent }
+  }
+
+  /* Backwards fill releases the transform after entry. */
+  .sn-domain > .ds-hero, .sn-workbench > .sw-hero,
+  .sn-domain .ds-main > .pnl-sec, .sw-cloud .sw-core > .pnl-sec,
+  .sw-hosting .svc-lens, .sw-hosting #sec-hosting .svc-card:nth-child(-n+5) {
+    animation: wm-rise .46s var(--wm-ease) var(--wm-wait,0s) backwards;
+  }
+  .sw-hosting .svc-lens { --wm-wait: 55ms }
+  .sw-hosting #sec-hosting .svc-card:first-child,
+  .sn-domain .ds-main > .pnl-sec:first-child, .sw-cloud #sw-access { --wm-wait: 100ms }
+  .sw-hosting #sec-hosting .svc-card:nth-child(2),
+  .sn-domain .ds-main > .pnl-sec:nth-child(2), .sw-cloud #sw-controls { --wm-wait: 150ms }
+  .sw-hosting #sec-hosting .svc-card:nth-child(n+3) { --wm-wait: 190ms }
+  .sn-domain .ds-metrics > div, .sw-cloud .sw-specs > div {
+    --wm-rise: 5px;
+    animation: wm-rise .38s var(--wm-ease) 55ms backwards;
+  }
+  :is(.ds-metrics,.sw-specs) > div:nth-child(2) { animation-delay: 95ms }
+  :is(.ds-metrics,.sw-specs) > div:nth-child(3) { animation-delay: 135ms }
+  :is(.ds-metrics,.sw-specs) > div:nth-child(4) { animation-delay: 175ms }
+
+  /* Decorative paths are normalized to 100 units. Keep the two dots in sync. */
+  .sn-domain .wm-orbit { animation: wm-orbit 16s linear infinite }
+  .sw-hosting .wm-orbit { animation: wm-orbit 12s linear infinite }
+  .sn-workbench .wm-wire { animation: wm-flow 18s linear infinite }
+  .sw-hosting .wm-wire { --wm-length: -90 }
+  @keyframes wm-flow { to { stroke-dashoffset: var(--wm-length,-80) } }
+  .sn-workbench .wm-leds > circle { animation: wm-signal 3.2s ease-in-out infinite }
+  .sn-workbench .wm-leds > circle:nth-child(2) { animation-delay: -.35s }
+  .sn-workbench .wm-leds > circle:first-child { animation-delay: -.7s }
+  :is(.sn-domain,.sn-workbench) .wm-halo {
+    transform-box: fill-box; transform-origin: center;
+    animation: wm-ring 3.2s ease-out infinite;
+  }
+  .sw-cloud .wm-halo.wm-offset { animation-delay: -1.6s }
+  .sn-domain .ds-title .pnl-pill.ok::before, .sw-cloud .sw-title .pnl-pill.ok::before,
+  .sw-hosting #sec-hosting .svc-card-h .pnl-pill.ok::before { animation: wm-pulse 2.4s ease-out 2 }
+  :is(.sn-workbench,.sn-domain):has(form:focus-within) :is(.wm-orbit,.wm-halo,.wm-wire,.wm-leds > circle) {
+    animation-play-state: paused;
+  }
+
+  /* Feedback is driven by the existing success, target and open states. */
+  .sn-domain .ds-copy.done svg, .sw-cloud .cs-copy.is-done::after,
+  .sw-cloud .cs-pw-btn.is-done svg { animation: wm-ack .34s var(--wm-ease) }
+  .sn-workbench .dm-note[role], .sn-domain .dm-note[role],
+  .sw-hosting .sw-login[open] > .svc-cred, .sw-hosting .sw-index[open] > nav,
+  .sn-domain details[open] > :not(summary), .sw-cloud .cs-rb[open] > form {
+    animation: wm-reveal .29s var(--wm-ease);
+  }
+  .sw-hosting :is(.sw-index,.sw-login) summary::after { transition: transform .26s var(--wm-ease) }
+  .sw-hosting .svc-bar > i {
+    transform-origin: left center;
+    animation: wm-fill .75s var(--wm-ease) backwards;
+  }
+  [dir=rtl] .sw-hosting .svc-bar > i { transform-origin: right center }
+  .sw-hosting #sec-hosting .svc-grid .svc-card:target,
+  :is(.sn-domain,.sn-workbench) :is(.pnl-sec,.svc-card):target {
+    animation: wm-arrive 1.35s ease-out;
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .sw-hosting :is(.sw-index,.sw-login)::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size .3s var(--wm-ease),content-visibility .3s allow-discrete;
+    }
+    .sw-hosting :is(.sw-index,.sw-login)[open]::details-content { block-size: auto }
+  }
+
+  :is(.sn-domain,.sn-workbench) :is(.ds-nav a,.sw-jump a,.sw-index a,.svc-qbtn,.pnl-btn,.ds-copy,.cs-pw-btn) {
+    transition: color .2s, background-color .2s, border-color .2s, box-shadow .22s,
+      transform .22s var(--wm-ease), scale .16s var(--wm-ease);
+  }
+  :is(.sn-domain,.sn-workbench) :is(.ds-nav a,.sw-jump a,.sw-index a,.svc-qbtn,.pnl-btn,.ds-copy,.cs-pw-btn):not(:disabled):active {
+    scale: .975;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.sn-domain,.sn-workbench) :is(.ds-nav a,.sw-jump a,.sw-index a,.svc-qbtn,.pnl-btn,.ds-copy,.cs-pw-btn):not(:disabled,.danger):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 17px -5px var(--wm-wash);
+    }
+    :is(.sn-domain,.sn-workbench) :is(.ds-nav,.sw-jump,.sw-index,.svc-quick) a {
+      position: relative; overflow: hidden;
+    }
+    :is(.sn-domain,.sn-workbench) :is(.ds-nav,.sw-jump,.sw-index,.svc-quick) a::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg,transparent 28%,#91edff28 50%,transparent 72%);
+      translate: -105% 0;
+    }
+    :is(.sn-domain,.sn-workbench) :is(.ds-nav,.sw-jump,.sw-index,.svc-quick) a:hover::after {
+      translate: 105% 0; transition: translate .62s var(--wm-ease);
+    }
+    .sn-domain .ds-metrics dt svg, .sw-cloud .sw-specs dt svg,
+    .sw-hosting .svc-stat, .sw-cloud #sw-access .cs-kv {
+      transition: transform .24s var(--wm-ease),border-color .22s,background-color .22s;
+    }
+    .sn-domain .ds-metrics > div:hover dt svg, .sw-cloud .sw-specs > div:hover dt svg {
+      transform: translateY(-2px) scale(1.09);
+    }
+    .sw-hosting .svc-stat:hover, .sw-cloud #sw-access .cs-kv:hover:not(:focus-within) {
+      transform: translateY(-2px); border-color: var(--wm-edge);
+    }
+  }
+
+  @media (max-width: 700px) {
+    :is(.sn-workbench,.sn-domain) { --wm-rise: 4px }
+    .sn-workbench .wm-wire, :is(.sn-workbench,.sn-domain) .wm-halo {
+      animation-iteration-count: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.sn-domain,.sn-workbench) :is(.pnl-btn,.ds-copy,.ds-nav a,.sw-jump a,.sw-index a,.svc-qbtn,.svc-stat,.cs-kv,.svc-bar > i,.cs-pw-btn) {
+    transition: none !important;
+    transform: none !important;
+  }
+}

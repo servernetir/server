@@ -3,6 +3,7 @@
 
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/service-workspaces.css') }}">
+<link rel="stylesheet" href="{{ asset_ver('assets/css/workspace-motion.css') }}">
 <link rel="stylesheet" href="{{ asset_ver('assets/css/cloud-request.css') }}">
 <script src="{{ asset_ver('assets/js/gpu-request-expiry.js') }}" defer></script>
 @endpush
@@ -203,15 +204,20 @@
         </defs>
         <g stroke="url(#sw-edge)" stroke-linejoin="round" stroke-width="1.4">
           <path d="M53 109l74 36 74-36-74-36z" opacity=".53"/>
-          <path d="M6 73l51 24m-31 34 31-15M193 75l46-22m-44 51 35 17M46 35l23 11" stroke-dasharray="3 5"/>
+          <path class="wm-wire" d="M6 73l51 24m-31 34 31-15M193 75l46-22m-44 51 35 17M46 35l23 11" stroke-dasharray="3 5"/>
           <path d="M39 66l29 14m121 6 37-18m-99 61v15"/>
         </g>
         <use href="#sw-layer" y="46"/><use href="#sw-layer" y="23"/><use href="#sw-layer"/>
+        <g fill="#91ffed" class="wm-leds">
+          <circle cx="111" cy="69" r="3.6"/>
+          <circle cx="111" cy="92" r="3.6"/>
+          <circle cx="111" cy="115" r="3.6"/>
+        </g>
         <g stroke="#aefff9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
           <path d="M105 42h38q11-2 7-8-3-4-10-4-4-6-15-5-8 1-11 6-14 0-14 6 0 4 5 5Z" fill="#51eeda" fill-opacity=".09" transform="translate(0 5)"/>
         </g>
-        <g fill="#44dbc9"><circle cx="40" cy="66" r="3.2"/><circle cx="40" cy="66" r="8" opacity=".15"/><circle cx="230" cy="121" r="3"/>
-          <circle cx="127" cy="145" r="3"/><circle cx="226" cy="68" r="3.3"/><circle cx="226" cy="68" r="9" opacity=".16"/></g>
+        <g fill="#44dbc9"><circle cx="40" cy="66" r="3.2"/><circle class="wm-halo wm-offset" cx="40" cy="66" r="8" opacity=".15"/><circle cx="230" cy="121" r="3"/>
+          <circle cx="127" cy="145" r="3"/><circle cx="226" cy="68" r="3.3"/><circle class="wm-halo" cx="226" cy="68" r="9" opacity=".16"/></g>
       </svg>
     </div>
     @if($swReady)

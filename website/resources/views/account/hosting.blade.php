@@ -3,6 +3,7 @@
 
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/service-workspaces.css') }}">
+<link rel="stylesheet" href="{{ asset_ver('assets/css/workspace-motion.css') }}">
 @endpush
 
 @section('panel')
@@ -27,17 +28,24 @@
         </defs>
         <g stroke="url(#sw-orbit)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M7 68h24l12-12h14m139 16h26l14 14m-33-46h17l8-8M51 111h-9l-10 10H17" opacity=".8"/>
-          <path d="M11 45h17m186 65h24" stroke-dasharray="3 6"/>
+          <path class="wm-wire" d="M11 45h17m186 65h24" stroke-dasharray="3 6"/>
           <rect x="61" y="12" width="137" height="96" rx="13" fill="url(#sw-screen)" opacity=".48"/>
           <rect x="49" y="24" width="137" height="96" rx="13" fill="url(#sw-screen)"/>
           <path d="M50 46h136m-99 18h66m-66 14h40m-40 14h50M66 64h3m-3 14h3m-3 14h3"/>
-          <circle cx="64" cy="35" r="2"/><circle cx="73" cy="35" r="2"/><circle cx="82" cy="35" r="2"/>
+          <g class="wm-leds" fill="#6df4db" stroke="none">
+            <circle cx="64" cy="35" r="2.5"/><circle cx="73" cy="35" r="2.5"/><circle cx="82" cy="35" r="2.5"/>
+          </g>
           <g transform="translate(176 98) rotate(-17)">
+            <circle r="40" stroke-dasharray="2 4" opacity=".38" stroke-width="1"/>
+            <g stroke="#71ffee" stroke-dasharray=".1 99.9">
+              <circle class="wm-orbit" r="40" pathLength="100" stroke-width="12" opacity=".2"/>
+              <circle class="wm-orbit" r="40" pathLength="100" stroke-width="5"/>
+            </g>
             <circle r="35" fill="#103254"/><ellipse rx="16" ry="35"/>
             <path d="M0-35v70M-35 0h70M-30-18q30 10 60 0M-30 18q30-10 60 0"/>
           </g>
         </g>
-        <g fill="#4ee5d5"><circle cx="8" cy="68" r="3.5"/><circle cx="236" cy="86" r="3.5"/><circle cx="228" cy="32" r="3"/><circle cx="228" cy="32" r="9" opacity=".13"/><circle cx="17" cy="121" r="3.5"/></g>
+        <g fill="#4ee5d5"><circle cx="8" cy="68" r="3.5"/><circle cx="236" cy="86" r="3.5"/><circle cx="228" cy="32" r="3"/><circle class="wm-halo" cx="228" cy="32" r="9" opacity=".13"/><circle cx="17" cy="121" r="3.5"/></g>
       </svg>
     </div>
     @if($services->count() > 1)
