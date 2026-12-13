@@ -39,4 +39,35 @@ class PythonHostingSeoTest extends TestCase
         $hourly = $this->get('/vps/hourly')->assertOk()->getContent();
         $this->assertStringContainsString('href="'.url('/hosting/python').'"', $hourly);
     }
+
+    public function test_python_runtime_copy_is_native_and_terminal_commands_keep_their_direction(): void
+    {
+        $product = config('hosting.products.python');
+        $faq = collect($product['faqs'])->first(fn ($entry) => is_array($entry)
+            && str_contains($entry['en']['q'], 'background workers'));
+        $this->assertNotNull($faq);
+
+        foreach ([
+            'fa' => 'پردازش‌های پس‌زمینهٔ مداوم',
+            'en' => 'persistent workers',
+            'tr' => 'sürekli çalışan arka plan işlemleri',
+            'ru' => 'постоянно работающих фоновых процессов',
+            'az' => 'daim işləyən fon prosesləri',
+            'fr' => 'processus d’arrière-plan persistants',
+            'ar' => 'عمليات المعالجة المستمرة في الخلفية',
+        ] as $locale => $expected) {
+            $this->assertStringContainsString($expected, $product[$locale]['hero_d']);
+            $this->assertStringContainsString('Celery', $faq[$locale]['a']);
+            if ($locale !== 'en') {
+                $this->assertStringNotContainsString('worker', $faq[$locale]['q'].' '.$faq[$locale]['a']);
+            }
+
+            app()->setLocale($locale);
+            $html = view('partials.sig-term', ['sig' => $product['signature']])->render();
+            $this->assertStringContainsString('<span dir="ltr">servernet ~ </span>', $html);
+            $this->assertStringContainsString('<div class="ln p" dir="ltr">$ ssh user@ssh.example.com</div>', $html);
+            $this->assertStringContainsString('<div class="ln w" dir="ltr">(venv) $ pip install -r requirements.txt</div>', $html);
+            $this->assertStringContainsString('<div class="ln c" dir="auto">'.e($product['signature']['lines'][0][1][$locale]).'</div>', $html);
+        }
+    }
 }

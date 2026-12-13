@@ -6,10 +6,10 @@
     <p>{{ lc($sig)['d'] }}</p>
   </div>
   <div class="terminal" aria-hidden="true">
-    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>servernet ~ </span></div>
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span dir="ltr">servernet ~ </span></div>
     <div class="body">
       @foreach($sig['lines'] as [$cls, $text])
-      <div class="ln {{ $cls }}" @if(is_array($text)) dir="auto" @endif>{{ is_array($text) ? lc($text) : $text }}</div>
+      <div class="ln {{ $cls }}" dir="{{ is_array($text) ? 'auto' : 'ltr' }}">{{ is_array($text) ? lc($text) : $text }}</div>
       @endforeach
     </div>
   </div>
