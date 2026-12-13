@@ -80,6 +80,7 @@ import python_fit_localization_scope as python_fit_localization
 import python_domain_links_scope as python_domain_links
 import careers_menu_languages_scope as careers_menu_languages
 import careers_role_sync_scope as careers_role_sync
+import web_design_menu_languages_scope as web_design_menu_languages
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -187,6 +188,7 @@ PROFILE_NAMES = {
     python_domain_links.RELEASE: python_domain_links.RELEASE + '-profile.json',
     careers_menu_languages.RELEASE: careers_menu_languages.RELEASE + '-profile.json',
     careers_role_sync.RELEASE: careers_role_sync.RELEASE + '-profile.json',
+    web_design_menu_languages.RELEASE: web_design_menu_languages.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
@@ -889,6 +891,10 @@ def validate_scope(rows, enrolled):
     if release == careers_role_sync.RELEASE:
         require(careers_role_sync.matches(enrolled, careers_role_sync.PROFILE_DIGEST) and careers_role_sync.matches(rows, careers_role_sync.ROWS_DIGEST),
                 'invalid_careers_role_sync_scope')
+        return
+    if release == web_design_menu_languages.RELEASE:
+        require(web_design_menu_languages.matches(enrolled, web_design_menu_languages.PROFILE_DIGEST) and web_design_menu_languages.matches(rows, web_design_menu_languages.ROWS_DIGEST),
+                'invalid_web_design_menu_languages_scope')
         return
     if release == about_menu_languages.RELEASE:
         require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST) and about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST),
