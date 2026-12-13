@@ -56,3 +56,10 @@
   - مشکل #819 (سرویس پرداخت‌نشده‌ای که Aeza قطع کرده در پنل «فعال» می‌ماند) با انتشار جداگانهٔ `aeza-suspension-20261213` ([AEZA-SUSPENSION-2026-12-13.md](AEZA-SUSPENSION-2026-12-13.md)) حل شد: `AezaLifecycleReview` در `prolong_wait` سرویس را معلق می‌کند. تغییر پیشنهادی قبلی در `BillingLifecycleActions` کنار گذاشته شد و انتشار `aeza-renewal-watch-20261213` فقط فرمان هشدار و یک خط زمان‌بندی را نصب می‌کند.
 - تمدید خودکار Aeza از API: SDK رسمی Aeza فقط `autoProlong` را هنگام سفارش می‌پذیرد و مسیری برای تغییرش یا تمدید ندارد. روشن‌کردن آن روی سرویس موجود فقط از پنل Aeza ممکن است و پیش از استفاده باید با مالک تصمیم گرفته شود (هزینه از موجودی ما در انقضا کسر می‌شود حتی اگر مشتری نپرداخته باشد).
 - آزمون‌ها: `AezaRenewalWatchTest` (۶ سناریو) و به‌روزرسانی `AezaLifecycleReviewTest`، در workflow تازهٔ `aeza-renewal-watch.yml` روی SQLite و MariaDB.
+
+## نتیجهٔ انتشار، ۱۳ دسامبر ۲۰۲۶
+
+- جعفر ادغام و انتشار را تأیید کرد. [PR 879](https://github.com/servernetir/server/pull/879) با merge commit در `881314a1` ادغام شد. همهٔ ۳۶ بررسی CI و تست‌های مجری انتشار سبز بودند.
+- انتشار `aeza-renewal-watch-20261213` دو ردیف دارد: افزودن `AezaRenewalWatch.php` و یک overlay روی `routes/console.php` زنده که فقط خط زمان‌بندی هر ۳۰ دقیقه را اضافه می‌کند. پروفایل از مسیر `enroll_profile.py` ثبت شد، prepare وضعیت `prepared_automatically_authorized` داد و apply وضعیت `installed_pending_activation_and_http`.
+- بررسی زنده: هش هر دو فایل با manifest یکی بود، `php -l` بدون خطا بود، `schedule:list` خط `*/30 aeza:renewal-watch` را نشان داد و `aeza:renewal-watch --dry` هفت سرویس را بدون هشدار و خطا بررسی کرد. هیچ فرمان نوشتنی به Aeza، تغییر مالی یا تغییر وضعیت سرویس در این پذیرش اجرا نشد.
+- بازگشت: `release_operator.py --release aeza-renewal-watch-20261213 rollback <attempt>` با شناسهٔ همین اجرا از دفتر خصوصی مجری.
