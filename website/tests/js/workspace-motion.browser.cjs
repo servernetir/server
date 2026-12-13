@@ -67,7 +67,8 @@ async function scenario(reduced) {
       name('.sw-cloud .wm-wire','wm-flow');
       name('.sw-cloud .wm-leds circle','wm-signal');
       name('.svc-bar i','wm-fill');
-      check(css('.ds-metrics div:first-child').animationDelay!==css('.ds-metrics div:last-child').animationDelay ? !reduced : reduced,'stagger');
+      const stagger=css('.ds-metrics div:first-child').animationDelay!==css('.ds-metrics div:last-child').animationDelay;
+      check(stagger===!reduced,'stagger');
       const states=()=>['.ds-globe .wm-orbit','.sw-hosting .wm-orbit','.sw-cloud .wm-wire'].map(s=>css(s).strokeDashoffset);
       const before=states();
       await wait(240);
@@ -79,13 +80,18 @@ async function scenario(reduced) {
       el('.sw-jump a').click();
       check(doc.querySelector(':target')===el('#sw-controls'),'shortcut target');
       name('#sw-controls','wm-arrive');
-      el('.sw-login summary').click();
+      // Include the real border and padding in the baseline for each breakpoint.
+      const login=el('.sw-login'), summary=el('.sw-login summary');
+      const closedHeight=login.getBoundingClientRect().height;
+      check(!login.open && closedHeight>=summary.getBoundingClientRect().height,'initially collapsed');
+      summary.click();
       await wait(420);
-      check(el('.svc-cred').getBoundingClientRect().height>0,'open details');
-      check(el('.sw-login').getBoundingClientRect().height>el('.sw-login summary').getBoundingClientRect().height+5,'details space');
-      el('.sw-login summary').click();
-      await wait(400);
-      check(el('.sw-login').getBoundingClientRect().height<=el('.sw-login summary').getBoundingClientRect().height+4,'closed details');
+      const contentHeight=el('.svc-cred').getBoundingClientRect().height;
+      check(login.open && contentHeight>0,'open details');
+      check(login.getBoundingClientRect().height>=closedHeight+contentHeight-1,'full content visible');
+      summary.click();
+      await wait(420);
+      check(!login.open && Math.abs(login.getBoundingClientRect().height-closedHeight)<=1,'restores collapsed height');
       check(doc.documentElement.scrollWidth<=width+1,'horizontal fit at '+width);
       report.cases.push({width,dir,theme});
     }
