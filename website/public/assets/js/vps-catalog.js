@@ -1,5 +1,12 @@
 (function () {
   'use strict';
+  // Search keys only: catalogue display, resource filters and SKUs remain intact.
+  function foldSearchText(value) {
+    return value.toLocaleLowerCase().replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (digit) {
+      var code=digit.charCodeAt(0);
+      return String(code-(code>=0x06f0?0x06f0:0x0660));
+    }).replace(/\u0643/g, '\u06a9').replace(/\u064a/g, '\u06cc');
+  }
   document.querySelectorAll('[data-vps-catalog]').forEach(function (root) {
     var form=root.querySelector('[data-vps-filters]'); if(!form)return;
     var tbody=root.querySelector('tbody'), rest=root.querySelector('template[data-vps-rest]');
@@ -11,10 +18,10 @@
     var cpu=root.querySelector('[data-vps-cpu]'),ram=root.querySelector('[data-vps-ram]'),traffic=root.querySelector('[data-vps-traffic]');
     var billing=root.querySelector('[data-vps-billing]'),sort=root.querySelector('[data-vps-sort]'),more=root.querySelector('[data-vps-more]');
     var count=root.querySelector('[data-vps-count]'),empty=root.querySelector('[data-vps-empty]'),limit=50;
-    var text=new Map(rows.map(function(r){return [r,r.textContent.toLocaleLowerCase()];}));
+    var text=new Map(rows.map(function(r){return [r,foldSearchText(r.textContent)];}));
     function draw(reset){
       if(reset)limit=50;
-      var selectedCountry=country?country.value:'', q=search.value.trim().toLocaleLowerCase();
+      var selectedCountry=country?country.value:'', q=foldSearchText(search.value.trim());
       Array.from(city.options).forEach(function(o){o.hidden=!!(o.value&&selectedCountry&&o.dataset.country!==selectedCountry);});
       if(city.selectedOptions[0]&&city.selectedOptions[0].hidden)city.value='';
       var matched=rows.filter(function(r){return (!selectedCountry||r.dataset.country===selectedCountry)&&(!city.value||r.dataset.city===city.value)&&(!q||text.get(r).includes(q))&&(!cpu.value||r.dataset.cpu===cpu.value)&&(!ram.value||r.dataset.ram===ram.value)&&(!traffic||!traffic.value||r.dataset.unmetered==='1')&&(!billing.value||(billing.value==='hourly'?Number(r.dataset.hourly)>0:Number(r.dataset.hourly)===0));});
