@@ -91,7 +91,7 @@ class AezaRenewalWatch extends Command
                 }
                 if (! Cache::add($key, 1, now()->addHours($every))) { continue; }
 
-                $this->alert($admin, $service, $instance, $expires, $paidThrough, $hoursLeft);
+                $this->notifyAdmin($admin, $service, $instance, $expires, $paidThrough, $hoursLeft);
                 $stats['alerted']++;
             } catch (\Throwable $e) {
                 $stats['errors']++;
@@ -144,7 +144,7 @@ class AezaRenewalWatch extends Command
         $service->forceFill(['provision_meta' => $meta])->save();
     }
 
-    private function alert(AdminNotifier $admin, $service, CloudInstance $instance, Carbon $expires, Carbon $paidThrough, int $hoursLeft): void
+    private function notifyAdmin(AdminNotifier $admin, $service, CloudInstance $instance, Carbon $expires, Carbon $paidThrough, int $hoursLeft): void
     {
         $tz = RenewalTerms::timezone();
         $expired = $hoursLeft < 0;
