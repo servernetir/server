@@ -22,8 +22,8 @@ HERE = Path(__file__).resolve().parent
 RELEASE = 'aeza-renewal-watch-20261213'
 NEW = {RELEASE + '-profile.json', 'aeza_renewal_watch_scope.py'}
 CHANGED = {'bundle.py', 'release_operator.py', 'transaction.py'}
-BEFORE = {'bundle.py': '1ae38cddc9de1e27489097018c42d8638f955a6b25e837c1f4436b6b9f2935cb', 'release_operator.py': '379f10cfea9717cfebd915da6cb3e151762cf34aa1eaac218a472c74adbb7d03', 'transaction.py': '165a5cc8cfc594f637f392bad3a19c31234d1673f87d84132e95acc49cb2420b'}
-AFTER = {'bundle.py': '91fea6731237dc7b29613a3dd3931092dbf585f8841ea63c3574f63d8ec34e6b', 'release_operator.py': '2961ad1531aab74d819ff1c30ab6645f9f55a221548ea63c2879921552cb97a3', 'transaction.py': 'a9fe393e3718ad4e49b6ff8ef966b94d055d810afb0e95a0850f67f895b072e7', 'aeza-renewal-watch-20261213-profile.json': 'c88067e418d1004ea57d7ef4f695f32fbba0191336a09a96844d0a1adfde3166', 'aeza_renewal_watch_scope.py': '790c60cf8a7739da1fccdc37eaafffac00450e6dd819a8d9154483d91cf4ca2e'}
+BEFORE = {'bundle.py': 'c482eb5fffaa10c070bda100713cc864e7a5d8a3c702e2d142aac15f05e7c80d', 'release_operator.py': '911454d812908b5c3bd9787c734b96a44fab0c91f369fc1bcb09f230e9cbb3fd', 'transaction.py': 'af99c1e7880829936eb12ef34f74a7ab5397520924a19ce59b9fa941abc543e5'}
+AFTER = {'bundle.py': '8539b67dab2a96a11aae761a1af817ff19fb648b42c1dacb4df9437d1db70e52', 'release_operator.py': '87dab3a1e386f244d4701861a6a4aeafeda7232a8dbe7d71c09ab03a776cae19', 'transaction.py': '976e0013a071b112e0ca18a99d894774689f2a0f7c5bfc3874e9af2fa95ecca5', 'aeza-renewal-watch-20261213-profile.json': 'c88067e418d1004ea57d7ef4f695f32fbba0191336a09a96844d0a1adfde3166', 'aeza_renewal_watch_scope.py': '790c60cf8a7739da1fccdc37eaafffac00450e6dd819a8d9154483d91cf4ca2e'}
 
 
 def require(condition, reason):
