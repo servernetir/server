@@ -31,8 +31,8 @@ AFTER = {
     "bundle.py": "c482eb5fffaa10c070bda100713cc864e7a5d8a3c702e2d142aac15f05e7c80d",
     "transaction.py": "af99c1e7880829936eb12ef34f74a7ab5397520924a19ce59b9fa941abc543e5",
     "release_operator.py": "911454d812908b5c3bd9787c734b96a44fab0c91f369fc1bcb09f230e9cbb3fd",
-    "market-desk-20261213-profile.json": "2f0de4c99132d5f7e05004b043aa2fd097310203db925b17dcd4a776f60966ba",
-    "market_desk_scope.py": "52e7e1a2a52d9666523d9dcbfad1115361751b7578fc50c17e540d06c08207a4"
+    "market-desk-20261213-profile.json": "2d89974954d601150dd2bec17bd683869de05597d10915c11de25728c21cff20",
+    "market_desk_scope.py": "a933d9c766d1f28793e67c408fdaf273e48790a195fd2fa9677b0f27f4da723e"
 }
 
 def require(condition, reason):

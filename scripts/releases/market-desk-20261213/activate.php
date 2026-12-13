@@ -12,7 +12,7 @@ try {
         || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
     $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
     $manifest = dirname($plan).'/manifest.json';
-    if (is_link($manifest) || hash_file('sha256', $manifest) !== '750d95b44ed3142040bd42a003740d7074dc1b54a1b46c224f386eb0d2ec2ba8') throw new RuntimeException('invalid_manifest');
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== '72916588a08a478cc41053ffc3277a44caf08b2fa7fd6a11508ee3c03415ff51') throw new RuntimeException('invalid_manifest');
     $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
     $home = '/home/servernetcloud/';
@@ -50,7 +50,7 @@ try {
         if (!method_exists(App\Services\HostingMarket\MarketReports::class, 'due')
             || !method_exists(App\Services\HostingMarket\MarketSources::class, 'collect')
             || !class_exists(App\Console\Commands\CollectHostingMarket::class)) throw new RuntimeException('runtime_check_failed');
-        foreach (['fa','en','tr'] as $locale) {
+        foreach (['fa','en','tr','ar','az','fr','ru'] as $locale) {
             foreach (['desk','market','scan','csv','hint','caution'] as $key) {
                 if (!app('translator')->hasForLocale('market.'.$key, $locale)) throw new RuntimeException('language_missing');
             }
