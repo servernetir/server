@@ -85,6 +85,7 @@ import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
+import localized_details_scope as localized_details
 import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
 import menu_products_scope as menu_products
@@ -193,6 +194,7 @@ PROFILE_NAMES = {
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
     menu_server_catalog.RELEASE: menu_server_catalog.RELEASE + '-profile.json',
+    localized_details.RELEASE: localized_details.RELEASE + '-profile.json',
     menu_hardware_transfer.RELEASE: menu_hardware_transfer.RELEASE + '-profile.json',
     menu_tools_solutions.RELEASE: menu_tools_solutions.RELEASE + '-profile.json',
     menu_products.RELEASE: menu_products.RELEASE + '-profile.json',
@@ -361,7 +363,7 @@ REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_pre
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
                                      reception_caller_name.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -472,6 +474,8 @@ def profile(release=RELEASE):
         require(menu_cpu_labels.matches(enrolled, menu_cpu_labels.PROFILE_DIGEST), 'invalid_menu_cpu_labels_profile')
     if release == menu_server_catalog.RELEASE:
         require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST), 'invalid_menu_server_catalog_profile')
+    if release == localized_details.RELEASE:
+        require(localized_details.matches(enrolled, localized_details.PROFILE_DIGEST), 'invalid_localized_details_profile')
     if release == menu_hardware_transfer.RELEASE:
         require(menu_hardware_transfer.matches(enrolled, menu_hardware_transfer.PROFILE_DIGEST), 'invalid_menu_hardware_transfer_profile')
     if release == menu_tools_solutions.RELEASE:
@@ -911,6 +915,10 @@ def validate_scope(rows, enrolled):
     if release == menu_server_catalog.RELEASE:
         require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST) and menu_server_catalog.matches(rows, menu_server_catalog.ROWS_DIGEST),
                 'invalid_menu_server_catalog_scope')
+        return
+    if release == localized_details.RELEASE:
+        require(localized_details.matches(enrolled, localized_details.PROFILE_DIGEST) and localized_details.matches(rows, localized_details.ROWS_DIGEST),
+                'invalid_localized_details_scope')
         return
     if release == menu_hardware_transfer.RELEASE:
         require(menu_hardware_transfer.matches(enrolled, menu_hardware_transfer.PROFILE_DIGEST) and menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST),

@@ -82,12 +82,18 @@
 @php
     // A fully translated homepage can be equivalent to an existing homepage.
     // Compact discovery guides are not equivalent to full catalog pages.
+    $detailRoute = request()->route();
+    $detailAlternates = \App\Support\LocalizedPublicDetails::alternates(
+        (string) $detailRoute?->getName(),
+        $detailRoute ? array_intersect_key($detailRoute->parameters(), array_flip($detailRoute->parameterNames())) : [],
+    );
     $hrefLangUrls = match (true) {
         $isRealMarketHome && ($marketPage ?? 'home') !== 'home' => $marketAlternates,
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
         request()->routeIs('gpu', 'en.gpu', 'tr.gpu') => \App\Support\InternationalMarket::sharedPageAlternateUrls('gpu'),
         $isCompactMarket => $marketAlternates,
+        $detailAlternates !== [] => $detailAlternates,
         ! empty($altUrls) && is_array($altUrls) => $altUrls,
         default => \App\Support\PublicMenuPages::alternates() ?: $localeUrls,
     };

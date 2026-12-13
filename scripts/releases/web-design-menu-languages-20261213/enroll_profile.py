@@ -23,14 +23,14 @@ RELEASE = 'web-design-menu-languages-20261213'
 NEW = {RELEASE + '-profile.json', 'web_design_menu_languages_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "a8a690f2096ed3b4f8bc7b189c747303b0313cf632833299d96ab048606374a0",
-    "transaction.py": "41110c93054fe062974a6cf7ebbe79427a22cbe63e1b1e89b52aa7ac3d34ea75",
-    "release_operator.py": "493a146c4f2484cbb35497883e9d6d83b787edae8858b33223b96bada40db97b"
+    "bundle.py": "e7f4b31e1b4456d5ebfa78c9c801ae472fd77c4e21e2ff848882182a8e93e16d",
+    "transaction.py": "33b356f171f4d92dc183919bf6c1ca3bc0471ee81f634d29179b21475773c813",
+    "release_operator.py": "0f6e2f1a68b22764eb80a0496135999b3b9c8edef185dbc7c707b62a55518e48"
 }
 AFTER = {
-    "bundle.py": "d9569532fe53a6a3e7d8862914fb9f1ff077d734276798c73bf9f7c4f95a8f0e",
-    "transaction.py": "68572e69d787446a75045d0d645ff1eb1a8543008e29fec65dacdc9e424805b8",
-    "release_operator.py": "cfec0181f05f3314eaaeb83d5c4b1e2ec41eb1ce47361fde0dfe405cb4be67e9",
+    "bundle.py": "6adfbcee9a96eaa3d75cc2c615b4b221408c441d2b6c92f652893f9ed8b0e70c",
+    "transaction.py": "0d1332449ffff4c7ba818a9adf1fc53f9874696afa8b13b5a5ec3cb24c5d67b0",
+    "release_operator.py": "455aad4838c85d39209fc4c0559bbda1a9120086cd6d0b207945a70c643ae91a",
     "web_design_menu_languages_scope.py": "266fd4fce3e2f31f2ba3ed462e5b32309e36496718ae20267669e393727689af",
     "web-design-menu-languages-20261213-profile.json": "ca4e6bd473a5f176c36d2b610c88a57c67445895217250c6f36dd7b3611ab53e"
 }
