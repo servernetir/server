@@ -9,6 +9,12 @@ on:
       - 'website/public/assets/css/console-workspace.css'
       - 'website/public/assets/js/panel-navigation.js'
       - 'website/tests/js/panel-navigation.browser.cjs'
+      - 'website/tests/js/workspace-motion.browser.cjs'
+      - 'website/public/assets/css/workspace-motion.css'
+      - 'website/public/assets/css/service-workspaces.css'
+      - 'website/resources/views/account/domain-show.blade.php'
+      - 'website/resources/views/account/cloud-server.blade.php'
+      - 'website/resources/views/account/hosting.blade.php'
       - '.github/workflows/panel-navigation.yml'
   push:
     branches: [develop]
@@ -18,6 +24,12 @@ on:
       - 'website/public/assets/css/console-workspace.css'
       - 'website/public/assets/js/panel-navigation.js'
       - 'website/tests/js/panel-navigation.browser.cjs'
+      - 'website/tests/js/workspace-motion.browser.cjs'
+      - 'website/public/assets/css/workspace-motion.css'
+      - 'website/public/assets/css/service-workspaces.css'
+      - 'website/resources/views/account/domain-show.blade.php'
+      - 'website/resources/views/account/cloud-server.blade.php'
+      - 'website/resources/views/account/hosting.blade.php'
       - '.github/workflows/panel-navigation.yml'
 
 permissions:
@@ -50,3 +62,7 @@ jobs:
           node --version
           "$TEST_CHROME" --version
           node --test website/tests/js/panel-navigation.browser.cjs
+      - name: Verify workspace motion and static preference in isolated Chromium
+        env:
+          TEST_CHROME: /usr/bin/google-chrome
+        run: node --test website/tests/js/workspace-motion.browser.cjs
