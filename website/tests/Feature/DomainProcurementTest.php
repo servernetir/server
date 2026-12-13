@@ -271,6 +271,65 @@ class DomainProcurementTest extends TestCase
         $this->assertReason('no_eligible_supplier', fn () => $this->procurement->quote('example.com', 'create', 12));
     }
 
+    public function test_an_unfunded_free_name_remains_checked_without_a_price_or_checkout_on_both_routes(): void
+    {
+        $a = $this->account();
+        $b = $this->account('joker');
+        $this->remote[$a->id] = ['balance_minor' => 999];
+        $this->remote[$b->id] = ['balance_minor' => 0];
+        $this->assertReason('no_eligible_supplier', fn () => $this->procurement->quote('example.com', 'create', 12));
+        $this->postJson('/api/domain-check', ['domain' => 'https://www.example.com/a?b=c'])
+            ->assertOk()->assertJsonPath('lookup_ok', true)->assertJsonPath('result.domain', 'example.com')
+            ->assertJsonPath('result.available', true)->assertJsonPath('result.registration_paused', true)
+            ->assertJsonPath('result.orderable', false)->assertJsonPath('result.state', 'no_price')
+            ->assertJsonPath('result.price', null)->assertJsonPath('result.cart_url', null)
+            ->assertJsonPath('suggestions', [])->assertDontSee('supplier_balance')->assertDontSee('account_id');
+        $this->postJson('/api/domains/search', ['q' => 'example.com', 'tlds' => ['com']])
+            ->assertOk()->assertJsonPath('lookup_ok', true)->assertJsonPath('results.0.primary', true)
+            ->assertJsonPath('results.0.state', 'no_price')->assertJsonPath('results.0.reason', 'registration_paused')
+            ->assertJsonPath('results.0.orderable', false)->assertJsonPath('results.0.quote_id', null);
+        $this->assertDatabaseCount('domain_quotes', 0);
+        $this->remote[$b->id] = ['balance_minor' => 1000];
+        $this->postJson('/api/domain-check', ['domain' => 'example.com'])->assertOk()
+            ->assertJsonPath('result.state', 'free')->assertJsonPath('result.orderable', true)
+            ->assertJsonPath('result.registration_paused', false);
+        $this->assertDatabaseCount('domain_quotes', 1);
+        Http::assertNothingSent();
+    }
+
+    public function test_unfunded_offer_does_not_override_conflicting_or_unverified_availability(): void
+    {
+        $a = $this->account();
+        $b = $this->account('joker');
+        $this->remote[$a->id] = ['balance_minor' => 1];
+        foreach ([['available' => false], ['throw' => true], ['period_months' => 24], ['available' => null]] as $failure) {
+            $this->remote[$b->id] = $failure;
+            $search = app(\App\Services\Domain\DomainSearch::class);
+            $row = $search->search('example', ['com'])[0];
+            $this->assertSame('unchecked', $row['state']);
+            $this->assertFalse($search->lookupOk());
+            $this->assertFalse($row['orderable']);
+        }
+        $this->assertDatabaseCount('domain_quotes', 0);
+    }
+
+    public function test_ai_is_checked_for_at_least_two_years_even_with_a_generic_supplier_profile(): void
+    {
+        $a = $this->account();
+        $caps = $a->capabilities;
+        $caps['tlds']['ai'] = $caps['tlds']['com'];
+        $a->update(['capabilities' => $caps]);
+        $this->assertSame(12, $this->procurement->initialRegistrationMonths('com'));
+        $this->assertSame(24, $this->procurement->initialRegistrationMonths('.AI'));
+        $this->assertReason('no_eligible_supplier', fn () => $this->procurement->quote('example.ai', 'create', 12));
+        $this->assertSame([], $this->calls);
+        $row = app(\App\Services\Domain\DomainSearch::class)->search('example', ['ai'])[0];
+        $this->assertSame(24, $this->calls[0][3]);
+        $this->assertSame(2, $row['period_years']);
+        $this->assertSame('free', $row['state']);
+        $this->assertTrue($row['orderable']);
+    }
+
     public function test_auth_or_price_failure_is_unchecked_never_taken(): void
     {
         $a = $this->account('joker');

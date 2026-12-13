@@ -43,6 +43,7 @@ import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
 import finance_mobile_scope as finance_mobile
+import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
@@ -294,6 +295,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_finance_center_transaction_scope')
     if release == finance_mobile.RELEASE and not finance_mobile.matches(rows, finance_mobile.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_mobile_transaction_scope')
+    if release == domain_lookup.RELEASE and not domain_lookup.matches(rows, domain_lookup.ROWS_DIGEST):
+        raise ReleaseError('invalid_domain_lookup_transaction_scope')
     if release == aeza_suspension.RELEASE and not aeza_suspension.matches(rows, aeza_suspension.ROWS_DIGEST):
         raise ReleaseError('invalid_aeza_suspension_transaction_scope')
     if release == reception_caller_name.RELEASE and not reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST):
