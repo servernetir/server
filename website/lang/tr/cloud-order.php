@@ -10,7 +10,11 @@ return [
         'label' => 'Askıya alındı',
         'title' => 'Bu sunucuya erişim askıya alındı',
         'body' => 'Erişim yeniden açılana kadar sunucuya bağlanamaz veya sunucuyu yönetemezsiniz.',
-        'next' => 'Yenileme faturanızı kontrol edin. Ödeme yaptıysanız tekrar ödeme yapmayın. Ödeme referans numaranızla destek ekibine başvurun.',
+        'next' => 'Ödeme yaptıysanız tekrar ödeme yapmayın. Ödeme referansınızı destek ekibine iletin.',
+        'invoice' => 'Yenileme faturası',
+        'due' => 'Ödenecek tutar',
+        'pay' => 'Yenileme faturasını öde',
+        'help' => 'Yenilemeyi kontrol etmek ve erişimi geri almak için destek ekibine başvurun.',
     ],
     'capacity' => [
         'label' => 'Kapasite doldu',

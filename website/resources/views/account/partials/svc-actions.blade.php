@@ -12,7 +12,10 @@
    ۳) تأیید حذف به همان سرویس، نشست و فرم با مهلت محدود گره می‌خورد.
 --}}
 @php
-  $unpaid = $s->hasUnverifiedBillingTerms() ? null : $s->invoices->firstWhere('status', 'unpaid');
+  // A suspended server already has a period-specific action or a support fallback.
+  // Never offer a different invoice from the generic action row.
+  $renewalNotice = $kind === 'server' && \App\Services\Cloud\CloudOrderIssue::kind($s, $s->cloudInstance) === 'suspended';
+  $unpaid = $renewalNotice || $s->hasUnverifiedBillingTerms() ? null : $s->invoices->firstWhere('status', 'unpaid');
 
   $removalProtected = $s->isInternalInfrastructure() || $s->hasUnverifiedBillingTerms();
   $removalAction = $s->customerRemovalAction();
@@ -54,7 +57,7 @@
     <a class="pnl-btn primary" href="{{ lroute('account.invoice', $unpaid) }}">{{ __('ui.svc_pay') }}</a>
   @endif
 
-  @if(empty($hideRenewal) && app(\App\Services\Billing\ServiceRenewals::class)->eligible($s))
+  @if(! $renewalNotice && empty($hideRenewal) && app(\App\Services\Billing\ServiceRenewals::class)->eligible($s))
     <a class="pnl-btn" href="{{ lroute('account.services.renew', $s) }}">{{ __('ui.sr_title') }}</a>
   @endif
 

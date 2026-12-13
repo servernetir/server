@@ -10,7 +10,11 @@ return [
         'label' => 'Приостановлен',
         'title' => 'Доступ к серверу приостановлен',
         'body' => 'До восстановления доступа вы не сможете подключиться к серверу или управлять им.',
-        'next' => 'Проверьте счёт на продление. Если вы уже оплатили его, не платите повторно. Сообщите номер платежа службе поддержки.',
+        'next' => 'Déjà réglé ? Évitez un second paiement et envoyez la référence du règlement au support.',
+        'invoice' => 'Facture de renouvellement',
+        'due' => 'Montant dû',
+        'pay' => 'Payer le renouvellement',
+        'help' => 'Contactez le support pour vérifier votre renouvellement et rétablir votre accès.',
     ],
     'capacity' => [
         'label' => 'Нет доступной мощности',
