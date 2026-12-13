@@ -41,12 +41,12 @@ import reception_cdr_scope as reception_cdr
 import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
+import finance_center_scope as finance_center
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
-import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -260,8 +260,6 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
-    if release == admin_radar.RELEASE and not admin_radar.matches(rows, admin_radar.ROWS_DIGEST):
-        raise ReleaseError('invalid_admin_radar_transaction_scope')
     if release == storage_box_access.RELEASE and not storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST):
         raise ReleaseError('invalid_storage_box_access_transaction_scope')
     if release == storage_box_preview.RELEASE and not storage_box_preview.matches(rows, storage_box_preview.ROWS_DIGEST):
@@ -290,6 +288,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_ring_fallback_transaction_scope')
     if release == reception_ring_preference.RELEASE and not reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
+    if release == finance_center.RELEASE and not finance_center.matches(rows, finance_center.ROWS_DIGEST):
+        raise ReleaseError('invalid_finance_center_transaction_scope')
     if release == reception_caller_name.RELEASE and not reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_caller_name_transaction_scope')
     if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):

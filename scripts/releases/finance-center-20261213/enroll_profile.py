@@ -1,4 +1,4 @@
-"""Enroll the private owner dashboard release profile.
+"""Enroll the bounded finance reporting release profile.
 
 Run the immutable reviewed copy in the owner-approved release channel. The
 application capsule has no enrollment authority. Never change owner policy.
@@ -19,20 +19,20 @@ sys.dont_write_bytecode = True
 HOME = Path('/home/servernetcloud')
 ROOT = HOME / 'deploy-backups/web-release-executor'
 HERE = Path(__file__).resolve().parent
-RELEASE = 'admin-radar-20261213'
-NEW = {RELEASE + '-profile.json', 'admin_radar_scope.py'}
+RELEASE = 'finance-center-20261213'
+NEW = {RELEASE + '-profile.json', 'finance_center_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
     "bundle.py": "5e3966b604b8e47376c78a66991837fb8642dd2d91b2f4244b0a573bfdc19bc2",
-    "release_operator.py": "d8b2c594e2340519e386fd4e32e3f2edb7504e8e90739c9413dcc7344be4acb2",
-    "transaction.py": "69580d4960dc82087bedae83e56a13df202d2bfd1abea5d7ed7c2aca29d0763a"
+    "transaction.py": "69580d4960dc82087bedae83e56a13df202d2bfd1abea5d7ed7c2aca29d0763a",
+    "release_operator.py": "d8b2c594e2340519e386fd4e32e3f2edb7504e8e90739c9413dcc7344be4acb2"
 }
 AFTER = {
-    "bundle.py": "44c7cba2c25a6b7f33fff8049c56ada0a975520136c1b474c8eed04444d49383",
-    "release_operator.py": "16060c74a0d199599c4a98cab2ee683453303098a935bceb92c6db6bc4db617b",
-    "transaction.py": "a95ee6b935207da7b631671036e91155c80a53afb3f783de63812a0607fdc731",
-    "admin_radar_scope.py": "852783f5b4870c041425df082600afcb3351f4e7c2a181820b50881455dc767d",
-    "admin-radar-20261213-profile.json": "f59ec6c597919c0998aedaf83cea9c54d31d0fe4c0347bafab3a680953e93789"
+    "bundle.py": "61aedb4bfda95db9c2972bc5dfc4734a49e8f24d82a67ffabcf02b059aae4d36",
+    "transaction.py": "c1d956b0850d545d89f652d8a68166681d758efe340737b2c7a5ea3db48a3475",
+    "release_operator.py": "3b30440c172a7f489559a5cde192b60f9eaae718d3f43d01fa9e59e784b50fcf",
+    "finance-center-20261213-profile.json": "6b0f81c9a4d7680eca122996146ace035141e71cc72af4fb2dd519784f0839c2",
+    "finance_center_scope.py": "b656f459022999937db5ba20ba40632876a11897ce49a564556cc20fe9fa97b7"
 }
 
 def require(condition, reason):
@@ -126,8 +126,8 @@ def main():
     after = before | AFTER
     validate_scope(before, after)
     verify(current, before)
-    stage = ROOT / ('operator-admin-radar-' + args.commit[:12])
-    backup = ROOT / ('operator-before-admin-radar-' + args.commit[:12])
+    stage = ROOT / ('operator-finance-center-' + args.commit[:12])
+    backup = ROOT / ('operator-before-finance-center-' + args.commit[:12])
     require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
     stage.mkdir(mode=0o700)
 
@@ -163,7 +163,7 @@ def main():
             os.fsync(fd)
         finally:
             os.close(fd)
-    print(json.dumps({'status': 'reviewed_admin_radar_profile_enrolled', 'commit': args.commit,
+    print(json.dumps({'status': 'reviewed_finance_center_profile_enrolled', 'commit': args.commit,
                       'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + 1,
                       'backup': str(backup), 'owner_policy_changed': False}))
 

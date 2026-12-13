@@ -103,12 +103,12 @@ import reception_cdr_scope as reception_cdr
 import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
+import finance_center_scope as finance_center
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
-import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
 import storage_box_preview_scope as storage_box_preview
 import gpu_workspace_scope as gpu_workspace
@@ -175,7 +175,6 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
-    admin_radar.RELEASE: admin_radar.RELEASE + '-profile.json',
     storage_box_access.RELEASE: storage_box_access.RELEASE + '-profile.json',
     storage_box_preview.RELEASE: storage_box_preview.RELEASE + '-profile.json',
     gpu_workspace.RELEASE: gpu_workspace.RELEASE + '-profile.json',
@@ -218,6 +217,7 @@ PROFILE_NAMES = {
     reception_summary_report.RELEASE: reception_summary_report.RELEASE + '-profile.json',
     reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
+    finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
     reception_caller_name.RELEASE: reception_caller_name.RELEASE + '-profile.json',
     reception_corporate.RELEASE: reception_corporate.RELEASE + '-profile.json',
     reception_active_calls.RELEASE: reception_active_calls.RELEASE + '-profile.json',
@@ -367,11 +367,12 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
                                      reception_ring_preference.RELEASE,
+                                     finance_center.RELEASE,
                                      reception_caller_name.RELEASE,
                                      *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, translated_reading_index.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
@@ -422,8 +423,6 @@ def profile(release=RELEASE):
         require(header_drawer_parity.matches(enrolled, header_drawer_parity.PROFILE_DIGEST), 'invalid_header_drawer_parity_profile')
     if release == community_intro_languages.RELEASE:
         require(community_intro_languages.matches(enrolled, community_intro_languages.PROFILE_DIGEST), 'invalid_community_intro_languages_profile')
-    if release == admin_radar.RELEASE:
-        require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST), 'invalid_admin_radar_profile')
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST), 'invalid_storage_box_access_profile')
     if release == storage_box_preview.RELEASE:
@@ -452,6 +451,8 @@ def profile(release=RELEASE):
         require(reception_ring_fallback.matches(enrolled, reception_ring_fallback.PROFILE_DIGEST), 'invalid_reception_ring_fallback_profile')
     if release == reception_ring_preference.RELEASE:
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
+    if release == finance_center.RELEASE:
+        require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
     if release == reception_caller_name.RELEASE:
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST), 'invalid_reception_caller_name_profile')
     if release == reception_corporate.RELEASE:
@@ -798,10 +799,6 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
-    if release == admin_radar.RELEASE:
-        require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST)
-                and admin_radar.matches(rows, admin_radar.ROWS_DIGEST), 'invalid_admin_radar_scope')
-        return
     if release == storage_box_access.RELEASE:
         require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST)
                 and storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST), 'invalid_storage_box_access_scope')
@@ -857,6 +854,10 @@ def validate_scope(rows, enrolled):
     if release == reception_ring_preference.RELEASE:
         require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST) and reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST),
                 'invalid_reception_ring_preference_scope')
+        return
+    if release == finance_center.RELEASE:
+        require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST) and finance_center.matches(rows, finance_center.ROWS_DIGEST),
+                'invalid_finance_center_scope')
         return
     if release == reception_caller_name.RELEASE:
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST) and reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST),
@@ -1192,8 +1193,6 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
-    if enrolled['release'] == admin_radar.RELEASE:
-        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_admin_radar_overlays')
     if enrolled['release'] == storage_box_access.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
     if enrolled['release'] == storage_box_preview.RELEASE:

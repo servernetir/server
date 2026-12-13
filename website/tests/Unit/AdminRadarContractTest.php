@@ -16,7 +16,7 @@ final class AdminRadarContractTest extends TestCase
         $this->assertMatchesRegularExpression('~href="/admin/errors"[^\n]*\n\s*@if\([^\n]*AdminAccess::owner[^\n]*\n\s*<a href="/admin/radar"~', $layout);
         $this->assertSame(1, substr_count(file_get_contents($base.'/routes/console.php'), "Schedule::command('radar:collect --active')"));
         $this->assertStringContainsString("AdminAccess::owner(", file_get_contents($base.'/app/Http/Controllers/Admin/RadarController.php'));
-        foreach (['fa','en','tr'] as $locale) {
+        foreach (['fa','en','tr','ar','az','fr','ru'] as $locale) {
             $this->assertNotEmpty((require $base.'/lang/'.$locale.'/radar.php')['title']);
         }
     }

@@ -3,7 +3,7 @@
 use App\Http\Controllers\Admin\RadarController;
 use Illuminate\Support\Facades\Route;
 
-// Loaded through the infrastructure provider outside the web group. Only the owner GET uses sessions.
+// Loaded through the application provider outside the web group. Only the owner GET uses sessions.
 Route::middleware(['web','auth:web','admin'])
     ->get('/admin/radar',[RadarController::class,'index'])->name('admin.radar');
 
