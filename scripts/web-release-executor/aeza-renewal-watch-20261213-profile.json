@@ -1,0 +1,25 @@
+{
+  "release": "aeza-renewal-watch-20261213",
+  "repository": "servernetir/server",
+  "manifest_commit": "ce827632f10837cf653f84feabff5a3533b5c27d",
+  "git_source_commit": "6e84d8b7459620dfe963f23259c952dfd60a5b01",
+  "manifest_sha256": "2fe59c2703acfef32024fa02d7f41437a4320d79b9a3dd94ef1d96866f276c6f",
+  "overlay_sha256": "4cce97538b2a18ce421df7b085d63dc3f6e557da5093a1da10954798629c376a",
+  "git_blobs": [
+    {
+      "source": "website/app/Console/Commands/AezaRenewalWatch.php",
+      "destination": "servernet_app/app/Console/Commands/AezaRenewalWatch.php",
+      "sha256": "c1a3fec42bb2c4164fdc40250429f69ae67f2132836f58ef9cdd697b568fab21"
+    },
+    {
+      "source": "website/app/Services/Billing/BillingLifecycleActions.php",
+      "destination": "servernet_app/app/Services/Billing/BillingLifecycleActions.php",
+      "sha256": "1824bfe00e853b18b7a4b64fd7b580a8ea050cff466c52dce621432d5f30843b"
+    },
+    {
+      "source": "website/routes/console.php",
+      "destination": "servernet_app/routes/console.php",
+      "sha256": "ec04a24da5f412a968b45fdfe7f55f66f4eb2879a6d7d952a706f2e1fc815d70"
+    }
+  ]
+}

@@ -27,6 +27,7 @@ import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
 import localized_details_scope as localized_details
+import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
 import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
@@ -335,6 +336,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_menu_server_catalog_transaction_scope')
     if release == localized_details.RELEASE and not localized_details.matches(rows, localized_details.ROWS_DIGEST):
         raise ReleaseError('invalid_localized_details_transaction_scope')
+    if release == aeza_renewal_watch.RELEASE and not aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST):
+        raise ReleaseError('invalid_aeza_renewal_watch_transaction_scope')
     if release == translated_reading_index.RELEASE and not translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST):
         raise ReleaseError('invalid_translated_reading_index_transaction_scope')
     if release == menu_hardware_transfer.RELEASE and not menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST):
