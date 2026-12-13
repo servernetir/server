@@ -22,10 +22,15 @@
             <h2>{{ $copy[$kind] }}</h2>
             <div class="docs-cards" style="margin-block:24px">
                 @foreach($articles as $slug => [$title, $intro])
+                    @php
+                        $translated = \App\Support\LocalizedPublicDetails::link(app()->getLocale(), $kind, [$slug]);
+                        $articleUrl = $translated ?? route('en.'.$kind, $slug);
+                        $articleLabel = $translated ? __('ui.kb_read') : $copy['read'];
+                    @endphp
                     <article class="docs-card" data-reading-card>
                         <h3>{{ $title }}</h3>
                         <p style="line-height:1.85;margin-block:12px">{{ $intro }}</p>
-                        <a class="buy" hreflang="en" href="{{ route('en.'.$kind, $slug) }}" aria-label="{{ $title }} · {{ $copy['read'] }}">{{ $copy['read'] }} <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        <a class="buy" hreflang="{{ $translated ? app()->getLocale() : 'en' }}" href="{{ $articleUrl }}" aria-label="{{ $title }} · {{ $articleLabel }}">{{ $articleLabel }} <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                     </article>
                 @endforeach
             </div>
