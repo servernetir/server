@@ -42,6 +42,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
 import reception_active_calls_scope as reception_active_calls
@@ -290,6 +291,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
     if release == finance_center.RELEASE and not finance_center.matches(rows, finance_center.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_center_transaction_scope')
+    if release == aeza_suspension.RELEASE and not aeza_suspension.matches(rows, aeza_suspension.ROWS_DIGEST):
+        raise ReleaseError('invalid_aeza_suspension_transaction_scope')
     if release == reception_caller_name.RELEASE and not reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_caller_name_transaction_scope')
     if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):
