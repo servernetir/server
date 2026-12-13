@@ -74,6 +74,22 @@ final class FinanceControlCenterTest extends TestCase
         $this->assertNull(collect($this->center->invoices($this->scope))->firstWhere('currency', 'EUR')['gross_irr']);
     }
 
+    public function test_payment_mapping_distinguishes_topups_and_rejects_an_unrelated_customers_invoice(): void
+    {
+        $topup = $this->payment();
+        $service = $this->payment(kind: 'service');
+        $rows = collect($this->center->zarinpal($this->scope))->keyBy('payment_id');
+        $this->assertSame(1, $rows[$topup->id]['advance']);
+        $this->assertSame(0, $rows[$service->id]['advance']);
+        $this->assertSame(1, $rows[$service->id]['paid_parts']);
+        $this->assertSame('paid', $rows[$service->id]['invoice_status']);
+        $this->assertSame(Invoice::findOrFail($service->invoice_id)->number, $rows[$service->id]['invoice']);
+        DB::table('payments')->where('id', $topup->id)->update(['invoice_id' => $service->invoice_id]);
+        $rows = collect($this->center->zarinpal($this->scope))->keyBy('payment_id');
+        $this->assertNull($rows[$topup->id]['invoice']);
+        $this->assertSame(2, $rows[$service->id]['paid_parts']);
+    }
+
     public function test_fee_review_does_not_infer_old_rial_scale_or_charge_the_payers_fee(): void
     {
         $a = $this->payment(fee: 1300);
@@ -161,7 +177,7 @@ final class FinanceControlCenterTest extends TestCase
             $active = $uri === 'finance' ? 'page' : 'location';
             $this->assertMatchesRegularExpression('~href="'.preg_quote(route('admin.finance'), '~').'" class="on"\s+aria-current="'.$active.'"~', $parts[1]);
             if ($uri === 'finance') {
-                $page->assertSee('data-finance-center', false)->assertSee('data-mode="zarinpal"', false)
+                $page->assertSee('data-tax-room', false)->assertSee('finance-tax-review.js')->assertSee('data-finance-center', false)->assertSee('data-mode="zarinpal"', false)
                      ->assertDontSee('finance_center.');
             }
         }

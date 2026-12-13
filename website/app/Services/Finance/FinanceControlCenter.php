@@ -100,11 +100,19 @@ final class FinanceControlCenter
                 SUM(CASE b.currency_code WHEN 'IRR' THEN m.amount_minor WHEN 'IRT' THEN m.amount_minor*10 ELSE 0 END) AS matched,
                 SUM(CASE b.currency_code WHEN 'IRR' THEN m.fee_minor WHEN 'IRT' THEN m.fee_minor*10 ELSE 0 END) AS withheld,
                 SUM(CASE WHEN b.currency_code IN ('IRT','IRR') AND b.credit_minor > 0 THEN 0 ELSE 1 END) AS invalid");
+        // Keep the paid payment even if a linked bill is missing or belongs to a different customer.
+        $reclassified = Schema::hasTable('marketing_payment_reconciliations')
+            ? 'EXISTS (SELECT 1 FROM marketing_payment_reconciliations c WHERE c.payment_id = p.id)' : '0';
         $q = $this->payments($f)->where('p.gateway', 'zarinpal')->whereIn('p.currency_code', self::LOCAL)
+            ->leftJoin('invoices as i', fn ($j) => $j->on('i.id', '=', 'p.invoice_id')->on('i.customer_id', '=', 'p.customer_id'))
             ->leftJoinSub($fees, 'l', 'l.source_id', '=', 'p.id')
             ->leftJoinSub($links, 'm', 'm.payment_id', '=', 'p.id')
             ->select('p.id', 'p.paid_at', 'p.ref_id', 'p.currency_code', 'p.amount', 'p.fee', 'p.fee_type',
-                'l.postings', 'l.posted', 'l.unit', 'm.matched', 'm.withheld', 'm.invalid', 'm.links');
+                'l.postings', 'l.posted', 'l.unit', 'm.matched', 'm.withheld', 'm.invalid', 'm.links',
+                'i.number as bill_number', 'i.kind as bill_kind', 'i.status as bill_status')
+            ->selectRaw("CASE WHEN i.kind = 'topup' OR $reclassified THEN 1 ELSE 0 END AS is_advance")
+            ->selectSub(DB::table('payments as other')->whereColumn('other.invoice_id', 'i.id')
+                ->where('other.status', 'paid')->selectRaw('COUNT(*)'), 'paid_parts');
         foreach ($q->lazyById(500, 'p.id', 'id') as $p) {
             $scale = $p->currency_code === 'IRT' ? 10 : 1;
             $gross = (int) $p->amount * $scale;
@@ -133,6 +141,9 @@ final class FinanceControlCenter
                 'paid_tehran' => self::localTime($p->paid_at), 'gross_irr' => $gross,
                 'fee_irr' => $cost, 'net_irr' => $net, 'matched_irr' => $matched,
                 'withheld_irr' => $withheld, 'status' => $status,
+                'invoice' => $p->bill_number, 'invoice_status' => $p->bill_status,
+                'invoice_kind' => $p->bill_kind, 'advance' => (int) $p->is_advance,
+                'paid_parts' => (int) $p->paid_parts,
             ];
         }
     }
