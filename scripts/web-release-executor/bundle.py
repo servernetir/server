@@ -81,6 +81,7 @@ import python_domain_links_scope as python_domain_links
 import careers_menu_languages_scope as careers_menu_languages
 import careers_role_sync_scope as careers_role_sync
 import web_design_menu_languages_scope as web_design_menu_languages
+import seo_services_menu_languages_scope as seo_services_menu_languages
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -191,6 +192,7 @@ PROFILE_NAMES = {
     careers_menu_languages.RELEASE: careers_menu_languages.RELEASE + '-profile.json',
     careers_role_sync.RELEASE: careers_role_sync.RELEASE + '-profile.json',
     web_design_menu_languages.RELEASE: web_design_menu_languages.RELEASE + '-profile.json',
+    seo_services_menu_languages.RELEASE: seo_services_menu_languages.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
@@ -468,6 +470,10 @@ def profile(release=RELEASE):
         require(careers_menu_languages.matches(enrolled, careers_menu_languages.PROFILE_DIGEST), 'invalid_careers_menu_languages_profile')
     if release == careers_role_sync.RELEASE:
         require(careers_role_sync.matches(enrolled, careers_role_sync.PROFILE_DIGEST), 'invalid_careers_role_sync_profile')
+    if release == seo_services_menu_languages.RELEASE:
+        require(seo_services_menu_languages.matches(enrolled, seo_services_menu_languages.PROFILE_DIGEST) and seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST),
+                'invalid_seo_services_menu_languages_scope')
+        return
     if release == about_menu_languages.RELEASE:
         require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST), 'invalid_about_menu_languages_profile')
     if release == python_domain_mobile.RELEASE:
