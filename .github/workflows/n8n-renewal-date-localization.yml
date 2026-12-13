@@ -1,0 +1,54 @@
+name: n8n renewal date localization
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/resources/views/account/partials/card-n8n.blade.php'
+      - 'website/tests/Feature/N8nRenewalDateLocalizationTest.php'
+      - '.github/workflows/n8n-renewal-date-localization.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Verify locale dictionaries and report dynamic gaps
+        run: |
+          php scripts/localization-coverage.php --check-staged
+          php scripts/localization-coverage.php
+          php scripts/localization-page-audit.php
+          php scripts/localization-config-audit.php
+      - name: Install locked dependencies
+        run: |
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Render the shared customer card offline
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/N8nRenewalDateLocalizationTest.php
