@@ -1,5 +1,11 @@
 <?php
 
+// Only a detached Ed25519 signature from the isolated broker authenticates this exact request.
+\Illuminate\Support\Facades\Route::post('/system/gpu-ssh-lease',
+    [\App\Services\Cloud\GpuSshAccess::class, 'lease'])
+    ->middleware('throttle:120,1,gpu-ssh-broker:')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
+
 // Dedicated VM-console broker; HMAC replaces browser CSRF only on this exact route.
 \Illuminate\Support\Facades\Route::post('/system/vpstc-console-broker',
     [\App\Services\Cloud\VpsTcConsoleBroker::class, 'handle'])
@@ -39,6 +45,8 @@ require __DIR__.'/urmia-auth.php';
 require __DIR__.'/ai-growth.php';
 require __DIR__.'/domain-suppliers.php';
 require __DIR__.'/madar-admin.php';
+require __DIR__.'/reception.php';
+Route::get('/reception', fn () => redirect()->away('https://console.servernet.cloud/admin/reception/login', 302))->name('reception.entry');
 
 // Private n8n registration callback: dedicated Bearer credential, no browser session.
 Route::post('/api/internal/chat-leads', \App\Http\Controllers\ChatLeadIngestController::class)
@@ -457,6 +465,8 @@ $site = function (): void {
         Route::get('/hosting', [Account\SectionController::class, 'hosting'])->name('hosting');
         Route::get('/servers', [Account\SectionController::class, 'servers'])->name('servers');
         Route::get('/other', [Account\SectionController::class, 'other'])->name('other');
+        Route::post('/services/{service}/storage-access', Account\StorageBoxAccessController::class)
+            ->whereNumber('service')->name('services.storage-access')->middleware('throttle:6,1');
         // [managed-dns:start]
         /*
         |----------------------------------------------------------------------
@@ -533,6 +543,8 @@ $site = function (): void {
         // مدیریتِ سرورِ ابری — روشن/خاموش، نصبِ دوباره، رمز، کنسول، نمودارِ مصرف.
         // عملیاتِ حساس همه POST‌اند تا با یک لینکِ جعلی (CSRF/prefetch) اجرا نشوند.
         Route::get('/cloud/{service}', [Account\CloudServerController::class, 'show'])->name('cloud.show');
+        Route::post('/cloud/{service}/gpu-ssh', [\App\Services\Cloud\GpuSshAccess::class, 'change'])
+            ->name('cloud.gpu-ssh')->middleware('throttle:10,1,gpu-ssh-keys:');
         // ⚠️ این دو GET با زیرساخت تماس می‌گیرند، پس مثلِ POSTها سقف دارند.
         // بی‌سقف، یک حلقهٔ ساده با کوکیِ نشست سهمیهٔ APIِ **مشترکِ کلِ پروژه** را
         // می‌سوزاند و از آن لحظه تحویلِ سرورِ همهٔ مشتریانِ دیگر شکست می‌خورد.

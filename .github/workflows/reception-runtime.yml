@@ -1,0 +1,63 @@
+name: Audited reception web runtime
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/releases/reception-runtime-20261211/**'
+      - '.github/workflows/reception-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Build exact isolated production graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd scripts/releases/reception-runtime-20261211
+          echo '654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d  composer.lock' | sha256sum -c
+          echo 'a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34  composer.json' | sha256sum -c
+          unset COMPOSER_NO_AUDIT
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          mkdir -p app database/factories database/seeders
+          cp ../../../website/app/helpers.php app/helpers.php
+          composer install --no-dev --no-progress --no-interaction --no-scripts --no-plugins --prefer-dist
+          composer check-platform-reqs --no-dev
+          php -r 'require "vendor/autoload.php"; if (Illuminate\Foundation\Application::VERSION !== "13.46.0" || Composer\InstalledVersions::isInstalled("phpunit/phpunit")) exit(1); echo "Production loader verified\n";'
+          mkdir -p "$RUNNER_TEMP/receipt"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, tarfile
+          root = Path('vendor')
+          inventory = {}
+          with tarfile.open('runtime.tar.gz','w:gz',format=tarfile.PAX_FORMAT) as tar:
+              for p in sorted(root.rglob('*')):
+                  if p.is_symlink() or not (p.is_dir() or p.is_file()):
+                      raise SystemExit('non-regular runtime entry')
+                  if p.is_file():
+                      inventory[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+                      tar.add(p,arcname=str(p),recursive=False)
+          Path('runtime-files.json').write_text(json.dumps(inventory,sort_keys=True,separators=(',',':'))+'\n')
+          for p in map(Path,['runtime.tar.gz','runtime-files.json']):
+              print(p.name,hashlib.sha256(p.read_bytes()).hexdigest(),p.stat().st_size)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: isolated-reception-runtime
+          path: |
+            scripts/releases/reception-runtime-20261211/runtime.tar.gz
+            scripts/releases/reception-runtime-20261211/runtime-files.json
+          if-no-files-found: error
+          retention-days: 7

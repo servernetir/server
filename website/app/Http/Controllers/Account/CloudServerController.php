@@ -16,6 +16,7 @@ use App\Services\Cloud\CloudManager;
 use App\Services\Cloud\CloudOperations;
 use App\Services\Cloud\HourlyCycleConverter;
 use App\Services\Cloud\HourlyGpuStart;
+use App\Services\Cloud\GpuWorkspace;
 use App\Services\Cloud\InterruptibleBillingClock;
 use App\Services\Finance\Wallet;
 use App\Support\ExitCountries;
@@ -524,6 +525,9 @@ class CloudServerController extends Controller
             | نمی‌دهد — همان قاعدهٔ «عددِ من‌درآوردی ممنوع».
             */
             + ['traffic' => $r['traffic_used_gb'] ?? null, 'build' => $r['build'] ?? null, 'observed_at' => $r['_observed_at'] ?? null]
+            + ($instance->provider === 'salad' && $r['ok'] && $service->status === 'active'
+                && ($r['status'] ?? null) === 'running' && is_array($r['gpu_usage'] ?? null)
+                ? ['gpu_usage' => array_intersect_key($r['gpu_usage'], array_flip(['cpu', 'ram_mb', 'ram_percent']))] : [])
         );
     }
 
@@ -550,7 +554,7 @@ class CloudServerController extends Controller
                 ? $instance->statusLabel()
                 : __('ui.cs_stage_'.$instance->stage())),
             'color' => $instance->statusColor(),
-            'ipv4' => $instance->ipv4,
+            'ipv4' => $instance->isGpuApp() ? null : $instance->ipv4,
             'ready' => $instance->isDelivered(),
             'stage' => $instance->stage(),
             'stage_index' => $instance->stageIndex(),
@@ -598,11 +602,34 @@ class CloudServerController extends Controller
      * برق — روی سرورِ دیتابیس‌دار، قطعِ ناگهانی داده را خراب می‌کند.
      */
     /** Reveal the stored credential on explicit owner request, including repeat requests. */
-    public function revealPassword(Request $request, Service $service): RedirectResponse
+    public function revealPassword(Request $request, Service $service): RedirectResponse|JsonResponse
     {
         $this->ownedService($service);
 
         $instance = $service->cloudInstance;
+        $intent = $request->input('workspace');
+        $notebook = GpuWorkspace::isNotebook($instance);
+        if ($intent !== null || $notebook) {
+            $origin = GpuWorkspace::origin($service, $instance);
+            if ($intent !== null) {
+                abort_unless($notebook && $request->expectsJson()
+                    && in_array($intent, ['launch', 'open', 'password', 'api'], true), 404);
+            }
+            if (! $origin || ! ($gate = $instance->accessToken())) {
+                return $intent !== null ? response()->json(['ok' => false], 409)
+                    : back()->withErrors(__('ui.cx_not_ready'));
+            }
+            $headers = ['Cache-Control' => 'no-store, private', 'Pragma' => 'no-cache', 'Referrer-Policy' => 'no-referrer'];
+            // Only the existing gateway handshake uses a URL. Never put the notebook password in it.
+            $launch = $origin.'/lab?sn_token='.$gate;
+            if ($intent === 'open' || $intent === 'api') {
+                $staff = $request->session()->has('impersonator_id');
+                ActivityLog::forService($service, $staff ? 'impersonate' : 'access',
+                    'Notebook gateway access requested.', $staff ? 'staff' : 'customer', $request);
+
+                return response()->json($intent === 'open' ? ['url' => $launch] : ['gateway' => $gate])->withHeaders($headers);
+            }
+        }
 
         if (\App\Services\Cloud\ManagedCommunityCatalog::handles($service)
             && ($service->status !== 'active' || ! $instance?->isDelivered())) {
@@ -631,6 +658,11 @@ class CloudServerController extends Controller
         $staff = $request->session()->has('impersonator_id');
         ActivityLog::forService($service, $staff ? 'impersonate' : 'password_reveal',
             'درخواست نمایش رمز ورود سرور ثبت شد.', $staff ? 'staff' : 'customer', $request);
+
+        if ($intent !== null) {
+            return response()->json(['password' => $password] + ($intent === 'launch' ? ['url' => $launch] : []))
+                ->withHeaders($headers);
+        }
 
         return redirect()->to(lroute('account.cloud.show', $service))
             ->with('revealed_root_password_'.$instance->id, $password)

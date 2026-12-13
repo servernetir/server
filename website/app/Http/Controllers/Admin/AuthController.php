@@ -238,6 +238,12 @@ class AuthController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
+        if ($user->role === 'receptionist') {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('reception.index');
+        }
+
         return redirect()->intended('/admin');
     }
 

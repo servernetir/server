@@ -72,7 +72,8 @@
       {{-- 🔴 نشانی از accessHost — hostnameِ خام نامِ زیرساخت را لو می‌داد
            (گزارشِ کارفرما: «…salad.cloud» در فهرستِ سرویس‌های مشتری) --}}
       @php $cardHost = $ci?->accessHost() ?? $ci?->hostname; @endphp
-      @if($cardHost)<small dir="ltr">{{ $cardHost }}</small>
+      @if($ci?->image_key === 'gpu-jupyter')<small dir="ltr">JupyterLab</small>
+      @elseif($cardHost)<small dir="ltr">{{ $cardHost }}</small>
       @elseif($s->server?->hostname)<small dir="ltr">{{ $s->server->hostname }}</small>@endif
     </span>
     @include('account.partials.status-pill', ['s' => $s])
@@ -108,6 +109,8 @@
         </li>
       @endforeach
     </ol>
+  @elseif($cloud && $ci?->image_key === 'gpu-jupyter')
+    <p class="svc-note">{{ __($ci->status === 'running' && $s->status === 'active' ? 'gpu-workspace.card' : 'ui.cs_gpu_access_off') }}</p>
   @elseif($cloud && $gpuApp)
     {{-- ── برنامهٔ GPU: تنها راهِ ورود نشانیِ دروازه + توکن است ──
          توکن عمداً روی کارت نیست: داشبورد روی لپ‌تاپِ مشترک باز می‌ماند و

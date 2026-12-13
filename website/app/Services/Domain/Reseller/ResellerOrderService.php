@@ -127,9 +127,14 @@ class ResellerOrderService
         }
 
         // ── گیت ۳: مشخصاتِ مالک، پیش از پول ──
+        $companyRegistrant = $this->registrar->companyRegistrantConfigured();
+        if ($companyRegistrant && $this->registrar->companyRegistrant() === null) {
+            return $this->fail('registration_contact_unavailable', __('hosting-domains.registration_contact'));
+        }
+
         $profile = $customer->defaultProfile();
 
-        if ($this->registrar->companyRegistrant() === null
+        if (! $companyRegistrant
             && ($profile === null || $this->registrar->profileToCustomer($profile) === null)) {
             return $this->fail('registrant_incomplete',
                 'مشخصاتِ مالک در حسابِ نمایندگی کامل نیست (نام، نشانی، شهر، کدپستی، تلفن). '
@@ -163,6 +168,9 @@ class ResellerOrderService
                     return $this->fail('quote_unavailable', __('domain-pricing.unavailable'), 409);
                 }
                 if (! app(\App\Services\Domain\DomainRegistrationReadiness::class)->ready($customer, (int) $q->supplier_account_id, $q->tld)) {
+                    if ($companyRegistrant) {
+                        return $this->fail('registration_contact_unavailable', __('hosting-domains.registration_contact'), 422);
+                    }
                     return $this->fail('profile_review_required', __('domain-management.profile_review_required'), 422);
                 }
                 $snapshot = $procurement->snapshot($q);

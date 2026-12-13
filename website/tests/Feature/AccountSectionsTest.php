@@ -314,9 +314,17 @@ class AccountSectionsTest extends TestCase
         $html = $this->html($c, 'account.services');
 
         $this->assertStringContainsString(__('ui.sec_empty_all_h'), $html);
-        $this->assertStringContainsString(route('account.store', [], false), $html);
+        $this->assertStringContainsString(route('account.cloud.store', [], false).'"', $html);
+        $this->assertStringNotContainsString(__('ui.sec_empty_hosting_cta'), $html);
         $this->assertSame(1, substr_count($html, 'pnl-empty'),
             'چهار جعبهٔ خالیِ روی‌هم برای مشتریِ تازه یک دیوارِ هیچ است');
+
+        $hosting = $this->html($c, 'account.hosting');
+        $this->assertStringContainsString(__('ui.sec_empty_hosting_h'), $hosting);
+        $this->assertStringContainsString(__('ui.sec_empty_hosting_p'), $hosting);
+        $this->assertStringNotContainsString(__('ui.sec_empty_hosting_cta'), $hosting);
+        $this->assertStringContainsString(route('hosting', 'linux', false).'"', $hosting);
+        $this->assertStringContainsString(route('hosting', 'windows', false).'"', $hosting);
     }
 
     // ═══════════════ ۳) دفترِ دامنه — وضعیتِ صادق ═══════════════

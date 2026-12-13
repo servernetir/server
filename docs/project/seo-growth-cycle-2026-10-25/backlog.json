@@ -874,9 +874,135 @@
         "id": "G19",
         "priority": "P1",
         "title": "Publish citable product evidence for AI discovery",
-        "status": "queued",
+        "status": "shared_discovery_fix_committed_targeted_ci_passed_pending_full_review_and_production",
         "depends_on": [],
-        "acceptance": "Clear answers, decision tables, real author/review dates and sources. Structured data must match visible claims; no AI-only ranking guarantees."
+        "acceptance": "Clear answers, decision tables, real author/review dates and sources. Structured data must match visible claims; no AI-only ranking guarantees.",
+        "latest_receipt": {
+          "run_id": "growth-20261209-1934-g19-shared-discovery",
+          "task_id": "G19",
+          "base_sha": "699e8572b44e232cc5ed345d089d5fb51d31c9d3",
+          "lease_commit": "750225d5586802bf7997add75ce88d23144b77ff",
+          "completed_date_utc": "2026-12-09",
+          "outcome": "shared_discovery_fix_committed_targeted_ci_passed_pending_full_review_and_production",
+          "pull_request": 882,
+          "tested_head_sha": "306dd974b0b3d6447ccba7a92bc08a048f48874b",
+          "ci": {
+            "initial_failed": [
+              48387804990,
+              48387805052
+            ],
+            "targeted_final": 48388268011,
+            "conclusion": "success",
+            "pr_merge_sha": "63d3b5d9397d9c37b4ec72fc5130610d21974325",
+            "other_workflows_at_observation": [
+              {
+                "id": 48388268071,
+                "name": "Hardware shop organic growth checks",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388268201,
+                "name": "Incident reliability regressions",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388268100,
+                "name": "Birthday reward financial checks",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267839,
+                "name": "Domain supplier financial and account isolation checks",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267907,
+                "name": "Arvan traffic financial regressions",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267885,
+                "name": "International market pilot",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388268010,
+                "name": "Security regression",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 48388267920,
+                "name": "Commercial SEO growth checks",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 48388268297,
+                "name": "Cloud account quota regressions",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 48388267929,
+                "name": "Existing hosting adoption checks",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          "tests": {
+            "local_php_excerpt_cases": 4096,
+            "local_php_excerpt_assertions": 146432,
+            "ci_feature_tests": 50,
+            "ci_feature_assertions": 1809,
+            "ci_render_tests": 1,
+            "ci_render_assertions": 1222,
+            "scope": "Local PHP 8.4.24 excerpt with fake publication predicates; actual isolated CI application checkout and render tests. Full local checkout unavailable DNS. No live PHP or production DB tests."
+          },
+          "public_observation": {
+            "gpu_metadata_passed": 7,
+            "llms_http": 200,
+            "llms_unique_links": 197,
+            "gpu_links_present": 5,
+            "missing_gpu_locales": [
+              "fr",
+              "ar"
+            ],
+            "scope": "Anonymous HTTP status, final URL, lang, self canonical, single h1 and no noindex; not full translation parity or Google indexing."
+          },
+          "security_observation": {
+            "framework": "v13.43.0",
+            "package_count": 90,
+            "metadata_hashes_read": 6,
+            "scope": "fresh approved read-only observation, not locked backup"
+          },
+          "production_divergence": {
+            "controller_git_blob_base": "112f13c56298f49f33f658ad144ab40fa2c0fd22",
+            "controller_git_blob_candidate": "a438549170f55789d9422110fd435ae2302a0f64",
+            "controller_live_git_blob": "1f40aee7ef220ae331c9dcd84c068cf93f12f458",
+            "scope": "live source differs from both; no overwrite"
+          },
+          "git": "committed_open_pr",
+          "production_installed": false,
+          "production_verified": false,
+          "private_brain": "written",
+          "rollback": "Scoped revert of d0d4d8d10820f3fb027ea12339b35320bee102a6 and 306dd974b0b3d6447ccba7a92bc08a048f48874b on PR882 branch; no production rollback applicable.",
+          "report": "docs/project/SEO-G19-SHARED-PRODUCT-DISCOVERY-2026-12-09.md",
+          "blockers": [
+            "Independent review and remaining CI pending at observation",
+            "Live controller divergence needs exact reconciliation, scoped manifest and reviewed profile",
+            "Laravel vendor prerequisite remains uninstalled",
+            "No live publication or search/AI citation acceptance"
+          ]
+        },
+        "next_action": "Complete final-head CI and independent review, reconcile exact live controller without overwriting unrelated changes, and use bounded authorized release only after accepted vendor security upgrade. Verify llms links and exclusions in production; G06/G07 and PR881 remain separate."
       },
       {
         "id": "G20",
@@ -901,14 +1027,44 @@
         "id": "G22",
         "priority": "P2",
         "title": "Run a profitable acquisition experiment",
-        "status": "blocked_budget_and_attribution",
+        "status": "draft_gate_tested_paid_blocked",
         "depends_on": [
           "G01",
           "G03",
           "G04",
           "G20"
         ],
-        "acceptance": "Prepare concrete experiment and stop rule; paid spend requires a specified budget, destination and accepted measurement."
+        "acceptance": "Prepare concrete experiment and stop rule; paid spend requires a specified budget, destination and accepted measurement.",
+        "latest_receipt": {
+          "run_id": "growth-20261210-1927-g22-experiment-gate",
+          "task_id": "G22",
+          "base_sha": "b815d90cef8a42f8f4a8c2f45068d57e922494ac",
+          "date": "2026-12-10",
+          "status": "draft_gate_tested_paid_blocked",
+          "git": {
+            "pr": 908,
+            "head_sha": "86b1b0152a5040bd2d95b9af8983a0b9956c1910",
+            "state": "open_draft",
+            "report_commit": "d3289ebbb517034f0910001e4f7b8d16cc9895b6"
+          },
+          "tests": {
+            "synthetic_v8_passed": 35,
+            "full_checkout": false,
+            "ci": "no runs observed"
+          },
+          "install": "not performed",
+          "production": "not accepted; draft only",
+          "rollback": "close draft PR or revert isolated candidate commits; no production rollback needed",
+          "brain": "written",
+          "cost": "zero",
+          "blockers": [
+            "explicit approved budget",
+            "G01/G03/G04/G20 acceptance",
+            "actual delivered contribution and attribution reconciliation",
+            "independent review",
+            "security audit remains blocked on PR901"
+          ]
+        }
       },
       {
         "id": "G23",
@@ -980,60 +1136,87 @@
         "outcome": "expired_offline_run_ci_success_uninstalled",
         "pull_request": 831,
         "reason": "Expired explicitly offline-only reservation. Exact PR head a2a2cb6dd44fef984e715f9744af5e8cea35d9b4, completed CI 47749487577, no submitted reviews and fresh live old framework v13.43.0 plus six matching metadata hashes verified. Original lease fields retained; no production installation or independent review asserted."
+      },
+      {
+        "run_id": "growth-20261211-0132-audited-lock-promotion",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "279258e4c130b4100f944e8f194099adac24f1c4",
+        "started_at_utc": "2026-12-11T01:32:12Z",
+        "lease_expires_at_utc": "2026-12-11T02:00:00Z",
+        "phase": "offline_lock_artifact_verification",
+        "note": "PR901 only; exact lock artifact bytes, mandatory CI; no production mutation or translation files.",
+        "reconciled_at_utc": "2026-12-11T07:37:00Z",
+        "outcome": "expired_offline_run_artifacts_independently_reverified_uninstalled",
+        "pull_request": 901,
+        "reason": "Expired offline-only lease, original fields retained. Fresh PR901 draft head df298c3fc35317d594cb17a59a37ff42a1bf9a09 still has earlier lock; both archive and inner lock SHA256 reverified against CI, six live hashes read, production still 90 packages and Laravel v13.43.0. No production operation asserted."
+      },
+      {
+        "run_id": "growth-20261211-2133-exact-production-delta",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "e6367b94b005f07edce5402c3948a9c77b85a5a2",
+        "started_at_utc": "2026-12-11T21:33:00Z",
+        "lease_expires_at_utc": "2026-12-11T22:03:00Z",
+        "phase": "offline_exact_production_delta",
+        "note": "Independent isolated branch; reconstruct exact audited 92-package production lock, derive bounded vendor delta and test rollback. No installed operator, production, translation or financial mutation.",
+        "reconciled_at_utc": "2026-12-12T20:28:00Z",
+        "outcome": "expired_offline_run_scope_check_failed_uninstalled",
+        "pull_request": 971,
+        "reason": "Expired explicitly offline-only reservation. Exact draft PR head 7979ae74170e907d834e3cc7e1cf96ef2f671cd4, completed push CI 48880700648 failed at unexpected vendor/bin/yaml-lint. Fresh read-only lock/metadata check reports original 90 packages and proxy absent. Original lease fields retained; no production mutation or acceptance asserted."
       }
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
+      "status": "exact_yaml_proxy_scope_committed_synthetic_tests_pass_fresh_pint_audit_blocks_delta",
       "latest_receipt": {
-        "run_id": "growth-20261209-1032-framework-ci-path-coverage",
+        "run_id": "growth-20261212-2028-exact-yaml-proxy-rehearsal",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "08268d435a9646d15745408dafd9aa2cddf32d77",
-        "lease_commit": "27594f14e024798964480e887d474e18686aea98",
-        "completed_date_utc": "2026-12-09",
-        "outcome": "ci_dependency_coverage_and_isolated_merge_verified_pending_review_and_runtime_acceptance",
-        "pull_request": 831,
-        "tested_head_sha": "42378f45c8bbb25637bd2cf80112b4e2483ad3bf",
-        "ci": {
-          "push": 48282306767,
-          "pr": 48282321649,
-          "conclusion": "success",
-          "pr_merge_sha": "2ac794344eab8a9576e22aa78ca0d69fa1eba1ad",
-          "pr_base_sha": "27594f14e024798964480e887d474e18686aea98"
-        },
+        "base_sha": "cef1d249e4aca0fc0cfeda8c4dbf8ec35b3d5a17",
+        "started_at_utc": "2026-12-12T20:28:00Z",
+        "lease_expires_at_utc": "2026-12-12T20:58:00Z",
+        "phase": "offline_exact_yaml_proxy_rehearsal",
+        "note": "PR971 offline only. Verify exact lock-declared Symfony YAML binary and Composer-generated proxy path/target, retain unrelated-file rejection, test scope and rollback; no production writes, profile enrollment, translation or financial mutation.",
+        "completed_date_utc": "2026-12-12",
+        "outcome": "exact_yaml_proxy_scope_committed_synthetic_tests_pass_fresh_pint_audit_blocks_delta",
+        "lease_commit": "1f637e17b0b054f7d8ef94da364d6e5e4f900ab8",
+        "pull_request": 971,
+        "head_sha": "36a7cab4701b2d278eec42eb3d9603fc81968ded",
+        "git": "committed_open_draft_pr",
         "tests": {
-          "local_path_fixtures": 30,
-          "prior_missed_positive_cases": 16,
-          "transaction_contract_each_ci": 18,
-          "reconcile_each_ci": 8,
-          "verifier_each_ci_passed": 11,
-          "verifier_each_ci_skipped": 2,
-          "php_validation_each_ci": 4,
-          "composer_audit": "no advisories",
-          "scope": "actual new CI logs, isolated branch and temporary merge; local V8 literal/prefix path fixtures; no production DB or runtime test"
+          "local_synthetic_path_cases": 7,
+          "local_synthetic_owner_cases": 4,
+          "scope": "isolated Python excerpt only; no real generated proxy or full checkout"
+        },
+        "ci": {
+          "run": 49022467635,
+          "job": 150787134800,
+          "conclusion": "failure",
+          "reconstructed_exact_lock": true,
+          "mandatory_audit": "laravel/pint GHSA-x3fj-vxgr-g763, affected below 1.32.2",
+          "delta_rollback": "not reached"
         },
         "live": {
+          "packages": 90,
           "framework": "v13.43.0",
-          "package_count": 90,
-          "metadata_hashes_match": 6,
-          "scope": "fresh approved read-only observation, not locked backup"
+          "mcp": "v1.2.1",
+          "commonmark": "2.10.7",
+          "metadata_hashes_read": 6,
+          "yaml_proxy_absent": true,
+          "scope": "read-only; not locked backup"
         },
-        "review": "independent exact-head review not obtained",
-        "git": "committed_open_pr",
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written",
-        "rollback": "Scoped revert of 42378f45c8bbb25637bd2cf80112b4e2483ad3bf on PR831 branch; no production rollback",
-        "report": "docs/project/SEO-FRAMEWORK-CI-DEPENDENCY-COVERAGE-2026-12-09.md",
-        "report_commit": "2fd7c13cb53f7cf85e5d7e509709fca07368eb16",
+        "private_brain": "not_written_qemu_guest_agent_not_running",
+        "rollback": "Leave draft or revert single isolated workflow commit; no production rollback applies.",
+        "report": "docs/project/SEO-EXACT-YAML-PROXY-REHEARSAL-2026-12-12.md",
+        "report_commit": "4bbfc0179dc6c01ce93fe76dd23aead2c5823eea",
         "blockers": [
-          "independent exact-head review absent",
-          "two original fixed archive tests skipped; real private stage and locked production backup not verified",
-          "dedicated installed exact vendor profile and reviewed runtime admission fence/drain pending",
-          "production activation and HTTP acceptance not performed"
-        ]
+          "Pint v1.29.3 in packages-dev in both lock scopes; review fixed version and re-audit exact new candidates, no audit exception",
+          "Actual isolated generated proxy and rollback checks not reached",
+          "Independent review, live metadata reconciliation, approved bounded profile, locked backup, runtime fence and activation/HTTP acceptance"
+        ],
+        "cost": "zero"
       },
-      "next_action": "Obtain independent exact-head review of PR831. Complete real private stage, locked preimage/backup, dedicated installed profile, reviewed runtime admission fence/drain, conflict-guarded rollback and coordinated activation/HTTP acceptance. No dependent production release before acceptance."
+      "next_action": "Resolve Pint advisory in both dev-lock scopes independently; pin and verify exact candidate bytes, run mandatory audit and full offline delta/rollback, reconcile live metadata and reviewed profile before production installation."
     },
     "run_receipts": [
       {
@@ -2087,6 +2270,743 @@
           "G12 actual desktop/mobile links, sitemap, HTTP and hreflang acceptance; G06/G07 ongoing",
           "Private Brain launcher returned guest exit 1"
         ]
+      },
+      {
+        "run_id": "growth-20261209-1934-g19-shared-discovery",
+        "task_id": "G19",
+        "base_sha": "699e8572b44e232cc5ed345d089d5fb51d31c9d3",
+        "lease_commit": "750225d5586802bf7997add75ce88d23144b77ff",
+        "completed_date_utc": "2026-12-09",
+        "outcome": "shared_discovery_fix_committed_targeted_ci_passed_pending_full_review_and_production",
+        "pull_request": 882,
+        "tested_head_sha": "306dd974b0b3d6447ccba7a92bc08a048f48874b",
+        "ci": {
+          "initial_failed": [
+            48387804990,
+            48387805052
+          ],
+          "targeted_final": 48388268011,
+          "conclusion": "success",
+          "pr_merge_sha": "63d3b5d9397d9c37b4ec72fc5130610d21974325",
+          "other_workflows_at_observation": [
+            {
+              "id": 48388268071,
+              "name": "Hardware shop organic growth checks",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388268201,
+              "name": "Incident reliability regressions",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388268100,
+              "name": "Birthday reward financial checks",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267839,
+              "name": "Domain supplier financial and account isolation checks",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267907,
+              "name": "Arvan traffic financial regressions",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267885,
+              "name": "International market pilot",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388268010,
+              "name": "Security regression",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 48388267920,
+              "name": "Commercial SEO growth checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 48388268297,
+              "name": "Cloud account quota regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "id": 48388267929,
+              "name": "Existing hosting adoption checks",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        "tests": {
+          "local_php_excerpt_cases": 4096,
+          "local_php_excerpt_assertions": 146432,
+          "ci_feature_tests": 50,
+          "ci_feature_assertions": 1809,
+          "ci_render_tests": 1,
+          "ci_render_assertions": 1222,
+          "scope": "Local PHP 8.4.24 excerpt with fake publication predicates; actual isolated CI application checkout and render tests. Full local checkout unavailable DNS. No live PHP or production DB tests."
+        },
+        "public_observation": {
+          "gpu_metadata_passed": 7,
+          "llms_http": 200,
+          "llms_unique_links": 197,
+          "gpu_links_present": 5,
+          "missing_gpu_locales": [
+            "fr",
+            "ar"
+          ],
+          "scope": "Anonymous HTTP status, final URL, lang, self canonical, single h1 and no noindex; not full translation parity or Google indexing."
+        },
+        "security_observation": {
+          "framework": "v13.43.0",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "scope": "fresh approved read-only observation, not locked backup"
+        },
+        "production_divergence": {
+          "controller_git_blob_base": "112f13c56298f49f33f658ad144ab40fa2c0fd22",
+          "controller_git_blob_candidate": "a438549170f55789d9422110fd435ae2302a0f64",
+          "controller_live_git_blob": "1f40aee7ef220ae331c9dcd84c068cf93f12f458",
+          "scope": "live source differs from both; no overwrite"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Scoped revert of d0d4d8d10820f3fb027ea12339b35320bee102a6 and 306dd974b0b3d6447ccba7a92bc08a048f48874b on PR882 branch; no production rollback applicable.",
+        "report": "docs/project/SEO-G19-SHARED-PRODUCT-DISCOVERY-2026-12-09.md",
+        "blockers": [
+          "Independent review and remaining CI pending at observation",
+          "Live controller divergence needs exact reconciliation, scoped manifest and reviewed profile",
+          "Laravel vendor prerequisite remains uninstalled",
+          "No live publication or search/AI citation acceptance"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-0127-framework-private-map-output",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "9b462a2147fbdb22f7c1ae3789e69fd7a0676ecb",
+        "lease_commit": "5ee424f43e74a8499c9c7edeb10df10ac698a406",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "private_map_output_hardened_new_carbon_audit_blocker",
+        "pull_request": 831,
+        "tested_head_sha": "aa737a88f789de88075f032d67a10c821f4debf2",
+        "candidate_commits": [
+          "1de5bd2250cb9e04919d17b2913cbd5683c2e5f6",
+          "aa737a88f789de88075f032d67a10c821f4debf2"
+        ],
+        "tests": {
+          "local_helper_tests_passed": 3,
+          "baseline_umask_modes": [
+            "0666",
+            "0644",
+            "0600"
+          ],
+          "fixed_umask_modes": [
+            "0600",
+            "0600",
+            "0600"
+          ],
+          "scope": "extracted helper fixture in isolated temporary directory, not actual maps or full checkout"
+        },
+        "ci": {
+          "push": 48448806515,
+          "pr": 48448809197,
+          "isolated_delta": 48448809037,
+          "conclusion": "failure",
+          "cause": "fresh Carbon advisories in mandatory Composer audit; new regression tests not reached",
+          "advisories": [
+            "CVE-2026-141398",
+            "CVE-2026-140253"
+          ]
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "carbon": "3.13.1",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "scope": "fresh approved read-only observation, not locked backup"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_launcher_dry_run_guest_exit_1",
+        "rollback": "Scoped revert of two candidate commits on PR831 branch; no production rollback",
+        "report": "docs/project/SEO-FRAMEWORK-PRIVATE-MAP-OUTPUT-2026-12-10.md",
+        "report_commit": "023032da9150ca54421e7152aa7a79b98a2d8b24",
+        "blockers": [
+          "Current mandatory audit fails on Carbon 3.13.1; no exception",
+          "Full exact-head CI and independent review pending",
+          "Prior 50-path framework-only candidate scope no longer sufficient for current audit; regenerate reviewed pins and scope after remediation",
+          "Private stage, locked preimage/backup, runtime fence/drain, activation and HTTP acceptance pending"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-0433-carbon-lock-candidate",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "549de70c34fb59983a92db200bb34f735535bc99",
+        "lease_commit": "b5430e5997a35f594d3afc171ef5637dd5c8e066",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "carbon_minimal_lock_audited_open_pr_pending_full_ci_and_vendor_scope",
+        "pull_request": 883,
+        "head_sha": "d245ba20f6670fab7b1796d914a635382de2835c",
+        "rehearsal": {
+          "branch": "growth/carbon-lock-rehearsal-20261210",
+          "initial_run": 48473091279,
+          "initial_result": "rejected nine updates plus one install by exact allowlist",
+          "final_run": 48473167312,
+          "final_head": "5a761575d8e5ee5dde6c0c2dee7e8263ab3280ef",
+          "final_result": "success",
+          "lock_sha256": "7f1d9e84cb119765766023a5be593583d741c453257e27d1fb25a81d152c9156",
+          "tests": [
+            "Composer validate",
+            "Composer audit locked including dev, no advisories",
+            "isolated no-dev install",
+            "platform requirements",
+            "two version checks",
+            "three ordinary date fixtures"
+          ],
+          "scope": "disposable CI stage; no production DB or runtime tests; local Git DNS unavailable"
+        },
+        "pr_ci": [
+          {
+            "id": 48473297449,
+            "name": "Security regression",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296472,
+            "name": "Incident reliability regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48473296496,
+            "name": "Browser push notification checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296487,
+            "name": "Email preference consent checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296570,
+            "name": "Arvan traffic financial regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48473296471,
+            "name": "Offline targeted Arvan finance inspection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296468,
+            "name": "Route source integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296444,
+            "name": "Administrator MCP security contract",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48473296459,
+            "name": "Cloud account quota regressions",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "live": {
+          "framework": "v13.43.0",
+          "carbon": "3.13.1",
+          "package_count": 90,
+          "metadata_hashes_read": 6,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only, not locked backup"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_launcher_dry_run_guest_exit_1",
+        "rollback": "Do not merge candidate or revert the single lock commit if required; no production rollback applicable. Rehearsal workflow confined to separate branch.",
+        "report": "docs/project/SEO-CARBON-SECURITY-LOCK-2026-12-10.md",
+        "blockers": [
+          "Full PR CI and independent review remain required",
+          "Current 100-package development lock is not the 90-package production lock; generate exact scoped audited production candidate from reconciled live baseline, including Carbon and time polyfill",
+          "PR831 framework-only 50-path scope not sufficient; reviewed profile, private stage, locked preimage/backup, runtime fence/drain and activation/HTTP acceptance remain pending"
+        ],
+        "report_commit": "cbd752aa9859e430b21fb45d2e6687701bde17c2"
+      },
+      {
+        "run_id": "growth-20261210-0730-production-lock-rehearsal",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "d42a223ad734baa245784d7798efc99a476d7a38",
+        "lease_commit": "fcd05ab9254151b30844f9421f5ef514de89e164",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "production_scoped_91_package_lock_audited_122_path_offline_delta_ci_verified_pending_review_and_live_reconciliation",
+        "pull_request": 884,
+        "head_sha": "a9204942f8567fcded5e91896de968fd2d090c00",
+        "candidate_lock_sha256": "3af6521731226485100ad5be435d203a3045b1fa4863fa770554ce3f7eddc1df",
+        "ci": {
+          "push": 48496261971,
+          "pr": 48496369201,
+          "conclusion": "success",
+          "scope_tests": 6,
+          "ordinary_validation_fixtures": 4,
+          "date_fixtures": 3,
+          "version_checks": 3,
+          "locked_audit": "no advisories",
+          "fixture_rollback": "forward, rollback and both conflict cases passed"
+        },
+        "delta": {
+          "packages_before": 90,
+          "packages_after": 91,
+          "paths": 122,
+          "added": 12,
+          "removed": 0,
+          "framework": 45,
+          "carbon": 66,
+          "time_polyfill": 5,
+          "composer_metadata": 5,
+          "lock": 1,
+          "scope": "isolated build-derived; not live manifest"
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "carbon": "3.13.1",
+          "package_count": 90,
+          "lock_and_installed_name_version_match": true,
+          "metadata_hashes_read": 6,
+          "scope": "read-only, not locked backup"
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_guest_exit_1",
+        "rollback": "Close PR884 or revert its two isolated commits; no production rollback applicable",
+        "report": "docs/project/SEO-PRODUCTION-SECURITY-LOCK-REHEARSAL-2026-12-10.md",
+        "report_commit": "76c6a660a343c3f018d16155eb113c240e2fdb98",
+        "blockers": [
+          "Independent review of PR883 and PR884; PR831 old 50-path contract cannot authorize 122-path build delta",
+          "Live file and autoload preimage reconciliation, exact reviewed transaction scope and private artifact, durable backup/rollback and runtime fence/drain remain pending",
+          "No production installation or activation/HTTP acceptance"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-1000-security-preimage-reconcile",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "f4ace25889dc89a1e5be220dfafe135210f04ebd",
+        "lease_commit": "5143776323f3f783308d5f53ffac0a2344dbb83d",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "fresh_framework_carbon_preimages_match_isolated_ci_composer_metadata_drift_blocks_install",
+        "pull_request": 884,
+        "head_sha": "95fd875958d42f27e57959fc8638229e9a33c1d1",
+        "ci": {
+          "push": 48525411092,
+          "pr": 48525424160,
+          "conclusion": "success",
+          "scope_tests": 8,
+          "ordinary_validation_fixtures": 4,
+          "date_fixtures": 3,
+          "version_checks": 3,
+          "locked_audit": "no advisories",
+          "fixture_rollback": "forward, rollback and both conflict cases passed"
+        },
+        "live": {
+          "framework": "v13.43.0",
+          "carbon": "3.13.1",
+          "package_count": 90,
+          "lock_installed_reference_match": true,
+          "framework_tree": {
+            "files": 1953,
+            "match": true
+          },
+          "carbon_tree": {
+            "files": 928,
+            "match": true
+          },
+          "time_polyfill_absent": true,
+          "autoload_entry_match": true,
+          "composer_metadata": {
+            "files": 12,
+            "aggregate_match": false
+          },
+          "scope": "fresh read-only, not locked backup"
+        },
+        "delta": {
+          "paths": 122,
+          "added": 12,
+          "removed": 0,
+          "generated_composer_metadata_paths": 5
+        },
+        "git": "committed_open_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Revert single isolated PR commit if necessary; no live rollback applicable",
+        "report": "docs/project/SEO-SECURITY-PREIMAGE-RECONCILIATION-2026-12-10.md",
+        "report_commit": "ee2bb6a5a152185b4a23e94366ecfd422f633b3a",
+        "blockers": [
+          "Generated Composer metadata aggregate differs from live; reconcile exact generated maps and live preimages, do not copy fixture maps",
+          "Independent review, exact reviewed transaction/profile, private artifact, shared lock, durable backup/rollback and runtime fence/drain required",
+          "No installation or activation/HTTP acceptance"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-1630-fresh-security-gate",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "dc794b63114042cf0f1f1403978cabd182bf90ef",
+        "lease_commit": "1ba95daad649759dbc0384467fcb8ff35513523b",
+        "completed_date_utc": "2026-12-10",
+        "outcome": "fresh_five_package_lock_candidates_ci_verified_final_mcp_audit_blocks_release",
+        "pull_request": 901,
+        "head_sha": "7dee7e060e8bc825a3fc390edc06463b39b9ccb8",
+        "git": "committed_open_draft_pr",
+        "ci": {
+          "isolated_run": 48593895102,
+          "isolated_head": "a91c2e8d53a7732c8a17dc3c74fea55ed9963efc",
+          "matrix_jobs": 2,
+          "conclusion": "success",
+          "locked_audit_at_isolated_run": "no advisories on either candidate",
+          "tests_per_job": {
+            "versions": 5,
+            "fixture_autoload": 1,
+            "validation": 2,
+            "leap_day": 1,
+            "offline_psr7_request": 1
+          },
+          "final_head_security": {
+            "run": 48594740623,
+            "job": 149324089531,
+            "conclusion": "failure",
+            "advisory": "GHSA-m25c-38v7-94p8"
+          },
+          "final_head_mcp_contract": {
+            "run": 48594740456,
+            "jobs": [
+              149324090143,
+              149324090989
+            ],
+            "conclusion": "failure",
+            "cause": "same mandatory audit"
+          },
+          "other_final_head_workflows": {
+            "success": 6,
+            "in_progress": 1,
+            "scope": "observed after final commit; no completion claim for running workflow"
+          }
+        },
+        "candidate": {
+          "updated": {
+            "laravel/framework": "13.46.0",
+            "guzzlehttp/guzzle": "8.6.4",
+            "guzzlehttp/psr7": "3.6.1",
+            "nesbot/carbon": "3.15.2"
+          },
+          "added": {
+            "symfony/polyfill-time": "1.42.0"
+          },
+          "removed": 0,
+          "develop": {
+            "packages_before": 99,
+            "packages_after": 100,
+            "lock_sha256": "92dffec4bd355f384d14a03e486c8a7e84456c49e3fc9b71a6456b602c04c3fe",
+            "git_blob": "101e1bcd14287b09863df7e122d03c1931071afb",
+            "artifact": 16428535592
+          },
+          "production_baseline": {
+            "packages_before": 90,
+            "packages_after": 91,
+            "lock_sha256": "fdd0a45085bea99110a80fed57f3f6b8a39d8483a4c0c017d5c46176ec3e571c",
+            "artifact": 16427886269
+          },
+          "scope": "both downloaded lock bytes independently hashed; not a new bounded file manifest"
+        },
+        "live": {
+          "framework": "13.43.0",
+          "guzzle": "8.5.4",
+          "carbon": "3.13.1",
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "scope": "read-only, not locked backup"
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "two_work_receipts_written",
+        "report": "docs/project/SEO-FRESH-DEPENDENCY-SECURITY-RESOLUTION-2026-12-10.md",
+        "report_commit": "7234d222582b7d1d39fdd275c002a59a6bb1bd4a",
+        "rollback": "Close draft PR901 or revert its isolated commits; no production rollback applicable",
+        "blockers": [
+          "Final exact-head mandatory security and MCP contract audit failed on laravel/mcp v1.2.1, GHSA-m25c-38v7-94p8; upstream supported remediation and fresh gate required; no audit bypass",
+          "Reconcile earlier PR883/884, independent review, new exact file delta and application Composer metadata preimages, reviewed profile and durable private backup/rollback under shared locks, runtime fence/drain and activation plus HTTP acceptance",
+          "No production install, final acceptance or Google receipt"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-1927-g22-experiment-gate",
+        "task_id": "G22",
+        "base_sha": "b815d90cef8a42f8f4a8c2f45068d57e922494ac",
+        "date": "2026-12-10",
+        "status": "draft_gate_tested_paid_blocked",
+        "git": {
+          "pr": 908,
+          "head_sha": "86b1b0152a5040bd2d95b9af8983a0b9956c1910",
+          "state": "open_draft",
+          "report_commit": "d3289ebbb517034f0910001e4f7b8d16cc9895b6"
+        },
+        "tests": {
+          "synthetic_v8_passed": 35,
+          "full_checkout": false,
+          "ci": "no runs observed"
+        },
+        "install": "not performed",
+        "production": "not accepted; draft only",
+        "rollback": "close draft PR or revert isolated candidate commits; no production rollback needed",
+        "brain": "written",
+        "cost": "zero",
+        "blockers": [
+          "explicit approved budget",
+          "G01/G03/G04/G20 acceptance",
+          "actual delivered contribution and attribution reconciliation",
+          "independent review",
+          "security audit remains blocked on PR901"
+        ]
+      },
+      {
+        "run_id": "growth-20261210-2228-mcp-audit-rehearsal",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "9af3b4aca9da9a4ee887c8aeedd86d99187e5896",
+        "started_at_utc": "2026-12-10T22:28:28Z",
+        "lease_expires_at_utc": "2026-12-10T23:00:00Z",
+        "phase": "offline_mcp_audit_rehearsal",
+        "note": "PR901 only: bounded MCP candidate at upstream signed release, unchanged unrelated packages and mandatory audit. No application, translation, policy or production mutation.",
+        "completed_date_utc": "2026-12-10",
+        "status": "eight_package_lock_rehearsals_passed_pending_artifact_and_final_application_acceptance",
+        "pull_request": 901,
+        "head_sha": "df298c3fc35317d594cb17a59a37ff42a1bf9a09",
+        "lease_commit": "7e8fdc7f875aa4dcf3a536685fc580f5f9a065b2",
+        "report": "docs/project/SEO-MCP-COMMONMARK-SECURITY-REHEARSAL-2026-12-10.md",
+        "report_commit": "5aaf63b9b0cf2331dc67dbd712c3f5597252542b",
+        "ci": {
+          "initial_scope_rejected": 48663033078,
+          "commonmark_audit_failed": 48663192723,
+          "final_rehearsal": 48663453970,
+          "successful_jobs": [
+            149570196057,
+            149570196726
+          ],
+          "scope": "both isolated exact version/reference, unchanged unrelated packages, locked audit, no-dev installation, platform check, eight version checks and synthetic behavior; final application/MCP authorization tests not executed"
+        },
+        "artifacts": {
+          "develop": {
+            "count": 101,
+            "id": 16463848040,
+            "ci_sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
+          },
+          "production_baseline": {
+            "count": 92,
+            "id": 16464820284,
+            "ci_sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
+          },
+          "independently_rehashed": false
+        },
+        "live": {
+          "framework": "13.43.0",
+          "mcp": "1.2.1",
+          "guzzle": "8.5.4",
+          "carbon": "3.13.1",
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "scope": "approved read-only; no locked backup"
+        },
+        "git": "workflow committed to draft PR; prior candidate lock still present",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "revert isolated workflow commits or close draft; no production rollback needed",
+        "blockers": [
+          "Independently verify and commit artifact bytes, mandatory exact-head application and MCP gates, independent review",
+          "Reconcile earlier PRs and live metadata; derive exact file delta, reviewed profile, shared locks, private backup and runtime fence before installation"
+        ],
+        "cost": "zero"
+      },
+      {
+        "run_id": "growth-20261211-0737-promote-exact-audited-lock",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "f069c13cd5defff6ed816e1b869f2ee303ec643f",
+        "started_at_utc": "2026-12-11T07:37:00Z",
+        "lease_expires_at_utc": "2026-12-11T08:07:00Z",
+        "phase": "offline_exact_lock_promotion",
+        "note": "PR901 only, independently rehashed lock artifact; exact blob identity required before non-force commit. No production mutation, translation, policy or financial change.",
+        "completed_date_utc": "2026-12-11",
+        "outcome": "exact_audited_develop_lock_committed_new_ci_pending_final_acceptance_uninstalled",
+        "lease_commit": "5f0be7992158d23588e5c874eda99bb0a3d0665f",
+        "pull_request": 901,
+        "head_sha": "0d777e5180d6f478841c0b306f9f5bb11d236e6e",
+        "lock_blob_sha": "eb3eb5a741caa92c24fd0e0043a59e56cd368b08",
+        "report": "docs/project/SEO-EXACT-AUDITED-LOCK-PROMOTION-2026-12-11.md",
+        "report_commit": "baf875bf024645ad853f6ed3cf72fb2fd27597a7",
+        "artifacts": {
+          "rehearsal_run": 48663453970,
+          "develop": {
+            "id": 16463848040,
+            "packages": 101,
+            "sha256": "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f"
+          },
+          "production_baseline": {
+            "id": 16464820284,
+            "packages": 92,
+            "sha256": "654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d"
+          },
+          "independent_hash_checks_passed": 4,
+          "archive_integrity_checks_passed": 2
+        },
+        "ci": [
+          {
+            "id": 48738394857,
+            "name": "Arvan traffic financial regressions",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 48738394820,
+            "name": "Offline targeted Arvan finance inspection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394811,
+            "name": "Route source integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394986,
+            "name": "Browser push notification checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394837,
+            "name": "Administrator MCP security contract",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394808,
+            "name": "Cloud account quota regressions",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394861,
+            "name": "Security regression",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394821,
+            "name": "Email preference consent checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 48738394817,
+            "name": "Incident reliability regressions",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "live": {
+          "framework": "v13.43.0",
+          "mcp": "v1.2.1",
+          "commonmark": "2.10.7",
+          "packages": 90,
+          "metadata_hashes_read": 6,
+          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
+          "scope": "read-only, not locked backup"
+        },
+        "git": "committed_open_draft_pr",
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "written",
+        "rollback": "Revert isolated PR lock commit or leave draft; no production rollback applies.",
+        "blockers": [
+          "Exact-head CI and independent review; superseded PR reconciliation",
+          "Production 92-package artifact is lock-only; reconcile real Composer metadata, bounded artifact, reviewed profile, durable backup, runtime fence/drain and activation plus HTTP acceptance"
+        ],
+        "cost": "zero"
+      },
+      {
+        "run_id": "growth-20261212-2028-exact-yaml-proxy-rehearsal",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "cef1d249e4aca0fc0cfeda8c4dbf8ec35b3d5a17",
+        "started_at_utc": "2026-12-12T20:28:00Z",
+        "lease_expires_at_utc": "2026-12-12T20:58:00Z",
+        "phase": "offline_exact_yaml_proxy_rehearsal",
+        "note": "PR971 offline only. Verify exact lock-declared Symfony YAML binary and Composer-generated proxy path/target, retain unrelated-file rejection, test scope and rollback; no production writes, profile enrollment, translation or financial mutation.",
+        "completed_date_utc": "2026-12-12",
+        "outcome": "exact_yaml_proxy_scope_committed_synthetic_tests_pass_fresh_pint_audit_blocks_delta",
+        "lease_commit": "1f637e17b0b054f7d8ef94da364d6e5e4f900ab8",
+        "pull_request": 971,
+        "head_sha": "36a7cab4701b2d278eec42eb3d9603fc81968ded",
+        "git": "committed_open_draft_pr",
+        "tests": {
+          "local_synthetic_path_cases": 7,
+          "local_synthetic_owner_cases": 4,
+          "scope": "isolated Python excerpt only; no real generated proxy or full checkout"
+        },
+        "ci": {
+          "run": 49022467635,
+          "job": 150787134800,
+          "conclusion": "failure",
+          "reconstructed_exact_lock": true,
+          "mandatory_audit": "laravel/pint GHSA-x3fj-vxgr-g763, affected below 1.32.2",
+          "delta_rollback": "not reached"
+        },
+        "live": {
+          "packages": 90,
+          "framework": "v13.43.0",
+          "mcp": "v1.2.1",
+          "commonmark": "2.10.7",
+          "metadata_hashes_read": 6,
+          "yaml_proxy_absent": true,
+          "scope": "read-only; not locked backup"
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_qemu_guest_agent_not_running",
+        "rollback": "Leave draft or revert single isolated workflow commit; no production rollback applies.",
+        "report": "docs/project/SEO-EXACT-YAML-PROXY-REHEARSAL-2026-12-12.md",
+        "report_commit": "4bbfc0179dc6c01ce93fe76dd23aead2c5823eea",
+        "blockers": [
+          "Pint v1.29.3 in packages-dev in both lock scopes; review fixed version and re-audit exact new candidates, no audit exception",
+          "Actual isolated generated proxy and rollback checks not reached",
+          "Independent review, live metadata reconciliation, approved bounded profile, locked backup, runtime fence and activation/HTTP acceptance"
+        ],
+        "cost": "zero"
       }
     ]
   }

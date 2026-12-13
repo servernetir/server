@@ -305,6 +305,33 @@ final class HermesSupportExperience
             && preg_match('/حل شد|رفع شد|درست شد|برطرف شد|وصل شد|working now|resolved|fixed|çözüldü|düzeldi/iu', $text) === 1;
     }
 
+    /** Recent answered ticket subjects select fixed lessons. Only topic keys enter the shared cache. */
+    public static function phoneLessons(string $question): array
+    {
+        $topics = self::topics($question);
+        if (!$topics) {
+            return [];
+        }
+        try {
+            $observed = Cache::remember('reception:araz:answered-topics:v1', 600, static function () {
+                $subjects = DB::table('tickets')->whereExists(static function ($q) {
+                    $q->selectRaw('1')->from('ticket_messages')->whereColumn('ticket_messages.ticket_id', 'tickets.id')
+                        ->where('is_internal', false)->where('author_role', 'staff');
+                })->orderByDesc('tickets.id')->limit(100)->pluck('subject');
+                $seen = [];
+                foreach ($subjects as $subject) {
+                    foreach (self::topics((string) $subject) as $topic) {
+                        $seen[$topic] = true;
+                    }
+                }
+                return array_keys($seen);
+            });
+            return array_values(array_map(self::lesson(...), array_slice(array_intersect($topics, $observed), 0, 3)));
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
     private static function topics(string $text): array
     {
         $text = str_replace(['ي', 'ك', '‌'], ['ی', 'ک', ' '], $text);

@@ -242,7 +242,7 @@ class LiveDomainPricing
     private function requiredFloor(Domain $domain, Invoice $invoice, array $quote): int
     {
         $item = $this->domainItem($domain, $invoice);
-        $birthday = $item ? app(\App\Services\Birthday\BirthdayInvoices::class)
+        $birthday = $item && Schema::hasTable('birthday_redemptions') ? app(\App\Services\Birthday\BirthdayInvoices::class)
             ->domainFloor($invoice, $domain, $item, (int) $quote['wholesale_toman']) : null;
         return $birthday ?? (int) $quote['floor_toman'];
     }

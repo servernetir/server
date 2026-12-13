@@ -16,8 +16,8 @@
         'h'     => __('ui.sec_empty_hosting_h'),
         'p'     => __('ui.sec_empty_hosting_p'),
         'short' => __('ui.sec_none_hosting'),
-        'cta'   => __('ui.sec_empty_hosting_cta'),
-        'url'   => lroute('account.store'),
+        'cta'   => null,
+        'url'   => null,
       ])
     @else
       <div class="svc-grid">

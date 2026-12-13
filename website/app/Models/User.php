@@ -31,6 +31,7 @@ class User extends Authenticatable implements \Laravel\Passport\Contracts\OAuthe
         'admin'   => 'مدیر',
         'support' => 'پشتیبان',
         'author'  => 'نویسنده',
+        'receptionist' => 'منشی تلفنی',
     ];
 
     public function isAdmin(): bool

@@ -4,6 +4,9 @@ namespace App\Support;
 
 use App\Http\Middleware\ConsoleHost;
 use App\Providers\AppServiceProvider;
+use App\Models\CloudLocation;
+use App\Services\Cloud\CloudCountry;
+use App\Services\Cloud\ManagedN8nSeo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
 
@@ -38,15 +41,161 @@ final class InternationalMarket
         'crypto' => ['path' => '/crypto-hosting', 'catalog' => 'en.crypto-hosting', 'params' => []],
     ];
 
+    private const SHARED_ONLY_PAGES = [
+        'contact' => ['path' => '/contact', 'catalog' => 'en.contact', 'params' => []],
+        'python' => ['path' => '/hosting/python', 'catalog' => 'en.hosting', 'params' => ['slug' => 'python']],
+    ];
+
+    /** Only products using the standard storefront. Storage and n8n have separate controllers. */
+    private const MENU_PRODUCTS = [
+        'dedicated' => ['germany', 'finland', 'managed'],
+        'vps' => ['international', 'trading'],
+        'hosting' => ['wordpress', 'woocommerce', 'download', 'email', 'backup', 'linux', 'windows', 'reseller-linux', 'reseller-windows', 'reseller-wordpress', 'reseller-directadmin'],
+        'domain' => ['popular-tlds', 'ir', 'persian', 'premium', 'reseller', 'backorder'],
+        'services' => ['site-builder', 'premium-support', 'devops', 'security', 'wordpress-care', 'ssl', 'licenses', 'more'],
+        'cloud' => ['iaas', 'bmaas', 'kubernetes', 'cdn', 'ddos-protection', 'ai-infrastructure'],
+    ];
+
+    public static function menuProducts(): array
+    {
+        static $pages = [];
+        if ($pages === []) {
+            foreach (self::MENU_PRODUCTS as $category => $slugs) {
+                foreach ($slugs as $slug) {
+                    [$catalog, $params] = match ($category) {
+                        'hosting' => ['en.hosting', compact('slug')],
+                        'cloud' => ['en.cloud.location', ['location' => $slug]],
+                        default => ['en.catalog', compact('category', 'slug')],
+                    };
+                    $path = "/$category/$slug";
+                    $pages[self::productKey($category, $slug)] = compact('path', 'catalog', 'params', 'category', 'slug');
+                }
+            }
+        }
+
+        return $pages;
+    }
+
+    public static function productKey(string $category, string $slug): string
+    {
+        return $category.str_replace('-', '', $slug);
+    }
+
+    public static function storagePages(): array
+    {
+        static $pages = [];
+        if ($pages !== []) {
+            return $pages;
+        }
+        foreach (['object-storage', 'block-storage', 'storage-box'] as $slug) {
+            $pages[self::productKey('cloud', $slug)] = [
+                'path' => '/cloud/'.$slug, 'catalog' => 'en.cloud.location',
+                'params' => ['location' => $slug], 'category' => 'cloud', 'storage' => $slug,
+            ];
+        }
+
+        return $pages;
+    }
+
+    /** Public country pages use the same live availability rules as the original catalog. */
+    public static function countryPages(): array
+    {
+        static $pages = [];
+        if ($pages === []) {
+            foreach (CloudCountry::marketingSlugs() as $iso => $slug) {
+                if (in_array($iso, ['IR', 'XX'], true) || ! isset(CloudLocation::COUNTRIES[$iso])) {
+                    continue;
+                }
+                $pages['country'.strtolower($iso)] = [
+                    'path' => '/vps/'.$slug, 'catalog' => 'en.catalog',
+                    'params' => ['category' => 'vps', 'slug' => $slug], 'iso' => $iso,
+                ];
+            }
+        }
+
+        return $pages;
+    }
+
+    private static function sharedPages(): array
+    {
+        return array_merge(self::SHARED_PAGES, array_keys(PublicMenuPages::definitions()), array_keys(self::menuProducts()), array_keys(self::countryPages()), array_keys(self::storagePages()));
+    }
+
+    public static function pageDefinitions(): array
+    {
+        return self::PAGES + self::SHARED_ONLY_PAGES + PublicMenuPages::definitions() + self::menuProducts() + self::countryPages() + self::storagePages();
+    }
+
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly'];
+    public const SHARED_PAGES = ['hourly', 'gpu', 'contact', 'python', 'n8n'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
+        'n8n' => ['n8n.title', 'n8n.description', 'n8n.hero_title', 'n8n.configure_title',
+            'n8n.country_step', 'n8n.package_step', 'n8n.details_step', 'search-growth.n8n.title'],
+        'python' => ['hosting-product.git_deploy', 'ui.cvb_s4', 'ui.bill_monthly', 'ui.bill_yearly',
+            'search-growth.python.title', 'search-growth.python.intro'],
+        'contact' => ['ui.ct_title', 'ui.ct_sub', 'ui.ct_h1a', 'ui.ct_h1b', 'ui.ct_f_name',
+            'ui.ct_f_phone', 'ui.ct_f_email', 'ui.ct_f_msg', 'ui.ct_f_send', 'atlas.contact_form',
+            'atlas.contact_eyebrow', 'atlas.contact_caption', 'atlas.contact_channels'],
         'hourly' => ['ui.hv_meta_t', 'ui.hv_meta_d', 'ui.hv_h1', 'ui.hv_lead', 'ui.hv_badge',
             'ui.hv_faq1_q', 'ui.hv_faq8_a', 'ui.hv_vs_t', 'ui.hv_uses_t', 'hourly.duration',
             'hourly.compare_short', 'hourly.live.dir_title', 'vps-catalog.hourly_price', 'vps-catalog.order'],
+        'gpu' => ['ui.gpu_meta_t', 'ui.gpu_meta_d', 'ui.gpu_meta_d_nop', 'ui.gpu_h1', 'ui.gpu_cta', 'ui.gpu_apps_t',
+            'ui.gpu_apps_d', 'ui.gpu_hourly_t', 'ui.gpu_hourly_d', 'ui.gpu_per_hour', 'ui.gpu_use1_t',
+            'gpu.faq_title', 'gpu.faq1_q', 'gpu.faq12_a', 'gpu.app_llm_details', 'gpu.app_nb_details'],
     ];
+
+    /** Console route name prefix of the cloud store in a pilot language. */
+    public const CONSOLE_STORE_ROUTE_PREFIX = 'console-store.';
+
+    /** @return list<string> Pilot languages whose console cloud store is open. */
+    public static function consoleStoreLocales(): array
+    {
+        $configured = array_filter((array) config('international-market.console_store_locales', []), 'is_string');
+
+        return array_values(array_intersect(self::PILOT_LOCALES, $configured));
+    }
+
+    /** The pilot language of the console cloud store being rendered, if any. */
+    public static function currentConsoleStoreLocale(): ?string
+    {
+        $name = (string) request()->route()?->getName();
+        if (! preg_match('/^console-store\.(ru|az|fr|ar)$/', $name, $match)
+            || ! in_array($match[1], self::consoleStoreLocales(), true)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+
+    /** @return array<string, string> The console cloud store in every open language. */
+    public static function consoleStoreUrls(): array
+    {
+        $urls = [];
+        foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route($prefix.'account.cloud.store', [], false);
+        }
+        foreach (self::consoleStoreLocales() as $locale) {
+            $urls[$locale] = 'https://console.servernet.cloud'.route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, [], false);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Links inside the console store of a pilot language: the store itself
+     * stays in that language; ordering, sign-in and every other page hand
+     * off to the English console and site.
+     */
+    public static function consoleStoreLink(string $locale, string $name, mixed $parameters = []): string
+    {
+        if ($name === 'account.cloud.store') {
+            return route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, $parameters);
+        }
+
+        return route(AppServiceProvider::LOCALES['en'].$name, $parameters);
+    }
 
     /** @return list<string> */
     public static function publishedLocales(): array
@@ -112,8 +261,17 @@ final class InternationalMarket
     /** @return list<string> Pilot languages requested for a full shared page. */
     public static function requestedSharedPageLocales(string $page): array
     {
-        if (! in_array($page, self::SHARED_PAGES, true)) {
+        if (! in_array($page, self::sharedPages(), true)) {
             return [];
+        }
+        if (isset(PublicMenuPages::definitions()[$page])) {
+            $page = 'menu';
+        } elseif (isset(self::menuProducts()[$page])) {
+            $page = 'products';
+        } elseif (isset(self::countryPages()[$page])) {
+            $page = 'countries';
+        } elseif (isset(self::storagePages()[$page])) {
+            $page = 'storage';
         }
         $shared = array_filter((array) config('international-market.shared_'.$page.'_locales', []), 'is_string');
 
@@ -129,6 +287,48 @@ final class InternationalMarket
         // it the page would mix languages.
         if (! in_array($locale, self::requestedSharedPageLocales($page), true) || ! self::isSharedHomeLocale($locale)) {
             return false;
+        }
+        if ($page === 'n8n' && ! app(ManagedN8nSeo::class)->hasLocalizedCopy($locale)) {
+            return false;
+        }
+        if (isset(PublicMenuPages::definitions()[$page])) {
+            return PublicMenuPages::ready($page, $locale);
+        }
+        if (isset(self::countryPages()[$page])) {
+            $iso = self::countryPages()[$page]['iso'];
+
+            return ! empty(CloudLocation::COUNTRIES[$iso][$locale])
+                && Lang::hasForLocale('country-seo.h1', $locale)
+                && Lang::hasForLocale('country-seo.intro', $locale)
+                && Lang::hasForLocale('country-seo.faq', $locale)
+                && Lang::hasForLocale('vps-catalog.catalog', $locale);
+        }
+        if (isset(self::storagePages()[$page])) {
+            $kind = self::storagePages()[$page]['storage'];
+
+            return Lang::hasForLocale('storage.'.$kind.'_title', $locale)
+                && Lang::hasForLocale('storage.'.$kind.'_intro', $locale)
+                && Lang::hasForLocale('storage.'.$kind.'_conditions', $locale);
+        }
+        $product = self::menuProducts()[$page] ?? null;
+        if ($product !== null) {
+            $group = $product['category'] === 'hosting' ? 'hosting.products' : 'catalog.'.$product['category'];
+            $copy = config($group.'.'.$product['slug'].'.'.$locale);
+            foreach (['t', 'tag', 'hero_t', 'hero_g', 'hero_d'] as $field) {
+                if (! is_string($copy[$field] ?? null) || trim($copy[$field]) === '') {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        if ($page === 'python') {
+            $copy = (array) config('hosting.products.python.'.$locale, []);
+            foreach (['t', 'seo_t', 'seo_d', 'tag', 'hero_t', 'hero_g', 'hero_d'] as $field) {
+                if (! is_string($copy[$field] ?? null) || trim($copy[$field]) === '') {
+                    return false;
+                }
+            }
         }
         foreach (self::SHARED_PAGE_KEYS[$page] as $key) {
             $value = Lang::get($key, [], $locale, fallback: false);
@@ -161,7 +361,7 @@ final class InternationalMarket
         }
         $name = $request->route()?->getName();
         $page = null;
-        foreach (['home', ...self::SHARED_PAGES] as $candidate) {
+        foreach (['home', ...self::sharedPages()] as $candidate) {
             if ($name === self::routeNamePrefix($locale).$candidate) {
                 $page = $candidate;
             }
@@ -184,13 +384,13 @@ final class InternationalMarket
      */
     public static function currentSharedHomeLocale(): ?string
     {
-        return self::currentSharedPage()['locale'] ?? null;
+        return self::currentSharedPage()['locale'] ?? request()->attributes->get(LocalizedPublicDetails::class.'.locale');
     }
 
     /** Route name without locale prefix, e.g. vps.hourly. */
     public static function baseRoute(string $page): string
     {
-        return substr(self::PAGES[$page]['catalog'], 3);
+        return substr(self::pageDefinitions()[$page]['catalog'], 3);
     }
 
     /** Public sitemap/link tooling knows the pilot prefixes without enabling checkout. */
@@ -224,14 +424,18 @@ final class InternationalMarket
             return self::sharedHomeAlternateUrls();
         }
 
-        if (in_array($page, self::SHARED_PAGES, true) && self::sharedPageLocales($page) !== []) {
+        $shared = self::sharedPageLocales($page);
+        if ($shared !== [] && ($page !== 'n8n' || $locale === null || in_array($locale, $shared, true))) {
             return self::sharedPageAlternateUrls($page);
         }
 
         $urls = [];
+        if (! isset(self::PAGES[$page])) {
+            return $urls;
+        }
         foreach (self::publishedLocales() as $locale) {
-            // A legacy guide and the full homepage are not equivalent.
-            if ($page === 'home' && self::isSharedHomeLocale($locale)) {
+            // A compact guide and an equivalent full page must not share a hreflang cluster.
+            if (($page === 'home' && self::isSharedHomeLocale($locale)) || ($page === 'n8n' && in_array($locale, $shared, true))) {
                 continue;
             }
             $urls[$locale] = self::url($locale, $page);
@@ -279,9 +483,24 @@ final class InternationalMarket
         if ($routeName === null) {
             return [];
         }
+        $details = LocalizedPublicDetails::alternates($routeName, $parameters);
+        if ($details !== []) {
+            return $details;
+        }
+        if (in_array($routeName, ['account.cloud.store', 'en.account.cloud.store', 'tr.account.cloud.store'], true)
+            || str_starts_with($routeName, self::CONSOLE_STORE_ROUTE_PREFIX)) {
+            return self::consoleStoreLocales() === [] ? [] : self::consoleStoreUrls();
+        }
+        // A pilot route is named after its page (international.ar.hourly),
+        // not after the site route it mirrors (vps.hourly).
+        if (preg_match('/^international\.(?:ru|az|fr|ar)\.([a-z0-9]+)$/', $routeName, $match)
+            && isset(self::pageDefinitions()[$match[1]])) {
+            $definition = self::pageDefinitions()[$match[1]];
+            $routeName = $definition['catalog'];
+            $parameters = $definition['params'];
+        }
         $baseRoute = preg_replace('/^(?:en|tr)\./', '', $routeName);
-        $baseRoute = preg_replace('/^international\.(?:ru|az|fr|ar)\./', '', $baseRoute);
-        foreach (self::PAGES as $page => $definition) {
+        foreach (self::pageDefinitions() as $page => $definition) {
             if ($baseRoute === substr($definition['catalog'], 3)
                 && $parameters === $definition['params']) {
                 if ($page === 'home' && array_filter(
@@ -303,21 +522,24 @@ final class InternationalMarket
     {
         $english = AppServiceProvider::LOCALES['en'].$name;
         if (self::currentSharedHomeLocale() === $locale || self::isSharedHomeLocale($locale)) {
-            foreach (self::PAGES as $page => $definition) {
+            foreach (self::pageDefinitions() as $page => $definition) {
                 $required = $definition['params'];
                 if ($english !== $definition['catalog']) {
                     // Both catalogue names resolve to the same existing n8n page.
-                    if ($page !== 'n8n' || $name !== 'catalog') {
+                    if ($name !== 'catalog' || ($page !== 'n8n' && ($definition['category'] ?? null) !== 'cloud')) {
                         continue;
                     }
-                    $required = ['category' => 'cloud', 'slug' => 'n8n'];
+                    $required = ['category' => 'cloud', 'slug' => $definition['params']['location']];
                 }
                 $query = self::consumePublicParameters(Arr::wrap($parameters), $required);
-                if ($query !== null && (self::isPublished($locale)
+                if ($query !== null && ((isset(self::PAGES[$page]) && self::isPublished($locale))
                     || ($page === 'home' && self::isSharedHomeLocale($locale))
-                    || (in_array($page, self::SHARED_PAGES, true) && self::isSharedPageLocale($locale, $page)))) {
+                    || (in_array($page, self::sharedPages(), true) && self::isSharedPageLocale($locale, $page)))) {
                     return ConsoleHost::siteUrl(route(self::routeNamePrefix($locale).$page, $query, false));
                 }
+            }
+            if ($detail = LocalizedPublicDetails::link($locale, $name, Arr::wrap($parameters))) {
+                return $detail;
             }
         }
 
@@ -346,7 +568,7 @@ final class InternationalMarket
     /** @return array<string, string> Corresponding established site pages. */
     public static function establishedSwitcher(string $page): array
     {
-        $definition = self::PAGES[$page];
+        $definition = self::pageDefinitions()[$page];
         $baseRoute = substr($definition['catalog'], 3);
         $urls = [];
         foreach (AppServiceProvider::LOCALES as $locale => $prefix) {
@@ -364,7 +586,7 @@ final class InternationalMarket
                 return true;
             }
         }
-        foreach (self::SHARED_PAGES as $page) {
+        foreach (self::sharedPages() as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 if (trim(self::path($locale, $page), '/') === trim($path, '/')) {
                     return true;
@@ -391,10 +613,10 @@ final class InternationalMarket
                 $entries[] = ['loc' => self::url($locale, 'home'), 'lastmod' => null];
             }
         }
-        foreach (self::SHARED_PAGES as $page) {
+        foreach (self::sharedPages() as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 // A published pilot already lists this path below.
-                if (! self::isPublished($locale)) {
+                if (isset(PublicMenuPages::definitions()[$page]) || isset(self::menuProducts()[$page]) || isset(self::storagePages()[$page]) || ($page !== 'n8n' && isset(self::PAGES[$page]) && ! self::isPublished($locale))) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }

@@ -975,6 +975,29 @@ SH;
         return ($proof['run'] ?? null) === $expectedRun ? 'stopped_match' : 'unknown';
     }
 
+    /** Resolve at connection time only. Never reuse the stored VPS IP or a cached status. */
+    public function resolveSshTarget(CloudInstance $instance): ?array
+    {
+        $service = $instance->service;
+        if (! $service || $instance->provider !== $this->slug() || ! $instance->isGpuApp()
+            || $instance->provider_ref !== 'sn-svc-'.$service->id || $service->status !== 'active'
+            || $service->provision_status !== 'done' || $instance->status !== 'running' || ! $instance->isDelivered()) {
+            return null;
+        }
+        $path = $this->proj('/'.rawurlencode($instance->provider_ref));
+        $group = $this->req('GET', $path);
+        if ($group['status'] !== 200 || ! is_array($group['body'])
+            || ($group['body']['name'] ?? null) !== $instance->provider_ref
+            || data_get($group['body'], 'current_state.status') !== 'running'
+            || ! $instance->hostname || $this->gatewayHostname($group['body']) !== $instance->hostname) {
+            return null;
+        }
+        $list = $this->req('GET', $path.'/instances');
+        $nodes = data_get($list['body'], 'instances');
+
+        return $list['status'] === 200 && is_array($nodes) ? GpuWorkspace::sshTarget($nodes) : null;
+    }
+
     public function serverStatus(string $ref): array
     {
         $r = $this->req('GET', $this->proj('/'.rawurlencode($ref)));
@@ -990,6 +1013,7 @@ SH;
         $ip = null;
         $nodeState = null;
         $nodePct = null;
+        $usage = null;
         $ready = false;
 
         if ($status === 'running' && ! $inst['ok']) {
@@ -1021,6 +1045,9 @@ SH;
                     $ip = (string) $i['ssh_ip'];
                 }
 
+                if ($nodeReady && count($this->items($inst['body'])) === 1) {
+                    $usage = GpuWorkspace::usage($i);
+                }
                 $ready = $ready || $nodeReady;
             }
         }
@@ -1081,6 +1108,7 @@ SH;
             'traffic_used_gb' => null,
             // Internal, sanitized evidence; never expose raw provider data
             // or infer an empty group from a failed instance-list request.
+            'gpu_usage' => $status === 'running' ? $usage : null,
             'gpu_idle_proof' => $inst['ok']
                 ? SaladIdleProof::fromGroup($ref, (array) $r['body'], data_get($inst['body'], 'instances'))
                 : null,

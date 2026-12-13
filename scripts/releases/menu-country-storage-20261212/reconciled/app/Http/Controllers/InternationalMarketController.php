@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Middleware\ConsoleHost;
+use App\Services\Shop\PartFinder;
+use App\Support\InternationalMarket;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+final class InternationalMarketController extends Controller
+{
+    public function show(Request $request, string $marketLocale, string $marketPage): mixed
+    {
+        $definition = InternationalMarket::pageDefinitions()[$marketPage] ?? null;
+        abort_if($definition === null, 404);
+
+        $sharedPage = InternationalMarket::currentSharedPage();
+        $shared = $sharedPage !== null && $sharedPage === ['locale' => $marketLocale, 'page' => $marketPage];
+        $sharedHome = $shared && $marketPage === 'home';
+        abort_unless($shared || InternationalMarket::isPublished($marketLocale), 404);
+
+        abort_unless($shared || isset(InternationalMarket::PAGES[$marketPage]), 404);
+        $content = $shared ? [] : InternationalMarket::content($marketLocale);
+        $canonical = InternationalMarket::url($marketLocale, $marketPage);
+
+        $market = [
+            'marketLocale' => $marketLocale,
+            'marketPage' => $marketPage,
+            'marketLanguage' => InternationalMarket::LANGUAGES[$marketLocale],
+            'marketContent' => $content,
+            'marketCanonical' => $canonical,
+            'marketAlternates' => InternationalMarket::alternateUrls($marketPage, $marketLocale),
+            'marketCatalogUrl' => ConsoleHost::siteUrl(route($definition['catalog'], $definition['params'], false)),
+            'marketLoginUrl' => ConsoleHost::panelUrl(route('en.login', [], false)),
+        ];
+
+        if ($shared && $marketPage === 'contact') {
+            return app(SiteController::class)->contact($request, app(PartFinder::class))
+                ->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && isset($definition['storage'])) {
+            return app(StorageCatalogController::class)->show($definition['storage'])->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && isset($definition['iso'])) {
+            return app(CountryVpsController::class)->show($definition['iso'])->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && $marketPage === 'python') {
+            return app(CatalogController::class)->hosting('python')->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($sharedHome) {
+            return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
+        }
+
+        if ($shared && isset(InternationalMarket::SHARED_RENDERERS[$marketPage])) {
+            // The real site page; prices in EUR like every non-Persian page.
+            // Ordering and sign-in hand off to English.
+            [$controller, $method] = InternationalMarket::SHARED_RENDERERS[$marketPage];
+            $page = app()->call([app($controller), $method]);
+
+            return $page instanceof View ? $page->with($market + ['marketFullHome' => true]) : $page;
+        }
+
+        if ($marketPage === 'gpu') {
+            // Pilot routes remain informational, even after an independent
+            // paid launch. They never hand off a transactional order link.
+            $market['dedicatedCards'] = app(\App\Services\Cloud\RobotGpuPresentation::class)->cards(false);
+            $market['dedicatedReviewUrl'] = ConsoleHost::siteUrl(route('en.contact', [], false));
+        }
+
+        return view('pages.international-market', $market);
+    }
+
+    /** The console cloud store in a pilot language, once that language is open. */
+    public function consoleStore(Request $request, string $marketLocale): mixed
+    {
+        abort_unless(InternationalMarket::currentConsoleStoreLocale() === $marketLocale, 404);
+
+        return app(Account\CloudStoreController::class)->index($request);
+    }
+}

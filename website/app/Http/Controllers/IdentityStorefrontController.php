@@ -7,9 +7,9 @@ use App\Services\IdentityApi\Engine;
 
 class IdentityStorefrontController extends Controller
 {
-    public function home(Catalog $catalog)
+    public function home(Catalog $catalog, array $market = [])
     {
-        return response()->view('pages.identity.home', ['services' => $catalog->publicList()])
+        return response()->view('pages.identity.home', ['services' => $catalog->publicList()] + $market)
             ->header('X-Identity-Usage-Policy', defined(Engine::class.'::USAGE_POLICY') ? Engine::USAGE_POLICY : 'pending')
             ->header('X-Identity-Funding-Policy', defined(Engine::class.'::FUNDING_POLICY') ? Engine::FUNDING_POLICY : 'pending');
     }

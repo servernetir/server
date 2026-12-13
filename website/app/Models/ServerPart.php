@@ -143,7 +143,37 @@ class ServerPart extends Model
     {
         $loc = $locale ?? app()->getLocale();
 
+        if (in_array($loc, ['fr', 'az', 'ar', 'ru'], true)) {
+            return (string) ($this->name[$loc] ?? $this->name['en'] ?? $this->name['fa'] ?? $this->slug);
+        }
+
         return (string) ($this->name[$loc] ?? $this->name['fa'] ?? $this->slug);
+    }
+
+    public function cardTagline(): ?string
+    {
+        $locale = app()->getLocale();
+        $line = $this->tagline[$locale] ?? null;
+        if ($line !== null || ! in_array($locale, ['fr', 'az', 'ar', 'ru'], true)) {
+            return $line ?? $this->tagline['fa'] ?? null;
+        }
+
+        $technical = $this->tagline['en'] ?? null;
+        if (! $technical) {
+            return null;
+        }
+
+        $words = [
+            'fr' => ['cœurs', 'threads', 'jusqu’à', 'processeur serveur', 'mémoire serveur', 'matériel de stockage'],
+            'az' => ['nüvə', 'axın', 'maksimum', 'server prosessoru', 'server yaddaşı', 'yaddaş avadanlığı'],
+            'ar' => ['نواة', 'مسار معالجة', 'حتى', 'معالج خادم', 'ذاكرة خادم', 'معدات تخزين'],
+            'ru' => ['ядер', 'потоков', 'до', 'серверный процессор', 'серверная память', 'оборудование для хранения данных'],
+        ];
+
+        return strtr($technical, array_combine(
+            ['cores', 'threads', 'up to', 'server processor', 'server memory', 'storage hardware'],
+            $words[$locale]
+        ));
     }
 
     /** برچسبِ دسته در زبانِ جاری. */

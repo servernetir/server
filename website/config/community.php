@@ -2,6 +2,8 @@
 
 return [
     'sales_enabled' => env('COMMUNITY_SALES_ENABLED', false),
+    // Public, memorable hostnames reserved exclusively for managed Fluxer instances.
+    'public_domain' => env('COMMUNITY_PUBLIC_DOMAIN', 'servernet.cloud'),
     'plan_ids' => array_values(array_filter(array_map('intval', explode(',', (string) env('COMMUNITY_PLAN_IDS', ''))))),
     'template_vmid' => (int) env('COMMUNITY_TEMPLATE_VMID', 0),
     'release_version' => env('COMMUNITY_RELEASE_VERSION', ''),

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Domain\DomainSearch;
 use App\Services\Domain\TldPriceBook;
 use App\Services\Whmcs;
+use App\Support\InternationalMarket;
 use Illuminate\View\View;
 
 /**
@@ -21,7 +22,13 @@ class CatalogController extends Controller
 
     public function hosting(string $slug): View
     {
-        return $this->render('hosting', $slug);
+        $view = $this->render('hosting', $slug);
+
+        if ($slug === 'python' && InternationalMarket::sharedPageLocales('python') !== []) {
+            $view->with('altUrls', InternationalMarket::sharedPageAlternateUrls('python'));
+        }
+
+        return $view;
     }
 
     /**
@@ -324,7 +331,11 @@ class CatalogController extends Controller
         // چیپ‌های TLD فقط برای امضای «جستجوی دامنه» لازم‌اند
         $tlds = ($product['signature']['type'] ?? null) === 'domainsearch' ? $this->tlds() : [];
 
-        return view('pages.hosting', [
+        $key = InternationalMarket::productKey($category, $slug);
+        $alternates = isset(InternationalMarket::menuProducts()[$key]) && InternationalMarket::sharedPageLocales($key) !== []
+            ? ['altUrls' => InternationalMarket::sharedPageAlternateUrls($key)] : [];
+
+        return view('pages.hosting', $alternates + [
             'category' => $category,
             'slug'     => $slug,
             'product'  => $product,

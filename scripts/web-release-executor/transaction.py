@@ -5,6 +5,49 @@ preflight, installation, and any rollback. This module does not execute code,
 fetch assets, change settings or cache, or claim public-site acceptance.
 """
 
+import reception_desk_scope as reception
+import reception_runtime_scope as reception_web
+import reception_guide_scope as reception_guide
+import reception_sales_scope as reception_sales
+import reception_ticket_scope as reception_ticket
+import contact_menu_scope as contact_menu
+import contact_menu_fixed_scope as contact_menu_fixed
+import python_hosting_menu_scope as python_hosting_menu
+import python_hosting_catalog_scope as python_hosting_catalog
+import python_fit_localization_scope as python_fit_localization
+import python_domain_links_scope as python_domain_links
+import careers_menu_languages_scope as careers_menu_languages
+import careers_role_sync_scope as careers_role_sync
+import web_design_menu_languages_scope as web_design_menu_languages
+import seo_services_menu_languages_scope as seo_services_menu_languages
+import about_menu_languages_scope as about_menu_languages
+import python_domain_mobile_scope as python_domain_mobile
+import menu_cpu_labels_scope as menu_cpu_labels
+import menu_server_catalog_scope as menu_server_catalog
+import localized_details_scope as localized_details
+import translated_reading_index_scope as translated_reading_index
+import menu_hardware_transfer_scope as menu_hardware_transfer
+import menu_tools_solutions_scope as menu_tools_solutions
+import menu_products_scope as menu_products
+import menu_country_storage_scope as menu_country_storage
+import reception_araz_scope as reception_araz
+import reception_fullscreen_scope as reception_fullscreen
+import reception_recordings_scope as reception_recordings
+import reception_greeting_scope as reception_greeting
+import reception_playback_scope as reception_playback
+import reception_cdr_scope as reception_cdr
+import reception_summary_report_scope as reception_summary_report
+import reception_ring_fallback_scope as reception_ring_fallback
+import reception_ring_preference_scope as reception_ring_preference
+import reception_caller_name_scope as reception_caller_name
+import reception_corporate_scope as reception_corporate
+import reception_active_calls_scope as reception_active_calls
+import reception_desk_login_scope as reception_desk_login
+import reception_pin_session_scope as reception_pin_session
+import storage_box_access_scope as storage_box_access
+import storage_box_preview_scope as storage_box_preview
+import gpu_workspace_scope as gpu_workspace
+import customer_panel_scope as customer_panel
 from contextlib import ExitStack, contextmanager
 import ctypes
 import errno
@@ -28,7 +71,8 @@ from gpu_storage_faq_scope import GPU_STORAGE_FAQ_RELEASE, expected_rows as gpu_
 from gpu_followup_scope import GPU_FOLLOWUP_RELEASES, expected_rows as gpu_followup_rows
 from seo_mail_scope import SEO_MAIL_RELEASE, expected_rows as seo_mail_rows
 from seo_kb_scope import SEO_KB_RELEASE, expected_rows as seo_kb_rows
-from seo_commercial_scope import SEO_COMMERCIAL_RELEASES, expected_rows as seo_commercial_rows
+from seo_commercial_scope import (SEO_COMMERCIAL_RELEASES, COMMUNITY_UX_RELEASE,
+                                  COMMUNITY_UX_ASSET_DESTINATIONS, expected_rows as seo_commercial_rows)
 from iran_catalog_compat_scope import IRAN_CATALOG_RELEASE, expected_rows as iran_catalog_rows
 from localization_dictionary_completion_scope import RELEASES as DICTIONARY_RELEASES, expected_rows as dictionary_rows
 from localization_public_followup_scope import PUBLIC_FOLLOWUP_RELEASE, expected_rows as public_followup_rows
@@ -47,6 +91,9 @@ from refund_credit_netting_scope import REFUND_CREDIT_NETTING_RELEASE, expected_
 from community_backend_scope import RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_rows as community_backend_rows
 from cloud_queue_regional_scope import CLOUD_QUEUE_RELEASE, expected_rows as cloud_queue_rows
 from jalali_converter_scope import JALALI_CONVERTER_RELEASE, expected_rows as jalali_converter_rows
+
+
+from domain_registrant_scope import RELEASES as DOMAIN_CHECKOUT_RELEASES, expected_rows as domain_registrant_rows
 
 
 class ReleaseError(RuntimeError):
@@ -210,6 +257,96 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
+    if release == storage_box_access.RELEASE and not storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST):
+        raise ReleaseError('invalid_storage_box_access_transaction_scope')
+    if release == storage_box_preview.RELEASE and not storage_box_preview.matches(rows, storage_box_preview.ROWS_DIGEST):
+        raise ReleaseError('invalid_storage_box_preview_transaction_scope')
+    if release == gpu_workspace.RELEASE and not gpu_workspace.matches(rows, gpu_workspace.ROWS_DIGEST):
+        raise ReleaseError('invalid_gpu_workspace_transaction_scope')
+    if release == customer_panel.RELEASE and not customer_panel.matches(rows, customer_panel.ROWS_DIGEST):
+        raise ReleaseError('invalid_customer_panel_transaction_scope')
+    if release in DOMAIN_CHECKOUT_RELEASES and rows != domain_registrant_rows(release):
+        raise ReleaseError('invalid_domain_checkout_transaction_scope')
+    if release == reception_guide.RELEASE and not reception_guide.matches(rows, reception_guide.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_guide_transaction_scope')
+    if release == reception_sales.RELEASE and not reception_sales.matches(rows, reception_sales.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_sales_transaction_scope')
+    if release == reception_pin_session.RELEASE and not reception_pin_session.matches(rows, reception_pin_session.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_pin_session_transaction_scope')
+    if release == reception_desk_login.RELEASE and not reception_desk_login.matches(rows, reception_desk_login.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_desk_login_transaction_scope')
+    if release == reception_active_calls.RELEASE and not reception_active_calls.matches(rows, reception_active_calls.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_active_calls_transaction_scope')
+    if release == reception_cdr.RELEASE and not reception_cdr.matches(rows, reception_cdr.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_cdr_transaction_scope')
+    if release == reception_summary_report.RELEASE and not reception_summary_report.matches(rows, reception_summary_report.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_summary_report_transaction_scope')
+    if release == reception_ring_fallback.RELEASE and not reception_ring_fallback.matches(rows, reception_ring_fallback.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_ring_fallback_transaction_scope')
+    if release == reception_ring_preference.RELEASE and not reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_ring_preference_transaction_scope')
+    if release == reception_caller_name.RELEASE and not reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_caller_name_transaction_scope')
+    if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_corporate_transaction_scope')
+    if release == reception_playback.RELEASE and not reception_playback.matches(rows, reception_playback.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_playback_transaction_scope')
+    if release == reception_greeting.RELEASE and not reception_greeting.matches(rows, reception_greeting.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_greeting_transaction_scope')
+    if release == reception_recordings.RELEASE and not reception_recordings.matches(rows, reception_recordings.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_recordings_transaction_scope')
+    if release == reception_fullscreen.RELEASE and not reception_fullscreen.matches(rows, reception_fullscreen.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_fullscreen_transaction_scope')
+    if release == reception_araz.RELEASE and not reception_araz.matches(rows, reception_araz.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_araz_transaction_scope')
+    if release == contact_menu.RELEASE and not contact_menu.matches(rows, contact_menu.ROWS_DIGEST):
+        raise ReleaseError('invalid_contact_menu_transaction_scope')
+    if release == contact_menu_fixed.RELEASE and not contact_menu_fixed.matches(rows, contact_menu_fixed.ROWS_DIGEST):
+        raise ReleaseError('invalid_contact_menu_fixed_transaction_scope')
+    if release == python_hosting_menu.RELEASE and not python_hosting_menu.matches(rows, python_hosting_menu.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_hosting_menu_transaction_scope')
+    if release == python_hosting_catalog.RELEASE and not python_hosting_catalog.matches(rows, python_hosting_catalog.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_hosting_catalog_transaction_scope')
+    if release == python_fit_localization.RELEASE and not python_fit_localization.matches(rows, python_fit_localization.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_fit_localization_transaction_scope')
+    if release == python_domain_links.RELEASE and not python_domain_links.matches(rows, python_domain_links.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_domain_links_transaction_scope')
+    if release == careers_menu_languages.RELEASE and not careers_menu_languages.matches(rows, careers_menu_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_careers_menu_languages_transaction_scope')
+    if release == careers_role_sync.RELEASE and not careers_role_sync.matches(rows, careers_role_sync.ROWS_DIGEST):
+        raise ReleaseError('invalid_careers_role_sync_transaction_scope')
+    if release == web_design_menu_languages.RELEASE and not web_design_menu_languages.matches(rows, web_design_menu_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_web_design_menu_languages_transaction_scope')
+    if release == seo_services_menu_languages.RELEASE and not seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_seo_services_menu_languages_transaction_scope')
+    if release == about_menu_languages.RELEASE and not about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_about_menu_languages_transaction_scope')
+    if release == python_domain_mobile.RELEASE and not python_domain_mobile.matches(rows, python_domain_mobile.ROWS_DIGEST):
+        raise ReleaseError('invalid_python_domain_mobile_transaction_scope')
+    if release == menu_cpu_labels.RELEASE and not menu_cpu_labels.matches(rows, menu_cpu_labels.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_cpu_labels_transaction_scope')
+    if release == menu_server_catalog.RELEASE and not menu_server_catalog.matches(rows, menu_server_catalog.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_server_catalog_transaction_scope')
+    if release == localized_details.RELEASE and not localized_details.matches(rows, localized_details.ROWS_DIGEST):
+        raise ReleaseError('invalid_localized_details_transaction_scope')
+    if release == translated_reading_index.RELEASE and not translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST):
+        raise ReleaseError('invalid_translated_reading_index_transaction_scope')
+    if release == menu_hardware_transfer.RELEASE and not menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_hardware_transfer_transaction_scope')
+    if release == menu_tools_solutions.RELEASE and not menu_tools_solutions.matches(rows, menu_tools_solutions.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_tools_solutions_transaction_scope')
+    if release == menu_products.RELEASE and not menu_products.matches(rows, menu_products.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_products_transaction_scope')
+    if release == menu_country_storage.RELEASE and not menu_country_storage.matches(rows, menu_country_storage.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_country_storage_transaction_scope')
+    if release == reception_ticket.RELEASE and not reception_ticket.matches(rows, reception_ticket.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_ticket_transaction_scope')
+    audited_web = release == reception_web.RELEASE
+    if audited_web and not reception_web.matches(rows, reception_web.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_runtime_transaction_scope')
+    reception_exact = release == reception.RELEASE
+    if reception_exact and not reception.matches(rows, reception.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_transaction_scope')
     if release == ARAZ_ADMIN_RELEASE and rows != araz_admin_rows():
         raise ReleaseError('invalid_araz_admin_transaction_scope')
     if release in DICTIONARY_RELEASES and rows != dictionary_rows(release):
@@ -288,6 +425,9 @@ def validate_transaction_scope(rows, *, release=None):
         )
         # A single editorial destination is admitted only by the complete,
         # immutable three-row converter release. No general content prefix.
+        # Only the full digest-checked public tools release includes this editorial file.
+        is_tools_guide = (release == menu_tools_solutions.RELEASE
+                          and destination == 'servernet_app/resources/content/tools-seo.php')
         is_jalali_exception = jalali_exact and destination == 'servernet_app/resources/content/webtools-seo.php'
         # These two data files are admitted only by the complete, immutable
         # commercial discovery release above, not by a general content prefix.
@@ -301,9 +441,15 @@ def validate_transaction_scope(rows, *, release=None):
                                     and destination == 'servernet_app/public/assets/css/home-localization.css')
         exact = _EXACT_BROWSER_PUSH_ROWS.get((release, destination))
         is_browser_push_exception = exact is not None and exact == (row.get('operation'), before, after)
-        if (not (is_app or is_asset or is_seo_exception or is_jalali_exception or is_commercial_exception
-                 or is_browser_push_exception or is_shared_home_exception)
-                or any(p.startswith('.') for p in parts)
+        # WebP and the application-public copies are admitted only when
+        # every row matches the complete independently enrolled release.
+        is_community_ux_exception = (release == COMMUNITY_UX_RELEASE
+                                     and destination in COMMUNITY_UX_ASSET_DESTINATIONS)
+        is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
+        web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
+        if (not (is_app or is_asset or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
+                 or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
+                or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
                 or (before is not None and (not isinstance(before, str) or not HASH.fullmatch(before)))
                 or not isinstance(after, str) or not HASH.fullmatch(after) or before == after):

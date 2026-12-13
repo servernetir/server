@@ -631,6 +631,10 @@ class CloudPlan extends Model
             return match ($locale) {
                 'en' => 'Bare-metal',
                 'tr' => 'Bare-metal (fiziksel)',
+                'fr' => 'Serveur physique (bare metal)',
+                'ru' => 'Физический сервер (bare metal)',
+                'az' => 'Fiziki server (bare metal)',
+                'ar' => 'خادم فعلي (Bare Metal)',
                 default => 'سرور فیزیکی (برمتال)',
             };
         }
@@ -640,6 +644,10 @@ class CloudPlan extends Model
         return match ($locale) {
             'en' => $dedicated ? 'Dedicated vCPU' : 'Shared vCPU',
             'tr' => $dedicated ? 'Ayrılmış vCPU' : 'Paylaşımlı vCPU',
+            'fr' => $dedicated ? 'vCPU dédié' : 'vCPU partagé',
+            'ru' => $dedicated ? 'Выделенный vCPU' : 'Общий vCPU',
+            'az' => $dedicated ? 'Ayrılmış vCPU' : 'Paylaşılan vCPU',
+            'ar' => $dedicated ? 'معالج افتراضي مخصص' : 'معالج افتراضي مشترك',
             default => $dedicated ? 'پردازندهٔ اختصاصی' : 'پردازندهٔ اشتراکی',
         };
     }

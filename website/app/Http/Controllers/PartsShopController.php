@@ -224,6 +224,13 @@ class PartsShopController extends Controller
             $altUrls[$locale] = route($prefix.'parts.category', $category).($page > 1 ? '?page='.$page : '');
         }
 
+        $id = 'parts'.$category;
+        if (isset(\App\Support\PublicMenuPages::definitions()[$id])) {
+            foreach (\App\Support\InternationalMarket::sharedPageLocales($id) as $language) {
+                $altUrls[$language] = \App\Support\InternationalMarket::url($language, $id).($page > 1 ? '?page='.$page : '');
+            }
+        }
+
         return view('pages.parts-category', [
             'categories'  => $this->catalog->categories(),
             'generations' => $this->catalog->generations(),

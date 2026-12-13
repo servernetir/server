@@ -17,6 +17,49 @@ from pathlib import Path
 
 from araz_admin_scope import ARAZ_ADMIN_RELEASE, ARAZ_ADMIN_ROLLOUT
 
+import reception_desk_scope as reception
+import reception_runtime_scope as reception_web
+import reception_guide_scope as reception_guide
+import reception_sales_scope as reception_sales
+import reception_ticket_scope as reception_ticket
+import contact_menu_scope as contact_menu
+import contact_menu_fixed_scope as contact_menu_fixed
+import python_hosting_menu_scope as python_hosting_menu
+import python_hosting_catalog_scope as python_hosting_catalog
+import python_fit_localization_scope as python_fit_localization
+import python_domain_links_scope as python_domain_links
+import careers_menu_languages_scope as careers_menu_languages
+import careers_role_sync_scope as careers_role_sync
+import web_design_menu_languages_scope as web_design_menu_languages
+import seo_services_menu_languages_scope as seo_services_menu_languages
+import about_menu_languages_scope as about_menu_languages
+import python_domain_mobile_scope as python_domain_mobile
+import menu_cpu_labels_scope as menu_cpu_labels
+import menu_server_catalog_scope as menu_server_catalog
+import localized_details_scope as localized_details
+import translated_reading_index_scope as translated_reading_index
+import menu_hardware_transfer_scope as menu_hardware_transfer
+import menu_tools_solutions_scope as menu_tools_solutions
+import menu_products_scope as menu_products
+import menu_country_storage_scope as menu_country_storage
+import reception_araz_scope as reception_araz
+import reception_fullscreen_scope as reception_fullscreen
+import reception_recordings_scope as reception_recordings
+import reception_greeting_scope as reception_greeting
+import reception_playback_scope as reception_playback
+import reception_cdr_scope as reception_cdr
+import reception_summary_report_scope as reception_summary_report
+import reception_ring_fallback_scope as reception_ring_fallback
+import reception_ring_preference_scope as reception_ring_preference
+import reception_caller_name_scope as reception_caller_name
+import reception_corporate_scope as reception_corporate
+import reception_active_calls_scope as reception_active_calls
+import reception_desk_login_scope as reception_desk_login
+import reception_pin_session_scope as reception_pin_session
+import storage_box_access_scope as storage_box_access
+import storage_box_preview_scope as storage_box_preview
+import gpu_workspace_scope as gpu_workspace
+import customer_panel_scope as customer_panel
 from bundle import (BRAIN_AUDIT_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B, HERE, INTEGRATION_RELEASE,
                     LOCALIZATION_RU_AZ_RELEASE, LOCALIZATION_FR_AR_RELEASE, MAX_JSON, PROFILE_NAMES, RELEASE,
                     SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE,
@@ -69,6 +112,8 @@ from localization_shared_home_scope import (
 from analytics_wallet_scope import ANALYTICS_WALLET_RELEASE, ANALYTICS_WALLET_ROLLOUT
 from closed_gpu_audit_scope import RELEASE as CLOSED_GPU_AUDIT, ROLLOUT as CLOSED_GPU_ROLLOUT
 
+from domain_registrant_scope import RELEASES as DOMAIN_CHECKOUT_RELEASES, DEPENDENCIES as DOMAIN_REGISTRANT_DEPENDENCIES
+
 HOME = Path('/home/servernetcloud')
 TMP_BASE = 'deploy-backups/web-release-executor'
 KEY = '.config/servernet/release/owner-ed25519.pub.pem'
@@ -87,7 +132,13 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+                                       reception_cdr.RELEASE,
+                                       reception_summary_report.RELEASE,
+                                       reception_ring_fallback.RELEASE,
+                                       reception_ring_preference.RELEASE,
+                                       reception_caller_name.RELEASE,
+                                       *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, web_design_menu_languages.RELEASE, seo_services_menu_languages.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, translated_reading_index.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
                                        REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, *COMMUNITY_BACKEND_RELEASES, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,
@@ -155,6 +206,13 @@ def check_seo_dependency(home, release):
         for destination, pin in IRAN_CATALOG_DEPENDENCIES:
             require(sha(read_relative(home, destination)[0]) == pin,
                     'iran_catalog_dependency_drift:'+destination)
+
+
+def check_domain_registrant_dependencies(home, release):
+    if release in DOMAIN_CHECKOUT_RELEASES:
+        for destination, digest in DOMAIN_REGISTRANT_DEPENDENCIES:
+            require(sha(read_relative(home, destination)[0]) == digest,
+                    'domain_registrant_dependency_drift:'+destination)
 
 
 def check_gpu_preview_dependencies(home, release):
@@ -452,6 +510,7 @@ def prepare(home, capsule, enrolled, duration):
         if enrolled['release'] in COMMUNITY_BACKEND_RELEASES:
             run_tool([PHP, '-r', CLOSED_CHECK, '--', str(home / 'servernet_app')], 'community_sales_open_or_existing_service')
         check_seo_dependency(home, enrolled['release'])
+        check_domain_registrant_dependencies(home, enrolled['release'])
         check_gpu_preview_dependencies(home, enrolled['release'])
         check_shared_home_dependencies(home, enrolled['release'])
         authorization = delegated_authorization(home, enrolled['release'])
@@ -523,6 +582,7 @@ def apply_or_restore(home, state, enrolled, action):
             result = rollback(home, state, rows, release=enrolled['release'])
         else:
             check_seo_dependency(home, enrolled['release'])
+            check_domain_registrant_dependencies(home, enrolled['release'])
             check_gpu_preview_dependencies(home, enrolled['release'])
             check_shared_home_dependencies(home, enrolled['release'])
             candidates = [private_read(state, f'candidate/{index:02d}', 2097152) for index in range(len(rows))]

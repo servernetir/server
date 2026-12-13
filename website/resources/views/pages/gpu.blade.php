@@ -1,5 +1,5 @@
 {{--
-  سرور گرافیکی ساعتی — /gpu (fa / en / tr).
+  سرور گرافیکی ساعتی — /gpu (fa / en / tr؛ ru / az / fr / ar از صفحهٔ اشتراکی).
 
   ⚠️ هیچ عددی در این ویو ساخته نمی‌شود؛ همه از GpuController می‌آید که خودش از
      CloudPlan می‌خواند. عددِ سخت‌کد این‌جا = قیمتِ دروغ در آیندهٔ نزدیک.
@@ -315,7 +315,7 @@
           <p class="gpu-hint">{{ __('gpu.continue_note') }}</p>
           <p class="gpu-hint" id="gpu-start-credit">{{ __('ui.gpu_min_credit', ['amount' => cloud_price($selectedCard['hourly_raw'] * $minHours)]) }}</p>
           <button class="btn btn-primary" id="gpu-cta" type="submit" @disabled(! $selectedCard['apps'])>
-            {{ __('ui.gpu_cta') }} <span aria-hidden="true">{{ $isFa ? '←' : '→' }}</span>
+            {{ __('ui.gpu_cta') }} <span aria-hidden="true">{{ locale_direction() === 'rtl' ? '←' : '→' }}</span>
           </button>
         </div>
 
@@ -399,11 +399,123 @@
           'jupyter_link' => 'Jupyter ve checkpoint rehberi',
           'comfyui_link' => 'ComfyUI ve çıktı kaydetme rehberi',
         ],
+        'ru' => [
+          'title' => 'Определите задачу, прежде чем арендовать GPU',
+          'memory_title' => 'Системная RAM и видеопамять GPU — не одно и то же',
+          'memory_text' => 'RAM в характеристиках — это системная память, а не VRAM карты. Требования вашей модели к памяти проверяйте отдельно. Если объём памяти GPU не указан, до заказа отправьте в поддержку название модели и описание задачи.',
+          'work_title' => 'Оценивайте модель, параллельность и приложение вместе',
+          'work_text' => 'У обучения и инференса разные требования. На расход памяти влияют числовая точность, длина контекста, размер batch и число одновременных запросов; при генерации изображений важны и размеры результата. Ориентируйтесь только на сочетания карты и приложения, доступные в конфигураторе.',
+          'save_text' => 'Для долгих задач храните checkpoint и важные результаты вне временного диска и проверьте восстановление на примере.',
+          'route_title' => 'Нужен готовый API или вычислительная среда?',
+          'route_text' => 'Если вы только вызываете модель из своего ПО, сравните модели AI Gateway и документацию по подключению. Для ноутбуков и экспериментов с моделями подберите совместимое GPU-приложение; для контроля над ОС и портами рассмотрите VPS.',
+          'models_link' => 'Сравнить API моделей ИИ',
+          'docs_link' => 'Документация по подключению AI Gateway',
+          'vps_link' => 'Почасовой облачный VPS',
+          'jupyter_link' => 'Руководство по Jupyter и checkpoint',
+          'comfyui_link' => 'Руководство по ComfyUI и сохранению результатов',
+        ],
+        'az' => [
+          'title' => 'GPU icarəyə götürməzdən əvvəl iş yükünüzü müəyyənləşdirin',
+          'memory_title' => 'Sistem RAM-ı ilə GPU VRAM-ı fərqlidir',
+          'memory_text' => 'Xüsusiyyətlərdəki RAM sistem yaddaşıdır, kartın VRAM həcmini göstərmir. Modelinizin yaddaş tələbini ayrıca yoxlayın. GPU yaddaşı göstərilməyibsə, sifarişdən əvvəl model adını və iş yükünü dəstəyə göndərin.',
+          'work_title' => 'Modeli, eyni vaxtlılığı və tətbiqi birlikdə qiymətləndirin',
+          'work_text' => 'Təlim və inferensin tələbləri fərqlidir. Ədədi dəqiqlik, kontekst uzunluğu, batch ölçüsü və eyni vaxtda gələn sorğular yaddaşa təsir edir; şəkil yaradılmasında nəticənin ölçüləri də vacibdir. Yalnız konfiquratorda seçilə bilən kart və tətbiq birləşmələrini əsas götürün.',
+          'save_text' => 'Uzun işlər üçün checkpoint və vacib nəticələri müvəqqəti diskdən kənarda saxlayın və nümunə bərpanı yoxlayın.',
+          'route_title' => 'Hazır API, yoxsa hesablama mühiti lazımdır?',
+          'route_text' => 'Modeli yalnız öz proqramınızdan çağırırsınızsa, AI Gateway modellərini və qoşulma sənədlərini müqayisə edin. Notebook və model sınaqları üçün uyğun GPU tətbiqini, əməliyyat sistemi və port nəzarəti üçün isə VPS-i nəzərdən keçirin.',
+          'models_link' => 'Süni intellekt modeli API-lərini müqayisə edin',
+          'docs_link' => 'AI Gateway qoşulma sənədləri',
+          'vps_link' => 'Saatlıq bulud VPS',
+          'jupyter_link' => 'Jupyter və checkpoint bələdçisi',
+          'comfyui_link' => 'ComfyUI və nəticələrin saxlanması bələdçisi',
+        ],
+        'fr' => [
+          'title' => 'Définissez votre charge de travail avant de louer un GPU',
+          'memory_title' => 'La RAM système et la VRAM du GPU sont différentes',
+          'memory_text' => 'La RAM indiquée dans les caractéristiques est la mémoire système, pas la VRAM de la carte. Vérifiez séparément les besoins en mémoire de votre modèle. Si la mémoire du GPU n’est pas indiquée, envoyez au support le nom du modèle et votre charge de travail avant de commander.',
+          'work_title' => 'Évaluez ensemble le modèle, la concurrence et l’application',
+          'work_text' => 'L’entraînement et l’inférence n’ont pas les mêmes besoins. La précision numérique, la longueur du contexte, la taille de batch et les requêtes simultanées influent sur la mémoire ; pour la génération d’images, les dimensions de sortie comptent aussi. Ne retenez que les combinaisons carte et application proposées dans le configurateur.',
+          'save_text' => 'Pour les tâches longues, conservez les checkpoints et les résultats importants hors du disque temporaire et vérifiez une restauration test.',
+          'route_title' => 'Avez-vous besoin d’une API hébergée ou d’un environnement de calcul ?',
+          'route_text' => 'Si vous appelez seulement un modèle depuis votre logiciel, comparez les modèles AI Gateway et la documentation d’intégration. Pour les notebooks et les essais de modèles, choisissez une application GPU compatible ; pour contrôler le système et les ports, envisagez un VPS.',
+          'models_link' => 'Comparer les API de modèles d’IA',
+          'docs_link' => 'Documentation d’intégration AI Gateway',
+          'vps_link' => 'VPS cloud à l’heure',
+          'jupyter_link' => 'Guide Jupyter et checkpoints',
+          'comfyui_link' => 'Guide ComfyUI et sauvegarde des résultats',
+        ],
+        'ar' => [
+          'title' => 'حدّد احتياجات مشروعك قبل استئجار GPU',
+          'memory_title' => 'ذاكرة RAM للنظام تختلف عن ذاكرة VRAM للبطاقة',
+          'memory_text' => 'ذاكرة RAM المذكورة في المواصفات هي ذاكرة النظام ولا تمثل ذاكرة VRAM للبطاقة. تحقّق من متطلبات الذاكرة لنموذجك بشكل منفصل. إذا لم تكن ذاكرة GPU محددة، فأرسل اسم النموذج وطبيعة العمل إلى الدعم قبل الطلب.',
+          'work_title' => 'قيّم النموذج والتزامن والتطبيق معًا',
+          'work_text' => 'متطلبات التدريب تختلف عن متطلبات الاستدلال. الدقة العددية وطول السياق وحجم batch وعدد الطلبات المتزامنة كلها تؤثر في الذاكرة، وفي توليد الصور تهم أبعاد المخرجات أيضًا. اعتمد فقط على تركيبات البطاقة والتطبيق المتاحة في أداة الإعداد.',
+          'save_text' => 'في المهام الطويلة احفظ نقاط checkpoint والمخرجات المهمة خارج القرص المؤقت، وتحقّق من استعادة نموذجية.',
+          'route_title' => 'هل تحتاج إلى API جاهز أم إلى بيئة معالجة؟',
+          'route_text' => 'إذا كنت تستدعي النموذج من برنامجك فقط، فقارن نماذج AI Gateway ووثائق الربط. للدفاتر وتجارب النماذج اختر تطبيق GPU متوافقًا، وللتحكم في نظام التشغيل والمنافذ فكّر في VPS.',
+          'models_link' => 'مقارنة واجهات API لنماذج الذكاء الاصطناعي',
+          'docs_link' => 'وثائق الربط مع AI Gateway',
+          'vps_link' => 'خادم VPS سحابي بالساعة',
+          'jupyter_link' => 'دليل Jupyter ونقاط checkpoint',
+          'comfyui_link' => 'دليل ComfyUI وحفظ المخرجات',
+        ],
       ]);
       $gpuDecisionPosts = collect(app(\App\Services\BlogRepository::class)->index())->keyBy('slug');
     @endphp
     <section class="gpu-decision" id="gpu-decision-guide" aria-labelledby="gpu-decision-title">
       <h2 id="gpu-decision-title">{{ $gpuDecision['title'] }}</h2>
+      @if(app()->isLocale('en') && empty($marketLocale) && $gpuCfg['rate'] > 0)
+        @php
+          $gpuCostExamples = [];
+          $compatibleApps = [
+            'gpu-comfyui' => ['ComfyUI', $comfyuiSalesPaused ?? false],
+            'gpu-jupyter' => ['Jupyter', $jupyterSalesPaused ?? false],
+            'gpu-ollama' => ['Ollama', $ollamaSalesPaused ?? false],
+          ];
+          foreach ($cards as $costCard) {
+              if ($costCard['gpu_count'] !== 1 || $costCard['hourly_raw'] <= 0
+                  || ! preg_match('/\(([0-9]+) GB\)$/', $costCard['gpu'], $memory)
+                  || str_contains($costCard['gpu'], ',')) {
+                  continue;
+              }
+              $gb = (int) $memory[1];
+              if (! in_array($gb, [8, 12, 16, 24], true) || isset($gpuCostExamples[$gb])) {
+                  continue;
+              }
+              $tools = [];
+              foreach ($compatibleApps as $key => [$name, $paused]) {
+                  if (! $paused && isset($apps[$key]) && in_array($key, $costCard['apps'], true)) {
+                      $tools[] = $name;
+                  }
+              }
+              if (in_array('ComfyUI', $tools, true)) {
+                  $gpuCostExamples[$gb] = [$costCard, implode(', ', $tools)];
+              }
+              if (count($gpuCostExamples) === 4) {
+                  break;
+              }
+          }
+          ksort($gpuCostExamples);
+        @endphp
+        @if($gpuCostExamples)
+          <article class="gpu-decision-card" data-gpu-cost-examples style="margin-block:16px">
+            <h3>How much would two hours of ComfyUI cost?</h3>
+            <p>For a two-hour session with one GPU, multiply the hourly rate by two. The examples below use current plan prices before rounding. Your workflow, model and image size determine how much memory and time you need.</p>
+            <div style="overflow-x:auto" tabindex="0" role="region" aria-label="GPU cost comparison">
+              <table style="width:100%;text-align:start;border-spacing:10px;font-size:14px">
+                <caption>Single GPU plans compatible with ComfyUI</caption>
+                <thead><tr><th scope="col">Card</th><th scope="col">VRAM</th><th scope="col">Supported apps</th><th scope="col">1 hour</th><th scope="col">2 hours</th></tr></thead>
+                <tbody>
+                  @foreach($gpuCostExamples as $gb => [$sample, $toolsLabel])
+                    <tr><th scope="row">{{ preg_replace('/\s*\([0-9]+ GB\)$/', '', $sample['gpu']) }}</th><td>{{ $gb }} GB</td><td>{{ $toolsLabel }}</td><td>{{ $sample['hourly'] }}</td><td>{{ cloud_price($sample['hourly_raw'] * 2) }}</td></tr>
+                  @endforeach
+                </tbody>
+              </table>
+            </div>
+            <p>These are cost estimates. Check current capacity and the minimum starting credit in the <a href="#gpu-configure">GPU configurator</a>. Save your output before ending the session.</p>
+          </article>
+        @endif
+      @endif
       <div class="gpu-decision-grid">
         <article class="gpu-decision-card">
           <h3>{{ $gpuDecision['memory_title'] }}</h3>

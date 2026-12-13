@@ -4,6 +4,7 @@
 @section('description', __('ui.cr_meta_d'))
 
 @section('content')
+@php($application = lc(config('careers.application')))
 
 {{-- ============ HERO ============ --}}
 <section class="hero hero-sub sol-hero sol-cyan" style="padding-bottom:44px">
@@ -24,7 +25,7 @@
 <section class="section" style="padding-top:20px">
   <div class="container">
     <div class="section-head reveal"><h2>{{ __('ui.cr_perks_t') }}</h2><p>{{ __('ui.cr_perks_d') }}</p></div>
-    <div class="sol-feat-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="sol-feat-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))">
       @foreach($perks as $p)
       <div class="sol-feat reveal">
         <span class="sol-feat-ic"><svg class="icon"><use href="#i-{{ $p['icon'] }}"/></svg></span>
@@ -51,7 +52,9 @@
         <div class="cr-job-body">
           <h4>{{ __('ui.cr_req') }}</h4>
           <ul>@foreach(lc($job)['req'] as $r)<li><svg class="icon"><use href="#i-check"/></svg>{{ $r }}</li>@endforeach</ul>
-          <a class="btn btn-glass" href="#apply" onclick="document.getElementById('cr-position').value='{{ lc($job)['t'] }}'">{{ __('ui.cr_apply_this') }}</a>
+          <a class="btn btn-glass" href="#apply" data-position="{{ lc($job)['t'] }}"
+             aria-label="{{ str_replace(':position', lc($job)['t'], $application['label']) }}"
+             onclick="const role = document.getElementById('cr-position'); role.value = this.dataset.position; role.dispatchEvent(new Event('change', { bubbles: true }))">{{ __('ui.cr_apply_this') }}</a>
         </div>
       </details>
       @endforeach
@@ -88,10 +91,10 @@
       </div>
       <label class="cr-full"><span>{{ __('ui.cr_f_resume') }}</span><input type="url" name="resume" maxlength="300" dir="ltr" placeholder="https://…" value="{{ old('resume') }}"><small>{{ __('ui.cr_resume_note') }}</small></label>
       <label class="cr-full"><span>{{ __('ui.cr_f_message') }}</span><textarea name="message" rows="4" maxlength="2000">{{ old('message') }}</textarea></label>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;inset-inline-start:-9999px" aria-hidden="true">
       <div class="cr-form-foot">
         <button class="btn btn-primary" type="submit">{{ __('ui.cr_submit') }}<svg class="icon dir"><use href="#i-send"/></svg></button>
-        <span>{{ __('ui.cr_or_email') }} <a href="mailto:{{ $contact['email'] }}?subject=Resume">{{ $contact['email'] }}</a></span>
+        <span>{{ __('ui.cr_or_email') }} <a href="mailto:{{ $contact['email'] }}?subject={{ rawurlencode($application['subject']) }}">{{ $contact['email'] }}</a></span>
       </div>
     </form>
   </div>

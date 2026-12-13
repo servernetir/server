@@ -12,9 +12,9 @@
     @include('partials.atlas-product-horizon')
     <div class="hero-sub-inner sn-storage-intro">
   <nav class="sn-storage-nav" aria-label="{{ __('storage.choose_service') }}">
-    <a href="{{ lroute('cloud.location', ['location'=>'object-storage']) }}" @if($kind === 'object-storage') aria-current="page" @endif>Object Storage</a>
-    <a href="{{ lroute('cloud.location', ['location'=>'block-storage']) }}" @if($kind === 'block-storage') aria-current="page" @endif>Block Storage</a>
-    <a href="{{ lroute('cloud.location', ['location'=>'storage-box']) }}" @if($kind === 'storage-box') aria-current="page" @endif>Storage Box</a>
+    <a href="{{ lroute('cloud.location', ['location'=>'object-storage']) }}" @if($kind === 'object-storage') aria-current="page" @endif>{{ __('storage.object-storage_title') }}</a>
+    <a href="{{ lroute('cloud.location', ['location'=>'block-storage']) }}" @if($kind === 'block-storage') aria-current="page" @endif>{{ __('storage.block-storage_title') }}</a>
+    <a href="{{ lroute('cloud.location', ['location'=>'storage-box']) }}" @if($kind === 'storage-box') aria-current="page" @endif>{{ __('storage.storage-box_title') }}</a>
   </nav>
   <h1>{{ __('storage.'.$kind.'_title') }}</h1>
   <p class="lead">{{ __('storage.'.$kind.'_intro') }}</p>

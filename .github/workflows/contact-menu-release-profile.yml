@@ -1,0 +1,22 @@
+name: Contact menu release profile
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/releases/contact-menu-20261211/**'
+      - 'scripts/web-release-executor/**'
+      - '.github/workflows/contact-menu-release-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s scripts/web-release-executor -p test_contact_menu_scope.py

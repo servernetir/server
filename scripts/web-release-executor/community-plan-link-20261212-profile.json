@@ -1,0 +1,20 @@
+{
+  "release": "community-plan-link-20261212",
+  "repository": "servernetir/server",
+  "manifest_commit": "ce7c25bb8df8eb1b073471757162d830965ff2e6",
+  "git_source_commit": "c43ef83a5814e3186eacd8f61f437692b1aa08d7",
+  "manifest_sha256": "d303c1407eefee2fbdc6464ad4af5a1d7242fd9b5b50b0d29b4838410267a873",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/account/community-store.blade.php",
+      "destination": "servernet_app/resources/views/account/community-store.blade.php",
+      "sha256": "5f9d8411bff3c1b238a9fe5bc71cf3e13dcd1153c5144ccc95f7779dab08e0de"
+    },
+    {
+      "source": "website/resources/views/pages/community.blade.php",
+      "destination": "servernet_app/resources/views/pages/community.blade.php",
+      "sha256": "247755aa7da971187292afad3ce68b050469d056d9d950e92506649f4482b9f6"
+    }
+  ]
+}

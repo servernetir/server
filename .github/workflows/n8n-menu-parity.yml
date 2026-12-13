@@ -1,0 +1,53 @@
+name: n8n menu parity
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Support/InternationalMarket.php'
+      - 'website/app/Http/Controllers/InternationalMarketController.php'
+      - 'website/app/Http/Controllers/ManagedN8nController.php'
+      - 'website/app/Services/Cloud/ManagedN8nSeo.php'
+      - 'website/config/international-market.php'
+      - 'website/resources/content/n8n-seo.php'
+      - 'website/tests/Feature/N8nMenuLanguageParityTest.php'
+      - '.github/workflows/n8n-menu-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Report current dictionary coverage
+        run: php scripts/localization-coverage.php
+      - name: Test the shared n8n product and locale gates
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+          PAGE_CACHE: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/N8nMenuLanguageParityTest.php

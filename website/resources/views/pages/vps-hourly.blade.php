@@ -272,13 +272,16 @@
           <p class="hv-slip-spec" data-hv-spec><span dir="ltr">{{ $hvSelPlan['name'] }}</span> · <span dir="ltr">{{ $hvSelPlan['disk'] }}</span> · {{ $hvSelPlan['traffic'] }}</p>
           <div class="hv-slip-price"><b data-hv-s-price>{{ $hvMinor($hvSelPlan['hourly']) }}</b><span>{{ __('ui.hv_per_hour') }}</span></div>
           <dl class="hv-meter" aria-label="{{ $hvLive['slip_meter'] }}">
-            <dt>{{ $hvLive['slip_meter'] }}</dt>
+            <dt>@if(app()->isLocale('en') && empty($marketLocale))Estimated cost at <span data-hv-m="1">{{ $hvMinor($hvSelPlan['hourly']) }}</span> per hour @else{{ $hvLive['slip_meter'] }}@endif</dt>
             @foreach([24, 168] as $h)<div><span>{{ $h < 168 ? __('hourly.live.m_hours', ['n' => $isFa ? fa_num($h) : $h]) : __('hourly.live.m_days', ['n' => $isFa ? fa_num($h / 24) : $h / 24]) }}</span><b data-hv-m="{{ $h }}">{{ $hvMinor($hvSelPlan['hourly'] * $h) }}</b></div>@endforeach
           </dl>
           <ul class="hv-slip-meta">
-            <li><span>{{ __('hourly.live.slip_start', ['hours' => $hvHours]) }}</span><b data-hv-s-start>{{ $hvMinor($hvSelPlan['hourly'] * $minHours) }}</b></li>
+            <li><span>@if(app()->isLocale('en') && empty($marketLocale))Starting balance ({{ $minHours }} {{ $minHours == 1 ? 'hour' : 'hours' }})@else{{ __('hourly.live.slip_start', ['hours' => $hvHours]) }}@endif</span><b data-hv-s-start>{{ $hvMinor($hvSelPlan['hourly'] * $minHours) }}</b></li>
             <li><span>{{ $hvLive['slip_monthly'] }}</span><b data-hv-s-monthly>{{ $hvMinor($hvSelPlan['monthly']) }}</b></li>
           </ul>
+          @if(app()->isLocale('en') && empty($marketLocale))
+            <p class="hv-slip-spec" data-hourly-cost-note>One day uses 24 hours and a week uses 168. The starting balance counts toward usage. Delete the VPS to stop hourly charges.</p>
+          @endif
           <div class="hv-panel-cta">
             <a class="hv-buy" data-hv-buy href="{{ $hvSelPlan['buy'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>
             <a class="hv-buy hv-buy-alt" data-hv-buy-monthly href="{{ $hvSelPlan['buy_monthly'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>

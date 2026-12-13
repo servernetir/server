@@ -1,0 +1,40 @@
+{
+  "release": "growth-cycle-20261212",
+  "repository": "servernetir/server",
+  "manifest_commit": "cd7f017585a09e3da7a98d98a0a2ad5adffb2b42",
+  "git_source_commit": "02f7efbba5186405ecdecc46b0d068125b254be3",
+  "manifest_sha256": "bcc33125beae355e129b7967ed9e34d3f6ad76fd6c8a189a3981cfe0a2d1df3d",
+  "overlay_sha256": "2cf1423b677c1c22c85949ee2a58d2c3d3bdb0aaaad96d03078bd7a85208a08f",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/pages/lookup.blade.php",
+      "destination": "servernet_app/resources/views/pages/lookup.blade.php",
+      "sha256": "3e992e1e2ac80dbc9e24fd5e976257f1165af6a43075ae94d6e3bef343ca470f"
+    },
+    {
+      "source": "website/resources/views/pages/vps-hourly.blade.php",
+      "destination": "servernet_app/resources/views/pages/vps-hourly.blade.php",
+      "sha256": "e49007732a565672d59356d1a7d6b09f333044e9502f987269b4b66977887647"
+    },
+    {
+      "source": "website/resources/views/pages/gpu.blade.php",
+      "destination": "servernet_app/resources/views/pages/gpu.blade.php",
+      "sha256": "8196e344109051337c97db2298365cec493fe9b082b315f1731c227c29e95c8d"
+    },
+    {
+      "source": "website/resources/views/pages/community.blade.php",
+      "destination": "servernet_app/resources/views/pages/community.blade.php",
+      "sha256": "944df346007a990f72255a9106ddd677725d6970a667227815fd20f20710249d"
+    },
+    {
+      "source": "website/resources/views/partials/growth-cta.blade.php",
+      "destination": "servernet_app/resources/views/partials/growth-cta.blade.php",
+      "sha256": "e969823fcc441634d2cfb31d7f26756263482116e6c8b2dac80053d053c61ade"
+    },
+    {
+      "source": "website/public/assets/js/growth-cta.js",
+      "destination": "public_html/assets/js/growth-cta.js",
+      "sha256": "14a707f799381f895689bb2770cfe2c785c1aff08fd77fbcacdaba3b0cf61535"
+    }
+  ]
+}

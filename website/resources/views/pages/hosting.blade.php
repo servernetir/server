@@ -1,6 +1,13 @@
 @extends('layouts.site')
 
 @php
+  $productLabels = in_array($category ?? '', ['hosting', 'domain', 'services', 'cloud'], true)
+      ? (array) trans('product-labels') : [];
+  if (($category ?? '') === 'domain' && $slug === 'reseller') {
+      foreach ($product['plans'] as $index => $plan) {
+          $product['plans'][$index]['name'] = $productLabels[$plan['name']] ?? $plan['name'];
+      }
+  }
   $hostingSeo = ($category ?? 'hosting') === 'hosting' && in_array($slug ?? '', ['windows', 'linux'], true)
       ? trans('hosting-seo.'.$slug) : null;
   if (is_array($hostingSeo)) {
@@ -168,7 +175,7 @@
       </div>
       <div class="chip-row reveal" style="transition-delay:.32s">
         @foreach($product['chips'] as $chip)
-        <span class="tech-chip"><svg class="icon"><use href="#i-check"/></svg>{{ $chip }}</span>
+        <span class="tech-chip"><svg class="icon"><use href="#i-check"/></svg>{{ $category === 'hosting' && $slug === 'python' && $chip === 'Git Deploy' ? __('hosting-product.git_deploy') : ($productLabels[$chip] ?? $chip) }}</span>
         @endforeach
       </div>
     </div>
@@ -205,7 +212,7 @@
     {{-- در نمای جدولی فقط قیمتِ ماهانه ستون دارد. محصول استعلامی هم دوره و
          تخفیف قطعی ندارد؛ انتخاب ماهانه/سالانه برای این حالت‌ها گمراه‌کننده است. --}}
     @unless($yearlyOnly || $asTable || ($product['quote_only'] ?? false))
-    <div class="bill-toggle reveal" role="group" aria-label="Billing cycle">
+    <div class="bill-toggle reveal" role="group" aria-label="{{ __('ui.cvb_s4') }}">
       <button type="button" class="active" data-bill="monthly">{{ __('ui.bill_monthly') }}</button>
       <button type="button" data-bill="yearly">{{ __('ui.bill_yearly') }}<span class="save">{{ __('ui.bill_save', ['percent' => $isFa ? fa_num(config('billing.cycles.yearly.discount_pct')) : config('billing.cycles.yearly.discount_pct')]) }}</span></button>
     </div>

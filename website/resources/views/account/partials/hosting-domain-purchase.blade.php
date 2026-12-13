@@ -1,7 +1,11 @@
 <input type="hidden" name="domain_quote_id" id="hosting-domain-quote-id" value="">
 <button type="button" class="pnl-btn" id="hosting-domain-check" style="margin-top:10px">{{ __('hosting-domains.check') }}</button>
 <p class="co-note" id="hosting-domain-status" role="status" aria-live="polite">{{ __('hosting-domains.hint') }}</p>
-<p class="co-note"><a href="{{ lroute('account.profile') }}">{{ __('hosting-domains.profile_link') }}</a></p>
+@if($companyRegistrant ?? false)
+  <p class="co-note">{{ __('hosting-domains.registration_owner') }}</p>
+@else
+  <p class="co-note"><a href="{{ lroute('account.profile') }}">{{ __('hosting-domains.profile_link') }}</a></p>
+@endif
 <script>
 (function () {
   'use strict';

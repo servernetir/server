@@ -78,7 +78,9 @@
   {{-- ── مشخصاتِ مالک ── --}}
   <h2 class="dch-h2">{{ __('ui.dch_owner_title') }}</h2>
 
-  @if($missing === [])
+  @if($companyRegistrant)
+    <p class="dch-why">{{ __('hosting-domains.registration_owner') }}</p>
+  @elseif($missing === [])
     {{-- کامل است: دوباره نمی‌پرسیم. فرمی که هر بار همه‌چیز را بپرسد،
          خریدارِ دومین دامنه را می‌پرانَد. --}}
     <p class="dm-note ok" style="margin:0 0 4px">{{ __('ui.dch_complete_ok') }}</p>

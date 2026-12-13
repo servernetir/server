@@ -37,7 +37,7 @@
 
         <h3>{{ $part->label() }}</h3>
 
-        @if($tag = ($part->tagline[app()->getLocale()] ?? $part->tagline['fa'] ?? null))
+        @if($tag = $part->cardTagline())
             <p class="sp-tag">{{ $tag }}</p>
         @endif
 

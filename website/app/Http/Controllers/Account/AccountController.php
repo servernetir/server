@@ -23,7 +23,6 @@ class AccountController extends Controller
     {
         $customer = Auth::guard('customer')->user();
         $identity = $customer->identityVerification;
-        $bank     = $customer->bankAccounts()->where('status', 'verified')->first();
 
         $openInvoices = $customer->invoices()
             ->whereIn('status', ['unpaid', 'draft'])
@@ -49,16 +48,6 @@ class AccountController extends Controller
             ];
         }
 
-        if ($identity?->status === 'verified' && $bank === null) {
-            $todo[] = [
-                'icon' => 'db', 'tone' => 'w',
-                'title' => __('ui.pnl_bank_add'),
-                'note'  => __('ui.pnl_bank_why'),
-                'url'   => lroute('account.bank'),
-                'btn'   => __('ui.pnl_act_bank'),
-            ];
-        }
-
         foreach ($openInvoices as $inv) {
             if (in_array((int) $inv->id, $recoveryIds, true)) {
                 continue;
@@ -76,7 +65,6 @@ class AccountController extends Controller
         return view('account.home', $this->shell('dash') + [
             'customer'     => $customer,
             'identity'     => $identity,
-            'bank'         => $bank,
             'todo'         => $todo,
             'checkoutRecovery' => $checkoutRecovery,
             'openInvoices' => $openInvoices,

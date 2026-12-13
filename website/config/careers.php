@@ -9,6 +9,16 @@
 
 return [
 
+    'application' => [
+        'fa' => ['label' => 'درخواست همکاری برای موقعیت :position', 'subject' => 'رزومه برای همکاری با سرورنت'],
+        'en' => ['label' => 'Apply for the :position role', 'subject' => 'Job application at ServerNet'],
+        'tr' => ['label' => ':position pozisyonuna başvur', 'subject' => 'ServerNet iş başvurusu'],
+        'ru' => ['label' => 'Откликнуться на вакансию «:position»', 'subject' => 'Отклик на вакансию в ServerNet'],
+        'az' => ['label' => ':position vəzifəsinə müraciət et', 'subject' => 'ServerNet-də iş üçün müraciət'],
+        'fr' => ['label' => 'Postuler au poste de :position', 'subject' => 'Candidature chez ServerNet'],
+        'ar' => ['label' => 'تقدّم لوظيفة :position', 'subject' => 'طلب توظيف لدى ServerNet'],
+    ],
+
     // مزایای کار در سرورنت
     'perks' => [
         ['icon' => 'rocket', 'fa' => ['t' => 'رشد واقعی', 'd' => 'روی زیرساخت‌های واقعی و بزرگ کار می‌کنی و سریع یاد می‌گیری.'],
@@ -135,7 +145,7 @@ return [
             'en' => ['t' => 'Content & SEO Specialist', 'd' => 'Create expert content, tutorials and optimize site and blog SEO.',
                 'req' => ['Strong writing (Persian, ideally English)', 'SEO fundamentals', 'Interest in tech & hosting', 'Creativity and consistency']],
             'tr' => ['t' => 'İçerik & SEO Uzmanı', 'd' => 'Uzman içerik, eğitimler üretin ve site/blog SEO\'sunu optimize edin.',
-                'req' => ['Farsça ve tercihen İngilizce güçlü yazma becerisi', 'SEO temelleri', 'Teknoloji & hosting ilgisi', 'Yaratıcılık ve tutarlılık']],
+                'req' => ['Güçlü yazma becerisi (Farsça ve tercihen İngilizce)', 'SEO temelleri', 'Teknoloji & hosting ilgisi', 'Yaratıcılık ve tutarlılık']],
             'ru' => ['t' => 'Специалист по контенту и SEO', 'd' => 'Создание экспертного контента и обучающих материалов, SEO-оптимизация сайта и блога.',
                 'req' => ['Сильные навыки письма на персидском и желательно английском', 'Основы SEO', 'Интерес к технологиям и хостингу', 'Творческий подход и последовательность']],
             'az' => ['t' => 'Məzmun və SEO üzrə mütəxəssis', 'd' => 'Peşəkar məzmun və təlim materialları hazırlamaq, sayt və bloqu SEO baxımından optimallaşdırmaq.',

@@ -67,6 +67,49 @@ from refund_credit_netting_scope import (
     REFUND_CREDIT_NETTING_RELEASE, expected_profile as refund_credit_netting_profile, expected_rows as refund_credit_netting_rows,
     valid_overlays as valid_refund_credit_netting_overlays,
 )
+import reception_desk_scope as reception
+import reception_runtime_scope as reception_web
+import reception_guide_scope as reception_guide
+import reception_sales_scope as reception_sales
+import reception_ticket_scope as reception_ticket
+import contact_menu_scope as contact_menu
+import contact_menu_fixed_scope as contact_menu_fixed
+import python_hosting_menu_scope as python_hosting_menu
+import python_hosting_catalog_scope as python_hosting_catalog
+import python_fit_localization_scope as python_fit_localization
+import python_domain_links_scope as python_domain_links
+import careers_menu_languages_scope as careers_menu_languages
+import careers_role_sync_scope as careers_role_sync
+import web_design_menu_languages_scope as web_design_menu_languages
+import seo_services_menu_languages_scope as seo_services_menu_languages
+import about_menu_languages_scope as about_menu_languages
+import python_domain_mobile_scope as python_domain_mobile
+import menu_cpu_labels_scope as menu_cpu_labels
+import menu_server_catalog_scope as menu_server_catalog
+import localized_details_scope as localized_details
+import translated_reading_index_scope as translated_reading_index
+import menu_hardware_transfer_scope as menu_hardware_transfer
+import menu_tools_solutions_scope as menu_tools_solutions
+import menu_products_scope as menu_products
+import menu_country_storage_scope as menu_country_storage
+import reception_araz_scope as reception_araz
+import reception_fullscreen_scope as reception_fullscreen
+import reception_recordings_scope as reception_recordings
+import reception_greeting_scope as reception_greeting
+import reception_playback_scope as reception_playback
+import reception_cdr_scope as reception_cdr
+import reception_summary_report_scope as reception_summary_report
+import reception_ring_fallback_scope as reception_ring_fallback
+import reception_ring_preference_scope as reception_ring_preference
+import reception_caller_name_scope as reception_caller_name
+import reception_corporate_scope as reception_corporate
+import reception_active_calls_scope as reception_active_calls
+import reception_desk_login_scope as reception_desk_login
+import reception_pin_session_scope as reception_pin_session
+import storage_box_access_scope as storage_box_access
+import storage_box_preview_scope as storage_box_preview
+import gpu_workspace_scope as gpu_workspace
+import customer_panel_scope as customer_panel
 from community_backend_scope import (RELEASE as COMMUNITY_BACKEND, RELEASES as COMMUNITY_BACKEND_RELEASES, expected_profile as community_backend_profile,
                                      expected_rows as community_backend_rows)
 from cloud_queue_regional_scope import (
@@ -80,7 +123,7 @@ from jalali_converter_scope import (
 from seo_mail_scope import (SEO_MAIL_RELEASE, expected_profile as seo_mail_profile,
                             expected_rows as seo_mail_rows)
 from seo_commercial_scope import (
-    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE,
+    SEO_COMMERCIAL_RELEASE, SEO_COMMERCIAL_RELEASES, COMMUNITY_PUBLIC_RELEASE, COMMUNITY_SEO_RELEASE, COMMUNITY_UX_RELEASE, COMMUNITY_PLAN_LINK_RELEASE, SEARCH_DISCOVERY_RELEASE, GPU_QUERIES_RELEASE, HOURLY_GROWTH_RELEASE, GROWTH_CYCLE_RELEASE,
     overlay_counts as commercial_overlay_counts,
     expected_profile as seo_commercial_profile, expected_rows as seo_commercial_rows,
 )
@@ -113,6 +156,12 @@ from closed_gpu_audit_scope import (
     RELEASE as CLOSED_GPU_AUDIT, expected_profile as closed_gpu_profile, expected_rows as closed_gpu_rows,
 )
 
+from domain_registrant_scope import (
+    RELEASE as DOMAIN_REGISTRANT_RELEASE, RELEASES as DOMAIN_CHECKOUT_RELEASES, WALLET_FLOOR_RELEASE,
+    expected_profile as domain_registrant_profile,
+    expected_rows as domain_registrant_rows,
+)
+
 HERE = Path(__file__).resolve().parent
 RELEASE = 'international-market-pilot-20261128'
 RELAY_RELEASE = 'relay-checkpoint-20261128'
@@ -123,6 +172,51 @@ BROWSER_PUSH_SOURCE_A = 'browser-push-source-a-20261129'
 BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
+    storage_box_access.RELEASE: storage_box_access.RELEASE + '-profile.json',
+    storage_box_preview.RELEASE: storage_box_preview.RELEASE + '-profile.json',
+    gpu_workspace.RELEASE: gpu_workspace.RELEASE + '-profile.json',
+    customer_panel.RELEASE: customer_panel.RELEASE + '-profile.json',
+    DOMAIN_REGISTRANT_RELEASE: 'domain-registrant-20261211-profile.json',
+    WALLET_FLOOR_RELEASE: 'domain-wallet-floor-20261211-profile.json',
+    reception.RELEASE: reception.RELEASE + '-profile.json',
+    reception_web.RELEASE: reception_web.RELEASE + '-profile.json',
+    reception_guide.RELEASE: reception_guide.RELEASE + '-profile.json',
+    reception_sales.RELEASE: reception_sales.RELEASE + '-profile.json',
+    reception_ticket.RELEASE: reception_ticket.RELEASE + '-profile.json',
+    contact_menu.RELEASE: contact_menu.RELEASE + '-profile.json',
+    contact_menu_fixed.RELEASE: contact_menu_fixed.RELEASE + '-profile.json',
+    python_hosting_menu.RELEASE: python_hosting_menu.RELEASE + '-profile.json',
+    python_hosting_catalog.RELEASE: python_hosting_catalog.RELEASE + '-profile.json',
+    python_fit_localization.RELEASE: python_fit_localization.RELEASE + '-profile.json',
+    python_domain_links.RELEASE: python_domain_links.RELEASE + '-profile.json',
+    careers_menu_languages.RELEASE: careers_menu_languages.RELEASE + '-profile.json',
+    careers_role_sync.RELEASE: careers_role_sync.RELEASE + '-profile.json',
+    web_design_menu_languages.RELEASE: web_design_menu_languages.RELEASE + '-profile.json',
+    seo_services_menu_languages.RELEASE: seo_services_menu_languages.RELEASE + '-profile.json',
+    about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
+    python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
+    menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
+    menu_server_catalog.RELEASE: menu_server_catalog.RELEASE + '-profile.json',
+    localized_details.RELEASE: localized_details.RELEASE + '-profile.json',
+    translated_reading_index.RELEASE: translated_reading_index.RELEASE + '-profile.json',
+    menu_hardware_transfer.RELEASE: menu_hardware_transfer.RELEASE + '-profile.json',
+    menu_tools_solutions.RELEASE: menu_tools_solutions.RELEASE + '-profile.json',
+    menu_products.RELEASE: menu_products.RELEASE + '-profile.json',
+    menu_country_storage.RELEASE: menu_country_storage.RELEASE + '-profile.json',
+    reception_araz.RELEASE: reception_araz.RELEASE + '-profile.json',
+    reception_fullscreen.RELEASE: reception_fullscreen.RELEASE + '-profile.json',
+    reception_recordings.RELEASE: reception_recordings.RELEASE + '-profile.json',
+    reception_greeting.RELEASE: reception_greeting.RELEASE + '-profile.json',
+    reception_playback.RELEASE: reception_playback.RELEASE + '-profile.json',
+    reception_cdr.RELEASE: reception_cdr.RELEASE + '-profile.json',
+    reception_summary_report.RELEASE: reception_summary_report.RELEASE + '-profile.json',
+    reception_ring_fallback.RELEASE: reception_ring_fallback.RELEASE + '-profile.json',
+    reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
+    reception_caller_name.RELEASE: reception_caller_name.RELEASE + '-profile.json',
+    reception_corporate.RELEASE: reception_corporate.RELEASE + '-profile.json',
+    reception_active_calls.RELEASE: reception_active_calls.RELEASE + '-profile.json',
+    reception_desk_login.RELEASE: reception_desk_login.RELEASE + '-profile.json',
+    reception_pin_session.RELEASE: reception_pin_session.RELEASE + '-profile.json',
     CLOSED_GPU_AUDIT: 'closed-gpu-audit-profile.json',
     ANALYTICS_WALLET_RELEASE: 'analytics-wallet-separation-profile.json',
     **SHARED_HOME_PROFILE_NAMES,
@@ -134,6 +228,12 @@ PROFILE_NAMES = {
     SEO_COMMERCIAL_RELEASE: 'seo-commercial-discovery-profile.json',
     COMMUNITY_PUBLIC_RELEASE: COMMUNITY_PUBLIC_RELEASE + '-profile.json',
     COMMUNITY_SEO_RELEASE: COMMUNITY_SEO_RELEASE + '-profile.json',
+    COMMUNITY_UX_RELEASE: COMMUNITY_UX_RELEASE + '-profile.json',
+    COMMUNITY_PLAN_LINK_RELEASE: COMMUNITY_PLAN_LINK_RELEASE + '-profile.json',
+    SEARCH_DISCOVERY_RELEASE: SEARCH_DISCOVERY_RELEASE + '-profile.json',
+    GPU_QUERIES_RELEASE: GPU_QUERIES_RELEASE + '-profile.json',
+    HOURLY_GROWTH_RELEASE: HOURLY_GROWTH_RELEASE + '-profile.json',
+    GROWTH_CYCLE_RELEASE: GROWTH_CYCLE_RELEASE + '-profile.json',
     IRAN_CATALOG_RELEASE: 'iran-vps-catalog-compat-profile.json',
     RELEASE: 'pilot-profile.json',
     RELAY_RELEASE: 'relay-checkpoint-profile.json',
@@ -261,7 +361,13 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+REGULAR_SOURCE_RELEASES = frozenset((storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+                                     reception_cdr.RELEASE,
+                                     reception_summary_report.RELEASE,
+                                     reception_ring_fallback.RELEASE,
+                                     reception_ring_preference.RELEASE,
+                                     reception_caller_name.RELEASE,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, translated_reading_index.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -306,6 +412,90 @@ def profile(release=RELEASE):
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
     require(enrolled['release'] == release, 'profile_release_mismatch')
+    if release == storage_box_access.RELEASE:
+        require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST), 'invalid_storage_box_access_profile')
+    if release == storage_box_preview.RELEASE:
+        require(storage_box_preview.matches(enrolled, storage_box_preview.PROFILE_DIGEST), 'invalid_storage_box_preview_profile')
+    if release == gpu_workspace.RELEASE:
+        require(gpu_workspace.matches(enrolled, gpu_workspace.PROFILE_DIGEST), 'invalid_gpu_workspace_profile')
+    if release == customer_panel.RELEASE:
+        require(customer_panel.matches(enrolled, customer_panel.PROFILE_DIGEST), 'invalid_customer_panel_profile')
+    if release in DOMAIN_CHECKOUT_RELEASES:
+        require(enrolled == domain_registrant_profile(release), 'invalid_domain_checkout_profile')
+    if release == reception_guide.RELEASE:
+        require(reception_guide.matches(enrolled, reception_guide.PROFILE_DIGEST), 'invalid_reception_guide_profile')
+    if release == reception_sales.RELEASE:
+        require(reception_sales.matches(enrolled, reception_sales.PROFILE_DIGEST), 'invalid_reception_sales_profile')
+    if release == reception_pin_session.RELEASE:
+        require(reception_pin_session.matches(enrolled, reception_pin_session.PROFILE_DIGEST), 'invalid_reception_pin_session_profile')
+    if release == reception_desk_login.RELEASE:
+        require(reception_desk_login.matches(enrolled, reception_desk_login.PROFILE_DIGEST), 'invalid_reception_desk_login_profile')
+    if release == reception_active_calls.RELEASE:
+        require(reception_active_calls.matches(enrolled, reception_active_calls.PROFILE_DIGEST), 'invalid_reception_active_calls_profile')
+    if release == reception_cdr.RELEASE:
+        require(reception_cdr.matches(enrolled, reception_cdr.PROFILE_DIGEST), 'invalid_reception_cdr_profile')
+    if release == reception_summary_report.RELEASE:
+        require(reception_summary_report.matches(enrolled, reception_summary_report.PROFILE_DIGEST), 'invalid_reception_summary_report_profile')
+    if release == reception_ring_fallback.RELEASE:
+        require(reception_ring_fallback.matches(enrolled, reception_ring_fallback.PROFILE_DIGEST), 'invalid_reception_ring_fallback_profile')
+    if release == reception_ring_preference.RELEASE:
+        require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST), 'invalid_reception_ring_preference_profile')
+    if release == reception_caller_name.RELEASE:
+        require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST), 'invalid_reception_caller_name_profile')
+    if release == reception_corporate.RELEASE:
+        require(reception_corporate.matches(enrolled, reception_corporate.PROFILE_DIGEST), 'invalid_reception_corporate_profile')
+    if release == reception_playback.RELEASE:
+        require(reception_playback.matches(enrolled, reception_playback.PROFILE_DIGEST), 'invalid_reception_playback_profile')
+    if release == reception_greeting.RELEASE:
+        require(reception_greeting.matches(enrolled, reception_greeting.PROFILE_DIGEST), 'invalid_reception_greeting_profile')
+    if release == reception_recordings.RELEASE:
+        require(reception_recordings.matches(enrolled, reception_recordings.PROFILE_DIGEST), 'invalid_reception_recordings_profile')
+    if release == reception_fullscreen.RELEASE:
+        require(reception_fullscreen.matches(enrolled, reception_fullscreen.PROFILE_DIGEST), 'invalid_reception_fullscreen_profile')
+    if release == reception_araz.RELEASE:
+        require(reception_araz.matches(enrolled, reception_araz.PROFILE_DIGEST), 'invalid_reception_araz_profile')
+    if release == contact_menu.RELEASE:
+        require(contact_menu.matches(enrolled, contact_menu.PROFILE_DIGEST), 'invalid_contact_menu_profile')
+    if release == contact_menu_fixed.RELEASE:
+        require(contact_menu_fixed.matches(enrolled, contact_menu_fixed.PROFILE_DIGEST), 'invalid_contact_menu_fixed_profile')
+    if release == python_hosting_menu.RELEASE:
+        require(python_hosting_menu.matches(enrolled, python_hosting_menu.PROFILE_DIGEST), 'invalid_python_hosting_menu_profile')
+    if release == python_hosting_catalog.RELEASE:
+        require(python_hosting_catalog.matches(enrolled, python_hosting_catalog.PROFILE_DIGEST), 'invalid_python_hosting_catalog_profile')
+    if release == python_fit_localization.RELEASE:
+        require(python_fit_localization.matches(enrolled, python_fit_localization.PROFILE_DIGEST), 'invalid_python_fit_localization_profile')
+    if release == python_domain_links.RELEASE:
+        require(python_domain_links.matches(enrolled, python_domain_links.PROFILE_DIGEST), 'invalid_python_domain_links_profile')
+    if release == careers_menu_languages.RELEASE:
+        require(careers_menu_languages.matches(enrolled, careers_menu_languages.PROFILE_DIGEST), 'invalid_careers_menu_languages_profile')
+    if release == careers_role_sync.RELEASE:
+        require(careers_role_sync.matches(enrolled, careers_role_sync.PROFILE_DIGEST), 'invalid_careers_role_sync_profile')
+    if release == about_menu_languages.RELEASE:
+        require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST), 'invalid_about_menu_languages_profile')
+    if release == python_domain_mobile.RELEASE:
+        require(python_domain_mobile.matches(enrolled, python_domain_mobile.PROFILE_DIGEST), 'invalid_python_domain_mobile_profile')
+    if release == menu_cpu_labels.RELEASE:
+        require(menu_cpu_labels.matches(enrolled, menu_cpu_labels.PROFILE_DIGEST), 'invalid_menu_cpu_labels_profile')
+    if release == menu_server_catalog.RELEASE:
+        require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST), 'invalid_menu_server_catalog_profile')
+    if release == localized_details.RELEASE:
+        require(localized_details.matches(enrolled, localized_details.PROFILE_DIGEST), 'invalid_localized_details_profile')
+    if release == translated_reading_index.RELEASE:
+        require(translated_reading_index.matches(enrolled, translated_reading_index.PROFILE_DIGEST), 'invalid_translated_reading_index_profile')
+    if release == menu_hardware_transfer.RELEASE:
+        require(menu_hardware_transfer.matches(enrolled, menu_hardware_transfer.PROFILE_DIGEST), 'invalid_menu_hardware_transfer_profile')
+    if release == menu_tools_solutions.RELEASE:
+        require(menu_tools_solutions.matches(enrolled, menu_tools_solutions.PROFILE_DIGEST), 'invalid_menu_tools_solutions_profile')
+    if release == menu_products.RELEASE:
+        require(menu_products.matches(enrolled, menu_products.PROFILE_DIGEST), 'invalid_menu_products_profile')
+    if release == menu_country_storage.RELEASE:
+        require(menu_country_storage.matches(enrolled, menu_country_storage.PROFILE_DIGEST), 'invalid_menu_country_storage_profile')
+    if release == reception_ticket.RELEASE:
+        require(reception_ticket.matches(enrolled, reception_ticket.PROFILE_DIGEST), 'invalid_reception_ticket_profile')
+    if release == reception_web.RELEASE:
+        require(reception_web.matches(enrolled, reception_web.PROFILE_DIGEST), 'invalid_reception_runtime_profile')
+    if release == reception.RELEASE:
+        require(reception.matches(enrolled, reception.PROFILE_DIGEST), 'invalid_reception_profile')
     if release == ARAZ_ADMIN_RELEASE:
         validate_araz_admin_profile(enrolled)
     if release == PUBLIC_FOLLOWUP_RELEASE:
@@ -596,6 +786,182 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release == storage_box_access.RELEASE:
+        require(storage_box_access.matches(enrolled, storage_box_access.PROFILE_DIGEST)
+                and storage_box_access.matches(rows, storage_box_access.ROWS_DIGEST), 'invalid_storage_box_access_scope')
+        return
+    if release == storage_box_preview.RELEASE:
+        require(storage_box_preview.matches(enrolled, storage_box_preview.PROFILE_DIGEST)
+                and storage_box_preview.matches(rows, storage_box_preview.ROWS_DIGEST), 'invalid_storage_box_preview_scope')
+        return
+    if release == gpu_workspace.RELEASE:
+        require(gpu_workspace.matches(enrolled, gpu_workspace.PROFILE_DIGEST)
+                and gpu_workspace.matches(rows, gpu_workspace.ROWS_DIGEST), 'invalid_gpu_workspace_scope')
+        return
+    if release == customer_panel.RELEASE:
+        require(customer_panel.matches(enrolled, customer_panel.PROFILE_DIGEST)
+                and customer_panel.matches(rows, customer_panel.ROWS_DIGEST), 'invalid_customer_panel_scope')
+        return
+    if release in DOMAIN_CHECKOUT_RELEASES:
+        require(enrolled == domain_registrant_profile(release) and rows == domain_registrant_rows(release),
+                'invalid_domain_checkout_scope')
+        return
+    if release == reception_guide.RELEASE:
+        require(reception_guide.matches(enrolled, reception_guide.PROFILE_DIGEST) and reception_guide.matches(rows, reception_guide.ROWS_DIGEST),
+                'invalid_reception_guide_scope')
+        return
+    if release == reception_sales.RELEASE:
+        require(reception_sales.matches(enrolled, reception_sales.PROFILE_DIGEST) and reception_sales.matches(rows, reception_sales.ROWS_DIGEST),
+                'invalid_reception_sales_scope')
+        return
+    if release == reception_pin_session.RELEASE:
+        require(reception_pin_session.matches(enrolled, reception_pin_session.PROFILE_DIGEST) and reception_pin_session.matches(rows, reception_pin_session.ROWS_DIGEST),
+                'invalid_reception_pin_session_scope')
+        return
+    if release == reception_desk_login.RELEASE:
+        require(reception_desk_login.matches(enrolled, reception_desk_login.PROFILE_DIGEST) and reception_desk_login.matches(rows, reception_desk_login.ROWS_DIGEST),
+                'invalid_reception_desk_login_scope')
+        return
+    if release == reception_active_calls.RELEASE:
+        require(reception_active_calls.matches(enrolled, reception_active_calls.PROFILE_DIGEST) and reception_active_calls.matches(rows, reception_active_calls.ROWS_DIGEST),
+                'invalid_reception_active_calls_scope')
+        return
+    if release == reception_cdr.RELEASE:
+        require(reception_cdr.matches(enrolled, reception_cdr.PROFILE_DIGEST) and reception_cdr.matches(rows, reception_cdr.ROWS_DIGEST),
+                'invalid_reception_cdr_scope')
+        return
+    if release == reception_summary_report.RELEASE:
+        require(reception_summary_report.matches(enrolled, reception_summary_report.PROFILE_DIGEST) and reception_summary_report.matches(rows, reception_summary_report.ROWS_DIGEST),
+                'invalid_reception_summary_report_scope')
+        return
+    if release == reception_ring_fallback.RELEASE:
+        require(reception_ring_fallback.matches(enrolled, reception_ring_fallback.PROFILE_DIGEST) and reception_ring_fallback.matches(rows, reception_ring_fallback.ROWS_DIGEST),
+                'invalid_reception_ring_fallback_scope')
+        return
+    if release == reception_ring_preference.RELEASE:
+        require(reception_ring_preference.matches(enrolled, reception_ring_preference.PROFILE_DIGEST) and reception_ring_preference.matches(rows, reception_ring_preference.ROWS_DIGEST),
+                'invalid_reception_ring_preference_scope')
+        return
+    if release == reception_caller_name.RELEASE:
+        require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST) and reception_caller_name.matches(rows, reception_caller_name.ROWS_DIGEST),
+                'invalid_reception_caller_name_scope')
+        return
+    if release == reception_corporate.RELEASE:
+        require(reception_corporate.matches(enrolled, reception_corporate.PROFILE_DIGEST) and reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST),
+                'invalid_reception_corporate_scope')
+        return
+    if release == reception_playback.RELEASE:
+        require(reception_playback.matches(enrolled, reception_playback.PROFILE_DIGEST) and reception_playback.matches(rows, reception_playback.ROWS_DIGEST),
+                'invalid_reception_playback_scope')
+        return
+    if release == reception_greeting.RELEASE:
+        require(reception_greeting.matches(enrolled, reception_greeting.PROFILE_DIGEST) and reception_greeting.matches(rows, reception_greeting.ROWS_DIGEST),
+                'invalid_reception_greeting_scope')
+        return
+    if release == reception_recordings.RELEASE:
+        require(reception_recordings.matches(enrolled, reception_recordings.PROFILE_DIGEST) and reception_recordings.matches(rows, reception_recordings.ROWS_DIGEST),
+                'invalid_reception_recordings_scope')
+        return
+    if release == reception_fullscreen.RELEASE:
+        require(reception_fullscreen.matches(enrolled, reception_fullscreen.PROFILE_DIGEST) and reception_fullscreen.matches(rows, reception_fullscreen.ROWS_DIGEST),
+                'invalid_reception_fullscreen_scope')
+        return
+    if release == reception_araz.RELEASE:
+        require(reception_araz.matches(enrolled, reception_araz.PROFILE_DIGEST) and reception_araz.matches(rows, reception_araz.ROWS_DIGEST),
+                'invalid_reception_araz_scope')
+        return
+    if release == contact_menu.RELEASE:
+        require(contact_menu.matches(enrolled, contact_menu.PROFILE_DIGEST) and contact_menu.matches(rows, contact_menu.ROWS_DIGEST),
+                'invalid_contact_menu_scope')
+        return
+    if release == contact_menu_fixed.RELEASE:
+        require(contact_menu_fixed.matches(enrolled, contact_menu_fixed.PROFILE_DIGEST) and contact_menu_fixed.matches(rows, contact_menu_fixed.ROWS_DIGEST),
+                'invalid_contact_menu_fixed_scope')
+        return
+    if release == python_hosting_menu.RELEASE:
+        require(python_hosting_menu.matches(enrolled, python_hosting_menu.PROFILE_DIGEST) and python_hosting_menu.matches(rows, python_hosting_menu.ROWS_DIGEST),
+                'invalid_python_hosting_menu_scope')
+        return
+    if release == python_hosting_catalog.RELEASE:
+        require(python_hosting_catalog.matches(enrolled, python_hosting_catalog.PROFILE_DIGEST) and python_hosting_catalog.matches(rows, python_hosting_catalog.ROWS_DIGEST),
+                'invalid_python_hosting_catalog_scope')
+        return
+    if release == python_fit_localization.RELEASE:
+        require(python_fit_localization.matches(enrolled, python_fit_localization.PROFILE_DIGEST) and python_fit_localization.matches(rows, python_fit_localization.ROWS_DIGEST),
+                'invalid_python_fit_localization_scope')
+        return
+    if release == python_domain_links.RELEASE:
+        require(python_domain_links.matches(enrolled, python_domain_links.PROFILE_DIGEST) and python_domain_links.matches(rows, python_domain_links.ROWS_DIGEST),
+                'invalid_python_domain_links_scope')
+        return
+    if release == careers_menu_languages.RELEASE:
+        require(careers_menu_languages.matches(enrolled, careers_menu_languages.PROFILE_DIGEST) and careers_menu_languages.matches(rows, careers_menu_languages.ROWS_DIGEST),
+                'invalid_careers_menu_languages_scope')
+        return
+    if release == careers_role_sync.RELEASE:
+        require(careers_role_sync.matches(enrolled, careers_role_sync.PROFILE_DIGEST) and careers_role_sync.matches(rows, careers_role_sync.ROWS_DIGEST),
+                'invalid_careers_role_sync_scope')
+        return
+    if release == web_design_menu_languages.RELEASE:
+        require(web_design_menu_languages.matches(enrolled, web_design_menu_languages.PROFILE_DIGEST) and web_design_menu_languages.matches(rows, web_design_menu_languages.ROWS_DIGEST),
+                'invalid_web_design_menu_languages_scope')
+        return
+    if release == seo_services_menu_languages.RELEASE:
+        require(seo_services_menu_languages.matches(enrolled, seo_services_menu_languages.PROFILE_DIGEST) and seo_services_menu_languages.matches(rows, seo_services_menu_languages.ROWS_DIGEST),
+                'invalid_seo_services_menu_languages_scope')
+        return
+    if release == about_menu_languages.RELEASE:
+        require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST) and about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST),
+                'invalid_about_menu_languages_scope')
+        return
+    if release == python_domain_mobile.RELEASE:
+        require(python_domain_mobile.matches(enrolled, python_domain_mobile.PROFILE_DIGEST) and python_domain_mobile.matches(rows, python_domain_mobile.ROWS_DIGEST),
+                'invalid_python_domain_mobile_scope')
+        return
+    if release == menu_cpu_labels.RELEASE:
+        require(menu_cpu_labels.matches(enrolled, menu_cpu_labels.PROFILE_DIGEST) and menu_cpu_labels.matches(rows, menu_cpu_labels.ROWS_DIGEST),
+                'invalid_menu_cpu_labels_scope')
+        return
+    if release == menu_server_catalog.RELEASE:
+        require(menu_server_catalog.matches(enrolled, menu_server_catalog.PROFILE_DIGEST) and menu_server_catalog.matches(rows, menu_server_catalog.ROWS_DIGEST),
+                'invalid_menu_server_catalog_scope')
+        return
+    if release == localized_details.RELEASE:
+        require(localized_details.matches(enrolled, localized_details.PROFILE_DIGEST) and localized_details.matches(rows, localized_details.ROWS_DIGEST),
+                'invalid_localized_details_scope')
+        return
+    if release == translated_reading_index.RELEASE:
+        require(translated_reading_index.matches(enrolled, translated_reading_index.PROFILE_DIGEST) and translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST),
+                'invalid_translated_reading_index_scope')
+        return
+    if release == menu_hardware_transfer.RELEASE:
+        require(menu_hardware_transfer.matches(enrolled, menu_hardware_transfer.PROFILE_DIGEST) and menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST),
+                'invalid_menu_hardware_transfer_scope')
+        return
+    if release == menu_tools_solutions.RELEASE:
+        require(menu_tools_solutions.matches(enrolled, menu_tools_solutions.PROFILE_DIGEST) and menu_tools_solutions.matches(rows, menu_tools_solutions.ROWS_DIGEST),
+                'invalid_menu_tools_solutions_scope')
+        return
+    if release == menu_products.RELEASE:
+        require(menu_products.matches(enrolled, menu_products.PROFILE_DIGEST) and menu_products.matches(rows, menu_products.ROWS_DIGEST),
+                'invalid_menu_products_scope')
+        return
+    if release == menu_country_storage.RELEASE:
+        require(menu_country_storage.matches(enrolled, menu_country_storage.PROFILE_DIGEST) and menu_country_storage.matches(rows, menu_country_storage.ROWS_DIGEST),
+                'invalid_menu_country_storage_scope')
+        return
+    if release == reception_ticket.RELEASE:
+        require(reception_ticket.matches(enrolled, reception_ticket.PROFILE_DIGEST) and reception_ticket.matches(rows, reception_ticket.ROWS_DIGEST),
+                'invalid_reception_ticket_scope')
+        return
+    if release == reception_web.RELEASE:
+        require(reception_web.matches(enrolled, reception_web.PROFILE_DIGEST) and reception_web.matches(rows, reception_web.ROWS_DIGEST),
+                'invalid_reception_runtime_scope')
+        return
+    if release == reception.RELEASE:
+        require(reception.matches(enrolled, reception.PROFILE_DIGEST) and reception.matches(rows, reception.ROWS_DIGEST),
+                'invalid_reception_scope')
+        return
     if release in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
         require(rows == shared_home_rows(release), 'unexpected_shared_home_scope')
@@ -744,6 +1110,8 @@ def validate_scope(rows, enrolled):
 
 
 def validate_metadata(manifest_raw, overlays_raw, enrolled):
+    if enrolled['release'] == DOMAIN_REGISTRANT_RELEASE:
+        require(overlays_raw == canonical({}), 'domain_registrant_overlays_not_allowed')
     if enrolled['release'] in SHARED_HOME_RELEASES:
         validate_shared_home_profile(enrolled)
     if enrolled['release'] == PUBLIC_FOLLOWUP_RELEASE:
@@ -800,6 +1168,14 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
+    if enrolled['release'] == storage_box_access.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
+    if enrolled['release'] == storage_box_preview.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_preview_overlays')
+    if enrolled['release'] == gpu_workspace.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_gpu_workspace_overlays')
+    if enrolled['release'] == customer_panel.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_customer_panel_overlays')
     if enrolled['release'] == ARAZ_ADMIN_RELEASE:
         validate_araz_admin_profile(enrolled)
         require(overlays == araz_admin_overlays() and overlays_raw == canonical(overlays),
@@ -813,6 +1189,17 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
             and manifest['deployment_authorized'] is False, 'manifest_identity_mismatch')
     rows = manifest['files']
     validate_scope(rows, enrolled)
+    if enrolled['release'] == WALLET_FLOOR_RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
+                and set(overlays) == {rows[0]['source']}, 'invalid_wallet_floor_overlay')
+        overlay = overlays[rows[0]['source']]
+        require(isinstance(overlay, dict) and set(overlay) == {'source_sha256', 'proposed_sha256', 'edits'}
+                and isinstance(overlay['edits'], list) and len(overlay['edits']) == 1, 'invalid_wallet_floor_overlay')
+        edit = overlay['edits'][0]
+        require(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                and isinstance(edit['old'], str) and edit['old']
+                and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                and type(edit['count']) is int and edit['count'] == 1, 'invalid_wallet_floor_edit')
     if enrolled['release'] in SHARED_HOME_RELEASES:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays),
                 'invalid_shared_home_overlays')

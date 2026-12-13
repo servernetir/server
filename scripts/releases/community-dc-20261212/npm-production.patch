@@ -1,0 +1,25 @@
+--- a/app/Services/Cloud/NpmClient.php
++++ b/app/Services/Cloud/NpmClient.php
+@@ -61,3 +61,22 @@
++    /** Return true only when the exact hostname is absent from the proxy catalogue. */
++    public function isProxyHostnameAvailable(string $hostname): ?bool
++    {
++        if (! $this->isConfigured()) { return null; }
++        $token = $this->token();
++        if (! $token) { return null; }
++        $response = Http::withToken($token)->acceptJson()->timeout(20)
++            ->get($this->baseUrl().'/api/nginx/proxy-hosts');
++        if (! $response->successful() || ! is_array($response->json()) || ! array_is_list($response->json())) { return null; }
++        foreach ((array) $response->json() as $row) {
++            if (! is_array($row['domain_names'] ?? null)) { return null; }
++            if (in_array($hostname, array_map('strtolower', $row['domain_names']), true)) { return false; }
++        }
++        return true;
++    }
++
+     private function ownsDomain(string $hostname): bool
+     {
++        if (preg_match('/^dc[1-9][0-9]{0,18}\.servernet\.cloud$/D', $hostname) === 1) {
++            return true;
++        }
+         return $this->baseDomain() !== '' && filter_var($hostname,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)

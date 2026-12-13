@@ -38,8 +38,7 @@
 @endphp
 
 @if($nothingAtAll)
-  {{-- چهار جعبهٔ خالیِ روی‌هم برای مشتریِ تازه یک دیوارِ هیچ است؛ یک پیامِ
-       روشن و دو در. --}}
+  {{-- برای حساب خالی یک پیام مشترک نمایش می‌دهیم. --}}
   <section class="pnl-sec">
     <div class="pnl-sec-b">
       <div class="pnl-empty">
@@ -47,7 +46,6 @@
         <b>{{ __('ui.sec_empty_all_h') }}</b>
         <p>{{ __('ui.sec_empty_all_p') }}</p>
         <span class="pnl-acts svc-empty-acts">
-          <a class="pnl-btn primary" href="{{ lroute('account.store') }}">{{ __('ui.sec_empty_hosting_cta') }}</a>
           <a class="pnl-btn" href="{{ lroute('account.cloud.store') }}">{{ __('ui.sec_empty_servers_cta') }}</a>
         </span>
       </div>

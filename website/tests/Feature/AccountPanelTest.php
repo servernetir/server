@@ -76,27 +76,16 @@ class AccountPanelTest extends TestCase
         [, $html] = $this->render($new, '/account');
         $this->assertStringContainsString(__('ui.pnl_todo'), $html);
 
-        // با احراز هویت و حساب بانکی و بدون فاکتور باز → هیچ کار معلقی نیست
+        // نداشتن حساب بانکی پس از احراز هویت به‌تنهایی کار معلق نیست.
         $done = $this->customer();
-        BankAccount::create([
-            'customer_id' => $done->id, 'card_bin' => '603799', 'card_last4' => '7893',
-            'iban' => 'IR060540105180021273113007', 'status' => 'verified',
-            'name_matched' => true, 'is_default' => true, 'verified_at' => now(),
-        ]);
-
-        [, $html] = $this->render($done->fresh(), '/account');
+        [, $html] = $this->render($done, '/account');
         $this->assertStringNotContainsString(__('ui.pnl_todo'), $html);
+        $this->assertStringContainsString(__('ui.nav_bank'), $html);
     }
 
     public function test_an_unpaid_invoice_appears_as_pending_work(): void
     {
         $c = $this->customer();
-        BankAccount::create([
-            'customer_id' => $c->id, 'card_bin' => '603799', 'card_last4' => '7893',
-            'iban' => 'IR060540105180021273113008', 'status' => 'verified',
-            'name_matched' => true, 'is_default' => true, 'verified_at' => now(),
-        ]);
-
         $invoice = Invoice::create([
             'customer_id' => $c->id, 'kind' => 'service', 'currency_code' => 'IRT',
             'subtotal' => 250000, 'tax' => 0, 'total' => 250000, 'status' => 'unpaid',
@@ -105,7 +94,8 @@ class AccountPanelTest extends TestCase
 
         [, $html] = $this->render($c->fresh(), '/account');
 
-        $this->assertStringContainsString($invoice->number, $html);
+        $this->assertStringContainsString(__('ui.pnl_invoice_due', ['number' => $invoice->number]), $html);
+        $this->assertStringNotContainsString(__('ui.pnl_bank_add'), $html);
     }
 
     /** نام پدر باید در پروفایل دیده شود — کارفرما صریح خواست */

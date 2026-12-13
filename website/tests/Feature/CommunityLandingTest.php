@@ -30,7 +30,7 @@ class CommunityLandingTest extends TestCase
         $xp = new \DOMXPath($dom);
         $this->assertSame(1, $xp->query('//h1')->length);
         $this->assertStringStartsWith('دیسکورد ایرانی', $xp->evaluate('string(//title)'));
-        $this->assertSame('دیسکورد ایرانی؛ سرور گفت‌وگوی اختصاصی با میزبانی ایران', trim($xp->evaluate('string(//h1)')));
+        $this->assertSame('دیسکورد ایرانی فضای اختصاصی برای گروه شما', trim($xp->evaluate('string(//h1)')));
         $this->assertSame(1, $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]')->length);
         $this->assertSame('fa', $xp->evaluate('string(//link[@hreflang]/@hreflang)'));
         $this->assertSame(1, $xp->query('//link[@hreflang]')->length);
@@ -49,12 +49,19 @@ class CommunityLandingTest extends TestCase
         config(['community.sales_enabled' => true]);
         $catalog = $this->mock(ManagedCommunityCatalog::class);
         $catalog->shouldReceive('cards')->once()->andReturn([[
-            'name' => 'آزمایشی', 'cpu' => 2, 'ram' => '4 GB', 'disk' => '40 GB',
+            'name' => 'آزمایشی', 'slug' => 'cv-fixture', 'location' => 'ir-tehran',
+            'cpu' => 2, 'ram' => '4 GB', 'disk' => '40 GB',
             'monthly' => 120000, 'hourly' => 200,
         ]]);
         $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
-            ->assertSee('https://console.servernet.cloud/account/community/order', false)
-            ->assertSee(cloud_price(120000))->assertSee(cloud_hourly_price(200));
+            ->assertSee('https://console.servernet.cloud/account/community/order?plan=cv-fixture', false)
+            ->assertSee(cloud_price(120000))->assertDontSee('community-plan-hourly')->assertDontSee('پرداخت ساعتی')->assertDontSee('پلن ساعتی')->assertSee('سه‌ماهه')->assertSee('شش‌ماهه')->assertSee('سالانه')
+            ->assertSee('community-plan-banner')
+            ->assertSee('دانلود برنامهٔ رسمی Fluxer')
+            ->assertSee('api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup')
+            ->assertSee('api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup')
+            ->assertSee('play.google.com/store/apps/details?id=com.fluxer')
+            ->assertSee('github.com/fluxerapp/flutter_client/releases');
     }
 
     public function test_existing_discord_guide_links_to_storefront_only_in_persian(): void
