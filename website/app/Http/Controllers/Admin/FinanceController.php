@@ -63,7 +63,8 @@ class FinanceController extends Controller
         $filter = FinanceFilter::fromRequest($request);
 
         if ($request->has('sheet')) {
-            $sheet = $request->validate(['sheet' => ['required', 'in:zarinpal,invoices,suppliers,trial,bank']])['sheet'];
+            $sheet = $request->query('sheet');
+            abort_unless(in_array($sheet, ['zarinpal', 'invoices', 'suppliers', 'trial', 'bank'], true), 422);
             $center = app(FinanceControlCenter::class);
             abort_unless($center->available(), 409);
             $preview = $request->boolean('preview');

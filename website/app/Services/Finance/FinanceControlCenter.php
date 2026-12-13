@@ -233,7 +233,7 @@ final class FinanceControlCenter
     public function invoices(FinanceFilter $f): \Generator
     {
         $q = $this->window(DB::table('invoices')->whereNotNull('issued_at')->where('kind', '<>', 'topup')
-            ->whereNotIn('status', ['draft', 'canceled', 'cancelled']), 'issued_at', $f, true)
+            ->whereNotIn('status', ['draft', 'canceled', 'cancelled', 'void']), 'issued_at', $f, true)
             ->select('id', 'number', 'kind', 'status', 'issued_at', 'paid_at', 'currency_code', 'total', 'tax', 'discount');
         foreach ($q->lazyById(500) as $i) {
             $scale = match ($i->currency_code) {
@@ -258,9 +258,9 @@ final class FinanceControlCenter
     {
         $lines = DB::table('finance_lines as l')->join('finance_vouchers as v', 'v.id', '=', 'l.voucher_id');
         if ($f->to) {
-            $lines->where('v.occurred_at', '<=', $f->to->toDateString());
+            $lines->where('v.occurred_at', '<', $f->to->copy()->addDay()->toDateString());
         }
-        $from = $f->from?->toDateString() ?? '0001-01-01';
+        $from = $f->from?->toDateString() ?? '1000-01-01';
         $rows = $lines->select('l.code', 'l.account_id')
             ->selectRaw('SUM(CASE WHEN v.occurred_at < ? THEN l.debit_irt-l.credit_irt ELSE 0 END) AS opening,
                          SUM(CASE WHEN v.occurred_at >= ? THEN l.debit_irt ELSE 0 END) AS dr,
@@ -277,7 +277,7 @@ final class FinanceControlCenter
     public function dashboard(FinanceFilter $f): array
     {
         $profile = $f->from && $f->to ? DB::table('finance_tax_profiles')
-            ->where('from_date', $f->from->toDateString())->where('to_date', $f->to->toDateString())->latest('id')->first() : null;
+            ->whereDate('from_date', $f->from->toDateString())->whereDate('to_date', $f->to->toDateString())->latest('id')->first() : null;
         $broken = $this->window(DB::table('finance_vouchers as v'), 'v.occurred_at', $f)
             ->leftJoin('finance_lines as l', 'l.voucher_id', '=', 'v.id')->groupBy('v.id')
             ->havingRaw('COUNT(l.id) < 2 OR SUM(l.debit_irt) <> SUM(l.credit_irt)')->select('v.id');
