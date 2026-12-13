@@ -14,6 +14,8 @@ use Laravel\Passport\Http\Controllers\ApproveAuthorizationController;
 use Laravel\Passport\Http\Controllers\AuthorizationController;
 use Laravel\Passport\Http\Controllers\DenyAuthorizationController;
 
+require __DIR__.'/radar.php';
+
 Route::get('/.well-known/oauth-authorization-server', [OAuthController::class, 'metadata']);
 Route::get('/.well-known/oauth-protected-resource', [OAuthController::class, 'resource']);
 Route::get('/.well-known/oauth-protected-resource/api/mcp/admin', [OAuthController::class, 'resource']);

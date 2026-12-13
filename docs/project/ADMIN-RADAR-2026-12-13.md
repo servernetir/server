@@ -1,0 +1,9 @@
+# Owner dashboard for service health and software releases
+
+The System section places **ServerNet Radar** immediately after the error tracker. The menu and the controller both use the same owner check. A customer, support account or another administrator cannot read the private dashboard. The existing admin session also protects JSON refreshes. The public status page is unaffected. The owner-facing operational copy is in Persian.
+
+The panel reads an atomic snapshot. Opening or refreshing the page makes no requests to providers. A background command on the existing scheduler owns a lock and runs bounded checks. A private enable marker controls collection. The dashboard marks stale data as unknown. Host observations use a pinned Ed25519 public key, a bounded numeric schema, an age limit and a monotonic timestamp. Activation requires a separate private host setup. No private keys, live observations or customer records belong in this repository.
+
+The version view separates first-party PHP, hosting defaults, aggregate active domains, installed components and new delivery templates. The version in a delivery template does not prove which version runs in an existing instance. Upstream support dates and vendor package coverage require separate checks. No upgrade or customer operation runs from the dashboard. Owner messaging and its test command remain separately gated.
+
+For preflight, run the isolated PHP 8.4 test with `php website/tests/Standalone/radar.php`. Verify Blade compilation, the adjacent menu order, owner and non-owner responses, failed and replayed observation signatures, the scheduler definition and a fresh snapshot after activation. Roll back by stopping the dedicated sampler and removing the collection marker, then using the reviewed release attempt's guarded restore. Preserve the private state and previous operations.

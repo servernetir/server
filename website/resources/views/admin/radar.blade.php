@@ -1,0 +1,317 @@
+@extends('admin.layout')
+@section('title', __('radar.title'))
+@section('nav_radar','on')
+@section('head')
+<style>
+#snr {--fg:#e9f4f6;--sub:#9db1c3;--line:#24364b;--panel:#101d2d;--well:#0b1524;--accent:#59dfd1;--ok:#56deb1;--down:#ff818a;--warn:#ffc271;--unknown:#b0bfd1;--update:#8bbcff;direction:rtl;color:var(--fg);font-size:14px;line-height:1.75;max-width:1450px;margin:0 auto;text-align:right;font-variant-numeric:tabular-nums}
+[data-theme=light] #snr {--fg:#102738;--sub:#53687d;--line:#dce5eb;--panel:#fff;--well:#f2f7fa;--accent:#007d78;--ok:#00765c;--down:#b3263c;--warn:#975400;--unknown:#5c7189;--update:#285cc1}
+#snr *{box-sizing:border-box}
+#snr button,#snr input,#snr select{font:inherit;color:inherit;line-height:1.65}
+#snr button,#snr a,#snr select{cursor:pointer;transition:border-color .15s,background .15s}
+#snr button{background:none;border:0;text-align:inherit;padding:0}
+#snr :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#snr button:hover,#snr a:hover{color:var(--accent)}
+#snr [hidden]{display:none!important}
+#snr h2,#snr h3,#snr p,#snr ul{margin:0;padding:0}
+#snr .snr-top,#snr .snr-tools,#snr .snr-summary,#snr .snr-mast,#snr .snr-title,#snr .snr-meta,#snr .snr-stats button,#snr .snr-pill,#snr .snr-eventline{display:flex;align-items:center;gap:12px}
+#snr .snr-top,#snr .snr-title,#snr .snr-mast,#snr .snr-eventline,#snr .snr-stats button{justify-content:space-between}
+#snr .snr-top{margin:0 0 20px;flex-wrap:wrap}
+#snr .snr-summary{gap:14px}
+#snr .snr-logo{width:53px;height:53px;flex:none}
+#snr h2{font-size:24px;line-height:1.55;letter-spacing:-.7px;font-weight:700;color:var(--fg)}
+#snr small,#snr .snr-sub{font-size:12px;color:var(--sub)}
+#snr .snr-meta{gap:7px;flex-wrap:wrap}
+#snr .snr-pill{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);padding:4px 11px;border-radius:20px;font-size:12px;gap:7px;white-space:nowrap}
+#snr .snr-sync{padding:7px 12px;border:1px solid var(--line);border-radius:9px;font-size:12px}
+#snr .snr-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#snr .snr-stats button{padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel);gap:8px;flex-wrap:wrap}
+#snr .snr-stats button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--panel),var(--c) 7%)}
+#snr .snr-stats strong{font-size:23px;line-height:1.35;color:var(--c)}
+#snr .snr-stats span{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+#snr .snr-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent));flex:none}
+#snr [data-s=ok]{--c:var(--ok)}#snr [data-s=down]{--c:var(--down)}#snr [data-s=warn]{--c:var(--warn)}#snr [data-s=unknown]{--c:var(--unknown)}#snr [data-s=update]{--c:var(--update)}
+#snr .snr-block{border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0;overflow:hidden}
+#snr .snr-mast{gap:12px;border:1px solid color-mix(in srgb,var(--c) 33%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--c) 7%,var(--panel));padding:15px 19px;margin:0 0 17px}
+#snr .snr-mast b{color:var(--c);display:block;font-size:15px}
+#snr .snr-mast p{font-size:13px;margin-top:3px}
+#snr .snr-mast button{flex:none;color:var(--c);font-size:12px;border:1px solid color-mix(in srgb,var(--c) 44%,transparent);border-radius:10px;padding:7px 12px}
+#snr .snr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(262px,27%);gap:16px;align-items:start}
+#snr aside{display:grid;gap:14px;min-width:0}
+#snr .snr-title{padding:15px 18px 10px;flex-wrap:wrap;gap:5px}
+#snr h3{font-size:16px;color:var(--fg);font-weight:700}
+#snr .snr-tools{padding:0 17px 13px;gap:9px;flex-wrap:wrap}
+#snr .snr-tools input,#snr .snr-tools select{flex:1;min-width:110px;width:100%;border-radius:9px;border:1px solid var(--line);background:var(--well);padding:8px 11px;font-size:13px;min-height:39px}
+#snr .snr-tools input{flex:1.6}
+#snr .snr-tools button{border:1px solid var(--line);padding:7px 12px;border-radius:9px;font-size:12px}
+#snr .snr-tools button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#snr .snr-cols,#snr .snr-item{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(100px,.8fr) minmax(0,1.5fr) 64px 14px;gap:10px;align-items:center;width:100%;padding:11px 18px}
+#snr .snr-cols{padding-block:8px;background:var(--well);color:var(--sub);font-size:12px}
+#snr .snr-unit{border-top:1px solid var(--line)}
+#snr .snr-item:hover,#snr .snr-item[aria-expanded=true]{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+#snr .snr-name b{display:block;color:var(--fg);font-size:13px;font-weight:700;overflow-wrap:anywhere}
+#snr .snr-name small{display:block;font-size:11px}
+#snr .snr-tag{justify-self:start;display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--c);padding:3px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 10%,transparent);white-space:nowrap}
+#snr .snr-tag .snr-dot{width:6px;height:6px}
+#snr .snr-measure{font-size:12px;color:var(--fg);overflow-wrap:anywhere;line-height:1.8}
+#snr time{color:var(--sub);font-size:12px;white-space:nowrap}
+#snr .snr-arr{font-size:19px;color:var(--sub);line-height:1;justify-self:end}
+#snr .snr-item[aria-expanded=true] .snr-arr{color:var(--accent)}
+#snr .snr-more{padding:12px 18px 16px;font-size:13px;line-height:2;color:var(--sub);background:var(--well)}
+#snr .snr-more a{display:inline-block;margin-inline-start:10px;color:var(--accent);text-decoration:none}
+#snr .snr-empty{padding:22px;text-align:center;color:var(--sub)}
+#snr .snr-aside{padding:2px 17px 14px}
+#snr .snr-aside button{display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+#snr .snr-aside button:last-child{border-bottom:0}
+#snr .snr-aside b,#snr .snr-eventline b{font-size:13px;font-weight:600}
+#snr .snr-aside span{color:var(--c);font-size:12px}
+#snr .snr-aside small{display:block;margin-top:3px;overflow-wrap:anywhere}
+#snr .snr-aside p{font-size:12px;line-height:1.95;color:var(--sub);margin-top:7px}
+#snr .snr-stream{padding:0 18px 16px}
+#snr .snr-stream li{position:relative;list-style:none;padding:7px 15px 10px 0;border-right:1px solid var(--line)}
+#snr .snr-stream li:before{content:'';position:absolute;inset:15px -4px auto auto;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--panel)}
+#snr .snr-stream li:last-child{padding-bottom:0;border-color:transparent}
+#snr .snr-stream .snr-eventline{flex-wrap:wrap;gap:4px}
+#snr .snr-stream small{font-size:11px;display:block}
+#snr .snr-stream span{font-size:12px;color:var(--c)}
+#snr .snr-footer{color:var(--sub);font-size:12px;line-height:1.9;margin-top:14px}
+#snr .snr-stale{border-radius:10px;padding:12px;background:var(--well);border:1px solid var(--warn);color:var(--warn);margin-bottom:14px}
+@media(max-width:1250px){#snr .snr-grid{grid-template-columns:1fr}#snr aside{grid-template-columns:1fr 1fr}#snr .snr-stats button{padding:13px 11px}}
+@media(max-width:840px){#snr .snr-stats{grid-template-columns:repeat(3,1fr)}#snr .snr-stats button{flex-direction:column;justify-content:center;align-items:start;gap:3px}#snr .snr-cols{display:none}#snr .snr-item{grid-template-columns:minmax(0,1fr) auto 12px;grid-template-areas:"name badge arrow" "measure time arrow";gap:5px 9px;padding:12px 15px}#snr .snr-name{grid-area:name}#snr .snr-item .snr-tag{grid-area:badge;justify-self:end}#snr .snr-measure{grid-area:measure}#snr .snr-item time{grid-area:time;justify-self:end}#snr .snr-arr{grid-area:arrow}#snr .snr-mast{align-items:flex-start;flex-direction:column}#snr aside{grid-template-columns:1fr}}
+@media(max-width:540px){#snr h2{font-size:21px}#snr .snr-logo{width:45px;height:45px}#snr .snr-stats{gap:7px}#snr .snr-stats span{font-size:11px;gap:5px}#snr .snr-stats strong{font-size:20px}#snr .snr-stats button{padding:10px 9px}#snr .snr-stats button:first-child{grid-column:span 2;flex-direction:row;justify-content:space-between;align-items:center}#snr .snr-tools input{flex-basis:100%}#snr .snr-mast{padding:13px}#snr .snr-top{gap:9px}#snr .snr-pill{font-size:11px}#snr .snr-tools{padding-inline:13px}#snr .snr-footer{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#snr *{transition:none!important}}
+#snr .snr-release{display:grid;grid-template-columns:1fr 1.6fr 1.55fr auto;align-items:center;gap:14px;border:1px solid var(--line);border-radius:15px;margin:0 0 17px;padding:14px 18px;background:linear-gradient(112deg,color-mix(in srgb,var(--accent) 6%,var(--panel)),var(--panel) 62%)}
+#snr .snr-release b{display:block;color:var(--c,var(--fg));font-size:14px;margin-top:3px;line-height:1.75}
+#snr .snr-release b[dir=ltr]{font:700 19px/1.5 Arial,sans-serif;letter-spacing:-.4px;color:var(--accent)}
+#snr .snr-release>div+div{border-inline-start:1px solid var(--line);padding-inline-start:20px}
+#snr .snr-release button{padding:9px 14px;min-height:44px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line));border-radius:10px;font-weight:700;font-size:13px;text-align:center}
+#snr .snr-release button:is(:hover,[aria-pressed=true]){border-color:var(--accent)}
+#snr .snr-version{display:block;font-size:11px;color:var(--sub)}
+#snr .snr-version bdi{direction:ltr;unicode-bidi:isolate;font:700 13px/1.75 Arial,sans-serif;color:var(--fg)}
+#snr .snr-version .snr-goal{color:var(--update)}
+#snr #snr-services{scroll-margin:80px}
+@media(max-width:980px){#snr .snr-release{grid-template-columns:1fr 1fr}#snr .snr-release>div+div{padding-inline-start:0;border:0}}
+@media(max-width:620px){#snr .snr-release{grid-template-columns:1fr auto;gap:12px;padding:13px}#snr .snr-release>div:nth-child(2),#snr .snr-release>div:nth-child(3){grid-column:span 2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 6px;border-top:1px solid var(--line);padding-top:7px}#snr .snr-release b{font-size:12px}#snr .snr-release button{grid-column:2;grid-row:1;padding-inline:10px}}
+</style>
+@endsection
+@section('content')
+<section id="snr" dir="rtl" aria-label="رادار سرورنت">
+  <header class="snr-top">
+    <div class="snr-summary">
+      <svg class="snr-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs><linearGradient id="snr-ray" x2="1" y2="1"><stop stop-color="#20e2c5" stop-opacity=".85"/><stop offset="1" stop-color="#20e2c5" stop-opacity="0"/></linearGradient></defs>
+        <circle cx="32" cy="32" r="31" fill="#0c303b"/><g stroke="#47909d" opacity=".72"><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="15"/><circle cx="32" cy="32" r="6"/><path d="M32 6v52M6 32h52"/></g>
+        <path d="M32 32L49 15A24 24 0 0 1 54 42Z" fill="url(#snr-ray)"/><path d="M32 32 49 15" stroke="#64ffe5" stroke-width="2" stroke-linecap="round"/>
+        <g fill="#80ffec"><circle cx="32" cy="32" r="2.6"/><circle cx="19" cy="40" r="2.9"/><circle cx="47" cy="26" r="2.5"/></g>
+      </svg>
+      <div><h2>{{ __('radar.title') }}</h2><div class="snr-sub" id="snr-mode"></div></div>
+    </div>
+    <div class="snr-meta"><span id="snr-when" class="snr-sub"></span><span id="snr-mark" class="snr-pill"></span><button hidden class="snr-sync" type="button" id="snr-refresh">تازه‌سازی</button></div>
+  </header>
+  <div class="snr-stale" role="alert" id="snr-lag" hidden></div>
+  <nav class="snr-stats" aria-label="فیلتر وضعیت" id="snr-stats"></nav>
+  <div id="snr-focus" class="snr-mast" hidden><div><b id="snr-urgent"></b><p id="snr-action"></p></div><button type="button" id="snr-jump">مشاهدهٔ جزئیات</button></div>
+  <section class="snr-release" aria-label="خلاصهٔ نسخه‌ها" id="snr-software" hidden>
+    <div><small>PHP وب‌سایت</small><b dir="ltr" id="snr-php"></b></div>
+    <div><small>دامنه‌های فعال WHM</small><b id="snr-portfolio"></b></div>
+    <div><small>پشتیبانی رسمی PHP</small><b id="snr-lifecycle"></b></div>
+    <button id="snr-versions" type="button" aria-pressed="false">بررسی نسخه‌ها</button>
+  </section>
+  <div class="snr-grid">
+    <div class="snr-block" id="snr-services">
+      <div class="snr-title"><h3>وضعیت سرویس‌ها</h3><span class="snr-sub" id="snr-count" aria-live="polite"></span></div>
+      <div class="snr-tools">
+        <input type="search" id="snr-query" placeholder="جست‌وجوی سرویس، مثلاً رله" aria-label="جست‌وجوی سرویس">
+        <select id="snr-group" aria-label="دسته‌بندی سرویس"></select>
+        <button type="button" id="snr-issues" aria-pressed="false">نیازمند رسیدگی</button>
+        <button type="button" id="snr-clear" hidden>حذف فیلترها</button>
+      </div>
+      <div class="snr-cols" aria-hidden="true"><span>سرویس</span><span>وضعیت</span><span>نتیجهٔ بررسی</span><span>ساعت</span><span></span></div>
+      <div id="snr-list"></div>
+    </div>
+    <aside aria-label="خلاصهٔ پایش">
+      <div class="snr-block">
+        <div class="snr-title"><h3>مسیرهای حیاتی</h3></div>
+        <div class="snr-aside" id="snr-key"></div>
+      </div>
+      <div class="snr-block">
+        <div class="snr-title"><h3>ارسال هشدار</h3></div>
+        <div class="snr-aside" id="snr-alert"></div>
+      </div>
+      <div class="snr-block">
+        <div class="snr-title"><h3>تازه‌ترین رویدادها</h3><small id="snr-events-label"></small></div>
+        <ul class="snr-stream" id="snr-stream"></ul>
+      </div>
+    </aside>
+  </div>
+  <div class="snr-footer" id="snr-footer"></div>
+  <noscript>برای نمایش نتایج رادار جاوااسکریپت مرورگر را فعال کن.</noscript>
+</section>
+@endsection
+@section('scripts')
+<script>
+(function(data){
+'use strict';
+const by=id=>document.getElementById('snr-'+id);
+const el=(tag,cls='',str='')=>{const x=document.createElement(tag);if(cls)x.className=cls;x.textContent=str;return x};
+const f=s=>String(s??'').replace(/[0-9]/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
+const normalize=s=>f(s).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\s.-]/g,'');
+const dt=(s,kind)=>s?new Intl.DateTimeFormat('fa-IR',Object.assign({timeZone:'Asia/Tehran',hourCycle:'h23'},kind==='date'?{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit',second:'2-digit'})).format(new Date(s*1000)):'—';
+const statuses={ok:'سالم',down:'اختلال',warn:'هشدار',update:'به‌روزرسانی',unknown:'نامشخص'};
+const order=['down','warn','unknown','update','ok'];
+const groups={all:'همهٔ بخش‌ها',versions:'نسخهٔ نرم‌افزارها',infra:'زیرساخت و رله',edge:'وب و دسترسی',hosting:'هاست و لایسنس',app:'هستهٔ سایت',maintenance:'نسخهٔ پنل و گواهی',alerts:'هشدارها',ops:'فروش و عملیات'};
+const links={ops_services:'/admin/services',ops_errors:'/admin/errors',ops_manual_lifecycle:'/admin/services',proxmox:'/admin/fleet',relay:'/admin/exit-infra'};
+const offline=data.mode==='snapshot';
+let selected='',expanded='',urgent='',rows=[],lost=false,busy=false;
+for(const [v,t] of Object.entries(groups))by('group').add(new Option(t,v));
+function selectState(s){
+ selected=selected===s?'':s;expanded='';renderRows();
+}
+function reset(){
+ by('query').value='';by('group').value='all';selected='';expanded='';
+}
+function jump(id){
+ reset();expanded=id;renderRows();
+ const node=Array.from(by('list').querySelectorAll('button')).find(b=>b.dataset.id===id);
+ if(node){node.focus({preventScroll:true});node.scrollIntoView({block:'center',behavior:'auto'})}
+}
+function stats(){
+ const roots=by('stats');
+ for(const [s,name] of Object.entries(statuses)){
+  let b=roots.querySelector('[data-s="'+s+'"]');
+  if(!b){
+   b=el('button');b.type='button';b.dataset.s=s;
+   const label=el('span','',name);label.prepend(el('i','snr-dot'));
+   b.append(label,el('strong'));b.onclick=()=>selectState(s);roots.append(b);
+  }
+  b.lastChild.textContent=f(rows.filter(r=>r.state===s).length);
+  b.setAttribute('aria-pressed',String(selected===s));
+ }
+}
+function software(){
+ const versions=rows.filter(r=>r.group==='versions');
+ by('software').hidden=!versions.length;
+ const main=versions.find(r=>r.id==='panels_site')?.installed;
+ const binary=versions.find(r=>r.id==='runtime_ea_'+String(main).replace('.','_'))?.installed;
+ by('php').textContent=main?'PHP '+(binary||main):'نامشخص';
+ by('php').title='شاخهٔ انتخابی WHM و نسخهٔ باینری همان شاخه روی میزبان برنامه';
+ const inventory=versions.filter(r=>r.inventory);
+ const domains=versions.filter(r=>Number.isInteger(r.domains));
+ const sum=(xs,field)=>xs.reduce((t,r)=>t+(field(r)||0),0);
+ const total=sum(inventory,r=>r.inventory.active);
+ const inherited=sum(inventory,r=>r.inventory.inherited);
+ const count=state=>sum(domains.filter(r=>r.state===state),r=>r.domains);
+ const complete=inventory.length>0&&domains.length>0&&sum(domains,r=>r.domains)===total&&!sum(inventory,r=>r.inventory.unknown)&&!versions.some(r=>/^panels_\d+$/.test(r.id)&&!r.inventory&&!r.installed);
+ by('portfolio').textContent=complete?f(total)+' دامنه · '+f(inherited)+' وابسته به پیش‌فرض':'شمارش کامل نیست';
+ by('lifecycle').textContent=complete&&!count('unknown')?f(count('update'))+' پایان‌یافته · '+f(count('warn'))+' نزدیک به پایان':'نیازمند بررسی';
+ by('lifecycle').dataset.s=complete&&!count('unknown')?(count('update')?'down':count('warn')?'warn':'ok'):'unknown';
+ by('versions').textContent='بررسی نسخه‌ها ('+f(versions.length)+')';
+}
+function renderRows(){
+ stats();
+ const q=normalize(by('query').value),group=by('group').value;
+ const found=rows.filter(r=>(group==='all'||group===r.group)&&(!selected||(selected==='issues'?r.state!=='ok':r.state===selected))&&(!q||normalize([r.name,r.metric,groups[r.group],r.id,r.installed,r.target].join(' ')).includes(q)));
+ by('versions').setAttribute('aria-pressed',String(group==='versions'));
+ by('count').textContent=f(found.length)+' از '+f(rows.length)+' بررسی';
+ by('clear').hidden=!selected&&!q&&group==='all';
+ by('issues').setAttribute('aria-pressed',String(selected==='issues'));
+ const root=by('list'),old=root.contains(document.activeElement)?document.activeElement.dataset.id:null;
+ root.replaceChildren();
+ if(!found.length)root.append(el('div','snr-empty',rows.length?'موردی با این فیلتر پیدا نشد.':'هنوز نمونه‌ای نرسیده است.'));
+ for(const r of found){
+  const unit=el('div','snr-unit'),b=el('button','snr-item'),name=el('div','snr-name');
+  b.type='button';b.dataset.id=r.id;b.dataset.s=r.state;
+  const open=r.id===expanded;
+  b.setAttribute('aria-expanded',String(open));
+  name.append(el('b','',r.name),el('small','',groups[r.group]||r.group));
+  const tag=el('span','snr-tag',statuses[r.state]);tag.prepend(el('i','snr-dot'));
+  const time=el('time','',dt(r.at));time.dir='ltr';time.title=dt(r.at,'date');
+  const metric=el('span','snr-measure',f(r.metric));metric.dir='auto';
+  if(r.installed||r.target){
+   const v=el('span','snr-version');v.dir='rtl';
+   if(r.installed)v.append(el('span','','فعلی '),el('bdi','',r.installed));
+   if(r.target&&r.installed!==r.target)v.append(el('span','',r.installed?' · هدف ':'مرجع '),el('bdi','snr-goal',r.target));
+   metric.prepend(v);
+  }
+  b.append(name,tag,metric,time,el('span','snr-arr',open?'⌄':'‹'));unit.append(b);
+  b.onclick=()=>{expanded=open?'':r.id;renderRows()};
+  if(open){
+   const more=el('div','snr-more',r.hint);
+   if(r.pending)more.append(el('p','','تغییر وضعیت در انتظار تأیید با نمونهٔ بعدی است.'));
+   if(!offline&&links[r.id]){const a=el('a','','مشاهده در پنل ←');a.href=links[r.id];more.append(a)}
+   unit.append(more);
+  }
+  root.append(unit);
+  if(old===r.id)b.focus({preventScroll:true});
+ }
+}
+function side(id,list){
+ const box=by(id);box.replaceChildren();
+ for(const key of list){
+  const r=rows.find(x=>x.id===key);if(!r)continue;
+  const b=el('button');b.type='button';b.dataset.s=r.state;b.onclick=()=>jump(key);
+  const title=el('div','snr-eventline');title.append(el('b','',r.name),el('span','',statuses[r.state]));
+  b.append(title,el('small','',f(r.metric)));box.append(b);
+ }
+}
+function render(){
+ const stale=lost||data.stale;
+ rows=data.rows.map(r=>stale?{...r,state:'unknown',metric:'دادهٔ تازه دریافت نشد',pending:false,inventory:null,domains:null,installed:null,target:null,hint:'در انتظار دریافت نمونهٔ معتبر'}:r);
+ const rank=r=>r.state==='update'&&r.id==='distribution_storage'?51:r.state==='update'&&r.domains>0?52:order.indexOf(r.state)*50+(['ir_bale','relay','disk','cron','db','web','console'].includes(r.id)?0:r.group==='ops'?10:5);
+ rows.sort((a,b)=>rank(a)-rank(b));
+ by('mode').textContent=offline?'گزارش ثابت از زیرساخت · فقط برای مدیر':'پنل خصوصی مالک · دریافت خودکار هر ۳۰ ثانیه';
+ by('mark').textContent=offline?'پیش‌نمایش':stale?'دادهٔ نامعتبر':'متصل';
+ by('refresh').hidden=offline;
+ by('when').textContent=dt(data.at,'date')+' · تهران';
+ by('lag').hidden=!stale;
+ by('lag').textContent=lost?'ارتباط با پنل قطع شده است. وضعیت تا دریافت نمونهٔ معتبر نامشخص می‌ماند.':'نمونهٔ تازه‌ای از رادار دریافت نشده است. اجرای زمان‌بند رادار را بررسی کن.';
+ const critical=rows.find(r=>r.state!=='ok');
+ by('focus').hidden=!critical||stale;
+ if(critical&&!stale){
+  urgent=critical.id;const missingBale=urgent==='ir_bale'&&critical.metric.startsWith('بله تنظیم نشده');
+  by('focus').dataset.s=critical.state;
+  by('urgent').textContent=missingBale?'هشدار مستقل ایران به بله وصل نیست':critical.name+' · '+statuses[critical.state];
+  by('action').textContent=missingBale?f(critical.metric.replace('بله تنظیم نشده · ',''))+' مانده است. اگر سرور آلمان کاملاً از دسترس خارج شود، ارسال هشدار از ایران تضمین نمی‌شود.':f(critical.metric);
+ }
+ side('key',['relay','ir_site','ir_panel','disk']);
+ software();
+ side('alert',['manager','ir_bale']);
+ const sent=data.delivery;
+ const delivery=offline?'این گزارش پیامی ارسال نمی‌کند. اتصال ربات مدیر با تحویل موفق پیام تفاوت دارد.':
+ (!data.notify?'ارسال خودکار از رادار غیرفعال است.':(!sent?'هنوز ارسال ثبت نشده است.':(sent.ok?'آخرین پیام را بله پذیرفت.':'تحویل آخرین پیام تأیید نشد.')+' '+dt(sent.at,'date')));
+ by('alert').append(el('p','',delivery+(!offline&&data.queued?' · '+f(data.queued)+' هشدار در صف':'')));
+ by('events-label').textContent=offline?'مسیر ایران':'تغییرات تأییدشده';
+ const timeline=by('stream');timeline.replaceChildren();
+ for(const ev of data.events.slice(0,8)){
+  const li=el('li');li.dataset.s=ev.state;
+  const top=el('div','snr-eventline');top.append(el('b','',ev.name),el('span','',ev.state==='ok'?'بازیابی':statuses[ev.state]));
+  li.append(top,el('small','',dt(ev.at,'date')+' · '+f(ev.metric)));timeline.append(li);
+ }
+ if(!data.events.length)timeline.append(el('li','snr-sub','هنوز تغییر تأییدشده‌ای ثبت نشده است.'));
+ by('footer').textContent=offline?'این نسخه یک گزارش ثابت است. ساعت هر سطر به وقت تهران است. برای دیدن روش بررسی، روی همان سطر بزن. وضعیت مسیر ایران ممکن است با دسترسی سایر شبکه‌ها متفاوت باشد.':'وضعیت فعلی از آخرین نمونه به دست می‌آید. هشدار اختلال و بازیابی مسیرهای سریع پس از دو نمونه ارسال می‌شود. برای دیدن جزئیات روی هر سطر بزن.';
+ renderRows();
+}
+async function refresh(){
+ if(offline||busy||document.hidden)return;
+ busy=true;by('refresh').disabled=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+ try{
+  const res=await fetch('/admin/radar',{headers:{Accept:'application/json'},cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});
+  if(res.status===401||res.status===403){location.replace('/admin/login');return}
+  if(!res.ok)throw Error('offline');
+  const next=await res.json();
+  if(next.mode!=='live'||!Array.isArray(next.rows)||!Array.isArray(next.events))throw Error('invalid');
+  data=next;lost=false;
+ }catch(e){lost=true}
+ finally{clearTimeout(timer);busy=false;by('refresh').disabled=false;render()}
+}
+by('issues').onclick=()=>selectState('issues');
+by('versions').onclick=()=>{const v=by('group').value==='versions';reset();if(!v)by('group').value='versions';renderRows();by('services').scrollIntoView({block:'start'})};
+by('jump').onclick=()=>jump(urgent);
+by('clear').onclick=()=>{reset();renderRows()};
+by('query').oninput=renderRows;by('group').onchange=renderRows;
+by('refresh').onclick=refresh;
+render();
+if(!offline){setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})}
+})({{ \Illuminate\Support\Js::from($radar) }});
+</script>
+@endsection

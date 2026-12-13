@@ -207,6 +207,11 @@
       @php $errCount = \App\Support\ErrorTracker::recent(150, 'error');
               $errCount = count(array_filter($errCount, fn($e)=>in_array(($e['type']??''), ['error','incident'], true))); @endphp
       <a href="/admin/errors" class="@yield('nav_errors')"><svg class="icon"><use href="#i-zap"/></svg>ردیاب خطا@if($errCount)<span class="ad-pill">{{ $errCount }}</span>@endif</a>
+      @if(\App\Services\Mcp\AdminAccess::owner(auth()->user()))
+      <a href="/admin/radar" class="@yield('nav_radar')" @if(request()->routeIs('admin.radar'))aria-current="page"@endif>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>{{ __('radar.title') }}
+      </a>
+      @endif
       @if(auth()->user()->isAdmin())
       <a href="/admin/status" class="@yield('nav_status')"><svg class="icon"><use href="#i-gauge"/></svg>صفحهٔ وضعیت</a>
       {{-- «الگوی پیام‌ها» هم به تنظیمات رفت (تبِ پیام‌ها). --}}
