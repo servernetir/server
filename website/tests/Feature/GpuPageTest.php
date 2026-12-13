@@ -117,6 +117,26 @@ class GpuPageTest extends TestCase
         return count(array_filter($matches[0], fn (string $offer) => str_contains($offer, 'RTX PRO 6000 TESTCARD')));
     }
 
+    public function test_app_download_and_capacity_are_distinct_in_the_preparation_faq(): void
+    {
+        foreach ([
+            'fa' => 'بستهٔ اجراییِ حجیمِ برنامه',
+            'en' => 'large application image',
+            'tr' => 'uygulama imajının',
+            'ru' => 'образа приложения',
+            'az' => 'işəsalma paketinin',
+            'fr' => 'image d’exécution',
+            'ar' => 'حزمة تشغيل كبيرة للتطبيق',
+        ] as $locale => $description) {
+            $this->assertStringContainsString($description, trans('gpu.faq3_a', [], $locale));
+        }
+
+        $this->seedGpuPlan();
+        foreach (['fa' => '/gpu', 'en' => '/en/gpu', 'tr' => '/tr/gpu'] as $locale => $url) {
+            $this->get($url)->assertOk()->assertSeeText(trans('gpu.faq3_a', [], $locale));
+        }
+    }
+
     public function test_the_page_answers_in_all_three_languages(): void
     {
         $this->seedGpuPlan();

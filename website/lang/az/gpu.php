@@ -27,7 +27,7 @@ return [
     'faq2_q' => 'Hansı tətbiqi seçməliyəm?',
     'faq2_a' => 'Python notebookları, PyTorch, məlumat təhlili və model inkişafı üçün Jupyter; dil modeli API-si üçün Ollama; şəkil yaratma iş axınları üçün ComfyUI seçin. Yalnız seçilmiş GPU ilə uyğun tətbiqlər sifariş edilə bilər.',
     'faq3_q' => 'Hazırlıq nə qədər çəkir?',
-    'faq3_a' => 'Planlaşdırarkən təxminən bir saat nəzərdə tutun; bu, təhvil müddəti zəmanəti deyil. Resurs ayrılmasını gözləmə, tətbiqin yüklənməsi və işə salınması paneldə ayrı vəziyyətlərdir. Bir saatdan çox gözlədikdə son yoxlama təsdiqləyərsə, tutum çatışmazlığını izah edirik. Böyük imicin yüklənməsi tutum çatışmazlığından fərqlidir.',
+    'faq3_a' => 'Planlaşdırarkən təxminən bir saat nəzərdə tutun; bu, təhvil müddəti zəmanəti deyil. Resurs ayrılmasını gözləmə, tətbiqin yüklənməsi və işə salınması paneldə ayrı vəziyyətlərdir. Bir saatdan çox gözlədikdə son yoxlama təsdiqləyərsə, tutum çatışmazlığını izah edirik. Tətbiqin böyük işəsalma paketinin endirilməsi resurs çatışmazlığı ilə eyni hal deyil.',
     'faq4_q' => 'Ödəniş nə vaxt başlayır?',
     'faq4_a' => 'Sorğu göndərilməsi və resurs ayrılmasını gözləmək ödənişsizdir. Saatlıq sifarişlərdə ilk saat tətbiqin hazır olması təsdiqləndikdən sonra hesablanır, daha sonra saatlıq istifadə haqqı tutulur. Başlamazdan əvvəl kifayət qədər balans lazımdır. Tarif artımı üçün yenidən razılığınız tələb olunur.',
     'faq5_q' => '24 saatlıq balans tələbi ardıcıl 24 saat istifadəni məcburi edirmi?',

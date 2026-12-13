@@ -27,7 +27,7 @@ return [
     'faq2_q' => 'Hangi uygulamayı seçmeliyim?',
     'faq2_a' => 'Python not defterleri, PyTorch, veri analizi ve model geliştirme için Jupyter; dil modeli API’si için Ollama; görüntü iş akışları için ComfyUI seçin. Yalnızca seçilen GPU ile uyumlu uygulamalar sipariş edilebilir.',
     'faq3_q' => 'Hazırlık ne kadar sürer?',
-    'faq3_a' => 'Planlama için yaklaşık bir saat ayırın; bu teslim garantisi değildir. Tahsis bekleme, uygulama indirme ve başlatma panelde ayrı gösterilir. Tahsis bekleme bir saati aşarsa ve son kontrol kapasite eksikliğini doğrularsa bildirilir. Büyük bir dosyanın indirilmesi kapasite eksikliğinden farklıdır.',
+    'faq3_a' => 'Planlama için yaklaşık bir saat ayırın; bu teslim garantisi değildir. Tahsis bekleme, uygulama indirme ve başlatma panelde ayrı gösterilir. Tahsis bekleme bir saati aşarsa ve son kontrol kapasite eksikliğini doğrularsa bildirilir. Büyük bir uygulama imajının indirilmesi, kapasite yetersizliğinden farklıdır.',
     'faq4_q' => 'Ücret ne zaman başlar?',
     'faq4_a' => 'Talep ve tahsis bekleme ücretsizdir. Saatlik siparişte ilk saat, uygulamanın hazır olduğu doğrulandıktan sonra alınır; sonraki kullanım saatlik hesaplanır. Başlamak için yeterli bakiye gerekir. Ücret artarsa yeniden onayınız alınır.',
     'faq5_q' => '24 saatlik bakiye, kesintisiz 24 saat kullanım gerektirir mi?',
