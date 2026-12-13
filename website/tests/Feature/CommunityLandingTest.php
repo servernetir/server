@@ -19,6 +19,29 @@ class CommunityLandingTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_intro_and_gallery_text_is_complete_in_every_language_before_expanding_routes(): void
+    {
+        $template = file_get_contents(resource_path('views/pages/community.blade.php'));
+        preg_match_all("/__\\('community_intro\\.([a-z_]+)'\\)/", $template, $matches);
+        $keys = array_values(array_unique($matches[1]));
+        self::assertCount(31, $keys);
+        $english = require lang_path('en/community_intro.php');
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $copy = require lang_path($locale.'/community_intro.php');
+            self::assertEqualsCanonicalizing($keys, array_keys($copy));
+            foreach ($copy as $key => $value) {
+                self::assertNotSame('', trim($value));
+                self::assertSame(strip_tags($value), $value);
+                self::assertSame($value, app('translator')->get('community_intro.'.$key, [], $locale, false));
+                if ($locale !== 'en') {
+                    self::assertNotSame($english[$key], $value, "$locale $key");
+                }
+            }
+        }
+        $this->get('/cloud/community')->assertOk()->assertSee('تنظیمات کانال‌های انجمن')
+            ->assertSee('تصویر بعدی')->assertDontSee('community_intro.');
+    }
+
     public function test_storefront_language_menu_and_index_are_persian_only(): void
     {
         $path = '/cloud/community';
