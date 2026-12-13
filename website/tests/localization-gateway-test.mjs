@@ -104,7 +104,7 @@ assert.deepEqual(missingPublicUi, [], 'Known public UI must be present in all fo
 const guideTargets = ['ru', 'az', 'fr', 'ar'];
 const inlineShape = copy => copy instanceof Map ? flatten(copy) : new Map([['copy', copy]]);
 for (const [template, expected] of [
-    ['pages/blog.blade.php', 1],
+    ['pages/blog.blade.php', 2],
     ['pages/docs-article.blade.php', 2],
     ['partials/cloud-phone-voice.blade.php', 1],
     ['partials/seo-blog-guides.blade.php', 2],
