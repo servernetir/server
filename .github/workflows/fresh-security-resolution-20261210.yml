@@ -1,4 +1,4 @@
-name: Fresh bounded dependency security and MCP resolution
+name: Fresh bounded dependency security, MCP and Pint resolution
 on:
   push:
     branches: [growth/fresh-security-resolution-20261210]
@@ -33,7 +33,7 @@ jobs:
           extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
           coverage: none
           tools: composer:2.11.3
-      - name: Prepare pinned isolated manifest and resolve only the eight named packages
+      - name: Prepare pinned isolated manifest and resolve only the eight runtime packages and Pint
         env:
           BASE_SHA: ${{ matrix.ref }}
         shell: bash
@@ -48,7 +48,7 @@ jobs:
           test ! -e .env
           cp composer.lock before.lock
           cp composer.json before.json
-          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 laravel/mcp:1.3.0 league/commonmark:2.10.11 --with symfony/polyfill-time:1.42.0 --with symfony/yaml:8.1.14 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
+          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 laravel/mcp:1.3.0 league/commonmark:2.10.11 laravel/pint:1.32.2 --with symfony/polyfill-time:1.42.0 --with symfony/yaml:8.1.14 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
           cmp composer.json before.json
       - name: Enforce exact package versions, references and unchanged unrelated packages
         env:
@@ -85,7 +85,18 @@ jobs:
           require(not set(a) - set(b), "unexpected removals")
           changed = {n for n in a if a[n] != b[n]}
           require(changed == set(expected) - {"symfony/polyfill-time", "symfony/yaml"}, "unrelated or missing change: " + repr(sorted(changed)))
-          require({k:v for k,v in before.items() if k != "packages"} == {k:v for k,v in after.items() if k != "packages"}, "lock metadata or development dependencies changed")
+          # Pint is a dev-only security remediation. No runtime membership or
+          # unrelated development record may change.
+          old_dev, new_dev = index(before["packages-dev"]), index(after["packages-dev"])
+          require(set(old_dev) == set(new_dev), "development package set drift")
+          require("laravel/pint" not in a and "laravel/pint" not in b, "Pint must stay dev-only")
+          require("laravel/pint" in old_dev and old_dev["laravel/pint"]["version"].lstrip("v") == "1.29.3", "wrong Pint preimage")
+          require({n for n in old_dev if old_dev[n] != new_dev[n]} == {"laravel/pint"}, "unrelated or missing development package change")
+          pint = new_dev["laravel/pint"]
+          require(pint["version"].lstrip("v") == "1.32.2", "wrong Pint version")
+          require(pint.get("source", {}).get("reference") == "35f43b86c3aa960b3167ad147ff8308fb30766c4" and pint.get("dist", {}).get("reference") == "35f43b86c3aa960b3167ad147ff8308fb30766c4", "wrong upstream Pint reference")
+          require({k:v for k,v in before.items() if k not in ("packages","packages-dev")} == {k:v for k,v in after.items() if k not in ("packages","packages-dev")}, "lock metadata changed")
+          print("Exact dev-only change: laravel/pint 1.29.3 -> 1.32.2; no other development record changes")
           for name, (version, ref) in expected.items():
               p = b[name]
               require(p["version"].lstrip("v") == version, "wrong version: " + name)
@@ -108,6 +119,8 @@ jobs:
           printf '%s\n' '<?php function servernet_security_fixture(): bool { return true; }' > app/helpers.php
           composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
           composer check-platform-reqs --no-dev --no-plugins
+          test ! -e vendor/bin/pint
+          php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); echo "Pint absent from production installation\n";'
           php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","symfony/polyfill-time"=>"1.42.0","symfony/yaml"=>"8.1.14"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_security_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Eight versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
       - name: Retain only the tested lockfile (not a deployment artifact)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
