@@ -31,7 +31,7 @@ AFTER = {
     "bundle.py": "d9569532fe53a6a3e7d8862914fb9f1ff077d734276798c73bf9f7c4f95a8f0e",
     "transaction.py": "68572e69d787446a75045d0d645ff1eb1a8543008e29fec65dacdc9e424805b8",
     "release_operator.py": "cfec0181f05f3314eaaeb83d5c4b1e2ec41eb1ce47361fde0dfe405cb4be67e9",
-    "web_design_menu_languages_scope.py": "662173736e8aef53ee9a0fb0165b3eaf5747c15518a546bae95de163d3b01c4a",
+    "web_design_menu_languages_scope.py": "775e66a8af5074e6c00854fd07add5f8383100206460e5867cdaec5181cd6d97",
     "web-design-menu-languages-20261213-profile.json": "3257b10665d9d4a21f3a4fb873e7edb18edf16d02c3db149d5d9aff8ec67d004"
 }
 
