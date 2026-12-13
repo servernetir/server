@@ -22,6 +22,7 @@ import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
+import localized_details_scope as localized_details
 import menu_hardware_transfer_scope as menu_hardware_transfer
 import menu_tools_solutions_scope as menu_tools_solutions
 import menu_products_scope as menu_products
@@ -319,6 +320,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_menu_cpu_labels_transaction_scope')
     if release == menu_server_catalog.RELEASE and not menu_server_catalog.matches(rows, menu_server_catalog.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_server_catalog_transaction_scope')
+    if release == localized_details.RELEASE and not localized_details.matches(rows, localized_details.ROWS_DIGEST):
+        raise ReleaseError('invalid_localized_details_transaction_scope')
     if release == menu_hardware_transfer.RELEASE and not menu_hardware_transfer.matches(rows, menu_hardware_transfer.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_hardware_transfer_transaction_scope')
     if release == menu_tools_solutions.RELEASE and not menu_tools_solutions.matches(rows, menu_tools_solutions.ROWS_DIGEST):
