@@ -2,7 +2,7 @@
 
 return [
     'admission' => 'Le premier démarrage nécessite un crédit disponible de 24 heures ; la facturation commence lorsque le service est prêt. Un redémarrage nécessite seulement une heure de crédit.',
-    'hourly_policy' => 'L’arrêt complet d’un GPU facturé à l’heure supprime les fichiers locaux. Seul le profil du service est conservé pendant 7 jours (168 heures) après l’arrêt confirmé. Un redémarrage réussi annule le compte à rebours ; un nouvel arrêt le relance. Sans redémarrage, le profil est supprimé automatiquement après l’échéance et la vérification finale.',
+    'hourly_policy' => 'L’arrêt complet d’un GPU facturé à l’heure efface ses fichiers locaux. Après confirmation de l’arrêt, seul le profil du service est conservé pendant 7 jours (168 heures). Une remise en service réussie annule le compte à rebours, qui reprend depuis le début au prochain arrêt. Sans remise en service, le profil est supprimé automatiquement à l’issue du délai et après confirmation finale.',
     'credit_out_subject' => 'Crédit GPU épuisé — :service',
     'credit_out_body' => 'Votre service GPU « :service » a épuisé son crédit et son arrêt est confirmé. Rechargez votre portefeuille pour continuer. L’échéance de conservation confirmée est affichée sur la page du service.',
     'title' => 'Durée de conservation du GPU',
