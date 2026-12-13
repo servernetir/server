@@ -19,7 +19,7 @@ class DedicatedMoreCatalogLocalizationTest extends TestCase
     private const ALL_LOCALES = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 
     private const NESTED_MAPS = [
-        'cloud' => ['plans.0.specs.3', 'plans.1.specs.3', 'plans.2.specs.3'],
+        'cloud' => ['plans.0.specs.3', 'plans.1.specs.3', 'plans.2.specs.0', 'plans.2.specs.1', 'plans.2.specs.2', 'plans.2.specs.3'],
         'custom' => [
             'plans.0.specs.0', 'plans.0.specs.1', 'plans.0.specs.2',
             'plans.1.specs.0', 'plans.1.specs.1', 'plans.1.specs.2',
@@ -61,7 +61,7 @@ class DedicatedMoreCatalogLocalizationTest extends TestCase
         }
     }
 
-    public function test_all_forty_two_remaining_dedicated_maps_have_native_equal_locale_shapes(): void
+    public function test_dedicated_catalog_maps_have_native_equal_locale_shapes(): void
     {
         $maps = 0;
         $translatedFields = 0;
@@ -82,8 +82,8 @@ class DedicatedMoreCatalogLocalizationTest extends TestCase
             }
         }
 
-        $this->assertSame(42, $maps);
-        $this->assertSame(276, $translatedFields, 'Remaining dedicated group must add 69 reviewed texts to each target locale.');
+        $this->assertSame(45, $maps);
+        $this->assertSame(288, $translatedFields, 'Expected 72 reviewed texts in each target locale.');
     }
 
     public function test_locale_loader_selects_every_nested_map_and_preserves_contract_literals(): void
@@ -159,28 +159,28 @@ class DedicatedMoreCatalogLocalizationTest extends TestCase
     {
         $markers = [
             'ru' => [
-                'cloud' => ['с гибкостью облака.', 'Почасовая оплата'],
+                'cloud' => ['с гибкостью облака.', 'Почасовая оплата', 'EPYC · до 96 ядер', 'до 1 ТБ оперативной памяти ECC', 'Массив NVMe по индивидуальной конфигурации'],
                 'custom' => ['который вы задумали.', 'Базовый: 8-ядерный CPU', 'Совместное проектирование с вашей командой', 'Каков минимальный срок?'],
                 'ecommerce' => ['готовы к распродаже.', 'Настроенные MySQL/MariaDB', 'Дежурная команда на время кампании'],
                 'budget' => ['по цене VPS.', 'Не станет ли старое оборудование проблемой?'],
                 'managed' => ['мы — сервером.', 'Мониторинг + ежемесячные обновления', 'Прозрачные ежемесячные отчёты', 'Чем именно вы управляете?'],
             ],
             'az' => [
-                'cloud' => ['bulud çevikliyi ilə.', 'Saatlıq ödəniş'],
+                'cloud' => ['bulud çevikliyi ilə.', 'Saatlıq ödəniş', 'EPYC · 96 nüvəyədək', '1 TB-dək ECC operativ yaddaş', 'Fərdi konfiqurasiyalı NVMe massivi'],
                 'custom' => ['tam özü.', 'Baza: 8 nüvəli CPU', 'Komandanızla birgə mühəndislik', 'Minimum müddət nə qədərdir?'],
                 'ecommerce' => ['endirim gününə hazır.', 'Sazlanmış MySQL/MariaDB', 'Kampaniya növbətçi komandası'],
                 'budget' => ['VPS qiymətinə.', 'Köhnə avadanlıq problem yaratmır?'],
                 'managed' => ['server bizdədir.', 'Monitorinq + aylıq yeniləmələr', 'Şəffaf aylıq hesabatlar', 'Dəqiq olaraq nələri idarə edirsiniz?'],
             ],
             'fr' => [
-                'cloud' => ['avec l’agilité du cloud.', 'Facturation horaire'],
+                'cloud' => ['avec l’agilité du cloud.', 'Facturation horaire', 'EPYC · jusqu’à 96 cœurs', 'jusqu’à 1 To de RAM ECC', 'Ensemble de disques NVMe personnalisé'],
                 'custom' => ['que vous avez en tête.', 'Base : CPU 8 cœurs', 'Co-ingénierie avec votre équipe', 'Quelle est la durée minimale ?'],
                 'ecommerce' => ['prêts pour les jours de promotion.', 'MySQL/MariaDB optimisés', 'Équipe d’astreinte pour les campagnes'],
                 'budget' => ['au prix d’un VPS.', 'Un matériel plus ancien pose-t-il problème ?'],
                 'managed' => ['nous gérons le serveur.', 'Supervision + correctifs mensuels', 'Rapports mensuels transparents', 'Que gérez-vous exactement ?'],
             ],
             'ar' => [
-                'cloud' => ['بمرونة السحابة.', 'فوترة بالساعة'],
+                'cloud' => ['بمرونة السحابة.', 'فوترة بالساعة', 'EPYC · حتى 96 نواة', 'حتى 1 تيرابايت من ذاكرة ECC', 'مصفوفة أقراص NVMe مخصصة'],
                 'custom' => ['الذي تتصوره.', 'أساسي: CPU من 8 أنوية', 'هندسة مشتركة مع فريقك', 'ما الحد الأدنى للمدة؟'],
                 'ecommerce' => ['جاهزة ليوم العروض.', 'MySQL/MariaDB مضبوطان', 'فريق مناوب للحملات'],
                 'budget' => ['بسعر VPS.', 'هل يسبب العتاد الأقدم مشكلة؟'],
