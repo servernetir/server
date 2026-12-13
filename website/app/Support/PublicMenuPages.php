@@ -54,7 +54,7 @@ final class PublicMenuPages
         foreach (['email', 'blacklist', 'global-ping', 'global-http', 'pagespeed'] as $type) {
             $pages[InternationalMarket::productKey('lookup', $type)] = ['/lookup/'.$type, 'lookup', compact('type')];
         }
-        foreach (['remote', 'web-design', 'cloud-phone', 'bpmn-designer'] as $slug) {
+        foreach (['remote', 'web-design', 'seo-services', 'cloud-phone', 'bpmn-designer'] as $slug) {
             $pages[InternationalMarket::productKey('solution', $slug)] = ['/solutions/'.$slug, 'solution', compact('slug')];
         }
         foreach ($pages as $id => [$path, $route, $params]) {
@@ -84,7 +84,7 @@ final class PublicMenuPages
             'en.hub.dns' => is_array(config('toolhub.dns.'.$locale)),
             'en.hub.network' => is_array(config('toolhub.network.'.$locale)),
             'en.lookup' => is_array(config('lookup-record-copy.'.$params['type'].'.'.$locale)),
-            'en.solution' => $params['slug'] === 'web-design'
+            'en.solution' => in_array($params['slug'], ['web-design', 'seo-services'], true)
                 ? self::fullSolutionReady($params['slug'], $locale)
                 : is_array(config('solutions.'.$params['slug'].'.'.$locale)),
             'en.solutions.index' => is_array(config('solutions.remote.'.$locale)),
