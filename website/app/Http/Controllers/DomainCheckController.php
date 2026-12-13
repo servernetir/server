@@ -42,7 +42,10 @@ class DomainCheckController extends Controller
 
     public function __invoke(Request $request, DomainSearch $search, TldPriceBook $book): JsonResponse
     {
-        $data = $request->validate(['domain' => 'required|string|max:100']);
+        $data = $request->validate([
+            'domain' => 'required|string|max:100',
+            'exact_only' => 'sometimes|boolean',
+        ]);
 
         [$name, $ext] = $this->split($this->normalise($data['domain']));
 
@@ -59,14 +62,17 @@ class DomainCheckController extends Controller
         | و ترافیکِ بی‌مورد به رجیستراری که حسابش قبلاً علامت خورده.
         */
         $primaryTld = $ext !== '' ? $ext : 'com';
-        $tlds = array_values(array_unique(array_merge([$primaryTld], self::SUGGEST)));
+        // The home form offers other suffixes on demand. Older clients still
+        // receive the same bounded list of priced alternatives by default.
+        $exactOnly = (bool) ($data['exact_only'] ?? false);
+        $tlds = $exactOnly ? [$primaryTld] : array_values(array_unique(array_merge([$primaryTld], self::SUGGEST)));
 
         // The common available-name path needs one exact quote, across all
         // eligible suppliers, rather than waiting for eight alternative names.
         $rows = $search->search($name, [$primaryTld]);
         $primaryLookupOk = $search->lookupOk();
         $primaryRow = collect($rows)->first(fn ($row) => ($row['domain'] ?? '') === $name.'.'.$primaryTld);
-        if ($primaryRow && ($primaryRow['status'] ?? '') === 'unavailable') {
+        if (! $exactOnly && $primaryRow && ($primaryRow['status'] ?? '') === 'unavailable') {
             $alternatives = array_slice(array_values(array_diff(self::SUGGEST, [$primaryTld])), 0, self::MAX_SUGGESTIONS);
             $rows = array_merge($rows, $search->search($name, $alternatives));
         }

@@ -297,6 +297,27 @@ class DomainProcurementTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_home_exact_mode_awaits_only_the_requested_name_and_legacy_clients_still_get_alternatives(): void
+    {
+        $account = $this->account();
+        $caps = $account->capabilities;
+        foreach (['net', 'org', 'io'] as $suffix) {
+            $caps['tlds'][$suffix] = $caps['tlds']['com'];
+        }
+        $account->update(['capabilities' => $caps]);
+        $this->remote[$account->id] = ['available' => false];
+        $this->postJson('/api/domain-check', ['domain' => 'example.com', 'exact_only' => true])
+            ->assertOk()->assertJsonPath('lookup_ok', true)->assertJsonPath('result.state', 'taken')
+            ->assertJsonPath('result.orderable', false)->assertJsonPath('suggestions', []);
+        $this->assertSame(['example.com'], array_column($this->calls, 1));
+        $this->calls = [];
+        $this->postJson('/api/domain-check', ['domain' => 'example.com'])
+            ->assertOk()->assertJsonPath('result.state', 'taken');
+        $this->assertSame(['example.com', 'example.net', 'example.org', 'example.io'], array_column($this->calls, 1));
+        $this->assertDatabaseCount('domain_quotes', 0);
+        Http::assertNothingSent();
+    }
+
     public function test_unfunded_offer_does_not_override_conflicting_or_unverified_availability(): void
     {
         $a = $this->account();
