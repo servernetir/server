@@ -1,0 +1,28 @@
+{
+  "slug": "cloud-hosting-vs-shared-hosting",
+  "type": "blog",
+  "english_content_sha256": "adc7becf21ccdb8d18d55285c385b00d3e9c1b8f32548e04b3ce3cf209404d52",
+  "sections": 4,
+  "translations": {
+    "fr": {
+      "title": "Hébergement cloud ou mutualisé, que choisir ?",
+      "excerpt": "Comparez le partage des ressources, l’évolution de la capacité et la disponibilité.",
+      "content": "<p>Le choix dépend de votre trafic, de vos besoins d’exploitation et du coût d’une interruption. La différence principale tient à la façon dont les ressources sont fournies.</p>\n<h2>Comment fonctionne l’hébergement mutualisé ?</h2>\n<p>Plusieurs sites partagent le CPU, la mémoire et le stockage d’un serveur. C’est une solution accessible pour un blog ou un petit site. Une forte charge sur un autre site peut affecter les performances si l’hébergeur ne l’isole pas suffisamment.</p>\n<h2>Que change le cloud ?</h2>\n<p>Le cloud utilise un ensemble de serveurs pour fournir des ressources. La capacité peut évoluer plus facilement pendant un pic de trafic. La redondance dépend du plan et de l’architecture de l’application. Une instance unique peut subir une interruption.</p>\n<h2>Quelle offre convient à votre site ?</h2>\n<p>L’hébergement mutualisé convient à un trafic faible et prévisible et à une équipe ayant peu de temps pour l’administration. Pour des pics marqués ou un site marchand, vérifiez si l’offre cloud peut augmenter les ressources et si elle répond à vos besoins de sauvegarde et de reprise.</p>\n<h2>Préparer une migration</h2>\n<p>Comparez les coûts, les limites et le temps de reprise attendu. Avant de déplacer le site, testez la copie, les sauvegardes et la bascule DNS. Le niveau d’interruption dépend de la préparation et de l’application.</p>"
+    },
+    "ru": {
+      "title": "Облачный или обычный хостинг для сайта",
+      "excerpt": "Разбираемся, как отличаются распределение ресурсов, масштабирование и доступность.",
+      "content": "<p>Выбор зависит от трафика, требований к сопровождению и стоимости простоя. Основное различие в том, как выделяются ресурсы.</p>\n<h2>Как устроен общий хостинг</h2>\n<p>Несколько сайтов делят процессор, память и диски сервера. Это доступный вариант для блога или небольшого сайта. Если нагрузка соседнего сайта не изолирована, её всплеск может повлиять на скорость вашего сайта.</p>\n<h2>Что меняется в облаке</h2>\n<p>Облачная платформа предоставляет ресурсы из группы серверов и обычно упрощает увеличение мощности при пиковом трафике. Отказоустойчивость зависит от тарифа и архитектуры приложения. Единственный экземпляр приложения может быть недоступен при сбое.</p>\n<h2>Что выбрать для сайта</h2>\n<p>Для небольшого и предсказуемого трафика обычно подходит общий хостинг с простым обслуживанием. Для магазина или частых пиков проверьте возможности масштабирования и условия резервного копирования и восстановления в облаке.</p>\n<h2>Подготовка переноса</h2>\n<p>Сравните расходы, лимиты и ожидаемое время восстановления. До переноса протестируйте копию сайта, резервное восстановление и смену DNS. Продолжительность перерыва зависит от подготовки и устройства приложения.</p>"
+    },
+    "az": {
+      "title": "Bulud hostinqi və paylaşılan hostinq arasında seçim",
+      "excerpt": "Resursların bölünməsini, genişlənmə imkanlarını və əlçatanlığı müqayisə edin.",
+      "content": "<p>Seçim ziyarətçi yükündən, texniki xidmət imkanlarından və mümkün fasilənin xərcindən asılıdır. Əsas fərq resursların necə təmin edilməsidir.</p>\n<h2>Paylaşılan hostinq necə işləyir?</h2>\n<p>Bir neçə sayt eyni serverin prosessorunu, yaddaşını və diskini paylaşır. Bloq və ya kiçik sayt üçün əlverişlidir. Digər saytın yükü lazımi şəkildə izolə edilməyibsə, onun trafik artımı saytınızın sürətinə təsir göstərə bilər.</p>\n<h2>Buludda nə dəyişir?</h2>\n<p>Bulud platforması bir qrup serverdən resurs təqdim edir və trafik artdıqda genişlənməni asanlaşdıra bilər. Davamlılıq seçilən tarifdən və tətbiqin arxitekturasından asılıdır. Tək instansiya nasazlıq zamanı dayana bilər.</p>\n<h2>Saytınıza hansı seçim uyğundur?</h2>\n<p>Az və proqnozlaşdırılan trafik üçün paylaşılan hostinq sadə seçimdir. Mağaza və ya tez-tez trafik sıçrayışları üçün bulud tarifində resurs artırma, ehtiyat nüsxə və bərpa imkanlarını yoxlayın.</p>\n<h2>Köçürməyə hazırlıq</h2>\n<p>Xərcləri, limitləri və bərpa müddətini müqayisə edin. Köçürmədən əvvəl saytın nüsxəsini, ehtiyatdan bərpanı və DNS keçidini sınayın. Fasilə müddəti hazırlıqdan və tətbiqin quruluşundan asılıdır.</p>"
+    },
+    "ar": {
+      "title": "الاستضافة السحابية أم المشتركة لموقعك؟",
+      "excerpt": "قارن طريقة توزيع الموارد وإمكانية التوسع وتوافر الخدمة.",
+      "content": "<p>يعتمد الاختيار على حركة الزيارات ومتطلبات التشغيل وتكلفة التوقف. يكمن الفرق الأساسي في طريقة تخصيص الموارد.</p>\n<h2>كيف تعمل الاستضافة المشتركة؟</h2>\n<p>تشارك عدة مواقع المعالج والذاكرة والتخزين على خادم واحد. يناسب هذا الخيار المدونات والمواقع الصغيرة. إذا غاب العزل الكافي، فقد تؤثر قفزة في حمل موقع آخر على سرعة موقعك.</p>\n<h2>ما الذي تغيّره الاستضافة السحابية؟</h2>\n<p>توفر المنصة الموارد من مجموعة خوادم وقد تسهّل زيادة السعة عند ارتفاع الزيارات. يعتمد التوافر على الخطة وبنية التطبيق. قد يتوقف التطبيق إذا كان يعمل على مثيل واحد وتعطل ذلك المثيل.</p>\n<h2>ما الأنسب لموقعك؟</h2>\n<p>تناسب الاستضافة المشتركة عادة حركة الزيارات المنخفضة والمتوقعة وفريقاً محدود الوقت للإدارة. إذا كنت تدير متجراً أو تتكرر لديك ذروات الزيارات، فتحقق من مرونة الموارد والنسخ الاحتياطي والاستعادة في الخطة السحابية.</p>\n<h2>الاستعداد للنقل</h2>\n<p>قارن التكاليف والحدود ووقت الاستعادة المتوقع. جرّب نسخة الموقع والاستعادة وتبديل DNS قبل النقل. يتوقف أثر الانقطاع على التحضير وطريقة عمل التطبيق.</p>"
+    }
+  }
+}
