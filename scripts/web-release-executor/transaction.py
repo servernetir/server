@@ -44,6 +44,7 @@ import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
 import finance_sidebar_scope as finance_sidebar
+import renewal_card_scope as renewal_card
 import domain_lookup_exact_scope as domain_lookup_exact
 import finance_mobile_scope as finance_mobile
 import domain_lookup_scope as domain_lookup
@@ -301,6 +302,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_finance_center_transaction_scope')
     if release == finance_sidebar.RELEASE and not finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_sidebar_transaction_scope')
+    if release == renewal_card.RELEASE and not renewal_card.matches(rows, renewal_card.ROWS_DIGEST):
+        raise ReleaseError('invalid_renewal_card_transaction_scope')
     if release == domain_lookup_exact.RELEASE and not domain_lookup_exact.matches(rows, domain_lookup_exact.ROWS_DIGEST):
         raise ReleaseError('invalid_domain_lookup_exact_transaction_scope')
     if release == finance_mobile.RELEASE and not finance_mobile.matches(rows, finance_mobile.ROWS_DIGEST):

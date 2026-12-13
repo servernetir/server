@@ -1,6 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {quote, compare} = require('../../public/assets/js/finance-center.js');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const {compileFunction} = require('node:vm');
+
+// The site serves a classic script, while package.json treats .js files as ESM.
+const filename = join(__dirname, '../../public/assets/js/finance-center.js');
+const scriptModule = {exports: {}};
+compileFunction(readFileSync(filename, 'utf8'), ['module'], {filename})(scriptModule);
+const {quote, compare} = scriptModule.exports;
 
 const payments = [
     {payment_id:'1',ref_id:'10',gross_irr:'1050',fee_irr:'50',status:'unmatched',paid_tehran:'2026-11-10 10:00:00'},

@@ -106,6 +106,7 @@ import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
 import finance_sidebar_scope as finance_sidebar
+import renewal_card_scope as renewal_card
 import domain_lookup_exact_scope as domain_lookup_exact
 import finance_mobile_scope as finance_mobile
 import domain_lookup_scope as domain_lookup
@@ -228,6 +229,7 @@ PROFILE_NAMES = {
     reception_ring_preference.RELEASE: reception_ring_preference.RELEASE + '-profile.json',
     finance_center.RELEASE: finance_center.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    renewal_card.RELEASE: renewal_card.RELEASE + '-profile.json',
     domain_lookup_exact.RELEASE: domain_lookup_exact.RELEASE + '-profile.json',
     finance_mobile.RELEASE: finance_mobile.RELEASE + '-profile.json',
     domain_lookup.RELEASE: domain_lookup.RELEASE + '-profile.json',
@@ -388,6 +390,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      reception_ring_preference.RELEASE,
                                      finance_center.RELEASE,
                                      finance_sidebar.RELEASE,
+                                     renewal_card.RELEASE,
                                      domain_lookup_exact.RELEASE,
                                      finance_mobile.RELEASE,
                                      domain_lookup.RELEASE,
@@ -476,6 +479,8 @@ def profile(release=RELEASE):
         require(finance_center.matches(enrolled, finance_center.PROFILE_DIGEST), 'invalid_finance_center_profile')
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == renewal_card.RELEASE:
+        require(renewal_card.matches(enrolled, renewal_card.PROFILE_DIGEST), 'invalid_renewal_card_profile')
     if release == domain_lookup_exact.RELEASE:
         require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST), 'invalid_domain_lookup_exact_profile')
     if release == finance_mobile.RELEASE:
@@ -900,6 +905,10 @@ def validate_scope(rows, enrolled):
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
                 'invalid_finance_sidebar_scope')
         return
+    if release == renewal_card.RELEASE:
+        require(renewal_card.matches(enrolled, renewal_card.PROFILE_DIGEST) and renewal_card.matches(rows, renewal_card.ROWS_DIGEST),
+                'invalid_renewal_card_scope')
+        return
     if release == domain_lookup_exact.RELEASE:
         require(domain_lookup_exact.matches(enrolled, domain_lookup_exact.PROFILE_DIGEST) and domain_lookup_exact.matches(rows, domain_lookup_exact.ROWS_DIGEST),
                 'invalid_domain_lookup_exact_scope')
@@ -1258,6 +1267,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_admin_radar_overlays')
     if enrolled['release'] == storage_box_access.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_access_overlays')
+    if enrolled['release'] == renewal_card.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_renewal_card_overlays')
     if enrolled['release'] == storage_box_preview.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_storage_box_preview_overlays')
     if enrolled['release'] == aeza_suspension.RELEASE:

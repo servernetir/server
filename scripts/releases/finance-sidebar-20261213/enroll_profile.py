@@ -23,14 +23,14 @@ RELEASE = 'finance-sidebar-20261213'
 NEW = {RELEASE + '-profile.json', 'finance_sidebar_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "aeda7e16f671ec3aec7c7b02784a36a78b17b396c0184f0a171795abca2fe704",
-    "transaction.py": "ca966e515fa8b6459dfa2359d9ecdf8a00dd99c72ee85fdf558ad01804061df0",
-    "release_operator.py": "ec65f26ec53de83eee0d053ec4c021953374677d88542e10062802aa23de7d0a"
+    "bundle.py": "aa0b02645623737bc6a8a019d585acdab9c9178cb4a6402a0d13d911fb8c3d76",
+    "transaction.py": "c39718bc4d4bd02b053a36498084e63a62332c40dbb886511b094e0c8c0c53af",
+    "release_operator.py": "34f58fd142150923837ec14e83fbc77251f53a638f871089441ff94b72d7bea3"
 }
 AFTER = {
-    "bundle.py": "b923e3f9d32e3efb656149f3385e66392ae6ba378b6a37ccac2aab06a170313b",
-    "transaction.py": "79e2fbe6476874d4eb899116c42181d7a8817581fd38c0b44e3a50dec9760c3e",
-    "release_operator.py": "e83d5500092553a3ea24233f94a5479dc62a6fefa3fb5c467bc297c345a227ae",
+    "bundle.py": "8315790467f52192120bb730d5a6e23670d4345c30a07edbe4dd85ebb5927d74",
+    "transaction.py": "f6e57ffbeff2bbe2080c94d71cb671f80d0b59b053dd5145cf1266107723fdf0",
+    "release_operator.py": "21965409804a7ab71f4ab1d3711c9f975bc0c6fa5ff5107da556b87a40c171db",
     "finance-sidebar-20261213-profile.json": "c30b182b1962545ea01d42b90d8231552583ab73a2d848ee79d1d40dc932c005",
     "finance_sidebar_scope.py": "2df7941dfe986e513512fe907047be724dedab8ee884dc5622e3cdf8da58350c"
 }
