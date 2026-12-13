@@ -522,7 +522,11 @@ html[data-theme="light"] .dsx-offer-badge,html[data-theme="light"] .dsx-price .d
     if (st === 'taken') { cls = 'taken'; pill = T.taken_pill; note = T.taken_note; }
     else if (st === 'unchecked') { cls = 'warn'; pill = T.unchecked_pill; note = T.unchecked_note; }
     else if (st === 'unsupported') { cls = 'taken'; pill = T.unsupported_pill; note = T.unsupported_note; }
-    else if (st === 'no_price' && r.reason === 'registration_paused') { cls = 'warn'; pill = T.free_pill; note = T.not_orderable_pill; }
+    else if (st === 'no_price' && r.reason === 'registration_paused') {
+      cls = r.is_premium ? 'prem' : 'warn';
+      pill = T.free_pill;
+      note = (r.is_premium ? T.premium_pill + ' · ' : '') + T.not_orderable_pill;
+    }
     else if (st === 'no_price') { cls = 'no'; pill = T.no_price_pill; note = promotionExpired ? D.promotion_expired : ((fxMissing || r.reason === 'fx_unavailable') ? T.fx_unavailable : T.no_price); }
     else {
       var prem = st === 'premium'; cls = prem ? 'prem' : 'free'; pill = prem ? T.premium_pill : T.free_pill; note = prem ? T.premium_note : T.free_note;

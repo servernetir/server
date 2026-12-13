@@ -2710,7 +2710,7 @@ return [
     'dsr_not_orderable_pill' => 'فعلاً قابل سفارش نیست',
     'dsr_premium_note' => 'دامنهٔ ویژه — قیمت متفاوت با نرخ عادی',
     'dsr_free_note' => 'آزاد و قابل ثبت',
-    'dsr_premium_pill' => 'ویژه',
+    'dsr_premium_pill' => 'پریمیوم',
     'dsr_free_pill' => 'آزاد',
     'dsr_price_unit' => 'تومان / سال',
     'dsr_register_btn' => 'ثبت دامنه',

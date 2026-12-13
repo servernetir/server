@@ -311,11 +311,12 @@ class DomainSearch
                         if ($e->reason === 'domain_unavailable') {
                             $row['status'] = 'unavailable';
                             $row['reason'] = 'registered';
-                        } elseif ($e->reason === 'registration_paused') {
+                        } elseif ($e->reason === 'registration_paused' && $e->availableIsPremium !== null) {
                             // Verified availability without a sale offer. Preserve the
                             // no_price contract and let progressive discovery continue.
-                            $row['status'] = 'available';
+                            $row['status'] = $e->availableIsPremium ? 'premium' : 'available';
                             $row['available'] = true;
+                            $row['is_premium'] = $e->availableIsPremium;
                             $row['reason'] = 'registration_paused';
                         } else {
                             $this->lookupOk = false;

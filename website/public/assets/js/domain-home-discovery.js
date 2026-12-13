@@ -99,7 +99,9 @@
     }
     const suggestions = alts.map(s => '<a class="dr-alt" href="' + esc(safeHref(s.cart_url)) + '"><b dir="ltr">' + esc(s.domain)
       + '</b><i>' + promotion(s) + esc(digits(s.price)) + (s.period_label ? ' <small>' + esc(s.period_label) + '</small>' : '') + '</i></a>').join('');
-    const message = isExpired ? t.i18nPromotionExpired : paused ? t.i18nAvailable : taken ? t.i18nTaken
+    const availableLabel = r.is_premium === true && t.i18nPremium
+      ? t.i18nAvailable + ' · ' + t.i18nPremium : t.i18nAvailable;
+    const message = isExpired ? t.i18nPromotionExpired : paused ? availableLabel : taken ? t.i18nTaken
       : state === 'unsupported' ? t.i18nUnsupported
       : state === 'no_price' || state === 'noPrice' ? t.i18nNoprice : t.i18nUnchecked;
     const shortcuts = paused || (taken && !suggestions) ? quickChecks(domain) : '';

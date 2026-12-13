@@ -297,6 +297,70 @@ class DomainProcurementTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_premium_availability_survives_sales_policy_without_offering_standard_price_or_checkout(): void
+    {
+        $a = $this->account();
+        $b = $this->account('joker');
+        foreach ([$a, $b] as $account) {
+            $caps = $account->capabilities;
+            $caps['tlds']['parts'] = array_replace($caps['tlds']['com'], ['premium' => false]);
+            $account->update(['capabilities' => $caps]);
+            $this->remote[$account->id] = ['premium' => true];
+        }
+        $this->postJson('/api/domain-check', ['domain' => 'EXAMPLE.PARTS', 'exact_only' => true])
+            ->assertOk()->assertJsonPath('lookup_ok', true)->assertJsonPath('result.domain', 'example.parts')
+            ->assertJsonPath('result.available', true)->assertJsonPath('result.is_premium', true)
+            ->assertJsonPath('result.state', 'no_price')->assertJsonPath('result.registration_paused', true)
+            ->assertJsonPath('result.orderable', false)->assertJsonPath('result.price', null)
+            ->assertJsonPath('result.cart_url', null)->assertJsonPath('suggestions', [])
+            ->assertDontSee('premium_not_supported')->assertDontSee('account_id');
+        $this->postJson('/api/domains/search', ['q' => 'example.parts', 'tlds' => ['parts']])
+            ->assertOk()->assertJsonPath('lookup_ok', true)->assertJsonPath('results.0.available', true)
+            ->assertJsonPath('results.0.is_premium', true)->assertJsonPath('results.0.state', 'no_price')
+            ->assertJsonPath('results.0.orderable', false)->assertJsonPath('results.0.quote_id', null)
+            ->assertJsonPath('results.0.reason', 'registration_paused');
+        $this->assertSame([], $this->probes);
+        $this->assertReason('no_eligible_supplier', fn () => $this->procurement->quote('example.parts', 'create', 12));
+        $this->assertDatabaseCount('domain_quotes', 0);
+
+        // A second supplier can sell premium, but cannot currently fund this quote.
+        $caps = $b->capabilities;
+        $caps['tlds']['parts']['premium'] = true;
+        $b->update(['capabilities' => $caps]);
+        $this->remote[$b->id]['balance_minor'] = 1;
+        $this->postJson('/api/domain-check', ['domain' => 'example.parts'])->assertOk()
+            ->assertJsonPath('result.is_premium', true)->assertJsonPath('result.registration_paused', true)
+            ->assertJsonPath('result.orderable', false)->assertJsonPath('result.cart_url', null);
+        $this->assertDatabaseCount('domain_quotes', 0);
+        $this->remote[$b->id]['balance_minor'] = 10000;
+        $this->postJson('/api/domain-check', ['domain' => 'example.parts'])->assertOk()
+            ->assertJsonPath('result.state', 'premium')->assertJsonPath('result.is_premium', true)
+            ->assertJsonPath('result.orderable', true)->assertJsonPath('result.registration_paused', false);
+        $this->assertDatabaseCount('domain_quotes', 1);
+        Http::assertNothingSent();
+    }
+
+    public function test_premium_restriction_requires_valid_consistent_availability_across_all_suppliers(): void
+    {
+        $a = $this->account();
+        $b = $this->account('joker');
+        $caps = $a->capabilities;
+        $caps['tlds']['com']['premium'] = false;
+        foreach ([$a, $b] as $account) $account->update(['capabilities' => $caps]);
+        $this->remote[$a->id] = ['premium' => true];
+        foreach ([['throw' => true], ['available' => false], ['available' => null], ['period_months' => 24],
+            ['valid_until' => now()->subMinute()->toIso8601String()], ['provider_debit_minor' => -1],
+            ['premium' => false, 'balance_minor' => 0]] as $invalid) {
+            $this->remote[$b->id] = $invalid + ['premium' => true];
+            $this->postJson('/api/domain-check', ['domain' => 'example.com', 'exact_only' => true])
+                ->assertOk()->assertJsonPath('lookup_ok', false)->assertJsonPath('result.state', 'unchecked')
+                ->assertJsonPath('result.available', false)->assertJsonPath('result.registration_paused', false)
+                ->assertJsonPath('result.orderable', false)->assertJsonPath('result.price', null);
+        }
+        $this->assertDatabaseCount('domain_quotes', 0);
+        Http::assertNothingSent();
+    }
+
     public function test_home_exact_mode_awaits_only_the_requested_name_and_legacy_clients_still_get_alternatives(): void
     {
         $account = $this->account();

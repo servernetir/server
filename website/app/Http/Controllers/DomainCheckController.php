@@ -115,6 +115,7 @@ class DomainCheckController extends Controller
                 : DomainSearch::STATE_UNCHECKED,
             'orderable' => ! $paused && ($primary['orderable'] ?? false) && (int) ($primary['quote_id'] ?? 0) > 0,
             'registration_paused' => $paused,
+            'is_premium' => (bool) ($primary['is_premium'] ?? false),
             'price'     => $paused ? null : $this->priceLabel($primary),
             'cart_url'  => $paused ? null : $this->checkoutUrl($primary, $fqdn),
             'period_label' => $this->periodLabel(['min_years' => max(1, (int) ($primary['period_years'] ?? 1))]),
