@@ -45,6 +45,17 @@ function setup(fetcher,locale='en',query='',options={}) {
  return {dom,w,doc:w.document,clock,scrolls};
 }
 function search(env,term) {env.doc.getElementById('dm-q').value=term;env.doc.getElementById('dm-form').dispatchEvent(new env.w.Event('submit',{cancelable:true}));}
+test('a paused premium result is clearly marked and never carries an order link',async()=>{
+ const e=setup(async()=>response([row('brand.parts',{state:'no_price',status:'premium',is_premium:true,
+  orderable:false,reason:'registration_paused',quote_id:null,price_toman:null})]),'fa');
+ try{
+  search(e,'brand.parts');await settle();
+  const item=e.doc.querySelector('.dsx-row[data-primary]');
+  assert.equal(item.dataset.state,'no_price');assert.match(item.textContent,/آزاد/);
+  assert.match(item.textContent,/پریمیوم/);assert.match(item.textContent,/فعلاً قابل سفارش نیست/);
+  assert.equal(item.querySelector('.dsx-buy, .dsx-price strong'),null);
+ }finally{e.w.close();}
+});
 test('automatic queue requests one unique suffix at a time, respects the interval, and never overlaps',async()=>{
  const calls=[],pending=[];let active=0,maxActive=0;
  const e=setup((_url,opt)=>{const body=JSON.parse(opt.body);calls.push({body,at:e.clock.now()});active++;maxActive=Math.max(maxActive,active);return new Promise(resolve=>pending.push(results=>{active--;resolve(response(results));}));},'en','',{tlds:{first:['net','com'],rest:[['org','net'],['dev']]}});

@@ -122,6 +122,20 @@ test('confirmed but paused names have no cart or price, shortcuts run an exact f
  }finally{e.w.close();}
 });
 
+test('a blocked premium name is visibly available without a retry button, checkout or price',async()=>{
+ for(const [locale,available,premium,paused] of [['fa','آزاد','پریمیوم','فعلاً قابل سفارش نیست'],['en','Available','Premium','Not orderable']]){
+  const e=setup(async()=>response({domain:'brand.parts',state:'no_price',is_premium:true,registration_paused:true,orderable:false}),locale);
+  try{
+   submit(e,'BRAND.PARTS');await settle();
+   const result=e.doc.getElementById('discovery-domain-result');
+   assert.equal(result.dataset.state,'paused');
+   for(const label of [available,premium,paused])assert.ok(result.textContent.includes(label),label);
+   assert.equal(result.querySelector('.ddh-cart, .dr-price, .ddh-retry'),null);
+   assert.ok(result.querySelector('button[data-check="brand.com"]'));
+  }finally{e.w.close();}
+ }
+});
+
 test('retry a timeout without showing taken, then discard the quote on edit',async()=>{
  let calls=0;
  const e=setup(async(_url,opt)=>{

@@ -104,6 +104,7 @@ class DomainProcurement
         }
         $best = null;
         $failures = [];
+        $blockedClasses = [];
         $unavailable = 0;
         foreach ($accounts->orderBy('id')->get() as $account) {
             try {
@@ -120,16 +121,20 @@ class DomainProcurement
             } catch (\Throwable $e) {
                 $reason = $e instanceof DomainProcurementException || $e instanceof DomainProviderException
                     ? $e->reason : 'supplier_quote_failed';
+                if ($e instanceof DomainProcurementException && $e->availableIsPremium !== null) {
+                    $blockedClasses[] = $e->availableIsPremium;
+                }
                 $failures[] = ['account_id' => $account->id, 'reason' => $reason];
                 Log::notice('Domain supplier quote excluded', ['account_id' => $account->id, 'reason' => $reason]);
             }
         }
         if ($best === null) {
-            // Only unanimous, verified availability can survive a funding rejection.
-            // No quote is persisted. Keep checkout, renewal and mixed errors fail-closed.
+            // Require every response to confirm the same available price class.
+            // A supplier error string alone is never evidence of availability.
             if ($this->searchReads && $operation === 'create' && $unavailable === 0
-                && array_unique(array_column($failures, 'reason')) === ['registration_paused']) {
-                throw new DomainProcurementException('registration_paused');
+                && $blockedClasses !== [] && count($blockedClasses) === count($failures)
+                && count(array_unique($blockedClasses)) === 1) {
+                throw new DomainProcurementException('registration_paused', $blockedClasses[0]);
             }
             // An authentication/price error must never become a taken result.
             throw new DomainProcurementException($unavailable > 0 && $failures === []
@@ -372,9 +377,6 @@ class DomainProcurement
             || ! preg_match('/\A[A-Z]{3}\z/D', (string) ($q['currency'] ?? ''))) {
             throw new DomainProcurementException('supplier_quote_invalid');
         }
-        if ($q['premium'] && ($account->tldCapabilities($tld)['premium'] ?? false) !== true) {
-            throw new DomainProcurementException('premium_not_supported');
-        }
         if (isset($options['premium']) && $options['premium'] !== $q['premium']) {
             throw new DomainProcurementException('supplier_quote_changed');
         }
@@ -386,6 +388,13 @@ class DomainProcurement
         $debit = $q['provider_debit_minor'] ?? $q['amount_minor'];
         if (! is_int($debit) || $debit < 1 || $debit > $q['amount_minor']) {
             throw new DomainProcurementException('supplier_quote_invalid');
+        }
+        // Only a valid, unexpired exact-name create response can survive a
+        // sales restriction as a read-only result. Never persist an offer here.
+        $availableIsPremium = $this->searchReads && $operation === 'create' && $bound === null
+            ? $q['premium'] : null;
+        if ($q['premium'] && ($account->tldCapabilities($tld)['premium'] ?? false) !== true) {
+            throw new DomainProcurementException('premium_not_supported', $availableIsPremium);
         }
         $fx = $this->rate($q['currency']);
         if ($this->searchReads) {
@@ -401,8 +410,7 @@ class DomainProcurement
             throw new DomainProcurementException('supplier_balance_insufficient');
         }
         if ($balance['balance_minor'] < $debit) {
-            throw new DomainProcurementException($this->searchReads && $operation === 'create'
-                ? 'registration_paused' : 'supplier_balance_insufficient');
+            throw new DomainProcurementException('supplier_balance_insufficient', $availableIsPremium);
         }
         $priced = $this->costedOffer($tld, $q);
         $fx = $priced['fx_snapshot']; $numerator = $priced['comparison_numerator'];

@@ -79,6 +79,9 @@
             <span style="{{ $noteStyle }}">{{ __('ui.dsr_unsupported_note') }}</span>
           @elseif($st === 'no_price' && ($r['reason'] ?? '') === 'registration_paused')
             <span class="pnl-pill ok">{{ __('ui.dsr_free_pill') }}</span>
+            @if($r['is_premium'] ?? false)
+              <span class="pnl-pill warn">{{ __('ui.dsr_premium_pill') }}</span>
+            @endif
             <span style="{{ $noteStyle }}">{{ __('ui.dsr_not_orderable_pill') }}</span>
           @elseif($st === 'no_price')
             <span class="pnl-pill warn">{{ __('ui.dsr_no_price_pill') }}</span>
