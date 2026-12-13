@@ -256,6 +256,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(base_path('routes/radar.php'));
+        $this->loadRoutesFrom(base_path('routes/hosting-market.php'));
+        if ($this->app->runningInConsole()) {
+            $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, static function ($schedule): void {
+                $schedule->command('hosting:market')->everyMinute()
+                    ->when(static fn () => app(\App\Services\HostingMarket\MarketReports::class)->due())
+                    ->runInBackground();
+            });
+        }
         \Illuminate\Support\Facades\Auth::extend('host-session', function ($app, $name, $config) {
             $guard = new \App\Auth\HostSessionGuard(
                 $name,

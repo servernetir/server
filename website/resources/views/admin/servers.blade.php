@@ -2,15 +2,9 @@
 @section('title', 'سرورهای تحویل')
 @section('nav_servers', 'on')
 @section('content')
-
+@include('admin.partials.market-desk',['tab'=>'servers'])
+<div class="mk-area">
 <div class="ad-panel">
-  <div class="ad-panel-h"><h2>سرورهای تحویل</h2></div>
-  <p style="padding:0 18px;color:var(--muted);font-size:13.5px;line-height:1.9">
-    سرورهایی که سرویسِ مشتری روی آن‌ها ساخته می‌شود. برای WHM/cPanel تحویل
-    <b>خودکار</b> است (توکنِ API لازم است)؛ VPS و اختصاصی فعلاً تحویلِ <b>دستی</b> دارند.
-    توکن رمزنگاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود.
-  </p>
-
   @if($notReady)
     <p style="padding:18px;color:#fbbf24">جدول سرورها هنوز روی این سرور ساخته نشده. پس از اجرای مهاجرت فعال می‌شود.</p>
   @else
@@ -19,12 +13,13 @@
   @if($servers->isEmpty())
     <p style="padding:16px;color:var(--dim)">هنوز سروری اضافه نکرده‌اید.</p>
   @else
-    <table class="ad-table">
+    @include('admin.partials.market-filter',['tab'=>'servers'])
+    <div class="mk-table"><table class="ad-table" data-mk-table>
       <thead><tr><th>نام</th><th>نوع</th><th>مکان</th><th>میزبان</th><th>وضعیت</th><th>حساب‌ها</th><th></th></tr></thead>
       <tbody>
         @foreach($servers as $s)
-        <tr>
-          <td><b>{{ $s->name }}</b></td>
+        <tr data-mk-row data-search="{{ $s->name." ".$s->type." ".$s->hostname." ".$s->country }}" data-state="{{ $s->status === "active" ? 'active':'off' }}" data-group="{{ $s->type }}">
+          <td><b>{{ $s->name }}</b>@if($s->monthly_cost === null)<small class="mk-flag">{{ __('market.rent') }}</small>@endif</td>
           <td>{{ $s->typeLabel() }}@if($s->isAutoProvisioned())<span class="ad-badge" style="background:rgba(52,211,153,.12);color:#34d399;margin-inline-start:6px">خودکار</span>@else<span class="ad-badge" style="background:rgba(148,163,184,.12);color:var(--muted);margin-inline-start:6px">دستی</span>@endif</td>
           <td style="color:var(--muted);white-space:nowrap">@if($s->locationLabel()){{ $s->locationLabel() }}@else<span style="color:#fbbf24" title="بدونِ کشور، در صفحهٔ خرید انتخاب نمی‌شود">— تعیین نشده</span>@endif</td>
           <td dir="ltr" style="color:var(--muted)">{{ $s->hostname ?: '—' }}@if($s->hostname):{{ $s->effectivePort() }}@endif</td>
@@ -36,7 +31,7 @@
             @endif
           </td>
         </tr>
-        <tr><td colspan="7" style="padding:0 12px 12px">
+        <tr data-mk-edit><td colspan="7" style="padding:0 12px 12px">
           <details class="srv-edit">
             <summary style="cursor:pointer;color:#22d3ee;font-size:12.5px;padding:6px 0">ویرایش / حذف</summary>
             @include('admin.partials.server-form', ['server' => $s, 'action' => "/admin/servers/{$s->id}"])
@@ -48,19 +43,20 @@
         </td></tr>
         @endforeach
       </tbody>
-    </table>
+    </table></div>
   @endif
   @endif
 </div>
 
 {{-- افزودن سرور --}}
 @unless($notReady)
-<div class="ad-panel">
+<div class="ad-panel" id="mk-add">
   <div class="ad-panel-h"><h3>افزودن سرور</h3></div>
   @include('admin.partials.server-form', ['server' => null, 'action' => '/admin/servers'])
 </div>
 @endunless
 
+</div>
 <style>
 .srv-f{ padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:760px }
 .srv-f label{ display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--muted) }

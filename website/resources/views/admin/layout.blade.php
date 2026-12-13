@@ -132,8 +132,7 @@
            پشتیبان همین‌جا فهرستش تمام می‌شود. --}}
       @unless($navSup)
       <div class="ad-nav-sep">هاست</div>
-      <a href="/admin/servers" class="@yield('nav_servers')"><svg class="icon"><use href="#i-server"/></svg>سرورهای تحویل</a>
-      <a href="/admin/products" class="@yield('nav_products')"><svg class="icon"><use href="#i-box"/></svg>پکیج‌های فروش</a>
+      <a href="/admin/products" class="@yield('nav_products')@yield('nav_servers')" @if(request()->routeIs('admin.servers','admin.products','admin.hosting-market')) aria-current="page" @endif><svg class="icon"><use href="#i-box"/></svg>{{ __('market.desk') }}</a>
 
       <div class="ad-nav-sep">سرور</div>
       <a href="/admin/cloud" class="@yield('nav_cloud')"><svg class="icon"><use href="#i-cloud"/></svg>زیرساختِ ابری</a>
