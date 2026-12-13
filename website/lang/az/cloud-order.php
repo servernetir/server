@@ -10,7 +10,11 @@ return [
         'label' => 'Dayandırılıb',
         'title' => 'Bu serverə giriş dayandırılıb',
         'body' => 'Giriş bərpa olunanadək serverə qoşula və onu idarə edə bilməzsiniz.',
-        'next' => 'Yeniləmə hesab-fakturasını yoxlayın. Artıq ödəmisinizsə, təkrar ödəniş etməyin. Ödəniş kodu ilə dəstək xidmətinə müraciət edin.',
+        'next' => 'Artıq ödəmisinizsə, təkrar ödəniş etməyin. Ödəniş kodunu dəstək xidmətinə göndərin.',
+        'invoice' => 'Yeniləmə hesab-fakturası',
+        'due' => 'Ödəniləcək məbləğ',
+        'pay' => 'Yeniləmə haqqını ödə',
+        'help' => 'Yeniləməni yoxlamaq və girişi bərpa etmək üçün dəstək xidmətinə müraciət edin.',
     ],
     'capacity' => [
         'label' => 'Boş tutum yoxdur',

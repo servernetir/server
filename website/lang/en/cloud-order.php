@@ -10,7 +10,11 @@ return [
         'label' => 'Suspended',
         'title' => 'Access to this server is suspended',
         'body' => 'You cannot connect to or manage this server while it is suspended.',
-        'next' => 'Check your renewal invoice. If you have already paid, contact support with your payment reference. Please do not pay twice.',
+        'next' => 'Already paid? Send your payment reference to support instead of paying again.',
+        'invoice' => 'Renewal invoice',
+        'due' => 'Amount due',
+        'pay' => 'Pay renewal invoice',
+        'help' => 'Contact support to check the renewal and restore access.',
     ],
     'capacity' => [
         'label' => 'Capacity unavailable',

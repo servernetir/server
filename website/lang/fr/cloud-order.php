@@ -10,7 +10,11 @@ return [
         'label' => 'Suspendu',
         'title' => 'Accès au serveur suspendu',
         'body' => 'La connexion et la gestion du serveur sont indisponibles pendant la suspension.',
-        'next' => 'Vérifiez votre facture de renouvellement. Si vous avez déjà payé, ne payez pas une seconde fois. Communiquez la référence du paiement au support.',
+        'next' => 'Если вы уже оплатили счёт, не платите повторно. Сообщите номер платежа службе поддержки.',
+        'invoice' => 'Счёт на продление',
+        'due' => 'К оплате',
+        'pay' => 'Оплатить продление',
+        'help' => 'Свяжитесь с поддержкой, чтобы проверить продление и восстановить доступ.',
     ],
     'capacity' => [
         'label' => 'Capacité indisponible',
