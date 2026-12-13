@@ -15,7 +15,7 @@ class SeoServicesSolutionLanguagesTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGE = 'solutionseo-services';
+    private const PAGE = 'solutionseoservices';
 
     public function test_shared_seo_services_page_preserves_the_full_template_and_native_copy(): void
     {
