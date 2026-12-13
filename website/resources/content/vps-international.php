@@ -27,7 +27,7 @@ $copy = [
         'faqs' => [
             ['بهترین کشور برای VPS خارج کدام است؟', 'به محل کاربران، تأخیر شبکه، نیاز برنامه و بودجه شما بستگی دارد. کشورها را از فهرست موجود انتخاب و شرایط واقعی را مقایسه کنید.'],
             ['قیمت سرور مجازی خارج چقدر است؟', 'قیمت به منابع، موقعیت، موجودی و مدت سرویس بستگی دارد. قیمت روز هر پلن در صفحه کشور و جمع نهایی در زمان سفارش مشخص می‌شود.'],
-            ['آیا همه سرورها ترافیک و سرعت شبکه یکسان دارند؟', 'خیر. سهم ترافیک، سرعت پورت، آدرس IP و امکانات اضافی ممکن است بین زیرساخت‌ها و پلن‌ها متفاوت باشد. مشخصات همان پلن ملاک است.'],
+            ['آیا همه سرورها ترافیک و سرعت شبکه یکسان دارند؟', 'خیر. سقف انتقال داده نشان می‌دهد چه حجمی می‌توانید منتقل کنید؛ سرعت پورت نشان می‌دهد داده با چه سرعتی منتقل می‌شود. هر دو، همراه با نشانی‌های IP و امکانات اضافی، ممکن است بر اساس زیرساخت و پلن متفاوت باشند. مشخصات پلن انتخابی را بررسی کنید.'],
             ['آیا VPS ساعتی هم می‌توان خرید؟', 'فقط پلن‌های واجد شرایط گزینه ساعتی دارند. کاتالوگ VPS ساعتی را ببینید و قبل از خرید شرایط پرداخت را بررسی کنید.'],
         ],
     ],
@@ -55,7 +55,7 @@ $copy = [
         'faqs' => [
             ['Which country is best for an international VPS?', 'It depends on your audience, network latency, workload and budget. Choose from the available countries and compare the actual plan conditions.'],
             ['How much does an international VPS cost?', 'Price depends on resources, location, availability and service period. Current prices are displayed on each country page and the final total at checkout.'],
-            ['Do all locations have the same network and traffic allowance?', 'No. Traffic allowance, port speed, IP addresses and extras can differ by infrastructure and plan. Check the selected plan specifications.'],
+            ['Do all locations have the same network and traffic allowance?', 'No. The transfer allowance is how much data you can move, while port speed is how fast it can move. Both can differ by infrastructure and plan, as can IP addresses and optional features. Check the specifications of the plan you select.'],
             ['Can I buy an hourly VPS?', 'Hourly billing is offered only for eligible plans. Browse the hourly VPS catalogue and review its billing conditions before ordering.'],
         ],
     ],
@@ -83,7 +83,7 @@ $copy = [
         'faqs' => [
             ['Yurt dışı VPS için en iyi ülke hangisi?', 'Kullanıcıların konumuna, ağ gecikmesine, iş yüküne ve bütçeye bağlıdır. Mevcut ülkeleri ve gerçek paket koşullarını karşılaştırın.'],
             ['Yurt dışı VPS fiyatı ne kadar?', 'Fiyat kaynaklara, konuma, stok durumuna ve hizmet süresine bağlıdır. Güncel fiyat ülke sayfasında, son tutar siparişte gösterilir.'],
-            ['Tüm lokasyonlarda ağ ve trafik koşulları aynı mı?', 'Hayır. Trafik kotası, port hızı, IP adresleri ve ek özellikler altyapıya ve pakete göre değişebilir. Seçtiğiniz paketin özelliklerini inceleyin.'],
+            ['Tüm lokasyonlarda ağ ve trafik koşulları aynı mı?', 'Hayır. Veri aktarım kotası ne kadar veri aktarabileceğinizi, port hızı ise verinin ne kadar hızlı aktarılabileceğini gösterir. Her ikisi de, IP adresleri ve ek özellikler gibi, altyapıya ve pakete göre değişebilir. Seçtiğiniz paketin özelliklerini inceleyin.'],
             ['Saatlik VPS satın alabilir miyim?', 'Saatlik ödeme yalnızca uygun paketlerde sunulur. Saatlik VPS kataloğunu ve ödeme şartlarını inceleyin.'],
         ],
     ],
@@ -111,7 +111,7 @@ $copy = [
         'faqs' => [
             ['Xarici VPS üçün ən yaxşı ölkə hansıdır?', 'İstifadəçilərin məkanı, şəbəkə gecikməsi, iş yükü və büdcədən asılıdır. Mövcud ölkələri və paket şərtlərini müqayisə edin.'],
             ['Xarici VPS neçəyə başa gəlir?', 'Qiymət resurslar, məkan, mövcudluq və xidmət müddətindən asılıdır. Cari qiymət ölkə səhifəsində, yekun məbləğ sifarişdə göstərilir.'],
-            ['Bütün məkanların şəbəkə və trafik şərtləri eynidirmi?', 'Xeyr. Trafik limiti, port sürəti, IP ünvanları və əlavə imkanlar paketə görə dəyişə bilər. Seçdiyiniz paketin xüsusiyyətlərini yoxlayın.'],
+            ['Bütün məkanların şəbəkə və trafik şərtləri eynidirmi?', 'Xeyr. Məlumat ötürmə limiti nə qədər məlumat ötürə biləcəyinizi, port sürəti isə məlumatın nə qədər sürətlə ötürülə biləcəyini göstərir. Hər ikisi, IP ünvanları və əlavə imkanlar kimi, infrastrukturdan və paketdən asılı olaraq dəyişə bilər. Seçdiyiniz paketin xüsusiyyətlərini yoxlayın.'],
             ['Saatlıq VPS ala bilərəmmi?', 'Saatlıq ödəniş yalnız uyğun paketlərdə mümkündür. Saatlıq VPS kataloquna və ödəniş şərtlərinə baxın.'],
         ],
     ],
@@ -139,7 +139,7 @@ $copy = [
         'faqs' => [
             ['Какая страна лучше для VPS за рубежом?', 'Выбор зависит от расположения пользователей, задержки сети, нагрузки и бюджета. Сравните доступные страны и реальные условия тарифов.'],
             ['Сколько стоит международный VPS?', 'Цена зависит от ресурсов, локации, наличия и срока услуги. Текущие цены указаны на странице страны, итоговая сумма — при заказе.'],
-            ['Одинаковы ли сеть и трафик во всех локациях?', 'Нет. Лимит трафика, скорость порта, IP-адреса и дополнительные функции могут отличаться. Проверяйте характеристики выбранного тарифа.'],
+            ['Одинаковы ли сеть и трафик во всех локациях?', 'Нет. Лимит трафика определяет, сколько данных можно передать, а скорость порта — как быстро их можно передавать. Оба параметра, как и IP-адреса и дополнительные возможности, могут различаться в зависимости от инфраструктуры и тарифа. Проверяйте характеристики выбранного тарифа.'],
             ['Можно ли купить VPS с почасовой оплатой?', 'Почасовая оплата доступна только для подходящих тарифов. Проверьте каталог почасовых VPS и условия оплаты.'],
         ],
     ],
@@ -167,7 +167,7 @@ $copy = [
         'faqs' => [
             ['Quel pays choisir pour un VPS international ?', 'Cela dépend de vos utilisateurs, de la latence, de la charge et du budget. Comparez les pays disponibles et les conditions réelles.'],
             ['Combien coûte un VPS international ?', 'Le prix dépend des ressources, du pays, de la disponibilité et de la durée. Les tarifs actuels figurent sur la page du pays et le total à la commande.'],
-            ['Le réseau et le trafic sont-ils identiques partout ?', 'Non. Quotas de trafic, débit du port, adresses IP et options peuvent varier selon l’infrastructure et l’offre. Consultez les caractéristiques de l’offre choisie.'],
+            ['Le réseau et le trafic sont-ils identiques partout ?', 'Non. Le quota de transfert indique la quantité de données que vous pouvez transférer, tandis que le débit du port indique à quelle vitesse elles peuvent être transférées. Ces deux paramètres, comme les adresses IP et les options, peuvent varier selon l’infrastructure et l’offre. Consultez les caractéristiques de l’offre choisie.'],
             ['Puis-je acheter un VPS à l’heure ?', 'La facturation horaire est réservée aux offres éligibles. Consultez le catalogue des VPS horaires et les conditions de facturation.'],
         ],
     ],
@@ -195,7 +195,7 @@ $copy = [
         'faqs' => [
             ['ما أفضل دولة لخادم VPS دولي؟', 'يعتمد الاختيار على موقع المستخدمين وزمن الاستجابة وحمل التطبيق والميزانية. قارن الدول المتاحة وشروط الخطط الفعلية.'],
             ['كم سعر خادم VPS دولي؟', 'يختلف السعر حسب الموارد والموقع والتوافر والمدة. يظهر السعر الحالي في صفحة الدولة والمجموع النهائي عند الطلب.'],
-            ['هل الشبكة وحصة نقل البيانات متطابقتان في كل المواقع؟', 'لا. قد تختلف حصة البيانات وسرعة المنفذ وعناوين IP والخيارات حسب البنية والخطة. راجع مواصفات الخطة المختارة.'],
+            ['هل الشبكة وحصة نقل البيانات متطابقتان في كل المواقع؟', 'لا. يحدد الحد المسموح لنقل البيانات مقدار البيانات التي يمكنك نقلها، بينما تحدد سرعة المنفذ مدى سرعة نقلها. قد يختلف كلاهما حسب البنية التحتية والخطة، شأنهما شأن عناوين IP والخيارات الإضافية. راجع مواصفات الخطة المختارة.'],
             ['هل يمكن شراء VPS بالساعة؟', 'تتوفر الفوترة بالساعة للخطط المؤهلة فقط. راجع كتالوج VPS بالساعة وشروط الدفع.'],
         ],
     ],
