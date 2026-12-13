@@ -43,6 +43,24 @@ async function scenario() {
     check(cards.every(card => card.getBoundingClientRect().height > 0), 'all cards are laid out when open');
     check(getComputedStyle(openLabel).display === 'none' && getComputedStyle(closeLabel).display !== 'none', 'open action label');
     check(fit(), 'expanded layout fits viewport');
+    const countLabels = {
+      fa:'تعداد کارت‌های گرافیک: ', en:'Number of GPUs: ', tr:'GPU sayısı: ',
+      ru:'Количество видеокарт: ', az:'Videokartların sayı: ',
+      fr:'Nombre de GPU : ', ar:'عدد وحدات معالجة الرسومات: ',
+    };
+    check(document.documentElement.lang === c.locale &&
+      document.documentElement.dir === (['fa','ar'].includes(c.locale) ? 'rtl' : 'ltr'), 'locale and outer text direction are unchanged');
+    check(cards.every(card => {
+      const badge = card.querySelector('.gpu-dedicated-count');
+      const match = badge?.textContent.trim().match(/^(\d+) × GPU$/);
+      return match && badge.getAttribute('role') === 'img' && getComputedStyle(badge).direction === 'ltr' &&
+        badge.getAttribute('aria-label') === countLabels[c.locale]+match[1];
+    }), 'six badges retain visible technical notation and use native accessible count labels');
+    const quotedOffers = [...panel.querySelectorAll('.gpu-dedicated-offer')].filter(offer => offer.querySelector('.gpu-dedicated-price'));
+    check(quotedOffers.length > 0 && quotedOffers.every(offer => {
+      const amounts = [...offer.querySelectorAll('.gpu-dedicated-price > bdi, .gpu-dedicated-sub > b > bdi')];
+      return amounts.length === 3 && amounts.every(amount => amount.textContent.trim() && getComputedStyle(amount).unicodeBidi === 'isolate');
+    }), 'every visible monthly, setup and initial amount is isolated without changing its text');
     summary.click();
     await layout();
     check(!panel.open && Math.abs(height()-collapsed) < 5, 'summary closes and restores compact layout');
