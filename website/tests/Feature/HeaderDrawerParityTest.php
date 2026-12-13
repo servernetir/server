@@ -1,0 +1,59 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Support\InternationalMarket as Market;
+use DOMDocument;
+use DOMXPath;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class HeaderDrawerParityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_both_header_menus_render_the_localized_gateway_and_solutions_hub(): void
+    {
+        Http::preventStrayRequests();
+        config([
+            'international-market.home_only_locales' => Market::PILOT_LOCALES,
+            'international-market.shared_menu_locales' => Market::PILOT_LOCALES,
+            'international-market.shared_contact_locales' => Market::PILOT_LOCALES,
+        ]);
+        $labels = [
+            'fa' => 'درگاه هوش مصنوعی',
+            'en' => 'AI Gateway',
+            'tr' => 'Yapay zekâ geçidi',
+            'ru' => 'ИИ-шлюз',
+            'az' => 'Süni intellekt şlüzü',
+            'fr' => 'Passerelle IA',
+            'ar' => 'بوابة الذكاء الاصطناعي',
+        ];
+        foreach ($labels as $locale => $label) {
+            $base = 'https://servernet.cloud'.($locale === 'fa' ? '' : '/'.$locale);
+            $html = $this->get($base.'/solutions')->assertOk()->getContent();
+            $doc = new DOMDocument;
+            $doc->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+            $dom = new DOMXPath($doc);
+            self::assertSame($locale, $dom->evaluate('string(/html/@lang)'));
+            self::assertSame(Market::LANGUAGES[$locale]['dir'], $dom->evaluate('string(/html/@dir)'));
+            self::assertSame($label, app('translator')->get('header_nav.ai_gateway', [], $locale, false));
+            foreach (['desktop-nav', 'drawer'] as $id) {
+                $nodes = $dom->query("//*[@id='$id']//a[@href='$base/ai']");
+                self::assertSame(1, $nodes->length, "$locale $id");
+                self::assertSame($label, trim($nodes->item(0)->textContent));
+            }
+            foreach (['tmega-link', 'drawer'] as $layout) {
+                $selector = $layout === 'drawer' ? "//*[@id='drawer']//a" : "//a[@class='tmega-link']";
+                $nodes = $dom->query($selector."[@href='$base/solutions']");
+                self::assertSame(1, $nodes->length, "$locale $layout");
+                foreach (['b' => 'ui.sol_h1', 'small' => 'ui.f_s_all'] as $tag => $key) {
+                    $expected = app('translator')->get($key, [], $locale, false);
+                    self::assertNotSame($key, $expected);
+                    self::assertSame($expected, trim($dom->evaluate("string(.//$tag)", $nodes->item(0))));
+                }
+            }
+        }
+    }
+}
