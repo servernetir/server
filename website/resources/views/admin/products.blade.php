@@ -2,19 +2,14 @@
 @section('title', 'پکیج‌های فروش')
 @section('nav_products', 'on')
 @section('content')
-
+@include('admin.partials.market-desk',['tab'=>'products'])
+<div class="mk-area">
 <div class="ad-panel">
-  <div class="ad-panel-h"><h2>پکیج‌های فروش</h2></div>
-  <p style="padding:0 18px;color:var(--muted);font-size:13.5px;line-height:1.9">
-    پکیج‌هایی که مشتری در فروشگاهِ پنلِ خود (<span dir="ltr">/account/store</span>) می‌بیند و آنلاین می‌خرد.
-    اگر پکیج به یک سرورِ تحویل وصل باشد، پس از پرداختِ مشتری <b>خودکار</b> ساخته می‌شود.
-  </p>
-
   @if($notReady)
     <p style="padding:18px;color:#fbbf24">جدول پکیج‌ها هنوز روی این سرور ساخته نشده. پس از اجرای مهاجرت فعال می‌شود.</p>
   @else
 
-  <div style="padding:2px 18px 10px">
+  <div style="padding:14px 18px 4px">
     <form method="post" action="/admin/products-whm-sync-all" style="display:inline" data-confirm="package همهٔ پکیج‌هایِ متصل به سرورِ WHM ساخته/به‌روزرسانی و وصل شود؟">
       @csrf<button class="btn btn-glass" style="font-size:12.5px"><svg class="icon"><use href="#i-server"/></svg>ساخت همهٔ package ها در WHM</button>
     </form>
@@ -24,19 +19,25 @@
   @if($products->isEmpty())
     <p style="padding:16px;color:var(--dim)">هنوز پکیجی نساخته‌اید.</p>
   @else
-    <table class="ad-table">
+    @include('admin.partials.market-filter',['tab'=>'products'])
+    <div class="mk-table"><table class="ad-table" data-mk-table>
       <thead><tr><th>پکیج</th><th>دسته</th><th>قیمت</th><th>دوره</th><th>تحویل</th><th>وضعیت</th></tr></thead>
       <tbody>
         @foreach($products as $p)
-        <tr>
-          <td><b>{{ $p->name }}</b>@if($p->plan)<small dir="ltr" style="color:var(--dim);display:block">plan: {{ $p->plan }}</small>@endif</td>
+        <tr id="mk-plan-{{ $p->slug }}" data-mk-row data-search="{{ $p->slug." ".$p->name." ".$p->group." ".$p->categoryLabel()." ".$p->plan }}" data-state="{{ $p->is_active ? 'active':'off' }}" data-group="{{ $p->group }}">
+          <td><b>{{ $p->name }}</b>@if($p->plan)<small dir="ltr" style="color:var(--dim);display:block">plan: {{ $p->plan }}</small>@endif
+            @if($p->is_active && isset(\App\Services\HostingMarket\MarketSources::PLANS[$p->slug]) && $p->cycle==='monthly' && !$p->cloud_plan_id)
+              <a class="mk-url" href="/admin/products/market#mk-peer-{{ $p->slug }}">{{ __('market.market') }} ↗</a>
+            @endif
+          </td>
           <td>{{ $p->categoryLabel() }}</td>
-          <td dir="ltr">{{ $p->effectivePrice() > 0 ? number_format($p->effectivePrice()).' تومان' : 'قیمت موقتاً در دسترس نیست' }}@if((float) $p->base_setup_eur > 0 && $p->effectivePrice() > 0)<small style="color:var(--dim)"> +{{ number_format($p->effectiveSetup()) }}</small>@endif</td>
+          <td dir="ltr">{{ $p->effectivePrice() > 0 ? number_format($p->effectivePrice()).' تومان' : 'قیمت موقتاً در دسترس نیست' }}@if((float) $p->base_setup_eur > 0 && $p->effectivePrice() > 0)<small style="color:var(--dim)"> +{{ number_format($p->effectiveSetup()) }}</small>@endif
+          </td>
           <td>{{ $p->cycleLabel() }}</td>
           <td>@if($p->server)<span class="ad-badge" style="background:rgba(52,211,153,.12);color:#34d399">{{ $p->server->name }}</span>@else<span style="color:var(--dim)">دستی</span>@endif</td>
           <td>@if($p->is_active)<span class="ad-badge" style="background:rgba(52,211,153,.12);color:#34d399">فعال</span>@else<span class="ad-badge" style="background:rgba(148,163,184,.12);color:var(--muted)">غیرفعال</span>@endif</td>
         </tr>
-        <tr><td colspan="6" style="padding:0 12px 12px">
+        <tr data-mk-edit><td colspan="6" style="padding:0 12px 12px">
           <details class="srv-edit">
             <summary style="cursor:pointer;color:#22d3ee;font-size:12.5px;padding:6px 0">ویرایش / حذف</summary>
             @include('admin.partials.product-form', ['product' => $p, 'action' => "/admin/products/{$p->id}"])
@@ -52,7 +53,7 @@
         </td></tr>
         @endforeach
       </tbody>
-    </table>
+    </table></div>
   @endif
   @endif
 </div>
@@ -61,7 +62,7 @@
      کارِ روزمرهٔ کارفرما «۱۰٪ به همهٔ هاست‌های لینوکس اضافه کن» است؛ انجامِ
      دستی‌اش ۵۲ بار فرصتِ خطای انسانی است. --}}
 @unless($notReady)
-<div class="ad-panel">
+<div class="ad-panel" id="mk-bulk">
   <div class="ad-panel-h"><h3>تغییرِ قیمتِ گروهی</h3></div>
   <p style="padding:0 18px;color:var(--muted);font-size:13.5px;line-height:1.9">
     قیمت پایهٔ یورویی <b>همهٔ پکیج‌های یک گروه</b> را با هم عوض کنید. مبلغ یورویی به پلهٔ انتخابی رو به بالا گرد می‌شود.
@@ -115,7 +116,7 @@
           €{{ number_format((float) $items->min('base_price_eur'), 4) }} – €{{ number_format((float) $items->max('base_price_eur'), 4) }} پایه
         </small>
       </summary>
-      <table class="ad-table">
+      <div class="mk-table"><table class="ad-table">
         <thead><tr><th>پکیج</th><th>فروش فعلی (تومان)</th><th>پایهٔ یورو</th><th>package در WHM</th><th>وضعیت</th></tr></thead>
         <tbody>
           @foreach($items as $p)
@@ -128,19 +129,20 @@
           </tr>
           @endforeach
         </tbody>
-      </table>
+      </table></div>
     </details>
   @endforeach
 </div>
 @endunless
 
 @unless($notReady)
-<div class="ad-panel">
+<div class="ad-panel" id="mk-add">
   <div class="ad-panel-h"><h3>افزودن پکیج</h3></div>
   @include('admin.partials.product-form', ['product' => null, 'action' => '/admin/products'])
 </div>
 @endunless
 
+</div>
 <style>
 .srv-f{ padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:760px }
 .srv-f label{ display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--muted) }
