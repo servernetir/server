@@ -54,6 +54,7 @@ import reception_summary_report_scope as reception_summary_report
 import reception_ring_fallback_scope as reception_ring_fallback
 import reception_ring_preference_scope as reception_ring_preference
 import finance_center_scope as finance_center
+import finance_mobile_scope as finance_mobile
 import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
@@ -143,6 +144,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (storage_box_access.RELEASE, storage_box_p
                                        reception_ring_fallback.RELEASE,
                                        reception_ring_preference.RELEASE,
                                        finance_center.RELEASE,
+                                       finance_mobile.RELEASE,
                                        domain_lookup.RELEASE,
                                        aeza_suspension.RELEASE,
                                        reception_caller_name.RELEASE,
