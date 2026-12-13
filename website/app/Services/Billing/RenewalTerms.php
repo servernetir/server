@@ -2,7 +2,6 @@
 
 namespace App\Services\Billing;
 
-use App\Http\Controllers\Admin\ServiceController;
 use App\Models\Domain;
 use App\Models\Invoice;
 use App\Models\Service;
@@ -53,7 +52,7 @@ class RenewalTerms
             }
 
             return self::openInvoice($locked)
-                ?? app(ServiceController::class)->issueInvoice($locked);
+                ?? app(AutomaticHostingRenewal::class)->issueLocked($locked);
         });
     }
 }
