@@ -54,7 +54,7 @@ class CommunityLandingTest extends TestCase
     public function test_download_copy_is_native_complete_and_preserves_every_official_url(): void
     {
         $template = file_get_contents(resource_path('views/pages/community.blade.php'));
-        preg_match_all("/__\\('community_download\\.([a-z_]+)'\\)/", $template, $matches);
+        preg_match_all("/__\\('community_download\\.([a-z0-9_]+)'\\)/", $template, $matches);
         $keys = array_values(array_unique($matches[1]));
         self::assertCount(23, $keys);
         $english = require lang_path('en/community_download.php');
