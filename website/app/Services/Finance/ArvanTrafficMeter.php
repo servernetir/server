@@ -361,7 +361,7 @@ final class ArvanTrafficMeter
             // Pin deferred cycles for fetching beyond the normal seven-day tail.
             $deferred = [];
             $ready = [];
-            $allLines = $lines;
+            $chargeableLines = $lines;
             foreach (collect($lines)->groupBy('next.customer_id') as $group) {
                 if ($group->sum('subtotal_irt') + $group->sum('tax_irt') < self::MIN_SETTLEMENT_IRT) {
                     foreach ($group as $line) {
@@ -394,8 +394,9 @@ final class ArvanTrafficMeter
                 return $summary;
             }
             // Global private state lock serializes meters; customer locks keep normal Wallet/hourly writes compatible.
-            $attributions = collect(array_merge($allLines, $newOpenings));
-            $customers = $attributions->pluck('next.customer_id')->unique()->sort();
+            // Both types require attribution locks. Only chargeable lines can reserve credit.
+            $allLines = array_merge($chargeableLines, $newOpenings);
+            $customers = collect($allLines)->pluck('next.customer_id')->unique()->sort();
             foreach ($customers as $cid) {
                 Customer::whereKey($cid)->lockForUpdate()->firstOrFail();
             }
@@ -406,7 +407,7 @@ final class ArvanTrafficMeter
                 $this->check(! $this->hasUnreviewedCharge((int) $cid, true),
                     'Manual traffic charge changed during lock acquisition; reconciliation required');
             }
-            foreach ($attributions->sortBy('next.service_id') as $line) {
+            foreach (collect($allLines)->sortBy('next.service_id') as $line) {
                 $next = $line['next'];
                 $service = Service::whereKey($next['service_id'])->lockForUpdate()->firstOrFail();
                 $instances = CloudInstance::where('service_id', $service->id)->lockForUpdate()->get();
@@ -426,7 +427,7 @@ final class ArvanTrafficMeter
             $exposure = app(ArvanTrafficExposure::class);
             $exposureEnabled = DB::table('settings')->where('key', 'arvan_traffic_exposure_enabled_v1')->value('value') === '1';
             // Reader/settlement compatibility stays active if new reserve writes are paused.
-            $exposure->observeLocked($exposureEnabled ? $allLines : $lines, $sourceHash);
+            $exposure->observeLocked($exposureEnabled ? $chargeableLines : $lines, $sourceHash);
             $sequence = $state['sequence'] + 1;
             $chargedServices = [];
             foreach (collect($lines)->groupBy('next.customer_id')->sortKeys() as $group) {
