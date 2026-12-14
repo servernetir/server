@@ -19,6 +19,88 @@ class CommunityLandingTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_shared_dictionary_structure_has_no_missing_invalid_or_type_drift(): void
+    {
+        $catalogues = [];
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            foreach (glob(lang_path($locale.'/*.php')) as $file) {
+                $catalogues[$locale][basename($file, '.php')] = (static fn ($path) => require $path)($file);
+            }
+        }
+        $sharedGroups = array_intersect_key($catalogues['fa'], $catalogues['en'], $catalogues['tr']);
+        $reference = [];
+        foreach (['fa', 'en', 'tr'] as $locale) {
+            $reference += \Illuminate\Support\Arr::dot(array_intersect_key($catalogues[$locale], $sharedGroups));
+        }
+        foreach ($catalogues as $locale => $groups) {
+            $flat = \Illuminate\Support\Arr::dot($groups);
+            $missing = array_diff_key($reference, $flat);
+            $extra = array_diff_key($flat, $reference);
+            $invalid = array_filter(array_intersect_key($flat, $reference),
+                static fn ($value, $key) => is_string($reference[$key]) && trim($reference[$key]) !== ''
+                    && (! is_string($value) || trim($value) === ''), ARRAY_FILTER_USE_BOTH);
+            $types = array_filter(array_intersect_key($flat, $reference),
+                static fn ($value, $key) => gettype($value) !== gettype($reference[$key]), ARRAY_FILTER_USE_BOTH);
+            fwrite(STDERR, sprintf(
+                "community-census %s groups=%d reference=%d missing=%d extra=%d invalid=%d types=%d\n",
+                $locale, count($sharedGroups), count($reference), count($missing), count($extra), count($invalid), count($types)
+            ));
+            self::assertSame([], array_keys($missing), "$locale missing");
+            self::assertSame([], array_keys($invalid), "$locale invalid");
+            self::assertSame([], array_keys($types), "$locale types");
+        }
+    }
+
+    public function test_download_copy_is_native_complete_and_preserves_every_official_url(): void
+    {
+        $template = file_get_contents(resource_path('views/pages/community.blade.php'));
+        preg_match_all("/__\\('community_download\\.([a-z0-9_]+)'\\)/", $template, $matches);
+        $keys = array_values(array_unique($matches[1]));
+        self::assertCount(23, $keys);
+        $english = require lang_path('en/community_download.php');
+        $technical = ['windows_arm64', 'android_title', 'linux_flatpak'];
+
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $copy = require lang_path($locale.'/community_download.php');
+            self::assertEqualsCanonicalizing($keys, array_keys($copy));
+            foreach ($copy as $key => $value) {
+                self::assertIsString($value);
+                self::assertNotSame('', trim($value));
+                self::assertSame(strip_tags($value), $value);
+                self::assertSame($value, app('translator')->get('community_download.'.$key, [], $locale, false));
+                if ($locale !== 'en' && ! in_array($key, $technical, true)) {
+                    self::assertNotSame($english[$key], $value, "$locale $key");
+                }
+            }
+        }
+
+        $response = $this->get('/cloud/community')->assertOk()
+            ->assertSee('دانلود برنامهٔ رسمی Fluxer')
+            ->assertSee('اعلان‌های Push موبایل')
+            ->assertDontSee('community_download.');
+        $dom = new \DOMDocument;
+        @$dom->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+        $xp = new \DOMXPath($dom);
+        $hrefs = [];
+        foreach ($xp->query('//*[@id="community-downloads"]//a') as $link) {
+            $hrefs[] = $link->getAttribute('href');
+        }
+        self::assertSame([
+            'https://api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup',
+            'https://api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup',
+            'https://play.google.com/store/apps/details?id=com.fluxer',
+            'https://github.com/fluxerapp/flutter_client/releases',
+            'https://web.fluxer.app/',
+            'https://fluxer.com/download',
+            'https://pkgs.fluxer.com/desktop/stable/win32/x64/latest/portable',
+            'https://pkgs.fluxer.com/desktop/stable/win32/arm64/latest/portable',
+            'https://fluxer.com/download/android',
+            'https://apps.apple.com/app/id6761338365',
+            'https://pkgs.fluxer.com/desktop/stable/darwin/arm64/latest/dmg',
+            'https://flathub.org/apps/app.fluxer.Fluxer',
+        ], $hrefs);
+    }
+
     public function test_intro_and_gallery_text_is_complete_in_every_language_before_expanding_routes(): void
     {
         $template = file_get_contents(resource_path('views/pages/community.blade.php'));

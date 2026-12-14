@@ -71,45 +71,45 @@
   <section class="community-section community-downloads-section" id="community-downloads" aria-labelledby="community-downloads-title">
     <div class="container">
       <div class="community-section-heading">
-        <span class="community-eyebrow">روی دستگاه خودت ادامه بده</span>
-        <h2 id="community-downloads-title">دانلود برنامهٔ رسمی Fluxer</h2>
-        <p>برنامه را از ناشر اصلی دریافت کن؛ سپس نشانی سرور اختصاصی‌ات را از پنل سرورنت در برنامه وارد کن.</p>
+        <span class="community-eyebrow">{{ __('community_download.eyebrow') }}</span>
+        <h2 id="community-downloads-title">{{ __('community_download.title') }}</h2>
+        <p>{{ __('community_download.intro') }}</p>
       </div>
       <div class="community-download-grid">
         <article class="community-download-card">
           <span class="community-download-icon" aria-hidden="true">▣</span>
-          <div><h3>ویندوز ۱۰ و ۱۱</h3><p>نسخهٔ مناسب پردازندهٔ دستگاهت را انتخاب کن.</p></div>
+          <div><h3>{{ __('community_download.windows_title') }}</h3><p>{{ __('community_download.windows_desc') }}</p></div>
           <div class="community-download-actions">
-            <a class="btn btn-primary" href="https://api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup" rel="noopener">دانلود Windows x64</a>
-            <a class="community-download-secondary" href="https://api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup" rel="noopener">Windows ARM64</a>
+            <a class="btn btn-primary" href="https://api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup" rel="noopener">{{ __('community_download.windows_x64') }}</a>
+            <a class="community-download-secondary" href="https://api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup" rel="noopener">{{ __('community_download.windows_arm64') }}</a>
           </div>
         </article>
         <article class="community-download-card">
           <span class="community-download-icon" aria-hidden="true">▯</span>
-          <div><h3>اندروید</h3><p>نسخهٔ رسمی Google Play یا فایل APK از منبع رسمی Fluxer.</p></div>
+          <div><h3>{{ __('community_download.android_title') }}</h3><p>{{ __('community_download.android_desc') }}</p></div>
           <div class="community-download-actions">
-            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.fluxer" target="_blank" rel="noopener noreferrer">دریافت از Google Play</a>
-            <a class="community-download-secondary" href="https://github.com/fluxerapp/flutter_client/releases" target="_blank" rel="noopener noreferrer">نسخه‌های APK رسمی</a>
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.fluxer" target="_blank" rel="noopener noreferrer">{{ __('community_download.google_play') }}</a>
+            <a class="community-download-secondary" href="https://github.com/fluxerapp/flutter_client/releases" target="_blank" rel="noopener noreferrer">{{ __('community_download.apk_official') }}</a>
           </div>
         </article>
         <article class="community-download-card community-download-web">
           <span class="community-download-icon" aria-hidden="true">↗</span>
-          <div><h3>نسخهٔ وب و نصب روی گوشی</h3><p>بدون نصب فایل؛ در Chrome باز کن و از منو گزینهٔ «Install app» را بزن.</p></div>
+          <div><h3>{{ __('community_download.web_title') }}</h3><p>{{ __('community_download.web_desc') }}</p></div>
           <div class="community-download-actions">
-            <a class="btn btn-glass" href="https://web.fluxer.app/" target="_blank" rel="noopener noreferrer">باز کردن Fluxer Web</a>
-            <a class="community-download-secondary" href="https://fluxer.com/download" target="_blank" rel="noopener noreferrer">راهنمای همهٔ دانلودها</a>
+            <a class="btn btn-glass" href="https://web.fluxer.app/" target="_blank" rel="noopener noreferrer">{{ __('community_download.web_open') }}</a>
+            <a class="community-download-secondary" href="https://fluxer.com/download" target="_blank" rel="noopener noreferrer">{{ __('community_download.download_guide') }}</a>
           </div>
         </article>
       </div>
-      <nav class="community-download-note" aria-label="نسخه‌های دیگر برنامه" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px">
-        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/win32/x64/latest/portable" target="_blank" rel="noopener noreferrer">ویندوز بدون نصب x64</a>
-        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/win32/arm64/latest/portable" target="_blank" rel="noopener noreferrer">ویندوز بدون نصب ARM64</a>
-        <a class="community-download-secondary" href="https://fluxer.com/download/android" target="_blank" rel="noopener noreferrer">انتخاب نسخهٔ APK در Fluxer</a>
-        <a class="community-download-secondary" href="https://apps.apple.com/app/id6761338365" target="_blank" rel="noopener noreferrer">آیفون و آیپد</a>
-        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/darwin/arm64/latest/dmg" target="_blank" rel="noopener noreferrer">مک با Apple Silicon</a>
-        <a class="community-download-secondary" href="https://flathub.org/apps/app.fluxer.Fluxer" target="_blank" rel="noopener noreferrer">لینوکس (Flatpak)</a>
+      <nav class="community-download-note" aria-label="{{ __('community_download.other_aria') }}" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px">
+        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/win32/x64/latest/portable" target="_blank" rel="noopener noreferrer">{{ __('community_download.portable_x64') }}</a>
+        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/win32/arm64/latest/portable" target="_blank" rel="noopener noreferrer">{{ __('community_download.portable_arm64') }}</a>
+        <a class="community-download-secondary" href="https://fluxer.com/download/android" target="_blank" rel="noopener noreferrer">{{ __('community_download.apk_choose') }}</a>
+        <a class="community-download-secondary" href="https://apps.apple.com/app/id6761338365" target="_blank" rel="noopener noreferrer">{{ __('community_download.ios') }}</a>
+        <a class="community-download-secondary" href="https://pkgs.fluxer.com/desktop/stable/darwin/arm64/latest/dmg" target="_blank" rel="noopener noreferrer">{{ __('community_download.mac_silicon') }}</a>
+        <a class="community-download-secondary" href="https://flathub.org/apps/app.fluxer.Fluxer" target="_blank" rel="noopener noreferrer">{{ __('community_download.linux_flatpak') }}</a>
       </nav>
-      <p class="community-download-note">برای پیوستن به گروه، نشانی سرور و لینک دعوت را از مدیر گروه بگیر. در ویندوز، هنگام شروع گزینهٔ افزودن Instance را انتخاب کن. در اندروید، کنار Instance گزینهٔ Change را بزن؛ نشانی کامل سرور را وارد کن و Connect را بزن. برای این سرویس باید Instance سرورنت را انتخاب کنی، نه fluxer.com. اعلان‌های Push موبایل به راه‌اندازی جداگانهٔ Push Relay وابسته‌اند و تا فعال‌سازی آن تضمین نمی‌شوند.</p>
+      <p class="community-download-note">{{ __('community_download.join_note') }}</p>
     </div>
   </section>
 

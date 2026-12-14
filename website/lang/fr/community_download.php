@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'Continuez sur votre propre appareil',
+    'title' => 'Téléchargez l’application officielle Fluxer',
+    'intro' => 'Obtenez l’application auprès de son éditeur, puis saisissez l’adresse de votre serveur dédié indiquée dans le panneau ServerNet.',
+    'windows_title' => 'Windows 10 et 11',
+    'windows_desc' => 'Choisissez la version adaptée au processeur de votre appareil.',
+    'windows_x64' => 'Télécharger Windows x64',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'Android',
+    'android_desc' => 'Utilisez la version officielle de Google Play ou un APK provenant de la source officielle de Fluxer.',
+    'google_play' => 'Obtenir sur Google Play',
+    'apk_official' => 'Versions APK officielles',
+    'web_title' => 'Application web et installation sur téléphone',
+    'web_desc' => 'Ouvrez-la dans Chrome sans télécharger de fichier, puis choisissez Install app dans le menu.',
+    'web_open' => 'Ouvrir Fluxer Web',
+    'download_guide' => 'Toutes les options de téléchargement',
+    'other_aria' => 'Autres versions de l’application',
+    'portable_x64' => 'Windows x64 portable',
+    'portable_arm64' => 'Windows ARM64 portable',
+    'apk_choose' => 'Choisir une version APK de Fluxer',
+    'ios' => 'iPhone et iPad',
+    'mac_silicon' => 'Mac avec Apple Silicon',
+    'linux_flatpak' => 'Linux (Flatpak)',
+    'join_note' => 'Pour rejoindre un groupe, demandez à son administrateur l’adresse du serveur et le lien d’invitation. Sous Windows, choisissez Add Instance pendant la configuration. Sous Android, sélectionnez Change à côté de Instance, saisissez l’adresse complète du serveur et choisissez Connect. Pour ce service, sélectionnez l’instance ServerNet, et non fluxer.com. Les notifications push mobiles nécessitent un Push Relay configuré séparément et ne sont pas garanties avant son activation.',
+];

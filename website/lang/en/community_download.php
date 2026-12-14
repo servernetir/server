@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'Continue on your own device',
+    'title' => 'Download the official Fluxer app',
+    'intro' => 'Get the app from its original publisher, then enter your dedicated server address from the ServerNet panel.',
+    'windows_title' => 'Windows 10 and 11',
+    'windows_desc' => 'Choose the build that matches your device processor.',
+    'windows_x64' => 'Download Windows x64',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'Android',
+    'android_desc' => 'Use the official Google Play release or an APK from the official Fluxer source.',
+    'google_play' => 'Get it on Google Play',
+    'apk_official' => 'Official APK releases',
+    'web_title' => 'Web app and phone installation',
+    'web_desc' => 'No file download is needed. Open it in Chrome and choose Install app from the menu.',
+    'web_open' => 'Open Fluxer Web',
+    'download_guide' => 'All download options',
+    'other_aria' => 'Other app versions',
+    'portable_x64' => 'Portable Windows x64',
+    'portable_arm64' => 'Portable Windows ARM64',
+    'apk_choose' => 'Choose a Fluxer APK release',
+    'ios' => 'iPhone and iPad',
+    'mac_silicon' => 'Mac with Apple Silicon',
+    'linux_flatpak' => 'Linux (Flatpak)',
+    'join_note' => 'To join a group, ask its administrator for the server address and invitation link. On Windows, choose Add Instance during setup. On Android, select Change beside Instance, enter the complete server address and choose Connect. Select the ServerNet instance for this service, not fluxer.com. Mobile push notifications require a separately configured Push Relay and are not guaranteed until it is active.',
+];

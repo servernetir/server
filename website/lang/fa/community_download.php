@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'روی دستگاه خودت ادامه بده',
+    'title' => 'دانلود برنامهٔ رسمی Fluxer',
+    'intro' => 'برنامه را از ناشر اصلی دریافت کن؛ سپس نشانی سرور اختصاصی‌ات را از پنل سرورنت در برنامه وارد کن.',
+    'windows_title' => 'ویندوز ۱۰ و ۱۱',
+    'windows_desc' => 'نسخهٔ مناسب پردازندهٔ دستگاهت را انتخاب کن.',
+    'windows_x64' => 'دانلود Windows x64',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'اندروید',
+    'android_desc' => 'نسخهٔ رسمی Google Play یا فایل APK از منبع رسمی Fluxer.',
+    'google_play' => 'دریافت از Google Play',
+    'apk_official' => 'نسخه‌های APK رسمی',
+    'web_title' => 'نسخهٔ وب و نصب روی گوشی',
+    'web_desc' => 'بدون نصب فایل؛ در Chrome باز کن و از منو گزینهٔ «Install app» را بزن.',
+    'web_open' => 'باز کردن Fluxer Web',
+    'download_guide' => 'راهنمای همهٔ دانلودها',
+    'other_aria' => 'نسخه‌های دیگر برنامه',
+    'portable_x64' => 'ویندوز بدون نصب x64',
+    'portable_arm64' => 'ویندوز بدون نصب ARM64',
+    'apk_choose' => 'انتخاب نسخهٔ APK در Fluxer',
+    'ios' => 'آیفون و آیپد',
+    'mac_silicon' => 'مک با Apple Silicon',
+    'linux_flatpak' => 'لینوکس (Flatpak)',
+    'join_note' => 'برای پیوستن به گروه، نشانی سرور و لینک دعوت را از مدیر گروه بگیر. در ویندوز، هنگام شروع گزینهٔ افزودن Instance را انتخاب کن. در اندروید، کنار Instance گزینهٔ Change را بزن؛ نشانی کامل سرور را وارد کن و Connect را بزن. برای این سرویس باید Instance سرورنت را انتخاب کنی، نه fluxer.com. اعلان‌های Push موبایل به راه‌اندازی جداگانهٔ Push Relay وابسته‌اند و تا فعال‌سازی آن تضمین نمی‌شوند.',
+];

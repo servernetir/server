@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'Öz cihazınızda davam edin',
+    'title' => 'Rəsmi Fluxer tətbiqini endirin',
+    'intro' => 'Tətbiqi ilkin yayımçısından əldə edin, sonra ServerNet panelindəki ayrılmış server ünvanınızı tətbiqə daxil edin.',
+    'windows_title' => 'Windows 10 və 11',
+    'windows_desc' => 'Cihazınızın prosessoruna uyğun buraxılışı seçin.',
+    'windows_x64' => 'Windows x64 endir',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'Android',
+    'android_desc' => 'Rəsmi Google Play buraxılışından və ya Fluxer-in rəsmi mənbəyindəki APK faylından istifadə edin.',
+    'google_play' => 'Google Play-dən əldə edin',
+    'apk_official' => 'Rəsmi APK buraxılışları',
+    'web_title' => 'Veb tətbiqi və telefona quraşdırma',
+    'web_desc' => 'Fayl endirmədən Chrome-da açın və menyudan Install app seçimini edin.',
+    'web_open' => 'Fluxer Web-i aç',
+    'download_guide' => 'Bütün endirmə seçimləri',
+    'other_aria' => 'Tətbiqin digər buraxılışları',
+    'portable_x64' => 'Daşınan Windows x64',
+    'portable_arm64' => 'Daşınan Windows ARM64',
+    'apk_choose' => 'Fluxer APK buraxılışını seç',
+    'ios' => 'iPhone və iPad',
+    'mac_silicon' => 'Apple Silicon-lu Mac',
+    'linux_flatpak' => 'Linux (Flatpak)',
+    'join_note' => 'Qrupa qoşulmaq üçün server ünvanını və dəvət keçidini qrup inzibatçısından alın. Windows quraşdırmasında Add Instance seçimini edin. Android-də Instance yanındakı Change seçimini açın, tam server ünvanını daxil edin və Connect seçimini edin. Bu xidmət üçün fluxer.com deyil, ServerNet instance ünvanını seçin. Mobil push bildirişləri ayrıca Push Relay quraşdırılmasından asılıdır və aktivləşdirilənədək zəmanət verilmir.',
+];
