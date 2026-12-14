@@ -31,8 +31,8 @@ AFTER = {
     "bundle.py": "249db52439bbfc1a71fdb17cc98bac66589820f70a7505781e14df3e640043f5",
     "release_operator.py": "c9178b5c5698afdb590db4bedfffbc25acafefe3b2e468cb867c39e68375a38a",
     "transaction.py": "d9733930700e7f2411cdd7d264ec27b9fd1e630c52f34e497b6443fce980f8b9",
-    "community-download-languages-20261214-profile.json": "e80e19d69bf686b0a7136b85d087f8a5a83e2609a0e95aeec79c0845da0d1b48",
-    "community_download_languages_scope.py": "2d9b421fde2a82cfdd97a3da0db56b0689ecceac6d70305cb806191686e0a18a"
+    "community-download-languages-20261214-profile.json": "1c2d263c2fe95f3308e7305e72a62f68f0c565459709b0d1d6c7479c1d8e3698",
+    "community_download_languages_scope.py": "1dd3dc03d6d3ca52727c1a04f9123b630442460d2a7a6d1546542d769bdbc682"
 }
 
 def require(condition, reason):
@@ -126,8 +126,8 @@ def main():
     after = before | AFTER
     validate_scope(before, after)
     verify(current, before)
-    stage = ROOT / ('operator-community-download-languages-' + args.commit[:12])
-    backup = ROOT / ('operator-before-community-download-languages-' + args.commit[:12])
+    stage = ROOT / ('operator-community-intro-languages-' + args.commit[:12])
+    backup = ROOT / ('operator-before-community-intro-languages-' + args.commit[:12])
     require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
     stage.mkdir(mode=0o700)
 
