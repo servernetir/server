@@ -318,6 +318,31 @@ class ArvanTrafficMeterTest extends TestCase
         $this->assertSame(0, CreditEntry::count());
     }
 
+    public function test_suspension_allows_delayed_growth_only_after_an_active_opening_and_respects_cancellation(): void
+    {
+        [$customer, $service, , $meter] = $this->overlappingDelivery();
+        $service->forceFill(['status' => 'suspended'])->save();
+        $this->assertSame(0, $meter->run($this->snapshot('20000', 2), true)['new_opening_count']);
+        $service->forceFill(['status' => 'active'])->save();
+        $this->assertSame(1, $meter->run($this->snapshot('20000', 2), true)['new_opening_count']);
+        app(Wallet::class)->credit($customer->id, 'IRT', 50000, 'topup', null);
+        $service->forceFill(['status' => 'suspended', 'suspended_at' => Carbon::parse('2026-11-02T11:40:00Z')])->save();
+        CloudInstance::sole()->forceFill(['status' => 'off'])->save();
+        $this->assertSame(5775, $meter->run($this->snapshot('70000', 7), true)['total_irt']);
+        $later = $this->snapshot('120000', 12);
+        $later['reports'][0]['rows'][0]['items'][0]['usageTo'] = '2026-11-02T11:30:00Z';
+        $this->assertSame(5775, $meter->run($later, true)['total_irt']);
+        $this->assertSame(0, $meter->run($later, true)['total_irt']);
+        $pastEnd = $this->snapshot('170000', 17);
+        $pastEnd['reports'][0]['rows'][0]['items'][0]['usageTo'] = '2026-11-02T11:50:00Z';
+        $this->assertSame(0, $meter->run($pastEnd, true)['total_irt']);
+        $service->forceFill(['status' => 'terminated', 'cancelled_at' => Carbon::parse('2026-11-02T11:45:00Z')])->save();
+        $this->assertSame(0, $meter->run($pastEnd, true)['total_irt']);
+        $this->assertSame(2, Payment::count());
+        $this->assertSame(38450, app(Wallet::class)->balanceOf($customer->id));
+        Http::assertNothingSent();
+    }
+
     public function test_opening_rejects_repricing_window_counter_item_and_delivery_changes(): void
     {
         [, $service, , $meter] = $this->overlappingDelivery();

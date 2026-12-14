@@ -114,11 +114,30 @@ final class ArvanTrafficMeter
         return $invoice || $debits->contains(fn ($entry) => $entry->source_type !== Invoice::class || ! $known->contains($entry->source_id));
     }
 
+    private function canOpen(Service $service, CloudInstance $instance): bool
+    {
+        return $service->status === 'active' && $service->provision_status === 'done'
+            && ! $service->cancelled_at && $instance->status === 'running';
+    }
+
+    private function withinDelivery(Service $service, Carbon $through): bool
+    {
+        // A delayed report may arrive after an hourly suspension. Require a
+        // known cutoff for terminal services and reject any later window.
+        if ($service->status === 'suspended' && $service->suspended_at && $through->gt($service->suspended_at)) {
+            return false;
+        }
+        if ($service->cancelled_at) {
+            return $through->lte($service->cancelled_at);
+        }
+
+        return in_array($service->status, ['active', 'suspended'], true);
+    }
+
     /** A delivery fingerprint binds the first observation to one provisioned machine. */
     private function delivery(Service $service, CloudInstance $instance, Carbon $through): ?string
     {
-        if ($service->status !== 'active' || $service->provision_status !== 'done' || $service->cancelled_at
-            || ! $service->created_at || ! $service->activated_at || ! $service->provisioned_at
+        if (! $service->created_at || ! $service->activated_at || ! $service->provisioned_at
             || ! $instance->created_at || ! $instance->ready_notified_at) {
             return null;
         }
@@ -285,7 +304,7 @@ final class ArvanTrafficMeter
                             || ArvanTrafficSource::integer($item['discount']) !== 0 || ArvanTrafficSource::integer($item['usedGift']) !== 0
                             || ! $from->gte(Carbon::parse($cycle['startedAt'])) || ! $to->gt($from)
                             || ! $to->lte(Carbon::parse($cycle['expiredAt'])) || ! $to->lte(Carbon::parse($snapshot['observed_at']));
-                        if ($invalid || ($opening && ($opening['item_id'] !== $item['itemId']
+                        if ($invalid || ($opening && (! $this->withinDelivery($service, $to) || $opening['item_id'] !== $item['itemId']
                             || $opening['delivery'] !== $this->delivery($service, $instances[0], Carbon::parse($opening['to']))
                             || $opening['cycle_start'] !== $cycle['startedAt'] || $opening['cycle_end'] !== $cycle['expiredAt']))
                             || ($old && ($old['customer_id'] !== $cid || $old['service_id'] !== $sid
@@ -307,7 +326,7 @@ final class ArvanTrafficMeter
                             && $from->gte(Carbon::parse($state['authorized_at']))
                             && $from->gte($service->created_at->copy()->subMinutes(30))
                             && Carbon::parse($snapshot['observed_at'])->lt(Carbon::parse($cycle['expiredAt']))
-                            && $instances[0]->status === 'running'
+                            && $this->canOpen($service, $instances[0])
                             ? $this->delivery($service, $instances[0], $to) : null;
                         if ($needsBaseline && ! $delivery) {
                             $blockedCycles[$cycleId] = true;
@@ -338,7 +357,7 @@ final class ArvanTrafficMeter
                         if ($delivery) {
                             $state['unreviewed_openings'][$key] = $next + ['delivery' => $delivery, 'source_hash' => $sourceHash,
                                 'observed_at' => $snapshot['observed_at'], 'cycle_start' => $cycle['startedAt'], 'cycle_end' => $cycle['expiredAt']];
-                            $newOpenings[] = ['key' => $key, 'next' => $next];
+                            $newOpenings[] = ['key' => $key, 'next' => $next, 'opening_only' => true];
                             if ($cost > 0) {
                                 $held[] = ['service_id' => $sid, 'reason' => 'opening_usage_requires_reconciliation'];
                             }
@@ -420,7 +439,9 @@ final class ArvanTrafficMeter
                     && $instances[0]->provider_ref === $next['resource'], 'Live traffic ownership changed');
                 $opening = $state['unreviewed_openings'][$line['key']] ?? null;
                 if ($opening) {
-                    $this->check($opening['delivery'] === $this->delivery($service, $instances[0], Carbon::parse($opening['to'])),
+                    $this->check((empty($line['opening_only']) || $this->canOpen($service, $instances[0]))
+                        && $this->withinDelivery($service, Carbon::parse($next['to']))
+                        && $opening['delivery'] === $this->delivery($service, $instances[0], Carbon::parse($opening['to'])),
                         'Live traffic delivery changed');
                 }
             }
