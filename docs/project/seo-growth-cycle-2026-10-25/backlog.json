@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261214-1831-exact-pint-delta",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "601a5034a01cc8e614177b10434bc4274c805efe",
-      "started_at_utc": "2026-12-14T18:31:00Z",
-      "lease_expires_at_utc": "2026-12-14T19:01:00Z",
-      "phase": "offline_exact_pint_delta_rehearsal",
-      "note": "PR971 only; reconstruct byte-identical independently audited production lock from PR901 exact head including Pint dev record. Keep all existing audits, preimage and rollback checks. No production writes or translation changes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1174,52 +1166,46 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "pint_dev_only_exact_audited_locks_verified_and_develop_candidate_promoted_pending_delta_and_final_ci",
+      "status": "exact_pint_fixed_production_delta_ci_passed_byte_rollback_verified_metadata_reconciliation_pending",
       "latest_receipt": {
-        "run_id": "growth-20261213-1931-pint-rehearsal",
+        "run_id": "growth-20261214-1831-exact-pint-delta",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "6609d7f749f4ce92352093c28883501d89e1f055",
-        "started_at_utc": "2026-12-13T19:31:10Z",
-        "lease_expires_at_utc": "2026-12-13T20:01:10Z",
-        "phase": "offline_pint_rehearsal",
-        "note": "PR901 only; exact upstream Pint dev-package fix in two isolated lock scopes, keep all production pins and audit checks, no live writes.",
-        "completed_date_utc": "2026-12-13",
-        "outcome": "pint_dev_only_exact_audited_locks_verified_and_develop_candidate_promoted_pending_delta_and_final_ci",
-        "lease_commit": "ebaab05511627c6a1d02e7eff3827963431e2e30",
-        "pull_request": 901,
-        "workflow_commit": "be9b0a4657d64eb26b5832d23dfd51910ba87e72",
-        "head_sha": "4ed6ba73f4bafb4beffac82410d01677601342cb",
+        "base_sha": "601a5034a01cc8e614177b10434bc4274c805efe",
+        "started_at_utc": "2026-12-14T18:31:00Z",
+        "lease_expires_at_utc": "2026-12-14T19:01:00Z",
+        "phase": "offline_exact_pint_delta_rehearsal",
+        "note": "PR971 only; reconstruct byte-identical independently audited production lock from PR901 exact head including Pint dev record. Keep all existing audits, preimage and rollback checks. No production writes or translation changes.",
+        "completed_date_utc": "2026-12-14",
+        "outcome": "exact_pint_fixed_production_delta_ci_passed_byte_rollback_verified_metadata_reconciliation_pending",
+        "lease_commit": "33668c54436b688086a16098130da492d73e98f5",
+        "pull_request": 971,
+        "head_sha": "40578cc40c42b7ed0bf5594abeadcc1bcadb7884",
         "git": "committed_open_draft_pr",
         "tests": {
-          "local_synthetic_scope_assertions": 11,
-          "scope": "copied Python dev scope gate only; isolated CI jobs used real pinned checkout",
-          "isolated_ci_run": 49153880314,
-          "jobs": [
-            151206778006,
-            151206778318
-          ],
-          "conclusion": "both_success",
-          "mandatory_locked_audit": "no advisories in either job",
-          "no_dev_install": "both passed; Pint absent",
-          "platform_checks": "both passed",
-          "behavior": "eight runtime versions, fixture autoload, two validation cases, leap day, offline PSR-7",
-          "independent_hashes": 4,
-          "archive_integrity": 2,
-          "final_head_ci": "not yet observed"
+          "independent_hash_checks": 3,
+          "hash_implementation_self_check": true,
+          "ci_run": 49361411644,
+          "job": 151909233115,
+          "conclusion": "success",
+          "locked_audit": "no advisories",
+          "isolated_before_after_install": "passed",
+          "platform_check": "passed",
+          "pint_absent_runtime": true,
+          "version_checks": 8,
+          "yaml_proxy_scope_checks": 5,
+          "fixture_byte_rollback_checks": 4,
+          "scope": "isolated builds and byte transitions; no production mode/ownership or atomic runtime test"
         },
-        "artifacts": {
-          "develop": {
-            "id": 16693201204,
-            "runtime_count": 101,
-            "sha256": "2b40a891f299b51ec07ce4df041df3866cd6e330e40248b0991828cce502a1f3",
-            "blob": "f3fa2b13bd1d6317ab18aa785c1cf1e83baf3a92"
-          },
-          "production_baseline": {
-            "id": 16693375312,
-            "runtime_count": 92,
-            "sha256": "82fa75f1d4384064869400035ec57fb80cf73797c71a2c50ab25f17f25b6958b",
-            "blob": "a936aff014c07de679c49244a11130cd01b1e1ad"
-          }
+        "delta": {
+          "paths": 1090,
+          "added": 43,
+          "removed": 0,
+          "generated_composer_metadata": 6,
+          "prior_package_tree_observations_matched": 8,
+          "composer_metadata_match": false,
+          "artifact": 16793998557,
+          "independently_downloaded": false,
+          "candidate_lock_sha256": "82fa75f1d4384064869400035ec57fb80cf73797c71a2c50ab25f17f25b6958b"
         },
         "live": {
           "runtime_packages": 90,
@@ -1227,23 +1213,25 @@
           "mcp": "v1.2.1",
           "commonmark": "2.10.7",
           "pint_in_lock": "v1.29.3",
+          "lock_installed_reference_match": true,
           "metadata_hashes_read": 6,
-          "scope": "read-only, not locked backup"
+          "yaml_proxy_absent": true,
+          "scope": "approved read-only, not locked backup"
         },
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written_after_shortened_validated_envelope",
-        "rollback": "Leave draft or revert two isolated PR commits; no production rollback applies.",
-        "report": "docs/project/SEO-PINT-EXACT-LOCK-REMEDIATION-2026-12-13.md",
-        "report_commit": "c0456fef30a6eeea04fe515a84a87bbe2f9e216c",
+        "private_brain": "not_written_two_launcher_dry_runs_guest_exit_1",
+        "rollback": "Leave draft or revert isolated workflow commit; no production rollback applies.",
+        "report": "docs/project/SEO-EXACT-PINT-PRODUCTION-DELTA-2026-12-14.md",
+        "report_commit": "4fde02bd3d0df4eafe79737ef94e4b33fb057f49",
         "blockers": [
-          "Final exact-head application CI and independent review",
-          "PR971 exact production candidate reconstruction needs new dev-lock record and pinned new hash; actual bounded delta/rollback fixture still not run",
-          "Live metadata reconciliation, reviewed bounded profile, locked backup, runtime fence/drain and activation plus HTTP acceptance"
+          "PR901 exact-head application CI not observed; independent review and merge pending",
+          "Isolated Composer metadata differs from live; real app autoload and file-mode/ownership reconciliation, exact reviewed profile, durable locked backup, runtime fence/drain, activation and HTTP acceptance required",
+          "No deployable private artifact or production installation"
         ],
-        "cost": "no new expenditure authorized or incurred"
+        "cost": "no new purchase or paid activity initiated"
       },
-      "next_action": "Verify exact-head CI and independent review, update PR971 pinned reconstruction to the new audited production lock (including exact dev Pint record), execute bounded delta and rollback fixture, reconcile live metadata and reviewed profile before production installation."
+      "next_action": "Review PR901 and PR971; reconcile actual application Composer metadata and exact live preimages; prove mode and ownership preservation and bounded transaction profile, locked backup, runtime drain, scoped activation and HTTP acceptance before production installation."
     },
     "run_receipts": [
       {
@@ -3102,6 +3090,70 @@
           "Live metadata reconciliation, reviewed bounded profile, locked backup, runtime fence/drain and activation plus HTTP acceptance"
         ],
         "cost": "no new expenditure authorized or incurred"
+      },
+      {
+        "run_id": "growth-20261214-1831-exact-pint-delta",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "601a5034a01cc8e614177b10434bc4274c805efe",
+        "started_at_utc": "2026-12-14T18:31:00Z",
+        "lease_expires_at_utc": "2026-12-14T19:01:00Z",
+        "phase": "offline_exact_pint_delta_rehearsal",
+        "note": "PR971 only; reconstruct byte-identical independently audited production lock from PR901 exact head including Pint dev record. Keep all existing audits, preimage and rollback checks. No production writes or translation changes.",
+        "completed_date_utc": "2026-12-14",
+        "outcome": "exact_pint_fixed_production_delta_ci_passed_byte_rollback_verified_metadata_reconciliation_pending",
+        "lease_commit": "33668c54436b688086a16098130da492d73e98f5",
+        "pull_request": 971,
+        "head_sha": "40578cc40c42b7ed0bf5594abeadcc1bcadb7884",
+        "git": "committed_open_draft_pr",
+        "tests": {
+          "independent_hash_checks": 3,
+          "hash_implementation_self_check": true,
+          "ci_run": 49361411644,
+          "job": 151909233115,
+          "conclusion": "success",
+          "locked_audit": "no advisories",
+          "isolated_before_after_install": "passed",
+          "platform_check": "passed",
+          "pint_absent_runtime": true,
+          "version_checks": 8,
+          "yaml_proxy_scope_checks": 5,
+          "fixture_byte_rollback_checks": 4,
+          "scope": "isolated builds and byte transitions; no production mode/ownership or atomic runtime test"
+        },
+        "delta": {
+          "paths": 1090,
+          "added": 43,
+          "removed": 0,
+          "generated_composer_metadata": 6,
+          "prior_package_tree_observations_matched": 8,
+          "composer_metadata_match": false,
+          "artifact": 16793998557,
+          "independently_downloaded": false,
+          "candidate_lock_sha256": "82fa75f1d4384064869400035ec57fb80cf73797c71a2c50ab25f17f25b6958b"
+        },
+        "live": {
+          "runtime_packages": 90,
+          "framework": "v13.43.0",
+          "mcp": "v1.2.1",
+          "commonmark": "2.10.7",
+          "pint_in_lock": "v1.29.3",
+          "lock_installed_reference_match": true,
+          "metadata_hashes_read": 6,
+          "yaml_proxy_absent": true,
+          "scope": "approved read-only, not locked backup"
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_two_launcher_dry_runs_guest_exit_1",
+        "rollback": "Leave draft or revert isolated workflow commit; no production rollback applies.",
+        "report": "docs/project/SEO-EXACT-PINT-PRODUCTION-DELTA-2026-12-14.md",
+        "report_commit": "4fde02bd3d0df4eafe79737ef94e4b33fb057f49",
+        "blockers": [
+          "PR901 exact-head application CI not observed; independent review and merge pending",
+          "Isolated Composer metadata differs from live; real app autoload and file-mode/ownership reconciliation, exact reviewed profile, durable locked backup, runtime fence/drain, activation and HTTP acceptance required",
+          "No deployable private artifact or production installation"
+        ],
+        "cost": "no new purchase or paid activity initiated"
       }
     ]
   }
