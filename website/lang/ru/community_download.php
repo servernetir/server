@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'Продолжите на своём устройстве',
+    'title' => 'Скачайте официальное приложение Fluxer',
+    'intro' => 'Получите приложение у его разработчика, затем введите в нём адрес выделенного сервера из панели ServerNet.',
+    'windows_title' => 'Windows 10 и 11',
+    'windows_desc' => 'Выберите сборку для процессора вашего устройства.',
+    'windows_x64' => 'Скачать Windows x64',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'Android',
+    'android_desc' => 'Используйте официальную версию из Google Play или APK из официального источника Fluxer.',
+    'google_play' => 'Скачать в Google Play',
+    'apk_official' => 'Официальные версии APK',
+    'web_title' => 'Веб-приложение и установка на телефон',
+    'web_desc' => 'Откройте в Chrome без загрузки файла и выберите в меню Install app.',
+    'web_open' => 'Открыть Fluxer Web',
+    'download_guide' => 'Все варианты загрузки',
+    'other_aria' => 'Другие версии приложения',
+    'portable_x64' => 'Портативная Windows x64',
+    'portable_arm64' => 'Портативная Windows ARM64',
+    'apk_choose' => 'Выбрать версию APK Fluxer',
+    'ios' => 'iPhone и iPad',
+    'mac_silicon' => 'Mac с Apple Silicon',
+    'linux_flatpak' => 'Linux (Flatpak)',
+    'join_note' => 'Чтобы присоединиться к группе, запросите у администратора адрес сервера и ссылку-приглашение. В Windows во время настройки выберите Add Instance. В Android нажмите Change рядом с Instance, укажите полный адрес сервера и нажмите Connect. Для этого сервиса выберите instance ServerNet, а не fluxer.com. Мобильные push-уведомления требуют отдельной настройки Push Relay и не гарантируются до его активации.',
+];

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'تابع على جهازك',
+    'title' => 'نزّل تطبيق Fluxer الرسمي',
+    'intro' => 'احصل على التطبيق من ناشره الأصلي، ثم أدخل فيه عنوان خادمك المخصّص الظاهر في لوحة ServerNet.',
+    'windows_title' => 'Windows 10 و11',
+    'windows_desc' => 'اختر الإصدار الملائم لمعالج جهازك.',
+    'windows_x64' => 'تنزيل Windows x64',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'Android',
+    'android_desc' => 'استخدم الإصدار الرسمي من Google Play أو ملف APK من مصدر Fluxer الرسمي.',
+    'google_play' => 'الحصول عليه من Google Play',
+    'apk_official' => 'إصدارات APK الرسمية',
+    'web_title' => 'تطبيق الويب والتثبيت على الهاتف',
+    'web_desc' => 'افتحه في Chrome من دون تنزيل ملف، ثم اختر Install app من القائمة.',
+    'web_open' => 'فتح Fluxer Web',
+    'download_guide' => 'جميع خيارات التنزيل',
+    'other_aria' => 'إصدارات التطبيق الأخرى',
+    'portable_x64' => 'Windows x64 محمول',
+    'portable_arm64' => 'Windows ARM64 محمول',
+    'apk_choose' => 'اختيار إصدار APK من Fluxer',
+    'ios' => 'iPhone وiPad',
+    'mac_silicon' => 'Mac بمعالج Apple Silicon',
+    'linux_flatpak' => 'Linux ‏(Flatpak)',
+    'join_note' => 'للانضمام إلى مجموعة، اطلب من مديرها عنوان الخادم ورابط الدعوة. في Windows اختر Add Instance أثناء الإعداد. وفي Android اختر Change بجوار Instance، وأدخل عنوان الخادم كاملًا ثم اختر Connect. اختر instance الخاص بـ ServerNet لهذه الخدمة، وليس fluxer.com. تتطلب إشعارات push على الهاتف إعداد Push Relay منفصلًا، ولا تكون مضمونة حتى تفعيله.',
+];

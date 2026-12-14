@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'eyebrow' => 'Kendi cihazınızda devam edin',
+    'title' => 'Resmî Fluxer uygulamasını indirin',
+    'intro' => 'Uygulamayı özgün yayıncısından edinin, ardından ServerNet panelindeki özel sunucu adresinizi uygulamaya girin.',
+    'windows_title' => 'Windows 10 ve 11',
+    'windows_desc' => 'Cihazınızın işlemcisine uygun sürümü seçin.',
+    'windows_x64' => 'Windows x64 indir',
+    'windows_arm64' => 'Windows ARM64',
+    'android_title' => 'Android',
+    'android_desc' => 'Resmî Google Play sürümünü veya Fluxer resmî kaynağındaki APK dosyasını kullanın.',
+    'google_play' => 'Google Play üzerinden edinin',
+    'apk_official' => 'Resmî APK sürümleri',
+    'web_title' => 'Web uygulaması ve telefona kurulum',
+    'web_desc' => 'Dosya indirmeden Chrome ile açın ve menüden Install app seçeneğini seçin.',
+    'web_open' => 'Fluxer Web uygulamasını aç',
+    'download_guide' => 'Tüm indirme seçenekleri',
+    'other_aria' => 'Diğer uygulama sürümleri',
+    'portable_x64' => 'Taşınabilir Windows x64',
+    'portable_arm64' => 'Taşınabilir Windows ARM64',
+    'apk_choose' => 'Fluxer APK sürümü seç',
+    'ios' => 'iPhone ve iPad',
+    'mac_silicon' => 'Apple Silicon işlemcili Mac',
+    'linux_flatpak' => 'Linux (Flatpak)',
+    'join_note' => 'Bir gruba katılmak için sunucu adresini ve davet bağlantısını grup yöneticisinden alın. Windows kurulumunda Add Instance seçeneğini seçin. Android üzerinde Instance yanındaki Change seçeneğini kullanın, tam sunucu adresini girin ve Connect seçeneğini seçin. Bu hizmet için fluxer.com yerine ServerNet instance adresini seçin. Mobil anlık bildirimler ayrı bir Push Relay kurulumuna bağlıdır ve etkinleştirilene kadar garanti edilmez.',
+];
