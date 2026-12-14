@@ -6,6 +6,7 @@ on:
       - '.github/workflows/managed-community.yml'
       - 'infra/proxmox/community/**'
       - 'website/config/community.php'
+      - 'website/lang/*/community_download.php'
       - 'website/app/**/Community*.php'
       - 'website/app/**/ManagedCommunity*.php'
       - 'website/app/**/CloudStoreController.php'

@@ -19,6 +19,38 @@ class CommunityLandingTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_shared_dictionary_structure_has_no_missing_invalid_or_type_drift(): void
+    {
+        $catalogues = [];
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            foreach (glob(lang_path($locale.'/*.php')) as $file) {
+                $catalogues[$locale][basename($file, '.php')] = (static fn ($path) => require $path)($file);
+            }
+        }
+        $sharedGroups = array_intersect_key($catalogues['fa'], $catalogues['en'], $catalogues['tr']);
+        $reference = [];
+        foreach (['fa', 'en', 'tr'] as $locale) {
+            $reference += \Illuminate\Support\Arr::dot(array_intersect_key($catalogues[$locale], $sharedGroups));
+        }
+        foreach ($catalogues as $locale => $groups) {
+            $flat = \Illuminate\Support\Arr::dot($groups);
+            $missing = array_diff_key($reference, $flat);
+            $extra = array_diff_key($flat, $reference);
+            $invalid = array_filter(array_intersect_key($flat, $reference),
+                static fn ($value, $key) => is_string($reference[$key]) && trim($reference[$key]) !== ''
+                    && (! is_string($value) || trim($value) === ''), ARRAY_FILTER_USE_BOTH);
+            $types = array_filter(array_intersect_key($flat, $reference),
+                static fn ($value, $key) => gettype($value) !== gettype($reference[$key]), ARRAY_FILTER_USE_BOTH);
+            fwrite(STDERR, sprintf(
+                "community-census %s groups=%d reference=%d missing=%d extra=%d invalid=%d types=%d\n",
+                $locale, count($sharedGroups), count($reference), count($missing), count($extra), count($invalid), count($types)
+            ));
+            self::assertSame([], array_keys($missing), "$locale missing");
+            self::assertSame([], array_keys($invalid), "$locale invalid");
+            self::assertSame([], array_keys($types), "$locale types");
+        }
+    }
+
     public function test_download_copy_is_native_complete_and_preserves_every_official_url(): void
     {
         $template = file_get_contents(resource_path('views/pages/community.blade.php'));
