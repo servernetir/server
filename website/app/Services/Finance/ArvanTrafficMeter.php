@@ -94,7 +94,7 @@ final class ArvanTrafficMeter
 
     private function hasUnreviewedCharge(int $cid, bool $currentRead = false): bool
     {
-        $knownQuery = Payment::where('customer_id', $cid)->where('status', 'paid')->where('gateway', 'credit')
+        $knownQuery = Payment::where('customer_id', $cid)->where('status', 'paid')->where('gateway', 'credit')->whereNotNull('invoice_id')
             ->where(fn ($q) => $q->where('external_ref', 'like', 'traffic-owner:%')->orWhere('external_ref', 'like', 'traffic-meter:%'));
         // Under InnoDB REPEATABLE READ, another plain SELECT would retain the
         // old planning snapshot even after Customer's locking read completes.
@@ -102,6 +102,9 @@ final class ArvanTrafficMeter
         $known = ($currentRead ? $knownQuery->lockForUpdate() : $knownQuery)->pluck('invoice_id');
         $invoiceQuery = DB::table('invoice_items')->join('invoices', 'invoices.id', '=', 'invoice_items.invoice_id')
             ->where('invoices.customer_id', $cid)->whereNotIn('invoices.id', $known)
+            // Funding a wallet is not a traffic payment. Keep unknown kinds and
+            // every independent negative ledger entry in the reconciliation gate.
+            ->where(fn ($q) => $q->whereNull('invoices.kind')->orWhere('invoices.kind', '<>', 'topup'))
             ->where(fn ($q) => $q->where('title', 'like', '%traffic%')->orWhere('title', 'like', '%ترافیک%'));
         $invoice = $currentRead ? $invoiceQuery->lockForUpdate()->first() !== null : $invoiceQuery->exists();
         $debitQuery = CreditEntry::where('customer_id', $cid)->where('amount', '<', 0)
@@ -109,6 +112,25 @@ final class ArvanTrafficMeter
         $debits = ($currentRead ? $debitQuery->lockForUpdate() : $debitQuery)->get();
 
         return $invoice || $debits->contains(fn ($entry) => $entry->source_type !== Invoice::class || ! $known->contains($entry->source_id));
+    }
+
+    /** A delivery fingerprint binds the first observation to one provisioned machine. */
+    private function delivery(Service $service, CloudInstance $instance, Carbon $through): ?string
+    {
+        if ($service->status !== 'active' || $service->provision_status !== 'done' || $service->cancelled_at
+            || ! $service->created_at || ! $service->activated_at || ! $service->provisioned_at
+            || ! $instance->created_at || ! $instance->ready_notified_at) {
+            return null;
+        }
+        $dates = [$service->activated_at, $service->provisioned_at, $instance->created_at, $instance->ready_notified_at];
+        foreach ($dates as $date) {
+            if ($date->lt($service->created_at) || ! $date->lt($through)) {
+                return null;
+            }
+        }
+
+        return hash('sha256', json_encode([$service->id, $service->customer_id, $service->created_at,
+            $instance->id, $instance->provider_ref, $dates], JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -185,6 +207,7 @@ final class ArvanTrafficMeter
             $this->rates($state);
             $this->check(app(BusinessLedger::class)->ready() && app(DocumentedAccounting::class)->ready(), 'Accounting unavailable');
             $lines = [];
+            $newOpenings = [];
             $held = [];
             $unallocated = 0;
             $seen = [];
@@ -249,7 +272,10 @@ final class ArvanTrafficMeter
 
                             continue;
                         }
-                        $old = $state['checkpoints'][$key] ?? null;
+                        // An unpaid opening is a subtraction boundary only. It never
+                        // enters paid checkpoints, pending credit or a wallet debit.
+                        $opening = $state['unreviewed_openings'][$key] ?? null;
+                        $old = $state['checkpoints'][$key] ?? $opening;
                         $cost = ArvanTrafficSource::integer($item['price']) - ArvanTrafficSource::integer($item['discount']);
                         $from = Carbon::parse($item['usageFrom']);
                         $to = Carbon::parse($item['usageTo']);
@@ -259,7 +285,10 @@ final class ArvanTrafficMeter
                             || ArvanTrafficSource::integer($item['discount']) !== 0 || ArvanTrafficSource::integer($item['usedGift']) !== 0
                             || ! $from->gte(Carbon::parse($cycle['startedAt'])) || ! $to->gt($from)
                             || ! $to->lte(Carbon::parse($cycle['expiredAt'])) || ! $to->lte(Carbon::parse($snapshot['observed_at']));
-                        if ($invalid || ($old && ($old['customer_id'] !== $cid || $old['service_id'] !== $sid
+                        if ($invalid || ($opening && ($opening['item_id'] !== $item['itemId']
+                            || $opening['delivery'] !== $this->delivery($service, $instances[0], Carbon::parse($opening['to']))
+                            || $opening['cycle_start'] !== $cycle['startedAt'] || $opening['cycle_end'] !== $cycle['expiredAt']))
+                            || ($old && ($old['customer_id'] !== $cid || $old['service_id'] !== $sid
                             || ! $from->eq(Carbon::parse($old['from'])) || $cost < $old['cost_irr']
                             || $to->lt(Carbon::parse($old['to'])) || (float) $qty + 0.000001 < (float) $old['gb_display']))) {
                             $blockedCycles[$cycleId] = true;
@@ -269,14 +298,27 @@ final class ArvanTrafficMeter
                         }
                         // New machines created after the proven initial settlement could not be in that earlier bill.
                         $newAfterBaseline = $service->created_at && $service->created_at->gte(Carbon::parse($state['baseline_paid_at']));
-                        if (! $old && ((! $newAfterBaseline && $from->lt(Carbon::parse($state['authorized_at'])))
-                            || ! $service->created_at || $from->lt($service->created_at))) {
+                        $needsBaseline = ! $old && ((! $newAfterBaseline && $from->lt(Carbon::parse($state['authorized_at'])))
+                            || ! $service->created_at || $from->lt($service->created_at));
+                        // A half-hour supplier bucket can straddle creation. Never
+                        // allocate its historical total. Only a later, growing
+                        // counter on the same delivered instance may be settled.
+                        $delivery = $needsBaseline && $newAfterBaseline && ! $anchor && $cycleId === $snapshot['current_cycle']
+                            && $from->gte(Carbon::parse($state['authorized_at']))
+                            && $from->gte($service->created_at->copy()->subMinutes(30))
+                            && Carbon::parse($snapshot['observed_at'])->lt(Carbon::parse($cycle['expiredAt']))
+                            && $instances[0]->status === 'running'
+                            ? $this->delivery($service, $instances[0], $to) : null;
+                        if ($needsBaseline && ! $delivery) {
                             $blockedCycles[$cycleId] = true;
                             $held[] = ['service_id' => $sid, 'reason' => 'historic_resource_requires_baseline'];
 
                             continue;
                         }
-                        if ($cost === ($old['cost_irr'] ?? 0)) {
+                        if ($opening && $opening['cost_irr'] > 0) {
+                            $held[] = ['service_id' => $sid, 'reason' => 'opening_usage_requires_reconciliation'];
+                        }
+                        if (! $delivery && $cost === ($old['cost_irr'] ?? 0)) {
                             continue;
                         }
                         if ($old && (! $to->gt(Carbon::parse($old['to'])) || (float) $qty <= (float) $old['gb_display'])) {
@@ -293,6 +335,15 @@ final class ArvanTrafficMeter
                         $next = ['service_id' => $sid, 'customer_id' => $cid, 'resource' => $resource, 'item_id' => $item['itemId'],
                             'from' => $item['usageFrom'], 'to' => $item['usageTo'], 'gb_display' => number_format((float) $qty, 6, '.', ''),
                             'cost_irr' => $cost, 'sell_irt' => $sell, 'tax_irt' => $tax];
+                        if ($delivery) {
+                            $state['unreviewed_openings'][$key] = $next + ['delivery' => $delivery, 'source_hash' => $sourceHash,
+                                'observed_at' => $snapshot['observed_at'], 'cycle_start' => $cycle['startedAt'], 'cycle_end' => $cycle['expiredAt']];
+                            $newOpenings[] = ['key' => $key, 'next' => $next];
+                            if ($cost > 0) {
+                                $held[] = ['service_id' => $sid, 'reason' => 'opening_usage_requires_reconciliation'];
+                            }
+                            continue;
+                        }
                         if ($deltaSell + $deltaTax === 0) {
                             continue; // Preserve rounding carry until a whole-toman posting is due.
                         }
@@ -334,6 +385,8 @@ final class ArvanTrafficMeter
             $summary = ['mode' => $apply ? 'apply' : 'preview', 'source_hash' => $sourceHash, 'line_count' => count($lines),
                 'total_irt' => $total, 'held' => $held, 'unallocated_count' => $unallocated, 'invoices' => [],
                 'quarantined_cycle_count' => count($quarantined),
+                'new_opening_count' => count($newOpenings),
+                'unreviewed_opening_count' => count($state['unreviewed_openings'] ?? []),
                 'minimum_settlement_irt' => self::MIN_SETTLEMENT_IRT,
                 'deferred_line_count' => count($deferred),
                 'deferred_total_irt' => array_sum(array_column($deferred, 'subtotal_irt')) + array_sum(array_column($deferred, 'tax_irt'))];
@@ -341,17 +394,19 @@ final class ArvanTrafficMeter
                 return $summary;
             }
             // Global private state lock serializes meters; customer locks keep normal Wallet/hourly writes compatible.
-            foreach (collect($allLines)->pluck('next.customer_id')->unique()->sort() as $cid) {
+            $attributions = collect(array_merge($allLines, $newOpenings));
+            $customers = $attributions->pluck('next.customer_id')->unique()->sort();
+            foreach ($customers as $cid) {
                 Customer::whereKey($cid)->lockForUpdate()->firstOrFail();
             }
             // A manual traffic settlement may commit after the initial review
             // above but before we acquire the same customer lock used by Wallet.
             // Recheck under that lock before writing ANY invoice/checkpoint.
-            foreach (collect($allLines)->pluck('next.customer_id')->unique()->sort() as $cid) {
+            foreach ($customers as $cid) {
                 $this->check(! $this->hasUnreviewedCharge((int) $cid, true),
                     'Manual traffic charge changed during lock acquisition; reconciliation required');
             }
-            foreach (collect($allLines)->sortBy('next.service_id') as $line) {
+            foreach ($attributions->sortBy('next.service_id') as $line) {
                 $next = $line['next'];
                 $service = Service::whereKey($next['service_id'])->lockForUpdate()->firstOrFail();
                 $instances = CloudInstance::where('service_id', $service->id)->lockForUpdate()->get();
@@ -362,6 +417,11 @@ final class ArvanTrafficMeter
                 $this->check((int) $service->customer_id === $next['customer_id'] && $service->currency_code === 'IRT'
                     && $instances->count() === 1 && $instances[0]->provider === 'arvan'
                     && $instances[0]->provider_ref === $next['resource'], 'Live traffic ownership changed');
+                $opening = $state['unreviewed_openings'][$line['key']] ?? null;
+                if ($opening) {
+                    $this->check($opening['delivery'] === $this->delivery($service, $instances[0], Carbon::parse($opening['to'])),
+                        'Live traffic delivery changed');
+                }
             }
             $exposure = app(ArvanTrafficExposure::class);
             $exposureEnabled = DB::table('settings')->where('key', 'arvan_traffic_exposure_enabled_v1')->value('value') === '1';

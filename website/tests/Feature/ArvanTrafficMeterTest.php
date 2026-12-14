@@ -209,6 +209,134 @@ class ArvanTrafficMeterTest extends TestCase
         $this->assertSame(0, CreditEntry::count());
     }
 
+    private function trafficInvoice(Customer $customer, string $kind, string $title, string $status): Invoice
+    {
+        $invoice = Invoice::create(['customer_id' => $customer->id, 'kind' => $kind, 'currency_code' => 'IRT',
+            'status' => $status, 'issued_at' => now()]);
+        $invoice->items()->create(['title' => $title, 'quantity' => 1, 'unit_price' => 20000, 'line_total' => 20000,
+            'discount' => 0, 'tax_rate_bp' => 0, 'tax_amount' => 0]);
+
+        return $invoice;
+    }
+
+    public function test_traffic_topups_do_not_block_the_meter_or_duplicate_an_existing_posting(): void
+    {
+        [$customer, , , $snapshot] = $this->fixture();
+        $this->trafficInvoice($customer, 'topup', 'افزایش اعتبار برای مصرف ترافیک', 'paid');
+        $this->trafficInvoice($customer, 'topup', 'traffic funding', 'unpaid');
+        $this->trafficInvoice($customer, 'topup', 'traffic funding', 'cancelled');
+        app(Wallet::class)->credit($customer->id, 'IRT', 20000, 'topup', null);
+        $meter = app(ArvanTrafficMeter::class);
+        $this->assertSame(6930, $meter->run($snapshot, true)['total_irt']);
+        $this->assertSame(0, $meter->run($snapshot, true)['total_irt']);
+        $this->assertSame(13070, app(Wallet::class)->balanceOf($customer->id));
+        $this->assertSame(1, CreditEntry::where('amount', '<', 0)->count());
+        $this->assertSame(1, Payment::count());
+        $this->assertSame(3, Invoice::where('kind', 'topup')->count());
+    }
+
+    public function test_service_invoice_and_independent_debit_still_block_with_a_topup(): void
+    {
+        [$customer, , $state, $snapshot] = $this->fixture();
+        $this->trafficInvoice($customer, 'topup', 'ترافیک', 'paid');
+        $invoice = $this->trafficInvoice($customer, 'service', 'manual traffic', 'paid');
+        $meter = app(ArvanTrafficMeter::class);
+        $this->assertSame('manual_traffic_charge_requires_reconciliation', $meter->run($snapshot, true)['held'][0]['reason']);
+        $invoice->items()->update(['title' => 'unrelated service']);
+        $this->manualDebit($customer);
+        $this->assertSame('manual_traffic_charge_requires_reconciliation', $meter->run($snapshot, true)['held'][0]['reason']);
+        $this->assertSame($state['checkpoints'], $meter->state()['checkpoints']);
+        $this->assertSame(0, Payment::count());
+    }
+
+    private function overlappingDelivery(): array
+    {
+        [$customer, $service, $state] = $this->fixture();
+        $created = Carbon::parse('2026-10-28T00:15:00Z');
+        $service->forceFill(['created_at' => $created, 'activated_at' => $created,
+            'provisioned_at' => $created->copy()->addMinutes(2), 'provision_status' => 'done'])->save();
+        CloudInstance::sole()->forceFill(['created_at' => $created->copy()->addMinute(),
+            'ready_notified_at' => $created->copy()->addMinutes(3)])->save();
+        $state['checkpoints'] = [];
+        Setting::putSecret(ArvanTrafficMeter::KEY, json_encode($state, JSON_THROW_ON_ERROR));
+
+        return [$customer, $service, $state, app(ArvanTrafficMeter::class)];
+    }
+
+    public function test_opening_is_unpaid_and_only_verified_growth_is_reserved_and_settled_once(): void
+    {
+        [$customer, $service, $state, $meter] = $this->overlappingDelivery();
+        $this->trafficInvoice($customer, 'topup', 'افزایش اعتبار برای مصرف ترافیک', 'paid');
+        $initial = $this->snapshot('9000000', 500);
+        $initial['reports'][0]['rows'][0]['items'][0]['usageTo'] = '2026-11-02T09:00:00Z';
+        $this->assertSame(1, $meter->run($initial)['new_opening_count']);
+        $this->assertSame($state, $meter->state());
+        $first = $meter->run($initial, true);
+        $this->assertSame('opening_usage_requires_reconciliation', $first['held'][0]['reason']);
+        $this->assertSame(0, $first['total_irt'] + $first['deferred_total_irt']);
+        $openings = $meter->state()['unreviewed_openings'];
+        $this->assertSame(9000000, array_values($openings)[0]['cost_irr']);
+        $this->assertSame(0, $meter->run($initial, true)['new_opening_count']);
+        $this->assertSame([], $meter->state()['checkpoints']);
+        $this->assertSame(0, CreditEntry::count());
+        $this->assertSame(0, app(ArvanTrafficExposure::class)->reservedOf($customer->id));
+        $this->assertFalse(ArvanTrafficCreditGuard::active($service->fresh()));
+        app(Wallet::class)->credit($customer->id, 'IRT', 20000, 'topup', null);
+        $pending = $this->snapshot('9010000', 501);
+        $pending['reports'][0]['rows'][0]['items'][0]['usageTo'] = '2026-11-02T10:00:00Z';
+        $this->assertSame(1155, $meter->run($pending, true)['deferred_total_irt']);
+        $this->assertSame(1155, app(ArvanTrafficExposure::class)->reservedOf($customer->id));
+        $this->assertSame([], $meter->state()['checkpoints']);
+        $billable = $this->snapshot('9060000', 503);
+        $this->assertSame(6930, $meter->run($billable, true)['total_irt']);
+        $this->assertSame(0, $meter->run($billable, true)['total_irt']);
+        $this->assertSame(13070, app(Wallet::class)->balanceOf($customer->id));
+        $this->assertSame(0, app(ArvanTrafficExposure::class)->reservedOf($customer->id));
+        $this->assertSame(1, Payment::count());
+        $this->assertSame(1, CreditEntry::where('amount', '<', 0)->count());
+        $this->assertStringContainsString('3.000000 GB | 2026-11-02T09:00:00Z', Invoice::where('kind', 'service')->sole()->items()->sole()->description);
+        $this->assertSame($openings, $meter->state()['unreviewed_openings']);
+        $this->assertCount(1, $meter->state()['checkpoints']);
+        Http::assertNothingSent();
+    }
+
+    public function test_opening_does_not_relax_historical_or_incomplete_delivery_holds(): void
+    {
+        [, $service, , $meter] = $this->overlappingDelivery();
+        $early = $this->snapshot();
+        $early['reports'][0]['rows'][0]['items'][0]['usageFrom'] = '2026-10-27T23:44:59Z';
+        $this->assertSame('historic_resource_requires_baseline', $meter->run($early, true)['held'][0]['reason']);
+        $preDelivery = $this->snapshot();
+        $preDelivery['reports'][0]['rows'][0]['items'][0]['usageTo'] = '2026-10-28T00:17:30Z';
+        $this->assertSame(0, $meter->run($preDelivery, true)['new_opening_count']);
+        $service->forceFill(['status' => 'cancelled'])->save();
+        $this->assertSame(0, $meter->run($this->snapshot(), true)['new_opening_count']);
+        $service->forceFill(['status' => 'active', 'provisioned_at' => null])->save();
+        $this->assertSame(0, $meter->run($this->snapshot(), true)['new_opening_count']);
+        $this->assertArrayNotHasKey('unreviewed_openings', $meter->state());
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, CreditEntry::count());
+    }
+
+    public function test_opening_rejects_repricing_window_counter_item_and_delivery_changes(): void
+    {
+        [, $service, , $meter] = $this->overlappingDelivery();
+        $meter->run($this->snapshot('20000', 2), true);
+        $openings = $meter->state()['unreviewed_openings'];
+        foreach (['itemId' => 'changed', 'usageFrom' => '2026-10-28T00:30:00Z',
+            'usageTo' => '2026-11-02T10:00:00Z', 'amount' => 1] as $field => $value) {
+            $changed = $this->snapshot('90000', 8);
+            $changed['reports'][0]['rows'][0]['items'][0][$field] = $value;
+            $this->assertSame(0, $meter->run($changed, true)['total_irt'], $field);
+        }
+        $service->forceFill(['customer_id' => Customer::create(['email' => 'next@example.test', 'status' => 'active'])->id])->save();
+        $this->assertSame(0, $meter->run($this->snapshot('90000', 8), true)['total_irt']);
+        $this->assertSame($openings, $meter->state()['unreviewed_openings']);
+        $this->assertSame([], $meter->state()['checkpoints']);
+        $this->assertSame(0, CreditEntry::count());
+        $this->assertSame(0, Payment::count());
+    }
+
     public function test_manual_charge_visible_before_plan_is_held(): void
     {
         [$customer, $service, , $snapshot] = $this->fixture();
