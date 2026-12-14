@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: e6367b94b005f07edce5402c3948a9c77b85a5a2
+          ref: 4ed6ba73f4bafb4beffac82410d01677601342cb
           path: reviewed
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C baseline rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
-          test "$(git -C reviewed rev-parse HEAD)" = e6367b94b005f07edce5402c3948a9c77b85a5a2
+          test "$(git -C reviewed rev-parse HEAD)" = 4ed6ba73f4bafb4beffac82410d01677601342cb
           python3 - <<'PY'
           import hashlib, json, os, shutil
           from pathlib import Path
@@ -44,7 +44,7 @@ jobs:
           old, fixed = Path("baseline/website"), Path("reviewed/website")
           require(sha(old/"composer.json") == "a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34", "wrong manifest")
           require(sha(old/"composer.lock") == "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b", "wrong baseline")
-          require(sha(fixed/"composer.lock") == "325007a449eabceaf6c5c45340f456aa26ff045958c7153b46f46a1265cada1f", "wrong reviewed lock")
+          require(sha(fixed/"composer.lock") == "2b40a891f299b51ec07ce4df041df3866cd6e330e40248b0991828cce502a1f3", "wrong reviewed lock")
           a, b = [json.loads((x/"composer.lock").read_text()) for x in (old,fixed)]
           def index(obj):
               m = {p["name"]:p for p in obj["packages"]}
@@ -61,6 +61,25 @@ jobs:
           require({n for n in before if before[n]!=after[n]}==updates, "package record drift")
           candidate = {**a,"packages":[after[n] for n in sorted(after)]}
           require(len(index(candidate))==92, "candidate count")
+          # Copy only the independently audited Pint development record. Preserve
+          # the production baseline's remaining development records and metadata.
+          def dev_index(obj):
+              records = {p["name"]:p for p in obj["packages-dev"]}
+              require(len(records)==len(obj["packages-dev"]), "duplicate dev package")
+              return records
+          pint = "laravel/pint"
+          old_dev, new_dev = dev_index(a), dev_index(b)
+          require(pint not in before and pint not in after, "Pint in runtime scope")
+          require(pint in old_dev and pint in new_dev, "missing Pint dev record")
+          require(old_dev[pint]["version"]=="v1.29.3", "wrong Pint preimage")
+          fixed_pint = new_dev[pint]
+          require(fixed_pint["version"]=="v1.32.2", "wrong Pint version")
+          require(fixed_pint["source"]["reference"]==fixed_pint["dist"]["reference"]=="35f43b86c3aa960b3167ad147ff8308fb30766c4", "wrong Pint reference")
+          candidate["packages-dev"] = [fixed_pint if p["name"]==pint else p for p in a["packages-dev"]]
+          candidate_dev = dev_index(candidate)
+          require(candidate_dev.keys()==old_dev.keys(), "dev package set drift")
+          require({n for n in old_dev if old_dev[n]!=candidate_dev[n]}=={pint}, "dev record drift")
+          require({k:v for k,v in candidate.items() if k not in ("packages","packages-dev")}=={k:v for k,v in a.items() if k not in ("packages","packages-dev")}, "lock metadata drift")
           root = Path(os.environ["RUNNER_TEMP"])/"exact-delta"
           for label in ("before","after"):
               dst = root/label
@@ -74,7 +93,7 @@ jobs:
               for folder in ("app","database/factories","database/seeders"):
                   (dst/folder).mkdir(parents=True)
               (dst/"app/helpers.php").write_text("<?php function servernet_delta_fixture(): bool { return true; }\n")
-          require(sha(root/"after/composer.lock")=="654f7de8b1fef87d2c492da31f83e530e8d37453b18e1a2d0c0afbdee166161d","candidate is not byte-identical to audited artifact")
+          require(sha(root/"after/composer.lock")=="82fa75f1d4384064869400035ec57fb80cf73797c71a2c50ab25f17f25b6958b","candidate is not byte-identical to audited artifact")
           print("Exact audited production lock reconstructed, 90 -> 92 packages; no resolution performed")
           PY
       - name: Build isolated before and after vendor trees and enforce fresh audit
@@ -92,6 +111,7 @@ jobs:
             composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
           done
           composer check-platform-reqs --no-dev --no-plugins
+          php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); echo "Dev-only Pint absent from runtime\n";'
           php -r 'require "vendor/autoload.php"; if (!servernet_delta_fixture()) exit(1); foreach (["laravel/framework"=>"13.46.0","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","symfony/yaml"=>"8.1.14","symfony/polyfill-time"=>"1.42.0"] as $p=>$v) { if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(2); } if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(3); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(4); echo "Eight version checks and offline behavior passed\n";'
       - name: Reconcile package trees and rehearse bounded delta and rollback
         shell: bash
