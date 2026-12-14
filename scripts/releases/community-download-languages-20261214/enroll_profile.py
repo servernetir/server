@@ -31,8 +31,8 @@ AFTER = {
     "bundle.py": "249db52439bbfc1a71fdb17cc98bac66589820f70a7505781e14df3e640043f5",
     "release_operator.py": "c9178b5c5698afdb590db4bedfffbc25acafefe3b2e468cb867c39e68375a38a",
     "transaction.py": "d9733930700e7f2411cdd7d264ec27b9fd1e630c52f34e497b6443fce980f8b9",
-    "community-download-languages-20261214-profile.json": "1c2d263c2fe95f3308e7305e72a62f68f0c565459709b0d1d6c7479c1d8e3698",
-    "community_download_languages_scope.py": "1dd3dc03d6d3ca52727c1a04f9123b630442460d2a7a6d1546542d769bdbc682"
+    "community-download-languages-20261214-profile.json": "517f393f2a702931046f208d06076d2ee62da7effe879b95cc24cde00879b4c0",
+    "community_download_languages_scope.py": "9bbc5c8bb8348526b08c1d811489a74748e1b6b4b4f73fad2fb9cc2fcace8313"
 }
 
 def require(condition, reason):
