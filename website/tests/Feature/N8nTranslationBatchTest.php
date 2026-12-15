@@ -36,7 +36,7 @@ final class N8nTranslationBatchTest extends TestCase
             $row['content'] = str_replace($change['new'], $change['old'], $row['content']);
             $post->translations()->create(['locale' => $locale, 'auto' => false] + $row);
         }
-        return $post;
+        return $post->refresh();
     }
 
     private function preview(): string
