@@ -154,7 +154,7 @@ return [
         ['icon' => 'globe',  'pid' => 1, 'eur' => 1.99, 'irt' => 149000, 'link' => ['hosting', 'linux'],
          'en' => ['t' => 'Linux Hosting', 'd' => 'Fast NVMe shared hosting with cPanel/DirectAdmin, free SSL and daily backups.'],
          'fa' => ['t' => 'هاست لینوکس', 'd' => 'هاست اشتراکی پرسرعت NVMe با سی‌پنل/دایرکت‌ادمین، SSL رایگان و بکاپ روزانه.'],
-         'tr' => ['t' => 'Linux Hosting', 'd' => 'cPanel/DirectAdmin ile hızlı NVMe hosting, ücretsiz SSL ve günlük yedekleme.'],
+         'tr' => ['t' => 'Linux web barındırma', 'd' => 'cPanel veya DirectAdmin ile hızlı NVMe depolama, ücretsiz SSL ve günlük yedekleme.'],
          'ru' => ['t' => 'Linux-хостинг', 'd' => 'Виртуальный хостинг на NVMe с cPanel или DirectAdmin, бесплатным SSL и ежедневным резервным копированием.'],
          'az' => ['t' => 'Linux hostinqi', 'd' => 'cPanel və ya DirectAdmin, pulsuz SSL və gündəlik ehtiyat nüsxələrlə sürətli NVMe paylaşılan hostinq.'],
          'fr' => ['t' => 'Hébergement Linux', 'd' => 'Hébergement partagé NVMe rapide avec cPanel ou DirectAdmin, SSL gratuit et sauvegardes quotidiennes.'],
@@ -162,7 +162,7 @@ return [
         ['icon' => 'zap',    'pid' => 2, 'eur' => 2.49, 'irt' => 250000, 'link' => ['hosting', 'wordpress'],
          'en' => ['t' => 'WordPress Hosting', 'd' => 'Optimized stack for WordPress & WooCommerce with staging and caching built in.'],
          'fa' => ['t' => 'هاست وردپرس', 'd' => 'بهینه‌شده برای وردپرس و ووکامرس همراه با کش اختصاصی و محیط استیجینگ.'],
-         'tr' => ['t' => 'WordPress Hosting', 'd' => 'WordPress ve WooCommerce için optimize altyapı; staging ve önbellek dahili.'],
+         'tr' => ['t' => 'WordPress barındırma', 'd' => 'WordPress ve WooCommerce için optimize edilmiş altyapı, test ortamı ve önbellek.'],
          'ru' => ['t' => 'Хостинг WordPress', 'd' => 'Хостинг для WordPress и WooCommerce со встроенным кэшем и тестовой копией сайта.'],
          'az' => ['t' => 'WordPress hostinqi', 'd' => 'Keşləmə və sınaq mühiti ilə WordPress və WooCommerce üçün optimallaşdırılmış hostinq.'],
          'fr' => ['t' => 'Hébergement WordPress', 'd' => 'Environnement optimisé pour WordPress et WooCommerce avec cache et site de préproduction intégrés.'],
@@ -404,7 +404,7 @@ return [
             'icon' => 'globe',
             'fa' => ['t' => 'هاست', 'd' => 'میزبانی وب پرسرعت NVMe'],
             'en' => ['t' => 'Hosting', 'd' => 'Blazing-fast NVMe web hosting'],
-            'tr' => ['t' => 'Hosting', 'd' => 'Yüksek hızlı NVMe web hosting'], 'ru' => ['t' => 'Хостинг', 'd' => 'Быстрый веб-хостинг на NVMe'], 'az' => ['t' => 'Hostinq', 'd' => 'Yüksək sürətli NVMe veb-hostinq'], 'fr' => ['t' => 'Hébergement', 'd' => 'Hébergement web NVMe très rapide'], 'ar' => ['t' => 'الاستضافة', 'd' => 'استضافة ويب فائقة السرعة بتقنية NVMe'],
+            'tr' => ['t' => 'Web barındırma', 'd' => 'Yüksek hızlı NVMe depolama ile web barındırma'], 'ru' => ['t' => 'Хостинг', 'd' => 'Быстрый веб-хостинг на NVMe'], 'az' => ['t' => 'Hostinq', 'd' => 'Yüksək sürətli NVMe veb-hostinq'], 'fr' => ['t' => 'Hébergement', 'd' => 'Hébergement web NVMe très rapide'], 'ar' => ['t' => 'الاستضافة', 'd' => 'استضافة ويب فائقة السرعة بتقنية NVMe'],
             'groups' => [
                 ['fa' => 'بر اساس کاربرد', 'en' => 'By use case', 'tr' => 'Kullanım amacına göre', 'ru' => 'По назначению', 'az' => 'İstifadə məqsədinə görə', 'fr' => 'Par usage', 'ar' => 'حسب الاستخدام', 'items' => [
                     ['slug' => 'wordpress',   'fa' => 'هاست وردپرس', 'en' => 'WordPress Hosting', 'tr' => 'WordPress barındırma', 'ru' => 'Хостинг WordPress', 'az' => 'WordPress hostinqi', 'fr' => 'Hébergement WordPress', 'ar' => 'استضافة WordPress'],
@@ -601,7 +601,7 @@ return [
         // ⚠️ توضیحِ این آیتم عمداً «اورجینال» نمی‌گوید — لایسنس‌ها اشتراکی‌اند.
         // دلیلِ کاملش در بالای بلوکِ `licenses` در config/catalog/services.php.
         ['icon' => 'key',      'slug' => 'licenses', 'fa' => ['t' => 'لایسنس‌ها', 'd' => 'لایسنس کنترل‌پنل با قیمت اقتصادی'],                   'en' => ['t' => 'Licenses', 'd' => 'Control panel licenses, economically priced'],        'tr' => ['t' => 'Lisanslar', 'd' => 'Ekonomik kontrol paneli lisansları'], 'ru' => ['t' => 'Лицензии', 'd' => 'Доступные лицензии на панели управления'], 'az' => ['t' => 'Lisenziyalar', 'd' => 'Sərfəli idarəetmə paneli lisenziyaları'], 'fr' => ['t' => 'Licences', 'd' => 'Licences de panneaux de contrôle à prix abordable'], 'ar' => ['t' => 'التراخيص', 'd' => 'تراخيص لوحات التحكم بأسعار اقتصادية']],
-        ['icon' => 'restore',  'cat' => 'hosting', 'slug' => 'backup', 'fa' => ['t' => 'هاست بکاپ', 'd' => 'در صورت بروز مشکل، اطلاعات شما حفظ خواهد شد'],        'en' => ['t' => 'Backup Hosting', 'd' => 'Your data stays safe, whatever happens'],         'tr' => ['t' => 'Yedek Hosting', 'd' => 'Ne olursa olsun verileriniz güvende'], 'ru' => ['t' => 'Хостинг резервных копий', 'd' => 'Ваши данные остаются защищёнными даже при сбоях'], 'az' => ['t' => 'Ehtiyat nüsxə hostinqi', 'd' => 'Problem yarandıqda da məlumatlarınız qorunur'], 'fr' => ['t' => 'Hébergement de sauvegarde', 'd' => 'Vos données restent protégées en cas d\'incident'], 'ar' => ['t' => 'استضافة النسخ الاحتياطي', 'd' => 'تبقى بياناتك محفوظة عند حدوث مشكلة']],
+        ['icon' => 'restore',  'cat' => 'hosting', 'slug' => 'backup', 'fa' => ['t' => 'هاست بکاپ', 'd' => 'در صورت بروز مشکل، اطلاعات شما حفظ خواهد شد'],        'en' => ['t' => 'Backup Hosting', 'd' => 'Your data stays safe, whatever happens'],         'tr' => ['t' => 'Yedekleme alanı', 'd' => 'Dosyalarınızın yedeklerini ayrı bir alanda saklayın.'], 'ru' => ['t' => 'Хостинг резервных копий', 'd' => 'Ваши данные остаются защищёнными даже при сбоях'], 'az' => ['t' => 'Ehtiyat nüsxə hostinqi', 'd' => 'Problem yarandıqda da məlumatlarınız qorunur'], 'fr' => ['t' => 'Hébergement de sauvegarde', 'd' => 'Vos données restent protégées en cas d\'incident'], 'ar' => ['t' => 'استضافة النسخ الاحتياطي', 'd' => 'تبقى بياناتك محفوظة عند حدوث مشكلة']],
         ['icon' => 'box',      'slug' => 'more', 'fa' => ['t' => 'خدمات بیشتر', 'd' => 'سایر خدمات تکمیلی سرورنت'],                          'en' => ['t' => 'More Services', 'd' => 'Other complementary services'],                    'tr' => ['t' => 'Diğer Hizmetler', 'd' => 'ServerNet\'in tamamlayıcı hizmetleri'], 'ru' => ['t' => 'Другие услуги', 'd' => 'Дополнительные услуги ServerNet'], 'az' => ['t' => 'Digər xidmətlər', 'd' => 'ServerNet-in digər tamamlayıcı xidmətləri'], 'fr' => ['t' => 'Autres services', 'd' => 'Autres services complémentaires'], 'ar' => ['t' => 'خدمات إضافية', 'd' => 'خدمات ServerNet التكميلية الأخرى']],
     ],
 
