@@ -17,3 +17,25 @@ The current official webhook documentation uses N8N_WEBHOOK_URL and identifies W
 The fixed private CLI batch has no web route and makes no model/provider call. It acquires the existing translation queue lock, locks the article and rows, checks the reviewed source hashes and an exact fresh CMS snapshot, saves a private before-image and inserts missing translations only. It preserves publication status/date, author, existing titles, excerpts and tags. Rollback requires the exact after-snapshot and restores only this batch's rows, refusing concurrent edits. Tests exercise preview, source drift, target conflicts, command/link preservation and exact restore.
 
 Production publication and acceptance will be appended after execution. No new schedule, resource purchase, indexing guarantee or measured traffic uplift is implied by content publication.
+
+## Production acceptance
+
+PR1127 merged as `aaa163003f67282f3106606eb1fafff0f37b4c71`. Reviewed head: `347e8aeb7037851e30c441757c5a4e27c5595be3`. All nine PR workflows succeeded, including localization coverage with 245 real-template tests and 53428 assertions. The commercial suite again completed 190 tests without failures, with one existing skip; the publication suite passed 94 tests, and the fixed CMS operation passed two tests with 62 assertions. The other commercial verification suites also passed.
+
+The batch reuses the existing reviewed four-language overlay rather than replacing that review with parallel copy. Its source fingerprint and one corrected webhook paragraph were reconciled with the primary source. Commands, complete HTML structure, technology tags, historical qualifications and native product links remain intact. The corrected primary and overlay resource files are registered in Git; this CMS operation does not replace runtime source files.
+
+Three CLI-only files were staged privately outside the application and public webroot under the deployment-backup area, with SHA-256 verification before execution. Runtime PHP/Blade files were unchanged, so no FPM activation or OPcache reset was required. Private stage: `content-n8n-translations-20261215-r2`.
+
+- Batch.php: `4ac2b8fa9215759efcb9ed0673599478aa4675205fff56aa4246e9fe9a93aefa`
+- copy.json: `3add20344f91234e2d8cf06203994bc7c4c437bf51469eb2840660e9ca4c4237`
+- run.php: `bc73ae151bc944cdbc344cc770a0bb89cab4198148627aa2f2bd91cf3fbc95f1`
+
+Fresh CMS before-snapshot: `50f3b5bba9e76abe86656f721d3662ee06e94a785c79cffe0c0a216c3b49a64a`; after-snapshot: `608bab8dc7284d281f0e6d02e746cf20d5a68a4ef17a90baae6da3a099faf937`. The locked transaction inserted four translations and corrected one paragraph in each primary language. The private receipt includes the three original source rows. Readback reproduced the entire original article metadata with the original translation rows and verified the after-snapshot, all reviewed fields and seven-language completeness. Publication remains 25 October 2026; no author or publication date was rewritten.
+
+Before publication the four added article URLs returned 404. After publication all seven article URLs returned 200, with one H1, the native HTML language, a self-canonical URL, seven hreflang alternatives, BlogPosting schema, copyable export commands and indexable robots directives. All seven URLs appear in the live blog sitemap. The four localized n8n product pages return 200 and link back to the new native guide; each guide links to its corresponding product.
+
+Real Chrome acceptance displayed the Arabic article in RTL with both command blocks in LTR. Following the article's managed-n8n link reached the Arabic product; the backup-checklist link returned to the article. Its language switch reached the French version with the reviewed native title. The shared category labels still display some English terms in the Arabic template; this observation was not silently treated as a full-site localization-completion claim.
+
+The existing Tuesday SEO evaluation was updated with the repaired-test status and the new language publication date. Its schedule, Tehran timezone, read-only scope and 29 December / 12 January checkpoints remain unchanged. Sitemap discovery and indexability do not establish Google indexing or a measured traffic improvement.
+
+Rollback uses the same fixed private runner with `rollback` and the recorded exact after-snapshot. It refuses intervening edits, removes only the four inserted rows and restores the three original source rows from its private receipt. Exact rollback was exercised against the isolated database, not against live content after successful acceptance.
