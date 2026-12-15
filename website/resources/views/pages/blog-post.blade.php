@@ -94,6 +94,11 @@
   .bp-intro .bp-share-inline{gap:5px}
   #main>.bp-main{padding-top:18px}
 }
+/* The fixed mobile header can wrap the seven locales across two rows. */
+@media(max-width:640px){
+  #main{--header-h:156px}
+  .bp-intro .bp-share-inline .bsh{width:44px;height:44px}
+}
 @media(max-width:530px){
   .bp-intro .bp-share-inline{width:100%;margin:0}
 }
