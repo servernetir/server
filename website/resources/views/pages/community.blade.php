@@ -1,8 +1,8 @@
 @extends('layouts.site')
 
 @section('faOnly', true)
-@section('title', 'دیسکورد ایرانی | ساخت سرور اختصاصی در ایران | سرورنت')
-@section('description', 'دیسکورد ایرانی با میزبانی ایران برای تیم‌ها و گروه‌ها. تصاویر محیط برنامه، امکانات گفت‌وگوی متنی و صوتی، پلن‌های یک‌ماهه تا سالانه و تحویل دسترسی مدیر را ببینید.')
+@section('title', __('community_page.meta_title'))
+@section('description', __('community_page.meta_description'))
 
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/community-product.css') }}">
@@ -12,11 +12,11 @@
 @section('content')
 <div class="sn-community">
   <script type="application/ld+json">{!! schema_ld([
-      'name' => 'گفت‌وگوی اختصاصی سرورنت؛ جایگزین مستقل دیسکورد با میزبانی ایران',
-      'description' => 'میزبانی مدیریت‌شدهٔ سرور مستقل گفت‌وگوی متنی و صوتی در ایران، با نشانی HTTPS و دسترسی مدیر انجمن.',
-      'serviceType' => 'میزبانی مدیریت‌شدهٔ گفت‌وگوی گروهی',
+      'name' => __('community_page.schema_name'),
+      'description' => __('community_page.schema_description'),
+      'serviceType' => __('community_page.schema_service_type'),
       'url' => lroute('community.show'),
-      'provider' => ['@'.'type' => 'Organization', 'name' => 'سرورنت', 'url' => lroute('home')],
+      'provider' => ['@'.'type' => 'Organization', 'name' => __('community_page.schema_provider'), 'url' => lroute('home')],
   ], 'Service') !!}</script>
 
   <section class="community-hero" aria-labelledby="community-title">
@@ -46,24 +46,24 @@
               <img src="{{ asset_ver('assets/images/community/community-chat.webp') }}" width="1363" height="936" fetchpriority="high" decoding="async" alt="{{ __('community_intro.chat_alt') }}">
               <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>{{ __('community_intro.view') }}</span>
             </a>
-            <figcaption><span>{{ app()->getLocale() === 'fa' ? '۰۱' : '01' }}</span>{{ __('community_intro.chat_label') }}</figcaption>
+            <figcaption><span>{{ __('community_page.gallery_number_1') }}</span>{{ __('community_intro.chat_label') }}</figcaption>
           </figure>
           <figure class="community-shot community-shot-channels">
             <a href="{{ asset_ver('assets/images/community/community-channels.webp') }}" data-community-image data-caption="{{ __('community_intro.channels_caption') }}" aria-label="{{ __('community_intro.channels_zoom') }}">
               <img src="{{ asset_ver('assets/images/community/community-channels.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="{{ __('community_intro.channels_alt') }}">
               <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>{{ __('community_intro.view') }}</span>
             </a>
-            <figcaption><span>{{ app()->getLocale() === 'fa' ? '۰۲' : '02' }}</span>{{ __('community_intro.channels_label') }}</figcaption>
+            <figcaption><span>{{ __('community_page.gallery_number_2') }}</span>{{ __('community_intro.channels_label') }}</figcaption>
           </figure>
           <figure class="community-shot community-shot-roles">
             <a href="{{ asset_ver('assets/images/community/community-roles.webp') }}" data-community-image data-caption="{{ __('community_intro.roles_caption') }}" aria-label="{{ __('community_intro.roles_zoom') }}">
               <img src="{{ asset_ver('assets/images/community/community-roles.webp') }}" width="1363" height="936" loading="lazy" decoding="async" alt="{{ __('community_intro.roles_alt') }}">
               <span class="community-shot-expand" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg>{{ __('community_intro.view') }}</span>
             </a>
-            <figcaption><span>{{ app()->getLocale() === 'fa' ? '۰۳' : '03' }}</span>{{ __('community_intro.roles_label') }}</figcaption>
+            <figcaption><span>{{ __('community_page.gallery_number_3') }}</span>{{ __('community_intro.roles_label') }}</figcaption>
           </figure>
         </div>
-        <p class="community-preview-note">رابط نسخهٔ فعلی برنامه انگلیسی است؛ پیام‌ها و نام کانال‌ها می‌توانند فارسی باشند. نوشته‌ها و کانال‌های این تصاویر برای نمایش محیط برنامه ساخته شده‌اند. در موبایل، تصاویر را به طرفین بکشید.</p>
+        <p class="community-preview-note">{{ __('community_page.preview_note') }}</p>
       </div>
     </div>
   </section>
@@ -116,17 +116,17 @@
   <section class="community-section community-plans-section" id="community-plans" aria-labelledby="community-plans-title">
     <div class="container">
       <div class="community-section-heading">
-        <span class="community-eyebrow">منابع مشخص، انتخاب ساده</span>
-        <h2 id="community-plans-title">پلن‌های دیسکورد ایرانی با میزبانی ایران</h2>
-        <p>پلن مناسب گروهتان را انتخاب کنید. در مرحلهٔ سفارش می‌توانید دورهٔ یک‌ماهه، سه‌ماهه، شش‌ماهه یا سالانه را انتخاب کنید.</p>
+        <span class="community-eyebrow">{{ __('community_page.plans_eyebrow') }}</span>
+        <h2 id="community-plans-title">{{ __('community_page.plans_title') }}</h2>
+        <p>{{ __('community_page.plans_intro') }}</p>
       </div>
       @if(count($plans))
         <div class="community-plan-grid">
           @foreach($plans as $plan)
             @php
               $ramGb = (int) $plan['ram'];
-              $tierTitle = $ramGb >= 8 ? 'انجمن' : ($ramGb >= 4 ? 'گروه' : 'شروع');
-              $tierDescription = $ramGb >= 8 ? 'منابع بیشتر برای فعالیت گسترده‌تر' : ($ramGb >= 4 ? 'فضای بیشتر برای رشد گروه' : 'برای آغاز و سنجیدن نیاز گروه');
+              $tierTitle = $ramGb >= 8 ? __('community_page.tier_forum') : ($ramGb >= 4 ? __('community_page.tier_group') : __('community_page.tier_start'));
+              $tierDescription = $ramGb >= 8 ? __('community_page.tier_forum_desc') : ($ramGb >= 4 ? __('community_page.tier_group_desc') : __('community_page.tier_start_desc'));
               $planHref = console_lroute('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : []);
             @endphp
             <article class="community-plan{{ $ramGb === 4 ? ' community-plan-balanced' : '' }}{{ count($plans) === 1 ? ' community-plan-banner' : '' }}" aria-labelledby="community-plan-title-{{ $loop->index }}">
@@ -135,69 +135,69 @@
                 <img class="community-plan-art-main" src="{{ asset_ver('assets/images/community/community-chat.webp') }}" alt="" loading="lazy" decoding="async">
                 <img class="community-plan-art-channels" src="{{ asset_ver('assets/images/community/community-channels.webp') }}" alt="" loading="lazy" decoding="async">
                 <img class="community-plan-art-roles" src="{{ asset_ver('assets/images/community/community-roles.webp') }}" alt="" loading="lazy" decoding="async">
-                <span>فضای اختصاصی گروه شما</span>
+                <span>{{ __('community_page.banner_label') }}</span>
               </div>
             @endif
-            <div class="community-plan-content">              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>ایران</span>@if($ramGb === 4)<span class="community-plan-tag">منابع متعادل</span>@endif</div>
+            <div class="community-plan-content">              <div class="community-plan-top"><span class="community-plan-location"><span aria-hidden="true"></span>{{ __('community_page.location_iran') }}</span>@if($ramGb === 4)<span class="community-plan-tag">{{ __('community_page.balanced') }}</span>@endif</div>
               <h3 id="community-plan-title-{{ $loop->index }}">{{ $tierTitle }}</h3>
               <p class="community-plan-description">{{ $tierDescription }}</p>
               <p class="community-plan-code"><bdi>{{ $plan['name'] }}</bdi></p>
               <dl class="community-plan-specs">
-                <div><dt>حافظهٔ RAM</dt><dd><bdi>{{ $plan['ram'] }}</bdi></dd></div>
-                <div><dt>پردازنده</dt><dd>{{ fa_num($plan['cpu']) }} هستهٔ مجازی</dd></div>
-                <div><dt>فضای ذخیره‌سازی</dt><dd><bdi>{{ $plan['disk'] }}</bdi></dd></div>
+                <div><dt>{{ __('community_page.ram_label') }}</dt><dd><bdi>{{ $plan['ram'] }}</bdi></dd></div>
+                <div><dt>{{ __('community_page.cpu_label') }}</dt><dd>{{ __('community_page.cpu_value', ['count' => fa_num($plan['cpu'])]) }}</dd></div>
+                <div><dt>{{ __('community_page.storage_label') }}</dt><dd><bdi>{{ $plan['disk'] }}</bdi></dd></div>
               </dl>
-              <div class="community-plan-price">@if($plan['monthly'] > 0)<strong>{{ cloud_price($plan['monthly']) }}</strong> <span>در ماه</span>@else<strong>ماهانه عرضه نمی‌شود</strong>@endif</div>
-              <p class="community-plan-term">حداقل خرید یک ماه · امکان خرید ۳، ۶ و ۱۲ ماهه</p>
-              <a class="btn {{ $ramGb === 4 ? 'btn-primary' : 'btn-glass' }}" href="{{ $planHref }}">انتخاب پلن {{ $tierTitle }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <p class="community-plan-included"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>راه‌اندازی خودکار و دسترسی مدیر</p>
+              <div class="community-plan-price">@if($plan['monthly'] > 0)<strong>{{ cloud_price($plan['monthly']) }}</strong> <span>{{ __('community_page.per_month') }}</span>@else<strong>{{ __('community_page.not_monthly') }}</strong>@endif</div>
+              <p class="community-plan-term">{{ __('community_page.term') }}</p>
+              <a class="btn {{ $ramGb === 4 ? 'btn-primary' : 'btn-glass' }}" href="{{ $planHref }}">{{ __('community_page.choose_plan', ['title' => $tierTitle]) }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <p class="community-plan-included"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ __('community_page.included') }}</p>
             
             </div>
           </article>
           @endforeach
         </div>
-        <p class="community-price-note">قیمت‌های ماهانه پیش از مالیات‌اند؛ مبلغ نهایی در مرحلهٔ سفارش نمایش داده می‌شود. مبلغ کل هر دوره را هنگام انتخاب آن می‌بینید. پلن‌های قابل سفارش بر اساس ظرفیت موجود نمایش داده می‌شوند.</p>
+        <p class="community-price-note">{{ __('community_page.price_note') }}</p>
       @else
-        <div class="community-empty" role="status"><h3>ظرفیت تازه در راه است</h3><p>در حال حاضر پلنی برای خرید این سرویس در دسترس نیست.</p><a class="btn btn-glass" href="{{ lroute('contact') }}">پرسش دربارهٔ زمان عرضه</a></div>
+        <div class="community-empty" role="status"><h3>{{ __('community_page.empty_title') }}</h3><p>{{ __('community_page.empty_body') }}</p><a class="btn btn-glass" href="{{ lroute('contact') }}">{{ __('community_page.empty_contact') }}</a></div>
       @endif
     </div>
   </section>
 
   <section class="community-section" id="community-delivery" aria-labelledby="community-delivery-title">
     <div class="container">
-      <div class="community-section-heading"><span class="community-eyebrow">از سفارش تا شروع گفت‌وگو</span><h2 id="community-delivery-title">یک سرور برای جمع خودتان</h2><p>شما روی اعضا و گفت‌وگوها تمرکز کنید؛ آماده‌سازی سرویس را سرورنت انجام می‌دهد.</p></div>
+      <div class="community-section-heading"><span class="community-eyebrow">{{ __('community_page.delivery_eyebrow') }}</span><h2 id="community-delivery-title">{{ __('community_page.delivery_title') }}</h2><p>{{ __('community_page.delivery_intro') }}</p></div>
       <div class="community-feature-grid">
-        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-link"/></svg></span><h3>آدرس اختصاصی با HTTPS</h3><p>پس از ثبت و پرداخت سفارش، سرور مستقل شما آماده می‌شود. آدرس ورود پس از بررسی آماده‌بودن سرویس در حساب سرورنت قرار می‌گیرد.</p></article>
-        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span><h3>اختیار مدیریت انجمن</h3><p>کانال بسازید، نقش مدیر و ناظر تعریف کنید و سطح دسترسی اعضا را تعیین کنید. فضای گروه مطابق نیاز شما شکل می‌گیرد.</p></article>
-        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></span><h3>کنار هم، با متن و صدا</h3><p>برای خبرها و گفت‌وگوهای روزانه کانال متنی داشته باشید و برای بازی یا جلسه، یک اتاق صوتی در همان محیط بسازید.</p></article>
+        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-link"/></svg></span><h3>{{ __('community_page.address_title') }}</h3><p>{{ __('community_page.address_body') }}</p></article>
+        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span><h3>{{ __('community_page.admin_title') }}</h3><p>{{ __('community_page.admin_body') }}</p></article>
+        <article class="community-feature"><span class="community-feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></span><h3>{{ __('community_page.voice_title') }}</h3><p>{{ __('community_page.voice_body') }}</p></article>
       </div>
-      <ol class="community-steps" aria-label="مراحل راه‌اندازی سرویس">
-        <li><span>۱</span><div><h3>انتخاب پلن</h3><p>منابع و دورهٔ پرداخت را مشخص کنید.</p></div></li>
-        <li><span>۲</span><div><h3>ساخت خودکار سرور</h3><p>سرویس و آدرس اختصاصی آماده می‌شوند.</p></div></li>
-        <li><span>۳</span><div><h3>دعوت از اعضا</h3><p>با دسترسی مدیر، گروهتان را راه بیندازید.</p></div></li>
+      <ol class="community-steps" aria-label="{{ __('community_page.steps_aria') }}">
+        <li><span>{{ __('community_page.step_1_number') }}</span><div><h3>{{ __('community_page.step_1_title') }}</h3><p>{{ __('community_page.step_1_body') }}</p></div></li>
+        <li><span>{{ __('community_page.step_2_number') }}</span><div><h3>{{ __('community_page.step_2_title') }}</h3><p>{{ __('community_page.step_2_body') }}</p></div></li>
+        <li><span>{{ __('community_page.step_3_number') }}</span><div><h3>{{ __('community_page.step_3_title') }}</h3><p>{{ __('community_page.step_3_body') }}</p></div></li>
       </ol>
     </div>
   </section>
 
   <section class="community-section community-guide-section" id="community-seo-guide" aria-labelledby="community-seo-guide-title">
     <div class="container community-guide">
-      <div><span class="community-eyebrow">انتخاب مناسب برای نیاز شما</span><h2 id="community-seo-guide-title">دیسکورد ایرانی برای تیم، بازی و انجمن</h2><p>اگر با جست‌وجوی «دیسکورد ایرانی» به‌دنبال ساخت فضایی برای گروه خودتان هستید، این سرویس یک محیط مستقل با میزبانی ایران در اختیارتان می‌گذارد. کانال‌های متنی، اتاق‌های صوتی و نقش اعضا را در یک آدرس اختصاصی مدیریت می‌کنید.</p><p>برای انتخاب منابع، تعداد افراد هم‌زمان در گفت‌وگوی صوتی و حجم فایل‌ها را در نظر بگیرید. می‌توانید با یک دورهٔ یک‌ماهه شروع کنید و نیاز واقعی گروه را بسنجید؛ ظرفیت کاربران به الگوی استفاده بستگی دارد.</p></div>
-      <aside class="community-guide-card" aria-labelledby="community-existing-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><h3 id="community-existing-title">برای اجرای بات دیسکورد سرور می‌خواهید؟</h3><p>این سرویس برای ساخت فضای گفت‌وگوی مستقل است. برای اجرای بات پایتون یا Node.js روی Discord از <a href="{{ lroute('catalog', ['category' => 'vps', 'slug' => 'discord']) }}">هاست بات دیسکورد</a> استفاده کنید.</p><h3>دنبال گروه‌های ایرانی موجود هستید؟</h3><p>برای پیدا کردن گروه‌ها و کامیونیتی‌های فارسی در Discord، راهنمای سرورهای ایرانی را ببینید.</p><a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">راهنمای سرورهای ایرانی دیسکورد<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></aside>
+      <div><span class="community-eyebrow">{{ __('community_page.guide_eyebrow') }}</span><h2 id="community-seo-guide-title">{{ __('community_page.guide_title') }}</h2><p>{{ __('community_page.guide_body_1') }}</p><p>{{ __('community_page.guide_body_2') }}</p></div>
+      <aside class="community-guide-card" aria-labelledby="community-existing-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><h3 id="community-existing-title">{{ __('community_page.bot_title') }}</h3><p>{{ __('community_page.bot_before') }} <a href="{{ lroute('catalog', ['category' => 'vps', 'slug' => 'discord']) }}">{{ __('community_page.bot_link') }}</a> {{ __('community_page.bot_after') }}</p><h3>{{ __('community_page.existing_title') }}</h3><p>{{ __('community_page.existing_body') }}</p><a href="{{ lroute('blog', ['slug' => 'iranian-discord-servers']) }}">{{ __('community_page.existing_link') }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></aside>
     </div>
   </section>
 
   <section class="community-section" aria-labelledby="community-faq">
     <div class="container">
-      <div class="community-section-heading"><span class="community-eyebrow">پیش از شروع</span><h2 id="community-faq">سؤالات متداول</h2><p>آنچه پیش از خرید سرور گفت‌وگوی اختصاصی لازم است بدانید.</p></div>
+      <div class="community-section-heading"><span class="community-eyebrow">{{ __('community_page.faq_eyebrow') }}</span><h2 id="community-faq">{{ __('community_page.faq_title') }}</h2><p>{{ __('community_page.faq_intro') }}</p></div>
       <div class="community-faq-grid">
-        <details class="community-faq-item"><summary>آیا این سرویس، برنامهٔ رسمی Discord است؟<span aria-hidden="true">+</span></summary><p>این محصول، اپلیکیشن رسمی Discord یا نمایندگی آن نیست؛ یک سرویس مستقل گفت‌وگوی گروهی با میزبانی ایران است. حساب‌ها، دوستان، پیام‌ها و سرورهای قبلی Discord به‌صورت خودکار منتقل نمی‌شوند.</p></details>
-        <details class="community-faq-item"><summary>پس از خرید چه چیزی تحویل می‌گیرم؟<span aria-hidden="true">+</span></summary><p>پس از آماده‌شدن سرویس، آدرس اختصاصی با HTTPS و دسترسی مدیر انجمن در حساب کاربری سرورنت شما نمایش داده می‌شود. از همان پنل می‌توانید وضعیت سرویس خود را ببینید.</p></details>
-        <details class="community-faq-item"><summary>اعضای گروه چطور وارد می‌شوند؟<span aria-hidden="true">+</span></summary><p>هر عضو در آدرس اختصاصی سرویس شما حساب می‌سازد و با دعوت‌نامه به انجمن می‌پیوندد. حساب و عضویت او متعلق به همین محیط مستقل است.</p></details>
-        <details class="community-faq-item"><summary>کدام پلن برای گروه من مناسب است؟<span aria-hidden="true">+</span></summary><p>تعداد کاربران هم‌زمان، تماس‌های صوتی و حجم فایل‌ها روی منابع موردنیاز اثر می‌گذارند. برای شروع و سنجیدن نیاز گروه، پلن کوچک‌تر را برای یک ماه امتحان کنید؛ برای مصرف بیشتر، منابع بالاتر را در نظر بگیرید.</p></details>
-        <details class="community-faq-item"><summary>حداقل دورهٔ خرید و گزینه‌های تمدید چیست؟<span aria-hidden="true">+</span></summary><p>حداقل دورهٔ خرید یک ماه است. برای خرید یا تمدید، یکی از دوره‌های یک‌ماهه، سه‌ماهه، شش‌ماهه یا سالانه را انتخاب کنید. مبلغ کل دوره پیش از پرداخت نمایش داده می‌شود.</p></details>
-        <details class="community-faq-item"><summary>مدیر انجمن چه دسترسی‌هایی دارد؟<span aria-hidden="true">+</span></summary><p>مدیر می‌تواند کانال متنی و اتاق صوتی بسازد، نقش اعضا و سطح دسترسی آن‌ها را تنظیم کند و دعوت‌نامه‌های گروه را مدیریت کند.</p></details>
+        <details class="community-faq-item"><summary>{{ __('community_page.faq_1_q') }}<span aria-hidden="true">+</span></summary><p>{{ __('community_page.faq_1_a') }}</p></details>
+        <details class="community-faq-item"><summary>{{ __('community_page.faq_2_q') }}<span aria-hidden="true">+</span></summary><p>{{ __('community_page.faq_2_a') }}</p></details>
+        <details class="community-faq-item"><summary>{{ __('community_page.faq_3_q') }}<span aria-hidden="true">+</span></summary><p>{{ __('community_page.faq_3_a') }}</p></details>
+        <details class="community-faq-item"><summary>{{ __('community_page.faq_4_q') }}<span aria-hidden="true">+</span></summary><p>{{ __('community_page.faq_4_a') }}</p></details>
+        <details class="community-faq-item"><summary>{{ __('community_page.faq_5_q') }}<span aria-hidden="true">+</span></summary><p>{{ __('community_page.faq_5_a') }}</p></details>
+        <details class="community-faq-item"><summary>{{ __('community_page.faq_6_q') }}<span aria-hidden="true">+</span></summary><p>{{ __('community_page.faq_6_a') }}</p></details>
       </div>
-      <div class="community-closing"><div><h2>جای گفت‌وگوی گروهتان را بسازید</h2><p>پلن‌ها را مقایسه کنید و از منابع مناسب گروهتان شروع کنید.</p></div><a class="btn btn-primary" href="#community-plans">مشاهدهٔ پلن‌ها<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <div class="community-closing"><div><h2>{{ __('community_page.closing_title') }}</h2><p>{{ __('community_page.closing_body') }}</p></div><a class="btn btn-primary" href="#community-plans">{{ __('community_page.closing_cta') }}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
   </section>
 

@@ -124,6 +124,55 @@ class CommunityLandingTest extends TestCase
             ->assertSee('تصویر بعدی')->assertDontSee('community_intro.');
     }
 
+    public function test_remaining_page_copy_is_native_complete_and_template_has_no_persian_literals(): void
+    {
+        $template = file_get_contents(resource_path('views/pages/community.blade.php'));
+        preg_match_all("/__\\('community_page\\.([a-z0-9_]+)'/", $template, $matches);
+        $keys = array_values(array_unique($matches[1]));
+        self::assertCount(83, $keys);
+        self::assertDoesNotMatchRegularExpression('/[\\x{0600}-\\x{06FF}]/u', $template);
+
+        $english = require lang_path('en/community_page.php');
+        $sharedTechnical = [
+            'schema_provider', 'gallery_number_1', 'gallery_number_2', 'gallery_number_3',
+            'location_iran', 'ram_label', 'bot_after', 'step_1_number', 'step_2_number', 'step_3_number',
+        ];
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $copy = require lang_path($locale.'/community_page.php');
+            self::assertEqualsCanonicalizing($keys, array_keys($copy));
+            foreach ($copy as $key => $value) {
+                self::assertIsString($value);
+                self::assertNotSame('', trim($value));
+                self::assertSame(strip_tags($value), $value);
+                self::assertSame($value, app('translator')->get('community_page.'.$key, [], $locale, false));
+                preg_match_all('/:[a-z_]+/', $english[$key], $expectedPlaceholders);
+                preg_match_all('/:[a-z_]+/', $value, $actualPlaceholders);
+                sort($expectedPlaceholders[0]);
+                sort($actualPlaceholders[0]);
+                self::assertSame($expectedPlaceholders[0], $actualPlaceholders[0], "$locale $key placeholders");
+                if ($locale !== 'en' && ! in_array($key, $sharedTechnical, true)) {
+                    self::assertNotSame($english[$key], $value, "$locale $key");
+                }
+            }
+        }
+
+        $response = $this->get('/cloud/community')->assertOk()
+            ->assertSee('پلن‌ها و منابع میزبانی')
+            ->assertSee('تحویل آماده برای شروع انجمن')
+            ->assertSee('راهنمای راه‌اندازی انجمن')
+            ->assertSee('پرسش‌های متداول پیش از خرید')
+            ->assertSee('انجمن مستقل خودتان را همین امروز راه بیندازید')
+            ->assertDontSee('community_page.');
+        $dom = new \DOMDocument;
+        @$dom->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+        $xp = new \DOMXPath($dom);
+        self::assertSame(3, $xp->query('//*[@id="community-delivery"]//article')->length);
+        self::assertSame(3, $xp->query('//*[@id="community-delivery"]//ol/li')->length);
+        self::assertSame(6, $xp->query('//*[@id="community-faq"]//details')->length);
+        self::assertSame('/vps/discord', parse_url($xp->evaluate('string(//*[@id="community-seo-guide"]//a[1]/@href)'), PHP_URL_PATH));
+        self::assertSame('/blog/iranian-discord-servers', parse_url($xp->evaluate('string(//*[@id="community-seo-guide"]//a[2]/@href)'), PHP_URL_PATH));
+    }
+
     public function test_storefront_language_menu_and_index_are_persian_only(): void
     {
         $path = '/cloud/community';
