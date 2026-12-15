@@ -72,15 +72,55 @@ class DailyBlogPublisherTest extends TestCase
             'usage' => ['prompt_tokens' => 30, 'completion_tokens' => 100, 'total_tokens' => 130]])]);
     }
 
-    public function test_publishes_exactly_one_post_with_three_complete_translations_and_paid_receipt(): void
+    private function finishDay(array $state): array
+    {
+        $this->assertSame('waiting_translations', $state['stage']);
+        $post = Post::findOrFail($state['post_id']);
+        $this->assertSame('draft', $post->status);
+        $this->assertArrayNotHasKey('urls', $state);
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('draft', $post->fresh()->status);
+        foreach (['ru' => 'Руководство', 'az' => 'Təlimat', 'ar' => 'الدليل', 'fr' => 'Guide'] as $locale => $title) {
+            $post->translations()->create(['locale' => $locale, 'title' => $title, 'excerpt' => $title,
+                'content' => '<h2>'.$title.'</h2><h2>GPU</h2><h2>ServerNet</h2><p>'.$this->source['url'].
+                    ' https://servernet.cloud/'.$locale.'/gpu</p>', 'auto' => true]);
+        }
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('published', $post->fresh()->status);
+        $saved = json_decode(DB::table('growth_automation_runs')->where('run_key', 'daily-blog:2026-11-16')->value('summary'), true);
+        $this->assertCount(7, $saved['urls']);
+        return $saved;
+    }
+
+    public function test_paused_or_edited_draft_never_publishes_or_regenerates(): void
     {
         $publisher = app(DailyBlogPublisher::class);
-        $first = $publisher->tick();
+        $state = $publisher->tick();
+        $this->assertSame('waiting_translations', $state['stage']);
+        $this->assertSame($state, $publisher->tick());
+        $post = Post::findOrFail($state['post_id']);
+        foreach (['ru', 'az', 'ar', 'fr'] as $locale) {
+            $post->translations()->create(['locale' => $locale, 'title' => $locale, 'content' => 'distinct '.$locale]);
+        }
+        Setting::put('daily_blog_enabled', '0');
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('draft', $post->fresh()->status);
+        Setting::put('daily_blog_enabled', '1');
+        $post->translations()->where('locale', 'en')->update(['title' => 'Changed by editor']);
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('draft', $post->fresh()->status);
+        Http::assertSentCount(3);
+    }
+
+    public function test_publishes_exactly_one_post_with_seven_complete_translations_and_paid_receipt(): void
+    {
+        $publisher = app(DailyBlogPublisher::class);
+        $first = $this->finishDay($publisher->tick());
         $this->assertSame('published', $first['stage']);
         $this->assertSame($first, $publisher->tick());
         $post = Post::where('slug', 'daily-insight-2026-11-16-new-gpu-inference-guide')->sole();
         $this->assertSame('published', $post->status);
-        $this->assertSame(['en', 'fa', 'tr'], $post->translations()->orderBy('locale')->pluck('locale')->all());
+        $this->assertSame(['ar', 'az', 'en', 'fa', 'fr', 'ru', 'tr'], $post->translations()->orderBy('locale')->pluck('locale')->all());
         foreach ($post->translations as $tr) {
             $this->assertTrue($tr->auto);
             $this->assertStringContainsString($this->source['url'], $tr->content);
@@ -222,7 +262,7 @@ class DailyBlogPublisherTest extends TestCase
         $new = $publisher->retryReviewed((int) Setting::get('daily_blog_actor_id'));
         $this->assertSame('queued', $new['stage']);
         $this->assertSame(6, GrowthJob::count());
-        $this->assertSame('published', $publisher->tick()['stage']);
+        $this->assertSame('published', $this->finishDay($publisher->tick())['stage']);
         $this->assertDatabaseCount('posts', 1);
         $this->assertSame(6, GrowthJob::where('status', 'completed')->count());
         $this->assertSame(array_values($old['locale_jobs']), $new['prior_job_ids']);
@@ -230,7 +270,7 @@ class DailyBlogPublisherTest extends TestCase
 
     public function test_each_request_targets_one_language_within_actual_model_cap(): void
     {
-        $this->assertSame('published', app(DailyBlogPublisher::class)->tick()['stage']);
+        $this->assertSame('published', $this->finishDay(app(DailyBlogPublisher::class)->tick())['stage']);
         foreach (GrowthJob::orderBy('id')->get() as $job) {
             $locale = GrowthContent::findOrFail($job->content_id)->locale;
             $this->assertSame(4096, $job->payload['max_tokens']);
@@ -248,6 +288,7 @@ class DailyBlogPublisherTest extends TestCase
         $data['translations']['tr']['body'] = preg_replace('/^## (.+)$/mu', '**$1**', $data['translations']['tr']['body']);
         $this->fakeArticle($data);
         $state = app(DailyBlogPublisher::class)->tick();
+        $state = $this->finishDay($state);
         $this->assertSame('published', $state['stage']);
         foreach (Post::findOrFail($state['post_id'])->translations as $tr) {
             $this->assertLessThanOrEqual(158, mb_strlen($tr->excerpt));
@@ -272,6 +313,7 @@ class DailyBlogPublisherTest extends TestCase
         Http::assertSentCount(3);
         $this->fakeArticle();
         $final = $publisher->tick();
+        $final = $this->finishDay($final);
         $this->assertSame('published', $final['stage']);
         $this->assertSame($state['locale_jobs']['fa'], $final['locale_jobs']['fa']);
         $this->assertSame($state['locale_jobs']['tr'], $final['locale_jobs']['tr']);
@@ -310,6 +352,7 @@ class DailyBlogPublisherTest extends TestCase
         Http::swap(new Factory);
         Http::preventStrayRequests();
         $final = $publisher->resumeSaved('2026-11-16', (int) Setting::get('daily_blog_actor_id'));
+        $final = $this->finishDay($final);
         $this->assertSame('published', $final['stage']);
         $this->assertStringContainsString('daily-insight-2026-11-16-', $final['urls'][0]);
         $this->assertArrayNotHasKey('text', $final['source']);
@@ -331,6 +374,7 @@ class DailyBlogPublisherTest extends TestCase
     public function test_status_redacts_snapshots_and_admin_page_exposes_actual_daily_receipts(): void
     {
         app(DailyBlogPublisher::class)->tick();
+        $this->finishDay(app(DailyBlogPublisher::class)->tick());
         $status = app(DailyBlogPublisher::class)->status();
         $this->assertArrayNotHasKey('text', $status['today']['source']);
         $this->assertArrayNotHasKey('text', $status['recent'][0]['source']);
@@ -372,6 +416,7 @@ class DailyBlogPublisherTest extends TestCase
         Setting::put('daily_blog_quality_repair', '1');
         $this->fakeArticle();
         $result = $publisher->repairSaved('2026-11-16', (int) Setting::get('daily_blog_actor_id'));
+        $result = $this->finishDay($result);
         $this->assertSame('published', $result['stage']);
         $this->assertSame($initial['locale_jobs']['en'], $result['locale_jobs']['en']);
         $this->assertSame($initial['locale_jobs']['tr'], $result['locale_jobs']['tr']);
@@ -391,6 +436,7 @@ class DailyBlogPublisherTest extends TestCase
         Setting::put('daily_blog_quality_repair', '1');
         $this->fakeArticle();
         $result = $publisher->repairSaved('2026-11-16', (int) Setting::get('daily_blog_actor_id'));
+        $result = $this->finishDay($result);
         $this->assertSame('published', $result['stage']);
         $this->assertStringContainsString('daily-insight-2026-11-16-', $result['urls'][0]);
         $this->assertSame($result['post_id'], $publisher->repairSaved('2026-11-16', (int) Setting::get('daily_blog_actor_id'))['post_id']);
