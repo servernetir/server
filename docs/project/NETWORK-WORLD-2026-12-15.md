@@ -1,0 +1,11 @@
+# Global ping and website availability · 2026-12-15
+
+Base 0d28b09fa79886f6d9325fd6c1c0c33d7b6929de → application source dc8947474837f41e2d052e7498f533f83c7e388f. See scripts/releases/network-world-20261215/manifest.json for all eight destinations and digests. The registration commit and merge SHA are recorded on the pull request.
+
+Both public lookup routes share a viewport hero, the decorative atlas-home-globe partial, centered input, local flags and progressive reports. Iran remains a real location with a neutral icon. Neither raw probe names nor upstream messages belong in public results. Switches, cross-links, localized metadata, FAQs and structured data use all seven locales.
+
+A one-shot website check left 59 of 61 reports pending during a public smoke check. Some successful reports took over 23 seconds. HTTP live tickets have a separate cache namespace and longer polling window. Only the site root is measured, defaulting to HTTPS. Explicit HTTP is preserved. Success, redirect, error response, no connection and missing observations are distinguished. Missing data must never imply an outage.
+
+Preflight covered PHP and compiled Blade syntax, isolated fake transport tests, seven dictionaries and JS syntax. Run the exact release fixture and scope rejection checks before production. Verify both tools across languages, mobile and desktop, and real reports on the owner domain after deployment. Search ranking and indexing are separate from technical acceptance.
+
+Use the reviewed operator profile network-world-20261215. For rollback use the recorded attempt with its original transaction backups, verify all eight paths, recompile the two lookup templates and repeat HTTP acceptance. No shared cache flush or schema change.
