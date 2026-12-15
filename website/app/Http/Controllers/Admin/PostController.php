@@ -58,12 +58,16 @@ class PostController extends Controller
             return back()->withInput()->withErrors(['slug' => 'این اسلاگ قبلاً استفاده شده است.']);
         }
 
+        // Only a new publication request enters the scheduled seven-language check.
+        // Leave already public archive entries online while their missing rows are filled.
+        $awaitingTranslations = $data['type'] === 'blog' && $data['status'] === 'published'
+            && ($post?->type !== 'blog' || $post?->status !== 'published');
         $post ??= new Post;
         $post->fill([
             'type'     => $data['type'],
             'slug'     => $data['slug'],
             'category' => $data['category'],
-            'status'   => $data['status'],
+            'status'   => $awaitingTranslations ? 'draft' : $data['status'],
             'cover'    => $data['cover'],
             'icon'     => $data['icon'],
             'reading'  => max(1, (int) ceil(str_word_count(strip_tags($data['fa_content'])) / 200) ?: 5),
@@ -93,7 +97,9 @@ class PostController extends Controller
 
         BlogRepository::flush();
 
-        return redirect('/admin/posts?type='.$post->type)->with('ok', 'پست ذخیره شد.');
+        return redirect('/admin/posts?type='.$post->type)->with('ok', $awaitingTranslations
+            ? 'مقاله ذخیره شد. پس از تکمیل هر هفت زبان، در نوبت انتشار زمان‌بندی‌شده منتشر می‌شود.'
+            : 'پست ذخیره شد.');
     }
 
     public function destroy(Post $post): RedirectResponse

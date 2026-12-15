@@ -35,14 +35,27 @@ class GrowthArticlePublishingTest extends TestCase
         $this->assertDatabaseMissing('posts', ['slug' => $slug]);
     }
 
+    private function finishReviewedGuide(Post $post): void
+    {
+        $this->assertSame('draft', $post->status);
+        $this->assertNotNull($post->published_at);
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('draft', $post->fresh()->status);
+        foreach (['ru' => 'Руководство', 'az' => 'Təlimat', 'fr' => 'Guide pratique', 'ar' => 'دليل عملي'] as $locale => $title) {
+            $post->translations()->create(['locale' => $locale, 'title' => $title, 'excerpt' => $title, 'content' => '<p>'.$title.'</p>']);
+        }
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('published', $post->refresh()->status);
+    }
+
     public function test_new_article_uses_existing_cms_and_is_discoverable_in_each_language(): void
     {
         $slug = 'jupyter-hourly-gpu-guide';
         $this->artisan('content:apply-growth', ['slug' => $slug, '--apply' => true, '--expect' => 'absent'])->assertSuccessful();
         $post = Post::where('slug', $slug)->firstOrFail();
         $this->assertSame('blog', $post->type);
-        $this->assertSame('published', $post->status);
         $this->assertSame(['en', 'fa', 'tr'], $post->translations()->orderBy('locale')->pluck('locale')->all());
+        $this->finishReviewedGuide($post);
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
             $response = $this->get($prefix.'/blog/'.$slug)->assertOk();
             $response->assertSee($post->translations()->where('locale', $locale)->first()->title);
@@ -76,6 +89,7 @@ class GrowthArticlePublishingTest extends TestCase
         ] as $slug => $productPath) {
             $this->artisan('content:apply-growth', ['slug' => $slug, '--apply' => true, '--expect' => 'absent'])->assertSuccessful();
 
+            $this->finishReviewedGuide(Post::where('slug', $slug)->firstOrFail());
             foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
                 $html = $this->get($prefix.'/blog/'.$slug)->assertOk()->getContent();
                 $title = $productPath === '/gpu' ? __('ui.gpu_h1') : config('catalog.cloud.n8n.'.$locale.'.t');
@@ -242,6 +256,7 @@ class GrowthArticlePublishingTest extends TestCase
         foreach (glob(resource_path('content/growth/*.json')) as $file) {
             $article = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
             $this->artisan('content:apply-growth', ['slug' => $article['slug'], '--apply' => true, '--expect' => 'absent'])->assertSuccessful();
+            $this->finishReviewedGuide(Post::where('slug', $article['slug'])->firstOrFail());
             foreach ($article['translations'] as $translation) {
                 preg_match_all('~href="(/[^" ]+)"~', $translation['content'], $matches);
                 $targets = array_merge($targets, $matches[1]);
