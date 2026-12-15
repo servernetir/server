@@ -10,6 +10,8 @@ on:
       - 'website/lang/en/ui.php'
       - 'website/lang/fa/ui.php'
       - 'scripts/test-search-context.cjs'
+      - 'scripts/test-growth-consent-context.cjs'
+      - 'website/resources/views/partials/growth-cta.blade.php'
       - 'scripts/web-release-executor/search_cta_scope.py'
       - 'scripts/web-release-executor/test_search_cta_scope.py'
       - 'scripts/releases/search-cta-20261215/**'
@@ -24,6 +26,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - run: |
           node scripts/test-search-context.cjs
+          node scripts/test-growth-consent-context.cjs
           node scripts/releases/hourly-growth-20261212/test-cta.cjs
           node scripts/releases/growth-cycle-20261212/test-catalog.cjs
           node --check website/public/assets/js/growth-context.js

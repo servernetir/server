@@ -5,6 +5,17 @@
   var key = 'snet.product.context.v1', ttl = 30 * 60 * 1000;
   var allowed = /^\/(?:en\/|tr\/|az\/|ar\/|fr\/|ru\/)?(?:ai|gpu|vps\/hourly)$/;
   var privacy = w.navigator.globalPrivacyControl || w.navigator.doNotTrack === '1' || /(?:^|;\s*)snet_analytics_consent=denied(?:;|$)/.test(d.cookie);
+  function blocked() {
+    if (privacy) return true;
+    if (w.location.hostname === 'servernet.cloud' && /^\/(ru|az|fr|ar)(?=\/|$)/.test(w.location.pathname)) {
+      if (w.location.search) return true;
+      try { return w.sessionStorage.getItem('snet.catalog.analytics.v1') !== 'yes'; } catch (_) { return true; }
+    }
+    return false;
+  }
+  function clear() {
+    try { w.sessionStorage.removeItem(key); } catch (_) {}
+  }
   function clean(value) {
     if (!value || !allowed.test(value.source_page || '') ||
         !/^(order|configure|request_gpu|browse_models|compare_models|read_docs|open_console)$/.test(value.cta_action || '') ||
@@ -15,7 +26,7 @@
       cta_action:value.cta_action, cta_placement:value.cta_placement};
   }
   function read() {
-    if (privacy) return {};
+    if (blocked()) return {};
     try {
       var saved = JSON.parse(w.sessionStorage.getItem(key));
       if (!saved || typeof saved.at !== 'number' || saved.at > Date.now() || Date.now() - saved.at > ttl) return {};
@@ -24,15 +35,21 @@
   }
   function set(value) {
     var safe = clean(value);
-    if (privacy || !safe) return;
+    if (blocked() || !safe) return;
     try { w.sessionStorage.setItem(key, JSON.stringify({at:Date.now(), value:safe})); } catch (_) {}
   }
   function decorate(link) {
-    if (privacy) return;
-    var value = read(), url;
+    var url;
     try { url = new URL(link.href, w.location.href); } catch (_) { return; }
-    if (!value.source_page || url.protocol !== 'https:' || !/^(servernet\.cloud|console\.servernet\.cloud)$/.test(url.hostname) || url.port ||
+    if (url.protocol !== 'https:' || !/^(servernet\.cloud|console\.servernet\.cloud)$/.test(url.hostname) || url.port ||
         !/^\/(?:en\/|tr\/|az\/|ar\/|fr\/|ru\/)?account\//.test(url.pathname)) return;
+    if (blocked()) {
+      ['snet_from','snet_cta','snet_at'].forEach(function (name) { url.searchParams.delete(name); });
+      link.href = url.href;
+      return;
+    }
+    var value = read();
+    if (!value.source_page) return;
     url.searchParams.set('snet_from', value.source_page);
     url.searchParams.set('snet_cta', value.cta_action);
     url.searchParams.set('snet_at', value.cta_placement);
@@ -42,7 +59,7 @@
     var query = new URL(w.location.href).searchParams;
     set({source_page:query.get('snet_from'), cta_action:query.get('snet_cta'), cta_placement:query.get('snet_at')});
   }
-  w.ServerNetGrowthContext = {read:read, set:set, decorate:decorate};
+  w.ServerNetGrowthContext = {read:read, set:set, decorate:decorate, clear:clear};
   // This form is shown after the public GPU intent has survived sign-in.
   // Record checkout only when the customer explicitly confirms that intent.
   var gpuForm = d.querySelector && d.querySelector('form[data-gpu-checkout-source]');

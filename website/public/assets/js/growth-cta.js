@@ -54,9 +54,12 @@
       try { w.sessionStorage.setItem(key, choice); } catch (_) {}
       box.open = false;
       if (choice === 'yes') startAnalytics();
-      else if (started) {
-        consent('denied');
-        w.location.reload();
+      else {
+        if (w.ServerNetGrowthContext && typeof w.ServerNetGrowthContext.clear === 'function') w.ServerNetGrowthContext.clear();
+        if (started) {
+          consent('denied');
+          w.location.reload();
+        }
       }
     });
   }

@@ -7,7 +7,7 @@ const ctaSource = fs.readFileSync('website/public/assets/js/growth-cta.js', 'utf
 function page(url, storage = new Map(), privacy = {}) {
   const events = {}, calls = [];
   const window = {location:new URL(url), navigator:privacy,
-    sessionStorage:{getItem:k=>storage.get(k)||null, setItem:(k,v)=>storage.set(k,v)},
+    sessionStorage:{getItem:k=>storage.get(k)||null, setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     ServerNetAnalytics:{track:(...args)=>calls.push(args)}};
   const document = {cookie:'', getElementById:()=>null,
     addEventListener:(name, fn)=>(events[name] ||= []).push(fn)};
@@ -25,6 +25,7 @@ for (const language of ['fa','en','tr','ru','az','fr','ar']) {
     ['/gpu','/account/cloud-store','order'], ['/vps/hourly','/account/cloud-store','order']
   ]) {
     const p = page('https://servernet.cloud'+prefix+path);
+    if (/^(ru|az|fr|ar)$/.test(language)) p.storage.set('snet.catalog.analytics.v1','yes');
     vm.runInNewContext(ctaSource,p.env);
     const cross = href.startsWith('/account');
     const link = {href:(cross?'https://console.servernet.cloud':'https://servernet.cloud')+prefix+href,
