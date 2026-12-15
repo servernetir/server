@@ -407,24 +407,24 @@ return [
             'tr' => ['t' => 'Hosting', 'd' => 'Yüksek hızlı NVMe web hosting'], 'ru' => ['t' => 'Хостинг', 'd' => 'Быстрый веб-хостинг на NVMe'], 'az' => ['t' => 'Hostinq', 'd' => 'Yüksək sürətli NVMe veb-hostinq'], 'fr' => ['t' => 'Hébergement', 'd' => 'Hébergement web NVMe très rapide'], 'ar' => ['t' => 'الاستضافة', 'd' => 'استضافة ويب فائقة السرعة بتقنية NVMe'],
             'groups' => [
                 ['fa' => 'بر اساس کاربرد', 'en' => 'By use case', 'tr' => 'Kullanım amacına göre', 'ru' => 'По назначению', 'az' => 'İstifadə məqsədinə görə', 'fr' => 'Par usage', 'ar' => 'حسب الاستخدام', 'items' => [
-                    ['slug' => 'wordpress',   'fa' => 'هاست وردپرس', 'en' => 'WordPress Hosting', 'tr' => 'WordPress Hosting', 'ru' => 'Хостинг WordPress', 'az' => 'WordPress hostinqi', 'fr' => 'Hébergement WordPress', 'ar' => 'استضافة WordPress'],
-                    ['slug' => 'woocommerce', 'fa' => 'هاست ووکامرس', 'en' => 'WooCommerce Hosting', 'tr' => 'WooCommerce Hosting', 'ru' => 'Хостинг WooCommerce', 'az' => 'WooCommerce hostinqi', 'fr' => 'Hébergement WooCommerce', 'ar' => 'استضافة WooCommerce'],
-                    ['slug' => 'python',      'fa' => 'هاست پایتون', 'en' => 'Python Hosting', 'tr' => 'Python Hosting', 'ru' => 'Хостинг Python', 'az' => 'Python hostinqi', 'fr' => 'Hébergement Python', 'ar' => 'استضافة Python'],
-                    ['slug' => 'download',    'fa' => 'هاست دانلود', 'en' => 'Download Hosting', 'tr' => 'İndirme Hosting', 'ru' => 'Хостинг для загрузок', 'az' => 'Yükləmə hostinqi', 'fr' => 'Hébergement de téléchargements', 'ar' => 'استضافة التنزيلات'],
-                    ['slug' => 'email',       'fa' => 'هاست ایمیل', 'en' => 'Email Hosting', 'tr' => 'E-posta Hosting', 'ru' => 'Почтовый хостинг', 'az' => 'E-poçt hostinqi', 'fr' => 'Hébergement e-mail', 'ar' => 'استضافة البريد الإلكتروني'],
-                    ['slug' => 'backup',      'fa' => 'هاست بکاپ', 'en' => 'Backup Hosting', 'tr' => 'Yedek Hosting', 'ru' => 'Хостинг резервных копий', 'az' => 'Ehtiyat nüsxə hostinqi', 'fr' => 'Hébergement de sauvegarde', 'ar' => 'استضافة النسخ الاحتياطي'],
+                    ['slug' => 'wordpress',   'fa' => 'هاست وردپرس', 'en' => 'WordPress Hosting', 'tr' => 'WordPress barındırma', 'ru' => 'Хостинг WordPress', 'az' => 'WordPress hostinqi', 'fr' => 'Hébergement WordPress', 'ar' => 'استضافة WordPress'],
+                    ['slug' => 'woocommerce', 'fa' => 'هاست ووکامرس', 'en' => 'WooCommerce Hosting', 'tr' => 'WooCommerce barındırma', 'ru' => 'Хостинг WooCommerce', 'az' => 'WooCommerce hostinqi', 'fr' => 'Hébergement WooCommerce', 'ar' => 'استضافة WooCommerce'],
+                    ['slug' => 'python',      'fa' => 'هاست پایتون', 'en' => 'Python Hosting', 'tr' => 'Python barındırma', 'ru' => 'Хостинг Python', 'az' => 'Python hostinqi', 'fr' => 'Hébergement Python', 'ar' => 'استضافة Python'],
+                    ['slug' => 'download',    'fa' => 'هاست دانلود', 'en' => 'Download Hosting', 'tr' => 'Dosya barındırma', 'ru' => 'Хостинг для загрузок', 'az' => 'Yükləmə hostinqi', 'fr' => 'Hébergement de téléchargements', 'ar' => 'استضافة التنزيلات'],
+                    ['slug' => 'email',       'fa' => 'هاست ایمیل', 'en' => 'Email Hosting', 'tr' => 'E-posta barındırma', 'ru' => 'Почтовый хостинг', 'az' => 'E-poçt hostinqi', 'fr' => 'Hébergement e-mail', 'ar' => 'استضافة البريد الإلكتروني'],
+                    ['slug' => 'backup',      'fa' => 'هاست بکاپ', 'en' => 'Backup Hosting', 'tr' => 'Yedekleme alanı', 'ru' => 'Хостинг резервных копий', 'az' => 'Ehtiyat nüsxə hostinqi', 'fr' => 'Hébergement de sauvegarde', 'ar' => 'استضافة النسخ الاحتياطي'],
                 ]],
                 ['fa' => 'بر اساس سیستم‌عامل', 'en' => 'By operating system', 'tr' => 'İşletim sistemine göre', 'ru' => 'По операционной системе', 'az' => 'Əməliyyat sisteminə görə', 'fr' => 'Par système d\'exploitation', 'ar' => 'حسب نظام التشغيل', 'items' => [
-                    ['slug' => 'linux',   'fa' => 'هاست لینوکس', 'en' => 'Linux Hosting', 'tr' => 'Linux Hosting', 'ru' => 'Хостинг Linux', 'az' => 'Linux hostinqi', 'fr' => 'Hébergement Linux', 'ar' => 'استضافة Linux'],
-                    ['slug' => 'windows', 'fa' => 'هاست ویندوز', 'en' => 'Windows Hosting', 'tr' => 'Windows Hosting', 'ru' => 'Хостинг Windows', 'az' => 'Windows hostinqi', 'fr' => 'Hébergement Windows', 'ar' => 'استضافة Windows'],
+                    ['slug' => 'linux',   'fa' => 'هاست لینوکس', 'en' => 'Linux Hosting', 'tr' => 'Linux web barındırma', 'ru' => 'Хостинг Linux', 'az' => 'Linux hostinqi', 'fr' => 'Hébergement Linux', 'ar' => 'استضافة Linux'],
+                    ['slug' => 'windows', 'fa' => 'هاست ویندوز', 'en' => 'Windows Hosting', 'tr' => 'Windows web barındırma', 'ru' => 'Хостинг Windows', 'az' => 'Windows hostinqi', 'fr' => 'Hébergement Windows', 'ar' => 'استضافة Windows'],
                 ]],
                 // ترتیب عمدی: ارزان‌ترین پله اول، تا کاربرِ مردد قیمتِ ورودی را
                 // اول ببیند. سی‌پنل زیرِ آن چون بیشترین جستجو را دارد.
-                ['fa' => 'نمایندگی هاست', 'en' => 'Reseller hosting', 'tr' => 'Bayilik (Reseller)', 'ru' => 'Реселлинг хостинга', 'az' => 'Reseller hostinqi', 'fr' => 'Hébergement revendeur', 'ar' => 'إعادة بيع الاستضافة', 'items' => [
-                    ['slug' => 'reseller-directadmin', 'fa' => 'نمایندگی هاست دایرکت‌ادمین', 'en' => 'DirectAdmin Reseller', 'tr' => 'DirectAdmin Reseller', 'ru' => 'Реселлинг DirectAdmin', 'az' => 'DirectAdmin reseller', 'fr' => 'Revendeur DirectAdmin', 'ar' => 'إعادة بيع DirectAdmin'],
-                    ['slug' => 'reseller-linux',       'fa' => 'نمایندگی هاست سی‌پنل', 'en' => 'cPanel Reseller', 'tr' => 'cPanel Reseller', 'ru' => 'Реселлинг cPanel', 'az' => 'cPanel reseller', 'fr' => 'Revendeur cPanel', 'ar' => 'إعادة بيع cPanel'],
-                    ['slug' => 'reseller-wordpress',   'fa' => 'نمایندگی هاست وردپرس', 'en' => 'WordPress Reseller', 'tr' => 'WordPress Reseller', 'ru' => 'Реселлинг WordPress', 'az' => 'WordPress reseller', 'fr' => 'Revendeur WordPress', 'ar' => 'إعادة بيع WordPress'],
-                    ['slug' => 'reseller-windows',     'fa' => 'نمایندگی هاست ویندوز (پلسک)', 'en' => 'Windows / Plesk Reseller', 'tr' => 'Windows / Plesk Reseller', 'ru' => 'Реселлинг Windows / Plesk', 'az' => 'Windows / Plesk reseller', 'fr' => 'Revendeur Windows / Plesk', 'ar' => 'إعادة بيع Windows / Plesk'],
+                ['fa' => 'نمایندگی هاست', 'en' => 'Reseller hosting', 'tr' => 'Hosting bayiliği', 'ru' => 'Реселлинг хостинга', 'az' => 'Hostinq satıcılığı', 'fr' => 'Hébergement revendeur', 'ar' => 'إعادة بيع الاستضافة', 'items' => [
+                    ['slug' => 'reseller-directadmin', 'fa' => 'نمایندگی هاست دایرکت‌ادمین', 'en' => 'DirectAdmin Reseller', 'tr' => 'DirectAdmin bayiliği', 'ru' => 'Реселлинг DirectAdmin', 'az' => 'DirectAdmin satıcılığı', 'fr' => 'Revendeur DirectAdmin', 'ar' => 'إعادة بيع DirectAdmin'],
+                    ['slug' => 'reseller-linux',       'fa' => 'نمایندگی هاست سی‌پنل', 'en' => 'cPanel Reseller', 'tr' => 'cPanel bayiliği', 'ru' => 'Реселлинг cPanel', 'az' => 'cPanel satıcılığı', 'fr' => 'Revendeur cPanel', 'ar' => 'إعادة بيع cPanel'],
+                    ['slug' => 'reseller-wordpress',   'fa' => 'نمایندگی هاست وردپرس', 'en' => 'WordPress Reseller', 'tr' => 'WordPress bayiliği', 'ru' => 'Реселлинг WordPress', 'az' => 'WordPress satıcılığı', 'fr' => 'Revendeur WordPress', 'ar' => 'إعادة بيع WordPress'],
+                    ['slug' => 'reseller-windows',     'fa' => 'نمایندگی هاست ویندوز (پلسک)', 'en' => 'Windows / Plesk Reseller', 'tr' => 'Windows / Plesk bayiliği', 'ru' => 'Реселлинг Windows / Plesk', 'az' => 'Windows / Plesk satıcılığı', 'fr' => 'Revendeur Windows / Plesk', 'ar' => 'إعادة بيع Windows / Plesk'],
                 ]],
             ],
         ],
@@ -458,7 +458,7 @@ return [
                     ['slug' => 'premium',      'fa' => 'دامنه‌های خاص', 'en' => 'Premium TLDs', 'tr' => 'Premium Uzantılar', 'ru' => 'Премиальные доменные зоны', 'az' => 'Premium domen uzantıları', 'fr' => 'Extensions premium', 'ar' => 'امتدادات النطاقات المميزة'],
                 ]],
                 ['fa' => 'سایر خدمات', 'en' => 'Other services', 'tr' => 'Diğer hizmetler', 'ru' => 'Другие услуги', 'az' => 'Digər xidmətlər', 'fr' => 'Autres services', 'ar' => 'خدمات أخرى', 'items' => [
-                    ['slug' => 'reseller',  'fa' => 'نمایندگی دامنه', 'en' => 'Domain Reseller', 'tr' => 'Alan Adı Bayiliği', 'ru' => 'Реселлинг доменов', 'az' => 'Domen reseller xidməti', 'fr' => 'Revente de domaines', 'ar' => 'إعادة بيع النطاقات'],
+                    ['slug' => 'reseller',  'fa' => 'نمایندگی دامنه', 'en' => 'Domain Reseller', 'tr' => 'Alan Adı Bayiliği', 'ru' => 'Реселлинг доменов', 'az' => 'Domen satıcılığı', 'fr' => 'Revente de domaines', 'ar' => 'إعادة بيع النطاقات'],
                     ['slug' => 'backorder', 'fa' => 'رزرو دامنه', 'en' => 'Domain Backorder', 'tr' => 'Alan Adı Rezervasyonu', 'ru' => 'Предзаказ домена', 'az' => 'Domen öncədən rezervasiyası', 'fr' => 'Réservation de domaines', 'ar' => 'الحجز المسبق للنطاق'],
                 ]],
             ],
@@ -568,8 +568,8 @@ return [
                     ['slug' => 'ddos-protection', 'fa' => 'محافظت از حملات DDoS', 'en' => 'DDoS Protection', 'tr' => 'DDoS Koruması', 'ru' => 'Защита от DDoS', 'az' => 'DDoS-dan qorunma', 'fr' => 'Protection DDoS', 'ar' => 'الحماية من DDoS'],
                 ]],
                 ['fa' => 'فضای ابری', 'en' => 'Cloud storage', 'tr' => 'Bulut depolama', 'ru' => 'Облачные хранилища', 'az' => 'Bulud yaddaşı', 'fr' => 'Stockage cloud', 'ar' => 'التخزين السحابي', 'items' => [
-                    ['slug' => 'block-storage',  'fa' => 'بلاک‌استوریج', 'en' => 'Block Storage', 'tr' => 'Block Storage', 'ru' => 'Блочные хранилища', 'az' => 'Blok yaddaşı', 'fr' => 'Stockage en blocs', 'ar' => 'التخزين الكتلي'],
-                    ['slug' => 'object-storage', 'fa' => 'آبجکت‌استوریج', 'en' => 'Object Storage', 'tr' => 'Object Storage', 'ru' => 'Объектные хранилища', 'az' => 'Obyekt yaddaşı', 'fr' => 'Stockage objet', 'ar' => 'التخزين الكائني'],
+                    ['slug' => 'block-storage',  'fa' => 'بلاک‌استوریج', 'en' => 'Block Storage', 'tr' => 'Blok depolama', 'ru' => 'Блочные хранилища', 'az' => 'Blok yaddaşı', 'fr' => 'Stockage en blocs', 'ar' => 'التخزين الكتلي'],
+                    ['slug' => 'object-storage', 'fa' => 'آبجکت‌استوریج', 'en' => 'Object Storage', 'tr' => 'Nesne depolama', 'ru' => 'Объектные хранилища', 'az' => 'Obyekt yaddaşı', 'fr' => 'Stockage objet', 'ar' => 'التخزين الكائني'],
                 ]],
                 ['fa' => 'هوش مصنوعی', 'en' => 'AI', 'tr' => 'Yapay zeka', 'ru' => 'ИИ', 'az' => 'Süni intellekt', 'fr' => 'IA', 'ar' => 'الذكاء الاصطناعي', 'items' => [
                     ['slug' => 'ai-infrastructure', 'fa' => 'زیرساخت هوش مصنوعی', 'en' => 'AI Infrastructure', 'tr' => 'AI Altyapısı', 'ru' => 'Инфраструктура ИИ', 'az' => 'Süni intellekt infrastrukturu', 'fr' => 'Infrastructure IA', 'ar' => 'البنية التحتية للذكاء الاصطناعي'],
