@@ -14,7 +14,6 @@
       <div class="gp-samples">{{ $gp['example'] }}
         <button type="button" dir="ltr">servernet.cloud</button><button type="button" dir="ltr">1.1.1.1</button>
       </div>
-      <small>{{ $gp['privacy'] }}</small>
     </div>
     <div class="gp-orbit" aria-hidden="true" dir="ltr">
       <svg viewBox="0 0 340 300" fill="none">
