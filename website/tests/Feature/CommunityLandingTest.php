@@ -157,11 +157,11 @@ class CommunityLandingTest extends TestCase
         }
 
         $response = $this->get('/cloud/community')->assertOk()
-            ->assertSee('پلن‌ها و منابع میزبانی')
-            ->assertSee('تحویل آماده برای شروع انجمن')
-            ->assertSee('راهنمای راه‌اندازی انجمن')
-            ->assertSee('پرسش‌های متداول پیش از خرید')
-            ->assertSee('انجمن مستقل خودتان را همین امروز راه بیندازید')
+            ->assertSee('پلن‌های دیسکورد ایرانی با میزبانی ایران')
+            ->assertSee('یک سرور برای جمع خودتان')
+            ->assertSee('دیسکورد ایرانی برای تیم، بازی و انجمن')
+            ->assertSee('سؤالات متداول')
+            ->assertSee('جای گفت‌وگوی گروهتان را بسازید')
             ->assertDontSee('community_page.');
         $dom = new \DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
