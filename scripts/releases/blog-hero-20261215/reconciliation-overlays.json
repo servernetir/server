@@ -1,0 +1,1 @@
+{"website/resources/views/layouts/site.blade.php":{"source_sha256":"8e74e26c6f626ded2cb3fa377c3b512ee880f26b31864df5bacfc9af50ad21a7","proposed_sha256":"cb2a5ba24f86624598203dd1917125e1b13ca14595c7a2293e55d04f7427e926","edits":[{"old":"<meta property=\"og:type\" content=\"website\">","new":"<meta property=\"og:type\" content=\"@yield('ogType', 'website')\">","count":1}]}}

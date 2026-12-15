@@ -108,7 +108,7 @@
 @endif
 <meta property="og:title" content="@yield('title', __('ui.meta_title'))">
 <meta property="og:description" content="@yield('description', __('ui.meta_desc'))">
-<meta property="og:type" content="website">
+<meta property="og:type" content="@yield('ogType', 'website')">
 <meta property="og:url" content="{{ $canonicalUrl }}">
 <meta property="og:site_name" content="{{ $isPublicMarket ? 'ServerNet' : __('ui.brand') }}">
 <meta property="og:locale" content="{{ $isPublicMarket ? $marketLanguage['og'] : (['fa' => 'fa_IR', 'en' => 'en_US', 'tr' => 'tr_TR'][$documentLocale] ?? 'en_US') }}">

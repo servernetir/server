@@ -29,71 +29,135 @@
 @section('title', $post['title'].' — '.__('ui.brand'))
 @section('description', $post['excerpt'] ?? '')
 
-@section('content')
+@section('ogType', 'article')
+@if($img)
+@section('image', url($img))
+@endif
 
-{{-- نوار پیشرفت مطالعه --}}
+@push('head')
+@if(empty($post['untranslated']))
+<meta name="robots" content="max-image-preview:large">
+@endif
+@if($img)
+<meta property="og:image:alt" content="{{ $post['title'] }}">
+<meta name="twitter:image:alt" content="{{ $post['title'] }}">
+@endif
+@if($cat)
+<meta property="article:section" content="{{ lc($cat) }}">
+@endif
+@if(!empty($post['date']))
+<meta property="article:published_time" content="{{ $post['date'] }}">
+@endif
+@if(!empty($post['updated']))
+<meta property="article:modified_time" content="{{ $post['updated'] }}">
+@endif
+<style id="bp-reader">
+#main>.bp-head>.container,#main>.bp-main>.container,#main>.bp-related>.container{max-width:1300px;margin-inline:auto}
+#main>.bp-head{padding-block:calc(var(--header-h,112px) + 32px) 0}
+.bp-head .blog-crumbs{align-items:center;margin-bottom:18px;gap:10px}
+.bp-head .blog-crumbs .blog-post-cat{margin:0;padding:3px 11px;font-size:13px;font-weight:600;color:var(--text)}
+.bp-intro{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,60px)}
+.bp-intro .bp-head-tx{min-width:0;overflow-wrap:anywhere}
+.bp-intro h1{font-size:clamp(28px,3vw,42px);line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 14px}
+[dir=rtl] .bp-intro h1{line-height:1.55;letter-spacing:normal}
+.bp-intro .bp-lead{font-size:clamp(16px,1.3vw,18px);line-height:1.72;margin:0 0 20px;text-wrap:pretty}
+.bp-intro .bp-byline{padding-top:15px;gap:12px}
+.bp-intro .bp-byline-tx small{color:var(--muted)}
+.bp-intro .bsh{width:42px;height:42px}
+.bp-intro .bsh[hidden]{display:none}
+.bp-head :focus-visible,.bp-outline :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.bp-intro .bp-cover{width:100%;margin:0;min-height:0;aspect-ratio:16/10;border-radius:22px;isolation:isolate;background-color:var(--surface);box-shadow:0 16px 44px -24px #02061770}
+.bp-intro .bp-cover img{position:absolute;inset:0;object-fit:contain}
+.bp-intro .bp-cover-grid{background:radial-gradient(circle,#fff6 1px,transparent 1.4px) center/18px 18px;mask-image:linear-gradient(110deg,#000,transparent 65%)}
+.bp-intro .bp-art{position:absolute;width:100%;height:100%;color:white;filter:drop-shadow(0 8px 12px #08153638)}
+#main>.bp-main{padding-top:32px}
+.bp-main .bp-layout{padding-top:26px;border-top:1px solid var(--line)}
+.bp-main .blog-prose{overflow-wrap:anywhere;line-height:1.88}
+.bp-main .blog-prose :is(h2,h3){scroll-margin-top:calc(var(--header-h,112px) + 20px)}
+.bp-outline{display:none}
+@media(max-width:1000px){
+  .bp-main .bp-layout{grid-template-columns:minmax(0,1fr)}
+  .bp-outline:not([hidden]){display:block;margin-bottom:18px;border-block:1px solid var(--line)}
+  .bp-outline summary{cursor:pointer;padding:12px 0;font-weight:600}
+  .bp-outline .bp-toc{margin-bottom:14px}
+  .bp-main .bp-layout{border:0;padding:0}
+}
+@media(max-width:760px){
+  #main>.bp-head{padding-top:calc(var(--header-h,112px) + 18px)}
+  .bp-head .blog-crumbs{margin-bottom:12px}
+  .bp-intro{grid-template-columns:minmax(0,1fr);gap:16px}
+  .bp-intro h1{font-size:clamp(23px,5.9vw,30px);line-height:1.28;margin-bottom:10px}
+  .bp-intro .bp-lead{font-size:15px;line-height:1.7;margin-bottom:12px}
+  .bp-intro .bp-cover{aspect-ratio:auto;height:clamp(104px,29vw,146px);border-radius:16px}
+  .bp-intro .bp-cover.has-img{height:clamp(164px,50vw,245px)}
+  .bp-intro .bp-byline{padding-top:12px;gap:9px}
+  .bp-intro .bp-share-inline{gap:5px}
+  #main>.bp-main{padding-top:18px}
+}
+@media(max-width:530px){
+  .bp-intro .bp-share-inline{width:100%;margin:0}
+}
+</style>
+@endpush
+
+@section('content')
 <div class="bp-progress" aria-hidden="true"><span id="bp-bar"></span></div>
 
-{{-- ============ HEADER ============ --}}
-<section class="bp-head">
+<header class="bp-head" aria-labelledby="bp-title">
   <div class="container">
-    <nav class="blog-crumbs reveal">
-      <a href="{{ lroute('home') }}">{{ __('ui.bl_home') }}</a><span>/</span>
+    <nav class="blog-crumbs" aria-label="{{ __('ui.bl_title') }}">
+      <a href="{{ lroute('home') }}">{{ __('ui.bl_home') }}</a><span aria-hidden="true">/</span>
       <a href="{{ lroute('blog.index') }}">{{ __('ui.bl_title') }}</a>
-      @if($cat)<span>/</span><a href="{{ lroute('blog.index') }}?cat={{ $post['category'] }}">{{ lc($cat) }}</a>@endif
+      @if($cat)<span aria-hidden="true">/</span><a class="blog-post-cat" href="{{ lroute('blog.index') }}?cat={{ $post['category'] }}">{{ lc($cat) }}</a>@endif
     </nav>
-
-    <div class="bp-head-tx">
-      @if($cat)
-      <a class="blog-post-cat reveal" href="{{ lroute('blog.index') }}?cat={{ $post['category'] }}" style="transition-delay:.05s">
-        <svg class="icon"><use href="#i-{{ $cat['icon'] }}"/></svg>{{ lc($cat) }}
-      </a>
-      @endif
-      <h1 class="reveal" style="transition-delay:.1s">{{ $post['title'] }}</h1>
-      @if(!empty($post['excerpt']))
-      <p class="bp-lead reveal" style="transition-delay:.14s">{{ $post['excerpt'] }}</p>
-      @endif
-
-      <div class="bp-byline reveal" style="transition-delay:.18s">
-        <span class="bp-av" aria-hidden="true">{{ $initial }}</span>
-        <div class="bp-byline-tx">
-          <b>{{ $author }}</b>
-          <small>
-            <span><svg class="icon"><use href="#i-clock"/></svg>{{ blog_date($post['date'] ?? '') }}</span>
-            <i>·</i>
-            <span><svg class="icon"><use href="#i-book"/></svg>{{ $reading }} {{ __('ui.bl_min') }}</span>
-          </small>
-        </div>
-        {{-- ممیزی ۴ (QA، ۴ دور): هیچ hrefی با الگوی share نماند — نقطه‌های
-             اشتراکِ تلگرام و لینکدین بدونِ کوئری ۴۰۴اند و چهار دور «لینکِ
-             اشتراک‌گذاری شکسته» شمرده شدند (Audit4RegressionTest سورسِ همین
-             فایل را قفل کرده، پس آن الگوها حتی در کامنت هم ممنوع‌اند).
-             جایگزین: لینک ایستا + اشتراکِ بومی (موبایل، تلگرام را هم می‌گیرد). --}}
-        <div class="bp-share-inline">
-          <a class="bsh wa" href="https://wa.me/?text={{ $shareTitle }}%20{{ $shareUrl }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon"><use href="#i-message"/></svg></a>
-          <a class="bsh em" href="mailto:?subject={{ $shareTitle }}&body={{ $shareTitle }}%0A{{ $shareUrl }}" aria-label="Email"><svg class="icon"><use href="#i-mail"/></svg></a>
-          <button class="bsh ns" type="button" data-native-share data-title="{{ $post['title'] }}" data-url="{{ $url }}" hidden aria-label="{{ __('ui.bl_share') }}"><svg class="icon"><use href="#i-send"/></svg></button>
-          <button class="bsh cp" type="button" id="blog-copy" data-url="{{ $url }}" data-done="{{ __('ui.bl_copied') }}" aria-label="{{ __('ui.bl_share') }}"><svg class="icon"><use href="#i-link"/></svg></button>
+    <div class="bp-intro">
+      <div class="bp-head-tx">
+        <h1 id="bp-title">{{ $post['title'] }}</h1>
+        @if(!empty($post['excerpt']))
+        <p class="bp-lead">{{ $post['excerpt'] }}</p>
+        @endif
+        <div class="bp-byline">
+          <span class="bp-av" aria-hidden="true">{{ $initial }}</span>
+          <div class="bp-byline-tx">
+            <b>{{ $author }}</b>
+            <small>
+              <span><svg class="icon"><use href="#i-clock"/></svg><time @if(!empty($post['date'])) datetime="{{ $post['date'] }}" @endif>{{ blog_date($post['date'] ?? '') }}</time></span>
+              <i>·</i>
+              <span><svg class="icon"><use href="#i-book"/></svg>{{ $reading }} {{ __('ui.bl_min') }}</span>
+            </small>
+          </div>
+          {{-- ممیزی ۴ (QA، ۴ دور): هیچ hrefی با الگوی share نماند — نقطه‌های
+               اشتراکِ تلگرام و لینکدین بدونِ کوئری ۴۰۴اند و چهار دور «لینکِ
+               اشتراک‌گذاری شکسته» شمرده شدند (Audit4RegressionTest سورسِ همین
+               فایل را قفل کرده، پس آن الگوها حتی در کامنت هم ممنوع‌اند).
+               جایگزین: لینک ایستا + اشتراکِ بومی (موبایل، تلگرام را هم می‌گیرد). --}}
+          <div class="bp-share-inline">
+            <a class="bsh wa" href="https://wa.me/?text={{ $shareTitle }}%20{{ $shareUrl }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon"><use href="#i-message"/></svg></a>
+            <a class="bsh em" href="mailto:?subject={{ $shareTitle }}&body={{ $shareTitle }}%0A{{ $shareUrl }}" aria-label="Email"><svg class="icon"><use href="#i-mail"/></svg></a>
+            <button class="bsh ns" type="button" data-native-share data-title="{{ $post['title'] }}" data-url="{{ $url }}" hidden aria-label="{{ __('ui.bl_share') }}"><svg class="icon"><use href="#i-send"/></svg></button>
+            <button class="bsh cp" type="button" id="blog-copy" data-url="{{ $url }}" data-done="{{ __('ui.bl_copied') }}" aria-label="{{ __('ui.lk_copy') }}"><svg class="icon"><use href="#i-link"/></svg></button>
+          </div>
         </div>
       </div>
+      <figure class="bp-cover {{ $img ? 'has-img' : '' }}" @unless($img) aria-hidden="true" style="background:{{ $covers[$post['cover'] ?? 'a'] ?? '' }}" @endunless>
+        @if($img)
+          <img src="{{ url($img) }}" alt="{{ $post['title'] }}" fetchpriority="high" decoding="async">
+        @else
+          <span class="bp-cover-grid"></span>
+          <span class="bp-cover-glow"></span>
+          <svg class="bp-art" viewBox="0 0 480 300" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="240" cy="150" r="118" opacity=".22" stroke-dasharray="3 7"/>
+            <circle cx="240" cy="150" r="91" opacity=".24"/>
+            <path d="M-20 78H95Q114 78 114 97V131Q114 150 133 150H184M-20 224H70Q90 224 90 204V170Q90 150 110 150H149M296 150H356Q375 150 375 131V96Q375 77 395 77H500M335 150Q355 150 355 170V204Q355 224 375 224H500" opacity=".65"/>
+            <g fill="currentColor"><circle cx="65" cy="78" r="5"/><circle cx="90" cy="183" r="4"/><circle cx="375" cy="107" r="5"/><circle cx="409" cy="224" r="4"/></g>
+            <rect x="184" y="94" width="112" height="112" rx="30" fill="#132449" fill-opacity=".72" stroke-opacity=".7"/>
+            <use href="#i-{{ $post['icon'] ?? 'book' }}" x="210" y="120" width="60" height="60" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        @endif
+      </figure>
     </div>
   </div>
-</section>
-
-{{-- ============ تصویر شاخص ============ --}}
-<section class="container">
-  <figure class="bp-cover reveal {{ $img ? 'has-img' : '' }}" @unless($img) style="background:{{ $covers[$post['cover'] ?? 'a'] ?? '' }}" @endunless>
-    @if($img)
-      <img src="{{ $img }}" alt="{{ $post['title'] }}" fetchpriority="high" decoding="async">
-    @else
-      <span class="bp-cover-grid" aria-hidden="true"></span>
-      <span class="bp-cover-glow" aria-hidden="true"></span>
-      <svg class="bp-cover-ic" aria-hidden="true"><use href="#i-{{ $post['icon'] ?? 'book' }}"/></svg>
-    @endif
-    <span class="bp-cover-scrim" aria-hidden="true"></span>
-    @if($cat)<span class="bp-cover-badge"><svg class="icon"><use href="#i-{{ $cat['icon'] }}"/></svg>{{ lc($cat) }}</span>@endif
-  </figure>
-</section>
+</header>
 
 {{-- ============ بدنه + سایدبار ============ --}}
 <section class="section bp-main">
@@ -101,7 +165,11 @@
     <div class="bp-layout">
 
       <div class="bp-col">
-        <article class="blog-prose reveal" id="bp-article">{!! app(\App\Services\EditorialPublication::class)->articleBody($post['content'] ?? '', app()->getLocale(), 'blog', $post['slug'], $post['category'] ?? '') !!}</article>
+        <details class="bp-outline" hidden>
+          <summary>{{ __('ui.bl_toc') }}</summary>
+          <nav aria-label="{{ __('ui.bl_toc') }}"><ul class="bp-toc"></ul></nav>
+        </details>
+        <article class="blog-prose" id="bp-article" aria-labelledby="bp-title">{!! app(\App\Services\EditorialPublication::class)->articleBody($post['content'] ?? '', app()->getLocale(), 'blog', $post['slug'], $post['category'] ?? '') !!}</article>
         @if(app()->getLocale() === 'fa' && $post['slug'] === 'iranian-discord-servers')
           <aside class="sla-doc">
             <h2>دنبال «دیسکورد ایرانی» برای گروه خودتان هستید؟</h2>
@@ -272,6 +340,9 @@
 @endphp
 <script type="application/ld+json">{!! json_encode(array_filter([
     '@'.'context' => 'https://schema.org', '@type' => 'BlogPosting',
+    '@id' => $url.'#post', 'url' => $url,
+    'articleSection' => $cat ? lc($cat) : null,
+    'isPartOf' => ['@type' => 'Blog', 'url' => lroute('blog.index'), 'name' => __('ui.bl_title')],
     'headline' => $post['title'], 'description' => $post['excerpt'] ?? '',
     'image' => $img ? url($img) : null,
     'datePublished' => $post['date'] ?? null,
@@ -281,7 +352,25 @@
     'author' => $author,
     'publisher' => ['@id' => $orgId],
     'mainEntityOfPage' => $url,
-]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+]), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@php
+    $trail = [
+        ['name' => __('ui.bl_home'), 'item' => lroute('home')],
+        ['name' => __('ui.bl_title'), 'item' => lroute('blog.index')],
+    ];
+    if ($cat) {
+        $trail[] = ['name' => lc($cat), 'item' => lroute('blog.index').'?cat='.rawurlencode($post['category'])];
+    }
+    $trail[] = ['name' => $post['title'], 'item' => $url];
+    $crumbs = [];
+    foreach ($trail as $i => $entry) {
+        $crumbs[] = ['@type' => 'ListItem', 'position' => $i + 1] + $entry;
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode([
+    '@'.'context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+    'itemListElement' => $crumbs,
+], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
 {{-- FAQPage — فقط اگر مقاله واقعاً بخشِ پرسش داشته باشد.
      schemaِ خالی یا پرسشِ بی‌پاسخ، rich resultِ کلِ دامنه را رد می‌کند. --}}
@@ -338,7 +427,7 @@
       if (h.tagName === 'H3') li.className = 'sub';
       a.addEventListener('click', ev => {
         ev.preventDefault();
-        h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
         history.replaceState(null, '', '#' + h.id);
       });
       li.appendChild(a);
@@ -346,6 +435,15 @@
       links.push({ el: h, a });
     });
     card.hidden = false;
+    const outline = document.querySelector('.bp-outline');
+    if (outline) {
+      const mobile = outline.querySelector('ul');
+      for (const item of list.children) mobile.appendChild(item.cloneNode(true));
+      outline.hidden = false;
+      outline.addEventListener('click', event => {
+        if (event.target.closest('a')) outline.open = false;
+      });
+    }
 
     /* ---- هایلایت تیتر فعال هنگام اسکرول ---- */
     const spy = new IntersectionObserver(entries => {
