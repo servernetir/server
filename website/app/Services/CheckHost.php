@@ -46,15 +46,60 @@ class CheckHost
             return ['ok' => false, 'error' => 'unreachable'];
         }
 
-        $result = $this->pollResult($start['request_id']);
-        $rows = self::normalizePing($start['nodes'], $result);
+        return self::report($host, $start, $this->pollResult($start['request_id']));
+    }
 
+    /** The browser can only refresh a short-lived check started here. */
+    public function livePing(string $target, ?string $ticket): array
+    {
+        $host = $this->normalizeHost($target);
+        if ($host === null) {
+            return ['ok' => false, 'error' => 'invalid_domain'];
+        }
+        if ($ticket === null) {
+            $start = $this->startCheck('check-ping', $host);
+            if (!$start) {
+                return ['ok' => false, 'error' => 'unreachable'];
+            }
+            $ticket = bin2hex(random_bytes(24));
+            $job = ['host' => $host, 'start' => $start, 'time' => time(), 'result' => []];
+        } else {
+            $job = cache()->get('global-ping:'.$ticket);
+            if (!$job || $job['host'] !== $host || time() - $job['time'] > 50) {
+                return ['ok' => false, 'error' => 'expired'];
+            }
+            $raw = $this->get(self::BASE.'/check-result/'.rawurlencode($job['start']['request_id']));
+            $snapshot = json_decode($raw ?? '', true);
+            if (is_array($snapshot)) {
+                $known = array_intersect_key($snapshot, $job['start']['nodes']);
+                $job['result'] = array_filter($known, fn ($v) => $v !== null) + $job['result'];
+            }
+        }
+
+        $report = self::report($host, $job['start'], $job['result']);
+        unset($report['link']);
+        if ($report['answered'] < $report['nodes'] && time() - $job['time'] < 21) {
+            cache()->put('global-ping:'.$ticket, $job, 55);
+            $report['ticket'] = $ticket;
+        } else {
+            cache()->forget('global-ping:'.$ticket);
+        }
+        return $report;
+    }
+
+    private static function report(string $host, array $start, array $result): array
+    {
+        $rows = self::normalizePing($start['nodes'], $result);
+        $summary = self::pingSummary($rows);
         return [
-            'ok'     => true,
+            'ok' => true,
             'domain' => $host,
-            'link'   => $start['permanent_link'] ?? null,
-            'rows'   => $rows,
-        ] + self::pingSummary($rows);
+            'link' => $start['permanent_link'] ?? null,
+            'rows' => $rows,
+            'reachable' => $summary['ok'],
+            'answered' => $summary['answered'],
+            'nodes' => $summary['nodes'],
+        ];
     }
 
     /**
@@ -86,20 +131,34 @@ class CheckHost
 
             $times = [];
             $sent = 0;
+            $ip = null;
             foreach ($pings as $p) {
-                $sent++;
-                if (($p[0] ?? '') === 'OK' && is_numeric($p[1] ?? null)) {
-                    $times[] = round(((float) $p[1]) * 1000, 1);
+                if (!is_array($p)) {
+                    continue;
                 }
+                if (is_string($p[2] ?? null) && filter_var($p[2], FILTER_VALIDATE_IP)) {
+                    $ip ??= $p[2];
+                }
+                if (($p[0] ?? '') === 'OK' && is_numeric($p[1] ?? null) && $p[1] >= 0) {
+                    $times[] = (float) $p[1] * 1000;
+                    $sent++;
+                } elseif (($p[0] ?? '') === 'TIMEOUT') {
+                    $sent++;
+                }
+            }
+            if (!$sent || $sent !== count($pings)) {
+                $rows[] = self::row($node, $cc, $country, $city, 'error', ['ip' => $ip]);
+                continue;
             }
 
             $rows[] = self::row($node, $cc, $country, $city, $times === [] ? 'timeout' : 'ok', [
+                'ip' => $ip,
                 'sent' => $sent,
                 'recv' => count($times),
                 'loss' => $sent > 0 ? (int) round((1 - count($times) / $sent) * 100) : 100,
-                'min'  => $times === [] ? null : min($times),
+                'min'  => $times === [] ? null : round(min($times), 1),
                 'avg'  => $times === [] ? null : round(array_sum($times) / count($times), 1),
-                'max'  => $times === [] ? null : max($times),
+                'max'  => $times === [] ? null : round(max($times), 1),
             ]);
         }
 
@@ -233,7 +292,8 @@ class CheckHost
             return SafeUrl::isPublicIp($s) ? $s : null;
         }
 
-        return $this->net->host($s);
+        $domain = $this->net->host($s);
+        return $domain && str_starts_with(strtolower($s), 'www.') ? 'www.'.$domain : $domain;
     }
 
     /* ---- درزهای شبکه (در تست جایگزین می‌شوند) ---- */
