@@ -36,6 +36,7 @@ import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
 import growth_consent_scope as growth_consent
+import blog_hero_scope as blog_hero
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -411,6 +412,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_platform_docs_transaction_scope')
     if release == growth_consent.RELEASE and not growth_consent.matches(rows, growth_consent.ROWS_DIGEST):
         raise ReleaseError('invalid_growth_consent_transaction_scope')
+    if release == blog_hero.RELEASE and not blog_hero.matches(rows, blog_hero.ROWS_DIGEST):
+        raise ReleaseError('invalid_blog_hero_transaction_scope')
     if release == search_cta_links.RELEASE and not search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST):
         raise ReleaseError('invalid_search_cta_links_transaction_scope')
     if release == search_cta.RELEASE and not search_cta.matches(rows, search_cta.ROWS_DIGEST):
