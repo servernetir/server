@@ -124,6 +124,8 @@ class ContentPipelineTest extends TestCase
      */
     public function test_the_queue_actually_reaches_the_end_of_the_year(): void
     {
+        // Recreate the original 202-day planning horizon independently of the CI clock.
+        $this->travelTo((new ContentCalendar)->endOfPlan()->subDays(202)->startOfDay());
         $this->seedTheAlreadyPublishedBacklog();
 
         $calendar = new ContentCalendar;
@@ -901,6 +903,11 @@ class ContentPipelineTest extends TestCase
         // نسخهٔ انگلیسی باید لینکش را در همان زبان نگه دارد
         $en = $post->translations->firstWhere('locale', 'en');
         $this->assertStringContainsString('href="/en/webtools"', $en->content);
+
+        $post->translations()->where('locale', 'tr')->update(['content' => '<p>Önce hızı ölçün.</p>']);
+        foreach (['ru' => 'Сначала измерьте скорость', 'fr' => 'Mesurez la vitesse', 'az' => 'Sürəti ölçün', 'ar' => 'قِس السرعة'] as $locale => $title) {
+            $post->translations()->create(['locale' => $locale, 'title' => $title, 'content' => '<p>'.$title.'</p>']);
+        }
 
         // انتشار سررسید ⇒ صفحه بالا می‌آید
         $post->update(['published_at' => now()->subMinute()]);

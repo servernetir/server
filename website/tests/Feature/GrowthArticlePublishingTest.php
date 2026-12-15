@@ -81,7 +81,7 @@ class GrowthArticlePublishingTest extends TestCase
                 $title = $productPath === '/gpu' ? __('ui.gpu_h1') : config('catalog.cloud.n8n.'.$locale.'.t');
                 $description = $productPath === '/gpu' ? __('ui.gpu_lead') : config('catalog.cloud.n8n.'.$locale.'.hero_d');
 
-                $this->assertRelatedProductCards($html, url($prefix.$productPath), $title, $description, $productPath === '/cloud/n8n');
+                $this->assertRelatedProductCards($html, url($prefix.$productPath), $title, $description, (bool) config('catalog.cloud.n8n.quote_only', false) && $productPath === '/cloud/n8n');
             }
         }
     }
@@ -117,9 +117,10 @@ class GrowthArticlePublishingTest extends TestCase
     public function test_updated_products_and_tool_links_render_in_all_locales(): void
     {
         foreach (['', '/en', '/tr'] as $prefix) {
-            foreach (['/vps/hourly', '/hosting/python', '/cloud/n8n', '/vps/gpu', '/webtools/image-cropper', '/webtools/clip-path-generator'] as $path) {
+            foreach (['/vps/hourly', '/hosting/python', '/cloud/n8n', '/gpu', '/webtools/image-cropper', '/webtools/clip-path-generator'] as $path) {
                 $this->get($prefix.$path)->assertOk();
             }
+            $this->get($prefix.'/vps/gpu')->assertStatus(301)->assertRedirect(url($prefix.'/gpu'));
             $this->get($prefix.'/webtools/clip-path-generator')->assertSee($prefix.'/webtools/css-triangle', false);
             $this->get($prefix.'/webtools/image-cropper')->assertSee($prefix.'/webtools/image-compressor', false);
         }
@@ -128,24 +129,31 @@ class GrowthArticlePublishingTest extends TestCase
     public function test_quote_only_services_never_display_unorderable_prices_or_country_stock_warnings(): void
     {
         foreach (['', '/en', '/tr'] as $prefix) {
-            foreach (['/cloud/n8n', '/vps/gpu'] as $path) {
-                $response = $this->get($prefix.$path)->assertOk();
-                $plans = $response->viewData('product')['plans'];
-                $this->assertCount(3, $plans);
-                foreach ($plans as $plan) {
-                    $this->assertTrue($plan['contact']);
-                    $this->assertArrayNotHasKey('irt', $plan);
-                    $this->assertArrayNotHasKey('eur', $plan);
-                    $this->assertArrayNotHasKey('pid', $plan);
-                }
-                $response->assertSee('href="tel:', false);
-                $response->assertDontSee('"@type":"Offer"', false);
-                $response->assertDontSee(__('ui.hp_stock_out'));
-                $response->assertDontSee('data-bill="monthly"', false);
-                $response->assertDontSee('data-bill="yearly"', false);
-                $response->assertDontSee('class="save"', false);
-                $response->assertSee('data-growth-cta="consultation"', false);
+            $locale = trim($prefix, '/') ?: 'fa';
+            $this->get($prefix.'/cloud/n8n')->assertOk()->assertViewHas('n8nSeo')->assertDontSee('"@type":"Offer"', false);
+            // Exercise the actual quote-only renderer separately from the permanent redirect.
+            $path = '/__test/legacy-gpu-quote/'.$locale;
+            \Illuminate\Support\Facades\Route::middleware(['web', 'locale:'.$locale])
+                ->get($path, function () {
+                    $controller = app(\App\Http\Controllers\CatalogController::class);
+                    return (new \ReflectionMethod($controller, 'render'))->invoke($controller, 'vps', 'gpu');
+                })->name('test.quote.gpu.'.$locale);
+            $response = $this->get($path)->assertOk();
+            $plans = $response->viewData('product')['plans'];
+            $this->assertCount(3, $plans);
+            foreach ($plans as $plan) {
+                $this->assertTrue($plan['contact']);
+                $this->assertArrayNotHasKey('irt', $plan);
+                $this->assertArrayNotHasKey('eur', $plan);
+                $this->assertArrayNotHasKey('pid', $plan);
             }
+            $response->assertSee('href="tel:', false);
+            $response->assertDontSee('"@type":"Offer"', false);
+            $response->assertDontSee(__('ui.hp_stock_out'));
+            $response->assertDontSee('data-bill="monthly"', false);
+            $response->assertDontSee('data-bill="yearly"', false);
+            $response->assertDontSee('class="save"', false);
+            $response->assertSee('data-growth-cta="consultation"', false);
         }
     }
 
@@ -196,9 +204,9 @@ class GrowthArticlePublishingTest extends TestCase
             $response->assertSee($prefix.'/gpu', false);
             $response->assertDontSee($prefix.'/blog/comfyui-hourly-gpu-guide', false);
         }
-        foreach (['/cloud/n8n', '/vps/gpu'] as $path) {
-            $this->get($path)->assertOk()->assertDontSee('"@type":"Offer"', false);
-        }
+        $this->get('/cloud/n8n')->assertOk()->assertDontSee('"@type":"Offer"', false);
+        $this->get('/vps/gpu')->assertStatus(301)->assertRedirect(url('/gpu'));
+        $this->get('/gpu')->assertOk()->assertDontSee('"@type":"Offer"', false);
     }
 
     public function test_cost_examples_follow_the_same_currency_quote_as_the_displayed_hourly_rate(): void
