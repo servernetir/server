@@ -42,8 +42,9 @@ final class N8nTranslationBatchTest extends TestCase
     private function preview(): string
     {
         $this->assertSame(0, Artisan::call('content:reviewed-n8n'));
-        $this->assertMatchesRegularExpression('/snapshot=([a-f0-9]{64}) targets=/', Artisan::output());
-        preg_match('/snapshot=([a-f0-9]{64})/', Artisan::output(), $match);
+        $output = Artisan::output();
+        $this->assertMatchesRegularExpression('/snapshot=([a-f0-9]{64}) targets=/', $output);
+        preg_match('/snapshot=([a-f0-9]{64})/', $output, $match);
         return $match[1];
     }
 
