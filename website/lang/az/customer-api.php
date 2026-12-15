@@ -2,6 +2,10 @@
 
 // Staged shared customer-facing labels; remaining keys are inventoried separately.
 return [
+    'uuid_hint' => 'Hər ayrıca enerji idarəetmə əmri üçün unikal UUID',
+    'token_comment' => 'Tokeni yalnız serverdə saxlayın. Brauzerdə işləyən JavaScript koduna daxil etməyin.',
+    'start_comment' => 'Hər işəsalma üçün bir dəfə açar yaradın. Cavab gəlməsə, həmin açarı yenidən istifadə edin.',
+    'poll_comment' => 'Hər 20–30 saniyədən bir yoxlayın. Həm status=running, həm də ready=true olana qədər gözləyin.',
     'title' => 'API və tərtibatçı mərkəzi',
     'intro' => 'Məhsullar üzrə qruplaşdırılmış rəsmi token API-ləri. GPU və VPS-in enerji vəziyyətini idarə edin, xidmət və ödəniş qeydlərini oxuyun, aşağıdakı xüsusi API sənədlərini açın.',
     'keys' => 'Token yaradın və ya ləğv edin',

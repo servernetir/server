@@ -19,6 +19,9 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
                     ->defaults('marketPage', $marketPage)
                     ->name($marketPage);
             }
+            Route::get('/developers/platform/openapi.json', [\App\Http\Controllers\CustomerApiDocsController::class, 'localizedOpenapi'])
+                ->defaults('marketLocale', $marketLocale)
+                ->name('platformdocs.openapi');
             \App\Support\LocalizedPublicDetails::register($marketLocale);
         });
 }
