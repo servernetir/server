@@ -1,8 +1,9 @@
 @php
-    $growthIndex = collect(app(\App\Services\BlogRepository::class)->index())->keyBy('slug');
+    $growthIndex = ($growthPage ?? '') === 'gpu' ? ($gpuDecisionPosts ?? null) : null;
     $growthLinks = [];
     foreach (config('growth.'.($growthPage ?? ''), []) as $growthLink) {
         if (isset($growthLink['post'])) {
+            $growthIndex ??= collect(app(\App\Services\BlogRepository::class)->index())->keyBy('slug');
             $growthPost = $growthIndex->get($growthLink['post']);
             if (! $growthPost || ! empty($growthPost['untranslated'])) { continue; }
             $growthLinks[] = ['href' => lroute('blog', $growthLink['post']), 'title' => $growthPost['title']];
@@ -11,6 +12,9 @@
         }
     }
 @endphp
+@if(in_array($growthPage ?? '', ['gpu', 'hourly'], true))
+    @include('partials.compute-choice')
+@endif
 @if($growthLinks)
 <aside class="growth-guides" aria-label="{{ lc(['fa' => 'راهنما و انتخاب مرتبط', 'en' => 'Related guides and options', 'tr' => 'İlgili rehberler ve seçenekler', 'ru' => 'Связанные руководства и варианты', 'az' => 'Əlaqəli bələdçilər və seçimlər', 'fr' => 'Guides et options associés', 'ar' => 'أدلة وخيارات ذات صلة']) }}">
   <h2>{{ lc(['fa' => 'برای قدم بعدی', 'en' => 'Your next step', 'tr' => 'Sonraki adımınız', 'ru' => 'Ваш следующий шаг', 'az' => 'Növbəti addımınız', 'fr' => 'Votre prochaine étape', 'ar' => 'خطوتك التالية']) }}</h2>

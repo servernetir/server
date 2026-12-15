@@ -131,6 +131,28 @@ class PythonHostingSharedPageTest extends TestCase
         }
     }
 
+    public function test_public_menu_lists_ready_shared_destinations_once_and_keeps_previews_hidden(): void
+    {
+        $this->enablePythonPreview();
+        config([
+            'international-market.enabled_locales' => 'ru,az',
+            'international-market.shared_menu_locales' => ['fr', 'ru'],
+            'international-market.shared_countries_locales' => ['fr', 'ru', 'ar'],
+            'international-market.shared_contact_locales' => ['fr', 'ru', 'ar'],
+            'international-market.shared_n8n_locales' => ['fr', 'ru', 'ar'],
+        ]);
+        $this->get('https://servernet.cloud/fr/hosting/python')->assertOk();
+        $counts = array_count_values(array_column(InternationalMarket::sitemapEntries(), 'loc'));
+        foreach (['/hosting/python', '/contact', '/cloud/n8n', '/vps/germany'] as $path) {
+            foreach (['fr', 'ru'] as $locale) {
+                self::assertSame(1, $counts['https://servernet.cloud/'.$locale.$path] ?? 0, $path);
+            }
+            self::assertArrayNotHasKey('https://servernet.cloud/ar'.$path, $counts);
+        }
+        config(['international-market.shared_python_locales' => []]);
+        self::assertNotContains('https://servernet.cloud/fr/hosting/python', array_column(InternationalMarket::sitemapEntries(), 'loc'));
+    }
+
     private function enablePythonPreview(): void
     {
         config([
