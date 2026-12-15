@@ -86,6 +86,7 @@ import header_drawer_parity_scope as header_drawer_parity
 import community_intro_languages_scope as community_intro_languages
 import community_download_languages_scope as community_download_languages
 import community_page_languages_scope as community_page_languages
+import community_specs_languages_scope as community_specs_languages
 import compute_discovery_stock_scope as compute_discovery_stock
 import hourly_fonts_locale_scope as hourly_fonts_locale
 import compute_discovery_scope as compute_discovery
@@ -223,6 +224,7 @@ PROFILE_NAMES = {
     community_intro_languages.RELEASE: community_intro_languages.RELEASE + '-profile.json',
     community_download_languages.RELEASE: community_download_languages.RELEASE + '-profile.json',
     community_page_languages.RELEASE: community_page_languages.RELEASE + '-profile.json',
+    community_specs_languages.RELEASE: community_specs_languages.RELEASE + '-profile.json',
     compute_discovery_stock.RELEASE: compute_discovery_stock.RELEASE + '-profile.json',
     hourly_fonts_locale.RELEASE: hourly_fonts_locale.RELEASE + '-profile.json',
     compute_discovery.RELEASE: compute_discovery.RELEASE + '-profile.json',
@@ -433,6 +435,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      aeza_suspension.RELEASE,
                                      reception_caller_name.RELEASE,
                                      community_page_languages.RELEASE,
+                                     community_specs_languages.RELEASE,
                                      compute_discovery_stock.RELEASE,
                                      hourly_fonts_locale.RELEASE,
                                      compute_discovery.RELEASE,
@@ -489,6 +492,8 @@ def profile(release=RELEASE):
         require(community_download_languages.matches(enrolled, community_download_languages.PROFILE_DIGEST), 'invalid_community_download_languages_profile')
     if release == community_page_languages.RELEASE:
         require(community_page_languages.matches(enrolled, community_page_languages.PROFILE_DIGEST), 'invalid_community_page_languages_profile')
+    if release == community_specs_languages.RELEASE:
+        require(community_specs_languages.matches(enrolled, community_specs_languages.PROFILE_DIGEST), 'invalid_community_specs_languages_profile')
     if release == compute_discovery_stock.RELEASE:
         require(compute_discovery_stock.matches(enrolled, compute_discovery_stock.PROFILE_DIGEST), 'invalid_compute_discovery_stock_profile')
     if release == hourly_fonts_locale.RELEASE:
@@ -1108,6 +1113,10 @@ def validate_scope(rows, enrolled):
     if release == community_page_languages.RELEASE:
         require(community_page_languages.matches(enrolled, community_page_languages.PROFILE_DIGEST) and community_page_languages.matches(rows, community_page_languages.ROWS_DIGEST),
                 'invalid_community_page_languages_scope')
+        return
+    if release == community_specs_languages.RELEASE:
+        require(community_specs_languages.matches(enrolled, community_specs_languages.PROFILE_DIGEST) and community_specs_languages.matches(rows, community_specs_languages.ROWS_DIGEST),
+                'invalid_community_specs_languages_scope')
         return
     if release == compute_discovery_stock.RELEASE:
         require(compute_discovery_stock.matches(enrolled, compute_discovery_stock.PROFILE_DIGEST) and compute_discovery_stock.matches(rows, compute_discovery_stock.ROWS_DIGEST),
