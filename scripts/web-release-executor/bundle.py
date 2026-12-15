@@ -88,6 +88,7 @@ import community_download_languages_scope as community_download_languages
 import community_page_languages_scope as community_page_languages
 import compute_discovery_stock_scope as compute_discovery_stock
 import hourly_fonts_locale_scope as hourly_fonts_locale
+import retired_download_links_scope as retired_download_links
 import compute_discovery_scope as compute_discovery
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
@@ -225,6 +226,7 @@ PROFILE_NAMES = {
     community_page_languages.RELEASE: community_page_languages.RELEASE + '-profile.json',
     compute_discovery_stock.RELEASE: compute_discovery_stock.RELEASE + '-profile.json',
     hourly_fonts_locale.RELEASE: hourly_fonts_locale.RELEASE + '-profile.json',
+    retired_download_links.RELEASE: retired_download_links.RELEASE + '-profile.json',
     compute_discovery.RELEASE: compute_discovery.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
@@ -435,6 +437,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      community_page_languages.RELEASE,
                                      compute_discovery_stock.RELEASE,
                                      hourly_fonts_locale.RELEASE,
+                                     retired_download_links.RELEASE,
                                      compute_discovery.RELEASE,
                                      *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
@@ -493,6 +496,8 @@ def profile(release=RELEASE):
         require(compute_discovery_stock.matches(enrolled, compute_discovery_stock.PROFILE_DIGEST), 'invalid_compute_discovery_stock_profile')
     if release == hourly_fonts_locale.RELEASE:
         require(hourly_fonts_locale.matches(enrolled, hourly_fonts_locale.PROFILE_DIGEST), 'invalid_hourly_fonts_locale_profile')
+    if release == retired_download_links.RELEASE:
+        require(retired_download_links.matches(enrolled, retired_download_links.PROFILE_DIGEST), 'invalid_retired_download_links_profile')
     if release == compute_discovery.RELEASE:
         require(compute_discovery.matches(enrolled, compute_discovery.PROFILE_DIGEST), 'invalid_compute_discovery_profile')
     if release == admin_radar.RELEASE:
@@ -1116,6 +1121,10 @@ def validate_scope(rows, enrolled):
     if release == hourly_fonts_locale.RELEASE:
         require(hourly_fonts_locale.matches(enrolled, hourly_fonts_locale.PROFILE_DIGEST) and hourly_fonts_locale.matches(rows, hourly_fonts_locale.ROWS_DIGEST),
                 'invalid_hourly_fonts_locale_scope')
+        return
+    if release == retired_download_links.RELEASE:
+        require(retired_download_links.matches(enrolled, retired_download_links.PROFILE_DIGEST) and retired_download_links.matches(rows, retired_download_links.ROWS_DIGEST),
+                'invalid_retired_download_links_scope')
         return
     if release == compute_discovery.RELEASE:
         require(compute_discovery.matches(enrolled, compute_discovery.PROFILE_DIGEST) and compute_discovery.matches(rows, compute_discovery.ROWS_DIGEST),
