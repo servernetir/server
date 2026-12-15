@@ -78,6 +78,21 @@ def fetch(url, timeout):
         return response.status, response.geturl(), response.headers, response.read(12_000_000)
 
 
+def sections(base, timeout):
+    index = base + "/sitemap-index.xml"
+    status, final, _, data = fetch(index, timeout)
+    root = ET.fromstring(data)
+    listed = [e.text.strip() for e in root.findall(".//{*}sitemap/{*}loc") if e.text]
+    # Orders can be empty, in which case the controller omits that map.
+    allowed = {base + "/sitemaps/" + s + ".xml": s for s in SECTIONS}
+    if status != 200 or final != index or len(set(listed)) != len(listed) or not set(listed) <= set(allowed):
+        raise ValueError("Unexpected sitemap index")
+    active = [allowed[url] for url in listed]
+    if set(SECTIONS) - set(active) - {"orders"}:
+        raise ValueError("Missing public section")
+    return active
+
+
 def sitemap(base, section, timeout):
     url = base + "/sitemaps/" + section + ".xml"
     try:
@@ -170,7 +185,7 @@ def main():
     if any(any(x in (".", "..") for x in p.split("/")) or not p.startswith("/") or p.startswith("//") or "?" in p or "#" in p for p in paths):
         arg.error("--path must be an absolute site path, without query or fragment")
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        maps = list(pool.map(lambda s: sitemap(base, s, args.timeout), SECTIONS))
+        maps = list(pool.map(lambda s: sitemap(base, s, args.timeout), sections(base, args.timeout)))
         jobs = [(target(base, lang, path), lang) for path in paths for lang in LANGS]
         pages = list(pool.map(lambda x: inspect(*x, args.timeout), jobs))
     check_cluster(pages)

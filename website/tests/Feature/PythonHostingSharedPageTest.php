@@ -142,7 +142,13 @@ class PythonHostingSharedPageTest extends TestCase
             'international-market.shared_n8n_locales' => ['fr', 'ru', 'ar'],
         ]);
         $this->get('https://servernet.cloud/fr/hosting/python')->assertOk();
+        $this->mock(\App\Services\Cloud\CountryVpsEligibility::class, function ($mock): void {
+            $mock->shouldReceive('countries')->andReturn(['DE' => true]);
+        });
         $counts = array_count_values(array_column(InternationalMarket::sitemapEntries(), 'loc'));
+        foreach (['ru', 'fr'] as $locale) {
+            self::assertArrayNotHasKey('https://servernet.cloud/'.$locale.'/vps/sweden', $counts);
+        }
         foreach (['/hosting/python', '/contact', '/cloud/n8n', '/vps/germany'] as $path) {
             foreach (['fr', 'ru'] as $locale) {
                 self::assertSame(1, $counts['https://servernet.cloud/'.$locale.$path] ?? 0, $path);

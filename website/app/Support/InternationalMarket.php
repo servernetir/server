@@ -613,6 +613,7 @@ final class InternationalMarket
                 $entries[] = ['loc' => self::url($locale, 'home'), 'lastmod' => null];
             }
         }
+        $eligibleCountries = null;
         foreach (self::sharedPages() as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 // Only advertise staged destinations after the locale's public menu is live.
@@ -620,7 +621,15 @@ final class InternationalMarket
                 if (isset(self::PAGES[$page]) && self::isPublished($locale)) {
                     continue;
                 }
-                $staged = isset(self::countryPages()[$page]) || isset(self::SHARED_ONLY_PAGES[$page]) || $page === 'n8n';
+                $country = self::countryPages()[$page] ?? null;
+                if ($country !== null) {
+                    // Match the catalogue's noindex policy without changing route availability.
+                    $eligibleCountries ??= app(\App\Services\Cloud\CountryVpsEligibility::class)->countries();
+                    if (! isset($eligibleCountries[$country['iso']])) {
+                        continue;
+                    }
+                }
+                $staged = $country !== null || isset(self::SHARED_ONLY_PAGES[$page]) || $page === 'n8n';
                 if (! $staged || in_array($locale, (array) config('international-market.shared_menu_locales', []), true)) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
