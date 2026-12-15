@@ -19,14 +19,15 @@
     {{-- MAIN --}}
     <div>
       <div class="ad-ed-main">
-        <div class="ad-lang-tabs">
-          <button type="button" class="ad-lang-tab on" data-lang="fa">🇮🇷 فارسی</button>
-          <button type="button" class="ad-lang-tab" data-lang="en">🇬🇧 English</button>
-          <button type="button" class="ad-lang-tab" data-lang="tr">🇹🇷 Türkçe</button>
+        @php($editorLanguages = ['fa'=>'فارسی', 'en'=>'English', 'tr'=>'Türkçe', 'az'=>'Azərbaycanca', 'ar'=>'العربية', 'ru'=>'Русский', 'fr'=>'Français'])
+        <div class="ad-lang-tabs" style="flex-wrap:wrap;gap:6px">
+          @foreach($editorLanguages as $loc => $label)
+            <button type="button" class="ad-lang-tab @if($loc==='fa') on @endif" data-lang="{{ $loc }}" lang="{{ $loc }}">{{ $label }}</button>
+          @endforeach
         </div>
 
-        @foreach(['fa' => 'فارسی', 'en' => 'English', 'tr' => 'Türkçe'] as $loc => $label)
-        <div class="ad-lang-pane @if($loc==='fa') on @endif" data-pane="{{ $loc }}" dir="{{ $loc==='fa' ? 'rtl' : 'ltr' }}">
+        @foreach($editorLanguages as $loc => $label)
+        <div class="ad-lang-pane @if($loc==='fa') on @endif" data-pane="{{ $loc }}" dir="{{ in_array($loc, ['fa','ar'], true) ? 'rtl' : 'ltr' }}">
           @if($loc !== 'fa')
           <div class="ad-lang-actions">
             <button type="button" class="btn btn-ghost ai-translate" data-target="{{ $loc }}"><svg class="icon"><use href="#i-sparkles"/></svg>ترجمه‌ی خودکار از فارسی</button>
@@ -48,11 +49,11 @@
               <button type="button" data-cmd="quote" title="Quote">❝</button>
               <button type="button" data-cmd="p" title="Paragraph">¶</button>
             </div>
-            <div class="wysiwyg" contenteditable="true" data-editor="{{ $loc }}">{!! old($loc.'_content', $tr($loc,'content')) !!}</div>
+            <div class="wysiwyg" contenteditable="true" data-editor="{{ $loc }}">{!! \App\Services\HtmlSanitizer::clean((string)old($loc.'_content', $tr($loc,'content'))) !!}</div>
             <textarea name="{{ $loc }}_content" data-role="content" hidden>{{ old($loc.'_content', $tr($loc,'content')) }}</textarea>
-            <input type="hidden" name="{{ $loc }}_auto" value="0" data-role="auto">
+            <input type="hidden" name="{{ $loc }}_auto" value="{{ $tr($loc,'auto',0) ? 1 : 0 }}" data-role="auto">
           </div>
-          <div class="ad-ed-field"><label>برچسب‌ها (با کاما جدا کنید)</label><input class="ad-input" name="{{ $loc }}_tags" data-role="tags" dir="{{ $loc==='fa' ? 'rtl' : 'ltr' }}" maxlength="400" value="{{ old($loc.'_tags', $tr($loc,'tags')) }}"></div>
+          <div class="ad-ed-field"><label>برچسب‌ها (با کاما جدا کنید)</label><input class="ad-input" name="{{ $loc }}_tags" data-role="tags" dir="{{ in_array($loc, ['fa','ar'], true) ? 'rtl' : 'ltr' }}" maxlength="400" value="{{ old($loc.'_tags', $tr($loc,'tags')) }}"></div>
         </div>
         @endforeach
       </div>
@@ -100,7 +101,7 @@
   </div>
 
   <div class="ad-save-bar">
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer"><input type="checkbox" id="auto-tr" checked> ترجمه‌ی خودکار زبان‌های خالی هنگام ذخیره</label>
+    <small>ترجمه‌های خالی پس از درخواست انتشار به‌صورت خودکار تکمیل می‌شوند. مطلب پس از آماده‌شدن هر هفت زبان منتشر می‌شود.</small>
     <a class="btn btn-ghost" href="/admin/posts?type={{ $post->type ?? $type }}">انصراف</a>
     <button class="btn btn-primary" type="submit" id="save-btn"><svg class="icon"><use href="#i-check"/></svg>ذخیره</button>
   </div>
@@ -173,7 +174,7 @@
       const r = await fetch('/admin/ai/translate', { method:'POST', headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf}, body: JSON.stringify({ target: loc, ...fa }) });
       const d = await r.json();
       if (d.ok) { setPane(loc, d); if (statusEl) statusEl.textContent = '✓ ترجمه شد'; return true; }
-      if (statusEl) statusEl.textContent = d.error === 'not_configured' ? 'سرویس AI فعال نیست' : 'سرویس شلوغ است';
+      if (statusEl) statusEl.textContent = 'ترجمه آماده نشد. وضعیت صف ترجمه را بررسی کنید.'
     } catch { if (statusEl) statusEl.textContent = 'خطا'; }
     return false;
   }
@@ -200,23 +201,9 @@
     this.disabled = false;
   });
 
-  // save: auto-translate empty langs then submit
-  let submitting = false;
-  form.addEventListener('submit', async function(e){
-    if (submitting) return;
-    e.preventDefault();
+  form.addEventListener('submit', function(){
     syncEditors();
-    const autoTr = document.getElementById('auto-tr').checked;
-    const saveBtn = document.getElementById('save-btn');
-    if (autoTr) {
-      for (const loc of ['en','tr']) {
-        const d = paneData(loc);
-        if (!d.title.trim()) { saveBtn.innerHTML = '<span class="ad-spin"></span> ترجمه‌ی '+loc.toUpperCase()+'…'; await translate(loc, null); }
-      }
-      syncEditors();
-    }
-    submitting = true; saveBtn.innerHTML = '<span class="ad-spin"></span> ذخیره…';
-    form.submit();
+    document.getElementById('save-btn').disabled = true;
   });
 })();
 </script>
