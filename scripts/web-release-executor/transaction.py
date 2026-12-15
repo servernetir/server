@@ -39,6 +39,7 @@ import growth_consent_scope as growth_consent
 import blog_covers_scope as blog_covers
 import blog_mobile_scope as blog_mobile
 import blog_hero_scope as blog_hero
+import global_ping_scope as global_ping
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -420,6 +421,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_blog_mobile_transaction_scope')
     if release == blog_hero.RELEASE and not blog_hero.matches(rows, blog_hero.ROWS_DIGEST):
         raise ReleaseError('invalid_blog_hero_transaction_scope')
+    if release == global_ping.RELEASE and not global_ping.matches(rows, global_ping.ROWS_DIGEST):
+        raise ReleaseError('invalid_global_ping_transaction_scope')
     if release == search_cta_links.RELEASE and not search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST):
         raise ReleaseError('invalid_search_cta_links_transaction_scope')
     if release == search_cta.RELEASE and not search_cta.matches(rows, search_cta.ROWS_DIGEST):
@@ -558,7 +561,9 @@ def validate_transaction_scope(rows, *, release=None):
                                      and destination in COMMUNITY_UX_ASSET_DESTINATIONS)
         is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
         web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
-        if (not (is_app or is_asset or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
+        # The full manifest digest was checked above. No generic SVG permission.
+        ping_flag = release == global_ping.RELEASE and destination in global_ping.FLAGS
+        if (not (is_app or is_asset or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
