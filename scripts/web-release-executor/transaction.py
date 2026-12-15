@@ -23,6 +23,7 @@ import seo_services_menu_languages_scope as seo_services_menu_languages
 import header_drawer_parity_scope as header_drawer_parity
 import community_intro_languages_scope as community_intro_languages
 import community_download_languages_scope as community_download_languages
+import community_page_languages_scope as community_page_languages
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -378,6 +379,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_community_intro_languages_transaction_scope')
     if release == community_download_languages.RELEASE and not community_download_languages.matches(rows, community_download_languages.ROWS_DIGEST):
         raise ReleaseError('invalid_community_download_languages_transaction_scope')
+    if release == community_page_languages.RELEASE and not community_page_languages.matches(rows, community_page_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_community_page_languages_transaction_scope')
     if release == about_menu_languages.RELEASE and not about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST):
         raise ReleaseError('invalid_about_menu_languages_transaction_scope')
     if release == python_domain_mobile.RELEASE and not python_domain_mobile.matches(rows, python_domain_mobile.ROWS_DIGEST):
