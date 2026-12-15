@@ -23,16 +23,16 @@ RELEASE = 'blog-mobile-20261215'
 NEW = {RELEASE + '-profile.json', 'blog_mobile_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "64f745d014ecfdde852260c1d8074a74e837c3b9ec2c98d490aa3ff48794ad41",
-    "transaction.py": "400831241b5d9546920bd0406663194d3eff9ed6b68c6307eec92eae71d5faf2",
-    "release_operator.py": "5a3b606371c055fdff3111effcb05e3d43cf7572562605a7949999b530d15cce"
+    "bundle.py": "95a03b934523acc9abd937ab1f1a82d6c19fba21b856af1d12b03dfa3e05c99c",
+    "transaction.py": "7d3d40a146c2aaee7b687259ec893394790a1160bbb5cfdc479168e2b0c43ed5",
+    "release_operator.py": "3ccad43e5c75e93b50bc904552b2d46cb1971abec9a0a765f979c374a4bda460"
 }
 AFTER = {
-    "blog_mobile_scope.py": "c5377033935fc8ba71033505b9cda47858fea6cd274c6f038586ad4df1414619",
     "blog-mobile-20261215-profile.json": "65116c7b9f356202cfff7e9298c662dd4af7e41963b70e23e305b5c6fa3be0b9",
-    "release_operator.py": "9bd6b9c0beb5dd333d85892766fab1c254c942f33fd40db687babb1f1ec6c508",
-    "transaction.py": "b3f5d15a0226af1f69b1b1853c493ea4a3529a026d29f2b74d6ea11ffda84c84",
-    "bundle.py": "28560b0c0bc30c29eca912379abd3f7393d0804ef8f6c88e2450a170de492663"
+    "blog_mobile_scope.py": "c5377033935fc8ba71033505b9cda47858fea6cd274c6f038586ad4df1414619",
+    "release_operator.py": "af161e77b7936a41686de95c56259d4246e1afca418b085ac8f63bee1b8034b4",
+    "transaction.py": "2c5bcd6703e4b097520c298395d0d544004ef500cdcf6063c350eb98ae4177ae",
+    "bundle.py": "afc058a9a1da32002f4afaf8053030d9c2e8d3d2f7aff973e01c415d2907f0bf"
 }
 
 def require(condition, reason):
