@@ -26,6 +26,8 @@ return [
     'ram_label' => 'RAM',
     'cpu_label' => 'İşlemci',
     'cpu_value' => ':count sanal çekirdek',
+    'capacity_gb' => ':size gigabayt',
+    'capacity_mb' => ':size megabayt',
     'storage_label' => 'Depolama',
     'per_month' => 'aylık',
     'not_monthly' => 'Aylık sunulmaz',

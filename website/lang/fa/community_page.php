@@ -26,6 +26,8 @@ return [
     'ram_label' => 'حافظهٔ RAM',
     'cpu_label' => 'پردازنده',
     'cpu_value' => ':count هستهٔ مجازی',
+    'capacity_gb' => ':size گیگابایت',
+    'capacity_mb' => ':size مگابایت',
     'storage_label' => 'فضای ذخیره‌سازی',
     'per_month' => 'در ماه',
     'not_monthly' => 'ماهانه عرضه نمی‌شود',

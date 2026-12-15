@@ -26,6 +26,8 @@ return [
     'ram_label' => 'Mémoire RAM',
     'cpu_label' => 'Processeur',
     'cpu_value' => ':count cœurs virtuels',
+    'capacity_gb' => ':size Go',
+    'capacity_mb' => ':size Mo',
     'storage_label' => 'Stockage',
     'per_month' => 'par mois',
     'not_monthly' => 'Non proposé au mois',

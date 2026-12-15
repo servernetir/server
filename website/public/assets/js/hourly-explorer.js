@@ -6,6 +6,17 @@
   else api.init(root.document, root);
 })(typeof window === 'undefined' ? {} : window, function () {
   'use strict';
+  function numberLocale(lang) {
+    switch (lang) {
+      case 'fa': return 'fa-IR';
+      case 'tr': return 'tr-TR';
+      case 'ru': return 'ru-RU';
+      case 'az': return 'az-AZ';
+      case 'fr': return 'fr-FR';
+      case 'ar': return 'ar-EG';
+      default: return 'en-GB';
+    }
+  }
   function hours(value) {
     if (typeof value !== 'number' && typeof value !== 'string') return null;
     if (String(value).trim() === '') return null;
@@ -25,7 +36,7 @@
     var q = normalize(query || '');
     return items.filter(function (item) { return !q || normalize(text(item)).indexOf(q) !== -1; });
   }
-  function normalize(value) { return String(value).normalize('NFKC').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200d]/g, '').trim().toLowerCase(); }
+  function normalize(value) { return String(value).normalize('NFKC').replace(/[۰-۹٠-٩]/g, function (n) { return String(n.charCodeAt(0) & 15); }).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200d]/g, '').trim().toLowerCase(); }
   /* Searchable plan picker: the native select stays the value source (forms,
      no-JS, scenario buttons); this list only presents it with flags and prices. */
   function planCombo(d, selector, plans, priceOf) {
@@ -106,7 +117,7 @@
     var list = cfg.countries || [], byIso = {}, text = cfg.text || {};
     list.forEach(function (c) { byIso[c.iso] = c; });
     if (!list.length) return;
-    var locale = cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB';
+    var locale = numberLocale(cfg.locale);
     var whole = new Intl.NumberFormat(locale, {minimumFractionDigits: cfg.minor === 1 ? 0 : 2, maximumFractionDigits: cfg.minor === 1 ? 0 : 2});
     var count = new Intl.NumberFormat(locale);
     function money(n) { return cfg.minor === 1 ? whole.format(n) + ' تومان' : '€' + whole.format(n / cfg.minor); }
@@ -249,8 +260,8 @@
     var byId = new Map(plans.map(function (p) { return [String(p.id), p]; }));
     var get = function (id) { return d.getElementById(id); };
     var selector = get('hourly-plan'), number = get('hourly-hours'), range = get('hourly-range'), country = get('hourly-country'), ram = get('hourly-ram');
-    var formatNumber = new Intl.NumberFormat(cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB', {maximumFractionDigits:1});
-    var moneyFormat = new Intl.NumberFormat(cfg.locale === 'fa' ? 'fa-IR' : cfg.locale === 'tr' ? 'tr-TR' : 'en-GB', {minimumFractionDigits:cfg.minor === 1 ? 0 : 2, maximumFractionDigits:cfg.minor === 1 ? 0 : 2});
+    var formatNumber = new Intl.NumberFormat(numberLocale(cfg.locale), {maximumFractionDigits:1});
+    var moneyFormat = new Intl.NumberFormat(numberLocale(cfg.locale), {minimumFractionDigits:cfg.minor === 1 ? 0 : 2, maximumFractionDigits:cfg.minor === 1 ? 0 : 2});
     function money(n) { return n === null ? '—' : cfg.minor === 1 ? moneyFormat.format(n) + ' تومان' : '€' + moneyFormat.format(n / cfg.minor); }
     function track(action) {
       if (w.ServerNetAnalytics && typeof w.ServerNetAnalytics.track === 'function') w.ServerNetAnalytics.track('hourly_vps_interaction', {interaction_type:action, content_language:cfg.locale, product_line:'hourly_vps'});
@@ -366,5 +377,5 @@
     d.documentElement.dataset.hourlyExplorerReady='true';
     renderQuote();filterPlans();
   }
-  return {hours:hours,quote:quote,matches:matches,recommend:recommend,normalize:normalize,search:search,init:init};
+  return {numberLocale:numberLocale,hours:hours,quote:quote,matches:matches,recommend:recommend,normalize:normalize,search:search,init:init};
 });
