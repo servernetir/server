@@ -192,6 +192,21 @@ class PublicPageStylesTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_only_hourly_pages_preload_the_three_verified_external_faces(): void
+    {
+        foreach (['/vps/hourly', '/en/vps/hourly', '/tr/vps/hourly'] as $url) {
+            $head = explode('</head>', $this->get($url)->assertOk()->getContent())[0];
+            $this->assertStringNotContainsString('data:font/woff2;base64,', $head);
+            foreach (self::EMBEDDED as $font) {
+                $src = '/assets/font/woff2/'.$font.'.woff2';
+                $preload = '<link rel="preload" href="'.$src.'" as="font" type="font/woff2" crossorigin>';
+                $this->assertSame(1, substr_count($head, $preload));
+                $this->assertLessThan(strpos($head, 'id="public-page-site-css"'), strpos($head, $preload));
+                $this->assertStringContainsString($src, str_replace($preload, '', $head));
+            }
+        }
+    }
+
     public function test_group_failure_keeps_original_links_preloads_and_auxiliary_positions(): void
     {
         foreach (['assets/css/server-menu.css', 'assets/css/chat-morph.css', 'assets/css/vps-catalog.css', 'assets/font/woff2/IRANSans-web.woff2'] as $missing) {

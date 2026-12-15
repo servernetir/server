@@ -101,7 +101,7 @@ class PublicPageStyles
             $styles[$name] = $css;
         }
         if ($styles !== null) {
-            $site = $this->embedFonts($styles['site']);
+            $site = $this->prepareFonts($styles['site'], $path !== 'vps/hourly');
             $styles = $site === null ? null : array_replace($styles, ['site' => $site]);
         }
         // These are the exact runtime styles, so there is no generated artifact
@@ -128,12 +128,12 @@ class PublicPageStyles
         return is_string($bytes) ? $bytes : null;
     }
 
-    /** Embed the unchanged served font bytes before text can paint in a fallback font. */
-    private function embedFonts(string $css): ?string
+    /** Hourly pages preload these same faces from immutable URLs. Keep validation and font-display identical. */
+    private function prepareFonts(string $css, bool $embed): ?string
     {
         $seen = [];
         $unsafe = false;
-        $prepared = preg_replace_callback('~@font-face\s*\{[^}]*\}~i', function (array $match) use (&$seen, &$unsafe): string {
+        $prepared = preg_replace_callback('~@font-face\s*\{[^}]*\}~i', function (array $match) use (&$seen, &$unsafe, $embed): string {
             $face = $match[0];
             $canonical = preg_replace('~\s+~', '', str_replace('"', "'", $face));
             foreach (self::FONTS as $weight => [$name, $display]) {
@@ -159,7 +159,9 @@ class PublicPageStyles
 
                     return $face;
                 }
-                $face = str_replace($woff2, 'data:font/woff2;base64,'.base64_encode($bytes), $face);
+                if ($embed) {
+                    $face = str_replace($woff2, 'data:font/woff2;base64,'.base64_encode($bytes), $face);
+                }
 
                 return preg_replace('~\bfont-display\s*:\s*'.$display.'\b~', 'font-display:block', $face);
             }
