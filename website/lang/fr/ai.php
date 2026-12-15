@@ -84,7 +84,7 @@ return [
     'scope_rerank' => 'Reranking de texte facturé aux tokens d’entrée',
     'input_operations' => 'Embeddings et reranking',
     'input_operations_desc' => 'Activez ai:embedding ou ai:rerank sur votre clé. Le texte brut et les lots de 128 textes au maximum sont pris en charge. Seuls les tokens d’entrée sont facturés.',
-    'title' => 'API d’IA avec facturation en tomans | ServerNet',
+    'title' => 'API IA — Tarifs des modèles et clés API | ServerNet',
     'desc' => 'Modèles d’IA, clés API dédiées, budgets par projet et rapports d’utilisation par requête. Comparez les modèles et connectez-vous avec un SDK compatible OpenAI.',
     'eyebrow' => 'ServerNet AI Gateway',
     'hero' => 'Une API unique pour l’IA de votre produit',

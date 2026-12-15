@@ -86,6 +86,7 @@
 @include('pages.ai.compare-tray')
 </div>
 @include('partials.crypto-hosting-link')
+@include('partials.growth-cta')
 @endsection
 @push('head')
 @php $faq = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => collect([1,2,3])->map(fn ($i) => ['@type' => 'Question', 'name' => __('ai.q'.$i), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => __('ai.a'.$i)]])->all()]; @endphp

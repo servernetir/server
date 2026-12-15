@@ -25,6 +25,9 @@
   analytics.track=function(name,params){
     name=String(name||'');
     if(!/^[a-z][a-z0-9_]{1,39}$/.test(name))return;
+    if(w.ServerNetGrowthContext && /^(begin_checkout|wallet_topup)$/.test(name)){
+      params=Object.assign({},w.ServerNetGrowthContext.read(),params||{});
+    }
     pushEvent(name,params);
   };
   analytics.push=function(eventData){
@@ -116,4 +119,5 @@
   }
 })(window,document,@json($gtmId));
 </script>
+<script src="{{ asset_ver('assets/js/growth-context.js') }}" defer></script>
 @endif
