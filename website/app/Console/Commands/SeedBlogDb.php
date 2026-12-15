@@ -68,7 +68,7 @@ class SeedBlogDb extends Command
                 'slug'         => $d['slug'],
                 'type'         => 'blog',
                 'category'     => $d['category'] ?? 'tutorial',
-                'status'       => 'published',
+                'status'       => 'draft', // Persian-only imports must pass the scheduled language check.
                 'cover'        => $d['cover'] ?? 'a',
                 'icon'         => $d['icon'] ?? 'book',
                 'reading'      => $d['reading'] ?? 5,

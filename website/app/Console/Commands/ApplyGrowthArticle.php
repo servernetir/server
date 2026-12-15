@@ -76,7 +76,7 @@ class ApplyGrowthArticle extends Command
             if (! $post) {
                 $post = Post::create([
                     'slug' => $slug, 'type' => 'blog', 'category' => $article['category'] ?? 'tutorial',
-                    'status' => 'published', 'cover' => 'a', 'icon' => $article['icon'] ?? 'book',
+                    'status' => 'draft', 'cover' => 'a', 'icon' => $article['icon'] ?? 'book',
                     'reading' => $article['reading'] ?? 8, 'source' => 'reviewed-growth-20261020',
                     'published_at' => now(),
                 ]);
@@ -91,7 +91,7 @@ class ApplyGrowthArticle extends Command
         foreach (['fa', 'en', 'tr'] as $locale) {
             Cache::forget('blog.index.blog.'.$locale);
         }
-        $this->info('Article saved. Existing publication status, author, publication date and unrelated posts preserved.');
+        $this->info('Article saved. New articles await the scheduled seven-language check. Existing publication status, author and date preserved.');
 
         return self::SUCCESS;
     }
