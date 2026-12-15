@@ -252,3 +252,115 @@ jobs:
           path: ${{ runner.temp }}/exact-delta/offline-delta.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Checkout pinned current application autoload inputs
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 97e1ea458241bb10912c5a75f6a3d15a2c8f69a8
+          path: application
+          persist-credentials: false
+      - name: Rehearse real application Composer metadata without application boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C application rev-parse HEAD)" = 97e1ea458241bb10912c5a75f6a3d15a2c8f69a8
+          export COMPOSER_HOME="$RUNNER_TEMP/exact-delta-composer-home"
+          unset COMPOSER_NO_AUDIT
+          python3 - <<'PY'
+          import hashlib, json, os, re, shutil, subprocess
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def digest(rows):
+              return hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+          root=Path(os.environ["RUNNER_TEMP"])/"exact-delta"
+          src=Path("application/website").resolve()
+          inputs=("app","database/factories","database/seeders")
+          expected={
+              "vendor/autoload.php":"f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439",
+              "vendor/composer/autoload_classmap.php":"8766eabf70169cc158484bb99a27a803ca519eb644d1d73a7b4a20936b6ef19d",
+              "vendor/composer/autoload_files.php":"7ff345665159312c1a103b4add2f201459158b89ba35a919bf5d25fffb552cd4",
+              "vendor/composer/autoload_namespaces.php":"ede505407590638a435137f4e060136f1008de79fc169b3de9793423b0cea38c",
+              "vendor/composer/autoload_psr4.php":"f447190ba4e6608743699e5a5378c038a012941de55cd3b8366a28583354617f",
+              "vendor/composer/autoload_real.php":"9ef856a5d91030fb08ee985853502e1f148f8cf15ef975de4f501024d6de0247",
+              "vendor/composer/autoload_static.php":"81ae23693f97f63cd4bdf2876db907df00dd1c6da623c757089f88822a97ba88",
+              "vendor/composer/installed.php":"96f57b8fb33c8f489fce6941822e574f43015884644ceff14d9fce55fbecb3a6",
+              "vendor/composer/installed.json":"96780714440d9da30ca83d4c4f36ff95130a4bbd3931ff20cc5712f6b5f2ca95",
+              "vendor/composer/InstalledVersions.php":"1e4525198301d1ed1f87ac3df2a8555a6f139f8df30a703d0b775a61963c96e4",
+              "vendor/composer/ClassLoader.php":"d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2",
+              "vendor/composer/platform_check.php":"e27d0448a8c585a967dae8446998752d3402949c13373163b72c2fcfe8a0dc26",
+          }
+          # Exact current read-only observations, not live files or a deployment manifest.
+          source_manifest=json.loads((src/"composer.json").read_text())
+          production_manifest=json.loads((root/"before/composer.json").read_text())
+          require(source_manifest["autoload"]==production_manifest["autoload"],"application autoload contract changed")
+          require(source_manifest["config"]["optimize-autoloader"]==production_manifest["config"]["optimize-autoloader"]==True,"optimization contract changed")
+          # Do not adopt new dependencies or a new root manifest from this application checkout.
+          # Rebuild metadata in private, disposable CI trees from the exact audited production locks.
+          pattern=re.compile(r"\s*'((?:[^'\\]|\\.)*)'\s*=>\s*\$(vendorDir|baseDir)\s*\.\s*'((?:[^'\\]|\\.)*)',\s*")
+          def maps(s):
+              app,vendor={},{}
+              for line in s.splitlines():
+                  if "=>" not in line:
+                      continue
+                  m=pattern.fullmatch(line)
+                  require(m is not None,"unparsed classmap entry")
+                  name,base,path=m.groups()
+                  require(name not in app and name not in vendor,"duplicate classmap entry")
+                  require(path.startswith("/") and ".." not in path.split("/"),"unexpected classmap path")
+                  (app if base=="baseDir" else vendor)[name]=base+":"+path
+              return app,vendor
+          app,vendor=maps(r"""    'App\\Example' => $baseDir . '/app/Example.php',
+              'Vendor\\Example' => $vendorDir . '/example/src/Example.php',""")
+          require(len(app)==len(vendor)==1,"classmap parser fixture")
+          for invalid in ("'X' => unexpected,", "'X' => $baseDir . '/../secret',", "'X' => $baseDir . '/app/a.php',\n'X' => $vendorDir . '/a.php',"):
+              try:
+                  maps(invalid)
+              except ValueError:
+                  pass
+              else:
+                  raise ValueError("classmap parser accepted invalid fixture")
+          result={}
+          variants={}
+          for label in ("before","after"):
+              dst=root/("real-"+label)
+              dst.mkdir(exist_ok=False)
+              for name in ("composer.json","composer.lock"):
+                  shutil.copyfile(root/label/name,dst/name)
+              shutil.copytree(root/label/"vendor",dst/"vendor")
+              for rel in inputs:
+                  origin=src/rel
+                  require(origin.is_dir() and not origin.is_symlink(),"missing autoload input")
+                  require(not any(p.is_symlink() for p in origin.rglob("*")),"symlink in autoload input")
+                  shutil.copytree(origin,dst/rel)
+              subprocess.run(["composer","dump-autoload","--no-dev","--no-scripts","--no-plugins","--no-interaction","--optimize"],cwd=dst,check=True)
+              require(sha(dst/"composer.lock")==sha(root/label/"composer.lock"),"lock mutated during autoload generation")
+              a,v=maps((dst/"vendor/composer/autoload_classmap.php").read_text())
+              hashes={p:sha(dst/p) for p in expected}
+              metadata={p.relative_to(dst).as_posix():sha(p) for p in (dst/"vendor/composer").iterdir() if p.is_file()}
+              variants[label]=(a,v,metadata)
+              result[label]={"application_classes":len(a),"vendor_classes":len(v),"application_mapping_digest":digest(a),"vendor_mapping_digest":digest(v),"metadata_hashes":hashes,"composer_metadata_count":len(metadata)}
+          a,v,m=variants["before"]
+          aa,vv,mm=variants["after"]
+          before_matches={p:result["before"]["metadata_hashes"][p]==h for p,h in expected.items()}
+          changed=sorted(p for p in m.keys()|mm.keys() if m.get(p)!=mm.get(p))
+          allowed=["vendor/composer/"+p for p in ("autoload_classmap.php","autoload_files.php","autoload_psr4.php","autoload_static.php","installed.json","installed.php")]
+          exact_preimage=all(before_matches.values()) and len(m)==12 and len(a)==1001 and len(v)==5834 and digest(a)=="7cc2082962077dc686a7ded484ea2671a9a08dd9fb93ac1d62f91be14e1fe2cf" and digest(v)=="fd88ae9b17b00c5a09dcd8bf4a95172e1acdc218ed457becc9b0f357ceff1821"
+          result.update({"application_source_sha":"97e1ea458241bb10912c5a75f6a3d15a2c8f69a8","before_matches_live":before_matches,"changed_metadata":changed,"application_mapping_preserved":a==aa,"exact_live_preimage":exact_preimage,"bounded_metadata_delta":changed==sorted(allowed),"production_install_authorized":False})
+          (root/"real-application-metadata.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+          print(json.dumps({k:result[k] for k in ("before_matches_live","changed_metadata","application_mapping_preserved","exact_live_preimage","bounded_metadata_delta")},sort_keys=True))
+          require(exact_preimage,"current Git application inputs do not reproduce the observed live metadata")
+          require(a==aa,"application classmap changed under vendor upgrade")
+          require(changed==sorted(allowed),"generated metadata delta differs from reviewed scope")
+          PY
+      - name: Retain real application metadata reconciliation receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: real-application-metadata-reconciliation
+          path: ${{ runner.temp }}/exact-delta/real-application-metadata.json
+          if-no-files-found: warn
+          retention-days: 7
