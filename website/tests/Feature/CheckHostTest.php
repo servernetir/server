@@ -219,4 +219,49 @@ class CheckHostTest extends TestCase
         $this->assertSame('error', $rows['c']['state']);
         $this->assertSame('pending', $rows['d']['state']);
     }
+
+    public function test_live_http_reports_success_redirect_denial_and_incomplete_measurements(): void
+    {
+        $svc = new class extends CheckHost {
+            public function __construct() { parent::__construct(new NetworkTools()); }
+            public array $started = [];
+            protected function startCheck(string $type, string $target): ?array
+            {
+                $this->started[] = [$type, $target];
+                return ['request_id' => 'fixture', 'nodes' => [
+                    'a' => ['de', 'Germany', 'Berlin'], 'b' => ['tr', 'Turkey', 'Istanbul'],
+                    'c' => ['ca', 'Canada', 'Vancouver'], 'd' => ['ir', 'Iran', 'Qom'],
+                    'e' => ['fr', 'France', 'Paris'], 'f' => ['jp', 'Japan', 'Tokyo'],
+                ]];
+            }
+            protected function get(string $url): ?string
+            {
+                return json_encode(['a' => [[1, .123, 'OK', 200, '192.0.2.1']],
+                    'b' => [[1, .201, 'Moved', '301', '192.0.2.2']], 'c' => [[0, .404, 'Denied', 403, '192.0.2.3']],
+                    'd' => [null, ['message' => 'Unavailable']], 'e' => null, 'f' => [[0, 3, 'timeout', null, null]]]);
+            }
+        };
+        foreach (['http://127.0.0.1','https://[::1]/','http://name:pass@example.com','ftp://example.com','http://10.1.1.1:80','http://example.com:2222'] as $bad) {
+            $this->assertFalse($svc->liveHttp($bad, null)['ok']);
+        }
+        $first = $svc->liveHttp('http://www.example.org/path?x=1', null);
+        $this->assertSame([['check-http', 'http://www.example.org/']], $svc->started);
+        $this->assertSame(0, $first['answered']);
+        $this->assertFalse($svc->livePing('www.example.org', $first['ticket'])['ok']);
+        $this->assertFalse($svc->liveHttp('https://www.example.org', $first['ticket'])['ok']);
+        $report = $svc->liveHttp('http://www.example.org', $first['ticket']);
+        $this->assertTrue($report['ok']);
+        $this->assertSame(2, $report['reachable']);
+        $this->assertSame(5, $report['answered']);
+        $this->assertNull($report['iran_ok']);
+        $by = array_column($report['rows'], null, 'node');
+        $this->assertSame('192.0.2.1', $by['a']['ip']);
+        $this->assertSame('301', $by['b']['status']);
+        $this->assertSame('403', $by['c']['status']);
+        $this->assertSame('down', $by['c']['state']);
+        $this->assertSame('error', $by['d']['state']);
+        $this->assertFalse(isset($by['d']['message']));
+        $this->assertSame('pending', $by['e']['state']);
+        $this->assertSame('down', $by['f']['state']);
+    }
 }

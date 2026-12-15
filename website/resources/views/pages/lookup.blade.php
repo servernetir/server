@@ -6,15 +6,17 @@
     $groups = config('lookup.groups');
     $groupLabels = config('lookup-navigation.groups', []);
     $loc = app()->getLocale();
-    $globalPing = $type === 'global-ping';
-    if ($globalPing) {
-        $gp = config('global-ping.'.$loc);
+    $webCheck = $type === 'global-http';
+    $globalCheck = $webCheck || $type === 'global-ping';
+    if ($globalCheck) {
+        $webCopy = config('global-http.'.$loc);
+        $gp = ($webCheck ? $webCopy : []) + config('global-ping.'.$loc);
         $c = $gp + $c;
         $c['meta_d'] = $gp['lead'];
         $c['faq'] = array_map(fn ($n) => ['q' => $gp['q'.$n], 'a' => $gp['a'.$n]], [1, 2, 3]);
     }
 @endphp
-@if($globalPing)
+@if($globalCheck)
     @push('head')
         <link rel="stylesheet" href="{{ asset_ver('assets/css/global-ping.css') }}">
     @endpush
@@ -29,7 +31,7 @@
 
 @section('content')
 
-@if($globalPing)
+@if($globalCheck)
   @include('partials.tools.global-ping')
 @else
 {{-- ============ HERO + FORM ============ --}}
@@ -292,7 +294,7 @@ window.LOOKUP = {
 };
 </script>
 <script src="{{ asset_ver('assets/js/lookup.js') }}" defer></script>
-@if($globalPing)
+@if($globalCheck)
 <script src="{{ asset_ver('assets/js/global-ping.js') }}" defer></script>
 @endif
 @endsection

@@ -40,6 +40,7 @@ import editorial_seven_scope as editorial_seven
 import blog_covers_scope as blog_covers
 import blog_mobile_scope as blog_mobile
 import blog_hero_scope as blog_hero
+import network_world_scope as network_world
 import ping_brand_scope as ping_brand
 import global_ping_scope as global_ping
 import about_menu_languages_scope as about_menu_languages
@@ -425,6 +426,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_blog_mobile_transaction_scope')
     if release == blog_hero.RELEASE and not blog_hero.matches(rows, blog_hero.ROWS_DIGEST):
         raise ReleaseError('invalid_blog_hero_transaction_scope')
+    if release == network_world.RELEASE and not network_world.matches(rows, network_world.ROWS_DIGEST):
+        raise ReleaseError('invalid_network_world_transaction_scope')
     if release == ping_brand.RELEASE and not ping_brand.matches(rows, ping_brand.ROWS_DIGEST):
         raise ReleaseError('invalid_ping_brand_transaction_scope')
     if release == global_ping.RELEASE and not global_ping.matches(rows, global_ping.ROWS_DIGEST):

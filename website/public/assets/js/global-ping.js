@@ -3,6 +3,7 @@
   const root = document.getElementById('gp');
   if (!root) return;
   const $ = sel => root.querySelector(sel);
+  const type = root.dataset.type, web = type === 'global-http';
   const t = JSON.parse(root.dataset.copy);
   const {esc, actionsBar, wireActions} = window.SNLookup;
   const locale = root.dataset.locale;
@@ -14,51 +15,69 @@
   const filters = $('#gp-filters'), search = $('#gp-search'), sort = $('#gp-sort');
   const message = $('#gp-message'), result = $('#gp-results');
   let data, filter = 'all', fastest = false, busy = false;
-  const state = r => r.state === 'ok' ? (r.recv < r.sent ? 'partial' : 'full')
-    : r.state === 'timeout' ? 'timeout' : r.state === 'error' ? 'error' : busy ? 'pending' : 'unknown';
+  function state(r) {
+    if (r.state === 'error') return 'error';
+    if (r.state === 'pending') return busy ? 'pending' : 'unknown';
+    if (web) {
+      if (r.state === 'down') return r.status ? 'httpError' : 'offline';
+      return Number(r.status) >= 300 ? 'redirect' : 'yes';
+    }
+    return r.state === 'timeout' ? 'timeout' : r.recv < r.sent ? 'partial' : 'full';
+  }
+  function group(r) {
+    if (['error','pending'].includes(r.state)) return 'unknown';
+    return web && r.state === 'down' ? 'down' : web ? state(r) : r.state === 'ok' ? 'yes' : 'timeout';
+  }
   const country = r => names && /^[a-z]{2}$/.test(r.cc) ? names.of(r.cc.toUpperCase()) : r.country;
   const ratio = (a,b) => '<bdi dir="ltr">'+num.format(a)+' / '+num.format(b)+'</bdi>';
   const faCities = {Tehran:'تهران', Shiraz:'شیراز', Isfahan:'اصفهان', Qom:'قم', Baku:'باکو',
     Frankfurt:'فرانکفورت', Istanbul:'استانبول', Paris:'پاریس', London:'لندن', Vienna:'وین', Berlin:'برلین',
     Amsterdam:'آمستردام', Moscow:'مسکو', Vancouver:'ونکوور', Nuremberg:'نورنبرگ', Mumbai:'بمبئی'};
   function row(r) {
-    const status = state(r), cc = /^[a-z]{2}$/.test(r.cc) ? r.cc : 'xx';
+    const status = state(r), cc = /^[a-z]{2}$/.test(r.cc) && r.cc !== 'ir' ? r.cc : 'xx';
     const city = locale === 'fa' && Object.hasOwn(faCities,r.city) ? faCities[r.city] : r.city;
     const field = (key, value) => '<td data-label="'+esc(t[key])+'">'+value+'</td>';
     const rtt = r.avg == null ? '—' : '<bdi dir="ltr">'+fmt.format(r.min)+' / <strong>'+fmt.format(r.avg)+'</strong> / '+fmt.format(r.max)+' ms</bdi>';
     const dots = r.sent ? '<span aria-hidden="true" class="gp-dots" dir="ltr">'+
       Array.from({length:Math.min(r.sent,8)}, (_,i)=>i<r.recv?'<i class="hit"></i>':'<i></i>').join('')+'</span>' : '';
-    return '<tr><th scope="row"><div class="gp-place"><img width="28" height="28" alt="" src="/assets/flags/'+cc+'.svg"><div>'+
+    const location = '<tr><th scope="row"><div class="gp-place"><img width="28" height="28" alt="" src="/assets/flags/'+cc+'.svg"><div>'+
       esc(country(r))+'<small><bdi>'+esc(city)+'</bdi> · <bdi>'+esc(r.node)+'</bdi></small></div></div></th>'+
-      field('status','<span class="gp-state '+status+'">'+esc(t[status])+'</span>')+
-      field('ratio',r.sent?'<span class="gp-ratio">'+ratio(r.recv,r.sent)+dots+'</span>':'—')+
+      field('status','<span class="gp-state '+status+'">'+esc(t[status])+'</span>');
+    const ip = field('ip','<bdi dir="ltr">'+esc(r.ip||'—')+'</bdi>')+'</tr>';
+    if (web) {
+      const ms = r.time_ms == null ? '—' : '<bdi dir="ltr">'+num.format(r.time_ms)+' ms</bdi>';
+      const code = r.status ? '<bdi dir="ltr" class="gp-code">'+esc(r.status)+'</bdi>' : '—';
+      return location + field('code',code) + field('time',ms) + ip;
+    }
+    return location + field('ratio',r.sent?'<span class="gp-ratio">'+ratio(r.recv,r.sent)+dots+'</span>':'—')+
       field('rtt',rtt)+field('loss',r.loss==null?'—':pct.format(r.loss/100))+
-      field('ip','<bdi dir="ltr">'+esc(r.ip||'—')+'</bdi>')+'</tr>';
+      ip;
   }
   function draw() {
     if (!data) return;
     const q = search.value.trim().toLocaleLowerCase(locale);
     const rows = data.rows.filter(r => {
-      const match = filter === 'all' || (filter === 'yes' && r.state === 'ok') ||
-        (filter === 'unknown' && ['pending','error'].includes(r.state)) || filter === state(r);
+      const match = filter === 'all' || filter === group(r) || filter === state(r);
       return match && [country(r), r.country, r.cc, r.city, r.node, faCities[r.city], r.ip]
         .join(' ').toLocaleLowerCase(locale).includes(q);
     });
-    if (fastest) rows.sort((a,b)=>(a.avg ?? Infinity)-(b.avg ?? Infinity));
+    const metric = r => (web ? r.time_ms : r.avg) ?? Infinity;
+    if (fastest) rows.sort((a,b)=>metric(a)-metric(b));
     $('tbody').innerHTML = rows.map(row).join('');
     $('#gp-empty').hidden = rows.length > 0;
   }
   function show() {
     result.hidden = false;
-    $('#gp-target').textContent = data.domain;
+    $('#gp-target').textContent = data.url || data.domain;
     const rows = data.rows;
-    const stats = {probes:rows.length,countries:new Set(rows.map(r=>r.cc)).size,
-      yes:rows.filter(r=>r.state==='ok').length, timeout:rows.filter(r=>r.state==='timeout').length};
-    stats[busy?'pending':'unknown'] = rows.length - stats.yes - stats.timeout;
+    const stats = {probes:rows.length,countries:new Set(rows.map(r=>r.cc)).size};
+    for (const key of web ? ['yes','redirect','down'] : ['yes','timeout']) {
+      stats[key] = rows.filter(r=>group(r)===key).length;
+    }
     if (busy) {
       stats.pending = rows.filter(r=>r.state==='pending').length;
       if (rows.some(r=>r.state==='error')) stats.error = rows.filter(r=>r.state==='error').length;
-    }
+    } else stats.unknown = rows.filter(r=>group(r)==='unknown').length;
     $('#gp-stats').innerHTML = Object.entries(stats).map(([k,v])=>'<div class="'+k+'"><strong>'+num.format(v)+'</strong>'+esc(t[k])+'</div>').join('');
     draw();
     if (busy) message.textContent = t.running+' '+num.format(data.answered)+' / '+num.format(data.nodes);
@@ -66,8 +85,8 @@
       const box = $('#gp-export');
       box.innerHTML = actionsBar();
       const {ticket, ...report} = data;
-      wireActions(box, report, 'ping-'+data.domain);
-      message.textContent = [!stats.yes && stats.timeout ? t.silent : '', stats.unknown ? t.incomplete : ''].filter(Boolean).join(' ');
+      wireActions(box, report, type+'-'+data.domain);
+      message.textContent = [!web && !stats.yes && stats.timeout ? t.silent : '', stats.unknown ? t.incomplete : ''].filter(Boolean).join(' ');
     }
   }
   $('tbody').addEventListener('error', e => {
@@ -91,7 +110,7 @@
       const res = await fetch(form.dataset.endpoint, {method:'POST', signal:ctrl.signal,
         headers:{Accept:'application/json','Content-Type':'application/json',
           'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]')?.content || ''},
-        body:JSON.stringify({type:'global-ping',live:true,query,ticket})});
+        body:JSON.stringify({type,live:true,query,ticket})});
       if (res.status===419) throw Error('refresh');
       if (res.status===429) throw Error('limited');
       if (res.status===422) throw Error('invalid');
@@ -114,10 +133,13 @@
     let failure;
     try {
       data = await request(query);
-      for (let n=0;data.ticket && n<7;n++) {
-        show();
-        await new Promise(resolve=>setTimeout(resolve,n<2?2600:3500));
+      show();
+      const motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+      $('.gp-body').scrollIntoView({block:'start',behavior:motion});
+      for (let n=0;data.ticket && n<(web ? 12 : 7);n++) {
+        await new Promise(resolve=>setTimeout(resolve,n<2?2400:web?5000:3500));
         data = await request(query,data.ticket);
+        if (data.ticket) show();
       }
     } catch (err) {
       failure = ['refresh','limited','invalid'].includes(err.message)?t[err.message]:t.failed;
@@ -126,7 +148,7 @@
       form.removeAttribute('aria-busy');
       message.textContent='';
       if (data) show();
-      if (failure) message.textContent=failure;
+      if (failure) { message.textContent=failure; message.scrollIntoView({block:'center'}); }
     }
   });
 })();

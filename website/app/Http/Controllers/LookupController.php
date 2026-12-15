@@ -125,7 +125,11 @@ class LookupController extends Controller
                     'ticket' => ['nullable', 'string', 'regex:/^[0-9a-f]{48}$/'],
                 ])['ticket'] ?? null)
                 : $this->checkHost->ping($q),
-            'chhttp'      => $this->checkHost->http($q),
+            'chhttp'      => $request->boolean('live')
+                ? $this->checkHost->liveHttp($q, $request->validate([
+                    'ticket' => ['nullable', 'string', 'regex:/^[0-9a-f]{48}$/'],
+                ])['ticket'] ?? null)
+                : $this->checkHost->http($q),
             'cwv'         => $this->probe->pagespeed($q),
             default       => ['ok' => false, 'error' => 'unknown_kind'],
         };
