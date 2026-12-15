@@ -1,0 +1,32 @@
+{
+  "en": [
+    {
+      "previous": "<p>The value of <code>Access-Control-Max-Age</code> is in seconds and its ceiling is determined by the browser; Chromium usually accepts up to 7200 seconds (two hours) and Firefox has a lower ceiling. The number 600 means ten minutes of caching, which is a good balance: both the <code>OPTIONS</code> load is reduced and configuration changes take effect within ten minutes. If you set 86400, after every change you'll have to tell users to clear their browser cache.</p>",
+      "published": "<p><code>Access-Control-Max-Age</code> sets the lifetime of a successful preflight result in seconds. With <code>600</code>, the browser may reuse the result for ten minutes. <a href=\"https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age\">Browser limits</a> still apply. Chromium 76 and later cap it at 7,200 seconds and Firefox at 86,400. Use a short lifetime while changing policy.</p>"
+    },
+    {
+      "previous": "<p><code>Access-Control-Allow-Private-Network</code> was introduced from Chrome 94 onward and is used for requests from a public page to a service inside the local network. If a company's internal application connects from a public domain to a local service and the preflight is rejected, add this header with the value <code>true</code>.</p>",
+      "published": "<p>The experimental Private Network Access mechanism used <code>Access-Control-Allow-Private-Network</code>. Chrome introduced a <a href=\"https://developer.chrome.com/blog/local-network-access\">Local Network Access permission prompt</a> in version 142. For requests to a local service, check the browser version, site permission and CORS response separately. Avoid enabling local network access indiscriminately.</p>"
+    }
+  ],
+  "fa": [
+    {
+      "previous": "<p>مقدار <code>Access-Control-Max-Age</code> بر حسب ثانیه است و سقفش را مرورگر تعیین می‌کند؛ کرومیوم معمولاً تا 7200 ثانیه (دو ساعت) را می‌پذیرد و فایرفاکس سقف پایین‌تری دارد. عدد 600 یعنی ده دقیقه کش، که تعادل خوبی است: هم بار <code>OPTIONS</code> کم می‌شود، هم تغییر تنظیمات ظرف ده دقیقه اثر می‌کند. اگر 86400 بگذارید، بعد از هر تغییر مجبورید به کاربر بگویید کش مرورگر را پاک کند.</p>",
+      "published": "<p>هدر <code>Access-Control-Max-Age</code> مدت اعتبار نتیجهٔ موفق پیش‌درخواست را بر حسب ثانیه مشخص می‌کند. مقدار <code>600</code> یعنی مرورگر می‌تواند تا ده دقیقه از نتیجه استفاده کند. طبق <a href=\"https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age\">مستندات MDN</a>، سقف این زمان در کرومیوم از نسخهٔ ۷۶ به بعد ۷۲۰۰ ثانیه و در فایرفاکس ۸۶۴۰۰ ثانیه است. هنگام تغییر تنظیمات، مدت کوتاه‌تری انتخاب کنید.</p>"
+    },
+    {
+      "previous": "<p><code>Access-Control-Allow-Private-Network</code> از کروم 94 به بعد مطرح شد و برای درخواست از یک صفحه عمومی به سرویس داخل شبکه محلی کاربرد دارد. اگر اپلیکیشن داخلی شرکت از یک دامنه عمومی به سرویس محلی وصل می‌شود و preflight رد می‌شود، این هدر با مقدار <code>true</code> را اضافه کنید.</p>",
+      "published": "<p>هدر <code>Access-Control-Allow-Private-Network</code> به سازوکار آزمایشی دسترسی به شبکهٔ خصوصی مربوط بود. کروم از نسخهٔ ۱۴۲ <a href=\"https://developer.chrome.com/blog/local-network-access\">درخواست مجوز دسترسی به شبکهٔ محلی</a> را معرفی کرد. برای عیب‌یابی اتصال به سرویس محلی، نسخهٔ مرورگر، مجوز سایت و پاسخ CORS را جداگانه بررسی کنید. دسترسی عمومی به شبکهٔ محلی را بدون بررسی فعال نکنید.</p>"
+    }
+  ],
+  "tr": [
+    {
+      "previous": "<p><code>Access-Control-Max-Age</code> değeri saniye cinsindendir ve üst sınırını tarayıcı belirler; Chromium genellikle 7200 saniyeye (iki saat) kadar kabul eder, Firefox'un üst sınırı daha düşüktür. 600 sayısı on dakikalık önbellek anlamına gelir ve iyi bir dengedir: hem <code>OPTIONS</code> yükü azalır hem de ayar değişiklikleri on dakika içinde etkili olur. 86400 koyarsanız, her değişiklikten sonra kullanıcıya tarayıcı önbelleğini temizlemesini söylemek zorunda kalırsınız.</p>",
+      "published": "<p><code>Access-Control-Max-Age</code> başarılı ön kontrolün kaç saniye geçerli olduğunu belirtir. <code>600</code> değeri sonucu on dakikaya kadar kullanmaya izin verir. <a href=\"https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age\">Tarayıcı sınırlarına</a> göre Chromium 76 ve sonrasında üst sınır 7.200 saniye, Firefox’ta ise 86.400 saniyedir. Ayar değişiklikleri sırasında kısa bir süre seçin.</p>"
+    },
+    {
+      "previous": "<p><code>Access-Control-Allow-Private-Network</code>, Chrome 94'ten itibaren gündeme geldi ve genel bir sayfadan yerel ağdaki bir servise yapılan istekler için kullanılır. Şirketin iç uygulaması genel bir alan adından yerel bir servise bağlanıyorsa ve preflight reddediliyorsa, bu başlığı <code>true</code> değeriyle ekleyin.</p>",
+      "published": "<p><code>Access-Control-Allow-Private-Network</code> deneysel Private Network Access mekanizmasında kullanılıyordu. Chrome 142 ile <a href=\"https://developer.chrome.com/blog/local-network-access\">yerel ağ erişimi için izin istemi</a> sunuldu. Yerel bir servise bağlantı sorunu yaşadığınızda tarayıcı sürümünü, site iznini ve CORS yanıtını ayrı ayrı kontrol edin. Yerel ağa ayrım gözetmeden erişim vermeyin.</p>"
+    }
+  ]
+}
