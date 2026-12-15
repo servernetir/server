@@ -615,8 +615,13 @@ final class InternationalMarket
         }
         foreach (self::sharedPages() as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
-                // A published pilot already lists this path below.
-                if (! isset(self::PAGES[$page]) || ! self::isPublished($locale)) {
+                // Only advertise staged destinations after the locale's public menu is live.
+                // Keep compact pilot paths in the loop below so each URL appears once.
+                if (isset(self::PAGES[$page]) && self::isPublished($locale)) {
+                    continue;
+                }
+                $staged = isset(self::countryPages()[$page]) || isset(self::SHARED_ONLY_PAGES[$page]) || $page === 'n8n';
+                if (! $staged || in_array($locale, (array) config('international-market.shared_menu_locales', []), true)) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }
