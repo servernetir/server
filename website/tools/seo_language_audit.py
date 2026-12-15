@@ -15,7 +15,8 @@ from html.parser import HTMLParser
 
 LANGS = ("fa", "en", "tr", "ru", "az", "fr", "ar")
 SECTIONS = ("products", "orders", "blog", "docs", "tools", "hardware", "ai", "pages")
-DEFAULT_PATHS = ("/gpu", "/vps/hourly", "/webtools/jalali-converter")
+DEFAULT_PATHS = ("/gpu", "/vps/hourly", "/webtools/jalali-converter", "/hosting/python",
+                 "/cloud/n8n", "/contact")
 AGENT = "ServerNet-SEO-Release-QA/1.0"
 
 
@@ -105,12 +106,13 @@ def sitemap(base, section, timeout):
             errors.append("Sitemap response is not a direct 200")
         if not urls:
             errors.append("Empty or invalid URL sitemap")
-        if any(urllib.parse.urlsplit(u).netloc != host for u in urls):
-            errors.append("External host in sitemap")
+        if any(urllib.parse.urlsplit(u).netloc != host or urllib.parse.urlsplit(u).scheme != "https"
+               or "#" in u for u in urls):
+            errors.append("Unexpected origin or fragment in sitemap")
         if len(set(urls)) != len(urls):
             errors.append("Duplicate URLs in sitemap")
         return {"section": section, "counts": dict(collections.Counter(map(lang_for, urls))),
-                "total": len(urls), "errors": errors}
+                "total": len(urls), "errors": errors, "_urls": urls}
     except Exception as exc:
         return {"section": section, "errors": [str(exc)]}
 
@@ -170,6 +172,28 @@ def check_cluster(results):
                     result["errors"].append("Non-reciprocal hreflang: " + lang)
 
 
+def check_coverage(maps, pages):
+    """Consume the private URL lists. Do not emit the entire sitemap in the JSON report."""
+    owners = collections.defaultdict(set)
+    complete = True
+    for section in maps:
+        if "_urls" not in section:
+            complete = False
+        for url in section.pop("_urls", []):
+            owners[normalized(url)].add(section["section"])
+    for section in maps:
+        duplicates = sum(1 for names in owners.values() if len(names) > 1 and section["section"] in names)
+        if duplicates:
+            section["errors"].append(f"URLs repeated across sitemap sections: {duplicates}")
+    for page in pages:
+        names = sorted(owners.get(normalized(page["url"]), ()))
+        page["sitemap_sections"] = names
+        if not names and complete and not page["errors"]:
+            page["errors"].append("Indexable page missing from sitemap")
+        if page.get("missing_languages"):
+            page["errors"].append("Missing hreflang: " + ", ".join(page["missing_languages"]))
+
+
 def main():
     arg = argparse.ArgumentParser(description=__doc__)
     arg.add_argument("--base", default="https://servernet.cloud")
@@ -189,6 +213,7 @@ def main():
         jobs = [(target(base, lang, path), lang) for path in paths for lang in LANGS]
         pages = list(pool.map(lambda x: inspect(*x, args.timeout), jobs))
     check_cluster(pages)
+    check_coverage(maps, pages)
     report = {"scope": "Live technical signals only; not Google index status", "sitemaps": maps, "pages": pages}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if any(x["errors"] for x in maps + pages) else 0
