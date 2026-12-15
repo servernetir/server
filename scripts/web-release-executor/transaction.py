@@ -24,6 +24,7 @@ import header_drawer_parity_scope as header_drawer_parity
 import community_intro_languages_scope as community_intro_languages
 import community_download_languages_scope as community_download_languages
 import community_page_languages_scope as community_page_languages
+import community_specs_languages_scope as community_specs_languages
 import compute_discovery_stock_scope as compute_discovery_stock
 import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
@@ -385,6 +386,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_community_download_languages_transaction_scope')
     if release == community_page_languages.RELEASE and not community_page_languages.matches(rows, community_page_languages.ROWS_DIGEST):
         raise ReleaseError('invalid_community_page_languages_transaction_scope')
+    if release == community_specs_languages.RELEASE and not community_specs_languages.matches(rows, community_specs_languages.ROWS_DIGEST):
+        raise ReleaseError('invalid_community_specs_languages_transaction_scope')
     if release == compute_discovery_stock.RELEASE and not compute_discovery_stock.matches(rows, compute_discovery_stock.ROWS_DIGEST):
         raise ReleaseError('invalid_compute_discovery_stock_transaction_scope')
     if release == hourly_fonts_locale.RELEASE and not hourly_fonts_locale.matches(rows, hourly_fonts_locale.ROWS_DIGEST):
