@@ -133,7 +133,11 @@
     $landingPageCss = app(\App\Services\Cloud\LandingPageStyles::class)->inline($siteCss);
     $publicPageCss = $landingPageCss === null ? app(\App\Services\PublicPageStyles::class)->inline($siteCss) : null;
 @endphp
-@if($landingPageCss === null && $publicPageCss === null)
+@if($publicPageCss !== null && request()->is('vps/hourly', 'en/vps/hourly', 'tr/vps/hourly'))
+@foreach(['IRANSans-Bold-web', 'IRANSans-web', 'IRANSans-Medium-web'] as $hourlyFont)
+<link rel="preload" href="/assets/font/woff2/{{ $hourlyFont }}.woff2" as="font" type="font/woff2" crossorigin>
+@endforeach
+@elseif($landingPageCss === null && $publicPageCss === null)
 <link rel="preload" href="{{ asset('assets/font/woff2/IRANSans-web.woff2') }}" as="font" type="font/woff2" crossorigin>
 @elseif($landingPageCss !== null)
 <link rel="preload" href="{{ asset('assets/font/woff2/IRANSans-location-20261011-400.woff2') }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
