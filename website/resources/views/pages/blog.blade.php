@@ -85,7 +85,8 @@
           <article class="blog-card reveal" style="transition-delay:{{ $i * 50 }}ms">
             <a class="blog-card-cover {{ $pImg ? 'has-img' : '' }}" href="{{ lroute('blog', $p['slug']) }}" @unless($pImg) style="background:{{ $covers[$p['cover'] ?? 'a'] ?? '' }}" @endunless>
               @if($pImg)
-                <img src="{{ $pImg }}" alt="{{ $p['title'] }}" loading="lazy" decoding="async">
+                <img src="{{ $pImg }}" alt="{{ $p['title'] }}" loading="lazy" decoding="async"
+                  @if($cardSet = \App\Services\BlogCoverStudio::srcset($pImg)) width="1280" height="800" srcset="{{ $cardSet }}" sizes="(max-width: 700px) 95vw, (max-width: 1050px) 46vw, 32vw" @endif>
               @else
                 <svg class="icon"><use href="#i-{{ $p['icon'] ?? 'book' }}"/></svg>
               @endif

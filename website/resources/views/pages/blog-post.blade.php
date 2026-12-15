@@ -39,6 +39,11 @@
 <meta name="robots" content="max-image-preview:large">
 @endif
 @if($img)
+@if(\App\Services\BlogCoverStudio::srcset($img))
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+@endif
 <meta property="og:image:alt" content="{{ $post['title'] }}">
 <meta name="twitter:image:alt" content="{{ $post['title'] }}">
 @endif
@@ -146,7 +151,8 @@
       </div>
       <figure class="bp-cover {{ $img ? 'has-img' : '' }}" @unless($img) aria-hidden="true" style="background:{{ $covers[$post['cover'] ?? 'a'] ?? '' }}" @endunless>
         @if($img)
-          <img src="{{ url($img) }}" alt="{{ $post['title'] }}" fetchpriority="high" decoding="async">
+          <img src="{{ url($img) }}" alt="{{ $post['title'] }}" fetchpriority="high" decoding="async"
+               @if($coverSet = \App\Services\BlogCoverStudio::srcset($img)) width="1280" height="800" srcset="{{ $coverSet }}" sizes="(max-width: 760px) 94vw, (max-width: 1300px) 38vw, 490px" @endif>
         @else
           <span class="bp-cover-grid"></span>
           <span class="bp-cover-glow"></span>
@@ -317,7 +323,8 @@
         @php $pImg = img_url($p['image'] ?? null); @endphp
         <a class="blog-card-cover {{ $pImg ? 'has-img' : '' }}" href="{{ lroute('blog', $p['slug']) }}" @unless($pImg) style="background:{{ $covers[$p['cover'] ?? 'a'] ?? '' }}" @endunless>
           @if($pImg)
-            <img src="{{ $pImg }}" alt="{{ $p['title'] }}" loading="lazy" decoding="async">
+            <img src="{{ $pImg }}" alt="{{ $p['title'] }}" loading="lazy" decoding="async"
+                  @if($cardSet = \App\Services\BlogCoverStudio::srcset($pImg)) width="1280" height="800" srcset="{{ $cardSet }}" sizes="(max-width: 700px) 95vw, (max-width: 1050px) 46vw, 32vw" @endif>
           @else
             <svg class="icon"><use href="#i-{{ $p['icon'] ?? 'book' }}"/></svg>
           @endif

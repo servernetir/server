@@ -65,6 +65,12 @@ Schedule::command('content:publish-due')
     ->hourly()
     ->withoutOverlapping(45);
 
+// Pick up manual, scheduled and daily blog publications. Archive runs are explicit only.
+Schedule::command('blog:covers --limit=4')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(15)
+    ->runInBackground();
+
 /*
 |--------------------------------------------------------------------------
 | تولید محتوا — صفِ ۱۴۰۵
