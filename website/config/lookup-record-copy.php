@@ -1625,7 +1625,7 @@ return [
             'faq' => [
                 0 => [
                     'q' => 'Откуда отправляются эти пинги?',
-                    'a' => 'Из публичной сети узлов check-host.net — 50+ точек в Европе, Азии, Америке и нескольких городах Ирана. Мы отображаем результаты отсортированными, по каждому узлу.',
+                    'a' => 'Из публичной сети узлов — 50+ точек в Европе, Азии, Америке и нескольких городах Ирана. Мы отображаем результаты отсортированными, по каждому узлу.',
                 ],
                 1 => [
                     'q' => 'Почему некоторые узлы остаются в состоянии «ожидание»?',
@@ -1648,7 +1648,7 @@ return [
             'faq' => [
                 0 => [
                     'q' => 'Bu Ping sorğuları haradan göndərilir?',
-                    'a' => 'check-host.net açıq qovşaq şəbəkəsindən — Avropa, Asiya, Amerika qitələri və İranın bir neçə şəhərində 50+ nöqtədən. Nəticələri sıralanmış şəkildə, qovşaq-qovşaq göstəririk.',
+                    'a' => 'Açıq qovşaq şəbəkəsindən — Avropa, Asiya, Amerika qitələri və İranın bir neçə şəhərində 50+ nöqtədən. Nəticələri sıralanmış şəkildə, qovşaq-qovşaq göstəririk.',
                 ],
                 1 => [
                     'q' => 'Bəzi qovşaqlar niyə «gözləmədə» qalır?',
@@ -1671,7 +1671,7 @@ return [
             'faq' => [
                 0 => [
                     'q' => 'D’où sont envoyés ces pings ?',
-                    'a' => 'Depuis le réseau de nœuds publics check-host.net : 50+ points en Europe, en Asie, dans les Amériques et dans plusieurs villes d’Iran. Nous affichons les résultats triés, nœud par nœud.',
+                    'a' => 'Depuis le réseau de nœuds publics : 50+ points en Europe, en Asie, dans les Amériques et dans plusieurs villes d’Iran. Nous affichons les résultats triés, nœud par nœud.',
                 ],
                 1 => [
                     'q' => 'Pourquoi certains nœuds restent-ils « en attente » ?',
@@ -1694,7 +1694,7 @@ return [
             'faq' => [
                 0 => [
                     'q' => 'من أين تُرسل اختبارات Ping هذه؟',
-                    'a' => 'من شبكة العقد العامة check-host.net، التي تضم 50+ نقطة في أوروبا وآسيا والأمريكتين وعدة مدن داخل إيران. نعرض النتائج مرتّبة لكل عقدة على حدة.',
+                    'a' => 'من شبكة العقد العامة، التي تضم 50+ نقطة في أوروبا وآسيا والأمريكتين وعدة مدن داخل إيران. نعرض النتائج مرتّبة لكل عقدة على حدة.',
                 ],
                 1 => [
                     'q' => 'لماذا تبقى بعض العقد «قيد الانتظار»؟',

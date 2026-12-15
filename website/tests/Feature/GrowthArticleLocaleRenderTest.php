@@ -306,6 +306,7 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 $this->assertDirection($dom, $locale, $dir, $path);
                 $global = $record === 'global-ping';
                 if ($global) {
+                    self::assertDoesNotMatchRegularExpression('/check[-‑ ]?host/i', $response->getContent(), $path.'/public HTML');
                     $copy = config('global-ping.'.$locale);
                     self::assertIsArray($copy, $path.'/direct ping map');
                     self::assertSame(array_keys(config('global-ping.fa')), array_keys($copy));
