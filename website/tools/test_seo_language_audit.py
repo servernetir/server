@@ -36,6 +36,19 @@ class SeoLanguageTest(unittest.TestCase):
         qa.check_cluster(pages)
         self.assertTrue(all(x["errors"] for x in pages))
 
+    def test_optional_orders_and_required_public_maps(self):
+        base = "https://servernet.cloud"
+        for excluded in ("orders", "products"):
+            xml = "<sitemapindex>" + "".join(
+                f"<sitemap><loc>{base}/sitemaps/{section}.xml</loc></sitemap>"
+                for section in qa.SECTIONS if section != excluded) + "</sitemapindex>"
+            with patch.object(qa, "fetch", return_value=(200, base + "/sitemap-index.xml", Message(), xml.encode())):
+                if excluded == "orders":
+                    self.assertNotIn("orders", qa.sections(base, 1))
+                else:
+                    with self.assertRaises(ValueError):
+                        qa.sections(base, 1)
+
     def test_sitemap(self):
         data = b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://servernet.cloud/az/gpu</loc></url></urlset>'
         url = "https://servernet.cloud/sitemaps/products.xml"
