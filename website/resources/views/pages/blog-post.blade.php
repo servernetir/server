@@ -55,7 +55,7 @@
 #main>.bp-head>.container,#main>.bp-main>.container,#main>.bp-related>.container{max-width:1300px;margin-inline:auto}
 #main>.bp-head{padding-block:calc(var(--header-h,112px) + 32px) 0}
 .bp-head .blog-crumbs{align-items:center;margin-bottom:18px;gap:10px}
-.bp-head .blog-crumbs a:last-child{color:var(--text);font-weight:600}
+.bp-head .blog-crumbs .blog-post-cat{margin:0;padding:3px 11px;font-size:13px;font-weight:600;color:var(--text)}
 .bp-intro{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,60px)}
 .bp-intro .bp-head-tx{min-width:0;overflow-wrap:anywhere}
 .bp-intro h1{font-size:clamp(28px,3vw,42px);line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 14px}
@@ -108,7 +108,7 @@
     <nav class="blog-crumbs" aria-label="{{ __('ui.bl_title') }}">
       <a href="{{ lroute('home') }}">{{ __('ui.bl_home') }}</a><span aria-hidden="true">/</span>
       <a href="{{ lroute('blog.index') }}">{{ __('ui.bl_title') }}</a>
-      @if($cat)<span aria-hidden="true">/</span><a href="{{ lroute('blog.index') }}?cat={{ $post['category'] }}">{{ lc($cat) }}</a>@endif
+      @if($cat)<span aria-hidden="true">/</span><a class="blog-post-cat" href="{{ lroute('blog.index') }}?cat={{ $post['category'] }}">{{ lc($cat) }}</a>@endif
     </nav>
     <div class="bp-intro">
       <div class="bp-head-tx">

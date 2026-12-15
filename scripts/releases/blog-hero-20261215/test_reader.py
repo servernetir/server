@@ -11,6 +11,7 @@ class ReaderTest(unittest.TestCase):
     def test_title_and_cover_share_the_intro(self):
         intro = POST.split('<div class="bp-intro">', 1)[1].split('</header>', 1)[0]
         self.assertEqual(POST.count('<h1 '), 1)
+        self.assertEqual(POST.count('class="blog-post-cat"'), 1)
         self.assertLess(intro.index('<h1 '), intro.index('<figure '))
         self.assertEqual(POST.count('<figure '), 1)
         self.assertIn('grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)', POST)
