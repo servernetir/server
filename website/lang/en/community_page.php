@@ -26,6 +26,8 @@ return [
     'ram_label' => 'RAM',
     'cpu_label' => 'Processor',
     'cpu_value' => ':count virtual cores',
+    'capacity_gb' => ':size GB',
+    'capacity_mb' => ':size MB',
     'storage_label' => 'Storage',
     'per_month' => 'per month',
     'not_monthly' => 'Not offered monthly',

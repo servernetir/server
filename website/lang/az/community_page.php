@@ -26,6 +26,8 @@ return [
     'ram_label' => 'RAM',
     'cpu_label' => 'Prosessor',
     'cpu_value' => ':count virtual nüvə',
+    'capacity_gb' => ':size giqabayt',
+    'capacity_mb' => ':size meqabayt',
     'storage_label' => 'Yaddaş',
     'per_month' => 'aylıq',
     'not_monthly' => 'Aylıq təqdim edilmir',

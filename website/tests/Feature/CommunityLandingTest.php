@@ -36,6 +36,8 @@ class CommunityLandingTest extends TestCase
             $flat = \Illuminate\Support\Arr::dot($groups);
             $missing = array_diff_key($reference, $flat);
             $extra = array_diff_key($flat, $reference);
+            $sharedExtras = array_diff_key(\Illuminate\Support\Arr::dot(array_intersect_key($groups, $sharedGroups)), $reference);
+            self::assertSame([], array_keys($sharedExtras), "$locale unexpected keys in shared groups");
             $invalid = array_filter(array_intersect_key($flat, $reference),
                 static fn ($value, $key) => is_string($reference[$key]) && trim($reference[$key]) !== ''
                     && (! is_string($value) || trim($value) === ''), ARRAY_FILTER_USE_BOTH);
@@ -127,9 +129,10 @@ class CommunityLandingTest extends TestCase
     public function test_remaining_page_copy_is_native_complete_and_template_has_no_persian_literals(): void
     {
         $template = file_get_contents(resource_path('views/pages/community.blade.php'));
+        $template .= file_get_contents(resource_path('views/pages/community-plan.blade.php'));
         preg_match_all("/__\\('community_page\\.([a-z0-9_]+)'/", $template, $matches);
         $keys = array_values(array_unique($matches[1]));
-        self::assertCount(83, $keys);
+        self::assertCount(85, $keys);
         self::assertDoesNotMatchRegularExpression('/[\\x{0600}-\\x{06FF}]/u', $template);
 
         $english = require lang_path('en/community_page.php');
@@ -171,6 +174,56 @@ class CommunityLandingTest extends TestCase
         self::assertSame(6, $xp->query('//section[@aria-labelledby="community-faq"]//details')->length);
         self::assertSame('/vps/discord', parse_url($xp->evaluate('string((//*[@id="community-seo-guide"]//a)[1]/@href)'), PHP_URL_PATH));
         self::assertSame('/blog/iranian-discord-servers', parse_url($xp->evaluate('string((//*[@id="community-seo-guide"]//a)[2]/@href)'), PHP_URL_PATH));
+    }
+
+    public function test_shared_plan_card_renders_model_labels_and_tiers_without_translating_plan_identifiers(): void
+    {
+        $units = [
+            'fa' => ['گیگابایت', 'مگابایت'], 'en' => ['GB', 'MB'], 'tr' => ['gigabayt', 'megabayt'],
+            'ru' => ['ГБ', 'МБ'], 'az' => ['giqabayt', 'meqabayt'], 'fr' => ['Go', 'Mo'],
+            'ar' => ['غيغابايت', 'ميغابايت'],
+        ];
+        foreach ($units as $locale => [$gb, $mb]) {
+            app()->setLocale($locale);
+            $copy = require lang_path($locale.'/community_page.php');
+            foreach ([2 => 'start', 4 => 'group', 8 => 'forum'] as $size => $tier) {
+                $model = new \App\Models\CloudPlan;
+                $model->provider = 'proxmox';
+                $model->ram_mb = $size * 1024;
+                $model->disk_gb = 40;
+                $model->disk_type = 'ssd';
+                $plan = ['name' => 'CV-'.$size, 'ram' => $model->ramLabel(), 'disk' => $model->diskLabel(),
+                    'cpu' => $size, 'monthly' => 120000];
+                $href = '/fixture?plan=cv-'.$size;
+                $html = view('pages.community-plan', ['plan' => $plan, 'index' => 0,
+                    'single' => $size === 2, 'planHref' => $href])->render();
+                $title = $copy['tier_'.$tier];
+                foreach ([$title, $copy['tier_'.$tier.'_desc'], $copy['location_iran'], $plan['name'],
+                    fa_num($size).' '.$gb, fa_num(40).' '.$gb.' SSD', cloud_price(120000), $copy['term'],
+                    str_replace(':count', fa_num($size), $copy['cpu_value']),
+                    str_replace(':title', $title, $copy['choose_plan'])] as $expected) {
+                    self::assertStringContainsString(e($expected), $html, "$locale $tier");
+                }
+                self::assertStringContainsString('href="'.$href.'"', $html);
+                self::assertSame($size === 2, str_contains($html, 'community-plan-banner'));
+                self::assertSame($size === 4, str_contains($html, 'community-plan-balanced'));
+                self::assertSame($size === 2 ? 3 : 0, substr_count($html, '<img '));
+                self::assertDoesNotMatchRegularExpression('/community_page\.|:title|:count|:size/', $html);
+            }
+
+            $render = static fn (string $ram, string $disk) => view('pages.community-plan', [
+                'index' => 1, 'single' => false, 'planHref' => '/fixture',
+                'plan' => ['name' => '<i>test</i>', 'ram' => $ram, 'disk' => $disk, 'cpu' => 2, 'monthly' => 0],
+            ])->render();
+            $html = $render('2.5 GB', '40 GB NVME');
+            self::assertStringContainsString(fa_num('2.5').' '.$gb, $html);
+            self::assertStringContainsString(fa_num(40).' '.$gb.' NVME', $html);
+            self::assertStringContainsString(e($copy['not_monthly']), $html);
+            self::assertStringContainsString('&lt;i&gt;test&lt;/i&gt;', $html);
+            $html = $render('512 MB', '40 GB <unsafe>');
+            self::assertStringContainsString(fa_num(512).' '.$mb, $html);
+            self::assertStringContainsString('40 GB &lt;unsafe&gt;', $html);
+        }
     }
 
     public function test_storefront_language_menu_and_index_are_persian_only(): void
