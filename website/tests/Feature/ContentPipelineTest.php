@@ -484,22 +484,7 @@ class ContentPipelineTest extends TestCase
             'content' => '<p>ابزارها در <a href="/webtools">ابزارهای وب‌مستر</a> هستند.</p>',
         ]);
 
-        $this->app->bind(\App\Services\AiContent::class, fn () => new class extends \App\Services\AiContent
-        {
-            public function enabled(): bool
-            {
-                return true;
-            }
-
-            public function translate(array $fa, string $target): ?array
-            {
-                return [
-                    'title' => 'Half translated', 'excerpt' => 'x', 'tags' => ['a'],
-                    'content' => '<p>Tools live at <a href="/webtools">webmaster tools</a>.</p>',
-                ];
-            }
-        });
-
+        $this->fakeTranslationService();
         $this->artisan('content:translate-missing', ['--limit' => 1])->assertSuccessful();
 
         $en = $post->fresh()->translations->firstWhere('locale', 'en');
@@ -664,20 +649,17 @@ class ContentPipelineTest extends TestCase
         $this->assertSame('published', $p->fresh()->status);
     }
 
-    /**
-     * ⚠️ ولی نگه‌داشتنِ ابدی همان خرابیِ مرداد از درِ دیگر است. بعد از مهلت
-     * منتشر می‌شود و صدایش هم درمی‌آید — سکوت هرگز گزینه نیست.
-     */
-    public function test_knowledge_base_retains_its_existing_grace_window(): void
+    public function test_knowledge_base_waits_for_seven_languages_even_after_the_old_deadline(): void
     {
         $p = $this->duePost('stuck-untranslated', ['fa'], now()->subHours(30));
         $p->update(['type' => 'kb']);
-
-        $this->artisan('content:publish-due')
-            ->expectsOutputToContain('بدونِ ترجمهٔ کامل منتشر شد')
-            ->assertSuccessful();
-
-        $this->assertSame('published', $p->fresh()->status, 'بعد از مهلت باید منتشر شود.');
+        $this->artisan('content:publish-due')->expectsOutputToContain('در انتظار ترجمه')->assertSuccessful();
+        $this->assertSame('draft', $p->fresh()->status);
+        $this->fakeTranslationService();
+        $this->artisan('content:translate-missing', ['--all-locales'=>true,'--limit'=>6])->assertSuccessful();
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('published', $p->fresh()->status);
+        $this->assertCount(7, $p->fresh()->translations);
     }
 
     /** ترجمهٔ با عنوانِ خالی یعنی ردیفِ ناقص، نه ترجمهٔ موجود. */
@@ -891,8 +873,13 @@ class ContentPipelineTest extends TestCase
         $this->assertTrue($post->published_at->isFuture(), 'زمانِ انتشار در گذشته است.');
         $this->assertTrue($post->published_at->lte((new ContentCalendar)->endOfPlan()));
 
-        // هر سه زبان
-        $this->assertSame(['en', 'fa', 'tr'], $post->translations->pluck('locale')->sort()->values()->all());
+        $this->assertSame(['fa'], $post->translations->pluck('locale')->all());
+        $originalDate = $post->published_at;
+        $this->fakeTranslationService();
+        $this->artisan('content:translate-missing', ['--all-locales'=>true,'--limit'=>6])->assertSuccessful();
+        $post->refresh();
+        $this->assertTrue($post->published_at->eq($originalDate));
+        $this->assertSame(['ar','az','en','fa','fr','ru','tr'], $post->translations->pluck('locale')->sort()->values()->all());
 
         $fa = $post->translations->firstWhere('locale', 'fa');
 
@@ -903,11 +890,6 @@ class ContentPipelineTest extends TestCase
         // نسخهٔ انگلیسی باید لینکش را در همان زبان نگه دارد
         $en = $post->translations->firstWhere('locale', 'en');
         $this->assertStringContainsString('href="/en/webtools"', $en->content);
-
-        $post->translations()->where('locale', 'tr')->update(['content' => '<p>Önce hızı ölçün.</p>']);
-        foreach (['ru' => 'Сначала измерьте скорость', 'fr' => 'Mesurez la vitesse', 'az' => 'Sürəti ölçün', 'ar' => 'قِس السرعة'] as $locale => $title) {
-            $post->translations()->create(['locale' => $locale, 'title' => $title, 'content' => '<p>'.$title.'</p>']);
-        }
 
         // انتشار سررسید ⇒ صفحه بالا می‌آید
         $post->update(['published_at' => now()->subMinute()]);
@@ -920,6 +902,28 @@ class ContentPipelineTest extends TestCase
 
         $this->assertStringContainsString('FAQPage', $html, 'اسکیمای پرسش روی صفحه رندر نشد.');
         $this->assertStringContainsString('BlogPosting', $html);
+    }
+
+    /** Fake only the inference boundary. Drive the real queue, link writer, and publisher. */
+    private function fakeTranslationService(): void
+    {
+        $old = storage_path();
+        $tmp = sys_get_temp_dir().'/editorial-'.bin2hex(random_bytes(8));
+        mkdir($tmp.'/app/private/editorial-seven',0700,true);
+        $this->app->useStoragePath($tmp);
+        $this->beforeApplicationDestroyed(function() use ($old,$tmp) {
+            $this->app->useStoragePath($old);
+            \Illuminate\Support\Facades\File::deleteDirectory($tmp);
+        });
+        $this->app->instance(\App\Services\SevenLanguageCopy::class, new class {
+            public function make(PostTranslation $source,string $target,int $model): array
+            {
+                $text=['en'=>'Measure speed first', 'tr'=>'Önce hızı ölçün', 'ru'=>'Сначала измерьте скорость',
+                    'fr'=>'Mesurez la vitesse', 'az'=>'Sürəti ölçün', 'ar'=>'قِس السرعة'][$target];
+                return ['title'=>$text,'excerpt'=>$text,'tags'=>[],
+                    'content'=>'<p>'.$text.' <a href="/webtools">'.$text.'</a></p>'];
+            }
+        });
     }
 
     /** نویسندهٔ ساختگی — هیچ تماسِ شبکه‌ای، خروجیِ قابلِ پیش‌بینی. */
