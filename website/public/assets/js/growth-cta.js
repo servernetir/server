@@ -7,7 +7,7 @@
   var localePrefix = /^\/(en|tr|az|ar|fr|ru)(?=\/|$)/;
   var path = pathname.replace(localePrefix, '') || '/';
   var language = (pathname.match(localePrefix) || [null, 'fa'])[1];
-  var products = {'/vps/hourly':'hourly_vps','/gpu':'hourly_gpu','/cloud/n8n':'n8n','/hosting/python':'python_hosting','/vps/gpu':'gpu_vps','/cloud/community':'community'};
+  var products = {'/ai':'ai_api','/vps/hourly':'hourly_vps','/gpu':'hourly_gpu','/cloud/n8n':'n8n','/hosting/python':'python_hosting','/vps/gpu':'gpu_vps','/cloud/community':'community'};
   var product = products[path];
   if (!product && /^\/vps\/[a-z][a-z-]{1,39}$/.test(path) && d.getElementById('vps-country-faq')) product = 'country_vps';
   if (!product) return;
@@ -63,6 +63,7 @@
   if (/^(az|fr|ar|ru)$/.test(language) && !w.ServerNetAnalytics) setupPreferences();
   function send(action, placement) {
     if (!w.ServerNetAnalytics || typeof w.ServerNetAnalytics.track !== 'function') return;
+    if (w.ServerNetGrowthContext) w.ServerNetGrowthContext.set({source_page:pathname, cta_action:action, cta_placement:placement});
     w.ServerNetAnalytics.track('product_cta_click', {
       product_line: product,
       cta_action: action,
@@ -89,13 +90,24 @@
     if (destination.protocol !== 'http:' && destination.protocol !== 'https:') return;
     if (destination.host !== w.location.host && destination.hostname !== 'console.servernet.cloud') return;
     var destPath = destination.pathname.replace(localePrefix, '');
+    if (product === 'ai_api') {
+      var aiAction = {'/ai/models':'browse_models','/ai/compare':'compare_models','/ai/docs':'read_docs','/account/ai':'open_console'}[destPath];
+      if (aiAction) {
+        send(aiAction, link.closest('.ai-hero') ? 'hero' : link.closest('.ai-endcap') ? 'endcap' : link.closest('.ai-nav') ? 'nav' : 'page');
+        if (w.ServerNetGrowthContext) w.ServerNetGrowthContext.decorate(link);
+      }
+      return;
+    }
     if (product === 'community' && destPath === '/account/community/order' && link.closest('#community-plans')) {
       send('order', 'plans');
       return;
     }
     var placement = link.closest('#rates') ? 'rates' : link.closest('#pricing, #plans') ? 'plans' : link.closest('.hv-card') ? 'plan_card' :
       link.closest('#store') ? 'store' : link.closest('#hourly-calculator') ? 'calculator' : 'page';
-    if (/^\/(?:account\/(?:cloud-store|store)(?:\/|$)|order\/)/.test(destPath)) send('order', placement);
+    if (/^\/(?:account\/(?:cloud-store|store)(?:\/|$)|order\/)/.test(destPath)) {
+      send('order', placement);
+      if (w.ServerNetGrowthContext) w.ServerNetGrowthContext.decorate(link);
+    }
     else if (destination.host === w.location.host && destination.pathname === pathname && destination.hash === '#gpu-configure') send('configure', link.closest('[data-gpu-cost-examples]') ? 'comparison' : 'hero');
   });
   d.addEventListener('submit', function (event) {

@@ -84,7 +84,7 @@ return [
     'scope_rerank' => 'Giriş tokenlərinə görə hesablanan mətnin yenidən sıralanması',
     'input_operations' => 'Embedding və yenidən sıralama',
     'input_operations_desc' => 'Açarınızda ai:embedding və ya ai:rerank icazəsini aktivləşdirin. Adi mətn və 128 mətnədək paketlər dəstəklənir. Yalnız giriş tokenləri hesablanır.',
-    'title' => 'Tümənlə hesablaşmalı AI API | ServerNet',
+    'title' => 'AI API — Model qiymətləri və API açarları | ServerNet',
     'desc' => 'AI modelləri, ayrıca API açarları, layihə büdcələri və hər sorğu üzrə istifadə hesabatları. Modelləri müqayisə edin və OpenAI ilə uyğun SDK vasitəsilə qoşulun.',
     'eyebrow' => 'ServerNet AI Gateway',
     'hero' => 'Məhsulunuzdakı AI üçün vahid API',

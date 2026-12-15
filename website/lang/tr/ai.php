@@ -46,7 +46,7 @@ return [
     'scope_rerank' => 'Girdi tokenlarına göre ücretlenen metin yeniden sıralama',
     'input_operations' => 'Embedding ve yeniden sıralama',
     'input_operations_desc' => 'Anahtarınızda ai:embedding veya ai:rerank iznini açın. Düz metin ve en fazla 128 metinlik gruplar desteklenir. Yalnızca girdi tokenları ücretlenir.',
-    'title' => 'Toman ödemeli AI API | ServerNet',
+    'title' => 'AI API — Model Fiyatları ve API Anahtarları | ServerNet',
     'desc' => 'AI modelleri, özel API anahtarları, proje bütçeleri ve istek bazında kullanım raporları. Modelleri karşılaştırın ve OpenAI uyumlu SDK ile bağlanın.',
     'eyebrow' => 'ServerNet AI Gateway',
     'hero' => 'Ürününüzdeki yapay zekâ için tek API',

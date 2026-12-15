@@ -2960,9 +2960,9 @@ return [
     'rs_tier_note' => 'Upgrades apply the moment you cross a threshold. If your volume drops you get :days days of grace, then at most one step down — a single slow month will not burn your tier.',
 
     // ───────────── Hourly VPS (/vps/hourly) ─────────────
-    'hv_meta_t' => 'Hourly VPS Hosting | Pay-as-You-Go & Cost Calculator — ServerNet',
-    'hv_meta_d' => 'Rent a VPS from :price/hour. Calculate costs for hours, days or weeks and compare plans in :n available countries. Check starting credit and when billing ends.',
-    'hv_meta_d_nop' => 'Rent a pay-as-you-go VPS. Calculate costs for hours, days or weeks, compare available plans and check starting credit and when billing ends.',
+    'hv_meta_t' => 'Hourly VPS — Pay Per Hour, Compare Live Plans | ServerNet',
+    'hv_meta_d' => 'Rent an hourly VPS from :price/hour in :n available countries. Compare live plans and day or week costs. No monthly commitment; billing ends when deleted.',
+    'hv_meta_d_nop' => 'Rent an hourly VPS without a monthly commitment. Compare available plans and day or week costs. Check starting credit; billing ends when the server is deleted.',
     'hv_badge' => 'Hourly VPS',
     'hv_h1' => 'Hourly VPS hosting,',
     'hv_h1_g' => 'for the time you need.',
