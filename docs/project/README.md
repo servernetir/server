@@ -590,3 +590,5 @@ endpointهای مستثنا از CSRF همچنان احراز جایگزین م�
 
 - [Automatic Google blog discovery](GOOGLE-BLOG-DISCOVERY-2026-11-16.md) — dedicated sitemap submission grant, persistent trilingual receipts and indexing monitoring.
 
+
+- [Content publication repair and n8n SEO coverage, 2026-12-15](CONTENT-PUBLICATION-SEO-2026-12-15.md)
