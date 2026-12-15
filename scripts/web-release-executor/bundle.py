@@ -92,6 +92,7 @@ import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
 import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
+import search_cta_links_scope as search_cta_links
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -232,6 +233,7 @@ PROFILE_NAMES = {
     retired_download_links.RELEASE: retired_download_links.RELEASE + '-profile.json',
     compute_discovery.RELEASE: compute_discovery.RELEASE + '-profile.json',
     search_cta.RELEASE: search_cta.RELEASE + '-profile.json',
+    search_cta_links.RELEASE: search_cta_links.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
@@ -445,6 +447,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      retired_download_links.RELEASE,
                                      compute_discovery.RELEASE,
                                      search_cta.RELEASE,
+                                     search_cta_links.RELEASE,
                                      *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
@@ -506,6 +509,8 @@ def profile(release=RELEASE):
         require(hourly_fonts_locale.matches(enrolled, hourly_fonts_locale.PROFILE_DIGEST), 'invalid_hourly_fonts_locale_profile')
     if release == retired_download_links.RELEASE:
         require(retired_download_links.matches(enrolled, retired_download_links.PROFILE_DIGEST), 'invalid_retired_download_links_profile')
+    if release == search_cta_links.RELEASE:
+        require(search_cta_links.matches(enrolled, search_cta_links.PROFILE_DIGEST), 'invalid_search_cta_links_profile')
     if release == search_cta.RELEASE:
         require(search_cta.matches(enrolled, search_cta.PROFILE_DIGEST), 'invalid_search_cta_profile')
     if release == compute_discovery.RELEASE:
@@ -1139,6 +1144,9 @@ def validate_scope(rows, enrolled):
     if release == retired_download_links.RELEASE:
         require(retired_download_links.matches(enrolled, retired_download_links.PROFILE_DIGEST) and retired_download_links.matches(rows, retired_download_links.ROWS_DIGEST),
                 'invalid_retired_download_links_scope')
+        return
+    if release == search_cta_links.RELEASE:
+        require(search_cta_links.matches(enrolled, search_cta_links.PROFILE_DIGEST) and search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST), 'invalid_search_cta_links_scope')
         return
     if release == search_cta.RELEASE:
         require(search_cta.matches(enrolled, search_cta.PROFILE_DIGEST) and search_cta.matches(rows, search_cta.ROWS_DIGEST), 'invalid_search_cta_scope')
