@@ -66,6 +66,13 @@ for(const privacy of [{doNotTrack:'1'},{globalPrivacyControl:true}]) {
 const p=page('https://servernet.cloud/ai');
 p.window.ServerNetGrowthContext.set({source_page:'/ai',cta_action:'open_console',cta_placement:'hero',email:'private'});
 assert.ok(!JSON.stringify(p.window.ServerNetGrowthContext.read()).includes('private'));
+// lroute() emits main-host account links. ConsoleHost preserves their query
+// when redirecting to the console; test that actual route shape as well.
+const mainHostLink={href:'https://servernet.cloud/account/ai'};
+p.window.ServerNetGrowthContext.decorate(mainHostLink);
+assert.equal(new URL(mainHostLink.href).hostname,'servernet.cloud');
+const redirected=page(mainHostLink.href.replace('https://servernet.cloud/','https://console.servernet.cloud/'));
+assert.equal(redirected.window.ServerNetGrowthContext.read().source_page,'/ai');
 for(const href of ['https://evil.invalid/account/ai','http://console.servernet.cloud/account/ai','https://console.servernet.cloud:444/account/ai','https://console.servernet.cloud/admin/customers','mailto:private@example.invalid']) {
   const link={href}; p.window.ServerNetGrowthContext.decorate(link); assert.equal(link.href,href);
 }

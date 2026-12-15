@@ -31,7 +31,7 @@
     if (privacy) return;
     var value = read(), url;
     try { url = new URL(link.href, w.location.href); } catch (_) { return; }
-    if (!value.source_page || url.protocol !== 'https:' || url.hostname !== 'console.servernet.cloud' || url.port ||
+    if (!value.source_page || url.protocol !== 'https:' || !/^(servernet\.cloud|console\.servernet\.cloud)$/.test(url.hostname) || url.port ||
         !/^\/(?:en\/|tr\/|az\/|ar\/|fr\/|ru\/)?account\//.test(url.pathname)) return;
     url.searchParams.set('snet_from', value.source_page);
     url.searchParams.set('snet_cta', value.cta_action);
