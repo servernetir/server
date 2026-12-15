@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'uuid_hint' => 'Her ayrı güç komutu için benzersiz bir UUID',
+    'token_comment' => 'Bu belirteci yalnızca sunucuda saklayın. Tarayıcıdaki JavaScript koduna eklemeyin.',
+    'start_comment' => 'Her başlatma işlemi için bir kez anahtar üretin. Yanıt gelmezse aynı anahtarı kullanın.',
+    'poll_comment' => 'Her 20–30 saniyede bir sorgulayın. Hem status=running hem de ready=true olmasını bekleyin.',
     'title' => 'API ve geliştirici merkezi',
     'intro' => 'Ürüne göre düzenlenmiş resmi token API’leri. GPU/VPS gücünü yönetin, hizmet ve fatura kayıtlarını okuyun, ürüne özel API belgelerini açın.',
     'keys' => 'Token oluştur veya iptal et',

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'uuid_hint' => 'unique UUID per intended power command',
+    'token_comment' => 'Keep this token on your backend, never in frontend JavaScript.',
+    'start_comment' => 'Generate once per intended Start. Reuse this SAME key if the response is lost.',
+    'poll_comment' => 'Poll every 20–30 seconds. Wait for status=running AND ready=true.',
     'title' => 'API & developer center',
     'intro' => 'Official token APIs, grouped by product. Manage GPU and VPS power, read service and billing records, and open the dedicated API references below.',
     'keys' => 'Create or revoke a token',

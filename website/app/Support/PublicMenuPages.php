@@ -25,6 +25,7 @@ final class PublicMenuPages
         $pages = [
             'careers' => ['/careers', 'careers', []],
             'about' => ['/about', 'about', []],
+            'platformdocs' => ['/developers/platform', 'developers.platform', []],
             'dnslookup' => ['/dns-lookup', 'hub.dns', []],
             'networkscan' => ['/network-scan', 'hub.network', []],
             'webtools' => ['/webtools', 'webtools.index', []],
@@ -64,6 +65,22 @@ final class PublicMenuPages
         return $pages;
     }
 
+    private static function platformReady(string $locale): bool
+    {
+        $copy = trans()->get('customer-api', [], $locale, false);
+        $reference = trans()->get('customer-api', [], 'en', false);
+        if (! is_array($copy) || ! is_array($reference) || ! isset($reference['poll_comment'])) {
+            return false;
+        }
+        foreach ($reference as $key => $value) {
+            if (! is_string($copy[$key] ?? null) || trim($copy[$key]) === '') {
+                return false;
+            }
+        }
+
+        return $copy['title'] !== $reference['title'] && $copy['intro'] !== $reference['intro'];
+    }
+
     public static function ready(string $id, string $locale): bool
     {
         $definition = self::definitions()[$id];
@@ -72,6 +89,7 @@ final class PublicMenuPages
         return match ($definition['catalog']) {
             'en.careers' => self::careersReady($locale),
             'en.about' => self::aboutPage($locale) !== null,
+            'en.developers.platform' => self::platformReady($locale),
             'en.blog.index', 'en.docs.index', 'en.knowledge' => filled(config('menu-reading.'.$locale.'.groups.blog')) && filled(config('menu-reading.'.$locale.'.groups.docs')),
             'en.servers.index' => trans()->hasForLocale('shop_seo.servers_hub_title', $locale),
             'en.servers.show' => filled(config('menu-hardware.copy.'.$params['slug'].'.'.$locale.'.hero_d')),
@@ -239,6 +257,7 @@ final class PublicMenuPages
         return match ($page['catalog']) {
             'en.careers' => app(CareersController::class)->show(),
             'en.about' => view('pages.content', ['slug' => 'about', 'page' => self::aboutPage(app()->getLocale())]),
+            'en.developers.platform' => view('pages.developers-platform'),
             'en.blog.index', 'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [
                 'section' => ['readingblog' => 'blog', 'readingdocs' => 'docs', 'readinghub' => 'knowledge'][$id],
                 'copy' => config('menu-reading.'.app()->getLocale()),

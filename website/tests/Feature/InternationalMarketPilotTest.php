@@ -278,7 +278,7 @@ class InternationalMarketPilotTest extends TestCase
         config(['international-market.enabled_locales' => 'ru,az']);
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
         $paths = array_column(InternationalMarket::PAGES, 'path');
-        array_push($paths, '/contact', '/hosting/python');
+        array_push($paths, '/contact', '/hosting/python', '/developers/platform/openapi.json');
         array_push($paths, '/parts/{category}/{slug}', '/servers/{slug}', '/docs/{slug}', '/blog/{slug}');
         array_push($paths, ...array_column(InternationalMarket::menuProducts(), 'path'));
         array_push($paths, ...array_column(InternationalMarket::storagePages(), 'path'));
@@ -297,6 +297,22 @@ class InternationalMarketPilotTest extends TestCase
 
         $this->get('https://mail.servernet.cloud/ru/gpu')->assertStatus(301)->assertRedirect('https://servernet.cloud/ru/gpu');
         $this->get('https://console.servernet.cloud/az/cloud/n8n')->assertStatus(301)->assertRedirect('https://servernet.cloud/az/cloud/n8n');
+    }
+
+    public function test_platform_docs_follow_menu_publication_and_advertise_the_same_schema(): void
+    {
+        $base = 'https://servernet.cloud/fr/developers/platform';
+        $this->get($base)->assertNotFound();
+        $this->get($base.'/openapi.json')->assertNotFound();
+        config([
+            'international-market.home_only_locales' => ['fr'],
+            'international-market.shared_home_locales' => ['fr'],
+            'international-market.shared_menu_locales' => ['fr'],
+        ]);
+        $this->get($base)->assertOk()->assertSeeText('API et espace développeurs')
+            ->assertSee($base.'/openapi.json', false);
+        $expected = $this->get('https://servernet.cloud/en/developers/platform/openapi.json')->assertOk()->json();
+        self::assertSame($expected, $this->get($base.'/openapi.json')->assertOk()->json());
     }
 
     private function document(string $html): DOMXPath

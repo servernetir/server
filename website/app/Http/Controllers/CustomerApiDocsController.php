@@ -18,6 +18,13 @@ class CustomerApiDocsController extends Controller
         return view('pages.developers-platform');
     }
 
+    public function localizedOpenapi(string $marketLocale)
+    {
+        abort_unless(\App\Support\InternationalMarket::isSharedPageLocale($marketLocale, 'platformdocs'), 404);
+
+        return $this->openapi();
+    }
+
     public function openapi()
     {
         return response()->json(app(Catalog::class)->openapi(), 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);

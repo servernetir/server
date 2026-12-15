@@ -8,7 +8,7 @@
     <p>{{ __('customer-api.intro') }}</p>
     <div class="sn-api-actions">
       <a class="btn primary" href="{{ lroute('account.security') }}#sec-api">{{ __('customer-api.keys') }}</a>
-      <a class="btn" href="{{ lroute('developers.platform.openapi') }}">OpenAPI 3.1 · JSON</a>
+      <a class="btn" href="{{ isset($marketLocale) ? route('international.'.$marketLocale.'.platformdocs.openapi') : lroute('developers.platform.openapi') }}">OpenAPI 3.1 · JSON</a>
     </div>
   </header>
   <nav class="sn-api-categories" aria-label="{{ __('customer-api.categories') }}">
@@ -22,7 +22,7 @@
     <p>{{ __('customer-api.service_ids_note') }}</p>
     <pre dir="ltr"><code>Authorization: Bearer $SERVERNET_API_TOKEN
 Accept: application/json
-Idempotency-Key: &lt;unique UUID per intended power command&gt;</code></pre>
+Idempotency-Key: &lt;{{ __('customer-api.uuid_hint') }}&gt;</code></pre>
     <p>{{ __('customer-api.scope_note') }}</p>
   </section>
   @foreach(['cloud', 'account'] as $group)
@@ -55,7 +55,7 @@ Idempotency-Key: &lt;unique UUID per intended power command&gt;</code></pre>
   <section class="sn-api-card">
     <h2>{{ __('customer-api.example') }}</h2>
     <p>{{ __('customer-api.example_note') }}</p>
-    <pre dir="ltr"><code># Keep this token on your backend, never in frontend JavaScript.
+    <pre dir="ltr"><code># {{ __('customer-api.token_comment') }}
 export SERVERNET_API_TOKEN='YOUR_TOKEN'
 export SERVERNET_SERVICE_ID='YOUR_SERVICE_ID'
 export SERVERNET_BASE='https://console.servernet.cloud/api/v1'
@@ -63,13 +63,13 @@ export SERVERNET_BASE='https://console.servernet.cloud/api/v1'
 curl -sS "$SERVERNET_BASE/cloud" \
   -H "Authorization: Bearer $SERVERNET_API_TOKEN"
 
-# Generate once per intended Start. Reuse this SAME key if the response is lost.
+# {{ __('customer-api.start_comment') }}
 START_KEY=$(python3 -c 'import uuid; print(uuid.uuid4())')
 curl -sS -X POST "$SERVERNET_BASE/cloud/$SERVERNET_SERVICE_ID/actions/start" \
   -H "Authorization: Bearer $SERVERNET_API_TOKEN" \
   -H "Idempotency-Key: $START_KEY" -H 'Accept: application/json'
 
-# Poll every 20–30 seconds. Wait for status=running AND ready=true.
+# {{ __('customer-api.poll_comment') }}
 curl -sS "$SERVERNET_BASE/cloud/$SERVERNET_SERVICE_ID/status" \
   -H "Authorization: Bearer $SERVERNET_API_TOKEN"
 

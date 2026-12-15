@@ -2,6 +2,10 @@
 
 // Staged shared customer-facing labels; remaining keys are inventoried separately.
 return [
+    'uuid_hint' => 'معرّف UUID فريد لكل أمر مستقل للتحكم في الطاقة',
+    'token_comment' => 'احتفظ بالرمز على الخادم فقط ولا تضعه في شيفرة JavaScript التي تعمل في المتصفح.',
+    'start_comment' => 'أنشئ مفتاحًا واحدًا لكل عملية تشغيل. إذا لم يصلك الرد فأعد استخدام المفتاح نفسه.',
+    'poll_comment' => 'تحقّق من الحالة كل 20 إلى 30 ثانية حتى يتحقق الشرطان status=running وready=true معًا.',
     'title' => 'واجهة API ومركز المطورين',
     'intro' => 'واجهات API رسمية باستخدام الرموز، مجمعة حسب المنتج. أدر تشغيل GPU وVPS، واقرأ سجلات الخدمات والفوترة، وافتح مراجع API المخصصة أدناه.',
     'keys' => 'إنشاء رمز أو إلغاؤه',

@@ -2,6 +2,10 @@
 
 // Staged shared customer-facing labels; remaining keys are inventoried separately.
 return [
+    'uuid_hint' => 'UUID unique pour chaque commande d’alimentation distincte',
+    'token_comment' => 'Conservez ce jeton uniquement sur le serveur. Ne l’incluez jamais dans le JavaScript du navigateur.',
+    'start_comment' => 'Générez une seule clé par démarrage. Si la réponse se perd, réutilisez cette même clé.',
+    'poll_comment' => 'Vérifiez l’état toutes les 20 à 30 secondes jusqu’à obtenir à la fois status=running et ready=true.',
     'title' => 'API et espace développeurs',
     'intro' => 'API officielles avec jetons, regroupées par produit. Gérez l’alimentation des GPU et VPS, consultez les données des services et de facturation et ouvrez les références API dédiées ci-dessous.',
     'keys' => 'Créer ou révoquer un jeton',
