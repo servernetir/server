@@ -39,6 +39,7 @@ import growth_consent_scope as growth_consent
 import blog_covers_scope as blog_covers
 import blog_mobile_scope as blog_mobile
 import blog_hero_scope as blog_hero
+import ping_brand_scope as ping_brand
 import global_ping_scope as global_ping
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
@@ -421,6 +422,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_blog_mobile_transaction_scope')
     if release == blog_hero.RELEASE and not blog_hero.matches(rows, blog_hero.ROWS_DIGEST):
         raise ReleaseError('invalid_blog_hero_transaction_scope')
+    if release == ping_brand.RELEASE and not ping_brand.matches(rows, ping_brand.ROWS_DIGEST):
+        raise ReleaseError('invalid_ping_brand_transaction_scope')
     if release == global_ping.RELEASE and not global_ping.matches(rows, global_ping.ROWS_DIGEST):
         raise ReleaseError('invalid_global_ping_transaction_scope')
     if release == search_cta_links.RELEASE and not search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST):

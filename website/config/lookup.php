@@ -915,7 +915,7 @@ return [
                 'lead' => 'دامنه یا IP را وارد کنید تا از ده‌ها نقطه‌ی جهان — از تهران و شیراز تا فرانکفورت و توکیو — هم‌زمان پینگ شود.',
                 'intro' => 'پینگ از یک نقطه فقط نصف ماجراست: سروری که از اروپا ۲۰ میلی‌ثانیه جواب می‌دهد ممکن است از داخل ایران ۳۰۰ میلی‌ثانیه باشد یا اصلاً نرسد. این ابزار سرور شما را هم‌زمان از بیش از ۵۰ نقطه‌ی جهان پینگ می‌کند — شامل چند شهر داخل ایران — و کمینه/میانگین/بیشینه‌ی تأخیر و درصد از‌دست‌رفتن بسته را نقطه‌به‌نقطه نشان می‌دهد. نتیجه‌ی ایران اول از همه، چون معمولاً همان است که برایتان مهم است.',
                 'faq' => [
-                    ['q' => 'این پینگ‌ها از کجا زده می‌شوند؟', 'a' => 'از شبکه‌ی نودهای عمومی check-host.net — بیش از ۵۰ نقطه در اروپا، آسیا، آمریکا و چند شهر داخل ایران. ما نتیجه را نقطه‌به‌نقطه و مرتب‌شده نمایش می‌دهیم.'],
+                    ['q' => 'این پینگ‌ها از کجا زده می‌شوند؟', 'a' => 'از شبکه‌ی نودهای عمومی — بیش از ۵۰ نقطه در اروپا، آسیا، آمریکا و چند شهر داخل ایران. ما نتیجه را نقطه‌به‌نقطه و مرتب‌شده نمایش می‌دهیم.'],
                     ['q' => 'چرا بعضی نقطه‌ها «در انتظار» می‌مانند؟', 'a' => 'هر نود مستقل جواب می‌دهد و بعضی کندترند. ما تا سقف زمانی مشخصی صبر می‌کنیم و بقیه را صادقانه «در انتظار» علامت می‌زنیم؛ چند ثانیه بعد دوباره اجرا کنید.'],
                     ['q' => 'پینگ بالا از ایران یعنی سرورم بد است؟', 'a' => 'نه لزوماً — مسیر بین‌الملل ایران ذاتاً تأخیر بیشتری دارد. مقایسه کنید: اگر از اروپا هم بالا بود مشکل از سرور است؛ اگر فقط از ایران، مسیر بین‌الملل است و راه‌حل، سروری با مسیر مناسب به ایران است.'],
                 ],
@@ -928,7 +928,7 @@ return [
                 'lead' => 'Enter a domain or IP to ping it simultaneously from dozens of points — from Tehran and Shiraz to Frankfurt and Tokyo.',
                 'intro' => 'A ping from one location is only half the story: a server answering in 20ms from Europe can take 300ms from inside Iran — or not answer at all. This tool pings your server from 50+ locations worldwide at once, including several cities inside Iran, and shows min/avg/max latency and packet loss per node. Iranian nodes come first, because that is usually the number you actually care about.',
                 'faq' => [
-                    ['q' => 'Where are these pings sent from?', 'a' => 'From the public node network of check-host.net — 50+ points across Europe, Asia, the Americas and several cities inside Iran. We render the results, sorted and node by node.'],
+                    ['q' => 'Where are these pings sent from?', 'a' => 'From a network of public probes — 50+ points across Europe, Asia, the Americas and several cities inside Iran. We render the results, sorted and node by node.'],
                     ['q' => 'Why do some nodes stay "pending"?', 'a' => 'Each node answers independently and some are slower. We wait up to a fixed budget and honestly mark the rest as pending; run it again a few seconds later.'],
                     ['q' => 'Does high ping from Iran mean my server is bad?', 'a' => 'Not necessarily — Iran\'s international routes inherently add latency. Compare: high from Europe too means the server; high only from Iran means the route, and the fix is a server with a good path to Iran.'],
                 ],
@@ -941,7 +941,7 @@ return [
                 'lead' => 'Tahran ve Şiraz\'dan Frankfurt ve Tokyo\'ya onlarca noktadan aynı anda pinglemek için bir alan adı veya IP girin.',
                 'intro' => 'Tek noktadan ping hikayenin yarısıdır: Avrupa\'dan 20ms\'de yanıt veren bir sunucu İran içinden 300ms sürebilir — ya da hiç yanıt vermeyebilir. Bu araç sunucunuzu aynı anda 50+ noktadan pingler ve nokta başına min/ort/maks gecikme ile paket kaybını gösterir.',
                 'faq' => [
-                    ['q' => 'Bu pingler nereden gönderiliyor?', 'a' => 'check-host.net genel düğüm ağından — Avrupa, Asya, Amerika ve İran içindeki birkaç şehir dahil 50+ nokta.'],
+                    ['q' => 'Bu pingler nereden gönderiliyor?', 'a' => 'Dünya genelindeki ölçüm noktalarından — Avrupa, Asya, Amerika ve İran içindeki birkaç şehir dahil 50+ nokta.'],
                     ['q' => 'Bazı düğümler neden "beklemede" kalıyor?', 'a' => 'Her düğüm bağımsız yanıt verir; belirli bir süre bekler, kalanları dürüstçe beklemede olarak işaretleriz.'],
                     ['q' => 'İran\'dan yüksek ping sunucum kötü mü demek?', 'a' => 'Şart değil — İran\'ın uluslararası rotaları doğal olarak gecikme ekler. Avrupa\'dan da yüksekse sorun sunucudadır.'],
                 ],

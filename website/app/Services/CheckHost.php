@@ -77,7 +77,6 @@ class CheckHost
         }
 
         $report = self::report($host, $job['start'], $job['result']);
-        unset($report['link']);
         if ($report['answered'] < $report['nodes'] && time() - $job['time'] < 21) {
             cache()->put('global-ping:'.$ticket, $job, 55);
             $report['ticket'] = $ticket;
@@ -94,7 +93,6 @@ class CheckHost
         return [
             'ok' => true,
             'domain' => $host,
-            'link' => $start['permanent_link'] ?? null,
             'rows' => $rows,
             'reachable' => $summary['ok'],
             'answered' => $summary['answered'],
@@ -196,7 +194,6 @@ class CheckHost
         return [
             'ok'     => true,
             'domain' => $host,
-            'link'   => $start['permanent_link'] ?? null,
             'rows'   => $rows,
         ] + self::httpSummary($rows);
     }

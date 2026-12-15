@@ -151,6 +151,7 @@ class CheckHostTest extends TestCase
 
         $this->assertTrue($r['ok']);
         $this->assertSame(1, $r['reachable']);
+        $this->assertFalse(array_key_exists('link', $r));
         $this->assertSame('example.com', $r['domain']);
         $this->assertSame(3, $r['nodes']);
         $this->assertCount(3, $r['rows']);
@@ -165,7 +166,7 @@ class CheckHostTest extends TestCase
             self::HTTP_RESULT,
         );
 
-        $svc->http('Example.com');
+        $this->assertFalse(array_key_exists('link', $svc->http('Example.com')));
 
         $this->assertSame([['check-http', 'https://example.com/']], $svc->started);
     }
