@@ -16,5 +16,6 @@
     <button class="btn btn-glass" type="button" data-choice="yes">{{ $pref[2] }}</button>
     <button class="btn btn-glass" type="button" data-choice="no">{{ $pref[3] }}</button>
   </details>
+  <script src="{{ asset_ver('assets/js/growth-context.js') }}" defer></script>
 @endif
 <script src="{{ asset_ver('assets/js/growth-cta.js') }}" defer></script>

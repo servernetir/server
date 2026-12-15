@@ -1,0 +1,82 @@
+name: Growth consent SEO baseline comparison
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/public/assets/js/growth-*.js'
+      - 'website/resources/views/partials/growth-cta.blade.php'
+      - '.github/workflows/growth-consent-baseline.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      APP_URL: 'http://localhost'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      PAGE_CACHE: 'false'
+      EXCHANGE_ENABLED: 'false'
+      COMPOSER_NO_INTERACTION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 2a916be1ca787aa5830599bca70b31def91729c7
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Exercise the same commercial suite on base and candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tree in baseline candidate; do
+            (
+              cd "$tree/website"
+              test ! -e .env
+              test ! -e bootstrap/cache/config.php
+              git rev-parse HEAD
+              composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+              php artisan package:discover --ansi
+              status=0
+              php vendor/bin/phpunit tests/Feature/SearchGrowthExperienceTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/AiUsagePlannerDiscoveryTest.php tests/Feature/AiModelSeoTest.php tests/Feature/ManagedN8nTest.php tests/Feature/CommercialSeoGrowthTest.php tests/Feature/HourlyVpsPageTest.php tests/Feature/GpuPageTest.php tests/Feature/CountryLandingSeoTest.php tests/Feature/CountryVpsServiceSchemaTest.php tests/Feature/IranCountryMarketingTest.php tests/Feature/CountrySitemapEligibilityTest.php tests/Feature/PublicPageStylesTest.php tests/Feature/SeoMetadataAndEntityTest.php tests/Feature/AnalyticsDataLayerCatalogTest.php tests/Feature/AnalyticsSessionEventConsumptionTest.php tests/Feature/PageCacheTest.php tests/Feature/OrderSummaryIndexingTest.php tests/Feature/InternalLinkCommercialTargetsTest.php tests/Feature/ToolProductCtaTest.php tests/Feature/SitemapIndexTest.php --log-junit comparison.xml --colors=never || status=$?
+              test "$status" -eq 0 -o "$status" -eq 1
+            )
+          done
+      - name: Confirm the two existing failures and reject new failures
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          def failures(tree):
+              root=ET.parse(tree+'/website/comparison.xml').getroot()
+              assert not root.findall('.//error'), tree+' has test errors'
+              return {(case.attrib['class'],case.attrib['name'],failure.attrib.get('type',''),failure.text or '')
+                      for case in root.findall('.//testcase') for failure in case.findall('failure')}
+          base=failures('baseline'); candidate=failures('candidate')
+          expected={
+              'test_public_guidance_and_current_styles_render_in_all_languages_without_side_effects',
+              'test_new_python_guide_is_published_in_three_languages_and_links_to_the_right_product'
+          }
+          assert {row[1] for row in base} == expected, 'baseline changed; review its failures'
+          # File-system prefixes in stack traces differ between isolated trees.
+          def normalized(rows):
+              return {(a,b,c,d.replace('/baseline/','/TREE/').replace('/candidate/','/TREE/')) for a,b,c,d in rows}
+          assert normalized(candidate) == normalized(base), 'candidate changed the baseline failures'
+          print('The full commercial suite has the same two existing content-publication failures on base and candidate. The original failing check remains visible.')
+          PY
