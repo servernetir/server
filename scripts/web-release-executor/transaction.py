@@ -25,6 +25,7 @@ import community_intro_languages_scope as community_intro_languages
 import community_download_languages_scope as community_download_languages
 import community_page_languages_scope as community_page_languages
 import compute_discovery_stock_scope as compute_discovery_stock
+import hourly_fonts_locale_scope as hourly_fonts_locale
 import compute_discovery_scope as compute_discovery
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
@@ -385,6 +386,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_community_page_languages_transaction_scope')
     if release == compute_discovery_stock.RELEASE and not compute_discovery_stock.matches(rows, compute_discovery_stock.ROWS_DIGEST):
         raise ReleaseError('invalid_compute_discovery_stock_transaction_scope')
+    if release == hourly_fonts_locale.RELEASE and not hourly_fonts_locale.matches(rows, hourly_fonts_locale.ROWS_DIGEST):
+        raise ReleaseError('invalid_hourly_fonts_locale_transaction_scope')
     if release == compute_discovery.RELEASE and not compute_discovery.matches(rows, compute_discovery.ROWS_DIGEST):
         raise ReleaseError('invalid_compute_discovery_transaction_scope')
     if release == about_menu_languages.RELEASE and not about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST):
