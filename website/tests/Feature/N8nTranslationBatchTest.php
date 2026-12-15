@@ -83,6 +83,7 @@ final class N8nTranslationBatchTest extends TestCase
                 $this->assertSame($old['title'], $row->title);
                 $this->assertSame($old['excerpt'], $row->excerpt);
             } else {
+                $this->assertSame($copy['translations'][$row->locale]['tags'], $row->tags);
                 $this->assertStringContainsString('/'.$row->locale.'/cloud/n8n', $row->content);
                 $this->assertStringContainsString('/'.$row->locale.'/vps/hourly', $row->content);
             }

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 final class N8nTranslationBatch extends Command
 {
     protected $signature = 'content:reviewed-n8n {--apply} {--rollback} {--expect=}';
-    protected $description = 'Preview a reviewed, insert-only blog translation batch without a model call';
+    protected $description = 'Preview the fixed reviewed n8n translation and paragraph-correction batch';
 
     private function snapshot(Post $post): string
     {
@@ -104,7 +104,7 @@ final class N8nTranslationBatch extends Command
                     $row->update(['content' => str_replace($change['old'], $change['new'], $row->content)]);
                 }
                 foreach ($copy['translations'] as $locale => $row) {
-                    $post->translations()->create(['locale' => $locale, 'tags' => [], 'auto' => false] + $row);
+                    $post->translations()->create(['locale' => $locale, 'auto' => false] + $row);
                 }
                 $receipt['after'] = $this->snapshot($post);
                 if (\App\Services\BlogLanguageCoverage::missing($post)) {
