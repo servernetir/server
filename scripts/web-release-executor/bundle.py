@@ -101,6 +101,7 @@ import growth_consent_scope as growth_consent
 import blog_covers_scope as blog_covers
 import blog_mobile_scope as blog_mobile
 import blog_hero_scope as blog_hero
+import global_ping_scope as global_ping
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -250,6 +251,7 @@ PROFILE_NAMES = {
     blog_covers.RELEASE: blog_covers.RELEASE + '-profile.json',
     blog_mobile.RELEASE: blog_mobile.RELEASE + '-profile.json',
     blog_hero.RELEASE: blog_hero.RELEASE + '-profile.json',
+    global_ping.RELEASE: global_ping.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
@@ -472,6 +474,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      blog_covers.RELEASE,
                                      blog_mobile.RELEASE,
                                      blog_hero.RELEASE,
+                                     global_ping.RELEASE,
                                      *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
@@ -549,6 +552,8 @@ def profile(release=RELEASE):
         require(blog_mobile.matches(enrolled, blog_mobile.PROFILE_DIGEST), 'invalid_blog_mobile_profile')
     if release == blog_hero.RELEASE:
         require(blog_hero.matches(enrolled, blog_hero.PROFILE_DIGEST), 'invalid_blog_hero_profile')
+    if release == global_ping.RELEASE:
+        require(global_ping.matches(enrolled, global_ping.PROFILE_DIGEST), 'invalid_global_ping_profile')
     if release == search_cta_links.RELEASE:
         require(search_cta_links.matches(enrolled, search_cta_links.PROFILE_DIGEST), 'invalid_search_cta_links_profile')
     if release == search_cta.RELEASE:
@@ -1212,6 +1217,9 @@ def validate_scope(rows, enrolled):
         return
     if release == blog_hero.RELEASE:
         require(blog_hero.matches(enrolled, blog_hero.PROFILE_DIGEST) and blog_hero.matches(rows, blog_hero.ROWS_DIGEST), 'invalid_blog_hero_scope')
+        return
+    if release == global_ping.RELEASE:
+        require(global_ping.matches(enrolled, global_ping.PROFILE_DIGEST) and global_ping.matches(rows, global_ping.ROWS_DIGEST), 'invalid_global_ping_scope')
         return
     if release == search_cta_links.RELEASE:
         require(search_cta_links.matches(enrolled, search_cta_links.PROFILE_DIGEST) and search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST), 'invalid_search_cta_links_scope')

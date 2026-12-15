@@ -120,7 +120,11 @@ class LookupController extends Controller
             'headers'     => $this->probe->headers($q),
             'redirects'   => $this->probe->redirects($q),
             'access'      => $this->probe->iranAccess($q),
-            'chping'      => $this->checkHost->ping($q),
+            'chping'      => $request->boolean('live')
+                ? $this->checkHost->livePing($q, $request->validate([
+                    'ticket' => ['nullable', 'string', 'regex:/^[0-9a-f]{48}$/'],
+                ])['ticket'] ?? null)
+                : $this->checkHost->ping($q),
             'chhttp'      => $this->checkHost->http($q),
             'cwv'         => $this->probe->pagespeed($q),
             default       => ['ok' => false, 'error' => 'unknown_kind'],

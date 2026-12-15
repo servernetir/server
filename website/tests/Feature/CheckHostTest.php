@@ -50,6 +50,7 @@ class CheckHostTest extends TestCase
 
         $ca = $byCc['ca'];
         $this->assertSame('ok', $ca['state']);
+        $this->assertSame('8.8.8.8', $ca['ip']);
         $this->assertSame(4, $ca['sent']);
         $this->assertSame(4, $ca['recv']);
         $this->assertSame(0, $ca['loss']);
@@ -149,6 +150,7 @@ class CheckHostTest extends TestCase
         $r = $svc->ping('example.com');
 
         $this->assertTrue($r['ok']);
+        $this->assertSame(1, $r['reachable']);
         $this->assertSame('example.com', $r['domain']);
         $this->assertSame(3, $r['nodes']);
         $this->assertCount(3, $r['rows']);
@@ -183,5 +185,37 @@ class CheckHostTest extends TestCase
         $this->assertFalse($svc->ping('!!bad!!')['ok']);
         $this->assertFalse($svc->http('10.0.0.1')['ok']);   // IP خصوصی
         $this->assertSame([], $svc->started, 'ورودی نامعتبر نباید هیچ تماسی بسازد');
+    }
+
+    public function test_live_ping_preserves_partial_loss_and_separates_missing_data(): void
+    {
+        $svc = new class extends CheckHost {
+            public function __construct() { parent::__construct(new NetworkTools()); }
+            protected function startCheck(string $type, string $target): ?array
+            {
+                return ['request_id' => 'fixture', 'nodes' => [
+                    'a' => ['az', 'Azerbaijan', 'Baku'], 'b' => ['at', 'Austria', 'Vienna'],
+                    'c' => ['tr', 'Turkey', 'Istanbul'], 'd' => ['ir', 'Iran', 'Qom'],
+                ]];
+            }
+            protected function get(string $url): ?string
+            {
+                return json_encode(['a' => [[['OK', .012, '192.0.2.1'], ['TIMEOUT', 3]]],
+                    'b' => [[['TIMEOUT', 3]]], 'c' => [[['MALFORMED', 0]]], 'd' => null]);
+            }
+        };
+        $first = $svc->livePing('www.example.com', null);
+        $this->assertSame(0, $first['answered']);
+        $this->assertSame('www.example.com', $first['domain']);
+        $this->assertFalse($svc->livePing('example.org', $first['ticket'])['ok']);
+        $next = $svc->livePing('www.example.com', $first['ticket']);
+        $this->assertSame(1, $next['reachable']);
+        $this->assertSame(3, $next['answered']);
+        $rows = array_column($next['rows'], null, 'node');
+        $this->assertSame(50, $rows['a']['loss']);
+        $this->assertSame(12.0, $rows['a']['avg']);
+        $this->assertSame('timeout', $rows['b']['state']);
+        $this->assertSame('error', $rows['c']['state']);
+        $this->assertSame('pending', $rows['d']['state']);
     }
 }
