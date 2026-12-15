@@ -141,6 +141,7 @@ class PythonHostingSharedPageTest extends TestCase
             'international-market.shared_contact_locales' => ['fr', 'ru', 'ar'],
             'international-market.shared_n8n_locales' => ['fr', 'ru', 'ar'],
         ]);
+        $this->get('https://servernet.cloud/fr/hosting/python')->assertOk();
         $counts = array_count_values(array_column(InternationalMarket::sitemapEntries(), 'loc'));
         foreach (['/hosting/python', '/contact', '/cloud/n8n', '/vps/germany'] as $path) {
             foreach (['fr', 'ru'] as $locale) {
