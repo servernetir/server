@@ -26,6 +26,7 @@ class SearchGrowthExperienceTest extends TestCase
     {
         foreach (['comfyui-hourly-gpu-guide', 'jupyter-hourly-gpu-guide', 'n8n-backup-migration-guide', 'python-hosting-django-flask-deployment'] as $slug) {
             $this->artisan('content:apply-growth', ['slug' => $slug, '--apply' => true, '--expect' => 'absent'])->assertSuccessful();
+            $this->finishReviewedGuide(Post::where('slug', $slug)->firstOrFail());
         }
         $before = $this->model->fresh()->getRawOriginal();
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
@@ -167,7 +168,7 @@ class SearchGrowthExperienceTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_new_python_guide_is_published_in_three_languages_and_links_to_the_right_product(): void
+    public function test_new_python_guide_awaits_seven_translations_then_links_to_the_right_product(): void
     {
         $slug = 'python-hosting-django-flask-deployment';
         $this->artisan('content:apply-growth', ['slug' => $slug])->assertSuccessful();
@@ -175,6 +176,13 @@ class SearchGrowthExperienceTest extends TestCase
         $this->artisan('content:apply-growth', ['slug' => $slug, '--apply' => true, '--expect' => 'absent'])->assertSuccessful();
         $post = Post::where('slug', $slug)->firstOrFail();
         $this->assertSame(['en', 'fa', 'tr'], $post->translations()->orderBy('locale')->pluck('locale')->all());
+        foreach (['', '/en', '/tr'] as $prefix) {
+            $this->get($prefix.'/blog/'.$slug)->assertNotFound();
+            $this->get($prefix.'/hosting/python')->assertOk()->assertDontSee('/blog/'.$slug, false);
+        }
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('/blog/'.$slug, false);
+        $this->finishReviewedGuide($post);
+        $this->assertSame(['ar', 'az', 'en', 'fa', 'fr', 'ru', 'tr'], $post->translations()->orderBy('locale')->pluck('locale')->all());
         foreach (['', '/en', '/tr'] as $prefix) {
             $html = $this->get($prefix.'/blog/'.$slug)->assertOk()->getContent();
             $nodes = $this->nodes($html);
@@ -227,6 +235,24 @@ class SearchGrowthExperienceTest extends TestCase
             }
         }
         Http::assertNothingSent();
+    }
+
+    private function finishReviewedGuide(Post $post): void
+    {
+        $this->assertSame('draft', $post->status);
+        $this->assertNotNull($post->published_at);
+        $scheduledAt = $post->getRawOriginal('published_at');
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('draft', $post->fresh()->status);
+
+        // Synthetic translations exercise the publication gate without a paid provider.
+        foreach (['ru' => 'Руководство', 'az' => 'Təlimat', 'fr' => 'Guide pratique', 'ar' => 'دليل عملي'] as $locale => $title) {
+            $post->translations()->create(['locale' => $locale, 'title' => $title,
+                'excerpt' => $title, 'content' => '<p>'.$title.'</p>']);
+        }
+        $this->artisan('content:publish-due')->assertSuccessful();
+        $this->assertSame('published', $post->refresh()->status);
+        $this->assertSame($scheduledAt, $post->getRawOriginal('published_at'));
     }
 
     private function nodes(string $html): \DOMXPath
