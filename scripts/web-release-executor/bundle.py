@@ -93,6 +93,7 @@ import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
 import menu_terms_scope as menu_terms
 import hosting_cards_scope as hosting_cards
+import platform_docs_scope as platform_docs
 import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
@@ -240,6 +241,7 @@ PROFILE_NAMES = {
     retired_download_links.RELEASE: retired_download_links.RELEASE + '-profile.json',
     menu_terms.RELEASE: menu_terms.RELEASE + '-profile.json',
     hosting_cards.RELEASE: hosting_cards.RELEASE + '-profile.json',
+    platform_docs.RELEASE: platform_docs.RELEASE + '-profile.json',
     compute_discovery.RELEASE: compute_discovery.RELEASE + '-profile.json',
     search_cta.RELEASE: search_cta.RELEASE + '-profile.json',
     search_cta_links.RELEASE: search_cta_links.RELEASE + '-profile.json',
@@ -460,6 +462,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      retired_download_links.RELEASE,
                                      menu_terms.RELEASE,
                                      hosting_cards.RELEASE,
+                                     platform_docs.RELEASE,
                                      compute_discovery.RELEASE,
                                      search_cta.RELEASE,
                                      search_cta_links.RELEASE,
@@ -533,6 +536,8 @@ def profile(release=RELEASE):
         require(menu_terms.matches(enrolled, menu_terms.PROFILE_DIGEST), 'invalid_menu_terms_profile')
     if release == hosting_cards.RELEASE:
         require(hosting_cards.matches(enrolled, hosting_cards.PROFILE_DIGEST), 'invalid_hosting_cards_profile')
+    if release == platform_docs.RELEASE:
+        require(platform_docs.matches(enrolled, platform_docs.PROFILE_DIGEST), 'invalid_platform_docs_profile')
     if release == growth_consent.RELEASE:
         require(growth_consent.matches(enrolled, growth_consent.PROFILE_DIGEST), 'invalid_growth_consent_profile')
     if release == blog_mobile.RELEASE:
@@ -1186,6 +1191,10 @@ def validate_scope(rows, enrolled):
     if release == hosting_cards.RELEASE:
         require(hosting_cards.matches(enrolled, hosting_cards.PROFILE_DIGEST) and hosting_cards.matches(rows, hosting_cards.ROWS_DIGEST),
                 'invalid_hosting_cards_scope')
+        return
+    if release == platform_docs.RELEASE:
+        require(platform_docs.matches(enrolled, platform_docs.PROFILE_DIGEST) and platform_docs.matches(rows, platform_docs.ROWS_DIGEST),
+                'invalid_platform_docs_scope')
         return
     if release == growth_consent.RELEASE:
         require(growth_consent.matches(enrolled, growth_consent.PROFILE_DIGEST) and growth_consent.matches(rows, growth_consent.ROWS_DIGEST), 'invalid_growth_consent_scope')

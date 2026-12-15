@@ -31,6 +31,7 @@ import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
 import menu_terms_scope as menu_terms
 import hosting_cards_scope as hosting_cards
+import platform_docs_scope as platform_docs
 import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
@@ -408,6 +409,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_menu_terms_transaction_scope')
     if release == hosting_cards.RELEASE and not hosting_cards.matches(rows, hosting_cards.ROWS_DIGEST):
         raise ReleaseError('invalid_hosting_cards_transaction_scope')
+    if release == platform_docs.RELEASE and not platform_docs.matches(rows, platform_docs.ROWS_DIGEST):
+        raise ReleaseError('invalid_platform_docs_transaction_scope')
     if release == growth_consent.RELEASE and not growth_consent.matches(rows, growth_consent.ROWS_DIGEST):
         raise ReleaseError('invalid_growth_consent_transaction_scope')
     if release == blog_mobile.RELEASE and not blog_mobile.matches(rows, blog_mobile.ROWS_DIGEST):
