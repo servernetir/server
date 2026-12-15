@@ -616,7 +616,7 @@ final class InternationalMarket
         foreach (self::sharedPages() as $page) {
             foreach (self::sharedPageLocales($page) as $locale) {
                 // A published pilot already lists this path below.
-                if (isset(PublicMenuPages::definitions()[$page]) || isset(self::menuProducts()[$page]) || isset(self::storagePages()[$page]) || ($page !== 'n8n' && isset(self::PAGES[$page]) && ! self::isPublished($locale))) {
+                if (! isset(self::PAGES[$page]) || ! self::isPublished($locale)) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }
