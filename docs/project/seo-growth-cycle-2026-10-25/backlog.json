@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261215-1728-metadata-preimage",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "97e1ea458241bb10912c5a75f6a3d15a2c8f69a8",
+      "started_at_utc": "2026-12-15T17:28:00Z",
+      "lease_expires_at_utc": "2026-12-15T17:58:00Z",
+      "phase": "readonly_metadata_reconciliation",
+      "note": "Independent reconciliation of current lock, installed Composer metadata and exact audited candidate; no production writes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
