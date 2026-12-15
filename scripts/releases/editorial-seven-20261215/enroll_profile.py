@@ -23,16 +23,16 @@ RELEASE = 'editorial-seven-20261215'
 NEW = {RELEASE + '-profile.json', 'editorial_seven_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "e9c8047039b860b79eeb865ea35d18afa2661f9c28ca57135e582cd82025446c",
-    "transaction.py": "f570fe30bafc8435a3b89bed8116f6397d86936cb9ea5f1aeb9c775f44f7a305",
-    "release_operator.py": "b50f1f8a318e208eceae495c6a5e0ce8b230e175562b95cccb39d06794913659"
+    "bundle.py": "20968c9c60255370242b1671e8d0d455365bf5df5302cdd596eaf539251527ce",
+    "transaction.py": "fce17087857691df9aa4cf01559b22858ffa17bbd0659b2a1a1fc28cf07306bc",
+    "release_operator.py": "a647344b550b568bd03f662d57e0f8143442872bc11ff2de5e4486351f7a6bdc"
 }
 AFTER = {
     "editorial-seven-20261215-profile.json": "b1436db40ab091368aa7c485cbb1b07a10189d60177d09133053c18d8c530348",
     "editorial_seven_scope.py": "94d7f5783a391c41f507549a5041a538070d443ab5395762eb1d22f22a154709",
-    "bundle.py": "439d17b665158bb84371cd47f1c643f1f419f2900556146b4ddb30cb43eaafee",
-    "transaction.py": "f9c52b2a7f16bd03251a969a1fa543357e1c08dcf26dd7e31ef3722e5cc61f9d",
-    "release_operator.py": "51a9df38204f421da19d2361a60dade5f8fde31e50af138742c815c756ab17fc"
+    "bundle.py": "34a45670382a8e5bcf9db04538bda54dc451e3676e687146d1806c3bd2a44415",
+    "transaction.py": "cf8c60b12956c8f1b1d41b22620070eff9c13d52df58c0950cefbf10084cb78d",
+    "release_operator.py": "28605b74ffc208817347e2dcad9fdf88432bb4a5c746034281dff8eb0ec53383"
 }
 
 def require(condition, reason):

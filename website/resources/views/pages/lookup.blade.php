@@ -6,7 +6,19 @@
     $groups = config('lookup.groups');
     $groupLabels = config('lookup-navigation.groups', []);
     $loc = app()->getLocale();
+    $globalPing = $type === 'global-ping';
+    if ($globalPing) {
+        $gp = config('global-ping.'.$loc);
+        $c = $gp + $c;
+        $c['meta_d'] = $gp['lead'];
+        $c['faq'] = array_map(fn ($n) => ['q' => $gp['q'.$n], 'a' => $gp['a'.$n]], [1, 2, 3]);
+    }
 @endphp
+@if($globalPing)
+    @push('head')
+        <link rel="stylesheet" href="{{ asset_ver('assets/css/global-ping.css') }}">
+    @endpush
+@endif
 
 @section('title', $loc === 'fa' && $type === 'ping' ? 'تست پینگ سایت و IP آنلاین | اندازه‌گیری تأخیر TCP | سرورنت' : $c['meta_t'].' — '.__('ui.brand'))
 @section('description', $c['meta_d'])
@@ -17,6 +29,9 @@
 
 @section('content')
 
+@if($globalPing)
+  @include('partials.tools.global-ping')
+@else
 {{-- ============ HERO + FORM ============ --}}
 <section class="hero hero-sub" style="padding-bottom:36px">
   <div class="container">
@@ -73,11 +88,13 @@
   </div>
 </section>
 
+@endif
+
 {{-- ============ SEO: intro + FAQ ============ --}}
 <section class="section lk-seo" style="padding-top:10px">
   <div class="container" style="max-width:820px">
     <div class="lk-prose reveal">
-      <h2>{{ __('ui.lk_about') }}</h2>
+      <h2>{{ $gp['about'] ?? __('ui.lk_about') }}</h2>
       <p>{{ $c['intro'] }}</p>
       @if(in_array($type, ['ping', 'global-ping'], true) && in_array($loc, ['fa', 'en', 'tr', 'fr', 'ru', 'az', 'ar'], true))
         @php
@@ -212,7 +229,9 @@
     '@'.'context' => 'https://schema.org',
     '@type' => 'WebApplication',
     'name' => $c['meta_t'],
-    'url' => url()->current(),
+    'url' => $canonical,
+    'description' => $c['meta_d'],
+    'inLanguage' => $loc,
     'applicationCategory' => 'UtilitiesApplication',
     'operatingSystem' => 'Any',
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
@@ -273,4 +292,7 @@ window.LOOKUP = {
 };
 </script>
 <script src="{{ asset_ver('assets/js/lookup.js') }}" defer></script>
+@if($globalPing)
+<script src="{{ asset_ver('assets/js/global-ping.js') }}" defer></script>
+@endif
 @endsection

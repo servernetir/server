@@ -189,8 +189,9 @@
         <td class="lkr-type">${flag(r.cc)} ${esc(r.country)}${r.city ? ' · ' + esc(r.city) : ''}</td>
         <td>${val}</td><td class="lkr-ttl" dir="ltr">${range}</td><td class="lkr-ttl" dir="ltr">${loss}</td></tr>`;
     }).join('');
-    const badge = T.ch_ok_of.replace(':ok', faNum(d.ok)).replace(':n', faNum(d.nodes));
-    return `<div class="lkr-ssl ${d.ok > 0 ? (d.ok >= d.answered ? 'good' : 'mid') : 'bad'}">
+    const replies = d.reachable ?? d.rows.filter(r => r.state === 'ok').length;
+    const badge = T.ch_ok_of.replace(':ok', faNum(replies)).replace(':n', faNum(d.nodes));
+    return `<div class="lkr-ssl ${replies > 0 ? (replies >= d.nodes ? 'good' : 'mid') : 'bad'}">
       <div class="lkr-ssl-top"><span class="lkr-ssl-badge">${esc(badge)}</span></div>
       <div class="lkr-head" style="margin-top:6px"><b dir="ltr">${esc(d.domain)}</b></div>
       <div class="lkr-tablewrap"><table class="lkr-table">
@@ -267,7 +268,7 @@
   function wireActions(box, d, filename) {
     const json = JSON.stringify(d, null, 2);
     box.querySelector('[data-act=copy]')?.addEventListener('click', async (e) => {
-      try { await navigator.clipboard.writeText(json); const t = e.currentTarget.lastChild; const old = t.textContent; t.textContent = ' ' + T.copied; setTimeout(() => (t.textContent = old), 1500); } catch {}
+      try { const t = e.currentTarget.lastChild; await navigator.clipboard.writeText(json); const old = t.textContent; t.textContent = ' ' + T.copied; setTimeout(() => (t.textContent = old), 1500); } catch {}
     });
     box.querySelector('[data-act=download]')?.addEventListener('click', () => {
       const a = document.createElement('a');
@@ -295,9 +296,12 @@
 
   select?.addEventListener('change', () => { if (select.value) window.location.href = select.value; });
   function spin(on) {
-    const btn = form.querySelector('button');
-    btn.querySelector('.dr-spin').hidden = !on;
-    btn.querySelector('.tsb-label').style.opacity = on ? '.5' : '1';
+    const btn = form.querySelector('button[type=submit]');
+    if (!btn) return;
+    const spinner = btn.querySelector('.dr-spin');
+    const label = btn.querySelector('.tsb-label');
+    if (spinner) spinner.hidden = !on;
+    if (label) label.style.opacity = on ? '.5' : '1';
     btn.disabled = on;
   }
   function showErr(msg) { errBox.textContent = msg; errBox.hidden = false; box.hidden = true; }

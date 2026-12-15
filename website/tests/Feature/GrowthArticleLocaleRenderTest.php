@@ -304,6 +304,20 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 $response = $this->get($path)->assertOk()->assertViewIs('pages.lookup');
                 $dom = $this->xpath($response->getContent());
                 $this->assertDirection($dom, $locale, $dir, $path);
+                $global = $record === 'global-ping';
+                if ($global) {
+                    $copy = config('global-ping.'.$locale);
+                    self::assertIsArray($copy, $path.'/direct ping map');
+                    self::assertSame(array_keys(config('global-ping.fa')), array_keys($copy));
+                    $copy['meta_d'] = $copy['lead'];
+                    $copy['faq'] = array_map(fn ($n) => ['q' => $copy['q'.$n], 'a' => $copy['a'.$n]], [1, 2, 3]);
+                    $copy['placeholder'] = 'servernet.cloud';
+                    self::assertSame($locale, $dom->evaluate('string(//*[@id="gp"]/@data-locale)'));
+                    self::assertSame($copy['start'], $dom->evaluate('normalize-space(//*[@id="gp-form"]/div/button)'));
+                    self::assertSame($copy['input'], $dom->evaluate('string(//label[@for="gp-host"])'));
+                    self::assertSame(5.0, $dom->evaluate('count(//*[@class="gp-orbit"]/img[starts-with(@src,"/assets/flags/")])'));
+                    self::assertSame(1.0, $dom->evaluate('count(//script[contains(@src,"global-ping.js")])'));
+                }
                 if ($locale === 'fa' && $record === 'ping') {
                     // The specific Persian search title shipped in #999 includes its own brand suffix.
                     self::assertSame('تست پینگ سایت و IP آنلاین | اندازه‌گیری تأخیر TCP | سرورنت', $dom->evaluate('string(//title)'), $path.'/title');
@@ -312,12 +326,21 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 }
                 self::assertSame($copy['h1a'].' '.$copy['h1b'], $dom->evaluate('normalize-space(//h1)'), $path.'/heading');
                 self::assertSame($copy['meta_d'], $dom->evaluate('string(//meta[@name="description"]/@content)'), $path.'/description');
-                self::assertSame($copy['lead'], $dom->evaluate('string(//section[contains(@class,"hero-sub")]//p[contains(@class,"lead")])'), $path.'/lead');
+                $lead = $global ? '//*[@class="gp-copy"]/p' : '//section[contains(@class,"hero-sub")]//p[contains(@class,"lead")]';
+                $input = $global ? '//*[@id="gp-host"]' : '//*[@id="lk-input"]';
+                $form = $global ? '//*[@id="gp-form"]' : '//*[@id="lk-form"]';
+                self::assertSame($copy['lead'], $dom->evaluate('string('.$lead.')'), $path.'/lead');
                 self::assertSame($copy['placeholder'] ?? $source[$review ? 'en' : $locale]['placeholder'],
-                    $dom->evaluate('string(//*[@id="lk-input"]/@placeholder)'), $path.'/example');
-                self::assertSame('ltr', $dom->evaluate('string(//*[@id="lk-input"]/@dir)'), $path.'/technical input direction');
-                self::assertSame($record, $dom->evaluate('string(//*[@id="lk-form"]/@data-type)'), $path.'/unchanged type');
-                self::assertSame($source['kind'], $dom->evaluate('string(//*[@id="lk-form"]/@data-kind)'), $path.'/unchanged form kind');
+                    $dom->evaluate('string('.$input.'/@placeholder)'), $path.'/example');
+                self::assertSame('ltr', $dom->evaluate('string('.$input.'/@dir)'), $path.'/technical input direction');
+                if ($global) {
+                    self::assertSame(lroute('api.lookup'), $dom->evaluate('string('.$form.'/@data-endpoint)'), $path.'/endpoint');
+                    self::assertSame('chping', $source['kind']);
+                    self::assertStringContainsString("type:'global-ping',live:true", file_get_contents(public_path('assets/js/global-ping.js')));
+                } else {
+                    self::assertSame($record, $dom->evaluate('string('.$form.'/@data-type)'), $path.'/unchanged type');
+                    self::assertSame($source['kind'], $dom->evaluate('string('.$form.'/@data-kind)'), $path.'/unchanged form kind');
+                }
                 $response->assertSeeText($copy['intro']);
                 self::assertSame((float) count($copy['faq']),
                     $dom->evaluate('count(//details[contains(@class,"lk-faq-item")])'), $path.'/FAQ length');
