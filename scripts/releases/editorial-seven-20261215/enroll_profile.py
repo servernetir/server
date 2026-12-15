@@ -28,8 +28,8 @@ BEFORE = {
     "release_operator.py": "a647344b550b568bd03f662d57e0f8143442872bc11ff2de5e4486351f7a6bdc"
 }
 AFTER = {
-    "editorial-seven-20261215-profile.json": "b1436db40ab091368aa7c485cbb1b07a10189d60177d09133053c18d8c530348",
-    "editorial_seven_scope.py": "94d7f5783a391c41f507549a5041a538070d443ab5395762eb1d22f22a154709",
+    "editorial-seven-20261215-profile.json": "12f35801833251480821749d0d0c77467510aca2c0b64f01c4f5fe390e3fe5ba",
+    "editorial_seven_scope.py": "58e649d730ccbba9b8c86921d3ec6606d268d5641e737bb61ff69c8004ca452a",
     "bundle.py": "34a45670382a8e5bcf9db04538bda54dc451e3676e687146d1806c3bd2a44415",
     "transaction.py": "cf8c60b12956c8f1b1d41b22620070eff9c13d52df58c0950cefbf10084cb78d",
     "release_operator.py": "28605b74ffc208817347e2dcad9fdf88432bb4a5c746034281dff8eb0ec53383"
