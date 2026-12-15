@@ -49,6 +49,30 @@ class SeoLanguageTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         qa.sections(base, 1)
 
+    def test_sections_must_be_disjoint_and_report_omissions(self):
+        url = "https://servernet.cloud/fr/hosting/python"
+        maps = [dict(section=s, errors=[], _urls=[url]) for s in ("products", "pages")]
+        pages = [dict(url=url, errors=[]), dict(url=url.replace("/fr/", "/ar/"), errors=[])]
+        qa.check_coverage(maps, pages)
+        self.assertEqual(pages[0]["sitemap_sections"], ["pages", "products"])
+        self.assertEqual(pages[1]["errors"], ["Indexable page missing from sitemap"])
+        self.assertTrue(all(section["errors"] and "_urls" not in section for section in maps))
+
+    def test_no_false_omissions_on_partial_fetch_or_noindex(self):
+        page = dict(url="https://servernet.cloud/fr/vps/sweden", errors=[])
+        qa.check_coverage([dict(section="products", errors=["Timeout"])], [page])
+        self.assertEqual(page["errors"], [])
+        page["errors"].append("Indexing prohibited")
+        qa.check_coverage([dict(section="products", errors=[], _urls=[])], [page])
+        self.assertEqual(page["errors"], ["Indexing prohibited"])
+
+    def test_missing_language_fails_even_for_listed_pages(self):
+        url = "https://servernet.cloud"
+        page = dict(url=url, errors=[], missing_languages=["fr"])
+        qa.check_coverage([dict(section="pages", errors=[], _urls=[url + "/"])], [page])
+        self.assertEqual(page["errors"], ["Missing hreflang: fr"])
+        self.assertEqual(page["sitemap_sections"], ["pages"])
+
     def test_sitemap(self):
         data = b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://servernet.cloud/az/gpu</loc></url></urlset>'
         url = "https://servernet.cloud/sitemaps/products.xml"
