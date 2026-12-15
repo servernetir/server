@@ -91,6 +91,7 @@ import compute_discovery_stock_scope as compute_discovery_stock
 import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
 import menu_terms_scope as menu_terms
+import hosting_cards_scope as hosting_cards
 import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
@@ -233,6 +234,7 @@ PROFILE_NAMES = {
     hourly_fonts_locale.RELEASE: hourly_fonts_locale.RELEASE + '-profile.json',
     retired_download_links.RELEASE: retired_download_links.RELEASE + '-profile.json',
     menu_terms.RELEASE: menu_terms.RELEASE + '-profile.json',
+    hosting_cards.RELEASE: hosting_cards.RELEASE + '-profile.json',
     compute_discovery.RELEASE: compute_discovery.RELEASE + '-profile.json',
     search_cta.RELEASE: search_cta.RELEASE + '-profile.json',
     search_cta_links.RELEASE: search_cta_links.RELEASE + '-profile.json',
@@ -448,6 +450,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      hourly_fonts_locale.RELEASE,
                                      retired_download_links.RELEASE,
                                      menu_terms.RELEASE,
+                                     hosting_cards.RELEASE,
                                      compute_discovery.RELEASE,
                                      search_cta.RELEASE,
                                      search_cta_links.RELEASE,
@@ -514,6 +517,8 @@ def profile(release=RELEASE):
         require(retired_download_links.matches(enrolled, retired_download_links.PROFILE_DIGEST), 'invalid_retired_download_links_profile')
     if release == menu_terms.RELEASE:
         require(menu_terms.matches(enrolled, menu_terms.PROFILE_DIGEST), 'invalid_menu_terms_profile')
+    if release == hosting_cards.RELEASE:
+        require(hosting_cards.matches(enrolled, hosting_cards.PROFILE_DIGEST), 'invalid_hosting_cards_profile')
     if release == search_cta_links.RELEASE:
         require(search_cta_links.matches(enrolled, search_cta_links.PROFILE_DIGEST), 'invalid_search_cta_links_profile')
     if release == search_cta.RELEASE:
@@ -1153,6 +1158,10 @@ def validate_scope(rows, enrolled):
     if release == menu_terms.RELEASE:
         require(menu_terms.matches(enrolled, menu_terms.PROFILE_DIGEST) and menu_terms.matches(rows, menu_terms.ROWS_DIGEST),
                 'invalid_menu_terms_scope')
+        return
+    if release == hosting_cards.RELEASE:
+        require(hosting_cards.matches(enrolled, hosting_cards.PROFILE_DIGEST) and hosting_cards.matches(rows, hosting_cards.ROWS_DIGEST),
+                'invalid_hosting_cards_scope')
         return
     if release == search_cta_links.RELEASE:
         require(search_cta_links.matches(enrolled, search_cta_links.PROFILE_DIGEST) and search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST), 'invalid_search_cta_links_scope')

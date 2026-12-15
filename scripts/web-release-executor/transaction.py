@@ -29,6 +29,7 @@ import compute_discovery_stock_scope as compute_discovery_stock
 import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
 import menu_terms_scope as menu_terms
+import hosting_cards_scope as hosting_cards
 import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
@@ -399,6 +400,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_retired_download_links_transaction_scope')
     if release == menu_terms.RELEASE and not menu_terms.matches(rows, menu_terms.ROWS_DIGEST):
         raise ReleaseError('invalid_menu_terms_transaction_scope')
+    if release == hosting_cards.RELEASE and not hosting_cards.matches(rows, hosting_cards.ROWS_DIGEST):
+        raise ReleaseError('invalid_hosting_cards_transaction_scope')
     if release == search_cta_links.RELEASE and not search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST):
         raise ReleaseError('invalid_search_cta_links_transaction_scope')
     if release == search_cta.RELEASE and not search_cta.matches(rows, search_cta.ROWS_DIGEST):
