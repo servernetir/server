@@ -93,6 +93,51 @@ class SiteMenu
         // دیگر (کاربرد/سیستم‌عامل) دست‌نخورده می‌مانند.
         $this->fillVpsLocations($mega['vps']);
 
+        // Normalize legacy catalogue labels before custom menu overrides.
+        // Match only the original wording, preserving slugs and administrator copy.
+        $terms = [
+            'tr' => [
+                'WordPress Hosting' => 'WordPress barındırma',
+                'WooCommerce Hosting' => 'WooCommerce barındırma',
+                'Python Hosting' => 'Python barındırma',
+                'İndirme Hosting' => 'Dosya barındırma',
+                'E-posta Hosting' => 'E-posta barındırma',
+                'Yedek Hosting' => 'Yedekleme alanı',
+                'Linux Hosting' => 'Linux web barındırma',
+                'Windows Hosting' => 'Windows web barındırma',
+                'Bayilik (Reseller)' => 'Hosting bayiliği',
+                'DirectAdmin Reseller' => 'DirectAdmin bayiliği',
+                'cPanel Reseller' => 'cPanel bayiliği',
+                'WordPress Reseller' => 'WordPress bayiliği',
+                'Windows / Plesk Reseller' => 'Windows / Plesk bayiliği',
+                'Discord bot hosting' => 'Discord bot barındırma',
+                'Block Storage' => 'Blok depolama',
+                'Object Storage' => 'Nesne depolama',
+            ],
+            'az' => [
+                'Reseller hostinqi' => 'Hostinq satıcılığı',
+                'DirectAdmin reseller' => 'DirectAdmin satıcılığı',
+                'cPanel reseller' => 'cPanel satıcılığı',
+                'WordPress reseller' => 'WordPress satıcılığı',
+                'Windows / Plesk reseller' => 'Windows / Plesk satıcılığı',
+                'Domen reseller xidməti' => 'Domen satıcılığı',
+            ],
+        ];
+        foreach (['hosting', 'domain', 'vps', 'cloud'] as $section) {
+            foreach ($mega[$section]['groups'] ?? [] as $index => $group) {
+                foreach ($terms as $lang => $labels) {
+                    if (isset($labels[$group[$lang] ?? ''])) {
+                        $mega[$section]['groups'][$index][$lang] = $labels[$group[$lang]];
+                    }
+                    foreach ($group['items'] ?? [] as $key => $item) {
+                        if (isset($labels[$item[$lang] ?? ''])) {
+                            $mega[$section]['groups'][$index]['items'][$key][$lang] = $labels[$item[$lang]];
+                        }
+                    }
+                }
+            }
+        }
+
         // A fallback render may pass a previously localized menu back in. Rebuild
         // only this storefront entry before administrator menu overrides are applied.
         foreach ($mega['cloud']['groups'] ?? [] as $index => $group) {
