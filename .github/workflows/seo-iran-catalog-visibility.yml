@@ -1,0 +1,30 @@
+name: SEO Iran catalog visibility
+on:
+  push:
+    branches: [growth/g12-iran-locale-visibility-20261209]
+    paths:
+      - '.github/workflows/seo-iran-catalog-visibility.yml'
+      - 'scripts/seo-audit/iran-catalog-visibility-test.php'
+      - 'website/app/Services/Customer/IranSalesVisibility.php'
+      - 'website/app/Services/Customer/IranSalesGate.php'
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/seo-iran-catalog-visibility.yml'
+      - 'scripts/seo-audit/iran-catalog-visibility-test.php'
+      - 'website/app/Services/Customer/IranSalesVisibility.php'
+      - 'website/app/Services/Customer/IranSalesGate.php'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: php --version
+      - run: php -l website/app/Services/Customer/IranSalesVisibility.php
+      - run: php -l scripts/seo-audit/iran-catalog-visibility-test.php
+      - run: php scripts/seo-audit/iran-catalog-visibility-test.php
