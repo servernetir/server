@@ -9,3 +9,9 @@ A one-shot website check left 59 of 61 reports pending during a public smoke che
 Preflight covered PHP and compiled Blade syntax, isolated fake transport tests, seven dictionaries and JS syntax. Run the exact release fixture and scope rejection checks before production. Verify both tools across languages, mobile and desktop, and real reports on the owner domain after deployment. Search ranking and indexing are separate from technical acceptance.
 
 Use the reviewed operator profile network-world-20261215. For rollback use the recorded attempt with its original transaction backups, verify all eight paths, recompile the two lookup templates and repeat HTTP acceptance. No shared cache flush or schema change.
+
+## Production acceptance and viewport adjustment
+
+PR #1141 merged at 2cee9aa1c62c7c7a5adfc8563d933577171b0919. All 13 workflows passed. Install network-world-20261215-618218f927d1d6a4c830c83b matched the eight release hashes. All 14 public routes returned localized metadata, FAQ and WebApplication, self canonical and reciprocal alternates. All 14 are in the sitemap and crawlable by Googlebot, Bingbot and OAI-SearchBot. In one sample, the HTTPS report on the owner domain progressed from 46 to 61 results with 59 successful HTTP responses. The concurrent ping sample showed 60 ICMP timeouts and one inconclusive observation. These are point-in-time results.
+
+At 1633 × 732 the atlas appeared too low. Source 6025c52a48c1efd910c27353d2ebcd5b0f77889a caps the canvas, anchors the horizon to the available space, aligns its SVG fallback and isolates the progress count in RTL text. Only two public assets are in network-horizon-20261215. Revert that attempt with the operator before any rollback of the original release, then verify both versioned assets and localized pages again.
