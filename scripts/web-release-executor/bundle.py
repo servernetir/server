@@ -85,6 +85,7 @@ import seo_services_menu_languages_scope as seo_services_menu_languages
 import header_drawer_parity_scope as header_drawer_parity
 import community_intro_languages_scope as community_intro_languages
 import community_download_languages_scope as community_download_languages
+import community_page_languages_scope as community_page_languages
 import about_menu_languages_scope as about_menu_languages
 import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
@@ -218,6 +219,7 @@ PROFILE_NAMES = {
     header_drawer_parity.RELEASE: header_drawer_parity.RELEASE + '-profile.json',
     community_intro_languages.RELEASE: community_intro_languages.RELEASE + '-profile.json',
     community_download_languages.RELEASE: community_download_languages.RELEASE + '-profile.json',
+    community_page_languages.RELEASE: community_page_languages.RELEASE + '-profile.json',
     about_menu_languages.RELEASE: about_menu_languages.RELEASE + '-profile.json',
     python_domain_mobile.RELEASE: python_domain_mobile.RELEASE + '-profile.json',
     menu_cpu_labels.RELEASE: menu_cpu_labels.RELEASE + '-profile.json',
@@ -475,6 +477,8 @@ def profile(release=RELEASE):
         require(community_intro_languages.matches(enrolled, community_intro_languages.PROFILE_DIGEST), 'invalid_community_intro_languages_profile')
     if release == community_download_languages.RELEASE:
         require(community_download_languages.matches(enrolled, community_download_languages.PROFILE_DIGEST), 'invalid_community_download_languages_profile')
+    if release == community_page_languages.RELEASE:
+        require(community_page_languages.matches(enrolled, community_page_languages.PROFILE_DIGEST), 'invalid_community_page_languages_profile')
     if release == admin_radar.RELEASE:
         require(admin_radar.matches(enrolled, admin_radar.PROFILE_DIGEST), 'invalid_admin_radar_profile')
     if release == storage_box_access.RELEASE:
@@ -1084,6 +1088,10 @@ def validate_scope(rows, enrolled):
     if release == community_download_languages.RELEASE:
         require(community_download_languages.matches(enrolled, community_download_languages.PROFILE_DIGEST) and community_download_languages.matches(rows, community_download_languages.ROWS_DIGEST),
                 'invalid_community_download_languages_scope')
+        return
+    if release == community_page_languages.RELEASE:
+        require(community_page_languages.matches(enrolled, community_page_languages.PROFILE_DIGEST) and community_page_languages.matches(rows, community_page_languages.ROWS_DIGEST),
+                'invalid_community_page_languages_scope')
         return
     if release == about_menu_languages.RELEASE:
         require(about_menu_languages.matches(enrolled, about_menu_languages.PROFILE_DIGEST) and about_menu_languages.matches(rows, about_menu_languages.ROWS_DIGEST),
