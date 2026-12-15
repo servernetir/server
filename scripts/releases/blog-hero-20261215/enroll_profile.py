@@ -28,9 +28,9 @@ BEFORE = {
     "release_operator.py": "a0ec86efe88630a774f3266392651f110768743d04280f128010019cdfff2a93"
 }
 AFTER = {
-    "blog-hero-20261215-profile.json": "dbf6c68aceff585bdfd44e054740a5cd83ce455d678fd4ec3639b8c6122e5218",
-    "blog_hero_scope.py": "202fb68069cb6ffb6cbd718b04c8233bca892d1b33973b8e4de32584f9eb5495",
+    "blog_hero_scope.py": "9b5977b19a547dfbda90dcc975316588d47710728d67a99337c0a9de089707de",
     "transaction.py": "400831241b5d9546920bd0406663194d3eff9ed6b68c6307eec92eae71d5faf2",
+    "blog-hero-20261215-profile.json": "c945db4c57a28761bf168cb319c3636e9d6f8a01f58c26ab4fe396f053a0d24f",
     "release_operator.py": "5a3b606371c055fdff3111effcb05e3d43cf7572562605a7949999b530d15cce",
     "bundle.py": "64f745d014ecfdde852260c1d8074a74e837c3b9ec2c98d490aa3ff48794ad41"
 }
