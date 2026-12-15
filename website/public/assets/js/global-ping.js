@@ -8,6 +8,7 @@
   const {esc, actionsBar, wireActions} = window.SNLookup;
   const locale = root.dataset.locale;
   const names = Intl.DisplayNames && new Intl.DisplayNames(locale, {type:'region'});
+  const collator = new Intl.Collator(locale, {sensitivity:'base', numeric:true});
   const fmt = new Intl.NumberFormat(locale, {maximumFractionDigits:1, minimumFractionDigits:1});
   const num = new Intl.NumberFormat(locale);
   const pct = new Intl.NumberFormat(locale, {style:'percent'});
@@ -33,15 +34,19 @@
   const faCities = {Tehran:'تهران', Shiraz:'شیراز', Isfahan:'اصفهان', Qom:'قم', Baku:'باکو',
     Frankfurt:'فرانکفورت', Istanbul:'استانبول', Paris:'پاریس', London:'لندن', Vienna:'وین', Berlin:'برلین',
     Amsterdam:'آمستردام', Moscow:'مسکو', Vancouver:'ونکوور', Nuremberg:'نورنبرگ', Mumbai:'بمبئی'};
+  const city = r => locale === 'fa' && Object.hasOwn(faCities,r.city) ? faCities[r.city] : r.city;
+  function byLocation(a,b) {
+    return collator.compare(country(a),country(b)) || collator.compare(city(a),city(b)) ||
+      collator.compare(a.node,b.node);
+  }
   function row(r) {
     const status = state(r), cc = /^[a-z]{2}$/.test(r.cc) && r.cc !== 'ir' ? r.cc : 'xx';
-    const city = locale === 'fa' && Object.hasOwn(faCities,r.city) ? faCities[r.city] : r.city;
     const field = (key, value) => '<td data-label="'+esc(t[key])+'">'+value+'</td>';
     const rtt = r.avg == null ? '—' : '<bdi dir="ltr">'+fmt.format(r.min)+' / <strong>'+fmt.format(r.avg)+'</strong> / '+fmt.format(r.max)+' ms</bdi>';
     const dots = r.sent ? '<span aria-hidden="true" class="gp-dots" dir="ltr">'+
       Array.from({length:Math.min(r.sent,8)}, (_,i)=>i<r.recv?'<i class="hit"></i>':'<i></i>').join('')+'</span>' : '';
     const location = '<tr><th scope="row"><div class="gp-place"><img width="28" height="28" alt="" src="/assets/flags/'+cc+'.svg"><div>'+
-      esc(country(r))+'<small><bdi>'+esc(city)+'</bdi> · <bdi>'+esc(r.node)+'</bdi></small></div></div></th>'+
+      esc(country(r))+'<small><bdi>'+esc(city(r))+'</bdi> · <bdi>'+esc(r.node)+'</bdi></small></div></div></th>'+
       field('status','<span class="gp-state '+status+'">'+esc(t[status])+'</span>');
     const ip = field('ip','<bdi dir="ltr">'+esc(r.ip||'—')+'</bdi>')+'</tr>';
     if (web) {
@@ -69,7 +74,7 @@
   function show() {
     result.hidden = false;
     $('#gp-target').textContent = data.url || data.domain;
-    const rows = data.rows;
+    const rows = data.rows.sort(byLocation);
     const stats = {probes:rows.length,countries:new Set(rows.map(r=>r.cc)).size};
     for (const key of web ? ['yes','redirect','down'] : ['yes','timeout']) {
       stats[key] = rows.filter(r=>group(r)===key).length;

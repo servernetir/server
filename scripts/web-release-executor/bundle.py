@@ -102,6 +102,7 @@ import editorial_seven_scope as editorial_seven
 import blog_covers_scope as blog_covers
 import blog_mobile_scope as blog_mobile
 import blog_hero_scope as blog_hero
+import network_order_scope as network_order
 import network_horizon_scope as network_horizon
 import network_world_scope as network_world
 import ping_brand_scope as ping_brand
@@ -256,6 +257,7 @@ PROFILE_NAMES = {
     blog_covers.RELEASE: blog_covers.RELEASE + '-profile.json',
     blog_mobile.RELEASE: blog_mobile.RELEASE + '-profile.json',
     blog_hero.RELEASE: blog_hero.RELEASE + '-profile.json',
+    network_order.RELEASE: network_order.RELEASE + '-profile.json',
     network_horizon.RELEASE: network_horizon.RELEASE + '-profile.json',
     network_world.RELEASE: network_world.RELEASE + '-profile.json',
     ping_brand.RELEASE: ping_brand.RELEASE + '-profile.json',
@@ -483,6 +485,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      blog_covers.RELEASE,
                                      blog_mobile.RELEASE,
                                      blog_hero.RELEASE,
+                                     network_order.RELEASE,
                                      network_horizon.RELEASE,
                                      network_world.RELEASE,
                                      ping_brand.RELEASE,
@@ -566,6 +569,8 @@ def profile(release=RELEASE):
         require(blog_mobile.matches(enrolled, blog_mobile.PROFILE_DIGEST), 'invalid_blog_mobile_profile')
     if release == blog_hero.RELEASE:
         require(blog_hero.matches(enrolled, blog_hero.PROFILE_DIGEST), 'invalid_blog_hero_profile')
+    if release == network_order.RELEASE:
+        require(network_order.matches(enrolled, network_order.PROFILE_DIGEST), 'invalid_network_order_profile')
     if release == network_horizon.RELEASE:
         require(network_horizon.matches(enrolled, network_horizon.PROFILE_DIGEST), 'invalid_network_horizon_profile')
     if release == network_world.RELEASE:
@@ -1240,6 +1245,9 @@ def validate_scope(rows, enrolled):
         return
     if release == blog_hero.RELEASE:
         require(blog_hero.matches(enrolled, blog_hero.PROFILE_DIGEST) and blog_hero.matches(rows, blog_hero.ROWS_DIGEST), 'invalid_blog_hero_scope')
+        return
+    if release == network_order.RELEASE:
+        require(network_order.matches(enrolled, network_order.PROFILE_DIGEST) and network_order.matches(rows, network_order.ROWS_DIGEST), 'invalid_network_order_scope')
         return
     if release == network_horizon.RELEASE:
         require(network_horizon.matches(enrolled, network_horizon.PROFILE_DIGEST) and network_horizon.matches(rows, network_horizon.ROWS_DIGEST), 'invalid_network_horizon_scope')
