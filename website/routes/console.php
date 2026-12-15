@@ -136,14 +136,11 @@ Schedule::command('content:generate --limit=1 --plan=docs-1405')
     ->dailyAt('16:40')
     ->withoutOverlapping(30);
 
-// Seven-language publication queue. The four windows share a daily request cap.
-foreach (['06:00', '12:30', '17:20', '22:30'] as $translationWindow) {
-    Schedule::command('content:translate-missing --all-locales --limit=6')
-        ->dailyAt($translationWindow)
-        ->timezone('Asia/Tehran')
-        ->runInBackground()
-        ->withoutOverlapping(45);
-}
+// Prepare scheduled posts ahead of their original slot. Shared, persistent USD limits.
+Schedule::command('content:translate-missing --all-locales --limit=6')
+    ->everyFiveMinutes()
+    ->runInBackground()
+    ->withoutOverlapping(90);
 
 // صدور تمدید هر ۱۵ دقیقه؛ هر دو فرمان صدور فاکتور را با قفل مشترک انجام می‌دهند.
 Schedule::command('services:renew-due')

@@ -98,6 +98,7 @@ import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
 import growth_consent_scope as growth_consent
+import editorial_seven_scope as editorial_seven
 import blog_covers_scope as blog_covers
 import blog_mobile_scope as blog_mobile
 import blog_hero_scope as blog_hero
@@ -249,6 +250,7 @@ PROFILE_NAMES = {
     search_cta.RELEASE: search_cta.RELEASE + '-profile.json',
     search_cta_links.RELEASE: search_cta_links.RELEASE + '-profile.json',
     growth_consent.RELEASE: growth_consent.RELEASE + '-profile.json',
+    editorial_seven.RELEASE: editorial_seven.RELEASE + '-profile.json',
     blog_covers.RELEASE: blog_covers.RELEASE + '-profile.json',
     blog_mobile.RELEASE: blog_mobile.RELEASE + '-profile.json',
     blog_hero.RELEASE: blog_hero.RELEASE + '-profile.json',
@@ -473,6 +475,7 @@ REGULAR_SOURCE_RELEASES = frozenset((admin_radar.RELEASE, storage_box_access.REL
                                      search_cta.RELEASE,
                                      search_cta_links.RELEASE,
                                      growth_consent.RELEASE,
+                                     editorial_seven.RELEASE,
                                      blog_covers.RELEASE,
                                      blog_mobile.RELEASE,
                                      blog_hero.RELEASE,
@@ -549,6 +552,8 @@ def profile(release=RELEASE):
         require(platform_docs.matches(enrolled, platform_docs.PROFILE_DIGEST), 'invalid_platform_docs_profile')
     if release == growth_consent.RELEASE:
         require(growth_consent.matches(enrolled, growth_consent.PROFILE_DIGEST), 'invalid_growth_consent_profile')
+    if release == editorial_seven.RELEASE:
+        require(editorial_seven.matches(enrolled, editorial_seven.PROFILE_DIGEST), 'invalid_editorial_seven_profile')
     if release == blog_covers.RELEASE:
         require(blog_covers.matches(enrolled, blog_covers.PROFILE_DIGEST), 'invalid_blog_covers_profile')
     if release == blog_mobile.RELEASE:
@@ -1213,6 +1218,9 @@ def validate_scope(rows, enrolled):
         return
     if release == growth_consent.RELEASE:
         require(growth_consent.matches(enrolled, growth_consent.PROFILE_DIGEST) and growth_consent.matches(rows, growth_consent.ROWS_DIGEST), 'invalid_growth_consent_scope')
+        return
+    if release == editorial_seven.RELEASE:
+        require(editorial_seven.matches(enrolled, editorial_seven.PROFILE_DIGEST) and editorial_seven.matches(rows, editorial_seven.ROWS_DIGEST), 'invalid_editorial_seven_scope')
         return
     if release == blog_covers.RELEASE:
         require(blog_covers.matches(enrolled, blog_covers.PROFILE_DIGEST) and blog_covers.matches(rows, blog_covers.ROWS_DIGEST), 'invalid_blog_covers_scope')

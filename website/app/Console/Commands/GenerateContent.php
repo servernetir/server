@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 
 /**
  * تولید مقاله از روی برنامه‌ی محتوا (resources/content/plan.php).
- * هر مقاله: نگارش فارسی با AI → ترجمه به en/tr → ذخیره به‌صورت پیش‌نویسِ زمان‌بندی‌شده.
+ * هر مقاله: نگارش فارسی با AI → ثبت پیش‌نویس زمان‌بندی‌شده → تکمیل شش زبان دیگر در صف.
  * انتشار واقعی را دستور content:publish-due انجام می‌دهد.
  *
  * زمان‌بندی از `ContentCalendar` می‌آید: سهمیهٔ ۲ تا ۵ مطلب در روز که بینِ
@@ -175,25 +175,7 @@ class GenerateContent extends Command
             ]);
             $this->line('  ✓ فارسی · لینکِ داخلی: '.$links->countInternal($fa['content']));
 
-            foreach (['en', 'tr'] as $loc) {
-                $t = $ai->translate($fa, $loc);
-                if (! $t) {
-                    $this->warn("  ✗ ترجمه‌ی {$loc} ناموفق — بعداً از پنل قابل تولید است");
-
-                    continue;
-                }
-                // عنوان برنامه را ترجیح بده اگر تعریف شده (یکدستی دسته‌بندی و عنوان‌ها)
-                PostTranslation::create([
-                    'post_id' => $post->id, 'locale' => $loc,
-                    'title' => $p[$loc] ?? $t['title'], 'excerpt' => $t['excerpt'],
-                    // لینک‌های داخلی باید در همان زبان بمانند، وگرنه خوانندهٔ
-                    // انگلیسی وسطِ متن به نسخهٔ فارسی پرتاب می‌شود
-                    'content' => $links->localize($t['content'], $loc),
-                    'tags' => $t['tags'], 'auto' => true,
-                ]);
-                $this->line("  ✓ {$loc}");
-            }
-
+            // The metered queue fills all six missing languages even if this process exits.
             $ok++;
             $this->line('  ⏰ انتشار: '.$post->published_at->format('Y-m-d H:i'));
         }
@@ -229,7 +211,7 @@ class GenerateContent extends Command
      * یاد می‌دهد نادیده‌اش بگیرند.)
      *
      * تشخیصِ دقیق: ترجمهٔ **fa** با `auto = true` را فقط همین فرمان می‌نویسد.
-     * `TranslateMissing` فقط en/tr می‌سازد و fa را منبع می‌گیرد؛ seederها و
+     * صف ترجمه نسخهٔ اصلی فارسی را حفظ می‌کند. seederها و
      * ایمپورتِ وردپرس و پنلِ مدیر هیچ‌کدام این پرچم را نمی‌زنند. پس نبودنش
      * یعنی پست را کسِ دیگری ساخته و آن اسلاگ **هرگز** از برنامه در نمی‌آید.
      *

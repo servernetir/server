@@ -37,7 +37,15 @@ class PostController extends Controller
 
     public function save(Request $request, ?Post $post = null): RedirectResponse
     {
-        $data = $request->validate([
+        $translations = [];
+        foreach (array_keys(\App\Services\EditorialTranslator::LANGUAGES) as $language) {
+            if ($language === 'fa') continue;
+            $translations[$language.'_title'] = 'nullable|string|max:200';
+            $translations[$language.'_excerpt'] = 'nullable|string|max:500';
+            $translations[$language.'_content'] = 'nullable|required_with:'.$language.'_title|string';
+            $translations[$language.'_tags'] = 'nullable|string|max:400';
+        }
+        $data = $request->validate($translations + [
             'type'         => 'required|in:blog,kb',
             'slug'         => 'required|string|max:120|regex:~^[a-z0-9\-]+$~',
             'category'     => 'required|string|max:40',
@@ -48,8 +56,6 @@ class PostController extends Controller
             'fa_excerpt'   => 'nullable|string|max:500',
             'fa_content'   => 'required|string',
             'fa_tags'      => 'nullable|string|max:400',
-            'en_title'     => 'nullable|string|max:200', 'en_excerpt' => 'nullable|string|max:500', 'en_content' => 'nullable|string', 'en_tags' => 'nullable|string|max:400',
-            'tr_title'     => 'nullable|string|max:200', 'tr_excerpt' => 'nullable|string|max:500', 'tr_content' => 'nullable|string', 'tr_tags' => 'nullable|string|max:400',
         ]);
 
         // اسلاگ یکتا
@@ -60,8 +66,8 @@ class PostController extends Controller
 
         // Only a new publication request enters the scheduled seven-language check.
         // Leave already public archive entries online while their missing rows are filled.
-        $awaitingTranslations = $data['type'] === 'blog' && $data['status'] === 'published'
-            && ($post?->type !== 'blog' || $post?->status !== 'published');
+        $awaitingTranslations = $data['status'] === 'published'
+            && ($post?->type !== $data['type'] || $post?->status !== 'published');
         $post ??= new Post;
         $post->fill([
             'type'     => $data['type'],
@@ -78,7 +84,7 @@ class PostController extends Controller
         }
         $post->save();
 
-        foreach (['fa', 'en', 'tr'] as $loc) {
+        foreach (array_keys(\App\Services\EditorialTranslator::LANGUAGES) as $loc) {
             $title = trim((string) ($data[$loc.'_title'] ?? ''));
             if ($loc !== 'fa' && $title === '') {
                 continue; // ترجمه‌ی خالی را ذخیره نکن (از دکمه‌ی ترجمه پر می‌شود)
@@ -96,6 +102,10 @@ class PostController extends Controller
         }
 
         BlogRepository::flush();
+        foreach (array_keys(\App\Services\EditorialTranslator::LANGUAGES) as $loc) {
+            \Illuminate\Support\Facades\Cache::forget('blog.index.'.$post->type.'.'.$loc);
+            \Illuminate\Support\Facades\Cache::forget('docs.tree.'.$loc);
+        }
 
         return redirect('/admin/posts?type='.$post->type)->with('ok', $awaitingTranslations
             ? 'مقاله ذخیره شد. پس از تکمیل هر هفت زبان، در نوبت انتشار زمان‌بندی‌شده منتشر می‌شود.'
@@ -111,27 +121,27 @@ class PostController extends Controller
         return redirect('/admin/posts?type='.$type)->with('ok', 'پست حذف شد.');
     }
 
-    /** AJAX: ترجمه‌ی فارسی به en/tr */
+    /** AJAX: ترجمهٔ دستی با همان سقف ماهانه */
     public function translate(Request $request): JsonResponse
     {
         $d = $request->validate([
-            'target'  => 'required|in:en,tr',
+            'target'  => 'required|in:en,tr,az,ar,ru,fr',
             'title'   => 'required|string',
             'excerpt' => 'nullable|string',
             'content' => 'required|string',
             'tags'    => 'nullable|string',
         ]);
-        if (! $this->ai->enabled()) {
-            return response()->json(['ok' => false, 'error' => 'not_configured']);
+        $src = new PostTranslation([
+            'post_id'=>0, 'locale'=>'fa', 'title'=>$d['title'], 'excerpt'=>$d['excerpt']??'',
+            'content'=>$d['content'], 'tags'=>array_values(array_filter(array_map('trim',explode(',',$d['tags']??'')))),
+        ]);
+        try {
+            $res = app(\App\Services\SevenLanguageCopy::class)->make($src,$d['target']);
+            $res['tags'] = implode(', ', $res['tags']);
+            return response()->json(['ok'=>true]+$res);
+        } catch (\Throwable) {
+            return response()->json(['ok'=>false,'error'=>'translation_review']);
         }
-        $res = $this->ai->translate([
-            'title' => $d['title'], 'excerpt' => $d['excerpt'] ?? '', 'content' => $d['content'],
-            'tags' => array_filter(array_map('trim', explode(',', $d['tags'] ?? ''))),
-        ], $d['target']);
-
-        return $res
-            ? response()->json(['ok' => true] + $res + ['tags' => implode(', ', $res['tags'])])
-            : response()->json(['ok' => false, 'error' => 'ai_error']);
     }
 
     /** AJAX: تحلیل سئو */

@@ -3,101 +3,42 @@
 namespace App\Console\Commands;
 
 use App\Models\Post;
-use App\Models\PostTranslation;
-use App\Services\AiContent;
-use App\Services\BlogRepository;
-use App\Services\DocsRepository;
-use App\Services\EditorialTranslationQueue;
-use App\Services\InternalLinks;
+use App\Services\EditorialTranslator;
+use App\Services\SevenLanguageQueue;
+use App\Support\ErrorTracker;
 use Illuminate\Console\Command;
 
-/**
- * تکمیل ترجمه‌های جامانده — اگر ترجمه‌ی en یا tr یک پست به هر دلیلی ساخته نشده باشد.
- */
 class TranslateMissing extends Command
 {
-    protected $signature = 'content:translate-missing {--limit=3 : سقف این اجرا} {--all-locales : صف هفت‌زبانه} {--dry-run : فقط پیش‌نمایش صف}';
+    protected $signature = 'content:translate-missing {--limit=4} {--all-locales} {--dry-run}';
+    protected $description = 'تکمیل ترجمه‌های هفت‌زبانهٔ وبلاگ و مستندات با سقف هزینه';
 
-    protected $description = 'ساخت ترجمه‌های en/tr که جا افتاده‌اند';
-
-    public function handle(AiContent $ai, InternalLinks $links): int
+    public function handle(SevenLanguageQueue $queue): int
     {
-        if ($this->option('all-locales') || $this->option('dry-run')) {
-            $result = app(EditorialTranslationQueue::class)->run((int) $this->option('limit'), (bool) $this->option('dry-run'));
-            $this->line(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
-
-            return $result['state'] === 'provider_missing' ? self::FAILURE : self::SUCCESS;
-        }
-        if (! $ai->enabled()) {
-            $this->error('کلید هوش مصنوعی تنظیم نشده است.');
-
-            return self::FAILURE;
-        }
-
-        $posts = Post::with('translations')->get()
-            ->filter(function (Post $p) {
-                $have = $p->translations->pluck('locale')->all();
-
-                return in_array('fa', $have, true)
-                    && (! in_array('en', $have, true) || ! in_array('tr', $have, true));
-            })
-            ->take(max(1, (int) $this->option('limit')));
-
-        if ($posts->isEmpty()) {
-            $this->info('همه‌ی پست‌ها هر سه زبان را دارند ✓');
-
+        if ($this->option('dry-run')) {
+            $locales=array_keys(EditorialTranslator::LANGUAGES);
+            $missing=[];
+            foreach (Post::whereIn('type',['blog','kb'])->whereIn('status',['published','draft'])
+                ->where(fn($q)=>$q->where('status','published')->orWhereNotNull('published_at')->orWhere('id','<=',701))
+                ->with('translations:id,post_id,locale')->lazyById(60) as $post) {
+                $k=$post->type.'.'.$post->status;
+                $missing[$k]=($missing[$k]??0)+count(array_diff($locales,$post->translations->pluck('locale')->all()));
+            }
+            $this->line(json_encode(['mode'=>'plan','missing'=>$missing]));
             return self::SUCCESS;
         }
-
-        $done = 0;
-        foreach ($posts as $p) {
-            $fa = $p->translations->firstWhere('locale', 'fa');
-            $have = $p->translations->pluck('locale')->all();
-            $this->line('› '.$p->slug);
-
-            foreach (['en', 'tr'] as $loc) {
-                if (in_array($loc, $have, true)) {
-                    continue;
-                }
-                $t = $ai->translate([
-                    'title' => $fa->title, 'excerpt' => $fa->excerpt,
-                    'content' => $fa->content, 'tags' => $fa->tags ?? [],
-                ], $loc);
-
-                if (! $t) {
-                    $this->warn("  ✗ {$loc} ناموفق");
-
-                    continue;
-                }
-                /*
-                 * 🔴 لینک‌ها باید در همان زبان بمانند — همان کاری که
-                 * `content:generate` می‌کند.
-                 *
-                 * این فرمان ترجمه‌های جامانده را پر می‌کند، پس هر مقاله‌ای که
-                 * ترجمه‌اش سرِ تولید شکست خورده باشد از **این** در وارد
-                 * می‌شود. بی‌این خط، خوانندهٔ انگلیسی وسطِ متنِ انگلیسی به
-                 * صفحهٔ فارسی پرتاب می‌شود و سیگنالِ hreflang خنثی می‌شود.
-                 *
-                 * ⚠️ قاعدهٔ ثبت‌شدهٔ پروژه: «هر جا کدی روی یک شاخه تصمیم
-                 * می‌گیرد، بپرس نیمهٔ دیگر چه می‌شود.» محافظ فقط در
-                 * `GenerateContent` گذاشته شده بود و این مسیرِ دوم بی‌صدا
-                 * بی‌محافظ مانده بود.
-                 */
-                PostTranslation::updateOrCreate(
-                    ['post_id' => $p->id, 'locale' => $loc],
-                    ['title' => $t['title'], 'excerpt' => $t['excerpt'],
-                        'content' => $links->localize($t['content'], $loc),
-                        'tags' => $t['tags'], 'auto' => true]
-                );
-                $this->line("  ✓ {$loc}");
-                $done++;
+        try {
+            $summary=$queue->run(max(1,min(12,(int)$this->option('limit'))));
+            $this->line(json_encode($summary));
+            if (array_diff_key($summary,array_flip(['skip','busy','created','changed']))) {
+                ErrorTracker::noteOnce('content','برخی ترجمه‌ها به بررسی نیاز دارند. رسیدهای خصوصی صف هفت‌زبانه را بررسی کنید.',21600);
             }
+            return self::SUCCESS;
+        } catch (\Throwable $e) {
+            $code=preg_match('/^[a-z0-9_]{2,45}$/',$e->getMessage())?$e->getMessage():class_basename($e);
+            $this->error($code);
+            ErrorTracker::noteOnce('content','توقف صف ترجمهٔ محتوای هفت‌زبانه '.$code,3600);
+            return self::FAILURE;
         }
-
-        BlogRepository::flush();
-        DocsRepository::flush();
-        $this->info("ترجمه‌ی ساخته‌شده: {$done}");
-
-        return self::SUCCESS;
     }
 }

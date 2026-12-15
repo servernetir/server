@@ -33,9 +33,12 @@ final class DailyBlogPublicationIntakeTest extends TestCase
         self::assertSame('draft', $article->status);
         self::assertNotNull($article->published_at);
         self::assertNull($save('unfinished', 'blog', 'draft')->published_at);
-        self::assertSame('published', $save('docs-entry', 'kb', 'published')->status);
+        $docs = $save('docs-entry', 'kb', 'published');
+        self::assertSame('draft', $docs->status);
+        self::assertNotNull($docs->published_at);
         $this->artisan('content:publish-due')->assertSuccessful();
         self::assertSame('draft', $article->fresh()->status);
+        self::assertSame('draft', $docs->fresh()->status);
         $article->update(['status' => 'published']);
         self::assertSame('published', $save('new-blog', 'blog', 'published', $article)->status);
         Http::assertNothingSent();
