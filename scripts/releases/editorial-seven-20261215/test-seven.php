@@ -51,6 +51,13 @@ $valid=new ReflectionMethod(SevenLanguageCopy::class,'valid');
 checkSeven(!$valid->invoke(null,'Use PHP 8.4','PHP 8.3','t5'),'version');
 checkSeven(!$valid->invoke(null,'Plain','<img src=x>','t5'),'markup');
 checkSeven($valid->invoke(null,'and the','и','t5'),'short conjunction');
+$langCheck=new ReflectionMethod(SevenLanguageCopy::class,'languageMatches');
+foreach(['fr','ar','ru','tr','az'] as $lang){
+    checkSeven(!$langCheck->invoke(null,str_repeat('این متن فارسی است و برای آزمایش نوشته شده است. ',18),$lang),'wrong language '.$lang);
+}
+checkSeven(!$langCheck->invoke(null,str_repeat('This is the original article and the reader can see this information in the page. ',12),'tr'),'English fallback');
+checkSeven($langCheck->invoke(null,str_repeat('يمكنك تغيير إعدادات التطبيق عبر لوحة التحكم والعودة إلى الصفحة الرئيسية. ',10),'ar'),'Arabic');
+checkSeven($langCheck->invoke(null,str_repeat('Vous pouvez vérifier le serveur et les paramètres de la connexion. ',12),'fr'),'French');
 $meter=new EditorialMeter();
 $db=new PDO('sqlite:'.$root.'/app/private/editorial-seven/meter.db');
 $k=hash('sha256',json_encode([7,'fr',210,'sys','txt']));
