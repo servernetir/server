@@ -168,7 +168,7 @@ class CommunityLandingTest extends TestCase
         $xp = new \DOMXPath($dom);
         self::assertSame(3, $xp->query('//*[@id="community-delivery"]//article')->length);
         self::assertSame(3, $xp->query('//*[@id="community-delivery"]//ol/li')->length);
-        self::assertSame(6, $xp->query('//*[@id="community-faq"]//details')->length);
+        self::assertSame(6, $xp->query('//section[@aria-labelledby="community-faq"]//details')->length);
         self::assertSame('/vps/discord', parse_url($xp->evaluate('string(//*[@id="community-seo-guide"]//a[1]/@href)'), PHP_URL_PATH));
         self::assertSame('/blog/iranian-discord-servers', parse_url($xp->evaluate('string(//*[@id="community-seo-guide"]//a[2]/@href)'), PHP_URL_PATH));
     }
