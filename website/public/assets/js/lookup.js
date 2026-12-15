@@ -204,16 +204,17 @@
       const ir = r.cc === 'ir';
       const val = r.state === 'ok'
         ? `<span class="lkr-yn y" dir="ltr">HTTP ${esc(r.status || '')}</span>`
-        : `<span class="lkr-yn n">${esc(stateTxt[r.state] || r.state)}${r.message ? ' · ' + esc(r.message) : ''}</span>`;
+        : `<span class="lkr-yn n">${esc(r.status ? 'HTTP ' + r.status : stateTxt[r.state] || r.state)}${r.message ? ' · ' + esc(r.message) : ''}</span>`;
       return `<tr${ir ? ' style="background:rgba(52,211,153,.07)"' : ''}>
         <td class="lkr-type">${flag(r.cc)} ${esc(r.country)}${r.city ? ' · ' + esc(r.city) : ''}</td>
         <td>${val}</td>
         <td class="lkr-ttl" dir="ltr">${r.time_ms != null ? faNum(r.time_ms) + ' ' + T.ping_ms : '—'}</td></tr>`;
     }).join('');
-    const badge = T.ch_ok_of.replace(':ok', faNum(d.ok)).replace(':n', faNum(d.nodes));
+    const replies = d.reachable ?? d.rows.filter(r => r.state === 'ok').length;
+    const badge = T.ch_ok_of.replace(':ok', faNum(replies)).replace(':n', faNum(d.nodes));
     const iran = d.iran_ok === null ? ''
       : `<span class="lkr-yn ${d.iran_ok ? 'y' : 'n'}">${d.iran_ok ? T.ch_iran_ok : T.ch_iran_down}</span>`;
-    return `<div class="lkr-ssl ${d.ok > 0 ? (d.ok >= d.answered ? 'good' : 'mid') : 'bad'}">
+    return `<div class="lkr-ssl ${replies > 0 ? (replies >= d.nodes ? 'good' : 'mid') : 'bad'}">
       <div class="lkr-ssl-top"><span class="lkr-ssl-badge">${esc(badge)}</span>${iran}</div>
       <div class="lkr-head" style="margin-top:6px"><b dir="ltr">${esc(d.domain)}</b></div>
       <div class="lkr-tablewrap"><table class="lkr-table">

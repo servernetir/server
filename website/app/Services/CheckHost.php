@@ -52,20 +52,30 @@ class CheckHost
     /** The browser can only refresh a short-lived check started here. */
     public function livePing(string $target, ?string $ticket): array
     {
-        $host = $this->normalizeHost($target);
+        return $this->liveCheck($this->normalizeHost($target), $ticket, false);
+    }
+
+    public function liveHttp(string $target, ?string $ticket): array
+    {
+        return $this->liveCheck($this->webTarget($target), $ticket, true);
+    }
+
+    private function liveCheck(?string $host, ?string $ticket, bool $web): array
+    {
+        $prefix = $web ? 'global-http:' : 'global-ping:';
         if ($host === null) {
             return ['ok' => false, 'error' => 'invalid_domain'];
         }
         if ($ticket === null) {
-            $start = $this->startCheck('check-ping', $host);
+            $start = $this->startCheck($web ? 'check-http' : 'check-ping', $host);
             if (!$start) {
                 return ['ok' => false, 'error' => 'unreachable'];
             }
             $ticket = bin2hex(random_bytes(24));
             $job = ['host' => $host, 'start' => $start, 'time' => time(), 'result' => []];
         } else {
-            $job = cache()->get('global-ping:'.$ticket);
-            if (!$job || $job['host'] !== $host || time() - $job['time'] > 50) {
+            $job = cache()->get($prefix.$ticket);
+            if (!$job || $job['host'] !== $host || time() - $job['time'] > 75) {
                 return ['ok' => false, 'error' => 'expired'];
             }
             $raw = $this->get(self::BASE.'/check-result/'.rawurlencode($job['start']['request_id']));
@@ -76,12 +86,14 @@ class CheckHost
             }
         }
 
-        $report = self::report($host, $job['start'], $job['result']);
-        if ($report['answered'] < $report['nodes'] && time() - $job['time'] < 21) {
-            cache()->put('global-ping:'.$ticket, $job, 55);
+        $report = $web
+            ? self::httpReport($host, $job['start'], $job['result'])
+            : self::report($host, $job['start'], $job['result']);
+        if ($report['answered'] < $report['nodes'] && time() - $job['time'] < ($web ? 52 : 21)) {
+            cache()->put($prefix.$ticket, $job, 80);
             $report['ticket'] = $ticket;
         } else {
-            cache()->forget('global-ping:'.$ticket);
+            cache()->forget($prefix.$ticket);
         }
         return $report;
     }
@@ -175,27 +187,79 @@ class CheckHost
 
     /* ============================================================= HTTP جهانی */
 
+    /** Only the public root is tested. Never forward credentials, query strings or fragments. */
+    private function webTarget(string $target): ?string
+    {
+        $value = trim($target);
+        if (filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            $value = '['.$value.']';
+        }
+        if (!preg_match('~^https?://~i', $value)) {
+            $value = 'https://'.$value;
+        }
+        $parts = parse_url($value);
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass']) || empty($parts['host'])) {
+            return null;
+        }
+        $scheme = strtolower($parts['scheme']);
+        if (isset($parts['port']) && $parts['port'] !== ($scheme === 'https' ? 443 : 80)) {
+            return null;
+        }
+        $host = strtolower($parts['host']);
+        if (str_starts_with($host, '[') && str_ends_with($host, ']')) {
+            $host = substr($host, 1, -1);
+            if (!filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+                return null;
+            }
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            if (!SafeUrl::isPublicIp($host)) {
+                return null;
+            }
+            $host = str_contains($host, ':') ? '['.$host.']' : $host;
+        } else {
+            if (function_exists('idn_to_ascii')) {
+                $host = idn_to_ascii($host) ?: '';
+            }
+            if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+                || !preg_match('/[.][a-z][a-z0-9-]+$/iD', $host)
+                || preg_match('/[.](local|localhost|internal|invalid|test|lan|home)$/iD', $host)) {
+                return null;
+            }
+        }
+        return $scheme.'://'.$host.'/';
+    }
+
     public function http(string $target): array
     {
-        $host = $this->normalizeHost($target);
-        if ($host === null) {
+        $url = $this->webTarget($target);
+        if ($url === null) {
             return ['ok' => false, 'error' => 'invalid_domain'];
         }
-
-        // check-http بدون scheme خودش https می‌زند؛ صریح می‌فرستیم که ابهام نماند
-        $start = $this->startCheck('check-http', 'https://'.$host.'/');
+        $start = $this->startCheck('check-http', $url);
         if ($start === null) {
             return ['ok' => false, 'error' => 'unreachable'];
         }
+        return self::httpReport($url, $start, $this->pollResult($start['request_id']));
+    }
 
-        $result = $this->pollResult($start['request_id']);
+    private static function httpReport(string $url, array $start, array $result): array
+    {
         $rows = self::normalizeHttp($start['nodes'], $result);
-
+        $summary = self::httpSummary($rows);
+        foreach ($rows as $index => $row) {
+            unset($rows[$index]['message']);
+        }
         return [
-            'ok'     => true,
-            'domain' => $host,
-            'rows'   => $rows,
-        ] + self::httpSummary($rows);
+            'ok' => true,
+            'domain' => parse_url($url, PHP_URL_HOST),
+            'url' => $url,
+            'rows' => $rows,
+            'reachable' => $summary['ok'],
+            'answered' => $summary['answered'],
+            'nodes' => $summary['nodes'],
+            'iran_ok' => $summary['iran_ok'],
+        ];
     }
 
     /**
@@ -226,11 +290,15 @@ class CheckHost
                 continue;
             }
 
-            $up = (int) ($first[0] ?? 0) === 1;
-            $rows[] = self::row($node, $cc, $country, $city, $up ? 'ok' : 'down', [
-                'time_ms' => is_numeric($first[1] ?? null) ? (int) round(((float) $first[1]) * 1000) : null,
-                'status'  => isset($first[3]) && $first[3] !== null ? (string) $first[3] : null,
-                'message' => $up ? null : ((string) ($first[2] ?? '') ?: null),
+            $status = is_numeric($first[3] ?? null) ? (int) $first[3] : 0;
+            $code = $status >= 100 && $status <= 599 ? (string) $status : null;
+            $up = $code !== null && $status >= 200 && $status < 400;
+            $state = $up ? 'ok' : ($code !== null || ($first[0] ?? null) === 0 ? 'down' : 'error');
+            $rows[] = self::row($node, $cc, $country, $city, $state, [
+                'time_ms' => is_numeric($first[1] ?? null) && $first[1] >= 0 ? (int) round($first[1] * 1000) : null,
+                'status' => $code,
+                'ip' => is_string($first[4] ?? null) && filter_var($first[4], FILTER_VALIDATE_IP) ? $first[4] : null,
+                'message' => $up ? null : ($first[2] ?? null),
             ]);
         }
 
@@ -240,7 +308,7 @@ class CheckHost
     /** @return array{nodes:int,answered:int,ok:int,iran_ok:bool|null} */
     public static function httpSummary(array $rows): array
     {
-        $iran = array_filter($rows, fn ($r) => $r['cc'] === 'ir' && $r['state'] !== 'pending');
+        $iran = array_filter($rows, fn ($r) => $r['cc'] === 'ir' && in_array($r['state'], ['ok', 'down'], true));
 
         return [
             'nodes'    => count($rows),

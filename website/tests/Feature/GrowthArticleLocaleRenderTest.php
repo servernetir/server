@@ -304,19 +304,21 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 $response = $this->get($path)->assertOk()->assertViewIs('pages.lookup');
                 $dom = $this->xpath($response->getContent());
                 $this->assertDirection($dom, $locale, $dir, $path);
-                $global = $record === 'global-ping';
+                $global = in_array($record, ['global-ping', 'global-http'], true);
                 if ($global) {
                     self::assertDoesNotMatchRegularExpression('/check[-‑ ]?host/i', $response->getContent(), $path.'/public HTML');
-                    $copy = config('global-ping.'.$locale);
+                    $copy = config($record.'.'.$locale);
                     self::assertIsArray($copy, $path.'/direct ping map');
-                    self::assertSame(array_keys(config('global-ping.fa')), array_keys($copy));
+                    self::assertSame(array_keys(config($record.'.fa')), array_keys($copy));
                     $copy['meta_d'] = $copy['lead'];
                     $copy['faq'] = array_map(fn ($n) => ['q' => $copy['q'.$n], 'a' => $copy['a'.$n]], [1, 2, 3]);
                     $copy['placeholder'] = 'servernet.cloud';
                     self::assertSame($locale, $dom->evaluate('string(//*[@id="gp"]/@data-locale)'));
                     self::assertSame($copy['start'], $dom->evaluate('normalize-space(//*[@id="gp-form"]/div/button)'));
                     self::assertSame($copy['input'], $dom->evaluate('string(//label[@for="gp-host"])'));
-                    self::assertSame(5.0, $dom->evaluate('count(//*[@class="gp-orbit"]/img[starts-with(@src,"/assets/flags/")])'));
+                    self::assertSame(6.0, $dom->evaluate('count(//*[@class="gp-orbit"]/img[starts-with(@src,"/assets/flags/")])'));
+                    self::assertSame(0.0, $dom->evaluate('count(//*[@id="gp"]//img[contains(@src,"/flags/ir.svg")])'));
+                    self::assertSame(1.0, $dom->evaluate('count(//*[@id="gp"]//*[@data-sn-home-globe])'));
                     self::assertSame(1.0, $dom->evaluate('count(//script[contains(@src,"global-ping.js")])'));
                 }
                 if ($locale === 'fa' && $record === 'ping') {
@@ -336,8 +338,8 @@ class GrowthArticleLocaleRenderTest extends TestCase
                 self::assertSame('ltr', $dom->evaluate('string('.$input.'/@dir)'), $path.'/technical input direction');
                 if ($global) {
                     self::assertSame(lroute('api.lookup'), $dom->evaluate('string('.$form.'/@data-endpoint)'), $path.'/endpoint');
-                    self::assertSame('chping', $source['kind']);
-                    self::assertStringContainsString("type:'global-ping',live:true", file_get_contents(public_path('assets/js/global-ping.js')));
+                    self::assertSame($record === 'global-http' ? 'chhttp' : 'chping', $source['kind']);
+                    self::assertSame($record, $dom->evaluate('string(//*[@id="gp"]/@data-type)'));
                 } else {
                     self::assertSame($record, $dom->evaluate('string('.$form.'/@data-type)'), $path.'/unchanged type');
                     self::assertSame($source['kind'], $dom->evaluate('string('.$form.'/@data-kind)'), $path.'/unchanged form kind');
