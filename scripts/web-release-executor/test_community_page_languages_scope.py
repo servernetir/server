@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 
-from bundle import ReleaseError, canonical, profile, validate_metadata, validate_scope
+from bundle import REGULAR_SOURCE_RELEASES, ReleaseError, canonical, profile, validate_metadata, validate_scope
 from community_page_languages_scope import RELEASE
 from transaction import validate_transaction_scope
 
@@ -16,6 +16,9 @@ class CommunityPageLanguagesScopeTest(unittest.TestCase):
         overlays = (root / 'reconciliation-overlays.json').read_bytes()
         self.rows, edits = validate_metadata(manifest, overlays, self.enrolled)
         self.assertEqual(edits, {})
+
+    def test_release_uses_the_reviewed_regular_source_directory(self):
+        self.assertIn(RELEASE, REGULAR_SOURCE_RELEASES)
 
     def test_exact_seven_language_page_files_and_template(self):
         self.assertEqual([(r['operation'], r['destination']) for r in self.rows], [
