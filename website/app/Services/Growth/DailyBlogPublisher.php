@@ -9,6 +9,8 @@ use App\Models\PostTranslation;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\BlogRepository;
+use App\Services\BlogLanguageCoverage;
+use App\Services\EditorialTranslator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,7 +55,7 @@ class DailyBlogPublisher
         try {
             $run = DB::table('growth_automation_runs')->where('run_key', $key)->first();
             $state = $run ? json_decode($run->summary, true, 64, JSON_THROW_ON_ERROR) : [];
-            if (in_array($state['stage'] ?? '', ['published', 'blocked'], true)) {
+            if (in_array($state['stage'] ?? '', ['published', 'blocked', 'waiting_translations'], true)) {
                 return $state;
             }
             if (! $run || ($state['stage'] ?? '') === 'waiting_source') {
@@ -172,7 +174,7 @@ class DailyBlogPublisher
                 throw new \RuntimeException('saved_run_missing');
             }
             $state = json_decode($run->summary, true, 64, JSON_THROW_ON_ERROR);
-            if (($state['stage'] ?? '') === 'published') {
+            if (in_array($state['stage'] ?? '', ['published', 'waiting_translations'], true)) {
                 return $this->publicReceipt($state);
             }
             $bundle = [];
@@ -396,6 +398,23 @@ class DailyBlogPublisher
         });
     }
 
+    /** Complete a saved day without planning, repairing or invoking any model. */
+    public function finishTranslations(Post $post): bool
+    {
+        if (! preg_match('/^daily-insight-(\d{4}-\d{2}-\d{2})-/', $post->slug, $match) || ! $this->enabled()) {
+            return false;
+        }
+        $key = 'daily-blog:'.$match[1];
+        return (bool) Cache::lock('growth-center-run', 900)->get(function () use ($key, $post) {
+            $state = json_decode((string) DB::table('growth_automation_runs')->where('run_key', $key)->value('summary'), true);
+            if (($state['stage'] ?? '') !== 'waiting_translations' || ($state['post_id'] ?? null) !== $post->id) {
+                return false;
+            }
+            $job = GrowthJob::findOrFail($state['job_id']);
+            return $this->publish($key, $state, $job, [])['stage'] === 'published';
+        });
+    }
+
     private function publish(string $key, array $state, GrowthJob $job, array $translations): array
     {
         return DB::transaction(function () use ($key, $state, $job, $translations) {
@@ -417,14 +436,35 @@ class DailyBlogPublisher
                 }
             }
             $slug = 'daily-insight-'.substr($key, strlen('daily-blog:'), 10).'-'.(Str::slug(mb_substr($state['source']['title'], 0, 65)) ?: 'technology');
-            if (Post::where('slug', $slug)->exists()) {
-                throw new \RuntimeException('publication_slug_already_exists');
+            if (($saved['stage'] ?? '') !== 'waiting_translations') {
+                if (! $translations || Post::where('slug', $slug)->exists()) {
+                    throw new \RuntimeException('publication_slug_already_exists');
+                }
+                // A due draft participates in the existing translation queue, with no new generation jobs.
+                $post = Post::create(['slug' => $slug, 'type' => 'blog', 'category' => 'news', 'status' => 'draft',
+                    'source' => $state['source']['url'], 'author_id' => null, 'published_at' => now()]);
+                foreach ($translations as $locale => $tr) {
+                    PostTranslation::create(['post_id' => $post->id, 'locale' => $locale, 'auto' => true, 'tags' => []] + $tr);
+                }
+                $state['stage'] = 'waiting_translations';
+                $state['code'] = 'seven_languages_required';
+                $state['post_id'] = $post->id;
+                $state['source_digest'] = $this->sourceDigest($post);
+                unset($state['source']['text'], $state['urls']);
+                $this->save($key, $state);
+
+                return $state;
             }
-            // Atomic: no public post can have only one or two languages.
-            $post = Post::create(['slug' => $slug, 'type' => 'blog', 'category' => 'news', 'status' => 'draft',
-                'source' => $state['source']['url'], 'author_id' => null]);
-            foreach ($translations as $locale => $tr) {
-                PostTranslation::create(['post_id' => $post->id, 'locale' => $locale, 'auto' => true, 'tags' => []] + $tr);
+
+            $post = Post::query()->whereKey($saved['post_id'])->where('slug', $slug)->where('type', 'blog')
+                ->where('source', $saved['source']['url'])->where('status', 'draft')
+                ->where('published_at', '<=', now())->lockForUpdate()->first();
+            if (! $post || $saved !== $state) {
+                return $saved;
+            }
+            $post->setRelation('translations', $post->translations()->lockForUpdate()->get());
+            if (BlogLanguageCoverage::missing($post) || ! hash_equals($saved['source_digest'], $this->sourceDigest($post))) {
+                return $saved;
             }
             $post->update(['status' => 'published', 'published_at' => now()]);
             foreach (($state['locale_contents'] ?? ['fa' => $item->id]) as $locale => $id) {
@@ -436,10 +476,10 @@ class DailyBlogPublisher
             $state['code'] = null;
             $state['post_id'] = $post->id;
             $state['published_at'] = now()->toIso8601String();
-            $state['urls'] = array_map(fn ($l) => 'https://servernet.cloud'.($l === 'fa' ? '' : '/'.$l).'/blog/'.$slug, ['fa', 'en', 'tr']);
+            $state['urls'] = array_map(fn ($l) => 'https://servernet.cloud'.($l === 'fa' ? '' : '/'.$l).'/blog/'.$slug, array_keys(EditorialTranslator::LANGUAGES));
             unset($state['source']['text']);
             $this->save($key, $state);
-            GrowthAudit::record('daily_blog.published', $key, null, ['post_id' => $post->id, 'policy' => 'native-trilingual-v1']);
+            GrowthAudit::record('daily_blog.published', $key, null, ['post_id' => $post->id, 'policy' => 'seven-language-publication-v1']);
             DB::afterCommit(function () use ($post) {
                 BlogRepository::flush();
                 try {
@@ -452,6 +492,12 @@ class DailyBlogPublisher
 
             return $state;
         });
+    }
+
+    private function sourceDigest(Post $post): string
+    {
+        return hash('sha256', serialize($post->translations->whereIn('locale', ['fa', 'en', 'tr'])
+            ->sortBy('locale')->map(fn ($row) => [$row->locale, $row->title, $row->excerpt, $row->content])->values()->all()));
     }
 
     private function save(string $key, array $state): void

@@ -124,6 +124,8 @@ class ContentPipelineTest extends TestCase
      */
     public function test_the_queue_actually_reaches_the_end_of_the_year(): void
     {
+        // Recreate the original 202-day planning horizon independently of the CI clock.
+        $this->travelTo((new ContentCalendar)->endOfPlan()->subDays(202)->startOfDay());
         $this->seedTheAlreadyPublishedBacklog();
 
         $calendar = new ContentCalendar;
@@ -655,7 +657,7 @@ class ContentPipelineTest extends TestCase
 
     public function test_a_fully_translated_post_publishes(): void
     {
-        $p = $this->duePost('all-three', ['fa', 'en', 'tr']);
+        $p = $this->duePost('all-seven', ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar']);
 
         $this->artisan('content:publish-due')->assertSuccessful();
 
@@ -666,9 +668,10 @@ class ContentPipelineTest extends TestCase
      * ⚠️ ولی نگه‌داشتنِ ابدی همان خرابیِ مرداد از درِ دیگر است. بعد از مهلت
      * منتشر می‌شود و صدایش هم درمی‌آید — سکوت هرگز گزینه نیست.
      */
-    public function test_after_the_grace_window_it_publishes_anyway_and_says_so(): void
+    public function test_knowledge_base_retains_its_existing_grace_window(): void
     {
         $p = $this->duePost('stuck-untranslated', ['fa'], now()->subHours(30));
+        $p->update(['type' => 'kb']);
 
         $this->artisan('content:publish-due')
             ->expectsOutputToContain('بدونِ ترجمهٔ کامل منتشر شد')
@@ -687,6 +690,22 @@ class ContentPipelineTest extends TestCase
         $this->assertSame('draft', $p->fresh()->status);
     }
 
+    public function test_seven_distinct_blog_bodies_are_required_even_after_grace_and_incomplete_rows_do_not_starve_ready_posts(): void
+    {
+        $locales = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
+        $three = $this->duePost('three', ['fa', 'en', 'tr'], now()->subDays(3));
+        $copy = $this->duePost('copy', $locales, now()->subDays(2));
+        $copy->translations()->where('locale', 'ar')->update(['content' => '<div>article en</div>']);
+        $blank = $this->duePost('blank', $locales, now()->subDays(2));
+        $blank->translations()->where('locale', 'az')->update(['content' => '<p>&nbsp;</p>']);
+        $ready = $this->duePost('ready-seven', $locales);
+        $this->artisan('content:publish-due --limit=1')->assertSuccessful();
+        foreach ([$three, $copy, $blank] as $held) {
+            $this->assertSame('draft', $held->fresh()->status);
+        }
+        $this->assertSame('published', $ready->fresh()->status);
+    }
+
     private function duePost(string $slug, array $locales, $at = null, ?string $emptyTitleFor = null): Post
     {
         $post = Post::create([
@@ -698,7 +717,7 @@ class ContentPipelineTest extends TestCase
             PostTranslation::create([
                 'post_id' => $post->id, 'locale' => $loc, 'auto' => true,
                 'title' => $loc === $emptyTitleFor ? '' : 'عنوان '.$loc,
-                'content' => '<p>x</p>',
+                'content' => '<p>article '.$loc.'</p>',
             ]);
         }
 
@@ -884,6 +903,11 @@ class ContentPipelineTest extends TestCase
         // نسخهٔ انگلیسی باید لینکش را در همان زبان نگه دارد
         $en = $post->translations->firstWhere('locale', 'en');
         $this->assertStringContainsString('href="/en/webtools"', $en->content);
+
+        $post->translations()->where('locale', 'tr')->update(['content' => '<p>Önce hızı ölçün.</p>']);
+        foreach (['ru' => 'Сначала измерьте скорость', 'fr' => 'Mesurez la vitesse', 'az' => 'Sürəti ölçün', 'ar' => 'قِس السرعة'] as $locale => $title) {
+            $post->translations()->create(['locale' => $locale, 'title' => $title, 'content' => '<p>'.$title.'</p>']);
+        }
 
         // انتشار سررسید ⇒ صفحه بالا می‌آید
         $post->update(['published_at' => now()->subMinute()]);

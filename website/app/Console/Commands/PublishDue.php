@@ -4,6 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\Post;
 use App\Services\BlogRepository;
+use App\Services\BlogLanguageCoverage;
+use App\Services\Growth\DailyBlogPublisher;
+use Illuminate\Support\Facades\DB;
 use App\Services\DocsRepository;
 use Illuminate\Console\Command;
 
@@ -31,62 +34,76 @@ class PublishDue extends Command
 
     public function handle(): int
     {
-        $due = Post::query()
-            ->with('translations')
-            ->where('status', 'draft')
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
-            ->orderBy('published_at')
-            ->limit(max(1, (int) $this->option('limit')))
-            ->get();
-
-        /*
-         * 🔴 مقالهٔ ناقص نباید سه‌زبانه وانمود شود.
-         *
-         * `Post::tr()` وقتی ترجمه نباشد به فارسی برمی‌گردد، و لایوت برای هر سه
-         * زبان hreflang می‌دهد. یعنی مقالهٔ فارسی‌تنها روی `/en/blog/x` با
-         * `lang="en"` سرو می‌شود و همان متنِ فارسی را نشان می‌دهد. از دید گوگل
-         * سه آدرسِ ایندکس‌شدنی با محتوای یکسان و زبانِ اعلام‌شدهٔ غلط — یعنی هم
-         * محتوای تکراری، هم hreflangِ بی‌اعتبار. بدتر از دیرتر منتشر شدن.
-         *
-         * ⚠️ ولی نگه‌داشتنِ ابدی هم جواب نیست: اگر ترجمه برای همیشه خراب باشد،
-         * سایت دوباره ساکت می‌شود — همان خرابیِ مردادی از درِ دیگر. پس مهلت
-         * می‌گیرد، و بعد از مهلت **منتشر می‌شود** و صدایش درمی‌آید.
-         */
-        $held = $due->filter(fn (Post $p) => $this->isIncomplete($p) && ! $this->graceExpired($p));
-
-        foreach ($held as $p) {
-            $this->line('⏸ نگه داشته شد تا ترجمه کامل شود: '.$p->slug
-                .'  (دارد: '.implode('،', $p->translations->pluck('locale')->all()).')');
+        $limit = max(1, (int) $this->option('limit'));
+        $count = 0;
+        // Count actual publications, so held drafts cannot starve the next ready article.
+        $ids = Post::query()->where('status', 'draft')->whereNotNull('published_at')
+            ->where('published_at', '<=', now())->orderBy('published_at')->orderBy('id')->pluck('id');
+        foreach ($ids as $id) {
+            $p = Post::with('translations')->find($id);
+            if (! $p || $p->status !== 'draft' || ! $p->published_at || $p->published_at->isFuture()) {
+                continue;
+            }
+            if ($p->type === 'blog') {
+                $missing = BlogLanguageCoverage::missing($p);
+                if ($missing) {
+                    $this->line('در انتظار ترجمه '.$p->slug.' '.implode(', ', $missing));
+                    continue;
+                }
+                if (str_starts_with($p->slug, 'daily-insight-')) {
+                    try {
+                        if (! app(DailyBlogPublisher::class)->finishTranslations($p)) {
+                            $this->warn('در انتظار تطبیق رسید روزانه '.$p->slug);
+                            continue;
+                        }
+                    } catch (\RuntimeException $error) {
+                        if (! in_array($error->getMessage(), ['operator_changed_content', 'publication_paused'], true)) {
+                            throw $error;
+                        }
+                        $this->warn('نیاز به بازبینی '.$p->slug);
+                        continue;
+                    }
+                } elseif (! DB::transaction(function () use ($id) {
+                    $fresh = Post::whereKey($id)->where('status', 'draft')->where('type', 'blog')
+                        ->where('published_at', '<=', now())->lockForUpdate()->first();
+                    if (! $fresh || str_starts_with($fresh->slug, 'daily-insight-')) {
+                        return false;
+                    }
+                    $fresh->setRelation('translations', $fresh->translations()->lockForUpdate()->get());
+                    return ! BlogLanguageCoverage::missing($fresh) && $fresh->update(['status' => 'published']);
+                })) {
+                    continue;
+                }
+            } else {
+                // Keep the existing knowledge-base publication window.
+                if ($this->isIncomplete($p)) {
+                    if (! $this->graceExpired($p)) {
+                        $this->line('⏸ نگه داشته شد تا ترجمه کامل شود: '.$p->slug);
+                        continue;
+                    }
+                    $missing = array_diff(self::LOCALES, $p->translations->pluck('locale')->all());
+                    $this->warn('⚠️ بدونِ ترجمهٔ کامل منتشر شد (مهلت تمام شد): '.$p->slug.' — نبود: '.implode('، ', $missing));
+                    \App\Support\ErrorTracker::noteOnce('content',
+                        'مقاله بدون ترجمهٔ کامل منتشر شد: '.$p->slug.' (نبود: '.implode(',', $missing).')', 3600);
+                }
+                $p->update(['status' => 'published']);
+            }
+            $this->line('✓ منتشر شد: '.$p->slug);
+            if (++$count >= $limit) {
+                break;
+            }
         }
-
-        $late = $due->filter(fn (Post $p) => $this->isIncomplete($p) && $this->graceExpired($p));
-
-        foreach ($late as $p) {
-            $missing = array_diff(self::LOCALES, $p->translations->pluck('locale')->all());
-            $this->warn('⚠️ بدونِ ترجمهٔ کامل منتشر شد (مهلت تمام شد): '.$p->slug
-                .' — نبود: '.implode('، ', $missing));
-            \App\Support\ErrorTracker::noteOnce('content',
-                'مقاله بدون ترجمهٔ کامل منتشر شد: '.$p->slug.' (نبود: '.implode(',', $missing).')',
-                3600);
-        }
-
-        $due = $due->reject(fn (Post $p) => $held->contains('id', $p->id));
-
-        if ($due->isEmpty()) {
+        if ($count === 0) {
             $this->line('چیزی برای انتشار نیست.');
-
             return self::SUCCESS;
         }
-
-        foreach ($due as $p) {
-            $p->update(['status' => 'published']);
-            $this->line('✓ منتشر شد: '.$p->slug.'  ('.$p->published_at->format('Y-m-d H:i').')');
-        }
-
         BlogRepository::flush();
         DocsRepository::flush();
-        $this->info('منتشر شد: '.$due->count().' مقاله');
+        foreach (array_keys(\App\Services\EditorialTranslator::LANGUAGES) as $locale) {
+            \Illuminate\Support\Facades\Cache::forget('blog.index.blog.'.$locale);
+        }
+        \App\Http\Middleware\PageCache::purge();
+        $this->info('منتشر شد: '.$count.' مقاله');
 
         return self::SUCCESS;
     }
