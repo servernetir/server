@@ -59,7 +59,7 @@ class OrderSummaryController extends Controller
             // Recover only known retired public links. Never substitute a checkout SKU.
             $category = match ($slug) {
                 'backup-2' => 'backup',
-                'download-1', 'download-4' => 'download',
+                'download-1', 'download-2', 'download-3', 'download-4', 'download-5' => 'download',
                 default => null,
             };
             abort_unless($category !== null && in_array(app()->getLocale(), ['fa', 'en', 'tr'], true), 404);
