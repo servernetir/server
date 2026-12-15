@@ -80,7 +80,7 @@
     } else stats.unknown = rows.filter(r=>group(r)==='unknown').length;
     $('#gp-stats').innerHTML = Object.entries(stats).map(([k,v])=>'<div class="'+k+'"><strong>'+num.format(v)+'</strong>'+esc(t[k])+'</div>').join('');
     draw();
-    if (busy) message.textContent = t.running+' '+num.format(data.answered)+' / '+num.format(data.nodes);
+    if (busy) message.textContent = t.running+' \u2066'+num.format(data.answered)+' / '+num.format(data.nodes)+'\u2069';
     else {
       const box = $('#gp-export');
       box.innerHTML = actionsBar();
@@ -124,7 +124,7 @@
     e.preventDefault();
     if (busy) return;
     const query = host.value.trim();
-    if (!query) {message.textContent=t.invalid;return}
+    if (!query) {host.value='';host.reportValidity();return}
     busy=true; data=null; submit.disabled=host.readOnly=true;
     result.hidden=true; $('#gp-export').replaceChildren(); search.value='';
     filters.querySelector('[data-filter=all]').click();
