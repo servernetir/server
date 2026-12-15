@@ -13,6 +13,9 @@ on:
       - 'website/resources/views/pages/ai/home.blade.php'
       - 'website/resources/content/growth/python-hosting-django-flask-deployment.json'
       - 'website/tests/Feature/SearchGrowthExperienceTest.php'
+      - 'website/tests/Feature/N8nTranslationBatchTest.php'
+      - 'website/resources/content/growth/n8n-backup-migration-guide.json'
+      - 'scripts/content-n8n-translations-20261215/**'
       - 'website/tests/Feature/SearchOpportunityNovemberTest.php'
       - 'scripts/search-opportunities-20261128/**'
       - 'scripts/symfony-patch-20261128/**'
@@ -59,6 +62,9 @@ on:
       - 'website/resources/views/pages/ai/home.blade.php'
       - 'website/resources/content/growth/python-hosting-django-flask-deployment.json'
       - 'website/tests/Feature/SearchGrowthExperienceTest.php'
+      - 'website/tests/Feature/N8nTranslationBatchTest.php'
+      - 'website/resources/content/growth/n8n-backup-migration-guide.json'
+      - 'scripts/content-n8n-translations-20261215/**'
       - 'website/tests/Feature/SearchOpportunityNovemberTest.php'
       - 'scripts/search-opportunities-20261128/**'
       - 'scripts/symfony-patch-20261128/**'
@@ -176,6 +182,9 @@ jobs:
           composer install --prefer-dist --no-progress --no-scripts --no-plugins
           composer check-platform-reqs
           php artisan package:discover --ansi
+      - name: Verify fixed n8n content batch and exact rollback
+        working-directory: website
+        run: vendor/bin/phpunit tests/Feature/N8nTranslationBatchTest.php --display-warnings --fail-on-warning --colors=never
       - name: Lint and exercise commercial pages without provider requests
         working-directory: website
         run: |
