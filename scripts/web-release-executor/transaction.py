@@ -28,6 +28,7 @@ import community_specs_languages_scope as community_specs_languages
 import compute_discovery_stock_scope as compute_discovery_stock
 import hourly_fonts_locale_scope as hourly_fonts_locale
 import retired_download_links_scope as retired_download_links
+import menu_terms_scope as menu_terms
 import compute_discovery_scope as compute_discovery
 import search_cta_scope as search_cta
 import search_cta_links_scope as search_cta_links
@@ -396,6 +397,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_hourly_fonts_locale_transaction_scope')
     if release == retired_download_links.RELEASE and not retired_download_links.matches(rows, retired_download_links.ROWS_DIGEST):
         raise ReleaseError('invalid_retired_download_links_transaction_scope')
+    if release == menu_terms.RELEASE and not menu_terms.matches(rows, menu_terms.ROWS_DIGEST):
+        raise ReleaseError('invalid_menu_terms_transaction_scope')
     if release == search_cta_links.RELEASE and not search_cta_links.matches(rows, search_cta_links.ROWS_DIGEST):
         raise ReleaseError('invalid_search_cta_links_transaction_scope')
     if release == search_cta.RELEASE and not search_cta.matches(rows, search_cta.ROWS_DIGEST):
