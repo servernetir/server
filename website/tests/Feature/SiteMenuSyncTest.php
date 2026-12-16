@@ -241,10 +241,7 @@ class SiteMenuSyncTest extends TestCase
         $before = config('servernet.mega');
         $after = app(SiteMenu::class)->mega();
 
-        // The Persian product is the only change outside the live VPS catalogue.
-        $readyApps = array_search('One-click apps', array_column($before['cloud']['groups'], 'en'), true);
-        $this->assertNotFalse($readyApps);
-        $before['cloud']['groups'][$readyApps]['items'][] = ['route' => ['community.show'], 'fa' => 'گفت‌وگوی سرورنت'];
+        // The seven-language Community product is part of the stable source menu.
         foreach (array_keys($before) as $key) {
             if ($key === 'vps') {
                 continue;
@@ -459,8 +456,11 @@ class SiteMenuSyncTest extends TestCase
 
         app()->setLocale('en');
         $english = app(SiteMenu::class)->mega();
-        foreach ($english['cloud']['groups'] as $group) {
-            $this->assertNotContains(['community.show'], array_column($group['items'], 'route'));
+        $communityItems = collect($english['cloud']['groups'])->flatMap(fn ($group) => $group['items'] ?? [])
+            ->filter(fn ($item) => ($item['route'] ?? null) === ['community.show'])->values();
+        $this->assertCount(1, $communityItems);
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $this->assertNotSame('', trim((string) $communityItems->first()[$locale]), $locale);
         }
 
         // نه کشورِ زنده دوتا شده، نه لینکِ فراگیر

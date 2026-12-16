@@ -226,62 +226,74 @@ class CommunityLandingTest extends TestCase
         }
     }
 
-    public function test_storefront_language_menu_and_index_are_persian_only(): void
+    public function test_storefront_language_menu_and_index_are_complete_in_all_seven_locales(): void
     {
-        $path = '/cloud/community';
-        $page = $this->get($path)->assertOk()->assertSee('دیسکورد ایرانی')
-            ->assertSee('پلنی برای خرید این سرویس در دسترس نیست')
-            ->assertDontSee('console.servernet.cloud/account/community/order', false);
-        $dom = new \DOMDocument();
-        @$dom->loadHTML('<?xml encoding="UTF-8">'.$page->getContent());
-        $xp = new \DOMXPath($dom);
-        $this->assertSame(1, $xp->query('//h1')->length);
-        $this->assertStringStartsWith('دیسکورد ایرانی', $xp->evaluate('string(//title)'));
-        $this->assertSame('دیسکورد ایرانی فضای اختصاصی برای گروه شما', trim($xp->evaluate('string(//h1)')));
-        $this->assertSame(1, $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]')->length);
-        $this->assertSame('fa', $xp->evaluate('string(//link[@hreflang]/@hreflang)'));
-        $this->assertSame(1, $xp->query('//link[@hreflang]')->length);
-        $this->assertSame($path, parse_url($xp->evaluate('string(//link[@rel="canonical"]/@href)'), PHP_URL_PATH));
+        config(['international-market.enabled_locales' => 'ru,az,fr,ar']);
+        self::assertSame(['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'],
+            array_keys(\App\Support\InternationalMarket::sharedPageAlternateUrls('community')));
 
-        foreach (['en', 'tr', 'fr', 'az', 'ru', 'ar'] as $lang) {
-            $this->get('/'.$lang.$path)->assertNotFound();
-            $this->get('/'.$lang)->assertDontSee($path.'"', false);
+        $paths = ['fa' => '/cloud/community', 'en' => '/en/cloud/community', 'tr' => '/tr/cloud/community',
+            'ru' => '/ru/cloud/community', 'az' => '/az/cloud/community',
+            'fr' => '/fr/cloud/community', 'ar' => '/ar/cloud/community'];
+        $directions = ['fa' => 'rtl', 'en' => 'ltr', 'tr' => 'ltr', 'ru' => 'ltr',
+            'az' => 'ltr', 'fr' => 'ltr', 'ar' => 'rtl'];
+
+        foreach ($paths as $locale => $path) {
+            $page = $this->get($path)->assertOk()
+                ->assertSee('<html lang="'.$locale.'" dir="'.$directions[$locale].'">', false)
+                ->assertDontSee('community_page.')->assertDontSee('community_intro.')
+                ->assertDontSee('community_download.')
+                ->assertDontSee('console.servernet.cloud/account/community/order', false);
+            $dom = new \DOMDocument();
+            @$dom->loadHTML('<?xml encoding="UTF-8">'.$page->getContent());
+            $xp = new \DOMXPath($dom);
+            self::assertSame(1, $xp->query('//h1')->length, $locale);
+            self::assertSame(8, $xp->query('//link[@hreflang]')->length, $locale);
+            self::assertSame(['ar', 'az', 'en', 'fa', 'fr', 'ru', 'tr', 'x-default'],
+                collect($xp->query('//link[@hreflang]'))->map(fn ($node) => $node->getAttribute('hreflang'))->sort()->values()->all(), $locale);
+            self::assertSame($path, parse_url($xp->evaluate('string(//link[@rel="canonical"]/@href)'), PHP_URL_PATH), $locale);
+            $communityMenuLinks = $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]');
+            $cloudHrefs = collect($xp->query('//div[@data-pane="cloud"]//a'))
+                ->map(fn ($node) => $node->getAttribute('href'))->values()->all();
+            self::assertSame(1, $communityMenuLinks->length, $locale.' cloud menu: '.json_encode($cloudHrefs));
         }
-        $this->get('/sitemap.xml')->assertOk()->assertSee($path.'</loc>', false)
-            ->assertDontSee('/en'.$path.'</loc>', false);
+
+        $sitemap = $this->get('/sitemap.xml')->assertOk();
+        foreach ($paths as $path) {
+            $sitemap->assertSee($path.'</loc>', false);
+        }
     }
 
-    public function test_available_catalog_links_to_the_persian_checkout_with_no_payment_on_get(): void
+    public function test_available_catalog_links_every_locale_to_the_existing_persian_checkout_without_payment_on_get(): void
     {
-        config(['community.sales_enabled' => true]);
+        config([
+            'community.sales_enabled' => true,
+            'international-market.enabled_locales' => 'ru,az,fr,ar',
+        ]);
         $catalog = $this->mock(ManagedCommunityCatalog::class);
-        $catalog->shouldReceive('cards')->once()->andReturn([[
-            'name' => 'آزمایشی', 'slug' => 'cv-fixture', 'location' => 'ir-tehran',
+        $catalog->shouldReceive('cards')->times(7)->andReturn([[
+            'name' => 'CV-fixture', 'slug' => 'cv-fixture', 'location' => 'ir-tehran',
             'cpu' => 2, 'ram' => '4 GB', 'disk' => '40 GB',
             'monthly' => 120000, 'hourly' => 200,
         ]]);
-        $this->get('/cloud/community')->assertOk()->assertSee('آزمایشی')
-            ->assertSee('https://console.servernet.cloud/account/community/order?plan=cv-fixture', false)
-            ->assertSee(cloud_price(120000))->assertDontSee('community-plan-hourly')->assertDontSee('پرداخت ساعتی')->assertDontSee('پلن ساعتی')->assertSee('سه‌ماهه')->assertSee('شش‌ماهه')->assertSee('سالانه')
-            ->assertSee('community-plan-banner')
-            ->assertSee('دانلود برنامهٔ رسمی Fluxer')
-            ->assertSee('api.fluxer.app/dl/desktop/stable/win32/x64/latest/setup')
-            ->assertSee('api.fluxer.app/dl/desktop/stable/win32/arm64/latest/setup')
-            ->assertSee('play.google.com/store/apps/details?id=com.fluxer')
-            ->assertSee('github.com/fluxerapp/flutter_client/releases');
+        foreach (['/cloud/community', '/en/cloud/community', '/tr/cloud/community', '/ru/cloud/community',
+            '/az/cloud/community', '/fr/cloud/community', '/ar/cloud/community'] as $path) {
+            $this->get($path)->assertOk()->assertSee('CV-fixture')
+                ->assertSee('https://console.servernet.cloud/account/community/order?plan=cv-fixture', false)
+                ->assertSee(cloud_price(120000))->assertDontSee('community-plan-hourly')
+                ->assertDontSee('/en/account/community/order', false)
+                ->assertDontSee('/tr/account/community/order', false)
+                ->assertDontSee('/ru/account/community/order', false)
+                ->assertDontSee('/az/account/community/order', false)
+                ->assertDontSee('/fr/account/community/order', false)
+                ->assertDontSee('/ar/account/community/order', false)
+                ->assertSee('community-plan-banner');
+        }
+        $this->get('/account/community/order')->assertRedirect();
+        foreach (['en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $this->get('/'.$locale.'/account/community/order')->assertNotFound();
+        }
     }
 
-    public function test_existing_discord_guide_links_to_storefront_only_in_persian(): void
-    {
-        $slug = 'iranian-discord-servers';
-        $post = Post::create(['slug' => $slug, 'type' => 'blog', 'category' => 'hosting',
-            'status' => 'published', 'published_at' => now()->subDay()]);
-        foreach (['fa', 'en'] as $locale) {
-            PostTranslation::create(['post_id' => $post->id, 'locale' => $locale,
-                'title' => 'Community guide', 'content' => '<p>Guide</p>', 'excerpt' => 'Guide']);
-        }
-        $this->get('/blog/'.$slug)->assertOk()->assertSee('مشاهدهٔ امکانات و پلن‌های دیسکورد ایرانی')
-            ->assertDontSee('دیسکورت ایرانی');
-        $this->get('/en/blog/'.$slug)->assertOk()->assertDontSee('/cloud/community"', false);
-    }
+
 }

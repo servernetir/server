@@ -92,6 +92,7 @@
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
         request()->routeIs('gpu', 'en.gpu', 'tr.gpu') => \App\Support\InternationalMarket::sharedPageAlternateUrls('gpu'),
+        request()->routeIs('community.show', 'en.community.show', 'tr.community.show') => \App\Support\InternationalMarket::sharedPageAlternateUrls('community'),
         $isCompactMarket => $marketAlternates,
         $detailAlternates !== [] => $detailAlternates,
         ! empty($altUrls) && is_array($altUrls) => $altUrls,

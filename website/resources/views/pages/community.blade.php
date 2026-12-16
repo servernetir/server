@@ -1,6 +1,5 @@
 @extends('layouts.site')
 
-@section('faOnly', true)
 @section('title', __('community_page.meta_title'))
 @section('description', __('community_page.meta_description'))
 
@@ -127,7 +126,7 @@
                 'plan' => $plan,
                 'index' => $loop->index,
                 'single' => count($plans) === 1,
-                'planHref' => console_lroute('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : []),
+                'planHref' => 'https://console.servernet.cloud'.route('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : [], false),
             ])
           @endforeach
         </div>

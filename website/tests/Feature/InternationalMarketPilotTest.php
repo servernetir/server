@@ -278,7 +278,7 @@ class InternationalMarketPilotTest extends TestCase
         config(['international-market.enabled_locales' => 'ru,az']);
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'international.'));
         $paths = array_column(InternationalMarket::PAGES, 'path');
-        array_push($paths, '/contact', '/hosting/python', '/developers/platform/openapi.json');
+        array_push($paths, '/contact', '/hosting/python', '/cloud/community', '/developers/platform/openapi.json');
         array_push($paths, '/parts/{category}/{slug}', '/servers/{slug}', '/docs/{slug}', '/blog/{slug}');
         array_push($paths, ...array_column(InternationalMarket::menuProducts(), 'path'));
         array_push($paths, ...array_column(InternationalMarket::storagePages(), 'path'));

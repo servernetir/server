@@ -621,7 +621,8 @@ class SiteController extends Controller
             $urls[] = ['loc' => route($name, $params), 'lastmod' => null];
         };
 
-        $addFa('community.show');
+        // Community now has complete reciprocal pages in all established locales.
+        $add('community.show');
         $addFa('urmia.hub');
         foreach (array_keys((array) config('urmia.pages')) as $slug) {
             $addFa('urmia.page', $slug);
