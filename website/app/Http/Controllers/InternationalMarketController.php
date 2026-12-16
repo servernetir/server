@@ -79,6 +79,10 @@ final class InternationalMarketController extends Controller
             return app(ManagedN8nController::class)->landing()->with($market + ['marketFullHome' => true]);
         }
 
+        if ($shared && $marketPage === 'community') {
+            return app(CommunityPageController::class)->show()->with($market + ['marketFullHome' => true]);
+        }
+
         if ($sharedHome) {
             return app(SiteController::class)->home()->with($market + ['marketFullHome' => true]);
         }

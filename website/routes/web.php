@@ -24,6 +24,7 @@ use App\Http\Controllers\Auth;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\CommunityPageController;
 use App\Http\Controllers\DomainCheckController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\PartsShopController;
@@ -57,6 +58,7 @@ $site = function (): void {
     require __DIR__.'/identity-site.php';
     require __DIR__.'/email-marketing-public.php';
     Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::get('/cloud/community', [CommunityPageController::class, 'show'])->name('community.show');
     Route::view('/crypto-hosting', 'pages.crypto-hosting')->name('crypto-hosting');
     Route::get('/studio/download', \App\Http\Controllers\Ai\StudioDownloadsController::class)->name('studio.download');
     // [ai-storefront:start]
@@ -799,16 +801,6 @@ $site = function (): void {
         Route::get('/tickets/{ticket}/att/{attachment}', [Account\TicketController::class, 'attachment'])->name('ticket.attachment');
     });
 };
-
-// The independent community storefront is a Persian-market service.
-Route::get('/cloud/community', static function () {
-    // The independently deployable storefront can open before checkout and delivery are installed.
-    $canOrder = config('community.sales_enabled', false) && Route::has('account.community.store')
-        && class_exists(\App\Services\Cloud\ManagedCommunityCatalog::class);
-    $plans = $canOrder ? app(\App\Services\Cloud\ManagedCommunityCatalog::class)->cards() : [];
-
-    return view('pages.community', ['plans' => $plans]);
-})->middleware('locale:fa')->name('community.show');
 
 Route::get('/account/community/order', \App\Http\Controllers\Account\CommunityStoreController::class)
     ->middleware(['locale:fa', 'auth:customer', \App\Http\Middleware\EnsureCustomerActive::class,

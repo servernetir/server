@@ -127,7 +127,7 @@
                 'plan' => $plan,
                 'index' => $loop->index,
                 'single' => count($plans) === 1,
-                'planHref' => console_lroute('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : []),
+                'planHref' => 'https://console.servernet.cloud'.route('account.community.store', isset($plan['slug']) ? ['plan' => $plan['slug']] : [], false),
             ])
           @endforeach
         </div>

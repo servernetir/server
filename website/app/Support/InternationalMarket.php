@@ -44,6 +44,7 @@ final class InternationalMarket
     private const SHARED_ONLY_PAGES = [
         'contact' => ['path' => '/contact', 'catalog' => 'en.contact', 'params' => []],
         'python' => ['path' => '/hosting/python', 'catalog' => 'en.hosting', 'params' => ['slug' => 'python']],
+        'community' => ['path' => '/cloud/community', 'catalog' => 'en.community.show', 'params' => []],
     ];
 
     /** Only products using the standard storefront. Storage and n8n have separate controllers. */
@@ -127,10 +128,14 @@ final class InternationalMarket
     }
 
     /** Real site pages a shared-home language may render in full. */
-    public const SHARED_PAGES = ['hourly', 'gpu', 'contact', 'python', 'n8n'];
+    public const SHARED_PAGES = ['hourly', 'gpu', 'contact', 'python', 'n8n', 'community'];
 
     /** A shared page is advertised only when its own copy is really translated. */
     private const SHARED_PAGE_KEYS = [
+        'community' => ['community_intro.title', 'community_intro.intro', 'community_intro.features',
+            'community_download.title', 'community_download.intro', 'community_page.meta_title',
+            'community_page.meta_description', 'community_page.plans_title', 'community_page.faq_title',
+            'community_page.closing_title'],
         'n8n' => ['n8n.title', 'n8n.description', 'n8n.hero_title', 'n8n.configure_title',
             'n8n.country_step', 'n8n.package_step', 'n8n.details_step', 'search-growth.n8n.title'],
         'python' => ['hosting-product.git_deploy', 'ui.cvb_s4', 'ui.bill_monthly', 'ui.bill_yearly',
