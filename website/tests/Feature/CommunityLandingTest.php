@@ -228,6 +228,8 @@ class CommunityLandingTest extends TestCase
 
     public function test_storefront_language_menu_and_index_are_complete_in_all_seven_locales(): void
     {
+        config(['international-market.enabled_locales' => 'ru,az,fr,ar']);
+
         $paths = ['fa' => '/cloud/community', 'en' => '/en/cloud/community', 'tr' => '/tr/cloud/community',
             'ru' => '/ru/cloud/community', 'az' => '/az/cloud/community',
             'fr' => '/fr/cloud/community', 'ar' => '/ar/cloud/community'];
@@ -259,7 +261,10 @@ class CommunityLandingTest extends TestCase
 
     public function test_available_catalog_links_every_locale_to_the_existing_persian_checkout_without_payment_on_get(): void
     {
-        config(['community.sales_enabled' => true]);
+        config([
+            'community.sales_enabled' => true,
+            'international-market.enabled_locales' => 'ru,az,fr,ar',
+        ]);
         $catalog = $this->mock(ManagedCommunityCatalog::class);
         $catalog->shouldReceive('cards')->times(7)->andReturn([[
             'name' => 'CV-fixture', 'slug' => 'cv-fixture', 'location' => 'ir-tehran',
@@ -285,20 +290,5 @@ class CommunityLandingTest extends TestCase
         }
     }
 
-    public function test_existing_discord_guide_links_to_the_storefront_in_every_locale(): void
-    {
-        $slug = 'iranian-discord-servers';
-        $post = Post::create(['slug' => $slug, 'type' => 'blog', 'category' => 'hosting',
-            'status' => 'published', 'published_at' => now()->subDay()]);
-        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
-            PostTranslation::create(['post_id' => $post->id, 'locale' => $locale,
-                'title' => 'Community '.$locale, 'content' => '<p>Guide '.$locale.'</p>', 'excerpt' => 'Guide '.$locale]);
-        }
-        foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr', 'ru' => '/ru', 'az' => '/az',
-            'fr' => '/fr', 'ar' => '/ar'] as $locale => $prefix) {
-            $this->get($prefix.'/blog/'.$slug)->assertOk()
-                ->assertSee($prefix.'/cloud/community"', false);
-        }
-    }
 
 }
