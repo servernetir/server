@@ -259,6 +259,12 @@ jobs:
           ref: 97e1ea458241bb10912c5a75f6a3d15a2c8f69a8
           path: application
           persist-credentials: false
+      - name: Checkout pinned fresh application inputs for comparison
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 39c581e8ee30bb1829b024e2553627de538b5dbc
+          path: application-current
+          persist-credentials: false
       - name: Rehearse real application Composer metadata without application boot
         shell: bash
         run: |
@@ -278,6 +284,7 @@ jobs:
               return hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest()
           root=Path(os.environ["RUNNER_TEMP"])/"exact-delta"
           src=Path("application/website").resolve()
+          selected_sha="97e1ea458241bb10912c5a75f6a3d15a2c8f69a8"
           inputs=("app","database/factories","database/seeders")
           expected={
               "vendor/autoload.php":"f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439",
@@ -323,7 +330,76 @@ jobs:
                   pass
               else:
                   raise ValueError("classmap parser accepted invalid fixture")
-          result={}
+          # Compare only reviewed immutable Git inputs, in disposable CI trees.
+          # The live classmap is not exported and the original exact-byte gate is unchanged.
+          candidates=[
+              ("historical-baseline",Path("baseline/website").resolve(),"5b69c756d59c3f6ec6f647c231b0ce003f75444c"),
+              ("previous-application",src,selected_sha),
+              ("fresh-application",Path("application-current/website").resolve(),"39c581e8ee30bb1829b024e2553627de538b5dbc"),
+          ]
+          live_groups={
+              "app/Auth":[1,"ed5880511f074044cf7767138326826591ab70732fab43ed958466f34c3b6247"],
+              "app/Console":[125,"0b55e600e3387093b30012a773f237d5b4dbfb9ec9561fe03b7c8360f4219aa3"],
+              "app/Http":[188,"44e7b4349cd44f8b5e9cd5afc46b288363ce1fac18ecf2c781d81845b8fa158d"],
+              "app/Mail":[6,"de684b228da940bff00b4009838758272ae932ad2241f21a03fb99b026ccff2f"],
+              "app/Mcp":[14,"7ff0fc73e2db3fe6d3d2169394144fec88dc1e290f2186e18b10d0468cb456f5"],
+              "app/Models":[127,"43d808cf3800c4142a471848f384c6d9db54939ff0503af5c728abc02198ce70"],
+              "app/Providers":[3,"e5f00430a6c0e7bf2969b321d127fc07103184512d2a8c252a3c5fa63eeac9dc"],
+              "app/Services":[498,"8d987c8355a444719ffd3c291155d3e99ad58980aa58cfe3eb253e0aa54b082b"],
+              "app/Support":[30,"6e0308c1aecc2c49c69e1a39a7d92c10882bc2825426c5c230accb238753a038"],
+              "database/factories":[1,"30724eaca94041d0410684279f55b13af33f70ca15e2caa12c1e0eea22c6a80c"],
+              "database/seeders":[8,"aa87f1a7db78f6d4a8439973cf26c5ffc779490a55062f31865b6317f38ba6ca"],
+          }
+          def grouped(mapping):
+              groups={}
+              for name,path in mapping.items():
+                  require(path.startswith("baseDir:/"),"invalid app class base")
+                  key="/".join(path[len("baseDir:/"):].split("/")[:2])
+                  groups.setdefault(key,{})[name]=path
+              return {k:[len(g),digest(g)] for k,g in groups.items()}
+          def eligible(hashes,app,vendor):
+              return (hashes==expected and len(app)==1001 and len(vendor)==5834
+                      and digest(app)=="7cc2082962077dc686a7ded484ea2671a9a08dd9fb93ac1d62f91be14e1fe2cf"
+                      and digest(vendor)=="fd88ae9b17b00c5a09dcd8bf4a95172e1acdc218ed457becc9b0f357ceff1821"
+                      and grouped(app)==live_groups)
+          require(sum(v[0] for v in live_groups.values())==1001,"inconsistent observed group count")
+          # A partial preimage cannot qualify even if one of the files matches.
+          require(not eligible(expected,{},{}),"empty application accepted")
+          require(not eligible({}, {}, {}),"missing metadata accepted")
+          require(grouped({"X":"baseDir:/app/Example/Foo.php"})=={"app/Example":[1,digest({"X":"baseDir:/app/Example/Foo.php"})]},"grouping fixture")
+          probes={}
+          exact=[]
+          for label,origin,commit in candidates:
+              require(subprocess.check_output(["git","-C",str(origin.parent),"rev-parse","HEAD"],text=True).strip()==commit,"candidate checkout drift")
+              manifest=json.loads((origin/"composer.json").read_text())
+              if manifest["autoload"]!=production_manifest["autoload"] or manifest["config"]["optimize-autoloader"]!=True:
+                  probes[label]={"sha":commit,"manifest_compatible":False}
+                  continue
+              dst=root/("probe-"+label)
+              dst.mkdir(exist_ok=False)
+              for name in ("composer.json","composer.lock"):
+                  shutil.copyfile(root/"before"/name,dst/name)
+              shutil.copytree(root/"before/vendor",dst/"vendor")
+              for rel in inputs:
+                  source=origin/rel
+                  require(source.is_dir() and not source.is_symlink(),"missing probe input")
+                  require(not any(p.is_symlink() for p in source.rglob("*")),"symlink in probe input")
+                  shutil.copytree(source,dst/rel)
+              subprocess.run(["composer","dump-autoload","--no-dev","--no-scripts","--no-plugins","--no-interaction","--optimize"],cwd=dst,check=True)
+              require(sha(dst/"composer.lock")==sha(root/"before/composer.lock"),"probe lock mutated")
+              pa,pv=maps((dst/"vendor/composer/autoload_classmap.php").read_text())
+              hashes={p:sha(dst/p) for p in expected}
+              pg=grouped(pa)
+              matched=eligible(hashes,pa,pv)
+              probes[label]={"sha":commit,"manifest_compatible":True,"app_count":len(pa),"vendor_count":len(pv),"groups":{k:{"count":pg.get(k,[0])[0],"matches_live":pg.get(k)==live_groups.get(k)} for k in sorted(pg.keys()|live_groups.keys())},"metadata_matches":{k:hashes[k]==expected[k] for k in expected},"exact":matched}
+              if matched:
+                  exact.append((origin,commit))
+          # Select a whole immutable snapshot only, never synthesize mixed source.
+          # If no candidate reproduces all bytes, leave the original strict gate to fail.
+          if exact:
+              src,selected_sha=exact[0]
+          print("Pinned source preimage probes:",json.dumps(probes,sort_keys=True))
+          result={"source_probes":probes,"selected_exact_source":bool(exact)}
           variants={}
           for label in ("before","after"):
               dst=root/("real-"+label)
@@ -349,10 +425,10 @@ jobs:
           changed=sorted(p for p in m.keys()|mm.keys() if m.get(p)!=mm.get(p))
           allowed=["vendor/composer/"+p for p in ("autoload_classmap.php","autoload_files.php","autoload_psr4.php","autoload_static.php","installed.json","installed.php")]
           exact_preimage=all(before_matches.values()) and len(m)==12 and len(a)==1001 and len(v)==5834 and digest(a)=="7cc2082962077dc686a7ded484ea2671a9a08dd9fb93ac1d62f91be14e1fe2cf" and digest(v)=="fd88ae9b17b00c5a09dcd8bf4a95172e1acdc218ed457becc9b0f357ceff1821"
-          result.update({"application_source_sha":"97e1ea458241bb10912c5a75f6a3d15a2c8f69a8","before_matches_live":before_matches,"changed_metadata":changed,"application_mapping_preserved":a==aa,"exact_live_preimage":exact_preimage,"bounded_metadata_delta":changed==sorted(allowed),"production_install_authorized":False})
+          result.update({"application_source_sha":selected_sha,"before_matches_live":before_matches,"changed_metadata":changed,"application_mapping_preserved":a==aa,"exact_live_preimage":exact_preimage,"bounded_metadata_delta":changed==sorted(allowed),"production_install_authorized":False})
           (root/"real-application-metadata.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
           print(json.dumps({k:result[k] for k in ("before_matches_live","changed_metadata","application_mapping_preserved","exact_live_preimage","bounded_metadata_delta")},sort_keys=True))
-          require(exact_preimage,"current Git application inputs do not reproduce the observed live metadata")
+          require(bool(exact) and exact_preimage,"no pinned Git application snapshot reproduces the observed live metadata")
           require(a==aa,"application classmap changed under vendor upgrade")
           require(changed==sorted(allowed),"generated metadata delta differs from reviewed scope")
           PY
