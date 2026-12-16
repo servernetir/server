@@ -101,9 +101,13 @@ class SiteMenu
             }
             $items = array_values(array_filter($group['items'], static fn (array $item) =>
                 ($item['route'] ?? null) !== ['community.show']));
-            if (app()->isLocale('fa')) {
-                $items[] = ['route' => ['community.show'], 'fa' => 'گفت‌وگوی سرورنت'];
-            }
+            $items[] = [
+                'route' => ['community.show'], 'new' => true,
+                'fa' => 'سرور جامعهٔ خصوصی', 'en' => 'Private Community Server',
+                'tr' => 'Özel Topluluk Sunucusu', 'ru' => 'Приватный сервер сообщества',
+                'az' => 'Şəxsi icma serveri', 'fr' => 'Serveur communautaire privé',
+                'ar' => 'خادم مجتمع خاص',
+            ];
             $mega['cloud']['groups'][$index]['items'] = $items;
             break;
         }
