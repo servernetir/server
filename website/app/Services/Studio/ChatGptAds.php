@@ -76,6 +76,7 @@ final class ChatGptAds
 
     private function remote(string $path, ?array $payload = null, ?string $operation = null): array
     {
+        if ($this->grant['valid_until'] <= time()) throw new RuntimeException('grant_expired');
         $request = Http::acceptJson()->asJson()->withToken($this->grant['key'])
             ->withoutRedirecting()->connectTimeout(3)->timeout(9);
         if ($operation !== null) $request = $request->withHeaders(['Idempotency-Key' => $operation]);

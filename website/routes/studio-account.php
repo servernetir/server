@@ -18,8 +18,8 @@ Route::get('/studio', function () {
 })->name('studio.launch');
 
 Route::get('/studio/chatgpt-ads', [ChatGptAdsController::class, 'index'])
-    ->middleware('throttle:30,1')->name('studio.chatgpt-ads');
+    ->middleware('throttle:30,1,cg-ads-panel')->name('studio.chatgpt-ads');
 Route::post('/studio/chatgpt-ads', [ChatGptAdsController::class, 'submit'])
-    ->middleware('throttle:4,1')->name('studio.chatgpt-ads.submit');
+    ->middleware('throttle:4,1,cg-ads-submit')->name('studio.chatgpt-ads.submit');
 Route::get('/studio/chatgpt-ads/{key}', [ChatGptAdsController::class, 'index'])
-    ->where('key', '[a-f0-9]{64}')->middleware('throttle:12,1')->name('studio.chatgpt-ads.report');
+    ->where('key', '[a-f0-9]{64}')->middleware('throttle:12,1,cg-ads-report')->name('studio.chatgpt-ads.report');

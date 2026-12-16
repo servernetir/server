@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Ai;
 
+use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Controller;
 use App\Services\Studio\ChatGptAds;
 use Illuminate\Http\RedirectResponse;
@@ -26,12 +27,12 @@ final class ChatGptAdsController extends Controller
             $report = $key !== null ? $ads->report($key) : null;
         } catch (Throwable) {
             if ($key === null) abort(503);
-            return response()->view('panel.studio.chatgpt-ads', [
+            return response()->view('panel.studio.chatgpt-ads', AccountController::shell('ai') + [
                 'options'=>$ads->options(), 'binding'=>$ads->binding(), 'recent'=>$recent ?? [],
                 'report'=>null, 'unavailable'=>true,
             ], 503, ['Cache-Control'=>'private, no-store']);
         }
-        return response()->view('panel.studio.chatgpt-ads', [
+        return response()->view('panel.studio.chatgpt-ads', AccountController::shell('ai') + [
             'options'=>$ads->options(), 'binding'=>$ads->binding(), 'recent'=>$recent,
             'report'=>$report, 'unavailable'=>false,
         ], 200, ['Cache-Control'=>'private, no-store']);

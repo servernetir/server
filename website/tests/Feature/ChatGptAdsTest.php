@@ -136,7 +136,12 @@ class ChatGptAdsTest extends TestCase
             ['currency_code'=>'EUR'], ['account_integrity_review'=>['review'=>['status'=>'rejected']]],
             ['legal_name'=>'Other Ltd'], ['status'=>'disabled']] as $mismatch) {
             $this->account = $mismatch;
-            $this->post(self::PAGE,$this->data())->assertSessionHas('ads_result','hold');
+            try {
+                ChatGptAds::forCustomer($this->customer)->submit($this->data());
+                $this->fail('Invalid account accepted');
+            } catch (\RuntimeException $error) {
+                $this->assertSame('account_check', $error->getMessage());
+            }
         }
         $this->assertSame(['/v1/ad_account'], array_values(array_unique(array_column($this->calls,0))));
     }
@@ -186,6 +191,7 @@ class ChatGptAdsTest extends TestCase
             $this->post(self::PAGE,$data)->assertSessionHas('ads_result','hold');
             $this->post(self::PAGE,$data)->assertSessionHas('ads_result','hold');
         }
+        $this->post(self::PAGE,$this->data())->assertStatus(429);
         $this->assertCount(6,$this->calls);
         $this->assertSame(['campaign','campaign'], array_column(ChatGptAds::forCustomer($this->customer)->recent(),'phase'));
         $this->get(self::PAGE)->assertOk()->assertDontSee(self::SECRET);
