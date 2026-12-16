@@ -29,9 +29,21 @@ final class ProductOrderChecksTest extends TestCase
             $prefix = $locale === 'fa' ? '' : '/'.$locale;
             $strings = require lang_path($locale.'/order-checks.php');
             $this->assertSame(array_keys(require lang_path('en/order-checks.php')), array_keys($strings));
+            $pilot = in_array($locale, InternationalMarket::PILOT_LOCALES, true);
             foreach ($pages as $path => $kind) {
                 $uri = $prefix.$path;
-                $html = $this->get('https://servernet.cloud'.$uri)->assertOk()->getContent();
+                // The shared cloud and AI views are live ahead of the repository's pilot router.
+                // Exercise their translated partials here without opening any additional routes.
+                if ($pilot && in_array($kind, ['ai', 'vps'], true) && !InternationalMarket::isSharedPageLocale($locale, $kind)) {
+                    app()->setLocale($locale);
+                    $html = view('partials.order-checks', ['orderKind' => $kind])->render();
+                    $this->assertStringContainsString(e($strings[$kind.'_q']), $html, $uri);
+                    $this->assertStringContainsString(e($strings[$kind.'_a']), $html, $uri);
+                    continue;
+                }
+                $response = $this->get('https://servernet.cloud'.$uri);
+                $this->assertSame(200, $response->getStatusCode(), $uri);
+                $html = $response->getContent();
                 $this->assertSame(1, substr_count($html, 'id="order-requirements"'), $uri);
                 $part = explode('</section>', explode('id="order-requirements"', $html)[1])[0];
                 $this->assertStringContainsString(e($strings[$kind.'_a']), $part, $uri);
@@ -44,7 +56,10 @@ final class ProductOrderChecksTest extends TestCase
                 $target = match ($kind) {
                     'gpu' => '/ai', 'ai' => '/gpu', 'n8n', 'vps' => '/vps/hourly', default => '/cloud',
                 };
-                $this->assertStringContainsString($prefix.$target.'"', $part, $uri);
+                $targetKey = ['/cloud' => 'vps', '/ai' => 'ai', '/gpu' => 'gpu', '/vps/hourly' => 'hourly'][$target];
+                $targetPrefix = $pilot && !InternationalMarket::isSharedPageLocale($locale, $targetKey)
+                    && !InternationalMarket::isPublished($locale) ? '/en' : $prefix;
+                $this->assertStringContainsString($targetPrefix.$target.'"', $part, $uri);
             }
         }
         $this->get('https://servernet.cloud/en/hosting/reseller-linux')->assertOk()
