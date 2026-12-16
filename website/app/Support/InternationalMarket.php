@@ -635,7 +635,8 @@ final class InternationalMarket
                     }
                 }
                 $staged = $country !== null || isset(self::SHARED_ONLY_PAGES[$page]) || $page === 'n8n';
-                if (! $staged || in_array($locale, (array) config('international-market.shared_menu_locales', []), true)) {
+                if ($page === 'community' || ! $staged
+                    || in_array($locale, (array) config('international-market.shared_menu_locales', []), true)) {
                     $entries[] = ['loc' => self::url($locale, $page), 'lastmod' => null];
                 }
             }
