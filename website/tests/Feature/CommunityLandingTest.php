@@ -229,6 +229,8 @@ class CommunityLandingTest extends TestCase
     public function test_storefront_language_menu_and_index_are_complete_in_all_seven_locales(): void
     {
         config(['international-market.enabled_locales' => 'ru,az,fr,ar']);
+        self::assertSame(['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'],
+            array_keys(\App\Support\InternationalMarket::sharedPageAlternateUrls('community')));
 
         $paths = ['fa' => '/cloud/community', 'en' => '/en/cloud/community', 'tr' => '/tr/cloud/community',
             'ru' => '/ru/cloud/community', 'az' => '/az/cloud/community',
