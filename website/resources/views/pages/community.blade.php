@@ -1,6 +1,5 @@
 @extends('layouts.site')
 
-@section('faOnly', true)
 @section('title', __('community_page.meta_title'))
 @section('description', __('community_page.meta_description'))
 
