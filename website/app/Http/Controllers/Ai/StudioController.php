@@ -79,7 +79,8 @@ final class StudioController extends Controller
                     'prompt_tokens_month' => (int) (clone $usage)->sum('prompt_tokens'),
                     'completion_tokens_month' => (int) (clone $usage)->sum('completion_tokens')],
                 'console_url' => 'https://console.servernet.cloud/account/ai',
-                'display' => ['eur_rate_irt' => $eurRate, 'native' => $token->can('ai:native')],
+                'display' => ['eur_rate_irt' => $eurRate, 'native' => $token->can('ai:native'),
+                    'chatgpt_ads' => \App\Services\Studio\ChatGptAds::forCustomer($customer) !== null],
             ], 200, ['Cache-Control' => 'no-store']);
         });
     }
