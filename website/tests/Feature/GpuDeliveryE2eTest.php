@@ -41,13 +41,15 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
             'balance_after' => $credit, 'reason' => 'topup', 'source_type' => \App\Models\Customer::class,
             'source_id' => $customer->id, 'note' => 'isolated quote fixture',
         ]);
-        Http::fake(['api.salad.com/*' => Http::response(['items' => [[
+        Http::fake(['api.salad.com/*/availability/*' => Http::response(['available_gpu_high' => 1]),
+            'api.salad.com/*' => Http::response(['items' => [[
             'id' => $plan->provider_ref, 'is_high_demand' => $reason === 'capacity',
             'prices' => [['priority' => 'high', 'price' => $reason === 'price' ? '99' : '0.001']],
         ]]], $reason === 'unavailable' ? 503 : 200)]);
         $this->actingAs($customer, 'customer')->post(route('account.cloud.store.place'), [
             'location' => 'global-gpu', 'plan' => $plan->slug, 'image' => 'gpu-ollama',
             'cycle' => 'monthly', 'billing_mode' => 'hourly',
+            'gpu_request_key' => str_repeat('r', 40),
             'quoted_hourly_irt' => $reason === 'changed-form' ? $plan->hourlyIrt() - 100 : $plan->hourlyIrt(),
         ])->assertRedirect()->assertSessionHasErrors('plan');
         $this->assertSame($credit, $customer->creditBalance('IRT'));
@@ -135,7 +137,11 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
                     'url' => 'https://g-checkout.servernet.cloud/lab?sn_token='.$instance->accessToken()]);
         }
         $this->assertTrue($service->fresh()->cloudInstance->isDelivered());
-        $this->assertSame('checkout.salad.cloud', $service->fresh()->domain);
+        $this->assertSame('checkout.salad.cloud', $service->fresh()->cloudInstance->hostname);
+        $this->assertSame('g-checkout.servernet.cloud', $service->fresh()->cloudInstance->accessHost());
+        if ($key === 'gpu-comfyui') {
+            $this->assertSame('g-checkout.servernet.cloud', $service->fresh()->domain);
+        }
         $this->artisan('provision:run')->assertSuccessful();
         $this->assertSame(1, $creates, 'Repeating the scheduler must not allocate a second GPU.');
     }
@@ -196,7 +202,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
         $this->assertSame('gpu-test.salad.cloud', $instance->hostname);
         $this->assertTrue($instance->readyForNotice());
         $this->assertTrue($instance->isDelivered());
-        $this->assertSame('gpu-test.salad.cloud', $service->fresh()->domain);
+        $this->assertSame('g-gpu-test.servernet.cloud', $service->fresh()->domain);
     }
 
     private function seedGpu(): array

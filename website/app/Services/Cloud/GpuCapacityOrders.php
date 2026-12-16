@@ -439,6 +439,9 @@ class GpuCapacityOrders
                 $locked->update(['last_metered_at' => now(), 'activated_at' => now()]);
                 $instance->setRelation('service', $locked);
                 $instance->update(['status' => 'running', 'hostname' => $live['hostname'], 'synced_at' => now()]);
+                if (GpuWorkspace::isFullComfy($instance) && blank($locked->domain)) {
+                    $locked->update(['domain' => $instance->accessHost()]);
+                }
                 return 'ready';
             }, 3);
             return $result === 'closed' ? $this->retryStop($service->fresh()) : $result;
