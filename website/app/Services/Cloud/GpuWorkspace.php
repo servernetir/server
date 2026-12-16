@@ -8,9 +8,18 @@ use App\Models\Service;
 /** Access policy for the managed notebook. A provider SSH address never grants access. */
 final class GpuWorkspace
 {
+    /** Legacy API-only ComfyUI groups have no notebook password. */
+    public static function isFullComfy(?CloudInstance $instance): bool
+    {
+        return $instance?->provider === 'salad'
+            && (($instance->image_key === 'gpu-comfyui' && $instance->hasPassword())
+                || ($instance->image_key === 'gpu-jupyter' && data_get($instance->meta, 'gpu_app_ui') === 'comfyui-full'));
+    }
+
     public static function isNotebook(?CloudInstance $instance): bool
     {
-        return $instance?->provider === 'salad' && $instance->image_key === 'gpu-jupyter';
+        return $instance?->provider === 'salad'
+            && ($instance->image_key === 'gpu-jupyter' || self::isFullComfy($instance));
     }
 
     /** Do not send a gateway credential to a raw, stale or configurable foreign origin. */
@@ -18,8 +27,17 @@ final class GpuWorkspace
     {
         if (! self::isNotebook($instance) || $instance->service_id != $service->id
             || $service->status !== 'active' || $service->provision_status !== 'done'
-            || $instance->status !== 'running' || ! $instance->isDelivered()
-            || $instance->provider_ref !== 'sn-svc-'.$service->id
+            || $instance->status !== 'running' || ! $instance->isDelivered()) {
+            return null;
+        }
+
+        return self::gatewayOrigin($service, $instance);
+    }
+
+    /** Validate the same target before charging and when opening the workspace. */
+    public static function gatewayOrigin(Service $service, CloudInstance $instance): ?string
+    {
+        if ($instance->provider_ref !== 'sn-svc-'.$service->id
             || ! preg_match('/\A([a-z0-9](?:[a-z0-9-]{0,59}[a-z0-9])?)\.salad\.cloud\z/', (string) $instance->hostname, $m)) {
             return null;
         }

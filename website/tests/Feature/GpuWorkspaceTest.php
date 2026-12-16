@@ -34,6 +34,29 @@ class GpuWorkspaceTest extends CloudProvisionTest
         return [$service, $i, route('account.cloud.reveal', $service)];
     }
 
+    public function test_full_comfyui_launch_is_private_and_legacy_groups_keep_their_guide(): void
+    {
+        [$s, $i, $url] = $this->notebook();
+        $s->update(['cloud_image_key' => 'gpu-comfyui']);
+        $i->update(['image_key' => 'gpu-comfyui']);
+        $this->assertTrue(GpuWorkspace::isFullComfy($i));
+        $this->get(route('account.cloud.show', $s))->assertOk()->assertSee('id="gpu-workspace"', false)
+            ->assertSee('ComfyUI · JupyterLab')->assertSee('Manager')->assertSee('Terminal')
+            ->assertDontSee('notebook-fixture')->assertDontSee($i->accessToken())
+            ->assertDontSee('/workflow/sd1.5')->assertDontSee('sample-notebook.salad.cloud');
+        $this->get(route('account.services'))->assertOk()->assertSee('ComfyUI · JupyterLab')
+            ->assertDontSee('notebook-fixture')->assertDontSee('sample-notebook');
+        $response = $this->postJson($url, ['workspace' => 'launch'])->assertOk()
+            ->assertExactJson(['url' => 'https://g-sample-notebook.servernet.cloud/lab?sn_token='.$i->accessToken(),
+                'password' => 'notebook-fixture']);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->actingAs($this->customer(), 'customer')->postJson($url, ['workspace' => 'launch'])->assertNotFound();
+        $i->setPassword(null);
+        $this->assertFalse(GpuWorkspace::isNotebook($i));
+        $i->fill(['image_key' => 'gpu-jupyter', 'meta' => ['gpu_app_ui' => 'comfyui-full']]);
+        $this->assertTrue(GpuWorkspace::isFullComfy($i));
+    }
+
     public function test_private_launch_and_separate_api_reveal(): void
     {
         [$s, $i, $url] = $this->notebook();

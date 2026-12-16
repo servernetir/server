@@ -1,6 +1,7 @@
 @php
     $origin = \App\Services\Cloud\GpuWorkspace::origin($service, $inst);
     $activeWorkspace = $origin && $canReveal && filled($inst->accessToken());
+    $fullComfy = \App\Services\Cloud\GpuWorkspace::isFullComfy($inst);
 @endphp
 
 @if($inst->status !== 'running')
@@ -49,13 +50,13 @@
           <circle cx="10" cy="41" r="3.4" opacity=".75"/>
           <path fill="#f37726" d="M2 19C5 3 36 2 40 19C30 10 13 10 2 19ZM2 26C6 43 36 42 40 26C30 35 13 35 2 26Z"/>
         </svg>
-        <span>JupyterLab</span>
+        <span>{{ $fullComfy ? 'ComfyUI · JupyterLab' : 'JupyterLab' }}</span>
       </div>
       <div class="gw-samples" dir="ltr" title="{{ __('gpu-workspace.sample') }}">
         <span>CPU <b data-usage="cpu">—</b></span><span>RAM <b data-usage="ram">—</b></span>
       </div>
     </div>
-    <p>{{ __('gpu-workspace.intro') }}</p>
+    <p>{{ __($fullComfy ? 'gpu.comfy_guide' : 'gpu-workspace.intro') }}</p>
     <form class="gw-actions" action="{{ lroute('account.cloud.reveal', $service) }}" method="post">
       @csrf
       <button type="submit" class="pnl-btn gw-start" data-act="launch">

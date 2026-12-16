@@ -291,7 +291,7 @@
               <label class="gpu-app-option" data-app="{{ $key }}">
                 <input type="radio" name="image" value="{{ $key }}" @checked($selectedApp === $key) required>
                 @include('partials.gpu-app-art', ['art'=>str_replace('gpu-', '', $key)])
-                <span><b dir="ltr">{{ $app['label'] }}</b><small>{{ __('ui.'.$appDescriptions[$key]) }}</small></span>
+                <span><b dir="ltr">{{ $app['label'] }}</b><small>{{ $key === 'gpu-comfyui' ? __('gpu.comfy_short') : __('ui.'.$appDescriptions[$key]) }}</small></span>
               </label>
             @endforeach
           </div>

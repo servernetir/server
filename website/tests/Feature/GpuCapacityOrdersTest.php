@@ -178,6 +178,36 @@ class GpuCapacityOrdersTest extends TestCase
         $this->assertSame(0, CreditEntry::where('amount', '<', 0)->count());
     }
 
+    public function test_full_comfyui_requires_a_working_credential_and_branded_gateway_before_debit(): void
+    {
+        CloudImage::create(['provider' => 'salad', 'key' => 'gpu-comfyui', 'provider_ref' => SaladClient::APPS['gpu-comfyui']['ref'],
+            'kind' => 'app', 'family' => 'gpu-comfyui', 'label' => 'ComfyUI', 'arch' => 'x86', 'is_active' => true]);
+        $this->fund();
+        $orders = app(GpuCapacityOrders::class);
+        $s = $orders->register($this->customer, $this->plan,
+            ['image' => 'gpu-comfyui', 'billing_mode' => 'hourly', 'cycle' => 'monthly', 'gpu_request_key' => str_repeat('c', 40)],
+            'test-comfy', 'Test request', ['ok' => true, 'available' => true, 'checked_at' => now()->toIso8601String()]);
+        $meta = $s->provision_meta;
+        $meta['gpu_capacity_order']['allocation_started_at'] = now()->toIso8601String();
+        $s->update(['provision_status' => 'done', 'status' => 'active', 'provision_meta' => $meta]);
+        $i = CloudInstance::create(['service_id' => $s->id, 'provider' => 'salad', 'provider_ref' => 'sn-svc-'.$s->id,
+            'image_key' => 'gpu-comfyui', 'hostname' => 'test-capacity.salad.cloud', 'status' => 'running']);
+        $this->ready = true;
+        $this->state = 'running';
+        Setting::put('salad_branded_domain', 'servernet.cloud');
+        Setting::putSecret('salad_gateway_secret', 'only-for-tests');
+        $this->assertSame('waiting', $orders->advance($s->fresh()));
+        $i->setPassword('comfy-fixture');
+        $i->save();
+        Setting::put('salad_branded_domain', 'example.invalid');
+        $this->assertSame('waiting', $orders->advance($s->fresh()));
+        $this->assertSame(0, CreditEntry::where('amount', '<', 0)->count());
+        Setting::put('salad_branded_domain', 'servernet.cloud');
+        $this->assertSame('ready', $orders->advance($s->fresh()));
+        $this->assertSame('skip', $orders->advance($s->fresh()));
+        $this->assertSame(1, CreditEntry::where('amount', '<', 0)->count());
+    }
+
     public function test_first_hour_charged_once_only_after_verified_readiness(): void
     {
         $this->fund(); $s = $this->register();

@@ -28,14 +28,18 @@ trait SaladOperations
     /** Known binary compatibility limits, checked before checkout and allocation. */
     public static function imageSupportsGpu(string $image, string $gpu): bool
     {
-        // This aggregate class does not guarantee a CUDA architecture.
+        $comfy = self::isComfyImage($image);
+        // Aggregate classes cannot guarantee a CUDA architecture.
         if (strcasecmp(trim($gpu), 'Stable Diffusion Compatible') === 0
-            && (str_starts_with($image, 'saladtechnologies/comfyui:')
-                || str_starts_with($image, 'quay.io/jupyter/pytorch-notebook:'))) {
+            && ($comfy || str_starts_with($image, 'quay.io/jupyter/pytorch-notebook:'))) {
             return false;
         }
 
         $legacyGpu = (bool) preg_match('/\bGTX\s*(?:9\d{2}|10\d{2})\b|\b(?:Tesla|Quadro)\s*P\d+/i', $gpu);
+        if ($comfy && ($legacyGpu || self::isAmdGpuClass($gpu) || trim($gpu) === '')) {
+            return false;
+        }
+
         if ($legacyGpu && in_array($image, [
             'quay.io/jupyter/pytorch-notebook:cuda12-latest',
             'quay.io/jupyter/pytorch-notebook:cuda12-2026-10-05',
@@ -192,16 +196,8 @@ trait SaladOperations
      *    خریدی که انتخابی نشان می‌دهد و در تحویل نادیده‌اش می‌گیرد.
      */
     /**
-     * برنامه‌های آماده — کپیِ «دستورهای» رسمیِ خودِ زیرساخت (salad-recipes).
-     *
-     * مدلِ تحویلِ خودِ Salad همین است: کاربر یا «دستورِ آماده» را یک‌کلیکی
-     * بالا می‌آورد یا ایمیجِ دلخواهِ خودش را می‌دهد. ما همان را سفیدبرچسب
-     * می‌کنیم: هر ردیف یک `cloud_images` (kind=app) می‌شود و مشتری در فروشگاه
-     * انتخاب می‌کند.
-     *
-     * ⚠️ ایمیج‌ها و پورت‌ها از container-group.jsonِ خودِ مخزنِ رسمی‌اند، نه
-     *    حدس: ollama → 11434، ComfyUI → 3000 (نه 8188ِ خام — رپرِ APIشان روی
-     *    3000 است)، Jupyter → 8888. حتی `auth:false` هم انتخابِ خودشان است.
+     * New managed workspaces expose only Jupyter on 8888. ComfyUI starts
+     * on demand behind the authenticated launcher, never on a public 8188.
      *
      * 🔴 دروازهٔ ورودی IPv6 است؛ ایمیجی که فقط IPv4 گوش بدهد پشتِ دروازه
      *    **بی‌صدا** جواب نمی‌دهد (صفحه بالا می‌آید، درخواست تایم‌اوت می‌شود).
@@ -236,13 +232,13 @@ server=$$
 exec ollama serve
 SH;
 
-    // The CUDA 12.8 Dreamshaper image mounts workflows at /workflow/txt2img.
-    // Copy them into sd1.5 as well to retain the endpoint already given to customers.
-    private const COMFYUI_LEGACY_ROUTES_COMMAND = 'set -eu; mkdir -p /workflows/sd1.5; '
-        .'for file in /workflows/txt2img.* /workflows/img2img.*; do '
-        .'if [ -f "$file" ]; then cp "$file" /workflows/sd1.5/; fi; done; '
-        .'test -f /workflows/sd1.5/txt2img.js || test -f /workflows/sd1.5/txt2img.ts; '
-        .'exec ./comfyui-api';
+    private static function isComfyImage(string $image): bool
+    {
+        return in_array(SaladOllamaImage::repoOf($image), [
+            'saladtechnologies/comfyui',
+            SaladOllamaImage::repoOf(self::APPS['gpu-comfyui']['ref']),
+        ], true);
+    }
 
     public const APPS = [
         // New deliveries use the explicitly approved official image.
@@ -254,12 +250,11 @@ SH;
             'token_env' => null,
         ],
         'gpu-comfyui' => [
-            // CUDA 12.8 includes the kernels needed by RTX 50-series (Blackwell).
-            'ref'       => 'saladtechnologies/comfyui:comfy0.3.61-api1.9.2-torch2.8.0-cuda12.8-dreamshaper8',
-            'label'     => 'ComfyUI — Stable Diffusion',
-            'port'      => 3000,
-            'env'       => ['PORT' => '3000', 'HOST' => '::'],
-            'token_env' => null,
+            'ref'       => 'ghcr.io/servernetir/gpu-comfyui:0.47.5-sn2',
+            'label'     => 'ComfyUI · JupyterLab + Manager',
+            'port'      => 8888,
+            'env'       => ['NOTEBOOK_ARGS' => '--ip=*'],
+            'token_env' => 'JUPYTER_TOKEN',
         ],
         'gpu-jupyter' => [
             'ref'       => 'quay.io/jupyter/pytorch-notebook:cuda12-2026-10-05',
@@ -642,6 +637,8 @@ SH;
         // Normalize only new creation; never PATCH existing groups here.
         if (SaladOllamaImage::isOurs($image)) {
             $image = app(SaladOllamaImage::class)->ref();
+        } elseif (self::isComfyImage($image)) {
+            $image = self::APPS['gpu-comfyui']['ref'];
         }
 
         $app = $this->appFor($image);
@@ -724,7 +721,7 @@ SH;
         }
 
         if ($image === self::APPS['gpu-comfyui']['ref']) {
-            $body['container']['command'] = ['/bin/sh', '-c', self::COMFYUI_LEGACY_ROUTES_COMMAND];
+            $body['container']['command'] = ['start-notebook.py'];
         }
 
         /*
@@ -745,17 +742,11 @@ SH;
             $body['container']['environment_variables'] = $env;
         }
 
-        // Use HTTP probes for ComfyUI; the current create API caps failures at 20.
-        // A running process can still be loading the checkpoint and warming up.
+        // The launcher starts ComfyUI on demand. Probe the actual login endpoint.
         if (($app['key'] ?? null) === 'gpu-comfyui') {
-            $body['readiness_probe'] = [
-                'http' => ['path' => '/ready', 'port' => 3000, 'scheme' => 'http', 'headers' => []],
-                'initial_delay_seconds' => 0, 'period_seconds' => 2, 'timeout_seconds' => 2,
-                'success_threshold' => 1, 'failure_threshold' => 3,
-            ];
             $body['startup_probe'] = [
-                'http' => ['path' => '/health', 'port' => 3000, 'scheme' => 'http', 'headers' => []],
-                'initial_delay_seconds' => 5, 'period_seconds' => 5, 'timeout_seconds' => 10,
+                'http' => ['path' => '/login', 'port' => 8888, 'scheme' => 'http', 'headers' => []],
+                'initial_delay_seconds' => 5, 'period_seconds' => 5, 'timeout_seconds' => 5,
                 'success_threshold' => 1, 'failure_threshold' => 20,
             ];
         }
@@ -770,7 +761,7 @@ SH;
             ];
         }
 
-        if (($app['key'] ?? null) === 'gpu-jupyter') {
+        if (in_array($app['key'] ?? null, ['gpu-jupyter', 'gpu-comfyui'], true)) {
             $body['readiness_probe'] = [
                 'http' => ['path' => '/login', 'port' => 8888, 'scheme' => 'http', 'headers' => []],
                 'initial_delay_seconds' => 0, 'period_seconds' => 5, 'timeout_seconds' => 2,

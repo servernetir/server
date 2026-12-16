@@ -21,7 +21,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
 {
     public static function gpuApps(): array
     {
-        return [['gpu-comfyui', 3000], ['gpu-ollama', 11434], ['gpu-jupyter', 8888]];
+        return [['gpu-comfyui', 8888], ['gpu-ollama', 11434], ['gpu-jupyter', 8888]];
     }
 
     public static function rejectedPurchaseCases(): array
@@ -75,6 +75,9 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
         $creates = 0;
         $sent = null;
         Http::fake(function ($request) use (&$ready, &$creates, &$sent) {
+            if (str_contains($request->url(), '/availability/')) {
+                return Http::response(['available_gpu_high' => 2]);
+            }
             if (str_ends_with($request->url(), '/gpu-classes')) {
                 return Http::response(['items' => [[
                     'id' => 'a1b2c3d4-0000-0000-0000-000000000001',
@@ -97,12 +100,15 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
         ]))->assertOk();
         $this->post(route('account.cloud.store.place'), [
             'location' => 'global-gpu', 'plan' => $plan->slug, 'image' => $key,
+            'gpu_request_key' => str_repeat('z', 40), 'quoted_hourly_irt' => $plan->hourlyIrt(),
             'cycle' => 'monthly', 'billing_mode' => 'hourly',
         ])->assertRedirect()->assertSessionHasNoErrors();
         $service = \App\Models\Service::where('customer_id', $customer->id)->firstOrFail();
-        $this->assertSame('pending', $service->provision_status);
+        $this->assertSame(\App\Services\Cloud\GpuCapacityOrders::WAIT, $service->provision_status);
         $this->assertSame('awaiting_provision', $service->status);
-        $this->assertSame($credit - $plan->hourlyIrt(), $customer->creditBalance('IRT'));
+        $this->assertSame($credit, $customer->creditBalance('IRT'));
+        $this->artisan('cloud:advance-gpu-capacity')->assertSuccessful();
+        $this->assertSame('pending', $service->fresh()->provision_status);
         $this->assertSame(0, $creates);
         $this->artisan('provision:run')->assertSuccessful();
         $this->assertSame(1, $creates);
@@ -110,10 +116,24 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
         $this->getJson(route('account.cloud.status', $service))->assertOk()->assertJson(['ready' => false]);
         $ready = true;
         // Customer polls run every 30 seconds; expire the 20-second provider cache.
+        $this->assertSame($credit, $customer->creditBalance('IRT'));
         $this->travel(30)->seconds();
+        $this->artisan('cloud:advance-gpu-capacity')->assertSuccessful();
+        $this->assertSame($credit - $plan->hourlyIrt(), $customer->creditBalance('IRT'));
         app(CloudProvisioner::class)->syncInstances();
         $this->getJson(route('account.cloud.status', $service))->assertOk()->assertJson(['ready' => true]);
-        $this->get(route('account.cloud.show', $service))->assertOk();
+        $page = $this->get(route('account.cloud.show', $service))->assertOk();
+        if ($key === 'gpu-comfyui') {
+            $instance = $service->fresh()->cloudInstance;
+            $password = data_get($sent, 'container.environment_variables.JUPYTER_TOKEN');
+            $this->assertNotEmpty($password);
+            $this->assertSame($password, $instance->password());
+            $this->assertNotSame($password, $instance->root_password_enc);
+            $page->assertSee('ComfyUI · JupyterLab')->assertSee('Manager')->assertDontSee($password);
+            $this->postJson(route('account.cloud.reveal', $service), ['workspace' => 'launch'])
+                ->assertOk()->assertExactJson(['password' => $password,
+                    'url' => 'https://g-checkout.servernet.cloud/lab?sn_token='.$instance->accessToken()]);
+        }
         $this->assertTrue($service->fresh()->cloudInstance->isDelivered());
         $this->assertSame('checkout.salad.cloud', $service->fresh()->domain);
         $this->artisan('provision:run')->assertSuccessful();
@@ -133,7 +153,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
             return Http::response(['current_state' => ['status' => 'running'], 'networking' => ['dns' => 'poll.salad.cloud']]);
         });
         $this->assertTrue(app(CloudProvisioner::class)->provision($service));
-        $service->cloudInstance->update(['hostname' => 'sn-gpu-poll', 'ipv4' => null]);
+        $service->refresh()->cloudInstance->update(['hostname' => 'sn-gpu-poll', 'ipv4' => null]);
         $this->actingAs($service->customer, 'customer')->getJson(route('account.cloud.status', $service))
             ->assertOk()->assertJson(['ready' => true, 'stage' => 'ready']);
         $this->assertSame('poll.salad.cloud', $service->fresh()->cloudInstance->hostname);
@@ -181,6 +201,11 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
 
     private function seedGpu(): array
     {
+        \Tests\Support\NavasanRates::store(['USD' => 90000, 'EUR' => 100000, 'USDT' => 90000]);
+        app(\App\Services\Cloud\CloudPricingSnapshot::class)->publish([90000, 100000, 90000]);
+        Setting::put('salad_branded_domain', 'servernet.cloud');
+        Setting::putSecret('salad_gateway_secret', 'only-for-tests');
+        Setting::put('salad_priority', 'high');
         Setting::putSecret('salad_api_key', 'k-test');
         Setting::put('salad_org', 'servernet');
         Setting::put('salad_project', 'prod');
@@ -203,7 +228,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
             'provider_location' => 'global', 'location_code' => 'global-gpu',
             'public_name' => 'RTX 4090', 'slug' => 'cv-8c-30g-100d-global-gpu-rtx-4090',
             'vcpu' => 8, 'ram_mb' => 30720, 'disk_gb' => 50,
-            'gpu_model' => 'RTX 4090', 'gpu_count' => 1, 'is_interruptible' => true,
+            'cost_hour_eur_micro' => 15000, 'gpu_model' => 'RTX 4090', 'gpu_count' => 1, 'is_interruptible' => true,
         ]);
 
         $service = $this->service($plan, [
@@ -261,7 +286,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
             .' | provision_status='.$service->provision_status);
 
         $this->assertNotNull($sent, 'هیچ تماسِ ساختی به زیرساخت نرفت.');
-        $this->assertSame(\App\Services\Cloud\SaladClient::APPS['gpu-ollama']['ref'],
+        $this->assertSame(app(\App\Services\Cloud\SaladClient::class)->apps()['gpu-ollama']['ref'],
             data_get($sent, 'container.image'), 'ایمیجِ انتخابیِ مشتری فرستاده نشد.');
         $this->assertSame(11434, data_get($sent, 'networking.port'), 'دروازه با پورتِ برنامه روشن نشد.');
         $this->assertNotNull($instance);
@@ -318,7 +343,7 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
             ->assertOk()
             ->assertJson([
                 'ready' => false,
-                'stage' => 'building',
+                'stage' => 'preparing',
                 'build' => ['phase' => 'pulling', 'pull_pct' => 37],
             ]);
     }

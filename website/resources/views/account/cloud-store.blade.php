@@ -704,7 +704,7 @@
           <div class="cvb-imgs" data-pane="app" id="cvb-pane-app" @if($isGpuStore) role="group" aria-label="{{ __('ui.cvb_gpu_app_title') }}" @else role="tabpanel" aria-labelledby="cvb-tab-app" @if($startTab !== 'app') hidden @endif @endif>
             @if($isGpuStore)
               @php
-                $gpuAppDescriptions = ['gpu-jupyter' => 'ui.cvb_gpu_jupyter_desc', 'gpu-comfyui' => 'ui.cvb_gpu_comfyui_desc', 'gpu-ollama' => 'ui.cvb_gpu_ollama_desc'];
+                $gpuAppDescriptions = ['gpu-jupyter' => 'ui.cvb_gpu_jupyter_desc', 'gpu-comfyui' => 'gpu.comfy_short', 'gpu-ollama' => 'ui.cvb_gpu_ollama_desc'];
               @endphp
               <div class="cvb-fam cvb-gpu-app-group" data-fam="gpu">
                 <div class="cvb-opts cvb-gpu-app-grid">
