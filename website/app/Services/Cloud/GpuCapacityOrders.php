@@ -400,6 +400,14 @@ class GpuCapacityOrders
         if (($live['ok'] ?? false) && ($live['ready'] ?? false)) {
             $accessComplete = $service->provision_status === 'done' && filled($instance->provider_ref)
                 && ($instance->image_key !== 'gpu-jupyter' || $instance->hasPassword());
+            if ($service->cloud_image_key === 'gpu-comfyui' || $instance->image_key === 'gpu-comfyui') {
+                // Check the pending DNS on a copy. Only persist it after verified delivery.
+                $workspace = clone $instance;
+                $workspace->hostname = $live['hostname'] ?? null;
+                $accessComplete = $accessComplete && GpuWorkspace::isFullComfy($workspace)
+                    && filled($workspace->password()) && filled($workspace->accessToken())
+                    && GpuWorkspace::gatewayOrigin($service, $workspace) !== null;
+            }
             if (! $accessComplete) {
                 if ($expired) {
                     return $this->close($service, 'access') ? $this->retryStop($service->fresh()) : 'skip';
@@ -431,6 +439,9 @@ class GpuCapacityOrders
                 $locked->update(['last_metered_at' => now(), 'activated_at' => now()]);
                 $instance->setRelation('service', $locked);
                 $instance->update(['status' => 'running', 'hostname' => $live['hostname'], 'synced_at' => now()]);
+                if (GpuWorkspace::isFullComfy($instance) && blank($locked->domain)) {
+                    $locked->update(['domain' => $instance->accessHost()]);
+                }
                 return 'ready';
             }, 3);
             return $result === 'closed' ? $this->retryStop($service->fresh()) : $result;

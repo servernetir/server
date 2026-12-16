@@ -177,7 +177,7 @@
       {{-- برای GPU نشانیِ دروازه، نه `ssh_ip`ِ زیرساخت (بدنهٔ صفحه از قبل
            پشتِ $gpuApp بود ولی همین سربرگ جا مانده بود). --}}
       @if($inst?->isGpuApp())
-        @if($inst->image_key !== 'gpu-jupyter' && $inst->accessHost())<span dir="ltr">{{ $inst->accessHost() }}</span> · @endif
+        @if(! \App\Services\Cloud\GpuWorkspace::isNotebook($inst) && $inst->accessHost())<span dir="ltr">{{ $inst->accessHost() }}</span> · @endif
       @elseif($inst?->address())<span dir="ltr">{{ $inst->address() }}</span> · @endif
       @if($loc){{ $loc->label() }} · @endif{{ \App\Support\PanelText::text($osLbl) }}
     </p>

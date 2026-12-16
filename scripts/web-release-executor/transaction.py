@@ -87,6 +87,7 @@ import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
 import mcp_integrations_scope as mcp_integrations
+import gpu_comfy_full_scope as gpu_comfy_full
 import mcp_consent_scope as mcp_consent
 import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
@@ -304,6 +305,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_transaction_scope')
     if release == mcp_integrations.RELEASE and not mcp_integrations.matches(rows, mcp_integrations.ROWS_DIGEST):
         raise ReleaseError('invalid_mcp_integrations_transaction_scope')
+    if release == gpu_comfy_full.RELEASE and not gpu_comfy_full.matches(rows, gpu_comfy_full.ROWS_DIGEST):
+        raise ReleaseError('invalid_gpu_comfy_full_transaction_scope')
     if release == mcp_consent.RELEASE and not mcp_consent.matches(rows, mcp_consent.ROWS_DIGEST):
         raise ReleaseError('invalid_mcp_consent_transaction_scope')
     if release == admin_radar.RELEASE and not admin_radar.matches(rows, admin_radar.ROWS_DIGEST):

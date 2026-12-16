@@ -149,6 +149,7 @@ import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
 import mcp_integrations_scope as mcp_integrations
+import gpu_comfy_full_scope as gpu_comfy_full
 import mcp_consent_scope as mcp_consent
 import admin_radar_scope as admin_radar
 import storage_box_access_scope as storage_box_access
@@ -218,6 +219,7 @@ BROWSER_PUSH_SOURCE_B = 'browser-push-source-b-20261129'
 BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
     mcp_integrations.RELEASE: mcp_integrations.RELEASE + '-profile.json',
+    gpu_comfy_full.RELEASE: gpu_comfy_full.RELEASE + '-profile.json',
     mcp_consent.RELEASE: mcp_consent.RELEASE + '-profile.json',
     admin_radar.RELEASE: admin_radar.RELEASE + '-profile.json',
     storage_box_access.RELEASE: storage_box_access.RELEASE + '-profile.json',
@@ -451,7 +453,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -591,6 +593,8 @@ def profile(release=RELEASE):
         require(compute_discovery.matches(enrolled, compute_discovery.PROFILE_DIGEST), 'invalid_compute_discovery_profile')
     if release == mcp_integrations.RELEASE:
         require(mcp_integrations.matches(enrolled, mcp_integrations.PROFILE_DIGEST), 'invalid_mcp_integrations_profile')
+    if release == gpu_comfy_full.RELEASE:
+        require(gpu_comfy_full.matches(enrolled, gpu_comfy_full.PROFILE_DIGEST), 'invalid_gpu_comfy_full_profile')
     if release == mcp_consent.RELEASE:
         require(mcp_consent.matches(enrolled, mcp_consent.PROFILE_DIGEST), 'invalid_mcp_consent_profile')
     if release == admin_radar.RELEASE:
@@ -1006,6 +1010,10 @@ def validate_scope(rows, enrolled):
     if release == mcp_integrations.RELEASE:
         require(mcp_integrations.matches(enrolled, mcp_integrations.PROFILE_DIGEST)
                 and mcp_integrations.matches(rows, mcp_integrations.ROWS_DIGEST), 'invalid_mcp_integrations_scope')
+        return
+    if release == gpu_comfy_full.RELEASE:
+        require(gpu_comfy_full.matches(enrolled, gpu_comfy_full.PROFILE_DIGEST)
+                and gpu_comfy_full.matches(rows, gpu_comfy_full.ROWS_DIGEST), 'invalid_gpu_comfy_full_scope')
         return
     if release == mcp_consent.RELEASE:
         require(mcp_consent.matches(enrolled, mcp_consent.PROFILE_DIGEST)
@@ -1555,6 +1563,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
     if enrolled['release'] == mcp_integrations.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_mcp_integrations_overlays')
+    if enrolled['release'] == gpu_comfy_full.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_gpu_comfy_full_overlays')
     if enrolled['release'] == mcp_consent.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_mcp_consent_overlays')
     if enrolled['release'] == admin_radar.RELEASE:

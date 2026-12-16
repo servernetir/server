@@ -72,7 +72,7 @@
       {{-- 🔴 نشانی از accessHost — hostnameِ خام نامِ زیرساخت را لو می‌داد
            (گزارشِ کارفرما: «…salad.cloud» در فهرستِ سرویس‌های مشتری) --}}
       @php $cardHost = $ci?->accessHost() ?? $ci?->hostname; @endphp
-      @if($ci?->image_key === 'gpu-jupyter')<small dir="ltr">JupyterLab</small>
+      @if(\App\Services\Cloud\GpuWorkspace::isNotebook($ci))<small dir="ltr">{{ \App\Services\Cloud\GpuWorkspace::isFullComfy($ci) ? 'ComfyUI · JupyterLab' : 'JupyterLab' }}</small>
       @elseif($cardHost)<small dir="ltr">{{ $cardHost }}</small>
       @elseif($s->server?->hostname)<small dir="ltr">{{ $s->server->hostname }}</small>@endif
     </span>
@@ -109,7 +109,7 @@
         </li>
       @endforeach
     </ol>
-  @elseif($cloud && $ci?->image_key === 'gpu-jupyter')
+  @elseif($cloud && \App\Services\Cloud\GpuWorkspace::isNotebook($ci))
     <p class="svc-note">{{ __($ci->status === 'running' && $s->status === 'active' ? 'gpu-workspace.card' : 'ui.cs_gpu_access_off') }}</p>
   @elseif($cloud && $gpuApp)
     {{-- ── برنامهٔ GPU: تنها راهِ ورود نشانیِ دروازه + توکن است ──
