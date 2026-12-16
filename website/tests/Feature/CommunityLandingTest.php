@@ -252,7 +252,10 @@ class CommunityLandingTest extends TestCase
             self::assertSame(['ar', 'az', 'en', 'fa', 'fr', 'ru', 'tr', 'x-default'],
                 collect($xp->query('//link[@hreflang]'))->map(fn ($node) => $node->getAttribute('hreflang'))->sort()->values()->all(), $locale);
             self::assertSame($path, parse_url($xp->evaluate('string(//link[@rel="canonical"]/@href)'), PHP_URL_PATH), $locale);
-            self::assertSame(1, $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]')->length, $locale);
+            $communityMenuLinks = $xp->query('//div[@data-pane="cloud"]//a[contains(@href,"/cloud/community")]');
+            $cloudHrefs = collect($xp->query('//div[@data-pane="cloud"]//a'))
+                ->map(fn ($node) => $node->getAttribute('href'))->values()->all();
+            self::assertSame(1, $communityMenuLinks->length, $locale.' cloud menu: '.json_encode($cloudHrefs));
         }
 
         $sitemap = $this->get('/sitemap.xml')->assertOk();
