@@ -576,6 +576,7 @@ return [
                 ]],
                 ['fa' => 'برنامه‌های آماده', 'en' => 'One-click apps', 'tr' => 'Hazır uygulamalar', 'ru' => 'Приложения в один клик', 'az' => 'Bir kliklə tətbiqlər', 'fr' => 'Applications en un clic', 'ar' => 'تطبيقات بنقرة واحدة', 'items' => [
                     ['slug' => 'n8n', 'fa' => 'پلتفرم اتوماسیون n8n', 'en' => 'n8n Automation', 'tr' => 'n8n Otomasyon', 'ru' => 'Автоматизация n8n', 'az' => 'n8n avtomatlaşdırması', 'fr' => 'Automatisation n8n', 'ar' => 'أتمتة n8n'],
+                    ['route' => ['community.show'], 'new' => true, 'fa' => 'سرور جامعهٔ خصوصی', 'en' => 'Private Community Server', 'tr' => 'Özel Topluluk Sunucusu', 'ru' => 'Приватный сервер сообщества', 'az' => 'Şəxsi icma serveri', 'fr' => 'Serveur communautaire privé', 'ar' => 'خادم مجتمع خاص'],
                 ]],
                 ['fa' => 'ارتباطات ابری', 'en' => 'Cloud communications', 'tr' => 'Bulut iletişim', 'ru' => 'Облачные коммуникации', 'az' => 'Bulud kommunikasiyaları', 'fr' => 'Communications cloud', 'ar' => 'الاتصالات السحابية', 'items' => [
                     ['route' => ['email.transactional'], 'fa' => 'ایمیل تراکنشی و SMTP', 'en' => 'Transactional Email & SMTP', 'tr' => 'İşlemsel E-posta ve SMTP', 'ru' => 'Транзакционная почта и SMTP', 'az' => 'Tranzaksion e-poçt və SMTP', 'fr' => 'E-mail transactionnel et SMTP', 'ar' => 'البريد الإلكتروني للمعاملات وSMTP'],
