@@ -43,7 +43,9 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
         ]);
         Http::fake(['api.salad.com/*/availability/*' => Http::response(['available_gpu_high' => 1]),
             'api.salad.com/*' => Http::response(['items' => [[
-            'id' => $plan->provider_ref, 'is_high_demand' => $reason === 'capacity',
+            // A high-demand flag alone is valid. A withdrawn class cannot be quoted.
+            'id' => $reason === 'capacity' ? 'withdrawn-replacement' : $plan->provider_ref,
+            'is_high_demand' => false,
             'prices' => [['priority' => 'high', 'price' => $reason === 'price' ? '99' : '0.001']],
         ]]], $reason === 'unavailable' ? 503 : 200)]);
         $this->actingAs($customer, 'customer')->post(route('account.cloud.store.place'), [
