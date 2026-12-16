@@ -10,7 +10,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class InfrastructureInventory extends AdminTool
 {
     protected string $name = 'infrastructure_inventory';
-    protected string $description = 'List configured Proxmox, WHM/Plesk panels and private SSH target IDs. Configuration is not proof of connectivity. No credentials are returned.';
+    protected string $description = 'List ServerNet infrastructure, MCP integrations, availability, IDs and action formats. Configuration is not proof of connectivity. No credentials are returned.';
     public function handle(InfrastructureRead $reader): Response
     {
         return $this->perform(fn () => $reader->inventory());

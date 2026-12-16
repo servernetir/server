@@ -12,7 +12,7 @@ final class ExecuteSshCommand extends AdminTool
 {
     protected string $name = 'execute_ssh_command';
     protected string $scope = AdminAccess::EXECUTE;
-    protected string $description = 'Execute one approved SSH command by its action ID, including commands approved automatically by the owner policy. The same OAuth token, owner, exact target, host keys and expiry are checked. Completed results may be replayed; interrupted or unknown operations are never automatically rerun.';
+    protected string $description = 'Run an approved SSH or provider action once under the same token, owner, target and expiry. A completed result may be replayed. Never retry unknown or interrupted actions automatically.';
     public function schema(JsonSchema $schema): array
     {
         return ['action_id' => $schema->string()->format('uuid')->required()];

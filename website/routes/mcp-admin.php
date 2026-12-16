@@ -28,6 +28,11 @@ Route::middleware(['web', 'auth:web', 'admin'])->prefix('admin/mcp')->group(func
     Route::post('/connections/{client}/revoke', [AdminController::class, 'revoke'])->middleware('throttle:forms');
     Route::middleware(McpAdminAccess::class.':web')->group(function () {
         Route::post('/command-policy', [AdminController::class, 'commandPolicy'])->middleware('throttle:forms');
+        Route::controller(\App\Http\Controllers\Mcp\ProviderLinkController::class)->where(['provider' => 'cloudflare|n8n'])->middleware('throttle:6,1')->group(function () {
+            Route::post('/{provider}/connect', 'connect');
+            Route::get('/{provider}/callback', 'callback');
+            Route::post('/{provider}/disconnect', 'disconnect');
+        });
         Route::get('/oauth/authorize', [AuthorizationController::class, 'authorize'])
             ->middleware(McpOAuthRequest::class)->name('passport.authorizations.authorize');
         Route::post('/oauth/authorize', [ApproveAuthorizationController::class, 'approve'])

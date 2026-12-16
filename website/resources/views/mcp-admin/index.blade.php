@@ -18,8 +18,40 @@
 @empty<p>{{ __('mcp_admin.no_connections') }}</p>@endforelse
 <h2>{{ __('mcp_admin.infrastructure') }}</h2><p>{{ __('mcp_admin.inventory_note') }}</p>
 <ul>@foreach($inventory['panels'] as $panel)<li>{{ $panel['name'] }} · {{ $panel['type'] }} · {{ $panel['country'] }} · {{ $panel['status'] }}</li>@endforeach</ul>
+@if($enabled && $owner && !empty($inventory['integrations']))
+<section aria-labelledby="sn-links" style="margin-block:24px">
+<h2 id="sn-links">{{ __('mcp_links.title') }}</h2>
+<p>{{ __('mcp_links.note') }}</p>
+@if(in_array(session('link_result'), ['linked','failed','disconnected'], true))
+    <p role="status"><strong>{{ __('mcp_links.'.session('link_result')) }}</strong></p>
+@endif
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px">
+@foreach($inventory['integrations'] as $entry)
+    @php($key = $entry['id'])
+    @php($provider = in_array($key, ['cloudflare','n8n'], true))
+    @php($state = !$entry['configured'] ? 'required' : (($entry['oauth'] ?? false) ? 'oauth' : ($key === 'cloudflare' ? 'token' : ($key === 'radar' ? 'read' : 'configured'))))
+    <article class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+        <strong>{{ $provider ? ($key === 'cloudflare' ? 'Cloudflare MCP' : 'n8n MCP') : __('mcp_links.'.$key) }}</strong>
+        <code dir="ltr">{{ $key }}</code>
+        <span>{{ __('mcp_links.'.$state) }}</span>
+        @if($provider)
+            <form method="post" action="/admin/mcp/{{ $key }}/connect" style="margin-top:auto">@csrf
+                <button class="btn" type="submit">{{ __('mcp_links.connect') }}</button>
+            </form>
+            @if($entry['oauth'])
+                <form method="post" action="/admin/mcp/{{ $key }}/disconnect">@csrf
+                    <button class="btn" type="submit">{{ __('mcp_links.disconnect') }}</button>
+                </form>
+            @endif
+        @endif
+    </article>
+@endforeach
+</div>
+</section>
+@endif
 <h2>SSH</h2><p>{{ __('mcp_admin.ssh_note') }}</p>
 @if($enabled && $owner)
+<p>{{ __('mcp_links.policy') }}</p>
 <p><strong>{{ $autoApproveCommands ? __('mcp_admin.commands_automatic') : __('mcp_admin.commands_manual') }}</strong></p>
 <form method="post" action="/admin/mcp/command-policy">@csrf
 <input type="hidden" name="automatic" value="{{ $autoApproveCommands ? '0' : '1' }}">
