@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'vps_q' => 'ServerNet’te KYC olmadan VPS kiralayabilir miyim?',
+    'vps_a' => 'İran dışındaki uygun VPS paketlerinde kimlik belgesi yüklemeden sipariş verebilirsiniz. Önce sunucu konumunu seçin. İran’daki sunucularda cep telefonu numarası ile ulusal kimlik numarasının Şahkar üzerinden eşleşmesi gerekir.',
+    'hourly_q' => 'Kimlik belgesi yüklemeden saatlik VPS kiralayabilir miyim?',
+    'hourly_a' => 'Uygun uluslararası siparişlerde genellikle belge yüklemeniz gerekmez. Kullandıkça öde modelinde ücret cüzdandan düşer. Saatlik fiyatla birlikte gereken başlangıç bakiyesine de bakın. İran’daki sunucular için Şahkar doğrulaması zorunludur.',
+    'gpu_q' => 'KYC olmadan GPU kiralamak mümkün mü?',
+    'gpu_a' => 'Uygun uluslararası hesaplarla saatlik GPU kiralarken genellikle kimlik belgesi yüklenmez. Ekran kartı belleğini, anlık kapasiteyi ve başlangıç bakiyesini kontrol edin. Fiziksel GPU sunucuları için doğrulanmış profil ve ayrı onay gerekir.',
+    'hosting_q' => ':product için kimlik belgesi yüklemem gerekir mi?',
+    'hosting_a' => 'Almanya’daki uygun uluslararası hosting siparişlerinde belge yüklemeniz gerekmez. İran’daki hizmetler Şahkar doğrulaması gerektirir. Alan adı da kaydediyorsanız kayıt kuruluşu ek bilgi isteyebilir.',
+    'windows_q' => 'Windows hosting için kimlik doğrulaması gerekli mi?',
+    'windows_a' => 'İran’daki Windows paketlerinde cep telefonu ile ulusal kimlik numarasının Şahkar üzerinden eşleşmesi gerekir. Ödemeden önce uygulamanızın paketle uyumunu da kontrol edin.',
+    'ai_q' => 'Yapay zekâ API anahtarı için kimlik yüklemeli miyim?',
+    'ai_a' => 'Standart uluslararası kayıtta kimlik belgesi yükleme adımı yoktur. Cüzdanınıza bakiye eklemeden önce modelin erişilebilirliğini ve kullanım ücretini inceleyin. API erişimi için ek kontrol gerekebilir.',
+    'n8n_q' => 'Kimlik yüklemeden yönetilen n8n kullanabilir miyim?',
+    'n8n_a' => 'İran dışındaki uygun uluslararası paketlerde genellikle belge yüklemeniz gerekmez. İş akışlarınızı başlatmadan önce konumu ve ödeme dönemini kontrol edin. İran’da Şahkar doğrulaması gerekir.',
+    'signup' => 'Kayıt sırasında hangi bilgiler istenir?',
+    'details' => 'Uluslararası kayıtta adınız, soyadınız, telefon numaranız ve doğrulanmış e-posta adresiniz gerekir. Farsça kayıtta kimlik doğrulanır. Hesaba, hizmete veya ödemeye göre ek kontroller yapılabilir.',
+    'pay' => 'Kredi kartı olmadan ödeme yapabilir miyim?',
+    'method' => 'Faturanızda USDT seçeneği varsa kredi kartı olmadan ödeme yapabilirsiniz. Aynı doğrulama koşulları geçerlidir.',
+    'contact' => 'Paketim hakkında soru sor',
+    'cloud' => 'Bulut VPS paketlerini karşılaştır',
+    'hourly' => 'Saatlik VPS maliyetini hesapla',
+    'gpu' => 'Saatlik GPU seçeneklerini karşılaştır',
+    'ai' => 'Yapay zekâ API fiyatlarını gör',
+];

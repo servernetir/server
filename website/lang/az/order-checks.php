@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'vps_q' => 'ServerNet-də KYC olmadan VPS icarəyə götürmək olar?',
+    'vps_a' => 'İrandan kənardakı uyğun VPS paketlərini şəxsiyyət sənədi yükləmədən sifariş edə bilərsiniz. Əvvəlcə serverin yerləşəcəyi ölkəni seçin. İrandakı serverlər üçün mobil nömrə ilə milli kimlik kodunun Şahkar sistemində uyğunluğu təsdiqlənməlidir.',
+    'hourly_q' => 'Sənəd yükləmədən saatlıq VPS icarəyə götürə bilərəm?',
+    'hourly_a' => 'Uyğun beynəlxalq sifarişlərdə adətən şəxsiyyət sənədi yükləmək tələb olunmur. İstifadə haqqı pul kisəsindən çıxılır. Saatlıq qiymətlə yanaşı minimum başlanğıc balansını da yoxlayın. İrandakı serverlər üçün Şahkar təsdiqi lazımdır.',
+    'gpu_q' => 'KYC olmadan GPU icarəsi mümkündür?',
+    'gpu_a' => 'Uyğun beynəlxalq hesablarla saatlıq GPU icarəsi üçün adətən şəxsiyyət sənədi yükləməyə ehtiyac yoxdur. Videokartın yaddaşını, mövcud resursları və tələb olunan balansı yoxlayın. Ayrılmış GPU serveri üçün təsdiqlənmiş profil və ayrıca icazə lazımdır.',
+    'hosting_q' => ':product üçün şəxsiyyət sənədi yükləməliyəm?',
+    'hosting_a' => 'Almaniyada yerləşən hostinq üçün uyğun beynəlxalq sifarişləri sənəd yükləmədən tamamlamaq mümkündür. İranda Şahkar təsdiqi tələb olunur. Domen də qeydiyyatdan keçirirsinizsə, qeydiyyatçı əlavə məlumat istəyə bilər.',
+    'windows_q' => 'Windows hostinqi üçün şəxsiyyət təsdiqi lazımdır?',
+    'windows_a' => 'İrandakı Windows paketlərində mobil nömrə ilə milli kimlik kodu Şahkar sistemində uyğun gəlməlidir. Ödənişdən əvvəl tətbiqinizin paketə uyğunluğunu yoxlayın.',
+    'ai_q' => 'Süni intellekt API açarı üçün sənəd yükləməliyəm?',
+    'ai_a' => 'Standart beynəlxalq qeydiyyatda şəxsiyyət sənədi yükləmək tələb edilmir. Balansı artırmazdan əvvəl modelə çıxışı və istifadə tarifini yoxlayın. API-yə çıxış üçün əlavə yoxlama tələb oluna bilər.',
+    'n8n_q' => 'Sənəd yükləmədən idarə olunan n8n xidmətinə başlaya bilərəm?',
+    'n8n_a' => 'İrandan kənardakı uyğun beynəlxalq paketlərdə adətən sənəd yükləmək tələb edilmir. İş axınlarını başlatmazdan əvvəl məkanı və ödəniş dövrünü yoxlayın. İranda Şahkar təsdiqi lazımdır.',
+    'signup' => 'Qeydiyyat üçün hansı məlumatlar lazımdır?',
+    'details' => 'Beynəlxalq qeydiyyat üçün ad, soyad, telefon nömrəsi və təsdiqlənmiş e-poçt ünvanı lazımdır. Farsca qeydiyyatda şəxsiyyət yoxlanılır. Hesab, xidmət və ya ödənişdən asılı olaraq əlavə yoxlama aparıla bilər.',
+    'pay' => 'Kredit kartı olmadan ödəyə bilərəm?',
+    'method' => 'Hesab-fakturada USDT seçimi varsa, kredit kartı olmadan ödəyə bilərsiniz. Eyni təsdiq qaydaları qüvvədə qalır.',
+    'contact' => 'Paketim barədə sual ver',
+    'cloud' => 'Bulud VPS paketlərini müqayisə et',
+    'hourly' => 'Saatlıq VPS xərcini hesabla',
+    'gpu' => 'Saatlıq GPU seçimlərini müqayisə et',
+    'ai' => 'Süni intellekt API tariflərinə bax',
+];

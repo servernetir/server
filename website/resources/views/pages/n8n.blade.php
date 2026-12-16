@@ -25,6 +25,7 @@
     </ol>
   </section>
   @include('partials.n8n-guide', ['copy' => $n8nSeo['copy'], 'rates' => $n8nSeo['rates']])
+  @include('partials.order-checks', ['orderKind' => 'n8n'])
   @include('partials.search-growth-guide', ['searchTopic' => 'n8n'])
   <p class="n8n-footnote">{{ __('n8n.scope') }}</p>
 </div>
