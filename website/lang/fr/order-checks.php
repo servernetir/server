@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'vps_q' => 'Peut-on louer un VPS sans KYC chez ServerNet ?',
+    'vps_a' => 'Certaines offres hors d’Iran permettent de commander un VPS sans envoyer de pièce d’identité. Choisissez d’abord le pays. Pour les serveurs en Iran, Shahkar doit confirmer que le numéro de mobile correspond à l’identifiant national du titulaire.',
+    'hourly_q' => 'Peut-on louer un VPS à l’heure sans envoyer de pièce d’identité ?',
+    'hourly_a' => 'Pour certaines commandes internationales, aucun justificatif d’identité n’est demandé par défaut. Les frais sont déduits du solde à l’usage. Comparez le tarif horaire et le solde de départ requis. En Iran, la vérification Shahkar est obligatoire.',
+    'gpu_q' => 'La location de GPU sans KYC est-elle possible ?',
+    'gpu_a' => 'Les clients internationaux éligibles peuvent louer un GPU à l’heure sans envoi systématique de pièce d’identité. Vérifiez la mémoire vidéo, la disponibilité et le solde minimum. Un serveur GPU dédié exige un profil vérifié et une approbation distincte.',
+    'hosting_q' => 'Peut-on commander une offre « :product » sans justificatif d’identité ?',
+    'hosting_a' => 'Certaines commandes internationales d’hébergement en Allemagne se passent d’envoi de justificatif. Un hébergement en Iran exige la vérification Shahkar. Pour un nom de domaine, le bureau d’enregistrement peut demander des renseignements supplémentaires.',
+    'windows_q' => 'L’hébergement Windows exige-t-il une vérification d’identité ?',
+    'windows_a' => 'Pour les offres Windows en Iran, Shahkar vérifie la correspondance entre le numéro de mobile et l’identifiant national. Avant de payer, vérifiez aussi la compatibilité de votre application.',
+    'ai_q' => 'Faut-il une pièce d’identité pour obtenir une clé API d’IA ?',
+    'ai_a' => 'L’inscription internationale standard ne prévoit pas d’envoi de pièce d’identité. Vérifiez la disponibilité du modèle et les tarifs à l’usage avant de créditer votre compte. L’accès à l’API peut faire l’objet de contrôles supplémentaires.',
+    'n8n_q' => 'Peut-on démarrer n8n infogéré sans envoyer de pièce d’identité ?',
+    'n8n_a' => 'Pour certaines offres internationales hors d’Iran, aucun document n’est demandé par défaut. Vérifiez le pays et la période de facturation avant de déployer vos automatisations. En Iran, la vérification Shahkar est obligatoire.',
+    'signup' => 'Quelles informations fournir à l’inscription ?',
+    'details' => 'L’inscription internationale demande vos nom, prénom, numéro de téléphone et adresse e-mail vérifiée. L’inscription en persan comprend un contrôle d’identité. Des vérifications complémentaires peuvent concerner le compte, le service ou le paiement.',
+    'pay' => 'Puis-je payer sans carte bancaire ?',
+    'method' => 'Si votre facture propose le règlement en USDT, vous pouvez payer sans carte bancaire. Les mêmes conditions de vérification s’appliquent.',
+    'contact' => 'Poser une question sur mon offre',
+    'cloud' => 'Comparer les offres de VPS cloud',
+    'hourly' => 'Calculer le coût d’un VPS à l’heure',
+    'gpu' => 'Comparer les GPU à l’heure',
+    'ai' => 'Consulter les tarifs de l’API d’IA',
+];

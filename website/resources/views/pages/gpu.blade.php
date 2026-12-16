@@ -329,6 +329,8 @@
 
     @include('partials.dedicated-gpu', ['dedicatedCards' => $dedicatedCards ?? []])
 
+    @include('partials.order-checks', ['orderKind' => 'gpu'])
+
     <div class="gpu-how">
       <h2>{{ __('ui.gpu_how_t') }}</h2>
       <div class="gpu-how-grid">

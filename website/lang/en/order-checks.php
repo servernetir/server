@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'vps_q' => 'Does ServerNet offer a “No KYC VPS”?',
+    'vps_a' => 'You can order eligible VPS plans outside Iran without uploading an ID. Choose the server location first. Servers in Iran require a verified Shahkar match between the account holder’s mobile number and national ID.',
+    'hourly_q' => 'Can I rent an hourly VPS without uploading ID?',
+    'hourly_a' => 'Eligible international orders have no routine ID upload. A pay-as-you-go VPS draws from your wallet, so check the minimum starting balance as well as the hourly price. Servers in Iran require Shahkar identity verification.',
+    'gpu_q' => 'Is “No KYC” GPU rental available?',
+    'gpu_a' => 'Eligible international customers can rent a GPU by the hour without a routine ID upload. Check the VRAM your workload needs, current capacity and the minimum starting balance. Dedicated GPU servers require a verified profile and a separate eligibility check.',
+    'hosting_q' => 'Can I buy :product without KYC?',
+    'hosting_a' => 'Eligible international orders for hosting in Germany can proceed without an ID upload. Hosting in Iran requires Shahkar identity verification. If you also register a domain, the registry may ask for additional details.',
+    'windows_q' => 'Do I need identity verification for Windows hosting?',
+    'windows_a' => 'The Windows plans hosted in Iran require Shahkar verification. The mobile number must match the national ID. Check that the plan supports your application before you pay.',
+    'ai_q' => 'Do I need to upload ID for an AI API key?',
+    'ai_a' => 'Standard international signup has no ID upload step. Check the selected model’s availability and usage rates before funding your wallet. API access can be subject to additional checks.',
+    'n8n_q' => 'Can I start managed n8n without uploading ID?',
+    'n8n_a' => 'Eligible international plans outside Iran have no routine ID upload. Check the location and billing period before you deploy your workflows. Plans hosted in Iran require Shahkar identity verification.',
+    'signup' => 'What information do I need to provide?',
+    'details' => 'International signup asks for your name, phone number and a verified email. Persian signup includes identity verification. Additional checks may apply to your account, service or payment.',
+    'pay' => 'Can I pay without a credit card?',
+    'method' => 'If your invoice offers USDT, you can pay without a credit card. The same verification rules apply.',
+    'contact' => 'Ask about my plan',
+    'cloud' => 'Compare cloud VPS plans',
+    'hourly' => 'Calculate hourly VPS costs',
+    'gpu' => 'Compare hourly GPUs',
+    'ai' => 'Explore AI API pricing',
+];

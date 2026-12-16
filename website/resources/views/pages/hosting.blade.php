@@ -548,6 +548,13 @@
   </div>
 </section>
 
+@if($category === 'hosting' && in_array($slug, ['linux', 'wordpress', 'woocommerce', 'python', 'email', 'backup', 'windows'], true))
+  @include('partials.order-checks', [
+    'orderKind' => $slug === 'windows' ? 'windows' : 'hosting',
+    'orderProduct' => lc($product)['t'],
+  ])
+@endif
+
 @if($countrySeo)
 @include('partials.country-selection-guide', ['countrySeo' => $countrySeo])
 @endif

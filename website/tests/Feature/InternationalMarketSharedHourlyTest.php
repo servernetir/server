@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\CloudLocation;
+use App\Models\CloudPlan;
 use App\Support\InternationalMarket;
+use Tests\Support\SeedsCatalogPricing;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,6 +14,7 @@ use Tests\TestCase;
 class InternationalMarketSharedHourlyTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsCatalogPricing;
 
     private const PATHS = ['fa' => '/vps/hourly', 'en' => '/en/vps/hourly', 'tr' => '/tr/vps/hourly',
         'ru' => '/ru/vps/hourly', 'az' => '/az/vps/hourly', 'fr' => '/fr/vps/hourly', 'ar' => '/ar/vps/hourly'];
@@ -28,6 +32,16 @@ class InternationalMarketSharedHourlyTest extends TestCase
     public function test_every_language_renders_the_real_hourly_page_with_reciprocal_alternates(): void
     {
         $this->enable();
+        // The range control is rendered only with a priced, available hourly plan.
+        $this->seedCatalogPricing();
+        CloudLocation::create(['code' => 'de-frankfurt', 'country' => 'DE', 'city' => 'Frankfurt', 'is_active' => true, 'sort' => 1]);
+        CloudPlan::create([
+            'provider' => 'hetzner', 'provider_ref' => 'cx22', 'location_code' => 'de-frankfurt',
+            'public_name' => 'CV-2-4', 'slug' => 'cv-2c-4g-40d-de',
+            'vcpu' => 2, 'ram_mb' => 4096, 'disk_gb' => 40, 'disk_type' => 'nvme',
+            'cost_eur_cents' => 379, 'price_eur_cents' => 570, 'price_irt' => 1440000,
+            'is_active' => true, 'in_stock' => true,
+        ]);
         $alternate = array_map(fn ($path) => url($path), self::PATHS) + ['x-default' => url('/vps/hourly')];
 
         foreach (self::PATHS as $locale => $path) {

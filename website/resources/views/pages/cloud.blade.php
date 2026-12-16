@@ -272,6 +272,8 @@
 
 @endif
 
+@include('partials.order-checks', ['orderKind' => 'vps'])
+
 {{-- ═══════════ پرسش‌های متداول ═══════════ --}}
 @if($faq)
   <section class="section cvps-sec" id="faq">

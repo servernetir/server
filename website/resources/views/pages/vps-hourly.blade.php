@@ -463,6 +463,7 @@
 </section>
 @endif
 
+@include('partials.order-checks', ['orderKind' => 'hourly'])
 @include('partials.hourly-guide')
 @include('partials.hourly-linux-guide')
 @include('partials.seo-hourly-estimate')

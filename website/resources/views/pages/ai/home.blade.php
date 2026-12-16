@@ -80,6 +80,7 @@
  <div class="ai-code-head"><span class="ai-label">{{ __('ai.curl') }}</span><button type="button" class="ai-btn" data-ai-copy="ai-home-curl">{{ __('ai_experience.copy') }}</button></div>
  <pre class="ai-code" id="ai-home-curl"><code>{{ $exampleCurl }}</code></pre><p class="ai-muted">{{ __('search-growth.curl_note') }}</p>
 </section>
+@include('partials.order-checks', ['orderKind' => 'ai'])
 @include('partials.search-growth-guide', ['searchTopic' => 'ai'])
 <section class="ai-section ai-faq"><h2>{{ __('ai.faq') }}</h2>@foreach([1,2,3] as $i)<details><summary>{{ __('ai.q'.$i) }}</summary><p class="ai-muted">{{ __('ai.a'.$i) }}</p></details>@endforeach</section>
 <section class="ai-endcap"><div><h2>{{ __('ai_experience.start_title') }}</h2><p>{{ __('ai_experience.start_text') }}</p></div><div class="ai-actions"><a class="ai-btn primary" href="{{ lroute('account.ai') }}">{{ __('ai.start') }}</a><a class="ai-btn" href="{{ lroute('ai.compare') }}">{{ __('ai_experience.compare') }}</a></div></section>
