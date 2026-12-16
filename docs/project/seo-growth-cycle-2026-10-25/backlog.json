@@ -604,13 +604,13 @@
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
     "active_run": {
-      "run_id": "growth-20261215-1728-metadata-preimage",
+      "run_id": "growth-20261216-1636-metadata-reconcile",
       "task_id": "SEC-framework-vendor",
-      "base_sha": "97e1ea458241bb10912c5a75f6a3d15a2c8f69a8",
-      "started_at_utc": "2026-12-15T17:28:00Z",
-      "lease_expires_at_utc": "2026-12-15T17:58:00Z",
-      "phase": "readonly_metadata_reconciliation",
-      "note": "Independent reconciliation of current lock, installed Composer metadata and exact audited candidate; no production writes."
+      "base_sha": "39c581e8ee30bb1829b024e2553627de538b5dbc",
+      "started_at_utc": "2026-12-16T16:36:00Z",
+      "lease_expires_at_utc": "2026-12-16T17:06:00Z",
+      "phase": "offline_exact_application_map_reconciliation",
+      "note": "PR971 offline only. Diagnose mismatch of two generated files; preserve exact live preimage gate, no application or production mutations."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
@@ -1170,6 +1170,19 @@
         "outcome": "expired_offline_run_scope_check_failed_uninstalled",
         "pull_request": 971,
         "reason": "Expired explicitly offline-only reservation. Exact draft PR head 7979ae74170e907d834e3cc7e1cf96ef2f671cd4, completed push CI 48880700648 failed at unexpected vendor/bin/yaml-lint. Fresh read-only lock/metadata check reports original 90 packages and proxy absent. Original lease fields retained; no production mutation or acceptance asserted."
+      },
+      {
+        "run_id": "growth-20261215-1728-metadata-preimage",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "97e1ea458241bb10912c5a75f6a3d15a2c8f69a8",
+        "started_at_utc": "2026-12-15T17:28:00Z",
+        "lease_expires_at_utc": "2026-12-15T17:58:00Z",
+        "phase": "readonly_metadata_reconciliation",
+        "note": "Independent reconciliation of current lock, installed Composer metadata and exact audited candidate; no production writes.",
+        "reconciled_at_utc": "2026-12-16T16:36:00Z",
+        "outcome": "expired_readonly_run_ci_metadata_gate_failed_uninstalled",
+        "pull_request": 971,
+        "reason": "Exact push CI 49603488594 completed; locked audit and bounded byte rollback passed, exact live classmap/static preimage failed. Fresh read-only lock/installed metadata still matches historical 90-package baseline. No production writes asserted."
       }
     ],
     "security_prerequisite": {
