@@ -55,7 +55,7 @@ class PublicNavigationLocaleCoverageTest extends TestCase
             $this->assertLocalizedLabels($row, 'plans.'.$idx);
             $maps++;
         }
-        $this->assertSame(109, $maps);
+        $this->assertSame(110, $maps);
     }
 
     public function test_examples_are_native_and_technical_and_operational_fields_are_not_localized(): void
