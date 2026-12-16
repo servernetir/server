@@ -39,7 +39,7 @@ class CommunityLiveManifestTest(unittest.TestCase):
 
     def test_language_scope_only(self):
         sources = {r['source'] for r in self.rows}
-        self.assertEqual(sources, ['website/app/Http/Controllers/CommunityPageController.php','website/app/Http/Controllers/InternationalMarketController.php','website/app/Http/Controllers/SiteController.php','website/app/Services/SiteMenu.php','website/app/Support/InternationalMarket.php','website/config/international-market.php','website/config/servernet.php','website/resources/views/layouts/site.blade.php','website/resources/views/pages/community.blade.php','website/routes/web.php'])
+        self.assertEqual(sources, set(['website/app/Http/Controllers/CommunityPageController.php','website/app/Http/Controllers/InternationalMarketController.php','website/app/Http/Controllers/SiteController.php','website/app/Services/SiteMenu.php','website/app/Support/InternationalMarket.php','website/config/international-market.php','website/config/servernet.php','website/resources/views/layouts/site.blade.php','website/resources/views/pages/community.blade.php','website/routes/web.php']))
         self.assertFalse(any('/Account/' in p or '/Billing/' in p or '/Finance/' in p for p in sources))
 
 
