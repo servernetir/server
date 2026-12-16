@@ -17,12 +17,18 @@ final class InfrastructureRead
                 'country' => $s->country, 'status' => $s->status, 'tls_verification' => $s->verify_tls])->all();
         return ['panels' => $panels, 'proxmox' => ['id' => 'proxmox',
             'configured' => filled(Setting::getSecret('proxmox_token_secret'))],
+            'integrations' => app(IntegrationRead::class)->inventory(),
+            'integration_actions' => 'Owner-enabled execute client only. Use request_ssh_command with the integration ID and command, then execute_ssh_command once if approved.',
             'ssh_targets' => app(SshGateway::class)->inventory(),
             'release_automation' => app(ReleaseAutomationStatus::class)->read()];
     }
 
     public function status(string $target): array
     {
+        if (in_array($target, ['cloudflare', 'n8n', 'relay-de', 'radar'], true)
+            || preg_match('/\An8n:[a-zA-Z0-9_.-]+\z/', $target)) {
+            return app(IntegrationRead::class)->status($target);
+        }
         if ($target === 'proxmox') {
             return $this->proxmox();
         }

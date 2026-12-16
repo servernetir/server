@@ -20,7 +20,9 @@ class BrainAuditScopeTests(unittest.TestCase):
     def test_exact_scope_and_reversible_append(self):
         rows, overlays = validate_metadata(self.manifest, self.overlays, self.pins)
         self.assertEqual([(r['source'], r['destination'], r['operation']) for r in rows], list(BRAIN_AUDIT_PATHS))
-        route = (ROOT/rows[-1]['source']).read_bytes()
+        # Use the exact route that existed at the pinned Brain release, independent of later OAuth work.
+        route = (Path(__file__).parent/'fixtures/brain-audit-mcp-admin.php.txt').read_bytes()
+        self.assertEqual(sha(route), self.pins['git_blobs'][-1]['sha256'])
         candidate = reproduce(route, overlays[rows[-1]['source']])
         self.assertTrue(candidate.startswith(route))
         self.assertEqual(candidate.count(b'/api/servernet-brain/v1/audit'), 1)

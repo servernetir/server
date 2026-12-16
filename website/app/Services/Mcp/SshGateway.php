@@ -16,8 +16,13 @@ class SshGateway
 
     public function inventory(): array
     {
-        return array_map(fn ($id, $t) => ['id' => $id, 'label' => $t['label'] ?? $id],
-            array_keys($this->targets()), array_values($this->targets()));
+        $targets = $this->targets();
+        $items = array_map(fn ($id, $t) => ['id' => $id, 'label' => $t['label'] ?? $id],
+            array_keys($targets), array_values($targets));
+        if (isset($targets[RelayHop::PARENT]) && RelayHop::config()) {
+            $items[] = ['id' => RelayHop::ID, 'label' => 'Germany relay · managed SSH'];
+        }
+        return $items;
     }
 
     private function targets(): array
@@ -35,6 +40,11 @@ class SshGateway
 
     public function targetHash(string $id): string
     {
+        if ($id === RelayHop::ID) {
+            $hop = RelayHop::config();
+            abort_unless($hop, 422);
+            return hash('sha256', $this->targetHash(RelayHop::PARENT).json_encode($hop, JSON_THROW_ON_ERROR));
+        }
         $t = $this->targets()[$id] ?? null;
         abort_unless(is_array($t), 422);
         foreach (['host', 'user', 'port', 'identity_file', 'known_hosts_file'] as $key) {
@@ -56,6 +66,11 @@ class SshGateway
 
     public function run(string $id, string $command): array
     {
+        if ($id === RelayHop::ID) {
+            $hop = RelayHop::config();
+            abort_unless($hop, 422);
+            return $this->run(RelayHop::PARENT, RelayHop::wrap($hop, $command));
+        }
         $this->targetHash($id);
         $t = $this->targets()[$id];
         $process = new Process([
