@@ -183,4 +183,22 @@ class AdminMcpProxmoxTest extends TestCase
         $this->assertTrue($actions->execute($user,$request['id'])['replayed']);
         Http::assertSentCount(4);
     }
+
+    public function test_provider_connect_finishes_post_locally_then_links_to_the_provider(): void
+    {
+        $owner = User::factory()->create(['role'=>'admin']);
+        Setting::put('mcp_admin_enabled','1');
+        Setting::put('mcp_admin_owner_user_id',(string) $owner->id);
+        Setting::put('mcp_admin_user_ids',json_encode([$owner->id]));
+        Http::fake(['*/register'=>Http::response(['client_id'=>'test-client'],201)]);
+        foreach (['n8n' => 'https://flow.servernet.cloud/mcp-oauth/authorize',
+            'cloudflare' => 'https://mcp.cloudflare.com/authorize'] as $name => $url) {
+            $r = $this->actingAs($owner, 'web')->post('/admin/mcp/'.$name.'/connect');
+            $r->assertOk()->assertViewIs('mcp-admin.provider')->assertSee($url, false)
+                ->assertSee('code_challenge_method=S256', false)->assertDontSee('code_verifier', false)
+                ->assertHeader('Referrer-Policy', 'no-referrer');
+            $this->assertFalse($r->headers->has('Location'));
+        }
+        Http::assertSentCount(2);
+    }
 }

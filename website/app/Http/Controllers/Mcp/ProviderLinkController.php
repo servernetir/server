@@ -11,7 +11,9 @@ final class ProviderLinkController
     public function connect(Request $request, string $provider)
     {
         try {
-            return redirect()->away((new ProviderLink($provider))->begin($request));
+            // Finish the local POST here. Only the explicit link on the next page leaves the console.
+            $url = (new ProviderLink($provider))->begin($request);
+            return response()->view('mcp-admin.provider', compact('url', 'provider'));
         } catch (\Throwable) {
             return redirect('/admin/mcp')->with('link_result', 'failed');
         }
