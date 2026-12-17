@@ -30,6 +30,45 @@ class PartsCatalog
 
     public const SEARCH_KEY = 'parts:finder:v3';
 
+    private const MAP_KEY = 'parts:public-xml:v1';
+
+    /** A single public XML copy for the canonical origin, never an HTML response or request state. */
+    public static function sitemapXml(\Closure $build): string
+    {
+        $request = request();
+        if (! $request->isMethodSafe() || $request->url() !== 'https://servernet.cloud/hardware-sitemap.xml'
+            || $request->getQueryString() !== null || !function_exists('gzencode') || !function_exists('gzdecode')) {
+            return $build();
+        }
+        try {
+            // PhysicalServer writes purge the site generation. Part updates call flush().
+            $version = [Cache::get('page:gen', 0), Cache::get(self::MAP_KEY.':revision', '')];
+            $cached = Cache::get(self::MAP_KEY);
+            if (is_array($cached) && ($cached['version'] ?? null) === $version && is_string($cached['gzip'] ?? null)) {
+                $xml = @gzdecode($cached['gzip'], 12 * 1024 * 1024);
+                if (is_string($xml) && str_ends_with($xml, '</urlset>') && hash('sha256', $xml) === ($cached['digest'] ?? null)) {
+                    return $xml;
+                }
+            }
+        } catch (\Throwable) {
+            return $build();
+        }
+
+        $xml = $build();
+        if (strlen($xml) < 12 * 1024 * 1024 && str_ends_with($xml, '</urlset>')) {
+            try {
+                $gzip = gzencode($xml, 1);
+                if (is_string($gzip) && strlen($gzip) < 900000) {
+                    Cache::put(self::MAP_KEY, ['version'=>$version, 'gzip'=>$gzip, 'digest'=>hash('sha256', $xml)], 300);
+                }
+            } catch (\Throwable) {
+                // The generated XML remains usable if the optional cache is unavailable.
+            }
+        }
+
+        return $xml;
+    }
+
     /** Published languages for card links and the hardware sitemap. No prices or HTML are cached. */
     public static function languages(): array
     {
@@ -228,6 +267,8 @@ class PartsCatalog
         Cache::forget(self::KEY.':counts');
         Cache::forget(self::SEARCH_KEY);
         Cache::forget(self::KEY.':languages');
+        Cache::put(self::MAP_KEY.':revision', bin2hex(random_bytes(12)), 1800);
+        Cache::forget(self::MAP_KEY);
         request()->attributes->remove(self::KEY.':languages');
 
         foreach (array_merge([null], array_keys(ServerPart::CATEGORIES)) as $cat) {
