@@ -115,7 +115,8 @@ class ServerShopController extends Controller
             foreach ((array) config('servers.models') as $slug => $server) $add('servers.show', $slug, null, (array) ($server['gallery'] ?? []));
         }
         $market = \App\Support\InternationalMarket::class;
-        foreach (\App\Support\PublicMenuPages::definitions() as $page => [$path, $name]) {
+        foreach (\App\Support\PublicMenuPages::definitions() as $page => $definition) {
+            $name = substr($definition['catalog'], 3);
             if (!in_array($name, ['parts.index','parts.category','servers.generation','parts.planner'], true)) {
                 continue;
             }

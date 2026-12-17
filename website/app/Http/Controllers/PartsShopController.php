@@ -91,9 +91,6 @@ class PartsShopController extends Controller
 
         $parts = collect();
         $total = 0;
-        $pageRaw = $request->query('page');
-        $page = is_scalar($pageRaw) ? max(1, (int) $pageRaw) : 1;
-
         if ($this->catalog->available()) {
             $query = ServerPart::query()->active()->where('category', $data['category']);
             if (isset($data['kind'])) {
@@ -141,6 +138,9 @@ class PartsShopController extends Controller
 
         $maxEur = $this->positiveInt($request->query('max'));
         $kind = $this->pick($request->query('kind'), ['cooling', 'motherboard', 'caddy', 'rail', 'riser', 'battery', 'sfp', 'storage', 'licence', 'accessory', 'cable']);
+
+        $pageRaw = $request->query('page');
+        $page = is_scalar($pageRaw) ? max(1, (int) $pageRaw) : 1;
 
         $parts = collect();
         $total = 0;

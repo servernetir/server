@@ -385,7 +385,7 @@
                 <tr>
                   <th scope="row">{{ $row['label'] }}</th>
                   @foreach($row['vals'] as $j => $v)
-                    @php($pct = ($v !== null && $row['best']) ? max(6, min(100, round($v / max($row['vals']) * 100))) : 0)
+                    @php $pct = ($v !== null && $row['best']) ? max(6, min(100, round($v / max($row['vals']) * 100))) : 0; @endphp
                     <td @class(['me' => $j === 0, 'best' => $v !== null && $row['best'] !== null && (float) $v === (float) $row['best']])>
                       @if($v === null)
                         <span class="pv-vs-na">—</span>
