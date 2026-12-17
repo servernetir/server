@@ -283,7 +283,8 @@ class PartsShopController extends Controller
 
         abort_if($part === null || $part->category !== $category, 404);
         $locale = app()->getLocale();
-        if (in_array($locale, \App\Support\InternationalMarket::PILOT_LOCALES, true)) {
+        // Public localized details require all three fields even while the language index is warm.
+        if (request()->attributes->get(\App\Support\LocalizedPublicDetails::class.'.locale') === $locale) {
             abort_unless(filled($part->name[$locale] ?? null) && filled($part->summary[$locale] ?? null)
                 && filled($part->body[$locale] ?? null), 404);
         }
