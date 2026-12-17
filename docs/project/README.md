@@ -600,3 +600,5 @@ endpointهای مستثنا از CSRF همچنان احراز جایگزین م�
 
 
 - [Content publication repair and n8n SEO coverage, 2026-12-15](CONTENT-PUBLICATION-SEO-2026-12-15.md)
+
+- [فروشگاه قطعات و کنترل موجودی، ۱۷ دسامبر](PARTS-STORE-2026-12-17.md) — جستجو، انتشار زبان‌ها، قیمت، کنترل تطبیق و بازگشت.
