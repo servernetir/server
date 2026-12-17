@@ -150,6 +150,7 @@ import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
 import mcp_integrations_scope as mcp_integrations
 import parts_store_scope as parts_store
+import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import gpu_comfy_full_scope as gpu_comfy_full
 import mcp_consent_scope as mcp_consent
@@ -222,6 +223,7 @@ BRAIN_AUDIT_RELEASE = 'brain-audit-source-20261129'
 PROFILE_NAMES = {
     mcp_integrations.RELEASE: mcp_integrations.RELEASE + '-profile.json',
     parts_store.RELEASE: parts_store.RELEASE + '-profile.json',
+    parts_speed.RELEASE: parts_speed.RELEASE + '-profile.json',
     order_checks.RELEASE: order_checks.RELEASE + '-profile.json',
     gpu_comfy_full.RELEASE: gpu_comfy_full.RELEASE + '-profile.json',
     mcp_consent.RELEASE: mcp_consent.RELEASE + '-profile.json',
@@ -457,7 +459,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, order_checks.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -599,6 +601,8 @@ def profile(release=RELEASE):
         require(mcp_integrations.matches(enrolled, mcp_integrations.PROFILE_DIGEST), 'invalid_mcp_integrations_profile')
     if release == parts_store.RELEASE:
         require(parts_store.matches(enrolled, parts_store.PROFILE_DIGEST), 'invalid_parts_store_profile')
+    if release == parts_speed.RELEASE:
+        require(parts_speed.matches(enrolled, parts_speed.PROFILE_DIGEST), 'invalid_parts_speed_profile')
     if release == order_checks.RELEASE:
         require(order_checks.matches(enrolled, order_checks.PROFILE_DIGEST), 'invalid_order_checks_profile')
     if release == gpu_comfy_full.RELEASE:
@@ -1022,6 +1026,10 @@ def validate_scope(rows, enrolled):
     if release == parts_store.RELEASE:
         require(parts_store.matches(enrolled, parts_store.PROFILE_DIGEST)
                 and parts_store.matches(rows, parts_store.ROWS_DIGEST), 'invalid_parts_store_scope')
+        return
+    if release == parts_speed.RELEASE:
+        require(parts_speed.matches(enrolled, parts_speed.PROFILE_DIGEST)
+                and parts_speed.matches(rows, parts_speed.ROWS_DIGEST), 'invalid_parts_speed_scope')
         return
     if release == order_checks.RELEASE:
         require(order_checks.matches(enrolled, order_checks.PROFILE_DIGEST)
@@ -1581,6 +1589,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_mcp_integrations_overlays')
     if enrolled['release'] == parts_store.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_parts_store_overlays')
+    if enrolled['release'] == parts_speed.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_parts_speed_overlays')
     if enrolled['release'] == order_checks.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_order_checks_overlays')
     if enrolled['release'] == gpu_comfy_full.RELEASE:

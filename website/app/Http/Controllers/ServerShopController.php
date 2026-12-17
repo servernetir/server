@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PhysicalServer;
 use App\Models\ServerPart;
+use App\Services\Shop\PartsCatalog;
 use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -95,6 +96,16 @@ class ServerShopController extends Controller
      */
     public function sitemap(): \Illuminate\Http\Response
     {
+        $xml = PartsCatalog::sitemapXml(fn (): string => $this->buildHardwareXml());
+        $response = response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        $response->setEtag(hash('sha256', $xml), true);
+        $response->isNotModified(request());
+
+        return $response;
+    }
+
+    private function buildHardwareXml(): string
+    {
         $entries = [];
         $add = function (string $name, array|string $params = [], ?string $modified = null, array $images = []) use (&$entries): void {
             foreach (\App\Providers\AppServiceProvider::LOCALES as $prefix) {
@@ -127,12 +138,35 @@ class ServerShopController extends Controller
         if (Schema::hasTable('server_parts')) {
             $languages = \App\Services\Shop\PartsCatalog::languages();
             $published = array_filter($market::PILOT_LOCALES, fn ($language) => $market::isSharedHomeLocale($language));
+            // Resolve named routes once per language. Non-standard identifiers keep
+            // the normal route helper so their encoding behaviour stays identical.
+            $paths = [];
+            foreach (\App\Providers\AppServiceProvider::LOCALES as $prefix) {
+                $paths[] = route($prefix.'parts.show', ['sncategorytoken', 'snslugtoken']);
+            }
+            $intl = [];
+            foreach ($published as $language) {
+                $intl[$language] = url('/'.$language.'/parts');
+            }
             foreach (ServerPart::active()->select(['id', 'slug', 'category', 'gallery', 'updated_at'])->lazyById(300) as $part) {
-                $add('parts.show', [$part->category, $part->slug], $part->updated_at?->toAtomString(), (array) $part->gallery);
-                foreach ($published as $language) {
-                    if (isset($languages[$language][$part->category.'/'.$part->slug])) {
-                        $entries[] = ['loc' => url('/'.$language.'/parts/'.$part->category.'/'.$part->slug),
-                            'modified' => $part->updated_at?->toAtomString(), 'images' => []];
+                $cat = $part->category;
+                $slug = $part->slug;
+                $modified = $part->updated_at?->toAtomString();
+                $images = (array) $part->gallery;
+                $identifier = $cat.'/'.$slug;
+                $plain = preg_match('/\A[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\z/D', $identifier);
+                if ($plain) {
+                    $replace = ['sncategorytoken' => $cat, 'snslugtoken' => $slug];
+                    foreach ($paths as $path) {
+                        $entries[] = ['loc' => strtr($path, $replace), 'modified' => $modified, 'images' => $images];
+                    }
+                } else {
+                    $add('parts.show', [$cat, $slug], $modified, $images);
+                }
+                foreach ($intl as $language => $root) {
+                    if (isset($languages[$language][$identifier])) {
+                        $entries[] = ['loc' => $plain ? $root.'/'.$identifier : url('/'.$language.'/parts/'.$identifier),
+                            'modified' => $modified, 'images' => []];
                     }
                 }
             }
@@ -147,7 +181,7 @@ class ServerShopController extends Controller
             }
             $xml .= '</url>';
         }
-        return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return $xml.'</urlset>';
     }
 
     private function catalog(): array

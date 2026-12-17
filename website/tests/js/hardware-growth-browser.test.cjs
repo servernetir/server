@@ -145,6 +145,23 @@ for (const locale of ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar']) {
                         for (const selector of fixture.visible) {
                             assert.ok(await page.locator(selector).first().isVisible(), label + ' ' + selector);
                         }
+                        if (fixture.content === '.sp-main' && fixture.title) {
+                            const panel = await page.evaluate(() => {
+                                const buy = document.querySelector('.pv .pv-info > .sp-buy');
+                                const stats = document.querySelector('.pv-stats');
+                                const plate = document.querySelector('.sn-part-plate > strong');
+                                return {
+                                    action: !!buy?.querySelector('a.pv-cta[href*="part="]'),
+                                    offset: buy ? getComputedStyle(buy).top : null,
+                                    between: !stats || (buy && buy.getBoundingClientRect().bottom <= stats.getBoundingClientRect().top + 2),
+                                    ink: plate ? getComputedStyle(plate).color : null,
+                                };
+                            });
+                            assert.ok(panel.action, label + ' contextual contact');
+                            assert.ok(['auto', '0px'].includes(panel.offset), label + ' purchase panel offset');
+                            assert.ok(panel.between, label + ' purchase panel clear of next row');
+                            if (panel.ink) assert.equal(panel.ink, 'rgb(9, 44, 74)', label + ' identifier ink');
+                        }
                         assert.ok(await content.evaluate(el => el.scrollWidth <= el.clientWidth + 2), label + ' content overflow');
                     }
                 } finally {

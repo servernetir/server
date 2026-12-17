@@ -88,6 +88,7 @@ import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
 import mcp_integrations_scope as mcp_integrations
 import parts_store_scope as parts_store
+import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import gpu_comfy_full_scope as gpu_comfy_full
 import mcp_consent_scope as mcp_consent
@@ -309,6 +310,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_mcp_integrations_transaction_scope')
     if release == parts_store.RELEASE and not parts_store.matches(rows, parts_store.ROWS_DIGEST):
         raise ReleaseError('invalid_parts_store_transaction_scope')
+    if release == parts_speed.RELEASE and not parts_speed.matches(rows, parts_speed.ROWS_DIGEST):
+        raise ReleaseError('invalid_parts_speed_transaction_scope')
     if release == order_checks.RELEASE and not order_checks.matches(rows, order_checks.ROWS_DIGEST):
         raise ReleaseError('invalid_order_checks_transaction_scope')
     if release == gpu_comfy_full.RELEASE and not gpu_comfy_full.matches(rows, gpu_comfy_full.ROWS_DIGEST):
