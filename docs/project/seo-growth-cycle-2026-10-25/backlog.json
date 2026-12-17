@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261217-1535-symfony-dotenv",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "4cde1ce19ef3e294989008e1a53f8d4b7a10240a",
+      "started_at_utc": "2026-12-17T15:35:00Z",
+      "lease_expires_at_utc": "2026-12-17T16:05:00Z",
+      "phase": "offline_bounded_eight_package_resolution",
+      "note": "PR901 offline only; pin Symfony and phpdotenv patches in both existing baseline scopes, keep mandatory full audit; no production writes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
