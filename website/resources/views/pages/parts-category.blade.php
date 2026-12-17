@@ -153,7 +153,7 @@
           <span class="sp-filter-lbl">{{ __('ui.parts_filter_cond') }}</span>
           <a href="{{ $link('condition', null) }}" @class(['sp-chip', 'on' => $active['condition'] === null])>{{ __('ui.parts_gen_all') }}</a>
           @foreach($facets['conditions'] as $c)
-            <a href="{{ $link('condition', $c) }}" @class(['sp-chip', 'on' => $active['condition'] === $c])>{{ $condLbl[$c] ?? $c }}</a>
+            <a href="{{ $link('condition', $c) }}" @class(['sp-chip', 'on' => $active['condition'] === $c])>{{ $condLbl[$c] ?? \App\Services\Shop\HardwarePresentation::condition($c) }}</a>
           @endforeach
         </div>
       @endif
@@ -204,7 +204,7 @@
         @endforeach
       </div>
       @include('partials.hardware-pagination')
-      <p class="sp-note">{{ __('ui.parts_eur_note') }}</p>
+      <p class="sp-note">{{ __('shop_seo.part_compat_note') }}</p>
     @endif
 
     @include('partials.hardware-stock-quote')

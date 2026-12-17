@@ -43,10 +43,10 @@ final class PublicMenuPages
             'solutions' => ['/solutions', 'solutions.index', []],
             'transactionalemail' => ['/transactional-email', 'email.transactional', []],
         ];
-        foreach (['cpu', 'ram', 'disk', 'storage', 'rack', 'ups', 'switch', 'pdu'] as $category) {
+        foreach (array_keys(\App\Models\ServerPart::CATEGORIES) as $category) {
             $pages['parts'.$category] = ['/parts/'.$category, 'parts.category', compact('category')];
         }
-        foreach (['gen9', 'gen10'] as $gen) {
+        foreach (['gen8', 'gen9', 'gen10', 'gen11', 'gen12'] as $gen) {
             $pages['hp'.$gen] = ['/servers/hp/'.$gen, 'servers.generation', compact('gen')];
         }
         foreach (['ip', 'whois', 'seo', 'meet', 'app-builder', 'domain-ideas', 'speedtest'] as $slug) {

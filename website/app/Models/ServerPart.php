@@ -184,28 +184,24 @@ class ServerPart extends Model
         return (string) (self::CATEGORIES[$this->category][$loc] ?? $this->category);
     }
 
-    /**
-     * قیمتِ نمایشی، یا `null` اگر استعلامی است.
-     *
-     * 🔴 مبنا **یورو** است نه تومان.
-     *
-     * قطعهٔ سرور از بازارِ جهانی می‌آید و قیمتش یورویی است. اگر عددِ تومانی
-     * ذخیره می‌شد، با هر جهشِ ارز کلِ کاتالوگ باید دستی به‌روز می‌شد — که
-     * نمی‌شود — و فروشگاه بی‌سروصدا زیرِ قیمتِ خرید می‌فروخت.
-     *
-     * ⚠️ `price_irt` **override فقط برای فارسی** است، نه قیمتِ دوم: بعضی
-     * قطعه‌ها را از بازارِ داخلی می‌خریم و قیمتِ تومانی‌شان ربطی به نرخِ ارز
-     * ندارد. صفحهٔ en/tr همچنان `price_eur` را می‌بیند؛ اگر آن خالی باشد،
-     * آن‌جا «استعلام کنید» می‌شود — که راست است، چون قیمتِ یوروییِ آن قطعه
-     * را واقعاً نداریم.
-     *
-     * `null` عمداً از صفر جدا است: صفر یعنی «رایگان» و روی قطعهٔ سرور فاجعه
-     * است. همان قاعدهٔ `site_price()` که در این پروژه یک بار گران تمام شده.
-     */
+    /** Only the explicitly sourced local catalog uses a fixed toman amount. */
+    public function localToman(): ?int
+    {
+        if ($this->price_contact || ($this->attrs['store_toman'] ?? false) !== true) {
+            return null;
+        }
+
+        return (int) $this->price_irt > 0 ? (int) $this->price_irt : null;
+    }
+
     public function displayPrice(): ?string
     {
         if ($this->price_contact) {
             return null;
+        }
+
+        if (app()->getLocale() === 'fa' && ($toman = $this->localToman()) !== null) {
+            return fa_num(number_format($toman)).' تومان';
         }
 
         return part_price($this->price_eur === null ? null : (int) $this->price_eur);

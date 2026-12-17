@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Http\Middleware\ConsoleHost;
 use App\Models\PhysicalServer;
 use App\Models\Post;
-use App\Models\ServerPart;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -101,6 +100,9 @@ final class LocalizedPublicDetails
     /** Keep repeated card and article link checks to one query per type and locale. */
     private static function published(string $locale, string $kind): array
     {
+        if ($kind === 'part') {
+            return \App\Services\Shop\PartsCatalog::languages()[$locale] ?? [];
+        }
         $cacheKey = self::class.'.'.$kind.'.'.$locale;
         $attributes = request()->attributes;
         if ($attributes->has($cacheKey)) {
@@ -115,16 +117,14 @@ final class LocalizedPublicDetails
                     ->where('title', '<>', '')->where('content', '<>', ''))
                 ->pluck('slug')->all();
         } else {
-            $class = $kind === 'part' ? ServerPart::class : PhysicalServer::class;
+            $class = PhysicalServer::class;
             if (! Schema::hasTable((new $class)->getTable())) {
                 return [];
             }
-            $description = $kind === 'part' ? 'summary' : 'hero_d';
+            $description = 'hero_d';
             $rows = $class::query()->active()->where("name->{$locale}", '<>', '')
                 ->where("{$description}->{$locale}", '<>', '')->where("body->{$locale}", '<>', '');
-            $keys = $kind === 'part'
-                ? $rows->get(['category', 'slug'])->map(fn ($row) => $row->category.'/'.$row->slug)->all()
-                : $rows->pluck('slug')->all();
+            $keys = $rows->pluck('slug')->all();
         }
 
         $results = array_fill_keys($keys, true);

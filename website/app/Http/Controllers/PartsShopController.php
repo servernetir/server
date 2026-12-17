@@ -139,6 +139,9 @@ class PartsShopController extends Controller
         $maxEur = $this->positiveInt($request->query('max'));
         $kind = $this->pick($request->query('kind'), ['cooling', 'motherboard', 'caddy', 'rail', 'riser', 'battery', 'sfp', 'storage', 'licence', 'accessory', 'cable']);
 
+        $pageRaw = $request->query('page');
+        $page = is_scalar($pageRaw) ? max(1, (int) $pageRaw) : 1;
+
         $parts = collect();
         $total = 0;
 
@@ -168,6 +171,7 @@ class PartsShopController extends Controller
                 $locale = app()->getLocale();
                 $b->where(function ($w) use ($q, $locale) {
                     $w->where('slug', 'like', '%'.$q.'%')
+                        ->orWhere('attrs->part_number', 'like', '%'.$q.'%')
                         ->orWhere('name', 'like', '%'.$q.'%')
                         ->orWhere('brand', 'like', '%'.$q.'%')
                         ->orWhere('tagline', 'like', '%'.$q.'%');
@@ -201,22 +205,29 @@ class PartsShopController extends Controller
             | دیتابیس اولِ فهرست یا آخرش می‌افتادند — یعنی همان فهرست روی
             | SQLiteِ محلی و MariaDBِ پروداکشن دو ترتیبِ متفاوت داشت.
             */
-            $parts = $b->orderBy('sort')->orderBy('id')->get(ServerPart::CARD_COLUMNS);
-
-            $parts = match ($sort) {
-                'price_asc'  => $this->byPrice($parts, false),
-                'price_desc' => $this->byPrice($parts, true),
-                'name'       => $parts->sortBy(fn (ServerPart $p) => $p->label())->values(),
-                default      => $parts->sortByDesc(fn (ServerPart $p) => $p->popular ? 1 : 0)->values(),
-            };
-
-            $total = $parts->count();
+            $total = (clone $b)->count();
+            abort_if($page > max(1, (int) ceil($total / self::PER_PAGE)), 404);
+            if ($sort === 'popular') {
+                $parts = $b->orderByDesc('popular')->orderBy('sort')->orderBy('id')
+                    ->forPage($page, self::PER_PAGE)->get(ServerPart::CARD_COLUMNS);
+            } else {
+                // Sort a small projection, then fetch only the current page with gallery and attributes.
+                $keys = $b->orderBy('sort')->orderBy('id')->get($sort === 'name'
+                    ? ['id', 'slug', 'name'] : ['id', 'price_contact', 'price_eur']);
+                $sorted = match ($sort) {
+                    'price_asc'  => $this->byPrice($keys, false),
+                    'price_desc' => $this->byPrice($keys, true),
+                    default => $keys->sortBy(fn (ServerPart $p) => $p->label())->values(),
+                };
+                $ids = $sorted->forPage($page, self::PER_PAGE)->pluck('id');
+                $cards = ServerPart::query()->active()->whereIn('id', $ids)
+                    ->get(ServerPart::CARD_COLUMNS)->keyBy('id');
+                $parts = $ids->map(fn ($id) => $cards->get($id))->filter()->values();
+            }
         }
 
-        $pageRaw = $request->query('page');
-        $page = is_scalar($pageRaw) ? max(1, (int) $pageRaw) : 1;
         abort_if($page > max(1, (int) ceil($total / self::PER_PAGE)), 404);
-        $pagination = new LengthAwarePaginator($parts->forPage($page, self::PER_PAGE)->values(), $total, self::PER_PAGE, $page, ['path' => url()->current()]);
+        $pagination = new LengthAwarePaginator($parts, $total, self::PER_PAGE, $page, ['path' => url()->current()]);
         $pagination->appends(array_filter(['gen' => $gen, 'condition' => $cond, 'sort' => $sort === 'popular' ? null : $sort, 'q' => $q, 'max' => $maxEur, 'kind' => $kind], fn ($v) => $v !== null && $v !== ''));
         $parts = $pagination->getCollection();
         $altUrls = [];
@@ -271,12 +282,20 @@ class PartsShopController extends Controller
         $part = ServerPart::query()->active()->where('slug', $slug)->first();
 
         abort_if($part === null || $part->category !== $category, 404);
+        $locale = app()->getLocale();
+        // Public localized details require all three fields even while the language index is warm.
+        if (request()->attributes->get(\App\Support\LocalizedPublicDetails::class.'.locale') === $locale) {
+            abort_unless(filled($part->name[$locale] ?? null) && filled($part->summary[$locale] ?? null)
+                && filled($part->body[$locale] ?? null), 404);
+        }
 
         // مرتبط‌ها: هم‌دسته و هم‌نسل اولویت دارند، تا ۴ تا، به‌جز خودش
         $related = ServerPart::query()
             ->active()
             ->where('category', $category)
             ->where('id', '!=', $part->id)
+            ->when(!empty($part->compat_gens), fn ($q) => $q->orderByDesc('in_stock')
+                ->orderByRaw('CASE WHEN brand = ? THEN 0 ELSE 1 END', [$part->brand]))
             ->orderBy('sort')
             ->limit(12)
             ->get(array_unique([...ServerPart::CARD_COLUMNS, 'attrs']))
@@ -308,12 +327,12 @@ class PartsShopController extends Controller
         $byCategory = collect();
 
         if ($this->catalog->available()) {
-            $byCategory = ServerPart::query()
-                ->active()
-                ->forGeneration($gen)
-                ->orderBy('sort')
-                ->get(ServerPart::CARD_COLUMNS)
-                ->groupBy('category');
+            // At most six cards per category are rendered. Do not decode all variant JSON.
+            $ids = ServerPart::query()->active()->forGeneration($gen)
+                ->orderBy('sort')->orderBy('id')->toBase()->get(['id', 'category'])
+                ->groupBy('category')->flatMap(fn ($items) => $items->take(6)->pluck('id'))->all();
+            $byCategory = ServerPart::query()->active()->whereIn('id', $ids)
+                ->orderBy('sort')->orderBy('id')->get(ServerPart::CARD_COLUMNS)->groupBy('category');
         }
 
         return view('pages.parts-generation', [
@@ -322,6 +341,8 @@ class PartsShopController extends Controller
             'gen'         => $gen,
             'data'        => $data,
             'byCategory'  => $byCategory,
+            'generationCount' => $this->catalog->available() ? ServerPart::query()->active()->whereJsonContains('compat_gens', $gen)
+                ->whereNotIn('category', array_keys(ServerPart::EQUIPMENT_CATEGORIES))->count() : 0,
         ]);
     }
 

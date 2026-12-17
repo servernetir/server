@@ -28,6 +28,11 @@
             <span class="sp-thumb"><img src="{{ $thumb }}" alt="{{ \App\Services\Shop\HardwarePresentation::imageAlt($part->slug, $part->label(), $thumb) }}" width="640" height="480" loading="lazy" decoding="async"></span>
         @elseif(isset(\App\Models\ServerPart::EQUIPMENT_CATEGORIES[$part->category]))
             @include('partials.equipment-schematic')
+        @elseif(!empty($part->attrs['part_number']))
+            <span class="sn-part-number" dir="ltr">
+              <svg class="icon" aria-hidden="true"><use href="#i-{{ \App\Models\ServerPart::CATEGORIES[$part->category]['icon'] }}"/></svg>
+              <bdi>{{ $part->attrs['part_number'] }}</bdi>
+            </span>
         @endif
 
         <div class="sp-card-head">
@@ -35,7 +40,7 @@
             <span class="sp-cond {{ $part->condition }}">{{ \App\Services\Shop\HardwarePresentation::condition($part->condition) }}</span>
         </div>
 
-        <h3>{{ $part->label() }}</h3>
+        <h3><bdi>{{ $part->label() }}</bdi></h3>
 
         @if($tag = $part->cardTagline())
             <p class="sp-tag">{{ $tag }}</p>

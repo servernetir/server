@@ -104,12 +104,14 @@ function fixturePages(locale) {
     return pages;
 }
 
-test('all hardware detail and public guide fixtures retain the shared layout and direction on mobile and desktop', { timeout: 480000 }, async () => {
-    assert.ok(fixtures, 'Rendered Laravel fixtures are required');
-    const browser = await chromium.launch();
-    try {
-        for (const locale of ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar']) {
-            for (const width of [375, 1366]) {
+// Each language has its own budget and result. Keep both widths isolated and
+// exercise every fixture at each width, even on a slower CI host.
+for (const locale of ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar']) {
+    test('hardware detail and guide layout on mobile and desktop · ' + locale, { timeout: 120000 }, async () => {
+        assert.ok(fixtures, 'Rendered Laravel fixtures are required');
+        const browser = await chromium.launch();
+        try {
+            await Promise.all([375, 1366].map(async width => {
                 const page = await browser.newPage({ viewport: { width, height: 820 } });
                 // Only synthetic fixture HTML and repository-owned assets.
                 // No requests to the deployed site or external services.
@@ -148,9 +150,9 @@ test('all hardware detail and public guide fixtures retain the shared layout and
                 } finally {
                     await page.close();
                 }
-            }
+            }));
+        } finally {
+            await browser.close();
         }
-    } finally {
-        await browser.close();
-    }
-});
+    });
+}

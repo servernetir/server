@@ -28,6 +28,42 @@ class PartsCatalog
 
     private const KEY = 'parts:catalog:v1';
 
+    public const SEARCH_KEY = 'parts:finder:v3';
+
+    /** Published languages for card links and the hardware sitemap. No prices or HTML are cached. */
+    public static function languages(): array
+    {
+        $request = request()->attributes;
+        $key = self::KEY.':languages';
+        if (! $request->has($key)) {
+            $request->set($key, Cache::remember($key, self::TTL, static function (): array {
+                $out = [];
+                if (! Schema::hasTable('server_parts')) {
+                    return [];
+                }
+                $grammar = ServerPart::query()->getQuery()->getGrammar();
+                $query = ServerPart::query()->active()->select(['category', 'slug']);
+                foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $lang) {
+                    $checks = [];
+                    foreach (['name','summary','body'] as $field) {
+                        $checks[] = $grammar->wrap($field.'->'.$lang)." <> ''";
+                    }
+                    $query->selectRaw('case when '.implode(' AND ', $checks).' then 1 else 0 end as '.$grammar->wrap($lang));
+                    $out[$lang] = [];
+                }
+                foreach ($query->toBase()->get() as $row) {
+                    foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $lang) {
+                        if ($row->{$lang}) {
+                            $out[$lang][$row->category.'/'.$row->slug] = true;
+                        }
+                    }
+                }
+                return $out;
+            }));
+        }
+        return $request->get($key);
+    }
+
     public function available(): bool
     {
         return Schema::hasTable('server_parts');
@@ -190,6 +226,9 @@ class PartsCatalog
     public function flush(): void
     {
         Cache::forget(self::KEY.':counts');
+        Cache::forget(self::SEARCH_KEY);
+        Cache::forget(self::KEY.':languages');
+        request()->attributes->remove(self::KEY.':languages');
 
         foreach (array_merge([null], array_keys(ServerPart::CATEGORIES)) as $cat) {
             Cache::forget(self::KEY.':facets:'.($cat ?? 'all'));
