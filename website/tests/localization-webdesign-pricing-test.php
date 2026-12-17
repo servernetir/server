@@ -45,7 +45,7 @@ $take($pricing['care']['text'], 'pricing.care.text');
 $assert(count($maps) === 34, 'Expected exactly 34 pricing locale maps');
 
 $tokens = static function (string $value): array {
-    preg_match_all('~\b(?:Core Web Vitals|SEO|ERP|ProcessMaker|BPMN|CTO|SSL)\b|\{[ab]\}|\*\*~u', $value, $matches);
+    preg_match_all('~(?:Core Web Vitals|SEO|ERP|ProcessMaker|BPMN|CTO|SSL)|\{[ab]\}|\*\*~u', $value, $matches);
     sort($matches[0], SORT_STRING);
 
     return $matches[0];
