@@ -82,9 +82,80 @@
 
   #vnc-wrap:-webkit-full-screen{ border-radius:0; width:100vw; height:100vh }
   #vnc-wrap:-webkit-full-screen #vnc-screen{ height:100vh }
+  #chat-fab.vnc-overlap[aria-expanded="false"]{visibility:hidden}
+  .vnc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #vnc-card .vnc-actions .pnl-btn{font-size:.8rem;padding:6px 11px;justify-content:center}
+  #vnc-card .pnl-sec-h{flex-wrap:wrap}
+  #vnc-card #vnc-cad{direction:ltr;white-space:nowrap}
+  #vnc-wrap{display:flex;flex-direction:column;isolation:isolate}
+  #vnc-screen{min-height:0;min-width:0;direction:ltr;overflow:hidden}
+  #vnc-controls{flex:none;border:0;min-width:0;padding:0;margin:0}
+  #vnc-input{position:absolute;bottom:12px;left:50%;width:2px;height:2px;opacity:0;
+    pointer-events:none;resize:none;padding:0;border:0;font:16px monospace}
+  #vnc-keys{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;
+    padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#0e1929;border-top:1px solid #253548}
+  .vnc-key-row{display:flex;gap:6px;align-items:stretch}
+  .vnc-key{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-width:44px;
+    min-height:44px;color:#e3edf8;background:#1a293e;border:1px solid #2e415a;
+    border-radius:11px;cursor:pointer;font:600 14px/1.35 var(--font-body);touch-action:manipulation;
+    user-select:none;-webkit-user-select:none;transition:background .12s,border-color .12s}
+  .vnc-key .icon{width:18px;height:18px}
+  .vnc-key:focus-visible{outline:2px solid #67e8f9;outline-offset:1px}
+  .vnc-key:disabled{opacity:.45;cursor:default}
+  .vnc-key[aria-pressed=true],#vnc-enter{color:#82eef5;border-color:#1d6a80;background:#0d394d}
+  #vnc-stop{color:#ffb4bc;background:#401f30;border-color:#824055}
+  .vnc-key:enabled:active{filter:brightness(1.45)}
+  @media(hover:hover){.vnc-key:enabled:hover{border-color:#67e8f9}}
+  #vnc-extra{direction:ltr}
+  #vnc-extra button{padding:0 8px;font-size:13px;font-weight:500}
+  #vnc-extra .arrow{font:18px/1 system-ui}
+  #vnc-leave{display:none}
+  #vnc-wrap.vnc-expanded #vnc-leave{display:flex}
+  #vnc-wrap.vnc-expanded,#vnc-wrap.vnc-typing,#vnc-wrap.vnc-editing{
+    position:fixed;left:0;right:0;top:var(--vnc-top,0);bottom:auto;z-index:850;
+    border-radius:0;height:100dvh;height:var(--vnc-height,100dvh);width:100%;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  #vnc-wrap:is(.vnc-expanded,.vnc-typing,.vnc-editing) #vnc-screen{flex:1 1 0;max-height:none;aspect-ratio:auto}
+  #vnc-wrap.vnc-short:is(.vnc-typing,.vnc-expanded) #vnc-extra{display:none}
+  #vnc-wrap.vnc-short #vnc-keys{padding-block:4px}
+  #vnc-paste-box{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
+  #vnc-paste-box:not([hidden]){background:var(--bg2)}
+  #vnc-paste-text{font-size:16px}
+  #vnc-wrap.vnc-short #vnc-paste-text{height:60px}
+  #vnc-wrap.vnc-short #vnc-paste-box p{display:none}
+  .vnc-hint{display:none}
+  @media(pointer:coarse),(max-width:760px){
+    #vnc-screen{height:auto;aspect-ratio:var(--vnc-aspect,4 / 3);max-height:65dvh;contain:size}
+    .vnc-hint{display:block;color:var(--muted);padding:10px 14px;font-size:.78rem;line-height:1.9}
+    #vnc-card .pnl-sec-h{gap:7px;padding:10px}
+    #vnc-card h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .vnc-actions{flex:1;gap:6px}
+    #vnc-card .vnc-actions .pnl-btn{flex:1 0 auto;font-size:.76rem;gap:5px;padding:6px 8px}
+    .vnc-head .blog-crumbs{overflow-wrap:anywhere;flex-wrap:wrap}
+    .vnc-head .vnc-head-actions{width:100%;justify-content:space-between}
+    .vnc-head .vnc-chip{max-width:100%;overflow-wrap:anywhere;line-height:1.5}
+    .vnc-head #vnc-ip{min-height:44px}
+    #vnc-card{margin-inline:-6px}
+  }
+  @media(max-width:760px){
+    #vnc-keys{gap:6px;padding:8px 7px max(8px,env(safe-area-inset-bottom))}
+    .vnc-key-row{width:100%;gap:5px}
+    .vnc-key-row .vnc-key{flex:1;padding:0 6px;font-size:13px}
+    #vnc-keyboard{flex-grow:1.35}
+    #vnc-leave{flex:0 0 44px}
+    #vnc-extra button{padding:0 2px;min-width:0}
+    #vnc-wrap.vnc-expanded #vnc-keyboard span{display:none}
+    #vnc-card #vnc-cad .icon{display:none}
+    #vnc-paste-box{padding:12px;width:calc(100% - 20px)}
+    #vnc-card:not(:lang(fa)) #vnc-keyboard span{font-size:12px}
+  }
+  @media(max-width:380px){
+    #vnc-card .vnc-actions .icon,#vnc-card:not(:lang(fa)) #vnc-keyboard span{display:none}
+    #vnc-card .vnc-actions .pnl-btn{padding-inline:5px}
+  }
 </style>
 
-<div class="pnl-head">
+<div class="pnl-head vnc-head">
   <div>
     <nav class="blog-crumbs" style="margin-bottom:8px">
       {{-- ⚠️ `lroute` و نه `route` — وگرنه مشتریِ /en و /tr به پنلِ فارسی می‌رود --}}
@@ -121,24 +192,24 @@
     <a class="pnl-btn" href="{{ lroute('account.cloud.show', $service) }}">
       <svg class="icon dir"><use href="#i-arrow"/></svg>{{ __('ui.vnc_back') }}
     </a>
-    <span class="pnl-pill" id="vnc-state" style="font-size:12.5px;padding:7px 15px">{{ __('ui.vnc_state_connecting') }}</span>
+    <span class="pnl-pill" id="vnc-state" role="status" style="font-size:12.5px;padding:7px 15px">{{ __('ui.vnc_state_connecting') }}</span>
   </div>
 </div>
 
-<section class="pnl-sec">
+<section class="pnl-sec" id="vnc-card">
   <div class="pnl-sec-h">
     <h2>{{ __('ui.vnc_sec_screen') }}</h2>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <button class="pnl-btn" id="vnc-paste" type="button" style="font-size:12px;padding:6px 11px">
+    <div class="vnc-actions">
+      <button class="pnl-btn" id="vnc-paste" type="button" disabled>
         <svg class="icon"><use href="#i-paperclip"/></svg>{{ __('ui.vnc_btn_paste') }}
       </button>
-      <button class="pnl-btn" id="vnc-cad" type="button" style="font-size:12px;padding:6px 11px">
+      <button class="pnl-btn" id="vnc-cad" type="button" disabled>
         <svg class="icon"><use href="#i-key"/></svg>Ctrl+Alt+Del
       </button>
-      <button class="pnl-btn" id="vnc-full" type="button" style="font-size:12px;padding:6px 11px">
+      <button class="pnl-btn" id="vnc-full" type="button" disabled>
         <svg class="icon"><use href="#i-monitor"/></svg><span>{{ __('ui.vnc_btn_fullscreen') }}</span>
       </button>
-      <button class="pnl-btn" id="vnc-again" type="button" style="font-size:12px;padding:6px 11px;display:none">
+      <button class="pnl-btn" id="vnc-again" type="button" style="display:none">
         <svg class="icon"><use href="#i-restore"/></svg>{{ __('ui.vnc_btn_reconnect') }}
       </button>
     </div>
@@ -154,6 +225,30 @@
          وسطِ یک زمینهٔ سیاهِ بزرگ کوچک دیده می‌شد. --}}
     <div id="vnc-wrap">
       <div id="vnc-screen"></div>
+      <fieldset id="vnc-controls" aria-label="{{ __('console_keys.keyboard') }}" disabled>
+        <textarea id="vnc-input" dir="ltr" rows="1" tabindex="-1" aria-label="{{ __('console_keys.keyboard') }}"
+                  inputmode="text" enterkeyhint="enter" autocapitalize="off" autocomplete="off"
+                  autocorrect="off" spellcheck="false" data-gramm="false"></textarea>
+        <div id="vnc-keys">
+          <div class="vnc-key-row">
+            <button type="button" class="vnc-key" id="vnc-keyboard" aria-pressed="false" aria-controls="vnc-input" aria-label="{{ __('console_keys.keyboard') }}">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>
+              <span>{{ __('console_keys.keyboard') }}</span>
+            </button>
+            <button type="button" class="vnc-key" id="vnc-stop" dir="ltr" data-key="interrupt" title="{{ __('console_keys.interrupt') }}" aria-label="Ctrl+C · {{ __('console_keys.interrupt') }}">Ctrl+C</button>
+            <button type="button" class="vnc-key" id="vnc-enter" dir="ltr" data-key="Enter">Enter ↵</button>
+            <button type="button" class="vnc-key" id="vnc-leave" aria-label="{{ __('ui.vnc_btn_exit_fullscreen') }}"><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="vnc-key-row" id="vnc-extra">
+            <button type="button" class="vnc-key" data-key="Escape">Esc</button>
+            <button type="button" class="vnc-key" data-key="Tab">Tab</button>
+            <button type="button" class="vnc-key arrow" data-key="ArrowLeft">←</button>
+            <button type="button" class="vnc-key arrow" data-key="ArrowUp">↑</button>
+            <button type="button" class="vnc-key arrow" data-key="ArrowDown">↓</button>
+            <button type="button" class="vnc-key arrow" data-key="ArrowRight">→</button>
+          </div>
+        </div>
+      </fieldset>
 
       <div id="vnc-msg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#cbd5e1;font-size:13.5px;line-height:2">
         <div>
@@ -181,6 +276,7 @@
         </div>
       </div>
     </div>
+    <p class="vnc-hint">{{ __('console_keys.hint') }}</p>
   </div>
 </section>
 
@@ -194,6 +290,7 @@
 </section>
 
 <script type="module">
+import { attachConsoleInput } from '{{ asset_ver('assets/js/console-input.js') }}';
 import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
 
 (function(){
@@ -209,6 +306,8 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
   var againBtn = document.getElementById('vnc-again');
 
   var rfb = null;
+  var controls = null;
+  var connected = false;
 
   function state(text, color, showOverlay, overlayText){
     pill.textContent = text;
@@ -223,6 +322,11 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
   }
 
   function fail(text){
+    connected = false;
+    if (controls) controls.disconnected();
+    closePaste();
+    fullBtn.disabled = true;
+    if (wrap.classList.contains('vnc-expanded')) leaveFullscreen();
     state(window.T.disconnected, '#ff6b6b', true, text);
     againBtn.style.display = '';
   }
@@ -252,7 +356,11 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
     rfb.clipViewport = false;
     rfb.background = '#0b0f14';
 
+    controls = attachConsoleInput(rfb, { needsShift, reviewPaste: openPaste });
     rfb.addEventListener('connect', function(){
+      connected = true;
+      fullBtn.disabled = false;
+      controls.connected();
       state(window.T.connected, '#34d399', false);
       againBtn.style.display = 'none';
     });
@@ -268,8 +376,11 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
     });
   }
 
-  document.getElementById('vnc-cad').onclick = function(){
-    if (rfb) { rfb.sendCtrlAltDel(); }
+  document.getElementById('vnc-cad').onclick = async function(){
+    if (!controls?.available()) return;
+    const question = {{ Illuminate\Support\Js::from(__('console_keys.confirm_cad')) }};
+    const ok = window.snConfirm ? await window.snConfirm(question, { danger: true }) : window.confirm(question);
+    if (ok && controls.available()) rfb.sendCtrlAltDel();
   };
 
   /* ───────────── کپیِ آی‌پی ─────────────
@@ -298,11 +409,29 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
   var pasteBox = document.getElementById('vnc-paste-box');
   var pasteText = document.getElementById('vnc-paste-text');
 
+  function openPaste(text) {
+    if (!controls?.available()) return;
+    controls.closeKeyboard();
+    pasteBox.hidden = false;
+    pasteText.value = text;
+    if (matchMedia('(pointer:coarse),(max-width:760px)').matches) wrap.classList.add('vnc-editing');
+    controls.syncControls();
+    pasteText.focus({ preventScroll: true });
+  }
+  function closePaste(){
+    pasteText.value = '';
+    pasteBox.hidden = true;
+    wrap.classList.remove('vnc-editing');
+    controls?.syncControls();
+  }
   document.getElementById('vnc-paste').onclick = function(){
-    pasteBox.hidden = !pasteBox.hidden;
-    if (!pasteBox.hidden) { pasteText.focus(); }
+    if (pasteBox.hidden) openPaste('');
+    else closePaste();
   };
-  document.getElementById('vnc-paste-cancel').onclick = function(){ pasteBox.hidden = true; };
+  document.getElementById('vnc-paste-cancel').onclick = closePaste;
+  pasteText.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !pasting) closePaste();
+  });
 
   /* ───────────── چیدمانِ US: کدام کاراکتر Shift می‌خواهد ─────────────
    * 🔴 چرا اصلاً لازم است: سرورِ VNC (QEMU) **خودش Shift را نمی‌زند**. در
@@ -327,14 +456,16 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
   var pasting = false;
 
   document.getElementById('vnc-paste-send').onclick = function(){
-    if (!rfb || pasting) { return; }
+    if (!connected || pasting || pasteBox.hidden) { return; }
     var text = pasteText.value;
-    if (!text) { pasteBox.hidden = true; return; }
+    if (!text) { closePaste(); return; }
 
     var i = 0;
     var chars = Array.from(text);        // نه split('') — تا حروفِ خارج از BMP نشکنند
     var shiftDown = false;
     pasting = true;
+    controls.setBusy(true);
+    pasteText.readOnly = true;
 
     // Shift را برای یک **رشتهٔ پیوسته** از کاراکترهای شیفت‌دار نگه می‌داریم،
     // نه تک‌تک: هم پیام‌های کمتری روی سیم می‌رود، هم دقیقاً مثلِ تایپِ آدمی است.
@@ -347,8 +478,9 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
     function finish(){
       shift(false);                      // 🔴 رها نکردنش = Shift گیرکرده در مهمان
       pasting = false;
-      pasteBox.hidden = true;
-      pasteText.value = '';
+      pasteText.readOnly = false;
+      controls.setBusy(false);
+      closePaste();
     }
 
     /* آهنگِ ارسال: دسته‌های کوچک، با همان نرخِ میانگینِ قبل.
@@ -365,6 +497,7 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
     var CHUNK = 8, GAP = 96;
 
     (function step(){
+      if (!connected) return finish();
       /* 🔴 تبِ پنهان را با تایمر نمی‌شود شکست — می‌ایستیم.
        *
        * کروم در تبِ پنهان setTimeout را به ۱ ثانیه می‌کشد و پس از ۵ دقیقه
@@ -417,13 +550,23 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
 
-  fullBtn.onclick = function(){
-    if (fsElement()) {
+  function leaveFullscreen(){
+    controls?.closeKeyboard();
+    if (fsElement() === wrap) {
       (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     } else {
-      var req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
-      if (req) { req.call(wrap); }
+      onFsChange();
     }
+  }
+
+  document.getElementById('vnc-leave').onclick = leaveFullscreen;
+  fullBtn.onclick = async function(){
+    if (wrap.classList.contains('vnc-expanded')) return leaveFullscreen();
+    const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+    if (req) {
+      try { await req.call(wrap); return; } catch (_) { /* use the in-page view */ }
+    }
+    if (connected) onFsChange(true);
   };
 
   // بعد از تغییرِ اندازه، noVNC باید دوباره مقیاس بگیرد. `scaleViewport` به
@@ -437,8 +580,10 @@ import RFB from '{{ asset('assets/js/novnc/core/rfb.js') }}';
     });
   }
 
-  function onFsChange(){
-    var on = !!fsElement();
+  function onFsChange(fallback){
+    const on = fsElement() === wrap || fallback === true;
+    if (!on) controls?.closeKeyboard();
+    wrap.classList.toggle('vnc-expanded', on);
     fullLabel.textContent = on ? window.T.btn_exit_fullscreen : window.T.btn_fullscreen;
     rescale();
   }
