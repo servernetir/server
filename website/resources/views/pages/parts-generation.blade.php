@@ -36,7 +36,7 @@
       <a href="{{ lroute('parts.index') }}">{{ __('ui.parts_title') }}</a><span>/</span>
       <span>{{ lc($data['name']) }}</span>
     </nav>
-    <h1>HPE ProLiant {{ lc($data['name']) }} · {{ __('ui.parts_title') }}</h1>
+    <h1>{{ lc($data['name']) }}</h1>
     <p class="sp-lead">{{ lc($data['headline']) }}</p>
     <span class="sp-status {{ $data['status'] }}">{{ $statusLbl }}</span>
   </div>
