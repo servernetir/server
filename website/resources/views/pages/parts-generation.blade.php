@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('title', lc($data['name']).' — '.__('ui.parts_title').' — '.__('ui.brand'))
+@section('title', 'HPE ProLiant '.lc($data['name']).' — '.__('ui.parts_title').' — '.__('ui.brand'))
 @section('description', lc($data['summary']))
 @include('partials.hardware-assets')
 @section('content')
@@ -36,7 +36,7 @@
       <a href="{{ lroute('parts.index') }}">{{ __('ui.parts_title') }}</a><span>/</span>
       <span>{{ lc($data['name']) }}</span>
     </nav>
-    <h1>{{ lc($data['name']) }}</h1>
+    <h1>HPE ProLiant {{ lc($data['name']) }} · {{ __('ui.parts_title') }}</h1>
     <p class="sp-lead">{{ lc($data['headline']) }}</p>
     <span class="sp-status {{ $data['status'] }}">{{ $statusLbl }}</span>
   </div>
@@ -47,6 +47,14 @@
 
   <div class="sp-main">
 
+    <nav class="hw-related-links">
+      <a href="{{ lroute('parts.index').'?gen='.$gen.'#part-results' }}">{{ __('part_finder.results', ['count' => fa_num($generationCount)]) }} · HPE {{ ucfirst($gen) }}</a>
+      @foreach(['chassis','cpu','ram','disk','raid','nic','psu','other'] as $key)
+        @if($byCategory->has($key))
+          <a href="{{ lroute('parts.category', $key).'?gen='.$gen }}">{{ $categories[$key]['label'] }}</a>
+        @endif
+      @endforeach
+    </nav>
     <p class="sp-gen-sum">{{ lc($data['summary']) }}</p>
 
     <div class="sp-facts">
@@ -106,7 +114,7 @@
           @endforeach
         </div>
       @endforeach
-      <p class="sp-note">{{ __('ui.parts_eur_note') }}</p>
+      <p class="sp-note">{{ __('part_finder.generation_note') }}</p>
     @endif
 
     <section class="sp-ask">

@@ -62,6 +62,7 @@
     }
 
     // پرسش‌های متداول — فقط از داده‌ای که همین صفحه نشان می‌دهد ساخته می‌شوند.
+    $priceNote = $part->localToman() !== null ? __('shop_seo.part_compat_note') : __('ui.parts_eur_note');
     $faq = [];
     if ($keySpecs->isNotEmpty()) {
         $faq[] = [__('part_page.faq_specs_q', ['name' => $part->label()]),
@@ -75,7 +76,7 @@
               __('part_page.faq_cond_a', ['cond' => $condTxt, 'stock' => $stockTxt, 'photo' => \App\Services\Shop\HardwarePresentation::text('photo_reference')])];
     $faq[] = [__('part_page.faq_price_q', ['name' => $part->label()]),
               $price !== null
-                ? __('part_page.faq_price_a', ['name' => $part->label(), 'price' => $price, 'note' => __('ui.parts_eur_note')])
+                ? __('part_page.faq_price_a', ['name' => $part->label(), 'price' => $price, 'note' => $priceNote])
                 : __('part_page.faq_price_quote', ['copy' => __('shop_seo.stock_copy')])];
     $faq[] = [__('part_page.faq_quote_q'), __('shop_seo.stock_copy')];
 
@@ -109,6 +110,12 @@
         $ld['offers'] = $offer;
     }
     $ld['sku'] = $part->slug;
+    if (!empty($attrs['part_number'])) {
+        $ld['mpn'] = $attrs['part_number'];
+    }
+    if ($part->brand === '') {
+        unset($ld['brand']);
+    }
     if ($specs) {
         $ld['additionalProperty'] = array_values(array_map(fn ($row) => [
             '@type' => 'PropertyValue',
@@ -209,7 +216,16 @@
         @else
           <figure class="pv-stage pv-stage-empty">
             <div class="pv-stage-grid" aria-hidden="true"></div>
-            <svg class="icon pv-stage-icon"><use href="#i-{{ $catIcon }}"/></svg>
+            @if(!empty($attrs['part_number']) || $part->condition === 'catalog')
+              <div class="sn-part-plate" dir="ltr">
+                <svg class="icon"><use href="#i-{{ $catIcon }}"/></svg>
+                <span>{{ $part->brand }}</span>
+                <strong>{{ $attrs['part_number'] ?? $part->label() }}</strong>
+                @if($gens)<span>{{ implode(' · ', array_map('ucfirst', $gens)) }}</span>@endif
+              </div>
+            @else
+              <svg class="icon pv-stage-icon"><use href="#i-{{ $catIcon }}"/></svg>
+            @endif
           </figure>
         @endif
       </div>
@@ -250,7 +266,7 @@
               <span class="pv-price contact">{{ __('ui.parts_quote') }}</span>
             @else
               <span class="pv-price">{{ $price }}</span>
-              <span class="pv-price-note">{{ __('ui.parts_eur_note') }}</span>
+              <span class="pv-price-note">{{ $priceNote }}</span>
             @endif
           </div>
           <div class="pv-buy-actions">
@@ -403,6 +419,18 @@
     @endif
 
     <div class="pv-sec" id="pv-guide">
+      @if(!empty($attrs['reference_docs']) && is_array($attrs['reference_docs']))
+        <nav class="hw-related-links sn-guides" aria-label="HPE QuickSpecs">
+          @foreach($attrs['reference_docs'] as $ref)
+            @php
+              $modelRef = ['a00073551enw'=>'DL380 Gen12','a50006984enw'=>'DL360 Gen12','a50004307enw'=>'DL380 Gen11','a50004309enw'=>'DL380a Gen11','a00008180enw'=>'DL380 Gen10','a50002553enw'=>'DL380 Gen10 Plus','c04346247'=>'DL380 Gen9','c04123238'=>'DL380p Gen8'][$ref] ?? null;
+            @endphp
+            @if($modelRef)
+              <a dir="ltr" href="https://www.hpe.com/psnow/doc/{{ $ref }}" target="_blank" rel="noopener noreferrer">HPE QuickSpecs · {{ $modelRef }} ↗</a>
+            @endif
+          @endforeach
+        </nav>
+      @endif
       @if(!empty($hwMeta['benefit']) && !empty($hwMeta['limitation']))
         <section class="hw-guide">
           <h2>{{ __('equipment.decide') }}</h2>

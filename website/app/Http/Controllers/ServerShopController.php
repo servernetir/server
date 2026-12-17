@@ -114,9 +114,26 @@ class ServerShopController extends Controller
         } else {
             foreach ((array) config('servers.models') as $slug => $server) $add('servers.show', $slug, null, (array) ($server['gallery'] ?? []));
         }
+        $market = \App\Support\InternationalMarket::class;
+        foreach (\App\Support\PublicMenuPages::definitions() as $page => [$path, $name]) {
+            if (!in_array($name, ['parts.index','parts.category','servers.generation','parts.planner'], true)) {
+                continue;
+            }
+            foreach ($market::sharedPageLocales($page) as $language) {
+                $entries[] = ['loc' => $market::url($language, $page), 'modified' => null, 'images' => []];
+            }
+        }
         if (Schema::hasTable('server_parts')) {
-            foreach (ServerPart::active()->get(['slug', 'category', 'gallery', 'updated_at']) as $part) {
+            $languages = \App\Services\Shop\PartsCatalog::languages();
+            $published = array_filter($market::PILOT_LOCALES, fn ($language) => $market::isSharedHomeLocale($language));
+            foreach (ServerPart::active()->select(['id', 'slug', 'category', 'gallery', 'updated_at'])->lazyById(300) as $part) {
                 $add('parts.show', [$part->category, $part->slug], $part->updated_at?->toAtomString(), (array) $part->gallery);
+                foreach ($published as $language) {
+                    if (isset($languages[$language][$part->category.'/'.$part->slug])) {
+                        $entries[] = ['loc' => url('/'.$language.'/parts/'.$part->category.'/'.$part->slug),
+                            'modified' => $part->updated_at?->toAtomString(), 'images' => []];
+                    }
+                }
             }
         }
         $escape = fn ($value) => htmlspecialchars((string) $value, ENT_XML1 | ENT_QUOTES, 'UTF-8');

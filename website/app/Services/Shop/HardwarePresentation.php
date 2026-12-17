@@ -55,7 +55,7 @@ final class HardwarePresentation
 
     public static function stock(ServerPart $part): string
     {
-        return $part->condition === 'catalog'
+        return $part->condition === 'catalog' && ! $part->in_stock
             ? self::text('stock_check')
             : (string) ($part->in_stock ? __('ui.parts_in_stock') : __('ui.parts_out_stock'));
     }
@@ -78,9 +78,7 @@ final class HardwarePresentation
             return null;
         }
         if (app()->getLocale() === 'fa') {
-            // Match part_price()/displayPrice(): the public amount follows the
-            // current EUR rate even when a legacy toman override is stored.
-            $toman = (int) round(((int) $part->price_eur / 100) * cloud_eur_rate(), -4);
+            $toman = $part->localToman() ?? (int) round(((int) $part->price_eur / 100) * cloud_eur_rate(), -4);
             if ($toman <= 0) {
                 return null;
             }

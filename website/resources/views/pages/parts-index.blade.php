@@ -5,7 +5,7 @@
 @include('partials.hardware-assets')
 @section('content')
 
-<section class="sp-hero">
+<section class="sp-hero sn-parts-intro">
   <div class="container">
     <nav class="blog-crumbs">
       <a href="{{ lroute('home') }}">{{ __('ui.brand') }}</a><span>/</span>
@@ -23,9 +23,7 @@
   <div class="sp-main">
 
     @include('partials.part-finder')
-    @include('partials.hardware-stock-quote')
-    @include('partials.datacenter-catalogue')
-    @include('partials.hardware-topic-links')
+    @unless($finderFiltered)
 
     <h2 class="sp-h2">{{ __('ui.parts_browse') }}</h2>
     <div class="sp-cat-grid">
@@ -45,7 +43,7 @@
 
     <h2 class="sp-h2">{{ __('ui.parts_gens') }}</h2>
     <div class="sp-gen-grid">
-      @foreach($generations as $key => $g)
+      @foreach(array_reverse($generations, true) as $key => $g)
         <a class="sp-gen-card" href="{{ lroute('servers.generation', $key) }}">
           <div class="sp-gen-top">
             <b>{{ lc($g['name']) }}</b>
@@ -57,6 +55,9 @@
       @endforeach
     </div>
 
+    @include('partials.datacenter-catalogue')
+    @include('partials.hardware-topic-links')
+    @endunless
     @if($popular->isNotEmpty())
       <h2 class="sp-h2">{{ __('ui.parts_popular') }}</h2>
       <div class="sp-grid">
@@ -68,6 +69,8 @@
       {{-- جدول هنوز مهاجرت نشده. صفحهٔ «به‌زودی» صادقانه است؛ ۵۰۰ نه. --}}
       <p class="sp-empty">{{ __('ui.parts_soon') }}</p>
     @endif
+
+    @include('partials.hardware-stock-quote')
 
     <section class="sp-ask">
       <div>

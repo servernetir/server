@@ -3,6 +3,7 @@
 namespace App\Services\Shop;
 
 use App\Models\ServerPart;
+use Illuminate\Support\Facades\Cache;
 
 /** Search public catalog fields, not long descriptions or internal inventory data. */
 final class PartFinder
@@ -72,33 +73,60 @@ final class PartFinder
         $terms = array_unique(explode(' ', $query));
         $compact = str_replace(' ', '', $query);
         $matches = [];
-        foreach ($builder->select(['id', 'slug', 'category', 'brand', 'name', 'tagline', 'attrs', 'specs', 'popular', 'sort'])->lazyById(200) as $part) {
-            $ids = array_map(self::normalize(...), self::identifiers($part, includeModel: true));
-            $names = self::normalize(implode(' ', array_filter((array) $part->name, 'is_string')).' '.$part->slug);
-            $fields = self::normalize($part->brand.' '.$part->categoryLabel().' '.$names.' '.implode(' ', $ids)
-                .' '.implode(' ', array_filter((array) $part->tagline, 'is_string')));
+        $labels = [];
+        foreach (ServerPart::CATEGORIES as $key => $meta) {
+            $labels[$key] = self::normalize(implode(' ', array_slice($meta, 1)));
+        }
+        foreach ($this->index() as [$id, $cat, $gens, $names, $numbers, $fields, $featured, $sort]) {
+            if (($category !== null && $cat !== $category)
+                || ($generation !== null && (!in_array($generation, $gens, true)
+                    || isset(ServerPart::EQUIPMENT_CATEGORIES[$cat])))) {
+                continue;
+            }
 
-            if (in_array($compact, array_map(fn ($id) => str_replace(' ', '', $id), $ids), true)) {
+            if (in_array($compact, $numbers, true)) {
                 $rank = 0;
-            } elseif (str_contains(' '.$names.' ', ' '.$query.' ') || in_array($query, $ids, true)) {
+            } elseif (str_contains(' '.$names.' ', ' '.$query.' ')) {
                 $rank = 1;
-            } elseif (str_contains(str_replace(' ', '', $names.' '.implode(' ', $ids)), $compact)) {
+            } elseif (str_contains(str_replace(' ', '', $names), $compact)
+                || str_contains(implode(' ', $numbers), $compact)) {
                 $rank = 2;
             } else {
+                $text = $fields.' '.$labels[$cat];
                 foreach ($terms as $term) {
-                    if (! str_contains($fields, $term)) {
+                    if (!str_contains($text, $term)) {
                         continue 2;
                     }
                 }
                 $rank = 3;
             }
-
-            $matches[$part->id] = [$rank, $part->popular ? 0 : 1, $part->sort, $part->id];
+            $matches[$id] = [$rank, $featured, $sort, $id];
         }
 
         asort($matches);
 
         return array_keys($matches);
+    }
+
+    /** Cache normalized technical fields once per catalog, never user queries, prices or models. */
+    private function index(): array
+    {
+        return Cache::remember(PartsCatalog::SEARCH_KEY, 600, static function (): array {
+            $out = [];
+            $columns = ['id','slug','category','brand','compat_gens','name','tagline','attrs','specs','popular','sort'];
+            foreach (ServerPart::query()->active()->whereIn('category', array_keys(ServerPart::CATEGORIES))
+                ->select($columns)->lazyById(200) as $part) {
+                $ids = array_map(self::normalize(...), self::identifiers($part, true));
+                $names = self::normalize(implode(' ', array_unique(array_filter((array) $part->name, 'is_string'))).' '.$part->slug);
+                $tags = implode(' ', array_unique(array_filter((array) $part->tagline, 'is_string')));
+                $gens = (array) $part->compat_gens;
+                $codes = implode(' ', array_map(fn ($g) => $g.' '.str_replace('gen','g',$g), $gens));
+                $fields = $names.' '.implode(' ', $ids).' '.self::normalize($part->brand.' '.$tags.' '.$codes);
+                $out[] = [$part->id, $part->category, $gens, $names, str_replace(' ', '', $ids),
+                    $fields, $part->popular ? 0 : 1, (int) $part->sort];
+            }
+            return $out;
+        });
     }
 
     public function quotedPart(mixed $slug): ?ServerPart
