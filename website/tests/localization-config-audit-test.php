@@ -37,8 +37,9 @@ $expectedClassified = [
 ];
 foreach ($expectedClassified as $path => $expected) {
     $classification = $report['classified_files'][$path] ?? null;
+    $counts = array_values(array_unique($classification['missing_by_locale'] ?? []));
     if (($classification['status'] ?? null) !== 'verified'
-        || array_unique($classification['missing_by_locale'] ?? []) !== [$expected]
+        || $counts !== [$expected]
         || ($classification['missing_evidence'] ?? ['missing']) !== []) {
         throw new RuntimeException("Guarded config classification drifted for $path");
     }
