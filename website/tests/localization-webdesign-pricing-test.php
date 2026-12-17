@@ -45,7 +45,7 @@ $take($pricing['care']['text'], 'pricing.care.text');
 $assert(count($maps) === 34, 'Expected exactly 34 pricing locale maps');
 
 $tokens = static function (string $value): array {
-    preg_match_all('~[0-9]+|\b(?:Core Web Vitals|SEO|ERP|ProcessMaker|BPMN|CTO|SSL)\b|\{[ab]\}|\*\*~u', $value, $matches);
+    preg_match_all('~\b(?:Core Web Vitals|SEO|ERP|ProcessMaker|BPMN|CTO|SSL)\b|\{[ab]\}|\*\*~u', $value, $matches);
     sort($matches[0], SORT_STRING);
 
     return $matches[0];
@@ -58,8 +58,26 @@ foreach ($maps as $path => $map) {
         $assert(mb_strtolower(trim($value)) !== mb_strtolower(trim($map['en'])), "{$path}/{$locale}: English fallback");
         $assert(strip_tags($value) === $value, "{$path}/{$locale}: unexpected HTML");
         $assert(! preg_match('~https?://|mailto:~i', $value), "{$path}/{$locale}: unexpected URL");
-        $assert($tokens($value) === $tokens($map['en']), "{$path}/{$locale}: numeric, placeholder, Markdown or technical token drift");
+        $assert($tokens($value) === $tokens($map['en']), "{$path}/{$locale}: placeholder, Markdown or technical token drift");
         $assert(lc($map) === $value, "{$path}/{$locale}: resolved locale differs");
+    }
+}
+
+$digits = static function (string $value): array {
+    preg_match_all('~[0-9]+~', $value, $matches);
+
+    return $matches[0];
+};
+$numericMaps = [
+    'discount_badge' => [$pricing['discount_badge'], ['20']],
+    'starter_pages' => [$pricing['plans'][0]['features'][0], ['6']],
+    'starter_time' => [$pricing['plans'][0]['time'], ['2', '3', '30']],
+    'business_pages' => [$pricing['plans'][1]['features'][0], ['15', '2', '3']],
+    'business_time' => [$pricing['plans'][1]['time'], ['4', '5', '90']],
+];
+foreach ($numericMaps as $path => [$map, $expected]) {
+    foreach ($targets as $locale) {
+        $assert($digits($map[$locale]) === $expected, "{$path}/{$locale}: display numbers changed");
     }
 }
 $assert($pricing['discount_pct'] === 20, 'Discount percentage changed');
