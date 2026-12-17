@@ -69,3 +69,22 @@ The updated offline test asserts:
 
 No config file is executed by the tokenizer, no database or provider is accessed, and no
 customer data is read.
+
+
+## Pull request and CI outcome
+
+- Pull request: #1152
+- Validated implementation SHA: `6bc74276bab8a8ec49d9b3a0d31c13256fca3c31`
+- Localization coverage: **passed** after PHP 8.4 syntax, shared-dictionary,
+  config-audit, drift-guard and existing localization contract checks.
+- Reception, quota, incident, supplier, birthday and Arvan finance workflows:
+  **passed**.
+- Security regression: **failed only in the locked dependency audit** on the
+  repository's existing Symfony advisories, including critical
+  `CVE-2026-149647`. This batch does not change Composer or any dependency;
+  the same repository-wide blocker also affects other current localization PRs,
+  while draft PR #971 owns the security/dependency rehearsal.
+- Merge: **withheld**. The protected branch and red overall CI state were not
+  bypassed.
+- Release/profile/production: **none**. This audit-only package has no runtime
+  deployment payload.
