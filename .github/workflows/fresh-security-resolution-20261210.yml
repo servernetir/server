@@ -1,4 +1,4 @@
-name: Fresh bounded dependency security, MCP and Pint resolution
+name: Fresh bounded dependency security, Symfony, Dotenv, MCP and Pint resolution
 on:
   push:
     branches: [growth/fresh-security-resolution-20261210]
@@ -33,7 +33,7 @@ jobs:
           extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
           coverage: none
           tools: composer:2.11.3
-      - name: Prepare pinned isolated manifest and resolve only the eight runtime packages and Pint
+      - name: Prepare pinned isolated manifest and resolve only the eighteen runtime packages and Pint
         env:
           BASE_SHA: ${{ matrix.ref }}
         shell: bash
@@ -48,7 +48,7 @@ jobs:
           test ! -e .env
           cp composer.lock before.lock
           cp composer.json before.json
-          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 laravel/mcp:1.3.0 league/commonmark:2.10.11 laravel/pint:1.32.2 --with symfony/polyfill-time:1.42.0 --with symfony/yaml:8.1.14 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
+          composer update laravel/framework:13.46.0 guzzlehttp/guzzle:8.6.4 guzzlehttp/psr7:3.6.1 nesbot/carbon:3.15.2 laravel/mcp:1.3.0 league/commonmark:2.10.11 laravel/pint:1.32.2 symfony/error-handler:8.1.15 symfony/http-foundation:8.1.15 symfony/http-kernel:8.1.15 symfony/mailer:8.1.15 symfony/mime:8.1.15 symfony/psr-http-message-bridge:8.1.15 symfony/routing:8.1.15 vlucas/phpdotenv:5.8.1 graham-campbell/result-type:1.2.0 phpoption/phpoption:1.10.0 --with symfony/polyfill-time:1.42.0 --with symfony/yaml:8.1.14 --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
           cmp composer.json before.json
       - name: Enforce exact package versions, references and unchanged unrelated packages
         env:
@@ -76,6 +76,16 @@ jobs:
               "league/commonmark": ("2.10.11", "6b3e51fc89ef73ae5f0178ebe4e426492c230c07"),
               "symfony/polyfill-time": ("1.42.0", "ac9f1ed802dd58f37e720388130c088434aa09fc"),
               "symfony/yaml": ("8.1.14", "b6e733299bb83667fbe4cb06f155ac1b5481784f"),
+              "symfony/error-handler": ("8.1.15", "364e9cf1a14921ec6fef3bda28a78a4edef28204"),
+              "symfony/http-foundation": ("8.1.15", "0eabb884b775ca1a9013466573135ea94063c220"),
+              "symfony/http-kernel": ("8.1.15", "6fb79f02b108318714ef06c4f474e3a93784fc9a"),
+              "symfony/mailer": ("8.1.15", "ea806921effd40ebd06303d16c7a237567e61424"),
+              "symfony/mime": ("8.1.15", "ca9fd32aa7db6c4040516e7162e7fb9cb60d92e1"),
+              "symfony/psr-http-message-bridge": ("8.1.15", "dc389b90bf40d300bfea0298e36cb851f38ee5e5"),
+              "symfony/routing": ("8.1.15", "dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643"),
+              "vlucas/phpdotenv": ("5.8.1", "ba37876e98122ca15151247ce1187d20ee8bf4e0"),
+              "graham-campbell/result-type": ("1.2.0", "adccca3324eece92ca35463648c12b9e6293c05b"),
+              "phpoption/phpoption": ("1.10.0", "67b192b6a42ec03944b972d6e633ddec78ad2c6d"),
           }
           before = json.loads(Path("before.lock").read_text())
           after = json.loads(Path("composer.lock").read_text())
@@ -121,7 +131,8 @@ jobs:
           composer check-platform-reqs --no-dev --no-plugins
           test ! -e vendor/bin/pint
           php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); echo "Pint absent from production installation\n";'
-          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","symfony/polyfill-time"=>"1.42.0","symfony/yaml"=>"8.1.14"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_security_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Eight versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
+          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","symfony/polyfill-time"=>"1.42.0","symfony/yaml"=>"8.1.14","symfony/error-handler"=>"8.1.15","symfony/http-foundation"=>"8.1.15","symfony/http-kernel"=>"8.1.15","symfony/mailer"=>"8.1.15","symfony/mime"=>"8.1.15","symfony/psr-http-message-bridge"=>"8.1.15","symfony/routing"=>"8.1.15","vlucas/phpdotenv"=>"5.8.1","graham-campbell/result-type"=>"1.2.0","phpoption/phpoption"=>"1.10.0"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_security_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Eighteen versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
+          php -r 'require "vendor/autoload.php"; $data=Dotenv\Dotenv::parse("SN_FIXTURE_BASE=alpha\nSN_FIXTURE_VALUE=\"\${SN_FIXTURE_BASE}-beta\""); if (($data["SN_FIXTURE_VALUE"]??null)!=="alpha-beta") exit(7); $request=Symfony\Component\HttpFoundation\Request::create("https://example.invalid/items?q=test"); if ($request->query->get("q")!=="test") exit(8); $routes=new Symfony\Component\Routing\RouteCollection(); $routes->add("fixture",new Symfony\Component\Routing\Route("/items/{id}")); $matcher=new Symfony\Component\Routing\Matcher\UrlMatcher($routes,new Symfony\Component\Routing\RequestContext()); if ($matcher->match("/items/42")["id"]!=="42") exit(9); $message=(new Symfony\Component\Mime\Email())->from("sender@example.invalid")->to("receiver@example.invalid")->subject("fixture")->text("hello"); if ($message->getSubject()!=="fixture") exit(10); echo "Offline Dotenv, HTTP, routing and mail composition fixtures passed\n";'
       - name: Retain only the tested lockfile (not a deployment artifact)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
