@@ -27,6 +27,45 @@ $real = localizationConfigAudit(dirname(__DIR__));
 if (count($real) < 10 || ! isset($real['config/pages.php'], $real['config/catalog/cloud.php'])) {
     throw new RuntimeException('Expected actual public config locale maps to be inventoried');
 }
+
+$report = localizationConfigAuditReport(dirname(__DIR__), $real);
+$expectedClassified = [
+    'config/lookup.php' => 26,
+    'config/servers.php' => 40,
+    'config/servernet.php' => 2,
+    'config/solutions.php' => 1,
+];
+foreach ($expectedClassified as $path => $expected) {
+    $classification = $report['classified_files'][$path] ?? null;
+    if (($classification['status'] ?? null) !== 'verified'
+        || array_unique($classification['missing_by_locale'] ?? []) !== [$expected]
+        || ($classification['missing_evidence'] ?? ['missing']) !== []) {
+        throw new RuntimeException("Guarded config classification drifted for $path");
+    }
+}
+foreach (TARGET_LOCALES as $locale) {
+    $classified = array_sum(array_column($report['classified_by_reason'], $locale));
+    if ($report['raw_missing_by_locale'][$locale] !== $report['unclassified_missing_by_locale'][$locale] + $classified
+        || $report['missing_by_locale'][$locale] !== $report['raw_missing_by_locale'][$locale]) {
+        throw new RuntimeException("Config audit accounting or backward-compatible counter drifted for $locale");
+    }
+}
+$drifted = $real;
+$drifted['config/lookup.php'][] = [
+    'line' => 999999,
+    'legacy' => ['fa', 'en', 'tr'],
+    'missing' => TARGET_LOCALES,
+    'complete' => false,
+];
+$driftedReport = localizationConfigAuditReport(dirname(__DIR__), $drifted);
+if ($driftedReport['classified_files']['config/lookup.php']['status'] !== 'stale') {
+    throw new RuntimeException('A changed companion-config gap count must return to the unclassified backlog');
+}
+foreach (TARGET_LOCALES as $locale) {
+    if ($driftedReport['unclassified_missing_by_locale'][$locale] !== $report['unclassified_missing_by_locale'][$locale] + 27) {
+        throw new RuntimeException("Stale lookup classification was not restored conservatively for $locale");
+    }
+}
 echo "Static config localization inventory passed; no config execution or database access.\n";
 
 $speed = (require dirname(__DIR__).'/config/pages.php')['speed'];
