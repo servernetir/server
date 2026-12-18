@@ -1,0 +1,41 @@
+name: Urmia core localization
+
+on:
+  pull_request:
+    paths:
+      - 'website/config/urmia_i18n.php'
+      - 'website/tests/localization-urmia-core-test.php'
+      - '.github/workflows/localization-urmia-core.yml'
+  push:
+    branches: [develop]
+    paths:
+      - 'website/config/urmia_i18n.php'
+      - 'website/tests/localization-urmia-core-test.php'
+      - '.github/workflows/localization-urmia-core.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: urmia-core-localization-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Verify native Urmia core copy
+        working-directory: website
+        run: |
+          php -l config/urmia_i18n.php
+          php -l tests/localization-urmia-core-test.php
+          php tests/localization-urmia-core-test.php
