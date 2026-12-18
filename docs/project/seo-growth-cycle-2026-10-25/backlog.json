@@ -1179,76 +1179,79 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "fresh_eighteen_package_candidate_locks_passed_audit_and_isolated_behavior",
+      "status": "independent_lock_artifacts_verified_nine_runtime_records_reconciled_draft_ci_pending",
       "latest_receipt": {
-        "run_id": "growth-20261217-1535-symfony-dotenv",
+        "run_id": "growth-20261218-1430-lock-artifact-verification",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "4cde1ce19ef3e294989008e1a53f8d4b7a10240a",
-        "started_at_utc": "2026-12-17T15:35:00Z",
-        "lease_expires_at_utc": "2026-12-17T16:05:00Z",
-        "phase": "offline_bounded_eight_package_resolution",
-        "note": "PR901 offline only; pin Symfony and phpdotenv patches in both existing baseline scopes, keep mandatory full audit; no production writes.",
-        "completed_date_utc": "2026-12-17",
-        "outcome": "fresh_eighteen_package_candidate_locks_passed_audit_and_isolated_behavior",
-        "lease_commit": "9ed96d103f4936c4ac10b33d2aa654bc020e2da7",
-        "pull_request": 901,
-        "head_sha": "0888bf91d537dbdb2a65093ad536d24b169e0e01",
-        "git": "committed_open_draft_pr_workflow_only",
-        "initial_ci": {
-          "run": 50090940325,
-          "head": "8c2b02774d857ed73f8774bfda91142a78da9567",
-          "jobs": [
-            154436632772,
-            154436633508
-          ],
-          "conclusion": "failure",
-          "cause": "new Guzzle advisory PKSA-m2sm-vwsc-j9wy; no audit bypass"
-        },
-        "ci": {
-          "run": 50091224263,
-          "jobs": [
-            154437640779,
-            154437639814
-          ],
-          "conclusion": "both_success",
-          "mandatory_locked_audit": "no advisories in either job",
-          "exact_package_scope": "passed both",
-          "no_dev_install": "passed both",
-          "platform_checks": "passed both",
-          "behavior": "18 version checks, fixture autoload, two validation cases, leap day, offline PSR-7 request, Dotenv, HTTP, routing, mail composition; Pint absent from both installations"
-        },
+        "base_sha": "580d5317b067f70f4f080ceba2cc04a0fc9a1365",
+        "started_at_utc": "2026-12-18T14:30:00Z",
+        "lease_expires_at_utc": "2026-12-18T15:00:00Z",
+        "phase": "offline_independent_lock_artifact_verification",
+        "note": "Independent artifact integrity and current develop reconciliation; no live writes, no shared translation files, no profile enrollment.",
+        "completed_date_utc": "2026-12-18",
+        "outcome": "independent_lock_artifacts_verified_nine_runtime_records_reconciled_draft_ci_pending",
+        "lease_commit": "e63d432596b7e09fe0c0c32cd6a4393ac48c6b29",
+        "pull_request": 1156,
+        "head_sha": "237dd2db954dbe7e1361556d4697136c744dba9c",
+        "git": "candidate_committed_open_draft_not_merged",
         "artifacts": {
+          "source_pr": 901,
+          "source_head": "0888bf91d537dbdb2a65093ad536d24b169e0e01",
+          "source_ci_run": 50091224263,
           "develop": {
-            "count": 101,
             "id": 17134091608,
-            "ci_sha256": "6fe2f671bf39d40e3278dc261aff665417421785234b7758fe8058cfaf9e235a"
+            "archive_sha256": "8ddd01636b69e9f6b93ad8e687dbea941dfb6ea1bddd8bc27abe5c2e2c099997",
+            "lock_sha256": "6fe2f671bf39d40e3278dc261aff665417421785234b7758fe8058cfaf9e235a",
+            "runtime_count": 101
           },
           "production_baseline": {
-            "count": 92,
             "id": 17132279581,
-            "ci_sha256": "0ddbcd4cbbc7ea51fb7509605c107a363d9fcd8066787e63229c71f4bcbb09ce"
+            "archive_sha256": "f09530ec3b0c834a66ed2aa117bd5547072d5d37e31d5f587a8bcf31ab8ca662",
+            "lock_sha256": "0ddbcd4cbbc7ea51fb7509605c107a363d9fcd8066787e63229c71f4bcbb09ce",
+            "runtime_count": 92
           },
-          "independently_rehashed": false
+          "independently_rehashed": true
         },
-        "live": {
-          "runtime_packages": 90,
-          "framework": "v13.43.0",
-          "lock_installed_reference_match": true,
-          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
-          "scope": "read-only, not a locked backup"
+        "candidate": {
+          "base_lock_sha256": "e2527c091f51faf45d55db358ac13f18b5ef9527f7bddc25afacc5496b3fe297",
+          "lock_sha256": "72e4872863da976e573d148e29f291eefa7e0236c9c83746145fc87d2e5a8031",
+          "git_blob": "36fbc64abe4088b1f19f681bdadde0567974c752",
+          "runtime_records_changed": 9,
+          "runtime_count": 101,
+          "development_records_changed": 0,
+          "pint": "v1.32.3",
+          "unchanged_lock_metadata": true
+        },
+        "tests": {
+          "local": "Python ZIP CRC and SHA256 for both archives and both inner locks; canonical package record SHA256 comparison with both pinned baseline locks and current develop; independent candidate reconstruction; exact Git blob read-back; nine record diff, unchanged dev and metadata, no added or removed runtime records. Two nonmatching detached candidate objects were not published; exact blob gate passed only after reconciliation.",
+          "behavioral": "New candidate application CI not yet complete; previous PR901 isolated behavior belongs to its earlier exact head only.",
+          "ci_runs_observed": [
+            {
+              "id": 50317084627,
+              "name": "Security regression",
+              "status": "queued"
+            },
+            {
+              "id": 50317084606,
+              "name": "Administrator MCP security contract",
+              "status": "in_progress"
+            }
+          ]
         },
         "production_installed": false,
         "production_verified": false,
-        "private_brain": "written_after_shortened_validated_envelope",
-        "rollback": "Leave PR901 draft or revert two isolated workflow commits; no production rollback applies.",
-        "report": "docs/project/SEO-DEPENDENCY-SECURITY-REHEARSAL-2026-12-17.md",
+        "live": "Inventory attempt required interactive user input; no fresh live version, metadata or owner-delegated status observed.",
+        "private_brain": "not_written_inventory_access_required_interactive_input",
+        "rollback": "Close draft PR1156 or revert its one lock-only candidate commit if later merged. No production rollback applies.",
+        "report": "docs/project/SEO-DEPENDENCY-LOCK-RECONCILIATION-2026-12-18.md",
         "blockers": [
-          "Independently verify both lock artifacts; promote exact develop candidate; full exact-head application CI and independent review.",
-          "PR971 exact candidate reconstruction and live metadata reconciliation remain pending. No new bounded vendor file delta, reviewed profile, durable locked backup, runtime drain or accepted activation."
+          "Fresh full candidate audit and application CI; independent review.",
+          "PR971 exact production candidate reconstruction and fresh live metadata/preimage reconciliation; bounded vendor package, reviewed profile, durable backup, runtime activation and HTTP acceptance.",
+          "Infrastructure inventory required interactive input; no production action or Brain write."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Independently verify both CI lock artifacts, promote exact develop candidate and run full exact-head application CI. Reconstruct the new production lock in PR971, reconcile actual application classmap/static preimages, and verify bounded private artifact, modes, backup, rollback and approved profile before runtime drain and activation/HTTP acceptance."
+      "next_action": "Verify exact PR1156 CI and independent review, then promote only the candidate lock without overwriting newer changes. Refresh approved infrastructure inventory and reconcile live preimages; rebuild PR971 production-scoped delta against the independently rehashed 92-package artifact. No install until all gates pass."
     },
     "run_receipts": [
       {
@@ -3293,6 +3296,77 @@
         "blockers": [
           "Independently verify both lock artifacts; promote exact develop candidate; full exact-head application CI and independent review.",
           "PR971 exact candidate reconstruction and live metadata reconciliation remain pending. No new bounded vendor file delta, reviewed profile, durable locked backup, runtime drain or accepted activation."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261218-1430-lock-artifact-verification",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "580d5317b067f70f4f080ceba2cc04a0fc9a1365",
+        "started_at_utc": "2026-12-18T14:30:00Z",
+        "lease_expires_at_utc": "2026-12-18T15:00:00Z",
+        "phase": "offline_independent_lock_artifact_verification",
+        "note": "Independent artifact integrity and current develop reconciliation; no live writes, no shared translation files, no profile enrollment.",
+        "completed_date_utc": "2026-12-18",
+        "outcome": "independent_lock_artifacts_verified_nine_runtime_records_reconciled_draft_ci_pending",
+        "lease_commit": "e63d432596b7e09fe0c0c32cd6a4393ac48c6b29",
+        "pull_request": 1156,
+        "head_sha": "237dd2db954dbe7e1361556d4697136c744dba9c",
+        "git": "candidate_committed_open_draft_not_merged",
+        "artifacts": {
+          "source_pr": 901,
+          "source_head": "0888bf91d537dbdb2a65093ad536d24b169e0e01",
+          "source_ci_run": 50091224263,
+          "develop": {
+            "id": 17134091608,
+            "archive_sha256": "8ddd01636b69e9f6b93ad8e687dbea941dfb6ea1bddd8bc27abe5c2e2c099997",
+            "lock_sha256": "6fe2f671bf39d40e3278dc261aff665417421785234b7758fe8058cfaf9e235a",
+            "runtime_count": 101
+          },
+          "production_baseline": {
+            "id": 17132279581,
+            "archive_sha256": "f09530ec3b0c834a66ed2aa117bd5547072d5d37e31d5f587a8bcf31ab8ca662",
+            "lock_sha256": "0ddbcd4cbbc7ea51fb7509605c107a363d9fcd8066787e63229c71f4bcbb09ce",
+            "runtime_count": 92
+          },
+          "independently_rehashed": true
+        },
+        "candidate": {
+          "base_lock_sha256": "e2527c091f51faf45d55db358ac13f18b5ef9527f7bddc25afacc5496b3fe297",
+          "lock_sha256": "72e4872863da976e573d148e29f291eefa7e0236c9c83746145fc87d2e5a8031",
+          "git_blob": "36fbc64abe4088b1f19f681bdadde0567974c752",
+          "runtime_records_changed": 9,
+          "runtime_count": 101,
+          "development_records_changed": 0,
+          "pint": "v1.32.3",
+          "unchanged_lock_metadata": true
+        },
+        "tests": {
+          "local": "Python ZIP CRC and SHA256 for both archives and both inner locks; canonical package record SHA256 comparison with both pinned baseline locks and current develop; independent candidate reconstruction; exact Git blob read-back; nine record diff, unchanged dev and metadata, no added or removed runtime records. Two nonmatching detached candidate objects were not published; exact blob gate passed only after reconciliation.",
+          "behavioral": "New candidate application CI not yet complete; previous PR901 isolated behavior belongs to its earlier exact head only.",
+          "ci_runs_observed": [
+            {
+              "id": 50317084627,
+              "name": "Security regression",
+              "status": "queued"
+            },
+            {
+              "id": 50317084606,
+              "name": "Administrator MCP security contract",
+              "status": "in_progress"
+            }
+          ]
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "live": "Inventory attempt required interactive user input; no fresh live version, metadata or owner-delegated status observed.",
+        "private_brain": "not_written_inventory_access_required_interactive_input",
+        "rollback": "Close draft PR1156 or revert its one lock-only candidate commit if later merged. No production rollback applies.",
+        "report": "docs/project/SEO-DEPENDENCY-LOCK-RECONCILIATION-2026-12-18.md",
+        "blockers": [
+          "Fresh full candidate audit and application CI; independent review.",
+          "PR971 exact production candidate reconstruction and fresh live metadata/preimage reconciliation; bounded vendor package, reviewed profile, durable backup, runtime activation and HTTP acceptance.",
+          "Infrastructure inventory required interactive input; no production action or Brain write."
         ],
         "cost": "No purchase or paid activity initiated"
       }
