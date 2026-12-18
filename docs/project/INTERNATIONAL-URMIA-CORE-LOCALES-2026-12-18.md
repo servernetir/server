@@ -82,3 +82,64 @@ acceptance exist.
 - Merge: withheld while the pull request's overall CI state is red. Branch
   protection and audit gates were not bypassed.
 - Release/profile/production: none; route activation remains deliberately absent.
+
+
+## City-content continuation — 2026-12-19
+
+### Fresh baseline and coordination
+
+- Fresh `develop`: `924b4d6b6e96df3a4d55ecfda4d5461b376007b6`.
+- Open pull requests at the start: 93.
+- The two new `develop` commits only update the bounded dependency-audit lease
+  and project documentation. They do not touch the Urmia localization files.
+- Current `develop` was merged normally into this branch in
+  `a120cfa1cc3db19136d8ce318868ae3e90a6b30c`; no force push or branch
+  protection change was used.
+- PR #1151 remains the owner of web-design pricing; PR #1152 remains the owner
+  of the runtime-aware config audit; PR #1156 remains the dependency-lock
+  reconciliation. This continuation does not change their files or PR #790
+  analytics/Laravel dependency scope.
+
+### Implemented maps
+
+This continuation adds native Russian, Azerbaijani, French and Arabic content
+to 31 more Urmia locale maps:
+
+| Group | Maps | New target-locale values |
+| --- | ---: | ---: |
+| 17 published city names | 17 | 68 |
+| Shared two-paragraph city body | 1 | 4 |
+| Six service titles and descriptions | 12 | 48 |
+| Shared two-paragraph cooperation flow | 1 | 4 |
+| **Continuation total** | **31** | **124** |
+| **Cumulative PR total** | **92** | **368** |
+
+The real city controller consumes all four groups. The new isolated contract
+verifies the exact inventories, native scripts, no English body/service
+fallback, two-paragraph structure and the `%CITY%` placeholder multiset.
+Persian city bodies remain byte-for-byte in `config/urmia.php`; the overlay
+continues to preserve the established Persian route and content.
+
+### Fresh remaining inventory
+
+The Urmia inline candidate count falls from 97 to 66 per target locale. The
+repository-wide raw config candidate count correspondingly falls from 252 to
+221 per target locale. The exact Urmia remainder is:
+
+- `pages.{web-design,web-design-price,software-company,office-automation,
+  app-development,erp,seo,corporate-website,ecommerce-website,portfolio,
+  support}.{title,desc,h1,lead,sections,faq}`
+- 11 pages × 6 maps = 66 maps for each of `ru`, `az`, `fr` and `ar`.
+
+These counters remain a static source inventory, not proof of CMS/catalog or
+runtime publication. Routes, sitemap and hreflang are still intentionally
+unchanged until all 66 full-page maps are native and real shared-template
+rendering passes for every target locale.
+
+### Delivery boundary
+
+This continuation changes only localization copy, the isolated city test and
+its path-scoped workflow. It does not change pricing, payment, access, purchase,
+financial logic, dependencies, analytics, route activation or production.
+Merge, release profile, installation and live acceptance remain separate and
+must wait for current CI and review evidence.
