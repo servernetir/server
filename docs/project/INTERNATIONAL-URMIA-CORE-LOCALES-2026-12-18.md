@@ -57,3 +57,28 @@ acceptance exist.
   desktop/mobile layout before route activation.
 - Preserve Persian and Arabic RTL; keep English, Turkish, Russian, Azerbaijani and
   French LTR.
+
+
+## CI and delivery outcome
+
+- Corrected implementation SHA: `85dd6b8e70106dc3cac4cffae797e09b63467191`.
+- The first dedicated run correctly rejected ordered placeholder comparison for
+  Azerbaijani identity copy. All placeholders were present; their grammatical
+  order differed. The test was corrected to compare the exact placeholder
+  multiset, retaining strict missing/duplicate detection.
+- Dedicated **Urmia core localization** workflow: passed.
+- Repository **Localization coverage** workflow: passed.
+- Reception, quota, incident, supplier, birthday and Arvan financial regression
+  workflows: passed.
+- Fresh full dictionary census: `ru/az/fr/ar` each **90/90 groups** and
+  **8965/8965 structurally valid keys**; shared missing/invalid/type mismatch: zero.
+  This batch adds no dictionary keys; it adds 61 config maps per target locale.
+- Fresh static config census: **1780 candidate maps in 29 files** and **252**
+  raw missing-inline candidates for each target locale.
+- Security regression: failed only during the existing locked dependency audit,
+  including critical `CVE-2026-149647`. This translation package does not touch
+  Composer or dependencies. The audited candidate dependency locks are being
+  handled separately and have not been promoted to `develop`.
+- Merge: withheld while the pull request's overall CI state is red. Branch
+  protection and audit gates were not bypassed.
+- Release/profile/production: none; route activation remains deliberately absent.
