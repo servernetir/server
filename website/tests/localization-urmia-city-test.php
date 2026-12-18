@@ -17,7 +17,8 @@ $overlayLocales = ['en', 'tr', ...$targets];
 
 $placeholders = static function (mixed $value): array {
     $flat = [];
-    array_walk_recursive((array) $value, static function ($item) use (&$flat): void {
+    $items = (array) $value;
+    array_walk_recursive($items, static function ($item) use (&$flat): void {
         if (is_string($item)) {
             preg_match_all('/%(?:[A-Z_]+|s)/', $item, $matches);
             array_push($flat, ...$matches[0]);
@@ -30,7 +31,8 @@ $placeholders = static function (mixed $value): array {
 
 $flatten = static function (mixed $value): string {
     $flat = [];
-    array_walk_recursive((array) $value, static function ($item) use (&$flat): void {
+    $items = (array) $value;
+    array_walk_recursive($items, static function ($item) use (&$flat): void {
         if (is_string($item)) {
             $flat[] = trim($item);
         }
