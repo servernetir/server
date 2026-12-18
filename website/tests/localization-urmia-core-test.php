@@ -34,7 +34,11 @@ $tokens = static function (string $value, string $pattern): array {
     preg_match_all($pattern, $value, $matches);
     return $matches[0];
 };
-$placeholders = static fn (string $value): array => $tokens($value, '/%s|%[A-Z_]+%/u');
+$placeholders = static function (string $value) use ($tokens): array {
+    $items = $tokens($value, '/%s|%[A-Z_]+%/u');
+    sort($items, SORT_STRING);
+    return $items;
+};
 $numbers = static fn (string $value): array => $tokens($value, '/[0-9]+(?:[.,][0-9]+)*/u');
 $html = static fn (string $value): array => $tokens($value, '/<\/?[a-z][^>]*>/iu');
 $technical = static fn (string $value): array => $tokens($value, '/(?<![A-Za-z0-9_])(?:ServerNet|SEO|ERP|SSL)(?![A-Za-z0-9_])/u');
