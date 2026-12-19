@@ -51,12 +51,21 @@ final class ArvanMonitoringHealth
 
     public function inspect(): array
     {
+        $resumed = app(CloudSuspensionAudit::class)->runningDespiteOff();
         $instances = DB::table('cloud_instances')->join('services', 'services.id', '=', 'cloud_instances.service_id')
             ->where('cloud_instances.provider', 'arvan')
-            ->whereNotIn('cloud_instances.status', ['deleted', 'deleting', 'terminated', 'off', 'stopped'])
+            ->whereNotIn('cloud_instances.status', ['deleted', 'deleting', 'terminated'])
+            ->where(fn ($q) => $q->whereNotIn('cloud_instances.status', ['off', 'stopped'])
+                ->orWhereIn('cloud_instances.id', array_keys($resumed)))
             ->whereNotIn('services.status', ['cancelled', 'terminated', 'expired'])
             ->orderBy('services.id')->get(['services.id as service_id', 'services.customer_id',
                 'cloud_instances.id as instance_id', 'cloud_instances.provider_ref', 'cloud_instances.status']);
+        foreach ($instances as $instance) {
+            if (in_array($instance->status, ['off', 'stopped'], true)
+                && ($resumed[$instance->instance_id] ?? null) === [(int) $instance->service_id, (int) $instance->customer_id, (string) $instance->provider_ref]) {
+                $instance->status = 'running';
+            }
+        }
         $issues = [];
         $central = $instances->isEmpty()
             ? ['status' => 'not_needed', 'reason' => null] : $this->central();

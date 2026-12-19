@@ -14,6 +14,7 @@ final class CloudSuspensionAudit
         return CloudInstance::whereNotIn('status', ['deleted', 'terminated', 'deleting'])
             ->whereHas('service', fn ($s) => $s->whereIn('status', ['active', 'suspended']))
             ->where(fn ($q) => $q->where('provider', 'vpstc')
+                ->orWhere(fn ($a) => $a->where('provider', 'arvan')->whereIn('status', ['off', 'stopped']))
                 ->orWhereHas('service', fn ($s) => $s->where('status', 'suspended')))
             ->with('service')->orderBy('id');
     }
@@ -24,7 +25,7 @@ final class CloudSuspensionAudit
         $binding = [$vm->id, $vm->provider, $vm->provider_ref, $vm->ipv4, $vm->service_id, $s->customer_id];
         if ($vm->provider === 'vpstc') { $binding[] = app(VpsTcApi::class)->accountFingerprint(); }
         if (! $review) {
-            $binding[] = [$s->status, $s->suspended_at?->timestamp, $s->next_due_at?->timestamp,
+            $binding[] = [$vm->status, $vm->synced_at?->timestamp, $s->status, $s->suspended_at?->timestamp, $s->next_due_at?->timestamp,
                 data_get($vm->meta, 'vpstc_supplier_due_at')];
         }
         return ($review ? 'portal-off:' : 'power-watch:').hash('sha256', json_encode($binding, JSON_THROW_ON_ERROR));
@@ -69,6 +70,8 @@ final class CloudSuspensionAudit
         $power = $r['power'] ?? null;
         $issues = [];
         if (! $power) { $issues[] = 'unknown'; }
+        if ($vm->provider === 'arvan' && $vm->service->status === 'active' && $power === 'running'
+            && in_array($vm->status, ['off', 'stopped'], true)) { $issues[] = 'resumed'; }
         if ($vm->service->status === 'suspended' && $power === 'running') { $issues[] = 'running'; }
         $due = $this->date($r['due'] ?? null);
         $invoice = $this->date($r['invoice'] ?? null);
@@ -83,6 +86,21 @@ final class CloudSuspensionAudit
             }
         }
         return compact('power', 'due', 'invoice', 'issues') + ['at' => now()->timestamp];
+    }
+
+    /** Monitoring only. Never alter the billing clock or authoritative instance row. */
+    public function runningDespiteOff(): array
+    {
+        $ids = [];
+        foreach ($this->candidates()->where('provider', 'arvan')->whereIn('status', ['off', 'stopped'])->get() as $vm) {
+            if (! $vm->service) { continue; }
+            $row = Cache::get($this->key($vm));
+            $age = now()->timestamp - (int) ($row['at'] ?? 0);
+            if ($age >= 0 && $age <= 900 && ($row['power'] ?? null) === 'running') {
+                $ids[$vm->id] = [(int) $vm->service_id, (int) $vm->service->customer_id, (string) $vm->provider_ref];
+            }
+        }
+        return $ids;
     }
 
     public function tick(): int

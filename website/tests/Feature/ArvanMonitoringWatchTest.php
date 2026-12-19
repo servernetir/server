@@ -91,6 +91,21 @@ class ArvanMonitoringWatchTest extends TestCase
             'result' => ['status' => 'observed', 'two_fresh_samples_verified' => true, 'checked_at' => $at]]);
     }
 
+    public function test_verified_running_guest_hidden_by_local_off_is_in_scope_until_receipt_expires(): void
+    {
+        [$service, $vm] = $this->fixture();
+        $vm->update(['status' => 'off']);
+        $audit = app(\App\Services\Cloud\CloudSuspensionAudit::class);
+        $key = (new \ReflectionMethod($audit, 'key'))->invoke($audit, $vm->fresh());
+        \Illuminate\Support\Facades\Cache::put($key, ['power' => 'running', 'at' => now()->timestamp], 3600);
+        $monitor = app(ArvanMonitoringHealth::class);
+        $this->assertSame([$service->id => 'missing_enrollment'], $monitor->inspect()['issues']);
+        $this->assertSame('off', $vm->fresh()->status);
+        $this->travel(16)->minutes();
+        $this->assertSame(0, $monitor->inspect()['checked']);
+        Http::assertNothingSent();
+    }
+
     public function test_dashboard_distinguishes_prior_meter_credit_from_live_identity(): void
     {
         [$service, $instance, $identity] = $this->fixture();
