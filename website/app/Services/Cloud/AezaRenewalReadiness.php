@@ -16,6 +16,12 @@ final class AezaRenewalReadiness
         $binding = self::binding($invoice);
         if (! $binding) { return $binding; }
         try {
+            if (($binding['provider'] ?? null) === 'vpstc') {
+                $until = now()->timestamp + 30;
+                return app(VpsTcRenewal::class)->checkoutReady($invoice, $binding)
+                    && now()->timestamp < $until && $binding === self::binding($invoice)
+                    ? ['binding' => $binding, 'until' => $until] : false;
+            }
             $r = app(AezaClient::class)->serverStatus($binding['ref']);
             $raw = $r['raw'] ?? [];
             $end = $raw['expires_at'] ?? null;
@@ -47,9 +53,26 @@ final class AezaRenewalReadiness
     {
         if ($invoice->kind !== 'service' || ! $invoice->service_id) { return []; }
         $service = Service::find($invoice->service_id);
+        if ($service && ! $service->activated_at && $service->cloudPlan?->provider === 'vpstc'
+            && ! ManagedN8nCatalog::handles($service)) {
+            try {
+                return app(VpsTcRenewal::class)->firstOrderBinding($invoice, $service);
+            } catch (\Throwable) {
+                return false;
+            }
+        }
         if (! $service || ! $service->activated_at || $service->isHourly() || ! $service->isRecurring()) { return []; }
         $instances = CloudInstance::where('service_id', $service->id)->limit(2)->get();
         $vm = $instances->first();
+        if ($instances->contains('provider', 'vpstc') || $service->cloudPlan?->provider === 'vpstc') {
+            if (ManagedN8nCatalog::handles($service)) { return []; }
+            if ($instances->count() !== 1 || $vm->provider !== 'vpstc') { return false; }
+            try {
+                return app(VpsTcRenewal::class)->checkoutBinding($invoice, $service, $vm);
+            } catch (\Throwable) {
+                return false;
+            }
+        }
         if (! $instances->contains('provider', 'aeza') && $service->cloudPlan?->provider !== 'aeza') { return []; }
         if ($instances->count() !== 1 || $vm->provider !== 'aeza' || $service->isDead()
             || ! in_array($service->status, ['active', 'suspended'], true)
