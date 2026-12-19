@@ -22,6 +22,7 @@ class VpsTcCatalog
     private const TERMS_CHANGED = 'supplier_terms_changed';
 
     private ?string $lastQuoteReason = null;
+    private ?VpsTcMoneyContract $money = null;
     public function __construct(private VpsTcApi $api, private VpsTcPricing $pricing) {}
 
     public function fetch(): array
@@ -107,7 +108,7 @@ class VpsTcCatalog
             return null;
         }
         $balance = $this->api->balance();
-        $money = new VpsTcMoneyContract($this->api);
+        $money = $this->money ??= new VpsTcMoneyContract($this->api);
         $currency = $money->resolveCurrency($balance);
         if (! ($balance['ok'] ?? false) || $currency !== Setting::get('vpstc_currency')) {
             $this->lastQuoteReason = ($balance['ok'] ?? false)
