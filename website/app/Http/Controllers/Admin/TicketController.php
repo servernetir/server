@@ -392,6 +392,15 @@ class TicketController extends Controller
             $tone = 'n';
         }
 
+        if ($request->input('engine') === 'araz-smart') {
+            try {
+                $draft = app(\App\Services\Hermes\ArazSmartDraft::class)
+                    ->draft($ticket, $tone, (int) $request->user()->id, $request->integer('service_id'));
+                return response()->json($draft)->header('Cache-Control', 'no-store');
+            } catch (\Throwable) {
+                return response()->json(['ok'=>false,'error'=>'پیش‌نویس آماده نشد. بررسی دستی لازم است.']);
+            }
+        }
         if ($request->input('engine') === 'araz-nvidia') {
             try {
                 $draft = app(\App\Services\Hermes\ArazNvidiaDraft::class)
