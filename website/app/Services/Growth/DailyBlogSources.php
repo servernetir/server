@@ -69,7 +69,21 @@ class DailyBlogSources
         }
         usort($candidates, fn ($a, $b) => $b['score'] <=> $a['score']);
         $shortlist = array_slice($candidates, 0, 8);
+        try{$demand=app(SearchConsoleClient::class)->editorialDemand();}catch(\Throwable){$demand=[];}
         foreach ($shortlist as &$candidate) {
+            $title=$candidate['title'];
+            $group=match(true){
+                (bool)preg_match('/gpu|cuda|nvidia|accelerator/i',$title)=>'gpu',
+                (bool)preg_match('/\bai\b|inference|llm|model|dynamo/i',$title)=>'ai',
+                (bool)preg_match('/wordpress|hosting|php/i',$title)=>'hosting',
+                (bool)preg_match('/network|security|dns|cloudflare/i',$title)=>'network',
+                default=>'cloud',
+            };
+            $current=$demand[$group][0]??0;
+            $prior=$demand[$group][1]??0;
+            $boost=min(25,3*log(1+$current))+max(-10,min(25,20*($current-$prior)/max(20,$prior)));
+            $candidate['search_signal']=['group'=>$group,'current'=>$current,'prior'=>$prior,'available'=>isset($demand[$group]),'weight'=>round($boost,1)];
+            $candidate['score']+=$boost;
             $candidate['trend'] = $this->trend($candidate['url']);
             $candidate['score'] += $candidate['trend']['score'];
         }

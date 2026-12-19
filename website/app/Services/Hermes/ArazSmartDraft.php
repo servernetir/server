@@ -22,6 +22,7 @@ final class ArazSmartDraft
         if($this->sensitive($q))return ['ok'=>false,'error'=>'اطلاعات حساس تشخیص داده شد. بررسی دستی لازم است.'];
         if(RateLimiter::tooManyAttempts('nv-draft:'.$actor,10))return ['ok'=>false,'error'=>'یک دقیقه بعد دوباره امتحان کنید.'];
         RateLimiter::hit('nv-draft:'.$actor,60);
+        $lookup=$ticket->subject."\n".implode("\n",array_column(array_filter(array_slice($thread,-3),fn($m)=>$m['role']==='customer'),'text'));
         $clean=static function(string $v){
             $v=app(SupportAutopilotWriter::class)->redact($v);
             return preg_replace('~\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b|[0-9۰-۹٠-٩]{5,}|/home/[^/\s]+|[a-z0-9_-]{32,}~iu','[redacted]',$v);
@@ -35,7 +36,8 @@ final class ArazSmartDraft
         $live=app(BrainRetrieval::class)->retrieve($query);
         $ctx=app(ArazContext::class);
         $lessons=$ctx->lessons($ticket,$query);
-        $facts=$ctx->facts($ticket,$selected);
+        $service=$ctx->resolve($ticket,$lookup,$selected);
+        $facts=$ctx->facts($ticket,$service);
         $refs=[];
         foreach(app(HermesApprovedBusinessKnowledge::class)->read($query)['references']??[] as $ref){
             $excerpt=(string)$ref['excerpt'];
@@ -53,7 +55,7 @@ final class ArazSmartDraft
                 return ['ok'=>true,'text'=>$r['text'],'model'=>explode('/',ArazReply::MODELS[$choice])[1],
                     'brain'=>$live['state'],'brain_scanned'=>$live['scanned'],'brain_used'=>count($used),
                     'history_used'=>count(array_intersect($hints,$lessons)),'references'=>count($hints),
-                    'service_checked'=>!empty($facts),'ranked'=>$rank['ranked']];
+                    'service_checked'=>!empty($facts),'service_id'=>$service?:null,'live_verified'=>isset($facts['provider_power'])||isset($facts['hosting_suspended']),'ranked'=>$rank['ranked']];
             }catch(\Throwable){continue;}
         }
         return ['ok'=>false,'error'=>'پاسخ قابل‌اعتماد آماده نشد. بررسی دستی لازم است.'];
