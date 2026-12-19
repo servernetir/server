@@ -11,6 +11,8 @@ final class ArazReviewTest extends TestCase
         foreach([
             ['English','لطفاً وضعیت سرویس را در پنل بررسی کنید.','language'],
             ['Persian','لطفاً شماره تماس خود را برای پشتیبانی بفرستید.','sensitive'],
+            ['Persian','لطفاً آدرس ایمیل خروجی را اعلام فرمایید.','sensitive'],
+            ['Persian','نتیجه حتماً اطلاع‌رسانی خواهد شد.','claim'],
             ['English','Please send your invoice number.','sensitive'],
             ['Persian','درخواست شما در صف بررسی قرار گرفت.','claim'],
             ['Persian','مشکل شما برطرف شد. دوباره تلاش کنید.','claim'],
