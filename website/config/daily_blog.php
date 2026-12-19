@@ -12,6 +12,6 @@ return [
     ],
     'product_paths' => ['/gpu', '/ai', '/vps/hourly', '/hosting/linux'],
     // Commercial gateway routes only.
-    'preferred_models' => ['di-nvidianvidia-nemotron-35-lightning-95f304f824','di-qwenqwen4-35b-a3b-93d5c888b6','di-googlegemini-25-flash-cd62f9d5ea'],
+    'preferred_models' => ['di-nvidianvidia-nemotron-3-super-120b-a12b-53ec3257b4','di-googlegemini-25-flash-cd62f9d5ea'],
     'max_output_tokens' => 4096,
 ];

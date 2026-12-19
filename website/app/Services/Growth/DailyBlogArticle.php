@@ -85,6 +85,7 @@ class DailyBlogArticle
             $checks = [
                 'title_length' => mb_strlen($tr['title']) < 15 || mb_strlen($tr['title']) > 100,
                 'excerpt_length' => mb_strlen($tr['excerpt']) < 70 || mb_strlen($tr['excerpt']) > 180,
+                'generation_debris' => (bool) preg_match('/asideaside|[{}]|prompt_tokens|completion_tokens|<think>|\p{Han}/iu', implode(' ', [$tr['title'], $tr['excerpt'], $plain])),
                 'body_length' => mb_strlen($plain) < 1800 || mb_strlen($plain) > 18000,
                 'language_script' => ! $letters || $matching / $letters < ($locale === 'fa' ? 0.7 : 0.9),
                 'section_headings' => preg_match_all('/^##\s+\S/mu', $tr['body']) < 3,
