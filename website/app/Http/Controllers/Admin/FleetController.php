@@ -445,6 +445,10 @@ class FleetController extends Controller
     {
         $row = InfraAsset::findOrFail($asset);
 
+        if (in_array($row->role, InfraAsset::OWNED_ROLES, true)) {
+            return back()->withErrors('این منبع برای استفادهٔ داخلی، آزمایش یا ذخیره ثبت شده است و از فهرست ناوگان حذف نمی‌شود.');
+        }
+
         if (! in_array($row->link_state, InfraAsset::LEAKING_STATES, true)) {
             return back()->withErrors(
                 'فقط ماشینِ بی‌صاحب یا ماشینی که سرویسش بسته شده از این‌جا حذف می‌شود. '
