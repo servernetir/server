@@ -490,4 +490,40 @@ class AezaLifecycleReviewTest extends TestCase
         $this->assertTrue($check()['ok']);
         Http::assertNothingSent();
     }
+
+    public function test_same_day_supplier_expiry_warns_before_an_open_renewal_deadline_without_actions(): void
+    {
+        Http::fake();
+        config(['billing.timezone' => 'Asia/Tehran']);
+        $service = $this->service();
+        $check = fn () => collect(app(SystemHealth::class)->checks())->firstWhere('key', 'provider_invoice_window');
+        $observe = fn ($end, $auto = false) => $service->cloudInstance->update(['meta' => [
+            'provider_billing_observation' => ['expires_at' => $end, 'auto_prolong' => $auto],
+        ]]);
+        $early = '2026-11-09T06:08:00Z';
+        $observe($early);
+        $this->assertTrue($check()['ok']);
+        $invoice = $this->renewal($service);
+        $row = $check();
+        $this->assertSame('warn', $row['level']);
+        $this->assertStringContainsString(fa_num('09:38'), $row['detail']);
+        $this->assertStringContainsString(fa_num('23:59'), $row['detail']);
+        $this->assertCount(1, $row['links']);
+        $this->assertSame($row['impact_signature'], $check()['impact_signature']);
+        $this->assertSame('unpaid', $invoice->fresh()->status);
+        $this->assertSame('active', $service->fresh()->status);
+        $this->assertSame('2026-11-09', $service->fresh()->next_due_at->toDateString());
+        $observe($early, true);
+        $this->assertTrue($check()['ok']);
+        $observe('2026-11-09T20:30:01Z');
+        $this->assertTrue($check()['ok']);
+        $observe($early);
+        $invoice->update(['due_at' => Carbon::parse($early)]);
+        $this->assertTrue($check()['ok']);
+        $invoice->update(['due_at' => RenewalTerms::serviceDeadline($service), 'currency_code' => 'EUR']);
+        $this->assertTrue($check()['ok']);
+        $invoice->update(['currency_code' => 'IRT', 'status' => 'paid', 'paid' => 130000, 'paid_at' => now()]);
+        $this->assertTrue($check()['ok']);
+        Http::assertNothingSent();
+    }
 }
