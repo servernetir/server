@@ -1,0 +1,4 @@
+name: sn-gateway-history
+version: 1.0.0
+description: Keep assistant reasoning replay metadata out of ServerNet Gateway requests.
+kind: backend

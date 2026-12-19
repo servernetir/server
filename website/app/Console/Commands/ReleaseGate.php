@@ -421,6 +421,7 @@ class ReleaseGate extends Command
         }
 
         ErrorTracker::noteOnce('site', 'دروازهٔ انتشار '.count($fails).' بندِ قرمز دارد — php artisan site:gate', 21600, [
+            'rules' => array_count_values(array_map(static fn ($failure) => explode(' ', $failure, 2)[0], $fails)),
             'first' => array_slice($fails, 0, 10),
         ]);
 

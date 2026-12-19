@@ -526,7 +526,7 @@ class CloudSilentDeliveryTest extends TestCase
             }
 
             return Http::response(['data' => [
-                'id' => 555, 'currentStatus' => 'active', 'ip' => ['198.51.100.7'],
+                'id' => 555, 'name' => 'sn-svc-99', 'currentStatus' => 'active', 'ip' => ['198.51.100.7'],
             ]], 200);
         });
 
@@ -558,9 +558,7 @@ class CloudSilentDeliveryTest extends TestCase
     /**
      * ⚠️ «نمی‌دانم» باید ردی بگذارد.
      *
-     * وقتی فهرست خوانده نشود، محافظِ بالا کار نمی‌کند و باز هم سفارش می‌رود
-     * (وگرنه یک قطعیِ گذرا کلِ فروش را می‌خواباند). ولی اگر روزی سرورِ تکراری
-     * خریده شد، این خط تنها جایی است که علتش را می‌گوید.
+     * در نبود فهرست معتبر، سفارش باید پیش از خرید متوقف شود و برای بررسی رد بگذارد.
      */
     public function test_an_unverifiable_server_list_leaves_a_trail_before_buying(): void
     {
@@ -573,12 +571,15 @@ class CloudSilentDeliveryTest extends TestCase
             return Http::response(['error' => 'gateway'], 502);
         });
 
-        $this->aeza()->createServer([
+        $result = $this->aeza()->createServer([
             'name' => 'sn-svc-123', 'plan_ref' => '153', 'location_ref' => 'fsn1',
             'image_ref' => 'ubuntu_2404', 'ssh_keys' => [], 'disk_gb' => 40,
             'labels' => [], 'term' => 'month',
         ]);
 
+        $this->assertFalse($result['ok']);
+        $this->assertTrue($result['manual']);
+        Http::assertNotSent(fn ($request) => $request->method() === 'POST');
         $this->assertNotEmpty(array_values(array_filter(
             $this->provisionNotes(),
             fn ($e) => str_contains((string) $e['message'], 'دو بار نخر')

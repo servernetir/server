@@ -397,7 +397,7 @@ class AdminBusinessReportTest extends TestCase
 
     public function test_server_rent_is_converted_and_counted_in_the_forecast(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');   // ۱ یورو = ۱۰۰٬۰۰۰ ت
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $this->rentedServer(['monthly_cost' => 3990, 'cost_currency' => 'EUR']);
 
         $rent = $this->report()->forecast(30)['outgoing']['servers'];
@@ -411,7 +411,7 @@ class AdminBusinessReportTest extends TestCase
     /** مبلغِ تومانی تبدیل نمی‌شود — همان عدد است */
     public function test_a_toman_priced_server_is_not_converted(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $this->rentedServer(['monthly_cost' => 2_500_000, 'cost_currency' => 'IRT']);
 
         $this->assertSame(2_500_000, $this->report()->forecast(30)['outgoing']['servers']['monthly']);
@@ -427,7 +427,7 @@ class AdminBusinessReportTest extends TestCase
      */
     public function test_a_server_without_a_price_is_reported_not_treated_as_free(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $this->rentedServer(['monthly_cost' => 1000, 'cost_currency' => 'EUR']);
         $this->rentedServer(['monthly_cost' => null]);
 
@@ -456,7 +456,7 @@ class AdminBusinessReportTest extends TestCase
      */
     public function test_a_ninety_day_window_counts_more_than_one_billing_date(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $this->rentedServer(['monthly_cost' => 1000, 'cost_currency' => 'EUR', 'billing_day' => 5]);
 
         $m30 = $this->report()->forecast(30)['outgoing']['servers']['toman'];
@@ -468,7 +468,7 @@ class AdminBusinessReportTest extends TestCase
     /** بی‌روزِ صورت‌حساب هم تخمین می‌زند، نه اینکه صفر بدهد */
     public function test_a_server_without_a_billing_day_still_counts(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $this->rentedServer(['monthly_cost' => 1000, 'cost_currency' => 'EUR', 'billing_day' => null]);
 
         $this->assertGreaterThan(0, $this->report()->forecast(30)['outgoing']['servers']['toman']);
@@ -549,7 +549,7 @@ class AdminBusinessReportTest extends TestCase
     /** وقتی همهٔ سرورها قیمت دارند، آن هشدار می‌رود */
     public function test_the_warning_disappears_once_every_server_is_priced(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $this->rentedServer(['monthly_cost' => 1000]);
 
         $titles = array_column($this->report()->blindSpots(), 'title');
@@ -567,7 +567,7 @@ class AdminBusinessReportTest extends TestCase
      */
     public function test_a_dollar_server_is_not_converted_at_the_euro_rate(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');   // فقط یورو
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
 
         $usd = $this->rentedServer(['monthly_cost' => 1000, 'cost_currency' => 'USD']);
 
@@ -591,11 +591,11 @@ class AdminBusinessReportTest extends TestCase
      */
     public function test_a_thirty_day_window_never_counts_the_same_rent_twice(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
         $this->rentedServer(['monthly_cost' => 1000, 'cost_currency' => 'EUR', 'billing_day' => 5]);
 
         // ۵ام: هم امروز صورت‌حساب است، هم دقیقاً ۳۰ روز بعد لبهٔ پنجره
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-09-05 10:00:00'));
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
 
         $rent = $this->report()->forecast(30)['outgoing']['servers'];
 
@@ -606,10 +606,10 @@ class AdminBusinessReportTest extends TestCase
     /** و در ماهِ ۳۱ روزه هم همان یک بار — رفتار نباید به طولِ ماه بند باشد */
     public function test_the_window_edge_behaves_the_same_in_a_31_day_month(): void
     {
-        \App\Models\Setting::put('pricing_rate_override', '100000');
         $this->rentedServer(['monthly_cost' => 1000, 'cost_currency' => 'EUR', 'billing_day' => 5]);
 
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-08-05 10:00:00'));
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
 
         $this->assertSame(1_000_000, $this->report()->forecast(30)['outgoing']['servers']['toman']);
     }

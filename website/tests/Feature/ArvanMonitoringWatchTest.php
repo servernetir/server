@@ -91,6 +91,41 @@ class ArvanMonitoringWatchTest extends TestCase
             'result' => ['status' => 'observed', 'two_fresh_samples_verified' => true, 'checked_at' => $at]]);
     }
 
+    public function test_verified_running_guest_hidden_by_local_off_is_in_scope_until_receipt_expires(): void
+    {
+        [$service, $vm] = $this->fixture();
+        $vm->update(['status' => 'off']);
+        $audit = app(\App\Services\Cloud\CloudSuspensionAudit::class);
+        $key = (new \ReflectionMethod($audit, 'key'))->invoke($audit, $vm->fresh());
+        \Illuminate\Support\Facades\Cache::put($key, ['power' => 'running', 'at' => now()->timestamp], 3600);
+        $monitor = app(ArvanMonitoringHealth::class);
+        $this->assertSame([$service->id => 'missing_enrollment'], $monitor->inspect()['issues']);
+        $this->assertSame('off', $vm->fresh()->status);
+        $this->travel(16)->minutes();
+        $this->assertSame(0, $monitor->inspect()['checked']);
+        Http::assertNothingSent();
+    }
+
+    public function test_dashboard_distinguishes_prior_meter_credit_from_live_identity(): void
+    {
+        [$service, $instance, $identity] = $this->fixture();
+        $health = app(\App\Services\SystemHealth::class);
+        $probe = new \ReflectionMethod($health, 'arvanPrivateMonitor');
+        $this->assertSame('fail', $probe->invoke($health)['level']);
+        $point = ['service_id' => $service->id, 'customer_id' => $service->customer_id, 'resource' => $instance->provider_ref];
+        $put = fn ($row) => \App\Models\Setting::put('arvan_traffic_meter_v1',
+            \Illuminate\Support\Facades\Crypt::encryptString(json_encode(['checkpoints' => [$row]])));
+        $put(array_replace($point, ['customer_id' => $service->customer_id + 1]));
+        $this->assertStringNotContainsString('سابقهٔ مصرف', $probe->invoke($health)['detail']);
+        $put($point);
+        $row = $probe->invoke($health);
+        $this->assertSame('fail', $row['level']);
+        $this->assertStringContainsString('سابقهٔ مصرف منطبق', $row['detail']);
+        $this->green($identity, time());
+        $this->assertSame('ok', $probe->invoke($health)['level']);
+        Http::assertNothingSent();
+    }
+
     public function test_missing_stale_reset_and_changed_identity_are_unhealthy_without_financial_or_power_actions(): void
     {
         [$service, $instance, $identity] = $this->fixture();
@@ -125,6 +160,30 @@ class ArvanMonitoringWatchTest extends TestCase
         $this->putRecord(ArvanObservationRegistry::STATUS.$service->id, $status);
         $this->assertSame('missing_or_stale_observation', app(ArvanMonitoringHealth::class)->inspect()['issues'][$service->id]);
         $this->assertSame('active', $service->fresh()->status);
+        Http::assertNothingSent();
+    }
+
+    public function test_offline_target_is_not_a_recovery_even_if_another_target_is_healthy(): void
+    {
+        [$service, $instance, $identity] = $this->fixture();
+        $storage = storage_path('framework/testing/scope-watch-'.bin2hex(random_bytes(5)));
+        File::ensureDirectoryExists($storage, 0700); $this->app->useStoragePath($storage);
+        $notify = $this->mock(AdminNotifier::class);
+        $notify->shouldReceive('baleEvent')->once()->withArgs(fn ($title, $rows) => isset($rows['مرکز']));
+        try {
+            $this->assertSame(0, Artisan::call('cloud:watch-arvan-monitoring'));
+            $instance->update(['status' => 'off']);
+            $this->assertSame([], app(ArvanMonitoringHealth::class)->inspect()['checked_ids']);
+            $other = $service->replicate();
+            $other->save();
+            $vm = $instance->replicate();
+            $vm->forceFill(['service_id' => $other->id, 'status' => 'running',
+                'provider_ref' => 'ir-test-sh1:00000000-0000-0000-0000-000000000002'])->save();
+            $this->green(array_replace($identity, ['service_id' => $other->id, 'instance_id' => $vm->id,
+                'provider_ref' => $vm->provider_ref]), time());
+            $this->assertSame([], app(ArvanMonitoringHealth::class)->inspect()['issues']);
+            $this->assertSame(0, Artisan::call('cloud:watch-arvan-monitoring'));
+        } finally { File::deleteDirectory($storage); }
         Http::assertNothingSent();
     }
 

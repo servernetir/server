@@ -88,6 +88,19 @@
             <svg class="icon"><use href="#i-bot"/></svg>
             <span>پیشنهاد پاسخ</span>
           </button>
+          <select id="tk-engine" aria-label="مدل پیشنهاد پاسخ" class="ad-input" style="width:auto;padding:6px 9px;font-size:12px" title="آراز از جست‌وجوی زنده در Brain، دانش عمومی و پیام‌های قابل مشاهده پس از پالایش استفاده می‌کند. هزینه با حساب سرورنت است.">
+            <option value="araz-smart">آراز · Qwen4 + DeepSeek</option>
+            <option value="araz-nvidia">آراز · NVIDIA Lightning</option>
+            <option value="original">موتور قبلی</option>
+          </select>
+          @if($ticket->subject_ref_type !== 'service' && $ticket->customer_id)
+            <select id="tk-evidence" aria-label="سرویس مرتبط با تیکت" class="ad-input" style="width:auto;max-width:100%;font-size:12px">
+              <option value="">تشخیص خودکار سرویس</option>
+              @foreach(\App\Models\Service::where('customer_id',$ticket->customer_id)->latest('id')->limit(100)->get(['id','status']) as $owned)
+                <option value="{{ $owned->id }}">سرویس #{{ $owned->id }} · {{ $owned->status }}</option>
+              @endforeach
+            </select>
+          @endif
           <select id="tk-draft-tone" class="ad-input" style="width:auto;padding:6px 9px;font-size:12px"
                   title="لحنِ پیش‌نویس">
             @foreach(\App\Services\Ticket\TicketDraftWriter::TONES as $k => $t)
@@ -252,7 +265,15 @@
   var draftBtn = document.getElementById('tk-draft');
   var toneSel  = document.getElementById('tk-draft-tone');
 
+  document.getElementById('tk-engine')?.addEventListener('change', function () {
+    var evidence = document.getElementById('tk-evidence');
+    if (evidence) evidence.hidden = this.value !== 'araz-smart';
+  });
   if (draftBtn) draftBtn.addEventListener('click', async function () {
+    var beforeDraft = ta.value;
+    var engine = document.getElementById('tk-engine').value;
+    var evidence = document.getElementById('tk-evidence');
+    var service = evidence && engine === 'araz-smart' ? evidence.value : '';
     draftBtn.disabled = true;
     say('در حال نوشتنِ پیش‌نویس…');
 
@@ -264,7 +285,7 @@
           'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ tone: toneSel ? toneSel.value : 'n' })
+        body: JSON.stringify({ engine: engine, service_id: service, tone: toneSel ? toneSel.value : 'n' })
       });
 
       var raw = await r.text();
@@ -274,10 +295,18 @@
 
       if (!j.ok) { say(j.error || 'پیش‌نویس ساخته نشد.', true); return; }
 
+      if (engine !== document.getElementById('tk-engine').value || (engine === 'araz-smart' && evidence && evidence.value !== service)) { say('انتخاب شما تغییر کرد. دوباره پیشنهاد بگیرید.',true); return; }
+      if (ta.value !== beforeDraft) { say('متن شما تغییر کرده است. برای حفظ ویرایش، پیش‌نویس جایگزین نشد.',true); return; }
       original = ta.value;
       ta.value = j.text;
       undo.hidden = false;
-      say('پیش‌نویس آماده است — پیش از ارسال حتماً بخوانید و در صورت نیاز ویرایش کنید.');
+      var brain = j.brain === 'matched' ? 'Brain · '+j.brain_count+' سند مرتبط از '+j.brain_scanned :
+        (j.brain === 'empty' ? 'Brain · نکتهٔ قابل استفاده پیدا نشد' : 'Brain · جست‌وجوی زنده در دسترس نبود');
+      if (engine === 'araz-smart') {
+        say('آراز · '+j.model+' | '+(j.brain === 'offline' ? 'Brain در دسترس نبود' : j.brain_used+' نکته از Brain')+' · '+j.history_used+' تجربهٔ تأییدشده · '+(j.service_checked?'سرویس #'+j.service_id+(j.live_verified?' · استعلام پنل تأیید شد':' · فقط سوابق داخلی'):'سرویس تأیید نشد')+' · پیش از ارسال بررسی کنید.');
+        return;
+      }
+      say(j.model ? 'آراز · NVIDIA | '+brain+' و '+j.references+' مرجع عمومی · پیش از ارسال بازبینی کنید.' : 'پیش‌نویس آماده است — پیش از ارسال حتماً بخوانید و در صورت نیاز ویرایش کنید.');
       ta.focus();
     } catch (e) {
       say('ارتباط برقرار نشد.', true);

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\PostTranslation;
 use App\Models\Setting;
+use App\Support\ErrorTracker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
  * روی سرور اجرا می‌شود چون فقط آن‌جا متنِ واقعیِ پست‌ها هست:
  *
  *     php artisan links:content
- *     php artisan links:content --fix-report   (فقط فهرست، برای ویرایشِ دستی)
+ *     php artisan links:content --limit=50
  */
 class CheckContentLinks extends Command
 {
@@ -70,13 +71,22 @@ class CheckContentLinks extends Command
                 'posts.slug',
             ])
             ->when($limit > 0, fn ($q) => $q->limit($limit))
-            ->get();
+            // MySQL buffers a full result even with cursor(). Fetch bounded,
+            // ordered pages by the qualified join key, once, including --limit.
+            ->lazyById(64, 'post_translations.id', 'id');
 
+        $scheduled = (bool) $this->option('scheduled');
+        $processed = $brokenCount = 0;
+        $resolved = [];
         $broken = [];
         $checked = 0;
 
         foreach ($rows as $t) {
-            preg_match_all('~href=["\']([^"\']+)["\']~i', (string) $t->content, $m);
+            ++$processed;
+            $html = \App\Services\EditorialPublication::availableAnchors((string) $t->content, (string) $t->locale);
+            // An escaped HTML listing in a tutorial does not create a browser link.
+            preg_match_all('~<(?:a|area|link)\b[^>]*?\shref\s*=\s*["\']([^"\']+)["\']~i', $html, $m);
+            unset($html);
 
             foreach (array_unique($m[1]) as $href) {
                 $path = $this->internalPath($href);
@@ -85,13 +95,24 @@ class CheckContentLinks extends Command
                 }
                 $checked++;
 
-                if (! $this->resolves($path, $known)) {
-                    $broken[] = [$t->locale, $t->slug, $path];
+                // Repeat links need one render per run. Bound the cache even
+                // for archives with unique or unusually long destinations.
+                if (count($resolved) >= 4096) {
+                    $resolved = [];
+                }
+                $ok = strlen($path) > 1024
+                    ? self::resolves($path, $known)
+                    : ($resolved[$path] ??= self::resolves($path, $known));
+                if (! $ok) {
+                    ++$brokenCount;
+                    if (! $scheduled || count($broken) < 30) {
+                        $broken[] = [$t->locale, $t->slug, $path];
+                    }
                 }
             }
         }
 
-        $this->info("پست/سند بررسی‌شده: {$rows->count()} · لینکِ داخلی: {$checked}");
+        $this->info("پست/سند بررسی‌شده: {$processed} · لینکِ داخلی: {$checked}");
 
         if ($broken === []) {
             $this->info('✅ هیچ لینکِ داخلیِ شکسته‌ای در متن‌ها نیست.');
@@ -100,7 +121,7 @@ class CheckContentLinks extends Command
         }
 
         $this->newLine();
-        $this->error('لینکِ داخلیِ شکسته ('.count($broken).'):');
+        $this->error('لینکِ داخلیِ شکسته ('.$brokenCount.'):');
         $this->table(['زبان', 'اسلاگِ پست', 'لینکِ شکسته'], $broken);
         $this->newLine();
         $this->line('این‌ها در **متنِ** پست‌اند، نه در کد — از /admin/posts ویرایش می‌شوند.');
@@ -120,7 +141,10 @@ class CheckContentLinks extends Command
         | ⚠️ شکستِ **واقعی** (رندر نشدنِ نقشهٔ سایت) هنوز کدِ ۱ می‌دهد — تمایزی
         | که کلِ نکته همین است.
         */
-        if ($this->option('scheduled')) {
+        if ($scheduled) {
+            ErrorTracker::noteOnce('site', 'Broken links found by links:content', 21600, [
+                'translations' => $processed, 'links' => $checked, 'broken' => $brokenCount,
+            ], false);
             return self::SUCCESS;
         }
 

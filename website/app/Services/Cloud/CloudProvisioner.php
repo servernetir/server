@@ -525,6 +525,15 @@ class CloudProvisioner
                 return false;
             }
             $meta = (array) $captured->meta;
+            // The previous POST may have succeeded. A timeout only expires the wait,
+            // never the evidence that a non-idempotent order might already exist.
+            if ($captured->provider === 'aeza' && array_key_exists('create_pending_until', $meta)) {
+                if (! $this->createReceiptPending($captured)) {
+                    $current->update(['provision_status' => 'manual',
+                        'provision_error' => 'پیش از هر تلاش تازه، نتیجهٔ سفارش قبلی و شناسهٔ منبع باید تطبیق داده شود.']);
+                }
+                return false;
+            }
             $meta['create_pending_until'] = now()->addMinutes(15)->toIso8601String();
             $captured->update(['meta' => $meta]);
             $instance->setRawAttributes($captured->getAttributes(), true);

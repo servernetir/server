@@ -1,0 +1,1 @@
+ServerNet static delivery check v1

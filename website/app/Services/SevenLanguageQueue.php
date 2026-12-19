@@ -38,7 +38,22 @@ final class SevenLanguageQueue
         try {
             if ($current->translations()->where('locale',$locale)->exists()) return 'skip';
             $model=210;
+            if($current->type==='blog'){
+                $candidate=\App\Models\AiModel::with('provider')->find(200);
+                if($candidate?->status==='active' && $candidate->upstream_model==='nvidia/NVIDIA-Nemotron-3.5-Lightning'
+                    && $candidate->provider?->slug==='deepinfra' && $candidate->provider->isLiveCapable() && !$candidate->provider->isPaused())$model=200;
+            }
             $data=app(SevenLanguageCopy::class)->make($source,$locale,$model);
+            if($current->type==='blog'){
+                $noise='/asideaside|\p{Han}|\p{Hiragana}|\p{Katakana}/iu';
+                $bad=static function(array $row) use ($noise,$source,$locale):bool {
+                    $plain=strip_tags($row['title'].' '.$row['excerpt'].' '.$row['content']);
+                    return (preg_match($noise,$plain) && !preg_match($noise,$source->title.' '.$source->excerpt.' '.$source->content))
+                        || ($locale==='ru' && mb_strlen($row['title'])>35 && !preg_match('/\p{Cyrillic}/u',$row['title']));
+                };
+                if($model===200 && $bad($data))$data=app(SevenLanguageCopy::class)->make($source,$locale,210);
+                if($bad($data))throw new RuntimeException('check_language');
+            }
             $result=DB::transaction(function () use ($post,$data,$rev,$source,$locale,$job) {
                 $fresh=Post::whereKey($post->id)->lockForUpdate()->first();
                 if (!$fresh || $fresh->type!==$post->type || $fresh->slug!==$post->slug || $fresh->status!==$post->status

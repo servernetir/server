@@ -124,6 +124,10 @@ class CloudDeliveryReadinessTest extends TestCase
                 return Http::response(['data' => ['id' => 5150, 'createdServiceIds' => []]], 200);
             }
 
+            if ($request->method() === 'GET' && str_ends_with(parse_url($request->url(), PHP_URL_PATH), '/services')) {
+                return Http::response(['data' => ['total' => 0, 'items' => []]]);
+            }
+
             // پی‌گیریِ سفارش: هنوز سرویسی ساخته نشده
             return Http::response(['data' => ['id' => 5150, 'createdServiceIds' => []]], 200);
         });

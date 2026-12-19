@@ -1,0 +1,65 @@
+{
+  "release": "cloud-prevention-20261219",
+  "repository": "servernetir/server",
+  "manifest_commit": "17d81848a4fd7fcade11174c4350ee8d85d2ebfe",
+  "git_source_commit": "fda2bb4df21fef6dfe6271d57db78085f395949f",
+  "manifest_sha256": "d3022611008620c19e04495653aa8f8e35c18a18029e686e8a7e0b3399001685",
+  "overlay_sha256": "c6d376785f54cf03d7ce57c4317fa6439fd407e2c8794ba78b75061f7394d451",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/AezaRenewalReadiness.php",
+      "destination": "servernet_app/app/Services/Cloud/AezaRenewalReadiness.php",
+      "sha256": "95bbd188982c4b33aebd478a8c3fb037985f1db9788e8f40476ebf0ef9c18393"
+    },
+    {
+      "source": "website/app/Services/Payment/PaymentService.php",
+      "destination": "servernet_app/app/Services/Payment/PaymentService.php",
+      "sha256": "285339940bbf7e5a2ff4eec1e2a92173c583ba3d27b408fd831b366faef29697"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/PaymentController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/PaymentController.php",
+      "sha256": "155642f315e5880affb1f4cdd7ca3ff6e4421dd6229416104ea41b46078eaa73"
+    },
+    {
+      "source": "website/app/Services/Payment/CryptoIssuer.php",
+      "destination": "servernet_app/app/Services/Payment/CryptoIssuer.php",
+      "sha256": "7d6bc30579ecf407db7dd46779f0388ee8e446c32accf3d36e16fc2ca4b033c1"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudProvisioner.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudProvisioner.php",
+      "sha256": "ef071112ac8b82b17317deb87c0708351004009ccd9872b571de2e210e74afe9"
+    },
+    {
+      "source": "website/app/Services/Cloud/AezaClient.php",
+      "destination": "servernet_app/app/Services/Cloud/AezaClient.php",
+      "sha256": "da23932034e15255e931e4d630b1506dd6b2e7354f24185e1f9c553cd3266517"
+    },
+    {
+      "source": "website/app/Http/Controllers/SiteController.php",
+      "destination": "servernet_app/app/Http/Controllers/SiteController.php",
+      "sha256": "7f55b55df5fd97ce190c7c7f72ccf2b08560357b8821f27fc9639168b4231772"
+    },
+    {
+      "source": "website/config/seo.php",
+      "destination": "servernet_app/config/seo.php",
+      "sha256": "92878edaf6a07f9ccc2a1ea3e03082f42a66d7fb9315be8a3a0eba7b57ff5201"
+    },
+    {
+      "source": "website/app/Console/Commands/ReleaseGate.php",
+      "destination": "servernet_app/app/Console/Commands/ReleaseGate.php",
+      "sha256": "bbdcbc6be5488b498737d0b919cc7554446f2b8c5e82d2e6807fb8471f7651fc"
+    },
+    {
+      "source": "website/app/Services/EditorialPublication.php",
+      "destination": "servernet_app/app/Services/EditorialPublication.php",
+      "sha256": "c84b8ba6bc61b05d109de84d2b35a8e9ddf694d389c9bce1ea57c04a41438607"
+    },
+    {
+      "source": "website/app/Console/Commands/CheckContentLinks.php",
+      "destination": "servernet_app/app/Console/Commands/CheckContentLinks.php",
+      "sha256": "9b952eb7695cc654b696aec3489a7f5904a1584955b71cd1a40f26a4f2aa6c22"
+    }
+  ]
+}

@@ -6,8 +6,8 @@
 
 <div class="ad-toolbar" style="justify-content:space-between">
   <div style="color:var(--muted);font-size:13px">
-    {{ fa_num(count($serverErrors)) }} خطای وب · {{ fa_num(count($consoleErrors)) }} خطای فرمان و زمان‌بند · {{ fa_num(count($incidents)) }} خرابیِ خاموش · {{ fa_num(count($nf)) }} صفحهٔ یافت‌نشده
-    <small style="display:block">در هر بخش حداکثر ۱۵۰ رخداد اخیر نمایش داده می‌شود.</small>
+    {{ fa_num(count($serverErrors)) }} خطای وب · {{ fa_num(count($consoleErrors)) }} خطای فرمان و زمان‌بند · {{ fa_num(count($incidents)) }} گروه هشدار ({{ fa_num(array_sum(array_column($incidents, 'occurrences'))) }} رخداد) · {{ fa_num(count($nf)) }} صفحهٔ یافت‌نشده
+    <small style="display:block">هر بخش تا ۱۵۰ ردیف دارد. تکرارهای یکسان از میان رخدادهای موجود در یک ردیف نمایش داده می‌شوند.</small>
   </div>
   {{-- incidents هم شمرده می‌شود، وگرنه با ردیابِ فقط-حادثه نشانِ کنارِ منو
        روشن می‌مانْد و هیچ راهی برای پاک‌کردنش نبود. --}}
@@ -134,7 +134,13 @@
       <tbody>
         @foreach($incidents as $e)
         <tr>
-          <td dir="ltr" style="font-size:12px;color:var(--muted);white-space:nowrap">{{ $e['at'] ?? '—' }}</td>
+          <td dir="ltr" style="font-size:12px;color:var(--muted);white-space:nowrap">{{ $e['at'] ?? '—' }}
+            @if(($e['occurrences'] ?? 1) > 1)
+              <div dir="rtl" style="margin-top:5px"><b class="ad-badge" style="color:var(--brand,inherit)">{{ fa_num($e['occurrences']) }} بار</b>
+                از <bdi dir="ltr">{{ $e['first_seen'] ?? '—' }}</bdi>
+              </div>
+            @endif
+          </td>
           <td><span class="ad-badge" style="background:rgba(251,191,36,.14);color:#fbbf24">{{ $e['area'] ?? '—' }}</span></td>
           <td style="font-size:12.5px">{{ $e['message'] ?? '—' }}</td>
           <td dir="ltr" style="font-size:11.5px;color:var(--muted)">

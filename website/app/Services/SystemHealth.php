@@ -83,6 +83,10 @@ class SystemHealth
             ['billing_jobs', 'اجرای تمدید و تعلیق', 'billingJobs'],
             ['cloud_delivery', 'تحویلِ سرورِ ابری', 'undeliveredCloud'],
             ['aeza_control', 'کنترل Aeza', 'aezaControlContract'],
+            ['arvan_private_monitor', 'پایش خصوصی آروان', 'arvanPrivateMonitor'],
+            ['cloud_suspension_watch', 'تطبیق روشن‌بودن و تمدید زیرساخت', 'cloudSuspensionWatch'],
+            ['vpstc_pending_stop', 'تطبیق توقف VPS.TC', 'vpsTcPendingStop'],
+            ['provider_invoice_window', 'فاصلهٔ انقضای زیرساخت و مهلت پرداخت', 'providerInvoiceWindow'],
             ['provider_lifecycle', 'تطبیق وضعیت و سررسید زیرساخت', 'providerLifecycle'],
             ['cloud_release', 'آزادسازیِ سرور', 'cloudRelease'],
             ['cloud_release_untracked', 'حذف‌های خارج از صف', 'untrackedCloudRelease'],
@@ -890,6 +894,27 @@ class SystemHealth
     {
         try {
             $stalled = CloudDeliveryWatch::stalled();
+            // The delivery watchdog deliberately excludes failed provisioning
+            // and deleted instances. Its result also drives metering and retries.
+            // Reconcile paid exceptions here, without feeding those workflows.
+            $paidExceptions = collect();
+            if (Schema::hasTable('services') && Schema::hasTable('cloud_instances') && Schema::hasTable('invoices')) {
+                $paidExceptions = Service::query()
+                    ->whereIn('status', ['active', 'awaiting_provision', 'suspended'])
+                    ->where(fn ($q) => $q->whereNotNull('cloud_plan_id')->orWhereHas('cloudInstance'))
+                    ->where(fn ($q) => $q->where('provision_status', 'failed')
+                        ->orWhere(fn ($deleted) => $deleted->whereDate('next_due_at', '>=', today())
+                            ->whereHas('cloudInstance', fn ($i) => $i->where('status', 'deleted')
+                                ->where('meta->provider_lifecycle_review->reason', 'deleted'))))
+                    ->whereHas('invoices', fn ($i) => $i->whereColumn('invoices.customer_id', 'services.customer_id')
+                        ->whereColumn('invoices.currency_code', 'services.currency_code')
+                        ->where('kind', 'service')->where('status', 'paid')->whereNotNull('paid_at')
+                        ->where('total', '>', 0)->whereColumn('paid', '>=', 'total'))
+                    ->orderBy('id')->get(['id', 'customer_id', 'provision_status', 'provision_meta'])
+                    ->reject(fn (Service $service) => $service->isInternalInfrastructure());
+            }
+            $paidIds = $paidExceptions->keyBy('id');
+            $stalled = $paidExceptions->concat($stalled)->unique('id')->values();
         } catch (\Throwable $e) {
             // ⚠️ «نتوانستم بپرسم» با «چیزی نیست» یکی نیست. سبز برگرداندن این‌جا
             //    یعنی همان سکوتی که این چک برای شکستنش ساخته شد.
@@ -899,12 +924,14 @@ class SystemHealth
 
         if ($stalled->isEmpty()) {
             return $this->row('cloud_delivery', true, 'ok', 'تحویلِ سرورِ ابری',
-                'هر سرورِ پرداخت‌شده‌ای تحویل شده.');
+                'در بررسی تحویل، مورد معوق یا پرداخت نیازمند تطبیق پیدا نشد.');
         }
 
         $reasons = [];
         foreach ($stalled as $s) {
-            $why = CloudDeliveryWatch::reasonFor($s) ?? '—';
+            $why = $paidIds->has($s->id)
+                ? ($s->provision_status === 'failed' ? 'پرداخت ثبت شده و تحویل شکست خورده' : 'حذف منبع پیش از پایان دورهٔ پرداخت‌شده')
+                : (CloudDeliveryWatch::reasonFor($s) ?? '—');
             $reasons[$why] = ($reasons[$why] ?? 0) + 1;
         }
 
@@ -914,11 +941,11 @@ class SystemHealth
         }
 
         return $this->row('cloud_delivery', false, 'fail', 'تحویلِ سرورِ ابری',
-            fa_num($stalled->count()).' سرویسِ ابری پول گرفته و تحویل نشده (سرویسِ '
+            fa_num($stalled->count()).' سرویسِ ابری تحویل نشده یا نیازمند تطبیق پرداخت است (سرویسِ '
             .implode('، ', $stalled->pluck('id')->take(5)->map(fn ($i) => '#'.fa_num($i))->all())
             .'). '.implode(' · ', $detail)
-            .' — ⚠️ ممکن است ماشینش نزدِ زیرساخت ساخته شده و اجاره‌اش از حسابِ ما برود.',
-            $this->serviceLinks($stalled->take(self::NAME_LIMIT)->load('customer:id,code,email')));
+            .' — پیش از هر اقدام، وضعیت منبع و پرداخت را تطبیق دهید.',
+            $this->serviceLinks($stalled->take(self::NAME_LIMIT)->load('customer:id,code,email'))) + $this->serviceImpact($stalled);
     }
 
     /**
@@ -991,6 +1018,171 @@ class SystemHealth
             'همهٔ پلن‌های '.$names.' قیمتِ صفر دارند، پس از فروشگاه **کاملاً غیب**
              شده‌اند — بی‌هیچ خطایی. معمولاً یعنی نرخِ نوسان یا هزینهٔ تامین‌کننده
              خوانده نشده؛ `fx:dollar` و اتصال تامین‌کننده را بررسی کنید.');
+    }
+
+    /** Separate the private scrape from a historical supplier meter checkpoint. Neither can replace the other. */
+    private function arvanPrivateMonitor(): array
+    {
+        $key = 'arvan_private_monitor';
+        $title = 'پایش خصوصی آروان';
+        if (! Schema::hasTable('cloud_instances') || ! Schema::hasTable('services')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+        try {
+            $r = app(Cloud\ArvanMonitoringHealth::class)->inspect();
+            if ($r['issues'] === []) {
+                return $this->row($key, true, 'ok', $title, $r['checked'] > 0
+                    ? fa_num($r['checked']).' سرور با دو نمونهٔ تازه و هویت معتبر.' : 'سرور روشنی برای پایش ثبت نشده است.');
+            }
+            $services = Service::whereKey(array_keys($r['issues']))->with(['cloudInstance', 'customer:id,code,email'])->get();
+            $history = [];
+            try {
+                $points = app(Finance\ArvanTrafficMeter::class)->state()['checkpoints'] ?? [];
+                foreach ($services->take(self::NAME_LIMIT) as $s) {
+                    $vm = $s->cloudInstance;
+                    if (! $vm || $vm->provider !== 'arvan' || blank($vm->provider_ref)) { continue; }
+                    foreach ($points as $p) {
+                        if (($p['service_id'] ?? null) === (int) $s->id
+                            && ($p['customer_id'] ?? null) === (int) $s->customer_id
+                            && ($p['resource'] ?? null) === $vm->provider_ref) {
+                            $history[] = '#'.fa_num($s->id);
+                            break;
+                        }
+                    }
+                }
+            } catch (\Throwable) {
+                $history = [];
+            }
+            $next = ($r['central_status'] ?? null) !== 'current'
+                ? 'ابتدا اتصال خصوصی و زمان‌بند مرکزی بررسی شود.'
+                : (in_array('missing_enrollment', $r['issues'], true)
+                    ? 'برای موارد ثبت‌نشده، هویت میزبان، مسیر خصوصی و دو نمونهٔ تازه تأیید شود.'
+                    : 'هویت و تازگی نمونه‌های هر ماشین بررسی شود.');
+            $detail = fa_num(count($r['issues'])).' مورد از '.fa_num($r['checked']).' سرور. '.$r['summary'].'. '.$next;
+            if ($history) {
+                $detail .= ' سابقهٔ مصرف منطبق برای '.implode('، ', $history).' وجود دارد. این سابقه سلامت لحظه‌ای را تأیید نمی‌کند.';
+            }
+            return $this->row($key, false, 'fail', $title, $detail, $this->serviceLinks($services));
+        } catch (\Throwable) {
+            return $this->row($key, false, 'fail', $title, 'وضعیت پایش خصوصی قابل تأیید نیست.');
+        }
+    }
+
+    private function cloudSuspensionWatch(): array
+    {
+        $key = 'cloud_suspension_watch';
+        $title = 'تطبیق روشن‌بودن و تمدید زیرساخت';
+        if (! Schema::hasTable('services') || ! Schema::hasTable('cloud_instances')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+        $issues = app(Cloud\CloudSuspensionAudit::class)->issues();
+        if (! $issues) {
+            return $this->row($key, true, 'ok', $title, 'مغایرتی در بررسی تعلیق و دورهٔ VPS.TC ثبت نشده است.');
+        }
+        $labels = [
+            'resumed' => 'آروان روشن است و پنل خاموش نشان می‌دهد',
+            'running' => 'معلق ولی روشن', 'advanced' => 'پایان دورهٔ تأمین‌کننده جلوتر از آخرین تمدید تأییدشده',
+            'short' => 'دورهٔ کوتاه‌تر از رسید', 'unverified' => 'دوره نامعلوم', 'inactive' => 'اشتراک غیرفعال',
+            'unknown' => 'وضعیت واقعی تأیید نشد', 'stale' => 'بدون بررسی تازه',
+            'urgent' => 'بررسی فوری تمدید خودکار پیش از برداشت',
+            'review' => 'نیازمند تأیید خاموشی تمدید خودکار در پنل VPS.TC',
+        ];
+        $critical = array_filter($issues, fn ($codes) => (bool) array_diff($codes, ['review']));
+        $ordered = $critical + $issues;
+        $parts = [];
+        foreach (array_slice($ordered, 0, self::NAME_LIMIT, true) as $id => $codes) {
+            $parts[] = '#'.fa_num($id).' '.implode('، ', array_map(fn ($c) => $labels[$c], $codes));
+        }
+        $services = Service::whereKey(array_keys($ordered))->with('customer:id,code,email')->get()->keyBy('id');
+        return $this->row($key, false, $critical ? 'fail' : 'warn', $title,
+            fa_num(count($issues)).' مورد. '.implode(' / ', $parts).' پیش از هر اقدام رسید پرداخت را بررسی کنید.',
+            $this->serviceLinks(collect(array_keys($ordered))->map(fn ($id) => $services->get($id))->filter()));
+    }
+
+    /** Power acknowledgement is not proof of suspension or cancellation of the parent subscription. */
+    private function vpsTcPendingStop(): array
+    {
+        $key = 'vpstc_pending_stop';
+        $title = 'تطبیق توقف VPS.TC';
+        if (! Schema::hasTable('cloud_provider_operations') || ! Schema::hasTable('cloud_instances')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+        $pending = \App\Models\CloudProviderOperation::where('provider', 'vpstc')->where('action', 'power')
+            ->whereIn('state', ['pending', 'submitting', 'outcome_unknown', 'rejected'])
+            ->where('updated_at', '<=', now()->subMinutes(15))->get(['resource_ref', 'payload']);
+        $refs = $pending->filter(function ($op) {
+            try {
+                return ! in_array($op->payload['action'] ?? null, ['start', 'reboot', 'reset'], true);
+            } catch (\Throwable) {
+                return true;
+            }
+        })->pluck('resource_ref')->filter()->unique();
+        $affected = $refs->isEmpty() ? collect() : Service::where('status', 'suspended')
+            ->whereHas('cloudInstance', fn ($q) => $q->where('provider', 'vpstc')->whereIn('provider_ref', $refs)
+                ->whereNotIn('status', ['deleted', 'terminated']))
+            ->with('customer:id,code,email')->get();
+        if ($affected->isEmpty()) {
+            return $this->row($key, true, 'ok', $title, 'توقف بلاتکلیف بیش از ۱۵ دقیقه برای سرویس معلق ثبت نشده است.');
+        }
+        $ids = $affected->take(self::NAME_LIMIT)->map(fn ($s) => '#'.fa_num($s->id))->implode('، ');
+        return $this->row($key, false, 'fail', $title, 'نتیجهٔ توقف برای '.$ids.' تعیین تکلیف نشده است. وضعیت واقعی ماشین و فاکتور اشتراک اصلی را جداگانه بررسی کنید. درخواست توقف یا تمدید را تکرار نکنید.',
+            $this->serviceLinks($affected));
+    }
+
+    /** Compare instants as well as local dates. No supplier call or renewal here. */
+    private function providerInvoiceWindow(): array
+    {
+        $key = 'provider_invoice_window';
+        $title = 'فاصلهٔ انقضای زیرساخت و مهلت پرداخت';
+        if (! Schema::hasTable('services') || ! Schema::hasTable('cloud_instances') || ! Schema::hasTable('invoices')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+
+        $open = fn ($q) => $q->outstanding()->where('kind', 'service')->where('total', '>', 0)->whereNotNull('due_at');
+        $services = Service::whereIn('status', ['active', 'suspended'])
+            ->whereNotNull('activated_at')->whereNotNull('next_due_at')
+            ->whereHas('cloudInstance', fn ($q) => $q->where('provider', 'aeza')->where('status', '!=', 'deleted'))
+            ->whereHas('invoices', $open)
+            ->with(['cloudInstance', 'customer:id,code,email', 'invoices' => $open])->get();
+        $risks = collect();
+        $zone = \App\Services\Billing\RenewalTerms::timezone();
+        foreach ($services as $service) {
+            if ($service->isInternalInfrastructure() || $service->isHourly() || ! $service->isRecurring()) { continue; }
+            $meta = (array) $service->cloudInstance?->meta;
+            $evidence = data_get($meta, 'provider_billing_observation');
+            $date = $evidence['expires_at'] ?? null;
+            if (($evidence['auto_prolong'] ?? null) !== false || ! is_string($date) || trim($date) === '') { continue; }
+            try {
+                $expiry = Carbon::parse($date)->timezone($zone);
+            } catch (\Throwable) {
+                return $this->row($key, false, 'warn', $title, 'زمان انقضای ثبت‌شده معتبر نیست. استعلام تازه لازم است.');
+            }
+            $day = $service->next_due_at->toDateString();
+            if ($expiry->toDateString() !== $day) { continue; }
+
+            foreach ($service->invoices as $invoice) {
+                if ((int) $invoice->customer_id !== (int) $service->customer_id
+                    || $invoice->currency_code !== $service->currency_code
+                    || $invoice->due_at->copy()->timezone($zone)->toDateString() !== $day
+                    || ! $expiry->lt($invoice->due_at)) { continue; }
+                $risks->push(['service' => $service, 'ends' => $expiry, 'due' => $invoice->due_at->copy()->timezone($zone)]);
+                break;
+            }
+        }
+
+        if ($risks->isEmpty()) {
+            return $this->row($key, true, 'ok', $title, 'در فاکتورهای باز با تمدید خودکار خاموش، اختلاف درون‌روزی ثبت نشده است.');
+        }
+        $risks = $risks->sortBy(fn ($r) => $r['ends']->getTimestamp());
+        $affected = $risks->pluck('service');
+        $windows = $risks->take(self::NAME_LIMIT)->map(fn ($r) =>
+            '#'.fa_num($r['service']->id).' '.fa_num($r['ends']->format('Y-m-d H:i')).' تا '.fa_num($r['due']->format('H:i'))
+        )->implode('، ');
+
+        return $this->row($key, false, 'warn', $title,
+            fa_num($risks->count()).' سرویس طبق آخرین مشاهده پیش از مهلت فاکتور منقضی می‌شود. از انقضا تا مهلت پرداخت به وقت '.$zone.'، '
+            .$windows.'. پیش از پذیرش تمدید، وضعیت واقعی منبع را بررسی کنید.',
+            $this->serviceLinks($affected)) + $this->serviceImpact($affected);
     }
 
     /** Cached supplier evidence is separate from the customer's paid-through date. */

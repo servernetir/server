@@ -1,0 +1,20 @@
+{
+  "release": "vpstc-live-rate-20261219",
+  "repository": "servernetir/server",
+  "manifest_commit": "2c84dfe8b880b0074b466e398346efa0f0a094ad",
+  "git_source_commit": "c45232338f2b1bf75ca99c14ee8a5664b2b09648",
+  "manifest_sha256": "3883a878a406be43d0759d422191bd3e94324ec125c4e588f991363d13352447",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/VpsTcMoneyContract.php",
+      "destination": "servernet_app/app/Services/Cloud/VpsTcMoneyContract.php",
+      "sha256": "c7a1bb31c6163593661f224f1c724e3da404df669d541117c057c9641b6f9bb8"
+    },
+    {
+      "source": "website/app/Services/Cloud/VpsTcCatalog.php",
+      "destination": "servernet_app/app/Services/Cloud/VpsTcCatalog.php",
+      "sha256": "9d0c11ec82b68585ae4cff26bcef98b7c088ad599c7a7ba16d354537e7fd50eb"
+    }
+  ]
+}

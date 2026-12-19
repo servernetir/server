@@ -233,6 +233,7 @@ class ArvanSalesFinanceTest extends TestCase
             'status' => 'running',
         ]);
 
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
         $month = app(BusinessReport::class)->forecast(30)['outgoing']['cloud'];
         $quarter = app(BusinessReport::class)->forecast(90)['outgoing']['cloud'];
 
@@ -240,6 +241,27 @@ class ArvanSalesFinanceTest extends TestCase
         $this->assertSame(1_000_000, $month['toman']);
         $this->assertSame(3_000_000, $quarter['toman']);
         $this->assertSame(0, $month['missing']);
+    }
+
+    public function test_forecast_does_not_assign_a_foreign_locations_cost_or_reuse_an_old_rate(): void
+    {
+        $plan = $this->plan();
+        $service = Service::create(['customer_id' => $this->customer()->id, 'name' => 'VPS',
+            'cycle' => 'monthly', 'currency_code' => 'IRT', 'price' => 1450000, 'status' => 'active',
+            'cloud_plan_id' => $plan->id, 'cloud_image_key' => 'ubuntu-24.04']);
+        $vm = CloudInstance::create(['service_id' => $service->id, 'provider' => 'arvan',
+            'provider_ref' => 'ir-tbz-sh1:resource', 'location_code' => 'other-location',
+            'image_key' => 'ubuntu-24.04', 'hostname' => 'sn-svc-'.$service->id, 'status' => 'running']);
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
+        $read = fn () => app(BusinessReport::class)->forecast(30)['outgoing']['cloud'];
+        $this->assertSame(1, $read()['missing']);
+        $this->assertSame(0, $read()['monthly']);
+        $vm->update(['location_code' => $plan->location_code]);
+        \Tests\Support\NavasanRates::store(['EUR' => 100000], now()->subDays(30)->toIso8601String());
+        $this->assertSame(1, $read()['missing']);
+        $vm->update(['status' => 'deleted']);
+        $this->assertSame(0, $read()['missing']);
+        $this->assertSame(0, $read()['monthly']);
     }
 
     public function test_existing_cloud_instance_with_unknown_cost_is_reported_as_missing(): void

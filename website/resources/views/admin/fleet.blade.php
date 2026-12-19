@@ -408,7 +408,7 @@
                   </a>
                 @endif
 
-                @if(in_array($a->link_state, \App\Models\InfraAsset::LEAKING_STATES, true))
+                @if(in_array($a->link_state, \App\Models\InfraAsset::LEAKING_STATES, true) && ! in_array($a->role, \App\Models\InfraAsset::OWNED_ROLES, true))
                   {{-- 🔴 حذفِ واقعی نزدِ زیرساخت. نامِ دقیق باید تایپ شود؛
                        روی صفحه‌ای با ده‌ها ردیف، «تأیید می‌کنید؟» دیر یا زود
                        روی ردیفِ اشتباه زده می‌شود. --}}

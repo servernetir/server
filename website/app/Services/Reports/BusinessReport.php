@@ -63,6 +63,7 @@ class BusinessReport
             'outgoing' => [
                 'domains' => $this->domainRegistryCost($until),
                 'servers' => $this->serverRent($days),
+                'cloud' => $this->monthlyCloudCost($days),
             ],
         ];
     }
@@ -359,6 +360,38 @@ class BusinessReport
         | سرور، بیست فراخوانِ HTTPِ مسدودکننده می‌زد. صفر یعنی «گرفتم، نبود».
         */
         return $s->monthlyCostToman($this->rateFor((string) ($s->cost_currency ?: 'EUR')));
+    }
+
+    /** Current monthly catalog basis only. Never historical cost, an invoice or a supplier payment. */
+    private function monthlyCloudCost(int $days): array
+    {
+        $summary = ['monthly' => 0, 'toman' => 0, 'priced' => 0, 'missing' => 0, 'basis' => 'current_monthly_catalog'];
+        if (! Schema::hasTable('cloud_instances') || ! Schema::hasTable('cloud_plans')
+            || ! Schema::hasTable('services') || ! Schema::hasColumn('services', 'cloud_plan_id')
+            || ! Schema::hasColumn('cloud_plans', 'cost_eur_cents')) {
+            return $summary + ['ready' => false];
+        }
+        $rows = \App\Models\CloudInstance::query()->whereNotIn('status', ['deleted', 'terminated'])
+            ->with(['service:id,cloud_plan_id,cycle,billing_mode', 'service.cloudPlan:id,provider,location_code,cost_eur_cents'])
+            ->get(['id', 'service_id', 'provider', 'provider_ref', 'location_code', 'status']);
+        $duplicates = $rows->groupBy(fn ($r) => $r->provider.'|'.$r->provider_ref);
+        $rate = $rows->isEmpty() ? 0 : $this->rateFor('EUR');
+        $cents = 0;
+        foreach ($rows as $vm) {
+            $plan = $vm->service?->cloudPlan;
+            if ($rate <= 0 || ! $plan || $plan->provider !== $vm->provider
+                || $plan->location_code !== $vm->location_code || (int) $plan->cost_eur_cents <= 0
+                || blank($vm->provider_ref) || $duplicates[$vm->provider.'|'.$vm->provider_ref]->count() !== 1
+                || ! in_array($vm->status, ['running', 'off'], true) || $vm->service->isHourly()) {
+                $summary['missing']++;
+                continue;
+            }
+            $summary['priced']++;
+            $cents += (int) $plan->cost_eur_cents;
+        }
+        $summary['monthly'] = (int) round($cents * $rate / 100);
+        $summary['toman'] = (int) round($cents * $rate * max(0, $days) / 3000);
+        return $summary + ['ready' => true];
     }
 
     private function serverRent(int $days): array

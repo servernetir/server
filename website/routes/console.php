@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('cloud:n8n')->everyMinute()->withoutOverlapping(5)->runInBackground();
 
+Schedule::command('mail:outbound-sync')->everyFiveMinutes()->withoutOverlapping(15)->runInBackground();
+
 Schedule::command('hosting:upgrades')->everyMinute()->withoutOverlapping(20);
 
 // Expired file-cache entries otherwise remain on disk until the same key is read.
@@ -458,6 +460,18 @@ Schedule::command('domains:check-contracts')
 Schedule::command('cloud:sync-instances')
     ->everyMinute()
     ->withoutOverlapping(10);
+
+Artisan::command('cloud:observe-suspensions', function () {
+    $this->line((string) app(\App\Services\Cloud\CloudSuspensionAudit::class)->tick());
+});
+Schedule::command('cloud:observe-suspensions')->everyMinute()->withoutOverlapping(5)->runInBackground();
+
+// Operator receipt only. This command never changes the supplier's switch.
+Artisan::command('cloud:record-vpstc-off {service} {parent} {due} {--observed-in-portal}', function () {
+    if (! $this->option('observed-in-portal') || ! ctype_digit((string) $this->argument('service'))) { return 1; }
+    return app(\App\Services\Cloud\CloudSuspensionAudit::class)->recordOff(
+        (int) $this->argument('service'), (string) $this->argument('parent'), (string) $this->argument('due')) ? 0 : 1;
+});
 
 // واحد کسر همچنان یک ساعت است؛ رسیدگی هر پنج دقیقه تأیید قطع/وصلِ
 // غیرهم‌زمان و اتمام اعتبار را تا ساعت بعد معطل نمی‌گذارد.

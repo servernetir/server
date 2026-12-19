@@ -50,6 +50,12 @@ import python_domain_mobile_scope as python_domain_mobile
 import menu_cpu_labels_scope as menu_cpu_labels
 import menu_server_catalog_scope as menu_server_catalog
 import localized_details_scope as localized_details
+import incident_reliability_scope as incident_reliability
+import cloud_prevention_scope as cloud_prevention
+import fleet_editorial_scope as fleet_editorial
+import vpstc_live_rate_scope as vpstc_live_rate
+import supplier_watch_scope as supplier_watch
+import vpstc_reconcile_scope as vpstc_reconcile
 import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
 import editorial_localization_scope as editorial_localization
@@ -472,6 +478,18 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_menu_server_catalog_transaction_scope')
     if release == localized_details.RELEASE and not localized_details.matches(rows, localized_details.ROWS_DIGEST):
         raise ReleaseError('invalid_localized_details_transaction_scope')
+    if release == incident_reliability.RELEASE and not incident_reliability.matches(rows, incident_reliability.ROWS_DIGEST):
+        raise ReleaseError('invalid_incident_reliability_transaction_scope')
+    if release == cloud_prevention.RELEASE and not cloud_prevention.matches(rows, cloud_prevention.ROWS_DIGEST):
+        raise ReleaseError('invalid_cloud_prevention_transaction_scope')
+    if release == fleet_editorial.RELEASE and not fleet_editorial.matches(rows, fleet_editorial.ROWS_DIGEST):
+        raise ReleaseError('invalid_fleet_editorial_transaction_scope')
+    if release == vpstc_live_rate.RELEASE and not vpstc_live_rate.matches(rows, vpstc_live_rate.ROWS_DIGEST):
+        raise ReleaseError('invalid_vpstc_live_rate_transaction_scope')
+    if release == supplier_watch.RELEASE and not supplier_watch.matches(rows, supplier_watch.ROWS_DIGEST):
+        raise ReleaseError('invalid_supplier_watch_transaction_scope')
+    if release == vpstc_reconcile.RELEASE and not vpstc_reconcile.matches(rows, vpstc_reconcile.ROWS_DIGEST):
+        raise ReleaseError('invalid_vpstc_reconcile_transaction_scope')
     if release == aeza_renewal_watch.RELEASE and not aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST):
         raise ReleaseError('invalid_aeza_renewal_watch_transaction_scope')
     if release == translated_reading_index.RELEASE and not translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST):

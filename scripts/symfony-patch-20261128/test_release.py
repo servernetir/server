@@ -16,6 +16,24 @@ spec.loader.exec_module(release)
 class SymfonyPatchReleaseTest(unittest.TestCase):
     def test_only_four_package_identities_may_change(self):
         current=release.packages((ROOT/'website/composer.lock').read_bytes())
+        # The audited lock has advanced. Keep both the current identities and the
+        # exact historical four-package transition pinned independently.
+        historical = {
+            'symfony/http-foundation': ('v8.1.13', 'd747c8ca49be1b4a7bdae31edbeefdb5d398e030'),
+            'symfony/http-kernel': ('v8.1.12', 'cd6146b67375122b050c25cfb1a49b6fe6fc4adb'),
+            'symfony/mailer': ('v8.1.12', '535515ab0bdc7efbfb7161fe23c6bf7434e26b93'),
+            'symfony/routing': ('v8.1.12', '55df7515cdd7769113e46dbeba7942c1ccab8590'),
+        }
+        audited = {
+            'symfony/http-foundation': ('v8.1.15', '0eabb884b775ca1a9013466573135ea94063c220'),
+            'symfony/http-kernel': ('v8.1.15', '6fb79f02b108318714ef06c4f474e3a93784fc9a'),
+            'symfony/mailer': ('v8.1.15', 'ea806921effd40ebd06303d16c7a237567e61424'),
+            'symfony/routing': ('v8.1.15', 'dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643'),
+        }
+        self.assertEqual(audited, {k:current[k] for k in release.VERSIONS})
+        with self.assertRaisesRegex(AssertionError, 'Version mismatch'):
+            release.compare(dict(current, **{k:(v[0],'old-ref') for k,v in release.VERSIONS.items()}),current)
+        current.update(historical)
         self.assertEqual({k:v[1] for k,v in release.VERSIONS.items()}, {k:current[k][0] for k in release.VERSIONS})
         old=dict(current, **{k:(v[0],'old-ref') for k,v in release.VERSIONS.items()})
         release.compare(old,current)

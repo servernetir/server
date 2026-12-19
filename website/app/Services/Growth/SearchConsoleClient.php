@@ -76,6 +76,31 @@ class SearchConsoleClient
         }
     }
 
+    /** Return topic aggregates only. Never pass raw search queries to a model. */
+    public function editorialDemand(): array
+    {
+        return Cache::remember('araz:editorial-demand:v1',21600,function(){
+            $groups=['gpu'=>'gpu|گرافیک|cuda|comfyui|nvidia','ai'=>'هوش مصنوعی|inference|llm|\bai\b|مدل زبانی',
+                'hosting'=>'هاست|hosting|wordpress|وردپرس|php','cloud'=>'سرور|vps|cloud|kubernetes|linux|ابر',
+                'network'=>'dns|امنیت|cloudflare|network|شبکه|security'];
+            $result=[];
+            for($i=0;$i<2;$i++){
+                $res=Http::withToken($this->token())->timeout(12)->connectTimeout(4)->withoutRedirecting()->acceptJson()
+                    ->post($this->siteEndpoint().'/searchAnalytics/query',[
+                        'startDate'=>now('America/Los_Angeles')->subDays(9+7*$i)->toDateString(),
+                        'endDate'=>now('America/Los_Angeles')->subDays(3+7*$i)->toDateString(),
+                        'dimensions'=>['query'],'rowLimit'=>1000]);
+                if(!$res->successful())throw new \RuntimeException('demand_unavailable');
+                foreach($res->json('rows',[]) as $row){
+                    foreach($groups as $g=>$regex)if(preg_match('~'.$regex.'~iu',$row['keys'][0]??'')){
+                        $result[$g][$i]=($result[$g][$i]??0)+(int)$row['impressions'];
+                    }
+                }
+            }
+            return $result;
+        });
+    }
+
     public function inspect(string $url): array
     {
         if (! self::allowedUrl($url)) {

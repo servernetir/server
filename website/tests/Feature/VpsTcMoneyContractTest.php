@@ -13,6 +13,8 @@ class VpsTcMoneyContractTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $page = '';
+    private int $pageStatus = 200;
     private VpsTcApi $api;
     private array $invoice;
     private array $proof;
@@ -38,6 +40,10 @@ class VpsTcMoneyContractTest extends TestCase
                 'base_price' => '2.79', 'tax_percent' => '20', 'service_sha256' => VpsTcMoneyContract::serviceFingerprint($this->service),
                 'financial_sha256' => VpsTcMoneyContract::financialFingerprint($this->invoice)]];
         $this->save();
+        Http::fake(function ($request) {
+            if ($request->url() !== 'https://www.vps.tc/en/vps') { return null; }
+            return Http::response($this->page, $this->pageStatus, ['Content-Type' => 'text/html; charset=utf-8']);
+        });
         Http::fake(fn ($r) => str_ends_with($r->url(), '/api/login')
             ? Http::response(['token' => 'fixture-token']) : (str_ends_with($r->url(), '/service/301')
                 ? Http::response(['service' => $this->service]) : Http::response(['invoice' => $this->invoice])));
@@ -141,6 +147,58 @@ class VpsTcMoneyContractTest extends TestCase
         $this->assertFalse($diagnostic['configuration_verified']);
         $this->assertTrue($this->money()->normalizeQuote('12', '120', ['price' => '2.79', 'setup' => 0], ['price' => '125.55', 'setup' => 0], $quote, ['44' => ['123' => 1]])['configuration_verified']);
         $this->assertNull($this->money()->normalizeQuote('12', '120', ['price' => '2.79', 'setup' => 0], ['price' => '125.55', 'setup' => 0], $quote, ['44' => ['123' => 2]]));
+    }
+
+    private function pair(int $id, string $usd, string $try): string
+    {
+        return '<article><div><span data-price-usd="'.$usd.'" data-price-try="'.$try.'" data-price-try-a="9"></span></div>'
+            .'<div><a data-cart="'.$id.'">Monthly</a></div></article>';
+    }
+
+    private function changedQuote(VpsTcMoneyContract $money, string $try = '139.50', ?array $quote = null): ?array
+    {
+        return $money->normalizeQuote('12', '120', ['price' => '2.79', 'setup' => '0'],
+            ['price' => $try, 'setup' => '0'], $quote ?? $this->quote(), [], 'preflight-12.example.invalid');
+    }
+
+    public function test_supplier_changes_reconcile_without_rewriting_history_or_sending_secrets(): void
+    {
+        $this->page = $this->pair(12, '2.79', '139.50').$this->pair(13, '4.19', '209.50');
+        $money = $this->money();
+        $row = $this->changedQuote($money);
+        self::assertSame('50', $row['multiplier'] ?? null);
+        self::assertSame('167.40', $row['total_amount']);
+        self::assertSame('167.40', $row['renewal_total_amount']);
+        self::assertTrue($row['configuration_verified']);
+        self::assertSame('45', $money->verified()['multiplier']);
+        Http::assertSent(fn ($request) => $request->url() === 'https://www.vps.tc/en/vps'
+            && $request->method() === 'GET' && ! $request->hasHeader('Authorization') && ! $request->hasHeader('Cookie'));
+        $this->travel(91)->seconds();
+        $this->page = $this->pair(12, '2.79', '145.08').$this->pair(13, '4.19', '217.88');
+        self::assertNull($this->changedQuote($money));
+        self::assertSame('52', $this->changedQuote($money, '145.08')['multiplier']);
+        $this->travel(91)->seconds();
+        $this->pageStatus = 503;
+        self::assertNull($this->changedQuote($money, '145.08'));
+        $this->travelBack();
+    }
+
+    public function test_supplier_evidence_never_overrides_an_ambiguous_pair_or_an_invalid_invoice(): void
+    {
+        $one = $this->pair(12, '2.79', '139.50');
+        $two = $this->pair(13, '4.19', '209.50');
+        foreach (['', $one, $one.$one.$two, $one.$this->pair(13, '4.19', '209.51'),
+            $one.$this->pair(13, '2.79', '139.50'), $two.$this->pair(14, '2.79', '139.50'),
+            $this->pair(12, '1.00', '50.00').$two, $one.$this->pair(13, '0', '0')] as $page) {
+            $this->page = $page;
+            self::assertNull($this->changedQuote($this->money()));
+        }
+        $this->page = $one.$two;
+        $quote = $this->quote();
+        $quote['summary']['fee'] = '0.01';
+        self::assertNull($this->changedQuote($this->money(), '139.50', $quote));
+        $this->invoice['rate'] = '50';
+        self::assertNull($this->changedQuote($this->money()));
     }
 
     public function test_binary_float_tails_are_normalized_but_exact_strings_or_new_charges_are_not(): void
