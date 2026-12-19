@@ -450,6 +450,17 @@ final class AiCaller
         return null;
     }
 
+    /** Hetzner includes cumulative usage on deltas and a final empty-choices usage event. */
+    private static function streamEvents($stream, int $timeout, ?string $provider): \Generator
+    {
+        foreach (AiSseReader::events($stream, $timeout) as [$chunk, $raw]) {
+            if ($provider === 'hetzner' && !empty($chunk['choices'])) {
+                unset($chunk['usage']);
+            }
+            yield [$chunk, $raw];
+        }
+    }
+
     /* ═══════════════════════ B–G: ارسال و تصمیم ═══════════════════════ */
 
     private function send(AiUsage $usage, AiModel $model, AiProviderDriver $driver, AiPreparedRequest $prepared, ?string $key): AiCallOutcome
@@ -512,7 +523,7 @@ final class AiCaller
                 $replayable = true;
                 $requestId = $result->requestId;
                 try {
-                    foreach (AiSseReader::events($result->stream, $tHttp) as [$chunk, $raw]) {
+                    foreach (self::streamEvents($result->stream, $tHttp, $model->provider?->slug) as [$chunk, $raw]) {
                         if ($requestId === null && is_string($chunk['id'] ?? null)) {
                             $requestId = $chunk['id'];
                             AiUsage::whereKey($usage->id)->where('status', AiUsage::STATUS_STREAMING)
