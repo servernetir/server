@@ -1667,7 +1667,11 @@ class AezaClient implements CloudProvider
         $list = $this->listServers();
         $review = ['ok' => false, 'manual' => true,
             'message' => 'فهرست منابع یا هویت سفارش قبلی قابل تأیید نیست. خرید انجام نشد.'] + $fail;
-        if ($name === '' || ($list['complete'] ?? false) !== true) { return $review; }
+        if ($name === '' || ($list['complete'] ?? false) !== true) {
+            \App\Support\ErrorTracker::noteOnce('provision',
+                'محافظ «دو بار نخر» سفارش را متوقف کرد. فهرست کامل یا نام قابل تأیید نیست.', 600);
+            return $review;
+        }
         $this->serverListMemo = $list['servers'];
         $matches = array_values(array_filter($list['servers'],
             fn ($s) => strcasecmp(trim((string) $s['name']), $name) === 0));
