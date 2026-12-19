@@ -211,9 +211,10 @@ class VpsTcRenewal
                 'renewal_mode' => 'manual_invoice_deduplicated',
             ];
             // Commit the reservation before the financial request; a lost response never replays it.
-            $claimed = CloudProviderOperation::whereKey($op->id)->where('state', 'prepared')->update([
-                'state' => 'submitting', 'updated_at' => now(),
-            ]);
+            $claimed = DB::transaction(fn () => $this->fundedNow($op, $invoice, $payload)
+                && CloudProviderOperation::whereKey($op->id)->where('state', 'prepared')->update([
+                    'state' => 'submitting', 'updated_at' => now(),
+                ]) === 1);
             if (! $claimed) {
                 return false;
             }
@@ -254,7 +255,18 @@ class VpsTcRenewal
                 || $credit === null || $credit->compareTo($due) < 0) {
                 return $this->problem($op, 'supplier_credit_required');
             }
-            $claimed = CloudProviderOperation::whereKey($op->id)->where('state', 'accepted')->update(['state' => 'credit_submitting', 'updated_at' => now()]);
+            // The supplier may have independently advanced the term since reservation.
+            $check = $api->serviceBilling($sid);
+            $parent = $check['data']['service'] ?? [];
+            if (! ($check['ok'] ?? false) || (string) ($parent['id'] ?? '') !== $sid
+                || ! in_array(strtolower((string) ($parent['status'] ?? '')), ['active', 'suspended'], true)
+                || ($parent['next_due'] ?? '') !== ($payload['supplier_due_anchor'] ?? null)) {
+                return $this->problem($op, 'supplier_period_changed');
+            }
+            $claimed = DB::transaction(fn () => $this->fundedNow($op, $invoice, $payload)
+                && CloudProviderOperation::whereKey($op->id)->where('state', 'accepted')->update([
+                    'state' => 'credit_submitting', 'updated_at' => now(),
+                ]) === 1);
             if (! $claimed) {
                 return false;
             }
@@ -286,7 +298,8 @@ class VpsTcRenewal
             if ($lockedOp->state === 'done') {
                 return true;
             }
-            if ($locked->isDead() || (($payload['managed_n8n_prepaid'] ?? false) !== true
+            if (! $this->fundedNow($lockedOp, $invoice, $payload)
+                || $locked->isDead() || (($payload['managed_n8n_prepaid'] ?? false) !== true
                 && $locked->next_due_at?->toDateString() !== $payload['before_local_due'])
                 || (($payload['managed_n8n_prepaid'] ?? false) === true
                     && (! $locked->next_due_at || ! $locked->next_due_at->gt(\Illuminate\Support\Carbon::parse($payload['supplier_due_anchor']))))) {
@@ -512,6 +525,30 @@ class VpsTcRenewal
             && ($quote['renewal_mode'] ?? null) === 'manual_invoice_deduplicated'
             && $this->amountAtMost($service['total'] ?? null, $quote['monthly_amount'] ?? null)
             && $this->coversCost($invoice, $quote) && $this->funded($quote, 'renewal_total_amount');
+    }
+
+    /** Inside the short claim transaction, never hold row locks across provider calls. */
+    private function fundedNow(CloudProviderOperation $op, Invoice $original, array $payload): bool
+    {
+        $invoice = Invoice::whereKey($original->id)->lockForUpdate()->first();
+        $service = Service::whereKey($payload['local_service_id'] ?? null)->lockForUpdate()->first();
+        if (! $invoice || ! $service || $service->isDead() || $invoice->status !== 'paid' || $invoice->due() !== 0
+            || (int) $invoice->service_id !== (int) $service->id || (int) $invoice->customer_id !== (int) $service->customer_id
+            || (int) ($payload['local_invoice_id'] ?? 0) !== (int) $invoice->id
+            || ($payload['account'] ?? '') !== $this->account()
+            || CloudProviderOperation::where('provider', 'vpstc')->where('action', 'cancel')->where('resource_ref', $op->resource_ref)->exists()) {
+            return false;
+        }
+        $vm = CloudInstance::where('service_id', $service->id)->where('provider', 'vpstc')->lockForUpdate()->first();
+        if (! $vm || (string) $vm->provider_ref !== (string) $op->resource_ref
+            || ! filled($payload['supplier_due_anchor'] ?? null)
+            || data_get($vm->meta, 'vpstc_supplier_due_at') !== $payload['supplier_due_anchor']) { return false; }
+        if (($payload['managed_n8n_prepaid'] ?? false) === true) {
+            return $this->managedFunding($invoice, $service) && $service->next_due_at?->isFuture()
+                && $service->next_due_at->toDateString() > $payload['supplier_due_anchor'];
+        }
+        return $this->retailInvoice($invoice) && $service->next_due_at?->toDateString() === $payload['before_local_due']
+            && (int) data_get($service->provision_meta, 'vpstc_renewal.invoice_id') === (int) $invoice->id;
     }
 
     private function retailInvoice(Invoice $invoice): bool

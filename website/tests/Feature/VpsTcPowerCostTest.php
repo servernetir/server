@@ -107,6 +107,49 @@ class VpsTcPowerCostTest extends TestCase
         ]);
     }
 
+    public function test_a_suspended_machine_rebooted_outside_our_panel_and_advanced_term_are_both_reported(): void
+    {
+        [$service, $vm] = $this->machine();
+        $service->update(['status' => 'suspended', 'suspended_at' => now()->subDays(12)]);
+        $vm->update(['status' => 'off', 'meta' => ['vpstc_supplier_due_at' => '2026-11-30']]);
+        $this->fake(['*/api/service/83' => Http::response(['service' => ['id' => '83', 'status' => 'Active',
+            'billingcycle' => 'Monthly', 'domain' => $this->hostname.'.servernet.cloud',
+            'next_due' => '2026-12-30', 'next_invoice' => '2026-12-23']])]);
+        $watch = app(\App\Services\Cloud\CloudSuspensionAudit::class);
+        $this->assertFalse($watch->recordOff($service->id, '84', '2026-12-30'));
+        $this->assertTrue($watch->recordOff($service->id, '83', '2026-12-30'));
+        $this->artisan('cloud:observe-suspensions')->assertSuccessful();
+        $this->assertSame(['running', 'advanced'], $watch->issues()[$service->id]);
+        $this->assertSame('off', $vm->fresh()->status);
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, CreditEntry::count());
+        $this->assertSame(1, CloudProviderOperation::count());
+        $this->travel(16)->minutes();
+        $this->assertSame(['stale'], $watch->issues()[$service->id]);
+        $this->remoteStatus = 'stopped';
+        $watch->tick();
+        $this->assertSame(['advanced'], $watch->issues()[$service->id]);
+        Http::assertNotSent(fn ($r) => !str_ends_with($r->url(), '/login') && ($r->method() !== 'GET'
+            || str_contains($r->url(), '/invoice') || str_contains($r->url(), '/balance')));
+    }
+
+    public function test_wrong_guest_cannot_supply_a_stop_or_portal_receipt(): void
+    {
+        [$service, $vm] = $this->machine();
+        $service->update(['status' => 'suspended']);
+        $vm->update(['ipv4' => '203.0.113.12', 'meta' => ['vpstc_supplier_due_at' => '2026-11-30']]);
+        $this->remoteStatus = 'stopped';
+        $this->fake(['*/api/service/83' => Http::response(['service' => ['id' => '83', 'status' => 'Active',
+            'billingcycle' => 'Monthly', 'domain' => $this->hostname.'.servernet.cloud',
+            'next_due' => '2026-11-30', 'next_invoice' => now()->toDateString()]])]);
+        $watch = app(\App\Services\Cloud\CloudSuspensionAudit::class);
+        $this->assertFalse($watch->recordOff($service->id, '83', '2026-11-30'));
+        $watch->tick();
+        $this->assertContains('unknown', $watch->issues()[$service->id]);
+        $this->assertSame(0, Invoice::count());
+    }
+
     public function test_unknown_or_nonincluded_cost_never_exposes_customer_actions_or_calls_supplier(): void
     {
         [$service, $instance] = $this->machine();
