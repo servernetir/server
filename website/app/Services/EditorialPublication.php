@@ -118,7 +118,8 @@ final class EditorialPublication
     /** Keep prose and code examples intact when an old market-specific landing is unavailable. */
     public static function availableAnchors(string $html, string $locale): string
     {
-        if (! in_array($locale, ['en', 'tr'], true)) { return $html; }
+        // Translations may still contain the original English product URL.
+        if ($locale === 'fa') { return $html; }
         return preg_replace_callback('~<a\b([^>]*)>(.*?)</a>~is', static function ($match) {
             if (! preg_match('~(?:^|\s)href\s*=\s*(["\'])(.*?)\1~is', $match[1], $href)) {
                 return $match[0];

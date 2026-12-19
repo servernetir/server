@@ -55,6 +55,13 @@ final class ContentLinkWindowTest extends TestCase
         $policy = \App\Services\EditorialPublication::class;
         self::assertSame('Example<pre>&lt;a href="/not-real"&gt;</pre>', $policy::availableAnchors($html, 'en'));
         self::assertSame($html, $policy::availableAnchors($html, 'fa'));
+        foreach (['en', 'tr', 'fr', 'ru', 'ar', 'az'] as $lang) {
+            $input = '<a href="https://servernet.cloud/en/vps/iran?old=1"><em>Iran</em></a>'
+                .'<a href="/tr/vps/iran#faq">FAQ</a><a href="/vps/iran">FA</a>'
+                .'<a href="https://elsewhere.test/en/vps/iran">External</a>';
+            self::assertSame('<em>Iran</em>FAQ<a href="/vps/iran">FA</a>'
+                .'<a href="https://elsewhere.test/en/vps/iran">External</a>', $policy::availableAnchors($input, $lang));
+        }
         DB::table('posts')->insert(['id'=>1,'slug'=>'sample','category'=>'sample']);
         DB::table('post_translations')->insert(['post_id'=>1,'locale'=>'en','title'=>'Example','content'=>$html]);
         $this->artisan('links:content')->expectsOutputToContain('1 ·')->assertExitCode(0);

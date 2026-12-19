@@ -681,6 +681,25 @@ class FleetScannerTest extends TestCase
         $this->assertSame(InfraAsset::STATE_ORPHAN, InfraAsset::first()->link_state);
     }
 
+    public function test_owned_capacity_has_no_release_form_and_keeps_its_protection_on_direct_submit(): void
+    {
+        $driver = $this->driver('hetzner', [$this->srv(['ref' => '777', 'name' => 'sn-owned'])]);
+        $this->withDrivers(['hetzner' => $driver]);
+        $this->scan();
+        $row = InfraAsset::firstOrFail();
+        $url = '/admin/fleet/'.$row->id.'/release';
+        $this->actingAs($this->admin());
+        foreach (InfraAsset::OWNED_ROLES as $role) {
+            foreach ([InfraAsset::STATE_ORPHAN, InfraAsset::STATE_ZOMBIE] as $state) {
+                $row->update(['role' => $role, 'link_state' => $state]);
+                $this->get('/admin/fleet')->assertOk()->assertSee('sn-owned')->assertDontSee($url, false);
+                $this->post($url, ['confirm' => 'sn-owned'])->assertSessionHasErrors();
+                self::assertSame([], $driver->deleted);
+                self::assertSame($state, $row->fresh()->link_state);
+            }
+        }
+    }
+
     public function test_deleting_a_machine_with_the_right_name_calls_the_provider(): void
     {
         $driver = $this->driver('hetzner', [$this->srv(['ref' => '777', 'name' => 'sn-loose-1'])]);
