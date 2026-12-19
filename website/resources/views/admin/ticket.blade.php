@@ -95,7 +95,7 @@
           </select>
           @if($ticket->subject_ref_type !== 'service' && $ticket->customer_id)
             <select id="tk-evidence" aria-label="سرویس مرتبط با تیکت" class="ad-input" style="width:auto;max-width:100%;font-size:12px">
-              <option value="">بدون اطلاعات سرویس</option>
+              <option value="">تشخیص خودکار سرویس</option>
               @foreach(\App\Models\Service::where('customer_id',$ticket->customer_id)->latest('id')->limit(100)->get(['id','status']) as $owned)
                 <option value="{{ $owned->id }}">سرویس #{{ $owned->id }} · {{ $owned->status }}</option>
               @endforeach
@@ -303,7 +303,7 @@
       var brain = j.brain === 'matched' ? 'Brain · '+j.brain_count+' سند مرتبط از '+j.brain_scanned :
         (j.brain === 'empty' ? 'Brain · نکتهٔ قابل استفاده پیدا نشد' : 'Brain · جست‌وجوی زنده در دسترس نبود');
       if (engine === 'araz-smart') {
-        say('آراز · '+j.model+' | '+(j.brain === 'offline' ? 'Brain در دسترس نبود' : j.brain_used+' نکته از Brain')+' · '+j.history_used+' تجربهٔ تأییدشده · '+(j.service_checked?'با وضعیت ثبت‌شدهٔ سرویس':'بدون شواهد سرویس')+' · پیش از ارسال بررسی کنید.');
+        say('آراز · '+j.model+' | '+(j.brain === 'offline' ? 'Brain در دسترس نبود' : j.brain_used+' نکته از Brain')+' · '+j.history_used+' تجربهٔ تأییدشده · '+(j.service_checked?'سرویس #'+j.service_id+(j.live_verified?' · استعلام پنل تأیید شد':' · فقط سوابق داخلی'):'سرویس تأیید نشد')+' · پیش از ارسال بررسی کنید.');
         return;
       }
       say(j.model ? 'آراز · NVIDIA | '+brain+' و '+j.references+' مرجع عمومی · پیش از ارسال بازبینی کنید.' : 'پیش‌نویس آماده است — پیش از ارسال حتماً بخوانید و در صورت نیاز ویرایش کنید.');

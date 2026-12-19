@@ -44,6 +44,7 @@ final class EditorialMeter
         $m = AiModel::with(['provider','activeUnitPrices'])->findOrFail($modelId);
         $p = $m->provider;
         $allow = [
+            'nvidia/NVIDIA-Nemotron-3.5-Lightning' => [60000,160000],
             'deepseek-ai/DeepSeek-V4-Flash-0731' => [60000,180000],
             'google/gemma-3-27b-it' => [80000,160000],
         ];

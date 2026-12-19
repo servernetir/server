@@ -50,6 +50,18 @@ final class ArazGuidance
     {
         $safe=array_values(array_filter($live,fn($s)=>!str_starts_with($s,'Related diagnostic terms')));
         $pool=array_merge($safe,$lessons);
+        $priority=[];
+        foreach([
+            'ساعت.*فعال نشده|هنوز فعال نشده|تحویل نشد|paid server|failed delivery|سفارش مجدد'=>'Confirm settlement then inspect the provisioning receipt. Until the first order is reconciled, avoid ordering again.',
+            'معلق|suspend|فاکتور بازمانده'=>'Check the recorded suspension reason, usable versus reserved credit and unpaid invoice separately. A top-up need not pay an invoice.',
+            'برداشت|عودت|پولمو|برگشت وجه|بازگرداندن سرور'=>'Finance must reconcile the previous request, original payment, usage and any refund receipt. No new request or bank details needed for this review.',
+            'پیگیری|مدیریت|منتظر|نتیجه بررسی|چقدر زمان'=>'Continue the existing request. Check the last recorded decision or test and outstanding blocker, do not restart intake or promise a date.',
+            'داده ها|داده‌ها|پاک میشن|خاموش.*روشن'=>'Separate a normal reboot from deleting and recreating an instance. Persistent storage differs from a temporary container layer.',
+            'Gmail|ایمیل.*تحویل'=>'Check the last delivery event and bounce, then an independent inbox test including SPF and DKIM. Do not ask for sender contacts.',
+            'پیش فاکتور|تعداد Core'=>'Verify vCPU count from the ordered plan and compare the invoice line, never guess from memory or price.',
+            'احراز|پنل کاربری|یوزر و پس'=>'Only use the authenticated service panel and official recovery flow, do not request credentials.',
+            'پورت|port 25'=>'Check provider egress policy separately from guest firewall and listener. Do not promise removal of SMTP restrictions.',
+        ] as $pattern=>$tip)if(preg_match('~'.$pattern.'~iu',$clean))$priority[]=$tip;
         $anchors=['تعلیق|معلق|اعتبار|شارژ|wallet|suspend|فاکتور','فعال|تحویل|خرید|paid|delivery|launch|سفارش','عودت|برداشت|برگشت|refund|انتقال وجه','ایمیل|جیمیل|gmail|smtp|mail','وردپرس|ABSPATH|wordpress','بکاپ|پشتیبان|backup|lscache','دامنه|dns|namecheap','ssh|port|پورت|اتصال|شبکه|unreachable','GPU|Jupyter|Comfy|گرافیک','سیستم عامل|windows|linux','404|تصاویر','کندی|cpanel|سایت','plesk|dll','خاموش|هزینه'];
         $allowed=[];
         foreach(array_values(self::CARDS) as $i=>$hint)$allowed[$hint]=(bool)preg_match('~'.$anchors[$i].'~iu',$clean);
@@ -78,7 +90,7 @@ final class ArazGuidance
                 $result[]=$hint;
                 if(count($result)>=2)break;
             }
-            return ['hints'=>$result,'ranked'=>true];
-        } catch(\Throwable) {return ['hints'=>array_slice($safe,0,1),'ranked'=>false];}
+            return ['hints'=>array_slice(array_unique(array_merge($priority,$result)),0,3),'ranked'=>true];
+        } catch(\Throwable) {return ['hints'=>array_slice(array_merge($priority,$safe),0,2),'ranked'=>false];}
     }
 }

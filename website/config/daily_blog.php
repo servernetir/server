@@ -11,7 +11,7 @@ return [
         'https://pytorch.org/feed.xml',
     ],
     'product_paths' => ['/gpu', '/ai', '/vps/hourly', '/hosting/linux'],
-    // Prefer the lower-latency model for the three-language bundle; the existing pool remains fallback.
-    'preferred_models' => ['di-googlegemini-25-flash-cd62f9d5ea'],
+    // Commercial gateway routes only.
+    'preferred_models' => ['di-nvidianvidia-nemotron-35-lightning-95f304f824','di-qwenqwen4-35b-a3b-93d5c888b6','di-googlegemini-25-flash-cd62f9d5ea'],
     'max_output_tokens' => 4096,
 ];

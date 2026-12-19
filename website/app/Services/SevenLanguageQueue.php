@@ -38,6 +38,11 @@ final class SevenLanguageQueue
         try {
             if ($current->translations()->where('locale',$locale)->exists()) return 'skip';
             $model=210;
+            if($current->type==='blog'){
+                $candidate=\App\Models\AiModel::with('provider')->find(200);
+                if($candidate?->status==='active' && $candidate->upstream_model==='nvidia/NVIDIA-Nemotron-3.5-Lightning'
+                    && $candidate->provider?->slug==='deepinfra' && $candidate->provider->isLiveCapable() && !$candidate->provider->isPaused())$model=200;
+            }
             $data=app(SevenLanguageCopy::class)->make($source,$locale,$model);
             $result=DB::transaction(function () use ($post,$data,$rev,$source,$locale,$job) {
                 $fresh=Post::whereKey($post->id)->lockForUpdate()->first();
