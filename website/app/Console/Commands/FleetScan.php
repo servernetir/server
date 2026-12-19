@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\InfraAsset;
 use App\Services\Cloud\FleetScanner;
+use App\Support\ErrorTracker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 
@@ -49,7 +50,20 @@ class FleetScan extends Command
         ));
 
         foreach ($res['errors'] as $slug => $msg) {
-            $this->warn("زیرساختِ {$slug} پاسخ نداد: {$msg} — ردیف‌هایش دست‌نخورده ماند.");
+            // Persist a stable, safe signal before the scheduler wraps exit 1.
+            $provider = in_array($slug, ['arvan', 'aeza', 'hetzner', 'hetzner-robot', 'lightnode',
+                'vpstc', 'salad', 'proxmox', 'ovh'], true) ? $slug : 'other';
+            $reason = match (true) {
+                (bool) preg_match('/timed? out|timeout|cURL error 28\b/i', $msg) => 'timeout',
+                (bool) preg_match('/cURL error 6\b|resolve host/i', $msg) => 'dns',
+                (bool) preg_match('/cURL error (35|60)\b|SSL|TLS/i', $msg) => 'tls',
+                (bool) preg_match('/rate limit|HTTP\s*429/i', $msg) => 'rate_limit',
+                (bool) preg_match('/incomplete|ناقص/ui', $msg) => 'incomplete_inventory',
+                default => 'inventory_unavailable',
+            };
+            ErrorTracker::noteOnce('fleet', "fleet:scan {$provider} {$reason}", 900,
+                ['provider' => $provider, 'reason' => $reason], false);
+            $this->warn("fleet:scan {$provider} {$reason} — ردیف‌های این زیرساخت دست‌نخورده ماند.");
         }
 
         // خروجیِ ناموفق فقط وقتی که واقعاً چیزی از دست رفته باشد؛ اینطور خروجیِ

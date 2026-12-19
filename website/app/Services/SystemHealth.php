@@ -890,6 +890,27 @@ class SystemHealth
     {
         try {
             $stalled = CloudDeliveryWatch::stalled();
+            // The delivery watchdog deliberately excludes failed provisioning
+            // and deleted instances. Its result also drives metering and retries.
+            // Reconcile paid exceptions here, without feeding those workflows.
+            $paidExceptions = collect();
+            if (Schema::hasTable('services') && Schema::hasTable('cloud_instances') && Schema::hasTable('invoices')) {
+                $paidExceptions = Service::query()
+                    ->whereIn('status', ['active', 'awaiting_provision', 'suspended'])
+                    ->where(fn ($q) => $q->whereNotNull('cloud_plan_id')->orWhereHas('cloudInstance'))
+                    ->where(fn ($q) => $q->where('provision_status', 'failed')
+                        ->orWhere(fn ($deleted) => $deleted->whereDate('next_due_at', '>=', today())
+                            ->whereHas('cloudInstance', fn ($i) => $i->where('status', 'deleted')
+                                ->where('meta->provider_lifecycle_review->reason', 'deleted'))))
+                    ->whereHas('invoices', fn ($i) => $i->whereColumn('invoices.customer_id', 'services.customer_id')
+                        ->whereColumn('invoices.currency_code', 'services.currency_code')
+                        ->where('kind', 'service')->where('status', 'paid')->whereNotNull('paid_at')
+                        ->where('total', '>', 0)->whereColumn('paid', '>=', 'total'))
+                    ->orderBy('id')->get(['id', 'customer_id', 'provision_status', 'provision_meta'])
+                    ->reject(fn (Service $service) => $service->isInternalInfrastructure());
+            }
+            $paidIds = $paidExceptions->keyBy('id');
+            $stalled = $paidExceptions->concat($stalled)->unique('id')->values();
         } catch (\Throwable $e) {
             // ⚠️ «نتوانستم بپرسم» با «چیزی نیست» یکی نیست. سبز برگرداندن این‌جا
             //    یعنی همان سکوتی که این چک برای شکستنش ساخته شد.
@@ -899,12 +920,14 @@ class SystemHealth
 
         if ($stalled->isEmpty()) {
             return $this->row('cloud_delivery', true, 'ok', 'تحویلِ سرورِ ابری',
-                'هر سرورِ پرداخت‌شده‌ای تحویل شده.');
+                'در بررسی تحویل، مورد معوق یا پرداخت نیازمند تطبیق پیدا نشد.');
         }
 
         $reasons = [];
         foreach ($stalled as $s) {
-            $why = CloudDeliveryWatch::reasonFor($s) ?? '—';
+            $why = $paidIds->has($s->id)
+                ? ($s->provision_status === 'failed' ? 'پرداخت ثبت شده و تحویل شکست خورده' : 'حذف منبع پیش از پایان دورهٔ پرداخت‌شده')
+                : (CloudDeliveryWatch::reasonFor($s) ?? '—');
             $reasons[$why] = ($reasons[$why] ?? 0) + 1;
         }
 
@@ -914,11 +937,11 @@ class SystemHealth
         }
 
         return $this->row('cloud_delivery', false, 'fail', 'تحویلِ سرورِ ابری',
-            fa_num($stalled->count()).' سرویسِ ابری پول گرفته و تحویل نشده (سرویسِ '
+            fa_num($stalled->count()).' سرویسِ ابری تحویل نشده یا نیازمند تطبیق پرداخت است (سرویسِ '
             .implode('، ', $stalled->pluck('id')->take(5)->map(fn ($i) => '#'.fa_num($i))->all())
             .'). '.implode(' · ', $detail)
-            .' — ⚠️ ممکن است ماشینش نزدِ زیرساخت ساخته شده و اجاره‌اش از حسابِ ما برود.',
-            $this->serviceLinks($stalled->take(self::NAME_LIMIT)->load('customer:id,code,email')));
+            .' — پیش از هر اقدام، وضعیت منبع و پرداخت را تطبیق دهید.',
+            $this->serviceLinks($stalled->take(self::NAME_LIMIT)->load('customer:id,code,email'))) + $this->serviceImpact($stalled);
     }
 
     /**
