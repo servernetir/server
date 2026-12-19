@@ -6,6 +6,7 @@ on:
       - 'website/config/urmia_i18n.php'
       - 'website/tests/localization-urmia-core-test.php'
       - 'website/tests/localization-urmia-city-test.php'
+      - 'website/tests/localization-urmia-pages-test.php'
       - '.github/workflows/localization-urmia-core.yml'
   push:
     branches: [develop]
@@ -13,6 +14,7 @@ on:
       - 'website/config/urmia_i18n.php'
       - 'website/tests/localization-urmia-core-test.php'
       - 'website/tests/localization-urmia-city-test.php'
+      - 'website/tests/localization-urmia-pages-test.php'
       - '.github/workflows/localization-urmia-core.yml'
   workflow_dispatch:
 
@@ -41,5 +43,7 @@ jobs:
           php -l config/urmia_i18n.php
           php -l tests/localization-urmia-core-test.php
           php -l tests/localization-urmia-city-test.php
+          php -l tests/localization-urmia-pages-test.php
           php tests/localization-urmia-core-test.php
           php tests/localization-urmia-city-test.php
+          php tests/localization-urmia-pages-test.php
