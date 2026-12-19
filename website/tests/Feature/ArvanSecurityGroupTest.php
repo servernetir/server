@@ -36,6 +36,16 @@ class ArvanSecurityGroupTest extends TestCase
 
         Cache::flush();                                   // کشِ کشفِ گروه بین تست‌ها نشت نکند
         Setting::putSecret('arvan_api_token', 'Apikey test-123');
+        // Match the manually provisioned production claim table in isolated databases.
+        $schema = \Illuminate\Support\Facades\Schema::class;
+        if (! $schema::hasTable('arvan_create_attempts')) {
+            $schema::create('arvan_create_attempts', function ($table) {
+                $table->char('operation_key', 64)->primary();
+                $table->string('region');
+                $table->string('hostname');
+                $table->timestamp('created_at');
+            });
+        }
     }
 
     /**
@@ -242,6 +252,9 @@ class ArvanSecurityGroupTest extends TestCase
 
         Http::fake(['napi.arvancloud.ir/*' => function ($request) use (&$called) {
             $url = $request->url();
+            if ($request->method() === 'GET' && str_contains($url, '/servers')) {
+                return Http::response(['data' => []]);
+            }
 
             if (str_contains($url, '/networks')) {
                 return Http::response(['data' => [['id' => 'net-public', 'enable_gateway' => true]]], 200);
@@ -278,6 +291,9 @@ class ArvanSecurityGroupTest extends TestCase
 
         Http::fake(['napi.arvancloud.ir/*' => function ($request) use (&$sent) {
             $url = $request->url();
+            if ($request->method() === 'GET' && str_contains($url, '/servers')) {
+                return Http::response(['data' => []]);
+            }
 
             if (str_contains($url, '/networks')) {
                 return Http::response(['data' => [['id' => 'net-public', 'enable_gateway' => true]]], 200);
