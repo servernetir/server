@@ -755,6 +755,8 @@ class HetznerClient implements CloudProvider
 
         return [
             'ok' => true, 'message' => '',
+            'provider_ref' => (string) ($srv['id'] ?? '') === $ref ? $ref : null,
+            'confirmed_power_off' => ($srv['status'] ?? '') === 'off',
             'status'          => $this->mapStatus((string) ($srv['status'] ?? '')),
             'ipv4'            => data_get($srv, 'public_net.ipv4.ip'),
             'ipv6'            => data_get($srv, 'public_net.ipv6.ip'),

@@ -148,6 +148,30 @@ class ArvanMonitoringWatchTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_offline_target_is_not_a_recovery_even_if_another_target_is_healthy(): void
+    {
+        [$service, $instance, $identity] = $this->fixture();
+        $storage = storage_path('framework/testing/scope-watch-'.bin2hex(random_bytes(5)));
+        File::ensureDirectoryExists($storage, 0700); $this->app->useStoragePath($storage);
+        $notify = $this->mock(AdminNotifier::class);
+        $notify->shouldReceive('baleEvent')->once()->withArgs(fn ($title, $rows) => isset($rows['مرکز']));
+        try {
+            $this->assertSame(0, Artisan::call('cloud:watch-arvan-monitoring'));
+            $instance->update(['status' => 'off']);
+            $this->assertSame([], app(ArvanMonitoringHealth::class)->inspect()['checked_ids']);
+            $other = $service->replicate();
+            $other->save();
+            $vm = $instance->replicate();
+            $vm->forceFill(['service_id' => $other->id, 'status' => 'running',
+                'provider_ref' => 'ir-test-sh1:00000000-0000-0000-0000-000000000002'])->save();
+            $this->green(array_replace($identity, ['service_id' => $other->id, 'instance_id' => $vm->id,
+                'provider_ref' => $vm->provider_ref]), time());
+            $this->assertSame([], app(ArvanMonitoringHealth::class)->inspect()['issues']);
+            $this->assertSame(0, Artisan::call('cloud:watch-arvan-monitoring'));
+        } finally { File::deleteDirectory($storage); }
+        Http::assertNothingSent();
+    }
+
     public function test_repeated_failure_is_coalesced_changed_cause_immediate_and_recovery_once(): void
     {
         [, , $identity] = $this->fixture();

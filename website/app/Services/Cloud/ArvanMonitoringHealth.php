@@ -141,6 +141,7 @@ final class ArvanMonitoringHealth
         foreach (array_slice($issues, 0, 15, true) as $sid => $reason) { $parts[] = '#'.$sid.': '.$labels[$reason]; }
         if (count($issues) > 15) { $parts[] = 'و '.(count($issues) - 15).' سرویس دیگر'; }
         return ['checked' => count($instances), 'issues' => $issues, 'summary' => implode('؛ ', $parts),
+            'checked_ids' => $instances->pluck('service_id')->map(fn ($id) => (int) $id)->all(),
             'central_status' => $central['status'], 'central_reason' => $central['reason'],
             'central_summary' => $central['reason'] === null ? '' : $labels[$central['reason']]];
     }

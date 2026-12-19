@@ -181,7 +181,11 @@ class VpsTcRenewalTest extends TestCase
         $service = fn ($due) => ['service' => ['id' => '301', 'total' => '100.00', 'billingcycle' => 'Monthly', 'next_due' => $due, 'status' => 'Active']];
         Http::fake($overrides + [
             'https://portal.vps.tc/api/login' => Http::response(['token' => 'fixture-token']),
-            'https://portal.vps.tc/api/service/301' => Http::sequence()->push($service('2026-10-30'))->push($service($advanced ? '2026-11-30' : '2026-10-30')),
+            'https://portal.vps.tc/api/service/301' => function () use ($service, $advanced, $overrides) {
+                static $reads = 0;
+                $fundingCheck = isset($overrides['https://portal.vps.tc/api/invoice/777/credit']);
+                return Http::response($service(++$reads > ($fundingCheck ? 2 : 1) && $advanced ? '2026-11-30' : '2026-10-30'));
+            },
             'https://portal.vps.tc/api/balance' => Http::response(['details' => ['currency' => 'TRY', 'acc_credit' => '1000.00', 'acc_balance' => '0.00']]),
             'https://portal.vps.tc/api/invoice' => Http::response(['invoices' => []]),
             'https://portal.vps.tc/api/service/301/renew' => Http::response(['status' => true, 'invoice_id' => '777']),
@@ -301,6 +305,32 @@ class VpsTcRenewalTest extends TestCase
         $this->assertSame('2026-10-30', $service->fresh()->next_due_at->toDateString());
     }
 
+    public function test_local_payment_revoked_during_provider_reads_cannot_reserve_a_renewal(): void
+    {
+        [$service, $invoice] = $this->invoice();
+        $this->supplier(['https://portal.vps.tc/api/invoice' => function () use ($invoice) {
+            Invoice::whereKey($invoice->id)->update(['status' => 'unpaid']);
+            return Http::response(['invoices' => []]);
+        }]);
+        $renewal = app(VpsTcRenewal::class);
+        $renewal->queue($service, $invoice);
+        $this->assertFalse($renewal->process($invoice));
+        Http::assertNotSent(fn ($r) => str_ends_with($r->url(), '/renew') || str_ends_with($r->url(), '/credit'));
+        $this->assertSame('prepared', CloudProviderOperation::where('action', 'renew')->sole()->state);
+    }
+
+    public function test_independently_advanced_subscription_never_consumes_credit(): void
+    {
+        [$service, $invoice] = $this->invoice();
+        $this->supplier(['https://portal.vps.tc/api/invoice/777' => Http::response($this->bill('Unpaid'))]);
+        $renewal = app(VpsTcRenewal::class);
+        $renewal->queue($service, $invoice);
+        $this->assertFalse($renewal->process($invoice));
+        Http::assertNotSent(fn ($r) => str_ends_with($r->url(), '/credit'));
+        $this->assertSame('accepted', CloudProviderOperation::where('action', 'renew')->sole()->state);
+        $this->assertSame('2026-10-30', $service->fresh()->next_due_at->toDateString());
+    }
+
     public function test_exact_invoice_credit_is_applied_once_then_read_back(): void
     {
         [$service, $invoice] = $this->invoice();
@@ -312,7 +342,7 @@ class VpsTcRenewalTest extends TestCase
         $renewal->queue($service, $invoice);
         $this->assertTrue($renewal->process($invoice));
         $this->assertTrue($renewal->process($invoice));
-        Http::assertSentCount(10);
+        Http::assertSentCount(11);
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/credit') && $r['amount'] === '120.00');
     }
 

@@ -84,6 +84,7 @@ class SystemHealth
             ['cloud_delivery', 'تحویلِ سرورِ ابری', 'undeliveredCloud'],
             ['aeza_control', 'کنترل Aeza', 'aezaControlContract'],
             ['arvan_private_monitor', 'پایش خصوصی آروان', 'arvanPrivateMonitor'],
+            ['cloud_suspension_watch', 'تطبیق روشن‌بودن و تمدید زیرساخت', 'cloudSuspensionWatch'],
             ['vpstc_pending_stop', 'تطبیق توقف VPS.TC', 'vpsTcPendingStop'],
             ['provider_invoice_window', 'فاصلهٔ انقضای زیرساخت و مهلت پرداخت', 'providerInvoiceWindow'],
             ['provider_lifecycle', 'تطبیق وضعیت و سررسید زیرساخت', 'providerLifecycle'],
@@ -1065,6 +1066,36 @@ class SystemHealth
         } catch (\Throwable) {
             return $this->row($key, false, 'fail', $title, 'وضعیت پایش خصوصی قابل تأیید نیست.');
         }
+    }
+
+    private function cloudSuspensionWatch(): array
+    {
+        $key = 'cloud_suspension_watch';
+        $title = 'تطبیق روشن‌بودن و تمدید زیرساخت';
+        if (! Schema::hasTable('services') || ! Schema::hasTable('cloud_instances')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+        $issues = app(Cloud\CloudSuspensionAudit::class)->issues();
+        if (! $issues) {
+            return $this->row($key, true, 'ok', $title, 'مغایرتی در بررسی تعلیق و دورهٔ VPS.TC ثبت نشده است.');
+        }
+        $labels = [
+            'running' => 'معلق ولی روشن', 'advanced' => 'پایان دورهٔ تأمین‌کننده جلوتر از آخرین تمدید تأییدشده',
+            'short' => 'دورهٔ کوتاه‌تر از رسید', 'unverified' => 'دوره نامعلوم', 'inactive' => 'اشتراک غیرفعال',
+            'unknown' => 'وضعیت واقعی تأیید نشد', 'stale' => 'بدون بررسی تازه',
+            'urgent' => 'بررسی فوری تمدید خودکار پیش از برداشت',
+            'review' => 'نیازمند تأیید خاموشی تمدید خودکار در پنل VPS.TC',
+        ];
+        $critical = array_filter($issues, fn ($codes) => (bool) array_diff($codes, ['review']));
+        $ordered = $critical + $issues;
+        $parts = [];
+        foreach (array_slice($ordered, 0, self::NAME_LIMIT, true) as $id => $codes) {
+            $parts[] = '#'.fa_num($id).' '.implode('، ', array_map(fn ($c) => $labels[$c], $codes));
+        }
+        $services = Service::whereKey(array_keys($ordered))->with('customer:id,code,email')->get()->keyBy('id');
+        return $this->row($key, false, $critical ? 'fail' : 'warn', $title,
+            fa_num(count($issues)).' مورد. '.implode(' / ', $parts).' پیش از هر اقدام رسید پرداخت را بررسی کنید.',
+            $this->serviceLinks(collect(array_keys($ordered))->map(fn ($id) => $services->get($id))->filter()));
     }
 
     /** Power acknowledgement is not proof of suspension or cancellation of the parent subscription. */

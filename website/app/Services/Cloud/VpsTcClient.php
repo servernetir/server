@@ -319,6 +319,42 @@ class VpsTcClient implements CloudProvider
         } catch (Throwable) { return $base; }
     }
 
+    /** Independent of provisioning. No original invoice, balance, credentials or payment handlers. */
+    public function inspectSubscription(CloudInstance $instance): array
+    {
+        $ref = (string) $instance->provider_ref;
+        $op = $this->purchase($ref);
+        if (! $this->numericId($ref) || $instance->provider !== 'vpstc' || ! $op
+            || ($op->payload['_account'] ?? '') !== $this->api->accountFingerprint()
+            || ($op->payload['_spec']['name'] ?? '') !== 'sn-svc-'.$instance->service_id
+            || ($op->action === 'attach' && ! $this->attachmentContext($op))
+            || CloudProviderOperation::where('provider', 'vpstc')->whereIn('action', ['create', 'attach'])
+                ->where('resource_ref', $ref)->count() !== 1) { return []; }
+        $r = $this->api->serviceBilling($ref);
+        $s = $r['data']['service'] ?? [];
+        $domain = $op->action === 'attach' ? ($op->payload['_native']['domain'] ?? null) : ($op->payload['request']['domain'] ?? null);
+        if (! $r['ok'] || (string) ($s['id'] ?? '') !== $ref || ! filled($domain)
+            || ($s['domain'] ?? null) !== $domain || strtolower((string) ($s['billingcycle'] ?? '')) !== 'monthly') { return []; }
+
+        // Retain a verified parent date even if the hypervisor is unavailable.
+        $parent = ['due' => $s['next_due'] ?? null, 'invoice' => $s['next_invoice'] ?? null,
+            'active' => ($s['status'] ?? '') === 'Active'];
+        try {
+            $vm = $this->singleVm($ref);
+            if (! $vm || ($op->action === 'attach' && (string) ($op->payload['_native']['vm_id'] ?? '') !== $vm)) { return $parent; }
+            $detail = $this->api->vm($ref, $vm);
+            $row = $detail['data']['vm'] ?? [];
+            if (! $detail['ok'] || (string) ($row['vmid'] ?? $row['id'] ?? '') !== $vm
+                || ! $this->vmSpecsMatch($op, $row) || ! filled($instance->ipv4)
+                || $this->ip($row['ipv4'] ?? null, FILTER_FLAG_IPV4) !== $instance->ipv4
+                || ! in_array($row['built'] ?? null, [true, 1, '1'], true)
+                || ! in_array($row['locked'] ?? null, [false, 0, '0'], true)) { return $parent; }
+            return $parent + ['vm' => $vm, 'power' => match ($row['status'] ?? '') {
+                'running' => 'running', 'stopped', 'off', 'poweredOff' => 'off', default => null,
+            }];
+        } catch (Throwable) { return $parent; }
+    }
+
     private function vmSpecsMatch(CloudProviderOperation $op, array $row): bool
     {
         $spec = $op->payload['_spec'] ?? [];
