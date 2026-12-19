@@ -1,0 +1,50 @@
+{
+  "release": "vpstc-reconcile-20261219",
+  "repository": "servernetir/server",
+  "manifest_commit": "ac82f71ab9a55007d73a8c4613be32812a80bab9",
+  "git_source_commit": "d8203e40db93034d302a32552e8ed80bacb88378",
+  "manifest_sha256": "4785baefb19c0bab14616ee1d0d5d3f117e63d2a19fb5c4620c1305172c1fbb3",
+  "overlay_sha256": "0ea022c0478c59a4799ba23441f8fad95a2281aa2a277f74b0042be8e1e01ad6",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/VpsTcClient.php",
+      "destination": "servernet_app/app/Services/Cloud/VpsTcClient.php",
+      "sha256": "8f93c93cbdad0bdfd0ae236cb2a1168221aa8fd777467879c4b438821e5bc095"
+    },
+    {
+      "source": "website/app/Services/Cloud/HetznerClient.php",
+      "destination": "servernet_app/app/Services/Cloud/HetznerClient.php",
+      "sha256": "dca669dfe3b66eef730541e675f8818a71bd598a1f9c66a549f28189be1d2d52"
+    },
+    {
+      "source": "website/app/Services/Cloud/VpsTcRenewal.php",
+      "destination": "servernet_app/app/Services/Cloud/VpsTcRenewal.php",
+      "sha256": "bbafdfd051cd46be583078ab26ca3b069847fbd75701b17aa390800103840e5c"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudSuspensionAudit.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudSuspensionAudit.php",
+      "sha256": "02189ce674ffa7076662045a096bec09a12891629f2a39c71952c93359df3389"
+    },
+    {
+      "source": "website/routes/console.php",
+      "destination": "servernet_app/routes/console.php",
+      "sha256": "1c52d0750aa4faf8c9dd1af29b7380fb7d9253dddd31670a9a39f4cd32c63947"
+    },
+    {
+      "source": "website/app/Services/SystemHealth.php",
+      "destination": "servernet_app/app/Services/SystemHealth.php",
+      "sha256": "e7922db24cbbec27d97fcfc9e3449a19fd3d419009e3a78df73f6427ff9ffafd"
+    },
+    {
+      "source": "website/app/Services/Cloud/ArvanMonitoringHealth.php",
+      "destination": "servernet_app/app/Services/Cloud/ArvanMonitoringHealth.php",
+      "sha256": "d436abe5472521989c977f09bf619b49d22e9bdc62c57f6e1a96c7fcad496983"
+    },
+    {
+      "source": "website/app/Console/Commands/ArvanMonitoringWatch.php",
+      "destination": "servernet_app/app/Console/Commands/ArvanMonitoringWatch.php",
+      "sha256": "a9cf24a973b6739c618c2458a366b3cc2a658c0fcb81bba9998819c0a047a191"
+    }
+  ]
+}
