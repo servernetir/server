@@ -1,0 +1,45 @@
+{
+  "release": "incident-reliability-20261219",
+  "repository": "servernetir/server",
+  "manifest_commit": "8dd6935c2738e4d39225885a4fb4bfac4ac94aff",
+  "git_source_commit": "8572f12a33f5f55b19d400da8d5d4675b49a8de3",
+  "manifest_sha256": "fc05dc90ba12c753e0268559d7219ad4a68409caee2511be40f5d2f5a827317b",
+  "overlay_sha256": "cb42553498ad602c95af59504321605626d6a4120f0a8fe68d4103d21ffc12e3",
+  "git_blobs": [
+    {
+      "source": "website/app/Console/Commands/CheckContentLinks.php",
+      "destination": "servernet_app/app/Console/Commands/CheckContentLinks.php",
+      "sha256": "977d87b1ae95c556ee53bc2489772edaa3e23c9ac59f0cb766dd32ae11ed3ee4"
+    },
+    {
+      "source": "website/app/Console/Commands/FleetScan.php",
+      "destination": "servernet_app/app/Console/Commands/FleetScan.php",
+      "sha256": "3184ef462a9e64a83aadbae779e201bbd20e3ba9a88c58e9172d8a24d2f9b3a2"
+    },
+    {
+      "source": "website/app/Http/Controllers/Admin/ErrorLogController.php",
+      "destination": "servernet_app/app/Http/Controllers/Admin/ErrorLogController.php",
+      "sha256": "8f497b1078a57e46cec9681e8e581326939b72ecf7c43985a8e67c5491bb9a9d"
+    },
+    {
+      "source": "website/app/Services/Cloud/AezaClient.php",
+      "destination": "servernet_app/app/Services/Cloud/AezaClient.php",
+      "sha256": "54bbb8c55043e89a524426b276fb8bdef2c67937b4036f74f0762e64eefbc53f"
+    },
+    {
+      "source": "website/app/Services/Domain/DomainSupplierProbe.php",
+      "destination": "servernet_app/app/Services/Domain/DomainSupplierProbe.php",
+      "sha256": "c1115d6cfbc9f74a33238fdfdf974829af92822cfb5c7aae8ae23255360c6470"
+    },
+    {
+      "source": "website/app/Services/SystemHealth.php",
+      "destination": "servernet_app/app/Services/SystemHealth.php",
+      "sha256": "e0c82419fa8204e2e6478c2d8f43fc215b5338e6aca85f015bda2f013cb92886"
+    },
+    {
+      "source": "website/resources/views/admin/errors.blade.php",
+      "destination": "servernet_app/resources/views/admin/errors.blade.php",
+      "sha256": "a7d7aa2d644331a82d9c9daa4c8e588e62416d7f77a8d065ab1758057ebc98e5"
+    }
+  ]
+}
