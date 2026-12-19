@@ -83,7 +83,10 @@ class CheckContentLinks extends Command
 
         foreach ($rows as $t) {
             ++$processed;
-            preg_match_all('~href=["\']([^"\']+)["\']~i', (string) $t->content, $m);
+            $html = \App\Services\EditorialPublication::availableAnchors((string) $t->content, (string) $t->locale);
+            // An escaped HTML listing in a tutorial does not create a browser link.
+            preg_match_all('~<(?:a|area|link)\b[^>]*?\shref\s*=\s*["\']([^"\']+)["\']~i', $html, $m);
+            unset($html);
 
             foreach (array_unique($m[1]) as $href) {
                 $path = $this->internalPath($href);

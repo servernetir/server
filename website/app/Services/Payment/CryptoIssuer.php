@@ -146,6 +146,7 @@ class CryptoIssuer
 
     private function issueForInvoice(Invoice $invoice, string $asset): ?CryptoPayment
     {
+        if (\App\Services\Cloud\AezaRenewalReadiness::inspect($invoice) === false) { return null; }
         $spec = self::ASSETS[$asset] ?? null;
         if ($spec === null) {
             return null;

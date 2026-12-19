@@ -75,7 +75,7 @@ return [
         '/cloud' => 60,
         '/parts' => 'catalog', // هاب + دسته‌ها + قطعات فعالِ تأییدشده
         '/urmia' => 29,    // منجمد — ممیزی ۷
-        '/webtools' => 49,    // منجمد — ممیزی ۷
+        '/webtools' => 52,    // Index and 51 approved tools, including the three date additions.
     ],
 
 ];
