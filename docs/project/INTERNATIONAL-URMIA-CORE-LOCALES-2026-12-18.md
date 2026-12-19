@@ -173,3 +173,66 @@ must wait for current CI and review evidence.
   jobs passed. This localization PR does not change Composer or dependencies.
 - Merge, release profile, installation and production remain withheld. No
   security, branch-protection or publication gate was bypassed.
+
+## 20 December 2026 — full SEO service-page overlay
+
+### Fresh coordination
+
+- Fresh reference head: `f7c2e9c681dbf0477636002c6b633b4ec03b8c4b`
+  on `develop`; 93 pull requests were open at the start of this continuation.
+- The PR branch was 61 commits behind. The complete current `develop` tree and
+  the five existing localization files were combined in the normal merge commit
+  `ea5635be056101e9fde0380c983c869f8b416318`; the protected branch, history
+  and other contributors' changes were preserved and no force push was used.
+- The compared tree showed no overlap outside this PR's existing five files.
+  PR #1151 remains responsible for web-design pricing, PR #1152 for the
+  runtime-aware config audit, and PR #790 for its analytics/dependency scope.
+
+### Implemented content parity
+
+This continuation completes the `pages.seo` overlay rather than merely adding
+four short fallbacks:
+
+- `title`, `desc`, `h1`, `lead`, `sections` and `faq` now contain
+  native `ru`, `az`, `fr` and `ar` entries: 6 maps and 24 reviewed
+  target-locale values.
+- The existing English and Turkish overlays were expanded from three shortened
+  sections and three FAQs to the same four-section, four-FAQ structure as the
+  established Persian source. All six non-Persian overlays now preserve the
+  Persian section/list/paragraph/question shape.
+- Product names, Google/SEO terminology, URLs, numeric `2–3` and `4–6`
+  ranges and the existing price meaning were preserved. No HTML, route,
+  product, payment, access, purchase or financial behavior changed.
+- Cumulative PR scope is now 98 maps and 392 native target-locale values:
+  98 maps for each of `ru`, `az`, `fr` and `ar`.
+
+The isolated service-page contract verifies exact locale sets, non-empty native
+copy, no equality with English fallback, recursive structure against Persian,
+placeholder/number/URL multisets, no introduced HTML, four sections, four FAQ
+entries, native scripts and the real controller consumer.
+
+### Fresh remaining inventory and CI evidence
+
+- Exact Urmia remainder:
+  `pages.{web-design,web-design-price,software-company,office-automation,
+  app-development,erp,corporate-website,ecommerce-website,portfolio,support}.
+  {title,desc,h1,lead,sections,faq}`.
+- That is 10 pages × 6 maps = 60 maps for each target locale, down from 66.
+- Repository static config candidates fell from 221 to 215 per target locale.
+- Shared dictionaries remain 90/90 groups and 8965/8965 structurally valid
+  keys for each target; missing, invalid and type-mismatch counts remain zero.
+- Static frontend inventory is 243 templates, 225 with all observed literal
+  keys and 168 requiring dynamic/data review. This static audit verifies zero
+  runtime render or publication cases.
+- The first service-page run passed syntax plus the existing 61-map and 31-map
+  contracts, then stopped because the standalone Persian fixture had no
+  Laravel `env()` helper. A neutral optional-env fixture was added; no content
+  or acceptance rule was weakened.
+- Corrected Urmia localization and repository Localization coverage workflows
+  passed on `0ff2a4521a48e378a645657768b3141db90d9dae`. The security
+  regression workflow also passed after the branch received current
+  `develop` locks.
+- Merge, release profile, installation and live acceptance remain separate.
+  The final head must retain all required green checks before merge; no
+  production, sitemap, hreflang or route activation is part of this package.
+
