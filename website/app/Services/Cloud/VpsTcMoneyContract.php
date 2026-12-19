@@ -87,6 +87,67 @@ final class VpsTcMoneyContract
         return $this->verified()['account_currency'] ?? null;
     }
 
+    /** Public monthly pairs corroborate a change in the authenticated form/category ratio.
+     * Never forward portal authentication or use annual/discounted price attributes.
+     * The historical invoice remains immutable evidence about the account, not today's FX.
+     */
+    private ?array $table = null;
+    private int $readAt = 0;
+
+    private function currentTable(): ?array
+    {
+        $now = now()->getTimestamp();
+        if ($this->table !== null && $now >= $this->readAt && $now - $this->readAt < 90) {
+            return $this->table;
+        }
+        $this->table = null;
+        $response = \Illuminate\Support\Facades\Http::withoutRedirecting()->connectTimeout(3)->timeout(7)
+            ->withOptions(['verify' => true, 'cookies' => false])
+            ->get('https://www.vps.tc/en/vps');
+        if (! $response->ok() || ! preg_match('~^text/html(?:;|$)~i', trim($response->header('Content-Type')))) {
+            return null;
+        }
+        $html = $response->body();
+        if ($html === '' || strlen($html) > 1500000) { return null; }
+        $doc = new \DOMDocument();
+        if (! $doc->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) { return null; }
+        $xp = new \DOMXPath($doc);
+        $prices = $xp->query('//*[@data-price-try or @data-price-usd]');
+        if (! $prices || $prices->length < 2 || $prices->length > 150) { return null; }
+        $pairs = $levels = [];
+        $rate = null;
+        foreach ($prices as $node) {
+            $card = $xp->query('ancestor::*[.//a[@data-cart]][1]', $node)?->item(0);
+            if (! $card || $xp->query('.//*[@data-price-usd or @data-price-try]', $card)->length !== 1) { return null; }
+            $links = $xp->query('.//a[@data-cart]', $card);
+            if ($links->length !== 1) { return null; }
+            $id = $links->item(0)->getAttribute('data-cart');
+            if (! $this->id($id) || isset($pairs[$id])) { return null; }
+            $usd = $this->canonical($node->getAttribute('data-price-usd'));
+            $try = $this->canonical($node->getAttribute('data-price-try'));
+            if (! $usd?->isPositive() || ! $try?->isPositive()) { return null; }
+            $rate ??= $try->dividedBy($usd, 8, RoundingMode::Unnecessary)->strippedOfTrailingZeros();
+            if (! $this->close($usd->multipliedBy($rate), $try)) { return null; }
+            $levels[$this->text($usd)] = true;
+            $pairs[$id] = [$usd, $try];
+        }
+        if (count($levels) < 2) { return null; }
+        $this->readAt = $now;
+        return $this->table = ['rate' => $rate, 'pairs' => $pairs];
+    }
+
+    private function quoteRate(string $product, BigDecimal $base, BigDecimal $native, array $proof): ?BigDecimal
+    {
+        $rate = $native->dividedBy($base, 8, RoundingMode::Unnecessary)->strippedOfTrailingZeros();
+        if ($rate->isEqualTo((string) $proof['multiplier'])) { return $rate; }
+        $table = $this->currentTable();
+        $row = $table['pairs'][$product] ?? null;
+        if (! $row || ! isset($table['pairs'][(string) $proof['anchor']['product_id']])
+            || ! $this->close($table['rate'], $rate)
+            || ! $this->close($row[0], $base) || ! $this->close($row[1], $native)) { return null; }
+        return $rate;
+    }
+
     /** Full computed configuration must reconcile in both supplier units, including consumed credit. */
     public function normalizeQuote(string $productId, string $paymentMethod, array $baseMonthly, array $nativeMonthly, array $calculated, ?array $custom = null, ?string $hostname = null): ?array
     {
@@ -95,14 +156,14 @@ final class VpsTcMoneyContract
             if (! $proof || (string) $proof['payment_method'] !== $paymentMethod
                 || ! $this->zero($baseMonthly['setup'] ?? null)
                 || ! $this->zero($nativeMonthly['setup'] ?? null)) { return null; }
-            $rate = BigDecimal::of((string) $proof['multiplier']);
             $base = $this->canonical($baseMonthly['price'] ?? null);
             $native = $this->canonical($nativeMonthly['price'] ?? null);
             $summary = $calculated['summary'] ?? null;
             $items = $calculated['items'] ?? null;
             if (! $base?->isPositive() || ! $native?->isPositive()
-                || ! $this->close($base->multipliedBy($rate), $native)
                 || ! is_array($summary) || ! is_array($items) || count($items) !== 1) { return null; }
+            $rate = $this->quoteRate($productId, $base, $native, $proof);
+            if (! $rate || ! $this->close($base->multipliedBy($rate), $native)) { return null; }
             if (array_diff(array_keys($summary), ['subtotal', 'total', 'credit', 'setup_fee', 'cost', 'discount',
                 'recurring', 'recurring_discount', 'tax', 'grandtotal', 'tax2', 'fee', 'fixed_fee', 'percent_fee',
                 'discount_amount', 'discount_total', 'fees', 'discounts']) !== []) { return null; }
