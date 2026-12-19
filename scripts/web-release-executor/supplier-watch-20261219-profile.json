@@ -1,0 +1,30 @@
+{
+  "release": "supplier-watch-20261219",
+  "repository": "servernetir/server",
+  "manifest_commit": "9592a6e89ba4f5e6235c0f535920787c33926f7d",
+  "git_source_commit": "1032b19a33947c3e506314f67e8b8501736889f2",
+  "manifest_sha256": "8246e4c75ff1139ac613b281c6c194da19ebe3ac62e8c07962563a98bc605319",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/AezaRenewalReadiness.php",
+      "destination": "servernet_app/app/Services/Cloud/AezaRenewalReadiness.php",
+      "sha256": "b78948a7bc0524811f76ff6ff38e70004e783b31baf5356f3d379d3d6a5df45c"
+    },
+    {
+      "source": "website/app/Services/Cloud/VpsTcRenewal.php",
+      "destination": "servernet_app/app/Services/Cloud/VpsTcRenewal.php",
+      "sha256": "20f4128144dc0a53e22bad442679f429ee6c90eb26fc4bcf780e083e440d853e"
+    },
+    {
+      "source": "website/app/Services/SystemHealth.php",
+      "destination": "servernet_app/app/Services/SystemHealth.php",
+      "sha256": "d24f229a5d046b70daea571b366d70131c6d720095e5a995b1af44552624595e"
+    },
+    {
+      "source": "website/app/Services/Reports/BusinessReport.php",
+      "destination": "servernet_app/app/Services/Reports/BusinessReport.php",
+      "sha256": "9fe897875ff52e4d9e826e722a483a63e62942a3d1d96333276f5904496f281c"
+    }
+  ]
+}
