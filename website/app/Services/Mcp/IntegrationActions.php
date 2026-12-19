@@ -18,8 +18,13 @@ final class IntegrationActions
         }
         $client = Token::query()->whereKey($user->currentAccessToken()->id)->where('user_id', $user->id)
             ->where('revoked', false)->where('expires_at', '>', now())->value('client_id');
-        return filled($client) && hash_equals((string) Setting::get('mcp_admin_integrations_client'),
-            hash('sha256', $user->id.'|'.$client));
+        if (! filled($client)) {
+            return false;
+        }
+        // Separate, independently revocable owner/client bindings. No fallback by display name.
+        $binding = hash('sha256', $user->id.'|'.$client);
+        return hash_equals((string) Setting::get('mcp_admin_integrations_client'), $binding)
+            || hash_equals((string) Setting::get('mcp_admin_araz_integrations_client', ''), $binding);
     }
 
     public static function parse(string $service, string $command): object
