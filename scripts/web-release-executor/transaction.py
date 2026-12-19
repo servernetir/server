@@ -53,6 +53,7 @@ import localized_details_scope as localized_details
 import incident_reliability_scope as incident_reliability
 import cloud_prevention_scope as cloud_prevention
 import fleet_editorial_scope as fleet_editorial
+import vpstc_live_rate_scope as vpstc_live_rate
 import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
 import editorial_localization_scope as editorial_localization
@@ -481,6 +482,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_cloud_prevention_transaction_scope')
     if release == fleet_editorial.RELEASE and not fleet_editorial.matches(rows, fleet_editorial.ROWS_DIGEST):
         raise ReleaseError('invalid_fleet_editorial_transaction_scope')
+    if release == vpstc_live_rate.RELEASE and not vpstc_live_rate.matches(rows, vpstc_live_rate.ROWS_DIGEST):
+        raise ReleaseError('invalid_vpstc_live_rate_transaction_scope')
     if release == aeza_renewal_watch.RELEASE and not aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST):
         raise ReleaseError('invalid_aeza_renewal_watch_transaction_scope')
     if release == translated_reading_index.RELEASE and not translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST):
