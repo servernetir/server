@@ -429,6 +429,54 @@ class VpsTcRenewal
             ->dividedBy(100, 0, RoundingMode::Ceiling)->compareTo($net) <= 0;
     }
 
+    /** Local facts only. Safe to repeat under a payment lock. */
+    public function checkoutBinding(Invoice $invoice, Service $service, CloudInstance $instance): array|false
+    {
+        $ref = (string) $instance->provider_ref;
+        $plan = $service->cloudPlan;
+        $anchor = $this->date(data_get($instance->meta, 'vpstc_supplier_due_at'));
+        if (! $this->applies($service) || ! $this->retailInvoice($invoice) || ! $anchor
+            || $service->cycle !== 'monthly' || ! $service->next_due_at || $service->isDead()
+            || ! in_array($service->status, ['active', 'suspended'], true)
+            || $instance->service_id != $service->id || $service->id != $invoice->service_id
+            || $instance->provider !== 'vpstc' || $plan?->provider !== 'vpstc'
+            || $plan->location_code !== $instance->location_code
+            || ! in_array($instance->status, ['running', 'off'], true)
+            || $invoice->currency_code !== $service->currency_code || $invoice->customer_id != $service->customer_id
+            || ! preg_match('/\A[1-9][0-9]{0,17}\z/D', $ref) || $this->pending($service)
+            || CloudInstance::where('provider', 'vpstc')->where('provider_ref', $ref)->count() !== 1
+            || CloudProviderOperation::where('provider', 'vpstc')->where('resource_ref', $ref)
+                ->where(fn ($q) => $q->where('action', 'cancel')
+                    ->orWhere(fn ($q) => $q->where('action', 'renew')->whereNotIn('state', ['done', 'rejected', 'blocked'])))
+                ->exists()
+            || ! app(CloudPricingSnapshot::class)->current('vpstc')) {
+            return false;
+        }
+        return ['provider' => 'vpstc', 'instance' => $instance->id, 'ref' => $ref, 'service' => $service->id,
+            'anchor' => $anchor->toDateString(), 'term' => $service->next_due_at->toDateString(),
+            'product' => (string) $plan->provider_ref, 'invoice' => $invoice->id, 'owner' => $invoice->customer_id,
+            'amount' => $invoice->due(), 'currency' => $invoice->currency_code, 'status' => $invoice->status,
+            'account' => $this->account(), 'pricing' => app(VpsTcPricing::class)->fingerprint()];
+    }
+
+    /** Before collecting a new payment. Never renew, apply credit or advance a local term here. */
+    public function checkoutReady(Invoice $invoice, array $binding): bool
+    {
+        $read = app(VpsTcApi::class)->service($binding['ref']);
+        $service = $read['data']['service'] ?? [];
+        if (($read['ok'] ?? false) !== true || (string) ($service['id'] ?? '') !== $binding['ref']
+            || ($service['next_due'] ?? null) !== $binding['anchor']
+            || strtolower((string) ($service['billingcycle'] ?? '')) !== 'monthly'
+            || ! in_array(strtolower((string) ($service['status'] ?? '')), ['active', 'suspended'], true)) {
+            return false;
+        }
+        $quote = app(VpsTcCatalog::class)->quote($binding['product']);
+        return $quote && (string) ($quote['product_id'] ?? '') === $binding['product']
+            && ($quote['renewal_mode'] ?? null) === 'manual_invoice_deduplicated'
+            && $this->amountAtMost($service['total'] ?? null, $quote['monthly_amount'] ?? null)
+            && $this->coversCost($invoice, $quote);
+    }
+
     private function retailInvoice(Invoice $invoice): bool
     {
         if ($invoice->kind !== 'service' || (int) $invoice->customer_id !== (int) $invoice->service?->customer_id) {

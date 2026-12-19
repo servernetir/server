@@ -83,6 +83,8 @@ class SystemHealth
             ['billing_jobs', 'اجرای تمدید و تعلیق', 'billingJobs'],
             ['cloud_delivery', 'تحویلِ سرورِ ابری', 'undeliveredCloud'],
             ['aeza_control', 'کنترل Aeza', 'aezaControlContract'],
+            ['arvan_private_monitor', 'پایش خصوصی آروان', 'arvanPrivateMonitor'],
+            ['vpstc_pending_stop', 'تطبیق توقف VPS.TC', 'vpsTcPendingStop'],
             ['provider_invoice_window', 'فاصلهٔ انقضای زیرساخت و مهلت پرداخت', 'providerInvoiceWindow'],
             ['provider_lifecycle', 'تطبیق وضعیت و سررسید زیرساخت', 'providerLifecycle'],
             ['cloud_release', 'آزادسازیِ سرور', 'cloudRelease'],
@@ -1015,6 +1017,84 @@ class SystemHealth
             'همهٔ پلن‌های '.$names.' قیمتِ صفر دارند، پس از فروشگاه **کاملاً غیب**
              شده‌اند — بی‌هیچ خطایی. معمولاً یعنی نرخِ نوسان یا هزینهٔ تامین‌کننده
              خوانده نشده؛ `fx:dollar` و اتصال تامین‌کننده را بررسی کنید.');
+    }
+
+    /** Separate the private scrape from a historical supplier meter checkpoint. Neither can replace the other. */
+    private function arvanPrivateMonitor(): array
+    {
+        $key = 'arvan_private_monitor';
+        $title = 'پایش خصوصی آروان';
+        if (! Schema::hasTable('cloud_instances') || ! Schema::hasTable('services')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+        try {
+            $r = app(Cloud\ArvanMonitoringHealth::class)->inspect();
+            if ($r['issues'] === []) {
+                return $this->row($key, true, 'ok', $title, $r['checked'] > 0
+                    ? fa_num($r['checked']).' سرور با دو نمونهٔ تازه و هویت معتبر.' : 'سرور روشنی برای پایش ثبت نشده است.');
+            }
+            $services = Service::whereKey(array_keys($r['issues']))->with(['cloudInstance', 'customer:id,code,email'])->get();
+            $history = [];
+            try {
+                $points = app(Finance\ArvanTrafficMeter::class)->state()['checkpoints'] ?? [];
+                foreach ($services->take(self::NAME_LIMIT) as $s) {
+                    $vm = $s->cloudInstance;
+                    if (! $vm || $vm->provider !== 'arvan' || blank($vm->provider_ref)) { continue; }
+                    foreach ($points as $p) {
+                        if (($p['service_id'] ?? null) === (int) $s->id
+                            && ($p['customer_id'] ?? null) === (int) $s->customer_id
+                            && ($p['resource'] ?? null) === $vm->provider_ref) {
+                            $history[] = '#'.fa_num($s->id);
+                            break;
+                        }
+                    }
+                }
+            } catch (\Throwable) {
+                $history = [];
+            }
+            $next = ($r['central_status'] ?? null) !== 'current'
+                ? 'ابتدا اتصال خصوصی و زمان‌بند مرکزی بررسی شود.'
+                : (in_array('missing_enrollment', $r['issues'], true)
+                    ? 'برای موارد ثبت‌نشده، هویت میزبان، مسیر خصوصی و دو نمونهٔ تازه تأیید شود.'
+                    : 'هویت و تازگی نمونه‌های هر ماشین بررسی شود.');
+            $detail = fa_num(count($r['issues'])).' مورد از '.fa_num($r['checked']).' سرور. '.$r['summary'].'. '.$next;
+            if ($history) {
+                $detail .= ' سابقهٔ مصرف منطبق برای '.implode('، ', $history).' وجود دارد. این سابقه سلامت لحظه‌ای را تأیید نمی‌کند.';
+            }
+            return $this->row($key, false, 'fail', $title, $detail, $this->serviceLinks($services));
+        } catch (\Throwable) {
+            return $this->row($key, false, 'fail', $title, 'وضعیت پایش خصوصی قابل تأیید نیست.');
+        }
+    }
+
+    /** Power acknowledgement is not proof of suspension or cancellation of the parent subscription. */
+    private function vpsTcPendingStop(): array
+    {
+        $key = 'vpstc_pending_stop';
+        $title = 'تطبیق توقف VPS.TC';
+        if (! Schema::hasTable('cloud_provider_operations') || ! Schema::hasTable('cloud_instances')) {
+            return $this->row($key, true, 'ok', $title, 'روی این نصب فعال نیست.');
+        }
+        $pending = \App\Models\CloudProviderOperation::where('provider', 'vpstc')->where('action', 'power')
+            ->whereIn('state', ['pending', 'submitting', 'outcome_unknown', 'rejected'])
+            ->where('updated_at', '<=', now()->subMinutes(15))->get(['resource_ref', 'payload']);
+        $refs = $pending->filter(function ($op) {
+            try {
+                return ! in_array($op->payload['action'] ?? null, ['start', 'reboot', 'reset'], true);
+            } catch (\Throwable) {
+                return true;
+            }
+        })->pluck('resource_ref')->filter()->unique();
+        $affected = $refs->isEmpty() ? collect() : Service::where('status', 'suspended')
+            ->whereHas('cloudInstance', fn ($q) => $q->where('provider', 'vpstc')->whereIn('provider_ref', $refs)
+                ->whereNotIn('status', ['deleted', 'terminated']))
+            ->with('customer:id,code,email')->get();
+        if ($affected->isEmpty()) {
+            return $this->row($key, true, 'ok', $title, 'توقف بلاتکلیف بیش از ۱۵ دقیقه برای سرویس معلق ثبت نشده است.');
+        }
+        $ids = $affected->take(self::NAME_LIMIT)->map(fn ($s) => '#'.fa_num($s->id))->implode('، ');
+        return $this->row($key, false, 'fail', $title, 'نتیجهٔ توقف برای '.$ids.' تعیین تکلیف نشده است. وضعیت واقعی ماشین و فاکتور اشتراک اصلی را جداگانه بررسی کنید. درخواست توقف یا تمدید را تکرار نکنید.',
+            $this->serviceLinks($affected));
     }
 
     /** Compare instants as well as local dates. No supplier call or renewal here. */

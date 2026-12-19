@@ -86,6 +86,58 @@ class VpsTcRenewalTest extends TestCase
         return [$service, $invoice];
     }
 
+    public function test_local_off_does_not_hide_unresolved_supplier_stop(): void
+    {
+        [$service] = $this->invoice(['status' => 'suspended']);
+        $service->cloudInstance->update(['status' => 'off']);
+        $health = app(\App\Services\SystemHealth::class);
+        $probe = new \ReflectionMethod($health, 'vpsTcPendingStop');
+        $op = CloudProviderOperation::create(['operation_key' => hash('sha256', 'power-test'), 'provider' => 'vpstc',
+            'action' => 'power', 'resource_ref' => '301', 'payload' => ['action' => 'stop'], 'state' => 'pending']);
+        $this->assertSame('ok', $probe->invoke($health)['level']);
+        Carbon::setTestNow(now()->addMinutes(16));
+        $this->assertSame('fail', $probe->invoke($health)['level']);
+        $this->assertSame('pending', $op->fresh()->state);
+        $op->update(['state' => 'done']);
+        $this->assertSame('ok', $probe->invoke($health)['level']);
+        Http::assertNothingSent();
+    }
+
+    public function test_new_checkout_rejects_an_advanced_parent_before_receiving_money(): void
+    {
+        [$service, $invoice] = $this->invoice(['status' => 'suspended']);
+        $invoice->update(['status' => 'unpaid', 'paid' => 0, 'paid_at' => null]);
+        $this->supplier(['https://portal.vps.tc/api/service/301' => Http::response(['service' => [
+            'id' => '301', 'total' => '100', 'billingcycle' => 'Monthly', 'next_due' => '2026-11-30', 'status' => 'Active',
+        ]])]);
+        $this->assertFalse(\App\Services\Cloud\AezaRenewalReadiness::inspect($invoice->fresh()));
+        Http::assertSent(fn ($r) => $r->method() === 'GET' && str_ends_with($r->url(), '/service/301'));
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/renew') || str_contains($r->url(), '/credit'));
+        $this->assertSame(0, CloudProviderOperation::count());
+        $this->assertSame('unpaid', $invoice->fresh()->status);
+        $this->assertSame('2026-10-30', $service->fresh()->next_due_at->toDateString());
+    }
+
+    public function test_verified_parent_is_short_lived_and_bound_to_the_same_period(): void
+    {
+        [$service, $invoice] = $this->invoice();
+        $invoice->update(['status' => 'unpaid', 'paid' => 0, 'paid_at' => null]);
+        $this->supplier();
+        $guard = \App\Services\Cloud\AezaRenewalReadiness::class;
+        $check = $guard::inspect($invoice->fresh());
+        $this->assertIsArray($check);
+        $this->assertSame('vpstc', $check['binding']['provider']);
+        $this->assertTrue($guard::stillMatches($invoice->fresh(), $check));
+        $instance = $service->cloudInstance;
+        $instance->update(['meta' => ['vpstc_supplier_due_at' => '2026-11-30']]);
+        $this->assertFalse($guard::stillMatches($invoice->fresh(), $check));
+        $instance->update(['meta' => ['vpstc_supplier_due_at' => '2026-10-30']]);
+        Carbon::setTestNow(now()->addSeconds(31));
+        $this->assertFalse($guard::stillMatches($invoice->fresh(), $check));
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/renew') || str_contains($r->url(), '/credit'));
+        $this->assertSame(0, CloudProviderOperation::count());
+    }
+
     private function bill(string $status = 'Paid', string $sid = '301', string $total = '120.00'): array
     {
         return ['invoice' => ['id' => '777', 'currency' => 'TRY', 'status' => $status,

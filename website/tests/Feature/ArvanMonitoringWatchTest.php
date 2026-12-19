@@ -91,6 +91,26 @@ class ArvanMonitoringWatchTest extends TestCase
             'result' => ['status' => 'observed', 'two_fresh_samples_verified' => true, 'checked_at' => $at]]);
     }
 
+    public function test_dashboard_distinguishes_prior_meter_credit_from_live_identity(): void
+    {
+        [$service, $instance, $identity] = $this->fixture();
+        $health = app(\App\Services\SystemHealth::class);
+        $probe = new \ReflectionMethod($health, 'arvanPrivateMonitor');
+        $this->assertSame('fail', $probe->invoke($health)['level']);
+        $point = ['service_id' => $service->id, 'customer_id' => $service->customer_id, 'resource' => $instance->provider_ref];
+        $put = fn ($row) => \App\Models\Setting::put('arvan_traffic_meter_v1',
+            \Illuminate\Support\Facades\Crypt::encryptString(json_encode(['checkpoints' => [$row]])));
+        $put(array_replace($point, ['customer_id' => $service->customer_id + 1]));
+        $this->assertStringNotContainsString('سابقهٔ مصرف', $probe->invoke($health)['detail']);
+        $put($point);
+        $row = $probe->invoke($health);
+        $this->assertSame('fail', $row['level']);
+        $this->assertStringContainsString('سابقهٔ مصرف منطبق', $row['detail']);
+        $this->green($identity, time());
+        $this->assertSame('ok', $probe->invoke($health)['level']);
+        Http::assertNothingSent();
+    }
+
     public function test_missing_stale_reset_and_changed_identity_are_unhealthy_without_financial_or_power_actions(): void
     {
         [$service, $instance, $identity] = $this->fixture();
