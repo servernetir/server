@@ -53,6 +53,14 @@ final class AezaRenewalReadiness
     {
         if ($invoice->kind !== 'service' || ! $invoice->service_id) { return []; }
         $service = Service::find($invoice->service_id);
+        if ($service && ! $service->activated_at && $service->cloudPlan?->provider === 'vpstc'
+            && ! ManagedN8nCatalog::handles($service)) {
+            try {
+                return app(VpsTcRenewal::class)->firstOrderBinding($invoice, $service);
+            } catch (\Throwable) {
+                return false;
+            }
+        }
         if (! $service || ! $service->activated_at || $service->isHourly() || ! $service->isRecurring()) { return []; }
         $instances = CloudInstance::where('service_id', $service->id)->limit(2)->get();
         $vm = $instances->first();

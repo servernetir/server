@@ -429,6 +429,34 @@ class VpsTcRenewal
             ->dividedBy(100, 0, RoundingMode::Ceiling)->compareTo($net) <= 0;
     }
 
+    /** Unprovisioned monthly retail order. No remote call inside the payment transaction. */
+    public function firstOrderBinding(Invoice $invoice, Service $service): array|false
+    {
+        $plan = $service->cloudPlan;
+        if ($service->status !== 'pending' || $service->activated_at || $service->cycle !== 'monthly'
+            || $invoice->kind !== 'service' || $invoice->service_id != $service->id
+            || $service->customer_id != $invoice->customer_id || $service->currency_code !== $invoice->currency_code
+            || $plan?->provider !== 'vpstc' || $plan->blockedReason() !== null
+            || CloudInstance::where('service_id', $service->id)->exists()) {
+            return false;
+        }
+        return ['provider' => 'vpstc', 'initial' => true, 'service' => $service->id, 'owner' => $service->customer_id,
+            'product' => (string) $plan->provider_ref, 'location' => (string) $plan->provider_location,
+            'cost' => (int) $plan->cost_eur_cents, 'setup' => (int) $plan->setup_eur_cents, 'plan' => $plan->id,
+            'invoice' => $invoice->id, 'amount' => $invoice->due(), 'currency' => $invoice->currency_code,
+            'status' => $invoice->status, 'account' => $this->account(), 'pricing' => app(VpsTcPricing::class)->fingerprint()];
+    }
+
+    /** Available credit is checked again by the order or renewal worker. This check is not a reservation. */
+    private function funded(array $quote, string $field): bool
+    {
+        $api = app(VpsTcApi::class);
+        $balance = $api->balance();
+        $currency = (new VpsTcMoneyContract($api))->resolveCurrency($balance);
+        return ($balance['ok'] ?? false) === true && $currency !== null && $currency === ($quote['currency'] ?? null)
+            && $this->amountAtMost($quote[$field] ?? null, $balance['data']['details']['acc_credit'] ?? null);
+    }
+
     /** Local facts only. Safe to repeat under a payment lock. */
     public function checkoutBinding(Invoice $invoice, Service $service, CloudInstance $instance): array|false
     {
@@ -462,6 +490,15 @@ class VpsTcRenewal
     /** Before collecting a new payment. Never renew, apply credit or advance a local term here. */
     public function checkoutReady(Invoice $invoice, array $binding): bool
     {
+        if ($binding['initial'] ?? false) {
+            $quote = app(VpsTcCatalog::class)->quote($binding['product']);
+            return $quote && ($quote['in_stock'] ?? false) === true
+                && ($quote['product_id'] ?? null) === $binding['product']
+                && ($quote['location_ref'] ?? null) === $binding['location']
+                && ($quote['cost_eur_cents'] ?? PHP_INT_MAX) <= $binding['cost']
+                && ($quote['setup_eur_cents'] ?? PHP_INT_MAX) <= $binding['setup']
+                && $this->coversCost($invoice, $quote) && $this->funded($quote, 'total_amount');
+        }
         $read = app(VpsTcApi::class)->service($binding['ref']);
         $service = $read['data']['service'] ?? [];
         if (($read['ok'] ?? false) !== true || (string) ($service['id'] ?? '') !== $binding['ref']
@@ -474,7 +511,7 @@ class VpsTcRenewal
         return $quote && (string) ($quote['product_id'] ?? '') === $binding['product']
             && ($quote['renewal_mode'] ?? null) === 'manual_invoice_deduplicated'
             && $this->amountAtMost($service['total'] ?? null, $quote['monthly_amount'] ?? null)
-            && $this->coversCost($invoice, $quote);
+            && $this->coversCost($invoice, $quote) && $this->funded($quote, 'renewal_total_amount');
     }
 
     private function retailInvoice(Invoice $invoice): bool
