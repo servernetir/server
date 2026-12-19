@@ -143,3 +143,33 @@ its path-scoped workflow. It does not change pricing, payment, access, purchase,
 financial logic, dependencies, analytics, route activation or production.
 Merge, release profile, installation and live acceptance remain separate and
 must wait for current CI and review evidence.
+
+
+### CI evidence for the city continuation
+
+- Corrected implementation SHA:
+  `710cfe1606c61797f8e77341cd0f150356b4fb12`.
+- The first city-contract run linted the config and both tests successfully,
+  and the original 61-map contract passed. It then failed before assertions
+  because PHP 8.4 does not allow a cast expression to be passed to
+  `array_walk_recursive()` by reference.
+- The fixture now assigns that cast to a local array first. No localization
+  value or acceptance rule was weakened.
+- Corrected **Urmia core localization** workflow: passed, including the new
+  31-map city contract.
+- Repository **Localization coverage** workflow: passed.
+- Fresh shared dictionary census: each of `ru`, `az`, `fr` and `ar`
+  has 90/90 complete groups and 8965/8965 structurally valid keys.
+- Fresh config census: 1780 candidate locale maps in 29 config files; each
+  target locale has 221 raw missing-inline candidates.
+- Frontend static census: 242 templates, 225 with all observed literal keys,
+  167 requiring dynamic/data review and zero render/publication assertions
+  from that static audit.
+- Quota, reception, incident, supplier and birthday regression workflows
+  passed on the corrected implementation SHA.
+- Security regression remains red only at the existing Composer locked
+  dependency audit (Symfony routing advisories including CVE-2026-149619,
+  CVE-2026-149620 and CVE-2026-149621). Its social and both payment-concurrency
+  jobs passed. This localization PR does not change Composer or dependencies.
+- Merge, release profile, installation and production remain withheld. No
+  security, branch-protection or publication gate was bypassed.
