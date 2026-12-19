@@ -313,4 +313,26 @@ class DomainSupplierActivationTest extends TestCase
             ->assertSessionHas('err', __('domain-suppliers.probe_failed'));
         $this->actingAs($admin)->get('/admin/domain-suppliers')->assertSee(__('domain-suppliers.probe_failed'));
     }
+
+    public function test_busy_probe_and_private_failure_are_distinct_and_do_not_leak_details(): void
+    {
+        $account = $this->account('joker', []);
+        $factory = \Mockery::mock(\App\Services\Domain\Providers\DomainProviderFactory::class);
+        $factory->shouldReceive('forAccount')->once()
+            ->andThrow(new \Illuminate\Http\Client\ConnectionException('private-provider-detail'));
+        $probe = new DomainSupplierProbe($factory);
+        $lock = \Illuminate\Support\Facades\Cache::lock('domain-supplier-probe:'.$account->id, 120);
+        $this->assertTrue($lock->get());
+        try {
+            $this->assertFalse($probe->check($account));
+            $this->assertSame('healthy', $account->fresh()->connection_status);
+        } finally {
+            $lock->release();
+        }
+        $this->assertFalse($probe->check($account));
+        $this->assertSame('failed', $account->fresh()->connection_status);
+        $rows = \App\Support\ErrorTracker::recent(2);
+        $this->assertSame(['connection_failed', 'probe_busy'], array_column(array_column($rows, 'ctx'), 'reason'));
+        $this->assertStringNotContainsString('private-provider-detail', json_encode($rows));
+    }
 }

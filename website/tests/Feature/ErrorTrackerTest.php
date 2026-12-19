@@ -267,4 +267,19 @@ class ErrorTrackerTest extends TestCase
         ErrorTracker::note('parallel', 'parent-after-trim');
         $this->assertSame('parent-after-trim', ErrorTracker::recent(1)[0]['message']);
     }
+
+    public function test_repeated_incidents_do_not_hide_distinct_contexts_or_change_history(): void
+    {
+        ErrorTracker::note('provision', 'Rare pending item', ['service' => 28]);
+        ErrorTracker::note('monitoring', 'Recurring issue', ['affected_count' => 2]);
+        for ($i = 0; $i < 155; ++$i) {
+            ErrorTracker::note('monitoring', 'Recurring issue', ['affected_count' => 3]);
+        }
+        $response = $this->actingAs($this->admin())->get('/admin/errors')->assertOk()
+            ->assertSee('Rare pending item')->assertSee('affected_count=2')
+            ->assertSee('affected_count=3')->assertSee(fa_num(155).' بار');
+        $this->assertSame(2, substr_count($response->getContent(), 'Recurring issue'));
+        $this->assertCount(157, array_filter(ErrorTracker::recent(1200), fn ($e) =>
+            in_array($e['message'] ?? '', ['Recurring issue', 'Rare pending item'], true)));
+    }
 }

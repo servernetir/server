@@ -2410,6 +2410,18 @@ class AezaClient implements CloudProvider
             return ['ok' => true, 'message' => 'سرور از قبل حذف شده بود.'];
         }
 
+        // Aeza retains deleted services in GET. A state conflict is
+        // ambiguous: reconcile the exact resource, never replay DELETE here.
+        if (! $r['ok'] && strcasecmp(trim((string) $r['message']), 'Service is in an invalid status') === 0) {
+            $snapshot = $this->serverStatus($ref);
+            if (($snapshot['ok'] ?? false) === true
+                && ($snapshot['raw']['identity_verified'] ?? false) === true
+                && ($snapshot['raw']['resource_ref'] ?? null) === $ref
+                && ($snapshot['status'] ?? null) === 'deleted') {
+                return ['ok' => true, 'message' => 'حذف قبلی همین منبع نزد زیرساخت تأیید شد.'];
+            }
+        }
+
         return ['ok' => $r['ok'], 'message' => $r['ok'] ? '' : $r['message']];
     }
 }

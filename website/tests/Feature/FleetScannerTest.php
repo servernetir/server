@@ -722,4 +722,16 @@ class FleetScannerTest extends TestCase
 
         $this->assertSame([], $driver->deleted);
     }
+
+    public function test_schedule_keeps_failure_and_only_records_a_safe_cause(): void
+    {
+        $this->mock(\App\Services\Cloud\FleetScanner::class)->shouldReceive('scan')->once()->andReturn([
+            'seen' => 0, 'removed' => 0, 'counts' => [],
+            'errors' => ['aeza' => 'cURL error 28: fake-private-supplier-message'],
+        ]);
+        $this->artisan('fleet:scan')->expectsOutputToContain('aeza timeout')->assertExitCode(1);
+        $row = \App\Support\ErrorTracker::recent(1)[0];
+        $this->assertSame(['provider' => 'aeza', 'reason' => 'timeout'], $row['ctx']);
+        $this->assertStringNotContainsString('fake-private', json_encode($row));
+    }
 }
