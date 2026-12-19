@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+if (! function_exists('env')) {
+    function env(string $key, mixed $default = null): mixed
+    {
+        return $default;
+    }
+}
+
 $overlay = require dirname(__DIR__).'/config/urmia_i18n.php';
 $base = require dirname(__DIR__).'/config/urmia.php';
 
