@@ -21,7 +21,11 @@ final class StudioCatalog
         $contract = $quote->native;
         $prices = $contract ? AiNative::unitPrice($quote) : null;
         return [
-            'name' => $model->name,
+            ...((str_starts_with(strtolower($model->upstream_model), 'nvidia/') && str_contains(strtolower($model->upstream_model), 'nemotron')) ? [
+                'publisher' => 'NVIDIA',
+                'family' => 'Nemotron',
+                'name' => preg_replace('/^NVIDIA[-: ]+/i', 'NVIDIA · ', $model->name),
+            ] : ['name' => $model->name]),
             'vision' => AiStudioVision::supports($model),
             'pricing' => $prices
                 ? ['unit' => $prices['unit'], 'quantity' => $prices['quantity'],

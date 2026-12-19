@@ -88,6 +88,10 @@
             <svg class="icon"><use href="#i-bot"/></svg>
             <span>پیشنهاد پاسخ</span>
           </button>
+          <select id="tk-engine" aria-label="مدل پیشنهاد پاسخ" class="ad-input" style="width:auto;padding:6px 9px;font-size:12px" title="آراز از جست‌وجوی زنده در Brain، دانش عمومی و پیام‌های قابل مشاهده پس از پالایش استفاده می‌کند. هزینه با حساب سرورنت است.">
+            <option value="araz-nvidia">آراز · NVIDIA Lightning</option>
+            <option value="original">موتور قبلی</option>
+          </select>
           <select id="tk-draft-tone" class="ad-input" style="width:auto;padding:6px 9px;font-size:12px"
                   title="لحنِ پیش‌نویس">
             @foreach(\App\Services\Ticket\TicketDraftWriter::TONES as $k => $t)
@@ -253,6 +257,8 @@
   var toneSel  = document.getElementById('tk-draft-tone');
 
   if (draftBtn) draftBtn.addEventListener('click', async function () {
+    var beforeDraft = ta.value;
+    var engine = document.getElementById('tk-engine').value;
     draftBtn.disabled = true;
     say('در حال نوشتنِ پیش‌نویس…');
 
@@ -264,7 +270,7 @@
           'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ tone: toneSel ? toneSel.value : 'n' })
+        body: JSON.stringify({ engine: engine, tone: toneSel ? toneSel.value : 'n' })
       });
 
       var raw = await r.text();
@@ -274,10 +280,13 @@
 
       if (!j.ok) { say(j.error || 'پیش‌نویس ساخته نشد.', true); return; }
 
+      if (ta.value !== beforeDraft) { say('متن شما تغییر کرده است. برای حفظ ویرایش، پیش‌نویس جایگزین نشد.',true); return; }
       original = ta.value;
       ta.value = j.text;
       undo.hidden = false;
-      say('پیش‌نویس آماده است — پیش از ارسال حتماً بخوانید و در صورت نیاز ویرایش کنید.');
+      var brain = j.brain === 'matched' ? 'Brain · '+j.brain_count+' سند مرتبط از '+j.brain_scanned :
+        (j.brain === 'empty' ? 'Brain · نکتهٔ قابل استفاده پیدا نشد' : 'Brain · جست‌وجوی زنده در دسترس نبود');
+      say(j.model ? 'آراز · NVIDIA | '+brain+' و '+j.references+' مرجع عمومی · پیش از ارسال بازبینی کنید.' : 'پیش‌نویس آماده است — پیش از ارسال حتماً بخوانید و در صورت نیاز ویرایش کنید.');
       ta.focus();
     } catch (e) {
       say('ارتباط برقرار نشد.', true);

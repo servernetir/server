@@ -38,3 +38,6 @@ Route::prefix('admin/ai-growth')->middleware(['auth:web', 'admin'])->group(funct
 Route::post('/api/internal/growth/knowledge/{action}', [HermesKnowledgeController::class, 'handle'])
     ->whereIn('action', ['search', 'solution', 'suggest', 'candidate', 'feedback', 'products', 'changes', 'curriculum', 'oversight', 'assess'])
     ->middleware('throttle:30,1')->withoutMiddleware([PreventRequestForgery::class]);
+
+Route::post('/api/internal/araz/brain', [\App\Services\Hermes\BrainRetrieval::class, 'exchange'])
+    ->middleware('throttle:90,1')->withoutMiddleware([PreventRequestForgery::class]);

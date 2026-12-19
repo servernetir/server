@@ -392,6 +392,16 @@ class TicketController extends Controller
             $tone = 'n';
         }
 
+        if ($request->input('engine') === 'araz-nvidia') {
+            try {
+                $draft = app(\App\Services\Hermes\ArazNvidiaDraft::class)
+                    ->draft($ticket, $tone, (int) $request->user()->id);
+                return response()->json($draft)->header('Cache-Control', 'no-store');
+            } catch (\Throwable) {
+                return response()->json(['ok'=>false,'error'=>'پیش‌نویس قابل نمایش نیست. متن را بررسی کنید یا موتور قبلی را انتخاب کنید.']);
+            }
+        }
+
         $writer = app(\App\Services\Ticket\TicketDraftWriter::class);
 
         if (! $writer->enabled()) {

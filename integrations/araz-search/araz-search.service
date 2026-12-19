@@ -1,0 +1,24 @@
+[Unit]
+Description=Araz live read-only Brain retrieval
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sbbrain
+Group=sbbrain
+LoadCredential=worker.pem:/etc/araz-search/worker.pem
+ExecStart=/usr/bin/python3 -B /usr/local/lib/araz-search/worker.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=192M
+CPUQuota=30%
+
+[Install]
+WantedBy=multi-user.target
