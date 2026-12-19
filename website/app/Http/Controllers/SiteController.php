@@ -640,6 +640,11 @@ class SiteController extends Controller
                 : array_keys((array) config('servers.models'));
         foreach ($serverSlugs as $slug) {
             $add('servers.show', $slug);
+            foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $language) {
+                if ($location = \App\Support\LocalizedPublicDetails::link($language, 'servers.show', [$slug])) {
+                    $urls[] = ['loc' => $location, 'lastmod' => null];
+                }
+            }
         }
 
         /*
@@ -669,6 +674,12 @@ class SiteController extends Controller
         if (\Illuminate\Support\Facades\Schema::hasTable('server_parts')) {
             foreach (\App\Models\ServerPart::active()->orderBy('sort')->get(['category', 'slug', 'updated_at']) as $part) {
                 $add('parts.show', [$part->category, $part->slug], $part->updated_at?->toDateString());
+                foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $language) {
+                    $location = \App\Support\LocalizedPublicDetails::link($language, 'parts.show', [$part->category, $part->slug]);
+                    if ($location !== null) {
+                        $urls[] = ['loc' => $location, 'lastmod' => $part->updated_at?->toDateString()];
+                    }
+                }
             }
         }
         foreach (['seo', 'whois', 'ip', 'meet', 'app-builder', 'domain-ideas', 'speedtest'] as $slug) {
@@ -869,7 +880,7 @@ class SiteController extends Controller
             // Keep the rest of the sitemap available during a database outage.
         }
 
-        return collect($urls)->unique('loc')->values()->all();
+        return collect(array_column($urls, null, 'loc'))->values()->all();
     }
 
     /** Cached real registration totals for each TLD's minimum term. */

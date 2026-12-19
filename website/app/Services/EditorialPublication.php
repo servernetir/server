@@ -56,6 +56,7 @@ final class EditorialPublication
 
     public function articleBody(string $html, string $locale, string $type, string $slug, string $category): string
     {
+        $html = self::availableAnchors($html, $locale);
         $targets = [];
         $updated = preg_replace_callback('~<a\b([^>]*)>(.*?)</a>~is', function (array $match) use ($locale, &$targets): string {
             if (! preg_match('~\bhref\s*=\s*(["\'])(.*?)\1~is', $match[1], $href)) {
@@ -112,6 +113,20 @@ final class EditorialPublication
 
         return $related === [] ? $updated : $updated.'<aside class="blog-note"><strong>'
             .e(__('ui.bl_related')).'</strong><ul>'.implode('', $related).'</ul></aside>';
+    }
+
+    /** Keep prose and code examples intact when an old market-specific landing is unavailable. */
+    public static function availableAnchors(string $html, string $locale): string
+    {
+        if (! in_array($locale, ['en', 'tr'], true)) { return $html; }
+        return preg_replace_callback('~<a\b([^>]*)>(.*?)</a>~is', static function ($match) {
+            if (! preg_match('~(?:^|\s)href\s*=\s*(["\'])(.*?)\1~is', $match[1], $href)) {
+                return $match[0];
+            }
+            $url = html_entity_decode($href[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            return preg_match('~^(?:https?://(?:www\.)?servernet\.cloud)?/(?:en|tr)/vps/iran/?(?:[?#].*)?$~iD', $url)
+                ? $match[2] : $match[0];
+        }, $html) ?? $html;
     }
 
     private function publicPage(string $path, string $locale): ?string

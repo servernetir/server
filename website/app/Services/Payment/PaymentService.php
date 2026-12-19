@@ -75,8 +75,13 @@ class PaymentService
         } catch (\Illuminate\Validation\ValidationException $e) {
             return new StartOutcome(false, error: collect($e->errors())->flatten()->first());
         }
-        $prepared = DB::transaction(function () use ($invoice, $gateway, $request) {
+        $check = \App\Services\Cloud\AezaRenewalReadiness::inspect($invoice);
+        if ($check === false) { return new StartOutcome(false, error: __('panel.invoice_not_payable')); }
+        $prepared = DB::transaction(function () use ($invoice, $gateway, $request, $check) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            if (! \App\Services\Cloud\AezaRenewalReadiness::stillMatches($invoice, $check)) {
+                return new StartOutcome(false, error: __('panel.invoice_not_payable'));
+            }
             if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($invoice)) {
                 return new StartOutcome(false, error: __('panel.invoice_not_payable'));
             }

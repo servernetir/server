@@ -1663,22 +1663,28 @@ class AezaClient implements CloudProvider
         |
         | یک GET پیش از هر خرید، در برابرِ یک سرورِ ماهانهٔ اضافه. معامله روشن است.
         */
-        $already = $this->findByHostname((string) ($spec['name'] ?? ''));
-
-        if ($already === null && $this->serverListMemo === false) {
-            /*
-            | ⚠️ نتوانستیم فهرست را بخوانیم، پس **نمی‌دانیم** سروری با این نام
-            | هست یا نه. باز هم سفارش می‌دهیم — وگرنه یک قطعیِ گذرای فهرست کلِ
-            | فروش را می‌خواباند — ولی این «نمی‌دانم» باید ردی بگذارد: اگر روزی
-            | سرورِ تکراری خریده شد، این خط تنها جایی است که علتش را می‌گوید.
-            */
+        $name = trim((string) ($spec['name'] ?? ''));
+        $list = $this->listServers();
+        $review = ['ok' => false, 'manual' => true,
+            'message' => 'فهرست منابع یا هویت سفارش قبلی قابل تأیید نیست. خرید انجام نشد.'] + $fail;
+        if ($name === '' || ($list['complete'] ?? false) !== true) {
             \App\Support\ErrorTracker::noteOnce('provision',
-                'پیش از سفارش نتوانستیم بپرسیم آیا سروری با نامِ «'.($spec['name'] ?? '—')
-                .'» از قبل هست — محافظِ «دو بار نخر» این بار کار نکرد.', 600);
+                'محافظ «دو بار نخر» سفارش را متوقف کرد. فهرست کامل یا نام قابل تأیید نیست.', 600);
+            return $review;
         }
-
+        $this->serverListMemo = $list['servers'];
+        $matches = array_values(array_filter($list['servers'],
+            fn ($s) => strcasecmp(trim((string) $s['name']), $name) === 0));
+        if (count($matches) > 1) { return $review; }
+        $already = $matches[0]['ref'] ?? null;
         if ($already !== null) {
             $info = $this->serverStatus($already);
+            if (($info['ok'] ?? false) !== true || ($info['raw']['identity_verified'] ?? false) !== true
+                || ($info['raw']['resource_ref'] ?? null) !== $already
+                || strcasecmp(trim((string) ($info['raw']['name'] ?? '')), $name) !== 0
+                || ! in_array($info['status'] ?? null, ['running', 'off', 'building'], true)) {
+                return $review;
+            }
 
             return [
                 'ok' => true,
@@ -2145,6 +2151,7 @@ class AezaClient implements CloudProvider
         $page = 0;
         $size = 500;
         $total = null;
+        $shapeOk = true;
 
         for ($i = 0; $i < 20; $i++) {
             $r = $this->req('GET', '/services', [
@@ -2164,6 +2171,15 @@ class AezaClient implements CloudProvider
                 $total = is_numeric($t) ? (int) $t : null;
             }
 
+            $pageTotal = data_get($r['body'], 'data.total') ?? data_get($r['body'], 'total');
+            $items = data_get($r['body'], 'data.items') ?? data_get($r['body'], 'items');
+            $shapeOk = $shapeOk && is_array($items) && array_is_list($items)
+                && (is_int($pageTotal) || (is_string($pageTotal) && ctype_digit($pageTotal)))
+                && (int) $pageTotal === $total;
+            foreach (is_array($items) ? $items : [] as $item) {
+                if (! is_array($item) || blank($item['id'] ?? $item['serviceId'] ?? null)
+                    || blank($item['name'] ?? $item['hostname'] ?? null)) { $shapeOk = false; }
+            }
             $rows = data_get($r['body'], 'data.items');
             $rows = is_array($rows) ? $rows : (array) (data_get($r['body'], 'items') ?? data_get($r['body'], 'data') ?? []);
             $rows = array_values(array_filter($rows, 'is_array'));
@@ -2217,6 +2233,7 @@ class AezaClient implements CloudProvider
         $short = $total !== null && count($servers) < $total;
 
         return [
+            'complete' => $shapeOk && $total !== null && count($servers) === $total,
             'ok'      => true,
             'message' => $short
                 ? 'فهرست ناقص است: زیرساخت '.$total.' سرویس دارد ولی '.count($servers).' تا خوانده شد.'

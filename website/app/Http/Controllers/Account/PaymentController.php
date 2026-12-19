@@ -855,7 +855,9 @@ class PaymentController extends Controller
         $customerId = (int) Auth::guard('customer')->id();
 
         try {
-            $outcome = DB::transaction(function () use ($invoice, $customerId) {
+            $renewalCheck = \App\Services\Cloud\AezaRenewalReadiness::inspect($invoice);
+            if ($renewalCheck === false) { return back()->withErrors(__('panel.invoice_not_payable')); }
+            $outcome = DB::transaction(function () use ($invoice, $customerId, $renewalCheck) {
                 // قفلِ مشتری: موازی‌ترین دشمنِ این مسیر دوبار-خرج‌شدنِ یک موجودی است
                 \App\Models\Customer::whereKey($customerId)->lockForUpdate()->first();
 
@@ -874,6 +876,9 @@ class PaymentController extends Controller
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
 
+                if (! \App\Services\Cloud\AezaRenewalReadiness::stillMatches($fresh, $renewalCheck)) {
+                    return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
+                }
                 app(\App\Services\Provisioning\StorageOrderReadiness::class)->assertInvoice($fresh);
 
                 /*

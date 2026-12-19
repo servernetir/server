@@ -46,6 +46,7 @@ class CloudAezaProlongTest extends TestCase
 
         // ⚠️ `Http::swap` لازم است — اولین استابِ تطبیق‌یافته برنده است
         Http::swap(new Factory);
+        Http::fake(['*/services?*' => Http::response(['data' => ['total' => 0, 'items' => []]])]);
         Http::fake(['*' => Http::response(['data' => ['id' => 8801, 'createdServiceIds' => [55]]], 200)]);
     }
 

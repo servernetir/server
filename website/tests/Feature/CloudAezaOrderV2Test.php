@@ -52,6 +52,7 @@ class CloudAezaOrderV2Test extends TestCase
         parent::setUp();
 
         Http::swap(new Factory);
+        Http::fake(['*/services?*' => Http::response(['data' => ['total' => 0, 'items' => []]])]);
         Sleep::fake();                       // حلقهٔ پی‌گیریِ سفارش، بی‌۷ ثانیه انتظار
 
         Setting::putSecret('aeza_api_token', 'k');

@@ -526,4 +526,64 @@ class AezaLifecycleReviewTest extends TestCase
         $this->assertTrue($check()['ok']);
         Http::assertNothingSent();
     }
+
+    public function test_new_payment_requires_current_matching_renewable_resource_without_touching_receipts(): void
+    {
+        $service = $this->service();
+        $invoice = $this->renewal($service);
+        $guard = \App\Services\Cloud\AezaRenewalReadiness::class;
+        foreach (['deleted', 'prolong_wait', 'unknown', 'active'] as $state) {
+            $this->fake($service, $state); // expiry in the past
+            self::assertFalse($guard::inspect($invoice));
+        }
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake(['*/services/*' => Http::response(['data' => ['items' => [[
+            'id' => $service->cloudInstance->provider_ref, 'currentStatus' => 'active',
+            'expiresAt' => '2026-11-09T08:30:00Z',
+        ]]]])]);
+        $ticket = $guard::inspect($invoice);
+        self::assertTrue($guard::stillMatches($invoice, $ticket));
+        Carbon::setTestNow(now()->addSeconds(31));
+        self::assertFalse($guard::stillMatches($invoice, $ticket));
+        $ticket = $guard::inspect($invoice);
+        $service->cloudInstance->update(['status' => 'deleted']);
+        self::assertFalse($guard::stillMatches($invoice, $ticket));
+        self::assertFalse($guard::inspect($invoice));
+        self::assertSame('unpaid', $invoice->fresh()->status);
+        self::assertSame(0, $invoice->fresh()->paid);
+        self::assertSame(0, $invoice->payments()->count());
+        self::assertSame('2026-11-09', $service->fresh()->next_due_at->toDateString());
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_old_ambiguous_create_and_overlapping_worker_cannot_reauthorize_purchase(): void
+    {
+        Http::fake();
+        $service = $this->service(['provision_status' => 'running', 'activated_at' => null]);
+        $vm = $service->cloudInstance;
+        $vm->update(['provider_ref' => null]);
+        $runner = app(\App\Services\Cloud\CloudProvisioner::class);
+        $enter = new \ReflectionMethod($runner, 'beginCreate');
+        self::assertTrue($enter->invoke($runner, $service, $vm));
+        self::assertFalse($enter->invoke($runner, $service, $vm));
+        Carbon::setTestNow(now()->addHours(1));
+        self::assertFalse($enter->invoke($runner, $service, $vm));
+        self::assertSame('manual', $service->fresh()->provision_status);
+        self::assertNull($vm->fresh()->provider_ref);
+        Http::assertNothingSent();
+    }
+
+    public function test_failed_or_partial_inventory_never_triggers_new_order(): void
+    {
+        foreach ([[[],503], [['data'=>['total'=>2,'items'=>[]]],200], [[],200],
+            [['data'=>['total'=>1,'items'=>[['id'=>'9']]]],200]] as [$body,$status]) {
+            Http::swap(new Factory);
+            Http::fake(['*' => Http::response($body, $status)]);
+            $result = app(AezaClient::class)->createServer(['name'=>'sn-svc-fixture']);
+            self::assertFalse($result['ok']);
+            self::assertTrue($result['manual']);
+            Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+        }
+    }
 }

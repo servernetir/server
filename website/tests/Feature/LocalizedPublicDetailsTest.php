@@ -47,6 +47,13 @@ final class LocalizedPublicDetailsTest extends TestCase
             $this->get('https://servernet.cloud/az'.$path)->assertNotFound();
         }
 
+        foreach (['/sitemap.xml', '/sitemaps/hardware.xml'] as $map) {
+            $xml = $this->get('https://servernet.cloud'.$map)->assertOk()->getContent();
+            foreach (['/parts/disk/test-disk', '/servers/test-model'] as $url) {
+                self::assertSame(1, substr_count($xml, '/fr'.$url.'</loc>'));
+                self::assertStringNotContainsString('/az'.$url.'</loc>', $xml);
+            }
+        }
         $this->get('https://servernet.cloud/fr/parts/ram/test-disk')->assertNotFound();
         $this->get('https://servernet.cloud/fr/parts/disk')->assertOk()->assertSee('/fr/parts/disk/test-disk');
         $this->get('https://servernet.cloud/fr/docs')->assertOk()->assertSee('/fr/docs/uploading-your-website');

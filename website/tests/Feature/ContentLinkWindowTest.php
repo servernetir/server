@@ -48,4 +48,15 @@ final class ContentLinkWindowTest extends TestCase
             'title' => 'Example', 'content' => '<a href="/../invalid">link</a>']);
         $this->artisan('links:content')->assertExitCode(1);
     }
+
+    public function test_only_real_links_are_audited_and_unavailable_market_anchors_preserve_text(): void
+    {
+        $html = '<a href="/en/vps/iran">Example</a><pre>&lt;a href="/not-real"&gt;</pre>';
+        $policy = \App\Services\EditorialPublication::class;
+        self::assertSame('Example<pre>&lt;a href="/not-real"&gt;</pre>', $policy::availableAnchors($html, 'en'));
+        self::assertSame($html, $policy::availableAnchors($html, 'fa'));
+        DB::table('posts')->insert(['id'=>1,'slug'=>'sample','category'=>'sample']);
+        DB::table('post_translations')->insert(['post_id'=>1,'locale'=>'en','title'=>'Example','content'=>$html]);
+        $this->artisan('links:content')->expectsOutputToContain('1 ·')->assertExitCode(0);
+    }
 }
