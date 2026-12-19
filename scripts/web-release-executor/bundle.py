@@ -114,6 +114,7 @@ import menu_server_catalog_scope as menu_server_catalog
 import localized_details_scope as localized_details
 import incident_reliability_scope as incident_reliability
 import cloud_prevention_scope as cloud_prevention
+import fleet_editorial_scope as fleet_editorial
 import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
 import editorial_localization_scope as editorial_localization
@@ -283,6 +284,7 @@ PROFILE_NAMES = {
     localized_details.RELEASE: localized_details.RELEASE + '-profile.json',
     incident_reliability.RELEASE: incident_reliability.RELEASE + '-profile.json',
     cloud_prevention.RELEASE: cloud_prevention.RELEASE + '-profile.json',
+    fleet_editorial.RELEASE: fleet_editorial.RELEASE + '-profile.json',
     aeza_renewal_watch.RELEASE: aeza_renewal_watch.RELEASE + '-profile.json',
     translated_reading_index.RELEASE: translated_reading_index.RELEASE + '-profile.json',
     editorial_localization.RELEASE: editorial_localization.RELEASE + '-profile.json',
@@ -506,7 +508,7 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      network_world.RELEASE,
                                      ping_brand.RELEASE,
                                      global_ping.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -717,6 +719,8 @@ def profile(release=RELEASE):
         require(incident_reliability.matches(enrolled, incident_reliability.PROFILE_DIGEST), 'invalid_incident_reliability_profile')
     if release == cloud_prevention.RELEASE:
         require(cloud_prevention.matches(enrolled, cloud_prevention.PROFILE_DIGEST), 'invalid_cloud_prevention_profile')
+    if release == fleet_editorial.RELEASE:
+        require(fleet_editorial.matches(enrolled, fleet_editorial.PROFILE_DIGEST), 'invalid_fleet_editorial_profile')
     if release == aeza_renewal_watch.RELEASE:
         require(aeza_renewal_watch.matches(enrolled, aeza_renewal_watch.PROFILE_DIGEST), 'invalid_aeza_renewal_watch_profile')
     if release == translated_reading_index.RELEASE:
@@ -1354,6 +1358,10 @@ def validate_scope(rows, enrolled):
     if release == cloud_prevention.RELEASE:
         require(cloud_prevention.matches(enrolled, cloud_prevention.PROFILE_DIGEST) and cloud_prevention.matches(rows, cloud_prevention.ROWS_DIGEST),
                 'invalid_cloud_prevention_scope')
+        return
+    if release == fleet_editorial.RELEASE:
+        require(fleet_editorial.matches(enrolled, fleet_editorial.PROFILE_DIGEST) and fleet_editorial.matches(rows, fleet_editorial.ROWS_DIGEST),
+                'invalid_fleet_editorial_scope')
         return
     if release == aeza_renewal_watch.RELEASE:
         require(aeza_renewal_watch.matches(enrolled, aeza_renewal_watch.PROFILE_DIGEST) and aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST),

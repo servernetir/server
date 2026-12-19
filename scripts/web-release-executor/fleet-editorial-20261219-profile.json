@@ -1,0 +1,25 @@
+{
+  "release": "fleet-editorial-20261219",
+  "repository": "servernetir/server",
+  "manifest_commit": "59e7932bad2287ebf426cb8cde8be450577f6a5e",
+  "git_source_commit": "4a930b14ceac305f801492287cbda21aa351d749",
+  "manifest_sha256": "374335e04b34ca44524597d13fbd419e761e660008610c6ccbcd63d5197bbe1b",
+  "overlay_sha256": "3a4f383b1dff3bd57cc06db85fa028311d631c07f3f7977f112573f7d2297d78",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/EditorialPublication.php",
+      "destination": "servernet_app/app/Services/EditorialPublication.php",
+      "sha256": "fb218d9f7fa95d7dfca5694fb2b01cfde645555a20f93ccb472752ebb00ad501"
+    },
+    {
+      "source": "website/app/Http/Controllers/Admin/FleetController.php",
+      "destination": "servernet_app/app/Http/Controllers/Admin/FleetController.php",
+      "sha256": "1cb96f1883495f1ef33ae5f5f7c56f772502d46f4d95e45780db815cb753ca9e"
+    },
+    {
+      "source": "website/resources/views/admin/fleet.blade.php",
+      "destination": "servernet_app/resources/views/admin/fleet.blade.php",
+      "sha256": "65190ca771cbeb45f0302c68d7306ef443a8aa4e4e438860560014db431bd720"
+    }
+  ]
+}
