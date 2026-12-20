@@ -68,8 +68,6 @@ class AccountController extends Controller
             'todo'         => $todo,
             'checkoutRecovery' => $checkoutRecovery,
             'openInvoices' => $openInvoices,
-            'credit'       => $customer->creditBalance(),
-            'recent'       => $customer->payments()->latest('id')->limit(5)->get(),
             // لاگ فعالیت و IP — حس پویایی و امنیت
             'activity'     => \Illuminate\Support\Facades\Schema::hasTable('activity_logs')
                 ? \App\Models\ActivityLog::where('customer_id', $customer->id)
@@ -117,8 +115,20 @@ class AccountController extends Controller
     {
         $customer = Auth::guard('customer')->user();
 
+        $financeTitle = match (app()->getLocale()) {
+            'fa' => 'مدیریت مالی', 'tr' => 'Finans yönetimi', 'az' => 'Maliyyə idarəetməsi',
+            'fr' => 'Espace financier', 'ar' => 'الإدارة المالية', 'ru' => 'Финансы',
+            default => 'Billing & finances',
+        };
+
         return [
-            'pnlActive' => $active,
+            'pnlActive' => $active === 'bank' ? 'invoices' : $active,
+            'financeTitle' => $financeTitle,
+            'paymentsTitle' => match (app()->getLocale()) {
+                'fa' => 'پرداخت‌های اخیر', 'tr' => 'Son ödemeler', 'az' => 'Son ödənişlər',
+                'fr' => 'Paiements récents', 'ar' => 'المدفوعات الأخيرة', 'ru' => 'Последние платежи',
+                default => 'Recent payments',
+            },
             'pnlUser'   => [
                 'name'   => $customer?->displayName() ?? '',
                 'code'   => $customer?->code ?? '',
@@ -181,8 +191,7 @@ class AccountController extends Controller
                     ],
                 ]] : []),
                 ['label' => __('ui.nav_finance'), 'items' => [
-                    ['key' => 'invoices', 'icon' => 'coins', 'label' => __('ui.nav_invoices'), 'url' => lroute('account.invoices')],
-                    ['key' => 'bank', 'icon' => 'db', 'label' => __('ui.nav_bank'), 'url' => lroute('account.bank')],
+                    ['key' => 'invoices', 'icon' => 'coins', 'label' => $financeTitle, 'url' => lroute('account.invoices')],
                     ...(\Illuminate\Support\Facades\Route::has('account.wallet-refunds') && $customer
                         && app(\App\Services\Finance\WalletRefunds::class)->visible($customer->id)
                         ? [['key' => 'wallet-refunds', 'icon' => 'coins', 'label' => __('refund.title'), 'url' => lroute('account.wallet-refunds')]] : []),

@@ -31,8 +31,8 @@
     </p>
   </div>
   <div class="pnl-acts">
-    <a class="pnl-btn primary" href="{{ lroute('account.topup') }}">
-      <svg class="icon"><use href="#i-coins"/></svg>{{ __('ui.pnl_add_credit') }}
+    <a class="pnl-btn primary" href="{{ lroute('account.invoices') }}">
+      <svg class="icon"><use href="#i-coins"/></svg>{{ $financeTitle }}
     </a>
   </div>
 </div>
@@ -44,66 +44,6 @@
 @endif
 
 {{-- ══ اعداد کلیدی ══ --}}
-@php
-  $walletLabels = [
-    'fa'=>['موجودی کل','رزروشده','قابل‌مصرف','جزئیات رزرو','سرویس','سایر رزروها','برآورد ساعت کامل با نرخ فعلی سرویس‌های فعال','رزرو بخشی از موجودی است و هنوز خرج نشده است.'],
-    'en'=>['Total balance','Reserved','Available','Reservation details','Service','Other reservations','Estimated full hours at current active service rates','Reserved funds are part of your balance and have not been spent.'],
-    'tr'=>['Toplam bakiye','Ayrılan','Kullanılabilir','Ayrılan tutarlar','Hizmet','Diğer ayrılan tutarlar','Aktif hizmetlerin güncel ücretleriyle tahmini tam saat','Ayrılan tutar bakiyenize dahildir ve henüz harcanmamıştır.'],
-    'az'=>['Ümumi balans','Ayrılmış','İstifadə üçün mövcud','Ayrılmış məbləğlər','Xidmət','Digər ayrılmış məbləğlər','Aktiv xidmətlərin cari tarifləri ilə təxmini tam saat','Ayrılmış vəsait balansa daxildir və hələ xərclənməyib.'],
-    'ru'=>['Общий баланс','В резерве','Доступно','Состав резерва','Услуга','Прочие резервы','Примерное число полных часов по текущим тарифам активных услуг','Резерв входит в баланс и ещё не списан.'],
-    'fr'=>['Solde total','Réservé','Disponible','Détail des réservations','Service','Autres réservations','Estimation en heures entières aux tarifs actuels des services actifs','Les fonds réservés font partie du solde et restent à débiter.'],
-    'ar'=>['الرصيد الإجمالي','المحجوز','المتاح','تفاصيل الحجز','الخدمة','حجوزات أخرى','عدد الساعات الكاملة المقدّر بأسعار الخدمات النشطة الحالية','المبلغ المحجوز جزء من الرصيد ولم يُخصم بعد.'],
-  ];
-  $wl = $walletLabels[app()->getLocale()] ?? $walletLabels['en'];
-  $walletOwner = auth('customer')->user();
-  [$walletTotal, $reserved, $reserves, $burn] = \Illuminate\Support\Facades\DB::transaction(function () use ($walletOwner) {
-      $wallet = app(\App\Services\Finance\Wallet::class);
-      $rows = [];
-      $rate = 0;
-      $hourly = $walletOwner->services()->where('billing_mode', 'hourly')
-          ->whereIn('status', \App\Services\Cloud\HourlyHold::HOLDING_STATUSES)
-          ->get(['id','billing_mode','status','hold_reserve_irt','hourly_rate_irt','provision_meta']);
-      foreach ($hourly as $item) {
-          $held = \App\Services\Cloud\HourlyHold::reservedFor($item);
-          if ($held > 0) $rows[$item->id] = $held;
-          if ($item->status === 'active' && !$item->hourlyBillingHeld()) {
-              $rate += max(0, (int) $item->hourly_rate_irt);
-          }
-      }
-      return [$wallet->balanceOf($walletOwner->id), $wallet->reservedOf($walletOwner->id), $rows, $rate];
-  });
-  $freeCredit = $walletTotal - $reserved;
-  $otherHeld = $reserved - array_sum($reserves);
-@endphp
-<section class="pnl-sec" data-wallet-overview>
-  <div class="pnl-sec-b">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px">
-      @foreach([$walletTotal, $reserved, $freeCredit] as $idx => $amount)
-        <div class="pnl-stat {{ $idx === 2 ? ($freeCredit > 0 ? 'is-ok' : 'is-warn') : '' }}">
-          <div class="pnl-stat-h">{{ $wl[$idx] }}</div>
-          <b class="pnl-num"><bdi>{{ invoice_money($amount) }}</bdi></b>
-        </div>
-      @endforeach
-    </div>
-    @if($burn > 0)
-      <p>{{ $wl[6] }} · <strong>{{ fa_num(intdiv(max(0, $freeCredit), $burn)) }}</strong></p>
-    @endif
-    @if($reserved > 0)
-      <details style="margin-block-start:12px">
-        <summary style="cursor:pointer;font-weight:600">{{ $wl[3] }}</summary>
-        <p>{{ $wl[7] }}</p>
-        @foreach($reserves as $sid => $held)
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;padding-block:5px">
-            <span>{{ $wl[4] }} <bdi dir="ltr">#{{ $sid }}</bdi></span><bdi>{{ invoice_money($held) }}</bdi>
-          </div>
-        @endforeach
-        @if($otherHeld > 0)
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap"><span>{{ $wl[5] }}</span><bdi>{{ invoice_money($otherHeld) }}</bdi></div>
-        @endif
-      </details>
-    @endif
-  </div>
-</section>
 <div class="pnl-stats" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">
   <a class="pnl-stat" href="{{ lroute('account.services') }}" style="text-decoration:none;color:inherit">
     <div class="pnl-stat-h"><svg class="icon"><use href="#i-server"/></svg>{{ __('ui.pnl_services') }}</div>
@@ -163,42 +103,6 @@
       </a>
     </div>
   </div>
-</section>
-
-{{-- ══ آخرین رویدادها ══ --}}
-<section class="pnl-sec">
-  <div class="pnl-sec-h">
-    <h2>{{ __('ui.pnl_activity') }}</h2>
-    @if($recent->isNotEmpty())<a class="pnl-more" href="{{ lroute('account.invoices') }}">{{ __('ui.pnl_all') }}</a>@endif
-  </div>
-
-  @if($recent->isEmpty())
-    <div class="pnl-sec-b">
-      <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:2">{{ __('ui.pnl_none_yet') }}</p>
-    </div>
-  @else
-    <div class="pnl-sec-b flush">
-      <div class="pnl-tw">
-        <table class="pnl-table">
-          <tbody>
-            @foreach($recent as $p)
-              <tr>
-                <td>{{ stime($p->created_at) }}</td>
-                <td>{{ $p->description() }}</td>
-                <td>
-                  @if($p->status === 'paid')<span class="pnl-pill ok">{{ __('ui.pnl_paid') }}</span>
-                  @elseif($p->status === 'canceled')<span class="pnl-pill mute">—</span>
-                  @elseif($p->status === 'failed')<span class="pnl-pill danger">✕</span>
-                  @else<span class="pnl-pill warn">…</span>@endif
-                </td>
-                <td class="num pnl-num">{{ invoice_money($p->amount, $p->currency_code) }}</td>
-              </tr>
-            @endforeach
-          </tbody>
-        </table>
-      </div>
-    </div>
-  @endif
 </section>
 
 {{-- ══ فعالیت و امنیت حساب ══ --}}
