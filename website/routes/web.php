@@ -3568,6 +3568,8 @@ Route::prefix('admin')->group(function () {
         Route::post('/crypto-wallets/{wallet}/toggle', [\App\Http\Controllers\Admin\CryptoWalletController::class, 'toggle'])->middleware('admin');
 
         // تنظیمات — مشخصات حساب بانکی شرکت
+        Route::get('/occasions', [\App\Support\Occasions::class, 'edit'])->middleware('admin')->name('admin.occasions');
+        Route::post('/occasions', [\App\Support\Occasions::class, 'save'])->middleware('admin');
         Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('admin.settings')->middleware('admin');
         Route::post('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->middleware('admin');
         Route::post('/settings/payment-visibility', [\App\Http\Controllers\Admin\SettingsController::class, 'paymentVisibility'])->middleware('admin');
