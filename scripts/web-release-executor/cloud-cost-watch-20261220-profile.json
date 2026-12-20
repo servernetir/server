@@ -1,0 +1,30 @@
+{
+  "release": "cloud-cost-watch-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "3b72c4733f9e4a7634afdb71a5b954c5e216ac72",
+  "git_source_commit": "b18724c17b469d2832f0a3dd8931c1275a33642a",
+  "manifest_sha256": "5e393f038ec93d59aba83a029ec342cd7208d90967827192b351d0e577e7d878",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/admin/partials/cloud-cost-watch.blade.php",
+      "destination": "servernet_app/resources/views/admin/partials/cloud-cost-watch.blade.php",
+      "sha256": "426b2a6f2abe364ae28a5b0493db809730e2d39aa968044430d51e2a1288ca30"
+    },
+    {
+      "source": "website/app/Services/Cloud/CloudSuspensionAudit.php",
+      "destination": "servernet_app/app/Services/Cloud/CloudSuspensionAudit.php",
+      "sha256": "2f683bf1740bf9a7ac3fcd6d1f065eb6e2b9052d892f78c4ea4d34dd525ffd68"
+    },
+    {
+      "source": "website/app/Services/Finance/CloudCostWatch.php",
+      "destination": "servernet_app/app/Services/Finance/CloudCostWatch.php",
+      "sha256": "dd6ad6827bceb4b76a8e1eb153c01fd0389d3356f28fd9aefd80700ba613aefd"
+    },
+    {
+      "source": "website/resources/views/admin/finance.blade.php",
+      "destination": "servernet_app/resources/views/admin/finance.blade.php",
+      "sha256": "7719ab7f37c529193d13b69583deb357a1aab8eb0ebc7a91395c028ea48bc551"
+    }
+  ]
+}
