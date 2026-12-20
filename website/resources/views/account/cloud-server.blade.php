@@ -418,6 +418,9 @@
           && $inst->arvanWindowsConsoleAvailable();
     @endphp
 
+    @if($gpuApp && $inst->provider === 'salad')
+      @include('account.partials.gpu-template')
+    @endif
     @if($notebook)
       @include('account.partials.gpu-workspace')
     @elseif($gpuApp)

@@ -230,4 +230,32 @@ class GpuWorkspaceTest extends CloudProvisionTest
         $request($make($fp, $s->id))->assertForbidden();
         Http::assertSentCount(6);
     }
+
+    public function test_private_gpu_recipes(): void
+    {
+        [$s,$i] = $this->notebook();
+        $path = storage_path('app/private/gpu-templates/'.$s->customer_id.'.enc');
+        $this->assertFileDoesNotExist($path);
+        try {
+            $url = route('account.cloud.gpu-template',$s);
+            $i->update(['status'=>'off']);
+            $this->post($url,['slot'=>1,'task'=>'save','models'=>[0,2],'title'=>'my-private-template'])->assertRedirect();
+            $this->assertStringNotContainsString('my-private-template',file_get_contents($path));
+            $this->get(route('account.cloud.show',$s))->assertOk()->assertSee('my-private-template');
+            $this->post($url,['slot'=>1,'task'=>'save','models'=>[0]])->assertStatus(409);
+            $this->post($url,['slot'=>2,'task'=>'save','extra'=>'[["http://example.org","../x",1,"abc"]]'])->assertStatus(422);
+            $download = ['slot'=>1,'task'=>'download'];
+            $r=$this->post($url,$download)->assertOk()->assertDontSee('notebook-fixture')->assertSee('pika_h3')->assertDontSee('wan2.2_s2v');
+            $this->assertSame(4,json_decode($r->getContent(),true)['nbformat']);
+            $this->actingAs($this->customer(),'customer');
+            $this->post($url,$download)->assertNotFound();
+            $this->actingAs($s->customer,'customer');
+            $this->post($url,['slot'=>1,'task'=>'remove'])->assertRedirect();
+            $this->post($url,$download)->assertNotFound();
+            $this->assertSame('off',$i->fresh()->status);
+            Http::assertNothingSent();
+        } finally {
+            if (is_file($path)) unlink($path);
+        }
+    }
 }

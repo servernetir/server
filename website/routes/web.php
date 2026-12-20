@@ -550,6 +550,8 @@ $site = function (): void {
 
         // مدیریتِ سرورِ ابری — روشن/خاموش، نصبِ دوباره، رمز، کنسول، نمودارِ مصرف.
         // عملیاتِ حساس همه POST‌اند تا با یک لینکِ جعلی (CSRF/prefetch) اجرا نشوند.
+        Route::post('/cloud/{service}/gpu-template', [\App\Services\Cloud\GpuTemplate::class, 'change'])
+            ->middleware('throttle:20,1')->name('cloud.gpu-template');
         Route::get('/cloud/{service}', [Account\CloudServerController::class, 'show'])->name('cloud.show');
         Route::post('/cloud/{service}/gpu-ssh', [\App\Services\Cloud\GpuSshAccess::class, 'change'])
             ->name('cloud.gpu-ssh')->middleware('throttle:10,1,gpu-ssh-keys:');
