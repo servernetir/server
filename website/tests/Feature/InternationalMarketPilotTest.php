@@ -117,7 +117,7 @@ class InternationalMarketPilotTest extends TestCase
                 $cta = $xpath->query('//main//a[contains(concat(" ", normalize-space(@class), " "), " market-cta ")]');
                 $this->assertSame(1, $cta->length);
                 $this->assertSame(route($definition['catalog'], $definition['params']), $cta->item(0)->getAttribute('href'));
-                $this->assertSame(route('en.login', [], false), $xpath->evaluate('string(//header//a[@class="login-btn"]/@href)'));
+                $this->assertSame(url('/en/login?panel_lang='.$locale), $xpath->evaluate('string(//header//a[@class="login-btn"]/@href)'));
                 $this->assertSame(0, $xpath->query('//form')->length, $path.' must not embed an account or checkout form');
                 $this->assertSame($content['pages'][$key]['title'], trim($xpath->evaluate('string(//main//h1)')));
                 $this->assertSame($content['pages'][$key]['description'], $xpath->evaluate('string(//head/meta[@name="description"]/@content)'));
