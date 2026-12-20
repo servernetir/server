@@ -58,6 +58,7 @@ import supplier_watch_scope as supplier_watch
 import vpstc_reconcile_scope as vpstc_reconcile
 import cloud_cost_watch_scope as cloud_cost_watch
 import aeza_paid_renewal_scope as aeza_paid_renewal
+import iran_catalog_switch_scope as iran_catalog_switch
 import aeza_renewal_watch_scope as aeza_renewal_watch
 import translated_reading_index_scope as translated_reading_index
 import editorial_localization_scope as editorial_localization
@@ -496,6 +497,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_cloud_cost_watch_transaction_scope')
     if release == aeza_paid_renewal.RELEASE and not aeza_paid_renewal.matches(rows, aeza_paid_renewal.ROWS_DIGEST):
         raise ReleaseError('invalid_aeza_paid_renewal_transaction_scope')
+    if release == iran_catalog_switch.RELEASE and not iran_catalog_switch.matches(rows, iran_catalog_switch.ROWS_DIGEST):
+        raise ReleaseError('invalid_iran_catalog_switch_transaction_scope')
     if release == aeza_renewal_watch.RELEASE and not aeza_renewal_watch.matches(rows, aeza_renewal_watch.ROWS_DIGEST):
         raise ReleaseError('invalid_aeza_renewal_watch_transaction_scope')
     if release == translated_reading_index.RELEASE and not translated_reading_index.matches(rows, translated_reading_index.ROWS_DIGEST):

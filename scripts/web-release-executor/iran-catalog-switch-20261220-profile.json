@@ -1,0 +1,20 @@
+{
+  "release": "iran-catalog-switch-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "402d564bd26d765281ca82651b867bb08a4f7a11",
+  "git_source_commit": "481a3962e86d97b2d07fafdcc58bf312c3114143",
+  "manifest_sha256": "8ff3bdbb369e9868f06d85169515c67f0038599ea2653a28a5c579d1522fa304",
+  "overlay_sha256": "fcfdd9fa454b720a8ded1e1528326797bd664a3d4623b61377acde56f7fadf7f",
+  "git_blobs": [
+    {
+      "source": "website/app/Providers/AppServiceProvider.php",
+      "destination": "servernet_app/app/Providers/AppServiceProvider.php",
+      "sha256": "dab370ded3ca853f08f2c7ea0ce3f0df2442b19b9b9da44539db84a1b6e6691d"
+    },
+    {
+      "source": "website/app/Services/Customer/IranSalesVisibility.php",
+      "destination": "servernet_app/app/Services/Customer/IranSalesVisibility.php",
+      "sha256": "65035df7666e03a423b143cfb991ae0b5d2086236b2e5de7659c8016314a4514"
+    }
+  ]
+}
