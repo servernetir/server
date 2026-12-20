@@ -3,13 +3,8 @@
 
 @section('panel')
 
-<div class="pnl-head">
-  <div>
-    <h1 class="dash-h">{{ __('ui.pnl_bank_title') }}</h1>
-    <p>{{ __('ui.pnl_bank_why') }}</p>
-  </div>
-</div>
-
+<div class="sn-workbench fin">
+@include('account.partials.finance', ['bankTab' => true])
 @if(session('ok'))
   <div class="pnl-sec" style="border-color:var(--ok-line)">
     <div class="pnl-sec-b" style="color:var(--ok);font-size:13.5px">{{ \App\Support\PanelText::text(session('ok')) }}</div>
@@ -27,6 +22,7 @@
 {{-- ══ حساب‌های ثبت‌شده ══
      کارت به‌جای جدول: یک حساب بانکی چند مقدار بلند دارد (شبا ۲۶ نویسه) که
      در جدول ستون را می‌شکند. کارت هر حساب را مستقل و خوانا نگه می‌دارد. --}}
+<div class="fin-accounts">
 @foreach($accounts as $a)
 <section class="pnl-sec">
   <div class="pnl-sec-h">
@@ -69,9 +65,10 @@
   </div>
 </section>
 @endforeach
+</div>
 
 {{-- ══ افزودن ══ --}}
-<section class="pnl-sec">
+<section class="pnl-sec" id="add-bank">
   <div class="pnl-sec-h"><h2>{{ __('ui.pnl_bank_add') }}</h2></div>
   <div class="pnl-sec-b">
 
@@ -194,4 +191,5 @@
 }
 </style>
 
+</div>
 @endsection
