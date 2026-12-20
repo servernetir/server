@@ -31,7 +31,8 @@ final class Occasions
             $s=self::settings();
             $now=$at??Clock::now(self::TZ);
             $day=$now->toDateString();
-            foreach($s['events'] as $key=>$event){
+            foreach(['birthday','joined','yalda','nowruz','newyear','christmas'] as $key){
+                $event=$s['events'][$key];
                 if(empty($event[$customer?'dashboard':'site'])) continue;
                 if(isset($event['start'])){
                     if($day<$event['start']||$day>$event['end']) continue;
@@ -43,7 +44,9 @@ final class Occasions
                     $end=$now->startOfDay()->addDay();
                 }
                 $row=self::EVENTS[$key];
-                return ['icon'=>$row[0],'text'=>$row[['fa'=>1,'en'=>2,'tr'=>3,'az'=>4,'ru'=>5,'fr'=>6,'ar'=>7][substr($lang,0,2)]??2],
+                $winter=$s['events']['christmas'];
+                $hat=!empty($winter[$customer?'dashboard':'site']) && $day>=$winter['start'] && $day<=$winter['end'] && in_array($key,['christmas','newyear'],true);
+                return ['hat'=>$hat,'icon'=>$row[0],'text'=>$row[['fa'=>1,'en'=>2,'tr'=>3,'az'=>4,'ru'=>5,'fr'=>6,'ar'=>7][substr($lang,0,2)]??2],
                     'end'=>$end->timestamp,'mouse'=>$s['mouse']];
             }
         } catch(\Throwable $e){report($e);}
@@ -61,11 +64,6 @@ final class Occasions
             foreach(['start','end'] as $field)$e[$field]=$r->input("$key.$field");
         }
         unset($e);
-        foreach($s['events'] as $a=>$x)foreach($s['events'] as $b=>$y){
-            if($a>=$b||!isset($x['start'],$y['start']))continue;
-            if((($x['site']&&$y['site'])||($x['dashboard']&&$y['dashboard']))&&$x['start']<=$y['end']&&$y['start']<=$x['end'])
-                return back()->withInput()->withErrors(['dates'=>'بازهٔ دو مناسبت در یک محل نمایش هم‌پوشانی دارد.']);
-        }
         \Illuminate\Support\Facades\File::replace(self::path(),json_encode($s,JSON_THROW_ON_ERROR),0600);
         \App\Http\Middleware\PageCache::purge();
         return back()->with('occasion_saved',true);
