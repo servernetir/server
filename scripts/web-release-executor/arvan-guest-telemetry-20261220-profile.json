@@ -1,0 +1,30 @@
+{
+  "release": "arvan-guest-telemetry-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "fed6baba8a8d2960f5e73005b8b8c7081599b8f3",
+  "git_source_commit": "784c8694864e6f87f6f00f0f4eb81a5ee1993a80",
+  "manifest_sha256": "9bcadda3ac94a4465937512f143a98f75bfd25f200a6fe6d4c0992ef2bf68141",
+  "overlay_sha256": "26026e10102ab0bcbbd69aa5bac08ca4f9ef175a5d34ceb5aaae8873fe58d36c",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Cloud/ArvanGuestTelemetry.php",
+      "destination": "servernet_app/app/Services/Cloud/ArvanGuestTelemetry.php",
+      "sha256": "2eced2d52cd73d0268a4b2165dbf4391348b7d88772d818f1db6228cb9efb507"
+    },
+    {
+      "source": "website/app/Services/Cloud/ArvanClient.php",
+      "destination": "servernet_app/app/Services/Cloud/ArvanClient.php",
+      "sha256": "2f9d44d97ca711fadae2b2b430405d0630b1f5849195c2ce3f35b2176c41daff"
+    },
+    {
+      "source": "website/app/Services/Cloud/ArvanMonitoringHealth.php",
+      "destination": "servernet_app/app/Services/Cloud/ArvanMonitoringHealth.php",
+      "sha256": "4a3fe0768bcf0a78703e42672e20e151ccc7a6d32dd6e7d9319e7946bd7c6e5a"
+    },
+    {
+      "source": "website/routes/web.php",
+      "destination": "servernet_app/routes/web.php",
+      "sha256": "3c46ff1c0b73065e5ed8fb431315883358d323a2e14742250ed9e20aa37e5910"
+    }
+  ]
+}
