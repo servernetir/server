@@ -42,7 +42,7 @@ final class CloudCostWatch
             $running = $power === 'running' || (! $receipt && $vm->status === 'running');
             $uncovered = false;
             if ($owned && ! $s->isHourly() && ! $s->isInternalInfrastructure() && $s->price > 0) {
-                if (! $bill) { $codes[] = 'no_bill'; }
+                if (! $bill && ! $s->isDead()) { $codes[] = 'no_bill'; }
                 if ($running && $due && $due < $today && $bill && $bill->status !== 'paid' && $bill->total > $bill->paid) {
                     $codes[] = 'overdue';
                     $uncovered = true;
@@ -57,17 +57,18 @@ final class CloudCostWatch
             if (! $remote && $expiry) {
                 try { $remote = Carbon::parse($expiry)->toDateString(); } catch (\Throwable) { $codes[] = 'unverified'; }
             }
-            if ($remote && $due && $remote < $due && ! $s->isHourly()) { $codes[] = 'short'; }
+            if ($remote && $due && $remote < $due && ! $s->isHourly() && ! $s->isDead()) { $codes[] = 'short'; }
             if (isset($monitor['issues'][$id]) && $vm->provider === 'arvan') { $codes[] = 'monitor'; }
             if (! $codes) { continue; }
-            $risk = $uncovered || in_array('running', $codes, true) || ($running && ! $owned);
+            $risk = $power === 'running' && ($uncovered || $suspended || ! $owned);
+            if ($running && ! $power && ($uncovered || ! $owned || $s?->isDead())) { $codes[] = 'local_only'; }
             $cost = $s?->cloudPlan?->provider === $vm->provider ? (int) $s->cloudPlan->cost_eur_cents : 0;
             if ($risk) {
                 $exposed++;
                 if ($cost > 0) { $monthly += $cost; } else { $missing++; }
             }
-            $priority = $risk || array_intersect($codes, ['advanced','short','paid_check','urgent','orphan','closed']) ? 0 : ($codes === ['hold'] ? 2 : 1);
-            $rows[] = ['service' => $id, 'customer' => $owned ? $s->customer_id : null, 'provider' => $vm->provider,
+            $priority = $risk || array_intersect($codes, ['advanced','short','paid_check','urgent','orphan','overdue']) ? 0 : ($codes === ['hold'] ? 2 : 1);
+            $rows[] = ['instance' => $vm->id, 'service' => $id, 'customer' => $owned ? $s->customer_id : null, 'provider' => $vm->provider,
                 'state' => $s?->status, 'local' => $vm->status, 'receipt' => $receipt, 'monitor' => $monitor['issues'][$id] ?? null,
                 'bill' => $bill, 'due' => $due, 'remote' => $remote, 'codes' => array_unique($codes),
                 'risk' => $risk, 'priority' => $priority, 'cost' => $cost];
