@@ -403,6 +403,10 @@ if (! function_exists('lroute')) {
         }
 
         if ($language = request()->attributes->get('account_display_language')) {
+            if (str_starts_with($name, 'login.') || str_starts_with($name, 'register.')
+                || str_starts_with($name, 'google.') || in_array($name, ['login', 'register'], true)) {
+                return route('en.'.$name, $params);
+            }
             if (str_starts_with($name, 'account.') || $name === 'logout') {
                 return route('en.'.$name, $params);
             }
@@ -478,6 +482,14 @@ if (! function_exists('console_lroute')) {
             : (\App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '');
         // route(..., absolute:false) مسیر بدون میزبان می‌دهد؛ میزبان کنسول را جلو می‌گذاریم
         $path = route($prefix.$name, $params, false);
+
+        $language = app()->getLocale();
+        if (in_array($name, ['login', 'register', 'account.home'], true)
+            && in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
+            && ! request()->is('en/account', 'en/account/*', 'en/login*', 'en/register*')) {
+            $path = url()->query('https://console.servernet.cloud'.$path, ['panel_lang' => $language]);
+            return $path;
+        }
 
         return 'https://console.servernet.cloud'.$path;
     }

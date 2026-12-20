@@ -23,7 +23,7 @@
                 @endforeach
             </nav>
             <div class="header-actions">
-                <a class="login-btn" href="{{ $marketLoginUrl }}"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>{{ $marketContent['login'] }}</span></a>
+                <a class="login-btn" href="{{ url()->query($marketLoginUrl, ['panel_lang' => $marketLocale]) }}"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>{{ $marketContent['login'] }}</span></a>
             </div>
         </div>
     </header>

@@ -123,6 +123,7 @@ import aeza_paid_renewal_scope as aeza_paid_renewal
 import account_languages_scope as account_languages
 import account_dictionaries_scope as account_dictionaries
 import panel_menu_scope as panel_menu
+import auth_language_scope as auth_language
 import iran_catalog_switch_scope as iran_catalog_switch
 import arvan_guest_telemetry_scope as arvan_guest_telemetry
 import aeza_renewal_watch_scope as aeza_renewal_watch
@@ -303,6 +304,7 @@ PROFILE_NAMES = {
     account_languages.RELEASE: account_languages.RELEASE + '-profile.json',
     account_dictionaries.RELEASE: account_dictionaries.RELEASE + '-profile.json',
     panel_menu.RELEASE: panel_menu.RELEASE + '-profile.json',
+    auth_language.RELEASE: auth_language.RELEASE + '-profile.json',
     iran_catalog_switch.RELEASE: iran_catalog_switch.RELEASE + '-profile.json',
     arvan_guest_telemetry.RELEASE: arvan_guest_telemetry.RELEASE + '-profile.json',
     aeza_renewal_watch.RELEASE: aeza_renewal_watch.RELEASE + '-profile.json',
@@ -528,7 +530,7 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      network_world.RELEASE,
                                      ping_brand.RELEASE,
                                      global_ping.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, vpstc_live_rate.RELEASE, supplier_watch.RELEASE, vpstc_reconcile.RELEASE, cloud_cost_watch.RELEASE, aeza_paid_renewal.RELEASE, iran_catalog_switch.RELEASE, panel_menu.RELEASE, account_dictionaries.RELEASE, account_languages.RELEASE, arvan_guest_telemetry.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, vpstc_live_rate.RELEASE, supplier_watch.RELEASE, vpstc_reconcile.RELEASE, cloud_cost_watch.RELEASE, aeza_paid_renewal.RELEASE, iran_catalog_switch.RELEASE, auth_language.RELEASE, panel_menu.RELEASE, account_dictionaries.RELEASE, account_languages.RELEASE, arvan_guest_telemetry.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -757,6 +759,8 @@ def profile(release=RELEASE):
         require(account_dictionaries.matches(enrolled, account_dictionaries.PROFILE_DIGEST), 'invalid_account_dictionaries_profile')
     if release == panel_menu.RELEASE:
         require(panel_menu.matches(enrolled, panel_menu.PROFILE_DIGEST), 'invalid_panel_menu_profile')
+    if release == auth_language.RELEASE:
+        require(auth_language.matches(enrolled, auth_language.PROFILE_DIGEST), 'invalid_auth_language_profile')
     if release == iran_catalog_switch.RELEASE:
         require(iran_catalog_switch.matches(enrolled, iran_catalog_switch.PROFILE_DIGEST), 'invalid_iran_catalog_switch_profile')
     if release == arvan_guest_telemetry.RELEASE:
@@ -1434,6 +1438,10 @@ def validate_scope(rows, enrolled):
     if release == panel_menu.RELEASE:
         require(panel_menu.matches(enrolled, panel_menu.PROFILE_DIGEST) and panel_menu.matches(rows, panel_menu.ROWS_DIGEST),
                 'invalid_panel_menu_scope')
+        return
+    if release == auth_language.RELEASE:
+        require(auth_language.matches(enrolled, auth_language.PROFILE_DIGEST) and auth_language.matches(rows, auth_language.ROWS_DIGEST),
+                'invalid_auth_language_scope')
         return
     if release == iran_catalog_switch.RELEASE:
         require(iran_catalog_switch.matches(enrolled, iran_catalog_switch.PROFILE_DIGEST) and iran_catalog_switch.matches(rows, iran_catalog_switch.ROWS_DIGEST),

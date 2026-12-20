@@ -1,0 +1,45 @@
+{
+  "release": "auth-language-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "ba140b82f1249a4f13ed061f66af62ce92131333",
+  "git_source_commit": "ca7328267c7bb3d6224035a63f45f0d3a384b8f5",
+  "manifest_sha256": "0fd4a53cfa7f7fe3aad7b8f78a1b4b4be8525e290d30ebddd5fe44b142eb9d3d",
+  "overlay_sha256": "cbfb56662b36835379f3afa19c17db3f709473428c7e8cbcccb91f722e90bba6",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Middleware/SetLocale.php",
+      "destination": "servernet_app/app/Http/Middleware/SetLocale.php",
+      "sha256": "a66f5772c8a437d87670c66ef493a61ae2102165ec7921cc99e37c265c08d63f"
+    },
+    {
+      "source": "website/app/helpers.php",
+      "destination": "servernet_app/app/helpers.php",
+      "sha256": "23f95976d37c39a2da67452d6c021f1a4827ba4dd80059d271cf58e3768a1988"
+    },
+    {
+      "source": "website/app/Support/InternationalMarket.php",
+      "destination": "servernet_app/app/Support/InternationalMarket.php",
+      "sha256": "b1b92ffaef325a2fd04588227f90f9d8e7f6c2377f3ab39d2ed9c07dc8be633e"
+    },
+    {
+      "source": "website/resources/views/partials/header.blade.php",
+      "destination": "servernet_app/resources/views/partials/header.blade.php",
+      "sha256": "60a448e529432fb7fa7be5a6efc8af3e340e4f17c92e090c8abca10eb41d5758"
+    },
+    {
+      "source": "website/resources/views/partials/language-switcher.blade.php",
+      "destination": "servernet_app/resources/views/partials/language-switcher.blade.php",
+      "sha256": "a629c637b4441b1f179ae160e2c3633348a6596fe195072f98e72973d45b45b8"
+    },
+    {
+      "source": "website/app/Providers/AppServiceProvider.php",
+      "destination": "servernet_app/app/Providers/AppServiceProvider.php",
+      "sha256": "929617b88a91034bf98dd69871e36e8c189d3d919c917958ba59813fbe88cd18"
+    },
+    {
+      "source": "website/resources/views/partials/public-market-header.blade.php",
+      "destination": "servernet_app/resources/views/partials/public-market-header.blade.php",
+      "sha256": "6152d0eaf10ed533fa65e3405c9df4213461bae2f0f90205287e1cdee23f607f"
+    }
+  ]
+}

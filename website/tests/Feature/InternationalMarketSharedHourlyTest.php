@@ -64,7 +64,7 @@ class InternationalMarketSharedHourlyTest extends TestCase
             if (in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
                 $response->assertViewHas('marketFullHome', true);
                 // Ordering and sign-in hand off to the English site.
-                $this->assertSame('https://console.servernet.cloud/en/login', $dom->evaluate('string(//a[@class="login-btn"]/@href)'));
+                $this->assertSame('https://console.servernet.cloud/en/login?panel_lang='.$locale, $dom->evaluate('string(//a[@class="login-btn"]/@href)'));
                 $this->assertSame(0, $dom->query('//main//a[starts-with(@href,"'.url('/'.$locale.'/account').'")]')->length);
             }
         }
