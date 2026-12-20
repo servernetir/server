@@ -300,5 +300,8 @@ if ($ids) {
 <script src="{{ asset_ver('assets/js/server-menu.js') }}" defer></script>
 <script src="{{ asset_ver('assets/js/site-select.js') }}" defer></script>
 @endunless
+@if(in_array(request()->getHost(), ['servernet.cloud','www.servernet.cloud'], true) && ($atlasPublic || $isCompactMarket) && ! $__env->hasSection('console') && ! $__env->hasSection('private_report') && !preg_match('~^(?:(?:en|tr|ru|fr|az|ar|fa)/)?(?:account|admin|login|register|password|checkout|cart|order|payment|oauth|system|api)(?:/|$)~', request()->path()))
+@include('partials.sn-winter27',['dashboard'=>false,'occasion'=>\App\Support\Occasions::active($documentLocale)])
+@endif
 </body>
 </html>
