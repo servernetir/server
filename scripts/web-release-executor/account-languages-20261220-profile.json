@@ -1,0 +1,40 @@
+{
+  "release": "account-languages-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "77b5cab7d001585fe638a8b792c6f41b3913fddb",
+  "git_source_commit": "76b8a88cbad6a11e6a62fd72516a18498f013edf",
+  "manifest_sha256": "697c7bf38e20b8f4fb3f6c2ad4e1f7c8857a66af5b62ed17c27c4ef3dfbb1b33",
+  "overlay_sha256": "4a144c6a9a946d487c261cfe870b1f48b9032597eb4228397a86429c59ced8ae",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Middleware/SetLocale.php",
+      "destination": "servernet_app/app/Http/Middleware/SetLocale.php",
+      "sha256": "1a05f344d22db872bdf6b83a9a921dfd56faa0b54c4f6275edc232e78be63938"
+    },
+    {
+      "source": "website/app/Providers/AppServiceProvider.php",
+      "destination": "servernet_app/app/Providers/AppServiceProvider.php",
+      "sha256": "fd9b3c8eba2ba118bd40c441fb0a0148a4450b167d8c6a8d241221ba7f942eb4"
+    },
+    {
+      "source": "website/app/Support/CustomerMessage.php",
+      "destination": "servernet_app/app/Support/CustomerMessage.php",
+      "sha256": "21ed3d7cc0d3062c11efd3697e3e47c998e9773d071cb328cbb296c09a2e5b73"
+    },
+    {
+      "source": "website/app/helpers.php",
+      "destination": "servernet_app/app/helpers.php",
+      "sha256": "93a362296ad88880e23aa718fcc8540913dafde98ee40872b29531f2c1e9b0ce"
+    },
+    {
+      "source": "website/resources/views/account/home.blade.php",
+      "destination": "servernet_app/resources/views/account/home.blade.php",
+      "sha256": "04657ccd9673c4330cb6f09be57b136c6386d1c02571ea63a2846ed44cccc347"
+    },
+    {
+      "source": "website/resources/views/partials/language-switcher.blade.php",
+      "destination": "servernet_app/resources/views/partials/language-switcher.blade.php",
+      "sha256": "f9b8e844c9fba3082a0c277295583160a78c6dd1b8f6436de3afe7d9c37a849a"
+    }
+  ]
+}
