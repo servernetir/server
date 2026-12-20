@@ -60,6 +60,7 @@ import cloud_cost_watch_scope as cloud_cost_watch
 import aeza_paid_renewal_scope as aeza_paid_renewal
 import account_languages_scope as account_languages
 import account_dictionaries_scope as account_dictionaries
+import panel_menu_scope as panel_menu
 import iran_catalog_switch_scope as iran_catalog_switch
 import arvan_guest_telemetry_scope as arvan_guest_telemetry
 import aeza_renewal_watch_scope as aeza_renewal_watch
@@ -504,6 +505,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_account_languages_transaction_scope')
     if release == account_dictionaries.RELEASE and not account_dictionaries.matches(rows, account_dictionaries.ROWS_DIGEST):
         raise ReleaseError('invalid_account_dictionaries_transaction_scope')
+    if release == panel_menu.RELEASE and not panel_menu.matches(rows, panel_menu.ROWS_DIGEST):
+        raise ReleaseError('invalid_panel_menu_transaction_scope')
     if release == iran_catalog_switch.RELEASE and not iran_catalog_switch.matches(rows, iran_catalog_switch.ROWS_DIGEST):
         raise ReleaseError('invalid_iran_catalog_switch_transaction_scope')
     if release == arvan_guest_telemetry.RELEASE and not arvan_guest_telemetry.matches(rows, arvan_guest_telemetry.ROWS_DIGEST):

@@ -49,15 +49,6 @@
         <div class="pnl-card">
           <button type="button" class="pnl-nav-close" id="pnl-close">{{ __('ui.close') }}</button>
 
-          <div class="pnl-me">
-            @include('panel.avatar', ['user' => $pnlUser])
-            <span class="pnl-me-t">
-              <b>{{ $pnlUser['name'] ?? '' }}</b>
-              <small dir="ltr">{{ $pnlUser['code'] ?? '' }}</small>
-            </span>
-          </div>
-
-
           <nav class="pnl-nav">
             @foreach($pnlNav as $group)
               @if(!empty($group['label']))

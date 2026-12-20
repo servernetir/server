@@ -1,0 +1,15 @@
+{
+  "release": "panel-menu-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "128bebb5aa46271619530a720c28d846c79b790e",
+  "git_source_commit": "ccca6ee6ab2ad9e1716ca3719b8b698b8ade886d",
+  "manifest_sha256": "7d3406ab1233c02b194c453cadd54a1b62bfa77084c6ea9cafa9968a76563f5a",
+  "overlay_sha256": "529544a75c38e42c2376aa487c06eb02f71f2e4e6162ed512e093fe4d8814659",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/panel/layout.blade.php",
+      "destination": "servernet_app/resources/views/panel/layout.blade.php",
+      "sha256": "1ca2e28509070d36e739d26903747abde665e0815d86f6bd2759d57b5a07aa61"
+    }
+  ]
+}
