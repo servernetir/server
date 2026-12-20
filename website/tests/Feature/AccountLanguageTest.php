@@ -16,7 +16,11 @@ class AccountLanguageTest extends TestCase
         $customer = Customer::create(['email' => 'locale@example.test', 'phone' => '09123456789',
             'password' => 'test-only', 'status' => 'active', 'locale' => 'fa']);
         $this->actingAs($customer, 'customer');
-        $home = $this->get('/account')->assertOk();
+        $home = $this->get('/account')->assertOk()
+            ->assertDontSee('class="pnl-me"', false)
+            ->assertSee('class="pnl-nav"', false)
+            ->assertSee('id="pnl-close"', false)
+            ->assertSee('class="dash-h"', false);
         foreach (['az', 'ru', 'fr', 'ar'] as $lang) {
             $this->assertSame(2, substr_count($home->getContent(), 'panel_lang='.$lang));
             $dir = $lang === 'ar' ? 'rtl' : 'ltr';
