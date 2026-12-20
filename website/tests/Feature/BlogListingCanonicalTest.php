@@ -134,7 +134,9 @@ class BlogListingCanonicalTest extends TestCase
 
         $this->assertStringContainsString('<meta name="robots" content="noindex,follow">', $html);
         $this->assertStringNotContainsString('rel="canonical"', $html);
-        $this->assertStringNotContainsString('hreflang=', $html);
+        // A localized login anchor is not an alternate version of search results.
+        $this->assertDoesNotMatchRegularExpression('/<link\b[^>]*\bhreflang\s*=/i', $html);
+        $this->assertDoesNotMatchRegularExpression('/<a\b[^>]*\brel="alternate"[^>]*>/i', $html);
     }
 
     /** دستهٔ ناشناخته کلِ فهرست را رندر می‌کند، پس canonicalش هم باید همان باشد. */
