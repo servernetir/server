@@ -80,7 +80,11 @@ class AccountPanelTest extends TestCase
         $done = $this->customer();
         [, $html] = $this->render($done, '/account');
         $this->assertStringNotContainsString(__('ui.pnl_todo'), $html);
-        $this->assertStringContainsString(__('ui.nav_bank'), $html);
+        // Bank accounts now live in the finance workspace.
+        $this->assertStringContainsString(lroute('account.invoices'), $html);
+        [, $finance] = $this->render($done, '/account/invoices');
+        $this->assertStringContainsString(lroute('account.bank'), $finance);
+        $this->assertStringContainsString(__('ui.nav_bank'), $finance);
     }
 
     public function test_an_unpaid_invoice_appears_as_pending_work(): void
