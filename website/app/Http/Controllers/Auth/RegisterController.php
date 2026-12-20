@@ -430,7 +430,7 @@ class RegisterController extends Controller
             $request->session()->forget('reg');
 
             return redirect()->route($this->rp().'register')
-                ->withErrors(['phone' => 'اعتبار تأیید شماره تمام شد. از ابتدا شروع کنید.']);
+                ->withErrors(['phone' => __('customer-flow.phone')]);
         }
 
         // ── دروازهٔ سوم: سقف تعداد استعلام پولی برای این شماره ──

@@ -710,7 +710,7 @@ class Service extends Model
         | گزارشِ کارفرما: «کاربر ساعتی خریده ولی در پنل ماهانه نوشته بود».
         */
         if ($this->isHourly()) {
-            return app()->getLocale() === 'fa' ? 'ساعتی' : 'Hourly';
+            return __('ui.cvb_mode_hourly');
         }
 
         return self::labelFor((string) $this->cycle);

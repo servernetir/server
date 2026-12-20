@@ -1,6 +1,6 @@
 @php
     $loc = app()->getLocale();
-    $rtl = $loc === 'fa';
+    $rtl = locale_direction($loc) === 'rtl';
 @endphp
 <!doctype html>
 <html lang="{{ $loc }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">

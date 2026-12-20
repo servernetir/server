@@ -1,0 +1,140 @@
+{
+  "release": "checkout-language-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "20847ca52625d234bd30ada0464f9694e98a8d14",
+  "git_source_commit": "8f5af952957b7d0e59dd73a435a07f1d4afa82de",
+  "manifest_sha256": "854b35574eba1360c029221471138dc301c5b03dd51d9525ca947aefafe648fa",
+  "overlay_sha256": "4e6d0f940e318c9949d166f675ddc258027781743536629c2ba627c24e89a71d",
+  "git_blobs": [
+    {
+      "source": "website/app/Http/Middleware/SetLocale.php",
+      "destination": "servernet_app/app/Http/Middleware/SetLocale.php",
+      "sha256": "d4659ece334cc0c7cf027ed00dda121398b5f0ab727f1af49130b330c11d0818"
+    },
+    {
+      "source": "website/app/Providers/AppServiceProvider.php",
+      "destination": "servernet_app/app/Providers/AppServiceProvider.php",
+      "sha256": "19cf74afba8bfcb2edf58adbf36bd154b56594b815858a37d667497c0abc413b"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/PaymentController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/PaymentController.php",
+      "sha256": "3eff214f5ea521945e043703b0ef299259e9f26c5cb1b35e11d7780dc455457d"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/StoreController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/StoreController.php",
+      "sha256": "fda325becd884d872836c1d50b6361d3d603c14e61ae7b9ea0d9c7f93f940518"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/CloudStoreController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/CloudStoreController.php",
+      "sha256": "68eea5b7980a0f6ceb8c7a959a43690ef60f7acad9a7060e1d3c7f6b18599d39"
+    },
+    {
+      "source": "website/app/Http/Controllers/Auth/RegisterController.php",
+      "destination": "servernet_app/app/Http/Controllers/Auth/RegisterController.php",
+      "sha256": "9ce705d4d9a1a0546da494f02beaf7760cf9a97d47a234cea1ad28c19860ab0a"
+    },
+    {
+      "source": "website/app/Support/PanelText.php",
+      "destination": "servernet_app/app/Support/PanelText.php",
+      "sha256": "9e8ef1fe225b2ffb9b9b816fec351079ad288d3845462374c73d6ffef5b36bcf"
+    },
+    {
+      "source": "website/app/Models/Service.php",
+      "destination": "servernet_app/app/Models/Service.php",
+      "sha256": "6b03a37bb9168b34e7e116f5371b4ecb0332b23652ff3f2df6a8e0cb658dfadb"
+    },
+    {
+      "source": "website/app/Models/Product.php",
+      "destination": "servernet_app/app/Models/Product.php",
+      "sha256": "5dd72e3ed39ee9a42b11c9ff38ea4ddafdb591a10e76a2a52361db70e3a50313"
+    },
+    {
+      "source": "website/app/Support/InternationalMarket.php",
+      "destination": "servernet_app/app/Support/InternationalMarket.php",
+      "sha256": "ed8d770706013dcb45b2d7125e8110b5650e9046bcffd84cf70afa268d71d287"
+    },
+    {
+      "source": "website/app/helpers.php",
+      "destination": "servernet_app/app/helpers.php",
+      "sha256": "5cd34c4af25b51f33059aa33af37a3f62c1b68bad9347015f685909f266646a0"
+    },
+    {
+      "source": "website/resources/views/pages/home.blade.php",
+      "destination": "servernet_app/resources/views/pages/home.blade.php",
+      "sha256": "759e2611a75e0188f2d1e4c31c58860b6405bbb263b3dfd6101e01038e36b9cf"
+    },
+    {
+      "source": "website/resources/views/errors/404.blade.php",
+      "destination": "servernet_app/resources/views/errors/404.blade.php",
+      "sha256": "85e3159ef483e821616fbfdfd5840c6b3c4ca6bbd4ff5b168208c82d6d09cfcc"
+    },
+    {
+      "source": "website/resources/views/errors/429.blade.php",
+      "destination": "servernet_app/resources/views/errors/429.blade.php",
+      "sha256": "9d1768251ec9b480269a3e86d78fcf66c57060a7fc8305fb1a802f724607076e"
+    },
+    {
+      "source": "website/resources/views/errors/500.blade.php",
+      "destination": "servernet_app/resources/views/errors/500.blade.php",
+      "sha256": "ae06a5aef09da1cca8719df31aa7ab25128a542f11df110da1955e1cf727100c"
+    },
+    {
+      "source": "website/resources/views/errors/503.blade.php",
+      "destination": "servernet_app/resources/views/errors/503.blade.php",
+      "sha256": "641856613fa968670a2bc48d838385aae93bacb253802d450fe46184bc4b4a8b"
+    },
+    {
+      "source": "website/resources/views/account/invoice-print.blade.php",
+      "destination": "servernet_app/resources/views/account/invoice-print.blade.php",
+      "sha256": "a115d881ed5826b3a2811962564d9e09d045401d4e9a9fbe0b60239a20052167"
+    },
+    {
+      "source": "website/app/Http/Controllers/Account/VerificationController.php",
+      "destination": "servernet_app/app/Http/Controllers/Account/VerificationController.php",
+      "sha256": "116b71983007b5f5492112228c0157447f6f7bda956b6babea3f1a467ddf50e4"
+    },
+    {
+      "source": "website/config/billing.php",
+      "destination": "servernet_app/config/billing.php",
+      "sha256": "a30a6d5b921c062f887386132c903ce83eaf7166a25849c5124707c39ba32495"
+    },
+    {
+      "source": "website/lang/ar/customer-flow.php",
+      "destination": "servernet_app/lang/ar/customer-flow.php",
+      "sha256": "7b76896487c9ea8e8fc5aeef37d5b17d1786ad1490a6b9f21d9d2e9157beffbe"
+    },
+    {
+      "source": "website/lang/az/customer-flow.php",
+      "destination": "servernet_app/lang/az/customer-flow.php",
+      "sha256": "4bf10c2dff85e4b072e4656c75abe13b6e1bc174d5f83c16e15a2916a14da301"
+    },
+    {
+      "source": "website/lang/en/customer-flow.php",
+      "destination": "servernet_app/lang/en/customer-flow.php",
+      "sha256": "4eb608576e4426ff18f5026180b574b6fdb4052daab9e514edd6b25492a5417d"
+    },
+    {
+      "source": "website/lang/fa/customer-flow.php",
+      "destination": "servernet_app/lang/fa/customer-flow.php",
+      "sha256": "3be751ad13ef5991ef3c63a7c77e91f4cd4a3834f9ba5edfc2102ea7a982f139"
+    },
+    {
+      "source": "website/lang/fr/customer-flow.php",
+      "destination": "servernet_app/lang/fr/customer-flow.php",
+      "sha256": "f7bf5674404f4d822298ccdcf7faf4ac4eecb89e5ce2e54c95cacd94cc9f522c"
+    },
+    {
+      "source": "website/lang/ru/customer-flow.php",
+      "destination": "servernet_app/lang/ru/customer-flow.php",
+      "sha256": "c236cd308437de5ecdb57c21541a47ad50af500fe043f61b0f353ff28276282c"
+    },
+    {
+      "source": "website/lang/tr/customer-flow.php",
+      "destination": "servernet_app/lang/tr/customer-flow.php",
+      "sha256": "0f938495679f5c7ee0beae9d551c4e0ec04fca2f397444e31555f83eac9a7653"
+    }
+  ]
+}

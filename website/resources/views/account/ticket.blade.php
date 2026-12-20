@@ -43,7 +43,7 @@
 <div class="tk-thread" @if($ticketLive) data-ticket-thread
      data-updates-url="{{ lroute('account.ticket.updates', $ticket) }}"
      data-last-id="{{ $messages->last()?->id ?? 0 }}"
-     data-ticket-path="{{ route((\App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '').'account.ticket', $ticket, false) }}" @endif>
+     data-ticket-path="{{ route($routePrefix.'account.ticket', $ticket, false) }}" @endif>
   @include('account.partials.ticket-messages')
 </div>
 

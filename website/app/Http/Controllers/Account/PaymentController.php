@@ -518,7 +518,7 @@ class PaymentController extends Controller
                 ->forInvoice($invoice, Auth::guard('customer')->user());
 
             if (! $offer['show']) {
-                return back()->withErrors(['gateway' => 'پرداخت اقساطی برای این فاکتور در دسترس نیست.']);
+                return back()->withErrors(['gateway' => __('customer-flow.installments')]);
             }
         }
 
@@ -572,11 +572,27 @@ class PaymentController extends Controller
     /**
      * بازگشت از درگاه — بدون احراز هویت، عمداً.
      */
+    private function paymentLanguage(Request $request): void
+    {
+        if (! $request->hasSession() || ! ($id = auth('customer')->id())) {
+            return;
+        }
+        $locale = $request->session()->get('payment.language.'.$id);
+        if (is_string($locale) && isset(\App\Support\InternationalMarket::LANGUAGES[$locale])) {
+            app()->setLocale($locale);
+            if (in_array($locale, \App\Support\InternationalMarket::PILOT_LOCALES, true)) {
+                $request->attributes->set('account_display_language', $locale);
+            }
+        }
+    }
+
     public function callback(Request $request, string $gateway)
     {
+        // Resolve display language only after settlement, never from callback fields.
         $payment = $this->findCallbackPayment($request, $gateway);
 
         if ($payment === null) {
+            $this->paymentLanguage($request);
             return view('account.payment-result', [
                 'ok'      => false,
                 'message' => __('panel.payment_unknown'),
@@ -597,6 +613,7 @@ class PaymentController extends Controller
             DataLayerService::flashPurchase($outcome->payment);
         }
 
+        $this->paymentLanguage($request);
         return view('account.payment-result', [
             'ok'       => $outcome->ok,
             'canceled' => $outcome->canceled,

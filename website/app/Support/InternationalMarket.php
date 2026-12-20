@@ -548,10 +548,13 @@ final class InternationalMarket
             }
         }
 
+        if ($name === 'account.cloud.store' && in_array($locale, self::consoleStoreLocales(), true)) {
+            return 'https://console.servernet.cloud'.route(self::CONSOLE_STORE_ROUTE_PREFIX.$locale, $parameters, false);
+        }
         $path = route($english, $parameters, false);
         if (str_starts_with($name, 'account.') || str_starts_with($name, 'password.')
             || in_array($name, ['login', 'logout', 'register'], true)) {
-            if (in_array($name, ['login', 'register', 'account.home'], true)) {
+            if (in_array($name, ['login', 'register', 'account.home', 'account.order', 'account.topup', 'account.builder.checkout', 'account.domains.checkout'], true)) {
                 return url()->query('https://console.servernet.cloud'.$path, ['panel_lang' => $locale]);
             }
             return 'https://console.servernet.cloud'.$path;
