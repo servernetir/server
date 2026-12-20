@@ -21,9 +21,14 @@ jobs:
           ref: 4ed6ba73f4bafb4beffac82410d01677601342cb
           path: reviewed
           persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: bb5c7ecabd6489f3ffb193159a5fc0637571705e
+          path: candidate-runtime
+          persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
-          php-version: '8.4.28'
+          php-version: '8.4.29'
           extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
           coverage: none
           tools: composer:2.11.3
@@ -33,6 +38,7 @@ jobs:
           set -euo pipefail
           test "$(git -C baseline rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
           test "$(git -C reviewed rev-parse HEAD)" = 4ed6ba73f4bafb4beffac82410d01677601342cb
+          test "$(git -C candidate-runtime rev-parse HEAD)" = bb5c7ecabd6489f3ffb193159a5fc0637571705e
           python3 - <<'PY'
           import hashlib, json, os, shutil
           from pathlib import Path
@@ -45,14 +51,20 @@ jobs:
           require(sha(old/"composer.json") == "a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34", "wrong manifest")
           require(sha(old/"composer.lock") == "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b", "wrong baseline")
           require(sha(fixed/"composer.lock") == "2b40a891f299b51ec07ce4df041df3866cd6e330e40248b0991828cce502a1f3", "wrong reviewed lock")
-          a, b = [json.loads((x/"composer.lock").read_text()) for x in (old,fixed)]
+          runtime = Path("candidate-runtime/website")
+          require(sha(runtime/"composer.lock") == "72e4872863da976e573d148e29f291eefa7e0236c9c83746145fc87d2e5a8031", "wrong merged runtime lock")
+          a, b, c = [json.loads((x/"composer.lock").read_text()) for x in (old,fixed,runtime)]
           def index(obj):
               m = {p["name"]:p for p in obj["packages"]}
               require(len(m)==len(obj["packages"]), "duplicate package")
               return m
-          updates = {"laravel/framework","laravel/mcp","league/commonmark","guzzlehttp/guzzle","guzzlehttp/psr7","nesbot/carbon"}
+          updates = {
+              "laravel/framework","laravel/mcp","league/commonmark","guzzlehttp/guzzle","guzzlehttp/psr7","nesbot/carbon",
+              "symfony/error-handler","symfony/http-foundation","symfony/http-kernel","symfony/mailer","symfony/mime",
+              "symfony/psr-http-message-bridge","symfony/routing","vlucas/phpdotenv","graham-campbell/result-type","phpoption/phpoption",
+          }
           additions = {"symfony/yaml","symfony/polyfill-time"}
-          before, reviewed = index(a), index(b)
+          before, reviewed = index(a), index(c)
           require(len(before)==90 and len(reviewed)==101, "package counts")
           require(updates <= before.keys() and not additions & before.keys(), "wrong package preimage")
           require(updates | additions <= reviewed.keys(), "missing candidate record")
@@ -93,8 +105,8 @@ jobs:
               for folder in ("app","database/factories","database/seeders"):
                   (dst/folder).mkdir(parents=True)
               (dst/"app/helpers.php").write_text("<?php function servernet_delta_fixture(): bool { return true; }\n")
-          require(sha(root/"after/composer.lock")=="82fa75f1d4384064869400035ec57fb80cf73797c71a2c50ab25f17f25b6958b","candidate is not byte-identical to audited artifact")
-          print("Exact audited production lock reconstructed, 90 -> 92 packages; no resolution performed")
+          require(sha(root/"after/composer.lock")=="0ddbcd4cbbc7ea51fb7509605c107a363d9fcd8066787e63229c71f4bcbb09ce","candidate is not byte-identical to audited artifact")
+          print("Exact independently audited 17 December production lock reconstructed, 16 updates + 2 additions, 90 -> 92 runtime packages; no resolution performed")
           PY
       - name: Build isolated before and after vendor trees and enforce fresh audit
         shell: bash
@@ -112,7 +124,8 @@ jobs:
           done
           composer check-platform-reqs --no-dev --no-plugins
           php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); echo "Dev-only Pint absent from runtime\n";'
-          php -r 'require "vendor/autoload.php"; if (!servernet_delta_fixture()) exit(1); foreach (["laravel/framework"=>"13.46.0","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","guzzlehttp/guzzle"=>"8.6.4","guzzlehttp/psr7"=>"3.6.1","nesbot/carbon"=>"3.15.2","symfony/yaml"=>"8.1.14","symfony/polyfill-time"=>"1.42.0"] as $p=>$v) { if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(2); } if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(3); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(4); echo "Eight version checks and offline behavior passed\n";'
+          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.8.1","guzzlehttp/psr7"=>"3.6.2","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","symfony/polyfill-time"=>"1.42.0","symfony/yaml"=>"8.1.14","symfony/error-handler"=>"8.1.15","symfony/http-foundation"=>"8.1.15","symfony/http-kernel"=>"8.1.15","symfony/mailer"=>"8.1.15","symfony/mime"=>"8.1.15","symfony/psr-http-message-bridge"=>"8.1.15","symfony/routing"=>"8.1.15","vlucas/phpdotenv"=>"5.8.1","graham-campbell/result-type"=>"1.2.0","phpoption/phpoption"=>"1.10.0"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_delta_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Eighteen versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
+          php -r 'require "vendor/autoload.php"; $data=Dotenv\Dotenv::parse("SN_FIXTURE_BASE=alpha\nSN_FIXTURE_VALUE=\"\${SN_FIXTURE_BASE}-beta\""); if (($data["SN_FIXTURE_VALUE"]??null)!=="alpha-beta") exit(7); $request=Symfony\Component\HttpFoundation\Request::create("https://example.invalid/items?q=test"); if ($request->query->get("q")!=="test") exit(8); $routes=new Symfony\Component\Routing\RouteCollection(); $routes->add("fixture",new Symfony\Component\Routing\Route("/items/{id}")); $matcher=new Symfony\Component\Routing\Matcher\UrlMatcher($routes,new Symfony\Component\Routing\RequestContext()); if ($matcher->match("/items/42")["id"]!=="42") exit(9); $message=(new Symfony\Component\Mime\Email())->from("sender@example.invalid")->to("receiver@example.invalid")->subject("fixture")->text("hello"); if ($message->getSubject()!=="fixture") exit(10); echo "Offline Dotenv, HTTP, routing and mail composition fixtures passed\n";'
       - name: Reconcile package trees and rehearse bounded delta and rollback
         shell: bash
         run: |
@@ -152,6 +165,16 @@ jobs:
               "vendor/nesbot/carbon/": [928,"654f4d55d37db734f74f689d7cf2b0063ff29530c31274b6ecf0d8a42252e67c"],
               "vendor/symfony/yaml/": [0,None],
               "vendor/symfony/polyfill-time/": [0,None],
+              "vendor/symfony/error-handler/": [52,"9072f9958f6d68a5ee59f1ad666152ce69eff1fe3ab6fc6d1f6cfdd1ad14b7a6"],
+              "vendor/symfony/http-foundation/": [120,"079d8d6e8c5b427f92ece7f57ad6695114c98569147c780b2143aad7e063f15e"],
+              "vendor/symfony/http-kernel/": [182,"22a295bf6a43db37464b63fc8a4b1685ff7a435ec32953442bb358ae41d48867"],
+              "vendor/symfony/mailer/": [68,"6266a225830194a29a169d63144f8e909e7d1f3e559cdde6b0004c35813791b8"],
+              "vendor/symfony/mime/": [74,"6305dccd268f8303ef1a77a734400bd05dce20c3fb5c96536d0a0e17fb02228c"],
+              "vendor/symfony/psr-http-message-bridge/": [11,"625c862275fb21f77fe24786766684aca3f7282a6c96932bc93fa7e7fac59317"],
+              "vendor/symfony/routing/": [79,"3f13341702293c81bd0c9b489058435e41b112cee7bf59a7d98572e7fcf9a515"],
+              "vendor/vlucas/phpdotenv/": [43,"1327c78073c3e449bb705538a9759bc49eb804117ee45cdd0f37df3210bcc954"],
+              "vendor/graham-campbell/result-type/": [5,"193e169c11545575de80651086d3f37d267ce698ca42e4128e8cc69a96d1ab3e"],
+              "vendor/phpoption/phpoption/": [6,"6d77d1a2a464a530bcd2738ad9368d3e40f9dacb253a8cb5103e85091f2eb2ad"],
               "vendor/composer/": [12,"e0054735e843113c5adb96aed22173c09670250486e455d03d2069bad3d43e5f"],
           }
           root=Path(os.environ["RUNNER_TEMP"])/"exact-delta"
@@ -336,6 +359,7 @@ jobs:
               ("historical-baseline",Path("baseline/website").resolve(),"5b69c756d59c3f6ec6f647c231b0ce003f75444c"),
               ("previous-application",src,selected_sha),
               ("fresh-application",Path("application-current/website").resolve(),"39c581e8ee30bb1829b024e2553627de538b5dbc"),
+              ("current-develop",Path("candidate-runtime/website").resolve(),"bb5c7ecabd6489f3ffb193159a5fc0637571705e"),
           ]
           live_groups={
               "app/Auth":[1,"ed5880511f074044cf7767138326826591ab70732fab43ed958466f34c3b6247"],
