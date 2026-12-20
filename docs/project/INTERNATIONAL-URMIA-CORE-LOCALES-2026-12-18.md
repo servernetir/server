@@ -236,3 +236,83 @@ entries, native scripts and the real controller consumer.
   The final head must retain all required green checks before merge; no
   production, sitemap, hreflang or route activation is part of this package.
 
+## 21 December 2026 — full software-company service-page overlay
+
+### Fresh coordination
+
+- Fresh reference head: `332f8dd73c32100bab100108bc4aa12c2e384d34`
+  on `develop`; 94 pull requests were open at the start of this continuation.
+- No active focused PR owned `website/config/urmia_i18n.php`,
+  `website/lang/ar/customer-flow.php` or either corrected market test.
+  PR #1151 remains responsible for web-design pricing, PR #1152 for the
+  runtime-aware audit and PR #790 for analytics/dependency work; none of those
+  scopes was modified.
+- The package was built from the exact fresh reference head. No force push,
+  branch-protection change, production mutation or unrelated contributor
+  change was used.
+
+### Implemented content parity
+
+This continuation completes the full `pages.software-company` overlay:
+
+- `title`, `desc`, `h1`, `lead`, `sections` and `faq` now contain
+  native `ru`, `az`, `fr` and `ar` entries: 6 maps and 24 reviewed
+  target-locale values.
+- English and Turkish were expanded from three shortened sections and three
+  FAQs to the established Persian four-section, four-FAQ structure. The legal
+  company record, products, software/infrastructure scope, collaboration
+  workflow, tender eligibility, legacy-system work, coverage and pricing
+  approach are now structurally aligned in all seven languages.
+- Registration number `19523`, year `2009`, five-year accountability,
+  fifteen-year city presence and the two-year final-delivery comparison were
+  preserved. No route, sitemap, hreflang, price, purchase, payment, access,
+  financial, analytics or dependency behavior changed.
+- Cumulative Urmia overlay scope is now 104 maps for each target locale and
+  416 reviewed target-locale values in total.
+
+The isolated Urmia contract now applies its exact-locale, non-fallback,
+placeholder/number/URL, HTML, recursive-structure, native-script and real
+controller-consumption assertions to both `seo` and `software-company`.
+
+### Defects found and corrected by the gates
+
+- The repository localization gate exposed an Arabic validation message where
+  `:max` immediately followed an Arabic letter. A single space was added in
+  `ar/customer-flow.php`, preserving the required `:min` and `:max`
+  placeholders while making both independently parseable.
+- The approved auth-language release already sends international users to
+  `/en/login?panel_lang=<locale>`. The PHP and Chromium international-market
+  tests still expected bare `/en/login`; both stale assertions were updated
+  to verify the existing locale handoff. Product behavior was not changed.
+
+### Fresh inventory and acceptance evidence
+
+- Shared dictionaries: each of `ru`, `az`, `fr` and `ar` has 91/91
+  complete groups and 9016/9016 structurally valid keys; missing groups,
+  missing keys, invalid entries and type mismatches are zero.
+- Raw config inventory: 1780 candidate locale maps in 29 config files; 209
+  static missing-inline candidates remain for each target locale.
+- Exact Urmia remainder:
+  `pages.{web-design,web-design-price,office-automation,app-development,erp,
+  corporate-website,ecommerce-website,portfolio,support}.
+  {title,desc,h1,lead,sections,faq}`.
+  That is 9 pages × 6 maps = 54 maps for each target locale.
+- Frontend static inventory: 244 templates, 226 with all observed literal
+  keys, 168 requiring dynamic/data review and zero render/publication
+  assertions from that static audit.
+- On the package head, Urmia localization, repository Localization coverage
+  and PHP international-market contracts passed. The two stale login-link
+  assertions were found sequentially and corrected without weakening locale
+  preservation; the final documentation head must rerun all required checks.
+- A fresh public crawl found localized content and seven-language switches on
+  all ten December priority paths: French/Arabic GPU, hourly VPS and n8n plus
+  Russian/Azerbaijani/French/Arabic Python hosting. Russian and Azerbaijani GPU
+  now expose the complete shared product page rather than the former short
+  guide. This is live-state evidence for those paths, not a release claim for
+  the new Urmia overlay.
+- The infrastructure inventory reports `owner_delegated` release automation
+  for trusted installed profiles, but no reviewed installed profile for this
+  Urmia source package and no Brain documentation target. Therefore this
+  package changes neither production nor private Brain state. Git merge,
+  release preparation, installation and live Urmia acceptance remain separate.
+
