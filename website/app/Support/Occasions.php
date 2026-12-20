@@ -67,6 +67,7 @@ final class Occasions
                 return back()->withInput()->withErrors(['dates'=>'بازهٔ دو مناسبت در یک محل نمایش هم‌پوشانی دارد.']);
         }
         \Illuminate\Support\Facades\File::replace(self::path(),json_encode($s,JSON_THROW_ON_ERROR),0600);
+        \App\Http\Middleware\PageCache::purge();
         return back()->with('occasion_saved',true);
     }
 }
