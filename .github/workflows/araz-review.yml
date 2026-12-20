@@ -96,7 +96,9 @@ jobs:
           api="repos/$GITHUB_REPOSITORY"
           number=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --base develop --state open --json number,headRefOid | jq -r 'map(select(.headRefOid == env.GITHUB_SHA)) | if length==1 then .[0].number else empty end')
           [[ "$number" =~ ^[0-9]+$ ]]
-          for attempt in {1..42}; do
+          gh api "$api/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name=="integrate") | .check_run_url' > own-url
+          test -s own-url
+          for attempt in {1..36}; do
             sleep 15
             gh api "$api/pulls/$number" > pr.json
             jq -e '.state=="open" and (.draft|not) and .head.sha==env.GITHUB_SHA and .base.ref=="develop" and .head.repo.full_name==env.GITHUB_REPOSITORY and .user.login=="github-actions[bot]" and .changed_files==1 and .commits==1' pr.json >/dev/null
@@ -105,15 +107,16 @@ jobs:
             else
               gh api "$api/pulls/$number/files" | jq -e 'length==1 and (.[0].filename | strings | test("^docs/project/araz/[a-z0-9-]+[.]md$"))' >/dev/null
             fi
+            jq -r '.mergeable_state' pr.json
             gh api "$api/actions/runs?head_sha=$GITHUB_SHA&per_page=100" > runs.json
-            jq -e '.total_count<100 and all(.workflow_runs[] | select(.id!= (env.GITHUB_RUN_ID|tonumber)); .conclusion=="success")' runs.json >/dev/null || continue
+            jq -e '.total_count<100 and all(.workflow_runs[] | select(.id!= (env.GITHUB_RUN_ID|tonumber)); .conclusion=="success")' runs.json >/dev/null || { echo "Waiting at gate on line $LINENO"; continue; }
             if [[ "$SCOPE" == style ]]; then
-              jq -e 'any(.workflow_runs[]; .event=="pull_request" and .conclusion=="success")' runs.json >/dev/null || continue
+              jq -e 'any(.workflow_runs[]; .event=="pull_request" and .conclusion=="success")' runs.json >/dev/null || { echo "Waiting at gate on line $LINENO"; continue; }
             fi
             gh api "$api/commits/$GITHUB_SHA/check-runs?per_page=100" > checks.json
-            jq -e '.total_count<100 and all(.check_runs[] | select(.details_url | startswith("https://github.com/"+env.GITHUB_REPOSITORY+"/actions/runs/"+env.GITHUB_RUN_ID+"/") | not); .conclusion=="success")' checks.json >/dev/null || continue
-            gh api "$api/commits/$GITHUB_SHA/status" | jq -e '.total_count==0 or .state=="success"' >/dev/null || continue
-            jq -e '.mergeable==true and .mergeable_state=="clean"' pr.json >/dev/null || continue
+            jq --arg own "$(cat own-url)" -e '.total_count<100 and all(.check_runs[] | select(.url!=$own); .conclusion=="success")' checks.json >/dev/null || { echo "Waiting at gate on line $LINENO"; continue; }
+            gh api "$api/commits/$GITHUB_SHA/status" | jq -e '.total_count==0 or .state=="success"' >/dev/null || { echo "Waiting at gate on line $LINENO"; continue; }
+            jq -e '.mergeable==true and (.mergeable_state=="clean" or .mergeable_state=="unstable")' pr.json >/dev/null || { echo "Waiting at gate on line $LINENO"; continue; }
             gh api "$api/pulls/$number/reviews" --paginate --slurp | jq -e 'all(.[][]; .state!="CHANGES_REQUESTED")' >/dev/null
             gh api -X PUT "$api/pulls/$number/merge" -f sha="$GITHUB_SHA" -f merge_method=merge | jq -e '.merged==true'
             exit 0
