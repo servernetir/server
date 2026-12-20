@@ -2,6 +2,7 @@
 @section('title', __('ui.auth_s_identity').' — ServerNet')
 
 @section('panel')
+@include('partials.sn-winter27',['dashboard'=>true,'occasion'=>\App\Support\Occasions::active(app()->getLocale(),auth('customer')->user())])
 
 {{--
   پروفایل.
