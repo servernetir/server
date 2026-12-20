@@ -1001,7 +1001,7 @@ class ArvanClient implements CloudProvider
     private function regionImageIndex(string $regionCode): array
     {
         return Cache::remember(
-            'arvan.imgidx.v2.'.$regionCode,
+            'arvan.imgidx.v3.'.$regionCode,
             3600,
             function () use ($regionCode) {
                 $r = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/images',
@@ -1031,6 +1031,13 @@ class ArvanClient implements CloudProvider
 
                         $byId[$id] = true;
                         $family = ArvanLinuxBootstrap::family($group, $img);
+                        if ($family === null) {
+                            $names = implode(' ', [$group['name'] ?? '', $img['distribution_name'] ?? '', $img['name'] ?? '']);
+                            preg_match_all('/\b(rocky|centos|fedora|ubuntu|debian|windows|alpine|mikrotik|almalinux|rhel|freebsd|arch)\b/i', strtolower($names), $hits);
+                            if (count(array_unique($hits[1])) === 1 && in_array($hits[1][0], ['rocky', 'centos', 'fedora'], true)) {
+                                $family = 'linux-observer';
+                            }
+                        }
                         // Conflicting duplicate IDs never authorize a Linux script.
                         $bootstrapFamilies[$id] = !array_key_exists($id, $bootstrapFamilies)
                             || $bootstrapFamilies[$id] === $family ? $family : null;
@@ -1130,6 +1137,20 @@ class ArvanClient implements CloudProvider
                         'message' => 'آماده‌سازی پایش سرور در دسترس نیست؛ تحویل پس از رفع مشکل ادامه می‌یابد.'] + $fail;
                 }
                 $payload['init_script'] = $bootstrap['script'];
+            }
+        }
+
+        // Only a regional Linux image and a locally persisted order can issue a reporting key.
+        if (isset($spec['labels']['snet-service']) && (isset($bootstrap['script']) || ($family ?? null) === 'linux-observer')) {
+            try {
+                $payload['init_script'] = ArvanGuestTelemetry::prepend($spec, $bootstrap['script'] ?? '');
+                $bootstrap['metadata'] ??= ['version' => 1, 'state' => 'not_requested', 'family' => 'linux-observer',
+                    'execution' => 'unknown', 'central_enrollment' => 'not_performed', 'billing' => 'not_performed'];
+                $bootstrap['metadata']['source_sha256'] = hash('sha256', $payload['init_script']);
+                $bootstrap['metadata']['interface_observer'] = 'requested';
+            } catch (\Throwable) {
+                return ['ok' => false, 'transient' => true,
+                    'message' => 'آماده‌سازی پایش این ماشین انجام نشد. هنوز خریدی ثبت نشده است.'] + $fail;
             }
         }
 

@@ -76,6 +76,9 @@ final class ArvanMonitoringHealth
             $reason = 'missing_enrollment';
             try {
                 [$enrollment, $status, $checkpoint] = $this->evidence($sid);
+                if ($enrollment === null && ArvanGuestTelemetry::healthy($instance)) {
+                    continue;
+                }
                 if (ArvanObservationState::enrollment($enrollment, $sid) && $enrollment['enabled']) {
                     $identity = $enrollment['identity'];
                     $reason = 'identity_changed';
