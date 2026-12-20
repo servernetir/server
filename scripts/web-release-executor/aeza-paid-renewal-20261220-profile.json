@@ -1,0 +1,25 @@
+{
+  "release": "aeza-paid-renewal-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "e8d8c091033b138b21e0700fec970cdbc5903ae0",
+  "git_source_commit": "cdf5123f40a13c541963779e34cd3a78c2c76f4d",
+  "manifest_sha256": "c69b68c135c4a5145b327d7de07d8c0c5854b21f99ffc8183ba3a8e87a77beb4",
+  "overlay_sha256": "6428d568a2d926d3df35fcafa36a954586d8d6eaee4fe5e5e9b794332f5cdf8d",
+  "git_blobs": [
+    {
+      "source": "website/app/Console/Commands/AezaPaidRenewals.php",
+      "destination": "servernet_app/app/Console/Commands/AezaPaidRenewals.php",
+      "sha256": "6147cc6302ba826f45c32e357a2394cbe150c032fd900656e09e355fd9243790"
+    },
+    {
+      "source": "website/app/Services/Payment/PaymentService.php",
+      "destination": "servernet_app/app/Services/Payment/PaymentService.php",
+      "sha256": "3724b927847d6991f78d8a54b415b21b262c50860e0ccec6fa1f1f9c47c736d9"
+    },
+    {
+      "source": "website/routes/console.php",
+      "destination": "servernet_app/routes/console.php",
+      "sha256": "7a75e75cb5504bcabe3256038b69fde4d782013f676caa0cd077936fa6db6892"
+    }
+  ]
+}
