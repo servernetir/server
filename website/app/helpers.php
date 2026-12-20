@@ -402,6 +402,14 @@ if (! function_exists('lroute')) {
             return \App\Support\InternationalMarket::consoleStoreLink($storeLocale, $name, $params);
         }
 
+        if ($language = request()->attributes->get('account_display_language')) {
+            if (str_starts_with($name, 'account.') || $name === 'logout') {
+                return route('en.'.$name, $params);
+            }
+
+            return \App\Support\InternationalMarket::sharedHomeLink($language, $name, $params);
+        }
+
         $prefix = \App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '';
 
         return route($prefix.$name, $params);
@@ -465,6 +473,7 @@ if (! function_exists('console_lroute')) {
     {
         $prefix = \App\Support\InternationalMarket::currentSharedHomeLocale() !== null
             || \App\Support\InternationalMarket::currentConsoleStoreLocale() !== null
+            || request()->attributes->has('account_display_language')
             ? \App\Providers\AppServiceProvider::LOCALES['en']
             : (\App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '');
         // route(..., absolute:false) مسیر بدون میزبان می‌دهد؛ میزبان کنسول را جلو می‌گذاریم

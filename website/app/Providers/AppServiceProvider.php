@@ -401,6 +401,7 @@ class AppServiceProvider extends ServiceProvider
                 // The shared home has no localized form POST routes. Existing
                 // English public domain actions remain the only form handoff.
                 $routePrefix = $sharedHomeLocale !== null || $consoleStoreLocale !== null
+                    || request()->attributes->has('account_display_language')
                     ? self::LOCALES['en'] : (self::LOCALES[$locale] ?? '');
 
                 $cache[$cacheKey] = [
