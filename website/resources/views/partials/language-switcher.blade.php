@@ -15,6 +15,14 @@
         $languageSwitcherWrap = true;
         $highlightMarketLocale = true;
     }
+    if (request()->isMethod('GET') && preg_match('~^(?:(?:en|tr)/)?(login(?:/code|/2fa)?|register(?:/verify|/identity|/finish)?)$~D', request()->path(), $authPath)) {
+        // Rebuild from a known path only. Never copy callback or verification query parameters.
+        $languageLinks = ['fa' => url($authPath[1]), 'en' => url('en/'.$authPath[1]), 'tr' => url('tr/'.$authPath[1])];
+        foreach (['en', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $code) {
+            $languageLinks[$code] = url()->query('en/'.$authPath[1], ['panel_lang' => $code]);
+        }
+        $languageSwitcherWrap = $highlightMarketLocale = true;
+    }
     $identifyCurrentMarket = $isMarketSwitcher || ($highlightMarketLocale ?? false);
 @endphp
 <nav translate="no" @class(['lang-links', 'market-site-language-switcher' => $isMarketSwitcher]) @isset($languageSwitcherLabel) aria-label="{{ $languageSwitcherLabel }}" @endisset @if($languageSwitcherWrap ?? false) style="flex-wrap:wrap" @endif>

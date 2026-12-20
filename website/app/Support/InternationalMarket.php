@@ -551,6 +551,9 @@ final class InternationalMarket
         $path = route($english, $parameters, false);
         if (str_starts_with($name, 'account.') || str_starts_with($name, 'password.')
             || in_array($name, ['login', 'logout', 'register'], true)) {
+            if (in_array($name, ['login', 'register', 'account.home'], true)) {
+                return url()->query('https://console.servernet.cloud'.$path, ['panel_lang' => $locale]);
+            }
             return 'https://console.servernet.cloud'.$path;
         }
 

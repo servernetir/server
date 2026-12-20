@@ -317,6 +317,11 @@ class AppServiceProvider extends ServiceProvider
 
         // متغیرهای مشترک همه‌ی ویوها: زبان جاری، لینک سوییچ زبان‌ها و اطلاعات تماس
         View::composer('*', function (ViewInstance $view) {
+            if (str_starts_with($view->name(), 'auth.') && ($language = request()->attributes->get('auth_display_language'))) {
+                request()->attributes->set('account_display_language', $language);
+                app()->setLocale($language);
+            }
+
             // 🔴 کش باید با **زبان و روت** کلید بخورد، نه یک `static` تک‌مقداری.
             //
             // قبلاً یک `static $shared` بود و فقط یک بار پر می‌شد. زیر php-fpm

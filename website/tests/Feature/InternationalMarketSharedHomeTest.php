@@ -95,7 +95,7 @@ class InternationalMarketSharedHomeTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('~\b(?:atlas|ui|home_slides|home_discovery|studio_carousel|transactional-email|server-menu)\.[a-z][a-z0-9_.-]*~i', $dom->evaluate('string(//main)'));
             $this->assertSame(url('/en/api/domain-check'), $dom->evaluate('string(//*[@id="discovery-domain-form"]/@data-endpoint)'));
             $this->assertSame('get', $dom->evaluate('string(//*[@id="discovery-domain-form"]/@method)'));
-            $this->assertSame('https://console.servernet.cloud/en/login', $dom->evaluate('string(//a[@class="login-btn"]/@href)'));
+            $this->assertSame('https://console.servernet.cloud/en/login?panel_lang='.$locale, $dom->evaluate('string(//a[@class="login-btn"]/@href)'));
             $this->assertSame(0, $dom->query('//form[translate(@method,"POST","post")="post"]')->length);
             foreach (['/account', '/login', '/admin', '/gpu/order'] as $unavailable) {
                 $this->get($path.$unavailable)->assertNotFound();
