@@ -1,0 +1,20 @@
+{
+  "release": "store-language-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "0065d329dd734f74e682fda42d60b1963a49bdcd",
+  "git_source_commit": "0dcb9f19bc91ef7f469c4b11fd65b05debb206d8",
+  "manifest_sha256": "2f86c4576fc6cade727d6b101fe525ed784e8895785c5e900a7ecdad1ddb9e7c",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/resources/views/partials/language-switcher.blade.php",
+      "destination": "servernet_app/resources/views/partials/language-switcher.blade.php",
+      "sha256": "2e68850ffceed3dbd050f4a2733405154418a8b800498a0dca77908066d0486b"
+    },
+    {
+      "source": "website/app/helpers.php",
+      "destination": "servernet_app/app/helpers.php",
+      "sha256": "a851e7d773cd7726f89a78acb15209ebbfeeab24ae07c078caaf79cd0cdb1877"
+    }
+  ]
+}

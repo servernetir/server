@@ -63,6 +63,7 @@ import account_dictionaries_scope as account_dictionaries
 import panel_menu_scope as panel_menu
 import auth_language_scope as auth_language
 import checkout_language_scope as checkout_language
+import store_language_scope as store_language
 import iran_catalog_switch_scope as iran_catalog_switch
 import arvan_guest_telemetry_scope as arvan_guest_telemetry
 import aeza_renewal_watch_scope as aeza_renewal_watch
@@ -513,6 +514,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_auth_language_transaction_scope')
     if release == checkout_language.RELEASE and not checkout_language.matches(rows, checkout_language.ROWS_DIGEST):
         raise ReleaseError('invalid_checkout_language_transaction_scope')
+    if release == store_language.RELEASE and not store_language.matches(rows, store_language.ROWS_DIGEST):
+        raise ReleaseError('invalid_store_language_transaction_scope')
     if release == iran_catalog_switch.RELEASE and not iran_catalog_switch.matches(rows, iran_catalog_switch.ROWS_DIGEST):
         raise ReleaseError('invalid_iran_catalog_switch_transaction_scope')
     if release == arvan_guest_telemetry.RELEASE and not arvan_guest_telemetry.matches(rows, arvan_guest_telemetry.ROWS_DIGEST):
