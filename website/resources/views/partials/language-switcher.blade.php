@@ -1,6 +1,20 @@
 {{-- Navigation only. These links are not assertions of SEO equivalence. --}}
 @php
     $isMarketSwitcher = $marketSwitcher ?? false;
+    if (request()->routeIs('account.*', 'en.account.*', 'tr.account.*')
+        && auth('customer')->check() && isset($languageLinks['en'])) {
+        // The composer has already resolved route parameters and removed
+        // arbitrary query data. Never forward a signed URL or payment token.
+        $accountUrl = $languageLinks['en'];
+        if (! preg_match('~^/en/account(?:/|$)~', (string) parse_url($accountUrl, PHP_URL_PATH))) {
+            $accountUrl = route('en.account.home');
+        }
+        foreach (['en', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $code) {
+            $languageLinks[$code] = url()->query($accountUrl, ['panel_lang' => $code]);
+        }
+        $languageSwitcherWrap = true;
+        $highlightMarketLocale = true;
+    }
     $identifyCurrentMarket = $isMarketSwitcher || ($highlightMarketLocale ?? false);
 @endphp
 <nav @class(['lang-links', 'market-site-language-switcher' => $isMarketSwitcher]) @isset($languageSwitcherLabel) aria-label="{{ $languageSwitcherLabel }}" @endisset @if($languageSwitcherWrap ?? false) style="flex-wrap:wrap" @endif>

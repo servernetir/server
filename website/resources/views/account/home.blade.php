@@ -17,7 +17,7 @@
 
 <div class="pnl-head">
   <div>
-    <h1 class="dash-h">{{ __('ui.pnl_dash_hi') }}@if($identity?->first_name){{ app()->getLocale() === 'fa' ? '، ' : ', ' }}{{ $identity->first_name }}@endif</h1>
+    <h1 class="dash-h">{{ __('ui.pnl_dash_hi') }}@if($identity?->first_name){{ locale_direction() === 'rtl' ? '، ' : ', ' }}{{ $identity->first_name }}@endif</h1>
     <p>
       <span dir="ltr">{{ $customer->code }}</span>
       {{-- «تأییدشده» برای خارجی از پروفایلِ KYC می‌آید نه استعلامِ ایرانی؛ و
@@ -219,7 +219,7 @@
   var elT = document.getElementById('sess-time'), elD = document.getElementById('sess-date');
   if (!elT) return;
   var isFa = @json(app()->getLocale()) === 'fa';
-  var loc = isFa ? 'fa-IR-u-ca-persian-nu-arabext' : (@json(app()->getLocale()) === 'tr' ? 'tr-TR' : 'en-GB');
+  var loc = isFa ? 'fa-IR-u-ca-persian-nu-arabext' : ({tr:'tr-TR',ar:'ar-EG',az:'az-AZ',fr:'fr-FR',ru:'ru-RU'}[@json(app()->getLocale())] || 'en-GB');
   var tz = isFa ? 'Asia/Tehran' : undefined;
   var tf, df;
   try {

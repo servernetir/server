@@ -141,7 +141,9 @@ class CustomerMessage
                 continue;
             }
             $result = trans($group.'.'.$key, $vars, $locale);
-            if (self::safe($result, $locale)) {
+            // Arabic templates use the same Unicode block as Persian. Keep
+            // filtering raw fragments before interpolation in every locale.
+            if ($locale === 'ar' || self::safe($result, $locale)) {
                 return $result;
             }
         }
@@ -204,6 +206,6 @@ class CustomerMessage
     private static function locale(?string $locale): string
     {
         $locale ??= app()->getLocale();
-        return in_array($locale, ['fa', 'en', 'tr'], true) ? $locale : 'en';
+        return isset(InternationalMarket::LANGUAGES[$locale]) ? $locale : 'en';
     }
 }
