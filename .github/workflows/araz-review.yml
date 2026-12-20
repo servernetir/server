@@ -90,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          number=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --base develop --state open --json number,headRefOid --jq 'map(select(.headRefOid == env.GITHUB_SHA)) | if length==1 then .[0].number else empty end')
+          number=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --base develop --state open --json number,headRefOid | jq -r 'map(select(.headRefOid == env.GITHUB_SHA)) | if length==1 then .[0].number else empty end')
           [[ "$number" =~ ^[0-9]+$ ]]
           for attempt in {1..42}; do
             sleep 15
