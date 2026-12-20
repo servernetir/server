@@ -28,4 +28,87 @@ jobs:
           existing=$(gh pr list -R "$repo" --head "$BRANCH" --base develop --state all --json url --jq '.[0].url // empty')
           if [[ -n "$existing" ]]; then echo "$existing"; exit 0; fi
           title="Araz · ${BRANCH#araz/}"
-          gh pr create --repo "$repo" --base develop --head "$BRANCH" --title "$title" --body "Araz submitted $GITHUB_SHA for independent review. Verify the diff, tests and release scope before merging. No automatic approval or deployment."
+          gh pr create --repo "$repo" --base develop --head "$BRANCH" --title "$title" --body "Araz submitted $GITHUB_SHA for independent review. Verify the diff, tests and release scope before merging. No self-approval. Only verified changes eligible under the Araz policy may merge automatically. Deployment is verified separately."
+  verify:
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    outputs:
+      scope: ${{ steps.inspect.outputs.scope }}
+    steps:
+      - id: inspect
+        name: Verify the Araz signer, parent, scope and diff without a checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git init -q --bare audit.git
+          cd audit.git
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --no-tags --filter=blob:none --depth=2 origin "$GITHUB_SHA" refs/heads/develop:refs/heads/base
+          echo 'araz ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILUEJkuSHwgu7qW2PRXeRHYwGdlfs33+9k4+zIO9WEYQ' > "$RUNNER_TEMP/allowed"
+          git -c gpg.ssh.allowedSignersFile="$RUNNER_TEMP/allowed" verify-commit "$GITHUB_SHA"
+          test "$(git show -s --format=%P "$GITHUB_SHA")" = "$(git rev-parse base)"
+          git diff --check base "$GITHUB_SHA"
+          mapfile -d '' -t files < <(git diff --no-renames --name-only -z base "$GITHUB_SHA")
+          test "${#files[@]}" = 1
+          file=${files[0]}
+          test "$(git ls-tree "$GITHUB_SHA" -- "$file" | cut -d' ' -f1)" = 100644
+          test "$(git cat-file -s "$GITHUB_SHA:$file")" -le 60000
+          if [[ "$file" =~ ^docs/project/araz/[a-z0-9-]+\.md$ ]]; then
+            git show "$GITHUB_SHA:$file" > "$RUNNER_TEMP/note"
+            grep -q '^# .' "$RUNNER_TEMP/note"
+            test "$(wc -c < "$RUNNER_TEMP/note")" -le 12000
+            echo scope=note >> "$GITHUB_OUTPUT"
+          elif [[ "$file" =~ ^website/public/assets/css/[a-zA-Z0-9_/-]+\.css$ ]]; then
+            echo scope=style >> "$GITHUB_OUTPUT"
+          else
+            echo "Outside automatic merge scope. Independent review required." >> "$GITHUB_STEP_SUMMARY"
+          fi
+  integrate:
+    needs: verify
+    if: needs.verify.outputs.scope != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+      actions: read
+      statuses: read
+    steps:
+      - name: Merge only the reviewed head after checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          SCOPE: ${{ needs.verify.outputs.scope }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          number=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --base develop --state open --json number,headRefOid | jq -r 'map(select(.headRefOid == env.GITHUB_SHA)) | if length==1 then .[0].number else empty end')
+          [[ "$number" =~ ^[0-9]+$ ]]
+          for attempt in {1..42}; do
+            sleep 15
+            gh api "$api/pulls/$number" > pr.json
+            jq -e '.state=="open" and (.draft|not) and .head.sha==env.GITHUB_SHA and .base.ref=="develop" and .head.repo.full_name==env.GITHUB_REPOSITORY and .user.login=="github-actions[bot]" and .changed_files==1 and .commits==1' pr.json >/dev/null
+            test "$(gh api "$api/commits/$GITHUB_SHA" --jq '.parents[0].sha')" = "$(gh api "$api/git/ref/heads/develop" --jq .object.sha)"
+            gh api "$api/actions/runs?head_sha=$GITHUB_SHA&per_page=100" > runs.json
+            jq -e '.total_count<100 and all(.workflow_runs[] | select(.id!= (env.GITHUB_RUN_ID|tonumber)); .conclusion=="success")' runs.json >/dev/null || continue
+            if [[ "$SCOPE" == style ]]; then
+              jq -e 'any(.workflow_runs[]; .event=="pull_request" and .conclusion=="success")' runs.json >/dev/null || continue
+            fi
+            gh api "$api/commits/$GITHUB_SHA/check-runs?per_page=100" > checks.json
+            jq -e '.total_count<100 and all(.check_runs[] | select(.details_url | startswith("https://github.com/"+env.GITHUB_REPOSITORY+"/actions/runs/"+env.GITHUB_RUN_ID+"/") | not); .conclusion=="success")' checks.json >/dev/null || continue
+            gh api "$api/commits/$GITHUB_SHA/status" | jq -e '.total_count==0 or .state=="success"' >/dev/null || continue
+            jq -e '.mergeable==true and .mergeable_state=="clean"' pr.json >/dev/null || continue
+            gh api "$api/pulls/$number/reviews" --paginate --slurp | jq -e 'all(.[][]; .state!="CHANGES_REQUESTED")' >/dev/null
+            gh api -X PUT "$api/pulls/$number/merge" -f sha="$GITHUB_SHA" -f merge_method=merge | jq -e '.merged==true'
+            exit 0
+          done
+          echo "Checks or review still outstanding. No merge." >&2
+          exit 1
