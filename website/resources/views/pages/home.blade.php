@@ -41,7 +41,7 @@
     <div class="sn-hero-heading"><span class="sn-eyebrow"><span></span>{{ __('home_slides.vps_eyebrow') }}</span><h1>{{ __('ui.hero_h1a') }} <span class="grad">{{ __('home_slides.vps_accent') }}</span></h1></div>
       <p class="lead">{{ __('home_slides.vps_lead') }}</p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="{{ console_lroute('account.cloud.store') }}"><span>{{ __('home_slides.vps_cta').$englishHandoffLabel }}</span><svg class="icon dir"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="{{ console_lroute('account.cloud.store') }}"><span>{{ __('home_slides.vps_cta') }}</span><svg class="icon dir"><use href="#i-arrow"/></svg></a>
         @php $heroHourlyHref = lroute('vps.hourly'); @endphp
         <a class="btn btn-glass" href="{{ $heroHourlyHref }}">{{ __('home_slides.vps_hourly').$marketLinkLabel($heroHourlyHref) }}</a>
       </div>
@@ -250,7 +250,7 @@
           $planUrl = $isMarketFullHome ? console_lroute('account.cloud.store', $planParams) : lroute('account.cloud.store', $planParams);
         @endphp
         <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}"
-           href="{{ $planUrl }}">{{ __('ui.choose').$englishHandoffLabel }}</a>
+           href="{{ $planUrl }}">{{ __('ui.choose') }}</a>
       </article>
       @endforeach
     </div>

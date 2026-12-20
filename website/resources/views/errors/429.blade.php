@@ -46,11 +46,11 @@
       </p>
 
       <div class="hero-ctas reveal" style="transition-delay:.24s;justify-content:center">
-        <a class="btn btn-primary" href="{{ route($p.'home') }}">
+        <a class="btn btn-primary" href="{{ lroute('home') }}">
           <span>{{ __('ui.e404_home') }}</span>
           <svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg>
         </a>
-        <a class="btn btn-glass" href="{{ route($p.'contact') }}">{{ __('ui.nav_contact') }}</a>
+        <a class="btn btn-glass" href="{{ lroute('contact') }}">{{ __('ui.nav_contact') }}</a>
       </div>
     </div>
   </div>

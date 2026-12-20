@@ -29,9 +29,7 @@ class VerificationController extends Controller
      */
     public function show(): RedirectResponse
     {
-        return redirect()->route(
-            (\App\Providers\AppServiceProvider::LOCALES[app()->getLocale()] ?? '').'account.profile'
-        );
+        return redirect(lroute('account.profile'));
     }
 
     public function submit(Request $request): RedirectResponse

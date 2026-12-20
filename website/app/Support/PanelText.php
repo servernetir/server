@@ -18,6 +18,30 @@ final class PanelText
             return $text;
         }
 
+        // Translate only known system messages. Never rewrite customer content.
+        foreach (['currency', 'expired', 'gateway', 'plan', 'setup', 'installments', 'chat', 'phone'] as $key) {
+            if ($text === trans('customer-flow.'.$key, [], 'fa') || $text === trans('customer-flow.'.$key, [], $locale)) {
+                return trans('customer-flow.'.$key, [], $locale);
+            }
+        }
+        if ($text === 'این فاکتور قابل پرداخت نیست.') {
+            return trans('ui.iv_not_payable', [], $locale);
+        }
+        if (preg_match('/^کمترین مبلغ قابل پرداخت ([0-9,]+) تومان است\\.$/u', $text, $amount)) {
+            return trans('customer-flow.minimum', ['amount' => $amount[1]], $locale);
+        }
+        if ($locale === 'ar') {
+            if (in_array($text, trans('panel', [], 'ar'), true) || in_array($text, trans('ui', [], 'ar'), true)) {
+                return $text;
+            }
+            foreach (trans('customer-flow', [], 'ar') as $template) {
+                $pattern = str_replace(['\:min', '\:max', '\:digits', '\:amount'], '[0-9,.]+', preg_quote($template, '~'));
+                if ($template === $text || preg_match('~^'.$pattern.'$~uD', $text)) {
+                    return $text;
+                }
+            }
+        }
+
         if (($known = CustomerMessage::known($text, $locale)) !== null
             && ! str_contains($known, trans('activity.detail', [], $locale))) {
             return $known;

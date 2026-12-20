@@ -317,6 +317,26 @@ class AppServiceProvider extends ServiceProvider
 
         // متغیرهای مشترک همه‌ی ویوها: زبان جاری، لینک سوییچ زبان‌ها و اطلاعات تماس
         View::composer('*', function (ViewInstance $view) {
+            if ($view->name() === 'account.partials.hourly-billing') {
+                $locale = app()->getLocale();
+                trans()->load('*', 'ui', $locale);
+                foreach (trans('customer-flow', [], $locale) as $key => $text) {
+                    if (str_starts_with($key, 'hb_')) {
+                        trans()->addLines(['ui.'.$key => $text], $locale);
+                    }
+                }
+            }
+            if (str_starts_with($view->name(), 'errors.') && request()->hasSession()
+                && request()->is('en/account*', 'en/login*', 'en/register*', 'tr/account*', 'tr/login*', 'tr/register*')) {
+                $id = auth('customer')->id();
+                $language = request()->is('tr/*') ? 'tr' : request()->session()->get($id ? 'account.language.'.$id : 'auth.language', 'en');
+                if (isset(InternationalMarket::LANGUAGES[$language])) {
+                    app()->setLocale($language);
+                    if (in_array($language, InternationalMarket::PILOT_LOCALES, true)) {
+                        request()->attributes->set('account_display_language', $language);
+                    }
+                }
+            }
             if (str_starts_with($view->name(), 'auth.') && ($language = request()->attributes->get('auth_display_language'))) {
                 request()->attributes->set('account_display_language', $language);
                 app()->setLocale($language);

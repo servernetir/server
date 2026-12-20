@@ -484,7 +484,10 @@ if (! function_exists('console_lroute')) {
         $path = route($prefix.$name, $params, false);
 
         $language = app()->getLocale();
-        if (in_array($name, ['login', 'register', 'account.home'], true)
+        if ($name === 'account.cloud.store' && in_array($language, \App\Support\InternationalMarket::consoleStoreLocales(), true)) {
+            return \App\Support\InternationalMarket::sharedHomeLink($language, $name, $params);
+        }
+        if (in_array($name, ['login', 'register', 'account.home', 'account.order', 'account.topup', 'account.builder.checkout', 'account.domains.checkout'], true)
             && in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
             && ! request()->is('en/account', 'en/account/*', 'en/login*', 'en/register*')) {
             $path = url()->query('https://console.servernet.cloud'.$path, ['panel_lang' => $language]);

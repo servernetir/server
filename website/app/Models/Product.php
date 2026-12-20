@@ -87,6 +87,17 @@ class Product extends Model
     {
         $locale ??= app()->getLocale();
 
+        if (in_array($locale, \App\Support\InternationalMarket::PILOT_LOCALES, true)) {
+            $labels = (array) trans('product-labels', [], $locale);
+            $title = (string) ($this->name_en ?: $this->name);
+            if (isset($labels[$this->name]) || isset($labels[$title])) {
+                return $labels[$this->name] ?? $labels[$title];
+            }
+            $category = array_key_exists($this->category, self::CATEGORIES) ? $this->category : 'other';
+            $label = trans('panel.category_'.$category, [], $locale);
+            return $label.' · '.(preg_match('/[\x{0600}-\x{06FF}]/u', $title) || blank($title) ? '#'.$this->id : $title);
+        }
+
         $col = match ($locale) {
             'en' => 'name_en',
             'tr' => 'name_tr',

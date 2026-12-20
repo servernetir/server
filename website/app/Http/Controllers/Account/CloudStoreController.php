@@ -1303,7 +1303,7 @@ class CloudStoreController extends Controller
             if (! $offer || $wantsHourly || ! in_array($data['cycle'], ManagedCommunityCatalog::CYCLES, true)
                 || filled($data['ssh_key_id'] ?? null) || filled($data['ssh_key_new'] ?? null)
                 || (int) ($data['extra_ipv4'] ?? 0) !== 0 || ! filter_var($customer->email, FILTER_VALIDATE_EMAIL)) {
-                return back()->withErrors(['application' => 'این تنظیمات برای سفارش گفت‌وگوی سرورنت در دسترس نیست.']);
+                return back()->withErrors(['application' => __('customer-flow.chat')]);
             }
         } else {
             $offer = $n8n

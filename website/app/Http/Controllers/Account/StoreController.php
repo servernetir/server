@@ -61,7 +61,7 @@ class StoreController extends Controller
         if ($why = $product->storageConfigurationError()) {
             \App\Support\ErrorTracker::noteOnce('pricing', 'فروش «'.$product->name.'» بسته شد: '.$why, 3600);
 
-            return redirect(lroute('account.services'))->with('err', 'این پلن موقتاً آمادهٔ سفارش نیست.');
+            return redirect(lroute('account.services'))->with('err', __('customer-flow.plan'));
         }
 
         $countries = $product->isLicense() ? [] : $product->availableCountries();
@@ -146,7 +146,7 @@ class StoreController extends Controller
         if ($why = $product->storageConfigurationError()) {
             \App\Support\ErrorTracker::noteOnce('pricing', 'سفارش «'.$product->name.'» پیش از دریافت پول بسته شد: '.$why, 3600);
 
-            return back()->withErrors('این پلن موقتاً آمادهٔ سفارش نیست.');
+            return back()->withErrors(__('customer-flow.plan'));
         }
 
         if ($product->isLicense()) {
@@ -236,7 +236,7 @@ class StoreController extends Controller
         // این سرویس و تمدیدهایش را عوض نمی‌کند.
         $cyclePrice = $product->priceForCycle($cycle, $country);
         if ($product->isStorageCatalogProduct() && ($cyclePrice <= 0 || $server === null)) {
-            return back()->withErrors('قیمت یا اتصال این پلن آماده نیست؛ سفارشی ثبت نشد.');
+            return back()->withErrors(__('customer-flow.setup'));
         }
         $locNote = $country ? 'محلِ سرور: '.trim((config('billing.locations.'.$country.'.flag') ?? '').' '.(config('billing.locations.'.$country.'.label.fa') ?? $country)) : '';
 
