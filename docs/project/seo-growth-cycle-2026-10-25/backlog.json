@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261220-1225-vendor-delta-refresh",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "bb5c7ecabd6489f3ffb193159a5fc0637571705e",
+      "started_at_utc": "2026-12-20T12:25:11Z",
+      "lease_expires_at_utc": "2026-12-20T12:55:11Z",
+      "phase": "offline_exact_production_delta_refresh",
+      "note": "Reconcile merged PR1156 and fresh live read-only hashes; update existing draft PR971 only. No installation or shared translation file changes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
