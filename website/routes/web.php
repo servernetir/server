@@ -6,6 +6,12 @@
     ->middleware('throttle:120,1,gpu-ssh-broker:')
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
 
+// Machine-only HTTPS samples. Each sender signs the body with its own single-instance capability.
+\Illuminate\Support\Facades\Route::post('/system/arvan-interface-sample',
+    [\App\Services\Cloud\ArvanGuestTelemetry::class, 'receive'])
+    ->middleware('throttle:15,1,arvan-interface:')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
+
 // Dedicated VM-console broker; HMAC replaces browser CSRF only on this exact route.
 \Illuminate\Support\Facades\Route::post('/system/vpstc-console-broker',
     [\App\Services\Cloud\VpsTcConsoleBroker::class, 'handle'])
