@@ -23,10 +23,10 @@
       $rate = 0;
       $hourly = $walletOwner->services()->where('billing_mode', 'hourly')
           ->whereIn('status', \App\Services\Cloud\HourlyHold::HOLDING_STATUSES)
-          ->get(['id','billing_mode','status','hold_reserve_irt','hourly_rate_irt','provision_meta']);
+          ->get(['id','name','cloud_plan_id','billing_mode','status','hold_reserve_irt','hourly_rate_irt','provision_meta']);
       foreach ($hourly as $item) {
           $held = \App\Services\Cloud\HourlyHold::reservedFor($item);
-          if ($held > 0) $rows[$item->id] = $held;
+          if ($held > 0) $rows[$item->id] = ['service' => $item, 'amount' => $held];
           if ($item->status === 'active' && !$item->hourlyBillingHeld()) {
               $rate += max(0, (int) $item->hourly_rate_irt);
           }
@@ -34,7 +34,7 @@
       return [$wallet->balanceOf($walletOwner->id), $wallet->reservedOf($walletOwner->id), $rows, $rate];
   });
   $freeCredit = $walletTotal - $reserved;
-  $otherHeld = $reserved - array_sum($reserves);
+  $otherHeld = $reserved - array_sum(array_column($reserves, 'amount'));
 @endphp
 <section class="fin-wallet pnl-sec" data-wallet-overview>
   <div class="fin-overview">
@@ -66,8 +66,20 @@
       <summary>{{ $wl[3] }}</summary>
       <p>{{ $wl[7] }}</p>
       <dl>
-        @foreach($reserves as $sid => $held)
-          <div><dt>{{ $wl[4] }} <bdi dir="ltr">#{{ $sid }}</bdi></dt><dd><bdi>{{ invoice_money($held) }}</bdi></dd></div>
+        @foreach($reserves as $sid => $row)
+          @php
+            $reservedService = $row['service'];
+          @endphp
+          <div>
+            <dt>
+              <a href="{{ $reservedService->isCloud() ? lroute('account.cloud.show', $reservedService) : lroute('account.services') }}"
+                 target="_blank" rel="noopener noreferrer" style="color:var(--info);text-decoration:underline;text-underline-offset:4px">
+                <bdi>{{ \App\Support\PanelText::text($reservedService->name ?: $wl[4]) }}</bdi>
+                <bdi dir="ltr">#{{ $sid }}</bdi> <span aria-hidden="true">&#8599;</span>
+              </a>
+            </dt>
+            <dd><bdi>{{ invoice_money($row['amount']) }}</bdi></dd>
+          </div>
         @endforeach
         @if($otherHeld > 0)
           <div><dt>{{ $wl[5] }}</dt><dd><bdi>{{ invoice_money($otherHeld) }}</bdi></dd></div>
