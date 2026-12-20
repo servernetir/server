@@ -125,6 +125,19 @@ final class CloudSuspensionAudit
         });
     }
 
+    public function receipts(): array
+    {
+        $rows = [];
+        foreach ($this->candidates()->get() as $vm) {
+            if (! $vm->service) { continue; }
+            $row = Cache::get($this->key($vm));
+            $age = now()->timestamp - (int) ($row['at'] ?? 0);
+            $rows[$vm->id] = $age < 0 || $age > 900 || ! is_array($row['issues'] ?? null)
+                ? ['issues' => ['stale']] : $row;
+        }
+        return $rows;
+    }
+
     /** Local only. A stale or missing receipt is never green. */
     public function issues(): array
     {

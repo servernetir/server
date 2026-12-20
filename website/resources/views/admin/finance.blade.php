@@ -4,6 +4,7 @@
 @section('content')
 @include('admin.partials.finance-navigation')
 @include('admin.partials.finance-periods')
+@include('admin.partials.cloud-cost-watch')
 
 @php
   $s = $summary;
