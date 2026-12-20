@@ -484,6 +484,9 @@ if (! function_exists('console_lroute')) {
         $path = route($prefix.$name, $params, false);
 
         $language = app()->getLocale();
+        if ($name === 'account.cloud.store' && $language === 'en' && request()->routeIs('en.home')) {
+            return url()->query('https://console.servernet.cloud'.$path, ['panel_lang' => 'en']);
+        }
         if ($name === 'account.cloud.store' && in_array($language, \App\Support\InternationalMarket::consoleStoreLocales(), true)) {
             return \App\Support\InternationalMarket::sharedHomeLink($language, $name, $params);
         }

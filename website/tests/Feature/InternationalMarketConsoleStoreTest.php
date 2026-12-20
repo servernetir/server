@@ -20,6 +20,7 @@ class InternationalMarketConsoleStoreTest extends TestCase
         config(['international-market.console_store_locales' => ['ru', 'az', 'fr', 'ar']]);
         $expected = array_map(fn ($path) => self::CONSOLE.$path, self::PATHS);
 
+        $expected['en'] .= '?panel_lang=en';
         foreach (self::PATHS as $locale => $path) {
             $html = $this->get(self::CONSOLE.$path)->assertOk()->getContent();
             $this->assertMatchesRegularExpression('~<html[^>]*lang="'.$locale.'"~', $html, $path);
@@ -34,6 +35,18 @@ class InternationalMarketConsoleStoreTest extends TestCase
             }
         }
         $this->assertSame(array_keys(self::PATHS), array_keys(InternationalMarket::switcher('console-store.ar')));
+    }
+
+    public function test_guest_can_return_to_english_after_a_localized_store_visit(): void
+    {
+        config(['international-market.console_store_locales' => ['ru','az','fr','ar']]);
+        foreach (['ru','az','fr','ar'] as $lang) {
+            $r = $this->get(self::CONSOLE.'/'.$lang.'/account/cloud-store')->assertOk();
+            $url = self::CONSOLE.'/en/account/cloud-store?panel_lang=en';
+            $r->assertSee('href="'.$url.'"', false);
+            $this->get($url)->assertOk()->assertSee('<html lang="en"', false)->assertSessionMissing('auth.language');
+            $this->get(self::CONSOLE.'/en/login')->assertSee('<html lang="en"', false);
+        }
     }
 
     public function test_console_store_stays_closed_until_enabled(): void
