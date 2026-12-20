@@ -414,6 +414,13 @@ class PaymentService
                         if ($supplierRenewal) {
                             // Reserve locally in this transaction; the financial API runs after commit.
                             app(VpsTcRenewal::class)->queue($service, $invoice);
+                        } elseif ($wasActivated && $service->isRecurring() && ! $service->isHourly()
+                            && $service->cloudPlan?->provider === 'aeza') {
+                            try {
+                                \App\Console\Commands\AezaPaidRenewals::reserve($service, $invoice, $anchor);
+                            } catch (\Throwable) {
+                                \App\Support\ErrorTracker::noteOnce('billing', "Aeza renewal reservation failed #{$invoice->id}", 900, [], false);
+                            }
                         }
 
                         // لاگِ سرویس‌محور: خرید (فعال‌سازیِ اول) یا تمدید. actor از

@@ -156,8 +156,9 @@ Schedule::command('services:lifecycle')
     ->everyFiveMinutes()
     ->withoutOverlapping(45);
 
-// تمدید دستی Aeza: هشدار به مدیر وقتی مشتری پرداخت کرده و انقضای Aeza نزدیک یا گذشته است.
-// API آن زیرساخت تمدید ندارد؛ بی‌این هشدار سرور پرداخت‌شده منقضی و پنج روز بعد حذف می‌شود.
+// Only newly settled renewals enter the durable journal. Keep the independent read-only watch.
+Schedule::command('aeza:paid-renewals')->everyMinute()->withoutOverlapping(10);
+
 Schedule::command('aeza:renewal-watch')
     ->everyThirtyMinutes()
     ->withoutOverlapping(25);
