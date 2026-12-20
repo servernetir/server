@@ -1,0 +1,55 @@
+{
+  "release": "account-dictionaries-20261220",
+  "repository": "servernetir/server",
+  "manifest_commit": "65a8814eb942f037e880eb02a09ef52040ac431f",
+  "git_source_commit": "9dab5e869fc596861737958705d7175441f3d0d0",
+  "manifest_sha256": "c56ffb711c98cccb66af784d237c0030f3dede44731de0bb35e564a82e0e641f",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/lang/ru/hosting-dns.php",
+      "destination": "servernet_app/lang/ru/hosting-dns.php",
+      "sha256": "367c90dc728ec3cce4fbd970e40931b9d8e504cf666a7fd7d965bc1150ab4936"
+    },
+    {
+      "source": "website/lang/ru/traffic-funding.php",
+      "destination": "servernet_app/lang/ru/traffic-funding.php",
+      "sha256": "292bf49fd56abf35cd9452d123d316e51da774a9def774f5d41243d99c1b7604"
+    },
+    {
+      "source": "website/lang/az/hosting-dns.php",
+      "destination": "servernet_app/lang/az/hosting-dns.php",
+      "sha256": "21a0bd8eefce5f2cc864d488d3a6927819d09531ca08af2fb5107d599a5cafd6"
+    },
+    {
+      "source": "website/lang/az/traffic-funding.php",
+      "destination": "servernet_app/lang/az/traffic-funding.php",
+      "sha256": "194a954e26e32625ff69db4c9f3e0277aabdcaddbbeff391fd58592a404be587"
+    },
+    {
+      "source": "website/lang/fr/hosting-dns.php",
+      "destination": "servernet_app/lang/fr/hosting-dns.php",
+      "sha256": "4ce468c310db144ea5582a4c7b113882640d4911f4a0d4ecb825d2da999d72f7"
+    },
+    {
+      "source": "website/lang/fr/traffic-funding.php",
+      "destination": "servernet_app/lang/fr/traffic-funding.php",
+      "sha256": "870c93b158216960f0d05bbf6ba2c8ee1f26a534ca157b151cee49952c43dba5"
+    },
+    {
+      "source": "website/lang/ar/hosting-dns.php",
+      "destination": "servernet_app/lang/ar/hosting-dns.php",
+      "sha256": "c3d4f73bfafc4bd9730629c29c4a5f80ed2b7566fbae9a59b581545c9f4cb693"
+    },
+    {
+      "source": "website/lang/ar/traffic-funding.php",
+      "destination": "servernet_app/lang/ar/traffic-funding.php",
+      "sha256": "499df52174af0dbea7c0b804165e9c366a7a2433f3329dbeffc8b6f2d3f0f313"
+    },
+    {
+      "source": "website/resources/views/partials/language-switcher.blade.php",
+      "destination": "servernet_app/resources/views/partials/language-switcher.blade.php",
+      "sha256": "60cf0cef64a074b8a126f5dbec932aea4d63332a7967bddd6e84a234126be0fc"
+    }
+  ]
+}

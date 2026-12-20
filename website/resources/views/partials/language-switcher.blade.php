@@ -17,7 +17,7 @@
     }
     $identifyCurrentMarket = $isMarketSwitcher || ($highlightMarketLocale ?? false);
 @endphp
-<nav @class(['lang-links', 'market-site-language-switcher' => $isMarketSwitcher]) @isset($languageSwitcherLabel) aria-label="{{ $languageSwitcherLabel }}" @endisset @if($languageSwitcherWrap ?? false) style="flex-wrap:wrap" @endif>
+<nav translate="no" @class(['lang-links', 'market-site-language-switcher' => $isMarketSwitcher]) @isset($languageSwitcherLabel) aria-label="{{ $languageSwitcherLabel }}" @endisset @if($languageSwitcherWrap ?? false) style="flex-wrap:wrap" @endif>
     @foreach($languageLinks as $languageCode => $languageUrl)
         @unless($loop->first)<span aria-hidden="true">|</span>@endunless
         @php
