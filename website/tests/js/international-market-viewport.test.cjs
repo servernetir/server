@@ -98,7 +98,7 @@ test('actual shared-shell RU/AZ Blade pages fit mobile and desktop', {timeout: 1
         assert.equal(await page.locator('.market-site-footer a').count(), 5, label);
         assert.equal(await page.locator('.market-site-nav a[aria-current="page"]').getAttribute('href'), `${origin}${label}`);
         assert.equal(await page.locator('.market-cta').getAttribute('href'), `${origin}/en${suffix}`);
-        assert.equal(await page.locator('.market-site-primary .login-btn').getAttribute('href'), '/en/login');
+        assert.equal(await page.locator('.market-site-primary .login-btn').getAttribute('href'), `${origin}/en/login?panel_lang=${locale}`);
         assert.equal(await page.locator('form').count(), 0, label);
 
         for (const [width, height] of sizes) {
