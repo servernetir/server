@@ -32,6 +32,7 @@ final class PhoneCountry
             elseif (preg_match('/^9\d{9}$/', $digits)) $digits = '98'.$digits;
             else return null;
         }
+        if (strlen($digits) < 7 || strlen($digits) > 15) return null;
         foreach (array_keys(self::MAP) as $prefix) {
             if (str_starts_with($digits, $prefix)) return ['iso'=>self::MAP[$prefix][0], 'name'=>self::MAP[$prefix][1], 'dial'=>'+'.$prefix];
         }

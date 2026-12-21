@@ -41,7 +41,7 @@ class CustomerController extends Controller
         // نگهبان: تا جدول customers روی سرور ساخته نشده، پنل نباید ۵۰۰ شود
         if (! Schema::hasTable('customers')) {
             return view('admin.customers', [
-                'customers' => collect()->paginate(30),
+                'customers' => new LengthAwarePaginator([], 0, 30),
                 'q' => '',
                 'status' => 'all',
                 'counts' => ['all' => 0, 'active' => 0, 'pending' => 0, 'suspended' => 0],
@@ -85,10 +85,8 @@ class CustomerController extends Controller
             ->with('identityVerification')
             ->orderByDesc('id');
 
-        // تعدادِ دامنه: فعلاً دامنه جدولِ مستقل ندارد و روی خودِ سرویس می‌نشیند،
-        // پس دامنه‌های **یکتا**ی سرویس‌های فعال شمرده می‌شود (یک مشتری ممکن است
-        // دو سرویس روی یک دامنه داشته باشد).
-        if (Schema::hasTable('services')) {
+        $hasDomains = Schema::hasTable('domains');
+        if ($hasDomains) {
             $query->addSelect([
                 'active_domains_count' => Domain::selectRaw('COUNT(*)')
                     ->whereColumn('domains.customer_id', 'customers.id')
@@ -137,17 +135,18 @@ class CustomerController extends Controller
 
         $customers = $query->paginate(30)->withQueryString();
         $customers->getCollection()->each(fn ($customer) => $customer->phone_country = PhoneCountry::detect($customer->phone));
-        $countryCounts = Customer::query()->whereNotNull('phone')->pluck('phone')
-            ->map(fn ($phone) => PhoneCountry::detect($phone)['iso'] ?? null)->filter()->countBy();
+        $statusCounts = Customer::query()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
+        $countryCounts = Customer::query()->whereNotNull('phone')->select('phone')->cursor()
+            ->map(fn ($phone) => PhoneCountry::detect($phone)['iso'] ?? null)->filter()->countBy()->collect();
         $countryStats = $countryCounts->map(fn ($count, $iso) => ['iso' => $iso, 'name' => PhoneCountry::label($iso), 'count' => $count])
             ->sortByDesc('count')->take(8)->values();
 
         return view('admin.customers', [
             'customers' => $customers,
             'overview' => [
-                'customers' => Customer::count(),
+                'customers' => (int) $statusCounts->sum(),
                 'active_services' => Service::where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', []))->count(),
-                'active_domains' => Domain::where('status', 'active')->count(),
+                'active_domains' => $hasDomains ? Domain::where('status', 'active')->count() : 0,
                 'paid_invoices' => Invoice::where('status', 'paid')->count(),
                 'unpaid_invoices' => Invoice::whereIn('status', ['unpaid', 'partial', 'overdue'])->count(),
                 'open_tickets' => DB::table('tickets')->where('status', 'open')->count(),
@@ -157,15 +156,15 @@ class CustomerController extends Controller
             'q' => $q,
             'status' => $status,
             'counts' => [
-                'all' => Customer::count(),
-                'active' => Customer::where('status', 'active')->count(),
-                'pending' => Customer::where('status', 'pending')->count(),
-                'suspended' => Customer::where('status', 'suspended')->count(),
+                'all' => (int) $statusCounts->sum(),
+                'active' => (int) ($statusCounts['active'] ?? 0),
+                'pending' => (int) ($statusCounts['pending'] ?? 0),
+                'suspended' => (int) ($statusCounts['suspended'] ?? 0),
             ],
             'notReady' => false,
             'filters'  => [
                 'service' => $fService, 'verified' => $fVerified, 'reseller' => $fReseller,
-                'sort' => $fSort, 'from' => (string) $request->query('from', ''), 'to' => (string) $request->query('to', ''),
+                'sort' => $fSort, 'from' => $fFrom ?? '', 'to' => $fTo ?? '',
             ],
         ]);
     }
@@ -173,7 +172,8 @@ class CustomerController extends Controller
     /** تاریخِ معتبرِ Y-m-d یا null — ورودیِ خراب بی‌صدا نادیده. */
     private function validDate(mixed $v): ?string
     {
-        return (is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) ? $v : null;
+        return is_string($v) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $v, $parts)
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $v : null;
     }
 
     /**
