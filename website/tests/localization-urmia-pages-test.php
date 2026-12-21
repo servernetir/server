@@ -22,7 +22,7 @@ $fail = static function (bool $condition, string $message): void {
 $targets = ['ru', 'az', 'fr', 'ar'];
 $overlayLocales = ['en', 'tr', ...$targets];
 $fields = ['title', 'desc', 'h1', 'lead', 'sections', 'faq'];
-$localizedPages = ['seo', 'software-company'];
+$localizedPages = ['seo', 'software-company', 'office-automation'];
 
 $flatten = static function (mixed $value): string {
     $items = (array) $value;
@@ -123,5 +123,5 @@ $fail(str_contains($controller, "config('urmia_i18n.pages.'"), 'Real Urmia contr
 
 fwrite(
     STDOUT,
-    "Urmia service-page localization passed: 12 maps, 48 reviewed ru/az/fr/ar values; all six overlays for SEO and software-company match the Persian structure, metadata, numbers and FAQ.\n"
+    "Urmia service-page localization passed: 18 maps, 72 reviewed ru/az/fr/ar values; all six overlays for SEO, software-company and office-automation match the Persian structure, metadata, numbers and FAQ.\n"
 );

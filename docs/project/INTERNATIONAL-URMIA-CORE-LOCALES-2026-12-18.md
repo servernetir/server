@@ -316,3 +316,72 @@ controller-consumption assertions to both `seo` and `software-company`.
   package changes neither production nor private Brain state. Git merge,
   release preparation, installation and live Urmia acceptance remain separate.
 
+
+
+## 22 December 2026 — full office-automation service-page overlay
+
+### Fresh coordination
+
+- Fresh reference head: `d78e634139e6b1bc335c31e950d526ddad79f91c`
+  on `develop`; 95 pull requests were open at the start of this continuation.
+- Searches across active pull requests found no owner for
+  `pages.office-automation`, `website/config/urmia_i18n.php` or the
+  isolated Urmia service-page contract. PR #1151 remains responsible for
+  web-design pricing, PR #1152 for the runtime-aware localization audit and
+  PR #790 for analytics/dependency work; none of those scopes is modified.
+- The package was created from the exact fresh reference head. No force push,
+  branch-protection change, production mutation or unrelated contributor
+  change is part of this continuation.
+
+### Implemented content parity
+
+This continuation completes the full `pages.office-automation` overlay:
+
+- `title`, `desc`, `h1`, `lead`, `sections` and `faq` now contain
+  native `ru`, `az`, `fr` and `ar` entries: 6 maps and 24 reviewed
+  target-locale values.
+- English and Turkish were expanded from two shortened sections and three
+  FAQs to the established Persian four-section, four-FAQ structure. All six
+  overlays now cover correspondence intake and audit history, electronic
+  internal forms, local/on-premises deployment, the five-step adoption path,
+  suitable organisations, data location, accounting integration and staff
+  adoption.
+- The deployment duration `2–6`, role counts and established data-hosting
+  meaning are preserved. No route, sitemap, hreflang, price, purchase,
+  payment, access, financial, analytics or dependency behavior changes.
+- Cumulative Urmia overlay scope is now 110 maps for each target locale and
+  440 reviewed target-locale values in total.
+
+The isolated Urmia contract now applies its exact-locale, non-fallback,
+placeholder/number/URL, HTML, recursive-structure, native-script and real
+controller-consumption assertions to `seo`, `software-company` and
+`office-automation`.
+
+### Remaining scope and release boundary
+
+- Exact Urmia remainder:
+  `pages.{web-design,web-design-price,app-development,erp,corporate-website,
+  ecommerce-website,portfolio,support}.{title,desc,h1,lead,sections,faq}`.
+  That is 8 pages × 6 maps = 48 maps for each target locale.
+- Implementation head `d61c03ca599e7f0c9b5987ff92d00758d9b004b2`
+  passed all 9 triggered pull-request workflows. This includes the isolated
+  Urmia contract, repository Localization coverage, Security regression and
+  the unrelated protected financial/reception/quota/incident regressions.
+- The Urmia workflow linted the config and three contracts, then passed
+  61 core maps, 31 city maps and the expanded 18-map service-page contract.
+  The service-page contract validates 72 reviewed ru/az/fr/ar values for the
+  three completed pages.
+- Fresh shared dictionaries: each of `ru`, `az`, `fr` and `ar` has
+  92/92 complete groups and 9109/9109 structurally valid keys; missing groups,
+  missing keys, invalid entries and type mismatches are zero.
+- Fresh static config inventory: 1780 candidate locale maps in 29 config
+  files; 203 static missing-inline candidates remain for each target locale,
+  down by six in this package.
+- Fresh frontend inventory: 244 templates, 226 with all observed literal
+  keys, 168 requiring dynamic/data review and zero render/publication
+  assertions from that static audit.
+- Codex review completed on the implementation head with no findings.
+- Git merge, release profile, installation and live acceptance are separate.
+  No production, sitemap, hreflang or route activation is part of this
+  source-only translation package without a matching reviewed installed
+  release profile.
