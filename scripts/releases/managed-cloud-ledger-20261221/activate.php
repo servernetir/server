@@ -12,7 +12,7 @@ try {
         || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
     $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
     $manifest = dirname($plan).'/manifest.json';
-    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'e2608706d48f55faea3b8800884627ff5760ebd115eb4bb72ce9b53cc4abfd83') throw new RuntimeException('invalid_manifest');
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== '462a83a20bd826e3b4d44259b8bb0986cc7bb84a6dce7b41e364503c210bcb1c') throw new RuntimeException('invalid_manifest');
     $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
     $home = '/home/servernetcloud/';
@@ -45,7 +45,10 @@ try {
     if ($phase === 'after') {
         if (!method_exists(\App\Services\Billing\ManagedVmBilling::class, 'pending')
             || !method_exists(\App\Services\Finance\CloudCostWatch::class,'report')
-            || count($views)!==1 || count($rows)!==7) throw new RuntimeException('contract_missing');
+            || count($views)!==1 || count($rows)!==10) throw new RuntimeException('contract_missing');
+        foreach (['fa', 'en', 'tr'] as $locale) {
+            if (!app('translator')->hasForLocale('cloud_ledger.ledger', $locale)) throw new RuntimeException('language_missing');
+        }
     }
     echo json_encode(['release'=>$release,'status'=>'ok','phase'=>$phase,'files'=>count($rows),
         'views'=>count($views),'general_cache_flush'=>false,'infrastructure_changed'=>false], JSON_THROW_ON_ERROR);

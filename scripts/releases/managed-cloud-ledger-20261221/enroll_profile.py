@@ -22,16 +22,16 @@ RELEASE = 'managed-cloud-ledger-20261221'
 NEW = {RELEASE + '-profile.json', 'managed_cloud_ledger_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "release_operator.py": "eaa1fb182a8b46d8c637abfdbfb45db3bc9dc43056a415d0646ba4b5d2c0d211",
     "transaction.py": "289e05fd8a004e4a95cd65f2ca9641285ee18784d52603ad4d40189e43a75947",
-    "bundle.py": "15495e6e4c309a9ed29166002d4b10827c8aa1d8709b9b9372cd00cc7a75f2c2"
+    "bundle.py": "15495e6e4c309a9ed29166002d4b10827c8aa1d8709b9b9372cd00cc7a75f2c2",
+    "release_operator.py": "eaa1fb182a8b46d8c637abfdbfb45db3bc9dc43056a415d0646ba4b5d2c0d211"
 }
 AFTER = {
-    "managed-cloud-ledger-20261221-profile.json": "a4bd7af8222ae40be18c8013f561f7db44bd9314adb0cfc3894bc9473cf4a322",
+    "managed_cloud_ledger_scope.py": "4b156c1e34f53b87d00d39ac440664681fbec161d47a2e796233e296316dc235",
+    "managed-cloud-ledger-20261221-profile.json": "f89a1fffb88243b7b67d923d48cc329f533151c7844f2bed6c16a9b4e91f322a",
     "transaction.py": "c1548857aa733f43861759feedf463374ed431a0940910bc812ed75d38698e1c",
-    "bundle.py": "6bcdd6b10cd2bb8c3da7d20ad82d8a99d37d8f13ab921f9418a20f396618dd3c",
     "release_operator.py": "745a6e7a305fda74fb7503eb9c85c5202696f034db13d44f177071045d270ca9",
-    "managed_cloud_ledger_scope.py": "eb314fa3aeec01bcf2f76714f36d8bc9634ff121bde0236351602825cbd8b2ea"
+    "bundle.py": "6bcdd6b10cd2bb8c3da7d20ad82d8a99d37d8f13ab921f9418a20f396618dd3c"
 }
 
 def require(condition, reason):

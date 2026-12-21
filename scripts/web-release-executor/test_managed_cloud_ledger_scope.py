@@ -22,7 +22,7 @@ class ManagedCloudLedgerScopeTest(unittest.TestCase):
                 self.assertNotEqual(edit['old'], edit['new'])
 
     def test_exact_files_and_order(self):
-        self.assertEqual([r['destination'] for r in self.rows], ["servernet_app/app/Services/Billing/ManagedVmBilling.php","servernet_app/app/Services/Billing/BillingLifecycleActions.php","servernet_app/app/Console/Commands/RunServiceLifecycle.php","servernet_app/app/Services/Cloud/CloudInventory.php","servernet_app/app/Services/Finance/CloudCostWatch.php","servernet_app/resources/views/admin/partials/cloud-cost-watch.blade.php","servernet_app/app/Services/Cloud/ProxmoxClient.php"])
+        self.assertEqual([r['destination'] for r in self.rows], ["servernet_app/app/Services/Billing/ManagedVmBilling.php","servernet_app/app/Services/Billing/BillingLifecycleActions.php","servernet_app/app/Console/Commands/RunServiceLifecycle.php","servernet_app/app/Services/Cloud/CloudInventory.php","servernet_app/app/Services/Finance/CloudCostWatch.php","servernet_app/resources/views/admin/partials/cloud-cost-watch.blade.php","servernet_app/app/Services/Cloud/ProxmoxClient.php","servernet_app/lang/fa/cloud_ledger.php","servernet_app/lang/en/cloud_ledger.php","servernet_app/lang/tr/cloud_ledger.php"])
         validate_transaction_scope(self.rows, release=RELEASE)
         self.assertEqual(sum(r['operation'] == 'replace' for r in self.rows), 5)
         self.assertEqual(sum(r['operation'] == 'overlay' for r in self.rows), 1)
