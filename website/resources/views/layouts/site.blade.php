@@ -113,6 +113,11 @@
 <meta property="og:url" content="{{ $canonicalUrl }}">
 <meta property="og:site_name" content="{{ $isPublicMarket ? 'ServerNet' : __('ui.brand') }}">
 <meta property="og:locale" content="{{ $isPublicMarket ? $marketLanguage['og'] : (['fa' => 'fa_IR', 'en' => 'en_US', 'tr' => 'tr_TR'][$documentLocale] ?? 'en_US') }}">
+@foreach(($hrefLangUrls ?? []) as $otherCode => $otherUrl)
+@if($otherCode !== $documentLocale && isset(\App\Support\InternationalMarket::LANGUAGES[$otherCode]['og']))
+<meta property="og:locale:alternate" content="{{ \App\Support\InternationalMarket::LANGUAGES[$otherCode]['og'] }}">
+@endif
+@endforeach
 <meta property="og:image" content="@yield('image', asset('assets/img/og.png'))">
 @unless($__env->hasSection('image'))
 <meta property="og:image:width" content="1200">
@@ -301,6 +306,9 @@ if ($ids) {
 <script src="{{ asset_ver('assets/js/site-select.js') }}" defer></script>
 @endunless
 @if(in_array(request()->getHost(), ['servernet.cloud','www.servernet.cloud'], true) && ($atlasPublic || $isCompactMarket) && ! $__env->hasSection('console') && ! $__env->hasSection('private_report') && !preg_match('~^(?:(?:en|tr|ru|fr|az|ar|fa)/)?(?:account|admin|login|register|password|checkout|cart|order|payment|oauth|system|api)(?:/|$)~', request()->path()))
+@unless($impBar || $__env->hasSection('noindex'))
+@include('partials.visitor-language')
+@endunless
 @include('partials.sn-winter27',['dashboard'=>false,'occasion'=>\App\Support\Occasions::active($documentLocale)])
 @endif
 </body>
