@@ -3139,6 +3139,8 @@ Route::prefix('admin')->group(function () {
             Route::post('/customers/{customer}/notes', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'store']);
             Route::put('/customers/{customer}/notes/{note}', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'update']);
             Route::delete('/customers/{customer}/notes/{note}', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'destroy']);
+            // Read-only month grid for staff. Calendar events and account writes remain admin-only.
+            Route::get('/jdate', [\App\Http\Controllers\Admin\JalaliDateController::class, 'month']);
         });
         Route::post('/customers/{customer}/status', [\App\Http\Controllers\Admin\CustomerController::class, 'status']);
         Route::post('/customers/{customer}/discount-entry', [\App\Http\Controllers\Admin\DiscountVisibilityController::class, 'updateCustomer'])->middleware('admin');
@@ -3183,13 +3185,6 @@ Route::prefix('admin')->group(function () {
         Route::post('/services/{service}/due', [\App\Http\Controllers\Admin\ServiceController::class, 'setDue']);
         Route::post('/services/{service}/exit-entitlement', \App\Http\Controllers\Admin\ExitEntitlementController::class)
             ->name('admin.service.exit-entitlement')->middleware(['admin', 'throttle:12,1']);
-        /*
-        | شبکهٔ ماهِ شمسیِ دیت‌پیکر.
-        |
-        | ⚠️ فقط می‌خوانَد و هیچ دادهٔ مشتری نمی‌دهد، ولی زیرِ گروهِ admin است
-        | چون تنها مصرف‌کننده‌اش پنلِ مدیریت است و سطحِ حمله بی‌دلیل باز نشود.
-        */
-        Route::get('/jdate', [\App\Http\Controllers\Admin\JalaliDateController::class, 'month']);
 
         // سرورهای تحویل (WHM/cPanel/…)
         // ورودِ مدیر به پنلِ مشتری (جای او نشستن) — فقط نقشِ مدیر، با لاگ

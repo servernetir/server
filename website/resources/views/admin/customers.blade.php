@@ -3,6 +3,25 @@
 @section('nav_customers', 'on')
 @section('content')
 
+@if(!$notReady)
+<section class="cust-overview" aria-label="خلاصه مشتریان" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:16px">
+  @foreach([['مشتریان',$overview['customers'],'#60a5fa'],['سرویس فعال',$overview['active_services'],'#34d399'],['دامنه فعال',$overview['active_domains'],'#22d3ee'],['فاکتور پرداخت‌شده',$overview['paid_invoices'],'#34d399'],['فاکتور پرداخت‌نشده',$overview['unpaid_invoices'],'#fbbf24'],['تیکت باز / کل',fa_num($overview['open_tickets']).' / '.fa_num($overview['total_tickets']),'#a78bfa']] as $kpi)
+    <div class="ad-panel" style="padding:14px 16px;min-width:0"><small style="color:var(--muted)">{{ $kpi[0] }}</small><strong style="display:block;font-size:23px;margin-top:5px;color:{{ $kpi[2] }}">{{ is_numeric($kpi[1]) ? fa_num($kpi[1]) : $kpi[1] }}</strong></div>
+  @endforeach
+</section>
+@if($overview['countries']->isNotEmpty())
+<section class="ad-panel" style="padding:16px;margin-bottom:16px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>پراکندگی جغرافیایی مشتریان بر اساس پیش‌شماره تلفن</strong><small style="color:var(--muted)">فقط شماره‌های قابل تشخیص؛ کدهای مبهم کشور قطعی نمی‌گیرند.</small></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:14px">
+    @foreach($overview['countries'] as $country)
+      <div style="min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:5px"><span style="display:flex;align-items:center;gap:7px"><img src="{{ asset('assets/flags/'.$country['iso'].'.svg') }}" width="22" height="16" loading="lazy" alt="">{{ $country['name'] }}</span><b>{{ fa_num($country['count']) }}</b></div>
+      <div style="height:6px;border-radius:20px;background:var(--surface2);overflow:hidden"><div style="height:100%;width:{{ max(3, 100*$country['count']/max(1,$overview['countries']->max('count'))) }}%;background:#399bba;border-radius:20px"></div></div></div>
+    @endforeach
+  </div>
+</section>
+@endif
+@endif
+
 <div class="ad-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
   <div class="ad-tabs">
     <a href="/admin/customers?status=all"       class="{{ $status === 'all' ? 'on' : '' }}">همه ({{ fa_num($counts['all']) }})</a>
@@ -71,10 +90,10 @@
     <option value="yes" @selected(($filters['reseller'] ?? '') === 'yes')>نماینده</option>
     <option value="no"  @selected(($filters['reseller'] ?? '') === 'no')>عادی</option>
   </select>
-  <label style="display:flex;align-items:center;gap:5px;color:var(--dim);font-size:12px">از
-    <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" style="{{ $inp2 }}" dir="ltr"></label>
-  <label style="display:flex;align-items:center;gap:5px;color:var(--dim);font-size:12px">تا
-    <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" style="{{ $inp2 }}" dir="ltr"></label>
+  <label style="display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px">از
+    <x-admin-jdate name="from" :value="$filters['from'] ?? ''" class="ad-input" /></label>
+  <label style="display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px">تا
+    <x-admin-jdate name="to" :value="$filters['to'] ?? ''" class="ad-input" /></label>
   <select name="sort" style="{{ $inp2 }}">
     <option value="newest"   @selected(($filters['sort'] ?? 'newest') === 'newest')>جدیدترین</option>
     <option value="oldest"   @selected(($filters['sort'] ?? '') === 'oldest')>قدیمی‌ترین</option>
@@ -113,7 +132,10 @@
         @foreach($customers as $c)
           <tr onclick="location='/admin/customers/{{ $c->id }}'" style="cursor:pointer">
             <td>
-              <span class="t">{{ $c->displayName() }}</span>
+              <span style="display:flex;align-items:center;gap:8px">
+                @if($c->phone_country && $c->phone_country['iso'])<img src="{{ asset('assets/flags/'.$c->phone_country['iso'].'.svg') }}" width="22" height="16" loading="lazy" alt="{{ $c->phone_country['name'] }}" title="{{ $c->phone_country['name'] }}">@endif
+                <span class="t">{{ $c->displayName() }}</span>
+              </span>
               <div style="font-size:12px;color:var(--dim)" dir="ltr">{{ $c->code }}</div>
             </td>
             <td dir="ltr" style="color:var(--muted)">
@@ -139,8 +161,15 @@
                 <b style="color:#22d3ee">{{ fa_num($c->active_domains_count) }}</b>
               @else<span style="color:var(--dim)">—</span>@endif
             </td>
-            <td>{{ fa_num($c->invoices_count) }}</td>
-            <td>{{ fa_num($c->tickets_count) }}</td>
+            <td>
+              <span title="پرداخت‌شده">{{ fa_num($c->paid_invoices_count ?? 0) }}</span>
+              <span style="color:var(--dim)"> / </span>
+              <b title="پرداخت‌نشده" style="color:{{ ($c->unpaid_invoices_count ?? 0) > 0 ? '#fbbf24' : 'var(--dim)' }}">{{ fa_num($c->unpaid_invoices_count ?? 0) }}</b>
+            </td>
+            <td>
+              <b style="color:{{ ($c->open_tickets_count ?? 0) > 0 ? '#fbbf24' : 'var(--dim)' }}" title="تیکت باز">{{ fa_num($c->open_tickets_count ?? 0) }}</b>
+              <span style="color:var(--dim)"> / {{ fa_num($c->tickets_count ?? 0) }}</span>
+            </td>
             <td>
               @php $st = ['active'=>['فعال','#34d399'],'pending'=>['در انتظار','#fbbf24'],'suspended'=>['مسدود','#ff6b6b'],'closed'=>['بسته','var(--dim)']][$c->status] ?? [$c->status,'var(--muted)']; @endphp
               <span class="ad-badge" style="background:{{ $st[1] }}22;color:{{ $st[1] }}">{{ $st[0] }}</span>

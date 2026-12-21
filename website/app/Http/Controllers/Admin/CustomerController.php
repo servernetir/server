@@ -13,6 +13,7 @@ use App\Models\Invoice;
 use App\Models\PhoneCall;
 use App\Models\Server;
 use App\Models\Service;
+use App\Support\PhoneCountry;
 use App\Services\Domain\Reseller\ResellerProgram;
 use App\Services\Notify\CustomerNotifier;
 use Illuminate\Http\JsonResponse;
@@ -40,7 +41,7 @@ class CustomerController extends Controller
         // نگهبان: تا جدول customers روی سرور ساخته نشده، پنل نباید ۵۰۰ شود
         if (! Schema::hasTable('customers')) {
             return view('admin.customers', [
-                'customers' => collect()->paginate(30),
+                'customers' => new LengthAwarePaginator([], 0, 30),
                 'q' => '',
                 'status' => 'all',
                 'counts' => ['all' => 0, 'active' => 0, 'pending' => 0, 'suspended' => 0],
@@ -73,34 +74,32 @@ class CustomerController extends Controller
             // همان زیرپرس‌وجو می‌شد و بقیهٔ فیلدهای مشتری از دست می‌رفت.
             ->select('customers.*')
             ->withCount([
+                // Keep the legacy total alias: the invoice sort still orders by invoices_count.
                 'invoices',
+                'invoices as paid_invoices_count' => fn ($q) => $q->where('status', 'paid'),
+                'invoices as unpaid_invoices_count' => fn ($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue']),
                 'tickets',
-                // سرویسِ «فعال» = آنچه واقعاً در دستِ مشتری است (فعال یا در حالِ
-                // تحویل). لغوشده/منقضی شمرده نمی‌شود.
-                'services as active_services_count' => fn ($q) => $q->whereIn('status', ['active', 'awaiting_provision']),
+                'tickets as open_tickets_count' => fn ($q) => $q->where('status', 'open'),
+                'services as active_services_count' => fn ($q) => $q->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])),
             ])
             ->with('identityVerification')
             ->orderByDesc('id');
 
-        // تعدادِ دامنه: فعلاً دامنه جدولِ مستقل ندارد و روی خودِ سرویس می‌نشیند،
-        // پس دامنه‌های **یکتا**ی سرویس‌های فعال شمرده می‌شود (یک مشتری ممکن است
-        // دو سرویس روی یک دامنه داشته باشد).
-        if (Schema::hasTable('services')) {
+        $hasDomains = Schema::hasTable('domains');
+        if ($hasDomains) {
             $query->addSelect([
-                'active_domains_count' => Service::selectRaw('COUNT(DISTINCT domain)')
-                    ->whereColumn('services.customer_id', 'customers.id')
-                    ->whereIn('status', ['active', 'awaiting_provision'])
-                    ->whereNotNull('domain')
-                    ->where('domain', '!=', ''),
+                'active_domains_count' => Domain::selectRaw('COUNT(*)')
+                    ->whereColumn('domains.customer_id', 'customers.id')
+                    ->where('status', 'active'),
             ]);
         }
 
         self::applySearch($query, $q);
 
         if ($fService === 'with') {
-            $query->whereHas('services', fn ($s) => $s->whereIn('status', ['active', 'awaiting_provision']));
+            $query->whereHas('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
         } elseif ($fService === 'without') {
-            $query->whereDoesntHave('services', fn ($s) => $s->whereIn('status', ['active', 'awaiting_provision']));
+            $query->whereDoesntHave('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
         }
 
         if ($fVerified === 'yes') {
@@ -134,20 +133,38 @@ class CustomerController extends Controller
             $query->where('status', $status);
         }
 
+        $customers = $query->paginate(30)->withQueryString();
+        $customers->getCollection()->each(fn ($customer) => $customer->phone_country = PhoneCountry::detect($customer->phone));
+        $statusCounts = Customer::query()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
+        $countryCounts = Customer::query()->whereNotNull('phone')->select('phone')->cursor()
+            ->map(fn (Customer $customer) => PhoneCountry::detect($customer->phone)['iso'] ?? null)->filter()->countBy()->collect();
+        $countryStats = $countryCounts->map(fn ($count, $iso) => ['iso' => $iso, 'name' => PhoneCountry::label($iso), 'count' => $count])
+            ->sortByDesc('count')->take(8)->values();
+
         return view('admin.customers', [
-            'customers' => $query->paginate(30)->withQueryString(),
+            'customers' => $customers,
+            'overview' => [
+                'customers' => (int) $statusCounts->sum(),
+                'active_services' => Service::where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', []))->count(),
+                'active_domains' => $hasDomains ? Domain::where('status', 'active')->count() : 0,
+                'paid_invoices' => Invoice::where('status', 'paid')->count(),
+                'unpaid_invoices' => Invoice::whereIn('status', ['unpaid', 'partial', 'overdue'])->count(),
+                'open_tickets' => DB::table('tickets')->where('status', 'open')->count(),
+                'total_tickets' => DB::table('tickets')->count(),
+                'countries' => $countryStats,
+            ],
             'q' => $q,
             'status' => $status,
             'counts' => [
-                'all' => Customer::count(),
-                'active' => Customer::where('status', 'active')->count(),
-                'pending' => Customer::where('status', 'pending')->count(),
-                'suspended' => Customer::where('status', 'suspended')->count(),
+                'all' => (int) $statusCounts->sum(),
+                'active' => (int) ($statusCounts['active'] ?? 0),
+                'pending' => (int) ($statusCounts['pending'] ?? 0),
+                'suspended' => (int) ($statusCounts['suspended'] ?? 0),
             ],
             'notReady' => false,
             'filters'  => [
                 'service' => $fService, 'verified' => $fVerified, 'reseller' => $fReseller,
-                'sort' => $fSort, 'from' => (string) $request->query('from', ''), 'to' => (string) $request->query('to', ''),
+                'sort' => $fSort, 'from' => $fFrom ?? '', 'to' => $fTo ?? '',
             ],
         ]);
     }
@@ -155,7 +172,8 @@ class CustomerController extends Controller
     /** تاریخِ معتبرِ Y-m-d یا null — ورودیِ خراب بی‌صدا نادیده. */
     private function validDate(mixed $v): ?string
     {
-        return (is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) ? $v : null;
+        return is_string($v) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $v, $parts)
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $v : null;
     }
 
     /**
@@ -192,14 +210,29 @@ class CustomerController extends Controller
         }
 
         foreach (preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) as $term) {
-            $query->where(function ($w) use ($term) {
-                $w->where('code', 'like', "%{$term}%")
-                    ->orWhere('email', 'like', "%{$term}%")
-                    ->orWhere('phone', 'like', "%{$term}%")
-                    ->orWhereHas('identityVerification', function ($iv) use ($term) {
-                        $iv->where('first_name', 'like', "%{$term}%")
-                            ->orWhere('last_name', 'like', "%{$term}%");
+            $variants = [$term];
+            foreach ([['ی', 'ي'], ['ک', 'ك']] as [$persian, $arabic]) {
+                $next = [];
+                foreach ($variants as $variant) {
+                    $next[] = $variant;
+                    if (str_contains($variant, $persian)) $next[] = str_replace($persian, $arabic, $variant);
+                    if (str_contains($variant, $arabic)) $next[] = str_replace($arabic, $persian, $variant);
+                }
+                $variants = array_values(array_unique($next));
+            }
+            $query->where(function ($w) use ($variants) {
+                foreach ($variants as $index => $variant) {
+                    $method = $index === 0 ? 'where' : 'orWhere';
+                    $w->{$method}(function ($part) use ($variant) {
+                        $part->where('code', 'like', "%{$variant}%")
+                            ->orWhere('email', 'like', "%{$variant}%")
+                            ->orWhere('phone', 'like', "%{$variant}%")
+                            ->orWhereHas('identityVerification', function ($iv) use ($variant) {
+                                $iv->where('first_name', 'like', "%{$variant}%")
+                                    ->orWhere('last_name', 'like', "%{$variant}%");
+                            });
                     });
+                }
             });
         }
     }
@@ -233,7 +266,7 @@ class CustomerController extends Controller
         $query = Customer::query()
             ->select('customers.*')
             ->withCount([
-                'services as active_services_count' => fn ($s) => $s->whereIn('status', ['active', 'awaiting_provision']),
+                'services as active_services_count' => fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])),
             ])
             ->with('identityVerification')
             ->orderByDesc('id');

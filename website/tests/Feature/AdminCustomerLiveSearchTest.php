@@ -25,6 +25,8 @@ class AdminCustomerLiveSearchTest extends TestCase
 {
     use RefreshDatabase;
 
+    private int $sequence = 100000;
+
     private function admin(): User
     {
         return User::factory()->create(['role' => 'admin']);
@@ -32,9 +34,10 @@ class AdminCustomerLiveSearchTest extends TestCase
 
     private function customer(?string $first = null, ?string $last = null, array $attrs = []): Customer
     {
+        $sequence = ++$this->sequence;
         $c = Customer::create(array_merge([
-            'code' => 'SN-'.random_int(100000, 999999),
-            'email' => 'l'.random_int(1, 999999).'@example.com',
+            'code' => 'SN-'.$sequence,
+            'email' => 'l'.$sequence.'@example.com',
             'password' => bcrypt('secret-pass-123'), 'status' => 'active',
         ], $attrs));
 
@@ -42,7 +45,7 @@ class AdminCustomerLiveSearchTest extends TestCase
             IdentityVerification::create([
                 'customer_id' => $c->id, 'first_name' => $first, 'last_name' => $last ?? '',
                 'national_id_enc' => 'enc-'.$c->id, 'national_id_hash' => hash('sha256', (string) $c->id),
-                'birth_date' => '1370-01-01', 'mobile' => $c->phone ?? '0912'.random_int(1000000, 9999999),
+                'birth_date' => '1370-01-01', 'mobile' => $c->phone ?? '0912'.(1000000 + $sequence),
                 'shahkar_matched' => true, 'status' => 'verified', 'provider' => 'zohal',
             ]);
         }
@@ -62,6 +65,23 @@ class AdminCustomerLiveSearchTest extends TestCase
         $this->assertCount(1, $r->json('results'));
         $this->assertSame($c->code, $r->json('results.0.code'));
         $this->assertSame('علی رضایی', $r->json('results.0.name'));
+    }
+
+    /** Arabic and Persian yeh/kaf variants must find the same customer. */
+    public function test_persian_name_search_matches_arabic_yah_in_stored_identity(): void
+    {
+        $c = $this->customer('نصير', 'اكبري');
+        $r = $this->actingAs($this->admin())->getJson('/admin/customers/search?q='.urlencode('نصیر'));
+        $r->assertOk();
+        $this->assertSame($c->code, $r->json('results.0.code'));
+    }
+
+    public function test_arabic_name_search_matches_persian_yah_in_stored_identity(): void
+    {
+        $c = $this->customer('نصیر', 'اکبری');
+        $r = $this->actingAs($this->admin())->getJson('/admin/customers/search?q='.urlencode('نصير'));
+        $r->assertOk();
+        $this->assertSame($c->code, $r->json('results.0.code'));
     }
 
     /** نامِ کامل (نام + فامیل) — همان جستجویی که هر مدیری طبیعتاً می‌زند. */
@@ -170,5 +190,42 @@ class AdminCustomerLiveSearchTest extends TestCase
         $this->assertStringContainsString('id="cs-q"', $html);
         $this->assertStringContainsString('id="cs-drop"', $html);
         $this->assertStringContainsString('/admin/customers/search', $html, 'اسکریپتِ جستجوی زنده روی صفحه نیست');
+    }
+
+    public function test_customer_month_grid_is_read_only_for_staff(): void
+    {
+        $path = '/admin/jdate?y=1403&m=12';
+        $this->get($path)->assertRedirect();
+        $this->actingAs(User::factory()->create(['role' => 'author']))->getJson($path)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'support']))->getJson($path)
+            ->assertOk()->assertJsonCount(30, 'cells')->assertJsonPath('cells.29.iso', '2025-03-20');
+        $this->get('/admin/calendar')->assertForbidden();
+        $c = $this->customer();
+        $this->post('/admin/customers/'.$c->id.'/status', ['status' => 'suspended'])->assertForbidden();
+        $this->assertSame('active', $c->refresh()->status);
+        $this->actingAs($this->admin())->getJson($path)->assertOk()->assertJsonPath('ok', true);
+    }
+
+    public function test_active_service_filter_agrees_with_search_and_keeps_invoice_sort(): void
+    {
+        $a = $this->customer(null, null, ['phone' => '+905551234567']);
+        $b = $this->customer(null, null, ['phone' => '۰۹۱۲۱۲۳۴۵۶۷']);
+        $create = fn ($c, $status) => \App\Models\Service::create([
+            'customer_id' => $c->id, 'status' => $status, 'name' => 'Fixture',
+            'billing_mode' => 'cycle', 'cycle' => 'monthly', 'currency_code' => 'IRT', 'price' => 100,
+        ]);
+        $create($a, 'active');
+        $create($b, 'awaiting_provision');
+        $internal = $create($b, 'active');
+        config(['billing.internal_service_ids' => [$internal->id]]);
+        $page = $this->actingAs($this->admin())->get('/admin/customers?sort=invoices&service=with')->assertOk();
+        $this->assertSame([$a->id], $page->viewData('customers')->pluck('id')->all());
+        $this->assertSame(1, $page->viewData('overview')['active_services']);
+        $this->assertSame('tr', $page->viewData('customers')->first()->phone_country['iso']);
+        $this->assertEqualsCanonicalizing(['ir', 'tr'], $page->viewData('overview')['countries']->pluck('iso')->all());
+        $others = $this->get('/admin/customers?service=without&from=2026-02-31')->assertOk();
+        $this->assertSame([$b->id], $others->viewData('customers')->pluck('id')->all());
+        $this->assertSame('', $others->viewData('filters')['from']);
+        $this->getJson('/admin/customers/search?q='.$b->code)->assertOk()->assertJsonPath('results.0.services', 0);
     }
 }
