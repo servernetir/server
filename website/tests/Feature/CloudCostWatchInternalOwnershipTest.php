@@ -156,4 +156,33 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
         $vm->update(['meta'=>[]]);
         $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
     }
+
+    public function test_payment_during_shutdown_is_reconciled_without_resending_or_false_stop(): void
+    {
+        [$s,$vm,$bill,$driver,$row] = $this->bound();
+        Http::fake();
+        \Illuminate\Support\Facades\Mail::fake();
+        $on = ['ok'=>true]+$row;
+        $off = ['status'=>'off']+$on;
+        $driver->shouldReceive('listServers')->times(4)->andReturn(
+            ['ok'=>true,'servers'=>[$on]], ['ok'=>true,'servers'=>[$on]],
+            ['ok'=>true,'servers'=>[$on]], ['ok'=>true,'servers'=>[$off]]);
+        $driver->shouldReceive('serverStatus')->with('9101')->times(6)->andReturn($on,$on,$on,$on,$off,$on);
+        $driver->shouldReceive('power')->with('9101','off')->once()->andReturn(['ok'=>true]);
+        $driver->shouldReceive('power')->with('9101','on')->once()->andReturn(['ok'=>true]);
+        $p = app(ProvisioningService::class);
+        $this->assertSame('failed', BillingLifecycleActions::run($s, 'suspend', $p));
+        $this->assertTrue(ManagedVmBilling::pending($s));
+        $this->assertNull($s->fresh()->suspended_at);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $bill->update(['paid'=>10000,'status'=>'paid']);
+        $s->update(['next_due_at'=>now()->addMonth()->toDateString()]);
+        $this->assertSame('failed', BillingLifecycleActions::restorePaid($s, $p));
+        $this->assertTrue(ManagedVmBilling::pending($s));
+        $this->travel(20)->minutes();
+        $this->artisan('services:lifecycle')->assertExitCode(0);
+        $this->assertFalse(ManagedVmBilling::pending($s->fresh()));
+        $this->assertSame('running', $vm->fresh()->status);
+        $this->assertSame('active', $s->fresh()->status);
+    }
 }

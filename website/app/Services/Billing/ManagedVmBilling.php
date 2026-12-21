@@ -48,6 +48,38 @@ final class ManagedVmBilling
             && ! $s->isInternalInfrastructure();
     }
 
+    /** A late stop may be observed after the invoice was settled. */
+    public static function pending(Service $service): bool
+    {
+        $pin = data_get($service->provision_meta, 'billing_vm');
+        return is_array($pin) && is_int($pin['instance'] ?? null)
+            && CloudInstance::whereKey($pin['instance'])->whereNull('service_id')
+                ->where('meta->billing_service_id', $service->id)
+                ->where('meta->billing_power->owner', $service->customer_id)
+                ->where('meta->billing_power->service', $service->id)->exists();
+    }
+
+    private static function mark(CloudInstance $vm, Service $service, array $pin, ?string $target): void
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($vm, $service, $pin, $target) {
+            $locked = CloudInstance::whereKey($vm->id)->lockForUpdate()->firstOrFail();
+            $meta = (array) $locked->meta;
+            if ($locked->service_id !== null || ($meta['billing_service_id'] ?? null) !== $service->id
+                || ! self::matches($locked, $service, $pin)
+                || ($meta['billing_power'] ?? null) !== data_get($vm->meta, 'billing_power')) {
+                throw new \RuntimeException('Billing VM changed during power reconciliation');
+            }
+            if ($target === null) {
+                unset($meta['billing_power']);
+            } else {
+                $meta['billing_power'] = ['service'=>$service->id, 'owner'=>$service->customer_id,
+                    'ref'=>$pin['ref'], 'target'=>$target, 'requested_at'=>now()->toIso8601String()];
+            }
+            $locked->update(['meta'=>$meta]);
+        });
+        $vm->refresh();
+    }
+
     public static function apply(Service $service, string $action): ProvisionResult
     {
         $fail = ProvisionResult::fail('هویت ماشین، وضعیت پرداخت یا نتیجهٔ عملیات تأیید نشد.');
@@ -86,7 +118,24 @@ final class ManagedVmBilling
                 || ! self::eligible($vm->refresh(), $service->refresh(), $pin, $action)) {
                 return $fail;
             }
+            $pending = data_get($vm->meta, 'billing_power');
+            if ($pending !== null && (! is_array($pending)
+                || ($pending['owner'] ?? null) !== $service->customer_id
+                || ($pending['service'] ?? null) !== $service->id || ($pending['ref'] ?? null) !== $pin['ref']
+                || ! in_array($pending['target'] ?? null, ['off', 'running'], true))) {
+                return $fail;
+            }
+            // Never resend an ambiguous request or clear it merely because
+            // payment arrived while ACPI was still stopping the machine.
+            if ($pending && $observed['status'] !== $pending['target']) {
+                return $fail;
+            }
             if ($observed['status'] !== $target) {
+                self::mark($vm, $service, $pin, $target);
+                if (! self::eligible($vm, $service->refresh(), $pin, $action)) {
+                    self::mark($vm, $service, $pin, null);
+                    return $fail;
+                }
                 $sent = $driver->power($pin['ref'], $target === 'off' ? 'off' : 'on');
                 if (! ($sent['ok'] ?? false)) {
                     return $fail;
@@ -100,6 +149,9 @@ final class ManagedVmBilling
                 return $fail;
             }
             $vm->update(['status' => $target, 'synced_at' => now()]);
+            if ($target === 'running') {
+                self::mark($vm, $service, $pin, null);
+            }
             return ProvisionResult::success(null, null, null);
         }) ?: $fail;
     }
@@ -125,8 +177,8 @@ final class ManagedVmBilling
         $deadline = RenewalTerms::serviceDeadline($owner);
         $bill = RenewalTerms::openInvoice($owner);
         if ($action === 'unsuspend') {
-            return $deadline?->isFuture() && ! $bill && $owner->suspended_at
-                && filled(data_get($owner->provision_meta, 'billing_suspend.confirmed_at'));
+            return $deadline?->isFuture() && ! $bill && (self::pending($owner)
+                || ($owner->suspended_at && filled(data_get($owner->provision_meta, 'billing_suspend.confirmed_at'))));
         }
         return $deadline?->isPast() && $bill && $bill->kind === 'service' && in_array($bill->status, ['unpaid', 'partial', 'overdue'], true)
             && $bill->customer_id === $owner->customer_id && $bill->currency_code === $owner->currency_code

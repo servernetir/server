@@ -167,7 +167,8 @@ class RunServiceLifecycle extends Command
             return; // An operator must explicitly lift an abuse/security suspension.
         }
 
-        if ($unpaid === null && $service->suspended_at !== null && $daysLeft >= 0) {
+        if ($unpaid === null && $daysLeft >= 0
+            && ($service->suspended_at !== null || \App\Services\Billing\ManagedVmBilling::pending($service))) {
             if (! $dry) {
                 $outcome = BillingLifecycleActions::restorePaid($service, $provisioner);
                 if ($outcome !== 'confirmed') {
