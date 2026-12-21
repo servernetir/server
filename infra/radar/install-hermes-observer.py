@@ -14,15 +14,40 @@ d=json.load(open('/home/hermes/.hermes/gateway_state.json'))
 pid=subprocess.check_output(['systemctl','show','servernet-hermes.service','-p','MainPID','--value'],text=True).strip()
 if pid.isdecimal() and int(pid)>0 and str(d.get('pid'))==pid and d.get('gateway_state')=='running':
     print(d.get('code_version',''))"""
-    rc,raw=command(['/usr/sbin/qm','guest','exec','127','--timeout','5','--','/usr/sbin/runuser','-u','hermes','--','/usr/bin/python3','-I','-c',sample],12)
+    # Synchronize the guest channel before reading the bounded version sample.
+    import base64, secrets, socket
     try:
-        result=json.loads(raw)
-        if rc==0 and result.get('exitcode')==0:
-            val=result.get('out-data','').strip()
-            if re.fullmatch(r'(0|[1-9]\d?)\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})',val,re.ASCII):
-                a,b,c=map(int,val.split('.'))
-                return {'hermes_current':a*1000000+b*1000+c}
-    except (ValueError,TypeError,AttributeError):
+        with socket.socket(socket.AF_UNIX) as sock:
+            sock.settimeout(3)
+            sock.connect('/run/qemu-server/127.qga')
+            with sock.makefile('rb') as reader:
+                def query(op, args):
+                    seq=secrets.randbits(48)
+                    prefix=b'\xff' if op=='guest-sync-delimited' else b''
+                    sock.sendall(prefix+json.dumps(dict(execute=op,arguments=args,id=seq)).encode()+b'\n')
+                    for _ in range(5):
+                        line=reader.readline(8192)
+                        if not line: raise EOFError
+                        try:
+                            reply=json.loads(line.split(b'\xff')[-1])
+                        except ValueError:
+                            continue
+                        if reply.get('id')==seq:
+                            return reply['return']
+                    raise ValueError
+                marker=secrets.randbits(48)
+                if query('guest-sync-delimited',{'id':marker})!=marker: raise ValueError
+                pid=query('guest-exec',{'path':'/usr/sbin/runuser','arg':['-u','hermes','--','/usr/bin/python3','-I','-c',sample],'capture-output':True})['pid']
+                for _ in range(10):
+                    time.sleep(.15)
+                    result=query('guest-exec-status',{'pid':pid})
+                    if result.get('exited'): break
+                if result.get('exitcode')==0:
+                    val=base64.b64decode(result['out-data'],validate=True).decode('ascii').strip()
+                    if re.fullmatch(r'(0|[1-9]\d?)\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})',val,re.ASCII):
+                        a,b,c=map(int,val.split('.'))
+                        return {'hermes_current':a*1000000+b*1000+c}
+    except (OSError, EOFError, KeyError, ValueError, TypeError, AttributeError):
         pass
     return {'hermes_current':-1}
 
