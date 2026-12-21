@@ -27,9 +27,9 @@ BEFORE = {
     "release_operator.py": "eaa1fb182a8b46d8c637abfdbfb45db3bc9dc43056a415d0646ba4b5d2c0d211"
 }
 AFTER = {
-    "managed_cloud_ledger_scope.py": "4b156c1e34f53b87d00d39ac440664681fbec161d47a2e796233e296316dc235",
-    "managed-cloud-ledger-20261221-profile.json": "f89a1fffb88243b7b67d923d48cc329f533151c7844f2bed6c16a9b4e91f322a",
+    "managed_cloud_ledger_scope.py": "e345f4e284d9af7df2f491ac44b2f2318fdddc19ff445f4201b1327e87724905",
     "transaction.py": "c1548857aa733f43861759feedf463374ed431a0940910bc812ed75d38698e1c",
+    "managed-cloud-ledger-20261221-profile.json": "a53363331b35729aa752552d41561162fe487264cf144e99bdb528e4c836403e",
     "release_operator.py": "745a6e7a305fda74fb7503eb9c85c5202696f034db13d44f177071045d270ca9",
     "bundle.py": "6bcdd6b10cd2bb8c3da7d20ad82d8a99d37d8f13ab921f9418a20f396618dd3c"
 }
