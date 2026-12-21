@@ -25,3 +25,11 @@ Route::middleware(EnsureReceptionRuntime::class)->prefix('admin/reception')->nam
         Route::post('/call/{id}/note', [ReceptionDeskController::class, 'note'])->whereNumber('id')->middleware('throttle:20,1')->name('note');
     });
 });
+
+// Separate admin session. Never grant desk PIN holders access to staff history.
+Route::middleware(['auth:web', 'admin', 'throttle:60,1'])->prefix('admin/calls')->group(function () {
+    Route::get('{call}/desk', [\App\Http\Controllers\Admin\CallHistoryController::class, 'detail'])
+        ->whereNumber('call')->name('admin.calls.desk');
+    Route::get('{call}/audio', [\App\Http\Controllers\Admin\CallHistoryController::class, 'audio'])
+        ->whereNumber('call')->name('admin.calls.audio');
+});

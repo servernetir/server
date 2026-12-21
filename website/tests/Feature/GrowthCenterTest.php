@@ -109,6 +109,8 @@ class GrowthCenterTest extends TestCase
 
     public function test_approval_cannot_be_skipped_or_submitted_without_confirmation(): void
     {
+        // Keep the fixed Jalali fixture in the future regardless of the build date.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-20 09:00:00 UTC'));
         $user = $this->admin();
         $item = $this->content($user);
         $this->actingAs($user);
@@ -200,6 +202,8 @@ class GrowthCenterTest extends TestCase
 
     public function test_jalali_scheduling_stores_utc_and_timezone(): void
     {
+        // Keep the fixed Jalali fixture in the future regardless of the build date.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-20 09:00:00 UTC'));
         $user = $this->admin();
         $item = $this->content($user);
         $wf = app(ContentWorkflow::class);

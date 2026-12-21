@@ -33,6 +33,14 @@ class GrowthController extends Controller
     public function index(Request $request)
     {
         $tab = $request->query('tab', 'overview');
+        if ($tab === 'desk') {
+            $snapshot = app(\App\Services\Growth\HermesSectionOversight::class)->snapshot();
+
+            return view('admin.growth.desk', [
+                'desk' => app(\App\Services\Growth\GrowthDesk::class)->snapshot($snapshot),
+                'supervisor' => app(HermesSupervisor::class)->status(),
+            ]);
+        }
         abort_unless(in_array($tab, ['overview', 'sociality', 'calendar', 'creative', 'seo', 'knowledge', 'hermes', 'research', 'analytics', 'integrations', 'automation', 'costs', 'settings'], true), 404);
         $items = GrowthContent::query()->when($request->filled('q'), fn ($q) => $q->where('title', 'like', '%'.mb_substr($request->string('q'), 0, 120).'%'))
             ->when(in_array($request->query('status'), ContentWorkflow::STATUSES, true), fn ($q) => $q->where('status', $request->query('status')))

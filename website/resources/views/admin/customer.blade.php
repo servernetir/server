@@ -149,65 +149,16 @@
 {{-- ══════════════════════ تماس‌ها ══════════════════════ --}}
 <div class="ct-pane" data-pane="calls">
   <div class="ad-panel">
-    {{-- ⚠️ دکمهٔ تماس عمداً این‌جا **نیست** — به نوارِ بالای صفحه رفت، کنارِ
-         «ورود به پنل کاربری». این پنل فقط تاریخچه است: کارفرما پشتِ تلفن
-         می‌خواهد بگوید «شما فلان روز تماس گرفته بودید»، و برای آن باید
-         تاریخچه را بخوانَد نه دکمه بزند. --}}
-    <div class="ad-panel-h"><h2>تماس‌های این مشتری</h2></div>
-
+    <div class="ad-panel-h"><h2>تماس‌های این مشتری</h2>
+      @if(auth()->user()->isAdmin())
+        <a class="sn-desk-link" href="/admin/calls?customer={{ $c->id }}">گزارش کامل تماس‌ها</a>
+      @endif
+    </div>
     @if($calls->isEmpty())
-      <p style="padding:20px;color:var(--muted)">تماسی از این مشتری ثبت نشده.</p>
+      <p class="sn-empty">هنوز تماسی برای این مشتری ثبت نشده است.</p>
     @else
-      <table class="ad-table">
-        <thead><tr><th>زمان</th><th>جهت</th><th>شماره</th><th>نتیجه</th><th>مدت</th><th>مسیر</th></tr></thead>
-        <tbody>
-          @foreach($calls as $call)
-            <tr>
-              {{-- 🔴 «روزِ هفته + تاریخِ شمسی» چون کارفرما این را **پشتِ تلفن
-                   می‌خوانَد**: «شما سه‌شنبه ۲۸ مرداد تماس گرفته بودید». عددِ
-                   ۱۴۰۵/۰۵/۲۸ باید در ذهن ترجمه شود و روزِ هفته اصلاً در آن نیست.
-                   ⚠️ ساعت هم از همان تابع می‌آید تا با تاریخ **یک منطقهٔ زمانی**
-                   داشته باشد؛ `format('H:i')`ِ خام UTC است و شب‌ها یک روز
-                   اختلاف می‌ساخت. --}}
-              <td style="color:var(--muted);white-space:nowrap">
-                {{ sdate_full($call->started_at) }}
-              </td>
-              <td>
-                @if($call->direction === 'incoming')
-                  <span class="ad-badge" style="background:rgba(34,211,238,.15);color:#22d3ee">ورودی</span>
-                @else
-                  <span class="ad-badge" style="background:rgba(167,139,250,.15);color:#a78bfa">خروجی</span>
-                @endif
-              </td>
-              <td dir="ltr" style="color:var(--muted)">{{ $call->caller_number ?: '—' }}</td>
-              <td>
-                @if($call->answered === true)
-                  <span class="ad-badge" style="background:rgba(52,211,153,.15);color:#34d399">پاسخ داده شد</span>
-                @elseif($call->answered === false)
-                  <span class="ad-badge" style="background:rgba(255,107,107,.15);color:#ff6b6b">بی‌پاسخ</span>
-                @else
-                  <span class="ad-badge" style="background:rgba(251,191,36,.15);color:#fbbf24">در جریان</span>
-                @endif
-                @if(! $call->isConfidentMatch())
-                  <div style="font-size:11px;color:#fbbf24" title="شماره بدون پیش‌شمارهٔ شهر آمده">تطبیق نامطمئن</div>
-                @endif
-              </td>
-              <td dir="ltr" style="color:var(--muted)">
-                @if($call->duration_seconds !== null)
-                  {{ fa_num(gmdate($call->duration_seconds >= 3600 ? 'H:i:s' : 'i:s', $call->duration_seconds)) }}
-                @else<span style="color:var(--dim)">—</span>@endif
-              </td>
-              <td style="font-size:12px;color:var(--dim)">
-                @if($call->was_transferred)منتقل شد@endif
-                @if($call->menu_name) · {{ $call->menu_name }}@endif
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
-      <p style="padding:12px 20px;color:var(--dim);font-size:12px">
-        ۵۰ تماس اخیر. همه‌شان در <a href="/admin/calls?q={{ urlencode((string) ($c->phone ?: '')) }}" style="color:var(--muted)">گزارش تماس‌ها</a>.
-      </p>
+      @include('admin.partials.call-history', ['profileId' => (int) $c->id])
+      <p class="sn-empty">حداکثر ۵۰ تماس اخیر · ساعت به وقت تهران</p>
     @endif
   </div>
 </div>
@@ -1340,7 +1291,7 @@
     t.addEventListener('click', function () { show(t.dataset.tab); });
   });
 
-  document.querySelector('[data-open-account-moderation]').addEventListener('click', function(e) {
+  document.querySelector('[data-open-account-moderation]')?.addEventListener('click', function(e) {
     e.preventDefault();
     show('account');
     document.getElementById('account-moderation').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1349,7 +1300,7 @@
   // با لینکِ #finance یا رفرش، همان تب باز بماند
   var initial = (location.hash || '').replace('#', '');
   @if(old('_wallet_refund_permission')) initial = 'finance'; @endif
-  if (initial && document.querySelector('.ct-pane[data-pane="' + initial + '"]')) show(initial);
+  if (Array.from(panes).some(p => p.dataset.pane === initial)) show(initial);
 })();
 </script>
 @endsection

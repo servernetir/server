@@ -89,6 +89,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import admin_desk_scope as admin_desk
 import market_desk_scope as market_desk
 import hosting_renewal_scope as hosting_renewal
 import renewal_cost_scope as renewal_cost
@@ -378,6 +379,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_finance_tax_review_transaction_scope')
     if release == finance_sidebar.RELEASE and not finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_sidebar_transaction_scope')
+    if release == admin_desk.RELEASE and not admin_desk.matches(rows, admin_desk.ROWS_DIGEST):
+        raise ReleaseError('invalid_admin_desk_transaction_scope')
     if release == market_desk.RELEASE and not market_desk.matches(rows, market_desk.ROWS_DIGEST):
         raise ReleaseError('invalid_market_desk_transaction_scope')
     if release == hosting_renewal.RELEASE and not hosting_renewal.matches(rows, hosting_renewal.ROWS_DIGEST):

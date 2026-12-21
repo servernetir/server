@@ -194,11 +194,14 @@ final class HermesSupervisor
 
     private function receipt(string $key, bool $dryRun, string $state, array $observed): array
     {
+        $oversight = (new HermesSectionOversight)->snapshot();
+
         return ['policy' => self::POLICY, 'run_key' => $key, 'dry_run' => $dryRun, 'status' => $state,
             'observed_at' => now('UTC')->toIso8601String(), 'observed_before' => $observed,
             'observed_after' => $observed, 'findings' => $this->findings($observed), 'executed_actions' => [],
             'campaign_policy' => (new HermesGrowthPolicy)->context(\DateTimeImmutable::createFromInterface(now('UTC'))),
-            'section_oversight' => (new HermesSectionOversight)->snapshot(),
+            'section_oversight' => $oversight,
+            'growth_desk' => (new GrowthDesk)->snapshot($oversight),
             'verification' => ['performed' => false], 'scope' => 'knowledge_expiry_and_aggregate_supervision_only'];
     }
 }

@@ -39,6 +39,22 @@ class PhoneCallController extends Controller
 
         $calls = $base()->with('customer');
 
+        if ($request->user('web')?->isAdmin()) {
+            if ($request->filled('customer')) {
+                $calls->where('customer_id', $request->integer('customer'));
+            }
+            if (in_array($filter, ['desk', 'recorded', 'notes'], true)) {
+                $calls->where('direction', 'incoming')->whereIn('callee_extension', CallHistoryController::lines());
+                if ($filter === 'notes') {
+                    Schema::hasTable('reception_call_notes')
+                        ? $calls->whereIn('call_reference_id', \App\Models\ReceptionCallNote::select('call_reference_id'))
+                        : $calls->whereRaw('1 = 0');
+                } elseif ($filter === 'recorded') {
+                    $calls->whereNotNull('recording_id');
+                }
+            }
+        }
+
         $calls = match ($filter) {
             // 🔴 `missed()` صریحاً `answered = false` است، نه «پاسخ‌داده‌نشده».
             //    تماسِ در جریان (`answered = null`) از‌دست‌رفته نیست.
