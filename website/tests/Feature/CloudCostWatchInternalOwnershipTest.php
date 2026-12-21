@@ -67,7 +67,11 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
             $this->assertStringContainsString($label, $html);
         }
         $keys = array_keys(__('cloud_ledger'));
-        foreach (['en'=>['Internal costs','Reconciliation ledger'], 'tr'=>['İç maliyetler','Mutabakat defteri']] as $lang=>$labels) {
+        foreach ([
+            'en'=>['Internal costs','Reconciliation ledger'], 'tr'=>['İç maliyetler','Mutabakat defteri'],
+            'ar'=>['التكاليف الداخلية','سجل المطابقة'], 'fr'=>['Coûts internes','Registre de rapprochement'],
+            'ru'=>['Внутренние расходы','Журнал сверки'], 'az'=>['Daxili xərclər','Üzləşdirmə dəftəri'],
+        ] as $lang=>$labels) {
             app()->setLocale($lang);
             $this->assertSame($keys, array_keys(__('cloud_ledger')));
             $markup = view('admin.partials.cloud-cost-watch')->render();
