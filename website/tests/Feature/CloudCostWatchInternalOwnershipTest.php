@@ -185,4 +185,38 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
         $this->assertSame('running', $vm->fresh()->status);
         $this->assertSame('active', $s->fresh()->status);
     }
+
+    public function test_explicit_rejections_allow_retries_even_during_late_restoration(): void
+    {
+        [$s,$vm,$bill,$driver,$row] = $this->bound();
+        $on = ['ok'=>true]+$row;
+        $off = ['status'=>'off']+$on;
+        $driver->shouldReceive('listServers')->times(4)->andReturn(
+            ['ok'=>true,'servers'=>[$on]], ['ok'=>true,'servers'=>[$on]],
+            ['ok'=>true,'servers'=>[$off]], ['ok'=>true,'servers'=>[$off]]);
+        $driver->shouldReceive('serverStatus')->times(6)->andReturn($on,$on,$on,$off,$off,$on);
+        $rejected = ['ok'=>false,'rejected'=>true];
+        $driver->shouldReceive('power')->with('9101','off')->twice()->andReturn($rejected,['ok'=>true]);
+        $driver->shouldReceive('power')->with('9101','on')->twice()->andReturn($rejected,['ok'=>true]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $this->assertFalse(ManagedVmBilling::pending($s));
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $bill->update(['paid'=>10000,'status'=>'paid']);
+        $s->update(['next_due_at'=>now()->addMonth()->toDateString()]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'unsuspend')->ok);
+        $this->assertSame('off',data_get($vm->fresh()->meta,'billing_power.target'));
+        $this->assertTrue(ManagedVmBilling::apply($s,'unsuspend')->ok);
+        $this->assertFalse(ManagedVmBilling::pending($s));
+    }
+
+    public function test_uncertain_transport_failure_must_not_submit_a_second_stop(): void
+    {
+        [$s,$vm,$bill,$driver,$row] = $this->bound();
+        $driver->shouldReceive('listServers')->twice()->andReturn(['ok'=>true,'servers'=>[$row]]);
+        $driver->shouldReceive('serverStatus')->twice()->andReturn(['ok'=>true]+$row);
+        $driver->shouldReceive('power')->with('9101','off')->once()->andReturn(['ok'=>false]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $this->assertTrue(ManagedVmBilling::pending($s));
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+    }
 }

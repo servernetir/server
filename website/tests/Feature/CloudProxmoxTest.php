@@ -329,4 +329,16 @@ class CloudProxmoxTest extends TestCase
         $this->assertStringContainsString('ir-tehran', $planJson);
         $this->assertStringContainsString('10.10.10.60', $instJson);
     }
+
+    public function test_only_definitive_power_rejections_are_retryable(): void
+    {
+        $post = Http::sequence()->push(['data'=>null], 403)->push(['data'=>null], 504)
+            ->push(['data'=>'UPID:example'], 409)->push(['data'=>'UPID:ok']);
+        Http::fake(fn ($r) => $r->method() === 'POST' ? $post($r) : Http::response(['data'=>[]]));
+        $driver = app(ProxmoxClient::class);
+        $this->assertTrue($driver->power('9101','on')['rejected']);
+        $this->assertArrayNotHasKey('rejected', $driver->power('9101','on'));
+        $this->assertArrayNotHasKey('rejected', $driver->power('9101','on'));
+        $this->assertTrue($driver->power('9101','on')['ok']);
+    }
 }

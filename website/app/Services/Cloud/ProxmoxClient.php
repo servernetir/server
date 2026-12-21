@@ -1225,7 +1225,16 @@ class ProxmoxClient implements CloudProvider
 
         $r = $this->req('POST', '/nodes/'.rawurlencode($node).'/'.$kind.'/'.rawurlencode($ref).'/status/'.$path);
 
-        return ['ok' => $r['ok'], 'message' => $r['ok'] ? '' : $r['message']];
+        // A rejected request cannot have queued a task. Keep transport errors,
+        // timeouts, unstructured server failures and possible task IDs ambiguous.
+        $result = ['ok' => $r['ok'], 'message' => $r['ok'] ? '' : $r['message']];
+        if (! $r['ok'] && ! isset($r['body']['data'])
+            && (in_array($r['status'], [400, 401, 403, 404, 405, 409, 422, 429], true)
+                || ($r['status'] === 500 && ! empty($r['body']['errors']) && is_array($r['body']['errors'])))) {
+            $result['rejected'] = true;
+        }
+
+        return $result;
     }
 
     public function deleteServer(string $ref): array

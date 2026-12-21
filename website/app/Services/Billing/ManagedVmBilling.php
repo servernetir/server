@@ -133,11 +133,16 @@ final class ManagedVmBilling
             if ($observed['status'] !== $target) {
                 self::mark($vm, $service, $pin, $target);
                 if (! self::eligible($vm, $service->refresh(), $pin, $action)) {
-                    self::mark($vm, $service, $pin, null);
+                    self::mark($vm, $service, $pin, $pending['target'] ?? null);
                     return $fail;
                 }
                 $sent = $driver->power($pin['ref'], $target === 'off' ? 'off' : 'on');
                 if (! ($sent['ok'] ?? false)) {
+                    // Preserve a previously observed stop, including when a
+                    // payment raced shutdown and suspended_at is still null.
+                    if (($sent['rejected'] ?? false) === true) {
+                        self::mark($vm, $service, $pin, $pending['target'] ?? null);
+                    }
                     return $fail;
                 }
                 $observed = $read();
