@@ -55,6 +55,8 @@ final class VisitorLanguageTest extends TestCase
         Http::preventStrayRequests();
         config(['pagecache.enabled' => true]);
         $policy = VisitorLanguage::settings();
+        $this->assertContains('throttle:90,1,visitor-language:',
+            app('router')->getRoutes()->getByName('language.recommendation')->gatherMiddleware());
         $policy['exceptions'] = ['198.51.100.40'=>'fa', '2001:db8:900::/64'=>'fa'];
         VisitorLanguage::save($policy);
         foreach ([

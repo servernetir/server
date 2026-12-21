@@ -55,7 +55,7 @@ require __DIR__.'/madar-admin.php';
 require __DIR__.'/reception.php';
 // Public, stateless and never part of a shared HTML cache.
 Route::get('/language/recommendation', [\App\Support\VisitorLanguage::class, 'recommendation'])
-    ->withoutMiddleware('web')->middleware('throttle:90,1')->name('language.recommendation');
+    ->withoutMiddleware('web')->middleware('throttle:90,1,visitor-language:')->name('language.recommendation');
 
 Route::get('/reception', fn () => redirect()->away('https://console.servernet.cloud/admin/reception/login', 302))->name('reception.entry');
 
