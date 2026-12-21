@@ -9,3 +9,6 @@ Route::middleware(['web','auth:web','admin'])
 
 Route::post('/api/ops/radar/observation',[RadarController::class,'observation'])
     ->middleware('throttle:10,1,servernet-radar:')->name('radar.ingress');
+
+Route::middleware(['web','auth:web','admin','throttle:5,1,radar-actions:'])
+    ->post('/admin/radar/actions',[\App\Http\Controllers\Admin\RadarActions::class,'handle'])->name('admin.radar.actions');

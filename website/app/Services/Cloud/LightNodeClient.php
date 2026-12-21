@@ -495,6 +495,24 @@ class LightNodeClient implements CloudProvider
         return ['ok' => true, 'message' => '', 'servers' => $servers];
     }
 
+    /** Read power only, without reconciling purchases or submitting actions. */
+    public function radarPower(string $ref): string
+    {
+        $r=$this->request('GET','/instance/detail',['ecsResourceUUID'=>$ref]);
+        $row=$r['data']['instance']??[];
+        if(!empty($r['ok'])&&($row['ecsResourceUUID']??null)===$ref){
+            $status=$this->mapped($row)['status']??'unknown';
+            if(in_array($status,['running','off','deleted'],true))return $status;
+        }
+        $purchase=CloudProviderOperation::where('provider',$this->slug())->where('action','create')->where('resource_ref',$ref)->first();
+        $config=$purchase?->payload['packageConfig']??[];
+        if(empty($config['regionCode'])||empty($config['zoneCode']))return 'unknown';
+        $list=$this->regionalServers($config['regionCode'],$config['zoneCode']);
+        if(empty($list['ok']))return 'unknown';
+        foreach($list['servers'] as $entry)if((string)$entry['ref']===$ref)return $entry['status'];
+        return 'missing';
+    }
+
     public function serverStatus(string $ref): array
     {
         try {

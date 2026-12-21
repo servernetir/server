@@ -232,6 +232,21 @@ class VpsTcClient implements CloudProvider
         return true;
     }
 
+    /** Read power only, without reconciling purchases or submitting actions. */
+    public function radarPower(string $ref): string
+    {
+        if(!$this->numericId($ref))return 'unknown';
+        $op=$this->purchase($ref);
+        if($op&&($op->payload['_account']??'')!==$this->api->accountFingerprint())return 'unknown';
+        $vm=$this->singleVm($ref);
+        if($vm===null)return 'unknown';
+        $r=$this->api->vm($ref,$vm);
+        $row=$r['data']['vm']??[];
+        if(empty($r['ok'])||!$this->vmIdentity($row,$vm))return 'unknown';
+        if($op?->action==='attach'&&(string)($op->payload['_native']['vm_id']??'')!==$vm)return 'unknown';
+        return match($row['status']??''){'running'=>'running','stopped','off','poweredOff'=>'off',default=>'unknown'};
+    }
+
     public function serverStatus(string $ref): array
     {
         $base = ['ok' => false, 'message' => 'وضعیت سرور تأیید نشد.', 'status' => 'unknown',

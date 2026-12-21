@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Server;
 use App\Services\Bale\BaleSender;
 use App\Services\Radar\Ledger;
+use App\Services\Radar\{Pulse,ClientPulse};
 use App\Services\Radar\Observer;
 use App\Services\Radar\Probe;
 use App\Services\Radar\SoftwareVersions;
@@ -23,6 +24,12 @@ final class RadarCollect extends Command
         if ($group = $this->option('group')) {
             if ($this->option('active') || $this->option('test-owner')) { return self::INVALID; }
             try {
+                if($group==='clients'||str_starts_with($group,'cloud-')){
+                    if($group==='clients')ClientPulse::check();
+                    else ClientPulse::provider(substr($group,6));
+                    $this->line('[]');
+                    return self::SUCCESS;
+                }
                 $this->line(json_encode((new Probe)->collect($group), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
                 return self::SUCCESS;
             } catch (Throwable) { return self::FAILURE; }
@@ -48,6 +55,9 @@ final class RadarCollect extends Command
             $now = time();
             $remote = Ledger::read($dir.'/iran.json');
             $rows = array_merge($rows,Observer::rows($remote,$now,(new SoftwareVersions)->hermesStable()));
+            if($active){
+                try{$rows=array_merge($rows,Pulse::tick());}catch(Throwable $e){report($e);}
+            }
             $state = Ledger::advance($store,$rows,$now);
             if (!$active) {
                 $this->line(json_encode(Ledger::project($state,$now),JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
@@ -77,6 +87,12 @@ final class RadarCollect extends Command
         $now = time();
         $last = $store['rows'] ?? [];
         $groups = ['web','console','cloud','products'];
+        if($active){
+            $groups[]='clients';
+            $drivers=array_values(array_diff(array_keys(\App\Services\Cloud\CloudManager::DRIVERS),['proxmox']));
+            $drivers[]='storage';
+            if($drivers)$groups[]='cloud-'.$drivers[intdiv($now,60)%count($drivers)];
+        }
         if ($now-($last['ops_services']['at'] ?? 0)>=870) { $groups[] = 'ops'; }
         // Ask release sources no more than once per cycle. Stagger active cold starts.
         foreach (SoftwareVersions::FIRST as $g=>$anchor) {
@@ -124,6 +140,7 @@ final class RadarCollect extends Command
                     }
                 } catch (Throwable) { $batch = []; }
             }
+            if($g==='clients'||str_starts_with($g,'cloud-'))continue;
             if (!$batch) {
                 $wanted = match ($g) {
                     'web'=>['web','web_tls'], 'console'=>['console','console_tls'], 'cloud'=>['proxmox'],

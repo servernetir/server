@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Services\Mcp\AdminAccess;
 use App\Services\Radar\Ledger;
+use App\Services\Radar\Pulse;
 use App\Services\Radar\Observer;
 use Illuminate\Http\Request;
 
@@ -18,6 +19,8 @@ final class RadarController
         $radar = Ledger::project($store,time()) + [
             'mode'=>'live', 'notify'=>is_file($dir.'/notify') && is_file($dir.'/enabled'),
         ];
+        $days=(int)$request->query('days',1);
+        try{$radar['pulse']=Pulse::panel(in_array($days,[1,7,30],true)?$days:1);}catch(\Throwable){$radar['pulse']=null;}
         $response = $request->expectsJson() ? response()->json($radar) : response()->view('admin.radar',compact('radar'));
         return $response->header('Cache-Control','private, no-store, max-age=0')
             ->header('X-Robots-Tag','noindex, nofollow')->header('Vary','Accept, Cookie');
@@ -27,6 +30,10 @@ final class RadarController
     public function observation(Request $request)
     {
         $dir = Ledger::dir();
+        if($request->hasHeader('X-Radar-Node')){
+            abort_unless($request->isSecure() && $request->isJson() && (int)$request->header('Content-Length')<=40000,400);
+            return Pulse::ingest($request,$dir,$request->header('X-Radar-Node'));
+        }
         $key = $dir.'/observer.pub';
         abort_unless(is_file($key) && !is_link($key),404);
         abort_unless($request->isSecure() && $request->isJson() && (int)$request->header('Content-Length')<=2048,400);
