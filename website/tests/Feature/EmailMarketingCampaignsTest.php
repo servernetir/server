@@ -222,6 +222,33 @@ class EmailMarketingCampaignsTest extends TestCase
         Mail::shouldNotHaveReceived('mailer');
     }
 
+    public function test_overview_groups_queries_without_syncing_addresses_and_matches_live_suppression(): void
+    {
+        $this->admin();
+        for ($i = 0; $i < 25; $i++) {
+            $this->customer('member'.$i.'@example.test');
+        }
+        $this->customer('blocked@other.example.test');
+        DB::table('crm_suppression')->insert([
+            'email' => '', 'domain' => 'OTHER.example.test', 'reason' => 'unsubscribe',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $stats = $this->service()->summary();
+        $this->assertLessThan(80, count(DB::getQueryLog()));
+        DB::disableQueryLog();
+        $this->assertTrue($stats['ready']);
+        $this->assertSame(25, $stats['registered']);
+        $this->assertSame(1, $stats['blocked']);
+        $this->assertSame(0, EmailMarketingRecipient::count());
+        $this->service()->syncRegistered();
+        $this->assertSame($stats, $this->service()->summary());
+        EmailMarketingRecipient::where('basis','registration')->update(['withdrawn_at'=>now()]);
+        $this->assertSame(0, $this->service()->summary()['registered']);
+        Mail::shouldNotHaveReceived('mailer');
+    }
+
     public function test_registration_never_overrides_legacy_address_or_domain_suppression(): void
     {
         $this->admin();

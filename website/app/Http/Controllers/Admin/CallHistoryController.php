@@ -40,7 +40,7 @@ final class CallHistoryController
                 && (string) $match['customer_id'] === $customer, 404);
         }
 
-        return $call;
+        return app(\App\Services\CloudPhone\ReceptionCallRecovery::class)->forHistory($call, self::lines());
     }
 
     public function detail(Request $request, string $call): Response
