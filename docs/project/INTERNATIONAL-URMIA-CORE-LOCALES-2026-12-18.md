@@ -363,9 +363,24 @@ controller-consumption assertions to `seo`, `software-company` and
   `pages.{web-design,web-design-price,app-development,erp,corporate-website,
   ecommerce-website,portfolio,support}.{title,desc,h1,lead,sections,faq}`.
   That is 8 pages × 6 maps = 48 maps for each target locale.
-- Shared dictionary/config/frontend counts and all workflow outcomes must be
-  read from the final package SHA; they are not inferred from the previous
-  run.
+- Implementation head `d61c03ca599e7f0c9b5987ff92d00758d9b004b2`
+  passed all 9 triggered pull-request workflows. This includes the isolated
+  Urmia contract, repository Localization coverage, Security regression and
+  the unrelated protected financial/reception/quota/incident regressions.
+- The Urmia workflow linted the config and three contracts, then passed
+  61 core maps, 31 city maps and the expanded 18-map service-page contract.
+  The service-page contract validates 72 reviewed ru/az/fr/ar values for the
+  three completed pages.
+- Fresh shared dictionaries: each of `ru`, `az`, `fr` and `ar` has
+  92/92 complete groups and 9109/9109 structurally valid keys; missing groups,
+  missing keys, invalid entries and type mismatches are zero.
+- Fresh static config inventory: 1780 candidate locale maps in 29 config
+  files; 203 static missing-inline candidates remain for each target locale,
+  down by six in this package.
+- Fresh frontend inventory: 244 templates, 226 with all observed literal
+  keys, 168 requiring dynamic/data review and zero render/publication
+  assertions from that static audit.
+- Codex review completed on the implementation head with no findings.
 - Git merge, release profile, installation and live acceptance are separate.
   No production, sitemap, hreflang or route activation is part of this
   source-only translation package without a matching reviewed installed
