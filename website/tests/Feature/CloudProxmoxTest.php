@@ -329,4 +329,43 @@ class CloudProxmoxTest extends TestCase
         $this->assertStringContainsString('ir-tehran', $planJson);
         $this->assertStringContainsString('10.10.10.60', $instJson);
     }
+
+    public function test_only_definitive_power_rejections_are_retryable(): void
+    {
+        $post = Http::sequence()->push(['data'=>null], 403)->push(['data'=>null], 504)
+            ->push(['data'=>'UPID:example'], 409)->push(['data'=>'UPID:ok']);
+        Http::fake(fn ($r) => $r->method() === 'POST' ? $post($r) : Http::response(['data'=>[]]));
+        $driver = app(ProxmoxClient::class);
+        $this->assertTrue($driver->power('9101','on')['rejected']);
+        $this->assertArrayNotHasKey('rejected', $driver->power('9101','on'));
+        $this->assertArrayNotHasKey('rejected', $driver->power('9101','on'));
+        $this->assertTrue($driver->power('9101','on')['ok']);
+    }
+
+    public function test_billing_task_receipts_are_scoped_private_and_require_a_terminal_error(): void
+    {
+        $upid = '';
+        $states = ['running','stopped','stopped'];
+        $exits = ['pending','OK','start failed'];
+        Http::fake(function ($r) use (&$upid, &$states, &$exits) {
+            if ($r->method() === 'POST') {
+                preg_match('~/nodes/([^/]+)/~', $r->url(), $m);
+                $upid = 'UPID:'.$m[1].':AA:BB:CC:qmstart:9101:worker@test:';
+                return Http::response(['data'=>$upid]);
+            }
+            if (str_contains($r->url(),'/tasks/')) {
+                return Http::response(['data'=>['upid'=>$upid,'status'=>array_shift($states),'exitstatus'=>array_shift($exits)]]);
+            }
+            return Http::response(['data'=>[]]);
+        });
+        $driver = app(ProxmoxClient::class);
+        $this->assertArrayNotHasKey('billing_task', $driver->power('9101','on'));
+        $token = $driver->power('9101','on',true)['billing_task'];
+        $this->assertStringNotContainsString('worker@test', $token);
+        $this->assertFalse($driver->billingTaskFailed($token, '9102', 'on'));
+        $this->assertFalse($driver->billingTaskFailed($token, '9101', 'off'));
+        $this->assertFalse($driver->billingTaskFailed($token, '9101', 'on'));
+        $this->assertFalse($driver->billingTaskFailed($token, '9101', 'on'));
+        $this->assertTrue($driver->billingTaskFailed($token, '9101', 'on'));
+    }
 }

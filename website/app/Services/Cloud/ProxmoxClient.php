@@ -1205,7 +1205,7 @@ class ProxmoxClient implements CloudProvider
 
     // ───────────────────────── چرخهٔ عمر ─────────────────────────
 
-    public function power(string $ref, string $action): array
+    public function power(string $ref, string $action, bool $trackBilling = false): array
     {
         // «خاموش» را نرم (ACPI shutdown) می‌فرستیم نه هارد؛ مثلِ هتزنر، تا
         // دادهٔ دیسک خراب نشود.
@@ -1225,7 +1225,52 @@ class ProxmoxClient implements CloudProvider
 
         $r = $this->req('POST', '/nodes/'.rawurlencode($node).'/'.$kind.'/'.rawurlencode($ref).'/status/'.$path);
 
-        return ['ok' => $r['ok'], 'message' => $r['ok'] ? '' : $r['message']];
+        // A rejected request cannot have queued a task. Keep transport errors,
+        // timeouts, unstructured server failures and possible task IDs ambiguous.
+        $result = ['ok' => $r['ok'], 'message' => $r['ok'] ? '' : $r['message']];
+        if (! $r['ok'] && ! isset($r['body']['data'])
+            && (in_array($r['status'], [400, 401, 403, 404, 405, 409, 422, 429], true)
+                || ($r['status'] === 500 && ! empty($r['body']['errors']) && is_array($r['body']['errors'])))) {
+            $result['rejected'] = true;
+        }
+
+        $upid = $r['body']['data'] ?? null;
+        if ($trackBilling && $r['ok'] && $kind === self::KIND_QEMU && is_string($upid)
+            && self::billingTaskMatches($upid, $node, $ref, $action)) {
+            // UPIDs contain a provider principal. Never return them to normal power callers.
+            $result['billing_task'] = \Illuminate\Support\Facades\Crypt::encryptString($upid);
+        }
+
+        return $result;
+    }
+
+    private static function billingTaskMatches(string $upid, string $node, string $ref, string $action): bool
+    {
+        $parts = explode(':', $upid);
+        $kind = ['on'=>'qmstart', 'off'=>'qmshutdown'][$action] ?? null;
+        return $kind && count($parts) === 9 && $parts[0] === 'UPID' && $parts[1] === $node
+            && preg_match('/\A[A-Za-z0-9_.-]+\z/', $node)
+            && $parts[5] === $kind && $parts[6] === $ref && $parts[8] === '' && ctype_digit($ref);
+    }
+
+    /** Only the exact submitted task can release the pending guard. */
+    public function billingTaskFailed(string $token, string $ref, string $action): bool
+    {
+        try {
+            $upid = \Illuminate\Support\Facades\Crypt::decryptString($token);
+        } catch (\Throwable) {
+            return false;
+        }
+        $node = explode(':', $upid)[1] ?? '';
+        if (! self::billingTaskMatches($upid, $node, $ref, $action)) {
+            return false;
+        }
+        $r = $this->req('GET', '/nodes/'.rawurlencode($node).'/tasks/'.rawurlencode($upid).'/status');
+        $task = $r['body']['data'] ?? [];
+        $exit = $task['exitstatus'] ?? null;
+        return $r['ok'] && ($task['upid'] ?? null) === $upid && ($task['status'] ?? '') === 'stopped'
+            && is_string($exit) && trim($exit) !== '' && trim($exit) !== 'OK'
+            && ! str_starts_with(trim($exit), 'WARNINGS');
     }
 
     public function deleteServer(string $ref): array

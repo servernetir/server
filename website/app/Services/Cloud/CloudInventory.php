@@ -42,7 +42,15 @@ class CloudInventory
     {
         $known = CloudInstance::query()
             ->with(['service:id,name,customer_id,status', 'service.customer:id,code,email'])
-            ->get(['id', 'service_id', 'provider', 'provider_ref', 'hostname', 'ipv4', 'status']);
+            ->get(['id', 'service_id', 'provider', 'provider_ref', 'hostname', 'ipv4', 'status', 'meta']);
+
+        // Restricted to this report. A billing association never grants customer controls.
+        $managed = \App\Services\Billing\ManagedVmBilling::owners($known);
+        foreach ($known as $ci) {
+            if ($owner = $managed->get($ci->id)) {
+                $ci->setRelation('service', $owner);
+            }
+        }
 
         // نگاشتِ provider|ref → نمونه. کلیدِ ترکیبی لازم است چون شناسهٔ عددیِ
         // «۹۹۹» می‌تواند هم‌زمان نزدِ دو زیرساخت وجود داشته باشد.
@@ -117,7 +125,7 @@ class CloudInventory
                     // ماشینِ هم‌نام نسخهٔ دیگری است. تطبیقِ نام نباید دو ابرک
                     // `sn-svc-N` را به یک مشتری بچسباند یا با ترتیبِ پاسخ API
                     // نسخهٔ اشتباه را برنده کند.
-                    if ($ci !== null && isset($liveRefs[$slug.'|'.$ci->provider_ref])) {
+                    if ($ci !== null && ($managed->has($ci->id) || isset($liveRefs[$slug.'|'.$ci->provider_ref]))) {
                         $ci = null;
                     }
 
@@ -144,7 +152,7 @@ class CloudInventory
                 $claimedInstances[$ci->id] = true;
 
                 $attached[] = $row + [
-                    'service_id'    => $ci->service_id,
+                    'service_id'    => $ci->service?->id ?? $ci->service_id,
                     'service_name'  => $ci->service?->name,
                     'customer_code' => $ci->service?->customer?->code,
                     /*
@@ -199,7 +207,7 @@ class CloudInventory
                 'provider'       => $ci->provider,
                 'provider_label' => $this->manager->label($ci->provider),
                 'ref'            => $ci->provider_ref,
-                'service_id'     => $ci->service_id,
+                'service_id'     => $ci->service?->id ?? $ci->service_id,
                 'service_name'   => $ci->service?->name,
                 'service_status' => $ci->service?->status,
                 'customer_code'  => $ci->service?->customer?->code,
