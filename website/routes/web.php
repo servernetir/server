@@ -3135,7 +3135,8 @@ Route::prefix('admin')->group(function () {
             Route::post('/customers/{customer}/notes', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'store']);
             Route::put('/customers/{customer}/notes/{note}', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'update']);
             Route::delete('/customers/{customer}/notes/{note}', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'destroy']);
-        });
+            // Jalali calendar data is read-only and required by staff-visible customer filters.
+            });
         Route::post('/customers/{customer}/status', [\App\Http\Controllers\Admin\CustomerController::class, 'status']);
         Route::post('/customers/{customer}/discount-entry', [\App\Http\Controllers\Admin\DiscountVisibilityController::class, 'updateCustomer'])->middleware('admin');
         Route::post('/customers/{customer}/password', [\App\Http\Controllers\Admin\CustomerController::class, 'password']);
