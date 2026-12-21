@@ -25,6 +25,8 @@ class AdminCustomerLiveSearchTest extends TestCase
 {
     use RefreshDatabase;
 
+    private int $sequence = 100000;
+
     private function admin(): User
     {
         return User::factory()->create(['role' => 'admin']);
@@ -32,9 +34,10 @@ class AdminCustomerLiveSearchTest extends TestCase
 
     private function customer(?string $first = null, ?string $last = null, array $attrs = []): Customer
     {
+        $sequence = ++$this->sequence;
         $c = Customer::create(array_merge([
-            'code' => 'SN-'.random_int(100000, 999999),
-            'email' => 'l'.random_int(1, 999999).'@example.com',
+            'code' => 'SN-'.$sequence,
+            'email' => 'l'.$sequence.'@example.com',
             'password' => bcrypt('secret-pass-123'), 'status' => 'active',
         ], $attrs));
 
@@ -42,7 +45,7 @@ class AdminCustomerLiveSearchTest extends TestCase
             IdentityVerification::create([
                 'customer_id' => $c->id, 'first_name' => $first, 'last_name' => $last ?? '',
                 'national_id_enc' => 'enc-'.$c->id, 'national_id_hash' => hash('sha256', (string) $c->id),
-                'birth_date' => '1370-01-01', 'mobile' => $c->phone ?? '0912'.random_int(1000000, 9999999),
+                'birth_date' => '1370-01-01', 'mobile' => $c->phone ?? '0912'.(1000000 + $sequence),
                 'shahkar_matched' => true, 'status' => 'verified', 'provider' => 'zohal',
             ]);
         }

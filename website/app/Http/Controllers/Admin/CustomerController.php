@@ -137,7 +137,7 @@ class CustomerController extends Controller
         $customers->getCollection()->each(fn ($customer) => $customer->phone_country = PhoneCountry::detect($customer->phone));
         $statusCounts = Customer::query()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
         $countryCounts = Customer::query()->whereNotNull('phone')->select('phone')->cursor()
-            ->map(fn ($phone) => PhoneCountry::detect($phone)['iso'] ?? null)->filter()->countBy()->collect();
+            ->map(fn (Customer $customer) => PhoneCountry::detect($customer->phone)['iso'] ?? null)->filter()->countBy()->collect();
         $countryStats = $countryCounts->map(fn ($count, $iso) => ['iso' => $iso, 'name' => PhoneCountry::label($iso), 'count' => $count])
             ->sortByDesc('count')->take(8)->values();
 
