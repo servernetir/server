@@ -149,6 +149,26 @@ _register(
     ),
 )
 
+_register(
+    'snapppay-coupon-vat-20261221',
+    manifest_commit='f037b8e3dd772b744fc1bd76a8e94c67f813994a',
+    source_commit='6d406f1628ab4531b244d572dced42666c23114d',
+    manifest_sha='d8f30626947f8c08041511f8520344fa26bdef57d1b699633f733eff9fac7d25',
+    overlay_sha=OVERLAY_SHA256,
+    pins=(
+        ('website/app/Services/Payment/SnappPay/SnappPayCart.php',
+         'servernet_app/app/Services/Payment/SnappPay/SnappPayCart.php', 'replace',
+         'f54072e7435477225bfd5c614a55554236a3f4163b363f82c959cc62ec279261',
+         '0b08c062a23461c33d5ed2193302582e1fb90ebef687e4c10d049efd9ffcac74',
+         '0b08c062a23461c33d5ed2193302582e1fb90ebef687e4c10d049efd9ffcac74'),
+        ('website/app/Services/Payment/SnappPay/SnappPayAdmin.php',
+         'servernet_app/app/Services/Payment/SnappPay/SnappPayAdmin.php', 'replace',
+         'd6b29cfe76ca038920b66c8aa35355714916d209d2c0fdc2dd83e70dd86cd9c3',
+         '65d6ae73c8837e66b590be39122e83aba7167c0c7555f99e927785830ef14239',
+         '65d6ae73c8837e66b590be39122e83aba7167c0c7555f99e927785830ef14239'),
+    ),
+)
+
 SNAPPPAY_RELEASES = (SNAPPPAY_RELEASE, *FOLLOWUPS)
 
 

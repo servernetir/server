@@ -1,0 +1,20 @@
+{
+  "release": "snapppay-coupon-vat-20261221",
+  "repository": "servernetir/server",
+  "manifest_commit": "f037b8e3dd772b744fc1bd76a8e94c67f813994a",
+  "git_source_commit": "6d406f1628ab4531b244d572dced42666c23114d",
+  "manifest_sha256": "d8f30626947f8c08041511f8520344fa26bdef57d1b699633f733eff9fac7d25",
+  "overlay_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "git_blobs": [
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayCart.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayCart.php",
+      "sha256": "0b08c062a23461c33d5ed2193302582e1fb90ebef687e4c10d049efd9ffcac74"
+    },
+    {
+      "source": "website/app/Services/Payment/SnappPay/SnappPayAdmin.php",
+      "destination": "servernet_app/app/Services/Payment/SnappPay/SnappPayAdmin.php",
+      "sha256": "65d6ae73c8837e66b590be39122e83aba7167c0c7555f99e927785830ef14239"
+    }
+  ]
+}
