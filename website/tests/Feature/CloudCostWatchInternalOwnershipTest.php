@@ -60,10 +60,24 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
         $this->assertSame(500, $r['internalMonthly']);
         $this->assertSame(1, $r['internalMissing']);
         $this->assertSame(0, $r['monthly']);
+        $locale = app()->getLocale();
+        app()->setLocale('fa');
         $html = view('admin.partials.cloud-cost-watch')->render();
         foreach (['lab-worker','standby','€5.00','اختلاف نشانی','بدون برآورد'] as $label) {
             $this->assertStringContainsString($label, $html);
         }
+        $keys = array_keys(__('cloud_ledger'));
+        foreach (['en'=>['Internal costs','Reconciliation ledger'], 'tr'=>['İç maliyetler','Mutabakat defteri']] as $lang=>$labels) {
+            app()->setLocale($lang);
+            $this->assertSame($keys, array_keys(__('cloud_ledger')));
+            $markup = view('admin.partials.cloud-cost-watch')->render();
+            foreach ($labels as $label) {
+                $this->assertStringContainsString('aria-label="'.$label.'"', $markup);
+            }
+            $this->assertStringNotContainsString('cloud_ledger.', $markup);
+            $this->assertStringNotContainsString('اختلاف نشانی', $markup);
+        }
+        app()->setLocale($locale);
         Http::assertNothingSent();
     }
 
