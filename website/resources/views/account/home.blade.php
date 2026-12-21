@@ -97,6 +97,10 @@
         <svg class="icon"><use href="#i-coins"/></svg>
         <b>{{ __('ui.pnl_add_credit') }}</b>
       </a>
+      <a href="{{ lroute('account.bank') }}">
+        <svg class="icon"><use href="#i-db"/></svg>
+        <b>{{ __('ui.nav_bank') }}</b>
+      </a>
       <a href="{{ lroute('account.profile') }}">
         <svg class="icon"><use href="#i-user"/></svg>
         <b>{{ __('ui.auth_s_identity') }}</b>
