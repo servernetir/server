@@ -3,16 +3,31 @@
 @section('nav_calls', 'on')
 @section('content')
 
-<div class="ad-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
+@if(auth()->user()->isAdmin())
+<section class="sn-desk-head">
+  <div><h2>میز تماس و پذیرش</h2><p>گفت‌وگو، یادداشت منشی و صدای ضبط‌شده را کنار هم مرور کنید.</p></div>
+  <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="https://servernet.cloud/reception/"><svg class="icon"><use href="#i-headset"/></svg>ورود به میز منشی</a>
+</section>
+@if(request()->filled('customer'))
+  <p class="sn-scope">پروندهٔ مشتری {{ fa_num(request()->integer('customer')) }} · <a href="/admin/calls">نمایش همهٔ مشتریان</a></p>
+@endif
+@endif
+<div class="ad-toolbar sn-call-tools" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
   <div class="ad-tabs">
-    <a href="/admin/calls?f=all"       class="{{ $filter === 'all' ? 'on' : '' }}">همه ({{ fa_num($counts['all']) }})</a>
-    <a href="/admin/calls?f=missed"    class="{{ $filter === 'missed' ? 'on' : '' }}">از دست رفته ({{ fa_num($counts['missed']) }})</a>
-    <a href="/admin/calls?f=incoming"  class="{{ $filter === 'incoming' ? 'on' : '' }}">ورودی ({{ fa_num($counts['incoming']) }})</a>
-    <a href="/admin/calls?f=outgoing"  class="{{ $filter === 'outgoing' ? 'on' : '' }}">خروجی ({{ fa_num($counts['outgoing']) }})</a>
-    <a href="/admin/calls?f=unmatched" class="{{ $filter === 'unmatched' ? 'on' : '' }}">ناشناس ({{ fa_num($counts['unmatched'] ?? 0) }})</a>
+    <a href="{{ request()->fullUrlWithQuery(['f'=>'all','page'=>null]) }}"       class="{{ $filter === 'all' ? 'on' : '' }}">همه ({{ fa_num($counts['all']) }})</a>
+    <a href="{{ request()->fullUrlWithQuery(['f'=>'missed','page'=>null]) }}"    class="{{ $filter === 'missed' ? 'on' : '' }}">از دست رفته ({{ fa_num($counts['missed']) }})</a>
+    <a href="{{ request()->fullUrlWithQuery(['f'=>'incoming','page'=>null]) }}"  class="{{ $filter === 'incoming' ? 'on' : '' }}">ورودی ({{ fa_num($counts['incoming']) }})</a>
+    <a href="{{ request()->fullUrlWithQuery(['f'=>'outgoing','page'=>null]) }}"  class="{{ $filter === 'outgoing' ? 'on' : '' }}">خروجی ({{ fa_num($counts['outgoing']) }})</a>
+    <a href="{{ request()->fullUrlWithQuery(['f'=>'unmatched','page'=>null]) }}" class="{{ $filter === 'unmatched' ? 'on' : '' }}">ناشناس ({{ fa_num($counts['unmatched'] ?? 0) }})</a>
+    @if(auth()->user()->isAdmin())
+      @foreach(['desk'=>'پذیرش', 'notes'=>'دارای یادداشت', 'recorded'=>'ضبط‌های شناسایی‌شده'] as $key => $label)
+        <a href="{{ request()->fullUrlWithQuery(['f'=>$key,'page'=>null]) }}" class="{{ $filter === $key ? 'on' : '' }}">{{ $label }}</a>
+      @endforeach
+    @endif
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <form method="get" action="/admin/calls" style="display:flex;gap:8px">
+      @if(request()->filled('customer'))<input type="hidden" name="customer" value="{{ request()->integer('customer') }}">@endif
       <input type="hidden" name="f" value="{{ $filter }}">
       <input type="search" name="q" value="{{ $q }}" placeholder="شمارهٔ تماس‌گیرنده…"
              style="background:var(--surface2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 12px;min-width:200px;font:inherit">
@@ -51,90 +66,10 @@
 
   @if($calls->isEmpty())
     <p style="padding:20px;color:var(--muted)">
-      {{ $q !== '' ? 'تماسی با این جستجو پیدا نشد.' : 'هنوز تماسی ثبت نشده. اگر وبهوک تازه وصل شده، اولین تماس چند لحظه بعد این‌جا می‌آید.' }}
+      {{ $q !== '' || $filter !== 'all' || request()->filled('customer') ? 'تماسی با این جستجو پیدا نشد.' : 'هنوز تماسی ثبت نشده. اگر وبهوک تازه وصل شده، اولین تماس چند لحظه بعد این‌جا می‌آید.' }}
     </p>
   @else
-    <table class="ad-table">
-      <thead>
-        <tr><th>زمان</th><th>جهت</th><th>تماس‌گیرنده</th><th>مشتری</th><th>نتیجه</th><th>مدت</th><th>مسیر</th></tr>
-      </thead>
-      <tbody>
-        @foreach($calls as $call)
-          <tr>
-            {{-- روزِ هفته + تاریخِ شمسی + ساعت، همه از یک تابع و یک منطقهٔ
-                 زمانی. `format('H:i')`ِ خام UTC می‌داد و با تاریخِ تهرانی
-                 کنارش نمی‌خواند — شب‌ها یک روز اختلاف. --}}
-            <td style="color:var(--muted);white-space:nowrap">
-              {{ sdate_full($call->started_at) }}
-            </td>
-
-            <td>
-              @if($call->direction === 'incoming')
-                <span class="ad-badge" style="background:rgba(34,211,238,.15);color:#22d3ee">ورودی</span>
-              @elseif($call->direction === 'outgoing')
-                <span class="ad-badge" style="background:rgba(167,139,250,.15);color:#a78bfa">خروجی</span>
-              @else
-                <span class="ad-badge" style="background:rgba(95,108,130,.15);color:var(--muted)">—</span>
-              @endif
-            </td>
-
-            <td dir="ltr" style="color:var(--muted)">
-              {{ $call->caller_number ?: '—' }}
-              @if($call->transferred_to_number)
-                <div style="font-size:12px;color:var(--dim)">← {{ $call->transferred_to_number }}</div>
-              @endif
-            </td>
-
-            {{--
-              🔴 درجهٔ اطمینانِ تطبیق **نمایش داده می‌شود**، پنهان نمی‌ماند.
-
-              شمارهٔ ثابت بدونِ پیش‌شمارهٔ شهر می‌آید، پس یک تطبیقِ ثابت هیچ‌وقت
-              به قطعیتِ تطبیقِ موبایل نیست. اگر هر دو را یک‌شکل نشان دهیم،
-              کارشناس به هر دو یکسان اعتماد می‌کند و روزی نامِ مشتریِ اشتباه را
-              صدا می‌زند.
-            --}}
-            <td>
-              @if($call->customer)
-                <a href="/admin/customers/{{ $call->customer->id }}" style="color:var(--text)">{{ $call->customer->displayName() }}</a>
-                @if($call->match_confidence === \App\Models\PhoneCall::MATCH_LOCAL)
-                  <div style="font-size:11px;color:#fbbf24" title="شماره بدون پیش‌شمارهٔ شهر آمده — ممکن است مشتری دیگری باشد">تطبیق نامطمئن</div>
-                @endif
-              @elseif($call->match_confidence === \App\Models\PhoneCall::MATCH_MANY)
-                <span style="color:#fbbf24">چند مشتری خوردند</span>
-                <div style="font-size:11px;color:var(--dim)">عمداً به هیچ‌کدام وصل نشد</div>
-              @else
-                <span style="color:var(--dim)">ناشناس</span>
-              @endif
-            </td>
-
-            {{-- ⚠️ سه حالت، نه دو تا: null یعنی «هنوز تمام نشده»، نه «بی‌پاسخ» --}}
-            <td>
-              @if($call->answered === true)
-                <span class="ad-badge" style="background:rgba(52,211,153,.15);color:#34d399">پاسخ داده شد</span>
-              @elseif($call->answered === false)
-                <span class="ad-badge" style="background:rgba(255,107,107,.15);color:#ff6b6b">بی‌پاسخ</span>
-              @else
-                <span class="ad-badge" style="background:rgba(251,191,36,.15);color:#fbbf24">در جریان</span>
-              @endif
-            </td>
-
-            <td dir="ltr" style="color:var(--muted)">
-              @if($call->duration_seconds !== null)
-                {{ fa_num(gmdate($call->duration_seconds >= 3600 ? 'H:i:s' : 'i:s', $call->duration_seconds)) }}
-              @else
-                <span style="color:var(--dim)">—</span>
-              @endif
-            </td>
-
-            <td style="font-size:12px;color:var(--dim)">
-              @if($call->was_transferred)منتقل شد@endif
-              @if($call->menu_name) · {{ $call->menu_name }}@endif
-              @if($call->initiation_source) · {{ $call->initiation_source }}@endif
-            </td>
-          </tr>
-        @endforeach
-      </tbody>
-    </table>
+    @include('admin.partials.call-history', ['profileId' => auth()->user()->isAdmin() && request()->filled('customer') ? request()->integer('customer') : null, 'report' => true])
   @endif
 </div>
 
