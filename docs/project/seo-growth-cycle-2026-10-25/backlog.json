@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261221-1130-live-vendor-reconciliation",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "73efc1825d443af1748303eceadd071b7de91e73",
-      "started_at_utc": "2026-12-21T11:30:00Z",
-      "lease_expires_at_utc": "2026-12-21T12:00:00Z",
-      "phase": "read_only_live_version_reconciliation",
-      "note": "Unexpected newer live lock and vendor; compare pinned source and Git baseline. No stale delta apply, no live writes, no shared translation changes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1187,72 +1179,49 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "fresh_audit_and_bounded_vendor_delta_passed_exact_application_preimage_blocked",
+      "status": "live_vendor_newer_than_git_stale_candidate_stopped_provenance_pending",
       "latest_receipt": {
-        "run_id": "growth-20261220-1225-vendor-delta-refresh",
+        "run_id": "growth-20261221-1130-live-vendor-reconciliation",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "bb5c7ecabd6489f3ffb193159a5fc0637571705e",
-        "started_at_utc": "2026-12-20T12:25:11Z",
-        "lease_expires_at_utc": "2026-12-20T12:55:11Z",
-        "phase": "offline_exact_production_delta_refresh",
-        "note": "Reconcile merged PR1156 and fresh live read-only hashes; update existing draft PR971 only. No installation or shared translation file changes.",
-        "completed_date_utc": "2026-12-20",
-        "outcome": "fresh_audit_and_bounded_vendor_delta_passed_exact_application_preimage_blocked",
-        "lease_commit": "8928c1f5d06a5a41d074faf3a77e0e135cfaaa82",
+        "base_sha": "73efc1825d443af1748303eceadd071b7de91e73",
+        "started_at_utc": "2026-12-21T11:30:00Z",
+        "lease_expires_at_utc": "2026-12-21T12:00:00Z",
+        "phase": "read_only_live_version_reconciliation",
+        "note": "Unexpected newer live lock and vendor; compare pinned source and Git baseline. No stale delta apply, no live writes, no shared translation changes.",
+        "completed_date_utc": "2026-12-21",
+        "outcome": "live_vendor_newer_than_git_stale_candidate_stopped_provenance_pending",
+        "lease_commit": "2ab08cadba8b20bb0e50603bb1b9c00d596e2af1",
         "pull_request": 971,
         "head_sha": "970ef6dad68ddf1234668ce03ce0667a31a17088",
-        "git": "draft_pr_updated_not_merged",
-        "merged_candidate": {
-          "pull_request": 1156,
-          "merge_sha": "5118f7e5ed3690030468a995b156b7846bf1a7c3",
-          "exact_head_ci": "10 observed workflows passed",
-          "independent_review": "no review record observed"
-        },
-        "production_lock_candidate": {
-          "sha256": "0ddbcd4cbbc7ea51fb7509605c107a363d9fcd8066787e63229c71f4bcbb09ce",
-          "runtime_before": 90,
-          "runtime_after": 92,
-          "updated": 16,
-          "added": 2,
-          "framework": "13.46.0",
-          "exact_artifact_reconstructed": true
-        },
-        "ci": {
-          "run": 50625428282,
-          "job": 156212185833,
-          "conclusion": "failure",
-          "php": "8.4.29",
-          "mandatory_locked_audit": "no advisories",
-          "isolated_behavior": "18 versions, synthetic autoload, numeric validation, leap day, HTTP request, Dotenv, routing and mail composition passed; no-dev install and platform check passed",
-          "package_preimages": "18 of 18 package groups matched",
-          "delta": {
-            "files": 1230,
-            "added": 48,
-            "removed": 0,
-            "fixture_rollback_checks": 4,
-            "yaml_proxy_scope_checks": 5
-          },
-          "metadata": "10 of 12 hashes matched; classmap/static differ; all four pinned application snapshots failed exact preimage; six-file metadata delta bounded and application mapping preserved in fixture only"
-        },
+        "git": "reconciliation_report_committed_develop_pr971_remains_draft",
+        "report": "docs/project/SEO-LIVE-VENDOR-RECONCILIATION-2026-12-21.md",
+        "report_commit": "3d9d267ec27c9f88a3b0812df5b59063ad6b4642",
         "live": {
-          "framework": "v13.43.0",
-          "runtime_count": 90,
-          "php": "8.4.29",
-          "lock_sha256": "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b",
-          "scope": "read-only; all observed package group digests and metadata refreshed; not a locked backup"
+          "framework": "v13.48.0",
+          "runtime_count": 93,
+          "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
+          "lock_installed_versions_and_source_references_match": true,
+          "upstream_source_ref": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
+          "scope": "read-only, not a locked backup"
+        },
+        "tests": {
+          "package_record_comparisons": 93,
+          "upstream_git_blob_matches": 3,
+          "public_http_gets_200": 4,
+          "full_application_ci": "not run for new observed live lock",
+          "fresh_locked_audit": "not run for new observed live lock"
         },
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "Leave PR971 draft or revert only this workflow commit; no production rollback applies.",
-        "report": "docs/project/SEO-VENDOR-DELTA-REHEARSAL-2026-12-20.md",
+        "rollback": "No production changes to reverse; keep stale 90-to-92 package delta out of production.",
         "blockers": [
-          "Exact live application classmap/static preimage is not reproducible from four pinned Git snapshots; do not substitute or weaken exact-byte gate.",
-          "No reviewed vendor-specific installation profile in current owner-delegated inventory; durable locked backup, runtime drain, activation and HTTP acceptance not performed."
+          "Observed live lock differs from older audited baseline; exact release provenance and approved artifact not established.",
+          "Reconcile new 93-package production and 101-package develop locks; fresh full locked audit, isolated compatibility and preimage checks, approved profile and acceptance before further dependent releases."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Reconcile exact live application autoload source provenance and classmap/static preimages; maintain all gates. Only after a reviewed profile, durable locked backup and runtime acceptance are available prepare bounded vendor installation. Keep PR971 draft until exact acceptance."
+      "next_action": "Do not apply PR971's former 13.46.0 artifact to the observed 13.48.0 runtime. Reconcile exact authorized release provenance and lock artifact with develop, then complete fresh full locked audit and isolated behavioral/preimage checks. Preserve all prior receipts and gates."
     },
     "run_receipts": [
       {
@@ -3432,6 +3401,47 @@
         "blockers": [
           "Exact live application classmap/static preimage is not reproducible from four pinned Git snapshots; do not substitute or weaken exact-byte gate.",
           "No reviewed vendor-specific installation profile in current owner-delegated inventory; durable locked backup, runtime drain, activation and HTTP acceptance not performed."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261221-1130-live-vendor-reconciliation",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "73efc1825d443af1748303eceadd071b7de91e73",
+        "started_at_utc": "2026-12-21T11:30:00Z",
+        "lease_expires_at_utc": "2026-12-21T12:00:00Z",
+        "phase": "read_only_live_version_reconciliation",
+        "note": "Unexpected newer live lock and vendor; compare pinned source and Git baseline. No stale delta apply, no live writes, no shared translation changes.",
+        "completed_date_utc": "2026-12-21",
+        "outcome": "live_vendor_newer_than_git_stale_candidate_stopped_provenance_pending",
+        "lease_commit": "2ab08cadba8b20bb0e50603bb1b9c00d596e2af1",
+        "pull_request": 971,
+        "head_sha": "970ef6dad68ddf1234668ce03ce0667a31a17088",
+        "git": "reconciliation_report_committed_develop_pr971_remains_draft",
+        "report": "docs/project/SEO-LIVE-VENDOR-RECONCILIATION-2026-12-21.md",
+        "report_commit": "3d9d267ec27c9f88a3b0812df5b59063ad6b4642",
+        "live": {
+          "framework": "v13.48.0",
+          "runtime_count": 93,
+          "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
+          "lock_installed_versions_and_source_references_match": true,
+          "upstream_source_ref": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
+          "scope": "read-only, not a locked backup"
+        },
+        "tests": {
+          "package_record_comparisons": 93,
+          "upstream_git_blob_matches": 3,
+          "public_http_gets_200": 4,
+          "full_application_ci": "not run for new observed live lock",
+          "fresh_locked_audit": "not run for new observed live lock"
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production changes to reverse; keep stale 90-to-92 package delta out of production.",
+        "blockers": [
+          "Observed live lock differs from older audited baseline; exact release provenance and approved artifact not established.",
+          "Reconcile new 93-package production and 101-package develop locks; fresh full locked audit, isolated compatibility and preimage checks, approved profile and acceptance before further dependent releases."
         ],
         "cost": "No purchase or paid activity initiated"
       }
