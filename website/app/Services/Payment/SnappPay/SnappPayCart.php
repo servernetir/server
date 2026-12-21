@@ -143,7 +143,11 @@ class SnappPayCart
                 // A header coupon can reduce the frozen VAT. Restore the item's
                 // pre-code VAT here, so discountAmount includes its VAT share.
                 $unit = $this->client->toRial((int) $item->unit_price);
-                $grossRial = $unit + intdiv($unit * (int) $item->tax_rate_bp + 9999, 10000);
+                // A frozen line may round up to a whole toman. Reconstructing VAT
+                // per unit in rial must never reduce the tax already on that line.
+                $preCouponVat = intdiv($unit * (int) $item->tax_rate_bp + 9999, 10000);
+                $frozenVat = intdiv($this->client->toRial((int) $item->tax_amount) + $count - 1, $count);
+                $grossRial = $unit + max($preCouponVat, $frozenVat);
             } else {
                 // A whole-rial unit may leave a sub-count rounding remainder.
                 $grossRial = intdiv($this->client->toRial($net) + $count - 1, $count);
