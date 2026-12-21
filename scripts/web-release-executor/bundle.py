@@ -151,6 +151,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import admin_desk_scope as admin_desk
 import market_desk_scope as market_desk
 import hosting_renewal_scope as hosting_renewal
 import renewal_cost_scope as renewal_cost
@@ -334,6 +335,7 @@ PROFILE_NAMES = {
     domain_premium.RELEASE: domain_premium.RELEASE + '-profile.json',
     finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    admin_desk.RELEASE: admin_desk.RELEASE + '-profile.json',
     market_desk.RELEASE: market_desk.RELEASE + '-profile.json',
     hosting_renewal.RELEASE: hosting_renewal.RELEASE + '-profile.json',
     renewal_cost.RELEASE: renewal_cost.RELEASE + '-profile.json',
@@ -503,6 +505,7 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      domain_premium.RELEASE,
                                      finance_tax_review.RELEASE,
                                      finance_sidebar.RELEASE,
+                                     admin_desk.RELEASE,
                                      market_desk.RELEASE,
                                      hosting_renewal.RELEASE,
                                      renewal_cost.RELEASE,
@@ -685,6 +688,8 @@ def profile(release=RELEASE):
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == admin_desk.RELEASE:
+        require(admin_desk.matches(enrolled, admin_desk.PROFILE_DIGEST), 'invalid_admin_desk_profile')
     if release == market_desk.RELEASE:
         require(market_desk.matches(enrolled, market_desk.PROFILE_DIGEST), 'invalid_market_desk_profile')
     if release == hosting_renewal.RELEASE:
@@ -1194,6 +1199,10 @@ def validate_scope(rows, enrolled):
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
                 'invalid_finance_sidebar_scope')
+        return
+    if release == admin_desk.RELEASE:
+        require(admin_desk.matches(enrolled, admin_desk.PROFILE_DIGEST) and admin_desk.matches(rows, admin_desk.ROWS_DIGEST),
+                'invalid_admin_desk_scope')
         return
     if release == market_desk.RELEASE:
         require(market_desk.matches(enrolled, market_desk.PROFILE_DIGEST) and market_desk.matches(rows, market_desk.ROWS_DIGEST),
@@ -1713,6 +1722,10 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     require(sha(manifest_raw) == enrolled['manifest_sha256'], 'manifest_digest_mismatch')
     require(sha(overlays_raw) == enrolled['overlay_sha256'], 'overlay_digest_mismatch')
     manifest, overlays = parse(manifest_raw), parse(overlays_raw)
+    if enrolled['release'] == admin_desk.RELEASE:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
+                and set(overlays) == {'website/resources/views/admin/customer.blade.php'},
+                'invalid_admin_desk_overlays')
     if enrolled['release'] == mcp_integrations.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_mcp_integrations_overlays')
     if enrolled['release'] == parts_store.RELEASE:
@@ -1857,6 +1870,13 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 or (op != 'add' and isinstance(row['before'], str) and re.fullmatch('[0-9a-f]{64}', row['before']))), 'unexpected_operation')
         if op == 'overlay':
             entry = overlays[row['source']]
+            if enrolled['release'] == admin_desk.RELEASE:
+                require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+                        and isinstance(entry['edits'], list) and len(entry['edits']) == 3
+                        and all(isinstance(e, dict) and set(e) == {'old', 'new', 'count'}
+                                and all(isinstance(e[k], str) and e[k] for k in ('old', 'new'))
+                                and type(e['count']) is int and e['count'] == 1 for e in entry['edits']),
+                        'invalid_admin_desk_edits')
             if enrolled['release'] == aeza_suspension.RELEASE:
                 require(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
                         and isinstance(entry['edits'], list)
