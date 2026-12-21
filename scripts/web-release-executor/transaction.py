@@ -90,6 +90,7 @@ import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import customer_crm_scope as customer_crm
+import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
@@ -386,6 +387,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_finance_sidebar_transaction_scope')
     if release == customer_crm.RELEASE and not customer_crm.matches(rows, customer_crm.ROWS_DIGEST):
         raise ReleaseError('invalid_customer_crm_transaction_scope')
+    if release == managed_cloud_ledger.RELEASE and not managed_cloud_ledger.matches(rows, managed_cloud_ledger.ROWS_DIGEST):
+        raise ReleaseError('invalid_managed_cloud_ledger_transaction_scope')
     if release == visitor_language.RELEASE and not visitor_language.matches(rows, visitor_language.ROWS_DIGEST):
         raise ReleaseError('invalid_visitor_language_transaction_scope')
     if release == growth_history.RELEASE and not growth_history.matches(rows, growth_history.ROWS_DIGEST):

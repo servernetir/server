@@ -102,6 +102,7 @@ import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import customer_crm_scope as customer_crm
+import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
@@ -216,6 +217,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.REL
                                        finance_tax_review.RELEASE,
                                        finance_sidebar.RELEASE,
                                        customer_crm.RELEASE,
+                                       managed_cloud_ledger.RELEASE,
                                        visitor_language.RELEASE,
                                        growth_history.RELEASE,
                                        admin_email_mobile.RELEASE,
