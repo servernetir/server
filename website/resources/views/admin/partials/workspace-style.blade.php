@@ -171,6 +171,31 @@ html[data-theme=light]{--sn-ink:#036e82;--sn-ok:#086b52;--sn-warn:#a33d0f}
   [data-admin-screen=posts] .adt-search{min-width:0;max-width:100%}
   [data-admin-screen=posts] .adt-search input{min-width:0;max-width:100%}
 }
+/* A nested grid track must shrink even when the evidence table contains long ids. */
+.ad-content .em-dashboard,.em-dashboard .er,.em-dashboard #campaigns,.em-dashboard #campaigns form{grid-template-columns:minmax(0,1fr)}
+.em-dashboard .er{width:100%}
+.em-dashboard :is(section,nav,article,details,form,dl,div,label,pre,.btn,.er-card,.er-table-scroll,.adt-bar,.adt-search){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.em-dashboard .er-table-scroll,.em-dashboard pre{overflow-x:auto}
+.em-dashboard .er-hero,.em-dashboard .em-dashboard-head,.em-dashboard .em-dashboard-nav{flex-wrap:wrap}
+.em-dashboard .er :is(input,textarea,select,.btn),.em-dashboard #campaigns :is(input,textarea,select,.btn){max-width:100%;min-width:0;white-space:normal}
+.em-dashboard .er :is(input,textarea,select):not([type=checkbox],[type=radio]),.em-dashboard #campaigns .ad-input{width:100%}
+@media(max-width:980px){
+  .ad-main .ad-content table.sn-mobile-rows,.ad-main .ad-content .sn-mobile-rows :is(thead,tbody){display:block;width:100%;min-width:0;max-width:100%;table-layout:auto}
+  .ad-content .sn-mobile-rows thead tr{display:flex;flex-wrap:wrap;gap:6px;padding-block:10px}
+  .ad-content .sn-mobile-rows thead th{padding:5px;font-size:11.5px;max-width:100%;white-space:normal;border:1px solid var(--line);border-radius:8px;line-height:1.75}
+  .ad-content .sn-mobile-rows tbody tr:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0;padding:10px;background:var(--surface2);border-radius:14px;border:1px solid var(--line)}
+  .ad-main .ad-content .sn-mobile-rows tbody td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%;width:100%;padding:7px 3px;border:0;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.9}
+  .ad-content .sn-mobile-rows td[dir=ltr]{direction:rtl;unicode-bidi:plaintext}
+  .ad-content .sn-mobile-rows td[data-sn-label]:before{content:attr(data-sn-label);color:var(--muted);font-size:11.5px;font-weight:500;direction:rtl}
+  .ad-content .sn-mobile-rows td>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .ad-content .sn-mobile-rows td .btn{min-height:44px}
+  .ad-content .em-dashboard :is(.adt-bar,.adt-search,.em-dashboard-nav){flex-wrap:wrap;gap:7px}
+  .em-dashboard :is(#campaigns,.er-card,.er-hero,.er-stat){padding:14px!important}
+  .em-dashboard .btn{white-space:normal;justify-content:center;text-align:center}
+  .em-dashboard .er .er-form,.em-dashboard .er .er-grid{grid-template-columns:minmax(0,1fr)}
+  .em-dashboard :is(.er-card,.er-document,.er-head,.er-section-copy){overflow-wrap:anywhere;min-width:0;max-width:100%}
+  .em-dashboard #campaigns dl{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))!important}
+}
 @media(prefers-reduced-motion:reduce){
   .ad-nav a,.sn-branch summary:after,.ad-side,.sn-conversation summary:after,.sn-work-tile{transition:none}
 }

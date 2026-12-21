@@ -107,6 +107,18 @@
             else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0].focus(); }
         }
     });
+    // Retain original headers for sorting. Use the same localized labels in narrow cards.
+    document.querySelectorAll('.em-dashboard .ad-table,.gc .gc-table-wrap table').forEach(table => {
+        const headers = [...(table.tHead?.rows[0]?.cells || [])].map(cell => cell.textContent.trim());
+        if (!headers.length) return;
+        for (const body of table.tBodies) {
+            for (const row of body.rows) {
+                if (row.cells.length !== headers.length) continue;
+                [...row.cells].forEach((cell, index) => cell.dataset.snLabel = headers[index]);
+            }
+        }
+        table.classList.add('sn-mobile-rows');
+    });
     const tabs = document.querySelector('.gc-tabs');
     if (tabs) {
         const select = document.createElement('select');
