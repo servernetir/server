@@ -97,7 +97,7 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
         $this->assertSame(0, app(CloudCostWatch::class)->report()['internal_count']);
     }
 
-    private function bound(): array
+    private function bound(string $driverClass = CloudProvider::class): array
     {
         $s = $this->service();
         $vm = $this->machine(['hostname'=>$s->customer->code, 'meta'=>['billing_service_id'=>$s->id]]);
@@ -109,7 +109,7 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
         $bill = Invoice::create(['service_id'=>$s->id,'customer_id'=>$s->customer_id,'kind'=>'service',
             'currency_code'=>'IRT','status'=>'unpaid','total'=>10000,'subtotal'=>10000,'tax'=>0,'paid'=>0,
             'issued_at'=>now()->subDays(7),'due_at'=>RenewalTerms::serviceDeadline($s)]);
-        $driver = \Mockery::mock(CloudProvider::class);
+        $driver = \Mockery::mock($driverClass);
         $this->mock(CloudManager::class)->shouldReceive('forInstance')->andReturn($driver);
         return [$s, $vm, $bill, $driver, ['ref'=>'9101','kind'=>'qemu','name'=>$vm->hostname,'ipv4'=>$pin['address'],'status'=>'running']];
     }
@@ -218,5 +218,28 @@ final class CloudCostWatchInternalOwnershipTest extends TestCase
         $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
         $this->assertTrue(ManagedVmBilling::pending($s));
         $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+    }
+
+    public function test_accepted_start_is_only_retried_after_a_terminal_failure_receipt(): void
+    {
+        [$s,$vm,$bill,$driver,$row] = $this->bound(\App\Services\Cloud\ProxmoxClient::class);
+        $on = ['ok'=>true]+$row;
+        $off = ['status'=>'off']+$on;
+        $driver->shouldReceive('listServers')->times(4)->andReturn(
+            ['ok'=>true,'servers'=>[$on]], ['ok'=>true,'servers'=>[$off]],
+            ['ok'=>true,'servers'=>[$off]], ['ok'=>true,'servers'=>[$off]]);
+        $driver->shouldReceive('serverStatus')->times(7)->andReturn($on,$off,$off,$off,$off,$off,$on);
+        $driver->shouldReceive('power')->with('9101','off',true)->once()->andReturn(['ok'=>true]);
+        $driver->shouldReceive('power')->with('9101','on',true)->twice()->andReturn(
+            ['ok'=>true,'billing_task'=>'task-A'], ['ok'=>true,'billing_task'=>'task-B']);
+        $driver->shouldReceive('billingTaskFailed')->with('task-A','9101','on')->twice()->andReturn(false,true);
+        $this->assertTrue(ManagedVmBilling::apply($s,'suspend')->ok);
+        $bill->update(['paid'=>10000,'status'=>'paid']);
+        $s->update(['next_due_at'=>now()->addMonth()->toDateString()]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'unsuspend')->ok);
+        $this->assertFalse(ManagedVmBilling::apply($s,'unsuspend')->ok);
+        $this->assertSame('task-A',data_get($vm->fresh()->meta,'billing_power.task'));
+        $this->assertTrue(ManagedVmBilling::apply($s,'unsuspend')->ok);
+        $this->assertFalse(ManagedVmBilling::pending($s));
     }
 }

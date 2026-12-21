@@ -6,6 +6,7 @@ use App\Models\CloudInstance;
 use App\Models\InfraAsset;
 use App\Models\Service;
 use App\Services\Cloud\CloudManager;
+use App\Services\Cloud\ProxmoxClient;
 use App\Services\Provisioning\ProvisionResult;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -59,9 +60,9 @@ final class ManagedVmBilling
                 ->where('meta->billing_power->service', $service->id)->exists();
     }
 
-    private static function mark(CloudInstance $vm, Service $service, array $pin, ?string $target): void
+    private static function mark(CloudInstance $vm, Service $service, array $pin, ?string $target, ?string $task = null): void
     {
-        \Illuminate\Support\Facades\DB::transaction(function () use ($vm, $service, $pin, $target) {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($vm, $service, $pin, $target, $task) {
             $locked = CloudInstance::whereKey($vm->id)->lockForUpdate()->firstOrFail();
             $meta = (array) $locked->meta;
             if ($locked->service_id !== null || ($meta['billing_service_id'] ?? null) !== $service->id
@@ -73,7 +74,7 @@ final class ManagedVmBilling
                 unset($meta['billing_power']);
             } else {
                 $meta['billing_power'] = ['service'=>$service->id, 'owner'=>$service->customer_id,
-                    'ref'=>$pin['ref'], 'target'=>$target, 'requested_at'=>now()->toIso8601String()];
+                    'ref'=>$pin['ref'], 'target'=>$target, 'task'=>$task, 'requested_at'=>now()->toIso8601String()];
             }
             $locked->update(['meta'=>$meta]);
         });
@@ -128,7 +129,14 @@ final class ManagedVmBilling
             // Never resend an ambiguous request or clear it merely because
             // payment arrived while ACPI was still stopping the machine.
             if ($pending && $observed['status'] !== $pending['target']) {
-                return $fail;
+                if (! $driver instanceof ProxmoxClient || ! is_string($pending['task'] ?? null)
+                    || ! $driver->billingTaskFailed($pending['task'], $pin['ref'], $pending['target'] === 'off' ? 'off' : 'on')) {
+                    return $fail;
+                }
+                // A failed start must preserve the evidence of a prior stop,
+                // even if the payment callback ran before suspended_at was set.
+                self::mark($vm, $service, $pin, $pending['target'] === 'running' ? 'off' : null);
+                $pending = data_get($vm->meta, 'billing_power');
             }
             if ($observed['status'] !== $target) {
                 self::mark($vm, $service, $pin, $target);
@@ -136,7 +144,10 @@ final class ManagedVmBilling
                     self::mark($vm, $service, $pin, $pending['target'] ?? null);
                     return $fail;
                 }
-                $sent = $driver->power($pin['ref'], $target === 'off' ? 'off' : 'on');
+                $command = $target === 'off' ? 'off' : 'on';
+                $sent = $driver instanceof ProxmoxClient
+                    ? $driver->power($pin['ref'], $command, true)
+                    : $driver->power($pin['ref'], $command);
                 if (! ($sent['ok'] ?? false)) {
                     // Preserve a previously observed stop, including when a
                     // payment raced shutdown and suspended_at is still null.
@@ -144,6 +155,9 @@ final class ManagedVmBilling
                         self::mark($vm, $service, $pin, $pending['target'] ?? null);
                     }
                     return $fail;
+                }
+                if (is_string($sent['billing_task'] ?? null)) {
+                    self::mark($vm, $service, $pin, $target, $sent['billing_task']);
                 }
                 $observed = $read();
             }
