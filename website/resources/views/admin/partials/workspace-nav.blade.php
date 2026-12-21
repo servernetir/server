@@ -5,6 +5,7 @@
     const burger = document.getElementById('ad-burger');
     const scrim = document.getElementById('ad-scrim');
     const find = document.getElementById('sn-find');
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) side.querySelector('kbd').textContent = '⌘ K';
     const media = matchMedia('(max-width:820px)');
     const main = document.querySelector('.ad-main');
     const links = [...nav.querySelectorAll('a')];

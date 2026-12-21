@@ -139,6 +139,30 @@ html[data-theme=light]{--sn-ink:#036e82;--sn-ok:#086b52;--sn-warn:#a33d0f}
   .sn-call-tools .ad-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .sn-call-tools .ad-tabs a{white-space:normal;text-align:center;justify-content:center;font-size:12px}
 }
+/* Keep the table, links and sort controls. Reflow only the two known row schemas. */
+.mk .mk-funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(114px,100%),1fr));gap:7px;overflow:visible}
+.mk .mk-funnel a{border-radius:11px}
+.mk .mk-funnel .k{white-space:normal;overflow-wrap:anywhere}
+.mk .mk-rows,.mk .mk-row,.mk .mk-row>*,.em-dashboard,.em-dashboard :is(form,label,input,select,textarea){min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:900px){
+  .mk .mk-row{grid-template-columns:minmax(0,1fr)}
+  .mk .mk-tabs{flex-wrap:wrap}
+  .mk .mk-tabs a{white-space:normal;padding:10px 8px}
+  .em-dashboard .btn{white-space:normal;line-height:1.75;min-height:44px}
+  .em-dashboard-nav{flex-wrap:wrap}
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-content .ad-table,
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-content .ad-table :is(thead,tbody){display:block;width:100%;min-width:0}
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-content .ad-table tr:not([hidden]){display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-bottom:1px solid var(--line);padding-block:12px}
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-table :is(td,th){border:0;white-space:normal;min-width:0;max-width:100%;padding:3px 0;font-size:12px;overflow-wrap:anywhere}
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-table td:first-child{width:100%;font-size:14px}
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-table td .t{display:block;max-width:100%;white-space:normal;line-height:1.9;overflow-wrap:anywhere}
+  :is([data-admin-screen=home],[data-admin-screen=posts]) .ad-table td:last-child{margin-inline-start:auto}
+  [data-admin-screen=posts] .ad-table .ad-row-act{width:100%;display:flex;align-items:center;justify-content:space-between}
+  [data-admin-screen=posts] .ad-row-act :is(a,button){display:inline-flex;align-items:center;min-height:44px}
+  [data-admin-screen=posts] .adt-bar{flex-wrap:wrap;min-width:0}
+  [data-admin-screen=posts] .adt-search{min-width:0;max-width:100%}
+  [data-admin-screen=posts] .adt-search input{min-width:0;max-width:100%}
+}
 @media(prefers-reduced-motion:reduce){
   .ad-nav a,.sn-branch summary:after,.ad-side,.sn-conversation summary:after,.sn-work-tile{transition:none}
 }

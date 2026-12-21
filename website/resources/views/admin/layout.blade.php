@@ -18,7 +18,7 @@
   @include('admin.partials.workspace-style')
 @endauth
 </head>
-<body>
+<body data-admin-screen="{{ request()->is('admin') ? 'home' : (request()->is('admin/posts') ? 'posts' : 'section') }}">
 @include('partials.icons')
 @auth
 <header class="ad-mob" aria-label="نوار مدیریت">
@@ -36,7 +36,7 @@
     </div>
     <label class="sn-find"><svg class="icon"><use href="#i-search"/></svg>
         <input id="sn-find" type="search" placeholder="جست‌وجو در منو" aria-label="جست‌وجو در منو" autocomplete="off">
-        <kbd dir="ltr">⌘ K</kbd>
+        <kbd dir="ltr">Ctrl K</kbd>
     </label>
     @php
       $navUser  = auth()->user();
