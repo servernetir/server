@@ -29,7 +29,7 @@
         <ul>@foreach($receipt['urls'] as $locale => $url)<li><a href="{{ $url }}" target="_blank" rel="noopener">{{ strtoupper($locale) }}</a>
           @if(isset($receipt['inspection'][$locale]))— {{ $receipt['inspection'][$locale]['coverageState'] ?? $receipt['inspection'][$locale]['verdict'] }} ({{ $receipt['inspection'][$locale]['checked_at'] }})@endif
         </li>@endforeach</ul>
-        @if(array_key_exists('all_indexed',$receipt))<p>{{ $receipt['all_indexed'] ? __('google-discovery.indexed') : __('google-discovery.not_all_indexed') }}</p>@endif
+        @if(count($receipt['urls'] ?? []) === 7 && array_key_exists('all_indexed',$receipt))<p>{{ $receipt['all_indexed'] ? __('google-discovery.indexed') : __('google-discovery.not_all_indexed') }}</p>@endif
       </article>
     @empty<p>{{ __('google-discovery.empty') }}</p>@endforelse
   </section>

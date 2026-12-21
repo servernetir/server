@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\PhoneCall;
+use App\Services\CloudPhone\CallTranscript;
 use App\Models\ReceptionCallNote;
 use App\Services\CloudPhone\CustomerMatcher;
 use App\Services\CloudPhone\ReceptionRecording;
@@ -55,8 +56,24 @@ final class CallHistoryController
                 'time' => sdate_full($note->updated_at),
                 'editor' => $note->editor_user_id ? \App\Models\User::find($note->editor_user_id)?->name : null,
             ] : null,
+            'transcript' => app(CallTranscript::class)->read($row),
             'recording' => $row->ended_at ? ReceptionRecording::availability($row) : 'pending',
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function transcribe(Request $request, string $call, CallTranscript $speech): Response
+    {
+        $row = $this->resolve($request,$call);
+        $check = validator($request->only(['part','accept']),['part'=>'required|integer|min:0|max:16','accept'=>'accepted']);
+        if ($check->fails()) return response()->json(['error'=>'consent_or_part_required'],422)->header('Cache-Control','private, no-store');
+        $data = $check->validated();
+        abort_unless($row->ended_at && $row->recording_id, 404);
+        try {
+            $value = $speech->step($row,(int)$data['part'],(int)$request->user('web')->id);
+        } catch (\Throwable) {
+            return response()->json(['error'=>'speech_unavailable'],409)->header('Cache-Control','private, no-store');
+        }
+        return response()->json($value)->header('Cache-Control','private, no-store');
     }
 
     public function audio(Request $request, string $call, ReceptionRecording $recordings): Response

@@ -227,6 +227,20 @@
         @if($activeWork !== 'desk')<a href="/admin/ai-growth?tab=hermes"><svg class="icon"><use href="#i-bot"/></svg>هرمس</a>@endif
       </nav>
     @endif
+    @if($navAdmin && in_array($activeWork, ['ai_growth','marketing'], true))
+      <div class="sn-scope" style="border-inline-start:3px solid var(--sn-ink);padding:6px 12px;margin:0 0 16px">
+        @if($activeWork==='ai_growth')
+          <b>تولید محتوا</b> · موضوع، پیش‌نویس، بازبینی و زمان‌بندی را اینجا مدیریت کنید.
+          <a href="/admin/ai-growth?tab=desk">نتیجهٔ انتشار و ورودی گوگل</a>
+        @else
+          <b>پیگیری فروش</b> · هدف این بخش تبدیل سرنخ به مشتری است. پیگیری خودکار فروش {{ config('crm.autopilot') ? 'روشن' : 'خاموش' }} است.
+          <a href="/admin/ai-growth?tab=desk">مشاهدهٔ وضعیت محتوا</a>
+        @endif
+      </div>
+    @endif
+    @if($navAdmin && preg_match('~^admin/customers/([0-9]+)$~D',request()->path(),$crmPath))
+      <div class="sn-shortcuts" style="margin-bottom:14px"><a href="/admin/customers/{{ $crmPath[1] }}/history">تاریخچهٔ ارتباط و پیگیری مشتری ←</a></div>
+    @endif
     @if(request()->is('admin'))
       <section class="sn-today">
         <div><small>{{ sdate_full(now()) }}</small><h2>میز کار امروز</h2></div>

@@ -155,7 +155,7 @@ final class ReceptionRecording
             && in_array(IranianPhone::normalize((string) ($row['extension'] ?? '')), $lines, true));
     }
 
-    public function audio(string $id, ?string $range): Response
+    private function fetchRecording(string $id, ?string $range): \Illuminate\Http\Client\Response
     {
         abort_if($range !== null && !preg_match('/\Abytes=(?:\d{1,15}-\d{0,15}|-\d{1,15})\z/', $range), 416);
         $record = $this->query('RecordUrlList?RecordingId='.rawurlencode($id), []);
@@ -171,6 +171,33 @@ final class ReceptionRecording
         } catch (ConnectionException) {
             throw new ServiceUnavailableHttpException(15);
         }
+        return $upstream;
+    }
+
+    /** Fetch an entire original recording only from the same verified CDN. */
+    public function recordingBytes(string $id): array
+    {
+        $response = $this->fetchRecording($id,null);
+        $stream = $response->toPsrResponse()->getBody();
+        try {
+            $length = (int)$response->header('Content-Length');
+            abort_unless($response->status()===200 && $length>0 && $length<=12_000_000,422);
+            $buf = '';
+            while (strlen($buf)<$length && !$stream->eof()) {
+                $block = $stream->read(min(65536,$length-strlen($buf)));
+                if ($block==='') break;
+                $buf .= $block;
+            }
+            abort_unless(strlen($buf)===$length,502);
+            return [strtolower(trim(explode(';',$response->header('Content-Type'))[0])),$buf];
+        } finally {
+            $stream->close();
+        }
+    }
+
+    public function audio(string $id, ?string $range): Response
+    {
+        $upstream = $this->fetchRecording($id,$range);
         if ($upstream->status() === 416) {
             return response('', 416);
         }

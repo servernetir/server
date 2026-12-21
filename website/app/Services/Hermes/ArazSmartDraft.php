@@ -38,6 +38,8 @@ final class ArazSmartDraft
         $lessons=$ctx->lessons($ticket,$query);
         $service=$ctx->resolve($ticket,$lookup,$selected);
         $facts=$ctx->facts($ticket,$service);
+        $serviceChecked=!empty($facts);
+        $facts+=app(RelationshipHistory::class)->ticketHints($ticket);
         $refs=[];
         foreach(app(HermesApprovedBusinessKnowledge::class)->read($query)['references']??[] as $ref){
             $excerpt=(string)$ref['excerpt'];
@@ -55,7 +57,7 @@ final class ArazSmartDraft
                 return ['ok'=>true,'text'=>$r['text'],'model'=>explode('/',ArazReply::MODELS[$choice])[1],
                     'brain'=>$live['state'],'brain_scanned'=>$live['scanned'],'brain_used'=>count($used),
                     'history_used'=>count(array_intersect($hints,$lessons)),'references'=>count($hints),
-                    'service_checked'=>!empty($facts),'service_id'=>$service?:null,'live_verified'=>isset($facts['provider_power'])||isset($facts['hosting_suspended']),'ranked'=>$rank['ranked']];
+                    'service_checked'=>$serviceChecked,'service_id'=>$service?:null,'live_verified'=>isset($facts['provider_power'])||isset($facts['hosting_suspended']),'ranked'=>$rank['ranked']];
             }catch(\Throwable){continue;}
         }
         return ['ok'=>false,'error'=>'پاسخ قابل‌اعتماد آماده نشد. بررسی دستی لازم است.'];

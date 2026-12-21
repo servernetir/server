@@ -154,7 +154,7 @@ class DailyBlogPublisher
             $this->save($key, $state);
             if ($state['stage'] === 'blocked') {
                 GrowthAudit::record('daily_blog.blocked', $key, null, ['code' => $state['code']]);
-                app(GrowthNotifications::class)->send('انتشار سه‌زبانه متوقف شد؛ رسید را بررسی کنید', $state['content_id']);
+                app(GrowthNotifications::class)->send('تولید مقالهٔ روزانه متوقف شد. گزارش را بررسی کنید.', $state['content_id']);
             }
 
             return $state;
@@ -372,6 +372,12 @@ class DailyBlogPublisher
             $remaining = min($control->daily_irt - $jobs->spend(now()->startOfDay()), $control->monthly_irt - $jobs->spend(now()->startOfMonth()));
             $recent = PostTranslation::where('locale', 'en')->latest('id')->limit(60)->pluck('title')->all();
             $models = array_unique(array_merge(config('daily_blog.preferred_models', []), config('ai_growth.autopilot_text_models', [])));
+            // Avoid repeating a model that recently returned an unusable article.
+            // Keep the existing allowlist, quote, locks, validation and retry policy.
+            $degraded = GrowthJob::where('kind','text')->where('status','failed')
+                ->where('error_code','invalid_ai_output')->where('created_at','>=',now()->subDays(7))
+                ->groupBy('model_slug')->havingRaw('count(*) >= 2')->pluck('model_slug')->all();
+            $models = array_merge(array_diff($models, $degraded), array_intersect($models, $degraded));
             if ($attempt > 0) {
                 array_unshift($models, 'di-googlegemini-25-flash-cd62f9d5ea');
             }

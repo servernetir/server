@@ -33,3 +33,12 @@ Route::middleware(['auth:web', 'admin', 'throttle:60,1'])->prefix('admin/calls')
     Route::get('{call}/audio', [\App\Http\Controllers\Admin\CallHistoryController::class, 'audio'])
         ->whereNumber('call')->name('admin.calls.audio');
 });
+
+Route::middleware(['auth:web','admin','throttle:50,1'])->prefix('admin')->group(function () {
+    Route::post('calls/{call}/transcript', [\App\Http\Controllers\Admin\CallHistoryController::class, 'transcribe'])
+        ->whereNumber('call')->name('admin.calls.transcript');
+    Route::get('customers/{customer}/history', [\App\Http\Controllers\Admin\RelationshipController::class,'show'])
+        ->whereNumber('customer')->name('admin.customers.history');
+    Route::post('customers/{customer}/history/tasks', [\App\Http\Controllers\Admin\RelationshipController::class,'task'])
+        ->whereNumber('customer')->name('admin.customers.history.task');
+});
