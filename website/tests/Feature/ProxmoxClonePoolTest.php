@@ -29,9 +29,13 @@ class ProxmoxClonePoolTest extends TestCase
 
         Http::fake([
             '*/cluster/nextid' => Http::response(['data' => '300']),
-            // پاسخِ عمومی: هم فهرستِ خالیِ ماشین‌ها (عضوِ غیرآرایه حذف می‌شود)
-            // هم وضعیتِ «تمام‌شده»ی تسک — تا createServer بدونِ انتظار جلو برود
-            '*' => Http::response(['data' => ['status' => 'stopped', 'exitstatus' => 'OK']]),
+            // پیش از تخصیص IP هر دو فهرست خوانده می‌شوند.
+            '*/qemu' => Http::response(['data' => []]),
+            '*/lxc' => Http::response(['data' => []]),
+            '*/clone' => Http::response(['data' => 'UPID:test:clone']),
+            '*/status/start' => Http::response(['data' => 'UPID:test:start']),
+            '*/tasks/*/status' => Http::response(['data' => ['status' => 'stopped', 'exitstatus' => 'OK']]),
+            '*' => Http::response(['data' => null]),
         ]);
     }
 
