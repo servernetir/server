@@ -21,6 +21,9 @@
 </div>
 
 <p style="margin:0 0 18px">
+  <a class="btn btn-glass" href="{{ route('admin.languages') }}">
+    <svg class="icon"><use href="#i-globe"/></svg>زبان و موقعیت جغرافیایی
+  </a>
   <a class="btn btn-glass" href="/admin/settings?tab=accounts#payment-languages">
     <svg class="icon"><use href="#i-coins"/></svg>درگاه‌های پرداخت بر اساس زبان
   </a>

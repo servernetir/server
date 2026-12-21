@@ -53,6 +53,10 @@ require __DIR__.'/ai-growth.php';
 require __DIR__.'/domain-suppliers.php';
 require __DIR__.'/madar-admin.php';
 require __DIR__.'/reception.php';
+// Public, stateless and never part of a shared HTML cache.
+Route::get('/language/recommendation', [\App\Support\VisitorLanguage::class, 'recommendation'])
+    ->withoutMiddleware('web')->middleware('throttle:90,1,visitor-language:')->name('language.recommendation');
+
 Route::get('/reception', fn () => redirect()->away('https://console.servernet.cloud/admin/reception/login', 302))->name('reception.entry');
 
 // Private n8n registration callback: dedicated Bearer credential, no browser session.
@@ -3576,6 +3580,10 @@ Route::prefix('admin')->group(function () {
         // تنظیمات — مشخصات حساب بانکی شرکت
         Route::get('/occasions', [\App\Support\Occasions::class, 'edit'])->middleware('admin')->name('admin.occasions');
         Route::post('/occasions', [\App\Support\Occasions::class, 'save'])->middleware('admin');
+        Route::get('/settings/languages', [\App\Http\Controllers\Admin\LanguagePolicyController::class, 'edit'])
+            ->middleware('admin')->name('admin.languages');
+        Route::post('/settings/languages', [\App\Http\Controllers\Admin\LanguagePolicyController::class, 'update'])
+            ->middleware('admin')->name('admin.languages.save');
         Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('admin.settings')->middleware('admin');
         Route::post('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->middleware('admin');
         Route::post('/settings/payment-visibility', [\App\Http\Controllers\Admin\SettingsController::class, 'paymentVisibility'])->middleware('admin');

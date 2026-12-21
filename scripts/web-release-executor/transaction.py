@@ -89,6 +89,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
 import admin_desk_polish_scope as admin_desk_polish
@@ -382,6 +383,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_finance_tax_review_transaction_scope')
     if release == finance_sidebar.RELEASE and not finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST):
         raise ReleaseError('invalid_finance_sidebar_transaction_scope')
+    if release == visitor_language.RELEASE and not visitor_language.matches(rows, visitor_language.ROWS_DIGEST):
+        raise ReleaseError('invalid_visitor_language_transaction_scope')
     if release == growth_history.RELEASE and not growth_history.matches(rows, growth_history.ROWS_DIGEST):
         raise ReleaseError('invalid_growth_history_transaction_scope')
     if release == admin_email_mobile.RELEASE and not admin_email_mobile.matches(rows, admin_email_mobile.ROWS_DIGEST):
