@@ -153,7 +153,7 @@ from cloud_store_live_scope import (
     CLOUD_STORE_LIVE_RELEASES, CLOUD_STORE_LIVE_ROLLOUT, DEPENDENCIES as CLOUD_STORE_LIVE_DEPENDENCIES,
 )
 from snapppay_certification_scope import (
-    SNAPPPAY_RELEASES, SNAPPPAY_ROLLOUT, DEPENDENCIES as SNAPPPAY_DEPENDENCIES,
+    SNAPPPAY_RELEASES, SNAPPPAY_ROLLOUT, dependencies_for as snapppay_dependencies,
 )
 from hourly_vps_page_scope import (
     HOURLY_VPS_RELEASES, HOURLY_VPS_ROLLOUT, DEPENDENCIES as HOURLY_VPS_DEPENDENCIES,
@@ -321,7 +321,7 @@ def check_gpu_preview_dependencies(home, release):
             require(sha(read_relative(home, destination)[0]) == digest,
                     'cloud_store_live_dependency_drift:'+destination)
     elif release in SNAPPPAY_RELEASES:
-        for destination, digest in SNAPPPAY_DEPENDENCIES:
+        for destination, digest in snapppay_dependencies(release):
             require(sha(read_relative(home, destination)[0]) == digest,
                     'snapppay_dependency_drift:'+destination)
     elif release in HOURLY_VPS_RELEASES:

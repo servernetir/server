@@ -6,6 +6,8 @@ use App\Models\Invoice;
 use App\Models\SnappPayOrder;
 use App\Models\SnappPayOrderEvent;
 use App\Services\Finance\BusinessLedger;
+use Brick\Math\BigInteger;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -196,7 +198,17 @@ class SnappPayAdmin
     private function reduceInTransaction(SnappPayOrder $order, Invoice $invoice, array $quantities): array
     {
         return DB::transaction(function () use ($order, $invoice, $quantities) {
-            $this->applyQuantities($invoice, $quantities, dryRun: false);
+            $current = SnappPayOrder::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            if (! $current->isChangeable() || $current->amount !== $order->amount
+                || $locked->total !== $invoice->total || $locked->paid !== $locked->total
+                || $locked->status !== 'paid' || $current->amount !== $locked->total) {
+                throw new SnappPayRejected('وضعیت سفارش تغییر کرده است. صفحه را تازه کنید.');
+            }
+            $change = $this->applyQuantities($locked, $quantities, dryRun: false);
+            if ($change['error'] !== null || $change['total'] <= 0 || $change['total'] >= $locked->getOriginal('paid')) {
+                throw new SnappPayRejected('کاهش سفارش معتبر نیست.');
+            }
             $invoice->refresh()->load('items');
 
             try {
@@ -206,6 +218,7 @@ class SnappPayAdmin
             }
 
             $res = $this->client->update($body);
+            unset($body['paymentToken']);
 
             if (! $res['ok']) {
                 throw new SnappPayRejected($this->explain($res['error']), $body, $res['error']);
@@ -255,7 +268,14 @@ class SnappPayAdmin
      */
     private function applyQuantities(Invoice $invoice, array $quantities, bool $dryRun): array
     {
-        $items = $invoice->items()->get();
+        $items = $invoice->items()->orderBy('id')->get();
+        $lineDiscount = (int) $items->sum('discount');
+        if ($lineDiscount && $lineDiscount !== $invoice->discount) {
+            return ['total' => 0, 'error' => 'تخفیف ردیف‌ها با فاکتور مطابقت ندارد.'];
+        }
+        // A header-only code has no allocation on the items. Do not lose it
+        // or apply it a second time to a line-allocated marketing campaign.
+        $coupon = $lineDiscount === 0 ? (int) $invoice->discount : 0;
         $subtotal = 0;
         $tax = 0;
         $discount = 0;
@@ -282,10 +302,12 @@ class SnappPayAdmin
 
             // قیمتِ واحد ثابت است؛ تخفیفِ ردیف به نسبتِ تعداد کم می‌شود
             $line = $new * (int) $item->unit_price;
-            $itemDiscount = (int) $item->quantity > 0
-                ? intdiv((int) $item->discount * $new, (int) $item->quantity)
-                : 0;
-            $itemTax = intdiv(max(0, $line - $itemDiscount) * (int) $item->tax_rate_bp, 10000);
+            $itemDiscount = BigInteger::of((int) $item->discount)->multipliedBy($new)
+                ->dividedBy((int) $item->quantity, RoundingMode::HalfUp)->toInt();
+            // Prorate the actual frozen line tax. Keep unchanged lines exact,
+            // including discounts that affected VAT at invoice issue time.
+            $itemTax = BigInteger::of((int) $item->tax_amount)->multipliedBy($new)
+                ->dividedBy((int) $item->quantity, RoundingMode::HalfUp)->toInt();
 
             $subtotal += $line;
             $discount += $itemDiscount;
@@ -303,6 +325,15 @@ class SnappPayAdmin
 
         if ($kept === 0) {
             return ['total' => 0, 'error' => null];
+        }
+
+        if ($coupon > 0) {
+            $basis = (int) $invoice->subtotal;
+            if ($basis <= 0 || $coupon >= $basis) {
+                return ['total' => 0, 'error' => 'مبنای تخفیف سبد معتبر نیست.'];
+            }
+            $discount = BigInteger::of($coupon)->multipliedBy($subtotal)
+                ->dividedBy($basis, RoundingMode::HalfUp)->toInt();
         }
 
         $total = $subtotal - $discount + $tax;

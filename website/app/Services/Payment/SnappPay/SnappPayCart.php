@@ -3,7 +3,11 @@
 namespace App\Services\Payment\SnappPay;
 
 use App\Models\Invoice;
+use App\Models\MarketingRedemption;
 use App\Models\Payment;
+use Brick\Math\BigInteger;
+use Brick\Math\RoundingMode;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * ترجمهٔ فاکتورِ سرورنت به سبدِ خریدِ اسنپ‌پی.
@@ -22,9 +26,8 @@ use App\Models\Payment;
  *
  * · یک سبد به‌ازای هر فاکتور؛ `cartId` همان شناسهٔ فاکتور است.
  * · حمل‌ونقل نداریم ⇒ `isShipmentIncluded = true` و `shippingAmount = 0`.
- * · مالیات **داخلِ** مبلغِ ردیف‌ها ⇒ `isTaxIncluded = true` و `taxAmount`
- *   فقط برای اطلاع (جزئیات در `body()`).
- * · تخفیف (به‌همراهِ سهمِ مالیاتش) در سطحِ سفارش می‌نشیند.
+ * · مالیات در مبلغ هر ردیف است. taxAmount را دوباره نمی‌فرستیم.
+ * · تخفیف محصول در قیمت همان ردیف و کد سبد در discountAmount منظور می‌شود.
  *
  * پس: amount = Σ(count × unit با مالیات) − discount = `invoice.total` ✓
  *
@@ -86,20 +89,9 @@ class SnappPayCart
      * @param  array<string,mixed>  $extra
      * @return array<string,mixed>
      *
-     * ═══ مالیات داخلِ قیمتِ ردیف (درخواستِ بازبینیِ اسنپ‌پی، آذر ۱۴۰۵) ═══
-     *
-     * اسنپ‌پی خواست `isShipmentIncluded` و `isTaxIncluded` **همیشه true** باشند.
-     * پس مالیات دیگر جدا به totalAmount اضافه نمی‌شود؛ داخلِ مبلغِ واحدِ هر
-     * ردیف می‌نشیند و `taxAmount` فقط برای اطلاع (جمعِ مالیاتِ داخلِ سبد) است:
-     *
-     *   rate         = tax ÷ (subtotal − discount)      ← نرخِ مؤثرِ همین فاکتور
-     *   unit (ریال)  = ⌈unit × (1 + rate)⌉
-     *   totalAmount  = Σ count × unit
-     *   discount     = totalAmount − invoice.total     ← تخفیف به‌علاوهٔ مالیاتِ سهمِ آن
-     *   amount       = totalAmount − discount = invoice.total ✓
-     *
-     * چون گرد کردن رو به بالاست، تخفیف هرگز منفی نمی‌شود؛ وقتی فاکتور تخفیف
-     * ندارد، اختلافِ گرد کردن حداکثر چند ریال است.
+     * Include the frozen line tax once. Present a product promotion as a net
+     * unit price and a cart coupon as the difference from the pre-code cart.
+     * No current catalogue prices, campaign rules or VAT rates are consulted.
      */
     private function body(Invoice $invoice, array $extra): array
     {
@@ -111,7 +103,11 @@ class SnappPayCart
 
         $taxToman      = (int) $invoice->tax;
         $discountToman = (int) $invoice->discount;
-        $netToman      = (int) $invoice->subtotal - $discountToman;
+        $original = $this->beforeCoupon($invoice);
+        $lineDiscount = (int) $items->sum('discount');
+        if (($lineDiscount && $lineDiscount !== $discountToman) || (int) $items->sum('tax_amount') !== $taxToman) {
+            throw new \RuntimeException('مبلغ مالیات یا تخفیف با ردیف‌های فاکتور تطبیق ندارد.');
+        }
 
         $itemsToman = 0;
         foreach ($items as $item) {
@@ -125,14 +121,33 @@ class SnappPayCart
         $cartRial  = 0;
 
         foreach ($items as $item) {
-            $count    = max(1, (int) $item->quantity);
-            $unitRial = $this->client->toRial((int) $item->unit_price);
+            $count = (int) $item->quantity;
+            $line = (int) $item->line_total;
+            if ($count < 1 || $line !== $count * (int) $item->unit_price || $item->discount < 0
+                || $item->discount > $line || $item->tax_amount < 0) {
+                throw new \RuntimeException('مبالغ ردیف فاکتور معتبر نیست.');
+            }
 
-            // ⌈unit × tax ÷ net⌉ با حسابِ صحیح، بی‌خطای اعشار
-            $unitTaxRial = ($taxToman > 0 && $netToman > 0)
-                ? intdiv($unitRial * $taxToman + $netToman - 1, $netToman)
-                : 0;
-            $grossRial = $unitRial + $unitTaxRial;
+            $net = $line - (int) $item->discount + (int) $item->tax_amount;
+            if ($original !== []) {
+                $basis = $original[$item->id] ?? null;
+                if (! $basis || $line > $basis['line_total'] || $basis['line_total'] <= 0) {
+                    throw new \RuntimeException('ردیف فاکتور با مبنای کد تخفیف مطابقت ندارد.');
+                }
+                // Restore only the coupon, including its VAT share. A pre-existing
+                // product promotion stays embedded even after repeated reductions.
+                $gross = $basis['line_total'] - $basis['discount'] + $basis['tax_amount'];
+                $grossRial = BigInteger::of($this->client->toRial($gross))->multipliedBy($item->unit_price)
+                    ->dividedBy($basis['line_total'], RoundingMode::Ceiling)->toInt();
+            } elseif (! $lineDiscount && $discountToman > 0) {
+                // A header coupon can reduce the frozen VAT. Restore the item's
+                // pre-code VAT here, so discountAmount includes its VAT share.
+                $unit = $this->client->toRial((int) $item->unit_price);
+                $grossRial = $unit + intdiv($unit * (int) $item->tax_rate_bp + 9999, 10000);
+            } else {
+                // A whole-rial unit may leave a sub-count rounding remainder.
+                $grossRial = intdiv($this->client->toRial($net) + $count - 1, $count);
+            }
 
             $cartRial += $count * $grossRial;
 
@@ -162,15 +177,34 @@ class SnappPayCart
                 // حمل‌ونقل نداریم؛ «included» با مبلغِ صفر
                 'isShipmentIncluded' => true,
                 'shippingAmount'     => 0,
-                // مالیات داخلِ مبلغِ ردیف‌هاست؛ taxAmount فقط اطلاع است
                 'isTaxIncluded'      => true,
-                'taxAmount'          => $this->client->toRial($taxToman),
                 'totalAmount'        => $cartRial,
             ]],
             'discountAmount'       => $discountRial,
             // امروز صفر است: پرداختِ ترکیبیِ اعتبار + اقساط را عمداً نمی‌پذیریم
             'externalSourceAmount' => 0,
         ];
+    }
+
+    /** Marketing codes are allocated to lines by DiscountEngine, unlike a product markdown. */
+    private function beforeCoupon(Invoice $invoice): array
+    {
+        if (! $invoice->discount || ! Schema::hasTable('marketing_redemptions')) {
+            return [];
+        }
+
+        $redemption = MarketingRedemption::where('invoice_id', $invoice->id)
+            ->whereIn('status', ['reserved', 'committed', 'reconciliation'])->first();
+        if (! $redemption) {
+            return [];
+        }
+
+        $lines = $redemption->snapshot['original']['lines'] ?? [];
+        if (! $lines) {
+            throw new \RuntimeException('مبنای محاسبه کد تخفیف در دسترس نیست.');
+        }
+
+        return array_column($lines, null, 'id');
     }
 
     /**

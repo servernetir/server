@@ -4,7 +4,7 @@ from pathlib import Path
 
 from bundle import PROFILE_NAMES, profile
 from snapppay_certification_scope import (DEPENDENCIES, PINS, SNAPPPAY_RELEASE, SNAPPPAY_RELEASES,
-                                          SNAPPPAY_ROLLOUT, overlays_ok, profile_for, rows_for)
+                                          SNAPPPAY_ROLLOUT, dependencies_for, overlays_ok, profile_for, rows_for)
 
 HERE = Path(__file__).resolve().parent
 
@@ -62,6 +62,25 @@ class SnappPayCertificationScopeTest(unittest.TestCase):
         self.assertFalse(any(r['destination'].endswith('.svg') for r in rows))
         overlays = json.loads((HERE.parent / 'releases' / release / 'reconciliation-overlays.json').read_text())
         self.assertTrue(overlays_ok(release, overlays))
+
+    def test_coupon_vat_changes_only_cart_and_admin_with_pinned_preimages(self):
+        release = 'snapppay-coupon-vat-20261221'
+        self.assertEqual(profile(release), profile_for(release))
+        rows = rows_for(release)
+        self.assertEqual([r['operation'] for r in rows], ['replace', 'replace'])
+        previous = {r['destination']: r['after'] for name in
+                    (SNAPPPAY_RELEASE, 'snapppay-status-backoff-20261209') for r in rows_for(name)}
+        self.assertEqual([Path(r['source']).name for r in rows], ['SnappPayCart.php', 'SnappPayAdmin.php'])
+        self.assertTrue(all(previous[r['destination']] == r['before'] for r in rows))
+        manifest = json.loads((HERE.parent / 'releases' / release / 'manifest.json').read_text())
+        self.assertEqual(manifest['files'], rows)
+        self.assertFalse(manifest['deployment_authorized'])
+        self.assertTrue(overlays_ok(release, {}))
+        self.assertFalse(overlays_ok(release, {'extra': 'edit'}))
+        self.assertEqual(dependencies_for(SNAPPPAY_RELEASE), DEPENDENCIES)
+        for path, digest in DEPENDENCIES:
+            self.assertEqual(dict(dependencies_for(release))[path], previous.get(path, digest))
+        self.assertEqual(len(dependencies_for(release)), len(DEPENDENCIES) + 2)
 
     def test_status_backoff_followup_is_four_exact_replaces(self):
         release = 'snapppay-status-backoff-20261209'
