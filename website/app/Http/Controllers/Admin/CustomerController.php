@@ -77,7 +77,7 @@ class CustomerController extends Controller
                 'invoices as unpaid_invoices_count' => fn ($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue']),
                 'tickets',
                 'tickets as open_tickets_count' => fn ($q) => $q->where('status', 'open'),
-                'services as active_services_count' => fn ($q) => $q->customerFacing()->where('status', 'active'),
+                'services as active_services_count' => fn ($q) => $q->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])),
             ])
             ->with('identityVerification')
             ->orderByDesc('id');
@@ -96,9 +96,9 @@ class CustomerController extends Controller
         self::applySearch($query, $q);
 
         if ($fService === 'with') {
-            $query->whereHas('services', fn ($s) => $s->whereIn('status', ['active', 'awaiting_provision']));
+            $query->whereHas('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
         } elseif ($fService === 'without') {
-            $query->whereDoesntHave('services', fn ($s) => $s->whereIn('status', ['active', 'awaiting_provision']));
+            $query->whereDoesntHave('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
         }
 
         if ($fVerified === 'yes') {
