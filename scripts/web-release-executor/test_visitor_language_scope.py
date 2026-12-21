@@ -15,7 +15,7 @@ class VisitorLanguageScopeTest(unittest.TestCase):
         self.manifest = (self.root / 'manifest.json').read_bytes()
         self.rows, edits = validate_metadata(self.manifest, (self.root / 'reconciliation-overlays.json').read_bytes(), self.enrolled)
         self.assertEqual(set(edits), {
-            'website/routes/web.php', 'website/resources/views/layouts/site.blade.php',
+            'website/routes/web.php', 'website/resources/views/layouts/site.blade.php', 'website/resources/views/partials/header.blade.php',
         })
         for entry in edits.values():
             self.assertTrue(entry['edits'])
@@ -31,11 +31,12 @@ class VisitorLanguageScopeTest(unittest.TestCase):
             'servernet_app/resources/views/partials/visitor-language.blade.php',
             'servernet_app/routes/web.php',
             'servernet_app/resources/views/admin/settings.blade.php',
+            'servernet_app/resources/views/partials/header.blade.php',
             'servernet_app/resources/views/layouts/site.blade.php',
         ])
         validate_transaction_scope(self.rows, release=RELEASE)
         self.assertEqual(sum(r['operation'] == 'replace' for r in self.rows), 1)
-        self.assertEqual(sum(r['operation'] == 'overlay' for r in self.rows), 2)
+        self.assertEqual(sum(r['operation'] == 'overlay' for r in self.rows), 3)
 
     def test_reject_drift_source_extra_file_or_sensitive_destination(self):
         for kind in ('hash', 'source', 'extra', 'route'):

@@ -27,8 +27,8 @@ BEFORE = {
     "release_operator.py": "efa02b4023ab06f4d591efc067e9d1f7953c9e4675c860bf63e0bf8cbd64ee90"
 }
 AFTER = {
-    "visitor-language-20261221-profile.json": "3b4f0cc6520495ceded3fc37267bb70f96347ee17165ca09da4a8b40e1f7793e",
-    "visitor_language_scope.py": "bfeb457ea8b8e7ea7dd64c4de1104da9004529d8ce23ff10e50ba65b1d10ebfc",
+    "visitor-language-20261221-profile.json": "dfde822b6e514cccf39be242cba66375d34ca4d94b44cd58d3833e6cc29505f2",
+    "visitor_language_scope.py": "a8c8be9b783aff61a2c7efe70e6c5deed00705d14adeb76a779cd19897c29a15",
     "bundle.py": "644855d18799d03196191d3b4e3fb37e32d25c7053292fafeccf85af9c132bfc",
     "transaction.py": "7cdb29e0ed01b7c58e82c2b75384fbd4202b84688d5efaa57c8b8f95c29fcfd3",
     "release_operator.py": "58bcc98f0654ef3c8971df84b3ec65b3a46c1024f2154438d7a43dc4a17996ec"

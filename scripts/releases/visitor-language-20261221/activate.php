@@ -12,10 +12,10 @@ try {
         || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
     $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
     $manifest = dirname($plan).'/manifest.json';
-    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'a62cf7915e266ab2c287084ab0659c861c0dba4daeff610a8ef3b8df6195b5f5') throw new RuntimeException('invalid_manifest');
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== '7800f88855a17ec312a1ca8a35e31a59c3119742ee9294f8d1e523fcb30d355e') throw new RuntimeException('invalid_manifest');
     $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
-    if (count($rows) !== 7 || $rows[0]['destination'] !== 'servernet_app/app/Support/VisitorLanguage.php') throw new RuntimeException('invalid_scope');
+    if (count($rows) !== 8 || $rows[0]['destination'] !== 'servernet_app/app/Support/VisitorLanguage.php') throw new RuntimeException('invalid_scope');
     $home = '/home/servernetcloud/';
     $root = $home.'servernet_app';
     $views = [];
@@ -58,7 +58,7 @@ try {
         if (!$hint || $hint->uri() !== 'language/recommendation' || !in_array('GET', $hint->methods(), true)
             || !method_exists(App\Support\VisitorLanguage::class, 'resolve')
             || !method_exists(App\Http\Controllers\Admin\LanguagePolicyController::class, 'update')
-            || count($views) !== 4) {
+            || count($views) !== 5) {
             throw new RuntimeException('runtime_check_failed');
         }
     }
