@@ -27,11 +27,11 @@ BEFORE = {
     "bundle.py": "15495e6e4c309a9ed29166002d4b10827c8aa1d8709b9b9372cd00cc7a75f2c2"
 }
 AFTER = {
-    "managed_cloud_ledger_scope.py": "53c74558c470bb65cbcdf2db6bf088efef3e47139664c5c51035d61c57359b82",
-    "release_operator.py": "745a6e7a305fda74fb7503eb9c85c5202696f034db13d44f177071045d270ca9",
-    "managed-cloud-ledger-20261221-profile.json": "31e9e817216807781f2f0375e97eb55d69f6e659cee64300968957d6b2bd8368",
+    "managed-cloud-ledger-20261221-profile.json": "a4bd7af8222ae40be18c8013f561f7db44bd9314adb0cfc3894bc9473cf4a322",
     "transaction.py": "c1548857aa733f43861759feedf463374ed431a0940910bc812ed75d38698e1c",
-    "bundle.py": "6bcdd6b10cd2bb8c3da7d20ad82d8a99d37d8f13ab921f9418a20f396618dd3c"
+    "bundle.py": "6bcdd6b10cd2bb8c3da7d20ad82d8a99d37d8f13ab921f9418a20f396618dd3c",
+    "release_operator.py": "745a6e7a305fda74fb7503eb9c85c5202696f034db13d44f177071045d270ca9",
+    "managed_cloud_ledger_scope.py": "eb314fa3aeec01bcf2f76714f36d8bc9634ff121bde0236351602825cbd8b2ea"
 }
 
 def require(condition, reason):
