@@ -107,7 +107,9 @@ class BillingLifecycleActions
         }
 
         try {
-            $result = $provisioner->{$action}($service);
+            $result = array_key_exists('billing_vm', (array) $service->provision_meta)
+                ? ManagedVmBilling::apply($service, $action)
+                : $provisioner->{$action}($service);
             $confirmed = $result->ok && ! $result->manual;
             $manual = $result->manual;
             $review = ($result->meta['review'] ?? false) === true;

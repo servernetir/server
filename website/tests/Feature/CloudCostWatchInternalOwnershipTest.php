@@ -3,62 +3,157 @@
 namespace Tests\Feature;
 
 use App\Models\CloudInstance;
+use App\Models\Customer;
 use App\Models\InfraAsset;
+use App\Models\Invoice;
+use App\Models\Service;
+use App\Services\Billing\BillingLifecycleActions;
+use App\Services\Billing\ManagedVmBilling;
+use App\Services\Billing\RenewalTerms;
+use App\Services\Cloud\CloudManager;
+use App\Services\Cloud\CloudProvider;
 use App\Services\Finance\CloudCostWatch;
+use App\Services\Provisioning\ProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-class CloudCostWatchInternalOwnershipTest extends TestCase
+final class CloudCostWatchInternalOwnershipTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_explicitly_owned_infrastructure_is_separated_from_customer_exposure(): void
+    private function asset(array $extra = []): InfraAsset
     {
-        CloudInstance::create([
-            'service_id' => null,
-            'provider' => 'proxmox',
-            'provider_ref' => '119',
-            'hostname' => 'SN-810532',
-            'ipv4' => '10.10.10.65',
-            'status' => 'running',
+        return InfraAsset::create($extra + [
+            'provider' => 'proxmox', 'provider_ref' => '9101', 'name' => 'lab-worker',
+            'role' => 'internal', 'link_state' => 'orphan', 'last_seen_at' => now(),
+            'cost_eur_cents' => 500, 'cost_source' => 'manual', 'provider_status' => 'running',
         ]);
-
-        InfraAsset::create([
-            'provider' => 'proxmox',
-            'provider_ref' => '119',
-            'name' => 'SN-810532',
-            'provider_status' => 'running',
-            'link_state' => InfraAsset::STATE_ZOMBIE,
-            'role' => 'internal',
-            'note' => 'Internal n8n host behind NPM.',
-            'cost_eur_cents' => 500,
-            'cost_source' => 'manual',
-        ]);
-
-        $report = app(CloudCostWatch::class)->report();
-
-        $this->assertSame(0, count($report['rows']));
-        $this->assertSame(1, $report['internal_count']);
-        $this->assertSame(500, $report['internalMonthly']);
-        $this->assertSame(0, $report['exposed']);
-        $this->assertSame(0, $report['monthly']);
     }
 
-    public function test_customer_orphan_without_an_owned_role_remains_in_the_action_queue(): void
+    private function machine(array $extra = []): CloudInstance
     {
-        CloudInstance::create([
-            'service_id' => null,
-            'provider' => 'proxmox',
-            'provider_ref' => '120',
-            'hostname' => 'unmatched-vm',
-            'ipv4' => '10.10.10.66',
-            'status' => 'running',
+        return CloudInstance::create($extra + [
+            'provider' => 'proxmox', 'provider_ref' => '9101', 'hostname' => 'lab-worker',
+            'ipv4' => '192.0.2.20', 'status' => 'running',
         ]);
+    }
 
-        $report = app(CloudCostWatch::class)->report();
+    private function service(): Service
+    {
+        $c = Customer::create(['code'=>'SN-900001', 'email'=>'unit@example.test', 'password'=>'x', 'status'=>'active']);
+        return Service::create(['customer_id'=>$c->id, 'name'=>'Managed test', 'currency_code'=>'IRT',
+            'status'=>'active', 'cycle'=>'monthly', 'billing_mode'=>'cycle', 'price'=>10000,
+            'activated_at'=>now()->subMonths(2), 'next_due_at'=>now()->subDays(3)->toDateString()])->refresh();
+    }
 
-        $this->assertCount(1, $report['rows']);
-        $this->assertContains('orphan', $report['rows'][0]['codes']);
-        $this->assertSame(0, $report['internal_count']);
+    public function test_internal_estimates_include_unlinked_assets_once_and_render_unknown_rates(): void
+    {
+        Http::preventStrayRequests();
+        $this->machine();
+        $this->asset(['ip_mismatch'=>true]);
+        $this->asset(['provider_ref'=>'9102','role'=>'reserve','name'=>'standby','cost_eur_cents'=>0]);
+        $r = app(CloudCostWatch::class)->report();
+        $this->assertSame([], $r['rows']);
+        $this->assertSame(2, $r['internal_count']);
+        $this->assertSame(500, $r['internalMonthly']);
+        $this->assertSame(1, $r['internalMissing']);
+        $this->assertSame(0, $r['monthly']);
+        $html = view('admin.partials.cloud-cost-watch')->render();
+        foreach (['lab-worker','standby','€5.00','اختلاف نشانی','بدون برآورد'] as $label) {
+            $this->assertStringContainsString($label, $html);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_stale_assets_other_providers_and_customer_names_are_not_exemptions(): void
+    {
+        $s = $this->service();
+        $this->machine();
+        $this->asset(['provider'=>'hetzner']);
+        $this->machine(['provider_ref'=>'9102']);
+        $this->asset(['provider_ref'=>'9102','last_seen_at'=>now()->subDay()]);
+        $this->machine(['provider_ref'=>'9103','hostname'=>$s->customer->code]);
+        $this->asset(['provider_ref'=>'9103','name'=>$s->customer->code]);
+        $this->machine(['provider_ref'=>'9104','service_id'=>$s->id]);
+        $this->asset(['provider_ref'=>'9104']);
+        $r = app(CloudCostWatch::class)->report();
+        $this->assertCount(4, $r['rows']);
+        $this->assertSame(1, $r['internal_count']);
+        $this->assertContains('no_bill', collect($r['rows'])->firstWhere('service',$s->id)['codes']);
+        $this->assertContains('ownership', collect($r['rows'])->firstWhere('service',$s->id)['codes']);
+    }
+
+    public function test_customer_code_is_loaded_for_verified_exemption_without_a_fleet_table(): void
+    {
+        $s = $this->service();
+        config(['billing.complimentary_services'=>['customer_id'=>$s->customer_id,'customer_code'=>$s->customer->code]]);
+        $s->update(['provision_meta'=>['internal_infrastructure'=>true,'internal_infrastructure_customer'=>$s->customer_id]]);
+        $this->machine(['service_id'=>$s->id]);
+        Schema::drop('infra_assets');
+        $this->assertSame(1, app(CloudCostWatch::class)->report()['internal_count']);
+        config(['billing.complimentary_services.customer_code'=>'different']);
+        $this->assertSame(0, app(CloudCostWatch::class)->report()['internal_count']);
+    }
+
+    private function bound(): array
+    {
+        $s = $this->service();
+        $vm = $this->machine(['hostname'=>$s->customer->code, 'meta'=>['billing_service_id'=>$s->id]]);
+        $pin = ['version'=>1,'service'=>$s->id,'customer'=>$s->customer_id,'instance'=>$vm->id,
+            'provider'=>'proxmox','ref'=>'9101','hostname'=>$vm->hostname,'address'=>'192.0.2.42'];
+        $s->update(['provision_meta'=>['billing_vm'=>$pin]]);
+        $this->asset(['role'=>'customer','name'=>$vm->hostname,'ipv4'=>$pin['address'],'ip_mismatch'=>true,
+            'link_state'=>'attached','service_id'=>$s->id,'customer_id'=>$s->customer_id]);
+        $bill = Invoice::create(['service_id'=>$s->id,'customer_id'=>$s->customer_id,'kind'=>'service',
+            'currency_code'=>'IRT','status'=>'unpaid','total'=>10000,'subtotal'=>10000,'tax'=>0,'paid'=>0,
+            'issued_at'=>now()->subDays(7),'due_at'=>RenewalTerms::serviceDeadline($s)]);
+        $driver = \Mockery::mock(CloudProvider::class);
+        $this->mock(CloudManager::class)->shouldReceive('forInstance')->andReturn($driver);
+        return [$s, $vm, $bill, $driver, ['ref'=>'9101','kind'=>'qemu','name'=>$vm->hostname,'ipv4'=>$pin['address'],'status'=>'running']];
+    }
+
+    public function test_only_overdue_and_unpaid_bound_vm_is_suspended_then_restored_after_payment(): void
+    {
+        [$s,$vm,$bill,$driver,$row] = $this->bound();
+        $r = app(CloudCostWatch::class)->report();
+        $this->assertContains('overdue', $r['rows'][0]['codes']);
+        $this->assertContains('address', $r['rows'][0]['codes']);
+        $this->assertSame($s->id, $r['ledger'][0]['service']);
+        $this->assertNull($s->cloudInstance);
+        $this->assertNull($vm->service_id);
+        $on = ['ok'=>true]+$row;
+        $off = ['status'=>'off']+$on;
+        $driver->shouldReceive('listServers')->twice()->andReturn(['ok'=>true,'servers'=>[$on]],['ok'=>true,'servers'=>[$off]]);
+        $driver->shouldReceive('serverStatus')->with('9101')->times(4)->andReturn($on,$off,$off,$on);
+        $driver->shouldReceive('power')->with('9101','off')->once()->andReturn(['ok'=>true]);
+        $driver->shouldReceive('power')->with('9101','on')->once()->andReturn(['ok'=>true]);
+        $p = app(ProvisioningService::class);
+        $this->assertSame('confirmed', BillingLifecycleActions::run($s, 'suspend', $p));
+        $this->assertSame('off', $vm->fresh()->status);
+        $s->update(['status'=>'suspended','suspended_at'=>now()]);
+        $this->assertSame('deferred', BillingLifecycleActions::run($s,'unsuspend',$p));
+        $bill->update(['paid'=>10000,'status'=>'paid']);
+        $s->update(['next_due_at'=>now()->addMonth()->toDateString()]);
+        $this->assertSame('deferred', BillingLifecycleActions::run($s,'suspend',$p));
+        $this->assertSame('confirmed', BillingLifecycleActions::run($s,'unsuspend',$p));
+        $this->assertSame('running', $vm->fresh()->status);
+        $this->assertSame('192.0.2.20', $vm->fresh()->ipv4);
+    }
+
+    public function test_paid_future_mismatched_and_reassigned_vm_are_never_powered_off(): void
+    {
+        [$s,$vm,$bill,$driver,$row] = $this->bound();
+        $driver->shouldNotReceive('power');
+        $bill->update(['status'=>'paid','paid'=>10000]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $bill->update(['status'=>'unpaid','paid'=>0,'due_at'=>now()->addWeek()]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $bill->update(['due_at'=>RenewalTerms::serviceDeadline($s)]);
+        $driver->shouldReceive('listServers')->once()->andReturn(['ok'=>true,'servers'=>[['name'=>'reused']+$row]]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
+        $vm->update(['meta'=>[]]);
+        $this->assertFalse(ManagedVmBilling::apply($s,'suspend')->ok);
     }
 }
