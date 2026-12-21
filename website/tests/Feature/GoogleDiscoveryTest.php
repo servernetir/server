@@ -195,6 +195,27 @@ class GoogleDiscoveryTest extends TestCase
         $this->assertSame('refresh-2', json_decode(Setting::getSecret(SearchConsoleClient::KEY), true)['refresh_token']);
     }
 
+    public function test_settled_weeks_are_aggregated_without_query_text_or_repeat_calls(): void
+    {
+        $rows = [];
+        foreach (range(16,3) as $offset) {
+            $rows[]=['keys'=>[now('America/Los_Angeles')->subDays($offset)->toDateString()],
+                'clicks'=>($offset>9 ? 2 : 5),'impressions'=>10];
+        }
+        Http::fake(['*/searchAnalytics/query'=>Http::response(compact('rows'))]);
+        $this->fakeGrant();
+        $client=app(SearchConsoleClient::class);
+        $client->exchange('code','verifier','https://console.servernet.cloud/admin/calendar/google/callback');
+        $client->refreshPerformance();
+        $client->refreshPerformance();
+        $state=cache('desk:search:weekly');
+        $this->assertSame(14,$state['periods'][0]['clicks']);
+        $this->assertSame(35,$state['periods'][1]['clicks']);
+        $this->assertSame(70,$state['periods'][1]['impressions']);
+        $this->assertCount(1,Http::recorded(fn($request)=>str_ends_with($request->url(),'/searchAnalytics/query')
+            && $request['dimensions']===['date']));
+    }
+
     public function test_admin_page_renders_in_three_languages_without_credentials(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

@@ -326,6 +326,8 @@ class ContentPipelineTest extends TestCase
      */
     public function test_a_pinned_seasonal_date_does_not_drag_the_queue_forward(): void
     {
+        // Exercise an in-range pin even during the last months of the fixed plan.
+        $this->travelTo((new ContentCalendar)->endOfPlan()->subDays(160)->startOfDay());
         $calendar = new ContentCalendar;
 
         $before = $calendar->nextSlot();
@@ -340,6 +342,8 @@ class ContentPipelineTest extends TestCase
 
     public function test_a_pinned_date_is_honoured_when_it_is_valid(): void
     {
+        // Exercise an in-range pin even during the last months of the fixed plan.
+        $this->travelTo((new ContentCalendar)->endOfPlan()->subDays(160)->startOfDay());
         $wanted = now()->addDays(90)->startOfDay();
 
         $slot = (new ContentCalendar)->nextSlot($wanted->toDateString());
