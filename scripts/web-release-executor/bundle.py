@@ -151,6 +151,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import customer_crm_scope as customer_crm
 import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
@@ -339,6 +340,7 @@ PROFILE_NAMES = {
     domain_premium.RELEASE: domain_premium.RELEASE + '-profile.json',
     finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
     visitor_language.RELEASE: visitor_language.RELEASE + '-profile.json',
     growth_history.RELEASE: growth_history.RELEASE + '-profile.json',
     admin_email_mobile.RELEASE: admin_email_mobile.RELEASE + '-profile.json',
@@ -513,6 +515,7 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      domain_premium.RELEASE,
                                      finance_tax_review.RELEASE,
                                      finance_sidebar.RELEASE,
+                                     customer_crm.RELEASE,
                                      visitor_language.RELEASE,
                                      growth_history.RELEASE,
                                      admin_email_mobile.RELEASE,
@@ -700,6 +703,8 @@ def profile(release=RELEASE):
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == customer_crm.RELEASE:
+        require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST), 'invalid_customer_crm_profile')
     if release == visitor_language.RELEASE:
         require(visitor_language.matches(enrolled, visitor_language.PROFILE_DIGEST), 'invalid_visitor_language_profile')
     if release == growth_history.RELEASE:
@@ -1219,6 +1224,10 @@ def validate_scope(rows, enrolled):
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
                 'invalid_finance_sidebar_scope')
+        return
+    if release == customer_crm.RELEASE:
+        require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST) and customer_crm.matches(rows, customer_crm.ROWS_DIGEST),
+                'invalid_customer_crm_scope')
         return
     if release == visitor_language.RELEASE:
         require(visitor_language.matches(enrolled, visitor_language.PROFILE_DIGEST) and visitor_language.matches(rows, visitor_language.ROWS_DIGEST),
@@ -1764,6 +1773,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 'invalid_admin_desk_overlays')
     if enrolled['release'] == admin_desk_polish.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_admin_desk_polish_overlays')
+    if enrolled['release'] == customer_crm.RELEASE:
+        require(customer_crm.matches(overlays, customer_crm.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_customer_crm_overlays')
     if enrolled['release'] == visitor_language.RELEASE:
         require(visitor_language.matches(overlays, visitor_language.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_visitor_language_overlays')
