@@ -13,6 +13,7 @@ use App\Models\Invoice;
 use App\Models\PhoneCall;
 use App\Models\Server;
 use App\Models\Service;
+use App\Support\PhoneCountry;
 use App\Services\Domain\Reseller\ResellerProgram;
 use App\Services\Notify\CustomerNotifier;
 use Illuminate\Http\JsonResponse;
@@ -132,8 +133,25 @@ class CustomerController extends Controller
             $query->where('status', $status);
         }
 
+        $customers = $query->paginate(30)->withQueryString();
+        $customers->getCollection()->each(fn ($customer) => $customer->phone_country = PhoneCountry::detect($customer->phone));
+        $countryCounts = Customer::query()->whereNotNull('phone')->pluck('phone')
+            ->map(fn ($phone) => PhoneCountry::detect($phone)['iso'] ?? null)->filter()->countBy();
+        $countryStats = $countryCounts->map(fn ($count, $iso) => ['iso' => $iso, 'name' => PhoneCountry::label($iso), 'count' => $count])
+            ->sortByDesc('count')->take(8)->values();
+
         return view('admin.customers', [
-            'customers' => $query->paginate(30)->withQueryString(),
+            'customers' => $customers,
+            'overview' => [
+                'customers' => Customer::count(),
+                'active_services' => Service::where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', []))->count(),
+                'active_domains' => Domain::where('status', 'active')->count(),
+                'paid_invoices' => Invoice::where('status', 'paid')->count(),
+                'unpaid_invoices' => Invoice::whereIn('status', ['unpaid', 'partial', 'overdue'])->count(),
+                'open_tickets' => DB::table('tickets')->where('status', 'open')->count(),
+                'total_tickets' => DB::table('tickets')->count(),
+                'countries' => $countryStats,
+            ],
             'q' => $q,
             'status' => $status,
             'counts' => [
@@ -246,7 +264,7 @@ class CustomerController extends Controller
         $query = Customer::query()
             ->select('customers.*')
             ->withCount([
-                'services as active_services_count' => fn ($s) => $s->customerFacing()->where('status', 'active'),
+                'services as active_services_count' => fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])),
             ])
             ->with('identityVerification')
             ->orderByDesc('id');
