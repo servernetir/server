@@ -71,10 +71,10 @@
     <option value="yes" @selected(($filters['reseller'] ?? '') === 'yes')>نماینده</option>
     <option value="no"  @selected(($filters['reseller'] ?? '') === 'no')>عادی</option>
   </select>
-  <label style="display:flex;align-items:center;gap:5px;color:var(--dim);font-size:12px">از
-    <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" style="{{ $inp2 }}" dir="ltr"></label>
-  <label style="display:flex;align-items:center;gap:5px;color:var(--dim);font-size:12px">تا
-    <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" style="{{ $inp2 }}" dir="ltr"></label>
+  <label style="display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px">از
+    <x-admin-jdate name="from" :value="$filters['from'] ?? ''" class="ad-input" /></label>
+  <label style="display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px">تا
+    <x-admin-jdate name="to" :value="$filters['to'] ?? ''" class="ad-input" /></label>
   <select name="sort" style="{{ $inp2 }}">
     <option value="newest"   @selected(($filters['sort'] ?? 'newest') === 'newest')>جدیدترین</option>
     <option value="oldest"   @selected(($filters['sort'] ?? '') === 'oldest')>قدیمی‌ترین</option>
@@ -139,8 +139,15 @@
                 <b style="color:#22d3ee">{{ fa_num($c->active_domains_count) }}</b>
               @else<span style="color:var(--dim)">—</span>@endif
             </td>
-            <td>{{ fa_num($c->invoices_count) }}</td>
-            <td>{{ fa_num($c->tickets_count) }}</td>
+            <td>
+              <span title="پرداخت‌شده">{{ fa_num($c->paid_invoices_count ?? 0) }}</span>
+              <span style="color:var(--dim)"> / </span>
+              <b title="پرداخت‌نشده" style="color:{{ ($c->unpaid_invoices_count ?? 0) > 0 ? '#fbbf24' : 'var(--dim)' }}">{{ fa_num($c->unpaid_invoices_count ?? 0) }}</b>
+            </td>
+            <td>
+              <b style="color:{{ ($c->open_tickets_count ?? 0) > 0 ? '#fbbf24' : 'var(--dim)' }}" title="تیکت باز">{{ fa_num($c->open_tickets_count ?? 0) }}</b>
+              <span style="color:var(--dim)"> / {{ fa_num($c->tickets_count ?? 0) }}</span>
+            </td>
             <td>
               @php $st = ['active'=>['فعال','#34d399'],'pending'=>['در انتظار','#fbbf24'],'suspended'=>['مسدود','#ff6b6b'],'closed'=>['بسته','var(--dim)']][$c->status] ?? [$c->status,'var(--muted)']; @endphp
               <span class="ad-badge" style="background:{{ $st[1] }}22;color:{{ $st[1] }}">{{ $st[0] }}</span>

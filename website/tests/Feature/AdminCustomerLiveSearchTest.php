@@ -64,6 +64,23 @@ class AdminCustomerLiveSearchTest extends TestCase
         $this->assertSame('علی رضایی', $r->json('results.0.name'));
     }
 
+    /** Arabic and Persian yeh/kaf variants must find the same customer. */
+    public function test_persian_name_search_matches_arabic_yah_in_stored_identity(): void
+    {
+        $c = $this->customer('نصير', 'اكبري');
+        $r = $this->actingAs($this->admin())->getJson('/admin/customers/search?q='.urlencode('نصیر'));
+        $r->assertOk();
+        $this->assertSame($c->code, $r->json('results.0.code'));
+    }
+
+    public function test_arabic_name_search_matches_persian_yah_in_stored_identity(): void
+    {
+        $c = $this->customer('نصیر', 'اکبری');
+        $r = $this->actingAs($this->admin())->getJson('/admin/customers/search?q='.urlencode('نصير'));
+        $r->assertOk();
+        $this->assertSame($c->code, $r->json('results.0.code'));
+    }
+
     /** نامِ کامل (نام + فامیل) — همان جستجویی که هر مدیری طبیعتاً می‌زند. */
     public function test_a_full_name_matches_across_two_columns(): void
     {
