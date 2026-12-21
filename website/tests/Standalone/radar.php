@@ -122,4 +122,12 @@ $win=Policy::windows([
 checkRadar($win['php']===['php8_4'=>'8.4.28'],'Plesk PHP branch and version must match');
 checkRadar($win['net']===['dotnetcoreruntime_10_0'=>'10.0.15'] && $win['db']===['mariadb123'=>'12.3.2'],'Plesk .NET and MariaDB');
 checkRadar($win['admin']===['phpmyadmin'=>'5.2.3'] && count($win)===4 && !str_contains(json_encode($win),'private'),'Plesk allowlist');
+
+$sample=$report+['hermes_current'=>23006];
+$raw=json_encode($sample);
+checkRadar(Observer::valid($raw,$sign($raw),$public,1500)===$sample,'signed Hermes version');
+foreach ([[23006,1500,'1.0.8','update'],[1000008,1500,'1.0.8','ok'],[-1,1500,'1.0.8','unknown'],[1000008,1800,'1.0.8','unknown'],[1000008,1500,null,'unknown']] as [$code,$at,$target,$expected]) {
+    $row=array_column(Observer::rows($report+['hermes_current'=>$code],$at,$target),null,'id')['iran_hermes'];
+    checkRadar($row['state']===$expected,'Hermes running vs stable');
+}
 echo "Passed $count radar checks\n";

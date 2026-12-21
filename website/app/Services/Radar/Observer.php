@@ -19,6 +19,7 @@ final class Observer
         if (array_key_exists('pve_index',$r)) {
             $bounds+=['pve_index'=>4102444800,'pve_current'=>99999999,'pve_target'=>99999999,'ve_current'=>99999999,'ve_target'=>99999999];
         }
+        if (array_key_exists('hermes_current',$r)) { $bounds['hermes_current']=99999999; }
         if (count($r)!==count($bounds)) { return null; }
         foreach ($bounds as $k=>$max) {
             if (!is_int($r[$k] ?? null) || $r[$k]<-1 || $r[$k]>$max) { return null; }
@@ -26,7 +27,7 @@ final class Observer
         return $r;
     }
 
-    public static function rows(array $r, int $now): array
+    public static function rows(array $r, int $now, ?string $stable=null): array
     {
         $at = $r['at'] ?? 0;
         $alive = $at>0 && $now-$at<=185 && $now-$at>=-30;
@@ -80,6 +81,15 @@ final class Observer
                 'مقایسه با بستهٔ پیشنهادی فهرست محلی APT'.($age!==null?' با قدمت '.$age.' ساعت':'').'. پیش از هر تغییر باید فهرست تازه شود و مهاجرت یا توقف ماشین‌ها بررسی شود.',
                 $installed,$target,$alive),['at'=>$alive?$at:$now,'ttl'=>185]);
         }
+        $code=$r['hermes_current']??-1;
+        $current=$alive && $code>=0 ? intdiv($code,1000000).'.'.(intdiv($code,1000)%1000).'.'.($code%1000) : null;
+        [$level,$metric]=ReleasePolicy::compare($current,$stable);
+        if (!$current) { $metric='نسخهٔ در حال اجرا تأیید نشد'; }
+        elseif (!$stable) { $metric='نسخهٔ پایدار در دسترس نیست'; }
+        elseif ($level==='ok') { $metric='آخرین نسخهٔ پایدار'; }
+        $rows[]=array_replace(ReleasePolicy::item('iran_hermes','Hermes · موتور آراز',$level,$metric,
+            'نسخهٔ فرایند فعال آراز در مقایسه با آخرین انتشار پایدار NousResearch در GitHub. سلامت ورودی پنل جداگانه بررسی می‌شود.',
+            $current,$stable,$alive),['at'=>$alive?$at:$now,'ttl'=>185]);
         return $rows;
     }
 }

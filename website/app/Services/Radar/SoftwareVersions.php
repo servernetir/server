@@ -80,6 +80,23 @@ final class SoftwareVersions
         return $result;
     }
 
+    public function hermesStable(): ?string
+    {
+        try {
+            $file=Ledger::dir().'/hermes-release.json';
+            $cache=Ledger::read($file);
+            $age=time()-($cache['at']??0);
+            if ($age>=0 && $age<(!empty($cache['version'])?21600:900)) {
+                return ReleasePolicy::semver($cache['version']??null);
+            }
+            $data=$this->feeds(['hermes'=>'https://api.github.com/repos/NousResearch/hermes-agent/releases/latest'])['hermes'];
+            $version=($data['draft']??true)===false && ($data['prerelease']??true)===false
+                ? ReleasePolicy::semver($data['tag_name']??null) : null;
+            Ledger::write($file,['at'=>time(),'version'=>$version]);
+            return $version;
+        } catch (Throwable) { return null; }
+    }
+
     private function cycles(array $feed): array
     {
         $dates=[]; $latest=[];

@@ -47,7 +47,7 @@ final class RadarCollect extends Command
             $rows = $this->poll($active ? $store : [],$active);
             $now = time();
             $remote = Ledger::read($dir.'/iran.json');
-            $rows = array_merge($rows,Observer::rows($remote,$now));
+            $rows = array_merge($rows,Observer::rows($remote,$now,(new SoftwareVersions)->hermesStable()));
             $state = Ledger::advance($store,$rows,$now);
             if (!$active) {
                 $this->line(json_encode(Ledger::project($state,$now),JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));

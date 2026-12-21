@@ -91,6 +91,14 @@
 #snr #snr-services{scroll-margin:80px}
 @media(max-width:980px){#snr .snr-release{grid-template-columns:1fr 1fr}#snr .snr-release>div+div{padding-inline-start:0;border:0}}
 @media(max-width:620px){#snr .snr-release{grid-template-columns:1fr auto;gap:12px;padding:13px}#snr .snr-release>div:nth-child(2),#snr .snr-release>div:nth-child(3){grid-column:span 2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 6px;border-top:1px solid var(--line);padding-top:7px}#snr .snr-release b{font-size:12px}#snr .snr-release button{grid-column:2;grid-row:1;padding-inline:10px}}
+#snr .snr-top,#snr .snr-stats,#snr .snr-mast,#snr .snr-release{margin-bottom:12px}
+#snr .snr-stats button,#snr .snr-release,#snr .snr-mast{padding:10px 14px}
+#snr .snr-item{padding-block:8px;min-height:48px}
+#snr #snr-hermes{color:var(--c);background:var(--well);border-color:var(--line);font-size:13px;text-align:center;direction:ltr}
+#snr #snr-moreRows{width:100%;padding:12px;color:var(--accent);text-align:center;border-top:1px solid var(--line);font-size:13px}
+@media(min-width:1100px){#snr .snr-release{grid-template-columns:1fr 1.6fr 1.6fr auto auto}}
+@media(max-width:1099px){#snr .snr-release{grid-template-columns:repeat(2,minmax(0,1fr))}#snr .snr-release>div+div{padding:0;border:0}#snr .snr-release>div:first-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}}
+@media(max-width:620px){#snr .snr-release button{padding:6px;font-size:12px}#snr .snr-stats button{padding:8px 4px}}
 </style>
 @endsection
 @section('content')
@@ -114,6 +122,7 @@
     <div><small>PHP وب‌سایت</small><b dir="ltr" id="snr-php"></b></div>
     <div><small>دامنه‌های فعال WHM</small><b id="snr-portfolio"></b></div>
     <div><small>پشتیبانی رسمی PHP</small><b id="snr-lifecycle"></b></div>
+    <button id="snr-hermes" type="button" hidden></button>
     <button id="snr-versions" type="button" aria-pressed="false">بررسی نسخه‌ها</button>
   </section>
   <div class="snr-grid">
@@ -126,7 +135,7 @@
         <button type="button" id="snr-clear" hidden>حذف فیلترها</button>
       </div>
       <div class="snr-cols" aria-hidden="true"><span>سرویس</span><span>وضعیت</span><span>نتیجهٔ بررسی</span><span>ساعت</span><span></span></div>
-      <div id="snr-list"></div>
+      <div id="snr-list"></div><button hidden id="snr-moreRows" type="button"></button>
     </div>
     <aside aria-label="خلاصهٔ پایش">
       <div class="snr-block">
@@ -161,7 +170,7 @@ const order=['down','warn','unknown','update','ok'];
 const groups={all:'همهٔ بخش‌ها',versions:'نسخهٔ نرم‌افزارها',infra:'زیرساخت و رله',edge:'وب و دسترسی',hosting:'هاست و لایسنس',app:'هستهٔ سایت',maintenance:'نسخهٔ پنل و گواهی',alerts:'هشدارها',ops:'فروش و عملیات'};
 const links={ops_services:'/admin/services',ops_errors:'/admin/errors',ops_manual_lifecycle:'/admin/services',proxmox:'/admin/fleet',relay:'/admin/exit-infra'};
 const offline=data.mode==='snapshot';
-let selected='',expanded='',urgent='',rows=[],lost=false,busy=false;
+let limit=10,lastFilter='',selected='issues',expanded='',urgent='',rows=[],lost=false,busy=false;
 for(const [v,t] of Object.entries(groups))by('group').add(new Option(t,v));
 function selectState(s){
  selected=selected===s?'':s;expanded='';renderRows();
@@ -190,6 +199,14 @@ function stats(){
 function software(){
  const versions=rows.filter(r=>r.group==='versions');
  by('software').hidden=!versions.length;
+ const engine=versions.find(r=>r.id==='iran_hermes'),chip=by('hermes');
+ chip.hidden=!engine;
+ if(engine){
+  chip.dataset.s=engine.state;
+  chip.textContent='Hermes '+(engine.installed||'—')+(engine.state==='update'?' → '+engine.target:' · '+(engine.state==='ok'?'به‌روز':statuses[engine.state]));
+  chip.title=engine.metric;
+  chip.onclick=()=>jump(engine.id);
+ }
  const main=versions.find(r=>r.id==='panels_site')?.installed;
  const binary=versions.find(r=>r.id==='runtime_ea_'+String(main).replace('.','_'))?.installed;
  by('php').textContent=main?'PHP '+(binary||main):'نامشخص';
@@ -216,8 +233,15 @@ function renderRows(){
  by('issues').setAttribute('aria-pressed',String(selected==='issues'));
  const root=by('list'),old=root.contains(document.activeElement)?document.activeElement.dataset.id:null;
  root.replaceChildren();
- if(!found.length)root.append(el('div','snr-empty',rows.length?'موردی با این فیلتر پیدا نشد.':'هنوز نمونه‌ای نرسیده است.'));
- for(const r of found){
+ if(!found.length)root.append(el('div','snr-empty',selected==='issues'&&rows.length?'همهٔ بررسی‌ها سالم‌اند.':rows.length?'موردی با این فیلتر پیدا نشد.':'هنوز نمونه‌ای نرسیده است.'));
+ const key=JSON.stringify([q,group,selected]);
+ if(key!==lastFilter){limit=10;lastFilter=key}
+ const shown=Math.max(limit,found.findIndex(r=>r.id===expanded)+1);
+ const more=by('moreRows');
+ more.hidden=shown>=found.length&&limit<=10;
+ more.textContent=shown<found.length?'نمایش موارد بیشتر · '+f(found.length-shown)+' باقی‌مانده':'نمایش خلاصه';
+ more.onclick=()=>{limit=shown<found.length?shown+10:10;expanded='';renderRows()};
+ for(const r of found.slice(0,shown)){
   const unit=el('div','snr-unit'),b=el('button','snr-item'),name=el('div','snr-name');
   b.type='button';b.dataset.id=r.id;b.dataset.s=r.state;
   const open=r.id===expanded;
@@ -256,7 +280,7 @@ function side(id,list){
 function render(){
  const stale=lost||data.stale;
  rows=data.rows.map(r=>stale?{...r,state:'unknown',metric:'دادهٔ تازه دریافت نشد',pending:false,inventory:null,domains:null,installed:null,target:null,hint:'در انتظار دریافت نمونهٔ معتبر'}:r);
- const rank=r=>r.state==='update'&&r.id==='distribution_storage'?51:r.state==='update'&&r.domains>0?52:order.indexOf(r.state)*50+(['ir_bale','relay','disk','cron','db','web','console'].includes(r.id)?0:r.group==='ops'?10:5);
+ const rank=r=>r.state==='update'&&r.id==='iran_hermes'?50:r.state==='update'&&r.id==='distribution_storage'?51:r.state==='update'&&r.domains>0?52:order.indexOf(r.state)*50+(['ir_bale','relay','disk','cron','db','web','console'].includes(r.id)?0:r.group==='ops'?10:5);
  rows.sort((a,b)=>rank(a)-rank(b));
  by('mode').textContent=offline?'گزارش ثابت از زیرساخت · فقط برای مدیر':'پنل خصوصی مالک · دریافت خودکار هر ۳۰ ثانیه';
  by('mark').textContent=offline?'پیش‌نمایش':stale?'دادهٔ نامعتبر':'متصل';
@@ -281,7 +305,7 @@ function render(){
  by('alert').append(el('p','',delivery+(!offline&&data.queued?' · '+f(data.queued)+' هشدار در صف':'')));
  by('events-label').textContent=offline?'مسیر ایران':'تغییرات تأییدشده';
  const timeline=by('stream');timeline.replaceChildren();
- for(const ev of data.events.slice(0,8)){
+ for(const ev of data.events.slice(0,4)){
   const li=el('li');li.dataset.s=ev.state;
   const top=el('div','snr-eventline');top.append(el('b','',ev.name),el('span','',ev.state==='ok'?'بازیابی':statuses[ev.state]));
   li.append(top,el('small','',dt(ev.at,'date')+' · '+f(ev.metric)));timeline.append(li);
@@ -308,7 +332,8 @@ by('issues').onclick=()=>selectState('issues');
 by('versions').onclick=()=>{const v=by('group').value==='versions';reset();if(!v)by('group').value='versions';renderRows();by('services').scrollIntoView({block:'start'})};
 by('jump').onclick=()=>jump(urgent);
 by('clear').onclick=()=>{reset();renderRows()};
-by('query').oninput=renderRows;by('group').onchange=renderRows;
+by('query').oninput=()=>{if(selected==='issues'&&by('query').value)selected='';expanded='';renderRows()};
+by('group').onchange=()=>{if(selected==='issues')selected='';expanded='';renderRows()};
 by('refresh').onclick=refresh;
 render();
 if(!offline){setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})}
