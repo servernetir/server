@@ -14,17 +14,15 @@
      snet-theme سایت اصلی، پس تمِ مدیر بین سایت و کنسول یکی می‌ماند. --}}
 <script>(function(){try{var m=document.cookie.match(/(?:^|;\s*)snet-theme=(light|dark)/);var t=m?m[1]:localStorage.getItem('snet-theme');if(t==='light')document.documentElement.dataset.theme='light';}catch(e){}})();</script>
 <link rel="stylesheet" href="{{ asset_ver('assets/css/jdate.css') }}">
+@auth
+  @include('admin.partials.workspace-style')
+@endauth
 </head>
 <body>
 @include('partials.icons')
 @auth
-{{-- ══ نوارِ موبایل ══
-     🔴 تا امروز در ≤۸۲۰px سایدبار یک دیوارِ افقیِ ~۳۵ لینک بالای هر صفحه
-     می‌شد: محتوا یک صفحه پایین می‌رفت، لینک‌ها بیرون می‌زدند و عملاً چیزی
-     قابلِ مدیریت نبود — همان «همه‌چیز بهم ریخته» که گزارش شد. حالا منو
-     کشوی کناری است و با همبرگر باز می‌شود. --}}
 <header class="ad-mob" aria-label="نوار مدیریت">
-  <button type="button" class="ad-burger" id="ad-burger" aria-label="باز و بسته کردن منو" aria-expanded="false">
+  <button type="button" class="ad-burger" id="ad-burger" aria-controls="ad-side" aria-label="باز و بسته کردن منو" aria-expanded="false">
     <svg class="icon"><use href="#i-list"/></svg>
   </button>
   <a class="ad-mob-brand" href="/admin"><svg class="icon"><use href="#i-server"/></svg>سرورنت <b>مدیریت</b></a>
@@ -32,68 +30,37 @@
 <div class="ad-scrim" id="ad-scrim" hidden></div>
 <div class="ad-shell">
   <aside class="ad-side" id="ad-side">
-    @can('marketing.manage')<a class="ad-link" href="/admin/marketing/campaigns">کمپین‌ها و تخفیف‌ها</a>@endcan
+    <div class="sn-side-head">
     <a class="ad-logo" href="/admin"><span class="ad-logo-m"><svg class="icon"><use href="#i-server"/></svg></span> سرورنت <b>مدیریت</b></a>
-    {{--
-      ═══ منو بر اساسِ نقش ═══
-
-      🔴 منویی که به صفحهٔ ۴۰۳ لینک می‌دهد بدتر از منوی کوتاه است: کارشناس
-      کلیک می‌کند، «دسترسی ندارید» می‌گیرد، و دفعهٔ بعد به کلِ منو بی‌اعتماد
-      می‌شود. پس آنچه پشتیبان نمی‌تواند باز کند، اصلاً رندر نمی‌شود.
-
-      ⚠️ این فقط **نمایش** است، نه امنیت. گارد در روت و میان‌افزار است؛ اگر
-      روزی این شرط‌ها اشتباه شوند، بدترین حالت یک لینکِ ۴۰۳ است نه دسترسی.
-    --}}
+      <button type="button" class="sn-close" aria-label="بستن منو"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <label class="sn-find"><svg class="icon"><use href="#i-search"/></svg>
+        <input id="sn-find" type="search" placeholder="جست‌وجو در منو" aria-label="جست‌وجو در منو" autocomplete="off">
+        <kbd dir="ltr">⌘ K</kbd>
+    </label>
     @php
       $navUser  = auth()->user();
       $navAdmin = (bool) $navUser?->isAdmin();
       $navSup   = (bool) $navUser?->isSupport();
+      $workLinks = $navAdmin ? \App\Services\Growth\GrowthDesk::links() : [];
+      $activeWork = match (true) {
+          request()->is('admin/ai-growth') && request('tab') === 'desk' => 'desk',
+          request()->is('admin/ai-growth*') => 'ai_growth',
+          request()->is('admin/posts*') => $__env->hasSection('nav_kb') || request('type') === 'kb' ? 'kb' : 'blog',
+          request()->is('admin/comments*') => 'comments',
+          request()->is('admin/occasions*') => 'occasions',
+          request()->is('admin/marketing*') => 'marketing',
+          request()->is('admin/email-marketing*') => 'email_marketing',
+          request()->is('admin/mail','admin/mail/*') => 'mail',
+          default => null,
+      };
     @endphp
-    <nav class="ad-nav">
-      @if($navAdmin)<a href="/admin/ai-growth" class="@yield('nav_growth')"><svg class="icon"><use href="#i-sparkles"/></svg>{{ __('growth.center') }}</a>@endif
-      @if($navAdmin)<a href="/admin/madar" class="@yield('nav_madar')"><svg class="icon"><use href="#i-users"/></svg>{{ __('madar.nav') }}</a>@endif
+    <nav class="ad-nav" aria-label="منوی مدیریت">
       <a href="/admin" class="@yield('nav_dash')"><svg class="icon"><use href="#i-layout"/></svg>داشبورد</a>
-      @unless($navSup)
-        <a href="/admin/posts?type=blog" class="@yield('nav_blog')"><svg class="icon"><use href="#i-book"/></svg>بلاگ</a>
-        <a href="/admin/posts?type=kb" class="@yield('nav_kb')"><svg class="icon"><use href="#i-lifebuoy"/></svg>پایگاه دانش</a>
-        @php $pendingComments = \App\Models\Comment::where('approved', false)->count(); @endphp
-        <a href="/admin/comments" class="@yield('nav_comments')"><svg class="icon"><use href="#i-message"/></svg>کامنت‌ها@if($pendingComments)<span class="ad-pill">{{ $pendingComments }}</span>@endif</a>
-      @endunless
-
       <div class="ad-nav-sep">{{ $navSup ? 'پشتیبانی' : 'کسب‌وکار' }}</div>
-      {{-- نمای یک‌جای همهٔ سررسیدهای این گروه — عمداً اولین آیتم، چون خودش
-           چیزی نمی‌سازد و فقط به بقیه اشاره می‌کند --}}
-      @unless($navSup)
-        <a href="/admin/calendar" class="@yield('nav_calendar')"><svg class="icon"><use href="#i-calendar"/></svg>تقویم کسب‌وکار</a>
-      @endunless
-      {{-- نگهبان hasTable همه‌جا: روی سروری که هنوز جدول‌های CMS را نساخته،
-           این شمارش‌ها نباید کل پنل را ۵۰۰ کنند --}}
       @php $custCount = \Illuminate\Support\Facades\Schema::hasTable('customers')
               ? \App\Models\Customer::count() : 0; @endphp
       <a href="/admin/customers" class="@yield('nav_customers')"><svg class="icon"><use href="#i-users"/></svg>مشتریان@if($custCount)<span class="ad-pill" style="background:rgba(34,211,238,.18);color:#22d3ee">{{ $custCount }}</span>@endif</a>
-      {{-- «احراز هویت» عمداً آیتمِ مستقلِ منو نیست: زیرمجموعهٔ مشتریان است و
-           به‌صورت دکمه (با همان شمارشِ در انتظار) بالای /admin/customers نشسته.
-           ⚠️ روتِ /admin/verifications دست‌نخورده است — فقط از نوارِ کناری
-           برداشته شد، حذف نشد. --}}
-      {{-- تحویل‌های گیرکرده: پولِ آمده که سرویسش نرسیده. شمارش فقط حالت‌هایی
-           که **بدونِ آدم** از جا تکان نمی‌خورند (failed/manual/قفلِ کهنه) —
-           صفِ سالمِ pending عمداً شمرده نمی‌شود وگرنه نشان همیشه روشن می‌مانْد
-           و از روزِ دوم نادیده گرفته می‌شد. --}}
-      @php
-        try {
-          $provStuck = \Illuminate\Support\Facades\Cache::remember('admin.nav.prov-stuck', 60,
-              fn () => \Illuminate\Support\Facades\Schema::hasTable('services')
-                  ? \App\Models\Service::whereNotIn('status', \App\Models\Service::DEAD_STATUSES)
-                      ->where(fn ($q) => $q->whereIn('provision_status', ['failed', 'manual'])
-                          ->orWhere(fn ($qq) => $qq->where('provision_status', 'running')
-                              ->where('updated_at', '<', now()->subMinutes(15))))
-                      ->count()
-                  : 0);
-        } catch (\Throwable) { $provStuck = 0; }
-      @endphp
-      @unless($navSup)
-        <a href="/admin/provisioning" class="@yield('nav_provisioning')"><svg class="icon"><use href="#i-box"/></svg>تحویل‌ها@if($provStuck)<span class="ad-pill">{{ fa_num($provStuck) }}</span>@endif</a>
-      @endunless
       @php $openTickets = \Illuminate\Support\Facades\Schema::hasTable('tickets')
               ? \App\Models\Ticket::where('status', 'open')->count() : 0; @endphp
       <a href="/admin/tickets" class="@yield('nav_tickets')"><svg class="icon"><use href="#i-lifebuoy"/></svg>تیکت‌ها@if($openTickets)<span class="ad-pill">{{ $openTickets }}</span>@endif</a>
@@ -107,33 +74,48 @@
               ? \App\Models\PhoneCall::where('answered', false)
                   ->where('started_at', '>=', now()->subDay())->count() : 0; @endphp
       <a href="/admin/calls" class="@yield('nav_calls')"><svg class="icon"><use href="#i-phone"/></svg>تماس‌ها@if($missedCalls)<span class="ad-pill">{{ fa_num($missedCalls) }}</span>@endif</a>
+        <a href="/admin/calendar" class="@yield('nav_calendar')"><svg class="icon"><use href="#i-calendar"/></svg>تقویم کسب‌وکار</a>
+      @if($navAdmin)<a href="/admin/madar" class="@yield('nav_madar')"><svg class="icon"><use href="#i-users"/></svg>{{ __('madar.nav') }}</a>@endif
+      @php
+        try {
+          $provStuck = \Illuminate\Support\Facades\Cache::remember('admin.nav.prov-stuck', 60,
+              fn () => \Illuminate\Support\Facades\Schema::hasTable('services')
+                  ? \App\Models\Service::whereNotIn('status', \App\Models\Service::DEAD_STATUSES)
+                      ->where(fn ($q) => $q->whereIn('provision_status', ['failed', 'manual'])
+                          ->orWhere(fn ($qq) => $qq->where('provision_status', 'running')
+                              ->where('updated_at', '<', now()->subMinutes(15))))
+                      ->count()
+                  : 0);
+        } catch (\Throwable) { $provStuck = 0; }
+      @endphp
+        <a href="/admin/provisioning" class="@yield('nav_provisioning')"><svg class="icon"><use href="#i-box"/></svg>تحویل‌ها@if($provStuck)<span class="ad-pill">{{ fa_num($provStuck) }}</span>@endif</a>
+    @endunless
+    @unless($navSup)
+      <div class="ad-nav-sep">{{ $navAdmin ? 'رشد و ارتباطات' : 'محتوا' }}</div>
+      @php $pendingComments = \Illuminate\Support\Facades\Schema::hasTable('comments') ? \App\Models\Comment::where('approved', false)->count() : 0; @endphp
+      @if($navAdmin)
+      @php $crmPending = \Illuminate\Support\Facades\Schema::hasTable('crm_messages')
+              ? \App\Models\CrmMessage::where('direction', 'out')->where('status', 'queued')->count() : 0; @endphp
+      @php $mailOpen = \Illuminate\Support\Facades\Schema::hasTable('mailbox_messages')
+              ? \App\Models\MailboxMessage::open()->where('needs_reply', true)->count() : 0; @endphp
+        @foreach($workLinks as $sectionKey => [$linkUrl, $linkLabel, $linkIcon])
+          <a href="{{ $linkUrl }}" @if($activeWork === $sectionKey) class="on" aria-current="page" @endif>
+            <svg class="icon"><use href="#i-{{ $linkIcon }}"/></svg>{{ $linkLabel }}
+            @php $badge = ['comments'=>$pendingComments, 'marketing'=>$crmPending, 'mail'=>$mailOpen][$sectionKey] ?? 0; @endphp
+            @if($badge)<span class="ad-pill">{{ fa_num($badge) }}</span>@endif
+          </a>
+        @endforeach
+      @else
+        <a href="/admin/posts?type=blog" class="@yield('nav_blog')"><svg class="icon"><use href="#i-book"/></svg>بلاگ</a>
+        <a href="/admin/posts?type=kb" class="@yield('nav_kb')"><svg class="icon"><use href="#i-lifebuoy"/></svg>پایگاه دانش</a>
+        <a href="/admin/comments" class="@yield('nav_comments')"><svg class="icon"><use href="#i-message"/></svg>کامنت‌ها@if($pendingComments)<span class="ad-pill">{{ $pendingComments }}</span>@endif</a>
+      @endif
+      @can('marketing.manage')<a href="/admin/marketing/campaigns"><svg class="icon"><use href="#i-tag"/></svg>کمپین‌ها و تخفیف‌ها</a>@endcan
       <a href="/admin/broadcasts" class="@yield('nav_broadcasts')"><svg class="icon"><use href="#i-bell"/></svg>اعلان‌ها</a>
       <a href="/admin/seo" class="@yield('nav_seo')"><svg class="icon"><use href="#i-gauge"/></svg>بررسی سایت</a>
-      @endunless
-
-      {{--
-        ═══ گروه‌بندیِ منو بر اساسِ **محصول**، نه بر اساسِ تاریخِ ساخت ═══
-
-        تا امروز همهٔ آیتم‌ها پشتِ سرِ هم بودند، به همان ترتیبی که ساخته شده
-        بودند. یعنی «پکیج‌های فروش» (پکیجِ هاست) کنارِ «سرورِ فیزیکی» می‌نشست و
-        «سرورهای تحویل» (کنترل‌پنل‌های هاست) کنارِ «زیرساختِ ابری» — و مدیر باید
-        هر بار کلِ فهرست را می‌خواند تا چیزی را پیدا کند.
-
-        قاعدهٔ کارفرما: هر محصول زیرمنویِ خودش. هاست = کنترل‌پنل‌ها + پکیج‌ها ·
-        سرور = ابری + فیزیکی.
-
-        ⚠️ «سرورهای تحویل» عمداً «تنظیماتِ هاست» نامیده **نشد** با اینکه فقط
-        کنترل‌پنل‌ها را دارد (cPanel/Plesk/DirectAdmin): آن صفحه هنوز درایورِ
-        `manual` را هم می‌پذیرد و ممکن است روی این نصب ردیفِ غیرهاستینگی داشته
-        باشد. تغییرِ نام پیش از راستی‌آزماییِ آن ردیف‌ها یعنی چیزی بی‌صدا از
-        دسترس خارج شود. نام وقتی عوض می‌شود که مطمئن باشیم.
-      --}}
-      {{-- از این‌جا به بعد کارِ پشتیبان نیست: زیرساخت، فروش، مالی و تنظیمات.
-           پشتیبان همین‌جا فهرستش تمام می‌شود. --}}
-      @unless($navSup)
       <div class="ad-nav-sep">هاست</div>
-      <a href="/admin/products" class="@yield('nav_products')@yield('nav_servers')" @if(request()->routeIs('admin.servers','admin.products','admin.hosting-market')) aria-current="page" @endif><svg class="icon"><use href="#i-box"/></svg>{{ __('market.desk') }}</a>
-
+      <a href="/admin/products" class="@yield('nav_products')" @if(request()->routeIs('admin.products','admin.hosting-market')) aria-current="page" @endif><svg class="icon"><use href="#i-box"/></svg>{{ __('market.desk') }}</a>
+      @if($navAdmin)<a href="/admin/servers" class="@yield('nav_servers')"><svg class="icon"><use href="#i-server"/></svg>سرورهای تحویل هاست</a>@endif
       <div class="ad-nav-sep">سرور</div>
       <a href="/admin/cloud" class="@yield('nav_cloud')"><svg class="icon"><use href="#i-cloud"/></svg>زیرساختِ ابری</a>
       {{-- «ناوگان» جدا از «زیرساختِ ابری» است و باید بماند: آن‌جا کاتالوگ و
@@ -163,21 +145,6 @@
       <a href="/admin/dns" class="@yield('nav_dns')"><svg class="icon"><use href="#i-link"/></svg>مدیریت DNS</a>
       {{-- [managed-dns:end] --}}
 
-      @if(auth()->user()->isAdmin())
-      {{-- دو بخشِ **جدا**. یکی بیرون را می‌گیرد، یکی داخل را مرتب می‌کند؛
-           قاطی کردنشان یعنی هیچ‌کدام جای مشخصی در ذهن ندارد. --}}
-      <div class="ad-nav-sep">رشد</div>
-      @php $crmPending = \Illuminate\Support\Facades\Schema::hasTable('crm_messages')
-              ? \App\Models\CrmMessage::where('direction', 'out')->where('status', 'queued')->count() : 0; @endphp
-      <a href="/admin/marketing" class="@yield('nav_marketing')"><svg class="icon"><use href="#i-rocket"/></svg>بازاریابی هوشمند@if($crmPending)<span class="ad-pill">{{ $crmPending }}</span>@endif</a>
-      @if(config('email-marketing.enabled') && \Illuminate\Support\Facades\Route::has('admin.email-marketing.index'))
-      <a href="{{ route('admin.email-marketing.index') }}" class="@yield('nav_email_marketing')"><svg class="icon"><use href="#i-mail"/></svg>{{ __('email-marketing.title') }}</a>
-      @endif
-      @php $mailOpen = \Illuminate\Support\Facades\Schema::hasTable('mailbox_messages')
-              ? \App\Models\MailboxMessage::open()->where('needs_reply', true)->count() : 0; @endphp
-      <a href="/admin/mail" class="@yield('nav_mail')"><svg class="icon"><use href="#i-mail"/></svg>صندوق ایمیل@if($mailOpen)<span class="ad-pill">{{ $mailOpen }}</span>@endif</a>
-      @endif
-
       @if($navAdmin)
       <div class="ad-nav-sep">مالی</div>
       @php
@@ -200,14 +167,6 @@
         @endif
       </a>
       @endif
-      {{--
-        «حساب‌های ارزی»، «کیف‌های رمزارز» و «هزینه‌های سرویس‌ها» از این‌جا
-        برداشته شدند و داخلِ **تنظیمات** رفتند (تبِ حساب‌ها و تبِ هزینه‌ها).
-
-        سه منوی جدا برای یک پرسشِ واحد («پول از کجا می‌آید؟») یعنی مدیر هر بار
-        باید یادش بماند کدام کجاست. مسیرهای قدیمی زنده‌اند و به همان تب
-        ریدایرکت می‌شوند، پس هیچ بوکمارکی نمی‌شکند.
-      --}}
       <div class="ad-nav-sep">سیستم</div>
       @php $errCount = \App\Support\ErrorTracker::recent(150, 'error');
               $errCount = count(array_filter($errCount, fn($e)=>in_array(($e['type']??''), ['error','incident'], true))); @endphp
@@ -220,7 +179,6 @@
       @if(auth()->user()->isAdmin())
       <a href="/admin/status" class="@yield('nav_status')"><svg class="icon"><use href="#i-gauge"/></svg>صفحهٔ وضعیت</a>
       {{-- «الگوی پیام‌ها» هم به تنظیمات رفت (تبِ پیام‌ها). --}}
-      @if($navAdmin)<a href="/admin/occasions" class="@yield('nav_occasions')"><svg class="icon"><use href="#i-calendar"/></svg>مناسبت‌ها</a>@endif
       <a href="/admin/settings" class="@yield('nav_settings')"><svg class="icon"><use href="#i-wrench"/></svg>تنظیمات</a>
       <a href="/admin/users" class="@yield('nav_users')"><svg class="icon"><use href="#i-user"/></svg>کاربران پنل</a>
       <a href="/admin/mcp"><svg class="icon"><use href="#i-lock"/></svg>{{ __('mcp_admin.title') }}</a>
@@ -229,10 +187,11 @@
       @endif
       @endif
       @endunless {{-- پایانِ بخش‌های غیرپشتیبانی (از «هاست» تا این‌جا) --}}
-      {{-- بیرونِ گاردِ isAdmin: امنیتِ حسابِ خودِ کاربر برای هر نقشی لازم است --}}
+      <div class="ad-nav-sep">حساب من</div>
       <a href="/admin/security" class="@yield('nav_security')"><svg class="icon"><use href="#i-lock"/></svg>امنیت حساب من</a>
       <a href="/" target="_blank"><svg class="icon"><use href="#i-globe"/></svg>مشاهده‌ی سایت</a>
     </nav>
+    <p class="sn-empty" id="sn-no-result" hidden role="status">بخشی پیدا نشد.</p>
     <form class="ad-logout" method="post" action="/admin/logout">@csrf<button type="submit"><svg class="icon"><use href="#i-x"/></svg>خروج</button></form>
   </aside>
   <main class="ad-main">
@@ -243,7 +202,7 @@
           <svg class="icon tt-sun"><use href="#i-sun"/></svg>
           <svg class="icon tt-moon"><use href="#i-moon"/></svg>
         </button>
-        <div class="ad-user"><span>{{ auth()->user()->name }}</span><b>{{ auth()->user()->isAdmin() ? 'مدیر' : 'نویسنده' }}</b></div>
+      <div class="ad-user"><span>{{ auth()->user()->name }}</span><b>{{ $navAdmin ? 'مدیر' : ($navSup ? 'پشتیبان' : 'نویسنده') }}</b></div>
       </div>
     </header>
     @if(session('ok'))<div class="ad-flash ok">{{ session('ok') }}</div>@endif
@@ -257,6 +216,29 @@
     @if(session('warn'))<div class="ad-flash" style="background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35);color:#fbbf24">{{ session('warn') }}</div>@endif
     @if(session('err'))<div class="ad-flash err">{{ session('err') }}</div>@endif
     @if($errors->any())<div class="ad-flash err">{{ $errors->first() }}</div>@endif
+    @if($navAdmin && isset($workLinks[$activeWork]))
+      <nav class="sn-work-nav" aria-label="بخش‌های رشد و ارتباطات">
+        <a href="/admin/ai-growth?tab=desk"><svg class="icon"><use href="#i-trend"/></svg>خانهٔ رشد</a>
+        <select aria-label="تغییر بخش رشد" data-sn-switch>
+          @foreach($workLinks as $sectionKey=>[$linkUrl,$linkLabel])
+            <option value="{{ $linkUrl }}" @selected($activeWork === $sectionKey)>{{ $linkLabel }}</option>
+          @endforeach
+        </select>
+        @if($activeWork !== 'desk')<a href="/admin/ai-growth?tab=hermes"><svg class="icon"><use href="#i-bot"/></svg>هرمس</a>@endif
+      </nav>
+    @endif
+    @if(request()->is('admin'))
+      <section class="sn-today">
+        <div><small>{{ sdate_full(now()) }}</small><h2>میز کار امروز</h2></div>
+        <div class="sn-today-links">
+          <a href="/admin/tickets?status=open"><b>{{ fa_num($openTickets) }}</b> تیکت باز</a>
+          @if($navAdmin)
+          <a href="/admin/calls?f=missed"><b>{{ fa_num($missedCalls) }}</b> بی‌پاسخ در ۲۴ ساعت</a>
+          <a href="/admin/ai-growth?tab=desk"><svg class="icon"><use href="#i-trend"/></svg>رشد و ارتباطات</a>
+          @endif
+        </div>
+      </section>
+    @endif
     <div class="ad-content">@yield('content')</div>
   </main>
 </div>
@@ -290,33 +272,9 @@
   });
 })();
 </script>
-<script>
-/* کشوی موبایل — بدونِ وابستگی؛ Escape و کلیک روی رویه هم می‌بندند. */
-(function () {
-  var burger = document.getElementById('ad-burger');
-  var side = document.getElementById('ad-side');
-  var scrim = document.getElementById('ad-scrim');
-  if (!burger || !side || !scrim) return;
-
-  function set(open) {
-    document.body.classList.toggle('nav-open', open);
-    scrim.hidden = !open;
-    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  burger.addEventListener('click', function () {
-    set(!document.body.classList.contains('nav-open'));
-  });
-  scrim.addEventListener('click', function () { set(false); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') set(false);
-  });
-  /* کلیک روی هر لینکِ منو کشو را می‌بندد — وگرنه بعدِ رفتن به صفحهٔ بعد،
-     منو دوباره بازِ رویِ محتوا ظاهر می‌شد (bfcache). */
-  side.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a')) set(false);
-  });
-})();
-</script>
+@auth
+@include('admin.partials.workspace-nav')
+@endauth
 @include('partials.ui-dialog')
 </body>
 </html>
