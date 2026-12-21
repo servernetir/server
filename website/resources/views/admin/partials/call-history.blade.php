@@ -17,7 +17,7 @@
         $deskQuery = $profileId === null ? '' : '?customer='.$profileId;
         $duration = $call->duration_seconds;
     @endphp
-    <li>
+    <li id="call-{{ $call->id }}">
         <div class="sn-call-line">
             <div class="sn-call-time">
                 <svg class="icon"><use href="#i-phone"/></svg>
@@ -77,13 +77,14 @@
     };
     for (const panel of document.querySelectorAll('.sn-conversation')) {
         const body = panel.querySelector('.sn-conversation-body');
+        if (location.hash==='#'+panel.closest('li').id) panel.open=true;
         panel.addEventListener('toggle', async () => {
             if (!panel.open) { body.querySelector('audio')?.pause(); return; }
             if (panel.dataset.loading) return;
             panel.dataset.loading = '1';
             body.textContent = 'در حال دریافت جزئیات…';
             try {
-                const {note,recording} = await get(panel.dataset.info);
+                const {note,recording,transcript} = await get(panel.dataset.info);
                 body.replaceChildren();
                 if (note) {
                     message(body,'strong',['یادداشت منشی',note.editor,note.time].filter(Boolean).join(' · '));
@@ -92,6 +93,49 @@
                 } else message(body,'p','یادداشتی ثبت نشده است.');
                 if (recording === 'pending') { message(body,'small','پایان تماس هنوز ثبت نشده است.'); return; }
                 if (recording === 'unavailable') message(body,'small','در بررسی قبلی ضبطی پیدا نشد.');
+                if (recording === 'available' || transcript) {
+                    const draft=message(body,'div','');
+                    const label=message(draft,'strong','متن پیشنهادی مکالمه · نیازمند بازبینی');
+                    const copy=message(draft,'p','');
+                    copy.dir='auto'; copy.style.whiteSpace='pre-line';
+                    const status=message(draft,'small','');
+                    const button=message(draft,'button','تبدیل صدای فارسی به متن');
+                    button.type='button';
+                    let state=transcript||{part:0};
+                    const show=()=>{
+                        copy.textContent=state.text||'';
+                        button.hidden=!!(state.done || state.pending);
+                        if(button.hidden) button.style.display='none';
+                        if(state.part) button.textContent='ادامهٔ تبدیل';
+                        status.textContent=state.pending ? 'نتیجهٔ درخواست قبلی نامشخص است. برای جلوگیری از هزینهٔ تکراری متوقف شد.' :
+                            state.done ? (state.text ? 'متن ماشینی است. نام‌ها و عددها را با صدا تطبیق دهید.' : 'گفتاری شناسایی نشد.') :
+                            'استودیو · Whisper Large v3 · پردازش در DeepInfra · حداکثر ۱۵ دقیقه';
+                    };
+                    show();
+                    button.addEventListener('click',async()=>{
+                        if(button.disabled || !confirm('صدای همین تماس برای تبدیل به متن به DeepInfra ارسال می‌شود. در صورت داشتن مجوز پردازش ادامه دهید. هزینه از اعتبار شرکت است.'))return;
+                        button.disabled=true;
+                        try{
+                            while(!state.done && !state.pending && panel.open) {
+                                const i=state.part;
+                                status.textContent='پردازش بخش '+(i+1).toLocaleString('fa-IR')+'…';
+                                const url=panel.dataset.info.replace('/desk','/transcript');
+                                const res=await fetch(url,{method:'POST',redirect:'error',cache:'no-store',
+                                    headers:{'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content,
+                                        Accept:'application/json','Content-Type':'application/json'},
+                                    body:JSON.stringify({part:i,accept:true})});
+                                if(!res.ok)throw Error();
+                                state=await res.json();
+                                show();
+                                if(!state.pending && !state.done && !(state.part>i))throw Error();
+                            }
+                        } catch {
+                            status.textContent='تبدیل متوقف شد. برای بررسی نتیجه صفحه را تازه کنید.';
+                            return;
+                        }
+                        button.disabled=false;
+                    });
+                }
                 const play = message(body,'button',recording === 'available' ? 'پخش مکالمه' : 'بررسی و پخش ضبط');
                 play.type = 'button';
                 play.className = 'btn btn-glass';

@@ -28,8 +28,8 @@ class GoogleDiscoveryTest extends TestCase
     private function articlePost(): Post
     {
         $post = Post::create(['slug' => 'discovery-example', 'type' => 'blog', 'category' => 'news', 'status' => 'published', 'published_at' => now()->subMinute()]);
-        foreach (['fa', 'en', 'tr'] as $locale) {
-            $post->translations()->create(['locale' => $locale, 'title' => 'Example '.$locale, 'content' => '<p>Complete article</p>']);
+        foreach (['fa','en','tr','az','ar','ru','fr'] as $locale) {
+            $post->translations()->create(['locale' => $locale, 'title' => 'Example '.$locale, 'content' => '<p>Complete article '.$locale.'</p>']);
         }
         return $post;
     }
@@ -44,7 +44,7 @@ class GoogleDiscoveryTest extends TestCase
         $post = $this->articlePost();
         $service = app(GoogleDiscovery::class);
         $first = $service->enqueue($post);
-        $this->assertCount(3, $first['urls']);
+        $this->assertCount(7, $first['urls']);
         $this->assertSame($first, $service->enqueue($post));
         $post->translations()->where('locale', 'tr')->update(['content' => 'Changed body']);
         $this->assertNotSame($first['revision'], $service->enqueue($post->fresh('translations'))['revision']);
@@ -67,7 +67,7 @@ class GoogleDiscoveryTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_sitemap_submission_then_three_inspections_do_not_claim_instant_indexing(): void
+    public function test_sitemap_submission_then_seven_inspections_do_not_claim_instant_indexing(): void
     {
         $service = app(GoogleDiscovery::class);
         $receipt = $service->enqueue($this->articlePost());
@@ -79,7 +79,7 @@ class GoogleDiscoveryTest extends TestCase
         $client = $this->mock(SearchConsoleClient::class);
         $client->shouldReceive('status')->andReturn(['connected' => true]);
         $client->shouldReceive('submitSitemap')->once();
-        $client->shouldReceive('inspect')->times(3)->andReturn(['verdict' => 'NEUTRAL', 'coverageState' => 'Discovered - currently not indexed']);
+        $client->shouldReceive('inspect')->times(7)->andReturn(['verdict' => 'NEUTRAL', 'coverageState' => 'Discovered - currently not indexed']);
         $service->run();
         $this->assertSame('sitemap_submitted', $this->receipt()['stage']);
         $this->assertArrayNotHasKey('all_indexed', $this->receipt());
@@ -88,7 +88,7 @@ class GoogleDiscoveryTest extends TestCase
         $service->run();
         $this->assertFalse($this->receipt()['all_indexed']);
         $this->assertSame('monitoring', $this->receipt()['stage']);
-        $this->assertCount(3, $this->receipt()['inspection']);
+        $this->assertCount(7, $this->receipt()['inspection']);
     }
 
     public function test_missing_sitemap_locale_retries_without_sending_to_google(): void
@@ -100,7 +100,7 @@ class GoogleDiscoveryTest extends TestCase
         $client->shouldReceive('status')->andReturn(['connected' => true]);
         $client->shouldNotReceive('submitSitemap');
         $service->run();
-        $this->assertSame('three_language_sitemap_entries_missing', $this->receipt()['code']);
+        $this->assertSame('seven_language_sitemap_entries_missing', $this->receipt()['code']);
         $this->assertSame('retry_wait', $this->receipt()['stage']);
         $service->run();
         Http::assertSentCount(1);
@@ -198,7 +198,7 @@ class GoogleDiscoveryTest extends TestCase
     public function test_admin_page_renders_in_three_languages_without_credentials(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        foreach (['fa', 'en', 'tr'] as $locale) {
+        foreach (['fa','en','tr','az','ar','ru','fr'] as $locale) {
             app()->setLocale($locale);
             $page = $this->actingAs($admin)->get('/admin/ai-growth/google-discovery')->assertOk();
             $this->assertMatchesRegularExpression("~form-action [^;]* https://accounts\\.google\\.com(?: |;)~", $page->headers->get('Content-Security-Policy'));

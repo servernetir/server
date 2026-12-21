@@ -12,6 +12,7 @@ class SearchConsoleClient
 {
     public const KEY = 'growth_search_console_token';
     public const SITE = 'sc-domain:servernet.cloud';
+    public const DOCS = 'https://servernet.cloud/sitemaps/docs.xml';
     public const SITEMAP = 'https://servernet.cloud/sitemaps/blog.xml';
     public const SCOPE = 'https://www.googleapis.com/auth/webmasters';
     public const SCOPES = 'openid email https://www.googleapis.com/auth/webmasters';
@@ -64,15 +65,50 @@ class SearchConsoleClient
         Setting::putSecret(self::KEY, null);
     }
 
-    public function submitSitemap(): void
+    public function submitSitemap(string $sitemap = self::SITEMAP): void
     {
+        if (! in_array($sitemap, [self::SITEMAP, self::DOCS], true)) {
+            throw new \RuntimeException('sitemap_rejected');
+        }
         $response = Http::withToken($this->token())->timeout(15)->connectTimeout(4)->withoutRedirecting()->acceptJson()
-            ->send('PUT', $this->siteEndpoint().'/sitemaps/'.rawurlencode(self::SITEMAP), ['body' => '']);
+            ->send('PUT', $this->siteEndpoint().'/sitemaps/'.rawurlencode($sitemap), ['body' => '']);
         if (! $response->successful()) {
             throw new \RuntimeException($this->errorCode($response->status()));
         }
         if (trim($response->body()) !== '') {
             throw new \RuntimeException('submission_response_unverified');
+        }
+    }
+
+    /** One aggregate request, no search terms or customer identifiers. CLI only. */
+    public function refreshPerformance(): void
+    {
+        try {
+            $end = now('America/Los_Angeles')->startOfDay()->subDays(3);
+            $saved = Cache::get('desk:search:weekly');
+            if (($saved['end'] ?? '') === $end->toDateString() || ! $this->status()['connected']
+                || ! Cache::add('desk:search:attempt:'.$end->toDateString(), 1, 3600)) return;
+            $start = $end->copy()->subDays(13);
+            $result = Http::withToken($this->token())->timeout(12)->connectTimeout(4)->withoutRedirecting()->acceptJson()
+                ->post($this->siteEndpoint().'/searchAnalytics/query', [
+                    'startDate'=>$start->toDateString(), 'endDate'=>$end->toDateString(),
+                    'dimensions'=>['date'], 'type'=>'web', 'dataState'=>'final',
+                ]);
+            if (! $result->successful()) return;
+            $rows = collect($result->json('rows', []))->keyBy(fn ($r) => $r['keys'][0] ?? '');
+            $periods = [];
+            for ($n=0; $n<14; ++$n) {
+                $day = $start->copy()->addDays($n)->toDateString();
+                $point = $rows->get($day);
+                if (! is_numeric($point['clicks'] ?? null) || ! is_numeric($point['impressions'] ?? null)) return;
+                $week = intdiv($n,7);
+                foreach (['clicks','impressions'] as $key) {
+                    $periods[$week][$key] = ($periods[$week][$key] ?? 0) + (int) $point[$key];
+                }
+            }
+            Cache::put('desk:search:weekly', ['end'=>$end->toDateString(),'periods'=>$periods], now()->addDays(3));
+        } catch (\Throwable) {
+            // Search reporting must never block discovery or replace missing days with zeroes.
         }
     }
 
@@ -123,7 +159,7 @@ class SearchConsoleClient
 
     public static function allowedUrl(string $url): bool
     {
-        return preg_match('~\Ahttps://servernet\.cloud/(?:en/|tr/)?blog/[a-zA-Z0-9_-]+\z~D', $url) === 1;
+        return preg_match('~\Ahttps://servernet\.cloud/(?:(?:en|tr|az|ar|ru|fr)/)?(?:blog|docs)/[a-zA-Z0-9_-]+\z~D', $url) === 1;
     }
 
     private function token(): string

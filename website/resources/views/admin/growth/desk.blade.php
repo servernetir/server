@@ -5,21 +5,31 @@
 @php
     $workLinks = \App\Services\Growth\GrowthDesk::links();
     $last = $supervisor['latest_run']['growth_desk']['observed_at'] ?? null;
+    $purpose = [
+        'ai_growth'=>'موضوع و پیش‌نویس بسازید، کیفیت را بررسی و زمان انتشار را تعیین کنید.',
+        'blog'=>'مقاله‌های تازه و تحلیل‌های فنی سایت را ویرایش کنید.',
+        'kb'=>'به سؤال‌های پرتکرار مشتریان با راهنمای قدم‌به‌قدم پاسخ دهید.',
+        'comments'=>'بازخورد خوانندگان را بررسی کنید و به سؤال‌ها پاسخ دهید.',
+        'occasions'=>'زمان نمایش رویدادهای سایت و پنل را تنظیم کنید.',
+        'marketing'=>'مشتریان بالقوه، مرحلهٔ فروش و پیگیری بعدی را مدیریت کنید.',
+        'mail'=>'ایمیل‌های پشتیبانی و فروش را بخوانید و پیگیری کنید.',
+        'email_marketing'=>'برای مشترکان دارای رضایت، کمپین ایمیلی طراحی کنید.',
+    ];
     $actions = [
         'results_requiring_reconciliation'=>'بررسی وضعیت پیام‌های بازاریابی',
         'unknown'=>'تطبیق تحویل ایمیل پیش از ارسال مجدد',
         'uncertain_cost_jobs'=>'بررسی هزینهٔ نامشخص تولید محتوا',
-        'failed_jobs'=>'بازبینی خطای تولید محتوا',
+        'failures_today'=>'خطای امروز در تولید محتوا',
         'business_threads_over_one_day'=>'پاسخ به ایمیل‌های بیش از یک روز',
         'pending_moderation'=>'بررسی دیدگاه‌های منتظر تأیید',
         'starting_week'=>'مرور مناسبت‌های هفت روز آینده',
-        'awaiting_review'=>'مرور محتوای در انتظار',
-        'unpublished'=>'مرور مطالب منتشرنشده',
+        'waiting_editor'=>'مطلب آمادهٔ بررسی شما',
+        'late'=>'گذشته از موعد انتشار بیش از یک ساعت',
     ];
     $metrics = [
-        'ai_growth'=>['awaiting_review'=>'در صف بررسی','scheduled'=>'زمان‌بندی شده'],
-        'blog'=>['published'=>'منتشر شده','unpublished'=>'منتشر نشده'],
-        'kb'=>['published'=>'منتشر شده','unpublished'=>'منتشر نشده'],
+        'ai_growth'=>['waiting_editor'=>'منتظر تصمیم شما','scheduled'=>'زمان‌بندی شده'],
+        'blog'=>['published'=>'منتشر شده','scheduled_future'=>'برای آینده'],
+        'kb'=>['published'=>'منتشر شده','scheduled_future'=>'برای آینده'],
         'comments'=>['pending_moderation'=>'در انتظار تأیید','approved_without_reply'=>'بدون پاسخ پس از تأیید'],
         'occasions'=>['active'=>'رویداد فعال','starting_week'=>'شروع در هفت روز آینده'],
         'marketing'=>['replied_leads'=>'سرنخ پاسخ‌داده','queued_messages'=>'پیام در صف'],
@@ -27,6 +37,7 @@
         'mail'=>['business_threads_needing_reply'=>'نیازمند پاسخ فروش یا پشتیبانی','business_threads_over_one_day'=>'بیش از یک روز'],
     ];
 @endphp
+@include('admin.growth.pulse')
 <div class="sn-work">
     <aside class="sn-priority">
         <div class="sn-bot"><svg class="icon"><use href="#i-bot"/></svg><strong>آراز · هرمس</strong>
@@ -37,7 +48,11 @@
         <div class="sn-task-list">
         @foreach($desk['priorities'] as $task)
             @if(isset($workLinks[$task['section']]))
-            <a href="{{ $workLinks[$task['section']][0] }}">
+            <a href="{{ match ($task['metric']) {
+                'waiting_editor'=>'/admin/ai-growth?status=review',
+                'failures_today'=>'/admin/ai-growth?tab=automation',
+                default=>$workLinks[$task['section']][0],
+            } }}">
                 <b>{{ fa_num($task['count']) }}</b>
                 <span>{{ $actions[$task['metric']] }}<small>{{ $workLinks[$task['section']][1] }}</small></span>
                 <svg class="icon"><use href="#i-arrow"/></svg>
@@ -59,6 +74,7 @@
             @php [$href, $label, $icon] = $workLinks[$key]; @endphp
             <a class="sn-work-tile" href="{{ $href }}">
                 <strong><svg class="icon"><use href="#i-{{ $icon }}"/></svg>{{ $label }}</strong>
+                <small>{{ $purpose[$key] }}</small>
                 @if(isset($desk['counts'][$key]))
                 @foreach($metrics[$key] as $metric=>$description)
                     <span>{{ $description }}<b>{{ fa_num(number_format($desk['counts'][$key][$metric])) }}</b></span>

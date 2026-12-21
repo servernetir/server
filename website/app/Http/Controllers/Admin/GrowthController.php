@@ -37,6 +37,7 @@ class GrowthController extends Controller
             $snapshot = app(\App\Services\Growth\HermesSectionOversight::class)->snapshot();
 
             return view('admin.growth.desk', [
+                'pulse' => app(\App\Services\Growth\GrowthPulse::class)->read(),
                 'desk' => app(\App\Services\Growth\GrowthDesk::class)->snapshot($snapshot),
                 'supervisor' => app(HermesSupervisor::class)->status(),
             ]);

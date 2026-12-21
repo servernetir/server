@@ -12,12 +12,12 @@ final class GrowthDesk
     {
         $links = [
             'desk' => ['/admin/ai-growth?tab=desk', 'رشد و ارتباطات', 'trend'],
-            'ai_growth' => ['/admin/ai-growth', __('growth.center'), 'sparkles'],
+            'ai_growth' => ['/admin/ai-growth', 'تولید و بررسی محتوا', 'sparkles'],
             'blog' => ['/admin/posts?type=blog', 'وبلاگ', 'book'],
             'kb' => ['/admin/posts?type=kb', 'پایگاه دانش', 'cap'],
             'comments' => ['/admin/comments', 'دیدگاه‌ها', 'message'],
             'occasions' => ['/admin/occasions', 'مناسبت‌ها', 'calendar'],
-            'marketing' => ['/admin/marketing', 'بازاریابی هوشمند', 'rocket'],
+            'marketing' => ['/admin/marketing', 'سرنخ‌ها و پیگیری فروش', 'rocket'],
             'mail' => ['/admin/mail', 'صندوق ایمیل', 'mail'],
         ];
         if (config('email-marketing.enabled') && \Illuminate\Support\Facades\Route::has('admin.email-marketing.index')) {
@@ -36,17 +36,28 @@ final class GrowthDesk
         }
         $counts['occasions'] = $this->occasions();
         $counts['email_marketing'] = $this->campaigns();
+        if (is_array($counts['ai_growth'] ?? null) && Schema::hasTable('growth_contents') && Schema::hasColumn('growth_jobs','created_at')) {
+            $counts['ai_growth']['waiting_editor'] = DB::table('growth_contents')->where('status','review')->count();
+            $counts['ai_growth']['failures_today'] = DB::table('growth_jobs')->where('status','failed')
+                ->where('created_at','>=',now('Asia/Tehran')->startOfDay()->utc())->count();
+        }
+        foreach (['blog','kb'] as $type) {
+            if (! is_array($counts[$type] ?? null) || ! Schema::hasColumn('posts','published_at')) continue;
+            $posts = DB::table('posts')->where('type',$type)->where('status','draft');
+            $counts[$type]['scheduled_future'] = (clone $posts)->where('published_at','>',now())->count();
+            $counts[$type]['late'] = (clone $posts)->where('published_at','<',now()->subHour())->count();
+        }
         $queue = [];
         foreach ([
             ['marketing', 'results_requiring_reconciliation'],
             ['email_marketing', 'unknown'],
             ['ai_growth', 'uncertain_cost_jobs'],
-            ['ai_growth', 'failed_jobs'],
+            ['ai_growth', 'failures_today'],
             ['mail', 'business_threads_over_one_day'],
             ['comments', 'pending_moderation'],
             ['occasions', 'starting_week'],
-            ['ai_growth', 'awaiting_review'],
-            ['blog', 'unpublished'], ['kb', 'unpublished'],
+            ['ai_growth', 'waiting_editor'],
+            ['blog', 'late'], ['kb', 'late'],
         ] as [$key, $metric]) {
             if (($counts[$key][$metric] ?? 0) > 0) {
                 $queue[] = ['section' => $key, 'metric' => $metric, 'count' => $counts[$key][$metric]];

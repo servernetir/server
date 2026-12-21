@@ -3,6 +3,8 @@
 namespace App\Services\Growth;
 
 use App\Models\Post;
+use App\Services\BlogLanguageCoverage;
+use App\Services\EditorialTranslator;
 use App\Models\Setting;
 use DOMDocument;
 use DOMXPath;
@@ -38,7 +40,7 @@ class GoogleDiscovery
         $key = 'google-discovery:'.$post->id.':'.substr($snapshot['revision'], 0, 32);
         $state = ['post_id' => $post->id, 'revision' => $snapshot['revision'], 'urls' => $snapshot['urls'],
             'stage' => 'queued', 'attempts' => 0, 'inspection_round' => 0, 'created_at' => now()->toIso8601String(),
-            'next_at' => now()->toIso8601String(), 'sitemap' => SearchConsoleClient::SITEMAP];
+            'next_at' => now()->toIso8601String(), 'sitemap' => $post->type === 'kb' ? SearchConsoleClient::DOCS : SearchConsoleClient::SITEMAP];
         DB::table('growth_automation_runs')->insertOrIgnore(['run_key' => $key,
             'summary' => json_encode($state, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), 'created_at' => now()]);
 
@@ -58,10 +60,10 @@ class GoogleDiscovery
             $since = Setting::get('google_discovery_started_at');
             if ($since) {
                 $since = Carbon::parse($since);
-                foreach (Post::where('type', 'blog')->where('status', 'published')->where(function ($q) use ($since) {
+                foreach (Post::whereIn('type', ['blog','kb'])->where('status', 'published')->where(function ($q) use ($since) {
                     $q->where('published_at', '>=', $since)->orWhere('updated_at', '>=', $since)
                         ->orWhereHas('translations', fn ($t) => $t->where('updated_at', '>=', $since));
-                })->with('translations')->latest('id')->limit(50)->get() as $post) {
+                })->with('translations')->latest('published_at')->limit(50)->get() as $post) {
                     $this->enqueue($post);
                 }
             }
@@ -73,7 +75,8 @@ class GoogleDiscovery
                 }
                 $post = Post::with('translations')->find($s['post_id']);
                 $current = $post ? $this->snapshot($post) : null;
-                if (! $current || ! hash_equals($current['revision'], $s['revision'])) {
+                if (! $current || ! hash_equals($current['revision'], $s['revision']) || $current['urls'] !== $s['urls']
+                    || ($s['sitemap'] ?? '') !== ($post->type === 'kb' ? SearchConsoleClient::DOCS : SearchConsoleClient::SITEMAP)) {
                     $s['stage'] = 'superseded';
                 } elseif (! app(SearchConsoleClient::class)->status()['connected']) {
                     $s['stage'] = 'waiting_authorization';
@@ -82,9 +85,16 @@ class GoogleDiscovery
                 } else {
                     try {
                         if (empty($s['sitemap_accepted_at'])) {
-                            $this->verifySitemap($s['urls']);
-                            app(SearchConsoleClient::class)->submitSitemap();
-                            $s['sitemap_accepted_at'] = now()->toIso8601String();
+                            $this->verifySitemap($s['urls'], $s['sitemap']);
+                            $cacheKey = 'desk:submitted:'.sha1($s['sitemap']);
+                            $accepted = Cache::get($cacheKey);
+                            if (! $accepted || Carbon::parse($accepted)->lt($post->updated_at ?? $post->published_at)
+                                || $post->translations->contains(fn ($tr) => $tr->updated_at && $tr->updated_at->gt($accepted))) {
+                                app(SearchConsoleClient::class)->submitSitemap($s['sitemap']);
+                                $accepted = now()->toIso8601String();
+                                Cache::put($cacheKey, $accepted, 3600);
+                            }
+                            $s['sitemap_accepted_at'] = $accepted;
                             $s['stage'] = 'sitemap_submitted';
                             $s['next_at'] = now()->addHours(6)->toIso8601String();
                             $s['code'] = null;
@@ -96,7 +106,7 @@ class GoogleDiscovery
                                 $this->save($row->run_key, $s);
                             }
                             $s['inspection_round']++;
-                            $passing = count(array_filter($s['inspection'], fn ($i) => ($i['verdict'] ?? '') === 'PASS')) === 3;
+                            $passing = count(array_filter($s['inspection'], fn ($i) => ($i['verdict'] ?? '') === 'PASS')) === count($s['urls']);
                             $s['stage'] = $passing || $s['inspection_round'] >= 4 ? 'complete' : 'monitoring';
                             $s['all_indexed'] = $passing;
                             $s['next_at'] = now()->addHours($s['inspection_round'] === 1 ? 18 : 24)->toIso8601String();
@@ -131,15 +141,17 @@ class GoogleDiscovery
 
     private function snapshot(Post $post): ?array
     {
-        if ($post->type !== 'blog' || $post->status !== 'published' || ! $post->published_at || $post->published_at->isFuture()) {
+        if (! in_array($post->type, ['blog','kb'], true) || $post->status !== 'published' || ! $post->published_at || $post->published_at->isFuture()) {
             return null;
         }
         $post->loadMissing('translations');
-        $revision = [$post->id, $post->slug, $post->published_at?->toIso8601String()];
+        if (BlogLanguageCoverage::missing($post)) return null;
+        $section = $post->type === 'kb' ? 'docs' : 'blog';
+        $revision = [$section, $post->id, $post->slug, $post->published_at?->toIso8601String()];
         $urls = [];
-        foreach (['fa', 'en', 'tr'] as $locale) {
+        foreach (array_keys(EditorialTranslator::LANGUAGES) as $locale) {
             $tr = $post->translations->firstWhere('locale', $locale);
-            $url = 'https://servernet.cloud'.($locale === 'fa' ? '' : '/'.$locale).'/blog/'.$post->slug;
+            $url = 'https://servernet.cloud'.($locale === 'fa' ? '' : '/'.$locale).'/'.$section.'/'.$post->slug;
             if (! $tr || blank($tr->title) || blank($tr->content) || ! SearchConsoleClient::allowedUrl($url)) {
                 return null;
             }
@@ -150,9 +162,9 @@ class GoogleDiscovery
         return ['urls' => $urls, 'revision' => hash('sha256', json_encode($revision, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR))];
     }
 
-    private function verifySitemap(array $urls): void
+    private function verifySitemap(array $urls, string $sitemap): void
     {
-        $response = Http::timeout(15)->connectTimeout(4)->withoutRedirecting()->withOptions(['stream' => true])->get(SearchConsoleClient::SITEMAP);
+        $response = Http::timeout(15)->connectTimeout(4)->withoutRedirecting()->withOptions(['stream' => true])->get($sitemap);
         if (! $response->ok()) {
             throw new \RuntimeException('published_sitemap_unavailable');
         }
@@ -184,8 +196,8 @@ class GoogleDiscovery
                 $found[] = $loc;
             }
         }
-        if (count(array_unique($found)) !== 3) {
-            throw new \RuntimeException('three_language_sitemap_entries_missing');
+        if (count(array_unique($found)) !== count($urls)) {
+            throw new \RuntimeException('seven_language_sitemap_entries_missing');
         }
     }
 
