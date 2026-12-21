@@ -21,9 +21,9 @@ ROOT = HOME / 'deploy-backups/web-release-executor'
 HERE = Path(__file__).resolve().parent
 RELEASE = 'snapppay-coupon-vat-20261221'
 NEW = {RELEASE + '-profile.json'}
-CHANGED = {'snapppay_certification_scope.py'}
-BEFORE = {'snapppay_certification_scope.py': '6cd9e490ac98eb8bf96777db4e92f5a3ece4e4b24a8c670b9525f47ec074c243'}
-AFTER = {'snapppay_certification_scope.py': '146d64de36d08117f99c4e6efee7588786b39a413d2570bcf262a13818ba00c1', 'snapppay-coupon-vat-20261221-profile.json': '3b51a960e726a397972b71a015741e90f55fece00d657f01944dc9528f9a78cc'}
+CHANGED = {'snapppay_certification_scope.py', 'release_operator.py'}
+BEFORE = {'release_operator.py': '4fb5c9eaa5d1c032e0f3b1d3970a18648827abd902da17533441fb04a3725256', 'snapppay_certification_scope.py': '6cd9e490ac98eb8bf96777db4e92f5a3ece4e4b24a8c670b9525f47ec074c243'}
+AFTER = {'release_operator.py': 'efa02b4023ab06f4d591efc067e9d1f7953c9e4675c860bf63e0bf8cbd64ee90', 'snapppay_certification_scope.py': '712400e4a1853f63cc588109c0b31a52fbcd5ca5e328ce96b0874af62e227085', 'snapppay-coupon-vat-20261221-profile.json': '3b51a960e726a397972b71a015741e90f55fece00d657f01944dc9528f9a78cc'}
 
 
 def require(condition, reason):

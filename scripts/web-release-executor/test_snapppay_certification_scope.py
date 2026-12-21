@@ -4,7 +4,7 @@ from pathlib import Path
 
 from bundle import PROFILE_NAMES, profile
 from snapppay_certification_scope import (DEPENDENCIES, PINS, SNAPPPAY_RELEASE, SNAPPPAY_RELEASES,
-                                          SNAPPPAY_ROLLOUT, overlays_ok, profile_for, rows_for)
+                                          SNAPPPAY_ROLLOUT, dependencies_for, overlays_ok, profile_for, rows_for)
 
 HERE = Path(__file__).resolve().parent
 
@@ -77,6 +77,10 @@ class SnappPayCertificationScopeTest(unittest.TestCase):
         self.assertFalse(manifest['deployment_authorized'])
         self.assertTrue(overlays_ok(release, {}))
         self.assertFalse(overlays_ok(release, {'extra': 'edit'}))
+        self.assertEqual(dependencies_for(SNAPPPAY_RELEASE), DEPENDENCIES)
+        for path, digest in DEPENDENCIES:
+            self.assertEqual(dict(dependencies_for(release))[path], previous.get(path, digest))
+        self.assertEqual(len(dependencies_for(release)), len(DEPENDENCIES) + 2)
 
     def test_status_backoff_followup_is_four_exact_replaces(self):
         release = 'snapppay-status-backoff-20261209'

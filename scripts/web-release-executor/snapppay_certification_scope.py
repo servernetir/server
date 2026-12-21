@@ -185,6 +185,19 @@ def rows_for(release):
             for p, d, op, old, new, _ in _spec(release)['pins']]
 
 
+def dependencies_for(release):
+    # The original certification pinned the gateway and admin BEFORE the
+    # December status release. Only this successor consumes those exact outputs.
+    if release != 'snapppay-coupon-vat-20261221':
+        return DEPENDENCIES
+    previous = {row['destination']: row['after'] for row in rows_for('snapppay-status-backoff-20261209')}
+    updated = tuple((path, previous.get(path, digest)) for path, digest in DEPENDENCIES)
+    client = 'servernet_app/app/Services/Payment/SnappPay/SnappPayClient.php'
+    return updated + ((client, previous[client]),
+                      ('servernet_app/app/Models/MarketingRedemption.php',
+                       '57c8580f91580fc483f0c1b23f9e0737bc3a5f8e23451a3ac7d93b881e6e377b'))
+
+
 def profile_for(release):
     spec = _spec(release)
     return {'release': release, 'repository': 'servernetir/server',
