@@ -74,6 +74,8 @@ class CustomerController extends Controller
             // همان زیرپرس‌وجو می‌شد و بقیهٔ فیلدهای مشتری از دست می‌رفت.
             ->select('customers.*')
             ->withCount([
+                // Keep the legacy total alias: the invoice sort still orders by invoices_count.
+                'invoices',
                 'invoices as paid_invoices_count' => fn ($q) => $q->where('status', 'paid'),
                 'invoices as unpaid_invoices_count' => fn ($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue']),
                 'tickets',
