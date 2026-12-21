@@ -362,6 +362,9 @@ final class ReceptionDeskTest extends TestCase
         $this->getJson('/admin/reception/history')->assertOk()->assertJsonPath('calls.0.state', 'ended');
         $this->getJson($uri)->assertOk()->assertJsonPath('note.summary', 'test summary')
             ->assertJsonPath('call.ended_at', $call->started_at->copy()->addSeconds(276)->toIso8601String());
+        $history = app(\App\Services\CloudPhone\ReceptionCallRecovery::class);
+        $this->assertNull($history->forHistory($call->fresh(), [])->ended_at);
+        $this->assertSame(276, $history->forHistory($call->fresh(), [self::LINE])->duration_seconds);
         Http::assertSentCount(2);
         $this->assertNull($call->fresh()->ended_at);
         $this->assertNull($call->fresh()->answered);

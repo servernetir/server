@@ -14,9 +14,10 @@
     let saved = {};
     try { saved = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
     const normalize = s => s.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u064b-\u065f]/g,'');
+    const selected = nav.querySelector('a.on, a.active, a[aria-current]');
     links.forEach(a => {
         if (a.classList.contains('on') || a.classList.contains('active') ||
-            (!a.search && a.pathname === location.pathname && a.origin === location.origin)) {
+            (!selected && !a.search && a.pathname === location.pathname && a.origin === location.origin)) {
             a.setAttribute('aria-current','page');
             a.classList.add('on');
         }

@@ -66,6 +66,19 @@ final class EmailMarketingPreferences
         ];
     }
 
+    /** Read-only overview. Validate storage once per batch, using the same address rules. */
+    public function overviewDigests(array $addresses): array
+    {
+        $this->assertReady();
+        $result = [];
+        foreach ($addresses as $address) {
+            $email = $this->normalizeEmail($address);
+            $result[$email] = $this->digests($email);
+        }
+
+        return $result;
+    }
+
     public function preferenceFor(Customer $customer): ?EmailMarketingPreference
     {
         if (! $this->ready()) {

@@ -8,6 +8,9 @@
 <ol class="sn-timeline">
 @foreach($calls as $call)
     @php
+        if ($deskManager && ! $call->ended_at) {
+            $call = app(\App\Services\CloudPhone\ReceptionCallRecovery::class)->forHistory($call, $deskLines);
+        }
         $incoming = $call->direction === 'incoming';
         $deskAllowed = $deskManager && $incoming && in_array($call->callee_extension, $deskLines, true)
             && $call->started_at && ($profileId === null || ($call->isConfidentMatch() && (int) $call->customer_id === $profileId));
@@ -43,7 +46,7 @@
                 </small>
             </div>
             <span class="sn-state {{ $call->answered === false ? 'miss' : ($call->answered ? 'answered' : '') }}">
-                {{ $call->answered === null ? ($call->ended_at ? 'نتیجه نامشخص' : 'در جریان') : ($call->answered ? 'پاسخ داده شد' : 'بی‌پاسخ') }}
+                {{ $call->answered === null ? ($call->ended_at || ($call->last_event_at ?? $call->started_at)?->lt(now()->subHours(2)) ? 'نتیجه نامشخص' : 'در جریان') : ($call->answered ? 'پاسخ داده شد' : 'بی‌پاسخ') }}
             </span>
         </div>
         @if($deskAllowed)

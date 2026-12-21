@@ -101,6 +101,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import admin_desk_polish_scope as admin_desk_polish
 import admin_desk_scope as admin_desk
 import market_desk_scope as market_desk
 import hosting_renewal_scope as hosting_renewal
@@ -210,6 +211,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.REL
                                        domain_premium.RELEASE,
                                        finance_tax_review.RELEASE,
                                        finance_sidebar.RELEASE,
+                                       admin_desk_polish.RELEASE,
                                        admin_desk.RELEASE,
                                        market_desk.RELEASE,
                                        hosting_renewal.RELEASE,

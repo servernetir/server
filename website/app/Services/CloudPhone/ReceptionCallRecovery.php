@@ -18,9 +18,20 @@ final class ReceptionCallRecovery
 
     public function forDesk(PhoneCall $call): PhoneCall
     {
+        return $this->project($call, (array) config('reception.extensions'), true);
+    }
+
+    /** Never schedule provider requests while browsing a page of admin history. */
+    public function forHistory(PhoneCall $call, array $verifiedLines): PhoneCall
+    {
+        return $this->project($call, $verifiedLines, false);
+    }
+
+    private function project(PhoneCall $call, array $lines, bool $refresh): PhoneCall
+    {
         if ($call->ended_at || !$call->started_at || $call->direction !== 'incoming'
             || !$call->caller_number || !$call->call_reference_id
-            || !in_array($call->callee_extension, (array) config('reception.extensions'), true)) {
+            || !in_array($call->callee_extension, $lines, true)) {
             return $call;
         }
         $last = $call->last_event_at ?? $call->started_at;
@@ -44,7 +55,7 @@ final class ReceptionCallRecovery
             }
 
             // Defer provider I/O until the response is sent. Throttle across all open desks.
-            if (!Cache::has($key.':retry')) {
+            if ($refresh && !Cache::has($key.':retry')) {
                 defer(fn () => $this->check($call, $key));
             }
         } catch (Throwable) {

@@ -52,21 +52,14 @@ final class EmailMarketingCampaigns
         } catch (DomainException) {
             // The page remains available to compose drafts while delivery is unconfigured.
         }
-        $this->syncRegistered();
-        foreach (EmailMarketingRecipient::query()->cursor() as $recipient) {
-            if (! $this->eligible($recipient)) {
-                $stats['blocked']++;
-            } elseif ($recipient->basis === 'registration') {
-                $stats['registered']++;
-            } else {
-                $stats['external_ready']++;
-                if (! filled($recipient->full_name)) { $stats['external_missing_names']++; }
-            }
+        // GET must not upsert the mailing list. Queue and worker still recheck
+        // live eligibility for each recipient under the existing send policy.
+        try {
+            return array_replace($stats, app(EmailMarketingOverview::class)->counts());
+        } catch (Throwable) {
+            $stats['ready'] = false;
+            return $stats;
         }
-        $stats['external_missing'] = ExternalEmailConsentReview::query()
-            ->whereNotIn('id', EmailMarketingRecipient::query()->whereNotNull('review_id')->select('review_id'))->count();
-
-        return $stats;
     }
 
     public function recent(): Collection
