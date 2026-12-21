@@ -23,11 +23,35 @@ final class CloudCostWatch
             ->where('kind', 'service')->whereIn('status', ['paid', 'unpaid', 'partial'])
             ->latest('id')->get(['id','service_id','customer_id','status','paid','total','currency_code','due_at'])->groupBy('service_id');
         $rows = [];
-        $monthly = $missing = $exposed = 0;
+        $internal = [];
+        $monthly = $missing = $exposed = $internalMonthly = 0;
+        $assetRoles = InfraAsset::query()
+            ->whereIn('provider', $fleet->pluck('provider')->unique())
+            ->whereIn('provider_ref', $fleet->pluck('provider_ref')->filter()->unique())
+            ->get(['provider', 'provider_ref', 'role', 'name', 'provider_status', 'cost_eur_cents'])
+            ->keyBy(fn ($asset) => $asset->provider.'|'.$asset->provider_ref);
         $today = now('Asia/Tehran')->toDateString();
         foreach ($fleet as $vm) {
             $s = $vm->service;
             $id = $vm->service_id;
+            $asset = $assetRoles->get($vm->provider.'|'.$vm->provider_ref);
+            $internalOwner = ($s && $s->isInternalInfrastructure())
+                || ($asset && in_array($asset->role, InfraAsset::OWNED_ROLES, true));
+            if ($internalOwner) {
+                $internalCost = (int) ($asset?->cost_eur_cents
+                    ?: ($s?->cloudPlan?->provider === $vm->provider ? $s->cloudPlan->cost_eur_cents : 0));
+                $internal[] = [
+                    'instance' => $vm->id,
+                    'service' => $id,
+                    'provider' => $vm->provider,
+                    'name' => $asset?->name ?: $vm->hostname,
+                    'role' => $asset?->role ?: 'internal',
+                    'state' => $vm->status,
+                    'cost' => $internalCost,
+                ];
+                $internalMonthly += $internalCost;
+                continue;
+            }
             $receipt = $audit[$vm->id] ?? [];
             $codes = $receipt['issues'] ?? [];
             $power = $receipt['power'] ?? null;
@@ -74,6 +98,6 @@ final class CloudCostWatch
                 'risk' => $risk, 'priority' => $priority, 'cost' => $cost];
         }
         usort($rows, fn ($a,$b) => [$a['priority'],$a['service']] <=> [$b['priority'],$b['service']]);
-        return compact('rows','monthly','missing','exposed','monitor') + ['checked' => $fleet->count()];
+        return compact('rows','internal','monthly','missing','exposed','internalMonthly','monitor') + ['checked' => $fleet->count(), 'internal_count' => count($internal)];
     }
 }
