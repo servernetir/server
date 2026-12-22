@@ -133,7 +133,7 @@ class ServerShopController extends Controller
         $market = \App\Support\InternationalMarket::class;
         foreach (\App\Support\PublicMenuPages::definitions() as $page => $definition) {
             $name = substr($definition['catalog'], 3);
-            if (!in_array($name, ['parts.index','parts.category','servers.generation','parts.planner'], true)) {
+            if (!in_array($name, ['parts.index','parts.category','servers.generation','parts.planner','parts.topic'], true)) {
                 continue;
             }
             foreach ($market::sharedPageLocales($page) as $language) {
