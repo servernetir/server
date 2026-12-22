@@ -273,7 +273,7 @@ class BlogRepository
     public static function flush(): void
     {
         foreach (['blog', 'kb'] as $type) {
-            foreach (['fa', 'en', 'tr'] as $loc) {
+            foreach ([...array_keys(\App\Providers\AppServiceProvider::LOCALES), ...\App\Support\InternationalMarket::PILOT_LOCALES] as $loc) {
                 Cache::forget("blog.index.{$type}.{$loc}");
             }
         }

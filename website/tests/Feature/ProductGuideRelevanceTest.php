@@ -20,10 +20,11 @@ class ProductGuideRelevanceTest extends TestCase
 
     public function test_python_pages_show_the_selected_reading_path_in_each_language(): void
     {
-        $slugs = ['diagnosing-slow-website', 'configuring-dns-for-new-site', 'measuring-real-user-performance'];
+        $slugs = ['python-hosting-django-flask-deployment', 'diagnosing-slow-website', 'configuring-dns-for-new-site'];
         foreach (array_reverse($slugs) as $slug) {
             $this->createGuidePost($slug);
         }
+        $this->createGuidePost('measuring-real-user-performance', category: 'seo');
         $this->createGuidePost('iranian-discord-servers');
 
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
@@ -121,17 +122,32 @@ class ProductGuideRelevanceTest extends TestCase
         $this->assertCount(3, array_unique(array_column($withFallback, 'slug')));
     }
 
-    public function test_refreshed_articles_link_to_the_current_storage_and_hosting_pages_in_both_placements(): void
+    public function test_product_guides_link_to_their_localized_product_in_both_placements(): void
     {
-        $this->createGuidePost('object-storage-vs-block-storage', category: 'cloud');
-        $this->createGuidePost('php-version-upgrade-guide');
+        $articles = [
+            'how-to-choose-a-vps' => ['hosting', '/vps/hourly'],
+            'hourly-vs-monthly-billing' => ['cloud', '/vps/hourly'],
+            'cdn-configuration-guide' => ['cloud', '/cloud/cdn'],
+            'kubernetes-is-it-worth-it' => ['cloud', '/cloud/kubernetes'],
+            'object-storage-for-media' => ['cloud', '/cloud/object-storage'],
+            'object-storage-vs-block-storage' => ['cloud', '/cloud/object-storage'],
+            'woocommerce-performance-tuning' => ['tutorial', '/hosting/woocommerce'],
+            'backup-strategy-that-survives' => ['security', '/hosting/backup'],
+            'php-version-upgrade-guide' => ['hosting', '/hosting/linux'],
+            'ssl-tls-certificate-types' => ['security', '/services/ssl'],
+            'choosing-a-domain-extension' => ['business', '/domain/popular-tlds'],
+            'wordpress-speed-optimization' => ['tutorial', '/hosting/wordpress'],
+        ];
+        foreach ($articles as $slug => [$category]) {
+            $this->createGuidePost($slug, category: $category);
+        }
         // The active storage template does not use these legacy catalog claims.
         foreach (['fa', 'en', 'tr'] as $locale) {
             config(['catalog.cloud.object-storage.'.$locale.'.hero_d' => 'RETIRED_STORAGE_MARKETING_COPY']);
         }
 
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
-            foreach (['object-storage-vs-block-storage' => '/cloud/object-storage', 'php-version-upgrade-guide' => '/hosting/linux'] as $slug => $destination) {
+            foreach ($articles as $slug => [, $destination]) {
                 $response = $this->get($prefix.'/blog/'.$slug)->assertOk();
                 $xpath = $this->xpath($response->getContent());
                 $author = $xpath->query('//a[contains(concat(" ", normalize-space(@class), " "), " bp-author-cta ")]');
@@ -140,7 +156,10 @@ class ProductGuideRelevanceTest extends TestCase
                     $this->assertSame(1, $links->length);
                     $this->assertSame($prefix.$destination, parse_url($links->item(0)->getAttribute('href'), PHP_URL_PATH));
                 }
-                if ($slug === 'object-storage-vs-block-storage') {
+                if ($destination === '/vps/hourly') {
+                    $response->assertSee(__('ui.hv_badge'))->assertSee(__('ui.hv_lead'));
+                }
+                if ($destination === '/cloud/object-storage') {
                     $response->assertSee(__('storage.object-storage_intro'));
                     $response->assertDontSee('RETIRED_STORAGE_MARKETING_COPY');
                 }
@@ -176,5 +195,22 @@ class ProductGuideRelevanceTest extends TestCase
         }
 
         return $cards;
+    }
+
+    public function test_guide_indexes_are_invalidated_in_every_storefront(): void
+    {
+        $keys = [];
+        foreach (['blog', 'kb'] as $type) {
+            foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+                $keys[] = "blog.index.{$type}.{$locale}";
+            }
+        }
+        foreach ($keys as $key) {
+            \Illuminate\Support\Facades\Cache::put($key, ['stale'], 600);
+        }
+        \App\Services\BlogRepository::flush();
+        foreach ($keys as $key) {
+            $this->assertFalse(\Illuminate\Support\Facades\Cache::has($key), $key);
+        }
     }
 }

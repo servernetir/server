@@ -291,4 +291,36 @@ class HourlyVpsPageTest extends TestCase
         }
     }
 
+
+    public function test_hourly_first_paint_matches_the_price_sort_in_every_locale(): void
+    {
+        $row = [
+            'country' => 'DE', 'country_label' => 'Germany', 'city' => 'Frankfurt',
+            'location' => 'de', 'cpu' => 2, 'ram_mb' => 4096, 'ram' => '4 GB',
+            'cpu_kind' => 'shared', 'arch' => 'x86', 'flag_svg' => null, 'flag' => '🇩🇪',
+            'disk' => '40 GB', 'traffic' => '1 TB', 'monthly_label' => '10',
+            'setup_label' => null, 'hourly_label' => '2', 'unavailable_label' => 'Monthly',
+            'monthly_url' => '/monthly', 'hourly_url' => null,
+        ];
+        $rows = array_fill(0, 51, ['name' => 'MonthlyOnly', 'monthly' => 1, 'hourly' => 0] + $row);
+        $rows[] = ['name' => 'ThirdRate', 'monthly' => 7, 'hourly' => 100, 'hourly_sort' => 3, 'hourly_url' => '/third'] + $row;
+        $rows[] = ['name' => 'SecondRate', 'monthly' => 9, 'hourly' => 200, 'hourly_sort' => 2, 'hourly_url' => '/second'] + $row;
+        $rows[] = ['name' => 'FirstRate', 'monthly' => 8, 'hourly' => 200, 'hourly_sort' => 2, 'hourly_url' => '/first'] + $row;
+        foreach (['fa', 'en', 'tr', 'az', 'ar', 'ru', 'fr'] as $locale) {
+            app()->setLocale($locale);
+            $render = fn (bool $hourly) => view('partials.vps-plan-table', [
+                'vpsRows' => $rows, 'hourlyPage' => $hourly,
+            ])->render();
+            $html = $render(true);
+            $this->assertMatchesRegularExpression('/data-vps-sort>.*?value="hourly" selected/s', $html);
+            $visible = explode('<template data-vps-rest>', $html)[0];
+            $this->assertSame(50, substr_count($visible, 'data-vps-row'));
+            preg_match_all('/<b dir="ltr">([^<]+)<\/b>/', $visible, $names);
+            $this->assertSame(['FirstRate', 'SecondRate', 'ThirdRate', 'MonthlyOnly'], array_slice($names[1], 0, 4));
+            $this->assertStringContainsString('href="/first"', $visible);
+            $country = $render(false);
+            $this->assertStringNotContainsString('value="hourly" selected', $country);
+            $this->assertStringNotContainsString('FirstRate', explode('<template data-vps-rest>', $country)[0]);
+        }
+    }
 }

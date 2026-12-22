@@ -50,14 +50,23 @@ return [
     // راهنمای محصول مشخص، از نگاشت عمومی دسته (مثلاً آموزش ← وردپرس) مقدم است.
     // عنوان/توضیح همچنان از همان محصول خوانده می‌شود؛ مقالات دیگر تغییر نمی‌کنند.
     'post_products' => [
+        'how-to-choose-a-vps' => ['kind' => 'hourly'],
+        'hourly-vs-monthly-billing' => ['kind' => 'hourly'],
         'gpu-server-selection' => ['kind' => 'gpu'],
         'gpu-servers-for-ai' => ['kind' => 'gpu'],
         'comfyui-hourly-gpu-guide' => ['kind' => 'gpu'],
         'jupyter-hourly-gpu-guide' => ['kind' => 'gpu'],
         'n8n-backup-migration-guide' => ['kind' => 'catalog', 'category' => 'cloud', 'slug' => 'n8n'],
+        'cdn-configuration-guide' => ['kind' => 'catalog', 'category' => 'cloud', 'slug' => 'cdn'],
+        'kubernetes-is-it-worth-it' => ['kind' => 'catalog', 'category' => 'cloud', 'slug' => 'kubernetes'],
+        'object-storage-for-media' => ['kind' => 'storage', 'slug' => 'object-storage'],
         'object-storage-vs-block-storage' => ['kind' => 'storage', 'slug' => 'object-storage'],
+        'woocommerce-performance-tuning' => ['kind' => 'hosting', 'slug' => 'woocommerce'],
+        'backup-strategy-that-survives' => ['kind' => 'hosting', 'slug' => 'backup'],
         'php-version-upgrade-guide' => ['kind' => 'hosting', 'slug' => 'linux'],
         'python-hosting-django-flask-deployment' => ['kind' => 'hosting', 'slug' => 'python'],
+        'ssl-tls-certificate-types' => ['kind' => 'catalog', 'category' => 'services', 'slug' => 'ssl'],
+        'choosing-a-domain-extension' => ['kind' => 'catalog', 'category' => 'domain', 'slug' => 'popular-tlds'],
     ],
 
     // مسیرهای مطالعهٔ منتخب: فقط نوشتهٔ منتشرشده و ترجمهٔ همان زبان نمایش داده می‌شود.

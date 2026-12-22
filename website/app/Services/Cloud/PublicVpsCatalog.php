@@ -58,8 +58,11 @@ class PublicVpsCatalog
             $hourlyPlan = $hourlyOffers->get($plan->slug);
             $hourly = $hourlyPlan && ! $hourlyPlan->isMetal()
                 ? ($hourlyRates[(int) $hourlyPlan->getKey()] ?? $hourlyPlan->hourlyIrt()) : 0;
+            // The filter uses zero to mean monthly-only. Keep raw quote fields intact.
+            $hourlySort = $hourly > 0 && app()->getLocale() !== 'fa'
+                ? $hourlyPlan->hourlyEurCents() : $hourly;
             $hourlyLabel = $hourly > 0 ? (app()->getLocale() === 'fa' ? cloud_price($hourly)
-                : '€'.rtrim(rtrim(number_format($hourlyPlan->hourlyEurCents() / 100, 3, '.', ''), '0'), '.')) : null;
+                : '€'.rtrim(rtrim(number_format($hourlySort / 100, 3, '.', ''), '0'), '.')) : null;
             $base = lroute('account.cloud.store').'?'.http_build_query([
                 'location' => CloudLocation::canonicalCode($loc->code), 'plan' => $plan->slug,
             ], '', '&', PHP_QUERY_RFC3986);
@@ -75,7 +78,7 @@ class PublicVpsCatalog
                 'ram_mb' => (int) $plan->ram_mb, 'ram' => $plan->ramLabel(),
                 'disk' => $plan->diskLabel(), 'traffic' => $plan->trafficLabel(), 'unmetered' => $plan->hasUnmeteredTraffic(),
                 'monthly' => $monthly, 'monthly_label' => cloud_price($monthly),
-                'hourly' => $hourly, 'hourly_label' => $hourlyLabel,
+                'hourly' => $hourly, 'hourly_sort' => $hourlySort, 'hourly_label' => $hourlyLabel,
                 'unavailable_label' => __('vps-catalog.'.(isset($quote['yearly_irt']) ? 'hourly_unavailable' : 'monthly_only')),
                 'setup_label' => $plan->setupIrt() > 0 ? cloud_price($plan->setupIrt()) : null,
                 'monthly_url' => $restricted ? null : $base.'&cycle=monthly',
