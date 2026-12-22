@@ -60,6 +60,7 @@ return [
         // Existing public-webroot rules: keep duplicate filter and legacy
         // attachment URLs out of crawl queues, without changing page access.
         'crawl_exclusions' => [
+            '/ai/compare?models=', '/en/ai/compare?models=', '/tr/ai/compare?models=', '/ru/ai/compare?models=', '/az/ai/compare?models=', '/fr/ai/compare?models=', '/ar/ai/compare?models=',
             '/*?attachment_id=', '/parts/*?', '/en/parts/*?', '/tr/parts/*?',
             '/ru/parts/*?', '/az/parts/*?', '/fr/parts/*?', '/ar/parts/*?',
             '/*?tag=', '/*&tag=', '/*?q=', '/*&q=',
