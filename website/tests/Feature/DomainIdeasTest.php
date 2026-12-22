@@ -163,6 +163,41 @@ class DomainIdeasTest extends TestCase
         }
     }
 
+    public function test_each_storefront_renders_the_guide_and_links_to_its_own_search_page(): void
+    {
+        $pilot = ['ru', 'az', 'fr', 'ar'];
+        config([
+            'international-market.home_only_locales' => $pilot,
+            'international-market.shared_home_locales' => $pilot,
+            'international-market.shared_menu_locales' => $pilot,
+        ]);
+        $copy = (require resource_path('content/tools-seo.php'))['domain-ideas'];
+
+        foreach (['fa', 'en', 'tr', ...$pilot] as $locale) {
+            $prefix = $locale === 'fa' ? '' : '/'.$locale;
+            $dir = in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr';
+            $words = require lang_path($locale.'/domain-ideas-guide.php');
+            $response = $this->get($prefix.'/tools/domain-ideas')->assertOk();
+            $response->assertSee('<html lang="'.$locale.'" dir="'.$dir.'">', false)
+                ->assertSee('<title>'.e($copy[$locale]['meta_title']), false)
+                ->assertSee('<meta name="description" content="'.e($copy[$locale]['meta_description']).'">', false)
+                ->assertSee('id="ideas-form"', false)
+                ->assertSee('id="ideas-shortlist"', false)
+                ->assertSee('data-save="'.e($words['save']).'"', false)
+                ->assertSee('data-example="'.e($words['shop_example']).'"', false)
+                ->assertDontSee('domain-ideas-guide.', false)
+                ->assertDontSee('ui.tl_ideas_', false);
+
+            $html = $response->getContent();
+            $this->assertSame(1, substr_count($html, 'id="ideas-form"'));
+            $this->assertSame(3, substr_count($html, 'data-example='));
+            $this->assertSame(1, preg_match('~\bcheckUrl:\s*("[^"]+")~', $html, $matches));
+            $search = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame($prefix.'/domains', parse_url($search, PHP_URL_PATH), $locale);
+            $this->assertSame('q=', parse_url($search, PHP_URL_QUERY));
+        }
+    }
+
     public function test_the_api_rejects_short_descriptions_with_json(): void
     {
         $this->postJson('/api/domain-ideas', ['description' => 'کوتاه'])
