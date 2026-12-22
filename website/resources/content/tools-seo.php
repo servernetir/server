@@ -388,7 +388,7 @@ return [
     "domain-ideas" => [
         "fa" => [
             "meta_title" => "پیشنهاد نام دامنه رایگان با هوش مصنوعی",
-            "meta_description" => "برای سایت، فروشگاه یا برند خود با هوش مصنوعی نام دامنه پیشنهاد بگیرید. اسم‌های کوتاه را انتخاب کنید و آزاد بودن، پسوند و قیمت ثبت و تمدید را جداگانه استعلام بگیرید.",
+            "meta_description" => "برای برند، فروشگاه یا سایت خود نام دامنه پیشنهاد بگیرید. نمونه را ویرایش کنید، نام‌های منتخب را کنار هم ببینید و آزاد بودن و قیمت هرکدام را جدا بررسی کنید.",
             "intro" => "پیشنهادگر نام دامنه سرورنت برای ساخت فهرست اولیهٔ اسم سایت، فروشگاه آنلاین یا شرکت است. حوزه، مخاطب، زبان و لحن برندتان را توضیح دهید؛ ابزار با هوش مصنوعی یا در صورت عدم دسترسی، مولد محلی، نام‌های کوتاه پیشنهاد می‌کند. پیشنهاد اسم به معنی آزاد بودن آن یا مجوز استفاده از یک علامت تجاری نیست. نام‌های منتخب را در استعلام زندهٔ دامنه از نظر وضعیت ثبت، پسوند و قیمت روز جداگانه بررسی کنید.",
             "steps" => [
                 "کسب‌وکار یا ایده‌تان را در یک جمله توصیف کنید — فارسی یا انگلیسی، فرقی ندارد.",
@@ -408,8 +408,8 @@ return [
             ],
         ],
         "en" => [
-            "meta_title" => "Free AI Domain Name Generator & Website Ideas",
-            "meta_description" => "Generate brandable domain name ideas for a business, website or store with AI or a local fallback. Shortlist names, then check availability and renewal prices.",
+            "meta_title" => "Free AI Domain Name Generator | Compare Ideas",
+            "meta_description" => "Get free domain name suggestions for a store, app or studio. Edit an example, shortlist ideas across searches, then check availability and prices.",
             "intro" => "The ServerNet domain name generator helps you brainstorm business, website, blog and online store names. Describe your topic, audience, language and brand tone: the tool suggests brandable candidates with AI when available, or a local generator as a fallback. A domain suggestion is neither a registration confirmation nor trademark clearance. Shortlist names, then check live availability, extensions and current registration prices before you decide.",
             "steps" => [
                 "Describe your business or idea in one sentence — Persian or English both work.",
@@ -430,7 +430,7 @@ return [
         ],
         "tr" => [
             "meta_title" => "Ücretsiz Yapay Zekâ Alan Adı Bulucu",
-            "meta_description" => "Markanız, web siteniz veya mağazanız için yapay zekâyla alan adı fikirleri üretin. Beğendiğiniz isimlerin uygunluğunu, uzantılarını ve yenileme fiyatlarını sorgulayın.",
+            "meta_description" => "Mağazanız, uygulamanız veya stüdyonuz için alan adı önerileri alın. Örneği düzenleyin, isimleri bir listede karşılaştırın, uygunluğu ve fiyatı kontrol edin.",
             "intro" => "ServerNet alan adı öneri aracı, şirket, blog, e-ticaret sitesi veya yeni bir marka için isim listesi oluşturmanıza yardım eder. Sektörü, hedef kitleyi, dili ve marka tonunu belirtin. Yapay zekâ kullanılabiliyorsa onunla, aksi durumda yerel üreticiyle adaylar oluşturulur. Bir öneri, alan adının boş olduğunu veya marka hakkına sahip olduğunuzu göstermez. Kısa listenizi canlı uygunluk sorgusu, uzantılar ve güncel kayıt fiyatlarıyla değerlendirin.",
             "steps" => [
                 "İşinizi veya fikrinizi tek cümleyle tanımlayın.",
@@ -451,7 +451,7 @@ return [
         ],
         "ru" => [
             "meta_title" => "Бесплатный ИИ-генератор доменных имён",
-            "meta_description" => "Подберите идеи доменных имён для сайта, магазина или бренда с помощью ИИ. Проверьте доступность, доменную зону и стоимость регистрации и продления отдельно.",
+            "meta_description" => "Подберите домен для магазина, приложения или студии. Отредактируйте пример, сравните понравившиеся имена и отдельно проверьте доступность и цены.",
             "intro" => "Генератор ServerNet помогает составить первоначальный список названий для компании, блога, интернет-магазина или нового бренда. Опишите сферу, аудиторию, язык и стиль названия. Если ИИ доступен, он предложит варианты; иначе используется локальный генератор. Предложенное имя не означает, что домен свободен или что на него нет прав третьих лиц. Проверьте доступность, доменную зону, цену регистрации и продления перед заказом.",
             "steps" => [
                 "Опишите бизнес или идею в одном предложении, указав аудиторию и желаемый стиль.",
@@ -472,7 +472,7 @@ return [
         ],
         "az" => [
             "meta_title" => "Pulsuz süni intellektlə domen adı generatoru",
-            "meta_description" => "Sayt, mağaza və brend üçün süni intellektlə domen adı ideyaları yaradın. Seçdiyiniz adların mövcudluğunu, uzantısını, qeydiyyat və yenilənmə qiymətini yoxlayın.",
+            "meta_description" => "Mağaza, tətbiq və ya studiya üçün domen adları tapın. Nümunəni dəyişin, seçdiyiniz adları müqayisə edin, mövcudluğu və qiyməti yoxlayın.",
             "intro" => "ServerNet domen adı generatoru şirkət, bloq, onlayn mağaza və yeni brend üçün ilkin ad siyahısı yaratmağa kömək edir. Sahəni, auditoriyanı, dili və brend üslubunu təsvir edin. Süni intellekt əlçatan olduqda adlar təklif edir, əks halda yerli generator istifadə olunur. Təklif domenin boş olmasına və ya əmtəə nişanından istifadə hüququna zəmanət vermir. Qeydiyyatdan əvvəl domenin mövcudluğunu, uzantısını və qiymətlərini ayrıca yoxlayın.",
             "steps" => [
                 "Biznesinizi və ya ideyanızı auditoriya və üslubla birlikdə bir cümlədə təsvir edin.",
@@ -493,7 +493,7 @@ return [
         ],
         "fr" => [
             "meta_title" => "Générateur gratuit de noms de domaine par IA",
-            "meta_description" => "Trouvez des idées de noms de domaine pour votre site, marque ou boutique. Vérifiez ensuite la disponibilité, les extensions et les coûts d’enregistrement et de renouvellement.",
+            "meta_description" => "Trouvez un nom de domaine pour votre boutique, application ou studio. Adaptez un exemple, comparez vos favoris et vérifiez la disponibilité et les prix.",
             "intro" => "Le générateur de noms de domaine ServerNet vous aide à établir une première liste de noms pour une entreprise, un blog, une boutique ou une nouvelle marque. Décrivez votre activité, votre public, la langue et le ton souhaité. L’outil utilise l’IA lorsqu’elle est disponible, sinon un générateur local. Une proposition ne garantit ni la disponibilité du domaine ni le droit d’utiliser une marque. Vérifiez l’extension, la disponibilité et les coûts d’enregistrement et de renouvellement avant de commander.",
             "steps" => [
                 "Décrivez votre projet en une phrase, en précisant votre public et le style recherché.",
@@ -514,7 +514,7 @@ return [
         ],
         "ar" => [
             "meta_title" => "مولّد أسماء النطاقات بالذكاء الاصطناعي مجانًا",
-            "meta_description" => "احصل على أفكار لأسماء نطاقات موقعك أو متجرك أو علامتك التجارية. تحقق بعد ذلك من التوافر والامتدادات وأسعار التسجيل والتجديد.",
+            "meta_description" => "احصل على اقتراحات لأسماء نطاقات لمتجرك أو تطبيقك أو استوديو التصوير. عدّل مثالًا وقارن الأسماء المختارة ثم تحقّق من التوافر والأسعار.",
             "intro" => "يساعدك مولّد أسماء النطاقات في ServerNet على إعداد قائمة أولية بأسماء مناسبة لشركة أو مدونة أو متجر إلكتروني أو علامة تجارية جديدة. صف مجالك وجمهورك واللغة والأسلوب المطلوب. يقترح الذكاء الاصطناعي أسماء عند توفره، وإلا يُستخدم مولّد محلي. لا يعني اقتراح الاسم أن النطاق متاح للتسجيل أو أنك تملك حق استخدام علامة تجارية. تحقّق من التوافر والامتداد وتكاليف التسجيل والتجديد قبل الطلب.",
             "steps" => [
                 "صف مشروعك في جملة واحدة مع تحديد الجمهور والأسلوب المطلوب.",

@@ -137,6 +137,32 @@ class DomainIdeasTest extends TestCase
         $this->get('/tr/tools/domain-ideas')->assertOk()->assertSee('Ücretsiz alan adı öneri aracı:');
     }
 
+    public function test_idea_examples_and_shortlist_controls_render_natively_without_network_calls(): void
+    {
+        $base = require lang_path('en/domain-ideas-guide.php');
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $words = require lang_path($locale.'/domain-ideas-guide.php');
+            $this->assertSame(array_keys($base), array_keys($words));
+            $html = view('partials.tools.domain-ideas', ['isFa' => $locale === 'fa'])->render();
+            foreach ($words as $key => $line) {
+                $this->assertNotSame('', trim($line));
+                if ($locale !== 'en') {
+                    $this->assertNotSame($base[$key], $line);
+                }
+                $this->assertStringContainsString(e($line), $html, $locale.'/'.$key);
+            }
+            $this->assertSame(3, substr_count($html, 'data-example='));
+            $this->assertSame(1, substr_count($html, 'type="submit"'));
+            $this->assertStringNotContainsString('domain-ideas-guide.', $html);
+            foreach (['shop', 'app', 'studio'] as $topic) {
+                $length = mb_strlen($words[$topic.'_example']);
+                $this->assertGreaterThanOrEqual(10, $length);
+                $this->assertLessThanOrEqual(300, $length);
+            }
+        }
+    }
+
     public function test_the_api_rejects_short_descriptions_with_json(): void
     {
         $this->postJson('/api/domain-ideas', ['description' => 'کوتاه'])
