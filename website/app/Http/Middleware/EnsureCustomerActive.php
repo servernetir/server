@@ -27,7 +27,7 @@ class EnsureCustomerActive
         $version = (int) $request->session()->get(self::SESSION_KEY, 0);
 
         if ($active && $version === (int) $customer->session_version) {
-            return $next($request);
+            return \App\Services\Customer\PurchaseReview::denial($request, $customer) ?? $next($request);
         }
 
         $guard->logout();
