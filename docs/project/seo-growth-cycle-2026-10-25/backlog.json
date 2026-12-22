@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261222-1036-vendor-provenance",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "2c55396544a138616b24ad9c688db185dc020495",
-      "started_at_utc": "2026-12-22T10:36:00Z",
-      "lease_expires_at_utc": "2026-12-22T10:56:00Z",
-      "phase": "read_only_exact_candidate_provenance",
-      "note": "Reconcile existing December 21 release evidence against current lock and source; no stale vendor install or shared translation changes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1187,49 +1179,76 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "live_vendor_newer_than_git_stale_candidate_stopped_provenance_pending",
+      "status": "observed_candidate_snapshot_reconciled_fresh_commonmark_security_gate_blocks_release",
       "latest_receipt": {
-        "run_id": "growth-20261221-1130-live-vendor-reconciliation",
+        "run_id": "growth-20261222-1036-vendor-provenance",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "73efc1825d443af1748303eceadd071b7de91e73",
-        "started_at_utc": "2026-12-21T11:30:00Z",
-        "lease_expires_at_utc": "2026-12-21T12:00:00Z",
-        "phase": "read_only_live_version_reconciliation",
-        "note": "Unexpected newer live lock and vendor; compare pinned source and Git baseline. No stale delta apply, no live writes, no shared translation changes.",
-        "completed_date_utc": "2026-12-21",
-        "outcome": "live_vendor_newer_than_git_stale_candidate_stopped_provenance_pending",
-        "lease_commit": "2ab08cadba8b20bb0e50603bb1b9c00d596e2af1",
+        "base_sha": "2c55396544a138616b24ad9c688db185dc020495",
+        "started_at_utc": "2026-12-22T10:36:00Z",
+        "lease_expires_at_utc": "2026-12-22T10:56:00Z",
+        "phase": "read_only_exact_candidate_provenance",
+        "note": "Reconcile existing December 21 release evidence against current lock and source; no stale vendor install or shared translation changes.",
+        "completed_date_utc": "2026-12-22",
+        "outcome": "observed_candidate_snapshot_reconciled_fresh_commonmark_security_gate_blocks_release",
+        "lease_commit": "60f8b792b0d1bae839c2d197369f90938c1f7f64",
         "pull_request": 971,
-        "head_sha": "970ef6dad68ddf1234668ce03ce0667a31a17088",
-        "git": "reconciliation_report_committed_develop_pr971_remains_draft",
-        "report": "docs/project/SEO-LIVE-VENDOR-RECONCILIATION-2026-12-21.md",
-        "report_commit": "3d9d267ec27c9f88a3b0812df5b59063ad6b4642",
+        "head_sha": "b30ce57b6a4d7e88ab802329f34b6f46f0f23f78",
+        "git": "draft_pr_updated_not_merged",
+        "report": "docs/project/SEO-OBSERVED-VENDOR-REHEARSAL-2026-12-22.md",
         "live": {
           "framework": "v13.48.0",
           "runtime_count": 93,
+          "development_lock_count": 33,
           "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
           "lock_installed_versions_and_source_references_match": true,
-          "upstream_source_ref": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
-          "scope": "read-only, not a locked backup"
+          "dec21_candidate_lock_digest_receipt_matches": true,
+          "dec21_candidate_vendor_sample_hash_matches": 6,
+          "scope": "read-only; not locked backup or complete package-tree verification"
         },
         "tests": {
-          "package_record_comparisons": 93,
-          "upstream_git_blob_matches": 3,
-          "public_http_gets_200": 4,
-          "full_application_ci": "not run for new observed live lock",
-          "fresh_locked_audit": "not run for new observed live lock"
+          "public_identity_comparisons": 126,
+          "develop_shared_identity_mismatches": 12,
+          "develop_only_identities": 9,
+          "observed_only_identities": 1,
+          "ci": {
+            "run": 51036940871,
+            "job": 157575053049,
+            "conclusion": "failure",
+            "resolver_exit": 2,
+            "blocker": "PKSA-pfdn-kcbw-n4m7 league/commonmark",
+            "fresh_locked_audit": "not reached",
+            "isolated_install": "not reached",
+            "compatibility_fixtures": "not reached",
+            "artifact": 17538560495,
+            "artifact_status": "pre-resolution baseline only; not a candidate"
+          },
+          "receipt_guard_ci": {
+            "run": 51037342845,
+            "job": 157576422984,
+            "status": "completed",
+            "conclusion": "failure",
+            "resolver_blocked_commonmark": true,
+            "artifacts": [
+              {
+                "id": 17538116226,
+                "size": 241
+              }
+            ],
+            "audit_step": "skipped"
+          }
         },
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "No production changes to reverse; keep stale 90-to-92 package delta out of production.",
+        "rollback": "No production change to reverse; keep previous vendor delta and failed-rehearsal artifact out of production. Revert only the two isolated PR workflow commits if necessary.",
         "blockers": [
-          "Observed live lock differs from older audited baseline; exact release provenance and approved artifact not established.",
-          "Reconcile new 93-package production and 101-package develop locks; fresh full locked audit, isolated compatibility and preimage checks, approved profile and acceptance before further dependent releases."
+          "Current Composer security policy rejected the independently pinned candidate because of a league/commonmark advisory. Exact advisory details and a patched compatible release not independently confirmed; no exception applied.",
+          "Fresh full locked audit and isolated compatibility not reached; no verified candidate lock or reviewed release profile, locked backup, activation or HTTP acceptance.",
+          "Prior release snapshot evidence does not establish full authorized release provenance or passing full application CI."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Do not apply PR971's former 13.46.0 artifact to the observed 13.48.0 runtime. Reconcile exact authorized release provenance and lock artifact with develop, then complete fresh full locked audit and isolated behavioral/preimage checks. Preserve all prior receipts and gates."
+      "next_action": "Verify the official CommonMark advisory range and a compatible patched version. Resolve in isolation, retain all security blocking and full locked audit, then reconcile both lock scopes, full preimage, compatibility and reviewed release profile. Never install the old baseline artifact."
     },
     "run_receipts": [
       {
@@ -3450,6 +3469,74 @@
         "blockers": [
           "Observed live lock differs from older audited baseline; exact release provenance and approved artifact not established.",
           "Reconcile new 93-package production and 101-package develop locks; fresh full locked audit, isolated compatibility and preimage checks, approved profile and acceptance before further dependent releases."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261222-1036-vendor-provenance",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "2c55396544a138616b24ad9c688db185dc020495",
+        "started_at_utc": "2026-12-22T10:36:00Z",
+        "lease_expires_at_utc": "2026-12-22T10:56:00Z",
+        "phase": "read_only_exact_candidate_provenance",
+        "note": "Reconcile existing December 21 release evidence against current lock and source; no stale vendor install or shared translation changes.",
+        "completed_date_utc": "2026-12-22",
+        "outcome": "observed_candidate_snapshot_reconciled_fresh_commonmark_security_gate_blocks_release",
+        "lease_commit": "60f8b792b0d1bae839c2d197369f90938c1f7f64",
+        "pull_request": 971,
+        "head_sha": "b30ce57b6a4d7e88ab802329f34b6f46f0f23f78",
+        "git": "draft_pr_updated_not_merged",
+        "report": "docs/project/SEO-OBSERVED-VENDOR-REHEARSAL-2026-12-22.md",
+        "live": {
+          "framework": "v13.48.0",
+          "runtime_count": 93,
+          "development_lock_count": 33,
+          "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
+          "lock_installed_versions_and_source_references_match": true,
+          "dec21_candidate_lock_digest_receipt_matches": true,
+          "dec21_candidate_vendor_sample_hash_matches": 6,
+          "scope": "read-only; not locked backup or complete package-tree verification"
+        },
+        "tests": {
+          "public_identity_comparisons": 126,
+          "develop_shared_identity_mismatches": 12,
+          "develop_only_identities": 9,
+          "observed_only_identities": 1,
+          "ci": {
+            "run": 51036940871,
+            "job": 157575053049,
+            "conclusion": "failure",
+            "resolver_exit": 2,
+            "blocker": "PKSA-pfdn-kcbw-n4m7 league/commonmark",
+            "fresh_locked_audit": "not reached",
+            "isolated_install": "not reached",
+            "compatibility_fixtures": "not reached",
+            "artifact": 17538560495,
+            "artifact_status": "pre-resolution baseline only; not a candidate"
+          },
+          "receipt_guard_ci": {
+            "run": 51037342845,
+            "job": 157576422984,
+            "status": "completed",
+            "conclusion": "failure",
+            "resolver_blocked_commonmark": true,
+            "artifacts": [
+              {
+                "id": 17538116226,
+                "size": 241
+              }
+            ],
+            "audit_step": "skipped"
+          }
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production change to reverse; keep previous vendor delta and failed-rehearsal artifact out of production. Revert only the two isolated PR workflow commits if necessary.",
+        "blockers": [
+          "Current Composer security policy rejected the independently pinned candidate because of a league/commonmark advisory. Exact advisory details and a patched compatible release not independently confirmed; no exception applied.",
+          "Fresh full locked audit and isolated compatibility not reached; no verified candidate lock or reviewed release profile, locked backup, activation or HTTP acceptance.",
+          "Prior release snapshot evidence does not establish full authorized release provenance or passing full application CI."
         ],
         "cost": "No purchase or paid activity initiated"
       }

@@ -1,0 +1,18 @@
+# Observed production vendor rehearsal — 22 December 2026 UTC
+
+Task SEC-framework-vendor. Base develop `2c55396544a138616b24ad9c688db185dc020495`. Lease `60f8b792b0d1bae839c2d197369f90938c1f7f64`.
+
+## Fresh evidence
+The currently installed framework is Laravel 13.48.0, PHP 8.4.29. The 93 runtime names, versions and source references match the live lock. The 33 dev records were included in the observed identity inventory, not installed or tested. The live lock hash still equals the 21 December recorded digest. The retained 21 December update candidate copy matches six sampled current vendor files, including installed metadata, classmap/static, the autoload entry and framework Application.php; its saved new-lock digest also matches. This is stronger provenance evidence, not proof of a reviewed release or a complete byte-level verification. The historical candidate and baseline test logs each show 61 tests, 181 assertions, 3 errors and 10 failures; no full passing application acceptance is established.
+
+The old 90-to-92 package delta remains stale. No production writes or PHP runtime testing were performed. The authorized inventory still lists standing delegated release mode for reviewed profiles; this does not authorize an unreviewed vendor release.
+
+## Independent isolated reconstruction
+Existing draft [PR971](https://github.com/servernetir/server/pull/971) now contains a separate workflow (original historical workflow unchanged). It reconstructs public package release identities from an immutable Git baseline plus 22 changed identities, constrains all 126 runtime/dev identities, preserves the root manifest, and requires Composer security blocking, full locked audit, platform requirements, isolated runtime/behavioral fixtures and exact observed lock digest. No live lock bytes or customer information were copied to Git.
+
+Initial commit `387449318e3b27e726518c7d9bf163a402920465`; [actual CI run](https://github.com/servernetir/server/actions/runs/51036940871), job 157575053049. The resolver reached the pinned dependency set and rejected league/commonmark under current advisory PKSA-pfdn-kcbw-n4m7. Exit 2; no audit bypass. Complete locked audit, installation and fixtures were skipped. Develop and observed scopes share 12 mismatching identities; nine are develop-only and one observed-only. The advisory details and patched compatible version could not be independently retrieved from the public advisory endpoint; do not assume a fixed version or infer an active incident.
+
+Important: the first run's artifact 17538560495 contains the pre-resolution lock, not a verified candidate. It must not be used. Follow-up commit `b30ce57b6a4d7e88ab802329f34b6f46f0f23f78` adds a failure receipt and exposes candidate bytes only after exact identity verification. [Guard CI](https://github.com/servernetir/server/actions/runs/51037342845): completed, conclusion failure at handoff. No new lock candidate accepted.
+
+## Boundary and next action
+Git: draft updated, not merged. Installation in this run: none. Production acceptance in this run: none. No rollback is needed; do not downgrade to the old candidate. The next step is a compatible independently audited CommonMark fix, exact candidate reconstruction and application CI, full preimage reconciliation, bounded reviewed profile, durable backup, scoped activation and HTTP acceptance before dependent releases. No financial, analytics, translation or Google workspace changes; no new spend. Private Brain receipt not written: no specific authorized Brain target surfaced in fresh inventory. The growth lease is released in the same report/queue commit.
