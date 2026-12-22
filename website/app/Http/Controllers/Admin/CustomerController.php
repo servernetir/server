@@ -69,6 +69,7 @@ class CustomerController extends Controller
         $fFrom = $this->validDate($request->query('from'));
         $fTo   = $this->validDate($request->query('to'));
 
+        $internalIds = self::activeInternalServiceIds();
         $query = Customer::query()
             // ⚠️ صریح لازم است: با addSelectِ زیرپرس‌وجو و بدونِ این، ستون‌ها فقط
             // همان زیرپرس‌وجو می‌شد و بقیهٔ فیلدهای مشتری از دست می‌رفت.
@@ -80,7 +81,7 @@ class CustomerController extends Controller
                 'invoices as unpaid_invoices_count' => fn ($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue']),
                 'tickets',
                 'tickets as open_tickets_count' => fn ($q) => $q->where('status', 'open'),
-                'services as active_services_count' => fn ($q) => $q->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])),
+                'services as active_services_count' => fn ($q) => $q->where('status', 'active')->whereNotIn('id', $internalIds),
             ])
             ->with('identityVerification')
             ->orderByDesc('id');
@@ -97,9 +98,9 @@ class CustomerController extends Controller
         self::applySearch($query, $q);
 
         if ($fService === 'with') {
-            $query->whereHas('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
+            $query->whereHas('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', $internalIds));
         } elseif ($fService === 'without') {
-            $query->whereDoesntHave('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])));
+            $query->whereDoesntHave('services', fn ($s) => $s->where('status', 'active')->whereNotIn('id', $internalIds));
         }
 
         if ($fVerified === 'yes') {
@@ -145,7 +146,7 @@ class CustomerController extends Controller
             'customers' => $customers,
             'overview' => [
                 'customers' => (int) $statusCounts->sum(),
-                'active_services' => Service::where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', []))->count(),
+                'active_services' => Service::where('status', 'active')->whereNotIn('id', $internalIds)->count(),
                 'active_domains' => $hasDomains ? Domain::where('status', 'active')->count() : 0,
                 'paid_invoices' => Invoice::where('status', 'paid')->count(),
                 'unpaid_invoices' => Invoice::whereIn('status', ['unpaid', 'partial', 'overdue'])->count(),
@@ -167,6 +168,27 @@ class CustomerController extends Controller
                 'sort' => $fSort, 'from' => $fFrom ?? '', 'to' => $fTo ?? '',
             ],
         ]);
+    }
+
+    /** Resolve the same owner-verified metadata contract as billing, once per list/search. */
+    private static function activeInternalServiceIds(): array
+    {
+        $ids = array_map('intval', (array) config('billing.internal_service_ids', []));
+        $ownerId = (int) config('billing.complimentary_services.customer_id', 0);
+        if ($ownerId <= 0) {
+            return $ids;
+        }
+
+        // Restrict the additional read to the configured owner, not the whole fleet.
+        $ownerServices = Service::where('customer_id', $ownerId)->where('status', 'active')
+            ->with('customer:id,code')->get(['id', 'customer_id', 'provision_meta']);
+        foreach ($ownerServices as $service) {
+            if ($service->isInternalInfrastructure()) {
+                $ids[] = (int) $service->id;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /** تاریخِ معتبرِ Y-m-d یا null — ورودیِ خراب بی‌صدا نادیده. */
@@ -263,10 +285,11 @@ class CustomerController extends Controller
             return response()->json(['ok' => true, 'results' => [], 'total' => 0, 'short' => true]);
         }
 
+        $internalIds = self::activeInternalServiceIds();
         $query = Customer::query()
             ->select('customers.*')
             ->withCount([
-                'services as active_services_count' => fn ($s) => $s->where('status', 'active')->whereNotIn('id', (array) config('billing.internal_service_ids', [])),
+                'services as active_services_count' => fn ($s) => $s->where('status', 'active')->whereNotIn('id', $internalIds),
             ])
             ->with('identityVerification')
             ->orderByDesc('id');
