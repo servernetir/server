@@ -44,7 +44,7 @@ class WebToolsController extends Controller
         }
 
         $locale = app()->getLocale();
-        $entry = $all[$slug][$locale] ?? $all[$slug]['fa'] ?? [];
+        $entry = $all[$slug][$locale] ?? [];
 
         return [
             'intro' => $entry['intro'] ?? '',
