@@ -94,6 +94,7 @@ import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
+import purchase_review_scope as purchase_review
 import admin_desk_polish_scope as admin_desk_polish
 import admin_desk_scope as admin_desk
 import market_desk_scope as market_desk
@@ -395,6 +396,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_growth_history_transaction_scope')
     if release == admin_email_mobile.RELEASE and not admin_email_mobile.matches(rows, admin_email_mobile.ROWS_DIGEST):
         raise ReleaseError('invalid_admin_email_mobile_transaction_scope')
+    if release == purchase_review.RELEASE and not purchase_review.matches(rows, purchase_review.ROWS_DIGEST):
+        raise ReleaseError('invalid_purchase_review_transaction_scope')
     if release == admin_desk_polish.RELEASE and not admin_desk_polish.matches(rows, admin_desk_polish.ROWS_DIGEST):
         raise ReleaseError('invalid_admin_desk_polish_transaction_scope')
     if release == admin_desk.RELEASE and not admin_desk.matches(rows, admin_desk.ROWS_DIGEST):

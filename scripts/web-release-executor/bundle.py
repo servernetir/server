@@ -156,6 +156,7 @@ import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
+import purchase_review_scope as purchase_review
 import admin_desk_polish_scope as admin_desk_polish
 import admin_desk_scope as admin_desk
 import market_desk_scope as market_desk
@@ -346,6 +347,7 @@ PROFILE_NAMES = {
     visitor_language.RELEASE: visitor_language.RELEASE + '-profile.json',
     growth_history.RELEASE: growth_history.RELEASE + '-profile.json',
     admin_email_mobile.RELEASE: admin_email_mobile.RELEASE + '-profile.json',
+    purchase_review.RELEASE: purchase_review.RELEASE + '-profile.json',
     admin_desk_polish.RELEASE: admin_desk_polish.RELEASE + '-profile.json',
     admin_desk.RELEASE: admin_desk.RELEASE + '-profile.json',
     market_desk.RELEASE: market_desk.RELEASE + '-profile.json',
@@ -522,6 +524,7 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      visitor_language.RELEASE,
                                      growth_history.RELEASE,
                                      admin_email_mobile.RELEASE,
+                                     purchase_review.RELEASE,
                                      admin_desk_polish.RELEASE,
                                      admin_desk.RELEASE,
                                      market_desk.RELEASE,
@@ -716,6 +719,8 @@ def profile(release=RELEASE):
         require(growth_history.matches(enrolled, growth_history.PROFILE_DIGEST), 'invalid_growth_history_profile')
     if release == admin_email_mobile.RELEASE:
         require(admin_email_mobile.matches(enrolled, admin_email_mobile.PROFILE_DIGEST), 'invalid_admin_email_mobile_profile')
+    if release == purchase_review.RELEASE:
+        require(purchase_review.matches(enrolled, purchase_review.PROFILE_DIGEST), 'invalid_purchase_review_profile')
     if release == admin_desk_polish.RELEASE:
         require(admin_desk_polish.matches(enrolled, admin_desk_polish.PROFILE_DIGEST), 'invalid_admin_desk_polish_profile')
     if release == admin_desk.RELEASE:
@@ -1250,6 +1255,10 @@ def validate_scope(rows, enrolled):
         require(admin_email_mobile.matches(enrolled, admin_email_mobile.PROFILE_DIGEST) and admin_email_mobile.matches(rows, admin_email_mobile.ROWS_DIGEST),
                 'invalid_admin_email_mobile_scope')
         return
+    if release == purchase_review.RELEASE:
+        require(purchase_review.matches(enrolled, purchase_review.PROFILE_DIGEST) and purchase_review.matches(rows, purchase_review.ROWS_DIGEST),
+                'invalid_purchase_review_scope')
+        return
     if release == admin_desk_polish.RELEASE:
         require(admin_desk_polish.matches(enrolled, admin_desk_polish.PROFILE_DIGEST) and admin_desk_polish.matches(rows, admin_desk_polish.ROWS_DIGEST),
                 'invalid_admin_desk_polish_scope')
@@ -1780,6 +1789,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
                 and set(overlays) == {'website/resources/views/admin/customer.blade.php'},
                 'invalid_admin_desk_overlays')
+    if enrolled['release'] == purchase_review.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_purchase_review_overlays')
     if enrolled['release'] == admin_desk_polish.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_admin_desk_polish_overlays')
     if enrolled['release'] == customer_crm.RELEASE:
