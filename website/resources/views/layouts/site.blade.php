@@ -291,6 +291,9 @@ if ($ids) {
 
 <main id="main">
     @yield('content')
+    @if(preg_match("~^/(?:(?:en|tr|ru|fr|az|ar)/)?(?:gpu|ai|vps/hourly)/?$~D", request()->getPathInfo()))
+        @include("partials.sn-benchmark")
+    @endif
 </main>
 
 @if($isCompactMarket)
