@@ -352,6 +352,9 @@
               @if($s->plan)<i><b>پکیج:</b> <span dir="ltr">{{ $s->plan }}</span></i>@endif
               @if($s->username)<i><b>کاربر:</b> <span dir="ltr">{{ $s->username }}</span></i>@endif
               @if($lastPaid)<i><b>آخرین پرداخت:</b> {{ sdate($lastPaid->paid_at) }}</i>@endif
+                @if($s->status === 'suspended' && $s->cloudInstance?->provider === 'vpstc')
+                  @include('partials.suspended-power', ['powerReading' => app(\App\Services\Cloud\CloudSuspensionAudit::class)->suspendedPower($s, $s->cloudInstance)])
+                @endif
             </div>
             {{--
               🔴 `$s->server_id` **تنها** شرط نیست — و این دقیقاً همان باگی است
