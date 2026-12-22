@@ -5,6 +5,7 @@ on:
     branches: [develop]
     paths:
       - 'website/lang/**'
+      - 'website/app/Services/Cloud/PublicVpsCatalog.php'
       - 'website/scripts/localization-coverage.php'
       - 'website/scripts/localization-batch.php'
       - 'website/scripts/localization-page-audit.php'
