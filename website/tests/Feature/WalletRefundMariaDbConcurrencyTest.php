@@ -61,7 +61,9 @@ class WalletRefundMariaDbConcurrencyTest extends TestCase
         $service = app(WalletRefunds::class);
         $r = $service->request($f['c'], (string) Str::uuid(), 40000, $f['bank']->id, 'Concurrent payout request');
 
-        return $service->approve($r, $f['admin'], 'Approved for test', null, 'Unused test credit with supporting evidence');
+        $reviewer = User::create(['name' => 'Reviewer', 'email' => 'reviewer-race@example.test', 'password' => bcrypt('test'), 'role' => 'admin']);
+
+        return $service->approve($r, $reviewer, 'Approved for test', null, 'Unused test credit with supporting evidence');
     }
 
     private function race(array $f, array $modes, ?WalletRefundRequest $refund = null): array

@@ -38,6 +38,7 @@ return [
     'duplicate_mismatch' => 'Cet identifiant a déjà été soumis avec des informations différentes.',
     'pending_exists' => 'Ce compte a déjà une demande en cours.',
     'insufficient' => 'Solde disponible insuffisant. Les montants réservés pour l’IA, les services d’identité, les serveurs horaires et les remboursements ne peuvent pas être retirés.',
+    'independent_payer' => 'Une approbation valide est requise. Un autre administrateur doit enregistrer le versement.',
     'invalid_state' => 'Cette action n’est pas autorisée dans l’état actuel de la demande.',
     'bank_changed' => 'Le compte destinataire a changé. Traitez cette demande avant de poursuivre.',
     'invalid_source' => 'La source doit être un paiement externe confirmé de ce client en IRT dont le montant non remboursé est suffisant.',

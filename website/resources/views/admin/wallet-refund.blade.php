@@ -106,7 +106,9 @@
         </section>
       @endif
 
-      @if($refund->status === 'approved')
+      @if($refund->status === 'approved' && !$refund->canRecordPayout(request()->user()))
+        <p class="ar-callout" role="status">{{ __('refund.independent_payer') }}</p>
+      @elseif($refund->status === 'approved')
         <section class="ar-card ar-card-primary" id="ar-payout" aria-labelledby="ar-payout-title">
           <div class="ar-card-heading">
             <span class="ar-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-coins"/></svg></span>

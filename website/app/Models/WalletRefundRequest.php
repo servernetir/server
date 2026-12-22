@@ -18,6 +18,16 @@ class WalletRefundRequest extends Model
             'reviewed_at' => 'datetime', 'paid_at' => 'datetime', 'payout_date' => 'date'];
     }
 
+    public function canRecordPayout(?User $actor): bool
+    {
+        return $this->status === 'approved'
+            && $actor?->isAdmin()
+            && (int) $actor->getKey() > 0
+            && (int) $this->reviewed_by > 0
+            && $this->reviewed_at !== null
+            && (int) $this->reviewed_by !== (int) $actor->getKey();
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);

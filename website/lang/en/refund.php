@@ -38,6 +38,7 @@ return [
     'duplicate_mismatch' => 'This identifier was already submitted with different information.',
     'pending_exists' => 'This account already has an open request.',
     'insufficient' => 'Insufficient available balance. AI, identity, hourly server and refund reservations cannot be withdrawn.',
+    'independent_payer' => 'A valid approval is required. A different administrator must record the payout.',
     'invalid_state' => 'This action is not allowed in the current request state.',
     'bank_changed' => 'The destination account has changed. Resolve this request before proceeding.',
     'invalid_source' => 'The source must be this customer\'s confirmed external IRT payment with sufficient unrefunded value.',

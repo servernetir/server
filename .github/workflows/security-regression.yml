@@ -56,6 +56,9 @@ jobs:
             tests/Feature/PaymentCallbackTest.php \
             tests/Feature/PaymentTerminalStateTest.php \
             tests/Feature/WalletPrimitivesTest.php \
+            tests/Feature/WalletReservationIsolationTest.php \
+            tests/Feature/WalletRefundWorkflowTest.php \
+            tests/Feature/WalletRefundFundingTest.php \
             tests/Feature/ServiceDeleteDuringDeliveryTest.php \
             tests/Feature/ServiceCancelTest.php \
             tests/Feature/UndeliveredRefundTest.php \

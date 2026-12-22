@@ -40,6 +40,8 @@ class WalletRefundFundingTest extends TestCase
 
     private User $admin;
 
+    private User $reviewer;
+
     private BankAccount $destination;
 
     private Wallet $wallet;
@@ -56,6 +58,7 @@ class WalletRefundFundingTest extends TestCase
         Wallet::flushSchemaCache();
         $this->wallet = app(Wallet::class);
         $this->refunds = app(WalletRefunds::class);
+        $this->reviewer = User::create(['name' => 'Independent reviewer', 'email' => 'reviewer@example.test', 'role' => 'admin', 'password' => bcrypt('test')]);
         $this->admin = User::create(['name' => 'Funding reviewer', 'email' => 'funding-admin@example.test',
             'role' => 'admin', 'password' => bcrypt('test')]);
         $this->customer = Customer::create(['email' => 'refund-customer@example.test', 'password' => bcrypt('test'),
@@ -71,7 +74,7 @@ class WalletRefundFundingTest extends TestCase
     {
         $r = $this->refunds->request($this->customer, (string) Str::uuid(), 40000, $this->destination->id, 'Unused funds requested');
 
-        return $this->refunds->approve($r, $this->admin, 'Verified destination and funds', $sourcePayment,
+        return $this->refunds->approve($r, $this->reviewer, 'Verified destination and funds', $sourcePayment,
             'Customer credit origin reviewed against the incoming payment evidence');
     }
 
