@@ -43,6 +43,9 @@ final class PublicMenuPages
             'solutions' => ['/solutions', 'solutions.index', []],
             'transactionalemail' => ['/transactional-email', 'email.transactional', []],
         ];
+        foreach (array_keys(config('hardware_topics', [])) as $topic) {
+            $pages[InternationalMarket::productKey('hardwaretopic', $topic)] = ['/parts/catalog/'.$topic, 'parts.topic', compact('topic')];
+        }
         foreach (array_keys(\App\Models\ServerPart::CATEGORIES) as $category) {
             $pages['parts'.$category] = ['/parts/'.$category, 'parts.category', compact('category')];
         }
@@ -102,6 +105,9 @@ final class PublicMenuPages
             'en.servers.show' => filled(config('menu-hardware.copy.'.$params['slug'].'.'.$locale.'.hero_d')),
             'en.parts.index' => trans()->hasForLocale('shop_seo.parts_hub_h1', $locale),
             'en.parts.planner' => trans()->hasForLocale('equipment.planner_title', $locale),
+            'en.parts.topic' => filled(config('hardware_topics.'.$params['topic'].'.title.'.$locale))
+                && filled(config('hardware_topics.'.$params['topic'].'.intro.'.$locale))
+                && filled(config('hardware_topics.'.$params['topic'].'.advice.'.$locale)),
             'en.parts.category' => filled(config('parts_content.'.$params['category'].'.meta.'.$locale)),
             'en.servers.generation' => filled(config('hp_generations.'.$params['gen'].'.headline.'.$locale)),
             'en.domain.transfer.page' => trans()->hasForLocale('domain-transfer.title', $locale),
@@ -277,6 +283,7 @@ final class PublicMenuPages
             'en.servers.show' => app(ServerShopController::class)->show($params['slug']),
             'en.parts.index' => app()->call([app(PartsShopController::class), 'index']),
             'en.parts.planner' => app(PartsShopController::class)->planner(),
+            'en.parts.topic' => app(PartsShopController::class)->topic($params['topic']),
             'en.parts.category' => app(PartsShopController::class)->category(request(), $params['category']),
             'en.servers.generation' => app(PartsShopController::class)->generation($params['gen']),
             'en.domain.transfer.page' => view('pages.domain-transfer'),
