@@ -52,7 +52,14 @@ final class PublicMenuPages
         foreach (['ip', 'whois', 'seo', 'meet', 'app-builder', 'domain-ideas', 'speedtest'] as $slug) {
             $pages[InternationalMarket::productKey('tool', $slug)] = ['/tools/'.$slug, 'tools', compact('slug')];
         }
-        foreach (['email', 'blacklist', 'global-ping', 'global-http', 'pagespeed'] as $type) {
+        foreach (config('webtools.categories', []) as $category) {
+            foreach ($category['tools'] ?? [] as $slug => $tool) {
+                if (!isset($pages[$slug]) && is_file(resource_path('views/webtools/'.$slug.'.blade.php'))) {
+                    $pages[$slug] = ['/webtools/'.$slug, 'webtools', compact('slug')];
+                }
+            }
+        }
+        foreach (array_keys(config('lookup-record-copy', [])) as $type) {
             $pages[InternationalMarket::productKey('lookup', $type)] = ['/lookup/'.$type, 'lookup', compact('type')];
         }
         foreach (['remote', 'web-design', 'seo-services', 'cloud-phone', 'bpmn-designer'] as $slug) {
@@ -106,6 +113,10 @@ final class PublicMenuPages
                 ? self::fullSolutionReady($params['slug'], $locale)
                 : is_array(config('solutions.'.$params['slug'].'.'.$locale)),
             'en.solutions.index' => is_array(config('solutions.remote.'.$locale)),
+            'en.webtools' => collect(config('webtools.categories', []))->contains(
+                fn ($category) => filled($category['tools'][$params['slug']][$locale]['t'] ?? null)
+                    && filled($category['tools'][$params['slug']][$locale]['d'] ?? null)
+            ),
             'en.webtools.index' => collect(config('webtools.categories'))->isNotEmpty()
                 && collect(config('webtools.categories'))->every(fn ($category) => isset($category[$locale])),
             'en.email.transactional' => trans()->hasForLocale('transactional-email.meta_title', $locale),
@@ -274,6 +285,7 @@ final class PublicMenuPages
             'en.lookup' => app(LookupController::class)->show($params['type'], request()),
             'en.solution' => app(SolutionController::class)->show($params['slug']),
             'en.solutions.index' => app(SolutionController::class)->index(),
+            'en.webtools' => app(WebToolsController::class)->show($params['slug']),
             'en.webtools.index' => app(WebToolsController::class)->index(),
             'en.email.transactional' => app()->call([app(TransactionalEmailController::class), 'show']),
             'en.domain.search' => app(DomainSearchController::class)->page(),
