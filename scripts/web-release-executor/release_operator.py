@@ -106,6 +106,7 @@ import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
 import growth_history_scope as growth_history
 import admin_email_mobile_scope as admin_email_mobile
+import purchase_review_scope as purchase_review
 import admin_desk_polish_scope as admin_desk_polish
 import admin_desk_scope as admin_desk
 import market_desk_scope as market_desk
@@ -221,6 +222,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.REL
                                        visitor_language.RELEASE,
                                        growth_history.RELEASE,
                                        admin_email_mobile.RELEASE,
+                                       purchase_review.RELEASE,
                                        admin_desk_polish.RELEASE,
                                        admin_desk.RELEASE,
                                        market_desk.RELEASE,

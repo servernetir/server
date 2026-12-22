@@ -92,7 +92,7 @@ class CustomerApiToken
         $request->attributes->set('api_customer', $customer);
         $request->attributes->set('api_token', $token);
 
-        return $next($request);
+        return \App\Services\Customer\PurchaseReview::denial($request, $customer) ?? $next($request);
     }
 
     private function deny(string $code, string $message, int $status): Response
