@@ -13,36 +13,36 @@
 
 return [
 
-    "badge" => ["fa" => "انتقال دامنه", "en" => "Domain transfer", "tr" => "Alan adi transferi"],
+    "badge" => ["fa" => "انتقال دامنه", "en" => "Domain transfer", "tr" => "Alan adı transferi"],
 
     "title" => [
         "fa" => "دامنه‌تان را به سرورنت منتقل کنید",
         "en" => "Move your domain to ServerNet",
-        "tr" => "Alan adinizi ServerNet e tasiyin",
+        "tr" => "Alan adınızı ServerNet’e taşıyın",
     ],
 
     "lead" => [
         "fa" => "انتقال، دامنه را خاموش نمی‌کند: سایت و ایمیل شما در تمامِ مدت بالا می‌مانند و یک سال به اعتبارِ دامنه اضافه می‌شود.",
         "en" => "A transfer does not take your domain offline: your site and email keep running throughout, and one year is added to the registration.",
-        "tr" => "Transfer alan adinizi kapatmaz: siteniz ve e-postaniz calismaya devam eder ve kayda bir yil eklenir.",
+        "tr" => "Transfer alan adınızı devre dışı bırakmaz: siteniz ve e-postanız işlem boyunca çalışmaya devam eder ve kayıt süresine bir yıl eklenir.",
     ],
 
     "meta_desc" => [
         "fa" => "انتقال دامنه به سرورنت بدون قطعی سایت و ایمیل، با یک سال تمدید رایگان، پنل فارسی و پشتیبانی شبانه‌روزی. راهنمای گام‌به‌گام و پیش‌نیازها.",
         "en" => "Transfer your domain to ServerNet with no downtime for your site or email, one extra year included, and 24/7 support. Step-by-step guide and requirements.",
-        "tr" => "Alan adinizi kesintisiz olarak ServerNet e tasiyin: bir yil ek sure ve 7/24 destek dahil.",
+        "tr" => "Alan adınızı sitenizde ve e-postanızda kesinti olmadan ServerNet’e taşıyın. Bir ek yıl ve 7/24 destek dâhil. Adım adım rehber ve ön koşullar.",
     ],
 
-    "cta" => ["fa" => "شروع انتقال", "en" => "Start the transfer", "tr" => "Transferi baslat"],
+    "cta" => ["fa" => "شروع انتقال", "en" => "Start the transfer", "tr" => "Transferi başlat"],
     "cta_note" => [
         "fa" => "برای شروع باید وارد حساب کاربری شوید.",
         "en" => "You need to sign in to start.",
-        "tr" => "Baslamak icin giris yapmalisiniz.",
+        "tr" => "Başlamak için hesabınıza giriş yapmanız gerekir.",
     ],
 
     // ═══════════ چرا ═══════════
 
-    "why" => ["fa" => "چرا منتقل کنید", "en" => "Why move", "tr" => "Neden tasimali"],
+    "why" => ["fa" => "چرا منتقل کنید", "en" => "Why move", "tr" => "Neden transfer etmelisiniz?"],
 
     "why_items" => [
         "fa" => [
@@ -58,21 +58,21 @@ return [
             ["Renewal reminders", "We issue the invoice and notify you before expiry. A forgotten domain is a lost domain."],
         ],
         "tr" => [
-            ["Bir yil eklenir", "Tamamlanan transfer kayda bir yil ekler; odediginiz tutar tasima ucreti degil, fiilen yenileme ucretidir."],
-            ["Kesinti olmaz", "Mevcut ad sunucularınız oldugu gibi tasinir. Siz degistirene kadar hicbir sey degismez."],
-            ["Tek panel, tek fatura", "Alan adi, hosting ve sunucular tek hesapta ve tek fatura gecmisinde toplanir."],
-            ["Yenileme hatirlatmasi", "Bitis tarihinden once fatura kesilir ve size bildirilir."],
+            ["Bir yıl eklenir", "Tamamlanan transfer, kayıt süresine bir yıl ekler. Ödediğiniz tutar böylece taşıma ücreti yerine fiilen yenileme ücreti olur."],
+            ["Kesinti olmaz", "Mevcut ad sunucularınız değiştirilmeden aktarılır. Siz değiştirmeye karar verene kadar hiçbir şey değişmez."],
+            ["Tek panel, tek fatura", "Alan adlarınız, hosting hizmetleriniz ve sunucularınız tek hesapta, tek fatura geçmişinde ve tüm son ödeme tarihlerini görebileceğiniz tek bir yerde toplanır."],
+            ["Yenileme hatırlatmaları", "Süre dolmadan faturayı düzenler ve sizi bilgilendiririz. Unutulan bir alan adı kaybedilebilir."],
         ],
     ],
 
     // ═══════════ پیش‌نیاز ═══════════
 
-    "need" => ["fa" => "پیش از شروع", "en" => "Before you start", "tr" => "Baslamadan once"],
+    "need" => ["fa" => "پیش از شروع", "en" => "Before you start", "tr" => "Başlamadan önce"],
 
     "need_p" => [
         "fa" => "این چهار مورد را نزدِ رجیسترارِ فعلی‌تان آماده کنید. اگر یکی‌شان نباشد، رجیستری درخواست را رد می‌کند و فقط وقت تلف می‌شود.",
         "en" => "Prepare these four things at your current registrar. If any is missing the registry rejects the request and the only cost is lost time.",
-        "tr" => "Mevcut kayit sirketinizde bu dort seyi hazirlayin. Biri eksikse registry istegi reddeder.",
+        "tr" => "Mevcut alan adı kayıt kuruluşunuzda bu dört hazırlığı yapın. Bunlardan biri eksikse alan adı sicili isteği reddeder ve yalnızca zaman kaybetmiş olursunuz.",
     ],
 
     "need_items" => [
@@ -89,16 +89,16 @@ return [
             ["Domain older than 60 days", "ICANN rule: a newly registered or recently transferred domain cannot move for 60 days."],
         ],
         "tr" => [
-            ["Transfer kilidi kapali", "Mevcut panelinizde Transfer Lock secenegini kapatin."],
-            ["Yetki kodu (EPP)", "Ayni panelden alin. Bu kod sahiplik anahtaridir — herkese acik kanallardan gondermeyin."],
-            ["Kayit sahibi e-postasina erisim", "Registry onay istegini WHOIS kaydindaki adrese gonderir."],
-            ["Alan adi 60 gunden eski", "ICANN kurali: yeni kaydedilmis alan adi 60 gun tasinamaz."],
+            ["Transfer kilidini kaldırın", "Mevcut kayıt kuruluşunuzun panelinde transfer kilidini (clientTransferProhibited) devre dışı bırakın."],
+            ["Yetkilendirme kodu (EPP)", "Kodu aynı panelden alın. Bu kod alan adının sahiplik anahtarıdır; açık sohbetlerde veya şifrelenmemiş e-postalarda asla paylaşmayın."],
+            ["Kayıt sahibinin e-postasına erişim", "Alan adı sicili onay isteğini WHOIS kaydındaki adrese gönderir."],
+            ["Alan adı 60 günden eski olmalı", "ICANN kuralı: yeni kaydedilen veya yakın zamanda transfer edilen alan adı 60 gün boyunca transfer edilemez."],
         ],
     ],
 
     // ═══════════ مراحل ═══════════
 
-    "how" => ["fa" => "مراحل انتقال", "en" => "How it works", "tr" => "Nasil calisir"],
+    "how" => ["fa" => "مراحل انتقال", "en" => "How it works", "tr" => "Transfer nasıl yapılır?"],
 
     "how_steps" => [
         "fa" => [
@@ -114,16 +114,16 @@ return [
             ["Approval and handover", "The losing registrar usually approves within five business days. You are notified of the outcome either way."],
         ],
         "tr" => [
-            ["Alan adini girin", "Uzantiyi sattigimizi ve alan adinin gercekten kayitli oldugunu dogrularız. Bu asamada odeme yoktur."],
-            ["Faturayi odeyin", "Transfer ucreti bir yillik yenilemeyi icerir. Kayit sirketi istek anında ucreti alir."],
-            ["Yetki kodunu girin", "Panelde ilgili alan adi sayfasindan. Kodu saklamayiz."],
-            ["Onay ve teslim", "Mevcut kayit sirketi genellikle bes is gunu icinde onaylar."],
+            ["Alan adını girin", "Uzantıyı sattığımızı ve alan adının gerçekten kayıtlı olduğunu doğrularız. Bu aşamada herhangi bir ödeme yapılmaz."],
+            ["Faturayı ödeyin", "Transfer ücreti bir yıllık yenilemeyi içerir. Kayıt kuruluşu, başvuru iletildiği anda ücreti tahsil ettiğinden ödeme önce yapılır."],
+            ["Yetkilendirme kodunu girin", "Panelinizde ilgili alan adının sayfasından kodu girin. Kodu saklamayız; aynı istekle kayıt kuruluşuna aktarılır ve bellekten çıkar."],
+            ["Onay ve teslim", "Mevcut kayıt kuruluşu genellikle beş iş günü içinde onay verir. Sonuç ister olumlu ister olumsuz olsun, size bildirilir."],
         ],
     ],
 
     // ═══════════ صداقت ═══════════
 
-    "honest" => ["fa" => "چیزهایی که باید بدانید", "en" => "What we will not hide", "tr" => "Gizlemedigimiz seyler"],
+    "honest" => ["fa" => "چیزهایی که باید بدانید", "en" => "What we will not hide", "tr" => "Bilmeniz gerekenler"],
 
     "honest_items" => [
         "fa" => [
@@ -139,16 +139,16 @@ return [
             "A few extensions do not add a year on transfer — that is the registry policy, not ours. The price and terms for your specific extension are shown before you pay.",
         ],
         "tr" => [
-            "Transfer aninda degildir. Registry onay penceresi bes is gunune kadardir ve bizim kontrolumuzde degildir.",
-            "Reddedilirse transfer gerceklesmez ve **tutarin tamami hesap kredinize iade edilir**.",
-            "Iran ulusal uzantilari bu kanaldan tasinmaz.",
-            "Bazi uzantilar transferde bir yil eklemez; bu registry politikasidir.",
+            "Transfer anında gerçekleşmez. Alan adı sicilinin onay süresi beş iş gününe kadar uzayabilir ve bu süre bizim kontrolümüzde değildir.",
+            "Mevcut kayıt kuruluşu veya kayıt sahibi isteği reddederse transfer gerçekleşmez ve **tutarın tamamı hesap bakiyenize iade edilir**.",
+            "İran’ın ulusal uzantıları (.ir ve alt alan adları) bu kanal üzerinden transfer edilmez; doğrudan IRNIC üzerinden yönetilir.",
+            "Bazı uzantılarda transfer kayıt süresine bir yıl eklemez. Bu, bizim değil alan adı sicilinin kuralıdır. Ödeme yapmadan önce ilgili uzantının fiyatı ve koşulları gösterilir.",
         ],
     ],
 
     // ═══════════ پرسش‌ها ═══════════
 
-    "faq" => ["fa" => "پرسش‌های پرتکرار", "en" => "Frequently asked", "tr" => "Sik sorulanlar"],
+    "faq" => ["fa" => "پرسش‌های پرتکرار", "en" => "Frequently asked", "tr" => "Sık sorulan sorular"],
 
     "faqs" => [
         "fa" => [
@@ -166,15 +166,15 @@ return [
             ["How many domains can I transfer at once?", "There is no limit; each domain has its own invoice and its own authorization code."],
         ],
         "tr" => [
-            ["Transfer sirasinda sitem kapanir mi?", "Hayir. Ad sunuculariniz ve DNS kayitlariniz degismez."],
-            ["Kalan surem kaybolur mu?", "Hayir. Mevcut bitis tarihi korunur ve uzerine bir yil eklenir."],
-            ["Yetki kodunu sakliyor musunuz?", "Hayir, bu bilincli bir karardir. Kod sahiplik anahtaridir ve hicbir yerde saklanmaz."],
-            ["Transfer basarisiz olursa?", "Tutarin tamami hesap kredinize doner."],
-            ["Ayni anda kac alan adi tasiyabilirim?", "Sinir yoktur; her alan adinin kendi faturasi ve kodu vardir."],
+            ["Transfer sırasında sitem kesintiye uğrar mı?", "Hayır. Ad sunucularınız ve DNS kayıtlarınız değişmez; transfer yalnızca alan adının kayıt kuruluşunu değiştirir. Siteniz ve e-postanız işlem boyunca çalışmaya devam eder."],
+            ["Alan adımın kalan süresi kaybolur mu?", "Hayır. Mevcut bitiş tarihi korunur ve üzerine bir yıl eklenir."],
+            ["Yetkilendirme kodunu saklıyor musunuz?", "Hayır, bu bilinçli bir karardır. Kod sahiplik anahtarıdır; aynı istekle kayıt kuruluşuna gönderilir ve kalıcı olarak saklanmaz. Transfer reddedilirse kodu tekrar isteriz."],
+            ["Transfer başarısız olursa ne olur?", "Tutarın tamamı hesap bakiyenize iade edilir. Bakiyeyi başka bir hizmette kullanabilir veya transfer başvurusunu yeniden gönderebilirsiniz."],
+            ["Aynı anda kaç alan adını transfer edebilirim?", "Sınır yoktur; her alan adının ayrı faturası ve yetkilendirme kodu vardır."],
         ],
     ],
 
-    "search_cta" => ["fa" => "ثبت دامنهٔ جدید", "en" => "Register a new domain", "tr" => "Yeni alan adi kaydet"],
+    "search_cta" => ["fa" => "ثبت دامنهٔ جدید", "en" => "Register a new domain", "tr" => "Yeni alan adı kaydet"],
 
-    "form_label" => ["fa" => "نام دامنه", "en" => "Domain name", "tr" => "Alan adi"],
+    "form_label" => ["fa" => "نام دامنه", "en" => "Domain name", "tr" => "Alan adı"],
 ];
