@@ -9,6 +9,13 @@ use Illuminate\View\View;
 
 final class LocalizedPublicDetailController extends Controller
 {
+    public function modelpage(string $slug): View
+    {
+        $market = $this->market('ai.model', compact('slug'));
+
+        return app(AiStorefrontController::class)->model($slug)->with($market);
+    }
+
     public function part(string $category, string $slug): View
     {
         $params = compact('category', 'slug');
