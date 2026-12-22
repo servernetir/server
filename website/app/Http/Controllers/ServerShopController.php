@@ -121,6 +121,11 @@ class ServerShopController extends Controller
         if (Schema::hasTable('physical_servers') && PhysicalServer::active()->exists()) {
             foreach (PhysicalServer::active()->get(['slug', 'gallery', 'updated_at']) as $server) {
                 $add('servers.show', $server->slug, $server->updated_at?->toAtomString(), (array) $server->gallery);
+                foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $language) {
+                    if ($loc = \App\Support\LocalizedPublicDetails::link($language, 'servers.show', [$server->slug])) {
+                        $entries[] = ['loc' => $loc, 'modified' => null, 'images' => (array) $server->gallery];
+                    }
+                }
             }
         } else {
             foreach ((array) config('servers.models') as $slug => $server) $add('servers.show', $slug, null, (array) ($server['gallery'] ?? []));
@@ -190,7 +195,24 @@ class ServerShopController extends Controller
             $rows = PhysicalServer::query()->active()->ordered()->get();
 
             if ($rows->isNotEmpty()) {
-                return $this->localizedCatalog($rows->keyBy('slug')->map->toShopArray()->all());
+                $locale = app()->getLocale();
+                $models = $rows->keyBy('slug')->map(function ($row) use ($locale) {
+                    $model = $row->toShopArray();
+                    if (in_array($locale, \App\Support\InternationalMarket::PILOT_LOCALES, true)
+                        && filled($row->name[$locale] ?? null)) {
+                        foreach (['name','tag','hero_d','description','body','strengths','weaknesses'] as $field) {
+                            $key = $field === 'description' ? 'desc' : $field;
+                            $value = $row->{$field}[$locale] ?? null;
+                            if (filled($value)) {
+                                $model[$locale][$key] = $value;
+                            } elseif (in_array($key, ['strengths','weaknesses'], true) && !isset(config('menu-hardware.copy')[$row->slug][$locale][$key])) {
+                                $model[$locale][$key] = [];
+                            }
+                        }
+                    }
+                    return $model;
+                })->all();
+                return $this->localizedCatalog($models);
             }
         }
 
