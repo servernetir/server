@@ -817,6 +817,8 @@ Route::get('/account/community/order', \App\Http\Controllers\Account\CommunitySt
         \App\Http\Middleware\EnforceCustomerIp::class, \App\Http\Middleware\PrepareBirthdayReward::class, 'throttle:60,1'])
     ->name('account.community.store');
 
+Route::get('/{language}/llms.txt', [SiteController::class, 'localizedDirectory'])
+    ->whereIn('language', ['en','tr','fr','ru','az','ar']);
 Route::middleware('locale:fa')->group($site);
 Route::prefix('en')->name('en.')->middleware('locale:en')->group($site);
 Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($site);
@@ -843,52 +845,8 @@ $urmia = function () {
 };
 Route::middleware('locale:fa')->group($urmia);
 
-/*
-| 🔴 ممیزی نهم (قلم ۲ رودمپ): نسخهٔ en/tr ارومیه **برداشته شد**.
-|
-| مرداد ۱۴۰۵ به خواستِ صریحِ مدیر سه‌زبانه شده بود («هر صفحه‌ای en/tr نداشت
-| درستش کن»). ممیزی نهم آن تصمیم را برگرداند، با سه دلیلِ اندازه‌گیری‌شده:
-|
-|   • «طراحی سایت در خوی» به انگلیسی/ترکی تقاضای جست‌وجوی ~صفر دارد
-|   • خدمت ذاتاً محلی و فارسی‌زبان است
-|   • ۳۷۲–۶۵۹ کلمه، **نازک‌تر از نسخهٔ فارسی** (۳۵۰–۱۰۳۸) — سطحِ محتوای
-|     نازکِ کلِ سایت را سه برابر کرد (۲۹ → ۸۷ صفحه)
-|
-| ⚠️ چرا ۴۱۰ و نه noindex: `noindex` صفحه را در خزش، لینکِ داخلی و خوشهٔ
-| hreflang نگه می‌دارد و برای همیشه نگهداری می‌خواهد. این صفحات دو روزه‌اند،
-| بک‌لینک ندارند و احتمالاً هنوز ایندکس نشده‌اند — ۴۱۰ هزینه‌ای ندارد.
-|
-| 🔴 و حذفِ alternateها **باید در همین دیپلوی** باشد: ۴۱۰ با hreflangِ زندهٔ
-| اشاره‌کننده به آن، یک حلقهٔ خطای خزش می‌سازد. ویوهای ارومیه `@section('faOnly')`
-| دارند — همان مکانیسمی که برای همین ساخته شده بود و از مرداد بلااستفاده مانده.
-|
-| ⚠️ نسخهٔ **فارسی** دست‌نخورده می‌مانَد: نقشهٔ ۳۰۱ مهاجرتِ servernet.ir به
-| همان آدرس‌ها اشاره می‌کند.
-*/
-/*
-| 🔴 این روت‌ها عمداً **نام ندارند** — و نبودِ نام خودش یک قابلیت است.
-|
-| سوییچرِ زبان در `AppServiceProvider` لینکِ هر زبان را با
-| `route($prefix.$baseRoute, $params)` می‌سازد و روی استثنا به خانهٔ همان
-| زبان برمی‌گردد. اگر این روت‌ها نام داشتند، `route('en.urmia.hub')` با
-| موفقیت `/en/urmia` را می‌ساخت و بازدیدکنندهٔ صفحهٔ فارسی با کلیک روی
-| «English» به یک ۴۱۰ می‌رسید — بدتر از قبل از این تغییر.
-|
-| بی‌نام، همان `catch` که برای ۴۰۴ها نوشته شده بود این را هم می‌گیرد و
-| کاربر به خانهٔ انگلیسی می‌رود. یعنی صفحه برای گوگل «رفته» است و برای
-| آدم «این‌جا نیست، بفرما خانه».
-|
-| ⚠️ پس هیچ‌جای دیگری هم نباید `lroute('urmia.*')` در زبانِ en/tr صدا زده
-| شود، وگرنه همان استثنا این‌بار وسطِ رندر می‌افتد. تنها فراخوانِ سراسری،
-| لینکِ فوترِ ارومیه بود که حالا فقط در فارسی رندر می‌شود.
-*/
-$urmiaGone = function () {
-    Route::get('/urmia', fn () => response('', 410));
-    Route::get('/urmia/cities/{slug}', fn () => response('', 410))->where('slug', '[a-z0-9-]+');
-    Route::get('/urmia/{slug}', fn () => response('', 410))->where('slug', '[a-z0-9-]+');
-};
-Route::prefix('en')->name('en.')->middleware('locale:en')->group($urmiaGone);
-Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($urmiaGone);
+Route::prefix('en')->name('en.')->middleware('locale:en')->group($urmia);
+Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($urmia);
 
 /*
 | ریدایرکتِ آدرس‌های میراثیِ وردپرسیِ خودِ .cloud — گزارشِ 404 در GSC
@@ -1129,6 +1087,7 @@ Route::get('/healthz', function () {
 | است و فایلِ دستی همان روزِ اول کهنه می‌شود.
 */
 Route::get('/llms.txt', [SiteController::class, 'llms']);
+
 
 
 // تولید و انتشار محتوای برنامه‌ریزی‌شده (کران روزانه یا فراخوانی دستی)

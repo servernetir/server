@@ -50,6 +50,9 @@ class AiStorefrontController extends Controller
         foreach (\App\Providers\AppServiceProvider::LOCALES as $locale => $prefix) {
             $altUrls[$locale] = route($prefix.'ai.models', $canonicalParams);
         }
+        foreach (\App\Support\InternationalMarket::sharedPageLocales('aimodels') as $locale) {
+            $altUrls[$locale] = \App\Support\InternationalMarket::sharedHomeLink($locale, 'ai.models', $canonicalParams);
+        }
         return view('pages.ai.models', ['models' => $this->cards($page->getCollection()), 'page' => $page,
             'search' => $search, 'category' => $category, 'altUrls' => $altUrls,
             'canonical' => lroute('ai.models', $canonicalParams), 'categoryPage' => $categoryPage,
@@ -93,6 +96,9 @@ class AiStorefrontController extends Controller
         $altUrls = [];
         foreach (\App\Providers\AppServiceProvider::LOCALES as $locale => $prefix) {
             $altUrls[$locale] = route($prefix.'ai.compare', $custom ? ['models' => implode(',', $slugs)] : []);
+        }
+        foreach (\App\Support\InternationalMarket::sharedPageLocales('aicompare') as $locale) {
+            $altUrls[$locale] = \App\Support\InternationalMarket::sharedHomeLink($locale, 'ai.compare', $custom ? ['models' => implode(',', $slugs)] : []);
         }
         return view('pages.ai.compare', compact('models', 'custom', 'altUrls'));
     }

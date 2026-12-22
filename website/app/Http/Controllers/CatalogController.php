@@ -45,6 +45,10 @@ class CatalogController extends Controller
 
     public function show(string $category, string $slug): View|\Illuminate\Http\RedirectResponse
     {
+        if (app()->getLocale() !== 'fa' && (($category === 'vps' && $slug === 'iran')
+            || ($category === 'dedicated' && in_array($slug, ['iran','iran-infrastructure'], true)))) {
+            return \App\Support\PublicMenuPages::iranGuide($category,$slug);
+        }
         abort_if(in_array($category, ['vps', 'dedicated', 'hosting'], true)
             && in_array($slug, ['iran', 'iran-infrastructure'], true)
             && \App\Services\Customer\IranSalesVisibility::restricted(), 404);
@@ -74,6 +78,10 @@ class CatalogController extends Controller
         abort_unless(is_array($products) && isset($products[$slug]), 404);
 
         $product = $products[$slug];
+        $locale = app()->getLocale();
+        if (in_array($locale, InternationalMarket::PILOT_LOCALES, true) && isset(config('menu-servers')[$category][$slug][$locale])) {
+            $product[$locale] = config('menu-servers.'.$category.'.'.$slug.'.'.$locale);
+        }
 
         // قیمت‌ها از جدولِ products سوار می‌شوند تا سایت و تسویه یک عدد نشان
         // دهند. بدونِ این، تغییرِ قیمت در پنلِ مدیریت روی صفحهٔ محصول اثر نداشت.
@@ -331,6 +339,15 @@ class CatalogController extends Controller
         // چیپ‌های TLD فقط برای امضای «جستجوی دامنه» لازم‌اند
         $tlds = ($product['signature']['type'] ?? null) === 'domainsearch' ? $this->tlds() : [];
 
+
+        if (isset($product[$locale]['selection'])) {
+            $guide = $product[$locale]['selection'];
+            $faqs = [
+                [$locale => ['q' => $guide['first'], 'a' => $product[$locale]['hero_d']]],
+                [$locale => ['q' => $guide['second'], 'a' => $guide['answer']]],
+            ];
+            $features = array_filter($features, fn ($item) => isset($item[$locale]['t'], $item[$locale]['d']));
+        }
         $key = InternationalMarket::productKey($category, $slug);
         $alternates = isset(InternationalMarket::menuProducts()[$key]) && InternationalMarket::sharedPageLocales($key) !== []
             ? ['altUrls' => InternationalMarket::sharedPageAlternateUrls($key)] : [];

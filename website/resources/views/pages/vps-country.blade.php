@@ -17,9 +17,7 @@
 @endphp
 @section('title', $dubaiOnly ? 'Dubai VPS Hosting in the UAE | Plans and Prices | ServerNet' : $seo['title'])
 @section('description', $dubaiOnly ? 'Compare Dubai VPS plans in the UAE by RAM, vCPU, disk and port speed. Check monthly rates and see which plans offer hourly billing.' : $seo['description'])
-@if($iso === 'IR')
-@section('faOnly', 'y')
-@endif
+
 @php $hasHourlyPlans = collect($vpsRows)->contains(fn (array $row) => !empty($row['hourly_url'])); @endphp
 @if(!$indexable)
 @section('noindex', 'y')

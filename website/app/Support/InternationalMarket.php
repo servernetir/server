@@ -49,8 +49,8 @@ final class InternationalMarket
 
     /** Only products using the standard storefront. Storage and n8n have separate controllers. */
     private const MENU_PRODUCTS = [
-        'dedicated' => ['germany', 'finland', 'managed'],
-        'vps' => ['international', 'trading'],
+        'dedicated' => ['germany', 'finland', 'managed', 'france', 'canada', 'usa', 'ovh','hetzner','cloud','custom','ecommerce','budget'],
+        'vps' => ['international', 'trading', 'cloud','linux','windows'],
         'hosting' => ['wordpress', 'woocommerce', 'download', 'email', 'backup', 'linux', 'windows', 'reseller-linux', 'reseller-windows', 'reseller-wordpress', 'reseller-directadmin'],
         'domain' => ['popular-tlds', 'ir', 'persian', 'premium', 'reseller', 'backorder'],
         'services' => ['site-builder', 'premium-support', 'devops', 'security', 'wordpress-care', 'ssl', 'licenses', 'more'],
@@ -119,12 +119,14 @@ final class InternationalMarket
 
     private static function sharedPages(): array
     {
-        return array_merge(self::SHARED_PAGES, array_keys(PublicMenuPages::definitions()), array_keys(self::menuProducts()), array_keys(self::countryPages()), array_keys(self::storagePages()));
+        static $resolved;
+        return $resolved ??= array_merge(self::SHARED_PAGES, array_keys(PublicMenuPages::definitions()), array_keys(self::menuProducts()), array_keys(self::countryPages()), array_keys(self::storagePages()));
     }
 
     public static function pageDefinitions(): array
     {
-        return self::PAGES + self::SHARED_ONLY_PAGES + PublicMenuPages::definitions() + self::menuProducts() + self::countryPages() + self::storagePages();
+        static $resolved;
+        return $resolved ??= self::PAGES + self::SHARED_ONLY_PAGES + PublicMenuPages::definitions() + self::menuProducts() + self::countryPages() + self::storagePages();
     }
 
     /** Real site pages a shared-home language may render in full. */
@@ -242,6 +244,19 @@ final class InternationalMarket
 
     public static function isSharedHomeLocale(string $locale): bool
     {
+        if (app()->runningInConsole()) {
+            return self::resolveisSharedHomeLocale($locale);
+        }
+        $bag = request()->attributes;
+        $key = __METHOD__.'|'. $locale;
+        if (!$bag->has($key)) {
+            $bag->set($key, self::resolveisSharedHomeLocale($locale));
+        }
+        return $bag->get($key);
+    }
+
+    private static function resolveisSharedHomeLocale(string $locale): bool
+    {
         if (! in_array($locale, self::requestedSharedHomeLocales(), true)) {
             return false;
         }
@@ -285,6 +300,19 @@ final class InternationalMarket
 
     public static function isSharedPageLocale(string $locale, string $page): bool
     {
+        if (app()->runningInConsole()) {
+            return self::resolveisSharedPageLocale($locale, $page);
+        }
+        $bag = request()->attributes;
+        $key = __METHOD__.'|'. $locale.'|'. $page;
+        if (!$bag->has($key)) {
+            $bag->set($key, self::resolveisSharedPageLocale($locale, $page));
+        }
+        return $bag->get($key);
+    }
+
+    private static function resolveisSharedPageLocale(string $locale, string $page): bool
+    {
         if ($page === 'home') {
             return self::isSharedHomeLocale($locale);
         }
@@ -319,6 +347,7 @@ final class InternationalMarket
         if ($product !== null) {
             $group = $product['category'] === 'hosting' ? 'hosting.products' : 'catalog.'.$product['category'];
             $copy = config($group.'.'.$product['slug'].'.'.$locale);
+            $copy ??= config('menu-servers.'.$product['category'].'.'.$product['slug'].'.'.$locale);
             foreach (['t', 'tag', 'hero_t', 'hero_g', 'hero_d'] as $field) {
                 if (! is_string($copy[$field] ?? null) || trim($copy[$field]) === '') {
                     return false;
@@ -348,6 +377,19 @@ final class InternationalMarket
     /** @return list<string> */
     public static function sharedPageLocales(string $page): array
     {
+        if (app()->runningInConsole()) {
+            return self::resolvesharedPageLocales($page);
+        }
+        $bag = request()->attributes;
+        $key = __METHOD__.'|'. $page;
+        if (!$bag->has($key)) {
+            $bag->set($key, self::resolvesharedPageLocales($page));
+        }
+        return $bag->get($key);
+    }
+
+    private static function resolvesharedPageLocales(string $page): array
+    {
         return array_values(array_filter(self::requestedSharedPageLocales($page),
             static fn (string $locale): bool => self::isSharedPageLocale($locale, $page)));
     }
@@ -365,13 +407,12 @@ final class InternationalMarket
             return null;
         }
         $name = $request->route()?->getName();
-        $page = null;
-        foreach (['home', ...self::sharedPages()] as $candidate) {
-            if ($name === self::routeNamePrefix($locale).$candidate) {
-                $page = $candidate;
-            }
+        $prefix = self::routeNamePrefix($locale);
+        if (!is_string($name) || !str_starts_with($name, $prefix)) {
+            return null;
         }
-        if ($page === null) {
+        $page = substr($name, strlen($prefix));
+        if ($page !== 'home' && !in_array($page, self::sharedPages(), true)) {
             return null;
         }
         $key = self::class.'.sharedPage';
@@ -527,7 +568,17 @@ final class InternationalMarket
     {
         $english = AppServiceProvider::LOCALES['en'].$name;
         if (self::currentSharedHomeLocale() === $locale || self::isSharedHomeLocale($locale)) {
-            foreach (self::pageDefinitions() as $page => $definition) {
+            static $byRoute;
+            if ($byRoute === null) {
+                $byRoute = [];
+                foreach (self::pageDefinitions() as $id => $entry) {
+                    $byRoute[$entry['catalog']][$id] = $entry;
+                    if ($id === 'n8n' || ($entry['category'] ?? null) === 'cloud') {
+                        $byRoute['en.catalog'][$id] = $entry;
+                    }
+                }
+            }
+            foreach ($byRoute[$english] ?? [] as $page => $definition) {
                 $required = $definition['params'];
                 if ($english !== $definition['catalog']) {
                     // Both catalogue names resolve to the same existing n8n page.
