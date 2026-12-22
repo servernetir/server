@@ -21,8 +21,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'هزینهٔ هر تصویر قابل استفاده چقدر است؟',
-'a' => 'اگر ۲ ساعت اجارهٔ GPU با احتساب زمان آماده‌سازی، ۴۰ تصویر قابل استفاده بدهد، سهم اجاره برای هر تصویر یک‌بیستم نرخ ساعتی است. برای مقایسهٔ دو کارت، مدل، وضوح و تعداد مراحل را ثابت نگه دارید.',
+'q' => 'تصاویر ناموفق را هم بشمارم؟',
+'a' => 'زمان پردازش آن‌ها را لحاظ کنید و هزینه را فقط بر تعداد تصاویر قابل استفاده تقسیم کنید.',
 ],
 ],
 ],
@@ -34,8 +34,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'What does one usable image cost?',
-'a' => 'If two billed GPU hours including setup yield 40 usable images, rental per image is one twentieth of the hourly rate. Compare cards with the same model, resolution and step count.',
+'q' => 'Should failed images count?',
+'a' => 'Include their processing time, but divide the cost only by images you can use.',
 ],
 ],
 ],
@@ -47,8 +47,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Kullanılabilir bir görselin maliyeti nedir?',
-'a' => 'Kurulum dahil 2 saatlik GPU kiralamasından 40 kullanılabilir görsel çıkarsa görsel başına kira, saatlik ücretin yirmide biridir. Kartları aynı model, çözünürlük ve adım sayısıyla karşılaştırın.',
+'q' => 'Başarısız görselleri saymalı mıyım?',
+'a' => 'İşlem sürelerini dahil edin, ancak maliyeti yalnızca kullanılabilir görsel sayısına bölün.',
 ],
 ],
 ],
@@ -60,8 +60,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Combien coûte une image exploitable ?',
-'a' => 'Si deux heures de location GPU, préparation comprise, donnent 40 images exploitables, la location par image revient à un vingtième du tarif horaire. Comparez les cartes à modèle, résolution et nombre d’étapes identiques.',
+'q' => 'Faut-il compter les images ratées ?',
+'a' => 'Incluez leur temps de calcul, puis divisez le coût par le nombre d’images exploitables.',
 ],
 ],
 ],
@@ -73,8 +73,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Bir yararlı şəklin xərci nə qədərdir?',
-'a' => 'Hazırlıq daxil olmaqla 2 saatlıq GPU icarəsi ilə 40 yararlı şəkil alınırsa, hər şəklin icarə xərci saatlıq tarifin iyirmidə biridir. Kartları eyni model, təsvir ölçüsü və addım sayı ilə müqayisə edin.',
+'q' => 'Uğursuz şəkillər nəzərə alınırmı?',
+'a' => 'Emal vaxtını daxil edin, lakin xərci yalnız yararlı şəkillərin sayına bölün.',
 ],
 ],
 ],
@@ -86,8 +86,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Сколько стоит одно пригодное изображение?',
-'a' => 'Если за два оплаченных часа аренды GPU с учётом настройки получилось 40 пригодных изображений, аренда на одно изображение стоит одну двадцатую часового тарифа. Сравнивайте карты при одинаковых модели, разрешении и числе шагов.',
+'q' => 'Учитывать ли неудачные изображения?',
+'a' => 'Включите время их обработки, но делите затраты только на число пригодных изображений.',
 ],
 ],
 ],
@@ -99,8 +99,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'كم تبلغ تكلفة الصورة الصالحة للاستخدام؟',
-'a' => 'إذا حصلت على ٤٠ صورة صالحة للاستخدام خلال ساعتين مدفوعتين من استئجار GPU بما فيهما وقت الإعداد، فإن حصة الصورة من الإيجار تساوي سعر الساعة مقسومًا على ٢٠. ثبّت النموذج والدقة وعدد الخطوات عند مقارنة البطاقات.',
+'q' => 'هل أحسب الصور غير الصالحة؟',
+'a' => 'أدخل وقت معالجتها ثم اقسم التكلفة على عدد الصور الصالحة فقط.',
 ],
 ],
 ],
@@ -114,8 +114,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'برای ۱۰۰۰ درخواست API چند توکن لازم است؟',
-'a' => 'با میانگین ۸۰۰ توکن ورودی و ۲۰۰ توکن خروجی، ۱۰۰۰ درخواست به ۰٫۸ میلیون توکن ورودی و ۰٫۲ میلیون توکن خروجی می‌رسد. هر مقدار را در نرخ جداگانهٔ هر میلیون توکن ضرب کنید و دو هزینه را جمع بزنید.',
+'q' => 'کدام تعرفهٔ توکن را وارد کنم؟',
+'a' => 'تعرفهٔ ورودی و خروجی همان مدل را وارد کنید. توکن‌های کش‌شده با تخفیف را جداگانه حساب کنید.',
 ],
 ],
 ],
@@ -127,8 +127,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'How many tokens do 1,000 API requests use?',
-'a' => 'At an average of 800 input and 200 output tokens per request, the batch uses 0.8 million input and 0.2 million output tokens. Multiply each by its own price per million and add the two costs.',
+'q' => 'Which token price applies?',
+'a' => 'Use the input and output rates of the same model. Separate any discounted cached tokens.',
 ],
 ],
 ],
@@ -140,8 +140,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => '1.000 API isteği kaç token tüketir?',
-'a' => 'İstek başına ortalama 800 giriş ve 200 çıkış tokenı kullanılırsa toplam tüketim 0,8 milyon giriş ve 0,2 milyon çıkış tokenıdır. Her miktarı ilgili milyon token fiyatıyla çarpıp sonuçları toplayın.',
+'q' => 'Hangi token fiyatını kullanmalıyım?',
+'a' => 'Aynı modelin giriş ve çıkış ücretlerini kullanın. İndirimli önbellek tokenlarını ayrı hesaplayın.',
 ],
 ],
 ],
@@ -153,8 +153,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Combien de jetons pour 1 000 requêtes API ?',
-'a' => 'Avec en moyenne 800 jetons en entrée et 200 en sortie par requête, le lot consomme 0,8 million en entrée et 0,2 million en sortie. Multipliez chaque quantité par son tarif au million et additionnez les deux montants.',
+'q' => 'Quel tarif appliquer aux jetons ?',
+'a' => 'Utilisez les tarifs en entrée et en sortie du même modèle. Isolez les jetons en cache à tarif réduit.',
 ],
 ],
 ],
@@ -166,8 +166,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => '1 000 API sorğusu neçə token sərf edir?',
-'a' => 'Hər sorğu orta hesabla 800 giriş və 200 çıxış tokeni sərf edirsə, cəmi 0,8 milyon giriş və 0,2 milyon çıxış tokeni işlənir. Hər miqdarı bir milyon token üçün müvafiq tarifə vurun və nəticələri toplayın.',
+'q' => 'Hansı token tarifini seçməliyəm?',
+'a' => 'Eyni modelin giriş və çıxış tariflərini götürün. Endirimli keş tokenlərini ayrıca hesablayın.',
 ],
 ],
 ],
@@ -179,8 +179,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Сколько токенов нужно для 1 000 запросов к API?',
-'a' => 'При среднем расходе 800 входных и 200 выходных токенов на запрос потребуется 0,8 млн входных и 0,2 млн выходных токенов. Умножьте каждое число на соответствующий тариф за миллион и сложите суммы.',
+'q' => 'Какой тариф выбрать для токенов?',
+'a' => 'Берите цены входа и выхода одной модели. Кэшированные токены со скидкой учитывайте отдельно.',
 ],
 ],
 ],
@@ -192,8 +192,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'كم رمزًا تستهلك ألف مطالبة عبر API؟',
-'a' => 'إذا استهلك كل طلب في المتوسط ٨٠٠ رمز إدخال و٢٠٠ رمز إخراج، فالمجموع ٠٫٨ مليون رمز إدخال و٠٫٢ مليون رمز إخراج. اضرب كل كمية في سعر المليون الخاص بها ثم اجمع التكلفتين.',
+'q' => 'أي سعر أستخدم للرموز؟',
+'a' => 'استخدم سعري الإدخال والإخراج للنموذج نفسه واحسب رموز التخزين المؤقت المخفضة بشكل منفصل.',
 ],
 ],
 ],
@@ -207,8 +207,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'برای ۵ محیط آزمایشی چند ساعت سرور لازم است؟',
-'a' => 'اگر هر ۵ سرور هم‌اندازه هم‌زمان ۳ ساعت قابل‌صورتحساب فعال باشند، هزینهٔ پردازش برابر ۱۵ برابر نرخ ساعتی یک سرور است. هزینه‌های جداگانهٔ احتمالی دیسک، IP و ترافیک را هم بررسی کنید.',
+'q' => 'چطور دو پلن را مقایسه کنم؟',
+'a' => 'پردازنده، رم، دیسک و ترافیک را یکسان بگیرید و ساعات قابل پرداخت همان ماه را مقایسه کنید.',
 ],
 ],
 ],
@@ -220,8 +220,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'How many VPS hours do five test environments use?',
-'a' => 'Five identical servers running in parallel for three billable hours each cost 15 times one server’s hourly compute rate. Check whether storage, IP addresses and traffic are billed separately.',
+'q' => 'What makes the comparison fair?',
+'a' => 'Match CPU, RAM, storage and traffic allowances. Compare billed hours within the same month.',
 ],
 ],
 ],
@@ -233,8 +233,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Beş test ortamı kaç VPS saati tüketir?',
-'a' => 'Aynı özellikte beş sunucu paralel olarak üçer saat ücretlendirilirse işlem maliyeti tek sunucunun saatlik ücretinin 15 katıdır. Disk, IP ve trafiğin ayrıca ücretlendirilip ücretlendirilmediğini kontrol edin.',
+'q' => 'Planları nasıl karşılaştırırım?',
+'a' => 'CPU, RAM, disk ve trafik kotalarını eşleştirin. Aynı ayın ücretli saatlerini karşılaştırın.',
 ],
 ],
 ],
@@ -246,8 +246,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Combien d’heures de VPS pour cinq environnements de test ?',
-'a' => 'Cinq serveurs identiques utilisés en parallèle pendant trois heures facturées chacun coûtent 15 fois le tarif horaire de calcul d’un serveur. Vérifiez les éventuels frais de stockage, d’adresse IP et de trafic.',
+'q' => 'Comment comparer les offres ?',
+'a' => 'Comparez à CPU, RAM, stockage et trafic équivalents, sur les heures facturées du même mois.',
 ],
 ],
 ],
@@ -259,8 +259,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Beş sınaq mühiti üçün neçə VPS saatı lazımdır?',
-'a' => 'Eyni xüsusiyyətli beş server paralel işləyib hər biri üçün üç saat hesablanarsa, hesablama xərci bir serverin saatlıq tarifinin 15 mislidir. Disk, IP və trafik üçün əlavə ödənişləri yoxlayın.',
+'q' => 'Planları necə müqayisə etmək olar?',
+'a' => 'CPU, RAM, disk və trafik limitlərini uyğunlaşdırın. Eyni ayda ödənişli saatları müqayisə edin.',
 ],
 ],
 ],
@@ -272,8 +272,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'Сколько часов VPS нужно для пяти тестовых сред?',
-'a' => 'Если пять одинаковых серверов работают параллельно по три оплачиваемых часа, стоимость вычислений равна 15 часовым ставкам одного сервера. Проверьте, оплачиваются ли отдельно диски, IP-адреса и трафик.',
+'q' => 'Как сравнить тарифы?',
+'a' => 'Сопоставьте CPU, память, хранилище и трафик. Считайте оплачиваемые часы за один и тот же месяц.',
 ],
 ],
 ],
@@ -285,8 +285,8 @@ return [
 ],
 'faq' => [
 0 => [
-'q' => 'كم ساعة VPS تحتاج لخمس بيئات اختبار؟',
-'a' => 'إذا شغّلت خمسة خوادم متماثلة بالتوازي لثلاث ساعات مدفوعة لكل منها، فتكلفة الحوسبة تساوي ١٥ ضعف سعر الساعة لخادم واحد. تحقّق من أي رسوم منفصلة للتخزين وعناوين IP وحركة البيانات.',
+'q' => 'كيف أقارن الخطتين؟',
+'a' => 'طابق المعالج والذاكرة والتخزين وحصة نقل البيانات وقارن الساعات المفوترة في الشهر نفسه.',
 ],
 ],
 ],
