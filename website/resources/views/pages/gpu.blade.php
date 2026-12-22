@@ -64,7 +64,7 @@
   ]];
 @endphp
 
-@section('title', __('ui.gpu_meta_t'))
+@section('title', isset($apps['gpu-comfyui']) ? __('workload.comfy_title').' — '.__('ui.brand') : __('ui.gpu_meta_t'))
 @section('description', $gpuMetaD)
 @push('head')
 @include('partials.gpu-styles')
@@ -247,6 +247,7 @@
       <div class="gpu-errors" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
     @endif
     @if($cards)
+      @include('partials.workload-picker', ['productType' => 'gpu'])
       <form class="gpu-cfg" id="gpu-configure" method="post" action="{{ lroute('gpu.order') }}">
         @csrf
 

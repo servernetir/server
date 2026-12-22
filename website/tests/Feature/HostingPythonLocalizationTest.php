@@ -173,6 +173,49 @@ class HostingPythonLocalizationTest extends TestCase
         }
     }
 
+    public function test_workload_picker_uses_native_copy_and_never_advertises_incompatible_cards(): void
+    {
+        $base = require lang_path('en/workload.php');
+        $cards = [
+            ['slug' => 'notebooks', 'gpu' => 'Notebook GPU', 'gpu_count' => 1, 'apps' => ['gpu-jupyter'], 'hourly' => '€0.11'],
+            ['slug' => 'images', 'gpu' => 'Art & Design', 'gpu_count' => 2, 'apps' => ['gpu-comfyui'], 'hourly' => '€0.22'],
+        ];
+        $apps = [
+            'gpu-comfyui' => ['label' => 'ComfyUI'],
+            'gpu-jupyter' => ['label' => 'Jupyter'],
+            'gpu-ollama' => ['label' => 'Ollama'],
+        ];
+        foreach (self::ALL_LOCALES as $locale) {
+            app()->setLocale($locale);
+            $words = require lang_path($locale.'/workload.php');
+            $this->assertSame(array_keys($base), array_keys($words));
+            foreach ($words as $key => $line) {
+                $this->assertIsString($line);
+                $this->assertNotSame('', trim($line));
+                $this->assertSame($this->placeholders($base[$key]), $this->placeholders($line));
+                if ($locale !== 'en') {
+                    $this->assertNotSame($base[$key], $line, $locale.'/'.$key);
+                }
+            }
+
+            $gpu = view('partials.workload-picker', [
+                'productType' => 'gpu', 'cards' => $cards, 'apps' => $apps, 'selectedCard' => $cards[0],
+            ])->render();
+            $this->assertStringContainsString(e($words['gpu_heading']), $gpu);
+            $this->assertStringContainsString(e($words['art_help']), $gpu);
+            $this->assertStringContainsString(e($words['code_help']), $gpu);
+            $this->assertStringNotContainsString('data-fit-key="gpu-ollama"', $gpu);
+            $this->assertStringNotContainsString('<form', $gpu);
+            $this->assertStringNotContainsString('type="submit"', $gpu);
+            $this->assertSame(2, substr_count($gpu, '<option '));
+            $this->assertMatchesRegularExpression('~id="fit-card-art"[^>]*>\s*<option value="images"[^>]*>2 × Art &amp; Design · €0.22~u', $gpu);
+            $this->assertMatchesRegularExpression('~id="fit-card-code"[^>]*>\s*<option value="notebooks"[^>]* selected>Notebook GPU · €0.11~u', $gpu);
+            $this->assertSame('', trim(view('partials.workload-picker', [
+                'productType' => 'gpu', 'cards' => [], 'apps' => $apps,
+            ])->render()));
+        }
+    }
+
     public function test_python_terminal_translates_comments_but_keeps_literal_commands(): void
     {
         $lines = config('hosting.products.python.signature.lines');
@@ -187,6 +230,15 @@ class HostingPythonLocalizationTest extends TestCase
                 default => '/__test/hosting-python/'.$locale,
             };
             $html = $this->get($path)->assertOk()->assertViewIs('pages.hosting')->getContent();
+            $words = require lang_path($locale.'/workload.php');
+            $this->assertSame(1, substr_count($html, 'id="workload-picker"'));
+            foreach (['python_heading', 'web_help', 'api_help', 'worker_help', 'plans', 'compare'] as $key) {
+                $this->assertStringContainsString(e($words[$key]), $html);
+            }
+            $count = (string) count(config('hosting.products.python.plans'));
+            $title = str_replace(':count', $locale === 'fa' ? fa_num($count) : $count, $words['python_title']);
+            $this->assertStringContainsString(e($title), $html);
+            $this->assertStringContainsString('href="#python-fit"', $html);
             preg_match('~<div class="terminal" aria-hidden="true">.*?</div>\s*</div>\s*</div>~s', $html, $match);
             $this->assertNotEmpty($match, $locale.' lost the shared terminal');
             $terminal = $match[0];
