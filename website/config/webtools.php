@@ -373,14 +373,100 @@ return [
             'fr' => ['t' => 'Conversion et calcul', 'd' => 'Dates, heures, unités et secrets'],
             'ar' => ['t' => 'التحويل والحساب', 'd' => 'التواريخ والأوقات والوحدات والقيم السرية'],
             'tools' => [
-                ...array_map(static function (array $tool): array {
-                    foreach ($tool as $lang => $value) {
-                        if (is_array($value)) {
-                            unset($tool[$lang]['copy']);
-                        }
-                    }
-                    return $tool;
-                }, require __DIR__.'/cloudcalculators.php'),
+
+'comfyui-gpu-cost' => [
+'icon' => 'clock',
+'fa' => [
+'t' => 'محاسبه هزینه GPU برای ComfyUI',
+'d' => 'زمان آماده‌سازی و اجرای دسته‌ای را جمع کنید و هزینه هر تصویر قابل استفاده را ببینید.',
+],
+'en' => [
+'t' => 'ComfyUI GPU cost calculator',
+'d' => 'Include setup and batch runtime to estimate your GPU rental cost per usable image.',
+],
+'tr' => [
+'t' => 'ComfyUI GPU maliyet hesaplayıcı',
+'d' => 'Kurulum ve işlem süresini ekleyerek kullanılabilir görsel başına GPU maliyetini hesaplayın.',
+],
+'fr' => [
+'t' => 'Calcul du coût GPU pour ComfyUI',
+'d' => 'Estimez le coût par image exploitable en comptant la préparation et le traitement du lot.',
+],
+'az' => [
+'t' => 'ComfyUI üçün GPU xərc kalkulyatoru',
+'d' => 'Hazırlıq və emal müddətini nəzərə alaraq hər yararlı şəklin xərcini hesablayın.',
+],
+'ru' => [
+'t' => 'Калькулятор стоимости GPU для ComfyUI',
+'d' => 'Учтите настройку и обработку всей серии, чтобы оценить аренду GPU на одно пригодное изображение.',
+],
+'ar' => [
+'t' => 'حاسبة تكلفة GPU لتشغيل ComfyUI',
+'d' => 'احسب تكلفة الصورة الصالحة للاستخدام مع احتساب وقت الإعداد ومعالجة الدفعة.',
+],
+],
+'ai-token-cost' => [
+'icon' => 'clock',
+'fa' => [
+'t' => 'محاسبه هزینه توکن API هوش مصنوعی',
+'d' => 'هزینه ورودی و خروجی را با نرخ جداگانه برای یک دسته درخواست تخمین بزنید.',
+],
+'en' => [
+'t' => 'AI API token cost calculator',
+'d' => 'Estimate a batch of requests with separate input and output token prices.',
+],
+'tr' => [
+'t' => 'Yapay zekâ API token maliyeti',
+'d' => 'Giriş ve çıkış token fiyatlarıyla toplu istek maliyetini hesaplayın.',
+],
+'fr' => [
+'t' => 'Calcul du coût des jetons API IA',
+'d' => 'Estimez le coût d’un lot de requêtes avec des tarifs distincts en entrée et en sortie.',
+],
+'az' => [
+'t' => 'Süni intellekt API token kalkulyatoru',
+'d' => 'Giriş və çıxış tokenlərinin ayrı tarifləri ilə sorğuların xərcini hesablayın.',
+],
+'ru' => [
+'t' => 'Калькулятор стоимости токенов API ИИ',
+'d' => 'Рассчитайте стоимость серии запросов по отдельным тарифам на входные и выходные токены.',
+],
+'ar' => [
+'t' => 'حاسبة تكلفة رموز API للذكاء الاصطناعي',
+'d' => 'قدّر تكلفة مجموعة طلبات باستخدام سعر مختلف لرموز الإدخال والإخراج.',
+],
+],
+'vps-hourly-vs-monthly' => [
+'icon' => 'clock',
+'fa' => [
+'t' => 'مقایسه هزینه VPS ساعتی و ماهانه',
+'d' => 'برای دو سرور هم‌مشخصات محاسبه کنید از چند ساعت به بعد پلن ماهانه به‌صرفه‌تر است.',
+],
+'en' => [
+'t' => 'Hourly vs monthly VPS calculator',
+'d' => 'Compare equivalent plans and find how many hours make a monthly VPS worthwhile.',
+],
+'tr' => [
+'t' => 'Saatlik ve aylık VPS karşılaştırması',
+'d' => 'Aynı özelliklerdeki iki planı karşılaştırıp aylık VPS için başabaş noktasını bulun.',
+],
+'fr' => [
+'t' => 'VPS à l’heure ou au mois',
+'d' => 'Comparez deux offres équivalentes et trouvez le seuil de rentabilité du forfait mensuel.',
+],
+'az' => [
+'t' => 'Saatlıq və aylıq VPS müqayisəsi',
+'d' => 'Eyni resurslu iki planın xərclərinin neçə saatdan sonra bərabər olduğunu hesablayın.',
+],
+'ru' => [
+'t' => 'Сравнение почасовой и месячной аренды VPS',
+'d' => 'Узнайте, при скольких часах работы сравняются расходы на два тарифа с одинаковыми ресурсами.',
+],
+'ar' => [
+'t' => 'مقارنة تكلفة VPS بالساعة وبالشهر',
+'d' => 'احسب عدد الساعات التي تتساوى عندها تكلفة خطتين بالمواصفات نفسها.',
+],
+],
                 'jalali-converter' => [
                     'icon' => 'clock',
                     'fa' => ['t' => 'تبدیل تاریخ شمسی به میلادی و برعکس', 'd' => 'تاریخ تولد یا هر تاریخ شمسی و میلادی را آنلاین تبدیل کنید؛ روز هفته و تاریخ معادل را ببینید. مبدل هجری شمسی رایگان، بدون ارسال تاریخ به سرور.'],
