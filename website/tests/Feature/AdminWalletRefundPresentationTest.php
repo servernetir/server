@@ -216,6 +216,11 @@ class AdminWalletRefundPresentationTest extends TestCase
             'size' => 1024, 'sha256' => str_repeat('a', 64),
         ]);
         $liveAccount = (new FinanceAccount)->forceFill(['id' => 502, 'name' => 'Synthetic renamed live account', 'type' => 'partner', 'currency_code' => 'IRR', 'owner_name' => 'Synthetic current owner']);
+        if ($status === 'approved') {
+            $this->assertTrue($refund->canRecordPayout(auth('web')->user()));
+            $this->assertFalse($refund->canRecordPayout($this->reviewer));
+        }
+
         return [view('admin.wallet-refund', [
             'refund' => $refund, 'events' => $events, 'accounts' => collect([$this->company, $this->partner]),
             'payments' => collect([(new Payment)->forceFill(['id' => 801, 'amount' => 90000, 'currency_code' => 'IRT', 'gateway' => 'mellat'])]),

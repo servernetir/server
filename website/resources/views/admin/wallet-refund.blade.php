@@ -106,7 +106,7 @@
         </section>
       @endif
 
-      @if($refund->status === 'approved' && !$refund->canRecordPayout(request()->user()))
+      @if($refund->status === 'approved' && !$refund->canRecordPayout(auth('web')->user()))
         <p class="ar-callout" role="status">{{ __('refund.independent_payer') }}</p>
       @elseif($refund->status === 'approved')
         <section class="ar-card ar-card-primary" id="ar-payout" aria-labelledby="ar-payout-title">
