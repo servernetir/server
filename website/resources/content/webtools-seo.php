@@ -11,7 +11,286 @@
  */
 
 return [
-    ...(require __DIR__.'/calculator-guides.php'),
+
+'comfyui-gpu-cost' => [
+'fa' => [
+'intro' => 'نرخ‌ها نمونه‌اند. از یک واحد پول استفاده کنید. هزینه‌های جانبی و گرد کردن زمان لحاظ نشده‌اند.',
+'steps' => [
+0 => 'هزینه کل = نرخ ساعتی GPU × (آماده‌سازی (دقیقه) + اجرای پردازش (دقیقه)) ÷ 60',
+1 => 'هزینه هر تصویر = هزینه کل ÷ تصاویر قابل استفاده',
+],
+'faq' => [
+0 => [
+'q' => 'هزینهٔ هر تصویر قابل استفاده چقدر است؟',
+'a' => 'اگر ۲ ساعت اجارهٔ GPU با احتساب زمان آماده‌سازی، ۴۰ تصویر قابل استفاده بدهد، سهم اجاره برای هر تصویر یک‌بیستم نرخ ساعتی است. برای مقایسهٔ دو کارت، مدل، وضوح و تعداد مراحل را ثابت نگه دارید.',
+],
+],
+],
+'en' => [
+'intro' => 'Sample rates. Use one currency. Extras and billing increments are excluded.',
+'steps' => [
+0 => 'Total cost = Hourly GPU rate × (Setup (min) + Processing (min)) ÷ 60',
+1 => 'Cost per image = Total cost ÷ Usable images',
+],
+'faq' => [
+0 => [
+'q' => 'What does one usable image cost?',
+'a' => 'If two billed GPU hours including setup yield 40 usable images, rental per image is one twentieth of the hourly rate. Compare cards with the same model, resolution and step count.',
+],
+],
+],
+'tr' => [
+'intro' => 'Fiyatlar örnektir. Tek para birimi kullanın. Ek ücretler ve süre yuvarlaması hariçtir.',
+'steps' => [
+0 => 'Toplam maliyet = Saatlik GPU ücreti × (Kurulum (dk) + İşlem (dk)) ÷ 60',
+1 => 'Görsel başına maliyet = Toplam maliyet ÷ Kullanılabilir görsel',
+],
+'faq' => [
+0 => [
+'q' => 'Kullanılabilir bir görselin maliyeti nedir?',
+'a' => 'Kurulum dahil 2 saatlik GPU kiralamasından 40 kullanılabilir görsel çıkarsa görsel başına kira, saatlik ücretin yirmide biridir. Kartları aynı model, çözünürlük ve adım sayısıyla karşılaştırın.',
+],
+],
+],
+'fr' => [
+'intro' => 'Tarifs fictifs. Utilisez une seule devise. Hors frais annexes et arrondis de durée.',
+'steps' => [
+0 => 'Coût total = Tarif horaire GPU × (Préparation (min) + Traitement (min)) ÷ 60',
+1 => 'Coût par image = Coût total ÷ Images exploitables',
+],
+'faq' => [
+0 => [
+'q' => 'Combien coûte une image exploitable ?',
+'a' => 'Si deux heures de location GPU, préparation comprise, donnent 40 images exploitables, la location par image revient à un vingtième du tarif horaire. Comparez les cartes à modèle, résolution et nombre d’étapes identiques.',
+],
+],
+],
+'az' => [
+'intro' => 'Qiymətlər nümunədir. Bir valyutadan istifadə edin. Əlavə xərclər və vaxtın yuvarlaqlaşdırılması nəzərə alınmır.',
+'steps' => [
+0 => 'Ümumi xərc = GPU saatlıq tarifi × (Hazırlıq (dəq) + Emal (dəq)) ÷ 60',
+1 => 'Bir şəklin xərci = Ümumi xərc ÷ Yararlı şəkillər',
+],
+'faq' => [
+0 => [
+'q' => 'Bir yararlı şəklin xərci nə qədərdir?',
+'a' => 'Hazırlıq daxil olmaqla 2 saatlıq GPU icarəsi ilə 40 yararlı şəkil alınırsa, hər şəklin icarə xərci saatlıq tarifin iyirmidə biridir. Kartları eyni model, təsvir ölçüsü və addım sayı ilə müqayisə edin.',
+],
+],
+],
+'ru' => [
+'intro' => 'Цены для примера. Используйте одну валюту. Доплаты и округление времени не учитываются.',
+'steps' => [
+0 => 'Общая стоимость = Цена часа GPU × (Настройка (мин) + Обработка (мин)) ÷ 60',
+1 => 'Цена изображения = Общая стоимость ÷ Пригодные изображения',
+],
+'faq' => [
+0 => [
+'q' => 'Сколько стоит одно пригодное изображение?',
+'a' => 'Если за два оплаченных часа аренды GPU с учётом настройки получилось 40 пригодных изображений, аренда на одно изображение стоит одну двадцатую часового тарифа. Сравнивайте карты при одинаковых модели, разрешении и числе шагов.',
+],
+],
+],
+'ar' => [
+'intro' => 'الأسعار أمثلة. استخدم عملة واحدة. لا يشمل الحساب الرسوم الإضافية أو تقريب الوقت.',
+'steps' => [
+0 => 'التكلفة الإجمالية = سعر ساعة GPU × (الإعداد بالدقائق + المعالجة بالدقائق) ÷ 60',
+1 => 'تكلفة الصورة = التكلفة الإجمالية ÷ الصور الصالحة',
+],
+'faq' => [
+0 => [
+'q' => 'كم تبلغ تكلفة الصورة الصالحة للاستخدام؟',
+'a' => 'إذا حصلت على ٤٠ صورة صالحة للاستخدام خلال ساعتين مدفوعتين من استئجار GPU بما فيهما وقت الإعداد، فإن حصة الصورة من الإيجار تساوي سعر الساعة مقسومًا على ٢٠. ثبّت النموذج والدقة وعدد الخطوات عند مقارنة البطاقات.',
+],
+],
+],
+],
+'ai-token-cost' => [
+'fa' => [
+'intro' => 'نرخ‌ها نمونه‌اند. از یک واحد پول استفاده کنید. هزینه‌های جانبی و گرد کردن زمان لحاظ نشده‌اند.',
+'steps' => [
+0 => 'هزینه هر درخواست = (میانگین توکن ورودی × نرخ یک میلیون توکن ورودی + میانگین توکن خروجی × نرخ یک میلیون توکن خروجی) ÷ 1 000 000',
+1 => 'هزینه کل = تعداد درخواست × هزینه هر درخواست',
+],
+'faq' => [
+0 => [
+'q' => 'برای ۱۰۰۰ درخواست API چند توکن لازم است؟',
+'a' => 'با میانگین ۸۰۰ توکن ورودی و ۲۰۰ توکن خروجی، ۱۰۰۰ درخواست به ۰٫۸ میلیون توکن ورودی و ۰٫۲ میلیون توکن خروجی می‌رسد. هر مقدار را در نرخ جداگانهٔ هر میلیون توکن ضرب کنید و دو هزینه را جمع بزنید.',
+],
+],
+],
+'en' => [
+'intro' => 'Sample rates. Use one currency. Extras and billing increments are excluded.',
+'steps' => [
+0 => 'Cost per request = (Average input tokens × Price per million input tokens + Average output tokens × Price per million output tokens) ÷ 1 000 000',
+1 => 'Total cost = Requests × Cost per request',
+],
+'faq' => [
+0 => [
+'q' => 'How many tokens do 1,000 API requests use?',
+'a' => 'At an average of 800 input and 200 output tokens per request, the batch uses 0.8 million input and 0.2 million output tokens. Multiply each by its own price per million and add the two costs.',
+],
+],
+],
+'tr' => [
+'intro' => 'Fiyatlar örnektir. Tek para birimi kullanın. Ek ücretler ve süre yuvarlaması hariçtir.',
+'steps' => [
+0 => 'İstek başına maliyet = (Ortalama giriş tokenı × Milyon giriş tokenı fiyatı + Ortalama çıkış tokenı × Milyon çıkış tokenı fiyatı) ÷ 1 000 000',
+1 => 'Toplam maliyet = İstek sayısı × İstek başına maliyet',
+],
+'faq' => [
+0 => [
+'q' => '1.000 API isteği kaç token tüketir?',
+'a' => 'İstek başına ortalama 800 giriş ve 200 çıkış tokenı kullanılırsa toplam tüketim 0,8 milyon giriş ve 0,2 milyon çıkış tokenıdır. Her miktarı ilgili milyon token fiyatıyla çarpıp sonuçları toplayın.',
+],
+],
+],
+'fr' => [
+'intro' => 'Tarifs fictifs. Utilisez une seule devise. Hors frais annexes et arrondis de durée.',
+'steps' => [
+0 => 'Coût par requête = (Jetons en entrée en moyenne × Prix du million en entrée + Jetons en sortie en moyenne × Prix du million en sortie) ÷ 1 000 000',
+1 => 'Coût total = Requêtes × Coût par requête',
+],
+'faq' => [
+0 => [
+'q' => 'Combien de jetons pour 1 000 requêtes API ?',
+'a' => 'Avec en moyenne 800 jetons en entrée et 200 en sortie par requête, le lot consomme 0,8 million en entrée et 0,2 million en sortie. Multipliez chaque quantité par son tarif au million et additionnez les deux montants.',
+],
+],
+],
+'az' => [
+'intro' => 'Qiymətlər nümunədir. Bir valyutadan istifadə edin. Əlavə xərclər və vaxtın yuvarlaqlaşdırılması nəzərə alınmır.',
+'steps' => [
+0 => 'Bir sorğunun xərci = (Orta giriş tokeni × Milyon giriş tokeninin qiyməti + Orta çıxış tokeni × Milyon çıxış tokeninin qiyməti) ÷ 1 000 000',
+1 => 'Ümumi xərc = Sorğu sayı × Bir sorğunun xərci',
+],
+'faq' => [
+0 => [
+'q' => '1 000 API sorğusu neçə token sərf edir?',
+'a' => 'Hər sorğu orta hesabla 800 giriş və 200 çıxış tokeni sərf edirsə, cəmi 0,8 milyon giriş və 0,2 milyon çıxış tokeni işlənir. Hər miqdarı bir milyon token üçün müvafiq tarifə vurun və nəticələri toplayın.',
+],
+],
+],
+'ru' => [
+'intro' => 'Цены для примера. Используйте одну валюту. Доплаты и округление времени не учитываются.',
+'steps' => [
+0 => 'Цена запроса = (Входных токенов в среднем × Цена за миллион входных + Выходных токенов в среднем × Цена за миллион выходных) ÷ 1 000 000',
+1 => 'Общая стоимость = Число запросов × Цена запроса',
+],
+'faq' => [
+0 => [
+'q' => 'Сколько токенов нужно для 1 000 запросов к API?',
+'a' => 'При среднем расходе 800 входных и 200 выходных токенов на запрос потребуется 0,8 млн входных и 0,2 млн выходных токенов. Умножьте каждое число на соответствующий тариф за миллион и сложите суммы.',
+],
+],
+],
+'ar' => [
+'intro' => 'الأسعار أمثلة. استخدم عملة واحدة. لا يشمل الحساب الرسوم الإضافية أو تقريب الوقت.',
+'steps' => [
+0 => 'تكلفة الطلب = (متوسط رموز الإدخال × سعر مليون رمز إدخال + متوسط رموز الإخراج × سعر مليون رمز إخراج) ÷ 1 000 000',
+1 => 'التكلفة الإجمالية = عدد الطلبات × تكلفة الطلب',
+],
+'faq' => [
+0 => [
+'q' => 'كم رمزًا تستهلك ألف مطالبة عبر API؟',
+'a' => 'إذا استهلك كل طلب في المتوسط ٨٠٠ رمز إدخال و٢٠٠ رمز إخراج، فالمجموع ٠٫٨ مليون رمز إدخال و٠٫٢ مليون رمز إخراج. اضرب كل كمية في سعر المليون الخاص بها ثم اجمع التكلفتين.',
+],
+],
+],
+],
+'vps-hourly-vs-monthly' => [
+'fa' => [
+'intro' => 'نرخ‌ها نمونه‌اند. از یک واحد پول استفاده کنید. هزینه‌های جانبی و گرد کردن زمان لحاظ نشده‌اند.',
+'steps' => [
+0 => 'ساعت سربه‌سر = هزینه ماهانه ÷ نرخ ساعتی',
+1 => 'هزینه کل (نرخ ساعتی) = نرخ ساعتی × ساعت مصرف ماه',
+],
+'faq' => [
+0 => [
+'q' => 'برای ۵ محیط آزمایشی چند ساعت سرور لازم است؟',
+'a' => 'اگر هر ۵ سرور هم‌اندازه هم‌زمان ۳ ساعت قابل‌صورتحساب فعال باشند، هزینهٔ پردازش برابر ۱۵ برابر نرخ ساعتی یک سرور است. هزینه‌های جداگانهٔ احتمالی دیسک، IP و ترافیک را هم بررسی کنید.',
+],
+],
+],
+'en' => [
+'intro' => 'Sample rates. Use one currency. Extras and billing increments are excluded.',
+'steps' => [
+0 => 'Break-even hours = Monthly price ÷ Hourly rate',
+1 => 'Total cost (Hourly rate) = Hourly rate × Hours this month',
+],
+'faq' => [
+0 => [
+'q' => 'How many VPS hours do five test environments use?',
+'a' => 'Five identical servers running in parallel for three billable hours each cost 15 times one server’s hourly compute rate. Check whether storage, IP addresses and traffic are billed separately.',
+],
+],
+],
+'tr' => [
+'intro' => 'Fiyatlar örnektir. Tek para birimi kullanın. Ek ücretler ve süre yuvarlaması hariçtir.',
+'steps' => [
+0 => 'Başabaş noktası (saat) = Aylık ücret ÷ Saatlik ücret',
+1 => 'Toplam maliyet (Saatlik ücret) = Saatlik ücret × Aylık kullanım saati',
+],
+'faq' => [
+0 => [
+'q' => 'Beş test ortamı kaç VPS saati tüketir?',
+'a' => 'Aynı özellikte beş sunucu paralel olarak üçer saat ücretlendirilirse işlem maliyeti tek sunucunun saatlik ücretinin 15 katıdır. Disk, IP ve trafiğin ayrıca ücretlendirilip ücretlendirilmediğini kontrol edin.',
+],
+],
+],
+'fr' => [
+'intro' => 'Tarifs fictifs. Utilisez une seule devise. Hors frais annexes et arrondis de durée.',
+'steps' => [
+0 => 'Seuil en heures = Tarif mensuel ÷ Tarif horaire',
+1 => 'Coût total (Tarif horaire) = Tarif horaire × Heures ce mois-ci',
+],
+'faq' => [
+0 => [
+'q' => 'Combien d’heures de VPS pour cinq environnements de test ?',
+'a' => 'Cinq serveurs identiques utilisés en parallèle pendant trois heures facturées chacun coûtent 15 fois le tarif horaire de calcul d’un serveur. Vérifiez les éventuels frais de stockage, d’adresse IP et de trafic.',
+],
+],
+],
+'az' => [
+'intro' => 'Qiymətlər nümunədir. Bir valyutadan istifadə edin. Əlavə xərclər və vaxtın yuvarlaqlaşdırılması nəzərə alınmır.',
+'steps' => [
+0 => 'Bərabərlik həddi (saat) = Aylıq qiymət ÷ Saatlıq tarif',
+1 => 'Ümumi xərc (Saatlıq tarif) = Saatlıq tarif × Ay ərzində saatlar',
+],
+'faq' => [
+0 => [
+'q' => 'Beş sınaq mühiti üçün neçə VPS saatı lazımdır?',
+'a' => 'Eyni xüsusiyyətli beş server paralel işləyib hər biri üçün üç saat hesablanarsa, hesablama xərci bir serverin saatlıq tarifinin 15 mislidir. Disk, IP və trafik üçün əlavə ödənişləri yoxlayın.',
+],
+],
+],
+'ru' => [
+'intro' => 'Цены для примера. Используйте одну валюту. Доплаты и округление времени не учитываются.',
+'steps' => [
+0 => 'Порог в часах = Цена месяца ÷ Цена часа',
+1 => 'Общая стоимость (Цена часа) = Цена часа × Часов за месяц',
+],
+'faq' => [
+0 => [
+'q' => 'Сколько часов VPS нужно для пяти тестовых сред?',
+'a' => 'Если пять одинаковых серверов работают параллельно по три оплачиваемых часа, стоимость вычислений равна 15 часовым ставкам одного сервера. Проверьте, оплачиваются ли отдельно диски, IP-адреса и трафик.',
+],
+],
+],
+'ar' => [
+'intro' => 'الأسعار أمثلة. استخدم عملة واحدة. لا يشمل الحساب الرسوم الإضافية أو تقريب الوقت.',
+'steps' => [
+0 => 'ساعات التعادل = السعر الشهري ÷ سعر الساعة',
+1 => 'التكلفة الإجمالية (سعر الساعة) = سعر الساعة × ساعات الاستخدام في الشهر',
+],
+'faq' => [
+0 => [
+'q' => 'كم ساعة VPS تحتاج لخمس بيئات اختبار؟',
+'a' => 'إذا شغّلت خمسة خوادم متماثلة بالتوازي لثلاث ساعات مدفوعة لكل منها، فتكلفة الحوسبة تساوي ١٥ ضعف سعر الساعة لخادم واحد. تحقّق من أي رسوم منفصلة للتخزين وعناوين IP وحركة البيانات.',
+],
+],
+],
+],
 
     // ═══════════════════════ متن و کد ═══════════════════════
 
