@@ -4,14 +4,38 @@
     $t = lc($tool);
     $c = lc($cat);
     $url = url()->current();
+    $isDateTool = isset(config('calendar.tools', [])[$slug]);
+    if (isset($t['copy'])) { $siblings = array_filter($siblings, fn($item) => isset($item['en']['copy'])); }
+    if ($isDateTool) {
+        $siblings = [];
+    }
 @endphp
 
-@section('title', $t['t'].' — '.__('ui.wt_free').' — '.__('ui.brand'))
+@section('title', $t['t'].($isDateTool ? '' : ' — '.__('ui.wt_free')).' — '.__('ui.brand'))
 @section('description', $t['d'])
 
+@push('head')
+<style>
+.wt-layout>.wt-main:only-child{grid-column:1/-1}
+.wt-layout .wt-pane,.wt-layout .wt-two>*{min-width:0}
+@media(max-width:600px){
+.wt-wrap:not(.wt-date) .wt-main .wt-app{padding:clamp(10px,3vw,16px)}
+.wt-wrap .sn-cost-page .wt-main .wt-app{padding:0}
+.wt-main .wt-two,.wt-main .wt-io{grid-template-columns:minmax(0,1fr)}
+.wt-main .wt-app :is(.wt-fields,.wt-bar,.wt-range,.wt-chk,.csl-seg,.wt-pane,.wt-input-lg,.wt-select,.btn){max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.wt-main .wt-app :is(.wt-range,.csl-seg){flex-wrap:wrap}
+.wt-main .wt-range input[type=range]{max-width:100%;min-width:0;flex:1 1 130px}
+.wt-main .wt-out-row{flex-wrap:wrap;gap:8px 12px;padding:12px;min-width:0}
+.wt-main .wt-out-row span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.wt-main .wt-out-row b{min-width:0;flex:1 1 105px;overflow-wrap:anywhere}
+.wt-main .wt-out-row .wt-mini{max-width:100%;white-space:normal;min-height:36px}
+.wt-main .wt-bar .btn{white-space:normal;height:auto;min-height:44px}
+}
+</style>
+@endpush
 @section('content')
 
-<section class="wt-wrap">
+<section class="wt-wrap{{ $isDateTool ? ' wt-date' : '' }}">
   <div class="container">
 
     <nav class="blog-crumbs">
@@ -20,7 +44,22 @@
       <span>{{ $c['t'] }}</span>
     </nav>
 
-    <div class="wt-layout">
+    @if(isset($t['copy']))
+<style>
+.wt-wrap .wt-layout.sn-cost-page{display:block;width:100%;min-width:0}
+.sn-cost-page .wt-main{width:100%;max-width:none;overflow-wrap:anywhere}
+.sn-cost-page .wt-head>div{flex:1 1 24rem;min-width:0}
+.sn-cost-page .wt-head p{max-width:none}
+.sn-cost-page .wt-app{padding:0;background:transparent;border:none}
+.sn-cost-page .wt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sn-cost-page #sncost label,.sn-cost-page #sncost input{min-width:0}
+@media(max-width:680px){
+.sn-cost-page .wt-grid,.sn-cost-page #sncost .fields,.sn-cost-page #sncost .results{grid-template-columns:minmax(0,1fr)}
+.sn-cost-page .wt-head>div{flex-basis:100%}
+}
+</style>
+@endif
+    <div class="wt-layout{{ isset($t['copy']) ? ' sn-cost-page' : '' }}">
     <div class="wt-main">
 
     <div class="wt-head">
@@ -32,11 +71,13 @@
       <span class="wt-free"><svg class="icon"><use href="#i-check"/></svg>{{ __('ui.wt_free') }}</span>
     </div>
 
+    @unless($isDateTool || isset($t['copy']))
     <div class="wt-note">
       <svg class="icon"><use href="#i-lock"/></svg>
       <span>{{ __('ui.wt_privacy') }}</span>
     </div>
 
+    @endunless
     {{-- ============ خودِ ابزار ============ --}}
     <div class="wt-app">
       @includeIf('webtools.'.$slug)
@@ -79,7 +120,9 @@
     </div>
     @endif
 
+    @unless(isset($t['copy']))
     @include('partials.tool-next-step')
+    @endunless
 
     {{-- ابزارهای هم‌گروه --}}
     @if(count($siblings))
@@ -100,7 +143,9 @@
 
     </div>{{-- /.wt-main --}}
 
+    @unless($isDateTool || isset($t['copy']))
     @include('partials.webtool-sidebar')
+    @endunless
 
     </div>{{-- /.wt-layout --}}
 
@@ -110,7 +155,7 @@
 <script type="application/ld+json">{!! json_encode([
     '@'.'context' => 'https://schema.org', '@type' => 'WebApplication',
     'name' => $t['t'], 'description' => $t['d'], 'url' => $url,
-    'applicationCategory' => 'DeveloperApplication',
+    'applicationCategory' => $isDateTool ? 'UtilitiesApplication' : 'DeveloperApplication',
     'operatingSystem' => 'Any', 'inLanguage' => app()->getLocale(),
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'IRR'],
     'publisher' => ['@'.'id' => rtrim((string) config('app.url'), '/').'/#organization'],
@@ -132,7 +177,7 @@
 <script type="application/ld+json">{!! json_encode([
     '@'.'context' => 'https://schema.org', '@type' => 'HowTo',
     'name' => __('ui.wt_howto', ['tool' => $t['t']]),
-    'totalTime' => 'PT2M',
+    ...($isDateTool ? [] : ['totalTime' => 'PT2M']),
     'step' => array_map(fn ($s, $i) => [
         '@type' => 'HowToStep', 'position' => $i + 1, 'text' => $s,
     ], $seo['steps'], array_keys($seo['steps'])),
@@ -150,6 +195,7 @@
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
 <script>
+@unless($isDateTool || isset($t['copy']))
 /* کمکی مشترک همه‌ی ابزارها: کپی در کلیپ‌بورد با بازخورد */
 if (window.ServerNetAnalytics) {
   window.ServerNetAnalytics.useTool('{{ addslashes($t['t']) }}', '{{ addslashes($c['t']) }}');
@@ -165,5 +211,6 @@ window.wtCopy = function (btn, text) {
     setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1400);
   }).catch(() => {});
 };
+@endunless
 </script>
 @endsection
