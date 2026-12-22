@@ -5,7 +5,11 @@
     $c = lc($cat);
     $url = url()->current();
     $isDateTool = isset(config('calendar.tools', [])[$slug]);
-    if (isset($t['copy'])) { $siblings = array_filter($siblings, fn($item) => isset($item['en']['copy'])); }
+    $calculators = config('cloudcalculators', []);
+    if (isset($calculators[$slug][app()->getLocale()]['copy'])) {
+        $t['copy'] = $calculators[$slug][app()->getLocale()]['copy'];
+        $siblings = array_intersect_key($siblings, $calculators);
+    }
     if ($isDateTool) {
         $siblings = [];
     }
@@ -120,9 +124,7 @@
     </div>
     @endif
 
-    @unless(isset($t['copy']))
     @include('partials.tool-next-step')
-    @endunless
 
     {{-- ابزارهای هم‌گروه --}}
     @if(count($siblings))
