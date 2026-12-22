@@ -373,7 +373,14 @@ return [
             'fr' => ['t' => 'Conversion et calcul', 'd' => 'Dates, heures, unités et secrets'],
             'ar' => ['t' => 'التحويل والحساب', 'd' => 'التواريخ والأوقات والوحدات والقيم السرية'],
             'tools' => [
-                ...(require __DIR__.'/cloudcalculators.php'),
+                ...array_map(static function (array $tool): array {
+                    foreach ($tool as $lang => $value) {
+                        if (is_array($value)) {
+                            unset($tool[$lang]['copy']);
+                        }
+                    }
+                    return $tool;
+                }, require __DIR__.'/cloudcalculators.php'),
                 'jalali-converter' => [
                     'icon' => 'clock',
                     'fa' => ['t' => 'تبدیل تاریخ شمسی به میلادی و برعکس', 'd' => 'تاریخ تولد یا هر تاریخ شمسی و میلادی را آنلاین تبدیل کنید؛ روز هفته و تاریخ معادل را ببینید. مبدل هجری شمسی رایگان، بدون ارسال تاریخ به سرور.'],
