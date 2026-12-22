@@ -14,6 +14,12 @@
       $product[app()->getLocale()]['seo_t'] = $hostingSeo['title'];
       $product[app()->getLocale()]['seo_d'] = $hostingSeo['description'];
   }
+  if (($category ?? '') === 'hosting' && $slug === 'python' && count($product['plans']) > 1) {
+      $planCount = count($product['plans']);
+      $product[app()->getLocale()]['seo_t'] = __('workload.python_title', [
+          'count' => app()->getLocale() === 'fa' ? fa_num((string) $planCount) : $planCount,
+      ]);
+  }
   $countryIso = ($category ?? '') === 'vps' ? \App\Services\Cloud\CloudCountry::isoForSlug($slug ?? '') : null;
   $countrySeo = $countryIso ? app(\App\Services\Cloud\CountryLandingSeo::class)->content($countryIso) : null;
   if ($countrySeo) {
@@ -182,6 +188,12 @@
     @include('partials.atlas-product-stage', ['atlasStage'=>in_array($category, ['vps','dedicated']) ? $category : 'hosting'])
   </div>
 </section>
+@if($category === 'hosting' && $slug === 'python')
+  <div class="container">
+    @include('partials.workload-picker', ['productType' => 'python'])
+  </div>
+@endif
+
 @if($category === 'hosting' && $slug === 'email')
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/email-showcase.css') }}">
