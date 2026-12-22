@@ -100,13 +100,22 @@ jobs:
           # Security blocking and automatic auditing remain enabled.
           command=["composer","update","--no-install","--no-scripts","--no-plugins","--no-interaction","--no-progress","--prefer-dist"]
           command += ["--with="+n+":"+v[1] for n,v in sorted(expected.items())]
-          subprocess.run(command,cwd=root,check=True)
+          receipt_path=root/"identity-receipt.json"
+          receipt={"state":"resolution_pending","production_install_authorized":False}
+          receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          completed=subprocess.run(command,cwd=root,check=False)
+          if completed.returncode:
+              receipt.update(state="resolution_blocked",resolver_exit=completed.returncode)
+              receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+              raise RuntimeError("Dependency resolution blocked; no candidate lock retained")
           require(sha(root/"composer.json")==sha(src/"composer.json"),"manifest changed")
           result=records(json.loads((root/"composer.lock").read_text()))
           require(result==expected,"resolved package scope/version/source identity mismatch")
           digest=sha(root/"composer.lock")
           receipt={"identities":len(result),"exact_observed_lock_sha256":digest=="6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2","candidate_sha256":digest,"production_install_authorized":False}
-          (root/"identity-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          receipt["state"]="identity_verified"
+          shutil.copyfile(root/"composer.lock",root/"verified-identity-candidate.lock")
+          receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
           print(json.dumps(receipt,sort_keys=True))
           PY
       - name: Fresh complete locked audit and isolated compatibility
@@ -148,7 +157,7 @@ jobs:
         with:
           name: observed-production-lock-reconciliation-20261222
           path: |
-            ${{ runner.temp }}/observed-lock/composer.lock
+            ${{ runner.temp }}/observed-lock/verified-identity-candidate.lock
             ${{ runner.temp }}/observed-lock/identity-receipt.json
           if-no-files-found: warn
           retention-days: 7
