@@ -867,6 +867,11 @@ class SiteController extends Controller
                 // Informational pages can be indexed while a route is preparing. Retired models cannot.
                 if (\App\Services\Ai\AiModelPage::indexable($aiModel)) {
                     $add('ai.model', $aiModel->slug);
+                    foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $language) {
+                        if ($location = \App\Support\LocalizedPublicDetails::link($language, 'ai.model', [$aiModel->slug])) {
+                            $urls[] = ['loc' => $location, 'lastmod' => null];
+                        }
+                    }
                 }
             }
         }
