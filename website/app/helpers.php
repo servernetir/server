@@ -598,6 +598,14 @@ if (! function_exists('blog_related_product')) {
         $kind = (string) ($map['kind'] ?? '');
         $slug = (string) ($map['slug'] ?? '');
 
+        if ($kind === 'hourly') {
+            return [
+                'href'  => lroute('vps.hourly'),
+                'title' => __('ui.hv_badge'),
+                'desc'  => __('ui.hv_lead'),
+            ];
+        }
+
         if ($kind === 'gpu') {
             return [
                 'href'  => lroute('gpu'),

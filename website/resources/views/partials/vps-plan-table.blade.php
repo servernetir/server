@@ -20,6 +20,16 @@
   @else
   <div class="section-head"><span class="badge">{{ __('vps-catalog.live') }}</span><h2>{{ __('vps-catalog.plans') }}</h2><p>{{ __('vps-catalog.intro') }}</p></div>
   @if($vpsRows)
+  @php
+    // Match the browser's order before it hydrates the first 50 visible plans.
+    if ($hourlyPage) {
+        $byHour = static fn (array $row): array => [
+            ($row['hourly_sort'] ?? $row['hourly']) ?: PHP_INT_MAX,
+            $row['monthly'],
+        ];
+        usort($vpsRows, static fn (array $a, array $b): int => $byHour($a) <=> $byHour($b));
+    }
+  @endphp
   <form class="vpsc-filters" data-vps-filters role="search">
     <label>{{ __('vps-catalog.search') }}<input type="search" data-vps-search placeholder="{{ __('vps-catalog.search_hint') }}"></label>
     @if($hourlyPage)<label>{{ __('vps-catalog.country') }}<select data-vps-country><option value="">{{ __('vps-catalog.all') }}</option>@foreach(collect($vpsRows)->unique('country')->sortBy('country_label') as $r)<option value="{{ $r['country'] }}">{{ $r['country_label'] }}</option>@endforeach</select></label>@endif
@@ -28,7 +38,7 @@
     <label>{{ __('vps-catalog.ram') }}<select data-vps-ram><option value="">{{ __('vps-catalog.all') }}</option>@foreach(collect($vpsRows)->unique('ram_mb')->sortBy('ram_mb') as $r)<option value="{{ $r['ram_mb'] }}">{{ $r['ram'] }}</option>@endforeach</select></label>
     @if(collect($vpsRows)->contains('unmetered', true))<label>{{ __('vps-catalog.traffic_filter') }}<select data-vps-traffic><option value="">{{ __('vps-catalog.all') }}</option><option value="unmetered">{{ __('vps-catalog.unmetered_only') }}</option></select></label>@endif
     <label>{{ __('vps-catalog.billing') }}<select data-vps-billing><option value="">{{ __('vps-catalog.all') }}</option><option value="hourly">{{ __('vps-catalog.hourly') }}</option><option value="monthly">{{ __('vps-catalog.monthly_only') }}</option></select></label>
-    <label>{{ __('vps-catalog.sort') }}<select data-vps-sort><option value="monthly">{{ __('vps-catalog.monthly_price') }}</option><option value="hourly">{{ __('vps-catalog.hourly_price') }}</option><option value="cpu">{{ __('vps-catalog.cpu') }}</option><option value="ram">{{ __('vps-catalog.ram') }}</option></select></label>
+    <label>{{ __('vps-catalog.sort') }}<select data-vps-sort><option value="monthly">{{ __('vps-catalog.monthly_price') }}</option><option value="hourly" @selected($hourlyPage)>{{ __('vps-catalog.hourly_price') }}</option><option value="cpu">{{ __('vps-catalog.cpu') }}</option><option value="ram">{{ __('vps-catalog.ram') }}</option></select></label>
   </form>
   <div class="vpsc-toolbar"><span data-vps-count data-vps-count-template="{{ __('vps-catalog.count_filtered') }}" role="status" aria-live="polite">{{ __('vps-catalog.count', ['n' => fa_num(count($vpsRows))]) }}</span><small>{{ __('vps-catalog.scroll') }}</small></div>
   <div class="vpsc-table-wrap" role="region" tabindex="0" aria-label="{{ __('vps-catalog.plans') }}">
@@ -37,7 +47,7 @@
   </tr></thead><tbody>
   @foreach($vpsRows as $r)
   @if($loop->index === 50)</tbody><template data-vps-rest>@endif
-  <tr data-vps-row data-unmetered="{{ ($r['unmetered'] ?? false) ? 1 : 0 }}" data-country="{{ $r['country'] }}" data-city="{{ $r['location'] }}" data-monthly="{{ $r['monthly'] }}" data-hourly="{{ $r['hourly'] }}" data-cpu="{{ $r['cpu'] }}" data-ram="{{ $r['ram_mb'] }}">
+  <tr data-vps-row data-unmetered="{{ ($r['unmetered'] ?? false) ? 1 : 0 }}" data-country="{{ $r['country'] }}" data-city="{{ $r['location'] }}" data-monthly="{{ $r['monthly'] }}" data-hourly="{{ $r['hourly_sort'] ?? $r['hourly'] }}" data-cpu="{{ $r['cpu'] }}" data-ram="{{ $r['ram_mb'] }}">
     <th scope="row"><b dir="ltr">{{ $r['name'] }}</b><small>{{ $r['cpu_kind'] }} · <span dir="ltr">{{ $r['arch'] }}</span></small></th>
     <td><span>@include('partials.flag', ['flagSrc' => $r['flag_svg'], 'flagEmoji' => $r['flag'], 'flagSize' => 18]) {{ $r['country_label'] }}</span><small>{{ $r['city'] }}</small></td>
     <td><b>{{ fa_num($r['cpu']) }}</b> <small>vCPU</small></td><td dir="ltr">{{ $r['ram'] }}</td><td dir="ltr">{{ $r['disk'] }}</td><td class="vpsc-traffic">{{ $r['traffic'] }}</td>
