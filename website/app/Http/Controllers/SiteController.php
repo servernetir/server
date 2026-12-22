@@ -198,11 +198,26 @@ class SiteController extends Controller
         $base = rtrim(config('app.url'), '/');
         $marketLocales = \App\Support\InternationalMarket::publishedLocales();
 
+        // Shared pages and compact market introductions have different publication
+        // gates. Home-only locales can have a real GPU or hourly page without
+        // being enabled for the compact service catalogue.
+        $sharedPages = [];
+        foreach (\App\Support\InternationalMarket::requestedSharedHomeLocales() as $locale) {
+            if (\App\Support\InternationalMarket::isSharedHomeLocale($locale)) {
+                $sharedPages[$locale]['home'] = 'Homepage';
+            }
+        }
+        foreach (['hourly' => 'Hourly VPS', 'gpu' => 'GPU'] as $page => $name) {
+            foreach (\App\Support\InternationalMarket::sharedPageLocales($page) as $locale) {
+                $sharedPages[$locale][$page] = $name;
+            }
+        }
+
         $lines = [
             '# ServerNet — servernet.cloud',
             '',
             '> ServerNet provides web hosting, hourly and monthly cloud VPS, GPU applications, dedicated n8n, transactional email and an AI API gateway.',
-            '> The established public website has Persian, English and Turkish versions (fa / en / tr). Additional service introductions are listed only when published.',
+            '> The established site routes use Persian, English and Turkish (fa / en / tr). Additional public language pages are listed below according to their publication scope; checkout language can differ.',
             '> Check product pages for current locations, availability, specifications and prices.',
             '',
             '## Choose a service',
@@ -222,6 +237,17 @@ class SiteController extends Controller
                 $lines[] = '  - ['.$service['name'].']('.$service['url'].')';
             }
         }
+        if ($sharedPages !== []) {
+            $lines[] = '';
+            $lines[] = '## Published localized shared site pages';
+            $lines[] = 'These links use the shared site pages in the indicated language; check the page for current availability and the checkout language.';
+            foreach ($sharedPages as $locale => $pages) {
+                $label = \App\Support\InternationalMarket::LANGUAGES[$locale]['label'];
+                foreach ($pages as $page => $name) {
+                    $lines[] = '- ['.$label.' — '.$name.']('.\App\Support\InternationalMarket::url($locale, $page).')';
+                }
+            }
+        }
         if ($marketLocales !== []) {
             $lines[] = '';
             $lines[] = '## Published localized service introductions';
@@ -230,6 +256,9 @@ class SiteController extends Controller
                 $label = \App\Support\InternationalMarket::LANGUAGES[$locale]['label'];
                 $pages = \App\Support\InternationalMarket::content($locale)['pages'];
                 foreach (array_keys(\App\Support\InternationalMarket::PAGES) as $page) {
+                    if (isset($sharedPages[$locale][$page])) {
+                        continue; // Do not list a shared page again as a compact introduction.
+                    }
                     $lines[] = '- ['.$label.' — '.$pages[$page]['title'].']('.\App\Support\InternationalMarket::url($locale, $page).')';
                 }
             }
