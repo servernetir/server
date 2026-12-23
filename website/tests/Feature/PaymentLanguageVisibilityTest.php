@@ -169,6 +169,56 @@ class PaymentLanguageVisibilityTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_display_languages_inherit_only_the_english_crypto_switch(): void
+    {
+        $policy = app(PaymentVisibility::class);
+        $matrix = $policy->matrix();
+        foreach (['ru', 'az', 'fr', 'ar'] as $lang) {
+            $this->assertTrue($policy->allows('crypto', $lang));
+            $this->assertFalse($policy->allows('bank_foreign', $lang));
+            $this->assertFalse($policy->allows('zarinpal', $lang));
+        }
+        $this->assertFalse($policy->allows('crypto', 'unknown'));
+        $matrix['en']['crypto'] = false;
+        $this->saveMatrix($matrix);
+        $this->assertTrue($policy->allows('crypto', 'fa'));
+        $this->assertTrue($policy->allows('crypto', 'tr'));
+        foreach (['ru', 'az', 'fr', 'ar'] as $lang) {
+            $this->assertFalse($policy->allows('crypto', $lang));
+        }
+        Setting::put(PaymentVisibility::SETTING, '{broken');
+        $this->assertFalse($policy->allows('crypto', 'ar'));
+    }
+
+    public function test_six_languages_can_view_and_request_an_invoice_address_only_when_enabled(): void
+    {
+        $rate = [];
+        foreach (['USD', 'EUR', 'USDT'] as $cur) {
+            $rate[$cur] = ['currency' => $cur, 'rate_toman' => 100000, 'source' => 'navasan.net',
+                'source_item' => \App\Services\ExchangeRate::SOURCE_ITEMS[$cur],
+                'at' => now()->toIso8601String(), 'source_at' => now()->toIso8601String()];
+        }
+        \Illuminate\Support\Facades\Cache::put('fx.navasan.rates', $rate, now()->addHour());
+        foreach (['en', 'tr', 'ru', 'fr', 'ar', 'az'] as $lang) {
+            $inv = $this->invoice();
+            CryptoWallet::create(['chain' => 'tron', 'address' => 'TEST-ONLY-'.$lang, 'is_active' => true]);
+            $path = ($lang === 'tr' ? '/tr' : '/en').'/account/invoices/'.$inv->id;
+            $this->get($path.'?panel_lang='.$lang)->assertOk()->assertSee('data-m="crypto"', false);
+            $this->assertSame($lang, app()->getLocale());
+            $this->post($path.'/crypto', ['asset' => 'USDT'])->assertRedirect()->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('crypto_payments', ['invoice_id' => $inv->id, 'asset' => 'USDT']);
+            $this->assertSame('unpaid', $inv->fresh()->status);
+        }
+        $matrix = app(PaymentVisibility::class)->matrix();
+        $matrix['en']['crypto'] = false;
+        $this->saveMatrix($matrix);
+        $inv = $this->invoice();
+        $path = '/en/account/invoices/'.$inv->id;
+        $this->get($path.'?panel_lang=fr')->assertOk()->assertDontSee('data-m="crypto"', false);
+        $this->post($path.'/crypto', ['asset' => 'USDT'])->assertSessionHasErrors('crypto');
+        $this->assertSame(6, CryptoPayment::count());
+    }
+
     public function test_disabling_crypto_blocks_manual_and_automatic_new_payments(): void
     {
         $inv = $this->invoice();

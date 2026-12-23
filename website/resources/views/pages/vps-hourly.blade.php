@@ -165,8 +165,11 @@
   }
 @endphp
 
-@section('title', __('ui.hv_meta_t'))
-@section('description', $hvMetaD)
+@php
+    $intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
+@endphp
+@section('title', $intlPurchase ? __('crypto-vps.hourly_title') : (__('ui.hv_meta_t')))
+@section('description', $intlPurchase ? __('crypto-vps.hourly_description') : ($hvMetaD))
 
 @section('content')
 
@@ -193,6 +196,9 @@
       <h1 class="reveal" style="transition-delay:.08s">{{ __('ui.hv_h1') }} <span class="grad">{{ __('ui.hv_h1_g') }}</span></h1>
       {{-- پاسخِ مستقیم در ۴۰–۶۰ کلمهٔ اول: همین پاراگراف است که نقل می‌شود --}}
       <p class="lead reveal" style="transition-delay:.16s">{{ __('ui.hv_lead') }}</p>
+      @if($intlPurchase)
+        @include('partials.international-purchase', ['purchaseKind' => 'hourly'])
+      @endif
 
       <div class="hv-pills reveal" style="transition-delay:.22s">
         @if($fromHourly)
@@ -281,6 +287,11 @@
           </ul>
           @if(app()->isLocale('en') && empty($marketLocale))
             <p class="hv-slip-spec" data-hourly-cost-note>One day uses 24 hours and a week uses 168. The starting balance counts toward usage. Delete the VPS to stop hourly charges.</p>
+          @endif
+          @if($intlPurchase && isset(\App\Http\Controllers\CryptoVpsController::alternates()[app()->getLocale()]))
+            <div class="hv-slip-spec" data-crypto-cost>{{ __('crypto-vps.hourly_short') }}
+              <a style="color:inherit;text-decoration:underline;text-underline-offset:3px" href="{{ route(app()->getLocale().'.vps.crypto') }}">{{ __('crypto-vps.buy') }}</a>
+            </div>
           @endif
           <div class="hv-panel-cta">
             <a class="hv-buy" data-hv-buy href="{{ $hvSelPlan['buy'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>

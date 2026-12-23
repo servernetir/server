@@ -70,10 +70,11 @@ class CryptoPricingTest extends TestCase
 
     private function fx(string $currency, int $toman): void
     {
-        Cache::put('fx.'.strtolower($currency).'_irt', [
-            'currency' => $currency, 'rate_toman' => $toman,
-            'source' => 'test', 'at' => now()->toIso8601String(),
-        ], now()->addHour());
+        $snapshot = (array) Cache::get('fx.navasan.rates', []);
+        $snapshot[$currency] = ['currency' => $currency, 'rate_toman' => $toman, 'source' => 'navasan.net',
+            'source_item' => \App\Services\ExchangeRate::SOURCE_ITEMS[$currency],
+            'source_at' => now()->toIso8601String(), 'at' => now()->toIso8601String()];
+        Cache::put('fx.navasan.rates', $snapshot, now()->addHour());
     }
 
     private function issue(Invoice $inv, string $asset): ?CryptoPayment
@@ -81,35 +82,21 @@ class CryptoPricingTest extends TestCase
         return app(CryptoIssuer::class)->issue($inv, $asset);
     }
 
-    /**
-     * 🔴 نرخِ دستیِ مدیر باید درگاه را زنده نگه دارد — رخدادِ ۶ شهریور: کشِ
-     * دلار سرد بود و هر دو دارایی «مشغول» شدند با استخرِ ۴ آدرسِ آزاد؛ در
-     * حالی که مدیر «نرخِ دستیِ دلار» را در تنظیمات داشت و فقط GPU می‌خواندش.
-     */
-    public function test_a_manual_dollar_rate_keeps_the_gateway_ready_when_the_cache_is_cold(): void
+    /** Manual catalogue overrides cannot substitute for a validated USDT quote. */
+    public function test_a_manual_dollar_rate_alone_never_enables_usdt(): void
     {
         $this->wallet();
-
-        // بدونِ هیچ کشِ نرخی و بدونِ override ⇒ مشغول
-        $offers = app(CryptoIssuer::class)->offers('IRT');
-        $this->assertSame(CryptoIssuer::BUSY, $offers['USDT']['state'] ?? null,
-            'بی‌نرخ باید مشغول باشد، نه ناپدید و نه آماده.');
-
-        // نرخِ دستی — همان کلیدی که قیمت‌گذاریِ GPU می‌خواند
+        $issuer = app(CryptoIssuer::class);
+        $this->assertSame(CryptoIssuer::BUSY, $issuer->offers('IRT')['USDT']['state'] ?? null);
         \App\Models\Setting::put('pricing_usd_rate_override', '110000');
-
-        $offers = app(CryptoIssuer::class)->offers('IRT');
-        $this->assertSame(CryptoIssuer::READY, $offers['USDT']['state'] ?? null,
-            'نرخِ دستیِ دلار باید درگاه را آماده کند.');
-
-        // فاکتورِ یورویی هم با نرخِ دستیِ یورو
         \App\Models\Setting::put('pricing_rate_override', '120000');
-        $offers = app(CryptoIssuer::class)->offers('EUR');
-        $this->assertSame(CryptoIssuer::READY, $offers['USDT']['state'] ?? null);
-
-        // و صدور واقعاً کار می‌کند: €12 با تتر=۱۱۰هزار و یورو=۱۲۰هزار
-        $cp = $this->issue($this->invoice('EUR', 1200), 'USDT');
-        $this->assertNotNull($cp, 'با نرخِ دستی صدور نباید شکست بخورد.');
+        $this->assertSame(CryptoIssuer::BUSY, $issuer->offers('IRT')['USDT']['state'] ?? null);
+        $this->assertSame(CryptoIssuer::BUSY, $issuer->offers('EUR')['USDT']['state'] ?? null);
+        $this->fx('USDT', 110000);
+        $this->assertSame(CryptoIssuer::READY, $issuer->offers('IRT')['USDT']['state'] ?? null);
+        $this->fx('EUR', 120000);
+        $this->assertSame(CryptoIssuer::READY, $issuer->offers('EUR')['USDT']['state'] ?? null);
+        $this->assertNotNull($this->issue($this->invoice('EUR', 1200), 'USDT'));
     }
 
     // ══════════════ نرخ برای هر دو ارزِ فاکتور ══════════════
@@ -122,6 +109,7 @@ class CryptoPricingTest extends TestCase
      */
     public function test_the_rate_is_correct_for_both_toman_and_euro_invoices(): void
     {
+        $this->fx('USDT', 100_000);
         $this->fx('USD', 100_000);
         $this->fx('EUR', 200_000);          // ۱ یورو = ۲ دلار (عمداً گرد، تا حساب دیده شود)
         Cache::put('cyprice.trx_usd', 0.25, now()->addHour());
@@ -160,7 +148,7 @@ class CryptoPricingTest extends TestCase
     /** ⚠️ گردکردن همیشه رو به **بالا** — کسرِ ریز نباید به ضررِ ما بیفتد */
     public function test_the_asset_amount_always_rounds_up(): void
     {
-        $this->fx('USD', 30_000);
+        $this->fx('USDT', 30_000);
         $this->wallet();
 
         // ۱٬۰۰۰٬۰۰۰ ÷ ۳۰٬۰۰۰ = ۳۳٫۳۳۳… تتر

@@ -7,6 +7,9 @@
         : [];
     $marketLanguageLinks = \App\Support\InternationalMarket::switcher($currentLanguageRoute?->getName(), $marketParameters);
     $siteLanguageLinks = ($marketPage ?? null) === 'detail' ? $marketLanguageLinks : array_intersect_key($localeUrls, array_flip(['fa', 'en', 'tr'])) + $marketLanguageLinks;
+    if (isset($cryptoLanguageUrls)) {
+        $siteLanguageLinks = $cryptoLanguageUrls;
+    }
     $brandHome = preg_match('~^(?:en/|tr/)?(?:account|login|register)(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;
