@@ -37,7 +37,14 @@ class PaymentVisibility
 
     public function allows(string $method, ?string $locale = null): bool
     {
-        return $this->matrix()[$locale ?? app()->getLocale()][$method] ?? false;
+        $locale ??= app()->getLocale();
+        // These display languages post to English checkout. Inherit only its
+        // crypto switch. Never enable other gateways or change settlement.
+        if ($method === 'crypto' && in_array($locale, \App\Support\InternationalMarket::PILOT_LOCALES, true)) {
+            $locale = 'en';
+        }
+
+        return $this->matrix()[$locale][$method] ?? false;
     }
 
     public function accountMethod(PaymentAccount $account): string
