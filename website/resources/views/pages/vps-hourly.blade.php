@@ -324,6 +324,7 @@
   <a href="#faq">{{ $hvUx['jump_faq'] }}</a>
 </nav>
 @include('partials.hourly-calculator')
+@include('partials.compute-links', ['showServices' => false])
 
 {{-- ═══════════ چطور کار می‌کند ═══════════ --}}
 <section class="section hv-sec" id="how">

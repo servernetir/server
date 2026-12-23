@@ -3,6 +3,7 @@
 @section('description', $copy['description'])
 @section('canonical', $pageUrl)
 @section('content')
+<script type="application/ld+json" data-compute-service>{!! json_encode(\App\Support\ComputeGuide::service($plans, $pageUrl, $copy), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
 <div class="sn-crypto" data-crypto-vps>
   <div class="sc-hero">
     <div class="sc-intro">
@@ -46,7 +47,7 @@
     <p>{{ $copy['billing'] }}</p>
     <div class="sc-grid">
       @forelse($plans as $plan)
-        <article class="sc-plan">
+        <article class="sc-plan" id="plan-{{ $plan['country'] }}">
           <h3><span aria-hidden="true">{{ $plan['flag'] }}</span> <bdi>{{ $plan['city'] }}</bdi></h3>
           <div class="sc-country">{{ $plan['country_label'] }} · <bdi>{{ $plan['name'] }}</bdi></div>
           <div class="sc-resources"><bdi>{{ $plan['cpu'] }} vCPU</bdi><bdi>{{ $plan['ram'] }} RAM</bdi><bdi>{{ $plan['disk'] }}</bdi></div>
@@ -68,6 +69,7 @@
     </div>
     <a class="sc-more" href="{{ lroute('cloud.index') }}">{{ $copy['catalog'] }} ↗</a>
   </section>
+  @include('partials.compute-links', ['showServices' => true])
   <section id="crypto-guide">
     <h2>{{ $copy['how'] }}</h2>
     <ol class="sc-grid">

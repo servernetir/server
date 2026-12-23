@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'compare' => 'VPS à l’heure ou au mois ?',
+    'meta' => 'VPS · :country. Comparez les villes, la RAM et le disque. Estimez le coût sur 24 h et 7 jours, puis vérifiez le tarif mensuel et les conditions de paiement en USDT.',
+    'duration' => 'Durée en heures',
+    'estimate' => 'Coût estimé à l’heure pour cette durée',
+    'day' => '24 heures',
+    'week' => '7 jours',
+    'threshold' => 'Nombre d’heures pour atteindre le tarif mensuel',
+    'caveat' => 'Estimation au tarif affiché, hors taxes et frais de mise en service. Un serveur éteint peut rester facturé. Vérifiez le montant final et les conditions avant de commander.',
+    'card' => 'Si votre facture propose l’USDT, vous pouvez payer sans carte bancaire.',
+    'tip_DE' => 'Pour un VPS en Allemagne, comparez les villes à mémoire et processeur équivalents. Avant de payer un mois, mesurez la latence depuis le réseau que vous utiliserez.',
+    'tip_FI' => 'Pour un serveur de compilation en Finlande, additionnez le téléchargement des dépendances, la compilation et le transfert des fichiers produits. Comptez aussi les pauses si vous conservez le VPS.',
+    'tip_TW' => 'Vous diffusez des médias depuis Taïwan ? Vérifiez le débit du port et le volume de trafic inclus. Le volume seul ne permet pas de prévoir le temps de téléchargement.',
+    'tip_ID' => 'Pour une application en Indonésie, testez une requête qui lit la base de données. Même si la connexion au VPS est rapide, une base distante peut ralentir la réponse.',
+    'tip_EG' => 'Pour une boutique en Égypte, ouvrez la page de commande depuis un réseau mobile local et depuis votre autre marché principal. Comparez le temps de chargement en plus du ping.',
+    'regions' => 'Comparer les régions VPS',
+    'region' => 'VPS · :country',
+    'gpu_title' => 'Louer un GPU en cryptomonnaie',
+    'gpu_body' => 'Choisissez le GPU et vérifiez son tarif horaire. Le solde initial couvre :hours heures. Pour une tâche courte, comparez son coût estimé au solde nécessaire au démarrage.',
+    'gpu_action' => 'Choisir un GPU',
+    'n8n_title' => 'Payer son hébergement n8n en cryptomonnaie',
+    'n8n_body' => 'Prévoyez le coût du serveur en attente de webhooks, même sans exécution de scénario. Vérifiez la période de facturation et le solde nécessaire pour maintenir les tâches planifiées.',
+    'n8n_action' => 'Configurer n8n',
+    'network' => 'Si le paiement en crypto est proposé, utilisez la devise, le réseau et l’adresse indiqués sur la facture en cours. Attendez la confirmation avant de démarrer le service.',
+];

@@ -1,6 +1,18 @@
 @extends('layouts.site')
 @php
   $catalogLocale = app()->getLocale();
+  $dualOrders = $budgetOptions = [];
+  if ($indexable && empty($catalogRestricted) && \App\Support\ComputeGuide::active()) {
+      $featured = in_array($iso, \App\Support\ComputeGuide::REGIONS, true);
+      foreach ($vpsRows as $i => $option) {
+          if ($orders = \App\Support\ComputeGuide::checkout($option)) {
+              $dualOrders[$i] = $orders;
+              if ($featured && ($rates = \App\Support\ComputeGuide::rates($option))) {
+                  $budgetOptions[] = ['row' => $option, 'rates' => $rates, 'orders' => $orders];
+              }
+          }
+      }
+  }
   $dubaiOnly = $iso === 'AE' && $catalogLocale === 'en' && $indexable
       && !($catalogRestricted ?? false) && count($vpsRows) > 0
       && collect($vpsRows)->every(fn ($row) => ($row['location'] ?? '') === 'ae-dubai');
@@ -16,7 +28,7 @@
   }
 @endphp
 @section('title', $dubaiOnly ? 'Dubai VPS Hosting in the UAE | Plans and Prices | ServerNet' : $seo['title'])
-@section('description', $dubaiOnly ? 'Compare Dubai VPS plans in the UAE by RAM, vCPU, disk and port speed. Check monthly rates and see which plans offer hourly billing.' : $seo['description'])
+@section('description', $dubaiOnly ? 'Compare Dubai VPS plans in the UAE by RAM, vCPU, disk and port speed. Check monthly rates and see which plans offer hourly billing.' : ($budgetOptions ? __('compute-guide.meta', ['country' => $country]) : $seo['description']))
 @if($iso === 'IR')
 @section('faOnly', 'y')
 @endif
@@ -44,6 +56,7 @@
     </div>
     <div class="vpsc-cities">@foreach(collect($vpsRows)->pluck('city')->unique() as $city)<span>{{ $city }}</span>@endforeach</div>
     <nav class="vps-workload-links" aria-label="{{ __('vps-guide.jump') }}">
+      @if($budgetOptions)<a href="#vps-budget">{{ __('compute-guide.compare') }}</a>@endif
       <a href="#pricing">{{ __('vps-guide.plans') }}</a>
       <a href="#country-selection">{{ __('vps-guide.selection') }}</a>
       <a href="#vps-country-faq">{{ __('vps-guide.faq') }}</a>
@@ -51,6 +64,9 @@
   </div>
 </section>
 <section class="section vpsc-plans" id="pricing"><div class="container">
+  @if($budgetOptions)
+    @include('partials.compute-budget')
+  @endif
   @if($lowestMonthly !== null)
     @php
       $summaryLabels = [
