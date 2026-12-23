@@ -286,6 +286,11 @@
           @if(app()->isLocale('en') && empty($marketLocale))
             <p class="hv-slip-spec" data-hourly-cost-note>One day uses 24 hours and a week uses 168. The starting balance counts toward usage. Delete the VPS to stop hourly charges.</p>
           @endif
+          @if($intlPurchase && isset(\App\Http\Controllers\CryptoVpsController::alternates()[app()->getLocale()]))
+            <div class="hv-slip-spec" data-crypto-cost>{{ __('crypto-vps.hourly_short') }}
+              <a style="color:inherit;text-decoration:underline;text-underline-offset:3px" href="{{ route(app()->getLocale().'.vps.crypto') }}">{{ __('crypto-vps.buy') }}</a>
+            </div>
+          @endif
           <div class="hv-panel-cta">
             <a class="hv-buy" data-hv-buy href="{{ $hvSelPlan['buy'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>
             <a class="hv-buy hv-buy-alt" data-hv-buy-monthly href="{{ $hvSelPlan['buy_monthly'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>
