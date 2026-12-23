@@ -64,7 +64,9 @@
   ]];
 @endphp
 
-@php($intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true))
+@php
+    $intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
+@endphp
 @section('title', $intlPurchase ? __('crypto-vps.gpu_title') : (__('ui.gpu_meta_t')))
 @section('description', $intlPurchase ? __('crypto-vps.gpu_description') : ($gpuMetaD))
 @push('head')

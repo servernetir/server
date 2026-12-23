@@ -30,7 +30,9 @@
 
 {{-- `seo_t` اختیاری است: عنوانِ تبِ مرورگر جای بیشتری برای کلیدواژه دارد تا
      برچسبِ منو، و یکی‌کردنشان یعنی یا منو طولانی می‌شود یا عنوان لاغر. --}}
-@php($intlPurchase = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python' && in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true))
+@php
+    $intlPurchase = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python' && in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
+@endphp
 @section('title', $intlPurchase ? __('crypto-vps.python_title') : ($countrySeo ? $countrySeo['title'] : (lc($product)['seo_t'] ?? lc($product)['t']).' — '.__('ui.brand')))
 {{-- `seo_d` هم اختیاری است: متنِ hero برای خواننده نوشته شده (شعاری، بی‌قیمت)،
      ولی دسکریپشنِ نتیجهٔ جست‌وجو باید نیتِ خرید را جواب دهد — «خرید»، «قیمت»،

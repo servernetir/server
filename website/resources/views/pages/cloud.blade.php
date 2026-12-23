@@ -15,7 +15,9 @@
 --}}
 @extends('layouts.site')
 
-@php($intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true))
+@php
+    $intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
+@endphp
 @section('title', $intlPurchase ? __('crypto-vps.vps_title') : ($t['cloud_meta_t']))
 @section('description', $intlPurchase ? __('crypto-vps.vps_description') : ($t['cloud_meta_d']))
 
