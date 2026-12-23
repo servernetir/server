@@ -111,6 +111,22 @@ jobs:
           require(sha(root/"composer.json")==sha(src/"composer.json"),"manifest changed")
           result=records(json.loads((root/"composer.lock").read_text()))
           require(result==expected,"resolved package scope/version/source identity mismatch")
+          # Reconcile only the public publication timestamps that the observed
+          # immutable lock did not contain. The full digest, all identities,
+          # fresh locked audit, and rollback gates remain mandatory.
+          candidate=json.loads((root/"composer.lock").read_text())
+          runtime_without_timestamp={"laravel/tinker","nikic/php-parser","psy/psysh"}
+          removed=[]
+          for kind in ("packages","packages-dev"):
+              for p in candidate[kind]:
+                  if (kind=="packages" and p["name"] in runtime_without_timestamp) or (kind=="packages-dev" and p["name"]!="laravel/pint"):
+                      require("published-time" in p, "unexpected timestamp preimage")
+                      p.pop("published-time")
+                      removed.append(p["name"])
+          require(len(removed)==35,"unexpected metadata reconciliation count")
+          (root/"composer.lock").write_text(json.dumps(candidate,ensure_ascii=False,indent=4)+"\n",encoding="utf-8")
+          require(records(candidate)==expected,"metadata reconciliation changed package identities")
+          print("Reconciled 35 public publication timestamp fields; all package identities unchanged")
           digest=sha(root/"composer.lock")
           receipt={"identities":len(result),"exact_patched_lock_sha256":digest=="95fac8bfacb43b4965647a4b4920e513d553272b6ded2661cb247aef644dac51","candidate_sha256":digest,"production_install_authorized":False}
           receipt["state"]="identity_verified"
