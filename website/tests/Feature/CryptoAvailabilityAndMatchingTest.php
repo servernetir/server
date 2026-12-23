@@ -35,6 +35,17 @@ use Tests\TestCase;
 class CryptoAvailabilityAndMatchingTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\SeedsCatalogPricing;
+
+    private function storedRate(string $currency, int $rate, int $hours): void
+    {
+        $at = now()->subHours($hours)->toIso8601String();
+        Setting::put('fx_last_'.strtolower($currency), json_encode([
+            'rate_toman' => $rate, 'currency' => $currency,
+            'source' => 'navasan.net', 'source_item' => ExchangeRate::SOURCE_ITEMS[$currency],
+            'at' => $at, 'source_at' => $at,
+        ]));
+    }
 
     private function invoice(int $total = 10000): Invoice
     {
@@ -73,12 +84,9 @@ class CryptoAvailabilityAndMatchingTest extends TestCase
         Cache::flush();                                   // هیچ نرخی در کش نیست
 
         // آخرین نرخِ موفق، از دیروز
-        Setting::put('fx_last_usd', json_encode([
-            'rate_toman' => 900_000, 'at' => now()->subHours(20)->toIso8601String(), 'source' => 'test',
-        ]));
-        Setting::put('fx_last_eur', json_encode([
-            'rate_toman' => 1_000_000, 'at' => now()->subHours(20)->toIso8601String(), 'source' => 'test',
-        ]));
+        foreach (['USD', 'EUR', 'USDT'] as $currency) {
+            $this->storedRate($currency, 100000, 20);
+        }
 
         $states = array_map(fn ($a) => $a['state'], app(CryptoIssuer::class)->offers('EUR'));
 
@@ -96,9 +104,7 @@ class CryptoAvailabilityAndMatchingTest extends TestCase
         $this->wallets();
         Cache::flush();
 
-        Setting::put('fx_last_usd', json_encode([
-            'rate_toman' => 900_000, 'at' => now()->subDays(7)->toIso8601String(), 'source' => 'test',
-        ]));
+        $this->storedRate('USD', 100000, 168);
 
         $this->assertNull(app(ExchangeRate::class)->current('USD'),
             'نرخِ یک‌هفته‌ای نباید به‌عنوان نرخِ معتبر برگردد');
@@ -108,9 +114,7 @@ class CryptoAvailabilityAndMatchingTest extends TestCase
     public function test_an_out_of_range_stored_rate_is_ignored(): void
     {
         Cache::flush();
-        Setting::put('fx_last_usd', json_encode([
-            'rate_toman' => 3, 'at' => now()->toIso8601String(), 'source' => 'test',
-        ]));
+        $this->storedRate('USD', 3, 0);
 
         $this->assertNull(app(ExchangeRate::class)->current('USD'));
     }
@@ -127,12 +131,7 @@ class CryptoAvailabilityAndMatchingTest extends TestCase
     {
         $this->wallets();
         Cache::flush();
-        Setting::put('fx_last_usd', json_encode([
-            'rate_toman' => 900_000, 'at' => now()->toIso8601String(), 'source' => 'test',
-        ]));
-        Setting::put('fx_last_eur', json_encode([
-            'rate_toman' => 1_000_000, 'at' => now()->toIso8601String(), 'source' => 'test',
-        ]));
+        $this->seedCatalogPricing();
 
         $issuer = app(CryptoIssuer::class);
 
@@ -150,12 +149,7 @@ class CryptoAvailabilityAndMatchingTest extends TestCase
     {
         $this->wallets();
         Cache::flush();
-        Setting::put('fx_last_usd', json_encode([
-            'rate_toman' => 900_000, 'at' => now()->toIso8601String(), 'source' => 'test',
-        ]));
-        Setting::put('fx_last_eur', json_encode([
-            'rate_toman' => 1_000_000, 'at' => now()->toIso8601String(), 'source' => 'test',
-        ]));
+        $this->seedCatalogPricing();
 
         $issuer = app(CryptoIssuer::class);
         $a = $issuer->issue($this->invoice(10000), 'USDT');
