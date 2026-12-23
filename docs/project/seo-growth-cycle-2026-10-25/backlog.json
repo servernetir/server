@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261223-0927-commonmark-production-scope",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "260221b407c624e937803feea33a1d398ac30a2e",
-      "started_at_utc": "2026-12-23T09:27:19Z",
-      "lease_expires_at_utc": "2026-12-23T09:57:19Z",
-      "phase": "offline_patched_production_scope",
-      "note": "PR971 independent observed production scope only; PR1241 develop lock untouched; no production writes, profile enrollment or audit exceptions."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1187,76 +1179,86 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "observed_candidate_snapshot_reconciled_fresh_commonmark_security_gate_blocks_release",
+      "status": "exact_observed_commonmark_patch_lock_audit_scoped_fixture_bundle_verified_production_profile_pending",
       "latest_receipt": {
-        "run_id": "growth-20261222-1036-vendor-provenance",
+        "run_id": "growth-20261223-0927-commonmark-production-scope",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "2c55396544a138616b24ad9c688db185dc020495",
-        "started_at_utc": "2026-12-22T10:36:00Z",
-        "lease_expires_at_utc": "2026-12-22T10:56:00Z",
-        "phase": "read_only_exact_candidate_provenance",
-        "note": "Reconcile existing December 21 release evidence against current lock and source; no stale vendor install or shared translation changes.",
-        "completed_date_utc": "2026-12-22",
-        "outcome": "observed_candidate_snapshot_reconciled_fresh_commonmark_security_gate_blocks_release",
-        "lease_commit": "60f8b792b0d1bae839c2d197369f90938c1f7f64",
+        "base_sha": "260221b407c624e937803feea33a1d398ac30a2e",
+        "started_at_utc": "2026-12-23T09:27:19Z",
+        "lease_expires_at_utc": "2026-12-23T09:57:19Z",
+        "phase": "offline_patched_production_scope",
+        "note": "PR971 independent observed production scope only; PR1241 develop lock untouched; no production writes, profile enrollment or audit exceptions.",
+        "completed_date_utc": "2026-12-23",
+        "outcome": "exact_observed_commonmark_patch_lock_audit_scoped_fixture_bundle_verified_production_profile_pending",
+        "lease_commit": "d8147c1ab0eb2707edd92cb403ce6cf00ea8d205",
         "pull_request": 971,
-        "head_sha": "b30ce57b6a4d7e88ab802329f34b6f46f0f23f78",
+        "head_sha": "8f2d1d5f1f9011e55bff798194db7a1834927816",
         "git": "draft_pr_updated_not_merged",
-        "report": "docs/project/SEO-OBSERVED-VENDOR-REHEARSAL-2026-12-22.md",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
         "live": {
           "framework": "v13.48.0",
+          "commonmark": "2.10.15",
           "runtime_count": 93,
           "development_lock_count": 33,
           "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
-          "lock_installed_versions_and_source_references_match": true,
-          "dec21_candidate_lock_digest_receipt_matches": true,
-          "dec21_candidate_vendor_sample_hash_matches": 6,
-          "scope": "read-only; not locked backup or complete package-tree verification"
+          "commonmark_prior_files": 309,
+          "commonmark_prior_path_order_sha256": "4fb8f35d43bb625779d6e4098a674bf4ad8457a21a2c4a1d0a9fe2ab5bce1981",
+          "commonmark_prior_string_order_sha256": "2f2ed2416eb04aa7b0c55cf9ec9005a3f058f35b1090dfb8da48d5febeb94a61",
+          "scope": "read-only, not locked backup"
         },
         "tests": {
-          "public_identity_comparisons": 126,
-          "develop_shared_identity_mismatches": 12,
-          "develop_only_identities": 9,
-          "observed_only_identities": 1,
-          "ci": {
-            "run": 51036940871,
-            "job": 157575053049,
+          "initial_ci": {
+            "run": 51298397462,
+            "job": 158466923001,
             "conclusion": "failure",
-            "resolver_exit": 2,
-            "blocker": "PKSA-pfdn-kcbw-n4m7 league/commonmark",
-            "fresh_locked_audit": "not reached",
-            "isolated_install": "not reached",
-            "compatibility_fixtures": "not reached",
-            "artifact": 17538560495,
-            "artifact_status": "pre-resolution baseline only; not a candidate"
+            "audit": "passed",
+            "fixtures": "passed",
+            "blocker": "independent lock serialization differed in 35 publication timestamp fields"
           },
-          "receipt_guard_ci": {
-            "run": 51037342845,
-            "job": 157576422984,
-            "status": "completed",
+          "second_ci": {
+            "run": 51298881541,
+            "job": 158468544018,
             "conclusion": "failure",
-            "resolver_blocked_commonmark": true,
-            "artifacts": [
-              {
-                "id": 17538116226,
-                "size": 241
-              }
-            ],
-            "audit_step": "skipped"
+            "exact_lock": "passed",
+            "audit": "passed",
+            "fixtures": "passed",
+            "blocker": "digest ordering mismatch"
+          },
+          "third_ci": {
+            "run": 51299114796,
+            "job": 158469335550,
+            "conclusion": "success"
+          },
+          "final_ci": {
+            "run": 51299428269,
+            "job": 158470390247,
+            "conclusion": "success",
+            "lock_sha256": "95fac8bfacb43b4965647a4b4920e513d553272b6ded2661cb247aef644dac51",
+            "identities": 126,
+            "locked_audit": "no advisories",
+            "isolated_no_dev_install_and_platform": "passed",
+            "compatibility_fixtures": "passed",
+            "prior_tree_both_hashes": "matched",
+            "after_files": 310,
+            "changed_paths": 13,
+            "archive_forward_and_rollback": "passed",
+            "artifact": 17648786309,
+            "artifact_sha256": "dc96d8b96746b7441d642af5981a75fd6dc304064148cc93cac877575fa6aafd",
+            "bundle_sha256": "913e586129392160e0aab048f5b976364db983ffc66b21716b02ed6e2cccc37c",
+            "independent_artifact_crc_and_payload_hashes": "passed"
           }
         },
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "No production change to reverse; keep previous vendor delta and failed-rehearsal artifact out of production. Revert only the two isolated PR workflow commits if necessary.",
+        "rollback": "No production change to reverse; archive forward/rollback verified only on isolated fixture. Revert four scoped workflow commits if necessary; never use fixture archive as a production installer.",
         "blockers": [
-          "Current Composer security policy rejected the independently pinned candidate because of a league/commonmark advisory. Exact advisory details and a patched compatible release not independently confirmed; no exception applied.",
-          "Fresh full locked audit and isolated compatibility not reached; no verified candidate lock or reviewed release profile, locked backup, activation or HTTP acceptance.",
-          "Prior release snapshot evidence does not establish full authorized release provenance or passing full application CI."
+          "Full current application compatibility, exact generated Composer metadata, reviewed vendor installation profile, durable locked backup, runtime drain, activation and HTTP acceptance not established.",
+          "Separate develop lock PR1241 remains unmerged with a failed Security regression workflow; do not conflate scopes."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Verify the official CommonMark advisory range and a compatible patched version. Resolve in isolation, retain all security blocking and full locked audit, then reconcile both lock scopes, full preimage, compatibility and reviewed release profile. Never install the old baseline artifact."
+      "next_action": "Reconcile exact generated Composer metadata and full current application compatibility, then design and independently test a narrow vendor installation profile, durable locked backup and rollback, activation and HTTP acceptance. Preserve PR1241 independent develop scope; do not install the fixture archive."
     },
     "run_receipts": [
       {
@@ -3545,6 +3547,84 @@
           "Current Composer security policy rejected the independently pinned candidate because of a league/commonmark advisory. Exact advisory details and a patched compatible release not independently confirmed; no exception applied.",
           "Fresh full locked audit and isolated compatibility not reached; no verified candidate lock or reviewed release profile, locked backup, activation or HTTP acceptance.",
           "Prior release snapshot evidence does not establish full authorized release provenance or passing full application CI."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261223-0927-commonmark-production-scope",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "260221b407c624e937803feea33a1d398ac30a2e",
+        "started_at_utc": "2026-12-23T09:27:19Z",
+        "lease_expires_at_utc": "2026-12-23T09:57:19Z",
+        "phase": "offline_patched_production_scope",
+        "note": "PR971 independent observed production scope only; PR1241 develop lock untouched; no production writes, profile enrollment or audit exceptions.",
+        "completed_date_utc": "2026-12-23",
+        "outcome": "exact_observed_commonmark_patch_lock_audit_scoped_fixture_bundle_verified_production_profile_pending",
+        "lease_commit": "d8147c1ab0eb2707edd92cb403ce6cf00ea8d205",
+        "pull_request": 971,
+        "head_sha": "8f2d1d5f1f9011e55bff798194db7a1834927816",
+        "git": "draft_pr_updated_not_merged",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+        "live": {
+          "framework": "v13.48.0",
+          "commonmark": "2.10.15",
+          "runtime_count": 93,
+          "development_lock_count": 33,
+          "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
+          "commonmark_prior_files": 309,
+          "commonmark_prior_path_order_sha256": "4fb8f35d43bb625779d6e4098a674bf4ad8457a21a2c4a1d0a9fe2ab5bce1981",
+          "commonmark_prior_string_order_sha256": "2f2ed2416eb04aa7b0c55cf9ec9005a3f058f35b1090dfb8da48d5febeb94a61",
+          "scope": "read-only, not locked backup"
+        },
+        "tests": {
+          "initial_ci": {
+            "run": 51298397462,
+            "job": 158466923001,
+            "conclusion": "failure",
+            "audit": "passed",
+            "fixtures": "passed",
+            "blocker": "independent lock serialization differed in 35 publication timestamp fields"
+          },
+          "second_ci": {
+            "run": 51298881541,
+            "job": 158468544018,
+            "conclusion": "failure",
+            "exact_lock": "passed",
+            "audit": "passed",
+            "fixtures": "passed",
+            "blocker": "digest ordering mismatch"
+          },
+          "third_ci": {
+            "run": 51299114796,
+            "job": 158469335550,
+            "conclusion": "success"
+          },
+          "final_ci": {
+            "run": 51299428269,
+            "job": 158470390247,
+            "conclusion": "success",
+            "lock_sha256": "95fac8bfacb43b4965647a4b4920e513d553272b6ded2661cb247aef644dac51",
+            "identities": 126,
+            "locked_audit": "no advisories",
+            "isolated_no_dev_install_and_platform": "passed",
+            "compatibility_fixtures": "passed",
+            "prior_tree_both_hashes": "matched",
+            "after_files": 310,
+            "changed_paths": 13,
+            "archive_forward_and_rollback": "passed",
+            "artifact": 17648786309,
+            "artifact_sha256": "dc96d8b96746b7441d642af5981a75fd6dc304064148cc93cac877575fa6aafd",
+            "bundle_sha256": "913e586129392160e0aab048f5b976364db983ffc66b21716b02ed6e2cccc37c",
+            "independent_artifact_crc_and_payload_hashes": "passed"
+          }
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production change to reverse; archive forward/rollback verified only on isolated fixture. Revert four scoped workflow commits if necessary; never use fixture archive as a production installer.",
+        "blockers": [
+          "Full current application compatibility, exact generated Composer metadata, reviewed vendor installation profile, durable locked backup, runtime drain, activation and HTTP acceptance not established.",
+          "Separate develop lock PR1241 remains unmerged with a failed Security regression workflow; do not conflate scopes."
         ],
         "cost": "No purchase or paid activity initiated"
       }
