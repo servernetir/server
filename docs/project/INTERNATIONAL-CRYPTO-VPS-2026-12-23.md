@@ -1,0 +1,10 @@
+# International VPS discovery and crypto checkout, 2026-12-23
+
+Owner scope covers English, Turkish, Azerbaijani, Russian, French and Arabic. There is no Persian crypto VPS route. Existing Persian products, regional rules, balance requirements, other gateways and settlement logic remain unchanged.
+
+- The six /{locale}/vps/crypto routes precede the generic catalogue. A shared homepage and installed translations are required for pilot languages. Canonicals, language links, English default and sitemap URLs use the same list. Prices and order links use the public catalogue and account store. Public network labels use existing availability checks. The invoice controls final eligibility and amounts.
+- Cloud VPS, hourly VPS, GPU and Python hosting use localized titles, descriptions and eligibility links. Show crypto funding terms on the hourly calculator. Do not promise anonymity, guaranteed approval or support for unlisted assets.
+- The four translated panels use the English crypto visibility switch on invoice GET, matching the existing English checkout POST. Unknown languages and malformed settings remain closed. No money or customer changes are needed.
+- Source 2c5805786639021a5fe3d786adf95e6765a3c4ea passed 124 focused Laravel tests with 4,453 assertions under isolated PHP 8.4 and SQLite. Six pre-existing test failures used stale FX fixtures or expected manual USD overrides to substitute for USDT. Fixtures now require valid, separate quotes. No production rate logic changed.
+- Release intl-crypto-vps-20261223 uses the shared operator, pinned to 17 runtime files. Seven files preserve production-specific differences using reversible edits. Verify manifest, both activation pools, public HTTP and localized plans, the six invoice previews and the sitemap. For a failed acceptance, use the same attempt for operator rollback and activate the before phase. No migrations or general cache flush.
+- Inspect the six landing pages plus 24 product URLs in Search Console. Compare impressions, clicks, plan selections and paid orders by locale after 28 days. Keep registration and payment details out of analytics.
