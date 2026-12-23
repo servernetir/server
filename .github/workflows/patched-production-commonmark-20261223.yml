@@ -1,0 +1,224 @@
+name: Patched observed production lock and CommonMark byte delta (offline only)
+on:
+  push:
+    branches: [growth/exact-production-security-delta-20261211]
+    paths:
+      - '.github/workflows/patched-production-commonmark-20261223.yml'
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 260221b407c624e937803feea33a1d398ac30a2e
+          path: develop-snapshot
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.29'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Rebuild observed identities from public package releases, not live files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          test "$(git -C develop-snapshot rev-parse HEAD)" = 260221b407c624e937803feea33a1d398ac30a2e
+          export COMPOSER_HOME="$RUNNER_TEMP/observed-lock-composer"
+          unset COMPOSER_NO_AUDIT
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, subprocess
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def records(lock):
+              result={}
+              for kind in ("packages","packages-dev"):
+                  for p in lock[kind]:
+                      require(p["name"] not in result, "duplicate package")
+                      require(p["source"]["reference"]==p["dist"]["reference"], "reference mismatch")
+                      result[p["name"]]=[kind,p["version"],p["source"]["reference"]]
+              return result
+          src=Path("baseline/website")
+          require(sha(src/"composer.json")=="a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34","manifest preimage")
+          require(sha(src/"composer.lock")=="c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b","lock preimage")
+          expected=records(json.loads((src/"composer.lock").read_text()))
+          # Public package release identities observed in a read-only comparison.
+          # Unchanged records retain the immutable baseline identities; no live
+          # files, private metadata, credentials, or application records exported.
+          delta=[
+              ("packages","graham-campbell/result-type","v1.2.0","adccca3324eece92ca35463648c12b9e6293c05b"),
+              ("packages","guzzlehttp/guzzle","8.8.1","fbc5dc33a2e3acbac915b72caa9a61340c4103e4"),
+              ("packages","guzzlehttp/psr7","3.7.0","97cc897a292daba6e5d89d864d9012edb8d2d2f4"),
+              ("packages","laravel/framework","v13.48.0","f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"),
+              ("packages","laravel/mcp","v1.4.0","27ef953f1e6b23e347964e573e1a03f6bd04f4e5"),
+              ("packages","laravel/passport","v13.14.0","4c7b4545b675a6120b19924ba706726559f3e69f"),
+              ("packages","league/commonmark","2.11.1","8e4f42619bc20a38add5d6b901420d5fea19b98d"),
+              ("packages","nesbot/carbon","3.16.0","17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"),
+              ("packages","phpoption/phpoption","1.10.0","67b192b6a42ec03944b972d6e633ddec78ad2c6d"),
+              ("packages","phpseclib/phpseclib","4.0.5","1b897b63639864ddc5506a806cb81162b16f7bef"),
+              ("packages","symfony/error-handler","v8.2.2","dd65a93638ad2f6f6fc722e01027eda23d1b94b8"),
+              ("packages","symfony/http-foundation","v8.2.2","1508356a5d5a6c23f99137da09ade1b4221eacc4"),
+              ("packages","symfony/http-kernel","v8.1.15","6fb79f02b108318714ef06c4f474e3a93784fc9a"),
+              ("packages","symfony/mailer","v8.1.15","ea806921effd40ebd06303d16c7a237567e61424"),
+              ("packages","symfony/mime","v8.2.2","22111da90250ee557ebd67161ae7e66cb7b95f90"),
+              ("packages","symfony/polyfill-deepclone","v1.44.1","cd7a13b7105f67b3a4c72fc1ba7809053804353a"),
+              ("packages","symfony/polyfill-time","v1.42.0","ac9f1ed802dd58f37e720388130c088434aa09fc"),
+              ("packages","symfony/psr-http-message-bridge","v8.2.2","dc389b90bf40d300bfea0298e36cb851f38ee5e5"),
+              ("packages","symfony/routing","v8.1.15","dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643"),
+              ("packages","symfony/yaml","v8.1.15","803d7c676f713d9ab1b6f2f2c7bde84213b0e33a"),
+              ("packages","vlucas/phpdotenv","v5.8.1","ba37876e98122ca15151247ce1187d20ee8bf4e0"),
+              ("packages-dev","laravel/pint","v1.33.0","56b81ee527ee7478615b53ac5c344839f8a9f131"),
+          ]
+          for kind,name,version,ref in delta:
+              expected[name]=[kind,version,ref]
+          require(sum(v[0]=="packages" for v in expected.values())==93 and sum(v[0]=="packages-dev" for v in expected.values())==33,"identity counts")
+          root=Path(os.environ["RUNNER_TEMP"])/"observed-lock"
+          root.mkdir(exist_ok=False)
+          for name in ("composer.json","composer.lock"):
+              shutil.copyfile(src/name,root/name)
+          for folder in ("app","database/factories","database/seeders"):
+              (root/folder).mkdir(parents=True)
+          (root/"app/helpers.php").write_text("<?php function observed_lock_fixture(): bool { return true; }\n")
+          (root/"expected.json").write_text(json.dumps(expected,sort_keys=True,indent=2)+"\n")
+          current=records(json.loads(Path("develop-snapshot/website/composer.lock").read_text()))
+          print("Develop observed shared identity mismatches:", sorted(n for n in expected.keys() & current.keys() if expected[n]!=current[n]))
+          print("Develop-only identities:",len(current.keys()-expected.keys()),"; observed-only identities:",len(expected.keys()-current.keys()))
+          # Every package is temporarily constrained; root manifest stays unchanged.
+          # Security blocking and automatic auditing remain enabled.
+          command=["composer","update","--no-install","--no-scripts","--no-plugins","--no-interaction","--no-progress","--prefer-dist"]
+          command += ["--with="+n+":"+v[1] for n,v in sorted(expected.items())]
+          receipt_path=root/"identity-receipt.json"
+          receipt={"state":"resolution_pending","production_install_authorized":False}
+          receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          completed=subprocess.run(command,cwd=root,check=False)
+          if completed.returncode:
+              receipt.update(state="resolution_blocked",resolver_exit=completed.returncode)
+              receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+              raise RuntimeError("Dependency resolution blocked; no candidate lock retained")
+          require(sha(root/"composer.json")==sha(src/"composer.json"),"manifest changed")
+          result=records(json.loads((root/"composer.lock").read_text()))
+          require(result==expected,"resolved package scope/version/source identity mismatch")
+          digest=sha(root/"composer.lock")
+          receipt={"identities":len(result),"exact_patched_lock_sha256":digest=="95fac8bfacb43b4965647a4b4920e513d553272b6ded2661cb247aef644dac51","candidate_sha256":digest,"production_install_authorized":False}
+          receipt["state"]="identity_verified"
+          shutil.copyfile(root/"composer.lock",root/"verified-identity-candidate.lock")
+          receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(receipt,sort_keys=True))
+          PY
+      - name: Fresh complete locked audit and isolated compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          export COMPOSER_HOME="$RUNNER_TEMP/observed-lock-composer"
+          unset COMPOSER_NO_AUDIT
+          cd "$RUNNER_TEMP/observed-lock"
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          composer install --no-dev --no-scripts --no-plugins --no-interaction --no-progress --prefer-dist
+          composer check-platform-reqs --no-dev --no-plugins
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          expected=json.loads(Path("expected.json").read_text())
+          runtime={n:v[1:] for n,v in expected.items() if v[0]=="packages"}
+          actual={p["name"]:[p["version"],p["source"]["reference"]] for p in json.loads(Path("vendor/composer/installed.json").read_text())["packages"]}
+          if len(actual)!=93 or actual!=runtime:
+              raise RuntimeError("installed identities do not match")
+          print("All 93 installed runtime identities match the independent patched pins")
+          PY
+          php -r 'require "vendor/autoload.php"; if (!observed_lock_fixture() || Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(2); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(3); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(4); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(5); $md=new League\CommonMark\CommonMarkConverter(); if(!str_contains((string)$md->convert("# Fixture"),"<h1>Fixture</h1>")) exit(6); echo "Offline autoload, validation, date, request and Markdown fixtures passed\n";'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r=Path("identity-receipt.json")
+          d=json.loads(r.read_text())
+          d["fresh_locked_audit"]=True
+          d["isolated_runtime_identity_and_fixtures"]=True
+          r.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
+          if not d["exact_patched_lock_sha256"]:
+              raise RuntimeError("identity audit only: independent lock bytes differ from the one-record replacement of observed production; no release acceptance")
+          PY
+      - name: Verify bounded CommonMark release file delta and rollback in an isolated fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/observed-lock"
+          # Download the exact prior public archive as inert data, never install or run it.
+          curl --fail --silent --show-error --location --max-time 60 --output old-commonmark.zip https://api.github.com/repos/thephpleague/commonmark/zipball/6834fd5fd833f721fdfe2786b91a06516a47acd9
+          python3 - <<'PY'
+          import hashlib, json, shutil, zipfile
+          from pathlib import Path, PurePosixPath
+          root=Path.cwd()
+          old=root/"prior-source"
+          old.mkdir()
+          with zipfile.ZipFile("old-commonmark.zip") as z:
+              for i in z.infolist():
+                  parts=PurePosixPath(i.filename).parts
+                  assert parts and not i.filename.startswith("/") and ".." not in parts
+                  assert (i.external_attr >> 16) & 0o170000 != 0o120000
+                  if i.is_dir() or len(parts)<2:
+                      continue
+                  p=old.joinpath(*parts[1:])
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(z.read(i))
+          def files(base):
+              out={}
+              for f in sorted(base.rglob("*")):
+                  assert not f.is_symlink()
+                  if f.is_file(): out[f.relative_to(base).as_posix()]=hashlib.sha256(f.read_bytes()).hexdigest()
+              return out
+          def digest(entries):
+              h=hashlib.sha256()
+              for k,v in sorted(entries.items()): h.update(k.encode()+b"\x00"+v.encode()+b"\n")
+              return h.hexdigest()
+          before=files(old)
+          after=files(root/"vendor/league/commonmark")
+          observed_match=len(before)==309 and digest(before)=="4fb8f35d43bb625779d6e4098a674bf4ad8457a21a2c4a1d0a9fe2ab5bce1981"
+          changes={p:{"before":before.get(p),"after":after.get(p)} for p in sorted(before.keys()|after.keys()) if before.get(p)!=after.get(p)}
+          assert changes
+          fixture=root/"rollback-fixture"
+          shutil.copytree(old,fixture)
+          for p,c in changes.items():
+              f=fixture/p
+              if c["after"] is None: f.unlink()
+              else:
+                  f.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(root/"vendor/league/commonmark"/p,f)
+          assert files(fixture)==after
+          for p,c in changes.items():
+              f=fixture/p
+              if c["before"] is None: f.unlink()
+              else:
+                  f.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(old/p,f)
+          assert files(fixture)==before
+          receipt=Path("identity-receipt.json")
+          d=json.loads(receipt.read_text())
+          d.update(commonmark_prior_tree_match=observed_match,commonmark_prior_files=len(before),commonmark_after_files=len(after),commonmark_changed_files=len(changes),commonmark_fixture_forward_and_rollback=True,production_install_authorized=False)
+          receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(d,sort_keys=True))
+          if not observed_match: raise RuntimeError("Prior package tree differs from live preimage; no package acceptance")
+          PY
+      - name: Retain independent candidate and receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: patched-production-commonmark-20261223
+          path: |
+            ${{ runner.temp }}/observed-lock/verified-identity-candidate.lock
+            ${{ runner.temp }}/observed-lock/identity-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
