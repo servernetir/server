@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261223-0927-commonmark-production-scope",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "260221b407c624e937803feea33a1d398ac30a2e",
+      "started_at_utc": "2026-12-23T09:27:19Z",
+      "lease_expires_at_utc": "2026-12-23T09:57:19Z",
+      "phase": "offline_patched_production_scope",
+      "note": "PR971 independent observed production scope only; PR1241 develop lock untouched; no production writes, profile enrollment or audit exceptions."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
