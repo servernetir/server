@@ -1,0 +1,51 @@
+name: Isolated dependency resolution for the December security check
+on:
+  push:
+    branches: ['security/commonmark-resolution-20261223']
+    paths: ['.github/workflows/resolve-commonmark-20261223.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 3b661badfb1bd6bbe48c6e5e2b612eb92d9c8971
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Check official published Pillow releases
+        run: |
+          python3 -m pip index versions Pillow --disable-pip-version-check
+      - name: Resolve CommonMark alone from the pinned develop lock
+        working-directory: website
+        run: |
+          set -euo pipefail
+          cp composer.lock "$RUNNER_TEMP/before.lock"
+          composer update league/commonmark:2.11.1 --no-install --minimal-changes --no-scripts --no-plugins --no-interaction --no-progress
+          composer validate --strict --no-scripts --no-plugins
+          composer audit --locked --no-plugins --no-scripts
+          python3 - <<'PY'
+          import json, os, hashlib
+          from pathlib import Path
+          old = json.loads((Path(os.environ['RUNNER_TEMP'])/'before.lock').read_bytes())
+          data = Path('composer.lock').read_bytes()
+          new = json.loads(data)
+          def package(lock):
+              matches = [p for p in lock['packages'] if p['name']=='league/commonmark']
+              assert len(matches)==1
+              return matches[0]
+          previous, result = package(old), package(new)
+          assert previous['version']=='2.10.11' and result['version']=='2.11.1'
+          assert result['source']['reference']==result['dist']['reference']=='8e4f42619bc20a38add5d6b901420d5fea19b98d'
+          old['packages'][old['packages'].index(previous)] = result
+          assert old == new, [k for k in old if old[k]!=new.get(k)]
+          print('VERIFIED_LOCK', hashlib.sha256(data).hexdigest())
+          print('VERIFIED_RECORD', json.dumps(result,ensure_ascii=True,separators=(',',':')))
+          PY
