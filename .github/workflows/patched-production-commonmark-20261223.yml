@@ -196,13 +196,14 @@ jobs:
                   assert not f.is_symlink()
                   if f.is_file(): out[f.relative_to(base).as_posix()]=hashlib.sha256(f.read_bytes()).hexdigest()
               return out
-          def digest(entries):
+          def digest(entries, path_order):
               h=hashlib.sha256()
-              for k,v in sorted(entries.items()): h.update(k.encode()+b"\x00"+v.encode()+b"\n")
+              for k in sorted(entries,key=PurePosixPath if path_order else str): h.update(k.encode()+b"\x00"+entries[k].encode()+b"\n")
               return h.hexdigest()
           before=files(old)
           after=files(root/"vendor/league/commonmark")
-          observed_match=len(before)==309 and digest(before)=="4fb8f35d43bb625779d6e4098a674bf4ad8457a21a2c4a1d0a9fe2ab5bce1981"
+          observed_match=(len(before)==309 and digest(before,True)=="4fb8f35d43bb625779d6e4098a674bf4ad8457a21a2c4a1d0a9fe2ab5bce1981" and digest(before,False)=="2f2ed2416eb04aa7b0c55cf9ec9005a3f058f35b1090dfb8da48d5febeb94a61")
+          print("Prior package path-order and string-order digests:",digest(before,True),digest(before,False))
           changes={p:{"before":before.get(p),"after":after.get(p)} for p in sorted(before.keys()|after.keys()) if before.get(p)!=after.get(p)}
           assert changes
           fixture=root/"rollback-fixture"
