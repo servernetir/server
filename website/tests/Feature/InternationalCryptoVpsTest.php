@@ -62,6 +62,38 @@ final class InternationalCryptoVpsTest extends TestCase
         $this->assertDatabaseCount('invoices', 0);
     }
 
+    public function test_featured_cities_keep_catalogue_prices_and_replace_missing_stock(): void
+    {
+        $cities = ['fi-helsinki', 'de-falkenstein', 'sg-singapore', 'ar-buenos-aires',
+            'bd-dhaka', 'bh-bahrain', 'ca-toronto'];
+        foreach ($cities as $i => $code) {
+            [$country, $name] = explode('-', $code, 2);
+            CloudLocation::create(['code'=>$code, 'country'=>strtoupper($country), 'city'=>ucfirst($name),
+                'is_active'=>true, 'sort'=>$i+1]);
+            CloudPlan::create(['provider'=>'hetzner', 'provider_ref'=>'ref-'.$code, 'location_code'=>$code,
+                'public_name'=>'CV-2-4', 'slug'=>'cv-2c-4g-40d-'.$country,
+                'vcpu'=>2, 'ram_mb'=>4096, 'disk_gb'=>40, 'disk_type'=>'nvme',
+                'cost_eur_cents'=>379, 'price_eur_cents'=>570, 'price_irt'=>1440000,
+                'is_active'=>true, 'in_stock'=>true]);
+        }
+        $plans = $this->get('/en/vps/crypto')->assertOk()->viewData('plans');
+        $this->assertCount(6, $plans);
+        $this->assertNotContains('CA', array_column($plans, 'country'));
+        $full = collect(app(\App\Services\Cloud\PublicVpsCatalog::class)->rows())->keyBy('slug');
+        foreach ($plans as $plan) {
+            $original = $full->get($plan['slug']);
+            foreach (['monthly_label','hourly_label','country','city','ram','disk'] as $field) {
+                $this->assertSame($original[$field], $plan[$field]);
+            }
+        }
+
+        CloudPlan::where('location_code', 'de-falkenstein')->update(['in_stock'=>false]);
+        $next = $this->get('/en/vps/crypto')->assertOk()->viewData('plans');
+        $this->assertCount(6, $next);
+        $this->assertNotContains('DE', array_column($next, 'country'));
+        $this->assertContains('CA', array_column($next, 'country'));
+    }
+
     public function test_unavailable_states_and_sitemap_scope(): void
     {
         $this->get('/en/vps/crypto')->assertOk()->assertSee(trans('crypto-vps.empty', [], 'en'))

@@ -2,14 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CloudLocation;
+use App\Models\CloudPlan;
 use App\Services\Cloud\PublicVpsCatalog;
 use App\Services\Payment\CryptoIssuer;
 use App\Support\InternationalMarket;
 use App\Support\LocalizedPublicDetails;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 final class CryptoVpsController extends Controller
 {
+    /** Editorial shelf only. All pricing, languages and stock remain live. */
+    private const FEATURED_CITIES = [
+        'fi-helsinki', 'de-falkenstein', 'sg-singapore',
+        'ar-buenos-aires', 'bd-dhaka', 'bh-bahrain',
+    ];
+
     /** English is the international default. Omit unpublished translations. */
     public static function alternates(): array
     {
@@ -39,7 +48,7 @@ final class CryptoVpsController extends Controller
         // Compare one entry plan per location, with both order modes. The
         // catalogue already enforces availability, Iran rules and public names.
         $plans = [];
-        foreach ($catalog->rows() as $row) {
+        foreach ($this->comparison($catalog) as $row) {
             if (! $row['hourly_url'] || ! $row['monthly_url'] || ! $row['hourly_label']
                 || $row['country'] === 'IR' || isset($plans[$row['country']])) {
                 continue;
@@ -52,7 +61,7 @@ final class CryptoVpsController extends Controller
             $row['hourly_url'] = console_lroute('account.cloud.store', $params + ['billing_mode' => 'hourly']);
             $row['monthly_url'] = console_lroute('account.cloud.store', $params + ['cycle' => 'monthly']);
             $plans[$row['country']] = $row;
-            if (count($plans) === 6) {
+            if (count($plans) === count(self::FEATURED_CITIES)) {
                 break;
             }
         }
@@ -69,5 +78,41 @@ final class CryptoVpsController extends Controller
             'altUrls' => $links, 'cryptoLanguageUrls' => $links,
             'pageUrl' => $links[$locale], 'copy' => trans('crypto-vps'),
         ]);
+    }
+    /**
+     * Avoid pricing every city on an uncached request. Select representatives
+     * via the store's city API (including aliases), then use the same public
+     * pruning and quotes. Never cache checkout links, prices or eligibility.
+     */
+    private function comparison(PublicVpsCatalog $catalog): array
+    {
+        if (! Schema::hasTable('cloud_locations') || ! Schema::hasTable('cloud_plans')) {
+            return [];
+        }
+
+        $locations = CloudLocation::where('is_active', true)->get()->keyBy('code');
+        if (array_diff(self::FEATURED_CITIES, $locations->keys()->all()) !== []) {
+            return $catalog->rows(locations: $locations);
+        }
+
+        $monthly = collect();
+        $hourly = collect();
+        foreach (self::FEATURED_CITIES as $city) {
+            $monthly = $monthly->union(CloudPlan::offers($city));
+            $hourly = $hourly->union(CloudPlan::offers($city, hourly: true));
+        }
+
+        $rows = $catalog->rows(offers: $monthly, hourlyOffers: $hourly, locations: $locations);
+        $countries = [];
+        foreach ($rows as $row) {
+            if ($row['country'] !== 'IR' && $row['hourly_url'] && $row['monthly_url'] && $row['hourly_label']) {
+                $countries[$row['country']] = true;
+            }
+        }
+
+        // If a location no longer has a suitable offer, find alternatives
+        // in the complete catalogue rather than advertising unavailable plans.
+        return count($countries) === count(self::FEATURED_CITIES)
+            ? $rows : $catalog->rows(locations: $locations);
     }
 }
