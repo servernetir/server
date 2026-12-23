@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'compare' => 'Hourly or monthly VPS?',
+    'meta' => 'Compare VPS plans in :country by city, RAM and disk. Estimate the cost of 24 hours or a week, check the monthly rate and see when you can pay with USDT.',
+    'duration' => 'Hours of use',
+    'estimate' => 'Estimated hourly spend',
+    'day' => '24 hours',
+    'week' => '7 days',
+    'threshold' => 'Hours until usage reaches the monthly price',
+    'caveat' => 'Estimate based on the displayed rate. Setup fees and tax are excluded. Powering off may still incur charges. Check the final price and billing rules before ordering.',
+    'card' => 'If your invoice lists USDT, you can pay without a credit card.',
+    'tip_DE' => 'For a German VPS, compare the same RAM and CPU in each city. Test the route from the network that will actually connect to the server before choosing a monthly plan.',
+    'tip_FI' => 'For a build server in Finland, add up the time spent building, downloading dependencies and exporting artifacts. Include idle time if you keep the VPS between builds.',
+    'tip_TW' => 'Serving media from Taiwan? Check port speed as well as traffic allowance. A large allowance alone won’t tell you how fast a file reaches your users.',
+    'tip_ID' => 'For an app in Indonesia, test a request that reads from your database. A fast connection to the VPS can still hide a slow trip to a database in another region.',
+    'tip_EG' => 'For an Egyptian storefront, compare page loads from a local mobile network and from your other main market. Test a full checkout page alongside a simple ping.',
+    'regions' => 'Compare VPS locations',
+    'region' => ':country VPS',
+    'gpu_title' => 'Rent a GPU with crypto',
+    'gpu_body' => 'Choose the GPU and check its hourly rate. The starting balance covers :hours hours. For a shorter job, compare the estimated runtime cost with the balance you need to start.',
+    'gpu_action' => 'Choose a GPU',
+    'n8n_title' => 'Pay for n8n hosting with crypto',
+    'n8n_body' => 'Budget for the server while it waits for webhooks, even when no workflow runs. Compare the billing cycle with the balance you need to keep scheduled jobs online.',
+    'n8n_action' => 'Configure n8n',
+    'network' => 'If crypto is available, use the asset, network and address on your active invoice. Wait for confirmation before starting the service.',
+];

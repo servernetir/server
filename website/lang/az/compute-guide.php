@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'compare' => 'VPS üçün saatlıq, yoxsa aylıq ödəniş?',
+    'meta' => ':country üzrə VPS planlarını şəhərə, operativ yaddaşa və diskə görə müqayisə edin. Günlük və həftəlik xərci hesablayın, aylıq qiymətə və USDT ilə ödəniş şərtlərinə baxın.',
+    'duration' => 'İstifadə müddəti (saat)',
+    'estimate' => 'Saatlıq tarif üzrə təxmini xərc',
+    'day' => '24 saat',
+    'week' => '7 gün',
+    'threshold' => 'Xərc neçə saata aylıq qiymətə çatır?',
+    'caveat' => 'Hesablama göstərilən tarifə əsaslanır. Quraşdırma haqqı və vergi daxil deyil. Server söndürüldükdə də ödəniş tutula bilər. Sifarişdən əvvəl yekun məbləği və şərtləri yoxlayın.',
+    'card' => 'Hesab-fakturada USDT seçimi varsa, bank kartı olmadan ödəyə bilərsiniz.',
+    'tip_DE' => 'Almaniyada eyni prosessor və operativ yaddaşa malik planları şəhərlər üzrə müqayisə edin. Aylıq plan seçməzdən əvvəl serverə qoşulacağınız şəbəkədən gecikməni ölçün.',
+    'tip_FI' => 'Finlandiyada layihəni yığmaq üçün asılılıqların endirilməsi, kodun yığılması və faylların ötürülməsi müddətlərini toplayın. VPS-i saxlayırsınızsa, fasilələri də nəzərə alın.',
+    'tip_TW' => 'Tayvandan media faylları yayırsınızsa, trafik limiti ilə yanaşı portun sürətinə də baxın. Təkcə trafik həcmi faylın istifadəçiyə nə qədər tez çatacağını göstərmir.',
+    'tip_ID' => 'İndoneziyada tətbiq üçün verilənlər bazasından məlumat oxuyan sorğunu sınaqdan keçirin. VPS ilə əlaqə sürətli olsa da, başqa regiondakı baza cavabı gecikdirə bilər.',
+    'tip_EG' => 'Misirdəki mağazanızın sifariş səhifəsini həm yerli mobil şəbəkədən, həm də digər əsas bazarınızdan açın. Pinq ilə yanaşı yüklənmə müddətini də müqayisə edin.',
+    'regions' => 'VPS regionlarını müqayisə edin',
+    'region' => ':country VPS',
+    'gpu_title' => 'Kriptovalyuta ilə GPU icarəsi',
+    'gpu_body' => 'GPU seçib saatlıq tarifi yoxlayın. Başlanğıc balansı :hours saatlıq istifadəni qarşılayır. Qısa iş üçün təxmini xərci başlamağa lazım olan balansla müqayisə edin.',
+    'gpu_action' => 'GPU seçin',
+    'n8n_title' => 'n8n hostinqi üçün kriptovalyuta ilə ödəniş',
+    'n8n_body' => 'İş axını işləmədikdə də server vebhuk gözləyir. Bu vaxtın xərcini nəzərə alın və planlı tapşırıqlar üçün ödəniş dövrünü və lazımi balansı yoxlayın.',
+    'n8n_action' => 'n8n-i sazlayın',
+    'network' => 'Kriptovalyuta ilə ödəniş mümkündürsə, qüvvədə olan hesab-fakturada göstərilən valyuta, şəbəkə və ünvandan istifadə edin. Xidməti başlatmazdan əvvəl təsdiqi gözləyin.',
+];

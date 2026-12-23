@@ -25,7 +25,10 @@
     </ol>
   </section>
   @include('partials.n8n-guide', ['copy' => $n8nSeo['copy'], 'rates' => $n8nSeo['rates']])
-  @include('partials.order-checks', ['orderKind' => 'n8n'])
+  @if($n8nEnabled && \App\Support\ComputeGuide::active())
+      @include('partials.compute-payment', ['computeService' => 'n8n'])
+    @endif
+    @include('partials.order-checks', ['orderKind' => 'n8n'])
   @include('partials.search-growth-guide', ['searchTopic' => 'n8n'])
   <p class="n8n-footnote">{{ __('n8n.scope') }}</p>
 </div>

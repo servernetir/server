@@ -335,6 +335,9 @@
 
     @include('partials.dedicated-gpu', ['dedicatedCards' => $dedicatedCards ?? []])
 
+    @if($cards && \App\Support\ComputeGuide::active())
+      @include('partials.compute-payment', ['computeService' => 'gpu'])
+    @endif
     @include('partials.order-checks', ['orderKind' => 'gpu'])
 
     <div class="gpu-how">

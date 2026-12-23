@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'compare' => 'Saatlik mi, aylık mı?',
+    'meta' => ':country VPS paketlerini şehir, RAM ve diske göre karşılaştırın. Bir günlük ve haftalık maliyeti hesaplayın, aylık ücreti ve USDT ile ödeme koşullarını inceleyin.',
+    'duration' => 'Kullanım süresi (saat)',
+    'estimate' => 'Saatlik kullanımın tahmini tutarı',
+    'day' => '24 saat',
+    'week' => '7 gün',
+    'threshold' => 'Aylık ücrete kaç saatte ulaşılır?',
+    'caveat' => 'Tahmin, görünen birim ücrete dayanır. Kurulum ücreti ve vergi hariçtir. Sunucu kapalıyken de ücret işleyebilir. Siparişten önce toplam tutarı ve faturalandırma koşullarını kontrol edin.',
+    'card' => 'Faturanızda USDT seçeneği varsa kredi kartı olmadan ödeme yapabilirsiniz.',
+    'tip_DE' => 'Almanya’da aynı RAM ve işlemciye sahip paketleri şehir bazında karşılaştırın. Aylık paket seçmeden önce sunucuya bağlanacağınız ağdan gecikmeyi ölçün.',
+    'tip_FI' => 'Finlandiya’da derleme sunucusu için paket indirme, derleme ve çıktıları aktarma sürelerini toplayın. İki derleme arasında VPS’i tutuyorsanız boşta geçen süreyi de ekleyin.',
+    'tip_TW' => 'Tayvan’dan medya sunacaksanız trafik kotasıyla birlikte port hızına da bakın. Yüksek kota, dosyanın kullanıcıya ne kadar hızlı ulaşacağını tek başına göstermez.',
+    'tip_ID' => 'Endonezya’daki uygulamanız için veritabanından okuma yapan bir isteği deneyin. VPS’e bağlantı hızlı olsa da başka bir bölgedeki veritabanı yanıtı geciktirebilir.',
+    'tip_EG' => 'Mısır’daki mağazanızın ödeme sayfasını hem yerel bir mobil ağdan hem de diğer ana pazarınızdan açın. Ping ile birlikte sayfanın yüklenme süresini de karşılaştırın.',
+    'regions' => 'VPS konumlarını karşılaştırın',
+    'region' => ':country VPS',
+    'gpu_title' => 'Kripto ile ekran kartı kiralama',
+    'gpu_body' => 'GPU’yu seçin ve saatlik ücretine bakın. Başlangıç bakiyesi :hours saatlik kullanımı karşılar. Kısa işlerde tahmini kullanım tutarıyla başlangıç için gereken bakiyeyi karşılaştırın.',
+    'gpu_action' => 'GPU seçin',
+    'n8n_title' => 'n8n barındırma ücretini kripto ile ödeyin',
+    'n8n_body' => 'İş akışı çalışmasa bile sunucu webhook beklerken de bütçe gerekir. Zamanlanmış görevlerin aksamaması için fatura dönemini ve gerekli bakiyeyi kontrol edin.',
+    'n8n_action' => 'n8n yapılandırın',
+    'network' => 'Kripto seçeneği varsa geçerli faturadaki varlığı, ağı ve adresi kullanın. Hizmeti başlatmadan önce ödeme onayını bekleyin.',
+];
