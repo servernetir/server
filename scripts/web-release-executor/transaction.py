@@ -115,6 +115,7 @@ import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import intl_crypto_vps_scope as intl_crypto_vps
+import vps_comparison_scope as vps_comparison
 import gpu_comfy_full_scope as gpu_comfy_full
 import mcp_consent_scope as mcp_consent
 import admin_radar_scope as admin_radar
@@ -341,6 +342,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_order_checks_transaction_scope')
     if release == intl_crypto_vps.RELEASE and not intl_crypto_vps.matches(rows, intl_crypto_vps.ROWS_DIGEST):
         raise ReleaseError('invalid_intl_crypto_vps_transaction_scope')
+    if release == vps_comparison.RELEASE and not vps_comparison.matches(rows, vps_comparison.ROWS_DIGEST):
+        raise ReleaseError('invalid_vps_comparison_transaction_scope')
     if release == gpu_comfy_full.RELEASE and not gpu_comfy_full.matches(rows, gpu_comfy_full.ROWS_DIGEST):
         raise ReleaseError('invalid_gpu_comfy_full_transaction_scope')
     if release == mcp_consent.RELEASE and not mcp_consent.matches(rows, mcp_consent.ROWS_DIGEST):

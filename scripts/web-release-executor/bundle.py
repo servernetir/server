@@ -177,6 +177,7 @@ import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import intl_crypto_vps_scope as intl_crypto_vps
+import vps_comparison_scope as vps_comparison
 import gpu_comfy_full_scope as gpu_comfy_full
 import mcp_consent_scope as mcp_consent
 import admin_radar_scope as admin_radar
@@ -251,6 +252,7 @@ PROFILE_NAMES = {
     parts_speed.RELEASE: parts_speed.RELEASE + '-profile.json',
     order_checks.RELEASE: order_checks.RELEASE + '-profile.json',
     intl_crypto_vps.RELEASE: intl_crypto_vps.RELEASE + '-profile.json',
+    vps_comparison.RELEASE: vps_comparison.RELEASE + '-profile.json',
     gpu_comfy_full.RELEASE: gpu_comfy_full.RELEASE + '-profile.json',
     mcp_consent.RELEASE: mcp_consent.RELEASE + '-profile.json',
     admin_radar.RELEASE: admin_radar.RELEASE + '-profile.json',
@@ -509,7 +511,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, intl_crypto_vps.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -665,6 +667,8 @@ def profile(release=RELEASE):
         require(order_checks.matches(enrolled, order_checks.PROFILE_DIGEST), 'invalid_order_checks_profile')
     if release == intl_crypto_vps.RELEASE:
         require(intl_crypto_vps.matches(enrolled, intl_crypto_vps.PROFILE_DIGEST), 'invalid_intl_crypto_vps_profile')
+    if release == vps_comparison.RELEASE:
+        require(vps_comparison.matches(enrolled, vps_comparison.PROFILE_DIGEST), 'invalid_vps_comparison_profile')
     if release == gpu_comfy_full.RELEASE:
         require(gpu_comfy_full.matches(enrolled, gpu_comfy_full.PROFILE_DIGEST), 'invalid_gpu_comfy_full_profile')
     if release == mcp_consent.RELEASE:
@@ -1146,6 +1150,10 @@ def validate_scope(rows, enrolled):
     if release == intl_crypto_vps.RELEASE:
         require(intl_crypto_vps.matches(enrolled, intl_crypto_vps.PROFILE_DIGEST)
                 and intl_crypto_vps.matches(rows, intl_crypto_vps.ROWS_DIGEST), 'invalid_intl_crypto_vps_scope')
+        return
+    if release == vps_comparison.RELEASE:
+        require(vps_comparison.matches(enrolled, vps_comparison.PROFILE_DIGEST)
+                and vps_comparison.matches(rows, vps_comparison.ROWS_DIGEST), 'invalid_vps_comparison_scope')
         return
     if release == gpu_comfy_full.RELEASE:
         require(gpu_comfy_full.matches(enrolled, gpu_comfy_full.PROFILE_DIGEST)
@@ -1824,6 +1832,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_order_checks_overlays')
     if enrolled['release'] == intl_crypto_vps.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_intl_crypto_vps_overlays')
+    if enrolled['release'] == vps_comparison.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_vps_comparison_overlays')
     if enrolled['release'] == gpu_comfy_full.RELEASE:
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_gpu_comfy_full_overlays')
     if enrolled['release'] == mcp_consent.RELEASE:
