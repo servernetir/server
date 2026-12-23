@@ -1,6 +1,6 @@
 # International VPS discovery and crypto checkout, 2026-12-23
 
-Owner scope covers English, Turkish, Azerbaijani, Russian, French and Arabic. There is no Persian crypto VPS route. Existing Persian products, regional rules, balance requirements, other gateways and settlement logic remain unchanged.
+Owner scope covers English, Turkish, Azerbaijani, Russian, French and Arabic. There is no Persian crypto VPS route. Only Git contains the Persian reference dictionary required by the dictionary contract. It is excluded from the runtime manifest. Existing Persian products, regional rules, balance requirements, other gateways and settlement logic remain unchanged.
 
 - The six /{locale}/vps/crypto routes precede the generic catalogue. A shared homepage and installed translations are required for pilot languages. Canonicals, language links, English default and sitemap URLs use the same list. Prices and order links use the public catalogue and account store. Public network labels use existing availability checks. The invoice controls final eligibility and amounts.
 - Cloud VPS, hourly VPS, GPU and Python hosting use localized titles, descriptions and eligibility links. Show crypto funding terms on the hourly calculator. Do not promise anonymity, guaranteed approval or support for unlisted assets.
