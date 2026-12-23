@@ -1,0 +1,41 @@
+name: Catalog lock wait (fx:dollar)
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['website/app/Services/Cloud/CatalogRefreshRequests.php', 'website/app/Console/Commands/FetchDollar.php', 'website/tests/Feature/CatalogRefreshRequestsTest.php', '.github/workflows/catalog-lock-wait.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          tools: composer:v2
+          coverage: none
+      - name: Install locked dependencies
+        working-directory: website
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+      - name: Prepare isolated sqlite configuration
+        working-directory: website
+        run: |
+          test ! -e .env
+          php artisan package:discover --ansi
+          python3 <<'PY'
+          import xml.etree.ElementTree as E
+          tree = E.parse('phpunit.xml')
+          for key, value in {'DB_CONNECTION': 'sqlite', 'DB_DATABASE': ':memory:'}.items():
+              node = tree.find('./php/env[@name="'+key+'"]')
+              if node is None: node = E.SubElement(tree.find('php'), 'env', name=key)
+              node.set('value', value); node.set('force', 'true')
+          tree.write('.catalog-lock-ci.xml', encoding='unicode')
+          PY
+      - name: Catalog lock tests
+        working-directory: website
+        run: php vendor/bin/phpunit -c .catalog-lock-ci.xml tests/Feature/CatalogRefreshRequestsTest.php
