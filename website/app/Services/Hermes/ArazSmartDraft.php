@@ -19,7 +19,7 @@ final class ArazSmartDraft
         $thread=[];
         foreach($rows as $m)$thread[]=['role'=>$m->author_role==='staff'?'support':'customer','text'=>(string)$m->body];
         $q=$ticket->subject."\n".implode("\n",array_column($thread,'text'));
-        if($this->sensitive($q))return ['ok'=>false,'error'=>'اطلاعات حساس تشخیص داده شد. بررسی دستی لازم است.'];
+        if(ArazCoach::needsReview($q) || $this->sensitive($q))return ['ok'=>false,'error'=>'اطلاعات حساس تشخیص داده شد. بررسی دستی لازم است.'];
         if(RateLimiter::tooManyAttempts('nv-draft:'.$actor,10))return ['ok'=>false,'error'=>'یک دقیقه بعد دوباره امتحان کنید.'];
         RateLimiter::hit('nv-draft:'.$actor,60);
         $lookup=$ticket->subject."\n".implode("\n",array_column(array_filter(array_slice($thread,-3),fn($m)=>$m['role']==='customer'),'text'));
@@ -46,13 +46,16 @@ final class ArazSmartDraft
             if(!$this->sensitive($excerpt))$refs[]=mb_substr($clean($excerpt),0,450);
         }
         $rank=app(ArazGuidance::class)->select($query,$live['checks'],array_merge($lessons,array_slice($refs,0,2)));
-        $hints=$rank['hints'];
+        $hints=array_values(array_unique(array_merge(
+            array_slice(array_values(ArazCoach::lessons($query)),0,3),
+            $rank['hints']
+        )));
         if($subject!=='')array_unshift($thread,['role'=>'subject','text'=>$subject]);
         $labels=['n'=>'professional and warm','s'=>'concise, two sentences','a'=>'empathetic and apologetic','f'=>'formal'];
         foreach([ArazReply::PRIMARY,ArazReply::BACKUP] as $choice){
             try{
                 $r=app(ArazReply::class)->generate($choice,$thread,$hints,$facts,$labels[$tone]??$labels['n']);
-                if(ArazReview::check($r)!=='pass'||$this->sensitive($r['text'])||$clean($r['text'])!==$r['text'])continue;
+                if(ArazCoach::needsReview($r['text'])||ArazReview::check($r)!=='pass'||$this->sensitive($r['text'])||$clean($r['text'])!==$r['text'])continue;
                 $used=array_intersect($hints,$live['checks']);
                 return ['ok'=>true,'text'=>$r['text'],'model'=>explode('/',ArazReply::MODELS[$choice])[1],
                     'brain'=>$live['state'],'brain_scanned'=>$live['scanned'],'brain_used'=>count($used),
