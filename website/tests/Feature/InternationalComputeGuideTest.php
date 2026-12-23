@@ -84,12 +84,21 @@ final class InternationalComputeGuideTest extends TestCase
                 $spec = $offer['priceSpecification'];
                 $this->assertSame('EUR', $spec['priceCurrency']);
                 $this->assertSame($i % 2 ? 'MON' : 'HUR', $spec['unitCode']);
-                $this->assertEquals((float) substr($row[$i%2 ? 'monthly_label' : 'hourly_label'],1), (float) $spec['price']);
+                $this->assertEquals((float) str_replace(['€', ','], '', $row[$i % 2 ? 'monthly_label' : 'hourly_label']), (float) $spec['price']);
                 $this->assertStringContainsString('id="plan-'.$row['country'].'"', $html);
             }
             $this->get($prefix.'/vps/hourly')->assertOk()->assertSee('data-compute-links', false)
                 ->assertSee($prefix.'/vps/finland')->assertDontSee('compute-guide.',false);
         }
+    }
+
+    public function test_discovery_guide_follows_published_crypto_locales(): void
+    {
+        $body = $this->get('/llms.txt')->assertOk()->getContent();
+        foreach (self::LANGS as $code) {
+            $this->assertSame(1, substr_count($body, '/'.$code.'/vps/crypto)'));
+        }
+        $this->assertStringNotContainsString('/fa/vps/crypto', $body);
     }
 
     public function test_empty_and_restricted_offers_do_not_gain_new_actions(): void

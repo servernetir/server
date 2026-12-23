@@ -45,8 +45,8 @@
     <td class="vpsc-price">@if($r['hourly'] > 0)<b>{{ $r['hourly_label'] }}</b><small>{{ __('vps-catalog.per_hour') }}</small>@else<span class="vpsc-monthly-only">{{ $r['unavailable_label'] }}</span>@endif</td>
     <td>@if(!$hourlyPage && isset($dualOrders[$loop->index]))
       <div style="display:grid;gap:6px" data-order-modes>
-        @foreach($dualOrders[$loop->index] as $cycle => $destination)
-          <a class="btn {{ $cycle === 'hourly' ? 'btn-primary' : 'btn-glass' }}" href="{{ $destination }}" rel="nofollow" data-growth-cta="cloud-store" data-growth-placement="country-{{ $cycle }}">{{ __('vps-catalog.order_'.$cycle) }}</a>
+        @foreach(['monthly' => $r['monthly_url'], 'hourly' => $dualOrders[$loop->index]['hourly']] as $cycle => $destination)
+          <a class="btn {{ $cycle === 'monthly' ? 'btn-primary' : 'btn-glass' }}" href="{{ $destination }}" rel="nofollow" data-growth-cta="cloud-store" data-growth-placement="country-{{ $cycle }}">{{ __('vps-catalog.order_'.$cycle) }}</a>
         @endforeach
       </div>
     @elseif($hourlyPage && $r['hourly_url'])<a class="btn btn-primary" href="{{ $r['hourly_url'] }}" rel="nofollow">{{ __('vps-catalog.order_hourly') }}</a>@elseif($r['monthly_url'])<a class="btn {{ $hourlyPage ? 'btn-glass' : 'btn-primary' }}" href="{{ $r['monthly_url'] }}" rel="nofollow">{{ __('vps-catalog.order_monthly') }}</a>@elseif($r['verification_url'] ?? null)<a class="btn btn-primary" href="{{ $r['verification_url'] }}" rel="nofollow">{{ __('ui.iran_purchase_verify') }}</a>@else<small>{{ __('ui.iran_gate_blocked') }}</small>@endif</td>

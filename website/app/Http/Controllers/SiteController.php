@@ -235,6 +235,15 @@ class SiteController extends Controller
             }
         }
         $lines[] = '';
+        $paymentGuides = CryptoVpsController::alternates();
+        if ($paymentGuides !== []) {
+            $lines[] = '## VPS pricing and crypto payments';
+            $lines[] = 'Compare hourly and monthly offers in EUR. The active invoice determines the available asset and network. Payment method and verification requirements are separate.';
+            foreach ($paymentGuides as $locale => $link) {
+                $lines[] = '- ['.trans('crypto-vps.heading', [], $locale).' ('.$locale.')]('.$link.')';
+            }
+            $lines[] = '';
+        }
         $lines[] = '## Products';
 
         /*
