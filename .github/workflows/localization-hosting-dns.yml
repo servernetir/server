@@ -1,0 +1,30 @@
+name: Hosting DNS localization
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/lang/*/hosting-dns.php'
+      - 'website/scripts/localization-coverage.php'
+      - 'website/tests/localization-hosting-dns-test.php'
+      - '.github/workflows/localization-hosting-dns.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          for file in lang/*/hosting-dns.php tests/localization-hosting-dns-test.php; do
+            php -l "$file" || exit 1
+          done
+          php tests/localization-hosting-dns-test.php
