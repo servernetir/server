@@ -27,7 +27,7 @@
         <a class="ai-btn primary" href="{{ lroute('account.ai') }}">{{ __('ai.start') }}</a>
         <a class="ai-btn" href="{{ lroute('ai.docs') }}">{{ __('ai.docs') }}</a>
     </div>
-    </div><aside class="ai-model-side"><span class="ai-label">{{ __('ai_model.model_id') }}</span><p style="margin:14px 0"><code>{{ $model->slug }}</code></p><p class="ai-muted">{{ __('ai_experience.quickstart_note') }}</p><a class="ai-btn" href="{{ lroute('ai.compare', ['models' => $comparisonSlugs]) }}">{{ __('ai_experience.comparison_link') }}</a></aside></div>
+    </div><aside class="ai-model-side"><span class="ai-label">{{ __('ai_model.model_id') }}</span><p style="margin:14px 0"><code>{{ $model->slug }}</code></p><p class="ai-muted">{{ __('ai_experience.quickstart_note') }}</p><form method="get" action="{{ lroute('ai.compare') }}" style="display:inline-flex;max-width:100%"><button class="ai-btn" type="submit" name="models" value="{{ $comparisonSlugs }}">{{ __('ai_experience.comparison_link') }}</button></form></aside></div>
     <nav class="ai-jump" aria-label="{{ __('ai_experience.jump') }}">
         <a href="#model-overview">{{ __('ai_experience.jump_overview') }}</a>
         <a href="#model-pricing">{{ __('ai_experience.jump_pricing') }}</a>
@@ -76,7 +76,7 @@
         <h2>{{ __('ai_model.use_cases', ['name' => $model->name]) }}</h2>
         <ul class="ai-steps">@foreach($seo['uses'] as $use)<li>{{ $use }}</li>@endforeach</ul>
         @if($seo['sourceDescription'] !== '')<h2>{{ __('ai_experience.source_description') }}</h2><p class="ai-muted" style="font-size:12px">{{ __('ai_experience.source_note') }}</p><p class="ai-prose" lang="en" dir="ltr">{{ $seo['sourceDescription'] }}</p>@endif
-        <div class="ai-editorial" style="margin-top:30px"><span class="ai-label">{{ __('ai_experience.analysis_label') }}</span><h2>{{ __('ai_experience.editorial') }}</h2><p class="ai-muted">{{ $seo['evaluation'] }}</p><div class="ai-editorial-grid"><div><h3>{{ __('ai_experience.criteria_title') }}</h3><ul class="ai-steps">@foreach(__('ai_experience.criteria') as $criterion)<li>{{ $criterion }}</li>@endforeach</ul></div><div><h3>{{ __('ai_experience.selection.'.$model->category.'.name') }}</h3><p class="ai-muted">{{ __('ai_experience.selection.'.$model->category.'.text') }}</p><a class="ai-btn" href="{{ lroute('ai.compare', ['models' => $comparisonSlugs]) }}">{{ __('ai_experience.compare') }} ↗</a></div></div></div>
+        <div class="ai-editorial" style="margin-top:30px"><span class="ai-label">{{ __('ai_experience.analysis_label') }}</span><h2>{{ __('ai_experience.editorial') }}</h2><p class="ai-muted">{{ $seo['evaluation'] }}</p><div class="ai-editorial-grid"><div><h3>{{ __('ai_experience.criteria_title') }}</h3><ul class="ai-steps">@foreach(__('ai_experience.criteria') as $criterion)<li>{{ $criterion }}</li>@endforeach</ul></div><div><h3>{{ __('ai_experience.selection.'.$model->category.'.name') }}</h3><p class="ai-muted">{{ __('ai_experience.selection.'.$model->category.'.text') }}</p><form method="get" action="{{ lroute('ai.compare') }}" style="display:inline-flex;max-width:100%"><button class="ai-btn" type="submit" name="models" value="{{ $comparisonSlugs }}">{{ __('ai_experience.compare') }} ↗</button></form></div></div></div>
         <h2>{{ __('ai_model.workflow') }}</h2><p class="ai-muted">{{ $seo['workflow'] }}</p>
     </section>
     <section class="ai-section">

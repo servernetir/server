@@ -21,6 +21,6 @@
     <a class="ai-btn" href="{{ lroute('ai.model', $m->slug) }}#usage-planner">{{ __('ai_experience.estimator') }}</a>
     @endif
     <button type="button" class="ai-btn" data-ai-compare-add="{{ $m->slug }}" aria-pressed="false" hidden>{{ __('ai_experience.pick') }}</button>
-    <noscript><a class="ai-btn" href="{{ lroute('ai.compare', ['models' => $m->slug]) }}">{{ __('ai_experience.compare') }}</a></noscript>
+    <noscript><form method="get" action="{{ lroute('ai.compare') }}" style="display:inline-flex;max-width:100%"><button class="ai-btn" type="submit" name="models" value="{{ $m->slug }}">{{ __('ai_experience.compare') }}</button></form></noscript>
 </div>
 </article>

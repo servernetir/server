@@ -193,6 +193,25 @@ class SiteController extends Controller
      * همان هفتهٔ اول از کاتالوگ عقب می‌افتد و بعد مدل، محصولی را معرفی می‌کند
      * که دیگر نمی‌فروشیم.
      */
+    public function localizedDirectory(string $language): \Illuminate\Http\Response
+    {
+        $labels = [
+            'en'=>['Cloud hosting and infrastructure','Plans and availability','AI model catalogue','API documentation','Tools','Knowledge base','Service status','Contact'],
+            'tr'=>['Bulut barındırma ve altyapı','Planlar ve kullanılabilirlik','Yapay zekâ modelleri','API belgeleri','Araçlar','Bilgi bankası','Hizmet durumu','İletişim'],
+            'fr'=>['Hébergement cloud et infrastructure','Offres et disponibilité','Catalogue de modèles IA','Documentation API','Outils','Base de connaissances','État des services','Contact'],
+            'ru'=>['Облачный хостинг и инфраструктура','Тарифы и наличие','Каталог моделей ИИ','Документация API','Инструменты','База знаний','Статус сервисов','Контакты'],
+            'az'=>['Bulud hostinqi və infrastruktur','Planlar və mövcudluq','Süni intellekt modelləri','API sənədləri','Alətlər','Bilik bazası','Xidmətlərin vəziyyəti','Əlaqə'],
+            'ar'=>['الاستضافة السحابية والبنية التحتية','الخطط والتوافر','دليل نماذج الذكاء الاصطناعي','وثائق API','الأدوات','قاعدة المعرفة','حالة الخدمات','اتصل بنا'],
+        ][$language];
+        $base = rtrim(config('app.url'), '/');
+        $lines = ['# ServerNet — '.$labels[0], '', '## ServerNet Cloud', ''];
+        foreach (['','/cloud','/ai/models','/ai/docs','/webtools','/knowledge','/status','/contact'] as $i=>$path) {
+            $lines[] = '- ['.$labels[$i].']('.$base.'/'.$language.$path.')';
+        }
+        $lines[] = '- [ServerNet]('.$base.'/llms.txt)';
+        return response(implode("\n",$lines)."\n",200,['Content-Type'=>'text/plain; charset=utf-8','Content-Language'=>$language]);
+    }
+
     public function llms(): \Illuminate\Http\Response
     {
         $base = rtrim(config('app.url'), '/');
@@ -384,6 +403,12 @@ class SiteController extends Controller
         $lines[] = '  Confirm custom API exposure and request limits with support before choosing a service.';
         $lines[] = '- Customer panel and admin pages are not public and are excluded from search.';
 
+        $lines[] = '';
+        $lines[] = '## راهنماهای چندزبانه سرورنت';
+        $lines[] = '- [خدمات ابری، مدل‌های هوش مصنوعی و ابزارهای سرورنت]('.$base.')';
+        foreach (['en'=>'English','tr'=>'Türkçe','fr'=>'Français','ru'=>'Русский','az'=>'Azərbaycanca','ar'=>'العربية'] as $code=>$label) {
+            $lines[] = '- ['.$label.']('.$base.'/'.$code.'/llms.txt)';
+        }
         return response(implode("\n", $lines)."\n", 200, [
             'Content-Type'  => 'text/plain; charset=utf-8',
             'Cache-Control' => 'public, max-age=3600',
@@ -556,7 +581,7 @@ class SiteController extends Controller
         $add = function (string $name, string|array $params = [], ?string $lastmod = null) use (&$urls, $locales) {
             foreach ($locales as $locale => $prefix) {
                 if ($locale !== 'fa' && $name === 'catalog' && is_array($params)
-                    && in_array($params['category'] ?? '', ['vps', 'dedicated', 'hosting'], true)
+                    && ($params['category'] ?? '') === 'hosting'
                     && in_array($params['slug'] ?? '', ['iran', 'iran-infrastructure'], true)) {
                     continue;
                 }
@@ -605,30 +630,13 @@ class SiteController extends Controller
         | مقصدِ ۳۰۱های مهاجرتِ servernet.ir؛ مثل webdesign: در منو نیست ولی
         | در نقشهٔ سایت هست.
         */
-        /*
-        | 🔴 ممیزی نهم (قلم ۲): ارومیه فقط **فارسی** در نقشهٔ سایت.
-        |
-        | `$add()` روی هر سه زبان حلقه می‌زند و همین بود که ۵۸ نشانیِ
-        | `/en/urmia/*` و `/tr/urmia/*` را وارد نقشه کرد. آن مسیرها حالا ۴۱۰
-        | می‌دهند — و نشانیِ ۴۱۰ در sitemap یعنی گوگل هر بار می‌رود، خطا
-        | می‌گیرد و بودجهٔ خزش را همان‌جا می‌سوزاند. حذفِ صفحه و ماندنِ نشانی
-        | در نقشه، از نگه‌داشتنِ خودِ صفحه بدتر است.
-        |
-        | ⚠️ `$addFa` عمداً جدا نوشته شده و از `$add` استفاده نمی‌کند: هر
-        | تغییری در `$add` نباید ناخواسته ارومیه را دوباره سه‌زبانه کند.
-        */
-        $addFa = function (string $name, string|array $params = []) use (&$urls) {
-            $urls[] = ['loc' => route($name, $params), 'lastmod' => null];
-        };
-
-        // Community now has complete reciprocal pages in all established locales.
         $add('community.show');
-        $addFa('urmia.hub');
+        $add('urmia.hub');
         foreach (array_keys((array) config('urmia.pages')) as $slug) {
-            $addFa('urmia.page', $slug);
+            $add('urmia.page', $slug);
         }
         foreach (array_keys((array) config('urmia.cities')) as $slug) {
-            $addFa('urmia.city', $slug);
+            $add('urmia.city', $slug);
         }
         // فروشگاهِ سرورِ فیزیکی — فهرست + صفحهٔ هر مدل. منبع همان کاتالوگِ زنده
         // است (DB اگر پر باشد، وگرنه config)، تا مدل‌های افزوده‌شده از پنل هم
@@ -742,6 +750,9 @@ class SiteController extends Controller
                 if ($blogRepo->byCategory((string) $catSlug) === []) {
                     continue;
                 }
+                foreach (InternationalMarket::sharedPageLocales('readingblog') as $language) {
+                    $urls[] = ['loc' => InternationalMarket::url($language, 'readingblog').'?cat='.rawurlencode((string) $catSlug), 'lastmod' => null];
+                }
                 foreach ($locales as $prefix) {
                     $urls[] = ['loc' => route($prefix.'blog.index').'?cat='.rawurlencode((string) $catSlug), 'lastmod' => null];
                 }
@@ -840,6 +851,9 @@ class SiteController extends Controller
         | پیشوندِ زبان اضافه می‌شود، نه از مسیرِ `$add()`.
         */
         $urls[] = ['loc' => rtrim(config('app.url'), '/').'/llms.txt', 'lastmod' => null];
+        foreach (['en','tr','fr','ru','az','ar'] as $language) {
+            $urls[] = ['loc'=>rtrim(config('app.url'), '/').'/'.$language.'/llms.txt','lastmod'=>null];
+        }
 
         // Order handoffs are noindex,follow. Discover products through their
         // indexable landing pages; neither full nor sectional sitemaps should
@@ -862,11 +876,19 @@ class SiteController extends Controller
         if (\Illuminate\Support\Facades\Schema::hasTable('ai_models')) {
             foreach (app(\App\Services\Ai\AiProviderRouting::class)->sitemapCategories() as $category) {
                 $add('ai.models', ['type' => $category]);
+                foreach (InternationalMarket::sharedPageLocales('aimodels') as $language) {
+                    $urls[] = ['loc' => InternationalMarket::sharedHomeLink($language, 'ai.models', ['type' => $category]), 'lastmod' => null];
+                }
             }
             foreach (\App\Models\AiModel::where('status', '!=', 'deprecated')->get() as $aiModel) {
                 // Informational pages can be indexed while a route is preparing. Retired models cannot.
                 if (\App\Services\Ai\AiModelPage::indexable($aiModel)) {
                     $add('ai.model', $aiModel->slug);
+                    foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $language) {
+                        if ($location = \App\Support\LocalizedPublicDetails::link($language, 'ai.model', [$aiModel->slug])) {
+                            $urls[] = ['loc' => $location, 'lastmod' => null];
+                        }
+                    }
                 }
             }
         }

@@ -90,7 +90,7 @@
         @endforeach
         <div class="legal-foot">
           <svg class="icon"><use href="#i-{{ $page['icon'] }}"/></svg>
-          <span>{{ $isFa ? 'سوالی دارید؟ با ما تماس بگیرید:' : ($loc === 'tr' ? 'Sorunuz mu var? Bize ulaşın:' : 'Questions? Contact us:') }}</span>
+          <span>{{ ['fa'=>'با ما تماس بگیرید','tr'=>'İletişim','ru'=>'Свяжитесь с нами','ar'=>'تواصل معنا','az'=>'Bizimlə əlaqə','fr'=>'Contactez-nous'][$loc] ?? 'Contact us' }}</span>
           <a href="mailto:{{ $contact['email'] }}" dir="ltr">{{ $contact['email'] }}</a>
         </div>
       </div>

@@ -106,6 +106,11 @@ class BlogController extends Controller
         $suffix = $params === [] ? '' : '?'.http_build_query($params);
 
         $alt = [];
+        if ($type === 'cat' && $page === 1) {
+            foreach (\App\Support\InternationalMarket::sharedPageLocales('readingblog') as $language) {
+                $alt[$language] = \App\Support\InternationalMarket::url($language, 'readingblog').$suffix;
+            }
+        }
         foreach (\App\Providers\AppServiceProvider::LOCALES as $code => $prefix) {
             $alt[$code] = route($prefix.'blog.index').$suffix;
         }

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 final class LocalizedPublicDetails
 {
     private const DEFINITIONS = [
+        'ai.model' => ['modelpage', 'ai/models/{slug}', ['slug']],
         'parts.show' => ['part', 'parts/{category}/{slug}', ['category', 'slug']],
         'servers.show' => ['server', 'servers/{slug}', ['slug']],
         'docs' => ['doc', 'docs/{slug}', ['slug']],
@@ -47,7 +48,7 @@ final class LocalizedPublicDetails
     public static function alternates(string $name, array $parameters): array
     {
         $routeName = preg_replace('/^(?:en|tr)\./', '', $name);
-        if (preg_match('/^international\.(?:az|ar|fr|ru)\.details\.(part|server|doc|article)$/D', $routeName, $match)) {
+        if (preg_match('/^international\.(?:az|ar|fr|ru)\.details\.(part|server|doc|article|modelpage)$/D', $routeName, $match)) {
             foreach (self::DEFINITIONS as $base => [$kind]) {
                 if ($kind === $match[1]) {
                     $routeName = $base;
@@ -103,12 +104,17 @@ final class LocalizedPublicDetails
         if ($kind === 'part') {
             return \App\Services\Shop\PartsCatalog::languages()[$locale] ?? [];
         }
-        $cacheKey = self::class.'.'.$kind.'.'.$locale;
+        $cacheKey = self::class.'.'.$kind.'.'.($kind === 'modelpage' ? 'all' : $locale);
         $attributes = request()->attributes;
         if ($attributes->has($cacheKey)) {
             return $attributes->get($cacheKey);
         }
-        if ($kind === 'doc' || $kind === 'article') {
+        if ($kind === 'modelpage') {
+            $keys = \App\Models\AiModel::query()->where('status', '!=', 'deprecated')
+                ->get(['slug', 'status', 'capabilities'])
+                ->filter(fn ($row) => \App\Services\Ai\AiModelPage::indexable($row))
+                ->pluck('slug')->all();
+        } elseif ($kind === 'doc' || $kind === 'article') {
             if (! Schema::hasTable('posts') || ! Schema::hasTable('post_translations')) {
                 return [];
             }

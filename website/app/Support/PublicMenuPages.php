@@ -16,6 +16,23 @@ use Illuminate\View\View;
 /** Explicit public landing pages. Forms keep the original action and authorization rules. */
 final class PublicMenuPages
 {
+    public static function iranGuide(string $category, string $slug): View
+    {
+        $locale = app()->getLocale();
+        $copy = [
+            'en' => ['Iran VPS', 'Dedicated server in Iran', 'Iran infrastructure servers', 'For local web services, measure latency from users’ networks and size memory for peak connections. Check the disk and backup policy before migrating.', 'For databases and sustained loads, compare physical cores, ECC memory and usable capacity after RAID. Confirm out-of-band access before deployment.', 'For multi-server systems, map public and private traffic separately. Define failover, backup locations and recovery time before selecting hardware.', 'Availability and eligibility', 'Iran plans depend on account eligibility and capacity. Contact support with your requirements before transferring data. This guide does not reserve a server.'],
+            'tr' => ['İran VPS', 'İran’da fiziksel sunucu', 'İran altyapı sunucuları', 'Yerel web hizmetleri için kullanıcı ağlarından gecikmeyi ölçün. Belleği yoğun saatlere göre seçin ve taşıma öncesinde disk ve yedekleme koşullarını kontrol edin.', 'Veritabanları için fiziksel çekirdekleri, ECC belleği ve RAID sonrası kullanılabilir alanı karşılaştırın. Uzaktan yönetim erişimini doğrulayın.', 'Birden fazla sunucuda özel ve genel ağ trafiğini ayrı planlayın. Yedeklilik, yedek konumu ve kurtarma süresini önceden belirleyin.', 'Kapasite ve uygunluk', 'İran planları hesap uygunluğuna ve kapasiteye bağlıdır. Taşımadan önce ihtiyaçlarınızı desteğe bildirin. Bu rehber sunucu ayırmaz.'],
+            'fr' => ['VPS en Iran', 'Serveur dédié en Iran', 'Infrastructure serveur en Iran', 'Mesurez la latence depuis les réseaux locaux et prévoyez la mémoire nécessaire aux pics de connexions. Vérifiez le stockage et les sauvegardes avant la migration.', 'Pour les bases de données, comparez les cœurs physiques, la mémoire ECC et la capacité utile après RAID. Vérifiez les accès de gestion à distance.', 'Pour plusieurs serveurs, séparez les flux privés et publics. Définissez la relève, le lieu des sauvegardes et le délai de reprise avant de choisir le matériel.', 'Disponibilité et conditions', 'Les offres en Iran dépendent de votre éligibilité et des capacités disponibles. Contactez le support avant la migration. Ce guide ne réserve aucun serveur.'],
+            'ru' => ['VPS в Иране', 'Выделенный сервер в Иране', 'Серверная инфраструктура в Иране', 'Измерьте задержку из сетей пользователей и рассчитайте память для пикового числа подключений. До переноса уточните параметры дисков и резервного копирования.', 'Для баз данных сравните физические ядра, память ECC и полезный объём после настройки RAID. Уточните условия удалённого управления.', 'Для нескольких серверов разделите частный и публичный трафик. Определите схему переключения при отказе, место хранения копий и срок восстановления.', 'Доступность и условия', 'Доступ зависит от условий для вашего аккаунта и наличия ресурсов. До переноса уточните требования у поддержки. Просмотр страницы не резервирует сервер.'],
+            'az' => ['İranda VPS', 'İranda fiziki server', 'İranda server infrastrukturu', 'Yerli istifadəçi şəbəkələrindən gecikməni ölçün və pik bağlantı sayına uyğun yaddaş seçin. Köçürmədən əvvəl disk və ehtiyat nüsxə şərtlərini yoxlayın.', 'Verilənlər bazaları üçün fiziki nüvələri, ECC yaddaşını və RAID qurulduqdan sonra istifadə olunan tutumu müqayisə edin. Uzaqdan idarəetmə imkanlarını yoxlayın.', 'Bir neçə server üçün özəl və açıq trafiki ayırın. Avadanlıq seçməzdən əvvəl nasazlıq zamanı keçidi, ehtiyat nüsxələrin yerini və bərpa müddətini planlaşdırın.', 'Mövcudluq və şərtlər', 'İran planları hesabın uyğunluğundan və mövcud resurslardan asılıdır. Köçürmədən əvvəl dəstəklə danışın. Bu səhifə server ayırmır.'],
+            'ar' => ['خادم افتراضي في إيران', 'خادم مخصص في إيران', 'البنية التحتية للخوادم في إيران', 'قس زمن الاستجابة من شبكات المستخدمين المحليين وحدد الذاكرة اللازمة لذروة الاتصالات. راجع سعة القرص وسياسة النسخ الاحتياطي قبل النقل.', 'لقواعد البيانات قارن الأنوية الفعلية وذاكرة ECC والسعة المتاحة بعد إعداد RAID. تحقق من إمكانية الإدارة عن بعد قبل التشغيل.', 'افصل حركة الشبكة الخاصة عن العامة عند استخدام عدة خوادم. حدد آلية التحويل عند الأعطال وموقع النسخ الاحتياطية وزمن الاستعادة قبل اختيار العتاد.', 'التوافر وشروط الاستفادة', 'تعتمد خطط إيران على أهلية الحساب والسعة المتاحة. تواصل مع الدعم قبل نقل البيانات. عرض هذا الدليل لا يحجز خادمًا.'],
+        ][$locale];
+        $index = $category === 'vps' ? 0 : ($slug === 'iran' ? 1 : 2);
+        $page = ['icon'=>'server', $locale=>['tag'=>$copy[$index], 'h1a'=>$copy[$index], 'h1b'=>'', 'lead'=>$copy[$index+3]],
+            'sections'=>[[$locale=>['t'=>$copy[6],'b'=>$copy[7]]]]];
+        return view('pages.content', compact('slug','page'));
+    }
+
     public static function definitions(): array
     {
         static $pages = [];
@@ -23,6 +40,24 @@ final class PublicMenuPages
             return $pages;
         }
         $pages = [
+            'status' => ['/status', 'status', []],
+            'sla' => ['/sla', 'sla', []],
+            'abuse' => ['/abuse', 'abuse', []],
+            'badge' => ['/badge', 'badge', []],
+            'identitydocs' => ['/identity-api/docs', 'identity.docs', []],
+            'identityterms' => ['/identity-api/terms', 'identity.terms', []],
+            'privacy' => ['/privacy', 'privacy', []],
+            'terms' => ['/terms', 'terms', []],
+            'aup' => ['/aup', 'aup', []],
+            'speed' => ['/speed', 'speed', []],
+            'official' => ['/official-channels', 'official', []],
+            'webdesign' => ['/webdesign', 'webdesign', []],
+            'developers' => ['/developers', 'developers', []],
+            'developerstunnel' => ['/developers/tunnel', 'developers.tunnel', []],
+            'aimodels' => ['/ai/models','ai.models',[]],
+            'aicompare' => ['/ai/compare','ai.compare',[]],
+            'aidocs' => ['/ai/docs','ai.docs',[]],
+            'aistudio' => ['/ai/studio','ai.studio',[]],
             'careers' => ['/careers', 'careers', []],
             'about' => ['/about', 'about', []],
             'platformdocs' => ['/developers/platform', 'developers.platform', []],
@@ -43,6 +78,18 @@ final class PublicMenuPages
             'solutions' => ['/solutions', 'solutions.index', []],
             'transactionalemail' => ['/transactional-email', 'email.transactional', []],
         ];
+        foreach ([['vps','iran'],['dedicated','iran'],['dedicated','iran-infrastructure']] as [$category,$slug]) {
+            $pages[InternationalMarket::productKey('guide'.$category,$slug)] = ['/'.$category.'/'.$slug, 'catalog',compact('category','slug')];
+        }
+        $pages['urmiahub'] = ['/urmia','urmia.hub',[]];
+        foreach (['pages'=>['page',''], 'cities'=>['city','cities/']] as $group=>[$kind,$prefix]) {
+            foreach (array_keys(config('urmia.'.$group, [])) as $slug) {
+                $pages[InternationalMarket::productKey('urmia'.$kind,$slug)] = ['/urmia/'.$prefix.$slug,'urmia.'.$kind,compact('slug')];
+            }
+        }
+        foreach (array_keys(config('hardware_topics', [])) as $topic) {
+            $pages[InternationalMarket::productKey('hardwaretopic', $topic)] = ['/parts/catalog/'.$topic, 'parts.topic', compact('topic')];
+        }
         foreach (array_keys(\App\Models\ServerPart::CATEGORIES) as $category) {
             $pages['parts'.$category] = ['/parts/'.$category, 'parts.category', compact('category')];
         }
@@ -52,10 +99,17 @@ final class PublicMenuPages
         foreach (['ip', 'whois', 'seo', 'meet', 'app-builder', 'domain-ideas', 'speedtest'] as $slug) {
             $pages[InternationalMarket::productKey('tool', $slug)] = ['/tools/'.$slug, 'tools', compact('slug')];
         }
-        foreach (['email', 'blacklist', 'global-ping', 'global-http', 'pagespeed'] as $type) {
+        foreach (config('webtools.categories', []) as $category) {
+            foreach ($category['tools'] ?? [] as $slug => $tool) {
+                if (!isset($pages[$slug]) && is_file(resource_path('views/webtools/'.$slug.'.blade.php'))) {
+                    $pages[$slug] = ['/webtools/'.$slug, 'webtools', compact('slug')];
+                }
+            }
+        }
+        foreach (array_keys(config('lookup-record-copy', [])) as $type) {
             $pages[InternationalMarket::productKey('lookup', $type)] = ['/lookup/'.$type, 'lookup', compact('type')];
         }
-        foreach (['remote', 'web-design', 'seo-services', 'cloud-phone', 'bpmn-designer'] as $slug) {
+        foreach (['remote', 'web-design', 'seo-services', 'cloud-phone', 'bpmn-designer', 'ai-agents', 'bpmn-erp', 'infrastructure', 'managed'] as $slug) {
             $pages[InternationalMarket::productKey('solution', $slug)] = ['/solutions/'.$slug, 'solution', compact('slug')];
         }
         foreach ($pages as $id => [$path, $route, $params]) {
@@ -87,6 +141,28 @@ final class PublicMenuPages
         $params = $definition['params'];
 
         return match ($definition['catalog']) {
+            'en.urmia.hub' => filled(config('urmia_i18n.hub.title.'.$locale)),
+            'en.urmia.page' => filled(config('urmia_i18n.pages.'.$params['slug'].'.title.'.$locale)),
+            'en.urmia.city' => filled(config('urmia_i18n.city_names.'.$params['slug'].'.'.$locale)),
+            'en.catalog' => in_array($locale, InternationalMarket::PILOT_LOCALES, true),
+            'en.status' => trans()->hasForLocale('ui.status_title', $locale),
+            'en.sla' => trans()->hasForLocale('ui.sla_title', $locale),
+            'en.abuse' => trans()->hasForLocale('ui.ab_title', $locale),
+            'en.badge' => trans()->hasForLocale('ui.bdg_meta_t', $locale),
+            'en.identity.docs' => trans()->hasForLocale('identity.docs_intro', $locale),
+            'en.identity.terms' => trans()->hasForLocale('identity.terms_privacy_title', $locale),
+            'en.privacy' => filled(config('pages.privacy.'.$locale)),
+            'en.terms' => filled(config('pages.terms.'.$locale)),
+            'en.aup' => filled(config('pages.aup.'.$locale)),
+            'en.speed' => filled(config('pages.speed.'.$locale)),
+            'en.official' => filled(config('pages.official-channels.'.$locale)),
+            'en.webdesign' => filled(config('webdesign.city.'.$locale)),
+            'en.developers' => filled((require resource_path('content/developers.php'))['title'][$locale] ?? null),
+            'en.developers.tunnel' => filled((require resource_path('content/developers-tunnel.php'))['title'][$locale] ?? null),
+            'en.ai.models' => trans()->hasForLocale('ai.models_title', $locale) && trans()->hasForLocale('ai.category_guides', $locale),
+            'en.ai.compare' => trans()->hasForLocale('ai_experience.compare_title', $locale),
+            'en.ai.docs' => trans()->hasForLocale('ai.docs_desc', $locale),
+            'en.ai.studio' => trans()->hasForLocale('studio_landing.meta_title', $locale) && app(\App\Services\Studio\StudioAuthorization::class)->configured(),
             'en.careers' => self::careersReady($locale),
             'en.about' => self::aboutPage($locale) !== null,
             'en.developers.platform' => self::platformReady($locale),
@@ -95,6 +171,9 @@ final class PublicMenuPages
             'en.servers.show' => filled(config('menu-hardware.copy.'.$params['slug'].'.'.$locale.'.hero_d')),
             'en.parts.index' => trans()->hasForLocale('shop_seo.parts_hub_h1', $locale),
             'en.parts.planner' => trans()->hasForLocale('equipment.planner_title', $locale),
+            'en.parts.topic' => filled(config('hardware_topics.'.$params['topic'].'.title.'.$locale))
+                && filled(config('hardware_topics.'.$params['topic'].'.intro.'.$locale))
+                && filled(config('hardware_topics.'.$params['topic'].'.advice.'.$locale)),
             'en.parts.category' => filled(config('parts_content.'.$params['category'].'.meta.'.$locale)),
             'en.servers.generation' => filled(config('hp_generations.'.$params['gen'].'.headline.'.$locale)),
             'en.domain.transfer.page' => trans()->hasForLocale('domain-transfer.title', $locale),
@@ -106,6 +185,10 @@ final class PublicMenuPages
                 ? self::fullSolutionReady($params['slug'], $locale)
                 : is_array(config('solutions.'.$params['slug'].'.'.$locale)),
             'en.solutions.index' => is_array(config('solutions.remote.'.$locale)),
+            'en.webtools' => collect(config('webtools.categories', []))->contains(
+                fn ($category) => filled($category['tools'][$params['slug']][$locale]['t'] ?? null)
+                    && filled($category['tools'][$params['slug']][$locale]['d'] ?? null)
+            ),
             'en.webtools.index' => collect(config('webtools.categories'))->isNotEmpty()
                 && collect(config('webtools.categories'))->every(fn ($category) => isset($category[$locale])),
             'en.email.transactional' => trans()->hasForLocale('transactional-email.meta_title', $locale),
@@ -255,10 +338,33 @@ final class PublicMenuPages
         $params = $page['params'];
 
         return match ($page['catalog']) {
+            'en.urmia.hub' => app(\App\Http\Controllers\UrmiaController::class)->hub(),
+            'en.urmia.page' => app(\App\Http\Controllers\UrmiaController::class)->page($params['slug']),
+            'en.urmia.city' => app(\App\Http\Controllers\UrmiaController::class)->city($params['slug']),
+            'en.catalog' => self::iranGuide($params['category'],$params['slug']),
+            'en.status' => app(\App\Http\Controllers\SiteController::class)->status(),
+            'en.sla' => view('pages.sla'),
+            'en.abuse' => view('pages.abuse'),
+            'en.badge' => view('pages.badge'),
+            'en.identity.docs' => view('pages.identity.docs'),
+            'en.identity.terms' => view('pages.identity.terms'),
+            'en.privacy' => app(\App\Http\Controllers\SiteController::class)->page('privacy'),
+            'en.terms' => app(\App\Http\Controllers\SiteController::class)->page('terms'),
+            'en.aup' => app(\App\Http\Controllers\SiteController::class)->page('aup'),
+            'en.speed' => app(\App\Http\Controllers\SiteController::class)->page('speed'),
+            'en.official' => app(\App\Http\Controllers\SiteController::class)->page('official-channels'),
+            'en.webdesign' => view('pages.webdesign'),
+            'en.developers' => view('pages.developers'),
+            'en.developers.tunnel' => view('pages.developers-tunnel'),
+            'en.ai.models' => app(\App\Http\Controllers\AiStorefrontController::class)->models(request()),
+            'en.ai.compare' => app(\App\Http\Controllers\AiStorefrontController::class)->compare(request()),
+            'en.ai.docs' => app(\App\Http\Controllers\AiStorefrontController::class)->docs(),
+            'en.ai.studio' => app()->call([app(\App\Http\Controllers\Ai\StudioLandingController::class), '__invoke']),
             'en.careers' => app(CareersController::class)->show(),
             'en.about' => view('pages.content', ['slug' => 'about', 'page' => self::aboutPage(app()->getLocale())]),
             'en.developers.platform' => view('pages.developers-platform'),
-            'en.blog.index', 'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [
+            'en.blog.index' => app(\App\Http\Controllers\BlogController::class)->index(request()),
+            'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [
                 'section' => ['readingblog' => 'blog', 'readingdocs' => 'docs', 'readinghub' => 'knowledge'][$id],
                 'copy' => config('menu-reading.'.app()->getLocale()),
             ]),
@@ -266,6 +372,7 @@ final class PublicMenuPages
             'en.servers.show' => app(ServerShopController::class)->show($params['slug']),
             'en.parts.index' => app()->call([app(PartsShopController::class), 'index']),
             'en.parts.planner' => app(PartsShopController::class)->planner(),
+            'en.parts.topic' => app(PartsShopController::class)->topic($params['topic']),
             'en.parts.category' => app(PartsShopController::class)->category(request(), $params['category']),
             'en.servers.generation' => app(PartsShopController::class)->generation($params['gen']),
             'en.domain.transfer.page' => view('pages.domain-transfer'),
@@ -274,6 +381,7 @@ final class PublicMenuPages
             'en.lookup' => app(LookupController::class)->show($params['type'], request()),
             'en.solution' => app(SolutionController::class)->show($params['slug']),
             'en.solutions.index' => app(SolutionController::class)->index(),
+            'en.webtools' => app(WebToolsController::class)->show($params['slug']),
             'en.webtools.index' => app(WebToolsController::class)->index(),
             'en.email.transactional' => app()->call([app(TransactionalEmailController::class), 'show']),
             'en.domain.search' => app(DomainSearchController::class)->page(),

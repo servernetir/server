@@ -12,6 +12,286 @@
 
 return [
 
+'comfyui-gpu-cost' => [
+'fa' => [
+'intro' => 'نرخ‌ها نمونه‌اند. از یک واحد پول استفاده کنید. هزینه‌های جانبی و گرد کردن زمان لحاظ نشده‌اند.',
+'steps' => [
+0 => 'هزینه کل = نرخ ساعتی GPU × (آماده‌سازی (دقیقه) + اجرای پردازش (دقیقه)) ÷ 60',
+1 => 'هزینه هر تصویر = هزینه کل ÷ تصاویر قابل استفاده',
+],
+'faq' => [
+0 => [
+'q' => 'تصاویر ناموفق را هم بشمارم؟',
+'a' => 'زمان پردازش آن‌ها را لحاظ کنید و هزینه را فقط بر تعداد تصاویر قابل استفاده تقسیم کنید.',
+],
+],
+],
+'en' => [
+'intro' => 'Sample rates. Use one currency. Extras and billing increments are excluded.',
+'steps' => [
+0 => 'Total cost = Hourly GPU rate × (Setup (min) + Processing (min)) ÷ 60',
+1 => 'Cost per image = Total cost ÷ Usable images',
+],
+'faq' => [
+0 => [
+'q' => 'Should failed images count?',
+'a' => 'Include their processing time, but divide the cost only by images you can use.',
+],
+],
+],
+'tr' => [
+'intro' => 'Fiyatlar örnektir. Tek para birimi kullanın. Ek ücretler ve süre yuvarlaması hariçtir.',
+'steps' => [
+0 => 'Toplam maliyet = Saatlik GPU ücreti × (Kurulum (dk) + İşlem (dk)) ÷ 60',
+1 => 'Görsel başına maliyet = Toplam maliyet ÷ Kullanılabilir görsel',
+],
+'faq' => [
+0 => [
+'q' => 'Başarısız görselleri saymalı mıyım?',
+'a' => 'İşlem sürelerini dahil edin, ancak maliyeti yalnızca kullanılabilir görsel sayısına bölün.',
+],
+],
+],
+'fr' => [
+'intro' => 'Tarifs fictifs. Utilisez une seule devise. Hors frais annexes et arrondis de durée.',
+'steps' => [
+0 => 'Coût total = Tarif horaire GPU × (Préparation (min) + Traitement (min)) ÷ 60',
+1 => 'Coût par image = Coût total ÷ Images exploitables',
+],
+'faq' => [
+0 => [
+'q' => 'Faut-il compter les images ratées ?',
+'a' => 'Incluez leur temps de calcul, puis divisez le coût par le nombre d’images exploitables.',
+],
+],
+],
+'az' => [
+'intro' => 'Qiymətlər nümunədir. Bir valyutadan istifadə edin. Əlavə xərclər və vaxtın yuvarlaqlaşdırılması nəzərə alınmır.',
+'steps' => [
+0 => 'Ümumi xərc = GPU saatlıq tarifi × (Hazırlıq (dəq) + Emal (dəq)) ÷ 60',
+1 => 'Bir şəklin xərci = Ümumi xərc ÷ Yararlı şəkillər',
+],
+'faq' => [
+0 => [
+'q' => 'Uğursuz şəkillər nəzərə alınırmı?',
+'a' => 'Emal vaxtını daxil edin, lakin xərci yalnız yararlı şəkillərin sayına bölün.',
+],
+],
+],
+'ru' => [
+'intro' => 'Цены для примера. Используйте одну валюту. Доплаты и округление времени не учитываются.',
+'steps' => [
+0 => 'Общая стоимость = Цена часа GPU × (Настройка (мин) + Обработка (мин)) ÷ 60',
+1 => 'Цена изображения = Общая стоимость ÷ Пригодные изображения',
+],
+'faq' => [
+0 => [
+'q' => 'Учитывать ли неудачные изображения?',
+'a' => 'Включите время их обработки, но делите затраты только на число пригодных изображений.',
+],
+],
+],
+'ar' => [
+'intro' => 'الأسعار أمثلة. استخدم عملة واحدة. لا يشمل الحساب الرسوم الإضافية أو تقريب الوقت.',
+'steps' => [
+0 => 'التكلفة الإجمالية = سعر ساعة GPU × (الإعداد بالدقائق + المعالجة بالدقائق) ÷ 60',
+1 => 'تكلفة الصورة = التكلفة الإجمالية ÷ الصور الصالحة',
+],
+'faq' => [
+0 => [
+'q' => 'هل أحسب الصور غير الصالحة؟',
+'a' => 'أدخل وقت معالجتها ثم اقسم التكلفة على عدد الصور الصالحة فقط.',
+],
+],
+],
+],
+'ai-token-cost' => [
+'fa' => [
+'intro' => 'نرخ‌ها نمونه‌اند. از یک واحد پول استفاده کنید. هزینه‌های جانبی و گرد کردن زمان لحاظ نشده‌اند.',
+'steps' => [
+0 => 'هزینه هر درخواست = (میانگین توکن ورودی × نرخ یک میلیون توکن ورودی + میانگین توکن خروجی × نرخ یک میلیون توکن خروجی) ÷ 1 000 000',
+1 => 'هزینه کل = تعداد درخواست × هزینه هر درخواست',
+],
+'faq' => [
+0 => [
+'q' => 'کدام تعرفهٔ توکن را وارد کنم؟',
+'a' => 'تعرفهٔ ورودی و خروجی همان مدل را وارد کنید. توکن‌های کش‌شده با تخفیف را جداگانه حساب کنید.',
+],
+],
+],
+'en' => [
+'intro' => 'Sample rates. Use one currency. Extras and billing increments are excluded.',
+'steps' => [
+0 => 'Cost per request = (Average input tokens × Price per million input tokens + Average output tokens × Price per million output tokens) ÷ 1 000 000',
+1 => 'Total cost = Requests × Cost per request',
+],
+'faq' => [
+0 => [
+'q' => 'Which token price applies?',
+'a' => 'Use the input and output rates of the same model. Separate any discounted cached tokens.',
+],
+],
+],
+'tr' => [
+'intro' => 'Fiyatlar örnektir. Tek para birimi kullanın. Ek ücretler ve süre yuvarlaması hariçtir.',
+'steps' => [
+0 => 'İstek başına maliyet = (Ortalama giriş tokenı × Milyon giriş tokenı fiyatı + Ortalama çıkış tokenı × Milyon çıkış tokenı fiyatı) ÷ 1 000 000',
+1 => 'Toplam maliyet = İstek sayısı × İstek başına maliyet',
+],
+'faq' => [
+0 => [
+'q' => 'Hangi token fiyatını kullanmalıyım?',
+'a' => 'Aynı modelin giriş ve çıkış ücretlerini kullanın. İndirimli önbellek tokenlarını ayrı hesaplayın.',
+],
+],
+],
+'fr' => [
+'intro' => 'Tarifs fictifs. Utilisez une seule devise. Hors frais annexes et arrondis de durée.',
+'steps' => [
+0 => 'Coût par requête = (Jetons en entrée en moyenne × Prix du million en entrée + Jetons en sortie en moyenne × Prix du million en sortie) ÷ 1 000 000',
+1 => 'Coût total = Requêtes × Coût par requête',
+],
+'faq' => [
+0 => [
+'q' => 'Quel tarif appliquer aux jetons ?',
+'a' => 'Utilisez les tarifs en entrée et en sortie du même modèle. Isolez les jetons en cache à tarif réduit.',
+],
+],
+],
+'az' => [
+'intro' => 'Qiymətlər nümunədir. Bir valyutadan istifadə edin. Əlavə xərclər və vaxtın yuvarlaqlaşdırılması nəzərə alınmır.',
+'steps' => [
+0 => 'Bir sorğunun xərci = (Orta giriş tokeni × Milyon giriş tokeninin qiyməti + Orta çıxış tokeni × Milyon çıxış tokeninin qiyməti) ÷ 1 000 000',
+1 => 'Ümumi xərc = Sorğu sayı × Bir sorğunun xərci',
+],
+'faq' => [
+0 => [
+'q' => 'Hansı token tarifini seçməliyəm?',
+'a' => 'Eyni modelin giriş və çıxış tariflərini götürün. Endirimli keş tokenlərini ayrıca hesablayın.',
+],
+],
+],
+'ru' => [
+'intro' => 'Цены для примера. Используйте одну валюту. Доплаты и округление времени не учитываются.',
+'steps' => [
+0 => 'Цена запроса = (Входных токенов в среднем × Цена за миллион входных + Выходных токенов в среднем × Цена за миллион выходных) ÷ 1 000 000',
+1 => 'Общая стоимость = Число запросов × Цена запроса',
+],
+'faq' => [
+0 => [
+'q' => 'Какой тариф выбрать для токенов?',
+'a' => 'Берите цены входа и выхода одной модели. Кэшированные токены со скидкой учитывайте отдельно.',
+],
+],
+],
+'ar' => [
+'intro' => 'الأسعار أمثلة. استخدم عملة واحدة. لا يشمل الحساب الرسوم الإضافية أو تقريب الوقت.',
+'steps' => [
+0 => 'تكلفة الطلب = (متوسط رموز الإدخال × سعر مليون رمز إدخال + متوسط رموز الإخراج × سعر مليون رمز إخراج) ÷ 1 000 000',
+1 => 'التكلفة الإجمالية = عدد الطلبات × تكلفة الطلب',
+],
+'faq' => [
+0 => [
+'q' => 'أي سعر أستخدم للرموز؟',
+'a' => 'استخدم سعري الإدخال والإخراج للنموذج نفسه واحسب رموز التخزين المؤقت المخفضة بشكل منفصل.',
+],
+],
+],
+],
+'vps-hourly-vs-monthly' => [
+'fa' => [
+'intro' => 'نرخ‌ها نمونه‌اند. از یک واحد پول استفاده کنید. هزینه‌های جانبی و گرد کردن زمان لحاظ نشده‌اند.',
+'steps' => [
+0 => 'ساعت سربه‌سر = هزینه ماهانه ÷ نرخ ساعتی',
+1 => 'هزینه کل (نرخ ساعتی) = نرخ ساعتی × ساعت مصرف ماه',
+],
+'faq' => [
+0 => [
+'q' => 'چطور دو پلن را مقایسه کنم؟',
+'a' => 'پردازنده، رم، دیسک و ترافیک را یکسان بگیرید و ساعات قابل پرداخت همان ماه را مقایسه کنید.',
+],
+],
+],
+'en' => [
+'intro' => 'Sample rates. Use one currency. Extras and billing increments are excluded.',
+'steps' => [
+0 => 'Break-even hours = Monthly price ÷ Hourly rate',
+1 => 'Total cost (Hourly rate) = Hourly rate × Hours this month',
+],
+'faq' => [
+0 => [
+'q' => 'What makes the comparison fair?',
+'a' => 'Match CPU, RAM, storage and traffic allowances. Compare billed hours within the same month.',
+],
+],
+],
+'tr' => [
+'intro' => 'Fiyatlar örnektir. Tek para birimi kullanın. Ek ücretler ve süre yuvarlaması hariçtir.',
+'steps' => [
+0 => 'Başabaş noktası (saat) = Aylık ücret ÷ Saatlik ücret',
+1 => 'Toplam maliyet (Saatlik ücret) = Saatlik ücret × Aylık kullanım saati',
+],
+'faq' => [
+0 => [
+'q' => 'Planları nasıl karşılaştırırım?',
+'a' => 'CPU, RAM, disk ve trafik kotalarını eşleştirin. Aynı ayın ücretli saatlerini karşılaştırın.',
+],
+],
+],
+'fr' => [
+'intro' => 'Tarifs fictifs. Utilisez une seule devise. Hors frais annexes et arrondis de durée.',
+'steps' => [
+0 => 'Seuil en heures = Tarif mensuel ÷ Tarif horaire',
+1 => 'Coût total (Tarif horaire) = Tarif horaire × Heures ce mois-ci',
+],
+'faq' => [
+0 => [
+'q' => 'Comment comparer les offres ?',
+'a' => 'Comparez à CPU, RAM, stockage et trafic équivalents, sur les heures facturées du même mois.',
+],
+],
+],
+'az' => [
+'intro' => 'Qiymətlər nümunədir. Bir valyutadan istifadə edin. Əlavə xərclər və vaxtın yuvarlaqlaşdırılması nəzərə alınmır.',
+'steps' => [
+0 => 'Bərabərlik həddi (saat) = Aylıq qiymət ÷ Saatlıq tarif',
+1 => 'Ümumi xərc (Saatlıq tarif) = Saatlıq tarif × Ay ərzində saatlar',
+],
+'faq' => [
+0 => [
+'q' => 'Planları necə müqayisə etmək olar?',
+'a' => 'CPU, RAM, disk və trafik limitlərini uyğunlaşdırın. Eyni ayda ödənişli saatları müqayisə edin.',
+],
+],
+],
+'ru' => [
+'intro' => 'Цены для примера. Используйте одну валюту. Доплаты и округление времени не учитываются.',
+'steps' => [
+0 => 'Порог в часах = Цена месяца ÷ Цена часа',
+1 => 'Общая стоимость (Цена часа) = Цена часа × Часов за месяц',
+],
+'faq' => [
+0 => [
+'q' => 'Как сравнить тарифы?',
+'a' => 'Сопоставьте CPU, память, хранилище и трафик. Считайте оплачиваемые часы за один и тот же месяц.',
+],
+],
+],
+'ar' => [
+'intro' => 'الأسعار أمثلة. استخدم عملة واحدة. لا يشمل الحساب الرسوم الإضافية أو تقريب الوقت.',
+'steps' => [
+0 => 'ساعات التعادل = السعر الشهري ÷ سعر الساعة',
+1 => 'التكلفة الإجمالية (سعر الساعة) = سعر الساعة × ساعات الاستخدام في الشهر',
+],
+'faq' => [
+0 => [
+'q' => 'كيف أقارن الخطتين؟',
+'a' => 'طابق المعالج والذاكرة والتخزين وحصة نقل البيانات وقارن الساعات المفوترة في الشهر نفسه.',
+],
+],
+],
+],
+
     // ═══════════════════════ متن و کد ═══════════════════════
 
     "json-formatter" => [
