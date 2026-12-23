@@ -228,6 +228,35 @@ jobs:
           receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
           print(json.dumps(d,sort_keys=True))
           if not observed_match: raise RuntimeError("Prior package tree differs from live preimage; no package acceptance")
+          assert d["fresh_locked_audit"] and d["exact_patched_lock_sha256"] and d["isolated_runtime_identity_and_fixtures"]
+          lock=root/"verified-identity-candidate.lock"
+          assert hashlib.sha256(lock.read_bytes()).hexdigest()==d["candidate_sha256"]
+          manifest={"schema":1,"scope":"vendor/league/commonmark only plus candidate lock; no installation authorization","prior_lock_sha256":"6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2","candidate_lock_sha256":d["candidate_sha256"],"prior_tree_sha256":digest(before,True),"candidate_tree_sha256":digest(after,True),"changes":changes,"production_install_authorized":False,"required_before_production":["full application compatibility","exact Composer generated metadata reconciliation","reviewed vendor release profile","durable locked backup","runtime drain and activation","HTTP acceptance"]}
+          bundle=root/"scoped-commonmark-fixture-payload.zip"
+          with zipfile.ZipFile(bundle,"x",compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr("manifest.json",json.dumps(manifest,sort_keys=True,indent=2)+"\n")
+              z.write(lock,"candidate.lock")
+              for p,c in changes.items():
+                  if c["after"] is not None: z.write(root/"vendor/league/commonmark"/p,"after/"+p)
+                  if c["before"] is not None: z.write(old/p,"before/"+p)
+          # Exercise the actual archive against the disposable original tree.
+          with zipfile.ZipFile(bundle) as z:
+              assert z.testzip() is None
+              assert json.loads(z.read("manifest.json"))==manifest
+              assert hashlib.sha256(z.read("candidate.lock")).hexdigest()==d["candidate_sha256"]
+              for direction,target in (("after",after),("before",before)):
+                  for p,c in changes.items():
+                      f=fixture/p
+                      if c[direction] is None: f.unlink()
+                      else:
+                          data=z.read(direction+"/"+p)
+                          assert hashlib.sha256(data).hexdigest()==c[direction]
+                          f.parent.mkdir(parents=True,exist_ok=True)
+                          f.write_bytes(data)
+                  assert files(fixture)==target
+          d.update(scoped_fixture_bundle_sha256=hashlib.sha256(bundle.read_bytes()).hexdigest(),scoped_fixture_bundle_roundtrip=True,scoped_fixture_bundle_not_deployable=True)
+          receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(d,sort_keys=True))
           PY
       - name: Retain independent candidate and receipt
         if: always()
@@ -237,5 +266,6 @@ jobs:
           path: |
             ${{ runner.temp }}/observed-lock/verified-identity-candidate.lock
             ${{ runner.temp }}/observed-lock/identity-receipt.json
+            ${{ runner.temp }}/observed-lock/scoped-commonmark-fixture-payload.zip
           if-no-files-found: warn
           retention-days: 7
