@@ -165,8 +165,9 @@
   }
 @endphp
 
-@section('title', __('ui.hv_meta_t'))
-@section('description', $hvMetaD)
+@php($intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true))
+@section('title', $intlPurchase ? __('crypto-vps.hourly_title') : (__('ui.hv_meta_t')))
+@section('description', $intlPurchase ? __('crypto-vps.hourly_description') : ($hvMetaD))
 
 @section('content')
 
@@ -193,6 +194,9 @@
       <h1 class="reveal" style="transition-delay:.08s">{{ __('ui.hv_h1') }} <span class="grad">{{ __('ui.hv_h1_g') }}</span></h1>
       {{-- پاسخِ مستقیم در ۴۰–۶۰ کلمهٔ اول: همین پاراگراف است که نقل می‌شود --}}
       <p class="lead reveal" style="transition-delay:.16s">{{ __('ui.hv_lead') }}</p>
+      @if($intlPurchase)
+        @include('partials.international-purchase', ['purchaseKind' => 'hourly'])
+      @endif
 
       <div class="hv-pills reveal" style="transition-delay:.22s">
         @if($fromHourly)

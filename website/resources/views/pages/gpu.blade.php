@@ -64,8 +64,9 @@
   ]];
 @endphp
 
-@section('title', __('ui.gpu_meta_t'))
-@section('description', $gpuMetaD)
+@php($intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true))
+@section('title', $intlPurchase ? __('crypto-vps.gpu_title') : (__('ui.gpu_meta_t')))
+@section('description', $intlPurchase ? __('crypto-vps.gpu_description') : ($gpuMetaD))
 @push('head')
 @include('partials.gpu-styles')
 @endpush
@@ -210,6 +211,9 @@
     <div class="gpu-head">
       <h1>{{ __('ui.gpu_h1') }}</h1>
       <p>{{ __('ui.gpu_lead') }}</p>
+      @if($intlPurchase)
+        @include('partials.international-purchase', ['purchaseKind' => 'gpu'])
+      @endif
       @if($fromHourly)
         <div class="gpu-from">{{ __('ui.gpu_from', ['price' => $fromHourly]) }}</div>
       @endif

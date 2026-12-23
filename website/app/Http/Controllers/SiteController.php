@@ -707,6 +707,9 @@ class SiteController extends Controller
         $add('cloud.location', 'storage-box');
         // صفحهٔ فرودِ «سرور مجازی ساعتی» — روتِ صریح، خارج از کاتالوگِ config
         $add('vps.hourly');
+        foreach (CryptoVpsController::alternates() as $link) {
+            $urls[] = ['loc' => $link, 'lastmod' => null];
+        }
         // سرورِ گرافیکی — خطِ محصولِ مستقل، روتِ صریح
         $add('gpu');
 

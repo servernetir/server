@@ -817,6 +817,12 @@ Route::get('/account/community/order', \App\Http\Controllers\Account\CommunitySt
         \App\Http\Middleware\EnforceCustomerIp::class, \App\Http\Middleware\PrepareBirthdayReward::class, 'throttle:60,1'])
     ->name('account.community.store');
 
+// Static routes precede the broad /vps/{slug} catalogue. No Persian landing.
+foreach (['en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $cryptoLocale) {
+    Route::get('/'.$cryptoLocale.'/vps/crypto', [\App\Http\Controllers\CryptoVpsController::class, 'show'])
+        ->middleware('locale:'.$cryptoLocale)->name($cryptoLocale.'.vps.crypto');
+}
+
 Route::middleware('locale:fa')->group($site);
 Route::prefix('en')->name('en.')->middleware('locale:en')->group($site);
 Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($site);

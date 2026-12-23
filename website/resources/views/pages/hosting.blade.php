@@ -30,11 +30,12 @@
 
 {{-- `seo_t` اختیاری است: عنوانِ تبِ مرورگر جای بیشتری برای کلیدواژه دارد تا
      برچسبِ منو، و یکی‌کردنشان یعنی یا منو طولانی می‌شود یا عنوان لاغر. --}}
-@section('title', $countrySeo ? $countrySeo['title'] : (lc($product)['seo_t'] ?? lc($product)['t']).' — '.__('ui.brand'))
+@php($intlPurchase = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python' && in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true))
+@section('title', $intlPurchase ? __('crypto-vps.python_title') : ($countrySeo ? $countrySeo['title'] : (lc($product)['seo_t'] ?? lc($product)['t']).' — '.__('ui.brand')))
 {{-- `seo_d` هم اختیاری است: متنِ hero برای خواننده نوشته شده (شعاری، بی‌قیمت)،
      ولی دسکریپشنِ نتیجهٔ جست‌وجو باید نیتِ خرید را جواب دهد — «خرید»، «قیمت»،
      «تحویل آنی». Search Console نشان داد CTR صفحاتِ محصول زیرِ ۱٪ است. --}}
-@section('description', lc($product)['seo_d'] ?? lc($product)['hero_d'])
+@section('description', $intlPurchase ? __('crypto-vps.python_description') : (lc($product)['seo_d'] ?? lc($product)['hero_d']))
 @if(in_array($category ?? '', ['vps', 'dedicated', 'hosting'], true) && in_array($slug ?? '', ['iran', 'iran-infrastructure'], true))
 @section('faOnly', 'y')
 @endif
@@ -169,6 +170,9 @@
       <span class="badge reveal"><span class="pulse"></span><span>{{ lc($product)['tag'] }}</span></span>
       <h1 class="reveal" style="transition-delay:.08s">{{ lc($product)['hero_t'] }} <span class="grad">{{ lc($product)['hero_g'] }}</span></h1>
       <p class="lead reveal" style="transition-delay:.16s">{{ lc($product)['hero_d'] }}</p>
+      @if($intlPurchase)
+        @include('partials.international-purchase', ['purchaseKind' => 'python'])
+      @endif
       <div class="hero-ctas reveal" style="transition-delay:.24s">
         <a class="btn btn-primary" href="#pricing"><span>{{ __('ui.hero_cta1') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="tel:{{ $contact['phone_link'] }}" data-growth-cta="consultation" data-growth-placement="hero"><svg class="icon" style="width:16px;height:16px"><use href="#i-phone"/></svg>{{ __('ui.hp_consult') }}</a>
