@@ -21,6 +21,11 @@ jobs:
           ref: 260221b407c624e937803feea33a1d398ac30a2e
           path: develop-snapshot
           persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 2e14ac2cce272a79239bbdf2941781c32112fb19
+          path: current-source
+          persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4.29'
@@ -258,6 +263,73 @@ jobs:
           receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
           print(json.dumps(d,sort_keys=True))
           PY
+      - name: Reconcile current application classmap and stable Composer metadata (no production authorization)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C current-source rev-parse HEAD)" = 2e14ac2cce272a79239bbdf2941781c32112fb19
+          export COMPOSER_HOME="$RUNNER_TEMP/observed-lock-composer"
+          unset COMPOSER_NO_AUDIT
+          source_root="$GITHUB_WORKSPACE/current-source/website"
+          offline="$GITHUB_WORKSPACE/current-source/tools/security/run-offline.py"
+          cd "$RUNNER_TEMP/observed-lock"
+          # The verified lock and manifest describe observed production, not the
+          # newer develop dependency contract. Never overwrite either checkout.
+          test ! -e "$source_root/.env"
+          test ! -e "$source_root/bootstrap/cache/config.php"
+          test "$(sha256sum composer.lock | cut -d' ' -f1)" = 95fac8bfacb43b4965647a4b4920e513d553272b6ded2661cb247aef644dac51
+          # Test the framework's ordinary Markdown integration before replacing
+          # the synthetic helper tree, with network creation denied.
+          python3 "$offline" -- php -r 'require "vendor/autoload.php"; $html=Illuminate\Support\Str::markdown("# Fixture\n\n**bold**"); if(!str_contains($html,"<h1>Fixture</h1>") || !str_contains($html,"<strong>bold</strong>")) exit(1); echo "Laravel Markdown integration passed\n";'
+          mv app fixture-app
+          mv database fixture-database
+          cp -a "$source_root/app" app
+          mkdir database
+          cp -a "$source_root/database/factories" "$source_root/database/seeders" database/
+          # Generate only in the temporary audited candidate. No application
+          # scripts, production credentials, application bootstrap or database.
+          python3 "$offline" -- composer dump-autoload --no-dev --optimize --no-scripts --no-plugins --no-interaction
+          python3 - "$source_root" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def digest(lines): return hashlib.sha256(("\n".join(sorted(lines))+"\n").encode()).hexdigest()
+          source=Path(sys.argv[1])
+          manifest=json.loads(Path("composer.json").read_text())
+          current=json.loads((source/"composer.json").read_text())
+          changes=sorted(k for k in set(manifest)|set(current) if manifest.get(k)!=current.get(k))
+          lines=Path("vendor/composer/autoload_classmap.php").read_text().splitlines()
+          app=[]; other_vendor=[]; common=[]; unexpected=[]
+          for line in lines:
+              if "=> $baseDir . " in line: app.append(line.strip())
+              elif "=> $vendorDir . '/league/commonmark/" in line: common.append(line.strip())
+              elif "=> $vendorDir . " in line: other_vendor.append(line.strip())
+              elif "=>" in line: unexpected.append(line.strip())
+          expected={
+              "application":(1112,"39ab40fb4c780a532c1171d493aa779539c0d1afcd09aeb3ea3b00589b9c691b"),
+              "vendor_other":(5589,"9daa69f8f7b3771f598142f2fddb8997914024968846c5e7dc6ac1cc3204298a")
+          }
+          groups={}
+          for key,group in (("application",app),("vendor_other",other_vendor),("commonmark",common),("unexpected",unexpected)):
+              actual=(len(group),digest(group))
+              groups[key]={"count":actual[0],"sha256":actual[1],"matches_observed":actual==expected[key] if key in expected else None}
+          stable={
+              "vendor/autoload.php":"f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439",
+              "vendor/composer/autoload_files.php":"3d30d4929f6801bf9a0409b4c6da3f13a30a4512c865f4169c79d6001d9627a7",
+              "vendor/composer/autoload_namespaces.php":"ede505407590638a435137f4e060136f1008de79fc169b3de9793423b0cea38c",
+              "vendor/composer/autoload_psr4.php":"e403e518cf38390500925ccea9872bdbd9c4da27cf27ae7f207ab56edf4fcb0d",
+              "vendor/composer/autoload_real.php":"9ef856a5d91030fb08ee985853502e1f148f8cf15ef975de4f501024d6de0247",
+              "vendor/composer/ClassLoader.php":"d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2",
+              "vendor/composer/InstalledVersions.php":"1e4525198301d1ed1f87ac3df2a8555a6f139f8df30a703d0b775a61963c96e4",
+              "vendor/composer/platform_check.php":"e27d0448a8c585a967dae8446998752d3402949c13373163b72c2fcfe8a0dc26"
+          }
+          metadata={path:{"sha256":sha(Path(path)),"matches_observed":sha(Path(path))==expected_hash} for path,expected_hash in stable.items()}
+          receipt={"source_sha":"2e14ac2cce272a79239bbdf2941781c32112fb19","manifest_equal":manifest==current,"manifest_changed_sections":changes,"classmap_groups":groups,"stable_metadata":metadata,"laravel_markdown_fixture_passed":True,"production_install_authorized":False,"full_application_compatibility":False}
+          Path("metadata-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(receipt,sort_keys=True))
+          if unexpected or not groups["application"]["matches_observed"] or not groups["vendor_other"]["matches_observed"] or not all(v["matches_observed"] for v in metadata.values()) or manifest!=current:
+              raise RuntimeError("Observed metadata or manifest divergence; no full application or production acceptance")
+          PY
       - name: Retain independent candidate and receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -266,6 +338,7 @@ jobs:
           path: |
             ${{ runner.temp }}/observed-lock/verified-identity-candidate.lock
             ${{ runner.temp }}/observed-lock/identity-receipt.json
+            ${{ runner.temp }}/observed-lock/metadata-receipt.json
             ${{ runner.temp }}/observed-lock/scoped-commonmark-fixture-payload.zip
           if-no-files-found: warn
           retention-days: 7
