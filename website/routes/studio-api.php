@@ -19,5 +19,6 @@ Route::withoutMiddleware([
     Route::get('/v1/studio/media/{job}', [StudioInferenceController::class, 'result'])->where('job', '[a-f0-9]{32}');
     Route::post('/v1/studio/free/chat', [StudioFreeController::class, 'chat']);
     Route::match(['GET','POST','DELETE'], '/v1/studio/mcp', StudioMcpController::class);
+    Route::post('/v1/studio/resources', \App\Http\Controllers\Ai\StudioResourcesController::class);
     Route::post('/v1/studio/revoke', [StudioController::class, 'revoke']);
 });

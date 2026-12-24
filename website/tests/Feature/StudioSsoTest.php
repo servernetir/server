@@ -252,4 +252,165 @@ class StudioSsoTest extends TestCase
             'params'=>['name'=>'list_models','arguments'=>['category'=>'chat']]])->assertOk()->assertJsonPath('result.content.0.type','text');
         $this->assertSame(0,AiUsage::count());
     }
+
+    private function profileCall(string $plain, $customer, array $data = [], ?string $nonce = null, ?int $clock = null)
+    {
+        $raw = json_encode($data + ['subject' => (string) $customer->id, 'op' => 'list'], JSON_THROW_ON_ERROR);
+        $ts = (string) ($clock ?? time());
+        $nonce ??= bin2hex(random_bytes(16));
+        $proof = hash_hmac('sha256', "studio-resources-v1\n".$ts."\n".$nonce."\n".hash('sha256', $plain)."\n".$raw,
+            config('studio.client_secret'));
+        return $this->call('POST', '/v1/studio/resources', [], [], [], [
+            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+            'HTTP_AUTHORIZATION' => 'Bearer '.$plain, 'HTTP_X_STUDIO_PROOF' => $proof,
+            'HTTP_X_STUDIO_TIME' => $ts, 'HTTP_X_STUDIO_NONCE' => $nonce,
+        ], $raw);
+    }
+
+    public function test_profile_requires_studio_proof_scope_freshness_and_owner(): void
+    {
+        [$customer, $generic, $key] = $this->greenKey();
+        [$other] = $this->greenKey();
+        $key->update(['abilities' => StudioAuthorization::SCOPES]);
+        $this->profileCall($generic, $customer)->assertUnauthorized();
+        $plain = $this->exchange($this->code($customer))->assertOk()->json('access_token');
+        $this->withToken($plain)->postJson('/v1/studio/resources', ['op' => 'list'])->assertUnauthorized();
+        $this->profileCall($plain, $customer, [], null, time() - 150)->assertUnauthorized();
+        $this->profileCall($plain, $other)->assertForbidden();
+        $nonce = bin2hex(random_bytes(16));
+        $this->profileCall($plain, $customer, [], $nonce)->assertOk()->assertJsonPath('items', []);
+        $this->profileCall($plain, $customer, [], $nonce)->assertConflict();
+        $token = CustomerApiToken::findByPlain($plain);
+        $token->update(['abilities' => ['ai:chat', 'ai:wallet:read']]);
+        $this->profileCall($plain, $customer)->assertForbidden();
+        $token->update(['abilities' => StudioAuthorization::SCOPES]);
+        $token->revoke();
+        $this->profileCall($plain, $customer)->assertForbidden();
+    }
+
+    public function test_profile_uses_panel_statuses_rechecks_transfers_and_never_serializes_secrets(): void
+    {
+        [$customer] = $this->greenKey();
+        [$other] = $this->greenKey();
+        $plain = $this->exchange($this->code($customer))->assertOk()->json('access_token');
+        $create = fn ($c, $status) => DB::table('services')->insertGetId([
+            'customer_id' => $c->id, 'name' => 'Plan', 'status' => $status, 'username' => 'not-in-catalog',
+            'provision_meta' => json_encode(['private' => 'secret-canary']),
+        ]);
+        $active = $create($customer, 'active');
+        $create($customer, 'suspended');
+        $create($customer, 'cancelled');
+        $internal = $create($customer, 'active');
+        config(['billing.internal_service_ids' => [$internal]]);
+        $foreign = $create($other, 'active');
+        foreach (['expired','transferred_away','cancelled'] as $state) {
+            DB::table('domains')->insert(['customer_id' => $customer->id, 'domain' => $state.'.example',
+                'sld' => $state, 'tld' => 'example', 'status' => $state, 'owner_handle' => 'secret-canary']);
+        }
+        $this->profileCall($plain, $customer)->assertOk()->assertJsonCount(3, 'items')
+            ->assertJsonFragment(['name' => 'expired.example'])->assertDontSee('secret-canary')->assertDontSee('not-in-catalog');
+        $read = ['op' => 'detail', 'key' => 'service-'.$active];
+        $this->profileCall($plain, $customer, $read)->assertOk()->assertJsonPath('item.actions', []);
+        foreach (['detail','read','write','power'] as $op) {
+            $this->profileCall($plain, $customer, ['op' => $op, 'key' => 'service-'.$foreign])->assertNotFound();
+        }
+        $this->profileCall($plain, $customer, ['op' => 'power', 'action' => 'off'] + $read)->assertConflict();
+        DB::table('services')->where('id', $active)->update(['customer_id' => $other->id]);
+        $this->profileCall($plain, $customer, $read)->assertNotFound();
+    }
+
+    public function test_profile_cpanel_edits_require_matched_account_regular_file_and_current_digest(): void
+    {
+        [$customer] = $this->greenKey();
+        $plain = $this->exchange($this->code($customer))->assertOk()->json('access_token');
+        $server = DB::table('servers')->insertGetId(['name' => 'Fixture', 'type' => 'whm',
+            'hostname' => 'host.example', 'verify_tls' => true]);
+        $id = DB::table('services')->insertGetId(['customer_id' => $customer->id, 'server_id' => $server,
+            'name' => 'Hosting', 'domain' => 'shop.test', 'username' => 'shop', 'status' => 'active', 'provision_status' => 'done']);
+        $edit = ['key' => 'service-'.$id];
+        $revision = $this->profileCall($plain, $customer, ['op' => 'detail'] + $edit)
+            ->assertOk()->assertJsonPath('item.website', true)->json('item.revision');
+        $edit += ['revision' => $revision];
+        $doc = '<h1>Old</h1>';
+        $writes = 0;
+        $type = 'file';
+        $domain = 'shop.test';
+        Http::preventStrayRequests();
+        Http::fake(function ($request) use (&$doc, &$writes, &$type, &$domain) {
+            if (str_contains($request->url(), 'accountsummary')) {
+                return Http::response(['metadata' => ['result' => 1], 'data' => ['acct' => [['user' => 'shop', 'domain' => $domain]]]]);
+            }
+            $params = $request->data();
+            $this->assertSame('shop', $params['cpanel_jsonapi_user']);
+            $response = match ($params['cpanel_jsonapi_func']) {
+                'get_file_information' => ['type' => $params['path'] === 'public_html' ? 'dir' : $type,
+                    'fullpath' => '/home/shop/'.$params['path'], 'size' => strlen($doc), 'uid' => 1000],
+                'get_file_content' => ['content' => $doc, 'path' => '/home/shop/public_html/index.html'],
+                'save_file_content' => ['n' => ++$writes, 'saved' => $doc = $params['content']],
+            };
+            return Http::response(['result' => ['status' => 1, 'data' => $response]]);
+        });
+        foreach (['../index.html','wp-config.php','x/.env','//x.css'] as $path) {
+            $this->profileCall($plain, $customer, ['op' => 'read', 'file' => $path] + $edit)->assertUnprocessable();
+        }
+        $edit += ['file' => 'index.html'];
+        $this->profileCall($plain, $customer, ['op' => 'read'] + $edit)->assertOk()->assertJsonPath('file', base64_encode($doc));
+        $write = ['op' => 'write', 'content' => base64_encode('<h1>New</h1>'), 'before' => hash('sha256', $doc)] + $edit;
+        $type = 'link';
+        $this->profileCall($plain, $customer, $write)->assertUnprocessable();
+        $type = 'file';
+        $domain = 'different.test';
+        $this->profileCall($plain, $customer, $write)->assertConflict();
+        $domain = 'shop.test';
+        $this->profileCall($plain, $customer, $write)->assertOk()->assertJsonPath('saved', true);
+        $this->profileCall($plain, $customer, $write)->assertConflict();
+        $this->assertSame(1, $writes);
+    }
+
+    public function test_studio_zone_counts_scope_and_suppresses_record_contents(): void
+    {
+        [$person] = $this->greenKey();
+        [$other] = $this->greenKey();
+        $plain = $this->exchange($this->code($person))->assertOk()->json('access_token');
+        \App\Models\Setting::put('dns_managed_enabled', '1');
+        $zone = \App\Models\CdnZone::create(['customer_id' => $person->id, 'domain' => 'zone.example', 'mode' => 'ns',
+            'status' => 'active', 'verify_token' => 'verify-canary', 'ownership' => 'txt']);
+        $zone->records()->create(['type' => 'TXT', 'name' => 'zone.example', 'content' => '"private-canary"', 'ttl' => 600]);
+        $query = ['op' => 'detail', 'key' => 'dns-'.$zone->id];
+        $this->profileCall($plain, $person, $query)->assertOk()->assertJsonPath('item.count', 1)
+            ->assertJsonPath('item.types.TXT', 1)->assertDontSee('canary');
+        $zone->update(['customer_id' => $other->id]);
+        $this->profileCall($plain, $person, $query)->assertNotFound();
+    }
+
+    public function test_studio_gpu_dispatch_uses_real_power_guard_and_single_reservation(): void
+    {
+        [$customer] = $this->greenKey();
+        $plain = $this->exchange($this->code($customer))->assertOk()->json('access_token');
+        app(\App\Services\Finance\Wallet::class)->credit($customer->id, 'IRT', 5000, 'topup', $customer);
+        $plan = \App\Models\CloudPlan::create(['provider' => 'salad', 'provider_ref' => 'fixture', 'is_interruptible' => true,
+            'location_code' => 'de-test', 'public_name' => 'Test GPU', 'slug' => 'studio-fixture-gpu', 'price_irt' => 720000]);
+        $service = \App\Models\Service::create(['customer_id' => $customer->id, 'name' => 'Test GPU', 'currency_code' => 'IRT',
+            'price' => 720000, 'cycle' => 'monthly', 'billing_mode' => 'hourly', 'hourly_rate_irt' => 1000,
+            'status' => 'active', 'provision_status' => 'done', 'last_metered_at' => now(), 'cloud_plan_id' => $plan->id]);
+        \App\Models\CloudInstance::create(['service_id' => $service->id, 'provider' => 'salad', 'provider_ref' => 'hidden-ref',
+            'location_code' => 'de-test', 'image_key' => 'gpu-jupyter', 'status' => 'off', 'ready_notified_at' => now()]);
+        Http::preventStrayRequests();
+        $driver = \Mockery::mock(\App\Services\Cloud\CloudProvider::class);
+        $driver->shouldReceive('serverStatus')->andReturn(['ok' => true, 'status' => 'off']);
+        $driver->shouldReceive('power')->once()->with('hidden-ref', 'on')->andReturn(['ok' => true]);
+        $manager = \Mockery::mock(\App\Services\Cloud\CloudManager::class)->makePartial();
+        $manager->shouldReceive('forInstance')->andReturn($driver);
+        $this->app->instance(\App\Services\Cloud\CloudManager::class, $manager);
+        $key = 'service-'.$service->id;
+        $look = ['op' => 'detail', 'key' => $key];
+        $card = $this->profileCall($plain, $customer, $look)->assertOk()->assertJsonPath('item.kind', 'gpu')
+            ->assertJsonPath('item.actions', ['on','off'])->assertDontSee('hidden-ref')->json('item');
+        $start = ['op' => 'power', 'key' => $key, 'action' => 'on', 'operation' => bin2hex(random_bytes(16)),
+            'revision' => $card['revision']];
+        $this->profileCall($plain, $customer, ['action' => 'reboot'] + $start)->assertConflict();
+        $this->profileCall($plain, $customer, $start)->assertOk()->assertJsonPath('accepted', true)->assertDontSee('hidden-ref');
+        $this->profileCall($plain, $customer, $start)->assertConflict();
+        $this->assertSame(1000, \App\Services\Cloud\HourlyGpuStart::pending($service->fresh()));
+    }
 }

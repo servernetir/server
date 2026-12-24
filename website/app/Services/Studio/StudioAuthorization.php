@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 final class StudioAuthorization
 {
-    public const SCOPES = ['ai:models:read', 'ai:chat', 'ai:wallet:read', 'ai:native'];
+    public const SCOPES = ['ai:models:read', 'ai:chat', 'ai:wallet:read', 'ai:native', 'ai:studio:services'];
 
     public function configured(): bool
     {
