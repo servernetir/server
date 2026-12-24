@@ -69,10 +69,16 @@ catch (\Throwable $e) { $cw = null; report($e); }
           <tr><td>@if($cl['customer'])<a href="{{ route('admin.customer',$cl['customer']) }}">{{ __('cloud_ledger.service') }} #{{ $cl['service'] }} · {{ __('cloud_ledger.customer') }} #{{ $cl['customer'] }}</a>@else {{ __('cloud_ledger.orphan') }} @endif
               @if($cl['managed'])<br>{{ __('cloud_ledger.managed') }}@endif</td>
             <td><bdi>{{ $cl['provider'] }} · {{ $cl['ref'] ?? '—' }}</bdi></td>
+          @if($cl['provider'] === 'vpstc' && $cl['state'] === 'suspended')
+            <td>{{ $cwState['suspended'] }}<br>
+              @include('partials.suspended-power', ['powerReading' => \App\Services\Cloud\CloudSuspensionAudit::displayPower($cl['receipt'] ?? null)])
+            </td>
+          @else
             <td>{{ $cwState[$cl['state']] ?? $cl['state'] ?? '—' }} · {{ $cwState[$cl['local']] ?? $cl['local'] }}<br>
               @if(isset($cl['receipt']['power'])){{ $cwState[$cl['receipt']['power']] ?? __('cloud_ledger.unknown') }} · {{ \Illuminate\Support\Carbon::createFromTimestamp($cl['receipt']['at'],'Asia/Tehran')->format('m-d H:i') }}
               @elseif($cl['observed']){{ $cwState[$cl['snapshot']] ?? $cl['snapshot'] }} · {{ $cl['observed']->copy()->timezone('Asia/Tehran')->format('m-d H:i') }}
               @else {{ __('cloud_ledger.not_seen') }} @endif</td>
+          @endif
             <td>@if($cl['bill'])#{{ $cl['bill']->id }} · {{ $cwState[$cl['bill']->status] ?? $cl['bill']->status }}
             @elseif($cl['mode']==='hourly'){{ __('cloud_ledger.hourly') }} @else — @endif</td>
             <td><bdi>{{ $cl['due'] ?? '—' }}</bdi><br><bdi>{{ $cl['remote'] ?? __('cloud_ledger.unknown') }}</bdi></td>
@@ -101,10 +107,16 @@ catch (\Throwable $e) { $cw = null; report($e); }
               @if($cr['monitor'])<br><small>{{ $cr['monitor']==='missing_enrollment'?__('cloud_ledger.enrollment'):$cr['monitor'] }}</small>@endif
               @if($cr['risk'])<br><small>{{ __('cloud_ledger.verify') }}</small>@endif
             </td>
+          @if($cr['provider'] === 'vpstc' && $cr['state'] === 'suspended')
+            <td>{{ $cwState['suspended'] }}<br>
+              @include('partials.suspended-power', ['powerReading' => \App\Services\Cloud\CloudSuspensionAudit::displayPower($cr['receipt'] ?? null)])
+            </td>
+          @else
             <td>{{ $cwState[$cr['state']]??$cr['state'] }} · {{ $cwState[$cr['local']]??$cr['local'] }}<br>
               {{ $cwState[$cr['receipt']['power']??'unknown']??__('cloud_ledger.unknown') }}
               @if(isset($cr['receipt']['at'])) {{ \Illuminate\Support\Carbon::createFromTimestamp($cr['receipt']['at'],'Asia/Tehran')->format('H:i') }} @endif
             </td>
+          @endif
             <td>@if($cb)#{{ $cb->id }} · {{ $cwState[$cb->status]??$cb->status }}<br><bdi>{{ number_format($cb->paid / (in_array($cb->currency_code,['EUR','USD'],true)?100:1),in_array($cb->currency_code,['EUR','USD'],true)?2:0) }} / {{ number_format($cb->total / (in_array($cb->currency_code,['EUR','USD'],true)?100:1),in_array($cb->currency_code,['EUR','USD'],true)?2:0) }} {{ $cb->currency_code }}</bdi>@else — @endif</td>
             <td><bdi>{{ $cr['due']??'—' }}</bdi><br><bdi>{{ $cr['remote']??__('cloud_ledger.unknown') }}</bdi>
               @if(isset($cr['receipt']['invoice']))<br>{{ __('cloud_ledger.issue_date') }} <bdi>{{ $cr['receipt']['invoice'] }}</bdi>@endif

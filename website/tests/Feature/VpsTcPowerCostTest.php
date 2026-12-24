@@ -134,6 +134,50 @@ class VpsTcPowerCostTest extends TestCase
             || str_contains($r->url(), '/invoice') || str_contains($r->url(), '/balance')));
     }
 
+    public function test_suspended_power_is_observed_read_only_and_fails_closed_in_both_lists(): void
+    {
+        [$service, $vm] = $this->machine();
+        $service->update(['status' => 'suspended', 'suspended_at' => now()->subDays(12)]);
+        $vm->update(['status' => 'off', 'meta' => ['vpstc_supplier_due_at' => '2026-11-30']]);
+        $this->fake();
+        $watch = app(\App\Services\Cloud\CloudSuspensionAudit::class);
+        $card = fn () => view('account.partials.card-server', ['s' => $service->fresh(), 'secBalance' => 0])->render();
+        $ledger = fn () => view('admin.partials.cloud-cost-watch')->render();
+        $this->assertStringContainsString('data-observed-power="unknown"', $card());
+        Http::assertNothingSent();
+        $watch->tick();
+        $before = Http::recorded()->count();
+        $reading = $watch->suspendedPower($service, $vm);
+        $this->assertSame(['power', 'at'], array_keys($reading));
+        $this->assertSame('running', $reading['power']);
+        $this->assertSame([], $watch->suspendedPower($service, (clone $vm)->forceFill(['service_id' => $service->id + 1])));
+        $this->assertSame([], $watch->suspendedPower((clone $service)->forceFill(['customer_id' => $service->customer_id + 1]), $vm));
+        $this->assertSame([], $watch->suspendedPower($service, (clone $vm)->forceFill(['ipv4' => '203.0.113.8'])));
+        $this->assertSame([], $watch::displayPower(['power' => 'off', 'at' => now()->timestamp + 1, 'issues' => []]));
+        $this->assertSame([], $watch::displayPower(['power' => 'off', 'at' => now()->timestamp, 'issues' => ['unknown']]));
+        foreach (['fa', 'en', 'tr', 'ar', 'ru', 'fr', 'az'] as $locale) {
+            app()->setLocale($locale);
+            $html = $card();
+            $this->assertStringContainsString('data-observed-power="running"', $html);
+            $this->assertStringContainsString(__('cloud_ledger.running'), $html);
+            $this->assertStringNotContainsString('cloud_ledger.', $html);
+            $this->assertStringNotContainsString('vpstc', strtolower($html));
+            $this->assertStringNotContainsString('fixture-root-password', $html);
+        }
+        $this->assertSame(2, substr_count($ledger(), 'data-observed-power="running"'));
+        $this->travel(16)->minutes();
+        $this->assertStringContainsString('data-observed-power="unknown"', $card());
+        $this->assertSame(2, substr_count($ledger(), 'data-observed-power="unknown"'));
+        $this->assertSame($before, Http::recorded()->count());
+        $this->remoteStatus = 'stopped';
+        $watch->tick();
+        $this->assertStringContainsString('data-observed-power="off"', $card());
+        $this->assertSame('off', $vm->fresh()->status);
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertSame(0, Invoice::count());
+        $this->assertSame(0, CreditEntry::count());
+    }
+
     public function test_wrong_guest_cannot_supply_a_stop_or_portal_receipt(): void
     {
         [$service, $vm] = $this->machine();

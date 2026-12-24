@@ -125,6 +125,37 @@ final class CloudSuspensionAudit
         });
     }
 
+    /** Read one bound cache entry for a suspended account card. Never call a provider from a view. */
+    public function suspendedPower(\App\Models\Service $service, CloudInstance $vm): array
+    {
+        if ($service->status !== 'suspended' || $vm->provider !== 'vpstc'
+            || ! $service->exists || ! $vm->exists || (int) $service->id !== (int) $vm->service_id
+            || ! $service->customer_id || blank($vm->provider_ref) || blank($vm->ipv4)
+            || in_array($vm->status, ['deleted', 'terminated', 'deleting'], true)) {
+            return [];
+        }
+
+        try {
+            $bound = (clone $vm)->setRelation('service', $service);
+            return self::displayPower(Cache::get($this->key($bound)));
+        } catch (\Throwable $e) {
+            report($e);
+            return [];
+        }
+    }
+
+    /** Whitelist the two public fields. Missing, stale or future evidence is never a confirmed stop. */
+    public static function displayPower(mixed $row): array
+    {
+        if (! is_array($row) || ! is_int($row['at'] ?? null) || ! is_array($row['issues'] ?? null)
+            || array_intersect(['unknown', 'stale'], $row['issues'])
+            || ! in_array($row['power'] ?? null, ['off', 'running'], true)) {
+            return [];
+        }
+        $age = now()->timestamp - $row['at'];
+        return $age >= 0 && $age <= 900 ? ['power' => $row['power'], 'at' => $row['at']] : [];
+    }
+
     public function receipts(): array
     {
         $rows = [];

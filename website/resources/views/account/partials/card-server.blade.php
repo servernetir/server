@@ -84,7 +84,11 @@
   <div class="svc-chips">
     @if($loc)<span class="pnl-pill mute">@include('partials.flag', ['flagSrc' => $loc->flagSvg(), 'flagEmoji' => $loc->flagEmoji(), 'flagSize' => 18]) {{ $loc->label() }}</span>@endif
     @if($s->isHourly())<span class="pnl-pill info">{{ __('ui.srv_hourly') }}</span>@endif
-    @if($ci && $ready)<span class="pnl-pill {{ $ci->status === 'running' ? 'ok' : 'mute' }}">{{ $ci->statusLabel() }}</span>@endif
+    @if($ci && $ready && $s->status === 'suspended' && $ci->provider === 'vpstc')
+      @include('partials.suspended-power', ['powerReading' => app(\App\Services\Cloud\CloudSuspensionAudit::class)->suspendedPower($s, $ci)])
+    @elseif($ci && $ready)
+      <span class="pnl-pill {{ $ci->status === 'running' ? 'ok' : 'mute' }}">{{ $ci->statusLabel() }}</span>
+    @endif
   </div>
 
   @if($serverOrderIssue)
