@@ -114,6 +114,7 @@ import mcp_integrations_scope as mcp_integrations
 import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
+import studio_resources_scope as studio_resources
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
 import intl_crypto_vps_scope as intl_crypto_vps
@@ -342,6 +343,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_parts_speed_transaction_scope')
     if release == order_checks.RELEASE and not order_checks.matches(rows, order_checks.ROWS_DIGEST):
         raise ReleaseError('invalid_order_checks_transaction_scope')
+    if release == studio_resources.RELEASE and not studio_resources.matches(rows, studio_resources.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_resources_transaction_scope')
     if release == compute_guides.RELEASE and not compute_guides.matches(rows, compute_guides.ROWS_DIGEST):
         raise ReleaseError('invalid_compute_guides_transaction_scope')
     if release == vps_identity.RELEASE and not vps_identity.matches(rows, vps_identity.ROWS_DIGEST):
