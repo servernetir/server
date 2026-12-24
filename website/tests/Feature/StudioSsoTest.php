@@ -366,4 +366,51 @@ class StudioSsoTest extends TestCase
         $this->profileCall($plain, $customer, $write)->assertConflict();
         $this->assertSame(1, $writes);
     }
+
+    public function test_studio_zone_counts_scope_and_suppresses_record_contents(): void
+    {
+        [$person] = $this->greenKey();
+        [$other] = $this->greenKey();
+        $plain = $this->exchange($this->code($person))->assertOk()->json('access_token');
+        \App\Models\Setting::put('dns_managed_enabled', '1');
+        $zone = \App\Models\CdnZone::create(['customer_id' => $person->id, 'domain' => 'zone.example', 'mode' => 'ns',
+            'status' => 'active', 'verify_token' => 'verify-canary', 'ownership' => 'txt']);
+        $zone->records()->create(['type' => 'TXT', 'name' => 'zone.example', 'content' => '"private-canary"', 'ttl' => 600]);
+        $query = ['op' => 'detail', 'key' => 'dns-'.$zone->id];
+        $this->profileCall($plain, $person, $query)->assertOk()->assertJsonPath('item.count', 1)
+            ->assertJsonPath('item.types.TXT', 1)->assertDontSee('canary');
+        $zone->update(['customer_id' => $other->id]);
+        $this->profileCall($plain, $person, $query)->assertNotFound();
+    }
+
+    public function test_studio_gpu_dispatch_uses_real_power_guard_and_single_reservation(): void
+    {
+        [$customer] = $this->greenKey();
+        $plain = $this->exchange($this->code($customer))->assertOk()->json('access_token');
+        app(\App\Services\Finance\Wallet::class)->credit($customer->id, 'IRT', 5000, 'topup', $customer);
+        $plan = \App\Models\CloudPlan::create(['provider' => 'salad', 'provider_ref' => 'fixture', 'is_interruptible' => true,
+            'location_code' => 'de-test', 'public_name' => 'Test GPU', 'slug' => 'studio-fixture-gpu', 'price_irt' => 720000]);
+        $service = \App\Models\Service::create(['customer_id' => $customer->id, 'name' => 'Test GPU', 'currency_code' => 'IRT',
+            'price' => 720000, 'cycle' => 'monthly', 'billing_mode' => 'hourly', 'hourly_rate_irt' => 1000,
+            'status' => 'active', 'provision_status' => 'done', 'last_metered_at' => now(), 'cloud_plan_id' => $plan->id]);
+        \App\Models\CloudInstance::create(['service_id' => $service->id, 'provider' => 'salad', 'provider_ref' => 'hidden-ref',
+            'location_code' => 'de-test', 'image_key' => 'gpu-jupyter', 'status' => 'off', 'ready_notified_at' => now()]);
+        Http::preventStrayRequests();
+        $driver = \Mockery::mock(\App\Services\Cloud\CloudProvider::class);
+        $driver->shouldReceive('serverStatus')->andReturn(['ok' => true, 'status' => 'off']);
+        $driver->shouldReceive('power')->once()->with('hidden-ref', 'on')->andReturn(['ok' => true]);
+        $manager = \Mockery::mock(\App\Services\Cloud\CloudManager::class)->makePartial();
+        $manager->shouldReceive('forInstance')->andReturn($driver);
+        $this->app->instance(\App\Services\Cloud\CloudManager::class, $manager);
+        $key = 'service-'.$service->id;
+        $look = ['op' => 'detail', 'key' => $key];
+        $card = $this->profileCall($plain, $customer, $look)->assertOk()->assertJsonPath('item.kind', 'gpu')
+            ->assertJsonPath('item.actions', ['on','off'])->assertDontSee('hidden-ref')->json('item');
+        $start = ['op' => 'power', 'key' => $key, 'action' => 'on', 'operation' => bin2hex(random_bytes(16)),
+            'revision' => $card['revision']];
+        $this->profileCall($plain, $customer, ['action' => 'reboot'] + $start)->assertConflict();
+        $this->profileCall($plain, $customer, $start)->assertOk()->assertJsonPath('accepted', true)->assertDontSee('hidden-ref');
+        $this->profileCall($plain, $customer, $start)->assertConflict();
+        $this->assertSame(1000, \App\Services\Cloud\HourlyGpuStart::pending($service->fresh()));
+    }
 }
