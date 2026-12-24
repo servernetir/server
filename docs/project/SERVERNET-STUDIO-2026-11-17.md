@@ -100,3 +100,7 @@ manifest دارای `public_preview: true`، `unsigned_test: true`، `version` �
 منوهای نصب بر اساس راهنمای رسمی [Chrome](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en)، [Edge](https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge) و [Safari](https://support.apple.com/104996) معرفی شده‌اند. نصب کد وب‌اپ در مخزن/هاست Studio جداست. نصب راهنما در سایت اصلی باید فقط دو Blade و سه فایل ترجمهٔ `studio_download.php` را تغییر دهد؛ بازگشت نیز با همان پنج فایل و پاک‌سازی هدفمند کش نمای مرتبط انجام می‌شود. هیچ تغییر تنظیم، migration یا داده‌ای لازم نیست.
 
 آزمون ایزوله روی پایهٔ `develop@0ed2d4f1177fde712b0ca077efb895e5b3feac7e` با PHP 8.4.24 و SQLite: `tests/Feature/StudioDownloadsTest.php`، ۱۱ آزمون و ۲۴۷ بررسی موفق شامل نمای هر سه زبان، غیرفعال بودن ورود یا نصاب رسمی، عرضهٔ مستقل پیش‌نمایش و اولویت فایل امضاشده. چهار فایل PHP تغییرکرده نیز lint شدند. این شواهد نصب یا پذیرش مرورگر واقعی را اثبات نمی‌کنند.
+
+### اتصال آزمایشی به تبلیغات ChatGPT
+
+[طرح فنی و پیش‌نیازهای اتصال](STUDIO-ADS-REVIEW.md) فقط به ارسال متوقف و گزارش اختصاص دارد. وجود این کد به معنای تأیید نمایندگی، ثبت کمپین نزد OpenAI یا دسترسی به نمایش واقعی نیست. تبلیغات داخلی استودیو و کیف پول بدون تغییر می‌مانند.
