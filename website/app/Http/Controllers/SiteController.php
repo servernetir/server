@@ -244,6 +244,15 @@ class SiteController extends Controller
             }
             $lines[] = '';
         }
+        $identityGuides = VpsIdentityGuideController::alternates();
+        if ($identityGuides !== []) {
+            $lines[] = '## VPS account and identity requirements';
+            $lines[] = 'Eligible VPS orders outside Iran normally have no ID upload step. A customer account is required. Extra checks may apply, including on crypto payments.';
+            foreach ($identityGuides as $locale => $link) {
+                $lines[] = '- ['.trans('vps-identity.link', [], $locale).' ('.$locale.')]('.$link.')';
+            }
+            $lines[] = '';
+        }
         $lines[] = '## Products';
 
         /*
@@ -717,6 +726,9 @@ class SiteController extends Controller
         // صفحهٔ فرودِ «سرور مجازی ساعتی» — روتِ صریح، خارج از کاتالوگِ config
         $add('vps.hourly');
         foreach (CryptoVpsController::alternates() as $link) {
+            $urls[] = ['loc' => $link, 'lastmod' => null];
+        }
+        foreach (VpsIdentityGuideController::alternates() as $link) {
             $urls[] = ['loc' => $link, 'lastmod' => null];
         }
         // سرورِ گرافیکی — خطِ محصولِ مستقل، روتِ صریح

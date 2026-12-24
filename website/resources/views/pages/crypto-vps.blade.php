@@ -82,6 +82,9 @@
         <details @if($loop->first) open @endif>
           <summary>{{ $copy[$topic] }}</summary>
           <p>{{ $copy[$topic.'_body'] }}</p>
+          @if($topic === 'identity' && ($identityGuide = \App\Http\Controllers\VpsIdentityGuideController::link()))
+            <a class="sc-more" data-id-guide-link href="{{ $identityGuide }}">{{ __('vps-identity.link') }} ↗</a>
+          @endif
         </details>
       @endforeach
     </div>
