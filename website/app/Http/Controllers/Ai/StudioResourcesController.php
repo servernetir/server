@@ -15,6 +15,7 @@ use App\Services\CustomerApi\Operations;
 use App\Services\Dns\DnsConfig;
 use App\Services\Studio\StudioAuthorization;
 use App\Services\Studio\StudioHosting;
+use App\Services\Studio\StudioPublisher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -48,7 +49,7 @@ final class StudioResourcesController extends Controller
         abort_unless(Cache::add('studio-resources:'.$nonce, true, 190), 409);
         $op = $data['op'] ?? '';
         $key = $data['key'] ?? '';
-        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write'], true)
+        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo'], true)
             ? preg_match('/\A(service|domain|dns)-[1-9][0-9]{0,17}\z/', $key)
             : $op === 'list' && $key === ''), 422);
         $result = $this->resolve($token, $data, $op, $key);
@@ -85,6 +86,9 @@ final class StudioResourcesController extends Controller
                         return ['accepted' => true];
                     }
                     abort_unless($card['website'], 404);
+                    if (str_starts_with($op, 'build_')) {
+                        return app(StudioPublisher::class)->handle($service, $op, $data);
+                    }
                     return app(StudioHosting::class)->document($service, $op, $data);
                 }
                 $items[] = $card;

@@ -90,7 +90,7 @@ final class StudioHosting
         }
     }
 
-    private function current(Service $s, bool $lock = false): void
+    public function current(Service $s, bool $lock = false): void
     {
         $current = Service::where('customer_id', $s->customer_id)->whereKey($s->id)
             ->when($lock, fn ($q) => $q->lockForUpdate())->first();
