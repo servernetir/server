@@ -176,6 +176,35 @@ class SnappPayCartTest extends TestCase
         $this->assertSame('سرور و میزبانی ابری', $cart['cartItems'][0]['category']);
     }
 
+    public function test_header_coupon_keeps_vat_rounded_up_on_each_invoice_line(): void
+    {
+        $invoice = $this->invoice(
+            array_fill(0, 3, ['qty' => 1, 'unit' => 100_006]),
+            taxRateBp: 1000,
+            invoiceDiscount: 1,
+        );
+        // Billing rounded 10,000.6 to 10,001 toman on each of the three lines.
+        foreach ($invoice->items as $item) {
+            $item->tax_amount = 10_001;
+            $item->save();
+        }
+        $invoice->recalculateTotals();
+        $invoice->save();
+
+        $this->assertSame(330_020, $invoice->total);
+        $token = $this->body($invoice);
+        $update = $this->cart()->forUpdate($invoice, 'test-token');
+
+        foreach ([$token, $update] as $body) {
+            $cart = $body['cartList'][0];
+            $this->assertSame([1_100_070, 1_100_070, 1_100_070], array_column($cart['cartItems'], 'amount'));
+            $this->assertSame(3_300_210, $cart['totalAmount']);
+            $this->assertSame(10, $body['discountAmount']);
+            $this->assertSame(3_300_200, $body['amount']);
+            $this->assertArrayNotHasKey('taxAmount', $cart);
+        }
+    }
+
     /** 🔴 مبلغِ نهایی باید مو‌به‌مو با فاکتور یکی باشد. */
     public function test_the_order_amount_equals_the_invoice_total(): void
     {

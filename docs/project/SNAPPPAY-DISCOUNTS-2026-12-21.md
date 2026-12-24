@@ -17,6 +17,12 @@ restricted to the existing test audience on staging.
   proportionally, rounded to the nearest toman. Stale or rejected updates must
   not create refunds. Admin update events no longer copy the payment token.
 
+For a coupon recorded only on the invoice, the pre-coupon unit VAT must
+cover the stored line VAT divided by quantity, rounded up to whole rial.
+This preserves rounding at issue time. Three single units of 100,006 toman
+with 10,001 toman VAT each and a one-toman coupon must produce a gross
+cart of 3,300,210 rial and a payment of 3,300,200 rial on token and update.
+
 Check with PHP 8.4 in a clean SQLite test checkout using SnappPay*Test,
 InvoiceDiscountTest and MarketingCampaignEngineTest. The invoice coupon test
 expects amounts 990000, 594000 and 396000 rial at 10% off. Verify against the
