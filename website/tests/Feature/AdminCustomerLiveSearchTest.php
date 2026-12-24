@@ -228,4 +228,35 @@ class AdminCustomerLiveSearchTest extends TestCase
         $this->assertSame('', $others->viewData('filters')['from']);
         $this->getJson('/admin/customers/search?q='.$b->code)->assertOk()->assertJsonPath('results.0.services', 0);
     }
+
+    public function test_owner_internal_metadata_is_excluded_but_spoofed_customer_metadata_is_not(): void
+    {
+        $owner = $this->customer();
+        $ordinary = $this->customer();
+        config([
+            'billing.internal_service_ids' => [],
+            'billing.complimentary_services.customer_id' => $owner->id,
+            'billing.complimentary_services.customer_code' => $owner->code,
+        ]);
+        $create = fn ($c) => \App\Models\Service::create([
+            'customer_id' => $c->id, 'status' => 'active', 'name' => 'Fixture',
+            'billing_mode' => 'cycle', 'cycle' => 'monthly', 'currency_code' => 'IRT', 'price' => 100,
+            'provision_meta' => [
+                'internal_infrastructure' => true,
+                'internal_infrastructure_customer' => $c->id,
+            ],
+        ]);
+        $create($owner);
+        $create($ordinary);
+        $this->actingAs($this->admin());
+        $page = $this->get('/admin/customers?service=with')->assertOk();
+        $this->assertSame([$ordinary->id], $page->viewData('customers')->pluck('id')->all());
+        $this->assertSame(1, $page->viewData('overview')['active_services']);
+        $this->get('/admin/customers?service=without')->assertOk()
+            ->assertViewHas('customers', fn ($customers) => $customers->pluck('id')->all() === [$owner->id]);
+        $this->getJson('/admin/customers/search?q='.$owner->code)->assertOk()
+            ->assertJsonPath('results.0.services', 0);
+        $this->getJson('/admin/customers/search?q='.$ordinary->code)->assertOk()
+            ->assertJsonPath('results.0.services', 1);
+    }
 }
