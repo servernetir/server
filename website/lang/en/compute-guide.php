@@ -2,7 +2,7 @@
 
 return [
     'compare' => 'Hourly or monthly VPS?',
-    'meta' => 'Compare VPS plans in :country by city, RAM and disk. Estimate the cost of 24 hours or a week, check the monthly rate and see when you can pay with USDT.',
+    'meta' => 'Compare VPS plans in :country by city, RAM and disk. Estimate the cost of 24 hours and 7 days, check the monthly rate and see when you can pay with USDT.',
     'duration' => 'Hours of use',
     'estimate' => 'Estimated hourly spend',
     'day' => '24 hours',
