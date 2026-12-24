@@ -13,6 +13,9 @@
     <div class="sn-order-links">
       <a href="{{ lroute('contact') }}">{{ __('order-checks.contact') }}</a>
       <a href="{{ lroute($moreRoute) }}">{{ __('order-checks.'.$moreLabel) }}</a>
+      @if(in_array($orderKind, ['vps', 'hourly', 'gpu', 'n8n'], true) && ($identityGuide = \App\Http\Controllers\VpsIdentityGuideController::link()))
+        <a href="{{ $identityGuide }}" data-id-guide-link>{{ __('vps-identity.link') }}</a>
+      @endif
     </div>
   </div>
   <div class="sn-order-info">

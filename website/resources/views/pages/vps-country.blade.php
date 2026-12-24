@@ -60,6 +60,9 @@
       <a href="#pricing">{{ __('vps-guide.plans') }}</a>
       <a href="#country-selection">{{ __('vps-guide.selection') }}</a>
       <a href="#vps-country-faq">{{ __('vps-guide.faq') }}</a>
+      @if(!empty($budgetOptions) && ($identityGuide = \App\Http\Controllers\VpsIdentityGuideController::link()))
+        <a data-id-guide-link href="{{ $identityGuide }}">{{ __('vps-identity.link') }}</a>
+      @endif
     </nav>
   </div>
 </section>

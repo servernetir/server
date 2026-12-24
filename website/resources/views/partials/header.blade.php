@@ -10,6 +10,9 @@
     if (isset($cryptoLanguageUrls)) {
         $siteLanguageLinks = $cryptoLanguageUrls;
     }
+    if (isset($guideLanguageUrls)) {
+        $siteLanguageLinks = $guideLanguageUrls;
+    }
     $brandHome = preg_match('~^(?:en/|tr/)?(?:account|login|register)(?:/|$)~', request()->path())
         ? 'https://servernet.cloud'.($loc === 'fa' ? '' : '/'.$loc)
         : $homeUrl;

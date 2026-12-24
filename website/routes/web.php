@@ -821,6 +821,8 @@ Route::get('/account/community/order', \App\Http\Controllers\Account\CommunitySt
 foreach (['en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $cryptoLocale) {
     Route::get('/'.$cryptoLocale.'/vps/crypto', [\App\Http\Controllers\CryptoVpsController::class, 'show'])
         ->middleware('locale:'.$cryptoLocale)->name($cryptoLocale.'.vps.crypto');
+    Route::get('/'.$cryptoLocale.'/vps/no-kyc', [\App\Http\Controllers\VpsIdentityGuideController::class, 'show'])
+        ->middleware('locale:'.$cryptoLocale)->name($cryptoLocale.'.vps.identity');
 }
 
 Route::middleware('locale:fa')->group($site);
