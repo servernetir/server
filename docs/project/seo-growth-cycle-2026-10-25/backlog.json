@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261224-0835-commonmark-metadata",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "2e14ac2cce272a79239bbdf2941781c32112fb19",
-      "started_at_utc": "2026-12-24T08:35:00Z",
-      "lease_expires_at_utc": "2026-12-24T09:05:00Z",
-      "phase": "offline_full_source_metadata_reconciliation",
-      "note": "PR971 offline only. Current develop application tree, independent observed production lock; no vendor installation or edits to shared application files."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1187,86 +1179,76 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "exact_observed_commonmark_patch_lock_audit_scoped_fixture_bundle_verified_production_profile_pending",
+      "status": "fresh_serializable_closure_advisory_blocks_audited_candidate_metadata_reconciliation",
       "latest_receipt": {
-        "run_id": "growth-20261223-0927-commonmark-production-scope",
+        "run_id": "growth-20261224-0835-commonmark-metadata",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "260221b407c624e937803feea33a1d398ac30a2e",
-        "started_at_utc": "2026-12-23T09:27:19Z",
-        "lease_expires_at_utc": "2026-12-23T09:57:19Z",
-        "phase": "offline_patched_production_scope",
-        "note": "PR971 independent observed production scope only; PR1241 develop lock untouched; no production writes, profile enrollment or audit exceptions.",
-        "completed_date_utc": "2026-12-23",
-        "outcome": "exact_observed_commonmark_patch_lock_audit_scoped_fixture_bundle_verified_production_profile_pending",
-        "lease_commit": "d8147c1ab0eb2707edd92cb403ce6cf00ea8d205",
+        "base_sha": "2e14ac2cce272a79239bbdf2941781c32112fb19",
+        "started_at_utc": "2026-12-24T08:35:00Z",
+        "lease_expires_at_utc": "2026-12-24T09:05:00Z",
+        "phase": "offline_full_source_metadata_reconciliation",
+        "note": "PR971 offline only. Current develop application tree, independent observed production lock; no vendor installation or edits to shared application files.",
+        "completed_date_utc": "2026-12-24",
+        "outcome": "fresh_serializable_closure_advisory_blocks_audited_candidate_metadata_reconciliation",
+        "lease_commit": "3534fc7b7a09e91b192cec5cf43b328678eb2deb",
         "pull_request": 971,
-        "head_sha": "8f2d1d5f1f9011e55bff798194db7a1834927816",
+        "head_sha": "8286238aace035aa46ac82b875e2626b3096e6c0",
         "git": "draft_pr_updated_not_merged",
         "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
         "live": {
           "framework": "v13.48.0",
           "commonmark": "2.10.15",
+          "serializable_closure": "v2.0.13",
+          "serializable_closure_lock_installed_identity_match": true,
           "runtime_count": 93,
-          "development_lock_count": 33,
           "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
-          "commonmark_prior_files": 309,
-          "commonmark_prior_path_order_sha256": "4fb8f35d43bb625779d6e4098a674bf4ad8457a21a2c4a1d0a9fe2ab5bce1981",
-          "commonmark_prior_string_order_sha256": "2f2ed2416eb04aa7b0c55cf9ec9005a3f058f35b1090dfb8da48d5febeb94a61",
+          "metadata_files_hashed": 12,
+          "classmap": {
+            "application": 1112,
+            "other_vendor": 5589,
+            "commonmark": 304,
+            "unexpected": 0
+          },
           "scope": "read-only, not locked backup"
         },
+        "source_comparison": {
+          "develop_manifest_blob": "5613f10058ea39f5d8e011328166743c5bcd5c9c",
+          "observed_manifest_blob": "431145ca1e5548f011ef4c3e50244131cbfd0902",
+          "sole_semantic_difference": "develop requires minishlink/web-push ^11.0, observed manifest does not",
+          "full_current_app_candidate": false
+        },
         "tests": {
-          "initial_ci": {
-            "run": 51298397462,
-            "job": 158466923001,
+          "fresh_ci": {
+            "run": 51547397303,
+            "job": 159310812243,
             "conclusion": "failure",
-            "audit": "passed",
-            "fixtures": "passed",
-            "blocker": "independent lock serialization differed in 35 publication timestamp fields"
+            "failed_step": "Rebuild observed identities from public package releases, not live files",
+            "blocker": "PKSA-tncg-n8t3-8p29 laravel/serializable-closure",
+            "fresh_locked_audit": "not reached",
+            "candidate_install": "not reached",
+            "new_laravel_markdown_fixture": "skipped",
+            "metadata_reconciliation": "skipped",
+            "rollback_rehearsal": "skipped"
           },
-          "second_ci": {
-            "run": 51298881541,
-            "job": 158468544018,
-            "conclusion": "failure",
-            "exact_lock": "passed",
-            "audit": "passed",
-            "fixtures": "passed",
-            "blocker": "digest ordering mismatch"
-          },
-          "third_ci": {
-            "run": 51299114796,
-            "job": 158469335550,
-            "conclusion": "success"
-          },
-          "final_ci": {
-            "run": 51299428269,
-            "job": 158470390247,
-            "conclusion": "success",
-            "lock_sha256": "95fac8bfacb43b4965647a4b4920e513d553272b6ded2661cb247aef644dac51",
-            "identities": 126,
-            "locked_audit": "no advisories",
-            "isolated_no_dev_install_and_platform": "passed",
-            "compatibility_fixtures": "passed",
-            "prior_tree_both_hashes": "matched",
-            "after_files": 310,
-            "changed_paths": 13,
-            "archive_forward_and_rollback": "passed",
-            "artifact": 17648786309,
-            "artifact_sha256": "dc96d8b96746b7441d642af5981a75fd6dc304064148cc93cac877575fa6aafd",
-            "bundle_sha256": "913e586129392160e0aab048f5b976364db983ffc66b21716b02ed6e2cccc37c",
-            "independent_artifact_crc_and_payload_hashes": "passed"
+          "separate_develop_pr": {
+            "pr": 1241,
+            "head": "60d7edf9b6c4af104e642b839852d1370a1693f9",
+            "security_regression_run": 51284454729,
+            "conclusion": "failure"
           }
         },
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "No production change to reverse; archive forward/rollback verified only on isolated fixture. Revert four scoped workflow commits if necessary; never use fixture archive as a production installer.",
+        "rollback": "No production change to reverse; revert only workflow commit 8286238aace035aa46ac82b875e2626b3096e6c0 if needed. Do not install yesterday's fixture.",
         "blockers": [
-          "Full current application compatibility, exact generated Composer metadata, reviewed vendor installation profile, durable locked backup, runtime drain, activation and HTTP acceptance not established.",
-          "Separate develop lock PR1241 remains unmerged with a failed Security regression workflow; do not conflate scopes."
+          "Fresh mandatory resolver blocked pinned laravel/serializable-closure on advisory PKSA-tncg-n8t3-8p29; no independently confirmed fixed version or new candidate yet.",
+          "Observed and develop root manifests differ by minishlink/web-push requirement; current-source mapping alone cannot establish full application compatibility.",
+          "No reviewed vendor installation profile in current inventory; locked backup, runtime drain, activation and HTTP acceptance not performed."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Reconcile exact generated Composer metadata and full current application compatibility, then design and independently test a narrow vendor installation profile, durable locked backup and rollback, activation and HTTP acceptance. Preserve PR1241 independent develop scope; do not install the fixture archive."
+      "next_action": "Confirm upstream patched serializable-closure version and resolve a bounded, freshly audited observed-lock candidate; reconcile current-source manifest and exact generated metadata before profile review. Keep PR1241 separate."
     },
     "run_receipts": [
       {
@@ -3633,6 +3615,74 @@
         "blockers": [
           "Full current application compatibility, exact generated Composer metadata, reviewed vendor installation profile, durable locked backup, runtime drain, activation and HTTP acceptance not established.",
           "Separate develop lock PR1241 remains unmerged with a failed Security regression workflow; do not conflate scopes."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261224-0835-commonmark-metadata",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "2e14ac2cce272a79239bbdf2941781c32112fb19",
+        "started_at_utc": "2026-12-24T08:35:00Z",
+        "lease_expires_at_utc": "2026-12-24T09:05:00Z",
+        "phase": "offline_full_source_metadata_reconciliation",
+        "note": "PR971 offline only. Current develop application tree, independent observed production lock; no vendor installation or edits to shared application files.",
+        "completed_date_utc": "2026-12-24",
+        "outcome": "fresh_serializable_closure_advisory_blocks_audited_candidate_metadata_reconciliation",
+        "lease_commit": "3534fc7b7a09e91b192cec5cf43b328678eb2deb",
+        "pull_request": 971,
+        "head_sha": "8286238aace035aa46ac82b875e2626b3096e6c0",
+        "git": "draft_pr_updated_not_merged",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+        "live": {
+          "framework": "v13.48.0",
+          "commonmark": "2.10.15",
+          "serializable_closure": "v2.0.13",
+          "serializable_closure_lock_installed_identity_match": true,
+          "runtime_count": 93,
+          "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
+          "metadata_files_hashed": 12,
+          "classmap": {
+            "application": 1112,
+            "other_vendor": 5589,
+            "commonmark": 304,
+            "unexpected": 0
+          },
+          "scope": "read-only, not locked backup"
+        },
+        "source_comparison": {
+          "develop_manifest_blob": "5613f10058ea39f5d8e011328166743c5bcd5c9c",
+          "observed_manifest_blob": "431145ca1e5548f011ef4c3e50244131cbfd0902",
+          "sole_semantic_difference": "develop requires minishlink/web-push ^11.0, observed manifest does not",
+          "full_current_app_candidate": false
+        },
+        "tests": {
+          "fresh_ci": {
+            "run": 51547397303,
+            "job": 159310812243,
+            "conclusion": "failure",
+            "failed_step": "Rebuild observed identities from public package releases, not live files",
+            "blocker": "PKSA-tncg-n8t3-8p29 laravel/serializable-closure",
+            "fresh_locked_audit": "not reached",
+            "candidate_install": "not reached",
+            "new_laravel_markdown_fixture": "skipped",
+            "metadata_reconciliation": "skipped",
+            "rollback_rehearsal": "skipped"
+          },
+          "separate_develop_pr": {
+            "pr": 1241,
+            "head": "60d7edf9b6c4af104e642b839852d1370a1693f9",
+            "security_regression_run": 51284454729,
+            "conclusion": "failure"
+          }
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production change to reverse; revert only workflow commit 8286238aace035aa46ac82b875e2626b3096e6c0 if needed. Do not install yesterday's fixture.",
+        "blockers": [
+          "Fresh mandatory resolver blocked pinned laravel/serializable-closure on advisory PKSA-tncg-n8t3-8p29; no independently confirmed fixed version or new candidate yet.",
+          "Observed and develop root manifests differ by minishlink/web-push requirement; current-source mapping alone cannot establish full application compatibility.",
+          "No reviewed vendor installation profile in current inventory; locked backup, runtime drain, activation and HTTP acceptance not performed."
         ],
         "cost": "No purchase or paid activity initiated"
       }
