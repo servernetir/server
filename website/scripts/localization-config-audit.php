@@ -84,29 +84,167 @@ function localizationConfigAudit(string $websiteRoot): array
     return $files;
 }
 
+/**
+ * Return guarded classifications for static gaps that are verified elsewhere.
+ *
+ * A whole file is classified only while its exact per-locale gap count and all
+ * evidence paths match this contract. Any drift makes the classification
+ * stale and returns every candidate in that file to the unclassified backlog.
+ */
+function configLocaleClassifications(): array
+{
+    return [
+        'config/lookup.php' => [
+            'reason' => 'companion-config',
+            'expected_missing_by_locale' => array_fill_keys(TARGET_LOCALES, 26),
+            'evidence' => [
+                'config/lookup-navigation.php',
+                'config/lookup-record-copy.php',
+                'tests/localization-config-audit-test.php',
+                'tests/localization-lookup-detail-test.mjs',
+            ],
+        ],
+        'config/servers.php' => [
+            'reason' => 'companion-config',
+            'expected_missing_by_locale' => array_fill_keys(TARGET_LOCALES, 40),
+            'evidence' => [
+                'config/menu-hardware.php',
+                'app/Http/Controllers/ServerShopController.php',
+                'tests/Feature/PublicMenuPagesTest.php',
+            ],
+        ],
+        'config/servernet.php' => [
+            'reason' => 'operational-locale-contract',
+            'expected_missing_by_locale' => array_fill_keys(TARGET_LOCALES, 2),
+            'evidence' => [
+                'tests/Feature/PublicNavigationLocaleCoverageTest.php',
+            ],
+        ],
+        'config/solutions.php' => [
+            'reason' => 'controller-translation-source',
+            'expected_missing_by_locale' => array_fill_keys(TARGET_LOCALES, 1),
+            'evidence' => [
+                'app/Http/Controllers/SolutionController.php',
+                'lang/en/transactional-email.php',
+                'lang/ru/transactional-email.php',
+                'lang/az/transactional-email.php',
+                'lang/fr/transactional-email.php',
+                'lang/ar/transactional-email.php',
+            ],
+        ],
+    ];
+}
+
+function localizationConfigAuditReport(string $websiteRoot, ?array $files = null): array
+{
+    $files ??= localizationConfigAudit($websiteRoot);
+    $rawMissing = array_fill_keys(TARGET_LOCALES, 0);
+    $unclassified = array_fill_keys(TARGET_LOCALES, 0);
+    $classifiedByReason = [];
+    $classifiedFiles = [];
+    $total = 0;
+
+    foreach ($files as $maps) {
+        $total += count($maps);
+        foreach ($maps as $map) {
+            foreach ($map['missing'] as $locale) {
+                $rawMissing[$locale]++;
+            }
+        }
+    }
+
+    $contracts = configLocaleClassifications();
+    foreach ($files as $path => $maps) {
+        $actual = array_fill_keys(TARGET_LOCALES, 0);
+        foreach ($maps as $map) {
+            foreach ($map['missing'] as $locale) {
+                $actual[$locale]++;
+            }
+        }
+
+        $contract = $contracts[$path] ?? null;
+        if ($contract === null) {
+            foreach ($actual as $locale => $count) {
+                $unclassified[$locale] += $count;
+            }
+            continue;
+        }
+
+        $missingEvidence = array_values(array_filter(
+            $contract['evidence'],
+            static fn (string $evidence): bool => ! is_file($websiteRoot.'/'.$evidence)
+        ));
+        $verified = $actual === $contract['expected_missing_by_locale'] && $missingEvidence === [];
+        $classifiedFiles[$path] = [
+            'status' => $verified ? 'verified' : 'stale',
+            'reason' => $contract['reason'],
+            'missing_by_locale' => $actual,
+            'expected_missing_by_locale' => $contract['expected_missing_by_locale'],
+            'evidence' => $contract['evidence'],
+            'missing_evidence' => $missingEvidence,
+        ];
+
+        if (! $verified) {
+            foreach ($actual as $locale => $count) {
+                $unclassified[$locale] += $count;
+            }
+            continue;
+        }
+
+        $classifiedByReason[$contract['reason']] ??= array_fill_keys(TARGET_LOCALES, 0);
+        foreach ($actual as $locale => $count) {
+            $classifiedByReason[$contract['reason']][$locale] += $count;
+        }
+    }
+    ksort($classifiedByReason, SORT_STRING);
+    ksort($classifiedFiles, SORT_STRING);
+
+    return [
+        'candidate_maps' => $total,
+        'raw_missing_by_locale' => $rawMissing,
+        // Backward-compatible name retained for existing consumers.
+        'missing_by_locale' => $rawMissing,
+        'classified_by_reason' => $classifiedByReason,
+        'classified_files' => $classifiedFiles,
+        'unclassified_missing_by_locale' => $unclassified,
+        'files' => $files,
+        'runtime_data_verified' => false,
+    ];
+}
+
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $options = array_slice($argv, 1);
     if (array_diff($options, ['--json']) !== []) {
         fwrite(STDERR, "Usage: localization-config-audit.php [--json]\n");
         exit(2);
     }
-    $files = localizationConfigAudit(dirname(__DIR__));
-    $missing = array_fill_keys(TARGET_LOCALES, 0);
-    $total = 0;
-    foreach ($files as $maps) {
-        $total += count($maps);
-        foreach ($maps as $map) {
-            foreach ($map['missing'] as $locale) {
-                $missing[$locale]++;
-            }
-        }
-    }
+
+    $report = localizationConfigAuditReport(dirname(__DIR__));
     if (in_array('--json', $options, true)) {
-        echo json_encode(['candidate_maps' => $total, 'missing_by_locale' => $missing, 'files' => $files, 'runtime_data_verified' => false], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;
+        echo json_encode($report, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;
     } else {
-        printf("%d candidate locale maps in %d config files (static source, not runtime data)\n", $total, count($files));
-        foreach ($missing as $locale => $count) {
-            printf("  %s: %d candidate maps missing a locale entry\n", $locale, $count);
+        printf(
+            "%d candidate locale maps in %d config files (static source, not runtime data)\n",
+            $report['candidate_maps'],
+            count($report['files'])
+        );
+        foreach (TARGET_LOCALES as $locale) {
+            $classified = $report['raw_missing_by_locale'][$locale] - $report['unclassified_missing_by_locale'][$locale];
+            printf(
+                "  %s: %d raw inline gaps; %d guarded classifications; %d unclassified candidates\n",
+                $locale,
+                $report['raw_missing_by_locale'][$locale],
+                $classified,
+                $report['unclassified_missing_by_locale'][$locale]
+            );
+        }
+        foreach ($report['classified_files'] as $path => $classification) {
+            printf(
+                "  [%s] %s: %s\n",
+                $classification['status'],
+                $path,
+                $classification['reason']
+            );
         }
     }
 }
