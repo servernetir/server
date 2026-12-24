@@ -413,4 +413,128 @@ class StudioSsoTest extends TestCase
         $this->profileCall($plain, $customer, $start)->assertConflict();
         $this->assertSame(1000, \App\Services\Cloud\HourlyGpuStart::pending($service->fresh()));
     }
+
+    public function test_studio_publisher_only_switches_the_reviewed_homepage_and_restores_verified_backups(): void
+    {
+        [$customer] = $this->greenKey();
+        [$other] = $this->greenKey();
+        $plain = $this->exchange($this->code($customer))->assertOk()->json('access_token');
+        $server = DB::table('servers')->insertGetId(['name' => 'Fixture', 'type' => 'whm',
+            'hostname' => 'host.example', 'verify_tls' => true]);
+        $id = DB::table('services')->insertGetId(['customer_id' => $customer->id, 'server_id' => $server,
+            'name' => 'Hosting', 'domain' => 'shop.test', 'username' => 'shop', 'status' => 'active', 'provision_status' => 'done']);
+        $edit = ['key' => 'service-'.$id];
+        $edit['revision'] = $this->profileCall($plain, $customer, ['op' => 'detail'] + $edit)
+            ->assertOk()->assertJsonPath('item.website', true)->json('item.revision');
+        $adapter = new class extends \App\Services\Studio\StudioPublisher {
+            public bool $ok = true;
+            public bool $stage = true;
+            protected function artifacts(): array
+            {
+                return ['test archive', 'fixed entry SN_VERSION SN_RELEASE'];
+            }
+            protected function healthy(string $domain, string $path, string $id): bool
+            {
+                return $domain === 'shop.test' && ($path === '' ? $this->ok : $this->stage && $path === 'sn-'.$id.'.php');
+            }
+        };
+        app()->instance(\App\Services\Studio\StudioPublisher::class, $adapter);
+        $files = ['public_html/index.php' => 'original', 'public_html/index.html' => 'static', 'public_html/main.css' => 'unrelated'];
+        $type = 'file';
+        $domain = 'shop.test';
+        $calls = [];
+        Http::preventStrayRequests();
+        Http::fake(function ($request) use (&$files, &$type, &$domain, &$calls) {
+            if (str_contains($request->url(), 'accountsummary')) {
+                return Http::response(['metadata' => ['result' => 1], 'data' => ['acct' => [['user' => 'shop', 'domain' => $domain]]]]);
+            }
+            $params = $request->data();
+            $this->assertSame('shop', $params['cpanel_jsonapi_user']);
+            $this->assertSame('Fileman', $params['cpanel_jsonapi_module']);
+            $func = $params['cpanel_jsonapi_func'];
+            $calls[] = $func;
+            $info = fn ($path) => ['type' => $path === 'public_html' ? 'dir' : $type, 'file' => basename($path),
+                'fullpath' => '/home/shop/'.$path, 'uid' => 1000, 'size' => strlen($files[$path] ?? '')];
+            $file = (($params['dir'] ?? '.') === '.' ? '' : $params['dir'].'/').($params['file'] ?? '');
+            switch ($func) {
+                case 'list_files':
+                    $response = array_values(array_map($info, array_filter(array_keys($files), fn ($f) => dirname($f) === 'public_html')));
+                    break;
+                case 'get_file_information':
+                    $response = $info($params['path']);
+                    break;
+                case 'get_file_content':
+                    $response = ['content' => $files[$file], 'path' => '/home/shop/'.$file];
+                    break;
+                case 'save_file_content':
+                    $this->assertArrayNotHasKey($file, $files);
+                    $files[$file] = $params['content'];
+                    $response = [];
+                    break;
+                case 'move_file':
+                    $this->assertArrayNotHasKey($params['destination'], $files);
+                    $files[$params['destination']] = $files[$params['source']];
+                    unset($files[$params['source']]);
+                    $response = [];
+                    break;
+                case 'delete_file':
+                    $this->assertMatchesRegularExpression('~\A(?:\.sn-[a-f0-9]+-[0-9]+\.b64|public_html/sn-[a-f0-9]+\.php)\z~', $params['path']);
+                    unset($files[$params['path']]);
+                    $response = [];
+                    break;
+                default:
+                    throw new \LogicException('unexpected method');
+            }
+            return Http::response(['result' => ['status' => 1, 'data' => $response]]);
+        });
+        $check = fn () => ['op' => 'build_check', 'operation' => bin2hex(random_bytes(16))] + $edit;
+        $type = 'link';
+        $this->profileCall($plain, $customer, $check())->assertConflict();
+        $type = 'file';
+        $domain = 'moved.test';
+        $this->profileCall($plain, $customer, $check())->assertConflict();
+        $domain = 'shop.test';
+        $manifest = base64_encode(json_encode(['page' => '<!doctype html><h1>Test</h1>', 'lang' => 'fa',
+            'labels' => ['ok' => 'OK'], 'owner' => hash('sha256', 'fake')]));
+        $prepare = function () use ($check, $plain, $customer, $manifest) {
+            $data = $check();
+            $plan = $this->profileCall($plain, $customer, $data)->assertOk()
+                ->assertJsonPath('files', ['index.html','index.php'])->assertDontSee('original')->json('plan');
+            return ['op' => 'build_publish', 'plan' => $plan, 'manifest' => $manifest] + $data;
+        };
+        $stale = $prepare();
+        $files['public_html/index.php'] = 'updated';
+        $this->profileCall($plain, $customer, $stale)->assertOk()->assertJsonPath('unchanged', true);
+        $this->assertNotContains('save_file_content', $calls);
+        $invalid = ['manifest' => base64_encode('not-site-data')] + $prepare();
+        $this->profileCall($plain, $customer, $invalid)->assertOk()->assertJsonPath('unchanged', true);
+        $this->assertNotContains('save_file_content', $calls);
+        $adapter->stage = false;
+        $this->profileCall($plain, $customer, $prepare())->assertOk()->assertJsonPath('unchanged', true);
+        $this->assertNotContains('move_file', $calls);
+        $adapter->stage = true;
+        $adapter->ok = false;
+        $this->profileCall($plain, $customer, $prepare())->assertOk()->assertJsonPath('unchanged', true);
+        $this->assertSame('updated', $files['public_html/index.php']);
+        $this->assertSame('static', $files['public_html/index.html']);
+        $adapter->ok = true;
+        $publish = $prepare();
+        $receipt = $this->profileCall($plain, $customer, $publish)->assertOk()->assertJsonPath('published', true)->json('receipt');
+        $this->profileCall($plain, $customer, $publish)->assertConflict();
+        $this->assertArrayNotHasKey('public_html/index.html', $files);
+        $published = $files['public_html/index.php'];
+        $this->assertStringStartsWith('fixed entry ', $published);
+        $undo = ['op' => 'build_undo', 'receipt' => $receipt, 'operation' => $publish['operation']] + $edit;
+        $files['public_html/index.php'] = 'manual edit';
+        $this->profileCall($plain, $customer, $undo)->assertConflict();
+        $files['public_html/index.php'] = $published;
+        $this->profileCall($plain, $customer, $undo)->assertOk()->assertJsonPath('restored', true);
+        $this->assertSame('updated', $files['public_html/index.php']);
+        $this->assertSame('static', $files['public_html/index.html']);
+        $this->assertSame('unrelated', $files['public_html/main.css']);
+        $this->profileCall($plain, $customer, $undo)->assertConflict();
+        $lost = $prepare();
+        DB::table('services')->where('id', $id)->update(['customer_id' => $other->id]);
+        $this->profileCall($plain, $customer, $lost)->assertNotFound();
+    }
 }
