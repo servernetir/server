@@ -24,6 +24,7 @@ class AdminWalletRefundPresentationTest extends TestCase
     use RefreshDatabase;
 
     private Customer $customer;
+    private User $reviewer;
     private FinanceAccount $company;
     private FinanceAccount $partner;
 
@@ -35,6 +36,7 @@ class AdminWalletRefundPresentationTest extends TestCase
         Http::preventStrayRequests();
         Http::fake();
         Mail::fake();
+        $this->reviewer = User::create(['name' => 'Independent reviewer', 'email' => 'reviewer-ui@example.test', 'role' => 'admin', 'password' => bcrypt('synthetic-password')]);
         $admin = User::create([
             'name' => 'Synthetic refund reviewer', 'email' => 'admin-refund-ui@example.test',
             'role' => 'admin', 'password' => bcrypt('synthetic-password'),
@@ -194,7 +196,7 @@ class AdminWalletRefundPresentationTest extends TestCase
             'payout_date' => $status === 'paid' ? now()->toDateString() : null,
             'paid_at' => $status === 'paid' ? now() : null, 'bank_reference' => 'SYNTHETIC-'.str_repeat('LONG-REFERENCE-', 10),
             'voucher_id' => $status === 'paid' ? 21 : null, 'document_id' => $status === 'paid' ? 22 : null,
-            'source_payment_id' => 801, 'reviewed_by' => 1, 'paid_by' => $status === 'paid' ? 1 : null,
+            'source_payment_id' => 801, 'reviewed_by' => $status === 'requested' ? null : $this->reviewer->id, 'paid_by' => $status === 'paid' ? auth('web')->id() : null,
         ])->setRelation('customer', $this->customer);
         $snapshot = ['id' => 502, 'name' => 'Synthetic original paying bank', 'type' => 'partner', 'currency_code' => 'IRR', 'owner_name' => 'Synthetic original payer'];
         $paidEvent = $status === 'paid' ? (object) [
@@ -214,6 +216,11 @@ class AdminWalletRefundPresentationTest extends TestCase
             'size' => 1024, 'sha256' => str_repeat('a', 64),
         ]);
         $liveAccount = (new FinanceAccount)->forceFill(['id' => 502, 'name' => 'Synthetic renamed live account', 'type' => 'partner', 'currency_code' => 'IRR', 'owner_name' => 'Synthetic current owner']);
+        if ($status === 'approved') {
+            $this->assertTrue($refund->canRecordPayout(auth('web')->user()));
+            $this->assertFalse($refund->canRecordPayout($this->reviewer));
+        }
+
         return [view('admin.wallet-refund', [
             'refund' => $refund, 'events' => $events, 'accounts' => collect([$this->company, $this->partner]),
             'payments' => collect([(new Payment)->forceFill(['id' => 801, 'amount' => 90000, 'currency_code' => 'IRT', 'gateway' => 'mellat'])]),

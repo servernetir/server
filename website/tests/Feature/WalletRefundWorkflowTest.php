@@ -43,6 +43,8 @@ class WalletRefundWorkflowTest extends TestCase
 
     private User $admin;
 
+    private User $reviewer;
+
     private BankAccount $bank;
 
     private Wallet $wallet;
@@ -59,6 +61,7 @@ class WalletRefundWorkflowTest extends TestCase
         Wallet::flushSchemaCache();
         $this->wallet = app(Wallet::class);
         $this->refunds = app(WalletRefunds::class);
+        $this->reviewer = User::create(['name' => 'Independent reviewer', 'email' => 'reviewer@example.test', 'role' => 'admin', 'password' => bcrypt('test')]);
         $this->admin = User::create(['name' => 'Refund admin', 'email' => 'admin@example.test', 'role' => 'admin', 'password' => bcrypt('test')]);
         $this->customer = $this->newCustomer();
         $iban = 'IR880100000000000000000001'; // Synthetic account with independently checked mod-97 digits.
@@ -87,7 +90,7 @@ class WalletRefundWorkflowTest extends TestCase
 
     private function approve(WalletRefundRequest $r, ?int $source = null): WalletRefundRequest
     {
-        return $this->refunds->approve($r, $this->admin, 'Reviewed and approved', $source, 'Unused wallet funds; supporting bank receipt reviewed');
+        return $this->refunds->approve($r, $this->reviewer, 'Reviewed and approved', $source, 'Unused wallet funds; supporting bank receipt reviewed');
     }
 
     private function funding(string $currency = 'IRT', int $amount = 500000): FinanceAccount
@@ -221,6 +224,40 @@ class WalletRefundWorkflowTest extends TestCase
         $this->assertSame(60000, $this->wallet->availableOf($this->customer->id));
         $this->actingAs($this->customer, 'customer')->get('/account/wallet-refunds')->assertOk()->assertSee(__('refund.disabled'));
         $this->post('/account/wallet-refunds', [])->assertForbidden();
+    }
+
+    public function test_reviewer_cannot_post_payout_even_with_a_stale_request_object(): void
+    {
+        $r = $this->approve($this->requestRefund());
+        $a = $this->funding();
+        $this->actingAs($this->reviewer)->get('/admin/wallet-refunds/'.$r->public_id)
+            ->assertOk()->assertSee(__('refund.independent_payer'))->assertDontSee('id="ar-paid-form"', false);
+
+        $r->reviewed_by = $this->admin->id;
+        try {
+            $this->refunds->paid($r, $this->reviewer, $a->id, '2026-10-25', 'DUAL-1001', $this->receipt());
+            $this->fail('The reviewer recorded the same payout.');
+        } catch (ValidationException $e) {
+            $this->assertSame([__('refund.independent_payer')], $e->errors()['refund']);
+        }
+        $this->assertSame('approved', $r->fresh()->status);
+        $this->assertNull($r->fresh()->paid_by);
+        $this->assertSame(0, FinanceVoucher::where('type', 'wallet_refund_payout')->count());
+        $this->assertSame(0, CreditEntry::where('reason', 'wallet_refund_payout')->count());
+        $this->assertSame([], Storage::disk('local')->allFiles('finance/wallet-refunds/'.$r->public_id));
+        $posted = $this->settle($r->fresh(), $a);
+        $this->assertSame((int) $this->admin->id, (int) $posted->paid_by);
+        $this->assertSame((int) $this->reviewer->id, (int) $posted->reviewed_by);
+    }
+
+    public function test_missing_review_identity_prevents_recording_a_payout(): void
+    {
+        $r = $this->approve($this->requestRefund());
+        DB::table('wallet_refund_requests')->where('id', $r->id)->update(['reviewed_by' => null]);
+        $a = $this->funding();
+        $this->invalid(fn () => $this->settle($r, $a));
+        $this->assertSame('approved', $r->fresh()->status);
+        $this->assertNull($r->fresh()->voucher_id);
     }
 
     public function test_payout_is_atomic_idempotent_documented_and_not_a_second_sales_refund(): void

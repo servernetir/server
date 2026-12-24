@@ -38,6 +38,7 @@ return [
     'duplicate_mismatch' => 'Bu identifikatorla əvvəllər fərqli məlumatlar təqdim edilib.',
     'pending_exists' => 'Bu hesabın artıq açıq sorğusu var.',
     'insufficient' => 'Mövcud balans kifayət etmir. Süni intellekt, şəxsiyyət xidmətləri, saatlıq server və qaytarma üçün rezerv edilmiş vəsaiti çıxarmaq olmaz.',
+    'independent_payer' => 'Etibarlı təsdiq tələb olunur. Ödənişi təsdiqləyən şəxsdən başqa bir administrator qeydə almalıdır.',
     'invalid_state' => 'Sorğunun cari statusunda bu əməliyyata icazə verilmir.',
     'bank_changed' => 'Vəsaiti alan hesab dəyişib. Davam etməzdən əvvəl bu sorğunu yekunlaşdırın.',
     'invalid_source' => 'Mənbə bu müştərinin sistemdən kənar, IRT ilə təsdiqlənmiş ödənişi olmalı və qaytarılmamış məbləğ kifayət etməlidir.',

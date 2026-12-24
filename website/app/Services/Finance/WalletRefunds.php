@@ -249,6 +249,8 @@ final class WalletRefunds
                     return $r;
                 }
                 $this->check($r->status === 'approved', 'invalid_state');
+                // Decide on the locked record. Already posted identical retries above stay idempotent.
+                $this->check($r->canRecordPayout($actor), 'independent_payer');
                 $this->checkSnapshot($r);
                 $this->checkSource($r, $r->source_payment_id ? (int) $r->source_payment_id : null);
                 $this->check($date >= $r->created_at->copy()->timezone('Asia/Tehran')->toDateString()

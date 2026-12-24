@@ -38,6 +38,7 @@ return [
     'duplicate_mismatch' => 'Bu kimlik daha önce farklı bilgilerle kullanıldı.',
     'pending_exists' => 'Bu hesapta açık bir talep var.',
     'insufficient' => 'Kullanılabilir bakiye yetersiz. AI, kimlik, saatlik sunucu ve iade rezervleri çekilemez.',
+    'independent_payer' => 'Geçerli bir onay gerekir. Ödemeyi onaylayan yönetici dışında bir yönetici kaydetmelidir.',
     'invalid_state' => 'Bu işlem mevcut talep durumunda yapılamaz.',
     'bank_changed' => 'Alıcı hesap bilgileri değişti. Önce talebi sonuçlandırın.',
     'invalid_source' => 'Kaynak, bu müşterinin yeterli iade edilmemiş tutara sahip, onaylanmış dış IRT ödemesi olmalıdır.',
