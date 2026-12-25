@@ -48,4 +48,5 @@ return [
     'faq11_a' => 'Follow the actual panel state and cancel if needed. Hourly orders without initial delivery do not pay for preparation. If initial readiness is not reached within two hours after allocation starts, the delivery guard closes the request without a debit; that deadline does not start when joining the waiting queue.',
     'faq12_q' => 'What about multiple GPUs and video work?',
     'faq12_a' => 'Each submission here creates one independent service. Multiple orders do not automatically combine GPU memory in one machine. Video processing can be evaluated in Jupyter using compatible tools and models; a ready video-generation model or every GPU application is not included.',
+    'stable_diffusion_compatible' => 'Stable Diffusion Compatible',
 ];

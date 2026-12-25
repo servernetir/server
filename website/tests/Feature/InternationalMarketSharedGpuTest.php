@@ -2,15 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\CloudLocation;
+use App\Models\CloudPlan;
 use App\Support\InternationalMarket;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\SeedsCatalogPricing;
 use Tests\TestCase;
 
 class InternationalMarketSharedGpuTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsCatalogPricing;
 
     private const PATHS = ['fa' => '/gpu', 'en' => '/en/gpu', 'tr' => '/tr/gpu',
         'ru' => '/ru/gpu', 'az' => '/az/gpu', 'fr' => '/fr/gpu', 'ar' => '/ar/gpu'];
@@ -58,6 +62,66 @@ class InternationalMarketSharedGpuTest extends TestCase
                 $response->assertViewHas('marketFullHome', true);
                 $this->assertSame(0, $dom->query('//main//a[starts-with(@href,"'.url('/'.$locale.'/account').'")]')->length);
             }
+        }
+    }
+
+    public function test_catalog_compatibility_label_is_localized_without_changing_the_order_value(): void
+    {
+        $this->enable();
+        $this->seedCatalogPricing();
+
+        CloudLocation::firstOrCreate(
+            ['code' => 'global-gpu'],
+            ['country' => 'XX', 'is_active' => true, 'sort' => 1],
+        );
+        $common = [
+            'provider' => 'salad',
+            'provider_location' => 'global',
+            'location_code' => 'global-gpu',
+            'vcpu' => 8,
+            'ram_mb' => 30720,
+            'disk_gb' => 100,
+            'disk_type' => 'ssd',
+            'traffic_gb' => 0,
+            'cpu_kind' => 'shared',
+            'arch' => 'x86',
+            'cost_eur_cents' => 4000,
+            'price_eur_cents' => 6000,
+            'price_irt' => 7_200_000,
+            'is_active' => true,
+            'in_stock' => true,
+            'admin_disabled' => false,
+            'gpu_count' => 1,
+            'is_interruptible' => true,
+        ];
+        $compatibility = 'Stable Diffusion Compatible';
+        foreach (['compatibility' => $compatibility, 'rtx-4090' => 'RTX 4090'] as $slug => $model) {
+            CloudPlan::create([
+                'slug' => 'cv-8c-30g-100d-global-gpu-'.$slug,
+                'provider_ref' => 'gc-'.$slug,
+                'public_name' => $model,
+                'gpu_model' => $model,
+            ] + $common);
+        }
+
+        foreach (self::PATHS as $locale => $path) {
+            $dom = $this->dom($this->get($path)->assertOk()->getContent());
+            $card = '//form[@id="gpu-configure"]//input[@name="plan"]';
+            $label = trans()->get('gpu.stable_diffusion_compatible', [], $locale, fallback: false);
+            $this->assertStringContainsString('Stable Diffusion', $label, $locale);
+            if ($locale !== 'en') {
+                $this->assertNotSame($compatibility, $label, $locale);
+            }
+            $this->assertSame(
+                $label,
+                $dom->evaluate('string('.$card.'[@value="cv-8c-30g-100d-global-gpu-compatibility"]/@data-gpu)'),
+                $locale,
+            );
+            $this->assertSame(
+                'RTX 4090',
+                $dom->evaluate('string('.$card.'[@value="cv-8c-30g-100d-global-gpu-rtx-4090"]/@data-gpu)'),
+                $locale,
+            );
         }
     }
 

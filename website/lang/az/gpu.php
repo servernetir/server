@@ -48,4 +48,5 @@ return [
     'faq11_a' => 'Paneldə faktiki vəziyyəti izləyin və lazım gəlsə ləğv edin. İlk təhvili olmayan saatlıq sifarişlər hazırlıq üçün ödəniş etmir. Resurs ayrılması başlayandan iki saat sonra ilk hazırlıq təmin olunmazsa, təhvil nəzarəti sorğunu balansdan vəsait çıxmadan bağlayır; bu müddət gözləmə növbəsinə qoşulanda başlamır.',
     'faq12_q' => 'Bir neçə GPU və video işi barədə nə demək olar?',
     'faq12_a' => 'Burada hər sorğu bir müstəqil xidmət yaradır. Bir neçə sifariş GPU yaddaşını avtomatik eyni maşında birləşdirmir. Uyğun alətlər və modellərlə Jupyter-də video emalını qiymətləndirmək olar; hazır video yaratma modeli və ya hər GPU tətbiqi daxil deyil.',
+    'stable_diffusion_compatible' => 'Stable Diffusion ilə uyğun',
 ];
