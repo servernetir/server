@@ -81,7 +81,8 @@ class StudioPublisher
 
     private function digest(string $path, ?array $info = null): string
     {
-        $info ??= $this->call('get_file_information', ['path' => $path]);
+        // cPanel does not return metadata for private dotfiles unless explicitly requested.
+        $info ??= $this->call('get_file_information', ['path' => $path, 'show_hidden' => 1]);
         $expected = $this->home.'/'.$path;
         abort_unless(($info['type'] ?? '') === 'file' && (int) ($info['uid'] ?? -1) === $this->uid
             && ($info['fullpath'] ?? '') === $expected && (int) ($info['size'] ?? 999999) <= 262144, 409);
@@ -192,7 +193,10 @@ class StudioPublisher
                 $this->write($file, base64_encode(substr($zip, $i * $partSize, $partSize)));
                 $parts[] = $file;
             }
-            $this->write('.sn-'.$id.'.json', $raw);
+            $privateManifest = '.sn-'.$id.'.json';
+            $this->write($privateManifest, $raw);
+            // Prove the private backup read path before moving any existing homepage.
+            abort_unless($this->digest($privateManifest) === hash('sha256', $raw), 409);
             $this->write($stage, $entry);
             $staged = true;
             abort_unless($this->digest($stage) === $digest && $this->healthy($s->domain, basename($stage), $id), 409);
