@@ -116,6 +116,7 @@ import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import studio_resources_scope as studio_resources
 import arvan_resume_scope as arvan_resume
+import studio_publication_scope as studio_publication
 import studio_laravel_scope as studio_laravel
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
@@ -349,6 +350,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_studio_resources_transaction_scope')
     if release == arvan_resume.RELEASE and not arvan_resume.matches(rows, arvan_resume.ROWS_DIGEST):
         raise ReleaseError('invalid_arvan_resume_transaction_scope')
+    if release == studio_publication.RELEASE and not studio_publication.matches(rows, studio_publication.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_publication_transaction_scope')
     if release == studio_laravel.RELEASE and not studio_laravel.matches(rows, studio_laravel.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_laravel_transaction_scope')
     if release == compute_guides.RELEASE and not compute_guides.matches(rows, compute_guides.ROWS_DIGEST):
