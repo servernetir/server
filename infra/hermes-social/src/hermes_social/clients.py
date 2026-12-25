@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import re
 from urllib.parse import quote
@@ -153,30 +152,46 @@ def publish_bytes(content: bytes, asset: dict, kind: str):
         if content[4:8] != b"ftyp":
             raise Blocked("invalid_mp4")
         return content, "video/mp4", ".mp4"
-    from PIL import Image, ImageOps
-    Image.MAX_IMAGE_PIXELS = 30_000_000
+    import pyvips
     try:
-        with Image.open(io.BytesIO(content)) as source:
-            if source.format not in {"PNG", "JPEG"} or getattr(source, "n_frames", 1) != 1:
+        # Select a decoder explicitly. Never dispatch other formats to native loaders.
+        if content.startswith(b"\x89PNG\r\n\x1a\n"):
+            offset = 8
+            while offset + 12 <= len(content):
+                size = int.from_bytes(content[offset:offset + 4], "big")
+                chunk = content[offset + 4:offset + 8]
+                offset += size + 12
+                if chunk in (b"acTL", b"fcTL", b"fdAT") or offset > len(content):
+                    raise Blocked("unsupported_image")
+                if chunk == b"IEND":
+                    break
+            else:
+                raise Blocked("image_decode_failed")
+            source = pyvips.Image.pngload_buffer(content, fail_on="error")
+        elif content.startswith(b"\xff\xd8\xff"):
+            if b"MPF\x00" in content[:65536]:
                 raise Blocked("unsupported_image")
-            source.load()
-            image = ImageOps.exif_transpose(source).convert("RGBA")
-            ratio = image.width / image.height
-            if not 320 <= image.width <= 1440:
-                raise Blocked("image_width_outside_executor_limits")
-            if kind == "STORY":
-                if abs(ratio - 9 / 16) > 0.02:
-                    raise Blocked("story_requires_9_16")
-            elif not 0.8 <= ratio <= 1.91:
-                raise Blocked("feed_image_aspect_ratio_invalid")
-            background = Image.new("RGB", image.size, "white")
-            background.paste(image, mask=image.getchannel("A"))
-            output = io.BytesIO()
-            background.save(output, format="JPEG", quality=94, optimize=True)
-            value = output.getvalue()
-            if len(value) > 8 * 1024 * 1024:
-                raise Blocked("jpeg_too_large")
-            return value, "image/jpeg", ".jpg"
+            source = pyvips.Image.jpegload_buffer(content, fail_on="error")
+        else:
+            raise Blocked("unsupported_image")
+        if source.width * source.height > 30_000_000:
+            raise Blocked("image_too_large")
+        image = source.autorot()
+        ratio = image.width / image.height
+        if not 320 <= image.width <= 1440:
+            raise Blocked("image_width_outside_executor_limits")
+        if kind == "STORY":
+            if abs(ratio - 9 / 16) > 0.02:
+                raise Blocked("story_requires_9_16")
+        elif not 0.8 <= ratio <= 1.91:
+            raise Blocked("feed_image_aspect_ratio_invalid")
+        image = image.colourspace("srgb")
+        if image.hasalpha():
+            image = image.flatten(background=[255, 255, 255])
+        value = image.jpegsave_buffer(Q=94, optimize_coding=True, keep="none")
+        if len(value) > 8 * 1024 * 1024:
+            raise Blocked("jpeg_too_large")
+        return value, "image/jpeg", ".jpg"
     except Blocked:
         raise
     except Exception:
