@@ -129,6 +129,13 @@ class GpuController extends Controller
             return true;
         }));
 
+        // This catalog value describes compatibility. Named GPU models stay verbatim.
+        foreach ($cards as $index => $card) {
+            if ($card['gpu'] === 'Stable Diffusion Compatible') {
+                $cards[$index]['gpu'] = __('gpu.stable_diffusion_compatible');
+            }
+        }
+
         return view('pages.gpu', [
             'apps' => collect(SaladClient::APPS)->filter(fn ($app, $key) => collect($cards)->contains(fn ($card) => in_array($key, $card['apps'], true)))->all(),
             'isFa'      => $isFa,
