@@ -3,6 +3,7 @@
 namespace App\Services\Cloud;
 
 use App\Models\CloudInstance;
+use App\Models\Service;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -86,6 +87,32 @@ final class CloudSuspensionAudit
             }
         }
         return compact('power', 'due', 'invoice', 'issues') + ['at' => now()->timestamp];
+    }
+
+    /** Existing authenticated guest only. No provider I/O or lifecycle writes under row locks. */
+    public function confirmsArvanResume(CloudInstance $vm, Service $service): bool
+    {
+        if ($vm->provider !== 'arvan' || ! in_array($vm->status, ['off', 'stopped'], true)
+            || $vm->service_id !== $service->id || $service->status !== 'active'
+            || $service->suspended_at !== null || $service->hourlyBillingHeld()) {
+            return false;
+        }
+
+        // Use the locked owner and instance, including their sync epoch, as in tick().
+        $bound = (clone $vm)->setRelation('service', $service);
+        try {
+            $row = Cache::get($this->key($bound));
+        } catch (\Throwable) {
+            return false;
+        }
+        if (! is_array($row) || ! is_int($row['at'] ?? null)
+            || ($row['power'] ?? null) !== 'running' || ($row['issues'] ?? null) !== ['resumed']) {
+            return false;
+        }
+        // The audit throttles each identity for 240s, with a minute between worker ticks.
+        $age = now()->timestamp - $row['at'];
+
+        return $age >= 0 && $age <= 360;
     }
 
     /** Monitoring only. Never alter the billing clock or authoritative instance row. */
