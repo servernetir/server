@@ -151,10 +151,14 @@ AGENT;
             $p = $row->payload;
             $ref = (string) $vm->provider_ref;
             if ($vm->provider !== 'arvan' || $vm->service_id !== $s->id || $s->isDead()
-                || $s->customer_id !== $p['owner'] || $vm->status !== 'running'
+                || $s->customer_id !== $p['owner']
                 || !str_starts_with($ref, $p['region'].':') || ($row->resource_ref && $row->resource_ref !== $ref)
                 || !filter_var($vm->ipv4, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) || $request->ip() !== $vm->ipv4
                 || self::key($vm->id) !== $key) { return false; }
+            if ($vm->status !== 'running'
+                && ($row->resource_ref !== $ref || !app(CloudSuspensionAudit::class)->confirmsArvanResume($vm, $s))) {
+                return false;
+            }
             $now = time();
             $old = $p['sample'] ?? null;
             if ($old && ($data['sample_at'] <= $old['sample_at'] || $now - $old['collected_at'] < 20)) { return false; }
