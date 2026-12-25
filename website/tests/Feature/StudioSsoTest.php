@@ -443,8 +443,9 @@ class StudioSsoTest extends TestCase
         $type = 'file';
         $domain = 'shop.test';
         $calls = [];
+        $hiddenAvailable = true;
         Http::preventStrayRequests();
-        Http::fake(function ($request) use (&$files, &$type, &$domain, &$calls) {
+        Http::fake(function ($request) use (&$files, &$type, &$domain, &$calls, &$hiddenAvailable) {
             if (str_contains($request->url(), 'accountsummary')) {
                 return Http::response(['metadata' => ['result' => 1], 'data' => ['acct' => [['user' => 'shop', 'domain' => $domain]]]]);
             }
@@ -461,6 +462,10 @@ class StudioSsoTest extends TestCase
                     $response = array_values(array_map($info, array_filter(array_keys($files), fn ($f) => dirname($f) === 'public_html')));
                     break;
                 case 'get_file_information':
+                    if (str_starts_with(basename($params['path']), '.')
+                        && (! $hiddenAvailable || (int) ($params['show_hidden'] ?? 0) !== 1)) {
+                        return Http::response(['result' => ['status' => 0, 'errors' => ['Hidden file not visible']]]);
+                    }
                     $response = $info($params['path']);
                     break;
                 case 'get_file_content':
@@ -509,6 +514,11 @@ class StudioSsoTest extends TestCase
         $invalid = ['manifest' => base64_encode('not-site-data')] + $prepare();
         $this->profileCall($plain, $customer, $invalid)->assertOk()->assertJsonPath('unchanged', true);
         $this->assertNotContains('save_file_content', $calls);
+        $hiddenAvailable = false;
+        $this->profileCall($plain, $customer, $prepare())->assertOk()->assertJsonPath('unchanged', true);
+        $this->assertNotContains('move_file', $calls);
+        $this->assertSame('updated', $files['public_html/index.php']);
+        $hiddenAvailable = true;
         $adapter->stage = false;
         $this->profileCall($plain, $customer, $prepare())->assertOk()->assertJsonPath('unchanged', true);
         $this->assertNotContains('move_file', $calls);
