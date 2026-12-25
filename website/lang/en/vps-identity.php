@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'title' => 'No KYC VPS? When You Need ID to Order | ServerNet',
-    'meta' => 'Can you buy a VPS without uploading ID? Check signup details, location rules and when a payment or service may need extra verification.',
-    'heading' => 'No KYC VPS? When do you need ID?',
-    'link' => 'VPS identity requirements',
-    'answer' => 'Most eligible international VPS orders outside Iran do not require a routine ID upload. You still need an account. ServerNet may request additional verification for your account, service or payment.',
+    'title' => 'No KYC VPS? Check ID Rules Before You Buy | ServerNet',
+    'meta' => 'Can you buy a VPS without KYC? Compare hourly and monthly plans by location, see when ID is required and check whether paying with USDT changes the rules.',
+    'heading' => 'Can you buy a VPS without KYC?',
+    'link' => 'No KYC VPS? Check the ID rules',
+    'answer' => 'If you mean buying without uploading a passport or ID card, most eligible international orders outside Iran qualify. If you mean buying anonymously, no. You need an account, and ServerNet may request extra checks for your account, service or payment.',
     'compare' => 'Compare requirements',
     'signup' => 'International signup',
     'name' => 'First and last name',
@@ -18,7 +18,7 @@ return [
     'profile' => 'Verified profile',
     'location' => 'Depends on location',
     'standard' => 'Hourly or monthly VPS outside Iran',
-    'standard_body' => 'For eligible international plans, changing the billing cycle does not change the usual ID requirements. Check the starting balance for hourly billing or the invoice total for a monthly order.',
+    'standard_body' => 'Choose a location first. For the same eligible VPS, hourly and monthly billing have the same ID rules. For a short test, compare the hourly rate with the minimum wallet balance. For a full month, check the invoice total before paying.',
     'iran' => 'VPS hosted in Iran',
     'iran_body' => 'A Shahkar check must match the account holder’s mobile number with their national ID. An approved international profile alone does not meet this requirement.',
     'gpu' => 'Hourly cloud GPU',
