@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261225-0727-closure-audit",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "f5e750f9a3b9c2d290139adced1bea42b2dc477b",
-      "started_at_utc": "2026-12-25T07:27:00Z",
-      "lease_expires_at_utc": "2026-12-25T07:57:00Z",
-      "phase": "offline_candidate_audit",
-      "note": "Independent security candidate only; preserve exact earlier fixture, no production installation."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1187,76 +1179,66 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "fresh_serializable_closure_advisory_blocks_audited_candidate_metadata_reconciliation",
+      "status": "fresh_two_package_candidate_audit_and_isolated_compatibility_passed_exact_release_pending",
       "latest_receipt": {
-        "run_id": "growth-20261224-0835-commonmark-metadata",
+        "run_id": "growth-20261225-0727-closure-audit",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "2e14ac2cce272a79239bbdf2941781c32112fb19",
-        "started_at_utc": "2026-12-24T08:35:00Z",
-        "lease_expires_at_utc": "2026-12-24T09:05:00Z",
-        "phase": "offline_full_source_metadata_reconciliation",
-        "note": "PR971 offline only. Current develop application tree, independent observed production lock; no vendor installation or edits to shared application files.",
-        "completed_date_utc": "2026-12-24",
-        "outcome": "fresh_serializable_closure_advisory_blocks_audited_candidate_metadata_reconciliation",
-        "lease_commit": "3534fc7b7a09e91b192cec5cf43b328678eb2deb",
+        "base_sha": "f5e750f9a3b9c2d290139adced1bea42b2dc477b",
+        "started_at_utc": "2026-12-25T07:27:00Z",
+        "lease_expires_at_utc": "2026-12-25T07:57:00Z",
+        "phase": "offline_candidate_audit",
+        "note": "Independent security candidate only; preserve exact earlier fixture, no production installation.",
+        "completed_date_utc": "2026-12-25",
+        "outcome": "fresh_two_package_candidate_audit_and_isolated_compatibility_passed_exact_release_pending",
+        "lease_commit": "6edcd6df2e714a71398e84a3d5ceae28f0ab993c",
         "pull_request": 971,
-        "head_sha": "8286238aace035aa46ac82b875e2626b3096e6c0",
+        "head_sha": "fbdf9f69c2d12f94cde497d4b902515ed8cea51f",
         "git": "draft_pr_updated_not_merged",
         "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
         "live": {
           "framework": "v13.48.0",
           "commonmark": "2.10.15",
           "serializable_closure": "v2.0.13",
-          "serializable_closure_lock_installed_identity_match": true,
           "runtime_count": 93,
+          "lock_installed_versions_and_source_references_match": true,
           "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
-          "metadata_files_hashed": 12,
-          "classmap": {
-            "application": 1112,
-            "other_vendor": 5589,
-            "commonmark": 304,
-            "unexpected": 0
-          },
+          "manifest_sha256": "a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34",
+          "classmap_sha256": "d99dea48302ff9f08f6e9bcd390ef183ac9830ebf682051ea98e1b29ee57d6df",
+          "static_sha256": "1398754fcdd7fff1bcfa8a710095c7c89a21f717ca792908a55eb6a36739b467",
           "scope": "read-only, not locked backup"
         },
-        "source_comparison": {
-          "develop_manifest_blob": "5613f10058ea39f5d8e011328166743c5bcd5c9c",
-          "observed_manifest_blob": "431145ca1e5548f011ef4c3e50244131cbfd0902",
-          "sole_semantic_difference": "develop requires minishlink/web-push ^11.0, observed manifest does not",
-          "full_current_app_candidate": false
-        },
         "tests": {
-          "fresh_ci": {
-            "run": 51547397303,
-            "job": 159310812243,
-            "conclusion": "failure",
-            "failed_step": "Rebuild observed identities from public package releases, not live files",
-            "blocker": "PKSA-tncg-n8t3-8p29 laravel/serializable-closure",
-            "fresh_locked_audit": "not reached",
-            "candidate_install": "not reached",
-            "new_laravel_markdown_fixture": "skipped",
-            "metadata_reconciliation": "skipped",
-            "rollback_rehearsal": "skipped"
+          "ci": {
+            "run": 51747523891,
+            "job": 159972587202,
+            "conclusion": "success",
+            "candidate_commonmark": "2.11.1",
+            "candidate_serializable_closure": "v2.2.0",
+            "candidate_sha256": "8f8e1e9f3db2d81a42989dc1f8b214093c3e87834930d84ff0e6c750d11123ca",
+            "identities": 126,
+            "locked_audit": "no advisories",
+            "isolated_runtime_count": 93,
+            "platform_check": "passed",
+            "fixtures": "autoload, validation, date, request, Markdown, signed closure roundtrip passed",
+            "artifact": 17832454023,
+            "artifact_sha256": "daabbd94b6e6ee85b957ffe13c6543f9a20fd43ea0ec6d376c267602fdea2c86",
+            "independently_rehashed": false,
+            "exact_live_preimage_verified": false,
+            "full_application_compatibility": false
           },
-          "separate_develop_pr": {
-            "pr": 1241,
-            "head": "60d7edf9b6c4af104e642b839852d1370a1693f9",
-            "security_regression_run": 51284454729,
-            "conclusion": "failure"
-          }
+          "git_scope": "one new independent workflow only; previous gates unchanged"
         },
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "No production change to reverse; revert only workflow commit 8286238aace035aa46ac82b875e2626b3096e6c0 if needed. Do not install yesterday's fixture.",
+        "rollback": "No production changes to reverse. Revert the isolated workflow commit if necessary; artifact is not a deployable vendor package.",
         "blockers": [
-          "Fresh mandatory resolver blocked pinned laravel/serializable-closure on advisory PKSA-tncg-n8t3-8p29; no independently confirmed fixed version or new candidate yet.",
-          "Observed and develop root manifests differ by minishlink/web-push requirement; current-source mapping alone cannot establish full application compatibility.",
-          "No reviewed vendor installation profile in current inventory; locked backup, runtime drain, activation and HTTP acceptance not performed."
+          "Independently verify the new artifact, reconstruct exact observed lock with two scoped records and metadata, match package-tree preimages and generated Composer metadata, test full current application dependency compatibility and bounded rollback.",
+          "Reviewed vendor release profile, locked backup, activation and HTTP acceptance remain required."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Confirm upstream patched serializable-closure version and resolve a bounded, freshly audited observed-lock candidate; reconcile current-source manifest and exact generated metadata before profile review. Keep PR1241 separate."
+      "next_action": "Independently verify CI artifact; reconcile exact two-package observed lock and metadata, full application compatibility and scoped rollback before reviewed profile enrollment. Keep develop lock work separate."
     },
     "run_receipts": [
       {
@@ -3691,6 +3673,64 @@
           "Fresh mandatory resolver blocked pinned laravel/serializable-closure on advisory PKSA-tncg-n8t3-8p29; no independently confirmed fixed version or new candidate yet.",
           "Observed and develop root manifests differ by minishlink/web-push requirement; current-source mapping alone cannot establish full application compatibility.",
           "No reviewed vendor installation profile in current inventory; locked backup, runtime drain, activation and HTTP acceptance not performed."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261225-0727-closure-audit",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "f5e750f9a3b9c2d290139adced1bea42b2dc477b",
+        "started_at_utc": "2026-12-25T07:27:00Z",
+        "lease_expires_at_utc": "2026-12-25T07:57:00Z",
+        "phase": "offline_candidate_audit",
+        "note": "Independent security candidate only; preserve exact earlier fixture, no production installation.",
+        "completed_date_utc": "2026-12-25",
+        "outcome": "fresh_two_package_candidate_audit_and_isolated_compatibility_passed_exact_release_pending",
+        "lease_commit": "6edcd6df2e714a71398e84a3d5ceae28f0ab993c",
+        "pull_request": 971,
+        "head_sha": "fbdf9f69c2d12f94cde497d4b902515ed8cea51f",
+        "git": "draft_pr_updated_not_merged",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+        "live": {
+          "framework": "v13.48.0",
+          "commonmark": "2.10.15",
+          "serializable_closure": "v2.0.13",
+          "runtime_count": 93,
+          "lock_installed_versions_and_source_references_match": true,
+          "lock_sha256": "6b254e8321955938adf7b4785eb304d641b23bd36ebeced4d56938718fdf42f2",
+          "manifest_sha256": "a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34",
+          "classmap_sha256": "d99dea48302ff9f08f6e9bcd390ef183ac9830ebf682051ea98e1b29ee57d6df",
+          "static_sha256": "1398754fcdd7fff1bcfa8a710095c7c89a21f717ca792908a55eb6a36739b467",
+          "scope": "read-only, not locked backup"
+        },
+        "tests": {
+          "ci": {
+            "run": 51747523891,
+            "job": 159972587202,
+            "conclusion": "success",
+            "candidate_commonmark": "2.11.1",
+            "candidate_serializable_closure": "v2.2.0",
+            "candidate_sha256": "8f8e1e9f3db2d81a42989dc1f8b214093c3e87834930d84ff0e6c750d11123ca",
+            "identities": 126,
+            "locked_audit": "no advisories",
+            "isolated_runtime_count": 93,
+            "platform_check": "passed",
+            "fixtures": "autoload, validation, date, request, Markdown, signed closure roundtrip passed",
+            "artifact": 17832454023,
+            "artifact_sha256": "daabbd94b6e6ee85b957ffe13c6543f9a20fd43ea0ec6d376c267602fdea2c86",
+            "independently_rehashed": false,
+            "exact_live_preimage_verified": false,
+            "full_application_compatibility": false
+          },
+          "git_scope": "one new independent workflow only; previous gates unchanged"
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production changes to reverse. Revert the isolated workflow commit if necessary; artifact is not a deployable vendor package.",
+        "blockers": [
+          "Independently verify the new artifact, reconstruct exact observed lock with two scoped records and metadata, match package-tree preimages and generated Composer metadata, test full current application dependency compatibility and bounded rollback.",
+          "Reviewed vendor release profile, locked backup, activation and HTTP acceptance remain required."
         ],
         "cost": "No purchase or paid activity initiated"
       }
