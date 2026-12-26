@@ -425,6 +425,64 @@ class ArvanTrafficMeterTest extends TestCase
         $this->assertSame(0, Invoice::count());
     }
 
+    public function test_closed_pagination_retries_once_and_replaces_only_a_complete_identical_cycle(): void
+    {
+        $this->checkClosedRetry(false, false);
+    }
+
+    public function test_changed_invoice_cannot_replace_the_rejected_pages(): void
+    {
+        $this->checkClosedRetry(true, false);
+    }
+
+    public function test_repeated_paid_duplicate_is_still_rejected(): void
+    {
+        $this->checkClosedRetry(false, true);
+    }
+
+    private function checkClosedRetry(bool $change, bool $repeat): void
+    {
+        Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
+        $snapshot = $this->splitCycleSnapshot();
+        [$old, $new] = json_decode(json_encode($snapshot['reports'], JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+        $old['cycle']['totalItemsDiscount'] = '20';
+        $old['cycle']['totalPrice'] = '70080';
+        for ($i = 2; $i < 21; $i++) {
+            $old['rows'][] = ['productName' => 'iaas', 'scope' => 'instance', 'items' => [[
+                'itemId' => 'disk-'.$i, 'metric' => 'cc_disk_eco', 'price' => '0', 'discount' => '0', 'usedGift' => '0',
+            ]], 'totalPrice' => '0', 'totalDiscount' => '0', 'totalUsedGift' => '0', 'netPrice' => '0'];
+        }
+        $oldId = $old['cycle']['id'];
+        $reads = 0;
+        Http::fake(function ($request) use (&$reads, $change, $repeat, $old, $oldId, $new) {
+            $this->assertSame('GET', $request->method());
+            $isOld = str_contains($request->url(), $oldId);
+            $cycle = $isOld ? $old['cycle'] : $new['cycle'];
+            if (! str_contains($request->url(), '/usage-items')) {
+                if ($isOld && ++$reads > 2 && $change) { $cycle['invoiceId'] = 'another-invoice'; }
+                return Http::response(['data' => $cycle]);
+            }
+            $page = (int) $request['page'];
+            $rows = $isOld ? $old['rows'] : $new['rows'];
+            if ($isOld && ($reads === 1 || $repeat)) { $rows[20] = $rows[0]; }
+            return Http::response(['data' => array_slice($rows, ($page - 1) * 20, 20),
+                'meta' => ['pagination' => ['current' => $page, 'totalPages' => $isOld ? 2 : 1, 'totalItems' => count($rows)]]]);
+        });
+        $source = app(ArvanTrafficSource::class);
+        $result = $source->fetch([$oldId => ['pending' => true]]);
+        $this->assertSame(4, $reads);
+        $this->assertSame($new['rows'], $result['reports'][0]['rows']);
+        if ($change || $repeat) {
+            $this->assertArrayNotHasKey('rejected_pagination', $result['reports'][1]);
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Duplicate or missing supplier component');
+        } else {
+            $this->assertSame($old['rows'], $result['reports'][1]['rows']);
+            $this->assertSame($old['rows'][0], $result['reports'][1]['rejected_pagination'][20]);
+        }
+        $source->validate($result);
+    }
+
     private function fakeSupplier(array $snapshot): void
     {
         Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');

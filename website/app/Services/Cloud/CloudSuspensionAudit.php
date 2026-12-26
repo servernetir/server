@@ -54,6 +54,21 @@ final class CloudSuspensionAudit
         if (blank($ref) || ! filled($vm->ipv4)
             || CloudInstance::where('provider', $vm->provider)->where('provider_ref', $ref)->count() !== 1) { return []; }
         if ($vm->provider === 'vpstc') { return app(VpsTcClient::class)->inspectSubscription($vm); }
+        if ($vm->provider === 'salad') {
+            if ($ref !== 'sn-svc-'.$vm->service_id) { return []; }
+            $group = app(SaladClient::class)->closedBillingState($ref);
+            if (($group['ok'] ?? false) !== true) { return []; }
+            if (($group['outcome'] ?? null) === 'stopped_empty' && ($group['state'] ?? null) === 'stopped'
+                && ($group['instance_count'] ?? null) === 0) { return ['power' => 'off']; }
+            return ($group['state'] ?? null) === 'running' ? ['power' => 'running'] : [];
+        }
+        if ($vm->provider === 'lightnode') {
+            // Some driver versions only have serverStatus(), which can reconcile a pending operation.
+            $driver = app(LightNodeClient::class);
+            if (! method_exists($driver, 'radarPower')) { return []; }
+            $state = $driver->radarPower($ref);
+            return in_array($state, ['off', 'running'], true) ? ['power' => $state] : [];
+        }
         // Only drivers with a pure detail read and a strict remote identity/stop receipt.
         if (! in_array($vm->provider, ['arvan', 'hetzner'], true)) { return []; }
         $row = app(CloudManager::class)->forInstance($vm)?->serverStatus($ref);
