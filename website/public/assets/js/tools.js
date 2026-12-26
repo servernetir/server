@@ -692,6 +692,96 @@
     const errBox = document.getElementById('ideas-error');
     const showErr = (msg) => { errBox.textContent = msg; errBox.hidden = false; wrap.hidden = true; };
 
+    // Examples never submit the form. Keep any original draft until the user edits again.
+    const examples = document.getElementById('ideas-examples');
+    if (examples) {
+      const choices = examples.querySelectorAll('[data-example]');
+      const preview = document.getElementById('di-preview');
+      const use = document.getElementById('di-use');
+      const undo = document.getElementById('di-undo');
+      let draft = '';
+      choices.forEach(button => button.addEventListener('click', () => {
+        choices.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        preview.hidden = false;
+        preview.querySelector('p').textContent = button.dataset.example;
+      }));
+      use.addEventListener('click', () => {
+        if (undo.hidden) draft = input.value;
+        input.value = preview.querySelector('p').textContent;
+        undo.hidden = false;
+        input.focus();
+      });
+      undo.addEventListener('click', () => {
+        input.value = draft;
+        undo.hidden = true;
+        input.focus();
+      });
+      input.addEventListener('input', () => { draft = ''; undo.hidden = true; });
+      examples.hidden = false;
+    }
+
+    // Only keep names in this page. Reuse the existing check link and never infer availability.
+    const shortlist = document.getElementById('ideas-shortlist');
+    const saved = new Map();
+    function updateShortlist() {
+      shortlist.hidden = !saved.size;
+      document.getElementById('di-count').textContent = faNum(saved.size, M.fa);
+      grid.querySelectorAll('.di-toggle').forEach(button => {
+        const domain = button.dataset.domain;
+        const picked = saved.has(domain);
+        const action = picked ? shortlist.dataset.remove : shortlist.dataset.save;
+        button.textContent = action;
+        button.setAttribute('aria-label', action + ' ' + domain);
+        button.setAttribute('aria-pressed', String(picked));
+      });
+    }
+    function removeIdea(domain) {
+      saved.get(domain)?.remove();
+      saved.delete(domain);
+    }
+    function addIdea(domain, href) {
+      const row = document.createElement('li');
+      const check = document.createElement('a');
+      check.dir = 'ltr';
+      check.textContent = domain;
+      check.href = href;
+      check.rel = 'nofollow';
+      const drop = document.createElement('button');
+      drop.type = 'button';
+      drop.textContent = '×';
+      drop.setAttribute('aria-label', shortlist.dataset.remove + ' ' + domain);
+      drop.addEventListener('click', () => {
+        const next = row.nextElementSibling || row.previousElementSibling;
+        removeIdea(domain);
+        updateShortlist();
+        (next?.querySelector('button') || input).focus();
+      });
+      row.append(check, drop);
+      document.getElementById('di-list').append(row);
+      saved.set(domain, row);
+    }
+    function decorateIdeas(items) {
+      if (!shortlist) return;
+      items.forEach(item => { if (item.taken === true) removeIdea(item.domain); });
+      grid.querySelectorAll('a.lk-tile').forEach(link => {
+        const domain = link.querySelector('[dir="ltr"]').textContent;
+        const entry = document.createElement('div');
+        entry.className = 'di-option';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'di-toggle';
+        button.dataset.domain = domain;
+        link.replaceWith(entry);
+        entry.append(link, button);
+        button.addEventListener('click', () => {
+          if (saved.has(domain)) removeIdea(domain);
+          else addIdea(domain, link.href);
+          updateShortlist();
+        });
+      });
+      updateShortlist();
+    }
+
     ideasForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const desc = input.value.trim();
@@ -711,8 +801,10 @@
         // اجرای دوباره‌ی همان توصیف، دسته‌ی تازه می‌سازد — دکمه‌ی «پیشنهادهای دیگر»
         + `<button type="button" class="lk-tile" id="ideas-more"><svg class="icon"><use href="#i-restore"/></svg><span>${esc(T.more)}</span></button>`;
         document.getElementById('ideas-more')?.addEventListener('click', () => ideasForm.requestSubmit());
+        decorateIdeas(d.items);
         wrap.hidden = false;
-        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const target = shortlist && !shortlist.hidden ? shortlist : wrap;
+        target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
       } catch { showErr(T.generic); } finally { spin(ideasForm.querySelector('button'), false); }
     });
   }

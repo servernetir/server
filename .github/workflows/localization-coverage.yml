@@ -46,6 +46,9 @@ on:
       - 'website/tests/Feature/HostingResellerDirectadminLocalizationTest.php'
       - 'website/tests/Feature/HostingResellerWindowsLocalizationTest.php'
       - 'website/tests/Feature/HostingPythonLocalizationTest.php'
+      - 'website/tests/Feature/DomainIdeasTest.php'
+      - 'website/resources/content/tools-seo.php'
+      - 'website/public/assets/js/tools.js'
       - 'website/tests/Feature/ServicesSiteBuilderLocalizationTest.php'
       - 'website/tests/Feature/ServicesPremiumSupportLocalizationTest.php'
       - 'website/tests/Feature/ServicesDevopsLocalizationTest.php'
@@ -149,6 +152,9 @@ jobs:
             website/tests/Feature/HostingResellerDirectadminLocalizationTest.php \
             website/tests/Feature/HostingResellerWindowsLocalizationTest.php \
             website/tests/Feature/HostingPythonLocalizationTest.php \
+            website/tests/Feature/DomainIdeasTest.php 'website/lang/*/domain-ideas-guide.php' \
+            website/resources/content/tools-seo.php website/resources/views/partials/tools/domain-ideas.blade.php \
+            website/public/assets/js/tools.js \
             website/tests/Feature/ServicesSiteBuilderLocalizationTest.php \
             website/tests/Feature/ServicesPremiumSupportLocalizationTest.php \
             website/tests/Feature/ServicesDevopsLocalizationTest.php \
@@ -293,6 +299,7 @@ jobs:
           php -l tests/Feature/HostingResellerDirectadminLocalizationTest.php
           php -l tests/Feature/HostingResellerWindowsLocalizationTest.php
           php -l tests/Feature/HostingPythonLocalizationTest.php
+          php -l tests/Feature/DomainIdeasTest.php
           php -l tests/Feature/ServicesSiteBuilderLocalizationTest.php
           php -l tests/Feature/ServicesPremiumSupportLocalizationTest.php
           php -l tests/Feature/ServicesDevopsLocalizationTest.php
@@ -352,6 +359,7 @@ jobs:
             tests/Feature/HostingResellerDirectadminLocalizationTest.php \
             tests/Feature/HostingResellerWindowsLocalizationTest.php \
             tests/Feature/HostingPythonLocalizationTest.php \
+            tests/Feature/DomainIdeasTest.php \
             tests/Feature/ServicesSiteBuilderLocalizationTest.php \
             tests/Feature/ServicesPremiumSupportLocalizationTest.php \
             tests/Feature/ServicesDevopsLocalizationTest.php \
