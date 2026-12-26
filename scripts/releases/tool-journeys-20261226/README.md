@@ -1,8 +1,8 @@
 # Tool navigation, 26 December 2026
 
-The public site baseline includes 16 utility routes in 7 languages. The audited next-step section originally linked to Linux hosting on 49 pages, hourly VPS on 49 and domain search on 14. Two timed-out timestamp reads passed on retry. We checked 98 unique public target URLs, including the two calculators also used as sources. The public status column describes discovery, not inventory or customer eligibility.
+The public site baseline includes 16 utility routes in 7 languages. The audited next-step section originally linked to Linux hosting on 49 pages, hourly VPS on 49 and domain search on 14. Two timed-out timestamp reads passed on retry. The full baseline verifier then checked 210 unique URLs, including status and SLA routes, with zero issues. The original 49 VPS links include seven timestamp links, already pointing to the same seven hourly destinations. We checked 98 unique public target URLs, including the two calculators also used as sources. The public status column describes discovery, not inventory or customer eligibility.
 
-The expected graph contains 217 contextual links, including 56 retained source-to-target pairs. Within this section, 21 of the 98 selected URLs already had an inbound link. The other 77 are new to this section. This sample cannot establish or fix a site-wide orphan count. Counts exclude status and SLA navigation. Preserve existing HTML breadcrumbs, guide links, pricing, availability, eligibility, events, customer journeys and all canonical paths. Age calculation intentionally links only to another utility.
+The expected graph contains 217 contextual links, including 56 retained source-to-target pairs. Within this section, 14 of the 98 selected URLs already had an inbound link. The other 84 are new to this section. This sample cannot establish or fix a site-wide orphan count. Counts exclude status and SLA navigation. Preserve existing HTML breadcrumbs, guide links, pricing, availability, eligibility, events, customer journeys and all canonical paths. Age calculation intentionally links only to another utility.
 
 ## Checks
 
