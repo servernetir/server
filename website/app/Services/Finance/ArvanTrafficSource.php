@@ -60,34 +60,67 @@ final class ArvanTrafficSource
             if (! is_string($id) || ! preg_match('/^[a-f0-9-]{36}$/D', $id)) {
                 throw new RuntimeException('Invalid supplier cycle identifier');
             }
-            $path = 'billing-cycles/'.$id;
-            $before = $this->get($path)['data'];
-            $rows = [];
-            $total = null;
-            $pages = null;
-            for ($page = 1; $page <= ($pages ?? 1); $page++) {
-                $result = $this->get($path.'/usage-items', ['page' => $page, 'perPage' => 20]);
-                $meta = data_get($result, 'meta.pagination', []);
-                if (! is_int($meta['totalItems'] ?? null) || ! is_int($meta['totalPages'] ?? null)
-                    || ($meta['current'] ?? null) !== $page || $meta['totalPages'] < 1 || $meta['totalPages'] > 100
-                    || ($pages !== null && ($meta['totalPages'] !== $pages || $meta['totalItems'] !== $total))) {
-                    throw new RuntimeException('Incomplete or changing traffic pagination');
+            $report = $this->readCycle($id);
+            // A finalized multi-page invoice can repeat a component at a page boundary.
+            // Keep the original evidence. Never combine pages from separate attempts.
+            if ($id !== $current['id'] && $report['total_items'] > 20
+                && filled($report['cycle']['invoiceId'] ?? null)
+                && filled($report['cycle']['expiredAt'] ?? null) && filled($current['startedAt'] ?? null)
+                && Carbon::parse($report['cycle']['expiredAt'])->lte(Carbon::parse($current['startedAt']))
+                && Carbon::parse($report['cycle']['expiredAt'])->lte(now())
+                && ($report['cycle']['id'] ?? null) === $id
+                && ($report['cycle']['accountId'] ?? null) === ($current['accountId'] ?? null)) {
+                try {
+                    $this->validate(['current_cycle' => $id, 'reports' => [$report]]);
+                } catch (RuntimeException $error) {
+                    if ($error->getMessage() === 'Duplicate or missing supplier component') {
+                        try {
+                            $retry = $this->readCycle($id);
+                            if ($retry['total_items'] === $report['total_items']
+                                && $this->canonicalCycle($retry['cycle']) === $this->canonicalCycle($report['cycle'])) {
+                                $this->validate(['current_cycle' => $id, 'reports' => [$retry]]);
+                                $retry['rejected_pagination'] = $report['rows'];
+                                $report = $retry;
+                            }
+                        } catch (RuntimeException) {
+                            // Original report still goes through the normal quarantine checks.
+                        }
+                    }
                 }
-                $pages = $meta['totalPages'];
-                $total = $meta['totalItems'];
-                if (! array_is_list($result['data']) || count($result['data']) > 100) {
-                    throw new RuntimeException('Invalid usage page');
-                }
-                array_push($rows, ...$result['data']);
             }
-            $after = $this->get($path)['data'];
-            if ($this->canonicalCycle($before) !== $this->canonicalCycle($after) || count($rows) !== $total) {
-                throw new RuntimeException('Supplier bill changed during pagination; retry later');
-            }
-            $reports[] = ['cycle' => $after, 'rows' => $rows, 'total_items' => $total];
+            $reports[] = $report;
         }
 
         return ['observed_at' => now()->toIso8601String(), 'current_cycle' => $current['id'], 'reports' => $reports];
+    }
+
+    private function readCycle(string $id): array
+    {
+        $path = 'billing-cycles/'.$id;
+        $before = $this->get($path)['data'];
+        $rows = [];
+        $total = null;
+        $pages = null;
+        for ($page = 1; $page <= ($pages ?? 1); $page++) {
+            $result = $this->get($path.'/usage-items', ['page' => $page, 'perPage' => 20]);
+            $meta = data_get($result, 'meta.pagination', []);
+            if (! is_int($meta['totalItems'] ?? null) || ! is_int($meta['totalPages'] ?? null)
+                || ($meta['current'] ?? null) !== $page || $meta['totalPages'] < 1 || $meta['totalPages'] > 100
+                || ($pages !== null && ($meta['totalPages'] !== $pages || $meta['totalItems'] !== $total))) {
+                throw new RuntimeException('Incomplete or changing traffic pagination');
+            }
+            $pages = $meta['totalPages'];
+            $total = $meta['totalItems'];
+            if (! array_is_list($result['data']) || count($result['data']) > 100) {
+                throw new RuntimeException('Invalid usage page');
+            }
+            array_push($rows, ...$result['data']);
+        }
+        $after = $this->get($path)['data'];
+        if ($this->canonicalCycle($before) !== $this->canonicalCycle($after) || count($rows) !== $total) {
+            throw new RuntimeException('Supplier bill changed during pagination; retry later');
+        }
+        return ['cycle' => $after, 'rows' => $rows, 'total_items' => $total];
     }
 
     /** Product summaries are an unordered API list; changes to values still invalidate the read. */
