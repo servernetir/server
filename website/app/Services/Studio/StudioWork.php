@@ -5,6 +5,8 @@ namespace App\Services\Studio;
 use App\Models\CdnZone;
 use App\Models\Service;
 use App\Services\Cloud\CloudManager;
+use App\Services\Cloud\CloudOperations;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Services\Dns\ZoneService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +32,66 @@ final class StudioWork
             if ($values) $stats[$key] = ['last'=>end($values),'peak'=>max($values),'samples'=>count($values)];
         }
         return ['metrics'=>$stats, 'window'=>'24h'];
+    }
+
+    private function snapshots(Service $s): array
+    {
+        $items = app(CloudOperations::class)->listSnapshots($s);
+        abort_unless($items['ok']??false,409);
+        $result=[];
+        foreach ($items['items'] as $row) {
+            $code = substr(hash_hmac('sha256',json_encode([$s->id,$s->customer_id,$row],JSON_THROW_ON_ERROR),
+                (string)config('studio.client_secret')),0,20);
+            $result[$code]=['code'=>$code,'created'=>$row['created_at'],'size_gb'=>$row['size_gb'],
+                'label'=>$row['label']===$row['ref']?'':mb_substr($row['label'],0,128),'ref'=>$row['ref']];
+        }
+        return $result;
+    }
+
+    public function cloud(Service $s, array $data): array
+    {
+        abort_unless($s->cloudInstance && !$s->hourlyBillingHeld() && $s->provision_status==='done',409);
+        $ops=app(CloudOperations::class);
+        $job=$data['change']??[];
+        $action=$job['action']??'';
+        abort_unless(is_array($job) && is_string($action),422);
+        if ($data['op']==='vps_read') {
+            if ($action==='traffic') {
+                $usage=Cache::remember('studio:usage:'.$s->id.':'.$s->cloudInstance->id,90,fn()=>$ops->trafficUsage($s));
+                return ['usage'=>array_intersect_key($usage,array_flip(['ok','used_gb','quota_gb','percent','unlimited','remaining_gb']))];
+            }
+            abort_unless($action==='list',422);
+            return ['snapshots'=>array_values(array_map(fn($row)=>array_diff_key($row,['ref'=>1]),$this->snapshots($s)))];
+        }
+        abort_unless($data['op']==='vps_apply' && in_array($action,['snapshot','ptr','restore_snapshot','delete_snapshot'],true)
+            && preg_match('/\A[a-f0-9]{32}\z/',$data['operation']??'') && in_array($s->cloudInstance->status,['running','off'],true),409);
+        $lock=Cache::lock('cloud-power:'.$s->id,300);
+        abort_unless($lock->get(),409);
+        try {
+            $fresh=Service::with('cloudInstance')->whereKey($s->id)->where('customer_id',$s->customer_id)->firstOrFail();
+            abort_unless($fresh->status==='active' && !$fresh->isInternalInfrastructure() && !$fresh->hourlyBillingHeld()
+                && $fresh->cloudInstance?->id===$s->cloudInstance->id && $fresh->cloudInstance->provider_ref===$s->cloudInstance->provider_ref
+                && $fresh->cloudInstance->status===$s->cloudInstance->status,409);
+            $rate='studio:vps:'.$s->id;
+            abort_if(RateLimiter::tooManyAttempts($rate,4),429);
+            abort_unless(Cache::add('studio:vps-op:'.$data['operation'],true,900),409);
+            RateLimiter::hit($rate,60);
+            if ($action==='ptr') {
+                abort_unless(is_string($job['host']??null),422);
+                $result=$ops->reverseDns($fresh,$job['host']);
+            } elseif ($action==='snapshot') {
+                $result=$ops->snapshot($fresh,'Studio '.gmdate('Y-m-d H:i'));
+            } else {
+                abort_unless(($data['confirm']??null)==='DELETE service-'.$s->id && is_string($job['code']??null),409);
+                $ref=$this->snapshots($fresh)[$job['code']]['ref']??null;
+                abort_unless($ref,409);
+                $result=$action==='restore_snapshot'?$ops->restoreSnapshot($fresh,$ref,true):$ops->deleteSnapshot($fresh,$ref);
+            }
+            abort_unless($result['ok']??false,409);
+            return ['accepted'=>true];
+        } finally {
+            $lock->release();
+        }
     }
 
     private function records(CdnZone $z): array

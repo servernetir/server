@@ -51,7 +51,7 @@ final class StudioResourcesController extends Controller
         abort_unless(Cache::add('studio-resources:'.$nonce, true, 190), 409);
         $op = $data['op'] ?? '';
         $key = $data['key'] ?? '';
-        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply'], true)
+        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply','vps_read','vps_apply'], true)
             ? preg_match('/\A(service|domain|dns)-[1-9][0-9]{0,17}\z/', $key)
             : $op === 'list' && $key === ''), 422);
         $result = $this->resolve($token, $data, $op, $key);
@@ -87,10 +87,16 @@ final class StudioResourcesController extends Controller
                             in_array($reply->status(), [404, 409, 422, 429], true) ? $reply->status() : 503);
                         return ['accepted' => true];
                     }
+                    if (in_array($op,['vps_read','vps_apply'],true) && $card['kind'] === 'vps') {
+                        return app(StudioWork::class)->cloud($service,$data);
+                    }
                     if ($op === 'metrics' && $card['kind'] === 'vps') {
                         return app(StudioWork::class)->metrics($service);
                     }
                     abort_unless($card['website'], 404);
+                    // Never execute customer jobs under this application's own hosting identity.
+                    abort_if(strtolower((string)$service->username) === strtolower(basename(dirname(base_path())))
+                        || in_array(strtolower((string)$service->domain), ['servernet.cloud','studio.servernet.cloud','console.servernet.cloud'], true), 403);
                     if ($op === 'wp_apply') {
                         return app(StudioWordPress::class)->execute($service, $data);
                     }
@@ -151,6 +157,7 @@ final class StudioResourcesController extends Controller
         }
         $card['actions'] = $actions;
         if ($kind === 'vps' && $s->cloudPlan) {
+            $card['address'] = $s->status === 'active' ? $i->address() : null;
             $card['capacity'] = $s->cloudPlan->only(['vcpu','ram_mb','disk_gb']);
         }
         if ($i) {
