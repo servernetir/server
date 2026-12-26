@@ -51,7 +51,7 @@ final class StudioResourcesController extends Controller
         abort_unless(Cache::add('studio-resources:'.$nonce, true, 190), 409);
         $op = $data['op'] ?? '';
         $key = $data['key'] ?? '';
-        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply','vps_read','vps_apply'], true)
+        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply','vps_read','vps_apply','laravel_read','laravel_apply'], true)
             ? preg_match('/\A(service|domain|dns)-[1-9][0-9]{0,17}\z/', $key)
             : $op === 'list' && $key === ''), 422);
         $result = $this->resolve($token, $data, $op, $key);
@@ -97,6 +97,9 @@ final class StudioResourcesController extends Controller
                     // Never execute customer jobs under this application's own hosting identity.
                     abort_if(strtolower((string)$service->username) === strtolower(basename(dirname(base_path())))
                         || in_array(strtolower((string)$service->domain), ['servernet.cloud','studio.servernet.cloud','console.servernet.cloud'], true), 403);
+                    if ($op==='laravel_read' || $op==='laravel_apply') {
+                        return app(\App\Services\Studio\StudioLaravel::class)->execute($service,$data);
+                    }
                     if ($op === 'wp_apply') {
                         return app(StudioWordPress::class)->execute($service, $data);
                     }
