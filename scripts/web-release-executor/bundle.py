@@ -182,6 +182,7 @@ import guide_return_links_scope as guide_return_links
 import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
+import studio_budget_scope as studio_budget
 import studio_expand_scope as studio_expand
 import studio_ops_scope as studio_ops
 import studio_laravel_scope as studio_laravel
@@ -268,6 +269,7 @@ PROFILE_NAMES = {
     tool_journeys.RELEASE: tool_journeys.RELEASE + '-profile.json',
     studio_publication.RELEASE: studio_publication.RELEASE + '-profile.json',
     studio_work.RELEASE: studio_work.RELEASE + '-profile.json',
+    studio_budget.RELEASE: studio_budget.RELEASE + '-profile.json',
     studio_expand.RELEASE: studio_expand.RELEASE + '-profile.json',
     studio_ops.RELEASE: studio_ops.RELEASE + '-profile.json',
     studio_laravel.RELEASE: studio_laravel.RELEASE + '-profile.json',
@@ -533,7 +535,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -699,6 +701,8 @@ def profile(release=RELEASE):
         require(studio_publication.matches(enrolled, studio_publication.PROFILE_DIGEST), 'invalid_studio_publication_profile')
     if release == studio_work.RELEASE:
         require(studio_work.matches(enrolled, studio_work.PROFILE_DIGEST), 'invalid_studio_work_profile')
+    if release == studio_budget.RELEASE:
+        require(studio_budget.matches(enrolled, studio_budget.PROFILE_DIGEST), 'invalid_studio_budget_profile')
     if release == studio_expand.RELEASE:
         require(studio_expand.matches(enrolled, studio_expand.PROFILE_DIGEST), 'invalid_studio_expand_profile')
     if release == studio_ops.RELEASE:
@@ -1214,6 +1218,10 @@ def validate_scope(rows, enrolled):
     if release == studio_work.RELEASE:
         require(studio_work.matches(enrolled, studio_work.PROFILE_DIGEST)
                 and studio_work.matches(rows, studio_work.ROWS_DIGEST), 'invalid_studio_work_scope')
+        return
+    if release == studio_budget.RELEASE:
+        require(studio_budget.matches(enrolled, studio_budget.PROFILE_DIGEST)
+                and studio_budget.matches(rows, studio_budget.ROWS_DIGEST), 'invalid_studio_budget_scope')
         return
     if release == studio_expand.RELEASE:
         require(studio_expand.matches(enrolled, studio_expand.PROFILE_DIGEST)
@@ -1930,6 +1938,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_publication_overlays')
     if enrolled['release'] == studio_work.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_work_overlays')
+    if enrolled['release'] == studio_budget.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_budget_overlays')
     if enrolled['release'] == studio_expand.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_expand_overlays')
     if enrolled['release'] == studio_ops.RELEASE:
