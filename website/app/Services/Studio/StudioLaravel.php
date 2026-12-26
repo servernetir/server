@@ -12,6 +12,32 @@ final class StudioLaravel
         $op = $data['op'];
         $job = $data['change'] ?? [];
         $id = $data['operation'] ?? null;
+        abort_unless(is_string($id) && is_array($job),422);
+        $action=$job['action']??'';
+        if (in_array($action,['inspect','patch','undo_patch'],true)) {
+            $read=$action==='inspect';
+            $undo=$action==='undo_patch';
+            $versions=$job['versions']??[];
+            $files=$job['files']??[];
+            abort_unless(is_array($versions) && is_array($files),422);
+            $names=$read ? $files : array_keys($versions);
+            abort_unless(array_is_list($names) && count($names)>0 && count($names)<=8 &&
+                ($read ? $op==='laravel_read' && count($job)===2 :
+                $op==='laravel_apply' && count($job)===3 && ($undo ?
+                    is_string($job['backup']??null) && preg_match('/\A[a-f0-9]{32}\z/',$job['backup']) :
+                    array_keys($files)===$names)),422);
+            $total=0;
+            foreach($names as $file){
+                abort_unless(is_string($file) && strlen($file)<=160 && preg_match('~\A(?:routes/(?:web|api)\.php|app/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.php|resources/views/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.blade\.php|resources/css/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.css|resources/js/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.(?:js|ts|vue))\z~',$file),422);
+                if(!$read)abort_unless(is_string($versions[$file]) && preg_match('/\A[a-f0-9]{64}\z/',$versions[$file]),422);
+                if(!$read && !$undo) {
+                    abort_unless(is_string($files[$file]) && strlen($files[$file])<=24000,422);
+                    $total+=strlen($files[$file]);
+                }
+            }
+            abort_unless($total<=64000 && count(array_unique(array_map('strtolower',$names)))===count($names),422);
+            return app(StudioSiteTask::class)->run($service,$id,$job,false);
+        }
         abort_unless(is_string($id) && is_array($job) && !array_diff(array_keys($job),
             ['action','file','source','version','backup']),422);
         foreach ($job as $value) abort_unless(is_string($value),422);
@@ -79,6 +105,129 @@ if ($action==='list') {
     };
     foreach (['routes','resources/views','app'] as $dir) $walk($dir,0);
     $send(['paths'=>$paths]);
+}
+if (in_array($action,['inspect','patch','undo_patch'],true)) {
+    $paths=$action==='inspect' ? $job['files'] : array_keys($job['versions']);
+    $lock=fopen($home.'/.studio-edit-'.$instance.'.lock','c');
+    $check($lock && flock($lock,LOCK_EX|LOCK_NB));
+    $state=static function($file)use($root,$check,$own,$regular){
+        $dir=$root;
+        foreach(explode('/',dirname($file)) as $part){
+            $dir.='/'.$part;
+            $check(!is_link($dir));
+            if(!file_exists($dir))return null;
+            $check($own($dir)&&is_dir($dir));
+        }
+        $path=$root.'/'.$file;
+        $check(!is_link($path));
+        if(!file_exists($path))return null;
+        $check($regular($path) && filesize($path)<=24000);
+        $bytes=file_get_contents($path);
+        $check(is_string($bytes) && strlen($bytes)<=24000 && !str_contains($bytes,"\0"));
+        return $bytes;
+    };
+    $digest=static fn($file,$bytes)=>hash('sha256',$root."\0".$file."\0".($bytes===null?'absent':'data:'.$bytes));
+    $old=[]; $versions=[]; $total=0;
+    foreach($paths as $file){
+        $bytes=$state($file);
+        if($action==='inspect' && $bytes!==null)
+            $check(!preg_match('~-----BEGIN |(?:api[_-]?key|password|token|secret|authorization|access[_-]?key)\b[\s\x22\x27]*[=:>]+\s*[\x22\x27][^\x22\x27]{5,}|(?:sk-|ghp_|AKIA)[a-z0-9_-]{12,}|[a-z]+://[^/\s]+:[^/\s]+@|bearer\s+[a-z0-9._-]{8,}~i',$bytes));
+        $total+=strlen($bytes??'');
+        $check($total<=64000);
+        $old[$file]=$bytes;
+        $versions[$file]=$digest($file,$bytes);
+    }
+    if ($action==='inspect') $send(['files'=>$old,'versions'=>$versions]);
+    $check($versions===$job['versions']);
+    $backup=static fn($id)=>$home.'/.studio-patch-'.hash('sha256',$instance."\0".$root."\0".$id).'.bak';
+    $undo=$action==='undo_patch';
+    $remove=[];
+    if($undo){
+        $prior=$backup($job['backup']);
+        $check($regular($prior) && filesize($prior)<420000);
+        [$changes,$remove]=json_decode(file_get_contents($prior),true,5,JSON_THROW_ON_ERROR);
+        $check(is_array($remove) && is_array($changes) && array_keys($changes)===$paths);
+    }else{
+        $changes=$job['files'];
+    }
+    foreach($paths as $file) {
+        $code=$changes[$file];
+        if($undo && $code===null)continue;
+        $check(is_string($code) && strlen($code)<=24000 && !str_contains($code,"\0") && ($undo || trim($code)!==''));
+        if(!$undo && str_ends_with($file,'.php') && !str_ends_with($file,'.blade.php')){
+            $check(str_starts_with($code,'<?php'));
+            try{token_get_all($code,TOKEN_PARSE);}catch(Throwable){$check(false);}
+        }
+    }
+    $put=static function($path,$code){
+        $f=fopen($path,'xb');
+        if(!$f || fwrite($f,$code)!==strlen($code) || !fflush($f))throw new RuntimeException();
+        fclose($f);
+        if(file_get_contents($path)!==$code)throw new RuntimeException();
+    };
+    $staged=[];$created=[];$moved=[];$saved=[];$after=[];
+    $cleanup=static function($dirs)use($root,$own) {
+        foreach(array_reverse($dirs) as $dir) {
+            if(is_string($dir) && str_starts_with($dir,$root.'/') && $own($dir) && is_dir($dir)) @rmdir($dir);
+        }
+    };
+    try {
+        foreach($changes as $file=>$code){
+            $dir=$root;
+            foreach(explode('/',dirname($file)) as $name){
+                $dir.='/'.$name;
+                if(!file_exists($dir)){
+                    if(!mkdir($dir,0700))throw new RuntimeException();
+                    $created[]=$dir;
+                }
+                if(!$own($dir)||!is_dir($dir))throw new RuntimeException();
+            }
+            $target=$root.'/'.$file;
+            if($code!==null){
+                $stage=$dir.'/.studio-'.bin2hex(random_bytes(16)).'.php';
+                $staged[$file]=$stage;
+                $put($stage,$code);
+                if($old[$file]!==null && !chmod($stage,fileperms($target)&0666))throw new RuntimeException();
+            }
+            $after[$file]=$digest($file,$code);
+        }
+        $put($backup($operation),json_encode([$old,$created],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+        foreach($changes as $file=>$code){
+            clearstatcache();
+            $target=$root.'/'.$file;
+            if($old[$file]===null){
+                if(!link($staged[$file],$target))throw new RuntimeException();
+                $moved[]=$file;
+                unlink($staged[$file]);
+            }else{
+                if(!$regular($target)||file_get_contents($target)!==$old[$file])throw new RuntimeException();
+                $saved[$file]=$home.'/.studio-old-'.bin2hex(random_bytes(16));
+                if(!link($target,$saved[$file]))throw new RuntimeException();
+                $moved[]=$file;
+                if(!($code===null ? unlink($target) : rename($staged[$file],$target)))throw new RuntimeException();
+            }
+            if(function_exists('opcache_invalidate'))@opcache_invalidate($target,true);
+            clearstatcache();
+            if($code===null ? file_exists($target) : (!$regular($target)||file_get_contents($target)!==$code))throw new RuntimeException();
+        }
+    }catch(Throwable $e){
+        foreach(array_reverse($moved) as $file){
+            $target=$root.'/'.$file;
+            clearstatcache();
+            if(isset($saved[$file]) && is_file($target) && fileinode($target)===fileinode($saved[$file])){
+                unlink($saved[$file]);continue;
+            }
+            if($regular($target) && file_get_contents($target)===$changes[$file])unlink($target);
+            if(isset($saved[$file]) && !file_exists($target) && !is_link($target))rename($saved[$file],$target);
+            if(function_exists('opcache_invalidate'))@opcache_invalidate($target,true);
+        }
+        foreach($staged as $tmp)if(is_file($tmp))unlink($tmp);
+        $cleanup($created);
+        $check(false);
+    }
+    foreach($saved as $path)unlink($path);
+    if($undo)$cleanup($remove);
+    $send(['versions'=>$after,'backup'=>$operation,'restored'=>$undo]);
 }
 $file=$job['file']; $target=$root.'/'.$file;
 $dir=$root;

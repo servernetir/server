@@ -41,3 +41,18 @@ class GuestTest(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         with self.assertRaises(ValueError):
             g.exchange(key,"managed",transport=lambda b,s:{"nonce":"expired"})
+
+    def test_service_requires_a_real_active_state(self):
+        started=json.dumps({"exitcode":0,"exited":1})
+        active=json.dumps({"exitcode":0,"exited":1,"out-data":"active\n"})
+        with patch.object(g,"run",side_effect=[self.config,started,active]) as call:
+            self.assertEqual(g.execute(self.job|dict(command="systemctl restart cron"),"managed"),"active\n")
+            self.assertEqual(call.call_args_list[-1].args[0][-2:],["is-active","cron.service"])
+        with patch.object(g,"run",side_effect=[self.config,started,started]):
+            with self.assertRaises(ValueError):
+                g.execute(self.job|dict(command="systemctl restart cron"),"managed")
+        with patch.object(g,"run") as call:
+            for cmd in ["systemctl start other","systemctl restart cron; ls","systemctl restart ../cron"]:
+                with self.assertRaises(ValueError):
+                    g.execute(self.job|dict(command=cmd),"managed")
+            call.assert_not_called()

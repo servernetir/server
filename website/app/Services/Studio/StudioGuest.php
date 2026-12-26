@@ -22,7 +22,13 @@ final class StudioGuest
             || $service->status!=='active' || $service->isInternalInfrastructure() || $service->hourlyBillingHeld()
             || $service->provision_status!=='done') return [];
         $scope=Cache::get(self::PREFIX.'available');
-        return ($scope==='managed' || $scope===(string)$vm->provider_ref) ? self::COMMANDS : [];
+        if ($scope!=='managed' && $scope!==(string)$vm->provider_ref) return [];
+        if (Cache::get(self::PREFIX.'protocol')!==2) return self::COMMANDS;
+        $commands=array_merge(self::COMMANDS,["uptime -p","df -h","df -i /","free -h","uname -a","hostname","lsblk","vmstat","timedatectl status","systemctl --failed","docker --version","php -v","python3 --version","node --version","nginx -v","git --version"]);
+        foreach (["nginx","apache2","httpd","caddy","cron","crond","redis-server","redis","php8.1-fpm","php8.2-fpm","php8.3-fpm","php8.4-fpm","php8.5-fpm","php-fpm","mariadb","mysql","postgresql","supervisor"] as $unit) {
+            foreach (['is-active','restart','start','reload'] as $verb) $commands[]="systemctl $verb $unit";
+        }
+        return $commands;
     }
 
     public function execute(Service $service, array $job, string $id): array
@@ -77,6 +83,7 @@ final class StudioGuest
             && Cache::add(self::PREFIX.'nonce:'.$nonce,true,75),403);
         $reply=['nonce'=>$nonce];
         Cache::put(self::PREFIX.'available',$scope,55);
+        Cache::put(self::PREFIX.'protocol',($msg['protocol']??1)===2?2:1,55);
         $lock=Cache::lock(self::PREFIX.'poll',4);
         abort_unless($lock->get(),409);
         try {
