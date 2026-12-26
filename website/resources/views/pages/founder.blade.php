@@ -12,12 +12,11 @@
         '@context'=>'https://schema.org','@type'=>'ProfilePage','url'=>$self,'inLanguage'=>$locale,
         'mainEntity'=>[
             '@type'=>'Person','@id'=>$site.'/founder#person','name'=>$f['name'],
-            'alternateName'=>'Ehsan Ebrahimi','jobTitle'=>$f['role'],'url'=>$self,
+            'alternateName'=>$f['displayName'],'jobTitle'=>$f['role'],'url'=>$self,
             'image'=>$site.'/assets/img/ehsan-ebrahimi-founding.webp', 'sameAs'=>[$in], 'description'=>$f['bio'],
             'worksFor'=>['@type'=>'Organization','@id'=>$site.'/#organization','name'=>'ServerNet','url'=>$site],
         ],
     ];
-    $seconds = ['fa'=>'ثانیه','ar'=>'ث','ru'=>'с','tr'=>'sn','az'=>'san'][$locale] ?? 's';
 @endphp
 @section('title', $f['name'].' | '.$f['role'])
 @section('description', $f['bio'])
@@ -25,298 +24,215 @@
 @push('head')
 <script type="application/ld+json">{!! json_encode($entity, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 <style>
-#snf{--ink:#f4f8ff;--fade:#b4c6de;--accent:#69e8d5;--rule:#283e58;--card:#101f34;--blue:#87bbff;max-width:1220px;margin:0 auto;padding:clamp(34px,6vw,82px) clamp(20px,4vw,48px) 60px;color:var(--ink);font:inherit;line-height:1.75;overflow-wrap:anywhere}
-html[data-theme=light] #snf{--ink:#0b2947;--fade:#3a5368;--accent:#006961;--rule:#c9dbe9;--card:#f0f7fe;--blue:#13549c}
-#snf *{box-sizing:border-box;min-width:0}
-#snf :is(h1,h2,h3,p,figure){margin:0;color:inherit;max-width:none;text-align:start}
-#snf p{color:var(--fade);font-size:clamp(1rem,1.3vw,1.09rem)}
-#snf :is(h1,h2,h3){font-family:var(--font-disp,inherit);line-height:1.26;text-wrap:balance;font-weight:760}
-#snf h1{font-size:clamp(2.42rem,5.55vw,4.5rem);margin-block:14px 20px}
-#snf:dir(ltr) h1{letter-spacing:-.043em}
-#snf h2{font-size:clamp(1.6rem,3vw,2.38rem);margin-block:10px 20px}
-#snf h3{font-size:1.33rem;margin-block:14px}
-#snf .snf-lead{font-size:clamp(1.09rem,1.64vw,1.3rem);max-width:53ch}
-#snf .snf-grid{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:clamp(24px,5vw,72px)}
-#snf .snf-k{color:var(--accent);font-weight:700;font-size:1rem;display:flex;align-items:center;gap:12px}
-#snf .snf-k:before{content:'';width:30px;height:2px;flex-shrink:0;background:currentColor}
-#snf .snf-actions{display:flex;flex-wrap:wrap;gap:12px 23px;align-items:center;margin-top:27px}
-#snf a{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-#snf a:hover{color:var(--accent)}
-#snf a:focus-visible,#snf input:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
-#snf .snf-cta{background:var(--ink);color:var(--card);padding:11px 19px;border-radius:10px;text-decoration:none}
-#snf .snf-cta:hover{background:var(--accent)}
-#snf .snf-block{border-top:1px solid var(--rule);margin-top:clamp(38px,5vw,72px);padding-top:clamp(30px,4vw,50px)}
-#snf .snf-work{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,80px);margin-top:28px}
-#snf .snf-icon{color:var(--blue);display:block}
-#snf .snf-essay{align-items:start;grid-template-columns:1fr 1.15fr}
-#snf .snf-lab{margin-top:44px;background:var(--card);padding:clamp(20px,3.8vw,42px);border:1px solid var(--rule);border-radius:24px;grid-template-columns:1fr 1.07fr}
-#snf .snf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1rem}
-#snf .snf-row b{white-space:nowrap;flex-shrink:0;font:700 1.15rem/1.5 var(--font-body,system-ui)}
-#snf input[type=range]{width:100%;height:34px;margin:7px 0 16px;accent-color:var(--accent);cursor:pointer;padding:0}
-#snf .snf-track{background:var(--rule);border-radius:9px;margin:10px 0 18px;height:9px;overflow:hidden}
-#snf .snf-track i{height:100%;display:block;background:var(--blue);border-radius:9px;transition:width .23s ease}
-#snf .snf-track i[data-work]{background:var(--accent)}
-#snf .snf-result{display:block;font-weight:700;color:var(--accent);line-height:1.65}
-#snf .snf-note{font-size:.92rem;margin-top:14px}
-#snf .snf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
-#snf .snf-end h2{max-width:32ch;margin:0;font-size:clamp(1.45rem,2.5vw,2rem)}
-@media(max-width:850px){#snf .snf-grid,#snf .snf-work{grid-template-columns:1fr}#snf .snf-visual{max-width:315px}#snf .snf-essay{gap:0}#snf .snf-end{align-items:start}}
-@media(prefers-reduced-motion:reduce){#snf .snf-dash{animation:none}#snf .snf-track i{transition:none}}
-#snf{padding:0;max-width:none}
-#snf .snf-lower{max-width:1220px;margin:auto;padding:1px clamp(20px,4vw,48px) 65px}
-#snf [id]{scroll-margin-top:155px}
-#snf .snf-paper{
- --ink:#1d1b19;--card:#fff;--fade:#37342e;--accent:#ac301a;--blue:#292522;
- color:var(--ink);background-color:#f6f3eb;background-image:radial-gradient(#73421f0e .8px,transparent 1px);background-size:4px 4px;overflow:hidden;
-}
-#snf .snf-stage{position:relative;margin:auto;max-width:1440px;container-type:inline-size;display:grid;grid-template-columns:29% 42% 29%;grid-template-rows:auto auto;align-items:center}
-#snf .snf-stage [hidden]{display:none!important}
-#snf .snf-art{grid-column:1/-1;grid-row:1;pointer-events:none}
-#snf .snf-type{display:block;width:100%;height:auto;overflow:visible}
-#snf .snf-type text{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:-.043em;direction:ltr}
-#snf .snf-portrait{position:absolute;height:auto;bottom:-1px;left:50%;transform:translateX(-50%);width:36%;max-height:87%;object-fit:contain;object-position:center bottom;filter:drop-shadow(7px 5px 6px #30241d1c)}
-#snf .snf-intro{grid-column:1;grid-row:2;margin:2.5cqw -2.5cqw 3.6cqw 3.8cqw}
-#snf .snf-role{font-size:clamp(.83rem,1.14cqw,1.05rem);font-weight:680;display:flex;align-items:center;gap:8px;color:#962e17;line-height:1.55}
-#snf .snf-role:before{content:'';background:#f44a28;width:9px;height:9px;border-radius:100%;flex:none}
-#snf #snf-name{font-size:clamp(1.48rem,2.38cqw,2.14rem);margin:10px 0 12px;letter-spacing:normal}
-#snf .snf-intro[dir=ltr] #snf-name{letter-spacing:-.045em}
-#snf .snf-intro p{line-height:1.65;font-size:clamp(.95rem,1.26cqw,1.13rem)}
-#snf .snf-intro .snf-actions{margin-top:19px;gap:14px;font-size:clamp(.8rem,1.1cqw,1rem)}
-#snf .snf-intro .snf-cta{border-radius:26px;padding:10px 16px}
-#snf .snf-shelf{grid-column:3;grid-row:1;align-self:start;justify-self:center;display:grid;justify-items:center;margin:1.5cqw 0 0 3cqw}
-#snf .snf-volumes{perspective:700px}
-#snf .snf-book{display:flex;position:relative;flex-direction:column;justify-content:space-between;align-items:stretch;width:10cqw;height:12.8cqw;padding:1cqw 0 .4cqw;gap:0;transform:rotateZ(8deg) rotateY(-19deg);transform-style:preserve-3d;border-radius:2px 6px 6px 2px;background:linear-gradient(90deg,#0002,transparent 5%,#0001 7%,#fff5 8%,transparent 10%),#ff6944;color:#221c18;text-decoration:none;box-shadow:-1px 3px #8f4e3b,3px 7px 0 -2px #f7eada,4px 8px 0 -2px #4e3229,7px 13px 15px #52311d35;transition:transform .35s ease}
-#snf .snf-book:nth-child(2){background-color:#b8c5ef}
-#snf .snf-book:nth-child(3){background-color:#bdd9b4}
-#snf .snf-book:hover{transform:rotateZ(-3deg) rotateY(5deg) translateY(-4px);color:#171717}
-#snf .snf-book small{display:flex;justify-content:space-between;font:600 .85cqw/1 monospace;margin:0 10% 0 15%}
-#snf .snf-book strong{margin:0 9% 0 15%;display:block;font-size:1.5cqw;line-height:1.1;overflow-wrap:anywhere}
-#snf:lang(ru) .snf-book strong{font-size:.87cqw}
-#snf .snf-book svg{width:93%;margin-left:auto;height:auto;overflow:hidden;flex:none}
-#snf .snf-switch{display:flex;gap:.45cqw;align-items:center;margin-top:.7cqw;font:600 clamp(10px,.87cqw,13px)/1 monospace}
-#snf .snf-stage button{background:none;color:inherit;padding:0;cursor:pointer;border:none;display:grid;place-items:center;line-height:1}
-#snf .snf-switch button{font:400 22px/1 Arial;width:44px;height:40px}
-#snf .snf-switch button:hover{color:var(--accent)}
-#snf .snf-stage button:focus-visible{outline:2px solid #252222;outline-offset:3px}
-#snf .snf-letter{grid-column:3;grid-row:2;width:89%;margin:2cqw 0 3cqw -1cqw;transform:rotate(-4deg);background:#fffef9;box-shadow:0 2px 2px #39230c10,2px 8px 22px #4127031a;position:relative;padding:1.7cqw 1.8cqw 1.1cqw}
-#snf .snf-letter:before{content:'';width:30%;height:1.6cqw;position:absolute;top:-.8cqw;left:37%;background:#dfc99e82;transform:rotate(8deg)}
-#snf .snf-byline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(.72rem,1cqw,.95rem);font-weight:700;gap:5px;border-bottom:1px solid #cdc5b9;padding-bottom:7px}
-#snf .snf-byline span{font:500 11px/1 monospace;white-space:nowrap}
-#snf .snf-letter p{min-height:6.6em;margin-top:8px;font:italic 500 clamp(.97rem,1.47cqw,1.32rem)/1.32 Georgia,serif;color:#332c26}
-#snf .snf-letter[dir=rtl] p{font:500 clamp(.94rem,1.26cqw,1.19rem)/1.8 var(--font-body,sans-serif);min-height:7.2em}
-#snf .snf-sign{display:flex;align-items:center;justify-content:space-between;font:italic 1.7rem/1 "Segoe Script","Brush Script MT",Georgia,serif;letter-spacing:-.065em}
-#snf .snf-stage .snf-seal{width:48px;height:48px;transform:rotate(13deg);background:radial-gradient(#a32617,#ce3925 54%,#8c2619 59%,#de4833 65%,#ad281a 71%);border-radius:49% 53% 52% 45%;box-shadow:2px 3px 4px #46130045;color:#ffe4c5;font:700 19px/1 Georgia,serif;letter-spacing:-.1em;text-shadow:0 2px #5d1e16;transition:transform .3s ease}
-#snf .snf-stage .snf-seal:hover{transform:rotate(-9deg) scale(1.08)}
+#snf{--fg:#f1f6ff;--muted:#aec1d6;--surface:#08121f;--border:#24364b;--link:#58c7ff;background:var(--surface);color:var(--fg);font-family:var(--font-body,system-ui),sans-serif;font-size:16px;line-height:1.55;text-align:start;overflow-wrap:anywhere;isolation:isolate}
+html[data-theme=light] #snf{--fg:#081d37;--muted:#425a75;--surface:#f9fbfe;--border:#d1deeb;--link:#005fba}
+#snf *,#snf *::before,#snf *::after{box-sizing:border-box;min-width:0}
+#snf .dc-wrap{width:min(88%,1216px);margin-inline:auto}
+#snf :is(h1,h2,p){color:inherit;text-align:start;margin:0;padding:0;max-width:none;letter-spacing:normal}
+#snf :is(h1,h2){font-family:var(--font-disp,inherit);font-weight:750;text-wrap:balance}
+#snf a{display:inline-flex;gap:12px;align-items:center;font-weight:650;font-size:15px;line-height:1.5;color:inherit;text-decoration:none}
+#snf a:focus-visible{outline:3px solid #65ceff;outline-offset:4px}
+#snf .dc-locales{display:flex;flex-wrap:wrap;gap:22px;padding-block:16px}
+#snf .dc-locales [aria-current]{color:var(--link)}
+#snf .dc-hero{position:relative;overflow:hidden;background:#030b17;color:#fff;isolation:isolate;padding:0;margin:0}
+#snf .dc-aisle,#snf .dc-hero::before,#snf .dc-hero::after{position:absolute;inset:0;width:100%;height:100%;z-index:-3;object-fit:cover;pointer-events:none}
+#snf .dc-hero::before{content:'';z-index:-2;background:linear-gradient(90deg,rgba(3,10,22,.98) 0%,rgba(3,13,28,.93) 28%,rgba(4,17,34,.76) 44%,rgba(3,15,33,.12) 68%,rgba(4,14,30,.19) 90%,rgba(4,13,28,.54)),linear-gradient(0deg,#0614288a,transparent 58%)}
+#snf .dc-hero::after{content:'';z-index:1;background:linear-gradient(0deg,#071525d9,transparent 16%)}
+#snf .dc-grid{position:relative;display:grid;grid-template-columns:54% 46%;min-height:clamp(504px,41.5vw,606px)}
+#snf .dc-copy{position:relative;z-index:2;align-self:center;padding-block:clamp(62px,5.8vw,95px)}
+#snf .dc-eyebrow{display:flex;align-items:center;gap:14px;color:#7ad9ff;font-weight:650;font-size:14px;line-height:1.5}
+#snf .dc-eyebrow i{width:26px;height:13px;transform:skewX(-25deg);background:repeating-linear-gradient(90deg,#35bbff 0 5px,transparent 5px 10px);display:block}
+#snf:dir(ltr) .dc-eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+#snf #snf-name{font-size:clamp(42px,5.16vw,76px);line-height:1.13;color:#fff;margin:21px 0 12px}
+#snf:dir(ltr) #snf-name{letter-spacing:-.05em}
+#snf:dir(rtl) #snf-name{line-height:1.42;margin:12px 0 6px}
+#snf .dc-role{font-size:clamp(20px,1.66vw,26px);font-weight:540;line-height:1.52;color:#87cfff;text-wrap:balance}
+#snf .dc-copy p{font-size:clamp(16px,1.26vw,19px);line-height:1.72;color:#d0dce9;margin-block:22px 32px;max-width:545px;text-wrap:pretty}
+#snf:dir(rtl) p{line-height:2}
+#snf .dc-actions,#snf .dc-links{display:flex;gap:14px;flex-wrap:wrap}
+#snf .dc-actions a{justify-content:center;min-height:50px;border-radius:6px;padding:12px 22px;color:white}
+#snf .dc-primary{background:#0860d9;border:1px solid #2286ff}
+#snf .dc-primary:hover{background:#004fbf}
+#snf .dc-secondary{background:#0816278c;border:1px solid #9bb9d799}
+#snf .dc-secondary:hover{background:#173655;border-color:#a6ddff}
+#snf .dc-portrait{position:relative;align-self:stretch}
+#snf .dc-portrait img{display:block;position:absolute;inset-block-start:6%;left:50%;transform:translateX(-50%);height:118%;width:auto;max-width:none;filter:drop-shadow(0 10px 24px #020a1890)}
+#snf:dir(rtl) :is(.dc-aisle,.dc-dir),#snf:dir(rtl) .dc-hero::before{transform:scaleX(-1)}
+#snf:dir(rtl) .dc-portrait img{transform:translateX(-50%) scaleX(-1)}
+#snf .dc-index{background:#0b1c31;border-block:1px solid #253b54;color:#f8fbff}
+#snf .dc-index nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#snf .dc-index a{gap:18px;position:relative;min-height:95px;padding:20px clamp(20px,3vw,48px);font-size:clamp(15px,1.22vw,18px);font-weight:600;border-inline-start:1px solid #253b54}
+#snf .dc-index a:last-child{border-inline-end:1px solid #253b54}
+#snf .dc-index a:after{content:'';width:8px;height:8px;flex:none;border:solid #a2bcd5;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline-start:auto}
+#snf .dc-index a:hover,#snf .dc-index a:focus-visible{background:#122c48;box-shadow:inset 0 -3px #39bcff}
+#snf .dc-index svg{width:32px;height:32px;flex:none;stroke:#5fcdff;stroke-width:1.55;fill:none;stroke-linejoin:round}
+#snf section{scroll-margin-block-start:160px;padding:0;margin:0}
+#snf .dc-feature,#snf .dc-pair{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center;padding-block:clamp(48px,6.2vw,94px)}
+#snf .dc-pair{border-top:1px solid var(--border);align-items:start;position:relative}
+#snf .dc-pair:before{content:'';height:58%;width:1px;background:var(--border);position:absolute;top:21%;left:50%}
+#snf .dc-tag{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:650;color:var(--link)}
+#snf .dc-tag bdi{font:500 13px/1.1 monospace;padding-inline-end:13px;border-inline-end:1px solid var(--border)}
+#snf h2{font-size:clamp(26px,2.4vw,36px);line-height:1.3;margin:18px 0}
+#snf:dir(ltr) h2{letter-spacing:-.03em}
+#snf:dir(rtl) h2{line-height:1.6}
+#snf .dc-pair h2{font-size:clamp(22px,1.9vw,29px)}
+#snf section p{color:var(--muted);font-size:17px;line-height:1.82}
+#snf .dc-links{gap:14px 30px;margin-top:24px;color:var(--link)}
+#snf .dc-links a::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#snf:dir(rtl) .dc-links a::after{transform:rotate(-135deg)}
+#snf .dc-links a:hover{text-decoration:underline;text-underline-offset:5px}
+#snf .dc-machine{background:radial-gradient(ellipse at 50% 45%,#104482,#07172c 71%);border:1px solid #24416a;overflow:hidden;border-radius:10px}
+#snf .dc-machine svg{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:no-preference){
- #snf .snf-book{animation:snfTurn .45s ease-out}
- #snf .snf-portrait{animation:snfRise .7s ease-out}
- @keyframes snfTurn{from{transform:rotateY(70deg);opacity:.2}}
- @keyframes snfRise{from{translate:0 22px;opacity:0}}
+ #snf .dc-flow{animation:dcFlow 6s linear infinite}
+ @keyframes dcFlow{to{stroke-dashoffset:-256}}
+ #snf a{transition:background .22s,border-color .22s,box-shadow .22s}
 }
-#snf .snf-mobiletype{display:none}
-@media(max-width:980px){
- #snf .snf-stage{grid-template-columns:40% 60%;padding-bottom:32px;row-gap:25px}
- #snf .snf-art{position:relative;background:linear-gradient(transparent 65%,#e7e2d766);border-bottom:1px solid #d5cfbf;padding:4% 0 25%;overflow:hidden}
- #snf .snf-type{display:none}
- #snf .snf-mobiletype{display:block}
- #snf .snf-portrait{width:42%;max-height:none;bottom:-5%;left:50%}
- #snf .snf-intro{grid-column:1/-1;margin:0 6%;max-width:670px;justify-self:center}
- #snf .snf-shelf{grid-column:1;grid-row:3;align-self:center;margin:0}
- #snf .snf-book{width:23cqw;height:31cqw;max-width:148px;max-height:191px;padding:10% 0 5%}
- #snf .snf-book small{font-size:clamp(9px,2.3cqw,14px)}
- #snf .snf-book strong{font-size:clamp(13px,3.4cqw,23px)}
- #snf:lang(ru) .snf-book strong{font-size:min(2.1cqw,13px)}
- #snf .snf-switch{margin-top:8px;gap:0}
- #snf .snf-letter{grid-column:2;grid-row:3;margin:10px auto 10px 1%;padding:4cqw;max-width:350px;transform:rotate(-2deg)}
- #snf .snf-letter:before{height:15px;top:-7px}
- #snf .snf-letter p{min-height:8em}
- #snf .snf-letter[dir=rtl] p{min-height:10em}
- #snf .snf-sign{margin-top:8px;font-size:1.33rem}
- #snf .snf-byline span{font-size:9px}
+@media(max-width:1050px){
+ #snf .dc-wrap{width:91%}
+ #snf .dc-index a{gap:13px;padding:18px}
+ #snf .dc-portrait img{height:108%;top:auto;bottom:-13%}
+ #snf .dc-actions a{padding:10px 15px}
+ #snf .dc-copy{padding-block:52px}
+ #snf .dc-copy p{max-width:94%}
+ #snf .dc-feature,#snf .dc-pair{gap:6%}
+}
+@media(max-width:800px){
+ #snf .dc-wrap{width:min(89%,630px)}
+ #snf .dc-grid{display:flex;flex-direction:column-reverse}
+ #snf .dc-portrait{height:clamp(255px,70vw,355px)}
+ #snf .dc-portrait img{top:6%;bottom:auto;height:143%}
+ #snf .dc-aisle{height:clamp(320px,87vw,425px);object-position:70% 50%}
+ #snf .dc-hero::before{background:#03132129}
+ #snf .dc-hero::after{background:linear-gradient(transparent 62%,#030b17 100%);height:clamp(278px,74vw,375px)}
+ #snf .dc-copy{align-self:stretch;padding:10px 0 36px;background:linear-gradient(transparent,#030b17 26px);text-align:center}
+ #snf .dc-copy:before{content:'';position:absolute;inset:0 -16%;background:linear-gradient(transparent,#030b17 24px);z-index:-1}
+ #snf .dc-eyebrow,#snf .dc-actions{justify-content:center}
+ #snf .dc-copy #snf-name{font-size:clamp(33px,8.5vw,50px);margin:12px 0 5px;text-align:center}
+ #snf .dc-role{font-size:clamp(17px,4.4vw,21px)}
+ #snf .dc-copy p{margin:14px auto 23px;font-size:16px;line-height:1.72;text-align:center;max-width:510px}
+ #snf .dc-actions{gap:10px}
+ #snf .dc-actions a{min-height:46px;font-size:14px;padding:10px 13px;gap:9px}
+ #snf .dc-index nav{width:100%}
+ #snf .dc-index a{flex-direction:column;justify-content:flex-start;text-align:center;gap:10px;font-size:13px;padding:20px 8px;min-height:0}
+ #snf .dc-index a:after{display:none}
+ #snf .dc-index svg{width:26px;height:26px}
+ #snf .dc-feature,#snf .dc-pair{grid-template-columns:1fr;gap:32px;padding:40px 0}
+ #snf .dc-pair:before{display:none}
+ #snf .dc-pair section+section{padding-top:32px;border-top:1px solid var(--border)}
+ #snf section p{font-size:16px}
+ #snf section{scroll-margin-block-start:180px}
 }
 @media(max-width:380px){
- #snf .snf-stage{grid-template-columns:100%}
- #snf .snf-letter{grid-column:1;grid-row:4;margin:auto}
- #snf .snf-book{width:125px;height:165px}
- #snf .snf-book strong{font-size:17px}
- #snf:lang(ru) .snf-book strong{font-size:11px}
+ #snf .dc-actions a{width:100%}
+ #snf .dc-index a{font-size:12px}
 }
-
 </style>
 @endpush
 @section('content')
 <article id="snf" aria-labelledby="snf-name">
   @if(isset($founderLinks))
-  <nav dir="ltr" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px">
-    @foreach($founderLinks as $code => $href)
+    <nav class="dc-wrap dc-locales" dir="ltr">
+      @foreach($founderLinks as $code => $href)
       <a href="{{ $href }}" lang="{{ $code }}" hreflang="{{ $code }}" @if($code === $locale) aria-current="page" @endif>{{ strtoupper($code) }}</a>
-    @endforeach
-  </nav>
+      @endforeach
+    </nav>
   @endif
-  @php $reading = in_array($locale, ['fa','ar']) ? 'rtl' : 'ltr'; @endphp
-  <div class="snf-paper">
-    <div class="snf-stage" dir="ltr">
-      <div class="snf-art">
-        <svg class="snf-type" viewBox="0 0 1200 440" aria-hidden="true" direction="ltr">
-          <defs>
-            <g id="snf-type-lines">
-              <text x="30" y="214" font-size="255" textLength="838" lengthAdjust="spacingAndGlyphs">EHSAN</text>
-              <text x="30" y="416" font-size="250" textLength="1125" lengthAdjust="spacingAndGlyphs">EBRAHIMI</text>
-            </g>
-            <clipPath id="snf-ink"><circle data-spot cx="109" cy="142" r="0"/></clipPath>
-          </defs>
-          <use href="#snf-type-lines" stroke="#262321" stroke-width="1.7" fill="none"/>
-          <use href="#snf-type-lines" fill="#ef4425" clip-path="url(#snf-ink)"/>
-        </svg>
-        <svg class="snf-type snf-mobiletype" viewBox="0 0 1200 513" aria-hidden="true" direction="ltr" stroke="#262321" stroke-width="2.2" fill="none">
-          <text x="30" y="238" font-size="290" textLength="1115" lengthAdjust="spacingAndGlyphs">EHSAN</text>
-          <text x="30" y="484" font-size="290" textLength="1115" lengthAdjust="spacingAndGlyphs">EBRAHIMI</text>
-        </svg>
-        <img class="snf-portrait" src="/assets/img/ehsan-ebrahimi-founding.webp" alt="{{ $f['name'] }}" width="1024" height="1536" fetchpriority="high">
-      </div>
-      <div class="snf-intro" dir="{{ $reading }}">
-        <span class="snf-role">{{ $f['role'] }}</span>
-        <h1 id="snf-name">{{ $f['name'] }}</h1>
+  <div class="dc-hero">
+    <img class="dc-aisle" aria-hidden="true" alt="" src="/assets/img/founder-datacenter.webp" width="1942" height="809" fetchpriority="high">
+    <div class="dc-wrap dc-grid">
+      <div class="dc-copy">
+        <div class="dc-eyebrow"><i aria-hidden="true"></i>{{ $f['leadership'] }}</div>
+        <h1 id="snf-name">{{ $f['displayName'] }}</h1>
+        <div class="dc-role">{{ $f['role'] }}</div>
         <p>{{ $f['bio'] }}</p>
-        <div class="snf-actions">
-          <a class="snf-cta" href="{{ $in }}" rel="me noopener" target="_blank">{{ $f['profile'] }} <span aria-hidden="true">↗</span></a>
+        <div class="dc-actions">
+          <a class="dc-primary" href="{{ $in }}" target="_blank" rel="noopener me" dir="ltr">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 0h-17A3.5 3.5 0 0 0 0 3.5v17A3.5 3.5 0 0 0 3.5 24h17a3.5 3.5 0 0 0 3.5-3.5v-17A3.5 3.5 0 0 0 20.5 0ZM7.5 20H4V9h3.5ZM5.75 7.4a2 2 0 1 1 0-4 2 2 0 0 1 0 4ZM20.5 20h-3.4v-5.45c0-1.3-.17-2.95-1.94-2.95-1.8 0-2.16 1.4-2.16 2.85V20H9.6V9h3.26v1.5h.06a3.6 3.6 0 0 1 3.29-1.8c3.5 0 4.29 2.15 4.29 5.2Z"/></svg>
+            LinkedIn <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+          </a>
+          <a class="dc-secondary" href="{{ $prefix }}/contact">{{ $f['contact'] }}
+            <svg class="dc-dir" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 10h17m-7-7 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="dc-portrait">
+        <img src="/assets/img/ehsan-ebrahimi-founding.webp" width="1024" height="1536" alt="{{ $f['name'] }}" fetchpriority="high">
+      </div>
+    </div>
+  </div>
+  <div class="dc-index">
+    <nav class="dc-wrap">
+      <a href="#snf-cloud">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="10" rx="2"/><rect x="3" y="18" width="26" height="10" rx="2"/><path d="M7 9h2m3 0h2m-7 14h2m3 0h2m5-14h6m-6 14h6"/></svg>
+        <span>{{ $f['cloud'] }}</span>
+      </a>
+      <a href="#snf-plant">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28V4h5l1 12 10-6v6l10-6v18ZM8 22h3m4 0h3m4 0h3"/></svg>
+        <span>{{ $f['plant'] }}</span>
+      </a>
+      <a href="#snf-research">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 10 5v12l-10 5-10-5V10Zm0 0v11m10 6-10-6-10 6"/><g fill="#0b1c31"><circle cx="16" cy="5" r="3"/><circle cx="6" cy="10" r="2.6"/><circle cx="26" cy="10" r="2.6"/><circle cx="16" cy="16" r="3"/><circle cx="6" cy="22" r="2.6"/><circle cx="26" cy="22" r="2.6"/><circle cx="16" cy="27" r="2.6"/></g></svg>
+        <span>{{ $f['research'] }}</span>
+      </a>
+    </nav>
+  </div>
+  <div class="dc-wrap">
+    <section class="dc-feature" id="snf-cloud">
+      <div>
+        <div class="dc-tag"><bdi>01</bdi>{{ $f['cloud'] }}</div>
+        <h2>{{ $f['cloudHeading'] }}</h2>
+        <p>{{ $f['cloudText'] }}</p>
+        <div class="dc-links">
+          <a href="{{ $prefix }}/gpu">{{ $f['gpu'] }}</a>
           <a href="{{ $prefix }}/about">{{ $f['about'] }}</a>
         </div>
       </div>
-      <div class="snf-shelf" role="group" aria-label="{{ $f['selected'] }}">
-        <div class="snf-volumes" aria-live="polite">
-          @foreach(['cloud','plant','research'] as $j => $anchor)
-            <a class="snf-book" href="#snf-{{ $anchor }}" aria-label="{{ $f['explore'].' · '.$f['cover'.($j+1)] }}" @if($j) hidden @endif>
-              <small>SN / 0{{ $j+1 }} <span>↗</span></small>
-              <strong dir="{{ $reading }}">{{ $f['cover'.($j+1)] }}</strong>
-              <svg viewBox="0 0 150 102" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
-                @for($i=0;$i<15;$i++)
-                  @if($j===0)
-                    <path d="M7 {{ 31+$i*3 }}l68 -27 68 27 -68 26z"/>
-                  @elseif($j===1)
-                    <path d="M{{ 2+$i*10 }} 101q-42 -46 0 -49t0 -51"/>
-                  @else
-                    <ellipse cx="75" cy="51" rx="59" ry="15" transform="rotate({{ $i*9-65 }} 75 51)"/>
-                  @endif
-                @endfor
-              </svg>
-            </a>
-          @endforeach
-        </div>
-        <div class="snf-switch" hidden>
-          <button type="button" aria-label="{{ $f['prev'] }}" data-prev>←</button>
-          <span data-vol>01 / 03</span>
-          <button type="button" aria-label="{{ $f['next'] }}" data-next>→</button>
-        </div>
+      <div class="dc-machine" dir="ltr" aria-hidden="true">
+        <svg viewBox="0 0 540 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dc-top" x2=".82" y2="1"><stop stop-color="#1b68c7"/><stop offset="1" stop-color="#0b2446"/></linearGradient>
+            <linearGradient id="dc-side"><stop stop-color="#16396d"/><stop offset="1" stop-color="#07142b"/></linearGradient>
+            <linearGradient id="dc-edge"><stop stop-color="#60f5ff"/><stop offset="1" stop-color="#217bff"/></linearGradient>
+            <pattern id="dc-slots" width="8" height="4" patternUnits="userSpaceOnUse"><path d="M1 2h5" stroke="#5286b9" stroke-width="1.5"/></pattern>
+            <pattern id="dc-mesh" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" stroke="#539bff" stroke-width=".6" opacity=".3"/></pattern>
+            <g id="dc-host" stroke-linejoin="round" stroke-width="1">
+              <path d="M-132 0 0-66 132 0 0 66Z" fill="url(#dc-top)" stroke="#539fff"/>
+              <path d="M-132 0 0 66V92L-132 26Z" fill="#0b1b32" stroke="#4378b3"/>
+              <path d="M132 0 0 66V92L132 26Z" fill="url(#dc-side)" stroke="#36699e"/>
+              <path d="M-125 8l84 42v14l-84-42zm250 0L42 50v14l83-42z" fill="url(#dc-slots)"/>
+              <path d="M-33 57l23 11m20 0 23-11" stroke="#6cf5ff" stroke-width="3"/>
+              <path d="M-131 0 0 66 131 0" stroke="url(#dc-edge)" stroke-width="2"/>
+            </g>
+            <path id="dc-trace" d="M0 64l93 47h45l78 39M0 110l120 60h56l65 32M0 246l83-42h52l52-26M0 284l124-62h42l52-26M70 310l116-58h24l52-26"/>
+          </defs>
+          <rect width="540" height="310" fill="url(#dc-mesh)"/>
+          <g stroke="#3b8aff" opacity=".75"><use href="#dc-trace"/><use href="#dc-trace" transform="translate(540 0) scale(-1 1)"/></g>
+          <g stroke="#61e2ff" stroke-width="2" stroke-dasharray="4 124" class="dc-flow"><use href="#dc-trace"/><use href="#dc-trace" transform="translate(540 0) scale(-1 1)"/></g>
+          <g fill="#7ef7ff" stroke="#2276d4" stroke-width="2"><circle cx="93" cy="111" r="4"/><circle cx="457" cy="204" r="4"/><circle cx="120" cy="170" r="4"/><circle cx="354" cy="252" r="4"/></g>
+          <path d="m113 204 157 78 157-78-157-78z" stroke="#3c99ff" stroke-dasharray="4 4"/>
+          <use href="#dc-host" x="270" y="174"/><use href="#dc-host" x="270" y="132"/><use href="#dc-host" x="270" y="90"/>
+          <g transform="matrix(1 .5 -1 .5 270 90)" stroke="#43daff">
+            <rect x="-55" y="-55" width="110" height="110" stroke-dasharray="2 5" stroke-width="8"/>
+            <rect x="-46" y="-46" width="92" height="92" rx="5" fill="#072554" stroke-width="2"/>
+            <rect x="-36" y="-36" width="72" height="72" rx="4" fill="url(#dc-top)"/>
+            <text text-anchor="middle" x="0" y="7" stroke="none" fill="#e1fcff" font-family="monospace" font-size="24" font-weight="bold">GPU</text>
+          </g>
+        </svg>
       </div>
-      <div class="snf-letter" dir="{{ $reading }}">
-        <div class="snf-byline">{{ $f['journal'] }}<span dir="ltr" data-page>01 / 03</span></div>
-        <p data-lines data-second="{{ $f['note2'] }}" data-third="{{ $f['note3'] }}" aria-live="polite">{{ $f['note1'] }}</p>
-        <div class="snf-sign" dir="ltr"><span aria-hidden="true">Ehsan</span><button hidden class="snf-seal" type="button" aria-label="{{ $f['nextNote'] }}" title="{{ $f['nextNote'] }}">EE</button></div>
-      </div>
+    </section>
+    <div class="dc-pair">
+      <section id="snf-plant">
+        <div class="dc-tag"><bdi>02</bdi>{{ $f['plant'] }}</div>
+        <h2>{{ $f['plantHeading'] }}</h2>
+        <p>{{ $f['plantText'] }}</p>
+      </section>
+      <section id="snf-research">
+        <div class="dc-tag"><bdi>03</bdi>{{ $f['research'] }}</div>
+        <h2>{{ $f['thesis'] }}</h2>
+        <p>{{ $f['thesisText'] }}</p>
+      </section>
     </div>
-  </div>
-  <div class="snf-lower">
-  <section class="snf-block" id="snf-work">
-    <h2>{{ $f['craft'] }}</h2>
-    <div class="snf-work">
-      <div id="snf-cloud">
-        <svg class="snf-icon" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="34" height="12" rx="3"/><rect x="3" y="23" width="34" height="12" rx="3"/><path d="M9 11h4m-4 18h4m8-18h10M21 29h10M20 17v6"/></svg>
-        <h3>{{ $f['cloud'] }}</h3><p>{{ $f['cloudText'] }}</p>
-        <a style="margin-top:14px" href="{{ $prefix }}/gpu">{{ $f['gpu'] }}</a>
-      </div>
-      <div id="snf-plant">
-        <svg class="snf-icon" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 35V5h6l2 15 12-9v9l12-9v24zM10 28h5m3 0h5m3 0h5"/></svg>
-        <h3>{{ $f['plant'] }}</h3><p>{{ $f['plantText'] }}</p>
-      </div>
-    </div>
-  </section>
-  <section class="snf-block snf-grid snf-essay" id="snf-research">
-    <div><span class="snf-k">{{ $f['research'] }}</span><h2>{{ $f['thesis'] }}</h2></div>
-    <p>{{ $f['thesisText'] }}</p>
-  </section>
-  <section class="snf-grid snf-lab" aria-labelledby="snf-lab-title">
-    <div>
-      <span class="snf-k">{{ $f['lab'] }}</span><h2 id="snf-lab-title">{{ $f['question'] }}</h2>
-      <p>{{ $f['demo'] }}</p><p class="snf-note">{{ $f['note'] }}</p>
-    </div>
-    <div>
-      <label class="snf-row" for="snf-load">{{ $f['batches'] }}<b data-count>90</b></label>
-      <input id="snf-load" type="range" min="15" max="270" step="15" value="90" disabled>
-      <div class="snf-row">{{ $f['work'] }}<b><span data-duration>30</span> {{ $seconds }}</b></div>
-      <div class="snf-track"><i data-work style="width:33.333%"></i></div>
-      <div class="snf-row">{{ $f['boot'] }}<b><span data-boot>45</span> {{ $seconds }}</b></div>
-      <div class="snf-track"><i style="width:50%"></i></div>
-      <output for="snf-load" class="snf-result" data-before="{{ $f['sooner'] }}" data-tie="{{ $f['equal'] }}" data-after="{{ $f['later'] }}">{{ $f['sooner'] }}</output>
-    </div>
-  </section>
-  <div class="snf-block snf-end"><h2>{{ $f['invitation'] }}</h2><a class="snf-cta" href="{{ $prefix }}/contact">{{ $f['contact'] }}</a></div>
   </div>
 </article>
-<script>
-(()=>{
- const root=document.getElementById('snf'), get=q=>root.querySelector(q);
- const slider=get('#snf-load'), out=get('output'), fmt=new Intl.NumberFormat(document.documentElement.lang || 'en');
- function render(){
-    const batches=Number(slider.value), duration=batches/3;
-    get('[data-count]').textContent=fmt.format(batches);
-    get('[data-duration]').textContent=fmt.format(duration);
-    get('[data-boot]').textContent=fmt.format(45);
-    get('[data-work]').style.width=(duration/90*100)+'%';
-    out.textContent=out.dataset[duration<45?'before':duration>45?'after':'tie'];
- }
- slider.addEventListener('input',render);render();slider.disabled=false;
- const stage=get('.snf-stage'), spot=get('[data-spot]'), art=get('.snf-type');
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const books=Array.from(root.querySelectorAll('.snf-book')), page=get('[data-lines]');
- const notes=[page.textContent,page.dataset.second,page.dataset.third];
- let vol=0, note=0, tick;
- const counter=i=>'0'+(i+1)+' / 03';
- function turn(step){
-   books[vol].hidden=true;
-   vol=(vol+step+books.length)%books.length;
-   books[vol].hidden=false;
-   get('[data-vol]').textContent=counter(vol);
- }
- function write(){
-   clearInterval(tick);
-   const full=notes[note], chars=Array.from(full);
-   page.setAttribute('aria-label',full);
-   if(reduce.matches){page.textContent=full;return}
-   let i=0;
-   page.setAttribute('aria-busy','true');
-   page.textContent='';
-   tick=setInterval(()=>{
-     page.textContent+=chars[i++];
-     if(i===chars.length){clearInterval(tick);page.removeAttribute('aria-busy')}
-   },19);
- }
- get('.snf-switch').hidden=false;
- get('[data-next]').addEventListener('click',()=>turn(1));
- get('[data-prev]').addEventListener('click',()=>turn(-1));
- get('.snf-seal').hidden=false;
- get('.snf-seal').addEventListener('click',()=>{
-   note=(note+1)%notes.length;
-   get('[data-page]').textContent=counter(note);
-   write();
- });
- if('IntersectionObserver' in window){
-   const observer=new IntersectionObserver(entries=>{
-     if(entries[0].isIntersecting){observer.disconnect();write()}
-   });
-   observer.observe(page);
- }
- if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-   stage.addEventListener('pointermove',ev=>{
-     if(reduce.matches)return;
-     const m=art.getScreenCTM();
-     if(!m)return;
-     const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse());
-     spot.setAttribute('cx',p.x);spot.setAttribute('cy',p.y);spot.setAttribute('r',118);
-   });
-   stage.addEventListener('pointerleave',()=>spot.setAttribute('r',0));
- }
-
-})();
-</script>
 @endsection
