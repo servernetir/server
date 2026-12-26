@@ -25,7 +25,19 @@
     "later": "وقتی سرور جدید آماده شود هنوز کار باقی مانده است. حالا باید انرژی راه‌اندازی را هم در نظر گرفت.",
     "equal": "سرور جدید درست لحظه پایان کار آماده می‌شود.",
     "note": "این مثال فرضی است. برای سنجش صرفه‌جویی انرژی باید توان مصرفی و مدت اجرای واقعی را اندازه گرفت.",
-    "invitation": "برای همکاری پژوهشی یا گفتگو درباره زیرساخت ابری با من در ارتباط باشید."
+    "invitation": "برای همکاری پژوهشی یا گفتگو درباره زیرساخت ابری با من در ارتباط باشید.",
+    "selected": "منتخب پروژه‌ها",
+    "cover1": "ابر",
+    "cover2": "صنعت",
+    "cover3": "پژوهش",
+    "prev": "پروژه قبلی",
+    "next": "پروژه بعدی",
+    "explore": "مشاهده",
+    "journal": "یادداشت‌های احسان",
+    "nextNote": "یادداشت بعدی",
+    "note1": "از لحظه سفارش سرور زمان می‌گیرم تا وقتی که مشتری بتواند اولین پردازش را اجرا کند.",
+    "note2": "پیش از طراحی یک فرایند، قدم‌به‌قدم آن را با کسانی که هر روز انجامش می‌دهند مرور می‌کنم.",
+    "note3": "اگر کار زودتر از راه‌اندازی سرور تازه تمام شود، اضافه کردن آن چه سودی دارد؟"
   },
   "en": {
     "name": "Jafar (Ehsan) Ebrahimi",
@@ -53,7 +65,19 @@
     "later": "There’s still work left when the server starts. The next question is how much energy it takes to bring it online.",
     "equal": "The new server becomes available just as the job finishes.",
     "note": "This is an illustrative model. Measuring energy savings requires actual power and runtime data.",
-    "invitation": "Get in touch to discuss research collaborations or cloud infrastructure."
+    "invitation": "Get in touch to discuss research collaborations or cloud infrastructure.",
+    "selected": "Selected work",
+    "cover1": "Cloud",
+    "cover2": "Industry",
+    "cover3": "Research",
+    "prev": "Previous project",
+    "next": "Next project",
+    "explore": "Explore",
+    "journal": "Notes from Ehsan",
+    "nextNote": "Next note",
+    "note1": "I start the clock when a customer orders a server. I stop it when their first job runs.",
+    "note2": "Before I design a workflow, I walk through it with the people who use it.",
+    "note3": "If a task ends before a new server starts, what did we gain by adding one?"
   },
   "tr": {
     "name": "Jafar (Ehsan) Ebrahimi",
@@ -81,7 +105,19 @@
     "later": "Yeni sunucu açıldığında hâlâ iş var. Şimdi açılış için harcanacak enerjiyi de hesaba katmalıyız.",
     "equal": "Yeni sunucu tam iş bittiği anda hazır oluyor.",
     "note": "Bu örnek varsayımsaldır. Enerji tasarrufunu ölçmek için gerçek güç ve süre verileri gerekir.",
-    "invitation": "Araştırma iş birliği veya bulut altyapısı hakkında görüşmek için bana ulaşın."
+    "invitation": "Araştırma iş birliği veya bulut altyapısı hakkında görüşmek için bana ulaşın.",
+    "selected": "Seçili projeler",
+    "cover1": "Bulut",
+    "cover2": "Sanayi",
+    "cover3": "Araştırma",
+    "prev": "Önceki proje",
+    "next": "Sonraki proje",
+    "explore": "İncele",
+    "journal": "Ehsan’ın notları",
+    "nextNote": "Sonraki not",
+    "note1": "Müşteri sunucu siparişi verdiğinde süreyi başlatırım. İlk işi çalıştığında durdururum.",
+    "note2": "Bir iş akışını tasarlamadan önce onu her gün kullananlarla birlikte adım adım incelerim.",
+    "note3": "İş yeni sunucu açılmadan biterse sunucu eklemenin ne faydası var?"
   },
   "az": {
     "name": "Jafar (Ehsan) Ebrahimi",
@@ -109,7 +145,19 @@
     "later": "Yeni server hazır olanda hələ iş qalır. İndi onu işə salmaq üçün sərf edilən enerjini də nəzərə almaq lazımdır.",
     "equal": "Yeni server işin bitdiyi anda hazır olur.",
     "note": "Bu, şərti nümunədir. Enerji qənaətini ölçmək üçün faktiki güc və icra müddəti lazımdır.",
-    "invitation": "Tədqiqatda əməkdaşlıq və ya bulud infrastrukturu barədə danışmaq üçün mənimlə əlaqə saxlayın."
+    "invitation": "Tədqiqatda əməkdaşlıq və ya bulud infrastrukturu barədə danışmaq üçün mənimlə əlaqə saxlayın.",
+    "selected": "Seçilmiş layihələr",
+    "cover1": "Bulud",
+    "cover2": "Sənaye",
+    "cover3": "Tədqiqat",
+    "prev": "Əvvəlki layihə",
+    "next": "Növbəti layihə",
+    "explore": "Bax",
+    "journal": "Ehsanın qeydləri",
+    "nextNote": "Növbəti qeyd",
+    "note1": "Müştəri server sifariş edəndə vaxtı ölçməyə başlayıram. İlk tapşırıq işə düşəndə dayanıram.",
+    "note2": "İş axınını layihələndirməzdən əvvəl onu hər gün istifadə edənlərlə addım-addım nəzərdən keçirirəm.",
+    "note3": "Yeni server hazır olmadan iş bitirsə, onu əlavə etməyin nə faydası var?"
   },
   "ru": {
     "name": "Джафар (Эхсан) Эбрахими",
@@ -137,7 +185,19 @@
     "later": "Когда сервер запустится, часть работы ещё останется. Теперь нужно учесть затраты энергии на запуск.",
     "equal": "Новый сервер будет готов в момент завершения задачи.",
     "note": "Это условный пример. Для оценки экономии энергии нужны замеры мощности и времени выполнения.",
-    "invitation": "Свяжитесь со мной, чтобы обсудить совместные исследования или облачную инфраструктуру."
+    "invitation": "Свяжитесь со мной, чтобы обсудить совместные исследования или облачную инфраструктуру.",
+    "selected": "Избранные проекты",
+    "cover1": "Облако",
+    "cover2": "Промышленность",
+    "cover3": "Наука",
+    "prev": "Предыдущий проект",
+    "next": "Следующий проект",
+    "explore": "Подробнее",
+    "journal": "Заметки Эхсана",
+    "nextNote": "Следующая заметка",
+    "note1": "Я запускаю таймер, когда клиент заказывает сервер, и останавливаю его, когда запускается первая задача.",
+    "note2": "Прежде чем проектировать процесс, я прохожу все его этапы с теми, кто работает с ним каждый день.",
+    "note3": "Если задача завершится до запуска нового сервера, что даст его добавление?"
   },
   "fr": {
     "name": "Jafar (Ehsan) Ebrahimi",
@@ -165,7 +225,19 @@
     "later": "Il reste du travail au démarrage du serveur. Il faut alors tenir compte de l’énergie nécessaire à son lancement.",
     "equal": "Le nouveau serveur est prêt au moment où le traitement se termine.",
     "note": "Ce modèle est illustratif. Pour mesurer les économies d’énergie, il faut relever la puissance et la durée réelles.",
-    "invitation": "Échangeons sur vos projets de recherche ou sur l’infrastructure cloud."
+    "invitation": "Échangeons sur vos projets de recherche ou sur l’infrastructure cloud.",
+    "selected": "Projets choisis",
+    "cover1": "Cloud",
+    "cover2": "Industrie",
+    "cover3": "Recherche",
+    "prev": "Projet précédent",
+    "next": "Projet suivant",
+    "explore": "Découvrir",
+    "journal": "Carnet d’Ehsan",
+    "nextNote": "Note suivante",
+    "note1": "Je lance le chronomètre à la commande du serveur. Je l’arrête au premier calcul du client.",
+    "note2": "Avant de concevoir un processus, je le parcours avec les personnes qui le vivent au quotidien.",
+    "note3": "Si le calcul se termine avant le démarrage du nouveau serveur, à quoi a servi son ajout ?"
   },
   "ar": {
     "name": "جعفر (إحسان) إبراهيمي",
@@ -193,6 +265,18 @@
     "later": "عندما يصبح الخادم جاهزًا يتبقى بعض العمل. علينا الآن مراعاة الطاقة التي يستهلكها بدء التشغيل.",
     "equal": "يصبح الخادم الجديد جاهزًا لحظة انتهاء العمل.",
     "note": "هذا مثال افتراضي. يتطلب قياس التوفير في الطاقة بيانات فعلية عن القدرة الكهربائية وزمن التشغيل.",
-    "invitation": "تواصل معي لمناقشة التعاون البحثي أو البنية التحتية السحابية."
+    "invitation": "تواصل معي لمناقشة التعاون البحثي أو البنية التحتية السحابية.",
+    "selected": "مشاريع مختارة",
+    "cover1": "السحابة",
+    "cover2": "الصناعة",
+    "cover3": "البحث",
+    "prev": "المشروع السابق",
+    "next": "المشروع التالي",
+    "explore": "استكشف",
+    "journal": "ملاحظات إحسان",
+    "nextNote": "الملاحظة التالية",
+    "note1": "أبدأ حساب الوقت عندما يطلب العميل خادمًا، وأتوقف عندما تنطلق مهمته الأولى.",
+    "note2": "قبل أن أصمم سير عمل، أراجعه خطوة بخطوة مع من يستخدمونه كل يوم.",
+    "note3": "إذا انتهت المهمة قبل بدء تشغيل الخادم الجديد، فما الذي كسبناه من إضافته؟"
   }
 }
