@@ -1,0 +1,26 @@
+--- a/website/app/Support/PublicMenuPages.php
++++ b/website/app/Support/PublicMenuPages.php
+@@ -61,6 +61,7 @@
+             'aistudio' => ['/ai/studio','ai.studio',[]],
+             'careers' => ['/careers', 'careers', []],
+             'about' => ['/about', 'about', []],
++            'founder' => ['/founder', 'founder', []],
+             'platformdocs' => ['/developers/platform', 'developers.platform', []],
+             'dnslookup' => ['/dns-lookup', 'hub.dns', []],
+             'networkscan' => ['/network-scan', 'hub.network', []],
+@@ -175,6 +176,7 @@
+             'en.ai.studio' => trans()->hasForLocale('studio_landing.meta_title', $locale) && app(\App\Services\Studio\StudioAuthorization::class)->configured(),
+             'en.careers' => self::careersReady($locale),
+             'en.about' => self::aboutPage($locale) !== null,
++            'en.founder' => is_file(resource_path('content/founder.json')) && view()->exists('pages.founder'),
+             'en.developers.platform' => self::platformReady($locale),
+             'en.blog.index', 'en.docs.index', 'en.knowledge' => filled(config('menu-reading.'.$locale.'.groups.blog')) && filled(config('menu-reading.'.$locale.'.groups.docs')),
+             'en.servers.index' => trans()->hasForLocale('shop_seo.servers_hub_title', $locale),
+@@ -373,6 +375,7 @@
+             'en.ai.studio' => app()->call([app(\App\Http\Controllers\Ai\StudioLandingController::class), '__invoke']),
+             'en.careers' => app(CareersController::class)->show(),
+             'en.about' => view('pages.content', ['slug' => 'about', 'page' => self::aboutPage(app()->getLocale())]),
++            'en.founder' => view('pages.founder'),
+             'en.developers.platform' => view('pages.developers-platform'),
+             'en.blog.index' => app(\App\Http\Controllers\BlogController::class)->index(request()),
+             'en.docs.index', 'en.knowledge' => view('pages.menu-reading', [

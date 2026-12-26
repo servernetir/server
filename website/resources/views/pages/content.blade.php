@@ -17,6 +17,12 @@
 </section>
 
 @if($slug === 'about')
+  @php
+      $founderCopy = json_decode(file_get_contents(resource_path('content/founder.json')), true, 16, JSON_THROW_ON_ERROR)[$loc];
+  @endphp
+  <div class="container" style="text-align:center;margin:0 auto 32px">
+    <a class="btn btn-glass" style="white-space:normal;height:auto" href="{{ ($loc === 'fa' ? '' : '/'.$loc).'/founder' }}">{{ $founderCopy['name'] }} · {{ $founderCopy['role'] }}</a>
+  </div>
   {{-- آمار --}}
   <section class="section" style="padding-top:10px;padding-bottom:30px">
     <div class="container">

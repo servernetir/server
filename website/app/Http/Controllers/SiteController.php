@@ -267,6 +267,11 @@ class SiteController extends Controller
         };
 
         $add('home');
+        if (! is_file(base_path('routes/international-market.php'))) {
+            foreach (FounderController::EXTRA as $language) {
+                $urls[] = ['loc' => route($language.'.founder'), 'lastmod' => null];
+            }
+        }
         // /domains صفحهٔ فرودِ «ثبت دامنه» با کلیدواژهٔ ارزشمند است و جا افتاده بود
         $add('domain.search');
         // اولین اجرای site:gate روی سرور (۳ شهریور) این را به‌عنوان RG-SITEMAP-04
@@ -277,7 +282,7 @@ class SiteController extends Controller
         // ⚠️ webdesign عمداً در **منو** نیست ولی در نقشهٔ سایت **هست** — این دو
         //    یکی نیستند. صفحه‌ای که از هیچ‌جای سایت لینک نمی‌شود، بدونِ نقشه ممکن
         //    است هرگز ایندکس نشود، و کلِ هدفش ورودیِ ارگانیکِ محلی است.
-        foreach (['contact', 'knowledge', 'about', 'privacy', 'terms', 'aup', 'speed', 'abuse', 'developers', 'careers', 'status', 'sla', 'webdesign', 'badge'] as $n) {
+        foreach (['contact', 'knowledge', 'about', 'founder', 'privacy', 'terms', 'aup', 'speed', 'abuse', 'developers', 'careers', 'status', 'sla', 'webdesign', 'badge'] as $n) {
             $add($n);
         }
 
