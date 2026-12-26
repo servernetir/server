@@ -1026,7 +1026,7 @@ class BaleAdminBotTest extends TestCase
 
         $this->assertSame('pending', $r->fresh()->status,
             'رسید بسته شد در حالی که پول به هیچ فاکتوری ننشست');
-        $this->assertStringContainsString('قابلِ پرداخت نیست', $this->outbox());
+        $this->assertStringContainsString('قابل پرداخت نیست', $this->outbox());
     }
 
     /** صفحهٔ تأیید باید نام مشتری و مبلغ را نشان دهد — تنها جای دیدنش روی گوشی */
