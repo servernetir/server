@@ -30,11 +30,11 @@ class BaleSender
     public function studioMenu(string $chatId, string $text, ?string $ownerNonce = null): bool
     {
         $home = 'https://servernet.cloud/bale/hermes';
-        $panel = 'https://console.servernet.cloud/account/';
         $rows = [
             [['text' => '✦ باز کردن استودیوی من', 'web_app' => ['url' => $home]]],
-            [['text' => 'سرویس‌های من', 'url' => $panel.'services'], ['text' => 'دامنه‌ها', 'url' => $panel.'domains']],
-            [['text' => 'تیکت‌ها', 'url' => $panel.'tickets'], ['text' => 'اتصال بله', 'url' => $panel.'bale-studio']],
+            [['text' => 'سرویس‌های من', 'callback_data' => 'sn:services'], ['text' => 'دامنه‌ها', 'callback_data' => 'sn:domains']],
+            [['text' => 'تیکت‌ها', 'callback_data' => 'sn:tickets'], ['text' => 'کیف پول', 'callback_data' => 'sn:wallet']],
+            [['text' => 'اتصال بله', 'callback_data' => 'sn:account'], ['text' => 'به‌روزرسانی', 'callback_data' => 'sn:home']],
         ];
         if ($ownerNonce !== null && preg_match('/\A[a-f0-9]{48}\z/', $ownerNonce)) {
             $rows = [[['text' => 'مدیریت آراز', 'web_app' => ['url' => $home.'?manage='.$ownerNonce]]]];
@@ -43,7 +43,7 @@ class BaleSender
             'reply_markup' => ['inline_keyboard' => $rows]])) {
             return true;
         }
-        return $this->send($chatId, $text."\n".($ownerNonce ? 'برای مدیریت از منوی ربات استفاده کن.' : 'در بله «باز کردن» را بزن یا وارد https://studio.servernet.cloud شو.'));
+        return $this->send($chatId, $text."\n".($ownerNonce ? 'برای مدیریت از منوی ربات استفاده کن.' : 'برای استودیو «باز کردن» را بزن. تیکت‌ها با /tickets و سرویس‌ها با /services در دسترس‌اند.'));
     }
 
     public function send(string $chatId, string $text): bool

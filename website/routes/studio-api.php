@@ -31,3 +31,9 @@ if (!class_exists(\App\Http\Controllers\HermesMiniAppController::class)) {
 Route::post('/api/studio/bale/entry', [\App\Http\Controllers\Ai\BaleStudioController::class, 'entry'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, \App\Http\Middleware\PageCache::class])
     ->middleware('throttle:30,1');
+
+Route::post('/api/studio/bale/inline', [\App\Http\Controllers\Ai\BaleStudioController::class, 'inline'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \App\Http\Middleware\PageCache::class])
+    ->middleware('throttle:100,1');

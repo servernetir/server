@@ -70,16 +70,26 @@ final class StudioLink
         $customer = Customer::find($link['id']);
         // Neither a webhook nor a server-to-server exchange proves an end-user IP.
         abort_unless($customer && $customer->isActive() && $customer->ip_restriction_mode !== 'enforce', 403);
+        if (isset($link['source'])) {
+            abort_unless($customer->phone_verified_at && hash_equals($link['phone'], $this->key('number', (string) $customer->phone)), 403);
+            if ($link['source'] === 'owner') {
+                abort_unless(app(BaleAccount::class)->owner($link['chat'])?->id === $customer->id, 403);
+            }
+        }
         return $customer;
     }
 
-    public function link(Customer $customer, string $chat, bool $notify): array
+    public function link(Customer $customer, string $chat, bool $notify, string $source = 'panel'): array
     {
-        return Cache::lock('bs:pairing', 20)->block(3, function () use ($customer, $chat, $notify) {
+        return Cache::lock('bs:pairing', 20)->block(3, function () use ($customer, $chat, $notify, $source) {
             $id = (string) $customer->id;
             $this->customer(['id' => $id]);
             abort_if($this->binding($chat) || $this->account($customer), 409);
             $link = compact('chat', 'id', 'notify') + ['version' => bin2hex(random_bytes(16))];
+            if ($source !== 'panel') {
+                $link['source'] = $source;
+                $link['phone'] = $this->key('number', (string) $customer->phone);
+            }
             $sealed = Crypt::encryptString(json_encode($link, JSON_THROW_ON_ERROR));
             foreach (['account' => $id, 'chat' => $chat] as $kind => $value) {
                 abort_unless(Cache::forever($this->key($kind, $value), $sealed), 503);
@@ -93,6 +103,9 @@ final class StudioLink
         Cache::lock('bs:pairing', 20)->block(3, function () use ($link) {
             abort_unless($this->binding($link['chat']) === $link, 409);
             $this->revoke($link);
+            Cache::forever($this->key('disconnected', $link['chat']), true);
+            Cache::forget($this->key('consent', $link['chat']));
+            Cache::forget($this->key('ticket_flow', $link['version']));
             Cache::forget($this->key('draft', $link['version']));
             Cache::forget($this->key('chat', $link['chat']));
             Cache::forget($this->key('account', $link['id']));
@@ -157,6 +170,9 @@ final class StudioLink
             return null;
         }
         $link = $this->account($customer);
+        if ($link) {
+            $this->customer($link);
+        }
         return $link && $link['version'] === $version
             && Cache::get($this->key('access', $version)) === $digest
             && $customer->apiTokens()->usable()->where('name', 'ServerNet Studio')

@@ -18,22 +18,86 @@ svg{display:block;margin:0 0 32px}#fallback[hidden]{display:none}
 <input type="hidden" name="ticket" value="{{ $ticket }}"><button>ورود به استودیو</button></form>
 <script nonce="{{ $nonce }}">document.forms[0].submit()</script>
 @else
-<form method="post" action="https://console.servernet.cloud/api/studio/bale/entry">
-<input type="hidden" name="initData"></form>
-<div id="fallback" hidden><a href="https://ble.ir/servernetbot" target="_blank" rel="noopener">باز کردن آراز در بله</a>
-<a href="https://studio.servernet.cloud/" target="_blank" rel="noopener">ورود از مرورگر</a></div>
+<form id="handoff" method="post" action="https://studio.servernet.cloud/auth/bale/embedded">
+<input type="hidden" name="ticket" value=""></form>
+<button id="connect" hidden>اتصال با شمارهٔ همین حساب بله</button>
+<button id="back" hidden>بازگشت به گفت‌وگو</button>
+<style>[hidden]{display:none!important}#back{background:#18354c;color:#e5f6fa;margin-top:12px}</style>
 <script nonce="{{ $nonce }}" src="https://tapi.bale.ai/miniapp.js"></script>
 <script nonce="{{ $nonce }}">
-const webapp=window.Bale?.WebApp;
-try{webapp?.ready();webapp?.expand()}catch{}
-if(webapp?.initData && window.top===window.self){
-    document.forms[0].elements.initData.value=webapp.initData;
-    document.forms[0].submit();
-}else{
-    document.getElementById('status').textContent='برای ورود خودکار، آراز را در برنامهٔ بله روی گوشی باز کن. در مرورگر هم می‌توانی با حساب سرورنت وارد شوی.';
-    document.getElementById('fallback').hidden=false;
-}
+(() => {
+  const status=document.getElementById('status'), connect=document.getElementById('connect'),
+        back=document.getElementById('back'), form=document.getElementById('handoff');
+  let app, pending, launched=false, poll;
+  const message=(text, canConnect=false)=>{
+    status.textContent=text;
+    connect.hidden=!canConnect;
+    back.hidden=false;
+  };
+  back.onclick=()=>{ if(app?.close)app.close();else history.back() };
+  const stop=()=>{clearTimeout(poll);connect.disabled=false};
+  function failed(){
+    stop();message('ورود تأیید نشد. از داخل گفت‌وگوی بله دوباره «باز کردن» را بزن.');
+  }
+  async function post(data){
+    const response=await fetch('/api/studio/bale/inline',{method:'POST',credentials:'omit',redirect:'error',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
+    if(!response.ok)throw new Error('launch');
+    const result=await response.json();
+    if(result.ticket && !launched){
+      launched=true;stop();
+      status.textContent='استودیوی شما آماده است…';
+      connect.hidden=back.hidden=true;
+      form.elements.ticket.value=result.ticket;
+      form.submit();
+    }
+    return result;
+  }
+  async function check(left){
+    if(launched)return;
+    try{
+      const result=await post({pending,action:'check'});
+      if(launched)return;
+      if(!result.waiting || left<=0){
+        stop();message('اتصال کامل نشد. در گفت‌وگوی ربات «اتصال بله» را بزن یا از آراز راهنمایی بخواه.',true);
+        return;
+      }
+      poll=setTimeout(()=>check(left-1),2000);
+    }catch{failed()}
+  }
+  connect.onclick=async()=>{
+    stop();connect.disabled=true;
+    try{
+      await post({pending,action:'contact'});
+      if(launched)return;
+      if(!app.requestContact){
+        stop();message('در گفت‌وگو «اتصال بله» را بزن و شمارهٔ خودت را با دکمهٔ بله به اشتراک بگذار.');
+        return;
+      }
+      status.textContent='منتظر تأیید بله هستم…';
+      app.requestContact(()=>{});
+      poll=setTimeout(()=>check(28),1000);
+    }catch{failed()}
+  };
+  async function start(){
+    for(let i=0;i<20;i++){
+      app=window.Bale?.WebApp;
+      if(app?.initData)break;
+      await new Promise(resolve=>setTimeout(resolve,120));
+    }
+    try{app?.ready();app?.expand()}catch{}
+    if(!app?.initData){
+      message('اطلاعات ورود از بله نرسید. در گفت‌وگوی ربات /start را بفرست و روی «باز کردن استودیوی من» بزن.');
+      return;
+    }
+    const result=await post({initData:app.initData});
+    if(!launched && result.pending){
+      pending=result.pending;
+      message('با یک بار تأیید در بله، سرویس‌ها، تیکت‌ها، کیف پول و استودیوی حسابت اینجا در دسترس خواهند بود. برای قطع اتصال در گفت‌وگو /unlink را بفرست.',true);
+    }
+  }
+  void start().catch(failed);
+})();
 </script>
-<noscript>جاوااسکریپت را فعال کن یا به studio.servernet.cloud برو.</noscript>
 @endif
 </main></body></html>

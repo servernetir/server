@@ -68,7 +68,10 @@ class BaleWebhookController extends Controller
             try {
                 $console = app(\App\Services\Bale\Admin\AdminBaleRouter::class);
 
-                if ($console->matchesCallback($update)) {
+                if (app(\App\Services\Studio\StudioAuthorization::class)->configured()
+                    && str_starts_with((string) ($update['callback_query']['data'] ?? ''), 'sn:')) {
+                    app(\App\Services\Bale\CustomerMenu::class)->callback($update['callback_query'], $sender);
+                } elseif ($console->matchesCallback($update)) {
                     $console->handleCallback($update);
                 }
             } catch (\Throwable $e) {
@@ -94,7 +97,12 @@ class BaleWebhookController extends Controller
 
         // کاربر شماره‌اش را share کرد → ثبت نگاشت
         if (isset($message['contact']['phone_number'])) {
-            $this->link($message, $chatId, $sender);
+            if (app(\App\Services\Studio\StudioAuthorization::class)->configured()) {
+                app(\App\Services\Bale\BaleAccount::class)->contact($message,
+                    $this->normalize((string) $message['contact']['phone_number']), $sender);
+            } else {
+                $this->link($message, $chatId, $sender);
+            }
 
             return response()->json(['ok' => true]);
         }
