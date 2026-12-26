@@ -27,13 +27,19 @@ class ToolProductCtaTest extends TestCase
                 $cta = $xpath->query('//section[@aria-labelledby="tool-next-step-title"]');
                 $this->assertSame(1, $cta->length, $prefix.$path);
                 $links = $xpath->query('.//a[@data-tool-product]', $cta->item(0));
-                $this->assertSame(1, $links->length, $prefix.$path);
-                $this->assertContains($links->item(0)->getAttribute('href'), [
-                    url($prefix.'/domains'), url($prefix.'/vps/hourly'), url($prefix.'/hosting/linux'),
-                ]);
-                $this->assertSame(basename($path), $links->item(0)->getAttribute('data-tool-slug'));
-                foreach (['/status', '/sla'] as $target) {
-                    $this->assertSame(1, $xpath->query('.//a[@href="'.url($prefix.$target).'"]', $cta->item(0))->length);
+                if ($path === '/webtools/age-calculator') {
+                    self::assertSame(0, $links->length);
+                    self::assertSame(url($prefix.'/webtools/date-difference'), $xpath->evaluate('string(.//a/@href)', $cta->item(0)));
+                } else {
+                    $this->assertSame(1, $links->length, $prefix.$path);
+                    $this->assertContains($links->item(0)->getAttribute('href'), [
+                        url($prefix.'/domains'), url($prefix.'/vps/hourly'), url($prefix.'/hosting/linux'),
+                        url($prefix.'/cloud/n8n'), url($prefix.'/cloud'), url($prefix.'/gpu'), url($prefix.'/ai/compare'),
+                    ]);
+                    $this->assertSame(basename($path), $links->item(0)->getAttribute('data-tool-slug'));
+                    foreach (['/status', '/sla'] as $target) {
+                        $this->assertSame(1, $xpath->query('.//a[@href="'.url($prefix.$target).'"]', $cta->item(0))->length);
+                    }
                 }
                 $this->assertStringNotContainsString('tool-next-step.', $cta->item(0)->textContent);
                 $this->assertSame(1, $xpath->query('//h1')->length);
@@ -72,6 +78,65 @@ class ToolProductCtaTest extends TestCase
                 $this->assertSame(1, $xpath->query('//section[@aria-labelledby="tool-next-step-title"]//a[@data-tool-product="'.$family.'" and @href="'.url($prefix.$target).'"]')->length);
             }
         }
+    }
+
+    public function test_contextual_links_are_native_specific_and_independent_of_tool_inputs(): void
+    {
+        Http::preventStrayRequests();
+        $topics = [
+            'calendar' => [['jalali-converter', 'date-difference', 'date-calculator', 'timestamp-converter'], '/cloud/n8n', '/blog/n8n-automation-for-business'],
+            'birthday' => [['age-calculator'], '/webtools/date-difference', null],
+            'latency' => [['ping', 'global-ping', 'speedtest', 'ip'], '/vps/hourly', '/webtools/vps-hourly-vs-monthly'],
+            'payload' => [['json-formatter', 'json-tree'], '/vps/hourly', '/hosting/python'],
+            'compute' => [['vps-hourly-vs-monthly'], '/cloud', '/blog/hourly-vs-monthly-billing'],
+            'render' => [['comfyui-gpu-cost'], '/gpu', '/blog/comfyui-hourly-gpu-guide'],
+            'tokens' => [['ai-token-cost'], '/ai/compare', '/ai/docs'],
+            'names' => [['domain-ideas', 'whois'], '/domains', '/blog/choosing-a-domain-extension'],
+        ];
+        $titles = [];
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $copy = require lang_path($locale.'/tool-next-step.php');
+            $prefix = $locale === 'fa' ? '' : '/'.$locale;
+            foreach ($topics as $topic => [$slugs, $primary, $secondary]) {
+                $titles[$topic][] = $copy[$topic]['title'];
+                foreach ($slugs as $slug) {
+                    $html = view('partials.tool-next-step', compact('slug'))->render();
+                    $label = $locale.'/'.$slug;
+                    // Some new calculator routes are only present in the deployed
+                    // seven-language catalog. No cross-language fallback is allowed.
+                    $nativeRoute = in_array($locale, ['fa', 'en', 'tr'], true);
+                    if (!$nativeRoute && in_array($topic, ['birthday', 'tokens'], true) && trim($html) === '') {
+                        self::assertStringNotContainsString('/en/', $html);
+                        continue;
+                    }
+                    $dom = $this->document('<meta charset="UTF-8">'.$html);
+                    $links = $dom->query('//section/div/a | //section/div/p/a');
+                    $actual = [];
+                    foreach ($links as $link) {
+                        $target = parse_url($link->getAttribute('href'), PHP_URL_PATH);
+                        self::assertStringStartsWith($prefix.'/', $target, $label);
+                        self::assertNull(parse_url($link->getAttribute('href'), PHP_URL_QUERY));
+                        self::assertNotContains($target, $actual, $label);
+                        $actual[] = $target;
+                        $field = $target === $prefix.$primary ? 'action' : 'related';
+                        self::assertSame($copy[$topic][$field], trim($link->textContent), $label);
+                    }
+                    self::assertContains($prefix.$primary, $actual, $label);
+                    if ($secondary && ($nativeRoute || count($actual) > 1)) {
+                        self::assertContains($prefix.$secondary, $actual, $label);
+                    }
+                    self::assertSame($copy[$topic]['title'], $dom->evaluate('string(//h2)'), $label);
+                    self::assertSame($topic === 'birthday' ? 0 : 1, $dom->query('//*[@data-tool-product]')->length);
+                    self::assertStringNotContainsString('/hosting/linux', $html);
+                    self::assertStringNotContainsString('tool-next-step.', strip_tags($html));
+                }
+            }
+        }
+        foreach ($titles as $variants) {
+            self::assertCount(7, array_unique($variants));
+        }
+        Http::assertNothingSent();
     }
 
     private function document(string $html): \DOMXPath
