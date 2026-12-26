@@ -88,6 +88,25 @@ final class ReceptionDeskTest extends TestCase
         $this->postJson($url, ['question' => str_repeat('الف', 150)])->assertSessionHasErrors('question');
     }
 
+    public function test_gpu_capacity_is_a_count_not_vram_or_a_stock_quote(): void
+    {
+        $page = $this->get('/admin/reception')->assertOk()->assertSee(ReceptionAraz::GPU_CAPACITY);
+        foreach ([
+            'اون عدد ظرفیت آزاد در کارت گرافیکی های سرورنت چی هست؟' => ReceptionAraz::GPU_CAPACITY,
+            'RTX 4090 ظرفیت ازاد یعنی چی؟' => ReceptionAraz::GPU_CAPACITY,
+            'GTX 1660 Super (6 GB) ۸ ظرفیت آزاد یعنی چی؟' => ReceptionAraz::GPU_EXAMPLE,
+            'اگه کارت گرافیک ظرفیت آزاد نداشته باشه می‌تونم فوری تحویل بگیرم؟' => ReceptionAraz::GPU_WAIT,
+            'ظرفیت آزاد GPU صفره چیکار کنم؟' => ReceptionAraz::GPU_WAIT,
+            'GPU ظرفیت آزاد ۰' => ReceptionAraz::GPU_WAIT,
+        ] as $question => $answer) {
+            $page->assertSee('data-answer="'.e($answer).'"', false);
+            $this->postJson('/admin/reception/araz', compact('question'))
+                ->assertOk()->assertJsonPath('source', 'guide')->assertJsonPath('answer', $answer);
+        }
+        $this->postJson('/admin/reception/araz', ['question' => 'ظرفیت آزاد GPU برای test@example.test'])
+            ->assertOk()->assertJsonPath('source', 'handoff');
+    }
+
     public function test_corporate_questions_share_reviewed_answers_in_araz_and_the_phone_guide(): void
     {
         $page = $this->get('/admin/reception')->assertOk()->assertSee('href="https://servernet.cloud/about"', false);
