@@ -117,6 +117,39 @@ class BaleInlineTest extends TestCase
             ->assertOk()->assertJson(['waiting'=>true])->assertHeader('Access-Control-Allow-Origin',$origin);
     }
 
+    public function test_only_same_tab_may_recover_a_matching_live_grant_without_reusing_a_ticket(): void
+    {
+        [$customer]=$this->greenKey();
+        $links=app(StudioLink::class);
+        $link=$links->link($customer,'711',false);
+        $url='https://servernet.cloud/bale/hermes/inline';
+        $form=['Origin'=>'https://servernet.ir','Content-Type'=>'application/x-www-form-urlencoded;charset=UTF-8','Accept'=>'application/json'];
+        $raw=$this->launch();
+        $frame=['initData'=>$raw,'tab'=>bin2hex(random_bytes(32))];
+        $issued=$this->post($url,$frame,$form)->assertOk()->json('ticket');
+        $this->post($url,['initData'=>$raw],$form)->assertStatus(409);
+        $this->post($url,['tab'=>str_repeat('e',64),'initData'=>$raw],$form)->assertStatus(409);
+        $this->postJson($url,$frame,['Origin'=>'https://servernet.cloud'])->assertStatus(409);
+        $this->post($url,['tab'=>$frame['tab'],'initData'=>$raw.'x'],$form)->assertForbidden();
+        for ($i=0;$i<4;$i++) {
+            $next=$this->post($url,$frame,$form)->assertOk()->json('ticket');
+            $this->assertNotSame($issued,$next);
+            $issued=$next;
+        }
+        $this->post($url,$frame,$form)->assertStatus(409);
+        $frame['initData']=$this->launch();
+        $this->post($url,$frame,$form)->assertOk();
+        $links->unlink($link);
+        $this->post($url,$frame,$form)->assertForbidden();
+        $links->link($customer,'711',false);
+        $this->post($url,$frame,$form)->assertForbidden();
+        $new=['initData'=>$this->launch(0,713),'tab'=>bin2hex(random_bytes(32))];
+        $p=$this->post($url,$new,$form)->assertOk()->json('pending');
+        $this->post($url,$new,$form)->assertOk()->assertJson(['pending'=>$p]);
+        $this->travel(181)->seconds();
+        $this->post($url,$new,$form)->assertStatus(409);
+    }
+
     public function test_inline_phone_confirmation_needs_bale_own_contact_once_and_never_a_browser(): void
     {
         [$c] = $this->greenKey();
