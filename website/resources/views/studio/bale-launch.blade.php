@@ -40,8 +40,12 @@ svg{display:block;margin:0 0 32px}#fallback[hidden]{display:none}
     stop();message('ورود تأیید نشد. مینی‌اپ را ببند و دوباره باز کن.'+(error?.status?' ('+error.status+')':''));
   }
   async function post(data){
-    const response=await fetch('/bale/hermes/inline',{method:'POST',credentials:'omit',redirect:'error',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
+    const registered=location.origin==='https://servernet.ir';
+    const response=await fetch('https://servernet.cloud/bale/hermes/inline',{
+      method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'origin',
+      headers:registered?{Accept:'application/json'}:{'Content-Type':'application/json',Accept:'application/json'},
+      body:registered?new URLSearchParams(data):JSON.stringify(data)
+    });
     if(!response.ok)throw Object.assign(new Error('launch'),{status:response.status});
     const result=await response.json();
     if(result.ticket && !launched){
