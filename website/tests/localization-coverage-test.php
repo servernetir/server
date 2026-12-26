@@ -69,7 +69,7 @@ foreach ($categories as $category => $card) {
     }
 }
 expectSame(true, count($toolSlugs) > 0, 'Web tool catalog must not be empty');
-// calendar is a single shared renderer used by four dated tools on the public site.
+// calendar is a single shared renderer used by four date tools on the public site.
 // It has no independent /webtools/calendar product card or route.
 expectSame(false, isset($toolSlugs['calendar']), 'Do not register the shared renderer as a separate tool');
 $toolViews[] = 'webtools/calendar';

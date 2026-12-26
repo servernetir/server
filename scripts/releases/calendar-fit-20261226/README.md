@@ -1,6 +1,6 @@
 # Date tools and Python hosting, 26 December 2026
 
-The shared calendar view is already installed in production and was absent from develop. This change captures its live preimage with seven native sets of form labels and titles. It depends on the existing production calendar catalog, controller and four route wrappers. This is a three-view replacement for that site only. Never replace the production catalog, controller, billing code or layout from this package.
+The shared calendar view is already installed in production and was absent from develop. This change captures its live preimage with seven native sets of form labels and titles. The repository loads the native calendar catalog alongside existing business settings. The production site already has a separate set of route wrappers and the same catalog. Only the views are in this release. This is a three-view replacement for that site only. Never replace the production catalog, controller, billing code or layout from this package.
 
 The 27 November to 24 December Google Search Console baseline for Persian conversion is 314 clicks on 202,468 impressions, for Persian age 604 on 79,246 and for Turkish age 57 on 23,419. English Python hosting recorded no clicks on 3,947 impressions. Preserve the recent Python title while testing whether a direct jump to the runtime comparison helps users choose a plan. The choice buttons operate locally. No price or inventory is cached in this panel.
 

@@ -1,5 +1,5 @@
-import hashlib
 """Narrow release scope in both operator catalogues."""
+import hashlib
 from pathlib import Path
 import unittest
 
