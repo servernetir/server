@@ -72,13 +72,53 @@ final class BaleStudioController
         $proof = $request->input('pending');
         $json = fn (array $data) => response()->json($data)->header('Cache-Control', 'private, no-store');
         if ($proof === null) {
-            $chat = $this->links->identity($request->input('initData'));
-            if ($link = $accounts->resolve($chat)) {
-                return $json(['ticket' => $this->links->ticket($link)]);
+            $raw = $request->input('initData');
+            $tab = $request->input('tab');
+            $first = function (?string $key) use ($raw, $accounts, $json) {
+                $chat = $this->links->identity($raw);
+                $link = $accounts->resolve($chat);
+                $pending = null;
+                if (!$link) {
+                    $pending = bin2hex(random_bytes(32));
+                    Cache::put($this->links->key('mini', $pending), encrypt($chat), 180);
+                }
+                // Bind only on the original signed, single-use authorization. Nothing
+                // supplied by the client can select a customer or increase its scope.
+                if ($key) {
+                    parse_str($raw, $fields);
+                    $until = min(time() + 300, (int) ($fields['auth_date'] ?? 0) + 300);
+                    if ($until > time()) {
+                        Cache::put($key, encrypt(['chat'=>$chat, 'version'=>$link['version'] ?? null,
+                            'pending'=>$pending, 'until'=>$until, 'left'=>4]), $until - time());
+                    }
+                }
+                return $json($link ? ['ticket'=>$this->links->ticket($link)] : ['pending'=>$pending]);
+            };
+            if ($tab === null) {
+                return $first(null);
             }
-            $proof = bin2hex(random_bytes(32));
-            Cache::put($this->links->key('mini', $proof), encrypt($chat), 180);
-            return $json(['pending' => $proof]);
+            abort_unless($request->is('bale/hermes/inline') && !$request->getQueryString()
+                && is_string($raw) && strlen($raw) <= 16384 && is_string($tab)
+                && preg_match('/\A[a-f0-9]{64}\z/', $tab), 403);
+            $key = $this->links->key('reload', $request->header('Origin')."\0".$tab."\0".$raw);
+            return Cache::lock($key.':lock', 10)->block(2, function () use ($key, $first, $json) {
+                $sealed = Cache::get($key);
+                if (!$sealed) {
+                    return $first($key);
+                }
+                $state = decrypt($sealed);
+                $ttl = $state['until'] - time();
+                abort_unless($ttl > 0 && $state['left'] > 0, 409);
+                $link = $this->links->binding($state['chat']);
+                abort_unless(($link['version'] ?? null) === $state['version'], 403);
+                if (!$link) {
+                    abort_unless(Cache::has($this->links->key('mini', $state['pending'])), 409);
+                }
+                --$state['left'];
+                abort_unless(Cache::put($key, encrypt($state), $ttl), 503);
+                // Each reload still needs a new one-time exchange and a live binding.
+                return $json($link ? ['ticket'=>$this->links->ticket($link)] : ['pending'=>$state['pending']]);
+            });
         }
         abort_unless(is_string($proof) && preg_match('/\A[a-f0-9]{64}\z/', $proof), 400);
         $key = $this->links->key('mini', $proof);

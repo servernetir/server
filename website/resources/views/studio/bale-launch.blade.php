@@ -106,7 +106,21 @@ body.open{display:block;overflow:hidden}body.open main{padding:0}body.open main>
       message('اطلاعات ورود از بله نرسید. در گفت‌وگوی ربات /start را بفرست و روی «باز کردن استودیوی من» بزن.');
       return;
     }
-    const result=await post({initData:app.initData});
+    // Bale Web may recreate its frame when the tab returns to the foreground.
+    // Keep only random browser entropy. Never store a signed payload, contact,
+    // ticket or Studio session in the host document's web storage.
+    const data={initData:app.initData};
+    try{
+      const key='sn.araz.tab.v1';
+      let state=JSON.parse(sessionStorage.getItem(key)||'null');
+      if(!state||!Number.isFinite(state.until)||state.until<=Date.now()||!/^[a-f0-9]{64}$/.test(state.nonce)){
+        const nonce=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+        state={nonce,until:Date.now()+300000};
+        sessionStorage.setItem(key,JSON.stringify(state));
+      }
+      data.tab=state.nonce;
+    }catch{}
+    const result=await post(data);
     if(!launched && result.pending){
       pending=result.pending;
       message('با یک بار تأیید در بله، سرویس‌ها، تیکت‌ها، کیف پول و استودیوی حسابت اینجا در دسترس خواهند بود. برای قطع اتصال در گفت‌وگو /unlink را بفرست.',true);
