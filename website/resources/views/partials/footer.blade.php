@@ -24,7 +24,7 @@
         <h5 class="f-head">{{ $fcol['head'] }}<svg class="icon chev"><use href="#i-chev"/></svg></h5>
         <div class="f-links"><div class="f-in">
           @foreach($fcol['items'] as $fl)
-          <a href="{{ $fl['href'] }}">@if($fl['strong'])<b>{{ $fl['text'] }}@if($fl['arrow']) →@endif</b>@else{{ $fl['text'] }}@endif</a>
+          <a href="{{ parse_url($fl['href'], PHP_URL_PATH) === '/urmia' && \App\Http\Controllers\UrmiaController::moved() ? 'https://www.urmia.city/services/digital' : $fl['href'] }}">@if($fl['strong'])<b>{{ $fl['text'] }}@if($fl['arrow']) →@endif</b>@else{{ $fl['text'] }}@endif</a>
           @endforeach
         </div></div>
       </div>

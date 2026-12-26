@@ -105,8 +105,32 @@ class UrmiaController extends Controller
         return ['identity' => $this->identity(), 'ui' => $this->ui()];
     }
 
+    public static function moved(): bool
+    {
+        return is_file(storage_path('app/urmia-city-published'));
+    }
+
+    private function transfer(string $suffix = '')
+    {
+        $language = app()->getLocale();
+        if (preg_match('~^/(en|tr|az|fr|ar|ru)/urmia(?:/|$|\?)~', request()->getRequestUri(), $match)) {
+            $language = $match[1];
+        }
+        $prefix = in_array($language, ['en','tr','az','fr','ar','ru'], true) ? '/'.$language : '';
+        $params = array_filter(request()->query(), static function ($value, $key) {
+            return is_string($value) && preg_match('/^(utm_[a-z_]+|gclid|fbclid|msclkid)$/iD', $key);
+        }, ARRAY_FILTER_USE_BOTH);
+        $url = 'https://www.urmia.city'.$prefix.'/services/digital'.$suffix;
+
+        return redirect()->away($url.($params ? '?'.http_build_query($params) : ''), 301);
+    }
+
     public function hub()
     {
+        if (self::moved()) {
+            return $this->transfer();
+        }
+
         return view('pages.urmia.hub', $this->shared() + [
             'hub'    => array_map(fn ($v) => lc($v), (array) config('urmia_i18n.hub')),
             'pages'  => $this->pages(),
@@ -118,6 +142,10 @@ class UrmiaController extends Controller
     {
         $page = config('urmia.pages.'.$slug);
         abort_if($page === null, 404);
+        if (self::moved()) {
+            return $this->transfer('/'.$slug);
+        }
+
 
         return view('pages.urmia.page', $this->shared() + [
             'slug'  => $slug,
@@ -129,6 +157,10 @@ class UrmiaController extends Controller
     public function city(string $slug)
     {
         abort_if(config('urmia.cities.'.$slug) === null, 404);
+        if (self::moved()) {
+            return $this->transfer('/cities/'.$slug);
+        }
+
 
         $cities = $this->cities();
 

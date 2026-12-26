@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 final class InternationalMarketController extends Controller
 {
-    public function show(Request $request, string $marketLocale, string $marketPage): View|\Illuminate\Http\Response
+    public function show(Request $request, string $marketLocale, string $marketPage): View|\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
     {
         $definition = InternationalMarket::pageDefinitions()[$marketPage] ?? null;
         abort_if($definition === null, 404);
@@ -46,6 +46,16 @@ final class InternationalMarketController extends Controller
         }
 
         if ($shared && isset(PublicMenuPages::definitions()[$marketPage])) {
+            if (str_starts_with($definition['catalog'], 'en.urmia.') && UrmiaController::moved()) {
+                $local = app(UrmiaController::class);
+
+                return match ($definition['catalog']) {
+                    'en.urmia.hub' => $local->hub(),
+                    'en.urmia.page' => $local->page($definition['params']['slug']),
+                    'en.urmia.city' => $local->city($definition['params']['slug']),
+                    default => abort(404),
+                };
+            }
             $view = PublicMenuPages::render($marketPage);
             if (in_array($definition['catalog'], ['en.parts.category', 'en.servers.index'], true)) {
                 $market['marketAlternates'] = $view->getData()['altUrls'];
