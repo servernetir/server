@@ -133,6 +133,7 @@ import arvan_continuity_scope as arvan_continuity
 import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
 import guide_return_links_scope as guide_return_links
+import calendar_fit_scope as calendar_fit
 import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
@@ -225,7 +226,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                        reception_cdr.RELEASE,
                                        reception_summary_report.RELEASE,
                                        reception_ring_fallback.RELEASE,

@@ -22,14 +22,14 @@ RELEASE = 'bale-studio-20261226'
 NEW = {RELEASE + '-profile.json', 'bale_studio_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "e35b5c260ed09432b83b46ac376eb554969007ecd74a9376ba2ef4bccf9d3d79",
-    "transaction.py": "e459426c1291c1b95b15ad824caa277c8c1ba9d94ceca43547f1c1efd23de7ea",
-    "release_operator.py": "8ccb00222fd9c1f56619443ef95f799ec2cc0634e293a2065d0071dcd880bfb0"
+    "bundle.py": "91f88a81fb09cbb305156dc619f218172e697cc3879d94fa419d07ee8f3ed6b6",
+    "transaction.py": "ae438fa6b1cc25b6984b5089174d70513d2da2395bac2debe8d843bdbe32be0c",
+    "release_operator.py": "a634c612bc8a05ec59442e5901fd28e68165c20852446bf0b3897f796bde096e"
 }
 AFTER = {
-    "bundle.py": "c18911256ecd88190409c7a9a9135f5861cedd4ee3735b5b65204cc7ac9f5465",
-    "transaction.py": "0789f19952e7815640de58c8ca2e43d72cdf72fcff69a0d24a7bb90e2e905436",
-    "release_operator.py": "f8ffcece2981c35cfda8d6cac534f56c4a6b4afa60f3007b44d15e134e03fb98",
+    "bundle.py": "423292c2e91387e6c14110581e7a25d8721b49ec70790b79588805be142e37e5",
+    "transaction.py": "1ffda1a947b6828239a1adf56447ebd0b253e61e1e47aab311d0a8a165895a4b",
+    "release_operator.py": "9e899c46c5aa3d17ab526caadceadcf4034dd784d1f285684342664c22edaf93",
     "bale_studio_scope.py": "e40c2477b2622fe8e27f31b47bd296bf644697655919e7ee7cd73709adc77f14",
     "bale-studio-20261226-profile.json": "efc4b287739d79a38c000f7237f8397e9d5cf3d2f132fc4a3bc31381a1da65c3"
 }

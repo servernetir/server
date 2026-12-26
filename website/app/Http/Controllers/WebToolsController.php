@@ -10,9 +10,17 @@ use Illuminate\View\View;
  */
 class WebToolsController extends Controller
 {
+    private static function categories(): array
+    {
+        $categories = config('webtools.categories', []);
+        $categories['convert']['tools'] = config('calendar.tools', []) + $categories['convert']['tools'];
+
+        return $categories;
+    }
+
     public function index(): View
     {
-        return view('pages.webtools', ['categories' => config('webtools.categories', [])]);
+        return view('pages.webtools', ['categories' => self::categories()]);
     }
 
     public function show(string $slug): View
@@ -37,6 +45,10 @@ class WebToolsController extends Controller
      */
     private function seo(string $slug): array
     {
+        if (isset(config('calendar.tools', [])[$slug])) {
+            return config('calendar.guide')[$slug][app()->getLocale()];
+        }
+
         static $all = null;
         if ($all === null) {
             $file = resource_path('content/webtools-seo.php');
@@ -56,7 +68,7 @@ class WebToolsController extends Controller
     /** پیدا کردن ابزار و دسته‌اش */
     private function find(string $slug): array
     {
-        foreach (config('webtools.categories', []) as $key => $cat) {
+        foreach (self::categories() as $key => $cat) {
             if (isset($cat['tools'][$slug])) {
                 return [$key, $cat, $cat['tools'][$slug]];
             }
@@ -68,7 +80,7 @@ class WebToolsController extends Controller
     /** بقیه‌ی ابزارهای همان دسته (برای لینک داخلی و کشف‌پذیری) */
     private function siblings(?string $catKey, string $slug): array
     {
-        $tools = config('webtools.categories.'.$catKey.'.tools', []);
+        $tools = self::categories()[$catKey]['tools'] ?? [];
         unset($tools[$slug]);
 
         return array_slice($tools, 0, 6, true);
@@ -78,7 +90,7 @@ class WebToolsController extends Controller
     public static function slugs(): array
     {
         $out = [];
-        foreach (config('webtools.categories', []) as $cat) {
+        foreach (self::categories() as $cat) {
             foreach (array_keys($cat['tools'] ?? []) as $slug) {
                 $out[] = $slug;
             }
