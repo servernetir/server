@@ -12,7 +12,7 @@ class CloudCatalogRepricer
 {
     // These drivers normalize a non-EUR supplier quote to EUR. Reusing their
     // old EUR result would incorrectly make USD/IRT procurement follow EUR.
-    private const NORMALIZED_PROVIDERS = ['lightnode', 'salad', 'ovh', 'arvan', 'vpstc'];
+    public const NORMALIZED_PROVIDERS = ['lightnode', 'salad', 'ovh', 'arvan', 'vpstc'];
 
     private const SETTING_KEYS = [
         'cloud_margin_pct', 'cloud_margin_pct_salad',
@@ -76,6 +76,7 @@ class CloudCatalogRepricer
             throw new \RuntimeException('No eligible existing supplier plans to verify.');
         }
         $nativeCosts = [];
+        $readResults = [];
         $reasons = $only === null ? [] : $snapshot->exclusionReasons();
         $skip = $only === null ? ['vpstc'] : array_values(array_diff($snapshot->excludedProviders(), [$only]));
         $providerInputs = $only !== null && $snapshot->current('vpstc')
@@ -89,13 +90,14 @@ class CloudCatalogRepricer
 
         foreach ($plans->whereIn('provider', self::NORMALIZED_PROVIDERS)->groupBy('provider') as $provider => $group) {
             $vpstcInput = null;
+            $readFailure = null;
             try {
                 $active = $group->filter(fn (CloudPlan $plan) => $plan->is_active && ! $plan->admin_disabled);
                 $driver = $active->isNotEmpty() ? $this->manager->driver($provider) : null;
 
                 if ($driver === null || ! $driver->isConfigured()) {
                     $skip[] = $provider;
-                    $reasons[$provider] = 'not_configured';
+                    $readResults[$provider] = $reasons[$provider] = 'not_configured';
                     continue;
                 }
 
@@ -108,6 +110,7 @@ class CloudCatalogRepricer
                     : $driver->fetchCatalog();
                 if (($catalog['ok'] ?? false) !== true || ! is_array($catalog['plans'] ?? null)) {
                     $reason = (string) ($catalog['reason'] ?? 'supplier_cost_read_failed');
+                    $readFailure = ($catalog['ok'] ?? false) === true ? 'invalid_quote' : $reason;
                     throw new \RuntimeException('Price refresh could not read supplier costs: '.$provider.'; '.$reason);
                 }
 
@@ -168,7 +171,7 @@ class CloudCatalogRepricer
                     foreach ($unquoted as $plan) { $unverifiedPlans[] = (int) $plan->id; }
                     if ($unquoted->count() === $active->count()) {
                         $this->excludeLightNode($skip, 'no_existing_quote_verified');
-                        $reasons[$provider] = 'missing_quote';
+                        $readResults[$provider] = $reasons[$provider] = 'missing_quote';
                         continue;
                     }
                 }
@@ -213,15 +216,21 @@ class CloudCatalogRepricer
                     $skip = array_values(array_diff($skip, ['vpstc']));
                     $providerInputs['vpstc'] = $vpstcInput;
                 }
+                $readResults[$provider] = true;
             } catch (\Throwable $e) {
-                if ($only !== null) { throw $e; }
+                $code = $e instanceof \Illuminate\Http\Client\ConnectionException ? 'connection_failed'
+                    : ($readFailure === null ? 'invalid_quote' : CloudPricingSnapshot::safeFailure($readFailure));
+                if ($only !== null) {
+                    if ($persist) { $snapshot->excludeProvider($provider, $code); }
+                    throw $e;
+                }
                 foreach ($group as $plan) { unset($nativeCosts[$plan->id], $unavailable[$plan->id]); }
                 $unverifiedPlans = array_values(array_unique([
                     ...$unverifiedPlans,
                     ...array_intersect($group->modelKeys(), $previouslyExcludedPlans),
                 ]));
                 unset($providerInputs[$provider]);
-                $code = $this->failureReason($e);
+                $readResults[$provider] = $code;
                 $reasons[$provider] = $code;
                 $this->excludeUnavailableSupplier($skip, $provider, $code);
             }
@@ -247,7 +256,7 @@ class CloudCatalogRepricer
         // Any database failure rolls back the complete product-price batch.
         $this->assertRates($rates);
         $this->assertSettings($settings);
-        $apply = function () use ($planIds, $planFingerprints, $nativeCosts, $skip, $unavailable, $persist, $rates, $settings, $providerInputs, $unverifiedPlans, $reasons, $prepareOnly): int {
+        $apply = function () use ($planIds, $planFingerprints, $nativeCosts, $skip, $unavailable, $persist, $rates, $settings, $providerInputs, $unverifiedPlans, $reasons, $prepareOnly, $readResults): int {
             // Current reads avoid a MariaDB repeatable-read snapshot; locks last
             // only for product writes, never for slow supplier requests.
             $this->assertSettings($settings, $persist);
@@ -309,7 +318,7 @@ class CloudCatalogRepricer
             $this->assertSettings($settings, $persist);
             $this->assertProviderInputs($providerInputs);
             if ($persist) {
-                app(CloudPricingSnapshot::class)->publish($rates, $skip, $providerInputs, $unverifiedPlans, $reasons);
+                app(CloudPricingSnapshot::class)->publish($rates, $skip, $providerInputs, $unverifiedPlans, $reasons, $readResults);
             }
             return $count;
         };
@@ -348,26 +357,12 @@ class CloudCatalogRepricer
         }
     }
 
-    private function failureReason(\Throwable $e): string
-    {
-        $message = $e->getMessage();
-        if (preg_match('/\bupstream_http_([5][0-9]{2})\b/', $message, $match)) { return $match[0]; }
-        foreach (['authentication_failed', 'connection_failed', 'rate_limited', 'access_denied', 'account_currency_unverified'] as $code) {
-            if (str_contains($message, $code)) { return $code; }
-        }
-        if (str_contains($message, 'missing an existing') || str_contains($message, 'missing an hourly')
-            || str_contains($message, 'missing a supplier setup')) { return 'missing_quote'; }
-        if (str_contains($message, 'invalid') || str_contains($message, 'duplicate')
-            || str_contains($message, 'region') || str_contains($message, 'Arvan product')) { return 'invalid_quote'; }
-        return 'supplier_cost_read_failed';
-    }
-
     private function excludeUnavailableSupplier(array &$skip, string $provider, string $reason): void
     {
         $skip[] = $provider;
         try {
             \App\Support\ErrorTracker::noteOnce('pricing',
-                'Supplier price read unavailable; only this supplier is excluded from the fresh price snapshot.',
+                'Supplier price read failed. Check the supplier retry window and sales status.',
                 1800, ['provider' => $provider, 'reason' => $reason]);
         } catch (\Throwable) {
             // Diagnostics cannot prevent publication of independently verified prices.

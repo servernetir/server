@@ -104,7 +104,7 @@ class CloudCatalogSync
                 $report[$slug] = $this->syncOne($slug, $driver, $preserveVerifiedOffers);
             } catch (\Throwable $e) {
                 // یک ارائه‌دهندهٔ خراب نباید سینکِ دیگری را بخواباند
-                app(CloudPricingSnapshot::class)->excludeProvider($slug, 'supplier_cost_read_failed');
+                app(CloudPricingSnapshot::class)->excludeProvider($slug, 'invalid_quote');
                 Log::error('cloud.sync.failed', ['provider' => $slug, 'err' => $e->getMessage()]);
 
                 $report[$slug] = [
@@ -144,22 +144,13 @@ class CloudCatalogSync
         try {
             $cat = $driver->fetchCatalog();
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
-            if (! $preserveVerifiedOffers) { throw $e; }
             $cat = ['ok' => false, 'reason' => 'connection_failed'];
         }
 
         if (! ($cat['ok'] ?? false)) {
             $reason = $cat['reason'] ?? 'supplier_cost_read_failed';
-            // A retry for one quarantined product can fail to read the catalog.
-            // Keep offers already verified against the current pricing snapshot.
-            $transient = in_array($reason, ['connection_failed', 'rate_limited'], true)
-                || (is_string($reason) && preg_match('/^upstream_http_5[0-9]{2}$/D', $reason));
-            $snapshot = app(CloudPricingSnapshot::class);
-            if (! $preserveVerifiedOffers || ! $transient || ! $snapshot->current($provider)
-                || ! CloudPlan::where('provider', $provider)->sellable()->exists()) {
-                $safeReason = $transient || in_array($reason, ['authentication_failed', 'access_denied', 'account_currency_unverified'], true);
-                $snapshot->excludeProvider($provider, $safeReason ? $reason : 'supplier_cost_read_failed');
-            }
+            app(CloudPricingSnapshot::class)->excludeProvider($provider,
+                CloudPricingSnapshot::safeFailure(is_string($reason) ? $reason : 'invalid_quote'));
             return [
                 'ok' => false, 'message' => (string) ($cat['message'] ?? 'کاتالوگ خوانده نشد.'),
                 'locations' => 0, 'plans' => 0, 'images' => 0,
@@ -172,6 +163,9 @@ class CloudCatalogSync
         // still complete normally before this catalog can be applied.
         $images    = $this->syncImages($provider, (array) $cat['images'], $provider === 'lightnode' ? $unverifiedLocations : []);
         $plans     = $this->syncPlans($provider, (array) $cat['plans'], $unverifiedLocations);
+        if ($plans > 0 && ! in_array($provider, CloudCatalogRepricer::NORMALIZED_PROVIDERS, true)) {
+            CloudPricingSnapshot::confirmCatalog($provider);
+        }
 
         return [
             // پیامِ توضیحیِ درایور را نگه می‌داریم: «۴۰ محصول خوانده شد ولی هیچ

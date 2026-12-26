@@ -180,6 +180,79 @@ class CloudCatalogRepricingTest extends TestCase
         $this->assertSame(1500000, (int) $plan->fresh()->price_irt);
     }
 
+    public function test_failed_reads_preserve_last_verified_offer_and_retry_without_extending_the_clock(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $plan = $this->plan('salad');
+        $driver = \Mockery::mock(CloudProvider::class);
+        $driver->shouldReceive('isConfigured')->andReturnTrue();
+        $ok = ['ok' => true, 'plans' => [$this->quote($plan)]];
+        $driver->shouldReceive('fetchCatalog')->andReturn($ok,
+            ['ok' => false, 'reason' => 'connection_failed'], ['ok' => false, 'reason' => 'rate_limited'], $ok);
+        $manager = $this->mock(CloudManager::class);
+        $manager->shouldReceive('driver')->with('salad')->andReturn($driver);
+        $manager->shouldReceive('configured')->andReturn(['salad' => $driver]);
+        $repricer = app(CloudCatalogRepricer::class);
+        $snapshot = app(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $repricer->run();
+        $before = $plan->fresh()->getRawOriginal();
+        $repricer->run();
+        $this->assertTrue($snapshot->current('salad'));
+        $this->assertSame(['salad'], $snapshot::pendingReads());
+        $this->assertTrue(CloudPlan::sellable()->whereKey($plan->id)->exists());
+        $this->assertSame($before, $plan->fresh()->getRawOriginal());
+        $this->mock(CloudCatalogSync::class)->shouldReceive('sync')->with('salad', true)->once()
+            ->andReturn(['providers' => ['salad' => ['ok' => false]]]);
+        $this->artisan('cloud:recover-sales')->assertSuccessful();
+        $this->travel(23)->hours();
+        NavasanRates::store(['USD' => 100000, 'EUR' => 100000, 'USDT' => 100000]);
+        $repricer->run();
+        $this->assertTrue($snapshot->current('salad'));
+        $this->travel(1)->hour();
+        $this->assertFalse($snapshot->current('salad'));
+        $this->assertFalse(CloudPlan::sellable()->whereKey($plan->id)->exists());
+        $repricer->run();
+        $this->assertTrue($snapshot->current('salad'));
+        $this->assertSame([], $snapshot::pendingReads());
+    }
+
+    public function test_hard_failure_and_quarantine_override_the_clock_and_failed_reads_cannot_reopen_them(): void
+    {
+        $plan = $this->plan('salad');
+        $snapshot = app(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $snapshot->excludeProvider('salad', 'connection_failed');
+        $this->assertFalse($snapshot->current('salad'));
+        $snapshot->publish($snapshot->rates());
+        $snapshot->excludeProvider('salad', 'connection_failed');
+        $snapshot->excludePlans([$plan->id]);
+        $this->assertTrue($snapshot->current('salad'));
+        $this->assertFalse(CloudPlan::sellable()->exists());
+        $snapshot->excludeProvider('salad', 'access_denied');
+        $this->assertFalse($snapshot->current('salad'));
+        $snapshot->excludeProvider('salad', 'connection_failed');
+        $this->assertFalse($snapshot->current('salad'));
+        $this->assertSame([], $snapshot::pendingReads());
+    }
+
+    public function test_vps_tc_keeps_only_matching_verified_inputs_and_peer_refresh_does_not_erase_its_clock(): void
+    {
+        foreach (['vpstc_currency' => 'TRY', 'cloud_margin_pct_vpstc' => '20',
+            'vpstc_supplier_tax_pct' => '20', 'pricing_fx_fee_pct_vpstc' => '5',
+            'vpstc_fx_rate_toman' => '5000'] as $key => $value) { Setting::put($key, $value); }
+        $snapshot = app(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $inputs = ['vpstc' => app(\App\Services\Cloud\VpsTcPricing::class)->fingerprint()];
+        $snapshot->publish($snapshot->rates(), [], $inputs);
+        $snapshot->publish($snapshot->rates(), ['vpstc'], [], [], [], ['vpstc' => 'connection_failed']);
+        $this->assertTrue($snapshot->current('vpstc'));
+        $this->assertNotContains('vpstc', $snapshot->excludedProviders());
+        $this->travel(2)->hours();
+        $snapshot->publish($snapshot->rates(), [], $inputs, [], [], ['salad' => true]);
+        $this->assertSame(['vpstc'], $snapshot::pendingReads());
+        Setting::put('vpstc_supplier_tax_pct', '21');
+        $this->assertFalse($snapshot->current('vpstc'));
+        $this->assertContains('vpstc', $snapshot->excludedProviders());
+    }
+
     public function test_preview_validates_and_counts_changes_without_writing_products(): void
     {
         $plan = $this->plan('salad');
