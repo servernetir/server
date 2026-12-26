@@ -62,7 +62,7 @@ final class StudioPortal
         if (isset($m['web_app_data'])) {
             return true;
         }
-        $link = $this->links->binding($chat);
+        $link = $text === '/unlink' ? $this->links->binding($chat) : app(BaleAccount::class)->resolve($chat);
         if ($text === '/unlink') {
             if ($link) {
                 $this->links->unlink($link);
@@ -70,8 +70,23 @@ final class StudioPortal
             $sender->send($chat, 'این گفت‌وگو به استودیوی سرورنت متصل نیست.');
             return true;
         }
-        if (in_array($command, ['/start', '/help', '/exit', '/services', '/studio', '/status'], true)
-            || in_array($text, ['سرویس‌های من', 'وضعیت سرویس‌ها', 'موجودی', 'تیکت‌ها'], true)) {
+        $action = match ($text) {
+            '/services','سرویس‌های من','وضعیت سرویس‌ها','سرویس ها','هاست‌های من'=>'services',
+            '/domains','دامنه‌ها','دامنه‌های من'=>'domains',
+            '/tickets','تیکت‌ها','تیکت های من','تیکت‌هایم'=>'tickets',
+            '/ticket','ثبت تیکت','تیکت جدید'=>'new',
+            '/wallet','کیف پول','موجودی'=>'wallet',
+            '/connect','اتصال بله'=>'account',
+            default=>null,
+        };
+        if ($action) {
+            app(CustomerMenu::class)->open($chat, $action, $sender);
+            return true;
+        }
+        if (in_array($command, ['/start', '/help', '/exit', '/studio', '/status', '/cancel'], true)) {
+            if ($link) {
+                Cache::forget($this->links->key('ticket_flow', $link['version']));
+            }
             $this->overview($chat, $link, $sender);
             return true;
         }
@@ -87,6 +102,9 @@ final class StudioPortal
             $sender->send($chat, 'کمی صبر کن و یک دقیقهٔ دیگر دوباره پیام بده.');
             return true;
         }
+        if ($link && app(CustomerMenu::class)->input($link, $text, $sender)) {
+            return true;
+        }
         if (preg_match('~(?:بساز|نصب کن|منتشر کن|پابلیش|تغییر بده|تغییر بدی|درست کن|ویرایش کن|اضافه کن|راه بنداز|ریستارت|اجرا کن|طراحی کن|بهینه کن|اصلاح کن|سایتم|deploy|install|restart|build my)~iu', $text)) {
             if ($link) {
                 $this->links->customer($link);
@@ -94,7 +112,7 @@ final class StudioPortal
             }
             $sender->studioMenu($chat, $link
                 ? 'درخواستت تا ۱۰ دقیقه به‌صورت پیش‌نویس آماده است. استودیو را باز کن، سرویس را انتخاب کن و متن را بفرست. هنوز تغییری انجام نشده.'
-                : 'برای کار روی سایت، ابتدا استودیو را باز کن و حساب سرورنتت را متصل کن. بعد درخواستت را در استودیو بنویس.');
+                : 'برای شروع «اتصال بله» را بزن و بعد استودیو را همین‌جا باز کن.');
             return true;
         }
         $session = 'bale-'.substr($this->links->key('support', $chat.'|'.($link['version'] ?? 'guest')), -48);
@@ -114,11 +132,11 @@ final class StudioPortal
         return true;
     }
 
-    private function overview(string $chat, ?array $link, BaleSender $sender): void
+    public function overview(string $chat, ?array $link, BaleSender $sender): void
     {
         $intro = "سلام، من آرازم 👋\n";
         if (!$link) {
-            $sender->studioMenu($chat, $intro."سؤالت را همین‌جا بپرس. برای دیدن سرویس‌های خودت و کار روی سایت، «باز کردن» را بزن و یک‌بار اتصال حساب سرورنتت را تأیید کن.\n\nدریافت کدهای ورود در بله با /phone\nهیچ‌وقت رمز یا کد ورودت را در چت نفرست.");
+            $sender->studioMenu($chat, $intro."سؤالت را همین‌جا بپرس. سرویس‌ها، دامنه‌ها و تیکت‌ها همین‌جا مدیریت می‌شوند. برای شروع «اتصال بله» را بزن.\n\nدریافت کدهای ورود در بله با /phone\nهیچ‌وقت رمز یا کد ورودت را در چت نفرست.");
             return;
         }
         try {
@@ -133,7 +151,7 @@ final class StudioPortal
                 "اعتبار قابل استفاده  ·  $credit تومان", "سررسید هفت روز آینده  ·  $soon سرویس"];
             $sender->studioMenu($chat, $intro.implode("\n", $lines)."\n\nسؤالت را همین‌جا بپرس یا بنویس «صفحهٔ تماس سایتم را بساز». برای قطع اتصال /unlink را بفرست.");
         } catch (\Throwable) {
-            $sender->studioMenu($chat, 'خلاصهٔ حساب در دسترس نیست. وضعیت حساب را در پنل سرورنت بررسی کن.');
+            $sender->studioMenu($chat, 'خلاصهٔ حساب در دسترس نیست. چند لحظهٔ دیگر /start را بزن.');
         }
     }
 }

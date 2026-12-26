@@ -36,8 +36,42 @@ final class BaleStudioController
             ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Referrer-Policy', 'origin')->header('Content-Security-Policy',
                 "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-$nonce'$scripts; ".
-                "form-action https://console.servernet.cloud https://studio.servernet.cloud https://servernet.cloud; ".
-                "frame-ancestors https://web.bale.ai https://*.bale.ai; base-uri 'none'");
+                "connect-src 'self'; form-action https://studio.servernet.cloud; ".
+                "frame-ancestors https://web.bale.ai https://*.bale.ai https://bale.ai; base-uri 'none'");
+    }
+
+    /** No panel cookies or redirects. The signed Bale user is the only authority. */
+    public function inline(Request $request, \App\Services\Bale\BaleAccount $accounts)
+    {
+        abort_unless($this->studio->configured() && $request->header('Origin') === 'https://servernet.cloud'
+            && $request->isJson(), 403);
+        $proof = $request->input('pending');
+        $json = fn (array $data) => response()->json($data)->header('Cache-Control', 'private, no-store');
+        if ($proof === null) {
+            $chat = $this->links->identity($request->input('initData'));
+            if ($link = $accounts->resolve($chat)) {
+                return $json(['ticket' => $this->links->ticket($link)]);
+            }
+            $proof = bin2hex(random_bytes(32));
+            Cache::put($this->links->key('mini', $proof), encrypt($chat), 180);
+            return $json(['pending' => $proof]);
+        }
+        abort_unless(is_string($proof) && preg_match('/\A[a-f0-9]{64}\z/', $proof), 400);
+        $key = $this->links->key('mini', $proof);
+        return Cache::lock($key.':lock', 10)->block(2, function () use ($key, $accounts, $request, $json) {
+            $sealed = Cache::get($key);
+            abort_unless($sealed, 403);
+            $chat = decrypt($sealed);
+            if ($link = $accounts->resolve($chat)) {
+                Cache::forget($key);
+                return $json(['ticket' => $this->links->ticket($link)]);
+            }
+            if ($request->input('action') === 'contact') {
+                Cache::forget($this->links->key('unmatched', $chat));
+                $accounts->request($chat);
+            }
+            return $json(['waiting' => !Cache::has($this->links->key('unmatched', $chat))]);
+        });
     }
 
     public function entry(Request $request)
