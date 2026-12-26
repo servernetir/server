@@ -10,6 +10,17 @@
     <strong>{{ __('crypto-vps.'.$purchaseKind.'_short') }}</strong>
     <div>
       <a href="#order-requirements">{{ __('crypto-vps.checks') }}</a>
+      @if($purchaseKind === 'python')
+        <a href="#python-fit">{{ lc([
+    'fa' => "کدام سرویس مناسب من است؟",
+    'en' => "Which service fits my app?",
+    'tr' => "Uygulamama hangi hizmet uygun?",
+    'ru' => "Какой сервис подойдёт приложению?",
+    'az' => "Tətbiqimə hansı xidmət uyğundur?",
+    'ar' => "أي خدمة تناسب تطبيقي؟",
+    'fr' => "Quel service pour mon application ?",
+]) }}</a>
+      @endif
       @if($cryptoDestination)
         <a href="{{ $cryptoDestination }}">{{ __('crypto-vps.buy') }}</a>
       @else
