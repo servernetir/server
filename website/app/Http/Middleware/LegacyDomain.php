@@ -83,6 +83,12 @@ class LegacyDomain
     /** مسیرهایی که باید همان‌جا سرو شوند، نه ریدایرکت */
     private function isExempt(Request $request): bool
     {
+        // Bale MiniApp and its signed APIs must stay on the accepted .ir origin.
+        if (rtrim(strtolower($request->getHost()), '.') === 'servernet.ir'
+            && $request->is('bale/hermes', 'bale/hermes/*')) {
+            return true;
+        }
+
         if ($request->is(self::NEVER_PATTERNS)) {
             return true;
         }

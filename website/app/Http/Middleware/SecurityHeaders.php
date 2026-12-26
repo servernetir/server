@@ -25,6 +25,9 @@ class SecurityHeaders
         // همیشه‌فعال‌ها
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        if ($request->is('bale/hermes')) {
+            $response->headers->remove('X-Frame-Options');
+        }
         // Console grants intentionally opt into a stricter policy.
         if ($response->headers->get('Referrer-Policy') !== 'no-referrer') {
             $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
