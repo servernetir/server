@@ -184,6 +184,54 @@ class CatalogRefreshRequestsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_bounded_wait_still_refuses_when_the_lock_stays_held(): void
+    {
+        $this->requests->request(false, 1);
+        $lock = fopen($this->directory.'/catalog.lock', 'c+b');
+        flock($lock, LOCK_EX);
+        $ran = false;
+        $started = microtime(true);
+        try {
+            $this->requests->exclusive(function () use (&$ran) { $ran = true; }, 1);
+            $this->fail('A lock held past the wait window must still be refused.');
+        } catch (CatalogRefreshBusy) {
+            $this->assertFalse($ran);
+            $this->assertGreaterThanOrEqual(0.9, microtime(true) - $started);
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    public function test_bounded_wait_runs_once_a_short_concurrent_job_releases_the_lock(): void
+    {
+        $this->requests->request(false, 1);
+        $file = $this->directory.'/catalog.lock';
+        $ready = $this->directory.'/holder.ready';
+        // A separate process stands in for a catalog job that started in the same minute.
+        $holder = proc_open([PHP_BINARY, '-r',
+            '$h = fopen($argv[1], "c+b"); flock($h, LOCK_EX); touch($argv[2]); usleep(1500000);',
+            $file, $ready], [], $pipes);
+        $this->assertIsResource($holder);
+        try {
+            $deadline = microtime(true) + 10;
+            while (! is_file($ready) && microtime(true) < $deadline) {
+                usleep(50000);
+            }
+            $this->assertFileExists($ready);
+
+            try {
+                $this->requests->exclusive(fn () => 'too early');
+                $this->fail('Without a wait the call must still fail fast.');
+            } catch (CatalogRefreshBusy) {
+                $this->addToAssertionCount(1);
+            }
+
+            $this->assertSame('ran', $this->requests->exclusive(fn () => 'ran', 10));
+        } finally {
+            proc_close($holder);
+        }
+    }
+
     public function test_scheduler_processes_requested_catalog_work_in_background(): void
     {
         $events = collect(app(Schedule::class)->events())->filter(fn ($event) => str_contains((string) $event->command, 'cloud:refresh-requested'));
