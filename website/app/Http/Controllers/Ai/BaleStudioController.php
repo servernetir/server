@@ -36,18 +36,39 @@ final class BaleStudioController
             ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Referrer-Policy', 'origin')->header('Content-Security-Policy',
                 "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-$nonce'$scripts; ".
-                "connect-src 'self'; form-action https://studio.servernet.cloud; ".
+                "connect-src 'self' https://servernet.cloud; form-action https://studio.servernet.cloud; ".
                 "frame-ancestors https://web.bale.ai https://*.bale.ai https://bale.ai; base-uri 'none'");
     }
 
     /** No panel cookies or redirects. The signed Bale user is the only authority. */
     public function inline(Request $request, \App\Services\Bale\BaleAccount $accounts)
     {
+        // The .ir gateway only proxies the legacy admin API allowlist. Only the
+        // registered launcher may deliver a cookie-free form to the exact cloud host.
+        if ($request->is('bale/hermes/inline') && $request->getHost() === 'servernet.cloud'
+            && $request->header('Origin') === 'https://servernet.ir') {
+            abort_unless($this->studio->configured() && $request->secure() && !$request->getQueryString()
+                && strtolower(trim(explode(';', (string) $request->header('Content-Type'))[0])) === 'application/x-www-form-urlencoded', 403);
+            try {
+                $response = $this->signedLaunch($request, $accounts);
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+                $response = response()->json(['ok'=>false], $error->getStatusCode());
+            }
+            return $response->withHeaders([
+                'Access-Control-Allow-Origin' => 'https://servernet.ir',
+                'Vary' => 'Origin', 'Cache-Control' => 'private, no-store',
+            ]);
+        }
         abort_unless($this->studio->configured() && in_array($request->header('Origin'),
             ['https://servernet.cloud', 'https://servernet.ir'], true) && $request->isJson(), 403);
         if ($request->is('bale/hermes/inline')) {
             abort_unless($request->header('Origin') === 'https://'.$request->getHost(), 403);
         }
+        return $this->signedLaunch($request, $accounts);
+    }
+
+    private function signedLaunch(Request $request, \App\Services\Bale\BaleAccount $accounts)
+    {
         $proof = $request->input('pending');
         $json = fn (array $data) => response()->json($data)->header('Cache-Control', 'private, no-store');
         if ($proof === null) {

@@ -63,12 +63,12 @@ class BaleInlineTest extends TestCase
         return substr($rows[0][0]['callback_data'], 3);
     }
 
-    public function test_registered_iran_and_cloud_origins_use_same_site_post_and_no_console_or_301(): void
+    public function test_registered_iran_and_cloud_origins_use_pinned_cloud_post_and_no_console_or_301(): void
     {
         [$customer]=$this->greenKey();
         app(StudioLink::class)->link($customer,'711',false);
         foreach (['https://servernet.ir','https://servernet.cloud'] as $host) {
-            $this->get($host.'/bale/hermes')->assertOk()->assertSee("fetch('/bale/hermes/inline'",false)
+            $this->get($host.'/bale/hermes')->assertOk()->assertSee("fetch('https://servernet.cloud/bale/hermes/inline'",false)
                 ->assertDontSee('console.servernet.cloud');
             $this->withHeader('Origin', $host)->postJson($host.'/bale/hermes/inline',['initData'=>$this->launch()])
                 ->assertOk()->assertJsonStructure(['ticket']);
@@ -77,6 +77,30 @@ class BaleInlineTest extends TestCase
             $this->withHeader('Origin',$bad)->postJson('https://servernet.ir/bale/hermes/inline',['initData'=>$this->launch()])
                 ->assertForbidden();
         }
+    }
+
+    public function test_registered_gateway_allows_only_one_exact_credentialless_origin_and_valid_proof(): void
+    {
+        $target='https://servernet.cloud/bale/hermes/inline';
+        $origin='https://servernet.ir';
+        $form=['Content-Type'=>'application/x-www-form-urlencoded;charset=UTF-8','Accept'=>'application/json'];
+        [$customer]=$this->greenKey();
+        app(StudioLink::class)->link($customer,'711',false);
+        $raw=$this->launch();
+        foreach (['null','http://servernet.ir','https://www.servernet.ir','https://servernet.ir.example'] as $bad) {
+            $this->post($target,['initData'=>$raw],['Origin'=>$bad]+$form)
+                ->assertForbidden()->assertHeaderMissing('Access-Control-Allow-Origin');
+        }
+        $this->post($target,['initData'=>'invalid'],['Origin'=>$origin]+$form)
+            ->assertForbidden()->assertHeader('Access-Control-Allow-Origin',$origin);
+        $this->post($target,['initData'=>$raw],['Origin'=>$origin]+$form)
+            ->assertOk()->assertHeader('Access-Control-Allow-Origin',$origin)
+            ->assertHeaderMissing('Access-Control-Allow-Credentials')->assertJsonStructure(['ticket']);
+        $this->post($target,['initData'=>$raw],['Origin'=>$origin]+$form)->assertStatus(409);
+        $new=$this->post($target,['initData'=>$this->launch(0,712)],['Origin'=>$origin]+$form)
+            ->assertOk()->assertJsonStructure(['pending'])->json('pending');
+        $this->post($target,['pending'=>$new,'action'=>'contact'],['Origin'=>$origin]+$form)
+            ->assertOk()->assertJson(['waiting'=>true])->assertHeader('Access-Control-Allow-Origin',$origin);
     }
 
     public function test_inline_phone_confirmation_needs_bale_own_contact_once_and_never_a_browser(): void

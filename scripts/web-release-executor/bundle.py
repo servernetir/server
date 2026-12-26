@@ -188,6 +188,7 @@ import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
 import studio_assistant_scope as studio_assistant
+import bale_origin_scope as bale_origin
 import bale_hosts_scope as bale_hosts
 import bale_inline_scope as bale_inline
 import bale_studio_scope as bale_studio
@@ -283,6 +284,7 @@ PROFILE_NAMES = {
     studio_publication.RELEASE: studio_publication.RELEASE + '-profile.json',
     studio_work.RELEASE: studio_work.RELEASE + '-profile.json',
     studio_assistant.RELEASE: studio_assistant.RELEASE + '-profile.json',
+    bale_origin.RELEASE: bale_origin.RELEASE + '-profile.json',
     bale_hosts.RELEASE: bale_hosts.RELEASE + '-profile.json',
     bale_inline.RELEASE: bale_inline.RELEASE + '-profile.json',
     bale_studio.RELEASE: bale_studio.RELEASE + '-profile.json',
@@ -553,7 +555,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -729,6 +731,8 @@ def profile(release=RELEASE):
         require(studio_work.matches(enrolled, studio_work.PROFILE_DIGEST), 'invalid_studio_work_profile')
     if release == studio_assistant.RELEASE:
         require(studio_assistant.matches(enrolled, studio_assistant.PROFILE_DIGEST), 'invalid_studio_assistant_profile')
+    if release == bale_origin.RELEASE:
+        require(bale_origin.matches(enrolled, bale_origin.PROFILE_DIGEST), 'invalid_bale_origin_profile')
     if release == bale_hosts.RELEASE:
         require(bale_hosts.matches(enrolled, bale_hosts.PROFILE_DIGEST), 'invalid_bale_hosts_profile')
     if release == bale_inline.RELEASE:
@@ -1274,6 +1278,10 @@ def validate_scope(rows, enrolled):
     if release == studio_assistant.RELEASE:
         require(studio_assistant.matches(enrolled, studio_assistant.PROFILE_DIGEST)
                 and studio_assistant.matches(rows, studio_assistant.ROWS_DIGEST), 'invalid_studio_assistant_scope')
+        return
+    if release == bale_origin.RELEASE:
+        require(bale_origin.matches(enrolled, bale_origin.PROFILE_DIGEST)
+                and bale_origin.matches(rows, bale_origin.ROWS_DIGEST), 'invalid_bale_origin_scope')
         return
     if release == bale_hosts.RELEASE:
         require(bale_hosts.matches(enrolled, bale_hosts.PROFILE_DIGEST)
@@ -2020,6 +2028,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_work_overlays')
     if enrolled['release'] == studio_assistant.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_assistant_overlays')
+    if enrolled['release'] == bale_origin.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_bale_origin_overlays')
     if enrolled['release'] == bale_hosts.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_bale_hosts_overlays')
     if enrolled['release'] == bale_inline.RELEASE:
