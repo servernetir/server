@@ -2,7 +2,7 @@
 
 return [
     'compare' => 'Saatlik mi, aylık mı?',
-    'meta' => ':country VPS paketlerini şehir, RAM ve diske göre karşılaştırın. Bir günlük ve haftalık maliyeti hesaplayın, aylık ücreti ve USDT ile ödeme koşullarını inceleyin.',
+    'meta' => ':country VPS paketlerini şehir, RAM ve diske göre karşılaştırın. 24 saatlik ve 7 günlük maliyeti hesaplayın, aylık ücreti ve USDT ile ödeme koşullarını inceleyin.',
     'duration' => 'Kullanım süresi (saat)',
     'estimate' => 'Saatlik kullanımın tahmini tutarı',
     'day' => '24 saat',
@@ -16,7 +16,7 @@ return [
     'tip_ID' => 'Endonezya’daki uygulamanız için veritabanından okuma yapan bir isteği deneyin. VPS’e bağlantı hızlı olsa da başka bir bölgedeki veritabanı yanıtı geciktirebilir.',
     'tip_EG' => 'Mısır’daki mağazanızın ödeme sayfasını hem yerel bir mobil ağdan hem de diğer ana pazarınızdan açın. Ping ile birlikte sayfanın yüklenme süresini de karşılaştırın.',
     'regions' => 'VPS konumlarını karşılaştırın',
-    'region' => ':country VPS',
+    'region' => 'VPS paketleri · :country',
     'gpu_title' => 'Kripto ile ekran kartı kiralama',
     'gpu_body' => 'GPU’yu seçin ve saatlik ücretine bakın. Başlangıç bakiyesi :hours saatlik kullanımı karşılar. Kısa işlerde tahmini kullanım tutarıyla başlangıç için gereken bakiyeyi karşılaştırın.',
     'gpu_action' => 'GPU seçin',
