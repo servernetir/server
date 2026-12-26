@@ -36,13 +36,13 @@ svg{display:block;margin:0 0 32px}#fallback[hidden]{display:none}
   };
   back.onclick=()=>{ if(app?.close)app.close();else history.back() };
   const stop=()=>{clearTimeout(poll);connect.disabled=false};
-  function failed(){
-    stop();message('ورود تأیید نشد. از داخل گفت‌وگوی بله دوباره «باز کردن» را بزن.');
+  function failed(error){
+    stop();message('ورود تأیید نشد. مینی‌اپ را ببند و دوباره باز کن.'+(error?.status?' ('+error.status+')':''));
   }
   async function post(data){
-    const response=await fetch('/api/studio/bale/inline',{method:'POST',credentials:'omit',redirect:'error',
+    const response=await fetch('/bale/hermes/inline',{method:'POST',credentials:'omit',redirect:'error',
       headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
-    if(!response.ok)throw new Error('launch');
+    if(!response.ok)throw Object.assign(new Error('launch'),{status:response.status});
     const result=await response.json();
     if(result.ticket && !launched){
       launched=true;stop();

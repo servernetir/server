@@ -43,8 +43,11 @@ final class BaleStudioController
     /** No panel cookies or redirects. The signed Bale user is the only authority. */
     public function inline(Request $request, \App\Services\Bale\BaleAccount $accounts)
     {
-        abort_unless($this->studio->configured() && $request->header('Origin') === 'https://servernet.cloud'
-            && $request->isJson(), 403);
+        abort_unless($this->studio->configured() && in_array($request->header('Origin'),
+            ['https://servernet.cloud', 'https://servernet.ir'], true) && $request->isJson(), 403);
+        if ($request->is('bale/hermes/inline')) {
+            abort_unless($request->header('Origin') === 'https://'.$request->getHost(), 403);
+        }
         $proof = $request->input('pending');
         $json = fn (array $data) => response()->json($data)->header('Cache-Control', 'private, no-store');
         if ($proof === null) {
