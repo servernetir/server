@@ -70,7 +70,7 @@ final class MeterArvanTraffic extends Command
                 $issues = array_map(fn ($row) => [(int) ($row['service_id'] ?? 0), (string) ($row['reason'] ?? 'unknown')], $result['held']);
                 sort($issues);
                 $signature = hash('sha256', json_encode($issues, JSON_THROW_ON_ERROR));
-                if (ErrorTracker::throttlePassed('arvan-traffic-reconciliation-'.substr($signature, 0, 24), 21600)) {
+                if (ErrorTracker::throttlePassed('arvan-traffic-reconciliation-'.substr($signature, 0, 24), 1800)) {
                     ErrorTracker::note('billing', 'Traffic items require reconciliation', ['held_count' => count($result['held']),
                         'reasons' => array_values(array_unique(array_column($result['held'], 'reason')))]);
                 }
