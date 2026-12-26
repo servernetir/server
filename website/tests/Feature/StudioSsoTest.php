@@ -578,4 +578,55 @@ class StudioSsoTest extends TestCase
         $zone->update(['status'=>'active','customer_id'=>$other->id]);
         $read()->assertNotFound();
     }
+
+    public function test_worker_traffic_cannot_act_as_a_session(): void
+    {
+        $this->withHeader('X-Studio-Worker','invalid')->postJson('/v1/studio/resources',
+            ['op'=>'vps_apply','subject'=>'1'])->assertForbidden();
+    }
+
+    public function test_disallow_plugin_archives_and_unrelated_paths_before_contacting_service(): void
+    {
+        Http::preventStrayRequests();
+        foreach (['../sample','sample/file.php','https://invalid/test.zip','classic-editor.php','x--y','',str_repeat('a',81)] as $slug) {
+            try {
+                app(\App\Services\Studio\StudioWordPress::class)->execute(new \App\Models\Service,[
+                    'change'=>['action'=>'install','slug'=>$slug],'operation'=>str_repeat('a',32)]);
+                $this->fail('Bad slug accepted');
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                $this->assertSame(422,$e->getStatusCode());
+            }
+        }
+        foreach (['.env','config/database.php','public/index.php','app/../vendor/test.php','app/Bad.php/other.php'] as $file) {
+            try {
+                app(\App\Services\Studio\StudioLaravel::class)->execute(new \App\Models\Service,[
+                    'op'=>'laravel_read','change'=>['action'=>'read','file'=>$file],'operation'=>str_repeat('a',32)]);
+                $this->fail('Bad source accepted');
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                $this->assertSame(422,$e->getStatusCode());
+            }
+        }
+    }
+
+    public function test_guest_allowlist_follows_running_owned_service_and_scope(): void
+    {
+        $s=new \App\Models\Service;
+        $s->forceFill(['id'=>551122,'status'=>'active','provision_status'=>'done']);
+        $vm=new \App\Models\CloudInstance;
+        $vm->forceFill(['service_id'=>551122,'provider'=>'proxmox','provider_ref'=>'567','status'=>'running']);
+        $s->setRelation('cloudInstance',$vm);
+        $commands=fn()=>\App\Services\Studio\StudioGuest::commands($s);
+        $this->assertSame([],$commands());
+        \Illuminate\Support\Facades\Cache::put('studio:guest:v1:available','567',10);
+        $this->assertContains('uptime',$commands());
+        $this->assertNotContains('shell',$commands());
+        $vm->service_id=777;
+        $this->assertSame([],$commands());
+        $vm->service_id=$s->id;
+        $vm->status='off';
+        $this->assertSame([],$commands());
+        $vm->status='running';
+        $s->status='suspended';
+        $this->assertSame([],$commands());
+    }
 }
