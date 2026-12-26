@@ -22,16 +22,16 @@ RELEASE = 'tool-journeys-20261226'
 NEW = {RELEASE + '-profile.json', 'tool_journeys_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "ced1b16787b07daed9f91c3902d00c773e9386d2f721d1daab4cc0cbfa61690b",
-    "transaction.py": "c036ba6bc79d73f607433a608de98abc9d5be189ebebbc157b37bf3b3c5eadd7",
-    "release_operator.py": "337acce405217191bfb09608d5e438bff9c6eb53a37d6ece6ee2cee2753ca7f1"
+    "bundle.py": "819311261af1c8f5f383dc131c459af56daf6a50c8fc1d18112accd9c116f742",
+    "transaction.py": "8d5491318b5bea89f3b95f3f3a4f3df4b8d078ded0ee5002a482e342a9fbc7d7",
+    "release_operator.py": "e68cec7ec4537bb581f9f7a47816fe37f1c56885db38641808779d26437b8de7"
 }
 AFTER = {
     "tool-journeys-20261226-profile.json": "c6d3c7614a373b31a8a0a677d7e404667d7ce30dea1dbede9d1a6542ea5ff1cc",
     "tool_journeys_scope.py": "ffa6efd556cfd6d194fbb3002b626e2e12e47d045b9e170ac07fb1b655f26abe",
-    "bundle.py": "cccdf64b307e1fa49881dd6f707588fdc41f2326524dc8a955eebea2b086f302",
-    "transaction.py": "14f0268a6eb27697a6039525b399912a20514dbf0e85b0d379d31912e3aeed9a",
-    "release_operator.py": "ad5b83d7dd75ab6ba569e87802a520810b5c19fd0138e758f35f7567c53da516"
+    "bundle.py": "94fd8035e399ec6ea0826b600148cc426e4e10b28630afc50476d643ea082143",
+    "transaction.py": "41795b89f9af0b9a4c6d3109173b01dec90bbd4b7185fc93c211442620433a53",
+    "release_operator.py": "be02b8c37690c00f8ab1d882edb52e765c8ccba04b403f01da422fb64f0687fd"
 }
 
 
