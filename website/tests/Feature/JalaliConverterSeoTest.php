@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\InternationalMarket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -83,6 +84,10 @@ class JalaliConverterSeoTest extends TestCase
     public function test_every_calendar_route_uses_the_shared_localized_view(): void
     {
         Http::preventStrayRequests();
+        config([
+            'international-market.home_only_locales' => InternationalMarket::PILOT_LOCALES,
+            'international-market.shared_menu_locales' => InternationalMarket::PILOT_LOCALES,
+        ]);
         $slugs = ['jalali-converter', 'age-calculator', 'date-difference', 'date-calculator'];
         $this->assertSame($slugs, array_keys(config('calendar.tools')));
         foreach ($slugs as $mode => $slug) {
@@ -92,11 +97,13 @@ class JalaliConverterSeoTest extends TestCase
                 $this->assertCount(19, config("calendar.labels.$locale"));
                 $this->assertCount(27, config("calendar.ui.$locale"));
             }
-            foreach (['' , '/en', '/tr'] as $prefix) {
+            foreach (['', '/en', '/tr', '/fr', '/ar', '/ru', '/az'] as $prefix) {
+                $this->get($prefix.'/webtools')->assertOk()->assertSee('href="'.url($prefix.'/webtools/'.$slug).'"', false);
                 $this->get($prefix.'/webtools/'.$slug)->assertOk()
                     ->assertSee('data-mode="'.$mode.'"', false)
                     ->assertSee('data-formats=', false)
-                    ->assertSee($prefix.'/webtools/age-calculator', false);
+                    ->assertSee('href="'.url($prefix.'/webtools/age-calculator').'"', false)
+                    ->assertSee('lang="'.(ltrim($prefix, '/') ?: 'fa').'" data-mode=', false);
             }
         }
         $this->get('/webtools/calendar')->assertNotFound();
