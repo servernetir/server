@@ -119,6 +119,7 @@ import studio_resources_scope as studio_resources
 import arvan_resume_scope as arvan_resume
 import arvan_continuity_scope as arvan_continuity
 import supplier_proof_scope as supplier_proof
+import supplier_grace_scope as supplier_grace
 import guide_return_links_scope as guide_return_links
 import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
@@ -364,6 +365,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_arvan_continuity_transaction_scope')
     if release == supplier_proof.RELEASE and not supplier_proof.matches(rows, supplier_proof.ROWS_DIGEST):
         raise ReleaseError('invalid_supplier_proof_transaction_scope')
+    if release == supplier_grace.RELEASE and not supplier_grace.matches(rows, supplier_grace.ROWS_DIGEST):
+        raise ReleaseError('invalid_supplier_grace_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
     if release == tool_journeys.RELEASE and not tool_journeys.matches(rows, tool_journeys.ROWS_DIGEST):
