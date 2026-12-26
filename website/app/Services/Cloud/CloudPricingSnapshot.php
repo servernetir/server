@@ -118,14 +118,14 @@ class CloudPricingSnapshot
     }
 
     /** Only call after a successful inventory and price import for EUR-native drivers. */
-    public function confirmCatalog(string $provider): void
+    public static function confirmCatalog(string $provider): void
     {
         \Illuminate\Support\Facades\DB::transaction(function () use ($provider) {
             $value = \Illuminate\Support\Facades\DB::table('settings')->where('key', self::KEY)->lockForUpdate()->value('value');
             $stored = json_decode((string) $value, true);
             if (! isset($stored['exclusion_reasons'][$provider])
                 || in_array($provider, CloudCatalogRepricer::NORMALIZED_PROVIDERS, true)
-                || ($stored['rates'] ?? null) !== $this->rates()) { return; }
+                || ($stored['rates'] ?? null) !== app(self::class)->rates()) { return; }
             unset($stored['read_failed_at'][$provider], $stored['exclusion_reasons'][$provider]);
             $stored['excluded_providers'] = array_values(array_diff($stored['excluded_providers'], [$provider]));
             Setting::put(self::KEY, json_encode($stored, JSON_THROW_ON_ERROR));

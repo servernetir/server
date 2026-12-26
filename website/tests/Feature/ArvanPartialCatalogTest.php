@@ -191,6 +191,18 @@ class ArvanPartialCatalogTest extends TestCase
         $this->assertFalse(CloudPlan::sellable()->exists());
     }
 
+    public function test_all_regions_temporarily_unreachable_keep_last_verified_prices_for_one_day(): void
+    {
+        $this->plan('healthy');
+        $this->unknownRegionPlan();
+        $this->fakeRegions(['message' => 'temporary outage'], 503, healthyFailed: true);
+        $this->assertFalse(app(CloudCatalogSync::class)->sync('arvan')['ok']);
+        $this->assertTrue(app(CloudPricingSnapshot::class)->current('arvan'));
+        $this->assertSame(['arvan'], CloudPricingSnapshot::pendingReads());
+        $this->travel(24)->hours();
+        $this->assertFalse(app(CloudPricingSnapshot::class)->current('arvan'));
+    }
+
     public function test_no_verified_size_regions_fails_closed_without_retiring_rows(): void
     {
         $healthy = $this->plan('healthy');

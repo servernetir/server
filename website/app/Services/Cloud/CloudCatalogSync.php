@@ -164,7 +164,7 @@ class CloudCatalogSync
         $images    = $this->syncImages($provider, (array) $cat['images'], $provider === 'lightnode' ? $unverifiedLocations : []);
         $plans     = $this->syncPlans($provider, (array) $cat['plans'], $unverifiedLocations);
         if ($plans > 0 && ! in_array($provider, CloudCatalogRepricer::NORMALIZED_PROVIDERS, true)) {
-            app(CloudPricingSnapshot::class)->confirmCatalog($provider);
+            CloudPricingSnapshot::confirmCatalog($provider);
         }
 
         return [
