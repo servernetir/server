@@ -116,6 +116,7 @@ import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import studio_resources_scope as studio_resources
 import arvan_resume_scope as arvan_resume
+import arvan_continuity_scope as arvan_continuity
 import guide_return_links_scope as guide_return_links
 import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
@@ -357,6 +358,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_studio_resources_transaction_scope')
     if release == arvan_resume.RELEASE and not arvan_resume.matches(rows, arvan_resume.ROWS_DIGEST):
         raise ReleaseError('invalid_arvan_resume_transaction_scope')
+    if release == arvan_continuity.RELEASE and not arvan_continuity.matches(rows, arvan_continuity.ROWS_DIGEST):
+        raise ReleaseError('invalid_arvan_continuity_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
     if release == tool_journeys.RELEASE and not tool_journeys.matches(rows, tool_journeys.ROWS_DIGEST):
