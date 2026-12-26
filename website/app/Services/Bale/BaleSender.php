@@ -27,6 +27,25 @@ class BaleSender
     }
 
     /** true = تحویل شد؛ false = نشد (شبکه، توکن، یا chat_id نامعتبر) */
+    public function studioMenu(string $chatId, string $text, ?string $ownerNonce = null): bool
+    {
+        $home = 'https://servernet.cloud/bale/hermes';
+        $panel = 'https://console.servernet.cloud/account/';
+        $rows = [
+            [['text' => '✦ باز کردن استودیوی من', 'web_app' => ['url' => $home]]],
+            [['text' => 'سرویس‌های من', 'url' => $panel.'services'], ['text' => 'دامنه‌ها', 'url' => $panel.'domains']],
+            [['text' => 'تیکت‌ها', 'url' => $panel.'tickets'], ['text' => 'اتصال بله', 'url' => $panel.'bale-studio']],
+        ];
+        if ($ownerNonce !== null && preg_match('/\A[a-f0-9]{48}\z/', $ownerNonce)) {
+            $rows = [[['text' => 'مدیریت آراز', 'web_app' => ['url' => $home.'?manage='.$ownerNonce]]]];
+        }
+        if ($this->call('sendMessage', ['chat_id' => $chatId, 'text' => $text,
+            'reply_markup' => ['inline_keyboard' => $rows]])) {
+            return true;
+        }
+        return $this->send($chatId, $text."\n".($ownerNonce ? 'برای مدیریت از منوی ربات استفاده کن.' : 'در بله «باز کردن» را بزن یا وارد https://studio.servernet.cloud شو.'));
+    }
+
     public function send(string $chatId, string $text): bool
     {
         if (! $this->enabled()) {

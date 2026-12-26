@@ -13,6 +13,8 @@ Route::withoutMiddleware([
     \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
     \App\Http\Middleware\PageCache::class,
 ])->middleware(\App\Http\Middleware\StudioRateLimit::class)->group(function () {
+    Route::post('/api/studio/bale/exchange', [\App\Http\Controllers\Ai\BaleStudioController::class, 'exchange']);
+    Route::post('/api/studio/bale/check', [\App\Http\Controllers\Ai\BaleStudioController::class, 'check']);
     Route::post('/api/studio/token', [StudioController::class, 'token']);
     Route::get('/v1/studio/account', [StudioController::class, 'account']);
     Route::post('/v1/studio/media/quote', [StudioInferenceController::class, 'quote']);
@@ -22,3 +24,10 @@ Route::withoutMiddleware([
     Route::post('/v1/studio/resources', \App\Http\Controllers\Ai\StudioResourcesController::class);
     Route::post('/v1/studio/revoke', [StudioController::class, 'revoke']);
 });
+
+if (!class_exists(\App\Http\Controllers\HermesMiniAppController::class)) {
+    Route::get('/bale/hermes', [\App\Http\Controllers\Ai\BaleStudioController::class, 'home']);
+}
+Route::post('/api/studio/bale/entry', [\App\Http\Controllers\Ai\BaleStudioController::class, 'entry'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, \App\Http\Middleware\PageCache::class])
+    ->middleware('throttle:30,1');
