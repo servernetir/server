@@ -39,7 +39,7 @@ final class StudioResourcesController extends Controller
         $ts = (string) $request->header('X-Studio-Time');
         $nonce = (string) $request->header('X-Studio-Nonce');
         $raw = $request->getContent();
-        abort_unless($request->isJson() && strlen($raw) < 400000
+        abort_unless($request->isJson() && strlen($raw) < ($request->header('X-Studio-Archive')==='1'?5650000:400000)
             && preg_match('/\Asn_studio_[A-Za-z0-9_-]{43}\z/', $plain)
             && preg_match('/\A[0-9]{10}\z/', $ts) && abs(time() - (int) $ts) <= 90
             && preg_match('/\A[a-f0-9]{32}\z/', $nonce), 401);
@@ -57,7 +57,8 @@ final class StudioResourcesController extends Controller
         abort_unless(Cache::add('studio-resources:'.$nonce, true, 190), 409);
         $op = $data['op'] ?? '';
         $key = $data['key'] ?? '';
-        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply','vps_read','vps_apply','laravel_read','laravel_apply'], true)
+        abort_unless(($op==='wp_archive')===($request->header('X-Studio-Archive')==='1'),422);
+        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply','wp_archive','vps_read','vps_apply','laravel_read','laravel_apply'], true)
             ? preg_match('/\A(service|domain|dns)-[1-9][0-9]{0,17}\z/', $key)
             : $op === 'list' && $key === ''), 422);
         $result = $this->resolve($token, $data, $op, $key);
@@ -106,7 +107,7 @@ final class StudioResourcesController extends Controller
                     if ($op==='laravel_read' || $op==='laravel_apply') {
                         return app(\App\Services\Studio\StudioLaravel::class)->execute($service,$data);
                     }
-                    if ($op === 'wp_apply') {
+                    if ($op === 'wp_apply' || $op==='wp_archive') {
                         return app(StudioWordPress::class)->execute($service, $data);
                     }
                     if (str_starts_with($op, 'build_')) {

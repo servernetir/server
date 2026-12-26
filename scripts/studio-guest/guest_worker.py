@@ -1,4 +1,4 @@
-"""Outbound, short-lived, read-only Studio diagnostics for managed Linux guests."""
+"""Outbound Studio diagnostics and reviewed service operations for managed Linux guests."""
 import argparse
 import base64
 import http.client
@@ -19,7 +19,27 @@ COMMANDS = {
     "nproc": ["/usr/bin/nproc"],
     "date -u": ["/usr/bin/date", "-u"],
     "getconf LONG_BIT": ["/usr/bin/getconf", "LONG_BIT"],
+    "uptime -p": ["/usr/bin/uptime","-p"],
+    "df -h": ["/usr/bin/df","-h","-l"],
+    "df -i /": ["/usr/bin/df","-i","/"],
+    "free -h": ["/usr/bin/free","-h"],
+    "uname -a": ["/usr/bin/uname","-a"],
+    "hostname": ["/usr/bin/hostname"],
+    "lsblk": ["/usr/bin/lsblk","-o","NAME,SIZE,TYPE,MOUNTPOINT"],
+    "vmstat": ["/usr/bin/vmstat"],
+    "timedatectl status": ["/usr/bin/timedatectl","status","--no-pager"],
+    "systemctl --failed": ["/usr/bin/systemctl","--failed","--no-pager","--no-legend","--plain"],
+    "docker --version": ["/usr/bin/docker","--version"],
+    "php -v": ["/usr/bin/php","-n","-v"],
+    "python3 --version": ["/usr/bin/python3","-I","--version"],
+    "node --version": ["/usr/bin/node","--version"],
+    "nginx -v": ["/usr/sbin/nginx","-v"],
+    "git --version": ["/usr/bin/git","--version"],
 }
+UNITS = ["nginx","apache2","httpd","caddy","cron","crond","redis-server","redis","php8.1-fpm","php8.2-fpm","php8.3-fpm","php8.4-fpm","php8.5-fpm","php-fpm","mariadb","mysql","postgresql","supervisor"]
+for unit in UNITS:
+    for verb in ("is-active", "restart", "start", "reload"):
+        COMMANDS[f"systemctl {verb} {unit}"] = ["/usr/bin/systemctl", verb, unit+".service"]
 
 
 def run(args, timeout=5):
@@ -42,8 +62,27 @@ def execute(task, scope):
             or "template" in cfg or "lock" in cfg or not re.match(r"^(enabled=)?1(,|$)",cfg.get("agent",""))
             or cfg.get("ostype","").startswith("win") or time.time() > task["until"]):
         raise ValueError()
-    result = json.loads(run(prefix+["guest","exec",v,"--timeout","4","--"]+COMMANDS[task["command"]],8))
+    cmd=task["command"]
+    argv=COMMANDS[cmd]
+    def invoke(args):
+        return json.loads(run(prefix+["guest","exec",v,"--timeout","5","--"]+args,8))
+
+    result=invoke(argv)
+    if cmd.startswith("systemctl ") and len(cmd.split()) == 3:
+        if argv[1]!="is-active":
+            if not result.get("exited") or result.get("exitcode")!=0:
+                raise ValueError()
+            result=invoke([argv[0],"is-active",argv[2]])
+            if result.get("out-data","").strip()!="active":
+                raise ValueError()
+        elif (result.get("exitcode")==3 and result.get("exited") and
+              result.get("out-data","").strip() in {"inactive","failed","activating","deactivating"}):
+            return result["out-data"].strip()
     out = result.get("out-data","")
+    if cmd=="nginx -v":
+        out=result.get("err-data","")
+    if cmd=="systemctl --failed" and out=="":
+        out="0 failed units"
     if (not result.get("exited") or result.get("exitcode") != 0 or result.get("out-truncated") or
             not out.strip() or len(out.encode())>4096 or re.search(r"[\x00-\x08\x0b-\x1f\x7f]",out)):
         raise ValueError()
@@ -64,7 +103,7 @@ def post(body, sig):
 
 
 def exchange(key,scope,result=None,transport=post):
-    data={"nonce":secrets.token_hex(16),"ts":int(time.time()),"scope":scope}
+    data={"nonce":secrets.token_hex(16),"ts":int(time.time()),"scope":scope,"protocol":2}
     if result is not None:
         data["result"]=result
     body=json.dumps(data,separators=(",",":")).encode()

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 /** One fixed task per approval, on the hosting account only. The caller cannot supply a PHP template. */
 final class StudioSiteTask
 {
-    public function run(Service $s, string $id, array $job, bool $wordpress): array
+    public function run(Service $s, string $id, array $job, bool $wordpress, ?string $archive=null): array
     {
         abort_unless(preg_match('/\A[a-f0-9]{32}\z/', $id),422);
         $op = $job['action'];
@@ -39,13 +39,22 @@ final class StudioSiteTask
             $name='studio-wp-'.bin2hex(random_bytes(16)).'.php';
             $proof=bin2hex(random_bytes(32));
             $private='studio-job-'.bin2hex(random_bytes(16)).'.json';
+            $parts=[];
+            if ($archive!==null) {
+                for ($i=0;$i*524288<strlen($archive);$i++) $parts[]='.sn-plugin-'.$id.'-'.$i.'.b64';
+                $job['parts']=$parts;
+            }
             $payload=base64_encode(json_encode([$job,$s->domain,substr(hash('sha256',implode(':',[$s->customer_id,$s->id,$s->server_id,$s->username,$s->domain])),0,32),$id],JSON_THROW_ON_ERROR));
             $source=strtr(self::HEADER."\n".($wordpress ? StudioWordPress::TASK : StudioLaravel::TASK),[
-                'TASK_PROOF'=>hash('sha256',$proof),'TASK_EXPIRY'=>(string)(time()+60),
+                'TASK_PROOF'=>hash('sha256',$proof),'TASK_EXPIRY'=>(string)(time()+120),
                 'TASK_FILE'=>$private, 'TASK_DIGEST'=>hash('sha256',$payload),
             ]);
             $path='public_html/'.$name;
             try {
+                foreach ($parts as $i=>$part) {
+                    $call('save_file_content',['dir'=>'.','file'=>$part,'content'=>base64_encode(substr($archive,$i*524288,524288)),
+                        'from_charset'=>'utf-8','to_charset'=>'utf-8','fallback'=>0]);
+                }
                 $call('save_file_content',['dir'=>'.','file'=>$private,'content'=>$payload,'from_charset'=>'utf-8','to_charset'=>'utf-8','fallback'=>0]);
                 $call('save_file_content',['dir'=>'public_html','file'=>$name,'content'=>$source,'from_charset'=>'utf-8','to_charset'=>'utf-8','fallback'=>0]);
                 $read=$call('get_file_content',['dir'=>'public_html','file'=>$name,'update_html_document_encoding'=>0]);
@@ -57,15 +66,18 @@ final class StudioSiteTask
                     CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYHOST=>2,
                     CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_TIMEOUT=>55,CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>'',
                     CURLOPT_HTTPHEADER=>['X-Studio-Task: '.$proof],CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$out){
-                        $out.=$chunk;return strlen($out)>128000?0:strlen($chunk);
+                        $out.=$chunk;return strlen($out)>410000?0:strlen($chunk);
                     }]);
                 abort_unless(curl_exec($curl)===true && curl_getinfo($curl,CURLINFO_RESPONSE_CODE)===200,409);
                 $result=json_decode($out,true,8);
                 abort_unless(($result['accepted']??false)===true,502);
-                if (!$wordpress) return array_intersect_key($result,array_flip(['accepted','paths','file','source','version','backup','restored']));
+                if (!$wordpress) return array_intersect_key($result,array_flip(['accepted','paths','files','versions','file','source','version','backup','restored']));
                 return ['accepted'=>true,'id'=>intval($result['id']??0),'inventory'=>$op==='inventory'?($result['inventory']??[]):[],
-                    'installed'=>$op==='install'?($result['installed']??null):null];
+                    'installed'=>in_array($op,['install','install_zip'],true)?($result['installed']??null):null];
             } finally {
+                foreach($parts as $part) {
+                    try { $call('delete_file',['path'=>$part]); } catch (\Throwable) {}
+                }
                 try { $call('delete_file',['path'=>$path]); }
                 finally {
                     try { $call('delete_file',['path'=>$private]); } catch (\Throwable) {}

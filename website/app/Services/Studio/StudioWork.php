@@ -77,6 +77,9 @@ final class StudioWork
             abort_unless(Cache::add('studio:vps-op:'.$data['operation'],true,900),409);
             RateLimiter::hit($rate,60);
             if ($action==='exec') {
+                if (is_string($job['command']??null) && preg_match('/^systemctl (start|restart|reload) /',$job['command'])) {
+                    abort_unless(($data['confirm']??null)==='SERVICE service-'.$fresh->id,409);
+                }
                 return app(StudioGuest::class)->execute($fresh,$job,$data['operation']);
             }
             if ($action==='ptr') {

@@ -1,5 +1,5 @@
 [Unit]
-Description=ServerNet Studio bounded guest diagnostics
+Description=ServerNet Studio reviewed guest operations
 After=network-online.target
 [Service]
 Type=simple
