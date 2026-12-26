@@ -119,6 +119,7 @@ import guide_return_links_scope as guide_return_links
 import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
+import studio_ops_scope as studio_ops
 import studio_laravel_scope as studio_laravel
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
@@ -358,6 +359,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_studio_publication_transaction_scope')
     if release == studio_work.RELEASE and not studio_work.matches(rows, studio_work.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_work_transaction_scope')
+    if release == studio_ops.RELEASE and not studio_ops.matches(rows, studio_ops.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_ops_transaction_scope')
     if release == studio_laravel.RELEASE and not studio_laravel.matches(rows, studio_laravel.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_laravel_transaction_scope')
     if release == compute_guides.RELEASE and not compute_guides.matches(rows, compute_guides.ROWS_DIGEST):
