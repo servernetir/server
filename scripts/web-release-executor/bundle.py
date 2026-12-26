@@ -177,6 +177,7 @@ import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import studio_resources_scope as studio_resources
+import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
 import studio_laravel_scope as studio_laravel
 import compute_guides_scope as compute_guides
@@ -257,6 +258,7 @@ PROFILE_NAMES = {
     parts_speed.RELEASE: parts_speed.RELEASE + '-profile.json',
     order_checks.RELEASE: order_checks.RELEASE + '-profile.json',
     studio_resources.RELEASE: studio_resources.RELEASE + '-profile.json',
+    tool_journeys.RELEASE: tool_journeys.RELEASE + '-profile.json',
     studio_publication.RELEASE: studio_publication.RELEASE + '-profile.json',
     studio_laravel.RELEASE: studio_laravel.RELEASE + '-profile.json',
     compute_guides.RELEASE: compute_guides.RELEASE + '-profile.json',
@@ -521,7 +523,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, studio_laravel.RELEASE, studio_publication.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, studio_laravel.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -677,6 +679,8 @@ def profile(release=RELEASE):
         require(order_checks.matches(enrolled, order_checks.PROFILE_DIGEST), 'invalid_order_checks_profile')
     if release == studio_resources.RELEASE:
         require(studio_resources.matches(enrolled, studio_resources.PROFILE_DIGEST), 'invalid_studio_resources_profile')
+    if release == tool_journeys.RELEASE:
+        require(tool_journeys.matches(enrolled, tool_journeys.PROFILE_DIGEST), 'invalid_tool_journeys_profile')
     if release == studio_publication.RELEASE:
         require(studio_publication.matches(enrolled, studio_publication.PROFILE_DIGEST), 'invalid_studio_publication_profile')
     if release == studio_laravel.RELEASE:
@@ -1170,6 +1174,10 @@ def validate_scope(rows, enrolled):
     if release == studio_resources.RELEASE:
         require(studio_resources.matches(enrolled, studio_resources.PROFILE_DIGEST)
                 and studio_resources.matches(rows, studio_resources.ROWS_DIGEST), 'invalid_studio_resources_scope')
+        return
+    if release == tool_journeys.RELEASE:
+        require(tool_journeys.matches(enrolled, tool_journeys.PROFILE_DIGEST)
+                and tool_journeys.matches(rows, tool_journeys.ROWS_DIGEST), 'invalid_tool_journeys_scope')
         return
     if release == studio_publication.RELEASE:
         require(studio_publication.matches(enrolled, studio_publication.PROFILE_DIGEST)
@@ -1872,6 +1880,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_order_checks_overlays')
     if enrolled['release'] == studio_resources.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_resources_overlays')
+    if enrolled['release'] == tool_journeys.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_tool_journeys_overlays')
     if enrolled['release'] == studio_publication.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_publication_overlays')
     if enrolled['release'] == studio_laravel.RELEASE:
