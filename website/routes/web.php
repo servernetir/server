@@ -122,6 +122,7 @@ $site = function (): void {
     Route::get('/careers', [\App\Http\Controllers\CareersController::class, 'show'])->name('careers');
     Route::post('/careers/apply', [\App\Http\Controllers\CareersController::class, 'apply'])->name('careers.apply')->middleware('throttle:forms');
     Route::get('/about', fn () => app(SiteController::class)->page('about'))->name('about');
+    Route::get('/founder', \App\Http\Controllers\FounderController::class)->name('founder');
     Route::get('/privacy', fn () => app(SiteController::class)->page('privacy'))->name('privacy');
     Route::get('/terms', fn () => app(SiteController::class)->page('terms'))->name('terms');
     // AUP — منع بازفروش سرویس عبور روی زیرساخت ایران (ممیزی ۳، مدیر حقوقی/امنیت)
@@ -636,6 +637,14 @@ $site = function (): void {
 Route::middleware('locale:fa')->group($site);
 Route::prefix('en')->name('en.')->middleware('locale:en')->group($site);
 Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($site);
+
+// InternationalMarket installs these public routes itself on the multilingual deployment.
+if (! is_file(__DIR__.'/international-market.php')) {
+    foreach (\App\Http\Controllers\FounderController::EXTRA as $language) {
+        Route::get('/'.$language.'/founder', \App\Http\Controllers\FounderController::class)
+            ->middleware('locale:'.$language)->name($language.'.founder');
+    }
+}
 
 /*
 | بخشِ محلی ارومیه — سه‌زبانه (مرداد ۱۴۰۵، خواستِ مدیر: «هر صفحه‌ای en/tr
