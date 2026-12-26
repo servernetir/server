@@ -1,6 +1,7 @@
 @extends('layouts.site')
 
 @php
+    $isDateTool = isset(config('calendar.tools', [])[$slug]);
     $t = lc($tool);
     $c = lc($cat);
     $url = url()->current();
@@ -11,7 +12,7 @@
 
 @section('content')
 
-<section class="wt-wrap">
+<section class="wt-wrap{{ $isDateTool ? ' wt-date' : '' }}">
   <div class="container">
 
     <nav class="blog-crumbs">
@@ -32,14 +33,20 @@
       <span class="wt-free"><svg class="icon"><use href="#i-check"/></svg>{{ __('ui.wt_free') }}</span>
     </div>
 
+    @unless($isDateTool)
     <div class="wt-note">
       <svg class="icon"><use href="#i-lock"/></svg>
       <span>{{ __('ui.wt_privacy') }}</span>
     </div>
 
+    @endunless
     {{-- ============ خودِ ابزار ============ --}}
     <div class="wt-app">
-      @includeIf('webtools.'.$slug)
+      @if($isDateTool)
+        @include('webtools.calendar')
+      @else
+        @includeIf('webtools.'.$slug)
+      @endif
     </div>
 
     {{-- ============ محتوای صفحه (برای کاربر و برای گوگل) ============ --}}
@@ -82,7 +89,7 @@
     @include('partials.tool-next-step')
 
     {{-- ابزارهای هم‌گروه --}}
-    @if(count($siblings))
+    @if(!$isDateTool && count($siblings))
     <div class="wt-more">
       <h2>{{ __('ui.wt_related') }}</h2>
       <div class="wt-grid">
@@ -100,7 +107,9 @@
 
     </div>{{-- /.wt-main --}}
 
-    @include('partials.webtool-sidebar')
+    @unless($isDateTool)
+      @include('partials.webtool-sidebar')
+    @endunless
 
     </div>{{-- /.wt-layout --}}
 

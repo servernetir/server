@@ -1,4 +1,13 @@
 @php
+  $workloadLabels = lc([
+    'fa' => ["انتخاب بر اساس نوع برنامه", "همهٔ گزینه‌ها", "وب‌اپ معمولی", "پردازش دائمی", "مدل هوش مصنوعی"],
+    'en' => ["Choose by workload", "All options", "Web app", "Persistent worker", "AI models"],
+    'tr' => ["Uygulamaya göre seçin", "Tüm seçenekler", "Web uygulaması", "Sürekli çalışan süreç", "Yapay zekâ modelleri"],
+    'ru' => ["Выбор по типу задачи", "Все варианты", "Веб-приложение", "Фоновый процесс", "Модели ИИ"],
+    'az' => ["Tətbiqə görə seçim", "Bütün seçimlər", "Veb tətbiqi", "Daimi proses", "Süni intellekt modelləri"],
+    'ar' => ["اختر حسب نوع التطبيق", "كل الخيارات", "تطبيق ويب", "عملية مستمرة", "نماذج الذكاء الاصطناعي"],
+    'fr' => ["Choisir selon l’usage", "Toutes les options", "Application web", "Processus permanent", "Modèles d’IA"],
+]);
   $pythonFit = lc([
     'fa' => [
       'title' => 'هاست پایتون یا سرور مجازی؟ بر اساس نیاز اجرا انتخاب کنید',
@@ -131,7 +140,12 @@
 <section class="section python-fit" id="python-fit" aria-labelledby="python-fit-title" style="padding-top:30px">
   <div class="container">
     <div class="section-head"><h2 id="python-fit-title">{{ $pythonFit['title'] }}</h2><p>{{ $pythonFit['intro'] }}</p></div>
-    <div class="why-grid">
+    <div class="py-choices" hidden role="group" aria-label="{{ $workloadLabels[0] }}">
+      @foreach(['','WSGI','Celery / WebSocket','CUDA'] as $choice => $example)
+        <button type="button" data-py-option="{{ $choice }}" aria-pressed="{{ $choice===0?'true':'false' }}">{{ $workloadLabels[$choice+1] }} @if($example)<bdi dir="ltr">{{ $example }}</bdi>@endif</button>
+      @endforeach
+    </div>
+    <div class="why-grid" aria-live="polite">
       <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-code"/></svg></div><div><h3>{{ $pythonFit['hosting'] }}</h3><p>{{ $pythonFit['hosting_d'] }}</p><a href="#pricing">{{ $pythonFit['hosting_link'] }}</a></div></article>
       <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cloud"/></svg></div><div><h3>{{ $pythonFit['vps'] }}</h3><p>{{ $pythonFit['vps_d'] }}</p><a href="{{ $pythonFitVps['url'] }}" @if($pythonFitVps['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['vps_link'] }}@if($pythonFitVps['handoff']) <span>({{ $pythonFitVps['handoff'] }})</span>@endif</a></div></article>
       <article class="witem"><div class="wicon"><svg class="icon"><use href="#i-cpu"/></svg></div><div><h3>{{ $pythonFit['gpu'] }}</h3><p>{{ $pythonFit['gpu_d'] }}</p><a href="{{ $pythonFitGpu['url'] }}" @if($pythonFitGpu['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['gpu_link'] }}@if($pythonFitGpu['handoff']) <span>({{ $pythonFitGpu['handoff'] }})</span>@endif</a></div></article>
@@ -139,7 +153,34 @@
     <p style="margin-top:20px">{{ $pythonFit['domain'] }} <a href="{{ $pythonFitDomain['url'] }}" class="python-domain-link" @if($pythonFitDomain['handoff']) data-handoff-lang="en" @endif>{{ $pythonFit['domain_link'] }}@if($pythonFitDomain['handoff']) <span>({{ $pythonFitDomain['handoff'] }})</span>@endif</a></p>
   </div>
 </section>
+<script>
+(()=>{
+ const section=document.getElementById('python-fit');
+ const bar=section.querySelector('.py-choices');
+ const buttons=[...bar.querySelectorAll('button')];
+ const cards=[...section.querySelectorAll('.why-grid > article')];
+ if(cards.length!==3||buttons.length!==4)return;
+ for(const btn of buttons)btn.onclick=()=>{
+  const selected=Number(btn.dataset.pyOption);
+  for(const b of buttons)b.setAttribute('aria-pressed',String(btn===b));
+  cards.forEach((card,i)=>card.hidden=selected!==0&&selected!==i+1);
+  section.classList.toggle('py-chosen',selected!==0);
+ };
+ bar.hidden=false;
+})();
+</script>
 <style>
+#python-fit{scroll-margin-top:112px}
+#python-fit .py-choices:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px}
+#python-fit .py-choices button{font:inherit;font-size:14px;min-height:46px;border-radius:14px;padding:8px 16px;border:1px solid var(--line);cursor:pointer;color:inherit;background:var(--surface);max-width:100%;overflow-wrap:anywhere}
+#python-fit .py-choices bdi{display:block;font-size:12px}
+#python-fit .py-choices [aria-pressed=true]{color:#fff;background:#1457b5;border-color:#1457b5}
+#python-fit .py-choices button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+#python-fit .why-grid article[hidden]{display:none}
+#python-fit.py-chosen .why-grid{grid-template-columns:minmax(0,1fr);max-width:760px;margin-inline:auto}
+#python-fit.py-chosen .witem{border-inline-start:4px solid #21b7a3}
+@media(max-width:560px){#python-fit .py-choices:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#python-fit .py-choices button{padding:8px}}
+
 .python-fit .witem h3{font-size:15.5px;font-weight:600;margin:0 0 7px}
 .python-fit .witem a{display:inline-block;margin-top:12px;color:var(--green,#34d399);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .python-fit .python-domain-link{display:block;box-sizing:border-box;width:fit-content;max-width:100%;min-height:44px;margin-block-start:6px;padding-block:10px;line-height:1.6;overflow-wrap:anywhere;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}

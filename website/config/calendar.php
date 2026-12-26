@@ -195,4 +195,4 @@ return [
     | 🔴 بی‌این، رویدادِ ساعتِ ۲۲:۰۰ تهران در تقویم یک روز عقب می‌افتاد.
     */
     'display_timezone' => 'Asia/Tehran',
-];
+] + (require __DIR__.'/../resources/content/calendar-tools.php');
