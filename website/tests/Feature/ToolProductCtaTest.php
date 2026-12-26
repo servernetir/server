@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\WebToolsController;
+use App\Support\InternationalMarket;
+use App\Support\PublicMenuPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -83,6 +85,12 @@ class ToolProductCtaTest extends TestCase
     public function test_contextual_links_are_native_specific_and_independent_of_tool_inputs(): void
     {
         Http::preventStrayRequests();
+        foreach (['home_only', 'shared_home', 'shared_hourly', 'shared_vps', 'shared_gpu', 'shared_products',
+            'shared_python', 'shared_n8n', 'shared_menu'] as $setting) {
+            config(['international-market.'.$setting.'_locales' => InternationalMarket::PILOT_LOCALES]);
+        }
+        config(['international-market.enabled_locales' => implode(',', InternationalMarket::PILOT_LOCALES)]);
+        $menuPaths = array_column(PublicMenuPages::definitions(), 'path');
         $topics = [
             'calendar' => [['jalali-converter', 'date-difference', 'date-calculator', 'timestamp-converter'], '/cloud/n8n', '/blog/n8n-automation-for-business'],
             'birthday' => [['age-calculator'], '/webtools/date-difference', null],
@@ -106,8 +114,11 @@ class ToolProductCtaTest extends TestCase
                     // Some new calculator routes are only present in the deployed
                     // seven-language catalog. No cross-language fallback is allowed.
                     $nativeRoute = in_array($locale, ['fa', 'en', 'tr'], true);
-                    if (!$nativeRoute && in_array($topic, ['birthday', 'tokens'], true) && trim($html) === '') {
-                        self::assertStringNotContainsString('/en/', $html);
+                    if (! $nativeRoute && (
+                        (in_array($topic, ['birthday', 'tokens'], true) && ! in_array($primary, $menuPaths, true))
+                        || ($topic === 'compute' && ! InternationalMarket::isPublished($locale) && ! InternationalMarket::isSharedPageLocale($locale, 'vps'))
+                    )) {
+                        self::assertSame('', trim($html), $label);
                         continue;
                     }
                     $dom = $this->document('<meta charset="UTF-8">'.$html);
@@ -123,7 +134,7 @@ class ToolProductCtaTest extends TestCase
                         self::assertSame($copy[$topic][$field], trim($link->textContent), $label);
                     }
                     self::assertContains($prefix.$primary, $actual, $label);
-                    if ($secondary && ($nativeRoute || count($actual) > 1)) {
+                    if ($secondary && ($nativeRoute || $secondary === '/hosting/python' || in_array($secondary, $menuPaths, true) || count($actual) > 1)) {
                         self::assertContains($prefix.$secondary, $actual, $label);
                     }
                     self::assertSame($copy[$topic]['title'], $dom->evaluate('string(//h2)'), $label);
