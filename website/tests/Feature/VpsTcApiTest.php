@@ -399,7 +399,7 @@ class VpsTcApiTest extends TestCase
                 ->push('', 302, ['Location' => 'https://evil.test/steal']),
         ]);
         $api = $this->api();
-        foreach (['access_denied', 'rate_limited', 'provider_error', 'redirect_rejected'] as $code) {
+        foreach (['access_denied', 'rate_limited', 'upstream_http_500', 'redirect_rejected'] as $code) {
             $result = $api->quote('351', '120');
             $this->assertSame($code, $result['code']);
             $this->assertSame([], $result['data']);
