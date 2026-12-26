@@ -76,8 +76,13 @@ final class ArvanMonitoringHealth
             $reason = 'missing_enrollment';
             try {
                 [$enrollment, $status, $checkpoint] = $this->evidence($sid);
-                if ($enrollment === null && ArvanGuestTelemetry::healthy($instance)) {
-                    continue;
+                if ($enrollment === null) {
+                    if (ArvanGuestTelemetry::healthy($instance)) { continue; }
+                    // A previously bound outbound agent is distinct from a missing registration.
+                    $bound = DB::table('cloud_provider_operations')->where('provider', 'arvan')
+                        ->where('action', 'interface_sample')->where('resource_ref', $instance->provider_ref)
+                        ->where('operation_key', hash('sha256', 'arvan-interface-v1:'.$instance->instance_id))->exists();
+                    if ($bound) { $reason = 'guest_pair_unverified'; }
                 }
                 if (ArvanObservationState::enrollment($enrollment, $sid) && $enrollment['enabled']) {
                     $identity = $enrollment['identity'];
@@ -136,7 +141,8 @@ final class ArvanMonitoringHealth
             }
         }
         ksort($issues);
-        $labels = ['missing_enrollment' => 'ثبت پایش مرکزی تأیید نشده',
+        $labels = ['guest_pair_unverified' => 'عامل ثبت شده، دو نمونهٔ تازه و معتبر از ماشین دریافت نشده است',
+            'missing_enrollment' => 'ثبت پایش مرکزی تأیید نشده',
             'central_query_unavailable' => 'اتصال جمع‌آورنده پاسخ نمی‌دهد؛ فایل سوکت به‌تنهایی نشانهٔ اتصال نیست',
             'source_protocol_invalid' => 'پاسخ مسیر جمع‌آوری نامعتبر است؛ قرارداد ارتباط بررسی شود',
             'target_metrics_unavailable' => 'دادهٔ عامل یا رابط شبکه در جمع‌آورنده موجود نیست',

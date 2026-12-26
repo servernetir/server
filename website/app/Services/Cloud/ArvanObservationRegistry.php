@@ -179,6 +179,52 @@ final class ArvanObservationRegistry
         }, 3);
     }
 
+    /**
+     * A gap may resume only on the same approved series, with monotone counters
+     * and two new, distinct, fresh samples. No delta ever spans the gap.
+     */
+    private function resumeGap(array $snapshot, array $advance, array $sample): array
+    {
+        $identity = $snapshot['enrollment']['identity'];
+        $previous = $snapshot['previous'];
+        $last = $previous['sample'];
+        $now = time();
+        $reader = new ArvanTrafficObservation;
+        $after = max($snapshot['transport']['approved_at'] ?? PHP_INT_MAX,
+            $snapshot['enrollment']['approved_at'] ?? PHP_INT_MAX);
+        $eligible = static fn (array $s) => $reader->evaluate($identity, $s, null, $now)['status'] === 'baseline'
+            && $s['sample_at'] >= $after && $s['sample_at'] - $last['sample_at'] > ArvanTrafficObservation::MAX_AGE_SECONDS
+            && $s['boot_at'] === $last['boot_at'] && $s['rx_bytes'] >= $last['rx_bytes'] && $s['tx_bytes'] >= $last['tx_bytes'];
+        if (!$eligible($sample)) { return $advance; }
+
+        $key = self::STATUS.$identity['service_id'];
+        $raw = $this->view($key);
+        if ($raw !== $snapshot['status_before']) { throw new RuntimeException('gap_status_changed'); }
+        $status = ArvanObservationState::decode($raw['value']);
+        $binding = hash('sha256', $snapshot['enrollment_raw']."\0".$snapshot['transport_raw']);
+        $candidate = $status['gap_candidate'] ?? [];
+        $first = $candidate['sample'] ?? null;
+        if (($candidate['binding'] ?? null) === $binding && is_array($first) && $eligible($first)) {
+            if ($sample['sample_at'] <= $first['sample_at'] || $sample['collected_at'] <= $first['collected_at']) {
+                return $advance + ['candidate' => $candidate];
+            }
+            $base = ArvanObservationState::advance($identity, null, $first, $now)['checkpoint'];
+            $base['sequence'] = $previous['sequence'] + 1;
+            $base['previous_sha256'] = $snapshot['enrollment']['checkpoint_sha256'];
+            $pair = ArvanObservationState::advance($identity, $base, $sample, $now);
+            if ($pair['result']['two_fresh_samples_verified']) {
+                $audit = 'arvan_observation_gap:'.$identity['service_id'].':'.$identity['enrollment_id'].':'.$previous['sequence'];
+                if ($this->raw($audit) !== null) { throw new RuntimeException('gap_already_recorded'); }
+                $this->put($audit, ['version' => 1, 'prior' => $previous, 'baseline' => $base,
+                    'unobserved_interval' => true, 'recorded_at' => $now]);
+                $pair['result']['resumed_after_gap'] = true;
+                return $pair;
+            }
+            return $advance;
+        }
+        return $advance + ['candidate' => ['sample' => $sample, 'binding' => $binding]];
+    }
+
     public function poll(int $serviceId, ?Closure $sourceFactory = null): array
     {
         $failureToken = null;
@@ -186,6 +232,7 @@ final class ArvanObservationRegistry
             $failureToken = ['enrollment' => $this->view(self::ENROLLMENT.$serviceId, false),
                 'status' => $this->view(self::STATUS.$serviceId, false)];
             $snapshot = $this->capture($serviceId);
+            $snapshot['status_before'] = $failureToken['status'];
             $uds = new UnixPrometheusTrafficTransport($this->root, $snapshot['transport']['pin']);
             $source = $sourceFactory === null ? new PrivatePrometheusTrafficSource(unixTransport: $uds) : $sourceFactory($uds);
             $now = time();
@@ -198,7 +245,7 @@ final class ArvanObservationRegistry
                 $advance['result']['source_reason'] = PrivatePrometheusTrafficSource::diagnosticReason($read['reason'] ?? null);
                 $advance['checkpoint'] = null;
             }
-            return DB::transaction(function () use ($snapshot, $advance, $serviceId): array {
+            return DB::transaction(function () use ($snapshot, $advance, $serviceId, $read): array {
                 $identity = $snapshot['enrollment']['identity'];
                 if (!$this->binding($identity)) { throw new RuntimeException('current_resource_binding_changed'); }
                 $enrollmentRaw = $this->raw(self::ENROLLMENT.$serviceId);
@@ -207,6 +254,9 @@ final class ArvanObservationRegistry
                 if ($enrollmentRaw !== $snapshot['enrollment_raw'] || $transportRaw !== $snapshot['transport_raw']
                     || $checkpointRaw !== $snapshot['checkpoint_raw']) { throw new RuntimeException('observation_snapshot_changed'); }
                 (new UnixPrometheusTrafficTransport($this->root, $snapshot['transport']['pin']))->verify();
+                if ($advance['result']['reason'] === 'sample_gap_requires_rebaseline') {
+                    $advance = $this->resumeGap($snapshot, $advance, $read['sample']);
+                }
                 if ($advance['checkpoint'] !== null) {
                     $checkpoint = $advance['checkpoint'];
                     $this->put($this->checkpointKey($identity), $checkpoint);
@@ -214,7 +264,9 @@ final class ArvanObservationRegistry
                     $enrollment['checkpoint_sha256'] = hash('sha256', ArvanObservationState::encode($checkpoint));
                     $this->put(self::ENROLLMENT.$serviceId, $enrollment);
                 }
-                $this->put(self::STATUS.$serviceId, ['version' => 1, 'identity' => $identity, 'result' => $advance['result']]);
+                $status = ['version' => 1, 'identity' => $identity, 'result' => $advance['result']];
+                if (isset($advance['candidate'])) { $status['gap_candidate'] = $advance['candidate']; }
+                $this->put(self::STATUS.$serviceId, $status);
                 return ['service_id' => $serviceId] + $advance['result'];
             }, 3);
         } catch (Throwable) {
