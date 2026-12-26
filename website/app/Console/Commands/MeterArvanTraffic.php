@@ -66,12 +66,11 @@ final class MeterArvanTraffic extends Command
             File::put($dir.'/last-result.json', json_encode(['at' => now()->toIso8601String(), 'source_file' => basename($path), 'result' => $result], JSON_THROW_ON_ERROR));
             chmod($dir.'/last-result.json', 0600);
             if ($result['held'] !== []) {
-                // Keep each full result privately, but do not evict unrelated
-                // incidents with the same unresolved rows every five minutes.
+                // Separate repeat clocks for alternating hold sets. Each new set remains immediate.
                 $issues = array_map(fn ($row) => [(int) ($row['service_id'] ?? 0), (string) ($row['reason'] ?? 'unknown')], $result['held']);
                 sort($issues);
                 $signature = hash('sha256', json_encode($issues, JSON_THROW_ON_ERROR));
-                if (ErrorTracker::throttlePassed('arvan-traffic-reconciliation', 1800, $signature)) {
+                if (ErrorTracker::throttlePassed('arvan-traffic-reconciliation-'.substr($signature, 0, 24), 1800)) {
                     ErrorTracker::note('billing', 'Traffic items require reconciliation', ['held_count' => count($result['held']),
                         'reasons' => array_values(array_unique(array_column($result['held'], 'reason')))]);
                 }

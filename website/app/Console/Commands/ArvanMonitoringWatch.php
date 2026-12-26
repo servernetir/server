@@ -14,6 +14,56 @@ final class ArvanMonitoringWatch extends Command
     protected $signature = 'cloud:watch-arvan-monitoring';
     protected $description = 'Alert the owner on missing or stale Arvan monitoring, independently of the meter';
 
+    /** Per-service incident clocks. Transient changes stay visible in the dashboard. */
+    public static function decide(array $report, array $old, int $now): array
+    {
+        $issues = $report['issues'];
+        $central = $issues && ($report['central_status'] ?? null) === 'unverified';
+        $checked = array_fill_keys($report['checked_ids'], true);
+        $prior = array_fill_keys($old['affected'] ?? [], true);
+        $open = array_diff_key($prior, $checked) + array_fill_keys(array_keys($issues), true);
+        $sent = $old['sent'] ?? [];
+        if (!isset($old['sent']) && ($old['bad'] ?? false)) {
+            foreach ($prior as $id => $_) { $sent[$id] = (int) ($old['attempted_at'] ?? 0); }
+        }
+        $recent = static fn (int $at, int $period) => $at > 0 && $now >= $at && $now - $at < $period;
+        $sent = array_filter($sent, fn ($at) => $recent((int) $at, 21600));
+        $centralAt = (int) ($old['central_at'] ?? 0);
+        $urgent = array_filter($old['urgent'] ?? [], fn ($at) => $recent((int) $at, 1800));
+        $due = $central && !$recent($centralAt, 1800);
+        $pending = [];
+        if ($due) { $centralAt = $now; }
+        if (!$central) {
+            foreach ($issues as $id => $reason) {
+                if (in_array($reason, ['identity_changed', 'invalid_monitoring_record',
+                    'source_identity_mismatch', 'observation_predates_transport_approval'], true)) {
+                    if (!isset($urgent[$id])) { $due = true; $urgent[$id] = $now; }
+                    continue;
+                }
+                $seen = $old['pending'][$id] ?? [];
+                $since = $recent((int) ($seen['last'] ?? 0), 151) ? (int) $seen['since'] : $now;
+                $pending[$id] = ['since' => $since, 'last' => $now];
+                if (!isset($sent[$id]) && ($reason === 'missing_enrollment' || $now - $since >= 120)) {
+                    $due = true;
+                }
+            }
+        }
+        if ($due && !$central) {
+            foreach ($issues as $id => $_) { $sent[$id] ??= $now; }
+        }
+        $announced = ($old['bad'] ?? false) || $due;
+        $clear = $announced && !$issues && $checked && !$open && $prior;
+        $recovered = $clear && ($old['clear'] ?? false);
+        // Keep every unavailable guest in scope until an actual healthy read.
+        if ($clear && !$recovered) { $open = $prior; }
+        $state = ['bad' => $announced && !$recovered, 'affected' => array_keys($open),
+            'clear' => $clear && !$recovered, 'pending' => $pending,
+            'sent' => $recovered ? [] : $sent, 'urgent' => $recovered ? [] : $urgent,
+            'central_at' => $recovered ? 0 : $centralAt,
+            'attempted_at' => ($due || $recovered) ? $now : ($old['attempted_at'] ?? 0)];
+        return [$due, $recovered, $state];
+    }
+
     public function handle(ArvanMonitoringHealth $health, AdminNotifier $notify): int
     {
         $directory = storage_path('app/private/arvan-monitoring-watch');
@@ -26,16 +76,9 @@ final class ArvanMonitoringWatch extends Command
             $old = is_file($path) ? json_decode(file_get_contents($path), true) : [];
             $bad = $report['issues'] !== [];
             $centralUnavailable = $bad && ($report['central_status'] ?? null) === 'unverified';
-            $signature = hash('sha256', json_encode(['central_status' => $report['central_status'] ?? 'unverified',
-                'central_reason' => $report['central_reason'] ?? null, 'issues' => $report['issues']], JSON_THROW_ON_ERROR));
-            // A stopped guest leaving the monitored set is not proof of recovery.
-            $prior = (array) ($old['affected'] ?? []);
-            $remaining = array_values(array_diff($prior, $report['checked_ids'] ?? []));
-            $recovered = !$bad && $report['checked'] > 0 && ($old['bad'] ?? false) === true
-                && $prior !== [] && $remaining === [];
+            [$due, $recovered, $state] = self::decide($report, is_array($old) ? $old : [], time());
             $enrollmentOnly = $bad && ($report['central_status'] ?? null) === 'current'
                 && !array_diff($report['issues'], ['missing_enrollment']);
-            $due = $bad && (($old['signature'] ?? '') !== $signature || time() - ($old['attempted_at'] ?? 0) >= 1800);
             if ($due || $recovered) {
                 $title = $centralUnavailable ? '⚠️ اتصال مرکزی پایش ترافیک آروان تأیید نشد'
                     : ($bad ? '⚠️ پایش ترافیک آروان ناقص است' : '✅ پایش ترافیک آروان دوباره برقرار شد');
@@ -53,11 +96,9 @@ final class ArvanMonitoringWatch extends Command
                 }
                 $notify->baleEvent($title, $rows,
                     'https://console.servernet.cloud/admin/errors');
-                // This records an attempt, not a delivery receipt. Retry an open incident every 30 minutes.
-                File::put($path, json_encode(['bad' => $bad, 'signature' => $signature, 'attempted_at' => time(),
-                    'affected' => array_keys($report['issues'])], JSON_THROW_ON_ERROR));
-                chmod($path, 0600);
             }
+            // Persist quiet passes too. A notification attempt is not a delivery receipt.
+            File::replace($path, json_encode($state, JSON_THROW_ON_ERROR), 0600);
             if ($bad) {
                 ErrorTracker::noteOnce('monitoring', 'Arvan traffic monitoring is missing or stale', 1800,
                     ['affected_count' => count($report['issues'])]);

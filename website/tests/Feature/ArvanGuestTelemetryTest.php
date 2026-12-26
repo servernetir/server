@@ -121,7 +121,7 @@ class ArvanGuestTelemetryTest extends TestCase
         $this->assertSame(403,$this->sample($op,$time-200));
         $this->assertSame(204,$this->sample($op,$time-50));
         $health = app(ArvanMonitoringHealth::class);
-        $this->assertArrayHasKey($s->id,$health->inspect()['issues']);
+        $this->assertSame('guest_pair_unverified', $health->inspect()['issues'][$s->id]);
         $this->age($op);
         $this->assertSame(403,$this->sample($op,$time-50));
         $this->assertSame(204,$this->sample($op,$time-10,true,'192.0.2.1',200));
