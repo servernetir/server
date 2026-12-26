@@ -73,11 +73,13 @@ expectSame(true, count($toolSlugs) > 0, 'Web tool catalog must not be empty');
 // It has no independent /webtools/calendar product card or route.
 expectSame(false, isset($toolSlugs['calendar']), 'Do not register the shared renderer as a separate tool');
 $toolViews[] = 'webtools/calendar';
-$registeredSlugs = array_merge(array_keys($toolSlugs), ['calendar']);
+$registeredSlugs = array_keys($toolSlugs);
+$expectedBladeNames = array_merge($registeredSlugs, ['calendar']);
+sort($expectedBladeNames, SORT_STRING);
 $toolBladeSlugs = array_map(static fn (string $file): string => basename($file, '.blade.php'), glob($website.'/resources/views/webtools/*.blade.php') ?: []);
 sort($registeredSlugs, SORT_STRING);
 sort($toolBladeSlugs, SORT_STRING);
-expectSame($registeredSlugs, $toolBladeSlugs, 'Each configured tool must lead to its own real view');
+expectSame($expectedBladeNames, $toolBladeSlugs, 'Each configured tool must lead to its own real view');
 $toolReferenceKeys = [];
 foreach ($toolViews as $view) {
     $path = $website.'/resources/views/'.$view.'.blade.php';

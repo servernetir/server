@@ -41,8 +41,12 @@ class JalaliConverterSeoTest extends TestCase
     public function test_storefront_pages_render_native_metadata_faq_and_the_actual_date_fields(): void
     {
         Http::preventStrayRequests();
-        $catalog = config('webtools.categories.convert.tools.jalali-converter');
-        $content = (require resource_path('content/webtools-seo.php'))['jalali-converter'];
+        $content = config('calendar.guide.jalali-converter');
+        $expected = [
+            'fa' => ['تبدیل تاریخ شمسی به میلادی', 'تاریخ تولد'],
+            'en' => ['Persian to Gregorian', 'Gregorian date'],
+            'tr' => ['Miladi tarihe', 'Miladi tarihi'],
+        ];
 
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
             $path = $prefix.'/webtools/jalali-converter';
@@ -50,15 +54,15 @@ class JalaliConverterSeoTest extends TestCase
             $doc = new \DOMDocument();
             @$doc->loadHTML('<?xml encoding="UTF-8">'.$html);
             $xp = new \DOMXPath($doc);
-            $this->assertStringContainsString($catalog[$locale]['t'], $xp->evaluate('string(//title)'));
-            $this->assertSame($catalog[$locale]['d'], $xp->evaluate('string(//meta[@name="description"]/@content)'));
+            $this->assertStringContainsString($expected[$locale][0], $xp->evaluate('string(//title)'));
+            $this->assertStringContainsString($expected[$locale][1], $xp->evaluate('string(//meta[@name="description"]/@content)'));
             $this->assertSame(url($path), $xp->evaluate('string(//link[@rel="canonical"]/@href)'));
             $this->assertSame(1, $xp->query('//h1')->length);
-            $this->assertSame(4, $xp->query('//div[contains(@class, "wt-faq")]//details')->length);
-            $this->assertSame('1', $xp->evaluate('string(//input[@id="jy"]/@min)'));
-            $this->assertSame('1700', $xp->evaluate('string(//input[@id="jy"]/@max)'));
-            $this->assertSame('622', $xp->evaluate('string(//input[@id="gy"]/@min)'));
-            $this->assertSame('2322', $xp->evaluate('string(//input[@id="gy"]/@max)'));
+            $this->assertSame(count($content[$locale]['faq']), $xp->query('//div[contains(@class, "wt-faq")]//details')->length);
+            $this->assertSame(3, $xp->query('//*[@id="sn-date"]//button[@data-cal]')->length);
+            $this->assertSame(2, $xp->query('//*[@id="sn-date"]//input[@inputmode="numeric"]')->length);
+            $this->assertSame(1, $xp->query('//*[@id="sn-date"]//select')->length);
+            $this->assertStringContainsString('YYYY-MM-DD', $html);
 
             $faq = null;
             foreach ($xp->query('//script[@type="application/ld+json"]') as $script) {
@@ -73,6 +77,29 @@ class JalaliConverterSeoTest extends TestCase
                 fn (array $entry) => $entry['acceptedAnswer']['text'], $faq
             ));
         }
+        Http::assertNothingSent();
+    }
+
+    public function test_every_calendar_route_uses_the_shared_localized_view(): void
+    {
+        Http::preventStrayRequests();
+        $slugs = ['jalali-converter', 'age-calculator', 'date-difference', 'date-calculator'];
+        $this->assertSame($slugs, array_keys(config('calendar.tools')));
+        foreach ($slugs as $mode => $slug) {
+            foreach (['fa','en','tr','ru','az','fr','ar'] as $locale) {
+                $this->assertNotEmpty(config("calendar.tools.$slug.$locale.t"));
+                $this->assertNotEmpty(config("calendar.guide.$slug.$locale.intro"));
+                $this->assertCount(19, config("calendar.labels.$locale"));
+                $this->assertCount(27, config("calendar.ui.$locale"));
+            }
+            foreach (['' , '/en', '/tr'] as $prefix) {
+                $this->get($prefix.'/webtools/'.$slug)->assertOk()
+                    ->assertSee('data-mode="'.$mode.'"', false)
+                    ->assertSee('data-formats=', false)
+                    ->assertSee($prefix.'/webtools/age-calculator', false);
+            }
+        }
+        $this->get('/webtools/calendar')->assertNotFound();
         Http::assertNothingSent();
     }
 }
