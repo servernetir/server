@@ -336,7 +336,7 @@
   <div class="container" style="max-width:860px">
     <p class="reveal" style="text-align:center;opacity:.9">
       ریشهٔ سرورنت در ارومیه است — از سال ۱۳۸۸ برای کسب‌وکارهای آذربایجان غربی سایت و نرم‌افزار ساخته‌ایم.
-      اگر کسب‌وکارتان در استان است، صفحهٔ <a href="{{ route('urmia.hub') }}"><b>طراحی سایت در ارومیه</b></a> را ببینید.
+      اگر کسب‌وکارتان در استان است، صفحهٔ <a href="{{ \App\Http\Controllers\UrmiaController::moved() ? 'https://www.urmia.city/services/digital' : route('urmia.hub') }}"><b>طراحی سایت در ارومیه</b></a> را ببینید.
     </p>
   </div>
 </section>

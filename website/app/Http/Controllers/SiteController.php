@@ -372,16 +372,17 @@ class SiteController extends Controller
 
         // ارومیه — فقط فارسی؛ عنوانِ واقعیِ هر صفحه از config تا مدل همان را نقل کند
         if (is_array(config('urmia.pages'))) {
+            $localServices = UrmiaController::moved() ? 'https://www.urmia.city/services/digital' : $base.'/urmia';
             $lines[] = '';
             $lines[] = '## Urmia (West Azerbaijan) local services — Persian only';
-            $lines[] = "- [Web design & software in Urmia]({$base}/urmia)";
+            $lines[] = "- [Web design & software in Urmia]({$localServices})";
 
             foreach ((array) config('urmia.pages') as $slug => $pg) {
-                $lines[] = '- ['.((string) ($pg['title'] ?? $slug))."]({$base}/urmia/{$slug})";
+                $lines[] = '- ['.((string) ($pg['title'] ?? $slug))."]({$localServices}/{$slug})";
             }
 
             foreach (array_keys((array) config('urmia.cities', [])) as $slug) {
-                $lines[] = "- [{$slug}]({$base}/urmia/cities/{$slug})";
+                $lines[] = "- [{$slug}]({$localServices}/cities/{$slug})";
             }
         }
 
@@ -641,12 +642,14 @@ class SiteController extends Controller
 
         // Community now has complete reciprocal pages in all established locales.
         $add('community.show');
-        $addFa('urmia.hub');
-        foreach (array_keys((array) config('urmia.pages')) as $slug) {
-            $addFa('urmia.page', $slug);
-        }
-        foreach (array_keys((array) config('urmia.cities')) as $slug) {
-            $addFa('urmia.city', $slug);
+        if (!UrmiaController::moved()) {
+            $addFa('urmia.hub');
+            foreach (array_keys((array) config('urmia.pages')) as $slug) {
+                $addFa('urmia.page', $slug);
+            }
+            foreach (array_keys((array) config('urmia.cities')) as $slug) {
+                $addFa('urmia.city', $slug);
+            }
         }
         // فروشگاهِ سرورِ فیزیکی — فهرست + صفحهٔ هر مدل. منبع همان کاتالوگِ زنده
         // است (DB اگر پر باشد، وگرنه config)، تا مدل‌های افزوده‌شده از پنل هم
@@ -898,6 +901,12 @@ class SiteController extends Controller
         $add('official');
 
         $urls = array_merge($urls, \App\Support\InternationalMarket::sitemapEntries());
+        if (UrmiaController::moved()) {
+            $urls = array_filter($urls, static fn ($row) => !preg_match(
+                '~^/(?:(?:en|tr|az|fr|ar|ru)/)?urmia(?:/|$)~',
+                (string) parse_url($row['loc'], PHP_URL_PATH)
+            ));
+        }
         try {
             $urls = array_merge($urls, \App\Services\EditorialPublication::localizedSitemap());
         } catch (\Illuminate\Database\QueryException) {
