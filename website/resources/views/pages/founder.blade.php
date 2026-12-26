@@ -113,12 +113,13 @@ html[data-theme=light] #snf{--ink:#0b2947;--fade:#3a5368;--accent:#006961;--rule
  @keyframes snfTurn{from{transform:rotateY(70deg);opacity:.2}}
  @keyframes snfRise{from{translate:0 22px;opacity:0}}
 }
+#snf .snf-mobiletype{display:none}
 @media(max-width:980px){
  #snf .snf-stage{grid-template-columns:40% 60%;padding-bottom:32px;row-gap:25px}
- #snf .snf-art{position:relative;background:linear-gradient(transparent 98%,#e0dbd168);padding-bottom:29%;overflow:hidden}
- #snf .snf-type{width:121%;margin-left:1%}
- #snf .snf-type text:last-child{transform:scaleX(.805);transform-origin:30px 0}
- #snf .snf-portrait{width:38%;max-height:none;bottom:-4%;left:52%}
+ #snf .snf-art{position:relative;background:linear-gradient(transparent 65%,#e7e2d766);border-bottom:1px solid #d5cfbf;padding:4% 0 25%;overflow:hidden}
+ #snf .snf-type{display:none}
+ #snf .snf-mobiletype{display:block}
+ #snf .snf-portrait{width:42%;max-height:none;bottom:-5%;left:50%}
  #snf .snf-intro{grid-column:1/-1;margin:0 6%;max-width:670px;justify-self:center}
  #snf .snf-shelf{grid-column:1;grid-row:3;align-self:center;margin:0}
  #snf .snf-book{width:23cqw;height:31cqw;max-width:148px;max-height:191px;padding:10% 0 5%}
@@ -166,6 +167,10 @@ html[data-theme=light] #snf{--ink:#0b2947;--fade:#3a5368;--accent:#006961;--rule
           </defs>
           <use href="#snf-type-lines" stroke="#262321" stroke-width="1.7" fill="none"/>
           <use href="#snf-type-lines" fill="#ef4425" clip-path="url(#snf-ink)"/>
+        </svg>
+        <svg class="snf-type snf-mobiletype" viewBox="0 0 1200 513" aria-hidden="true" direction="ltr" stroke="#262321" stroke-width="2.2" fill="none">
+          <text x="30" y="238" font-size="290" textLength="1115" lengthAdjust="spacingAndGlyphs">EHSAN</text>
+          <text x="30" y="484" font-size="290" textLength="1115" lengthAdjust="spacingAndGlyphs">EBRAHIMI</text>
         </svg>
         <img class="snf-portrait" src="/assets/img/ehsan-ebrahimi-founding.webp" alt="{{ $f['name'] }}" width="1024" height="1536" fetchpriority="high">
       </div>
