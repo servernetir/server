@@ -4,7 +4,7 @@ namespace App\Services\Studio;
 
 use App\Models\Service;
 
-/** Inspect or replace one named source in the active app. Nothing from the site is evaluated in the panel. */
+/** Inspect the active account and stage versioned edits. No customer code runs in the panel. */
 final class StudioLaravel
 {
     public function execute(Service $service, array $data): array
@@ -28,7 +28,7 @@ final class StudioLaravel
                     array_keys($files)===$names)),422);
             $total=0;
             foreach($names as $file){
-                abort_unless(is_string($file) && strlen($file)<=160 && preg_match('~\A(?:routes/(?:web|api)\.php|app/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.php|resources/views/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.blade\.php|resources/css/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.css|resources/js/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.(?:js|ts|vue))\z~',$file),422);
+                abort_unless(is_string($file) && strlen($file)<=160 && preg_match('~\A(?:routes/(?:web|api)\.php|app/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.php|resources/views/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.blade\.php|resources/css/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.css|resources/js/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.(?:js|ts|vue)|(?:(?:pages/)?[A-Za-z0-9_-]+\.html?|(?:(?:assets/)?css/|assets/)?[A-Za-z0-9_-]+\.css))\z~',$file),422);
                 if(!$read)abort_unless(is_string($versions[$file]) && preg_match('/\A[a-f0-9]{64}\z/',$versions[$file]),422);
                 if(!$read && !$undo) {
                     abort_unless(is_string($files[$file]) && strlen($files[$file])<=24000,422);
@@ -43,14 +43,14 @@ final class StudioLaravel
         foreach ($job as $value) abort_unless(is_string($value),422);
         $action = $job['action'] ?? '';
         abort_unless(match($op) {
-            'laravel_read' => ($action==='list' && count($job)===1) || ($action==='read' && count($job)===2),
+            'laravel_read' => (in_array($action,['list','discover'],true) && count($job)===1) || ($action==='read' && count($job)===2),
             'laravel_apply' => in_array($action,['write','restore'],true) && count($job)===4
                 && preg_match('/\A[a-f0-9]{64}\z/',$job['version']??'')
                 && ($action==='write' ? isset($job['source']) && strlen($job['source'])<=24000
                     : preg_match('/\A[a-f0-9]{32}\z/',$job['backup']??'')),
             default => false,
         },422);
-        abort_unless($action==='list' || strlen($job['file']??'')<=160 && preg_match(
+        abort_unless(in_array($action,['list','discover'],true) || strlen($job['file']??'')<=160 && preg_match(
             '~\A(?:routes/(?:web|api)\.php|app/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.php|resources/views/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+\.blade\.php)\z~',
             $job['file']??''),422);
         return app(StudioSiteTask::class)->run($service,$id,$job,false);
@@ -65,10 +65,21 @@ $uid=fileowner(__FILE__);
 $own=static fn($f)=>!is_link($f) && realpath($f)===$f && fileowner($f)===$uid;
 $regular=static fn($f)=>$own($f) && is_file($f) && stat($f)['nlink']===1;
 $check($own(__DIR__) && realpath($home)===$home);
+$action=$job['action'];
+$discover=$action==='discover';
+if ($discover && $regular(__DIR__.'/wp-load.php') && $regular(__DIR__.'/wp-config.php') && $regular(__DIR__.'/wp-settings.php')) {
+    $send(['engine'=>'wordpress']);
+}
+$staticPattern='~\A(?:(?:pages/)?[A-Za-z0-9_-]+\.html?|(?:(?:assets/)?css/|assets/)?[A-Za-z0-9_-]+\.css)\z~';
 $root=null;
 $index=__DIR__.'/index.php';
 if ($regular($index) && filesize($index)<200000) {
     $launcher=file_get_contents($index);
+    if ($discover && str_contains($launcher,'$root = $private.\'/app-\'.$bundle;')
+        && str_contains($launcher,"\$instance = '$instance';")
+        && preg_match('/\$release = \'([a-f0-9]{32})\';/',$launcher,$match)) {
+        $send(['engine'=>'landing','release'=>$match[1]]);
+    }
     if (str_contains($launcher,'$root = $private.\'/project-\'.$release;')
         && str_contains($launcher,"\$instance = '$instance';")
         && preg_match('/\$release = \'([a-f0-9]{32})\';/',$launcher,$match)) {
@@ -82,10 +93,30 @@ if ($regular($index) && filesize($index)<200000) {
 if ($root===null && $regular(__DIR__.'/artisan')) $root=__DIR__;
 if ($root===null && $regular($home.'/laravel/artisan') && $regular($index)
     && str_contains($launcher??'','../laravel/bootstrap/app.php')) $root=$home.'/laravel';
-$check($root && $own($root) && $regular($root.'/vendor/autoload.php') &&
+$static=$root===null && !file_exists($index) && !is_link($index)
+    && ($regular(__DIR__.'/index.html') || $regular(__DIR__.'/index.htm'));
+if ($static) {
+    $check($discover || in_array($action,['inspect','patch','undo_patch'],true));
+    $root=__DIR__;
+} elseif ($discover && $root===null) {
+    $send(['engine'=>file_exists($index) || is_link($index) ? 'unsupported' : 'empty']);
+} else $check($root && $own($root) && $regular($root.'/vendor/autoload.php') &&
     ($regular($root.'/artisan') && $regular($root.'/bootstrap/app.php') || isset($base) && $regular($root.'/site.php')));
-$action=$job['action'];
-if ($action==='list') {
+if ($discover && $static) {
+    $paths=[]; $remaining=700;
+    foreach (['','pages/','css/','assets/','assets/css/'] as $dir) {
+        $top=rtrim($root.'/'.$dir,'/');
+        if (!$own($top) || !is_dir($top)) continue;
+        foreach (new DirectoryIterator($top) as $entry) {
+            if (--$remaining<0 || count($paths)>=100) break 2;
+            $p=$dir.$entry->getFilename();
+            if(strlen($p)<=160 && preg_match($staticPattern,$p) && $regular($root.'/'.$p)
+                && $entry->getSize()<=24000) $paths[]=$p;
+        }
+    }
+    $send(['engine'=>'static','paths'=>$paths]);
+}
+if ($action==='list' || $discover) {
     $paths=[]; $remaining=600;
     $walk=static function($dir,$level) use(&$walk,&$paths,&$remaining,$own,$regular,$root) {
         $top=$root.'/'.$dir;
@@ -98,21 +129,24 @@ if ($action==='list') {
             if ($entry->isDir() && $dir!=='routes' && preg_match('/\A[\w-]+\z/',$name)) $walk($p,$level+1);
             elseif ($regular($root.'/'.$p) && $entry->getSize()<=24000 && strlen($p)<=160 && match(true){
                 $dir==='routes'=>in_array($name,['web.php','api.php'],true),
+                str_starts_with($dir,'resources/css')=>preg_match('/\A[\w-]+\.css\z/',$name),
+                str_starts_with($dir,'resources/js')=>preg_match('/\A[\w-]+\.(?:js|ts|vue)\z/',$name),
                 str_starts_with($dir,'app')=>preg_match('/\A[\w-]+\.php\z/',$name),
                 default=>preg_match('/\A[\w-]+\.blade\.php\z/',$name)
             }) $paths[]=$p;
         }
     };
-    foreach (['routes','resources/views','app'] as $dir) $walk($dir,0);
-    $send(['paths'=>$paths]);
+    foreach (($discover ? ['routes','resources/views','resources/css','app/Http/Controllers','resources/js'] : ['routes','resources/views','app']) as $dir) $walk($dir,0);
+    $send(['engine'=>'laravel','paths'=>$paths]);
 }
 if (in_array($action,['inspect','patch','undo_patch'],true)) {
     $paths=$action==='inspect' ? $job['files'] : array_keys($job['versions']);
+    foreach($paths as $file) $check((bool)preg_match($staticPattern,$file)===$static);
     $lock=fopen($home.'/.studio-edit-'.$instance.'.lock','c');
     $check($lock && flock($lock,LOCK_EX|LOCK_NB));
     $state=static function($file)use($root,$check,$own,$regular){
         $dir=$root;
-        foreach(explode('/',dirname($file)) as $part){
+        foreach(dirname($file)==='.' ? [] : explode('/',dirname($file)) as $part){
             $dir.='/'.$part;
             $check(!is_link($dir));
             if(!file_exists($dir))return null;
@@ -137,7 +171,7 @@ if (in_array($action,['inspect','patch','undo_patch'],true)) {
         $old[$file]=$bytes;
         $versions[$file]=$digest($file,$bytes);
     }
-    if ($action==='inspect') $send(['files'=>$old,'versions'=>$versions]);
+    if ($action==='inspect') $send(['files'=>$old,'versions'=>$versions,'engine'=>$static?'static':'laravel']);
     $check($versions===$job['versions']);
     $backup=static fn($id)=>$home.'/.studio-patch-'.hash('sha256',$instance."\0".$root."\0".$id).'.bak';
     $undo=$action==='undo_patch';
@@ -154,6 +188,7 @@ if (in_array($action,['inspect','patch','undo_patch'],true)) {
         $code=$changes[$file];
         if($undo && $code===null)continue;
         $check(is_string($code) && strlen($code)<=24000 && !str_contains($code,"\0") && ($undo || trim($code)!==''));
+        if($static && !$undo) $check(!preg_match('~<\?|<%|<!--\s*#|\x00~i',$code));
         if(!$undo && str_ends_with($file,'.php') && !str_ends_with($file,'.blade.php')){
             $check(str_starts_with($code,'<?php'));
             try{token_get_all($code,TOKEN_PARSE);}catch(Throwable){$check(false);}
@@ -174,19 +209,20 @@ if (in_array($action,['inspect','patch','undo_patch'],true)) {
     try {
         foreach($changes as $file=>$code){
             $dir=$root;
-            foreach(explode('/',dirname($file)) as $name){
+            foreach(dirname($file)==='.' ? [] : explode('/',dirname($file)) as $name){
                 $dir.='/'.$name;
                 if(!file_exists($dir)){
-                    if(!mkdir($dir,0700))throw new RuntimeException();
+                    if(!mkdir($dir,0700) || ($static && !chmod($dir,0755)))throw new RuntimeException();
                     $created[]=$dir;
                 }
                 if(!$own($dir)||!is_dir($dir))throw new RuntimeException();
             }
             $target=$root.'/'.$file;
             if($code!==null){
-                $stage=$dir.'/.studio-'.bin2hex(random_bytes(16)).'.php';
+                $stage=$dir.'/.studio-'.bin2hex(random_bytes(16)).($static?'.tmp':'.php');
                 $staged[$file]=$stage;
                 $put($stage,$code);
+                if($static && $old[$file]===null && !chmod($stage,0644))throw new RuntimeException();
                 if($old[$file]!==null && !chmod($stage,fileperms($target)&0666))throw new RuntimeException();
             }
             $after[$file]=$digest($file,$code);

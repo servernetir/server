@@ -15,6 +15,13 @@ final class StudioWordPress
         $job = $data['change'] ?? [];
         $op = $job['action'] ?? null;
         $id = $data['operation'] ?? null;
+        if (in_array($op,['context','article'],true)) {
+            abort_unless(($data['op']??null)==='wp_apply' && is_array($job)
+                && is_string($id) && preg_match('/\A[a-f0-9]{32}\z/',$id)
+                && ($op==='context' ? count($job)===1 :
+                    count($job)===2 && is_int($job['id']??null) && $job['id']>0),422);
+            return app(StudioSiteTask::class)->run($s,$id,$job,true);
+        }
         if ($op==='install_zip') {
             $slug=$job['slug']??null;
             $digest=$job['digest']??null;
@@ -58,7 +65,28 @@ $themes=array_keys(wp_get_themes());
 $plugins=array_keys(get_plugins());
 $state=[$settings,$themes,get_stylesheet(),$plugins,get_option('active_plugins')];
 $inv=[];
-if($op==='inventory'){
+if($op==='context' || $op==='article'){
+    $front=get_option('show_on_front')==='page' ? (int)get_option('page_on_front') : 0;
+    $inv=['posts'=>[]];
+    $items=$op==='article' ? [get_post($id)] : get_posts(['post_type'=>['page','post'],
+        'post_status'=>'publish','has_password'=>false,'numberposts'=>80,'orderby'=>'modified']);
+    if ($front && $op==='context') array_unshift($items,get_post($front));
+    $seen=[];
+    foreach($items as $p){
+        if(!$p || $p->post_status!=='publish' || $p->post_password!=='' ||
+            !in_array($p->post_type,['page','post'],true) || isset($seen[$p->ID])) continue;
+        $seen[$p->ID]=true;
+        $item=['id'=>$p->ID,'type'=>$p->post_type,'title'=>mb_substr($p->post_title,0,180),
+            'slug'=>mb_substr($p->post_name,0,180),'front'=>$p->ID===$front,'status'=>'publish','version'=>$hash($p)];
+        if($op==='article'){
+            studio_check($p->ID===$id && strlen($p->post_content)<=18000 &&
+                !preg_match('~-----BEGIN |(?:api[_-]?key|password|token|secret|authorization|access[_-]?key)\b[\s\x22\x27]*[=:>]+\s*[\x22\x27][^\x22\x27]{5,}|(?:sk-|ghp_|AKIA)[a-z0-9_-]{12,}|[a-z]+://[^/\s]+:[^/\s]+@|bearer\s+[a-z0-9._-]{8,}~i',$p->post_content));
+            $item['content']=$p->post_content;
+        }
+        $inv['posts'][]=$item;
+    }
+    if($op==='article') studio_check(count($inv['posts'])===1);
+} elseif($op==='inventory'){
     $inv=['settings'=>$settings,'themes'=>$themes,'active_theme'=>get_stylesheet(),'plugins'=>$plugins,'active'=>get_option('active_plugins'),'version'=>$hash($state),'posts'=>[]];
     foreach(get_posts(['post_type'=>['page','post'],'post_status'=>['publish','draft','trash'],'numberposts'=>80,'orderby'=>'modified']) as $p){
         $inv['posts'][]=['id'=>$p->ID,'type'=>$p->post_type,'title'=>mb_substr($p->post_title,0,180),'status'=>$p->post_status,'version'=>$hash($p)];
@@ -81,6 +109,8 @@ if($op==='inventory'){
             $id=wp_insert_post(wp_slash($args+['post_type'=>$job['type'],'post_status'=>'draft']),true);
         } else $id=wp_update_post(wp_slash($args+['ID'=>$id]),true);
         studio_check($id);
+        $saved=get_post($id);
+        studio_check($saved && $saved->ID===$id && (!isset($args['post_status']) || $args['post_status']===$saved->post_status));
     }
 } elseif (in_array($op,['install','install_zip'],true)) {
     // Never overwrite or activate implicitly.

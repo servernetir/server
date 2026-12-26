@@ -71,8 +71,8 @@ final class StudioSiteTask
                 abort_unless(curl_exec($curl)===true && curl_getinfo($curl,CURLINFO_RESPONSE_CODE)===200,409);
                 $result=json_decode($out,true,8);
                 abort_unless(($result['accepted']??false)===true,502);
-                if (!$wordpress) return array_intersect_key($result,array_flip(['accepted','paths','files','versions','file','source','version','backup','restored']));
-                return ['accepted'=>true,'id'=>intval($result['id']??0),'inventory'=>$op==='inventory'?($result['inventory']??[]):[],
+                if (!$wordpress) return array_intersect_key($result,array_flip(['accepted','engine','release','paths','files','versions','file','source','version','backup','restored']));
+                return ['accepted'=>true,'id'=>intval($result['id']??0),'inventory'=>in_array($op,['inventory','context','article'],true)?($result['inventory']??[]):[],
                     'installed'=>in_array($op,['install','install_zip'],true)?($result['installed']??null):null];
             } finally {
                 foreach($parts as $part) {

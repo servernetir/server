@@ -635,6 +635,33 @@ class StudioSsoTest extends TestCase
         }
     }
 
+    public function test_studio_discovery_is_read_only_and_rejects_unscoped_content(): void
+    {
+        Http::preventStrayRequests();
+        foreach ([
+            ['laravel_apply',['action'=>'discover']],
+            ['laravel_read',['action'=>'discover','file'=>'.env']],
+            ['laravel_read',['action'=>'inspect','files'=>['.htaccess']]],
+            ['laravel_read',['action'=>'inspect','files'=>['assets/../secrets.html']]],
+            ['laravel_read',['action'=>'inspect','files'=>['uploads/other.html']]],
+            ['laravel_read',['action'=>'inspect','files'=>['root.php.html']]],
+            ['laravel_read',['action'=>'inspect','files'=>['wp-config.php']]],
+            ['wp_apply',['action'=>'context','status'=>'draft']],
+            ['wp_apply',['action'=>'article','id'=>-1]],
+            ['wp_apply',['action'=>'article','id'=>1,'content'=>'overwrite']],
+            ['wp_archive',['action'=>'context']],
+        ] as [$op,$change]) {
+            $adapter=str_starts_with($op,'wp_') ? \App\Services\Studio\StudioWordPress::class : \App\Services\Studio\StudioLaravel::class;
+            try {
+                app($adapter)->execute(new \App\Models\Service,compact('op','change')+['operation'=>str_repeat('a',32)]);
+                $this->fail('Unsafe context accepted');
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                $this->assertSame(422,$e->getStatusCode());
+            }
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_guest_allowlist_follows_running_owned_service_and_scope(): void
     {
         $s=new \App\Models\Service;
