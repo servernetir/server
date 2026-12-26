@@ -547,4 +547,35 @@ class StudioSsoTest extends TestCase
         DB::table('services')->where('id', $id)->update(['customer_id' => $other->id]);
         $this->profileCall($plain, $customer, $lost)->assertNotFound();
     }
+
+    public function test_signed_studio_dns_guards_ownership_revision_and_replay(): void
+    {
+        [$person] = $this->greenKey();
+        [$other] = $this->greenKey();
+        $plain = $this->exchange($this->code($person))->assertOk()->json('access_token');
+        \App\Models\Setting::put('dns_managed_enabled','1');
+        $zone=\App\Models\CdnZone::create(['customer_id'=>$person->id,'domain'=>'zone.example','mode'=>'ns',
+            'status'=>'active','verify_token'=>'hidden-test','ownership'=>'txt']);
+        $zone->records()->create(['type'=>'TXT','name'=>'zone.example','content'=>'"private-canary"','ttl'=>600]);
+        $query=['op'=>'dns_list','key'=>'dns-'.$zone->id];
+        $read=fn()=>$this->profileCall($plain,$person,$query);
+        $rev=$read()->assertOk()->assertDontSee('private-canary')->json('revision');
+        $apply=fn($action,$id,$fields,$revision)=>['op'=>'dns_apply','revision'=>$revision,'operation'=>bin2hex(random_bytes(16)),
+            'change'=>array_filter(compact('action','id','fields'),fn($v)=>$v!==null)]+$query;
+        $send=fn($body)=>$this->profileCall($plain,$person,$body);
+        $fields=['name'=>'www','type'=>'A','ttl'=>300,'content'=>'93.184.216.34'];
+        $add=$apply('add',null,$fields,$rev);
+        $id=$send($add)->assertOk()->json('id');
+        $send($add)->assertConflict();
+        $send($apply('delete',$id,[],$rev))->assertConflict();
+        $fields['content']='93.184.216.35';
+        foreach(['update','toggle','delete'] as $action){
+            $send($apply($action,$id,$action==='update'?$fields:[],$read()->json('revision')))->assertOk();
+        }
+        $this->assertSame(1,$zone->records()->count());
+        $zone->update(['status'=>'suspended']);
+        $read()->assertNotFound();
+        $zone->update(['status'=>'active','customer_id'=>$other->id]);
+        $read()->assertNotFound();
+    }
 }

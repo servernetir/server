@@ -16,6 +16,8 @@ use App\Services\Dns\DnsConfig;
 use App\Services\Studio\StudioAuthorization;
 use App\Services\Studio\StudioHosting;
 use App\Services\Studio\StudioPublisher;
+use App\Services\Studio\StudioWork;
+use App\Services\Studio\StudioWordPress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -49,7 +51,7 @@ final class StudioResourcesController extends Controller
         abort_unless(Cache::add('studio-resources:'.$nonce, true, 190), 409);
         $op = $data['op'] ?? '';
         $key = $data['key'] ?? '';
-        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo'], true)
+        abort_unless(is_string($key) && (in_array($op, ['detail','power','read','write','build_check','build_publish','build_undo','dns_list','dns_apply','metrics','wp_apply'], true)
             ? preg_match('/\A(service|domain|dns)-[1-9][0-9]{0,17}\z/', $key)
             : $op === 'list' && $key === ''), 422);
         $result = $this->resolve($token, $data, $op, $key);
@@ -85,7 +87,13 @@ final class StudioResourcesController extends Controller
                             in_array($reply->status(), [404, 409, 422, 429], true) ? $reply->status() : 503);
                         return ['accepted' => true];
                     }
+                    if ($op === 'metrics' && $card['kind'] === 'vps') {
+                        return app(StudioWork::class)->metrics($service);
+                    }
                     abort_unless($card['website'], 404);
+                    if ($op === 'wp_apply') {
+                        return app(StudioWordPress::class)->execute($service, $data);
+                    }
                     if (str_starts_with($op, 'build_')) {
                         return app(StudioPublisher::class)->handle($service, $op, $data);
                     }
@@ -106,6 +114,9 @@ final class StudioResourcesController extends Controller
             }
         }
         if (($all || $type === 'dns') && Schema::hasTable('cdn_zones') && Schema::hasTable('dns_ownership_claims') && DnsConfig::enabled()) {
+            if (!$all && in_array($op,['dns_list','dns_apply'],true)) {
+                return app(StudioWork::class)->dns($owner, (int)$id, $data);
+            }
             abort_unless($op === 'list' || $op === 'detail', 404);
             $zones = CdnZone::forCustomer($owner)->where('mode', 'ns')->when(! $all, fn ($q) => $q->whereKey($id))
                 ->withCount('records')->latest('id');
@@ -139,6 +150,9 @@ final class StudioResourcesController extends Controller
             $actions = array_values(array_intersect($actions, ['off']));
         }
         $card['actions'] = $actions;
+        if ($kind === 'vps' && $s->cloudPlan) {
+            $card['capacity'] = $s->cloudPlan->only(['vcpu','ram_mb','disk_gb']);
+        }
         if ($i) {
             $card['off_billing'] = $s->isHourly() && $s->cloudPlan?->is_interruptible ? 'paused' : 'continues';
             $card['restart_irt'] = HourlyGpuStart::pending($s);
