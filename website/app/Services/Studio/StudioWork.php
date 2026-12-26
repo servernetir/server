@@ -63,7 +63,7 @@ final class StudioWork
             abort_unless($action==='list',422);
             return ['snapshots'=>array_values(array_map(fn($row)=>array_diff_key($row,['ref'=>1]),$this->snapshots($s)))];
         }
-        abort_unless($data['op']==='vps_apply' && in_array($action,['snapshot','ptr','restore_snapshot','delete_snapshot'],true)
+        abort_unless($data['op']==='vps_apply' && in_array($action,['exec','snapshot','ptr','restore_snapshot','delete_snapshot'],true)
             && preg_match('/\A[a-f0-9]{32}\z/',$data['operation']??'') && in_array($s->cloudInstance->status,['running','off'],true),409);
         $lock=Cache::lock('cloud-power:'.$s->id,300);
         abort_unless($lock->get(),409);
@@ -76,6 +76,9 @@ final class StudioWork
             abort_if(RateLimiter::tooManyAttempts($rate,4),429);
             abort_unless(Cache::add('studio:vps-op:'.$data['operation'],true,900),409);
             RateLimiter::hit($rate,60);
+            if ($action==='exec') {
+                return app(StudioGuest::class)->execute($fresh,$job,$data['operation']);
+            }
             if ($action==='ptr') {
                 abort_unless(is_string($job['host']??null),422);
                 $result=$ops->reverseDns($fresh,$job['host']);

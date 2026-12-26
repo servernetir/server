@@ -29,6 +29,12 @@ final class StudioResourcesController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         abort_unless(app(StudioAuthorization::class)->configured(), 404);
+        if ($request->hasHeader('X-Studio-Worker')) {
+            abort_unless($request->isJson() && !$request->bearerToken(),403);
+            $result=app(\App\Services\Studio\StudioGuest::class)->exchange(
+                $request->getContent(),(string)$request->header('X-Studio-Worker'));
+            return response()->json($result,200,['Cache-Control'=>'private, no-store']);
+        }
         $plain = (string) $request->bearerToken();
         $ts = (string) $request->header('X-Studio-Time');
         $nonce = (string) $request->header('X-Studio-Nonce');
@@ -159,6 +165,9 @@ final class StudioResourcesController extends Controller
             $actions = array_values(array_intersect($actions, ['off']));
         }
         $card['actions'] = $actions;
+        if ($kind === 'vps') {
+            $card['commands']=\App\Services\Studio\StudioGuest::commands($s);
+        }
         if ($kind === 'vps' && $s->cloudPlan) {
             $card['address'] = $s->status === 'active' ? $i->address() : null;
             $card['capacity'] = $s->cloudPlan->only(['vcpu','ram_mb','disk_gb']);
