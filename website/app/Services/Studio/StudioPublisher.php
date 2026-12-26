@@ -163,6 +163,49 @@ class StudioPublisher
         }
     }
 
+
+    /** Project source is transferred as inert JSON. Never load, compile or run it on the panel. */
+    private function project(string $template, mixed $files): string
+    {
+        abort_unless(is_array($files) && count($files) <= 24 && isset($files['routes/web.php']), 422);
+        foreach ($files as $name => $source) {
+            abort_unless(is_string($name) && strlen($name) <= 160
+                && preg_match('~\A(?:routes/web\.php|(?:app|resources/views)/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+(?:\.blade)?\.php)\z~', $name)
+                && is_string($source) && !str_contains($source, "\0") && strlen($source) <= 48000, 422);
+        }
+        // Every revision has a private Laravel tree and compiled views. Never replace the shared runtime.
+        $before = <<<'PHP'
+$root = $private.'/app-'.$bundle;
+PHP;
+        $after = <<<'PHP'
+$root = $private.'/project-'.$release;
+PHP;
+        $insert = <<<'PHP'
+            foreach ($site['project'] as $name => $body) {
+                $ready(preg_match('~\A(?:routes/web\.php|(?:app|resources/views)/(?:[A-Za-z0-9_-]+/){0,5}[A-Za-z0-9_-]+(?:\.blade)?\.php)\z~',$name));
+                $dest = $tmp.'/'.$name;
+                $ready(is_dir(dirname($dest)) || mkdir(dirname($dest),0700,true));
+                $ready(!file_exists($dest) && file_put_contents($dest,$body) === strlen($body));
+                if (!str_ends_with($name,'.blade.php')) token_get_all($body,TOKEN_PARSE);
+            }
+            $ready(file_put_contents($tmp.'/routes.php', '<?php require __DIR__."/routes/web.php";'));
+            $db = $private.'/project.sqlite';
+            $ready(!is_link($db) && (is_file($db) || touch($db)));
+            $file = file_get_contents($tmp.'/site.php');
+            $file = str_replace("'/messages.sqlite'", "'/project.sqlite'", $file, $databases);
+            $file = str_replace("require __DIR__.'/vendor/autoload.php';",
+                "\$loader = require __DIR__.'/vendor/autoload.php';\n\$loader->addPsr4('App\\\\', __DIR__.'/app');", $file, $autoload);
+            $ready($databases===1 && $autoload===1 && file_put_contents($tmp.'/site.php',$file));
+            $ready(rename($tmp, $root));
+PHP;
+        $template = str_replace($before, $after, $template, $a);
+        $template = str_replace('            $ready(rename($tmp, $root));', $insert, $template, $b);
+        $template = str_replace("    require \$root.'/site.php';",
+            "    header('X-ServerNet-Site: '.\$release);\n    require \$root.'/site.php';", $template, $c);
+        abort_unless($a === 1 && $b === 1 && $c === 1, 503);
+        return $template;
+    }
+
     private function publish(array $data, string $id, array $before): array
     {
         $s = $this->service;
@@ -176,6 +219,9 @@ class StudioPublisher
             && ! preg_match('~<\?|<(?:script|iframe|object|embed|base)\b~i', $manifest['page'])
             && ! isset($manifest['release']), 422);
         [$zip, $template] = $this->artifacts();
+        if (array_key_exists('project', $manifest)) {
+            $template = $this->project($template, $manifest['project']);
+        }
         $partSize = 786432;
         $count = (int) ceil(strlen($zip) / $partSize);
         $instance = substr(hash('sha256', implode(':', [$s->customer_id, $s->id, $s->server_id, $s->username, $s->domain])), 0, 32);
