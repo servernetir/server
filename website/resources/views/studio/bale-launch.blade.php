@@ -18,17 +18,29 @@ svg{display:block;margin:0 0 32px}#fallback[hidden]{display:none}
 <input type="hidden" name="ticket" value="{{ $ticket }}"><button>ورود به استودیو</button></form>
 <script nonce="{{ $nonce }}">document.forms[0].submit()</script>
 @else
-<form id="handoff" method="post" action="https://studio.servernet.cloud/auth/bale/embedded">
+<iframe title="استودیو هوش مصنوعی سرورنت" id="workspace" name="studio_{{ $nonce }}" hidden></iframe>
+<form id="handoff" target="studio_{{ $nonce }}" method="post" action="https://studio.servernet.cloud/auth/bale/embedded">
 <input type="hidden" name="ticket" value=""></form>
 <button id="connect" hidden>اتصال با شمارهٔ همین حساب بله</button>
 <button id="back" hidden>بازگشت به گفت‌وگو</button>
-<style>[hidden]{display:none!important}#back{background:#18354c;color:#e5f6fa;margin-top:12px}</style>
+<style>#workspace{display:block;position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;z-index:2;background:#071829}
+body.open{display:block;overflow:hidden}body.open main{padding:0}body.open main>:not(#workspace){display:none!important}
+[hidden]{display:none!important}#back{background:#18354c;color:#e5f6fa;margin-top:12px}</style>
 <script nonce="{{ $nonce }}" src="https://tapi.bale.ai/miniapp.js"></script>
 <script nonce="{{ $nonce }}">
 (() => {
   const status=document.getElementById('status'), connect=document.getElementById('connect'),
         back=document.getElementById('back'), form=document.getElementById('handoff');
+  const workspace=document.getElementById('workspace');
   let app, pending, launched=false, poll;
+  const ready=()=>{try{app?.ready()}catch{}};
+  workspace.addEventListener('load',()=>{
+    if(!launched)return;
+    form.elements.ticket.value='';
+    document.body.classList.add('open');
+    workspace.hidden=false;
+    ready();
+  });
   const message=(text, canConnect=false)=>{
     status.textContent=text;
     connect.hidden=!canConnect;
@@ -89,7 +101,7 @@ svg{display:block;margin:0 0 32px}#fallback[hidden]{display:none}
       if(app?.initData)break;
       await new Promise(resolve=>setTimeout(resolve,120));
     }
-    try{app?.ready();app?.expand()}catch{}
+    ready();
     if(!app?.initData){
       message('اطلاعات ورود از بله نرسید. در گفت‌وگوی ربات /start را بفرست و روی «باز کردن استودیوی من» بزن.');
       return;
@@ -100,7 +112,9 @@ svg{display:block;margin:0 0 32px}#fallback[hidden]{display:none}
       message('با یک بار تأیید در بله، سرویس‌ها، تیکت‌ها، کیف پول و استودیوی حسابت اینجا در دسترس خواهند بود. برای قطع اتصال در گفت‌وگو /unlink را بفرست.',true);
     }
   }
-  void start().catch(failed);
+  // The SDK must stay in the original Mini App frame after authentication.
+  if(document.readyState==='complete')void start().catch(failed);
+  else window.addEventListener('load',()=>{void start().catch(failed)},{once:true});
 })();
 </script>
 @endif

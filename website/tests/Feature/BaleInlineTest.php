@@ -69,6 +69,7 @@ class BaleInlineTest extends TestCase
         app(StudioLink::class)->link($customer,'711',false);
         foreach (['https://servernet.ir','https://servernet.cloud'] as $host) {
             $this->get($host.'/bale/hermes')->assertOk()->assertSee("fetch('https://servernet.cloud/bale/hermes/inline'",false)
+                ->assertSee('target="studio_',false)->assertSee('id="workspace"',false)
                 ->assertDontSee('console.servernet.cloud');
             $this->withHeader('Origin', $host)->postJson($host.'/bale/hermes/inline',['initData'=>$this->launch()])
                 ->assertOk()->assertJsonStructure(['ticket']);
@@ -76,6 +77,19 @@ class BaleInlineTest extends TestCase
         foreach (['null','https://not.servernet.ir','http://servernet.ir','https://servernet.cloud'] as $bad) {
             $this->withHeader('Origin',$bad)->postJson('https://servernet.ir/bale/hermes/inline',['initData'=>$this->launch()])
                 ->assertForbidden();
+        }
+    }
+
+    public function test_new_menu_opens_registered_mini_app_and_uses_only_private_callbacks_for_account(): void
+    {
+        $this->bot('/start');
+        $rows=Http::recorded()->last()[0]->data()['reply_markup']['inline_keyboard'];
+        $this->assertSame('https://servernet.ir/bale/hermes',$rows[0][0]['web_app']['url']);
+        foreach (array_slice($rows,1) as $row) {
+            foreach ($row as $button) {
+                $this->assertStringStartsWith('sn:',$button['callback_data']);
+                $this->assertArrayNotHasKey('url',$button);
+            }
         }
     }
 

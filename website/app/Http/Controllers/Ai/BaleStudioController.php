@@ -36,7 +36,7 @@ final class BaleStudioController
             ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Referrer-Policy', 'origin')->header('Content-Security-Policy',
                 "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-$nonce'$scripts; ".
-                "connect-src 'self' https://servernet.cloud; form-action https://studio.servernet.cloud; ".
+                "connect-src 'self' https://servernet.cloud; frame-src https://studio.servernet.cloud; form-action https://studio.servernet.cloud; ".
                 "frame-ancestors https://web.bale.ai https://*.bale.ai https://bale.ai; base-uri 'none'");
     }
 
