@@ -60,6 +60,7 @@ final class StudioFreeController extends Controller
                 ->withOptions(['allow_redirects' => false])->connectTimeout(4)->timeout($work ? 60 : 35)
                 ->post('https://openrouter.ai/api/v1/chat/completions', [
                     'model' => 'openrouter/free', 'messages' => $messages, 'max_tokens' => $work ? 4096 : 768, 'stream' => false,
+                    ...($work ? ['response_format'=>['type'=>'json_object']] : []),
                     'provider' => ['max_price' => ['prompt' => 0, 'completion' => 0, 'request' => 0]],
                     'usage' => ['include' => true],
                 ]);

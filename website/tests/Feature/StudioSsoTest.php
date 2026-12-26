@@ -259,7 +259,8 @@ class StudioSsoTest extends TestCase
         $this->withToken($key)->postJson($url,$body)->assertOk()->assertJsonPath('text','valid')->assertJsonPath('charge_irt',0);
         Http::assertSentCount(4);
         Http::assertSent(fn ($request) => $request['model']==='openrouter/free'
-            && $request['max_tokens']===4096 && $request['provider']['max_price']===['prompt'=>0,'completion'=>0,'request'=>0]);
+            && $request['max_tokens']===4096 && $request['response_format']===['type'=>'json_object']
+            && $request['provider']['max_price']===['prompt'=>0,'completion'=>0,'request'=>0]);
         $this->assertSame($before,$this->balance($customer));
         $this->assertSame(0,AiUsage::count());
     }
