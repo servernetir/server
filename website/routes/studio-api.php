@@ -37,3 +37,11 @@ Route::post('/api/studio/bale/inline', [\App\Http\Controllers\Ai\BaleStudioContr
         \Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class,
         \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \App\Http\Middleware\PageCache::class])
     ->middleware('throttle:100,1');
+
+// The registered .ir host redirects generic /api requests. Stay inside the
+// existing Mini App path so the signed POST never crosses a 301.
+Route::post('/bale/hermes/inline', [\App\Http\Controllers\Ai\BaleStudioController::class, 'inline'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \App\Http\Middleware\PageCache::class])
+    ->middleware('throttle:100,1');
