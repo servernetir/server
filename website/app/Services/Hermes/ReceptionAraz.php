@@ -18,9 +18,22 @@ class ReceptionAraz extends TicketDraftWriter
     public const REGISTRATION = 'نام ثبتی شرکت ما «اطمینان داده پردازان دانش» هست. شمارهٔ ثبت، شناسهٔ ملی و کد اقتصادی رو می‌تونید در صفحهٔ «دربارهٔ ما» به نشانی servernet.cloud/about ببینید.';
     public const LICENSES = 'بله، مجوز سازمان نظام صنفی رایانه‌ای کشور و نماد اعتماد الکترونیکی (اینماد) داریم.';
 
+    public const GPU_CAPACITY = 'عدد «ظرفیت آزاد» نشون می‌ده همون لحظه چند کارت از اون مدل برای تحویل فوری بعد از خرید موجوده. این عدد لحظه‌ایه و با حافظهٔ کارت فرق داره. اگه ظرفیت صفره، برای اون مدل باید صبر کنید تا کارت آزاد بشه یا مدل دیگه‌ای با ظرفیت آزاد انتخاب کنید.';
+    public const GPU_WAIT = 'این مدل فعلاً برای تحویل فوری موجود نیست. برای همین مدل باید صبر کنید تا کارت آزاد بشه. اگه عجله دارید، می‌تونید مدل دیگه‌ای با ظرفیت آزاد انتخاب کنید.';
+    public const GPU_EXAMPLE = 'اگه کنار GTX 1660 Super (6 GB) نوشته «۸ ظرفیت آزاد»، یعنی همون لحظه ۸ کارت از این مدل برای تخصیص و تحویل فوری بعد از خرید موجوده. ۶ گیگابایت هم حافظهٔ هر کارته.';
+
     /** Common spoken variants share one short, reviewed answer. */
     public const QUICK = [
         [
+            ['ظرفیت آزاد کارت گرافیکی یعنی چی؟', 'عدد ظرفیت آزاد GPU چیه؟', 'ظرفیت آزاد یعنی چی؟', 'ظرفیت آزاد کارت گرافیک', 'ظرفیت آزاد'],
+            self::GPU_CAPACITY,
+        ], [
+            ['اگه ظرفیت آزاد نداشت چی؟', 'اگه کارت گرافیک ظرفیت آزاد نداشته باشه چی؟', 'ظرفیت آزاد صفره', 'ظرفیت آزاد صفر یعنی چی؟'],
+            self::GPU_WAIT,
+        ], [
+            ['GTX 1660 Super (6 GB) ۸ ظرفیت آزاد یعنی چی؟', 'GTX 1660 Super (6 GB) 8 ظرفیت آزاد یعنی چی؟'],
+            self::GPU_EXAMPLE,
+        ], [
             ['روی GPU ترمینال دارم؟', 'کارت گرافیکی ترمینال داره؟', 'روی ژوپیتر ترمینال دارم؟', 'اگه کارت گرافیکی بخرم به ترمینال دسترسی دارم؟', 'GPU ترمینال داره؟', 'با Jupyter به ترمینال دسترسی دارم؟'],
             'بله، موقع سفارش GPU برنامهٔ Jupyter با PyTorch رو انتخاب کنید. داخل Jupyter از بخش Terminal به ترمینال محیط خودتون دسترسی دارید. جزئیاتش توی servernet.cloud/gpu هست.',
         ], [
@@ -96,6 +109,14 @@ class ReceptionAraz extends TicketDraftWriter
         // Account details have an authenticated support channel. Never copy a call record into the model.
         if (preg_match('~(?:https?://|www\.|@|://|(?:\p{N}[\s().-]*){7}|(?:\d{1,3}\.){3}\d|[A-Za-z0-9_/-]{24,}|رمز|گذرواژه|پسورد|توکن|کد یک.?بار|password|token|secret|api.?key|bearer)~iu', $question)) {
             return ['answer' => 'لطفاً جزئیات حساب یا سرویس رو از پنل خودتون توی تیکت بفرستید تا همکارانم بررسی کنن. نیازی به ارسال رمز یا کد ورود نیست.', 'source' => 'handoff'];
+        }
+
+        // Only explain the label. Never infer live stock from a number in a question.
+        $capacity = str_replace('ازاد', 'آزاد', $key);
+        if (str_contains($capacity, 'ظرفیتآزاد')
+            && preg_match('/gpu|جیپییو|گرافیک|[gr]tx/u', $capacity)) {
+            $empty = preg_match('/ظرفیتآزاد(?:صفر|[۰٠0]|ندار|نداشت|نیست|نباش|تموم|تمام)|(?:صفر|بدون)ظرفیتآزاد|صفره/u', $capacity);
+            return ['answer' => $empty ? self::GPU_WAIT : self::GPU_CAPACITY, 'source' => 'guide'];
         }
 
         try {

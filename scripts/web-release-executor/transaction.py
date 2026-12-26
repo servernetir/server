@@ -107,6 +107,7 @@ import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
+import reception_gpu_capacity_scope as reception_gpu_capacity
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
@@ -473,6 +474,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_caller_name_transaction_scope')
     if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_corporate_transaction_scope')
+    if release == reception_gpu_capacity.RELEASE and not reception_gpu_capacity.matches(rows, reception_gpu_capacity.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_gpu_capacity_transaction_scope')
     if release == reception_playback.RELEASE and not reception_playback.matches(rows, reception_playback.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_playback_transaction_scope')
     if release == reception_greeting.RELEASE and not reception_greeting.matches(rows, reception_greeting.ROWS_DIGEST):
