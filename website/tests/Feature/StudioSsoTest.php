@@ -620,6 +620,13 @@ class StudioSsoTest extends TestCase
         \Illuminate\Support\Facades\Cache::put('studio:guest:v1:available','567',10);
         $this->assertContains('uptime',$commands());
         $this->assertNotContains('shell',$commands());
+        $this->assertNotContains('systemctl restart nginx',$commands());
+        \Illuminate\Support\Facades\Cache::put('studio:guest:v1:protocol',2,10);
+        $this->assertContains('systemctl restart nginx',$commands());
+        $this->assertContains('systemctl is-active php8.4-fpm',$commands());
+        $this->assertNotContains('systemctl stop nginx',$commands());
+        $this->assertNotContains('systemctl restart ssh',$commands());
+        $this->assertCount(95,array_unique($commands()));
         $vm->service_id=777;
         $this->assertSame([],$commands());
         $vm->service_id=$s->id;
