@@ -50,6 +50,12 @@ class RecoverGpuDelivery extends Command
                 Cache::forever('gpu-delivery-recovery.cursor', $service->id);
             }
         }
+        try {
+            $counts['interrupted'] = app(\App\Services\Cloud\GpuContinuity::class)->monitor($dryRun);
+        } catch (\Throwable $e) {
+            $errors++;
+            ErrorTracker::note('cloud', $e, ['area' => 'gpu-continuity']);
+        }
         $this->info(json_encode(['dry_run' => $dryRun, 'counts' => $counts, 'errors' => $errors]));
         return $errors ? self::FAILURE : self::SUCCESS;
     }

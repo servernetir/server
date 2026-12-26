@@ -868,9 +868,10 @@ SH;
             }
         }
         $providerReady = $state === 'running' && $ready;
-        $gatewayReady = $providerReady && $hostname !== null;
+        $gatewayReady = $providerReady && $hostname !== null
+            && GpuContinuity::reachable($group['body'], $hostname);
         if ($providerReady && ! $gatewayReady) {
-            ErrorTracker::noteOnce('provision', 'GPU control-plane gateway DNS is unavailable or invalid: '.$ref, 900, includeRequestContext: false);
+            ErrorTracker::noteOnce('provision', 'GPU gateway check failed: '.$ref, 900, includeRequestContext: false);
         }
         return ['ok' => $nodes['ok'] || $state === 'failed', 'exists' => true, 'state' => $state,
             'hostname' => $hostname,
@@ -1061,8 +1062,8 @@ SH;
                 $nodeState = 'starting';
             }
         } elseif ($status === 'running') {
-            if ($hostname === null) {
-                ErrorTracker::noteOnce('provision', 'GPU control-plane gateway DNS is unavailable or invalid: '.$ref, 900, includeRequestContext: false);
+            if ($hostname === null || ! GpuContinuity::reachable($r['body'], $hostname)) {
+                ErrorTracker::noteOnce('provision', 'GPU gateway check failed: '.$ref, 900, includeRequestContext: false);
                 $status = 'building';
                 $nodeState = 'gateway';
             } else {
