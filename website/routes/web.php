@@ -908,7 +908,7 @@ foreach ([
     '/privacy-policy'     => '/privacy',
     '/guide/privacy.php'  => '/privacy',
     '/services'           => '/solutions',
-    '/ساخت-اپلیکیشن-موبایل-در-ارومیه' => '/urmia/app-development',
+    '/ساخت-اپلیکیشن-موبایل-در-ارومیه' => (\App\Http\Controllers\UrmiaController::moved() ? 'https://www.urmia.city/services/digital/app-development' : '/urmia/app-development'),
     // Recovered legacy URLs with verified equivalent public destinations.
     '/host' => '/hosting/linux',
     '/9-روش-برای-افزایش-سرعت-وردپرس' => '/blog/wordpress-speed-optimization',
