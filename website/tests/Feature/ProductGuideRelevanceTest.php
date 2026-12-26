@@ -20,10 +20,11 @@ class ProductGuideRelevanceTest extends TestCase
 
     public function test_python_pages_show_the_selected_reading_path_in_each_language(): void
     {
-        $slugs = ['diagnosing-slow-website', 'configuring-dns-for-new-site', 'measuring-real-user-performance'];
+        $slugs = ['python-hosting-django-flask-deployment', 'diagnosing-slow-website', 'configuring-dns-for-new-site'];
         foreach (array_reverse($slugs) as $slug) {
             $this->createGuidePost($slug);
         }
+        $this->createGuidePost('measuring-real-user-performance', category: 'seo');
         $this->createGuidePost('iranian-discord-servers');
 
         foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {

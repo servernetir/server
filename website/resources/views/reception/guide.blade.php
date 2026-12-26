@@ -13,6 +13,12 @@
       <summary>تیکت می‌ذارم، انگار هوش مصنوعی جواب می‌ده. چطور یک کارشناس بررسی می‌کنه؟</summary>
       <p>{{ $ticketHumanReply }}</p>
     </details>
+    <details name="desk-question" data-topic="ظرفیت آزاد موجودی کارت گرافیکی GPU جی پی یو تحویل فوری تخصیص صفر انتظار GTX 1660 Super">
+      <summary>عدد «ظرفیت آزاد» کنار مدل کارت گرافیک یعنی چی؟</summary>
+      <p>{{ \App\Services\Hermes\ReceptionAraz::GPU_CAPACITY }}</p>
+      <p>{{ \App\Services\Hermes\ReceptionAraz::GPU_EXAMPLE }}</p>
+      <a href="https://servernet.cloud/gpu" target="_blank" rel="noopener noreferrer">مشاهدهٔ ظرفیت لحظه‌ای کارت‌ها</a>
+    </details>
     <details name="desk-question" data-topic="ترمینال کارت گرافیکی کارت گرافیک جی پی یو GPU ژوپیتر جوپیتر ژوپیترلب جوپیترلب jupiter jupyterlab jupyter pytorch پایتورچ پای تورچ شل shell terminal خط فرمان">
       <summary>اگه GPU ساعتی بگیرم، به ترمینال دسترسی دارم؟</summary>
       <p>بله. موقع سفارش، برنامهٔ «Jupyter — PyTorch» رو انتخاب کنید. بعد از آماده شدن سرویس، از پنل وارد Jupyter بشید و Terminal رو باز کنید. اونجا ترمینال کامل محیط خودتون رو دارید و می‌تونید کد پایتون اجرا کنید و کتابخونه‌های سازگار با محیط رو نصب کنید. <a href="https://servernet.cloud/gpu" target="_blank" rel="noopener noreferrer">مدل‌ها و برنامه‌ها در servernet.cloud/gpu</a></p>

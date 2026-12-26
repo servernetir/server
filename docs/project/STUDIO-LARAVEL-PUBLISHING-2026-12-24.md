@@ -29,3 +29,11 @@ The customer home contains a private .sn-site-<instance> directory with app-<dig
 ## Verification
 
 The PHP feature suite uses signed requests with an isolated WHM fixture. Coverage includes ownership transfer, stale content, wrong domains, links, staging failure, failed live probes, replay, successful switch and edit-aware restore. The Laravel smoke test uses a loopback PHP server and a disposable private home. The UI tests use mock model and panel transports, two viewport widths and all three Studio languages. No live customer website, inbox, wallet or DNS record is used for testing.
+
+## December 25 acceptance update
+
+The previous package was prepared but never applied. Do not apply that superseded plan. A native cPanel check reproduced the missing hidden-file metadata flag. #1263 explicitly requests the metadata and reads back the private manifest before switching any homepage. If private reads are disabled the existing files stay in place. The regression test checks this behavior.
+
+The corrected release is studio-publication-20261225 with panel source 0127e7e857ea0c99d7c63a087759b658c002b097 and manifest dd6004dd7a5ce4ce49c864eb591a7478ecb5f84d. The Studio digest and launcher are unchanged. The native cPanel fixture verified UTF-8 bytes, movement to a private backup, retrieval of the backup and restoration. The combined renderer and Laravel smoke covered the Persian form, CSRF, revision and protected inbox on loopback with synthetic data. No customer site was used.
+
+The installed catalogue and the develop catalogue have separate immutable preimages. The second parent f64f106e330d84352b705b75dd67c4b64c366820 extends exactly the installed catalogue at 2e14ac2cce272a79239bbdf2941781c32112fb19 with this one profile. Its five files are pinned by enroll_installed.py. The main tree keeps all current registrations including Arvan. Use enroll_profile.py on the matching develop catalogue only. Both variants require identical manifest, source and row hashes. Each enrollment checks all prior profiles under shared locks and leaves the owner policy untouched. Do not enroll unrelated pending work.

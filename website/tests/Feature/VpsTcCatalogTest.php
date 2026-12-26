@@ -307,6 +307,7 @@ class VpsTcCatalogTest extends TestCase
     {
         $this->save();
         $this->product['config']['forms'][0]['items'][0]['title'] = 'Different image';
+        $this->assertSame('supplier_terms_changed', $this->catalog->fetch()['reason']);
         $this->assertNull($this->catalog->quote('12'));
         $this->assertFalse($this->catalog->fetch()['ok']);
     }

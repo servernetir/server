@@ -178,6 +178,38 @@ class ArvanObservationRunnerTest extends TestCase
         $this->assertSame($before, $this->rawObservationRecord($this->observationCheckpointKey($identity)));
     }
 
+    public function test_gap_recovery_counts_only_two_new_scrapes_and_preserves_audit(): void
+    {
+        [, , , $id] = $this->observationFixture();
+        $now = time();
+        $past = $now - 360;
+        $old = ArvanObservationState::advance($id, null, $this->observationSample($id, $past), $past)['checkpoint'];
+        $this->putObservationRecord($this->observationCheckpointKey($id), $old);
+        foreach ([ArvanObservationRegistry::ENROLLMENT.$id['service_id'], ArvanObservationRegistry::TRANSPORT] as $key) {
+            $value = $this->observationRecord($key);
+            $value['approved_at'] = $past - 60;
+            if (isset($value['identity'])) { $value['checkpoint_sha256'] = hash('sha256', ArvanObservationState::encode($old)); }
+            $this->putObservationRecord($key, $value);
+        }
+        $reset = $this->observationSample($id, $now - 90, 1, 1);
+        $this->assertSame('unknown', $this->pollObservation($id, $reset)['status']);
+        $statusKey = ArvanObservationRegistry::STATUS.$id['service_id'];
+        $this->assertArrayNotHasKey('gap_candidate', $this->observationRecord($statusKey));
+        $first = $this->observationSample($id, $now - 65, 9000, 8000);
+        $this->assertSame('unknown', $this->pollObservation($id, $first)['status']);
+        $this->assertSame('unknown', $this->pollObservation($id, $first)['status']);
+        $this->assertSame($old, $this->observationRecord($this->observationCheckpointKey($id)));
+        $pair = $this->pollObservation($id, $this->observationSample($id, $now - 5, 9010, 8020));
+        $this->assertTrue($pair['two_fresh_samples_verified']);
+        $this->assertTrue($pair['resumed_after_gap']);
+        $this->assertSame([10, 20, 60], [$pair['rx_delta_bytes'], $pair['tx_delta_bytes'], $pair['interval_seconds']]);
+        $audit = $this->observationRecord('arvan_observation_gap:'.$id['service_id'].':'.$id['enrollment_id'].':1');
+        $this->assertSame($old, $audit['prior']);
+        $this->assertTrue($audit['unobserved_interval']);
+        $this->assertSame(0, DB::table('credit_ledger')->count());
+        Http::assertNothingSent();
+    }
+
     public function test_missing_previously_started_history_cannot_remain_green_or_rebaseline(): void
     {
         [, , , $identity] = $this->observationFixture(); $this->assertGreenObservation($identity);

@@ -51,6 +51,10 @@ class ToolGuideLocaleRenderTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         Mail::fake();
+        // Keep the synthetic source routes, with native public targets available.
+        foreach (['home_only', 'shared_home', 'shared_hourly', 'shared_menu'] as $name) {
+            config(['international-market.'.$name.'_locales' => self::REVIEW]);
+        }
         foreach (self::REVIEW as $locale) {
             // Fixture-only GET paths; never run Whois, IP lookup, speedtest,
             // domain idea generation or a production route activation.
@@ -87,6 +91,9 @@ class ToolGuideLocaleRenderTest extends TestCase
                 self::assertSame($dir, $dom->evaluate('string(/html/@dir)'), $label.'/dir');
                 self::assertSame(1.0, $dom->evaluate('count(//*[@id="'.$elements['widget'].'"])'), $label.'/original widget');
                 self::assertSame(1.0, $dom->evaluate('count(//*[@id="tool-next-step-title"])'), $label.'/original next step');
+                $target = in_array($slug, ['whois', 'domain-ideas'], true) ? '/domains' : '/vps/hourly';
+                self::assertSame(($locale === 'fa' ? '' : '/'.$locale).$target,
+                    parse_url($dom->evaluate('string(//*[@data-tool-product]/@href)'), PHP_URL_PATH), $label.'/native target');
                 self::assertStringContainsString('assets/js/tools.js', $html);
                 self::assertDoesNotMatchRegularExpression('/\bui\.tl_[a-z0-9_]+\b/', $html, $label.'/raw key');
 

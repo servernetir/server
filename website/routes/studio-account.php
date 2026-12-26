@@ -15,3 +15,6 @@ Route::get('/studio', function () {
     if ($port) $origin .= ':'.$port;
     return redirect()->away($origin.'/auth/start?'.http_build_query(['lang' => app()->getLocale()]));
 })->name('studio.launch');
+
+Route::get('/bale-studio', [\App\Http\Controllers\Ai\BaleStudioController::class, 'settings'])->middleware('throttle:30,1')->name('studio.bale');
+Route::post('/bale-studio', [\App\Http\Controllers\Ai\BaleStudioController::class, 'save'])->middleware('throttle:10,1');

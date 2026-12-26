@@ -48,4 +48,5 @@ return [
     'faq11_a' => 'Suivez l\'état réel du panneau et annulez si nécessaire. Les commandes horaires sans livraison initiale ne paient pas la préparation. Si l\'application n\'est pas prête dans les deux heures suivant le début de l\'allocation, le contrôle de livraison clôture la demande sans débit ; ce délai ne débute pas à l\'entrée dans la file d\'attente.',
     'faq12_q' => 'Qu\'en est-il des GPU multiples et de la vidéo ?',
     'faq12_a' => 'Chaque soumission crée ici un service indépendant. Plusieurs commandes ne combinent pas automatiquement la mémoire GPU d\'une même machine. Le traitement vidéo peut être évalué dans Jupyter avec des outils et modèles compatibles ; aucun modèle de génération vidéo prêt à l\'emploi ni l\'ensemble des applications GPU n\'est inclus.',
+    'stable_diffusion_compatible' => 'Compatible avec Stable Diffusion',
 ];

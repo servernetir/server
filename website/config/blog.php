@@ -55,6 +55,7 @@ return [
         'comfyui-hourly-gpu-guide' => ['kind' => 'gpu'],
         'jupyter-hourly-gpu-guide' => ['kind' => 'gpu'],
         'n8n-backup-migration-guide' => ['kind' => 'catalog', 'category' => 'cloud', 'slug' => 'n8n'],
+        'n8n-automation-for-business' => ['kind' => 'catalog', 'category' => 'cloud', 'slug' => 'n8n'],
         'object-storage-vs-block-storage' => ['kind' => 'storage', 'slug' => 'object-storage'],
         'php-version-upgrade-guide' => ['kind' => 'hosting', 'slug' => 'linux'],
         'python-hosting-django-flask-deployment' => ['kind' => 'hosting', 'slug' => 'python'],

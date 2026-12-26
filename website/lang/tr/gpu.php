@@ -48,4 +48,5 @@ return [
     'faq11_a' => 'Panelde gerçek durumu takip edin ve gerekirse iptal edin. İlk teslimi yapılmamış saatlik siparişlerde hazırlık ücreti alınmaz. Tahsis başladıktan sonra iki saat içinde ilk hazırlık tamamlanmazsa teslim koruması talebi ücret almadan kapatır; bu süre bekleme kuyruğuna girişten başlamaz.',
     'faq12_q' => 'Birden çok GPU ve video işleri nasıl çalışır?',
     'faq12_a' => 'Buradaki her talep bir bağımsız hizmet oluşturur. Birden çok sipariş GPU belleğini tek makinede otomatik birleştirmez. Uyumlu araç ve modellerle video işleme Jupyter üzerinde değerlendirilebilir; hazır video üretim modeli veya tüm GPU uygulamaları dahil değildir.',
+    'stable_diffusion_compatible' => 'Stable Diffusion ile uyumlu',
 ];

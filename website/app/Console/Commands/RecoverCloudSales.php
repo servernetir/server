@@ -18,6 +18,20 @@ class RecoverCloudSales extends Command
     // until it is read again; the wait is capped at 30 minutes, never hours.
     private const DELAYS = [300, 900, 1800];
 
+    // Cloud fallback lasts 48h, while AI rejects rates after 24h.
+    // Retry a missed six-hour publication after one hour of grace.
+    private function needsPublication(ExchangeRate $fx): bool
+    {
+        if (! config('services.exchange.enabled', true)) { return false; }
+        foreach (['USD', 'EUR', 'USDT'] as $currency) {
+            $at = $fx->current($currency)['at'] ?? null;
+            if (! $at || \Illuminate\Support\Carbon::parse($at)->lte(now()->subHours(7))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function handle(CloudCatalogSync $catalog, CloudPricingSnapshot $snapshot, CloudManager $manager, ExchangeRate $fx): int
     {
         $lock = Cache::lock('cloud:sales-recovery', 1800);
@@ -25,12 +39,15 @@ class RecoverCloudSales extends Command
         try {
             $state = json_decode((string) Setting::get(self::STATE_KEY, '{}'), true);
             $state = is_array($state) ? $state : [];
-            if ($snapshot->rates() === null || (Setting::get('vpstc_currency') === 'TRY' && $fx->toToman('TRY') === null)) {
+            if ($this->needsPublication($fx) || $snapshot->rates() === null || (Setting::get('vpstc_currency') === 'TRY' && $fx->toToman('TRY') === null)) {
+                $attemptedFx = $this->due($state, 'fx');
                 $this->attempt($state, 'fx', function () use ($snapshot, $fx): bool {
                     $this->call('fx:dollar');
-                    return $snapshot->current()
+                    return ! $this->needsPublication($fx) && $snapshot->current()
                         && (Setting::get('vpstc_currency') !== 'TRY' || $fx->toToman('TRY') !== null);
                 });
+                // Do not immediately reacquire the catalogue lock for supplier work.
+                if ($attemptedFx) { return self::SUCCESS; }
             } else { unset($state['fx']); }
             if (! $snapshot->current()) {
                 // A stale global signature with valid rates needs coordinated repricing.
@@ -43,7 +60,7 @@ class RecoverCloudSales extends Command
                 if (! $snapshot->current()) { return self::SUCCESS; }
             } else { unset($state['prices']); }
 
-            $excluded = $snapshot->excludedProviders();
+            $excluded = array_merge($snapshot->excludedProviders(), CloudPricingSnapshot::pendingReads());
             $quarantined = CloudPlan::whereIn('id', CloudPricingSnapshot::excludedPlanIds())
                 ->where('admin_disabled', false)->pluck('provider')->unique()->all();
             $budget = 2; // Avoid a catalogue storm; each supplier has its own next attempt.
@@ -61,7 +78,8 @@ class RecoverCloudSales extends Command
                     if (($report['providers'][$provider]['ok'] ?? false) !== true) { return false; }
                     // A successful catalogue read alone does not publish a usable quote.
                     app(CloudCatalogRepricer::class)->runForProvider($provider);
-                    return $snapshot->current($provider)
+                    return ! in_array($provider, CloudPricingSnapshot::pendingReads(), true)
+                        && $snapshot->current($provider)
                         && CloudPlan::where('provider', $provider)->sellable()->exists()
                         && ! CloudPlan::where('provider', $provider)->where('admin_disabled', false)
                             ->whereIn('id', CloudPricingSnapshot::excludedPlanIds())->exists();

@@ -119,6 +119,7 @@ import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
+import reception_gpu_capacity_scope as reception_gpu_capacity
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
@@ -127,6 +128,21 @@ import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import studio_resources_scope as studio_resources
+import arvan_resume_scope as arvan_resume
+import arvan_continuity_scope as arvan_continuity
+import supplier_proof_scope as supplier_proof
+import supplier_grace_scope as supplier_grace
+import guide_return_links_scope as guide_return_links
+import calendar_fit_scope as calendar_fit
+import tool_journeys_scope as tool_journeys
+import studio_publication_scope as studio_publication
+import studio_work_scope as studio_work
+import studio_assistant_scope as studio_assistant
+import bale_inline_scope as bale_inline
+import bale_studio_scope as bale_studio
+import studio_budget_scope as studio_budget
+import studio_expand_scope as studio_expand
+import studio_ops_scope as studio_ops
 import studio_laravel_scope as studio_laravel
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
@@ -211,7 +227,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, studio_laravel.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                        reception_cdr.RELEASE,
                                        reception_summary_report.RELEASE,
                                        reception_ring_fallback.RELEASE,
@@ -240,7 +256,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (mcp_integrations.RELEASE, parts_store.REL
                                        domain_lookup.RELEASE,
                                        aeza_suspension.RELEASE,
                                        reception_caller_name.RELEASE,
-                                       *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, web_design_menu_languages.RELEASE, seo_services_menu_languages.RELEASE, header_drawer_parity.RELEASE, community_intro_languages.RELEASE, community_download_languages.RELEASE, community_page_languages.RELEASE, blog_seven_languages.RELEASE, community_specs_languages.RELEASE, compute_discovery_stock.RELEASE, hourly_fonts_locale.RELEASE, retired_download_links.RELEASE, menu_terms.RELEASE, hosting_cards.RELEASE, platform_docs.RELEASE, compute_discovery.RELEASE, search_cta.RELEASE, search_cta_links.RELEASE, growth_consent.RELEASE, editorial_seven.RELEASE, blog_covers.RELEASE, blog_mobile.RELEASE, blog_hero.RELEASE, network_order.RELEASE, network_horizon.RELEASE, network_world.RELEASE, ping_brand.RELEASE, global_ping.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, vpstc_live_rate.RELEASE, supplier_watch.RELEASE, vpstc_reconcile.RELEASE, cloud_cost_watch.RELEASE, aeza_paid_renewal.RELEASE, iran_catalog_switch.RELEASE, store_language.RELEASE, checkout_language.RELEASE, auth_language.RELEASE, panel_menu.RELEASE, account_dictionaries.RELEASE, account_languages.RELEASE, arvan_guest_telemetry.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
+                                       *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_gpu_capacity.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, web_design_menu_languages.RELEASE, seo_services_menu_languages.RELEASE, header_drawer_parity.RELEASE, community_intro_languages.RELEASE, community_download_languages.RELEASE, community_page_languages.RELEASE, blog_seven_languages.RELEASE, community_specs_languages.RELEASE, compute_discovery_stock.RELEASE, hourly_fonts_locale.RELEASE, retired_download_links.RELEASE, menu_terms.RELEASE, hosting_cards.RELEASE, platform_docs.RELEASE, compute_discovery.RELEASE, search_cta.RELEASE, search_cta_links.RELEASE, growth_consent.RELEASE, editorial_seven.RELEASE, blog_covers.RELEASE, blog_mobile.RELEASE, blog_hero.RELEASE, network_order.RELEASE, network_horizon.RELEASE, network_world.RELEASE, ping_brand.RELEASE, global_ping.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, vpstc_live_rate.RELEASE, supplier_watch.RELEASE, vpstc_reconcile.RELEASE, cloud_cost_watch.RELEASE, aeza_paid_renewal.RELEASE, iran_catalog_switch.RELEASE, store_language.RELEASE, checkout_language.RELEASE, auth_language.RELEASE, panel_menu.RELEASE, account_dictionaries.RELEASE, account_languages.RELEASE, arvan_guest_telemetry.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, SEO_DISCOVERY_RELEASE, BROWSER_PUSH_SOURCE_A, BROWSER_PUSH_SOURCE_B,
                                        GPU_PUBLIC_PRICES_RELEASE, GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                        *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
                                        REFUND_CREDIT_NETTING_RELEASE, REFUND_HISTORY_RELEASE, *COMMUNITY_BACKEND_RELEASES, CLOUD_QUEUE_RELEASE, *CLOUD_STORE_LIVE_RELEASES, *SNAPPPAY_RELEASES, *HOURLY_VPS_RELEASES,

@@ -20,7 +20,6 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 mcp==1.30.0
 oauthlib==4.0.1
-pillow==13.0.0
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
 pycparser==3.12
@@ -31,6 +30,8 @@ PyJWT==2.15.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
 python-multipart==0.0.32
+pyvips==3.2.0
+pyvips-binary==8.18.8
 referencing==0.37.0
 requests==2.34.2
 requests-oauthlib==2.0.0

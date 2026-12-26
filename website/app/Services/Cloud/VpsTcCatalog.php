@@ -31,17 +31,19 @@ class VpsTcCatalog
             'locations' => [], 'plans' => [], 'images' => []];
         $manifest = $this->manifest();
         if ($manifest === null || ! $this->pricing->configured()) {
-            return $empty;
+            return $empty + ['reason' => 'not_configured'];
         }
         $locations = $plans = $images = [];
         $failedProducts = 0;
         $changedTerms = [];
+        $failures = [];
         foreach ($manifest['products'] as $mapping) {
             $quote = $this->quote((string) ($mapping['product_id'] ?? ''));
             if ($quote === null) {
                 // Keep independently reviewed quotes. The missing exact product
                 // is quarantined by the repricer or retired by the full sync.
                 $failedProducts++;
+                $failures[] = $this->lastQuoteReason ?? 'invalid_quote';
                 if ($this->lastQuoteReason === self::TERMS_CHANGED) {
                     $changedTerms[] = (string) $mapping['product_id'];
                 }
@@ -79,7 +81,9 @@ class VpsTcCatalog
             } catch (\Throwable) { /* Diagnostics must not block verified peers. */ }
         }
         if ($plans === [] && $failedProducts > 0) {
-            return array_replace($empty, ['reason' => $this->lastQuoteReason ?? 'supplier_cost_read_failed']);
+            // A final timeout cannot disguise a changed contract on an earlier row.
+            $hard = array_filter($failures, fn ($reason) => ! CloudPricingSnapshot::temporary($reason));
+            return array_replace($empty, ['reason' => $changedTerms !== [] ? self::TERMS_CHANGED : (reset($hard) ?: $failures[0])]);
         }
         return ['ok' => true, 'message' => 'فقط قراردادهای ماهانهٔ بررسی‌شده وارد شدند؛ فروش ساعتی پشتیبانی نمی‌شود.',
             'locations' => array_values($locations), 'plans' => $plans, 'images' => array_values($images)];
@@ -125,8 +129,12 @@ class VpsTcCatalog
             || ($product['paytype'] ?? null) !== 'Regular'
             || ($product['billingtype'] ?? null) !== 'PrePay'
             || ($product['recurring'] ?? null) !== 'm'
-            || ! is_array($product['config']['forms'] ?? null)
-            || ! hash_equals($mapping['forms_sha256'], self::formFingerprint($product['config']['forms']))) {
+            || ! is_array($product['config']['forms'] ?? null)) {
+            if (! ($form['ok'] ?? false)) { $this->lastQuoteReason = $form['code'] ?? 'invalid_quote'; }
+            return null;
+        }
+        if (! hash_equals($mapping['forms_sha256'], self::formFingerprint($product['config']['forms']))) {
+            $this->lastQuoteReason = self::TERMS_CHANGED;
             return null;
         }
         $available = data_get($product, $mapping['availability']['path']);
@@ -159,6 +167,10 @@ class VpsTcCatalog
         // form's raw price. Neither is a conversion rate: require agreement,
         // never read a currency symbol or formatted advertisement as a quote.
         $category = $this->api->products((string) $mapping['category_id']);
+        if (! ($category['ok'] ?? false)) {
+            $this->lastQuoteReason = $category['code'] ?? 'invalid_quote';
+            return null;
+        }
         $categoryRows = $category['data']['products'] ?? null;
         if (! ($category['ok'] ?? false) || ! is_array($categoryRows)
             || filled($category['data']['next_page'] ?? null) || filled($category['data']['next'] ?? null)) {
@@ -183,6 +195,12 @@ class VpsTcCatalog
         // Unknown fees cannot be hidden inside the administrator's profit.
         $payments = $this->api->paymentMethods();
         $fees = $this->api->paymentFees();
+        foreach ([$payments, $fees] as $response) {
+            if (! ($response['ok'] ?? false)) {
+                $this->lastQuoteReason = $response['code'] ?? 'invalid_quote';
+                return null;
+            }
+        }
         $method = (string) $mapping['payment_method'];
         $name = $payments['data']['payments'][$method] ?? null;
         if (is_array($name)) {
@@ -221,6 +239,10 @@ class VpsTcCatalog
                 }
                 $hostname = 'preflight-'.$productId.'.example.invalid';
                 $calculated = $this->api->quote($productId, $method, $custom, $hostname);
+                if (! ($calculated['ok'] ?? false)) {
+                    $this->lastQuoteReason = $calculated['code'] ?? 'invalid_quote';
+                    return null;
+                }
                 $checked = ($calculated['ok'] ?? false)
                     ? $money->normalizeQuote($productId, $method, $monthly, $nativeMonthly, $calculated['data'], $custom, $hostname) : null;
                 if ($checked === null || ($checked['configuration_verified'] ?? false) !== true

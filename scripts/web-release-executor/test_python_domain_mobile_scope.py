@@ -4,7 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 
-from bundle import ReleaseError, canonical, profile, validate_metadata, validate_scope
+from assemble import integration_blob
+from bundle import MAX_BLOB, ReleaseError, canonical, profile, validate_metadata, validate_scope
 from python_domain_mobile_scope import RELEASE
 from transaction import validate_transaction_scope
 
@@ -21,8 +22,10 @@ class PythonDomainMobileScopeTest(unittest.TestCase):
     def test_exact_comparison_partial(self):
         self.assertEqual(len(self.rows), 1)
         self.assertEqual(self.rows[0]['operation'], 'replace')
-        source = Path(__file__).resolve().parents[2] / self.rows[0]['source']
-        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), self.rows[0]['after'])
+        # Validate the historical release against its immutable source, even after later changes.
+        source = integration_blob(Path(__file__).resolve().parents[2], self.enrolled['git_source_commit'],
+                                  self.rows[0]['source'], MAX_BLOB)
+        self.assertEqual(hashlib.sha256(source).hexdigest(), self.rows[0]['after'])
         previous = profile('python-domain-links-20261212')['git_blobs'][0]
         self.assertEqual(self.rows[0]['before'], previous['sha256'])
         self.assertEqual(self.rows[0]['destination'], previous['destination'])

@@ -57,7 +57,7 @@
                   @else<span class="pnl-pill warn">{{ __('ui.tk_st_open') }}</span>@endif
                 </td>
                 <td>{{ stime($t->last_reply_at) }}</td>
-                <td><a class="pnl-btn" href="{{ lroute('account.ticket', $t) }}">{{ __('ui.pnl_open') }}</a></td>
+                <td><a class="pnl-btn" href="{{ lroute('account.ticket', $t) }}">{{ __('ui.srv_view') }}</a></td>
               </tr>
             @endforeach
           </tbody>

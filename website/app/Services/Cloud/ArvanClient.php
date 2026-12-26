@@ -306,6 +306,7 @@ class ArvanClient implements CloudProvider
     private function resolveRegions(): array
     {
         $tried = [];
+        $temporary = true;
 
         foreach (self::REGION_ENDPOINTS as $path) {
             $r = $this->req('GET', $path);
@@ -314,10 +315,11 @@ class ArvanClient implements CloudProvider
                 return ['ok' => true, 'data' => $r['data'], 'endpoint' => $path, 'tried' => $tried];
             }
 
+            $temporary = $temporary && self::temporaryCatalogStatus($r['status'] ?? null);
             $tried[] = ltrim($path, '/').' → '.($r['status'] ?: 'ERR').' '.mb_substr((string) $r['message'], 0, 40);
         }
 
-        return ['ok' => false, 'data' => [], 'endpoint' => null, 'tried' => $tried];
+        return ['ok' => false, 'data' => [], 'endpoint' => null, 'tried' => $tried, 'reason' => $temporary ? 'connection_failed' : 'invalid_quote'];
     }
 
     // ───────────────────────── کاتالوگ ─────────────────────────
@@ -327,19 +329,19 @@ class ArvanClient implements CloudProvider
         $empty = ['locations' => [], 'plans' => [], 'images' => []];
 
         if (! $this->isConfigured()) {
-            return ['ok' => false, 'message' => 'توکنِ ابرآروان تنظیم نشده.'] + $empty;
+            return ['ok' => false, 'reason' => 'not_configured', 'message' => 'توکنِ ابرآروان تنظیم نشده.'] + $empty;
         }
 
         $reg = $this->resolveRegions();
 
         if (! $reg['ok']) {
-            return ['ok' => false, 'message' => 'فهرستِ مناطقِ آروان دریافت نشد.'] + $empty;
+            return ['ok' => false, 'reason' => $reg['reason'] ?? 'invalid_quote', 'message' => 'فهرستِ مناطقِ آروان دریافت نشد.'] + $empty;
         }
 
         $regions = $this->creatableRegions($reg['data']);
 
         if ($regions === []) {
-            return ['ok' => false, 'message' => 'هیچ منطقهٔ قابلِ ساختی برنگشت.'] + $empty;
+            return ['ok' => false, 'reason' => 'invalid_quote', 'message' => 'هیچ منطقهٔ قابلِ ساختی برنگشت.'] + $empty;
         }
 
         // نرخِ یورو برای تبدیلِ معکوس (تومان → سنتِ یورو). بی‌آن، نمی‌شود قیمت را
@@ -347,7 +349,7 @@ class ArvanClient implements CloudProvider
         $eurToman = $this->eurToman();
 
         if ($eurToman <= 0) {
-            return ['ok' => false, 'message' => 'نرخِ یورو در دسترس نبود؛ قیمت‌گذاری انجام نشد.'] + $empty;
+            return ['ok' => false, 'reason' => 'invalid_quote', 'message' => 'نرخِ یورو در دسترس نبود؛ قیمت‌گذاری انجام نشد.'] + $empty;
         }
 
         $locations = [];
@@ -356,6 +358,7 @@ class ArvanClient implements CloudProvider
         $seenImageKey = [];
         $unverifiedLocations = [];
         $verifiedRegions = 0;
+        $transportOnly = true;
 
         foreach ($regions as $region) {
             $code = (string) ($region['code'] ?? '');
@@ -384,7 +387,7 @@ class ArvanClient implements CloudProvider
 
             // An incomplete size list is not evidence of product retirement.
             // Keep the other regions independently verifiable.
-            $sizes = $this->verifiedRegionSizes($code);
+            $sizes = $this->verifiedRegionSizes($code, $transportOnly);
             if ($sizes === null) {
                 $unverifiedLocations[] = $code;
             } else {
@@ -417,7 +420,7 @@ class ArvanClient implements CloudProvider
         }
 
         if ($verifiedRegions === 0) {
-            return ['ok' => false, 'message' => 'فهرست معتبر سایز هیچ منطقه‌ای دریافت نشد.'] + $empty;
+            return ['ok' => false, 'reason' => $transportOnly ? 'connection_failed' : 'invalid_quote', 'message' => 'فهرست معتبر سایز هیچ منطقه‌ای دریافت نشد.'] + $empty;
         }
 
         return [
@@ -436,7 +439,7 @@ class ArvanClient implements CloudProvider
      */
     public function fetchExistingPlanCosts(array $plans): array
     {
-        $fail = static fn (string $reason) => ['ok' => false, 'plans' => [], 'unavailable' => [], 'message' => $reason];
+        $fail = static fn (string $reason, string $code = 'invalid_quote') => ['ok' => false, 'plans' => [], 'unavailable' => [], 'message' => $reason, 'reason' => $code];
         $eur = $this->eurToman();
         if (! $this->isConfigured() || $eur <= 0) {
             return $fail('Arvan pricing is not configured with a valid exchange rate.');
@@ -454,8 +457,9 @@ class ArvanClient implements CloudProvider
         $unavailable = [];
         $unverified = [];
         $verifiedRegions = 0;
+        $transportOnly = true;
         foreach ($groups as $region => $products) {
-            $sizes = $this->verifiedRegionSizes($region);
+            $sizes = $this->verifiedRegionSizes($region, $transportOnly);
             if ($sizes === null) {
                 foreach ($products as $plan) {
                     $unverified[] = ['provider_ref' => $plan->provider_ref,
@@ -485,7 +489,7 @@ class ArvanClient implements CloudProvider
         }
 
         if ($groups !== [] && $verifiedRegions === 0) {
-            return $fail('A complete nonempty Arvan regional price list was not received.');
+            return $fail('A complete nonempty Arvan regional price list was not received.', $transportOnly ? 'connection_failed' : 'invalid_quote');
         }
         return ['ok' => true, 'plans' => $quotes, 'unavailable' => $unavailable, 'unverified' => $unverified, 'message' => ''];
     }
@@ -572,12 +576,18 @@ class ArvanClient implements CloudProvider
     }
 
     /** Only a nonempty, well-formed list with unique identities proves which sizes were offered. */
-    private function verifiedRegionSizes(string $regionCode): ?array
+    private static function temporaryCatalogStatus(mixed $status): bool
+    {
+        return is_int($status) && ($status === 0 || $status === 429 || ($status >= 500 && $status <= 599));
+    }
+
+    private function verifiedRegionSizes(string $regionCode, bool &$transportOnly): ?array
     {
         $response = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/sizes');
         if (! ($response['ok'] ?? false) || ! ($response['json_valid'] ?? false)
             || ! ($response['data_present'] ?? false) || ! ($response['data_is_list'] ?? false)
             || ! is_array($response['data']) || $response['data'] === []) {
+            $transportOnly = $transportOnly && self::temporaryCatalogStatus($response['status'] ?? null);
             return null;
         }
 
@@ -585,6 +595,7 @@ class ArvanClient implements CloudProvider
         foreach ($response['data'] as $size) {
             $id = is_array($size) ? ($size['id'] ?? null) : null;
             if (! is_string($id) || $id === '' || isset($sizes[$id])) {
+                $transportOnly = false;
                 return null;
             }
             $sizes[$id] = $size;

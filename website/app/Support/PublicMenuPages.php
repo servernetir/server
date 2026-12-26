@@ -49,6 +49,9 @@ final class PublicMenuPages
         foreach (['gen8', 'gen9', 'gen10', 'gen11', 'gen12'] as $gen) {
             $pages['hp'.$gen] = ['/servers/hp/'.$gen, 'servers.generation', compact('gen')];
         }
+        foreach (['jalali-converter', 'age-calculator', 'date-difference', 'date-calculator'] as $slug) {
+            $pages[InternationalMarket::productKey('calendar', $slug)] = ['/webtools/'.$slug, 'webtools', compact('slug')];
+        }
         foreach (['ip', 'whois', 'seo', 'meet', 'app-builder', 'domain-ideas', 'speedtest'] as $slug) {
             $pages[InternationalMarket::productKey('tool', $slug)] = ['/tools/'.$slug, 'tools', compact('slug')];
         }
@@ -106,6 +109,10 @@ final class PublicMenuPages
                 ? self::fullSolutionReady($params['slug'], $locale)
                 : is_array(config('solutions.'.$params['slug'].'.'.$locale)),
             'en.solutions.index' => is_array(config('solutions.remote.'.$locale)),
+            'en.webtools' => filled(config('calendar.tools.'.$params['slug'].'.'.$locale.'.t'))
+                && filled(config('calendar.guide.'.$params['slug'].'.'.$locale.'.intro'))
+                && is_array(config('calendar.ui.'.$locale))
+                && is_array(config('calendar.labels.'.$locale)),
             'en.webtools.index' => collect(config('webtools.categories'))->isNotEmpty()
                 && collect(config('webtools.categories'))->every(fn ($category) => isset($category[$locale])),
             'en.email.transactional' => trans()->hasForLocale('transactional-email.meta_title', $locale),
@@ -274,6 +281,7 @@ final class PublicMenuPages
             'en.lookup' => app(LookupController::class)->show($params['type'], request()),
             'en.solution' => app(SolutionController::class)->show($params['slug']),
             'en.solutions.index' => app(SolutionController::class)->index(),
+            'en.webtools' => app(WebToolsController::class)->show($params['slug']),
             'en.webtools.index' => app(WebToolsController::class)->index(),
             'en.email.transactional' => app()->call([app(TransactionalEmailController::class), 'show']),
             'en.domain.search' => app(DomainSearchController::class)->page(),

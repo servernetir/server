@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from threading import Event
 
 import httpx
-from PIL import Image
+import pyvips
 
 from hermes_social.clients import Drive, Instagram, publish_bytes
 from hermes_social.engine import Engine, Journal
@@ -660,18 +660,27 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(self.drive(handler).list_files("root", "opaque-page")["nextPageToken"], "next-page")
 
     def test_png_converts_to_real_jpeg_at_original_dimensions(self):
-        stream = io.BytesIO()
-        Image.new("RGB", (1080, 1350), "navy").save(stream, format="PNG")
-        data, mime, suffix = publish_bytes(stream.getvalue(), {"mime_type": "image/png"}, "IMAGE")
-        with Image.open(io.BytesIO(data)) as image:
-            self.assertEqual((image.format, image.size), ("JPEG", (1080, 1350)))
+        png = pyvips.Image.black(1080, 1350, bands=3).pngsave_buffer()
+        data, mime, suffix = publish_bytes(png, {"mime_type": "image/png"}, "IMAGE")
+        self.assertTrue(data.startswith(b"\xff\xd8\xff"))
+        image = pyvips.Image.jpegload_buffer(data)
+        self.assertEqual((image.width, image.height), (1080, 1350))
         self.assertEqual((mime, suffix), ("image/jpeg", ".jpg"))
 
+    def test_image_whitelist_and_transparency(self):
+        for raw in (b"II*\x00", b"GIF89a", b"\x89PNG\r\n\x1a\n" + b"\x00"*4 + b"acTL" + b"\x00"*4):
+            with self.assertRaises(Blocked):
+                publish_bytes(raw, {"mime_type": "image/png"}, "IMAGE")
+        png = pyvips.Image.black(360, 360, bands=4).pngsave_buffer()
+        data = publish_bytes(png, {"mime_type": "image/png"}, "IMAGE")[0]
+        self.assertGreater(min(pyvips.Image.jpegload_buffer(data)(2, 2)), 250)
+        again = publish_bytes(data, {"mime_type": "image/jpeg"}, "IMAGE")[0]
+        self.assertEqual(pyvips.Image.jpegload_buffer(again).width, 360)
+
     def test_feed_rejects_story_aspect_ratio(self):
-        stream = io.BytesIO()
-        Image.new("RGB", (1080, 1920)).save(stream, format="PNG")
+        png = pyvips.Image.black(1080, 1920, bands=3).pngsave_buffer()
         with self.assertRaisesRegex(Blocked, "aspect_ratio"):
-            publish_bytes(stream.getvalue(), {"mime_type": "image/png"}, "IMAGE")
+            publish_bytes(png, {"mime_type": "image/png"}, "IMAGE")
 
     def test_instagram_carousel_contract_and_token_in_header_only(self):
         calls = []
@@ -802,9 +811,8 @@ class AdapterTests(unittest.TestCase):
         self.policy.data["media_store"] = {"endpoint_url": "https://media.example.invalid",
             "bucket": "unit-test", "region": "us-east-1", "credentials_file": str(credential_path)}
         store = MediaStore(self.policy)
-        stream = io.BytesIO()
-        Image.new("RGB", (1080, 1350), "navy").save(stream, format="PNG")
-        original = stream.getvalue()
+        png = pyvips.Image.black(1080, 1350, bands=3).pngsave_buffer()
+        original = png
         encoded, _, _ = publish_bytes(original, {"mime_type": "image/png"}, "IMAGE")
         key = "hermes-social/" + hashlib.sha256(encoded).hexdigest() + ".jpg"
         with Stubber(store.client) as stubber:

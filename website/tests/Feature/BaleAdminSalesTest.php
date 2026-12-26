@@ -32,6 +32,10 @@ class BaleAdminSalesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Tests\Support\NavasanRates::store(['EUR' => 100000]);
+        Setting::put('price_margin_pct', '0');
+        config(['studio.enabled' => true, 'studio.client_secret' => str_repeat('s', 48),
+            'studio.redirect_uri' => 'https://studio.servernet.test/auth/callback']);
 
         config()->set('services.bale.token', self::BOT);
         config()->set('services.bale_safir.key', null);
@@ -58,6 +62,10 @@ class BaleAdminSalesTest extends TestCase
             'chat_id' => self::OWNER_CHAT, 'user_id' => $u->id, 'at' => now()->toIso8601String(),
         ]));
         Setting::put(AdminBaleGate::KEY_ENABLED, '1');
+
+        $this->say('/manage');
+        $this->assertTrue(collect($this->buttonsSent())->isNotEmpty());
+        $this->forget();
 
         return $u;
     }
@@ -148,6 +156,8 @@ class BaleAdminSalesTest extends TestCase
             'name' => 'هاستِ لینوکسیِ برنزی',
             'slug' => 'bronze-'.random_int(1000, 99999),
             'category' => 'hosting', 'currency_code' => 'IRT',
+            'base_price_eur' => (string) (($over['price'] ?? 500_000) / 100000),
+            'base_setup_eur' => (string) (($over['setup_fee'] ?? 0) / 100000),
             'price' => 500_000, 'setup_fee' => 0, 'cycle' => 'monthly',
             'tax_percent' => 0, 'requires_domain' => false, 'is_active' => true,
         ], $over));

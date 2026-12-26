@@ -107,6 +107,7 @@ import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
+import reception_gpu_capacity_scope as reception_gpu_capacity
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
@@ -115,6 +116,21 @@ import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import studio_resources_scope as studio_resources
+import arvan_resume_scope as arvan_resume
+import arvan_continuity_scope as arvan_continuity
+import supplier_proof_scope as supplier_proof
+import supplier_grace_scope as supplier_grace
+import guide_return_links_scope as guide_return_links
+import calendar_fit_scope as calendar_fit
+import tool_journeys_scope as tool_journeys
+import studio_publication_scope as studio_publication
+import studio_work_scope as studio_work
+import studio_assistant_scope as studio_assistant
+import bale_inline_scope as bale_inline
+import bale_studio_scope as bale_studio
+import studio_budget_scope as studio_budget
+import studio_expand_scope as studio_expand
+import studio_ops_scope as studio_ops
 import studio_laravel_scope as studio_laravel
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
@@ -346,6 +362,36 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_order_checks_transaction_scope')
     if release == studio_resources.RELEASE and not studio_resources.matches(rows, studio_resources.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_resources_transaction_scope')
+    if release == arvan_resume.RELEASE and not arvan_resume.matches(rows, arvan_resume.ROWS_DIGEST):
+        raise ReleaseError('invalid_arvan_resume_transaction_scope')
+    if release == arvan_continuity.RELEASE and not arvan_continuity.matches(rows, arvan_continuity.ROWS_DIGEST):
+        raise ReleaseError('invalid_arvan_continuity_transaction_scope')
+    if release == supplier_proof.RELEASE and not supplier_proof.matches(rows, supplier_proof.ROWS_DIGEST):
+        raise ReleaseError('invalid_supplier_proof_transaction_scope')
+    if release == supplier_grace.RELEASE and not supplier_grace.matches(rows, supplier_grace.ROWS_DIGEST):
+        raise ReleaseError('invalid_supplier_grace_transaction_scope')
+    if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
+        raise ReleaseError('invalid_guide_return_links_transaction_scope')
+    if release == calendar_fit.RELEASE and not calendar_fit.matches(rows, calendar_fit.ROWS_DIGEST):
+        raise ReleaseError('invalid_calendar_fit_transaction_scope')
+    if release == tool_journeys.RELEASE and not tool_journeys.matches(rows, tool_journeys.ROWS_DIGEST):
+        raise ReleaseError('invalid_tool_journeys_transaction_scope')
+    if release == studio_publication.RELEASE and not studio_publication.matches(rows, studio_publication.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_publication_transaction_scope')
+    if release == studio_work.RELEASE and not studio_work.matches(rows, studio_work.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_work_transaction_scope')
+    if release == studio_assistant.RELEASE and not studio_assistant.matches(rows, studio_assistant.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_assistant_transaction_scope')
+    if release == bale_inline.RELEASE and not bale_inline.matches(rows, bale_inline.ROWS_DIGEST):
+        raise ReleaseError('invalid_bale_inline_transaction_scope')
+    if release == bale_studio.RELEASE and not bale_studio.matches(rows, bale_studio.ROWS_DIGEST):
+        raise ReleaseError('invalid_bale_studio_transaction_scope')
+    if release == studio_budget.RELEASE and not studio_budget.matches(rows, studio_budget.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_budget_transaction_scope')
+    if release == studio_expand.RELEASE and not studio_expand.matches(rows, studio_expand.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_expand_transaction_scope')
+    if release == studio_ops.RELEASE and not studio_ops.matches(rows, studio_ops.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_ops_transaction_scope')
     if release == studio_laravel.RELEASE and not studio_laravel.matches(rows, studio_laravel.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_laravel_transaction_scope')
     if release == compute_guides.RELEASE and not compute_guides.matches(rows, compute_guides.ROWS_DIGEST):
@@ -440,6 +486,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_reception_caller_name_transaction_scope')
     if release == reception_corporate.RELEASE and not reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_corporate_transaction_scope')
+    if release == reception_gpu_capacity.RELEASE and not reception_gpu_capacity.matches(rows, reception_gpu_capacity.ROWS_DIGEST):
+        raise ReleaseError('invalid_reception_gpu_capacity_transaction_scope')
     if release == reception_playback.RELEASE and not reception_playback.matches(rows, reception_playback.ROWS_DIGEST):
         raise ReleaseError('invalid_reception_playback_transaction_scope')
     if release == reception_greeting.RELEASE and not reception_greeting.matches(rows, reception_greeting.ROWS_DIGEST):

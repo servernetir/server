@@ -116,8 +116,9 @@ class CloudSalesWatchTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_failed_full_catalog_read_excludes_only_that_supplier_and_keeps_peer_quote(): void
+    public function test_failed_full_catalog_read_expires_after_one_day_and_keeps_peer_quote(): void
     {
+        $this->travelTo(now()->startOfSecond());
         $peer = $this->plan('hetzner'); $bad = $this->plan('aeza');
         $before = $bad->fresh()->getRawOriginal();
         $driver = \Mockery::mock(CloudProvider::class);
@@ -126,7 +127,17 @@ class CloudSalesWatchTest extends TestCase
         app(\App\Services\Cloud\CloudCatalogSync::class)->sync('aeza');
         $snapshot = app(CloudPricingSnapshot::class);
         $this->assertTrue($snapshot->current('hetzner'));
+        $this->assertTrue($snapshot->current('aeza'));
+        $this->assertSame(['aeza'], CloudPricingSnapshot::pendingReads());
+        $this->assertTrue(CloudPlan::sellable()->whereKey($bad->id)->exists());
+        $this->assertNull($bad->blockedReason());
+        $this->travel(86399)->seconds();
+        $snapshot->excludeProvider('aeza', 'upstream_http_503');
+        $this->assertTrue($snapshot->current('aeza'));
+        $this->travel(1)->second();
+        $snapshot->excludeProvider('aeza', 'supplier_cost_read_failed');
         $this->assertFalse($snapshot->current('aeza'));
+        $this->assertSame('price', $bad->blockedReason());
         $this->assertSame([$peer->id], CloudPlan::sellable()->pluck('id')->all());
         $this->assertSame($before, $bad->fresh()->getRawOriginal());
         $this->assertSame('supplier_cost_read_failed', $snapshot->exclusionReasons()['aeza']);

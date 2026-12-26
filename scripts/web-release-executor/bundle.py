@@ -169,6 +169,7 @@ import domain_lookup_scope as domain_lookup
 import aeza_suspension_scope as aeza_suspension
 import reception_caller_name_scope as reception_caller_name
 import reception_corporate_scope as reception_corporate
+import reception_gpu_capacity_scope as reception_gpu_capacity
 import reception_active_calls_scope as reception_active_calls
 import reception_desk_login_scope as reception_desk_login
 import reception_pin_session_scope as reception_pin_session
@@ -177,6 +178,21 @@ import parts_store_scope as parts_store
 import parts_speed_scope as parts_speed
 import order_checks_scope as order_checks
 import studio_resources_scope as studio_resources
+import arvan_resume_scope as arvan_resume
+import arvan_continuity_scope as arvan_continuity
+import supplier_proof_scope as supplier_proof
+import supplier_grace_scope as supplier_grace
+import guide_return_links_scope as guide_return_links
+import calendar_fit_scope as calendar_fit
+import tool_journeys_scope as tool_journeys
+import studio_publication_scope as studio_publication
+import studio_work_scope as studio_work
+import studio_assistant_scope as studio_assistant
+import bale_inline_scope as bale_inline
+import bale_studio_scope as bale_studio
+import studio_budget_scope as studio_budget
+import studio_expand_scope as studio_expand
+import studio_ops_scope as studio_ops
 import studio_laravel_scope as studio_laravel
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
@@ -256,6 +272,21 @@ PROFILE_NAMES = {
     parts_speed.RELEASE: parts_speed.RELEASE + '-profile.json',
     order_checks.RELEASE: order_checks.RELEASE + '-profile.json',
     studio_resources.RELEASE: studio_resources.RELEASE + '-profile.json',
+    arvan_resume.RELEASE: arvan_resume.RELEASE + '-profile.json',
+    arvan_continuity.RELEASE: arvan_continuity.RELEASE + '-profile.json',
+    supplier_proof.RELEASE: supplier_proof.RELEASE + '-profile.json',
+    supplier_grace.RELEASE: supplier_grace.RELEASE + '-profile.json',
+    guide_return_links.RELEASE: guide_return_links.RELEASE + '-profile.json',
+    calendar_fit.RELEASE: calendar_fit.RELEASE + '-profile.json',
+    tool_journeys.RELEASE: tool_journeys.RELEASE + '-profile.json',
+    studio_publication.RELEASE: studio_publication.RELEASE + '-profile.json',
+    studio_work.RELEASE: studio_work.RELEASE + '-profile.json',
+    studio_assistant.RELEASE: studio_assistant.RELEASE + '-profile.json',
+    bale_inline.RELEASE: bale_inline.RELEASE + '-profile.json',
+    bale_studio.RELEASE: bale_studio.RELEASE + '-profile.json',
+    studio_budget.RELEASE: studio_budget.RELEASE + '-profile.json',
+    studio_expand.RELEASE: studio_expand.RELEASE + '-profile.json',
+    studio_ops.RELEASE: studio_ops.RELEASE + '-profile.json',
     studio_laravel.RELEASE: studio_laravel.RELEASE + '-profile.json',
     compute_guides.RELEASE: compute_guides.RELEASE + '-profile.json',
     vps_identity.RELEASE: vps_identity.RELEASE + '-profile.json',
@@ -372,6 +403,7 @@ PROFILE_NAMES = {
     aeza_suspension.RELEASE: aeza_suspension.RELEASE + '-profile.json',
     reception_caller_name.RELEASE: reception_caller_name.RELEASE + '-profile.json',
     reception_corporate.RELEASE: reception_corporate.RELEASE + '-profile.json',
+    reception_gpu_capacity.RELEASE: reception_gpu_capacity.RELEASE + '-profile.json',
     reception_active_calls.RELEASE: reception_active_calls.RELEASE + '-profile.json',
     reception_desk_login.RELEASE: reception_desk_login.RELEASE + '-profile.json',
     reception_pin_session.RELEASE: reception_pin_session.RELEASE + '-profile.json',
@@ -519,7 +551,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, studio_laravel.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -570,7 +602,7 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      network_world.RELEASE,
                                      ping_brand.RELEASE,
                                      global_ping.RELEASE,
-                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, vpstc_live_rate.RELEASE, supplier_watch.RELEASE, vpstc_reconcile.RELEASE, cloud_cost_watch.RELEASE, aeza_paid_renewal.RELEASE, iran_catalog_switch.RELEASE, store_language.RELEASE, checkout_language.RELEASE, auth_language.RELEASE, panel_menu.RELEASE, account_dictionaries.RELEASE, account_languages.RELEASE, arvan_guest_telemetry.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
+                                     *DOMAIN_CHECKOUT_RELEASES, reception_pin_session.RELEASE, reception_desk_login.RELEASE, reception_active_calls.RELEASE, reception_corporate.RELEASE, reception_gpu_capacity.RELEASE, reception_playback.RELEASE, reception_greeting.RELEASE, reception_recordings.RELEASE, reception_fullscreen.RELEASE, reception_araz.RELEASE, reception_ticket.RELEASE, contact_menu.RELEASE, contact_menu_fixed.RELEASE, python_hosting_menu.RELEASE, python_hosting_catalog.RELEASE, python_fit_localization.RELEASE, python_domain_links.RELEASE, careers_menu_languages.RELEASE, careers_role_sync.RELEASE, about_menu_languages.RELEASE, python_domain_mobile.RELEASE, menu_cpu_labels.RELEASE, menu_server_catalog.RELEASE, localized_details.RELEASE, incident_reliability.RELEASE, cloud_prevention.RELEASE, fleet_editorial.RELEASE, vpstc_live_rate.RELEASE, supplier_watch.RELEASE, vpstc_reconcile.RELEASE, cloud_cost_watch.RELEASE, aeza_paid_renewal.RELEASE, iran_catalog_switch.RELEASE, store_language.RELEASE, checkout_language.RELEASE, auth_language.RELEASE, panel_menu.RELEASE, account_dictionaries.RELEASE, account_languages.RELEASE, arvan_guest_telemetry.RELEASE, aeza_renewal_watch.RELEASE, translated_reading_index.RELEASE, editorial_localization.RELEASE, menu_hardware_transfer.RELEASE, menu_tools_solutions.RELEASE, menu_products.RELEASE, menu_country_storage.RELEASE, reception_sales.RELEASE, reception_guide.RELEASE, reception_web.RELEASE, reception.RELEASE, CLOSED_GPU_AUDIT, ANALYTICS_WALLET_RELEASE, ARAZ_ADMIN_RELEASE, INTEGRATION_RELEASE, *LOCALIZATION_PATHS, *BROWSER_PUSH_PATHS,
                                      BRAIN_AUDIT_RELEASE, SEO_DISCOVERY_RELEASE, GPU_PUBLIC_PRICES_RELEASE,
                                      GPU_STORAGE_FAQ_RELEASE, CRYPTO_HOSTING_CORE_RELEASE,
                                      *GPU_FOLLOWUP_RELEASES, GPU_PREVIEW_FOLLOWUP_RELEASE, GPU_COMPACT_RELEASE, *PARTS_PAGE_RELEASES,
@@ -675,6 +707,36 @@ def profile(release=RELEASE):
         require(order_checks.matches(enrolled, order_checks.PROFILE_DIGEST), 'invalid_order_checks_profile')
     if release == studio_resources.RELEASE:
         require(studio_resources.matches(enrolled, studio_resources.PROFILE_DIGEST), 'invalid_studio_resources_profile')
+    if release == arvan_resume.RELEASE:
+        require(arvan_resume.matches(enrolled, arvan_resume.PROFILE_DIGEST), 'invalid_arvan_resume_profile')
+    if release == arvan_continuity.RELEASE:
+        require(arvan_continuity.matches(enrolled, arvan_continuity.PROFILE_DIGEST), 'invalid_arvan_continuity_profile')
+    if release == supplier_proof.RELEASE:
+        require(supplier_proof.matches(enrolled, supplier_proof.PROFILE_DIGEST), 'invalid_supplier_proof_profile')
+    if release == supplier_grace.RELEASE:
+        require(supplier_grace.matches(enrolled, supplier_grace.PROFILE_DIGEST), 'invalid_supplier_grace_profile')
+    if release == guide_return_links.RELEASE:
+        require(guide_return_links.matches(enrolled, guide_return_links.PROFILE_DIGEST), 'invalid_guide_return_links_profile')
+    if release == calendar_fit.RELEASE:
+        require(calendar_fit.matches(enrolled, calendar_fit.PROFILE_DIGEST), 'invalid_calendar_fit_profile')
+    if release == tool_journeys.RELEASE:
+        require(tool_journeys.matches(enrolled, tool_journeys.PROFILE_DIGEST), 'invalid_tool_journeys_profile')
+    if release == studio_publication.RELEASE:
+        require(studio_publication.matches(enrolled, studio_publication.PROFILE_DIGEST), 'invalid_studio_publication_profile')
+    if release == studio_work.RELEASE:
+        require(studio_work.matches(enrolled, studio_work.PROFILE_DIGEST), 'invalid_studio_work_profile')
+    if release == studio_assistant.RELEASE:
+        require(studio_assistant.matches(enrolled, studio_assistant.PROFILE_DIGEST), 'invalid_studio_assistant_profile')
+    if release == bale_inline.RELEASE:
+        require(bale_inline.matches(enrolled, bale_inline.PROFILE_DIGEST), 'invalid_bale_inline_profile')
+    if release == bale_studio.RELEASE:
+        require(bale_studio.matches(enrolled, bale_studio.PROFILE_DIGEST), 'invalid_bale_studio_profile')
+    if release == studio_budget.RELEASE:
+        require(studio_budget.matches(enrolled, studio_budget.PROFILE_DIGEST), 'invalid_studio_budget_profile')
+    if release == studio_expand.RELEASE:
+        require(studio_expand.matches(enrolled, studio_expand.PROFILE_DIGEST), 'invalid_studio_expand_profile')
+    if release == studio_ops.RELEASE:
+        require(studio_ops.matches(enrolled, studio_ops.PROFILE_DIGEST), 'invalid_studio_ops_profile')
     if release == studio_laravel.RELEASE:
         require(studio_laravel.matches(enrolled, studio_laravel.PROFILE_DIGEST), 'invalid_studio_laravel_profile')
     if release == compute_guides.RELEASE:
@@ -769,6 +831,8 @@ def profile(release=RELEASE):
         require(reception_caller_name.matches(enrolled, reception_caller_name.PROFILE_DIGEST), 'invalid_reception_caller_name_profile')
     if release == reception_corporate.RELEASE:
         require(reception_corporate.matches(enrolled, reception_corporate.PROFILE_DIGEST), 'invalid_reception_corporate_profile')
+    if release == reception_gpu_capacity.RELEASE:
+        require(reception_gpu_capacity.matches(enrolled, reception_gpu_capacity.PROFILE_DIGEST), 'invalid_reception_gpu_capacity_profile')
     if release == reception_playback.RELEASE:
         require(reception_playback.matches(enrolled, reception_playback.PROFILE_DIGEST), 'invalid_reception_playback_profile')
     if release == reception_greeting.RELEASE:
@@ -1167,6 +1231,66 @@ def validate_scope(rows, enrolled):
         require(studio_resources.matches(enrolled, studio_resources.PROFILE_DIGEST)
                 and studio_resources.matches(rows, studio_resources.ROWS_DIGEST), 'invalid_studio_resources_scope')
         return
+    if release == arvan_resume.RELEASE:
+        require(arvan_resume.matches(enrolled, arvan_resume.PROFILE_DIGEST)
+                and arvan_resume.matches(rows, arvan_resume.ROWS_DIGEST), 'invalid_arvan_resume_scope')
+        return
+    if release == arvan_continuity.RELEASE:
+        require(arvan_continuity.matches(enrolled, arvan_continuity.PROFILE_DIGEST)
+                and arvan_continuity.matches(rows, arvan_continuity.ROWS_DIGEST), 'invalid_arvan_continuity_scope')
+        return
+    if release == supplier_proof.RELEASE:
+        require(supplier_proof.matches(enrolled, supplier_proof.PROFILE_DIGEST)
+                and supplier_proof.matches(rows, supplier_proof.ROWS_DIGEST), 'invalid_supplier_proof_scope')
+        return
+    if release == supplier_grace.RELEASE:
+        require(supplier_grace.matches(enrolled, supplier_grace.PROFILE_DIGEST)
+                and supplier_grace.matches(rows, supplier_grace.ROWS_DIGEST), 'invalid_supplier_grace_scope')
+        return
+    if release == guide_return_links.RELEASE:
+        require(guide_return_links.matches(enrolled, guide_return_links.PROFILE_DIGEST)
+                and guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST), 'invalid_guide_return_links_scope')
+        return
+    if release == calendar_fit.RELEASE:
+        require(calendar_fit.matches(enrolled, calendar_fit.PROFILE_DIGEST)
+                and calendar_fit.matches(rows, calendar_fit.ROWS_DIGEST), 'invalid_calendar_fit_scope')
+        return
+    if release == tool_journeys.RELEASE:
+        require(tool_journeys.matches(enrolled, tool_journeys.PROFILE_DIGEST)
+                and tool_journeys.matches(rows, tool_journeys.ROWS_DIGEST), 'invalid_tool_journeys_scope')
+        return
+    if release == studio_publication.RELEASE:
+        require(studio_publication.matches(enrolled, studio_publication.PROFILE_DIGEST)
+                and studio_publication.matches(rows, studio_publication.ROWS_DIGEST), 'invalid_studio_publication_scope')
+        return
+    if release == studio_work.RELEASE:
+        require(studio_work.matches(enrolled, studio_work.PROFILE_DIGEST)
+                and studio_work.matches(rows, studio_work.ROWS_DIGEST), 'invalid_studio_work_scope')
+        return
+    if release == studio_assistant.RELEASE:
+        require(studio_assistant.matches(enrolled, studio_assistant.PROFILE_DIGEST)
+                and studio_assistant.matches(rows, studio_assistant.ROWS_DIGEST), 'invalid_studio_assistant_scope')
+        return
+    if release == bale_inline.RELEASE:
+        require(bale_inline.matches(enrolled, bale_inline.PROFILE_DIGEST)
+                and bale_inline.matches(rows, bale_inline.ROWS_DIGEST), 'invalid_bale_inline_scope')
+        return
+    if release == bale_studio.RELEASE:
+        require(bale_studio.matches(enrolled, bale_studio.PROFILE_DIGEST)
+                and bale_studio.matches(rows, bale_studio.ROWS_DIGEST), 'invalid_bale_studio_scope')
+        return
+    if release == studio_budget.RELEASE:
+        require(studio_budget.matches(enrolled, studio_budget.PROFILE_DIGEST)
+                and studio_budget.matches(rows, studio_budget.ROWS_DIGEST), 'invalid_studio_budget_scope')
+        return
+    if release == studio_expand.RELEASE:
+        require(studio_expand.matches(enrolled, studio_expand.PROFILE_DIGEST)
+                and studio_expand.matches(rows, studio_expand.ROWS_DIGEST), 'invalid_studio_expand_scope')
+        return
+    if release == studio_ops.RELEASE:
+        require(studio_ops.matches(enrolled, studio_ops.PROFILE_DIGEST)
+                and studio_ops.matches(rows, studio_ops.ROWS_DIGEST), 'invalid_studio_ops_scope')
+        return
     if release == studio_laravel.RELEASE:
         require(studio_laravel.matches(enrolled, studio_laravel.PROFILE_DIGEST)
                 and studio_laravel.matches(rows, studio_laravel.ROWS_DIGEST), 'invalid_studio_laravel_scope')
@@ -1354,6 +1478,10 @@ def validate_scope(rows, enrolled):
     if release == reception_corporate.RELEASE:
         require(reception_corporate.matches(enrolled, reception_corporate.PROFILE_DIGEST) and reception_corporate.matches(rows, reception_corporate.ROWS_DIGEST),
                 'invalid_reception_corporate_scope')
+        return
+    if release == reception_gpu_capacity.RELEASE:
+        require(reception_gpu_capacity.matches(enrolled, reception_gpu_capacity.PROFILE_DIGEST) and reception_gpu_capacity.matches(rows, reception_gpu_capacity.ROWS_DIGEST),
+                'invalid_reception_gpu_capacity_scope')
         return
     if release == reception_playback.RELEASE:
         require(reception_playback.matches(enrolled, reception_playback.PROFILE_DIGEST) and reception_playback.matches(rows, reception_playback.ROWS_DIGEST),
@@ -1864,6 +1992,36 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and overlays_raw == canonical(overlays), 'invalid_order_checks_overlays')
     if enrolled['release'] == studio_resources.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_resources_overlays')
+    if enrolled['release'] == arvan_resume.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_arvan_resume_overlays')
+    if enrolled['release'] == arvan_continuity.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_arvan_continuity_overlays')
+    if enrolled['release'] == supplier_proof.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_supplier_proof_overlays')
+    if enrolled['release'] == supplier_grace.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_supplier_grace_overlays')
+    if enrolled['release'] == guide_return_links.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_guide_return_links_overlays')
+    if enrolled['release'] == calendar_fit.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_calendar_fit_overlays')
+    if enrolled['release'] == tool_journeys.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_tool_journeys_overlays')
+    if enrolled['release'] == studio_publication.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_publication_overlays')
+    if enrolled['release'] == studio_work.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_work_overlays')
+    if enrolled['release'] == studio_assistant.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_assistant_overlays')
+    if enrolled['release'] == bale_inline.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_bale_inline_overlays')
+    if enrolled['release'] == bale_studio.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_bale_studio_overlays')
+    if enrolled['release'] == studio_budget.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_budget_overlays')
+    if enrolled['release'] == studio_expand.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_expand_overlays')
+    if enrolled['release'] == studio_ops.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_ops_overlays')
     if enrolled['release'] == studio_laravel.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_laravel_overlays')
     if enrolled['release'] == compute_guides.RELEASE:

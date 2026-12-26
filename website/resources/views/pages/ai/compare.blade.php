@@ -9,7 +9,9 @@
 @include('pages.ai.nav')
 <div class="ai-breadcrumb"><a href="{{ lroute('ai.home') }}">AI Gateway</a><span>/</span><span>{{ __('ai_experience.compare') }}</span></div>
 <span class="ai-label">{{ __('ai_experience.workspace') }}</span><h1 class="ai-model-title">{{ __('ai_experience.compare_intro') }}</h1>
-<p class="ai-lead">{{ __('ai_experience.compare_lead') }}</p><div class="ai-actions"><a class="ai-btn primary" href="{{ lroute('ai.models') }}">{{ __('ai_experience.hero_browse') }}</a></div>
+<p class="ai-lead">{{ __('ai_experience.compare_lead') }}</p><div class="ai-actions"><a class="ai-btn primary" href="{{ lroute('ai.models') }}">{{ __('ai_experience.hero_browse') }}</a>
+@include('partials.related-calculator', ['calculatorSlug' => 'ai-token-cost', 'calculatorClass' => 'ai-btn'])
+</div>
 <div class="ai-note">{{ __('ai_experience.compare_note') }}</div>
 <h2 style="font-size:18px;margin:24px 0">{{ __($custom ? 'ai_experience.compare_custom' : 'ai_experience.compare_default') }}</h2>
 @if($models->pluck('model.category')->unique()->count() > 1)<p class="ai-note">{{ __('ai_experience.mixed') }}</p>@endif

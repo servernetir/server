@@ -418,7 +418,8 @@ final class VpsTcApi
                 return $this->failure('rate_limited', 'VPS.TC is rate limiting requests. Try again later.');
             }
             if (! $response->successful()) {
-                return $this->failure('provider_error', 'VPS.TC could not complete the read-only request.');
+                return $this->failure($response->serverError() ? 'upstream_http_'.$response->status() : 'provider_error',
+                    'VPS.TC could not complete the read-only request.');
             }
             $data = $this->decode($response);
             $billingAdvisory = $billingIdentityOnly && $expectedKey === 'service'
