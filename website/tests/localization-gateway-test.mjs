@@ -108,7 +108,9 @@ for (const [template, expected] of [
     ['pages/docs-article.blade.php', 2],
     ['partials/cloud-phone-voice.blade.php', 1],
     ['partials/seo-blog-guides.blade.php', 2],
-    ['partials/seo-python-fit.blade.php', 1],
+    ['partials/seo-python-fit.blade.php', 2],
+    ['partials/international-purchase.blade.php', 1],
+    ['webtools/calendar.blade.php', 1],
 ]) {
     const source = readFileSync(new URL('../resources/views/' + template, import.meta.url), 'utf8');
     const maps = inlineLocaleMaps(source);
