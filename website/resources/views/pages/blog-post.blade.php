@@ -181,6 +181,12 @@
           <nav aria-label="{{ __('ui.bl_toc') }}"><ul class="bp-toc"></ul></nav>
         </details>
         <article class="blog-prose" id="bp-article" aria-labelledby="bp-title">{!! app(\App\Services\EditorialPublication::class)->articleBody($post['content'] ?? '', app()->getLocale(), 'blog', $post['slug'], $post['category'] ?? '') !!}</article>
+        @if(in_array($post['slug'], ['comfyui-hourly-gpu-guide', 'hourly-vs-monthly-billing'], true))
+          @include('partials.related-calculator', [
+              'calculatorSlug' => $post['slug'] === 'comfyui-hourly-gpu-guide' ? 'comfyui-gpu-cost' : 'vps-hourly-vs-monthly',
+              'calculatorClass' => 'btn btn-glass',
+          ])
+        @endif
         @if(app()->getLocale() === 'fa' && $post['slug'] === 'iranian-discord-servers')
           <aside class="sla-doc">
             <h2>دنبال «دیسکورد ایرانی» برای گروه خودتان هستید؟</h2>
