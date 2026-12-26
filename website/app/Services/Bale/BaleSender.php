@@ -31,7 +31,7 @@ class BaleSender
     {
         $home = 'https://servernet.cloud/bale/hermes';
         $rows = [
-            [['text' => '✦ باز کردن استودیوی من', 'web_app' => ['url' => $home]]],
+            [['text' => '✦ باز کردن استودیوی من', 'web_app' => ['url' => 'https://servernet.ir/bale/hermes']]],
             [['text' => 'سرویس‌های من', 'callback_data' => 'sn:services'], ['text' => 'دامنه‌ها', 'callback_data' => 'sn:domains']],
             [['text' => 'تیکت‌ها', 'callback_data' => 'sn:tickets'], ['text' => 'کیف پول', 'callback_data' => 'sn:wallet']],
             [['text' => 'اتصال بله', 'callback_data' => 'sn:account'], ['text' => 'به‌روزرسانی', 'callback_data' => 'sn:home']],
