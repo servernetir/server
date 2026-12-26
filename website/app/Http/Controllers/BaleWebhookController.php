@@ -30,10 +30,10 @@ class BaleWebhookController extends Controller
 {
     public function __invoke(Request $request, string $token, BaleSender $sender): JsonResponse
     {
-        // توکن وب‌هوک = هش توکن ربات، تا رشتهٔ جدا لازم نباشد و قابل حدس نباشد
-        $expected = substr(hash('sha256', (string) config('services.bale.token')), 0, 32);
-
-        if (! hash_equals($expected, $token)) {
+        $bot = (string) config('services.bale.token');
+        if ($bot === '' || !(class_exists(\App\Services\Bale\BaleWebhookSecret::class)
+            ? \App\Services\Bale\BaleWebhookSecret::valid($token)
+            : hash_equals(substr(hash('sha256', $bot), 0, 32), $token))) {
             return response()->json(['ok' => false], 404);
         }
 
@@ -115,6 +115,20 @@ class BaleWebhookController extends Controller
         */
         try {
             $console = app(\App\Services\Bale\Admin\AdminBaleRouter::class);
+
+            if (isset($message['web_app_data']['data']) && !isset($message['text'])) {
+                $raw = $message['web_app_data']['data'];
+                $mini = is_string($raw) && strlen($raw) <= 16000 ? json_decode($raw, true) : null;
+                if (($mini['type'] ?? '') === 'servernet_hermes' && is_string($mini['text'] ?? null)
+                    && mb_strlen($mini['text']) <= 15000) {
+                    $update['message']['text'] = '/hermes '.$mini['text'];
+                }
+            }
+
+            if (app(\App\Services\Studio\StudioAuthorization::class)->configured()
+                && app(\App\Services\Bale\StudioPortal::class)->dispatch($update, $sender, $console)) {
+                return response()->json(['ok' => true]);
+            }
 
             if ($console->matches($update)) {
                 $console->handle($update);

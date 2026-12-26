@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\Ai;
+
+use App\Http\Controllers\HermesMiniAppController;
+use App\Services\Bale\Admin\AdminBaleGate;
+use App\Services\Bale\BaleSender;
+use App\Services\Bale\StudioLink;
+use App\Services\Studio\StudioAuthorization;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+
+final class BaleStudioController
+{
+    private const PANEL = 'https://console.servernet.cloud';
+    private const SETTINGS = self::PANEL.'/account/bale-studio';
+
+    public function __construct(private StudioLink $links, private StudioAuthorization $studio) {}
+
+    public function home(Request $request, AdminBaleGate $gate)
+    {
+        $nonce = $request->query('manage');
+        if (is_string($nonce) && preg_match('/\A[a-f0-9]{48}\z/', $nonce) && $gate->enabled() && $gate->boundUser()
+            && Cache::get($this->links->key('owner', json_encode($gate->binding()))) === $nonce
+            && class_exists(HermesMiniAppController::class)) {
+            return app(HermesMiniAppController::class)->index($request);
+        }
+        return $this->launch();
+    }
+
+    private function launch(?string $ticket = null)
+    {
+        $nonce = bin2hex(random_bytes(16));
+        $scripts = $ticket ? '' : ' https://tapi.bale.ai';
+        return response()->view('studio.bale-launch', compact('ticket', 'nonce'))
+            ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Referrer-Policy', 'origin')->header('Content-Security-Policy',
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-$nonce'$scripts; ".
+                "form-action https://console.servernet.cloud https://studio.servernet.cloud https://servernet.cloud; ".
+                "frame-ancestors https://web.bale.ai https://*.bale.ai; base-uri 'none'");
+    }
+
+    public function entry(Request $request)
+    {
+        abort_unless($this->studio->configured() && in_array($request->header('Origin'),
+            ['https://servernet.cloud', 'https://www.servernet.cloud', self::PANEL], true), 403);
+        $chat = $this->links->identity($request->post('initData'));
+        $request->session()->forget('studio_bale_pair');
+        if ($link = $this->links->binding($chat)) {
+            return $this->launch($this->links->ticket($link));
+        }
+        $request->session()->put('studio_bale_pair', [
+            'chat' => $chat, 'nonce' => bin2hex(random_bytes(24)), 'until' => time() + 600,
+        ]);
+        $request->session()->put('url.intended', '/account/bale-studio');
+        return redirect()->away(self::SETTINGS, 303);
+    }
+
+    public function settings(Request $request)
+    {
+        $customer = $request->user('customer');
+        $link = $this->links->account($customer);
+        $pending = $request->session()->get('studio_bale_pair');
+        if (($pending['until'] ?? 0) < time()) {
+            $pending = null;
+        }
+        return response()->view('studio.bale', compact('link', 'pending', 'customer'))
+            ->header('Cache-Control', 'private, no-store')->header('X-Frame-Options', 'DENY')
+            ->header('Content-Security-Policy', "frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+    }
+
+    public function save(Request $request)
+    {
+        $customer = $request->user('customer');
+        $pending = $request->session()->pull('studio_bale_pair');
+        if ($request->post('action') === 'unlink') {
+            $link = $this->links->account($customer);
+            abort_unless($link && $link['version'] === $request->post('version'), 409);
+            $this->links->unlink($link);
+            return redirect()->away(self::SETTINGS, 303);
+        }
+        abort_unless($this->studio->configured() && $request->post('action') === 'allow' && $pending
+            && $pending['until'] >= time() && $pending['nonce'] === $request->post('nonce'), 403);
+        $link = $this->links->link($customer, $pending['chat'], $request->boolean('notify'));
+        return $this->launch($this->links->ticket($link));
+    }
+
+    public function exchange(Request $request)
+    {
+        $this->verifyServer($request);
+        $ticket = $request->input('ticket');
+        abort_unless(is_string($ticket), 400);
+        return response()->json($this->links->exchange($ticket, $this->studio))->header('Cache-Control', 'no-store');
+    }
+
+    public function check(Request $request, BaleSender $sender)
+    {
+        $this->verifyServer($request);
+        $link = $this->links->active($request->string('subject')->toString(),
+            $request->string('link')->toString(), $request->string('digest')->toString());
+        abort_unless($link, 403);
+        if ($link['notify'] && in_array($request->input('event'), ['publish', 'work'], true)
+            && Cache::add($this->links->key('notice', $link['version']), true, 30)) {
+            $message = $request->input('event') === 'publish' ? 'درخواست انتشار بررسی شد.' : 'پردازش درخواست تغییر به پایان رسید.';
+            app()->terminating(function () use ($link, $sender, $message) {
+                if ($this->links->binding($link['chat']) === $link) {
+                    $sender->studioMenu($link['chat'], "آراز | $message\nبرای دیدن نتیجه و وضعیت نهایی، استودیو را باز کن.");
+                }
+            });
+        }
+        return response()->json(['active' => true])->header('Cache-Control', 'no-store');
+    }
+
+    private function verifyServer(Request $request): void
+    {
+        abort_unless($this->studio->configured() && is_string($request->input('client_secret'))
+            && hash_equals((string) config('studio.client_secret'), $request->input('client_secret')), 401);
+    }
+}
