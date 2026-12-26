@@ -1,3 +1,4 @@
+import hashlib
 """Narrow release scope in both operator catalogues."""
 from pathlib import Path
 import unittest
@@ -20,6 +21,11 @@ class CalendarFit(unittest.TestCase):
             'website/resources/views/partials/seo-python-fit.blade.php',
             'website/resources/views/webtools/calendar.blade.php',
         })
+        previous = bundle.profile('python-domain-mobile-20261212')['git_blobs'][0]
+        self.assertEqual(next(r['before'] for r in rows if r['source'] == previous['source']), previous['sha256'])
+        for row in rows:
+            current = Path(__file__).resolve().parents[2] / row['source']
+            self.assertEqual(hashlib.sha256(current.read_bytes()).hexdigest(), row['after'])
         transaction.validate_transaction_scope(rows, release=scope.RELEASE)
         with self.assertRaises(transaction.ReleaseError):
             bundle.validate_metadata(raw, b'{"a":1}\n', enrolled)
