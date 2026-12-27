@@ -52,3 +52,8 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
                 ->name(InternationalMarket::CONSOLE_STORE_ROUTE_PREFIX.$marketLocale);
         });
 }
+
+Route::middleware(['auth:web','admin','throttle:10,1'])->group(function () {
+    Route::get('/admin/settings/licenses', [\App\Http\Controllers\Admin\RcLicenseController::class, 'show'])->name('admin.licenses');
+    Route::post('/admin/settings/licenses', [\App\Http\Controllers\Admin\RcLicenseController::class, 'update']);
+});
