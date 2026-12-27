@@ -3,6 +3,7 @@
 namespace App\Services\Cloud;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -147,6 +148,35 @@ class HetznerRobotClient implements CloudProvider
     /** @return array{ok:bool,status:int,body:mixed,message:string} */
     private function req(string $method, string $path, array $payload = []): array
     {
+        // Serialize background reads sharing the Robot login. Never replay an order,
+        // reset, cancellation or any other mutation as part of inventory recovery.
+        if ($method !== 'GET' || ! in_array($path, [
+            '/server', '/order/server/product', '/order/server_market/product', '/order/currency',
+        ], true)) {
+            return $this->sendRequest($method, $path, $payload);
+        }
+
+        $key = 'robot:catalog-inventory:'.$this->accountFingerprint();
+        try {
+            return Cache::lock($key.':read', 45)->block(4, function () use ($key, $method, $path, $payload) {
+                if (Cache::has($key.':denied')) {
+                    return ['ok' => false, 'status' => 401, 'body' => null,
+                        'message' => 'Robot HTTP 401 — وقفهٔ حفاظتی فعال است. درخواست تازه ارسال نشد.'];
+                }
+                $result = $this->sendRequest($method, $path, $payload);
+                if ($result['status'] === 401) {
+                    Cache::put($key.':denied', true, 15 * 60);
+                }
+                return $result;
+            });
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            return ['ok' => false, 'status' => 0, 'body' => null,
+                'message' => 'Robot inventory read busy'];
+        }
+    }
+
+    private function sendRequest(string $method, string $path, array $payload): array
+    {
         if (! $this->isConfigured()) {
             return ['ok' => false, 'status' => 0, 'body' => null, 'message' => 'کاربرِ webserviceِ زیرساختِ ۷ تنظیم نشده است.'];
         }
@@ -155,6 +185,7 @@ class HetznerRobotClient implements CloudProvider
             $req = Http::withBasicAuth((string) $this->user(), (string) $this->pass())
                 ->acceptJson()->asForm()->timeout(30);
 
+            if ($method === 'GET' && $path === '/server') { $req->withoutRedirecting(); }
             $res = strtoupper($method) === 'GET'
                 ? $req->get(self::BASE.$path, $payload)
                 : $req->post(self::BASE.$path, $payload);
@@ -164,6 +195,11 @@ class HetznerRobotClient implements CloudProvider
 
         $json = $res->json();
 
+        if ($res->successful() && $path === '/server'
+            && ($res->status() !== 200 || ! str_starts_with(ltrim($res->body()), '['))) {
+            return ['ok' => false, 'status' => $res->status(), 'body' => null, 'message' => 'Robot incomplete inventory'];
+        }
+
         if ($res->successful()) {
             return ['ok' => true, 'status' => $res->status(), 'body' => $json, 'message' => ''];
         }
@@ -172,7 +208,7 @@ class HetznerRobotClient implements CloudProvider
         $msg = is_array($json) ? (string) ($json['error']['message'] ?? 'خطای نامشخص') : 'خطای نامشخص';
 
         if ($res->status() === 401) {
-            $msg .= ' — کاربر/رمزِ webservice درست نیست (در پنلِ Robot ← Settings ← Webservice ساخته می‌شود).';
+            $msg = 'Robot HTTP 401 — احراز هویت این درخواست رد شد. در صورت تداوم، دسترسی Webservice و محدودیت IP را بررسی کنید.';
         }
 
         return ['ok' => false, 'status' => $res->status(), 'body' => $json, 'message' => $msg];
@@ -180,18 +216,9 @@ class HetznerRobotClient implements CloudProvider
 
     public function testConnection(): array
     {
-        // /server هم اعتبارسنجی را می‌سنجد هم یک عددِ به‌دردبخور می‌دهد.
-        // ⚠️ حسابِ بی‌سرور 404 با کدِ SERVER_NOT_FOUND می‌دهد — آن هم «اتصالِ سالم» است.
-        $r = $this->req('GET', '/server');
-
+        $r = $this->listServers();
         if ($r['ok']) {
-            $n = is_array($r['body']) ? count($r['body']) : 0;
-
-            return ['ok' => true, 'message' => 'اتصال برقرار است — '.fa_num($n).' سرورِ اختصاصی در حساب.'];
-        }
-
-        if ($r['status'] === 404) {
-            return ['ok' => true, 'message' => 'اتصال برقرار است — هنوز سرورِ اختصاصی‌ای در حساب نیست.'];
+            return ['ok' => true, 'message' => 'اتصال برقرار است — '.fa_num(count($r['servers'])).' سرورِ اختصاصی در حساب.'];
         }
 
         return ['ok' => false, 'message' => $r['message']];
@@ -788,21 +815,28 @@ class HetznerRobotClient implements CloudProvider
 
         if (! $r['ok']) {
             // حسابِ بی‌سرور 404 می‌دهد — فهرستِ خالیِ سالم، نه خطا
-            if ($r['status'] === 404) {
+            if ($r['status'] === 404 && data_get($r['body'], 'error.code') === 'SERVER_NOT_FOUND'
+                && data_get($r['body'], 'error.status', 404) === 404 && ! isset($r['body']['server'])) {
                 return ['ok' => true, 'message' => '', 'servers' => []];
             }
 
             return ['ok' => false, 'message' => $r['message'], 'servers' => []];
         }
 
+        $invalid = ['ok' => false, 'message' => 'Robot incomplete inventory', 'servers' => []];
+        if (! is_array($r['body']) || ! array_is_list($r['body'])) { return $invalid; }
         $servers = [];
-
-        foreach ($this->unwrapRows((array) $r['body']) as $s) {
+        $seen = [];
+        foreach ($r['body'] as $entry) {
+            $s = $entry['server'] ?? null;
             $num = $s['server_number'] ?? null;
-
-            if ($num === null) {
-                continue;
+            if (! is_array($s) || (! is_string($num) && ! is_int($num))
+                || ! preg_match('/\A[1-9][0-9]{0,18}\z/D', (string) $num)
+                || isset($seen[$num]) || ! is_string($s['status'] ?? null)
+                || trim($s['status']) === '') {
+                return $invalid;
             }
+            $seen[$num] = true;
 
             $servers[] = [
                 'ref'      => (string) $num,
