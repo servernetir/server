@@ -122,7 +122,7 @@ import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
 import supplier_clock_scope as supplier_clock
 import managed_retention_scope as managed_retention
-import rc_directory_scope as rc_directory
+import store_cpu_scope as store_cpu
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
 import birthday_card_scope as birthday_card
@@ -385,8 +385,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_supplier_clock_transaction_scope')
     if release == managed_retention.RELEASE and not managed_retention.matches(rows, managed_retention.ROWS_DIGEST):
         raise ReleaseError('invalid_managed_retention_transaction_scope')
-    if release == rc_directory.RELEASE and not rc_directory.matches(rows, rc_directory.ROWS_DIGEST):
-        raise ReleaseError('invalid_rc_directory_transaction_scope')
+    if release == store_cpu.RELEASE and not store_cpu.matches(rows, store_cpu.ROWS_DIGEST):
+        raise ReleaseError('invalid_store_cpu_transaction_scope')
     if release == health_recovery.RELEASE and not health_recovery.matches(rows, health_recovery.ROWS_DIGEST):
         raise ReleaseError('invalid_health_recovery_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
