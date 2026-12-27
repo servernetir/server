@@ -190,6 +190,7 @@ import store_cpu_scope as store_cpu
 import rc_directory_scope as rc_directory
 import license_studio_scope as license_studio
 import license_connect_scope as license_connect
+import license_panel_scope as license_panel
 import license_sales_scope as license_sales
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
@@ -303,6 +304,7 @@ PROFILE_NAMES = {
     rc_directory.RELEASE: rc_directory.RELEASE + '-profile.json',
     license_studio.RELEASE: license_studio.RELEASE + '-profile.json',
     license_connect.RELEASE: license_connect.RELEASE + '-profile.json',
+    license_panel.RELEASE: license_panel.RELEASE + '-profile.json',
     license_sales.RELEASE: license_sales.RELEASE + '-profile.json',
     health_recovery.RELEASE: health_recovery.RELEASE + '-profile.json',
     guide_return_links.RELEASE: guide_return_links.RELEASE + '-profile.json',
@@ -589,7 +591,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -769,6 +771,8 @@ def profile(release=RELEASE):
         require(license_studio.matches(enrolled, license_studio.PROFILE_DIGEST), 'invalid_license_studio_profile')
     if release == license_connect.RELEASE:
         require(license_connect.matches(enrolled, license_connect.PROFILE_DIGEST), 'invalid_license_connect_profile')
+    if release == license_panel.RELEASE:
+        require(license_panel.matches(enrolled, license_panel.PROFILE_DIGEST), 'invalid_license_panel_profile')
     if release == license_sales.RELEASE:
         require(license_sales.matches(enrolled, license_sales.PROFILE_DIGEST), 'invalid_license_sales_profile')
     if release == health_recovery.RELEASE:
@@ -1354,6 +1358,10 @@ def validate_scope(rows, enrolled):
     if release == license_connect.RELEASE:
         require(license_connect.matches(enrolled, license_connect.PROFILE_DIGEST)
                 and license_connect.matches(rows, license_connect.ROWS_DIGEST), 'invalid_license_connect_scope')
+        return
+    if release == license_panel.RELEASE:
+        require(license_panel.matches(enrolled, license_panel.PROFILE_DIGEST)
+                and license_panel.matches(rows, license_panel.ROWS_DIGEST), 'invalid_license_panel_scope')
         return
     if release == license_sales.RELEASE:
         require(license_sales.matches(enrolled, license_sales.PROFILE_DIGEST)
@@ -2184,6 +2192,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and set(overlays) == set()
                 and overlays_raw == canonical(overlays) and license_connect.matches(overlays, enrolled['overlay_sha256']),
                 'invalid_license_connect_overlays')
+    if enrolled['release'] == license_panel.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_license_panel_overlays')
     if enrolled['release'] == license_sales.RELEASE:
         require(isinstance(overlays, dict) and set(overlays) == {enrolled['git_blobs'][i]['source'] for i in [0,1,4,10,11,21,24]}
                 and overlays_raw == canonical(overlays) and license_sales.matches(overlays, enrolled['overlay_sha256']),
