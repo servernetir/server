@@ -5,6 +5,10 @@
 
 @push('head')
 <style>
+/* Seven language choices must fit both the fixed header and mobile drawer. */
+.topbar .lang-links, .drawer-meta .lang-links { flex-wrap: wrap; row-gap: 3px; }
+.topbar .topbar-side, .drawer-meta { flex-wrap: wrap; max-inline-size: 100%; row-gap: 4px; }
+.topbar .container { height: auto; min-height: 38px; flex-wrap: wrap; padding-block: 5px; row-gap: 3px; }
 .studio-download {
   --sd-ink: #eef4fb;
   --sd-muted: #b2c0d4;
