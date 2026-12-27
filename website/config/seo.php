@@ -75,7 +75,7 @@ return [
         '/cloud' => 60,
         '/parts' => 'catalog', // هاب + دسته‌ها + قطعات فعالِ تأییدشده
         '/urmia' => 29,    // منجمد — ممیزی ۷
-        '/webtools' => 52,    // Index and 51 approved tools, including the three date additions.
+        '/webtools' => 55,    // Index, 51 existing tools, ComfyUI, AI token and VPS billing calculators.
     ],
 
 ];

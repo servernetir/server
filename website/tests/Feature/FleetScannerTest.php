@@ -753,4 +753,15 @@ class FleetScannerTest extends TestCase
         $this->assertSame(['provider' => 'aeza', 'reason' => 'timeout'], $row['ctx']);
         $this->assertStringNotContainsString('fake-private', json_encode($row));
     }
+
+    public function test_partial_inventory_cannot_replace_full_coverage_evidence(): void
+    {
+        $this->withDrivers(['hetzner'=>$this->driver('hetzner', [])]);
+        $old = ['at'=>'prior','checked'=>['hetzner','ovh'],'ok'=>true];
+        Cache::forever(FleetScanner::LAST_SCAN_KEY, $old);
+        $this->scan(['hetzner']);
+        self::assertSame($old, FleetScanner::lastScan());
+        $this->scan();
+        self::assertNotSame($old, FleetScanner::lastScan());
+    }
 }

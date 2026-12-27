@@ -47,6 +47,21 @@ class RenewalTerms
             ? $expires->subMinutes(10) : null;
     }
 
+    /** For reminders and new, unpaid invoices only. Never advance the paid term. */
+    public static function plannedCutoff(Service $service, ?\App\Models\CloudInstance $vm): ?Carbon
+    {
+        if (!$vm || $vm->provider !== 'aeza' || !in_array($vm->status, ['running','off'], true)
+            || data_get($vm->meta, 'provider_lifecycle_review')) { return null; }
+        $clock = (array) data_get($vm->meta, 'provider_billing_observation');
+        $at = $clock['observed_at'] ?? null;
+        if (!is_string($at) || !preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/D', $at)) { return null; }
+        try {
+            $observed = Carbon::parse($at);
+            if (date_get_last_errors() !== false || $observed->isFuture() || $observed->lt(now()->subHours(2))) { return null; }
+        } catch (\Throwable) { return null; }
+        return self::aezaCutoff($service, $vm, $clock);
+    }
+
     private static function cleanRenewal(Service $service, Invoice $invoice): bool
     {
         return $invoice->kind === 'service' && $invoice->status === 'unpaid'
@@ -135,6 +150,13 @@ class RenewalTerms
                 $guard->required($locked, false);
             }
             $invoice = app(AutomaticHostingRenewal::class)->issueLocked($locked);
+            if (!$backup && $locked->cloudPlan?->provider === 'aeza') {
+                $machines = $locked->cloudInstance()->lockForUpdate()->limit(2)->get();
+                if ($machines->count() === 1 && self::plannedCutoff($locked, $machines->first())) {
+                    self::alignRenewal($locked, $machines->first());
+                    $invoice->refresh();
+                }
+            }
             if ($backup) {
                 $guard->checkNet($locked->refresh(), $invoice, false);
             }

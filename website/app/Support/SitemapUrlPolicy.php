@@ -34,8 +34,8 @@ final class SitemapUrlPolicy
             return true;
         }
 
-        $blog = preg_match('~^/(?:en/|tr/)?blog$~', $path) === 1;
-        $aiModels = preg_match('~^/(?:en/|tr/)?ai/models$~', $path) === 1;
+        $blog = preg_match('~^/(?:(?:en|tr|az|ru|fr|ar)/)?blog$~', $path) === 1;
+        $aiModels = preg_match('~^/(?:(?:en|tr|az|ru|fr|ar)/)?ai/models$~', $path) === 1;
         if (! $blog && ! $aiModels) {
             return false;
         }

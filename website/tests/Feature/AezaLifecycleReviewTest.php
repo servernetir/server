@@ -586,4 +586,26 @@ class AezaLifecycleReviewTest extends TestCase
             Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
         }
     }
+
+    public function test_verified_previous_day_cutoff_at_issue_preserves_paid_term_and_rejects_long_gaps(): void
+    {
+        Http::preventStrayRequests();
+        $service = $this->service(['next_due_at'=>'2026-11-14']);
+        $vm = $service->cloudInstance;
+        $clock = ['resource_ref'=>$vm->provider_ref,'expires_at'=>'2026-11-13T08:12:34Z',
+            'auto_prolong'=>false,'observed_at'=>now()->toISOString()];
+        foreach ([['auto_prolong'=>true], ['resource_ref'=>'other'], ['observed_at'=>now()->subDay()->toISOString()],
+            ['expires_at'=>'2026-11-11T12:00:00Z']] as $invalid) {
+            $vm->update(['meta'=>['provider_billing_observation'=>$invalid+$clock]]);
+            self::assertNull(RenewalTerms::plannedCutoff($service,$vm));
+        }
+        $vm->update(['meta'=>['provider_billing_observation'=>$clock]]);
+        self::assertSame('2026-11-13 08:02:34',RenewalTerms::plannedCutoff($service,$vm)->toDateTimeString());
+        $invoice = RenewalTerms::ensureInvoice($service);
+        self::assertSame('2026-11-13 08:02:34',$invoice->due_at->toDateTimeString());
+        self::assertSame('2026-11-14',$service->refresh()->next_due_at->toDateString());
+        self::assertSame($invoice->id,RenewalTerms::ensureInvoice($service)->id);
+        self::assertSame($invoice->id,data_get($vm->refresh()->meta,'renewal_cutoff.invoice_id'));
+        Http::assertNothingSent();
+    }
 }

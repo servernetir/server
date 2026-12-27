@@ -338,4 +338,25 @@ class ArvanMonitoringWatchTest extends TestCase
         Http::assertNothingSent();
     }
 
+
+    public function test_only_confirmed_retirement_is_removed_without_sending_a_false_recovery(): void
+    {
+        [$service, $vm] = $this->fixture();
+        $old = ['bad'=>true, 'affected'=>[$service->id], 'sent'=>[$service->id=>time()]];
+        $report = ['checked_ids'=>[], 'issues'=>[]];
+        $watch = \App\Console\Commands\ArvanMonitoringWatch::class;
+        $vm->update(['status'=>'off']);
+        self::assertSame($old, $watch::prune($old, $report));
+        $service->update(['status'=>'terminated']);
+        $vm->update(['status'=>'deleted']);
+        self::assertSame($old, $watch::prune($old, $report));
+        $vm->update(['meta'=>['provider_absence_verified_at'=>now()->toISOString()]]);
+        $clean = $watch::prune($old, $report);
+        self::assertSame([], $clean['affected']);
+        self::assertFalse($clean['bad']);
+        self::assertSame([], $clean['sent']);
+        $old['affected'][] = 98765;
+        self::assertSame([98765], $watch::prune($old, $report)['affected']);
+        Http::assertNothingSent();
+    }
 }

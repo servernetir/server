@@ -14,6 +14,36 @@ final class ArvanMonitoringWatch extends Command
     protected $signature = 'cloud:watch-arvan-monitoring';
     protected $description = 'Alert the owner on missing or stale Arvan monitoring, independently of the meter';
 
+    /** An omitted ID is not evidence of recovery. Retire only an exact,
+     * verified deletion or an off machine with a matching fresh power receipt.
+     * Never send a recovery just because a guest left the monitored set. */
+    public static function prune(array $state, array $report): array
+    {
+        $prior = $state['affected'] ?? [];
+        $outside = array_diff($prior, $report['checked_ids']);
+        if (!$outside) { return $state; }
+        $receipts = app(\App\Services\Cloud\CloudSuspensionAudit::class)->receipts();
+        $groups = \App\Models\CloudInstance::whereIn('service_id', $outside)
+            ->with('service')->get()->groupBy('service_id');
+        foreach ($outside as $id) {
+            $rows = $groups->get($id);
+            if (!$rows || $rows->count() !== 1) { continue; }
+            $vm = $rows->first();
+            if ($vm->provider !== 'arvan' || !$vm->service || blank($vm->provider_ref)) { continue; }
+            $deleted = $vm->status === 'deleted' && in_array($vm->service->status, ['cancelled','terminated'], true)
+                && filled(data_get($vm->meta, 'provider_absence_verified_at'));
+            $off = in_array($vm->status, ['stopped','off'], true)
+                && ($receipts[$vm->id]['power'] ?? null) === 'off'
+                && ($receipts[$vm->id]['issues'] ?? null) === [];
+            if (!$deleted && !$off) { continue; }
+            $prior = array_diff($prior, [$id]);
+            unset($state['pending'][$id], $state['urgent'][$id], $state['sent'][$id]);
+        }
+        $state['affected'] = array_values($prior);
+        if (!$prior) { $state['bad'] = $state['clear'] = false; }
+        return $state;
+    }
+
     /** Per-service incident clocks. Transient changes stay visible in the dashboard. */
     public static function decide(array $report, array $old, int $now): array
     {
@@ -76,7 +106,7 @@ final class ArvanMonitoringWatch extends Command
             $old = is_file($path) ? json_decode(file_get_contents($path), true) : [];
             $bad = $report['issues'] !== [];
             $centralUnavailable = $bad && ($report['central_status'] ?? null) === 'unverified';
-            [$due, $recovered, $state] = self::decide($report, is_array($old) ? $old : [], time());
+            [$due, $recovered, $state] = self::decide($report, self::prune(is_array($old) ? $old : [], $report), time());
             $enrollmentOnly = $bad && ($report['central_status'] ?? null) === 'current'
                 && !array_diff($report['issues'], ['missing_enrollment']);
             if ($due || $recovered) {
@@ -99,8 +129,8 @@ final class ArvanMonitoringWatch extends Command
             }
             // Persist quiet passes too. A notification attempt is not a delivery receipt.
             File::replace($path, json_encode($state, JSON_THROW_ON_ERROR), 0600);
-            if ($bad) {
-                ErrorTracker::noteOnce('monitoring', 'Arvan traffic monitoring is missing or stale', 1800,
+            if ($bad && $due) {
+                ErrorTracker::note('monitoring', 'Arvan traffic monitoring is missing or stale',
                     ['affected_count' => count($report['issues'])]);
             }
             $this->line(json_encode(['checked' => $report['checked'], 'affected' => count($report['issues']),
