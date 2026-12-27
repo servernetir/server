@@ -34,7 +34,8 @@
 @endforeach
 </section>
 <input type="hidden" name="mouse" value="0">
-<label><input type="checkbox" name="mouse" value="1" @checked(old('mouse',$settings['mouse']))> نشانگر ستاره‌دار در رایانه</label>
+<label><input type="checkbox" name="mouse" value="1" @checked(old('mouse',$settings['mouse']))> نشانگر مناسبتی و افکت کلیک</label>
+<small>کریسمس و سال نو با نشانگر درخت روی رایانه و پاشش رنگی متعادل هنگام کلیک یا لمس نمایش داده می‌شوند. سایر مناسبت‌ها نشانگر ستاره‌دار دارند.</small>
 <button>ذخیره تنظیمات</button>
 </form>
 @endsection
