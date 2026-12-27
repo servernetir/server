@@ -129,6 +129,7 @@ import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
 import studio_assistant_scope as studio_assistant
+import bale_expense_scope as bale_expense
 import bale_resume_scope as bale_resume
 import studio_builder_scope as studio_builder
 import bale_frame_scope as bale_frame
@@ -396,6 +397,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_studio_work_transaction_scope')
     if release == studio_assistant.RELEASE and not studio_assistant.matches(rows, studio_assistant.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_assistant_transaction_scope')
+    if release == bale_expense.RELEASE and not bale_expense.matches(rows, bale_expense.ROWS_DIGEST):
+        raise ReleaseError('invalid_bale_expense_transaction_scope')
     if release == bale_resume.RELEASE and not bale_resume.matches(rows, bale_resume.ROWS_DIGEST):
         raise ReleaseError('invalid_bale_resume_transaction_scope')
     if release == studio_builder.RELEASE and not studio_builder.matches(rows, studio_builder.ROWS_DIGEST):
