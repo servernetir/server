@@ -46,6 +46,7 @@ class AezaLifecycleReview
             $waiting = is_string($upstream) && strtolower(trim($upstream)) === 'prolong_wait';
             $reason = ($snapshot['status'] ?? null) === 'deleted' ? 'deleted' : ($waiting ? 'expired' : null);
             $meta['provider_billing_observation'] = [
+                'resource_ref' => $expectedRef,
                 'expires_at' => $raw['expires_at'] ?? null,
                 'auto_prolong' => $raw['auto_prolong'] ?? null,
                 'observed_at' => now()->toISOString(),
@@ -61,6 +62,7 @@ class AezaLifecycleReview
                 }
                 unset($meta['provider_lifecycle_review']);
                 $current->update(['meta' => $meta] + $fields);
+                \App\Services\Billing\RenewalTerms::alignRenewal($service, $current);
                 $instance->setRawAttributes($current->getAttributes(), true);
                 return null;
             }

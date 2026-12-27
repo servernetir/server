@@ -98,6 +98,36 @@ class LightNodePublicPricing
         return $matches[0];
     }
 
+    /** Only explicit, unambiguous unavailability at both levels is inventory evidence. */
+    public function soldOutZones(): array
+    {
+        $regions = $this->read('/api/site/sku/getRegionAndZoneDetailInfo.do',
+            ['resourceType' => 'LIGHTNODE_ECS', 'functionName' => 'NORMAL']);
+        return self::explicitSoldOut($regions);
+    }
+
+    public static function explicitSoldOut(array $regions): array
+    {
+        $seen = $sold = [];
+        foreach ($regions as $region) {
+            $code = $region['regionCode'] ?? null;
+            if (! is_string($code) || $code === '' || isset($seen[$code])) { return []; }
+            $seen[$code] = true;
+            if (($region['saleStatus'] ?? null) !== 'FAKE_SELL_OUT') { continue; }
+            if (! is_array($region['zones'] ?? null)) { return []; }
+            $zones = [];
+            foreach ($region['zones'] as $zone) {
+                $id = $zone['zoneCode'] ?? null;
+                if (! is_string($id) || $id === '' || isset($zones[$id])) { return []; }
+                $zones[$id] = true;
+                if (($zone['saleStatus'] ?? null) === 'FAKE_SELL_OUT') {
+                    $sold[] = $code.'|'.$id;
+                }
+            }
+        }
+        return $sold;
+    }
+
     private function configuration(string $path, array $input): array
     {
         if (! $this->catalogSnapshot) { return $this->read($path, $input); }

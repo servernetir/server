@@ -24,6 +24,81 @@ class RenewalTerms
             : null;
     }
 
+    /** A verified supplier clock may advance an unpaid renewal, never a paid period. */
+    private static function aezaCutoff(Service $service, \App\Models\CloudInstance $vm, array $clock): ?Carbon
+    {
+        $deadline = self::serviceDeadline($service);
+        $raw = $clock['expires_at'] ?? null;
+        if (! $deadline || $service->status !== 'active' || $service->provision_status !== 'done'
+            || $service->cancelled_at || ! $service->isRecurring() || $service->isHourly()
+            || $service->isInternalInfrastructure() || ! empty($service->provision_meta['staff_suspend'])
+            || $vm->provider !== 'aeza' || (int) $vm->service_id !== (int) $service->id
+            || blank($vm->provider_ref) || ($clock['resource_ref'] ?? null) !== (string) $vm->provider_ref
+            || ($clock['auto_prolong'] ?? null) !== false || ! is_string($raw)
+            || ! preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/D', $raw)) {
+            return null;
+        }
+        try {
+            $expires = Carbon::parse($raw)->utc()->startOfSecond();
+            if (date_get_last_errors() !== false) { return null; }
+        } catch (\Throwable) { return null; }
+        // Larger gaps are possible missed paid renewals and require staff review.
+        return $expires->lte($deadline) && $expires->gt($deadline->copy()->subDays(2))
+            ? $expires->subMinutes(10) : null;
+    }
+
+    private static function cleanRenewal(Service $service, Invoice $invoice): bool
+    {
+        return $invoice->kind === 'service' && $invoice->status === 'unpaid'
+            && (int) $invoice->service_id === (int) $service->id
+            && (int) $invoice->customer_id === (int) $service->customer_id
+            && $invoice->currency_code === $service->currency_code && $invoice->total > 0
+            && $invoice->paid === 0 && ! $invoice->paid_at && ! $invoice->payments()->exists()
+            && $service->invoices()->outstanding()->count() === 1;
+    }
+
+    /** Called inside the verified observation's service and instance locks. */
+    public static function alignRenewal(Service $service, \App\Models\CloudInstance $vm): void
+    {
+        $clock = (array) data_get($vm->meta, 'provider_billing_observation');
+        $cutoff = self::aezaCutoff($service, $vm, $clock);
+        if (! $cutoff || $cutoff->lte(now()->addHour())) { return; }
+        $invoice = $service->invoices()->outstanding()->lockForUpdate()->first();
+        $original = self::serviceDeadline($service)->startOfSecond();
+        if (! $invoice || ! $invoice->due_at?->eq($original) || ! self::cleanRenewal($service, $invoice)) {
+            return;
+        }
+        $invoice->update(['due_at' => $cutoff]);
+        $meta = $vm->meta;
+        $meta['renewal_cutoff'] = ['invoice_id' => $invoice->id, 'resource_ref' => (string) $vm->provider_ref,
+            'original' => $original->timestamp, 'due' => $cutoff->timestamp];
+        $vm->update(['meta' => $meta]);
+        \App\Models\ActivityLog::forService($service, 'renewal_cutoff',
+            'Aeza renewal #'.$invoice->id.' due '.$cutoff->toIso8601String().' (was '.$original->toIso8601String().')', 'system');
+    }
+
+    /** Require the same invoice and a fresh, exact supplier GET at the power boundary. */
+    public static function supplierDue(Service $service, ?Invoice $invoice, bool $verify = false): bool
+    {
+        if (! $invoice || ! $invoice->due_at?->isPast() || $service->status !== 'active') { return false; }
+        $vm = $service->cloudInstance;
+        $mark = data_get($vm?->meta, 'renewal_cutoff');
+        if (! $vm || ! is_array($mark) || ($mark['invoice_id'] ?? null) !== $invoice->id
+            || ($mark['due'] ?? null) !== $invoice->due_at->timestamp
+            || ($mark['original'] ?? null) !== self::serviceDeadline($service)?->timestamp
+            || ($mark['resource_ref'] ?? null) !== (string) $vm->provider_ref
+            || ! self::cleanRenewal($service, $invoice)) { return false; }
+        $clock = (array) data_get($vm->meta, 'provider_billing_observation');
+        if (self::aezaCutoff($service, $vm, $clock)?->timestamp !== $mark['due']) { return false; }
+        if (! $verify) { return true; }
+        $snapshot = app(\App\Services\Cloud\AezaClient::class)->serverStatus((string) $vm->provider_ref);
+        $raw = (array) ($snapshot['raw'] ?? []);
+        return ($snapshot['ok'] ?? false) === true && ($raw['identity_verified'] ?? false) === true
+            && in_array($snapshot['status'] ?? null, ['running', 'off'], true)
+            && self::aezaCutoff($service, $vm, $raw)?->timestamp === $mark['due']
+            && self::supplierDue($service->refresh(), $invoice->refresh());
+    }
+
     public static function domainDeadline(Domain $domain): ?Carbon
     {
         return $domain->expires_at?->copy()->utc();

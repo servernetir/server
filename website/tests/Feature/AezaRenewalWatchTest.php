@@ -157,6 +157,28 @@ class AezaRenewalWatchTest extends TestCase
         $this->assertCount(0, $this->seen);
     }
 
+    public function test_early_cutoff_requires_matching_clock_unpaid_invoice_and_fresh_get(): void
+    {
+        $terms = \App\Services\Billing\RenewalTerms::class;
+        $service = $this->service('2026-12-05');
+        $invoice = Invoice::create(['customer_id' => $service->customer_id, 'service_id' => $service->id,
+            'kind' => 'service', 'currency_code' => 'IRT', 'subtotal' => 100000, 'tax' => 0,
+            'total' => 100000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now(),
+            'due_at' => $terms::serviceDeadline($service)]);
+        $this->fake($service, 'active', '2026-12-05T15:03:17.000Z');
+        $this->artisan('aeza:renewal-watch')->assertSuccessful();
+        $this->assertSame('14:53:17', $invoice->refresh()->due_at->utc()->format('H:i:s'));
+        $this->assertSame('20:29:59', $terms::serviceDeadline($service->refresh())->format('H:i:s'));
+        $this->assertFalse($terms::supplierDue($service, $invoice));
+        Carbon::setTestNow('2026-12-05 14:55:00');
+        $this->assertTrue($terms::supplierDue($service, $invoice, true));
+        $this->fake($service, 'active', '2027-01-05T15:03:17.000Z');
+        $this->assertFalse($terms::supplierDue($service, $invoice, true));
+        $invoice->update(['paid' => 100000, 'status' => 'paid']);
+        $this->assertFalse($terms::supplierDue($service, $invoice));
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
     public function test_unpaid_service_stopped_by_supplier_is_suspended_without_alert_or_financial_change(): void
     {
         Carbon::setTestNow('2026-12-09 14:40:00');
