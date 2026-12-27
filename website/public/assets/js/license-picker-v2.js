@@ -17,10 +17,11 @@
   ip.addEventListener('input',validate);
   ip.addEventListener('change',validate);
   const checkout = one('form[data-prices]');
+  let refreshPrice = () => {};
   if (checkout) {
     const prices = JSON.parse(checkout.dataset.prices);
     const start = checkout.action;
-    const refreshPrice = () => {
+    refreshPrice = () => {
       const fields = new FormData(checkout);
       const amount = prices[fields.get('license')]?.[fields.get('term')];
       one('[data-total]').textContent = amount || checkout.dataset.unavailable;
@@ -74,6 +75,7 @@
     filters.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===group)));
     if (selected().hidden && visible.length) visible[0].querySelector('input').checked=true;
     refresh(false);
+    refreshPrice();
   }
   filters.forEach(btn=>btn.addEventListener('click',()=>{group=btn.dataset.filter;apply()}));
   one('.lc-empty button').addEventListener('click',()=>{search.value='';group='all';apply();search.focus()});
