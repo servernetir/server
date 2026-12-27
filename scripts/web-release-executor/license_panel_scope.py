@@ -1,0 +1,5 @@
+from reception_desk_scope import matches
+
+RELEASE = 'license-panel-20261227'
+PROFILE_DIGEST = '9ec43e33c79d0039910105e954827482f0ea74e42fa99f0c33203bc7848b9ff5'
+ROWS_DIGEST = 'f1fa237004d0f57284726e4a03af09eeaa77b0e32b9c14b27e66025cbd080d0f'
