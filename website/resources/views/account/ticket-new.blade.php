@@ -2,6 +2,7 @@
 @section('title', __('ui.tk_new').' — ServerNet')
 
 @section('panel')
+@php $quote = \App\Support\LicenseDirectory::inquiry(request()->query('license'), request()->query('term')); @endphp
 
 <div class="pnl-head">
   <div>
@@ -28,7 +29,7 @@
 
       <div class="tk-field">
         <label for="subject">{{ __('ui.tk_subject') }}</label>
-        <input type="text" id="subject" name="subject" maxlength="200" required value="{{ old('subject') }}">
+        <input type="text" id="subject" name="subject" maxlength="200" required value="{{ old('subject', $quote['subject'] ?? '') }}">
       </div>
 
       <div class="tk-two">
@@ -36,7 +37,7 @@
           <label for="department">{{ __('ui.tk_department') }}</label>
           <select id="department" name="department">
             @foreach(['technical','billing','sales'] as $d)
-              <option value="{{ $d }}" @selected(old('department')===$d)>{{ __('ui.tk_dep_'.$d) }}</option>
+              <option value="{{ $d }}" @selected(old('department', $quote ? 'sales' : 'technical')===$d)>{{ __('ui.tk_dep_'.$d) }}</option>
             @endforeach
           </select>
         </div>
@@ -53,7 +54,7 @@
       <div class="tk-field">
         <label for="body">{{ __('ui.tk_message') }}</label>
         <textarea id="body" name="body" rows="8" maxlength="5000" required
-                  placeholder="{{ __('ui.tk_body_ph') }}">{{ old('body') }}</textarea>
+                  placeholder="{{ __('ui.tk_body_ph') }}">{{ old('body', $quote['body'] ?? '') }}</textarea>
       </div>
 
       <label class="tk-file">
