@@ -100,7 +100,8 @@ class BaleExpenseEntryTest extends TestCase
         $this->post('/admin/finance', ['amount'=>'۳٬۱۰۱٬۰۰۰']+$data)->assertSessionHas('ok');
         $this->post('/admin/finance', ['amount'=>'٣,١٠١,٠٠٠']+$data)->assertSessionHasErrors('entry');
         $this->assertDatabaseCount('business_ledger', 1);
+        $this->assertSame('2026-10-23', BusinessEntry::sole()->occurred_at->toDateString());
         $this->assertDatabaseHas('business_ledger', ['kind'=>'expense','direction'=>'out','amount'=>3101000,
-            'occurred_at'=>'2026-10-23','category'=>'server','currency_code'=>'IRT','created_by'=>$admin->id,'note'=>$data['note']]);
+            'category'=>'server','currency_code'=>'IRT','created_by'=>$admin->id,'note'=>$data['note']]);
     }
 }

@@ -472,9 +472,6 @@ class AdminBaleRouter
                 $this->gate->clearFlow();
             }
             $this->expenseMenu();
-        } elseif (in_array($text, ['/cancel', 'لغو'], true)) {
-            $this->gate->clearFlow();
-            $this->replyToOwner('ثبت هزینه لغو شد.');
         } elseif ($this->anchor->ticketFrom($message) !== null) {
             $this->replyToOwner('هزینه ثبت نشد. مبلغ را جدا از پاسخ تیکت بفرستید یا /cancel را بزنید.');
         } else {

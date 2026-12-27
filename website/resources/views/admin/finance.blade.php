@@ -43,6 +43,12 @@
 @endunless
 
 @if($ready)
+  <style>
+    #fin-manual .ad-input{display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:5px}
+    #fin-manual label{min-width:0}
+    #fin-manual [hidden]{display:none}
+    #fin-manual summary::marker{color:var(--accent,#0891b2)}
+  </style>
   <details id="fin-manual" class="ad-panel" style="margin-bottom:16px" @if(old('kind')) open @endif>
     <summary class="ad-panel-h" style="cursor:pointer;display:list-item;padding:14px 18px">
       <strong>{{ __('finance_center.add_expense') }}</strong> · {{ __('finance_center.manual') }}
@@ -66,7 +72,7 @@
           </select>
         </label>
         <label>مبلغ (تومان)
-          <input type="text" name="amount" id="fin-amount" class="ad-input" dir="ltr" inputmode="numeric" placeholder="۳٬۱۰۱٬۰۰۰" value="{{ is_scalar(old('amount')) ? old('amount') : '' }}" required>
+          <input type="text" name="amount" id="fin-amount" class="ad-input" dir="ltr" inputmode="numeric" placeholder="۵۰۰٬۰۰۰" value="{{ is_scalar(old('amount')) ? old('amount') : '' }}" required>
         </label>
         <label>تاریخ
           <x-admin-jdate name="occurred_at" class="ad-input" :value="old('occurred_at', now('Asia/Tehran')->toDateString())" />
