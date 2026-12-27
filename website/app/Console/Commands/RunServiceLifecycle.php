@@ -154,6 +154,15 @@ class RunServiceLifecycle extends Command
         $daysLeft = (int) $today->diffInDays($due, false);
         $unpaid = $this->openInvoice($service);
         $supplierDue = $daysLeft >= 0 && RenewalTerms::supplierDue($service, $unpaid);
+        // Use the verified supplier calendar for advance notices only. Never enter
+        // the overdue branch based on a stale projection or a date without a time.
+        if ($daysLeft > 0 && $daysLeft <= 10 && $service->cloudPlan?->provider === 'aeza') {
+            $planned = RenewalTerms::plannedCutoff($service, $service->cloudInstance);
+            if ($planned && (!$unpaid || $unpaid->due_at?->eq($planned))) {
+                $noticeDay = $planned->copy()->timezone(RenewalTerms::timezone())->startOfDay();
+                $daysLeft = max(0, (int) $today->diffInDays($noticeDay, false));
+            }
+        }
         $dedicatedGpu = \App\Services\Cloud\RobotGpuSales::handles($service);
         if ($dedicatedGpu && $daysLeft < 0) {
             $outcome = app(\App\Services\Billing\RobotGpuExpiry::class)->expire($service, $dry);

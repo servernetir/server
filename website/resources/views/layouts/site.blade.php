@@ -88,6 +88,11 @@
         $detailRoute ? array_intersect_key($detailRoute->parameters(), array_flip($detailRoute->parameterNames())) : [],
     );
     $hrefLangUrls = match (true) {
+        // These translated category links carry the validated filter. Route-only
+        // equivalents would point users and crawlers at the unfiltered catalog.
+        !empty($categoryPage) && is_array($altUrls ?? null)
+            && request()->is('ai/models', '*/ai/models')
+            && ($altUrls[app()->getLocale()] ?? null) === $canonicalUrl => $altUrls,
         $isRealMarketHome && ($marketPage ?? 'home') !== 'home' => $marketAlternates,
         $isRealMarketHome, $isExistingHome => \App\Support\InternationalMarket::sharedHomeAlternateUrls(),
         request()->routeIs('vps.hourly', 'en.vps.hourly', 'tr.vps.hourly') => \App\Support\InternationalMarket::sharedPageAlternateUrls('hourly'),
@@ -98,6 +103,12 @@
         ! empty($altUrls) && is_array($altUrls) => $altUrls,
         default => \App\Support\PublicMenuPages::alternates() ?: $localeUrls,
     };
+    // A self alternate must resolve to the same public document, including its query.
+    $selfLocale = app()->getLocale();
+    if (isset($hrefLangUrls[$selfLocale]) && parse_url($canonicalUrl, PHP_URL_HOST) === parse_url(config('app.url'), PHP_URL_HOST)
+        && rtrim((string) parse_url($canonicalUrl, PHP_URL_PATH), '/') === rtrim(request()->getPathInfo(), '/')) {
+        $hrefLangUrls[$selfLocale] = $canonicalUrl;
+    }
 @endphp
 @foreach($hrefLangUrls as $langCode => $langUrl)
 <link rel="alternate" hreflang="{{ $langCode }}" href="{{ $langUrl }}">

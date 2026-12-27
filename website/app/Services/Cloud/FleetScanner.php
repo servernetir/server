@@ -85,7 +85,10 @@ class FleetScanner
             'at'      => $now->toIso8601String(),
         ];
 
-        Cache::forever(self::LAST_SCAN_KEY, $result);
+        // A targeted inspection must not replace the last global coverage receipt.
+        if (!$providers) {
+            Cache::forever(self::LAST_SCAN_KEY, $result);
+        }
 
         return $result;
     }

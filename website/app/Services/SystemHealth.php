@@ -281,6 +281,19 @@ class SystemHealth
             return $this->row('catalogue_refresh', true, 'ok', $title, 'درخواست همگام‌سازی ثبت نشده است.');
         }
         $status = $state['state'];
+        // Preserve the failed request receipt. Confirm a later catalog read independently.
+        if ($status === 'partial' && ($state['result']['failed_providers'] ?? []) === ['vpstc']
+            && is_string($state['finished_at'] ?? null)
+            && !in_array('vpstc', Cloud\CloudPricingSnapshot::pendingReads(), true)
+            && app(Cloud\CloudPricingSnapshot::class)->current('vpstc')) {
+            $plans = CloudPlan::where('provider', 'vpstc')->where('is_active', true);
+            $count = (clone $plans)->count();
+            if ($count > 0 && (clone $plans)->sellable()->where('synced_at', '>', Carbon::parse($state['finished_at']))
+                ->where('synced_at', '>=', now()->subDay())->where('synced_at', '<=', now())->count() === $count) {
+                return $this->row('catalogue_refresh', true, 'ok', $title,
+                    'پس از درخواست ناقص قبلی، قیمت و موجودی همهٔ پلن‌های فعال زیرساخت دوباره تأیید شده است.');
+            }
+        }
         $stalled = ($status === 'queued' && Carbon::parse($state['requested_at'])->addMinutes(15)->isPast())
             || ($status === 'running' && Carbon::parse($state['started_at'] ?? $state['requested_at'])->addHour()->isPast());
         $attention = $stalled || in_array($status, ['failed', 'partial', 'unavailable'], true);
