@@ -115,7 +115,7 @@ class RunServiceLifecycle extends Command
         AdminNotifier $admin,
         ProvisioningService $provisioner,
     ): void {
-        if ($service->hasUnverifiedBillingTerms()) { return; }
+        if ($service->hasUnverifiedBillingTerms() || \App\Services\Billing\RcOrders::pending($service)) { return; }
         $complimentary = app(ComplimentaryServices::class);
         if ($complimentary->applies($service)) {
             if (! $dry) {

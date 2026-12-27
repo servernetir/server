@@ -26,7 +26,8 @@ class DiscountEngine
         return DB::transaction(function () use ($invoice, $customer, $code) {
             // Consistent lock order: invoice -> campaign -> grant -> redemption.
             $i = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            if ((int) $i->customer_id !== (int) $customer->id || ! $customer->isActive()) {
+            if (\App\Services\Billing\RcOrders::managed($i->service)
+                || (int) $i->customer_id !== (int) $customer->id || ! $customer->isActive()) {
                 $this->fail('unknown');
             }
             if (app(\App\Services\Birthday\BirthdayInvoices::class)->hasDiscount($i)) {

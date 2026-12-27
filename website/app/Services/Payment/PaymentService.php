@@ -329,7 +329,9 @@ class PaymentService
                 // ۵۰۰ به مشتری، فاکتور پرداخت‌نشده، سرویس ساخته‌نشده — بدترین حالت.
                 // حالا خطا بلعیده و لاگ می‌شود و سرویس دستِ‌کم در صفِ تحویل می‌نشیند.
                 try {
-                    if ($service !== null && ! $service->isDead()) {
+                    if (\App\Services\Billing\RcOrders::managed($service)) {
+                        \App\Services\Billing\RcOrders::paid($service, $invoice);
+                    } elseif ($service !== null && ! $service->isDead()) {
                         // سرویسی که روی سروری تحویل می‌شود و هنوز ساخته نشده →
                         // «در انتظار تحویل»؛ کرونِ provision:run آن را می‌سازد و بعد
                         // فعال می‌کند. تمدیدِ سرویسِ ازقبل‌تحویل‌شده یا سرویسِ صرفاً
@@ -667,7 +669,7 @@ class PaymentService
             | تسویه‌ای که انجام شده را خراب کند.
             */
             if (($svcForTicket = $outcome->payment->invoice?->service) !== null) {
-                LicenseOrderTicket::openFor($svcForTicket);
+                if (!\App\Services\Billing\RcOrders::managed($svcForTicket)) LicenseOrderTicket::openFor($svcForTicket);
             }
 
             /*
@@ -704,7 +706,7 @@ class PaymentService
                     */
                     $svc = $outcome->payment->invoice?->service;
 
-                    if ($svc !== null && $svc->status === 'active' && $svc->next_due_at !== null
+                    if ($svc !== null && !\App\Services\Billing\RcOrders::managed($svc) && $svc->status === 'active' && $svc->next_due_at !== null
                         && ! app(VpsTcRenewal::class)->pending($svc)
                         && (! app(VpsTcRenewal::class)->applies($svc)
                             || (int) data_get($svc->provision_meta, 'vpstc_last_renewal.invoice_id') === (int) $outcome->payment->invoice_id)) {

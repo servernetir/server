@@ -129,6 +129,7 @@ class BirthdayInvoices
     /** Review can present a new quote; a POST can never silently increase the accepted amount. */
     public function prepare(Invoice $invoice, bool $review = false): void
     {
+        if (\App\Services\Billing\RcOrders::managed($invoice->service)) return;
         if (! Schema::hasTable('birthday_redemptions')) {
             return;
         }

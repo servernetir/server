@@ -53,6 +53,21 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
         });
 }
 
+Route::post('/services/licenses/checkout', [\App\Http\Controllers\LicenseCheckoutController::class, 'start'])
+    ->middleware('throttle:12,1')->name('licenses.start');
+
+foreach (['fa','en','tr'] as $lc) {
+    Route::prefix(($lc === 'fa' ? '' : $lc.'/').'account/licenses')
+        ->name(($lc === 'fa' ? '' : $lc.'.').'account.licenses.')
+        ->middleware(['locale:'.$lc, 'auth:customer', \App\Http\Middleware\EnsureCustomerActive::class,
+            \App\Http\Middleware\EnforceCustomerIp::class, 'throttle:30,1'])
+        ->controller(\App\Http\Controllers\LicenseCheckoutController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/order', 'order')->name('order')->middleware('throttle:6,1');
+            Route::post('/{service}/renew', 'renew')->whereNumber('service')->name('renew');
+        });
+}
+
 Route::middleware(['auth:web','admin','throttle:10,1'])->group(function () {
     Route::get('/admin/settings/licenses', [\App\Http\Controllers\Admin\RcLicenseController::class, 'show'])->name('admin.licenses');
     Route::post('/admin/settings/licenses', [\App\Http\Controllers\Admin\RcLicenseController::class, 'update']);

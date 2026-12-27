@@ -883,7 +883,7 @@ class PaymentController extends Controller
                 if ($fresh->kind === 'hosting_upgrade' && ($fresh->due_at === null || ! $fresh->due_at->isFuture())) {
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
-                if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($fresh)) {
+                if (\App\Services\Billing\RcOrders::blocked($fresh) || \App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($fresh)) {
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
                 app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($fresh);
@@ -1023,7 +1023,7 @@ class PaymentController extends Controller
             $outcome = DB::transaction(function () use ($invoice, $customerId, $code) {
                 /** @var Invoice $fresh */
                 $fresh = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
-                if ($fresh->kind === 'hosting_upgrade' && ($fresh->due_at === null || ! $fresh->due_at->isFuture())) {
+                if (\App\Services\Billing\RcOrders::managed($fresh->service) || ($fresh->kind === 'hosting_upgrade' && ($fresh->due_at === null || ! $fresh->due_at->isFuture()))) {
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
                 app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($fresh);
