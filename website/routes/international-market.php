@@ -26,6 +26,10 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
         });
 }
 
+// Optional server address is handled by the web CSRF middleware and a limited POST.
+Route::post('/services/licenses/quote', [\App\Http\Controllers\LicenseGuideController::class, 'draft'])
+    ->middleware('throttle:10,1')->name('licenses.draft');
+
 // Read-only software directory. Inquiry links use the existing authenticated sales form.
 foreach (['fa', 'en', 'tr', ...InternationalMarket::PILOT_LOCALES] as $language) {
     Route::get(($language === 'fa' ? '' : '/'.$language).'/services/licenses/{sku}',

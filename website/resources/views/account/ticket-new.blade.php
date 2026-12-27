@@ -2,7 +2,7 @@
 @section('title', __('ui.tk_new').' — ServerNet')
 
 @section('panel')
-@php $quote = \App\Support\LicenseDirectory::inquiry(request()->query('license'), request()->query('term')); @endphp
+@php $quote = \App\Support\LicenseDirectory::ticketDraft(); @endphp
 
 <div class="pnl-head">
   <div>

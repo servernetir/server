@@ -81,6 +81,51 @@ final class LicenseDirectory
         return ['subject' => $copy['quote'].' — '.$item, 'body' => $item."\n".$copy['request']];
     }
 
+    public static function ticketUrl(string $lang, string $sku, string $term, ?string $draft = null): string
+    {
+        $prefix = match ($lang) { 'fa' => '', 'tr' => 'tr.', default => 'en.' };
+        $params = ['license' => $sku, 'term' => $term, 'panel_lang' => $lang];
+        if ($draft !== null) {
+            $params['draft'] = $draft;
+        }
+
+        return 'https://console.servernet.cloud'.route($prefix.'account.ticket.new', $params, false);
+    }
+
+    public static function isPublicV4(mixed $ip): bool
+    {
+        return is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_GLOBAL_RANGE)
+            && (int) explode('.', $ip)[0] < 224;
+    }
+
+    public static function ticketDraft(): ?array
+    {
+        $sku = request()->query('license');
+        $term = request()->query('term');
+        $quote = self::inquiry($sku, $term);
+        $key = request()->query('draft');
+        if (!$quote || !is_string($key) || !preg_match('/\A[a-f0-9]{64}\z/', $key)) {
+            return $quote;
+        }
+        // Only the authenticated sales form may read the one-use, time-limited IP.
+        if (auth('customer')->check()) {
+            $cacheKey = 'license-quote:'.$key.':'.$sku.':'.$term;
+            $value = \Illuminate\Support\Facades\Cache::pull($cacheKey);
+            if (is_string($value)) {
+                try {
+                    $ip = \Illuminate\Support\Facades\Crypt::decryptString($value);
+                    if (self::isPublicV4($ip)) {
+                        $quote['body'] .= "\nIPv4: ".$ip;
+                    }
+                } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+                    // A missing/expired draft never prevents an ordinary inquiry.
+                }
+            }
+        }
+
+        return $quote;
+    }
+
     public static function page(?string $sku = null): View
     {
         $lang = app()->getLocale();
@@ -104,10 +149,8 @@ final class LicenseDirectory
         $selected = $entries[$sku] ?? null;
         $requests = [];
         if ($selected) {
-            $prefix = match ($lang) { 'fa' => '', 'tr' => 'tr.', default => 'en.' };
             foreach ([1 => 'one', 3 => 'three'] as $term => $key) {
-                $requests[$key] = 'https://console.servernet.cloud'.route($prefix.'account.ticket.new',
-                    ['license' => $sku, 'term' => $term, 'panel_lang' => $lang], false);
+                $requests[$key] = self::ticketUrl($lang, $sku, (string) $term);
             }
         }
 
