@@ -68,7 +68,7 @@ class AezaRenewalWatch extends Command
                 if (! $dry) { $this->releaseResumeBackoff($service, $instance); }
 
                 $paidThrough = RenewalTerms::serviceDeadline($service);
-                if ($instance->status === 'deleted' || $paidThrough === null) { continue; }
+                if ($instance->status === 'deleted' || $paidThrough === null || $paidThrough->isPast()) { continue; }
                 $gap = RenewalTerms::coverageSeconds($paidThrough->timestamp, $expires->timestamp);
                 $auto = data_get($instance->meta, 'provider_billing_observation.auto_prolong');
                 $localEnd = $expires->copy()->timezone(RenewalTerms::timezone())->toDateString();
