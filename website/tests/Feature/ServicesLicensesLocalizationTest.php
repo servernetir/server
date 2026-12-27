@@ -100,13 +100,6 @@ class ServicesLicensesLocalizationTest extends TestCase
 
     public function test_shared_catalog_template_renders_each_new_language_without_english_fallback(): void
     {
-        $expected = [
-            'ru' => ['Лицензии', 'без сложностей с зарубежной оплатой.', 'Ежемесячная лицензия', 'Местная оплата и автопродление', 'Можно ли активировать лицензию на сервере любого провайдера?'],
-            'az' => ['Lisenziyalar', 'xarici ödəniş çətinliyi olmadan.', 'Aylıq lisenziya', 'Yerli ödəniş və avtomatik yenilənmə', 'Lisenziyanı istənilən provayderin serverində aktivləşdirə bilərəm?'],
-            'fr' => ['Licences', 'sans les contraintes du paiement en devises.', 'Licence mensuelle', 'Paiement local et renouvellement automatique', 'Puis-je activer la licence sur le serveur de n’importe quel fournisseur ?'],
-            'ar' => ['التراخيص', 'من دون تعقيدات الدفع بالعملات الأجنبية.', 'ترخيص شهري', 'دفع محلي وتجديد تلقائي', 'هل يمكنني تفعيل الترخيص على خادم تابع لأي مزود؟'],
-        ];
-
         foreach (self::NEW_LOCALES as $locale) {
             $response = $this->get('/__test/services-licenses/'.$locale)->assertOk();
             $html = $response->getContent();
@@ -117,13 +110,12 @@ class ServicesLicensesLocalizationTest extends TestCase
             $this->assertSame(1, substr_count($html, '<h1'));
             $this->assertStringContainsString('id="pricing"', $html);
             $this->assertStringContainsString('id="faq"', $html);
-            $this->assertSame(8, substr_count($html, '<article class="plan'));
-            foreach ($expected[$locale] as $copy) {
-                $this->assertStringContainsString($copy, $decoded);
+            $this->assertSame(33, substr_count($html, 'data-sku="'));
+            $copy = require lang_path($locale.'/license-guide.php');
+            foreach (['heading','hint','quote','intro','status','notice','details'] as $key) {
+                $this->assertStringContainsString($copy[$key], $decoded);
             }
-            foreach (['Software licenses', 'without the forex hassle.', 'Monthly license', 'Local Billing, Auto-Renew', 'Can I activate on a server from any provider?'] as $fallback) {
-                $this->assertStringNotContainsString($fallback, $decoded);
-            }
+            $this->assertStringNotContainsString('order/license-', $html);
         }
     }
 

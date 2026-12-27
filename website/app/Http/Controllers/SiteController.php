@@ -235,6 +235,12 @@ class SiteController extends Controller
             }
         }
         $lines[] = '';
+        $lines[] = '## Shared server software licenses';
+        $lines[] = 'Quote requests only. No live prices, checkout or automatic activation.';
+        foreach (\App\Support\LicenseDirectory::urls() as $locale => $link) {
+            $lines[] = '- ['.trans('license-guide.heading', [], $locale).']('.$link.')';
+        }
+        $lines[] = '';
         $paymentGuides = CryptoVpsController::alternates();
         if ($paymentGuides !== []) {
             $lines[] = '## VPS pricing and crypto payments';
@@ -583,6 +589,11 @@ class SiteController extends Controller
         };
 
         $add('home');
+        foreach (array_keys(\App\Support\LicenseDirectory::ITEMS) as $sku) {
+            foreach (\App\Support\LicenseDirectory::urls($sku) as $href) {
+                $urls[] = ['loc' => $href, 'lastmod' => null];
+            }
+        }
         $add('crypto-hosting');
         // /domains صفحهٔ فرودِ «ثبت دامنه» با کلیدواژهٔ ارزشمند است و جا افتاده بود
         $add('domain.search');

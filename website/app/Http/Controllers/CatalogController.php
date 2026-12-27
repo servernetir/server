@@ -53,6 +53,10 @@ class CatalogController extends Controller
             return redirect()->to(lroute('gpu'), 301);
         }
 
+        if ($category === 'services' && $slug === 'licenses') {
+            return \App\Support\LicenseDirectory::page();
+        }
+
         if ($category === 'cloud' && $slug === 'n8n') {
             return app(ManagedN8nController::class)->landing();
         }

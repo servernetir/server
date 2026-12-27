@@ -101,15 +101,16 @@ class LicenseSalesTest extends TestCase
 
     /* ═══════════════ صفحه‌ی عمومی کاتالوگ ═══════════════ */
 
-    public function test_licenses_page_links_every_plan_to_our_own_store(): void
+    public function test_directory_links_to_inquiry_pages_even_when_legacy_plans_exist(): void
     {
         $this->seed4();
 
         $html = $this->get('/services/licenses')->assertOk()->getContent();
 
-        foreach (array_keys(LicenseProductSeeder::catalog()) as $slug) {
-            $this->assertStringContainsString('order/'.$slug, $html, "دکمه‌ی خرید {$slug} به فروشگاه خودمان نمی‌رود");
+        foreach (array_keys(\App\Support\LicenseDirectory::ITEMS) as $slug) {
+            $this->assertStringContainsString('services/licenses/'.$slug, $html);
         }
+        $this->assertStringNotContainsString('order/license-', $html);
 
         // هیچ ردی از سبد WHMCS بیرونی — همان شکاف قدیمی «pid placeholder»
         $this->assertStringNotContainsString('cart.php', $html);
@@ -153,11 +154,7 @@ class LicenseSalesTest extends TestCase
         $this->assertStringNotContainsString('cart.php', $html);
     }
 
-    /**
-     * قیمت نمایشی صفحه همان قیمت DB است (ویرایش مدیر بلافاصله اثر می‌کند) و
-     * دقیقاً از همان مسیر site_price که بقیه‌ی سایت — نه دو بار ضریب، نه صفر.
-     */
-    public function test_page_price_comes_from_the_database_not_config(): void
+    public function test_inquiry_only_directory_hides_old_database_and_config_prices(): void
     {
         $this->seed4();
         Product::where('slug', 'license-cpanel')->update(['price' => 1111110]);
@@ -165,8 +162,7 @@ class LicenseSalesTest extends TestCase
         $html = $this->get('/services/licenses')->assertOk()->getContent();
 
         app()->setLocale('fa');
-        $this->assertStringContainsString(site_price(['irt' => 1111110]), $html,
-            'قیمت ویرایش‌شده‌ی DB باید با همان فرمت site_price روی صفحه بیاید');
+        $this->assertStringNotContainsString(site_price(['irt' => 1111110]), $html);
         // و عدد قدیمی config دیگر روی صفحه نیست
         $this->assertStringNotContainsString(site_price(['irt' => 990000]), $html);
     }

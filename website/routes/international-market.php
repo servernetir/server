@@ -26,6 +26,14 @@ foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
         });
 }
 
+// Read-only software directory. Inquiry links use the existing authenticated sales form.
+foreach (['fa', 'en', 'tr', ...InternationalMarket::PILOT_LOCALES] as $language) {
+    Route::get(($language === 'fa' ? '' : '/'.$language).'/services/licenses/{sku}',
+        [\App\Http\Controllers\LicenseGuideController::class, 'show'])
+        ->where('sku', '[a-z0-9-]+')->middleware('locale:'.$language)
+        ->name(($language === 'fa' ? '' : $language.'.').'license.guide');
+}
+
 // The console cloud store in a pilot language: browse only (GET). Ordering
 // posts to the English console routes; the controller checks publication.
 foreach (InternationalMarket::PILOT_LOCALES as $marketLocale) {
