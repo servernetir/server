@@ -395,6 +395,22 @@ if (! function_exists('lroute')) {
     /** آدرس روت داخلی با پیشوند زبان جاری (fa بدون پیشوند، en./tr. با پیشوند) */
     function lroute(string $name, mixed $params = []): string
     {
+        if ($name === 'studio.download') {
+            $download = \App\Http\Controllers\Ai\StudioDownloadsController::link(app()->getLocale(), $params);
+            if ($download !== null) {
+                return $download;
+            }
+        }
+        // A public AI link carries the selected language to the host-only console
+        // session. Keep the existing authenticated routes and all form actions.
+        if ($name === 'account.ai' || ($name === 'account.security' && request()->routeIs('en.account.ai'))) {
+            $language = app()->getLocale();
+            if (in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)) {
+                $path = route('en.'.$name, $params, false);
+                return url()->query(\App\Http\Middleware\ConsoleHost::panelUrl($path), ['panel_lang' => $language]);
+            }
+        }
+
         if (($marketLocale = \App\Support\InternationalMarket::currentSharedHomeLocale()) !== null) {
             return \App\Support\InternationalMarket::sharedHomeLink($marketLocale, $name, $params);
         }
@@ -490,7 +506,7 @@ if (! function_exists('console_lroute')) {
         if ($name === 'account.cloud.store' && in_array($language, \App\Support\InternationalMarket::consoleStoreLocales(), true)) {
             return \App\Support\InternationalMarket::sharedHomeLink($language, $name, $params);
         }
-        if (in_array($name, ['login', 'register', 'account.home', 'account.order', 'account.topup', 'account.builder.checkout', 'account.domains.checkout'], true)
+        if (in_array($name, ['login', 'register', 'account.home', 'account.ai', 'account.order', 'account.topup', 'account.builder.checkout', 'account.domains.checkout'], true)
             && in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
             && ! request()->is('en/account', 'en/account/*', 'en/login*', 'en/register*')) {
             $path = url()->query('https://console.servernet.cloud'.$path, ['panel_lang' => $language]);

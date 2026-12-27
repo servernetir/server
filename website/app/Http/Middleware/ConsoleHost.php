@@ -218,6 +218,17 @@ class ConsoleHost
         }
 
         $response = $next($request);
+        // Authentication may redirect before SetLocale runs. Preserve the guard's
+        // intended destination, session and cookies. Only localize its login URL.
+        if ($request->isMethod('GET') && $response instanceof \Illuminate\Http\RedirectResponse
+            && $response->getStatusCode() === 302
+            && $request->routeIs('en.account.ai', 'tr.account.ai', 'en.account.security', 'tr.account.security')
+            && in_array($response->getTargetUrl(), [route('login'), route('en.login'), route('tr.login')], true)) {
+            $language = $request->query('panel_lang');
+            $params = in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
+                ? ['panel_lang' => $language] : [];
+            $response->setTargetUrl($request->routeIs('tr.*') ? route('tr.login') : route('en.login', $params));
+        }
         // پنل و ورود هیچ ارزش جستجویی ندارند
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
