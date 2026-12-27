@@ -46,7 +46,7 @@
 .lc-tray button{min-height:47px;background:#08685e;color:white}
 .lc-tray>small,.lc-tray>strong{grid-column:1/-1}.lc-tray>strong{color:#e36a4a}
 .lc-choice{align-self:center;gap:4px 14px;justify-content:space-between}.lc-choice bdi{display:block;font-weight:700;line-height:1.5}.lc-choice a{font-size:.85rem}
-.snl .lc-detail{padding:14px 2px;font-size:.95rem;min-height:3em}.snl .lc-jump{display:none}
+.snl .lc-detail{padding:14px 2px;font-size:.95rem;min-height:3em}.snl .lc-jump{display:none}.snl #selection{scroll-margin-top:114px}.lc-tile label input{z-index:1}
 .snl article,.snl #faq{margin-top:42px}
 .snl article>h2,.snl article>h3{margin:30px 0 14px}
 .lc-chapters,.lc-flow{margin:18px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0}

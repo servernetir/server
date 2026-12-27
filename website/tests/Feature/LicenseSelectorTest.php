@@ -20,7 +20,7 @@ final class LicenseSelectorTest extends TestCase
         $customer = Customer::create(['email'=>'draft@example.org','phone'=>'09121111111',
             'password'=>'test-only','status'=>'active','locale'=>'en']);
         $this->actingAs($customer, 'customer');
-        $path = '/services/licenses/quote';
+        $path = 'https://servernet.cloud/services/licenses/quote';
         $plain = $this->post($path, self::PICK)->assertStatus(303)->headers->get('Location');
         $this->assertSame('https://console.servernet.cloud/en/account/tickets/new?license=plesk-linux-vps&term=3&panel_lang=en', $plain);
         $draft = fn () => $this->post($path, self::PICK + ['server_ipv4'=>'8.8.8.8'])->assertStatus(303)->headers->get('Location');
