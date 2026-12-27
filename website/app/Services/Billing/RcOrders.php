@@ -3,10 +3,8 @@
 namespace App\Services\Billing;
 
 use App\Models\{Customer, Invoice, InvoiceItem, Service, Setting};
-use App\Services\Billing\RenewalTerms;
 use App\Support\LicenseDirectory;
 use Illuminate\Support\Facades\DB;
-use Throwable;
 
 final class RcOrders
 {
@@ -36,7 +34,7 @@ final class RcOrders
     }
 
     /** All writers serialize reservations on the single existing reseller credential row. */
-    private static function reserve(array $job, ?Service $renew = null): void
+    private static function reserve(array &$job, ?Service $renew = null): void
     {
         RcCatalog::check(Setting::whereKey('rclicense_token')->lockForUpdate()->first() !== null);
         $remaining = RcCatalog::available();
@@ -51,9 +49,10 @@ final class RcOrders
             if ($other['ip'] === $job['ip']) {
                 RcCatalog::check(!array_intersect(RcCatalog::members($job['sku']), RcCatalog::members($other['sku'])));
             }
-            if ($open || self::pending($service)) $remaining -= $other['cost'];
+            if (($open || self::pending($service)) && !($other['assisted'] ?? false)) $remaining -= $other['cost'];
         }
-        RcCatalog::check($remaining >= $job['cost']);
+        // Accept the order for staff fulfilment if confirmed supplier credit is already reserved.
+        $job['assisted'] = $remaining < $job['cost'];
     }
 
     public static function create(Customer $customer, array $quote, string $ip): Invoice
@@ -102,7 +101,7 @@ final class RcOrders
         $invoice = Invoice::create([
             'customer_id'=>$service->customer_id, 'service_id'=>$service->id, 'kind'=>'service',
             'currency_code'=>'IRT', 'subtotal'=>$total, 'tax'=>0, 'total'=>$total,
-            'paid'=>0, 'status'=>'unpaid', 'issued_at'=>now(), 'note'=>$title,
+            'paid'=>0, 'status'=>'unpaid', 'issued_at'=>now(), 'note'=>$title."\n".trans('rc-license.manual', [], $job['language']),
             'due_at'=>isset($job['remote']) ? max(now()->addDay(), $service->next_due_at->copy()->endOfDay()) : now()->addDay(),
         ]);
         InvoiceItem::create(['invoice_id'=>$invoice->id, 'title'=>$title, 'description'=>$job['ip'],
@@ -130,7 +129,7 @@ final class RcOrders
         if (!$invoice->service_id || !self::managed($service = Service::find($invoice->service_id))) return false;
         $job = self::job($service);
         return !self::matches($service, $invoice) || $job['state'] !== 'invoice'
-            || !$invoice->due_at?->isFuture() || RcCatalog::available() < $job['cost'];
+            || !$invoice->due_at?->isFuture() || RcCatalog::available() === null;
     }
 
     public static function paid(Service $service, Invoice $invoice): void
@@ -138,7 +137,8 @@ final class RcOrders
         $job = self::job($service);
         if (($job['invoice'] ?? null) !== (int) $invoice->id || $job['state'] !== 'invoice') return;
         $job['state'] = self::matches($service, $invoice) && $invoice->status === 'paid'
-            && $invoice->due() === 0 && (int) $invoice->paid === $job['total'] ? 'paid' : 'review';
+            && $invoice->due() === 0 && (int) $invoice->paid === $job['total'] ? (($job['assisted'] ?? false) ? 'review' : 'paid') : 'review';
+        if ($job['state'] === 'review') $job['reason'] = ($job['assisted'] ?? false) ? 'capacity' : 'payment';
         self::save($service, $job, isset($job['remote']) ? [] : ['status'=>'awaiting_provision','provision_status'=>'manual']);
     }
 }

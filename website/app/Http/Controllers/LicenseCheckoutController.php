@@ -31,7 +31,7 @@ final class LicenseCheckoutController extends Controller
         $ip = $request->input('server_ipv4');
         abort_unless(is_string($lang) && isset(LicenseDirectory::urls()[$lang])
             && LicenseDirectory::inquiry($sku, $term) && LicenseDirectory::isPublicV4($ip), 422);
-        abort_unless(RcCatalog::available() >= RcCatalog::OFFERS[$sku][1] * (int) $term, 409);
+        abort_unless(RcCatalog::available() !== null, 409);
         $token = bin2hex(random_bytes(32));
         abort_unless(Cache::put('rc-draft:'.$token, Crypt::encrypt(compact('lang','sku','term','ip')), 600), 503);
         return redirect()->away($this->url($lang, ['draft'=>$token]), 303)
@@ -61,7 +61,7 @@ final class LicenseCheckoutController extends Controller
                 $draft = Crypt::decrypt($encrypted);
                 RcCatalog::check($draft['lang'] === $lang);
                 $offer = RcCatalog::quote($draft['sku'], (int) $draft['term'], $lang);
-                RcCatalog::check(RcCatalog::available() >= $offer['cost']);
+                RcCatalog::check(RcCatalog::available() !== null);
                 $nonce = bin2hex(random_bytes(24));
                 $ip = $draft['ip'];
                 $request->session()->put('license_checkout', compact('nonce','owner','offer','ip') + ['until'=>now()->timestamp+600]);

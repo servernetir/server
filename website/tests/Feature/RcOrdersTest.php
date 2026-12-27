@@ -245,10 +245,49 @@ final class RcOrdersTest extends TestCase
         $this->assertNull(RenewalTerms::ensureInvoice($service));
     }
 
+    public function test_all_terms_can_be_ordered_and_paid_assisted_orders_never_auto_replay(): void
+    {
+        $i = 0;
+        foreach (RcCatalog::OFFERS as $sku=>$spec) {
+            foreach ([1,3] as $term) {
+                $invoice = RcOrders::create($this->buyer,RcCatalog::quote($sku,$term,'en'),'8.8.4.'.(++$i));
+                $this->assertTrue($invoice->isPayable(), $sku);
+                $this->assertStringContainsString(trans('rc-license.manual', [], 'en'),$invoice->note);
+            }
+        }
+        $this->assertDatabaseCount('invoices',66);
+        $this->assertTrue(RcOrders::job($invoice->service)['assisted']);
+        $payment = Payment::create(['customer_id'=>$this->buyer->id,'invoice_id'=>$invoice->id,'currency_code'=>'IRT',
+            'amount'=>$invoice->total,'status'=>'pending','gateway'=>'credit']);
+        app(PaymentService::class)->settleConfirmed($payment,'limited-credit');
+        $this->assertSame('review',RcOrders::job($invoice->fresh()->service)['state']);
+        $this->assertSame('capacity',RcOrders::job($invoice->fresh()->service)['reason']);
+        $this->funds = 50000;
+        app(RcWorker::class)->run();
+        $this->assertSame(0,$this->writes);
+        $this->assertNull($invoice->fresh()->service->next_due_at);
+        $this->get('/en/account/licenses')->assertOk()->assertSee('Support review');
+        $this->actingAs(\App\Models\User::create(['role'=>'admin','email'=>'admin@example.org','name'=>'QA','password'=>'test']), 'web');
+        $this->get('https://console.servernet.cloud/admin/settings/licenses')->assertOk()->assertSee($invoice->service->domain);
+    }
+
+    public function test_launch_records_manual_fallback_consent_and_pause_closes_checkout(): void
+    {
+        Setting::put('rclicense_sales','0');
+        $this->actingAs(\App\Models\User::create(['role'=>'admin','email'=>'admin@example.org','name'=>'QA','password'=>'test']), 'web');
+        $page = 'https://console.servernet.cloud/admin/settings/licenses';
+        $this->post($page, ['action'=>'enable'])->assertStatus(422);
+        $this->post($page, ['action'=>'enable','verified'=>1])->assertRedirect();
+        $this->assertSame(800,RcCatalog::available());
+        $this->post($page, ['action'=>'pause'])->assertRedirect();
+        $this->assertNull(RcCatalog::available());
+        $this->assertSame(0,$this->writes);
+    }
+
     public function test_duplicate_component_short_wallet_and_paused_sales_do_not_charge(): void
     {
         $first = $this->buy();
-        foreach ([['cpanel',1],['cpanel-vps-lite',1],['plesk-linux-vps-bundle',3]] as [$sku,$months]) {
+        foreach ([['cpanel',1],['cpanel-vps-lite',1]] as [$sku,$months]) {
             try {
                 RcOrders::create($this->buyer,RcCatalog::quote($sku,$months,'en'),'8.8.8.8');
                 $this->fail('unexpected invoice');
@@ -265,6 +304,7 @@ final class RcOrdersTest extends TestCase
         $this->assertSame(0,$this->writes);
         $this->funds = 800;
         app(RcWorker::class)->run();
-        $this->assertSame(1,$this->writes);
+        $this->assertSame(0,$this->writes);
+        $this->assertSame('preflight',RcOrders::job($first->fresh()->service)['reason']);
     }
 }

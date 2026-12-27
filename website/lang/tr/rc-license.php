@@ -19,4 +19,8 @@ return [
     'expires' => 'Bitiş tarihi',
     'error' => 'Seçim kullanılamıyor veya süresi doldu. Fiyatı, IP adresini ve önceki siparişleri kontrol edin ya da teklif isteyin.',
     'quote' => 'Teklif iste',
+    'buy' => 'Paylaşımlı sunucu lisansı satın al',
+    'manual' => 'Ödeme sonrası lisansın etkinleştirilmesini kontrol ederiz. Otomatik işlem tamamlanamazsa destek ekibimiz siparişi elle işler. Teslimat zaman alabilir.',
+    'invalid' => 'Geçerli bir genel IPv4 adresi girin.',
+    'rate' => 'Yenileme fiyatı, fatura düzenlendiği tarihteki kur üzerinden hesaplanır.',
 ];

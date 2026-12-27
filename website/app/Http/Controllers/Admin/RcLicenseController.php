@@ -17,7 +17,7 @@ final class RcLicenseController extends Controller
             'connected'=>filled(Setting::getSecret('rclicense_token')),
             'enabled'=>RcCatalog::enabled(),
             'status'=>session('rc_check'),
-            'review'=>RcOrders::services()->whereIn('provision_meta->rc->state', ['dispatching','review','paid'])->count(),
+            'review'=>RcOrders::services()->whereIn('provision_meta->rc->state', ['dispatching','review','paid'])->oldest('updated_at')->paginate(30),
         ])->withHeaders(['Cache-Control'=>'private, no-store','Referrer-Policy'=>'no-referrer']);
     }
 
@@ -38,7 +38,7 @@ final class RcLicenseController extends Controller
             $result = Cache::lock('rclicense.worker', 600)->get(function () use ($key,$action,$gateway) {
                 $connect = $action === 'connect';
                 if ($connect) RcCatalog::check(is_string($key) && filled($key) && !RcCatalog::enabled()
-                    && !RcOrders::services()->exists());
+                    && !filled(Setting::getSecret('rclicense_token')) && !RcOrders::services()->exists());
                 $balance = $gateway->inspect($connect ? $key : null);
                 if ($connect) {
                     DB::transaction(function () use ($key) {
@@ -51,7 +51,7 @@ final class RcLicenseController extends Controller
                     RcCatalog::quote('cpanel', 1, 'fa');
                     Setting::put('rclicense_sales','1');
                 }
-                Cache::put('rclicense.available', $balance, 150);
+                Cache::put('rclicense.available', $balance, 900);
                 return ['balance'=>number_format($balance/100, 2)];
             });
             return $back->with('rc_check', $result ?: ['error'=>true]);

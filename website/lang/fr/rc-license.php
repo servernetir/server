@@ -19,4 +19,8 @@ return [
     'expires' => 'Expiration',
     'error' => 'Ce choix est indisponible ou a expiré. Vérifiez le prix, l’adresse IP et les commandes en cours ou demandez un devis.',
     'quote' => 'Demander un devis',
+    'buy' => 'Acheter une licence serveur partagée',
+    'manual' => 'Nous vérifions l’activation après paiement. Si elle échoue, notre équipe traite la commande manuellement. La livraison peut prendre plus de temps.',
+    'invalid' => 'Saisissez une adresse IPv4 publique valide.',
+    'rate' => 'Le renouvellement est calculé au taux en vigueur à la date de facturation.',
 ];

@@ -15,30 +15,41 @@ final class RcWorker
     {
         if (!RcCatalog::enabled()) return;
         Cache::lock('rclicense.worker', 600)->get(function () {
-            try {
-                $balance = $this->gateway->inspect();
-                Cache::put('rclicense.available', $balance, 150);
-                foreach (RcOrders::services()->whereIn('provision_meta->rc->state', ['paid','dispatching','invoice','review'])
-                    ->orderBy('id')->lazyById(50) as $service) {
-                    $job = RcOrders::job($service);
-                    if (in_array($job['state'], ['dispatching','review'], true)) {
-                        if ($service->updated_at->lt(now()->subMinutes(5))) $this->alert($service->id);
-                        continue;
-                    }
-                    if ($job['state'] === 'invoice') {
-                        if (!Invoice::whereKey($job['invoice'])->where('status','paid')->exists()) continue;
-                        // Recovery after an interrupted payment callback.
-                        DB::transaction(function () use ($service, $job) {
-                            $invoice = Invoice::whereKey($job['invoice'])->lockForUpdate()->firstOrFail();
-                            RcOrders::paid(Service::lockForUpdate()->findOrFail($service->id), $invoice);
-                        });
-                    }
-                    $this->dispatch($service->id);
-                    break;
+            if (!Cache::has('rclicense.available')) {
+                try {
+                    Cache::put('rclicense.available', $this->gateway->inspect(), 900);
+                } catch (Throwable) {
+                    ErrorTracker::noteOnce('billing', 'License catalog unavailable. Check credentials and supplier rates.', 900, [], false);
                 }
-            } catch (Throwable) {
-                Cache::forget('rclicense.available');
-                ErrorTracker::noteOnce('billing', 'License preflight failed. Check balance, exchange rate and catalog.', 900, [], false);
+            }
+            foreach (RcOrders::services()->whereIn('provision_meta->rc->state', ['paid','dispatching','invoice','review'])
+                ->orderBy('id')->lazyById(50) as $service) {
+                $job = RcOrders::job($service);
+                if (in_array($job['state'], ['dispatching','review'], true)) {
+                    if ($job['state'] === 'review' || $service->updated_at->lt(now()->subMinutes(5))) $this->alert($service->id);
+                    continue;
+                }
+                if ($job['state'] === 'invoice') {
+                    if (!Invoice::whereKey($job['invoice'])->where('status','paid')->exists()) continue;
+                    DB::transaction(function () use ($service, $job) {
+                        $invoice = Invoice::whereKey($job['invoice'])->lockForUpdate()->firstOrFail();
+                        RcOrders::paid(Service::lockForUpdate()->findOrFail($service->id), $invoice);
+                    });
+                }
+                try {
+                    $this->dispatch($service->id);
+                } catch (Throwable) {
+                    // Only mark an unclaimed paid job as not sent. Never reset a dispatch fence.
+                    DB::transaction(function () use ($service, $job) {
+                        $locked = Service::lockForUpdate()->findOrFail($service->id);
+                        $current = RcOrders::job($locked);
+                        if ($current['state'] === 'paid' && $current['invoice'] === $job['invoice']) {
+                            RcOrders::save($locked, ['state'=>'review','reason'=>'preflight'] + $current);
+                        }
+                    });
+                    $this->alert($service->id);
+                }
+                break;
             }
         });
     }
@@ -68,7 +79,7 @@ final class RcWorker
             return $current;
         });
         if (!$job) return;
-        Cache::forget('rclicense.available');
+        Cache::put('rclicense.available', max(0, (int) RcCatalog::available() - $job['cost']), 120);
         try {
             // Persisted dispatching fence survives process death. No automatic replay.
             $remote = $this->gateway->issue($job);

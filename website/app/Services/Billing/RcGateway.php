@@ -62,7 +62,9 @@ final class RcGateway
 
     public function preflight(array $job): void
     {
-        RcCatalog::check($this->inspect() >= $job['cost']);
+        $balance = $this->inspect();
+        \Illuminate\Support\Facades\Cache::put('rclicense.available', $balance, 900);
+        RcCatalog::check($balance >= $job['cost']);
         if (!isset($job['remote'])) return;
         $remote = $job['remote'];
         RcCatalog::check(self::date($remote['expiry'])->lte(now('UTC')->addDays(7)));

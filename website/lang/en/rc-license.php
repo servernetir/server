@@ -19,4 +19,8 @@ return [
     'expires' => 'Expires',
     'error' => 'This selection is unavailable or has expired. Check the price, IP and existing orders or request a quote.',
     'quote' => 'Request a quote',
+    'buy' => 'Buy shared server licenses',
+    'manual' => 'We check issuance after payment. If automation cannot complete your order, support will process it manually. Delivery may take longer.',
+    'invalid' => 'Enter a valid public IPv4 address.',
+    'rate' => 'Renewal prices are calculated at the current rate when the invoice is issued.',
 ];

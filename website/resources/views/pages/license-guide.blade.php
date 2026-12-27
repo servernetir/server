@@ -8,16 +8,22 @@
   $orderText = trans('rc-license', [], $lang);
   $funds = \App\Services\Billing\RcCatalog::available();
   $rate = $funds !== null ? app(\App\Services\ExchangeRate::class)->toToman('USD') : null;
-  if ($rate && $funds > 0) {
+  if ($rate && $funds !== null) {
       foreach ($entries as $key=>$entry) {
           foreach ([1,3] as $months) {
               $retail = \App\Services\Billing\RcCatalog::retail($key, $months, $lang, $rate);
-              $prices[$key][$months] = $retail['cost'] <= $funds
-                  ? \App\Services\Billing\RcCatalog::display($retail) : null;
+              $prices[$key][$months] = \App\Services\Billing\RcCatalog::display($retail);
           }
       }
       $t['status'] = $orderText['intro'];
-      $u['privacy'] = $orderText['intro'];
+      $t['title'] = $t['quote'] = $orderText['buy'];
+      $t['intro'] = $orderText['intro'];
+      $t['details'] = $u['guide'];
+      $u['before'] = $u['test'];
+      $u['invalid'] = $orderText['invalid'];
+      $u['how'] = $orderText['buy'];
+      $u['renew'] = $orderText['rate'].' '.$orderText['renewal'];
+      $u['demo'] = $u['privacy'] = $orderText['manual'];
       $u['next'] = $orderText['next'];
       $u['addr'] = $orderText['addr'];
   }
@@ -73,7 +79,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/license-picker-v2.css') }}">
 <script type="application/ld+json" data-license-schema>{!! json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
 <script type="application/ld+json" data-license-questions>{!! json_encode($faq, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
-<script src="{{ asset('assets/js/license-picker-v2.js').($prices ? '?rc=1' : '') }}" defer></script>
+<script src="{{ asset('assets/js/license-picker-v2.js').($prices ? '?rc=2' : '') }}" defer></script>
 @endpush
 @section('content')
 <div class="snl" data-license-directory>
@@ -148,7 +154,9 @@
       <a class="lc-jump" href="#selection" hidden><bdi></bdi> · {{ $u['next'] }} ↓</a>
       <aside class="lc-tray" id="selection">
         <div class="lc-choice" aria-live="polite">
-          <div><small>{{ $u['item'] }}</small><bdi data-picked>{{ $entries[$initial]['label'] }}</bdi></div>
+          <div><small>{{ $u['item'] }}</small><bdi data-picked>{{ $entries[$initial]['label'] }}</bdi>
+            @if($prices)<output data-total dir="auto" style="display:block;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ $prices[$initial][1] }}</output>@endif
+          </div>
           @unless($selected)<a data-guide href="{{ $entries[$initial]['url'] }}">{{ $t['details'] }}</a>@endunless
         </div>
         <label class="lc-term">{{ $u['term'] }}
@@ -157,9 +165,8 @@
           </select>
         </label>
         <label class="lc-ip">{{ $u['addr'] }}
-          <input dir="ltr" type="text" @required($prices) name="server_ipv4" maxlength="15" inputmode="decimal" autocomplete="off" placeholder="IPv4" aria-describedby="lc-help" data-error="{{ $u['invalid'] }}">
+          <input dir="ltr" type="text" @required(!empty($prices)) name="server_ipv4" maxlength="15" inputmode="decimal" autocomplete="off" placeholder="IPv4" aria-describedby="lc-help" data-error="{{ $u['invalid'] }}">
         </label>
-        @if($prices)<output data-total dir="auto">{{ $prices[$initial][1] ?? $orderText['quote'] }}</output>@endif
         <button type="submit"><span data-next-text>{{ $u['next'] }}</span> <span aria-hidden="true">↗</span></button>
         <small id="lc-help">{{ $u['privacy'] }}</small>
         @if(session('invalid_license_ip'))<strong role="alert">{{ $u['invalid'] }}</strong>@endif
@@ -215,7 +222,7 @@
     <ol class="lc-flow">
       <li><b>{{ $u['picker'] }}</b><p>{{ $t['hint'] }}</p></li>
       <li><b>{{ $u['next'] }}</b><p>{{ $u['demo'] }}</p></li>
-      <li><b>{{ $t['quote'] }}</b><p>{{ $u['renew'] }}</p></li>
+      <li><b>{{ $prices ? $orderText['renew'] : $t['quote'] }}</b><p>{{ $u['renew'] }}</p></li>
     </ol>
   </article>
   <section id="faq">
@@ -228,7 +235,7 @@
     <strong>{{ $heading }}</strong>
     <div class="lc-actions">
       @forelse($requests as $term => $href)
-        <a rel="nofollow" href="{{ $href }}">{{ $t['quote'] }} · {{ $t[$term] }}</a>
+        <a rel="nofollow" href="{{ $href }}">{{ $orderText['quote'] }} · {{ $t[$term] }}</a>
       @empty
         <a href="#builder">{{ $u['picker'] }} ↑</a>
       @endforelse

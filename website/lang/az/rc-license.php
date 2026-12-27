@@ -19,4 +19,8 @@ return [
     'expires' => 'Bitmə tarixi',
     'error' => 'Seçim əlçatan deyil və ya müddəti bitib. Qiyməti, IP ünvanını və sifarişləri yoxlayın və ya qiymət sorğusu göndərin.',
     'quote' => 'Qiymət soruş',
+    'buy' => 'Paylaşılan server lisenziyası al',
+    'manual' => 'Ödənişdən sonra lisenziyanın aktivləşməsini yoxlayırıq. Avtomatik proses başa çatmasa, dəstək komandası sifarişi əl ilə icra edəcək. Çatdırılma vaxt apara bilər.',
+    'invalid' => 'Etibarlı açıq IPv4 ünvanı daxil edin.',
+    'rate' => 'Yeniləmə qiyməti hesab-faktura verilən günün məzənnəsi ilə hesablanır.',
 ];

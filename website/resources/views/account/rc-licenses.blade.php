@@ -19,6 +19,7 @@
       <p>IPv4 · <bdi>{{ $quote['ip'] }}</bdi></p>
       <strong>{{ $copy['total'] }} · <bdi>{{ \App\Services\Billing\RcCatalog::display($quote) }}</bdi></strong>
       <p>{{ $guides['notice'] }}</p>
+      <p><strong>{{ $copy['manual'] }}</strong> {{ $copy['rate'] }}</p>
       <label><input type="checkbox" required value="1" name="confirm"> {{ $copy['consent'] }}</label>
       <p><button type="submit" style="background:#03645b;color:white;padding:.7rem 1rem;border:0;border-radius:.75rem">{{ $copy['confirm'] }}</button></p>
     </form>
