@@ -31,6 +31,9 @@ class AiStudioShowcaseTest extends TestCase
             $this->assertStringContainsString('<html lang="'.$locale.'" dir="'.(in_array($locale, ['fa','ar']) ? 'rtl' : 'ltr').'"', $html);
             $this->assertSame(1, substr_count($html, '<h1'));
             $page = explode('data-ai-showcase>', $html, 2)[1];
+            $this->assertStringContainsString('id="sa-stop" aria-label="', $page);
+            $this->assertStringContainsString('class="sa-waves"', $page);
+            $this->assertStringContainsString('id="sa-lightline"', $page);
             $studio = strpos($page, 'href="https://studio.servernet.cloud/"');
             $this->assertNotFalse($studio);
             foreach (['id="ai-platform"', '/ai/models"', '/ai/docs"', '/ai/compare"', '/webtools/ai-token-cost"', 'id="ai-examples"'] as $marker) {
