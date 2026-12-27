@@ -46,6 +46,8 @@ final class RcOrdersTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $pilot = ['ru','az','ar','fr'];
+        config(['international-market.home_only_locales'=>$pilot,'international-market.shared_products_locales'=>$pilot]);
         $this->buyer = Customer::create(['email'=>'rc@example.org','phone'=>'09122222222',
             'password'=>'test-only','status'=>'active','locale'=>'en']);
         $this->actingAs($this->buyer,'customer');
@@ -107,6 +109,8 @@ final class RcOrdersTest extends TestCase
     public function test_every_market_has_private_confirmation_and_only_server_priced_orders(): void
     {
         foreach (['en','ru','tr','fa','az','fr','ar'] as $i=>$lang) {
+            $this->travel(65)->seconds();
+            Cache::put('rclicense.available',800,150);
             $ip = '8.8.4.'.($i+1);
             $data = ['language'=>$lang,'server_ipv4'=>$ip,'license'=>'softaculous','term'=>'1'];
             $this->get('https://servernet.cloud'.($lang==='fa'?'':'/'.$lang).'/services/licenses')
