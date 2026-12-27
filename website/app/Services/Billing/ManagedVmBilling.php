@@ -52,6 +52,9 @@ final class ManagedVmBilling
     /** A late stop may be observed after the invoice was settled. */
     public static function pending(Service $service): bool
     {
+        if (isset($service->provision_meta['managed_endpoint'], $service->provision_meta['endpoint_hold'])) {
+            return true;
+        }
         $pin = data_get($service->provision_meta, 'billing_vm');
         return is_array($pin) && is_int($pin['instance'] ?? null)
             && CloudInstance::whereKey($pin['instance'])->whereNull('service_id')

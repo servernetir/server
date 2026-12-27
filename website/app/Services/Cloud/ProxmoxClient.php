@@ -1205,6 +1205,34 @@ class ProxmoxClient implements CloudProvider
 
     // ───────────────────────── چرخهٔ عمر ─────────────────────────
 
+    /** No QEMU fallback. Recheck the exact SFTP container before every operation. */
+    public function billingContainer(array $pin, ?string $target = null): string
+    {
+        $ref = $pin['ref'] ?? '';
+        if (! is_string($ref) || ! ctype_digit($ref) || ! $this->isConfigured()
+            || ! is_string($pin['node'] ?? null) || ! preg_match('/^[a-zA-Z0-9_-]+$/D', $pin['node'])) {
+            return 'unknown';
+        }
+        $path = '/nodes/'.$pin['node'].'/lxc/'.$ref;
+        $r = $this->req('GET', $path.'/config');
+        $config = $r['body']['data'] ?? [];
+        $tags = explode(';', $config['tags'] ?? '');
+        if (! $r['ok'] || ! is_string($config['net0'] ?? null) || ! is_string($config['rootfs'] ?? null)
+            || isset($config['lock']) || ! empty($config['template'])
+            || ($config['hostname'] ?? null) !== $pin['name']
+            || ! in_array('sftp', $tags, true) || ! in_array(strtolower($pin['code']), $tags, true)
+            || ! hash_equals($pin['identity'], hash('sha256', $config['net0'].'|'.$config['rootfs']))) {
+            return 'unknown';
+        }
+        $state = $this->req('GET', $path.'/status/current');
+        $status = $state['body']['data']['status'] ?? null;
+        if (! $state['ok'] || ! in_array($status, ['running', 'stopped'], true)) { return 'unknown'; }
+        if ($target === null || $status === $target) { return $status; }
+        if (! in_array($target, ['running', 'stopped'], true)) { return 'unknown'; }
+        $r = $this->req('POST', $path.'/status/'.($target === 'running' ? 'start' : 'shutdown'));
+        return $r['ok'] ? 'pending' : 'unknown';
+    }
+
     public function power(string $ref, string $action, bool $trackBilling = false): array
     {
         // «خاموش» را نرم (ACPI shutdown) می‌فرستیم نه هارد؛ مثلِ هتزنر، تا
