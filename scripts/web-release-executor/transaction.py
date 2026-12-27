@@ -127,6 +127,7 @@ import renewal_coverage_scope as renewal_coverage
 import store_cpu_scope as store_cpu
 import rc_directory_scope as rc_directory
 import license_studio_scope as license_studio
+import license_connect_scope as license_connect
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
 import ai_showcase_scope as ai_showcase
@@ -401,6 +402,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_rc_directory_transaction_scope')
     if release == license_studio.RELEASE and not license_studio.matches(rows, license_studio.ROWS_DIGEST):
         raise ReleaseError('invalid_license_studio_transaction_scope')
+    if release == license_connect.RELEASE and not license_connect.matches(rows, license_connect.ROWS_DIGEST):
+        raise ReleaseError('invalid_license_connect_transaction_scope')
     if release == health_recovery.RELEASE and not health_recovery.matches(rows, health_recovery.ROWS_DIGEST):
         raise ReleaseError('invalid_health_recovery_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
