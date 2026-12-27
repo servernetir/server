@@ -27,8 +27,8 @@ BEFORE = {
     "transaction.py": "050b5a78c9949b1974613fd415b83b95d9c7e9ac7cd336dc68f324a413b7f136"
 }
 AFTER = {
-    "license-sales-20261227-profile.json": "886287591e76a0edc13428ba0f853122fe39302e1384db8fb5014be9c23fe48c",
-    "license_sales_scope.py": "2127f8b9681b1019416375e4fc942e699b9a44da0e14a61e3efad9fd6e9f4ebe",
+    "license-sales-20261227-profile.json": "efcb835eb43cfa2e6e95d660200b11395e6d421a25251508e972036878dea1ff",
+    "license_sales_scope.py": "ad9a24578361298ac1a35c5053efb636444233363b457e8545e257c3a7f281ef",
     "bundle.py": "d25a5b0ab14776c9c13b745949571ff39da98b5128553eedebc67e6fdd247ac0",
     "release_operator.py": "75c282c4f6e7f0de070a9cbba23eec11cf23d15ef15366ab199166e72f4a835f",
     "transaction.py": "751daba2f4ec01f3acf0b2c4687077ebca5e400facaaa49c4bb49d906b075f6f"
