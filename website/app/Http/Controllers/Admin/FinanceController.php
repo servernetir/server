@@ -10,6 +10,8 @@ use App\Services\Finance\BusinessLedger;
 use App\Services\Finance\FinanceFilter;
 use App\Services\Finance\FinanceControlCenter;
 use App\Support\FinanceDates;
+use App\Support\ManualToman;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -200,7 +202,13 @@ class FinanceController extends Controller
     public function store(Request $request): RedirectResponse
     {
         FinanceDates::normalize($request, ['occurred_at']);
+        $amount = ManualToman::parse($request->input('amount'));
+        if ($amount === null) {
+            return back()->withInput()->withErrors(['amount' => __('finance_center.whole_toman')]);
+        }
+        $request->merge(['amount' => $amount]);
         $data = $request->validate([
+            'entry_key' => ['sometimes', 'required', 'uuid'],
             'kind' => ['required', 'in:capital,expense,withdrawal,tax_paid'],
             'amount' => ['required', 'integer', 'min:1'],
             'category' => ['nullable', 'in:'.implode(',', BusinessLedger::EXPENSE_CATEGORIES)],
@@ -214,6 +222,11 @@ class FinanceController extends Controller
         // دسته فقط برای هزینه معنی دارد
         $category = $data['kind'] === 'expense' ? ($data['category'] ?? 'other') : null;
 
+        // One submission per rendered form, even when a browser repeats the POST.
+        $key = isset($data['entry_key']) ? 'finance:manual:'.$request->user()->id.':'.$data['entry_key'] : null;
+        if ($key && !Cache::add($key, true, now()->addDay())) {
+            return back()->withErrors(['entry' => __('finance_center.already_sent')]);
+        }
         $entry = $this->ledger->manual(
             $data['kind'],
             (int) $data['amount'],
@@ -224,6 +237,9 @@ class FinanceController extends Controller
         );
 
         if ($entry === null) {
+            if ($key) {
+                Cache::forget($key);
+            }
             return back()->withInput()->withErrors(['amount' => 'ثبت انجام نشد — شاید جدول دفتر مالی هنوز ساخته نشده است.']);
         }
 

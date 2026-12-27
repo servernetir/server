@@ -83,4 +83,25 @@ class BaleExpenseEntryTest extends TestCase
 
         $this->assertSame([], $missing, 'دستهٔ بی‌برچسب: '.implode('، ', $missing));
     }
+
+    public function test_finance_form_posts_jalali_expense_once_and_rejects_bad_amounts(): void
+    {
+        $admin = \App\Models\User::create(['name'=>'Owner','email'=>'ledger@example.test','password'=>bcrypt('x'),'role'=>'admin']);
+        $this->actingAs($admin, 'web');
+        $page = $this->get('/admin/finance')->assertOk()->assertSee('id="fin-manual"', false);
+        preg_match('/name="entry_key" value="([^"]+)"/', $page->getContent(), $matches);
+        $this->assertArrayHasKey(1, $matches);
+        $data = ['kind'=>'expense','entry_key'=>$matches[1],'category'=>'server','occurred_at'=>'۱۴۰۵/۰۸/۰۱',
+            'note'=>'هزینهٔ آزمایشی 539.4 لیر'];
+        foreach (['-1','۰','1.2','۳,۱۰۰۰','1e5','12 34','25$','10000000000000'] as $invalid) {
+            $this->post('/admin/finance', ['amount'=>$invalid]+$data)->assertSessionHasErrors('amount');
+        }
+        $this->assertDatabaseCount('business_ledger', 0);
+        $this->post('/admin/finance', ['amount'=>'۳٬۱۰۱٬۰۰۰']+$data)->assertSessionHas('ok');
+        $this->post('/admin/finance', ['amount'=>'٣,١٠١,٠٠٠']+$data)->assertSessionHasErrors('entry');
+        $this->assertDatabaseCount('business_ledger', 1);
+        $this->assertSame('2026-10-23', BusinessEntry::sole()->occurred_at->toDateString());
+        $this->assertDatabaseHas('business_ledger', ['kind'=>'expense','direction'=>'out','amount'=>3101000,
+            'category'=>'server','currency_code'=>'IRT','created_by'=>$admin->id,'note'=>$data['note']]);
+    }
 }

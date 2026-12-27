@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'add_expense' => 'Gider kaydet',
+    'whole_toman' => 'Tutarı tümen cinsinden en fazla 13 basamaklı pozitif bir tam sayı olarak girin.',
+    'already_sent' => 'Bu form zaten gönderildi. Defteri kontrol edin.',
     'home' => 'Finans merkezi',
     'accounts' => 'Fişler ve hesaplar',
     'payments' => 'İşlemler',

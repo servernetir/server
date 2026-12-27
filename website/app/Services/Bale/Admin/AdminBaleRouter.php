@@ -453,6 +453,34 @@ class AdminBaleRouter
         }
     }
 
+    /** Only called after matches(). Never open the full console from a Studio message. */
+    public function handleExpenseInput(array $update): bool
+    {
+        $message = $update['message'];
+        $text = trim($message['text']);
+        $flow = $this->gate->flow();
+        $pending = str_starts_with($flow ?? '', 'expense:');
+        $start = in_array($text, ['/expense', 'هزینه'], true);
+        if (!$pending && (!$start || $flow !== null)) {
+            return false;
+        }
+        if ($this->gate->seenUpdate(isset($update['update_id']) ? (int) $update['update_id'] : null)) {
+            return true;
+        }
+        if ($start) {
+            if ($pending) {
+                $this->gate->clearFlow();
+            }
+            $this->expenseMenu();
+        } elseif ($this->anchor->ticketFrom($message) !== null) {
+            $this->replyToOwner('هزینه ثبت نشد. مبلغ را جدا از پاسخ تیکت بفرستید یا /cancel را بزنید.');
+        } else {
+            $this->expenseAmount(substr($flow, 8), $text);
+        }
+
+        return true;
+    }
+
     private function pair(string $text, string $from): void
     {
         $code = trim((string) preg_replace('/^\S+\s*/u', '', $text));
@@ -1132,6 +1160,10 @@ class AdminBaleRouter
         }
 
         $this->gate->armFlow('expense:'.$cat);
+        if ($this->gate->flow() !== 'expense:'.$cat) {
+            $this->replyToOwner('درخواست ثبت هزینه ایجاد نشد. دوباره «هزینه» را بفرستید.');
+            return;
+        }
 
         $this->replyToOwner(
             '💸 دستهٔ «'.\App\Services\Finance\BusinessLedger::categoryLabel($cat)."».
@@ -1139,7 +1171,7 @@ class AdminBaleRouter
 "
             ."حالا مبلغ را به **تومان** بفرستید. می‌توانید توضیح را هم بعدش بنویسید:
 "
-            ."«۲۵۰۰۰۰ اجارهٔ سرور هتزنر»"
+            ."«۲۵۰۰۰۰ اجارهٔ سرور هتزنر»\nتا ۱۰ دقیقه فرصت دارید. برای لغو /cancel را بفرستید."
         );
     }
 
@@ -1155,37 +1187,33 @@ class AdminBaleRouter
      */
     private function expenseAmount(string $cat, string $text): void
     {
-        $this->gate->clearFlow();
-
-        $text = trim($text);
-        [$rawAmount, $note] = array_pad(explode(' ', $text, 2), 2, '');
-
-        $digits = strtr($rawAmount, [
-            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
-            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-        ]);
-        $amount = (int) preg_replace('~[^0-9]~', '', $digits);
-
-        if ($amount <= 0) {
-            $this->replyToOwner('مبلغ خوانده نشد. دوباره «هزینه» بزنید و عدد را اول بنویسید.');
-
+        if (in_array($text, ['/cancel', 'لغو'], true)) {
+            $this->gate->clearFlow();
+            $this->replyToOwner('ثبت هزینه لغو شد.');
             return;
         }
-
-        $entry = app(\App\Services\Finance\BusinessLedger::class)->manual(
-            'expense',
-            $amount,
-            $cat,
-            null,
-            trim($note) !== '' ? trim($note) : null,
-            // ⚠️ `boundUser()` است نه `userId()` — گیت متدِ دوم را ندارد و
-            //    فرضش یعنی شکستِ زمانِ اجرا روی اولین ثبتِ واقعی.
-            $this->gate->boundUser()?->id,
+        [$rawAmount, $note] = array_pad(preg_split('/\s+/u', trim($text), 2), 2, '');
+        $amount = \App\Support\ManualToman::parse($rawAmount);
+        $note = trim($note);
+        if ($amount === null || preg_match('/^[۰-۹٠-٩0-9.,٬٫]+(?:\s|$)/u', $note)) {
+            $this->replyToOwner('ثبت نشد. مبلغ صحیح و مثبت را به تومان در ابتدای پیام بفرستید، مثل «۲۵۰٬۰۰۰ اجاره سرور». برای لغو /cancel را بزنید.');
+            return;
+        }
+        if (mb_strlen($note) > 255) {
+            $this->replyToOwner('ثبت نشد. مبلغ را همراه توضیح حداکثر ۲۵۵ کاراکتری دوباره بفرستید.');
+            return;
+        }
+        $admin = $this->gate->boundUser();
+        if (!$admin || !in_array($cat, \App\Services\Finance\BusinessLedger::EXPENSE_CATEGORIES, true)) {
+            return;
+        }
+        $saved = $this->gate->completeExpense('expense:'.$cat,
+            fn () => app(\App\Services\Finance\BusinessLedger::class)->manual(
+                'expense', $amount, $cat, null, $note !== '' ? $note : null, $admin->id
+            )
         );
-
-        if ($entry === null) {
-            $this->replyToOwner('ثبت نشد. دفترِ مالی آماده نیست.');
-
+        if (!$saved) {
+            $this->replyToOwner('هزینهٔ جدیدی ثبت نشد. پیش از تلاش دوباره، دفتر مالی را بررسی کنید.');
             return;
         }
 

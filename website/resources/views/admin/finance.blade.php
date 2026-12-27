@@ -3,9 +3,6 @@
 @section('nav_finance', 'on')
 @section('content')
 @include('admin.partials.finance-navigation')
-@include('admin.partials.finance-periods')
-@include('admin.partials.cloud-cost-watch')
-
 @php
   $s = $summary;
   // کمک‌تابع نمایش تومان با جداکنندهٔ فارسی
@@ -44,6 +41,56 @@
     تا آن موقع اعداد صفر نمایش داده می‌شوند.
   </div>
 @endunless
+
+@if($ready)
+  <style>
+    #fin-manual .ad-input{display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:5px}
+    #fin-manual label{min-width:0}
+    #fin-manual [hidden]{display:none}
+    #fin-manual summary::marker{color:var(--accent,#0891b2)}
+  </style>
+  <details id="fin-manual" class="ad-panel" style="margin-bottom:16px" @if(old('kind')) open @endif>
+    <summary class="ad-panel-h" style="cursor:pointer;display:list-item;padding:14px 18px">
+      <strong>{{ __('finance_center.add_expense') }}</strong> · {{ __('finance_center.manual') }}
+    </summary>
+    <form method="post" action="{{ route('admin.finance') }}" class="fin-form">
+      @csrf
+      <input type="hidden" name="entry_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px">
+        <label>{{ __('finance_center.kind') }}
+          <select name="kind" id="fin-kind" class="ad-input">
+            @foreach(['expense','capital','withdrawal','tax_paid'] as $kind)
+              <option value="{{ $kind }}" @selected(old('kind','expense') === $kind)>{{ $kindLabel[$kind] }}</option>
+            @endforeach
+          </select>
+        </label>
+        <label id="fin-cat-wrap">دستهٔ هزینه
+          <select name="category" id="fin-category" class="ad-input">
+            @foreach($categories as $c)
+              <option value="{{ $c }}" @selected(old('category') === $c)>{{ $catLabels[$c] ?? $c }}</option>
+            @endforeach
+          </select>
+        </label>
+        <label>مبلغ (تومان)
+          <input type="text" name="amount" id="fin-amount" class="ad-input" dir="ltr" inputmode="numeric" placeholder="۵۰۰٬۰۰۰" value="{{ is_scalar(old('amount')) ? old('amount') : '' }}" required>
+        </label>
+        <label>تاریخ
+          <x-admin-jdate name="occurred_at" class="ad-input" :value="old('occurred_at', now('Asia/Tehran')->toDateString())" />
+        </label>
+      </div>
+      <label>توضیح (اختیاری)
+        <input type="text" name="note" class="ad-input" maxlength="255" value="{{ is_string(old('note')) ? old('note') : '' }}" placeholder="مثلاً اجارهٔ سرور، شمارهٔ فاکتور یا شرح پرداخت">
+      </label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <a href="{{ route('admin.accounting') }}#new_voucher">{{ __('finance_center.manual_note') }}</a>
+        <button type="submit" class="fin-submit" style="margin:0;padding-inline:24px" data-expense="{{ __('finance_center.add_expense') }}" data-manual="{{ __('finance_center.manual') }}">{{ __('finance_center.add_expense') }}</button>
+      </div>
+    </form>
+  </details>
+@endif
+
+@include('admin.partials.finance-periods')
+@include('admin.partials.cloud-cost-watch')
 
 {{-- ══ بازهٔ زمانی ══ --}}
 <div class="ad-toolbar">
@@ -207,42 +254,7 @@
       </div>
     </div>
 
-    {{-- ثبت دستی --}}
-    <div class="ad-panel" style="margin-top:16px">
-      <div class="ad-panel-h"><h2>{{ __('finance_center.manual') }}</h2></div>
-      <p class="ad-note"><a href="{{ route('admin.accounting') }}#new_voucher">{{ __('finance_center.manual_note') }}</a></p>
-      <form method="post" action="/admin/finance" class="fin-form">
-        @csrf
-        <label>نوع</label>
-        <select name="kind" id="fin-kind" class="ad-input">
-          <option value="capital">سرمایه‌گذاری (پول گذاشتم)</option>
-          <option value="expense">هزینه</option>
-          <option value="withdrawal">برداشت (پول برداشتم)</option>
-          <option value="tax_paid">پرداخت مالیات قدیمی (فعلاً ارزش افزوده)</option>
-        </select>
 
-        <div id="fin-cat-wrap" style="display:none">
-          <label>دستهٔ هزینه</label>
-          <select name="category" class="ad-input">
-            @foreach($categories as $c)
-              <option value="{{ $c }}">{{ $catLabels[$c] ?? $c }}</option>
-            @endforeach
-          </select>
-        </div>
-
-        <label>مبلغ (تومان)</label>
-        <input type="text" name="amount" id="fin-amount" class="ad-input" dir="ltr" inputmode="numeric" placeholder="۵۰۰٬۰۰۰" required>
-        <input type="hidden" name="amount" disabled>
-
-        <label>تاریخ</label>
-        <x-admin-jdate name="occurred_at" class="ad-input" :value="now('Asia/Tehran')->toDateString()" />
-
-        <label>توضیح (اختیاری)</label>
-        <input type="text" name="note" class="ad-input" maxlength="255" placeholder="مثلاً توضیح آوردهٔ نقدی">
-
-        <button type="submit" class="fin-submit">ثبت</button>
-      </form>
-    </div>
   </div>
 </div>
 
@@ -339,22 +351,27 @@
 
 <script>
 (function () {
-  // دستهٔ هزینه فقط وقتی نوع = هزینه است
-  var kind = document.getElementById('fin-kind'), wrap = document.getElementById('fin-cat-wrap');
-  function sync() { wrap.style.display = kind.value === 'expense' ? 'block' : 'none'; }
-  kind.addEventListener('change', sync); sync();
+  var kind = document.getElementById('fin-kind');
+  if (!kind) return;
+  var category = document.getElementById('fin-category');
+  var submit = kind.form.querySelector('button[type="submit"]');
+  function sync() {
+    var expense = kind.value === 'expense';
+    document.getElementById('fin-cat-wrap').hidden = !expense;
+    category.disabled = !expense;
+    submit.textContent = expense ? submit.dataset.expense : submit.dataset.manual;
+  }
+  kind.addEventListener('change', sync);
+  sync();
 
-  // مبلغ: نمایش با جداکننده، ارسال با رقم لاتین خام
-  var view = document.getElementById('fin-amount');
-  var real = view.parentNode.querySelector('input[type=hidden]');
-  real.name = 'amount'; real.disabled = false; view.removeAttribute('name');
-  var toEn = function (s) { return s.replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; }); };
-  view.addEventListener('input', function () {
-    var d = toEn(this.value).replace(/[^0-9]/g, '').slice(0, 13);
-    real.value = d;
-    this.value = d ? Number(d).toLocaleString('en-US').replace(/[0-9]/g, function (x) { return '۰۱۲۳۴۵۶۷۸۹'[x]; }) : '';
+  // Format only valid integers. Never strip signs or decimals. The visible input is submitted as-is.
+  var amount = document.getElementById('fin-amount');
+  amount.addEventListener('blur', function () {
+    var raw = this.value.trim().replace(/[۰-۹٠-٩]/g, function (d) { return d.charCodeAt(0) & 15; });
+    if (/^[0-9]{1,13}$/.test(raw)) {
+      this.value = Number(raw).toLocaleString('fa-IR');
+    }
   });
-  view.form.addEventListener('submit', function () { if (!real.value) view.focus(); });
 })();
 </script>
 

@@ -99,6 +99,49 @@ class BaleStudioTest extends TestCase
         $this->postJson($url, ['ticket' => $dangling] + $form)->assertForbidden();
     }
 
+    public function test_owner_expense_button_outside_management_stays_private_and_posts_once(): void
+    {
+        $admin = User::create(['name'=>'Owner','email'=>'finance@example.test','password'=>bcrypt('x'),'role'=>'admin']);
+        Setting::putSecret(AdminBaleGate::KEY_BIND, json_encode(['chat_id'=>'715','user_id'=>$admin->id,'at'=>now()->toIso8601String()]));
+        Setting::put(AdminBaleGate::KEY_ENABLED, '1');
+        $gate = app(AdminBaleGate::class);
+        $url = '/bale/webhook/'.substr(hash('sha256', 'bot-test-123'), 0, 32);
+        $this->bot('/expense', 715);
+        Http::assertSent(fn ($r) => str_contains(json_encode($r->data()), 'v1:xc:server'));
+        $this->postJson($url, ['update_id'=>700,'callback_query'=>[
+            'id'=>'expense-button','data'=>'v1:xc:server','from'=>['id'=>715],
+            'message'=>['message_id'=>55,'chat'=>['id'=>715,'type'=>'private']],
+        ]])->assertOk();
+        $this->assertSame('expense:server', $gate->flow());
+        $this->bot('100', 715, ['forward_date'=>time()]);
+        $this->bot('100', 715, ['chat'=>['id'=>715,'type'=>'group']]);
+        $this->bot('100', 715, ['from'=>['id'=>777]]);
+        $this->bot('100', 715, ['from'=>['id'=>715,'is_bot'=>true]]);
+        $this->bot('-100', 715);
+        $this->bot('12.50', 715);
+        $this->bot('۱۰۰ '.str_repeat('م', 256), 715);
+        $this->assertSame('expense:server', $gate->flow());
+        $this->assertDatabaseCount('business_ledger', 0);
+        $note = 'بابت دو فاکتور زیرساخت به مبلغ 539.4 لیر از حساب آزمایشی';
+        $update = ['update_id'=>701,'message'=>['chat'=>['id'=>715,'type'=>'private'],
+            'from'=>['id'=>715],'text'=>"3101000\n".$note]];
+        $this->postJson($url, $update)->assertOk();
+        $this->postJson($url, $update)->assertOk();
+        $this->assertDatabaseHas('business_ledger', ['kind'=>'expense','amount'=>3101000,'note'=>$note,
+            'currency_code'=>'IRT','category'=>'server','direction'=>'out','created_by'=>$admin->id]);
+        $this->assertDatabaseCount('business_ledger', 1);
+        $this->assertNull($gate->flow());
+        $this->assertNull(cache(app(StudioLink::class)->key('owner', json_encode($gate->binding()))));
+        Http::assertSent(fn ($r) => str_contains($r['text'] ?? '', 'هزینه ثبت شد'));
+        $gate->armFlow('expense:other');
+        $this->bot('/cancel', 715);
+        $this->assertNull($gate->flow());
+        $gate->armFlow('expense:server');
+        $this->travel(11)->minutes();
+        $this->assertFalse($gate->completeExpense('expense:server', fn () => $this->fail('Expired flow')));
+        $this->assertDatabaseCount('business_ledger', 1);
+    }
+
     public function test_only_bound_private_owner_can_switch_modes(): void
     {
         $admin = User::create(['name' => 'Owner', 'email' => 'admin@example.test', 'password' => bcrypt('x'), 'role' => 'admin']);

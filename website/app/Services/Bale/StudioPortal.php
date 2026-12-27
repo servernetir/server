@@ -55,6 +55,10 @@ final class StudioPortal
             if (in_array($command, ['/exit', '/start', '/unlink'], true)) {
                 Cache::forget($key);
                 $this->gate->clearFlow();
+            } elseif ($text !== '' && !isset($m['web_app_data']) && $console->matches($update)
+                && $console->handleExpenseInput($update)) {
+                // A category button can be tapped without opening a Studio management session.
+                return true;
             } elseif (Cache::has($key)) {
                 return false;
             }
