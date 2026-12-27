@@ -138,4 +138,61 @@ class AezaPaidRenewalsTest extends TestCase
         $this->assertSame('review', $this->runTwice());
         $this->assertSame(0, $this->posts);
     }
+
+    private function previousDayInvoice(array $change = []): Invoice
+    {
+        $bill = $this->fixture(['expiresAt' => '2026-12-05T10:00:00Z']);
+        $vm = CloudInstance::where('service_id', $bill->service_id)->sole();
+        $due = Carbon::parse('2026-12-05T09:50:00Z');
+        $vm->update(['meta' => ['renewal_cutoff' => $change + [
+            'resource_ref' => (string) $vm->provider_ref, 'invoice_id' => $bill->id,
+            'due' => $due->timestamp, 'original' => $bill->due_at->timestamp,
+        ]]]);
+        $bill->update(['due_at' => $due]);
+        return $bill;
+    }
+
+    public function test_previous_day_collection_uses_the_verified_original_anchor_once(): void
+    {
+        $bill = $this->previousDayInvoice();
+        // This fixture returns unchanged expiry after POST, so never buy again.
+        $this->assertSame('unknown', $this->runTwice());
+        $this->assertSame(1, $this->posts);
+        $op = Operation::where('action', 'paid_renewal')->sole();
+        $this->assertGreaterThan(0, $op->payload['coverage_gap_seconds']);
+        $this->assertSame('2027-01-06', Service::findOrFail($bill->service_id)->next_due_at->toDateString());
+    }
+
+    public function test_previous_day_never_accepts_a_marker_for_another_invoice(): void
+    {
+        $this->previousDayInvoice(['invoice_id' => 99999]);
+        $this->assertSame('review', $this->runTwice());
+        $this->assertSame(0, $this->posts);
+    }
+
+    public function test_previous_day_never_accepts_a_different_expiry(): void
+    {
+        $bill = $this->previousDayInvoice();
+        $bill->update(['due_at' => $bill->due_at->copy()->addMinute()]);
+        $vm = CloudInstance::where('service_id', $bill->service_id)->sole();
+        $meta = $vm->meta;
+        $meta['renewal_cutoff']['due'] = $bill->due_at->timestamp;
+        $vm->update(['meta' => $meta]);
+        $this->assertSame('review', $this->runTwice());
+        $this->assertSame(0, $this->posts);
+    }
+
+    public function test_partial_period_never_confirms_or_repeats_a_purchase(): void
+    {
+        $this->fixture([], true);
+        $this->artisan('aeza:paid-renewals')->assertSuccessful();
+        $op = Operation::where('action', 'paid_renewal')->sole();
+        // Only 29 days have been observed relative to this submission.
+        $op->update(['payload' => array_replace($op->payload, [
+            'before' => Carbon::parse('2026-12-07T05:30:00Z')->timestamp,
+        ])]);
+        $this->advanced = true;
+        $this->assertSame('unknown', $this->runTwice());
+        $this->assertSame(1, $this->posts);
+    }
 }

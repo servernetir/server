@@ -24,6 +24,12 @@ class RenewalTerms
             : null;
     }
 
+    /** Measure the uncovered part of the existing term, independently of any new invoice. */
+    public static function coverageSeconds(int $customerEnd, int $supplierEnd): int
+    {
+        return max(0, $customerEnd - $supplierEnd);
+    }
+
     /** A verified supplier clock may advance an unpaid renewal, never a paid period. */
     private static function aezaCutoff(Service $service, \App\Models\CloudInstance $vm, array $clock): ?Carbon
     {
@@ -103,6 +109,10 @@ class RenewalTerms
             || ($mark['original'] ?? null) !== self::serviceDeadline($service)?->timestamp
             || ($mark['resource_ref'] ?? null) !== (string) $vm->provider_ref
             || ! self::cleanRenewal($service, $invoice)) { return false; }
+        // The invoice may request payment on a previous date. A cross-day
+        // collection reminder is never an instruction to cut paid access.
+        if ($invoice->due_at->copy()->timezone(self::timezone())->toDateString()
+            !== $service->next_due_at?->toDateString()) { return false; }
         $clock = (array) data_get($vm->meta, 'provider_billing_observation');
         if (self::aezaCutoff($service, $vm, $clock)?->timestamp !== $mark['due']) { return false; }
         if (! $verify) { return true; }

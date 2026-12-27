@@ -81,7 +81,27 @@ final class AezaPaidRenewals extends Command
         return [$r, Carbon::parse($r['expiresAt'])->timestamp];
     }
 
-    private function funded(Operation $op): bool
+    /** A previous-day collection deadline is not a new period anchor.
+     * Accept only the original locked marker, tied to this invoice and
+     * the exact still-current expiry returned by the supplier.
+     */
+    private static function matchesAnchor(Invoice $bill, CloudInstance $vm, array $p, int $expiry): bool
+    {
+        if (! $bill->due_at || ! is_string($p['start'] ?? null)) { return false; }
+        $tz = RenewalTerms::timezone();
+        if ($bill->due_at->copy()->timezone($tz)->toDateString() === $p['start']) { return true; }
+        $mark = data_get($vm->meta, 'renewal_cutoff');
+        if (! is_array($mark) || ! is_int($mark['original'] ?? null)
+            || ($mark['invoice_id'] ?? null) !== $bill->id
+            || ($mark['resource_ref'] ?? null) !== (string) $vm->provider_ref
+            || ($mark['due'] ?? null) !== $bill->due_at->timestamp
+            || $mark['due'] + 600 !== $expiry) { return false; }
+        $end = Carbon::createFromTimestamp($mark['original'], $tz);
+        return $end->toDateString() === $p['start'] && $end->format('H:i:s') === '23:59:59'
+            && $expiry <= $mark['original'] && $expiry > $end->copy()->subDays(2)->timestamp;
+    }
+
+    private function funded(Operation $op, int $expiry): bool
     {
         $p = $op->payload;
         $bill = Invoice::lockForUpdate()->findOrFail($p['invoice']);
@@ -96,7 +116,7 @@ final class AezaPaidRenewals extends Command
             && $customer->status === 'active' && $bill->service_id === $s->id
             && $bill->currency_code === $s->currency_code && $bill->subtotal === (int) $s->price
             && ($item['operation'] ?? null) === 'renewal' && ($item['provider'] ?? null) === 'aeza'
-            && $bill->due_at?->copy()->timezone(RenewalTerms::timezone())->toDateString() === $p['start']
+            && self::matchesAnchor($bill, $vm, $p, $expiry)
             && $s->status === 'active' && ! $s->cancelled_at && ! $s->suspended_at && $s->activated_at
             && $s->activated_at->lt($bill->paid_at) && ! $s->isHourly() && $s->isRecurring()
             && $s->cloudPlan?->provider === 'aeza' && $p['months'] === Service::monthsIn($s->cycle)
@@ -118,7 +138,10 @@ final class AezaPaidRenewals extends Command
         if ($op->state === 'prepared') {
             $gap = $p['end'] - $expiry;
             if ($gap <= 7 * 86400) {
-                $op->update(['state' => 'covered', 'payload' => $p + ['observed' => $expiry]]);
+                // Payment processing is complete, but a calendar shortfall is still an open obligation.
+                $op->update(['state' => 'covered', 'payload' => array_merge($p, [
+                    'observed' => $expiry, 'coverage_gap_seconds' => RenewalTerms::coverageSeconds($p['end'], $expiry),
+                ])]);
                 if ($gap > 0) { $this->warnAdmin($op, 'calendar gap, no extra purchase'); }
                 return;
             }
@@ -134,8 +157,9 @@ final class AezaPaidRenewals extends Command
             // Persist the claim BEFORE the sole financial request. Never reset a lost response.
             $claimed = DB::transaction(function () use ($op, $p, $expiry, $r) {
                 $locked = Operation::lockForUpdate()->findOrFail($op->id);
-                if ($locked->state !== 'prepared') { return false; }
-                if (! $this->funded($locked)) {
+                if ($locked->state !== 'prepared' || $locked->resource_ref !== $op->resource_ref
+                    || $locked->payload !== $p) { return false; }
+                if (! $this->funded($locked, $expiry)) {
                     $locked->update(['state' => 'review']);
                     return false;
                 }
@@ -165,8 +189,12 @@ final class AezaPaidRenewals extends Command
             [$r, $expiry] = $this->snapshot($op, $url);
         }
         if (! in_array($op->state, ['submitting', 'unknown'], true)) { return; }
-        $verified = $expiry >= $op->payload['before'] + (30 * $p['months'] - 1) * 86400;
-        $op->update(['payload' => array_merge($op->payload, ['observed' => $expiry]),
+        // Never accept a missing supplier day as a complete 30-day increment.
+        // A partial response stays in read-only reconciliation and cannot resubmit.
+        $verified = $expiry >= $op->payload['before'] + 30 * $p['months'] * 86400;
+        $op->update(['payload' => array_merge($op->payload, [
+            'observed' => $expiry, 'coverage_gap_seconds' => RenewalTerms::coverageSeconds($p['end'], $expiry),
+        ]),
             'state' => $verified ? 'confirmed' : 'unknown', 'updated_at' => now()]);
         if (! $verified) { $this->warnAdmin($op, 'unconfirmed, read-only reconciliation'); }
         elseif ($expiry < $p['end']) { $this->warnAdmin($op, 'confirmed with calendar shortfall, no repeat'); }

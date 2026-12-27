@@ -1209,29 +1209,54 @@ class SystemHealth
             ->whereHas('cloudInstance', fn ($q) => $q->where('provider', 'aeza'))
             ->with(['cloudInstance', 'customer:id,code,email'])->get();
         $issues = collect();
+        $groups = [];
         foreach ($services as $service) {
             if ($service->isInternalInfrastructure()) { continue; }
             $meta = (array) $service->cloudInstance->meta;
             $reason = data_get($meta, 'provider_lifecycle_review.reason');
             if (in_array($reason, ['deleted', 'expired'], true)) {
                 $issues->push($service);
+                $groups['حذف یا انقضا'][] = '#'.$service->id;
                 continue;
             }
-            $expiresAt = data_get($meta, 'provider_billing_observation.expires_at');
-            if ($service->isHourly() || $service->hasUnverifiedBillingTerms() || ! $service->next_due_at || ! $expiresAt) { continue; }
+            if ($service->isHourly() || $service->hasUnverifiedBillingTerms() || ! $service->next_due_at) { continue; }
+            $clock = (array) data_get($meta, 'provider_billing_observation');
+            $when = $clock['expires_at'] ?? null;
+            $observed = $clock['observed_at'] ?? null;
+            $mode = $clock['auto_prolong'] ?? null;
+            $group = 'نیازمند مشاهدهٔ تازه';
             try {
-                $supplierDate = Carbon::parse($expiresAt)->timezone(\App\Services\Billing\RenewalTerms::timezone())->toDateString();
-                if ($supplierDate < $service->next_due_at->toDateString()) { $issues->push($service); }
-            } catch (\Throwable) { $issues->push($service); }
+                if (is_string($when) && is_string($observed)
+                    && ($clock['resource_ref'] ?? null) === (string) $service->cloudInstance->provider_ref
+                    && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/D', $when)
+                    && Carbon::parse($observed)->betweenIncluded(now()->subDay(), now())) {
+                    $expires = Carbon::parse($when)->utc();
+                    $end = \App\Services\Billing\RenewalTerms::serviceDeadline($service);
+                    $gap = \App\Services\Billing\RenewalTerms::coverageSeconds($end->timestamp, $expires->timestamp);
+                    if ($gap === 0) { continue; }
+                    if ($expires->isPast()) { $group = 'انقضای ثبت‌شده'; }
+                    elseif ($mode === true) { $group = 'کنترل برداشت خودکار'; }
+                    elseif ($mode === false) {
+                        if ($expires->copy()->timezone(\App\Services\Billing\RenewalTerms::timezone())->toDateString()
+                            === $service->next_due_at->toDateString()) { continue; }
+                        $group = $gap <= 7 * 86400 ? 'کسری تقویمی' : 'تطبیق رسید';
+                    }
+                }
+            } catch (\Throwable) { /* Keep invalid clocks visible. */ }
+            $issues->push($service);
+            $groups[$group][] = '#'.$service->id;
         }
         if ($issues->isEmpty()) {
             return $this->row('provider_lifecycle', true, 'ok', $title,
                 'در مشاهدات ثبت‌شده، حذف/انقضا یا اختلاف سررسید نیازمند بررسی پیدا نشد.');
         }
+        $summary = [];
+        foreach ($groups as $label => $ids) {
+            $summary[] = $label.' '.implode('، ', array_slice($ids, 0, self::NAME_LIMIT));
+        }
         return $this->row('provider_lifecycle', false, 'fail', $title,
-            fa_num($issues->count()).' سرویس نیازمند بررسی حذف، تمدید یا اختلاف سررسید تأمین‌کننده است: '
-            .$issues->take(self::NAME_LIMIT)->pluck('id')->map(fn ($id) => '#'.fa_num($id))->implode('، ')
-            .'. تاریخ و تعهد مالی مشتری خودکار کوتاه نمی‌شود؛ این مورد به معنی تأیید هزینهٔ جاری نیست.',
+            'Aeza، '.fa_num($issues->count()).' سرویس؛ '.implode('؛ ', $summary)
+            .'. پیش از هر هزینه رسید را بررسی کنید. تعهد مشتری حفظ می‌شود.',
             $this->serviceLinks($issues->take(self::NAME_LIMIT))) + $this->serviceImpact($issues);
     }
 

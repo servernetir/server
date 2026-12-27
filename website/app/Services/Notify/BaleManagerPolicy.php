@@ -106,6 +106,12 @@ class BaleManagerPolicy
         }
         if (! isset(self::INCIDENTS[$event])) { return $result; }
         [$headline, $action] = self::INCIDENTS[$event];
+        $interruption = $event === 'admin.cloud_stuck' && $title === 'اختلال GPU پس از تحویل'
+            && isset($rows['مدت اختلال به دقیقه']);
+        if ($interruption) {
+            $headline = '⚠️ وقفه در دسترسی GPU پس از تحویل';
+            $action = 'آخرین وضعیت گره و دسترسی به درگاه همین سرویس را بررسی کنید. سفارش جدید ثبت نکنید.';
+        }
         $service = self::first($rows, ['سرویس', 'service']);
         $serviceId = self::serviceId($service);
         $context = $serviceId === null ? [] : $this->serviceContext($serviceId);
@@ -115,6 +121,12 @@ class BaleManagerPolicy
         $domain = self::first($rows, ['دامنه', 'domain']);
         if ($provider === '' && $domain !== '') { $provider = $this->domainProvider($domain); }
         $lines = [$headline];
+        if ($interruption) {
+            $lines[] = 'مدت وقفه به دقیقه: '.self::clean($rows['مدت اختلال به دقیقه'], 12);
+            if (isset($rows['بررسی جایگزین'])) {
+                $lines[] = 'بررسی جایگزین: '.self::clean($rows['بررسی جایگزین'], 180);
+            }
+        }
         if ($customer !== '') { $lines[] = 'مشتری: '.self::clean($customer, 110); }
         if ($service !== '') { $lines[] = 'سرویس: '.self::clean($service, 110); }
         if ($domain !== '') { $lines[] = 'دامنه: '.self::clean($domain, 110); }
