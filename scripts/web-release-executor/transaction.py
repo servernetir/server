@@ -124,6 +124,7 @@ import supplier_clock_scope as supplier_clock
 import managed_retention_scope as managed_retention
 import store_cpu_scope as store_cpu
 import rc_directory_scope as rc_directory
+import license_studio_scope as license_studio
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
 import ai_showcase_scope as ai_showcase
@@ -391,6 +392,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_store_cpu_transaction_scope')
     if release == rc_directory.RELEASE and not rc_directory.matches(rows, rc_directory.ROWS_DIGEST):
         raise ReleaseError('invalid_rc_directory_transaction_scope')
+    if release == license_studio.RELEASE and not license_studio.matches(rows, license_studio.ROWS_DIGEST):
+        raise ReleaseError('invalid_license_studio_transaction_scope')
     if release == health_recovery.RELEASE and not health_recovery.matches(rows, health_recovery.ROWS_DIGEST):
         raise ReleaseError('invalid_health_recovery_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
@@ -770,11 +773,13 @@ def validate_transaction_scope(rows, *, release=None):
         is_community_ux_exception = (release == COMMUNITY_UX_RELEASE
                                      and destination in COMMUNITY_UX_ASSET_DESTINATIONS)
         is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
+        # Both WebPs are pinned by the complete independently reviewed row digest.
+        is_license_art = release == license_studio.RELEASE and destination in license_studio.ART
         is_builder_art = release == studio_builder.RELEASE and destination == studio_builder.ART
         web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
         # The full manifest digest was checked above. No generic SVG permission.
         ping_flag = release == global_ping.RELEASE and destination in global_ping.FLAGS
-        if (not (is_app or is_asset or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
+        if (not (is_app or is_asset or is_license_art or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
