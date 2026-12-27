@@ -122,6 +122,7 @@ import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
 import supplier_clock_scope as supplier_clock
 import guide_return_links_scope as guide_return_links
+import birthday_card_scope as birthday_card
 import calendar_fit_scope as calendar_fit
 import tool_journeys_scope as tool_journeys
 import studio_publication_scope as studio_publication
@@ -379,6 +380,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_supplier_clock_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
+    if release == birthday_card.RELEASE and not birthday_card.matches(rows, birthday_card.ROWS_DIGEST):
+        raise ReleaseError('invalid_birthday_card_transaction_scope')
     if release == calendar_fit.RELEASE and not calendar_fit.matches(rows, calendar_fit.ROWS_DIGEST):
         raise ReleaseError('invalid_calendar_fit_transaction_scope')
     if release == tool_journeys.RELEASE and not tool_journeys.matches(rows, tool_journeys.ROWS_DIGEST):

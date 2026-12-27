@@ -110,7 +110,7 @@ for (const [template, expected] of [
     ['partials/seo-blog-guides.blade.php', 2],
     ['partials/seo-python-fit.blade.php', 2],
     ['partials/international-purchase.blade.php', 1],
-    ['webtools/calendar.blade.php', 1],
+    ['webtools/calendar.blade.php', 2],
 ]) {
     const source = readFileSync(new URL('../resources/views/' + template, import.meta.url), 'utf8');
     const maps = inlineLocaleMaps(source);
@@ -123,7 +123,18 @@ for (const [template, expected] of [
             assert.deepEqual([...localized.keys()], [...en.keys()], 'Inline structure: ' + template + '/' + locale);
             for (const [key, value] of en) {
                 const copy = localized.get(key), context = template + '/' + locale + '/' + key;
-                assert.equal(validateValue(key, value, copy, locale), null, 'Inline wording: ' + context);
+                // Both languages use these two exact names. Assert the two reviewed
+                // literals and the specific review reason, keeping every other check.
+                const shared = {
+                    'webtools/calendar.blade.php/fr/animals.0': 'Rat',
+                    'webtools/calendar.blade.php/fr/signs.3': 'Cancer',
+                }[context];
+                if (shared) {
+                    assert.equal(value, shared);
+                    assert.equal(copy, shared);
+                }
+                assert.equal(validateValue(key, value, copy, locale),
+                    shared ? 'unchanged text (review required)' : null, 'Inline wording: ' + context);
                 assert.equal(copy.match(/\s*$/u)[0], value.match(/\s*$/u)[0], 'Inline trailing separator: ' + context);
             }
         }

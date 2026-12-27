@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 import unittest
 
+from assemble import integration_blob
 import bundle
 import transaction
 import calendar_fit_scope as scope
@@ -24,8 +25,9 @@ class CalendarFit(unittest.TestCase):
         previous = bundle.profile('python-domain-mobile-20261212')['git_blobs'][0]
         self.assertEqual(next(r['before'] for r in rows if r['source'] == previous['source']), previous['sha256'])
         for row in rows:
-            current = Path(__file__).resolve().parents[2] / row['source']
-            self.assertEqual(hashlib.sha256(current.read_bytes()).hexdigest(), row['after'])
+            current = integration_blob(Path(__file__).resolve().parents[2], enrolled['git_source_commit'],
+                                       row['source'], bundle.MAX_BLOB)
+            self.assertEqual(hashlib.sha256(current).hexdigest(), row['after'])
         transaction.validate_transaction_scope(rows, release=scope.RELEASE)
         with self.assertRaises(transaction.ReleaseError):
             bundle.validate_metadata(raw, b'{"a":1}\n', enrolled)
