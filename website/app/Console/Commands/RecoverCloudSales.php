@@ -61,7 +61,7 @@ class RecoverCloudSales extends Command
             } else { unset($state['prices']); }
 
             $excluded = array_merge($snapshot->excludedProviders(), CloudPricingSnapshot::pendingReads());
-            $quarantined = CloudPlan::whereIn('id', CloudPricingSnapshot::excludedPlanIds())
+            $quarantined = CloudPlan::whereIn('id', \App\Services\Cloud\CatalogueQuarantineHealth::pendingIds(true))
                 ->where('admin_disabled', false)->pluck('provider')->unique()->all();
             $budget = 2; // Avoid a catalogue storm; each supplier has its own next attempt.
             foreach ($manager->configured() as $provider => $driver) {
@@ -82,7 +82,7 @@ class RecoverCloudSales extends Command
                         && $snapshot->current($provider)
                         && CloudPlan::where('provider', $provider)->sellable()->exists()
                         && ! CloudPlan::where('provider', $provider)->where('admin_disabled', false)
-                            ->whereIn('id', CloudPricingSnapshot::excludedPlanIds())->exists();
+                            ->whereIn('id', \App\Services\Cloud\CatalogueQuarantineHealth::pendingIds())->exists();
                 });
             }
             return self::SUCCESS;

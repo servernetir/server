@@ -25,9 +25,11 @@ class LightNodeOrderReviewTest extends TestCase
     {
         parent::setUp();
         config(['lightnode.sales_enabled' => true, 'lightnode.allow_fixture_rates' => true]);
-        Setting::put('pricing_rate_override', '100000');
+        \Tests\Support\NavasanRates::store(['USD' => 90000, 'EUR' => 100000, 'USDT' => 95000, 'TRY' => 3000]);
         Setting::put('cloud_margin_pct', '5');
         Setting::put('pricing_fx_fee_pct_lightnode', '0');
+        $snapshot = app(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $snapshot->publish($snapshot->rates());
     }
 
     private function plan(string $provider = 'lightnode'): CloudPlan

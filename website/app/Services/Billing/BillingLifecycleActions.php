@@ -88,9 +88,12 @@ class BillingLifecycleActions
         if ($service->hasUnverifiedBillingTerms() || $service->isInternalInfrastructure() || ! empty($service->provision_meta['staff_suspend'])) {
             return 'deferred';
         }
-        if ($action === 'suspend' && (RenewalTerms::serviceDeadline($service)?->isFuture()
-            || RenewalTerms::openInvoice($service) === null)) {
-            return 'deferred';
+        if ($action === 'suspend') {
+            $invoice = RenewalTerms::openInvoice($service);
+            if (! $invoice || (RenewalTerms::serviceDeadline($service)?->isFuture()
+                && ! RenewalTerms::supplierDue($service, $invoice, true))) {
+                return 'deferred';
+            }
         }
         if ($action === 'unsuspend' && (RenewalTerms::openInvoice($service) !== null
             || RenewalTerms::serviceDeadline($service)?->isPast())) {

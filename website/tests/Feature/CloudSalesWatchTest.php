@@ -35,6 +35,32 @@ class CloudSalesWatchTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_sold_out_inventory_retains_exclusions_and_expires_without_reopening(): void
+    {
+        config(['lightnode.public_pricing_enabled' => true]);
+        $pricing = \App\Services\Cloud\LightNodePublicPricing::class;
+        $health = \App\Services\Cloud\CatalogueQuarantineHealth::class;
+        $region = ['regionCode' => 'r', 'saleStatus' => 'FAKE_SELL_OUT',
+            'zones' => [['zoneCode' => 'z', 'saleStatus' => 'FAKE_SELL_OUT']]];
+        $this->assertSame(['r|z'], $pricing::explicitSoldOut([$region]));
+        $this->assertSame([], $pricing::explicitSoldOut([$region, $region]));
+        $region['zones'][0]['saleStatus'] = 'IN_SELL';
+        $this->assertSame([], $pricing::explicitSoldOut([$region]));
+        $plan = $this->plan('lightnode');
+        $plan->update(['is_active' => false, 'provider_location' => 'r|z', 'provider_ref' => 'r|z|test']);
+        $other = $this->plan('aeza');
+        $snapshot = app(CloudPricingSnapshot::class);
+        $snapshot->publish($snapshot->rates(), [], [], [$plan->id, $other->id]);
+        $this->mock($pricing)->shouldReceive('soldOutZones')->once()->andReturn(['r|z']);
+        $this->assertSame([$other->id], $health::pendingIds(true));
+        $this->assertSame([$other->id], $health::pendingIds());
+        $this->assertFalse($plan->refresh()->in_stock);
+        $this->assertContains($plan->id, CloudPricingSnapshot::excludedPlanIds());
+        $this->travel(36)->minutes();
+        $this->assertContains($plan->id, $health::pendingIds());
+        $this->assertFalse($plan->refresh()->is_active);
+    }
+
     private function plan(string $provider): CloudPlan
     {
         return CloudPlan::create(['provider' => $provider, 'provider_ref' => $provider.'-test',

@@ -153,6 +153,7 @@ class RunServiceLifecycle extends Command
         $due = Carbon::parse($service->next_due_at->toDateString(), RenewalTerms::timezone());
         $daysLeft = (int) $today->diffInDays($due, false);
         $unpaid = $this->openInvoice($service);
+        $supplierDue = $daysLeft >= 0 && RenewalTerms::supplierDue($service, $unpaid);
         $dedicatedGpu = \App\Services\Cloud\RobotGpuSales::handles($service);
         if ($dedicatedGpu && $daysLeft < 0) {
             $outcome = app(\App\Services\Billing\RobotGpuExpiry::class)->expire($service, $dry);
@@ -183,7 +184,7 @@ class RunServiceLifecycle extends Command
         }
 
         // ── ۲) سررسید نگذشته → یادآوریِ ۷/۳/۱ روز ───────────────────────────
-        if ($daysLeft >= 0) {
+        if ($daysLeft >= 0 && ! $supplierDue) {
             if ($daysLeft <= 7 && $unpaid === null && ! $dry) {
                 $unpaid = RenewalTerms::ensureInvoice($service);
             }
@@ -224,7 +225,7 @@ class RunServiceLifecycle extends Command
         }
 
         // ── ۳) سررسید گذشته ────────────────────────────────────────────────
-        $daysOverdue = abs($daysLeft);
+        $daysOverdue = $supplierDue ? 0 : abs($daysLeft);
 
         // A missed invoice job must not leave an overdue service running indefinitely.
         if ($unpaid === null) {
