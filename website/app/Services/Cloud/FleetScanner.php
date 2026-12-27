@@ -93,6 +93,27 @@ class FleetScanner
         return $result;
     }
 
+    /** One bounded full recheck after a rejected Robot inventory read. A targeted
+     * check never clears the global failure or extends the receipt lifetime.
+     */
+    public static function robotRecoveryDue(): bool
+    {
+        $last = self::lastScan();
+        if (($last['ok'] ?? null) !== false || ! is_array($last['errors'] ?? null)
+            || array_keys($last['errors']) !== ['hetzner-robot']
+            || ! is_string($last['at'] ?? null)
+            || ! is_string($last['errors']['hetzner-robot'])
+            || ! str_starts_with($last['errors']['hetzner-robot'], 'Robot HTTP 401 ')) {
+            return false;
+        }
+        try {
+            $age = now()->timestamp - \Illuminate\Support\Carbon::parse($last['at'])->timestamp;
+            return $age >= 15 * 60 && $age < 30 * 60;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     /** آخرین اسکن — برای نوارِ بالای صفحه. null یعنی هرگز اسکن نشده. */
     public static function lastScan(): ?array
     {

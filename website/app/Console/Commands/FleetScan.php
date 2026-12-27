@@ -54,6 +54,7 @@ class FleetScan extends Command
             $provider = in_array($slug, ['arvan', 'aeza', 'hetzner', 'hetzner-robot', 'lightnode',
                 'vpstc', 'salad', 'proxmox', 'ovh'], true) ? $slug : 'other';
             $reason = match (true) {
+                $provider === 'hetzner-robot' && str_starts_with($msg, 'Robot HTTP 401 ') => 'authentication_rejected',
                 (bool) preg_match('/timed? out|timeout|cURL error 28\b/i', $msg) => 'timeout',
                 (bool) preg_match('/cURL error 6\b|resolve host/i', $msg) => 'dns',
                 (bool) preg_match('/cURL error (35|60)\b|SSL|TLS/i', $msg) => 'tls',

@@ -583,7 +583,8 @@ Schedule::command('cloud:hourly-audit --notify')
 //
 // دقیقهٔ ۵۰ هر ساعت: شناسایی منابع بی‌صاحب تا نوبت روز بعد عقب نمی‌افتد.
 Schedule::command('fleet:scan')
-    ->hourlyAt(50)
+    ->cron('10,50 * * * *')
+    ->when(fn () => (int) now('UTC')->format('i') === 50 || \App\Services\Cloud\FleetScanner::robotRecoveryDue())
     ->withoutOverlapping(30);
 
 // یادآوریِ روزانهٔ تقویم به مدیر (بله + ایمیل).

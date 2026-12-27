@@ -764,4 +764,47 @@ class FleetScannerTest extends TestCase
         $this->scan();
         self::assertNotSame($old, FleetScanner::lastScan());
     }
+
+    public function test_robot_retry_window_does_not_clear_the_original_receipt(): void
+    {
+        $this->freezeTime();
+        $error = ['hetzner-robot' => 'Robot HTTP 401 — denied'];
+        $put = function (int $age, array $errors) {
+            Cache::forever(FleetScanner::LAST_SCAN_KEY, ['ok' => false,
+                'at' => now()->subMinutes($age)->toIso8601String(), 'errors' => $errors]);
+        };
+        foreach ([-2, 0, 14, 30, 78] as $age) {
+            $put($age, $error);
+            $this->assertFalse(FleetScanner::robotRecoveryDue());
+        }
+        $put(18, $error + ['aeza' => 'timeout']);
+        $this->assertFalse(FleetScanner::robotRecoveryDue());
+        $put(18, ['hetzner-robot' => 'Robot incomplete inventory']);
+        $this->assertFalse(FleetScanner::robotRecoveryDue());
+        $put(18, $error);
+        $this->assertTrue(FleetScanner::robotRecoveryDue());
+        $this->assertSame($error, FleetScanner::lastScan()['errors']);
+        $this->assertFalse(FleetScanner::lastScan()['ok']);
+    }
+
+    public function test_scheduler_retains_normal_run_and_only_adds_the_bounded_recheck(): void
+    {
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($e) => str_contains((string) $e->command, 'fleet:scan'));
+        $this->assertNotNull($event);
+        $this->assertTrue($event->withoutOverlapping);
+        $this->travelTo(now('UTC')->setTime(8, 50));
+        Cache::forget(FleetScanner::LAST_SCAN_KEY);
+        $this->assertTrue($event->isDue(app()));
+        $this->assertTrue($event->filtersPass(app()));
+        $this->travel(20)->minutes();
+        $this->assertTrue($event->isDue(app()));
+        $this->assertFalse($event->filtersPass(app()));
+        Cache::forever(FleetScanner::LAST_SCAN_KEY, ['ok' => false,
+            'at' => now()->subMinutes(18)->toIso8601String(),
+            'errors' => ['hetzner-robot' => 'Robot HTTP 401 — denied']]);
+        $this->assertTrue($event->filtersPass(app()));
+        $this->travel(1)->minutes();
+        $this->assertFalse($event->isDue(app()));
+    }
 }

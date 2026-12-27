@@ -245,4 +245,43 @@ class CloudHetznerRobotTest extends TestCase
         // و نه «تماس برای قیمت»ِ پلن‌های سخت‌کدِ config
         $this->assertStringNotContainsString('hetzner-robot', $res->getContent());
     }
+
+    public function test_failed_inventory_auth_pauses_catalog_and_rechecks_without_mutation(): void
+    {
+        Http::fakeSequence()->push(['error' => ['code' => 'UNAUTHORIZED']], 401)
+            ->push([['server' => ['server_number' => 123, 'status' => 'ready']]]);
+        $driver = app(HetznerRobotClient::class);
+        $this->assertStringStartsWith('Robot HTTP 401 ', $driver->listServers()['message']);
+        $this->assertFalse((new HetznerRobotClient())->testConnection()['ok']);
+        $this->assertFalse($driver->fetchDedicatedGpuCatalog()['ok']);
+        $this->assertSame([401, 401, 401], array_column($driver->rawProbe(), 'status'));
+        $this->travel(14)->minutes();
+        $this->assertFalse($driver->listServers()['ok']);
+        Http::assertSentCount(1);
+        $this->travel(2)->minutes();
+        $result = $driver->listServers();
+        $this->assertTrue($result['ok']);
+        $this->assertSame('123', $result['servers'][0]['ref']);
+        Http::assertSentCount(2);
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    }
+
+    public function test_only_confirmed_robot_inventory_can_be_used_to_retire_assets(): void
+    {
+        $ok = ['server' => ['server_number' => 123, 'status' => 'ready']];
+        Http::fakeSequence()->push(['error' => ['code' => 'NOT_FOUND']], 404)
+            ->push('<html></html>', 404)->push('{}')->push('invalid')
+            ->push([$ok, ['server' => []]])->push([$ok, $ok])->push([$ok], 206)
+            ->push(['error' => ['status' => 404, 'code' => 'SERVER_NOT_FOUND']], 404)
+            ->push([]);
+        $driver = app(HetznerRobotClient::class);
+        for ($i = 0; $i < 7; $i++) {
+            $result = $driver->listServers();
+            $this->assertFalse($result['ok']);
+            $this->assertSame([], $result['servers']);
+        }
+        $this->assertTrue($driver->testConnection()['ok']);
+        $this->assertTrue($driver->listServers()['ok']);
+        Http::assertSentCount(9);
+    }
 }
