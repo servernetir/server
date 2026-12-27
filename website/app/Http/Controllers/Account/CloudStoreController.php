@@ -744,6 +744,27 @@ class CloudStoreController extends Controller
 
     // ═════════════════════════ نمایش ═════════════════════════
 
+    /** Cache only public catalogue labels. No plan, session, eligibility or price is cached. */
+    public static function localizedImageLabels(Collection $images): array
+    {
+        $labels = $images->mapWithKeys(fn ($image) => [$image->key => (string) $image->label])->all();
+        if (app()->getLocale() === 'fa' || !$labels) { return $labels; }
+        $key = 'cloud-store:labels:v1:'.hash('sha256', serialize([app()->getLocale(), $labels]));
+        try {
+            $saved = \Illuminate\Support\Facades\Cache::get($key);
+            if (is_array($saved) && array_keys($saved) === array_keys($labels)) { return $saved; }
+        } catch (\Throwable) {
+            // A catalogue read must still work when the optional cache is unavailable.
+        }
+        $out = array_map(fn ($label) => \App\Support\PanelText::text($label), $labels);
+        try {
+            \Illuminate\Support\Facades\Cache::put($key, $out, 600);
+        } catch (\Throwable) {
+            // The caller already has an authoritative translation.
+        }
+        return $out;
+    }
+
     public function index(Request $request): View
     {
         if ($request->query('application') === 'n8n') {
@@ -979,6 +1000,15 @@ class CloudStoreController extends Controller
 
         // A region has many OS images; keep its identical SQL eligibility check
         // within this render, without caching prices or a later order's gates.
+        // Index providers once. Disjoint sets can never pass deliverable() and
+        // have only the standard, already translated fallback in HTML and JS.
+        $providersByImage = [];
+        foreach ($rowsByKey as $key => $images) {
+            foreach ($images as $image) {
+                $providersByImage[$key][(string) $image->provider] = true;
+            }
+        }
+        $genericReason = __('ui.choice_image_unavailable');
         $imageRegions = new \App\Services\Cloud\CloudImageRegionLookup;
         foreach ($offers as $slug => $offer) {
             $rows = $sellableRows->get((string) $slug, collect());
@@ -987,11 +1017,16 @@ class CloudStoreController extends Controller
             foreach (['os' => $osCatalog, 'app' => $appCatalog] as $kind => $catalog) {
                 $keys = [];
 
+                $providers = array_fill_keys($slugProviders, true);
                 foreach ($catalog as $img) {
-                    if (self::deliverable($offer, $slugProviders, $rowsByKey->get((string) $img->key, collect()), $imageRegions)) {
-                        $keys[] = (string) $img->key;
+                    $key = (string) $img->key;
+                    if (!array_intersect_key($providers, $providersByImage[$key] ?? [])) { continue; }
+                    $candidates = $rowsByKey->get($key);
+                    if (self::deliverable($offer, $slugProviders, $candidates, $imageRegions)) {
+                        $keys[] = $key;
                     } else {
-                        $imageReasons[$slug][$img->key] = $availability->imageReason($offer, $rowsByKey->get((string) $img->key, collect()), $rows);
+                        $reason = $availability->imageReason($offer, $candidates, $rows);
+                        if ($reason !== $genericReason) { $imageReasons[$slug][$key] = $reason; }
                     }
                 }
 
