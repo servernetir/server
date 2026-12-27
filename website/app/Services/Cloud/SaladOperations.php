@@ -949,6 +949,21 @@ SH;
         return true;
     }
 
+    /** Require the original group and a completed shutdown, not just a name match. */
+    public function unfulfilledProof(CloudInstance $vm): ?array
+    {
+        $ref = (string) $vm->provider_ref;
+        if ($vm->provider !== 'salad' || ! $vm->created_at || $ref !== 'sn-svc-'.$vm->service_id) { return null; }
+        $path = $this->proj('/'.rawurlencode($ref));
+        $group = $this->req('GET', $path);
+        if (! $group['ok'] || ! is_array($group['body'])) { return null; }
+        $created = SaladIdleProof::date($group['body']['create_time'] ?? null);
+        if (! $created || abs($created->timestamp - $vm->created_at->timestamp) > 120) { return null; }
+        $nodes = $this->req('GET', $path.'/instances');
+        return $nodes['ok'] ? SaladIdleProof::fromGroup($ref, $group['body'],
+            data_get($nodes['body'], 'instances')) : null;
+    }
+
     /** Retention release/retry may touch only the exact, unchanged stopped run. */
     public function gpuIdleReleaseState(string $ref, string $expectedRun): string
     {

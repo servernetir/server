@@ -143,6 +143,13 @@ class CloudInventory
                     'provider_label' => $this->manager->label($slug),
                 ];
 
+                if ($ci === null && $slug === 'proxmox' && ($srv['kind'] ?? '') === 'lxc'
+                    && ($owner = \App\Services\Billing\ManagedEndpoint::owner($srv))) {
+                    $attached[] = $row + ['service_id' => $owner->id, 'service_name' => $owner->name,
+                        'customer_code' => $owner->customer->code, 'service_status' => $owner->status,
+                        'service_dead' => $owner->isDead(), 'instance_id' => null, 'ip_mismatch' => false];
+                    continue;
+                }
                 if ($ci === null) {
                     $orphans[] = $row;
 

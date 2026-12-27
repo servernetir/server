@@ -36,6 +36,15 @@ class AdvanceGpuCapacityOrders extends Command
             ErrorTracker::noteOnce('cloud', 'GPU capacity queue scan failed: '.get_class($e), 900);
             $counts['error'] = ($counts['error'] ?? 0) + 1;
         }
+        // One bounded maintenance pass per hour. Never delay first delivery.
+        if (config('gpu_idle.enabled') && config('gpu_idle.enforce')
+            && \Illuminate\Support\Facades\Cache::add('gpu:unfulfilled:hour', 1, 3600)) {
+            try {
+                app(\App\Services\Cloud\UnfulfilledGpuCleanup::class)->run();
+            } catch (\Throwable $e) {
+                ErrorTracker::noteOnce('cloud', 'GPU timeout cleanup needs review.', 3600, ['type' => $e::class]);
+            }
+        }
         $failed = ($counts['error'] ?? 0) > 0;
         try {
             // A private, bounded success/failure trail survives cron's discarded stdout.

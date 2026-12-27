@@ -1,0 +1,7 @@
+# Managed renewals and unfulfilled GPU retention
+
+An owner-enrolled manual subscription may control one workflow or one SFTP container. Keep the resource outside customer cloud controls. Store the service, customer, code, kind, exact resource, name and identity in private service metadata. A container is bound to its node, network and root filesystem. Workflows require the configured provider binding and exact active version. No draft is automatically published.
+
+Require an overdue unpaid renewal and a healthy, running target before recording a hold. Restore only the recorded invoice after settlement and period extension, with no open invoice or administrative block. Both transitions need a provider read-back. The lifecycle worker retries incomplete transitions. For rollback, reconcile any outstanding holds first and preserve manual control until paid customers have confirmed access.
+
+In the capacity worker, review at most five cancelled and unfulfilled timeout orders per hourly pass. Require a week since both cancellation and completed stop, unique provider ownership, exact project group timing, no billing or support conflict and two consistent stopped-run checks. A durable submission marker prevents a second deletion on ambiguous responses. The separate closed-resource audit confirms disappearance. Investigate outstanding submissions manually. Never infer deletion from a timeout. This does not change retention for delivered GPUs.
