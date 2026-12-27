@@ -15,6 +15,7 @@ class ServicesLicensesLocalizationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['international-market.home_only_locales' => self::NEW_LOCALES]);
 
         foreach (self::NEW_LOCALES as $locale) {
             $name = 'test.services-licenses.'.$locale;

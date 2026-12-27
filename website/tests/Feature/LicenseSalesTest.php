@@ -30,13 +30,14 @@ use Tests\TestCase;
  */
 class LicenseSalesTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Support\SeedsCatalogPricing;
 
     protected function setUp(): void
     {
         parent::setUp();
         Mail::fake();
         Http::fake();
+        $this->seedCatalogPricing();
     }
 
     private function customer(): Customer
@@ -51,6 +52,7 @@ class LicenseSalesTest extends TestCase
     private function seed4(): void
     {
         (new LicenseProductSeeder)->run();
+        Product::where('category', 'license')->update(['base_price_eur' => '4.00', 'base_setup_eur' => '0']);
     }
 
     /* ═══════════════ seeder ═══════════════ */
@@ -162,9 +164,9 @@ class LicenseSalesTest extends TestCase
         $html = $this->get('/services/licenses')->assertOk()->getContent();
 
         app()->setLocale('fa');
-        $this->assertStringNotContainsString(site_price(['irt' => 1111110]), $html);
+        $this->assertStringNotContainsString(site_price(['final_irt' => true, 'irt' => 1111110]), $html);
         // و عدد قدیمی config دیگر روی صفحه نیست
-        $this->assertStringNotContainsString(site_price(['irt' => 990000]), $html);
+        $this->assertStringNotContainsString(site_price(['final_irt' => true, 'irt' => 990000]), $html);
     }
 
     /* ═══════════════ تسویه ═══════════════ */
@@ -193,17 +195,17 @@ class LicenseSalesTest extends TestCase
 
         $this->actingAs($customer, 'customer')
             ->post('/account/order/license-directadmin', [
-                'cycle' => 'monthly', 'license_ip' => '203.0.113.10',
+                'cycle' => 'monthly', 'license_ip' => '8.8.8.8',
             ])->assertRedirect();
 
         $service = Service::where('customer_id', $customer->id)->firstOrFail();
 
-        $this->assertSame('203.0.113.10', $service->domain, 'شناسه‌ی سرویس لایسنس باید IP باشد');
+        $this->assertSame('8.8.8.8', $service->domain, 'شناسه‌ی سرویس لایسنس باید IP باشد');
         $this->assertNull($service->server_id, 'لایسنس هیچ سروری از ما نمی‌گیرد');
         $this->assertSame('pending', $service->status);
         $this->assertSame($product->priceForCycle('monthly'), (int) $service->price,
             'مبلغ باید از همان priceForCycle فروشگاه بیاید — قیمت هرگز جای دیگری ساخته نمی‌شود');
-        $this->assertStringContainsString('203.0.113.10', (string) $service->description);
+        $this->assertStringContainsString('8.8.8.8', (string) $service->description);
 
         $this->assertNotNull(Invoice::where('service_id', $service->id)->first());
     }
@@ -238,7 +240,7 @@ class LicenseSalesTest extends TestCase
 
         $this->actingAs($customer, 'customer')
             ->post('/account/order/license-litespeed', [
-                'cycle' => 'monthly', 'license_ip' => '198.51.100.7',
+                'cycle' => 'monthly', 'license_ip' => '1.1.1.1',
             ])->assertRedirect();
 
         $service = Service::where('customer_id', $customer->id)->firstOrFail();
@@ -278,7 +280,7 @@ class LicenseSalesTest extends TestCase
         $this->actingAs($admin)
             ->post('/admin/products', [
                 'name' => 'لایسنس تستی', 'category' => 'license',
-                'price' => 500000, 'cycle' => 'monthly',
+                'base_price_eur' => '5', 'base_setup_eur' => '0', 'cycle' => 'monthly',
             ])->assertRedirect();
 
         $this->assertDatabaseHas('products', ['name' => 'لایسنس تستی', 'category' => 'license']);

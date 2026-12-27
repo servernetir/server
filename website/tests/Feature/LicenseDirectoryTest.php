@@ -37,7 +37,9 @@ final class LicenseDirectoryTest extends TestCase
 
     public function test_public_views_offer_only_inquiries(): void
     {
-        foreach (['','/en','/tr'] as $prefix) {
+        $pilot = ['ru','fr','ar','az'];
+        config(['international-market.home_only_locales'=>$pilot, 'international-market.shared_products_locales'=>$pilot]);
+        foreach (['','/en','/tr','/az','/ar','/ru','/fr'] as $prefix) {
             $base = $prefix.'/services/licenses';
             $html=$this->get($base)->assertOk()->assertDontSee('order/license-')->getContent();
             $this->assertSame(33, substr_count($html,'data-sku="'));
