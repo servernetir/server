@@ -979,7 +979,7 @@ class HetznerRobotClient implements CloudProvider
     {
         $out = [];
 
-        foreach (['/server', '/order/server_product', '/order/server_market/product'] as $p) {
+        foreach (['/server', '/order/server/product', '/order/server_market/product'] as $p) {
             $r = $this->req('GET', $p);
             $body = $r['body'];
 

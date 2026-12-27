@@ -254,6 +254,7 @@ class CloudHetznerRobotTest extends TestCase
         $this->assertStringStartsWith('Robot HTTP 401 ', $driver->listServers()['message']);
         $this->assertFalse((new HetznerRobotClient())->testConnection()['ok']);
         $this->assertFalse($driver->fetchDedicatedGpuCatalog()['ok']);
+        $this->assertSame([401, 401, 401], array_column($driver->rawProbe(), 'status'));
         $this->travel(14)->minutes();
         $this->assertFalse($driver->listServers()['ok']);
         Http::assertSentCount(1);
