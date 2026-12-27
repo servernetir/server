@@ -1,5 +1,7 @@
 """Exercise the exact framework mapping plus synthetic live application classes."""
 import argparse
+import os
+import stat
 import subprocess
 import tempfile
 from pathlib import Path
@@ -54,6 +56,44 @@ class ReconcileTest(unittest.TestCase):
                 subprocess.run(['php', '-l', str(path)], check=True, capture_output=True)
             check = r'''$root=$argv[1];$a=require $root.'/vendor/composer/autoload_classmap.php';require $root.'/vendor/composer/autoload_static.php';$cs=array_values(array_filter(get_declared_classes(),fn($c)=>str_starts_with($c,"Composer\\Autoload\\ComposerStaticInit")));$b=$cs[0]::$classMap;foreach(["App\\SyntheticFixture","Illuminate\\Foundation\\Cloud\\LineFormatter","Illuminate\\Foundation\\Http\\Concerns\\InteractsWithModels"] as $key){if(!isset($a[$key],$b[$key]))exit(1);} if($a["App\\SyntheticFixture"]!==$root.'/app/SyntheticFixture.php')exit(2);'''
             subprocess.run(['php', '-r', check, work], check=True, capture_output=True)
+
+    def test_private_output_independent_of_umask(self):
+        maps = self.reconcile()
+        with tempfile.TemporaryDirectory() as work:
+            for mask in (0, 0o022, 0o077):
+                with self.subTest(mask=mask):
+                    output = Path(work) / str(mask)
+                    old = os.umask(mask)
+                    try:
+                        r.write_private_maps(output, maps)
+                    finally:
+                        os.umask(old)
+                    self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
+                    for name in r.NAMES:
+                        self.assertEqual(stat.S_IMODE((output / name).stat().st_mode), 0o600)
+                        self.assertEqual((output / name).read_bytes(), maps[name])
+
+    def test_private_output_does_not_overwrite_existing_or_symlink(self):
+        maps = self.reconcile()
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / 'existing'
+            output.mkdir()
+            sentinel = output / r.NAMES[0]
+            sentinel.write_bytes(b'preserve')
+            with self.assertRaises(FileExistsError):
+                r.write_private_maps(output, maps)
+            alias = Path(work) / 'alias'
+            alias.symlink_to(output, target_is_directory=True)
+            with self.assertRaises(FileExistsError):
+                r.write_private_maps(alias, maps)
+            self.assertEqual(sentinel.read_bytes(), b'preserve')
+
+    def test_private_output_rejects_nonexact_scope_before_creation(self):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / 'output'
+            with self.assertRaisesRegex(ValueError, 'exact two-map scope required'):
+                r.write_private_maps(output, {'extra': b'x'})
+            self.assertFalse(output.exists())
 
     def test_live_hash_conflict_stops(self):
         live = dict(self.live); live[r.NAMES[0]] += b'\n'
