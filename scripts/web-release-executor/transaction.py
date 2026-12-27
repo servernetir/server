@@ -120,6 +120,7 @@ import arvan_resume_scope as arvan_resume
 import arvan_continuity_scope as arvan_continuity
 import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
+import supplier_clock_scope as supplier_clock
 import guide_return_links_scope as guide_return_links
 import calendar_fit_scope as calendar_fit
 import tool_journeys_scope as tool_journeys
@@ -374,6 +375,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_supplier_proof_transaction_scope')
     if release == supplier_grace.RELEASE and not supplier_grace.matches(rows, supplier_grace.ROWS_DIGEST):
         raise ReleaseError('invalid_supplier_grace_transaction_scope')
+    if release == supplier_clock.RELEASE and not supplier_clock.matches(rows, supplier_clock.ROWS_DIGEST):
+        raise ReleaseError('invalid_supplier_clock_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
     if release == calendar_fit.RELEASE and not calendar_fit.matches(rows, calendar_fit.ROWS_DIGEST):
