@@ -128,6 +128,7 @@ import store_cpu_scope as store_cpu
 import rc_directory_scope as rc_directory
 import license_studio_scope as license_studio
 import license_connect_scope as license_connect
+import crawl_budget_scope as crawl_budget
 import license_panel_scope as license_panel
 import license_sales_scope as license_sales
 import health_recovery_scope as health_recovery
@@ -406,6 +407,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_license_studio_transaction_scope')
     if release == license_connect.RELEASE and not license_connect.matches(rows, license_connect.ROWS_DIGEST):
         raise ReleaseError('invalid_license_connect_transaction_scope')
+    if release == crawl_budget.RELEASE and not crawl_budget.matches(rows, crawl_budget.ROWS_DIGEST):
+        raise ReleaseError('invalid_crawl_budget_transaction_scope')
     if release == license_panel.RELEASE and not license_panel.matches(rows, license_panel.ROWS_DIGEST):
         raise ReleaseError('invalid_license_panel_transaction_scope')
     if release == license_sales.RELEASE and not license_sales.matches(rows, license_sales.ROWS_DIGEST):
