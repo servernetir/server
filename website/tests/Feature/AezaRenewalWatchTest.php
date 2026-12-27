@@ -196,4 +196,38 @@ class AezaRenewalWatchTest extends TestCase
         $this->assertSame('2026-12-08', $service->fresh()->next_due_at->toDateString());
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
     }
+
+    public function test_previous_day_invoice_does_not_suspend_a_paid_day(): void
+    {
+        $s = $this->service('2026-12-07');
+        $terms = \App\Services\Billing\RenewalTerms::class;
+        $bill = Invoice::create(['customer_id' => $s->customer_id, 'service_id' => $s->id,
+            'kind' => 'service', 'currency_code' => 'IRT', 'subtotal' => 100000, 'tax' => 0,
+            'total' => 100000, 'paid' => 0, 'status' => 'unpaid', 'issued_at' => now(),
+            'due_at' => $terms::serviceDeadline($s)]);
+        $this->fake($s, 'active', '2026-12-06T08:12:34.000Z');
+        $this->artisan('aeza:renewal-watch')->assertSuccessful();
+        $this->assertSame('2026-12-06 08:02:34', $bill->refresh()->due_at->utc()->toDateTimeString());
+        Carbon::setTestNow('2026-12-06 08:05:00');
+        $this->assertFalse($terms::supplierDue($s->refresh(), $bill, true));
+        $this->assertSame('2026-12-07', $s->next_due_at->toDateString());
+        $this->assertStringContainsString('کسری', $this->seen[0]['title']);
+        Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
+
+    public function test_automatic_supplier_cycle_calls_for_verification_only(): void
+    {
+        $s = $this->service('2027-10-30', ['cycle' => 'yearly']);
+        Http::fake(['*/services/*' => Http::response(['data' => ['items' => [[
+            'id' => (int) $s->cloudInstance->provider_ref, 'currentStatus' => 'active',
+            'expiresAt' => '2026-12-07T06:00:00Z', 'autoProlong' => true,
+        ]]]])]);
+        $this->artisan('aeza:renewal-watch')->assertSuccessful();
+        $this->artisan('aeza:renewal-watch')->assertSuccessful();
+        $this->assertCount(1, $this->seen);
+        $this->assertStringContainsString('برداشت خودکار', $this->seen[0]['title']);
+        $this->assertStringContainsString('تمدید دستی نزنید', $this->seen[0]['rows']['اقدام']);
+        $this->assertSame(0, Invoice::count());
+        Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
 }

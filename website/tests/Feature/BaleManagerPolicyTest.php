@@ -283,4 +283,16 @@ class BaleManagerPolicyTest extends TestCase
         $this->travel(6)->hours();
         $this->assertTrue($policy->claim($changed));
     }
+
+    public function test_running_gpu_interruption_is_distinct_from_initial_delivery(): void
+    {
+        $policy = new BaleManagerPolicy(fn () => ['provider' => 'SaladCloud']);
+        $rows = ['سرویس' => '#1187', 'مدت اختلال به دقیقه' => '15'];
+        $alert = $policy->decide('admin.cloud_stuck', 'اختلال GPU پس از تحویل', $rows);
+        self::assertStringContainsString('پس از تحویل', $alert['text']);
+        self::assertStringContainsString('15', $alert['text']);
+        self::assertStringNotContainsString('تحویل پرداخت‌شده متوقف است', $alert['text']);
+        $initial = $policy->decide('admin.cloud_stuck', 'پرداخت', ['سرویس' => '#1187']);
+        self::assertStringContainsString('تحویل پرداخت‌شده متوقف است', $initial['text']);
+    }
 }

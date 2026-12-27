@@ -15,13 +15,8 @@ use Illuminate\Support\Facades\Cache;
 /**
  * پایش تمدید سرورهای دوره‌ای Aeza نزد زیرساخت.
  *
- * ═══ رخداد واقعی (۶ تا ۱۱ دسامبر ۲۰۲۶) ═══
- *
- * مشتری فاکتور تمدید سرویس #769 را ۱۲ ساعت پیش از انقضای Aeza پرداخت کرد.
- * سفارش‌های دوره‌ای Aeza با `autoProlong: false` ساخته می‌شوند و API آن مسیر
- * تمدید ندارد؛ پس تمدید فقط دستی در پنل Aeza ممکن است. هیچ‌جای سامانه به مدیر
- * نمی‌گفت «این سرویس پرداخت شده، همین حالا نزد Aeza تمدیدش کن». سرور منقضی
- * شد و Aeza پنج روز بعد آن را با دیسکش حذف کرد.
+ * مدت خرید تأمین‌کننده و تعهد تقویمی مشتری دو زمان مستقل دارند.
+ * پرداخت و تطبیق رسید در AezaPaidRenewals انجام می‌شود.
  *
  * این فرمان هیچ خرید، تمدید، خاموشی یا تغییر مالی انجام نمی‌دهد. فقط:
  *   ۱) انقضای واقعی هر سرویس را از Aeza می‌خوانَد (GET) و همان مشاهدهٔ
@@ -35,7 +30,7 @@ class AezaRenewalWatch extends Command
 {
     protected $signature = 'aeza:renewal-watch {--dry : فقط گزارش؛ بدون هشدار و بدون نوشتن}';
 
-    protected $description = 'هشدار تمدید دستی سرورهای پرداخت‌شدهٔ Aeza پیش از انقضا نزد زیرساخت';
+    protected $description = 'بررسی پوشش قراردادهای پرداخت‌شدهٔ Aeza تا سررسید مشتری';
 
     /** از چند ساعت مانده به انقضا هشدار شروع شود */
     public const WARN_HOURS = 72;
@@ -73,22 +68,22 @@ class AezaRenewalWatch extends Command
                 if (! $dry) { $this->releaseResumeBackoff($service, $instance); }
 
                 $paidThrough = RenewalTerms::serviceDeadline($service);
-                if ($instance->status === 'deleted' || $paidThrough === null
-                    || ! $paidThrough->gt($expires->copy()->addDay())) {
-                    // دورهٔ پرداخت‌شده زیر پوشش Aeza است. سررسید ما تا پایان روز تهران
-                    // است و انقضای Aeza ساعت دقیق ساخت؛ اختلاف چندساعتهٔ همان روز
-                    // یعنی مشتری هنوز پرداخت نکرده و نباید به‌جایش تمدید کنیم.
-                    continue;
-                }
+                if ($instance->status === 'deleted' || $paidThrough === null || $paidThrough->isPast()) { continue; }
+                $gap = RenewalTerms::coverageSeconds($paidThrough->timestamp, $expires->timestamp);
+                $auto = data_get($instance->meta, 'provider_billing_observation.auto_prolong');
+                $localEnd = $expires->copy()->timezone(RenewalTerms::timezone())->toDateString();
+                if ($gap === 0 || ($localEnd === $service->next_due_at->toDateString()
+                    && $auto === false && $expires->isFuture())) { continue; }
                 $hoursLeft = (int) floor(now()->diffInHours($expires, false));
-                if ($hoursLeft > self::WARN_HOURS) { continue; }
-
-                // تکرار تا تمدید: نزدیک انقضا هر ۳ ساعت، دورتر هر ۱۲ ساعت.
-                $every = $hoursLeft <= 24 ? 3 : 12;
-                $slot = intdiv((int) now()->timestamp, $every * 3600);
-                $key = 'aeza-renewal-watch:'.$service->id.':'.$expires->timestamp.':'.$every.':'.$slot;
+                // Give staff one advance check a week before a short calendar gap.
+                $bridge = $gap <= 7 * 86400 && $auto === false;
+                if ($hoursLeft > ($bridge ? 168 : self::WARN_HOURS)) { continue; }
+                $every = $hoursLeft <= 24 ? 3 : ($hoursLeft <= self::WARN_HOURS ? 12 : 96);
+                $slot = $every === 96 ? 0 : intdiv(now()->timestamp, $every * 3600);
+                $mode = $auto === true ? 'auto' : ($auto === false ? 'manual' : 'unverified');
+                $key = 'aeza-renewal-watch:'.$service->id.':'.$expires->timestamp.':'.$mode.':'.$every.':'.$slot;
                 if ($dry) {
-                    $this->line('#'.$service->id.' needs renewal at Aeza, expires '.$expires->toIso8601String());
+                    $this->line('#'.$service->id.' coverage check '.$mode.' gap_seconds='.$gap.' expires '.$expires->toIso8601String());
                     $stats['alerted']++;
                     continue;
                 }
@@ -115,7 +110,8 @@ class AezaRenewalWatch extends Command
         $expires = $this->expiresAt($instance);
         if (! is_string($observed) || $expires === null) { return true; }
         $age = Carbon::parse($observed)->diffInMinutes(now());
-        $near = now()->diffInHours($expires, false) <= self::WARN_HOURS + 24;
+        $near = now()->diffInHours($expires, false) <= 168;
+        if ($age < 0 || data_get($instance->meta, 'provider_billing_observation.resource_ref') !== $instance->provider_ref) { return true; }
 
         return $near ? $age >= 25 : $age >= 20 * 60;
     }
@@ -152,7 +148,17 @@ class AezaRenewalWatch extends Command
         $tz = RenewalTerms::timezone();
         $expired = $hoursLeft < 0;
         $customer = $service->customer;
-        $title = $expired ? 'سرور پرداخت‌شدهٔ Aeza منقضی شده؛ فوراً تمدید کنید' : 'سرور پرداخت‌شدهٔ Aeza را نزد Aeza تمدید کنید';
+        $auto = data_get($instance->meta, 'provider_billing_observation.auto_prolong');
+        $gap = RenewalTerms::coverageSeconds($paidThrough->timestamp, $expires->timestamp);
+        $title = $expired ? 'پوشش پرداخت‌شده در Aeza منقضی شده' : match ($auto) {
+            true => 'کنترل برداشت خودکار Aeza و تأیید دورهٔ بعد',
+            false => $gap <= 7 * 86400 ? 'کسری پوشش دورهٔ تقویمی Aeza' : 'بررسی رسید تمدید Aeza',
+            default => 'وضعیت تمدید خودکار Aeza نامشخص است',
+        };
+        $action = $auto === true
+            ? 'موجودی و رسید برداشت خودکار را بررسی کنید. جلو رفتن انقضا را تأیید کنید و تمدید دستی نزنید.'
+            : 'پیش از هر پرداخت، رسید و عملیات در جریان را تطبیق دهید. برای کسری تقویمی ماه دیگری نخرید و تاریخ مشتری را کوتاه نکنید.';
+        if ($expired) { $action = 'فوراً وضعیت دسترسی، رسید و امکان بازیابی را بررسی کنید. '.$action; }
         $rows = [
             'سرویس' => '#'.$service->id.' '.$service->name,
             'مشتری' => trim(($customer?->displayName() ?? '—').' ('.($customer?->code ?? '—').')'),
@@ -160,9 +166,9 @@ class AezaRenewalWatch extends Command
             'انقضا نزد Aeza' => $expires->copy()->setTimezone($tz)->format('Y-m-d H:i').' تهران',
             'زمان باقی‌مانده' => $expired ? 'گذشته' : fa_num($hoursLeft).' ساعت',
             'پرداخت مشتری تا' => $paidThrough->copy()->setTimezone($tz)->toDateString(),
-            'اقدام' => $expired
-                ? 'همین حالا در پنل Aeza تمدید کنید؛ Aeza حدود '.fa_num(self::DELETE_AFTER_DAYS).' روز بعد از انقضا سرور و دیسک را حذف می‌کند.'
-                : 'در پنل Aeza تمدید کنید. API آن تمدید ندارد و این هشدار تا تمدید واقعی تکرار می‌شود.',
+            'وضعیت خودکار' => match ($auto) { true => 'روشن', false => 'خاموش', default => 'نامشخص' },
+            'فاصله تا پایان تعهد' => fa_num((int) ceil($gap / 60)).' دقیقه',
+            'اقدام' => $action,
         ];
         $admin->event($title, $rows, url('/admin/services/'.$service->id), $expired ? '🔴' : '⏰');
     }
