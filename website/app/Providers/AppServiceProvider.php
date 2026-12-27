@@ -19,6 +19,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Pace only anonymous public crawler GET/HEAD bursts before routing,
+        // session creation and catalogue queries consume the shared PHP pool.
+        if (in_array(PHP_SAPI, ['fpm-fcgi', 'cgi-fcgi', 'apache2handler', 'litespeed', 'cli-server'], true)
+            && stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'bot') !== false
+            && is_file(__DIR__.'/../Support/PublicCrawlBudget.php')) {
+            try {
+                require_once __DIR__.'/../Support/PublicCrawlBudget.php';
+                $retry = \App\Support\PublicCrawlBudget::retryAfter($_SERVER, $this->app->storagePath('framework'));
+            } catch (\Throwable) {
+                $retry = 0;
+            }
+            if ($retry > 0 && !headers_sent()) {
+                http_response_code(429);
+                header('Retry-After: '.$retry);
+                header('Cache-Control: private, no-store');
+                header('Content-Length: 0');
+                exit;
+            }
+        }
+
         // خروجی JSON اعداد اعشاری را با کوتاه‌ترین نمایش تولید کن (جلوگیری از 1.69999…)
         ini_set('serialize_precision', '-1');
 
