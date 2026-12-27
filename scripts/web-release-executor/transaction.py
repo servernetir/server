@@ -122,6 +122,7 @@ import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
 import supplier_clock_scope as supplier_clock
 import managed_retention_scope as managed_retention
+import renewal_coverage_scope as renewal_coverage
 import store_cpu_scope as store_cpu
 import rc_directory_scope as rc_directory
 import license_studio_scope as license_studio
@@ -388,6 +389,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_supplier_clock_transaction_scope')
     if release == managed_retention.RELEASE and not managed_retention.matches(rows, managed_retention.ROWS_DIGEST):
         raise ReleaseError('invalid_managed_retention_transaction_scope')
+    if release == renewal_coverage.RELEASE and not renewal_coverage.matches(rows, renewal_coverage.ROWS_DIGEST):
+        raise ReleaseError('invalid_renewal_coverage_transaction_scope')
     if release == store_cpu.RELEASE and not store_cpu.matches(rows, store_cpu.ROWS_DIGEST):
         raise ReleaseError('invalid_store_cpu_transaction_scope')
     if release == rc_directory.RELEASE and not rc_directory.matches(rows, rc_directory.ROWS_DIGEST):
