@@ -16,3 +16,38 @@ test('reconciliation reads durable rows and uses credential-backed callback with
  const w=reconciliation('credential-ref');assert.equal(w.nodes[0].parameters.rule.interval[0].minutesInterval,5);assert.equal(w.nodes[1].parameters.returnAll,true);assert.equal(w.nodes[1].parameters.operation,'get');assert.equal(w.nodes[2].credentials.httpHeaderAuth.id,'credential-ref');assert.equal(w.nodes[2].onError,undefined);
  assert.equal(w.nodes.filter(n=>/emailSend|sms|agent/.test(n.type)).length,0);assert(!JSON.stringify(w).includes('Bearer '));
 });
+
+function syncTest() {
+ const w=reconciliation('ref');
+ const state={};
+ const rows=Array.from({length:133},(_,i)=>({json:{id:i+1,name:'private'}}));
+ const run=(i,input,prior=[])=>vm.runInNewContext('(function(){'+w.nodes[i].parameters.jsCode+'})()',{
+   $input:{all:()=>input},$getWorkflowStaticData:()=>state,
+   $:name=>{assert.equal(name,'Pending Console Leads');return {all:()=>prior}},
+   Date:{now:()=>clock}
+ });
+ let clock=1800000000000;
+ const queue=()=>run(3,rows);
+ const ok={json:{ok:true,created:false,reference:'CHAT-1'}};
+ return {state,rows,w,queue,ok,ack:(pending,input)=>run(4,input,pending),advance:n=>clock+=n};
+}
+test('a complete acknowledgement suppresses repeated history but never new rows',()=>{
+ const {state,rows,w,queue,ok,ack,advance}=syncTest();
+ assert.equal(w.connections['Read Saved Chat Leads'].main[0][0].node,'Pending Console Leads');
+ assert.equal(w.connections['Pending Console Leads'].main[0][0].node,'Sync Console Lead');
+ assert.equal(w.connections['Sync Console Lead'].main[0][0].node,'Confirm Console Leads');
+ const batch=queue(); assert.equal(batch.length,133);
+ ack(batch,batch.map(()=>ok));assert.equal(queue().length,0);
+ assert.equal(JSON.stringify(state).includes('private'),false);
+ rows.push({json:{id:502}}); assert.equal(queue().length,1); assert.equal(queue()[0].pairedItem.item,133);
+ ack(queue(),[{json:{...ok.json,created:true}}]);assert.equal(queue().length,0);
+ advance(300000);assert.ok(queue().length<=2);advance(86400000);assert.equal(queue().length,134);
+});
+test('partial, malformed and failed callbacks remain retryable without changing receipts',()=>{
+ const {state,queue,ok,ack,rows}=syncTest();const batch=queue();
+ for (const bad of [[],[ok],batch.map(()=>({json:{ok:false}})),batch.map(()=>({json:{ok:true,created:true}}))]){
+   assert.throws(()=>ack(batch,bad),/acknowledgement/);assert.deepEqual(state,{});assert.equal(queue().length,133);
+ }
+ rows.push(rows[0]);assert.throws(()=>queue(),/identity/);rows.pop();
+ rows.push({json:{id:'__proto__'}});assert.throws(()=>queue(),/identity/);
+});
