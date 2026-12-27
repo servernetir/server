@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * صفحهٔ `/services/site-builder` — سلامتِ بلوکِ `AIB_I18N` که builder.js از آن
+ * ویجت قدیمی `partials.sig-ai-builder` — سلامتِ بلوکِ `AIB_I18N` که builder.js از آن
  * زندگی می‌گیرد.
  *
  * ═══ چرا این تست لازم است ═══
@@ -25,10 +25,23 @@ use Tests\TestCase;
  */
 class SiteBuilderPageTest extends TestCase
 {
+    // Keep the legacy widget's integration checks independent of the new Studio landing page.
+    private function widget(): string
+    {
+        \Illuminate\Support\Facades\Route::middleware(['web', 'locale:fa'])
+            ->get('/__test/legacy-builder', fn () => view('partials.sig-ai-builder', [
+                'product' => config('catalog.services.site-builder'),
+                'routePrefix' => '',
+                'isFa' => true,
+            ]));
+
+        return $this->get('/__test/legacy-builder')->assertOk()->getContent();
+    }
+
     /** بلوکِ AIB_I18N از خروجیِ واقعیِ رندرشدهٔ صفحه. */
     private function i18nBlock(): string
     {
-        $html = $this->get('/services/site-builder')->assertOk()->getContent();
+        $html = $this->widget();
 
         $this->assertMatchesRegularExpression(
             '~window\.AIB_I18N = \{.*?\};~s',
@@ -71,7 +84,7 @@ class SiteBuilderPageTest extends TestCase
 
     public function test_the_widget_points_at_live_routes_and_loads_builder_js(): void
     {
-        $html = $this->get('/services/site-builder')->assertOk()->getContent();
+        $html = $this->widget();
 
         // ویجت بدونِ این data-attribute ها هیچ تماسی نمی‌تواند بگیرد
         $this->assertStringContainsString('data-chat="', $html);
@@ -163,7 +176,7 @@ class SiteBuilderPageTest extends TestCase
 
     public function test_fullscreen_and_publish_controls_are_wired(): void
     {
-        $html = $this->get('/services/site-builder')->assertOk()->getContent();
+        $html = $this->widget();
         $this->assertStringContainsString('aib-full-btn', $html);
         $this->assertStringContainsString('aib-publish', $html);
         $this->assertStringContainsString('data-publish="', $html);

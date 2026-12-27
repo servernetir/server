@@ -85,33 +85,61 @@ class ServicesSiteBuilderLocalizationTest extends TestCase
         $this->assertSame(['type' => 'ai-builder'], $product['signature']);
     }
 
-    public function test_shared_catalog_template_renders_each_new_language_without_english_fallback(): void
+    public function test_studio_page_locales_render_native_demos_faq_and_service_links(): void
     {
-        $expected = [
-            'ru' => ['Профессиональный сайт,', 'без единой строки кода.', 'Личные шаблоны и шаблоны резюме', 'Визуальный редактор в реальном времени', 'Смогу ли я позже перейти на WordPress?'],
-            'az' => ['Peşəkar sayt,', 'bir sətir kod yazmadan.', 'Şəxsi və CV şablonları', 'Canlı vizual redaktor', 'Sonradan WordPress-ə keçə bilərəm?'],
-            'fr' => ['Un site professionnel,', 'sans une seule ligne de code.', 'Modèles personnels et de CV', 'Éditeur visuel en direct', 'Puis-je migrer vers WordPress plus tard ?'],
-            'ar' => ['موقع احترافي،', 'من دون كتابة سطر برمجي واحد.', 'قوالب شخصية وللسيرة الذاتية', 'محرر مرئي مباشر', 'هل يمكنني الانتقال إلى WordPress لاحقًا؟'],
-        ];
-
-        foreach (self::NEW_LOCALES as $locale) {
-            $response = $this->get('/__test/services-site-builder/'.$locale)->assertOk();
-            $html = $response->getContent();
+        $english = require lang_path('en/studio-builder.php');
+        foreach (self::ALL_LOCALES as $locale) {
+            $copy = require lang_path($locale.'/studio-builder.php');
+            $this->assertSame(array_keys($english), array_keys($copy));
+            array_walk_recursive($copy, function ($value) use ($locale) {
+                $this->assertIsString($value);
+                $this->assertNotSame('', trim($value), $locale);
+            });
+            if ($locale !== 'en') {
+                foreach (['title', 'description', 'h1', 'h2', 'body', 'primary', 'steps', 'demo', 'faq', 'demos'] as $key) {
+                    $this->assertNotSame($english[$key], $copy[$key], $locale.'.'.$key);
+                }
+            }
+            $prefix = $locale === 'fa' ? '' : '/'.$locale;
+            $url = in_array($locale, self::NEW_LOCALES, true)
+                ? '/__test/services-site-builder/'.$locale : $prefix.'/services/site-builder';
+            $html = $this->get($url)->assertOk()->getContent();
             $decoded = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $direction = $locale === 'ar' ? 'rtl' : 'ltr';
-
+            $direction = in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr';
             $this->assertStringContainsString('<html lang="'.$locale.'" dir="'.$direction.'">', $html);
             $this->assertSame(1, substr_count($html, '<h1'));
-            $this->assertStringContainsString('id="pricing"', $html);
-            $this->assertStringContainsString('id="faq"', $html);
-            $this->assertSame(3, substr_count($html, '<article class="plan'));
-            foreach ($expected[$locale] as $copy) {
-                $this->assertStringContainsString($copy, $decoded);
+            foreach (['title', 'description', 'h1', 'h2', 'primary', 'secondary', 'q4', 'a4'] as $key) {
+                $this->assertStringContainsString($copy[$key], $decoded, $locale.'.'.$key);
             }
-            foreach (['A professional website,', 'Personal & resume templates', 'Live Visual Editor', 'Can I migrate to WordPress later?'] as $fallback) {
-                $this->assertStringNotContainsString($fallback, $decoded);
+            $this->assertSame(3, preg_match_all('~<a [^>]*href="https://studio\.servernet\.cloud/"[^>]*data-sb-link="studio"~', $html));
+            $this->assertStringContainsString($prefix.'/hosting/linux" data-sb-link="hosting"', $html);
+            $this->assertStringContainsString($prefix.'/domains" data-sb-link="domain"', $html);
+            $this->assertStringNotContainsString('window.AIB_I18N', $html);
+            $this->assertStringContainsString('site-studio-27.js', $html);
+            $this->assertStringContainsString('site-studio-27.css', $html);
+            $this->assertStringContainsString('product_page_view', $html);
+            $this->assertSame(1, preg_match('~id="sb-data">([^<]+)</script>~', $html, $match));
+            $this->assertSame($copy['demos'], json_decode($match[1], true, 32, JSON_THROW_ON_ERROR));
+            $this->assertCount(3, $copy['demos']);
+            foreach ($copy['demos'] as $demo) {
+                $this->assertCount(7, $demo);
+            }
+            $this->assertSame(1, preg_match('~<script type="application/ld\+json">([^<]+)</script>\s*<div id="snb"~', $html, $schema));
+            $graph = json_decode($schema[1], true, 32, JSON_THROW_ON_ERROR)['@graph'];
+            $this->assertSame('Service', $graph[0]['@type']);
+            $this->assertSame($locale, $graph[1]['inLanguage']);
+            $this->assertCount(4, $graph[1]['mainEntity']);
+            foreach ($graph[1]['mainEntity'] as $index => $entry) {
+                $this->assertSame($copy['q'.($index + 1)], $entry['name']);
+                $this->assertSame($copy['a'.($index + 1)], $entry['acceptedAnswer']['text']);
             }
         }
+    }
+
+    public function test_shared_hosting_page_keeps_its_original_flow(): void
+    {
+        $this->get('/hosting/linux')->assertOk()->assertDontSee('id="snb"', false)
+            ->assertSee('id="pricing"', false)->assertDontSee('site-studio-27.js');
     }
 
     /** @param array<string,array<mixed>> $maps */
