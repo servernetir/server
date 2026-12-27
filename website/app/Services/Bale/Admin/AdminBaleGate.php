@@ -668,6 +668,22 @@ class AdminBaleGate
         }
     }
 
+    /** Consume the prompt and write its ledger row in the same transaction. */
+    public function completeExpense(string $kind, callable $record): bool
+    {
+        return DB::transaction(function () use ($kind, $record) {
+            Setting::where('key', self::KEY_STATE)->lockForUpdate()->first();
+            $flow = $this->state(fresh: true)['flow'] ?? null;
+            if (!str_starts_with($kind, 'expense:') || ($flow['kind'] ?? null) !== $kind
+                || ($flow['exp'] ?? 0) < now()->getTimestamp() || !$record()) {
+                return false;
+            }
+            $this->putState(['flow' => null]);
+
+            return true;
+        });
+    }
+
     public function clearFlow(): void
     {
         try {

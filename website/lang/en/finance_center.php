@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'add_expense' => 'Record expense',
+    'whole_toman' => 'Enter a positive whole amount in tomans, up to 13 digits.',
+    'already_sent' => 'This form was already submitted. Check the ledger.',
     'home' => 'Finance centre',
     'accounts' => 'Journal & accounts',
     'payments' => 'Payments',

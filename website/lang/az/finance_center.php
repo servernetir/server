@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'add_expense' => 'Xərci qeyd et',
+    'whole_toman' => 'Məbləği tümənlə ən çox 13 rəqəmli müsbət tam ədəd kimi yazın.',
+    'already_sent' => 'Bu forma artıq göndərilib. Mühasibat kitabını yoxlayın.',
     'home' => 'Maliyyə mərkəzi',
     'accounts' => 'Sənədlər və hesablar',
     'payments' => 'Ödənişlər',

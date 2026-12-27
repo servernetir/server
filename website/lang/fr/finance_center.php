@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'add_expense' => 'Enregistrer une dépense',
+    'whole_toman' => 'Saisissez un montant entier positif en tomans, limité à 13 chiffres.',
+    'already_sent' => 'Ce formulaire a déjà été envoyé. Vérifiez le grand livre.',
     'home' => 'Centre financier',
     'accounts' => 'Pièces et comptes',
     'payments' => 'Paiements',
