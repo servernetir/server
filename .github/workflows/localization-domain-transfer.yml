@@ -1,0 +1,33 @@
+name: Domain transfer locale content
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/lang/*/domain-transfer.php'
+      - 'website/resources/content/domain-transfer.php'
+      - 'website/resources/views/pages/domain-transfer.blade.php'
+      - 'website/tests/localization-domain-transfer-test.php'
+      - 'website/scripts/localization-coverage.php'
+      - '.github/workflows/localization-domain-transfer.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          php -l resources/content/domain-transfer.php
+          for locale in fa en tr ru az fr ar; do
+            php -l "lang/$locale/domain-transfer.php"
+          done
+          php tests/localization-domain-transfer-test.php

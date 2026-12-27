@@ -451,7 +451,7 @@ return [
                     | راهش را نشان نمی‌دهد، از نبودنش بدتر است.
                     */
                     ['route' => ['domain.transfer.page'], 'new' => true,
-                        'fa' => 'انتقال دامنه', 'en' => 'Transfer a domain', 'tr' => 'Alan adi transferi', 'ru' => 'Перенос домена', 'az' => 'Domen köçürməsi', 'fr' => 'Transférer un domaine', 'ar' => 'نقل نطاق'],
+                        'fa' => 'انتقال دامنه', 'en' => 'Transfer a domain', 'tr' => 'Alan adı transferi', 'ru' => 'Перенос домена', 'az' => 'Domen köçürməsi', 'fr' => 'Transférer un domaine', 'ar' => 'نقل نطاق'],
                     ['slug' => 'popular-tlds', 'fa' => 'دامنه عمومی', 'en' => 'Popular TLDs', 'tr' => 'Popüler Uzantılar', 'ru' => 'Популярные доменные зоны', 'az' => 'Populyar domen uzantıları', 'fr' => 'Extensions populaires', 'ar' => 'امتدادات النطاقات الشائعة'],
                     ['slug' => 'ir',           'fa' => 'دامنه IR', 'en' => '.ir Domains', 'tr' => '.ir Alan Adları', 'ru' => 'Домены .ir', 'az' => '.ir domenləri', 'fr' => 'Domaines .ir', 'ar' => 'نطاقات .ir'],
                     ['slug' => 'persian',      'fa' => 'دامنه فارسی', 'en' => 'Persian IDN Domains', 'tr' => 'Farsça (IDN) Alan Adları', 'ru' => 'Персидские домены IDN', 'az' => 'Farsca IDN domenləri', 'fr' => 'Domaines persans IDN', 'ar' => 'النطاقات الفارسية IDN'],
