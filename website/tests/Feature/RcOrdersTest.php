@@ -191,6 +191,60 @@ final class RcOrdersTest extends TestCase
         return [['timeout'],['partial'],['currency'],['price'],['ip'],['expiry']];
     }
 
+    public function test_credit_spend_once_and_only_after_reopening_with_inventory(): void
+    {
+        $invoice = $this->buy();
+        CreditEntry::create(['customer_id'=>$this->buyer->id, 'currency_code'=>'IRT', 'amount'=>2000000,
+            'balance_after'=>2000000, 'reason'=>'domain_failed_refund','note'=>'test credit']);
+        $wallet = fn () => (int) CreditEntry::where('customer_id',$this->buyer->id)->sum('amount');
+        $pay = fn () => $this->post('/account/invoices/'.$invoice->id.'/pay-credit');
+        Cache::forget('rclicense.available');
+        $pay();
+        $this->assertSame(2000000,$wallet());
+        $this->assertSame('unpaid',$invoice->fresh()->status);
+        Cache::put('rclicense.available',800,150);
+        $pay();
+        $pay();
+        $this->assertSame('paid',$invoice->fresh()->status);
+        $this->assertSame(1250000,$wallet());
+        $this->assertSame(0,$this->writes);
+        app(RcWorker::class)->run();
+        $this->assertSame(1,$this->writes);
+        $this->assertSame('active',$invoice->fresh()->service->status);
+    }
+
+    public function test_owner_and_amount_changes_block_invoice_and_renewal(): void
+    {
+        $invoice = $this->buy();
+        $service = $invoice->service;
+        $invoice->update(['total'=>1]);
+        $this->assertFalse($invoice->isPayable());
+        $other = Customer::create(['email'=>'other-rc@example.org','phone'=>'09123333333',
+            'password'=>'test-only','status'=>'active','locale'=>'en']);
+        $this->actingAs($other,'customer')->post('/en/account/licenses/'.$service->id.'/renew')->assertNotFound();
+        $this->get('/en/account/licenses')->assertOk()->assertDontSee('8.8.8.8');
+        $this->assertSame(0,$this->writes);
+    }
+
+    public function test_failed_renewal_does_not_move_date_or_resend_paid_attempt(): void
+    {
+        $this->pay($first = $this->buy());
+        $worker = app(RcWorker::class);
+        $worker->run();
+        $service = $first->fresh()->service;
+        $original = $service->next_due_at->copy();
+        $this->travelTo($original->copy()->subDays(5));
+        Cache::put('rclicense.available',800,150);
+        $this->pay(RenewalTerms::ensureInvoice($service));
+        $this->mode = 'timeout';
+        $worker->run();
+        $worker->run();
+        $this->assertSame(2,$this->writes);
+        $this->assertTrue($original->eq($service->fresh()->next_due_at));
+        $this->assertSame('review', RcOrders::job($service->fresh())['state']);
+        $this->assertNull(RenewalTerms::ensureInvoice($service));
+    }
+
     public function test_duplicate_component_short_wallet_and_paused_sales_do_not_charge(): void
     {
         $first = $this->buy();
