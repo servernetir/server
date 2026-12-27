@@ -187,7 +187,7 @@
 @endforeach
 @else
 <link rel="stylesheet" href="{{ asset_ver($siteCss) }}">
-@unless($isPublicMarket)
+@unless($isCompactMarket)
 <link rel="stylesheet" href="{{ asset_ver('assets/css/server-menu.css') }}">
 @endunless
 @endif
