@@ -3,6 +3,24 @@
   $t = $lcText;
   $u = trans('license-selector');
   $initial = $sku ?? 'cpanel';
+  $lang = app()->getLocale();
+  $prices = [];
+  $orderText = trans('rc-license', [], $lang);
+  $funds = \App\Services\Billing\RcCatalog::available();
+  $rate = $funds !== null ? app(\App\Services\ExchangeRate::class)->toToman('USD') : null;
+  if ($rate && $funds > 0) {
+      foreach ($entries as $key=>$entry) {
+          foreach ([1,3] as $months) {
+              $retail = \App\Services\Billing\RcCatalog::retail($key, $months, $lang, $rate);
+              $prices[$key][$months] = $retail['cost'] <= $funds
+                  ? \App\Services\Billing\RcCatalog::display($retail) : null;
+          }
+      }
+      $t['status'] = $orderText['intro'];
+      $u['privacy'] = $orderText['intro'];
+      $u['next'] = $orderText['next'];
+      $u['addr'] = $orderText['addr'];
+  }
   $main = $selected['components'][0] ?? $initial;
   $logos = array_flip(explode(' ', 'cpanel cpanel-dedicated cloudlinux litespeed whm-reseller jetbackup imunify360 plesk-linux-vps plesk-linux-dedicated directadmin directadmin-reseller whmsonic osm softaculous virtualizor whmcs sitepad cpguard litespeed-4-core litespeed-8-core litespeed-x-core wp-squared kernelcare backuply webuzo virtfusion'));
   $docs = [
@@ -55,7 +73,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/license-picker-v2.css') }}">
 <script type="application/ld+json" data-license-schema>{!! json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
 <script type="application/ld+json" data-license-questions>{!! json_encode($faq, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
-<script src="{{ asset('assets/js/license-picker-v2.js') }}" defer></script>
+<script src="{{ asset('assets/js/license-picker-v2.js').($prices ? '?rc=1' : '') }}" defer></script>
 @endpush
 @section('content')
 <div class="snl" data-license-directory>
@@ -81,7 +99,8 @@
     </div>
   </section>
   <section id="builder" aria-label="{{ $u['picker'] }}">
-    <form method="post" action="{{ route('licenses.draft') }}" autocomplete="off">
+    <form method="post" action="{{ route($prices ? 'licenses.start' : 'licenses.draft') }}" autocomplete="off"
+      @if($prices) data-prices="{{ json_encode($prices) }}" data-unavailable="{{ $orderText['quote'] }}" data-next="{{ $orderText['next'] }}" data-quote="{{ route('licenses.draft') }}" @endif>
       @csrf
       <input type="hidden" name="language" value="{{ app()->getLocale() }}">
       <div class="lc-head">
@@ -138,9 +157,10 @@
           </select>
         </label>
         <label class="lc-ip">{{ $u['addr'] }}
-          <input dir="ltr" type="text" name="server_ipv4" maxlength="15" inputmode="decimal" autocomplete="off" placeholder="IPv4" aria-describedby="lc-help" data-error="{{ $u['invalid'] }}">
+          <input dir="ltr" type="text" @required($prices) name="server_ipv4" maxlength="15" inputmode="decimal" autocomplete="off" placeholder="IPv4" aria-describedby="lc-help" data-error="{{ $u['invalid'] }}">
         </label>
-        <button type="submit">{{ $u['next'] }} <span aria-hidden="true">↗</span></button>
+        @if($prices)<output data-total dir="auto">{{ $prices[$initial][1] ?? $orderText['quote'] }}</output>@endif
+        <button type="submit"><span data-next-text>{{ $u['next'] }}</span> <span aria-hidden="true">↗</span></button>
         <small id="lc-help">{{ $u['privacy'] }}</small>
         @if(session('invalid_license_ip'))<strong role="alert">{{ $u['invalid'] }}</strong>@endif
       </aside>

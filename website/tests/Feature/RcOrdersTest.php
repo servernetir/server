@@ -1,0 +1,212 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\{CreditEntry, Customer, Invoice, Payment, Service, Setting};
+use App\Services\Billing\{RcCatalog, RcOrders, RcWorker, RenewalTerms};
+use App\Services\ExchangeRate;
+use App\Services\Payment\PaymentService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\{Cache, Http};
+use Tests\TestCase;
+
+final class RcOrdersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Customer $buyer;
+    private int $writes = 0;
+    private string $mode = 'ok';
+    private int $funds = 800;
+    private string $expiry = '';
+    private string $sku = 'cpanel';
+    private int $term = 1;
+
+    private function catalog(): array
+    {
+        $products = $bundles = [];
+        foreach (RcCatalog::OFFERS as $key=>$spec) {
+            [$id,$cost] = $spec;
+            $row = ['id'=>$id, 'price'=>$cost/100, 'cycle_prices'=>[1=>$cost/100,3=>$cost*3/100]];
+            if (isset($spec[2])) {
+                $products[] = $row + ['api_name'=>strtoupper($spec[2]), 'cycles'=>[
+                    ['months'=>1,'cycle_id'=>1,'price'=>$cost/100],
+                    ['months'=>3,'cycle_id'=>3,'price'=>$cost*3/100],
+                ]];
+            } else {
+                $bundles[] = $row + ['bundle_id'=>$id,'products'=>array_map(fn ($name)=>['name'=>$name],RcCatalog::members($key))];
+            }
+        }
+        $common = ['success'=>true,'currency'=>'USD','max_registration_months'=>3];
+        return ['products'=>$common+['products'=>$products,'count'=>26],
+            'bundles'=>$common+['bundles'=>$bundles,'count'=>7],
+            'balance'=>$common+['tier'=>'Bronze','balance'=>8]];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->buyer = Customer::create(['email'=>'rc@example.org','phone'=>'09122222222',
+            'password'=>'test-only','status'=>'active','locale'=>'en']);
+        $this->actingAs($this->buyer,'customer');
+        Setting::putSecret('rclicense_token', bin2hex(random_bytes(16)));
+        Setting::put('rclicense_sales','1');
+        Cache::put('rclicense.available',800,150);
+        $this->mock(ExchangeRate::class, function ($mock) {
+            $mock->shouldReceive('toToman')->with('USD')->andReturn(250000);
+            $mock->shouldReceive('toToman')->with('EUR')->andReturn(300000);
+            $mock->shouldIgnoreMissing();
+        });
+        Http::preventStrayRequests();
+        Http::fake(function ($request) {
+            if (!str_starts_with($request->url(),'https://rclicense.net/api/v1/?')) return Http::response([],503);
+            parse_str(parse_url($request->url(),PHP_URL_QUERY),$params);
+            $op = $params['endpoint'];
+            $catalog = $this->catalog();
+            $catalog['balance']['balance'] = $this->funds/100;
+            if (isset($catalog[$op])) return Http::response($catalog[$op]);
+            $names = RcCatalog::members($this->sku);
+            $members = [];
+            foreach ($names as $i=>$name) $members[] = ['product_name'=>$name,'license_id'=>101+$i,'license_key'=>'private-test-key'];
+            $ok = ['currency'=>'USD','success'=>true];
+            if ($op === 'license.info') return Http::response($ok + ['data'=>[
+                'license_id'=>(int) $params['license_id'], 'api_name'=>$names[$params['license_id']-101],
+                'status'=>'active','auto_renew'=>0, 'expires_at'=>$this->expiry,
+                'ip_address'=>$this->mode === 'ip' ? '9.9.9.9' : '8.8.8.8',
+            ]]);
+            if (str_ends_with($op,'.auto_renew')) return Http::response(['success'=>(int) $request['auto_renew'] === 0]);
+            $this->writes++;
+            if ($this->mode === 'timeout') throw new \Illuminate\Http\Client\ConnectionException('uncertain');
+            if ($this->mode === 'partial') array_pop($members);
+            $renew = str_ends_with($op,'.renew');
+            $this->expiry = ($renew ? \Carbon\Carbon::parse($this->expiry) : now())->addMonthsNoOverflow($this->term)->toDateTimeString();
+            if ($this->mode === 'expiry') $this->expiry = now()->subDay()->toDateTimeString();
+            if ($this->mode === 'currency') $ok['currency']='BDT';
+            return Http::response($ok + ['data'=>['license_id'=>101,'bundle_license_id'=>500,
+                'ip_address'=>'8.8.8.8','price'=>$this->mode === 'price' ? 99 : RcCatalog::OFFERS[$this->sku][1]*$this->term/100,
+                'licenses'=>$members,'failed_products'=>[], 'expires_at'=>$this->expiry,'new_expiry'=>$this->expiry]]);
+        });
+    }
+
+    private function buy(): Invoice
+    {
+        return RcOrders::create($this->buyer,RcCatalog::quote($this->sku,$this->term,'en'),'8.8.8.8');
+    }
+
+    private function pay(Invoice $invoice): void
+    {
+        $payment = Payment::create(['customer_id'=>$this->buyer->id, 'invoice_id'=>$invoice->id, 'currency_code'=>'IRT',
+            'amount'=>$invoice->total,'status'=>'pending','gateway'=>'credit']);
+        foreach ([1,2] as $_) {
+            app(PaymentService::class)->settleConfirmed($payment->fresh(),'rc-'.$payment->id);
+        }
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertSame('paid', RcOrders::job($invoice->fresh()->service)['state']);
+    }
+
+    public function test_every_market_has_private_confirmation_and_only_server_priced_orders(): void
+    {
+        foreach (['en','ru','tr','fa','az','fr','ar'] as $i=>$lang) {
+            $ip = '8.8.4.'.($i+1);
+            $data = ['language'=>$lang,'server_ipv4'=>$ip,'license'=>'softaculous','term'=>'1'];
+            $this->get('https://servernet.cloud'.($lang==='fa'?'':'/'.$lang).'/services/licenses')
+                ->assertOk()->assertSee('data-prices',false)->assertSee(trans('rc-license.next',[],$lang));
+            $link = $this->post('https://servernet.cloud/services/licenses/checkout',$data)->assertStatus(303)->headers->get('Location');
+            $this->assertStringNotContainsString($ip,$link);
+            $page = $this->get($link)->assertOk()->assertSee($ip)->assertSee(trans('rc-license.confirm',[],$lang));
+            preg_match('/name="nonce" value="([a-f0-9]+)"/',$page->getContent(),$nonce);
+            $post = ['nonce'=>$nonce[1],'confirm'=>'1','panel_lang'=>$lang,'price'=>1,'license'=>'cpanel'];
+            $url = explode('?',$link)[0].'/order';
+            $this->post($url,$post)->assertStatus(303);
+            $this->post($url,$post)->assertStatus(409);
+            $invoice = Invoice::latest('id')->firstOrFail();
+            $this->assertSame($lang === 'fa' ? 250000 : 375000, (int) $invoice->total);
+            $this->assertSame($ip, $invoice->service->domain);
+            $this->assertTrue($invoice->isPayable());
+        }
+        $this->assertDatabaseCount('invoices',7);
+        $this->assertSame(0,$this->writes);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('offers')]
+    public function test_payment_worker_and_seven_day_renewal_are_idempotent(string $sku, int $months): void
+    {
+        $this->sku = $sku;
+        $this->term = $months;
+        $invoice = $this->buy();
+        $worker = app(RcWorker::class);
+        $worker->run();
+        $this->assertSame(0,$this->writes);
+        $this->pay($invoice);
+        $this->assertNull($invoice->fresh()->service->next_due_at);
+        $this->assertSame(0,$this->writes);
+        $worker->run();
+        $worker->run();
+        $service = $invoice->fresh()->service;
+        $this->assertSame(1,$this->writes);
+        $this->assertSame('active', $service->status);
+        $this->assertStringNotContainsString('private-test-key',json_encode($service->provision_meta));
+        $this->assertNull(RenewalTerms::ensureInvoice($service));
+        $first = $service->next_due_at->copy();
+        $this->travelTo($first->copy()->subDays(6));
+        Cache::put('rclicense.available',800,150);
+        $renew = RenewalTerms::ensureInvoice($service);
+        $this->assertNotNull($renew);
+        $this->assertSame($renew->id,RenewalTerms::ensureInvoice($service)->id);
+        $this->pay($renew);
+        $this->assertTrue($first->eq($service->fresh()->next_due_at));
+        $this->assertNull(RenewalTerms::ensureInvoice($service));
+        $worker->run();
+        $worker->run();
+        $this->assertSame(2,$this->writes);
+        $this->assertTrue($first->copy()->addMonthsNoOverflow($months)->eq($service->fresh()->next_due_at));
+        $this->assertDatabaseCount('invoices',2);
+        $this->assertDatabaseCount('tickets',0);
+    }
+
+    public static function offers(): array
+    {
+        return [['cpanel',1],['cpanel',3],['cpanel-vps-lite',1]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('failures')]
+    public function test_no_paid_replay_or_false_activation(string $mode): void
+    {
+        $this->mode = $mode;
+        if ($mode === 'partial') $this->sku = 'webuzo-bundle';
+        $this->pay($invoice = $this->buy());
+        app(RcWorker::class)->run();
+        app(RcWorker::class)->run();
+        $this->assertSame(1,$this->writes);
+        $this->assertSame('review',RcOrders::job($invoice->fresh()->service)['state']);
+        $this->assertNull($invoice->fresh()->service->next_due_at);
+    }
+
+    public static function failures(): array
+    {
+        return [['timeout'],['partial'],['currency'],['price'],['ip'],['expiry']];
+    }
+
+    public function test_duplicate_component_short_wallet_and_paused_sales_do_not_charge(): void
+    {
+        $first = $this->buy();
+        foreach ([['cpanel',1],['cpanel-vps-lite',1],['plesk-linux-vps-bundle',3]] as [$sku,$months]) {
+            try {
+                RcOrders::create($this->buyer,RcCatalog::quote($sku,$months,'en'),'8.8.8.8');
+                $this->fail('unexpected invoice');
+            } catch (\RuntimeException $e) {
+                $this->assertSame('License contract check failed',$e->getMessage());
+            }
+        }
+        Setting::put('rclicense_sales','0');
+        $this->assertFalse($first->isPayable());
+        Setting::put('rclicense_sales','1');
+        $this->pay($first);
+        $this->funds = 5;
+        app(RcWorker::class)->run();
+        $this->assertSame(0,$this->writes);
+        $this->funds = 800;
+        app(RcWorker::class)->run();
+        $this->assertSame(1,$this->writes);
+    }
+}

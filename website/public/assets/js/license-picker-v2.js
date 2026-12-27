@@ -16,6 +16,22 @@
   };
   ip.addEventListener('input',validate);
   ip.addEventListener('change',validate);
+  const checkout = one('form[data-prices]');
+  if (checkout) {
+    const prices = JSON.parse(checkout.dataset.prices);
+    const start = checkout.action;
+    const refreshPrice = () => {
+      const fields = new FormData(checkout);
+      const amount = prices[fields.get('license')]?.[fields.get('term')];
+      one('[data-total]').textContent = amount || checkout.dataset.unavailable;
+      one('[data-next-text]').textContent = amount ? checkout.dataset.next : checkout.dataset.unavailable;
+      ip.required = !!amount;
+      checkout.action = amount ? start : checkout.dataset.quote;
+    };
+    checkout.addEventListener('change', refreshPrice);
+    window.addEventListener('pageshow', refreshPrice);
+    refreshPrice();
+  }
   const search = one('.lc-search input');
   if (!search) return;
   const list = [...root.querySelectorAll('[data-sku]')];

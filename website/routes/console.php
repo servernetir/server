@@ -157,6 +157,9 @@ Schedule::command('services:lifecycle')
     ->withoutOverlapping(45);
 
 // Only newly settled renewals enter the durable journal. Keep the independent read-only watch.
+Schedule::call(fn () => app(\App\Services\Billing\RcWorker::class)->run())
+    ->name('licenses:paid-fulfilment')->everyMinute()->withoutOverlapping(10);
+
 Schedule::command('aeza:paid-renewals')->everyMinute()->withoutOverlapping(10);
 
 Schedule::command('aeza:renewal-watch')

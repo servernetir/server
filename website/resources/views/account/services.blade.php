@@ -28,6 +28,9 @@
   <div>
     <h1>{{ __('ui.svc_heading') }}</h1>
     <p>{{ __('ui.svc_subtitle') }}</p>
+    @if(\App\Services\Billing\RcCatalog::enabled() || $services->contains(fn($s)=>\App\Services\Billing\RcOrders::managed($s)))
+      <a href="{{ lroute('account.licenses.show') }}">{{ __('rc-license.title') }}</a>
+    @endif
   </div>
 </div>
 

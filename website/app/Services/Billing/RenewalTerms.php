@@ -151,6 +151,9 @@ class RenewalTerms
                 return null;
             }
 
+            if (\App\Services\Billing\RcOrders::managed($locked)) {
+                return \App\Services\Billing\RcOrders::renewLocked($locked);
+            }
             if ($existing = self::openInvoice($locked)) {
                 return $existing;
             }

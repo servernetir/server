@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class PurchaseReview
 {
     private const ORDERS = [
+        \App\Http\Controllers\LicenseCheckoutController::class.'@order',
         CloudStoreController::class.'@order',
         GpuOrderController::class.'@complete',
         GpuCapacityController::class.'@replaceAlternative',
