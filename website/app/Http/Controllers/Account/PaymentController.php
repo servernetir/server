@@ -880,10 +880,10 @@ class PaymentController extends Controller
 
                 /** @var Invoice $fresh */
                 $fresh = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
-                if ($fresh->kind === 'hosting_upgrade' && ($fresh->due_at === null || ! $fresh->due_at->isFuture())) {
+                if (\App\Services\Licenses\RcOrders::managed($fresh->service) || ($fresh->kind === 'hosting_upgrade' && ($fresh->due_at === null || ! $fresh->due_at->isFuture()))) {
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
-                if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($fresh)) {
+                if (\App\Services\Licenses\RcOrders::blocked($fresh) || \App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($fresh)) {
                     return ['ok' => false, 'msg' => __('panel.invoice_not_payable')];
                 }
                 app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($fresh);
