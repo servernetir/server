@@ -129,6 +129,7 @@ import license_studio_scope as license_studio
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
 import ai_showcase_scope as ai_showcase
+import ai_locales_scope as ai_locales
 import birthday_card_scope as birthday_card
 import calendar_fit_scope as calendar_fit
 import tool_journeys_scope as tool_journeys
@@ -403,6 +404,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
     if release == ai_showcase.RELEASE and not ai_showcase.matches(rows, ai_showcase.ROWS_DIGEST):
         raise ReleaseError('invalid_ai_showcase_transaction_scope')
+    if release == ai_locales.RELEASE and not ai_locales.matches(rows, ai_locales.ROWS_DIGEST):
+        raise ReleaseError('invalid_ai_locales_transaction_scope')
     if release == birthday_card.RELEASE and not birthday_card.matches(rows, birthday_card.ROWS_DIGEST):
         raise ReleaseError('invalid_birthday_card_transaction_scope')
     if release == calendar_fit.RELEASE and not calendar_fit.matches(rows, calendar_fit.ROWS_DIGEST):
