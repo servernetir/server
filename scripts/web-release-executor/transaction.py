@@ -121,6 +121,7 @@ import arvan_continuity_scope as arvan_continuity
 import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
 import supplier_clock_scope as supplier_clock
+import managed_retention_scope as managed_retention
 import guide_return_links_scope as guide_return_links
 import birthday_card_scope as birthday_card
 import calendar_fit_scope as calendar_fit
@@ -378,6 +379,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_supplier_grace_transaction_scope')
     if release == supplier_clock.RELEASE and not supplier_clock.matches(rows, supplier_clock.ROWS_DIGEST):
         raise ReleaseError('invalid_supplier_clock_transaction_scope')
+    if release == managed_retention.RELEASE and not managed_retention.matches(rows, managed_retention.ROWS_DIGEST):
+        raise ReleaseError('invalid_managed_retention_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
     if release == birthday_card.RELEASE and not birthday_card.matches(rows, birthday_card.ROWS_DIGEST):
