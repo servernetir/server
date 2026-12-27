@@ -192,6 +192,7 @@ import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
 import studio_assistant_scope as studio_assistant
 import bale_resume_scope as bale_resume
+import studio_builder_scope as studio_builder
 import bale_frame_scope as bale_frame
 import bale_origin_scope as bale_origin
 import bale_hosts_scope as bale_hosts
@@ -293,6 +294,7 @@ PROFILE_NAMES = {
     studio_work.RELEASE: studio_work.RELEASE + '-profile.json',
     studio_assistant.RELEASE: studio_assistant.RELEASE + '-profile.json',
     bale_resume.RELEASE: bale_resume.RELEASE + '-profile.json',
+    studio_builder.RELEASE: studio_builder.RELEASE + '-profile.json',
     bale_frame.RELEASE: bale_frame.RELEASE + '-profile.json',
     bale_origin.RELEASE: bale_origin.RELEASE + '-profile.json',
     bale_hosts.RELEASE: bale_hosts.RELEASE + '-profile.json',
@@ -565,7 +567,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_resume.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -749,6 +751,8 @@ def profile(release=RELEASE):
         require(studio_assistant.matches(enrolled, studio_assistant.PROFILE_DIGEST), 'invalid_studio_assistant_profile')
     if release == bale_resume.RELEASE:
         require(bale_resume.matches(enrolled, bale_resume.PROFILE_DIGEST), 'invalid_bale_resume_profile')
+    if release == studio_builder.RELEASE:
+        require(studio_builder.matches(enrolled, studio_builder.PROFILE_DIGEST), 'invalid_studio_builder_profile')
     if release == bale_frame.RELEASE:
         require(bale_frame.matches(enrolled, bale_frame.PROFILE_DIGEST), 'invalid_bale_frame_profile')
     if release == bale_origin.RELEASE:
@@ -1314,6 +1318,10 @@ def validate_scope(rows, enrolled):
     if release == bale_resume.RELEASE:
         require(bale_resume.matches(enrolled, bale_resume.PROFILE_DIGEST)
                 and bale_resume.matches(rows, bale_resume.ROWS_DIGEST), 'invalid_bale_resume_scope')
+        return
+    if release == studio_builder.RELEASE:
+        require(studio_builder.matches(enrolled, studio_builder.PROFILE_DIGEST)
+                and studio_builder.matches(rows, studio_builder.ROWS_DIGEST), 'invalid_studio_builder_scope')
         return
     if release == bale_frame.RELEASE:
         require(bale_frame.matches(enrolled, bale_frame.PROFILE_DIGEST)
@@ -2080,6 +2088,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_studio_assistant_overlays')
     if enrolled['release'] == bale_resume.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_bale_resume_overlays')
+    if enrolled['release'] == studio_builder.RELEASE:
+        require(sha(overlays_raw) == studio_builder.OVERLAY_DIGEST and overlays_raw == canonical(overlays),
+                'invalid_studio_builder_overlays')
     if enrolled['release'] == bale_frame.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_bale_frame_overlays')
     if enrolled['release'] == bale_origin.RELEASE:

@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\CatalogController;
-use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ServicesSiteBuilderLocalizationTest extends TestCase
@@ -11,20 +9,6 @@ class ServicesSiteBuilderLocalizationTest extends TestCase
     private const NEW_LOCALES = ['ru', 'az', 'fr', 'ar'];
 
     private const ALL_LOCALES = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        foreach (self::NEW_LOCALES as $locale) {
-            $name = 'test.services-site-builder.'.$locale;
-            if (! Route::has($name)) {
-                Route::middleware(['web', 'locale:'.$locale])
-                    ->get('/__test/services-site-builder/'.$locale, fn () => app(CatalogController::class)->show('services', 'site-builder'))
-                    ->name($name);
-            }
-        }
-    }
 
     public function test_every_site_builder_locale_map_has_the_same_native_shape(): void
     {
@@ -87,6 +71,12 @@ class ServicesSiteBuilderLocalizationTest extends TestCase
 
     public function test_studio_page_locales_render_native_demos_faq_and_service_links(): void
     {
+        config([
+            'international-market.enabled_locales' => implode(',', self::NEW_LOCALES),
+            'international-market.shared_home_locales' => self::NEW_LOCALES,
+            'international-market.shared_products_locales' => self::NEW_LOCALES,
+            'international-market.shared_menu_locales' => self::NEW_LOCALES,
+        ]);
         $english = require lang_path('en/studio-builder.php');
         foreach (self::ALL_LOCALES as $locale) {
             $copy = require lang_path($locale.'/studio-builder.php');
@@ -101,8 +91,7 @@ class ServicesSiteBuilderLocalizationTest extends TestCase
                 }
             }
             $prefix = $locale === 'fa' ? '' : '/'.$locale;
-            $url = in_array($locale, self::NEW_LOCALES, true)
-                ? '/__test/services-site-builder/'.$locale : $prefix.'/services/site-builder';
+            $url = $prefix.'/services/site-builder';
             $html = $this->get($url)->assertOk()->getContent();
             $decoded = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $direction = in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr';

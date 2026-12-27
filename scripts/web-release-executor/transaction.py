@@ -130,6 +130,7 @@ import studio_publication_scope as studio_publication
 import studio_work_scope as studio_work
 import studio_assistant_scope as studio_assistant
 import bale_resume_scope as bale_resume
+import studio_builder_scope as studio_builder
 import bale_frame_scope as bale_frame
 import bale_origin_scope as bale_origin
 import bale_hosts_scope as bale_hosts
@@ -397,6 +398,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_studio_assistant_transaction_scope')
     if release == bale_resume.RELEASE and not bale_resume.matches(rows, bale_resume.ROWS_DIGEST):
         raise ReleaseError('invalid_bale_resume_transaction_scope')
+    if release == studio_builder.RELEASE and not studio_builder.matches(rows, studio_builder.ROWS_DIGEST):
+        raise ReleaseError('invalid_studio_builder_transaction_scope')
     if release == bale_frame.RELEASE and not bale_frame.matches(rows, bale_frame.ROWS_DIGEST):
         raise ReleaseError('invalid_bale_frame_transaction_scope')
     if release == bale_origin.RELEASE and not bale_origin.matches(rows, bale_origin.ROWS_DIGEST):
@@ -752,10 +755,11 @@ def validate_transaction_scope(rows, *, release=None):
         is_community_ux_exception = (release == COMMUNITY_UX_RELEASE
                                      and destination in COMMUNITY_UX_ASSET_DESTINATIONS)
         is_reception_exception = reception_exact and destination in reception.EXTRA_DESTINATIONS
+        is_builder_art = release == studio_builder.RELEASE and destination == studio_builder.ART
         web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
         # The full manifest digest was checked above. No generic SVG permission.
         ping_flag = release == global_ping.RELEASE and destination in global_ping.FLAGS
-        if (not (is_app or is_asset or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
+        if (not (is_app or is_asset or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
