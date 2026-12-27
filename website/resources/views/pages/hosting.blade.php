@@ -1,5 +1,13 @@
 @extends('layouts.site')
 
+@if(($category ?? '') === 'services' && ($slug ?? '') === 'site-builder')
+@php $b = trans('studio-builder'); @endphp
+@section('title', $b['title'])
+@section('description', $b['description'])
+@section('content')
+  @include('partials.studio-builder')
+@else
+
 @php
   $productLabels = in_array($category ?? '', ['hosting', 'domain', 'services', 'cloud'], true)
       ? (array) trans('product-labels') : [];
@@ -772,6 +780,8 @@
     </div>
   </div>
 </section>
+
+@endif
 
 {{-- رویدادِ product_page_view (ممیزی ۶ — رشد): از مرورگر، چون صفحهٔ HIT به PHP
      نمی‌رسد. هیچ دادهٔ شخصی؛ فقط sku/خطِ محصول/دسته‌ی Referer. --}}
