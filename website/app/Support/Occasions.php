@@ -46,7 +46,7 @@ final class Occasions
                 $row=self::EVENTS[$key];
                 $winter=$s['events']['christmas'];
                 $hat=!empty($winter[$customer?'dashboard':'site']) && $day>=$winter['start'] && $day<=$winter['end'] && in_array($key,['christmas','newyear'],true);
-                return ['hat'=>$hat,'icon'=>$row[0],'text'=>$row[['fa'=>1,'en'=>2,'tr'=>3,'az'=>4,'ru'=>5,'fr'=>6,'ar'=>7][substr($lang,0,2)]??2],
+                return ['festive'=>in_array($key,['christmas','newyear'],true),'hat'=>$hat,'icon'=>$row[0],'text'=>$row[['fa'=>1,'en'=>2,'tr'=>3,'az'=>4,'ru'=>5,'fr'=>6,'ar'=>7][substr($lang,0,2)]??2],
                     'end'=>$end->timestamp,'mouse'=>$s['mouse']];
             }
         } catch(\Throwable $e){report($e);}
