@@ -68,7 +68,25 @@
     });
 
     @if($languageEntry)
-    if (!hint || location.pathname !== '/' || !window.fetch) return;
+    if (!hint || location.pathname !== '/') return;
+    // Only a previous explicit selection can navigate the bare homepage.
+    // Never personalize shared HTML, indexed paths, signed URLs or deep links.
+    function destination(code) {
+        if (!languages.includes(code) || code === 'fa') return null;
+        const alternate = document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
+        if (!alternate) return null;
+        const url = new URL(alternate.href);
+        return url.origin === location.origin && url.pathname === '/' + code &&
+            !url.search && !url.hash && !url.username && !url.password ? url : null;
+    }
+    let saved;
+    try { saved = localStorage.getItem(choice); } catch (_) { return; }
+    if (languages.includes(saved)) {
+        const target = destination(saved);
+        if (target && !location.search && !location.hash) location.replace(target.href);
+        return;
+    }
+    if (!window.fetch) return;
     const labels = {
         en: ['Switch to English', 'Dismiss'],
         tr: ['Türkçeye geç', 'Kapat'],
@@ -78,22 +96,17 @@
         ar: ['التبديل إلى العربية', 'إغلاق']
     };
     function suggest() {
-        let saved;
         try {
-            saved = localStorage.getItem(choice);
-            if (saved === 'fa' || sessionStorage.getItem(seen) || Number(localStorage.getItem(snooze)) > Date.now()) return;
+            if (sessionStorage.getItem(seen) || Number(localStorage.getItem(snooze)) > Date.now()) return;
         } catch (_) { return; }
         fetch('/language/recommendation', {
             cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
             headers: {Accept: 'application/json'}
         }).then(response => response.ok ? response.json() : null).then(result => {
             if (selected || !result || !languages.includes(result.language)) return;
-            const code = languages.includes(saved) ? saved : result.language;
-            if (code === 'fa' || localStorage.getItem(choice) !== saved) return;
-            const alternate = document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
-            if (!alternate) return;
-            const url = new URL(alternate.href);
-            if (url.origin !== location.origin || url.pathname !== '/' + code || url.search || url.hash) return;
+            const code = result.language;
+            const url = destination(code);
+            if (!url || localStorage.getItem(choice) !== saved) return;
             const link = hint.querySelector('a');
             const [stay, close] = hint.querySelectorAll('button');
             hint.dir = code === 'ar' ? 'rtl' : 'ltr';
