@@ -71,7 +71,7 @@ final class LicenseCheckoutController extends Controller
             }
         }
         $licenses = RcOrders::services()->where('customer_id',$owner)->latest('id')->paginate(30)->appends(['panel_lang'=>$lang]);
-        return response()->view('account.rc-licenses', compact('lang','quote','nonce','prefix','licenses','copy','token'))
+        return response()->view('account.rc-licenses', \App\Http\Controllers\Account\AccountController::shell('services') + compact('lang','quote','nonce','prefix','licenses','copy','token'))
             ->withHeaders(['Cache-Control'=>'private, no-store','Referrer-Policy'=>'no-referrer','X-Robots-Tag'=>'noindex']);
     }
 
