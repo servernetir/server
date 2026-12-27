@@ -182,6 +182,7 @@ import arvan_resume_scope as arvan_resume
 import arvan_continuity_scope as arvan_continuity
 import supplier_proof_scope as supplier_proof
 import supplier_grace_scope as supplier_grace
+import supplier_clock_scope as supplier_clock
 import guide_return_links_scope as guide_return_links
 import calendar_fit_scope as calendar_fit
 import tool_journeys_scope as tool_journeys
@@ -280,6 +281,7 @@ PROFILE_NAMES = {
     arvan_continuity.RELEASE: arvan_continuity.RELEASE + '-profile.json',
     supplier_proof.RELEASE: supplier_proof.RELEASE + '-profile.json',
     supplier_grace.RELEASE: supplier_grace.RELEASE + '-profile.json',
+    supplier_clock.RELEASE: supplier_clock.RELEASE + '-profile.json',
     guide_return_links.RELEASE: guide_return_links.RELEASE + '-profile.json',
     calendar_fit.RELEASE: calendar_fit.RELEASE + '-profile.json',
     tool_journeys.RELEASE: tool_journeys.RELEASE + '-profile.json',
@@ -559,7 +561,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_resume.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_resume.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -723,6 +725,8 @@ def profile(release=RELEASE):
         require(supplier_proof.matches(enrolled, supplier_proof.PROFILE_DIGEST), 'invalid_supplier_proof_profile')
     if release == supplier_grace.RELEASE:
         require(supplier_grace.matches(enrolled, supplier_grace.PROFILE_DIGEST), 'invalid_supplier_grace_profile')
+    if release == supplier_clock.RELEASE:
+        require(supplier_clock.matches(enrolled, supplier_clock.PROFILE_DIGEST), 'invalid_supplier_clock_profile')
     if release == guide_return_links.RELEASE:
         require(guide_return_links.matches(enrolled, guide_return_links.PROFILE_DIGEST), 'invalid_guide_return_links_profile')
     if release == calendar_fit.RELEASE:
@@ -1262,6 +1266,10 @@ def validate_scope(rows, enrolled):
     if release == supplier_grace.RELEASE:
         require(supplier_grace.matches(enrolled, supplier_grace.PROFILE_DIGEST)
                 and supplier_grace.matches(rows, supplier_grace.ROWS_DIGEST), 'invalid_supplier_grace_scope')
+        return
+    if release == supplier_clock.RELEASE:
+        require(supplier_clock.matches(enrolled, supplier_clock.PROFILE_DIGEST)
+                and supplier_clock.matches(rows, supplier_clock.ROWS_DIGEST), 'invalid_supplier_clock_scope')
         return
     if release == guide_return_links.RELEASE:
         require(guide_return_links.matches(enrolled, guide_return_links.PROFILE_DIGEST)
@@ -2032,6 +2040,10 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_supplier_proof_overlays')
     if enrolled['release'] == supplier_grace.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_supplier_grace_overlays')
+    if enrolled['release'] == supplier_clock.RELEASE:
+        require(isinstance(overlays, dict) and set(overlays) == {enrolled['git_blobs'][1]['source'], enrolled['git_blobs'][5]['source']}
+                and overlays_raw == canonical(overlays) and supplier_clock.matches(overlays, enrolled['overlay_sha256']),
+                'invalid_supplier_clock_overlays')
     if enrolled['release'] == guide_return_links.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_guide_return_links_overlays')
     if enrolled['release'] == calendar_fit.RELEASE:
