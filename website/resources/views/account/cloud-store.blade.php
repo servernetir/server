@@ -87,7 +87,7 @@
     fa_num($p['vcpu']).' vCPU · '.fa_num($p['ram']).' · '.fa_num($p['disk']).' · '.fa_num($p['traffic'])])->all();
   // برچسبِ ایمیج **بدون** ایموجی: انتخابگر یک SVGِ خط‌تیز نشان می‌داد و خلاصه
   // همان انتخاب را با 🟠 تأیید می‌کرد — یک شیء، دو زبانِ دیداری.
-  $jsImgLbl = $osCatalog->concat($appCatalog)->mapWithKeys(fn ($i) => [$i->key => \App\Support\PanelText::text($i->label)])->all();
+  $jsImgLbl = \App\Http\Controllers\Account\CloudStoreController::localizedImageLabels($osCatalog->concat($appCatalog));
   $jsImgLogo = $osCatalog->concat($appCatalog)->mapWithKeys(fn ($i) => [$i->key => $i->logo()])->all();
 
   // انتخاب‌های اولیه: با old() تا بازگشت خطا انتخاب کاربر را دور نریزد
@@ -689,7 +689,7 @@
                            data-key="{{ $img->key }}" aria-disabled="{{ in_array($img->key, $okOs, true) ? 'false' : 'true' }}">
                       <input type="radio" name="image" value="{{ $img->key }}" @checked($img->key === $curImage) @disabled(!in_array($img->key, array_merge($okOs, $okApp), true))>
                       <img class="cvb-logo" src="{{ $img->logo() }}" alt="" loading="lazy" width="20" height="20">
-                      <b>{{ \App\Support\PanelText::text($img->label) }}</b><small class="cvb-choice-reason">{{ in_array($img->key, array_merge($okOs, $okApp), true) ? '' : ($imageReasons[$curSlug][$img->key] ?? __('ui.choice_image_unavailable')) }}</small>
+                      <b>{{ $jsImgLbl[$img->key] ?? \App\Support\PanelText::text($img->label) }}</b><small class="cvb-choice-reason">{{ in_array($img->key, array_merge($okOs, $okApp), true) ? '' : ($imageReasons[$curSlug][$img->key] ?? __('ui.choice_image_unavailable')) }}</small>
                     </label>
                   @endforeach
                 </div>
@@ -717,7 +717,7 @@
                         <span class="cvb-gpu-app-check"><svg class="icon"><use href="#i-check"/></svg></span>
                       </span>
                       <span class="cvb-gpu-app-copy">
-                        <b dir="auto">{{ \App\Support\PanelText::text($img->label) }}</b>
+                        <b dir="auto">{{ $jsImgLbl[$img->key] ?? \App\Support\PanelText::text($img->label) }}</b>
                         <small>{{ __($gpuAppDescriptions[$img->key] ?? 'ui.cvb_gpu_app_default_desc') }}</small>
                       </span>
                     </label>
@@ -735,7 +735,7 @@
                            data-key="{{ $img->key }}" aria-disabled="{{ in_array($img->key, $okApp, true) ? 'false' : 'true' }}">
                       <input type="radio" name="image" value="{{ $img->key }}" @checked($img->key === $curImage) @disabled(!in_array($img->key, array_merge($okOs, $okApp), true))>
                       <img class="cvb-logo" src="{{ $img->logo() }}" alt="" loading="lazy" width="20" height="20">
-                      <b>{{ \App\Support\PanelText::text($img->label) }}</b><small class="cvb-choice-reason">{{ in_array($img->key, array_merge($okOs, $okApp), true) ? '' : ($imageReasons[$curSlug][$img->key] ?? __('ui.choice_image_unavailable')) }}</small>
+                      <b>{{ $jsImgLbl[$img->key] ?? \App\Support\PanelText::text($img->label) }}</b><small class="cvb-choice-reason">{{ in_array($img->key, array_merge($okOs, $okApp), true) ? '' : ($imageReasons[$curSlug][$img->key] ?? __('ui.choice_image_unavailable')) }}</small>
                     </label>
                   @endforeach
                 </div>
