@@ -32,6 +32,7 @@
             'models' => 'همهٔ مدل‌ها',
             'examples' => 'نمونه‌کدهای اتصال',
             'key' => 'مدیریت کلید API',
+            'pause' => 'توقف حرکت پس‌زمینه',
         ],
         'en' => [
             'title' => 'ServerNet AI Studio | Models, token pricing and API',
@@ -62,6 +63,7 @@
             'models' => 'All models',
             'examples' => 'Code examples',
             'key' => 'Manage API keys',
+            'pause' => 'Pause background animation',
         ],
         'tr' => [
             'title' => 'ServerNet Yapay Zekâ Stüdyosu | Modeller, token fiyatları ve API',
@@ -92,6 +94,7 @@
             'models' => 'Tüm modeller',
             'examples' => 'Kod örnekleri',
             'key' => 'API anahtarlarını yönet',
+            'pause' => 'Arka plan hareketini duraklat',
         ],
         'az' => [
             'title' => 'ServerNet süni intellekt studiyası | Modellər, token qiymətləri və API',
@@ -122,6 +125,7 @@
             'models' => 'Bütün modellər',
             'examples' => 'Kod nümunələri',
             'key' => 'API açarlarını idarə et',
+            'pause' => 'Fon animasiyasını dayandır',
         ],
         'ar' => [
             'title' => 'استوديو الذكاء الاصطناعي من سيرفرنت | النماذج وأسعار الرموز وواجهة API',
@@ -152,6 +156,7 @@
             'models' => 'كل النماذج',
             'examples' => 'أمثلة برمجية',
             'key' => 'إدارة مفاتيح API',
+            'pause' => 'إيقاف حركة الخلفية مؤقتًا',
         ],
         'ru' => [
             'title' => 'Студия ИИ ServerNet | Модели, цены на токены и API',
@@ -182,6 +187,7 @@
             'models' => 'Все модели',
             'examples' => 'Примеры кода',
             'key' => 'Управление ключами API',
+            'pause' => 'Приостановить анимацию фона',
         ],
         'fr' => [
             'title' => 'Studio IA ServerNet | Modèles, prix des tokens et API',
@@ -212,6 +218,7 @@
             'models' => 'Tous les modèles',
             'examples' => 'Exemples de code',
             'key' => 'Gérer les clés API',
+            'pause' => 'Mettre en pause l’animation de fond',
         ],
     ][$showcaseLocale];
     $studioAvailable = app(\App\Services\Studio\StudioAuthorization::class)->configured();
@@ -229,7 +236,7 @@
 .sn-ai{--sa-aqua:#6debe0;--sa-sub:#b2bfd2;--sa-faint:#9eafc5;--sa-surface:#101b2b;--sa-border:#91aed33d;--sa-glow:#138bc91c;--sa-copy:#85cbff;--ai-muted:var(--sa-sub);padding-block-start:0}
 html[data-theme=light] .sn-ai{--sa-aqua:#006c76;--sa-sub:#354b65;--sa-faint:#475b73;--sa-surface:#f9fcff;--sa-border:#466f9c40;--sa-glow:#189ac71c;--sa-copy:#075ca2}
 .sn-ai :is(section,details)[id]{scroll-margin-top:118px}
-.sn-ai :is(.sa-intro,.sa-platform) svg:not(.sa-signature svg){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sn-ai :is(.sa-intro,.sa-platform) svg:not(.sa-signature svg,.sa-waves){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [dir=rtl] .sa-forward{transform:scaleX(-1)}
 .sa-intro,.sa-platform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(34px,5vw,82px);align-items:center}
 .sa-intro{isolation:isolate;position:relative;padding-block:clamp(48px,5.1vw,80px) clamp(42px,4.4vw,70px)}
@@ -368,11 +375,103 @@ html[data-theme=light] .sn-ai{--sa-aqua:#006c76;--sa-sub:#354b65;--sa-faint:#475
  .sa-request small{display:none}
  .sa-request button{width:100%}
 }
+/* The fixed site header already reserves its own height in #main. */
+.ai-wrap.sn-ai{--sa-edge:clamp(24px,5.4vw,112px);max-width:none;padding-inline:var(--sa-edge)}
+.sn-ai .sa-intro{
+  margin-inline:calc(-1 * var(--sa-edge));padding-inline:var(--sa-edge);
+  min-height:calc(100vh - var(--header-h,112px));min-height:calc(100svh - var(--header-h,112px));
+  padding-block:clamp(44px,6vh,95px) clamp(72px,10vh,152px);
+  background:linear-gradient(150deg,#07152599,transparent 58%),linear-gradient(5deg,#0d1b32b3,transparent 49%);
+  border-block-end:1px solid var(--sa-border)
+}
+.sn-ai .sa-platform{border-top:0}
+html[data-theme=light] .sn-ai .sa-intro{background:linear-gradient(143deg,#e4f4ff,#f8fbff 60%,#e0f3ff)}
+.sa-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.sa-sky:before,.sa-sky:after{content:"";position:absolute;inset:0}
+.sa-sky:before{background:radial-gradient(ellipse at 18% 44%,#00c4eb24,transparent 47%),radial-gradient(ellipse at 80% 95%,#2f6dff24,transparent 40%)}
+.sa-sky:after{background-image:linear-gradient(90deg,#78b6e111 1px,transparent 1px),linear-gradient(#78b6e111 1px,transparent 1px);background-size:62px 62px;mask-image:linear-gradient(to bottom,#000,transparent 48%,#000)}
+.sn-ai .sa-sky svg.sa-waves{position:absolute;inset:0;display:block;width:100%;height:100%;stroke:none;stroke-width:1;opacity:.76;mask-image:linear-gradient(0deg,#000 0%,#000 8%,#0003 29%,transparent 55%)}
+html[data-theme=light] .sa-sky svg.sa-waves{opacity:.64}
+.sa-stop,.sa-motion{display:none}
+@media(min-width:1200px){
+ .sn-ai:lang(fa) .sa-message h1,.sn-ai:lang(ar) .sa-message h1{font-size:clamp(42px,3.8vw,76px)}
+ .sn-ai:lang(az) .sa-message h1,.sn-ai:lang(tr) .sa-message h1{font-size:clamp(42px,3.5vw,68px)}
+ .sa-intro-text{font-size:clamp(18px,1.3vw,24px)}
+ .sa-request p{font-size:clamp(14px,1vw,18px)}
+ .sa-wallet,.sa-links a,.sa-install summary,.sn-ai .sa-request button{font-size:clamp(13px,.95vw,16px)}
+ .sa-visual{max-height:54svh}
+ .sa-gallery{width:100%;max-width:1000px;justify-self:center}
+}
+@media(min-width:961px) and (max-height:740px){
+ .sn-ai .sa-intro{padding-block:28px 56px}
+ .sa-visual{max-height:33vh}
+ .sa-message .sa-actions{margin-top:19px}
+ .sa-wallet{margin-top:16px}
+}
+@media(max-width:960px){
+ .ai-wrap.sn-ai{--sa-edge:clamp(18px,4vw,36px)}
+ .sn-ai .sa-intro{padding-block:36px 64px;align-content:center}
+ .sa-message,.sa-gallery{max-width:760px}
+ .sn-ai .sa-sky svg.sa-waves{inset:auto 0 0;height:55%;opacity:.55}
+}
+@media(max-width:600px){
+ .ai-wrap.sn-ai{--sa-edge:18px}
+ .sn-ai .sa-intro{padding-block:28px 60px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sa-stop{display:block;position:absolute;inset-inline-start:50%;bottom:16px;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .sa-motion{display:grid;place-items:center;position:absolute;inset-inline-start:calc(50% - 22px);bottom:12px;width:44px;height:44px;border:1px solid var(--sa-border);border-radius:50%;background:var(--sa-surface);cursor:pointer;color:var(--sa-sub)}
+ .sa-motion:hover,.sa-stop:focus-visible+.sa-motion{outline:2px solid var(--sa-aqua);outline-offset:3px}
+ .sa-stop:not(:checked)+.sa-motion svg:last-child,.sa-stop:checked+.sa-motion svg:first-child{display:none}
+ .sa-sky:before{animation:sa-aurora 11s ease-in-out infinite alternate}
+ .sa-waves{animation:sa-swell 9s ease-in-out infinite alternate;transform-origin:50% 70%}
+ .sa-pulse{animation:sa-flow 8s linear infinite}
+ .sa-pulse-b{animation-duration:12s;animation-delay:-6s}
+ .sa-signature svg{animation:sa-spark 4.5s ease-in-out infinite}
+ .sa-message,.sa-gallery,.sa-piece{animation:sa-appear .52s cubic-bezier(.15,.65,.3,1) both}
+ .sa-gallery{animation-delay:.09s}
+ .sa-visual .sa-piece{animation-duration:.42s}
+ .sa-launch{transition:transform .25s,box-shadow .25s}
+ .sa-launch:hover{transform:translateY(-3px)}
+ .sa-stop:checked~.sa-sky:before,.sa-stop:checked~.sa-sky *,.sa-stop:checked~.sa-message .sa-signature svg{animation-play-state:paused}
+ .sa-stop:checked~.sa-gallery .sa-piece,.sa-stop:checked~.sa-gallery,.sa-stop:checked~.sa-message{animation:none}
+}
+@keyframes sa-aurora{from{opacity:.65;transform:scale(1)}to{opacity:1;transform:scale(1.24) translateX(4%)}}
+@keyframes sa-swell{from{transform:translateY(1.5%) scale(1.06)}to{transform:translateY(-2%) scale(1.14)}}
+@keyframes sa-flow{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+@keyframes sa-spark{0%,100%{transform:scale(1)}50%{transform:rotate(12deg) scale(1.1)}}
+@keyframes sa-appear{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 </style>
 @endpush
 @section('content')
 <div class="ai-wrap sn-ai" data-ai-workspace data-ai-showcase>
   <section class="sa-intro" aria-labelledby="sa-heading">
+    <input type="checkbox" class="sa-stop" id="sa-stop" aria-label="{{ $showcase['pause'] }}">
+    <label for="sa-stop" class="sa-motion" title="{{ $showcase['pause'] }}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>
+    </label>
+    <div class="sa-sky" aria-hidden="true">
+      <svg class="sa-waves" viewBox="0 0 1600 800" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="sa-tide">
+            <stop stop-color="#35e7eb"/><stop offset=".34" stop-color="#2aa9ff"/>
+            <stop offset=".67" stop-color="#688dff"/><stop offset="1" stop-color="#27ebd1"/>
+          </linearGradient>
+          <path id="sa-lightline" d="M-50 502 C 348 1010 510 424 894 641 S 1530 798 1690 386" pathLength="1000"/>
+        </defs>
+        <g stroke="url(#sa-tide)" stroke-width="1" opacity=".34">
+          @for($ray = 0; $ray < 14; $ray++)
+            <path d="M-50 {{ 440 + 10*$ray }} C 348 {{ 1110 - 16*$ray }} 510 {{ 314 + 18*$ray }} 894 {{ 620 + 3*$ray }} S 1530 {{ 885 - 14*$ray }} 1690 {{ 334 + 8*$ray }}"/>
+          @endfor
+        </g>
+        <g stroke-linecap="round">
+          <use href="#sa-lightline" stroke="url(#sa-tide)" opacity=".55"/>
+          <use href="#sa-lightline" class="sa-pulse" stroke="#77fcff" stroke-width="2.4" stroke-dasharray="16 984"/>
+          <use href="#sa-lightline" class="sa-pulse sa-pulse-b" stroke="#89aaff" stroke-width="3" stroke-dasharray="4 996"/>
+        </g>
+      </svg>
+    </div>
     <div class="sa-message">
       <div class="sa-signature" dir="ltr">
         <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="currentColor">
