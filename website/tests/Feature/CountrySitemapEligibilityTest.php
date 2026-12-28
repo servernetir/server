@@ -101,6 +101,32 @@ class CountrySitemapEligibilityTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_an_expired_exchange_rate_hides_prices_without_dropping_stocked_countries_from_search(): void
+    {
+        $this->offer('at-vienna', 'AT');
+        $closed = $this->offer('se-stockholm', 'SE');
+        $closed->update(['admin_disabled' => true]);
+        $quarantined = $this->offer('no-oslo', 'NO');
+        app(\App\Services\Cloud\CloudPricingSnapshot::class)->excludePlans([$quarantined->id]);
+        $this->offer('fi-helsinki', 'FI')->update(['provider' => 'vpstc']);
+        $this->assertSame(['AT' => true], app(\App\Services\Cloud\CountryVpsEligibility::class)->countries());
+        $this->travel(49)->hours();
+        $this->assertSame(0, CloudPlan::query()->sellable()->count());
+        $this->assertSame(['AT' => true], app(\App\Services\Cloud\CountryVpsEligibility::class)->countries());
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        foreach (['', '/en', '/tr'] as $prefix) {
+            $this->get($prefix.'/vps/austria')->assertOk()
+                ->assertDontSee('name="robots" content="noindex', false)
+                ->assertDontSee('"@type":"Offer"', false);
+            $this->get($prefix.'/vps/sweden')->assertOk()
+                ->assertSee('name="robots" content="noindex,follow"', false);
+            $this->assertSame(1, substr_count($xml, '<loc>'.url($prefix.'/vps/austria').'</loc>'));
+            $this->assertSame(0, substr_count($xml, '<loc>'.url($prefix.'/vps/sweden').'</loc>'));
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_metal_and_gpu_only_locations_are_not_vps_country_shelves(): void
     {
         $metal = $this->offer('fr-paris', 'FR');

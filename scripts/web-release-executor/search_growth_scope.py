@@ -18,6 +18,9 @@ class Round(NamedTuple):
 
 
 ROUNDS = {
+    'search-growth-20261228-r2': Round(
+        'e3d46d421dfcf4f0f751e3664f0324ee6807d7743f973d23f6bbf59db37fece9',
+        'd65a2169cd3884031203416707dba73b33f8e0258063a01122fe2bc01cee4149'),
     'search-growth-20261228': Round(
         '04c72ff86a32a5b8272588f59bcdded1d34c356b23276a20b601166c37142d2e',
         '6a785796ae55c75d28753792d4e67466359dff7fb3741eee2597bbdf2e1ad931'),

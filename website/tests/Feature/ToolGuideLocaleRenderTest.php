@@ -112,8 +112,10 @@ class ToolGuideLocaleRenderTest extends TestCase
                     self::assertSame($faq['a'], $dom->evaluate('normalize-space(p)', $questions->item($index)), $label.'/a-'.$index);
                 }
 
-                $title = $expected['meta_title'] ?? $ui[$elements['title']];
-                $description = $expected['meta_description'] ?? $ui[$elements['description']];
+                // The IP tool's search snippet has its own native file; its on-page name stays in ui.php.
+                $search = $slug === 'ip' ? (require lang_path($locale.'/tool-seo.php'))['ip'] : [];
+                $title = $expected['meta_title'] ?? $search['title'] ?? $ui[$elements['title']];
+                $description = $expected['meta_description'] ?? $search['description'] ?? $ui[$elements['description']];
                 self::assertSame($title.' — '.$ui['brand'], $dom->evaluate('normalize-space(/html/head/title)'), $label.'/title');
                 self::assertSame($description, $dom->evaluate('string(/html/head/meta[@name="description"]/@content)'), $label.'/description');
 
