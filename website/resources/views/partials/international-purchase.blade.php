@@ -7,7 +7,14 @@
 <div class="sn-purchase-note" data-purchase="{{ $purchaseKind }}">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>
   <div>
-    <strong>{{ __('crypto-vps.'.$purchaseKind.'_short') }}</strong>
+    @if($purchaseKind === 'python')
+      @if(!empty($pythonMonthly))
+        <strong data-monthly-base>{{ __('hosting-quote.monthly', ['price' => $pythonMonthly]) }}</strong>
+      @endif
+      <div>{{ __('hosting-quote.lead') }}</div>
+    @else
+      <strong>{{ __('crypto-vps.'.$purchaseKind.'_short') }}</strong>
+    @endif
     <div>
       <a href="#order-requirements">{{ __('crypto-vps.checks') }}</a>
       @if($purchaseKind === 'python')

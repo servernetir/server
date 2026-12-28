@@ -39,13 +39,15 @@
 {{-- `seo_t` اختیاری است: عنوانِ تبِ مرورگر جای بیشتری برای کلیدواژه دارد تا
      برچسبِ منو، و یکی‌کردنشان یعنی یا منو طولانی می‌شود یا عنوان لاغر. --}}
 @php
+    $pythonMonthly = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python'
+        ? \App\Support\HostingQuote::pythonPrice($product, $orderable ?? [], $restrictedProducts ?? []) : null;
     $intlPurchase = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python' && in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
 @endphp
 @section('title', $intlPurchase ? __('crypto-vps.python_title') : ($countrySeo ? $countrySeo['title'] : (lc($product)['seo_t'] ?? lc($product)['t']).' — '.__('ui.brand')))
 {{-- `seo_d` هم اختیاری است: متنِ hero برای خواننده نوشته شده (شعاری، بی‌قیمت)،
      ولی دسکریپشنِ نتیجهٔ جست‌وجو باید نیتِ خرید را جواب دهد — «خرید»، «قیمت»،
      «تحویل آنی». Search Console نشان داد CTR صفحاتِ محصول زیرِ ۱٪ است. --}}
-@section('description', $intlPurchase ? __('crypto-vps.python_description') : (lc($product)['seo_d'] ?? lc($product)['hero_d']))
+@section('description', $pythonMonthly ? __('hosting-quote.description', ['price' => $pythonMonthly]) : ($intlPurchase ? __('crypto-vps.python_description') : (lc($product)['seo_d'] ?? lc($product)['hero_d'])))
 @if(in_array($category ?? '', ['vps', 'dedicated', 'hosting'], true) && in_array($slug ?? '', ['iran', 'iran-infrastructure'], true))
 @section('faOnly', 'y')
 @endif
@@ -127,7 +129,7 @@
           // با این صفحات نمی‌خواندند. حالا یک منبعِ واحد.
           'price'           => $sdPrice,
           'priceCurrency'   => $sdCur,
-          'availability'    => 'https://schema.org/InStock',
+          'availability'    => $intlPurchase ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
           'url'             => url()->current(),
       ];
   }
@@ -182,6 +184,8 @@
       <p class="lead reveal" style="transition-delay:.16s">{{ lc($product)['hero_d'] }}</p>
       @if($intlPurchase)
         @include('partials.international-purchase', ['purchaseKind' => 'python'])
+      @elseif($pythonMonthly)
+        <p class="sn-python-price" data-monthly-base>{{ __('hosting-quote.monthly', ['price' => $pythonMonthly]) }}</p>
       @endif
       <div class="hero-ctas reveal" style="transition-delay:.24s">
         <a class="btn btn-primary" href="#pricing"><span>{{ __('ui.hero_cta1') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
@@ -189,6 +193,9 @@
       </div>
       <div class="chip-row reveal" style="transition-delay:.32s">
         @foreach($product['chips'] as $chip)
+        @if($category === 'hosting' && $slug === 'python' && $chip === 'Django / Flask / FastAPI')
+          @php $chip = 'Django / Flask · WSGI'; @endphp
+        @endif
         <span class="tech-chip"><svg class="icon"><use href="#i-check"/></svg>{{ $category === 'hosting' && $slug === 'python' && $chip === 'Git Deploy' ? __('hosting-product.git_deploy') : ($productLabels[$chip] ?? $chip) }}</span>
         @endforeach
       </div>
@@ -481,7 +488,7 @@
         // ضمانت)، و فقط دکمهٔ پرداختِ آن صفحه به console می‌رود.
         $storeHref = ($p['order_url'] ?? null)
             ?: (($category === 'hosting')
-                ? (isset($orderable[$orderSlug]) ? lroute('order.summary', $orderSlug) : null)
+                ? (isset($orderable[$orderSlug]) ? \App\Support\HostingQuote::summaryLink($orderSlug) : null)
                 : (($planHrefs[$i] ?? null) ?: ($cloudStoreHref ?? null)));
       @endphp
       <article class="plan {{ ($p['popular'] ?? false) ? 'popular' : '' }} reveal" style="transition-delay:{{ $i * 80 }}ms">
@@ -526,7 +533,7 @@
         <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}"
            href="{{ lroute($p['route'][0], $p['route'][1] ?? []) }}">{{ lc($p['cta'] ?? []) ?: __('ui.choose') }}</a>
         @elseif($storeHref)
-        <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}" href="{{ $storeHref }}">{{ __('ui.choose') }}</a>
+        <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}" href="{{ $storeHref }}">{{ $category === 'hosting' && ! $isFa && empty($p['order_url']) && \App\Support\HostingQuote::supports($orderSlug) ? __('hosting-quote.compare') : __('ui.choose') }}</a>
         @else
         {{-- 🔴 این‌جا قبلاً دو شاخهٔ `buy_url()` بود که به سبدِ WHMCSِ بیرونی
              می‌رفتند. خزندهٔ لینکِ ممیزیِ سوم (مرداد ۱۴۰۵) نشان داد آن مقصد

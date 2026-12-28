@@ -8,6 +8,13 @@ on:
       - 'website/resources/views/partials/seo-python-fit.blade.php'
       - 'website/lang/**/hosting-product.php'
       - 'website/tests/Feature/HostingProductLanguageTest.php'
+      - 'website/tests/Feature/HostingQuoteTest.php'
+      - 'website/app/Support/HostingQuote.php'
+      - 'website/resources/views/pages/order-summary.blade.php'
+      - 'website/resources/views/pages/contact.blade.php'
+      - 'website/app/Http/Controllers/OrderSummaryController.php'
+      - 'website/resources/views/partials/international-purchase.blade.php'
+      - 'website/lang/**/hosting-quote.php'
       - 'website/tests/Feature/PythonHostingSharedPageTest.php'
       - 'website/app/Support/InternationalMarket.php'
       - 'website/app/Providers/AppServiceProvider.php'
@@ -53,4 +60,4 @@ jobs:
           EXCHANGE_ENABLED: 'false'
           PAGE_CACHE: 'false'
           INTERNATIONAL_MARKET_LOCALES: ''
-        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/PythonHostingSharedPageTest.php
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/PythonHostingSharedPageTest.php tests/Feature/HostingQuoteTest.php tests/Feature/OrderSummaryIndexingTest.php
