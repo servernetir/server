@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('title',__('identity.docs'))
+@section('title', __('identity.docs').' | '.__('identity.title'))
 @section('description',__('identity.description'))
 @include('pages.identity.style')
 @section('content')<div class="id-wrap">@include('pages.identity.nav')<h1>{{ __('identity.docs') }}</h1><p class="id-lead">{{ __('identity.docs_intro') }}</p>
