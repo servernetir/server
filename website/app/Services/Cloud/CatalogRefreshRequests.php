@@ -9,6 +9,7 @@ use Closure;
 class CatalogRefreshRequests
 {
     private const MAX_WAIT_SECONDS = 900;
+    private const WAIT_POLL_MICROSECONDS = 1_000_000;
 
     public function __construct(private ?string $directory = null) {}
 
@@ -33,6 +34,22 @@ class CatalogRefreshRequests
         }
 
         return $handle;
+    }
+
+    /** Non-blocking lock attempts until $seconds pass; never blocks without a deadline. */
+    private function lockWithin(string $name, int $seconds)
+    {
+        $deadline = microtime(true) + max(0, $seconds);
+        while (true) {
+            try {
+                return $this->lock($name, false);
+            } catch (CatalogRefreshBusy $busy) {
+                if (microtime(true) >= $deadline) {
+                    throw $busy;
+                }
+                usleep(self::WAIT_POLL_MICROSECONDS);
+            }
+        }
     }
 
     private function controlled(Closure $callback): mixed
@@ -105,10 +122,16 @@ class CatalogRefreshRequests
         });
     }
 
-    /** Shared by ALL catalog sync/reprice entrypoints, not just the new worker. */
-    public function exclusive(Closure $callback): mixed
+    /**
+     * Shared by ALL catalog sync/reprice entrypoints, not just the new worker.
+     *
+     * $waitSeconds = 0 keeps the old fail-fast behaviour. A positive value lets
+     * a scheduled job (fx:dollar) wait for a short catalog run that started in
+     * the same minute instead of failing its whole six-hour slot.
+     */
+    public function exclusive(Closure $callback, int $waitSeconds = 0): mixed
     {
-        $handle = $this->lock('catalog', false);
+        $handle = $this->lockWithin('catalog', $waitSeconds);
         try {
             return $callback();
         } finally {
