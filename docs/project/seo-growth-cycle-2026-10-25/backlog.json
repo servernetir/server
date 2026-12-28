@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261228-0431-vendor-acceptance",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "8b07bc2560cc233246b1edeb885d7b9695088add",
+      "started_at_utc": "2026-12-28T04:31:00Z",
+      "lease_expires_at_utc": "2026-12-28T05:01:00Z",
+      "phase": "readonly_activation_and_application_compatibility_reconciliation",
+      "note": "Independent security acceptance only; no production writes, financial changes or translation edits."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
