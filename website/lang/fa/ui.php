@@ -1893,7 +1893,7 @@ return [
     'pnl_bank_add' => 'افزودن حساب بانکی',
     'pnl_bank_why' => 'برای تسویه و بازگشت وجه لازم است',
     'pnl_invoice_due' => 'فاکتور :number در انتظار پرداخت',
-    'pnl_open' => 'انجام',
+    'pnl_open' => 'مشاهده',
     'pnl_act_verify' => 'احراز هویت',
     'pnl_act_bank' => 'افزودن حساب',
     'pnl_act_pay' => 'پرداخت پیش‌فاکتور',
