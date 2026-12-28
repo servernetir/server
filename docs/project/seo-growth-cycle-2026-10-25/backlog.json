@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261228-0431-vendor-acceptance",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "8b07bc2560cc233246b1edeb885d7b9695088add",
-      "started_at_utc": "2026-12-28T04:31:00Z",
-      "lease_expires_at_utc": "2026-12-28T05:01:00Z",
-      "phase": "readonly_activation_and_application_compatibility_reconciliation",
-      "note": "Independent security acceptance only; no production writes, financial changes or translation edits."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1187,59 +1179,70 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "existing_install_metadata_and_retained_preimages_verified_activation_pending",
+      "status": "fresh_carbon_security_gate_blocks_isolated_application_rehearsal",
       "latest_receipt": {
-        "run_id": "growth-20261227-0535-vendor-acceptance",
+        "run_id": "growth-20261228-0431-vendor-acceptance",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "ba072836a122d1461c33523eb9faeed4ebcb0531",
-        "started_at_utc": "2026-12-27T05:35:00Z",
-        "lease_expires_at_utc": "2026-12-27T06:05:00Z",
-        "phase": "read_only_activation_provenance_reconciliation",
-        "note": "Reconcile existing install, no vendor write or shared translation changes.",
-        "completed_date_utc": "2026-12-27",
-        "outcome": "existing_install_metadata_and_retained_preimages_verified_activation_pending",
-        "lease_commit": "d5799df4d45da329807458cf4a4c4d53a9d4b9c5",
+        "base_sha": "8b07bc2560cc233246b1edeb885d7b9695088add",
+        "started_at_utc": "2026-12-28T04:31:00Z",
+        "lease_expires_at_utc": "2026-12-28T05:01:00Z",
+        "phase": "readonly_activation_and_application_compatibility_reconciliation",
+        "note": "Independent security acceptance only; no production writes, financial changes or translation edits.",
+        "completed_date_utc": "2026-12-28",
+        "outcome": "fresh_carbon_security_gate_blocks_isolated_application_rehearsal",
+        "lease_commit": "2f0e99ce6500fab2ad59bd398e438e64f7a55477",
         "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
-        "report_commit": "57477661a6668fea14ef2abf21c925fc83f26311",
+        "report_commit": "c573ad10d84cc80c6d5051ed6bc511165dc2c1f8",
         "pull_request": 971,
-        "head_sha": "e5edb3e653ff7be064d54e558d0b0760d8c5852d",
-        "git": "reconciliation_report_committed_develop_pr971_unchanged_draft",
+        "head_sha": "5f2f774befc3dbeb69fd8e8e5827370c63c20865",
+        "git": "draft_pr_updated_not_merged",
         "live": {
           "framework": "v13.48.0",
           "commonmark": "2.11.1",
           "serializable_closure": "v2.2.0",
+          "carbon": "3.16.0",
           "runtime_count": 93,
           "lock_sha256": "16069775a059fe423c1731b39db352d7a1b98b4666d71e6202a65e8605d94c53",
           "lock_installed_versions_and_source_references_match": true,
-          "scope": "approved read-only observation; no new install"
+          "commonmark_tree_files": 310,
+          "closure_tree_files": 16,
+          "prior_ci_tree_digests_matched": true,
+          "scope": "approved read-only observation; no installation"
         },
         "tests": {
-          "metadata_files_compared": 12,
-          "metadata_files_matched": 12,
-          "live_and_retained_isolated_package_files_matched": 326,
-          "matched_independent_ci_run": 51910171319,
-          "retained_old_lock_copies_matched": 2,
-          "retained_old_commonmark_files": 309,
-          "retained_old_commonmark_both_preimage_digests_matched": true,
-          "retained_old_closure_files": 16,
-          "old_closure_prior_digest_independently_verified": false,
-          "previous_security_pr": 1256,
-          "previous_security_head": "6cd1b4c0dd32f1bc985b5469f0cc5c3394aba8f9",
-          "previous_pr_workflows_success": 10,
-          "new_full_application_ci": false
+          "fresh_ci": {
+            "run": 52225188510,
+            "job": 161500068965,
+            "conclusion": "failure",
+            "blockers": [
+              "PKSA-b3p7-s4gx-q5h5",
+              "PKSA-nd2j-dhbc-377c"
+            ],
+            "package": "nesbot/carbon",
+            "locked_audit": "not reached",
+            "install": "not reached",
+            "application_regression": "skipped"
+          },
+          "previous_develop_ci": {
+            "run": 52107456482,
+            "successful_jobs": 4,
+            "scope": "different lock; predates fresh audit"
+          },
+          "full_application_compatibility": false
         },
         "production_installed": false,
         "production_observed_already_installed": true,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "No production changes to reverse. Retained old lock and CommonMark preimage independently matched; do not restore vulnerable old packages or reinstall verified bytes. Full rollback and activation provenance unverified.",
+        "rollback": "No production changes to reverse. Revert only isolated workflow commit if necessary; no failure artifact is deployable.",
         "blockers": [
-          "Retained isolated Composer metadata is byte-identical but full independent application compatibility and actual FPM activation not established.",
-          "Existing release markers and retained files are not proof of an authorized reviewed vendor profile, all shared locks or full rollback rehearsal."
+          "Mandatory fresh resolver rejects observed Carbon pin; compatible patched version not independently confirmed.",
+          "Current source requires Web Push absent from observed production lock; exact full application compatibility and activation not established.",
+          "Reviewed vendor-specific release profile, locked backup and full rollback provenance remain unverified."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Reconcile remaining exact FPM activation, full application compatibility and reviewed release/rollback provenance without reinstalling already-verified packages; only use reviewed vendor profile for necessary future install."
+      "next_action": "Independently confirm an audited compatible Carbon fix, reconstruct exact observed production scope and validate isolated application compatibility, then reconcile reviewed release/rollback/activation provenance before necessary authorized installation."
     },
     "run_receipts": [
       {
@@ -3866,6 +3869,68 @@
         "blockers": [
           "Retained isolated Composer metadata is byte-identical but full independent application compatibility and actual FPM activation not established.",
           "Existing release markers and retained files are not proof of an authorized reviewed vendor profile, all shared locks or full rollback rehearsal."
+        ],
+        "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261228-0431-vendor-acceptance",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "8b07bc2560cc233246b1edeb885d7b9695088add",
+        "started_at_utc": "2026-12-28T04:31:00Z",
+        "lease_expires_at_utc": "2026-12-28T05:01:00Z",
+        "phase": "readonly_activation_and_application_compatibility_reconciliation",
+        "note": "Independent security acceptance only; no production writes, financial changes or translation edits.",
+        "completed_date_utc": "2026-12-28",
+        "outcome": "fresh_carbon_security_gate_blocks_isolated_application_rehearsal",
+        "lease_commit": "2f0e99ce6500fab2ad59bd398e438e64f7a55477",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+        "report_commit": "c573ad10d84cc80c6d5051ed6bc511165dc2c1f8",
+        "pull_request": 971,
+        "head_sha": "5f2f774befc3dbeb69fd8e8e5827370c63c20865",
+        "git": "draft_pr_updated_not_merged",
+        "live": {
+          "framework": "v13.48.0",
+          "commonmark": "2.11.1",
+          "serializable_closure": "v2.2.0",
+          "carbon": "3.16.0",
+          "runtime_count": 93,
+          "lock_sha256": "16069775a059fe423c1731b39db352d7a1b98b4666d71e6202a65e8605d94c53",
+          "lock_installed_versions_and_source_references_match": true,
+          "commonmark_tree_files": 310,
+          "closure_tree_files": 16,
+          "prior_ci_tree_digests_matched": true,
+          "scope": "approved read-only observation; no installation"
+        },
+        "tests": {
+          "fresh_ci": {
+            "run": 52225188510,
+            "job": 161500068965,
+            "conclusion": "failure",
+            "blockers": [
+              "PKSA-b3p7-s4gx-q5h5",
+              "PKSA-nd2j-dhbc-377c"
+            ],
+            "package": "nesbot/carbon",
+            "locked_audit": "not reached",
+            "install": "not reached",
+            "application_regression": "skipped"
+          },
+          "previous_develop_ci": {
+            "run": 52107456482,
+            "successful_jobs": 4,
+            "scope": "different lock; predates fresh audit"
+          },
+          "full_application_compatibility": false
+        },
+        "production_installed": false,
+        "production_observed_already_installed": true,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production changes to reverse. Revert only isolated workflow commit if necessary; no failure artifact is deployable.",
+        "blockers": [
+          "Mandatory fresh resolver rejects observed Carbon pin; compatible patched version not independently confirmed.",
+          "Current source requires Web Push absent from observed production lock; exact full application compatibility and activation not established.",
+          "Reviewed vendor-specific release profile, locked backup and full rollback provenance remain unverified."
         ],
         "cost": "No purchase or paid activity initiated"
       }
