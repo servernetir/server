@@ -50,4 +50,18 @@ class NavasanStoredSourceTest extends TestCase
         $this->assertNull(app(ExchangeRate::class)->current('EUR'));
         Http::assertNothingSent();
     }
+
+    public function test_only_the_accepted_frozen_quote_outlives_the_normal_age_limit(): void
+    {
+        $frozen = \Illuminate\Support\Carbon::createFromTimestampUTC(1798296012);
+        foreach ([[$frozen, 95, true], [$frozen, 97, false],
+            [$frozen->copy()->addSecond(), 49, false], [$frozen->copy()->subSecond(), 49, false]] as [$quoted, $age, $usable]) {
+            $this->travelTo($frozen->copy()->addHours($age));
+            $row = ['at' => now()->subHour()->toIso8601String(), 'source_at' => $quoted->toIso8601String()]
+                + NavasanRates::rows()['EUR'];
+            Cache::put('fx.navasan.rates', ['EUR' => $row]);
+            Setting::put('fx_last_eur', json_encode($row, JSON_THROW_ON_ERROR));
+            $this->assertSame($usable, app(ExchangeRate::class)->current('EUR') !== null, $age.'h');
+        }
+    }
 }

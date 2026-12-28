@@ -27,6 +27,12 @@ class ExchangeRate
     private const MIN_TOMAN = 20_000;
     private const MAX_TOMAN = 5_000_000;
     private const FALLBACK_MAX_AGE_HOURS = 48;
+    /**
+     * Navasan's remittance table froze at this quote (26 December 2026, 18:10 Tehran).
+     * The owner accepted this exact quote for sales up to 96 hours; no other late quote qualifies.
+     */
+    private const ACCEPTED_FROZEN_QUOTE = 1798296012;
+    private const ACCEPTED_FROZEN_HOURS = 96;
 
     /** Process-local quote inputs; never published by preparation. */
     private static ?array $preparedRates = null;
@@ -387,7 +393,9 @@ class ExchangeRate
         }
         try {
             $time = is_int($value) ? Carbon::createFromTimestampUTC($value) : Carbon::parse($value);
-            return $time->gte(now()->subHours(self::FALLBACK_MAX_AGE_HOURS)) && $time->lte(now()->addMinutes(5));
+            $maxAge = $time->getTimestamp() === self::ACCEPTED_FROZEN_QUOTE
+                ? self::ACCEPTED_FROZEN_HOURS : self::FALLBACK_MAX_AGE_HOURS;
+            return $time->gte(now()->subHours($maxAge)) && $time->lte(now()->addMinutes(5));
         } catch (\Throwable) {
             return false;
         }
