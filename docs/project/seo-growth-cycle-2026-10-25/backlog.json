@@ -3982,6 +3982,22 @@
         "follow_up": "Licence catalogue early recheck is in Git only and ships with round 2.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261228-1644-owner-round-2",
+        "task_id": "G19",
+        "base_sha": "5157a9bfbb83d5469446d7493a57b6a90a4283bf",
+        "release_pr": 1339,
+        "release_merge": "bd51a248277db34b403e2ac22c9247e20937b8b3",
+        "release": "search-growth-20261228-r2",
+        "completed_at_utc": "2026-12-28T17:03:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Country VPS pages stay indexable through a pricing pause, IP tool and identity titles, licence recheck. G19 itself stays open.",
+        "follow_up": "Measure licence checkout after exchange rates return. Owner decides on the frozen exchange quote.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
