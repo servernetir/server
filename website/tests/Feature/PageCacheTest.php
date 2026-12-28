@@ -390,6 +390,37 @@ class PageCacheTest extends TestCase
         $this->assertStringContainsString('lang="en"', $en->getContent());
     }
 
+    public function test_published_localized_pages_are_cached_but_never_outlive_their_publication(): void
+    {
+        config(['international-market.enabled_locales' => 'ru,az']);
+
+        $this->get('/ru/ai')->assertOk()->assertHeader('X-Cache', 'BYPASS');
+        $this->get('/ru/gpu')->assertOk()->assertHeader('X-Cache', 'BYPASS');
+
+        $this->get('/ru/cloud')->assertOk()->assertHeader('X-Cache', 'MISS');
+        $this->get('/ru/cloud')->assertOk()->assertHeader('X-Cache', 'HIT')->assertSee('<html lang="ru"', false);
+
+        // Withdrawing the language takes effect at once, on a warm cache.
+        config(['international-market.enabled_locales' => 'az']);
+        $this->get('/ru/cloud')->assertNotFound();
+        $this->get('/az/cloud')->assertOk()->assertDontSee('hreflang="ru"', false);
+
+        config(['pagecache.international' => false, 'international-market.enabled_locales' => 'ru,az']);
+        $this->get('/ru/cloud')->assertOk()->assertHeader('X-Cache', 'BYPASS');
+    }
+
+    public function test_localized_private_paths_are_excluded_like_the_established_languages(): void
+    {
+        $eligible = new \ReflectionMethod(\App\Http\Middleware\PageCache::class, 'eligible');
+        foreach (['', 'en/', 'ru/', 'ar/'] as $prefix) {
+            foreach (['account/page' => false, 'checkout/page' => false, 'public-page' => true] as $path => $expected) {
+                $request = \Illuminate\Http\Request::create('/'.$prefix.$path);
+                $request->setRouteResolver(fn () => (new \Illuminate\Routing\Route('GET', $prefix.$path, fn () => ''))->name('cache-check'));
+                $this->assertSame($expected, $eligible->invoke(new \App\Http\Middleware\PageCache, $request), $prefix.$path);
+            }
+        }
+    }
+
     public function test_front_controller_alias_cannot_replace_the_clean_urls_cached_html(): void
     {
         $middleware = app(\App\Http\Middleware\PageCache::class);
