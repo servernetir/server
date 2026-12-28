@@ -314,4 +314,26 @@ final class RcOrdersTest extends TestCase
         $this->assertSame(0,$this->writes);
         $this->assertSame('preflight',RcOrders::job($first->fresh()->service)['reason']);
     }
+
+    public function test_catalog_is_rechecked_before_it_expires_and_one_failure_keeps_sales_open(): void
+    {
+        Cache::flush();
+        app(RcWorker::class)->run();
+        $this->assertSame(800, RcCatalog::available());
+
+        $this->travel(11)->minutes();
+        $this->funds = 700;
+        app(RcWorker::class)->run();
+        $this->assertSame(700, RcCatalog::available());
+
+        // One bad supplier reply inside the window keeps the verified verdict, never past 15 minutes.
+        $this->travel(11)->minutes();
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(['*'=>Http::response([],503)]);
+        app(RcWorker::class)->run();
+        $this->assertSame(700, RcCatalog::available());
+        $this->travel(5)->minutes();
+        app(RcWorker::class)->run();
+        $this->assertNull(RcCatalog::available());
+    }
 }

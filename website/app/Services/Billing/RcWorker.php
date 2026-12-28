@@ -15,11 +15,17 @@ final class RcWorker
     {
         if (!RcCatalog::enabled()) return;
         Cache::lock('rclicense.worker', 600)->get(function () {
-            if (!Cache::has('rclicense.available')) {
+            // Recheck well before the 15-minute verdict expires. Waiting for expiry closed online
+            // sales for a minute or more every cycle, and longer after one failed supplier reply.
+            if (!Cache::has('rclicense.available') || !Cache::has('rclicense.checked')) {
                 try {
                     Cache::put('rclicense.available', $this->gateway->inspect(), 900);
+                    Cache::put('rclicense.checked', true, 600);
                 } catch (Throwable) {
-                    ErrorTracker::noteOnce('billing', 'License catalog unavailable. Check credentials and supplier rates.', 900, [], false);
+                    // The last verified verdict still holds until its own expiry; alert once sales stop.
+                    if (!Cache::has('rclicense.available')) {
+                        ErrorTracker::noteOnce('billing', 'License catalog unavailable. Check credentials and supplier rates.', 900, [], false);
+                    }
                 }
             }
             foreach (RcOrders::services()->whereIn('provision_meta->rc->state', ['paid','dispatching','invoice','review'])

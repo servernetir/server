@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261228-1250-owner-round-1",
-      "task_id": "G19",
-      "base_sha": "172860c9f5dbe8564290b117f235055ab087cfc5",
-      "started_at_utc": "2026-12-28T12:50:00Z",
-      "lease_expires_at_utc": "2026-12-28T14:30:00Z",
-      "phase": "localized_page_cache_license_titles_direct_links_and_llms",
-      "note": "Owner-requested four-hourly site rounds. Release PR 1334 for hosting quotes is untouched and keeps its own scope."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -3974,6 +3966,22 @@
         "production_installed": false,
         "production_verified": false,
         "rollback": "No production installation. Git reversal by reviewed revert of the isolated source merge. On a future deployment use the specific attempt backup, before-state activation and HTTP acceptance."
+      },
+      {
+        "run_id": "growth-20261228-1250-owner-round-1",
+        "task_id": "G19",
+        "base_sha": "172860c9f5dbe8564290b117f235055ab087cfc5",
+        "release_pr": 1336,
+        "release_merge": "b56643b142bb74355d74dcec9fd882534deddf19",
+        "release": "search-growth-20261228",
+        "completed_at_utc": "2026-12-28T13:20:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Page cache for ru/az/fr/ar, licence titles, direct city links, llms.txt. G19 itself stays open.",
+        "follow_up": "Licence catalogue early recheck is in Git only and ships with round 2.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
