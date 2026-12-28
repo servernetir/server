@@ -59,10 +59,19 @@ class CountryVpsEligibility
     /** Everything the sales scope requires except a current exchange rate. Never used to sell. */
     private function plansHeldByPricing(): \Illuminate\Support\Collection
     {
+        $snapshot = app(CloudPricingSnapshot::class);
+        $off = [...CloudPlan::disabledProviders(), ...$snapshot->excludedProviders()];
+        if (! app(VpsTcSales::class)->enabled()) {
+            $off[] = 'vpstc';
+        }
+
         return CloudPlan::query()
+            ->whereNotIn('id', CloudPricingSnapshot::excludedPlanIds())
+            ->where(fn ($q) => $q->where('provider', '!=', 'proxmox')
+                ->orWhere('provider_ref', 'not like', ManagedN8nIranCatalog::PREFIX.'%'))
             ->where('is_active', true)->where('in_stock', true)->where('admin_disabled', false)
             ->where('cost_eur_cents', '>', 0)->where('price_irt', '>', 0)
-            ->whereNotIn('provider', CloudPlan::disabledProviders())
+            ->whereNotIn('provider', array_unique($off))
             ->get();
     }
 }

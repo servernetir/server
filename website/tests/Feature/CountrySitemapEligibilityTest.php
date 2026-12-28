@@ -106,8 +106,13 @@ class CountrySitemapEligibilityTest extends TestCase
         $this->offer('at-vienna', 'AT');
         $closed = $this->offer('se-stockholm', 'SE');
         $closed->update(['admin_disabled' => true]);
+        $quarantined = $this->offer('no-oslo', 'NO');
+        app(\App\Services\Cloud\CloudPricingSnapshot::class)->excludePlans([$quarantined->id]);
+        $this->offer('fi-helsinki', 'FI')->update(['provider' => 'vpstc']);
+        $this->assertSame(['AT' => true], app(\App\Services\Cloud\CountryVpsEligibility::class)->countries());
         $this->travel(49)->hours();
         $this->assertSame(0, CloudPlan::query()->sellable()->count());
+        $this->assertSame(['AT' => true], app(\App\Services\Cloud\CountryVpsEligibility::class)->countries());
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
         foreach (['', '/en', '/tr'] as $prefix) {
