@@ -24,12 +24,14 @@
   <div class="container">
     <div class="hero-sub-inner">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.os_badge') }}</span></span>
-      <h1 class="reveal" style="transition-delay:.08s">{{ __('ui.os_h1', ['name' => $product->displayName()]) }}</h1>
-      <p class="lead reveal" style="transition-delay:.16s">{{ __('ui.os_sub') }}</p>
+      <h1 class="reveal" style="transition-delay:.08s">{{ ($hostingQuote ?? false) ? $metaTitle : __('ui.os_h1', ['name' => $product->displayName()]) }}</h1>
+      <p class="lead reveal" style="transition-delay:.16s">{{ ($hostingQuote ?? false) ? $metaDesc : __('ui.os_sub') }}</p>
       {{-- نوارِ پیشرفتِ مشترک دو دامنه: جهشِ دامنه را به «یک گام» تبدیل می‌کند --}}
+      @unless($hostingQuote ?? false)
       <ol class="os-steps reveal" aria-label="{{ __('ui.os_steps_label') }}">
         <li class="on" aria-current="step">{{ __('ui.os_step1') }}</li><li>{{ __('ui.os_step2') }}</li><li>{{ __('ui.os_step3') }}</li><li>{{ __('ui.os_step4') }}</li>
       </ol>
+      @endunless
     </div>
   </div>
 </section>
@@ -67,7 +69,7 @@
               @if($r['cycle'] === 'yearly' && $r['saving'] > 0)<i class="os-pop">{{ __('ui.os_popular') }}</i>@endif
             </b>
             <small>
-              @if($r['months'] > 0)<span {!! $ltr !!}>{{ cloud_price($r['monthly']) }}</span> /{{ __('ui.mo') }}@endif
+              @if($r['months'] > 0)<span {!! $ltr !!}>{{ cloud_price($r['monthly']) }}</span> {{ __('ui.mo') }}@endif
               · @if($r['saving'] > 0){{ __('ui.os_saving_pct', ['p' => $isFa ? fa_num($r['saving']) : $r['saving']]) }}@else{{ __('ui.os_base') }}@endif
             </small>
             @if($r['saved'] > 0)
@@ -124,11 +126,11 @@
           <small>{{ $setup > 0 ? __('ui.os_first_label') : __('ui.os_total_label') }} · <span id="os-cycle-name">{{ $defaultRow['label'] }}</span></small>
           <b id="os-total" {!! $ltr !!}>{{ cloud_price($setup > 0 ? $defaultRow['first'] : $defaultRow['grand']) }}</b>
         </div>
-        <a class="btn btn-primary" id="os-cta" href="{{ $defaultRow['href'] }}" rel="nofollow">
+        <a class="btn btn-primary" id="os-cta" href="{{ $defaultRow['href'] }}" rel="nofollow" @if($hostingQuote ?? false) data-growth-cta="consultation" data-growth-placement="hosting_quote" @endif>
           <span id="os-cta-text">@if($sells ?? true){{ __('ui.os_cta_dynamic', ['cycle' => $defaultRow['label'], 'total' => cloud_price($setup > 0 ? $defaultRow['first'] : $defaultRow['grand'])]) }}@else{{ __('ui.os_cta_quote') }}@endif</span><svg class="icon dir" style="width:16px;height:16px"><use href="#i-arrow"/></svg>
         </a>
       </div>
-      <p class="os-login">{{ __('ui.os_saved_note') }}</p>
+      <p class="os-login">{{ ($hostingQuote ?? false) ? __('hosting-quote.note') : __('ui.os_saved_note') }}</p>
     </form>
 
   </div>
@@ -138,7 +140,10 @@
 .os-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;list-style:none;padding:0;margin:18px 0 0;font-size:12.5px;color:var(--muted)}
 .os-steps li{padding:4px 10px;border:1px solid var(--line-2);border-radius:99px}
 .os-steps li.on{color:var(--text);border-color:var(--cyan)}
-.os-cycles{border:0;padding:0;margin:0 0 16px}
+.os-cycles{border:0;padding:0;margin:0 0 16px;min-width:0}
+.os-cycles legend,.os-opt-main,.os-total>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.os-total .btn{white-space:normal;text-align:center}
+@media(max-width:480px){.os-cycles .os-opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:12px}.os-cycles .os-opt-total{grid-column:2}.os-total .btn{width:100%}}
 .os-cycles legend{margin-bottom:12px;padding:0}
 .os-opt{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:56px;border:1px solid var(--line-2);border-radius:14px;margin-bottom:10px;cursor:pointer;transition:.2s}
 .os-opt.on{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.18)}
@@ -171,6 +176,7 @@ html[data-theme="light"] .os-total{background:#fff}
     'beacon'  => lroute('api.funnel'),
     'sku'     => $product->slug,
     'first'   => $setup > 0,
+    'hostingQuote' => $hostingQuote ?? false,
     'ourHost' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),
   ];
 @endphp
@@ -249,7 +255,9 @@ html[data-theme="light"] .os-total{background:#fff}
   var t0 = Date.now();
   cta.addEventListener('click', function () {
     var r = document.querySelector('#os-form input[name="cycle"]:checked');
-    beacon('checkout_click', { cycle_at_click: r ? r.value : '', time_on_page: Math.round((Date.now() - t0) / 1000) });
+    if (!cfg.hostingQuote) {
+      beacon('checkout_click', { cycle_at_click: r ? r.value : '', time_on_page: Math.round((Date.now() - t0) / 1000) });
+    }
   });
 })();
 </script>

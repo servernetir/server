@@ -157,7 +157,7 @@ class OrderSummaryController extends Controller
 
         // order_summary_view از مرورگر ثبت می‌شود (صفحه کش می‌شود و HIT به این‌جا نمی‌رسد)
 
-        return view('pages.order-summary', [
+        $summary = view('pages.order-summary', [
             'product'     => $product,
             'rows'        => $rows,
             'default'     => $default,
@@ -170,6 +170,8 @@ class OrderSummaryController extends Controller
             'metaTitle'   => __('ui.os_meta_title', ['name' => $product->displayName(), 'price' => cloud_price($lowestMonthly)]),
             'metaDesc'    => __('ui.os_meta_desc', ['name' => $product->displayName(), 'price' => cloud_price($lowest)]),
         ]);
+
+        return \App\Support\HostingQuote::present($summary);
     }
 
     /**

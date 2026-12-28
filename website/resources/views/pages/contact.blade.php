@@ -3,7 +3,8 @@
 @include('partials.atlas-seo', ['atlasContactPage' => true])
 @section('title', __('ui.ct_title').' — '.__('ui.brand'))
 @section('description', __('ui.ct_sub'))
-@if($partQuoteRequested) @section('noindex', true) @endif
+@php $hostingDraft = $partQuoteRequested ? null : \App\Support\HostingQuote::draft(); @endphp
+@if($partQuoteRequested || request()->has('hosting_plan')) @section('noindex', true) @endif
 @section('content')
 @php
   $loc = app()->getLocale();
@@ -39,13 +40,13 @@
       <div class="ct-form-wrap reveal">
         <h2>{{ __('atlas.contact_form') }}</h2>
         <p>{{ __('ui.ct_form_sub') }}</p>
-        <form id="ct-form" data-endpoint="{{ route($routePrefix.'chat') }}" novalidate>
+        <form id="ct-form" @if($hostingDraft) style="scroll-margin-top:100px" data-hosting-quote @endif data-endpoint="{{ route($routePrefix.'chat') }}" novalidate>
           <div class="ct-row">
             <label>{{ __('ui.ct_f_name') }}<input type="text" name="name" required maxlength="80"></label>
             <label>{{ __('ui.ct_f_phone') }}<input type="tel" name="phone" required maxlength="20" dir="ltr" placeholder="{{ $loc === 'fa' ? '0912…' : '+…' }}"></label>
           </div>
           <label>{{ __('ui.ct_f_email') }}<input type="email" name="email" maxlength="120" dir="ltr" placeholder="you@example.com"></label>
-          <label>{{ __('ui.ct_f_msg') }}<textarea name="message" rows="5" required maxlength="800"></textarea></label>
+          <label>{{ __('ui.ct_f_msg') }}<textarea name="message" rows="5" required maxlength="800">{{ $hostingDraft }}</textarea></label>
           <button class="btn btn-primary" type="submit"><span>{{ __('ui.ct_f_send') }}</span><svg class="icon dir" style="width:16px;height:16px"><use href="#i-send"/></svg></button>
         </form>
         <div class="ct-result" id="ct-result" hidden></div>
