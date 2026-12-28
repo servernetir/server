@@ -1,0 +1,40 @@
+"""Immutable scopes for the recurring site growth releases.
+
+Every round is one exact, digest-pinned set of application files. All rounds
+share one profile file and this registry, so registering a round changes two
+operator files and adds none. scripts/releases/search-growth/build.py writes
+both; earlier rounds stay registered for inspection and rollback.
+"""
+import hashlib
+import json
+from typing import NamedTuple
+
+PROFILES = 'search-growth-profiles.json'
+
+
+class Round(NamedTuple):
+    profile: str
+    rows: str
+
+
+ROUNDS = {
+    'search-growth-20261228': Round(
+        '04c72ff86a32a5b8272588f59bcdded1d34c356b23276a20b601166c37142d2e',
+        '6a785796ae55c75d28753792d4e67466359dff7fb3741eee2597bbdf2e1ad931'),
+}
+
+
+def matches(value, expected):
+    encoded = json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode() + b'\n'
+    return hashlib.sha256(encoded).hexdigest() == expected
+
+
+def valid_overlays(overlays):
+    """Exact single-occurrence text edits only; the profile pins their digest."""
+    return all(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+               and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 24
+               and all(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                       and isinstance(edit['old'], str) and edit['old']
+                       and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                       and type(edit['count']) is int and edit['count'] == 1 for edit in entry['edits'])
+               for entry in overlays.values())

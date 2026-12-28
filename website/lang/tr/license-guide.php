@@ -54,4 +54,9 @@ return [
     'sonic' => 'WHM ile internet radyosu yönetimi. İstasyon sayısını ve AutoDJ ihtiyacını belirtin.',
     'soft' => 'Panelden WordPress gibi uygulamalar kurun. Paneli ve uygulamayı belirtin.',
     'pad' => 'Görsel düzenleyiciyle site oluşturun. Site sayısını ve paneli yazın.',
+    'seo_hub' => 'Paylaşımlı cPanel, LiteSpeed, CloudLinux ve Plesk lisansı satın al',
+    'seo_buy' => ':name paylaşımlı lisans satın al | Güncel fiyat',
+    'seo_quote' => ':name paylaşımlı lisans fiyat teklifi',
+    'seo_pack_buy' => ':name satın al | Paylaşımlı lisans, güncel fiyat',
+    'seo_pack_quote' => ':name fiyat teklifi | Paylaşımlı lisans',
 ];

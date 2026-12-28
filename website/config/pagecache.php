@@ -39,6 +39,10 @@ return [
     */
     'hard_ttl' => (int) env('PAGE_CACHE_HARD_TTL', 86400),
 
+    // ru/az/fr/ar pages. Their cache key contains the publication settings, so a
+    // cached 200 never outlives the gate. Set to false to bypass them all.
+    'international' => env('PAGE_CACHE_INTERNATIONAL', true),
+
     // Bound both stored and decoded HTML. Normal pages use compressed entries;
     // oversized responses bypass storage without affecting their response.
     'max_entry_bytes' => 4 * 1024 * 1024,
@@ -74,8 +78,6 @@ return [
     'exclude_prefixes' => [
         'identity.',
         'ai.',
-        // A cached 200 must never bypass the pilot's runtime publication gate.
-        'international.',
         'account.', 'admin.', 'api.', 'auth.', 'login', 'register', 'password.',
         'system.', 'bale.', 'cloud-phone.', 'agent.', 'sms.',
         'builder.', 'payment.',

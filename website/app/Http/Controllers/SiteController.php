@@ -202,7 +202,7 @@ class SiteController extends Controller
             '# ServerNet — servernet.cloud',
             '',
             '> ServerNet provides web hosting, hourly and monthly cloud VPS, GPU applications, dedicated n8n, transactional email and an AI API gateway.',
-            '> The established public website has Persian, English and Turkish versions (fa / en / tr). Additional service introductions are listed only when published.',
+            '> The public website is available in Persian, English, Turkish, Russian, Azerbaijani, French and Arabic. Persian pages have no language prefix; the others start with /en, /tr, /ru, /az, /fr or /ar.',
             '> Check product pages for current locations, availability, specifications and prices.',
             '',
             '## Choose a service',
@@ -236,7 +236,7 @@ class SiteController extends Controller
         }
         $lines[] = '';
         $lines[] = '## Shared server software licenses';
-        $lines[] = 'Quote requests only. No live prices, checkout or automatic activation.';
+        $lines[] = 'cPanel, Plesk, DirectAdmin, LiteSpeed, CloudLinux and other shared licenses. Each page shows the current price or a quote form, depending on availability.';
         foreach (\App\Support\LicenseDirectory::urls() as $locale => $link) {
             $lines[] = '- ['.trans('license-guide.heading', [], $locale).']('.$link.')';
         }
