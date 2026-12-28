@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261228-0920-hosting-quotes",
-      "task_id": "G18",
-      "base_sha": "a24d73f5d25fdde5890edad658a5cdcb391c6176",
-      "started_at_utc": "2026-12-28T09:20:05Z",
-      "lease_expires_at_utc": "2026-12-28T09:50:05Z",
-      "phase": "localized_hosting_plan_discovery_and_quote_continuity",
-      "note": "Keep international hosting quote-only. No changes to payment, customer data, price calculations or authentication."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -874,7 +866,7 @@
         "id": "G18",
         "priority": "P1",
         "title": "Match Python framework guides to actual hosting",
-        "status": "queued",
+        "status": "hosting_fit_and_quotes_merged_release_tested_pending_profile_approval_and_production",
         "depends_on": [],
         "acceptance": "Verify WSGI/ASGI and worker compatibility; route Django Flask and FastAPI to actually supported hosting or VPS."
       },
@@ -3941,6 +3933,39 @@
           "Reviewed vendor-specific release profile, locked backup and full rollback provenance remain unverified."
         ],
         "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261228-0920-hosting-quotes",
+        "task_id": "G18",
+        "base_sha": "a24d73f5d25fdde5890edad658a5cdcb391c6176",
+        "claimed_sha": "8fbf3adb4a6c2aea8cd2611036c4065748d8ad75",
+        "started_at_utc": "2026-12-28T09:20:05Z",
+        "scope": "Seven-language Python hosting price and runtime guidance. Preserve product and term on the existing international hosting inquiry path. No direct sales or pricing policy changes.",
+        "source_pr": 1333,
+        "source_commit": "52d7fbadbb799b6c4bf08654f69fa5853a04f0ca",
+        "source_merge": "b55fd2d2d5194bf99d473ea780738e8bf879fcff",
+        "release_pr": 1334,
+        "manifest_commit": "b1ebc8ea7dd94c5219de377512620ee15a9436eb",
+        "release_head": "2ee9c4d21c8daaddd8f67eca58e2a6f261d0a616",
+        "tests": {
+          "source_workflows_passed": 15,
+          "hosting_tests": 15,
+          "hosting_assertions": 652,
+          "release_workflows_passed": 3,
+          "offline_operator_tests": 542,
+          "verified_candidate_files": 13,
+          "retained_live_overlays": 3,
+          "compiled_views": 4,
+          "simulated_locale_term_combinations": 28
+        },
+        "pre_release_http": "Existing seven product URLs had matching canonical, reciprocal language targets and sitemap entries. All 21 linked hourly VPS, GPU and domain destinations had HTTP 200 with the expected language and canonical. Existing WSGI, ASGI bridge and persistent worker guidance confirmed. This is not installation acceptance.",
+        "monitoring": "Check missing languages via existing scheduled inspections. Compare like-for-like complete search periods after recrawl. Keep quote clicks, submitted requests and paid services separate.",
+        "private_brain": "not_written_no_specific_brain_target_in_authorized_inventory",
+        "completed_at_utc": "2026-12-28T09:45:13Z",
+        "result": "source_merged_release_ci_passed_awaiting_specific_profile_enrollment_and_publication_approval",
+        "production_installed": false,
+        "production_verified": false,
+        "rollback": "No production installation. Git reversal by reviewed revert of the isolated source merge. On a future deployment use the specific attempt backup, before-state activation and HTTP acceptance."
       }
     ]
   }
