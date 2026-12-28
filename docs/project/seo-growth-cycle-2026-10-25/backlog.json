@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261228-0920-hosting-quotes",
+      "task_id": "G18",
+      "base_sha": "a24d73f5d25fdde5890edad658a5cdcb391c6176",
+      "started_at_utc": "2026-12-28T09:20:05Z",
+      "lease_expires_at_utc": "2026-12-28T09:50:05Z",
+      "phase": "localized_hosting_plan_discovery_and_quote_continuity",
+      "note": "Keep international hosting quote-only. No changes to payment, customer data, price calculations or authentication."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
