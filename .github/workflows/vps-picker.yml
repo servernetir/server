@@ -1,0 +1,65 @@
+name: VPS plan selection
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/lang/*/vps-picker.php'
+      - 'website/public/assets/js/vps-catalog.js'
+      - 'website/public/assets/js/hourly-explorer.js'
+      - 'website/public/assets/css/vps-catalog.css'
+      - 'website/public/assets/css/hourly-explorer.css'
+      - 'website/resources/views/partials/hourly-calculator.blade.php'
+      - 'website/resources/views/partials/vps-plan-table.blade.php'
+      - 'website/tests/Feature/VpsPickerTest.php'
+      - 'website/tests/js/vps-picker.test.cjs'
+      - '.github/workflows/vps-picker.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Report current dictionary coverage
+        run: php scripts/localization-coverage.php
+      - name: Verify rates, inventory and handoff in the isolated catalog
+        env:
+          VPS_PICKER_PREVIEW_DIR: ${{ runner.temp }}
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+          PAGE_CACHE: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/VpsPickerTest.php tests/Feature/InternationalMarketSharedHourlyTest.php tests/Feature/PublicVpsCountryScopeTest.php
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify horizontal plan comparison and billing interactions in offline Chromium
+        env:
+          VPS_PICKER_PREVIEW_DIR: ${{ runner.temp }}
+        run: |
+          npm ci --prefix tests/js --ignore-scripts
+          tests/js/node_modules/.bin/playwright install chromium
+          node --test tests/js/vps-catalog.test.cjs tests/js/hourly-explorer.test.cjs tests/js/vps-picker.test.cjs
