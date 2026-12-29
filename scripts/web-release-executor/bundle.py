@@ -165,6 +165,7 @@ import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
+import vps_pair_scope as vps_pair
 import vps_picker_scope as vps_picker
 import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
@@ -468,6 +469,7 @@ PROFILE_NAMES = {
     gex_lifecycle.RELEASE: gex_lifecycle.RELEASE + '-profile.json',
     gex_store.RELEASE: gex_store.RELEASE + '-profile.json',
     robot_login.RELEASE: robot_login.RELEASE + '-profile.json',
+    vps_pair.RELEASE: vps_pair.RELEASE + '-profile.json',
     vps_picker.RELEASE: vps_picker.RELEASE + '-profile.json',
     hosting_login.RELEASE: hosting_login.RELEASE + '-profile.json',
     flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
@@ -665,6 +667,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      gex_lifecycle.RELEASE,
                                      gex_store.RELEASE,
                                      robot_login.RELEASE,
+                                     vps_pair.RELEASE,
                                      vps_picker.RELEASE,
                                      hosting_login.RELEASE,
                                      flow_health.RELEASE,
@@ -981,6 +984,8 @@ def profile(release=RELEASE):
         require(gex_store.matches(enrolled, gex_store.PROFILE_DIGEST), 'invalid_gex_store_profile')
     if release == robot_login.RELEASE:
         require(robot_login.matches(enrolled, robot_login.PROFILE_DIGEST), 'invalid_robot_login_profile')
+    if release == vps_pair.RELEASE:
+        require(vps_pair.matches(enrolled, vps_pair.PROFILE_DIGEST), 'invalid_vps_pair_profile')
     if release == vps_picker.RELEASE:
         require(vps_picker.matches(enrolled, vps_picker.PROFILE_DIGEST), 'invalid_vps_picker_profile')
     if release == hosting_login.RELEASE:
@@ -1759,6 +1764,10 @@ def validate_scope(rows, enrolled):
         require(robot_login.matches(enrolled, robot_login.PROFILE_DIGEST) and robot_login.matches(rows, robot_login.ROWS_DIGEST),
                 'invalid_robot_login_scope')
         return
+    if release == vps_pair.RELEASE:
+        require(vps_pair.matches(enrolled, vps_pair.PROFILE_DIGEST) and vps_pair.matches(rows, vps_pair.ROWS_DIGEST),
+                'invalid_vps_pair_scope')
+        return
     if release == vps_picker.RELEASE:
         require(vps_picker.matches(enrolled, vps_picker.PROFILE_DIGEST) and vps_picker.matches(rows, vps_picker.ROWS_DIGEST),
                 'invalid_vps_picker_scope')
@@ -2383,6 +2392,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == robot_login.RELEASE:
         require(robot_login.matches(overlays, robot_login.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_robot_login_overlays')
+    if enrolled['release'] == vps_pair.RELEASE:
+        require(vps_pair.matches(overlays, vps_pair.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_vps_pair_overlays')
     if enrolled['release'] == vps_picker.RELEASE:
         require(vps_picker.matches(overlays, vps_picker.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_vps_picker_overlays')
