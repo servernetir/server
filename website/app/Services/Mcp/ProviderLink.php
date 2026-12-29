@@ -36,7 +36,8 @@ final class ProviderLink
 
     private function http()
     {
-        return Http::connectTimeout(3)->timeout(8)->withoutRedirecting()->acceptJson();
+        return Http::connectTimeout(3)->timeout(8)->withoutRedirecting()->acceptJson()
+            ->withOptions(\App\Services\FlowRoute::options($this->base));
     }
 
     private function owner(): int

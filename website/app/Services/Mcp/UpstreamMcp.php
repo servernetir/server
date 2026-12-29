@@ -65,6 +65,7 @@ final class UpstreamMcp
         }
         $r = Http::connectTimeout(3)->timeout($method === 'tools/call' ? 15 : 6)
             ->withoutRedirecting()->withToken($this->access)->withHeaders($headers)
+            ->withOptions(\App\Services\FlowRoute::options(self::ENDPOINTS[$this->service]))
             ->accept('application/json, text/event-stream')
             ->withOptions(['verify' => true, 'progress' => static function ($total, $received) {
                 if (max($total, $received) > 2097152) {
