@@ -193,3 +193,8 @@ html[data-theme=light] .snx .hero :is(.btn-primary,.hub-tab.active),html[data-th
  .snx .hero .hub-tab{padding:5px 8px;min-width:0;min-height:41px}
  .snx .hero .sol-hero-cta{width:100%}
 }
+@media(max-width:360px) and (max-height:730px){
+ .snx[data-snx=network] .hero h1{font-size:23px;margin-top:0!important}
+ .snx .hero .hub-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .snx .hero .hub-tab{font-size:12px;line-height:1.32;padding:5px;white-space:normal;min-height:44px}
+}
