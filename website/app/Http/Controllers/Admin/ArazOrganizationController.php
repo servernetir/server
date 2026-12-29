@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Services\ArazOrg\{Board,Roster,Trends};
+use App\Services\Mcp\AdminAccess;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+
+final class ArazOrganizationController
+{
+    private function owner(Request $request): void
+    {
+        abort_unless(AdminAccess::owner($request->user('web')),403);
+    }
+
+    public function index(Request $request,Board $board,Trends $trends)
+    {
+        $this->owner($request);
+        $s=$board->read();
+        $roles=Roster::roles();
+        $recent=array_filter($s['jobs'],fn($j)=>$j['at']>=time()-30*86400);
+        $sum=static function (array $rows,string $field): ?int {
+            $billed=array_filter($rows,fn($j)=>$j['calls'] || isset($j['inflight']));
+            $values=array_column($billed,$field);
+            return in_array(null,$values,true)||array_column($billed,'inflight')?null:array_sum($values);
+        };
+        foreach ($roles as $key=>&$r) {
+            $rows=array_filter($recent,fn($j)=>$j['role']===$key);
+            $votes=array_filter(array_map(fn($j)=>$j['owner_score']??$j['score'],$rows),'is_numeric');
+            $r['interval']=$s['settings'][$key]['interval']??$r['interval'];
+            $r+=($s['ranking'][$key]??[])+[
+                'model'=>null,'source'=>null,'as_of'=>null,'enabled'=>Board::enabled($s,$key),
+                'done'=>count(array_filter($rows,fn($j)=>$j['state']==='accepted')),
+                'mean'=>$votes?array_sum($votes)/count($votes):null,
+                'pending'=>count(array_filter($rows,fn($j)=>in_array($j['state'],['queued','revision','running'],true))),
+                'tokens'=>$sum($rows,'tokens'),
+                'cost_irt'=>$sum($rows,'cost_irt'),
+                'trends'=>$trends->forRole($key),
+            ];
+        }
+        unset($r);
+        $local=fn($v)=>$v?Carbon::createFromTimestamp($v,'Asia/Tehran')->format('Y-m-d H:i'):null;
+        $jobs=array_slice(array_reverse(array_values($s['jobs'])),0,50);
+        $unresolved=array_filter($s['jobs'],fn($j)=>$j['state']==='unknown' && !isset($j['reconciled']));
+        foreach ($unresolved as $j) if (!in_array($j['id'],array_column($jobs,'id'),true)) $jobs[]=$j;
+        return response()->view('admin.araz-organization',[
+            'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],
+            'lastTick'=>$local($s['last_tick']??null),'lastRefresh'=>$local($s['last_refresh']??null),
+            'totalCost'=>$sum($recent,'cost_irt'),'totalTokens'=>$sum($recent,'tokens'),
+            'lastBridge'=>$local($s['last_sync']??null),
+        ])->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow');
+    }
+
+    public function action(Request $request,Board $board)
+    {
+        $this->owner($request);
+        $data=$request->validate([
+            'action'=>'required|in:start,pause,enable,disable,schedule,dispatch,review,cancel,refresh,reconcile',
+            'role'=>['required_if:action,enable,disable,schedule,dispatch','string',Rule::in([...array_keys(Roster::TEAM),'auto'])],
+            'interval'=>'required_if:action,schedule|integer|in:6,12,24,48,168',
+            'brief'=>'required_if:action,dispatch|string|max:800',
+            'request_id'=>'required_if:action,dispatch|uuid:4',
+            'id'=>'required_if:action,cancel,review,reconcile|string|regex:/^[a-f0-9]{24}$/D',
+            'score'=>'required_if:action,review|integer|between:0,10',
+        ]);
+        $notice=$board->transact(fn(&$s)=>Board::edit($s,$data));
+        return redirect()->route('admin.araz-org')->with('org_status',$notice);
+    }
+
+    /** Signed, narrow application bridge. No cookies, owner token or arbitrary commands. */
+    public function bridge(Request $request,Board $board)
+    {
+        $path=$board->dir.'/hermes.pub';
+        abort_unless($request->isSecure() && is_file($path) && !is_link($path),404);
+        $raw=$request->getContent();
+        $key=base64_decode(trim(file_get_contents($path)),true);
+        $sig=base64_decode((string)$request->header('X-Araz-Org'),true);
+        abort_unless($request->isJson() && strlen($raw)<=4096 && $key && strlen($key)===32 && $sig && strlen($sig)===64
+            && sodium_crypto_sign_verify_detached($sig,"SN-ARAZ-ORG/1\n".$raw,$key),403);
+        $p=json_decode($raw,true,6);
+        abort_unless(is_array($p) && is_int($p['at']??null) && abs(time()-$p['at'])<=90
+            && is_string($p['nonce']??null) && preg_match('/^[a-f0-9]{32}$/D',$p['nonce']),403);
+        $reply=$board->transact(function (&$s) use ($p) {
+            $s['seen']=array_filter($s['seen']??[],fn($t)=>$t>time()-210);
+            abort_if(isset($s['seen'][$p['nonce']]),409);
+            $s['seen'][$p['nonce']]=time();
+            switch ($p['op']??'') {
+                case 'status':
+                    $roles=[];
+                    foreach (Roster::roles() as $key=>$r) $roles[$key]=[
+                        'name'=>$r['name'],'title'=>$r['title'],'enabled'=>Board::enabled($s,$key)];
+                    $jobs=[];
+                    foreach (array_slice(array_reverse(array_values($s['jobs'])),0,12) as $j) {
+                        $item=array_intersect_key($j,array_flip(['id','parent','role','created','state','brain','score']));
+                        foreach (['answer','review'] as $field) $item[$field]=mb_substr($j[$field]??'',0,500);
+                        $jobs[]=$item;
+                    }
+                    return ['active'=>$s['active'],'roles'=>$roles,'jobs'=>$jobs];
+                case 'dispatch':
+                    abort_unless(is_string($p['request_id']??null) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D',$p['request_id'])
+                        && is_string($p['role']??null) && is_string($p['brief']??null) && mb_strlen($p['brief'])<=800 && Roster::safe($p['brief']),422);
+                    $key='hermes-'.$p['request_id'];
+                    if (isset($s['requests'][$key])) {
+                        $old=$s['jobs'][$s['requests'][$key]];
+                        abort_unless($old['role']===$p['role'] && $old['brief']===$p['brief'],409);
+                        return ['id'=>$old['id']];
+                    }
+                    abort_unless($s['active'] && ($p['role']==='auto'
+                        ? (bool)array_filter(array_keys(Roster::TEAM),fn($r)=>Board::enabled($s,$r))
+                        : Board::enabled($s,$p['role'])),409);
+                    return ['id'=>Board::enqueue($s,$p['role'],$p['brief'],$key)];
+                case 'sync':
+                    $s['last_sync']=time();
+                    $queue = array_filter($s['jobs'],fn($j)=>$j['brain']==='pending');
+                    uasort($queue,fn($a,$b)=>($a['offered']??0)<=>($b['offered']??0));
+                    if ($s['active']) foreach (array_keys($queue) as $id) {
+                        $j=&$s['jobs'][$id];
+                        if ($j['brain']!=='pending' || ($j['role']!=='auto' && !Board::enabled($s,$j['role'])) || ($j['offered']??0)>time()-50) continue;
+                        $r=Roster::roles()[$j['role']] ?? ['name'=>'آراز','title'=>'هماهنگی','kpi'=>'پذیرش نهایی مدیرعامل'];
+                        $j['offered']=time();
+                        // Receipts use a reviewed takeaway only. Never copy briefs or underlying records.
+                        $lesson=preg_replace('/\s+/u',' ',trim($j['review']));
+                        if (!Roster::safe($lesson) || preg_match('~(?:\d{1,3}\.){3}\d{1,3}|[\x{202A}-\x{202E}\x{2066}-\x{2069}]~u',$lesson)) {
+                            $lesson='گزارش برای بررسی در پنل خصوصی ثبت شد.';
+                        }
+                        return ['id'=>$id,'note'=>[
+                            'slug'=>'org-'.$j['role'].'-'.$id,'title'=>'بازبینی آراز برای '.$r['name'].' در بخش '.$r['title'],
+                            'summary'=>'ارزیابی ماشینی پیشنهاد تخصصی. '.mb_substr($lesson,0,410),
+                            'evidence'=>($j['score']===null?'جمع‌بندی مدیران. ':'نمرهٔ بازبینی آراز '.$j['score'].' از ده. ').'وضعیت داده '.($j['evidence_state']??'unknown').' است. این ارزیابی اثبات اجرا نیست.',
+                            'next_step'=>'نتیجه با شاخص '.$r['kpi'].' و شواهد جدید در پنل بررسی شود.',
+                        ]];
+                    }
+                    return ['id'=>null,'note'=>null];
+                case 'ack':
+                    abort_unless(is_string($p['id']??null) && isset($s['jobs'][$p['id']]['offered'])
+                        && is_string($p['revision']??null) && preg_match('/^[0-9a-f]{32}$/D',$p['revision']),422);
+                    $j=&$s['jobs'][$p['id']];
+                    abort_if(isset($j['revision']) && $j['revision']!==$p['revision'],409);
+                    $j['revision']=$p['revision'];
+                    $j['brain']='written';
+                    return ['ok'=>true];
+                default: abort(422);
+            }
+        });
+        return response()->json($reply)->header('Cache-Control','no-store');
+    }
+}

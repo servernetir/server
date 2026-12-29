@@ -1,0 +1,41 @@
+name: Araz organization
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'website/app/Services/ArazOrg/**'
+      - 'website/app/Console/Commands/ArazOrganization.php'
+      - 'website/app/Http/Controllers/Admin/ArazOrganizationController.php'
+      - 'website/routes/araz-organization.php'
+      - 'website/resources/views/admin/araz-organization.blade.php'
+      - 'website/tests/Unit/ArazOrg*'
+      - 'integrations/araz-organization/**'
+      - '.github/workflows/araz-organization.yml'
+permissions:
+  contents: read
+jobs:
+  organization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PAO_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Test isolated operator board and model routing
+        working-directory: website
+        run: |
+          test ! -f .env
+          test ! -f bootstrap/cache/config.php
+          composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          python3 ../tools/security/run-offline.py -- php -d memory_limit=512M vendor/bin/phpunit tests/Unit/ArazOrg*Test.php tests/Unit/AdminRadarContractTest.php
+      - name: Exercise local bridge without any real credentials
+        run: |
+          /usr/bin/python3 -B -m unittest discover -s integrations/araz-organization -v

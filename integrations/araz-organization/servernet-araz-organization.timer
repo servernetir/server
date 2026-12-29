@@ -1,0 +1,10 @@
+[Unit]
+Description=Reconcile the Araz organization Brain outbox
+
+[Timer]
+OnActiveSec=15s
+OnUnitInactiveSec=40s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

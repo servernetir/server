@@ -276,6 +276,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(base_path('routes/radar.php'));
+        if (is_file(base_path('routes/araz-organization.php'))) {
+            $this->loadRoutesFrom(base_path('routes/araz-organization.php'));
+            if ($this->app->runningInConsole()) {
+                $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, static function ($schedule): void {
+                    $schedule->command('araz:organization tick')->everyMinute()
+                        ->when(static fn () => is_file(storage_path('app/private/araz-org/state.json')))
+                        ->runInBackground()->withoutOverlapping(10);
+                });
+            }
+        }
         $this->loadRoutesFrom(base_path('routes/hosting-market.php'));
         if ($this->app->runningInConsole()) {
             $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, static function ($schedule): void {
