@@ -3998,6 +3998,22 @@
         "follow_up": "Measure licence checkout after exchange rates return. Owner decides on the frozen exchange quote.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261228-2044-owner-round-3",
+        "task_id": "G19",
+        "base_sha": "a4b094b077866c6d16c691fc011cb409cacca8b2",
+        "release_pr": 1341,
+        "release_merge": "b2158bbfe6cf693ccba947cbcdd11d6938fd5874",
+        "release": "search-growth-20261228-r3",
+        "completed_at_utc": "2026-12-29T00:15:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Search titles and descriptions for nine hosting pages in seven languages. G19 itself stays open.",
+        "follow_up": "The live exchange rate fallback is not in develop.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
