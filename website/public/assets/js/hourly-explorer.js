@@ -250,7 +250,7 @@
       var ctaVisible = true, reached = false;
       var update = function () { bar.hidden = !(reached && !ctaVisible); };
       new IntersectionObserver(function (entries) { ctaVisible = entries[0].isIntersecting; update(); }).observe(cta);
-      w.addEventListener('scroll', function () { var r = group.getBoundingClientRect(); reached = r.top < w.innerHeight * .6; update(); }, {passive: true});
+      w.addEventListener('scroll', function () { var r = group.getBoundingClientRect(); reached = r.top < w.innerHeight * .6 && r.bottom > 0; update(); }, {passive: true});
     }
     render();
     // A calculator choice uses the store's existing public URL, never a reconstructed plan name.
@@ -284,7 +284,7 @@
     function track(action) {
       if (w.ServerNetAnalytics && typeof w.ServerNetAnalytics.track === 'function') w.ServerNetAnalytics.track('hourly_vps_interaction', {interaction_type:action, content_language:cfg.locale, product_line:'hourly_vps'});
     }
-    var labels = text.picker || {}, syncStore;
+    var labels = text.picker || {}, syncStore, selectionCount, selectionNotice;
     var byUrl = new Map(plans.map(p => [p.url, p]));
     function renderChoice(p, q) {
       var monthly = get('hourly-order-monthly'), panel = d.querySelector('[data-cost-chart]');
@@ -362,6 +362,11 @@
     function renderComparison() {
       var target = get('hourly-compare-cards');
       if (!target) return;
+      if (selectionCount) {
+        selectionCount.hidden = !state.selected.length;
+        selectionCount.textContent = formatNumber.format(state.selected.length) + ' / ' + formatNumber.format(3);
+        selectionNotice.textContent = '';
+      }
       target.replaceChildren();
       get('hourly-compare-status').textContent = state.selected.length ? formatNumber.format(state.selected.length) + ' ' + text.results : text.compare_empty;
       state.selected.forEach(function (id) {
@@ -409,7 +414,9 @@
     if (country && ram) {
       country.addEventListener('change',function () {filterPlans();track('country_filter');});
       ram.addEventListener('change',function () {filterPlans();track('resource_filter');});
-      get('hourly-reset').addEventListener('click',function () {country.value='';ram.value='0';filterPlans();});
+      get('hourly-reset').addEventListener('click',function () {country.value='';ram.value='0';filterPlans();
+        // Keep the site's enhanced select labels in sync with the native controls.
+        [country, ram].forEach(function (field) { field.dispatchEvent(new Event('input',{bubbles:true})); });});
     }
     var search = get('hourly-country-search');
     if (search) search.addEventListener('input',function () {
@@ -420,7 +427,9 @@
     d.querySelectorAll('[data-hourly-compare]').forEach(function (box) { box.addEventListener('change',function () {
       var id=box.dataset.hourlyCompare;
       if (!byId.has(id)) {box.checked=false;return;}
-      if (box.checked && state.selected.length>=3) {box.checked=false;get('hourly-compare-status').textContent=text.compare_limit;return;}
+      if (box.checked && state.selected.length>=3) {box.checked=false;get('hourly-compare-status').textContent=text.compare_limit;
+        if (selectionNotice) selectionNotice.textContent=text.compare_limit;
+        return;}
       state.selected=state.selected.filter(function (x) {return x!==id;});
       if (box.checked) state.selected.push(id);
       renderComparison();track('plan_compare');
@@ -441,30 +450,60 @@
       var nav = el('div'); nav.className = 'hv-plan-nav';
       var prev = el('button', labels.start), next = el('button', labels.end);
       var compare = el('a', labels.compare); compare.href = '#hourly-comparison';
-      [prev, next].forEach(b => { b.type='button'; b.setAttribute('aria-controls',lane.id); });
-      nav.append(prev, next, compare); tools.after(nav);
+      var position = el('bdi'); position.dir = 'ltr'; position.className = 'hv-window';
+      selectionCount = el('bdi'); selectionCount.dir = 'ltr'; selectionCount.hidden = true;
+      selectionNotice = el('span'); selectionNotice.setAttribute('role','status');
+      compare.append(selectionCount);
+      [prev, next].forEach(function (b) {
+        b.type = 'button';
+        b.setAttribute('aria-controls',lane.id);
+        b.setAttribute('aria-label',b.textContent);
+      });
+      nav.append(prev, position, next, selectionNotice, compare); tools.after(nav);
+      // The same anchor and translated label are available below the store.
+      var hero = d.querySelector('.hv-head .hero-ctas'), jump = d.querySelector('.hv-jump a[href="#plans"]');
+      if (hero && jump && !hero.querySelector('a[href="#plans"]')) {
+        var shortcut = jump.cloneNode(true);
+        shortcut.className = 'btn btn-glass';
+        hero.append(shortcut);
+      }
       var rtl = w.getComputedStyle(lane).direction === 'rtl';
+      var stride = 0, perView = 0, total = 0, end = 0;
       function refresh() {
-        var end = Math.max(0, lane.scrollWidth - lane.clientWidth);
-        prev.disabled = Math.abs(lane.scrollLeft) < 2;
-        next.disabled = Math.abs(lane.scrollLeft) >= end - 2;
-        prev.hidden = next.hidden = end < 2;
+        var offset = Math.abs(lane.scrollLeft);
+        prev.disabled = offset < 2;
+        next.disabled = offset >= end - 2;
+        if (!stride || !end) return;
+        var first = Math.max(0, Math.min(total - perView, Math.round(offset / stride)));
+        var last = Math.min(total, first + perView);
+        var label = formatNumber.format(first + 1) + (perView > 1 ? '–' + formatNumber.format(last) : '') +
+          ' / ' + formatNumber.format(total);
+        if (position.textContent !== label) position.textContent = label;
+      }
+      function measure() {
+        var cards = lane.querySelectorAll('[data-hourly-plan]:not([hidden])');
+        var gap = parseFloat(w.getComputedStyle(lane).columnGap) || 0;
+        total = cards.length;
+        stride = total ? cards[0].getBoundingClientRect().width + gap : 0;
+        perView = stride ? Math.max(1, Math.floor((lane.clientWidth + gap + 1) / stride)) : 0;
+        end = Math.max(0, lane.scrollWidth - lane.clientWidth);
+        prev.hidden = next.hidden = position.hidden = end < 2 || !total;
+        refresh();
       }
       function step(delta) {
-        var card = lane.querySelector('[data-hourly-plan]:not([hidden])');
-        if (!card) return;
-        var width = card.offsetWidth + (parseFloat(w.getComputedStyle(lane).columnGap) || 0);
-        lane.scrollBy({left:width * delta * (rtl ? -1 : 1), behavior:'auto'});
+        if (!stride) return;
+        lane.scrollBy({left:stride * delta * (rtl ? -1 : 1), behavior:'auto'});
       }
       prev.addEventListener('click', () => step(-1));
       next.addEventListener('click', () => step(1));
       lane.addEventListener('scroll',refresh,{passive:true});
-      w.addEventListener('resize',refresh,{passive:true});
-      var resetLane = function () { lane.scrollLeft = 0; refresh(); };
+      w.addEventListener('resize',measure,{passive:true});
+      if ('ResizeObserver' in w) new w.ResizeObserver(measure).observe(lane);
+      var resetLane = function () { lane.scrollTo({left:0,behavior:'instant'}); measure(); };
       if (country) country.addEventListener('change',resetLane);
       if (ram) ram.addEventListener('change',resetLane);
       get('hourly-reset')?.addEventListener('click', resetLane);
-      w.requestAnimationFrame(refresh);
+      w.requestAnimationFrame(measure);
     }
     d.querySelectorAll('[data-hourly-enhance]').forEach(function (e) {e.hidden=false;});
     d.documentElement.dataset.hourlyExplorerReady='true';
