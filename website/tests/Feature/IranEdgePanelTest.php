@@ -43,7 +43,8 @@ final class IranEdgePanelTest extends TestCase
         parent::setUp();
         app()->setLocale('fa');
         Http::preventStrayRequests();
-        config(['services.gtm.enabled' => false, 'iran_edge.objects_irt' => 199000, 'iran_edge.cdn_irt' => 139000,
+        config(['services.gtm.enabled' => false, 'international-market.enabled_locales' => 'ru,az',
+            'iran_edge.objects_irt' => 149000, 'iran_edge.cdn_irt' => 3600000,
             'iran_edge.cdn_enabled' => true, 'iran_edge.egress_bytes' => 25_000_000_000]);
         Cache::put(IranEdgeSales::HEARTBEAT, now()->timestamp, 300);
         Setting::put('pricing_rate_override', '100000');
@@ -108,7 +109,7 @@ final class IranEdgePanelTest extends TestCase
 
     public static function services(): array
     {
-        return ['private storage' => [self::OBJECT, 199000], 'cdn' => [self::CDN, 139000]];
+        return ['private storage' => [self::OBJECT, 149000], 'cdn' => [self::CDN, 3600000]];
     }
 
     public function test_farsi_guest_sees_both_branded_pages_but_no_bill(): void

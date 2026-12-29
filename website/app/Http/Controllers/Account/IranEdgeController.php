@@ -36,6 +36,9 @@ class IranEdgeController extends Controller
 
     private function page(string $view, array $data)
     {
+        if (str_starts_with($view, 'account.')) {
+            $data += AccountController::shell('iran-edge');
+        }
         return response()->view($view,$data)->header('Cache-Control','private, no-store, max-age=0')
             ->header('Vary','Cookie')->header('Referrer-Policy','same-origin');
     }
