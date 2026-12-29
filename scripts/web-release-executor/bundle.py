@@ -177,6 +177,7 @@ import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
 import iran_storage_scope as iran_storage
 import iran_hub_scope as iran_hub
+import araz_coach_scope as araz_coach
 import araz_org_scope as araz_org
 import araz_infra_scope as araz_infra
 import aeza_sales_scope as aeza_sales
@@ -490,6 +491,7 @@ PROFILE_NAMES = {
     urmia_otp.RELEASE: urmia_otp.RELEASE + '-profile.json',
     iran_storage.RELEASE: iran_storage.RELEASE + '-profile.json',
     iran_hub.RELEASE: iran_hub.RELEASE + '-profile.json',
+    araz_coach.RELEASE: araz_coach.RELEASE + '-profile.json',
     araz_org.RELEASE: araz_org.RELEASE + '-profile.json',
     araz_infra.RELEASE: araz_infra.RELEASE + '-profile.json',
     aeza_sales.RELEASE: aeza_sales.RELEASE + '-profile.json',
@@ -697,6 +699,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      urmia_otp.RELEASE,
                                      iran_storage.RELEASE,
                                      iran_hub.RELEASE,
+                                     araz_coach.RELEASE,
                                      araz_org.RELEASE,
                                      araz_infra.RELEASE,
                                      aeza_sales.RELEASE,
@@ -1035,6 +1038,8 @@ def profile(release=RELEASE):
         require(iran_storage.matches(enrolled, iran_storage.PROFILE_DIGEST), 'invalid_iran_storage_profile')
     if release == iran_hub.RELEASE:
         require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST), 'invalid_iran_hub_profile')
+    if release == araz_coach.RELEASE:
+        require(araz_coach.matches(enrolled, araz_coach.PROFILE_DIGEST), 'invalid_araz_coach_profile')
     if release == araz_org.RELEASE:
         require(araz_org.matches(enrolled, araz_org.PROFILE_DIGEST), 'invalid_araz_org_profile')
     if release == araz_infra.RELEASE:
@@ -1857,6 +1862,10 @@ def validate_scope(rows, enrolled):
         require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST) and iran_hub.matches(rows, iran_hub.ROWS_DIGEST),
                 'invalid_iran_hub_scope')
         return
+    if release == araz_coach.RELEASE:
+        require(araz_coach.matches(enrolled, araz_coach.PROFILE_DIGEST) and araz_coach.matches(rows, araz_coach.ROWS_DIGEST),
+                'invalid_araz_coach_scope')
+        return
     if release == araz_org.RELEASE:
         require(araz_org.matches(enrolled, araz_org.PROFILE_DIGEST) and araz_org.matches(rows, araz_org.ROWS_DIGEST),
                 'invalid_araz_org_scope')
@@ -2509,6 +2518,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == iran_hub.RELEASE:
         require(iran_hub.matches(overlays, iran_hub.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_iran_hub_overlays')
+    if enrolled['release'] == araz_coach.RELEASE:
+        require(araz_coach.matches(overlays, araz_coach.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_araz_coach_overlays')
     if enrolled['release'] == araz_org.RELEASE:
         require(araz_org.matches(overlays, araz_org.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_araz_org_overlays')

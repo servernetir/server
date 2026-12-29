@@ -60,4 +60,18 @@ final class ArazOrgBenchmarksTest extends TestCase
         $r['data'][0]['category'] = 'video';
         self::assertNull(Benchmarks::parse('design-arena',$r,$at));
     }
+
+    public function test_catalogue_and_benchmark_duplicates_are_isolated_per_identity(): void
+    {
+        $rows=[['id'=>'org/stable','canonical_slug'=>'org/pinned-v2'],
+            ['id'=>'org/mixed','canonical_slug'=>'org/pinned-v1'],
+            ['id'=>'org/mixed','canonical_slug'=>'org/pinned-v3'],
+            ['id'=>'org/redirect','canonical_slug'=>'outside/model']];
+        self::assertSame(['org/stable'=>['id'=>'org/pinned-v2','json'=>false]],Benchmarks::catalog($rows));
+        $r=$this->fixture();
+        $r['data'][]=$r['data'][0];
+        $r['data'][]=['model_permaslug'=>'org/pinned-v2']+$r['data'][0];
+        $aa=Benchmarks::parse('artificial-analysis',$r,strtotime($r['meta']['as_of']));
+        self::assertSame(['org/pinned-v2'],array_keys($aa['rows']));
+    }
 }
