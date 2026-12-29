@@ -98,6 +98,7 @@ import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import robot_auction_scope as robot_auction
+import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
@@ -558,6 +559,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_trading_vps_transaction_scope')
     if release == robot_auction.RELEASE and not robot_auction.matches(rows, robot_auction.ROWS_DIGEST):
         raise ReleaseError('invalid_robot_auction_transaction_scope')
+    if release == gex_direct.RELEASE and not gex_direct.matches(rows, gex_direct.ROWS_DIGEST):
+        raise ReleaseError('invalid_gex_direct_transaction_scope')
     if release == gex_lifecycle.RELEASE and not gex_lifecycle.matches(rows, gex_lifecycle.ROWS_DIGEST):
         raise ReleaseError('invalid_gex_lifecycle_transaction_scope')
     if release == gex_store.RELEASE and not gex_store.matches(rows, gex_store.ROWS_DIGEST):
