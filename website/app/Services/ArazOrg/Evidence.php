@@ -16,12 +16,12 @@ use Throwable;
 class Evidence
 {
     private const SOURCES = [
-        'renewals' => ['services + Aeza lifecycle observations', 'Coverage gaps are review signals only. Verify provider expiry and payment receipts before any action.'],
-        'seo' => ['servernet.cloud Search Console / published posts', 'Two final seven-day periods, this property only. No conversion or causality inference.'],
+        'renewals' => ['services + Aeza lifecycle observations', 'due_next_7 counts services. Only due_next_7_with_aeza_instance measures overlap. aeza_observed and aeza_unverified count instances across ALL upcoming dates, never a subset of this week. An observation is not a payment or coverage confirmation. Verify expiry and payment receipts before action.'],
+        'seo' => ['servernet.cloud Search Console / published posts', 'Two final seven-day periods, this property only. Changes are recent minus prior. CTR is a percent of impressions. Its change is in percentage points, rounded after subtraction. Report click volume separately. No conversion or causality inference.'],
         'support' => ['ticket queue', 'Answered does not establish resolution or customer confirmation.'],
-        'finance' => ['voucher register + BusinessLedger', 'Voucher counts cover all dates. The profit sign covers only posted IRT entries for the previous 30 complete Tehran days. Non-IRT entries are excluded. Never infer amounts, consolidated profit or tax due. Check completeness and applicability with a qualified reviewer.'],
+        'finance' => ['voucher register + BusinessLedger', 'Voucher counts cover all dates. Zero missing attachments implies zero current overlap, not valid documents. IRT means toman. The profit sign covers only posted IRT entries for the previous 30 complete Tehran days. Non-IRT entries are excluded. Never infer amounts, consolidated profit or tax due. Check completeness and applicability with a qualified reviewer.'],
         'infra' => ['Araz infrastructure watcher', 'Connection checks do not prove application availability.'],
-        'social' => ['growth editorial queue', 'Workflow states do not establish audience, sales or attribution.'],
+        'social' => ['growth editorial queue', 'awaiting_review combines drafts and items in review. Workflow states do not establish audience, sales or attribution.'],
         'media' => ['growth assets and image jobs', 'Asset records do not establish approval, rights or visual quality.'],
         'product' => ['service provisioning queue', 'Provisioning states alone do not prove successful delivery.'],
     ];
@@ -150,12 +150,22 @@ class Evidence
         $dates = array_map(fn ($days) => $today->copy()->subDays($days)->toDateString(), [3,4,5]);
         $age = array_search($weekly['end'] ?? null, $dates, true);
         $metrics['window_end_days_ago'] = $age === false ? null : $age + 3;
+        $ctr = [];
         foreach (['prior_7d','recent_7d'] as $i => $label) {
             foreach (['clicks','impressions'] as $name) {
                 $n = $weekly['periods'][$i][$name] ?? null;
                 $metrics[$label.'_'.$name] = $age !== false && is_int($n) && $n >= 0 ? $n : null;
             }
+            $clicks = $metrics[$label.'_clicks'];
+            $impressions = $metrics[$label.'_impressions'];
+            if ($clicks !== null && $impressions > 0 && $clicks <= $impressions) {
+                $ctr[$i] = 100.0 * $clicks / $impressions;
+            }
+            $metrics[$label.'_ctr_percent'] = isset($ctr[$i]) ? round($ctr[$i], 2) : null;
         }
+        $metrics['clicks_change'] = isset($metrics['recent_7d_clicks'], $metrics['prior_7d_clicks'])
+            ? $metrics['recent_7d_clicks'] - $metrics['prior_7d_clicks'] : null;
+        $metrics['ctr_change_percentage_points'] = isset($ctr[0], $ctr[1]) ? round($ctr[1] - $ctr[0], 2) : null;
         return $metrics;
     }
 
@@ -176,7 +186,12 @@ class Evidence
         $today = now(RenewalTerms::timezone())->startOfDay();
         $due = Service::query()->customerRecurring()->whereIn('status', ['active','suspended'])
             ->where('cycle', '!=', 'once')->where('next_due_at', '>=', $today->toDateString());
-        $counts = ['due_next_7_calendar_days' => (clone $due)->where('next_due_at', '<', $today->copy()->addWeek()->toDateString())->count(),
+        $week = (clone $due)->where('next_due_at', '<', $today->copy()->addWeek()->toDateString());
+        // Count a service once even when it has multiple provider instances.
+        $counts = ['due_next_7_calendar_days' => (clone $week)->count(),
+            'due_next_7_with_aeza_instance' => (clone $week)->whereExists(fn ($q) => $q->selectRaw('1')
+                ->from('cloud_instances')->whereColumn('cloud_instances.service_id', 'services.id')
+                ->where('provider', 'aeza')->where('status', '!=', 'deleted'))->count(),
             'aeza_observed' => 0, 'aeza_unverified' => 0, 'aeza_gap_expiring_within_72h_or_expired' => 0];
         $rows = DB::table('cloud_instances')->joinSub($due->select('id', 'next_due_at'), 's', 's.id', '=', 'service_id')
             ->where('provider', 'aeza')->where('status', '!=', 'deleted')
