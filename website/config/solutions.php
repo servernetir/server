@@ -80,7 +80,7 @@ return [
 
             'downloads_badge' => 'دانلود',
             'downloads_t' => 'روی همه‌ی دستگاه‌های خود نصب کنید',
-            'downloads_d' => 'فایل ZIP برای ویندوز ۶۴ بیتی، APK برای اندروید ARM64 و DMG برای مک‌های دارای تراشهٔ اپل است. این نسخه برای مک اینتل نیست.',
+            'downloads_d' => 'نسخهٔ مناسب دستگاهتان را از همین صفحه دانلود کنید.',
             'downloads_btn' => 'دانلود',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'ویندوز', 'meta' => '۶۴ بیت · قابل‌حمل', 'href' => '#download'],
@@ -157,7 +157,7 @@ return [
 
             'downloads_badge' => 'Download',
             'downloads_t' => 'Install on all your devices',
-            'downloads_d' => 'ZIP is for 64-bit Windows, APK for ARM64 Android and DMG for Apple silicon Macs. This build does not support Intel Macs.',
+            'downloads_d' => 'Download the build for your device on this page.',
             'downloads_btn' => 'Download',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'Windows', 'meta' => '64-bit · portable', 'href' => '#download'],
@@ -234,7 +234,7 @@ return [
 
             'downloads_badge' => 'İndir',
             'downloads_t' => 'Tüm cihazlarınıza kurun',
-            'downloads_d' => 'ZIP 64 bit Windows, APK ARM64 Android, DMG ise Apple çipli Mac içindir. Intel Mac desteklenmez.',
+            'downloads_d' => 'Cihazınıza uygun sürümü bu sayfadan indirin.',
             'downloads_btn' => 'İndir',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'Windows', 'meta' => '64-bit · taşınabilir', 'href' => '#download'],
@@ -307,7 +307,7 @@ return [
             ],
             'downloads_badge' => 'Скачать',
             'downloads_t' => 'Установите на все свои устройства',
-            'downloads_d' => 'ZIP для 64-битной Windows, APK для Android ARM64, DMG для Mac с чипом Apple. Компьютеры Mac с Intel не поддерживаются.',
+            'downloads_d' => 'Скачайте версию для своего устройства прямо на этой странице.',
             'downloads_btn' => 'Скачать',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'Windows', 'meta' => '64-bit · портативная версия', 'href' => '#download'],
@@ -377,7 +377,7 @@ return [
             ],
             'downloads_badge' => 'Endirmə',
             'downloads_t' => 'Bütün cihazlarınıza quraşdırın',
-            'downloads_d' => 'ZIP 64 bit Windows, APK ARM64 Android, DMG Apple çipli Mac üçündür. Intel Mac dəstəklənmir.',
+            'downloads_d' => 'Cihazınıza uyğun versiyanı bu səhifədən endirin.',
             'downloads_btn' => 'Endir',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'Windows', 'meta' => '64-bit · portativ', 'href' => '#download'],
@@ -447,7 +447,7 @@ return [
             ],
             'downloads_badge' => 'Téléchargement',
             'downloads_t' => 'Installez-le sur tous vos appareils',
-            'downloads_d' => 'ZIP pour Windows 64 bits, APK pour Android ARM64, DMG pour Mac avec puce Apple. Les Mac avec processeur Intel ne sont pas pris en charge.',
+            'downloads_d' => 'Téléchargez la version pour votre appareil directement sur cette page.',
             'downloads_btn' => 'Télécharger',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'Windows', 'meta' => '64-bit · portable', 'href' => '#download'],
@@ -517,7 +517,7 @@ return [
             ],
             'downloads_badge' => 'التنزيل',
             'downloads_t' => 'ثبّته على جميع أجهزتك',
-            'downloads_d' => 'ملف ZIP لويندوز ٦٤ بت وAPK لأندرويد ARM64 وDMG لماك بمعالج آبل. لا يدعم هذا الإصدار أجهزة ماك بمعالج إنتل.',
+            'downloads_d' => 'نزّل الإصدار المناسب لجهازك من هذه الصفحة.',
             'downloads_btn' => 'تنزيل',
             'downloads' => [
                 ['icon' => 'monitor', 'platform' => 'windows', 't' => 'Windows', 'meta' => '64-bit · إصدار محمول', 'href' => '#download'],
