@@ -140,7 +140,7 @@ class DomainSupplierCatalogue
     public function prices(?array $tlds = null): array
     {
         try {
-            $snapshot = json_decode(Storage::disk('local')->get(self::PATH), true, 512, JSON_THROW_ON_ERROR);
+            $snapshot = $this->storedOffers($tlds);
             if (($snapshot['version'] ?? null) !== 1 || ! is_array($snapshot['accounts'] ?? null)
                 || ! is_string($snapshot['fetched_at'] ?? null)) return [];
             $at = Carbon::parse($snapshot['fetched_at']);
@@ -150,12 +150,38 @@ class DomainSupplierCatalogue
                 $account = DomainSupplierAccount::find((int) $id);
                 if (! $account || ! $account->saleEligible() || ! is_array($stored['offers'] ?? null)
                     || ! is_string($stored['identity'] ?? null) || ! hash_equals(self::identity($account), $stored['identity'])) continue;
-                $offers = $stored['offers'];
-                if ($tlds !== null) $offers = array_values(array_filter($offers, fn ($q) => is_array($q) && in_array($q['tld'] ?? null, $tlds, true)));
-                $catalogues[] = ['account' => $account, 'offers' => $offers];
+                $catalogues[] = ['account' => $account, 'offers' => $stored['offers']];
             }
             return $this->pricing->cataloguePrices($catalogues);
         } catch (\Throwable) { return []; }
+    }
+
+    /**
+     * Pages that show a few suffixes must not decode every supplier offer again.
+     * Only the raw selection is reused, and only for byte-identical stored data;
+     * age, account eligibility and the sale price are still checked on every read.
+     */
+    private function storedOffers(?array $tlds): mixed
+    {
+        $json = Storage::disk('local')->get(self::PATH);
+        $read = static function () use ($json, $tlds): mixed {
+            $snapshot = json_decode((string) $json, true, 512, JSON_THROW_ON_ERROR);
+            if ($tlds === null || ! is_array($snapshot) || ! is_array($snapshot['accounts'] ?? null)) return $snapshot;
+            foreach ($snapshot['accounts'] as &$stored) {
+                if (! is_array($stored['offers'] ?? null)) continue;
+                $stored = ['identity' => $stored['identity'] ?? null, 'offers' => array_values(array_filter($stored['offers'],
+                    static fn ($q) => is_array($q) && in_array($q['tld'] ?? null, $tlds, true)))];
+            }
+            unset($stored);
+            return $snapshot;
+        };
+        if ($tlds === null || count($tlds) > 40) return $read();
+        $key = 'domain-supplier-offers:'.hash('sha256', $json."\0".json_encode(array_values($tlds)));
+        try { $kept = Cache::get($key); } catch (\Throwable) { return $read(); }
+        if (is_array($kept)) return $kept;
+        $snapshot = $read();
+        try { if (is_array($snapshot)) Cache::put($key, $snapshot, 1800); } catch (\Throwable) { /* The file stays authoritative. */ }
+        return $snapshot;
     }
 
     /**
