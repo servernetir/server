@@ -82,7 +82,8 @@ class PaymentService
             if (! \App\Services\Cloud\AezaRenewalReadiness::stillMatches($invoice, $check)) {
                 return new StartOutcome(false, error: __('panel.invoice_not_payable'));
             }
-            if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($invoice)) {
+            if (\App\Services\Billing\RobotGpuExpiry::paymentWindowClosed($invoice)
+                || \App\Services\Cloud\RobotCheckout::closed($invoice)) {
                 return new StartOutcome(false, error: __('panel.invoice_not_payable'));
             }
             app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($invoice);
@@ -381,7 +382,8 @@ class PaymentService
                         // این پرداخت «تمدید» است؛ وگرنه «فعال‌سازیِ اولِ» خرید.
                         $wasActivated = $service->activated_at !== null;
                         $supplierRenewal = $wasActivated && app(VpsTcRenewal::class)->applies($service);
-                        $dedicatedAwaitingDelivery = \App\Services\Cloud\RobotGpuSales::handles($service) && ! $wasActivated && $needsDelivery;
+                        $dedicatedAwaitingDelivery = (\App\Services\Cloud\RobotGpuSales::handles($service)
+                            || \App\Services\Cloud\RobotCpuOrders::handles($service)) && ! $wasActivated && $needsDelivery;
                         if (! $dedicatedAwaitingDelivery) { $service->activated_at ??= now(); }
                         if ($service->isRecurring() && ! $supplierRenewal && ! $dedicatedAwaitingDelivery) {
                             // سررسیدِ بعدی از «پایانِ دورهٔ خریداری‌شده» جلو می‌رود، نه از
@@ -681,7 +683,15 @@ class PaymentService
             | ساعتی نیست). چرا فاکتورِ افزایشِ اعتبار و نه فاکتورِ سرویس:
             | docblockِ `HourlyCycleConverter`.
             */
-            if ($outcome->payment->invoice?->kind === 'topup') {
+            if (\App\Services\Cloud\RobotCheckout::funding($outcome->payment->invoice)) {
+                $fundingId = (int) $outcome->payment->invoice_id;
+                if (DB::transactionLevel() > 0) {
+                    DB::afterCommit(fn () => \App\Services\Cloud\RobotCheckout::settled($fundingId));
+                } else {
+                    \App\Services\Cloud\RobotCheckout::settled($fundingId);
+                }
+                $outcome->payment->unsetRelation('invoice');
+            } elseif ($outcome->payment->invoice?->kind === 'topup') {
                 app(\App\Services\Cloud\HourlyCycleConverter::class)
                     ->runPending((int) $outcome->payment->customer_id);
             }

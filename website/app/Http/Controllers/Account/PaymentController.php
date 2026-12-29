@@ -702,6 +702,7 @@ class PaymentController extends Controller
             abort_if($amount < 1000 || $amount > self::MAX_TOPUP, 422);
             $existing = Invoice::where('customer_id', $customerId)->where('kind', 'topup')
                 ->where('currency_code', 'IRT')->where('status', 'unpaid')->where('paid', 0)
+                ->whereNull('supplier_quote')
                 ->where('total', $amount)->where('issued_at', '>=', now()->subHour())
                 ->latest('id')->first();
             if ($existing) {

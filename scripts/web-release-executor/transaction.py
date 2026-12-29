@@ -99,6 +99,7 @@ import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import robot_auction_scope as robot_auction
+import checkout_direct_scope as checkout_direct
 import region_direct_scope as region_direct
 import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
@@ -572,6 +573,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_trading_vps_transaction_scope')
     if release == robot_auction.RELEASE and not robot_auction.matches(rows, robot_auction.ROWS_DIGEST):
         raise ReleaseError('invalid_robot_auction_transaction_scope')
+    if release == checkout_direct.RELEASE and not checkout_direct.matches(rows, checkout_direct.ROWS_DIGEST):
+        raise ReleaseError('invalid_checkout_direct_transaction_scope')
     if release == region_direct.RELEASE and not region_direct.matches(rows, region_direct.ROWS_DIGEST):
         raise ReleaseError('invalid_region_direct_transaction_scope')
     if release == gex_direct.RELEASE and not gex_direct.matches(rows, gex_direct.ROWS_DIGEST):

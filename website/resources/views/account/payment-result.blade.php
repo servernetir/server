@@ -85,9 +85,13 @@
           @auth('customer')
             {{-- بازگشت به سفارشی که برایش شارژ شد (صفحهٔ افزایش اعتبار مسیرش را نگه داشته) --}}
             @php
-              $topupReturn = $ok && $payment?->invoice?->kind === 'topup'
+              $robotFunding = $ok && \App\Services\Cloud\RobotCheckout::funding($payment?->invoice);
+              $topupReturn = $ok && !$robotFunding && $payment?->invoice?->kind === 'topup'
                 ? \App\Http\Controllers\Account\PaymentController::safeReturnPath((string) session()->pull('topup_return', '')) : null;
             @endphp
+            @if($robotFunding && (int) $payment->invoice->customer_id === (int) auth('customer')->id())
+              @include('partials.robot-payment-status', ['fundingBill'=>$payment->invoice])
+            @endif
             @if($topupReturn)
               <a class="auth-btn" data-topup-return style="width:100%;flex-basis:100%" href="{{ $topupReturn }}">
                 {{ __('topup.continue_order') }}

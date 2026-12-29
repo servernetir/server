@@ -111,6 +111,7 @@ import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import robot_auction_scope as robot_auction
+import checkout_direct_scope as checkout_direct
 import region_direct_scope as region_direct
 import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
@@ -299,6 +300,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        tool_insights.RELEASE,
                                        trading_vps.RELEASE,
                                        robot_auction.RELEASE,
+                                       checkout_direct.RELEASE,
                                        region_direct.RELEASE,
                                        gex_direct.RELEASE,
                                        gex_lifecycle.RELEASE,

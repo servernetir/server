@@ -86,6 +86,7 @@ final class RobotFulfillment
         if (! Cache::add(self::POLL.':tick', 1, 55)) {
             return 0;
         }
+        RobotCheckout::recover();
         $cursor = (int) Cache::get(self::POLL.':cursor', 0);
         $pending = Service::query()->where('status', 'awaiting_provision')->where('provision_status', 'running')
             ->whereNotNull('cloud_plan_id')->whereNotNull('provision_meta->robot_cpu->signature')
