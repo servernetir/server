@@ -19,6 +19,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class GpuDeliveryE2eTest extends CloudProvisionTest
 {
+    use \Tests\Support\ExercisesStoreLocales;
+
+    public static function localizedApplications(): iterable
+    {
+        foreach (self::salesLocales() as $locale => [$language]) {
+            foreach (self::gpuApps() as [$app, $port]) {
+                yield $locale.' '.$app => [$app, $port, $language];
+            }
+        }
+    }
+
     public static function gpuApps(): array
     {
         return [['gpu-comfyui', 8888], ['gpu-ollama', 11434], ['gpu-jupyter', 8888]];
@@ -59,8 +70,8 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
         $this->assertSame(0, \App\Models\CreditEntry::where('customer_id', $customer->id)->where('amount', '<', 0)->count());
     }
 
-    #[DataProvider('gpuApps')]
-    public function test_paid_checkout_runs_the_queue_and_delivers_each_gpu_application(string $key, int $port): void
+    #[DataProvider('localizedApplications')]
+    public function test_paid_checkout_runs_the_queue_and_delivers_each_gpu_application(string $key, int $port, string $language): void
     {
         [$plan, $fixture] = $this->seedGpu();
         $customer = $fixture->customer;
@@ -99,10 +110,11 @@ class GpuDeliveryE2eTest extends CloudProvisionTest
             }
             return Http::response(['current_state' => ['status' => 'running'], 'networking' => ['dns' => 'checkout.salad.cloud']]);
         });
-        $this->actingAs($customer, 'customer')->get(route('account.cloud.store', [
+        $this->actingAs($customer, 'customer');
+        $action = $this->orderFormAction($language, [
             'location' => 'global-gpu', 'plan' => $plan->slug,
-        ]))->assertOk();
-        $this->post(route('account.cloud.store.place'), [
+        ]);
+        $this->post($action, [
             'location' => 'global-gpu', 'plan' => $plan->slug, 'image' => $key,
             'gpu_request_key' => str_repeat('z', 40), 'quoted_hourly_irt' => $plan->hourlyIrt(),
             'cycle' => 'monthly', 'billing_mode' => 'hourly',

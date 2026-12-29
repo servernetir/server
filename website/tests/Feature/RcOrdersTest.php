@@ -13,6 +13,32 @@ use Tests\TestCase;
 final class RcOrdersTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\ExercisesStoreLocales;
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('salesLocales')]
+    public function test_localized_license_confirmation_to_active_once(string $language): void
+    {
+        $link = $this->post('https://servernet.cloud/services/licenses/checkout', [
+            'language' => $language, 'server_ipv4' => '8.8.8.8', 'license' => 'cpanel', 'term' => '1',
+        ])->assertStatus(303)->headers->get('Location');
+        $page = $this->get($link)->assertOk()->assertSee(trans('rc-license.confirm', [], $language));
+        self::assertSame(1, preg_match('/name="nonce" value="([a-f0-9]+)"/', $page->getContent(), $nonce));
+        $action = explode('?', $link)[0].'/order';
+        $input = ['nonce' => $nonce[1], 'confirm' => '1', 'panel_lang' => $language];
+        $this->post($action, $input)->assertStatus(303);
+        $this->post($action, $input)->assertStatus(409);
+        $invoice = Invoice::sole();
+        self::assertSame('unpaid', $invoice->status);
+        $worker = app(RcWorker::class);
+        $worker->run();
+        self::assertSame(0, $this->writes);
+        $this->pay($invoice);
+        $worker->run();
+        $worker->run();
+        self::assertSame('active', $invoice->fresh()->service->status);
+        self::assertSame(1, $this->writes);
+    }
+
 
     private Customer $buyer;
     private int $writes = 0;
