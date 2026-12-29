@@ -7,11 +7,12 @@ use App\Services\ArazOrg\{Board,Director,Models,Evidence,Roster};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\{Http,File};
 use Illuminate\Support\Str;
+use Tests\Feature\Concerns\AiGatewayFixture;
 use Tests\TestCase;
 
 final class ArazOrgDirectorTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, AiGatewayFixture;
     private Board $board;
     private Director $director;
     private Models $models;
@@ -30,6 +31,7 @@ final class ArazOrgDirectorTest extends TestCase
             public function ask(string $model,string $system,string $input): array {
                 $this->calls++;
                 if (!$this->out) throw new \RuntimeException('timeout');
+                if ($this->out[0] instanceof \Throwable) throw array_shift($this->out);
                 return ['text'=>array_shift($this->out),'tokens'=>5,'cost_irt'=>1];
             }
         };
@@ -109,6 +111,55 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertSame('none',$this->board->read()['jobs'][$id]['brain']);
     }
 
+    public function test_unsent_failure_is_blocked_without_replaying_or_marking_a_charge_as_unknown(): void
+    {
+        $this->start();
+        $id=$this->board->transact(fn(&$s)=>Board::enqueue($s,'support','گزارش','unsent'));
+        $this->models->out=[new \RuntimeException('araz_gateway_not_sent')];
+        self::assertSame('blocked',$this->director->tick());
+        self::assertSame('idle',$this->director->tick());
+        $job=$this->board->read()['jobs'][$id];
+        self::assertArrayNotHasKey('inflight',$job);
+        self::assertSame([],$job['calls']);
+        self::assertSame(1,$this->models->calls);
+    }
+
+    public function test_receipts_stay_private_and_a_partial_review_is_held_with_its_own_id(): void
+    {
+        $this->sellableCatalog(['daily_cost_cap_micro'=>null],['slug'=>'org-private']);
+        $this->start();
+        $id=$this->board->transact(fn(&$s)=>Board::enqueue($s,'support','آزمون','partial'));
+        $models=new class extends Models {
+            public function refresh(): array { return []; }
+            public function ranking(string $role,array $scores=[]): array { return [['model'=>'org-private']]; }
+        };
+        $director=new Director($this->board,$models,new class extends Evidence {
+            public function refresh(): array { return []; }
+            public function collect(string $role): array { return ['state'=>'partial','observed_at'=>'now']; }
+        });
+        Http::fake(['*/chat/completions'=>Http::sequence()
+            ->push(['id'=>'fallback-id','choices'=>[['finish_reason'=>'stop','message'=>['content'=>'شاهد آزمایشی']]],
+                'usage'=>['prompt_tokens'=>10,'completion_tokens'=>2,'total_tokens'=>12]],
+                200,['x-deepinfra-request-id'=>'private-Draft_42'])
+            ->push(['request_id'=>'private-Review_43','choices'=>[]])]);
+        self::assertSame('unknown',$director->tick());
+        self::assertSame('idle',$director->tick());
+        Http::assertSentCount(2);
+        Http::assertNotSent(fn($request)=>str_contains($request->body(),'private-Draft_42'));
+        $job=$this->board->read()['jobs'][$id];
+        self::assertCount(1,$job['calls']);
+        self::assertSame('private-Draft_42',$job['calls'][0]['upstream_request_id']);
+        self::assertSame('support',$job['calls'][0]['actor']);
+        self::assertSame('deepinfra',$job['inflight']['provider']);
+        self::assertSame('araz',$job['inflight']['actor']);
+        self::assertSame('private-Review_43',$job['inflight']['upstream_request_id']);
+        self::assertSame('none',$job['brain']);
+        $owner=User::factory()->create(['role'=>'admin']);
+        Setting::put('mcp_admin_owner_user_id',(string)$owner->id);
+        $this->actingAs($owner)->get(route('admin.araz-org'))->assertOk()
+            ->assertDontSee('private-Draft_42')->assertDontSee('private-Review_43');
+    }
+
     public function test_console_is_owner_only_and_renders_all_controls(): void
     {
         $owner=User::factory()->create(['role'=>'admin']);
@@ -157,7 +208,12 @@ final class ArazOrgDirectorTest extends TestCase
         $send('dispatch',['role'=>'infra']+$data)->assertStatus(409);
         $this->models->out=$this->report();
         self::assertSame('accepted',$this->director->tick());
-        $send('sync')->assertJsonPath('note.slug','org-seo-'.$id)->assertDontSee('گزارش آزمایشی');
+        $this->board->transact(function (&$s) use ($id) {
+            $s['jobs'][$id]['calls'][0]['upstream_request_id']='private-Receipt_42';
+        });
+        $send('status')->assertOk()->assertDontSee('private-Receipt_42');
+        $send('sync')->assertJsonPath('note.slug','org-seo-'.$id)->assertDontSee('گزارش آزمایشی')
+            ->assertDontSee('private-Receipt_42');
         self::assertSame('pending',$this->board->read()['jobs'][$id]['brain']);
         $send('ack',['id'=>$id,'revision'=>bin2hex(random_bytes(16))])->assertOk();
         self::assertSame('written',$this->board->read()['jobs'][$id]['brain']);

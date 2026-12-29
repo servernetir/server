@@ -101,15 +101,18 @@ final class Director
             try {
                 $result = $job['role']==='auto' ? $this->coordinate($job) : $this->specialize($job);
             } catch (Throwable $e) {
-                $preflight = in_array($e->getMessage(),['araz_route_unavailable','araz_context_full'],true)
+                $preflight = in_array($e->getMessage(),['araz_route_unavailable','araz_context_full','araz_gateway_not_sent'],true)
                     || $e instanceof \App\Services\Ai\AiRequestException;
-                if ($preflight) $this->board->transact(function (&$s) use ($id) { unset($s['jobs'][$id]['inflight']); });
+                if ($preflight) $this->board->transact(function (&$s) use ($id) {
+                    if (!isset($s['jobs'][$id]['inflight']['upstream_request_id'])) unset($s['jobs'][$id]['inflight']);
+                });
                 $unknown = isset($this->board->read()['jobs'][$id]['inflight']);
                 $reason = !$unknown && in_array($e->getMessage(),self::VALIDATION,true) ? $e->getMessage() : null;
                 $result = ['state'=>$unknown?'unknown':'blocked','review'=>$unknown
                     ? 'پاسخ قطعی از درگاه دریافت نشد. تکرار خودکار انجام نمی‌شود.'
                     : match ($reason ? 'format' : $e->getMessage()) {
                         'no_route'=>'مسیر مجاز و آماده برای مدل یافت نشد.',
+                        'araz_gateway_not_sent'=>'درخواست به ارائه‌دهنده ارسال نشد. مسیر مدل را بررسی کنید.',
                         'paused'=>'در حین اجرا متوقف شد.',
                         'format'=>'خروجی قابل اعتبارسنجی نبود.'.($reason ? ' ['.$reason.']' : ''),
                         default=>'بررسی منبع یا تحلیل کامل نشد. وضعیت اتصال و مدل را بررسی کنید.',
@@ -199,7 +202,20 @@ final class Director
                 $s['ranking'][$role]=$route;
             }
         });
-        $out = $this->models->ask($route['model'],self::POLICY.$system,$payload);
+        // The worker lock serializes calls. A completed call inherits its private receipt
+        // from inflight, while a partial response leaves it there for reconciliation.
+        $record = function (string $provider, string $requestId) use ($id, $role, $route): void {
+            $this->board->transact(function (&$s) use ($id, $role, $route, $provider, $requestId) {
+                $j = &$s['jobs'][$id];
+                if ($j['state']!=='running' || ($j['inflight']['actor']??null)!==$role
+                    || ($j['inflight']['model']??null)!==$route['model'] || isset($j['inflight']['upstream_request_id'])) {
+                    throw new RuntimeException('araz_receipt_mismatch');
+                }
+                $j['inflight']['provider']=$provider;
+                $j['inflight']['upstream_request_id']=$requestId;
+            });
+        };
+        $out = $this->models->askWithReceipt($route['model'],self::POLICY.$system,$payload,$record);
         $this->board->transact(function (&$s) use ($id,$out) {
             $j = &$s['jobs'][$id];
             $j['calls'][]=$j['inflight']+['tokens'=>$out['tokens'],'cost_irt'=>$out['cost_irt']];

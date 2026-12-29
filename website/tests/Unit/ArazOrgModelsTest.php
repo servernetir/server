@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Models\{AiProvider, AiUsage, Setting};
+use App\Services\AiProviders\AiProviderCallException;
 use App\Services\ArazOrg\Models;
 use App\Services\Hermes\ArazReply;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,5 +87,52 @@ final class ArazOrgModelsTest extends TestCase
             self::assertSame('araz_gateway_incomplete', $e->getMessage());
         }
         Http::assertSentCount(1);
+    }
+
+    public function test_receipt_observer_discards_unsafe_ids_and_cannot_leak_to_the_next_call(): void
+    {
+        Http::preventStrayRequests();
+        $this->sellableCatalog(['daily_cost_cap_micro'=>null],['slug'=>'org-observer']);
+        $sequence=Http::sequence();
+        $invalid=[null,'',str_repeat('x',129),'req/one','Bearer-ABC','sk-private','x@example.org',"req-other\n"];
+        foreach ([...$invalid,'request-Private_42','request-Unobserved_43'] as $candidate) {
+            $sequence->push(['id'=>$candidate,'choices'=>[]]);
+        }
+        Http::fake(['*/chat/completions'=>$sequence]);
+        $models=new Models;
+        $seen=[];
+        $save=static function ($provider,$id) use (&$seen) { $seen[]=[$provider,$id]; };
+        for ($i=0;$i<count($invalid)+2;$i++) {
+            try {
+                if ($i===count($invalid)+1) $models->ask('org-observer','review','test');
+                else $models->askWithReceipt('org-observer','review','test',$save);
+                self::fail('An incomplete response must be held.');
+            } catch (\RuntimeException $e) {
+                self::assertSame('araz_gateway_incomplete',$e->getMessage());
+            }
+        }
+        self::assertSame([['deepinfra','request-Private_42']],$seen);
+        Http::assertSentCount(count($invalid)+2);
+    }
+
+    public function test_driver_distinguishes_unsent_calls_without_exposing_provider_details(): void
+    {
+        Http::preventStrayRequests();
+        $this->sellableCatalog(['daily_cost_cap_micro'=>null],['slug'=>'org-unsent']);
+        $calls=0;
+        Http::fake(function () use (&$calls) {
+            throw new AiProviderCallException('probe','PRIVATE_DETAIL',sent: ++$calls===2);
+        });
+        $models=new Models;
+        foreach (['araz_gateway_not_sent','araz_gateway_unconfirmed'] as $reason) {
+            try {
+                $models->ask('org-unsent','review','test');
+                self::fail('A failed driver call must never succeed.');
+            } catch (\RuntimeException $e) {
+                self::assertSame($reason,$e->getMessage());
+                self::assertNull($e->getPrevious());
+            }
+        }
+        self::assertSame(2,$calls);
     }
 }
