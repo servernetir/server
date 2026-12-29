@@ -169,9 +169,11 @@ class IranObjectsApi
         $traffic = $order->egress_bytes + $egress;
         self::check($used >= 0 && ($bytes <= 0 || $used <= (int) config('iran_edge.capacity_bytes'))
             && $objects >= 0 && $objects <= self::LIMIT && $traffic >= 0);
-        self::check($q->where('egress_bytes_limit', '>=', $traffic)->update([
-            'used_bytes' => $used, 'objects_count' => $objects, 'egress_bytes' => $traffic,
-        ]) === 1);
+        $counters = ['used_bytes' => $used, 'objects_count' => $objects, 'egress_bytes' => $traffic];
+        self::check($q->where('egress_bytes_limit', '>=', $traffic)->update($counters) === 1);
+        // A later rejection can roll back this exact reservation, never a new
+        // owner's counters or concurrent updates observed through refresh().
+        $order->forceFill($counters);
     }
 
     private static function filename(string $name): string
@@ -322,7 +324,7 @@ class IranObjectsApi
                     throw new RuntimeException('Upload unconfirmed.');
                 }
                 if (in_array($result->status(), [400, 401, 403, 404, 413, 422], true)) {
-                    $this->change($row->refresh(), -$size, -1, 0);
+                    $this->change($row, -$size, -1, 0);
                 }
                 self::check(in_array($result->status(), [200, 201, 204], true));
                 $item = $this->inventory($bucket, $token)[$token] ?? null;

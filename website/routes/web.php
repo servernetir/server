@@ -64,6 +64,8 @@ Route::post('/api/internal/chat-leads', \App\Http\Controllers\ChatLeadIngestCont
     ->middleware([\App\Http\Middleware\ChatLeadToken::class, 'throttle:120,1'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
 
+require __DIR__.'/iran-edge.php';
+
 $site = function (): void {
     require __DIR__.'/identity-site.php';
     require __DIR__.'/email-marketing-public.php';
