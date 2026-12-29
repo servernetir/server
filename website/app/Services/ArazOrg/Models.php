@@ -4,12 +4,15 @@ namespace App\Services\ArazOrg;
 
 use App\Models\{AiModel, AiProvider};
 use App\Services\Ai\{AiAvailability, AiCaller, AiModelRegistry, AiPayload, AiPriceQuote, AiPricing, AiUsageParser, OpenAiCatalog, OpenRouterCatalog};
+use App\Services\AiProviders\AiProviderCallException;
 use App\Services\Hermes\ArazReply;
 use Brick\Math\BigDecimal;
 
 /** Internal Araz path only. Never impersonate a customer, obtain a customer token, or debit a wallet. */
 class Models
 {
+    private ?\Closure $receiptSink = null;
+
     private const ORIGINS = [
         'openrouter'=>OpenRouterCatalog::BASE_URL,
         'deepinfra'=>'https://api.deepinfra.com/v1/openai',
@@ -74,6 +77,18 @@ class Models
         return $route['ready'] && $route['quote']?->currency === 'USD' ? $route['quote'] : null;
     }
 
+    /** Scope a private observer to one synchronous call, leaving ask() and its return shape intact. */
+    public function askWithReceipt(string $model, string $system, string $input, \Closure $record): array
+    {
+        if ($this->receiptSink !== null) throw new \LogicException('araz_nested_dispatch');
+        $this->receiptSink = $record;
+        try {
+            return $this->ask($model, $system, $input);
+        } finally {
+            $this->receiptSink = null;
+        }
+    }
+
     /** Single dispatch. An ambiguous response is never retried, even on a different route. */
     public function ask(string $model, string $system, string $input): array
     {
@@ -110,8 +125,17 @@ class Models
 
         try {
             $result = AiCaller::driverFor($m->provider)->chat($m, $body, min(90, AiCaller::httpTimeout($limit)));
+        } catch (AiProviderCallException $e) {
+            throw new \RuntimeException($e->sent ? 'araz_gateway_unconfirmed' : 'araz_gateway_not_sent');
         } catch (\Throwable) {
             throw new \RuntimeException('araz_gateway_unconfirmed');
+        }
+        // A provider lookup key cannot establish a charge. Keep the opaque value intact
+        // or discard it entirely, before any validation or usage parsing can fail.
+        $requestId = $result->requestId;
+        if ($this->receiptSink !== null && is_string($requestId)
+            && preg_match('/\A(?!sk[-_]|nvapi-|sn_|bearer)[a-z0-9][a-z0-9_-]{5,127}\z/iD', $requestId) === 1) {
+            ($this->receiptSink)($m->provider->slug, $requestId);
         }
         $choice = $result->body['choices'][0] ?? [];
         $text = $choice['message']['content'] ?? null;

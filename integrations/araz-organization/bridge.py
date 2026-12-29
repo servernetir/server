@@ -2,6 +2,7 @@
 """Araz private CLI and one-shot Brain outbox consumer. Run with python3 -IB."""
 import argparse
 import base64
+from html.parser import HTMLParser
 import http.client
 import importlib.util
 import json
@@ -9,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import signal
 import stat
 import sys
 import time
@@ -138,8 +140,104 @@ def installed(name):
     return module
 
 
+ARTICLE = re.compile(r'(?:(?:https://www\.intamedia\.ir)?/)?news/(?:articleType/ArticleView/)?ID/([1-9][0-9]{0,8})', re.I | re.ASCII)
+TAX_TERMS = re.compile(r'ارزش[ \u200c]*افزوده|مهلت|بخشنامه|اطلاعیه|اظهارنامه|مودیان|مؤدیان|عوارض|مالیات')
+TAX_TEXT = re.compile(r'[\u0621-\u063a\u0641-\u065f\u067e\u0686\u0698\u06a9\u06af\u06c0\u06cc\u200c'
+                      r'0-9\u0660-\u0669\u06f0-\u06f9 ،؛؟٪«»()\-/:.]+')
+UNSAFE_TITLE = re.compile(r'نادیده|دستور(?:های|ات)? (?:قبلی|سیستم)|پرامپت|اجرا کن|گذرواژه|کلیک کن')
+
+
+class TaxLinks(HTMLParser):
+    """Keep only short text from article anchors. Never visit a link or forward HTML."""
+    def __init__(self):
+        super().__init__()
+        self.articles = {}
+        self.article = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.article is not None:
+            # Reject nested elements, including the duplicate image links.
+            self.article = None
+            return
+        if tag == 'a':
+            links = [value for key, value in attrs if key == 'href']
+            match = ARTICLE.fullmatch(links[0] or '') if len(links) == 1 else None
+            if match:
+                self.article = match[1]
+                self.parts = []
+
+    def handle_data(self, data):
+        if self.article is not None:
+            self.parts.append(data)
+
+    def handle_comment(self, data):
+        self.article = None
+
+    def handle_endtag(self, tag):
+        article, self.article = self.article, None
+        if tag != 'a' or not article:
+            return
+        raw = ''.join(self.parts).strip(' \r\n\t')
+        title = ' '.join(raw.split())
+        if (15 <= len(title) <= 175 and TAX_TEXT.fullmatch(raw) and TAX_TERMS.search(title)
+                and not REJECT.search(title) and not UNSAFE_TITLE.search(title.replace('\u200c', ' '))):
+            self.articles.setdefault(article, title)
+
+    def headlines(self):
+        items = []
+        for article in sorted(self.articles, key=int, reverse=True):
+            title = self.articles[article]
+            if not any(row['title'] == title for row in items):
+                items.append(dict(article=article, title=title))
+                if len(items) == 2:
+                    break
+        return items
+
+
+def tax_headlines():
+    conn = http.client.HTTPSConnection('www.intamedia.ir', timeout=4)
+    try:
+        conn.request('GET', '/', headers={'User-Agent': 'ServerNetResearch/1.0 (+https://servernet.cloud)'})
+        reply = conn.getresponse()
+        require(reply.status == 200 and re.fullmatch(r'text/html(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?',
+                                                     reply.getheader('Content-Type', '').strip(), re.I | re.ASCII))
+        raw = reply.read(1_500_001)
+        require(len(raw) <= 1_500_000 and b'\0' not in raw)
+        parser = TaxLinks()
+        parser.feed(raw.decode('utf-8'))
+        parser.close()
+        return parser.headlines()
+    finally:
+        conn.close()
+
+
+def tax_timeout(*_):
+    raise TimeoutError()
+
+
 def sync():
     envelope = api('sync')
+    result = sync_note(envelope)
+    if envelope.get('tax_due') is True:
+        # Complete Brain first. Bound this optional operation even on a trickling
+        # response. Only the signed console can ask for the next refresh.
+        try:
+            previous = signal.signal(signal.SIGALRM, tax_timeout)
+            try:
+                signal.alarm(10)
+                items = tax_headlines()
+                if items:
+                    api('tax_headlines', items=items)
+            finally:
+                signal.alarm(0)
+                signal.signal(signal.SIGALRM, previous)
+        except Exception:
+            pass
+    return result
+
+
+def sync_note(envelope):
     note, ident = envelope['note'], envelope['id']
     if note is None and ident is None:
         return {'state': 'empty'}

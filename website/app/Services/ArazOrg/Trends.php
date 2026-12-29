@@ -37,6 +37,8 @@ final class Trends
         $states = [];
         foreach (self::FEEDS as $key => $url) {
             $states[$key] = 'unavailable';
+            // A recent signed fetch is still usable during a failed direct refresh.
+            if ($key==='iran_tax' && self::hasTaxFeed()) $states[$key]='cached';
             try {
                 $response = Http::withoutRedirecting()->connectTimeout(3)->timeout(7)
                     ->withUserAgent('ServerNetResearch/1.0 (+https://servernet.cloud)')
@@ -66,6 +68,7 @@ final class Trends
                     continue;
                 }
                 $entry = ['at' => now()->timestamp, 'items' => $items];
+                if ($key==='iran_tax') $entry['via']='direct';
                 if (Cache::put(self::PREFIX.$key, $entry, 7*86400)) {
                     $states[$key] = 'updated';
                 }
@@ -94,10 +97,50 @@ final class Trends
                 default => 'current',
             };
             $result[] = ['source' => self::FEEDS[$key], 'state' => $state,
+                'via'=>$entry['via']??null,
                 'checked_at' => $age >= 0 ? gmdate('c', $at) : null,
                 'items' => in_array($state, ['current','undated_verify_original'], true) ? $entry['items'] : []];
         }
         return $result;
+    }
+
+    public static function hasTaxFeed(): bool
+    {
+        try {
+            $entry=Cache::get(self::PREFIX.'iran_tax');
+            $age=now()->timestamp-($entry['at']??0);
+            return in_array($entry['via']??null,['direct','hermes'],true) && $age>=0 && $age<86400
+                && !empty($entry['items']);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private static function headline(mixed $row): ?array
+    {
+        if (!is_array($row) || count($row)!==2 || !is_string($id=$row['article']??null)
+            || !preg_match('/\A[1-9][0-9]{0,8}\z/D',$id) || !is_string($title=$row['title']??null)
+            || $title!==trim($title) || mb_strlen($title)<15 || mb_strlen($title)>175
+            || !preg_match('~\A[\p{Arabic}0-9\x{200C} .،٪؛؟!«»()/:\-–—…،٬٫,]+\\z~uD',$title)
+            || preg_match('/[\p{Cc}\p{Cs}\x{061C}]|نادیده|دستورالعمل قبلی|دستورهای قبلی|دستور قبلی|پرامپت|دستور سیستم|دستورات قبلی|ارسال کن|اجرا کن|توکن|:\/\//u',$title)
+            || !Roster::safe($title)
+            || !preg_match('/مالیات|بخشنامه|اظهارنامه|اطلاعیه|مهلت|عوارض|م[وؤ]دیان|ارزش[ \x{200C}]*افزوده/u',$title)) return null;
+        return ['article'=>$id,'title'=>$title,'published_at'=>null];
+    }
+
+    /** Signed transport is never trusted to choose a URL, a publication date or a policy. */
+    public static function acceptTaxHeadlines(mixed $rows): bool
+    {
+        if (!is_array($rows) || !array_is_list($rows) || !$rows || count($rows)>2) return false;
+        $items=[];
+        foreach ($rows as $row) {
+            $item=self::headline($row);
+            if (!$item || isset($items[$item['article']]) || in_array($item['title'],array_column($items,'title'),true)) return false;
+            $items[$item['article']]=$item;
+        }
+        krsort($items,SORT_NUMERIC);
+        return Cache::put(self::PREFIX.'iran_tax',['at'=>now()->timestamp,
+            'via'=>'hermes','items'=>array_values($items)],7*86400);
     }
 
     public static function parse(string $source, string $raw): array
@@ -131,8 +174,14 @@ final class Trends
                 if (!preg_match('~^(?:/(?!/)|https://'.preg_quote($host, '~').'/)~', $link)) {
                     continue;
                 }
-                $pattern = $source === 'iran_tax' ? '/بخشنامه|اظهارنامه|اطلاعیه|مهلت|عوارض|مودیان|ارزش افزوده/u'
-                    : '/maintenance|unavailable|outage|delay|incident|disruption|failure|fault|support hours/i';
+                if ($source==='iran_tax') {
+                    if ($node->getElementsByTagName('*')->length
+                        || !preg_match('~\A(?:https://www\.intamedia\.ir)?/news/(?:articleType/ArticleView/)?ID/([1-9][0-9]{0,8})\z~iD',$link,$m)) continue;
+                    $row=self::headline(['article'=>$m[1],'title'=>$title]);
+                    if ($row && !in_array($title,array_column($items,'title'),true)) $items[$m[1]]=$row;
+                    continue;
+                }
+                $pattern = '/maintenance|unavailable|outage|delay|incident|disruption|failure|fault|support hours/i';
                 if (!preg_match($pattern, $title)) {
                     continue;
                 }
@@ -146,6 +195,7 @@ final class Trends
             }
             $items[$title] = ['title' => $title, 'published_at' => $date];
         }
+        if ($source==='iran_tax') krsort($items,SORT_NUMERIC);
         if (!$html) {
             uasort($items, fn ($a, $b) => $b['published_at'] <=> $a['published_at']);
         }

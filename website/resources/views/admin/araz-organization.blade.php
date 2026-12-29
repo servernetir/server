@@ -34,6 +34,9 @@
 #araz-org .coordinator .symbol{width:54px;height:54px;background:#103641;color:#87f4e3}
 #araz-org .coordinator svg{width:34px;height:34px}
 #araz-org .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-top:20px;border-top:1px solid var(--line2);padding-top:16px}
+#araz-org .accounting{padding-top:12px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+#araz-org .accounting .hold{color:var(--attention)}
+#araz-org .accounting a{color:var(--tint);text-underline-offset:4px}
 #araz-org .stats dd{font-size:18px;font-size:clamp(18px,2.4cqw,26px);font-weight:700;line-height:1.65}
 #araz-org .notice{font-size:13px;padding:12px 16px;margin-bottom:12px;border-inline-start:3px solid var(--tint);border-radius:10px;background:var(--sn-tint)}
 #araz-org .heading{margin:26px 0 13px;scroll-margin-top:78px}
@@ -167,9 +170,18 @@
             <div><dt>مدیران فعال در تنظیمات</dt><dd>{{ $number($enabledCount) }} <small>از {{ $number(count($roles)) }}</small></dd></div>
             <div><dt>در دست پیگیری</dt><dd>{{ $number(array_sum(array_column($roles, 'pending'))) }}</dd></div>
             <div><dt>تحویل‌شده</dt><dd>{{ $number(array_sum(array_column($roles,'done'))) }}</dd></div>
-            <div><dt>توکن‌های ثبت‌شده</dt><dd>{{ $number($totalTokens) }}</dd></div>
-            <div><dt>هزینهٔ کل تیم به تومان</dt><dd>{{ $totalCost === null ? 'نامشخص' : $number($totalCost) }}</dd></div>
+            <div><dt>توکن‌های ثبت‌شده</dt><dd>{{ $number($usage['tokens'] ?? $totalTokens) }}</dd></div>
+            <div><dt>هزینهٔ ثبت‌شده به تومان</dt><dd>{{ $number($usage['cost_irt'] ?? $totalCost) }}</dd></div>
         </dl>
+        @isset($usage)
+            <div class="accounting">
+                <small>۳۰ روز اخیر · هزینهٔ {{ $number($usage['known_cost']) }} از {{ $number($usage['calls']) }} فراخوانی ثبت شده است.</small>
+                @if($usage['missing_cost'] || $usage['missing_tokens'])
+                    <small class="hold">جمع نهایی کامل نیست. {{ $number($usage['missing_cost']) }} هزینه و {{ $number($usage['missing_tokens']) }} شمارش توکن هنوز نامشخص است.</small>
+                    <a href="{{ route('admin.araz-org', ['status'=>'unknown']) }}#ao-jobs">بررسی نتایج نامعلوم</a>
+                @endif
+            </div>
+        @endisset
     </section>
 
     <section aria-labelledby="ao-new">
@@ -223,8 +235,8 @@
                             <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ $symbols[$key] ?? $symbols['product'] }}"/></svg></span>
                             <div><h3 id="ao-{{ $key }}">{{ $r['name'] }}</h3><div class="muted">{{ $r['title'] }}</div></div>
                         </div>
-                        <span class="badge {{ !$r['enabled'] ? '' : ($active ? 'on' : 'hold') }}">
-                            {{ !$r['enabled'] ? 'غیرفعال' : ($active ? 'فعال' : 'توقف سراسری') }}
+                        <span class="badge {{ !$r['enabled'] ? '' : ($active && empty($r['held']) ? 'on' : 'hold') }}">
+                            {{ !$r['enabled'] ? 'غیرفعال' : (!$active ? 'توقف سراسری' : (!empty($r['held']) ? 'توقف نوبت خودکار' : 'فعال')) }}
                         </span>
                     </div>
                     <dl class="numbers">
@@ -233,6 +245,11 @@
                         <div><dt>میانگین از ۱۰</dt><dd>{{ $number($r['mean'], 1) }}</dd></div>
                     </dl>
                     <div class="model"><small>مدل</small><bdi>{{ $r['model'] ?: 'هنوز انتخاب نشده' }}</bdi></div>
+                    @if(!empty($r['held']))
+                        <p class="feed"><a href="{{ route('admin.araz-org', ['manager'=>$key, 'status'=>'unknown']) }}#ao-jobs">بررسی مصرف نامعلوم</a> · درخواست قبلی تکرار نمی‌شود.</p>
+                    @elseif($active && $r['enabled'] && !empty($r['due']))
+                        <p class="muted">نوبت بعد به وقت تهران <bdi dir="ltr">{{ \Illuminate\Support\Carbon::createFromTimestamp($r['due'],'Asia/Tehran')->format('Y-m-d H:i') }}</bdi></p>
+                    @endif
                     @if($key==='finance')
                         <div id="ao-ledger" class="feed">
                             <a class="ao-link" href="{{ route('admin.araz-org', ['profit'=>30]) }}#ao-ledger">سود و زیان ۳۰ روز کامل گذشته</a>
@@ -286,8 +303,15 @@
                                         <span class="badge {{ $feed['state'] === 'current' ? 'on' : 'hold' }}">{{ $trendLabels[$feed['state']] ?? 'نامشخص' }}</span>
                                     </div>
                                     <small>آخرین دریافت &nbsp; <bdi dir="ltr">{{ $feed['checked_at'] ?? '—' }}</bdi></small>
+                                    @if($key==='finance' && ($feed['via']??null)==='hermes')
+                                        <small> · دریافت از ایران با هرمس</small>
+                                    @endif
                                     @foreach($feed['items'] as $item)
-                                        <p dir="auto">{{ $item['title'] }} <small dir="ltr">{{ $item['published_at'] ?? '' }}</small></p>
+                                        <p dir="auto">{{ $item['title'] }} <small dir="ltr">{{ $item['published_at'] ?? '' }}</small>
+                                        @if($key==='finance' && is_string($item['article']??null) && preg_match('/^[1-9][0-9]{0,8}$/D',$item['article']))
+                                            <a href="https://www.intamedia.ir/news/articleType/ArticleView/ID/{{ $item['article'] }}" rel="noreferrer noopener" target="_blank">اصل خبر</a>
+                                        @endif
+                                        </p>
                                     @endforeach
                                 </div>
                             @endforeach
@@ -372,6 +396,9 @@
                             <dt>مأموریت اصلی</dt><dd><bdi dir="ltr">{{ $job['parent'] }}</bdi></dd>
                         @endif
                         <dt>مدل اجرا</dt><dd><bdi>{{ $job['model'] ?: '—' }}</bdi></dd>
+                        @if($state==='unknown')
+                            <dt>تطبیق مصرف</dt><dd>{{ !empty($job['lookup_available']) ? 'شناسهٔ پیگیری نزد سامانه محفوظ است.' : 'شناسهٔ پیگیری در دسترس نیست.' }} ارقام زیر فقط مصرف ثبت‌شده را نشان می‌دهند.</dd>
+                        @endif
                         <dt>مصرف توکن</dt><dd>{{ $number($job['tokens']) }}</dd>
                         <dt>هزینه به تومان</dt><dd>{{ $number($job['cost_irt']) }}</dd>
                         <dt>امتیاز آراز از ۱۰</dt><dd>{{ $number($job['score'], 1) }}</dd>
@@ -408,10 +435,10 @@
                             @csrf
                             <input type="hidden" name="action" value="reconcile">
                             <input type="hidden" name="id" value="{{ $job['id'] }}">
-                            <button type="submit">مصرف را بررسی کردم، ادامه بدون تکرار این درخواست</button>
+                            <button type="submit">بررسی کردم، فقط نوبت‌های تازه ادامه پیدا کنند</button>
                         </form>
                     @elseif(!empty($job['reconciled']))
-                        <p>مصرف توسط مالک بررسی شده است. این کار تکرار نمی‌شود.</p>
+                        <p>ادامهٔ نوبت‌های تازه تأیید شده است. نتیجهٔ قبلی همچنان نامعلوم است و تکرار نمی‌شود.</p>
                     @elseif($state === 'accepted')
                         <form class="row feedback" method="post" action="{{ $postUrl }}">
                             @csrf

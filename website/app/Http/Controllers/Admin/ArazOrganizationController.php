@@ -21,6 +21,28 @@ final class ArazOrganizationController
         $s=$board->read();
         $roles=Roster::roles();
         $recent=array_filter($s['jobs'],fn($j)=>$j['at']>=time()-30*86400);
+        $held=[];
+        foreach ($s['jobs'] as $j) {
+            if ($j['state']==='unknown' && !isset($j['reconciled'])) $held[$j['role']]=true;
+        }
+        // Completed call subtotals stay useful while a separate provider response is outstanding.
+        $usage=['calls'=>0,'known_cost'=>0,'cost_irt'=>0,'tokens'=>0,'missing_cost'=>0,'missing_tokens'=>0];
+        foreach ($recent as $j) {
+            foreach ($j['calls'] as $call) {
+                ++$usage['calls'];
+                if (isset($call['cost_irt'])) {
+                    ++$usage['known_cost'];
+                    $usage['cost_irt']+=$call['cost_irt'];
+                } else ++$usage['missing_cost'];
+                if (isset($call['tokens'])) $usage['tokens']+=$call['tokens'];
+                else ++$usage['missing_tokens'];
+            }
+            if (isset($j['inflight'])) {
+                ++$usage['calls'];
+                ++$usage['missing_cost'];
+                ++$usage['missing_tokens'];
+            }
+        }
         $sum=static function (array $rows,string $field): ?int {
             $billed=array_filter($rows,fn($j)=>$j['calls'] || isset($j['inflight']));
             $values=array_column($billed,$field);
@@ -32,6 +54,8 @@ final class ArazOrganizationController
             $r['interval']=$s['settings'][$key]['interval']??$r['interval'];
             $r+=($s['ranking'][$key]??[])+[
                 'model'=>null,'source'=>null,'as_of'=>null,'enabled'=>Board::enabled($s,$key),
+                'held'=>isset($held[$key]),
+                'due'=>$s['due'][$key]??null,
                 'done'=>count(array_filter($rows,fn($j)=>$j['state']==='accepted')),
                 'mean'=>$votes?array_sum($votes)/count($votes):null,
                 'pending'=>count(array_filter($rows,fn($j)=>in_array($j['state'],['queued','revision','running'],true))),
@@ -52,8 +76,13 @@ final class ArazOrganizationController
         }
         $unresolved=array_filter($s['jobs'],fn($j)=>$j['state']==='unknown' && !isset($j['reconciled']));
         foreach ($unresolved as $j) if (!in_array($j['id'],array_column($jobs,'id'),true)) $jobs[]=$j;
+        foreach ($jobs as &$job) {
+            $job['lookup_available']=isset($job['inflight']['upstream_request_id']);
+            unset($job['inflight'],$job['calls']);
+        }
+        unset($job);
         return response()->view('admin.araz-organization',[
-            'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],'teams'=>$teams,
+            'usage'=>$usage,'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],'teams'=>$teams,
             'showProfit'=>$request->query('profit')==='30',
             'ledger'=>$request->query('profit')==='30' ? Evidence::profitReport() : null,
             'lastTick'=>$local($s['last_tick']??null),'lastRefresh'=>$local($s['last_refresh']??null),
@@ -120,8 +149,20 @@ final class ArazOrganizationController
                         ? (bool)array_filter(array_keys(Roster::TEAM),fn($r)=>Board::enabled($s,$r))
                         : Board::enabled($s,$p['role'])),409);
                     return ['id'=>Board::enqueue($s,$p['role'],$p['brief'],$key)];
+                case 'tax_headlines':
+                    abort_unless($s['active'] && Board::enabled($s,'finance')
+                        && !empty($s['tax_request']) && $s['tax_request']>=time()-90
+                        && $s['tax_request']<=time() && !Trends::hasTaxFeed(),409);
+                    abort_unless(count($p)===4 && Trends::acceptTaxHeadlines($p['items']??null),422);
+                    unset($s['tax_request']);
+                    $s['sources']['iran_tax']='updated';
+                    return ['ok'=>true];
                 case 'sync':
                     $s['last_sync']=time();
+                    // At most one short-lived signed offer per hour while the feed is missing.
+                    $taxDue=$s['active'] && Board::enabled($s,'finance')
+                        && ($s['tax_attempt']??0)<=time()-3600 && !Trends::hasTaxFeed();
+                    if ($taxDue) $s['tax_request']=$s['tax_attempt']=time();
                     $queue = array_filter($s['jobs'],fn($j)=>$j['brain']==='pending');
                     uasort($queue,fn($a,$b)=>($a['offered']??0)<=>($b['offered']??0));
                     if ($s['active']) foreach (array_keys($queue) as $id) {
@@ -134,14 +175,14 @@ final class ArazOrganizationController
                         if (!Roster::safe($lesson) || preg_match('~(?:\d{1,3}\.){3}\d{1,3}|[\x{202A}-\x{202E}\x{2066}-\x{2069}]~u',$lesson)) {
                             $lesson='گزارش برای بررسی در پنل خصوصی ثبت شد.';
                         }
-                        return ['id'=>$id,'note'=>[
+                        return ['tax_due'=>$taxDue,'id'=>$id,'note'=>[
                             'slug'=>'org-'.$j['role'].'-'.$id,'title'=>'بازبینی آراز برای '.$r['name'].' در بخش '.$r['title'],
                             'summary'=>'ارزیابی ماشینی پیشنهاد تخصصی. '.mb_substr($lesson,0,410),
                             'evidence'=>($j['score']===null?'جمع‌بندی مدیران. ':'نمرهٔ بازبینی آراز '.$j['score'].' از ده. ').'وضعیت داده '.($j['evidence_state']??'unknown').' است. این ارزیابی اثبات اجرا نیست.',
                             'next_step'=>'نتیجه با شاخص '.$r['kpi'].' و شواهد جدید در پنل بررسی شود.',
                         ]];
                     }
-                    return ['id'=>null,'note'=>null];
+                    return ['tax_due'=>$taxDue,'id'=>null,'note'=>null];
                 case 'ack':
                     abort_unless(is_string($p['id']??null) && isset($s['jobs'][$p['id']]['offered'])
                         && is_string($p['revision']??null) && preg_match('/^[0-9a-f]{32}$/D',$p['revision']),422);
