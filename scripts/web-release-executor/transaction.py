@@ -93,6 +93,7 @@ import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
 import trading_vps_scope as trading_vps
 import flow_health_scope as flow_health
+import birthday_live_scope as birthday_live
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -374,7 +375,9 @@ def shared_locks(home: Path):
 
 def validate_transaction_scope(rows, *, release=None):
     """Validate the same exact transaction scope at prepare, install and rollback."""
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
+    # This one pinned release has 46 files. Its order and digests are validated below.
+    limit = 46 if release == birthday_live.RELEASE else 32
+    if not isinstance(rows, list) or not 1 <= len(rows) <= limit:
         raise ReleaseError('invalid_transaction_scope')
     if release is not None and not isinstance(release, str):
         raise ReleaseError('invalid_transaction_scope')
@@ -528,6 +531,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_trading_vps_transaction_scope')
     if release == flow_health.RELEASE and not flow_health.matches(rows, flow_health.ROWS_DIGEST):
         raise ReleaseError('invalid_flow_health_transaction_scope')
+    if release == birthday_live.RELEASE and not birthday_live.matches(rows, birthday_live.ROWS_DIGEST):
+        raise ReleaseError('invalid_birthday_live_transaction_scope')
     if release == customer_crm.RELEASE and not customer_crm.matches(rows, customer_crm.ROWS_DIGEST):
         raise ReleaseError('invalid_customer_crm_transaction_scope')
     if release == managed_cloud_ledger.RELEASE and not managed_cloud_ledger.matches(rows, managed_cloud_ledger.ROWS_DIGEST):
@@ -815,7 +820,11 @@ def validate_transaction_scope(rows, *, release=None):
         web_exception = audited_web and destination in reception_web.EXTRA_DESTINATIONS
         # The full manifest digest was checked above. No generic SVG permission.
         ping_flag = release == global_ping.RELEASE and destination in global_ping.FLAGS
-        if (not (is_app or is_asset or is_license_art or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
+        birthday_schema = release == birthday_live.RELEASE and destination in (
+            'servernet_app/database/migrations/2026_10_29_010000_create_birthday_rewards.php',
+            'servernet_app/database/migrations/2026_11_04_000100_add_birthday_reward_to_ai_usage.php',
+        )
+        if (not (birthday_schema or is_app or is_asset or is_license_art or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
