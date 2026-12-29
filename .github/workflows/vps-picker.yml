@@ -11,6 +11,7 @@ on:
       - 'website/resources/views/partials/hourly-calculator.blade.php'
       - 'website/resources/views/partials/vps-plan-table.blade.php'
       - 'website/tests/Feature/VpsPickerTest.php'
+      - 'website/tests/Feature/InternationalComputeGuideTest.php'
       - 'website/tests/js/vps-picker.test.cjs'
       - '.github/workflows/vps-picker.yml'
 
@@ -52,7 +53,7 @@ jobs:
           EXCHANGE_ENABLED: 'false'
           PAGE_CACHE: 'false'
           INTERNATIONAL_MARKET_LOCALES: ''
-        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/VpsPickerTest.php tests/Feature/InternationalMarketSharedHourlyTest.php tests/Feature/PublicVpsCountryScopeTest.php
+        run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/VpsPickerTest.php tests/Feature/InternationalMarketSharedHourlyTest.php tests/Feature/PublicVpsCountryScopeTest.php tests/Feature/InternationalComputeGuideTest.php
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'

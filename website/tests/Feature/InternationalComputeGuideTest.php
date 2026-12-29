@@ -62,7 +62,29 @@ final class InternationalComputeGuideTest extends TestCase
                 $this->assertStringContainsString('https://console.servernet.cloud/', $page->getContent());
             }
         }
-        $this->get('/vps/germany')->assertOk()->assertDontSee('id="vps-budget"', false)->assertDontSee('data-order-modes',false);
+        $domestic = $this->get('/vps/germany')->assertOk()->assertDontSee('id="vps-budget"', false)
+            ->assertSee('data-order-modes', false)->assertDontSee('data-compute-service', false);
+        $row = $domestic->viewData('vpsRows')[0];
+        $this->assertNotEmpty($row['hourly_url']);
+        $this->assertNotEmpty($row['monthly_url']);
+        $domestic->assertSee('href="'.e($row['hourly_url']).'"', false)
+            ->assertSee('href="'.e($row['monthly_url']).'"', false);
+        $this->assertSame([], ComputeGuide::checkout($row));
+        foreach ([
+            ['hourly' => 0], ['hourly_url' => null], ['country' => 'IR'],
+            ['verification_url' => '/verify', 'monthly_url' => null, 'hourly_url' => null],
+        ] as $override) {
+            $html = view('partials.vps-plan-table', [
+                'vpsRows' => [$override + $row], 'indexable' => true,
+                'hourlyPage' => false, 'dualOrders' => [],
+            ])->render();
+            $this->assertStringNotContainsString('data-order-modes', $html);
+            $this->assertStringNotContainsString('billing_mode=hourly', $html);
+            if (isset($override['verification_url'])) {
+                $this->assertStringContainsString('href="/verify"', $html);
+                $this->assertStringNotContainsString('cycle=monthly', $html);
+            }
+        }
         $this->assertDatabaseCount('invoices', 0);
         $this->assertDatabaseCount('crypto_payments', 0);
     }
