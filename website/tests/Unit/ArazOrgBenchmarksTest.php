@@ -74,4 +74,19 @@ final class ArazOrgBenchmarksTest extends TestCase
         $aa=Benchmarks::parse('artificial-analysis',$r,strtotime($r['meta']['as_of']));
         self::assertSame(['org/pinned-v2'],array_keys($aa['rows']));
     }
+
+    public function test_support_uses_multiple_dimensions_and_respects_recent_local_failures(): void
+    {
+        $feed=['artificial-analysis'=>['time'=>time(),'rows'=>[
+            'test/a'=>['strategy_and_ops'=>74,'intelligence'=>65],
+            'test/b'=>['decision'=>76],
+        ]]];
+        self::assertNull(Benchmarks::score('support','test/b',$feed,[])['score']);
+        self::assertSame(6.86,Benchmarks::score('support','test/a',$feed,[])['score']);
+        foreach ([[0,0,false],[1,6.5,false],[2,7.25,true],[5,8.49,true],[2,8.5,false],[5,9,false]] as [$n,$v,$expected]) {
+            $r=Benchmarks::score('support','test/a',$feed,['mean'=>$v,'count'=>$n]);
+            self::assertSame($expected,$r['below_standard']);
+            self::assertNotNull($r['as_of']);
+        }
+    }
 }

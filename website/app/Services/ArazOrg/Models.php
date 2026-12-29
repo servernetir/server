@@ -39,7 +39,7 @@ class Models
             $rank = Benchmarks::score($role, $id, $snapshot, $scores[$slug] ?? []);
             $fallback = $m->provider->slug==='deepinfra' ? array_search($m->upstream_model, $standby, true) : false;
             if ($rank['score'] === null && $fallback === false) continue;
-            $weak = $rank['source']==='ServerNet' && $rank['score']<8.5;
+            $weak = $rank['below_standard'] || ($rank['source']==='ServerNet' && $rank['score']<8.5);
             $candidates[] = [$m, $rank, $fallback === false ? PHP_INT_MAX : $fallback, $weak,
                 $rank['as_of']!==null, $id];
         }
