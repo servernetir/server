@@ -48,16 +48,19 @@ final class RobotGpuPresentation
                 $first = $month + $setup;
                 $first += (int) round($first * $tax / 100);
                 $loc = $locations->get($code);
-                $canOrder = $verified && in_array($plan->id, $eligibleIds, true);
+                $canOrder = $verified && $sales->freshPlan($plan) && in_array($plan->id, $eligibleIds, true);
+                $locale = app()->getLocale();
+                $prefix = $locale === 'fa' ? '' : ($locale === 'tr' ? 'tr.' : 'en.');
                 $offers[] = [
                     'location' => $loc?->label() ?: __('dedicated_gpu.location_'.$site),
                     'monthly' => $month > 0 ? cloud_price($month) : null,
                     'setup' => $month > 0 ? cloud_price($setup) : null,
                     'first' => $month > 0 ? cloud_price($first) : null,
                     'delivery_unavailable' => $verified && ! $sales->freshPlan($plan),
-                    'url' => $canOrder ? lroute('account.cloud.store', [
+                    'url' => $canOrder ? \App\Http\Middleware\ConsoleHost::panelUrl(route($prefix.'account.cloud.store', [
+                        'panel_lang' => $locale,
                         'location' => $code, 'plan' => $plan->slug, 'cycle' => 'monthly', 'billing_mode' => 'cycle',
-                    ]) : null,
+                    ], false)) : null,
                 ];
             }
             $cards[] = [

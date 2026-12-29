@@ -406,10 +406,58 @@ class HetznerRobotClient implements CloudProvider
         return count($matches) === 1 ? $matches[0] : null;
     }
 
-    /** No supplier comment: Robot processes commented orders manually. */
-    public function submitDedicatedGpuOrder(array $request): array
+    /** Operator-only Robot simulation. There is no option to omit the test flag. */
+    public function simulateDedicatedGpu(string $id, string $location, string $image): array
     {
-        if (! RobotGpuSales::paidContractInstalled()) {
+        if (! app()->runningInConsole() || ! RobotGpuCatalog::supported($id)
+            || ! RobotGpuCatalog::allowedDistribution($image)
+            || ! in_array($location, RobotGpuCatalog::specs($id)['locations'] ?? [], true)) {
+            return ['ok' => false, 'status' => 0];
+        }
+        $quote = $this->dedicatedGpuQuote($id, $location);
+        if (! $quote || ! in_array($image, data_get($quote, 'network_terms.os_refs', []), true)) {
+            return ['ok' => false, 'status' => 0];
+        }
+        $r = $this->req('POST', '/order/server/transaction', [
+            'test' => 'true', 'product_id' => $id, 'location' => $location,
+            'dist' => $image, 'addon' => ['primary_ipv4'], 'password' => RobotCpuOrders::temporaryPassword(),
+        ]);
+        return ['ok' => $r['ok'] && $r['status'] === 201 && ! isset($r['body']['error']), 'status' => (int) $r['status']];
+    }
+
+    /** Re-check and consume a single committed claim before each financial effect. */
+    private function gpuClaim(?\App\Models\CloudProviderOperation $op, string $action, array $request): bool
+    {
+        if (! $op?->exists || \Illuminate\Support\Facades\DB::transactionLevel() !== 0 || ! RobotGpuSales::paidContractInstalled()) {
+            return false;
+        }
+        $op->refresh();
+        $data = $op->payload;
+        $service = \App\Models\Service::find($data['service_id'] ?? 0);
+        if (! $service || ! RobotGpuSales::handles($service) || $op->provider !== 'hetzner-robot' || $op->action !== $action
+            || $op->state !== 'prepared' || ($data['account'] ?? '') !== $this->accountFingerprint()) {
+            return false;
+        }
+        $orders = app(RobotGpuOrders::class);
+        $order = $orders->operation($service);
+        if (! $order) { return false; }
+        if ($action === 'create') {
+            $plan = \App\Models\CloudPlan::find($service->cloud_plan_id);
+            if (! $plan || ! $order->is($op) || $service->provision_status !== 'running' || $plan->blockedReason() !== null
+                || ! app(RobotGpuSales::class)->eligible($service->customer)
+                || ($data['request'] ?? []) !== $request || ! $orders->stillPaid($service, $op, $plan)) { return false; }
+        } elseif (! $service->isDead() || (int) $order->id !== (int) ($data['create'] ?? 0)
+            || (string) $order->resource_ref !== $request['id'] || (string) $op->resource_ref !== $request['id']
+            || $order->state !== 'success' || ($order->payload['account'] ?? '') !== $this->accountFingerprint()) {
+            return false;
+        }
+        return $op->newQuery()->whereKey($op->id)->where('state','prepared')->update(['state'=>'submitting']) === 1;
+    }
+
+    /** No supplier comment: Robot processes commented orders manually. */
+    public function submitDedicatedGpuOrder(array $request, ?\App\Models\CloudProviderOperation $op = null): array
+    {
+        if (! $this->gpuClaim($op, 'create', $request)) {
             return ['ok' => false, 'transaction' => null];
         }
         $r = $this->req('POST', '/order/server/transaction', $request);
@@ -434,9 +482,9 @@ class HetznerRobotClient implements CloudProvider
         ];
     }
 
-    public function cancelDedicatedGpuServer(string $id): bool
+    public function cancelDedicatedGpuServer(string $id, ?\App\Models\CloudProviderOperation $op = null): bool
     {
-        if (! RobotGpuSales::paidContractInstalled()) {
+        if (! $this->gpuClaim($op, 'cancel', ['id' => $id])) {
             return false;
         }
         $r = $this->req('POST', '/server/'.rawurlencode($id).'/cancellation', [

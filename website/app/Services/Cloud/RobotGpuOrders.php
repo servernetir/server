@@ -10,7 +10,6 @@ use App\Models\Invoice;
 use App\Models\Service;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Paid, single-resource GPU orders. A journal is committed before any server
@@ -48,7 +47,7 @@ final class RobotGpuOrders
 
     public function progress(Service $service, CloudPlan $plan, bool $allowCreate): array
     {
-        if (! RobotGpuSales::paidContractInstalled() || ! RobotGpuSales::handles($service) || ! $plan->isRobotGpu()) {
+        if (DB::transactionLevel() !== 0 || ! RobotGpuSales::paidContractInstalled() || ! RobotGpuSales::handles($service) || ! $plan->isRobotGpu()) {
             return $this->held('Dedicated GPU contract not verified.');
         }
         $lock = $this->lock($service);
@@ -92,7 +91,7 @@ final class RobotGpuOrders
             } else {
                 // Robot accepts a supplied root password instead of a key.
                 // The encrypted journal and CloudInstance are its only storage.
-                $request['password'] = 'Aa9'.Str::random(29);
+                $request['password'] = RobotCpuOrders::temporaryPassword();
             }
 
             $op = DB::transaction(function () use ($service, $plan, $quote, $request): ?CloudProviderOperation {
@@ -123,7 +122,7 @@ final class RobotGpuOrders
                 ])->save();
                 return CloudProviderOperation::create([
                     'operation_key' => RobotGpuSales::operationKey((int) $current->id),
-                    'provider' => 'hetzner-robot', 'action' => 'create', 'state' => 'submitting',
+                    'provider' => 'hetzner-robot', 'action' => 'create', 'state' => 'prepared',
                     'payload' => [
                         'account' => $this->driver->accountFingerprint(),
                         'service_id' => (int) $current->id,
@@ -138,12 +137,12 @@ final class RobotGpuOrders
                 return $this->held('Order claim changed before purchase; no supplier order sent.');
             }
             $current = $service->fresh();
-            if (! $current || ! $this->purchaseEligible($current, $plan)) {
+            if (! $current || ! $this->purchaseEligible($current, $plan) || ! $this->stillPaid($current, $op, $plan)) {
                 $op->update(['state' => 'cancelled_without_resource']);
                 return $this->result('cancelled');
             }
             // This is the ONE potentially chargeable POST for the service.
-            $response = $this->driver->submitDedicatedGpuOrder($request);
+            $response = $this->driver->submitDedicatedGpuOrder($request, $op);
             $tx = $response['transaction'] ?? null;
             $task = is_array($tx) ? (string) ($tx['id'] ?? '') : '';
             if (($response['ok'] ?? false) && $this->validTask($task)) {
@@ -187,7 +186,29 @@ final class RobotGpuOrders
         return $invoice && (int) $invoice->id === $id && (int) $invoice->service_id === (int) $service->id
             && (int) $invoice->customer_id === (int) $service->customer_id && $invoice->kind === 'service'
             && $invoice->currency_code === 'IRT' && $invoice->status === 'paid' && (int) $invoice->total > 0
-            && (int) $invoice->paid >= (int) $invoice->total ? $invoice : null;
+            && $invoice->paid_at && (int) $invoice->paid === (int) $invoice->total ? $invoice : null;
+    }
+
+    public function stillPaid(Service $service, CloudProviderOperation $op, CloudPlan $plan, bool $lock = false): bool
+    {
+        $request = $op->payload['request'] ?? [];
+        $invoice = Invoice::whereKey((int) ($op->payload['invoice_id'] ?? 0))->when($lock, fn ($q) => $q->lockForUpdate())->first();
+        $terms = $service->provision_meta['dedicated_gpu'] ?? [];
+        return $this->operationMatches($service, $op) && $this->sales->eligibleForDelivery($service)
+            && $invoice && $this->settledInvoice($service, $invoice) !== null
+            && $service->status === 'awaiting_provision' && ! $service->activated_at && ! $service->provisioned_at
+            && $service->cycle === 'monthly' && $service->cloud_plan_id == $plan->id
+            && ($request['product_id'] ?? '') === $plan->provider_ref && ($request['location'] ?? '') === $plan->provider_location
+            && ($terms['product_signature'] ?? null) === $this->sales->productSignature($plan, $request['dist'] ?? '')
+            && (int) $service->price > 0 && (int) $service->price >= (int) ($terms['monthly_irt'] ?? PHP_INT_MAX)
+            && (int) $invoice->total === (int) $invoice->tax + (int) $service->price + (int) ($terms['setup_irt'] ?? -1);
+    }
+
+    public function duplicate(Service $service, string $number, string $ip): bool
+    {
+        return CloudInstance::where('provider', 'hetzner-robot')->where('service_id', '!=', $service->id)
+            ->where('status', '!=', 'deleted')
+            ->where(fn ($q) => $q->where('provider_ref', $number)->orWhere('ipv4', $ip))->exists();
     }
 
     private function paidTermsMatch(Service $service, CloudPlan $plan, array $quote, ?Invoice $invoice = null): bool
@@ -263,13 +284,20 @@ final class RobotGpuOrders
             $receipt = $this->driver->dedicatedGpuTransaction((string) $op->task_ref);
         }
         $orderRef = 'order:'.$op->task_ref;
+        if ($op->created_at && $op->created_at->lt(now()->subDays(3)) && ($receipt['status'] ?? '') !== 'ready') {
+            return $this->held('Dedicated order requires manual receipt reconciliation.');
+        }
         if ($receipt === null) {
             return $this->result('waiting', 'Supplier transaction is not yet readable.', ['ref' => $orderRef]);
         }
         if (! $this->receiptMatches($op, $receipt)) {
             return $this->held('Supplier transaction identity does not match the paid order.');
         }
-        if ($receipt['status'] === 'cancelled' && blank($receipt['server_number'] ?? null) && blank($receipt['server_ip'] ?? null)) {
+        if ($receipt['status'] === 'cancelled') {
+            if (filled($op->resource_ref) || filled($receipt['server_number'] ?? null) || filled($receipt['server_ip'] ?? null)
+                || $op->state !== 'pending') {
+                return $this->held('Conflicting cancellation and allocation evidence.');
+            }
             $op->update(['state' => 'cancelled_without_resource']);
             return $this->result('cancelled');
         }
@@ -278,8 +306,9 @@ final class RobotGpuOrders
         }
         $id = (string) ($receipt['server_number'] ?? '');
         $ip = (string) ($receipt['server_ip'] ?? '');
-        if (! $this->numericId($id) || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)
-            || (filled($op->resource_ref) && (string) $op->resource_ref !== $id)) {
+        if (! $this->numericId($id) || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_GLOBAL_RANGE)
+            || $this->duplicate($service, $id, $ip)
+            || (filled($op->resource_ref) && ((string) $op->resource_ref !== $id || ($op->payload['server_ip'] ?? null) !== $ip))) {
             return $this->held('Ready receipt does not identify one valid server.');
         }
         $remote = $this->driver->dedicatedGpuServer($id);
@@ -290,6 +319,18 @@ final class RobotGpuOrders
             return $this->result('waiting', 'Ready server identity is not yet confirmed.', ['ref' => $orderRef]);
         }
         $payload = $op->payload;
+        if (! $service->isDead()) {
+            $plan = CloudPlan::find($service->cloud_plan_id);
+            if (! $plan || ! $this->stillPaid($service, $op, $plan)) {
+                return $this->held('Payment or user eligibility changed before handover.');
+            }
+            if (! app(RobotGpuAccess::class)->verify($ip, (array) ($receipt['host_key'] ?? []), $payload['request'])) {
+                if ($op->created_at && $op->created_at->lt(now()->subDays(3))) {
+                    return $this->held('Server access requires verification.');
+                }
+                return $this->result('waiting', 'Waiting for verified access.', ['ref' => $orderRef]);
+            }
+        }
         $payload['server_ip'] = $ip;
         $op->update(['state' => 'success', 'resource_ref' => $id, 'payload' => $payload]);
         return $this->result('ready', '', [
@@ -304,7 +345,7 @@ final class RobotGpuOrders
      */
     public function release(Service $service): bool
     {
-        if (! RobotGpuSales::paidContractInstalled() || ! RobotGpuSales::handles($service) || ! $service->fresh()?->isDead()) {
+        if (DB::transactionLevel() !== 0 || ! RobotGpuSales::paidContractInstalled() || ! RobotGpuSales::handles($service) || ! $service->fresh()?->isDead()) {
             return false;
         }
         $lock = $this->lock($service);
@@ -340,7 +381,7 @@ final class RobotGpuOrders
                 $op->refresh();
             }
             $id = (string) $op->resource_ref;
-            if (! $this->numericId($id) || blank($op->payload['server_ip'] ?? null)) {
+            if (! $this->numericId($id) || blank($op->payload['server_ip'] ?? null) || $this->duplicate($service, $id, $op->payload['server_ip'])) {
                 return false;
             }
             if ($instance && ($instance->provider !== 'hetzner-robot'
@@ -365,10 +406,10 @@ final class RobotGpuOrders
             if (! $cancel && ($server['cancelled'] ?? null) === false) {
                 $cancel = CloudProviderOperation::create([
                     'operation_key' => $cancelKey, 'provider' => 'hetzner-robot', 'action' => 'cancel',
-                    'state' => 'submitting', 'resource_ref' => $id,
+                    'state' => 'prepared', 'resource_ref' => $id,
                     'payload' => ['account' => $this->driver->accountFingerprint(), 'create' => $op->id, 'service_id' => (int) $service->id],
                 ]);
-                $accepted = $this->driver->cancelDedicatedGpuServer($id);
+                $accepted = $this->driver->cancelDedicatedGpuServer($id, $cancel);
                 $cancel->update(['state' => $accepted ? 'pending' : 'outcome_unknown']);
                 $remote = $this->driver->dedicatedGpuServer($id);
                 if ($remote['absent']) {
