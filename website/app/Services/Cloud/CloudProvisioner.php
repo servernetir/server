@@ -768,9 +768,13 @@ class CloudProvisioner
             if ($dedicated) {
                 if ($current->provision_status === 'done') { return true; }
                 $captured = CloudInstance::whereKey($instance->id)->lockForUpdate()->first();
-                $op = app(RobotGpuOrders::class)->operation($current);
+                $gpuOrders = app(RobotGpuOrders::class);
+                $op = $gpuOrders->operation($current);
+                $op = $op ? \App\Models\CloudProviderOperation::whereKey($op->id)->lockForUpdate()->first() : null;
                 if ($robotGpuReceipt === null || ! $plan->isRobotGpu() || ! $captured
-                    || ! $op || $op->state !== 'success' || ! app(RobotGpuSales::class)->eligibleForDelivery($current)
+                    || ! $op || $op->state !== 'success' || ! $gpuOrders->stillPaid($current, $op, $plan, true)
+                    || $gpuOrders->duplicate($current, (string) $op->resource_ref, (string) ($robotGpuReceipt['ipv4'] ?? ''))
+                    || ($op->payload['request']['password'] ?? null) !== $password
                     || $captured->provider !== 'hetzner-robot' || (int) $captured->service_id !== (int) $current->id
                     || (int) $current->cloud_plan_id !== (int) $plan->id || $current->status !== 'awaiting_provision'
                     || ($robotGpuReceipt['state'] ?? '') !== 'ready'
@@ -788,6 +792,9 @@ class CloudProvisioner
                 ]);
                 if (filled($password)) { $captured->setPassword($password); }
                 $captured->save();
+                $proof = $op->payload;
+                unset($proof['request']['password']);
+                $op->update(['payload' => $proof]);
                 $instance->setRawAttributes($captured->getAttributes(), true);
             }
             if ($instance->provider === 'arvan' && $instance->isWindows()) {

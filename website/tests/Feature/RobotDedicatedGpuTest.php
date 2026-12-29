@@ -26,7 +26,6 @@ use App\Services\Cloud\RobotGpuOrders;
 use App\Services\Cloud\RobotGpuPresentation;
 use App\Services\Cloud\RobotGpuSales;
 use App\Services\Payment\PaymentService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -37,7 +36,7 @@ use Tests\TestCase;
 /** All Robot requests use fixtures. No credentials or chargeable resources. */
 class RobotDedicatedGpuTest extends TestCase
 {
-    use RefreshDatabase, SeedsCatalogPricing;
+    use SeedsCatalogPricing;
 
     private array $products;
     private string $currency = 'EUR';
@@ -57,6 +56,14 @@ class RobotDedicatedGpuTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::assertTrue(app()->environment('testing'));
+        config(['database.default'=>'gpu_test', 'database.connections.gpu_test'=>
+            ['driver'=>'sqlite','database'=>':memory:', 'foreign_key_constraints'=>true]]);
+        self::assertSame(':memory:', \Illuminate\Support\Facades\DB::connection()->getDatabaseName());
+        $this->artisan('migrate',['--database'=>'gpu_test'])->assertExitCode(0);
+        $this->app->instance(\App\Services\Cloud\CatalogRefreshRequests::class,
+            new \App\Services\Cloud\CatalogRefreshRequests(storage_path('framework/testing/gpu-catalog-'.getmypid())));
+        $this->mock(\App\Services\Cloud\RobotGpuAccess::class)->shouldReceive('verify')->andReturn(true);
         config(['robot_gpu_launch.paid_contract_installed' => true]);
         Carbon::setTestNow(Carbon::parse('2026-11-30 10:00:00', 'UTC'));
         $this->seedCatalogPricing();
@@ -470,7 +477,8 @@ class RobotDedicatedGpuTest extends TestCase
         $this->sync();
         $this->customer();
         $this->assertTrue(app(RobotGpuSales::class)->enabled());
-        config(['international-market.enabled_locales' => 'ru,az']);
+        config(['international-market.enabled_locales' => 'ru,az', 'international-market.shared_home_locales' => [],
+            'international-market.shared_gpu_locales' => [], 'international-market.console_store_locales' => []]);
         $requests = Http::recorded()->count();
         foreach (['ru', 'az'] as $locale) {
             $response = $this->get('/'.$locale.'/gpu')->assertOk()
@@ -561,6 +569,30 @@ class RobotDedicatedGpuTest extends TestCase
         $this->assertTrue($ready->cloudInstance->isDelivered());
         $this->assertFalse($ready->cloudInstance->hasPassword());
         $this->assertSame($checked['fingerprint'], $this->remoteKey['fingerprint']);
+    }
+
+    public function test_a_nested_purchase_is_held_without_any_provider_submission(): void
+    {
+        $plan = $this->sync();
+        [$service] = $this->order($plan, $this->customer());
+        $orders = app(RobotGpuOrders::class);
+        $state = \Illuminate\Support\Facades\DB::transaction(fn () => $orders->progress($service, $plan, true));
+        $this->assertSame('hold', $state['state']);
+        $this->assertNull($orders->operation($service));
+        $this->assertSame(0, $this->purchases);
+    }
+
+    public function test_an_unverified_machine_cannot_start_the_rental(): void
+    {
+        $plan = $this->sync();
+        [$service] = $this->order($plan, $this->customer());
+        $this->submit($service);
+        $this->mock(\App\Services\Cloud\RobotGpuAccess::class)->shouldReceive('verify')->andReturn(false);
+        $s = $this->deliver($service);
+        $this->assertFalse($s->cloudInstance->isDelivered());
+        $this->assertNull($s->activated_at);
+        $this->assertNull($s->next_due_at);
+        $this->assertSame(1,$this->purchases);
     }
 
     public function test_a_stale_or_revoked_initial_quote_cannot_start_new_payment(): void
@@ -715,5 +747,97 @@ class RobotDedicatedGpuTest extends TestCase
         Carbon::setTestNow(now()->addMinutes(91));
         $this->expectException(\DomainException::class);
         app(CloudRenewalPrice::class)->quote($service);
+    }
+
+    public function test_shared_gpu_pages_link_to_the_exact_monthly_console_offer_in_seven_languages(): void
+    {
+        $pilots = ['ru', 'az', 'fr', 'ar'];
+        config([
+            'international-market.enabled_locales' => implode(',', $pilots),
+            'international-market.shared_home_locales' => $pilots,
+            'international-market.shared_gpu_locales' => $pilots,
+            'international-market.console_store_locales' => $pilots,
+        ]);
+        $this->sync();
+        $buyer = $this->customer();
+        $sales = app(RobotGpuSales::class);
+        $this->assertTrue($sales->eligible($buyer));
+        $plans = CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids())
+            ->get()->keyBy('slug');
+        $this->assertCount(9, $plans);
+        // Select the second location of a two-region card. Neither a fallback
+        // to Helsinki nor a replacement with the first plan is acceptable.
+        $chosen = $plans->first(fn (CloudPlan $p) => $p->provider_ref === 'GEX131-2' && $p->provider_location === 'FSN1');
+        $this->assertInstanceOf(CloudPlan::class, $chosen);
+        $this->assertSame('de-falkenstein', $chosen->location_code);
+        $destinations = [];
+        foreach (['fa', 'en', 'tr', ...$pilots] as $locale) {
+            $this->flushSession();
+            $this->assertGuest('customer');
+            $site = 'https://servernet.cloud'.($locale === 'fa' ? '' : '/'.$locale).'/gpu';
+            $page = $this->get($site, ['Accept-Language' => 'en'])->assertOk()->assertViewIs('pages.gpu');
+            $direction = in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr';
+            $page->assertSee('<html lang="'.$locale.'" dir="'.$direction.'">', false)
+                ->assertSee(trans('dedicated_gpu.title', [], $locale));
+            $this->assertSame(1, preg_match('~<section id="gpu-dedicated"[^>]*>.*?</section>~s',
+                $page->getContent(), $section), $locale);
+            $this->assertCompactPublicSection($section[0], $locale);
+            $this->assertDoesNotMatchRegularExpression(
+                '~hetzner|robot-ws|GEX\d+|provider_ref|provider_location|cost_eur_cents|setup_eur_cents|pricing_proof|robot_gpu_|dedicated_gpu\.~i',
+                $section[0]);
+            $this->assertSame(9, preg_match_all('~<a class="btn btn-primary" href="([^"]+)">([^<]+)</a>~',
+                $section[0], $links, PREG_SET_ORDER), $locale);
+            $path = match ($locale) {
+                'fa' => '/account/cloud-store',
+                'tr' => '/tr/account/cloud-store',
+                default => '/en/account/cloud-store',
+            };
+            $seen = [];
+            foreach ($links as [, $href, $label]) {
+                $this->assertSame(e(trans('dedicated_gpu.order', [], $locale)), $label);
+                $href = html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $this->assertStringStartsWith('https://console.servernet.cloud'.$path.'?', $href);
+                $this->assertNull(parse_url($href, PHP_URL_FRAGMENT));
+                $query = (string) parse_url($href, PHP_URL_QUERY);
+                $this->assertCount(5, explode('&', $query));
+                parse_str($query, $fields);
+                $slug = $fields['plan'] ?? '';
+                $this->assertTrue(is_string($slug) && $plans->has($slug));
+                $this->assertArrayNotHasKey($slug, $seen);
+                $seen[$slug] = true;
+                ksort($fields);
+                $this->assertSame([
+                    'billing_mode' => 'cycle', 'cycle' => 'monthly', 'location' => $plans[$slug]->location_code,
+                    'panel_lang' => $locale, 'plan' => $slug,
+                ], $fields);
+                if ($slug === $chosen->slug) {
+                    $destinations[$locale] = $href;
+                }
+            }
+            $this->assertArrayHasKey($locale, $destinations);
+            $guest = $this->get($destinations[$locale], ['Accept-Language' => 'en'])
+                ->assertOk()->assertViewIs('account.cloud-store')
+                ->assertViewHas('selectedSlug', $chosen->slug)
+                ->assertViewHas('locCode', $chosen->location_code)->assertViewHas('defCycle', 'monthly')
+                ->assertSee('<html lang="'.$locale.'" dir="'.$direction.'">', false)
+                ->assertSee(trans('dedicated_gpu.checkout', [], $locale))
+                ->assertDontSee('name="robot_gpu_accept"', false);
+            $this->assertNotEmpty($guest->viewData('imageMap')[$chosen->slug]['os'] ?? []);
+            $this->assertMatchesRegularExpression('~<div id="cvb-dedicated-terms"\s*>~', $guest->getContent());
+        }
+
+        // Signing in permits review of the selected quote, never an implicit purchase.
+        foreach ($destinations as $locale => $href) {
+            $this->actingAs($buyer, 'customer');
+            $review = $this->get($href)->assertOk()->assertViewHas('selectedSlug', $chosen->slug)
+                ->assertViewHas('locCode', $chosen->location_code)->assertViewHas('defCycle', 'monthly')
+                ->assertSee('name="robot_gpu_accept"', false)->assertSee(trans('dedicated_gpu.accept', [], $locale));
+            $this->assertSame($locale, app()->getLocale());
+            $this->assertTrue(hash_equals($sales->offerToken($chosen), $review->viewData('dedicatedGpuQuotes')[$chosen->slug]));
+        }
+        $this->assertSame(0, Service::whereCustomerId($buyer->id)->count());
+        $this->assertSame(0, Invoice::whereCustomerId($buyer->id)->count());
+        $this->assertSame(0, $this->purchases);
+        $this->assertSame(0, $this->cancellations);
     }
 }

@@ -1,8 +1,7 @@
 <?php
 
 return [
-    // Source rollout gate. This is deliberately not an environment switch:
-    // the public price catalog is deployed before the reviewed paid contract,
-    // payment, procurement and lifecycle sources reach production.
-    'paid_contract_installed' => false,
+    // The full dedicated contract is installed. Customer eligibility, expiry
+    // policy, the sales switch and individual plan holds are separate checks.
+    'paid_contract_installed' => true,
 ];
