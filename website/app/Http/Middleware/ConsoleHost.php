@@ -222,8 +222,10 @@ class ConsoleHost
         // intended destination, session and cookies. Only localize its login URL.
         if ($request->isMethod('GET') && $response instanceof \Illuminate\Http\RedirectResponse
             && $response->getStatusCode() === 302
-            && $request->routeIs('en.account.ai', 'tr.account.ai', 'en.account.security', 'tr.account.security',
+            && ($request->routeIs('en.account.ai', 'tr.account.ai', 'en.account.security', 'tr.account.security',
                 'en.account.robot.order', 'tr.account.robot.order')
+                || ($request->routeIs('en.account.order', 'tr.account.order')
+                    && \App\Support\HostingCheckout::family((string) $request->segment(4)) !== null))
             && in_array($response->getTargetUrl(), [route('login'), route('en.login'), route('tr.login')], true)) {
             $language = $request->query('panel_lang');
             $params = in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
