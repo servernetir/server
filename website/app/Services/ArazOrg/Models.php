@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Services\ArazOrg;
+
+use App\Models\{AiModel, AiProvider};
+use App\Services\Ai\{AiAvailability, AiCaller, AiModelRegistry, AiPayload, AiPriceQuote, AiPricing, AiUsageParser, OpenAiCatalog, OpenRouterCatalog};
+use App\Services\Hermes\ArazReply;
+use Brick\Math\BigDecimal;
+
+/** Internal Araz path only. Never impersonate a customer, obtain a customer token, or debit a wallet. */
+class Models
+{
+    private const ORIGINS = [
+        'openrouter'=>OpenRouterCatalog::BASE_URL,
+        'deepinfra'=>'https://api.deepinfra.com/v1/openai',
+        'openai'=>AiProvider::DIRECT_OPENAI_URL,
+    ];
+
+    public function refresh(): array
+    {
+        return app(Benchmarks::class)->refresh();
+    }
+
+    /** Active gateway shortlist. The feed never selects a URL, provider or version by fuzzy matching. */
+    public function ranking(string $role, array $scores = []): array
+    {
+        $snapshot = app(Benchmarks::class)->snapshot();
+        $candidates = [];
+        $standby = array_values(array_unique([
+            ArazReply::MODELS[ArazReply::PRIMARY], ArazReply::MODELS[ArazReply::BACKUP], ...array_values(ArazReply::MODELS),
+        ]));
+        foreach (app(AiModelRegistry::class)->routeableModels('chat') as $m) {
+            if (!$this->eligible($m)) continue;
+            $slug = $m->slug;
+            $id = $m->upstream_model;
+            if ($m->provider->slug === 'openai') $id = 'openai/'.$id;
+            $rank = Benchmarks::score($role, $id, $snapshot, $scores[$slug] ?? []);
+            $fallback = array_search($m->upstream_model, $standby, true);
+            if ($rank['score'] === null && $fallback === false) continue;
+            $candidates[] = [$m, $rank, $fallback === false ? PHP_INT_MAX : $fallback];
+        }
+        usort($candidates, static fn($a, $b) =>
+            (($b[1]['score'] ?? -1) <=> ($a[1]['score'] ?? -1))
+            ?: $a[2] <=> $b[2] ?: $a[0]->provider_priority <=> $b[0]->provider_priority ?: $a[0]->id <=> $b[0]->id);
+        $result = [];
+        foreach ($candidates as [$m, $rank]) {
+            if (!$this->quote($m)) continue;
+            $result[] = ['model'=>$m->slug] + $rank;
+            if (count($result) >= 8) break;
+        }
+
+        return $result;
+    }
+
+    private function eligible(AiModel $m): bool
+    {
+        $provider = $m->provider;
+        // Internal usage is outside the customer ledger used to enforce provider spending limits.
+        // Never send such traffic through a capped route or a trial endpoint.
+        return $m->category === AiModel::CATEGORY_CHAT && $m->status === AiModel::STATUS_ACTIVE
+            && $m->suspended_at === null && $provider && $provider->isLiveCapable() && !$provider->isPaused()
+            && (int) $provider->daily_cost_cap_micro === 0 && isset(self::ORIGINS[$provider->slug])
+            && !str_contains($m->upstream_model, ':') && $provider->apiBaseUrl() === self::ORIGINS[$provider->slug];
+    }
+
+    private function quote(AiModel $model): ?AiPriceQuote
+    {
+        $route = app(AiAvailability::class)->inspect($model);
+
+        return $route['ready'] && $route['quote']?->currency === 'USD' ? $route['quote'] : null;
+    }
+
+    /** Single dispatch. An ambiguous response is never retried, even on a different route. */
+    public function ask(string $model, string $system, string $input): array
+    {
+        $m = app(AiModelRegistry::class)->model($model);
+        if (!$m || $m->slug !== $model || !$this->eligible($m) || !($q = $this->quote($m))) {
+            throw new \RuntimeException('araz_route_unavailable');
+        }
+
+        // Use the entire verified remaining context, with no additional team quota.
+        $messages = [['role'=>'system','content'=>$system], ['role'=>'user','content'=>$input]];
+        $payload = app(AiPayload::class);
+        $probe = $payload->prepare(['messages'=>$messages,'max_tokens'=>1], $m);
+        $tier = $m->provider->slug === 'openai' ? OpenAiCatalog::CONTEXT_LIMIT : ($m->capabilities['pricing_context_limit'] ?? null);
+        $window = min((int) ($m->context_tokens ?: PHP_INT_MAX), (int) ($tier ?: PHP_INT_MAX));
+        $limit = min($probe->outputCap, $window - $probe->maxInput);
+        if ($limit < 1) throw new \RuntimeException('araz_context_full');
+        $body = $payload->prepare(['messages'=>$messages, 'max_tokens'=>$limit], $m)->body();
+        if ($m->provider->slug === 'openrouter') {
+            $body['_servernet_max_price'] = [
+                'prompt'=>(string) BigDecimal::of($q->rIn)->dividedBy(1_000_000, 6),
+                'completion'=>(string) BigDecimal::of($q->rOut)->dividedBy(1_000_000, 6),
+            ];
+        }
+
+        try {
+            $result = AiCaller::driverFor($m->provider)->chat($m, $body, min(90, AiCaller::httpTimeout($limit)));
+        } catch (\Throwable) {
+            throw new \RuntimeException('araz_gateway_unconfirmed');
+        }
+        $choice = $result->body['choices'][0] ?? [];
+        $text = $choice['message']['content'] ?? null;
+        if ($result->status !== 200 || ($choice['finish_reason'] ?? null) !== 'stop'
+            || !is_string($text) || trim($text) === '' || !empty($choice['message']['tool_calls'])) {
+            throw new \RuntimeException('araz_gateway_incomplete');
+        }
+        $usage = AiUsageParser::parse($result->body, $result->raw);
+        $tokens = $cost = null;
+        if ($usage !== null) {
+            $tokens = $usage['prompt'] + $usage['completion'];
+            $cost = app(AiPricing::class)->charge($q, $usage['prompt'], $usage['cached'],
+                $usage['completion'], 0, $usage['estimated_cost'])['cost_irt'];
+        }
+
+        return ['text'=>trim($text), 'tokens'=>$tokens, 'cost_irt'=>$cost];
+    }
+}

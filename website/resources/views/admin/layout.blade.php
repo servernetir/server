@@ -183,6 +183,9 @@
       <a href="/admin/users" class="@yield('nav_users')"><svg class="icon"><use href="#i-user"/></svg>کاربران پنل</a>
       <a href="/admin/mcp"><svg class="icon"><use href="#i-lock"/></svg>{{ __('mcp_admin.title') }}</a>
       @if(\App\Services\Mcp\AdminAccess::owner(auth()->user()))
+      @if(\Illuminate\Support\Facades\Route::has('admin.araz-org'))
+      <a href="{{ route('admin.araz-org') }}" class="@yield('nav_araz_organization')" @if(request()->routeIs('admin.araz-org'))aria-current="page"@endif><svg class="icon"><use href="#i-bot"/></svg>سازمان هوشمند آراز</a>
+      @endif
       <a href="https://araz.servernet.cloud/" target="_blank" rel="noopener noreferrer" title="{{ __('araz_dashboard.tooltip') }}"><svg class="icon"><use href="#i-zap"/></svg>{{ __('araz_dashboard.nav') }}</a>
       @endif
       @endif
