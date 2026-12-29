@@ -111,6 +111,68 @@ class GpuPublicOrderTest extends TestCase
         $this->assertNoPurchase();
     }
 
+    public static function confirmationCases(): iterable
+    {
+        foreach (['fa','en','tr','ru','az','fr','ar'] as $lang) {
+            foreach ([false,true] as $guest) {
+                yield $lang.($guest ? '-guest' : '-member') => [$lang,$guest];
+            }
+        }
+    }
+
+    #[DataProvider('confirmationCases')]
+    public function test_public_configurator_keeps_the_chosen_language_through_confirmation(string $lang, bool $guest): void
+    {
+        $pilots = \App\Support\InternationalMarket::PILOT_LOCALES;
+        config(['international-market.home_only_locales' => $pilots,
+            'international-market.shared_home_locales' => $pilots,
+            'international-market.shared_gpu_locales' => $pilots]);
+        $prefix = $lang === 'fa' ? '' : '/'.$lang;
+        $routePrefix = in_array($lang,$pilots,true) ? '/en' : $prefix;
+        $html = $this->get('https://servernet.cloud'.$prefix.'/gpu')->assertOk()->getContent();
+        $doc = new \DOMDocument();
+        @$doc->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET);
+        $xp = new \DOMXPath($doc);
+        $form = $xp->query('//form[@id="gpu-configure"]');
+        self::assertSame(1,$form->length);
+        $target = $form->item(0)->getAttribute('action');
+        self::assertSame('https://servernet.cloud'.$routePrefix.'/gpu/order',$target);
+        $fields = $this->choices();
+        $selected = $xp->evaluate('string(//form[@id="gpu-configure"]//input[@name="panel_lang"]/@value)');
+        if ($routePrefix === '/en') {
+            self::assertSame($lang,$selected);
+            $fields['panel_lang'] = $selected;
+        } else {
+            self::assertSame('',$selected);
+            $fields['panel_lang'] = 'fr';
+        }
+        $jump = $this->post($target,$fields)->assertRedirect()->headers->get('Location');
+        $confirm = 'https://console.servernet.cloud'.$routePrefix.'/account/gpu/continue';
+        self::assertStringStartsWith($confirm.'?handoff=', $jump);
+        parse_str(parse_url($jump,PHP_URL_QUERY), $params);
+        self::assertSame($routePrefix === '/en' ? $lang : null, $params['panel_lang'] ?? null);
+        if ($guest) {
+            $this->get($jump)->assertRedirect();
+            self::assertSame($jump,session('url.intended'));
+        }
+        $this->actingAs($this->customer,'customer')->get($jump)->assertRedirect($confirm);
+        $this->get($confirm)->assertOk()->assertSee('lang="'.$lang.'"',false)
+            ->assertSee('my-notebook')->assertSee(e(trans('gpu.resuming', [], $lang)),false)
+            ->assertDontSee('requestSubmit()',false);
+        self::assertSame('gpu-jupyter',session('gpu_public_order.data.image'));
+        self::assertSame($this->plan->slug,session('gpu_public_order.data.plan'));
+        $this->assertDatabaseCount('services',0);
+        $this->assertNoPurchase();
+    }
+
+    public function test_arbitrary_language_is_never_copied_to_the_console(): void
+    {
+        $response = $this->post('https://servernet.cloud/en/gpu/order', $this->choices()+['panel_lang'=>'fa']);
+        $url = $response->assertRedirect()->headers->get('Location');
+        self::assertMatchesRegularExpression('~^https://console\.servernet\.cloud/en/account/gpu/continue\?handoff=[a-zA-Z0-9]{48}$~D',$url);
+        $this->assertNoPurchase();
+    }
+
     public static function checkoutLocales(): array
     {
         return ['Persian' => [''], 'English' => ['en.'], 'Turkish' => ['tr.']];
