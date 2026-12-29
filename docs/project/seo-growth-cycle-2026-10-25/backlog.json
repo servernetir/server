@@ -608,9 +608,9 @@
       "task_id": "G16",
       "base_sha": "81d4e5d6c3a2a2685266b73fdd0a4bc66299ef27",
       "started_at_utc": "2026-12-29T11:56:47Z",
-      "lease_expires_at_utc": "2026-12-29T12:41:47Z",
-      "phase": "hourly_and_country_plan_selection",
-      "note": "Improve VPS location, cost comparison and plan filters in seven languages. Preserve catalogue, sales gates, live order links and tariffs. No real orders or payments."
+      "lease_expires_at_utc": "2026-12-29T12:54:19Z",
+      "phase": "country_checkout_acceptance",
+      "note": "G16 picker release verified. Country follow-up in the same scope. Preserve native Persian hourly and monthly links, checkout restrictions and all existing profiles. No orders or payments."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
