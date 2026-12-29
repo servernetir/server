@@ -106,6 +106,11 @@ final class Board
             $job['state'] = 'cancelled';
             return 'مأموریت لغو شد.';
         }
+        if ($action==='reconcile' && $job['state']==='unknown' && !isset($job['reconciled'])) {
+            $job['reconciled'] = time();
+            $s['due'][$job['role']] = time()+3600*($s['settings'][$job['role']]['interval']??24);
+            return 'بررسی مصرف ثبت شد. این درخواست تکرار نمی‌شود و نوبت‌های تازه مجاز هستند.';
+        }
         if ($action==='review' && $job['state']==='accepted') {
             $job['owner_score'] = (int)$data['score'];
             $s['memory'][$job['role']][$id] = $job['owner_score']>=9 ? $job['review'] : null;

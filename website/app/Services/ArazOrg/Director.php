@@ -77,6 +77,9 @@ final class Director
             try {
                 $result = $job['role']==='auto' ? $this->coordinate($job) : $this->specialize($job);
             } catch (Throwable $e) {
+                $preflight = in_array($e->getMessage(),['araz_route_unavailable','araz_context_full'],true)
+                    || $e instanceof \App\Services\Ai\AiRequestException;
+                if ($preflight) $this->board->transact(function (&$s) use ($id) { unset($s['jobs'][$id]['inflight']); });
                 $unknown = isset($this->board->read()['jobs'][$id]['inflight']);
                 $result = ['state'=>$unknown?'unknown':'blocked','review'=>$unknown
                     ? 'پاسخ قطعی از درگاه دریافت نشد. تکرار خودکار انجام نمی‌شود.'
@@ -89,7 +92,10 @@ final class Director
             }
             return $this->board->transact(function (&$s) use ($id,$result) {
                 $j = &$s['jobs'][$id];
-                if (!$this->allowed($s,$j['role'])) $result=['state'=>'cancelled','review'=>'در حین اجرا متوقف شد.'];
+                if ($result['state']!=='unknown' && !$this->allowed($s,$j['role'])) $result=['state'=>'cancelled','review'=>'در حین اجرا متوقف شد.'];
+                if (isset($result['assign']) && array_filter($result['assign'],fn($r)=>!Board::enabled($s,$r))) {
+                    $result=['state'=>'blocked','review'=>'ترکیب تیم حین واگذاری تغییر کرد.'];
+                }
                 if (isset($result['assign'])) {
                     foreach ($result['assign'] as $r) {
                         if (Board::enabled($s,$r)) Board::enqueue($s,$r,$j['brief'],$id.'-'.$r,$id);
@@ -122,7 +128,7 @@ final class Director
         $s['requests']=array_intersect($s['requests'],array_keys($s['jobs']));
         foreach (Roster::roles() as $key=>$r) {
             if (!Board::enabled($s,$key) || ($s['due'][$key]??0)>$now) continue;
-            $open = array_filter($s['jobs'],fn($j)=>$j['role']===$key && in_array($j['state'],['queued','revision','unknown'],true));
+            $open = array_filter($s['jobs'],fn($j)=>$j['role']===$key && !isset($j['reconciled']) && in_array($j['state'],['queued','revision','unknown'],true));
             if (!$open) Board::enqueue($s,$key,self::DAILY,'periodic-'.$key.'-'.$now);
             $s['due'][$key]=$now+3600*($s['settings'][$key]['interval']??$r['interval']);
         }

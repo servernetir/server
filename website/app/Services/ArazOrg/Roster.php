@@ -28,6 +28,6 @@ final class Roster
     public static function safe(string $value): bool
     {
         return trim($value) !== '' && mb_check_encoding($value,'UTF-8')
-            && !preg_match('~(?:bearer|password|private.key|secret|api.?key|authorization|access.token|sk-|nvapi-|://|www\.|[\x00-\x08\x0b-\x1f\x7f@<>]|رمز|توکن|شماره کارت|کد ملی|(?:\p{N}[\s().+-]*){7,}|[A-Za-z0-9_=-]{32,})~iu',$value);
+            && !preg_match('~(?:bearer|password|private.key|secret|api.?key|authorization|access.token|sk-|nvapi-|(?:\d{1,3}\.){3}\d{1,3}|[\x{202A}-\x{202E}\x{2066}-\x{2069}]|://|www\.|[\x00-\x08\x0b-\x1f\x7f@<>]|رمز|توکن|شماره کارت|کد ملی|(?:\p{N}[\s().+-]*){7,}|[A-Za-z0-9_=-]{32,})~iu',$value);
     }
 }

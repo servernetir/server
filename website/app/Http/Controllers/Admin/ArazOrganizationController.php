@@ -21,28 +21,34 @@ final class ArazOrganizationController
         $s=$board->read();
         $roles=Roster::roles();
         $recent=array_filter($s['jobs'],fn($j)=>$j['at']>=time()-30*86400);
+        $sum=static function (array $rows,string $field): ?int {
+            $billed=array_filter($rows,fn($j)=>$j['calls'] || isset($j['inflight']));
+            $values=array_column($billed,$field);
+            return in_array(null,$values,true)||array_column($billed,'inflight')?null:array_sum($values);
+        };
         foreach ($roles as $key=>&$r) {
             $rows=array_filter($recent,fn($j)=>$j['role']===$key);
             $votes=array_filter(array_map(fn($j)=>$j['owner_score']??$j['score'],$rows),'is_numeric');
-            $billed=array_filter($rows,fn($j)=>$j['calls'] || isset($j['inflight']));
-            $cost=array_column($billed,'cost_irt');
             $r['interval']=$s['settings'][$key]['interval']??$r['interval'];
             $r+=($s['ranking'][$key]??[])+[
                 'model'=>null,'source'=>null,'as_of'=>null,'enabled'=>Board::enabled($s,$key),
                 'done'=>count(array_filter($rows,fn($j)=>$j['state']==='accepted')),
                 'mean'=>$votes?array_sum($votes)/count($votes):null,
                 'pending'=>count(array_filter($rows,fn($j)=>in_array($j['state'],['queued','revision','running'],true))),
-                'tokens'=>array_sum(array_column($rows,'tokens')),
-                'cost_irt'=>in_array(null,$cost,true)||array_column($billed,'inflight')?null:array_sum($cost),
+                'tokens'=>$sum($rows,'tokens'),
+                'cost_irt'=>$sum($rows,'cost_irt'),
                 'trends'=>$trends->forRole($key),
             ];
         }
         unset($r);
         $local=fn($v)=>$v?Carbon::createFromTimestamp($v,'Asia/Tehran')->format('Y-m-d H:i'):null;
         $jobs=array_slice(array_reverse(array_values($s['jobs'])),0,50);
+        $unresolved=array_filter($s['jobs'],fn($j)=>$j['state']==='unknown' && !isset($j['reconciled']));
+        foreach ($unresolved as $j) if (!in_array($j['id'],array_column($jobs,'id'),true)) $jobs[]=$j;
         return response()->view('admin.araz-organization',[
             'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],
             'lastTick'=>$local($s['last_tick']??null),'lastRefresh'=>$local($s['last_refresh']??null),
+            'totalCost'=>$sum($recent,'cost_irt'),'totalTokens'=>$sum($recent,'tokens'),
             'lastBridge'=>$local($s['last_sync']??null),
         ])->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow');
     }
@@ -51,12 +57,12 @@ final class ArazOrganizationController
     {
         $this->owner($request);
         $data=$request->validate([
-            'action'=>'required|in:start,pause,enable,disable,schedule,dispatch,review,cancel,refresh',
+            'action'=>'required|in:start,pause,enable,disable,schedule,dispatch,review,cancel,refresh,reconcile',
             'role'=>['required_if:action,enable,disable,schedule,dispatch','string',Rule::in([...array_keys(Roster::TEAM),'auto'])],
             'interval'=>'required_if:action,schedule|integer|in:6,12,24,48,168',
             'brief'=>'required_if:action,dispatch|string|max:800',
             'request_id'=>'required_if:action,dispatch|uuid:4',
-            'id'=>'required_if:action,cancel,review|string|regex:/^[a-f0-9]{24}$/D',
+            'id'=>'required_if:action,cancel,review,reconcile|string|regex:/^[a-f0-9]{24}$/D',
             'score'=>'required_if:action,review|integer|between:0,10',
         ]);
         $notice=$board->transact(fn(&$s)=>Board::edit($s,$data));

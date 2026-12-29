@@ -108,8 +108,6 @@
     $orgUrl = route('admin.araz-org');
     $enabledCount = count(array_filter($roles, fn ($role) => $role['enabled']));
     $canDispatch = $active && $enabledCount > 0;
-    $costs = array_column($roles, 'cost_irt');
-    $totalCost = count($costs) === count($roles) && !in_array(null, $costs, true) ? array_sum($costs) : null;
     $number = static fn ($value, $precision = 0) => $value === null ? '—' : fa_num(number_format($value, $precision, '٫', '٬'));
     $frequencies = [6=>'هر ۶ ساعت',12=>'هر ۱۲ ساعت',24=>'روزانه',48=>'هر دو روز',168=>'هفتگی'];
     $labels = [
@@ -169,8 +167,8 @@
             <div><dt>مدیران فعال در تنظیمات</dt><dd>{{ $number($enabledCount) }} <small>از {{ $number(count($roles)) }}</small></dd></div>
             <div><dt>در دست پیگیری</dt><dd>{{ $number(array_sum(array_column($roles, 'pending'))) }}</dd></div>
             <div><dt>تحویل‌شده</dt><dd>{{ $number(array_sum(array_column($roles,'done'))) }}</dd></div>
-            <div><dt>توکن‌های ثبت‌شده</dt><dd>{{ $number(array_sum(array_column($roles, 'tokens'))) }}</dd></div>
-            <div><dt>هزینهٔ مدیران به تومان</dt><dd>{{ $totalCost === null ? 'نامشخص' : $number($totalCost) }}</dd></div>
+            <div><dt>توکن‌های ثبت‌شده</dt><dd>{{ $number($totalTokens) }}</dd></div>
+            <div><dt>هزینهٔ کل تیم به تومان</dt><dd>{{ $totalCost === null ? 'نامشخص' : $number($totalCost) }}</dd></div>
         </dl>
     </section>
 
@@ -359,6 +357,15 @@
                             <input type="hidden" name="id" value="{{ $job['id'] }}">
                             <button type="submit">لغو این مأموریت</button>
                         </form>
+                    @elseif($state === 'unknown' && empty($job['reconciled']))
+                        <form class="feedback" method="post" action="{{ $postUrl }}">
+                            @csrf
+                            <input type="hidden" name="action" value="reconcile">
+                            <input type="hidden" name="id" value="{{ $job['id'] }}">
+                            <button type="submit">مصرف را بررسی کردم، ادامه بدون تکرار این درخواست</button>
+                        </form>
+                    @elseif(!empty($job['reconciled']))
+                        <p>مصرف توسط مالک بررسی شده است. این کار تکرار نمی‌شود.</p>
                     @elseif($state === 'accepted')
                         <form class="row feedback" method="post" action="{{ $postUrl }}">
                             @csrf
