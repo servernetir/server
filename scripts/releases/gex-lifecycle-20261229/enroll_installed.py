@@ -22,14 +22,14 @@ RELEASES = {'gex-lifecycle-20261229', 'gex-store-20261229'}
 NEW = set(['gex-lifecycle-20261229-profile.json', 'gex_lifecycle_scope.py', 'gex-store-20261229-profile.json', 'gex_store_scope.py'])
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "transaction.py": "3cd22573d5ed68ccc560c8654f226c737ca388379e96556267303cfeb1874025",
-    "bundle.py": "3b2761254132484260278d46ef58f0790bdb902b4d64363bbeb1f03a4dcc112a",
-    "release_operator.py": "274320d35c4af416828143e2a1a4207c566056ec37679db3cc7fe62568bb2db1"
+    "transaction.py": "7f2056f95d829253a8b1f2a1f8150ed9e5d21bb22f4b9cc8dbac260a7991ce05",
+    "bundle.py": "dd39155603d078e0eb8738425bdc40bc96a3d7290f87e16d5f07df1633ac6f94",
+    "release_operator.py": "8eede129e0e1785f2cd5b23bf653e93fafd616f62301d4b0c8a9c8aacfde5a3b"
 }
 AFTER = {
-    "transaction.py": "50ffd06f67f51f2b4a4af82d3f9e436914ff3ed77bd970e775bb9c2b3d47501e",
-    "bundle.py": "bfd40b3c40205965231ef7c0f36e8fedc7be06e32137b346eee03126a32a8762",
-    "release_operator.py": "16b2d42739b178855318ac7d0e93a7caab49a75d59b4eb59478f1362dcaa8399",
+    "transaction.py": "76febb202d353af66f5cd4fe440190559e8dd0bce1b9f8b349f2195fc17f48d1",
+    "bundle.py": "c5b5352865fcd8cf73ec38cc834a4ce74b272752342f26b00e0cfc3e7eda0ea6",
+    "release_operator.py": "2863ffe0de64e8341f45abd1e018b7fd9f0b12601765c4cc501ce1079fb98b8e",
     "gex-lifecycle-20261229-profile.json": "c09c09cd1a204d27f9022f51f7b6d41fef4fe2aca3d4cfbe3c2a3a2c83995379",
     "gex_lifecycle_scope.py": "f1b3b2ba905635d2cc6539a66e4f22e2c4624991916538a6f30d9becc842cbf2",
     "gex-store-20261229-profile.json": "a6ce2a2e413435cfb71487e6d89fc7eb4c983083eb22d2c280963ac4fc158764",
