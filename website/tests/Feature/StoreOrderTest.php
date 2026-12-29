@@ -16,6 +16,13 @@ use Tests\TestCase;
 class StoreOrderTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\SeedsCatalogPricing;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedCatalogPricing(100000);
+    }
 
     private function customer(): Customer
     {
@@ -28,6 +35,8 @@ class StoreOrderTest extends TestCase
     private function product(array $over = []): Product
     {
         return Product::create(array_merge([
+            'base_price_eur' => ($over['price'] ?? 250000) / 100000,
+            'base_setup_eur' => ($over['setup_fee'] ?? 0) / 100000,
             'name' => 'هاست لینوکس', 'category' => 'shared', 'price' => 250000,
             'setup_fee' => 0, 'cycle' => 'monthly', 'tax_percent' => 10, 'is_active' => true,
         ], $over));
@@ -35,13 +44,13 @@ class StoreOrderTest extends TestCase
 
     public function test_customer_can_order_a_package_and_gets_a_proforma(): void
     {
-        $server = Server::create(['name' => 'WHM-1', 'type' => 'whm', 'status' => 'active']);
+        $server = $this->whm('WHM-1', 'DE');
         $product = $this->product(['server_id' => $server->id, 'plan' => 'WP-5', 'requires_domain' => true]);
         $customer = $this->customer();
 
         $this->actingAs($customer, 'customer')
-            ->post("/account/order/{$product->slug}", ['cycle' => 'monthly', 'domain_mode' => 'have', 'domain' => 'client-site.com'])
-            ->assertRedirect();
+            ->post("/account/order/{$product->slug}", ['country' => 'DE', 'cycle' => 'monthly', 'domain_mode' => 'have', 'domain' => 'client-site.com'])
+            ->assertRedirect()->assertSessionHasNoErrors();
 
         $service = Service::where('customer_id', $customer->id)->firstOrFail();
         $this->assertSame('pending', $service->status);
@@ -56,12 +65,13 @@ class StoreOrderTest extends TestCase
 
     public function test_setup_fee_is_added_to_first_invoice(): void
     {
-        $product = $this->product(['setup_fee' => 100000]);
+        $this->whm('WHM-DE', 'DE');
+        $product = $this->product(['plan' => 'sn_linux_2', 'setup_fee' => 100000]);
         $customer = $this->customer();
 
         $this->actingAs($customer, 'customer')
-            ->post("/account/order/{$product->slug}", ['cycle' => 'monthly', 'domain_mode' => 'subdomain', 'subdomain' => 'mysite'])
-            ->assertRedirect();
+            ->post("/account/order/{$product->slug}", ['country' => 'DE', 'cycle' => 'monthly', 'domain_mode' => 'subdomain', 'subdomain' => 'mysite'])
+            ->assertRedirect()->assertSessionHasNoErrors();
 
         $invoice = Invoice::where('service_id', Service::first()->id)->firstOrFail();
         // (250000 + 100000) + 10% = 385000
@@ -125,7 +135,7 @@ class StoreOrderTest extends TestCase
             ->post("/account/order/{$product->slug}", [
                 'country' => 'DE', 'cycle' => 'monthly',
                 'domain_mode' => 'have', 'domain' => 'de-site.com',
-            ])->assertRedirect();
+            ])->assertRedirect()->assertSessionHasNoErrors();
 
         $service = Service::where('customer_id', $customer->id)->firstOrFail();
         $this->assertSame($de->id, $service->server_id);
@@ -180,7 +190,7 @@ class StoreOrderTest extends TestCase
             ->post("/account/order/{$product->slug}", [
                 'country' => 'IR', 'cycle' => 'yearly',
                 'domain_mode' => 'have', 'domain' => 'yearly.com',
-            ])->assertRedirect();
+            ])->assertRedirect()->assertSessionHasNoErrors();
 
         $service = Service::where('customer_id', $customer->id)->firstOrFail();
         $this->assertSame('yearly', $service->cycle);
@@ -201,7 +211,7 @@ class StoreOrderTest extends TestCase
         $advertised = (int) config('billing.cycles.yearly.discount_pct');
         $product = $this->product(['price' => 1000000]);
 
-        $expected = price_toman((int) round(1000000 * 12 * (100 - $advertised) / 100));
+        $expected = (int) round(1000000 * 12 * (100 - $advertised) / 100, -4);
 
         $this->assertSame($expected, $product->priceForCycle('yearly'));
         $this->assertGreaterThan(0, $advertised);

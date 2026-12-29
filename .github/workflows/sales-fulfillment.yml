@@ -8,6 +8,8 @@ on:
       - 'website/tests/Feature/ManagedN8nTest.php'
       - 'website/tests/Feature/GpuDeliveryE2eTest.php'
       - 'website/tests/Feature/RcOrdersTest.php'
+      - 'website/tests/Feature/StoreOrderTest.php'
+      - 'website/tests/Feature/ResellerProvisioningTest.php'
 permissions:
   contents: read
 
