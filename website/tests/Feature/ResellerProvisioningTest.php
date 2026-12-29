@@ -31,6 +31,7 @@ use Tests\TestCase;
 class ResellerProvisioningTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\SeedsCatalogPricing;
 
     private function server(string $type = 'whm'): Server
     {
@@ -401,19 +402,21 @@ class ResellerProvisioningTest extends TestCase
      */
     public function test_ordering_a_reseller_package_marks_the_service_as_reseller(): void
     {
+        $this->seedCatalogPricing(100000);
         $server = $this->server();
+        $server->update(['country' => 'DE']);
         $product = Product::create([
             'name' => 'نمایندگی سی‌پنل RCP-25', 'category' => 'reseller',
             'server_id' => $server->id, 'plan' => 'sn_reseller_linux_1', 'requires_domain' => true,
-            'price' => 990000, 'setup_fee' => 0, 'cycle' => 'monthly',
+            'base_price_eur' => '9.90', 'base_setup_eur' => '0', 'price' => 990000, 'setup_fee' => 0, 'cycle' => 'monthly',
             'tax_percent' => 10, 'is_active' => true,
         ]);
         $customer = $this->customer();
 
         $this->actingAs($customer, 'customer')
             ->post("/account/order/{$product->slug}",
-                ['cycle' => 'monthly', 'domain_mode' => 'have', 'domain' => 'agency.ir'])
-            ->assertRedirect();
+                ['country' => 'DE', 'cycle' => 'monthly', 'domain_mode' => 'have', 'domain' => 'agency.ir'])
+            ->assertRedirect()->assertSessionHasNoErrors();
 
         $service = Service::where('customer_id', $customer->id)->firstOrFail();
         $this->assertTrue((bool) $service->is_reseller,
@@ -423,19 +426,21 @@ class ResellerProvisioningTest extends TestCase
     /** و پکیجِ عادی نباید علامت بخورد. */
     public function test_ordering_an_ordinary_package_leaves_the_reseller_flag_off(): void
     {
+        $this->seedCatalogPricing(100000);
         $server = $this->server();
+        $server->update(['country' => 'DE']);
         $product = Product::create([
             'name' => 'هاست لینوکس LX-5', 'category' => 'shared',
             'server_id' => $server->id, 'plan' => 'sn_linux_2', 'requires_domain' => true,
-            'price' => 249000, 'setup_fee' => 0, 'cycle' => 'monthly',
+            'base_price_eur' => '2.49', 'base_setup_eur' => '0', 'price' => 249000, 'setup_fee' => 0, 'cycle' => 'monthly',
             'tax_percent' => 10, 'is_active' => true,
         ]);
         $customer = $this->customer();
 
         $this->actingAs($customer, 'customer')
             ->post("/account/order/{$product->slug}",
-                ['cycle' => 'monthly', 'domain_mode' => 'have', 'domain' => 'shop.ir'])
-            ->assertRedirect();
+                ['country' => 'DE', 'cycle' => 'monthly', 'domain_mode' => 'have', 'domain' => 'shop.ir'])
+            ->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertFalse((bool) Service::where('customer_id', $customer->id)->firstOrFail()->is_reseller);
     }

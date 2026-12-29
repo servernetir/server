@@ -22,14 +22,14 @@ RELEASE = 'hourly-cards-20261229'
 NEW = {RELEASE + '-profile.json', 'hourly_cards_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "78f36c566d27a54f677dd29a0f51bef287e7df47be3bb29800eda4d8954439bb",
-    "transaction.py": "ede8c35446ddc2afc5a481169fa668411e5ceb5306bf438ff1645cdd9f43815a",
-    "release_operator.py": "e9f75d4a0745f1342ebec1c79d49520df2844fd5d32b4f683ac759430e633d9e"
+    "bundle.py": "08e17d1c78ec182e8d8a0d62252a78e8b65bd1dcd0e252a0ddad2d35cb523769",
+    "transaction.py": "4acf2b5a10c475c9be7505d9791f6edcbcaf74759033ac22b26df45fb08d0485",
+    "release_operator.py": "b611df7298d889494edc3d8a752659286e35dd068d908ec8d20cf1bc9ee7e8a7"
 }
 AFTER = {
-    "bundle.py": "5538fbee2602a8b85ed7a5f1f9add7443733dd769158e86ccd2c6f1b98bf9ed5",
-    "transaction.py": "dd6831a8080deefb459186fb1989f8398465801539a563fd0a9a582afdc2622e",
-    "release_operator.py": "5d1ea33d0e20a65e812a3aeaa23d7ca13ceabf253e2d29e065cebe686848bfc1",
+    "bundle.py": "1cfbc04585751e1c492ef4c69acf3b738832998122501ae6c0ebec4f77dd1fa5",
+    "transaction.py": "73a43fed59ba10abe9e9634985886856160d2422bd3a6b1a01d0cecee40303de",
+    "release_operator.py": "916717b9f46dd9a7c272c4b2e5c9d6cc5b8fa7e8a40a4f70bae041c13b5e4853",
     "hourly-cards-20261229-profile.json": "55d7bb0b7e07f1c85bacb90eb73ca1b845cb77514115fb6fa3ccf300764a9ac3",
     "hourly_cards_scope.py": "0a3654b4b170fd168021569cefab25e9f16b6b61d06ea40b40a45ca94b3f9388"
 }

@@ -112,6 +112,7 @@ import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
 import araz_infra_scope as araz_infra
+import aeza_sales_scope as aeza_sales
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -596,6 +597,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_urmia_otp_transaction_scope')
     if release == araz_infra.RELEASE and not araz_infra.matches(rows, araz_infra.ROWS_DIGEST):
         raise ReleaseError('invalid_araz_infra_transaction_scope')
+    if release == aeza_sales.RELEASE and not aeza_sales.matches(rows, aeza_sales.ROWS_DIGEST):
+        raise ReleaseError('invalid_aeza_sales_transaction_scope')
     if release == customer_crm.RELEASE and not customer_crm.matches(rows, customer_crm.ROWS_DIGEST):
         raise ReleaseError('invalid_customer_crm_transaction_scope')
     if release == managed_cloud_ledger.RELEASE and not managed_cloud_ledger.matches(rows, managed_cloud_ledger.ROWS_DIGEST):
