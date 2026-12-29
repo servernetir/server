@@ -255,6 +255,9 @@
     @if($cards)
       <form class="gpu-cfg" id="gpu-configure" method="post" action="{{ lroute('gpu.order') }}">
         @csrf
+        @if(in_array($marketLocale ?? app()->getLocale(), ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true))
+          <input type="hidden" name="panel_lang" value="{{ $marketLocale ?? app()->getLocale() }}">
+        @endif
 
         <div class="gpu-panel">
           <div class="gpu-panel-h">

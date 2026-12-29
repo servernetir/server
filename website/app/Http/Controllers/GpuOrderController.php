@@ -56,7 +56,13 @@ class GpuOrderController extends \App\Http\Controllers\Account\AccountController
             Cache::put('gpu-handoff:'.$handoff, $intent, now()->addMinutes(5));
             $path = parse_url(lroute('account.gpu.resume'), PHP_URL_PATH);
 
-            return redirect()->away('https://console.servernet.cloud'.$path.'?handoff='.$handoff)
+            // The console owns the language preference. Forward it only to its existing GET.
+            $language = $request->input('panel_lang');
+            $suffix = $request->routeIs('en.gpu.order')
+                && in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
+                    ? '&panel_lang='.$language : '';
+
+            return redirect()->away('https://console.servernet.cloud'.$path.'?handoff='.$handoff.$suffix)
                 ->header('Referrer-Policy', 'no-referrer');
         }
         $request->session()->put(self::SESSION, $intent);
