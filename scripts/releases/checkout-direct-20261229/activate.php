@@ -12,7 +12,7 @@ try {
         || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
     $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
     $manifest = dirname($plan).'/manifest.json';
-    if (is_link($manifest) || hash_file('sha256', $manifest) !== '850f689e01ed0102190e8cc9c89aab059e0fdf99be79395ef091e4dba2d1b237') throw new RuntimeException('invalid_manifest');
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'bcff0bba230acbfbdb667b54375c1b647c2d8a31d5a72d951955bee1aa418512') throw new RuntimeException('invalid_manifest');
     $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
     $home = '/home/servernetcloud/';
