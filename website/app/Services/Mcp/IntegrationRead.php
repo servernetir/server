@@ -65,6 +65,7 @@ final class IntegrationRead
     private function n8n(string $id): array
     {
         $r = Http::connectTimeout(3)->timeout(5)->withoutRedirecting()->acceptJson()
+            ->withOptions(\App\Services\FlowRoute::options('https://flow.servernet.cloud/healthz/readiness'))
             ->get('https://flow.servernet.cloud/healthz/readiness');
         $ready = $r->ok() && $r->json('status') === 'ok';
         if (! (new ProviderLink('n8n'))->linked()) {

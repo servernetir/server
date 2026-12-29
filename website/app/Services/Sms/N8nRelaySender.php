@@ -75,6 +75,7 @@ class N8nRelaySender extends SignedRelaySender
         // The relay can accept a message before its HTTP response is lost.
         // Never resend a potentially accepted envelope automatically.
         $res = Http::asJson()->acceptJson()->withoutRedirecting()->connectTimeout(3)->timeout(15)
+            ->withOptions(\App\Services\FlowRoute::options((string) $this->url))
             ->post((string) $this->url, ['envelope' => $envelope]);
 
         if ($res->status() === 429) {
