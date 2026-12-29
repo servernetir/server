@@ -87,7 +87,28 @@ final class RobotCpuOrders
 
     public function eligible(?Customer $customer): bool
     {
-        return $this->enabled() && $this->verified($customer);
+        return $this->denial($customer) === null;
+    }
+
+    /** The supplier account belongs to ServerNet. A customer only needs their own active local account. */
+    public function denial(?Customer $customer): ?string
+    {
+        if (! $customer?->exists || ! $customer->isActive()) { return 'inactive'; }
+        if (! filter_var($customer->email, FILTER_VALIDATE_EMAIL)) { return 'email'; }
+        if (! $this->enabled()) { return 'unavailable'; }
+        return filled(Setting::query()->whereKey('purchase_review_ticket_'.$customer->id)->value('value'))
+            ? 'blocked' : null;
+    }
+
+    private function buyerMatches(Service $service, array $terms): bool
+    {
+        $buyer = $service->customer;
+        if (($terms['buyer'] ?? null) === 'servernet-account-v1') {
+            return $buyer && $buyer->status === 'active' && (int) $buyer->id === ($terms['customer_id'] ?? null);
+        }
+        // Already issued contracts retain their original verification and fingerprint.
+        return !isset($terms['buyer']) && $this->verified($buyer)
+            && ($terms['profile'] ?? null) === app(RobotGpuSales::class)->eligibilityFingerprint($buyer->defaultProfile());
     }
 
     private function verified(?Customer $customer): bool
@@ -178,12 +199,11 @@ final class RobotCpuOrders
             || (int) $terms['setup_irt'] < 0 || ! $s->cloud_plan_id || blank($s->cloud_image_key)) {
             throw new \DomainException('Physical server contract is incomplete.');
         }
-        $profile = $s->customer->defaultProfile();
         $data = [
             'contract' => self::CONTRACT, 'account' => $this->driver->accountFingerprint(),
             'service_id' => (int) $s->id, 'customer_id' => (int) $s->customer_id,
             'invoice_id' => (int) $i->id, 'plan_id' => (int) $s->cloud_plan_id,
-            'profile' => app(RobotGpuSales::class)->eligibilityFingerprint($profile),
+            'buyer' => 'servernet-account-v1',
             'image_key' => (string) $s->cloud_image_key, 'image_ref' => (string) $terms['image_ref'],
             'provider_ref' => (string) $terms['provider_ref'], 'provider_location' => (string) $terms['provider_location'],
             'fingerprint' => (string) $terms['fingerprint'], 'monthly_irt' => (int) $terms['monthly_irt'],
@@ -197,9 +217,8 @@ final class RobotCpuOrders
     {
         if (($m['contract'] ?? null) !== self::CONTRACT
             || ! hash_equals(self::signature($m), (string) ($m['signature'] ?? ''))
-            || $m['account'] !== $this->driver->accountFingerprint() || ! $this->verified($s->customer)
-            || ($beforePurchase && ! $this->enabled()) || CloudPlan::providerIsDisabled(self::PROVIDER)
-            || $m['profile'] !== app(RobotGpuSales::class)->eligibilityFingerprint($s->customer->defaultProfile())
+            || $m['account'] !== $this->driver->accountFingerprint() || ! $this->buyerMatches($s, $m)
+            || ($beforePurchase && ! $this->eligible($s->customer)) || CloudPlan::providerIsDisabled(self::PROVIDER)
             || $m['service_id'] !== (int) $s->id || $m['customer_id'] !== (int) $s->customer_id
             || $s->status !== 'awaiting_provision' || $s->activated_at || $s->provisioned_at || $s->cancelled_at
             || $s->isHourly() || $s->cycle !== 'monthly' || $s->currency_code !== 'IRT'

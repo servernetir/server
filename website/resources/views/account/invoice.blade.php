@@ -125,10 +125,13 @@
   </div>
 </section>
 
+@if(\App\Services\Cloud\RobotCheckout::funding($invoice))
+  @include('partials.robot-payment-status', ['fundingBill'=>$invoice])
+@endif
 @include('account.partials.birthday-discount')
 @include('account.partials.campaign-discount')
 
-@if($invoice->isPayable())
+@if($invoice->isPayable() && !\App\Services\Cloud\RobotCheckout::closed($invoice))
 @if(session('ok'))
   <div class="pnl-sec" style="border-color:var(--ok-line)">
     <div class="pnl-sec-b" style="color:var(--ok);font-size:13.5px;line-height:2">{{ \App\Support\PanelText::text(session('ok')) }}</div>
@@ -588,7 +591,7 @@
 </script>
 @endif
 
-@if($invoice->isPayable())
+@if($invoice->isPayable() && !\App\Services\Cloud\RobotCheckout::closed($invoice))
 @php $analyticsInvoice = \App\Services\Analytics\DataLayerService::invoicePayload($invoice); @endphp
 <script>
 (function(){
