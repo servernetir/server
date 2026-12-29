@@ -2,8 +2,8 @@
 from reception_desk_scope import matches
 
 RELEASE = 'remote-pagespeed-20261229'
-PROFILE_DIGEST = '838062f52e4bc75b10c280816997c98ff94c186cdf40b99cb12e06b6cb77d0ab'
-ROWS_DIGEST = 'f97870763af441ecc3fa9295838bc79c9bf55decdc24a2291be752b12f0e0ef1'
+PROFILE_DIGEST = 'ef94fccc001385f02d265af79467955257e5a8378896db89c9c7c1bd2761fb11'
+ROWS_DIGEST = 'f625885fe89c7d1469390065f60becc2108cf68dcf341e90370623e679f52d84'
 OVERLAYS_DIGEST = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
 EXTRA_DESTINATIONS = frozenset((
     'servernet_app/resources/content/measure-pagespeed.php',
