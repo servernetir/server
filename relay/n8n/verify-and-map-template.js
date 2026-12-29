@@ -9,6 +9,7 @@ const TEMPLATES = {
   //    پروژه کد را با کلیدِ `code` می‌فرستد (BaleRelaySender::sendOtp)،
   //    نه `otp`. با نگاشتِ otp←otp هر ورودی با missing_param رد می‌شد.
   otp:               { code: 'u507b9k77p8oim0', vars: { otp: 'code' } },
+  urmia_city_otp:    { code: 'qfix9jof35h131x', vars: { code: 'code' } },
   // Operator approval is required. This event alone accepts its approved code from the HMAC-signed application configuration.
   lead_reviewed:     { code: 'REPLACE_APPROVED_LEAD_REVIEWED_CODE', vars: { code: 'code' } },
   welcome:           { code: 'sjuoigsehhebc66', vars: { name: 'name' } },

@@ -101,6 +101,7 @@ abstract class SignedRelaySender implements SmsSender, SupportsPatterns
         // ── کدهای یک‌بارمصرفِ اختصاصی (خانوادهٔ OTP) ──
         // ⚠️ اینها رویدادِ کاتالوگ (`NotifyEvent`) نیستند؛ `OtpService` صادرشان
         //    می‌کند. `OTP_TEMPLATES` پایین‌تر همین را صریح ثبت می‌کند.
+        'urmia_city_otp',
         'otp_service_delete',
     ];
 
@@ -128,6 +129,7 @@ abstract class SignedRelaySender implements SmsSender, SupportsPatterns
      */
     public const OTP_TEMPLATES = [
         'otp',                  // کدِ ورود/ثبت‌نام/تغییرِ رمز
+        'urmia_city_otp',
         'otp_service_delete',   // کدِ حذفِ کاملِ سرور — هدفِ `service_terminate`
     ];
 

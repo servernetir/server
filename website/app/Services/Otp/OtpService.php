@@ -62,6 +62,7 @@ class OtpService
      */
     public const SMS_TEMPLATES = [
         'service_terminate' => 'otp_service_delete',
+        'urmia_city_login' => 'urmia_city_otp',
     ];
 
     public function __construct(private SmsSender $sms) {}
@@ -454,6 +455,11 @@ class OtpService
             if ($sent !== null) {
                 return $sent;
             }
+        }
+
+        // Never substitute ServerNet branding when the city pattern is unavailable.
+        if ($purpose === 'urmia_city_login') {
+            return false;
         }
 
         return $this->sms->sendOtp($destination, $code);
