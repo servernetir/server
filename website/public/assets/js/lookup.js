@@ -96,10 +96,14 @@
       ${rec(d.spf.record)}${rec(d.dmarc.record)}</div>`;
   }
   function renderBlacklist(d) {
-    const cls = d.listed > 0 ? 'bad' : 'good';
-    const badge = d.listed > 0 ? T.bl_some.replace(':n', faNum(d.listed)) : T.bl_all_clean;
-    const state = (z) => z.state === 'listed' ? `<span class="lkr-yn n">${T.bl_listed}</span>`
-      : z.state === 'unknown' ? `<span>${T.bl_unknown}</span>` : `<span class="lkr-yn y">${T.bl_clean}</span>`;
+    const clean = d.zones.filter(z => z.state === 'clean').length;
+    const listed = d.zones.filter(z => z.state === 'listed').length;
+    const unknown = d.zones.length - listed - clean;
+    const cls = listed ? 'bad' : unknown || !clean ? 'mid' : 'good';
+    const badge = [T.bl_clean + ' ' + faNum(clean), T.bl_listed + ' ' + faNum(listed),
+      T.bl_unknown + ' ' + faNum(unknown)].join(' · ');
+    const state = z => z.state === 'listed' ? `<span class="lkr-yn n">${esc(T.bl_listed)}</span>`
+      : z.state === 'clean' ? `<span class="lkr-yn y">${esc(T.bl_clean)}</span>` : `<span>${esc(T.bl_unknown)}</span>`;
     const rows = d.zones.map((z) => `<tr><td class="lkr-type" dir="ltr">${esc(z.label)}</td>
       <td>${state(z)}</td><td class="lkr-val" dir="ltr">${z.reason ? esc(z.reason) : '—'}</td></tr>`).join('');
     return `<div class="lkr-ssl ${cls}"><div class="lkr-ssl-top"><span class="lkr-ssl-badge">${esc(badge)}</span></div>
@@ -226,7 +230,7 @@
     const sec = (ms) => ms == null ? '—' : faNum((ms / 1000).toFixed(1));
     const metric = (label, val, unit, state) => `<div class="lkr-item"><small dir="ltr">${esc(label)}</small>
       <span class="lkr-yn ${state}" dir="ltr">${val}${unit ? ' ' + unit : ''}</span></div>`;
-    const gate = (v, good, mid) => v == null ? 'n' : v <= good ? 'y' : v <= mid ? '' : 'n';
+    const gate = (v, good, mid) => v == null ? '' : v <= good ? 'y' : v <= mid ? '' : 'n';
     return `<div class="lkr-ssl ${cls}">
       <div class="lkr-ssl-top"><span class="lkr-ssl-badge">${esc(T.cwv_score)}</span><b>${faNum(d.score)}</b> <small>/ ${faNum(100)}</small></div>
       <div class="lkr-head" style="margin-top:6px"><b dir="ltr">${esc(d.domain)}</b>${d.cached ? `<span>${esc(T.cwv_cached)}</span>` : ''}</div>
@@ -267,6 +271,28 @@
     <button type="button" class="lkr-act" data-act="copy"><svg class="icon"><use href="#i-code"/></svg>${esc(T.json)}</button>
     <button type="button" class="lkr-act" data-act="download"><svg class="icon"><use href="#i-box"/></svg>${esc(T.download)}</button></div>`;
   function wireActions(box, d, filename) {
+    if (box.closest('[data-snx="dns"]') && Array.isArray(d.groups)) {
+      const sections = [...box.querySelectorAll('.hub-sec')];
+      const nav = document.createElement('div');
+      nav.className = 'sx-controls';
+      for (const [i, group] of d.groups.entries()) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sx-button';
+        button.dir = 'ltr';
+        button.textContent = group.type + ' · ' + faNum(group.count);
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => {
+          const selected = button.getAttribute('aria-pressed') === 'false';
+          sections.forEach((section, index) => {
+            section.hidden = selected && index !== i;
+            nav.children[index].setAttribute('aria-pressed', String(selected && index === i));
+          });
+        });
+        nav.append(button);
+      }
+      if (sections.length && sections.length === d.groups.length) box.querySelector('.hub-report-head')?.after(nav);
+    }
     const json = JSON.stringify(d, null, 2);
     box.querySelector('[data-act=copy]')?.addEventListener('click', async (e) => {
       try { const t = e.currentTarget.lastChild; await navigator.clipboard.writeText(json); const old = t.textContent; t.textContent = ' ' + T.copied; setTimeout(() => (t.textContent = old), 1500); } catch {}
@@ -280,8 +306,13 @@
   function renderResult(box, kind, d, filename, scroll) {
     box.hidden = false;
     box.innerHTML = renderByKind(kind, d) + actionsBar();
+    if (kind === 'blacklist') {
+      const unknown = d.zones.filter(z => !['clean', 'listed'].includes(z.state)).length;
+      const listed = d.zones.filter(z => z.state === 'listed').length;
+      d = {...d, listed, unchecked: unknown, clean: listed ? false : unknown || !d.zones.length ? null : true};
+    }
     wireActions(box, d, filename);
-    if (scroll !== false) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll !== false) box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   }
 
   window.SNLookup = { esc, faNum, T, head, errMsg, renderByKind, renderResult, actionsBar, wireActions };

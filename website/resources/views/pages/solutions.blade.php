@@ -14,6 +14,13 @@
 @section('description', __('ui.sol_meta_d'))
 
 @section('content')
+@php
+    $suite = 'solutions';
+    $sx = $suite ? require resource_path('content/tool-suite.php') : [];
+@endphp
+@if($suite)
+    @include('partials.tools._suite-open')
+@endif
 
 {{-- ⚠️ آرایه‌ها اول در بلوکِ php ساخته می‌شوند، نه درون‌خطی: آرایهٔ درون‌خطی
      پارسرِ Blade را می‌شکند. schema_ld نوع را پارامترِ دوم می‌گیرد و فقط JSON
@@ -37,7 +44,8 @@
 <script type="application/ld+json">{!! schema_ld($crumbs, 'BreadcrumbList') !!}</script>
 <script type="application/ld+json">{!! schema_ld($collection, 'CollectionPage') !!}</script>
 
-<section class="section sol-hub">
+<section class="hero hero-sub sx-directory">
+  @include('partials.tools._suite-art')
   <div class="container">
 
     <nav class="crumbs" aria-label="breadcrumb">
@@ -52,6 +60,11 @@
       <p>{{ __('ui.sol_lead') }}</p>
     </div>
 
+    @include('partials.tools._suite-find', ['total'=>count($solutions), 'sxSearch'=>__('ui.sol_h1').' · '.$sx['search']])
+  </div>
+</section>
+<section class="section sol-hub" id="sx-results" tabindex="-1">
+  <div class="container">
     <div class="sol-grid">
       @foreach($solutions as $i => $s)
         <a class="sol-card reveal" href="{{ lroute($s['route'], $s['route'] === 'solution' ? $s['slug'] : []) }}"
@@ -82,6 +95,7 @@
   </div>
 </section>
 
+@include('partials.tools._suite-guide')
 <style>
 .sol-hub{ padding-top:120px }
 .crumbs{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--dim); margin-bottom:18px }
@@ -117,4 +131,7 @@ html[dir="rtl"] .sol-more .dir{ transform:scaleX(-1) }
 
 @media(max-width:640px){ .sol-hub{ padding-top:96px } }
 </style>
+@if($suite)
+</div>
+@endif
 @endsection

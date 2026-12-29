@@ -1,6 +1,7 @@
 <div id="gp" data-type="{{ $type }}" data-locale="{{ $loc }}" data-copy="{{ json_encode($gp, JSON_UNESCAPED_UNICODE) }}">
   <section class="gp-console" aria-labelledby="gp-title">
-    <div class="gp-sky" inert aria-hidden="true" dir="ltr">
+  @include('partials.tools._suite-art')
+    <div class="gp-sky" data-sn-region-group data-sn-nodes="{}" inert aria-hidden="true" dir="ltr">
       @include('partials.atlas-home-globe', [
         'atlasRouteCountries' => ['DE','US','FR','GB','JP','TR','CA','BR','IN','NL','SG','AU','SE','AE','KR','IT','ES','ZA'],
         'atlasDefault' => 'TR',

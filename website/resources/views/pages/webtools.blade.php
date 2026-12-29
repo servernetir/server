@@ -8,8 +8,18 @@
 @section('description', __('ui.wt_sub'))
 
 @section('content')
+@php
+    $suite = 'webtools';
+    $sx = $suite ? require resource_path('content/tool-suite.php') : [];
+@endphp
+@if($suite)
+    @include('partials.tools._suite-open')
+@endif
 
 <section class="hero hero-sub docs-hero" style="padding-bottom:32px">
+  @if($suite)
+    @include('partials.tools._suite-art')
+  @endif
   <div class="container">
     <span class="badge reveal"><svg class="icon"><use href="#i-wrench"/></svg>{{ __('ui.wt_badge') }}</span>
     <h1 class="reveal" style="transition-delay:.06s">{{ __('ui.wt_h1a') }} <span class="grad">{{ __('ui.wt_h1b') }}</span></h1>
@@ -19,14 +29,11 @@
       <svg class="icon"><use href="#i-lock"/></svg>{{ __('ui.wt_privacy') }}
     </div>
 
-    <div class="docs-search reveal" style="transition-delay:.2s">
-      <svg class="icon"><use href="#i-search"/></svg>
-      <input type="text" id="wt-q" placeholder="{{ __('ui.wt_search_ph', ['n' => $isFa ? fa_num($total) : $total]) }}" aria-label="{{ __('ui.wt_search_ph', ['n' => $total]) }}" autocomplete="off">
-    </div>
+    @include('partials.tools._suite-find', ['sxSearch'=>__('ui.wt_search_ph', ['n' => $isFa ? fa_num($total) : $total])])
   </div>
 </section>
 
-<section class="section" style="padding-top:8px;padding-bottom:78px">
+<section class="section" id="sx-results" tabindex="-1" style="padding-top:8px;padding-bottom:78px">
   <div class="container">
     @foreach($categories as $key => $cat)
     <div class="wt-cat reveal" data-cat="{{ $key }}">
@@ -56,27 +63,8 @@
   </div>
 </section>
 
-<script>
-(function () {
-  const q = document.getElementById('wt-q');
-  if (!q) return;
-  const cats = [...document.querySelectorAll('.wt-cat')];
-  const none = document.getElementById('wt-noresult');
-
-  q.addEventListener('input', () => {
-    const t = q.value.trim().toLowerCase();
-    let shown = 0;
-    cats.forEach(cat => {
-      let hit = 0;
-      cat.querySelectorAll('.wt-card').forEach(card => {
-        const hay = ((card.dataset.name || '') + ' ' + (card.dataset.desc || '')).toLowerCase();
-        const ok = !t || hay.includes(t);
-        card.hidden = !ok; if (ok) hit++;
-      });
-      cat.hidden = hit === 0; if (hit) shown++;
-    });
-    if (none) none.hidden = shown > 0;
-  });
-})();
-</script>
+@include('partials.tools._suite-guide')
+@if($suite)
+</div>
+@endif
 @endsection

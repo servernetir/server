@@ -19,9 +19,19 @@
 @section('description', $c['meta_d'])
 
 @section('content')
+@php
+    $suite = $mode;
+    $sx = $suite ? require resource_path('content/tool-suite.php') : [];
+@endphp
+@if($suite)
+    @include('partials.tools._suite-open')
+@endif
 
 {{-- ============ HERO + FORM ============ --}}
 <section class="hero hero-sub" style="padding-bottom:36px">
+  @if($suite)
+    @include('partials.tools._suite-art')
+  @endif
   <div class="container">
     <div class="hero-sub-inner" style="max-width:840px">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.lk_badge') }} · {{ __('ui.nav_new') }}</span></span>
@@ -37,11 +47,11 @@
         </div>
         @endif
         <div class="lk-input-wrap">
-          <input type="text" id="hub-input" placeholder="{{ $c['placeholder'] }}" autocomplete="off" spellcheck="false" dir="ltr" required>
+          <input type="text" id="hub-input" @if($suite) aria-label="{{ $c['placeholder'] }}" aria-controls="hub-result" @endif placeholder="{{ $c['placeholder'] }}" autocomplete="off" spellcheck="false" dir="ltr" required>
           <button class="btn btn-primary" type="submit"><span class="tsb-label">{{ $c['btn'] }}</span><span class="dr-spin" hidden></span></button>
         </div>
       </form>
-      <div class="tool-error" id="hub-error" hidden></div>
+      <div class="tool-error" id="hub-error" role="alert" hidden></div>
     </div>
   </div>
 </section>
@@ -54,6 +64,9 @@
 </section>
 
 {{-- ============ SEO intro + FAQ ============ --}}
+@if($suite)
+@include('partials.tools._suite-guide')
+@endif
 <section class="section lk-seo" style="padding-top:10px">
   <div class="container" style="max-width:820px">
     <div class="lk-prose reveal"><h2>{{ __('ui.lk_about') }}</h2><p>{{ $c['intro'] }}</p></div>
@@ -88,6 +101,7 @@
 <script type="application/ld+json">{!! json_encode([
     '@'.'context' => 'https://schema.org', '@type' => 'WebApplication',
     'name' => $c['meta_t'], 'url' => url()->current(),
+    'description' => $c['meta_d'], 'inLanguage' => app()->getLocale(),
     'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any',
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
     'provider' => ['@type' => 'Organization', 'name' => 'ServerNet', 'url' => config('app.url')],
@@ -121,4 +135,7 @@ window.TOOLHUB = { mode: @json($mode), dnsEndpoint: @json(lroute('api.dnsreport'
 </script>
 <script src="{{ asset_ver('assets/js/lookup.js') }}" defer></script>
 <script src="{{ asset_ver('assets/js/toolhub.js') }}" defer></script>
+@if($suite)
+</div>
+@endif
 @endsection
