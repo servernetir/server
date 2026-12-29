@@ -24,6 +24,16 @@ class CountryLandingSeo
         $replace = fn (string $s): string => strtr($s, [':country' => $country, ':place' => $place]);
         $faqs = array_map(fn (array $row): array => array_map($replace, $row), $copy['faq']);
 
+        if (in_array($iso, ['DE', 'FI'], true) && $city === '' && $locationLabel === null && !$catalogRestricted) {
+            $regional = Lang::get('region');
+            $key = strtolower($iso);
+            $copy['title'] = $regional['title'];
+            $copy['description'] = $regional['desc'];
+            $copy['intro'] = $regional[$key];
+            $faqs[] = ['q' => $regional[$key.'q'], 'a' => $regional[$key.'a']];
+            $faqs[] = ['q' => $regional['compare'], 'a' => $regional['difference']];
+        }
+
         return [
             'title' => $replace($copy['title']),
             'description' => $replace($copy['description']),

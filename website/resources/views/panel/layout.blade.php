@@ -60,6 +60,21 @@
                   <span>{{ $item['label'] }}</span>
                   @if(!empty($item['badge']))<em>{{ fa_num($item['badge']) }}</em>@endif
                 </a>
+                @if(($item['key'] ?? '') === 'servers')
+                  @php
+                    // Child sections run before the header composer. Apply its catalogue and admin filters here too.
+                    try {
+                        $pnlMega = app(\App\Services\MenuManager::class)->mega(app(\App\Services\SiteMenu::class)->mega());
+                        $pnlServerMenu = app(\App\Services\ServerMenu::class)->build($pnlMega['vps'] ?? []);
+                    } catch (\Throwable $problem) {
+                        report($problem);
+                        $pnlServerMenu = [];
+                    }
+                  @endphp
+                  @if(!empty($pnlServerMenu['auction']))
+                    @include('partials.server-auction-link', ['smAuction' => $pnlServerMenu['auction']])
+                  @endif
+                @endif
               @endforeach
             @endforeach
           </nav>
