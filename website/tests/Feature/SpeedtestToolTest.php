@@ -39,7 +39,11 @@ class SpeedtestToolTest extends TestCase
 
         $res->assertOk();
         $this->assertSame((string) (2 * 1048576), $res->headers->get('Content-Length'));
-        $this->assertSame(2 * 1048576, strlen($res->streamedContent()));
+        $payload = $res->streamedContent();
+        $this->assertSame(2 * 1048576, strlen($payload));
+        $res->assertHeaderMissing('Content-Encoding');
+        $this->assertStringContainsString('no-transform', (string) $res->headers->get('Cache-Control'));
+        $this->assertNotSame(substr($payload, 0, 256), substr($payload, 262144, 256));
         $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
     }
 
