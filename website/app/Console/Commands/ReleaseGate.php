@@ -10,6 +10,7 @@ use App\Support\SitemapUrlPolicy;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use Symfony\Component\Process\Process;
 
 /**
  * دروازهٔ انتشار — ممیزی ۶ (QA + مشاور): «هیچ صفحه‌ای منتشر نشود مگر: در
@@ -47,7 +48,7 @@ use Illuminate\Http\Request;
  */
 class ReleaseGate extends Command
 {
-    protected $signature = 'site:gate {--limit=0 : سقفِ صفحه‌های رندرشدهٔ sitemap، ۰ یعنی همه} {--scheduled : ثبت نتیجهٔ اجرای کامل زمان‌بندی‌شده}';
+    protected $signature = 'site:gate {--limit=0 : سقفِ صفحه‌های رندرشدهٔ sitemap، ۰ یعنی همه} {--render-batch : Internal pipe for isolated rendering} {--scheduled : ثبت نتیجهٔ اجرای کامل زمان‌بندی‌شده}';
 
     protected $description = 'دروازهٔ انتشار: sitemap، کش، اسکیما، ۴۱۰ها، هدرهای امنیتی — هر بند مسدودکننده';
 
@@ -73,16 +74,42 @@ class ReleaseGate extends Command
                 : 0);
     }
 
+    private const BATCH_SIZE = 32;
+    private int $workerPeak = 0;
+
     public function handle(): int
     {
         $scheduled = (bool) $this->option('scheduled');
+        if ($this->option('render-batch')) {
+            // A renderer cannot publish receipts, even with conflicting CLI options.
+            if ($scheduled || (int) $this->option('limit') !== 0) {
+                return self::FAILURE;
+            }
+
+            return $this->renderBatch();
+        }
+        $this->workerPeak = 0;
         if ($scheduled && (int) $this->option('limit') !== 0) {
             $this->error('Only a full, scheduled gate may publish a maintenance receipt.');
             return self::FAILURE;
         }
         $monitor = app(\App\Services\MaintenanceReceipt::class);
         $run = $scheduled ? $monitor->start('site_gate') : null;
-        // The full gate renders the entire growing catalog in one CLI process.
+        // PHP cannot execute finally after a fatal allocation failure. Reserve a
+        // little space to finalize an interrupted parent (e.g. in sitemap generation).
+        // MaintenanceReceipt ignores already-finished or superseded run IDs.
+        $reserve = null;
+        if ($run !== null) {
+            $reserve = str_repeat(' ', 1024 * 1024);
+            register_shutdown_function(static function () use ($monitor, $run, &$reserve) {
+                if ($reserve !== null) {
+                    $reserve = null;
+                    $monitor->finish('site_gate', $run, false);
+                }
+            });
+        }
+
+        // The parent owns global checks. Each short-lived renderer has its own limit.
         // Keep its memory allowance bounded and local to this command; never
         // change the PHP-FPM or scheduler-wide setting. Respect a larger budget
         // deliberately supplied by the operator for an isolated invocation.
@@ -100,9 +127,11 @@ class ReleaseGate extends Command
             return $status = $this->audit();
         } finally {
             config(['pagecache.enabled' => $originalCache]);
-            $monitor->finish('site_gate', $run, $status === self::SUCCESS);
+            $peak = max(memory_get_peak_usage(true), $this->workerPeak);
+            $monitor->finish('site_gate', $run, $status === self::SUCCESS, ['peak_memory_bytes' => $peak]);
+            $reserve = null;
             $this->line(sprintf('site:gate peak memory: %.1f MiB; limit: %s',
-                memory_get_peak_usage(true) / (1024 * 1024), ini_get('memory_limit')));
+                $peak / (1024 * 1024), ini_get('memory_limit')));
             // Artisan may be called in-process (e.g. tests). Restore the old
             // allowance only when PHP can safely accept it at this point.
             if ($raised && memory_get_usage(true) < $originalBytes) {
@@ -113,7 +142,6 @@ class ReleaseGate extends Command
 
     private function audit(): int
     {
-        $kernel = app(Kernel::class);
         $fails = [];
 
         try {
@@ -127,12 +155,7 @@ class ReleaseGate extends Command
             $fails[] = 'RG-ROBOTS-20   robots.txt با config/seo.php همگام نیست — php artisan seo:robots';
         }
 
-        $get = function (string $path) use ($kernel) {
-            // بی‌کوکی، بی‌کوئری — همان «بازدیدکنندهٔ ناشناس»ِ ممیزی
-            // URLِ مطلق با میزبانِ واقعی (شورا/QA): با مسیرِ نسبی میزبان «localhost» می‌شد و
-            // HSTS/ریدایرکتِ www و canonical روی هر صفحه قرمزِ دروغین می‌دادند
-            return $kernel->handle(Request::create(rtrim((string) config('app.url'), '/').$path, 'GET', [], [], [], ['HTTP_USER_AGENT' => 'SN-ReleaseGate']));
-        };
+        $get = $this->renderer();
 
         // ── sitemap → فهرستِ مسیرها ─────────────────────────────────────
         $sm = $get('/sitemap.xml');
@@ -170,6 +193,12 @@ class ReleaseGate extends Command
             $inSitemap[$p] = true;
         }
         unset($sm, $m);
+
+        if ($inSitemap === []) {
+            $this->error('RG-SITEMAP-03  هیچ نشانی معتبری در نقشهٔ سایت پیدا نشد.');
+
+            return self::FAILURE;
+        }
 
         $pages = array_keys($inSitemap);
         $limit = (int) $this->option('limit');
@@ -219,7 +248,50 @@ class ReleaseGate extends Command
         $imgTotal = 0;
         $imgNoAlt = 0;
 
-        foreach ($pages as $path) {
+        foreach ($this->batches('pages', $pages, $get) as $result) {
+            array_push($fails, ...$result['fails']);
+            $imgTotal += $result['imgTotal'];
+            $imgNoAlt += $result['imgNoAlt'];
+            foreach ($result['titles'] as $locale => $byTitle) {
+                foreach ($byTitle as $title => $paths) {
+                    $titles[$locale][$title] = array_merge($titles[$locale][$title] ?? [], $paths);
+                }
+            }
+            // Preserve first inbound source and use the full sitemap, never a batch subset.
+            $discovered += array_diff_key($result['discovered'], $inSitemap);
+        }
+
+        return $this->finalChecks($get, $titles, $imgTotal, $imgNoAlt, $discovered, $fails);
+    }
+
+    private function inspect(string $mode, array $paths, callable $get): array
+    {
+        if ($mode === 'links') {
+            $indexable = [];
+            foreach ($paths as $p) {
+                try {
+                    $r = $get($p);
+                } catch (\Throwable) {
+                    continue;
+                }
+
+                if ($r->getStatusCode() !== 200 || ! str_contains((string) $r->headers->get('Content-Type'), 'text/html')) {
+                    continue;
+                }
+
+                if (stripos((string) $r->getContent(), 'name="robots" content="noindex') !== false) {
+                    continue;
+                }
+
+                $indexable[] = $p;
+            }
+
+            return compact('indexable');
+        }
+
+        $fails = $discovered = $titles = [];
+        $imgTotal = $imgNoAlt = 0;
+        foreach ($paths as $path) {
             try {
                 $r = $get($path);
             } catch (\Throwable $e) {
@@ -306,12 +378,17 @@ class ReleaseGate extends Command
             foreach (array_unique($hm[1]) as $href) {
                 $p = CheckContentLinks::internalPath($href);
 
-                if ($p !== null && ! isset($inSitemap[$p]) && ! isset($discovered[$p])) {
+                if ($p !== null && ! isset($discovered[$p])) {
                     $discovered[$p] = $path;
                 }
             }
         }
 
+        return compact('fails', 'discovered', 'titles', 'imgTotal', 'imgNoAlt');
+    }
+
+    private function finalChecks(callable $get, array $titles, int $imgTotal, int $imgNoAlt, array $discovered, array $fails): int
+    {
         foreach ($titles as $bucket => $byTitle) {
             foreach ($byTitle as $title => $paths) {
                 if (count($paths) > 1) {
@@ -331,26 +408,12 @@ class ReleaseGate extends Command
         */
         $skip = '~^/(en|tr)?/?(account|admin|api|login|register|password|logout|system|report|share|sharing|panel-preview|parts/compare|lookup|tools|webtools|docs/search|sb|payment|blog\?)~';
 
-        foreach ($discovered as $p => $source) {
-            if (preg_match($skip, $p)) {
-                continue;
+        $paths = array_values(array_filter(array_keys($discovered), fn ($p) => ! preg_match($skip, $p)));
+        foreach ($this->batches('links', $paths, $get) as $result) {
+            foreach ($result['indexable'] as $p) {
+                $source = $discovered[$p];
+                $fails[] = "RG-SITEMAP-04  {$p} (از {$source}) در sitemap نیست";
             }
-
-            try {
-                $r = $get($p);
-            } catch (\Throwable) {
-                continue;
-            }
-
-            if ($r->getStatusCode() !== 200 || ! str_contains((string) $r->headers->get('Content-Type'), 'text/html')) {
-                continue;
-            }
-
-            if (stripos((string) $r->getContent(), 'name="robots" content="noindex') !== false) {
-                continue;
-            }
-
-            $fails[] = "RG-SITEMAP-04  {$p} (از {$source}) در sitemap نیست";
         }
 
         // ── RG-CACHE-01: بارِ دوم HIT ───────────────────────────────────
@@ -426,5 +489,87 @@ class ReleaseGate extends Command
         ]);
 
         return self::FAILURE;
+    }
+
+    private function renderer(): callable
+    {
+        $kernel = app(Kernel::class);
+        return function (string $path) use ($kernel) {
+            // بی‌کوکی، بی‌کوئری — همان «بازدیدکنندهٔ ناشناس»ِ ممیزی
+            // URLِ مطلق با میزبانِ واقعی (شورا/QA): با مسیرِ نسبی میزبان «localhost» می‌شد و
+            // HSTS/ریدایرکتِ www و canonical روی هر صفحه قرمزِ دروغین می‌دادند
+            return $kernel->handle(Request::create(rtrim((string) config('app.url'), '/').$path, 'GET', [], [], [], ['HTTP_USER_AGENT' => 'SN-ReleaseGate']));
+        };
+    }
+
+    /**
+     * Only the parent owns the run ID and can publish a completed receipt.
+     * A worker OOM, timeout or incomplete response fails the whole audit.
+     * No HTML, cookies or headers cross the private pipe.
+     */
+    private function batches(string $mode, array $paths, callable $get): \Generator
+    {
+        if (! $this->option('scheduled') && (int) $this->option('limit') > 0) {
+            yield $this->inspect($mode, $paths, $get);
+            return;
+        }
+
+        foreach (array_chunk($paths, self::BATCH_SIZE) as $batch) {
+            $input = json_encode([$mode, $batch], JSON_THROW_ON_ERROR);
+            $args = [PHP_BINARY, '-d', 'memory_limit=384M', base_path('artisan'),
+                'site:gate', '--render-batch', '--no-ansi', '--no-interaction'];
+            // A staging run with an explicit Laravel environment must use the same one for every worker.
+            if ($this->getDefinition()->hasOption('env') && is_string($env = $this->option('env')) && $env !== '') {
+                $args[] = '--env='.$env;
+            }
+            $child = new Process($args, base_path(), null, $input, 300);
+            if ($child->run() !== 0) {
+                throw new \RuntimeException('Release gate renderer failed for '.$mode.' (exit '.$child->getExitCode().').');
+            }
+            $report = json_decode($child->getOutput(), true, 64, JSON_THROW_ON_ERROR);
+            if (($report['request'] ?? null) !== hash('sha256', $input)
+                || ($report['count'] ?? null) !== count($batch)
+                || ! is_int($report['peak'] ?? null)
+                || ! is_array($report['result'] ?? null)
+                || ! $this->validBatch($mode, $report['result'])) {
+                throw new \RuntimeException('Incomplete release gate renderer response.');
+            }
+            $this->workerPeak = max($this->workerPeak, $report['peak']);
+            yield $report['result'];
+        }
+    }
+
+    private function validBatch(string $mode, array $data): bool
+    {
+        if ($mode === 'links') {
+            return is_array($data['indexable'] ?? null);
+        }
+
+        return is_array($data['fails'] ?? null) && is_array($data['titles'] ?? null)
+            && is_array($data['discovered'] ?? null) && is_int($data['imgTotal'] ?? null)
+            && is_int($data['imgNoAlt'] ?? null);
+    }
+
+    private function renderBatch(): int
+    {
+        $input = stream_get_contents(STDIN, 1024 * 1024);
+        [$mode, $paths] = json_decode($input, true, 8, JSON_THROW_ON_ERROR);
+        if (! in_array($mode, ['pages', 'links'], true) || ! is_array($paths)
+            || ! array_is_list($paths) || ! $paths || count($paths) > self::BATCH_SIZE) {
+            return self::FAILURE;
+        }
+        foreach ($paths as $path) {
+            if (! is_string($path) || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+                return self::FAILURE;
+            }
+        }
+
+        config(['pagecache.enabled' => false]);
+        $result = $this->inspect($mode, $paths, $this->renderer());
+        // Raw JSON must never pass through Symfony's console markup formatter.
+        fwrite(STDOUT, json_encode(['request' => hash('sha256', $input), 'count' => count($paths),
+            'peak' => memory_get_peak_usage(true), 'result' => $result], JSON_THROW_ON_ERROR));
+
+        return self::SUCCESS;
     }
 }
