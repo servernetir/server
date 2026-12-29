@@ -22,16 +22,16 @@ RELEASE = 'araz-marketing-20261230'
 NEW = {RELEASE + '-profile.json', 'araz_marketing_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "fd536e5b4fb10a8fa8462552b2c3b68e93451fce9054584dd7a33a4ba6cf0abd",
-    "release_operator.py": "3e90ca094eece885777a07f7bd10ad691ef7c032cd5d920d89dbfd9e7a9207cf",
-    "transaction.py": "742ae3cd904aa3094692948fe1deafda519ba3c3cbd2f33cbc465689494dc99f"
+    "bundle.py": "204774f04c647941a7097ce20d3fb51baa637d70bbbf763e3851e6088199d26b",
+    "release_operator.py": "ef252f0f20bf6cbd5b2fa10b653e35464b8721a2c00a605ba020935af675da9b",
+    "transaction.py": "b76a2ffae506935da28011ea8f7377d81037ac11950c25abf2de64e6ab6d2287"
 }
 AFTER = {
     "araz-marketing-20261230-profile.json": "a0fd54bf3a606a07e9b56697c0a09642953b285c8dd7e9fa71e21a72a1bbb75b",
     "araz_marketing_scope.py": "6976ebc0a8648f967d87858956da2be8ed929b8a4494baedd7943daa791fe173",
-    "bundle.py": "87b708b7ea187f0e1f38ea34792d96167af42e7685f3e6be2373d01484eb98ea",
-    "release_operator.py": "a2a252ebe303d19c0ce10bf93d1f7297c236adfac122ca0cc10652989a45aeb3",
-    "transaction.py": "9ffe0c1a042be55c873308d69411e03e0623b6b5df29ec7f00b80f3f6b260891"
+    "bundle.py": "e80eb9e8e935bd097ad3ed2466822701c77f60aa92fce59216fbe74de1a1ad40",
+    "release_operator.py": "6b1be0e5caa120c743f469d7c2e6d66d0620e912a2b10480f312467f22c2bf26",
+    "transaction.py": "8f450d975d3b6678acb24f9fe4d9c49fff19eab5e3ee66bd0eeb4bb2885ad587"
 }
 
 
