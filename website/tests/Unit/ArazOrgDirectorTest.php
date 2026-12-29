@@ -64,7 +64,7 @@ final class ArazOrgDirectorTest extends TestCase
         $this->start();
         self::assertCount(8,array_unique(array_column(Roster::roles(),'name')));
         for ($i=0;$i<20;$i++) {
-            $this->board->transact(function (&$s) { $s['due']=[]; });
+            $this->travel(25)->hours();
             foreach (array_keys(Roster::TEAM) as $key) {
                 $this->models->out=$this->report();
                 self::assertSame('accepted',$this->director->tick());

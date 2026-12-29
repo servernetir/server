@@ -21,7 +21,7 @@ final class Director
     {
         $votes = $result = [];
         foreach ($s['jobs'] as $j) {
-            if ($j['role']!==($role==='araz'?'auto':$role) || !$j['model'] || $j['at']<time()-30*86400) continue;
+            if ($j['role']!==($role==='araz'?'auto':$role) || !$j['model'] || $j['at']<now()->timestamp-30*86400) continue;
             $value = $j['owner_score'] ?? $j['score'];
             if (is_numeric($value)) $votes[$j['model']][] = (float)$value;
         }
@@ -45,11 +45,11 @@ final class Director
         try {
             $refresh = $this->board->transact(function (&$s) {
                 if (!$s['active']) return false;
-                $s['last_tick'] = time();
-                $refresh = (time()-($s['refresh_attempt']??0)>86400 || !empty($s['refresh_pending']))
-                    && time()-($s['refresh_attempt']??0)>300;
+                $s['last_tick'] = now()->timestamp;
+                $refresh = (now()->timestamp-($s['refresh_attempt']??0)>86400 || !empty($s['refresh_pending']))
+                    && now()->timestamp-($s['refresh_attempt']??0)>300;
                 if ($refresh) {
-                    $s['refresh_attempt'] = time();
+                    $s['refresh_attempt'] = now()->timestamp;
                     $s['refresh_pending'] = false;
                 }
                 foreach ($s['jobs'] as &$job) {
@@ -68,7 +68,7 @@ final class Director
                 }
                 $this->board->transact(function (&$s) use ($sources) {
                     $s['sources']=$sources;
-                    if (in_array('updated',$sources,true)) $s['last_refresh']=time();
+                    if (in_array('updated',$sources,true)) $s['last_refresh']=now()->timestamp;
                 });
             }
             $job = $this->board->transact(fn(&$s)=>$this->claim($s));
@@ -103,7 +103,7 @@ final class Director
                     unset($result['assign']);
                 }
                 $j = $result + $j;
-                $j['finished'] = time();
+                $j['finished'] = now()->timestamp;
                 if ($j['state']==='accepted') $j['brain']='pending';
                 return $j['state'];
             });
@@ -118,7 +118,7 @@ final class Director
     private function claim(array &$s): ?array
     {
         if (!$s['active']) return null;
-        $now = time();
+        $now = now()->timestamp;
         foreach ($s['jobs'] as $id=>$j) {
             if ($j['at']<$now-90*86400 && in_array($j['state'],['accepted','cancelled','rejected','blocked'],true)
                 && $j['brain']!=='pending' && ($s['jobs'][$j['parent']]['state']??null)!=='delegated') {
@@ -154,7 +154,7 @@ final class Director
         $this->board->transact(function (&$s) use ($id,$role,$route) {
             $j = &$s['jobs'][$id];
             if (!$this->allowed($s,$j['role'])) throw new RuntimeException('paused');
-            $j['inflight']=['actor'=>$role,'model'=>$route['model'],'at'=>time()];
+            $j['inflight']=['actor'=>$role,'model'=>$route['model'],'at'=>now()->timestamp];
             if ($role!=='araz' || $j['role']==='auto') {
                 $j['model']=$route['model'];
                 $s['ranking'][$role]=$route;
