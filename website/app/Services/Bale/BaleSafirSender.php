@@ -75,7 +75,12 @@ class BaleSafirSender
 
     // ───────────────────────── درونی ─────────────────────────
 
-    private function post(string $mobile, array $messageData, string $context): bool
+    public function confirmedOtp(string $mobile, string $code): bool
+    {
+        return $this->post($mobile, ['otp_message' => ['otp' => $code]], 'otp', true);
+    }
+
+    private function post(string $mobile, array $messageData, string $context, bool $requireId = false): bool
     {
         if (! $this->enabled()) {
             return false;
@@ -89,7 +94,9 @@ class BaleSafirSender
         }
 
         try {
-            $res = Http::asJson()->acceptJson()->timeout(10)
+            $res = Http::asJson()->acceptJson()
+                ->when($requireId, fn ($http) => $http->withoutRedirecting()->connectTimeout(3))
+                ->timeout($requireId ? 5 : 10)
                 /*
                 | 🔴 فقط روی **قطعیِ ارتباط** تلاشِ دوباره، و بی‌throw.
                 |
@@ -125,6 +132,21 @@ class BaleSafirSender
                     'message_data' => $messageData,
                 ]);
 
+            if ($requireId) {
+                // A duplicate request ID or a 2xx without an ID is inconclusive.
+                $errors = $res->json('error_data');
+                $id = $res->json('message_id');
+                if ($res->successful() && ($errors === null || $errors === [])
+                    && ((is_int($id) && $id > 0) || (is_string($id) && trim($id) !== '' && trim($id) !== '0'))) {
+                    return true;
+                }
+                $reason = (int) data_get($errors, '0.code', 0);
+                if ($reason !== self::NOT_A_BALE_USER) {
+                    $this->fail($context, 'OTP not confirmed. HTTP '.$res->status().' reason '.$reason);
+                }
+                return false;
+            }
+
             if (! $res->successful()) {
                 return $this->handleUnsuccessful($res, $context);
             }
@@ -152,7 +174,7 @@ class BaleSafirSender
 
             return $this->handleErrors($errors, $context);
         } catch (\Throwable $e) {
-            $this->fail($context, $e->getMessage());
+            $this->fail($context, $requireId ? 'OTP transport failed' : $e->getMessage());
 
             return false;
         }

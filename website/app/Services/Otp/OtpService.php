@@ -157,6 +157,21 @@ class OtpService
             default => false,
         };
 
+        // A transport timeout can hide a successful SMS. Keep one code and
+        // one attempt budget. Never route privileged or foreign requests here.
+        if (! $sent && ! $smsOnly && $beforeDelivery === null && $channel === 'sms'
+            && in_array($purpose, ['register', 'login'], true)
+            && preg_match('/^09[0-9]{9}$/D', $destination)) {
+            try {
+                if (app(\App\Services\Bale\BaleSafirSender::class)->confirmedOtp($destination, $code)) {
+                    return new OtpIssue(true, challengeId: $challenge->id,
+                        expiresAt: $challenge->expires_at, viaBale: true);
+                }
+            } catch (\Throwable) {
+                // A failed alternative must still expire the challenge below.
+            }
+        }
+
         if (! $sent) {
             // The boolean SMS contract cannot distinguish rejection from a lost relay response.
             // Only the private SMS-only caller keeps this bounded challenge usable and never resends it.
@@ -494,6 +509,7 @@ final readonly class OtpIssue
         public ?int $retryAfter = null,
         /** فقط برای شماره‌های آزمایشی — روی شماره‌های واقعی همیشه null است */
         public ?string $debugCode = null,
+        public bool $viaBale = false,
     ) {}
 
     public static function fail(string $error, ?int $retryAfter = null): self
