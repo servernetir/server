@@ -31,6 +31,7 @@ return [
     'notice' => 'Les prix sont régulièrement actualisés à partir de devis vérifiés et des taux de change. La livraison dépend de la confirmation du fournisseur et peut prendre plusieurs jours ouvrables ou davantage. La commande nécessite la vérification de l’identité et de l’éligibilité.',
     'checkout' => 'Serveur GPU dédié : location mensuelle et frais uniques de mise en service. Le premier paiement et les renouvellements suivent le devis vérifié et le taux de change à la date de facturation.',
     'accept' => 'J’accepte : la livraison suit le paiement et la confirmation du fournisseur. Sans renouvellement après les rappels, le serveur sera résilié à la fin de la période payée et ses données seront définitivement supprimées. Je suis responsable des sauvegardes. Mon usage respecte les règles applicables et les conditions d’éligibilité.',
+    'direct' => 'Je suis la personne qui utilisera ce serveur. Je réside et utilise ce service uniquement dans le pays :country pour mes propres activités civiles. Je ne partagerai pas mon accès et signalerai tout changement avant de poursuivre mon utilisation.',
     'gate_error' => 'Ce service est réservé aux clients vérifiés et éligibles. Contactez le support pour une vérification.',
     'price_changed' => 'Le prix, les caractéristiques ou la disponibilité ont changé ou ne sont pas confirmés. Actualisez la page et vérifiez le devis.',
     'terms_error' => 'Vous devez accepter les conditions du serveur dédié.',

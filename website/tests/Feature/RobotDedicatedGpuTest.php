@@ -311,6 +311,55 @@ class RobotDedicatedGpuTest extends TestCase
         $this->assertSame($before, $peer->fresh()->getRawOriginal());
     }
 
+    public function test_next_idle_minute_reprices_gpu_monthly_and_setup_in_all_locales_after_margin_edits(): void
+    {
+        $plan = $this->sync();
+        $sales = app(RobotGpuSales::class);
+        $pricing = app(\App\Services\Cloud\CloudPricing::class);
+        $initial = [(int) $plan->price_irt, $plan->setupIrt()];
+        $token = $sales->offerToken($plan);
+        $calls = Http::recorded()->count();
+        $this->artisan('cloud:refresh-requested')->assertExitCode(0);
+        $this->assertSame($calls, Http::recorded()->count());
+
+        Setting::put('cloud_margin_pct', '15');
+        $this->assertFalse($sales->freshQuote($plan));
+        $this->assertNull(app(RobotGpuPresentation::class)->cards()[0]['offers'][0]['monthly']);
+        app(\App\Services\Cloud\CatalogRefreshRequests::class)->exclusive(function () {
+            $this->artisan('cloud:refresh-requested')->assertExitCode(0);
+        });
+        $this->assertSame($calls, Http::recorded()->count());
+        $this->assertFalse($sales->freshQuote($plan->refresh()));
+
+        $this->artisan('cloud:refresh-requested')->assertExitCode(0);
+        $plan->refresh();
+        $this->assertTrue($sales->freshQuote($plan));
+        $this->assertNotSame($token, $sales->offerToken($plan));
+        $this->assertGreaterThan($initial[0], (int) $plan->price_irt);
+        $this->assertGreaterThan($initial[1], $plan->setupIrt());
+        $rows = CloudPlan::where('provider', 'hetzner-robot')->whereIn('provider_ref', RobotGpuCatalog::ids())->get();
+        $this->assertCount(9, $rows);
+        foreach ($rows as $row) {
+            $this->assertTrue($sales->freshQuote($row));
+            $this->assertSame($pricing->priceFor((int) $row->cost_eur_cents, 'hetzner')['irt'], (int) $row->price_irt);
+            $this->assertSame($pricing->priceFor((int) $row->setup_eur_cents, 'hetzner')['irt'], $row->setupIrt());
+        }
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $offer = app(RobotGpuPresentation::class)->cards()[0]['offers'][0];
+            $this->assertSame(cloud_price(CloudStoreController::priceForCycle($plan, 'monthly')), $offer['monthly']);
+            $this->assertSame(cloud_price($plan->setupIrt()), $offer['setup']);
+            $this->assertNull($offer['url']);
+        }
+
+        Setting::put('cloud_margin_pct', '5');
+        $this->artisan('cloud:refresh-requested')->assertExitCode(0);
+        $this->assertTrue($sales->freshQuote($plan->refresh()));
+        $this->assertSame($initial, [(int) $plan->price_irt, $plan->setupIrt()]);
+        $this->assertSame(0, $this->purchases);
+        $this->assertSame(0, CloudProviderOperation::count());
+    }
+
     public function test_eligibility_requires_documented_end_user_review_and_profile_changes_invalidate_it(): void
     {
         $plan = $this->sync();

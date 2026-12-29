@@ -195,6 +195,7 @@ class SettingsController extends Controller
             'robot_gpu_allowed_countries' => ['nullable', 'string', 'max:240', 'regex:/^[A-Za-z]{2}(?:\s*,\s*[A-Za-z]{2})*$/'],
             'robot_gpu_eligibility_approval' => ['nullable', 'string', 'max:200'],
             'robot_gpu_profile_ids' => ['nullable', 'string', 'max:12000', 'regex:/^[0-9]+(?:\s*,\s*[0-9]+)*$/'],
+            'robot_gpu_direct_check' => ['nullable', 'boolean'],
             'robot_gpu_review_confirmed' => ['nullable', 'boolean'],
             'robot_gpu_expiry_mode' => ['nullable', 'in:terminate'],
             'salad_api_key'      => ['nullable', 'string', 'max:300'],
@@ -520,6 +521,7 @@ class SettingsController extends Controller
                 'robot_gpu' => [
                     'contract_installed' => $ready && \App\Services\Cloud\RobotGpuSales::paidContractInstalled(),
                     'enabled' => $ready && app(\App\Services\Cloud\RobotGpuSales::class)->enabled(),
+                    'direct' => $ready && app(\App\Services\Cloud\RobotGpuSales::class)->directEnabled(),
                     'countries' => $ready ? Setting::get('robot_gpu_allowed_countries', '') : '',
                     'approval' => $ready ? Setting::get('robot_gpu_eligibility_approval', '') : '',
                     'profiles' => $ready ? implode(',', array_keys(app(\App\Services\Cloud\RobotGpuSales::class)->reviewedProfiles())) : '',
@@ -914,11 +916,14 @@ class SettingsController extends Controller
                 ! $robotCredentialsChanged && filled($data['robot_gpu_eligibility_approval'] ?? null)
                     && $request->boolean('robot_gpu_review_confirmed')
             );
+            $sales = app(\App\Services\Cloud\RobotGpuSales::class);
+            $sales->setDirectCheck(! $robotCredentialsChanged && $request->boolean('robot_gpu_direct_check'));
             Setting::put('robot_gpu_sales_enabled', ! $robotCredentialsChanged && $request->boolean('robot_gpu_sales_enabled')
-                && filled($data['robot_gpu_allowed_countries'] ?? null)
+                && ($sales->directEnabled() || filled($data['robot_gpu_allowed_countries'] ?? null))
                 && filled($data['robot_gpu_eligibility_approval'] ?? null)
                 && ($data['robot_gpu_expiry_mode'] ?? '') === 'terminate' ? '1' : '0');
         } elseif ($robotCredentialsChanged) {
+            app(\App\Services\Cloud\RobotGpuSales::class)->setDirectCheck(false);
             Setting::put('robot_gpu_sales_enabled', '0');
         }
 

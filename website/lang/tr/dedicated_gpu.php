@@ -31,6 +31,7 @@ return [
     'notice' => 'Fiyatlar doğrulanmış teklif ve döviz kuruyla düzenli güncellenir. Teslimat tedarikçi onayına bağlıdır ve modele göre birkaç iş günü veya daha uzun sürebilir. Sipariş için kimlik doğrulaması ve kullanım uygunluğu gerekir.',
     'checkout' => 'Dedike GPU sunucusu: aylık kira ve bir defalık kurulum ücreti. İlk ödeme ve yenileme fiyatları fatura tarihindeki doğrulanmış teklif ve kura göre hesaplanır.',
     'accept' => 'Koşulları kabul ediyorum: teslimat ödeme ve tedarikçi onayından sonra gerçekleşir. Hatırlatmalara rağmen yenilemezsem ödenen dönem sonunda sunucu iptal edilir ve veriler kalıcı olarak silinir; yedekleme benim sorumluluğumdadır. Kullanımım geçerli kurallara ve satış uygunluğuna uygundur.',
+    'direct' => 'Son kullanıcı benim. Yalnızca :country ülkesinde ikamet ediyor ve hizmeti orada kendi sivil çalışmalarım için kullanıyorum. Erişimi başkasına vermeyeceğim ve kullanıma devam etmeden önce değişiklikleri bildireceğim.',
     'gate_error' => 'Bu hizmet yalnızca kimliği doğrulanmış, uygun müşterilere sunulur. Uygunluk incelemesi için destekle iletişime geçin.',
     'price_changed' => 'Dedike sunucunun fiyatı, özellikleri veya stoku değişti ya da doğrulanamadı. Sayfayı yenileyip teklifi tekrar kontrol edin.',
     'terms_error' => 'Dedike hizmet koşullarını kabul etmelisiniz.',
