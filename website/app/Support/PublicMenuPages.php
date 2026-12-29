@@ -65,6 +65,11 @@ final class PublicMenuPages
             $pages[InternationalMarket::productKey('solution', $slug)] = ['/solutions/'.$slug, 'solution', compact('slug')];
         }
         foreach ($pages as $id => [$path, $route, $params]) {
+            // Localized guides must not recreate the Persian-only VPS route or its alternates.
+            if ($path === '/vps/iran') {
+                unset($pages[$id]);
+                continue;
+            }
             $pages[$id] = ['path' => $path, 'catalog' => 'en.'.$route, 'params' => $params];
         }
 

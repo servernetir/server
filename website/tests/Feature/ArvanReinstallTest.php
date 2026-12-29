@@ -25,7 +25,7 @@ final class ArvanReinstallTest extends TestCase
     use RefreshDatabase;
 
     private const SERVER = 'a2000000-b403-4bb5-8000-649ee0000001';
-    private const REGION = 'ir-tbz-sh1';
+    private const REGION = 'ir-thr-si1';
     private const OLD = 'a2000000-b403-4bb5-8000-649ee0000002';
     private const LOCAL = 'a2000000-b403-4bb5-8000-649ee0000003';
     private const TARGET = 'a2000000-b403-4bb5-8000-649ee0000004';
@@ -70,7 +70,7 @@ final class ArvanReinstallTest extends TestCase
         $this->vm->save();
         $this->flow = app(ArvanReinstall::class);
         Http::fake(function ($request) {
-            $endpoint = '/ecc/v1/regions/'.self::REGION;
+            $endpoint = '/ecc/v1/regions/'.explode(':', $this->vm->provider_ref, 2)[0];
             $server = $endpoint.'/servers/'.self::SERVER;
             $path = parse_url($request->url(), PHP_URL_PATH);
             if ($request->method() === 'GET') {
@@ -124,6 +124,17 @@ final class ArvanReinstallTest extends TestCase
             ->assertDontSee(self::SERVER)->assertDontSee(self::TARGET)->assertDontSee(self::REGION);
         self::assertDoesNotMatchRegularExpression('/arvan|آروان/iu', $page->getContent());
         Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
+
+    public function test_region_without_rebuild_cannot_offer_or_submit_an_install(): void
+    {
+        $this->vm->update(['provider_ref' => 'ir-tbz-sh1:'.self::SERVER]);
+        $this->service->unsetRelation('cloudInstance');
+        $panel = $this->flow->panel($this->service, $this->vm);
+        self::assertSame([], $panel['keys']);
+        self::assertNotEmpty($panel['reinstallToken']);
+        self::assertContains($this->flow->request($this->service, $this->vm, $panel['reinstallToken'], 'rebuild', 'ubuntu-24.04'), ['invalid', 'image']);
+        Http::assertNothingSent();
     }
 
     public function test_owner_rebuilds_same_vm_once_with_fresh_regional_id_and_waits_for_matching_observation(): void
@@ -225,7 +236,11 @@ final class ArvanReinstallTest extends TestCase
 
     public function test_rescue_requires_console_and_only_flips_after_live_confirmation(): void
     {
-        $form = $this->form();
+        $this->vm->update(['provider_ref' => 'ir-tbz-sh1:'.self::SERVER]);
+        $this->service->unsetRelation('cloudInstance');
+        $panel = $this->flow->panel($this->service, $this->vm);
+        self::assertEmpty($panel['keys']);
+        $form = ['reinstall_token' => $panel['reinstallToken']];
         self::assertSame('invalid', $this->flow->request($this->service, $this->vm, $form['reinstall_token'], 'enter'));
         Setting::put('arvan_console_worker_enabled', '1');
         Setting::putSecret('arvan_console_worker_key', str_repeat('a', 64));
