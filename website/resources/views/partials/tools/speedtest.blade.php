@@ -32,11 +32,24 @@
   </div>
 </section>
 
+@php
+  $speedErrors = [
+    'fa' => ['سنجش پینگ انجام نشد. اتصال را بررسی کنید.', 'دانلود کامل نشد. حالت کم‌مصرف را امتحان کنید.', 'ارسال فایل کامل نشد. حالت کم‌مصرف را امتحان کنید.', 'درخواست‌ها موقتاً محدود شده‌اند. یک دقیقه دیگر امتحان کنید.', 'نشست شما منقضی شده است. صفحه را تازه کنید.', 'زمان تست تمام شد. حالت کم‌مصرف را امتحان کنید.'],
+    'en' => ['Ping failed. Check your connection.', 'Download incomplete. Try low data mode.', 'Upload incomplete. Try low data mode.', 'Requests temporarily limited. Retry in one minute.', 'Session expired. Reload this page.', 'Test timed out. Try low data mode.'],
+    'tr' => ['Ping ölçülemedi. Bağlantınızı kontrol edin.', 'İndirme tamamlanmadı. Az veri modunu deneyin.', 'Yükleme tamamlanmadı. Az veri modunu deneyin.', 'Geçici istek sınırı. Bir dakika sonra tekrar deneyin.', 'Oturum sona erdi. Sayfayı yenileyin.', 'Süre doldu. Az veri modunu deneyin.'],
+    'az' => ['Pinq ölçülmədi. Bağlantını yoxlayın.', 'Endirmə tamamlanmadı. Qənaət rejimini sınayın.', 'Yükləmə tamamlanmadı. Qənaət rejimini sınayın.', 'Sorğular məhdudlaşdırılıb. Bir dəqiqə sonra yenidən sınayın.', 'Sessiya bitib. Səhifəni yeniləyin.', 'Vaxt bitdi. Qənaət rejimini sınayın.'],
+    'ru' => ['Не удалось измерить пинг. Проверьте подключение.', 'Скачивание прервано. Попробуйте экономный режим.', 'Отправка прервана. Попробуйте экономный режим.', 'Запросы ограничены. Повторите через минуту.', 'Сеанс истёк. Обновите страницу.', 'Время истекло. Попробуйте экономный режим.'],
+    'fr' => ['Échec du ping. Vérifiez la connexion.', 'Téléchargement incomplet. Essayez le mode économe.', 'Envoi incomplet. Essayez le mode économe.', 'Requêtes limitées. Réessayez dans une minute.', 'Session expirée. Actualisez la page.', 'Délai dépassé. Essayez le mode économe.'],
+    'ar' => ['تعذر قياس زمن الاستجابة. تحقق من الاتصال.', 'لم يكتمل التنزيل. جرّب وضع توفير البيانات.', 'لم يكتمل الرفع. جرّب وضع توفير البيانات.', 'الطلبات محدودة مؤقتًا. أعد المحاولة بعد دقيقة.', 'انتهت الجلسة. أعد تحميل الصفحة.', 'انتهت المهلة. جرّب وضع توفير البيانات.'],
+  ];
+  $speedMessages = array_combine(['pingError', 'downError', 'upError', 'limited', 'session', 'timedOut'], $speedErrors[app()->getLocale()] ?? $speedErrors['en']);
+@endphp
 <script>
 window.SPT_META = {
   fa: {{ $isFa ? 'true' : 'false' }},
   i18n: {
-    again: @json(__('ui.tl_spt_again')), generic: @json(__('ui.chat_error')),
+    ...@json($speedMessages),
+    again: @json(__('ui.tl_spt_again')),
     phasePing: @json(__('ui.tl_spt_ph_ping')), phaseDown: @json(__('ui.tl_spt_ph_down')), phaseUp: @json(__('ui.tl_spt_ph_up')),
   },
 };

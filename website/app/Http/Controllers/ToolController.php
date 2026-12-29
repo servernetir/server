@@ -136,9 +136,8 @@ class ToolController extends Controller
         $bytes = $mb * 1048576;
 
         return response()->stream(function () use ($bytes) {
-            $chunk = random_bytes(262144);
             for ($sent = 0; $sent < $bytes; $sent += 262144) {
-                echo $chunk;
+                echo random_bytes(262144);
                 if (ob_get_level() > 0) {
                     @ob_flush();
                 }
@@ -147,9 +146,7 @@ class ToolController extends Controller
         }, 200, [
             'Content-Type'      => 'application/octet-stream',
             'Content-Length'    => (string) $bytes,
-            'Cache-Control'     => 'no-store',
-            // فشرده‌سازی/بافر میانی زمان‌سنجی را بی‌معنا می‌کند
-            'Content-Encoding'  => 'identity',
+            'Cache-Control'     => 'no-store, no-transform',
             'X-Accel-Buffering' => 'no',
         ]);
     }

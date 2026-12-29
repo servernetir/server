@@ -105,6 +105,7 @@ import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
 import tool_labels_scope as tool_labels
 import tool_suite_scope as tool_suite
+import speedtest_transfer_scope as speedtest_transfer
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
@@ -282,6 +283,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        flow_route.RELEASE,
                                        tool_labels.RELEASE,
                                        tool_suite.RELEASE,
+                                       speedtest_transfer.RELEASE,
                                        tool_accuracy.RELEASE,
                                        tool_insights.RELEASE,
                                        trading_vps.RELEASE,

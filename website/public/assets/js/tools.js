@@ -747,18 +747,35 @@
     const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
     const speed = (size, ms) => Math.round(size * 8 / Math.max(1, ms) / 100) / 10;
     const advance = () => { if (progress) progress.value++; };
+    // Keep each burst below the shared server's per-page limit. Idle time
+    // between phases and consecutive tests is excluded from throughput.
+    let finishedAt = -Infinity;
+    function waitForWindow() {
+      const signal = controller.signal;
+      const delay = 2200 - (performance.now() - finishedAt);
+      if (signal.aborted) return Promise.reject(signal.reason);
+      if (delay <= 0) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const abort = () => { clearTimeout(id); reject(signal.reason); };
+        const id = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, delay);
+        signal.addEventListener('abort', abort, {once:true});
+      });
+    }
     async function checked(url, options = {}) {
       const r = await fetch(url, {cache:'no-store', signal:controller.signal, ...options});
-      if (!r.ok || r.redirected) throw new Error('transfer');
+      if (!r.ok || r.redirected) {
+        r.body?.cancel().catch(() => {});
+        throw Object.assign(new Error('transfer'), {status:r.status});
+      }
       return r;
     }
     async function pingPhase() {
       const samples = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 3; i++) {
         const start = performance.now();
         const response = await checked(sptBtn.dataset.ping + '?t=' + i);
         if (response.status !== 204) throw new Error('ping');
-        if (i > 0) samples.push(performance.now() - start);
+        samples.push(performance.now() - start);
         advance();
       }
       const ping = median(samples);
@@ -814,34 +831,48 @@
       const short = !!lite?.checked;
       if (lite) lite.disabled = true;
       if (stop) stop.hidden = false;
-      if (progress) { progress.max = short ? 10 : 14; progress.value = 0; progress.hidden = false; }
+      if (progress) { progress.max = short ? 5 : 7; progress.value = 0; progress.hidden = false; }
       if (previous && last) { previous.querySelector('bdi').textContent = last; previous.hidden = false; }
       errBox.hidden = true;
       spin(sptBtn, true);
       result.hidden = false;
       note.hidden = true;
       ids.forEach(id => set(id, null));
+      let current = T.pingError;
       try {
         phase(T.phasePing);
+        await waitForWindow();
         await pingPhase();
+        current = T.downError;
         phase(T.phaseDown);
-        await downPhase(short ? [2] : [2,8,16]);
+        finishedAt = performance.now();
+        await waitForWindow();
+        await downPhase(short ? [2] : [10,16]);
+        current = T.upError;
         phase(T.phaseUp);
-        await upPhase(short ? [1] : [1,4,6]);
+        finishedAt = performance.now();
+        await waitForWindow();
+        await upPhase(short ? [1] : [5,6]);
         if (controller.signal.aborted) throw new Error('cancelled');
         const values = ids.map(id => document.getElementById(id).textContent);
         last = (short ? '3' : '37') + ' MiB · ↔ ' + values[0] + ' ms · ± ' + values[1] + ' ms · ↓ ' + values[2] + ' Mbps · ↑ ' + values[3] + ' Mbps';
         note.hidden = false;
         sptBtn.querySelector('.tsb-label').textContent = T.again;
-      } catch {
+      } catch (error) {
         if (expired || !controller.signal.aborted) {
-          errBox.textContent = T.generic;
+          errBox.textContent = expired ? T.timedOut : error?.status === 419 ? T.session :
+            [403,405,429].includes(error?.status) ? T.limited : current;
+          if (current === T.downError) set('spt-down', null);
+          if (current === T.upError) set('spt-up', null);
+          result.hidden = current === T.pingError;
           errBox.hidden = false;
+        } else {
+          ids.forEach(id => set(id, null));
+          result.hidden = true;
         }
-        ids.forEach(id => set(id, null));
-        result.hidden = true;
         if (progress) progress.hidden = true;
       } finally {
+        finishedAt = performance.now();
         clearTimeout(timer);
         controller = null;
         phase('');

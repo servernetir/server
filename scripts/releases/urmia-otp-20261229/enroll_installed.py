@@ -22,14 +22,14 @@ RELEASE = 'urmia-otp-20261229'
 NEW = {RELEASE + '-profile.json', 'urmia_otp_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "c5b5352865fcd8cf73ec38cc834a4ce74b272752342f26b00e0cfc3e7eda0ea6",
-    "transaction.py": "76febb202d353af66f5cd4fe440190559e8dd0bce1b9f8b349f2195fc17f48d1",
-    "release_operator.py": "2863ffe0de64e8341f45abd1e018b7fd9f0b12601765c4cc501ce1079fb98b8e"
+    "bundle.py": "7e69f56bdf7318dbdb371664f3f2e7f77e2a67438560380abf968868dd125d0f",
+    "transaction.py": "9a08e16d71f74e9afc0174e0ff1d2bd89812c0f7844f5d1dfa610328b1e71c7f",
+    "release_operator.py": "4db7c18893f835df833229e236f46c8142a8121e55298ce322ee8162afc73707"
 }
 AFTER = {
-    "bundle.py": "e45d296e5eb435349d4735a4de202eeaab0b6183eb1735cb145a0f3fc478a569",
-    "transaction.py": "612e924f6ad17e173a2e01726f3c877f071bbb97b68ad3d989a2e99b103c18c2",
-    "release_operator.py": "646cc8d9112ac6864bc1af45a13c2d7e779db129d73c1c17e65877ad639b5e2b",
+    "bundle.py": "9e0f6dd661c50843f0a68d9004a4b7455c12cfe28ba9c57190bc06cbe9353d9f",
+    "transaction.py": "bd3f1862eec930291736b57e1725fd1dd942fd953545af1e7b1e1e21d0468659",
+    "release_operator.py": "350f8341f57f5a3831d7d80a0ce93883aee839411219f488dd04b7b0e4b7e266",
     "urmia-otp-20261229-profile.json": "67749000edf3894a1e26e9a80255273016db2d9b7ab12f295647cf3205750180",
     "urmia_otp_scope.py": "3282b25d183e6858029b000a6511fbfbb4a1a096ecd6819d4954af4381d3a3a3"
 }
