@@ -92,6 +92,10 @@ class NotificationCoverageTest extends TestCase
                 // `DomainRegistrar::announce()`) — مهم این است که کلیدِ ادبی
                 // در یک فراخوانِ **اعلان** ظاهر شود، نه اینکه حتماً `fire` باشد.
                 || preg_match('~->announce\(\s*[\'"]'.$q.'[\'"]~', $code)
+                // The birthday outbox must call the approved SMS pattern directly.
+                // hasPattern checks and unrelated string literals are not send calls.
+                || ($key === 'birthday_surprise'
+                    && preg_match('~->sendPattern\(\s*\$customer->phone,\s*[\'"]'.$q.'[\'"]\s*,~', $code))
                 || ($key === 'otp' && preg_match('~->sendOtp\(~', $code))
                 /*
                 | ⚠️ `CloudMeterHourly` بسته‌بندیِ محلیِ خودش را دارد
