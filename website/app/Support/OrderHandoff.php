@@ -61,7 +61,7 @@ class OrderHandoff
     /** URLِ کاملِ تحویل به console برای یک دوره (sid/ref را مرورگر اضافه می‌کند). */
     public static function url(string $sku, string $cycle): string
     {
-        return console_lroute('account.order', $sku).'?'.http_build_query(self::params($sku, $cycle));
+        return url()->query(console_lroute('account.order', $sku), self::params($sku, $cycle));
     }
 
     /**

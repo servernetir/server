@@ -235,6 +235,11 @@ class StoreController extends Controller
         // مبلغِ دوره در لحظهٔ سفارش قفل می‌شود؛ تغییرِ بعدیِ تخفیف‌ها یا نرخِ ارز
         // این سرویس و تمدیدهایش را عوض نمی‌کند.
         $cyclePrice = $product->priceForCycle($cycle, $country);
+        if (\App\Support\HostingCheckout::managed($product)
+            && ($cyclePrice <= 0 || blank($product->plan) || ! $server?->isAutoProvisioned()
+                || ! $server->canAcceptNew() || $server->type !== $product->hostingServerType())) {
+            return back()->withInput()->withErrors(['country' => __('ui.stf_cap_full')]);
+        }
         if ($product->isStorageCatalogProduct() && ($cyclePrice <= 0 || $server === null)) {
             return back()->withErrors(__('customer-flow.setup'));
         }

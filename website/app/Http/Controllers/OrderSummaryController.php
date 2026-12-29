@@ -171,25 +171,10 @@ class OrderSummaryController extends Controller
             'metaDesc'    => __('ui.os_meta_desc', ['name' => $product->displayName(), 'price' => cloud_price($lowest)]),
         ]);
 
-        return \App\Support\HostingQuote::present($summary);
+        return \App\Support\HostingCheckout::present($summary);
     }
 
-    /**
-     * آیا در زبانِ جاری **فروشِ فعال** داریم؟
-     *
-     * 🔴 ممیزی نهم (قلم ۴): بازارِ اروپا به «حضور و اعتبار» تنزل کرد.
-     *
-     * دلیلش حقوقی است نه بازاریابی: بدونِ DPA و مادهٔ ۲۸ GDPR، فروش به مشتریِ
-     * اروپایی یک نقصِ قراردادی روی **هر معاملهٔ B2B** است — به‌علاوهٔ نبودِ
-     * بیانیهٔ محلِ نگهداریِ داده، رضایتِ کوکی، و نوبتِ پشتیبانیِ اروپایی.
-     *
-     * ⚠️ صفحات و قیمتِ یورویی **می‌مانند**: سرمایهٔ entity و AEO هستند و
-     * قیمتِ شفاف با اسکیما هم‌راستاست. فقط مسیرِ پرداخت بسته می‌شود.
-     *
-     * ⚠️ دروازهٔ بازفعال‌سازی (تصمیمِ آگاهانه، نه این‌جا): DPA + فهرستِ
-     * subprocessor مادهٔ ۲۸ · بیانیهٔ محلِ داده · رضایتِ کوکی · نمایندهٔ مادهٔ
-     * ۲۷ · معادلِ KVKK برای ترکی. تا آن روز این متد `false` می‌مانَد.
-     */
+    /** Default for unrelated catalogues. Managed hosting is evaluated separately by HostingCheckout. */
     private function sellsInCurrentLocale(): bool
     {
         return app()->getLocale() === 'fa';
@@ -212,6 +197,19 @@ class OrderSummaryController extends Controller
 
         $cycles = array_keys((array) config('billing.cycles', []));
         $cycle = (string) $request->query('cycle', '');
+
+        $hosting = \App\Support\HostingCheckout::family($sku) !== null;
+        if ($hosting) {
+            $order = Product::where('slug', $sku)->where('is_active', true)->firstOrFail();
+            abort_unless(\App\Support\HostingCheckout::managed($order), 404);
+            // Recheck availability even if the customer followed a cached product link.
+            if (! in_array($cycle, $order->orderCycles(), true) || $order->priceForCycle($cycle) <= 0
+                || ! \App\Support\HostingCheckout::available($order)) {
+                return redirect()->to(lroute('order.summary', $sku), 302, [
+                    'Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex',
+                ]);
+            }
+        }
 
         if (! in_array($cycle, array_merge($cycles, ['once']), true)) {
             $cycle = (string) config('billing.default_cycle', 'monthly');
@@ -241,6 +239,9 @@ class OrderSummaryController extends Controller
         ]);
 
         $url = OrderHandoff::url($sku, $cycle);
+        if ($hosting && ($language = \App\Support\HostingCheckout::language())) {
+            $url = url()->query($url, ['panel_lang' => $language]);
+        }
         $extra = array_filter(['sid' => $sid, 'ref' => $ref]);
 
         if ($extra !== []) {

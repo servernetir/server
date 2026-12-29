@@ -20,14 +20,18 @@
 @section('content')
 @php /* فقط €/لاتین ltr می‌گیرد؛ برای فارسی اصلاً صفت نمی‌نویسیم */ $ltr = $isFa ? '' : 'dir="ltr"'; @endphp
 
+@if($hostingCheckout ?? false)
+  @include('partials.hosting-layout')
+  <div class="hs-summary">
+@endif
 <section class="hero hero-sub">
   <div class="container">
     <div class="hero-sub-inner">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.os_badge') }}</span></span>
-      <h1 class="reveal" style="transition-delay:.08s">{{ ($hostingQuote ?? false) ? $metaTitle : __('ui.os_h1', ['name' => $product->displayName()]) }}</h1>
-      <p class="lead reveal" style="transition-delay:.16s">{{ ($hostingQuote ?? false) ? $metaDesc : __('ui.os_sub') }}</p>
+      <h1 class="reveal" style="transition-delay:.08s">{{ ($hostingCheckout ?? false) ? $metaTitle : __('ui.os_h1', ['name' => $product->displayName()]) }}</h1>
+      <p class="lead reveal" style="transition-delay:.16s">{{ ($hostingCheckout ?? false) ? $metaDesc : __('ui.os_sub') }}</p>
       {{-- نوارِ پیشرفتِ مشترک دو دامنه: جهشِ دامنه را به «یک گام» تبدیل می‌کند --}}
-      @unless($hostingQuote ?? false)
+      @unless(($hostingCheckout ?? false) && !$sells)
       <ol class="os-steps reveal" aria-label="{{ __('ui.os_steps_label') }}">
         <li class="on" aria-current="step">{{ __('ui.os_step1') }}</li><li>{{ __('ui.os_step2') }}</li><li>{{ __('ui.os_step3') }}</li><li>{{ __('ui.os_step4') }}</li>
       </ol>
@@ -109,7 +113,7 @@
         @endif
         @endif
       </ul>
-@unless($sells ?? true)
+@if(!($sells ?? true) || (($hostingCheckout ?? false) && !$isFa))
       {{-- 🔴 ممیزی نهم (قلم ۴): بیانیهٔ صادقانهٔ محلِ داده و نبودِ DPA.
            جایش عمداً همین‌جاست نه فقط صفحهٔ اصلی: خریدارِ اروپایی این تصمیم
            را روی صفحهٔ سفارش می‌گیرد، و فهمیدنش **بعد** از پرداخت یعنی
@@ -118,7 +122,7 @@
         <b>{{ __('ui.eu_data_title') }}</b>
         <p>{{ __('ui.eu_data_body') }}</p>
       </div>
-      @endunless
+      @endif{{-- data terms --}}
 
       {{-- کارتِ جمع — روی موبایل به پایینِ صفحه می‌چسبد؛ مقدارِ اولیه سمتِ سرور --}}
       <div class="os-total">
@@ -126,15 +130,24 @@
           <small>{{ $setup > 0 ? __('ui.os_first_label') : __('ui.os_total_label') }} · <span id="os-cycle-name">{{ $defaultRow['label'] }}</span></small>
           <b id="os-total" {!! $ltr !!}>{{ cloud_price($setup > 0 ? $defaultRow['first'] : $defaultRow['grand']) }}</b>
         </div>
-        <a class="btn btn-primary" id="os-cta" href="{{ $defaultRow['href'] }}" rel="nofollow" @if($hostingQuote ?? false) data-growth-cta="consultation" data-growth-placement="hosting_quote" @endif>
+        @if(($hostingCheckout ?? false) && !$sells)
+        <p role="status">{{ __('hosting-store.unavailable') }}</p>
+        @else
+        <a class="btn btn-primary" id="os-cta" href="{{ $defaultRow['href'] }}" rel="nofollow">
           <span id="os-cta-text">@if($sells ?? true){{ __('ui.os_cta_dynamic', ['cycle' => $defaultRow['label'], 'total' => cloud_price($setup > 0 ? $defaultRow['first'] : $defaultRow['grand'])]) }}@else{{ __('ui.os_cta_quote') }}@endif</span><svg class="icon dir" style="width:16px;height:16px"><use href="#i-arrow"/></svg>
         </a>
+        @endif{{-- order capacity --}}
       </div>
-      <p class="os-login">{{ ($hostingQuote ?? false) ? __('hosting-quote.note') : __('ui.os_saved_note') }}</p>
+      @if(($hostingCheckout ?? false) && !$sells)
+        <a class="os-login" href="{{ lroute('hosting', $product->group) }}#pricing">{{ __('hosting-store.choose') }}</a>
+      @else
+      <p class="os-login">{{ ($hostingCheckout ?? false) ? __('hosting-store.confirm') : __('ui.os_saved_note') }}</p>
+      @endif{{-- order note --}}
     </form>
 
   </div>
 </section>
+@if($hostingCheckout ?? false)</div>@endif
 
 <style>
 .os-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;list-style:none;padding:0;margin:18px 0 0;font-size:12.5px;color:var(--muted)}
@@ -176,7 +189,7 @@ html[data-theme="light"] .os-total{background:#fff}
     'beacon'  => lroute('api.funnel'),
     'sku'     => $product->slug,
     'first'   => $setup > 0,
-    'hostingQuote' => $hostingQuote ?? false,
+    'canCheckout' => $sells ?? true,
     'ourHost' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),
   ];
 @endphp
@@ -232,12 +245,12 @@ html[data-theme="light"] .os-total{background:#fff}
   function apply(r, fromUser) {
     radios.forEach(function (x) { x.closest('.os-opt').classList.toggle('on', x === r); });
     var amount = cfg.first ? r.dataset.first : r.dataset.total;
-    cta.href = r.dataset.href + '&sid=' + sid + '&ref=' + ref;
+    if (cta) cta.href = r.dataset.href + '&sid=' + sid + '&ref=' + ref;
     // ⚠️ در زبانِ بی‌فروش، مقصد فرمِ استعلام است و پارامترهای سبد بی‌معنی
-    if (!SELLS) cta.href = r.dataset.href;
+    if (cta && !SELLS) cta.href = r.dataset.href;
     total.textContent = amount;
     name.textContent = r.dataset.label;
-    ctaText.textContent = SELLS
+    if (ctaText) ctaText.textContent = SELLS
       ? cfg.cta.replace(':cycle', r.dataset.label).replace(':total', amount)
       : QUOTE_TEXT;
     if (fromUser) {
@@ -253,9 +266,9 @@ html[data-theme="light"] .os-total{background:#fff}
 
   beacon('order_summary_view', {});
   var t0 = Date.now();
-  cta.addEventListener('click', function () {
+  if (cta) cta.addEventListener('click', function () {
     var r = document.querySelector('#os-form input[name="cycle"]:checked');
-    if (!cfg.hostingQuote) {
+    if (cfg.canCheckout) {
       beacon('checkout_click', { cycle_at_click: r ? r.value : '', time_on_page: Math.round((Date.now() - t0) / 1000) });
     }
   });

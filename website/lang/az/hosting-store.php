@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'choose' => 'Planları müqayisə edin',
+    'order' => ':plan sifariş et',
+    'next' => 'Növbəti plan',
+    'prev' => 'Əvvəlki plan',
+    'explore' => 'Planı nəzərdən keçirin',
+    'unavailable' => 'Bu plan üçün hazırda uyğun resurs yoxdur. Başqa plan seçin və ya daha sonra yoxlayın.',
+    'delivery' => 'Ödəniş təsdiqləndikdən sonra quraşdırma avtomatik başlayır. Xidmət hazır olduqda giriş məlumatları paneldə görünür.',
+    'monthly' => 'Ayda :price məbləğindən başlayır',
+    'description' => 'Django və Flask üçün SSH, virtual mühit və MySQL dəstəyi olan Python hostinqi ayda :price məbləğindən başlayır. Planları müqayisə edin və avtomatik quraşdırma ilə sifariş verin.',
+    'planhint' => 'Resursları və aylıq qiyməti görmək üçün plan seçin.',
+    'launch' => 'Plan seçimindən işə salınmaya',
+    'setup' => 'Mövcud məkanlardan birini seçin və domeninizi daxil edin və ya təklif olunan seçimlərdən istifadə edin.',
+    'confirm' => 'Ödənişdən əvvəl müddəti və hesabın yekun məbləğini yoxlayın. Qiymət məkana görə dəyişə bilər.',
+    'studio' => 'Seçim bələdçisi',
+    'python' => 'Sınaq mühitini də nəzərə alın. Əsas sayt və sınaq nüsxəsi üçün iki tətbiq yeri lazımdır. Hər ikisi işləyərkən ən yüksək yaddaş sərfini ölçün. WebSocket və ya daimi proses üçün VPS seçin.',
+    'linux' => 'Sayt fayllarının, verilənlər bazasının və poçt qutularının həcmini toplayın. Yeniləmələr zamanı jurnallar və müvəqqəti fayllar üçün yer saxlayın.',
+    'wordpress' => 'Media kitabxanası və sınaq nüsxəsinin həcmini nəzərə alın. Köçürmədən əvvəl əlavələrə lazım olan PHP versiyasını yoxlayın.',
+    'woocommerce' => 'Ən çox sifariş verilən saatları əsas götürün. Məhsul səhifələri keşdə olsa belə, səbət və ödənişlər prosessor və yaddaş tələb edir.',
+    'email' => 'Poçt qutularının sayını hər qutu üçün lazım olan yerə vurun. MX qeydlərini dəyişməzdən əvvəl məktubları köçürün, göndərmə və qəbulu sınayın.',
+    'storage_setup' => 'Yaddaş tutumunu seçin və ehtiyat nüsxələrin saxlanacağı yeri yoxlayın. Bu paket üçün domen lazım deyil.',
+    'download' => 'Yaddaş tutumunu seçmək üçün faylların həcmini toplayın. Trafiki hesablamaq üçün faylın orta həcmini gözlənilən endirmə sayına vurun.',
+    'backup' => 'İlk tam nüsxənin və saxlanan dəyişikliklərin həcmini hesablayın. Ötürmə protokolunu yoxlayın və bərpanı sınayın.',
+    'windows' => 'Tətbiq üçün tələb olunan .NET versiyasını və verilənlər bazasını yoxlayın. Domeni köçürməzdən əvvəl məkanı və sifariş şərtlərini dəqiqləşdirin.',
+    'reseller' => 'Müştəri hesablarının sayını və ümumi yaddaş tələbini hesablayın. Köçürmədən əvvəl idarəetmə panelinin uyğunluğunu yoxlayın.',
+];

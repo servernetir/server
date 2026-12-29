@@ -324,6 +324,15 @@ class Product extends Model
             return null;
         }
 
+        // These catalogues also have legacy shared/reseller rows. Their drivers
+        // must win over the generic Linux panel, including on a stale form POST.
+        if ($this->group === 'backup' && \App\Support\HostingCheckout::managed($this)) {
+            return 'hetzner_storage';
+        }
+        if ($this->group === 'reseller-directadmin') {
+            return 'directadmin';
+        }
+
         if (in_array($this->group, ['windows', 'reseller-windows'], true)) {
             return 'plesk';
         }
@@ -361,12 +370,25 @@ class Product extends Model
         }
 
         $panelType = $this->hostingServerType();
+        $automated = \App\Support\HostingCheckout::managed($this);
+        if ($automated && $panelType === 'hetzner_storage') {
+            $target = $this->server;
+            $country = strtoupper((string) $target?->country);
+            $allowed = array_map('strtoupper', (array) $this->locations);
+            if ($target?->type !== $panelType || ! $target->canAcceptNew() || ! $target->isAutoProvisioned()
+                || $country !== 'DE' || ($allowed && ! in_array($country, $allowed, true))
+                || ! app(HetznerStorageCosts::class)->offerForBilling((string) $this->plan)) {
+                return [];
+            }
+
+            return [$country];
+        }
         $available = $panelType === null ? Server::availableCountries() : Server::query()
             ->where('type', $panelType)
             ->where('status', 'active')
             ->whereNotNull('country')
             ->get()
-            ->filter(fn (Server $server) => $server->canAcceptNew())
+            ->filter(fn (Server $server) => $server->canAcceptNew() && (! $automated || $server->isAutoProvisioned()))
             ->map(fn (Server $server) => strtoupper((string) $server->country))
             ->unique()
             ->values()
@@ -393,6 +415,10 @@ class Product extends Model
         }
 
         $panelType = $this->hostingServerType();
+        if ($panelType === 'hetzner_storage') {
+            return $this->server;
+        }
+        $automated = \App\Support\HostingCheckout::managed($this);
 
         return $panelType === null ? Server::pickForCountry($country) : Server::query()
             ->where('type', $panelType)
@@ -400,7 +426,7 @@ class Product extends Model
             ->whereRaw('UPPER(country) = ?', [strtoupper($country)])
             ->orderBy('active_accounts')
             ->get()
-            ->first(fn (Server $server) => $server->canAcceptNew());
+            ->first(fn (Server $server) => $server->canAcceptNew() && (! $automated || $server->isAutoProvisioned()));
     }
 
     /**

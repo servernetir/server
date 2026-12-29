@@ -45,6 +45,10 @@
 {{-- `seo_t` اختیاری است: عنوانِ تبِ مرورگر جای بیشتری برای کلیدواژه دارد تا
      برچسبِ منو، و یکی‌کردنشان یعنی یا منو طولانی می‌شود یا عنوان لاغر. --}}
 @php
+    $storefront = ($category ?? '') === 'hosting' && isset(config('hosting.products')[$slug]);
+    if ($storefront) {
+        $orderable = \App\Support\HostingCheckout::readyPlans($slug, $orderable ?? []);
+    }
     $pythonMonthly = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python'
         ? \App\Support\HostingQuote::pythonPrice($product, $orderable ?? [], $restrictedProducts ?? []) : null;
     $intlPurchase = ($category ?? '') === 'hosting' && ($slug ?? '') === 'python' && in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
@@ -53,7 +57,7 @@
 {{-- `seo_d` هم اختیاری است: متنِ hero برای خواننده نوشته شده (شعاری، بی‌قیمت)،
      ولی دسکریپشنِ نتیجهٔ جست‌وجو باید نیتِ خرید را جواب دهد — «خرید»، «قیمت»،
      «تحویل آنی». Search Console نشان داد CTR صفحاتِ محصول زیرِ ۱٪ است. --}}
-@section('description', $pythonMonthly ? __('hosting-quote.description', ['price' => $pythonMonthly]) : ($intlPurchase ? __('crypto-vps.python_description') : (lc($product)['seo_d'] ?? lc($product)['hero_d'])))
+@section('description', $pythonMonthly ? __('hosting-store.description', ['price' => $pythonMonthly]) : ($intlPurchase ? __('crypto-vps.python_description') : (lc($product)['seo_d'] ?? lc($product)['hero_d'])))
 @if(in_array($category ?? '', ['vps', 'dedicated', 'hosting'], true) && in_array($slug ?? '', ['iran', 'iran-infrastructure'], true))
 @section('faOnly', 'y')
 @endif
@@ -92,7 +96,11 @@
   $sdIsService = in_array($category, ['hosting', 'vps', 'dedicated'], true);
 
   $sdOffers = [];
-  foreach ($product['plans'] as $sdP) {
+  foreach ($product['plans'] as $sdIndex => $sdP) {
+      if ($storefront && (!isset($orderable[$slug.'-'.($sdIndex+1)]) || isset($restrictedProducts[$slug.'-'.($sdIndex+1)])
+          || !empty($sdP['iran_restricted']) || !empty($sdP['quote']))) {
+          continue;
+      }
       if (! ($product['offer_schema'] ?? true) || ($sdP['contact'] ?? false) || ! isset($sdP['irt'])) {
           continue;                      // «تماس بگیرید» قیمت نیست
       }
@@ -179,6 +187,13 @@
 @endif
 <script type="application/ld+json">{!! schema_ld($sdCrumbs, 'BreadcrumbList') !!}</script>
 {{-- ============ HERO ============ --}}
+@if($storefront)
+  @include('partials.hosting-layout')
+  <div class="hs-shop">
+  <section class="hs-hero" @if($intlPurchase) data-purchase="python" @endif>
+    @include('partials.hosting-deck')
+  </section>
+@else
 <section class="hero hero-sub">
   <div class="container sn-product-hero{{ in_array($category, ['hosting','vps']) ? ' sn-product-polish' : '' }}">
     @if(in_array($category, ['hosting','vps']))
@@ -209,6 +224,7 @@
     @include('partials.atlas-product-stage', ['atlasStage'=>in_array($category, ['vps','dedicated']) ? $category : 'hosting'])
   </div>
 </section>
+@endif{{-- end storefront hero --}}
 @if($category === 'hosting' && $slug === 'email')
 @push('head')
 <link rel="stylesheet" href="{{ asset_ver('assets/css/email-showcase.css') }}">
@@ -227,7 +243,11 @@
     <div class="section-head reveal">
       <span class="badge">{{ __('ui.hp_plans_badge') }}</span>
       <h2>{{ __('ui.hp_plans_title') }}</h2>
+      @if($storefront && empty($product['plan_note']))
+      <p>{{ !empty($orderable) ? __('hosting-store.delivery') : __('hosting-store.studio') }}</p>
+      @else
       <p>{{ isset($product['plan_note']) ? lc($product['plan_note']) : __($category === 'domain' ? 'ui.hp_domain_plans_sub' : 'ui.hp_plans_sub') }}</p>
+      @endif{{-- delivery --}}
     </div>
     @php
       // سرورِ مجازی/اختصاصی با پلنِ زنده = **جدولِ کامل**، نه کارت.
@@ -238,12 +258,20 @@
 
     {{-- در نمای جدولی فقط قیمتِ ماهانه ستون دارد. محصول استعلامی هم دوره و
          تخفیف قطعی ندارد؛ انتخاب ماهانه/سالانه برای این حالت‌ها گمراه‌کننده است. --}}
+    @if($storefront)<div class="hs-plan-bar">@endif
     @unless($yearlyOnly || $asTable || ($product['quote_only'] ?? false))
     <div class="bill-toggle reveal" role="group" aria-label="{{ __('ui.cvb_s4') }}">
       <button type="button" class="active" data-bill="monthly">{{ __('ui.bill_monthly') }}</button>
       <button type="button" data-bill="yearly">{{ __('ui.bill_yearly') }}<span class="save">{{ __('ui.bill_save', ['percent' => $isFa ? fa_num(config('billing.cycles.yearly.discount_pct')) : config('billing.cycles.yearly.discount_pct')]) }}</span></button>
     </div>
     @endunless
+    @if($storefront)
+      <div class="hs-plans-nav" hidden>
+        <button type="button" aria-controls="plans" aria-label="{{ __('hosting-store.prev') }}" data-step="-1">←</button>
+        <button type="button" aria-controls="plans" aria-label="{{ __('hosting-store.next') }}" data-step="1">→</button>
+      </div>
+    </div>
+    @endif
     @if($asTable)
     @php
       /*
@@ -474,7 +502,7 @@
     @if(($liveStock ?? null) === false && ! ($product['quote_only'] ?? false))
     <p class="pt-empty reveal">{{ __('ui.hp_stock_out') }}</p>
     @endif
-    <div class="plans {{ count($product['plans']) === 3 ? 'plans-3' : '' }} {{ count($product['plans']) >= 5 ? 'plans-many' : '' }}" id="plans">
+    <div class="plans {{ $storefront ? 'hs-scroll' : '' }} {{ count($product['plans']) === 3 ? 'plans-3' : '' }} {{ count($product['plans']) >= 5 ? 'plans-many' : '' }}" id="plans" @if($storefront) style="--hs-count:{{ max(1,count($product['plans'])) }}" role="region" aria-label="{{ __('hosting-store.choose') }}" tabindex="0" @endif>
       @foreach($product['plans'] as $i => $p)
       @php
         $isContact = $p['contact'] ?? false;
@@ -494,7 +522,7 @@
         // ضمانت)، و فقط دکمهٔ پرداختِ آن صفحه به console می‌رود.
         $storeHref = ($p['order_url'] ?? null)
             ?: (($category === 'hosting')
-                ? (isset($orderable[$orderSlug]) ? \App\Support\HostingQuote::summaryLink($orderSlug) : null)
+                ? (isset($orderable[$orderSlug]) ? \App\Support\HostingCheckout::summaryLink($orderSlug) : null)
                 : (($planHrefs[$i] ?? null) ?: ($cloudStoreHref ?? null)));
       @endphp
       <article class="plan {{ ($p['popular'] ?? false) ? 'popular' : '' }} reveal" style="transition-delay:{{ $i * 80 }}ms">
@@ -524,6 +552,8 @@
         <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}" href="{{ lroute('domain.search') }}">
           <svg class="icon" style="width:15px;height:15px"><use href="#i-search"/></svg>{{ __('ui.dsr_check_btn') }}
         </a>
+        @elseif($storefront && ($isContact || (!$storeHref && !isset($p['route']))))
+        <p class="hs-unavailable">{{ __('hosting-store.unavailable') }}</p>
         @elseif($isContact)
         <a class="btn btn-glass" href="tel:{{ $contact['phone_link'] }}" data-growth-cta="consultation" data-growth-placement="plans"><svg class="icon" style="width:15px;height:15px"><use href="#i-phone"/></svg>{{ __('ui.hp_consult') }}</a>
         @elseif(isset($p['route']))
@@ -539,7 +569,7 @@
         <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}"
            href="{{ lroute($p['route'][0], $p['route'][1] ?? []) }}">{{ lc($p['cta'] ?? []) ?: __('ui.choose') }}</a>
         @elseif($storeHref)
-        <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}" href="{{ $storeHref }}">{{ $category === 'hosting' && ! $isFa && empty($p['order_url']) && \App\Support\HostingQuote::supports($orderSlug) ? __('hosting-quote.compare') : __('ui.choose') }}</a>
+        <a class="btn {{ ($p['popular'] ?? false) ? 'btn-primary' : 'btn-glass' }}" href="{{ $storeHref }}" @if($storefront) data-hosting-order @endif>{{ $storefront ? __('hosting-store.order', ['plan' => $p['name']]) : __('ui.choose') }}</a>
         @else
         {{-- 🔴 این‌جا قبلاً دو شاخهٔ `buy_url()` بود که به سبدِ WHMCSِ بیرونی
              می‌رفتند. خزندهٔ لینکِ ممیزیِ سوم (مرداد ۱۴۰۵) نشان داد آن مقصد
@@ -575,6 +605,9 @@
   </div>
 </section>
 
+@if($storefront)
+  @include('partials.hosting-controls')
+@endif
 @if($category === 'hosting' && in_array($slug, ['linux', 'wordpress', 'woocommerce', 'python', 'email', 'backup', 'windows'], true))
   @include('partials.order-checks', [
     'orderKind' => $slug === 'windows' ? 'windows' : 'hosting',
@@ -814,5 +847,6 @@
 @if(($category === 'hosting' && $slug === 'python') || ($category === 'cloud' && $slug === 'n8n') || ($category === 'vps' && $slug === 'gpu'))
 @include('partials.growth-cta')
 @endif
+@if($storefront ?? false)</div>@endif
 @endsection
 
