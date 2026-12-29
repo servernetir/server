@@ -70,7 +70,7 @@ final class ArvanReinstallTest extends TestCase
         $this->vm->save();
         $this->flow = app(ArvanReinstall::class);
         Http::fake(function ($request) {
-            $endpoint = '/ecc/v1/regions/'.self::REGION;
+            $endpoint = '/ecc/v1/regions/'.explode(':', $this->vm->provider_ref, 2)[0];
             $server = $endpoint.'/servers/'.self::SERVER;
             $path = parse_url($request->url(), PHP_URL_PATH);
             if ($request->method() === 'GET') {
@@ -236,11 +236,15 @@ final class ArvanReinstallTest extends TestCase
 
     public function test_rescue_requires_console_and_only_flips_after_live_confirmation(): void
     {
-        $form = $this->form();
+        $this->vm->update(['provider_ref' => 'ir-tbz-sh1:'.self::SERVER]);
+        $this->service->unsetRelation('cloudInstance');
+        $panel = $this->flow->panel($this->service, $this->vm);
+        self::assertEmpty($panel['keys']);
+        $form = ['reinstall_token' => $panel['reinstallToken']];
         self::assertSame('invalid', $this->flow->request($this->service, $this->vm, $form['reinstall_token'], 'enter'));
         Setting::put('arvan_console_worker_enabled', '1');
         Setting::putSecret('arvan_console_worker_key', str_repeat('a', 64));
-        Setting::put('arvan_console_worker_socket_path', '/'.self::REGION.'/websockify');
+        Setting::put('arvan_console_worker_socket_path', '/ir-tbz-sh1/websockify');
         self::assertSame('pending', $this->flow->request($this->service, $this->vm, $form['reinstall_token'], 'enter'));
         $this->status = 'RESCUE';
         $this->flow->reconcilePending();
