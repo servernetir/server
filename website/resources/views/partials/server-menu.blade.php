@@ -1,6 +1,13 @@
+@php
+  $smOnConsole = strtolower(request()->getHost()) === 'console.servernet.cloud';
+  $smLocalePrefix = app()->getLocale() === 'fa' ? '' : '/'.app()->getLocale();
+@endphp
 <div class="server-menu" data-server-menu>
   <div class="sm-main">
     <div class="sm-heading"><h3>{{ __('server-menu.choose') }}</h3><span>{{ __('server-menu.all_visible') }}</span></div>
+    @if(!empty($serverMenu['auction']))
+      @include('partials.server-auction-link', ['smAuction' => $serverMenu['auction']])
+    @endif
     <div class="sm-types" aria-label="{{ __('server-menu.type') }}">
       @foreach(['cloud', 'dedicated'] as $smType)
       @if(count($serverMenu[$smType]))
@@ -15,24 +22,25 @@
       <h4 class="sm-fallback-heading">{{ __('server-menu.'.$smType) }}</h4>
       <div class="sm-countries">
         @foreach($serverMenu[$smType] as $smCountry)
-        <a class="sm-country" href="{{ $smCountry['url'] }}" data-country="{{ $smCountry['iso'] }}" data-country-search="{{ $smCountry['search'] }}" aria-label="{{ $smCountry['label'] }}">
+        @php
+          // The console store can generate these public pages on its own host with a fallback English prefix.
+          $smCountryHref = $smCountry['url'];
+          if (preg_match('~^(?:(?:https?:)?//(?:(?:console|www)\.)?servernet\.cloud)?/(?:[a-z]{2}/)?((?:vps|dedicated)/(?:germany|finland)/?(?:[?#].*)?)$~i', $smCountryHref, $smMatch)) {
+              $smCountryHref = $smLocalePrefix.'/'.$smMatch[1];
+              if ($smOnConsole) {
+                  $smCountryHref = \App\Http\Middleware\ConsoleHost::siteUrl($smCountryHref);
+              }
+          }
+        @endphp
+        <a class="sm-country" href="{{ $smCountryHref }}" data-country="{{ $smCountry['iso'] }}" data-country-search="{{ $smCountry['search'] }}" aria-label="{{ $smCountry['label'] }}">
           @include('partials.flag', ['flagSrc' => $smCountry['flag'], 'flagSize' => 20, 'flagEager' => empty($landingPageCss), 'flagEmoji' => null])
           <span>{{ $smCountry['name'] }}</span>
         </a>
         @endforeach
       </div>
       <p class="sm-empty" hidden role="status">{{ __('server-menu.empty') }}</p>
-      @if($smType === 'dedicated' && !empty($serverMenu['auction']))
-        @php $smAuction = $serverMenu['auction']; @endphp
+      @if($smType === 'dedicated' && !empty($serverMenu['auction']) && ($serverMenu['gpu'] || !empty($serverMenu['managed'])))
         <div class="sm-metal-links">
-          <a class="sm-metal-auction" href="{{ $smAuction['url'] }}">
-            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
-            <b>{{ $smAuction['label'] }}</b>
-            @if($smAuction['count'] > 0)
-              <span class="sm-metal-count">{{ app()->getLocale() === 'fa' ? fa_num($smAuction['count']) : $smAuction['count'] }} {{ $smAuction['units'] }}</span>
-            @endif
-            <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg>
-          </a>
           @if($serverMenu['gpu'])
             <a href="{{ $serverMenu['gpu']['url'] }}#gpu-dedicated"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>{{ __('dedicated_gpu.title') }}</a>
           @endif
