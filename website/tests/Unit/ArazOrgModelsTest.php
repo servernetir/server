@@ -37,6 +37,19 @@ final class ArazOrgModelsTest extends TestCase
         $ranking = array_column($gateway->ranking('support'), null, 'model');
         self::assertSame(7.4,$ranking['score-test']['score']);
         self::assertSame('Artificial Analysis · OpenRouter',$ranking['score-test']['source']);
+        $alternative=$this->model->replicate();
+        $alternative->slug='second-test';
+        $alternative->upstream_model='Example/Rating-v2';
+        $alternative->save();
+        $book=app(\App\Services\Ai\PriceBook::class);
+        $book->supersede($alternative, \App\Models\AiModelUnitPrice::UNIT_INPUT, 230_000, currencyCode: 'USD');
+        $book->supersede($alternative, \App\Models\AiModelUnitPrice::UNIT_CACHED_INPUT, 115_000, currencyCode: 'USD');
+        $book->supersede($alternative, \App\Models\AiModelUnitPrice::UNIT_OUTPUT, 400_000, currencyCode: 'USD');
+        $fresh=new Models;
+        $votes=['score-test'=>['count'=>2,'mean'=>7.25],'second-test'=>['count'=>2,'mean'=>9.0]];
+        self::assertSame('second-test',$fresh->ranking('support',$votes)[0]['model']);
+        $votes['score-test']['mean']=8.5;
+        self::assertSame('score-test',$fresh->ranking('support',$votes)[0]['model']);
         Http::assertSentCount(6);
         self::assertTrue(\App\Services\ArazOrg\Benchmarks::aliases()['example/rating']['json']);
     }

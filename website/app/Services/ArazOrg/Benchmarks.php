@@ -21,7 +21,7 @@ final class Benchmarks
     private const WEIGHTS = [
         'renewals' => ['strategy_and_ops'=>4, 'decision'=>3, 'intelligence'=>3],
         'seo'      => ['multilingual'=>4, 'strategy_and_ops'=>3, 'intelligence'=>3],
-        'support'  => ['multilingual'=>5, 'decision'=>2, 'intelligence'=>3],
+        'support'  => ['multilingual'=>5, 'decision'=>2, 'intelligence'=>3, 'strategy_and_ops'=>2],
         'finance'  => ['finance_and_accounting'=>5, 'legal'=>2, 'intelligence'=>3],
         'infra'    => ['engineering'=>4, 'cyber'=>3, 'intelligence'=>3],
         'social'   => ['multilingual'=>4, 'strategy_and_ops'=>4, 'intelligence'=>2],
@@ -171,11 +171,15 @@ final class Benchmarks
         $label = $sources ? implode(' + ', array_keys($sources)).' · OpenRouter' : '';
         $count = $reviews['count'] ?? 0;
         $mean = $reviews['mean'] ?? null;
+        $belowStandard = false;
         if (is_int($count) && $count > 0 && (is_float($mean) || is_int($mean)) && $mean >= 0 && $mean <= 10) {
+            // An external index and a local review do not share a pass threshold.
+            // Two completed tasks below target on average must not improve priority.
+            $belowStandard = $count >= 2 && $mean < 8.5;
             $score = $score === null ? (float) $mean : ($score*10 + $mean*$count)/(10+$count);
             $label = ($label ? $label.' + ' : '').'ServerNet';
         }
 
-        return ['source'=>$label ?: 'پیش‌فرض آراز', 'as_of'=>$asOf, 'score'=>$score === null ? null : round($score, 3)];
+        return ['below_standard'=>$belowStandard, 'source'=>$label ?: 'پیش‌فرض آراز', 'as_of'=>$asOf, 'score'=>$score === null ? null : round($score, 3)];
     }
 }
