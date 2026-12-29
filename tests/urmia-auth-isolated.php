@@ -40,12 +40,22 @@ $db->schema()->create('otp_challenges', function ($t) {
     $t->string('code_hash');$t->integer('attempts')->default(0);$t->integer('resends')->default(0);
     $t->string('ip')->nullable();$t->timestamp('expires_at');$t->timestamp('verified_at')->nullable();$t->timestamps();
 });
-final class FakeUrmiaSms implements SmsSender {
+final class FakeUrmiaSms implements SmsSender, \App\Services\Sms\SupportsPatterns {
     public array $codes=[]; public bool $throw=false; public bool $negative=false; public bool $associationBeforeSend=true; public bool $checkAssociation=true;
     public function enabled():bool{return true;}
     public function name():string{return 'isolated-fixture';}
     public function send(string $mobile,string $text):bool{throw new RuntimeException('free-text forbidden');}
-    public function sendOtp(string $mobile,string $code):bool{if($this->checkAssociation){$last=\App\Models\OtpChallenge::where('destination',$mobile)->latest('id')->first();$found=false;foreach(\Illuminate\Support\Facades\DB::table('urmia_auth_requests')->get() as $row){$entry=json_decode($row->payload,true);if(($entry['otp_id']??null)===$last->id)$found=true;}$this->associationBeforeSend=$this->associationBeforeSend&&$found;}$this->codes[]=$code;if($this->throw)throw new RuntimeException('unknown network outcome');return !$this->negative;}
+    public function hasPattern(string $event):bool{return $event==='urmia_city_otp';}
+    public function sendPattern(string $mobile,string $event,array $values):?bool{
+        expect($this->hasPattern($event) && $this->checkAssociation,'only Urmia requests use the city pattern');
+        expect(array_keys($values)===['code'] && preg_match('/^[0-9]{6}$/D',$values['code']),'city uses a single six-digit code variable');
+        return $this->record($mobile,$values['code']);
+    }
+    public function sendOtp(string $mobile,string $code):bool{
+        expect(!$this->checkAssociation,'city delivery must never use generic OTP');
+        return $this->record($mobile,$code);
+    }
+    private function record(string $mobile,string $code):bool{if($this->checkAssociation){$last=\App\Models\OtpChallenge::where('destination',$mobile)->latest('id')->first();$found=false;foreach(\Illuminate\Support\Facades\DB::table('urmia_auth_requests')->get() as $row){$entry=json_decode($row->payload,true);if(($entry['otp_id']??null)===$last->id)$found=true;}$this->associationBeforeSend=$this->associationBeforeSend&&$found;}$this->codes[]=$code;if($this->throw)throw new RuntimeException('unknown network outcome');return !$this->negative;}
 }
 final class FixtureUrmiaController extends UrmiaAuthController {
     public bool $failReceipt=false; public bool $failFinalSend=false;
