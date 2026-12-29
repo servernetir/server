@@ -205,9 +205,12 @@ class CloudProvisioner
 
         // A managed application is bound to its purchased region and dedicated VM provider.
         $fixedLocation = $community || ManagedN8nCatalog::handles($service);
+        // A queue worker has no purchase locale. Honour existing purchases, but never
+        // change an unrelated order into a Persian-only sale through a shared SKU.
+        $includeArvan = $ordered->provider === 'arvan';
         $plan = $fixedLocation ? $ordered
-            : ($this->addons->bestPlanFor((string) $ordered->slug, $wanted, $this->manager, $hourly)
-                ?? CloudPlan::bestForSlug((string) $ordered->slug, $hourly) ?? $ordered);
+            : ($this->addons->bestPlanFor((string) $ordered->slug, $wanted, $this->manager, $hourly, $includeArvan)
+                ?? CloudPlan::bestForSlug((string) $ordered->slug, $hourly, $includeArvan) ?? $ordered);
 
         /*
         | 🔴 شاخهٔ `?? $ordered` **قرنطینه را دور می‌زد**.
@@ -255,7 +258,7 @@ class CloudProvisioner
             // نبودِ همان سیستم‌عامل روی این زیرساخت: به‌جای شکست، سراغِ
             // زیرساختِ دیگری برو که داردش. مشتری اوبونتو خواسته، نه یک برند.
             $alt = $fixedLocation ? null
-                : $this->planWithImage((string) $ordered->slug, $imageKey, $hourly);
+                : $this->planWithImage((string) $ordered->slug, $imageKey, $hourly, $includeArvan);
 
             if ($alt === null) {
                 $this->fail($service, 'سیستم‌عاملِ انتخابی برای این پلن در دسترس نیست.');
@@ -1646,7 +1649,7 @@ class CloudProvisioner
     }
 
     /** پلنِ هم‌اسلاگ روی زیرساختی که این سیستم‌عامل را دارد */
-    private function planWithImage(string $slug, string $imageKey, bool $hourly = false): ?CloudPlan
+    private function planWithImage(string $slug, string $imageKey, bool $hourly = false, bool $includeArvan = true): ?CloudPlan
     {
         $providers = CloudImage::query()->usable()->where('key', $imageKey)->pluck('provider')->unique();
 
@@ -1664,6 +1667,7 @@ class CloudProvisioner
             //    دیگر را داشته باشد؛ وگرنه «سراغِ زیرساختی که ایمیج را دارد
             //    برو» می‌تواند سرویسِ ساعتی را روی ردیفی بنشاند که ساعتی
             //    نمی‌فروشد — و گاردِ بالادست را از پشت دور بزند.
+            ->when(! $includeArvan, fn ($q) => $q->where('provider', '!=', 'arvan'))
             ->when($hourly, fn ($q) => $q->hourlyCapable())
             ->where('slug', $slug)
             ->whereIn('provider', $providers)

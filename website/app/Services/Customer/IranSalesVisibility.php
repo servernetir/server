@@ -22,8 +22,11 @@ class IranSalesVisibility
             return true;
         }
         $path = strtolower(rawurldecode((string) ($parts['path'] ?? '')));
-        $foreignPath = preg_match('~^/(?:en|tr)(?=/|$)~', $path);
-        $path = preg_replace('~^/(?:en|tr)(?=/|$)~', '', $path);
+        $foreignPath = preg_match('~^/(?:en|tr|ru|az|fr|ar)(?=/|$)~', $path);
+        $path = preg_replace('~^/(?:en|tr|ru|az|fr|ar)(?=/|$)~', '', $path);
+        if (preg_match('~^/vps/iran(?:/|$)~', $path)) {
+            return ! $foreignPath && PersianCloudSales::allows();
+        }
         $iran = preg_match('~^/(?:vps|dedicated|hosting)/iran(?:-infrastructure)?(?:/|$)~', $path)
             || preg_match('~^/cloud/ir(?:-|/|$)~', $path);
         parse_str((string) ($parts['query'] ?? ''), $query);
@@ -38,12 +41,20 @@ class IranSalesVisibility
 
     public static function allowsItem(array $item, string $scope = ''): bool
     {
+        // Header, drawer and operator-defined entries can use either a route or a country slug.
+        $route = $item['route'] ?? $item['link'] ?? null;
+        $params = is_array($route) && is_array($route[1] ?? null) ? $route[1] : [];
+        if (($params['category'] ?? $scope) === 'vps'
+            && (strtolower((string) ($params['slug'] ?? $item['slug'] ?? '')) === 'iran'
+                || strtoupper((string) ($item['iso'] ?? $item['country'] ?? '')) === 'IR')) {
+            return PersianCloudSales::allows()
+                && self::allowsUrl($item['url'] ?? null) && self::allowsUrl($item['href'] ?? null);
+        }
         foreach (['iso', 'country'] as $key) {
             if (isset($item[$key]) && ! self::allowsCountry((string) $item[$key])) {
                 return false;
             }
         }
-        $route = $item['route'] ?? $item['link'] ?? null;
         if (is_array($route)) {
             $name = $route[0] ?? '';
             $parameters = $route[1] ?? [];

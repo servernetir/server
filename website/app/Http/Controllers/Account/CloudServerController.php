@@ -12,12 +12,14 @@ use App\Models\Invoice;
 use App\Models\Service;
 use App\Models\TunnelAgent;
 use App\Models\TunnelJob;
+use App\Services\Cloud\ArvanReinstall;
 use App\Services\Cloud\CloudManager;
 use App\Services\Cloud\CloudOperations;
 use App\Services\Cloud\HourlyCycleConverter;
 use App\Services\Cloud\HourlyGpuStart;
 use App\Services\Cloud\GpuWorkspace;
 use App\Services\Cloud\InterruptibleBillingClock;
+use App\Services\Customer\PersianCloudSales;
 use App\Services\Finance\Wallet;
 use App\Support\ExitCountries;
 use App\Support\TunnelProfile;
@@ -162,8 +164,16 @@ class CloudServerController extends Controller
 
         $instance = $this->instanceOf($service);
         $caps = $instance ? $this->manager->capabilitiesFor($instance) : [];
+        $maintenance = [];
         if ($instance?->provider === 'arvan') {
-            $caps['console'] = app(\App\Services\Cloud\ArvanConsoleBroker::class)->enabledFor($service);
+            $maintenance = app(ArvanReinstall::class)->panel($service, $instance);
+            $caps['console'] = $maintenance['reinstallState'] !== 'pending'
+                && app(\App\Services\Cloud\ArvanConsoleBroker::class)->enabledFor($service);
+            $caps['rescue'] = $maintenance['canRescue'];
+            $caps['metrics'] = ($caps['metrics'] ?? false) && PersianCloudSales::allows();
+            $caps['rebuild'] = ! empty($maintenance['keys']);
+            $caps['reset_password'] = ($caps['reset_password'] ?? false)
+                && $maintenance['canReset'];
         }
         if ($instance?->provider === 'vpstc') {
             $caps['console'] = app(\App\Services\Cloud\VpsTcConsoleBroker::class)->enabledFor($service);
@@ -192,6 +202,12 @@ class CloudServerController extends Controller
         // Scope the transient value to this instance and consume it on display.
         $password = $instance ? session()->pull('revealed_root_password_'.$instance->id) : null;
         $canReveal = $instance && $instance->hasPassword();
+        if ($instance?->provider === 'arvan') {
+            $canReveal = $canReveal && $service->status === 'active' && ! $service->hourlyBillingHeld()
+                && ! $maintenance['inRescue'] && ! ArvanReinstall::busy($instance);
+            $generation = session()->pull('revealed_generation_'.$instance->id);
+            if (! $canReveal || $generation !== ArvanReinstall::consoleGeneration($instance)) { $password = null; }
+        }
         if (\App\Services\Cloud\ManagedCommunityCatalog::handles($service)
             && ($service->status !== 'active' || ! $instance?->isDelivered())) {
             $password = null; $canReveal = false;
@@ -208,7 +224,7 @@ class CloudServerController extends Controller
 
         // اکانت‌های تونلِ TCP — فقط اگر برای این سرور پروفایل تعریف شده باشد.
         $tunnel = TunnelProfile::fromInstance($instance);
-        $rebuildKeys = array_column($instance ? $this->ops->rebuildableImages($service)['images'] : [], 'key');
+        $rebuildKeys = $maintenance['keys'] ?? array_column($instance ? $this->ops->rebuildableImages($service)['images'] : [], 'key');
 
         // پوستهٔ پنل (منو، هویتِ کاربر) از همان منبعِ بقیهٔ صفحات می‌آید؛ بی‌آن،
         // layout به متغیرِ نبود می‌خورد و کلِ صفحه ۵۰۰ می‌شود.
@@ -216,6 +232,9 @@ class CloudServerController extends Controller
             'service' => $service,
             'instance' => $instance,
             'caps' => $caps,
+            'reinstallToken' => $maintenance['reinstallToken'] ?? null,
+            'reinstallState' => $maintenance['reinstallState'] ?? null,
+            'inRescue' => $maintenance['inRescue'] ?? false,
             'powerActions' => $this->powerActions($instance),
             'password' => $password,
             'canReveal' => $canReveal,
@@ -480,6 +499,18 @@ class CloudServerController extends Controller
             ]);
         }
 
+        if ($instance->provider === 'arvan' && ArvanReinstall::state($instance) === 'pending') {
+            app(ArvanReinstall::class)->poll($service, $instance);
+            $this->ownedService($service->refresh());
+            $instance->refresh();
+            abort_unless($instance->service_id === $service->id, 404);
+            if (ArvanReinstall::state($instance) === 'pending') {
+                return response()->json(['ok' => true, 'status' => 'building', 'ready' => false,
+                    'stage' => 'building', 'stage_index' => 1, 'reinstall_state' => 'pending',
+                    'label' => __('ui.cs_stage_building'), 'color' => 'var(--dim)'])
+                    ->header('Cache-Control', 'no-store, private');
+            }
+        }
         $driver = $this->manager->forInstance($instance);
 
         if ($driver === null) {
@@ -535,8 +566,8 @@ class CloudServerController extends Controller
                 'ipv6' => $r['ipv6'] ?: $instance->ipv6,
                 'hostname' => filled($r['hostname'] ?? null) ? $r['hostname'] : $instance->hostname,
                 'synced_at' => now(),
-                'meta' => array_merge($instance->meta ?? [], isset($r['build'])
-                    ? ['gpu_build' => $r['build']] : []),
+                ...($instance->provider === 'arvan' ? [] : ['meta' => array_merge($instance->meta ?? [], isset($r['build'])
+                    ? ['gpu_build' => $r['build']] : [])]),
             ], observedAt: isset($r['_observed_at']) ? \Illuminate\Support\Carbon::parse($r['_observed_at']) : null);
         }
 
@@ -592,6 +623,9 @@ class CloudServerController extends Controller
             'stage' => $instance->stage(),
             'stage_index' => $instance->stageIndex(),
         ];
+        if ($instance->provider === 'arvan') {
+            $payload['reinstall_state'] = ArvanReinstall::state($instance);
+        }
         if (config('gpu_idle.enabled', false) && $instance->isGpuApp() && $instance->service) {
             $payload['gpu_idle'] = \App\Services\Cloud\GpuIdleRetention::presentation(
                 $instance->service, $instance, $ok, $idleProof, true);
@@ -610,6 +644,9 @@ class CloudServerController extends Controller
             return response()->json(['ok' => false, 'series' => []]);
         }
 
+        if ($instance->provider === 'arvan' && (! PersianCloudSales::allows() || $service->isDead())) {
+            return response()->json(['ok' => false, 'series' => []]);
+        }
         $driver = $this->manager->forInstance($instance);
         $window = in_array($request->query('window'), ['1h', '24h', '7d', '30d'], true)
             ? (string) $request->query('window') : '24h';
@@ -681,6 +718,13 @@ class CloudServerController extends Controller
             return back()->withErrors(__('ui.cx_not_ready'));
         }
 
+        if ($instance->provider === 'arvan') {
+            if ($service->status !== 'active' || $service->hourlyBillingHeld()
+                || ArvanReinstall::busy($instance) || ArvanReinstall::inRescue($instance)) {
+                return back()->withErrors(__('ui.cx_not_ready'));
+            }
+            $request->session()->flash('revealed_generation_'.$instance->id, ArvanReinstall::consoleGeneration($instance));
+        }
         $password = $instance->password();
         if (! is_string($password) || $password === '') {
             return back()->withErrors(__('ui.cx_no_pass'));
@@ -740,6 +784,13 @@ class CloudServerController extends Controller
             return back()->withErrors(__('ui.cx_not_ready'));
         }
 
+        if ($instance->provider === 'arvan') {
+            if ($data['confirm'] !== 'DELETE' || $request->input('acknowledge') !== '1') {
+                return back()->withErrors(__('ui.cx_type_delete'));
+            }
+            return $this->maintenance($request, $service, $instance, 'rebuild', $data['image']);
+        }
+
         // ایمیج باید واقعاً روی همین زیرساخت **و همین معماری** باشد؛ ورودیِ
         // دلخواهِ کاربر را مستقیم به API نمی‌فرستیم. معماری از پلنِ همین سرویس
         // می‌آید — نصبِ دوبارهٔ یک سرورِ arm با ایمیجِ x86 رد می‌شود.
@@ -786,6 +837,39 @@ class CloudServerController extends Controller
         return back()->with('ok', __('ui.cx_reinstall_ok'));
     }
 
+    public function rescue(Request $request, Service $service): RedirectResponse
+    {
+        $this->ownedService($service);
+        if ($denied = $this->denyIfNotWritable($service)) { return $denied; }
+        $vm = $this->instanceOf($service);
+        $mode = $request->input('mode');
+        if ($vm?->provider !== 'arvan' || ! in_array($mode, ['enter', 'exit'], true)
+            || $request->input('confirm') !== '1') {
+            return back()->withErrors(__('ui.cx_op_na'));
+        }
+        return $this->maintenance($request, $service, $vm, $mode);
+    }
+
+    private function maintenance(Request $request, Service $service, CloudInstance $vm, string $mode, ?string $image = null): RedirectResponse
+    {
+        $token = $request->input('reinstall_token');
+        if (! PersianCloudSales::allows() || ! is_string($token) || strlen($token) !== 64 || $request->session()->has('impersonator_id')
+            || Auth::guard('customer')->id() !== $service->customer_id) {
+            return back()->withErrors(__('ui.cx_op_na'));
+        }
+        if ($limited = $this->rateLimit($service, $mode === 'rebuild' ? 'rebuild' : 'rescue', 3)) {
+            return $limited;
+        }
+        $result = app(ArvanReinstall::class)->request($service, $vm, $token, $mode, $image);
+        if ($result !== 'pending') {
+            return back()->withErrors(__($result === 'image' ? 'ui.cx_os_na' : 'ui.cx_op_na'));
+        }
+        $request->session()->forget(['revealed_root_password_'.$vm->id, 'revealed_generation_'.$vm->id]);
+        $this->log($service, $mode === 'rebuild' ? __('ui.act_cloud_reinstall', ['image' => $image])
+            : ($mode === 'enter' ? 'درخواست ورود به حالت نجات' : 'درخواست خروج از حالت نجات'));
+        return back()->with('ok', __('ui.cx_async_accepted'));
+    }
+
     /** رمزِ تازهٔ root */
     public function resetPassword(Service $service): RedirectResponse
     {
@@ -814,6 +898,16 @@ class CloudServerController extends Controller
             return back()->withErrors(__('ui.cx_op_na'));
         }
 
+        if ($instance->provider === 'arvan') {
+            if (request()->session()->has('impersonator_id') || Auth::guard('customer')->id() !== $service->customer_id) {
+                return back()->withErrors(__('ui.cx_op_na'));
+            }
+            $state = app(ArvanReinstall::class)->resetPassword($service, $instance);
+            if ($state === 'invalid') { return back()->withErrors(__('ui.cx_op_na')); }
+            session()->forget(['revealed_root_password_'.$instance->id, 'revealed_generation_'.$instance->id]);
+            $this->log($service, __('ui.act_cloud_rootpw'));
+            return back()->with('ok', __($state === 'done' ? 'ui.cx_newpass_ok' : 'ui.cx_async_accepted'));
+        }
         $r = $driver->resetPassword((string) $instance->provider_ref);
 
         if (($r['ok'] ?? false) && ($r['pending'] ?? false)) {
@@ -918,6 +1012,10 @@ class CloudServerController extends Controller
             'instance' => (int) $instance->id,
             'ref' => (string) $instance->provider_ref,
         ];
+        if ($instance->provider === 'arvan') {
+            $consoleSnapshot['generation'] = ArvanReinstall::consoleGeneration($instance);
+            if (! $consoleSnapshot['generation']) { return back()->withErrors(__('ui.cx_console_na')); }
+        }
         $r = $driver->console($consoleSnapshot['ref']);
 
         if (! ($r['ok'] ?? false) || blank($r['url'] ?? null)) {

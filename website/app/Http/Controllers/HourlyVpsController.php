@@ -114,7 +114,7 @@ class HourlyVpsController extends Controller
         $irCities = [];      // شهرهای ایران — برای پاسخِ «سرور ساعتی ایران دارید؟»
 
         if (Schema::hasTable('cloud_plans') && Schema::hasTable('cloud_locations')) {
-            $allOffers = CloudPlan::sellable()->orderBy('cost_eur_cents')->get();
+            $allOffers = CloudPlan::sellable()->forStorefront()->orderBy('cost_eur_cents')->get();
             $selection = new \App\Services\Cloud\CloudOfferSelection;
             $offers = $allOffers->filter(fn (CloudPlan $p) => $p->supportsHourly() && ! $p->isMetal())
                 ->groupBy('slug')->map(fn ($rows) => $selection->representative($rows, true))
@@ -345,7 +345,7 @@ class HourlyVpsController extends Controller
                     'flag' => $loc->flagEmoji(),
                     'flag_svg' => $loc->flagSvg(),
                     'city' => $loc->cityLabel() !== '' ? $loc->cityLabel() : $loc->countryLabel(),
-                    'name' => (string) $offer->public_name,
+                    'name' => $offer->storefrontName(),
                     'vcpu' => (int) $offer->vcpu,
                     'ram' => $offer->ramLabel(),
                     'disk' => $offer->diskLabel(),
@@ -430,7 +430,7 @@ class HourlyVpsController extends Controller
                     $seen[$size] = true;
                     $base = lroute('account.cloud.store').'?location='.urlencode($code).'&plan='.urlencode((string) $offer->slug);
                     $plans[] = [
-                        'name' => (string) $offer->public_name,
+                        'name' => $offer->storefrontName(),
                         'cpu' => (int) $offer->vcpu,
                         'ram' => $offer->ramLabel(),
                         'disk' => $offer->diskLabel(),

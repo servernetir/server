@@ -150,6 +150,8 @@
 
 @php
   $swReady = $ready && ! $deliveryIssue;
+  $irWorkspace = $inst?->provider === 'arvan' && \App\Services\Customer\PersianCloudSales::allows();
+  $irLocked = $inst?->provider === 'arvan' && (in_array($reinstallState ?? null, ['pending','review'], true) || !empty($inRescue));
   $swRenew = $swReady && app(\App\Services\Billing\ServiceRenewals::class)->eligible($service);
   $swBilling = !empty($cycleConvert) || !empty($creditOut);
 @endphp
@@ -183,6 +185,7 @@
     </p>
         @if($swReady)
           <nav class="sw-jump" aria-label="{{ __('ui.pnl_quick') }}">
+            @if($irWorkspace)<a href="#sn-recovery"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6M12 8v5l3 2"/></svg>نصب و بازیابی</a>@endif
             <a href="#sw-access"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 8l4 4-4 4m6 0h4"/></svg>{{ __('ui.cs_access_h') }}</a>
             <a href="#sw-controls"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M6.5 5a9 9 0 1 0 11 0"/></svg>{{ __('ui.cs_ctrl_h') }}</a>
             @if($swRenew)<a href="#billing-renewal"><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>{{ __('ui.sr_title') }}</a>@endif
@@ -418,6 +421,10 @@
           && $inst->arvanWindowsConsoleAvailable();
     @endphp
 
+    @if($irLocked)
+      <p role="status">{{ !empty($inRescue) ? 'حالت نجات فعال است. پس از خروج، دسترسی معمول سرور برمی‌گردد.' : (($reinstallState ?? null) === 'review' ? 'نتیجهٔ عملیات قطعی نیست. برای بررسی با پشتیبانی تماس بگیرید.' : 'عملیات سرور در حال بررسی است. دسترسی پس از تأیید نتیجه نمایش داده می‌شود.') }}</p>
+      @if($irWorkspace)<a class="pnl-btn" href="#sn-recovery">مشاهدهٔ وضعیت</a>@endif
+    @else
     @if($notebook)
       @include('account.partials.gpu-workspace')
     @elseif($gpuApp)
@@ -600,6 +607,7 @@
       <p style="margin:14px 0 0;font-size:12.5px;color:var(--warn);line-height:1.9">
         {{ __('ui.cs_windows_pw_unavailable') }}
       </p>
+    @endif
     @endif
   </div>
 </section>
@@ -1053,7 +1061,10 @@
 {{-- ═══ نصبِ دوباره ═══
      عملِ برگشت‌ناپذیر، عمداً **آخرِ صفحه** و جدا از دکمه‌های عادی، بسته در
      details و با تأییدِ تایپی. یک کلیکِ اشتباه نباید دادهٔ مشتری را ببرد. --}}
-@if($caps['rebuild'] ?? false)
+@if($irWorkspace)
+  @include('account.partials.iran-workspace')
+  @include('account.partials.iran-disk')
+@elseif($inst->provider !== 'arvan' && ($caps['rebuild'] ?? false))
 <section class="pnl-sec cs-danger">
   <div class="pnl-sec-h"><h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a10 10 0 0 1 17 0m0-5v5h-5m6 8a10 10 0 0 1-17 0m0 5v-5h5"/></svg>{{ __('ui.cs_rebuild_h') }}</h2></div>
   <div class="pnl-sec-b">
@@ -1326,6 +1337,8 @@
   var capacityState = {{ Illuminate\Support\Js::from($capacityDisplayState) }};
   var deliveryIssue = {{ Illuminate\Support\Js::from($deliveryIssue) }};
   var tick = capacityWaiting ? 60000 : (building ? 5000 : 30000);
+  var recovery = {{ Illuminate\Support\Js::from($reinstallState ?? null) }};
+  if (recovery === 'pending') tick = 8000;
   var tries = 0;
   // Fetch an initial notebook sample promptly, then resume the usual cadence.
   if (document.getElementById('gpu-workspace')) tick = 800;
@@ -1338,6 +1351,10 @@
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (!d) { return; }
+        if (Object.prototype.hasOwnProperty.call(d, 'reinstall_state') && recovery !== d.reinstall_state) {
+          window.location.reload();
+          return;
+        }
         if (d.closed === true) {
           window.location.reload();
           return;

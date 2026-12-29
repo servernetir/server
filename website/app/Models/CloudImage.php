@@ -41,6 +41,19 @@ class CloudImage extends Model
         return $q->where('is_active', true);
     }
 
+    /** Do not expose upstream-only images even as disabled choices or JSON hints. */
+    public function scopeForStorefront(Builder $query): Builder
+    {
+        if (! \App\Services\Customer\PersianCloudSales::allows()) {
+            return $query->where('provider', '!=', 'arvan');
+        }
+
+        return $query->where(fn ($q) => $q->where('provider', '!=', 'arvan')
+            ->orWhere(fn ($image) => $image->where('key', 'not like', '%arvan%')
+                ->where('label', 'not like', '%arvan%')->where('label', 'not like', '%آروان%')
+                ->whereColumn('label', '!=', 'provider_ref')));
+    }
+
     public function icon(): string
     {
         return self::ICONS[(string) $this->family] ?? ($this->kind === 'app' ? '🧩' : '💽');
@@ -106,10 +119,11 @@ class CloudImage extends Model
      *
      * @return \Illuminate\Support\Collection<int, CloudImage>
      */
-    public static function catalog(string $kind = 'os', ?string $provider = null)
+    public static function catalog(string $kind = 'os', ?string $provider = null, bool $storefront = false)
     {
         return static::query()
             ->usable()
+            ->when($storefront, fn ($q) => $q->forStorefront())
             ->where('kind', $kind)
             ->when($provider, fn ($q) => $q->where('provider', $provider))
             ->orderBy('family')

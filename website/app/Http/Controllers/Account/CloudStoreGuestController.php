@@ -23,6 +23,7 @@ class CloudStoreGuestController extends Controller
             'extra_ipv4' => ['nullable', 'integer', 'min:0', 'max:'.CloudAddons::MAX_EXTRA_IP],
             'on_credit_out' => ['nullable', 'string', Rule::in(['suspend', 'convert', 'terminate'])],
         ]);
+        abort_unless(\App\Services\Customer\PersianCloudSales::allowsSelection($data), 404);
         $draft->keep($request, $data);
         $target = lroute('account.cloud.store', ['resume' => 1]);
         if (auth('customer')->check()) {

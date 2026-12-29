@@ -20,8 +20,13 @@ class PublicVpsCatalog
         }
         $locations ??= CloudLocation::where('is_active', true)
             ->when($country, fn ($q) => $q->where('country', $country))->get()->keyBy('code');
-        $hourlyOffers ??= CloudPlan::offers(hourly: true);
-        $offers ??= CloudPlan::offers();
+        $hourlyOffers ??= CloudPlan::offers(hourly: true, storefront: true);
+        $offers ??= CloudPlan::offers(storefront: true);
+        // Callers can supply precomputed representatives, including a different hourly supplier.
+        if (! \App\Services\Customer\PersianCloudSales::allows()) {
+            $offers = $offers->reject(fn ($plan) => $plan->provider === 'arvan');
+            $hourlyOffers = $hourlyOffers->reject(fn ($plan) => $plan->provider === 'arvan');
+        }
         if ($country !== null) {
             // Only these location keys can reach the rendered country rows.
             // Dominance never crosses a canonical city; keep every alias in
@@ -67,7 +72,7 @@ class PublicVpsCatalog
             $restricted = $isIran
                 && ($iranRestricted ??= IranSalesGate::blocksIranFor(Auth::guard('customer')->user()));
             $rows[] = [
-                'slug' => $plan->slug, 'name' => $plan->public_name,
+                'slug' => $plan->slug, 'name' => $plan->storefrontName(),
                 'country' => $loc->country, 'country_label' => $loc->countryLabel(),
                 'flag' => $loc->flagEmoji(), 'flag_svg' => $loc->flagSvg(),
                 'city' => ($locations->get(CloudLocation::canonicalCode($loc->code)) ?? $loc)->cityLabel(),

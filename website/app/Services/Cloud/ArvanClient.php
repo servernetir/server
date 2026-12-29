@@ -84,10 +84,10 @@ class ArvanClient implements CloudProvider
             // CloudOperations requires create/list/restore/delete methods;
             // this driver does not implement that family yet.
             'snapshot' => false,
-            'metrics' => false,
+            'metrics' => true,
             'reset_password' => true,
             'ipv6' => false,
-            'rescue' => false,
+            'rescue' => false, // The customer panel gates native rescue by live console eligibility.
             // uploadSshKey is intentionally unavailable because Arvan stores
             // keys per region; claiming support would silently drop a choice.
             'ssh_key' => false,
@@ -117,7 +117,7 @@ class ArvanClient implements CloudProvider
      *
      * @return array{ok:bool,status:int,data:mixed,message:string}
      */
-    private function req(string $method, string $path, array $payload = [], array $query = []): array
+    private function req(string $method, string $path, array $payload = [], array $query = [], int $timeout = 30): array
     {
         $token = $this->token();
 
@@ -131,8 +131,9 @@ class ArvanClient implements CloudProvider
             // نه پیشوندِ دستی. این را از api.go رسمی گرفتیم: `Set("Authorization", ApiKey)`.
             $http = Http::withHeaders(['Authorization' => $token])
                 ->acceptJson()
-                ->timeout(30)
-                ->connectTimeout(10);
+                ->withoutRedirecting()
+                ->timeout($timeout)
+                ->connectTimeout(min(10, $timeout));
 
             $url = self::BASE.$path;
 
@@ -691,7 +692,12 @@ class ArvanClient implements CloudProvider
 
     private function regionImages(string $regionCode): array
     {
-        $r = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/images', [], ['type' => 'distributions']);
+        return array_merge($this->distributions($regionCode), $this->regionApplications($regionCode));
+    }
+
+    private function distributions(string $regionCode, bool $forReinstall = false): array
+    {
+        $r = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/images', [], ['type' => 'distributions'], $forReinstall ? 5 : 30);
 
         if (! $r['ok']) {
             throw new \UnexpectedValueException('Regional image catalog unavailable.');
@@ -701,11 +707,14 @@ class ArvanClient implements CloudProvider
 
         // ساختار: [{name: "Ubuntu", images: [{id, name, ...}]}] یا فهرستِ تخت
         foreach ((array) $r['data'] as $group) {
+            if (! is_array($group) || ($forReinstall && ! self::visibleDistribution($group))) {
+                continue;
+            }
             $children = is_array($group['images'] ?? null) ? $group['images'] : [$group];
             $family = strtolower((string) ($group['name'] ?? ''));
 
             foreach ($children as $img) {
-                if (! is_array($img)) {
+                if (! is_array($img) || ($forReinstall && ! self::visibleDistribution($img))) {
                     continue;
                 }
 
@@ -717,6 +726,13 @@ class ArvanClient implements CloudProvider
                 }
 
                 [$fam, $ver] = $this->splitOs($label, $family);
+                if ($forReinstall && (! self::validImageId($ref)
+                    || ! in_array(strtolower((string) ($img['arch'] ?? $img['architecture'] ?? 'x86')), ['x86', 'x86_64', 'amd64'], true)
+                    || ($fam !== 'windows' && ! in_array($img['ssh_password'] ?? null, [true, 1, '1'], true))
+                    || ! self::validMinimum($img['disk'] ?? $img['min_disk'] ?? null)
+                    || ! self::validMinimum($img['ram'] ?? $img['min_ram'] ?? null))) {
+                    continue;
+                }
 
                 $out[] = [
                     'provider_ref' => $ref,
@@ -735,13 +751,45 @@ class ArvanClient implements CloudProvider
             }
         }
 
-        return array_merge($out, $this->regionApplications($regionCode));
+        return $out;
+    }
+
+    private static function visibleDistribution(array $row): bool
+    {
+        return (! array_key_exists('display', $row) || in_array($row['display'], [true, 1, '1'], true))
+            && (! isset($row['status']) || in_array(strtolower((string) $row['status']), ['available', 'active'], true));
+    }
+
+    private static function validMinimum(mixed $value): bool
+    {
+        return (is_int($value) && $value >= 0) || (is_string($value) && ctype_digit($value));
+    }
+
+    private static function validImageId(string $id): bool
+    {
+        return preg_match('/\A[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\z/i', $id) === 1;
+    }
+
+    /** Never substitute a different AZ or fall back to the supplier-wide image UUID. */
+    public function reinstallImages(string $ref, string $kind, bool $fresh): array
+    {
+        [$region, $id] = $this->split($ref);
+        if (! preg_match('/\Air-[a-z0-9]+-[a-z0-9]+\z/', $region) || ! self::validImageId($id)
+            || ! in_array($kind, ['os', 'app'], true)) {
+            return [];
+        }
+        $fetch = fn () => $kind === 'os' ? $this->distributions($region, true) : $this->regionApplications($region, 5);
+        try {
+            return $fresh ? $fetch() : Cache::remember('ir-os:v1:'.$region.':'.$kind, 300, $fetch);
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     /** Provider-native free applications; incomplete catalogs fail closed. */
-    private function regionApplications(string $regionCode): array
+    private function regionApplications(string $regionCode, int $timeout = 30): array
     {
-        $r = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/images/marketplace');
+        $r = $this->req('GET', self::ECC.'/regions/'.rawurlencode($regionCode).'/images/marketplace', [], [], $timeout);
         if (! ($r['ok'] ?? false)) {
             throw new \UnexpectedValueException('Regional application catalog unavailable.');
         }
@@ -1481,7 +1529,7 @@ class ArvanClient implements CloudProvider
     private function mapStatus(string $s): string
     {
         return match (strtolower($s)) {
-            'active', 'running' => 'running',
+            'active', 'running', 'rescue' => 'running',
             'shutoff', 'stopped', 'paused', 'suspended' => 'off',
             'build', 'building', 'rebuild', 'creating', 'installing' => 'building',
             'deleted', 'deleting' => 'deleted',
@@ -1523,6 +1571,14 @@ class ArvanClient implements CloudProvider
             // Stop receipts require identity from the detail body, not merely the requested URL.
             'provider_ref' => ($s['id'] ?? null) === $id ? $ref : null,
             'confirmed_power_off' => in_array(strtolower((string) ($s['status'] ?? '')), ['shutoff', 'stopped'], true),
+            // Internal reconciliation evidence only. No raw detail, credentials or provider messages.
+            'in_rescue' => strtolower((string) ($s['status'] ?? '')) === 'rescue',
+            'image_id' => is_string($s['image']['id'] ?? null) ? $s['image']['id'] : null,
+            'task_busy' => filled($s['task_state'] ?? null),
+            'has_key' => filled($s['key_name'] ?? null),
+            'backup_enabled' => is_bool($s['backup_enabled'] ?? null) ? $s['backup_enabled'] : null,
+            'ha_enabled' => is_bool($s['ha_enabled'] ?? null) ? $s['ha_enabled'] : null,
+            'task_failed' => filled($s['error'] ?? null) || in_array(strtolower((string) ($s['status'] ?? '')), ['error', 'failed'], true),
             'ipv4' => $this->firstIp($s),
             'ipv6' => null,
             'traffic_used_gb' => null,
@@ -1635,35 +1691,56 @@ class ArvanClient implements CloudProvider
 
     public function rebuild(string $ref, string $imageRef, ?string $password = null): array
     {
-        if (! app(ArvanTrafficCreditGuard::class)->allowPower($ref)) {
-            return ['ok' => false, 'message' => __('panel.cloud_suspended')];
+        if (! self::validImageId($imageRef)) {
+            return ['ok' => false, 'message' => __('ui.cx_os_na'), 'root_password' => null];
         }
+
+        return $this->serverAction($ref, 'rebuild', ['image_id' => $imageRef]);
+    }
+
+    /** Native rescue enters/exits with a reboot. There is no separate password to expose. */
+    public function rescueMode(string $ref, bool $enter): array
+    {
+        return $this->serverAction($ref, $enter ? 'rescue' : 'unrescue');
+    }
+
+    private function serverAction(string $ref, string $action, array $payload = []): array
+    {
         [$region, $id] = $this->split($ref);
+        $failure = ['ok' => false, 'message' => __('ui.cx_op_na'), 'root_password' => null];
+        if (! preg_match('/\Air-[a-z0-9]+-[a-z0-9]+\z/', $region) || ! self::validImageId($id)
+            || ! app(ArvanTrafficCreditGuard::class)->allowPower($ref)) {
+            return $failure;
+        }
+        try {
+            $r = $this->req('POST', self::ECC.'/regions/'.$region.'/servers/'.$id.'/'.$action, $payload);
+        } finally {
+            app(ArvanTrafficCreditGuard::class)->rearmAfterPower($ref);
+        }
+        $data = $r['data'];
+        if (! $r['ok'] || ! ($r['json_valid'] ?? false) || ! is_array($data)
+            || ! in_array($r['status'], [200, 202], true)
+            || (isset($data['id']) && $data['id'] !== $id)
+            || filled($data['error'] ?? null) || filled($data['errors'] ?? null)) {
+            // A lost response, unexpected 2xx or overload is never permission to retry a destructive action.
+            return $failure + ['uncertain' => ! in_array($r['status'], [400, 401, 403, 404, 405, 422], true)];
+        }
 
-        $r = $this->req('POST', self::ECC.'/regions/'.rawurlencode($region).'/servers/'.rawurlencode($id).'/rebuild', [
-            'image_id' => $imageRef,
-        ]);
-        app(ArvanTrafficCreditGuard::class)->rearmAfterPower($ref);
-
-        return [
-            'ok' => $r['ok'],
-            'message' => $r['ok'] ? '' : $r['message'],
-            'root_password' => data_get($r['data'], 'password'),
-        ];
+        return ['ok' => true, 'message' => '',
+            'root_password' => $action === 'rebuild' && ($data['id'] ?? null) === $id ? $this->responsePassword($data) : null,
+            'transition_seen' => strtolower((string) ($data['status'] ?? '')) === 'rebuild'];
     }
 
     public function resetPassword(string $ref): array
     {
         [$region, $id] = $this->split($ref);
-
         $r = $this->req('POST', self::ECC.'/regions/'.rawurlencode($region).'/servers/'.rawurlencode($id).'/reset-root-password');
+        $data = is_array($r['data']) ? $r['data'] : [];
+        $ok = $r['ok'] && ($r['json_valid'] ?? false) && (! isset($data['id']) || $data['id'] === $id);
 
-        return [
-            'ok' => $r['ok'],
-            'message' => $r['ok'] ? '' : $r['message'],
-            // آروان رمزِ تازه را در پاسخ یا با ایمیل می‌دهد؛ اگر در پاسخ بود، بده
-            'root_password' => data_get($r['data'], 'password'),
-        ];
+        return ['ok' => $ok, 'message' => $ok ? '' : __('ui.cx_op_na'),
+            'root_password' => $ok ? $this->responsePassword($data) : null,
+            'uncertain' => ! $ok && ! in_array($r['status'], [400, 401, 403, 404, 405, 422], true)];
     }
 
     public function console(string $ref): array
@@ -1707,9 +1784,64 @@ class ArvanClient implements CloudProvider
         return ['ok' => true, 'message' => '', 'url' => $consoleUrl, 'password' => null, 'transport' => 'external'];
     }
 
+    /** Only recent activity codes, UTC timestamps and explicit outcomes. Never forward provider messages. */
+    public function customerActivity(string $ref): array
+    {
+        [$region, $id] = $this->split($ref);
+        if (! preg_match('/\Air-[a-z0-9]+-[a-z0-9]+\z/', $region) || ! self::validImageId($id)) { return []; }
+        $r = $this->req('GET', self::ECC.'/regions/'.$region.'/servers/'.$id.'/actions', [], [], 5);
+        if (! $r['ok'] || ! ($r['data_is_list'] ?? false)) { return []; }
+        $rows = [];
+        foreach (array_slice($r['data'], 0, 100) as $row) {
+            $code = $row['action'] ?? null;
+            $time = $row['start_time'] ?? null;
+            if (! is_string($code) || ! preg_match('/\A[a-zA-Z][a-zA-Z0-9_.-]{0,47}\z/', $code)
+                || ! is_string($time) || ! preg_match('/^\d{4}-\d{2}-\d{2}[T ][0-9:.+Z-]{5,32}$/D', $time)
+                || ! ($at = strtotime($time))) { continue; }
+            $rows[] = ['action' => strtolower($code), 'start_time' => gmdate('Y-m-d\TH:i:s\Z', $at),
+                'success' => is_bool($row['success'] ?? null) ? $row['success'] : match (strtolower((string) ($row['message'] ?? ''))) {
+                    'success', 'successful' => true, 'failed', 'failure', 'error' => false, default => null,
+                }];
+        }
+        usort($rows, fn ($a, $b) => $b['start_time'] <=> $a['start_time']);
+        return array_slice($rows, 0, 20);
+    }
+
     public function metrics(string $ref, string $window = '24h'): array
     {
-        return ['ok' => false, 'message' => 'نمودارِ مصرف برای این سرور در دسترس نیست.', 'series' => []];
+        [$region, $id] = $this->split($ref);
+        $none = ['ok' => false, 'message' => '', 'series' => []];
+        if (! preg_match('/\Air-[a-z0-9]+-[a-z0-9]+\z/', $region) || ! self::validImageId($id)
+            || ! in_array($window, ['1h', '24h', '7d', '30d'], true)) {
+            return $none;
+        }
+        $r = $this->req('GET', self::ECC.'/regions/'.$region.'/reports/'.$id, [], ['period' => $window === '24h' ? '1d' : $window], 7);
+        $cpu = $r['ok'] ? data_get($r, 'data.charts.cpu') : null;
+        if (! is_array($cpu) || ! is_array($cpu['categories'] ?? null)
+            || ! is_array($cpu['series'] ?? null) || count($cpu['series']) !== 1) {
+            return $none;
+        }
+        $values = $cpu['series'][0]['data'] ?? null;
+        if (! is_array($values) || count($values) !== count($cpu['categories']) || count($values) > 10000) {
+            return $none;
+        }
+        $points = [];
+        foreach ($values as $i => $value) {
+            $time = $cpu['categories'][$i] ?? null;
+            if (! is_numeric($value) || ! is_finite((float) $value) || $value < 0 || $value > 100
+                || (! is_string($time) && ! is_int($time))) {
+                continue;
+            }
+            if (preg_match('/^\d{10}(?:\d{3})?$/D', (string) $time)) {
+                $at = (int) substr((string) $time, 0, 10);
+            } elseif (preg_match('/^\d{4}-\d{2}-\d{2}[T ][0-9:.+Z-]{5,32}$/D', (string) $time)) {
+                $at = strtotime((string) $time);
+            } else {
+                continue;
+            }
+            if ($at !== false && $at > 0) { $points[] = [$at, (float) $value]; }
+        }
+        return $points ? ['ok' => true, 'message' => '', 'series' => ['cpu' => $points]] : $none;
     }
 
     public function resize(string $ref, string $planRef, bool $upgradeDisk = true): array

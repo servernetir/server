@@ -91,14 +91,16 @@ class CloudCountry
      */
     public static function served(): array
     {
-        return Cache::remember('cloud.countries.served', self::TTL, function () {
+        $key = \App\Services\Customer\PersianCloudSales::allows()
+            ? 'cloud.countries.served' : 'cloud.countries.served.global';
+        return Cache::remember($key, self::TTL, function () {
             if (! Schema::hasTable('cloud_locations') || ! Schema::hasTable('cloud_plans')) {
                 return [];
             }
 
             // عرضه‌ها و نه ردیف‌های خام: مشتری همان‌ها را می‌بیند و شمارشِ
             // «۲۴ پلن» باید با آنچه در صفحه است بخواند، وگرنه عددِ منو دروغ است.
-            $offers = CloudPlan::offers();
+            $offers = CloudPlan::offers(storefront: true);
 
             if ($offers->isEmpty()) {
                 return [];
@@ -189,7 +191,7 @@ class CloudCountry
             return [];
         }
 
-        $offers = CloudPlan::offers()->groupBy(fn ($plan) => CloudLocation::canonicalCode($plan->location_code));
+        $offers = CloudPlan::offers(storefront: true)->groupBy(fn ($plan) => CloudLocation::canonicalCode($plan->location_code));
         $out = [];
 
         foreach ($locations->filter(fn ($loc) => CloudLocation::canonicalCode($loc->code) === $loc->code) as $loc) {
@@ -269,5 +271,6 @@ class CloudCountry
     public static function forget(): void
     {
         Cache::forget('cloud.countries.served');
+        Cache::forget('cloud.countries.served.global');
     }
 }

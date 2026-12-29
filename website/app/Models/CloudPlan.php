@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Services\Cloud\RobotGpuCatalog;
+use App\Services\Customer\CloudPublicLabel;
+use App\Services\Customer\PersianCloudSales;
 use App\Services\Cloud\RobotGpuSales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +54,25 @@ class CloudPlan extends Model
         'cost_changed_at' => 'datetime',
         'admin_disabled'  => 'bool',
     ];
+
+    /** Filter before choosing the cheapest row, including unavailable shelf cards. */
+    public function scopeForStorefront(Builder $query): Builder
+    {
+        if (! PersianCloudSales::allows()) {
+            return $query->where('provider', '!=', 'arvan');
+        }
+
+        return $query->where(fn ($q) => $q->where('provider', '!=', 'arvan')
+            ->orWhere(fn ($sku) => $sku->where('slug', 'not like', '%arvan%')
+                ->where('slug', 'not like', '%آروان%')));
+    }
+
+    public function storefrontName(): string
+    {
+        return $this->provider === 'arvan'
+            ? CloudPublicLabel::safe((string) $this->public_name)
+            : (string) $this->public_name;
+    }
 
     public function isRobotGpu(): bool
     {
@@ -283,11 +304,12 @@ class CloudPlan extends Model
      *
      * @return \Illuminate\Support\Collection<string, CloudPlan>
      */
-    public static function offers(?string $locationCode = null, bool $hourly = false)
+    public static function offers(?string $locationCode = null, bool $hourly = false, bool $storefront = false)
     {
         $selection = new \App\Services\Cloud\CloudOfferSelection;
         return static::query()
             ->sellable()
+            ->when($storefront, fn ($q) => $q->forStorefront())
             ->when($hourly, fn ($q) => $q->hourlyCapable())
             ->when($locationCode, fn ($q) => $q->whereIn('location_code', CloudLocation::cityCodes($locationCode)))
             ->orderBy('cost_eur_cents')
@@ -362,7 +384,7 @@ class CloudPlan extends Model
      *
      * @return \Illuminate\Support\Collection<string, CloudPlan>
      */
-    public static function shelf(?string $locationCode = null)
+    public static function shelf(?string $locationCode = null, bool $storefront = false)
     {
         $selection = new \App\Services\Cloud\CloudOfferSelection;
         $off = self::disabledProviders();
@@ -371,6 +393,7 @@ class CloudPlan extends Model
         }
 
         $rows = static::query()->genericShelf()
+            ->when($storefront, fn ($q) => $q->forStorefront())
             ->where('is_active', true)
             ->where('admin_disabled', false)
             ->when($off !== [], fn ($qq) => $qq->whereNotIn('provider', $off))
@@ -402,9 +425,10 @@ class CloudPlan extends Model
      * زیرساخت را عوض کند، و اگر این قید همراهش نرود می‌تواند سرویسِ ساعتی را
      * روی ردیفی بنشاند که ساعتی نمی‌فروشد — همان شکستی که قرار بود بسته شود.
      */
-    public static function bestForSlug(string $slug, bool $hourly = false): ?self
+    public static function bestForSlug(string $slug, bool $hourly = false, bool $includeArvan = true): ?self
     {
         $rows = static::query()->sellable()
+            ->when(! $includeArvan, fn ($q) => $q->where('provider', '!=', 'arvan'))
             ->when($hourly, fn ($q) => $q->hourlyCapable())
             ->where('slug', $slug)->orderBy('cost_eur_cents')->get();
         return (new \App\Services\Cloud\CloudOfferSelection)->representative($rows, $hourly);

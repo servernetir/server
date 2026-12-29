@@ -59,7 +59,7 @@ final class ArvanMonitoringHealth
                 ->orWhereIn('cloud_instances.id', array_keys($resumed)))
             ->whereNotIn('services.status', ['cancelled', 'terminated', 'expired'])
             ->orderBy('services.id')->get(['services.id as service_id', 'services.customer_id',
-                'cloud_instances.id as instance_id', 'cloud_instances.provider_ref', 'cloud_instances.status']);
+                'cloud_instances.id as instance_id', 'cloud_instances.provider_ref', 'cloud_instances.status', 'cloud_instances.meta']);
         foreach ($instances as $instance) {
             if (in_array($instance->status, ['off', 'stopped'], true)
                 && ($resumed[$instance->instance_id] ?? null) === [(int) $instance->service_id, (int) $instance->customer_id, (string) $instance->provider_ref]) {
@@ -76,6 +76,14 @@ final class ArvanMonitoringHealth
             $reason = 'missing_enrollment';
             try {
                 [$enrollment, $status, $checkpoint] = $this->evidence($sid);
+                $bootstrap = json_decode((string) $instance->meta, true)['guest_bootstrap'] ?? [];
+                if (($bootstrap['reason'] ?? null) === 'reinstall'
+                    && (($enrollment['approved_at'] ?? 0) <= ($bootstrap['requested_at'] ?? PHP_INT_MAX)
+                        || ($bootstrap['old_enrollment_sha256'] ?? null) === hash('sha256', (string) ($enrollment['identity']['enrollment_id'] ?? '')))) {
+                    // New disks require fresh evidence, even when the IP and server ID are unchanged.
+                    if (! ArvanGuestTelemetry::healthy($instance)) { $issues[$sid] = 'missing_enrollment'; }
+                    continue;
+                }
                 if ($enrollment === null) {
                     if (ArvanGuestTelemetry::healthy($instance)) { continue; }
                     // A previously bound outbound agent is distinct from a missing registration.

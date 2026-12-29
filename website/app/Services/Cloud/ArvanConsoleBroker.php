@@ -21,6 +21,7 @@ class ArvanConsoleBroker
         return $service->status === 'active' && (int) $service->customer_id > 0
             && $instance && $instance->provider === 'arvan'
             && preg_match('/\Air-[a-z0-9]+-[a-z0-9]+:[a-f0-9-]{36}\z/i', (string) $instance->provider_ref) === 1
+            && ArvanReinstall::consoleGeneration($instance) !== null
             && in_array($instance->status, ['running', 'off', 'stopped'], true);
     }
 
@@ -74,12 +75,14 @@ class ArvanConsoleBroker
             && ($expected['customer'] ?? null) === (int) $service->customer_id
             && ($expected['instance'] ?? null) === (int) $instance->id
             && ($expected['ref'] ?? null) === $instance->provider_ref
+            && ($expected['generation'] ?? 'initial') === ArvanReinstall::consoleGeneration($instance)
             && $this->enabledFor($current) && $this->eligible($current), 403);
         $this->validateUrl($url, explode(':', $instance->provider_ref, 2)[0]);
         $ticket = bin2hex(random_bytes(32));
         Cache::put($this->key('ticket', $ticket), [
             'service' => (int) $current->id, 'customer' => (int) $current->customer_id,
             'instance' => (int) $instance->id, 'ref' => $instance->provider_ref,
+            'generation' => $expected['generation'] ?? 'initial',
             'url' => Crypt::encryptString($url), 'expires' => now()->addSeconds(90)->timestamp,
         ], 90);
 
@@ -119,6 +122,7 @@ class ArvanConsoleBroker
                 || ! $service || ! $instance || ! $this->enabledFor($service) || ! $this->eligible($service)
                 || ($grant['customer'] ?? null) !== (int) $service->customer_id
                 || ($grant['instance'] ?? null) !== (int) $instance->id
+                || ($grant['generation'] ?? 'initial') !== ArvanReinstall::consoleGeneration($instance)
                 || ($grant['ref'] ?? null) !== $instance->provider_ref) {
                 return $this->response(['ok' => false], 410);
             }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Services\Customer\CloudPublicLabel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -41,9 +42,9 @@ class CustomerApiController extends Controller
         $c = $this->customer($request);
 
         $services = Schema::hasTable('services')
-            ? $c->services()->orderByDesc('id')->get()->map(fn ($s) => [
+            ? $c->services()->with('cloudPlan:id,provider')->orderByDesc('id')->get()->map(fn ($s) => [
                 'id'       => $s->id,
-                'name'     => $s->name,
+                'name'     => $s->cloudPlan?->provider === 'arvan' ? CloudPublicLabel::safe($s->name) : $s->name,
                 'status'   => $s->status,
                 'price'    => $s->hasUnverifiedBillingTerms() ? null : (int) $s->price,
                 'currency' => $s->currency_code,
@@ -83,9 +84,9 @@ class CustomerApiController extends Controller
     /** Every product appears through its owned service; private provisioning data is excluded. */
     public function service(Request $request, string $service): JsonResponse
     {
-        $s = $this->customer($request)->services()->findOrFail($service);
+        $s = $this->customer($request)->services()->with('cloudPlan:id,provider')->findOrFail($service);
         return response()->json(['ok' => true, 'data' => [
-            'id' => $s->id, 'name' => $s->name, 'product' => $s->kind(), 'status' => $s->status,
+            'id' => $s->id, 'name' => $s->cloudPlan?->provider === 'arvan' ? CloudPublicLabel::safe($s->name) : $s->name, 'product' => $s->kind(), 'status' => $s->status,
             'billing_mode' => $s->billing_mode, 'currency' => $s->currency_code,
             'price' => $s->hasUnverifiedBillingTerms() ? null : (int) $s->price,
             'tax_percent' => $s->hasUnverifiedBillingTerms() ? null : (int) $s->tax_percent,
@@ -97,13 +98,16 @@ class CustomerApiController extends Controller
     public function invoice(Request $request, string $invoice): JsonResponse
     {
         $i = $this->customer($request)->invoices()->with('items')->findOrFail($invoice);
+        $redact = $i->service?->cloudPlan?->provider === 'arvan';
         return response()->json(['ok' => true, 'data' => [
             'id' => $i->id, 'number' => $i->number, 'kind' => $i->kind, 'status' => $i->status,
             'currency' => $i->currency_code, 'subtotal' => (int) $i->subtotal, 'discount' => (int) $i->discount,
             'tax' => (int) $i->tax, 'total' => (int) $i->total, 'paid' => (int) $i->paid, 'due' => $i->due(),
             'issued_at' => $i->issued_at?->toIso8601String(), 'due_at' => $i->due_at?->toIso8601String(),
             'amount_exponent' => \App\Models\Currency::find($i->currency_code)?->exponent,
-            'items' => $i->items->map(fn ($item) => ['title' => $item->title, 'description' => $item->description,
+            'items' => $i->items->map(fn ($item) => [
+                'title' => $redact ? CloudPublicLabel::safe($item->title) : $item->title,
+                'description' => $redact ? CloudPublicLabel::safe($item->description) : $item->description,
                 'quantity' => $item->quantity, 'unit_price' => (int) $item->unit_price,
                 'discount' => (int) $item->discount, 'tax_amount' => (int) $item->tax_amount, 'line_total' => (int) $item->line_total]),
         ]]);

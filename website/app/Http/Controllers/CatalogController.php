@@ -59,9 +59,13 @@ class CatalogController extends Controller
 
     public function show(string $category, string $slug): View|\Illuminate\Http\RedirectResponse
     {
-        abort_if(in_array($category, ['vps', 'dedicated', 'hosting'], true)
-            && in_array($slug, ['iran', 'iran-infrastructure'], true)
-            && \App\Services\Customer\IranSalesVisibility::restricted(), 404);
+        if ($category === 'vps' && strtolower($slug) === 'iran') {
+            abort_unless(\App\Services\Customer\PersianCloudSales::allows(), 404);
+        } else {
+            abort_if(in_array($category, ['vps', 'dedicated', 'hosting'], true)
+                && in_array($slug, ['iran', 'iran-infrastructure'], true)
+                && \App\Services\Customer\IranSalesVisibility::restricted(), 404);
+        }
         if (($category === 'cloud' && in_array($slug, self::GONE_TO_GPU, true))
             || ($category === 'vps' && $slug === 'gpu')) {
             return redirect()->to(lroute('gpu'), 301);
@@ -493,7 +497,8 @@ class CatalogController extends Controller
             $gen = (int) \Illuminate\Support\Facades\Cache::get('page:gen', 0);
 
             return \Illuminate\Support\Facades\Cache::remember(
-                'liveplans:g'.$gen.':'.app()->getLocale().':'.$category.':'.$slug,
+                'liveplans:g'.$gen.':'.app()->getLocale().':'.$category.':'.$slug
+                    .(\App\Services\Customer\PersianCloudSales::allows() ? ':local' : ':global'),
                 60,
                 fn () => $this->buildLivePlans($iso)
             );
@@ -545,7 +550,7 @@ class CatalogController extends Controller
         foreach ($locations as $loc) {
             $code = (string) $loc->code;
 
-            $sellableByCity[$code] = \App\Models\CloudPlan::shelf($code)
+            $sellableByCity[$code] = \App\Models\CloudPlan::shelf($code, storefront: true)
                 ->filter(fn ($p) => $p->blockedReason() === null);
         }
 
@@ -748,7 +753,7 @@ class CatalogController extends Controller
             ]];
 
             $plans[] = [
-                'name'    => (string) $p->public_name,
+                'name'    => $p->storefrontName(),
                 'irt'     => (int) $p->price_irt,
                 'eur'     => round(((int) $p->price_eur_cents) / 100, 2),
                 'popular' => $i === 1,          // دومی معمولاً نقطهٔ شیرینِ قیمت است

@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Services\Cloud\CloudPower;
 use App\Services\Cloud\HourlyGpuStart;
 use App\Services\CustomerApi\Operations;
+use App\Services\Customer\CloudPublicLabel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -68,9 +69,13 @@ class CloudApiController extends Controller
         $owned = $this->owned($request, $service);
         $mapped = ['start' => 'on', 'stop' => 'off', 'reboot' => 'reboot'][$action] ?? null;
         abort_unless($mapped, 404);
-        return app(Operations::class)->execute($request->attributes->get('api_token'), $owned,
+        $response = app(Operations::class)->execute($request->attributes->get('api_token'), $owned,
             (string) $request->header('Idempotency-Key'), $mapped,
             fn ($id) => app(CloudPower::class)->execute($owned, $mapped, $id));
+        if ($owned->cloudInstance?->provider === 'arvan') {
+            $response->setData(self::publicReceipt($response->getData(true)));
+        }
+        return $response;
     }
 
     public function operation(Request $request, string $operation): JsonResponse
@@ -78,16 +83,30 @@ class CloudApiController extends Controller
         $row = DB::table('customer_api_operations')->where('customer_id', $request->attributes->get('api_customer')->id)
             ->where('public_id', $operation)->first();
         abort_unless($row, 404);
-        $this->owned($request, (string) $row->service_id);
+        $owned = $this->owned($request, (string) $row->service_id);
+        $result = $row->response ? json_decode($row->response, true, flags: JSON_THROW_ON_ERROR) : null;
+        if ($owned->cloudInstance?->provider === 'arvan' && $result !== null) {
+            // Previous receipts can outlive a driver version. Return only public operation fields.
+            $result = self::publicReceipt($result);
+        }
         return response()->json(['ok' => true, 'data' => ['id' => $row->public_id, 'service_id' => $row->service_id,
             'action' => $row->action, 'state' => $row->state, 'created_at' => $row->created_at,
-            'result' => $row->response ? json_decode($row->response, true, flags: JSON_THROW_ON_ERROR) : null]]);
+            'result' => $result]]);
+    }
+
+    private static function publicReceipt(mixed $result): array
+    {
+        $fields = ['ok', 'accepted', 'no_op', 'service_id', 'action', 'status', 'operation_id', 'error', 'message'];
+        $public = array_intersect_key((array) $result, array_flip($fields));
+        return array_filter($public, static fn ($value) => is_string($value)
+            ? CloudPublicLabel::safe($value, '') === $value
+            : is_bool($value) || is_int($value) || $value === null);
     }
 
     private function resource(Service $service): array
     {
         $i = $service->cloudInstance;
-        return ['id' => $service->id, 'name' => $service->name,
+        return ['id' => $service->id, 'name' => $i?->provider === 'arvan' ? CloudPublicLabel::safe($service->name) : $service->name,
             'product' => $i?->isGpuApp() ? 'gpu' : 'vps', 'service_status' => $service->status,
             'status' => $i?->status ?? 'unknown', 'observed_at' => $i?->synced_at?->toIso8601String(),
             'actions' => array_map(fn ($a) => ['on' => 'start', 'off' => 'stop', 'reboot' => 'reboot'][$a], app(CloudPower::class)->actions($i)),
