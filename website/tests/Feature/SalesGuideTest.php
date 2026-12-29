@@ -95,9 +95,16 @@ PAGES));
         });
         foreach (self::LOCALES as $lang) {
             $prefix = $lang === 'fa' ? '' : '/'.$lang;
-            foreach (['cloud/block-storage','vps/windows','services/licenses/cpanel','cloud/n8n','services/devops','domain/popular-tlds','gpu'] as $slug) {
+            $pages = ['cloud/block-storage','hosting/windows','services/licenses/cpanel','cloud/n8n','services/devops','domain/popular-tlds','gpu'];
+            // Some installations also register more VPS variants in the public pilot menu.
+            if (!in_array($lang, $pilots, true) || in_array('/vps/windows', array_column(\App\Support\InternationalMarket::menuProducts(), 'path'), true)) {
+                $pages[] = 'vps/windows';
+            }
+            foreach ($pages as $slug) {
                 $path = $prefix.'/'.$slug;
-                $html = $this->get('https://servernet.cloud'.$path)->assertOk()->getContent();
+                $response = $this->get('https://servernet.cloud'.$path);
+                self::assertSame(200, $response->status(), $path);
+                $html = $response->getContent();
                 self::assertStringContainsString('lang="'.$lang.'"', $html, $path);
                 self::assertSame(1, substr_count($html, 'id="sg-guide"'), $path);
                 self::assertStringContainsString(e(trans('sales-guide.heading', [], $lang)), $html, $path);
