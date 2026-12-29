@@ -16,13 +16,15 @@ final class SitemapCache
     /** @template T of array|string @param callable(): T $build @return T */
     public static function remember(string $kind, callable $build): array|string
     {
-        if (! config('pagecache.enabled', true)) {
+        // URLs carry the request origin, so only the canonical one may share a copy.
+        if (! config('pagecache.enabled', true)
+            || request()->getSchemeAndHttpHost() !== rtrim((string) config('app.url'), '/')) {
             return $build();
         }
         $key = 'sitemap:v1:'.$kind;
         try {
             $hit = Cache::get($key);
-            $kept = is_string($hit) ? json_decode((string) @gzuncompress($hit), true) : null;
+            $kept = is_string($hit) ? json_decode((string) @gzuncompress((string) base64_decode($hit, true)), true) : null;
         } catch (\Throwable) {
             $kept = null;
         }
@@ -31,7 +33,8 @@ final class SitemapCache
         }
         $fresh = $build();
         try {
-            Cache::put($key, gzcompress(json_encode($fresh, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), 6), self::TTL);
+            // Text, because a database cache column rejects raw compressed bytes.
+            Cache::put($key, base64_encode(gzcompress(json_encode($fresh, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), 6)), self::TTL);
         } catch (\Throwable) {
             // Storage trouble only costs speed.
         }

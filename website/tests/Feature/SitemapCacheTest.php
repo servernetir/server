@@ -20,6 +20,11 @@ class SitemapCacheTest extends TestCase
         $this->assertSame($plain, $this->get('/sitemap.xml')->assertOk()->getContent());
         $this->assertSame($plain, $this->get('/sitemap.xml')->getContent());
         $this->assertSame($tools, $this->get('/sitemaps/tools.xml')->getContent());
+        $this->assertMatchesRegularExpression('~^[A-Za-z0-9+/=]+$~', Cache::get('sitemap:v1:entries'));
+        Cache::forget('sitemap:v1:entries');
+        $this->get('http://alias.example/sitemap.xml')->assertOk();
+        $this->assertNull(Cache::get('sitemap:v1:entries'), 'another host never fills the shared list');
+        $this->assertSame($plain, $this->get('http://localhost/sitemap.xml')->getContent());
         $this->get('/sitemap-index.xml')->assertOk()->assertSee('/sitemaps/products.xml', false);
     }
 
