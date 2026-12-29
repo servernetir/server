@@ -44,10 +44,15 @@ namespace Illuminate\Support\Facades {
         public static bool $timeout = false;
         public static function withHeaders(array $headers): self { return new self; }
         public function acceptJson(): self { return $this; }
+        private bool $redirectsDisabled = false;
+        public function withoutRedirecting(): self { $this->redirectsDisabled = true; return $this; }
+        private function requireDirectCall(): void {
+            if (!$this->redirectsDisabled) throw new \RuntimeException('provider_credentials_must_not_follow_redirects');
+        }
         public function timeout(int $seconds): self { return $this; }
         public function connectTimeout(int $seconds): self { return $this; }
-        public function get(string $url, array $query): object { return self::respond('GET', $url, $query); }
-        public function post(string $url, array $payload): object { return self::respond('POST', $url, $payload); }
+        public function get(string $url, array $query): object { $this->requireDirectCall(); return self::respond('GET', $url, $query); }
+        public function post(string $url, array $payload): object { $this->requireDirectCall(); return self::respond('POST', $url, $payload); }
         private static function respond(string $method, string $url, array $data): object {
             self::$requests[] = ['method' => $method, 'url' => $url, 'data' => $data];
             if (!str_starts_with($url, 'https://napi.arvancloud.ir/')) throw new \RuntimeException('unexpected_origin');
