@@ -1,0 +1,27 @@
+.trv{padding:clamp(7rem,12vw,11rem) 0 5rem;background:radial-gradient(ellipse at 70% 0,rgba(0,177,223,.13),transparent 46%);line-height:1.9}
+.trv-head{max-width:760px;text-align:center;margin:0 auto 4rem}
+.trv-kicker{display:inline-block;font:600 .79rem/2 system-ui;letter-spacing:.14em;opacity:.8}
+.trv h1{font-size:clamp(1.95rem,4vw,3.8rem);line-height:1.45;margin:.8rem 0}
+.trv p{margin:.5rem 0 1.4rem;opacity:.83}
+.trv h2{font-size:clamp(1.35rem,2.4vw,2rem);margin-bottom:1.5rem}
+.trv section{scroll-margin-top:9rem}
+.trv-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.trv .trv-plan{display:block;min-width:0;padding:clamp(1.1rem,2vw,2rem);border-radius:1.45rem;border:1px solid #799db84d;background:rgba(110,150,190,.05);text-align:start;margin:0;transform:none;width:auto;height:auto}
+.trv [data-profile=TR-2]{border-color:#06b6d4;background:linear-gradient(145deg,#06b6d415,#4288fd0a)}
+.trv-plan header,.trv dl div,.trv-notice{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.trv-plan h3{margin:0;font:700 1.45rem system-ui}
+.trv-plan small{border-radius:1rem;background:#00b7c622;padding:.15rem .8rem}
+.trv-number{display:flex;align-items:center;gap:.8rem;margin:1.3rem 0}
+.trv-number b{font-size:2.9rem;line-height:1.35}
+.trv dl{margin:0;font:500 1rem/2.5 system-ui}
+.trv dl div{border-top:1px solid #799db836}
+.trv dd{font-weight:700;margin:0}
+.trv-tools{font:500 .84rem/1.65 system-ui;opacity:.84;margin:.8rem 0}
+.trv-price{border-top:1px solid #799db836;padding-top:1rem}
+.trv-price strong{font-size:1.55rem}
+.trv-notice{margin:1.35rem 0 3.5rem;padding:1.3rem;border-radius:1rem;background:#6993aa14}
+.trv-notice div{flex:1 1 32rem}
+.trv-notice p,.trv details p{margin:.35rem 0}
+.trv details{padding:1rem 0;border-block-start:1px solid #799db844}
+.trv summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){.trv-plans{grid-template-columns:1fr}.trv-head{margin-bottom:2.6rem}.trv-notice a{width:100%}.trv-price strong{font-size:1.4rem}}

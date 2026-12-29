@@ -1,6 +1,12 @@
 @extends('layouts.site')
 
-@if(($category ?? '') === 'services' && ($slug ?? '') === 'site-builder')
+@if(($category ?? '') === 'vps' && ($slug ?? '') === 'trading')
+@php $tr = trans('trading'); @endphp
+@section('title', $tr['title'])
+@section('description', $tr['description'])
+@section('content')
+  @include('partials.trading-vps')
+@elseif(($category ?? '') === 'services' && ($slug ?? '') === 'site-builder')
 @php $b = trans('studio-builder'); @endphp
 @section('title', $b['title'])
 @section('description', $b['description'])
