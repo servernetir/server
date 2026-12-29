@@ -21,123 +21,693 @@ return [
 
     "whois" => [
         "fa" => [
-            "intro" => "Whois دفترِ ثبتِ عمومیِ دامنه‌هاست: می‌گوید یک دامنه ثبت شده یا آزاد است، چه تاریخی ثبت شده، کِی منقضی می‌شود، از کدام شرکتِ ثبت‌کننده گرفته شده و روی چه نام‌سرورهایی نشسته. این ابزار همان اطلاعات را مستقیم از سرورِ Whois همان پسوند می‌گیرد و خام و دست‌نخورده هم نشانتان می‌دهد. نکته‌ای که خیلی‌ها را غافلگیر می‌کند: از سالِ ۲۰۱۸ و با اجرای GDPR، بیشترِ رجیسترارها نام و ایمیل و تلفنِ مالک را پنهان می‌کنند؛ پس خالی‌بودنِ آن فیلدها به‌معنای اشکال در دامنه نیست.",
             "steps" => [
-                "نامِ دامنه را با پسوندش بنویسید — مثلاً example.com یا example.ir.",
-                "دکمهٔ استعلام را بزنید؛ پاسخ مستقیم از سرورِ Whois همان پسوند خوانده می‌شود.",
-                "وضعیت را ببینید: اگر آزاد بود می‌توانید همان‌جا ثبتش کنید، و اگر گرفته شده بود نام‌های مشابهِ آزاد را جستجو کنید.",
-                "برای جزئیاتِ بیشتر، «نمایش پاسخ کامل» را باز کنید — همان متنی که رجیسترار برمی‌گرداند.",
+                "نام دامنهٔ اصلی مثل example.ir را وارد کنید. برای نشانی کامل، مسیر بعد از نام دامنه کنار گذاشته می‌شود.",
+                "تاریخ انقضا را با پنل ثبت‌کننده تطبیق دهید. برای دامنهٔ خودتان، مهلت تمدید پنل را ملاک بگیرید.",
+                "در بخش DNS، آدرس سایت را در A و AAAA و مقصد ایمیل را در MX بررسی کنید. گزارش را برای مقایسهٔ بعدی ذخیره کنید."
             ],
             "faq" => [
-                ["q" => "چرا نام و اطلاعاتِ مالک نمایش داده نمی‌شود؟", "a" => "به‌خاطر قانونِ حریمِ خصوصیِ اروپا (GDPR) بیشترِ رجیسترارها از سال ۲۰۱۸ اطلاعاتِ شخصیِ مالک را از پاسخِ عمومیِ Whois حذف می‌کنند. این پنهان‌سازی عمدی است و ربطی به سلامتِ دامنه ندارد."],
-                ["q" => "تاریخِ انقضا گذشته ولی دامنه هنوز کار می‌کند — چرا؟", "a" => "بعد از انقضا یک دورهٔ مهلت (معمولاً ۳۰ روز) و بعد دورهٔ بازیابی (حدود ۳۰ روز دیگر) هست. در این مدت دامنه هنوز مالِ صاحبِ قبلی است و آزاد نمی‌شود؛ برای همین «منقضی» با «قابلِ ثبت» یکی نیست."],
-                ["q" => "نوشته آزاد است ولی موقعِ ثبت می‌گوید گرفته شده. چرا؟", "a" => "سه دلیلِ رایج: دامنه همین چند دقیقه پیش ثبت شده و Whois هنوز به‌روز نشده، دامنه رزروِ رجیستری است (کلمات ممنوعه یا نام‌های کوتاه)، یا پسوندِ خاصی است که شرایطِ ویژه دارد. استعلامِ لحظهٔ خرید همیشه معتبرتر از Whois است."],
-                ["q" => "Whois با DNS چه فرقی دارد؟", "a" => "Whois دربارهٔ **مالکیت** حرف می‌زند (چه کسی، از کِی، تا کِی)، ولی DNS دربارهٔ **مسیر** است (این دامنه به کدام سرور اشاره می‌کند). برای بررسی رکوردهای DNS از ابزار جداگانهٔ ما استفاده کنید."],
-                ["q" => "دامنهٔ .ir هم پشتیبانی می‌شود؟", "a" => "بله. پاسخِ دامنه‌های .ir از سرورِ Whois ایرنیک خوانده می‌شود و ساختارش با پسوندهای بین‌المللی کمی فرق دارد، ولی همان اطلاعاتِ اصلی را دارد."],
-                ["q" => "چطور بفهمم دامنه‌ای که می‌خواهم بخرم سابقهٔ بد ندارد؟", "a" => "تاریخِ ثبتِ خیلی قدیمی با نام‌سرورهای متعدد و تغییرات مکرر می‌تواند نشانهٔ دامنهٔ دستِ‌دوم باشد. پیش از خرید، نامِ دامنه را در گوگل و در آرشیوِ اینترنت هم جستجو کنید تا از کاربردِ قبلی‌اش مطمئن شوید."],
+                [
+                    "q" => "چرا نام و شمارهٔ مالک را نمی‌بینم؟",
+                    "a" => "بسیاری از مراکز ثبت این داده‌ها را عمومی نمی‌کنند. این ابزار کارت تماس اشخاص را نمایش نمی‌دهد. برای تماس از راه ارتباطی ثبت‌کننده استفاده کنید."
+                ],
+                [
+                    "q" => "دامنه بعد از انقضا بلافاصله آزاد می‌شود؟",
+                    "a" => "معمولاً خیر. مهلت تمدید یا بازیابی به پسوند و ثبت‌کننده بستگی دارد. تاریخ انقضا زمان آزاد شدن دامنه را مشخص نمی‌کند."
+                ],
+                [
+                    "q" => "چرا برای زیردامنه نتیجهٔ ثبت ندارم؟",
+                    "a" => "مثلاً blog.example.com می‌تواند رکورد DNS داشته باشد، اما ثبت آن زیر example.com مدیریت شود. نام ثبت‌شده را جداگانه بررسی کنید."
+                ],
+                [
+                    "q" => "چطور تغییر نیم‌سرور را بررسی کنم؟",
+                    "a" => "نام‌های بخش ثبت را با NS مقایسه کنید. پاسخ قبلی ممکن است تا پایان TTL در حافظهٔ موقت بماند. TTL در گزارش بر حسب ثانیه است."
+                ],
+                [
+                    "q" => "برای دامنهٔ ir هم کار می‌کند؟",
+                    "a" => "بله. اطلاعات عمومی از WHOIS ایرنیک درخواست می‌شود. اگر پاسخی نرسد، رکوردهای DNS در صورت دسترسی جداگانه نمایش داده می‌شوند."
+                ]
             ],
+            "insight" => [
+                "try" => "نمونه",
+                "guide" => "راهنمای نتیجه",
+                "motion" => "حرکت پس‌زمینه",
+                "wait" => "در حال دریافت اطلاعات…",
+                "export" => "دریافت گزارش JSON",
+                "retry" => "تعداد درخواست‌ها زیاد است. کمی بعد دوباره امتحان کنید.",
+                "h" => "استعلام",
+                "accent" => "دامنه",
+                "source" => "منبع استعلام",
+                "checked" => "زمان استعلام",
+                "unknown" => "وضعیت ثبت نامشخص است",
+                "missing" => "رکورد ثبت پیدا نشد",
+                "check" => "بررسی امکان ثبت",
+                "note" => "نبودن رکورد به معنی آزاد بودن دامنه نیست. امکان ثبت را در مرحلهٔ سفارش بررسی کنید.",
+                "age" => "عمر دامنه به روز",
+                "left" => "روز تا انقضا",
+                "transfer" => "آخرین انتقال",
+                "registry" => "مشخصات ثبت",
+                "dns" => "رکوردهای عمومی DNS",
+                "nodns" => "رکوردی دریافت نشد. بعداً دوباره بررسی کنید.",
+                "seoLink" => "بررسی سئوی همین دامنه"
+            ],
+            "meta_title" => "استعلام دامنه WHOIS و RDAP، تاریخ انقضا و رکوردهای DNS",
+            "meta_description" => "دامنه را وارد کنید تا تاریخ ثبت و انقضا، شرکت ثبت‌کننده، نیم‌سرورها و رکوردهای عمومی DNS را در یک گزارش رایگان ببینید.",
+            "intro" => "گزارش دو منبع را کنار هم می‌گذارد. اطلاعات ثبت از RDAP یا WHOIS می‌آید و بخش DNS رکوردهای عمومی را نشان می‌دهد. ممکن است دامنه ثبت شده باشد و هنوز هیچ سایتی روی آن باز نشود."
         ],
         "en" => [
-            "intro" => "Whois is the public registry of domain names: it tells you whether a name is taken or free, when it was registered, when it expires, which registrar holds it and which nameservers it points to. This tool reads that answer straight from the Whois server of the relevant extension and shows you the raw response too. One thing that surprises people: since GDPR took effect in 2018, most registrars redact the owner name, email and phone from public Whois — so empty owner fields are not a fault in the domain.",
             "steps" => [
-                "Type the domain with its extension — for example example.com or example.ir.",
-                "Press the lookup button; the answer comes straight from that extension Whois server.",
-                "Read the status: if it is free you can register it right here, and if it is taken you can search for similar available names.",
-                "Open the full response for the complete text the registrar returned.",
+                "Enter the registered name, such as example.org. If you paste a URL, its path is ignored.",
+                "Compare the expiry date with your registrar’s renewal deadline. Use the deadline in your account for renewal.",
+                "Check A and AAAA for web addresses and MX for mail routing. Save the report to compare after a change."
             ],
             "faq" => [
-                ["q" => "Why is the owner information hidden?", "a" => "Because of the EU privacy regulation (GDPR), most registrars have redacted personal owner details from public Whois since 2018. The redaction is deliberate and says nothing about the health of the domain."],
-                ["q" => "The expiry date has passed but the domain still works. Why?", "a" => "After expiry there is a grace period (usually 30 days) and then a redemption period (roughly another 30). During that window the domain still belongs to its previous owner and does not become available, which is why expired and registrable are not the same thing."],
-                ["q" => "It says free, but registration fails as taken. Why?", "a" => "Three common causes: it was registered minutes ago and Whois has not caught up, it is reserved by the registry (blocked words or very short names), or the extension has special eligibility rules. The check at purchase time is always more authoritative than Whois."],
-                ["q" => "How is Whois different from DNS?", "a" => "Whois is about ownership — who, since when, until when. DNS is about routing — where this name points. Use our separate DNS tools to inspect records."],
-                ["q" => "Are .ir domains supported?", "a" => "Yes. Answers for .ir come from the IRNIC Whois server; the layout differs slightly from international extensions but carries the same core facts."],
-                ["q" => "How do I check a domain I want to buy has no bad history?", "a" => "A very old registration date with many nameserver changes can indicate a second-hand domain. Before buying, search the name on Google and in the Internet Archive to see what it was used for."],
+                [
+                    "q" => "Why can’t I see the owner’s contact details?",
+                    "a" => "Registries often withhold personal details. This tool excludes personal contact cards. Use the registrar’s contact service to reach the holder."
+                ],
+                [
+                    "q" => "Can I register a domain immediately after expiry?",
+                    "a" => "Usually no. Renewal and recovery periods vary by extension and registrar. The expiry date alone cannot predict release."
+                ],
+                [
+                    "q" => "Why is there no record for a subdomain?",
+                    "a" => "For example, blog.example.com can have DNS records while the registration is held under example.com. Look up the registered name separately."
+                ],
+                [
+                    "q" => "How do I check a nameserver change?",
+                    "a" => "Compare the registry nameservers with the NS records. A resolver can keep a previous answer until its TTL expires. TTL is shown in seconds."
+                ],
+                [
+                    "q" => "Does this work for .ir domains?",
+                    "a" => "Yes. The tool requests public data from IRNIC WHOIS. If it does not respond, available DNS records are still shown separately."
+                ]
             ],
+            "insight" => [
+                "try" => "Try",
+                "guide" => "Read the report",
+                "motion" => "Background motion",
+                "wait" => "Fetching data…",
+                "export" => "Download JSON",
+                "retry" => "Too many requests. Please try again shortly.",
+                "h" => "Domain",
+                "accent" => "lookup",
+                "source" => "Registry source",
+                "checked" => "Checked at",
+                "unknown" => "Registration unknown",
+                "missing" => "No registration record found",
+                "check" => "Check availability",
+                "note" => "A missing record does not guarantee availability. Confirm it when ordering.",
+                "age" => "Age in days",
+                "left" => "Days to expiry",
+                "transfer" => "Last transfer",
+                "registry" => "Registration details",
+                "dns" => "Public DNS records",
+                "nodns" => "No records returned. Try again later.",
+                "seoLink" => "Check this domain’s SEO"
+            ],
+            "meta_title" => "WHOIS & RDAP domain lookup, expiry dates and DNS records",
+            "meta_description" => "Check registration and expiry dates, the registrar, nameservers and public DNS records in one free domain report.",
+            "intro" => "Read the registry and DNS sections together. RDAP or WHOIS describes registration. DNS shows published records. A domain can be registered before a website is connected."
         ],
         "tr" => [
-            "intro" => "Whois, alan adlarinin kamuya acik kaydidir: bir adin alinmis mi bos mu oldugunu, ne zaman kaydedildigini, ne zaman sona erecegini, hangi kayit sirketinde oldugunu ve hangi ad sunucularina isaret ettigini soyler. Bu arac cevabi dogrudan ilgili uzantinin Whois sunucusundan okur ve ham yaniti da gosterir. Cogu kisiyi sasirtan bir nokta: 2018 de GDPR yururluge girdiginden beri cogu kayit sirketi sahip adini, e-postasini ve telefonunu gizler; bu alanlarin bos olmasi alan adinda bir sorun oldugu anlamina gelmez.",
             "steps" => [
-                "Alan adini uzantisiyla birlikte yazin — ornegin example.com veya example.ir.",
-                "Sorgula dugmesine basin; yanit dogrudan o uzantinin Whois sunucusundan gelir.",
-                "Durumu okuyun: bos ise burada kaydedebilir, alinmis ise benzer musait adlari arayabilirsiniz.",
-                "Kayit sirketinin dondurdugu tam metin icin tam yaniti acin.",
+                "example.org gibi kayıtlı adı yazın. URL yapıştırırsanız sayfa yolu yok sayılır.",
+                "Bitiş tarihini kayıt kuruluşunun paneliyle karşılaştırın. Yenilemede paneldeki son tarihi esas alın.",
+                "Web adresleri için A ve AAAA, posta yönlendirmesi için MX kayıtlarına bakın. Sonraki karşılaştırma için raporu kaydedin."
             ],
             "faq" => [
-                ["q" => "Sahip bilgileri neden gizli?", "a" => "AB gizlilik duzenlemesi (GDPR) nedeniyle cogu kayit sirketi 2018 den beri kisisel sahip bilgilerini kamuya acik Whois ten kaldiriyor. Bu kasitlidir ve alan adinin durumu hakkinda bir sey soylemez."],
-                ["q" => "Bitis tarihi gecti ama alan adi hala calisiyor. Neden?", "a" => "Bitisten sonra bir odeme suresi (genelde 30 gun) ve ardindan kurtarma suresi (yaklasik 30 gun daha) vardir. Bu surede alan adi hala onceki sahibine aittir ve bosa dusmez."],
-                ["q" => "Bos gorunuyor ama kayit sirasinda alinmis diyor. Neden?", "a" => "Uc yaygin neden: dakikalar once kaydedilmis ve Whois henuz guncellenmemis, kayit kurulusunca rezerve edilmis, ya da uzantinin ozel kosullari var. Satin alma anindaki kontrol her zaman daha guvenilirdir."],
-                ["q" => "Whois ile DNS arasindaki fark nedir?", "a" => "Whois sahiplik hakkindadir; DNS ise yonlendirme hakkinda. Kayitlari incelemek icin ayri DNS araclarimizi kullanin."],
-                ["q" => ".ir alan adlari destekleniyor mu?", "a" => "Evet. .ir yanitlari IRNIC Whois sunucusundan gelir; duzeni biraz farklidir ama ayni temel bilgileri tasir."],
-                ["q" => "Alacagim alan adinin kotu bir gecmisi olmadigini nasil anlarim?", "a" => "Cok eski bir kayit tarihi ve sik ad sunucusu degisiklikleri ikinci el bir alan adina isaret edebilir. Satin almadan once adi Google da ve Internet Archive de aratin."],
+                [
+                    "q" => "Sahibin iletişim bilgileri neden görünmüyor?",
+                    "a" => "Kayıt operatörleri kişisel verileri gizleyebilir. Bu araç kişi kartlarını göstermez. İletişim için kayıt kuruluşuna başvurun."
+                ],
+                [
+                    "q" => "Süresi dolan alan adını hemen alabilir miyim?",
+                    "a" => "Genellikle hayır. Yenileme ve kurtarma süreleri uzantıya ve kayıt kuruluşuna göre değişir. Bitiş tarihi boşa düşme tarihini göstermez."
+                ],
+                [
+                    "q" => "Alt alan adı neden bulunamıyor?",
+                    "a" => "blog.example.com için DNS kayıtları olabilir ancak kayıt example.com altında tutulur. Ana alan adını ayrıca sorgulayın."
+                ],
+                [
+                    "q" => "Ad sunucusu değişikliği nasıl kontrol edilir?",
+                    "a" => "Kayıt bölümündeki ad sunucularını NS ile karşılaştırın. Eski yanıt TTL süresince önbellekte kalabilir. TTL saniye cinsindendir."
+                ],
+                [
+                    "q" => ".ir alan adlarını da destekliyor mu?",
+                    "a" => "Evet. Açık veriler IRNIC WHOIS üzerinden istenir. Yanıt gelmezse elde edilen DNS kayıtları ayrıca gösterilir."
+                ]
             ],
+            "insight" => [
+                "try" => "Örnek",
+                "guide" => "Rapor rehberi",
+                "motion" => "Arka plan hareketi",
+                "wait" => "Veriler alınıyor…",
+                "export" => "JSON indir",
+                "retry" => "Çok fazla istek var. Biraz sonra tekrar deneyin.",
+                "h" => "Alan adı",
+                "accent" => "sorgulama",
+                "source" => "Kayıt kaynağı",
+                "checked" => "Sorgu zamanı",
+                "unknown" => "Kayıt durumu belirsiz",
+                "missing" => "Kayıt bulunamadı",
+                "check" => "Uygunluğu kontrol et",
+                "note" => "Kaydın bulunmaması alan adının boş olduğunu göstermez. Sipariş sırasında doğrulayın.",
+                "age" => "Yaş (gün)",
+                "left" => "Kalan gün",
+                "transfer" => "Son transfer",
+                "registry" => "Kayıt bilgileri",
+                "dns" => "Açık DNS kayıtları",
+                "nodns" => "Kayıt alınamadı. Daha sonra tekrar deneyin.",
+                "seoLink" => "Bu alan adının SEO’sunu incele"
+            ],
+            "meta_title" => "WHOIS ve RDAP alan adı sorgulama, bitiş tarihi ve DNS",
+            "meta_description" => "Kayıt ve bitiş tarihlerini, kayıt kuruluşunu, ad sunucularını ve herkese açık DNS kayıtlarını tek bir ücretsiz raporda görün.",
+            "intro" => "RDAP veya WHOIS kayıt bilgilerini, DNS ise yayımlanan kayıtları gösterir. Bir alan adı kayıtlı olsa bile henüz bir web sitesi bağlı olmayabilir."
         ],
         "ru" => [
-            "intro" => "Whois — публичный реестр доменных имён. Он показывает, занято ли имя или свободно, когда его зарегистрировали и когда истекает срок регистрации, у какого регистратора оно находится и какие серверы имён использует. Инструмент получает эти сведения непосредственно с сервера Whois соответствующей доменной зоны и также показывает исходный ответ. Важный нюанс: после вступления GDPR в силу в 2018 году большинство регистраторов скрывают имя, электронную почту и телефон владельца в публичном Whois. Поэтому пустые поля владельца не означают, что с доменом что-то не так.",
             "steps" => [
-                "Введите доменное имя с его зоной — например, example.com или example.ir.",
-                "Нажмите кнопку проверки: ответ поступит непосредственно с сервера Whois этой доменной зоны.",
-                "Посмотрите статус: свободное имя можно зарегистрировать здесь же, а для занятого — найти похожие свободные варианты.",
-                "Откройте полный ответ, чтобы увидеть весь текст, возвращённый регистратором.",
+                "Введите домен, например example.org. При вставке ссылки путь к странице игнорируется.",
+                "Сверьте дату окончания регистрации со сроком продления в личном кабинете регистратора. Для оплаты ориентируйтесь на срок в кабинете.",
+                "Сверьте адреса сайта в A и AAAA и маршруты почты в MX. Сохраните отчёт для сравнения после изменений."
             ],
             "faq" => [
-                ["q" => "Почему скрыты сведения о владельце?", "a" => "В соответствии с регламентом ЕС о защите данных (GDPR) большинство регистраторов с 2018 года исключают персональные сведения о владельце из публичного Whois. Данные скрываются намеренно, и это ничего не говорит о состоянии домена."],
-                ["q" => "Срок регистрации истёк, но домен ещё работает. Почему?", "a" => "После истечения срока предусмотрен льготный период продления (обычно 30 дней), а затем период восстановления (ещё около 30 дней). В это время домен по-прежнему принадлежит предыдущему владельцу и не освобождается, поэтому истечение срока не означает доступность регистрации."],
-                ["q" => "Проверка показывает свободное имя, но при регистрации оно оказывается занятым. Почему?", "a" => "Есть три распространённые причины: имя зарегистрировали несколько минут назад, а Whois ещё не обновился; оно зарезервировано реестром (запрещённые слова или очень короткие имена); либо в доменной зоне действуют особые условия регистрации. Проверка в момент покупки всегда надёжнее сведений Whois."],
-                ["q" => "Чем Whois отличается от DNS?", "a" => "Whois сообщает о владении доменом: кто владеет им, с какого и до какого момента. DNS отвечает за маршрутизацию — куда указывает данное имя. Для проверки записей воспользуйтесь нашими отдельными инструментами DNS."],
-                ["q" => "Поддерживаются ли домены .ir?", "a" => "Да. Ответы для .ir поступают с сервера Whois IRNIC. Формат немного отличается от международных доменных зон, но основные сведения те же."],
-                ["q" => "Как проверить, что у домена, который я хочу купить, нет негативной истории?", "a" => "Очень давняя дата регистрации и многочисленные смены серверов имён могут указывать на ранее использовавшийся домен. Перед покупкой найдите имя в Google и Internet Archive, чтобы выяснить, для чего его использовали."],
+                [
+                    "q" => "Почему нет контактов владельца?",
+                    "a" => "Реестры часто скрывают личные данные. Здесь карточки контактов не выводятся. Для связи используйте форму регистратора."
+                ],
+                [
+                    "q" => "Домен освобождается сразу после окончания срока?",
+                    "a" => "Обычно нет. Сроки продления и восстановления зависят от зоны и регистратора. По дате окончания нельзя предсказать освобождение."
+                ],
+                [
+                    "q" => "Почему для поддомена нет записи?",
+                    "a" => "У blog.example.com могут быть записи DNS, хотя зарегистрирован example.com. Проверьте основное имя отдельно."
+                ],
+                [
+                    "q" => "Как проверить смену DNS-серверов?",
+                    "a" => "Сравните серверы реестра с записями NS. Старый ответ может оставаться в кеше до истечения TTL. В отчёте TTL указан в секундах."
+                ],
+                [
+                    "q" => "Поддерживаются ли домены .ir?",
+                    "a" => "Да. Данные запрашиваются через WHOIS IRNIC. Если ответа нет, доступные DNS-записи показываются отдельно."
+                ]
             ],
+            "insight" => [
+                "try" => "Примеры",
+                "guide" => "Как читать отчёт",
+                "motion" => "Анимация фона",
+                "wait" => "Получаем данные…",
+                "export" => "Скачать JSON",
+                "retry" => "Слишком много запросов. Попробуйте чуть позже.",
+                "h" => "Проверка",
+                "accent" => "домена",
+                "source" => "Источник данных",
+                "checked" => "Время проверки",
+                "unknown" => "Статус неизвестен",
+                "missing" => "Запись не найдена",
+                "check" => "Проверить доступность",
+                "note" => "Отсутствие записи не гарантирует доступность. Проверьте её при заказе.",
+                "age" => "Возраст в днях",
+                "left" => "Дней до истечения",
+                "transfer" => "Последний перенос",
+                "registry" => "Данные регистрации",
+                "dns" => "Публичные DNS-записи",
+                "nodns" => "Записи не получены. Повторите попытку позже.",
+                "seoLink" => "Проверить SEO этого домена"
+            ],
+            "meta_title" => "Проверка домена по WHOIS и RDAP, срок регистрации и DNS",
+            "meta_description" => "Узнайте даты регистрации и окончания срока, регистратора, серверы имён и публичные DNS-записи в одном бесплатном отчёте.",
+            "intro" => "RDAP или WHOIS сообщают о регистрации, а DNS показывает опубликованные записи. Домен может быть зарегистрирован ещё до подключения сайта."
         ],
         "az" => [
-            "intro" => "Whois domen adlarının açıq reyestridir: adın tutulduğunu və ya boş olduğunu, qeydiyyat və bitmə tarixlərini, hansı qeydiyyatçıda saxlandığını və hansı ad serverlərinə yönəldiyini göstərir. Bu alət məlumatı birbaşa müvafiq domen zonasının Whois serverindən oxuyur və ilkin cavabı da göstərir. Vacib bir məqam: GDPR 2018-ci ildə qüvvəyə mindikdən sonra əksər qeydiyyatçılar sahibin adını, e-poçtunu və telefon nömrəsini açıq Whois cavabından gizlədirlər. Buna görə sahibə aid sahələrin boş olması domendə nasazlıq demək deyil.",
             "steps" => [
-                "Domen adını uzantısı ilə birlikdə yazın — məsələn, example.com və ya example.ir.",
-                "Sorğu düyməsini basın; cavab birbaşa həmin domen zonasının Whois serverindən gəlir.",
-                "Vəziyyətə baxın: ad boşdursa, elə buradaca qeydiyyatdan keçirə, tutulubsa, oxşar boş adları axtara bilərsiniz.",
-                "Qeydiyyatçının qaytardığı bütün mətni görmək üçün tam cavabı açın.",
+                "example.org kimi domen adı yazın. Keçidi daxil etdikdə səhifə yolu nəzərə alınmır.",
+                "Bitmə tarixini qeydiyyatçı paneli ilə müqayisə edin. Yeniləmə üçün paneldəki son tarixi əsas götürün.",
+                "Sayt ünvanı üçün A və AAAA, poçt üçün MX qeydlərini yoxlayın. Dəyişiklikləri müqayisə etmək üçün hesabatı saxlayın."
             ],
             "faq" => [
-                ["q" => "Domen sahibinin məlumatları niyə gizlədilir?", "a" => "Aİ-nin məxfilik qaydası (GDPR) səbəbindən əksər qeydiyyatçılar 2018-ci ildən bəri sahibin şəxsi məlumatlarını açıq Whois cavabından çıxarırlar. Bu, bilərəkdən edilir və domenin vəziyyəti haqqında mənfi məlumat vermir."],
-                ["q" => "Qeydiyyat müddəti bitib, amma domen hələ işləyir. Niyə?", "a" => "Müddət bitdikdən sonra uzatma üçün güzəşt müddəti (adətən 30 gün), ardından bərpa müddəti (təxminən daha 30 gün) olur. Həmin müddətdə domen əvvəlki sahibinə məxsus qalır və boşalmır; buna görə müddətin bitməsi qeydiyyata açıq olması ilə eyni deyil."],
-                ["q" => "Domen boş görünür, amma qeydiyyatda tutulmuş kimi göstərilir. Niyə?", "a" => "Üç yayılmış səbəb var: domen bir neçə dəqiqə əvvəl qeydiyyatdan keçib və Whois hələ yenilənməyib, ad reyestr tərəfindən rezerv edilib (qadağan edilmiş sözlər və ya çox qısa adlar), yaxud uzantının xüsusi qeydiyyat şərtləri var. Alış anındakı yoxlama həmişə Whois məlumatından daha etibarlıdır."],
-                ["q" => "Whois ilə DNS arasında nə fərq var?", "a" => "Whois sahiblik haqqındadır — kimə məxsusdur, nə vaxtdan və nə vaxta qədər. DNS yönləndirmə haqqındadır — adın hara işarə etməsini göstərir. Qeydlərə baxmaq üçün ayrıca DNS alətlərimizdən istifadə edin."],
-                ["q" => ".ir domenləri dəstəklənirmi?", "a" => "Bəli. .ir domenləri üçün cavablar IRNIC Whois serverindən gəlir; format beynəlxalq uzantılardan bir qədər fərqlənsə də, əsas məlumatlar eynidir."],
-                ["q" => "Almaq istədiyim domenin mənfi tarixçəsi olmadığını necə yoxlayım?", "a" => "Çox köhnə qeydiyyat tarixi və ad serverlərinin dəfələrlə dəyişməsi əvvəllər istifadə olunmuş domenə işarə edə bilər. Almazdan əvvəl adını Google-da və Internet Archive-də axtarın ki, nə üçün istifadə edildiyini biləsiniz."],
+                [
+                    "q" => "Sahibin əlaqə məlumatları niyə görünmür?",
+                    "a" => "Reyestrlər şəxsi məlumatları gizlədə bilər. Burada əlaqə kartları göstərilmir. Əlaqə üçün qeydiyyatçıya müraciət edin."
+                ],
+                [
+                    "q" => "Müddət bitən kimi domeni almaq olar?",
+                    "a" => "Adətən xeyr. Yeniləmə və bərpa müddəti uzantıdan və qeydiyyatçıdan asılıdır. Bitmə tarixi boşalma vaxtını göstərmir."
+                ],
+                [
+                    "q" => "Subdomen üçün niyə qeyd yoxdur?",
+                    "a" => "blog.example.com üçün DNS qeydləri olsa da, qeydiyyat example.com adına ola bilər. Əsas domeni ayrıca yoxlayın."
+                ],
+                [
+                    "q" => "Ad serveri dəyişikliyini necə yoxlayım?",
+                    "a" => "Qeydiyyatdakı ad serverlərini NS ilə müqayisə edin. Əvvəlki cavab TTL bitənədək keşdə qala bilər. TTL saniyə ilə göstərilir."
+                ],
+                [
+                    "q" => ".ir domenləri dəstəklənirmi?",
+                    "a" => "Bəli. Açıq məlumat IRNIC WHOIS-dən sorğulanır. Cavab gəlməsə, mövcud DNS qeydləri ayrıca göstərilir."
+                ]
             ],
+            "insight" => [
+                "try" => "Nümunə",
+                "guide" => "Hesabat bələdçisi",
+                "motion" => "Fon animasiyası",
+                "wait" => "Məlumat alınır…",
+                "export" => "JSON endir",
+                "retry" => "Çox sorğu var. Bir az sonra yenidən yoxlayın.",
+                "h" => "Domen",
+                "accent" => "sorğusu",
+                "source" => "Məlumat mənbəyi",
+                "checked" => "Sorğu vaxtı",
+                "unknown" => "Status məlum deyil",
+                "missing" => "Qeyd tapılmadı",
+                "check" => "Mövcudluğu yoxla",
+                "note" => "Qeydin olmaması domenin boş olduğunu göstərmir. Sifariş zamanı yoxlayın.",
+                "age" => "Yaş (gün)",
+                "left" => "Qalan gün",
+                "transfer" => "Son köçürmə",
+                "registry" => "Qeydiyyat məlumatları",
+                "dns" => "Açıq DNS qeydləri",
+                "nodns" => "Qeyd alınmadı. Daha sonra yoxlayın.",
+                "seoLink" => "Bu domenin SEO-sunu yoxla"
+            ],
+            "meta_title" => "WHOIS və RDAP domen sorğusu, bitmə tarixi və DNS",
+            "meta_description" => "Qeydiyyat və bitmə tarixlərinə, qeydiyyatçıya, ad serverlərinə və açıq DNS qeydlərinə bir pulsuz hesabatda baxın.",
+            "intro" => "RDAP və ya WHOIS qeydiyyat məlumatlarını, DNS isə dərc olunmuş qeydləri göstərir. Domen qeydiyyatdan keçsə də, sayt hələ qoşulmaya bilər."
         ],
         "fr" => [
-            "intro" => "Whois est le registre public des noms de domaine : il indique si un nom est pris ou disponible, sa date d’enregistrement, son expiration, le bureau d’enregistrement qui le gère et les serveurs de noms vers lesquels il pointe. Cet outil lit directement la réponse du serveur Whois de l’extension concernée et affiche aussi la réponse brute. Un point surprend souvent : depuis l’entrée en vigueur du RGPD (GDPR) en 2018, la plupart des bureaux d’enregistrement masquent le nom, l’adresse e-mail et le téléphone du titulaire dans le Whois public. Des champs vides ne signalent donc pas un problème avec le domaine.",
             "steps" => [
-                "Saisissez le domaine avec son extension, par exemple example.com ou example.ir.",
-                "Appuyez sur le bouton de recherche ; la réponse provient directement du serveur Whois de cette extension.",
-                "Consultez le statut : si le nom est disponible, vous pouvez l’enregistrer ici ; s’il est pris, recherchez des noms similaires disponibles.",
-                "Ouvrez la réponse complète pour consulter tout le texte retourné par le bureau d’enregistrement.",
+                "Saisissez le domaine enregistré, par exemple example.org. Le chemin d’une URL est ignoré.",
+                "Comparez l’expiration à la date limite de renouvellement indiquée par le bureau d’enregistrement. Respectez la date donnée dans votre compte.",
+                "Consultez A et AAAA pour les adresses web et MX pour la messagerie. Enregistrez le rapport pour le comparer après une modification."
             ],
             "faq" => [
-                ["q" => "Pourquoi les informations sur le titulaire sont-elles masquées ?", "a" => "En application du règlement européen sur la protection des données (RGPD, ou GDPR), la plupart des bureaux d’enregistrement masquent les données personnelles du titulaire dans le Whois public depuis 2018. Ce masquage est volontaire et ne dit rien sur l’état du domaine."],
-                ["q" => "La date d’expiration est passée, mais le domaine fonctionne toujours. Pourquoi ?", "a" => "Après l’expiration, il existe un délai de grâce (généralement 30 jours), suivi d’une période de restauration (environ 30 jours supplémentaires). Pendant ce délai, le domaine appartient toujours à son ancien titulaire et ne redevient pas disponible. Un domaine expiré n’est donc pas nécessairement enregistrable."],
-                ["q" => "Le nom est annoncé disponible, mais son enregistrement échoue car il est pris. Pourquoi ?", "a" => "Trois causes fréquentes : le nom a été enregistré il y a quelques minutes et le Whois n’est pas encore à jour, il est réservé par le registre (mots bloqués ou noms très courts), ou l’extension impose des conditions particulières. La vérification au moment de l’achat prime toujours sur le Whois."],
-                ["q" => "Quelle est la différence entre Whois et DNS ?", "a" => "Whois concerne la titularité : à qui appartient le domaine, depuis quand et jusqu’à quand. DNS concerne le routage, c’est-à-dire la destination du nom. Utilisez nos outils DNS dédiés pour examiner les enregistrements."],
-                ["q" => "Les domaines .ir sont-ils pris en charge ?", "a" => "Oui. Les réponses pour .ir proviennent du serveur Whois d’IRNIC ; leur présentation diffère légèrement de celle des extensions internationales, mais les informations essentielles sont les mêmes."],
-                ["q" => "Comment vérifier que le domaine que je souhaite acheter n’a pas de mauvais antécédents ?", "a" => "Une date d’enregistrement très ancienne et de nombreux changements de serveurs de noms peuvent signaler un domaine déjà utilisé. Avant l’achat, recherchez le nom sur Google et dans Internet Archive pour connaître son usage antérieur."],
+                [
+                    "q" => "Pourquoi les coordonnées du titulaire sont-elles absentes ?",
+                    "a" => "Les registres masquent souvent ces informations. Cet outil exclut les fiches personnelles. Utilisez le service de contact du bureau d’enregistrement."
+                ],
+                [
+                    "q" => "Un domaine est-il libre dès son expiration ?",
+                    "a" => "En général, non. Les délais de renouvellement et de restauration dépendent de l’extension et du prestataire. La date d’expiration ne prédit pas la remise en vente."
+                ],
+                [
+                    "q" => "Pourquoi le sous-domaine n’a-t-il pas de fiche ?",
+                    "a" => "blog.example.com peut avoir des enregistrements DNS alors que seul example.com est enregistré. Recherchez le nom principal séparément."
+                ],
+                [
+                    "q" => "Comment vérifier un changement de serveurs de noms ?",
+                    "a" => "Comparez les serveurs déclarés aux entrées NS. Une ancienne réponse peut rester en cache jusqu’à la fin de son TTL, exprimé en secondes."
+                ],
+                [
+                    "q" => "Les domaines en .ir sont-ils pris en charge ?",
+                    "a" => "Oui. La requête est envoyée au WHOIS d’IRNIC. Si le service ne répond pas, les données DNS disponibles restent visibles."
+                ]
             ],
+            "insight" => [
+                "try" => "Exemples",
+                "guide" => "Lire le rapport",
+                "motion" => "Animation du fond",
+                "wait" => "Collecte en cours…",
+                "export" => "Télécharger le JSON",
+                "retry" => "Trop de requêtes. Réessayez dans un instant.",
+                "h" => "Consulter",
+                "accent" => "un domaine",
+                "source" => "Source du registre",
+                "checked" => "Heure de vérification",
+                "unknown" => "Statut inconnu",
+                "missing" => "Aucun enregistrement trouvé",
+                "check" => "Vérifier la disponibilité",
+                "note" => "L’absence de fiche ne garantit pas la disponibilité. Vérifiez-la à la commande.",
+                "age" => "Âge en jours",
+                "left" => "Jours avant expiration",
+                "transfer" => "Dernier transfert",
+                "registry" => "Données d’enregistrement",
+                "dns" => "Enregistrements DNS publics",
+                "nodns" => "Aucun résultat reçu. Réessayez plus tard.",
+                "seoLink" => "Analyser le SEO de ce domaine"
+            ],
+            "meta_title" => "Recherche WHOIS et RDAP, expiration du domaine et DNS",
+            "meta_description" => "Retrouvez les dates d’enregistrement et d’expiration, le bureau d’enregistrement, les serveurs de noms et les enregistrements DNS publics dans un rapport gratuit.",
+            "intro" => "RDAP ou WHOIS renseigne sur l’enregistrement. Le DNS affiche les données publiées. Un domaine peut être enregistré avant même la mise en ligne du site."
         ],
         "ar" => [
-            "intro" => "Whois هو السجل العام لأسماء النطاقات؛ يوضح ما إذا كان الاسم محجوزًا أم متاحًا، وتاريخ تسجيله وانتهائه، وجهة التسجيل التي تديره، وخوادم الأسماء التي يشير إليها. تستمد هذه الأداة الإجابة مباشرة من خادم Whois للامتداد المعني وتعرض الرد الأصلي أيضًا. ثمة نقطة مهمة: منذ دخول اللائحة العامة لحماية البيانات (GDPR) حيز التنفيذ عام 2018، تحجب معظم جهات التسجيل اسم المالك وبريده الإلكتروني ورقم هاتفه من Whois العام، لذا لا تعني حقول المالك الفارغة وجود مشكلة في النطاق.",
             "steps" => [
-                "أدخل اسم النطاق مع امتداده، مثل example.com أو example.ir.",
-                "اضغط زر الاستعلام؛ يأتي الرد مباشرة من خادم Whois الخاص بذلك الامتداد.",
-                "اطّلع على الحالة: إذا كان الاسم متاحًا يمكنك تسجيله هنا، وإذا كان محجوزًا فابحث عن أسماء مشابهة متاحة.",
-                "افتح الرد الكامل للاطلاع على النص الذي أرجعته جهة التسجيل بأكمله.",
+                "أدخل اسم النطاق الأساسي مثل example.org. عند لصق رابط يُتجاهل مسار الصفحة.",
+                "قارن تاريخ الانتهاء بمهلة التجديد في لوحة المسجّل، واعتمد المهلة الموضحة في حسابك للتجديد.",
+                "راجع A وAAAA لعناوين الموقع وMX لتوجيه البريد. احفظ التقرير للمقارنة بعد التعديل."
             ],
             "faq" => [
-                ["q" => "لماذا تُحجب معلومات مالك النطاق؟", "a" => "نظرًا إلى لائحة الاتحاد الأوروبي لحماية البيانات (GDPR)، تحجب معظم جهات التسجيل تفاصيل المالك الشخصية من Whois العام منذ عام 2018. وهذا الحجب متعمد ولا يدل على حالة النطاق."],
-                ["q" => "انقضى تاريخ انتهاء النطاق لكنه ما زال يعمل. لماذا؟", "a" => "بعد الانتهاء توجد فترة سماح للتجديد (عادةً 30 يومًا)، ثم فترة استرداد (نحو 30 يومًا إضافيًا). يبقى النطاق خلال هذه المدة ملكًا لصاحبه السابق ولا يصبح متاحًا؛ لذا فإن انتهاء التسجيل لا يعني إمكانية تسجيل الاسم من جديد."],
-                ["q" => "يظهر أن الاسم متاح، لكن التسجيل يفشل لأنه محجوز. لماذا؟", "a" => "هناك ثلاثة أسباب شائعة: تسجيل الاسم قبل دقائق ولم يُحدّث Whois بعد، أو حجز الاسم من قِبل السجل (كلمات محظورة أو أسماء قصيرة جدًا)، أو وجود شروط أهلية خاصة بالامتداد. التحقق عند الشراء أكثر موثوقية دائمًا من Whois."],
-                ["q" => "ما الفرق بين Whois وDNS؟", "a" => "يتعلق Whois بملكية النطاق: لمن يعود، ومنذ متى وإلى متى. أما DNS فيتعلق بالتوجيه، أي الوجهة التي يشير إليها هذا الاسم. استخدم أدوات DNS المخصصة لدينا لفحص السجلات."],
-                ["q" => "هل تُدعم نطاقات .ir؟", "a" => "نعم. تأتي إجابات .ir من خادم Whois التابع لـ IRNIC؛ يختلف تنسيقها قليلًا عن الامتدادات الدولية، لكنها تحمل الحقائق الأساسية نفسها."],
-                ["q" => "كيف أتحقق من خلو النطاق الذي أريد شراءه من سوابق سيئة؟", "a" => "قد يشير تاريخ تسجيل قديم جدًا وكثرة تغييرات خوادم الأسماء إلى نطاق سبق استخدامه. قبل الشراء، ابحث عن الاسم في Google وInternet Archive لتعرف الغرض الذي استُخدم من أجله سابقًا."],
+                [
+                    "q" => "لماذا لا تظهر بيانات الاتصال بالمالك؟",
+                    "a" => "تحجب السجلات غالبًا البيانات الشخصية. لا تعرض الأداة بطاقات الاتصال. استخدم خدمة التواصل لدى المسجّل."
+                ],
+                [
+                    "q" => "هل يتوفر النطاق فور انتهاء صلاحيته؟",
+                    "a" => "غالبًا لا. تختلف مهلة التجديد والاستعادة حسب الامتداد والمسجّل. تاريخ الانتهاء وحده لا يحدد موعد إتاحة النطاق."
+                ],
+                [
+                    "q" => "لماذا لا يوجد سجل للنطاق الفرعي؟",
+                    "a" => "قد توجد سجلات DNS لـ blog.example.com بينما يكون التسجيل باسم example.com. ابحث عن الاسم الأساسي بشكل منفصل."
+                ],
+                [
+                    "q" => "كيف أتحقق من تغيير خوادم الأسماء؟",
+                    "a" => "قارن خوادم السجل بسجلات NS. قد تبقى الإجابة السابقة مخزنة حتى انقضاء TTL المعروض بالثواني."
+                ],
+                [
+                    "q" => "هل يعمل مع نطاقات ‎.ir؟",
+                    "a" => "نعم. تُطلب البيانات العامة من WHOIS لدى IRNIC. إذا لم يصل رد تظهر سجلات DNS المتاحة بشكل منفصل."
+                ]
             ],
+            "insight" => [
+                "try" => "مثال",
+                "guide" => "دليل النتائج",
+                "motion" => "حركة الخلفية",
+                "wait" => "جارٍ جلب البيانات…",
+                "export" => "تنزيل JSON",
+                "retry" => "طلبات كثيرة. حاول مجددًا بعد قليل.",
+                "h" => "استعلام عن",
+                "accent" => "نطاق",
+                "source" => "مصدر البيانات",
+                "checked" => "وقت الاستعلام",
+                "unknown" => "حالة التسجيل غير معروفة",
+                "missing" => "لم يُعثر على سجل تسجيل",
+                "check" => "التحقق من التوفر",
+                "note" => "غياب السجل لا يضمن توفر النطاق. تحقّق عند الطلب.",
+                "age" => "العمر بالأيام",
+                "left" => "أيام حتى الانتهاء",
+                "transfer" => "آخر نقل",
+                "registry" => "تفاصيل التسجيل",
+                "dns" => "سجلات DNS العامة",
+                "nodns" => "لم تصل سجلات. أعد المحاولة لاحقًا.",
+                "seoLink" => "فحص SEO لهذا النطاق"
+            ],
+            "meta_title" => "استعلام النطاق عبر WHOIS وRDAP وتاريخ الانتهاء وسجلات DNS",
+            "meta_description" => "اطّلع مجانًا على تاريخ التسجيل والانتهاء واسم المسجّل وخوادم الأسماء وسجلات DNS العامة في تقرير واحد.",
+            "intro" => "يعرض RDAP أو WHOIS معلومات التسجيل، ويعرض DNS السجلات المنشورة. قد يكون النطاق مسجّلًا قبل ربطه بأي موقع."
+        ],
+    ],
+
+    "seo" => [
+        "fa" => [
+            "steps" => [
+                "نشانی عمومی و بدون رمز یا توکن را وارد کنید. از لینک‌های اختصاصی پنل استفاده نکنید.",
+                "از برنامهٔ اقدام شروع کنید. فیلتر خطاها را بزنید و راهنمای اصلاح هر مورد را باز کنید.",
+                "گزارش را ذخیره کنید. پس از انتشار اصلاحات، همان آدرس را دوباره بررسی و تفاوت‌ها را مقایسه کنید."
+            ],
+            "faq" => [
+                [
+                    "q" => "آیا امتیاز بالا رتبهٔ گوگل را تضمین می‌کند؟",
+                    "a" => "خیر. این امتیاز فنیِ سرورنت است. برای بررسی نتیجه، کلیک و نمایش همان صفحه را برای جست‌وجوهای مرتبط در سرچ کنسول مقایسه کنید."
+                ],
+                [
+                    "q" => "کدام مشکل را اول برطرف کنم؟",
+                    "a" => "برای صفحه‌ای که باید در جست‌وجو باشد، ابتدا پاسخ موفق سرور و نبودن noindex ناخواسته را بررسی کنید. بعد عنوان و محتوای صفحه را با نیاز کاربر هماهنگ کنید."
+                ],
+                [
+                    "q" => "چرا زمان پاسخ با سرعت گوشی من فرق دارد؟",
+                    "a" => "عدد گزارش زمان دریافت سند از سرور آزمایش است. گوشی بعد از آن تصاویر و اسکریپت‌ها را هم پردازش می‌کند. برای تجربهٔ واقعی، دادهٔ کاربران موبایل را جدا بررسی کنید."
+                ],
+                [
+                    "q" => "برای جست‌وجوی هوش مصنوعی چه کاری مفید است؟",
+                    "a" => "پاسخ اصلی را به‌صورت متن قابل خواندن بنویسید، شواهد قابل بررسی ارائه دهید و دادهٔ ساختاریافته را با محتوای قابل مشاهده یکسان نگه دارید. این کار تضمین معرفی نیست."
+                ]
+            ],
+            "insight" => [
+                "try" => "نمونه",
+                "guide" => "راهنمای نتیجه",
+                "motion" => "حرکت پس‌زمینه",
+                "wait" => "در حال دریافت اطلاعات…",
+                "export" => "دریافت گزارش JSON",
+                "retry" => "تعداد درخواست‌ها زیاد است. کمی بعد دوباره امتحان کنید.",
+                "h" => "بررسی",
+                "accent" => "سئوی سایت",
+                "preview" => "پیش‌نمایش نتیجهٔ جست‌وجو",
+                "title" => "عنوان صفحه",
+                "desc" => "توضیحات متا",
+                "draft" => "متن را اینجا امتحان کنید. تغییرات فقط در این پیش‌نمایش دیده می‌شوند. موتور جست‌وجو ممکن است متن دیگری انتخاب کند.",
+                "lookup" => "استعلام دامنه"
+            ],
+            "meta_title" => "بررسی رایگان سئوی سایت، سرعت و تجربهٔ موبایل",
+            "meta_description" => "آدرس یک صفحه را وارد کنید تا سئو، سرعت، امنیت و تجربهٔ موبایل را بسنجید و ببینید از کدام اصلاح شروع کنید.",
+            "intro" => "گزارش برای همان صفحه‌ای است که وارد می‌کنید. مثلاً اگر صفحهٔ محصول در جست‌وجو دیده نمی‌شود، آدرس خود محصول را بررسی کنید. ممکن است عنوان، امکان خزش یا نسخهٔ موبایل آن با صفحهٔ اصلی تفاوت داشته باشد."
+        ],
+        "en" => [
+            "steps" => [
+                "Enter a public URL without passwords, tokens or private account links.",
+                "Start with the action plan. Filter for errors and open each recommended fix.",
+                "Save the report. After publishing fixes, audit the same URL again and compare the findings."
+            ],
+            "faq" => [
+                [
+                    "q" => "Does a high score guarantee rankings?",
+                    "a" => "No. This is ServerNet’s technical score. Compare clicks and impressions for relevant queries on the same page in Search Console."
+                ],
+                [
+                    "q" => "What should I fix first?",
+                    "a" => "For a page intended for search, check for a successful HTTP response and unintended noindex directives first. Then align the title and content with the visitor’s question."
+                ],
+                [
+                    "q" => "Why is the timing different on my phone?",
+                    "a" => "The reported time measures document retrieval from the test server. A phone also processes images and scripts. Check mobile field data separately."
+                ],
+                [
+                    "q" => "How can I help AI search understand my page?",
+                    "a" => "Write the answer in readable text, support it with verifiable evidence and keep structured data consistent with visible content. Inclusion is not guaranteed."
+                ]
+            ],
+            "insight" => [
+                "try" => "Try",
+                "guide" => "Read the report",
+                "motion" => "Background motion",
+                "wait" => "Fetching data…",
+                "export" => "Download JSON",
+                "retry" => "Too many requests. Please try again shortly.",
+                "h" => "Website",
+                "accent" => "SEO audit",
+                "preview" => "Search result preview",
+                "title" => "Page title",
+                "desc" => "Meta description",
+                "draft" => "Try different wording here. Edits only affect this preview. Search engines may choose other text.",
+                "lookup" => "Look up domain"
+            ],
+            "meta_title" => "Free SEO checker for speed, search visibility and mobile UX",
+            "meta_description" => "Enter a page URL to review SEO, speed, security and mobile usability. Get a prioritized list of fixes and a search preview.",
+            "intro" => "Each audit covers one URL. If a product is missing from search, check the actual product page. Its title, crawl settings and mobile layout can differ from the homepage."
+        ],
+        "tr" => [
+            "steps" => [
+                "Parola veya erişim anahtarı içermeyen herkese açık bir URL girin.",
+                "Eylem planından başlayın. Hataları filtreleyip çözüm önerilerini açın.",
+                "Raporu kaydedin. Değişiklikleri yayımladıktan sonra aynı adresi tekrar inceleyip karşılaştırın."
+            ],
+            "faq" => [
+                [
+                    "q" => "Yüksek puan sıralamayı garanti eder mi?",
+                    "a" => "Hayır. Bu ServerNet’in teknik puanıdır. Search Console’da aynı sayfanın ilgili sorgulardaki tıklama ve gösterimlerini karşılaştırın."
+                ],
+                [
+                    "q" => "İlk olarak neyi düzeltmeliyim?",
+                    "a" => "Aramada görünmesi gereken sayfada önce HTTP yanıtını ve yanlışlıkla eklenmiş noindex talimatını kontrol edin. Sonra başlığı ve içeriği kullanıcı ihtiyacına göre düzenleyin."
+                ],
+                [
+                    "q" => "Süre neden telefonumdan farklı?",
+                    "a" => "Bu süre test sunucusunun belgeyi indirme süresidir. Telefon ayrıca görselleri ve betikleri işler. Mobil saha verilerini ayrı inceleyin."
+                ],
+                [
+                    "q" => "Yapay zekâ destekli arama için ne yapabilirim?",
+                    "a" => "Yanıtı okunabilir metinle yazın, doğrulanabilir kanıt sunun ve yapılandırılmış veriyi görünür içerikle eşleştirin. Gösterim garantisi yoktur."
+                ]
+            ],
+            "insight" => [
+                "try" => "Örnek",
+                "guide" => "Rapor rehberi",
+                "motion" => "Arka plan hareketi",
+                "wait" => "Veriler alınıyor…",
+                "export" => "JSON indir",
+                "retry" => "Çok fazla istek var. Biraz sonra tekrar deneyin.",
+                "h" => "Web sitesi",
+                "accent" => "SEO analizi",
+                "preview" => "Arama sonucu önizlemesi",
+                "title" => "Sayfa başlığı",
+                "desc" => "Meta açıklama",
+                "draft" => "Metni burada deneyin. Değişiklikler yalnızca önizlemede görünür. Arama motoru farklı bir metin seçebilir.",
+                "lookup" => "Alan adını sorgula"
+            ],
+            "meta_title" => "Ücretsiz SEO, hız ve mobil uyumluluk testi",
+            "meta_description" => "Bir sayfanın SEO, hız, güvenlik ve mobil deneyimini inceleyin. Öncelikli düzeltmeleri ve arama önizlemesini görün.",
+            "intro" => "Her rapor tek URL içindir. Bir ürün aramada çıkmıyorsa ürün sayfasını inceleyin. Başlık, tarama ayarları ve mobil düzen ana sayfadan farklı olabilir."
+        ],
+        "ru" => [
+            "steps" => [
+                "Введите публичную ссылку без паролей и токенов доступа.",
+                "Начните с плана действий. Отфильтруйте ошибки и откройте рекомендации.",
+                "Сохраните отчёт. После публикации изменений повторите проверку того же адреса и сравните результаты."
+            ],
+            "faq" => [
+                [
+                    "q" => "Высокая оценка гарантирует позиции?",
+                    "a" => "Нет. Это техническая оценка ServerNet. Сравните клики и показы страницы по нужным запросам в Search Console."
+                ],
+                [
+                    "q" => "Что исправить в первую очередь?",
+                    "a" => "Для публичной страницы проверьте успешный HTTP-ответ и отсутствие случайного noindex. Затем уточните заголовок и текст под запрос пользователя."
+                ],
+                [
+                    "q" => "Почему время отличается от замера на телефоне?",
+                    "a" => "Здесь измеряется получение документа с тестового сервера. Телефон ещё обрабатывает изображения и скрипты. Проверьте реальные мобильные данные отдельно."
+                ],
+                [
+                    "q" => "Как помочь ИИ-поиску понять страницу?",
+                    "a" => "Дайте ответ текстом, приведите проверяемые факты и согласуйте разметку с видимым содержимым. Показ не гарантирован."
+                ]
+            ],
+            "insight" => [
+                "try" => "Примеры",
+                "guide" => "Как читать отчёт",
+                "motion" => "Анимация фона",
+                "wait" => "Получаем данные…",
+                "export" => "Скачать JSON",
+                "retry" => "Слишком много запросов. Попробуйте чуть позже.",
+                "h" => "SEO-аудит",
+                "accent" => "сайта",
+                "preview" => "Предпросмотр в поиске",
+                "title" => "Заголовок страницы",
+                "desc" => "Метаописание",
+                "draft" => "Изменения видны только здесь. Поисковик может выбрать другой текст для выдачи.",
+                "lookup" => "Проверить домен"
+            ],
+            "meta_title" => "Бесплатный SEO-аудит, скорость и мобильная версия",
+            "meta_description" => "Укажите адрес страницы, чтобы проверить SEO, скорость, безопасность и мобильную версию. Узнайте, что исправить в первую очередь.",
+            "intro" => "Отчёт относится к одному URL. Если товара нет в поиске, проверьте его страницу. Заголовок, настройки обхода и мобильная вёрстка могут отличаться от главной."
+        ],
+        "az" => [
+            "steps" => [
+                "Şifrə və giriş açarı olmayan açıq səhifə ünvanını daxil edin.",
+                "Fəaliyyət planından başlayın. Xətaları süzün və düzəliş təkliflərini açın.",
+                "Hesabatı saxlayın. Düzəlişlərdən sonra eyni ünvanı yenidən yoxlayıb müqayisə edin."
+            ],
+            "faq" => [
+                [
+                    "q" => "Yüksək bal sıralamaya zəmanət verirmi?",
+                    "a" => "Xeyr. Bu, ServerNet-in texniki balıdır. Search Console-da həmin səhifənin uyğun sorğular üzrə klik və göstərimlərini müqayisə edin."
+                ],
+                [
+                    "q" => "Əvvəl nəyi düzəltməliyəm?",
+                    "a" => "Axtarış üçün nəzərdə tutulan səhifənin HTTP cavabını və təsadüfi noindex göstərişini yoxlayın. Sonra başlığı və mətni istifadəçinin sualına uyğunlaşdırın."
+                ],
+                [
+                    "q" => "Vaxt niyə telefonumdakı ilə fərqlidir?",
+                    "a" => "Göstərici test serverinin sənədi alması üçün keçən vaxtdır. Telefon şəkilləri və skriptləri də emal edir. Real mobil məlumatları ayrıca yoxlayın."
+                ],
+                [
+                    "q" => "Süni intellekt axtarışı üçün nə edə bilərəm?",
+                    "a" => "Cavabı oxunaqlı mətnlə verin, yoxlanılan sübutlar əlavə edin və strukturlaşdırılmış məlumatları görünən məzmuna uyğunlaşdırın. Nəticəyə düşmək zəmanətli deyil."
+                ]
+            ],
+            "insight" => [
+                "try" => "Nümunə",
+                "guide" => "Hesabat bələdçisi",
+                "motion" => "Fon animasiyası",
+                "wait" => "Məlumat alınır…",
+                "export" => "JSON endir",
+                "retry" => "Çox sorğu var. Bir az sonra yenidən yoxlayın.",
+                "h" => "Saytın",
+                "accent" => "SEO təhlili",
+                "preview" => "Axtarış nəticəsinin önizləməsi",
+                "title" => "Səhifə başlığı",
+                "desc" => "Meta təsvir",
+                "draft" => "Mətni burada sınayın. Dəyişiklik yalnız önizləmədə görünür. Axtarış sistemi başqa mətn seçə bilər.",
+                "lookup" => "Domeni yoxla"
+            ],
+            "meta_title" => "Pulsuz SEO təhlili, sürət və mobil uyğunluq testi",
+            "meta_description" => "Səhifənin SEO, sürət, təhlükəsizlik və mobil rahatlığını ölçün. İlk növbədə nələri düzəltməli olduğunuzu görün.",
+            "intro" => "Hesabat bir URL üçündür. Məhsul axtarışda görünmürsə, onun öz səhifəsini yoxlayın. Başlıq, tarama ayarları və mobil görünüş ana səhifədən fərqlənə bilər."
+        ],
+        "fr" => [
+            "steps" => [
+                "Utilisez une URL publique sans mot de passe ni jeton d’accès.",
+                "Commencez par le plan d’action. Filtrez les erreurs et ouvrez les conseils de correction.",
+                "Enregistrez le rapport. Après publication des correctifs, analysez la même URL et comparez les résultats."
+            ],
+            "faq" => [
+                [
+                    "q" => "Une bonne note garantit-elle le classement ?",
+                    "a" => "Non. Il s’agit de la note technique de ServerNet. Comparez les clics et impressions de cette page par requête dans Search Console."
+                ],
+                [
+                    "q" => "Que corriger en premier ?",
+                    "a" => "Pour une page destinée au référencement, vérifiez la réponse HTTP et tout noindex involontaire. Adaptez ensuite le titre et le contenu à la question du visiteur."
+                ],
+                [
+                    "q" => "Pourquoi le temps diffère-t-il sur mon téléphone ?",
+                    "a" => "Le temps indiqué mesure la récupération du document par le serveur de test. Un téléphone traite aussi images et scripts. Consultez séparément les données réelles sur mobile."
+                ],
+                [
+                    "q" => "Comment faciliter la lecture par les moteurs IA ?",
+                    "a" => "Rédigez une réponse lisible, apportez des preuves vérifiables et faites correspondre les données structurées au contenu visible. Aucune citation n’est garantie."
+                ]
+            ],
+            "insight" => [
+                "try" => "Exemples",
+                "guide" => "Lire le rapport",
+                "motion" => "Animation du fond",
+                "wait" => "Collecte en cours…",
+                "export" => "Télécharger le JSON",
+                "retry" => "Trop de requêtes. Réessayez dans un instant.",
+                "h" => "Audit SEO",
+                "accent" => "du site",
+                "preview" => "Aperçu du résultat de recherche",
+                "title" => "Titre de la page",
+                "desc" => "Méta-description",
+                "draft" => "Testez votre texte ici. Seul cet aperçu change. Le moteur de recherche peut afficher un autre extrait.",
+                "lookup" => "Consulter le domaine"
+            ],
+            "meta_title" => "Audit SEO gratuit, vitesse et expérience mobile",
+            "meta_description" => "Saisissez l’URL d’une page pour évaluer son référencement, sa vitesse, sa sécurité et son ergonomie mobile. Identifiez les corrections prioritaires.",
+            "intro" => "Chaque audit porte sur une URL. Si un produit est absent des résultats, analysez sa fiche. Le titre, les règles d’exploration et la mise en page mobile peuvent différer de l’accueil."
+        ],
+        "ar" => [
+            "steps" => [
+                "أدخل رابطًا عامًا خاليًا من كلمات المرور ورموز الدخول.",
+                "ابدأ بخطة العمل، ثم صفِّ الأخطاء وافتح إرشادات الإصلاح.",
+                "احفظ التقرير وبعد نشر الإصلاحات أعد فحص الرابط نفسه وقارن النتائج."
+            ],
+            "faq" => [
+                [
+                    "q" => "هل تضمن الدرجة العالية ترتيبًا أفضل؟",
+                    "a" => "لا. هذه درجة تقنية من ServerNet. قارن النقرات ومرات الظهور للصفحة نفسها حسب عبارات البحث في Search Console."
+                ],
+                [
+                    "q" => "ما الذي أصلحه أولًا؟",
+                    "a" => "للصفحة المراد ظهورها في البحث، تأكد من نجاح استجابة HTTP وعدم وجود noindex غير مقصود. ثم اجعل العنوان والمحتوى يجيبان عن سؤال الزائر."
+                ],
+                [
+                    "q" => "لماذا يختلف الوقت على هاتفي؟",
+                    "a" => "يقيس الوقت جلب المستند من خادم الفحص. يعالج الهاتف أيضًا الصور والبرامج النصية. راجع بيانات مستخدمي الجوال الفعلية بشكل منفصل."
+                ],
+                [
+                    "q" => "كيف أساعد محركات البحث بالذكاء الاصطناعي على فهم الصفحة؟",
+                    "a" => "اكتب الإجابة بنص واضح وأرفق أدلة يمكن التحقق منها وطابق البيانات المنظمة مع المحتوى الظاهر. لا يضمن ذلك اختيار الصفحة."
+                ]
+            ],
+            "insight" => [
+                "try" => "مثال",
+                "guide" => "دليل النتائج",
+                "motion" => "حركة الخلفية",
+                "wait" => "جارٍ جلب البيانات…",
+                "export" => "تنزيل JSON",
+                "retry" => "طلبات كثيرة. حاول مجددًا بعد قليل.",
+                "h" => "فحص",
+                "accent" => "سيو الموقع",
+                "preview" => "معاينة نتيجة البحث",
+                "title" => "عنوان الصفحة",
+                "desc" => "الوصف التعريفي",
+                "draft" => "جرّب صياغة مختلفة هنا. تتغير المعاينة فقط وقد يختار محرك البحث نصًا مختلفًا.",
+                "lookup" => "استعلام عن النطاق"
+            ],
+            "meta_title" => "فحص سيو الموقع والسرعة وتجربة الجوال مجانًا",
+            "meta_description" => "أدخل رابط صفحة لتقييم ظهورها في البحث وسرعتها وأمانها وتجربتها على الجوال، واعرف ما ينبغي إصلاحه أولًا.",
+            "intro" => "يشمل التقرير رابطًا واحدًا. إذا غاب منتج عن البحث فافحص صفحته تحديدًا، فقد تختلف عن الرئيسية في العنوان وإعدادات الزحف وعرض الجوال."
         ],
     ],
 

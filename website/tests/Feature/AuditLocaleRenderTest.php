@@ -106,7 +106,7 @@ class AuditLocaleRenderTest extends TestCase
             $toolHtml = $tool->getContent();
             $toolDom = $this->assertSharedView($toolHtml, $locale, $dir, 'tool');
             self::assertSame(1.0, $toolDom->evaluate('count(//form[@id="seo-form"])'), $locale.'/existing form');
-            $visible = $toolDom->query('//span[contains(concat(" ",normalize-space(@class)," ")," aud-dim ")]');
+            $visible = $toolDom->query('//section[@aria-labelledby="ti-categories"]/ul/li');
             self::assertCount(count($categories), $visible, $locale.'/all visible dimensions');
             foreach (array_values($expected['cats']) as $index => $category) {
                 self::assertSame($category['t'], $toolDom->evaluate('normalize-space(b)', $visible->item($index)), $locale.'/title');
@@ -160,7 +160,7 @@ class AuditLocaleRenderTest extends TestCase
 
     private function seoMeta(string $html): array
     {
-        self::assertSame(1, preg_match('/^\s*window\.SEO_META\s*=\s*(\{[^\r\n]*\});\s*$/m', $html, $match));
+        self::assertSame(1, preg_match('~<script>\s*window\.SEO_META\s*=\s*(\{[^\r\n]*\});\s*(?:window\.AUDIT_DATA\s*=|</script>)~', $html, $match));
 
         return json_decode($match[1], true, 512, JSON_THROW_ON_ERROR);
     }
