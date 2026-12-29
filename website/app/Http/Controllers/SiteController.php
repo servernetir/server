@@ -758,6 +758,9 @@ class SiteController extends Controller
         foreach (array_keys((array) config('gpu_cards')) as $card) {
             $add('gpu.card', ['card' => $card]);
         }
+        foreach (array_keys(GpuAppController::APPS) as $app) {
+            $add('gpu.app', ['app' => $app]);
+        }
 
         $globallyAvailableVpsCountries = app(\App\Services\Cloud\CountryVpsEligibility::class)->countries();
         foreach (array_keys($globallyAvailableVpsCountries) as $iso) {
