@@ -251,11 +251,50 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
     public function test_ar_reviewed_gpu_wallet_and_debian_handover():void { $this->verifyLocale('ar'); }
     public function test_az_reviewed_gpu_wallet_and_debian_handover():void { $this->verifyLocale('az'); }
 
-    private function verifyLocale(string $lang): void
+    public function test_direct_review_excludes_unsupported_profiles_and_invalid_binding(): void
+    {
+        $buyer = $this->customer(false);
+        $sales = app(RobotGpuSales::class);
+        self::assertFalse($sales->enabled());
+        $sales->setDirectCheck(true);
+        self::assertTrue($sales->eligible($buyer));
+        self::assertSame([], $sales->reviewedProfiles());
+        $profile = $buyer->defaultProfile();
+        foreach (['IR','RU','XX','CN'] as $country) {
+            $profile->update(['country'=>$country]);
+            self::assertFalse($sales->eligible($buyer->fresh()));
+        }
+        $profile->update(['country'=>'DE','type'=>'company']);
+        self::assertFalse($sales->eligible($buyer->fresh()));
+        $profile->update(['type'=>'individual']);
+        $profile->forceFill(['expires_at'=>now()->subDay()])->save();
+        self::assertFalse($sales->eligible($buyer->fresh()));
+        $profile->forceFill(['expires_at'=>null])->save();
+        self::assertTrue($sales->eligible($buyer->fresh()));
+        Setting::put(RobotGpuSales::APPROVAL, 'different-owner-rule');
+        self::assertFalse($sales->directEnabled());
+        self::assertFalse($sales->eligible($buyer->fresh()));
+        self::assertSame(0, $this->purchases);
+    }
+
+    public function test_fa_direct_wallet_and_handover():void { $this->verifyLocale('fa', true); }
+    public function test_en_direct_wallet_and_handover():void { $this->verifyLocale('en', true); }
+    public function test_tr_direct_wallet_and_handover():void { $this->verifyLocale('tr', true); }
+    public function test_az_direct_wallet_and_handover():void { $this->verifyLocale('az', true); }
+    public function test_ru_direct_wallet_and_handover():void { $this->verifyLocale('ru', true); }
+    public function test_ar_direct_wallet_and_handover():void { $this->verifyLocale('ar', true); }
+    public function test_fr_direct_wallet_and_handover():void { $this->verifyLocale('fr', true); }
+
+    private function verifyLocale(string $lang, bool $direct = false): void
     {
         $plan = $this->sync();
-        $buyer = $this->customer();
+        $buyer = $this->customer(! $direct);
         $sales = app(RobotGpuSales::class);
+        if ($direct) {
+            Setting::put(RobotGpuSales::COUNTRIES, '');
+            $sales->setDirectCheck(true);
+            self::assertSame([], $sales->reviewedProfiles());
+        }
         $wallet = app(\App\Services\Finance\Wallet::class);
         $wallet->credit($buyer->id,'IRT',self::FUNDS,'fixture',null);
         $this->actingAs($buyer,'customer');
@@ -278,12 +317,28 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         // No consent or revoked end-user approval must stop the initial order.
         $this->post($order,$data)->assertSessionHasErrors();
         $data['robot_gpu_accept']='1';
-        Setting::put(RobotGpuSales::PROFILES,'{}');
+        if ($direct) {
+            $view->assertSee('name="robot_gpu_direct"', false)
+                ->assertSee(trans('dedicated_gpu.direct', ['country'=>'DE'], $lang));
+            $this->post($order,$data)->assertSessionHasErrors();
+            $data['robot_gpu_direct']='1';
+            $data['robot_gpu_form']=str_repeat('0',64);
+            $this->post($order,$data)->assertSessionHasErrors();
+            self::assertSame(1,preg_match('/name="robot_gpu_form" value="([a-f0-9]{64})"/',$view->getContent(),$proof));
+            $data['robot_gpu_form']=$proof[1];
+            $sales->setDirectCheck(false);
+        } else {
+            Setting::put(RobotGpuSales::PROFILES,'{}');
+        }
         self::assertFalse($sales->eligible($buyer));
         $this->post($order,$data)->assertSessionHasErrors();
         self::assertSame(0,Service::whereCustomerId($buyer->id)->count());
         self::assertSame(self::FUNDS,$wallet->availableOf($buyer->id));
-        $sales->saveReviewedProfiles([$buyer->defaultProfile()->id],true);
+        if ($direct) {
+            $sales->setDirectCheck(true);
+        } else {
+            $sales->saveReviewedProfiles([$buyer->defaultProfile()->id],true);
+        }
         self::assertTrue($sales->eligible($buyer));
         $this->post($order,$data)->assertRedirect()->assertSessionHasNoErrors();
         $this->post($order,$data)->assertRedirect()->assertSessionHasNoErrors();
@@ -293,6 +348,15 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         self::assertFalse(\App\Services\Cloud\RobotCpuOrders::handles($service));
         self::assertTrue($sales->eligibleForDelivery($service));
         $meta = $service->provision_meta['dedicated_gpu'];
+        if ($direct) {
+            self::assertSame($sales::CHECK_REVISION, $meta['direct_review']);
+            self::assertTrue($sales->eligibleForRenewal($service));
+            $tampered = clone $service;
+            $tampered->provision_meta = ['dedicated_gpu'=>array_replace($meta,['direct_proof'=>'invalid'])];
+            self::assertFalse($sales->eligibleForDelivery($tampered));
+            self::assertFalse($sales->eligibleForRenewal($tampered));
+            self::assertSame([], $sales->reviewedProfiles());
+        }
         self::assertSame($sales->termsRevision(),$meta['terms']);
         self::assertSame('terminate',$meta['expiry_mode']);
         self::assertSame('DE',$meta['country']);

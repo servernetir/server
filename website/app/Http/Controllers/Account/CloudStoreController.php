@@ -1291,6 +1291,8 @@ class CloudStoreController extends Controller
             'gpu_request_key' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{40}$/D'],
             'robot_gpu_token' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/D'],
             'robot_gpu_request_key' => ['nullable', 'string', 'regex:/^[a-f0-9]{40}$/D'],
+            'robot_gpu_form' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/D'],
+            'robot_gpu_direct' => ['nullable', 'boolean'],
             'robot_gpu_accept' => ['nullable', 'boolean'],
         ], [], [
             'location' => __('ui.cvb_a_location'), 'plan' => __('ui.cvb_a_plan'),
@@ -1384,7 +1386,10 @@ class CloudStoreController extends Controller
             if ($wantsHourly || $data['cycle'] !== 'monthly' || (int) ($data['extra_ipv4'] ?? 0) !== 0 || $n8n) {
                 return back()->withInput()->withErrors(['cycle' => __('dedicated_gpu.term_error')]);
             }
-            if (! $request->boolean('robot_gpu_accept') || empty($data['robot_gpu_request_key'])) {
+            $directCheck = $sales->needsDeclaration($customer);
+            if (! $request->boolean('robot_gpu_accept') || empty($data['robot_gpu_request_key'])
+                || ($directCheck && (! $request->boolean('robot_gpu_direct')
+                    || ! hash_equals($sales->formProof($customer->defaultProfile()), (string) ($data['robot_gpu_form'] ?? ''))))) {
                 return back()->withInput()->withErrors(['plan' => __('dedicated_gpu.terms_error')]);
             }
             if (! hash_equals($sales->offerToken($offer), (string) ($data['robot_gpu_token'] ?? ''))
@@ -1398,6 +1403,10 @@ class CloudStoreController extends Controller
                 'expiry_mode' => 'terminate', 'request_key' => $data['robot_gpu_request_key'],
                 'profile_id' => (int) $profile->id, 'country' => strtoupper((string) $profile->country),
                 'eligibility_fingerprint' => $sales->eligibilityFingerprint($profile),
+                ...($directCheck ? [
+                    'direct_review' => $sales::CHECK_REVISION,
+                    'direct_proof' => $sales->declarationProof($profile, $data['robot_gpu_request_key']),
+                ] : []),
                 'product_signature' => $sales->productSignature($offer, $liveQuote['image_ref']),
                 'monthly_irt' => (int) $offer->price_irt, 'setup_irt' => $offer->setupIrt(),
             ];
@@ -1555,6 +1564,7 @@ class CloudStoreController extends Controller
                 $sales = app(\App\Services\Cloud\RobotGpuSales::class);
                 if (! $fresh || $fresh->blockedReason() !== null
                     || ! $sales->eligible($lockedCustomer) || ! $lockedCustomer->defaultProfile()
+                    || $sales->needsDeclaration($lockedCustomer) !== isset($dedicatedGpuMeta['direct_review'])
                     || $sales->eligibilityFingerprint($lockedCustomer->defaultProfile()) !== $dedicatedGpuMeta['eligibility_fingerprint']
                     || ! hash_equals($sales->offerToken($fresh), (string) $data['robot_gpu_token'])) {
                     throw \Illuminate\Validation\ValidationException::withMessages(['plan' => __('dedicated_gpu.price_changed')]);

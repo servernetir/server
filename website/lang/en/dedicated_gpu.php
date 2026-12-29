@@ -31,6 +31,7 @@ return [
     'notice' => 'Prices are refreshed from verified quotes and exchange rates. Delivery follows supplier acceptance and may take several business days or longer depending on the model. Orders require verified identity and eligible use.',
     'checkout' => 'Dedicated GPU server: monthly rental and a one-time setup fee. First payment and renewal prices follow the verified quote and exchange rate at invoice issuance.',
     'accept' => 'I accept: delivery follows payment and supplier acceptance. If I do not renew after reminders, the server will be cancelled at the end of the paid period and its data permanently deleted. I am responsible for backups. My use complies with applicable rules and sales eligibility.',
+    'direct' => 'I am the end user. I live and use this service only in :country for my own civilian work. I will not give anyone else access and will report changes before further use.',
     'gate_error' => 'This service is limited to verified, eligible customers. Contact support for an eligibility review.',
     'price_changed' => 'The dedicated server price, specifications or availability changed or could not be verified. Refresh the page and review the new quote.',
     'terms_error' => 'You must accept the dedicated service terms.',

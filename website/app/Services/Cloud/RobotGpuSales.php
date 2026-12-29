@@ -17,6 +17,15 @@ final class RobotGpuSales
     public const APPROVAL = 'robot_gpu_eligibility_approval';
     public const PROFILES = 'robot_gpu_reviewed_profiles';
     public const EXPIRY_MODE = 'robot_gpu_expiry_mode';
+    public const DIRECT = 'robot_gpu_direct_check';
+    public const CHECK_REVISION = 'direct-user-20261229-v1';
+    // Require individual review for these destinations. This is a conservative
+    // self-service boundary, not a finding that every product is restricted.
+    // https://www.hetzner.com/legal/export-controlled-and-sanctioned-countries/
+    private const REVIEW_COUNTRIES = [
+        'AF', 'BY', 'MM', 'CF', 'CN', 'CD', 'ER', 'HT', 'IR', 'IQ', 'KP',
+        'LB', 'LY', 'NI', 'RU', 'SO', 'SS', 'SD', 'VE', 'ZW', 'CU', 'MO',
+    ];
     public const MAX_QUOTE_AGE_MINUTES = 90;
 
     /** A reviewed, separate source release must precede any paid contract action. */
@@ -42,10 +51,67 @@ final class RobotGpuSales
             && Schema::hasColumn('cloud_plans', 'network_terms')
             && Setting::get(self::ENABLED) === '1'
             && filled(Setting::get(self::APPROVAL))
-            && $this->countries() !== []
-            && $this->reviewedProfiles() !== []
+            && ($this->directEnabled() || ($this->countries() !== [] && $this->reviewedProfiles() !== []))
             && $this->expiryMode() === 'terminate'
             && app(HetznerRobotClient::class)->isConfigured();
+    }
+
+    private function directBinding(): string
+    {
+        $driver = app(HetznerRobotClient::class);
+        if (! self::paidContractInstalled() || ! $driver->isConfigured() || blank(Setting::get(self::APPROVAL))) {
+            return '';
+        }
+        return hash_hmac('sha256', implode('|', [
+            self::CHECK_REVISION, Setting::get(self::APPROVAL), $driver->accountFingerprint(),
+        ]), (string) config('app.key'));
+    }
+
+    public function setDirectCheck(bool $allow): void
+    {
+        Setting::put(self::DIRECT, $allow ? $this->directBinding() : '');
+    }
+
+    public function directEnabled(): bool
+    {
+        $binding = (string) Setting::get(self::DIRECT, '');
+        return $binding !== '' && hash_equals($this->directBinding(), $binding);
+    }
+
+    private function manuallyReviewed(\App\Models\CustomerProfile $profile): bool
+    {
+        return in_array(strtoupper((string) $profile->country), $this->countries(), true)
+            && ($this->reviewedProfiles()[$profile->id] ?? null) === $this->reviewFingerprint($profile);
+    }
+
+    public function needsDeclaration(?Customer $customer): bool
+    {
+        $profile = $customer?->defaultProfile();
+        return $profile && ! $this->manuallyReviewed($profile) && $this->verifiedProfile($customer);
+    }
+
+    public function formProof(\App\Models\CustomerProfile $profile): string
+    {
+        return $this->declarationProof($profile, 'checkout-form');
+    }
+
+    public function declarationProof(\App\Models\CustomerProfile $profile, string $requestKey): string
+    {
+        return hash_hmac('sha256', implode('|', [
+            self::CHECK_REVISION, $this->reviewFingerprint($profile), $requestKey,
+        ]), (string) config('app.key'));
+    }
+
+    private function reviewValid(Service $service, \App\Models\CustomerProfile $profile): bool
+    {
+        $meta = (array) data_get($service->provision_meta, 'dedicated_gpu', []);
+        if (! isset($meta['direct_review'])) {
+            return $this->manuallyReviewed($profile);
+        }
+        return $this->directEnabled() && ($meta['direct_review'] ?? null) === self::CHECK_REVISION
+            && filled($meta['accepted_at'] ?? null) && filled($meta['request_key'] ?? null)
+            && hash_equals($this->declarationProof($profile, (string) $meta['request_key']),
+                (string) ($meta['direct_proof'] ?? ''));
     }
 
     public function expiryMode(): string
@@ -132,8 +198,14 @@ final class RobotGpuSales
 
         return $profile !== null && $profile->status === 'verified' && $profile->verified_at !== null
             && ($profile->expires_at === null || $profile->expires_at->isFuture())
-            && in_array(strtoupper((string) $profile->country), $this->countries(), true)
-            && ($this->reviewedProfiles()[$profile->id] ?? null) === $this->reviewFingerprint($profile);
+            && (int) $profile->customer_id === (int) $customer->id
+            && ($this->manuallyReviewed($profile) || (
+                $this->directEnabled() && $profile->type === 'individual'
+                && ! array_key_exists($profile->id, $this->reviewedProfiles())
+                && filled($profile->first_name) && filled($profile->last_name)
+                && isset(\App\Support\Countries::ALL[strtoupper((string) $profile->country)])
+                && ! in_array(strtoupper((string) $profile->country), self::REVIEW_COUNTRIES, true)
+            ));
     }
 
     public function eligibleForDelivery(Service $service): bool
@@ -146,7 +218,7 @@ final class RobotGpuSales
         $customer = $service->customer;
         $profile = $customer?->defaultProfile();
         return self::handles($service) && $this->verifiedProfile($customer)
-            && $profile !== null
+            && $profile !== null && $this->reviewValid($service, $profile)
             && (int) data_get($service->provision_meta, 'dedicated_gpu.profile_id') === (int) $profile->id
             && data_get($service->provision_meta, 'dedicated_gpu.country') === strtoupper((string) $profile->country)
             && data_get($service->provision_meta, 'dedicated_gpu.eligibility_fingerprint') === $this->eligibilityFingerprint($profile);
@@ -161,7 +233,7 @@ final class RobotGpuSales
         $customer = $service->customer;
         $profile = $customer?->defaultProfile();
         return self::handles($service) && $this->verifiedProfile($customer)
-            && $profile !== null
+            && $profile !== null && $this->reviewValid($service, $profile)
             && (int) data_get($service->provision_meta, 'dedicated_gpu.profile_id') === (int) $profile->id
             && data_get($service->provision_meta, 'dedicated_gpu.country') === strtoupper((string) $profile->country);
     }
@@ -241,6 +313,7 @@ final class RobotGpuSales
         return hash_hmac('sha256', json_encode([
             $plan->getKey(), $plan->slug, (int) $plan->price_irt, $plan->setupIrt(),
             (int) $plan->price_eur_cents, $this->pricingProof(), $this->termsRevision(),
+            $this->directEnabled() ? self::CHECK_REVISION : 'manual',
             \App\Http\Controllers\Account\CloudStoreController::taxPercent(),
             data_get($plan->network_terms, 'description_fingerprint'),
         ], JSON_THROW_ON_ERROR), (string) config('app.key'));
