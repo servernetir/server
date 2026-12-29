@@ -30,8 +30,8 @@ AFTER = {
     "transaction.py": "964a62f1729046ae72e98caf02d245af7228246671c550337c5783d419707084",
     "bundle.py": "360f7c75508198cfa83497262f2a6df5c300eb60685e71d4d601c6c2a731a8d7",
     "release_operator.py": "4eeff73ecff8e266203cac558f3c40db4655f58224cd441fae4a5bb4fd71f187",
-    "region-direct-20261229-profile.json": "7fbf20901c75856d79ece55bc1002b584e00af5ba8468a9b6f4d0e8d6f6de12e",
-    "region_direct_scope.py": "031e3ebf9a9591b75a12b0811c5b4c8076157817749b6268bf0c607c27a5626e"
+    "region-direct-20261229-profile.json": "d0e3e81a91aa3903d417c5d23958e9a54a72e91dc06fe3f98d12a5396d140a22",
+    "region_direct_scope.py": "9c7a3cd3bb510cc0a7bf7314c919f938402b8105cbab2fb127cdb39db012f7cb"
 }
 
 
