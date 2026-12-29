@@ -1,3 +1,5 @@
+۲۹ دسامبر ۲۰۲۶ · [مقایسهٔ هزینهٔ ساعتی و ماهانه و انتخاب پلن سرور در هفت زبان](../../scripts/releases/vps-picker-20261229/README.md)
+
 ۲۹ دسامبر ۲۰۲۶ · [دانلود مستقل ریموت، گزارش جایگزین PageSpeed و تست متناسب با سرعت اتصال](../../scripts/releases/remote-pagespeed-20261229/README.md)
 
 ۲۹ دسامبر ۲۰۲۶ · [رفع خطای تست سرعت اینترنت در حالت سبک و کامل](../../scripts/releases/speedtest-transfer-20261229/README.md)
