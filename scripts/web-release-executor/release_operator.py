@@ -106,6 +106,7 @@ import flow_route_scope as flow_route
 import tool_labels_scope as tool_labels
 import tool_suite_scope as tool_suite
 import speedtest_transfer_scope as speedtest_transfer
+import remote_pagespeed_scope as remote_pagespeed
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
@@ -163,6 +164,7 @@ import license_panel_scope as license_panel
 import license_sales_scope as license_sales
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
+import discord_guide_scope as discord_guide
 import ai_showcase_scope as ai_showcase
 import ai_locales_scope as ai_locales
 import birthday_card_scope as birthday_card
@@ -268,7 +270,7 @@ SEO_DISCOVERY_ROLLOUT = 'preserve_live_sitemap_and_language_gates_defer_mail_mid
 GPU_PUBLIC_PRICES_ROLLOUT = 'dedicated_gpu_public_prices_paid_contract_closed/v1'
 CRYPTO_HOSTING_CORE_ROLLOUT = 'exclusive_maintenance_and_web_activation_before_reopen/v1'
 GPU_STORAGE_FAQ_ROLLOUT = 'gpu_storage_disclosure_dictionary_only_no_activation/v1'
-TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, hosting_quotes.RELEASE, hosting_store.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, crawl_budget.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, hosting_quotes.RELEASE, hosting_store.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, crawl_budget.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, discord_guide.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                        reception_cdr.RELEASE,
                                        reception_summary_report.RELEASE,
                                        reception_ring_fallback.RELEASE,
@@ -285,6 +287,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        tool_labels.RELEASE,
                                        tool_suite.RELEASE,
                                        speedtest_transfer.RELEASE,
+                                       remote_pagespeed.RELEASE,
                                        tool_accuracy.RELEASE,
                                        tool_insights.RELEASE,
                                        trading_vps.RELEASE,

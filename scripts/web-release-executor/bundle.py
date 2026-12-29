@@ -156,6 +156,7 @@ import flow_route_scope as flow_route
 import tool_labels_scope as tool_labels
 import tool_suite_scope as tool_suite
 import speedtest_transfer_scope as speedtest_transfer
+import remote_pagespeed_scope as remote_pagespeed
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
@@ -213,6 +214,7 @@ import license_panel_scope as license_panel
 import license_sales_scope as license_sales
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
+import discord_guide_scope as discord_guide
 import ai_showcase_scope as ai_showcase
 import ai_locales_scope as ai_locales
 import birthday_card_scope as birthday_card
@@ -331,6 +333,7 @@ PROFILE_NAMES = {
     license_sales.RELEASE: license_sales.RELEASE + '-profile.json',
     health_recovery.RELEASE: health_recovery.RELEASE + '-profile.json',
     guide_return_links.RELEASE: guide_return_links.RELEASE + '-profile.json',
+    discord_guide.RELEASE: discord_guide.RELEASE + '-profile.json',
     ai_showcase.RELEASE: ai_showcase.RELEASE + '-profile.json',
     ai_locales.RELEASE: ai_locales.RELEASE + '-profile.json',
     birthday_card.RELEASE: birthday_card.RELEASE + '-profile.json',
@@ -455,6 +458,7 @@ PROFILE_NAMES = {
     tool_labels.RELEASE: tool_labels.RELEASE + '-profile.json',
     tool_suite.RELEASE: tool_suite.RELEASE + '-profile.json',
     speedtest_transfer.RELEASE: speedtest_transfer.RELEASE + '-profile.json',
+    remote_pagespeed.RELEASE: remote_pagespeed.RELEASE + '-profile.json',
     tool_accuracy.RELEASE: tool_accuracy.RELEASE + '-profile.json',
     tool_insights.RELEASE: tool_insights.RELEASE + '-profile.json',
     trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
@@ -633,7 +637,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, hosting_quotes.RELEASE, hosting_store.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, crawl_budget.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, hosting_quotes.RELEASE, hosting_store.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, crawl_budget.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, discord_guide.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -650,6 +654,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      tool_labels.RELEASE,
                                      tool_suite.RELEASE,
                                      speedtest_transfer.RELEASE,
+                                     remote_pagespeed.RELEASE,
                                      tool_accuracy.RELEASE,
                                      tool_insights.RELEASE,
                                      trading_vps.RELEASE,
@@ -843,6 +848,8 @@ def profile(release=RELEASE):
         require(health_recovery.matches(enrolled, health_recovery.PROFILE_DIGEST), 'invalid_health_recovery_profile')
     if release == guide_return_links.RELEASE:
         require(guide_return_links.matches(enrolled, guide_return_links.PROFILE_DIGEST), 'invalid_guide_return_links_profile')
+    if release == discord_guide.RELEASE:
+        require(discord_guide.matches(enrolled, discord_guide.PROFILE_DIGEST), 'invalid_discord_guide_profile')
     if release == ai_showcase.RELEASE:
         require(ai_showcase.matches(enrolled, ai_showcase.PROFILE_DIGEST), 'invalid_ai_showcase_profile')
     if release == ai_locales.RELEASE:
@@ -953,6 +960,8 @@ def profile(release=RELEASE):
         require(tool_suite.matches(enrolled, tool_suite.PROFILE_DIGEST), 'invalid_tool_suite_profile')
     if release == speedtest_transfer.RELEASE:
         require(speedtest_transfer.matches(enrolled, speedtest_transfer.PROFILE_DIGEST), 'invalid_speedtest_transfer_profile')
+    if release == remote_pagespeed.RELEASE:
+        require(remote_pagespeed.matches(enrolled, remote_pagespeed.PROFILE_DIGEST), 'invalid_remote_pagespeed_profile')
     if release == tool_accuracy.RELEASE:
         require(tool_accuracy.matches(enrolled, tool_accuracy.PROFILE_DIGEST), 'invalid_tool_accuracy_profile')
     if release == tool_insights.RELEASE:
@@ -1485,6 +1494,10 @@ def validate_scope(rows, enrolled):
         require(guide_return_links.matches(enrolled, guide_return_links.PROFILE_DIGEST)
                 and guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST), 'invalid_guide_return_links_scope')
         return
+    if release == discord_guide.RELEASE:
+        require(discord_guide.matches(enrolled, discord_guide.PROFILE_DIGEST)
+                and discord_guide.matches(rows, discord_guide.ROWS_DIGEST), 'invalid_discord_guide_scope')
+        return
     if release == ai_showcase.RELEASE:
         require(ai_showcase.matches(enrolled, ai_showcase.PROFILE_DIGEST)
                 and ai_showcase.matches(rows, ai_showcase.ROWS_DIGEST), 'invalid_ai_showcase_scope')
@@ -1704,6 +1717,10 @@ def validate_scope(rows, enrolled):
     if release == speedtest_transfer.RELEASE:
         require(speedtest_transfer.matches(enrolled, speedtest_transfer.PROFILE_DIGEST) and speedtest_transfer.matches(rows, speedtest_transfer.ROWS_DIGEST),
                 'invalid_speedtest_transfer_scope')
+        return
+    if release == remote_pagespeed.RELEASE:
+        require(remote_pagespeed.matches(enrolled, remote_pagespeed.PROFILE_DIGEST) and remote_pagespeed.matches(rows, remote_pagespeed.ROWS_DIGEST),
+                'invalid_remote_pagespeed_scope')
         return
     if release == tool_accuracy.RELEASE:
         require(tool_accuracy.matches(enrolled, tool_accuracy.PROFILE_DIGEST) and tool_accuracy.matches(rows, tool_accuracy.ROWS_DIGEST),
@@ -2330,6 +2347,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == speedtest_transfer.RELEASE:
         require(speedtest_transfer.matches(overlays, speedtest_transfer.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_speedtest_transfer_overlays')
+    if enrolled['release'] == remote_pagespeed.RELEASE:
+        require(remote_pagespeed.matches(overlays, remote_pagespeed.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_remote_pagespeed_overlays')
     if enrolled['release'] == tool_accuracy.RELEASE:
         require(tool_accuracy.matches(overlays, tool_accuracy.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_tool_accuracy_overlays')
@@ -2446,6 +2466,8 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
                 'invalid_health_recovery_overlays')
     if enrolled['release'] == guide_return_links.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_guide_return_links_overlays')
+    if enrolled['release'] == discord_guide.RELEASE:
+        require(overlays == {} and overlays_raw == canonical({}), 'invalid_discord_guide_overlays')
     if enrolled['release'] == ai_showcase.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_ai_showcase_overlays')
     if enrolled['release'] == ai_locales.RELEASE:

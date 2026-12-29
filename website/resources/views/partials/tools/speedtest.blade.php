@@ -9,14 +9,14 @@
 
       <div class="reveal" style="transition-delay:.24s;margin-top:26px">
         <div class="sx-controls">
-        <label><input type="checkbox" id="sx-lite"> {{ $sx['lite'] }} <bdi dir="ltr" id="sx-volume">37 MiB</bdi></label>
+        <label><input type="checkbox" id="sx-lite"> {{ $sx['lite'] }} <bdi dir="ltr" id="sx-volume">≤ 37 MiB</bdi></label>
         <button class="btn btn-primary" id="spt-start"  type="button" style="min-width:220px;justify-content:center"
                 data-ping="{{ lroute('api.spt.ping') }}" data-down="{{ lroute('api.spt.down') }}" data-up="{{ lroute('api.spt.up') }}">
           <span class="tsb-label">{{ __('ui.tl_spt_btn') }}</span><span class="dr-spin" hidden></span>
         </button>
         <button type="button" id="sx-stop" class="sx-button" hidden>{{ $sx['stop'] }}</button>
         </div>
-        <progress id="sx-progress" max="14" value="0" aria-label="{{ __('ui.tl_spt_btn') }}" hidden></progress>
+        <progress id="sx-progress" max="9" value="0" aria-label="{{ __('ui.tl_spt_btn') }}" hidden></progress>
         <p role="status" class="co-note" id="spt-phase"  style="min-height:22px;margin-top:12px"></p>
       </div>
       <div class="lkr-pings" id="spt-result" hidden>
@@ -25,7 +25,7 @@
         <div class="lkr-stat"><b dir="ltr" id="spt-down">—</b><small>{{ __('ui.tl_spt_down') }} (Mbps)</small></div>
         <div class="lkr-stat"><b dir="ltr" id="spt-up">—</b><small>{{ __('ui.tl_spt_up') }} (Mbps)</small></div>
       </div>
-      <p class="lkr-note" id="spt-note" hidden>{{ __('ui.tl_spt_note') }}</p>
+      <p class="lkr-note" id="spt-note" hidden><bdi id="sx-actual" dir="ltr"></bdi><br>{{ __('ui.tl_spt_note') }}</p>
       <p class="lkr-note" hidden id="sx-previous">{{ $sx['last'] }} · <bdi dir="ltr"></bdi></p>
       <div class="tool-error"  id="spt-error" role="alert" hidden></div>
     </div>

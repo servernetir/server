@@ -43,3 +43,63 @@
 .hv-explorer :focus-visible,.hv-filter :focus-visible,.hv-compare-check input:focus-visible,.hv-jump a:focus-visible,.hv-compare-cards :focus-visible{outline:2px solid var(--text);outline-offset:4px}
 @media(max-width:760px){.hv-estimator{grid-template-columns:minmax(0,1fr)}.hv-estimator-result{border-inline-start:0;border-top:1px solid var(--line)}.hv-estimator-controls,.hv-estimator-result{padding:22px}.hv-billing-notes,.hv-guide-grid{grid-template-columns:minmax(0,1fr)}.hv-scenarios{grid-template-columns:minmax(0,1fr)}.hv-scenarios button{padding:16px}.hv-filter label{min-width:120px}.hv-jump{flex-wrap:nowrap;overflow:auto}.hv-jump a{flex-shrink:0;font-size:12px;padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){.hv-scenarios button{transition:none}.hv-scenarios button:hover{transform:none}}
+
+/* Cost comparison and the single-row country picker stay inside the page. */
+.hv-top>.container,.hv-sec>.container,.hv-jump.container{max-width:none;width:94%;margin-inline:auto;min-width:0}
+.hv-store .hv-slip{scroll-margin-top:calc(var(--header-h,112px) + 18px)}
+.hv-estimator .hv-hours-heading{flex-wrap:wrap;min-width:0}
+.hv-hours-heading #hourly-hours{border-radius:12px;padding:8px 10px;min-height:46px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.hv-hours-heading #hourly-hours[aria-invalid=true]{border-color:#f69b76}
+.hv-estimator .hv-field-error{color:var(--text);border-inline-start:3px solid #f69b76;padding-inline-start:10px;margin-top:10px}
+.hv-explorer .hv-estimator{border-color:rgba(34,211,238,.28)}
+.hv-explorer .hv-presets button{min-height:44px}
+.hv-explorer .hv-presets button[aria-pressed=true]{color:#041a28;background:var(--cyan);border-color:transparent}
+.hv-explorer .hv-estimator-result{background:radial-gradient(ellipse at 80% 0,rgba(31,191,204,.125),transparent 65%),var(--surface)}
+.hv-explorer #hourly-total{color:var(--cyan);line-height:1.3;letter-spacing:-.015em;font-weight:750}
+.hv-cost-chart{margin:14px 0;border-block:1px solid var(--line);padding:16px 0;font-size:13px;color:var(--text)}
+.hv-cost-chart>div{display:grid;grid-template-columns:minmax(64px,30%) minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.hv-cost-chart div>span{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.hv-cost-chart i{display:block;min-width:0;border-radius:20px;height:9px;background:rgba(139,160,186,.17)}
+.hv-cost-chart i>i{background:linear-gradient(100deg,#21cada,#76ead9);min-width:2px}
+.hv-cost-chart i>[data-cost-month]{background:linear-gradient(100deg,#808eff,#aaabff)}
+.hv-cost-chart>p{font-weight:650;line-height:1.8;overflow-wrap:anywhere}
+.hv-order-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin:12px 0}
+.hv-order-options .hv-buy{width:100%;min-width:0;white-space:normal;line-height:1.6;min-height:48px;height:auto;text-align:center}
+#plans .hv-cards{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,calc((100% - 56px)/5));
+  align-items:stretch;gap:14px;overflow-x:auto;scroll-snap-type:inline mandatory;overscroll-behavior-inline:contain;
+  padding-block:6px 16px;scrollbar-width:thin;scrollbar-color:var(--cyan) var(--surface)}
+#plans .hv-cards .hv-card{scroll-snap-align:start;min-width:0;overflow-wrap:anywhere;transition-delay:0s!important}
+#plans .hv-card .hv-card-loc{min-width:0}
+#plans .hv-card .hv-card-plan{min-width:0;max-width:53%}
+#plans .hv-card .hv-card-cta{margin-top:auto;grid-template-columns:1fr;gap:7px}
+#plans .hv-card .hv-card-cta a{min-height:44px;white-space:normal;line-height:1.45;text-align:center}
+#plans .hv-card .hv-card-meta{line-height:1.6}
+#plans .hv-plan-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:15px 8px}
+#plans .hv-plan-nav button,#plans .hv-plan-nav a{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);font:inherit;font-size:13px;border-radius:12px;min-height:44px;cursor:pointer;padding:8px 14px;text-decoration:none}
+#plans .hv-plan-nav button[hidden]{display:none}
+#plans .hv-plan-nav a{margin-inline-start:auto;color:var(--cyan)}
+#plans .hv-plan-nav button:disabled{opacity:.45;cursor:default}
+#plans .hv-plan-nav button:not(:disabled):hover,#plans .hv-plan-nav a:hover{border-color:var(--cyan)}
+#plans :is(.hv-cards,.hv-plan-nav button,.hv-plan-nav a):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:1530px){#plans .hv-cards{grid-auto-columns:calc((100% - 42px)/4)}}
+@media(max-width:1230px){#plans .hv-cards{grid-auto-columns:calc((100% - 28px)/3)}}
+@media(max-width:920px){#plans .hv-cards{grid-auto-columns:calc((100% - 14px)/2)}}
+@media(max-width:760px){
+  .hv-sec>.container,.hv-top>.container{width:100%;padding-inline:14px}
+  .hv-store .hv-store-globe{order:2}
+  .hv-store .hv-nats{max-height:244px}
+  .hv-store-grid :is(.hv-slip,.hv-store-list,.hv-store-globe){min-width:0}
+  .hv-explorer .hv-estimator-controls,.hv-explorer .hv-estimator-result{padding:17px 14px}
+  .hv-explorer .hv-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .hv-explorer .hv-presets button{white-space:normal;padding:7px 3px;overflow-wrap:anywhere;line-height:1.4}
+  .hv-explorer .hv-combo-btn{height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .hv-explorer .hv-combo-btn [data-hv-combo-text]{white-space:normal;text-overflow:unset;line-height:1.6}
+  .hv-explorer .hv-quote-details>div{flex-wrap:wrap;gap:4px 10px}
+  #plans .hv-plan-nav button,#plans .hv-plan-nav a{font-size:12px;padding-inline:10px}
+}
+@media(max-width:610px){#plans .hv-cards{grid-auto-columns:89%}#plans .hv-plan-nav a{margin-inline-start:0}}
+@media(prefers-reduced-motion:no-preference){
+  #plans .hv-cards{scroll-behavior:smooth}
+  .hv-cost-chart i>i{transition:width .24s ease-out}
+}

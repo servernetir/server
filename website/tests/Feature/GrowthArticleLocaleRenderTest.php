@@ -321,6 +321,18 @@ class GrowthArticleLocaleRenderTest extends TestCase
                     self::assertSame(1.0, $dom->evaluate('count(//*[@id="gp"]//*[@data-sn-home-globe])'));
                     self::assertSame(1.0, $dom->evaluate('count(//script[contains(@src,"global-ping.js")])'));
                 }
+                if ($record === 'pagespeed') {
+                    // The PageSpeed view now explains both providers even before submission.
+                    $measurement = require resource_path('content/measure-pagespeed.php');
+                    self::assertSame($locale, app()->getLocale(), $path.'/measurement locale');
+                    foreach (['lead','h1a','h1b','intro','note','measured','partial','google','seo'] as $key) {
+                        self::assertNotEmpty($measurement[$key], $path.'/measurement '.$key);
+                    }
+                    $copy = $measurement + $copy;
+                    $copy['meta_t'] = $measurement['h1a'].' · '.$measurement['h1b'];
+                    $copy['meta_d'] = $measurement['lead'];
+                    self::assertSame(1.0, $dom->evaluate('count(//script[contains(@src,"assets/js/lookup.js")])'));
+                }
                 if ($locale === 'fa' && $record === 'ping') {
                     // The specific Persian search title shipped in #999 includes its own brand suffix.
                     self::assertSame('تست پینگ سایت و IP آنلاین | اندازه‌گیری تأخیر TCP | سرورنت', $dom->evaluate('string(//title)'), $path.'/title');
