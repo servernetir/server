@@ -1,4 +1,4 @@
-name: Scoped security candidate and required lexer dependency (offline only)
+name: Scoped security candidate and required email validation dependencies (offline only)
 on:
   push:
     branches: [growth/exact-production-security-delta-20261211]
@@ -32,7 +32,7 @@ jobs:
           extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, pdo_sqlite, sodium, zip
           coverage: none
           tools: composer:2.11.3
-      - name: Derive scoped candidate from observed identities and five pinned upstream releases
+      - name: Derive scoped candidate from observed identities and six pinned upstream releases
         shell: bash
         run: |
           set -euo pipefail
@@ -92,7 +92,7 @@ jobs:
               expected[name]=[kind,version,ref]
           require(sum(v[0]=="packages" for v in expected.values())==93 and sum(v[0]=="packages-dev" for v in expected.values())==33,"identity counts")
           observed=dict(expected)
-          # Four security candidates plus their required lexer dependency, checked against the
+          # Four security candidates plus two required email-validation dependencies, checked against the
           # upstream release tags and the current immutable develop lock.
           # The live lock remains a read-only precondition, not a candidate.
           require(observed["nesbot/carbon"]==["packages","3.16.0","17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"],"Carbon preimage identity")
@@ -100,7 +100,9 @@ jobs:
           require(observed["egulias/email-validator"]==["packages","4.0.4","d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa"],"EmailValidator preimage identity")
           require(observed["nette/utils"]==["packages","v4.1.4","7da6c396d7ebe142bc857c20479d5e70a5e1aac7"],"Nette preimage identity")
           require(observed["doctrine/lexer"]==["packages","3.0.1","31ad66abc0fc9e1a1f2d9bc6a42668d2fbbcd6dd"],"Lexer preimage identity")
+          require(observed["symfony/polyfill-intl-idn"]==["packages","v1.38.1","dc21118016c039a66235cf93d96b435ffb282412"],"IDN preimage identity")
           updates={
+              "symfony/polyfill-intl-idn":["packages","v1.43.0","533d68cf99c8f8ee2e8893c59ed59192e92cfd74"],
               "doctrine/lexer":["packages","3.0.3","71d305eaa6480d3d3460c7d053d1da7749fa9cca"],
               "nesbot/carbon":["packages","3.17.0","05dde16e4a413e72ac500454b4890fb5e4c27057"],
               "league/commonmark":["packages","2.12.0","10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"],
@@ -222,7 +224,8 @@ jobs:
           data=json.loads(receipt.read_text())
           if sha(Path("composer.lock"))!=data["candidate_sha256"]: raise RuntimeError("candidate lock changed")
           if not data["fresh_locked_audit"] or not data["signed_closure_fixture"]: raise RuntimeError("missing prior gates")
-          prior={"doctrine/lexer":(6,"6344915a36a655b436031c1c778b8fc357514b5efdd1b953f307bde48e7bc76e"),
+          prior={"symfony/polyfill-intl-idn":(16,"0f1530faddc5db31f79f617c13e4fe4f64379fc9a272a5a7454273e5b2757ed4"),
+                 "doctrine/lexer":(6,"6344915a36a655b436031c1c778b8fc357514b5efdd1b953f307bde48e7bc76e"),
                  "nesbot/carbon":(933,"1b8430d728e1dc4939a151d70209293608b69d974d36387434bd5c097bf61334"),
                  "league/commonmark":(310,"8334a986cfdc27fc63cd238a6fc110dc1482303557a9fd645514381b93b6de9b"),
                  "egulias/email-validator":(90,"215c6ec82e135c3293c95247fcb3e581f00edd8646a862f61f9164794ec3409d"),
