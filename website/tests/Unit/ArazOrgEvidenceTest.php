@@ -104,6 +104,16 @@ final class ArazOrgEvidenceTest extends TestCase
         $this->assertSame(2, $report['metrics']['aeza_unverified'] ?? null);
         $this->assertSame(1, $report['metrics']['aeza_gap_expiring_within_72h_or_expired']);
         $this->assertStringNotContainsString('FAKE_PRIVATE', json_encode($report));
+        $this->assertSame(1, $report['metrics']['aeza_observed']);
+        $this->assertSame(0, $report['metrics']['due_next_7_calendar_days']);
+        $this->assertSame(0, $report['metrics']['due_next_7_with_aeza_instance']);
+        DB::table('services')->whereIn('id',[1,2])->update(['next_due_at'=>now()->addDays(3)->toDateString()]);
+        DB::table('cloud_instances')->where('service_id',2)->update(['status'=>'deleted']);
+        DB::table('cloud_instances')->insert(['provider'=>'aeza','provider_ref'=>'SECOND','status'=>'running',
+            'service_id'=>1,'meta'=>'{}']);
+        $updated = (new Evidence)->collect('renewals')['metrics'];
+        $this->assertSame(2, $updated['due_next_7_calendar_days']);
+        $this->assertSame(1, $updated['due_next_7_with_aeza_instance']);
     }
 
     public function test_search_windows_are_bounded_and_stale_counts_are_not_zero(): void
