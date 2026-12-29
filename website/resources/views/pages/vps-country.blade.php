@@ -1,5 +1,6 @@
 @extends('layouts.site')
 @php
+  $regionalPage = in_array($iso, ['DE', 'FI'], true) && empty($catalogRestricted);
   $catalogLocale = app()->getLocale();
   $dualOrders = $budgetOptions = [];
   if ($indexable && empty($catalogRestricted) && \App\Support\ComputeGuide::active()) {
@@ -28,7 +29,7 @@
   }
 @endphp
 @section('title', $dubaiOnly ? 'Dubai VPS Hosting in the UAE | Plans and Prices | ServerNet' : $seo['title'])
-@section('description', $dubaiOnly ? 'Compare Dubai VPS plans in the UAE by RAM, vCPU, disk and port speed. Check monthly rates and see which plans offer hourly billing.' : ($budgetOptions ? __('compute-guide.meta', ['country' => $country]) : $seo['description']))
+@section('description', $dubaiOnly ? 'Compare Dubai VPS plans in the UAE by RAM, vCPU, disk and port speed. Check monthly rates and see which plans offer hourly billing.' : (!$regionalPage && $budgetOptions ? __('compute-guide.meta', ['country' => $country]) : $seo['description']))
 @if($iso === 'IR')
 @section('faOnly', 'y')
 @endif
@@ -41,6 +42,11 @@
 @if($ld['list']['itemListElement'])
 <script type="application/ld+json">{!! schema_ld($ld['list'], 'ItemList') !!}</script>
 @endif
+@if($regionalPage)
+<div class="sn-region" data-country-landing="{{ strtolower($iso) }}">
+  @php $regionMetal = \App\Support\CountryDedicated::section($iso); @endphp
+  @include('partials.region-intro')
+@else
 <section class="section vpsc-hero">
   <div class="container">
     <nav class="vpsc-crumbs" aria-label="breadcrumb"><a href="{{ lroute('home') }}">{{ __('ui.brand') }}</a><span>/</span><a href="{{ lroute('cloud.index') }}">{{ __('vps-catalog.catalog') }}</a><span>/</span><span>{{ $country }}</span></nav>
@@ -66,11 +72,12 @@
     </nav>
   </div>
 </section>
+@endif
 <section class="section vpsc-plans" id="pricing"><div class="container">
-  @if($budgetOptions)
+  @if(!$regionalPage && $budgetOptions)
     @include('partials.compute-budget')
   @endif
-  @if($lowestMonthly !== null)
+  @if(!$regionalPage && $lowestMonthly !== null)
     @php
       $summaryLabels = [
           'fa' => ['کمترین نرخ ماهانه در فهرست فعلی', 'هزینهٔ راه‌اندازی', 'مقایسه با هزینهٔ ساعتی'],
@@ -94,6 +101,12 @@
   @endif
   @include('partials.vps-plan-table', ['hourlyPage' => false])
 </div></section>
+@if($regionalPage)
+  @include('partials.country-dedicated', ['metalIso' => $iso, 'metalData' => $regionMetal ?? null])
+  @if($budgetOptions)
+    <div class="container rg-after">@include('partials.compute-budget')</div>
+  @endif
+@endif
 @include('partials.country-selection-guide', [
   'countrySeo' => $seo,
   'hasHourlyPlans' => $hasHourlyPlans,
@@ -104,6 +117,7 @@
   @foreach($seo['faq'] as $faq)<details><summary>{{ $faq['q'] }}</summary><p>{{ $faq['a'] }}</p></details>@endforeach
   <script type="application/ld+json">{!! schema_ld($seo['faq_ld'], 'FAQPage') !!}</script>
 </div></section>
+@if($regionalPage)</div>@endif
 @include('partials.growth-cta')
 @endsection
 
