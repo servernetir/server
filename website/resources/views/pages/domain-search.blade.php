@@ -1,6 +1,6 @@
 @extends('layouts.site')
-@section('title', __('ui.dsr_title'))
-@section('description', __('ui.dsr_meta_desc'))
+@section('title', __('catalog-search.domains.title'))
+@section('description', __('catalog-search.domains.description'))
 
 
 @section('content')
@@ -267,6 +267,8 @@ $T = [
 
   </div>
 </section>
+
+@include('partials.domain-price-guide')
 
 <style>
 .dsx{position:relative;overflow:hidden}
