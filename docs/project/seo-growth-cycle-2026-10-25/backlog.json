@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261229-1242-sales",
+      "task_id": "G25",
+      "base_sha": "a1be2d860afd33899c1c664a2d42e835f12e4668",
+      "started_at_utc": "2026-12-29T12:42:26Z",
+      "lease_expires_at_utc": "2026-12-29T13:37:26Z",
+      "phase": "product_selection_and_delivery",
+      "note": "Owner request for seven-language product discovery, local checkout and offline payment to delivery tests. Preserve active VPS, hosting and concurrent dedicated work. No paid actions."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1083,6 +1091,14 @@
         "status": "weekly_schedule_active",
         "depends_on": [],
         "acceptance": "Use equal complete windows, fresh receipts, three evidence-based priorities and explicit unknowns. Scheduled execution is not proof of a successful future run."
+      },
+      {
+        "id": "G25",
+        "priority": "P1",
+        "title": "Improve product discovery and verify paid fulfillment across seven locales",
+        "status": "in_progress",
+        "depends_on": [],
+        "acceptance": "Use existing local links and public offers, demonstrate automatic fulfillment using offline settlement tests, preserve manual or unavailable product restrictions and verify public release."
       }
     ],
     "reconciled_expired_runs": [
