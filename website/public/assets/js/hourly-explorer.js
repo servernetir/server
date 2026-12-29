@@ -54,7 +54,7 @@
         head.append(make('span', '', p.countryLabel || p.country)); list.append(head); heads[p.country] = head;
       }
       var li = make('li'); li.id = 'hv-plan-opt-' + p.id; li.setAttribute('role', 'option'); li.dataset.id = String(p.id);
-      li.append(make('span', '', p.city + ' · ' + p.name + ' · ' + p.cpu + ' vCPU / ' + (p.ram / 1024) + ' GB'), make('b', '', priceOf(p)));
+      li.append(make('span', '', p.city + ' · ' + p.name + ' · ' + p.cpu + ' vCPU / ' + (p.memory || (p.ram / 1024) + ' GB')), make('b', '', priceOf(p)));
       li.addEventListener('mousedown', function (e) { e.preventDefault(); });
       li.addEventListener('click', function () { choose(p.id); });
       list.append(li);
@@ -109,7 +109,7 @@
      live slip. All data ships in #hourly-store-config, so every choice renders
      at once with no request and no reload. Without JS the list links and the
      slip's order buttons for the cheapest plan still work. */
-  function hourlyStore(d, w, track) {
+  function hourlyStore(d, w, track, onSelection) {
     var group = d.querySelector('[data-hv-store]'), node = d.getElementById('hourly-store-config');
     if (!group || !node) return;
     var cfg;
@@ -147,6 +147,10 @@
       content.forEach(function (x) { b.append(x); }); return b;
     }
     var slip = q('[data-hv-slip]'), lastIso = null;
+    var positions = new Map();
+    list.forEach(c => c.cities.forEach((city, i) => city.plans.forEach((p, j) => {
+      if (p.buy) positions.set(p.buy, {iso:c.iso, city:i, size:j});
+    })));
     function render() {
       var c = byIso[state.iso]; if (!c) return;
       if (slip && lastIso && lastIso !== c.iso && !still) {
@@ -174,6 +178,7 @@
       tween(q('[data-hv-s-start]'), p.hourly * cfg.minHours);
       var monthly = q('[data-hv-s-monthly]'); monthly.textContent = p.monthly > 0 ? money(p.monthly) : '—';
       q('[data-hv-buy]').href = p.buy;
+      onSelection(p.buy);
       q('[data-hv-buy-monthly]').href = p.buy_monthly;
       q('[data-sn-region-label]').textContent = c.label;
       q('[data-sn-region-description]').textContent = city.label;
@@ -203,8 +208,8 @@
     all('[data-hv-nat]').forEach(function (b) {
       b.addEventListener('click', function () {
         select(b.dataset.hvNat, false); track('store_country');
-        // موبایل: کره و برگه زیرِ لیست‌اند؛ نرم پایین می‌رویم تا چرخش و قیمت دیده شود
-        var globe = q('.hv-store-globe');
+        // Selection should take a mobile user straight to the price and options.
+        var globe = slip || q('.hv-store-globe');
         if (globe && w.matchMedia && w.matchMedia('(max-width: 760px)').matches) globe.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'});
       });
     });
@@ -248,6 +253,19 @@
       w.addEventListener('scroll', function () { var r = group.getBoundingClientRect(); reached = r.top < w.innerHeight * .6; update(); }, {passive: true});
     }
     render();
+    // A calculator choice uses the store's existing public URL, never a reconstructed plan name.
+    return function (url) {
+      var pick = positions.get(url);
+      if (!pick || plan()?.buy === url) return;
+      state.iso = pick.iso; state.city = pick.city; state.size = pick.size;
+      if (search) search.value = '';
+      region = '';
+      all('[data-hv-region]').forEach(b => b.setAttribute('aria-pressed', String(!b.dataset.hvRegion)));
+      filter();
+      select(pick.iso, false);
+      var selected = q('[data-hv-nat][aria-pressed="true"]'), listBox = q('[data-hv-nats]');
+      if (selected && listBox) listBox.scrollTop += selected.getBoundingClientRect().top - listBox.getBoundingClientRect().top;
+    };
   }
   function init(d, w) {
     if (!d || d.documentElement.dataset.hourlyExplorerReady) return;
@@ -266,6 +284,32 @@
     function track(action) {
       if (w.ServerNetAnalytics && typeof w.ServerNetAnalytics.track === 'function') w.ServerNetAnalytics.track('hourly_vps_interaction', {interaction_type:action, content_language:cfg.locale, product_line:'hourly_vps'});
     }
+    var labels = text.picker || {}, syncStore;
+    var byUrl = new Map(plans.map(p => [p.url, p]));
+    function renderChoice(p, q) {
+      var monthly = get('hourly-order-monthly'), panel = d.querySelector('[data-cost-chart]');
+      var label = get('hv-estimate-label');
+      if (label && labels.budget) label.textContent = q.total === null ? text.estimate : labels.budget.replace(':hours', formatNumber.format(state.hours));
+      if (monthly) {
+        monthly.hidden = !(q.total !== null && q.monthly && p.monthlyUrl);
+        if (monthly.hidden) monthly.removeAttribute('href');
+        else monthly.href = p.monthlyUrl;
+      }
+      if (!panel || !labels.same) return;
+      panel.hidden = q.total === null || !q.monthly;
+      if (panel.hidden) return;
+      var max = Math.max(q.total, q.monthly);
+      panel.querySelector('[data-cost-hours]').style.width = (100 * q.total / max) + '%';
+      panel.querySelector('[data-cost-month]').style.width = (100 * q.monthly / max) + '%';
+      var delta = q.monthly - q.total;
+      panel.querySelector('[data-cost-delta]').textContent = (delta > 0 ? labels.hourly : delta < 0 ? labels.monthly : labels.same)
+        .replace(':amount', '⁨' + money(Math.abs(delta)) + '⁩');
+    }
+    function clearScenario() {
+      d.querySelectorAll('[data-hourly-scenario]').forEach(b => b.setAttribute('aria-pressed','false'));
+      var note = get('hourly-suggestion');
+      if (note) note.textContent = '';
+    }
     function renderQuote() {
       if (!selector) return;
       var p = byId.get(selector.value), q = p && quote(p, state.hours, min);
@@ -277,6 +321,7 @@
       get('hourly-break-row').hidden = q.breakEven === null;
       get('hourly-break-note').hidden = q.breakEven === null;
       get('hourly-break').textContent = q.breakEven === null ? '—' : formatNumber.format(q.breakEven) + ' ' + text.hours;
+      renderChoice(p, q);
       if (combo) combo.sync();
       var order = get('hourly-order');
       if (state.hours === null) { order.removeAttribute('href'); order.setAttribute('aria-disabled','true'); }
@@ -331,8 +376,16 @@
     }
     var combo = selector ? planCombo(d, selector, plans, function (p) { return money(p.hourly) + ' ' + text.per_hour; }) : null;
     if (selector) {
-      selector.addEventListener('change',function () {renderQuote();track('plan_select');});
-      if (number) number.addEventListener('input',function () {setHours(number.value);});
+      selector.addEventListener('change', function () {
+        clearScenario();
+        var p = byId.get(selector.value);
+        if (p && syncStore) syncStore(p.url);
+        renderQuote(); track('plan_select');
+      });
+      if (number) number.addEventListener('input', function () {
+        var raw = normalize(number.value);
+        setHours(/^\d{1,3}$/.test(raw) ? raw : '');
+      });
       if (number) number.addEventListener('change',function () {if(state.hours!==null)track('duration_change');});
       if (range) {
         range.addEventListener('input',function () {setHours(range.value);});
@@ -349,7 +402,7 @@
         var p = recommend(plans, Number(b.dataset.ram), Number(b.dataset.cpu));
         d.querySelectorAll('[data-hourly-scenario]').forEach(function (s) {s.setAttribute('aria-pressed',String(s===b));});
         get('hourly-suggestion').textContent = p ? text.suggested + ' ' + p.city + ' · ' + p.name : text.no_match;
-        if (p) {selector.value=String(p.id);renderQuote();}
+        if (p) {selector.value=String(p.id);if(syncStore) syncStore(p.url);renderQuote();}
         track('use_case');
       }); });
     }
@@ -372,7 +425,47 @@
       if (box.checked) state.selected.push(id);
       renderComparison();track('plan_compare');
     }); });
-    hourlyStore(d, w, track);
+    syncStore = hourlyStore(d, w, track, function (url) {
+      var p = byUrl.get(url);
+      if (!selector || !p || selector.value === String(p.id)) return;
+      clearScenario();
+      selector.value = String(p.id);
+      renderQuote();
+    });
+    var lane = d.querySelector('#plans .hv-cards'), tools = d.querySelector('#plans .hv-filter');
+    if (lane && tools && labels.start) {
+      lane.id = 'hourly-featured';
+      lane.tabIndex = 0;
+      lane.setAttribute('role', 'region');
+      lane.setAttribute('aria-label', get('plans').querySelector('h2').textContent);
+      var nav = el('div'); nav.className = 'hv-plan-nav';
+      var prev = el('button', labels.start), next = el('button', labels.end);
+      var compare = el('a', labels.compare); compare.href = '#hourly-comparison';
+      [prev, next].forEach(b => { b.type='button'; b.setAttribute('aria-controls',lane.id); });
+      nav.append(prev, next, compare); tools.after(nav);
+      var rtl = w.getComputedStyle(lane).direction === 'rtl';
+      function refresh() {
+        var end = Math.max(0, lane.scrollWidth - lane.clientWidth);
+        prev.disabled = Math.abs(lane.scrollLeft) < 2;
+        next.disabled = Math.abs(lane.scrollLeft) >= end - 2;
+        prev.hidden = next.hidden = end < 2;
+      }
+      function step(delta) {
+        var card = lane.querySelector('[data-hourly-plan]:not([hidden])');
+        if (!card) return;
+        var width = card.offsetWidth + (parseFloat(w.getComputedStyle(lane).columnGap) || 0);
+        lane.scrollBy({left:width * delta * (rtl ? -1 : 1), behavior:'auto'});
+      }
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      lane.addEventListener('scroll',refresh,{passive:true});
+      w.addEventListener('resize',refresh,{passive:true});
+      var resetLane = function () { lane.scrollLeft = 0; refresh(); };
+      if (country) country.addEventListener('change',resetLane);
+      if (ram) ram.addEventListener('change',resetLane);
+      get('hourly-reset')?.addEventListener('click', resetLane);
+      w.requestAnimationFrame(refresh);
+    }
     d.querySelectorAll('[data-hourly-enhance]').forEach(function (e) {e.hidden=false;});
     d.documentElement.dataset.hourlyExplorerReady='true';
     renderQuote();filterPlans();
