@@ -77,6 +77,7 @@ class InfrastructureSettingsStatus
                 },
                 'detail' => $detail,
                 'checked_at' => $evidence['at'] ?? null,
+                'connected' => $evidence['ok'] ?? null, 'sales_disabled' => $configured && $disabled,
             ];
         }
         return $rows;

@@ -534,6 +534,8 @@ Schedule::command('cloud:sync')
 // Reuse the existing scheduler; no new host cron or database queue is needed.
 // Recovery never buys or bills: independent backoff for rejected catalogue/FX reads.
 Schedule::command('cloud:recover-sales')->everyFiveMinutes()->runInBackground()->withoutOverlapping(30);
+// Keep slow account probes separate from catalogue repair and customer provisioning.
+Schedule::command('araz:infra-watch')->everyFiveMinutes()->runInBackground()->withoutOverlapping(15);
 
 Schedule::command('cloud:refresh-requested')
     ->everyMinute()
