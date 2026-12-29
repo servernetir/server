@@ -1,4 +1,4 @@
-"""Enroll the reviewed Dedicated checkout direct release in the installed operator.
+"""Enroll the reviewed dedicated server checkout in the installed operator.
 
 Run the immutable reviewed copy in the owner-approved release channel. The
 application capsule has no enrollment authority. Never change owner policy.
@@ -18,20 +18,20 @@ sys.dont_write_bytecode = True
 HOME = Path('/home/servernetcloud')
 ROOT = HOME / 'deploy-backups/web-release-executor'
 HERE = Path(__file__).resolve().parent
-RELEASES = {'checkout-direct-20261229'}
-NEW = set(['checkout-direct-20261229-profile.json', 'checkout_direct_scope.py'])
+RELEASE = 'checkout-direct-20261229'
+NEW = {RELEASE + '-profile.json', 'checkout_direct_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "transaction.py": "8279b6966a2921f86dbd464477b581adccccf2a1ded6e3fa1e83124b67b333de",
-    "bundle.py": "47e4582b95d0b129225e4dbbb63fa59489718435dd72b2e5bc47e2e8ec958a57",
-    "release_operator.py": "0d8fe487e79b9244dda4f3cea410a1732c546a9440580963dff31994c31bbb25"
+    "bundle.py": "f10cc34bd9196f20a54e0ee6e05f05d967a95c4985290a23673a7dc9152015ea",
+    "release_operator.py": "a0aed95e1aad518c687620bdd3255cf5eeae07cd6cb18ab0aed84f51301caf36",
+    "transaction.py": "2d181509edc3b467917e8c8bf4c20073e41463f4dc1fce3a772a5fa0757e36fd"
 }
 AFTER = {
-    "transaction.py": "189a953f1313487d6c7f13985e7c063bc53e79471f1e0b997067e08efefc41b7",
-    "bundle.py": "fd172afc6fc2129a07a59cbdc7a6389008440fce1fdb1b64026ca3c12a52e07e",
-    "release_operator.py": "b9ae7c8c4ee6d400c418faaec35096181b0a2edc57682472925561bcd12bf0ea",
-    "checkout-direct-20261229-profile.json": "29f4337ba7283576e37185034e889b1576d7141fdb83583cd9127763dc53c99b",
-    "checkout_direct_scope.py": "293278db933056830c05da70ef722c8e9c2b08f61c102c2aa5dd836db537cbb1"
+    "bundle.py": "fd536e5b4fb10a8fa8462552b2c3b68e93451fce9054584dd7a33a4ba6cf0abd",
+    "checkout-direct-20261229-profile.json": "912bcb1531d572b5c44d1b5ec0e9614262afdd42f8011d4fc089d298f0dc540d",
+    "checkout_direct_scope.py": "f229a687ad6288c66f027ca19935f3c0c494b853f28ab87b2f489aee70f7cdf3",
+    "release_operator.py": "3e90ca094eece885777a07f7bd10ad691ef7c032cd5d920d89dbfd9e7a9207cf",
+    "transaction.py": "742ae3cd904aa3094692948fe1deafda519ba3c3cbd2f33cbc465689494dc99f"
 }
 
 
@@ -108,6 +108,37 @@ def profiles(directory):
     return set(values)
 
 
+def replace(s, a, b):
+    require(s.count(a)==1, 'hook_anchor_changed')
+    return s.replace(a,b)
+
+
+def extend(name, raw):
+    "Clone only the selected auction hooks and preserve all previous entries."
+    lines=raw.decode().splitlines(keepends=True)
+    require(not any('checkout_direct' in line for line in lines), 'already enrolled '+name)
+    result=[]
+    counts=0
+    additions=[]
+    for i,line in enumerate(lines):
+        if 'robot_auction' in line and (line.startswith('import ') or line.startswith('    if ') or line.lstrip().startswith('robot_auction.RELEASE')):
+            stop=i+1
+            if line.startswith('    if '):
+                while stop<len(lines) and lines[stop].startswith('        '): stop+=1
+            block=''.join(lines[i:stop]).replace('robot_auction','checkout_direct')
+            result.append(block)
+            additions.append(block)
+            counts+=1
+        result.append(line)
+    require(counts=={'bundle.py':6,'transaction.py':2,'release_operator.py':2}[name],'hook drift '+name)
+    text=''.join(result)
+    original=text
+    for addition in additions:
+        original=replace(original,addition,'')
+    require(original.encode()==raw,'operator preservation failure')
+    return text.encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--commit', required=True)
@@ -131,12 +162,17 @@ def main():
     require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
     stage.mkdir(mode=0o700)
 
-    # Fetch only the pinned new/changed files from the reviewed commit. Preserve
-    # every old profile, helper and delegation policy module byte for byte.
+    # The runtime catalogue may not include profiles merged but not yet deployed.
+    # Keep it byte-for-byte apart from the 10 reviewed checkout checks, pinned on both sides.
     for name in sorted(NEW | CHANGED):
-        data = subprocess.check_output(
-            ['git', '-C', str(HERE.parents[2]), 'show', args.commit + ':scripts/web-release-executor/' + name],
-            timeout=30)
+        if name in CHANGED:
+            original = (current / name).read_bytes()
+            require(sha(original) == BEFORE[name], 'live_source_changed')
+            data = extend(name, original)
+        else:
+            data = subprocess.check_output(
+                ['git', '-C', str(HERE.parents[2]), 'show', args.commit + ':scripts/web-release-executor/' + name],
+                timeout=30)
         require(len(data) <= 2*1024*1024, 'operator_source_too_large')
         put(stage / name, data, after[name])
 
@@ -145,11 +181,11 @@ def main():
     with shared_locks(HOME):
         verify(current, before)
         old_profiles = profiles(current)
-        require(old_profiles and not RELEASES.intersection(old_profiles), 'unexpected_existing_profiles')
+        require({'araz-quality-20261229', 'araz-insight-20261229', 'iran-hub-20261229', 'robot-auction-20261229'} <= old_profiles and RELEASE not in old_profiles, 'unexpected_existing_profiles')
         for name in sorted(set(before) - CHANGED):
             put(stage / name, (current / name).read_bytes(), after[name])
         verify(stage, after)
-        require(profiles(stage) == old_profiles | RELEASES, 'existing_profiles_changed')
+        require(profiles(stage) == old_profiles | {RELEASE}, 'existing_profiles_changed')
         os.rename(current, backup)
         try:
             os.rename(stage, current)
@@ -164,7 +200,7 @@ def main():
         finally:
             os.close(fd)
     print(json.dumps({'status': 'reviewed_fixed_profile_enrolled', 'commit': args.commit,
-                      'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + len(RELEASES),
+                      'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + 1,
                       'backup': str(backup), 'owner_policy_changed': False}))
 
 
