@@ -92,6 +92,13 @@ class ToolInsightsTest extends TestCase
                     $html = app(ToolController::class)->show($slug, request())->render();
                 }
                 $this->assertStringContainsString(e($item['meta_title']), $html);
+                preg_match('~<title>(.*?)</title>~s', $html, $title);
+                $this->assertLessThanOrEqual(65, mb_strlen(html_entity_decode($title[1])));
+                $this->assertLessThanOrEqual(160, mb_strlen($item['meta_description']));
+                preg_match_all('~<h([1-6])\b~i', $html, $levels);
+                foreach (array_slice($levels[1], 1) as $index => $level) {
+                    $this->assertLessThanOrEqual(1, (int) $level - (int) $levels[1][$index], $loc.'/'.$slug);
+                }
                 $this->assertStringContainsString('data-insight="'.$slug.'"', $html);
                 $this->assertStringContainsString('data-mode="seo"', $html);
                 $this->assertStringContainsString('data-mode="whois"', $html);

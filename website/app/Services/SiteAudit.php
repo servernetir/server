@@ -340,15 +340,7 @@ class SiteAudit
         $headings = count($this->q('//h1|//h2|//h3|//h4|//h5|//h6'));
         $c[] = $this->check('headings', $headings >= 3 ? 'pass' : 'warn', 2, ['count' => $headings]);
 
-        $imgs = $this->q('//img');
-        $noAlt = 0;
-        foreach ($imgs as $img) {
-            if (trim($img->getAttribute('alt')) === '') {
-                $noAlt++;
-            }
-        }
-        $c[] = $this->check('img_alt', count($imgs) === 0 ? 'warn' : ($noAlt === 0 ? 'pass' : ($noAlt / max(1, count($imgs)) < .2 ? 'warn' : 'fail')), 3,
-            ['total' => count($imgs), 'missing' => $noAlt]);
+        $c[] = $this->imageAltCheck();
 
         $c[] = $this->check('canonical', $this->attr('//link[@rel="canonical"]/@href') ? 'pass' : 'warn', 2,
             ['value' => $this->attr('//link[@rel="canonical"]/@href')]);
@@ -716,6 +708,39 @@ class SiteAudit
         return $out;
     }
 
+    private function imageAltCheck(): array
+    {
+        $images = $this->q('//img');
+        $missing = 0;
+        $decorative = 0;
+        foreach ($images as $image) {
+            if (! $image->hasAttribute('alt')) {
+                $missing++;
+            } elseif ($image->getAttribute('alt') === '') {
+                // An explicit null alternative marks a decorative image. Links
+                // and controls still have their own accessible-name check.
+                $decorative++;
+            } elseif (trim($image->getAttribute('alt')) === '') {
+                $missing++;
+            }
+        }
+        $total = count($images);
+        $status = $missing === 0 ? 'pass' : ($missing / ($total - $decorative) < .2 ? 'warn' : 'fail');
+
+        return $this->check('img_alt', $status, 3, compact('total', 'missing', 'decorative'));
+    }
+
+    private function inlineStyles(): string
+    {
+        $css = [];
+        foreach ($this->q('//style|//*[@style]/@style') as $node) {
+            $css[] = $node->textContent;
+        }
+        $text = implode(";\n", $css);
+        // Ignore comments and quoted values, including strings in generated content.
+        return preg_replace('~/\*.*?\*/|"(?:[^"\\\\]++|\\\\.)*+"|\'(?:[^\'\\\\]++|\\\\.)*+\'~s', '', $text) ?? $text;
+    }
+
     /* ============ Mobile / UX ============ */
 
     private function mobileChecks(): array
@@ -729,7 +754,8 @@ class SiteAudit
         $c[] = $this->check('charset', $charset ? 'pass' : 'warn', 2, []);
 
         // فونت پایه readable
-        $tiny = preg_match('~font-size:\s*(?:[0-9]|1[0-1])px~i', $this->body);
+        $css = $this->inlineStyles();
+        $tiny = preg_match('~(?:^|[;{])\s*font-size\s*:\s*(?:[1-9]|1[0-1])px\b~i', $css);
         $c[] = $this->check('font_size', $tiny ? 'warn' : 'pass', 2, []);
 
         /*
@@ -743,10 +769,24 @@ class SiteAudit
          * جایش دو چکِ **واقعی** آمد که از خودِ HTML خواندنی‌اند: عرضِ ثابتی که
          * روی موبایل سرریز می‌کند، و lazy-loadingِ تصاویر.
          */
-        $wide = preg_match_all('~width:\s*(\d{4,})px~i', $this->body);
+        $wide = preg_match_all('~(?:^|[;{])\s*width\s*:\s*[1-9]\d{3,}px\b~i', $css);
         $c[] = $this->check('fixed_width', $wide === 0 ? 'pass' : 'warn', 2, ['count' => $wide]);
 
-        $imgs = $this->q('//img');
+        // Small, explicitly decorative icons are usually needed on first paint.
+        // Leave full-size artwork and any image with unknown dimensions in scope.
+        $imgs = array_filter($this->q('//img'), static function ($img): bool {
+            if (! $img->hasAttribute('alt') || $img->getAttribute('alt') !== '') {
+                return true;
+            }
+            foreach (['width', 'height'] as $key) {
+                $size = trim($img->getAttribute($key));
+                if (! ctype_digit($size) || (int) $size < 1 || (int) $size > 32) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
         $lazy = 0;
         foreach ($imgs as $img) {
             if (strtolower(trim($img->getAttribute('loading'))) === 'lazy') {

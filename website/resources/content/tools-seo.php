@@ -71,7 +71,7 @@ return [
                 "nodns" => "رکوردی دریافت نشد. بعداً دوباره بررسی کنید.",
                 "seoLink" => "بررسی سئوی همین دامنه"
             ],
-            "meta_title" => "استعلام دامنه WHOIS و RDAP، تاریخ انقضا و رکوردهای DNS",
+            "meta_title" => "استعلام دامنه WHOIS و RDAP، تاریخ انقضا و DNS",
             "meta_description" => "دامنه را وارد کنید تا تاریخ ثبت و انقضا، شرکت ثبت‌کننده، نیم‌سرورها و رکوردهای عمومی DNS را در یک گزارش رایگان ببینید.",
             "intro" => "گزارش دو منبع را کنار هم می‌گذارد. اطلاعات ثبت از RDAP یا WHOIS می‌آید و بخش DNS رکوردهای عمومی را نشان می‌دهد. ممکن است دامنه ثبت شده باشد و هنوز هیچ سایتی روی آن باز نشود."
         ],
@@ -126,7 +126,7 @@ return [
                 "nodns" => "No records returned. Try again later.",
                 "seoLink" => "Check this domain’s SEO"
             ],
-            "meta_title" => "WHOIS & RDAP domain lookup, expiry dates and DNS records",
+            "meta_title" => "WHOIS and RDAP lookup, domain expiry and DNS",
             "meta_description" => "Check registration and expiry dates, the registrar, nameservers and public DNS records in one free domain report.",
             "intro" => "Read the registry and DNS sections together. RDAP or WHOIS describes registration. DNS shows published records. A domain can be registered before a website is connected."
         ],
@@ -181,7 +181,7 @@ return [
                 "nodns" => "Kayıt alınamadı. Daha sonra tekrar deneyin.",
                 "seoLink" => "Bu alan adının SEO’sunu incele"
             ],
-            "meta_title" => "WHOIS ve RDAP alan adı sorgulama, bitiş tarihi ve DNS",
+            "meta_title" => "WHOIS ve RDAP ile alan adı ve DNS sorgulama",
             "meta_description" => "Kayıt ve bitiş tarihlerini, kayıt kuruluşunu, ad sunucularını ve herkese açık DNS kayıtlarını tek bir ücretsiz raporda görün.",
             "intro" => "RDAP veya WHOIS kayıt bilgilerini, DNS ise yayımlanan kayıtları gösterir. Bir alan adı kayıtlı olsa bile henüz bir web sitesi bağlı olmayabilir."
         ],
@@ -236,7 +236,7 @@ return [
                 "nodns" => "Записи не получены. Повторите попытку позже.",
                 "seoLink" => "Проверить SEO этого домена"
             ],
-            "meta_title" => "Проверка домена по WHOIS и RDAP, срок регистрации и DNS",
+            "meta_title" => "Проверка домена, срока и DNS по WHOIS и RDAP",
             "meta_description" => "Узнайте даты регистрации и окончания срока, регистратора, серверы имён и публичные DNS-записи в одном бесплатном отчёте.",
             "intro" => "RDAP или WHOIS сообщают о регистрации, а DNS показывает опубликованные записи. Домен может быть зарегистрирован ещё до подключения сайта."
         ],
@@ -291,7 +291,7 @@ return [
                 "nodns" => "Qeyd alınmadı. Daha sonra yoxlayın.",
                 "seoLink" => "Bu domenin SEO-sunu yoxla"
             ],
-            "meta_title" => "WHOIS və RDAP domen sorğusu, bitmə tarixi və DNS",
+            "meta_title" => "WHOIS və RDAP ilə domen və DNS sorğusu",
             "meta_description" => "Qeydiyyat və bitmə tarixlərinə, qeydiyyatçıya, ad serverlərinə və açıq DNS qeydlərinə bir pulsuz hesabatda baxın.",
             "intro" => "RDAP və ya WHOIS qeydiyyat məlumatlarını, DNS isə dərc olunmuş qeydləri göstərir. Domen qeydiyyatdan keçsə də, sayt hələ qoşulmaya bilər."
         ],
@@ -346,8 +346,8 @@ return [
                 "nodns" => "Aucun résultat reçu. Réessayez plus tard.",
                 "seoLink" => "Analyser le SEO de ce domaine"
             ],
-            "meta_title" => "Recherche WHOIS et RDAP, expiration du domaine et DNS",
-            "meta_description" => "Retrouvez les dates d’enregistrement et d’expiration, le bureau d’enregistrement, les serveurs de noms et les enregistrements DNS publics dans un rapport gratuit.",
+            "meta_title" => "WHOIS et RDAP, expiration du domaine et DNS",
+            "meta_description" => "Consultez les dates de création et d’expiration, le bureau d’enregistrement, les serveurs de noms et les enregistrements DNS publics du domaine.",
             "intro" => "RDAP ou WHOIS renseigne sur l’enregistrement. Le DNS affiche les données publiées. Un domaine peut être enregistré avant même la mise en ligne du site."
         ],
         "ar" => [
@@ -401,7 +401,7 @@ return [
                 "nodns" => "لم تصل سجلات. أعد المحاولة لاحقًا.",
                 "seoLink" => "فحص SEO لهذا النطاق"
             ],
-            "meta_title" => "استعلام النطاق عبر WHOIS وRDAP وتاريخ الانتهاء وسجلات DNS",
+            "meta_title" => "فحص النطاق عبر WHOIS وRDAP وسجلات DNS",
             "meta_description" => "اطّلع مجانًا على تاريخ التسجيل والانتهاء واسم المسجّل وخوادم الأسماء وسجلات DNS العامة في تقرير واحد.",
             "intro" => "يعرض RDAP أو WHOIS معلومات التسجيل، ويعرض DNS السجلات المنشورة. قد يكون النطاق مسجّلًا قبل ربطه بأي موقع."
         ],
@@ -490,7 +490,7 @@ return [
                 "draft" => "Try different wording here. Edits only affect this preview. Search engines may choose other text.",
                 "lookup" => "Look up domain"
             ],
-            "meta_title" => "Free SEO checker for speed, search visibility and mobile UX",
+            "meta_title" => "Free SEO checker for page speed and mobile UX",
             "meta_description" => "Enter a page URL to review SEO, speed, security and mobile usability. Get a prioritized list of fixes and a search preview.",
             "intro" => "Each audit covers one URL. If a product is missing from search, check the actual product page. Its title, crawl settings and mobile layout can differ from the homepage."
         ],
@@ -576,7 +576,7 @@ return [
                 "draft" => "Изменения видны только здесь. Поисковик может выбрать другой текст для выдачи.",
                 "lookup" => "Проверить домен"
             ],
-            "meta_title" => "Бесплатный SEO-аудит, скорость и мобильная версия",
+            "meta_title" => "SEO-аудит сайта, скорость и мобильная версия",
             "meta_description" => "Укажите адрес страницы, чтобы проверить SEO, скорость, безопасность и мобильную версию. Узнайте, что исправить в первую очередь.",
             "intro" => "Отчёт относится к одному URL. Если товара нет в поиске, проверьте его страницу. Заголовок, настройки обхода и мобильная вёрстка могут отличаться от главной."
         ],
@@ -619,7 +619,7 @@ return [
                 "draft" => "Mətni burada sınayın. Dəyişiklik yalnız önizləmədə görünür. Axtarış sistemi başqa mətn seçə bilər.",
                 "lookup" => "Domeni yoxla"
             ],
-            "meta_title" => "Pulsuz SEO təhlili, sürət və mobil uyğunluq testi",
+            "meta_title" => "Pulsuz SEO, sürət və mobil uyğunluq testi",
             "meta_description" => "Səhifənin SEO, sürət, təhlükəsizlik və mobil rahatlığını ölçün. İlk növbədə nələri düzəltməli olduğunuzu görün.",
             "intro" => "Hesabat bir URL üçündür. Məhsul axtarışda görünmürsə, onun öz səhifəsini yoxlayın. Başlıq, tarama ayarları və mobil görünüş ana səhifədən fərqlənə bilər."
         ],
