@@ -116,6 +116,7 @@ import urmia_otp_scope as urmia_otp
 import iran_storage_scope as iran_storage
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
+import araz_quality_scope as araz_quality
 import araz_metrics_scope as araz_metrics
 import araz_coach_scope as araz_coach
 import araz_org_scope as araz_org
@@ -613,6 +614,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_iran_hub_transaction_scope')
     if release == iran_offers.RELEASE and not iran_offers.matches(rows, iran_offers.ROWS_DIGEST):
         raise ReleaseError('invalid_iran_offers_transaction_scope')
+    if release == araz_quality.RELEASE and not araz_quality.matches(rows, araz_quality.ROWS_DIGEST):
+        raise ReleaseError('invalid_araz_quality_transaction_scope')
     if release == araz_metrics.RELEASE and not araz_metrics.matches(rows, araz_metrics.ROWS_DIGEST):
         raise ReleaseError('invalid_araz_metrics_transaction_scope')
     if release == araz_coach.RELEASE and not araz_coach.matches(rows, araz_coach.ROWS_DIGEST):
