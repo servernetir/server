@@ -87,8 +87,13 @@ final class RobotCpuOrders
 
     public function eligible(?Customer $customer): bool
     {
+        return $this->enabled() && $this->verified($customer);
+    }
+
+    private function verified(?Customer $customer): bool
+    {
         $profile = $customer?->defaultProfile();
-        return $this->enabled() && $customer?->status === 'active'
+        return $customer?->status === 'active'
             && filter_var($customer->email, FILTER_VALIDATE_EMAIL)
             && $profile && (int) $profile->customer_id === (int) $customer->id
             && $profile->status === 'verified' && $profile->verified_at && ! $profile->verified_at->isFuture()
@@ -192,7 +197,8 @@ final class RobotCpuOrders
     {
         if (($m['contract'] ?? null) !== self::CONTRACT
             || ! hash_equals(self::signature($m), (string) ($m['signature'] ?? ''))
-            || $m['account'] !== $this->driver->accountFingerprint() || ! $this->eligible($s->customer)
+            || $m['account'] !== $this->driver->accountFingerprint() || ! $this->verified($s->customer)
+            || ($beforePurchase && ! $this->enabled()) || CloudPlan::providerIsDisabled(self::PROVIDER)
             || $m['profile'] !== app(RobotGpuSales::class)->eligibilityFingerprint($s->customer->defaultProfile())
             || $m['service_id'] !== (int) $s->id || $m['customer_id'] !== (int) $s->customer_id
             || $s->status !== 'awaiting_provision' || $s->activated_at || $s->provisioned_at || $s->cancelled_at
@@ -381,6 +387,11 @@ final class RobotCpuOrders
             || $p['image_ref'] !== $m['image_ref'] || $p['service_id'] !== (int) $s->id
             || ! in_array($op->state, ['pending', 'installing'], true) || blank($op->task_ref)) {
             return $this->hold($s, 'تطبیق رسید لازم است. درخواست دیگری ارسال نشد.');
+        }
+        // Stop automatic action on a long-unresolved purchase. A slow or absent
+        // receipt does not prove that the supplier declined the order.
+        if (time() - (int)($p['quoted_at'] ?? 0) > 86400) {
+            return $this->hold($s, 'رسید خرید سرور اختصاصی پس از ۲۴ ساعت هنوز به تحویل نرسیده است. تطبیق دستی لازم است.');
         }
         $tx = $this->driver->cpuReceipt($p['ref'], $op->task_ref);
         if (! $tx) {

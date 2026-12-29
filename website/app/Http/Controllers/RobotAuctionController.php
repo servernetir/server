@@ -96,6 +96,11 @@ final class RobotAuctionController extends Controller
             if (!$plan) { return $this->expired(); }
             $order = DB::transaction(function () use ($cid,$plan,$q,$orders,$wallet,$pct,$total,$input,$nonce,$consent,$key) {
                 $c = Customer::lockForUpdate()->findOrFail($cid);
+                if (str_starts_with($q['provider_ref'],'market-') && \App\Models\CloudProviderOperation::where(
+                    'operation_key',hash('sha256','robot-cpu:claim:'.$q['provider_ref']))->lockForUpdate()->first()) {
+                    // A previously claimed machine may briefly reappear in the supplier feed.
+                    throw new \DomainException('Inventory already claimed');
+                }
                 if (!$plan->exists) {
                     if (!str_starts_with($q['provider_ref'],'market-') || CloudPlan::whereProvider('hetzner-robot')
                         ->whereProviderRef($q['provider_ref'])->lockForUpdate()->first()) {

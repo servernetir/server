@@ -118,12 +118,33 @@ final class RobotAuctionCheckoutTest extends TestCase
         $runner = app(\App\Services\Cloud\RobotFulfillment::class);
         self::assertSame(1,$runner->poll());
         self::assertSame(1,$this->posts);
+        Setting::put('robot_cpu_orders_enabled','0');
         $this->receipt = 'cancelled';
         $runner->advance($s);
         $runner->advance($s);
         self::assertSame('cancelled',$s->refresh()->status);
         self::assertSame('refunded',$i->refresh()->status);
         self::assertSame(self::FUNDS,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(1,$this->posts);
+        Setting::put('robot_cpu_orders_enabled','1');
+        $page = $this->get($url)->assertOk();
+        $data['token'] = $page->viewData('token');
+        $this->post($url,$data)->assertRedirect()->assertSessionHasErrors();
+        self::assertSame(1,Service::whereCustomerId($this->buyer->id)->count());
+        self::assertSame(self::FUNDS,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(1,$this->posts);
+    }
+
+    public function test_long_pending_receipt_is_flagged_for_review_without_automatic_refund(): void
+    {
+        [$url,$data] = $this->consent();
+        $this->post($url,$data)->assertRedirect()->assertSessionHasNoErrors();
+        $s = Service::whereCustomerId($this->buyer->id)->sole();
+        $op = app(RobotCpuOrders::class)->operation($s);
+        $op->update(['payload'=>array_replace($op->payload,['quoted_at'=>time()-86401])]);
+        app(\App\Services\Cloud\RobotFulfillment::class)->advance($s);
+        self::assertSame('manual',$s->refresh()->provision_status);
+        self::assertSame('paid',$s->invoices()->sole()->status);
         self::assertSame(1,$this->posts);
     }
 
