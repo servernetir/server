@@ -14,4 +14,8 @@ return [
     'hardware' => 'Serveurs physiques',
     'other_brands' => 'Autres marques et tous les modèles',
     'parts' => 'Composants serveur',
+    'location_intro' => 'Région choisie — :country. Comparez les serveurs dédiés selon le nombre de cœurs, la mémoire, le stockage et le loyer mensuel. Les enchères proposent des machines de génération précédente.',
+    'hetzner_intro' => 'Allemagne ou Finlande ? Choisissez un pays pour comparer les serveurs Hetzner AX, EX et SX. Pour le graphisme ou l’IA, consultez les serveurs GPU dédiés.',
+    'budget_intro' => 'Commencez par les offres les moins chères aux enchères. Avant de choisir, comparez le stockage et la mémoire avec les configurations standard.',
+    'metal_note' => 'Les éventuels frais d’installation s’appliquent au premier paiement uniquement. Le délai dépend du modèle et des disponibilités.',
 ];

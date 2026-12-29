@@ -153,6 +153,8 @@ import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
+import tool_labels_scope as tool_labels
+import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import flow_health_scope as flow_health
@@ -441,6 +443,8 @@ PROFILE_NAMES = {
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
     otp_bale.RELEASE: otp_bale.RELEASE + '-profile.json',
     flow_route.RELEASE: flow_route.RELEASE + '-profile.json',
+    tool_labels.RELEASE: tool_labels.RELEASE + '-profile.json',
+    tool_accuracy.RELEASE: tool_accuracy.RELEASE + '-profile.json',
     tool_insights.RELEASE: tool_insights.RELEASE + '-profile.json',
     trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
     flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
@@ -625,6 +629,8 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      finance_sidebar.RELEASE,
                                      otp_bale.RELEASE,
                                      flow_route.RELEASE,
+                                     tool_labels.RELEASE,
+                                     tool_accuracy.RELEASE,
                                      tool_insights.RELEASE,
                                      trading_vps.RELEASE,
                                      flow_health.RELEASE,
@@ -914,6 +920,10 @@ def profile(release=RELEASE):
         require(otp_bale.matches(enrolled, otp_bale.PROFILE_DIGEST), 'invalid_otp_bale_profile')
     if release == flow_route.RELEASE:
         require(flow_route.matches(enrolled, flow_route.PROFILE_DIGEST), 'invalid_flow_route_profile')
+    if release == tool_labels.RELEASE:
+        require(tool_labels.matches(enrolled, tool_labels.PROFILE_DIGEST), 'invalid_tool_labels_profile')
+    if release == tool_accuracy.RELEASE:
+        require(tool_accuracy.matches(enrolled, tool_accuracy.PROFILE_DIGEST), 'invalid_tool_accuracy_profile')
     if release == tool_insights.RELEASE:
         require(tool_insights.matches(enrolled, tool_insights.PROFILE_DIGEST), 'invalid_tool_insights_profile')
     if release == trading_vps.RELEASE:
@@ -1638,6 +1648,14 @@ def validate_scope(rows, enrolled):
         require(flow_route.matches(enrolled, flow_route.PROFILE_DIGEST) and flow_route.matches(rows, flow_route.ROWS_DIGEST),
                 'invalid_flow_route_scope')
         return
+    if release == tool_labels.RELEASE:
+        require(tool_labels.matches(enrolled, tool_labels.PROFILE_DIGEST) and tool_labels.matches(rows, tool_labels.ROWS_DIGEST),
+                'invalid_tool_labels_scope')
+        return
+    if release == tool_accuracy.RELEASE:
+        require(tool_accuracy.matches(enrolled, tool_accuracy.PROFILE_DIGEST) and tool_accuracy.matches(rows, tool_accuracy.ROWS_DIGEST),
+                'invalid_tool_accuracy_scope')
+        return
     if release == tool_insights.RELEASE:
         require(tool_insights.matches(enrolled, tool_insights.PROFILE_DIGEST) and tool_insights.matches(rows, tool_insights.ROWS_DIGEST),
                 'invalid_tool_insights_scope')
@@ -2222,6 +2240,12 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == flow_route.RELEASE:
         require(flow_route.matches(overlays, flow_route.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_flow_route_overlays')
+    if enrolled['release'] == tool_labels.RELEASE:
+        require(tool_labels.matches(overlays, tool_labels.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_tool_labels_overlays')
+    if enrolled['release'] == tool_accuracy.RELEASE:
+        require(tool_accuracy.matches(overlays, tool_accuracy.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_tool_accuracy_overlays')
     if enrolled['release'] == tool_insights.RELEASE:
         require(tool_insights.matches(overlays, tool_insights.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_tool_insights_overlays')

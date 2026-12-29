@@ -185,7 +185,17 @@ class CloudPlan extends Model
      * زیرساختِ خاموش‌شده هم این‌جا فیلتر می‌شود، پس هیچ لایهٔ بالاتری لازم
      * نیست یادش بماند — همان درسِ «فراموش‌شدن در یکی از سه جا».
      */
-    public function scopeSellable(Builder $q): Builder
+    /** Exact physical products are quoted separately. Never let a shared slug change the machine. */
+    public function scopeGenericShelf(Builder $q): Builder
+    {
+        return $q->where(fn ($qq) => $qq->where('provider', '!=', 'hetzner-robot')
+            ->orWhereIn('provider_ref', RobotGpuCatalog::ids())
+            ->orWhere(fn ($v) => $v->where('provider_ref', 'not like', 'market-%')
+                ->where('provider_ref', 'not like', 'AX%')->where('provider_ref', 'not like', 'EX%')
+                ->where('provider_ref', 'not like', 'SX%')));
+    }
+
+    public function scopeSellable(Builder $q, bool $exactPhysical = false): Builder
     {
         $snapshot = app(\App\Services\Cloud\CloudPricingSnapshot::class);
         if (! $snapshot->current()) {
@@ -199,6 +209,7 @@ class CloudPlan extends Model
         $unverifiedPrices = \App\Services\Cloud\CloudPricingSnapshot::excludedPlanIds();
         $gpuSales = app(RobotGpuSales::class);
         $gpuProof = $gpuSales->enabled() ? $gpuSales->pricingProof() : '';
+        if (!$exactPhysical) { $q->genericShelf(); }
         return $q->when($unverifiedPrices !== [], fn ($qq) => $qq->whereNotIn('cloud_plans.id', $unverifiedPrices))
             ->where(fn ($qq) => $qq->where('provider', '!=', 'proxmox')
                 ->orWhere('provider_ref', 'not like', \App\Services\Cloud\ManagedN8nIranCatalog::PREFIX.'%'))
@@ -355,7 +366,7 @@ class CloudPlan extends Model
             $off[] = 'vpstc';
         }
 
-        $rows = static::query()
+        $rows = static::query()->genericShelf()
             ->where('is_active', true)
             ->where('admin_disabled', false)
             ->when($off !== [], fn ($qq) => $qq->whereNotIn('provider', $off))
@@ -614,7 +625,8 @@ class CloudPlan extends Model
         }
 
         return (int) (app(\App\Services\Cloud\CloudPricing::class)
-            ->priceFor($cents, $this->provider === 'vpstc' || $this->isRobotGpu() ? $this->provider : null)['irt'] ?? 0);
+            ->priceFor($cents, $this->provider === 'hetzner-robot' && \App\Services\Cloud\RobotCpuOrders::supported((string)$this->provider_ref)
+                ? 'hetzner' : ($this->provider === 'vpstc' || $this->isRobotGpu() ? $this->provider : null))['irt'] ?? 0);
     }
 
     public function cpuKindLabel(?string $locale = null): string

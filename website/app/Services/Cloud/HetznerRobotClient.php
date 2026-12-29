@@ -42,7 +42,19 @@ use Illuminate\Support\Facades\Http;
  */
 class HetznerRobotClient implements CloudProvider
 {
+    use RobotCpuTransport;
+
     private const BASE = 'https://robot-ws.your-server.de';
+
+    /** Narrow, read-only catalogue lookup. Never accept arbitrary supplier paths. */
+    public function auctionRead(string $path): ?array
+    {
+        if (!preg_match('~\A/order/(?:currency|server_market/product(?:/[1-9][0-9]{0,17})?|server/product(?:/(?:AX|EX|SX)[0-9]{2,4}(?:-[1-9][0-9]?)?)?)\z~D', $path)) {
+            return null;
+        }
+        $r = $this->req('GET', $path);
+        return $r['status'] === 200 && is_array($r['body']) ? $r['body'] : null;
+    }
 
     /**
      * دیتاسنترِ Robot → کدِ مکانِ ما (قاعدهٔ «کشور-شهر»، ممیزی ۷).
@@ -185,7 +197,7 @@ class HetznerRobotClient implements CloudProvider
             $req = Http::withBasicAuth((string) $this->user(), (string) $this->pass())
                 ->acceptJson()->asForm()->timeout(30);
 
-            if ($method === 'GET' && $path === '/server') { $req->withoutRedirecting(); }
+            $req->withoutRedirecting();
             $res = strtoupper($method) === 'GET'
                 ? $req->get(self::BASE.$path, $payload)
                 : $req->post(self::BASE.$path, $payload);

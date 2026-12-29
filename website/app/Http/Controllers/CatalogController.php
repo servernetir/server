@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CloudLocation;
+use App\Models\CloudPlan;
+use App\Services\Cloud\RobotAuction;
+use App\Services\Cloud\RobotCpuOrders;
 use App\Services\Domain\DomainSearch;
 use App\Services\Domain\TldPriceBook;
 use App\Services\Whmcs;
@@ -122,7 +126,27 @@ class CatalogController extends Controller
         */
         $liveStock = null;
 
-        if (in_array($category, ['vps', 'dedicated'], true)) {
+        // A provider or budget guide points to the country offers, never a second
+        // copy of the same inventory. Drop sample cards and instant-delivery copy.
+        if ($category === 'dedicated' && in_array($slug, ['germany', 'finland', 'hetzner', 'budget'], true)) {
+            $iso = ['germany' => 'DE', 'finland' => 'FI'][$slug] ?? null;
+            [$product['plans'], $planHrefs] = $iso ? $this->standardMetal($iso) : [[], []];
+            $liveStock = $iso ? $product['plans'] !== [] : null;
+            $product['inc_strip'] = false;
+            $product['quote_only'] = true;
+            $product['features'] = array_filter($product['features'], static fn ($f) => ! in_array($f, ['instant', 'net10'], true));
+            $product['faqs'] = array_merge(array_slice($product['faqs'], 0, $slug === 'budget' ? 2 : 1), ['manage']);
+            $product['chips'] = ['AX', 'EX', 'SX', 'GPU'];
+            $locale = app()->getLocale();
+            $country = $iso ? (CloudLocation::COUNTRIES[$iso][$locale] ?? CloudLocation::COUNTRIES[$iso]['en']) : null;
+            $product[$locale]['tag'] = $country ? 'Hetzner · '.$country : 'Hetzner · DE + FI';
+            $product[$locale]['hero_t'] = $product[$locale]['t'];
+            $product[$locale]['seo_d'] = $product[$locale]['hero_d'] = __('server-menu.'.($iso ? 'location_intro' : $slug.'_intro'),
+                ['country' => $country ?? '']);
+            if ($iso === null) {
+                $product[$locale]['seo_t'] = $product[$locale]['t'].' · '.$product[$locale]['tag'];
+            }
+        } elseif (in_array($category, ['vps', 'dedicated'], true)) {
             [$livePlans, $planHrefs] = $this->livePlansFor($category, $slug);
 
             $liveStock = $livePlans !== [];
@@ -378,6 +402,59 @@ class CatalogController extends Controller
                 ? \App\Models\Product::where('is_active', true)->pluck('slug')->flip()->all()
                 : [],
         ]);
+    }
+
+    /**
+     * A physical SKU and its data center identify the order. The VPS shelf groups
+     * similar specs by slug and would merge different CPUs or an auction machine.
+     * @return array{array, array}
+     */
+    private function standardMetal(string $iso): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('cloud_plans')) {
+            return [[], []];
+        }
+        $locations = CloudLocation::where('country', $iso)->where('is_active', true)->get()->keyBy('code');
+        if ($locations->isEmpty()) {
+            return [[], []];
+        }
+        $catalog = app(RobotAuction::class);
+        $candidates = CloudPlan::query()->sellable(true)
+            ->where('provider', 'hetzner-robot')->where('provider_ref', 'not like', 'market-%')
+            ->whereIn('location_code', $locations->keys()->all())
+            ->orderByDesc('synced_at')->orderByDesc('id')->get();
+        $plans = [];
+        foreach ($candidates as $plan) {
+            $sku = (string) $plan->provider_ref;
+            $key = $sku.'@'.$plan->provider_location;
+            if (isset($plans[$key]) || empty($plan->provider_location)
+                || str_starts_with($sku, 'market-') || ! RobotCpuOrders::supported($sku)
+                || ! $plan->isMetal() || $plan->isGpuPlan()) {
+                continue;
+            }
+            $quote = $catalog->standard($plan);
+            if (! $quote || (int) $quote['price_irt'] <= 0) {
+                continue;
+            }
+            $price = (int) $quote['price_irt'];
+            $plans[$key] = [
+                'name' => $sku, 'irt' => $price, 'final_irt' => true,
+                'setup_irt' => (int) $quote['setup_irt'], 'order_url' => $quote['url'],
+                'contact' => ! $quote['url'],
+                'row' => [
+                    'dedicated' => true, 'cpu' => $plan->cpuKindLabel(), 'vcpu' => (int) $plan->vcpu,
+                    'ram' => $plan->ramLabel(), 'ram_mb' => (int) $plan->ram_mb,
+                    'disk' => $plan->diskLabel(), 'disk_gb' => (int) $plan->disk_gb,
+                    'traffic' => $plan->trafficLabel(), 'price_n' => $price,
+                    'city' => $locations[$plan->location_code]->cityLabel() ?: $plan->provider_location,
+                    'loc_code' => $plan->location_code,
+                ],
+            ];
+        }
+        usort($plans, static fn ($a, $b) => [$a['irt'], $a['name'], $a['row']['loc_code']]
+            <=> [$b['irt'], $b['name'], $b['row']['loc_code']]);
+
+        return [$plans, array_column($plans, 'order_url')];
     }
 
     /**

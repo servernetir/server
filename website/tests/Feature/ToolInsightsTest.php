@@ -92,11 +92,28 @@ class ToolInsightsTest extends TestCase
                     $html = app(ToolController::class)->show($slug, request())->render();
                 }
                 $this->assertStringContainsString(e($item['meta_title']), $html);
+                preg_match('~<title>(.*?)</title>~s', $html, $title);
+                $this->assertLessThanOrEqual(65, mb_strlen(html_entity_decode($title[1])));
+                $this->assertLessThanOrEqual(160, mb_strlen($item['meta_description']));
+                preg_match_all('~<h([1-6])\b~i', $html, $levels);
+                foreach (array_slice($levels[1], 1) as $index => $level) {
+                    $this->assertLessThanOrEqual(1, (int) $level - (int) $levels[1][$index], $loc.'/'.$slug);
+                }
                 $this->assertStringContainsString('data-insight="'.$slug.'"', $html);
                 $this->assertStringContainsString('data-mode="seo"', $html);
                 $this->assertStringContainsString('data-mode="whois"', $html);
                 $this->assertStringContainsString(e($item['faq'][0]['q']), $html);
                 $this->assertSame(1, substr_count($html, '<h1 '));
+                if ($slug === 'seo') {
+                    foreach (['au-share-url','ti-draft-title','ti-draft-desc'] as $id) {
+                        $this->assertStringContainsString('<label for="'.$id.'">', $html);
+                        $this->assertSame(1, substr_count($html, 'id="'.$id.'"'));
+                    }
+                    $this->assertSame(3, substr_count($html, 'aria-controls="audit-detail"'));
+                    foreach (['all','fail','warn'] as $filter) {
+                        $this->assertStringContainsString('aria-controls="audit-detail">'.e(__('ui.au_f_'.$filter)).'</button>', $html);
+                    }
+                }
                 $this->assertStringNotContainsString('ui.tl_', $html);
                 $this->assertStringNotContainsString('ui.au_', $html);
                 if ($out = getenv('TOOLS_RENDER_DIR')) {

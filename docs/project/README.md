@@ -1,6 +1,8 @@
-۲۹ دسامبر ۲۰۲۶ · [استعلام دامنه، راهنمای سئو و وسط‌چینی عناوین](../../scripts/releases/tool-insights-20261229/README.md)
-
 ۲۹ دسامبر ۲۰۲۶ · [مقایسهٔ پلن و خرید مستقیم هاست با تحویل خودکار در هفت زبان](../../scripts/releases/hosting-store-20261229/README.md)
+
+۲۹ دسامبر ۲۰۲۶ · [دسترس‌پذیری فیلترها و کادرهای گزارش سئو](../../scripts/releases/tool-labels-20261229/README.md)
+۲۹ دسامبر ۲۰۲۶ · [دقت گزارش سئو و سطح تیترهای مشترک](../../scripts/releases/tool-accuracy-20261229/README.md)
+۲۹ دسامبر ۲۰۲۶ · [استعلام دامنه، راهنمای سئو و وسط‌چینی عناوین](../../scripts/releases/tool-insights-20261229/README.md)
 
 ۲۸ دسامبر ۲۰۲۶ · [قیمت پایهٔ هاست پایتون و حفظ زبان، پلن و دوره در استعلام هاست](../../scripts/releases/hosting-quotes-20261228/README.md)
 

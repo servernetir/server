@@ -164,7 +164,7 @@
             {{-- گروهِ 'wide' تمامِ عرضِ پنل را می‌گیرد و آیتم‌هایش دوردیفه می‌چینند
                  (موقعیت‌های مکانی زیاد شده‌اند و یک ستونِ کشیده بدنما بود). --}}
             <div class="mega-group @if(!empty($group['wide'])) wide @endif">
-              <h6>{{ lc($group) }}</h6>
+              <h3>{{ lc($group) }}</h3>
               @foreach($group['items'] as $item)
               @php
                 $mHref = isset($item['route']) ? lroute($item['route'][0], $item['route'][1] ?? [])
@@ -376,7 +376,7 @@
           @include('partials.server-menu')
         @else
         @foreach($cat['groups'] as $group)
-        <h6>{{ lc($group) }}</h6>
+        <h3>{{ lc($group) }}</h3>
         @foreach($group['items'] as $item)<a href="{{ isset($item['route']) ? lroute($item['route'][0], $item['route'][1] ?? []) : (isset($item['slug']) ? ($key === 'hosting' ? lroute('hosting', $item['slug']) : lroute('catalog', ['category' => $key, 'slug' => $item['slug']])) : '#') }}">{{ lc($item) }}</a>@endforeach
         @endforeach
         @endif

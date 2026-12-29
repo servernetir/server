@@ -6,6 +6,14 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
 
+Artisan::command('cloud:robot-auction', function () {
+    app(\App\Services\Cloud\RobotAuction::class)->refresh();
+})->purpose('Read dedicated server quotes without issuing any order');
+Artisan::command('cloud:robot-receipts', function () {
+    app(\App\Services\Cloud\RobotFulfillment::class)->poll();
+})->purpose('Reconcile accepted dedicated orders without repeating purchases');
+Schedule::command('cloud:robot-auction')->everyMinute()->withoutOverlapping(4)->runInBackground();
+Schedule::command('cloud:robot-receipts')->everyMinute()->withoutOverlapping(6)->runInBackground();
 Schedule::command('cloud:n8n')->everyMinute()->withoutOverlapping(5)->runInBackground();
 
 Schedule::command('mail:outbound-sync')->everyFiveMinutes()->withoutOverlapping(15)->runInBackground();

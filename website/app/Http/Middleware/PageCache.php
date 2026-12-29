@@ -228,6 +228,7 @@ class PageCache
         */
         $name = (string) ($request->route()?->getName() ?? '');
         $base = $this->baseName($name);
+        if (str_ends_with($name,'dedicated.auction') || str_ends_with($name,'account.robot.order')) { return false; }
 
         /*
         | 🔴 denylist، نه allowlist — ممیزی ۶ (زیرساخت): «هر بخشی که فردا ساخته

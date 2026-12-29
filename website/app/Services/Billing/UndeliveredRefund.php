@@ -46,6 +46,7 @@ class UndeliveredRefund
     /** آیا این سرویس مشمولِ بازگشتِ خودکار است؟ (بدونِ هیچ نوشتنی) */
     public function eligible(Service $service): bool
     {
+        if (\App\Services\Cloud\RobotCpuOrders::orderMayExist($service)) { return false; }
         if (\App\Services\Cloud\RobotGpuSales::orderMayExist($service)) {
             return false; // Do not refund a paid order while its supplier outcome is unresolved.
         }

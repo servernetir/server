@@ -1,0 +1,172 @@
+"""Enroll the reviewed public tools release in the installed operator.
+
+Run the immutable reviewed copy in the owner-approved release channel. The
+application capsule has no enrollment authority. Never change owner policy.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+
+HOME = Path('/home/servernetcloud')
+ROOT = HOME / 'deploy-backups/web-release-executor'
+HERE = Path(__file__).resolve().parent
+RELEASE = 'tool-labels-20261229'
+NEW = {RELEASE + '-profile.json', 'tool_labels_scope.py'}
+CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
+BEFORE = {
+    "bundle.py": "5cd6fb5f4979d47b123fc8160c6e7e9fb711293011895d254e674a0092f09421",
+    "transaction.py": "268d242da17ce935930ec6d6cb2dfbf538209116e787fb7d389838920e87d1ce",
+    "release_operator.py": "b7efe26b5c9046ad3921925c712cf158d3953122d4cb166f4384ed6cb5429cc9"
+}
+AFTER = {
+    "bundle.py": "4b1148f4970666cfd6f06dc43531a0c39b00043b0a3475cc3072424900819c25",
+    "transaction.py": "3f7b36b5841f1db738dab2982ca99b8072944b43050273587033bf9e66b15f57",
+    "release_operator.py": "806aeb673eee56cae7bcff2fcc590dcdfd4141034a58cbc24d3d21d1b193805d",
+    "tool-labels-20261229-profile.json": "4b3ec9ee4fd829dd6e8542300bc71ed273665424a857626683e1eaa76c0680fc",
+    "tool_labels_scope.py": "db3454483f10d8c2e8d8acc623eaf460fdb3575890872219ca7e92034bc75e9e"
+}
+
+
+def require(condition, reason):
+    if not condition:
+        raise RuntimeError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def digest(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and not path.is_symlink()
+            and info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o600,
+            'unsafe_operator_file')
+    return sha(path.read_bytes())
+
+
+def put(path, data, expected):
+    require(sha(data) == expected, 'operator_source_digest_mismatch')
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'wb') as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    if path.suffix == '.py':
+        compile(data, path.name, 'exec')
+
+
+def validate_scope(before, after):
+    require(isinstance(before, dict) and isinstance(after, dict)
+            and 0 < len(before) < 512 and len(after) == len(before) + len(NEW)
+            and set(after) - set(before) == NEW and set(before) <= set(after),
+            'unexpected_enrollment_scope')
+    require({name for name in before if before[name] != after[name]} == CHANGED,
+            'unexpected_operator_changes')
+    for name, value in [*before.items(), *after.items()]:
+        require(re.fullmatch(r'[a-z0-9_-]+\.(?:py|json|php)', name)
+                and re.fullmatch(r'[a-f0-9]{64}', value), 'invalid_operator_pin')
+
+
+CACHE = '__pycache__'
+
+
+def entries(directory):
+    # A bytecode cache directory left by earlier operator runs is not part of
+    # the reviewed catalogue. It is neither hashed nor carried to the stage;
+    # Python ignores stale bytecode whose source size/mtime differ.
+    names = []
+    for path in directory.iterdir():
+        if path.name == CACHE:
+            info = path.lstat()
+            require(stat.S_ISDIR(info.st_mode) and not path.is_symlink() and info.st_uid == os.getuid(),
+                    'unsafe_operator_cache')
+            continue
+        names.append(path)
+    return names
+
+
+def verify(directory, pins):
+    require({p.name for p in entries(directory)} == set(pins), 'operator_catalog_changed')
+    require(all(digest(directory / name) == expected for name, expected in pins.items()),
+            'operator_preimage_or_stage_drift')
+
+
+def profiles(directory):
+    output = subprocess.check_output([sys.executable, '-B', '-c',
+        "import json; from bundle import PROFILE_NAMES,profile; [profile(r) for r in PROFILE_NAMES]; print(json.dumps(sorted(PROFILE_NAMES)))"],
+        cwd=directory, timeout=20)
+    values = json.loads(output)
+    require(isinstance(values, list) and len(values) == len(set(values)), 'invalid_profile_list')
+    return set(values)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--commit', required=True)
+    args = parser.parse_args()
+    require(os.getuid() != 0 and Path.home() == HOME and re.fullmatch(r'[a-f0-9]{40}', args.commit),
+            'invalid_operator_account_or_commit')
+    current = ROOT / 'operator'
+    for folder in (HOME, HOME / 'deploy-backups', ROOT, current):
+        info = folder.lstat()
+        require(stat.S_ISDIR(info.st_mode) and not folder.is_symlink()
+                and info.st_uid == os.getuid() and not info.st_mode & 0o022,
+                'unsafe_operator_directory')
+    before = {p.name: digest(p) for p in entries(current)}
+    require(not (set(before) & NEW) and all(before.get(k) == v for k, v in BEFORE.items()),
+            'changed_operator_preimage')
+    after = before | AFTER
+    validate_scope(before, after)
+    verify(current, before)
+    stage = ROOT / ('operator-tool-labels-' + args.commit[:12])
+    backup = ROOT / ('operator-before-tool-labels-' + args.commit[:12])
+    require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
+    stage.mkdir(mode=0o700)
+
+    # Fetch only the pinned new/changed files from the reviewed commit. Preserve
+    # every old profile, helper and delegation policy module byte for byte.
+    for name in sorted(NEW | CHANGED):
+        data = subprocess.check_output(
+            ['git', '-C', str(HERE.parents[2]), 'show', args.commit + ':scripts/web-release-executor/' + name],
+            timeout=30)
+        require(len(data) <= 2*1024*1024, 'operator_source_too_large')
+        put(stage / name, data, after[name])
+
+    sys.path.insert(0, str(current))
+    from transaction import shared_locks
+    with shared_locks(HOME):
+        verify(current, before)
+        old_profiles = profiles(current)
+        require(old_profiles and RELEASE not in old_profiles, 'unexpected_existing_profiles')
+        for name in sorted(set(before) - CHANGED):
+            put(stage / name, (current / name).read_bytes(), after[name])
+        verify(stage, after)
+        require(profiles(stage) == old_profiles | {RELEASE}, 'existing_profiles_changed')
+        os.rename(current, backup)
+        try:
+            os.rename(stage, current)
+        except BaseException:
+            if not current.exists():
+                os.rename(backup, current)
+            raise
+        verify(current, after)
+        fd = os.open(ROOT, os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    print(json.dumps({'status': 'reviewed_fixed_profile_enrolled', 'commit': args.commit,
+                      'files': len(after), 'preserved_profiles': len(old_profiles), 'profiles': len(old_profiles) + 1,
+                      'backup': str(backup), 'owner_policy_changed': False}))
+
+
+if __name__ == '__main__':
+    main()

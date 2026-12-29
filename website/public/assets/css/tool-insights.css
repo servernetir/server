@@ -65,7 +65,7 @@ use.ti-flow{stroke-dasharray:7 93;filter:drop-shadow(0 0 6px var(--ti-a))}
 .ti-samples button:hover{color:var(--ti-ink)}
 .ti-message{margin:9px auto 0;padding:8px 12px;width:fit-content;max-width:100%;font-size:14px;background:var(--ti-card);color:var(--ti-a);border-radius:10px}
 .ti-message[role=alert]{color:var(--danger);border:1px solid currentColor}
-.ti-guide-link,.ti-play{display:flex;align-items:center;justify-content:center;position:absolute;bottom:clamp(42px,7svh,88px);
+.ti-guide-link,.ti-play{display:flex;align-items:center;justify-content:center;position:absolute;bottom:clamp(76px,9svh,98px);
  gap:9px;color:var(--ti-ink);font-size:14px;background:var(--ti-card);border:1px solid var(--ti-line);border-radius:24px;padding:9px 19px;min-height:44px}
 .ti-guide-link .icon{width:16px;height:16px;color:var(--ti-a)}
 .ti-play{inset-inline-start:4%;width:44px;padding:0}
@@ -158,7 +158,7 @@ use.ti-flow{stroke-dasharray:7 93;filter:drop-shadow(0 0 6px var(--ti-a))}
  .ti-switch a{padding-inline:17px;font-size:13px}
  .ti-samples{gap:4px 9px;font-size:12px;margin-top:10px}
  .ti-samples button{font-size:12px;padding:8px 3px}
- .ti-play,.ti-guide-link{bottom:60px;font-size:12px}
+ .ti-play,.ti-guide-link{bottom:74px;font-size:12px}
  .ti-play{inset-inline-start:10px}
  .ti-metrics{grid-template-columns:1fr 1fr;gap:7px}
  .ti-metrics b{font-size:15px}
@@ -170,7 +170,7 @@ use.ti-flow{stroke-dasharray:7 93;filter:drop-shadow(0 0 6px var(--ti-a))}
  .ti-head{align-items:stretch;flex-direction:column}
  .ti-dimensions ul{grid-template-columns:1fr 1fr}
 }
-@media(max-height:620px){.ti-hero{padding-bottom:135px}.ti-art{height:182px}.ti-guide-link,.ti-play{bottom:26px}}
+@media(max-height:620px){.ti-hero{padding-bottom:135px}.ti-art{height:182px}.ti-guide-link,.ti-play{bottom:72px}}
 @media(prefers-reduced-motion:reduce){[data-insight] *,[data-insight] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ti-play{display:none}}
 @media(forced-colors:active){#ti-title span{color:CanvasText}.ti-art{display:none}}
 @media print{.ti-hero,.ti-preview,.ti-dimensions,.ti-actions,.ti-play,.ti-report footer{display:none!important}[data-insight] #seo-results>.container{width:100%}}

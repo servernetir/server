@@ -16,7 +16,7 @@
   <div class="chat-head">
     <div class="avatar" aria-hidden="true"><svg class="icon"><use href="#i-headset"/></svg></div>
     <div>
-      <h4 id="chat-title">{{ __('ui.chat_title') }}</h4>
+      <h2 id="chat-title">{{ __('ui.chat_title') }}</h2>
       <p>{{ __('ui.chat_online') }}</p>
     </div>
     <button type="button" class="chat-close" id="chat-close" aria-label="{{ __('ui.close') }}"><svg class="icon"><use href="#i-x"/></svg></button>
