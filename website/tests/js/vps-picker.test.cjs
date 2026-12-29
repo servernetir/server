@@ -57,7 +57,7 @@ test('seven hourly and country catalogues retain filters and exact checkout targ
                             picker: hourly && document.querySelector('#hourly-calculator').scrollWidth-root.clientWidth};
                     },hourly);
                     const id = [language,slug,width,JSON.stringify(snap)].join(' ');
-                    assert.ok(snap.overflow<=1 && snap.extra<3 && snap.n>=8 && !snap.bad, id);
+                    assert.ok(snap.overflow<=1 && snap.extra<3 && snap.n===(hourly?8:16) && !snap.bad, id);
                     if (hourly) assert.ok(snap.rows===1 && snap.cards>4 && snap.picker<=1, id);
                 }
                 const set = async (selector,value) => page.locator(selector).fill(value);
@@ -78,7 +78,21 @@ test('seven hourly and country catalogues retain filters and exact checkout targ
                 assert.equal(await rows.count(),hourly ? 8 : 2);
                 await click('[data-vps-reset]');
                 assert.equal(await firstLink(),first);
-                if (!hourly) continue;
+                if (!hourly) {
+                    const links = await rows.evaluateAll(items => items.map(row =>
+                        [...row.querySelectorAll('a')].map(a => a.href)));
+                    for (const pair of links) {
+                        assert.equal(pair.length,2, language+' country actions');
+                        const [month, hour] = pair.map(href => new URL(href));
+                        assert.equal(month.searchParams.get('cycle'),'monthly');
+                        assert.equal(hour.searchParams.get('billing_mode'),'hourly');
+                        for (const key of ['plan','location']) {
+                            assert.ok(month.searchParams.get(key));
+                            assert.equal(month.searchParams.get(key),hour.searchParams.get(key));
+                        }
+                    }
+                    continue;
+                }
                 await page.locator('[data-vps-city]').selectOption('de-berlin');
                 await page.locator('[data-vps-country]').selectOption('FI');
                 assert.equal(await page.locator('[data-vps-city]').inputValue(),'');

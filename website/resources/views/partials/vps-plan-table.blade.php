@@ -52,9 +52,19 @@
     <td class="vpsc-traffic"><span class="vpsc-caption">{{ __('vps-catalog.traffic') }}</span>{{ $r['traffic'] }}</td>
     <td class="vpsc-price"><b>{{ $r['monthly_label'] }}</b><small>{{ __('vps-catalog.per_month') }}</small>@if($r['setup_label'])<small>{{ __('vps-catalog.setup', ['price' => $r['setup_label']]) }}</small>@endif</td>
     <td class="vpsc-price">@if($r['hourly'] > 0)<b>{{ $r['hourly_label'] }}</b><small>{{ __('vps-catalog.per_hour') }}</small>@else<span class="vpsc-monthly-only">{{ $r['unavailable_label'] }}</span>@endif</td>
-    <td>@if(!$hourlyPage && isset($dualOrders[$loop->index]))
+    @php
+      // Domestic pricing uses the existing local checkout pair. International
+      // links continue to come from ComputeGuide with their console locale.
+      $vpsHourlyTarget = $dualOrders[$loop->index]['hourly'] ?? null;
+      if (!$hourlyPage && app()->getLocale() === 'fa' && ($indexable ?? false)
+          && $r['country'] !== 'IR' && empty($r['verification_url'])
+          && $r['hourly'] > 0 && !empty($r['monthly_url']) && !empty($r['hourly_url'])) {
+          $vpsHourlyTarget = $r['hourly_url'];
+      }
+    @endphp
+    <td>@if(!$hourlyPage && $vpsHourlyTarget && !empty($r['monthly_url']))
       <div style="display:grid;gap:6px" data-order-modes>
-        @foreach(['monthly' => $r['monthly_url'], 'hourly' => $dualOrders[$loop->index]['hourly']] as $cycle => $destination)
+        @foreach(['monthly' => $r['monthly_url'], 'hourly' => $vpsHourlyTarget] as $cycle => $destination)
           <a class="btn {{ $cycle === 'monthly' ? 'btn-primary' : 'btn-glass' }}" href="{{ $destination }}" rel="nofollow" data-growth-cta="cloud-store" data-growth-placement="country-{{ $cycle }}">{{ __('vps-catalog.order_'.$cycle) }}</a>
         @endforeach
       </div>
