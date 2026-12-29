@@ -30,8 +30,8 @@ AFTER = {
     "bundle.py": "34afae8a2b00a12d4885fbb8d36a38d2e07739f920b1f50c0f60980ae10011f3",
     "transaction.py": "6d26835be250c4bb95684ed5969907d2cef217e4e37da005df7c3311f6c023be",
     "release_operator.py": "2bde6bb27b49e3a88b5faec773ad7faee86f30c545790c43249db3819235a67c",
-    "araz-org-20261229-profile.json": "47f6b8dc4c308866d195ca6cb21ee452c6adb40f938bcc0923f242364bc6693d",
-    "araz_org_scope.py": "08e4fd44535507ff71e077e331d7fb4b6a862affbb6f7ef95dc4c3df67130253"
+    "araz-org-20261229-profile.json": "bf929d8c8e6c3c36264129120bd6d5ad1a2c0d8f7800d757e230f679cdbe2c54",
+    "araz_org_scope.py": "d4230e357e5f86a63ec00a3fb2a5dbdecaea96dc9becdc343d2051ab23b1f738"
 }
 
 
