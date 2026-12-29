@@ -198,15 +198,28 @@ class IranEdgeController extends Controller
             $name = rawurldecode((string)$request->headers->get('X-Upload-Name'));
             abort_unless($request->headers->get('Content-Type') === 'application/octet-stream'
                 && is_string($length) && ctype_digit($length) && (int)$length > 0
-                && (int)$length <= (int)config('iran_edge.max_file_bytes') && strlen($name)<=240,422);
+                && (int)$length <= IranObjectsApi::CHUNK_BYTES && strlen($name)<=255,422);
+            $id = $request->headers->get('X-Upload-Id');
+            $size = $request->headers->get('X-Upload-Size');
+            $offset = $request->headers->get('X-Upload-Offset');
+            if ($id !== null || $size !== null || $offset !== null) {
+                abort_unless(is_string($id) && preg_match('/\A[a-f0-9]{32}\z/', $id)
+                    && is_string($size) && preg_match('/\A[1-9][0-9]{0,7}\z/', $size)
+                    && is_string($offset) && preg_match('/\A(?:0|[1-9][0-9]{0,7})\z/', $offset), 422);
+            }
         } else {
             $request->validate(['file'=>'required|file|max:2048']);
         }
         try {
             if ($raw) {
                 $stream = $request->getContent(true);
-                try { $this->storageApi->uploadStream($row,$name,$stream,(int)$length); }
-                finally { if (is_resource($stream)) { fclose($stream); } }
+                try {
+                    if ($id !== null) {
+                        $complete = $this->storageApi->uploadChunk($row,$name,$stream,(int)$length,$id,(int)$offset,(int)$size);
+                        return response()->noContent($complete ? 204 : 202);
+                    }
+                    $this->storageApi->uploadStream($row,$name,$stream,(int)$length);
+                } finally { if (is_resource($stream)) { fclose($stream); } }
                 return response()->noContent();
             }
             $this->storageApi->upload($row,$request->file('file'));

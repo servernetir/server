@@ -23,6 +23,8 @@ use Throwable;
  */
 class IranObjectsApi
 {
+    public const CHUNK_BYTES = 1_835_008;
+    private const UPLOAD_TTL = 900;
     private const API = 'https://storage.arvanapis.ir/v1/buckets';
     private const LIMIT = 1000;
     private const MAX_BYTES = 33_554_432;
@@ -282,6 +284,92 @@ class IranObjectsApi
                 && is_string($value) && strlen($value) <= 16384);
         }
         return [$data->url, $fields];
+    }
+
+    private static function uploadDirectory(): string
+    {
+        return storage_path('app/private/iran-edge-transfers');
+    }
+
+    /** Also called by the worker, so an abandoned upload expires without another browser request. */
+    public static function purgeStaleUploads(): void
+    {
+        $directory = self::uploadDirectory();
+        if (!is_dir($directory) || is_link($directory)) {
+            return;
+        }
+        $until = time() - self::UPLOAD_TTL;
+        foreach (new \FilesystemIterator($directory) as $entry) {
+            if (!preg_match('/\A[a-f0-9]{64}\.part\z/', $entry->getFilename()) || $entry->isLink()) {
+                continue;
+            }
+            $path = $entry->getPathname();
+            if (@filemtime($path) >= $until || !is_file($path) || !($file = @fopen($path, 'r+b'))) {
+                continue;
+            }
+            try {
+                if (flock($file, LOCK_EX | LOCK_NB)) {
+                    $stat = fstat($file);
+                    if ($stat && $stat['nlink'] === 1 && $stat['mtime'] < $until) {
+                        @unlink($path);
+                    }
+                }
+            } finally {
+                fclose($file);
+            }
+        }
+    }
+
+    /** At most one private partial file per order. Only a complete file can trigger provider IO. */
+    public function uploadChunk(IranEdgeOrder $order, string $name, $body, int $length, string $id, int $offset, int $size): bool
+    {
+        $owner = auth('customer')->user();
+        self::check($owner instanceof Customer && $owner->isActive() && PersianCloudSales::allows($owner)
+            && !session()->has('impersonator_id') && $order->exists && $order->customer_id === (int)$owner->id
+            && $order->usable() && $order->resource_id === self::bucket($order) && $this->ready());
+        self::check(is_resource($body) && preg_match(self::ID, $id)
+            && $size > self::CHUNK_BYTES && $size <= (int)config('iran_edge.max_file_bytes')
+            && $offset >= 0 && $offset < $size && $offset % self::CHUNK_BYTES === 0
+            && $length === min(self::CHUNK_BYTES, $size - $offset) && $order->objects_count < self::LIMIT
+            && $size <= (int)config('iran_edge.capacity_bytes') - $order->used_bytes);
+        $secret = (string) config('app.key');
+        $slot = hash_hmac('sha256', $order->id.'|'.$order->request_id, $secret);
+        $header = hash_hmac('sha256', json_encode([$slot, $owner->id, session()->getId(), $id, $size,
+            self::filename($name)], JSON_THROW_ON_ERROR), $secret);
+        $dir = self::uploadDirectory();
+        self::check(!is_link($dir) && (is_dir($dir) || @mkdir($dir, 0700, true) || is_dir($dir)));
+        $path = $dir.'/'.$slot.'.part';
+        self::check(!is_link($path));
+        $file = @fopen($path, $offset === 0 ? 'c+b' : 'r+b');
+        self::check(is_resource($file));
+        $discard = false;
+        try {
+            self::check(flock($file, LOCK_EX | LOCK_NB));
+            $stat = fstat($file);
+            self::check($stat && $stat['nlink'] === 1);
+            if ($offset === 0) {
+                $discard = true;
+                self::check(chmod($path, 0600) && ftruncate($file, 0) && fwrite($file, $header) === strlen($header));
+            } else {
+                self::check($stat['mtime'] >= time() - self::UPLOAD_TTL && $stat['size'] === strlen($header) + $offset
+                    && hash_equals($header, (string)fread($file, strlen($header))) && fseek($file, 0, SEEK_END) === 0);
+                $discard = true;
+            }
+            self::check(stream_copy_to_stream($body, $file, $length + 1) === $length && fflush($file));
+            if ($offset + $length !== $size) {
+                $discard = false;
+                return false;
+            }
+            self::check(fseek($file, strlen($header)) === 0 && unlink($path));
+            $discard = false;
+            $this->uploadStream($order, $name, $file, $size);
+            return true;
+        } finally {
+            if ($discard) {
+                @unlink($path);
+            }
+            fclose($file);
+        }
     }
 
     public function upload(IranEdgeOrder $order, UploadedFile $file): void

@@ -90,21 +90,34 @@
             const file=form.elements.file.files[0], btn=form.querySelector('button');
             if(!file || btn.disabled)return;
             if(file.size===0 || file.size>{{ (int)config('iran_edge.max_file_bytes') }}){info.textContent='فایل باید غیرخالی و حداکثر ۳۲ مگابایت باشد.';return;}
-            const xhr=new XMLHttpRequest();
-            xhr.open('PUT',form.action);
-            xhr.setRequestHeader('X-CSRF-TOKEN',form.elements._token.value);
-            xhr.setRequestHeader('X-Upload-Name',encodeURIComponent(file.name));
-            xhr.setRequestHeader('Content-Type','application/octet-stream');
-            xhr.setRequestHeader('Accept','application/json');
-            xhr.timeout=120000;
-            xhr.upload.onprogress=e=>{if(e.lengthComputable){meter.value=100*e.loaded/e.total;}};
-            xhr.onloadend=()=>{
-                if(xhr.status===204){location.reload();return;}
-                btn.disabled=false;meter.hidden=true;
-                info.textContent='بارگذاری تأیید نشد. پیش از تلاش دوباره، فهرست را تازه و اندازهٔ فایل را بررسی کنید.';
+            const chunk={{ \App\Services\Cloud\IranObjectsApi::CHUNK_BYTES }};
+            const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+            const send=offset=>{
+                const end=Math.min(offset+chunk,file.size), xhr=new XMLHttpRequest();
+                xhr.open('PUT',form.action);
+                xhr.setRequestHeader('X-CSRF-TOKEN',form.elements._token.value);
+                xhr.setRequestHeader('X-Upload-Name',encodeURIComponent(file.name));
+                xhr.setRequestHeader('Content-Type','application/octet-stream');
+                xhr.setRequestHeader('Accept','application/json');
+                if(file.size>chunk){
+                    xhr.setRequestHeader('X-Upload-Id',id);
+                    xhr.setRequestHeader('X-Upload-Size',String(file.size));
+                    xhr.setRequestHeader('X-Upload-Offset',String(offset));
+                }
+                xhr.timeout=120000;
+                xhr.upload.onprogress=e=>{
+                    if(e.lengthComputable){meter.value=100*(offset+e.loaded)/file.size;}
+                };
+                xhr.onloadend=()=>{
+                    if(xhr.status===202 && end<file.size){send(end);return;}
+                    if(xhr.status===204 && end===file.size){location.reload();return;}
+                    btn.disabled=false;meter.hidden=true;
+                    info.textContent='بارگذاری تأیید نشد. پیش از تلاش دوباره، فهرست را تازه و اندازهٔ فایل را بررسی کنید.';
+                };
+                xhr.send(file.slice(offset,end));
             };
-            meter.hidden=false;btn.disabled=true;info.textContent='در حال بارگذاری و بررسی فایل…';
-            xhr.send(file);
+            meter.value=0;meter.hidden=false;btn.disabled=true;info.textContent='در حال بارگذاری و بررسی فایل…';
+            send(0);
         });
     })();
     </script>

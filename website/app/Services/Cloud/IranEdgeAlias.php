@@ -88,12 +88,34 @@ class IranEdgeAlias
             self::check(($item['name'] ?? null) === $name && ($item['content'] ?? null) === $ip
                 && ($item['proxied'] ?? null) === false && ($item['type'] ?? null) === 'A');
         }
-        return $this->matches($row,$target);
+        // DNS propagation can take longer than this write. Require a second,
+        // independent authoritative check when confirming the delivery receipt.
+        return $this->recordsMatch($name, $ips);
     }
 
     public function matches(IranEdgeOrder $row, string $target): bool
     {
         [$name,$ips] = $this->identity($row,$target);
+        if (!$this->recordsMatch($name, $ips)) { return false; }
+        $resolver = app(DelegationInspector::class);
+        $a = $resolver->queryAuthoritative('servernet.cloud', $name, 'A');
+        $v6 = $resolver->queryAuthoritative('servernet.cloud', $name, 'AAAA');
+        foreach ([$a, $v6] as $answer) {
+            if (($answer['ok'] ?? false) !== true || ($answer['rcode'] ?? '') !== 'NOERROR'
+                || !is_array($answer['records'] ?? null)) { return false; }
+        }
+        if ($v6['records'] !== []) { return false; }
+        $addresses = [];
+        foreach ($a['records'] as $entry) {
+            if (($entry['name'] ?? null) !== $name || ($entry['type'] ?? null) !== 'A') { return false; }
+            $addresses[] = $entry['data'] ?? null;
+        }
+        sort($addresses);
+        return $addresses === $ips;
+    }
+
+    private function recordsMatch(string $name, array $ips): bool
+    {
         $actual = [];
         foreach ($this->records($name) as $record) {
             self::check(($record['name'] ?? null) === $name && ($record['type'] ?? null) === 'A'

@@ -37,6 +37,7 @@ class ReconcileIranEdge extends Command
         try {
             $deadline = time() + 85;
             $failed = [];
+            \App\Services\Cloud\IranObjectsApi::purgeStaleUploads();
             $uncertain = IranEdgeOrder::where('state', 'expiring')->where('checked_at', '<=', now()->subMinutes(10))
                 ->update(['state' => 'expired_review', 'alerted_at' => now()]);
             if ($uncertain) {
