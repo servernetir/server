@@ -50,6 +50,24 @@ class ArazOrgScopeTest(unittest.TestCase):
         self.assertEqual([r['operation'] for r in self.rows], ['add'] * (len(self.rows) - 2) + ['replace','replace'])
         self.assertEqual([r['after'] for r in self.rows], [b['sha256'] for b in self.enrolled['git_blobs']])
 
+    def test_incremental_enrollment_preserves_concurrent_profiles(self):
+        import runpy
+        installer = runpy.run_path(str(self.root / 'enroll_installed.py'))
+        directory = Path(__file__).resolve().parent
+        for name in installer['NEW']:
+            self.assertEqual(sha256((directory/name).read_bytes()).hexdigest(), installer['AFTER'][name])
+        for name in installer['CHANGED']:
+            original = (directory/name).read_bytes()
+            with self.assertRaises(RuntimeError):
+                installer['extend'](name, original)
+            # Round trip on the repository copy, including other releases.
+            lines = original.splitlines(keepends=True)
+            before = b''.join(line for i,line in enumerate(lines) if b'araz_org' not in line
+                              and not (line.strip()==b'return' and i and b'invalid_araz_org_scope' in lines[i-1]))
+            self.assertEqual(original, installer['extend'](name, before))
+            with self.assertRaises(RuntimeError):
+                installer['extend'](name, before.replace(b'araz_infra', b'changed_anchor'))
+
     def test_pinned_activation_with_no_job_execution(self):
         script = (self.root / 'activate.php').read_text(encoding='utf-8')
         self.assertIn(self.enrolled['manifest_sha256'], script)
