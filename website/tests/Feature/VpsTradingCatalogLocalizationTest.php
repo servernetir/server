@@ -16,7 +16,7 @@ class VpsTradingCatalogLocalizationTest extends TestCase
     {
         parent::setUp();
 
-        foreach (self::NEW_LOCALES as $locale) {
+        foreach (self::ALL_LOCALES as $locale) {
             $name = 'test.vps-trading-catalog.'.$locale;
             if (! Route::has($name)) {
                 Route::middleware(['web', 'locale:'.$locale])
@@ -115,29 +115,37 @@ class VpsTradingCatalogLocalizationTest extends TestCase
 
     public function test_shared_catalog_template_renders_trading_page_in_each_new_language(): void
     {
-        $expected = [
-            'ru' => ['Торговый VPS', 'Всегда включён, даже когда вы спите', 'Какие брокеры находятся рядом с вашими серверами?', 'До 2 терминалов'],
-            'az' => ['Ticarət VPS-i', 'Siz yatarkən belə daim işləyir', 'Hansı brokerlər serverlərinizə yaxındır?', '2 terminaladək'],
-            'fr' => ['VPS de trading', 'Toujours actif, même pendant votre sommeil', 'Quels courtiers sont proches de vos serveurs ?', 'Jusqu’à 2 terminaux'],
-            'ar' => ['خادم VPS للتداول', 'يعمل دائمًا حتى أثناء نومك', 'ما الوسطاء القريبون من خوادمكم؟', 'ما يصل إلى طرفيتين'],
-        ];
-
-        foreach (self::NEW_LOCALES as $locale) {
+        $titles = [];
+        foreach (self::ALL_LOCALES as $locale) {
+            $copy = require lang_path($locale.'/trading.php');
+            $this->assertNotContains($copy['title'], $titles);
+            $titles[] = $copy['title'];
             $response = $this->get('/__test/vps-trading-catalog/'.$locale)->assertOk();
             $html = $response->getContent();
             $decoded = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $direction = $locale === 'ar' ? 'rtl' : 'ltr';
+            $direction = in_array($locale, ['ar','fa'], true) ? 'rtl' : 'ltr';
 
             $this->assertStringContainsString('<html lang="'.$locale.'" dir="'.$direction.'">', $html);
             $this->assertSame(1, substr_count($html, '<h1'));
             $this->assertStringContainsString('id="pricing"', $html);
             $this->assertStringContainsString('id="faq"', $html);
             $this->assertSame(3, substr_count($html, '<article class="plan'));
-            foreach ($expected[$locale] as $copy) {
-                $this->assertStringContainsString($copy, $decoded, $locale.'/'.$copy);
+            foreach (['title','description','q1','a1','q2','a2','terms','waiting'] as $key) {
+                $this->assertStringContainsString($copy[$key], $decoded, $locale.'/'.$key);
             }
-            $this->assertStringNotContainsString('Always on, even while you sleep', $decoded, $locale);
-            $this->assertStringNotContainsString('Which brokers are close to your servers?', $decoded, $locale);
+            $this->assertStringContainsString('data-ordering="closed"', $html);
+            $this->assertStringNotContainsString('LD4', $decoded);
+            $this->assertStringNotContainsString('NY4', $decoded);
+            $this->assertStringNotContainsString('data-profile="TR-4"', $html);
+            foreach ([1=>1280000,2=>2480000,3=>4880000] as $n=>$price) {
+                $this->assertStringContainsString('data-profile="TR-'.$n.'"', $html);
+                $this->assertSame($locale === 'fa', str_contains($html, 'data-irt="'.$price.'"'));
+            }
+            if ($locale === 'fa') {
+                foreach ([1408000,2728000,5368000] as $total) {
+                    $this->assertStringContainsString(fa_num(number_format($total)), $decoded);
+                }
+            }
         }
     }
 
