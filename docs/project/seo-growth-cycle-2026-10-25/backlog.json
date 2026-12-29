@@ -4014,6 +4014,22 @@
         "follow_up": "The live exchange rate fallback is not in develop.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261229-0044-owner-round-4",
+        "task_id": "G09",
+        "base_sha": "51b59efc6cbd0f7b462ab9df341882859d40990f",
+        "release_pr": 1343,
+        "release_merge": "1a05c8500eb0a9d7728141a1e6b873b44898bd71",
+        "release": "search-growth-20261229",
+        "completed_at_utc": "2026-12-29T01:00:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Cold render cost: exchange row check and domain supplier offers. Hourly VPS pages faster; home and cloud not measurably faster from outside.",
+        "follow_up": "Repeated cache reads of the exchange snapshot, CloudPlan::offers and CloudPublicQuote::monthlyPrice remain.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
