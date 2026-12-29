@@ -31,6 +31,11 @@ return [
     //    PageCache::purge() می‌زند و همهٔ نسخه‌ها همان لحظه باطل می‌شوند.
     'ttl' => (int) env('PAGE_CACHE_TTL', 60),
 
+    // Seconds after `ttl` in which the expired copy is still answered at once
+    // while one background render replaces it. 0 turns this off. Purges on price
+    // and content changes still remove every copy immediately.
+    'stale_ttl' => (int) env('PAGE_CACHE_STALE_TTL', 600),
+
     /*
     | سقفِ نگهداریِ نسخهٔ «کهنه» (ثانیه) — همتای proxy_cache_use_stale.
     | بعد از پایانِ ttl نسخه سرو نمی‌شود ولی دور هم ریخته نمی‌شود؛ اگر رندرِ

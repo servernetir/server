@@ -27,7 +27,7 @@ class PageCacheTest extends TestCase
         // phpunit.xml کشِ صفحه را برای کلِ سوئیت خاموش می‌کند (تا تست‌های
         // دیگر نسخهٔ کش‌شده نگیرند)؛ این پرونده تنها جایی است که روشن لازمش
         // دارد و صریح روشنش می‌کند.
-        config(['pagecache.enabled' => true]);
+        config(['pagecache.enabled' => true, 'pagecache.stale_ttl' => 0]);
 
         // هر تست با کشِ خالی شروع می‌شود؛ وگرنه HITِ تستِ قبلی، MISSِ این
         // تست را قرمز می‌کند و ترتیبِ اجرا معنی‌دار می‌شود.
@@ -373,6 +373,68 @@ class PageCacheTest extends TestCase
 
         $this->get('/')->assertHeader('X-Cache', 'MISS');
         $this->get('/')->assertHeader('X-Cache', 'HIT');
+    }
+
+    public function test_recently_expired_page_answers_at_once_and_is_rendered_again_after_the_response(): void
+    {
+        $renders = 0;
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/swr-check', function () use (&$renders) {
+            $renders++;
+
+            return response('<html>render '.$renders.' <i>'.csrf_token().'</i></html>', 200, ['Content-Type' => 'text/html']);
+        })->name('swr-check');
+        config(['pagecache.ttl' => -1, 'pagecache.stale_ttl' => 600]);
+
+        $this->get('/swr-check')->assertHeader('X-Cache', 'MISS')->assertSee('render 1');
+        $this->get('/swr-check')->assertHeader('X-Cache', 'STALE')->assertSee('render 1');
+        $this->assertSame(2, $renders, 'one background render follows the response');
+
+        // The next visitor gets the refreshed copy; a second refresh waits for the lock.
+        $this->get('/swr-check')->assertHeader('X-Cache', 'STALE')->assertSee('render 2')
+            ->assertSee('<i>'.session()->token().'</i>', false);
+        $this->assertSame(2, $renders);
+
+        \App\Http\Middleware\PageCache::purge();
+        $this->get('/swr-check')->assertHeader('X-Cache', 'MISS')->assertSee('render 3');
+
+        config(['pagecache.stale_ttl' => 0]);
+        $this->get('/swr-check')->assertHeader('X-Cache', 'MISS')->assertSee('render 4');
+    }
+
+    public function test_background_job_markers_keep_pages_but_real_settings_still_clear_them(): void
+    {
+        $generation = fn (): int => (int) \Illuminate\Support\Facades\Cache::get('page:gen', 0);
+        $before = $generation();
+        foreach (['marketing_last_tick', 'birthday_rewards_cursor', 'arvan_traffic_credit_hold:7', 'infra_aux_check_npm', 'agent_seen_exit'] as $key) {
+            \App\Models\Setting::put($key, 'a');
+            \App\Models\Setting::put($key, 'b');
+        }
+        $this->assertSame($before, $generation());
+        foreach (['robot_gpu_sales_enabled', 'cloud_disabled_providers', 'some_new_key'] as $i => $key) {
+            \App\Models\Setting::put($key, '1');
+            $this->assertGreaterThan($before + $i, $generation(), $key);
+        }
+    }
+
+    public function test_failed_background_render_keeps_the_good_copy(): void
+    {
+        $fail = false;
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/swr-fail', function () use (&$fail) {
+            abort_if($fail, 503);
+
+            return response('<html>good copy</html>', 200, ['Content-Type' => 'text/html']);
+        })->name('swr-fail');
+        config(['pagecache.ttl' => -1, 'pagecache.stale_ttl' => 600]);
+        $this->get('/swr-fail')->assertHeader('X-Cache', 'MISS');
+        $fail = true;
+        $this->get('/swr-fail')->assertOk()->assertSee('good copy');
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->get('/swr-fail')->assertStatus(503);
+        $fail = false;
+        $this->get('/swr-fail')->assertHeader('X-Cache', 'MISS');
+        $fail = true;
+        $this->get('/swr-fail');
+        $this->get('/swr-fail')->assertOk()->assertHeader('X-Cache', 'STALE')->assertSee('good copy');
     }
 
     public function test_all_three_locales_cache_independently(): void
