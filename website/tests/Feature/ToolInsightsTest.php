@@ -104,6 +104,16 @@ class ToolInsightsTest extends TestCase
                 $this->assertStringContainsString('data-mode="whois"', $html);
                 $this->assertStringContainsString(e($item['faq'][0]['q']), $html);
                 $this->assertSame(1, substr_count($html, '<h1 '));
+                if ($slug === 'seo') {
+                    foreach (['au-share-url','ti-draft-title','ti-draft-desc'] as $id) {
+                        $this->assertStringContainsString('<label for="'.$id.'">', $html);
+                        $this->assertSame(1, substr_count($html, 'id="'.$id.'"'));
+                    }
+                    $this->assertSame(3, substr_count($html, 'aria-controls="audit-detail"'));
+                    foreach (['all','fail','warn'] as $filter) {
+                        $this->assertStringContainsString('aria-controls="audit-detail">'.e(__('ui.au_f_'.$filter)).'</button>', $html);
+                    }
+                }
                 $this->assertStringNotContainsString('ui.tl_', $html);
                 $this->assertStringNotContainsString('ui.au_', $html);
                 if ($out = getenv('TOOLS_RENDER_DIR')) {

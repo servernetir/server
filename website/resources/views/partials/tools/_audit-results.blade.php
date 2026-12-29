@@ -69,12 +69,12 @@
                دامنهٔ خودمان. لینک همان کار را می‌کند بی‌آن خطر؛ ارسالِ ایمیل در
                پنلِ مدیریت است. --}}
           <div class="au-share" id="au-share" hidden>
-            <label>{{ __('ui.au_share_lbl') }}</label>
+            <label for="au-share-url">{{ __('ui.au_share_lbl') }}</label>
             <div class="au-share-row">
-              <input type="text" id="au-share-url" readonly dir="ltr" onclick="this.select()">
+              <input type="text" id="au-share-url" aria-describedby="au-share-hint" readonly dir="ltr" onclick="this.select()">
               <button class="btn btn-glass" type="button" id="au-share-copy">{{ __('ui.au_copy') }}</button>
             </div>
-            <small>{{ __('ui.au_share_hint') }}</small>
+            <small id="au-share-hint">{{ __('ui.au_share_hint') }}</small>
           </div>
         @endunless
       </div>
@@ -90,8 +90,16 @@
       <div>
         <h2>{{ $insight['preview'] }}</h2>
         <p>{{ $insight['draft'] }}</p>
-        <label>{{ $insight['title'] }} <output></output><input dir="auto" data-draft="title"></label>
-        <label>{{ $insight['desc'] }} <output></output><textarea dir="auto" rows="3" data-draft="desc"></textarea></label>
+        <div>
+          <output for="ti-draft-title" aria-live="off"></output>
+          <label for="ti-draft-title">{{ $insight['title'] }}</label>
+          <input id="ti-draft-title" dir="auto" data-draft="title">
+        </div>
+        <div>
+          <output for="ti-draft-desc" aria-live="off"></output>
+          <label for="ti-draft-desc">{{ $insight['desc'] }}</label>
+          <textarea id="ti-draft-desc" dir="auto" rows="3" data-draft="desc"></textarea>
+        </div>
       </div>
       <div>
         <div class="ti-snippet">
@@ -114,9 +122,9 @@
 
     {{-- فیلترِ شدت — روی گزارشی با ۶۱ چک، «فقط خطاها» پرکاربردترین نماست --}}
     <div class="audit-filter" id="audit-filter" hidden>
-      <button type="button" class="on" data-f="all"></button>
-      <button type="button" data-f="fail"></button>
-      <button type="button" data-f="warn"></button>
+      <button type="button" class="on" data-f="all" aria-pressed="true" aria-controls="audit-detail">{{ __('ui.au_f_all') }}</button>
+      <button type="button" data-f="fail" aria-pressed="false" aria-controls="audit-detail">{{ __('ui.au_f_fail') }}</button>
+      <button type="button" data-f="warn" aria-pressed="false" aria-controls="audit-detail">{{ __('ui.au_f_warn') }}</button>
     </div>
 
     {{-- جزئیات چک‌ها --}}

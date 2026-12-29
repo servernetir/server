@@ -365,17 +365,18 @@
       const labels = { all: M.i18n.fAll, fail: M.i18n.fFail, warn: M.i18n.fWarn };
       bar.querySelectorAll('button').forEach((b) => {
         const f = b.dataset.f;
-        b.classList.toggle('on', f === 'all');
         const n = f === 'all' ? null : document.querySelectorAll('.acheck.' + f).length;
         b.textContent = labels[f] + (n === null ? '' : ' (' + num(n) + ')');
-        b.onclick = () => {
-          bar.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-          apply(f);
-        };
+        b.onclick = () => apply(f);
       });
       apply('all');
 
       function apply(f) {
+        bar.querySelectorAll('button').forEach(button => {
+          const active = button.dataset.f === f;
+          button.classList.toggle('on', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
         document.querySelectorAll('.acheck').forEach((el) => {
           el.style.display = (f === 'all' || el.classList.contains(f)) ? '' : 'none';
         });
