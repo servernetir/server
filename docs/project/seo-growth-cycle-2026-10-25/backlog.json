@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261229-0330-carbon-audit",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "79eb5fd13b2b432f43cfa33060e5cfceca815d29",
+      "started_at_utc": "2026-12-29T03:30:27Z",
+      "lease_expires_at_utc": "2026-12-29T04:00:27Z",
+      "phase": "isolated_carbon_candidate_audit",
+      "note": "Read-only live reconciliation and independent offline candidate; no production writes, finance or translation changes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
