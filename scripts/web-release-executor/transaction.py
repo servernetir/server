@@ -96,6 +96,7 @@ import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import robot_auction_scope as robot_auction
+import robot_login_scope as robot_login
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import customer_crm_scope as customer_crm
@@ -547,6 +548,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_trading_vps_transaction_scope')
     if release == robot_auction.RELEASE and not robot_auction.matches(rows, robot_auction.ROWS_DIGEST):
         raise ReleaseError('invalid_robot_auction_transaction_scope')
+    if release == robot_login.RELEASE and not robot_login.matches(rows, robot_login.ROWS_DIGEST):
+        raise ReleaseError('invalid_robot_login_transaction_scope')
     if release == flow_health.RELEASE and not flow_health.matches(rows, flow_health.ROWS_DIGEST):
         raise ReleaseError('invalid_flow_health_transaction_scope')
     if release == birthday_live.RELEASE and not birthday_live.matches(rows, birthday_live.ROWS_DIGEST):
