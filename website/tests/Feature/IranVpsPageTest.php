@@ -2,43 +2,32 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Account\CloudStoreController;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
+use App\Models\Customer;
+use App\Models\CustomerProfile;
 use App\Models\Setting;
+use App\Services\Cloud\CloudPricingSnapshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Tests\Support\SeedsCatalogPricing;
 use Tests\TestCase;
 
-/**
- * صفحهٔ `/vps/iran` — «مشکل داره نشون نمیده».
- *
- * 🔴 سه خرابیِ جدا که همگی با کدِ ۲۰۰ و بی‌هیچ خطایی رخ می‌دادند و هر سه از
- * چشمِ بازدیدکننده یک چیز بودند: «این صفحه چیزی نشان نمی‌دهد».
- *
- *  ۱) **سکوت در حالتِ بی‌موجودی.** `scopeSellable` هر پلنی را که
- *     `price_irt = 0` باشد بیرون می‌گذارد، و `price_irt` وقتی صفر می‌شود که
- *     نرخِ روزِ یورو در دسترس نباشد. یعنی یک قطعیِ چنددقیقه‌ایِ نرخ، کلِ
- *     کاتالوگِ یک کشور را از صفحه برمی‌داشت و صفحه بی‌هیچ توضیحی به کارت‌های
- *     config با «استعلام از واحد فروش» برمی‌گشت. نه بازدیدکننده می‌فهمید چرا
- *     قیمت نیست، نه ما می‌فهمیدیم صفحه سالم است و **داده** نیست.
- *
- *  ۲) **بخشِ واقعاً خالی.** اگر محصولی پلنِ config هم نداشت (یا کلیدِ `plans`
- *     نداشت)، ویو یک `<div class="plans">`ِ خالی می‌ساخت — یا ۵۰۰ می‌داد.
- *
- *  ۳) **تکثیرِ پرس‌وجو به ازای هر ردیف.** `CloudPlan::trafficLabel()` برای هر
- *     ردیف `Setting::get()` می‌زد و آن هم هر بار یک `Schema::hasTable()` و یک
- *     خواندنِ کش. صفحهٔ ایران ۱۵۱ ردیف دارد (پنج شهر × ~۳۰ مشخصات) و هر ردیف
- *     دو بار خوانده می‌شد ⇒ ~۳۰۰ رفت‌وبرگشتِ اضافه. سنجشِ زنده: ۳٫۴ تا ۷٫۵
- *     ثانیه برای `/vps/iran` در برابر ۰٫۷ ثانیه برای `/vps/germany`.
- *     ⚠️ و چون کش و نشست هر دو روی همان دیتابیس‌اند، هر یک از آن ۳۰۰ خواندن یک
- *     فرصتِ ۵۰۰ (صفحهٔ سفید) است. سنگین‌ترین صفحهٔ سایت نباید شکننده‌ترینش باشد.
- *
- * ⚠️ هیچ‌کدام از این تست‌ها به کدِ ۲۰۰ قانع نیست — همه **محتوای واقعی** را
- * می‌سنجند (نامِ شهر، عددِ قیمت، لینکِ خرید، متنِ توضیح).
- */
+/** Persian storefront, verified ordering, truthful empty states and a bounded query count. */
 class IranVpsPageTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalogPricing;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+        config(['services.gtm.enabled' => false]);
+        Setting::put('pricing_rate_override', '100000');
+        $this->seedCatalogPricing();
+    }
 
     private function tehran(): CloudLocation
     {
@@ -55,13 +44,14 @@ class IranVpsPageTest extends TestCase
     private function plan(int $n, string $loc = 'ir-tehran', array $over = []): CloudPlan
     {
         return CloudPlan::create(array_merge([
-            'provider'      => 'p1',
-            'provider_ref'  => $loc.'-'.$n,
+            'provider'      => 'arvan',
+            'provider_location' => $loc,
+            'provider_ref'  => 'provider-fixture-'.$loc.'-'.$n,
             'location_code' => $loc,
-            'slug'          => 'cv-'.$n.'c-'.$n.'g-'.(20 * $n).'d-'.$loc,
-            'public_name'   => 'CV-'.$n.'-'.$n,
+            'slug'          => 'cv-'.$n.'c-'.(2 * $n).'g-'.(20 * $n).'d-'.$loc,
+            'public_name'   => 'CV-'.$n.'-'.(2 * $n),
             'vcpu'          => $n,
-            'ram_mb'        => $n * 1024,
+            'ram_mb'        => $n * 2048,
             'disk_gb'       => 20 * $n,
             'disk_type'     => 'nvme',
             'traffic_gb'    => 1000 * $n,
@@ -74,147 +64,133 @@ class IranVpsPageTest extends TestCase
         ], $over));
     }
 
-    // ───────────────── ۱) حالتِ سالم: محتوای واقعی، نه فقط ۲۰۰ ─────────────────
-
-    /** با موجودیِ زنده، جدول باید شهر و قیمت و لینکِ خریدِ همان پلن را بدهد */
     public function test_the_iran_page_shows_real_rows_when_stock_is_sellable(): void
     {
         $this->tehran();
-        $this->plan(2);
+        $plan = $this->plan(2, 'ir-tehran', ['public_name' => 'ArvanCloud 2C']);
 
-        $html = $this->get('/vps/iran')->assertOk()->getContent();
+        $response = $this->get('/vps/iran')->assertOk()
+            ->assertSee('id="ir-vps-picker"', false)
+            ->assertSee('data-city="ir-tehran"', false)
+            ->assertSee('تهران')
+            ->assertSee('data-monthly="1000000"', false)
+            ->assertSee(fa_num(number_format(1_000_000)).' تومان')
+            ->assertSee('ServerNet VPS')
+            ->assertDontSee('ArvanCloud')
+            ->assertDontSee($plan->provider_ref)
+            ->assertSee(__('ui.iran_purchase_verify'))
+            ->assertDontSee('plan='.$plan->slug, false)
+            ->assertDontSee(__('vps-catalog.unavailable'));
 
-        $this->assertStringContainsString('data-city="تهران"', $html,
-            'ردیفِ پلن روی صفحه نیست — همان «نشون نمیده»');
-        $this->assertStringContainsString('data-price="1000000"', $html);
-        $this->assertStringContainsString('location=ir-tehran', $html);
-        $this->assertStringContainsString('plan=cv-2c-2g-40d-ir-tehran', $html);
-
-        // قیمت باید با رقمِ فارسی چاپ شود، نه خام
-        $this->assertStringContainsString(fa_num(number_format(1000000)), $html);
-
-        // در حالتِ سالم توضیحِ بی‌موجودی نباید باشد
-        $this->assertStringNotContainsString(__('ui.hp_stock_out'), $html);
+        $rows = $response->viewData('vpsRows');
+        $this->assertCount(1, $rows);
+        $this->assertSame($plan->slug, $rows[0]['slug']);
+        $this->assertNull($rows[0]['monthly_url']);
+        $this->assertNull($rows[0]['hourly_url']);
+        $this->assertSame(lroute('account.verify'), $rows[0]['verification_url']);
     }
 
-    /** ایران باید حتی پلنی را که از نظر قیمت/منابع مغلوب است نشان دهد. */
+    public function test_shahkar_is_required_for_the_link_to_the_exact_offer(): void
+    {
+        $this->tehran();
+        $plan = $this->plan(2);
+        $owner = Customer::create(['email' => 'iran-page@example.test', 'phone' => '09000000000',
+            'status' => 'active', 'locale' => 'fa']);
+        CustomerProfile::create(['customer_id' => $owner->id, 'is_default' => true,
+            'type' => 'individual', 'status' => 'verified', 'email' => $owner->email, 'mobile' => $owner->phone]);
+        $this->actingAs($owner, 'customer');
+        $this->get('/vps/iran')->assertOk()->assertSee(__('ui.iran_purchase_verify'))
+            ->assertDontSee('plan='.$plan->slug, false);
+
+        $owner->identityVerification()->create([
+            'national_id_enc' => 'synthetic', 'national_id_hash' => hash('sha256', $owner->email),
+            'birth_date' => '1990-01-01', 'mobile' => $owner->phone, 'status' => 'verified', 'shahkar_matched' => true,
+        ]);
+        $response = $this->get('/vps/iran')->assertOk()
+            ->assertSee('location=ir-tehran&plan='.$plan->slug.'&cycle=monthly');
+        $row = $response->viewData('vpsRows')[0];
+        $this->assertNull($row['verification_url']);
+        $this->assertSame(lroute('account.cloud.store').'?location=ir-tehran&plan='.$plan->slug.'&cycle=monthly', $row['monthly_url']);
+        $this->assertDatabaseCount('invoices', 0);
+        $this->assertDatabaseCount('services', 0);
+    }
+
     public function test_the_iran_page_does_not_prune_a_sellable_dominated_plan(): void
     {
         $this->tehran();
+        $this->plan(4, 'ir-tehran', ['public_name' => 'CV-LARGE', 'price_irt' => 1_370_000]);
+        $this->plan(2, 'ir-tehran', ['public_name' => 'CV-SMALL', 'price_irt' => 2_740_000]);
 
-        $this->plan(2, 'ir-tehran', [
-            'public_name' => 'GOOD',
-            'slug' => 'good-ir-tehran',
-            'price_irt' => 1_370_000,
-        ]);
-        $this->plan(1, 'ir-tehran', [
-            'public_name' => 'BAD-BUT-SELLABLE',
-            'slug' => 'bad-ir-tehran',
-            'ram_mb' => 2 * 1024,
-            'price_irt' => 2_740_000,
-        ]);
-
-        $html = $this->get('/vps/iran')->assertOk()->getContent();
-
-        $this->assertSame(2, substr_count($html, 'data-city='));
-        $this->assertStringContainsString('GOOD', $html);
-        $this->assertStringContainsString('BAD-BUT-SELLABLE', $html,
-            'قاعدهٔ حذف پلن مغلوب هنوز یک پلن قابل‌فروش ایران را پنهان می‌کند');
+        $response = $this->get('/vps/iran')->assertOk()->assertSeeInOrder(['CV-LARGE', 'CV-SMALL']);
+        $this->assertSame([1_370_000, 2_740_000], array_column($response->viewData('vpsRows'), 'monthly'));
+        $this->assertSame(2, substr_count($response->getContent(), '<tr data-vps-row'));
     }
 
-    /** جدول بلند ایران نباید منتظر عبور از آستانهٔ انیمیشن اسکرولی بماند. */
     public function test_the_plan_table_is_visible_without_the_reveal_observer(): void
     {
         $this->tehran();
         $this->plan(2);
 
-        $html = $this->get('/vps/iran')->assertOk()->getContent();
-
-        $this->assertStringContainsString('class="pt-group"', $html);
-        $this->assertStringNotContainsString('class="pt-group reveal"', $html,
-            'جدول خرید هنوز ممکن است با opacity صفر برای همیشه نامرئی بماند');
+        // The interactive picker is enhanced by JavaScript. The purchase table is server-rendered.
+        $html = $this->get('/vps/iran')->assertOk()->assertSee('data-min-cpu', false)
+            ->assertSee('data-min-ram', false)->getContent();
+        $this->assertMatchesRegularExpression('~<table class="vpsc-table plan-table"><thead>.*?<tbody id="vpsc-results">\s*<tr data-vps-row~s', $html);
+        $this->assertDoesNotMatchRegularExpression('~<(?:section|div|table)\b[^>]*class="[^"]*vpsc-(?:plans|catalog|table)[^"]*"[^>]*(?:hidden|reveal)~', $html);
     }
 
-    /** ضریب عمومی سایت نباید قیمت نهایی CloudPlan را برای بار دوم افزایش دهد. */
     public function test_the_marketing_page_price_exactly_matches_the_cloud_plan_price(): void
     {
         $this->tehran();
-        $this->plan(2, 'ir-tehran', ['price_irt' => 880_000]);
-
-        // اگر ویو اشتباهاً site_price() بزند، ۸۸۰ هزار به ۹۳۰ هزار می‌رسد.
         Setting::put('pricing_baseline_rate', '100000');
         Setting::put('pricing_rate_override', '105700');
+        $this->seedCatalogPricing(105700);
+        $plan = $this->plan(2, 'ir-tehran', ['price_irt' => 880_000]);
+        $this->assertSame(880_000, CloudStoreController::priceForCycle($plan, 'monthly'));
 
-        $html = $this->get('/vps/iran')->assertOk()->getContent();
-
-        $this->assertStringContainsString(fa_num(number_format(880_000)).' تومان', $html);
-        $this->assertStringNotContainsString(fa_num(number_format(930_000)).' تومان', $html,
-            'ضریب عمومی قیمت‌گذاری برای بار دوم روی قیمت نهایی پلن ابری اعمال شده است');
-        $this->assertStringContainsString('data-price="880000"', $html);
-        $this->assertStringContainsString('"price":"8800000"', $html,
-            'دادهٔ ساختاریافته نیز باید همان ۸۸۰ هزار تومان را به ریال منتشر کند');
+        $this->get('/vps/iran')->assertOk()
+            ->assertSee(fa_num(number_format(880_000)).' تومان')
+            ->assertDontSee(fa_num(number_format(930_000)).' تومان')
+            ->assertSee('data-monthly="880000"', false)
+            ->assertSee('"priceCurrency":"IRR"', false)
+            ->assertSee('"price":"8800000"', false);
     }
 
-    // ───────── ۲) حالتِ بی‌موجودی: صفحه باید حرف بزند، نه ساکت بماند ─────────
+    private function assertNoOffers(): void
+    {
+        $message = __('vps-catalog.unavailable', [], 'fa');
+        $this->assertNotSame('vps-catalog.unavailable', $message);
+        $this->get('/vps/iran')->assertOk()
+            ->assertViewHas('vpsRows', [])
+            ->assertSee($message)
+            ->assertSee('id="pricing"', false)
+            ->assertDontSee('id="ir-vps-picker"', false)
+            ->assertDontSee('<tr data-vps-row', false)
+            ->assertDontSee('data-monthly=', false)
+            ->assertDontSee('location=ir-tehran', false)
+            ->assertDontSee(fa_num(number_format(490_000)).' تومان');
+    }
 
-    /**
-     * 🔴 قلبِ گزارشِ کارفرما.
-     *
-     * نرخِ یورو نیامده ⇒ `price_irt = 0` ⇒ `scopeSellable` همه را رد می‌کند.
-     * صفحه باید صریح بگوید چه شده و چه‌کار باید کرد — و **قیمتی از خودش
-     * نسازد**.
-     */
     public function test_a_country_with_no_sellable_stock_says_so_instead_of_going_silent(): void
     {
         $this->tehran();
-        $this->plan(2, 'ir-tehran', ['price_irt' => 0]);   // نرخِ ارز نیامده
-
-        $html = $this->get('/vps/iran')->assertOk()->getContent();
-
-        $this->assertStringContainsString(__('ui.hp_stock_out'), $html,
-            'کشورِ بی‌موجودی هیچ توضیحی نمی‌دهد — بازدیدکننده صفحه را خالی می‌بیند');
-
-        // مشخصات برای مقایسه می‌مانَد
-        $this->assertStringContainsString('استعلام از واحد فروش', $html);
-        $this->assertStringContainsString('IR-1', $html);
-
-        // ⚠️ و هیچ قیمتِ سخت‌کدِ config نباید بیرون بزند
-        $this->assertStringNotContainsString('data-price=', $html);
-        $this->assertStringNotContainsString(fa_num(number_format(490000)), $html,
-            'قیمتِ سخت‌کدِ config روی صفحه آمده — همان چیزی که مشتری را سرِ پرداخت شوکه می‌کرد');
+        $this->plan(2, 'ir-tehran', ['price_irt' => 0]);
+        $this->plan(3, 'ir-tehran', ['in_stock' => false]);
+        $this->plan(4, 'ir-tehran', ['admin_disabled' => true]);
+        $this->assertNoOffers();
     }
 
-    /** همان توضیح باید در هر سه زبان واقعاً ترجمه‌شده باشد */
-    public function test_the_no_stock_notice_is_localised_in_all_three_languages(): void
+    public function test_missing_pricing_snapshot_cannot_surface_a_stale_offer(): void
     {
         $this->tehran();
-        $this->plan(2, 'ir-tehran', ['price_irt' => 0]);
-
-        foreach (['' => 'fa', '/en' => 'en', '/tr' => 'tr'] as $prefix => $locale) {
-            $html = $this->get($prefix.'/vps/iran')->assertOk()->getContent();
-
-            $expected = trans('ui.hp_stock_out', [], $locale);
-
-            $this->assertNotSame('ui.hp_stock_out', $expected,
-                "کلیدِ hp_stock_out در زبانِ {$locale} وجود ندارد — کاربر رشتهٔ خام می‌بیند");
-
-            // ⚠️ با `e()` مقایسه می‌شود، نه با متنِ خام: آپاستروفِ انگلیسی در
-            // Blade به `&#039;` تبدیل می‌شود و تستِ خام بی‌دلیل قرمز می‌شد.
-            $this->assertStringContainsString(e($expected), $html,
-                "توضیحِ بی‌موجودی در زبانِ {$locale} روی صفحه نیست");
-        }
+        $this->plan(2);
+        Setting::put(CloudPricingSnapshot::KEY, null);
+        $this->assertNoOffers();
     }
 
-    /** بخشِ پلن‌ها هرگز نباید **خالی** باشد، حتی وقتی config هم پلنی ندارد */
     public function test_the_plans_section_is_never_left_empty(): void
     {
         config(['catalog.vps.iran.plans' => []]);
-
-        $html = $this->get('/vps/iran')->assertOk()->getContent();
-
-        $this->assertStringContainsString(__('ui.hp_no_plans'), $html,
-            'نه پلنی هست نه توضیحی — دقیقاً همان بخشِ خالیِ گزارش‌شده');
-        $this->assertStringNotContainsString('<div class="plans  " id="plans">', $html);
+        $this->assertNoOffers();
     }
 
     // ───────── ۳) تکثیرِ پرس‌وجو: کندی‌ای که به صفحهٔ سفید ختم می‌شود ─────────
@@ -235,13 +211,13 @@ class IranVpsPageTest extends TestCase
     {
         $this->tehran();
 
-        for ($i = 1; $i <= 4; $i++) {
+        for ($i = 2; $i <= 5; $i++) {
             $this->plan($i);
         }
 
         $small = $this->countQueriesForIranPage(4);
 
-        for ($i = 5; $i <= 40; $i++) {
+        for ($i = 6; $i <= 41; $i++) {
             $this->plan($i);
         }
 
@@ -265,7 +241,7 @@ class IranVpsPageTest extends TestCase
         $count = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        $this->assertSame($expectedRows, substr_count($html, 'data-city='),
+        $this->assertSame($expectedRows, substr_count($html, '<tr data-vps-row'),
             'تعدادِ ردیف‌ها آن چیزی نیست که تست فرض کرده — سنجش بی‌معنا می‌شود');
 
         return $count;
