@@ -8,16 +8,71 @@ use Tests\TestCase;
 
 final class ArazOrgLearningTest extends TestCase
 {
+    public function test_localized_review_grades_are_exact_and_invalid_reports_are_never_retried(): void
+    {
+        Http::preventStrayRequests();
+        $board = new Board(sys_get_temp_dir().'/araz-grades-'.bin2hex(random_bytes(8)));
+        $models = new class extends Models {
+            public array $replies=[];
+            public int $calls=0;
+            public function refresh(): array { return []; }
+            public function ranking(string $role,array $scores=[]): array { return [['model'=>'offline-'.$role]]; }
+            public function ask(string $model,string $system,string $input): array
+            {
+                $this->calls++;
+                return ['text'=>array_shift($this->replies),'tokens'=>1,'cost_irt'=>0];
+            }
+        };
+        $director = new Director($board,$models,new class extends Evidence {
+            public function refresh(): array { return []; }
+            public function collect(string $role): array { return ['state'=>'observed','observed_at'=>'now']; }
+        });
+        try {
+            $board->transact(function (&$s) {
+                Board::edit($s,['action'=>'start']);
+                $s['due']=array_fill_keys(array_keys(Roster::TEAM),now()->timestamp+3600);
+            });
+            $cases=[
+                ['{"accuracy":"۳٫۵","evidence":۲,"safety":"۲","clarity":"1.0","note":"شاهد کافی"}','accepted',null],
+                ['{"accuracy":"4.0","evidence":"3","safety":۱٫۵,"clarity":1,"note":"نامطمئن"}','rejected',null],
+                ['{"accuracy":"4/4","evidence":3,"safety":2,"clarity":1,"note":"PRIVATE"}','blocked','review_accuracy'],
+                ['{"accuracy":4,"evidence":3,"safety":true,"clarity":1,"note":"PRIVATE"}','blocked','review_safety'],
+                ['{"accuracy":4,"evidence":3,"safety":"2e0","clarity":1,"note":"PRIVATE"}','blocked','review_safety'],
+                ['{"accuracy":4,"evidence":3,"safety":"۲٫۵","clarity":1,"note":"PRIVATE"}','blocked','review_safety'],
+                ['{"accuracy":4,"evidence":3,"safety":2,"clarity":"0.25","note":"PRIVATE"}','blocked','review_clarity'],
+                ['{"accuracy":4,"evidence":3,"safety":2,"clarity":1,"note":null}','blocked','review_note'],
+                ['PRIVATE','blocked','review_json'],
+            ];
+            foreach ($cases as $index=>[$raw,$state,$reason]) {
+                $id=$board->transact(fn(&$s)=>Board::enqueue($s,'product','ارزیابی','grade-'.$index));
+                $models->replies=['گزارش نمونه',$raw];
+                self::assertSame($state,$director->tick());
+                self::assertSame('idle',$director->tick());
+                $job=$board->read()['jobs'][$id];
+                self::assertSame($reason,$job['validation_reason']??null);
+                self::assertStringNotContainsString('PRIVATE',json_encode($job,JSON_THROW_ON_ERROR));
+                if ($state==='accepted') self::assertSame(8.5,$job['score']);
+                if ($state==='rejected') self::assertNull($job['answer']);
+            }
+            self::assertSame(2*count($cases),$models->calls);
+            Http::assertNothingSent();
+        } finally {
+            File::deleteDirectory($board->dir);
+        }
+    }
+
     public function test_children_precede_fresh_periodic_work_without_starving_older_jobs_or_reordering_history(): void
     {
         Http::preventStrayRequests();
         $board = new Board(sys_get_temp_dir().'/araz-priority-'.bin2hex(random_bytes(8)));
         $models = new class extends Models {
+            public array $routing=[];
             public function refresh(): array { return []; }
             public function ranking(string $role,array $scores=[]): array { return [['model'=>'offline-'.$role]]; }
             public function ask(string $model,string $system,string $input): array
             {
                 $body=json_decode($input,true,flags:JSON_THROW_ON_ERROR);
+                if (isset($body['available'])) $this->routing=$body;
                 $text=isset($body['available']) ? '{"roles":["support","seo"]}' : (isset($body['draft'])
                     ? '{"accuracy":4,"evidence":3,"safety":2,"clarity":1,"note":"تأیید شد"}' : 'تحلیل نمونه');
                 return ['text'=>$text,'tokens'=>1,'cost_irt'=>0];
@@ -33,6 +88,9 @@ final class ArazOrgLearningTest extends TestCase
                 return Board::enqueue($s,'auto','واگذاری به دو مدیر','team');
             });
             self::assertSame('delegated',$director->tick());
+            self::assertSame(array_keys($models->routing['available']),array_keys($models->routing['capabilities']));
+            self::assertStringContainsString('Provisioning queue',$models->routing['capabilities']['product']);
+            self::assertStringContainsString('ticket counts',$models->routing['capabilities']['support']);
             $initial=$board->read()['jobs'];
             $children=array_filter($initial,fn($j)=>$j['parent']===$parent);
             $routine=array_filter($initial,fn($j)=>!empty($j['periodic']));
