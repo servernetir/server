@@ -151,6 +151,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import otp_bale_scope as otp_bale
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -429,6 +430,7 @@ PROFILE_NAMES = {
     domain_premium.RELEASE: domain_premium.RELEASE + '-profile.json',
     finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    otp_bale.RELEASE: otp_bale.RELEASE + '-profile.json',
     customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
     managed_cloud_ledger.RELEASE: managed_cloud_ledger.RELEASE + '-profile.json',
     visitor_language.RELEASE: visitor_language.RELEASE + '-profile.json',
@@ -607,6 +609,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      domain_premium.RELEASE,
                                      finance_tax_review.RELEASE,
                                      finance_sidebar.RELEASE,
+                                     otp_bale.RELEASE,
                                      customer_crm.RELEASE,
                                      managed_cloud_ledger.RELEASE,
                                      visitor_language.RELEASE,
@@ -884,6 +887,8 @@ def profile(release=RELEASE):
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == otp_bale.RELEASE:
+        require(otp_bale.matches(enrolled, otp_bale.PROFILE_DIGEST), 'invalid_otp_bale_profile')
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST), 'invalid_customer_crm_profile')
     if release == managed_cloud_ledger.RELEASE:
@@ -1584,6 +1589,10 @@ def validate_scope(rows, enrolled):
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
                 'invalid_finance_sidebar_scope')
         return
+    if release == otp_bale.RELEASE:
+        require(otp_bale.matches(enrolled, otp_bale.PROFILE_DIGEST) and otp_bale.matches(rows, otp_bale.ROWS_DIGEST),
+                'invalid_otp_bale_scope')
+        return
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST) and customer_crm.matches(rows, customer_crm.ROWS_DIGEST),
                 'invalid_customer_crm_scope')
@@ -2146,6 +2155,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_purchase_review_overlays')
     if enrolled['release'] == admin_desk_polish.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_admin_desk_polish_overlays')
+    if enrolled['release'] == otp_bale.RELEASE:
+        require(otp_bale.matches(overlays, otp_bale.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_otp_bale_overlays')
     if enrolled['release'] == customer_crm.RELEASE:
         require(customer_crm.matches(overlays, customer_crm.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_customer_crm_overlays')

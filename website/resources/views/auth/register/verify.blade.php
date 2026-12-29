@@ -3,7 +3,11 @@
 
 @section('heading', __('ui.auth_code_title'))
 @section('sub')
-  {!! __('ui.auth_code_sub', ['dest' => '<b dir="ltr">'.e($masked).'</b>']) !!}
+  @if((($reg['bale_until'] ?? 0) > now()->timestamp))
+    <strong role="status">{{ __('auth_delivery.bale') }}</strong>
+  @else
+    {!! __('ui.auth_code_sub', ['dest' => '<b dir="ltr">'.e($masked).'</b>']) !!}
+  @endif
 @endsection
 
 @section('form')

@@ -189,6 +189,7 @@ class RegisterController extends Controller
             'type'     => $data['type'],
             'iranian'  => $iranian,
             'channel'  => $channel,
+            'bale_until' => $issue->viaBale ? $issue->expiresAt?->timestamp : 0,
             'verified' => false,
             'email_ok' => $google !== null,
             'google_subject' => $google['sub'] ?? null,
@@ -372,6 +373,7 @@ class RegisterController extends Controller
             $this->mailCode($reg['email']);
         }
 
+        $request->session()->put('reg.bale_until', $issue->viaBale ? $issue->expiresAt?->timestamp : 0);
         return back()->with('ok', __('ui.auth_code_resent'));
     }
 

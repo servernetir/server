@@ -3,7 +3,11 @@
 
 @section('heading', __('ui.auth_code_title'))
 @section('sub')
-  {!! __('ui.auth_code_sub', ['dest' => '<b dir="ltr">'.e($masked).'</b>']) !!}
+  @if(($viaBale ?? false))
+    <strong role="status">{{ __('auth_delivery.bale') }}</strong>
+  @else
+    {!! __('ui.auth_code_sub', ['dest' => '<b dir="ltr">'.e($masked).'</b>']) !!}
+  @endif
 @endsection
 
 @section('form')
@@ -29,7 +33,7 @@
 
   {{-- کد هم‌زمان از پیامک، بله و ایمیل می‌رود. اگر پیامک نرسید (که گاهی
        اپراتور نمی‌رساند)، کاربر نباید پشتِ درِ بسته بماند. --}}
-  @if($channel !== 'email')
+  @if($channel !== 'email' && ! ($viaBale ?? false))
   <div class="auth-bale">
     <svg class="icon"><use href="#i-message"/></svg>
     <span>
