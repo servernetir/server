@@ -101,6 +101,7 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import otp_bale_scope as otp_bale
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -261,6 +262,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        domain_premium.RELEASE,
                                        finance_tax_review.RELEASE,
                                        finance_sidebar.RELEASE,
+                                       otp_bale.RELEASE,
                                        customer_crm.RELEASE,
                                        managed_cloud_ledger.RELEASE,
                                        visitor_language.RELEASE,
