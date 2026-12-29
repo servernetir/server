@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261229-1054-hosting-publication",
+      "task_id": "G18",
+      "base_sha": "87f4734cdde9d43d7f106f158b1a797fb5d06744",
+      "started_at_utc": "2026-12-29T10:54:17Z",
+      "lease_expires_at_utc": "2026-12-29T11:29:17Z",
+      "phase": "owner_approved_hosting_store_publication",
+      "note": "PR 1360 only. Preserve dedicated auction work, active sales constraints and existing operator profiles. No real orders or payments."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
