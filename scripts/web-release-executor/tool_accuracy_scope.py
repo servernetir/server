@@ -8,5 +8,5 @@ OVERLAYS_DIGEST = 'e830f7ca27a6f07c99a4c14add76e28f3e60a2f8d94e4e01a7c26f0d293bf
 EXTRA_DESTINATIONS = frozenset((
     'servernet_app/resources/content/tools-seo.php',
     'servernet_app/public/assets/css/site.css',
-    'servernet_app/public/assets/css/tool-accuracy.css',
+    'servernet_app/public/assets/css/tool-insights.css',
 ))
