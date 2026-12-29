@@ -27,8 +27,8 @@ BEFORE = {
     "transaction.py": "d78f7e25e1fd2e2c21ccb9ef3a5640d72acbc6b70d0930e6e598f7572b080da1"
 }
 AFTER = {
-    "araz-metrics-20261229-profile.json": "52dc5ca4018b7d106533f69200373e4a84e180df0b52d680360ab32509ae54d6",
-    "araz_metrics_scope.py": "f071c9d1e99dd7f5df89e8ed51f00c4a106f2d07bef6dc9733da3e41586a5e7b",
+    "araz-metrics-20261229-profile.json": "06e9148f45ed472e7f256221d479dce193a206182e14e87de184ab2b8d446812",
+    "araz_metrics_scope.py": "8e27017192dc184661584ffaeea730bda9026fba91aa682b875eefa6df37528c",
     "bundle.py": "eb7ebc9eb37e509922b38f9671cc2466ecf92233d6b3d30e4d864a8e89bfdf71",
     "release_operator.py": "66dc232638685a8190eca194429c0524f7216e06e4285cdf9f31665d8ac7e676",
     "transaction.py": "5914c34696c80960cc950f41151bf951c1853cbf6f8f8190564695fc84973a38"
