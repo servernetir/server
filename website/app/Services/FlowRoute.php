@@ -14,7 +14,8 @@ final class FlowRoute
     private const READY = self::ORIGIN.'/healthz/readiness';
     // Reviewed zone edge addresses. These hints never replace the TLS name.
     private const EDGES = ['104.21.64.202', '172.67.136.53'];
-    private const KEY = 'flow:route:v1';
+    private const KEY = 'flow:route:v2';
+    private const LAST_EDGE = 'flow:recent-edge:v2';
 
     public static function options(string $url): array
     {
@@ -23,13 +24,41 @@ final class FlowRoute
             return [];
         }
         try {
-            // Validate cached selections too. An arbitrary address can never
-            // become a destination through an application cache entry.
-            $route = Cache::remember(self::KEY, 12, fn () => self::select());
-            return self::transport($route);
+            return self::resolve(self::select(...));
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    private static function resolve(callable $probe): array
+    {
+        try {
+            $cached = Cache::get(self::KEY);
+            if ($cached !== null) {
+                return self::transport($cached);
+            }
+        } catch (\Throwable) {
+            // Cache unavailability must not disable live route selection.
+        }
+
+        [$healthy, $timedOut] = $probe();
+        if ($healthy !== null) {
+            try {
+                Cache::put(self::KEY, $healthy, 12);
+                if (in_array($healthy, self::EDGES, true)) {
+                    Cache::put(self::LAST_EDGE, $healthy, 300);
+                }
+            } catch (\Throwable) {
+                // Use the live result even if the cache cannot retain it.
+            }
+            return self::transport($healthy);
+        }
+
+        // A slow readiness response is not proof of a healthy direct route.
+        // Reuse a recently verified edge only on a timeout after TLS. Never
+        // extend its lifetime, retry the POST, or cache a failed probe.
+        $recent = Cache::get(self::LAST_EDGE);
+        return in_array($recent, $timedOut, true) ? self::transport($recent) : [];
     }
 
     private static function transport(mixed $route): array
@@ -42,13 +71,15 @@ final class FlowRoute
         ]];
     }
 
-    private static function select(): string
+    /** @return array{?string, list<string>} Verified route and edges waiting on HTTP after TLS. */
+    private static function select(): array
     {
         $pool = curl_multi_init();
         $handles = [];
         $edge = null;
+        $timedOut = [];
         $directPending = true;
-        $deadline = hrtime(true) + 2300000000;
+        $deadline = hrtime(true) + 4_100_000_000;
         try {
             foreach (['direct', ...self::EDGES] as $route) {
                 $ch = curl_init(self::READY);
@@ -56,7 +87,7 @@ final class FlowRoute
                 $options = [
                     CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
                     CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-                    CURLOPT_CONNECTTIMEOUT_MS => 1400, CURLOPT_TIMEOUT_MS => 2200,
+                    CURLOPT_CONNECTTIMEOUT_MS => 1400, CURLOPT_TIMEOUT_MS => 4000,
                     CURLOPT_MAXFILESIZE => 8192, CURLOPT_HTTPHEADER => ['Accept: application/json'],
                 ];
                 if ($route !== 'direct') {
@@ -75,13 +106,17 @@ final class FlowRoute
                     [$name, $ch] = $handles[spl_object_id($info['handle'])];
                     if ($name === 'direct') {
                         $directPending = false;
+                    } elseif ($info['result'] === CURLE_OPERATION_TIMEDOUT
+                        && curl_getinfo($ch, CURLINFO_APPCONNECT_TIME) > 0
+                        && curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 0) {
+                        $timedOut[] = $name;
                     }
                     if ($info['result'] !== CURLE_OK || curl_getinfo($ch, CURLINFO_RESPONSE_CODE) !== 200
                         || (json_decode((string) curl_multi_getcontent($ch), true)['status'] ?? null) !== 'ok') {
                         continue;
                     }
                     if ($name === 'direct') {
-                        return 'direct';
+                        return ['direct', []];
                     }
                     // Give a healthy direct connection priority, without waiting
                     // for its full network timeout during a regional outage.
@@ -97,7 +132,7 @@ final class FlowRoute
                     usleep(10000);
                 }
             } while (hrtime(true) < $deadline);
-            return $edge ?? 'direct';
+            return [$edge, $timedOut];
         } finally {
             foreach ($handles as [, $ch]) {
                 curl_multi_remove_handle($pool, $ch);
