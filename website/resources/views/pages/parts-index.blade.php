@@ -4,6 +4,11 @@
 @if($finderFiltered) @section('noindex', true) @endif
 @include('partials.hardware-assets')
 @section('content')
+<script type="application/ld+json">{!! schema_ld(['itemListElement' => [
+  ['@type' => 'ListItem', 'position' => 1, 'name' => __('ui.brand'), 'item' => lroute('home')],
+  ['@type' => 'ListItem', 'position' => 2, 'name' => __('ui.srv_title'), 'item' => lroute('servers.index')],
+  ['@type' => 'ListItem', 'position' => 3, 'name' => __('ui.parts_title'), 'item' => lroute('parts.index')],
+]], 'BreadcrumbList') !!}</script>
 
 <section class="sp-hero sn-parts-intro">
   <div class="container">

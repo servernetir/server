@@ -60,6 +60,11 @@
 @if(isset($ld['offers']))
 <script type="application/ld+json">{!! schema_ld($ld, 'Product') !!}</script>
 @endif
+<script type="application/ld+json">{!! schema_ld(['itemListElement' => [
+  ['@type' => 'ListItem', 'position' => 1, 'name' => __('ui.brand'), 'item' => lroute('home')],
+  ['@type' => 'ListItem', 'position' => 2, 'name' => __('ui.srv_title'), 'item' => lroute('servers.index')],
+  ['@type' => 'ListItem', 'position' => 3, 'name' => $lm['name'], 'item' => lroute('servers.show', $slug)],
+]], 'BreadcrumbList') !!}</script>
 
 <section class="container sd-wrap">
   <nav class="blog-crumbs" style="margin-bottom:16px">
