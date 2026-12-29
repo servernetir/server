@@ -42,6 +42,15 @@ final class ArazOrgSeoMetricsTest extends TestCase
         $this->assertSame(0.43, $reverse['ctr_change_percentage_points']);
     }
 
+    public function test_equal_rates_and_late_but_valid_data_are_not_missing(): void
+    {
+        $data = $this->metrics(['clicks'=>1, 'impressions'=>50], ['clicks'=>3, 'impressions'=>150], 5);
+        $this->assertSame(5, $data['window_end_days_ago']);
+        $this->assertSame(2, $data['clicks_change']);
+        $this->assertSame(2.0, $data['recent_7d_ctr_percent']);
+        $this->assertSame(0.0, $data['ctr_change_percentage_points']);
+    }
+
     public function test_zero_clicks_are_observed_while_missing_or_invalid_rates_remain_unknown(): void
     {
         $valid = ['clicks'=>0, 'impressions'=>55];
