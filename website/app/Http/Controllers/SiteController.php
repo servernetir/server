@@ -595,6 +595,9 @@ class SiteController extends Controller
         };
 
         $add('home');
+        foreach (['fa', 'en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $language) {
+            $urls[] = ['loc'=>route(($language==='fa' ? '' : $language.'.').'dedicated.auction'), 'lastmod'=>null];
+        }
         foreach (array_keys(\App\Support\LicenseDirectory::ITEMS) as $sku) {
             foreach (\App\Support\LicenseDirectory::urls($sku) as $href) {
                 $urls[] = ['loc' => $href, 'lastmod' => null];

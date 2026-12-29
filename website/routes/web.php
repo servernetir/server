@@ -537,6 +537,10 @@ $site = function (): void {
         // صفحاتِ عمومیِ سایت با ?location=…&plan=… به همین‌جا لینک می‌دهند، پس
         // مسیر و نامِ روت‌ها را عوض نکنید. ثبتِ سفارش محدودیتِ نرخ دارد چون هر
         // سفارش یک سرویسِ pending و یک پیش‌فاکتورِ واقعی می‌سازد.
+        Route::get('/robot-order/{offer}', [\App\Http\Controllers\RobotAuctionController::class, 'confirm'])
+            ->where('offer','[a-f0-9]{32}')->name('robot.order')->middleware('throttle:30,1');
+        Route::post('/robot-order/{offer}', [\App\Http\Controllers\RobotAuctionController::class, 'place'])
+            ->where('offer','[a-f0-9]{32}')->name('robot.place')->middleware('throttle:6,1');
         Route::get('/cloud-store', [Account\CloudStoreController::class, 'index'])->name('cloud.store')
             ->withoutMiddleware('auth:customer')
             ->middleware([\App\Http\Middleware\CloudStoreBrowse::class, 'throttle:60,1']);
@@ -825,6 +829,11 @@ foreach (['en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $cr
         ->middleware('locale:'.$cryptoLocale)->name($cryptoLocale.'.vps.identity');
 }
 
+foreach (['fa', 'en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $auctionLocale) {
+    $slugPrefix = $auctionLocale === 'fa' ? '' : $auctionLocale.'/';
+    Route::get('/'.$slugPrefix.'dedicated/auction', [\App\Http\Controllers\RobotAuctionController::class, 'index'])
+        ->middleware('locale:'.$auctionLocale)->name(($auctionLocale==='fa'?'':$auctionLocale.'.').'dedicated.auction');
+}
 Route::middleware('locale:fa')->group($site);
 Route::prefix('en')->name('en.')->middleware('locale:en')->group($site);
 Route::prefix('tr')->name('tr.')->middleware('locale:tr')->group($site);

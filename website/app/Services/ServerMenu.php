@@ -11,7 +11,8 @@ class ServerMenu
     public function build(array $section): array
     {
         $out = ['cloud' => [], 'dedicated' => [], 'links' => [], 'parts' => [],
-            'hardware' => false, 'gpu' => null, 'hourly' => null, 'guidance' => []];
+            'hardware' => false, 'gpu' => null, 'hourly' => null, 'guidance' => [],
+            'managed' => null, 'auction' => null];
         foreach ($section['groups'] ?? [] as $group) {
             $role = $group['server_role'] ?? 'other';
             if ($role === 'hardware') {
@@ -38,12 +39,28 @@ class ServerMenu
                     $out['gpu'] = $link;
                 } elseif (($item['route'][0] ?? '') === 'vps.hourly') {
                     $out['hourly'] = $link;
+                } elseif ($role === 'dedicated' && $slug === 'managed') {
+                    $out['managed'] = $link;
                 } elseif ($role === 'parts') {
                     $out['parts'][] = $link;
                 } elseif (! in_array($slug, ['gpu', 'cloud'], true)) {
                     $out['guidance'][] = $link;
                 }
             }
+        }
+
+        if ($out['dedicated']) {
+            $locale = app()->getLocale();
+            $copy = \App\Support\RobotAuctionCopy::forLocale($locale);
+            // Read only the published local inventory. Do this once for desktop and mobile.
+            $out['auction'] = [
+                'url' => ($locale === 'fa' ? '' : '/'.$locale).'/dedicated/auction',
+                'label' => $copy['title'],
+                'count' => \App\Services\Cloud\RobotAuction::count(),
+                'units' => $copy['offers'],
+            ];
+        } elseif ($out['managed']) {
+            $out['guidance'][] = $out['managed'];
         }
 
         return $out;

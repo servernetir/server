@@ -469,6 +469,7 @@ class Service extends Model
     /** Choose the same removal action in the account screen and in the locked write. */
     public function customerRemovalAction(): ?string
     {
+        if ($this->provision_status !== 'done' && \App\Services\Cloud\RobotCpuOrders::orderMayExist($this)) { return null; }
         if ($this->isInternalInfrastructure() || $this->hasUnverifiedBillingTerms()) {
             return null;
         }

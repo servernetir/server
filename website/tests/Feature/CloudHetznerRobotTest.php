@@ -230,20 +230,16 @@ class CloudHetznerRobotTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_the_germany_page_shows_the_synced_dedicated_plan(): void
+    public function test_germany_routes_unique_auction_units_to_the_live_country_filter(): void
     {
         $this->fakeRobot();
         app(CloudCatalogSync::class)->sync('hetzner-robot');
-
-        $res = $this->get('/dedicated/germany');
-
-        $res->assertOk();
-        // نامِ سفیدبرچسبِ پلن (CVD-6-64) — یعنی جدولِ زندهٔ اختصاصی رندر شده
-        $this->assertStringContainsString('BM-6-64', $res->getContent());
-        // و ردیفِ برمتال برچسبِ متمایز دارد، نه «پردازندهٔ اختصاصی»
-        $this->assertStringContainsString('سرور فیزیکی (برمتال)', $res->getContent());
-        // و نه «تماس برای قیمت»ِ پلن‌های سخت‌کدِ config
-        $this->assertStringNotContainsString('hetzner-robot', $res->getContent());
+        $this->assertTrue(CloudPlan::whereProviderRef('market-12345')->exists());
+        $this->get('/dedicated/germany')->assertOk()
+            ->assertSee('/dedicated/auction?country=de', false)
+            ->assertDontSee('BM-6-64')
+            ->assertDontSee('hetzner-robot')
+            ->assertDontSee('market-12345');
     }
 
     public function test_failed_inventory_auth_pauses_catalog_and_rechecks_without_mutation(): void

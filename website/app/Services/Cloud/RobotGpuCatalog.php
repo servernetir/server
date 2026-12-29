@@ -152,6 +152,29 @@ final class RobotGpuCatalog
         return $rows;
     }
 
+    /** CPU rental uses the same account, primary IPv4, rolling term and setup pricing as dedicated GPU. */
+    public function physicalCosts(array $p, string $location, bool $market): ?array
+    {
+        $addons = array_values(array_filter((array) ($p['orderable_addons'] ?? []),
+            fn ($a) => is_array($a) && ($a['id'] ?? '') === 'primary_ipv4'));
+        if (count($addons)!==1 || (int)($addons[0]['max'] ?? 0)<1 || (int)($addons[0]['min'] ?? 2)>1) {
+            return null;
+        }
+        $base = $market ? [
+            'price'=>['net'=>$p['price'] ?? null, 'gross'=>$p['price_vat'] ?? null,
+                'hourly_net'=>$p['price_hourly'] ?? null, 'hourly_gross'=>$p['price_hourly_vat'] ?? null],
+            'price_setup'=>['net'=>$p['price_setup'] ?? null,'gross'=>$p['price_setup_vat'] ?? null],
+        ] : $this->atLocation($p['prices'] ?? [], $location);
+        $addr = $this->atLocation($addons[0]['prices'] ?? [], $location);
+        if (!$base || !$addr || !($m=$this->money($base)) || !($ip=$this->money($addr))
+            || $m['monthly_net']<=0 || $m['hourly_net']<=0 || ($ip['monthly_net']>0 && $ip['hourly_net']<=0)) {
+            return null;
+        }
+        $fee = (int)round(app(CloudPricing::class)->fxFeePctFor('hetzner')*100);
+        $cost = fn(string $k)=>self::landed($m[$k.'_net']+$ip[$k.'_net'], $m[$k.'_gross']+$ip[$k.'_gross'], $fee);
+        return [self::cents(max($cost('monthly'),$cost('hourly')*self::RESERVE_HOURS)),self::cents($cost('setup'))];
+    }
+
     private function atLocation(mixed $prices, string $location): ?array
     {
         if (! is_array($prices)) {

@@ -85,6 +85,9 @@ class CloudProvisioner
      */
     public function provision(Service $service): bool
     {
+        if (RobotCpuOrders::handles($service)) {
+            return app(RobotFulfillment::class)->advance($service, true);
+        }
         if (in_array($service->fresh()?->status, Service::DEAD_STATUSES, true)) {
             return false;
         }
