@@ -22,14 +22,14 @@ RELEASE = 'tool-suite-20261229'
 NEW = {RELEASE + '-profile.json', 'tool_suite_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "f1552c422e0bb58821b85afa4330e0096d150dd375a1fab165d3a3c12fc2274e",
-    "transaction.py": "581e5d7b26ff82971428d285711b06b09d5778f83d40e21757c74dbb0d96067d",
-    "release_operator.py": "9e52e0e36751e3d947e4632e9ae89aa8c63aa43d4941758874664070aa1c0780"
+    "bundle.py": "3b2761254132484260278d46ef58f0790bdb902b4d64363bbeb1f03a4dcc112a",
+    "transaction.py": "3cd22573d5ed68ccc560c8654f226c737ca388379e96556267303cfeb1874025",
+    "release_operator.py": "274320d35c4af416828143e2a1a4207c566056ec37679db3cc7fe62568bb2db1"
 }
 AFTER = {
-    "bundle.py": "708f3c92e49d6a66ee00cd8f30bf847572c3822e0463aa9dbd3fd5fbb7f1a7cd",
-    "transaction.py": "5ba2e8d26396436930c8d0ca049a6111b40b6927e355e85f36503ffe5254308c",
-    "release_operator.py": "97083709d7b2ae45108fd99065a1ca547ffa0b2a01f7600a40fbd1de4bbc8ab5",
+    "bundle.py": "dd39155603d078e0eb8738425bdc40bc96a3d7290f87e16d5f07df1633ac6f94",
+    "transaction.py": "7f2056f95d829253a8b1f2a1f8150ed9e5d21bb22f4b9cc8dbac260a7991ce05",
+    "release_operator.py": "8eede129e0e1785f2cd5b23bf653e93fafd616f62301d4b0c8a9c8aacfde5a3b",
     "tool-suite-20261229-profile.json": "d61a1acb5713f1fcf8715a7c636e11fbd5e6a3a0fa4927f23832bc7c5f79736d",
     "tool_suite_scope.py": "59385ac53258fd845ac60837a3f5385c1d1b5e402e20fa77f16fb6cc3fdec8c5"
 }

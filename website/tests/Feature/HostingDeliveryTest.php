@@ -59,11 +59,24 @@ final class HostingDeliveryTest extends TestCase
         ]);
         $pilot = in_array($language, \App\Support\InternationalMarket::PILOT_LOCALES, true);
         $prefix = $pilot ? '/en' : ($language === 'fa' ? '' : '/'.$language);
-        $this->actingAs($customer, 'customer');
         $url = 'https://servernet.cloud'.$prefix.'/order/python-1'.($pilot ? '?panel_lang='.$language : '');
         $summary = $this->get($url)->assertOk();
         $target = $this->get($summary->viewData('defaultRow')['href'])->assertRedirect()->headers->get('Location');
-        $this->get($target)->assertOk()->assertSee('lang="'.$language.'"', false)->assertViewHas('handoffCycle', 'monthly');
+        $this->assertGuest('customer');
+        $redirect = $this->get($target)->assertStatus(302);
+        $login = parse_url((string) $redirect->headers->get('Location'));
+        self::assertSame('console.servernet.cloud', $login['host'] ?? null);
+        self::assertSame($prefix.'/login', $login['path'] ?? null);
+        parse_str($login['query'] ?? '', $display);
+        self::assertSame($pilot ? $language : ($language === 'en' ? 'en' : null), $display['panel_lang'] ?? null);
+        $intended = (string) session('url.intended');
+        self::assertSame('console.servernet.cloud', parse_url($intended, PHP_URL_HOST));
+        self::assertSame($prefix.'/account/order/python-1', parse_url($intended, PHP_URL_PATH));
+        parse_str((string) parse_url($intended, PHP_URL_QUERY), $saved);
+        parse_str((string) parse_url($target, PHP_URL_QUERY), $sent);
+        self::assertTrue($saved == $sent, 'The signed order must survive guest login.');
+        $this->actingAs($customer, 'customer');
+        $this->get($intended)->assertOk()->assertSee('lang="'.$language.'"', false)->assertViewHas('handoffCycle', 'monthly');
         $this->post($prefix.'/account/order/python-1', [
             'cycle' => 'monthly', 'country' => 'DE', 'domain_mode' => 'have', 'domain' => 'demo-site.test',
         ])->assertSessionHasNoErrors()->assertRedirect();

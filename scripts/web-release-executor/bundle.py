@@ -160,6 +160,7 @@ import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import robot_auction_scope as robot_auction
 import robot_login_scope as robot_login
+import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import customer_crm_scope as customer_crm
@@ -453,6 +454,7 @@ PROFILE_NAMES = {
     trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
     robot_auction.RELEASE: robot_auction.RELEASE + '-profile.json',
     robot_login.RELEASE: robot_login.RELEASE + '-profile.json',
+    hosting_login.RELEASE: hosting_login.RELEASE + '-profile.json',
     flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
     birthday_live.RELEASE: birthday_live.RELEASE + '-profile.json',
     customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
@@ -642,6 +644,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      trading_vps.RELEASE,
                                      robot_auction.RELEASE,
                                      robot_login.RELEASE,
+                                     hosting_login.RELEASE,
                                      flow_health.RELEASE,
                                      birthday_live.RELEASE,
                                      customer_crm.RELEASE,
@@ -943,6 +946,8 @@ def profile(release=RELEASE):
         require(robot_auction.matches(enrolled, robot_auction.PROFILE_DIGEST), 'invalid_robot_auction_profile')
     if release == robot_login.RELEASE:
         require(robot_login.matches(enrolled, robot_login.PROFILE_DIGEST), 'invalid_robot_login_profile')
+    if release == hosting_login.RELEASE:
+        require(hosting_login.matches(enrolled, hosting_login.PROFILE_DIGEST), 'invalid_hosting_login_profile')
     if release == flow_health.RELEASE:
         require(flow_health.matches(enrolled, flow_health.PROFILE_DIGEST), 'invalid_flow_health_profile')
     if release == birthday_live.RELEASE:
@@ -1691,6 +1696,10 @@ def validate_scope(rows, enrolled):
         require(robot_login.matches(enrolled, robot_login.PROFILE_DIGEST) and robot_login.matches(rows, robot_login.ROWS_DIGEST),
                 'invalid_robot_login_scope')
         return
+    if release == hosting_login.RELEASE:
+        require(hosting_login.matches(enrolled, hosting_login.PROFILE_DIGEST) and hosting_login.matches(rows, hosting_login.ROWS_DIGEST),
+                'invalid_hosting_login_scope')
+        return
     if release == flow_health.RELEASE:
         require(flow_health.matches(enrolled, flow_health.PROFILE_DIGEST) and flow_health.matches(rows, flow_health.ROWS_DIGEST),
                 'invalid_flow_health_scope')
@@ -2288,6 +2297,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == robot_login.RELEASE:
         require(robot_login.matches(overlays, robot_login.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_robot_login_overlays')
+    if enrolled['release'] == hosting_login.RELEASE:
+        require(hosting_login.matches(overlays, hosting_login.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_hosting_login_overlays')
     if enrolled['release'] == flow_health.RELEASE:
         require(flow_health.matches(overlays, flow_health.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_flow_health_overlays')
