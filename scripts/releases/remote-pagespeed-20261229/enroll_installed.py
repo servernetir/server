@@ -22,14 +22,14 @@ RELEASE = 'remote-pagespeed-20261229'
 NEW = {RELEASE + '-profile.json', 'remote_pagespeed_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "abce0f160fa89aea47a604b280ff87793481271e773013945307fb9e2c459875",
-    "transaction.py": "d7a4511114c587cb9037b989a454904bec93c2fa7d4c2d7522a1f358cd46d2fe",
-    "release_operator.py": "c9707f1825828cd0dae9485c0e61b3ee54217dc72a4493b8ef0daa47c7e1feb4"
+    "bundle.py": "3c274aa861960cf668f3539c14c3660bc95317e5dd7e85ebd24c55d37f78a825",
+    "transaction.py": "5bb901b9e726ee86dca9bc9b202bcac954661061be5f8588c40e7aaa90f507a0",
+    "release_operator.py": "680c03cd53b877aaea7fcf4cb7a6731cb6d8e109c0c3f03d2d2a751d2d6c61a5"
 }
 AFTER = {
-    "bundle.py": "fef513236a0eb4ea204e974c28520745c08d738d3138e9d81cf61a5875595da6",
-    "transaction.py": "429cfeee7b16a99a50d755fe9f4cb1e3439918568a28388db2b8e0ddc7e63bcc",
-    "release_operator.py": "c9f9639499ea7955c4fca0fb60bf9de4c709bbdea1ce4e13fc83f5d7e0f3949e",
+    "bundle.py": "f797adda82acd54f4493173a305aad6de0a2f920343990ff0cd18ceb0e17f431",
+    "transaction.py": "914565409145314ccbce2734886e8b33f1a7acd15182f60b6f12bdf9f120112f",
+    "release_operator.py": "80084bd80053f87ae72ba6422a80b3fed79e173e44c9f2c39bbddaa674361d64",
     "remote-pagespeed-20261229-profile.json": "20c47880335fbffb41fa64bc3002acfbdc13b660a7418d5056ab774d37d15a47",
     "remote_pagespeed_scope.py": "f938df5726a7cbd76fcbff3900399eb02828c2ee7fda0d97a12d695491cff0b0"
 }
