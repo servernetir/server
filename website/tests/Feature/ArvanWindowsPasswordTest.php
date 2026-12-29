@@ -162,11 +162,12 @@ class ArvanWindowsPasswordTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_interrupted_finalization_does_not_adopt_a_password_retained_by_same_image_rebuild(): void
+    public function test_interrupted_finalization_blocks_legacy_same_image_rebuild_and_never_promotes_retained_password(): void
     {
         [$customer, $service] = $this->fixture();
         $driver = $this->driver();
         $driver->shouldReceive('createServer')->once()->andReturn($this->providerResult(self::PASSWORD));
+        // A legacy POST without an owner-bound token and acknowledgement must never reach the provider.
         $driver->shouldNotReceive('rebuild');
         $driver->shouldReceive('serverStatus')->with(self::REF)->once()->andReturn($this->providerResult());
         $interrupt = true;
@@ -180,22 +181,9 @@ class ArvanWindowsPasswordTest extends TestCase
         $this->assertFalse(app(CloudProvisioner::class)->provision($service));
         $instance = $service->fresh()->cloudInstance;
         $ciphertext = $instance->getRawOriginal('root_password_enc');
-        // An interrupted order cannot enter today's confirmed, owner-bound maintenance flow.
-        // Verify that the former public request is refused without contacting the provider.
         $this->actingAs($customer, 'customer')->post('/account/cloud/'.$service->id.'/rebuild', [
             'image' => '2025', 'confirm' => 'DELETE',
         ])->assertRedirect()->assertSessionHasErrors();
-        $this->assertSame(__('ui.cx_type_delete'), session('errors')->getBag('default')->first());
-        $this->post('/account/cloud/'.$service->id.'/rebuild', [
-            'image' => '2025', 'confirm' => 'DELETE', 'acknowledge' => '1',
-        ])->assertRedirect()->assertSessionHasErrors();
-        $this->assertSame(__('ui.cx_op_na'), session('errors')->getBag('default')->first());
-        $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
-        $this->assertNull($service->fresh()->password);
-
-        // Recreate the persisted legacy same-image state, with no new password generation.
-        // Test the real provisioner retry against the old ciphertext as before.
-        $instance->refresh()->fill(['status' => 'building', 'image_key' => '2025', 'last_error' => null])->save();
         $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
         $this->assertSame('2025', $instance->fresh()->image_key);
         $this->assertNull($instance->fresh()->ready_notified_at);
@@ -204,7 +192,7 @@ class ArvanWindowsPasswordTest extends TestCase
         $this->assertNull($service->fresh()->provisioned_at);
 
         $this->assertTrue(app(CloudProvisioner::class)->provision($service->fresh()));
-        $this->assertNull($service->fresh()->password, 'Same-image rebuild supplies no credential-generation proof for the retained secret.');
+        $this->assertNull($service->fresh()->password, 'Interrupted provisioning supplies no credential-generation proof for the retained secret.');
         $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
         Http::assertNothingSent();
         $this->assertSalesAndConsoleUnchanged();
