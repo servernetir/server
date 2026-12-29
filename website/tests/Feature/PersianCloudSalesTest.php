@@ -126,6 +126,26 @@ class PersianCloudSalesTest extends TestCase
         $this->assertDatabaseCount('services', 0);
     }
 
+    public function test_customer_api_keeps_legacy_services_manageable_and_redacts_supplier_labels_without_rewriting_invoices(): void
+    {
+        $owner = $this->customer('en');
+        $service = Service::create(['customer_id' => $owner->id, 'name' => 'VPS ArvanCloud', 'currency_code' => 'IRT',
+            'price' => 500000, 'cycle' => 'monthly', 'status' => 'active', 'cloud_plan_id' => CloudPlan::firstOrFail()->id]);
+        $invoice = Invoice::create(['customer_id' => $owner->id, 'service_id' => $service->id,
+            'kind' => 'service', 'currency_code' => 'IRT', 'number' => 'FIXTURE-LEGACY',
+            'subtotal' => 500000, 'tax' => 0, 'total' => 500000, 'paid' => 0, 'status' => 'unpaid']);
+        $item = $invoice->items()->create(['title' => 'ابر آروان', 'description' => 'ArvanCloud',
+            'quantity' => 1, 'unit_price' => 500000, 'line_total' => 500000, 'tax_rate_bp' => 0, 'tax_amount' => 0]);
+        request()->attributes->set('api_customer', $owner);
+        $api = app(\App\Http\Controllers\Api\CustomerApiController::class);
+        $this->assertSame('ServerNet VPS', $api->service(request(), (string) $service->id)->getData(true)['data']['name']);
+        $details = $api->invoice(request(), (string) $invoice->id)->getData(true)['data'];
+        $this->assertSame('ServerNet VPS', $details['items'][0]['title']);
+        $this->assertSame('ServerNet VPS', $details['items'][0]['description']);
+        $this->assertSame(500000, $details['total']);
+        $this->assertSame('ArvanCloud', $item->fresh()->description);
+    }
+
     public function test_unpaid_initial_invoice_rechecks_locale_but_paid_and_renewing_services_are_unaffected(): void
     {
         $customer = $this->customer('en');
