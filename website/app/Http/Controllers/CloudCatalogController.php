@@ -416,7 +416,7 @@ class CloudCatalogController extends Controller
     public function index(): View
     {
         $t = $this->strings();
-        $offers = CloudPlan::offers();
+        $offers = $this->virtualOffers();
         $locations = $this->activeLocations();
 
         $tree = $this->continentTree($offers, $locations);
@@ -494,13 +494,13 @@ class CloudCatalogController extends Controller
         }
 
         $t = $this->strings();
-        $offers = CloudPlan::offers($loc->code);
+        $offers = $this->virtualOffers($loc->code);
         $cheapest = $offers->sortBy('price_irt')->first();
 
         $locLabel = $loc->label();
         $cityLabel = $loc->cityLabel() !== '' ? $loc->cityLabel() : $loc->countryLabel();
 
-        $rows = $this->planRows($offers, $this->activeLocations(), CloudPlan::offers($loc->code, hourly: true));
+        $rows = $this->planRows($offers, $this->activeLocations(), $this->virtualOffers($loc->code, hourly: true));
 
         return view('pages.cloud-location', [
             't' => $t,
@@ -545,6 +545,13 @@ class CloudCatalogController extends Controller
     }
 
     // ═══════════════════════════ داده ═══════════════════════════
+
+    // Keep filters, country counts, minimum prices and links on the same VPS inventory.
+    private function virtualOffers(?string $location = null, bool $hourly = false): Collection
+    {
+        return CloudPlan::offers($location, $hourly)->reject(static fn (CloudPlan $plan) =>
+            $plan->provider === 'hetzner-robot' || $plan->isMetal() || filled($plan->gpu_model));
+    }
 
     /** @return Collection<string, CloudLocation> */
     private function activeLocations(): Collection
@@ -834,7 +841,7 @@ class CloudCatalogController extends Controller
      */
     private function nearby(CloudLocation $loc): array
     {
-        $offers = CloudPlan::offers();
+        $offers = $this->virtualOffers();
         if ($offers->isEmpty()) {
             return [];
         }

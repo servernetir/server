@@ -71,6 +71,12 @@
     // قیمت CloudPlan هنگام sync نهایی شده است؛ ضریب عمومیِ هاست نباید دوباره
     // روی آن اعمال شود. وجود planHrefs مرز صریحِ کاتالوگ زنده است.
     $isLiveCloudCatalog = ! empty($planHrefs) && in_array($category, ['vps', 'dedicated'], true);
+    $isMetalPage = $category === 'dedicated' && in_array($slug, ['germany', 'finland', 'hetzner', 'budget'], true);
+    if ($isMetalPage) {
+        $metalCountry = ['germany' => 'de', 'finland' => 'fi'][$slug] ?? '';
+        $metalPrefix = $loc === 'fa' ? '' : '/'.$loc;
+        $metalCopy = \App\Support\RobotAuctionCopy::forLocale($loc);
+    }
 @endphp
 
 {{-- ============ دادهٔ ساختاریافته ============
@@ -119,7 +125,7 @@
       | نداشتنِ قیمتِ ارزی ⇒ اصلاً `Offer` نساز. نشانه‌گذاریِ نبود، از
       | نشانه‌گذاریِ غلط بهتر است.
       */
-      $sdToman = site_price_toman($sdP);
+      $sdToman = $isMetalPage ? (int) $sdP['irt'] : site_price_toman($sdP);
       $sdRate = cloud_eur_rate();
       $sdPrice = $sdToman === null ? null : ($sdIsFa
           ? schema_price_irr($sdToman)
@@ -209,8 +215,17 @@
         <p class="sn-python-price" data-monthly-base>{{ __('hosting-quote.monthly', ['price' => $pythonMonthly]) }}</p>
       @endif
       <div class="hero-ctas reveal" style="transition-delay:.24s">
+        @if($isMetalPage)
+        @if($slug === 'budget')
+        <a class="btn btn-primary" href="{{ $metalPrefix }}/dedicated/auction?sort=price">{{ $metalCopy['title'] }}</a>
+        @else
+        <a class="btn btn-primary" href="#pricing">{{ $metalCopy['regular'] }}</a>
+        @endif
+        <a class="btn btn-glass" href="{{ $metalPrefix }}/gpu#gpu-dedicated"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>{{ __('dedicated_gpu.title') }}</a>
+        @else
         <a class="btn btn-primary" href="#pricing"><span>{{ __('ui.hero_cta1') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="tel:{{ $contact['phone_link'] }}" data-growth-cta="consultation" data-growth-placement="hero"><svg class="icon" style="width:16px;height:16px"><use href="#i-phone"/></svg>{{ __('ui.hp_consult') }}</a>
+        @endif
       </div>
       <div class="chip-row reveal" style="transition-delay:.32s">
         @foreach($product['chips'] as $chip)
@@ -238,9 +253,16 @@
 @endif
 
 {{-- ============ PLANS ============ --}}
+@if($isMetalPage && $slug === 'budget')
+  @include('partials.robot-auction-teaser', ['marketCountry' => ''])
+@endif
 <section class="section" id="pricing" style="padding-top:30px">
   <div class="container">
     <div class="section-head reveal">
+      @if($isMetalPage)
+      <h2>{{ $metalCopy['regular'] }}</h2>
+      <p>{{ __('server-menu.metal_note') }}</p>
+      @else
       <span class="badge">{{ __('ui.hp_plans_badge') }}</span>
       <h2>{{ __('ui.hp_plans_title') }}</h2>
       @if($storefront && empty($product['plan_note']))
@@ -248,6 +270,7 @@
       @else
       <p>{{ isset($product['plan_note']) ? lc($product['plan_note']) : __($category === 'domain' ? 'ui.hp_domain_plans_sub' : 'ui.hp_plans_sub') }}</p>
       @endif{{-- delivery --}}
+      @endif
     </div>
     @php
       // سرورِ مجازی/اختصاصی با پلنِ زنده = **جدولِ کامل**، نه کارت.
@@ -334,8 +357,12 @@
            هرگز رد نمی‌شود و کل جدول با opacity:0 نامرئی می‌ماند. --}}
       <section class="pt-group" data-group="{{ $key }}">
         <header class="pt-group-head">
+          @if($isMetalPage)
+          <h3>{{ lc($product)['t'] }}</h3>
+          @else
           <h3>{{ __($titleKey) }}</h3>
           <p>{{ __($key === 'std' ? 'ui.pt_g_std_d' : 'ui.pt_g_ded_d') }}</p>
+          @endif
         </header>
         <div class="plan-table-wrap">
           <table class="plan-table">
@@ -465,9 +492,16 @@
                 <td class="pt-price">
                   @if(! empty($r['from']))<span class="pt-from">{{ __('ui.from') }}</span>@endif
                   <b class="pt-price-v">{{ cloud_price((int) ($p['irt'] ?? 0)) }}</b><span>{{ __('ui.mo') }}</span>
+                  @if($isMetalPage && !empty($p['setup_irt']))
+                    <div class="pt-metal-fee">{{ __('dedicated_gpu.setup') }} <bdi>{{ cloud_price((int) $p['setup_irt']) }}</bdi></div>
+                  @endif
                 </td>
                 <td class="pt-buy">
+                  @if($isMetalPage && empty($planHrefs[$i]))
+                  <small>{{ $metalCopy['pending'] }}</small>
+                  @else
                   <a class="btn btn-primary" href="{{ $planHrefs[$i] ?? $cloudStoreHref }}">{{ __('ui.choose') }}</a>
+                  @endif
                 </td>
               </tr>
               @endforeach
@@ -490,7 +524,17 @@
          صریح، هم به بازدیدکننده می‌گوید چه‌کار کند و هم به ما می‌گوید صفحه
          سالم است و **داده** نیست. --}}
     @if($product['plans'] === [])
-    @if($category === 'vps' && $slug === 'international' && isset($product['directory']))
+    @if($isMetalPage)
+    @if($metalCountry !== '')
+      <p class="pt-empty">{{ __('dedicated_gpu.quote_pending') }}</p>
+    @else
+      <div class="loc-strip">
+        @foreach(['germany' => 'de', 'finland' => 'fi'] as $marketSlug => $marketCode)
+          <a class="loc" href="{{ $metalPrefix }}/dedicated/{{ $marketSlug }}"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>{{ lc($related[$marketSlug])['t'] ?? $metalCopy[$marketCode] }}</a>
+        @endforeach
+      </div>
+    @endif
+    @elseif($category === 'vps' && $slug === 'international' && isset($product['directory']))
     @include('partials.international-vps-directory', ['directoryCopy' => lc($product['directory'])])
     @else
     <p class="pt-empty reveal">{{ __('ui.hp_no_plans') }}</p>
@@ -604,6 +648,10 @@
     @endif
   </div>
 </section>
+
+@if($isMetalPage && $slug !== 'budget')
+  @include('partials.robot-auction-teaser', ['marketCountry' => $metalCountry])
+@endif
 
 @if($storefront)
   @include('partials.hosting-controls')
@@ -776,7 +824,7 @@
 
 {{-- نسخهٔ خارج از ایران / سایر مکان‌های ابری — ممیزی ۶ (سئو): «از /vps/iran و
      /hosting/* به de-dedicated، nl-shared… با انکرِ توصیفی». فقط خطوطِ سرور. --}}
-@if(in_array($category, ['vps', 'dedicated', 'cloud'], true))
+@if(!$isMetalPage && in_array($category, ['vps', 'dedicated', 'cloud'], true))
 @include('partials.cloud-locations-links', ['clHeading' => __('ui.cl_other_locations')])
 @endif
 
@@ -804,6 +852,7 @@
       <a class="loc" href="{{ lroute('vps.hourly') }}"><svg class="icon"><use href="#i-clock"/></svg>{{ __('ui.hv_badge') }}</a>
       @endif
       @foreach($related as $rSlug => $r)
+      @continue($isMetalPage && $metalCountry === '' && in_array($rSlug, ['germany', 'finland'], true))
       @php $relatedHref = $category === 'hosting' ? lroute('hosting', $rSlug) : lroute('catalog', ['category' => $category, 'slug' => $rSlug]); @endphp
       @if(\App\Services\Customer\IranSalesVisibility::allowsUrl($relatedHref))
       <a class="loc" href="{{ $relatedHref }}"><svg class="icon"><use href="#i-{{ $r['icon'] }}"/></svg>{{ lc($r)['t'] }}</a>

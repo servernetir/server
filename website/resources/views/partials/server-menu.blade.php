@@ -22,6 +22,25 @@
         @endforeach
       </div>
       <p class="sm-empty" hidden role="status">{{ __('server-menu.empty') }}</p>
+      @if($smType === 'dedicated' && !empty($serverMenu['auction']))
+        @php $smAuction = $serverMenu['auction']; @endphp
+        <div class="sm-metal-links">
+          <a class="sm-metal-auction" href="{{ $smAuction['url'] }}">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+            <b>{{ $smAuction['label'] }}</b>
+            @if($smAuction['count'] > 0)
+              <span class="sm-metal-count">{{ app()->getLocale() === 'fa' ? fa_num($smAuction['count']) : $smAuction['count'] }} {{ $smAuction['units'] }}</span>
+            @endif
+            <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          @if($serverMenu['gpu'])
+            <a href="{{ $serverMenu['gpu']['url'] }}#gpu-dedicated"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>{{ __('dedicated_gpu.title') }}</a>
+          @endif
+          @if(!empty($serverMenu['managed']))
+            <a href="{{ $serverMenu['managed']['url'] }}"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>{{ $serverMenu['managed']['label'] }}</a>
+          @endif
+        </div>
+      @endif
     </section>
     @endif
     @endforeach
