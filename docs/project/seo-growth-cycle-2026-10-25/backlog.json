@@ -608,9 +608,9 @@
       "task_id": "G25",
       "base_sha": "a1be2d860afd33899c1c664a2d42e835f12e4668",
       "started_at_utc": "2026-12-29T12:42:26Z",
-      "lease_expires_at_utc": "2026-12-29T13:37:26Z",
-      "phase": "product_selection_and_delivery",
-      "note": "Owner request for seven-language product discovery, local checkout and offline payment to delivery tests. Preserve active VPS, hosting and concurrent dedicated work. No paid actions."
+      "lease_expires_at_utc": "2026-12-29T13:55:07Z",
+      "phase": "gpu_order_handoff_and_live_checks",
+      "note": "G25 product guide verified. Follow-up to keep GPU confirmation in the selected language. Avoid extra pressure on the live storefront. No real payment, provider call or operational changes."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
