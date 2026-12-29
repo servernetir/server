@@ -1,3 +1,5 @@
+۲۹ دسامبر ۲۰۲۶ · [دانلود مستقل ریموت، گزارش جایگزین PageSpeed و تست متناسب با سرعت اتصال](../../scripts/releases/remote-pagespeed-20261229/README.md)
+
 ۲۹ دسامبر ۲۰۲۶ · [رفع خطای تست سرعت اینترنت در حالت سبک و کامل](../../scripts/releases/speedtest-transfer-20261229/README.md)
 
 ۲۹ دسامبر ۲۰۲۶ · [بازطراحی ۱۶ ابزار تخصصی و راهنماهای هفت‌زبانه](../../scripts/releases/tool-suite-20261229/README.md)

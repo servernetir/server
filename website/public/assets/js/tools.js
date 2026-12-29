@@ -739,7 +739,7 @@
     const ids = ['spt-ping', 'spt-jitter', 'spt-down', 'spt-up'];
     let controller = null, last = '';
     function syncVolume() {
-      if (lite) document.getElementById('sx-volume').textContent = lite.checked ? '3 MiB' : '37 MiB';
+      if (lite) document.getElementById('sx-volume').textContent = lite.checked ? '3 MiB' : '≤ 37 MiB';
     }
     lite?.addEventListener('change', syncVolume);
     syncVolume();
@@ -783,6 +783,16 @@
       set('spt-jitter', Math.round(samples.reduce((s, t) => s + Math.abs(t - ping), 0) / samples.length * 10) / 10);
     }
 
+    // Stop a phase once a complete sample is large enough for this link.
+    // Discard no bytes and never include time spent between phases.
+    function enough(sizes, mb, bytes, ms) {
+      const next = sizes.indexOf(mb) + 1;
+      if (next === sizes.length) return false;
+      const predicted = sizes[next] * 1048576 * ms / bytes;
+      if (ms < 4200 && predicted <= 10000) return false;
+      if (progress) progress.max -= sizes.length - next;
+      return true;
+    }
     async function downPhase(sizes) {
       let bytes = 0, ms = 0;
       for (const mb of sizes) {
@@ -801,7 +811,9 @@
         ms += performance.now() - start;
         set('spt-down', speed(bytes, ms));
         advance();
+        if (enough(sizes, mb, bytes, ms)) break;
       }
+      return bytes;
     }
 
     async function upPhase(sizes) {
@@ -820,7 +832,9 @@
         bytes += reply.bytes;
         set('spt-up', speed(bytes, ms));
         advance();
+        if (enough(sizes, mb, bytes, ms)) break;
       }
+      return bytes;
     }
 
     sptBtn.addEventListener('click', async () => {
@@ -831,7 +845,7 @@
       const short = !!lite?.checked;
       if (lite) lite.disabled = true;
       if (stop) stop.hidden = false;
-      if (progress) { progress.max = short ? 5 : 7; progress.value = 0; progress.hidden = false; }
+      if (progress) { progress.max = short ? 5 : 9; progress.value = 0; progress.hidden = false; }
       if (previous && last) { previous.querySelector('bdi').textContent = last; previous.hidden = false; }
       errBox.hidden = true;
       spin(sptBtn, true);
@@ -847,15 +861,17 @@
         phase(T.phaseDown);
         finishedAt = performance.now();
         await waitForWindow();
-        await downPhase(short ? [2] : [10,16]);
+        const received = await downPhase(short ? [2] : [2,8,16]);
         current = T.upError;
         phase(T.phaseUp);
         finishedAt = performance.now();
         await waitForWindow();
-        await upPhase(short ? [1] : [5,6]);
+        const sent = await upPhase(short ? [1] : [1,4,6]);
         if (controller.signal.aborted) throw new Error('cancelled');
         const values = ids.map(id => document.getElementById(id).textContent);
-        last = (short ? '3' : '37') + ' MiB · ↔ ' + values[0] + ' ms · ± ' + values[1] + ' ms · ↓ ' + values[2] + ' Mbps · ↑ ' + values[3] + ' Mbps';
+        const volume = (received + sent) / 1048576;
+        set('sx-actual', '↓ ' + received / 1048576 + ' MiB · ↑ ' + sent / 1048576 + ' MiB');
+        last = volume + ' MiB · ↔ ' + values[0] + ' ms · ± ' + values[1] + ' ms · ↓ ' + values[2] + ' Mbps · ↑ ' + values[3] + ' Mbps';
         note.hidden = false;
         sptBtn.querySelector('.tsb-label').textContent = T.again;
       } catch (error) {

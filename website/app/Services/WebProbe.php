@@ -169,6 +169,31 @@ class WebProbe
         return $out;
     }
 
+    /** A server timing sample is never a browser score. Do not cache it as PSI. */
+    public function pagespeedReport(string $target): array
+    {
+        $result = $this->pagespeed($target);
+        if ($result['ok']) {
+            return $result + ['source' => 'google'];
+        }
+        if (($result['error'] ?? null) !== 'psi_unavailable') {
+            return $result;
+        }
+        // pagespeed() already checked the public target. curlTimings() pins
+        // the address again via SafeUrl and never follows a redirect.
+        $url = $this->normalizeUrl($target);
+        $sample = $url !== null ? $this->curlTimings($url) : null;
+        if ($sample === null) {
+            return ['ok' => false, 'error' => 'unreachable'];
+        }
+
+        return [
+            'ok' => true, 'source' => 'servernet', 'score' => null,
+            'url' => $url, 'domain' => parse_url($url, PHP_URL_HOST),
+            'sample' => $sample, 'partial' => $sample['size'] > 262144,
+        ];
+    }
+
     /**
      * پارس پاسخ PSI — تابع خالص. از numericValue می‌خوانیم نه displayValue،
      * چون displayValue محلی‌سازی‌شده و برای نمایش سه‌زبانه‌ی خودمان بی‌مصرف است.
@@ -212,16 +237,26 @@ class WebProbe
             $api .= '&key='.urlencode($key);
         }
 
+        // Stop submitting new jobs for a short period on an explicit quota
+        // response. A newly configured key immediately has its own window.
+        $cooldown = 'psi:cooldown:'.hash('sha256', $key);
+        if (\Illuminate\Support\Facades\Cache::has($cooldown)) {
+            return null;
+        }
+
         $ch = curl_init($api);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 60,
-            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT        => 38,
+            CURLOPT_CONNECTTIMEOUT => 5,
         ]);
         $raw = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
+        if ($code === 429) {
+            \Illuminate\Support\Facades\Cache::put($cooldown, true, 90);
+        }
         if (! is_string($raw) || $code !== 200) {
             return null;
         }
