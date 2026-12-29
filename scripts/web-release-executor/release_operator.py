@@ -125,6 +125,8 @@ import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
+import iran_storage_scope as iran_storage
+import iran_hub_scope as iran_hub
 import araz_org_scope as araz_org
 import araz_infra_scope as araz_infra
 import aeza_sales_scope as aeza_sales
@@ -315,6 +317,8 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        flow_health.RELEASE,
                                        birthday_live.RELEASE,
                                        urmia_otp.RELEASE,
+                                       iran_storage.RELEASE,
+                                       iran_hub.RELEASE,
                                        araz_org.RELEASE,
                                        araz_infra.RELEASE,
                                        aeza_sales.RELEASE,

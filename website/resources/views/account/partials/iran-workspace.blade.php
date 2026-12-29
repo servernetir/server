@@ -1,6 +1,12 @@
 @php
   $irImages = $osList->concat($appList)->unique('key')->values();
-  $irCurrent = \App\Services\Customer\CloudPublicLabel::safe($irImages->firstWhere('key', $inst->image_key)?->label, 'سیستم‌عامل فعلی');
+  $irTitle = static function ($image) {
+      if (!$image) { return null; }
+      $label = \App\Services\Customer\CloudPublicLabel::safe($image->label, 'سیستم‌عامل');
+      $family = ['ubuntu'=>'Ubuntu', 'debian'=>'Debian', 'fedora'=>'Fedora', 'centos'=>'CentOS', 'rocky'=>'Rocky Linux', 'windows'=>'Windows Server'][$image->family ?? ''] ?? '';
+      return $family && preg_match('/^[0-9]/', (string) $label) ? $family.' '.$label : $label;
+  };
+  $irCurrent = $irTitle($irImages->firstWhere('key', $inst->image_key));
   $irCanInstall = !$irLocked && !empty($reinstallToken) && ($caps['rebuild'] ?? false) && $irImages->isNotEmpty();
 @endphp
 <style>
@@ -55,7 +61,7 @@
           <div class="snh-grid">
             @foreach($irImages as $irImage)
               <label class="snh-choice"><input type="radio" name="image" value="{{ $irImage->key }}" required>
-                <span><b dir="ltr">{{ \App\Services\Customer\CloudPublicLabel::safe($irImage->label, 'Linux') }}</b>
+                <span><b dir="ltr">{{ $irTitle($irImage) }}</b>
                 @if($inst->image_key === $irImage->key)<small style="display:block">نسخهٔ فعلی</small>@endif</span>
               </label>
             @endforeach
