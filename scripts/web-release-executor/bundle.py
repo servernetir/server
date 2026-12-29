@@ -169,6 +169,7 @@ import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
+import araz_infra_scope as araz_infra
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -471,6 +472,7 @@ PROFILE_NAMES = {
     flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
     birthday_live.RELEASE: birthday_live.RELEASE + '-profile.json',
     urmia_otp.RELEASE: urmia_otp.RELEASE + '-profile.json',
+    araz_infra.RELEASE: araz_infra.RELEASE + '-profile.json',
     customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
     managed_cloud_ledger.RELEASE: managed_cloud_ledger.RELEASE + '-profile.json',
     visitor_language.RELEASE: visitor_language.RELEASE + '-profile.json',
@@ -667,6 +669,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      flow_health.RELEASE,
                                      birthday_live.RELEASE,
                                      urmia_otp.RELEASE,
+                                     araz_infra.RELEASE,
                                      customer_crm.RELEASE,
                                      managed_cloud_ledger.RELEASE,
                                      visitor_language.RELEASE,
@@ -986,6 +989,8 @@ def profile(release=RELEASE):
         require(birthday_live.matches(enrolled, birthday_live.PROFILE_DIGEST), 'invalid_birthday_live_profile')
     if release == urmia_otp.RELEASE:
         require(urmia_otp.matches(enrolled, urmia_otp.PROFILE_DIGEST), 'invalid_urmia_otp_profile')
+    if release == araz_infra.RELEASE:
+        require(araz_infra.matches(enrolled, araz_infra.PROFILE_DIGEST), 'invalid_araz_infra_profile')
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST), 'invalid_customer_crm_profile')
     if release == managed_cloud_ledger.RELEASE:
@@ -1770,6 +1775,10 @@ def validate_scope(rows, enrolled):
         require(urmia_otp.matches(enrolled, urmia_otp.PROFILE_DIGEST) and urmia_otp.matches(rows, urmia_otp.ROWS_DIGEST),
                 'invalid_urmia_otp_scope')
         return
+    if release == araz_infra.RELEASE:
+        require(araz_infra.matches(enrolled, araz_infra.PROFILE_DIGEST) and araz_infra.matches(rows, araz_infra.ROWS_DIGEST),
+                'invalid_araz_infra_scope')
+        return
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST) and customer_crm.matches(rows, customer_crm.ROWS_DIGEST),
                 'invalid_customer_crm_scope')
@@ -2386,6 +2395,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == urmia_otp.RELEASE:
         require(urmia_otp.matches(overlays, urmia_otp.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_urmia_otp_overlays')
+    if enrolled['release'] == araz_infra.RELEASE:
+        require(araz_infra.matches(overlays, araz_infra.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_araz_infra_overlays')
     if enrolled['release'] == customer_crm.RELEASE:
         require(customer_crm.matches(overlays, customer_crm.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_customer_crm_overlays')
