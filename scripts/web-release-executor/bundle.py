@@ -173,6 +173,8 @@ import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
+import iran_storage_scope as iran_storage
+import iran_hub_scope as iran_hub
 import araz_infra_scope as araz_infra
 import aeza_sales_scope as aeza_sales
 import customer_crm_scope as customer_crm
@@ -481,6 +483,8 @@ PROFILE_NAMES = {
     flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
     birthday_live.RELEASE: birthday_live.RELEASE + '-profile.json',
     urmia_otp.RELEASE: urmia_otp.RELEASE + '-profile.json',
+    iran_storage.RELEASE: iran_storage.RELEASE + '-profile.json',
+    iran_hub.RELEASE: iran_hub.RELEASE + '-profile.json',
     araz_infra.RELEASE: araz_infra.RELEASE + '-profile.json',
     aeza_sales.RELEASE: aeza_sales.RELEASE + '-profile.json',
     customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
@@ -683,6 +687,8 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      flow_health.RELEASE,
                                      birthday_live.RELEASE,
                                      urmia_otp.RELEASE,
+                                     iran_storage.RELEASE,
+                                     iran_hub.RELEASE,
                                      araz_infra.RELEASE,
                                      aeza_sales.RELEASE,
                                      customer_crm.RELEASE,
@@ -1012,6 +1018,10 @@ def profile(release=RELEASE):
         require(birthday_live.matches(enrolled, birthday_live.PROFILE_DIGEST), 'invalid_birthday_live_profile')
     if release == urmia_otp.RELEASE:
         require(urmia_otp.matches(enrolled, urmia_otp.PROFILE_DIGEST), 'invalid_urmia_otp_profile')
+    if release == iran_storage.RELEASE:
+        require(iran_storage.matches(enrolled, iran_storage.PROFILE_DIGEST), 'invalid_iran_storage_profile')
+    if release == iran_hub.RELEASE:
+        require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST), 'invalid_iran_hub_profile')
     if release == araz_infra.RELEASE:
         require(araz_infra.matches(enrolled, araz_infra.PROFILE_DIGEST), 'invalid_araz_infra_profile')
     if release == aeza_sales.RELEASE:
@@ -1816,6 +1826,14 @@ def validate_scope(rows, enrolled):
         require(urmia_otp.matches(enrolled, urmia_otp.PROFILE_DIGEST) and urmia_otp.matches(rows, urmia_otp.ROWS_DIGEST),
                 'invalid_urmia_otp_scope')
         return
+    if release == iran_storage.RELEASE:
+        require(iran_storage.matches(enrolled, iran_storage.PROFILE_DIGEST) and iran_storage.matches(rows, iran_storage.ROWS_DIGEST),
+                'invalid_iran_storage_scope')
+        return
+    if release == iran_hub.RELEASE:
+        require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST) and iran_hub.matches(rows, iran_hub.ROWS_DIGEST),
+                'invalid_iran_hub_scope')
+        return
     if release == araz_infra.RELEASE:
         require(araz_infra.matches(enrolled, araz_infra.PROFILE_DIGEST) and araz_infra.matches(rows, araz_infra.ROWS_DIGEST),
                 'invalid_araz_infra_scope')
@@ -2452,6 +2470,12 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == urmia_otp.RELEASE:
         require(urmia_otp.matches(overlays, urmia_otp.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_urmia_otp_overlays')
+    if enrolled['release'] == iran_storage.RELEASE:
+        require(iran_storage.matches(overlays, iran_storage.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_iran_storage_overlays')
+    if enrolled['release'] == iran_hub.RELEASE:
+        require(iran_hub.matches(overlays, iran_hub.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_iran_hub_overlays')
     if enrolled['release'] == araz_infra.RELEASE:
         require(araz_infra.matches(overlays, araz_infra.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_araz_infra_overlays')
