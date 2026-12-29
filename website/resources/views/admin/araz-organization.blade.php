@@ -158,6 +158,7 @@
                 </div>
             </div>
             <div class="row">
+                <a class="ao-link primary" href="{{ route('admin.araz-org',['marketing'=>1]) }}">بازاریابی و تأیید پست‌ها</a>
                 <a class="ao-link" href="#ao-jobs">پیگیری مأموریت‌ها</a>
                 <form method="post" action="{{ $postUrl }}">
                     @csrf

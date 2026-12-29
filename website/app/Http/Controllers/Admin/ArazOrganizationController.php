@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\ArazOrg\{Board,Evidence,Roster,Trends};
+use App\Services\ArazOrg\{Board,Evidence,Marketing,Roster,Trends};
 use App\Services\Mcp\AdminAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,6 +19,24 @@ final class ArazOrganizationController
     {
         $this->owner($request);
         $s=$board->read();
+        if ($request->query('marketing')==='1') {
+            $all=Marketing::inspect($s);
+            $item=$request->query('item','brand');
+            abort_unless(is_string($item) && isset($all[$item]),404);
+            if ($request->has('asset')) {
+                $asset=$request->query('asset');
+                abort_unless(is_string($asset),404);
+                return Marketing::file($board,$s,$item,$asset);
+            }
+            $tasks=array_filter($s['jobs'],fn($j)=>($j['marketing_item']??null)===$item);
+            $observations=[$trends->forRole('social'),$trends->forRole('media')];
+            $m=$s['marketing']??[];
+            $style=Marketing::style($s);
+            $stamp=Marketing::stamp($s,$item,$all[$item]);
+            $active=$s['active'] && Board::enabled($s,'social') && Board::enabled($s,'media');
+            return response()->view('admin.araz-marketing',compact('all','item','tasks','observations','m','style','stamp','active'))
+                ->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow');
+        }
         $roles=Roster::roles();
         $recent=array_filter($s['jobs'],fn($j)=>$j['at']>=time()-30*86400);
         $held=[];
@@ -94,6 +112,22 @@ final class ArazOrganizationController
     public function action(Request $request,Board $board)
     {
         $this->owner($request);
+        if ($request->input('action')==='marketing') {
+            $d=$request->validate(Marketing::rules());
+            $owner=(int)$request->user('web')->getAuthIdentifier();
+            $id=$board->transact(fn(&$s)=>Marketing::change($board,$s,$d,$owner));
+            $message=match ($d['op']) {
+                'approve'=>'تأیید شما برای همین نسخه ثبت شد. چیزی منتشر نشد.',
+                'save'=>'نسخهٔ جدید ذخیره شد. تأییدهای وابسته نیاز به بازبینی دارند.',
+                'assign'=>'مأموریت در صف نیلا و درسا ثبت شد. آراز پیشنهادها را بازبینی می‌کند.',
+                'withdrawn'=>'تأیید پس گرفته شد. نسخه‌های وابسته نیاز به بازبینی دارند.',
+                'measure'=>'نتیجهٔ گزارش‌شده ثبت شد. دفتر مالی تغییر نکرد.',
+                'reset'=>'ترجیحات فعال پاک شدند. تاریخچهٔ خصوصی حفظ شد.',
+                'clone'=>'پیش‌نویس مستقل بدون فایل و تأیید ایجاد شد.',
+                default=>'نظر شما در پروندهٔ خصوصی ثبت شد.',
+            };
+            return redirect()->route('admin.araz-org',['marketing'=>1,'item'=>$id])->with('org_status',$message);
+        }
         $data=$request->validate([
             'action'=>'required|in:start,pause,enable,disable,schedule,dispatch,review,cancel,refresh,reconcile',
             'role'=>['required_if:action,enable,disable,schedule,dispatch','string',Rule::in([...array_keys(Roster::TEAM),'auto'])],
