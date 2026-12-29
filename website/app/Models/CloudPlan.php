@@ -206,6 +206,7 @@ class CloudPlan extends Model
             $off[] = 'vpstc';
         }
 
+        \App\Services\Cloud\AezaSalesBudget::restrict($q);
         $unverifiedPrices = \App\Services\Cloud\CloudPricingSnapshot::excludedPlanIds();
         $gpuSales = app(RobotGpuSales::class);
         $gpuProof = $gpuSales->enabled() ? $gpuSales->pricingProof() : '';
@@ -313,6 +314,9 @@ class CloudPlan extends Model
      */
     public function blockedReason(): ?string
     {
+        if (\App\Services\Cloud\AezaSalesBudget::blocked($this)) {
+            return 'off';
+        }
         if ($this->isRobotGpu()) {
             $sales = app(RobotGpuSales::class);
             if (! $sales->enabled()) {
