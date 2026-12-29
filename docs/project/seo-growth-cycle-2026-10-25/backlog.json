@@ -4263,6 +4263,22 @@
         "monitoring": "Compare localized Google search clicks after recrawl and actual completed orders separately.",
         "rollback": "Keep both private attempts and operator backups. Recheck current hashes. Roll back vps-pair with the shared operator, activate its before phase and check HTTP. Only then roll back vps-picker if necessary and repeat both-pool and public verification.",
         "private_brain": "not_written_no_authorized_target"
+      },
+      {
+        "run_id": "growth-20261229-1244-owner-round-7",
+        "task_id": null,
+        "base_sha": "3a3ea5ec9ead125a465bada9ab8ec24e5fe3eae9",
+        "release_pr": 1383,
+        "release_merge": "11e5debc4f7c1b52371740ebda10e92d2e6b94d2",
+        "release": "search-growth-20261229-r4",
+        "completed_at_utc": "2026-12-29T13:13:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Hourly rental pages for RTX 3090, RTX 4090, RTX 5090 and RTX A6000 in seven languages, priced from the order catalogue. No numbered backlog task.",
+        "follow_up": "Search impressions of the card pages, first-visit render time, breadcrumbs on remaining public pages.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
