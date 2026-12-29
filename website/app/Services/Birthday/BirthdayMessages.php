@@ -40,6 +40,7 @@ class BirthdayMessages
         if ($hour < config('birthday_rewards.sms_from_hour', 9) || $hour >= config('birthday_rewards.sms_until_hour', 21)) {
             return 'waiting_hours';
         }
+        if (! app(BirthdayCosts::class)->available()) return 'waiting_cost';
         $payload = DB::transaction(function () use ($reward) {
             // Same customer-before-reward lock order as reward issuance.
             $customer = Customer::whereKey($reward->customer_id)->lockForUpdate()->firstOrFail();
@@ -52,7 +53,7 @@ class BirthdayMessages
                 return null;
             }
             $preference = MarketingPreference::where('customer_id', $customer->id)->first();
-            if (! $customer->isActive() || ! $customer->phone_verified_at
+            if ($r->starts_at->isFuture() || ! $customer->isActive() || ! $customer->phone_verified_at
                 || ! preg_match('/^(?:\+98|0098|0)9\d{9}$/D', (string) $customer->phone)
                 || ! $preference || $preference->consent !== 'granted' || $preference->suppressed) {
                 $r->update(['sms_status' => 'blocked_consent']);
@@ -61,17 +62,20 @@ class BirthdayMessages
             $r->update(['sms_status' => 'processing', 'sms_attempted_at' => now(),
                 'sms_pattern_reference' => Setting::get('birthday_pattern_reference')]);
 
-            return [$r->id, $customer->id];
+            return [$r->id, $customer->id, $customer->phone];
         }, 5);
         if (! $payload) {
             return 'blocked';
         }
-        [$id, $customerId] = $payload;
+        [$id, $customerId, $originalPhone] = $payload;
         try {
             // Recheck opt-out immediately before transport. No free-text fallback and no blind retry.
             $customer = Customer::findOrFail($customerId);
             $preference = MarketingPreference::where('customer_id', $customerId)->first();
-            if (! $this->ready() || ! $customer->isActive() || ! $preference
+            $fresh = BirthdayReward::findOrFail($id);
+            if (! $this->ready() || ! $customer->isActive() || ! $preference || $fresh->revoked_at
+                || $fresh->expires_at->lte(now()->addMinutes(30)) || !$customer->phone_verified_at
+                || $customer->phone !== $originalPhone
                 || $preference->consent !== 'granted' || $preference->suppressed) {
                 BirthdayReward::whereKey($id)->update(['sms_status' => 'blocked_consent']);
                 return 'blocked_consent';

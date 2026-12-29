@@ -16,7 +16,51 @@ use Illuminate\Support\Facades\Schema;
 
 class BirthdayCosts
 {
-    /** Every result is a landed supplier cost for this exact line/cycle, never a reverse markup guess. */
+    // Require a recent supplier tariff on the matching cycle. A derived
+    // monthly/720 approximation never authorizes an hourly discount.
+    public function eligiblePlan(CloudPlan $plan, bool $hourly, ?\DateTimeInterface $at = null): bool
+    {
+        $at ??= now();
+        $provider = (string) $plan->provider;
+        if (! $hourly && $plan->provider === 'lightnode' && !$this->monthlyCents($plan)) return false;
+        if (!$plan->is_active || $plan->admin_disabled || !$plan->synced_at
+            || $plan->synced_at->isFuture() || $plan->synced_at->getTimestamp() < $at->getTimestamp() - 86400
+            || (int) $plan->setup_eur_cents !== 0 || $plan->cost_eur_cents < 1
+            || !in_array($provider, $hourly ? ['hetzner', 'lightnode', 'salad'] : ['hetzner', 'lightnode'], true)
+            || ($hourly && $plan->cost_hour_eur_micro < 1)
+            || in_array((int) $plan->id, CloudPricingSnapshot::excludedPlanIds(), true)) return false;
+        $snap = app(CloudPricingSnapshot::class);
+        return $snap->current($provider) && !in_array($provider, $snap->excludedProviders(), true);
+    }
+
+    public function monthlyCents(CloudPlan $plan): int
+    {
+        $base = (int) $plan->cost_eur_cents;
+        if ($plan->provider !== 'lightnode') return $base;
+        $hour = (int) $plan->cost_hour_eur_micro;
+        if ($hour < 1 || $hour > 1000000000) return 0;
+        // A rolling customer month can span two supplier billing periods.
+        $hours = \App\Services\Cloud\LightNodePublicPricing::CALENDAR_MONTH_RESERVE_HOURS;
+        return max($base, intdiv($hour * $hours + 9999, 10000));
+    }
+
+    public function example(): ?CloudPlan
+    {
+        foreach (CloudPlan::sellable()->whereIn('provider', ['lightnode', 'hetzner'])
+            ->where('synced_at', '>=', now()->subDay())->whereColumn('price_eur_cents', '>', 'cost_eur_cents')
+            ->orderBy('price_irt')->limit(50)->get() as $plan) {
+            if ($this->eligiblePlan($plan, false)
+                && ($amount = $this->convert($this->monthlyCents($plan), 'EUR', 'IRT'))
+                && $plan->price_irt > $amount) return $plan;
+        }
+        return null;
+    }
+
+    public function available(): bool
+    {
+        return $this->example() !== null;
+    }
+
     public function forLine(Invoice $invoice, InvoiceItem $item): ?array
     {
         if ($item->quantity < 1 || $item->quantity > 1000) {
@@ -48,15 +92,17 @@ class BirthdayCosts
         if ($service->cloud_plan_id && $primary) {
             $plan = CloudPlan::find($service->cloud_plan_id);
             $months = Service::monthsIn((string) $service->cycle);
-            if (! $plan || $months < 1 || $months > 36 || $item->quantity !== 1
-                || array_filter((array) $service->cloud_addons)
+            if (! $plan || !$this->eligiblePlan($plan, false) || !in_array($service->cycle, ['monthly', 'quarterly', 'semiannual', 'yearly'], true)
+                || ($ctx['billing_cycle'] ?? '') !== $service->cycle || (int)($ctx['cloud_plan_id'] ?? 0) !== $plan->id
+                || $months < 1 || $months > 36 || $item->quantity !== 1
+                || array_filter((array) $service->cloud_addons) || filled(data_get($service->provision_meta, 'application'))
                 || ! app(CloudPricingSnapshot::class)->current((string) $plan->provider)
                 || (int) $plan->cost_eur_cents < 1) {
                 return null;
             }
-            $amount = $this->convert((int) $plan->cost_eur_cents * $months, 'EUR', $invoice->currency_code);
+            $amount = $this->convert($this->monthlyCents($plan) * $months, 'EUR', $invoice->currency_code);
             return $amount ? ['amount' => $amount, 'currency' => $invoice->currency_code, 'source' => 'cloud_plan_landed_cost',
-                'cloud_plan_id' => $plan->id, 'cycle' => $service->cycle, 'as_of' => now()->toIso8601String()] : null;
+                'cloud_plan_id' => $plan->id, 'cycle' => $service->cycle, 'native_eur_cents' => $this->monthlyCents($plan) * $months, 'as_of' => $plan->synced_at->toIso8601String()] : null;
         }
         $id = (int) ($ctx['product_id'] ?? $ctx['birthday_product_id'] ?? 0);
         $product = $id > 0 ? Product::find($id) : null;

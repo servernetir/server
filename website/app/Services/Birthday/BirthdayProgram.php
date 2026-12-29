@@ -45,7 +45,7 @@ class BirthdayProgram
             return $current;
         }
         $local = now()->setTimezone(config('birthday_rewards.timezone', 'Asia/Tehran'));
-        if (! app(CampaignAudience::class)->birthday($customer, $local)) {
+        if ($local->hour < 9 || ! app(CampaignAudience::class)->birthday($customer, $local)) {
             return null;
         }
 
@@ -71,14 +71,15 @@ class BirthdayProgram
                 return null;
             }
             $profile = $fresh->defaultProfile();
-            if (! $profile?->birth_date) {
+            if (! $profile?->birth_date || ! $profile->is_default || $profile->status !== 'verified') {
                 return null;
             }
 
+            $start = now();
             return BirthdayReward::create([
                 'customer_id' => $fresh->id, 'cycle_year' => $year, 'calendar' => $calendar,
                 'profile_fingerprint' => hash('sha256', $profile->id.':'.$profile->birth_date->toDateString()),
-                'starts_at' => now(), 'expires_at' => now()->addHours(24), 'sms_status' => 'pending_pattern',
+                'starts_at' => $start, 'expires_at' => $start->copy()->addHours(24), 'sms_status' => 'pending_pattern',
             ]);
         }, 5);
     }

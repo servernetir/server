@@ -186,7 +186,7 @@ class BirthdayInvoices
                 return;
             }
             $items = $i->items()->orderBy('id')->get();
-            if ($items->isEmpty() || $items->sum('line_total') !== $i->subtotal || $items->sum('tax_amount') !== $i->tax
+            if ($i->total !== $i->subtotal + $i->tax || $items->isEmpty() || $items->sum('line_total') !== $i->subtotal || $items->sum('tax_amount') !== $i->tax
                 || $items->sum('discount') !== 0) {
                 return;
             }
