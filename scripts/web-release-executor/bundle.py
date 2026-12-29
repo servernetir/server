@@ -176,6 +176,7 @@ import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
 import iran_storage_scope as iran_storage
+import iran_edge_scope as iran_edge
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
 import araz_insight_scope as araz_insight
@@ -494,6 +495,7 @@ PROFILE_NAMES = {
     birthday_live.RELEASE: birthday_live.RELEASE + '-profile.json',
     urmia_otp.RELEASE: urmia_otp.RELEASE + '-profile.json',
     iran_storage.RELEASE: iran_storage.RELEASE + '-profile.json',
+    iran_edge.RELEASE: iran_edge.RELEASE + '-profile.json',
     iran_hub.RELEASE: iran_hub.RELEASE + '-profile.json',
     iran_offers.RELEASE: iran_offers.RELEASE + '-profile.json',
     araz_insight.RELEASE: araz_insight.RELEASE + '-profile.json',
@@ -706,6 +708,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      birthday_live.RELEASE,
                                      urmia_otp.RELEASE,
                                      iran_storage.RELEASE,
+                                     iran_edge.RELEASE,
                                      iran_hub.RELEASE,
                                      iran_offers.RELEASE,
                                      araz_insight.RELEASE,
@@ -1048,6 +1051,8 @@ def profile(release=RELEASE):
         require(urmia_otp.matches(enrolled, urmia_otp.PROFILE_DIGEST), 'invalid_urmia_otp_profile')
     if release == iran_storage.RELEASE:
         require(iran_storage.matches(enrolled, iran_storage.PROFILE_DIGEST), 'invalid_iran_storage_profile')
+    if release == iran_edge.RELEASE:
+        require(iran_edge.matches(enrolled, iran_edge.PROFILE_DIGEST), 'invalid_iran_edge_profile')
     if release == iran_hub.RELEASE:
         require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST), 'invalid_iran_hub_profile')
     if release == iran_offers.RELEASE:
@@ -1878,6 +1883,10 @@ def validate_scope(rows, enrolled):
         require(iran_storage.matches(enrolled, iran_storage.PROFILE_DIGEST) and iran_storage.matches(rows, iran_storage.ROWS_DIGEST),
                 'invalid_iran_storage_scope')
         return
+    if release == iran_edge.RELEASE:
+        require(iran_edge.matches(enrolled, iran_edge.PROFILE_DIGEST) and iran_edge.matches(rows, iran_edge.ROWS_DIGEST),
+                'invalid_iran_edge_scope')
+        return
     if release == iran_hub.RELEASE:
         require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST) and iran_hub.matches(rows, iran_hub.ROWS_DIGEST),
                 'invalid_iran_hub_scope')
@@ -2551,6 +2560,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == iran_storage.RELEASE:
         require(iran_storage.matches(overlays, iran_storage.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_iran_storage_overlays')
+    if enrolled['release'] == iran_edge.RELEASE:
+        require(iran_edge.matches(overlays, iran_edge.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_iran_edge_overlays')
     if enrolled['release'] == iran_hub.RELEASE:
         require(iran_hub.matches(overlays, iran_hub.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_iran_hub_overlays')

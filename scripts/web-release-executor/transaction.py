@@ -114,6 +114,7 @@ import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import urmia_otp_scope as urmia_otp
 import iran_storage_scope as iran_storage
+import iran_edge_scope as iran_edge
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
 import araz_insight_scope as araz_insight
@@ -611,6 +612,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_urmia_otp_transaction_scope')
     if release == iran_storage.RELEASE and not iran_storage.matches(rows, iran_storage.ROWS_DIGEST):
         raise ReleaseError('invalid_iran_storage_transaction_scope')
+    if release == iran_edge.RELEASE and not iran_edge.matches(rows, iran_edge.ROWS_DIGEST):
+        raise ReleaseError('invalid_iran_edge_transaction_scope')
     if release == iran_hub.RELEASE and not iran_hub.matches(rows, iran_hub.ROWS_DIGEST):
         raise ReleaseError('invalid_iran_hub_transaction_scope')
     if release == iran_offers.RELEASE and not iran_offers.matches(rows, iran_offers.ROWS_DIGEST):
