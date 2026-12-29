@@ -1,0 +1,1 @@
+{"website/app/Services/ExchangeRate.php":{"source_sha256":"80af2b400ed55a53f67533847ba5348643e4fa1f19c5c50b7e69f70805d0fe07","proposed_sha256":"40e57a3310a82eb068c29b9fd42ba772a7d1e8c38662c6baae451d884604bdad","edits":[{"old":"|| ! $this->validStoredRate($row, $currency)) {","new":"|| ! $this->verifiedThisSecond($row, $currency)) {","count":1}]}}

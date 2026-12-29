@@ -446,7 +446,7 @@ class ExchangeRate
         }
         try {
             $row = json_decode((string) Setting::get('fx_last_'.strtolower($currency)), true);
-            if (! is_array($row) || ! $this->validStoredRate($row, $currency)) {
+            if (! is_array($row) || ! $this->verifiedThisSecond($row, $currency)) {
                 return null;
             }
 
