@@ -1,3 +1,4 @@
+۲۹ دسامبر ۲۰۲۶ · [دسترس‌پذیری فیلترها و کادرهای گزارش سئو](../../scripts/releases/tool-labels-20261229/README.md)
 ۲۹ دسامبر ۲۰۲۶ · [دقت گزارش سئو و سطح تیترهای مشترک](../../scripts/releases/tool-accuracy-20261229/README.md)
 ۲۹ دسامبر ۲۰۲۶ · [استعلام دامنه، راهنمای سئو و وسط‌چینی عناوین](../../scripts/releases/tool-insights-20261229/README.md)
 
