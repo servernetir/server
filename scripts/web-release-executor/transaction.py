@@ -152,6 +152,7 @@ import license_panel_scope as license_panel
 import license_sales_scope as license_sales
 import health_recovery_scope as health_recovery
 import guide_return_links_scope as guide_return_links
+import discord_guide_scope as discord_guide
 import ai_showcase_scope as ai_showcase
 import ai_locales_scope as ai_locales
 import birthday_card_scope as birthday_card
@@ -442,6 +443,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_health_recovery_transaction_scope')
     if release == guide_return_links.RELEASE and not guide_return_links.matches(rows, guide_return_links.ROWS_DIGEST):
         raise ReleaseError('invalid_guide_return_links_transaction_scope')
+    if release == discord_guide.RELEASE and not discord_guide.matches(rows, discord_guide.ROWS_DIGEST):
+        raise ReleaseError('invalid_discord_guide_transaction_scope')
     if release == ai_showcase.RELEASE and not ai_showcase.matches(rows, ai_showcase.ROWS_DIGEST):
         raise ReleaseError('invalid_ai_showcase_transaction_scope')
     if release == ai_locales.RELEASE and not ai_locales.matches(rows, ai_locales.ROWS_DIGEST):
