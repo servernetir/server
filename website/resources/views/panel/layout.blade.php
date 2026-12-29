@@ -50,6 +50,7 @@
           <button type="button" class="pnl-nav-close" id="pnl-close">{{ __('ui.close') }}</button>
 
           <nav class="pnl-nav">
+            @include('partials.iran-edge-links', ['edgePlace'=>'panel'])
             @foreach($pnlNav as $group)
               @if(!empty($group['label']))
                 <div class="pnl-nav-sep">{{ $group['label'] }}</div>

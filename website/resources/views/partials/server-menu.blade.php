@@ -4,6 +4,7 @@
 @endphp
 <div class="server-menu" data-server-menu>
   <div class="sm-main">
+    @include('partials.iran-edge-links', ['edgePlace'=>'menu'])
     <div class="sm-heading"><h3>{{ __('server-menu.choose') }}</h3><span>{{ __('server-menu.all_visible') }}</span></div>
     @if(!empty($serverMenu['auction']))
       @include('partials.server-auction-link', ['smAuction' => $serverMenu['auction']])
