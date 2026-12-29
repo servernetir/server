@@ -39,7 +39,7 @@ test('seven hourly and country catalogues retain filters and exact checkout targ
                 const rows = catalogue.locator('[data-vps-row]');
                 const pageTotal = hourly ? 60 : 12;
                 assert.equal(await rows.count(),8,language+' '+slug+' '+JSON.stringify({errors, assets:await page.locator('script[src*="vps-catalog"],script[src*="hourly-explorer"]').evaluateAll(es=>es.map(e=>e.src.split('?')[0]))}));
-                for (const width of [1920,1280,1024,390,320]) {
+                for (const width of [1920,1440,1366,1280,1024,768,390,320]) {
                     await page.setViewportSize({width, height:860});
                     const snap = await page.evaluate(async hourly => {
                         await document.fonts.ready;
@@ -115,7 +115,7 @@ test('seven hourly and country catalogues retain filters and exact checkout targ
                 await page.locator('[data-hourly-compare]').first().check();
                 assert.equal(await page.locator('#hourly-compare-cards article').count(),1);
             }
-            console.log(language,'verified 2 pages at 5 widths');
+            console.log(language,'verified 2 pages at 8 widths');
         }
         assert.deepEqual(errors,[]);
     } finally {

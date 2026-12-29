@@ -38,13 +38,22 @@
 .vpsc-table tbody td:nth-child(2)>span{display:flex;align-items:center;gap:7px}
 .vpsc-table .vpsc-price b{color:var(--text)}
 .vpsc-table tbody tr:hover .vpsc-price b{color:var(--cyan)}
-@media(min-width:1201px){
-  .vpsc-catalog .vpsc-table{table-layout:auto;min-width:0}
+@media(min-width:1366px){
+  .vpsc-catalog .vpsc-table{table-layout:fixed;min-width:0}
+  .vpsc-catalog .vpsc-table :is(th,td){overflow-wrap:anywhere;white-space:normal;min-width:0}
+  .vpsc-table thead th:nth-child(1){width:11%}
+  .vpsc-table thead th:nth-child(2){width:13%}
+  .vpsc-table thead th:nth-child(3){width:7%}
+  .vpsc-table thead th:nth-child(4){width:7%}
+  .vpsc-table thead th:nth-child(5){width:10%}
+  .vpsc-table thead th:nth-child(6){width:15%}
+  .vpsc-table thead th:nth-child(7),.vpsc-table thead th:nth-child(8){width:11%}
+  .vpsc-catalog .vpsc-table .btn{padding-inline:8px;min-width:0;max-width:100%;overflow-wrap:anywhere}
   .vpsc-table :is(th,td){padding:14px clamp(8px, .8vw, 17px)}
   .vpsc-table .vpsc-price{white-space:normal;min-width:94px}
   .vpsc-toolbar small{display:none}
 }
-@media(max-width:1200px){
+@media(max-width:1365px){
   .vpsc-catalog .vpsc-table-wrap{background:none;border:0;overflow:visible}
   .vpsc-catalog .vpsc-table{display:block;min-width:0;width:100%;background:none}
   .vpsc-catalog .vpsc-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
