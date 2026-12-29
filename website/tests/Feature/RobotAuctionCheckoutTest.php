@@ -31,6 +31,12 @@ final class RobotAuctionCheckoutTest extends TestCase
         Mail::fake();
         Http::preventStrayRequests();
         Http::fake(function ($request) {
+            if (str_ends_with($request->url(), '/request.json')) {
+                return Http::response(['data'=>['code'=>100,'authority'=>'A00000000000000000000000000000000001','fee'=>0],'errors'=>[]]);
+            }
+            if (str_ends_with($request->url(), '/verify.json')) {
+                return Http::response(['data'=>['code'=>100,'ref_id'=>777,'fee'=>0],'errors'=>[]]);
+            }
             if ($request->method() !== 'GET') {
                 $this->posts++;
                 if (str_ends_with($request->url(), '/order/server_market/transaction')) {
@@ -198,5 +204,109 @@ final class RobotAuctionCheckoutTest extends TestCase
         app(\App\Services\Cloud\RobotFulfillment::class)->advance($s,true);
         self::assertSame(1,$this->posts);
         self::assertSame('paid',$s->invoices()->sole()->status);
+    }
+
+    private function shortfall(int $balance = 4553914): array
+    {
+        $this->buyer->profiles()->delete();
+        app(Wallet::class)->debit($this->buyer->id,'IRT',self::FUNDS-$balance,'fixture',null);
+        [$url,$data] = $this->consent();
+        $page = $this->get($url)->assertOk()->assertViewHas('online',true)->assertSee('id="sr-order"',false);
+        $total = $page->viewData('total');
+        self::assertSame($total-$balance, $page->viewData('due'));
+        $this->post($url,$data)->assertRedirect()->assertSessionHasNoErrors();
+        $this->post($url,$data)->assertRedirect();
+        $bill = $this->buyer->invoices()->sole();
+        self::assertSame('topup',$bill->kind);
+        self::assertNull($bill->service_id);
+        self::assertSame($total-$balance, $bill->total);
+        self::assertSame('unpaid',$bill->status);
+        self::assertSame($balance, app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(0,Service::count());
+        self::assertSame(0,$this->posts);
+        $this->get(route('account.invoice',$bill,false))->assertOk()->assertSee('data-robot-funding',false);
+        $registry = new \App\Services\Payment\GatewayRegistry();
+        $registry->register(new \App\Services\Payment\ZarinPalGateway('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',sandbox:false));
+        $gateway = new \App\Services\Payment\PaymentService($registry);
+        $out = $gateway->begin($bill,'zarinpal',\Illuminate\Http\Request::create('/'));
+        self::assertTrue($out->ok, (string)$out->error);
+        self::assertSame($bill->total,(int)$out->payment->amount);
+        return [$bill,$gateway,$out->payment,['Status'=>'OK','Authority'=>$out->payment->external_ref],$total];
+    }
+
+    public function test_unverified_buyer_online_shortfall_rechecks_and_submits_only_once(): void
+    {
+        [$bill,$gateway,$payment,$callback,$total] = $this->shortfall();
+        self::assertTrue($gateway->settle($payment,$callback)->ok);
+        self::assertTrue($gateway->settle($payment->fresh(),$callback)->ok);
+        \App\Services\Cloud\RobotCheckout::settled($bill->id);
+        $s = Service::sole();
+        $invoice = $s->invoices()->sole();
+        self::assertSame('paid',$bill->refresh()->status);
+        self::assertSame('ordered',$bill->supplier_quote['state']);
+        self::assertSame($invoice->id,$bill->supplier_quote['service_invoice']);
+        self::assertSame($total,(int)$invoice->paid);
+        self::assertSame('awaiting_provision',$s->status);
+        self::assertSame('running',$s->provision_status);
+        self::assertNull($s->activated_at);
+        self::assertNull($s->next_due_at);
+        self::assertSame((int)$this->buyer->id,(int)$s->customer_id);
+        self::assertSame(0,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(1,$this->posts);
+        $this->get(route('account.invoice',$bill,false))->assertOk()->assertSee('/account/servers',false);
+        $this->receipt = 'cancelled';
+        app(\App\Services\Cloud\RobotFulfillment::class)->advance($s);
+        self::assertSame($total,app(Wallet::class)->availableOf($this->buyer->id));
+    }
+
+    public function test_failed_payment_never_creates_any_order_or_debits_wallet(): void
+    {
+        [$bill,$gateway,$payment,$callback] = $this->shortfall(0);
+        $callback['Status'] = 'NOK';
+        self::assertFalse($gateway->settle($payment,$callback)->ok);
+        \App\Services\Cloud\RobotCheckout::recover();
+        self::assertSame(0,Service::count());
+        self::assertSame('unpaid',$bill->refresh()->status);
+        self::assertSame(0,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(0,$this->posts);
+    }
+
+    public function test_price_change_after_gateway_redirect_only_credits_the_correct_wallet(): void
+    {
+        [$bill,$gateway,$payment,$callback,$total] = $this->shortfall();
+        $this->rental = '86.0000';
+        self::assertTrue($gateway->settle($payment,$callback)->ok);
+        self::assertSame('credit_only',$bill->refresh()->supplier_quote['state']);
+        self::assertSame(0,Service::count());
+        self::assertSame($total,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(0,$this->posts);
+    }
+
+    public function test_late_payment_cannot_purchase_a_server(): void
+    {
+        [$bill,$gateway,$payment,$callback,$total] = $this->shortfall(0);
+        $this->travel(16)->minutes();
+        self::assertTrue(\App\Services\Cloud\RobotCheckout::closed($bill));
+        self::assertTrue($gateway->settle($payment,$callback)->ok);
+        self::assertSame('credit_only',$bill->refresh()->supplier_quote['state']);
+        self::assertSame(0,Service::count());
+        self::assertSame($total,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(0,$this->posts);
+    }
+
+    public function test_unverified_profile_can_pay_with_existing_credit_and_support_holds_still_apply(): void
+    {
+        $this->buyer->profiles()->update(['status'=>'draft','verified_at'=>null]);
+        [$url,$data] = $this->consent();
+        Setting::put('purchase_review_ticket_'.$this->buyer->id,'hold');
+        $this->get($url)->assertOk()->assertViewHas('eligible',false)->assertDontSee('id="sr-order"',false);
+        $this->post($url,$data)->assertRedirect();
+        self::assertSame(0,Service::count());
+        Setting::put('purchase_review_ticket_'.$this->buyer->id,'');
+        $page = $this->get($url)->assertOk()->assertViewHas('eligible',true);
+        $data['token']=$page->viewData('token');
+        $this->post($url,$data)->assertRedirect()->assertSessionHasNoErrors();
+        self::assertSame(1,$this->posts);
+        self::assertSame('servernet-account-v1',Service::sole()->provision_meta['robot_cpu']['buyer']);
     }
 }

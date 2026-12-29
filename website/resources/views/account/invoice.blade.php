@@ -129,6 +129,9 @@
 @include('account.partials.campaign-discount')
 
 @if($invoice->isPayable())
+@if(\App\Services\Cloud\RobotCheckout::funding($invoice))
+  @include('partials.robot-payment-status', ['fundingBill'=>$invoice])
+@endif
 @if(session('ok'))
   <div class="pnl-sec" style="border-color:var(--ok-line)">
     <div class="pnl-sec-b" style="color:var(--ok);font-size:13.5px;line-height:2">{{ \App\Support\PanelText::text(session('ok')) }}</div>
