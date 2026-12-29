@@ -12,7 +12,7 @@ try {
         || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
     $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
     $manifest = dirname($plan).'/manifest.json';
-    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'fd4b34edd9f1057d0c36417a2b2c547af735e98501c5aaab38047eaf40d8e288') throw new RuntimeException('invalid_manifest');
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'cb4e7724411028324c010c380c50cf6fae80e54df3f61be455ed2a623c868c52') throw new RuntimeException('invalid_manifest');
     $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
     if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
     $home = '/home/servernetcloud/';
@@ -26,8 +26,7 @@ try {
     echo json_encode(['release'=>$release,'status'=>'ok','phase'=>$phase,'files'=>count($rows),
         'views'=>0,'general_cache_flush'=>false,'infrastructure_changed'=>false], JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
-    $allowed = ['invalid_plan','invalid_manifest','invalid_scope','source_drift','invalidation_failed','unexpected_cache',
-        'compile_failed','view_cache_failed','language_missing'];
+    $allowed = ['invalid_plan','invalid_manifest','invalid_scope','source_drift'];
     echo json_encode(['release'=>$release,'status'=>'stopped',
         'reason'=>in_array($error->getMessage(), $allowed, true) ? $error->getMessage() : 'activation_failed']);
 }

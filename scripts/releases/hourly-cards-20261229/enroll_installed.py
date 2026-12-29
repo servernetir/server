@@ -30,8 +30,8 @@ AFTER = {
     "bundle.py": "5538fbee2602a8b85ed7a5f1f9add7443733dd769158e86ccd2c6f1b98bf9ed5",
     "transaction.py": "dd6831a8080deefb459186fb1989f8398465801539a563fd0a9a582afdc2622e",
     "release_operator.py": "5d1ea33d0e20a65e812a3aeaa23d7ca13ceabf253e2d29e065cebe686848bfc1",
-    "hourly-cards-20261229-profile.json": "82e754ba52eeaccef9e96b6f923e1b241a2e59a3ce65fd18a9d6aeb091c18f78",
-    "hourly_cards_scope.py": "1cd83a8ab9add134f8e5946e935b44481cd487f7e0447a718612039c106dfa92"
+    "hourly-cards-20261229-profile.json": "55d7bb0b7e07f1c85bacb90eb73ca1b845cb77514115fb6fa3ccf300764a9ac3",
+    "hourly_cards_scope.py": "0a3654b4b170fd168021569cefab25e9f16b6b61d06ea40b40a45ca94b3f9388"
 }
 
 
