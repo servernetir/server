@@ -57,6 +57,7 @@ class ToolController extends Controller
 
         return [
             'intro' => $entry['intro'] ?? '',
+            'insight' => $localized['insight'] ?? [],
             'steps' => $entry['steps'] ?? [],
             'faq'   => $entry['faq'] ?? [],
             // Search metadata must be native to the requested locale; never
@@ -166,9 +167,11 @@ class ToolController extends Controller
     /** POST /api/whois */
     public function whois(Request $request, DomainTools $tools): JsonResponse
     {
-        $data = $request->validate(['domain' => 'required|string|max:100']);
+        $data = $request->validate(['domain' => 'required|string|max:1024']);
 
-        return response()->json($tools->whois($data['domain']));
+        return response()->json($tools->whois($data['domain']), 200, [
+            'Cache-Control' => 'no-store',
+        ], JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     /** POST /api/ip */

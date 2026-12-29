@@ -7,9 +7,12 @@
   async function post(url, body) {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() },
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() },
       body: JSON.stringify(body),
     });
+    if (res.status === 429 && insight) return { ok: false, error: 'throttle' };
+    if (res.status === 422 && insight) return { ok: false, error: insight.dataset.insight === 'whois' ? 'invalid_domain' : 'invalid_url' };
+    if (!res.ok && insight) throw new Error('request');
     return res.json();
   }
   function spin(btn, on) {
@@ -17,6 +20,69 @@
     if (s) s.hidden = !on;
     if (l && l !== s) l.style.opacity = on ? '.5' : '1';
     btn.disabled = on;
+  }
+
+  const insight = document.querySelector('[data-insight]');
+  const labels = window.TOOL_INSIGHT || {};
+  const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || insight?.hasAttribute('data-paused') ? 'instant' : 'smooth';
+  const crossLink = (type, host) => insight.querySelector('[data-mode="' + type + '"]').href + '#domain=' + encodeURIComponent(host);
+  const exportReport = (button, name, data) => {
+    button.onclick = () => {
+      const href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = name.replace(/[^a-z0-9.-]/gi, '-') + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(href), 3000);
+    };
+  };
+  if (insight) {
+    const input = insight.querySelector('.ti-form input');
+    const mode = insight.dataset.insight;
+    const play = insight.querySelector('.ti-play');
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      play.setAttribute('aria-pressed', String(!insight.toggleAttribute('data-paused')));
+    });
+    const header = document.querySelector('#header-wrap, body > header');
+    if (header && window.ResizeObserver) {
+      new ResizeObserver(() => insight.style.setProperty('--ti-top', Math.ceil(header.getBoundingClientRect().height) + 'px')).observe(header);
+    }
+    insight.querySelectorAll('[data-sample]').forEach(button => button.addEventListener('click', () => {
+      input.value = button.dataset.sample;
+      insight.querySelector('[role=alert]').hidden = true;
+      input.focus();
+      input.select();
+    }));
+    // Only carry a bare hostname. Links cannot trigger a scan or send a query string.
+    const prefill = () => {
+      const host = new URLSearchParams(location.hash.slice(1)).get('domain');
+      if (host && host.length <= 253 && /^(?:[a-z0-9-]+\.)+[a-z0-9-]{2,}$/i.test(host)) {
+        input.value = (mode === 'seo' ? 'https://' : '') + host;
+      }
+    };
+    prefill();
+    window.addEventListener('hashchange', prefill);
+  }
+
+  function showSnippet(d) {
+    const panel = insight?.querySelector('.ti-preview');
+    if (!panel) return;
+    panel.hidden = false;
+    panel.querySelector('.ti-snippet small').textContent = d.host;
+    panel.querySelector('[data-lookup]').href = crossLink('whois', d.host);
+    panel.querySelectorAll('[data-draft]').forEach(field => {
+      const key = field.dataset.draft;
+      const output = panel.querySelector('[data-text="' + key + '"]');
+      field.value = d.meta[key] || '';
+      field.oninput = () => {
+        output.textContent = field.value || '—';
+        field.parentNode.querySelector('output').textContent = Array.from(field.value).length.toLocaleString(document.documentElement.lang);
+      };
+      field.oninput();
+    });
+    const {host, overall, scores, checks, plan, meta, vitals} = d;
+    exportReport(panel.querySelector('[data-download]'), host + '-seo', {host, overall, scores, checks, plan, meta, vitals});
   }
 
   /* ============ SEO / SITE AUDIT ============ */
@@ -47,7 +113,7 @@
      * ساختگی همان دروغی است که این ابزار قرار است نگوید.
      */
     const stages = M.stages || [];
-    let stageTimer = null;
+    let stageTimer = null, gaugeTimer = null;
 
     function startStages() {
       const el = document.getElementById('seo-stage');
@@ -70,21 +136,33 @@
     seoForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const url = input.value.trim();
-      if (!url) return;
+      if (seoForm.querySelector('button').disabled) return;
+      results.style.display = 'none';
+      if (!url) { showErr(M.i18n.errInvalid); return; }
+      for (const id of ['au-print-host', 'au-print-url']) {
+        const node = document.getElementById(id);
+        if (node) node.textContent = '';
+      }
+      const shareBox = document.getElementById('au-share');
+      if (shareBox) {
+        shareBox.hidden = true;
+        document.getElementById('au-share-url').value = '';
+      }
       errBox.hidden = true;
       spin(seoForm.querySelector('button'), true);
       startStages();
       try {
         const d = await post(seoForm.dataset.endpoint, { url });
-        if (!d.ok) { showErr(d.error === 'invalid_url' ? M.i18n.errInvalid : M.i18n.errUnreachable); return; }
+        if (!d.ok) { showErr(d.error === 'throttle' ? labels.retry : d.error === 'invalid_url' ? M.i18n.errInvalid : M.i18n.errUnreachable); return; }
         render(d);
         showShare(d.report_url);
+        showSnippet(d);
       } catch { showErr(M.i18n.errGeneric); }
       finally { stopStages(); spin(seoForm.querySelector('button'), false); }
     });
     document.getElementById('seo-rescan')?.addEventListener('click', () => {
       results.style.display = 'none';
-      input.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      input.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: motion() });
     });
 
     /*
@@ -126,7 +204,7 @@
 
     function showErr(msg) {
       errBox.textContent = msg; errBox.hidden = false;
-      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      errBox.scrollIntoView({ behavior: motion(), block: 'center' });
     }
 
     const gradeClass = (s) => s >= 75 ? 'good' : s >= 50 ? 'mid' : 'bad';
@@ -149,12 +227,13 @@
       document.querySelector('.audit-gauge').className = 'audit-gauge ' + gradeClass(d.overall);
       document.getElementById('ag-grade').textContent = d.grade;
       const scoreEl = document.getElementById('ag-score');
-      let cur = 0; const step = Math.max(1, Math.round(d.overall / 30));
-      const anim = setInterval(() => {
+      clearInterval(gaugeTimer);
+      let cur = motion() === 'instant' ? d.overall : 0; const step = Math.max(1, Math.round(d.overall / 30));
+      gaugeTimer = setInterval(() => {
         cur = Math.min(d.overall, cur + step);
         scoreEl.textContent = num(cur);
         ring.style.strokeDashoffset = circ * (1 - cur / 100);
-        if (cur >= d.overall) clearInterval(anim);
+        if (cur >= d.overall) clearInterval(gaugeTimer);
       }, 22);
 
       // summary counts
@@ -211,13 +290,17 @@
       }).join('');
 
       document.querySelectorAll('.acat').forEach((b) => b.addEventListener('click', () => {
-        document.querySelector(`.adetail-group[data-group="${b.dataset.cat}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelector('#audit-filter [data-f="all"]')?.click();
+        document.querySelector(`.adetail-group[data-group="${b.dataset.cat}"]`)?.scrollIntoView({ behavior: motion(), block: 'start' });
       }));
 
       setupFilter();
 
       requestAnimationFrame(() => document.querySelectorAll('.acat-bar i, .adg-score').forEach((el) => el.classList.add('in')));
-      if (!opts || opts.scroll !== false) results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!opts || opts.scroll !== false) {
+        results.focus({ preventScroll: true });
+        results.scrollIntoView({ behavior: motion(), block: 'start' });
+      }
     }
 
     /* ============ برنامهٔ اقدام ============ */
@@ -282,6 +365,7 @@
       const labels = { all: M.i18n.fAll, fail: M.i18n.fFail, warn: M.i18n.fWarn };
       bar.querySelectorAll('button').forEach((b) => {
         const f = b.dataset.f;
+        b.classList.toggle('on', f === 'all');
         const n = f === 'all' ? null : document.querySelectorAll('.acheck.' + f).length;
         b.textContent = labels[f] + (n === null ? '' : ' (' + num(n) + ')');
         b.onclick = () => {
@@ -377,58 +461,107 @@
   if (whoisForm) {
     const T = window.TOOL_I18N, input = document.getElementById('whois-input');
     const box = document.getElementById('whois-result'), err = document.getElementById('whois-error');
-    const num = (n) => faNum(n, T.fa);
+    const stage = document.getElementById('whois-stage');
+    const language = document.documentElement.lang;
+    const num = value => value.toLocaleString(language);
+    const icon = name => '<svg aria-hidden="true" class="icon"><use href="#i-' + name + '"/></svg>';
     whoisForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!input.value.trim()) return;
-      err.hidden = true; spin(whoisForm.querySelector('button'), true);
+      const btn = whoisForm.querySelector('button');
+      if (btn.disabled) return;
+      err.hidden = box.hidden = true;
+      if (!input.value.trim()) { err.textContent = T.invalid; err.hidden = false; return; }
+      spin(btn, true);
+      stage.hidden = false;
+      stage.textContent = labels.wait;
       try {
         const d = await post(whoisForm.dataset.endpoint, { domain: input.value.trim() });
-        if (!d.ok) { err.textContent = d.error === 'invalid_domain' ? T.invalid : T.nodata; err.hidden = false; box.hidden = true; }
-        else renderWhois(d);
+        if (!d.ok) {
+          err.textContent = d.error === 'invalid_domain' ? T.invalid : d.error === 'throttle' ? labels.retry : T.nodata;
+          err.hidden = false;
+        } else renderWhois(d);
       } catch { err.textContent = T.generic; err.hidden = false; }
-      finally { spin(whoisForm.querySelector('button'), false); }
+      finally { stage.hidden = true; spin(btn, false); }
     });
+
+    function cta(d, registered) {
+      if (registered !== true) {
+        return `<a class="btn btn-primary wk-buy" href="${esc(T.registerUrl)}${encodeURIComponent(d.domain)}">${esc(labels.check)}</a>`;
+      }
+      return `<a class="btn btn-glass wk-buy" href="${esc(T.registerUrl)}${encodeURIComponent(d.domain.split('.')[0])}">${esc(T.similar)}</a>`;
+    }
+
     function renderWhois(d) {
       const p = d.parsed, reg = p.registered;
+      const state = reg === true ? T.taken : reg === false ? labels.missing : labels.unknown;
+      const reference = Date.parse(d.checked) || Date.now();
+      // Preserve the registry dates. Only derive intervals for unambiguous ISO dates.
+      const days = value => /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value) ? (Date.parse(value) - reference) / 86400000 : NaN;
+      const age = -days(p.created), remaining = days(p.expires);
+      const metrics = [
+        [T.registrar, p.registrar], [labels.age, age >= 0 ? num(Math.floor(age)) : null, true],
+        [T.expires, p.expires?.split('T')[0]], [labels.left, remaining >= 0 ? num(Math.ceil(remaining)) : null, true],
+      ].filter(row => row[1]);
       const fields = [
-        [T.status, reg ? `<span class="wk-badge no">${T.taken}</span>` : `<span class="wk-badge ok">${T.free}</span>`, true],
-        [T.registrar, p.registrar], [T.created, p.created], [T.updated, p.updated], [T.expires, p.expires],
-        [T.org, p.org], [T.country, p.country], [T.dnssec, p.dnssec],
-      ].filter((x) => x[1]);
-      box.hidden = false;
+        [labels.source, d.server], ['IANA ID', p.iana], ['TLD', '.' + d.tld],
+        [T.created, p.created], [T.updated, p.updated], [T.expires, p.expires],
+        [labels.transfer, p.transfer], [T.country, p.country], ['DNSSEC', p.dnssec],
+      ].filter(row => row[1]);
+      const tags = (label, values) => values?.length
+        ? `<h4>${esc(label)}</h4><div class="ti-flags">${values.map(v => `<code dir="ltr">${esc(v)}</code>`).join('')}</div>` : '';
+      const groups = new Map();
+      (d.dns || []).forEach(r => {
+        if (!groups.has(r.type)) groups.set(r.type, []);
+        groups.get(r.type).push(r);
+      });
+      const rows = Array.from(groups, ([type, records]) => `
+        <details ${['A', 'AAAA', 'MX'].includes(type) ? 'open' : ''}>
+          <summary dir="ltr">${esc(type)} <small>${num(records.length)}</small></summary>
+          ${records.map(r => `<div class="ti-record" dir="ltr"><code>${esc(r.data)}</code>
+            <small>TTL ${esc(r.ttl ?? '—')}</small>
+            <button type="button" data-copy aria-label="${esc(T.copy)} ${esc(type)}">${icon('copy')}</button></div>`).join('')}
+        </details>`).join('');
       box.innerHTML = `
-        <div class="wk-head"><b dir="ltr">${esc(d.domain)}</b><span>${esc(d.server)}</span></div>
-        <div class="wk-grid">${fields.map(([k, v, raw]) => `<div class="wk-item"><small>${esc(k)}</small><span dir="ltr">${raw ? v : esc(v)}</span></div>`).join('')}</div>
-        ${p.nameservers && p.nameservers.length ? `<div class="wk-ns"><small>${esc(T.ns)}</small><div>${p.nameservers.map((n) => `<code dir="ltr">${esc(n)}</code>`).join('')}</div></div>` : ''}
-        <details class="wk-raw"><summary>${esc(T.raw)}</summary><pre dir="ltr">${esc(d.raw)}</pre></details>
-        ${cta(d, reg)}`;
-      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        <div class="ti-head">
+          <div><span class="ti-flag">${esc(state)}</span>
+            <h2 id="ti-domain" dir="ltr">${esc(d.domain)}</h2>
+            ${d.unicode && d.unicode !== d.domain ? `<p dir="auto">${esc(d.unicode)}</p>` : ''}
+            <p class="ti-source">${esc(labels.checked)} · <bdi>${esc(new Date(reference).toLocaleString(language))}</bdi></p>
+          </div>
+          <div class="ti-actions"><button type="button" class="btn btn-glass" data-download>${esc(labels.export)}</button>${cta(d, reg)}</div>
+        </div>
+        ${reg !== true ? `<p>${esc(labels.note)}</p>` : ''}
+        <div class="ti-metrics">${metrics.map(([k, v, number]) => `<div><small>${esc(k)}</small><b dir="ltr" ${number ? 'data-number' : ''}>${esc(v)}</b></div>`).join('')}</div>
+        <div class="ti-panels">
+          <section class="ti-panel"><h3>${esc(labels.registry)} <bdi>${esc(d.protocol)}</bdi></h3>
+            <dl>${fields.map(([k, v]) => `<div class="ti-row"><dt>${esc(k)}</dt><dd dir="ltr">${esc(v)}</dd></div>`).join('')}</dl>
+            ${tags(T.ns, p.nameservers)}${tags(T.status, p.status)}
+          </section>
+          <section class="ti-panel"><h3>${esc(labels.dns)}</h3>${rows || `<p>${esc(labels.nodns)}</p>`}</section>
+        </div>
+        <footer><div><h3>${esc(labels.seoLink)}</h3><p dir="ltr">${esc(d.domain)}</p></div>
+         <a class="btn btn-primary" href="${esc(crossLink('seo', d.domain))}">${icon('gauge')}${esc(T.audit)}</a>
+        </footer>`;
+      exportReport(box.querySelector('[data-download]'), d.domain + '-whois', d);
+      box.hidden = false;
+      box.focus({ preventScroll: true });
+      box.scrollIntoView({ behavior: motion(), block: 'start' });
     }
-
-    /*
-      قدمِ بعدیِ کاربر — که تا امروز فقط برای دامنهٔ **آزاد** وجود داشت.
-
-      🔴 هر دو دکمه به فروشگاهِ خودمان می‌روند و در **همان تب** باز می‌شوند.
-      قبلاً `target="_blank"` به WHMCSِ بیرونی می‌رفت؛ حالا که مقصد داخلی است،
-      تبِ تازه فقط قیف را می‌شکند.
-
-      ⚠️ دامنهٔ گرفته‌شده هم قدمِ بعدی دارد: تا امروز کاربر با یک «گرفته شده»
-      تنها گذاشته می‌شد و صفحه بن‌بست بود. جستجوی نامِ مشابه دقیقاً همان کاری
-      است که آن لحظه می‌خواهد بکند.
-    */
-    function cta(d, registered) {
-      const sld = String(d.domain).split('.')[0];
-
-      if (!registered) {
-        return `<a class="btn btn-primary wk-buy" href="${esc(T.registerUrl)}${encodeURIComponent(d.domain)}">
-          ${esc(T.register)} <span dir="ltr">${esc(d.domain)}</span></a>`;
+    box.addEventListener('click', async e => {
+      const button = e.target.closest('[data-copy]');
+      if (!button) return;
+      const code = button.parentElement.querySelector('code');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = T.copied;
+        setTimeout(() => { button.innerHTML = icon('copy'); }, 1600);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
       }
-
-      return T.similar
-        ? `<a class="btn btn-glass wk-buy" href="${esc(T.registerUrl)}${encodeURIComponent(sld)}">${esc(T.similar)}</a>`
-        : '';
-    }
+    });
   }
 
   /* ============ IP LOOKUP ============ */
@@ -570,7 +703,7 @@
         </div>`;
 
       startClock(typeof d.offset === 'number' ? d.offset : null);
-      if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (scroll) box.scrollIntoView({ behavior: motion(), block: 'start' });
     }
 
     /* کپی — واگذارشده به ظرف، چون کارت هر بار از نو ساخته می‌شود */
@@ -712,7 +845,7 @@
         + `<button type="button" class="lk-tile" id="ideas-more"><svg class="icon"><use href="#i-restore"/></svg><span>${esc(T.more)}</span></button>`;
         document.getElementById('ideas-more')?.addEventListener('click', () => ideasForm.requestSubmit());
         wrap.hidden = false;
-        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        wrap.scrollIntoView({ behavior: motion(), block: 'start' });
       } catch { showErr(T.generic); } finally { spin(ideasForm.querySelector('button'), false); }
     });
   }

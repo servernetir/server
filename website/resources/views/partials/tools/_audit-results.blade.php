@@ -15,7 +15,7 @@
     $pc = site_contact();
 @endphp
 
-<section class="section" id="seo-results" style="padding-top:10px;display:{{ $reportMode ? 'block' : 'none' }}">
+<section class="section" id="seo-results" tabindex="-1" style="padding-top:10px;display:{{ $reportMode ? 'block' : 'none' }}">
 
   {{-- ══════════════════════════════════════════════════════════════════════
        سربرگ و پابرگِ چاپ — **فقط** روی کاغذ/PDF دیده می‌شوند.
@@ -85,6 +85,27 @@
          می‌گذاشت. این بخش می‌گوید **اول کدام** و **دقیقاً چه کار کن**. --}}
     <div class="audit-plan" id="audit-plan" hidden></div>
 
+    @unless($reportMode)
+    <section class="ti-preview" hidden>
+      <div>
+        <h2>{{ $insight['preview'] }}</h2>
+        <p>{{ $insight['draft'] }}</p>
+        <label>{{ $insight['title'] }} <output></output><input dir="auto" data-draft="title"></label>
+        <label>{{ $insight['desc'] }} <output></output><textarea dir="auto" rows="3" data-draft="desc"></textarea></label>
+      </div>
+      <div>
+        <div class="ti-snippet">
+          <small dir="ltr"></small>
+          <b dir="auto" data-text="title"></b>
+          <p dir="auto" data-text="desc"></p>
+        </div>
+        <div class="ti-actions">
+          <button type="button" class="btn btn-glass" data-download>{{ $insight['export'] }}</button>
+          <a class="btn btn-glass" data-lookup>{{ $insight['lookup'] }}</a>
+        </div>
+      </div>
+    </section>
+    @endunless
     {{-- امتیاز دسته‌ها --}}
     <div class="audit-cats" id="audit-cats"></div>
 
@@ -110,4 +131,6 @@
   </div>
 </section>
 
+@if($reportMode)
 <div class="tool-error" id="seo-error" hidden></div>
+@endif
