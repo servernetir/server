@@ -115,6 +115,7 @@ import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
+import vps_pair_scope as vps_pair
 import vps_picker_scope as vps_picker
 import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
@@ -297,6 +298,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        gex_lifecycle.RELEASE,
                                        gex_store.RELEASE,
                                        robot_login.RELEASE,
+                                       vps_pair.RELEASE,
                                        vps_picker.RELEASE,
                                        hosting_login.RELEASE,
                                        flow_health.RELEASE,
