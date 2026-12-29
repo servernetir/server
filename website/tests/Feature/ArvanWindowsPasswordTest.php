@@ -167,8 +167,7 @@ class ArvanWindowsPasswordTest extends TestCase
         [$customer, $service] = $this->fixture();
         $driver = $this->driver();
         $driver->shouldReceive('createServer')->once()->andReturn($this->providerResult(self::PASSWORD));
-        $driver->shouldReceive('rebuild')->with(self::REF, 'test-windows-image')->once()
-            ->andReturn(['ok' => true, 'message' => '', 'root_password' => null]);
+        $driver->shouldNotReceive('rebuild');
         $driver->shouldReceive('serverStatus')->with(self::REF)->once()->andReturn($this->providerResult());
         $interrupt = true;
         Service::updating(function (Service $row) use ($service, &$interrupt): void {
@@ -181,9 +180,20 @@ class ArvanWindowsPasswordTest extends TestCase
         $this->assertFalse(app(CloudProvisioner::class)->provision($service));
         $instance = $service->fresh()->cloudInstance;
         $ciphertext = $instance->getRawOriginal('root_password_enc');
+        // An interrupted order cannot enter today's confirmed, owner-bound maintenance flow.
+        // Verify that the former public request is refused without contacting the provider.
         $this->actingAs($customer, 'customer')->post('/account/cloud/'.$service->id.'/rebuild', [
             'image' => '2025', 'confirm' => 'DELETE',
-        ])->assertRedirect()->assertSessionHasNoErrors();
+        ])->assertRedirect()->assertSessionHasErrors([0 => __('ui.cx_type_delete')]);
+        $this->post('/account/cloud/'.$service->id.'/rebuild', [
+            'image' => '2025', 'confirm' => 'DELETE', 'acknowledge' => '1',
+        ])->assertRedirect()->assertSessionHasErrors([0 => __('ui.cx_op_na')]);
+        $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
+        $this->assertNull($service->fresh()->password);
+
+        // Recreate the persisted legacy same-image state, with no new password generation.
+        // Test the real provisioner retry against the old ciphertext as before.
+        $instance->refresh()->fill(['status' => 'building', 'image_key' => '2025', 'last_error' => null])->save();
         $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
         $this->assertSame('2025', $instance->fresh()->image_key);
         $this->assertNull($instance->fresh()->ready_notified_at);
