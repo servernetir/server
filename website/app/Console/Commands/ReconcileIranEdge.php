@@ -37,7 +37,12 @@ class ReconcileIranEdge extends Command
         try {
             $deadline = time() + 85;
             $failed = [];
-            \App\Services\Cloud\IranObjectsApi::purgeStaleUploads();
+            try {
+                \App\Services\Cloud\IranObjectsApi::purgeStaleUploads();
+            } catch (\Throwable) {
+                $failed['objects'] = true;
+                Log::warning('Private upload cleanup failed. Check transfer directory access.');
+            }
             $uncertain = IranEdgeOrder::where('state', 'expiring')->where('checked_at', '<=', now()->subMinutes(10))
                 ->update(['state' => 'expired_review', 'alerted_at' => now()]);
             if ($uncertain) {
