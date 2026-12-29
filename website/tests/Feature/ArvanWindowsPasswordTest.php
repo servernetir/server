@@ -184,10 +184,12 @@ class ArvanWindowsPasswordTest extends TestCase
         // Verify that the former public request is refused without contacting the provider.
         $this->actingAs($customer, 'customer')->post('/account/cloud/'.$service->id.'/rebuild', [
             'image' => '2025', 'confirm' => 'DELETE',
-        ])->assertRedirect()->assertSessionHasErrors([0 => __('ui.cx_type_delete')]);
+        ])->assertRedirect()->assertSessionHasErrors();
+        $this->assertSame(__('ui.cx_type_delete'), session('errors')->getBag('default')->first());
         $this->post('/account/cloud/'.$service->id.'/rebuild', [
             'image' => '2025', 'confirm' => 'DELETE', 'acknowledge' => '1',
-        ])->assertRedirect()->assertSessionHasErrors([0 => __('ui.cx_op_na')]);
+        ])->assertRedirect()->assertSessionHasErrors();
+        $this->assertSame(__('ui.cx_op_na'), session('errors')->getBag('default')->first());
         $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
         $this->assertNull($service->fresh()->password);
 
