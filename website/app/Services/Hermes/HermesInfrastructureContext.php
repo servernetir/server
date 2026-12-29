@@ -32,6 +32,8 @@ final class HermesInfrastructureContext
     {
         $registry = array_slice(CloudManager::REAL_NAMES, 0, self::MAX_PROVIDERS, true);
         $focused = self::focused($query, $registry);
+        try { $watch = json_decode((string) Setting::get('araz_infra_watch_v1'), true); }
+        catch (Throwable) { $watch = []; }
         try { $sales = app(CloudSalesHealth::class)->snapshot(); }
         catch (Throwable) { $sales = []; }
         try { $disabled = CloudPlan::disabledProviders(); }
@@ -39,6 +41,7 @@ final class HermesInfrastructureContext
         $rows = [];
         foreach ($registry as $id => $label) {
             $row = ['sales' => $sales[$id] ?? null,
+                'watch' => $watch ?? [],
                 'disabled' => is_array($disabled) ? in_array($id, $disabled, true) : null,
                 'scan' => $operations['scans'][$id] ?? null];
             if (in_array($id, $focused, true)) {
@@ -120,6 +123,15 @@ final class HermesInfrastructureContext
     private static function details(array $row, array $input, int $now): array
     {
         $catalog = is_array($input['catalog'] ?? null) ? $input['catalog'] : [];
+        $watch = $input['watch'] ?? [];
+        $key = $row['id'];
+        $at = $watch['at'] ?? 0;
+        if (is_int($at) && $at <= $now && $at >= $now-1200) {
+            $row['watch'] = ['at'=>$at, 'connection_test_at'=>self::timestamp($watch['checks'][$key]['at'] ?? null, $now),
+                'connection_ok'=>is_bool($watch['checks'][$key]['ok'] ?? null) ? $watch['checks'][$key]['ok'] : null,
+                'auto_holds'=>self::count($watch['sales'][$key]['held'] ?? null),
+                'retry_plans'=>self::count($watch['sales'][$key]['retry'] ?? null)];
+        }
         $regions = array_values(array_unique(array_filter((array) ($catalog['regions'] ?? []),
             fn ($code) => is_string($code) && preg_match('/^[a-z0-9_-]{1,48}$/D', $code))));
         $row['sales']['disabled'] = is_bool($input['disabled'] ?? null) ? $input['disabled'] : null;

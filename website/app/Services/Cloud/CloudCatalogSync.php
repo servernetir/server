@@ -342,6 +342,15 @@ class CloudCatalogSync
             if (isset($unknownArvanKeys[$ref.'@'.$code])) { continue; }
             $seen[] = $ref.'@'.$code;
             try {
+                // Never turn a malformed price or hardware description into a plausible default.
+                foreach (['cost_eur_cents', 'vcpu', 'ram_mb', 'disk_gb'] as $field) {
+                    if (!array_key_exists($field, $r) && $field !== 'cost_eur_cents') { continue; }
+                    $value = $r[$field] ?? null;
+                    if (!is_numeric($value) || !is_finite((float) $value) || (float) $value < 1
+                        || (float) $value !== floor((float) $value) || (float) $value >= PHP_INT_MAX) {
+                        throw new \UnexpectedValueException('Invalid catalogue field.');
+                    }
+                }
                 $cost = (int) ($r['cost_eur_cents'] ?? 0);
                 if ($cost <= 0) {
                     throw new \UnexpectedValueException('Invalid product cost.');

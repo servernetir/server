@@ -106,6 +106,21 @@ class CloudPlanFailureIsolationTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_bad_numeric_fields_in_sync_do_not_become_defaults_or_block_valid_peers(): void
+    {
+        $good = $this->plan('hetzner', 'good');
+        $bad = $this->plan('hetzner', 'bad');
+        $driver = \Mockery::mock(CloudProvider::class);
+        $driver->shouldReceive('fetchCatalog')->once()->andReturn(['ok'=>true, 'locations'=>[], 'images'=>[],
+            'plans'=>[$this->quote($good), $this->quote($bad, ['ram_mb'=>['unexpected']]),
+                $this->quote($bad, ['provider_ref'=>'new', 'cost_eur_cents'=>'250EUR'])]]);
+        $this->mock(CloudManager::class)->shouldReceive('configured')->once()->andReturn(['hetzner'=>$driver]);
+        app(CloudCatalogSync::class)->sync('hetzner');
+        $this->assertSame([$bad->id], CloudPricingSnapshot::excludedPlanIds());
+        $this->assertTrue(CloudPlan::sellable()->whereKey($good->id)->exists());
+        $this->assertFalse(CloudPlan::whereProviderRef('new')->exists());
+    }
+
     public function test_failed_eur_cost_sync_stays_closed_through_repricing_until_successful_sync(): void
     {
         $bad = $this->plan('hetzner', 'bad'); $good = $this->plan('hetzner', 'good');
