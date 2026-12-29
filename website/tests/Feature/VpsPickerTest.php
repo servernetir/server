@@ -48,7 +48,7 @@ final class VpsPickerTest extends TestCase
             $prefix = $locale === 'fa' ? '' : '/'.$locale;
             foreach (['hourly','germany'] as $slug) {
                 $path = $prefix.'/vps/'.$slug;
-                $html = $this->get($path)->assertOk()->getContent();
+                $html = $this->get('https://servernet.cloud'.$path)->assertOk()->getContent();
                 self::assertStringContainsString('lang="'.$locale.'"', $html, $path);
                 self::assertStringContainsString('data-vps-size="8"', $html, $path);
                 self::assertStringContainsString(e(trans('vps-picker.clear', [], $locale)), $html, $path);

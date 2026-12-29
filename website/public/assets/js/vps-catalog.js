@@ -34,7 +34,7 @@
         option.disabled = mismatch;
       }
       if (city.selectedOptions[0]?.hidden) city.value = '';
-      const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+      const terms = normalize(search.value).replace(/\s+/g, ' ');
       const key = JSON.stringify([region, city.value, terms, cpu.value, ram.value, traffic?.value, billing.value, sort.value]);
       if (reset && key === previousKey) return;
       if (reset) page = 0;
@@ -45,7 +45,7 @@
           && (!cpu.value || d.cpu === cpu.value) && (!ram.value || d.ram === ram.value)
           && (!traffic?.value || d.unmetered === '1')
           && (!billing.value || (billing.value === 'hourly' ? Number(d.hourly) > 0 : Number(d.hourly) === 0))
-          && terms.every(term => searchIndex.get(row).includes(term));
+          && searchIndex.get(row).includes(terms);
       });
       const by = sort.value;
       function value(row) {

@@ -38,7 +38,7 @@ test('seven hourly and country catalogues retain filters and exact checkout targ
                 const catalogue = page.locator('[data-vps-catalog]');
                 const rows = catalogue.locator('[data-vps-row]');
                 const pageTotal = hourly ? 60 : 12;
-                assert.equal(await rows.count(),8,language+' '+slug);
+                assert.equal(await rows.count(),8,language+' '+slug+' '+JSON.stringify({errors, assets:await page.locator('script[src*="vps-catalog"],script[src*="hourly-explorer"]').evaluateAll(es=>es.map(e=>e.src.split('?')[0]))}));
                 for (const width of [1920,1280,1024,390,320]) {
                     await page.setViewportSize({width, height:860});
                     const snap = await page.evaluate(async hourly => {
