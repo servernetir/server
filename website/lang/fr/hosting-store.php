@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'choose' => 'Comparer les offres',
+    'order' => 'Commander :plan',
+    'next' => 'Offre suivante',
+    'prev' => 'Offre précédente',
+    'explore' => 'Explorer une offre',
+    'unavailable' => 'Aucune capacité compatible pour cette offre pour le moment. Choisissez une autre offre ou réessayez plus tard.',
+    'delivery' => 'La configuration démarre automatiquement après confirmation du paiement. Vos accès apparaissent dans la console dès que le service est prêt.',
+    'monthly' => 'À partir de :price par mois',
+    'description' => 'Hébergement Python dès :price par mois avec SSH, environnements virtuels et MySQL. Comparez les offres Django et Flask avec configuration automatique.',
+    'planhint' => 'Sélectionnez une offre pour afficher ses ressources et son tarif mensuel.',
+    'launch' => 'De la commande à la mise en service',
+    'setup' => 'Choisissez un emplacement disponible et indiquez votre domaine ou une autre option proposée.',
+    'confirm' => 'Vérifiez la durée et le montant de la facture avant de payer. Le tarif peut varier selon l’emplacement.',
+    'studio' => 'Conseils de choix',
+    'python' => 'Comptez aussi la préproduction. Un site en ligne et sa copie de test occupent deux emplacements. Mesurez le pic de mémoire des deux applications ensemble. Pour les WebSockets ou un processus permanent, choisissez un VPS.',
+    'linux' => 'Additionnez le volume des fichiers, de la base de données et des boîtes mail. Gardez de la place pour les journaux et fichiers temporaires des mises à jour.',
+    'wordpress' => 'Incluez la médiathèque et la copie de test dans votre estimation. Vérifiez la version de PHP requise par vos extensions avant la migration.',
+    'woocommerce' => 'Prévoyez les pics de commandes. Même si les fiches produit sont en cache, le panier et les paiements utilisent du processeur et de la mémoire.',
+    'email' => 'Multipliez le nombre de boîtes par l’espace nécessaire à chacune. Avant de modifier les enregistrements MX, migrez les messages et testez l’envoi et la réception.',
+    'backup' => 'Comptez la première sauvegarde complète et les modifications conservées. Vérifiez le protocole de transfert et testez une restauration.',
+    'windows' => 'Vérifiez les versions de .NET et de la base de données. Avant de transférer le domaine, vérifiez les emplacements et les conditions d’accès.',
+    'reseller' => 'Estimez le nombre de comptes clients et leur stockage total. Vérifiez la compatibilité du panneau avant de migrer les comptes.',
+];

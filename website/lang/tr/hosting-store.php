@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'choose' => 'Planları karşılaştır',
+    'order' => ':plan satın al',
+    'next' => 'Sonraki plan',
+    'prev' => 'Önceki plan',
+    'explore' => 'Planı inceleyin',
+    'unavailable' => 'Bu plan için şu anda uygun kapasite yok. Başka bir plan seçin veya daha sonra tekrar kontrol edin.',
+    'delivery' => 'Ödeme onaylandığında kurulum otomatik başlar. Hizmet hazır olduğunda erişim bilgilerini panelde görebilirsiniz.',
+    'monthly' => 'Aylık :price tutarından başlayan fiyatlarla',
+    'description' => 'Django ve Flask için SSH, sanal ortam ve MySQL içeren Python hosting aylık :price tutarından başlar. Planları karşılaştırın ve otomatik kurulumla sipariş verin.',
+    'planhint' => 'Kaynakları ve aylık fiyatı görmek için bir plan seçin.',
+    'launch' => 'Plandan kuruluma',
+    'setup' => 'Uygun bir konum seçin ve alan adınızı girin veya sunulan diğer seçeneklerden birini kullanın.',
+    'confirm' => 'Ödemeden önce dönemi ve fatura toplamını kontrol edin. Konum son tutarı değiştirebilir.',
+    'studio' => 'Seçim rehberi',
+    'python' => 'Test ortamını da sayın. Örneğin canlı site ve test kopyası iki uygulama alanı gerektirir. İkisi çalışırken en yüksek bellek kullanımını ölçün. WebSocket veya sürekli çalışan bir süreç için VPS seçin.',
+    'linux' => 'Site dosyalarının, veritabanının ve posta kutularının boyutunu toplayın. Güncellemelerde günlükler ve geçici dosyalar için yer bırakın.',
+    'wordpress' => 'Medya kütüphanesini ve test kopyasını hesaba katın. Taşımadan önce eklentilerinizin gerektirdiği PHP sürümünü kontrol edin.',
+    'woocommerce' => 'Yoğun ödeme saatlerini esas alın. Ürün sayfaları önbellekte olsa bile sepet ve ödeme işlemleri işlemci ve bellek kullanır.',
+    'email' => 'Posta kutusu sayısını kutu başına gereken alanla çarpın. MX kayıtlarını değiştirmeden önce eski iletileri taşıyın ve gönderip almayı deneyin.',
+    'backup' => 'İlk tam yedeği ve saklayacağınız değişiklikleri hesaba katın. Aktarım protokolünü kontrol edin ve geri yüklemeyi deneyin.',
+    'windows' => 'Uygulamanız için gereken .NET ve veritabanı sürümlerini kontrol edin. Alan adını taşımadan önce konumu ve sipariş koşullarını doğrulayın.',
+    'reseller' => 'Müşteri hesaplarının sayısını ve toplam alan gereksinimini hesaplayın. Taşımadan önce panel uyumluluğunu kontrol edin.',
+];

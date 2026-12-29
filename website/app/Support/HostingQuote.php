@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Models\Product;
 use App\Models\Service;
-use Illuminate\View\View;
 
 /** Presentation for public hosting quotes. The existing order policy owns eligibility and all amounts. */
 final class HostingQuote
@@ -23,23 +22,6 @@ final class HostingQuote
         }
 
         return ['family' => $m[1], 'name' => $plan['name']];
-    }
-
-    public static function supports(string $sku): bool
-    {
-        return self::plan($sku) !== null;
-    }
-
-    public static function summaryLink(string $sku): string
-    {
-        $url = lroute('order.summary', $sku);
-        $locale = app()->getLocale();
-        if (in_array($locale, InternationalMarket::PILOT_LOCALES, true) && self::plan($sku)
-            && InternationalMarket::isSharedPageLocale($locale, 'contact')) {
-            return url()->query($url, ['quote_lang' => $locale]);
-        }
-
-        return $url;
     }
 
     /** Display only live, selectable monthly base prices. No estimate from annual discounts. */
@@ -74,64 +56,6 @@ final class HostingQuote
     private static function label(array $plan): string
     {
         return __('hosting-quote.'.$plan['family']).' · '.$plan['name'];
-    }
-
-    /** Only decorate an already computed quote. No changes to sellable or blocked orders. */
-    public static function present(View $view): View
-    {
-        $data = $view->getData();
-        if (($data['sells'] ?? true) || ($data['iranPurchaseRestricted'] ?? false)
-            || !request()->isMethod('GET') || !request()->routeIs('en.order.summary', 'tr.order.summary')) {
-            return $view;
-        }
-        $sku = $data['product']->slug;
-        $plan = self::plan($sku);
-        if (!$plan || empty($data['rows'])) {
-            return $view;
-        }
-        $rows = $data['rows'];
-        $original = lroute('contact');
-        foreach ($rows as $row) {
-            if ($row['href'] !== $original || !in_array($row['cycle'], self::TERMS, true)) {
-                return $view;
-            }
-        }
-
-        $display = request()->query('quote_lang');
-        if (request()->routeIs('en.order.summary') && in_array($display, InternationalMarket::PILOT_LOCALES, true)
-            && InternationalMarket::isSharedPageLocale($display, 'contact')) {
-            request()->attributes->set(LocalizedPublicDetails::class.'.locale', $display);
-            app()->setLocale($display);
-        }
-
-        $contact = lroute('contact');
-        foreach ($rows as $index => $row) {
-            $rows[$index]['label'] = Service::labelFor($row['cycle']);
-            $rows[$index]['href'] = url()->query($contact, [
-                'hosting_plan' => $sku, 'term' => $row['cycle'],
-            ]).'#ct-form';
-            if ($row['cycle'] === $data['default']) {
-                $defaultRow = $rows[$index];
-            }
-        }
-
-        $name = self::label($plan);
-        $schema = $data['schema'];
-        $schema['name'] = $name;
-        foreach ($schema['offers']['offers'] ?? [] as $i => $offer) {
-            if (isset($rows[$i])) {
-                $schema['offers']['offers'][$i]['name'] = $rows[$i]['label'];
-            }
-        }
-
-        return $view->with([
-            'schema' => $schema,
-            'hostingQuote' => true,
-            'rows' => $rows,
-            'defaultRow' => $defaultRow ?? $rows[0],
-            'metaTitle' => __('hosting-quote.title', ['plan' => $name]),
-            'metaDesc' => __('hosting-quote.lead'),
-        ]);
     }
 
     /** Only catalogue identifiers and a fixed billing term may prefill the editable request. */
