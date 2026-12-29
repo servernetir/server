@@ -25,6 +25,8 @@
                 پرداخت شده تا {{ sdate($diskOrder->paid_until) }}
               @elseif($diskOrder->state === 'refunded_review')
                 پیش‌پرداخت برگشت خورد. وضعیت منابع در دست بررسی است.
+              @elseif($diskOrder->state === 'server_review')
+                وضعیت سرور تغییر کرده است. برای بررسی دسترسی با پشتیبانی تماس بگیرید.
               @elseif($diskOrder->state === 'expired_review')
                 دوره به پایان رسیده است. برای تعیین وضعیت داده‌ها با پشتیبانی تماس بگیرید.
               @else
@@ -53,6 +55,7 @@
                   @csrf
                   <input type="hidden" name="kind" value="{{ $diskKind }}">
                   <strong>{{ $diskLabel }}</strong>
+                  <p>{{ invoice_money(\App\Services\Cloud\IranDiskSales::unit($diskKind), 'IRT') }} به‌ازای هر گیگابایت برای ۳۰ روز، پیش از مالیات</p>
                   <p class="dm-note">
                     @if($diskKind === 'ssd')
                       دیسک جدید به سرور متصل می‌شود. پارتیشن‌بندی و آماده‌سازی آن در سیستم‌عامل با شماست.

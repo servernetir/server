@@ -109,6 +109,23 @@ class PersianCloudSalesTest extends TestCase
         $this->assertFalse(PersianCloudSales::canBuy($customer));
     }
 
+    public function test_iran_landing_and_navigation_use_persian_visibility_and_public_quotes_only(): void
+    {
+        $entry = ['route' => ['catalog', ['category' => 'vps', 'slug' => 'iran']]];
+        $this->get('/vps/iran')->assertOk()->assertSee('id="ir-vps-picker"', false)
+            ->assertSee('احراز هویت برای خرید')->assertDontSee('ArvanCloud')->assertDontSee('fixture-arvan');
+        $this->assertTrue(IranSalesVisibility::allowsItem($entry, 'vps'));
+        $this->get('/en/vps/iran')->assertNotFound();
+        $this->get('/tr/vps/iran')->assertNotFound();
+        $this->actingAs($this->customer('en'), 'customer');
+        $this->get('/vps/iran')->assertNotFound();
+        $this->assertFalse(IranSalesVisibility::allowsItem($entry, 'vps'));
+        $this->assertFalse(IranSalesVisibility::allowsUrl('/vps/iran'));
+        $this->assertTrue(IranSalesVisibility::allowsItem(['slug' => 'germany'], 'vps'));
+        $this->assertDatabaseCount('invoices', 0);
+        $this->assertDatabaseCount('services', 0);
+    }
+
     public function test_direct_foreign_browse_draft_and_both_payment_modes_are_blocked_before_billing(): void
     {
         $selection = ['location' => 'ir-tehran', 'plan' => 'cv-2c-4g-40d-ir-tehran',

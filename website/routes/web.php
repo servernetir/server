@@ -583,6 +583,11 @@ $site = function (): void {
             ->name('cloud.n8n-access')->middleware('throttle:6,1');
         Route::post('/cloud/{service}/reveal-password', [Account\CloudServerController::class, 'revealPassword'])
             ->name('cloud.reveal')->middleware('throttle:6,1');
+        Route::get('/cloud/{service}/activity', Account\IranCloudActivityController::class)->name('cloud.activity')->middleware('throttle:10,1');
+        Route::post('/cloud/{service}/rescue', [Account\CloudServerController::class, 'rescue'])->name('cloud.rescue')->middleware('throttle:4,1');
+        Route::post('/cloud/{service}/iran-disk/quote', [Account\IranDiskController::class, 'quote'])->name('cloud.iran-disk.quote')->middleware('throttle:8,1');
+        Route::post('/cloud/{service}/iran-disk/order', [Account\IranDiskController::class, 'order'])->name('cloud.iran-disk.order')->middleware('throttle:8,1');
+        Route::post('/cloud/{service}/iran-disk/renew', [Account\IranDiskController::class, 'renew'])->name('cloud.iran-disk.renew')->middleware('throttle:8,1');
         Route::post('/cloud/{service}/rebuild', [Account\CloudServerController::class, 'rebuild'])->name('cloud.rebuild');
         Route::post('/cloud/{service}/password', [Account\CloudServerController::class, 'resetPassword'])->name('cloud.password');
         Route::post('/cloud/{service}/console', [Account\CloudServerController::class, 'console'])->name('cloud.console');

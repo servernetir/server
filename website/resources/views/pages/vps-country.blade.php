@@ -77,6 +77,9 @@
   @if(!$regionalPage && $budgetOptions)
     @include('partials.compute-budget')
   @endif
+  @if($iso === 'IR' && $indexable && empty($catalogRestricted) && $vpsRows && \App\Services\Customer\PersianCloudSales::allows())
+    @include('partials.iran-vps-picker')
+  @endif
   @if(!$regionalPage && $lowestMonthly !== null)
     @php
       $summaryLabels = [

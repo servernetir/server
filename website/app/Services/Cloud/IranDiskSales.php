@@ -54,7 +54,8 @@ class IranDiskSales
     public static function accepting(): bool
     {
         return (self::unit('ssd') || self::unit('snapshot')) && Cache::has(self::HEARTBEAT)
-            && ! CloudPlan::providerIsDisabled('arvan');
+            && self::installed() && Schema::hasTable('cloud_provider_operations')
+            && app(BusinessLedger::class)->ready() && ! CloudPlan::providerIsDisabled('arvan');
     }
 
     private function target(Customer $owner, Service $service, CloudInstance $vm): void
@@ -65,6 +66,7 @@ class IranDiskSales
             && ! $service->hasUnverifiedBillingTerms() && ! $service->isInternalInfrastructure()
             && ! $service->hourlyBillingHeld() && ! $service->pendingManualAction()
             && $service->currency_code === 'IRT' && $vm->provider === 'arvan'
+            && ! ManagedN8nCatalog::handles($service) && ! ManagedCommunityCatalog::handles($service)
             && ! ArvanTrafficCreditGuard::active($service) && ! ArvanReinstall::busy($vm)
             && ! ArvanReinstall::inRescue($vm) && $vm->isDelivered() && str_starts_with((string) $vm->location_code, 'ir-'));
         [$region] = IranDiskApi::split((string) $vm->provider_ref);
@@ -159,7 +161,9 @@ class IranDiskSales
             'unit_price' => $order->unit_irt, 'line_total' => $net, 'tax_rate_bp' => 100 * $order->tax_pct,
             'tax_amount' => $total - $net, 'description' => 'پرداخت از اعتبار · '.$order->payment_entry_id,
         ]);
-        app(BusinessLedger::class)->recordCreditSale($invoice);
+        $ledger = app(BusinessLedger::class);
+        $this->check($ledger->ready());
+        $ledger->recordCreditSale($invoice);
         $order->invoice_id = $invoice->id;
         $order->paid_until = ($order->paid_until ?? now())->copy()->addHours(720);
         $order->state = 'active';
@@ -195,7 +199,8 @@ class IranDiskSales
                     $order->resource_id = $resource;
                     $this->issueInvoice($order);
                 } else {
-                    $this->check(self::unit($order->kind) === $order->unit_irt && ! CloudPlan::providerIsDisabled('arvan')
+                    $this->check(self::unit($order->kind) === $order->unit_irt && app(BusinessLedger::class)->ready()
+                        && ! CloudPlan::providerIsDisabled('arvan')
                         && ! IranSalesGate::blocksIranFor($owner) && ! app(CloudFraudGuard::class)->check($owner)['hold']);
                     $this->check(($action === 'create' && $row->state === 'queued')
                         || ($action === 'attach' && $row->state === 'creating' && $resource && $order->resource_id === $resource));

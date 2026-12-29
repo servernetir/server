@@ -19,6 +19,7 @@ use App\Services\Cloud\HourlyCycleConverter;
 use App\Services\Cloud\HourlyGpuStart;
 use App\Services\Cloud\GpuWorkspace;
 use App\Services\Cloud\InterruptibleBillingClock;
+use App\Services\Customer\PersianCloudSales;
 use App\Services\Finance\Wallet;
 use App\Support\ExitCountries;
 use App\Support\TunnelProfile;
@@ -169,9 +170,10 @@ class CloudServerController extends Controller
             $caps['console'] = $maintenance['reinstallState'] !== 'pending'
                 && app(\App\Services\Cloud\ArvanConsoleBroker::class)->enabledFor($service);
             $caps['rescue'] = $maintenance['canRescue'];
+            $caps['metrics'] = ($caps['metrics'] ?? false) && PersianCloudSales::allows();
             $caps['rebuild'] = ! empty($maintenance['keys']);
             $caps['reset_password'] = ($caps['reset_password'] ?? false)
-                && $maintenance['reinstallToken'] && ! $maintenance['inRescue'] && ArvanReinstall::linux($instance);
+                && $maintenance['canReset'];
         }
         if ($instance?->provider === 'vpstc') {
             $caps['console'] = app(\App\Services\Cloud\VpsTcConsoleBroker::class)->enabledFor($service);
@@ -564,8 +566,8 @@ class CloudServerController extends Controller
                 'ipv6' => $r['ipv6'] ?: $instance->ipv6,
                 'hostname' => filled($r['hostname'] ?? null) ? $r['hostname'] : $instance->hostname,
                 'synced_at' => now(),
-                'meta' => array_merge($instance->meta ?? [], isset($r['build'])
-                    ? ['gpu_build' => $r['build']] : []),
+                ...($instance->provider === 'arvan' ? [] : ['meta' => array_merge($instance->meta ?? [], isset($r['build'])
+                    ? ['gpu_build' => $r['build']] : [])]),
             ], observedAt: isset($r['_observed_at']) ? \Illuminate\Support\Carbon::parse($r['_observed_at']) : null);
         }
 
@@ -642,6 +644,9 @@ class CloudServerController extends Controller
             return response()->json(['ok' => false, 'series' => []]);
         }
 
+        if ($instance->provider === 'arvan' && (! PersianCloudSales::allows() || $service->isDead())) {
+            return response()->json(['ok' => false, 'series' => []]);
+        }
         $driver = $this->manager->forInstance($instance);
         $window = in_array($request->query('window'), ['1h', '24h', '7d', '30d'], true)
             ? (string) $request->query('window') : '24h';
@@ -848,7 +853,7 @@ class CloudServerController extends Controller
     private function maintenance(Request $request, Service $service, CloudInstance $vm, string $mode, ?string $image = null): RedirectResponse
     {
         $token = $request->input('reinstall_token');
-        if (! is_string($token) || strlen($token) !== 64 || $request->session()->has('impersonator_id')
+        if (! PersianCloudSales::allows() || ! is_string($token) || strlen($token) !== 64 || $request->session()->has('impersonator_id')
             || Auth::guard('customer')->id() !== $service->customer_id) {
             return back()->withErrors(__('ui.cx_op_na'));
         }

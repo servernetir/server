@@ -37,11 +37,13 @@ final class ArvanReinstallTest extends TestCase
     private int $response = 202;
     private int $disk = 10;
     private string $address = '198.51.100.10';
+    private string $keyName = '';
     private ?string $password = 'test-new-credential';
 
     protected function setUp(): void
     {
         parent::setUp();
+        app()->setLocale('fa');
         Http::preventStrayRequests();
         Setting::putSecret('arvan_api_token', 'Apikey test-key');
         $owner = $this->customer('100101');
@@ -78,7 +80,7 @@ final class ArvanReinstallTest extends TestCase
                             'disk' => $this->disk, 'ram' => 1024, 'ssh_password' => true]]]]]),
                     $server => Http::response(['data' => ['id' => self::SERVER, 'status' => $this->status,
                         'image' => ['id' => $this->active], 'addresses' => [['addr' => $this->address]],
-                        'password' => 'never-import-status-password', 'task_state' => null]]),
+                        'password' => 'never-import-status-password', 'task_state' => null, 'key_name' => $this->keyName]]),
                     $server.'/actions' => Http::response(['data' => [['action' => 'Rebuild',
                         'start_time' => '2026-03-01T10:00:00Z', 'message' => 'private supplier message']]]),
                     $endpoint.'/reports/'.self::SERVER => Http::response(['data' => ['charts' => ['cpu' => [
@@ -236,6 +238,42 @@ final class ArvanReinstallTest extends TestCase
         $history = $client->customerActivity($this->vm->provider_ref);
         self::assertSame([['action' => 'rebuild', 'start_time' => '2026-03-01T10:00:00Z', 'success' => null]], $history);
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/reports/'.self::SERVER.'?period=1d'));
+        Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
+
+    public function test_owner_only_activity_route_returns_a_localized_allowlist_without_upstream_data(): void
+    {
+        $url = lroute('account.cloud.activity', $this->service);
+        $this->getJson($url)->assertOk()->assertExactJson(['items' => [[
+            'label' => 'نصب سیستم‌عامل', 'at' => '2026-03-01T10:00:00Z', 'success' => null,
+        ]]])->assertDontSee('private supplier message')->assertDontSee(self::SERVER);
+        $this->getJson($url)->assertOk();
+        $this->actingAs($this->customer('100102'), 'customer')->getJson($url)->assertNotFound();
+        self::assertCount(1, Http::recorded(fn ($r) => str_ends_with($r->url(), '/actions')));
+        Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
+
+    public function test_non_fa_account_cannot_fetch_options_activity_or_submit_a_previously_valid_form(): void
+    {
+        $form = $this->form();
+        $before = Http::recorded()->count();
+        $owner = $this->service->customer;
+        $owner->forceFill(['locale' => 'en'])->save();
+        $this->actingAs($owner, 'customer');
+        $panel = $this->flow->panel($this->service, $this->vm);
+        self::assertNull($panel['reinstallToken']);
+        self::assertEmpty($panel['keys']);
+        self::assertFalse($panel['canRescue']);
+        self::assertSame('invalid', $this->flow->request($this->service, $this->vm, $form['reinstall_token'], 'rebuild', $form['image']));
+        $this->getJson(lroute('account.cloud.activity', $this->service))->assertNotFound();
+        self::assertSame($before, Http::recorded()->count());
+    }
+
+    public function test_external_ssh_key_prevents_destructive_change_even_without_local_key_reference(): void
+    {
+        $form = $this->form();
+        $this->keyName = 'external-key';
+        self::assertSame('invalid', $this->flow->request($this->service, $this->vm, $form['reinstall_token'], 'rebuild', $form['image']));
         Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
     }
 }

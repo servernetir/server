@@ -9,6 +9,8 @@ use App\Models\CloudInstance;
 use App\Models\CloudProviderOperation as Operation;
 use App\Models\Customer;
 use App\Models\Service;
+use App\Services\Customer\CloudPublicLabel;
+use App\Services\Customer\PersianCloudSales;
 use App\Services\Finance\ArvanTrafficCreditGuard;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -95,8 +97,20 @@ final class ArvanReinstall
 
     private function canEnter(Service $s): bool
     {
-        return $this->broker->enabledFor($s) && $this->broker->configuredSocketPath() !== null
+        $path = $this->broker->configuredSocketPath();
+        $region = explode(':', (string) $s->cloudInstance?->provider_ref, 2)[0];
+        return $this->broker->enabledFor($s) && $path && str_starts_with($path, '/'.$region.'/')
             && $this->broker->eligible($s);
+    }
+
+    /** Language policy is for new self-service actions. Existing access and observation continue independently. */
+    private function ownerCanMaintain(Service $s): bool
+    {
+        return auth('customer')->id() === $s->customer_id && $s->customer?->isActive()
+            && PersianCloudSales::allows($s->customer) && ! session()->has('impersonator_id')
+            && ! $s->pendingManualAction()
+            && ! (Schema::hasTable('iran_disk_orders') && DB::table('iran_disk_orders')->where('service_id', $s->id)
+                ->whereIn('state', ['creating', 'attaching', 'review'])->exists());
     }
 
     public static function linux(CloudInstance $vm): bool
@@ -121,7 +135,9 @@ final class ArvanReinstall
         foreach ($local->groupBy('kind') as $kind => $rows) {
             $candidates = collect($this->client->reinstallImages($vm->provider_ref, $kind, $selected !== null))->groupBy('key');
             foreach ($rows as $img) {
-                if (CloudImage::compatibleRefFor($plan, $img->key, collect([$img])) === null) { continue; }
+                if (CloudPublicLabel::safe($img->label, '') !== $img->label
+                    || CloudPublicLabel::safe($img->key, '') !== $img->key || $img->label === $img->provider_ref
+                    || CloudImage::compatibleRefFor($plan, $img->key, collect([$img])) === null) { continue; }
                 $matches = $candidates->get($img->key);
                 if (! $matches || $matches->count() !== 1) { continue; }
                 $row = $matches->first();
@@ -152,12 +168,14 @@ final class ArvanReinstall
     {
         $op = self::current($vm);
         $inRescue = (bool) ($op?->payload['rescue'] ?? false);
-        $allowed = $this->eligible($s, $vm) && ! in_array($op?->state, self::BUSY, true)
+        $ready = $this->eligible($s, $vm) && ! in_array($op?->state, self::BUSY, true)
             && ! ArvanTrafficCreditGuard::active($s);
+        $allowed = $ready && $this->ownerCanMaintain($s);
         return [
             'reinstallToken' => $allowed ? self::token($s, $vm, $op, intdiv(now()->timestamp, 900)) : null,
             'reinstallState' => self::state($vm),
             'inRescue' => $inRescue,
+            'canReset' => $ready && ! $inRescue && ! $s->cloud_ssh_key_id && self::linux($vm),
             'canRescue' => $allowed && ($inRescue || ($vm->status === 'running' && $this->canEnter($s))),
             'keys' => $allowed && ! $inRescue && ! $s->cloud_ssh_key_id ? array_keys($this->targets($s, $vm)) : [],
         ];
@@ -184,7 +202,7 @@ final class ArvanReinstall
 
     public function request(Service $s, CloudInstance $vm, string $token, string $mode, ?string $image = null): string
     {
-        if (! in_array($mode, ['rebuild', 'enter', 'exit'], true)) { return 'invalid'; }
+        if (! in_array($mode, ['rebuild', 'enter', 'exit'], true) || ! $this->ownerCanMaintain($s)) { return 'invalid'; }
         $lock = Cache::lock('cloud-power:'.$s->id, 300);
         if (! $lock->get()) { return 'busy'; }
         try {
@@ -202,6 +220,7 @@ final class ArvanReinstall
 
             $live = $this->client->serverStatus($vm->provider_ref);
             if (! $this->verified($live, $vm) || ($live['task_busy'] ?? false) || ($live['task_failed'] ?? false)
+                || ($mode === 'rebuild' && ($live['has_key'] ?? false))
                 || ($live['in_rescue'] ?? false) !== ($mode === 'exit')
                 || ! ($live['status'] === 'running' || ($mode === 'rebuild' && ($live['confirmed_power_off'] ?? false)))) {
                 return 'invalid';
@@ -209,7 +228,8 @@ final class ArvanReinstall
 
             $generation = bin2hex(random_bytes(24));
             $claimed = $this->locked($s, $vm, function ($current, $instance, $record) use ($token, $mode, $image, $target, $live, $generation) {
-                if (! $this->eligible($current, $instance) || in_array($record?->state, self::BUSY, true)
+                if (! $this->eligible($current, $instance) || ! $this->ownerCanMaintain($current)
+                    || ! $this->verified($live, $instance) || in_array($record?->state, self::BUSY, true)
                     || ! self::validToken($token, $current, $instance, $record) || ArvanTrafficCreditGuard::active($current)
                     || ($mode === 'rebuild' && ($current->cloud_ssh_key_id || ! $this->ops->rebuildImageRef($current, $image)))
                     || ($mode === 'enter' && ! $this->canEnter($current))
@@ -241,7 +261,8 @@ final class ArvanReinstall
                 $payload = $record->payload;
                 if ($mode === 'rebuild') {
                     $payload['transition'] = (bool) ($result['transition_seen'] ?? false);
-                    $payload['credential'] = $result['root_password'] ?? null;
+                    $password = $result['root_password'] ?? null;
+                    $payload['credential'] = $password !== $instance->password() ? $password : null;
                     $this->retire($current, $instance);
                 }
                 $record->update(['state' => $result['ok'] ? 'pending' : 'uncertain', 'payload' => $payload]);
@@ -263,14 +284,15 @@ final class ArvanReinstall
         $lock = Cache::lock('cloud-power:'.$s->id, 180);
         if (! $lock->get()) { return 'invalid'; }
         try {
-            if (! $this->eligible($s, $vm) || self::busy($vm) || self::inRescue($vm) || ! self::linux($vm)
+            if (! $this->eligible($s, $vm) || self::busy($vm) || self::inRescue($vm) || $s->cloud_ssh_key_id || ! self::linux($vm)
                 || ArvanTrafficCreditGuard::active($s)) { return 'invalid'; }
             $live = $this->client->serverStatus($vm->provider_ref);
             if (! $this->verified($live, $vm) || $live['status'] !== 'running' || $live['in_rescue']
-                || $live['task_busy'] || $live['task_failed']) { return 'invalid'; }
+                || $live['has_key'] || $live['task_busy'] || $live['task_failed']) { return 'invalid'; }
             $claim = bin2hex(random_bytes(24));
-            $saved = $this->locked($s, $vm, function ($current, $instance, $record) use ($claim) {
-                if (! $this->eligible($current, $instance) || in_array($record?->state, self::BUSY, true)
+            $saved = $this->locked($s, $vm, function ($current, $instance, $record) use ($claim, $live) {
+                if (! $this->eligible($current, $instance) || ! $this->verified($live, $instance) || $current->cloud_ssh_key_id
+                    || ! $current->customer?->isActive() || in_array($record?->state, self::BUSY, true)
                     || ! self::linux($instance) || ArvanTrafficCreditGuard::active($current)) { return false; }
                 $record ??= new Operation(['provider' => 'arvan', 'action' => self::ACTION, 'operation_key' => self::key($instance)]);
                 $record->fill(['resource_ref' => $instance->provider_ref, 'task_ref' => $claim, 'state' => 'submitting',
@@ -286,9 +308,11 @@ final class ArvanReinstall
                     $record->update(['state' => $instance->hasPassword() ? 'rejected' : 'access']);
                     return 'invalid';
                 }
-                $instance->setPassword($result['root_password'] ?? null);
+                $password = $result['root_password'] ?? null;
+                if ($password === $instance->password()) { $password = null; }
+                $instance->setPassword($password);
                 $instance->save();
-                $current->forceFill(['password' => $result['root_password'] ?? null])->save();
+                $current->forceFill(['password' => $password])->save();
                 $state = $instance->hasPassword() ? 'done' : 'access';
                 $record->update(['state' => $state]);
                 return $state;
@@ -320,10 +344,15 @@ final class ArvanReinstall
         ]];
         $vm->save();
         $s->forceFill(['password' => null])->save();
-        Operation::where('provider', 'arvan')->where('action', 'interface_sample')
+        $observer = Operation::where('provider', 'arvan')->where('action', 'interface_sample')
             ->where('operation_key', hash('sha256', 'arvan-interface-v1:'.$vm->id))
             ->where(fn ($q) => $q->whereNull('resource_ref')->orWhere('resource_ref', $vm->provider_ref))
-            ->update(['state' => 'retired']);
+            ->lockForUpdate()->first();
+        if ($observer) {
+            $evidence = $observer->payload;
+            unset($evidence['secret']);
+            $observer->update(['state' => 'retired', 'payload' => $evidence]);
+        }
     }
 
     /** Reconciliation is read-only at the provider, including unknown submissions. */

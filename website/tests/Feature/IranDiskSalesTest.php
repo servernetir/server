@@ -162,6 +162,12 @@ class IranDiskSalesTest extends TestCase
         $this->assertSame(945000, (int) $invoice->subtotal);
         $this->assertSame($order->total(), (int) $invoice->paid);
         $this->assertNull($invoice->service_id);
+        $this->assertDatabaseHas('business_ledger', ['source_type' => $invoice->getMorphClass(),
+            'source_id' => $invoice->id, 'kind' => 'revenue', 'amount' => 945000]);
+        if ($invoice->tax > 0) {
+            $this->assertDatabaseHas('business_ledger', ['source_type' => $invoice->getMorphClass(),
+                'source_id' => $invoice->id, 'kind' => 'tax_collected', 'amount' => $invoice->tax]);
+        }
         $this->assertTrue($original->eq($this->server->refresh()->next_due_at));
         $until = $order->paid_until;
         $this->travel(25)->days();
@@ -228,6 +234,22 @@ class IranDiskSalesTest extends TestCase
         $this->snapshots[0]['server_id'] = self::SERVER;
         $this->sales->reconcile($order);
         $this->assertSame('active', $order->refresh()->state);
+        $this->vm->update(['status' => 'deleted']);
+        $this->artisan('cloud:iran-disk-reconcile')->assertSuccessful();
+        $this->assertSame('server_review', $order->refresh()->state);
+        $this->artisan('cloud:iran-disk-reconcile --review')->expectsOutputToContain('server_review')->assertSuccessful();
         $this->assertCount(1, $this->writes);
+    }
+
+    public function test_worker_must_be_live_and_snapshot_rejects_an_extra_disk(): void
+    {
+        Cache::forget(IranDiskSales::HEARTBEAT);
+        $this->rejected(fn () => $this->purchase());
+        Cache::put(IranDiskSales::HEARTBEAT, now()->timestamp, 900);
+        $this->volumes[] = ['id' => 'data', 'size' => 25, 'bootable' => 'false',
+            'attachments' => [['server_id' => self::SERVER, 'volume_id' => 'data']]];
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Boot volume not confirmed.');
+        $this->purchase('snapshot');
     }
 }

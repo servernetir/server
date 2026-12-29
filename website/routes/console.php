@@ -16,6 +16,9 @@ Schedule::command('cloud:robot-auction')->everyMinute()->withoutOverlapping(4)->
 Schedule::command('cloud:robot-receipts')->everyMinute()->withoutOverlapping(6)->runInBackground();
 Schedule::command('cloud:n8n')->everyMinute()->withoutOverlapping(5)->runInBackground();
 
+Schedule::call(fn () => app(\App\Services\Cloud\ArvanReinstall::class)->reconcilePending())
+    ->name('cloud:reconcile-reinstalls')->everyMinute()->withoutOverlapping(8);
+Schedule::command('cloud:iran-disk-reconcile')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
 Schedule::command('mail:outbound-sync')->everyFiveMinutes()->withoutOverlapping(15)->runInBackground();
 
 Schedule::command('hosting:upgrades')->everyMinute()->withoutOverlapping(20);

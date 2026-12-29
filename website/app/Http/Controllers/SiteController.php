@@ -19,7 +19,7 @@ class SiteController extends Controller
         $marketLocale = InternationalMarket::currentSharedHomeLocale();
         $tlds = $this->tlds();
         $offers = \Illuminate\Support\Facades\Schema::hasTable('cloud_plans')
-            ? CloudPlan::offers()->values() : collect();
+            ? CloudPlan::offers(storefront: true)->values() : collect();
         if (! \App\Services\Customer\IranSalesVisibility::allowsCountry('IR')) {
             $iranLocations = \Illuminate\Support\Facades\Schema::hasTable('cloud_locations')
                 ? \App\Models\CloudLocation::where('country', 'IR')->pluck('code')->all() : [];
@@ -58,8 +58,10 @@ class SiteController extends Controller
         foreach ($products as $index => $product) {
             unset($product['irt'], $product['eur'], $product['base_eur'], $product['yearly_irt']);
             $products[$index] = $product + ($quotes[$index] ?? ['contact' => true, 'quote' => true]);
-            if (\App\Services\Customer\IranSalesVisibility::restricted()
-                && ($product['link'][1]['slug'] ?? null) === 'iran') {
+            if (($product['link'][1]['slug'] ?? null) === 'iran'
+                && (($product['link'][1]['category'] ?? null) === 'vps'
+                    ? ! \App\Services\Customer\PersianCloudSales::allows()
+                    : \App\Services\Customer\IranSalesVisibility::restricted())) {
                 $products[$index]['link'] = $index === 3 ? ['catalog', ['category' => 'dedicated', 'slug' => 'germany']] : ['cloud.index', []];
                 $products[$index]['en']['d'] = $index === 3 ? 'Bare-metal servers in available international locations.' : 'Virtual servers in available international locations with monthly or hourly billing.';
                 $products[$index]['tr']['d'] = $index === 3 ? 'Mevcut uluslararası konumlarda fiziksel sunucular.' : 'Mevcut uluslararası konumlarda aylık veya saatlik sanal sunucular.';
@@ -93,7 +95,7 @@ class SiteController extends Controller
         $plans->loadMissing('location');
 
         return $plans->values()->map(function (CloudPlan $plan, int $index) {
-            $name = trim((string) $plan->public_name) ?: 'Cloud '.($index + 1);
+            $name = trim($plan->storefrontName()) ?: 'Cloud '.($index + 1);
             return $this->cloudQuote($plan) + [
                 'pid' => $plan->id,
                 'slug' => (string) $plan->slug,
@@ -924,7 +926,10 @@ class SiteController extends Controller
             // Keep the rest of the sitemap available during a database outage.
         }
 
-        return collect(array_column($urls, null, 'loc'))->values()->all();
+        // Also filter late editorial/market entries, independently of the visitor who built this cache.
+        return collect(array_column($urls, null, 'loc'))
+            ->reject(fn ($entry) => preg_match('~/(?:en|tr|ru|az|fr|ar)/vps/iran(?:[/?#]|$)~i', $entry['loc']))
+            ->values()->all();
     }
 
     /** Cached real registration totals for each TLD's minimum term. */

@@ -17,9 +17,9 @@ class IranDiskApi
     public static function split(string $ref): array
     {
         $parts = explode(':', $ref);
-        if (count($parts) !== 2 || ! preg_match('/\Air-[a-z0-9-]{2,36}\z/', $parts[0])
-            || ! preg_match(self::ID, $parts[1])) {
-            throw new RuntimeException('Invalid storage target.');
+        if (count($parts) !== 2 || strlen($ref) > 128 || ! preg_match('/\Air-[a-z0-9]+-[a-z0-9]+\z/', $parts[0])
+            || ! preg_match('/\A[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\z/i', $parts[1])) {
+            throw new RuntimeException('Storage target invalid.');
         }
         return $parts;
     }
@@ -36,6 +36,15 @@ class IranDiskApi
         $response = $http->send($method, self::BASE.$region.'/'.$path, $body ? ['json' => $body] : []);
         if (! $response->successful()) {
             throw new RuntimeException('Storage request unconfirmed.');
+        }
+        if ($method === 'GET' && in_array($path, ['volumes', 'snapshots'], true)) {
+            // {} must not be interpreted as [] when ruling out extra attachments.
+            $raw = $response->object();
+            $list = is_object($raw) ? ($raw->data ?? null) : $raw;
+            if (! is_array($list) || ! empty($raw->links->next) || ($raw->meta->last_page ?? 1) > 1
+                || ($raw->meta->total ?? count($list)) > count($list)) {
+                throw new RuntimeException('Storage inventory incomplete.');
+            }
         }
         $json = $response->json();
         return is_array($json) && array_key_exists('data', $json) ? $json['data'] : $json;
@@ -54,7 +63,8 @@ class IranDiskApi
     {
         [, $id] = self::split($vm->provider_ref);
         $row = $this->call('GET', $vm->provider_ref, 'servers/'.$id);
-        if (($row['id'] ?? null) !== $id || ! in_array(strtolower((string) ($row['status'] ?? '')),
+        if (($row['id'] ?? null) !== $id || filled($row['task_state'] ?? null) || filled($row['error'] ?? null)
+            || ! in_array(strtolower((string) ($row['status'] ?? '')),
             ['running', 'active', 'stopped', 'shutoff'], true)) {
             throw new RuntimeException('Storage target unavailable.');
         }

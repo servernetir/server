@@ -1575,6 +1575,7 @@ class ArvanClient implements CloudProvider
             'in_rescue' => strtolower((string) ($s['status'] ?? '')) === 'rescue',
             'image_id' => is_string($s['image']['id'] ?? null) ? $s['image']['id'] : null,
             'task_busy' => filled($s['task_state'] ?? null),
+            'has_key' => filled($s['key_name'] ?? null),
             'backup_enabled' => is_bool($s['backup_enabled'] ?? null) ? $s['backup_enabled'] : null,
             'ha_enabled' => is_bool($s['ha_enabled'] ?? null) ? $s['ha_enabled'] : null,
             'task_failed' => filled($s['error'] ?? null) || in_array(strtolower((string) ($s['status'] ?? '')), ['error', 'failed'], true),
@@ -1726,7 +1727,7 @@ class ArvanClient implements CloudProvider
         }
 
         return ['ok' => true, 'message' => '',
-            'root_password' => $action === 'rebuild' ? $this->responsePassword($data) : null,
+            'root_password' => $action === 'rebuild' && ($data['id'] ?? null) === $id ? $this->responsePassword($data) : null,
             'transition_seen' => strtolower((string) ($data['status'] ?? '')) === 'rebuild'];
     }
 
