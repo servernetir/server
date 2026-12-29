@@ -509,7 +509,10 @@ class ReleaseGate extends Command
      */
     private function batches(string $mode, array $paths, callable $get): \Generator
     {
-        if (! $this->option('scheduled') && (int) $this->option('limit') > 0) {
+        // A single small set fits one batch and keeps any caller-provided kernel.
+        // Do not pay for a second application boot when there is nothing to recycle.
+        if (count($paths) <= self::BATCH_SIZE
+            || (! $this->option('scheduled') && (int) $this->option('limit') > 0)) {
             yield $this->inspect($mode, $paths, $get);
             return;
         }
