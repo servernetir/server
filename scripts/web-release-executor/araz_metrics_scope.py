@@ -1,0 +1,7 @@
+"""Pinned private Araz evidence release."""
+from reception_desk_scope import matches
+
+RELEASE = 'araz-metrics-20261229'
+PROFILE_DIGEST = '52dc5ca4018b7d106533f69200373e4a84e180df0b52d680360ab32509ae54d6'
+ROWS_DIGEST = 'e8a2556c495280c783cd5fec6134b2293f83b4f2c335400121c8df46659659fc'
+OVERLAYS_DIGEST = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
