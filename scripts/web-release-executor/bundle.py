@@ -156,6 +156,7 @@ import flow_route_scope as flow_route
 import tool_labels_scope as tool_labels
 import tool_suite_scope as tool_suite
 import speedtest_transfer_scope as speedtest_transfer
+import remote_pagespeed_scope as remote_pagespeed
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
@@ -454,6 +455,7 @@ PROFILE_NAMES = {
     tool_labels.RELEASE: tool_labels.RELEASE + '-profile.json',
     tool_suite.RELEASE: tool_suite.RELEASE + '-profile.json',
     speedtest_transfer.RELEASE: speedtest_transfer.RELEASE + '-profile.json',
+    remote_pagespeed.RELEASE: remote_pagespeed.RELEASE + '-profile.json',
     tool_accuracy.RELEASE: tool_accuracy.RELEASE + '-profile.json',
     tool_insights.RELEASE: tool_insights.RELEASE + '-profile.json',
     trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
@@ -648,6 +650,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      tool_labels.RELEASE,
                                      tool_suite.RELEASE,
                                      speedtest_transfer.RELEASE,
+                                     remote_pagespeed.RELEASE,
                                      tool_accuracy.RELEASE,
                                      tool_insights.RELEASE,
                                      trading_vps.RELEASE,
@@ -950,6 +953,8 @@ def profile(release=RELEASE):
         require(tool_suite.matches(enrolled, tool_suite.PROFILE_DIGEST), 'invalid_tool_suite_profile')
     if release == speedtest_transfer.RELEASE:
         require(speedtest_transfer.matches(enrolled, speedtest_transfer.PROFILE_DIGEST), 'invalid_speedtest_transfer_profile')
+    if release == remote_pagespeed.RELEASE:
+        require(remote_pagespeed.matches(enrolled, remote_pagespeed.PROFILE_DIGEST), 'invalid_remote_pagespeed_profile')
     if release == tool_accuracy.RELEASE:
         require(tool_accuracy.matches(enrolled, tool_accuracy.PROFILE_DIGEST), 'invalid_tool_accuracy_profile')
     if release == tool_insights.RELEASE:
@@ -1700,6 +1705,10 @@ def validate_scope(rows, enrolled):
         require(speedtest_transfer.matches(enrolled, speedtest_transfer.PROFILE_DIGEST) and speedtest_transfer.matches(rows, speedtest_transfer.ROWS_DIGEST),
                 'invalid_speedtest_transfer_scope')
         return
+    if release == remote_pagespeed.RELEASE:
+        require(remote_pagespeed.matches(enrolled, remote_pagespeed.PROFILE_DIGEST) and remote_pagespeed.matches(rows, remote_pagespeed.ROWS_DIGEST),
+                'invalid_remote_pagespeed_scope')
+        return
     if release == tool_accuracy.RELEASE:
         require(tool_accuracy.matches(enrolled, tool_accuracy.PROFILE_DIGEST) and tool_accuracy.matches(rows, tool_accuracy.ROWS_DIGEST),
                 'invalid_tool_accuracy_scope')
@@ -2321,6 +2330,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == speedtest_transfer.RELEASE:
         require(speedtest_transfer.matches(overlays, speedtest_transfer.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_speedtest_transfer_overlays')
+    if enrolled['release'] == remote_pagespeed.RELEASE:
+        require(remote_pagespeed.matches(overlays, remote_pagespeed.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_remote_pagespeed_overlays')
     if enrolled['release'] == tool_accuracy.RELEASE:
         require(tool_accuracy.matches(overlays, tool_accuracy.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_tool_accuracy_overlays')
