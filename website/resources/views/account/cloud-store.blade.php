@@ -1018,6 +1018,21 @@
           <div id="cvb-dedicated-terms" @if(! $dedicatedGpuSelected) hidden @endif>
             <p class="cvb-note">{{ __('dedicated_gpu.checkout') }}</p>
             @unless($isGuestStore)
+              @php
+                $gpuSales = app(\App\Services\Cloud\RobotGpuSales::class);
+                $gpuBuyer = auth('customer')->user();
+              @endphp
+              @if(! $gpuSales->eligible($gpuBuyer))
+                <p class="dm-note danger">{{ __('dedicated_gpu.gate_error') }}
+                  <a href="{{ lroute('contact') }}">{{ __('dedicated_gpu.review_link') }}</a>
+                </p>
+              @elseif($gpuSales->needsDeclaration($gpuBuyer))
+                <input type="hidden" name="robot_gpu_form" value="{{ $gpuSales->formProof($gpuBuyer->defaultProfile()) }}">
+                <label class="cvb-field" style="display:flex;flex-direction:row;align-items:flex-start;gap:9px">
+                  <input style="flex:0 0 auto" type="checkbox" name="robot_gpu_direct" value="1">
+                  <span>{{ __('dedicated_gpu.direct', ['country' => strtoupper((string) $gpuBuyer->defaultProfile()->country)]) }}</span>
+                </label>
+              @endif
               <input type="hidden" name="robot_gpu_token" id="cvb-dedicated-token" value="{{ $dedicatedGpuQuotes[$curSlug] ?? '' }}" @disabled(! $dedicatedGpuSelected)>
               <input type="hidden" name="robot_gpu_request_key" value="{{ old('robot_gpu_request_key', bin2hex(random_bytes(20))) }}">
               <label class="cvb-field" style="display:flex;flex-direction:row;align-items:flex-start;gap:9px">

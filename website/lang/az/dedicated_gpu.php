@@ -31,6 +31,7 @@ return [
     'notice' => 'Qiymətlər təsdiqlənmiş təklif və valyuta məzənnəsi ilə yenilənir. Çatdırılma təchizatçı təsdiqindən asılıdır və modelə görə bir neçə iş günü və ya daha çox çəkə bilər. Sifariş üçün şəxsiyyət və istifadə uyğunluğu təsdiqlənməlidir.',
     'checkout' => 'Ayrılmış GPU serveri: aylıq icarə və birdəfəlik quraşdırma haqqı. İlk ödəniş və yenilənmə qiyməti faktura zamanı təsdiqlənmiş təkliflə məzənnəyə əsaslanır.',
     'accept' => 'Şərtləri qəbul edirəm: çatdırılma ödəniş və təchizatçı təsdiqindən sonra həyata keçirilir. Xatırlatmalardan sonra yeniləməsəm, ödənilmiş dövrün sonunda server ləğv edilir və məlumatlar həmişəlik silinir. Ehtiyat nüsxələrinə mən cavabdehəm. İstifadəm qüvvədə olan qaydalara və satış uyğunluğuna uyğundur.',
+    'direct' => 'Son istifadəçi mənəm. Yalnız :country ölkəsində yaşayıram və xidmətdən orada öz mülki işlərim üçün istifadə edirəm. Başqalarına giriş verməyəcəyəm və istifadəyə davam etməzdən əvvəl dəyişiklikləri bildirəcəyəm.',
     'gate_error' => 'Bu xidmət yalnız şəxsiyyəti təsdiqlənmiş uyğun müştərilər üçündür. Yoxlama üçün dəstəklə əlaqə saxlayın.',
     'price_changed' => 'Serverin qiyməti, xüsusiyyətləri və ya mövcudluğu dəyişib və ya təsdiqlənməyib. Səhifəni yeniləyin və təklifi yoxlayın.',
     'terms_error' => 'Ayrılmış xidmətin şərtlərini qəbul etməlisiniz.',

@@ -304,6 +304,10 @@ html[data-theme="light"] .set-infra-status[data-state="review"]{ color:color-mix
           <span><input form="infra-settings-form" type="checkbox" name="robot_gpu_sales_enabled" value="1" @checked($cloud['robot_gpu']['enabled'] ?? false)> فعال‌سازی پس از تأیید شرایط فروش و حساب</span>
           <small>کاتالوگ بدون خرید منابع تازه به‌روز می‌شود. سفارش پولی فقط برای مشتری احرازشده و واجد شرایط، پس از پرداخت کامل ثبت می‌شود.</small>
         </label>
+        <label class="set-f full">
+          <span><input form="infra-settings-form" type="checkbox" name="robot_gpu_direct_check" value="1" @checked($cloud['robot_gpu']['direct'] ?? false)> بررسی خودکار مصرف‌کنندهٔ حقیقی برای خرید شخصی</span>
+          <small>برای هویت معتبر و کشور مشخص خارج از فهرست بررسی ویژه، اظهار مصرف شخصی پیش از پرداخت الزامی است. پروفایل‌های حقوقی و مقصدهای نیازمند بررسی فقط با تأیید مستند جداگانه پذیرفته می‌شوند. فهرست‌های دستی زیر مخصوص همین تأییدهای جداگانه‌اند.</small>
+        </label>
         <label class="set-f">کشورهای مجازِ احرازشده (ISO دو حرفی، با کاما)
           <input form="infra-settings-form" type="text" name="robot_gpu_allowed_countries" dir="ltr" maxlength="240" value="{{ $cloud['robot_gpu']['countries'] ?? '' }}">
           <small>فقط کشورهای تأییدشده در بررسی شرایط تأمین‌کننده و مقررات صادرات؛ زبان، IP و شماره تلفن ملاک نیستند.</small>

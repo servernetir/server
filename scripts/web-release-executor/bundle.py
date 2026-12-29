@@ -161,6 +161,7 @@ import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import robot_auction_scope as robot_auction
+import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
@@ -460,6 +461,7 @@ PROFILE_NAMES = {
     tool_insights.RELEASE: tool_insights.RELEASE + '-profile.json',
     trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
     robot_auction.RELEASE: robot_auction.RELEASE + '-profile.json',
+    gex_direct.RELEASE: gex_direct.RELEASE + '-profile.json',
     gex_lifecycle.RELEASE: gex_lifecycle.RELEASE + '-profile.json',
     gex_store.RELEASE: gex_store.RELEASE + '-profile.json',
     robot_login.RELEASE: robot_login.RELEASE + '-profile.json',
@@ -655,6 +657,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      tool_insights.RELEASE,
                                      trading_vps.RELEASE,
                                      robot_auction.RELEASE,
+                                     gex_direct.RELEASE,
                                      gex_lifecycle.RELEASE,
                                      gex_store.RELEASE,
                                      robot_login.RELEASE,
@@ -963,6 +966,8 @@ def profile(release=RELEASE):
         require(trading_vps.matches(enrolled, trading_vps.PROFILE_DIGEST), 'invalid_trading_vps_profile')
     if release == robot_auction.RELEASE:
         require(robot_auction.matches(enrolled, robot_auction.PROFILE_DIGEST), 'invalid_robot_auction_profile')
+    if release == gex_direct.RELEASE:
+        require(gex_direct.matches(enrolled, gex_direct.PROFILE_DIGEST), 'invalid_gex_direct_profile')
     if release == gex_lifecycle.RELEASE:
         require(gex_lifecycle.matches(enrolled, gex_lifecycle.PROFILE_DIGEST), 'invalid_gex_lifecycle_profile')
     if release == gex_store.RELEASE:
@@ -1725,6 +1730,10 @@ def validate_scope(rows, enrolled):
         require(robot_auction.matches(enrolled, robot_auction.PROFILE_DIGEST) and robot_auction.matches(rows, robot_auction.ROWS_DIGEST),
                 'invalid_robot_auction_scope')
         return
+    if release == gex_direct.RELEASE:
+        require(gex_direct.matches(enrolled, gex_direct.PROFILE_DIGEST) and gex_direct.matches(rows, gex_direct.ROWS_DIGEST),
+                'invalid_gex_direct_scope')
+        return
     if release == gex_lifecycle.RELEASE:
         require(gex_lifecycle.matches(enrolled, gex_lifecycle.PROFILE_DIGEST) and gex_lifecycle.matches(rows, gex_lifecycle.ROWS_DIGEST),
                 'invalid_gex_lifecycle_scope')
@@ -2345,6 +2354,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == robot_auction.RELEASE:
         require(robot_auction.matches(overlays, robot_auction.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_robot_auction_overlays')
+    if enrolled['release'] == gex_direct.RELEASE:
+        require(gex_direct.matches(overlays, gex_direct.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_gex_direct_overlays')
     if enrolled['release'] == gex_lifecycle.RELEASE:
         require(gex_lifecycle.matches(overlays, gex_lifecycle.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_gex_lifecycle_overlays')
