@@ -1,0 +1,25 @@
+# Araz organization
+
+The private owner page is /admin/araz-organization. It uses the existing web session, administrative middleware and exact owner identity on reads and changes. The worker starts paused. Enable it from the owner panel or the application account with php artisan araz:organization start after verifying the registered release. The scheduler calls tick once per minute, with a single local lock for generation. The pause operation blocks new model requests and memory exports without replaying a paid call that may have completed.
+
+## Responsibilities and authority
+
+Araz assigns work, requests one correction on low scores, and produces a joint recommendation after all selected reports pass. Eight durable identities use the console board and AI Gateway. They never inherit Hermes credentials, shell tools, payment authority, outbound message rights, or customer data. Araz's native skill signs narrow requests for assignment and status. No parallel Kanban dispatcher is required. Daily research uses allowlisted sources. The public finance source is a lead only. Verify effective law, period, taxpayer and evidence with the responsible accountant. The SEO feed reads the existing ServerNet property. Additional sites require approved isolated sources. Social and media reports are proposals. Review production changes separately.
+
+Reports include an evidence check and a 10-point rubric. The score is automated, not professional certification. The owner can grade work. Up to three high-rated review notes per role inform later prompts. A 30-day score window influences subsequent route choice. No weights are retrained. The first 20 synthetic cycles per role test dispatch mechanics only. Evaluate real output quality on separate blind examples during the first 14 days.
+
+## Gateway
+
+Use active, quoted and allowed internal routes only. No added team token quota. The upstream model's context, output, timeout and platform gates remain in force. Calls can incur provider costs. The dashboard groups reported usage with coordination and review. A missing provider receipt must remain unknown. Reconcile the original job before unblocking the role. Never retry a paid request because an HTTP request timed out.
+
+Source: Artificial Analysis (artificialanalysis.ai) via OpenRouter (openrouter.ai/rankings).
+Design Arena UI component results also use the [OpenRouter data API](https://openrouter.ai/docs/cookbook/administration/data-api#benchmarks). Discard stale source observations after seven days. The documented Araz fallback is visible on the dashboard. External scores do not imply a guarantee for ServerNet.
+
+## Private deployment and reversal
+
+Install the pinned source with the existing release operator after tests. Confirm the application owner and SHA for both shared preimages. Only the new private ArazOrg service folder may need to be created before prepare. Use the existing shared locks, attempt backup, bounded activation and live HTTP checks. Do not copy all of develop or clear shared caches.
+
+On the existing Hermes host stage the verified integration files privately, check all hashes and run the offline tests. Install bridge.py under the Hermes user's .local/share/araz-organization and its SKILL.md under .hermes/skills/servernet-organization/araz-organization. Run the bridge init action once as hermes and transfer only the returned base64 public key to the application account's storage/app/private/araz-org/hermes.pub in a private directory. Restrict key file permissions to 0600. The private key remains on the VM. Test the status operation with TLS and the dedicated signature before starting the timer. Verify systemd units with the two provided files. The timer runs under hermes, submits only pending receipts to the existing Workbench, and acknowledges after indexing and readback. A queued note is not a completed write.
+
+To stop, pause the board and disable the organization timer. Verify queue, unknown usage and any in-flight memory write first. Revoke this integration by moving its pinned public key to the private backup. Restore only the recorded attempt with the installed operator and activate its before phase. Retain private reports, signed receipts and original audit records. Never roll back later unrelated enrollments.
+

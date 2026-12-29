@@ -1,0 +1,24 @@
+[Unit]
+Description=ServerNet Araz organization verified Brain receipt sync
+After=network-online.target servernet-araz-workbench.service
+ConditionPathIsSocket=/run/servernet-araz-workbench/api.sock
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+UMask=0077
+WorkingDirectory=/home/hermes/.local/share/araz-organization
+ExecStart=/usr/bin/python3 -IB /home/hermes/.local/share/araz-organization/bridge.py sync
+TimeoutStartSec=70
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
