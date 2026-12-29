@@ -21,6 +21,18 @@ class BirthdayLiveScopeTest(unittest.TestCase):
                 self.assertEqual(edit['count'], 1)
                 self.assertNotEqual(edit['old'], edit['new'])
 
+    def test_enrollment_matches_reviewed_operator_with_hosting(self):
+        import hashlib
+        import runpy
+        pins = runpy.run_path(str(self.root / 'enroll_installed.py'))
+        for name, digest in pins['AFTER'].items():
+            data = (Path(__file__).parent / name).read_bytes()
+            if name in pins['CHANGED']:
+                self.assertIn(b'hosting_quotes', data)
+                self.assertIn(b'birthday_live', data)
+            else:
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+
     def test_exact_files_and_order(self):
         self.assertEqual([r['destination'] for r in self.rows], ['servernet_app/app/Models/BirthdayRedemption.php', 'servernet_app/app/Models/BirthdayProductCost.php', 'servernet_app/app/Models/BirthdayReward.php', 'servernet_app/app/Services/Birthday/BirthdayHourly.php', 'servernet_app/app/Services/Birthday/BirthdayMessages.php', 'servernet_app/app/Services/Birthday/BirthdayInvoices.php', 'servernet_app/app/Services/Birthday/BirthdayCatalog.php', 'servernet_app/app/Services/Birthday/BirthdayProgram.php', 'servernet_app/app/Services/Birthday/BirthdayCosts.php', 'servernet_app/app/Services/Birthday/BirthdayCalculator.php', 'servernet_app/app/Http/Controllers/Admin/BirthdayRewardsController.php', 'servernet_app/app/Http/Middleware/PrepareBirthdayReward.php', 'servernet_app/app/Console/Commands/BirthdayGift.php', 'servernet_app/app/Console/Commands/BirthdayRewards.php', 'servernet_app/config/birthday_rewards.php', 'servernet_app/database/migrations/2026_10_29_010000_create_birthday_rewards.php', 'servernet_app/database/migrations/2026_11_04_000100_add_birthday_reward_to_ai_usage.php', 'public_html/assets/js/birthday-clock.js', 'public_html/assets/css/birthday-rewards.css', 'servernet_app/resources/views/account/partials/birthday-product-price.blade.php', 'servernet_app/resources/views/account/partials/birthday-discount.blade.php', 'servernet_app/resources/views/account/partials/birthday-price-token.blade.php', 'servernet_app/resources/views/account/partials/birthday-notice.blade.php', 'servernet_app/resources/views/admin/settings/birthday-rewards.blade.php', 'servernet_app/app/Services/Sms/SignedRelaySender.php', 'servernet_app/app/Services/Notify/NotifyEvent.php', 'servernet_app/app/Services/Marketing/CampaignRunner.php', 'servernet_app/app/Services/Marketing/DiscountEngine.php', 'servernet_app/app/Services/Marketing/InvoiceContext.php', 'servernet_app/app/Services/Billing/ProductInvoiceIssuer.php', 'servernet_app/app/Models/AiUsage.php', 'servernet_app/app/Services/Ai/AiPricing.php', 'servernet_app/app/Services/Ai/AiCaller.php', 'servernet_app/app/Services/IdentityApi/Pricing.php', 'servernet_app/app/Console/Commands/CloudMeterHourly.php', 'servernet_app/app/Http/Controllers/Account/CloudStoreController.php', 'servernet_app/app/Http/Controllers/Account/PaymentController.php', 'servernet_app/app/Models/Invoice.php', 'servernet_app/resources/views/account/invoice.blade.php', 'servernet_app/resources/views/account/store.blade.php', 'servernet_app/resources/views/account/partials/campaign-discount.blade.php', 'servernet_app/resources/views/account/partials/crypto-pane.blade.php', 'servernet_app/resources/views/admin/settings/accounts.blade.php', 'servernet_app/resources/views/panel/layout.blade.php', 'servernet_app/routes/web.php', 'servernet_app/routes/console.php'])
         validate_transaction_scope(self.rows, release=RELEASE)

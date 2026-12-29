@@ -22,14 +22,14 @@ RELEASE = 'birthday-live-20261229'
 NEW = {RELEASE + '-profile.json', 'birthday_live_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "13c1f68a3f35d1241e9f7c851199bfccda9fc94cf30b26a0165e37b6e8b73b10",
-    "transaction.py": "9e43ad7685fb8248aff0f1751752419d131584f0953425cbc5b7e7c87955b3b6",
-    "release_operator.py": "903bffcffb3cecc9db73fd4c26e97b88b7e8ea6fd03bbfcf05244dc02eb2e8c1"
+    "bundle.py": "7e55df2ba20ba6332cd63095923f674281b8209cd917fd4a0f49ed80af572f6f",
+    "transaction.py": "fbd3cafda9d5f195e9da526d8b39bc0a711a2df4a310d4505a11275284b9eed7",
+    "release_operator.py": "cb715aeed0a2cc14794bbc4c032f41f88ab92c82e7c8a2406312ef582bb60332"
 }
 AFTER = {
-    "bundle.py": "08f1c6149608dd8d3864388afbf9c8c0926d33144ec8844685d74a56a0a61f5f",
-    "transaction.py": "d2494dd2c9cc137b8ef8d8fc07d801161c424bb5aba94e17babce28380557cdc",
-    "release_operator.py": "0bc39585bd5cd3df03bef74fd86d176e8a1772e2cd436fc35c701fc1baf03875",
+    "bundle.py": "9fa878a08f57ee956eb7e5741ddfb6cb70763ea00a42f616c63e03b36610e744",
+    "transaction.py": "a7aba6a716c3a75c5d683ca5b36122d241517b5e1c5807e57e4b9fca50bc7195",
+    "release_operator.py": "6d51bc1a412ece04f85e93288d0021c8adb27b146d24ffbe7c8bdd51c608d9df",
     "birthday-live-20261229-profile.json": "37850ed0cdefc830b808ca1ec1b0a816a8938d1fbee4aeb8cbd126f569db705a",
     "birthday_live_scope.py": "b1374e02e3602b83d40e0e6dd6565cbff0dbd253f4542788ac5813d54aab5415"
 }
