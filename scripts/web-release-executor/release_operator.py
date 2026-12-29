@@ -103,6 +103,7 @@ import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
+import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
@@ -269,6 +270,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        finance_sidebar.RELEASE,
                                        otp_bale.RELEASE,
                                        flow_route.RELEASE,
+                                       tool_insights.RELEASE,
                                        trading_vps.RELEASE,
                                        flow_health.RELEASE,
                                        birthday_live.RELEASE,

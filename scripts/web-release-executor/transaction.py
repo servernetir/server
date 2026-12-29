@@ -91,6 +91,7 @@ import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
+import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
@@ -530,6 +531,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_otp_bale_transaction_scope')
     if release == flow_route.RELEASE and not flow_route.matches(rows, flow_route.ROWS_DIGEST):
         raise ReleaseError('invalid_flow_route_transaction_scope')
+    if release == tool_insights.RELEASE and not tool_insights.matches(rows, tool_insights.ROWS_DIGEST):
+        raise ReleaseError('invalid_tool_insights_transaction_scope')
     if release == trading_vps.RELEASE and not trading_vps.matches(rows, trading_vps.ROWS_DIGEST):
         raise ReleaseError('invalid_trading_vps_transaction_scope')
     if release == flow_health.RELEASE and not flow_health.matches(rows, flow_health.ROWS_DIGEST):
@@ -797,6 +800,8 @@ def validate_transaction_scope(rows, *, release=None):
         # A single editorial destination is admitted only by the complete,
         # immutable three-row converter release. No general content prefix.
         # Only the full digest-checked public tools release includes this editorial file.
+        # The ordered, digest-pinned tools manifest above also updates the exact CLI asset mirrors.
+        is_insight_entry = (release == tool_insights.RELEASE and destination in tool_insights.EXTRA_DESTINATIONS)
         is_tools_guide = (release == menu_tools_solutions.RELEASE
                           and destination == 'servernet_app/resources/content/tools-seo.php')
         is_jalali_exception = jalali_exact and destination == 'servernet_app/resources/content/webtools-seo.php'
@@ -827,7 +832,7 @@ def validate_transaction_scope(rows, *, release=None):
             'servernet_app/database/migrations/2026_10_29_010000_create_birthday_rewards.php',
             'servernet_app/database/migrations/2026_11_04_000100_add_birthday_reward_to_ai_usage.php',
         )
-        if (not (birthday_schema or is_app or is_asset or is_license_art or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_tools_guide or is_jalali_exception or is_commercial_exception
+        if (not (birthday_schema or is_app or is_asset or is_license_art or is_builder_art or ping_flag or web_exception or is_reception_exception or is_seo_exception or is_insight_entry or is_tools_guide or is_jalali_exception or is_commercial_exception
                  or is_browser_push_exception or is_shared_home_exception or is_community_ux_exception)
                 or (any(p.startswith('.') for p in parts) and not (audited_web and destination == 'public_html/.htaccess'))
                 or parts[-1].lower() == 'index.php' or destination.lower() in seen
