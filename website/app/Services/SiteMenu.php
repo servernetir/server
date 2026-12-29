@@ -102,7 +102,7 @@ class SiteMenu
             $items = array_values(array_filter($group['items'], static fn (array $item) =>
                 ($item['route'] ?? null) !== ['community.show']));
             if (app()->isLocale('fa')) {
-                $items[] = ['route' => ['community.show'], 'fa' => 'گفت‌وگوی سرورنت'];
+                $items[] = ['route' => ['community.show'], 'fa' => 'دیسکورد ایرانی'];
             }
             $mega['cloud']['groups'][$index]['items'] = $items;
             break;
