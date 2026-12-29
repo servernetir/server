@@ -116,6 +116,7 @@ final class ArazOrgDirectorTest extends TestCase
         Setting::put('mcp_admin_owner_user_id',(string)$owner->id);
         $url=route('admin.araz-org');
         $this->actingAs($other)->get($url)->assertForbidden();
+        $this->get($url.'?profit=30')->assertForbidden();
         $this->actingAs($other)->post($url,['action'=>'start'])->assertForbidden();
         $this->actingAs($owner)->post($url,['action'=>'start'])->assertRedirect($url);
         $data=['action'=>'dispatch','role'=>'finance','brief'=>'بررسی نمونه','request_id'=>(string)Str::uuid()];
@@ -125,6 +126,8 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertCount(1,$this->board->read()['jobs']);
         $view=$this->get($url)->assertOk()->assertSee('سازمان هوشمند آراز')->assertSee('بررسی نمونه');
         foreach (Roster::roles() as $r) $view->assertSee($r['name']);
+        $this->get($url.'?profit=30')->assertOk()->assertSee('سود و زیان ۳۰ روز کامل گذشته')
+            ->assertSee('اطلاعات کافی برای محاسبه');
         $this->post($url,['action'=>'disable','role'=>'finance'])->assertRedirect();
         $this->post($url,['action'=>'schedule','role'=>'finance','interval'=>48])->assertRedirect();
         self::assertFalse(Board::enabled($this->board->read(),'finance'));

@@ -8,6 +8,8 @@ Araz assigns work, requests one correction on low scores, and produces a joint r
 
 Reports include an evidence check and a 10-point rubric. The score is automated, not professional certification. The owner can grade work. Up to three high-rated review notes per role inform later prompts. A 30-day score window influences subsequent route choice. No weights are retrained. The first 20 synthetic cycles per role test dispatch mechanics only. Evaluate real output quality on separate blind examples during the first 14 days.
 
+The finance card reads the business ledger on demand for the previous 30 complete Tehran days. The view isolates recorded IRT revenue after refunds, other income, costs and the recorded result. Unconverted currencies remain separate. Only a qualitative result and a foreign-currency warning can enter the finance evidence alongside document counts. Exact amounts never enter prompts or Brain. This report does not determine tax or account for missing entries.
+
 ## Gateway
 
 Use active, quoted and allowed internal routes only. No added team token quota. The upstream model's context, output, timeout and platform gates remain in force. Calls can incur provider costs. The dashboard groups reported usage with coordination and review. A missing provider receipt must remain unknown. Reconcile the original job before unblocking the role. Never retry a paid request because an HTTP request timed out.

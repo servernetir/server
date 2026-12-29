@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\ArazOrg\{Board,Roster,Trends};
+use App\Services\ArazOrg\{Board,Evidence,Roster,Trends};
 use App\Services\Mcp\AdminAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -47,6 +47,8 @@ final class ArazOrganizationController
         foreach ($unresolved as $j) if (!in_array($j['id'],array_column($jobs,'id'),true)) $jobs[]=$j;
         return response()->view('admin.araz-organization',[
             'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],
+            'showProfit'=>$request->query('profit')==='30',
+            'ledger'=>$request->query('profit')==='30' ? Evidence::profitReport() : null,
             'lastTick'=>$local($s['last_tick']??null),'lastRefresh'=>$local($s['last_refresh']??null),
             'totalCost'=>$sum($recent,'cost_irt'),'totalTokens'=>$sum($recent,'tokens'),
             'lastBridge'=>$local($s['last_sync']??null),

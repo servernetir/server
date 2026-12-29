@@ -233,6 +233,27 @@
                         <div><dt>میانگین از ۱۰</dt><dd>{{ $number($r['mean'], 1) }}</dd></div>
                     </dl>
                     <div class="model"><small>مدل</small><bdi>{{ $r['model'] ?: 'هنوز انتخاب نشده' }}</bdi></div>
+                    @if($key==='finance')
+                        <div id="ao-ledger" class="feed">
+                            <a class="ao-link" href="{{ route('admin.araz-org', ['profit'=>30]) }}#ao-ledger">سود و زیان ۳۰ روز کامل گذشته</a>
+                            @if($showProfit)
+                                @if($ledger)
+                                    <p class="muted">از <bdi>{{ $ledger['from'] }}</bdi> تا <bdi>{{ $ledger['to'] }}</bdi> به وقت تهران، مبالغ دفتر به تومان</p>
+                                    <dl class="info">
+                                        @foreach(['revenue'=>'درآمد پس از برگشت','other_income'=>'سایر درآمدها','expense'=>'هزینه','net_profit'=>'سود یا زیان ثبت‌شده'] as $field=>$caption)
+                                            <dt>{{ $caption }}</dt><dd><bdi dir="ltr">{{ $number($ledger[$field]) }}</bdi></dd>
+                                        @endforeach
+                                    </dl>
+                                    @if($ledger['unconverted'])
+                                        <p class="badge hold">ثبت‌های ارزی این بازه در جمع تومانی نیامده‌اند.</p>
+                                    @endif
+                                    <p class="muted">فقط اسناد ثبت‌شده در دفتر مبنا هستند. مبلغ مالیات قطعی و جریان نقدی جداگانه بررسی می‌شوند.</p>
+                                @else
+                                    <p class="muted">اطلاعات کافی برای محاسبهٔ سود و زیان در دسترس نیست.</p>
+                                @endif
+                            @endif
+                        </div>
+                    @endif
                     <details>
                         <summary>تخصص و تنظیمات · {{ $frequencies[$r['interval']] ?? 'بدون برنامه' }}</summary>
                         <dl class="info">

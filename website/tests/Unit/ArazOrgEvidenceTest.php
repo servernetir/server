@@ -3,7 +3,9 @@
 namespace Tests\Unit;
 
 use App\Services\ArazOrg\{Evidence, Trends};
-use Illuminate\Support\Facades\{Cache, DB, Http};
+use App\Services\Finance\BusinessLedger;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\{Cache, DB, Http, Schema};
 use Tests\TestCase;
 
 final class ArazOrgEvidenceTest extends TestCase
@@ -14,7 +16,44 @@ final class ArazOrgEvidenceTest extends TestCase
         config(['cache.default' => 'array', 'database.default' => 'araz_testing',
             'database.connections.araz_testing' => ['driver' => 'sqlite', 'database' => ':memory:'],
             'billing.cycles' => ['monthly' => 1], 'billing.internal_service_ids' => []]);
+        Schema::clearResolvedInstance('db.schema');
         Http::preventStrayRequests();
+    }
+
+    public function test_private_irt_result_is_scoped_to_complete_tehran_days_and_amounts_stay_local(): void
+    {
+        $this->travelTo(Carbon::parse('2026-03-01 20:45:00', 'UTC')); // 00:15 on March 2 in Tehran.
+        $this->assertNull(Evidence::profitReport());
+        DB::statement('CREATE TABLE business_ledger (currency_code TEXT, occurred_at TEXT, kind TEXT, amount INTEGER, category TEXT)');
+        $this->assertNull(Evidence::profitReport());
+        $add = fn ($day, $kind, $value, $currency = 'IRT') => DB::table('business_ledger')->insert([
+            'currency_code'=>$currency, 'occurred_at'=>$day, 'kind'=>$kind, 'amount'=>$value, 'category'=>'other']);
+        $add('2026-01-30', 'expense', 9999999);
+        $add('2026-03-02', 'revenue', 9999999);
+        $add('2026-02-28', 'capital', 7777777);
+        $add('2026-02-28', 'tax_collected', 2222222);
+        $add('2026-02-28', 'revenue', 8888888, 'EUR');
+        $this->assertNull(Evidence::profitReport());
+        $add('2026-01-31', 'revenue', 10000003);
+        $add('2026-02-28', 'hourly_refund', 3);
+        $add('2026-02-28', 'expense', 5000000);
+        $add('2026-02-28', 'expense_reversal', 500000);
+        $add('2026-03-01', 'fx_gain', 11);
+        $this->assertSame(['from'=>'2026-01-31','to'=>'2026-03-01','revenue'=>10000000,
+            'expense'=>4500000,'other_income'=>11,'net_profit'=>5500011,'unconverted'=>true], Evidence::profitReport());
+        $signal = fn () => (new Evidence)->collect('finance')['metrics'];
+        $this->assertSame(['voucher_review'=>null,'irt_profit_sign_30d'=>'positive','unconverted'=>true], $signal());
+        $add('2026-02-28', 'expense', 5500011);
+        $this->assertSame('break_even', $signal()['irt_profit_sign_30d']);
+        $add('2026-02-28', 'expense', 7);
+        $this->assertSame('negative', $signal()['irt_profit_sign_30d']);
+        DB::table('business_ledger')->where('currency_code', 'EUR')->update(['occurred_at'=>'2026-01-30']);
+        $this->assertFalse(Evidence::profitReport()['unconverted']);
+        $mock = $this->mock(BusinessLedger::class);
+        $mock->shouldReceive('ready')->once()->andReturn(true);
+        $mock->shouldReceive('summary')->once()->andReturn(['revenue'=>100,'expense'=>10,'other_income'=>0,
+            'net_profit'=>100,'by_currency'=>[]]);
+        $this->assertNull(Evidence::profitReport());
     }
 
     public function test_private_inputs_never_reach_the_evidence_envelope(): void
