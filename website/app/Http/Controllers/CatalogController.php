@@ -493,7 +493,8 @@ class CatalogController extends Controller
             $gen = (int) \Illuminate\Support\Facades\Cache::get('page:gen', 0);
 
             return \Illuminate\Support\Facades\Cache::remember(
-                'liveplans:g'.$gen.':'.app()->getLocale().':'.$category.':'.$slug,
+                'liveplans:g'.$gen.':'.app()->getLocale().':'.$category.':'.$slug
+                    .(\App\Services\Customer\PersianCloudSales::allows() ? ':local' : ':global'),
                 60,
                 fn () => $this->buildLivePlans($iso)
             );
@@ -545,7 +546,7 @@ class CatalogController extends Controller
         foreach ($locations as $loc) {
             $code = (string) $loc->code;
 
-            $sellableByCity[$code] = \App\Models\CloudPlan::shelf($code)
+            $sellableByCity[$code] = \App\Models\CloudPlan::shelf($code, storefront: true)
                 ->filter(fn ($p) => $p->blockedReason() === null);
         }
 
@@ -748,7 +749,7 @@ class CatalogController extends Controller
             ]];
 
             $plans[] = [
-                'name'    => (string) $p->public_name,
+                'name'    => $p->storefrontName(),
                 'irt'     => (int) $p->price_irt,
                 'eur'     => round(((int) $p->price_eur_cents) / 100, 2),
                 'popular' => $i === 1,          // دومی معمولاً نقطهٔ شیرینِ قیمت است

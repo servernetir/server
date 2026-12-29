@@ -19,7 +19,7 @@ class CloudPower
     public function actions(?CloudInstance $instance): array
     {
         $driver = $instance ? $this->manager->forInstance($instance) : null;
-        if (! $instance || ! $driver) { return []; }
+        if (! $instance || ! $driver || ArvanReinstall::busy($instance)) { return []; }
         if ($instance->provider === 'vpstc'
             && (! $driver instanceof VpsTcClient || ! $driver->canPower($instance))) { return []; }
         return match ($instance->provider) {

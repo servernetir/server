@@ -16,6 +16,7 @@ class CloudStoreBrowse
         }
         if (auth('customer')->check() && $request->query('resume') === '1') {
             if ($data = app(CloudStoreDraft::class)->take($request)) {
+                abort_unless(\App\Services\Customer\PersianCloudSales::allowsSelection($data), 404);
                 // Restore public choices, then require the normal explicit order submit.
                 $request->session()->flashInput($data);
                 $query = array_diff_key($data, ['label' => true]);

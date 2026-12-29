@@ -18,6 +18,7 @@ use App\Services\Cloud\CloudAddons;
 use App\Services\Cloud\HourlyStartCredit;
 use App\Services\Cloud\HourlyHold;
 use App\Services\Cloud\ManagedCommunityCatalog;
+use App\Services\Customer\PersianCloudSales;
 use App\Services\Finance\Wallet;
 use App\Services\Finance\WalletException;
 use App\Services\Notify\AdminNotifier;
@@ -221,6 +222,14 @@ class CloudStoreController extends Controller
         ]);
     }
 
+    /** Re-check the locked account before either an invoice or a wallet debit. */
+    private function confirmPersianBuyer(Customer $lockedCustomer): void
+    {
+        if (! PersianCloudSales::canBuy($lockedCustomer)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['location' => __('ui.cvb_e_loc')]);
+        }
+    }
+
     /**
      * درصدِ مالیات.
      *
@@ -255,7 +264,7 @@ class CloudStoreController extends Controller
      */
     public function locationGroups(): array
     {
-        return $this->groupsFor(CloudPlan::query()->sellable()
+        return $this->groupsFor(CloudPlan::query()->sellable()->forStorefront()
             ->distinct()->orderBy('location_code')->pluck('location_code')
             ->filter()->unique()->values());
     }
@@ -273,7 +282,7 @@ class CloudStoreController extends Controller
     {
         $off = CloudPlan::disabledProviders();
 
-        return $this->groupsFor(CloudPlan::query()
+        return $this->groupsFor(CloudPlan::query()->forStorefront()
             ->where('is_active', true)->where('admin_disabled', false)
             ->when($off !== [], fn ($q) => $q->whereNotIn('provider', $off))
             ->distinct()->orderBy('location_code')->pluck('location_code')
@@ -557,7 +566,7 @@ class CloudStoreController extends Controller
     {
         $out = [];
 
-        $rows = CloudPlan::query()->sellable()
+        $rows = CloudPlan::query()->sellable()->forStorefront()
             ->selectRaw('location_code, MIN(price_irt) as min_irt, MAX(vcpu) as max_vcpu')
             ->groupBy('location_code')->get();
 
@@ -639,6 +648,10 @@ class CloudStoreController extends Controller
                 continue;
             }
 
+            // Do not sell an image that would require substituting an unchecked supplier.
+            if ($row->provider === 'arvan' && $offer->provider !== 'arvan') {
+                continue;
+            }
             if ($row->provider === 'arvan' && $row->kind === 'app') {
                 $region = explode(':', (string) $row->provider_ref)[1] ?? '';
                 if (\App\Services\Cloud\ArvanApplicationImages::imageId($region, (string) $row->provider_ref) === null
@@ -687,17 +700,18 @@ class CloudStoreController extends Controller
      *
      * @return array<int,string> کلیدها
      */
-    public static function imageKeysFor(CloudPlan $offer, string $kind = 'os'): array
+    public static function imageKeysFor(CloudPlan $offer, string $kind = 'os', bool $storefront = false): array
     {
-        $providers = CloudPlan::query()->sellable()
+        $providers = CloudPlan::query()->sellable()->when($storefront, fn ($q) => $q->forStorefront())
             ->where('slug', (string) $offer->slug)
             ->pluck('provider')->unique()->values()->all();
 
-        $byKey = CloudImage::query()->usable()->where('kind', $kind)->get()->groupBy('key');
+        $byKey = CloudImage::query()->usable()->when($storefront, fn ($q) => $q->forStorefront())
+            ->where('kind', $kind)->get()->groupBy('key');
 
         $out = [];
 
-        foreach (CloudImage::catalog($kind) as $img) {
+        foreach (CloudImage::catalog($kind, storefront: $storefront) as $img) {
             $rows = $byKey->get((string) $img->key, collect());
 
             if (self::deliverable($offer, $providers, $rows)) {
@@ -722,12 +736,12 @@ class CloudStoreController extends Controller
             return [];
         }
 
-        $byKey = CloudImage::query()->usable()->where('kind', $kind)->get()->groupBy('key');
-        $catalog = CloudImage::catalog($kind);
+        $byKey = CloudImage::query()->usable()->forStorefront()->where('kind', $kind)->get()->groupBy('key');
+        $catalog = CloudImage::catalog($kind, storefront: true);
         $out = [];
 
         foreach ($offers as $offer) {
-            $providers = CloudPlan::query()->sellable()
+            $providers = CloudPlan::query()->sellable()->forStorefront()
                 ->where('slug', (string) $offer->slug)
                 ->pluck('provider')->unique()->values()->all();
             $keys = [];
@@ -772,6 +786,7 @@ class CloudStoreController extends Controller
         }
         // نمایش از «قفسه» می‌خوانَد (شاملِ مکانِ تمام‌شده)، ولی «کدام‌ها واقعاً باز
         // است» جدا نگه داشته می‌شود تا کشورِ خاکستری با کشورِ فروختنی قاطی نشود.
+        abort_unless(PersianCloudSales::allowsSelection($request->query()), 404);
         $groups = $this->shelfLocationGroups();
 
         $openCodes = [];
@@ -799,7 +814,7 @@ class CloudStoreController extends Controller
         | `CloudCountry::served()` هم شهرهای خام را حساس‌به‌حروف می‌شمارد.
         */
         $anchors = self::priceAnchors();
-        $hourlyCodes = CloudPlan::sellable()->hourlyCapable()->where('slug', 'not like', 'cbm-%')->pluck('location_code')
+        $hourlyCodes = CloudPlan::sellable()->forStorefront()->hourlyCapable()->where('slug', 'not like', 'cbm-%')->pluck('location_code')
             ->map(fn ($c) => CloudLocation::canonicalCode($c))->unique()->all();
 
         foreach ($groups as $i => $g) {
@@ -933,7 +948,7 @@ class CloudStoreController extends Controller
         $wantedPlan = is_string($wantedPlan) ? $wantedPlan : '';
 
         /** @var Collection<string, CloudPlan> $shelf */
-        $shelf = $code ? CloudPlan::shelf($code) : collect();
+        $shelf = $code ? CloudPlan::shelf($code, storefront: true) : collect();
 
         // فروختنی‌ها از «فقط گذرا ناموجود»ها جدا می‌شوند: اولی خریدنی است، دومی
         // فقط دیدنی. هیچ‌کدام بی‌صدا غیب نمی‌شود (باگِ صفحات کشور، §۱۰.۵).
@@ -960,10 +975,10 @@ class CloudStoreController extends Controller
         }
 
         // ── ایمیج‌ها: فهرستِ نمایشیِ یکسان‌شده + نقشهٔ «کدام پلن کدام‌ها را دارد»
-        $osCatalog = CloudImage::catalog('os');
-        $appCatalog = CloudImage::catalog('app');
+        $osCatalog = CloudImage::catalog('os', storefront: true);
+        $appCatalog = CloudImage::catalog('app', storefront: true);
 
-        $rowsByKey = CloudImage::query()->usable()->get()->groupBy('key');
+        $rowsByKey = CloudImage::query()->usable()->forStorefront()->get()->groupBy('key');
 
         /*
         | یک پرس‌وجو به‌جای دو تا **و** به‌جای N تا.
@@ -973,7 +988,7 @@ class CloudStoreController extends Controller
         | ردیف‌های هم‌اسلاگ یک بار خوانده می‌شوند و سه چیز از آن‌ها درمی‌آید:
         | زیرساخت‌ها (برای تحویل‌شدنیِ ایمیج)، نرخِ ساعتی، و توانِ IP اضافه.
         */
-        $sellableRows = CloudPlan::query()->sellable()
+        $sellableRows = CloudPlan::query()->sellable()->forStorefront()
             ->whereIn('slug', $offers->keys()->all())
             ->orderBy('cost_eur_cents')
             ->get()
@@ -1054,7 +1069,7 @@ class CloudStoreController extends Controller
 
             $planCards[] = [
                 'slug' => (string) $slug,
-                'name' => (string) $offer->public_name,
+                'name' => $offer->storefrontName(),
                 // مدلِ کارتِ گرافیک — بی‌این، دو پلنِ GPU با هسته/رم/دیسکِ یکسان
                 // دو کارتِ بایت‌به‌بایت یکسان می‌شوند و مشتری «تکراری» می‌بیند
                 'gpu' => trim((string) $offer->gpu_model),
@@ -1122,7 +1137,8 @@ class CloudStoreController extends Controller
             // بود و عوض‌کردنِ پلن، انتخابگرِ IP را روی پلنی جا می‌گذاشت که سرِ
             // ثبتِ سفارش ردش می‌کرد.
             $addonMap[(string) $slug] = ! $offer->isRobotGpu() && $rows->contains(
-                fn (CloudPlan $p) => $addonSvc->planSupports($p, ['extra_ipv4' => 1], $manager)
+                fn (CloudPlan $p) => ($p->provider !== 'arvan' || $offer->provider === 'arvan')
+                    && $addonSvc->planSupports($p, ['extra_ipv4' => 1], $manager)
             );
             if ($offer->isRobotGpu()) {
                 $dedicatedGpuQuotes[(string) $slug] = app(\App\Services\Cloud\RobotGpuSales::class)->offerToken($offer);
@@ -1134,7 +1150,7 @@ class CloudStoreController extends Controller
         // را می‌شمارد و یک ردیفِ ناموجود نباید آن شمارش را به‌هم بزند.
         $blockedCards = $blocked->map(fn (CloudPlan $p) => [
             'slug' => (string) $p->slug,
-            'name' => (string) $p->public_name,
+            'name' => $p->storefrontName(),
             'gpu' => trim((string) $p->gpu_model),
             'vcpu' => (int) $p->vcpu,
             'ram' => $p->ramLabel(),
@@ -1306,6 +1322,9 @@ class CloudStoreController extends Controller
         }
 
         $n8n = ($data['application'] ?? null) === 'n8n';
+        if (! $community && ! $n8n && ! PersianCloudSales::allowsSelection($data)) {
+            return back()->withErrors(['plan' => __('ui.cvb_e_plan')]);
+        }
         $n8nCatalog = app(\App\Services\Cloud\ManagedN8nCatalog::class);
         // ── مکان باید همین حالا موجودی داشته باشد ──
         $communityCatalog = app(ManagedCommunityCatalog::class);
@@ -1345,7 +1364,7 @@ class CloudStoreController extends Controller
         } else {
             $offer = $n8n
                 ? $n8nCatalog->find($data['plan'], $data['location'], $wantsHourly)
-                : CloudPlan::offers($data['location'], $wantsHourly)->get($data['plan']);
+                : CloudPlan::offers($data['location'], $wantsHourly, storefront: true)->get($data['plan']);
         }
         if ($n8n && (! filter_var($customer->email, FILTER_VALIDATE_EMAIL)
             || filled($data['ssh_key_id'] ?? null) || filled($data['ssh_key_new'] ?? null)
@@ -1357,11 +1376,16 @@ class CloudStoreController extends Controller
         if ($offer === null) {
             // تفکیکِ صادقانه: «این پلن نیست» با «این پلن ساعتی نیست» یکی نیست —
             // دومی راهِ حل دارد (همین پلن، ماهانه) و باید همان را بگوید.
-            if ($wantsHourly && CloudPlan::offers($data['location'])->get($data['plan']) !== null) {
+            if ($wantsHourly && CloudPlan::offers($data['location'], storefront: true)->get($data['plan']) !== null) {
                 return back()->withInput()->withErrors(['billing_mode' => __('ui.cvb_e_hourly_unsupported')]);
             }
 
             return back()->withInput()->withErrors(['plan' => __('ui.cvb_e_plan')]);
+        }
+
+        // Authorize the selected supplier, even for an alias outside ir-*.
+        if ($offer->provider === 'arvan' && ! PersianCloudSales::canBuy($customer)) {
+            return back()->withErrors(['location' => __('ui.cvb_e_loc')]);
         }
 
         // ── ایمیج باید روی همین پلن قابلِ تحویل باشد ──
@@ -1370,7 +1394,7 @@ class CloudStoreController extends Controller
         $allowed = match (true) {
             $community => [ManagedCommunityCatalog::IMAGE],
             $n8n => [$n8nCatalog->image($offer)],
-            default => array_merge(self::imageKeysFor($offer, 'os'), self::imageKeysFor($offer, 'app')),
+            default => array_merge(self::imageKeysFor($offer, 'os', storefront: true), self::imageKeysFor($offer, 'app', storefront: true)),
         };
 
         if (! in_array($data['image'], $allowed, true)) {
@@ -1427,7 +1451,7 @@ class CloudStoreController extends Controller
             }
         }
 
-        $image = CloudImage::query()->usable()->where('key', $data['image'])->first();
+        $image = CloudImage::query()->usable()->forStorefront()->where('key', $data['image'])->first();
         $cycle = (string) $data['cycle'];
 
         // ── افزودنی‌ها ──
@@ -1440,7 +1464,7 @@ class CloudStoreController extends Controller
         // اگر افزودنیِ پولی خواسته، باید زیرساختی باشد که بتواند تحویلش دهد —
         // وگرنه پول گرفته‌ایم و وعده‌ای داده‌ایم که انجام نمی‌شود.
         if (! $addonSvc->isEmpty($addons)
-            && $addonSvc->bestPlanFor((string) $offer->slug, $addons, app(\App\Services\Cloud\CloudManager::class), $wantsHourly) === null) {
+            && $addonSvc->bestPlanFor((string) $offer->slug, $addons, app(\App\Services\Cloud\CloudManager::class), $wantsHourly, includeArvan: $offer->provider === 'arvan') === null) {
             return back()->withInput()->withErrors([
                 'extra_ipv4' => __('ui.cvb_e_ip'),
             ]);
@@ -1540,6 +1564,9 @@ class CloudStoreController extends Controller
         | هر سرورِ ابری خالی می‌مانْد — با پاسخِ ۲۰۰ و بی‌هیچ خطایی.
         */
         [$service, $invoice, $replayed] = DB::transaction(function () use ($customer, $offer, $data, $cycle, $price, $taxPct, $label, $description, $addons, $sshKey, $dedicatedGpuMeta, $community, $communityCatalog) {
+            if ($offer->provider === 'arvan') {
+                $this->confirmPersianBuyer(Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail());
+            }
             if ($community) {
                 Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
                 if ($previous = $communityCatalog->previousOrder($customer->id, $data, $offer)) {
@@ -1595,7 +1622,7 @@ class CloudStoreController extends Controller
                 // باشیم. قیمت همیشه از CloudAddons خوانده می‌شود.
                 'cloud_addons' => $addons,
                 // نامِ عمومیِ پلن (سفیدبرچسب) — به‌کارِ نمایش و پشتیبانی می‌آید
-                'plan' => (string) $offer->public_name,
+                'plan' => $offer->storefrontName(),
             ]);
 
             $invoice = $this->issueOrderInvoice($service, $offer, $label);
@@ -1612,7 +1639,7 @@ class CloudStoreController extends Controller
         try {
             ActivityLog::forService($service, 'purchase',
                 __('activity.vps_order', [
-                    'label' => $label, 'plan' => $offer->public_name,
+                    'label' => $label, 'plan' => $offer->storefrontName(),
                     'loc' => $locText, 'cycle' => Service::labelFor($cycle),
                 ]), 'customer', $request);
         } catch (\Throwable $e) {
@@ -1648,9 +1675,9 @@ class CloudStoreController extends Controller
 
             // ⚠️ حتی برای مدیر هم نامِ زیرساخت نمی‌رود — فقط نامِ عمومیِ پلن
             $notifier->fire('service_ordered', $customer, [
-                'service' => (string) $offer->public_name,
+                'service' => $offer->storefrontName(),
                 'amount'  => $amountText,
-            ], 'سفارشِ «'.$offer->public_name.'» ثبت شد. با پرداختِ پیش‌فاکتور، سرور خودکار تحویل می‌شود.',
+            ], 'سفارشِ «'.$offer->storefrontName().'» ثبت شد. با پرداختِ پیش‌فاکتور، سرور خودکار تحویل می‌شود.',
                 [
                     'مکان' => $locText,
                     'سیستم‌عامل' => (string) $data['image'],
@@ -1732,7 +1759,10 @@ class CloudStoreController extends Controller
                 | دفتر). حداقلِ ۲۴ ساعت و اعتبارِ در دسترس را زیر همان قفل دوباره
                 | می‌خوانیم تا دو سفارشِ هم‌زمان از یک موجودی عبور نکنند.
                 */
-                Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+                $lockedCustomer = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+                if ($offer->provider === 'arvan') {
+                    $this->confirmPersianBuyer($lockedCustomer);
+                }
                 if ($community) {
                     $catalog = app(ManagedCommunityCatalog::class);
                     if ($previous = $catalog->previousOrder($customer->id, $data, $offer)) {
@@ -1770,7 +1800,7 @@ class CloudStoreController extends Controller
                     'cloud_image_key'  => (string) $data['image'],
                     'cloud_ssh_key_id' => $sshKey?->id,
                     'cloud_addons'     => [],
-                    'plan'             => (string) $offer->public_name,
+                    'plan'             => $offer->storefrontName(),
                 ]);
 
                 // Protect paid standby before the first debit, not at a later meter tick.
@@ -1797,7 +1827,7 @@ class CloudStoreController extends Controller
                 $wallet->debit(
                     $customer->id, 'IRT', $firstHour,
                     'cloud_hourly', $service,
-                    'ساعتِ اولِ سرورِ ساعتی — '.$offer->public_name.$birthdayNote
+                    'ساعتِ اولِ سرورِ ساعتی — '.$offer->storefrontName().$birthdayNote
                 );
 
                 return $service;
@@ -1839,7 +1869,7 @@ class CloudStoreController extends Controller
         try {
             app(AdminNotifier::class)->event('سفارشِ سرورِ مجازیِ ساعتی (پرداخت‌شده از اعتبار)', [
                 'مشتری' => $customer->displayName().' ('.$customer->code.')',
-                'پلن'   => (string) $offer->public_name,
+                'پلن'   => $offer->storefrontName(),
                 'مکان'  => $locText,
                 'نرخ'   => fa_num(number_format($hourly)).' تومان/ساعت',
             ], null, '⏱️', [[
@@ -1910,7 +1940,7 @@ class CloudStoreController extends Controller
             'status' => 'unpaid',
             'issued_at' => now(),
             'note' => (ManagedCommunityCatalog::handles($service) || \App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
-                : __('ui.svc_name_vps', ['label' => $offer->public_name]),
+                : __('ui.svc_name_vps', ['label' => $offer->storefrontName()]),
         ]);
 
         $unitTax = (int) round($unitPrice * $service->tax_percent / 100);
@@ -1918,7 +1948,7 @@ class CloudStoreController extends Controller
         InvoiceItem::create(app(\App\Services\Marketing\InvoiceContext::class)->attributes($service, 'purchase', cloud: $offer) + [
             'invoice_id' => $invoice->id,
             'title' => ((ManagedCommunityCatalog::handles($service) || \App\Services\Cloud\ManagedN8nCatalog::handles($service) || \App\Services\Cloud\RobotGpuSales::handles($service)) ? $service->name
-                : __('ui.svc_name_vps', ['label' => $offer->public_name])).' ('.$service->cycleLabel().')',
+                : __('ui.svc_name_vps', ['label' => $offer->storefrontName()])).' ('.$service->cycleLabel().')',
             'description' => $label,
             'quantity' => 1,
             'unit_price' => $unitPrice,
@@ -1931,7 +1961,7 @@ class CloudStoreController extends Controller
             InvoiceItem::create([
                 'invoice_id' => $invoice->id,
                 'title' => __('ui.cvb_setup_line'),
-                'description' => (string) $offer->public_name,
+                'description' => $offer->storefrontName(),
                 'quantity' => 1,
                 'unit_price' => $setup,
                 'line_total' => $setup,

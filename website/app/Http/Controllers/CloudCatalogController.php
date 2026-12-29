@@ -485,6 +485,10 @@ class CloudCatalogController extends Controller
             ->first();
         abort_if($loc !== null && ! \App\Services\Customer\IranSalesVisibility::allowsCountry($loc->country), 404);
 
+        if ($loc !== null) {
+            abort_unless(\App\Services\Customer\PersianCloudSales::allowsSelection(['location' => $location]), 404);
+        }
+
         if ($loc !== null && \App\Services\Cloud\CloudCountry::marketingSlug((string) $loc->country) !== null) {
             return redirect()->to(\App\Services\Cloud\CloudCountry::url((string) $loc->country), 301);
         }
@@ -549,7 +553,7 @@ class CloudCatalogController extends Controller
     // Keep filters, country counts, minimum prices and links on the same VPS inventory.
     private function virtualOffers(?string $location = null, bool $hourly = false): Collection
     {
-        return CloudPlan::offers($location, $hourly)->reject(static fn (CloudPlan $plan) =>
+        return CloudPlan::offers($location, $hourly, storefront: true)->reject(static fn (CloudPlan $plan) =>
             $plan->provider === 'hetzner-robot' || $plan->isMetal() || filled($plan->gpu_model));
     }
 
@@ -721,7 +725,7 @@ class CloudCatalogController extends Controller
 
             $rows[] = [
                 'slug' => (string) $p->slug,
-                'name' => (string) $p->public_name,
+                'name' => $p->storefrontName(),
                 'vcpu' => (int) $p->vcpu,
                 'ram_mb' => (int) $p->ram_mb,
                 'ram' => $p->ramLabel(),

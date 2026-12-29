@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Services\Customer\CloudPublicLabel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -43,7 +44,7 @@ class CustomerApiController extends Controller
         $services = Schema::hasTable('services')
             ? $c->services()->orderByDesc('id')->get()->map(fn ($s) => [
                 'id'       => $s->id,
-                'name'     => $s->name,
+                'name'     => $s->cloud_plan_id ? CloudPublicLabel::safe($s->name) : $s->name,
                 'status'   => $s->status,
                 'price'    => $s->hasUnverifiedBillingTerms() ? null : (int) $s->price,
                 'currency' => $s->currency_code,
@@ -85,7 +86,7 @@ class CustomerApiController extends Controller
     {
         $s = $this->customer($request)->services()->findOrFail($service);
         return response()->json(['ok' => true, 'data' => [
-            'id' => $s->id, 'name' => $s->name, 'product' => $s->kind(), 'status' => $s->status,
+            'id' => $s->id, 'name' => $s->cloud_plan_id ? CloudPublicLabel::safe($s->name) : $s->name, 'product' => $s->kind(), 'status' => $s->status,
             'billing_mode' => $s->billing_mode, 'currency' => $s->currency_code,
             'price' => $s->hasUnverifiedBillingTerms() ? null : (int) $s->price,
             'tax_percent' => $s->hasUnverifiedBillingTerms() ? null : (int) $s->tax_percent,
