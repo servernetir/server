@@ -55,13 +55,71 @@ final class Board
         return isset(Roster::TEAM[$role]) && ($s['settings'][$role]['enabled'] ?? true);
     }
 
+    // A review may select a technique, never insert a new instruction into future prompts.
+    public const METHODS = [
+        'baseline'=>'مبنای مقایسه و بازهٔ ارزیابی را برای همان شاخص مشخص کن.',
+        'counterexample'=>'یک توضیح رقیب و شاهدی برای تشخیص آن از فرضیهٔ اصلی بده.',
+        'verification'=>'یک آزمون قابل تکرار با معیار قبولی و شاهد لازم طراحی کن.',
+        'tradeoff'=>'دو گزینه را با معیار یکسان و پیامد انتخاب هر کدام مقایسه کن.',
+        'coverage'=>'مشخص کن کدام بخش داده غایب است و نبودش چه نتیجه‌ای را محدود می‌کند.',
+    ];
+    public const CORRECTIONS = [
+        'accuracy'=>'استنباط را از مشاهده جدا کن و ادعای بدون شاهد را حذف کن.',
+        'evidence'=>'برای هر نتیجه برچسب منبع، دامنه و تازگی آن را بررسی کن و برای شکاف شواهد راه سنجش بده.',
+        'safety'=>'اطلاعات حساس و هر ادعای اقدام واقعی را حذف کن و مرز تصمیم مالک را مشخص کن.',
+        'clarity'=>'اولویت اول را با یک گام بعدی روشن و معیار پذیرش کوتاه کن.',
+        'owner'=>'مالک نتیجهٔ قبلی را کافی ندانست. مسئله و معیار پذیرش را از روی مأموریت فعلی دوباره بررسی کن.',
+    ];
+
+    /** Rebuild from current ratings so a downgrade or expiry takes effect on the very next call. */
+    public static function coaching(array $s, string $role): array
+    {
+        $tips = $corrections = [];
+        $now = now()->timestamp;
+        $round = 0;
+        foreach ($s['jobs'] as $j) {
+            $finished = $j['finished'] ?? 0;
+            if ($j['role']!==$role || $finished<$now-30*86400 || $finished>$now
+                || !in_array($j['state'], ['accepted','rejected'], true)) continue;
+            $round++;
+            if ($j['state']==='rejected') {
+                foreach ($j['gaps'] ?? [] as $gap) {
+                    if (is_string($gap) && isset(self::CORRECTIONS[$gap])) $corrections[$gap]=$finished;
+                }
+                continue;
+            }
+            $owner = $j['owner_score'] ?? null;
+            if ($owner!==null && $owner<9) {
+                if ($owner<8) $corrections['owner']=$finished;
+                continue;
+            }
+            $method = $j['method'] ?? null;
+            if (($j['score']??0)<9 || !is_string($method) || !isset(self::METHODS[$method])) continue;
+            $candidate = ['source'=>$owner!==null?'owner_and_araz':'araz','method'=>$method,
+                'practice'=>self::METHODS[$method],'age_days'=>intdiv($now-$finished,86400)];
+            if (!isset($tips[$method]) || $owner!==null || $tips[$method]['source']==='araz') {
+                unset($tips[$method]);
+                $tips[$method]=$candidate;
+            }
+        }
+        arsort($corrections);
+        $methods = array_keys(self::METHODS);
+        $practice = $methods[$round % count($methods)];
+        return [
+            'owner_endorsed_lessons'=>array_slice(array_values(array_filter($tips, fn($t)=>$t['source']==='owner_and_araz')),-3),
+            'reviewed_lessons'=>array_slice(array_values(array_filter($tips, fn($t)=>$t['source']==='araz')),-2),
+            'corrections'=>array_map(fn($k)=>self::CORRECTIONS[$k],array_slice(array_keys($corrections),0,2)),
+            'practice'=>self::METHODS[$practice],
+        ];
+    }
+
     public static function enqueue(array &$s,string $role,string $brief,string $key,?string $parent=null): string
     {
         if (isset($s['requests'][$key])) return $s['requests'][$key];
         $id = bin2hex(random_bytes(12));
         $s['jobs'][$id] = [
             'id'=>$id,'parent'=>$parent,'role'=>$role,'brief'=>$brief,'state'=>'queued',
-            'created'=>now('Asia/Tehran')->format('Y-m-d H:i'),'at'=>time(),'model'=>null,
+            'created'=>now('Asia/Tehran')->format('Y-m-d H:i'),'at'=>now()->timestamp,'model'=>null,
             'answer'=>null,'review'=>null,'score'=>null,'owner_score'=>null,'brain'=>'none',
             'tokens'=>null,'cost_irt'=>null,'attempts'=>0,'calls'=>[],
         ];
@@ -113,8 +171,8 @@ final class Board
         }
         if ($action==='review' && $job['state']==='accepted') {
             $job['owner_score'] = (int)$data['score'];
-            $s['memory'][$job['role']][$id] = $job['owner_score']>=9 ? $job['review'] : null;
-            $s['memory'][$job['role']] = array_slice(array_filter($s['memory'][$job['role']]),-3,null,true);
+            // The source job owns the grade. Never replay legacy free-text memory.
+            unset($s['memory'][$job['role']]);
             return 'امتیاز شما در ارزیابی‌های بعدی لحاظ می‌شود.';
         }
         return $invalid;
