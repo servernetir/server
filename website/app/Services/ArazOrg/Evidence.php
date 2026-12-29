@@ -17,7 +17,7 @@ class Evidence
 {
     private const SOURCES = [
         'renewals' => ['services + Aeza lifecycle observations', 'Coverage gaps are review signals only. Verify provider expiry and payment receipts before any action.'],
-        'seo' => ['servernet.cloud Search Console / published posts', 'Two final seven-day periods, this property only. No conversion or causality inference.'],
+        'seo' => ['servernet.cloud Search Console / published posts', 'Two final seven-day periods, this property only. Changes are recent minus prior. CTR is a percent of impressions. Its change is in percentage points, rounded after subtraction. Report click volume separately. No conversion or causality inference.'],
         'support' => ['ticket queue', 'Answered does not establish resolution or customer confirmation.'],
         'finance' => ['voucher register + BusinessLedger', 'Voucher counts cover all dates. The profit sign covers only posted IRT entries for the previous 30 complete Tehran days. Non-IRT entries are excluded. Never infer amounts, consolidated profit or tax due. Check completeness and applicability with a qualified reviewer.'],
         'infra' => ['Araz infrastructure watcher', 'Connection checks do not prove application availability.'],
@@ -150,12 +150,22 @@ class Evidence
         $dates = array_map(fn ($days) => $today->copy()->subDays($days)->toDateString(), [3,4,5]);
         $age = array_search($weekly['end'] ?? null, $dates, true);
         $metrics['window_end_days_ago'] = $age === false ? null : $age + 3;
+        $ctr = [];
         foreach (['prior_7d','recent_7d'] as $i => $label) {
             foreach (['clicks','impressions'] as $name) {
                 $n = $weekly['periods'][$i][$name] ?? null;
                 $metrics[$label.'_'.$name] = $age !== false && is_int($n) && $n >= 0 ? $n : null;
             }
+            $clicks = $metrics[$label.'_clicks'];
+            $impressions = $metrics[$label.'_impressions'];
+            if ($clicks !== null && $impressions > 0 && $clicks <= $impressions) {
+                $ctr[$i] = 100.0 * $clicks / $impressions;
+            }
+            $metrics[$label.'_ctr_percent'] = isset($ctr[$i]) ? round($ctr[$i], 2) : null;
         }
+        $metrics['clicks_change'] = isset($metrics['recent_7d_clicks'], $metrics['prior_7d_clicks'])
+            ? $metrics['recent_7d_clicks'] - $metrics['prior_7d_clicks'] : null;
+        $metrics['ctr_change_percentage_points'] = isset($ctr[0], $ctr[1]) ? round($ctr[1] - $ctr[0], 2) : null;
         return $metrics;
     }
 

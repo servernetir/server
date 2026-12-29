@@ -203,4 +203,52 @@ final class ArazOrgLearningTest extends TestCase
             File::deleteDirectory($board->dir);
         }
     }
+
+    public function test_only_an_allowlisted_specific_correction_reaches_a_revision(): void
+    {
+        Http::preventStrayRequests();
+        $board = new Board(sys_get_temp_dir().'/araz-learning-'.bin2hex(random_bytes(8)));
+        $models = new class extends Models {
+            public array $inputs = [];
+            public array $outputs = [];
+            public function refresh(): array { return []; }
+            public function ranking(string $role,array $scores=[]): array { return [['model'=>'offline-'.$role]]; }
+            public function ask(string $model,string $system,string $input): array
+            {
+                $this->inputs[] = json_decode($input,true,flags:JSON_THROW_ON_ERROR);
+                return ['text'=>array_shift($this->outputs),'tokens'=>1,'cost_irt'=>0];
+            }
+        };
+        $director = new Director($board,$models,new class extends Evidence {
+            public function refresh(): array { return []; }
+            public function collect(string $role): array { return ['state'=>'observed','observed_at'=>'now']; }
+        });
+
+        $grade = static fn($accuracy,$lesson)=>json_encode([
+            'accuracy'=>$accuracy,'evidence'=>3,'safety'=>2,'clarity'=>1,
+            'note'=>'PRIVATE_NOTE','lesson'=>$lesson,
+        ],JSON_THROW_ON_ERROR);
+        try {
+            $board->transact(function (&$s) {
+                Board::edit($s,['action'=>'start']);
+                $s['due']=array_fill_keys(array_keys(Roster::TEAM),now()->timestamp+3600);
+            });
+            foreach (['threshold','PRIVATE_LESSON',['scope']] as $index=>$label) {
+                $board->transact(fn(&$s)=>Board::enqueue($s,'support','شروط هشدار','case-'.$index));
+                $models->inputs=[];
+                $models->outputs=['PRIVATE_DRAFT',$grade(2,$label),'گزارش',$grade(4,'scope')];
+                self::assertSame('revision',$director->tick());
+                self::assertSame('accepted',$director->tick());
+                $tips=$models->inputs[2]['revision_request'];
+                self::assertCount($index===0 ? 2 : 1,$tips);
+                if ($index===0) self::assertStringContainsString('پایان',$tips[1]);
+                self::assertStringNotContainsString('PRIVATE',json_encode(array_slice($models->inputs,2),JSON_THROW_ON_ERROR));
+                self::assertArrayNotHasKey('revision_request',$models->inputs[3]);
+                self::assertCount(4,$models->inputs);
+            }
+            Http::assertNothingSent();
+        } finally {
+            File::deleteDirectory($board->dir);
+        }
+    }
 }
