@@ -174,8 +174,9 @@ class GrowthArticlePublishingTest extends TestCase
     public function test_orderable_hosting_keeps_monthly_and_yearly_choices_with_its_purchase_link(): void
     {
         NavasanRates::store(['EUR' => 200000]);
+        \App\Models\Server::create(['name' => 'Fixture', 'type' => 'whm', 'country' => 'DE', 'status' => 'active']);
         Product::create([
-            'name' => 'Synthetic Python plan', 'slug' => 'python-1', 'category' => 'shared',
+            'name' => 'Synthetic Python plan', 'plan' => 'sn_python_1', 'slug' => 'python-1', 'category' => 'shared',
             'group' => 'python', 'base_price_eur' => '1.00',
             'cycle' => 'monthly', 'is_active' => true,
         ]);

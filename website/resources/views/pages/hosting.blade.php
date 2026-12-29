@@ -190,7 +190,7 @@
 @if($storefront)
   @include('partials.hosting-layout')
   <div class="hs-shop">
-  <section class="hs-hero" data-purchase="{{ $slug }}">
+  <section class="hs-hero" @if($intlPurchase) data-purchase="python" @endif>
     @include('partials.hosting-deck')
   </section>
 @else
@@ -847,6 +847,6 @@
 @if(($category === 'hosting' && $slug === 'python') || ($category === 'cloud' && $slug === 'n8n') || ($category === 'vps' && $slug === 'gpu'))
 @include('partials.growth-cta')
 @endif
-@if($storefront)</div>@endif
+@if($storefront ?? false)</div>@endif
 @endsection
 

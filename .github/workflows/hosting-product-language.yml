@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [develop]
     paths:
+      - 'website/tests/js/hosting-store.test.cjs'
       - 'website/resources/views/partials/hosting-*.blade.php'
       - 'website/lang/**/hosting-store.php'
       - 'website/tests/Feature/HostingDeliveryTest.php'
@@ -56,6 +57,7 @@ jobs:
         run: php scripts/localization-coverage.php
       - name: Test shared hosting product presentation
         env:
+          HOSTING_PREVIEW_DIR: ${{ runner.temp }}
           APP_ENV: testing
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'
@@ -68,3 +70,13 @@ jobs:
           PAGE_CACHE: 'false'
           INTERNATIONAL_MARKET_LOCALES: ''
         run: python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit tests/Feature/HostingProductLanguageTest.php tests/Feature/PythonHostingSeoTest.php tests/Feature/PythonHostingSharedPageTest.php tests/Feature/HostingQuoteTest.php tests/Feature/OrderSummaryIndexingTest.php tests/Feature/HostingDeliveryTest.php tests/Feature/HostingPanelServerSelectionTest.php
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify horizontal plan comparison and billing interactions in offline Chromium
+        env:
+          HOSTING_PREVIEW_DIR: ${{ runner.temp }}
+        run: |
+          npm ci --prefix tests/js --ignore-scripts
+          tests/js/node_modules/.bin/playwright install chromium
+          node --test tests/js/hosting-store.test.cjs

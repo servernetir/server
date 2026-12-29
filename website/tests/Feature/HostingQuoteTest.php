@@ -37,6 +37,12 @@ final class HostingQuoteTest extends TestCase
             'base_setup_eur' => '0', 'price' => 400000, 'setup_fee' => 0, 'tax_percent' => 10,
             'is_active' => true,
         ]);
+        for ($i = 2; $i <= 5; $i++) {
+            $copy = Product::where('slug', 'python-1')->firstOrFail()->replicate();
+            $copy->slug = 'python-'.$i;
+            $copy->plan = 'sn_python_'.$i;
+            $copy->save();
+        }
         \App\Services\CatalogPricing::forget();
     }
 

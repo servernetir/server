@@ -9,7 +9,6 @@ use App\Models\Product;
 use App\Models\Server;
 use App\Models\Service;
 use App\Services\Payment\PaymentService;
-use App\Services\Provisioning\ProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -61,6 +60,7 @@ final class HostingDeliveryTest extends TestCase
         $this->assertSame('whm', $service->server->type);
         $invoice = Invoice::where('service_id', $service->id)->sole();
         $this->assertSame('unpaid', $invoice->status);
+        $this->artisan('provision:run')->assertSuccessful();
         Http::assertNothingSent();
 
         $payment = Payment::create([
@@ -72,8 +72,9 @@ final class HostingDeliveryTest extends TestCase
         $this->assertSame('paid', $invoice->fresh()->status);
         $this->assertSame('awaiting_provision', $service->refresh()->status);
         $this->assertSame('pending', $service->provision_status);
-        $this->assertTrue(app(ProvisioningService::class)->provision($service));
+        $this->artisan('provision:run')->assertSuccessful();
         $settle->settleConfirmed($payment->fresh(), 'TEST-1');
+        $this->artisan('provision:run')->assertSuccessful();
         $this->assertSame('active', $service->refresh()->status);
         $this->assertSame('done', $service->provision_status);
         $this->assertSame(1, $service->server->active_accounts);
