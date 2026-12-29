@@ -359,6 +359,20 @@
       get('hourly-plan-status').textContent = count ? formatNumber.format(count) + ' ' + text.results : text.no_match;
     }
     function el(tag, value) { var e = d.createElement(tag); if (value !== undefined) e.textContent = value; return e; }
+    // Keep quantities together in mixed-direction copy (e.g. dual-disk plans).
+    function isolateSizes(node) {
+      var value = node.textContent;
+      if (!/[\u0620-\u064A\u066E-\u06D3]/.test(value)) return;
+      var parts = value.split(/([0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*(?:[KMGT]i?B)\b)/i);
+      if (parts.length === 1) return;
+      if (node.tagName === 'DD') node.dir = 'rtl';
+      node.replaceChildren();
+      parts.forEach(function (part, i) {
+        if (i % 2 === 0) { node.append(part); return; }
+        var amount = el('bdi', part); amount.dir = 'ltr'; node.append(amount);
+      });
+    }
+    d.querySelectorAll('#plans .hv-card dd').forEach(isolateSizes);
     function renderComparison() {
       var target = get('hourly-compare-cards');
       if (!target) return;
@@ -372,6 +386,7 @@
       state.selected.forEach(function (id) {
         var p = byId.get(id), q = quote(p, state.hours, min), card = el('article');
         card.append(el('h3',p.name),el('p',p.city + ' · ' + p.cpu + ' vCPU · ' + (p.ram/1024) + ' GB RAM · ' + p.disk + ' ' + p.diskType));
+        isolateSizes(card.querySelector('p'));
         var list = el('dl');
         [[text.price,money(p.hourly)],[text.estimate,money(q.total)],[text.monthly,money(q.monthly)]].forEach(function (row) { var line=el('div');line.append(el('dt',row[0]),el('dd',row[1]));list.append(line); });
         card.append(list);
