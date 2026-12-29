@@ -181,3 +181,6 @@ use.ti-flow{stroke-dasharray:7 93;filter:drop-shadow(0 0 6px var(--ti-a))}
  .ti-report footer{text-align:start}
  #seo-results .audit-summary h2{text-align:match-parent}
 }
+[data-insight] .afix-code pre{white-space:pre-wrap;padding-top:50px;overflow-wrap:anywhere}
+[data-insight] .afix-code code{white-space:pre-wrap;overflow-wrap:anywhere}
+[data-insight] .afix-copy{min-height:34px}
