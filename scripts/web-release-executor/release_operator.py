@@ -128,6 +128,7 @@ import urmia_otp_scope as urmia_otp
 import iran_storage_scope as iran_storage
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
+import araz_insight_scope as araz_insight
 import araz_quality_scope as araz_quality
 import araz_metrics_scope as araz_metrics
 import araz_coach_scope as araz_coach
@@ -324,6 +325,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        iran_storage.RELEASE,
                                        iran_hub.RELEASE,
                                        iran_offers.RELEASE,
+                                       araz_insight.RELEASE,
                                        araz_quality.RELEASE,
                                        araz_metrics.RELEASE,
                                        araz_coach.RELEASE,
