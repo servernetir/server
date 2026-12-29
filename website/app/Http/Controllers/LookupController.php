@@ -130,7 +130,7 @@ class LookupController extends Controller
                     'ticket' => ['nullable', 'string', 'regex:/^[0-9a-f]{48}$/'],
                 ])['ticket'] ?? null)
                 : $this->checkHost->http($q),
-            'cwv'         => $this->probe->pagespeed($q),
+            'cwv'         => $this->probe->pagespeedReport($q),
             default       => ['ok' => false, 'error' => 'unknown_kind'],
         };
 

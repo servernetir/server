@@ -17,7 +17,7 @@ function create(lite, fault) {
     calls.push([name,size]);
     run = now - latest < 2100 ? run+1 : 1;
     latest = now;
-    now += 100;
+    now += fault === 'slow' && name !== 'ping' ? 8200 : 100;
     if (run > 3 || fault === 'limit') return {ok:false,status:403};
     if (name === 'ping') return {ok:true,status:204};
     if (name === 'up') return {ok:true,json:async()=>({ok:true,bytes:fault === 'upload' ? 0 : size})};
@@ -42,7 +42,7 @@ for (const lite of [true,false]) test('paced consecutive tests, lite=' + lite, a
   assert.equal(node('spt-error').hidden,true);
   assert.equal(node('spt-note').hidden,false);
   assert.equal(node('sx-progress').value,node('sx-progress').max);
-  assert.equal(node('spt-down').textContent, lite ? '167.8' : '1090.5');
+  assert.equal(node('spt-down').textContent, lite ? '167.8' : '727');
 });
 for (const fault of ['limit','upload','download']) test('reject ' + fault, async () => {
   const {node,start} = create(true,fault);
@@ -51,4 +51,12 @@ for (const fault of ['limit','upload','download']) test('reject ' + fault, async
   assert.equal(node('spt-error').textContent,fault);
   assert.equal(node('spt-result').hidden,fault==='limit');
   if (fault==='upload') assert.equal(node('spt-down').textContent,'167.8');
+});
+test('slow full test finishes after verified samples and reports real usage', async () => {
+  const {node,calls,start} = create(false,'slow');
+  await start();
+  assert.equal(calls.length,5);
+  assert.equal(node('spt-error').hidden,true);
+  assert.equal(node('sx-actual').textContent,'↓ 2 MiB · ↑ 1 MiB');
+  assert.equal(node('sx-progress').value,node('sx-progress').max);
 });

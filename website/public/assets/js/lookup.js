@@ -225,7 +225,32 @@
         <thead><tr><th>${esc(T.ch_loc)}</th><th>${esc(T.bl_state)}</th><th>${esc(T.ch_time)}</th></tr></thead>
         <tbody>${rows}</tbody></table></div></div>`;
   }
+  function psiLinks(d) {
+    if (!L.psi) return '';
+    const url = 'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(d.url || 'https://' + d.domain);
+    const seo = L.psi.seoUrl + '#domain=' + encodeURIComponent(d.domain);
+    return `<div class="sx-controls" style="margin-top:16px">
+      <a class="sx-button" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(L.psi.google)} ↗</a>
+      <a class="sx-button" href="${esc(seo)}">${esc(L.psi.seo)}</a></div>`;
+  }
+  function renderTimingSample(d) {
+    const t = d.sample, p = L.psi || {};
+    const message = t.status >= 400 ? p.bad : t.status >= 300 ? p.redirect : t.ttfb_ms > 800 ? p.slow : '';
+    const metric = (key, value, unit = T.sp_ms) =>
+      `<div class="lkr-item"><small>${esc(key)}</small><b dir="ltr">${value == null ? '—' : esc(faNum(value)) + ' ' + esc(unit)}</b></div>`;
+    return `<div class="lkr-ssl" data-provider="servernet">
+      <div class="lkr-ssl-top"><span class="lkr-ssl-badge">${esc(p.measured || 'ServerNet')}</span>
+      <b dir="ltr" style="font-size:1.1rem">HTTP ${esc(t.status)}</b></div>
+      ${head(d.domain, T.sp_eu)}<p class="lkr-note">${esc(p.note || 'HTTP')}</p>
+      <div class="lkr-grid">
+        ${metric('TTFB', t.ttfb_ms)}${metric('DNS', t.dns_ms)}
+        ${metric(T.sp_connect, t.connect_ms)}${metric('TLS', t.tls_ms || null)}
+        ${metric(T.sp_total, t.total_ms)}${metric(p.bytes || 'KiB', (t.size / 1024).toFixed(1), 'KiB')}
+      </div>${[d.partial && p.partial, message].filter(Boolean).map(msg => '<p class="lkr-note">' + esc(msg) + '</p>').join('')}
+      ${psiLinks(d)}</div>`;
+  }
   function renderCwv(d) {
+    if (d.source === 'servernet' && d.sample) return renderTimingSample(d);
     const cls = d.score >= 90 ? 'good' : d.score >= 50 ? 'mid' : 'bad';
     const sec = (ms) => ms == null ? '—' : faNum((ms / 1000).toFixed(1));
     const metric = (label, val, unit, state) => `<div class="lkr-item"><small dir="ltr">${esc(label)}</small>
@@ -240,7 +265,7 @@
         ${metric('TBT', d.tbt_ms == null ? '—' : faNum(d.tbt_ms), T.ping_ms, gate(d.tbt_ms, 200, 600))}
         ${metric('Speed Index', sec(d.si_ms), T.cwv_s, gate(d.si_ms, 3400, 5800))}
         ${metric('CLS', d.cls == null ? '—' : faNum(d.cls), '', gate(d.cls, 0.1, 0.25))}
-      </div></div>`;
+      </div>${psiLinks(d)}</div>`;
   }
 
   function renderByKind(kind, d) {

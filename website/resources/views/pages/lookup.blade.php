@@ -6,6 +6,13 @@
     $groups = config('lookup.groups');
     $groupLabels = config('lookup-navigation.groups', []);
     $loc = app()->getLocale();
+    if ($type === 'pagespeed') {
+        $psi = require resource_path('content/measure-pagespeed.php');
+        $c = $psi + $c;
+        $c['meta_t'] = $psi['h1a'].' · '.$psi['h1b'];
+        $c['meta_d'] = $psi['lead'];
+        $psi['seoUrl'] = lroute('tools', 'seo');
+    }
     $webCheck = $type === 'global-http';
     $globalCheck = $webCheck || $type === 'global-ping';
     if ($globalCheck) {
@@ -266,6 +273,9 @@
 
 <script>
 window.LOOKUP = {
+  @isset($psi)
+  psi: @json($psi),
+  @endisset
   fa: {{ $isFa ? 'true' : 'false' }},
   type: @json($type), kind: @json($cfg['kind']), input: @json($cfg['input']),
   i18n: {
