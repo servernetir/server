@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261229-1054-hosting-publication",
-      "task_id": "G18",
-      "base_sha": "87f4734cdde9d43d7f106f158b1a797fb5d06744",
-      "started_at_utc": "2026-12-29T10:54:17Z",
-      "lease_expires_at_utc": "2026-12-29T11:44:53Z",
-      "phase": "hosting_store_guest_locale_acceptance",
-      "note": "PR 1360 installed. Same hosting checkout scope, fix guest login language found during live acceptance. Preserve dedicated auction work, sales gates, previous profiles. No real orders or payments."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -874,7 +866,7 @@
         "id": "G18",
         "priority": "P1",
         "title": "Match Python framework guides to actual hosting",
-        "status": "hosting_direct_checkout_merged_private_render_verified_enrollment_pending",
+        "status": "hosting_direct_checkout_and_guest_locale_verified_live_monitor_recrawl_and_paid_orders",
         "depends_on": [],
         "acceptance": "Verify WSGI/ASGI and worker compatibility; route Django Flask and FastAPI to actually supported hosting or VPS."
       },
@@ -4152,6 +4144,54 @@
         },
         "monitoring": "Recheck operator and app drift on approval. After installation verify the seven-language pages and compare paid orders and Google Search clicks separately.",
         "rollback": "No application change in production. Keep the installed profile and per-attempt backups if released later. Use the operator rollback and before activation for that attempt.",
+        "private_brain": "not_written_no_authorized_target"
+      },
+      {
+        "run_id": "growth-20261229-1054-hosting-publication",
+        "task_id": "G18",
+        "base_sha": "87f4734cdde9d43d7f106f158b1a797fb5d06744",
+        "started_at_utc": "2026-12-29T10:54:17Z",
+        "lease_expires_at_utc": "2026-12-29T11:44:53Z",
+        "phase": "hosting_store_guest_locale_acceptance",
+        "note": "PR 1360 installed. Same hosting checkout scope, fix guest login language found during live acceptance. Preserve dedicated auction work, sales gates, previous profiles. No real orders or payments.",
+        "completed_at_utc": "2026-12-29T11:24:43Z",
+        "source_pr": 1358,
+        "release_pr": 1360,
+        "manifest_commit": "577b8e978ee365bc1ef9ded91dba23527399c86d",
+        "release_head": "c417e9dc5d28f7a11de30d608ad7c2ca488b8892",
+        "merged_commit": "ffa920d558126c29dcb1e2bf759c848d920829b4",
+        "guest_login": {
+          "pr": 1366,
+          "manifest_commit": "57086a19482aa4f61e4a4c924c39b1cfc62c2b44",
+          "head": "83845de4910fe0cf4372473b643a9ffb24f82e52",
+          "merged_commit": "5477148554989d5b5a92e6ac51ec0005aa87860d"
+        },
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "tests": {
+          "release_workflows": 3,
+          "release_operator_tests": 582,
+          "guest_workflows": 17,
+          "guest_operator_tests": 590,
+          "hosting_tests": 37,
+          "hosting_assertions": 1068,
+          "synthetic_delivery_languages": 7,
+          "chromium_views": 70,
+          "app_files": 18,
+          "guest_file": 1,
+          "views_compiled": 5,
+          "live_landing_pages": 63,
+          "live_eligible_links": 252,
+          "live_order_summaries": 252,
+          "billing_links": 1008,
+          "guest_login_languages": 7,
+          "anonymous_family_redirects": 56,
+          "search_console_existing_python_indexed": 7,
+          "real_orders_placed": 0
+        },
+        "monitoring": "Review confirmed paid delivery and language-specific search clicks after recrawl. Retain regional eligibility and fail closed when no compatible pool is ready.",
+        "rollback": "Keep operator backups and the two private attempts. Verify hashes before rollback. Use the installed operator and activate --phase before in reverse release order, first hosting-login and then hosting-store if required. Repeat live HTTP checks.",
         "private_brain": "not_written_no_authorized_target"
       }
     ]
