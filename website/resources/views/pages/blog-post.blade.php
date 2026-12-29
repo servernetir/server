@@ -21,13 +21,17 @@
     $author = $post['author'] ?? __('ui.brand');
     $initial = mb_strtoupper(mb_substr(trim($author), 0, 1));
     $reading = $isFa ? fa_num($post['reading']) : $post['reading'];
+    $isDiscordGuide = app()->getLocale() === 'fa' && $post['slug'] === 'iranian-discord-servers';
+    $intro = $isDiscordGuide
+        ? 'در ادامه چند سرور فارسی‌زبان دیسکورد را معرفی می‌کنیم. برای گروه خودتان فضای اختصاصی می‌خواهید؟ با دیسکورد ایرانی سرورنت، کانال‌های متنی و صوتی با میزبانی ایران بسازید.'
+        : ($post['excerpt'] ?? '');
     /* پلِ بلاگ→محصول: نگاشت اختصاصی همین راهنما، سپس دستهٔ پست.
        null یعنی نگاشت/محصول نیست و بلاک اصلاً رندر نمی‌شود — لینکِ مرده ممنوع. */
     $relProduct = blog_related_product($post['category'] ?? null, $post['slug'] ?? null);
 @endphp
 
 @section('title', $post['title'].' — '.__('ui.brand'))
-@section('description', $post['excerpt'] ?? '')
+@section('description', $intro)
 
 @section('ogType', 'article')
 @if($img)
@@ -66,6 +70,8 @@
 .bp-intro h1{font-size:clamp(28px,3vw,42px);line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 14px}
 [dir=rtl] .bp-intro h1{line-height:1.55;letter-spacing:normal}
 .bp-intro .bp-lead{font-size:clamp(16px,1.3vw,18px);line-height:1.72;margin:0 0 20px;text-wrap:pretty}
+.bp-head .bp-community,.bp-main .bp-community{max-width:100%;white-space:normal;text-align:center;min-height:44px}
+.bp-intro .bp-community{margin-bottom:16px}
 .bp-intro .bp-byline{padding-top:15px;gap:12px}
 .bp-intro .bp-byline-tx small{color:var(--muted)}
 .bp-intro .bsh{width:42px;height:42px}
@@ -106,6 +112,7 @@
 }
 @media(max-width:530px){
   .bp-intro .bp-share-inline{width:100%;margin:0}
+  .bp-head .bp-community,.bp-main .bp-community{width:100%}
 }
 </style>
 @endpush
@@ -123,8 +130,14 @@
     <div class="bp-intro">
       <div class="bp-head-tx">
         <h1 id="bp-title">{{ $post['title'] }}</h1>
-        @if(!empty($post['excerpt']))
-        <p class="bp-lead">{{ $post['excerpt'] }}</p>
+        @if(!empty($intro))
+        <p class="bp-lead">{{ $intro }}</p>
+        @endif
+        @if($isDiscordGuide)
+        <a class="btn btn-primary bp-community" href="{{ lroute('community.show') }}">
+          مشاهدهٔ دیسکورد ایرانی
+          <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
         @endif
         <div class="bp-byline">
           <span class="bp-av" aria-hidden="true">{{ $initial }}</span>
@@ -187,11 +200,11 @@
               'calculatorClass' => 'btn btn-glass',
           ])
         @endif
-        @if(app()->getLocale() === 'fa' && $post['slug'] === 'iranian-discord-servers')
+        @if($isDiscordGuide)
           <aside class="sla-doc">
             <h2>دنبال «دیسکورد ایرانی» برای گروه خودتان هستید؟</h2>
             <p>با سرویس اختصاصی سرورنت می‌توانید در ایران کانال‌های متنی و صوتی بسازید و دسترسی اعضای گروهتان را مدیریت کنید.</p>
-            <a class="btn btn-primary" href="{{ lroute('community.show') }}">مشاهدهٔ امکانات و پلن‌های دیسکورد ایرانی</a>
+            <a class="btn btn-primary bp-community" href="{{ lroute('community.show') }}">مشاهدهٔ امکانات و پلن‌های دیسکورد ایرانی</a>
           </aside>
         @endif
         @if(config('growth.article-'.$post['slug']))
@@ -361,7 +374,7 @@
     '@id' => $url.'#post', 'url' => $url,
     'articleSection' => $cat ? lc($cat) : null,
     'isPartOf' => ['@type' => 'Blog', 'url' => lroute('blog.index'), 'name' => __('ui.bl_title')],
-    'headline' => $post['title'], 'description' => $post['excerpt'] ?? '',
+    'headline' => $post['title'], 'description' => $intro,
     'image' => $img ? url($img) : null,
     'datePublished' => $post['date'] ?? null,
     'dateModified' => $post['updated'] ?? ($post['date'] ?? null),
