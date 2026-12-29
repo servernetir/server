@@ -21,7 +21,7 @@
            ۱۴۰۵ یک لینک به روتِ بی‌نام همین‌جا کلِ en/tr را ۵۰۰ کرد. --}}
       @foreach(app(\App\Services\MenuManager::class)->footer(app()->getLocale()) as $fcol)
       <div class="f-col">
-        <h5 class="f-head">{{ $fcol['head'] }}<svg class="icon chev"><use href="#i-chev"/></svg></h5>
+        <h2 class="f-head">{{ $fcol['head'] }}<svg class="icon chev"><use href="#i-chev"/></svg></h2>
         <div class="f-links"><div class="f-in">
           @foreach($fcol['items'] as $fl)
           <a href="{{ $fl['href'] }}">@if($fl['strong'])<b>{{ $fl['text'] }}@if($fl['arrow']) →@endif</b>@else{{ $fl['text'] }}@endif</a>
@@ -30,7 +30,7 @@
       </div>
       @endforeach
       <div class="f-col f-contact">
-        <h5 class="f-head">{{ __('ui.f_contact') }}<svg class="icon chev"><use href="#i-chev"/></svg></h5>
+        <h2 class="f-head">{{ __('ui.f_contact') }}<svg class="icon chev"><use href="#i-chev"/></svg></h2>
         <div class="f-links"><div class="f-in">
           <a class="fc" href="tel:{{ $contact['phone_link'] }}"><svg class="icon"><use href="#i-phone"/></svg>{{ $contact['phone'] }}</a>
           <a class="fc" href="mailto:{{ $contact['email'] }}"><svg class="icon"><use href="#i-mail"/></svg>{{ $contact['email'] }}</a>

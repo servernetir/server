@@ -7,7 +7,7 @@
 .chat-panel[data-morph-chat] *{box-sizing:border-box}
 .chat-panel[data-morph-chat] .chat-head{padding:18px 20px;gap:11px;flex:none;background:linear-gradient(110deg,#263e611f,#1b5b6b12);border-bottom:1px solid var(--chat-line)}
 .chat-panel[data-morph-chat] .avatar{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#4e9ad4,#1a596c);border:1px solid #8de5fc40;box-shadow:0 0 20px #3bc8ea18}
-.chat-panel[data-morph-chat] .chat-head h4{font-family:inherit;font-size:14px;letter-spacing:0;line-height:1.8}
+.chat-panel[data-morph-chat] .chat-head :is(h4,h2){font-family:inherit;font-size:14px;letter-spacing:0;line-height:1.8}
 .chat-panel[data-morph-chat] .chat-head p{font-size:10px;color:#72d8be;line-height:1.8}
 .chat-panel[data-morph-chat] .chat-head p::before{width:5px;height:5px;background:#72d8be}
 .chat-panel[data-morph-chat] .chat-close{width:34px;height:34px;display:grid;place-items:center;color:var(--chat-muted);border:1px solid var(--chat-line);border-radius:50%}
