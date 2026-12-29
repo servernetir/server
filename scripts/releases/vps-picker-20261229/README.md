@@ -1,0 +1,9 @@
+# VPS selection and cost comparison · 29 December 2026
+
+Only the two shared Blade fragments, four served assets and seven new language files are included. The hourly and country URLs, tariff calculation, resource reservation, eligibility gates, checkout endpoints, account and provisioning logic remain unchanged. Public assets resolve from the served document root. The old unserved application copy is outside this release.
+
+The public hourly store had 207 city and size options. Only 179 appeared in the estimate selector. Store and calculator now match complete server-generated checkout URLs. The active country cards form a single keyboard-accessible row. The localized duration field accepts 1 through 720 whole hours and shows the difference against the base monthly rate. Funding, taxes and resource reservation remain separate. The shared table shows eight plans at a time and displays the actual range. Its mobile cards retain both allowed purchase actions where available.
+
+Before publication, verify the approved scope, Git tree, synthetic checkout links, seven translations, responsive interactions and exact installed operator preimages. Preserve every installed profile and policy. Keep all application and operator backups under the shared transaction and check both PHP pools. Verify public HTML, locale, links, all prices against the active catalogue, eligibility, and ordinary unauthenticated GET requests without a purchase. Confirm the purchase target and no unintended country switch after selecting another city.
+
+For rollback, verify that no later release has changed these files. Use the installed operator with the exact private attempt, then run activate.py for that attempt with --phase before, check both pools and repeat HTTP checks. No changes to DNS, accounts, infrastructure, payment, paid traffic, billing or external messaging are included.

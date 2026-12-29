@@ -103,6 +103,7 @@ import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
+import vps_picker_scope as vps_picker
 import hosting_login_scope as hosting_login
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
@@ -573,6 +574,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gex_store_transaction_scope')
     if release == robot_login.RELEASE and not robot_login.matches(rows, robot_login.ROWS_DIGEST):
         raise ReleaseError('invalid_robot_login_transaction_scope')
+    if release == vps_picker.RELEASE and not vps_picker.matches(rows, vps_picker.ROWS_DIGEST):
+        raise ReleaseError('invalid_vps_picker_transaction_scope')
     if release == hosting_login.RELEASE and not hosting_login.matches(rows, hosting_login.ROWS_DIGEST):
         raise ReleaseError('invalid_hosting_login_transaction_scope')
     if release == flow_health.RELEASE and not flow_health.matches(rows, flow_health.ROWS_DIGEST):
