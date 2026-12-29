@@ -4354,6 +4354,22 @@
         "follow_up": "Page cache hit rate over a day, Ollama and ComfyUI hosting pages, missing ru/az/fr/ar /vps redirect, app server disk.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261229-2044-owner-round-9",
+        "task_id": null,
+        "base_sha": "328251eaa267fc7de3ca58872a556fb2c4c17c02",
+        "release_pr": 1413,
+        "release_merge": "ae1197aea10f7901c813ec8617d8dea41279a3b1",
+        "release": "search-growth-20261229-r7",
+        "completed_at_utc": "2026-12-29T21:27:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Hosting pages for Ollama and ComfyUI on hourly GPUs in seven languages, priced from the order catalogue (code in PR 1411), and /vps redirects for ru, az, fr and ar. No numbered backlog task.",
+        "follow_up": "Search impressions of the app pages, Jupyter page, breadcrumbs on remaining public pages, app server disk.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
