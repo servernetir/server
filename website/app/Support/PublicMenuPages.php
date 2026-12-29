@@ -49,6 +49,9 @@ final class PublicMenuPages
         foreach (array_keys((array) config('gpu_cards')) as $card) {
             $pages[InternationalMarket::productKey('gpucard', $card)] = ['/gpu/'.$card, 'gpu.card', compact('card')];
         }
+        foreach (array_keys(\App\Http\Controllers\GpuAppController::APPS) as $app) {
+            $pages[InternationalMarket::productKey('gpuapp', $app)] = ['/gpu/'.$app, 'gpu.app', compact('app')];
+        }
         foreach (['gen8', 'gen9', 'gen10', 'gen11', 'gen12'] as $gen) {
             $pages['hp'.$gen] = ['/servers/hp/'.$gen, 'servers.generation', compact('gen')];
         }
@@ -111,6 +114,7 @@ final class PublicMenuPages
             'en.domain.transfer.page' => trans()->hasForLocale('domain-transfer.title', $locale),
             'en.identity.home' => trans()->hasForLocale('identity.title', $locale) && trans()->hasForLocale('identity_product.eyebrow', $locale),
             'en.gpu.card' => trans()->hasForLocale('gpu-card.use.'.$params['card'], $locale),
+            'en.gpu.app' => trans()->hasForLocale('gpu-app.'.$params['app'].'.title', $locale),
             'en.hub.dns' => is_array(config('toolhub.dns.'.$locale)),
             'en.hub.network' => is_array(config('toolhub.network.'.$locale)),
             'en.lookup' => is_array(config('lookup-record-copy.'.$params['type'].'.'.$locale)),
@@ -286,6 +290,7 @@ final class PublicMenuPages
             'en.servers.generation' => app(PartsShopController::class)->generation($params['gen']),
             'en.domain.transfer.page' => view('pages.domain-transfer'),
             'en.gpu.card' => app(\App\Http\Controllers\GpuCardController::class)->show($params['card']),
+            'en.gpu.app' => app(\App\Http\Controllers\GpuAppController::class)->show($params['app']),
             'en.hub.dns' => app(LookupController::class)->hub('dns', request()),
             'en.hub.network' => app(LookupController::class)->hub('network', request()),
             'en.lookup' => app(LookupController::class)->show($params['type'], request()),

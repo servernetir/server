@@ -125,6 +125,7 @@ $site = function (): void {
     */
     Route::get('/gpu', [\App\Http\Controllers\GpuController::class, 'show'])->name('gpu');
     Route::get('/gpu/{card}', [\App\Http\Controllers\GpuCardController::class, 'show'])->whereIn('card', array_keys((array) config('gpu_cards')))->name('gpu.card');
+    Route::get('/gpu/{app}', [\App\Http\Controllers\GpuAppController::class, 'show'])->whereIn('app', array_keys(\App\Http\Controllers\GpuAppController::APPS))->name('gpu.app');
     Route::post('/gpu/order', [\App\Http\Controllers\GpuOrderController::class, 'start'])->name('gpu.order')->middleware('throttle:12,1');
     /*
     | «نشان سرورنت» — موتورِ لینک‌سازیِ مشتری‌ها (ممیزی بک‌لینک ۲۵ اوت: لینکِ
@@ -826,6 +827,11 @@ Route::get('/account/community/order', \App\Http\Controllers\Account\CommunitySt
     ->middleware(['locale:fa', 'auth:customer', \App\Http\Middleware\EnsureCustomerActive::class,
         \App\Http\Middleware\EnforceCustomerIp::class, \App\Http\Middleware\PrepareBirthdayReward::class, 'throttle:60,1'])
     ->name('account.community.store');
+
+// /vps redirects to /cloud in fa, en and tr; these languages returned 404.
+foreach (\App\Support\InternationalMarket::PILOT_LOCALES as $vpsLocale) {
+    Route::get('/'.$vpsLocale.'/vps', fn () => redirect()->to('/'.$vpsLocale.'/cloud', 301));
+}
 
 // Static routes precede the broad /vps/{slug} catalogue. No Persian landing.
 foreach (['en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $cryptoLocale) {
