@@ -2,8 +2,8 @@
 from reception_desk_scope import matches
 
 RELEASE = 'remote-pagespeed-20261229'
-PROFILE_DIGEST = 'ef94fccc001385f02d265af79467955257e5a8378896db89c9c7c1bd2761fb11'
-ROWS_DIGEST = 'f625885fe89c7d1469390065f60becc2108cf68dcf341e90370623e679f52d84'
+PROFILE_DIGEST = '20c47880335fbffb41fa64bc3002acfbdc13b660a7418d5056ab774d37d15a47'
+ROWS_DIGEST = 'd45e6cb612256bb6ecf7c20b874c550e1911b59da99741882fbd693320486254'
 OVERLAYS_DIGEST = 'ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356'
 EXTRA_DESTINATIONS = frozenset((
     'servernet_app/resources/content/measure-pagespeed.php',
@@ -16,4 +16,5 @@ EXTRA_DESTINATIONS = frozenset((
     'public_html/assets/img/remote-phone.webp',
     'servernet_app/public/assets/img/remote-phone.webp',
     'servernet_app/public/assets/js/tools.js',
+    'servernet_app/public/assets/css/tool-suite.css',
 ))

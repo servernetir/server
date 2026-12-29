@@ -30,8 +30,8 @@ AFTER = {
     "bundle.py": "fef513236a0eb4ea204e974c28520745c08d738d3138e9d81cf61a5875595da6",
     "transaction.py": "429cfeee7b16a99a50d755fe9f4cb1e3439918568a28388db2b8e0ddc7e63bcc",
     "release_operator.py": "c9f9639499ea7955c4fca0fb60bf9de4c709bbdea1ce4e13fc83f5d7e0f3949e",
-    "remote-pagespeed-20261229-profile.json": "ef94fccc001385f02d265af79467955257e5a8378896db89c9c7c1bd2761fb11",
-    "remote_pagespeed_scope.py": "c276654b84267d88c27627fc81eb3514a73a37aee65715c4aa74fc4a870c9c07"
+    "remote-pagespeed-20261229-profile.json": "20c47880335fbffb41fa64bc3002acfbdc13b660a7418d5056ab774d37d15a47",
+    "remote_pagespeed_scope.py": "f938df5726a7cbd76fcbff3900399eb02828c2ee7fda0d97a12d695491cff0b0"
 }
 
 
