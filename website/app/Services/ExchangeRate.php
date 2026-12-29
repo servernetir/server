@@ -30,6 +30,8 @@ class ExchangeRate
 
     /** Process-local quote inputs; never published by preparation. */
     private static ?array $preparedRates = null;
+    /** @var array<string, array{int, array}> */
+    private static array $verified = [];
 
     /** Run quote work against one complete staged batch and always restore nested callers. */
     public static function withPreparedRates(array $rows, callable $callback): mixed
@@ -79,7 +81,7 @@ class ExchangeRate
             return $this->lastKnown($currency);
         }
 
-        if (! $this->validStoredRate($row, $currency)) {
+        if (! $this->verifiedThisSecond($row, $currency)) {
             \App\Support\ErrorTracker::noteOnce('pricing',
                 'ردیف نرخ ارز ذخیره‌شده معتبر نیست و نادیده گرفته شد ('.$currency.').', 900);
             return $this->lastKnown($currency);
@@ -393,6 +395,24 @@ class ExchangeRate
         }
     }
 
+    /**
+     * One page prices hundreds of plans from the same row. Repeat the full check
+     * only when the row or the clock second changes; a rejection is never kept.
+     */
+    private function verifiedThisSecond(array $row, string $currency): bool
+    {
+        $second = now()->getTimestamp();
+        if ((self::$verified[$currency] ?? null) === [$second, $row]) {
+            return true;
+        }
+        if (! $this->validStoredRate($row, $currency)) {
+            return false;
+        }
+        self::$verified[$currency] = [$second, $row];
+
+        return true;
+    }
+
     private function validStoredRate(array $row, string $currency): bool
     {
         return ($row['source'] ?? null) === 'navasan.net'
@@ -426,7 +446,7 @@ class ExchangeRate
         }
         try {
             $row = json_decode((string) Setting::get('fx_last_'.strtolower($currency)), true);
-            if (! is_array($row) || ! $this->validStoredRate($row, $currency)) {
+            if (! is_array($row) || ! $this->verifiedThisSecond($row, $currency)) {
                 return null;
             }
 

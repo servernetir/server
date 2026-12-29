@@ -11,8 +11,8 @@
         'speedtest'   => ['t' => __('ui.tl_spt_t'),   'd' => __('ui.tl_spt_d')],
     ][$slug];
     $seo = $seo ?? ['intro' => '', 'steps' => [], 'faq' => []];
-    $seoTitle = $seo['meta_title'] ?? $meta['t'];
-    $seoDescription = $seo['meta_description'] ?? $meta['d'];
+    $seoTitle = $seo['meta_title'] ?? ($slug === 'ip' ? __('tool-seo.ip.title') : $meta['t']);
+    $seoDescription = $seo['meta_description'] ?? ($slug === 'ip' ? __('tool-seo.ip.description') : $meta['d']);
     $toolUrl = url()->current();
 @endphp
 

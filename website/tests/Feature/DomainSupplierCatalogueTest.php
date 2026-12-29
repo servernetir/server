@@ -103,6 +103,28 @@ class DomainSupplierCatalogueTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_reused_offers_follow_new_data_account_state_and_snapshot_age(): void
+    {
+        $a = $this->account();
+        $read = fn () => app(TldPriceBook::class)->cachedFullForTlds(['com']);
+        $this->storeCatalogue($a, [$this->offer('com', 1000), $this->offer('org', 700)]);
+        $first = $read();
+        $this->assertSame(1010000, $first['com']['register']);
+        $this->assertSame(['com'], array_keys($first));
+        $this->assertSame($first, $read());
+        $this->assertSame(707000, app(TldPriceBook::class)->cachedFullForTlds(['org'])['org']['register']);
+
+        $this->storeCatalogue($a, [$this->offer('com', 2000)]);
+        $this->assertSame(2020000, $read()['com']['register'], 'new supplier data replaces the reused selection at once');
+
+        $a->update(['sales_enabled' => false]);
+        $this->assertSame([], $read(), 'a closed account is never sold from the reused selection');
+        $a->update(['sales_enabled' => true]);
+        $this->assertNotSame([], $read());
+        $this->travel(25)->hours();
+        $this->assertSame([], $read(), 'an old snapshot still fails closed');
+    }
+
     public function test_catalogue_never_compares_one_year_with_two_year_totals(): void
     {
         $a = $this->account(); $b = $this->account('openprovider');

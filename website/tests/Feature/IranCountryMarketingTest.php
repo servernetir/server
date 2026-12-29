@@ -165,7 +165,8 @@ class IranCountryMarketingTest extends TestCase
 
         foreach (['/en', '/tr'] as $prefix) {
             $this->get($prefix.'/cloud')->assertOk()
-                ->assertSee('href="'.url($prefix.'/cloud/de-frankfurt').'"', false)
+                ->assertSee('href="'.url($prefix.'/vps/germany').'"', false)
+                ->assertDontSee('href="'.url($prefix.'/vps/iran').'"', false)
                 ->assertDontSee('href="'.url($prefix.'/cloud/ir-tehran').'"', false);
             $this->get($prefix.'/dedicated/germany')->assertOk()
                 ->assertDontSee('href="'.url($prefix.'/dedicated/iran').'"', false)
@@ -173,7 +174,7 @@ class IranCountryMarketingTest extends TestCase
                 ->assertDontSee('href="'.url($prefix.'/cloud/ir-tehran').'"', false);
         }
 
-        $this->get('/cloud')->assertOk()->assertSee('href="'.url('/cloud/ir-tehran').'"', false);
+        $this->get('/cloud')->assertOk()->assertSee('href="'.url('/vps/iran').'"', false);
         $this->get('/dedicated/germany')->assertOk()
             ->assertSee('href="'.url('/dedicated/iran').'"', false)
             ->assertSee('href="'.url('/dedicated/iran-infrastructure').'"', false);

@@ -19,6 +19,10 @@
               ->reject(fn ($l) => \App\Models\CloudLocation::isLegacyCode((string) $l->code))
               // مکانِ GPU صفحهٔ /cloud ندارد؛ محصولش /gpu است (خطِ محصولِ جدا)
               ->reject(fn ($l) => \App\Models\CloudLocation::isGpuCode((string) $l->code));
+          // کشوری که صفحهٔ /vps دارد، شهرهایش به همان صفحه ۳۰۱ می‌شوند؛ مقصدِ نهایی را مستقیم لینک کن
+          $clUrl = fn ($l) => \App\Services\Cloud\CloudCountry::marketingSlug((string) $l->country) !== null
+              ? \App\Services\Cloud\CloudCountry::url((string) $l->country)
+              : lroute('cloud.location', (string) $l->code);
       }
   } catch (\Throwable) {
       $clLocs = collect();
@@ -32,7 +36,7 @@
     </div>
     <div class="loc-strip reveal">
       @foreach($clLocs as $cl)
-      <a class="loc" href="{{ lroute('cloud.location', (string) $cl->code) }}">
+      <a class="loc" href="{{ $clUrl($cl) }}">
         @include('partials.flag', ['flagSrc' => $cl->flagSvg(), 'flagEmoji' => $cl->flagEmoji(), 'flagSize' => 16])
         {{ __('ui.cl_anchor', ['city' => $cl->cityLabel(), 'country' => $cl->countryLabel()]) }}
       </a>

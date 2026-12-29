@@ -28,6 +28,8 @@ $__env = new class { use Illuminate\View\Concerns\ManagesLoops, Illuminate\View\
 $template = file_get_contents("$root/resources/views/pages/domain-search.blade.php");
 $template = preg_replace('/^@(?:extends|section)\([^\n]+\)\s*$/m', '', $template);
 $template = str_replace('@endsection', '', $template);
+// The price table and FAQ need the booted app; DomainPriceGuideTest covers them.
+$template = str_replace("@include('partials.domain-price-guide')", '', $template);
 ob_start();
 eval('?>'.$compiler->compileString($template));
 $partial = ob_get_clean();

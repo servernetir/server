@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\DiskPressure;
+use App\Support\InternationalMarket;
 use Closure;
 use Illuminate\Cache\FileStore;
 use Illuminate\Http\Request;
@@ -68,7 +69,7 @@ class PageCache
             // The front-controller base is part of URL identity. Symfony
             // strips /index.php from path(); sharing that key with /parts/...
             // lets an alias response replace the clean page's canonical HTML.
-            $key = 'page:g'.$gen.':'.sha1($request->getHost().'|'.$request->getBaseUrl().'|'.$request->path());
+            $key = 'page:g'.$gen.':'.sha1($request->getHost().'|'.$request->getBaseUrl().'|'.$request->path().$this->publicationScope($request));
             $hit = $store->get($key);
         } catch (\Throwable) {
             return $this->tag($next($request), 'BYPASS');
@@ -226,7 +227,7 @@ class PageCache
         | و هر سه زبان را بگیرد — کلیدِ کش خودش per-URL است و قاطی نمی‌شوند.
         */
         $name = (string) ($request->route()?->getName() ?? '');
-        $base = preg_replace('/^(en|tr)\./', '', $name);
+        $base = $this->baseName($name);
 
         /*
         | 🔴 denylist، نه allowlist — ممیزی ۶ (زیرساخت): «هر بخشی که فردا ساخته
@@ -254,7 +255,7 @@ class PageCache
             }
 
             $path = '/'.ltrim($request->path(), '/');
-            $path = preg_replace('~^/(en|tr)(/|$)~', '/', $path);
+            $path = preg_replace('~^/(en|tr|ru|az|fr|ar)(/|$)~', '/', $path);
 
             foreach ((array) config('pagecache.exclude_paths', []) as $p) {
                 if ($path === $p || str_starts_with($path, rtrim($p, '/').'/')) {
@@ -275,6 +276,39 @@ class PageCache
         }
 
         return $this->publicSession($request);
+    }
+
+    /**
+     * A ru/az/fr/ar page follows the cache rules of the site page it mirrors:
+     * international.ar.gpu is as uncacheable as gpu, international.ar.hourly
+     * is as cacheable as vps.hourly.
+     */
+    private function baseName(string $name): string
+    {
+        if (preg_match('/^international\.(?:ru|az|fr|ar)\.(.+)$/D', $name, $match)) {
+            if (! config('pagecache.international', true)) {
+                return '';
+            }
+            $definition = InternationalMarket::pageDefinitions()[$match[1]] ?? null;
+
+            // Item pages (every part, article and guide, four more times) stay
+            // out: they would multiply the on-disk store for little gain.
+            return $definition !== null ? (string) preg_replace('/^en\./', '', $definition['catalog']) : '';
+        }
+
+        return (string) preg_replace('/^(en|tr)\./', '', $name);
+    }
+
+    /**
+     * The runtime publication gate is part of a localized page's identity.
+     * Withdrawing a language changes the key at once, so the controller
+     * decides again instead of an earlier 200 answering for it.
+     */
+    private function publicationScope(Request $request): string
+    {
+        return str_starts_with((string) $request->route()?->getName(), InternationalMarket::ROUTE_NAME_PREFIX)
+            ? '|'.sha1((string) json_encode(config('international-market')))
+            : '';
     }
 
     /**

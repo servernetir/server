@@ -151,6 +151,10 @@ import domain_console_scope as domain_console
 import domain_premium_scope as domain_premium
 import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
+import otp_bale_scope as otp_bale
+import flow_route_scope as flow_route
+import trading_vps_scope as trading_vps
+import flow_health_scope as flow_health
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -191,6 +195,7 @@ import rc_directory_scope as rc_directory
 import license_studio_scope as license_studio
 import license_connect_scope as license_connect
 import crawl_budget_scope as crawl_budget
+import search_growth_scope as search_growth
 import license_panel_scope as license_panel
 import license_sales_scope as license_sales
 import health_recovery_scope as health_recovery
@@ -307,6 +312,7 @@ PROFILE_NAMES = {
     license_studio.RELEASE: license_studio.RELEASE + '-profile.json',
     license_connect.RELEASE: license_connect.RELEASE + '-profile.json',
     crawl_budget.RELEASE: crawl_budget.RELEASE + '-profile.json',
+    **dict.fromkeys(search_growth.ROUNDS, search_growth.PROFILES),
     license_panel.RELEASE: license_panel.RELEASE + '-profile.json',
     license_sales.RELEASE: license_sales.RELEASE + '-profile.json',
     health_recovery.RELEASE: health_recovery.RELEASE + '-profile.json',
@@ -429,6 +435,10 @@ PROFILE_NAMES = {
     domain_premium.RELEASE: domain_premium.RELEASE + '-profile.json',
     finance_tax_review.RELEASE: finance_tax_review.RELEASE + '-profile.json',
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
+    otp_bale.RELEASE: otp_bale.RELEASE + '-profile.json',
+    flow_route.RELEASE: flow_route.RELEASE + '-profile.json',
+    trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
+    flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
     customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
     managed_cloud_ledger.RELEASE: managed_cloud_ledger.RELEASE + '-profile.json',
     visitor_language.RELEASE: visitor_language.RELEASE + '-profile.json',
@@ -595,7 +605,7 @@ BRAIN_AUDIT_PATHS = (
 )
 BRAIN_AUDIT_ANCHOR = "Route::middleware([McpTokenAuthentication::class, McpAdminAccess::class, 'throttle:mcp-tools'])->group(function () {\n    Mcp::web('/api/mcp/admin', AdminInfrastructureServer::class)\n        ->withoutMiddleware(\\Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader::class);\n});\n"
 BRAIN_AUDIT_APPEND = "\n\\Illuminate\\Support\\Facades\\Route::get('/api/servernet-brain/v1/audit', \\App\\Http\\Controllers\\Mcp\\BrainAuditController::class)\n    ->middleware('throttle:15,1,servernet-brain-audit')->name('servernet-brain.audit');\n"
-REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, hosting_quotes.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, crawl_budget.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
+REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.RELEASE, parts_store.RELEASE, parts_speed.RELEASE, order_checks.RELEASE, hosting_quotes.RELEASE, compute_guides.RELEASE, arvan_resume.RELEASE, arvan_continuity.RELEASE, supplier_proof.RELEASE, supplier_grace.RELEASE, supplier_clock.RELEASE, managed_retention.RELEASE, robot_inventory.RELEASE, renewal_coverage.RELEASE, store_cpu.RELEASE, health_recovery.RELEASE, crawl_budget.RELEASE, license_panel.RELEASE, license_sales.RELEASE, license_connect.RELEASE, license_studio.RELEASE, rc_directory.RELEASE, studio_laravel.RELEASE, guide_return_links.RELEASE, ai_showcase.RELEASE, ai_locales.RELEASE, birthday_card.RELEASE, calendar_fit.RELEASE, tool_journeys.RELEASE, studio_publication.RELEASE, studio_work.RELEASE, studio_assistant.RELEASE, bale_expense.RELEASE, bale_resume.RELEASE, studio_builder.RELEASE, bale_frame.RELEASE, bale_origin.RELEASE, bale_hosts.RELEASE, bale_inline.RELEASE, bale_studio.RELEASE, studio_budget.RELEASE, studio_expand.RELEASE, studio_ops.RELEASE, studio_resources.RELEASE, vps_identity.RELEASE, intl_crypto_vps.RELEASE, vps_comparison.RELEASE, gpu_comfy_full.RELEASE, mcp_consent.RELEASE, admin_radar.RELEASE, storage_box_access.RELEASE, storage_box_preview.RELEASE, gpu_workspace.RELEASE, customer_panel.RELEASE,
                                      reception_cdr.RELEASE,
                                      reception_summary_report.RELEASE,
                                      reception_ring_fallback.RELEASE,
@@ -607,6 +617,10 @@ REGULAR_SOURCE_RELEASES = frozenset((mcp_integrations.RELEASE, parts_store.RELEA
                                      domain_premium.RELEASE,
                                      finance_tax_review.RELEASE,
                                      finance_sidebar.RELEASE,
+                                     otp_bale.RELEASE,
+                                     flow_route.RELEASE,
+                                     trading_vps.RELEASE,
+                                     flow_health.RELEASE,
                                      customer_crm.RELEASE,
                                      managed_cloud_ledger.RELEASE,
                                      visitor_language.RELEASE,
@@ -690,6 +704,9 @@ def profile(release=RELEASE):
     # A bundle cannot enroll or modify a profile.
     require(release in PROFILE_NAMES, 'unknown_release')
     enrolled = parse((HERE / PROFILE_NAMES[release]).read_bytes())
+    if release in search_growth.ROUNDS:
+        enrolled = enrolled.get(release, {})
+        require(search_growth.matches(enrolled, search_growth.ROUNDS[release].profile), 'invalid_search_growth_profile')
     require(enrolled['release'] == release, 'profile_release_mismatch')
     if release == header_drawer_parity.RELEASE:
         require(header_drawer_parity.matches(enrolled, header_drawer_parity.PROFILE_DIGEST), 'invalid_header_drawer_parity_profile')
@@ -883,6 +900,14 @@ def profile(release=RELEASE):
         require(finance_tax_review.matches(enrolled, finance_tax_review.PROFILE_DIGEST), 'invalid_finance_tax_review_profile')
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST), 'invalid_finance_sidebar_profile')
+    if release == otp_bale.RELEASE:
+        require(otp_bale.matches(enrolled, otp_bale.PROFILE_DIGEST), 'invalid_otp_bale_profile')
+    if release == flow_route.RELEASE:
+        require(flow_route.matches(enrolled, flow_route.PROFILE_DIGEST), 'invalid_flow_route_profile')
+    if release == trading_vps.RELEASE:
+        require(trading_vps.matches(enrolled, trading_vps.PROFILE_DIGEST), 'invalid_trading_vps_profile')
+    if release == flow_health.RELEASE:
+        require(flow_health.matches(enrolled, flow_health.PROFILE_DIGEST), 'invalid_flow_health_profile')
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST), 'invalid_customer_crm_profile')
     if release == managed_cloud_ledger.RELEASE:
@@ -1299,6 +1324,10 @@ def validate_jalali_converter_profile(enrolled):
 def validate_scope(rows, enrolled):
     release = enrolled['release']
     require(isinstance(rows, list) and release in PROFILE_NAMES, 'unexpected_scope')
+    if release in search_growth.ROUNDS:
+        require(search_growth.matches(enrolled, search_growth.ROUNDS[release].profile)
+                and search_growth.matches(rows, search_growth.ROUNDS[release].rows), 'invalid_search_growth_scope')
+        return
     if release == mcp_integrations.RELEASE:
         require(mcp_integrations.matches(enrolled, mcp_integrations.PROFILE_DIGEST)
                 and mcp_integrations.matches(rows, mcp_integrations.ROWS_DIGEST), 'invalid_mcp_integrations_scope')
@@ -1582,6 +1611,22 @@ def validate_scope(rows, enrolled):
     if release == finance_sidebar.RELEASE:
         require(finance_sidebar.matches(enrolled, finance_sidebar.PROFILE_DIGEST) and finance_sidebar.matches(rows, finance_sidebar.ROWS_DIGEST),
                 'invalid_finance_sidebar_scope')
+        return
+    if release == otp_bale.RELEASE:
+        require(otp_bale.matches(enrolled, otp_bale.PROFILE_DIGEST) and otp_bale.matches(rows, otp_bale.ROWS_DIGEST),
+                'invalid_otp_bale_scope')
+        return
+    if release == flow_route.RELEASE:
+        require(flow_route.matches(enrolled, flow_route.PROFILE_DIGEST) and flow_route.matches(rows, flow_route.ROWS_DIGEST),
+                'invalid_flow_route_scope')
+        return
+    if release == trading_vps.RELEASE:
+        require(trading_vps.matches(enrolled, trading_vps.PROFILE_DIGEST) and trading_vps.matches(rows, trading_vps.ROWS_DIGEST),
+                'invalid_trading_vps_scope')
+        return
+    if release == flow_health.RELEASE:
+        require(flow_health.matches(enrolled, flow_health.PROFILE_DIGEST) and flow_health.matches(rows, flow_health.ROWS_DIGEST),
+                'invalid_flow_health_scope')
         return
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST) and customer_crm.matches(rows, customer_crm.ROWS_DIGEST),
@@ -2145,6 +2190,18 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_purchase_review_overlays')
     if enrolled['release'] == admin_desk_polish.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_admin_desk_polish_overlays')
+    if enrolled['release'] == otp_bale.RELEASE:
+        require(otp_bale.matches(overlays, otp_bale.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_otp_bale_overlays')
+    if enrolled['release'] == flow_route.RELEASE:
+        require(flow_route.matches(overlays, flow_route.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_flow_route_overlays')
+    if enrolled['release'] == trading_vps.RELEASE:
+        require(trading_vps.matches(overlays, trading_vps.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_trading_vps_overlays')
+    if enrolled['release'] == flow_health.RELEASE:
+        require(flow_health.matches(overlays, flow_health.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_flow_health_overlays')
     if enrolled['release'] == customer_crm.RELEASE:
         require(customer_crm.matches(overlays, customer_crm.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_customer_crm_overlays')
@@ -2208,6 +2265,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
         require(isinstance(overlays, dict) and set(overlays) == set()
                 and overlays_raw == canonical(overlays) and license_connect.matches(overlays, enrolled['overlay_sha256']),
                 'invalid_license_connect_overlays')
+    if enrolled['release'] in search_growth.ROUNDS:
+        require(isinstance(overlays, dict) and overlays_raw == canonical(overlays)
+                and search_growth.valid_overlays(overlays), 'invalid_search_growth_overlays')
     if enrolled['release'] == crawl_budget.RELEASE:
         require(overlays == {} and overlays_raw == canonical({}), 'invalid_crawl_budget_overlays')
     if enrolled['release'] == license_panel.RELEASE:

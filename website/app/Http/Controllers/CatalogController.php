@@ -24,6 +24,16 @@ class CatalogController extends Controller
     {
         $view = $this->render('hosting', $slug);
 
+        // Search title and description only; copy already written in config wins.
+        $seo = __('hosting-titles.'.$slug);
+        if (is_array($seo)) {
+            $product = $view->getData()['product'];
+            $locale = app()->getLocale();
+            $product[$locale]['seo_t'] ??= $seo['title'];
+            $product[$locale]['seo_d'] ??= $seo['description'];
+            $view->with('product', $product);
+        }
+
         if ($slug === 'python' && InternationalMarket::sharedPageLocales('python') !== []) {
             $view->with('altUrls', InternationalMarket::sharedPageAlternateUrls('python'));
         }

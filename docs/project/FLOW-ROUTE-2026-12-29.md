@@ -1,0 +1,15 @@
+# Flow connectivity from the website
+
+The December 29 incident interrupted connections from the application host to the Iranian origin before TLS. The n8n instance and its workflows remained active. Host-wide proxying was rolled back after an editor request returned 522. Keep the existing public origin DNS. Keep the Flow-only Worker exclusion, strict origin certificate validation and cache bypass on Cloudflare. Do not copy these settings to unrelated hosts.
+
+Release flow-route-20261229 covers the signed SMS webhook and the n8n management client, including its readiness check and OAuth provider. It does not change the panel, workflow definitions, messaging templates, billing or other webhooks. Only anonymous readiness GETs run in parallel. The URL, SNI, Host header and certificate verification remain tied to flow.servernet.cloud on HTTPS. An edge hint is selected only when a health response contains status ok. The application prefers normal DNS if healthy within the selection window and caches the decision for 12 seconds. One application request is sent. Do not replay ambiguous POSTs.
+
+The reviewed edge addresses are a contingency. They can change and the DNS-only host may stop being served by the edge. Revalidate each endpoint on address changes, 522 errors or repeated timeouts. Review the allowlist through the normal release process. If there is no healthy edge, normal DNS remains the default and eligible customers may still receive a confirmed Bale OTP.
+
+Validate both FPM pools, verify the live bytes, check management readiness and test the webhook only with an empty envelope without a recipient or code. Expect ignored. This is not a delivery receipt. Use the same release attempt and the before activation phase for rollback.
+
+## Follow-up release flow-health-20261229
+
+The registration welcome template uses the same signed webhook as OTP. The earlier 2.2 second readiness deadline could expire while a working edge was still waiting for its first byte. The selector then cached a direct route despite a failed connection. In v2, the budget is four seconds and only a successful readiness check can fill the 12 second route cache. If all checks fail, a previously healthy allowlisted edge may be used for up to five minutes from its last success, only when that same edge completed verified TLS and timed out waiting for HTTP status. No HTTP error or failed TLS check qualifies. This fallback never extends either TTL. Cold starts without evidence retain normal DNS and probe again on the next request.
+
+Only website/app/Services/FlowRoute.php changes in production. Test the welcome template with a fake transport and validate the deployed mapping with a signed welcome envelope containing an empty mobile field. Expect ignored with invalid_mobile before the provider branch. Never replay a previous registration message or infer handset delivery from this result. Verify both FPM pools, management readiness and the login and registration forms. Roll back with the flow-health release operator and activate its before phase using the original attempt.

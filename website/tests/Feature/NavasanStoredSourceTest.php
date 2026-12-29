@@ -50,4 +50,24 @@ class NavasanStoredSourceTest extends TestCase
         $this->assertNull(app(ExchangeRate::class)->current('EUR'));
         Http::assertNothingSent();
     }
+
+    public function test_repeated_reads_never_outlive_the_rate_or_hide_a_bad_replacement(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        Http::fake();
+        $rows = NavasanRates::store(['EUR' => 234560], now()->toIso8601String());
+        $this->assertSame(234560, app(ExchangeRate::class)->toToman('EUR'));
+        $this->assertSame(234560, app(ExchangeRate::class)->toToman('EUR'));
+
+        Setting::put('fx_last_eur', '');
+        Cache::put('fx.navasan.rates', ['EUR' => array_replace($rows['EUR'], ['source' => 'manual'])]);
+        $this->assertNull(app(ExchangeRate::class)->current('EUR'), 'a bad row in the same second is rejected');
+        Cache::put('fx.navasan.rates', $rows);
+        $this->assertSame(234560, app(ExchangeRate::class)->toToman('EUR'));
+        $this->travel(48)->hours();
+        $this->assertSame(234560, app(ExchangeRate::class)->toToman('EUR'));
+        $this->travel(1)->seconds();
+        $this->assertNull(app(ExchangeRate::class)->toToman('EUR'), 'the limit applies from the next second');
+        Http::assertNothingSent();
+    }
 }

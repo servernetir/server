@@ -114,7 +114,14 @@ final class RcOrdersTest extends TestCase
             $ip = '8.8.4.'.($i+1);
             $data = ['language'=>$lang,'server_ipv4'=>$ip,'license'=>'softaculous','term'=>'1'];
             $this->get('https://servernet.cloud'.($lang==='fa'?'':'/'.$lang).'/services/licenses')
-                ->assertOk()->assertSee('data-prices',false)->assertSee(trans('rc-license.next',[],$lang));
+                ->assertOk()->assertSee('data-prices',false)->assertSee(trans('rc-license.next',[],$lang))
+                ->assertSee('<title>'.trans('license-guide.seo_hub',[],$lang), false);
+            // A search title may mention a price only while the page shows one.
+            foreach (['cpanel' => 'seo_buy', 'directadmin-bundle' => 'seo_pack_buy'] as $sku => $titleKey) {
+                $name = ($titleKey === 'seo_pack_buy' ? trans('license-guide.pack',[],$lang).' ' : '').\App\Support\LicenseDirectory::ITEMS[$sku][0];
+                $this->get('https://servernet.cloud'.($lang==='fa'?'':'/'.$lang).'/services/licenses/'.$sku)->assertOk()
+                    ->assertSee('<title>'.trans('license-guide.'.$titleKey,['name'=>$name],$lang), false);
+            }
             $link = $this->post('https://servernet.cloud/services/licenses/checkout',$data)->assertStatus(303)->headers->get('Location');
             $this->assertStringNotContainsString($ip,$link);
             $page = $this->get($link)->assertOk()->assertSee($ip)->assertSee(trans('rc-license.confirm',[],$lang));
@@ -306,5 +313,27 @@ final class RcOrdersTest extends TestCase
         app(RcWorker::class)->run();
         $this->assertSame(0,$this->writes);
         $this->assertSame('preflight',RcOrders::job($first->fresh()->service)['reason']);
+    }
+
+    public function test_catalog_is_rechecked_before_it_expires_and_one_failure_keeps_sales_open(): void
+    {
+        Cache::flush();
+        app(RcWorker::class)->run();
+        $this->assertSame(800, RcCatalog::available());
+
+        $this->travel(11)->minutes();
+        $this->funds = 700;
+        app(RcWorker::class)->run();
+        $this->assertSame(700, RcCatalog::available());
+
+        // One bad supplier reply inside the window keeps the verified verdict, never past 15 minutes.
+        $this->travel(11)->minutes();
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(['*'=>Http::response([],503)]);
+        app(RcWorker::class)->run();
+        $this->assertSame(700, RcCatalog::available());
+        $this->travel(5)->minutes();
+        app(RcWorker::class)->run();
+        $this->assertNull(RcCatalog::available());
     }
 }

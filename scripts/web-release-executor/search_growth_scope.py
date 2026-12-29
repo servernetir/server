@@ -1,0 +1,52 @@
+"""Immutable scopes for the recurring site growth releases.
+
+Every round is one exact, digest-pinned set of application files. All rounds
+share one profile file and this registry, so registering a round changes two
+operator files and adds none. scripts/releases/search-growth/build.py writes
+both; earlier rounds stay registered for inspection and rollback.
+"""
+import hashlib
+import json
+from typing import NamedTuple
+
+PROFILES = 'search-growth-profiles.json'
+
+
+class Round(NamedTuple):
+    profile: str
+    rows: str
+
+
+ROUNDS = {
+    'search-growth-20261229-r2': Round(
+        'cee153dbf7f2fd8c498c314daad7e173a84b8ce007ea573f9c97404b66621cf6',
+        '0df856a5986bf1c9fe5eb94aed5a6b24a423ba47a0756f6b7d354d914ac1c48c'),
+    'search-growth-20261229': Round(
+        '45f801b03f33a1f0ca4cdfffbf8ca747b2570b4ee9d077b18c9452b974dd89da',
+        '5a4e1bd8b8f78409b1f41b88893fd2a353cd21619bde195f4439a1b33bdae74c'),
+    'search-growth-20261228-r3': Round(
+        '8e8327257d7978cbd8ad6549eff2491add3b68879cd3df560f8705d05156defd',
+        '9ac865ba00d4765744b2ed4a975885bf0d7f3cd7890ccd2c5cd9b9882f7cdf0a'),
+    'search-growth-20261228-r2': Round(
+        'e3d46d421dfcf4f0f751e3664f0324ee6807d7743f973d23f6bbf59db37fece9',
+        'd65a2169cd3884031203416707dba73b33f8e0258063a01122fe2bc01cee4149'),
+    'search-growth-20261228': Round(
+        '04c72ff86a32a5b8272588f59bcdded1d34c356b23276a20b601166c37142d2e',
+        '6a785796ae55c75d28753792d4e67466359dff7fb3741eee2597bbdf2e1ad931'),
+}
+
+
+def matches(value, expected):
+    encoded = json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode() + b'\n'
+    return hashlib.sha256(encoded).hexdigest() == expected
+
+
+def valid_overlays(overlays):
+    """Exact single-occurrence text edits only; the profile pins their digest."""
+    return all(isinstance(entry, dict) and set(entry) == {'source_sha256', 'proposed_sha256', 'edits'}
+               and isinstance(entry['edits'], list) and 1 <= len(entry['edits']) <= 24
+               and all(isinstance(edit, dict) and set(edit) == {'old', 'new', 'count'}
+                       and isinstance(edit['old'], str) and edit['old']
+                       and isinstance(edit['new'], str) and edit['new'] and edit['old'] != edit['new']
+                       and type(edit['count']) is int and edit['count'] == 1 for edit in entry['edits'])
+               for entry in overlays.values())

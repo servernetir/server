@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CloudLocation;
 use App\Services\Cloud\CountryLandingSeo;
+use App\Services\Cloud\CountryVpsEligibility;
 use App\Services\Cloud\PublicVpsCatalog;
 use App\Support\InternationalMarket;
 use Illuminate\View\View;
@@ -19,7 +20,7 @@ class CountryVpsController extends Controller
         abort_if($iso === 'IR' && app()->getLocale() !== 'fa', 404);
         $rows = app(PublicVpsCatalog::class)->rows($iso);
         $catalogRestricted = false;
-        $indexable = $rows !== [];
+        $indexable = $rows !== [] || app(CountryVpsEligibility::class)->heldByPricing($iso);
         $url = \App\Services\Cloud\CloudCountry::url($iso);
         $country = CloudLocation::COUNTRIES[$iso][app()->getLocale()] ?? CloudLocation::COUNTRIES[$iso]['en'];
         $items = [];

@@ -207,4 +207,21 @@ class ToolIpPageTest extends TestCase
             $this->get('/tools/'.$slug)->assertOk();
         }
     }
+
+    public function test_the_search_title_answers_the_query_in_every_language(): void
+    {
+        $titles = [];
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $locale) {
+            $title = trans('tool-seo.ip.title', [], $locale);
+            $description = trans('tool-seo.ip.description', [], $locale);
+            $this->assertStringContainsString('ASN', $title);
+            $this->assertLessThanOrEqual(50, mb_strlen($title));
+            $this->assertGreaterThan(110, mb_strlen($description));
+            $this->assertLessThanOrEqual(165, mb_strlen($description));
+            $titles[] = $title;
+        }
+        $this->assertCount(7, array_unique($titles));
+        $this->get('/tools/ip')->assertOk()->assertSee('<title>'.e(trans('tool-seo.ip.title', [], 'fa')), false);
+        $this->get('/en/tools/ip')->assertOk()->assertSee('<title>'.e(trans('tool-seo.ip.title', [], 'en')), false);
+    }
 }

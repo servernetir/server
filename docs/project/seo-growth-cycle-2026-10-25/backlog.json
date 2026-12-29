@@ -604,13 +604,13 @@
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
     "active_run": {
-      "run_id": "growth-20261228-0920-hosting-quotes",
+      "run_id": "growth-20261229-0900-quote-release",
       "task_id": "G18",
-      "base_sha": "a24d73f5d25fdde5890edad658a5cdcb391c6176",
-      "started_at_utc": "2026-12-28T09:20:05Z",
-      "lease_expires_at_utc": "2026-12-28T09:50:05Z",
-      "phase": "localized_hosting_plan_discovery_and_quote_continuity",
-      "note": "Keep international hosting quote-only. No changes to payment, customer data, price calculations or authentication."
+      "base_sha": "db341e2d98fdcb11f4ac8ae93dea04276289f74f",
+      "started_at_utc": "2026-12-29T09:00:41Z",
+      "lease_expires_at_utc": "2026-12-29T09:30:41Z",
+      "phase": "reconcile_test_and_release_hosting_quotes",
+      "note": "Preserve current operator additions, trading page and all existing purchase controls. Recheck preimages and locks before enrollment."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
@@ -874,7 +874,7 @@
         "id": "G18",
         "priority": "P1",
         "title": "Match Python framework guides to actual hosting",
-        "status": "queued",
+        "status": "hosting_fit_and_quotes_merged_release_tested_pending_profile_approval_and_production",
         "depends_on": [],
         "acceptance": "Verify WSGI/ASGI and worker compatibility; route Django Flask and FastAPI to actually supported hosting or VPS."
       },
@@ -1183,6 +1183,18 @@
         "outcome": "expired_readonly_run_ci_metadata_gate_failed_uninstalled",
         "pull_request": 971,
         "reason": "Exact push CI 49603488594 completed; locked audit and bounded byte rollback passed, exact live classmap/static preimage failed. Fresh read-only lock/installed metadata still matches historical 90-package baseline. No production writes asserted."
+      },
+      {
+        "run_id": "growth-20261229-0330-carbon-audit",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "79eb5fd13b2b432f43cfa33060e5cfceca815d29",
+        "started_at_utc": "2026-12-29T03:30:27Z",
+        "lease_expires_at_utc": "2026-12-29T04:00:27Z",
+        "phase": "isolated_carbon_candidate_audit",
+        "note": "Read-only live reconciliation and independent offline candidate; no production writes, finance or translation changes.",
+        "reconciled_at_utc": "2026-12-29T09:00:41Z",
+        "outcome": "expired_no_completion_assumed",
+        "reason": "Lease elapsed. Retain the independent vendor audit and its history. Hosting publication changes no vendor code."
       }
     ],
     "security_prerequisite": {
@@ -3941,6 +3953,119 @@
           "Reviewed vendor-specific release profile, locked backup and full rollback provenance remain unverified."
         ],
         "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261228-0920-hosting-quotes",
+        "task_id": "G18",
+        "base_sha": "a24d73f5d25fdde5890edad658a5cdcb391c6176",
+        "claimed_sha": "8fbf3adb4a6c2aea8cd2611036c4065748d8ad75",
+        "started_at_utc": "2026-12-28T09:20:05Z",
+        "scope": "Seven-language Python hosting price and runtime guidance. Preserve product and term on the existing international hosting inquiry path. No direct sales or pricing policy changes.",
+        "source_pr": 1333,
+        "source_commit": "52d7fbadbb799b6c4bf08654f69fa5853a04f0ca",
+        "source_merge": "b55fd2d2d5194bf99d473ea780738e8bf879fcff",
+        "release_pr": 1334,
+        "manifest_commit": "b1ebc8ea7dd94c5219de377512620ee15a9436eb",
+        "release_head": "2ee9c4d21c8daaddd8f67eca58e2a6f261d0a616",
+        "tests": {
+          "source_workflows_passed": 15,
+          "hosting_tests": 15,
+          "hosting_assertions": 652,
+          "release_workflows_passed": 3,
+          "offline_operator_tests": 542,
+          "verified_candidate_files": 13,
+          "retained_live_overlays": 3,
+          "compiled_views": 4,
+          "simulated_locale_term_combinations": 28
+        },
+        "pre_release_http": "Existing seven product URLs had matching canonical, reciprocal language targets and sitemap entries. All 21 linked hourly VPS, GPU and domain destinations had HTTP 200 with the expected language and canonical. Existing WSGI, ASGI bridge and persistent worker guidance confirmed. This is not installation acceptance.",
+        "monitoring": "Check missing languages via existing scheduled inspections. Compare like-for-like complete search periods after recrawl. Keep quote clicks, submitted requests and paid services separate.",
+        "private_brain": "not_written_no_specific_brain_target_in_authorized_inventory",
+        "completed_at_utc": "2026-12-28T09:45:13Z",
+        "result": "source_merged_release_ci_passed_awaiting_specific_profile_enrollment_and_publication_approval",
+        "production_installed": false,
+        "production_verified": false,
+        "rollback": "No production installation. Git reversal by reviewed revert of the isolated source merge. On a future deployment use the specific attempt backup, before-state activation and HTTP acceptance."
+      },
+      {
+        "run_id": "growth-20261228-1250-owner-round-1",
+        "task_id": "G19",
+        "base_sha": "172860c9f5dbe8564290b117f235055ab087cfc5",
+        "release_pr": 1336,
+        "release_merge": "b56643b142bb74355d74dcec9fd882534deddf19",
+        "release": "search-growth-20261228",
+        "completed_at_utc": "2026-12-28T13:20:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Page cache for ru/az/fr/ar, licence titles, direct city links, llms.txt. G19 itself stays open.",
+        "follow_up": "Licence catalogue early recheck is in Git only and ships with round 2.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261228-1644-owner-round-2",
+        "task_id": "G19",
+        "base_sha": "5157a9bfbb83d5469446d7493a57b6a90a4283bf",
+        "release_pr": 1339,
+        "release_merge": "bd51a248277db34b403e2ac22c9247e20937b8b3",
+        "release": "search-growth-20261228-r2",
+        "completed_at_utc": "2026-12-28T17:03:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Country VPS pages stay indexable through a pricing pause, IP tool and identity titles, licence recheck. G19 itself stays open.",
+        "follow_up": "Measure licence checkout after exchange rates return. Owner decides on the frozen exchange quote.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261228-2044-owner-round-3",
+        "task_id": "G19",
+        "base_sha": "a4b094b077866c6d16c691fc011cb409cacca8b2",
+        "release_pr": 1341,
+        "release_merge": "b2158bbfe6cf693ccba947cbcdd11d6938fd5874",
+        "release": "search-growth-20261228-r3",
+        "completed_at_utc": "2026-12-29T00:15:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Search titles and descriptions for nine hosting pages in seven languages. G19 itself stays open.",
+        "follow_up": "The live exchange rate fallback is not in develop.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261229-0044-owner-round-4",
+        "task_id": "G09",
+        "base_sha": "51b59efc6cbd0f7b462ab9df341882859d40990f",
+        "release_pr": 1343,
+        "release_merge": "1a05c8500eb0a9d7728141a1e6b873b44898bd71",
+        "release": "search-growth-20261229",
+        "completed_at_utc": "2026-12-29T01:00:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Cold render cost: exchange row check and domain supplier offers. Hourly VPS pages faster; home and cloud not measurably faster from outside.",
+        "follow_up": "Repeated cache reads of the exchange snapshot, CloudPlan::offers and CloudPublicQuote::monthlyPrice remain.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261229-0444-owner-round-5",
+        "task_id": "G19",
+        "base_sha": "6880f156056f3981099d50f1aea49dec5268aa2c",
+        "release_pr": 1345,
+        "release_merge": "6b49bffa788afe6fbb248795a66a44ca448da0d9",
+        "release": "search-growth-20261229-r2",
+        "completed_at_utc": "2026-12-29T05:15:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Domain page: registration and renewal price table, FAQ, structured data and search copy in seven languages; breadcrumb and description for physical servers. G19 itself stays open.",
+        "follow_up": "Cloud page render cost, long physical server titles.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }

@@ -82,7 +82,14 @@ class LoginController extends Controller
         }
 
         // مقصد در نشست — مرحلهٔ ۲ نمی‌تواند دستکاری‌اش کند
-        $request->session()->put('login_otp', ['channel' => $channel, 'destination' => $destination]);
+        $previous = $request->session()->get('login_otp');
+        $until = $issue->viaBale ? $issue->expiresAt?->timestamp : 0;
+        if ($issue->retryAfter !== null && ($previous['destination'] ?? null) === $destination) {
+            $until = $previous['bale_until'] ?? 0;
+        }
+        $request->session()->put('login_otp', [
+            'channel' => $channel, 'destination' => $destination, 'bale_until' => $until,
+        ]);
 
         // Post-Redirect-Get: به مرحلهٔ کد هدایت می‌شویم تا رفرش دوباره POST نکند
         // و خطاهای اعتبارسنجی از نشست بیایند
@@ -100,6 +107,7 @@ class LoginController extends Controller
 
         return view('auth.login-code', [
             'channel' => $ctx['channel'],
+            'viaBale' => ($ctx['bale_until'] ?? 0) > now()->timestamp,
             'masked'  => $this->mask($ctx['channel'], $ctx['destination']),
         ]);
     }
@@ -297,6 +305,7 @@ class LoginController extends Controller
                 ->with($issue->retryAfter === null ? 'err' : 'ok', $issue->error);
         }
 
+        $request->session()->put('login_otp.bale_until', $issue->viaBale ? $issue->expiresAt?->timestamp : 0);
         return redirect()->route($this->rp().'login.code')->with('ok', __('ui.auth_code_resent'));
     }
 

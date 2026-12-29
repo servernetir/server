@@ -38,7 +38,9 @@
   $manual = $docs[explode('-', $main)[0]] ?? null;
   $imageUrl = asset('assets/img/license-shield-v2.webp');
   $heading = $selected ? $selected['label'] : $t['heading'];
-  $pageTitle = $selected ? $heading.' · '.$t['single'].' | '.$t['quote'] : $t['title'];
+  // The title promises a price only while the sales catalogue can show one.
+  $titleKey = 'seo_'.($selected && $selected['components'] ? 'pack_' : '').(isset($prices[$sku ?? '']) ? 'buy' : 'quote');
+  $pageTitle = $selected ? str_replace(':name', $heading, $t[$titleKey]) : ($prices ? $t['seo_hub'] : $t['title']);
   $summary = $selected ? $heading.' — '.$selected['description'] : $t['intro'];
   $trail = [[__('ui.brand'), lroute('home')], [$t['heading'], $directoryUrl]];
   if ($selected) $trail[] = [$heading, $pageUrl];

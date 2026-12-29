@@ -48,4 +48,29 @@ final class LicenseDirectoryTest extends TestCase
             $this->get($base.'/unknown')->assertNotFound();
         }
     }
+
+    public function test_each_product_title_names_the_product_and_only_mentions_a_price_on_sale(): void
+    {
+        foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $lang => $prefix) {
+            $copy = require lang_path($lang.'/license-guide.php');
+            $titles = [];
+            foreach (['cpanel', 'litespeed', 'cpanel-vps-bundle'] as $sku) {
+                $html = $this->get($prefix.'/services/licenses/'.$sku)->assertOk()->getContent();
+                $this->assertSame(1, preg_match('~<title>(.*?)</title>~s', $html, $match));
+                $titles[] = $title = html_entity_decode($match[1], ENT_QUOTES);
+                $this->assertStringContainsString(Directory::ITEMS[$sku][0], $title);
+                // No sales catalogue in this test: a quote, never a price.
+                $key = Directory::ITEMS[$sku][1] === 'bundle' ? 'seo_pack_quote' : 'seo_quote';
+                $label = (Directory::ITEMS[$sku][1] === 'bundle' ? $copy['pack'].' ' : '').Directory::ITEMS[$sku][0];
+                $this->assertStringStartsWith(str_replace(':name', $label, $copy[$key]), $title);
+            }
+            $this->assertSame($titles, array_unique($titles));
+        }
+        foreach (['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'] as $lang) {
+            $copy = require lang_path($lang.'/license-guide.php');
+            foreach (['seo_buy', 'seo_quote', 'seo_pack_buy', 'seo_pack_quote'] as $key) {
+                $this->assertStringContainsString(':name', $copy[$key]);
+            }
+        }
+    }
 }

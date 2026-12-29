@@ -54,4 +54,9 @@ return [
     'sonic' => 'Gérez les radios en ligne dans WHM. Précisez le nombre de stations et les besoins AutoDJ.',
     'soft' => 'Installez des applications comme WordPress depuis le panneau. Indiquez le panneau et le logiciel.',
     'pad' => 'Créez des sites dans un éditeur visuel. Précisez le nombre de sites et le panneau.',
+    'seo_hub' => 'Acheter des licences partagées cPanel, LiteSpeed, CloudLinux et Plesk',
+    'seo_buy' => 'Acheter une licence partagée :name | Prix actuel',
+    'seo_quote' => 'Devis pour une licence partagée :name',
+    'seo_pack_buy' => 'Acheter le :name | Licences partagées, prix actuel',
+    'seo_pack_quote' => 'Devis pour le :name | Licences partagées',
 ];

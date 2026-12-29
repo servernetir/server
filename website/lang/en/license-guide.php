@@ -54,4 +54,9 @@ return [
     'sonic' => 'Manage internet radio in WHM. Include station count and AutoDJ needs.',
     'soft' => 'Install applications such as WordPress through a hosting panel. Name your panel and application.',
     'pad' => 'Build sites in a visual editor. Include site count and hosting panel.',
+    'seo_hub' => 'Buy shared cPanel, LiteSpeed, CloudLinux and Plesk licenses',
+    'seo_buy' => 'Buy a shared :name license | Current price',
+    'seo_quote' => 'Shared :name license quote',
+    'seo_pack_buy' => 'Buy the :name | Shared licenses, current price',
+    'seo_pack_quote' => 'Quote for the :name | Shared licenses',
 ];
