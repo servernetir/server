@@ -7,11 +7,12 @@
         ->where('customer_id', $service->customer_id)->where('service_id', $service->id)
         ->where('instance_id', $instance->id)->where('server_ref', $instance->provider_ref)
         ->whereNotIn('state', ['closed', 'cancelled'])->get();
-    $diskOpen = \App\Services\Cloud\IranDiskSales::accepting()
-        && \App\Services\Customer\PersianCloudSales::canBuy(auth('customer')->user());
+    $diskOpen = \App\Services\Cloud\IranDiskSales::customerCanPay(auth('customer')->user())
+        && \App\Services\Cloud\IranDiskSales::accepting();
+    $diskNew = $diskOpen && \App\Services\Cloud\IranDiskSales::newOrdersAllowed(auth('customer')->user());
     $diskOffer = session('disk_offer_'.$service->id);
   @endphp
-  @if($diskOpen || $diskOrders->isNotEmpty())
+  @if($diskNew || $diskOrders->isNotEmpty())
     <section class="pnl-sec" id="iran-disk">
       <div class="pnl-sec-h">
         <h2><svg class="sw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l3 10v5H2v-5L5 4zm-3 10h20M6 17h1m3 0h1"/></svg>فضای تکمیلی سرور</h2>
@@ -50,7 +51,7 @@
           <p class="dm-note">دورهٔ هر افزونه ۳۰ روز است و از زمان تحویل شروع می‌شود. مبلغ از کیف پول پرداخت می‌شود. تمدید دستی است و قیمت خود سرور تغییر نمی‌کند.</p>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
             @foreach(['ssd' => 'دیسک مستقل SSD', 'snapshot' => 'اسنپ‌شات سرور'] as $diskKind => $diskLabel)
-              @if(\App\Services\Cloud\IranDiskSales::unit($diskKind) && ! $diskOrders->contains('kind', $diskKind))
+              @if($diskNew && \App\Services\Cloud\IranDiskSales::unit($diskKind) && ! $diskOrders->contains('kind', $diskKind))
                 <form method="post" action="{{ lroute('account.cloud.iran-disk.quote', $service) }}" style="padding:14px;border:1px solid var(--line);border-radius:14px">
                   @csrf
                   <input type="hidden" name="kind" value="{{ $diskKind }}">
@@ -77,7 +78,7 @@
               @endif
             @endforeach
           </div>
-          @if($diskOffer)
+          @if($diskOffer && ($diskNew || $diskOffer['renew']))
             <form method="post" action="{{ lroute($diskOffer['renew'] ? 'account.cloud.iran-disk.renew' : 'account.cloud.iran-disk.order', $service) }}" style="margin-top:16px" aria-live="polite">
               @csrf
               <input type="hidden" name="token" value="{{ $diskOffer['token'] }}">

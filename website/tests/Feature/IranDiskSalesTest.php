@@ -56,10 +56,10 @@ class IranDiskSalesTest extends TestCase
                     return Http::response([], 504);
                 }
                 if ($request->method() === 'POST' && $path === 'volumes') {
-                    $this->assertSame('ssd', $request['type']);
+                    $this->assertSame('ssd-g1', $request['type']);
                     $this->volumes[] = $request->data() + [
                         'id' => 'new-volume', 'attachments' => [], 'status' => 'available',
-                        'volume_type_name' => 'ssd', 'bootable' => 'false',
+                        'volume_type_name' => 'ssd-g1', 'bootable' => 'false',
                     ];
                     return Http::response(['data' => end($this->volumes)]);
                 }
@@ -182,6 +182,35 @@ class IranDiskSalesTest extends TestCase
         $this->assertCount(2, $this->writes);
     }
 
+    public function test_hdd_fallback_or_ambiguous_attachment_cannot_be_invoiced(): void
+    {
+        $order = $this->purchase();
+        $this->sales->reconcile($order);
+        $this->volumes[0]['status'] = 'in-use';
+        $this->volumes[0]['volume_type_name'] = 'hdd-g1';
+        $this->volumes[0]['attachments'] = [['server_id' => self::SERVER, 'volume_id' => 'new-volume']];
+        $this->sales->reconcile($order->refresh());
+        $this->assertNull($order->refresh()->invoice_id);
+        $this->volumes[0]['volume_type_name'] = 'ssd-g1';
+        $this->volumes[] = $this->volumes[0];
+        $this->volumes[1]['name'] = 'unexpected-name';
+        $this->sales->reconcile($order->refresh());
+        $this->assertNull($order->refresh()->invoice_id);
+    }
+
+    public function test_inventory_object_is_not_an_empty_list_of_attachments(): void
+    {
+        $this->volumes[] = ['id' => 'ambiguous', 'attachments' => (object) []];
+        try {
+            $this->purchase();
+            $this->fail('Unknown inventory must block the purchase');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Invalid volume attachments.', $exception->getMessage());
+        }
+        $this->assertSame(self::BALANCE, app(Wallet::class)->balanceOf($this->owner->id));
+        $this->assertEmpty($this->writes);
+    }
+
     public function test_uncertain_write_never_replayed_and_prepaid_credit_reversed_once(): void
     {
         $order = $this->purchase();
@@ -227,7 +256,7 @@ class IranDiskSalesTest extends TestCase
         $this->assertSame(25, $order->size_gb);
         $this->sales->reconcile($order);
         $this->assertSame('creating', $order->refresh()->state);
-        $this->snapshots[] = ['id' => 'snapshot-id', 'server_id' => 'other', 'name' => $order->resourceName(),
+        $this->snapshots[] = ['id' => 'snapshot-id', 'type' => 'SERVER', 'server_id' => 'other', 'name' => $order->resourceName(),
             'size' => 25, 'status' => 'available'];
         $this->sales->reconcile($order);
         $this->assertNull($order->refresh()->invoice_id);

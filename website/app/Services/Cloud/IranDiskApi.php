@@ -42,8 +42,23 @@ class IranDiskApi
             $raw = $response->object();
             $list = is_object($raw) ? ($raw->data ?? null) : $raw;
             if (! is_array($list) || ! empty($raw->links->next) || ($raw->meta->last_page ?? 1) > 1
-                || ($raw->meta->total ?? count($list)) > count($list)) {
+                || ($raw->meta->total ?? count($list)) !== count($list)) {
                 throw new RuntimeException('Storage inventory incomplete.');
+            }
+            foreach ($list as $row) {
+                if (! is_object($row) || ! is_string($row->id ?? null) || ! preg_match(self::ID, $row->id)) {
+                    throw new RuntimeException('Invalid storage record.');
+                }
+                if ($path !== 'volumes') { continue; }
+                if (! is_array($row->attachments ?? null)) {
+                    throw new RuntimeException('Invalid volume attachments.');
+                }
+                foreach ($row->attachments as $link) {
+                    if (! is_object($link) || ! is_string($link->server_id ?? null)
+                        || ! preg_match(self::ID, $link->server_id) || ($link->volume_id ?? null) !== $row->id) {
+                        throw new RuntimeException('Invalid volume attachment.');
+                    }
+                }
             }
         }
         $json = $response->json();
@@ -74,6 +89,11 @@ class IranDiskApi
     public function capacity(CloudInstance $vm, string $kind, int $size): void
     {
         $server = $this->verifyServer($vm);
+        // An incomplete inventory cannot provide proof of delivery after a paid request.
+        $volumes = $this->rows($vm->provider_ref, 'volumes');
+        if ($kind === 'snapshot') {
+            $this->rows($vm->provider_ref, 'snapshots');
+        }
         $limits = $this->call('GET', $vm->provider_ref, 'volumes/limits');
         $checks = $kind === 'snapshot'
             ? [['max_total_snapshots', 'total_snapshots_used', 1]]
@@ -87,7 +107,7 @@ class IranDiskApi
         }
         if ($kind === 'snapshot') {
             [, $id] = self::split($vm->provider_ref);
-            $disks = array_filter($this->rows($vm->provider_ref, 'volumes'),
+            $disks = array_filter($volumes,
                 fn ($v) => in_array($id, array_column((array) ($v['attachments'] ?? []), 'server_id'), true));
             $boot = count($disks) === 1 ? reset($disks) : [];
             // Some regions list only additional volumes. Require live confirmation of the
@@ -111,7 +131,7 @@ class IranDiskApi
             return null;
         }
         $volume = $this->call('POST', $order->server_ref, 'volumes',
-            $body + ['size' => $order->size_gb, 'type' => 'ssd']);
+            $body + ['size' => $order->size_gb, 'type' => 'ssd-g1']);
         return is_array($volume) && self::matches($volume, $order) ? $volume['id'] : null;
     }
 
@@ -148,16 +168,18 @@ class IranDiskApi
     {
         $snapshot = $order->kind === 'snapshot';
         $rows = $this->rows($order->server_ref, $snapshot ? 'snapshots' : 'volumes');
-        $named = array_filter($rows, fn ($v) => ($v['name'] ?? null) === $order->resourceName());
+        $named = array_filter($rows, fn ($v) => ($v['name'] ?? null) === $order->resourceName()
+            || ($order->resource_id && $v['id'] === $order->resource_id));
         if (count($named) !== 1 || ! self::matches($row = reset($named), $order)) {
             return null;
         }
         [, $id] = self::split($order->server_ref);
         $status = strtolower((string) ($row['status'] ?? ''));
         if ($snapshot) {
-            $ready = $status === 'available' && ($row['server_id'] ?? null) === $id;
+            $ready = $status === 'available' && ($row['server_id'] ?? null) === $id
+                && ($row['type'] ?? null) === 'SERVER';
         } else {
-            if (! in_array(strtolower((string) ($row['volume_type_name'] ?? '')), ['ssd', 'ssd_g1', 'hot-ssd'], true)
+            if (($row['volume_type_name'] ?? null) !== 'ssd-g1' || $order->resource_id !== $row['id']
                 || ! in_array($row['bootable'] ?? null, [false, 'false', '0', 0], true)) {
                 return null;
             }
@@ -165,7 +187,8 @@ class IranDiskApi
                 && $order->state === 'creating' && $order->resource_id === $row['id']) {
                 return ['id' => $row['id'], 'action' => 'attach'];
             }
-            $ready = $status === 'in-use' && self::attached($row, $id);
+            $ready = $status === 'in-use' && in_array($order->state, ['attaching', 'active'], true)
+                && self::attached($row, $id);
         }
         return $ready ? ['id' => $row['id'], 'action' => 'delivered'] : null;
     }

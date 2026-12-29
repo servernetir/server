@@ -126,6 +126,9 @@ final class ArvanReinstall
     {
         $plan = clone $s->cloudPlan;
         [$region] = explode(':', $vm->provider_ref, 2);
+        // Live capability check returned a definitive regional denial. Do not offer
+        // a destructive operation here or accept a forged/stale selection.
+        if ($region === 'ir-tbz-sh1') { return []; }
         $plan->provider_location = $region;
         foreach (['vcpu', 'ram_mb', 'disk_gb', 'boot_disk_gb', 'arch'] as $field) {
             if (isset($vm->specs[$field])) { $plan->setAttribute($field, $vm->specs[$field]); }

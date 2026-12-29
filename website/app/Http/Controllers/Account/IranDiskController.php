@@ -7,7 +7,6 @@ use App\Models\Customer;
 use App\Models\IranDiskOrder;
 use App\Models\Service;
 use App\Services\Cloud\IranDiskSales;
-use App\Services\Customer\PersianCloudSales;
 use App\Services\Finance\WalletException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +21,7 @@ class IranDiskController extends Controller
     {
         $owner = Auth::guard('customer')->user();
         abort_unless($owner instanceof Customer && (int) $service->customer_id === (int) $owner->id
-            && $owner->isActive() && PersianCloudSales::canBuy($owner) && IranDiskSales::installed(), 404);
+            && IranDiskSales::customerCanPay($owner) && IranDiskSales::installed(), 404);
         return $owner;
     }
 
@@ -67,6 +66,7 @@ class IranDiskController extends Controller
     private function pay(Service $service, Request $request, bool $renew): RedirectResponse
     {
         $owner = $this->customer($service);
+        abort_unless($renew || IranDiskSales::newOrdersAllowed($owner), 403);
         $input = $request->validate(['token' => 'required|string|size:32', 'confirm' => 'accepted']);
         $key = 'disk_quote_'.$service->id;
         $pending = $request->session()->get($key);
