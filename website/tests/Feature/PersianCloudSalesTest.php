@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{CloudImage, CloudLocation, CloudPlan, Customer, CustomerProfile, Setting};
+use App\Models\{CloudImage, CloudLocation, CloudPlan, Customer, CustomerProfile, Invoice, Service, Setting};
 use App\Services\Customer\{CloudPublicLabel, IranSalesVisibility, PersianCloudSales};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -124,6 +124,29 @@ class PersianCloudSalesTest extends TestCase
         $this->assertTrue(IranSalesVisibility::allowsItem(['slug' => 'germany'], 'vps'));
         $this->assertDatabaseCount('invoices', 0);
         $this->assertDatabaseCount('services', 0);
+    }
+
+    public function test_unpaid_initial_invoice_rechecks_locale_but_paid_and_renewing_services_are_unaffected(): void
+    {
+        $customer = $this->customer('en');
+        $this->actingAs($customer, 'customer');
+        $service = Service::create(['customer_id' => $customer->id, 'name' => 'VPS', 'currency_code' => 'IRT',
+            'price' => 500000, 'cycle' => 'monthly', 'status' => 'pending', 'cloud_plan_id' => CloudPlan::firstOrFail()->id]);
+        $invoice = Invoice::create(['customer_id' => $customer->id, 'service_id' => $service->id,
+            'kind' => 'service', 'currency_code' => 'IRT', 'number' => 'FIXTURE-INITIAL',
+            'subtotal' => 500000, 'tax' => 0, 'total' => 500000, 'paid' => 0, 'status' => 'unpaid']);
+        foreach (['pay-credit', 'bank-transfer'] as $action) {
+            $this->post('/account/invoices/'.$invoice->id.'/'.$action)->assertNotFound();
+        }
+        $this->assertSame(0, $invoice->fresh()->paid);
+        $this->assertDatabaseCount('credit_ledger', 0);
+        $settled = clone $invoice;
+        $settled->forceFill(['status' => 'paid', 'paid' => $invoice->total]);
+        PersianCloudSales::authorizeInitialInvoice($settled, null);
+        $service->update(['status' => 'active']);
+        PersianCloudSales::authorizeInitialInvoice($invoice, $customer);
+        $this->assertSame('active', $service->fresh()->status);
+        Http::assertNothingSent();
     }
 
     public function test_direct_foreign_browse_draft_and_both_payment_modes_are_blocked_before_billing(): void

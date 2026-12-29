@@ -114,11 +114,23 @@ final class ArvanReinstallTest extends TestCase
             'reinstall_token' => $panel['reinstallToken']];
     }
 
+    public function test_owner_page_exposes_safe_recovery_controls_without_technical_identifiers(): void
+    {
+        $this->withoutExceptionHandling();
+        $page = $this->get(lroute('account.cloud.show', $this->service))->assertOk()
+            ->assertSee('id="sn-recovery"', false)->assertSee('نصب و بازیابی سرور')
+            ->assertSee('name="acknowledge"', false)->assertSee('name="reinstall_token"', false)
+            ->assertSee('Ubuntu 24.04')->assertDontSee('test-old-credential')
+            ->assertDontSee(self::SERVER)->assertDontSee(self::TARGET)->assertDontSee(self::REGION);
+        self::assertDoesNotMatchRegularExpression('/arvan|آروان/iu', $page->getContent());
+        Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
+
     public function test_owner_rebuilds_same_vm_once_with_fresh_regional_id_and_waits_for_matching_observation(): void
     {
         $old = CloudProviderOperation::create(['provider' => 'arvan', 'action' => 'interface_sample',
             'operation_key' => hash('sha256', 'arvan-interface-v1:'.$this->vm->id),
-            'resource_ref' => $this->vm->provider_ref, 'state' => 'active', 'payload' => []]);
+            'resource_ref' => $this->vm->provider_ref, 'state' => 'observed', 'payload' => ['secret' => str_repeat('a', 64)]]);
         $form = $this->form();
         $url = lroute('account.cloud.rebuild', $this->service);
         $this->post($url, $form)->assertRedirect()->assertSessionHas('ok');
@@ -127,6 +139,7 @@ final class ArvanReinstallTest extends TestCase
         self::assertNull($this->service->refresh()->password);
         self::assertSame('debian-12', $this->vm->image_key);
         self::assertSame('retired', $old->refresh()->state);
+        self::assertArrayNotHasKey('secret', $old->payload);
         self::assertSame('review_required', data_get($this->vm->meta, 'guest_bootstrap.state'));
         self::assertNull(ArvanReinstall::consoleGeneration($this->vm));
         self::assertSame([], app(CloudPower::class)->actions($this->vm));
@@ -222,6 +235,7 @@ final class ArvanReinstallTest extends TestCase
         $this->flow->reconcilePending();
         $panel = $this->flow->panel($this->service, $this->vm);
         self::assertTrue($panel['inRescue']);
+        self::assertSame([], app(CloudPower::class)->actions($this->vm));
         self::assertEmpty($panel['keys']);
         self::assertSame('pending', $this->flow->request($this->service, $this->vm, $panel['reinstallToken'], 'exit'));
         $this->status = 'ACTIVE';
@@ -275,5 +289,17 @@ final class ArvanReinstallTest extends TestCase
         $this->keyName = 'external-key';
         self::assertSame('invalid', $this->flow->request($this->service, $this->vm, $form['reinstall_token'], 'rebuild', $form['image']));
         Http::assertNotSent(fn ($r) => $r->method() !== 'GET');
+    }
+
+    public function test_lost_reset_response_cannot_restore_an_old_credential(): void
+    {
+        $this->vm->update(['image_key' => 'ubuntu-24.04']);
+        $this->response = 503;
+        self::assertSame('access', $this->flow->resetPassword($this->service, $this->vm));
+        self::assertFalse($this->vm->refresh()->hasPassword());
+        self::assertNull($this->service->refresh()->password);
+        self::assertSame('access', ArvanReinstall::state($this->vm));
+        $this->flow->reconcilePending();
+        self::assertCount(1, Http::recorded(fn ($r) => $r->method() !== 'GET'));
     }
 }

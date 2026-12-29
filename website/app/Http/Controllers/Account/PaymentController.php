@@ -1135,6 +1135,7 @@ class PaymentController extends Controller
     {
         abort_if($invoice->customer_id !== Auth::guard('customer')->id(), 404);
         if (! request()->isMethod('GET') && ! str_ends_with((string) request()->route()?->getName(), '.cancel')) {
+            \App\Services\Customer\PersianCloudSales::authorizeInitialInvoice($invoice, Auth::guard('customer')->user());
             app(\App\Services\Birthday\BirthdayInvoices::class)
                 ->assertPresented($invoice, (string) request()->input('birthday_price_token', ''));
             app(\App\Services\Marketing\DiscountEngine::class)->assertPayable($invoice);

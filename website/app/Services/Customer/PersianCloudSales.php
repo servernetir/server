@@ -5,6 +5,7 @@ namespace App\Services\Customer;
 use App\Models\CloudLocation;
 use App\Models\CloudPlan;
 use App\Models\Customer;
+use App\Models\Invoice;
 use Illuminate\Support\Facades\Auth;
 
 /** Sale visibility only. Existing service management and renewals are independent. */
@@ -36,6 +37,21 @@ final class PersianCloudSales
     public static function canBuy(?Customer $customer): bool
     {
         return $customer !== null && self::allows($customer) && ! IranSalesGate::blocksIranFor($customer);
+    }
+
+    /** Only new payment attempts. Callbacks and queue workers must always finish paid orders. */
+    public static function authorizeInitialInvoice(Invoice $invoice, ?Customer $customer): void
+    {
+        if ($invoice->kind !== 'service' || ! $invoice->service_id || (int) $invoice->paid > 0
+            || ! in_array($invoice->status, ['unpaid', 'draft'], true)) {
+            return;
+        }
+
+        $initialSale = $invoice->service()->where('status', 'pending')
+            ->whereHas('cloudPlan', fn ($query) => $query->where('provider', 'arvan'))->exists();
+        if ($initialSale) {
+            abort_unless(self::canBuy($customer), 404);
+        }
     }
 
     /** Do not persist or rehydrate a hidden product via a deep link or guest selection. */

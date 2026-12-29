@@ -84,7 +84,8 @@ final class ArvanReinstall
 
     private static function token(Service $s, CloudInstance $vm, ?Operation $op, int $slot): string
     {
-        $binding = [$s->id, $s->customer_id, self::key($vm), $vm->image_key, $s->cloud_plan_id, $op?->task_ref, $slot];
+        $binding = [$s->id, $s->customer_id, self::key($vm), $vm->image_key, $vm->ipv4, $vm->specs,
+            $s->cloud_plan_id, $s->cloud_ssh_key_id, $op?->task_ref, $slot];
         return hash_hmac('sha256', json_encode($binding, JSON_THROW_ON_ERROR), (string) config('app.key'));
     }
 
@@ -110,7 +111,7 @@ final class ArvanReinstall
             && PersianCloudSales::allows($s->customer) && ! session()->has('impersonator_id')
             && ! $s->pendingManualAction()
             && ! (Schema::hasTable('iran_disk_orders') && DB::table('iran_disk_orders')->where('service_id', $s->id)
-                ->whereIn('state', ['creating', 'attaching', 'review'])->exists());
+                ->whereIn('state', ['queued', 'creating', 'attaching', 'refunded_review'])->exists());
     }
 
     public static function linux(CloudInstance $vm): bool
@@ -255,7 +256,7 @@ final class ArvanReinstall
             $saved = $this->locked($s, $vm, function ($current, $instance, $record) use ($generation, $result, $mode) {
                 if (! $record || $record->task_ref !== $generation || $record->state !== 'submitting') { return false; }
                 if (! $result['ok'] && ! ($result['uncertain'] ?? false)) {
-                    $record->update(['state' => 'rejected']);
+                    $record->update(['state' => ($record->payload['access'] ?? false) ? 'access' : 'rejected']);
                     return 'invalid';
                 }
                 $payload = $record->payload;
@@ -281,6 +282,7 @@ final class ArvanReinstall
     /** Never display a pre-reset password if a credential rotation might have gone through. */
     public function resetPassword(Service $s, CloudInstance $vm): string
     {
+        if (auth('customer')->id() !== $s->customer_id || session()->has('impersonator_id')) { return 'invalid'; }
         $lock = Cache::lock('cloud-power:'.$s->id, 180);
         if (! $lock->get()) { return 'invalid'; }
         try {
@@ -338,7 +340,7 @@ final class ArvanReinstall
         $old = $enrollment['identity']['enrollment_id'] ?? null;
         $vm->setPassword(null);
         $vm->meta = [...(array) $vm->meta, 'guest_bootstrap' => [
-            'state' => 'review_required', 'reason' => 'reinstall',
+            'version' => 1, 'state' => 'review_required', 'reason' => 'reinstall', 'billing' => 'not_performed',
             'old_enrollment_sha256' => is_string($old) ? hash('sha256', $old) : null,
             'central_enrollment' => 'unverified', 'execution' => 'unknown', 'requested_at' => now()->timestamp,
         ]];
@@ -417,7 +419,9 @@ final class ArvanReinstall
                 }
                 if (! $matches) {
                     $review = now()->timestamp - $p['start'] > 1800 || ($verified && $live['task_failed']);
-                    $record->update(['state' => $review ? 'review' : ($op->state === 'submitting' ? 'uncertain' : $op->state), 'payload' => $p]);
+                    $record->state = $review ? 'review' : ($op->state === 'submitting' ? 'uncertain' : $op->state);
+                    $record->payload = $p;
+                    $record->touch(); // Move this poll behind the other outstanding operations.
                     return;
                 }
                 $p['rescue'] = $live['in_rescue'];
