@@ -20,6 +20,8 @@ return [
     'wordpress' => 'Media kitabxanası və sınaq nüsxəsinin həcmini nəzərə alın. Köçürmədən əvvəl əlavələrə lazım olan PHP versiyasını yoxlayın.',
     'woocommerce' => 'Ən çox sifariş verilən saatları əsas götürün. Məhsul səhifələri keşdə olsa belə, səbət və ödənişlər prosessor və yaddaş tələb edir.',
     'email' => 'Poçt qutularının sayını hər qutu üçün lazım olan yerə vurun. MX qeydlərini dəyişməzdən əvvəl məktubları köçürün, göndərmə və qəbulu sınayın.',
+    'storage_setup' => 'Yaddaş tutumunu seçin və ehtiyat nüsxələrin saxlanacağı yeri yoxlayın. Bu paket üçün domen lazım deyil.',
+    'download' => 'Yaddaş tutumunu seçmək üçün faylların həcmini toplayın. Trafiki hesablamaq üçün faylın orta həcmini gözlənilən endirmə sayına vurun.',
     'backup' => 'İlk tam nüsxənin və saxlanan dəyişikliklərin həcmini hesablayın. Ötürmə protokolunu yoxlayın və bərpanı sınayın.',
     'windows' => 'Tətbiq üçün tələb olunan .NET versiyasını və verilənlər bazasını yoxlayın. Domeni köçürməzdən əvvəl məkanı və sifariş şərtlərini dəqiqləşdirin.',
     'reseller' => 'Müştəri hesablarının sayını və ümumi yaddaş tələbini hesablayın. Köçürmədən əvvəl idarəetmə panelinin uyğunluğunu yoxlayın.',

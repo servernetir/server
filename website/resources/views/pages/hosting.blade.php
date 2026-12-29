@@ -244,7 +244,7 @@
       <span class="badge">{{ __('ui.hp_plans_badge') }}</span>
       <h2>{{ __('ui.hp_plans_title') }}</h2>
       @if($storefront && empty($product['plan_note']))
-      <p>{{ __('hosting-store.delivery') }}</p>
+      <p>{{ !empty($orderable) ? __('hosting-store.delivery') : __('hosting-store.studio') }}</p>
       @else
       <p>{{ isset($product['plan_note']) ? lc($product['plan_note']) : __($category === 'domain' ? 'ui.hp_domain_plans_sub' : 'ui.hp_plans_sub') }}</p>
       @endif{{-- delivery --}}

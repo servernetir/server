@@ -20,6 +20,8 @@ return [
     'wordpress' => 'Medya kütüphanesini ve test kopyasını hesaba katın. Taşımadan önce eklentilerinizin gerektirdiği PHP sürümünü kontrol edin.',
     'woocommerce' => 'Yoğun ödeme saatlerini esas alın. Ürün sayfaları önbellekte olsa bile sepet ve ödeme işlemleri işlemci ve bellek kullanır.',
     'email' => 'Posta kutusu sayısını kutu başına gereken alanla çarpın. MX kayıtlarını değiştirmeden önce eski iletileri taşıyın ve gönderip almayı deneyin.',
+    'storage_setup' => 'Depolama kapasitesini seçin ve sunulan konumu kontrol edin. Yedekleme planı için alan adı gerekmez.',
+    'download' => 'Depolama için dosyaların toplam boyutunu hesaplayın. Trafiği tahmin etmek için ortalama dosya boyutunu beklenen indirme sayısıyla çarpın.',
     'backup' => 'İlk tam yedeği ve saklayacağınız değişiklikleri hesaba katın. Aktarım protokolünü kontrol edin ve geri yüklemeyi deneyin.',
     'windows' => 'Uygulamanız için gereken .NET ve veritabanı sürümlerini kontrol edin. Alan adını taşımadan önce konumu ve sipariş koşullarını doğrulayın.',
     'reseller' => 'Müşteri hesaplarının sayısını ve toplam alan gereksinimini hesaplayın. Taşımadan önce panel uyumluluğunu kontrol edin.',

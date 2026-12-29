@@ -5,11 +5,15 @@
   <div><h2>{{ __('hosting-store.studio') }}</h2><p>{{ __('hosting-store.'.$advice) }}</p></div>
   <div>
     <h2>{{ __('hosting-store.launch') }}</h2>
+    @if(!empty($orderable))
     <ol>
-      <li>{{ __('hosting-store.setup') }}</li>
+      <li>{{ __($slug === 'backup' ? 'hosting-store.storage_setup' : 'hosting-store.setup') }}</li>
       <li>{{ __('hosting-store.confirm') }}</li>
       <li>{{ __('hosting-store.delivery') }}</li>
     </ol>
+    @else
+    <p>{{ ($iranPurchaseRestricted ?? false) ? __('iran-sales.required') : __('hosting-store.unavailable') }}</p>
+    @endif
   </div>
 </section>
 <script>

@@ -40,7 +40,13 @@ final class HostingDeliveryTest extends TestCase
         \App\Services\CatalogPricing::forget();
     }
 
-    public function test_checkout_waits_for_payment_and_creates_only_one_account(): void
+    public static function languages(): array
+    {
+        return array_map(fn ($language) => [$language], ['fa', 'en', 'tr', 'fr', 'ru', 'az', 'ar']);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('languages')]
+    public function test_checkout_waits_for_payment_and_creates_only_one_account(string $language): void
     {
         Http::fake([
             '*/json-api/accountsummary*' => Http::response(['metadata' => ['result' => 0, 'reason' => 'account does not exist']]),
@@ -51,7 +57,14 @@ final class HostingDeliveryTest extends TestCase
             'email' => 'fixture@example.test', 'phone' => '09121000000', 'password' => 'x',
             'status' => 'active', 'locale' => 'en',
         ]);
-        $this->actingAs($customer, 'customer')->post('/en/account/order/python-1', [
+        $pilot = in_array($language, \App\Support\InternationalMarket::PILOT_LOCALES, true);
+        $prefix = $pilot ? '/en' : ($language === 'fa' ? '' : '/'.$language);
+        $this->actingAs($customer, 'customer');
+        $url = 'https://servernet.cloud'.$prefix.'/order/python-1'.($pilot ? '?panel_lang='.$language : '');
+        $summary = $this->get($url)->assertOk();
+        $target = $this->get($summary->viewData('defaultRow')['href'])->assertRedirect()->headers->get('Location');
+        $this->get($target)->assertOk()->assertSee('lang="'.$language.'"', false)->assertViewHas('handoffCycle', 'monthly');
+        $this->post($prefix.'/account/order/python-1', [
             'cycle' => 'monthly', 'country' => 'DE', 'domain_mode' => 'have', 'domain' => 'demo-site.test',
         ])->assertSessionHasNoErrors()->assertRedirect();
 

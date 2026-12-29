@@ -11,7 +11,6 @@
           'link' => \App\Support\HostingCheckout::summaryLink($sku),
       ];
   }
-  $guideKey = in_array($slug, ['python','linux','windows','wordpress','woocommerce','backup','email'], true) ? $slug : 'reseller';
 @endphp
 <div class="hs-copy">
   <div class="hs-kicker"><span></span>{{ lc($product)['t'] }}</div>
@@ -94,5 +93,8 @@
 })();
 </script>
 @else
-<aside class="hs-advice"><h2>{{ __('hosting-store.studio') }}</h2><p>{{ __('hosting-store.'.$guideKey) }}</p></aside>
+<aside class="hs-advice">
+  <h2>{{ lc($product)['t'] }}</h2>
+  <p>{{ ($iranPurchaseRestricted ?? false) ? __('iran-sales.required') : __('hosting-store.unavailable') }}</p>
+</aside>
 @endif

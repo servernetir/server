@@ -20,6 +20,8 @@ return [
     'wordpress' => 'Incluez la médiathèque et la copie de test dans votre estimation. Vérifiez la version de PHP requise par vos extensions avant la migration.',
     'woocommerce' => 'Prévoyez les pics de commandes. Même si les fiches produit sont en cache, le panier et les paiements utilisent du processeur et de la mémoire.',
     'email' => 'Multipliez le nombre de boîtes par l’espace nécessaire à chacune. Avant de modifier les enregistrements MX, migrez les messages et testez l’envoi et la réception.',
+    'storage_setup' => 'Choisissez la capacité de stockage et vérifiez le site de sauvegarde proposé. Ce forfait ne nécessite aucun nom de domaine.',
+    'download' => 'Additionnez les tailles de vos fichiers pour prévoir le stockage. Multipliez la taille moyenne par le nombre de téléchargements prévus pour estimer le trafic.',
     'backup' => 'Comptez la première sauvegarde complète et les modifications conservées. Vérifiez le protocole de transfert et testez une restauration.',
     'windows' => 'Vérifiez les versions de .NET et de la base de données. Avant de transférer le domaine, vérifiez les emplacements et les conditions d’accès.',
     'reseller' => 'Estimez le nombre de comptes clients et leur stockage total. Vérifiez la compatibilité du panneau avant de migrer les comptes.',

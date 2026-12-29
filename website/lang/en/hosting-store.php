@@ -20,6 +20,8 @@ return [
     'wordpress' => 'Include the media library and any staging copy in your storage estimate. Check the PHP version your plugins require before moving the site.',
     'woocommerce' => 'Size for busy checkout periods. Dynamic carts and payment requests use CPU and memory even when product pages are cached.',
     'email' => 'Multiply the number of mailboxes by the space each needs. Before changing MX records, move old mail and test sending and receiving.',
+    'storage_setup' => 'Select the storage capacity and review the available location. This backup plan does not require a domain.',
+    'download' => 'Estimate how much space your downloads use and multiply the typical file size by the expected number of downloads to estimate transfer volume.',
     'backup' => 'Count the first full backup and the changes you keep between copies. Check the transfer protocol and test a restore before relying on the archive.',
     'windows' => 'Check the .NET runtime and database your application requires. Confirm the available location and eligibility before moving your domain.',
     'reseller' => 'Plan for the number of customer accounts and the combined storage they need. Check the control panel before transferring existing accounts.',
