@@ -29,6 +29,7 @@ class ToolGuideLocaleRenderTest extends TestCase
 
     private const ELEMENTS = [
         'whois' => ['title' => 'tl_whois_t', 'description' => 'tl_whois_d', 'widget' => 'whois-form'],
+        'seo' => ['title' => 'tl_seo_t', 'description' => 'tl_seo_d', 'widget' => 'seo-form'],
         'ip' => ['title' => 'tl_ip_t', 'description' => 'tl_ip_d', 'widget' => 'ip-form'],
         'speedtest' => ['title' => 'tl_spt_t', 'description' => 'tl_spt_d', 'widget' => 'spt-start'],
         'domain-ideas' => ['title' => 'tl_ideas_t', 'description' => 'tl_ideas_d', 'widget' => 'ideas-form'],
@@ -52,9 +53,10 @@ class ToolGuideLocaleRenderTest extends TestCase
         Http::preventStrayRequests();
         Mail::fake();
         // Keep the synthetic source routes, with native public targets available.
-        foreach (['home_only', 'shared_home', 'shared_hourly', 'shared_menu'] as $name) {
+        foreach (['home_only', 'shared_home', 'shared_hourly', 'shared_menu', 'shared_products'] as $name) {
             config(['international-market.'.$name.'_locales' => self::REVIEW]);
         }
+        config(['international-market.enabled_locales' => implode(',', self::REVIEW)]);
         foreach (self::REVIEW as $locale) {
             // Fixture-only GET paths; never run Whois, IP lookup, speedtest,
             // domain idea generation or a production route activation.
@@ -91,7 +93,11 @@ class ToolGuideLocaleRenderTest extends TestCase
                 self::assertSame($dir, $dom->evaluate('string(/html/@dir)'), $label.'/dir');
                 self::assertSame(1.0, $dom->evaluate('count(//*[@id="'.$elements['widget'].'"])'), $label.'/original widget');
                 self::assertSame(1.0, $dom->evaluate('count(//*[@id="tool-next-step-title"])'), $label.'/original next step');
-                $target = in_array($slug, ['whois', 'domain-ideas'], true) ? '/domains' : '/vps/hourly';
+                $target = match ($slug) {
+                    'whois', 'domain-ideas' => '/domains',
+                    'seo' => '/hosting/linux',
+                    default => '/vps/hourly',
+                };
                 self::assertSame(($locale === 'fa' ? '' : '/'.$locale).$target,
                     parse_url($dom->evaluate('string(//*[@data-tool-product]/@href)'), PHP_URL_PATH), $label.'/native target');
                 self::assertStringContainsString('assets/js/tools.js', $html);

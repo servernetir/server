@@ -6,7 +6,7 @@ const guides = parseDictionary(readFileSync(new URL('../resources/content/tools-
 const locales = ['fa', 'en', 'tr', 'ru', 'az', 'fr', 'ar'];
 const review = ['ru', 'az', 'fr', 'ar'];
 const sorted = keys => [...keys].sort();
-assert.deepEqual(sorted(guides.keys()), sorted(['whois', 'ip', 'speedtest', 'domain-ideas']));
+assert.deepEqual(sorted(guides.keys()), sorted(['whois', 'seo', 'ip', 'speedtest', 'domain-ideas']));
 
 function assertShape(source, target, label) {
     if (source instanceof Map) {
@@ -22,11 +22,16 @@ function assertShape(source, target, label) {
 // Examples and technical identifiers inside prose are part of the content
 // contract, even when they are not full URLs/number tokens.
 const tokens = new Map([
-    ['whois.steps.0', ['example.com', 'example.ir']],
-    ['whois.intro', ['Whois', 'GDPR', '2018']],
-    ['whois.faq.0.a', ['GDPR', '2018']],
-    ['whois.faq.3.a', ['Whois', 'DNS']],
-    ['whois.faq.4.a', ['.ir', 'IRNIC', 'Whois']],
+    ['whois.steps.0', ['example.org']],
+    ['whois.intro', ['WHOIS', 'RDAP', 'DNS']],
+    ['whois.steps.2', ['AAAA', 'MX']],
+    ['whois.faq.2.a', ['blog.example.com', 'example.com']],
+    ['whois.faq.3.a', ['NS', 'TTL']],
+    ['whois.faq.4.a', ['IRNIC', 'WHOIS', 'DNS']],
+    ['whois.insight.export', ['JSON']],
+    ['seo.faq.0.a', ['ServerNet', 'Search Console']],
+    ['seo.faq.1.a', ['HTTP', 'noindex']],
+    ['seo.insight.export', ['JSON']],
     ['ip.intro', ['IP', 'ISP', 'ASN', 'GPS']],
     ['ip.steps.1', ['IPv4', 'IPv6']],
     ['ip.steps.3', ['IP', 'ASN']],
