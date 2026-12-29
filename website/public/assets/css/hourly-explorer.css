@@ -101,7 +101,9 @@
 #plans .hv-card header .hv-card-name{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:13px}
 #plans .hv-card .hv-compare-check{color:var(--text);min-height:34px;font-size:12px;padding:4px 9px;max-width:100%}
 #plans .hv-compare-check input{border-color:var(--muted)}
-#plans .hv-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+#plans .hv-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:8px;margin:14px 0;flex:1}
+#plans .hv-card dd bdi,.hv-compare-cards p bdi{display:inline-block;max-width:100%;vertical-align:top}
+#plans .hv-card dd[dir=rtl]{text-align:start}
 #plans .hv-card dl div{
   flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:3px;
   min-width:0;padding:9px 10px;border-radius:10px;background:var(--surface);line-height:1.55
@@ -113,7 +115,7 @@
 #plans .hv-card-meta{line-height:1.65;gap:6px}
 #plans .hv-card-meta li{flex-wrap:wrap;row-gap:0}
 #plans .hv-card-meta b{color:var(--text);margin-inline-start:auto}
-#plans .hv-card .hv-card-cta{margin-top:auto;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
+#plans .hv-card .hv-card-cta{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
 #plans .hv-card-cta a,.hv-explorer .hv-order-options a:not([hidden]){
   display:flex;align-items:center;justify-content:center;min-height:46px;
   white-space:normal;line-height:1.5;text-align:center

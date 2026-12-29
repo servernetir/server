@@ -183,6 +183,18 @@ test('seven hourly and country catalogues retain filters and exact checkout targ
                 await chosen.first().locator('button').click();
                 assert.equal(await chosen.count(),2);
                 assert.equal(await cards.first().locator('[data-hourly-compare]').isChecked(),false);
+
+                // Recreate the large catalogue which collapsed above the old desktop breakpoint.
+                await page.setViewportSize({width:1920,height:860});
+                const wide = await lane.evaluate(async el => {
+                    const source = el.lastElementChild;
+                    while (el.children.length < 35) el.append(source.cloneNode(true));
+                    el.lastElementChild.querySelector('dd').textContent = '50 GB SSD + 50 GB SSD';
+                    await new Promise(resolve=>requestAnimationFrame(resolve));
+                    const widths = Array.from(el.children,c=>c.offsetWidth);
+                    return [Math.min(...widths),Math.max(...widths),el.scrollWidth/el.clientWidth];
+                });
+                assert.ok(wide[0] >= 300 && wide[1]-wide[0] <= 1 && wide[2] >= 6.9,language+' '+wide);
             }
             console.log(language,'verified 2 pages at',widths.length,'widths');
         }
