@@ -14,7 +14,7 @@
 
 @php
   $gpuHours = $isFa ? fa_num((string) $minHours) : (string) $minHours;
-  $selectedCard = collect($cards)->firstWhere('slug', old('plan')) ?? ($cards[0] ?? null);
+  $selectedCard = collect($cards)->firstWhere('slug', old('plan', request()->query('card'))) ?? ($cards[0] ?? null);
   $selectedApp = old('image', in_array('gpu-jupyter', $selectedCard['apps'] ?? [], true) ? 'gpu-jupyter' : ($selectedCard['apps'][0] ?? ''));
   $appDescriptions = ['gpu-ollama' => 'gpu_app_llm_d', 'gpu-comfyui' => 'gpu_app_img_d', 'gpu-jupyter' => 'gpu_app_nb_d'];
 
@@ -576,6 +576,10 @@
       @endforeach
     </div>
 
+    @php($cardPages = array_filter((array) config('gpu_cards'), fn ($cardSpec) => in_array($cardSpec['model'], array_column($cards, 'gpu'), true)))
+    @if($cardPages)<p class="gpu-decision-links" data-gpu-card-pages style="margin-top:32px">{{ __('gpu-card.popular') }}
+      @foreach($cardPages as $cardPage => $cardSpec)<a href="{{ lroute('gpu.card', ['card' => $cardPage]) }}"><bdi dir="ltr">{{ $cardSpec['name'] }}</bdi></a>@endforeach
+    </p>@endif
     @include('partials.search-growth-guide', ['searchTopic' => 'gpu'])
     @include('partials.growth-guides', ['growthPage' => 'gpu'])
 

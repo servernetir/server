@@ -753,6 +753,9 @@ class SiteController extends Controller
         }
         // سرورِ گرافیکی — خطِ محصولِ مستقل، روتِ صریح
         $add('gpu');
+        foreach (array_keys((array) config('gpu_cards')) as $card) {
+            $add('gpu.card', ['card' => $card]);
+        }
 
         $globallyAvailableVpsCountries = app(\App\Services\Cloud\CountryVpsEligibility::class)->countries();
         foreach (array_keys($globallyAvailableVpsCountries) as $iso) {

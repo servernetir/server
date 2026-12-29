@@ -29,14 +29,18 @@
       <a href="{{ url()->current().'?location='.rawurlencode($location) }}" @if($selected === $location) aria-current="page" @endif>{{ __('storage.location_'.$location) }}</a>
     @endforeach
   </nav>
-  <div class="sn-storage-grid">
+  <div class="sn-storage-grid" id="storage-offers" data-capacity-unit="{{ match ($kind) { 'block-storage' => 'GB', 'object-storage' => 'TB', default => 'TiB' } }}">
   @forelse($rows as $row)
     @php
       $p=$row['product']; $meta=$row['meta']; $quote=$row['quote'];
       $amount=$quote['irt']??0;
       $setup=$quote['setup_irt']??0;
     @endphp
-    <article class="sn-storage-card">
+    <article class="sn-storage-card" data-storage-capacity="{{ match ($kind) {
+        'block-storage' => (float) ($meta['size_gb'] ?? 0),
+        'object-storage' => (float) ($meta['capacity_tb'] ?? 0),
+        default => (float) ($meta['size'] ?? 0) / (1024 ** 4),
+    } }}">
       <h2>{{ $p->displayName() }}</h2>
       <dl>
         <div><dt>{{ __('storage.capacity') }}</dt><dd>{{ $kind === 'object-storage' ? ($meta['capacity_tb'].' TB') : ($kind === 'block-storage' ? ($meta['size_gb'].' GB') : (rtrim(rtrim(number_format(($meta['size']??0)/(1024**4),2,'.',''),'0'),'.').' TiB')) }}</dd></div>

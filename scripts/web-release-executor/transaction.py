@@ -104,6 +104,7 @@ import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
+import sales_guide_scope as sales_guide
 import vps_pair_scope as vps_pair
 import hourly_cards_scope as hourly_cards
 import vps_picker_scope as vps_picker
@@ -581,6 +582,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_gex_store_transaction_scope')
     if release == robot_login.RELEASE and not robot_login.matches(rows, robot_login.ROWS_DIGEST):
         raise ReleaseError('invalid_robot_login_transaction_scope')
+    if release == sales_guide.RELEASE and not sales_guide.matches(rows, sales_guide.ROWS_DIGEST):
+        raise ReleaseError('invalid_sales_guide_transaction_scope')
     if release == vps_pair.RELEASE and not vps_pair.matches(rows, vps_pair.ROWS_DIGEST):
         raise ReleaseError('invalid_vps_pair_transaction_scope')
     if release == hourly_cards.RELEASE and not hourly_cards.matches(rows, hourly_cards.ROWS_DIGEST):
