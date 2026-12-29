@@ -571,6 +571,12 @@ class SiteController extends Controller
     /** @return list<array{loc:string, lastmod:?string}> */
     private function sitemapEntries(): array
     {
+        return \App\Support\SitemapCache::remember('entries', fn () => $this->freshSitemapEntries());
+    }
+
+    /** @return list<array{loc:string, lastmod:?string}> */
+    private function freshSitemapEntries(): array
+    {
         $locales = \App\Providers\AppServiceProvider::LOCALES;
         $urls = [];
 
