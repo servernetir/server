@@ -162,13 +162,13 @@ class ArvanWindowsPasswordTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_interrupted_finalization_does_not_adopt_a_password_retained_by_same_image_rebuild(): void
+    public function test_interrupted_finalization_blocks_legacy_same_image_rebuild_and_never_promotes_retained_password(): void
     {
         [$customer, $service] = $this->fixture();
         $driver = $this->driver();
         $driver->shouldReceive('createServer')->once()->andReturn($this->providerResult(self::PASSWORD));
-        $driver->shouldReceive('rebuild')->with(self::REF, 'test-windows-image')->once()
-            ->andReturn(['ok' => true, 'message' => '', 'root_password' => null]);
+        // A legacy POST without an owner-bound token and acknowledgement must never reach the provider.
+        $driver->shouldNotReceive('rebuild');
         $driver->shouldReceive('serverStatus')->with(self::REF)->once()->andReturn($this->providerResult());
         $interrupt = true;
         Service::updating(function (Service $row) use ($service, &$interrupt): void {
@@ -183,7 +183,7 @@ class ArvanWindowsPasswordTest extends TestCase
         $ciphertext = $instance->getRawOriginal('root_password_enc');
         $this->actingAs($customer, 'customer')->post('/account/cloud/'.$service->id.'/rebuild', [
             'image' => '2025', 'confirm' => 'DELETE',
-        ])->assertRedirect()->assertSessionHasNoErrors();
+        ])->assertRedirect()->assertSessionHasErrors();
         $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
         $this->assertSame('2025', $instance->fresh()->image_key);
         $this->assertNull($instance->fresh()->ready_notified_at);
@@ -192,7 +192,7 @@ class ArvanWindowsPasswordTest extends TestCase
         $this->assertNull($service->fresh()->provisioned_at);
 
         $this->assertTrue(app(CloudProvisioner::class)->provision($service->fresh()));
-        $this->assertNull($service->fresh()->password, 'Same-image rebuild supplies no credential-generation proof for the retained secret.');
+        $this->assertNull($service->fresh()->password, 'Interrupted provisioning supplies no credential-generation proof for the retained secret.');
         $this->assertSame($ciphertext, $instance->fresh()->getRawOriginal('root_password_enc'));
         Http::assertNothingSent();
         $this->assertSalesAndConsoleUnchanged();
