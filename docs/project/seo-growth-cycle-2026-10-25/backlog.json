@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261229-0922-hosting-checkout",
-      "task_id": "G18",
-      "base_sha": "1952a4c46a47c31ba642758194fdf8ed87c5771a",
-      "started_at_utc": "2026-12-29T09:22:27Z",
-      "lease_expires_at_utc": "2026-12-29T09:57:27Z",
-      "phase": "responsive_hosting_and_direct_checkout",
-      "note": "Keep active SKU, capacity, server compatibility, customer verification and authoritative payment controls. No real checkout tests."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -874,7 +866,7 @@
         "id": "G18",
         "priority": "P1",
         "title": "Match Python framework guides to actual hosting",
-        "status": "hosting_quote_continuity_production_verified_monitor_recrawl_and_sales",
+        "status": "hosting_direct_checkout_merged_private_render_verified_enrollment_pending",
         "depends_on": [],
         "acceptance": "Verify WSGI/ASGI and worker compatibility; route Django Flask and FastAPI to actually supported hosting or VPS."
       },
@@ -4117,6 +4109,42 @@
         "follow_up": "Breadcrumbs on remaining public pages, cloud page render cost, long physical server titles.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261229-0922-hosting-checkout",
+        "task_id": "G18",
+        "base_sha": "1952a4c46a47c31ba642758194fdf8ed87c5771a",
+        "started_at_utc": "2026-12-29T09:22:27Z",
+        "lease_expires_at_utc": "2026-12-29T09:57:27Z",
+        "phase": "responsive_hosting_and_direct_checkout",
+        "note": "Keep active SKU, capacity, server compatibility, customer verification and authoritative payment controls. No real checkout tests.",
+        "completed_at_utc": "2026-12-29T09:54:23Z",
+        "source_pr": 1358,
+        "release_pr": 1360,
+        "manifest_commit": "9bce0e89e042022c1d9b78a0b891c0747988ebe0",
+        "release_head": "122e55211851f3b95f7243814a05d8a23b31d748",
+        "merged_commit": "d84b55669f1b74883c2e5c039cdac3e3ce6f621f",
+        "result": "source_merged_release_draft_waiting_for_enrollment_approval",
+        "production_installed": false,
+        "production_verified": false,
+        "tests": {
+          "source_workflows": 16,
+          "release_workflows": 3,
+          "hosting_tests": 37,
+          "hosting_assertions": 1012,
+          "synthetic_delivery_languages": 7,
+          "chromium_views": 70,
+          "offline_operator_tests": 570,
+          "candidate_hashes": 18,
+          "compiled_views": 5,
+          "prior_profiles_retained_in_simulation": 251,
+          "private_rendered_pages": 63,
+          "eligible_links": 252,
+          "sample_summaries": 56
+        },
+        "monitoring": "Recheck operator and app drift on approval. After installation verify the seven-language pages and compare paid orders and Google Search clicks separately.",
+        "rollback": "No application change in production. Keep the installed profile and per-attempt backups if released later. Use the operator rollback and before activation for that attempt.",
+        "private_brain": "not_written_no_authorized_target"
       }
     ]
   }
