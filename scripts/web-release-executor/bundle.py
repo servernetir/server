@@ -167,6 +167,7 @@ import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
+import gpu_language_scope as gpu_language
 import sales_guide_scope as sales_guide
 import vps_pair_scope as vps_pair
 import hourly_cards_scope as hourly_cards
@@ -479,6 +480,7 @@ PROFILE_NAMES = {
     gex_lifecycle.RELEASE: gex_lifecycle.RELEASE + '-profile.json',
     gex_store.RELEASE: gex_store.RELEASE + '-profile.json',
     robot_login.RELEASE: robot_login.RELEASE + '-profile.json',
+    gpu_language.RELEASE: gpu_language.RELEASE + '-profile.json',
     sales_guide.RELEASE: sales_guide.RELEASE + '-profile.json',
     vps_pair.RELEASE: vps_pair.RELEASE + '-profile.json',
     hourly_cards.RELEASE: hourly_cards.RELEASE + '-profile.json',
@@ -685,6 +687,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      gex_lifecycle.RELEASE,
                                      gex_store.RELEASE,
                                      robot_login.RELEASE,
+                                     gpu_language.RELEASE,
                                      sales_guide.RELEASE,
                                      vps_pair.RELEASE,
                                      hourly_cards.RELEASE,
@@ -1012,6 +1015,8 @@ def profile(release=RELEASE):
         require(gex_store.matches(enrolled, gex_store.PROFILE_DIGEST), 'invalid_gex_store_profile')
     if release == robot_login.RELEASE:
         require(robot_login.matches(enrolled, robot_login.PROFILE_DIGEST), 'invalid_robot_login_profile')
+    if release == gpu_language.RELEASE:
+        require(gpu_language.matches(enrolled, gpu_language.PROFILE_DIGEST), 'invalid_gpu_language_profile')
     if release == sales_guide.RELEASE:
         require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST), 'invalid_sales_guide_profile')
     if release == vps_pair.RELEASE:
@@ -1812,6 +1817,10 @@ def validate_scope(rows, enrolled):
         require(robot_login.matches(enrolled, robot_login.PROFILE_DIGEST) and robot_login.matches(rows, robot_login.ROWS_DIGEST),
                 'invalid_robot_login_scope')
         return
+    if release == gpu_language.RELEASE:
+        require(gpu_language.matches(enrolled, gpu_language.PROFILE_DIGEST) and gpu_language.matches(rows, gpu_language.ROWS_DIGEST),
+                'invalid_gpu_language_scope')
+        return
     if release == sales_guide.RELEASE:
         require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST) and sales_guide.matches(rows, sales_guide.ROWS_DIGEST),
                 'invalid_sales_guide_scope')
@@ -2470,6 +2479,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == robot_login.RELEASE:
         require(robot_login.matches(overlays, robot_login.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_robot_login_overlays')
+    if enrolled['release'] == gpu_language.RELEASE:
+        require(gpu_language.matches(overlays, gpu_language.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_gpu_language_overlays')
     if enrolled['release'] == sales_guide.RELEASE:
         require(sales_guide.matches(overlays, sales_guide.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_sales_guide_overlays')

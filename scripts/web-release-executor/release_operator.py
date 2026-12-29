@@ -117,6 +117,7 @@ import gex_direct_scope as gex_direct
 import gex_lifecycle_scope as gex_lifecycle
 import gex_store_scope as gex_store
 import robot_login_scope as robot_login
+import gpu_language_scope as gpu_language
 import sales_guide_scope as sales_guide
 import vps_pair_scope as vps_pair
 import hourly_cards_scope as hourly_cards
@@ -308,6 +309,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        gex_lifecycle.RELEASE,
                                        gex_store.RELEASE,
                                        robot_login.RELEASE,
+                                       gpu_language.RELEASE,
                                        sales_guide.RELEASE,
                                        vps_pair.RELEASE,
                                        hourly_cards.RELEASE,
