@@ -65,26 +65,124 @@
 .hv-cost-chart>p{font-weight:650;line-height:1.8;overflow-wrap:anywhere}
 .hv-order-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin:12px 0}
 .hv-order-options .hv-buy{width:100%;min-width:0;white-space:normal;line-height:1.6;min-height:48px;height:auto;text-align:center}
-#plans .hv-cards{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,calc((100% - 56px)/5));
-  align-items:stretch;gap:14px;overflow-x:auto;scroll-snap-type:inline mandatory;overscroll-behavior-inline:contain;
-  padding-block:6px 16px;scrollbar-width:thin;scrollbar-color:var(--cyan) var(--surface)}
-#plans .hv-cards .hv-card{scroll-snap-align:start;min-width:0;overflow-wrap:anywhere;transition-delay:0s!important}
-#plans .hv-card .hv-card-loc{min-width:0}
-#plans .hv-card .hv-card-plan{min-width:0;max-width:53%}
-#plans .hv-card .hv-card-cta{margin-top:auto;grid-template-columns:1fr;gap:7px}
-#plans .hv-card .hv-card-cta a{min-height:44px;white-space:normal;line-height:1.45;text-align:center}
-#plans .hv-card .hv-card-meta{line-height:1.6}
-#plans .hv-plan-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:15px 8px}
-#plans .hv-plan-nav button,#plans .hv-plan-nav a{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid var(--line);
-  background:var(--surface);color:var(--text);font:inherit;font-size:13px;border-radius:12px;min-height:44px;cursor:pointer;padding:8px 14px;text-decoration:none}
-#plans .hv-plan-nav button[hidden]{display:none}
+/* The number of implicit columns equals the inventory size. A 0 minimum
+   with a flexible maximum lets Grid shrink ALL of them into the viewport. */
+#plans{padding-block:26px}
+#plans .hv-sec-h{max-width:100%;margin-bottom:14px}
+#plans .hv-sec-h h2{margin-bottom:4px}
+#plans .hv-sec-h p{max-width:74rem;line-height:1.75;text-wrap:pretty}
+#plans .hv-cards{
+  --hv-columns:5;--hv-gap:14px;
+  display:grid;grid-template-columns:none;grid-auto-flow:column;
+  grid-auto-columns:max(min(100%,264px),calc((100% + var(--hv-gap)) / var(--hv-columns) - var(--hv-gap)));
+  gap:var(--hv-gap);align-items:stretch;overflow-x:auto;overscroll-behavior-inline:contain;
+  scroll-snap-type:x mandatory;padding-block:6px 16px;scrollbar-width:thin;
+  scrollbar-color:var(--cyan) var(--surface)
+}
+@media(max-width:1530px){#plans .hv-cards{--hv-columns:4}}
+@media(max-width:1230px){#plans .hv-cards{--hv-columns:3}}
+@media(max-width:920px){#plans .hv-cards{--hv-columns:2}}
+@media(max-width:610px){#plans .hv-cards{--hv-columns:1}}
+#plans .hv-cards .hv-card{
+  min-width:0;scroll-snap-align:start;opacity:1;transform:none;
+  transition-delay:0s!important;overflow-wrap:break-word;word-break:normal;
+  background:linear-gradient(155deg,rgba(49,169,210,.08),transparent 42%),var(--surface);
+  font-variant-numeric:tabular-nums
+}
+#plans .hv-card:is(:focus-within,:hover){border-color:color-mix(in srgb,var(--cyan) 55%,var(--line))}
+#plans .hv-card:has(input:checked){border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+#plans .hv-card header{align-items:center;min-height:77px;gap:8px}
+#plans .hv-card-loc{gap:9px;min-width:0}
+#plans .hv-card-loc>span{min-width:0;line-height:1.55}
+#plans .hv-card-loc img,#plans .hv-compare-check input{flex-shrink:0}
+#plans .hv-card-loc b{font-size:16px}
+#plans .hv-card-loc small,#plans .hv-card dt,#plans .hv-card-meta li,#plans .hv-card-price span{color:var(--muted);font-size:12px}
+#plans .hv-card .hv-card-plan{min-width:0;max-width:49%;gap:4px}
+#plans .hv-card header .hv-card-name{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+#plans .hv-card .hv-compare-check{color:var(--text);min-height:34px;font-size:12px;padding:4px 9px;max-width:100%}
+#plans .hv-compare-check input{border-color:var(--muted)}
+#plans .hv-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+#plans .hv-card dl div{
+  flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:3px;
+  min-width:0;padding:9px 10px;border-radius:10px;background:var(--surface);line-height:1.55
+}
+#plans .hv-card dd{font-weight:700;font-size:14px;max-width:100%;overflow-wrap:break-word}
+#plans .hv-card dt{max-width:100%}
+#plans .hv-card-price{flex-wrap:wrap;row-gap:0;padding:8px 0;border-block:1px solid var(--line);line-height:1.6}
+#plans .hv-card-price b{font-size:22px;letter-spacing:normal}
+#plans .hv-card-meta{line-height:1.65;gap:6px}
+#plans .hv-card-meta li{flex-wrap:wrap;row-gap:0}
+#plans .hv-card-meta b{color:var(--text);margin-inline-start:auto}
+#plans .hv-card .hv-card-cta{margin-top:auto;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
+#plans .hv-card-cta a,.hv-explorer .hv-order-options a:not([hidden]){
+  display:flex;align-items:center;justify-content:center;min-height:46px;
+  white-space:normal;line-height:1.5;text-align:center
+}
+.hv-top .hv-buy:not(.hv-buy-alt),.hv-sec .hv-buy:not(.hv-buy-alt){
+  background:linear-gradient(105deg,#53caff,#54ebd6);color:#062032
+}
+#plans .hv-filter{margin-bottom:10px;gap:12px;align-items:flex-end}
+#plans .hv-plan-nav [role=status]{font-size:13px;color:var(--text)}
+#plans .hv-plan-nav [role=status]:empty{display:none}
+@media(min-width:1250px){
+  #plans .container{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:18px}
+  #plans .hv-sec-h,#plans .hv-cards{grid-column:1/-1}
+  #plans .hv-plan-nav{max-width:46vw}
+  #plans .hv-filter{padding:10px 14px}
+  #plans .hv-filter label{gap:4px}
+  #plans .hv-filter #hourly-plan-status{max-width:22ch}
+}
+#plans #hourly-plan-status{flex:0 1 auto;margin:0;align-self:center;font-size:13px;color:var(--text)}
+#plans .hv-plan-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:0 8px}
+#plans .hv-plan-nav button,#plans .hv-plan-nav a{
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--line-2);
+  background:var(--surface);color:var(--text);font:inherit;font-size:13px;
+  border-radius:12px;min-height:44px;cursor:pointer;padding:8px 14px;text-decoration:none
+}
+#plans .hv-plan-nav [hidden]{display:none}
+#plans .hv-plan-nav button::before{
+  content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;
+  transform:rotate(-135deg);flex:none
+}
+#plans .hv-plan-nav button:last-of-type{flex-direction:row-reverse}
+#plans .hv-plan-nav button:last-of-type::before{transform:rotate(45deg)}
+#plans .hv-plan-nav:dir(rtl) button:first-of-type::before{transform:rotate(45deg)}
+#plans .hv-plan-nav:dir(rtl) button:last-of-type::before{transform:rotate(-135deg)}
+#plans .hv-window{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;text-align:center}
 #plans .hv-plan-nav a{margin-inline-start:auto;color:var(--cyan)}
-#plans .hv-plan-nav button:disabled{opacity:.45;cursor:default}
-#plans .hv-plan-nav button:not(:disabled):hover,#plans .hv-plan-nav a:hover{border-color:var(--cyan)}
-#plans :is(.hv-cards,.hv-plan-nav button,.hv-plan-nav a):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-@media(max-width:1530px){#plans .hv-cards{grid-auto-columns:calc((100% - 42px)/4)}}
-@media(max-width:1230px){#plans .hv-cards{grid-auto-columns:calc((100% - 28px)/3)}}
-@media(max-width:920px){#plans .hv-cards{grid-auto-columns:calc((100% - 14px)/2)}}
+#plans .hv-plan-nav a:has(bdi:not([hidden])){background:var(--cyan);color:#052032}
+#plans .hv-plan-nav button:disabled{opacity:.48;cursor:default}
+#plans .hv-plan-nav button:not(:disabled):hover,#plans .hv-plan-nav a:hover,.hv-reset:hover{border-color:var(--cyan)}
+#plans :is(.hv-cards,.hv-plan-nav button,.hv-plan-nav a,.hv-card-cta a):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#hourly-comparison .hv-compare-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+#hourly-comparison .hv-compare-cards article{max-width:100%;display:flex;flex-direction:column}
+#hourly-comparison .hv-compare-cards dl{margin-top:auto}
+#hourly-comparison .hv-compare-cards .hv-buy{min-height:44px;display:grid;place-items:center}
+#hourly-comparison .hv-compare-cards button{margin-top:4px}
+@media(min-width:1050px){#hourly-comparison .hv-compare-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  #plans .hv-sec-h p{font-size:13px}
+  #plans .hv-plan-nav{gap:6px}
+  #plans .hv-plan-nav [role=status]:not(:empty){order:3;flex:0 0 100%}
+  #plans .hv-plan-nav button{min-width:44px;padding:8px;font-size:0;gap:0}
+  #plans .hv-plan-nav a{font-size:12px;padding-inline:9px}
+  #plans .hv-filter{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #plans .hv-filter label{min-width:0;align-self:stretch;justify-content:space-between;font-size:12px}
+  #plans #hourly-plan-status{font-size:12px;text-align:end}
+  #plans .hv-reset{padding:6px;font-size:12px;line-height:1.5}
+  #plans .hv-card{padding:15px}
+  #plans .hv-card .hv-compare-check{min-height:40px}
+  #plans .hv-card dl{margin-block:10px}
+  .hv-explorer .hv-quote-details dd{max-width:100%}
+  .hv-top .hero-ctas{flex-wrap:wrap}
+}
+@media(max-width:375px){
+  #plans .hv-plan-nav a{flex-basis:100%}
+  #plans .hv-window{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #plans .hv-cards,#plans .hv-card,#plans .hv-compare-check,#plans .hv-compare-check input::after{transition:none;scroll-behavior:auto}
+}
 @media(max-width:760px){
   .hv-sec>.container,.hv-top>.container{width:100%;padding-inline:14px}
   .hv-store .hv-store-globe{order:2}
@@ -96,9 +194,7 @@
   .hv-explorer .hv-combo-btn{height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
   .hv-explorer .hv-combo-btn [data-hv-combo-text]{white-space:normal;text-overflow:unset;line-height:1.6}
   .hv-explorer .hv-quote-details>div{flex-wrap:wrap;gap:4px 10px}
-  #plans .hv-plan-nav button,#plans .hv-plan-nav a{font-size:12px;padding-inline:10px}
 }
-@media(max-width:610px){#plans .hv-cards{grid-auto-columns:89%}#plans .hv-plan-nav a{margin-inline-start:0}}
 @media(prefers-reduced-motion:no-preference){
   #plans .hv-cards{scroll-behavior:smooth}
   .hv-cost-chart i>i{transition:width .24s ease-out}
