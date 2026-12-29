@@ -11,6 +11,9 @@
         <a class="btn btn-primary" href="{{ lroute('account.servers') }}">{{ \App\Support\RobotFundingCopy::servers($fundingLocale) }}</a>
     @elseif($retained)
         {{ \App\Support\RobotFundingCopy::credit($fundingLocale) }}
+    @elseif(\App\Services\Cloud\RobotCheckout::closed($fundingBill))
+        {{ __('ui.cvb_live_price_changed') }}
+        <a class="btn btn-glass" href="{{ \App\Http\Middleware\ConsoleHost::siteUrl(($fundingLocale==='fa'?'':'/'.$fundingLocale).'/dedicated/auction') }}">{{ \App\Support\RobotAuctionCopy::forLocale($fundingLocale)['allOffers'] }}</a>
     @else
         {{ \App\Support\RobotFundingCopy::note($fundingLocale) }}
     @endif

@@ -15,6 +15,7 @@ final class RobotAuctionCheckoutTest extends TestCase
 
     private string $rental = '85.0000';
     private int $posts = 0;
+    private bool $nativeLinux = false;
     private bool $timeout = false;
     private string $receipt = 'in process';
     private Customer $buyer;
@@ -47,18 +48,21 @@ final class RobotAuctionCheckoutTest extends TestCase
             }
             if (str_ends_with($request->url(),'/transaction/B20261130-12345-123456')) {
                 return Http::response(['transaction'=>['id'=>'B20261130-12345-123456','status'=>$this->receipt,
-                    'product'=>['id'=>3136988, 'datacenter'=>'HEL1-DC2','dist'=>'Rescue system'],
-                    'authorized_key'=>[],'comment'=>null,'addons'=>['primary_ipv4'],'server_ip'=>null,'server_number'=>null]]);
+                    'product'=>['id'=>3136988, 'datacenter'=>'HEL1-DC2','dist'=>$this->receipt==='ready'?'Debian 13 base':'Rescue system'],
+                    'authorized_key'=>[],'comment'=>null,'addons'=>['primary_ipv4'],'server_ip'=>$this->receipt==='ready'?'8.8.4.4':null,
+                    'server_number'=>$this->receipt==='ready'?987654:null,
+                    'host_key'=>[['fingerprint'=>'SHA256:'.rtrim(base64_encode(hash('sha256','test-only-fixture-key',true)),'=')]]]]);
             }
             $ip = ['location'=>'HEL1','price'=>['net'=>'1.7000','gross'=>'1.7000','hourly_net'=>'0.0027','hourly_gross'=>'0.0027'],
                 'price_setup'=>['net'=>'0.0000','gross'=>'0.0000']];
             $p = ['id'=>3136988, 'name'=>'Server Auction', 'cpu'=>'Intel Core i7-6700','datacenter'=>'HEL1-DC2',
                 'description'=>['Intel Core i7-6700','4x RAM 8192 MB DDR4','2x SSD SATA 512 GB'],
-                'traffic'=>'unlimited','memory_size'=>32,'hdd_size'=>512,'hdd_count'=>2,'dist'=>['Rescue system'],
+                'traffic'=>'unlimited','memory_size'=>32,'hdd_size'=>512,'hdd_count'=>2,'dist'=>[$this->nativeLinux ? 'Debian 13 base' : 'Rescue system'],
                 'price'=>$this->rental,'price_vat'=>$this->rental,'price_setup'=>'10.0000','price_setup_vat'=>'10.0000',
                 'price_hourly'=>'0.1362','price_hourly_vat'=>'0.1362',
                 'orderable_addons'=>[['id'=>'primary_ipv4','min'=>0,'max'=>1,'prices'=>[$ip]]]];
             return Http::response(match (parse_url($request->url(), PHP_URL_PATH)) {
+                '/server/987654'=>['server'=>['server_number'=>987654,'server_ip'=>'8.8.4.4','dc'=>'HEL1-DC2','status'=>'ready','cancelled'=>false]],
                 '/order/currency'=>['currency'=>'EUR'],
                 '/order/server_market/product'=>[['product'=>$p]],
                 '/order/server_market/product/3136988'=>['product'=>$p],
@@ -274,7 +278,8 @@ final class RobotAuctionCheckoutTest extends TestCase
     public function test_price_change_after_gateway_redirect_only_credits_the_correct_wallet(): void
     {
         [$bill,$gateway,$payment,$callback,$total] = $this->shortfall();
-        $this->rental = '86.0000';
+        // Raise the actual quote above the existing hourly reserve floor.
+        $this->rental = '140.0000';
         self::assertTrue($gateway->settle($payment,$callback)->ok);
         self::assertSame('credit_only',$bill->refresh()->supplier_quote['state']);
         self::assertSame(0,Service::count());
@@ -309,4 +314,46 @@ final class RobotAuctionCheckoutTest extends TestCase
         self::assertSame(1,$this->posts);
         self::assertSame('servernet-account-v1',Service::sole()->provision_meta['robot_cpu']['buyer']);
     }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function test_paid_machine_is_delivered_to_the_buyer_after_confirmed_install_only(): void
+    {
+        self::assertFalse(class_exists(\phpseclib4\Net\SFTP::class,false));
+        self::assertTrue(class_alias(AuctionSftpFixture::class,\phpseclib4\Net\SFTP::class));
+        $this->nativeLinux = true;
+        [$bill,$gateway,$payment,$callback] = $this->shortfall(0);
+        self::assertTrue($gateway->settle($payment,$callback)->ok);
+        $service = $this->buyer->services()->sole();
+        self::assertNull($service->activated_at);
+        $this->receipt = 'ready';
+        self::assertTrue(app(\App\Services\Cloud\RobotFulfillment::class)->advance($service));
+        self::assertSame('active',$service->refresh()->status);
+        self::assertSame('done',$service->provision_status);
+        self::assertNotNull($service->activated_at);
+        self::assertNotNull($service->next_due_at);
+        self::assertSame((int)$service->id,(int)\App\Models\CloudInstance::sole()->service_id);
+        self::assertSame(1,$this->posts);
+        $this->get(route('account.servers',[],false))->assertOk()->assertSee('8.8.4.4');
+    }
+
+    public function test_support_block_during_gateway_payment_leaves_money_available(): void
+    {
+        [$bill,$gateway,$payment,$callback,$total] = $this->shortfall();
+        Setting::put('purchase_review_ticket_'.$this->buyer->id,'hold');
+        self::assertTrue($gateway->settle($payment,$callback)->ok);
+        self::assertSame('credit_only',$bill->refresh()->supplier_quote['state']);
+        self::assertSame(0,Service::count());
+        self::assertSame($total,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(0,$this->posts);
+    }
+}
+
+final class AuctionSftpFixture
+{
+    public function __construct(string $ip,int $port,int $timeout) {}
+    public function setTimeout(int $seconds): void {}
+    public function getServerPublicHostKey(): string { return 'ssh-test '.base64_encode('test-only-fixture-key'); }
+    public function login(string $name,string $password): bool { return $name==='root' && strlen($password)===16; }
+    public function exec(string $command): string { return 'debian 13'; }
 }
