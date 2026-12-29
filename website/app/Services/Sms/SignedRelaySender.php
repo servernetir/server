@@ -95,6 +95,7 @@ abstract class SignedRelaySender implements SmsSender, SupportsPatterns
         'service_hold',
         'hourly_low_credit',
         'hourly_credit_out',
+        'birthday_surprise',
         'birthday',
 
         // ── کدهای یک‌بارمصرفِ اختصاصی (خانوادهٔ OTP) ──

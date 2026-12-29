@@ -20,7 +20,7 @@ class BirthdayHourly
         $hours = max(0, min(49, $hours));
         $rates = array_fill(0, $hours, $regular);
         if ($regular < 1 || ! $hours || ! Schema::hasTable('birthday_rewards') || ! $service->cloud_plan_id
-            || array_filter((array) $service->cloud_addons)) {
+            || array_filter((array) $service->cloud_addons) || filled(data_get($service->provision_meta, 'application'))) {
             return $rates;
         }
         $rewards = BirthdayReward::where('customer_id', $service->customer_id)
@@ -29,12 +29,17 @@ class BirthdayHourly
             return $rates;
         }
         $plan = CloudPlan::find($service->cloud_plan_id);
-        if (! $plan || ! app(CloudPricingSnapshot::class)->current((string) $plan->provider)
+        if (! $plan || !app(BirthdayCosts::class)->eligiblePlan($plan, true, $from) || ! app(CloudPricingSnapshot::class)->current((string) $plan->provider)
             || ($plan->isTermBased() && (int) $plan->cost_hour_eur_micro < 1)) {
             return $rates;
         }
         $rate = app(ExchangeRate::class)->current('EUR')['rate_toman'] ?? null;
-        $micro = $plan->hourlyCostEurMicro();
+        $micro = (int) $plan->cost_hour_eur_micro;
+        if ($plan->provider === 'salad') {
+            // The input monthly cents and hourly micros each round to nearest.
+            // Use the upper half-cent bound of the original 730-hour tariff.
+            $micro = max($micro, intdiv((int)$plan->cost_eur_cents * 10000 + 5000 + 729, 730));
+        }
         if (! is_numeric($rate) || $rate < 1 || $rate > 5000000 || $micro < 1 || $micro > 1000000000000) {
             return $rates;
         }

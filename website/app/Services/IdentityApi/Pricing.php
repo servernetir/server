@@ -16,7 +16,7 @@ class Pricing
 
         $quote = $this->preview($p, $customer);
         $reward = $customer ? app(\App\Services\Birthday\BirthdayProgram::class)->ensure($customer) : null;
-        if ($reward) {
+        if ($reward && $quote['cost_irt'] > 0 && $quote['sell_irt'] > $quote['cost_irt']) {
             $quote['birthday_reward_id'] = $reward->id;
             $quote['regular_sell_irt'] = $quote['sell_irt'];
             $quote['markup_bps'] = 0;

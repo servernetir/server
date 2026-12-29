@@ -28,9 +28,9 @@ class BirthdayCatalog
     {
         if (! $reward = app(BirthdayProgram::class)->current($customer)) return null;
         $months = Service::monthsIn($cycle);
-        if ($months < 1 || $months > 36 || (int) $plan->cost_eur_cents < 1
+        if (!app(BirthdayCosts::class)->eligiblePlan($plan, false) || $months < 1 || $months > 36 || (int) $plan->cost_eur_cents < 1
             || ! app(CloudPricingSnapshot::class)->current((string) $plan->provider)) return null;
-        $cost = app(BirthdayCosts::class)->convert((int) $plan->cost_eur_cents * $months, 'EUR', $currency);
+        $cost = app(BirthdayCosts::class)->convert(app(BirthdayCosts::class)->monthlyCents($plan) * $months, 'EUR', $currency);
         $retailIrt = \App\Http\Controllers\Account\CloudStoreController::priceForCycle($plan, $cycle);
         $regular = $currency === 'IRT' ? $retailIrt : app(BirthdayCosts::class)->convert($retailIrt, 'IRT', $currency);
         if (! $cost || ! $regular || $cost >= $regular) return null;

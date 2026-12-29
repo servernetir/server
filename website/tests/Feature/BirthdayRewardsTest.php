@@ -96,6 +96,59 @@ class BirthdayRewardsTest extends TestCase
         }
     }
 
+    public function test_requires_verified_default_profile_and_nine_tehran(): void
+    {
+        $c=$this->born();
+        Setting::put('birthday_offer_enabled','1');
+        $this->travelTo(Carbon::parse('2026-10-29 05:29:59','UTC'));
+        $p=app(BirthdayProgram::class);
+        $this->assertNull($p->ensure($c));
+        $this->travel(1)->seconds();
+        $c->defaultProfile()->update(['status'=>'draft']);
+        $this->assertNull($p->ensure($c));
+        $c->defaultProfile()->update(['status'=>'verified']);
+        $this->assertNotNull($p->ensure($c));
+        $this->assertSame(1,BirthdayReward::count());
+    }
+
+    public function test_cloud_cost_requires_fresh_evidence_and_reserves_all_calendar_hours(): void
+    {
+        $p=new \App\Models\CloudPlan(['provider'=>'lightnode','is_active'=>true,'cost_eur_cents'=>20,
+            'synced_at'=>now(),'cost_hour_eur_micro'=>10001]);
+        $p->id=567;
+        $s=\Mockery::mock(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $s->shouldReceive('current')->andReturn(true);
+        $s->shouldReceive('excludedProviders')->andReturn([]);
+        $this->app->instance(\App\Services\Cloud\CloudPricingSnapshot::class,$s);
+        $b=app(\App\Services\Birthday\BirthdayCosts::class);
+        $this->assertSame(745,$b->monthlyCents($p));
+        $this->assertTrue($b->eligiblePlan($p,false));
+        $p->synced_at=now()->subHours(25);
+        $this->assertFalse($b->eligiblePlan($p,false));
+        $p->synced_at=now(); $p->cost_hour_eur_micro=null;
+        $this->assertFalse($b->eligiblePlan($p,true));
+        $this->assertFalse($b->eligiblePlan($p,false));
+        $p->cost_hour_eur_micro=10001; $p->setup_eur_cents=5;
+        $this->assertFalse($b->eligiblePlan($p,false));
+        $p->setup_eur_cents=0;
+        Setting::put('cloud_pricing_navasan_snapshot',json_encode(['excluded_plans'=>[567]]));
+        $this->assertFalse($b->eligiblePlan($p,true));
+    }
+
+    public function test_operator_pattern_waits_for_a_real_available_offer(): void
+    {
+        $c=$this->born(); $r=$this->reward($c);
+        $sender=new BirthdayTestSender;
+        $this->app->instance(SmsSender::class,$sender);
+        config(['birthday_rewards.pattern_reference'=>'iraz9p3fwjyum0w']);
+        Setting::put('birthday_pattern_reference','iraz9p3fwjyum0w');
+        Setting::put('birthday_pattern_approved','1');
+        Setting::put('birthday_sms_enabled','1');
+        $this->assertSame('waiting_cost',app(BirthdayMessages::class)->dispatch($r));
+        $this->assertNull($r->fresh()->sms_attempted_at);
+        $this->assertSame([],$sender->calls);
+    }
+
     public function test_defaults_do_not_issue_windows_or_send_sms(): void
     {
         $defaults = require base_path('config/birthday_rewards.php');
@@ -231,6 +284,7 @@ class BirthdayRewardsTest extends TestCase
 
     public function test_patterns_stay_blocked_until_approved_and_are_attempted_only_once(): void
     {
+        $this->mock(\App\Services\Birthday\BirthdayCosts::class, fn ($mock) => $mock->shouldReceive('available')->andReturn(true));
         $c = $this->born(); $r = $this->reward($c);
         $fake = new BirthdayTestSender; $this->app->instance(SmsSender::class, $fake);
         Setting::put('birthday_sms_enabled', '1');
@@ -250,6 +304,7 @@ class BirthdayRewardsTest extends TestCase
 
     public function test_unknown_transport_response_is_not_retried_and_optout_is_respected(): void
     {
+        $this->mock(\App\Services\Birthday\BirthdayCosts::class, fn ($mock) => $mock->shouldReceive('available')->andReturn(true));
         $c = $this->born(); $r = $this->reward($c);
         config(['birthday_rewards.pattern_reference' => 'test-approved']);
         Setting::put('birthday_pattern_reference', 'test-approved');
@@ -307,7 +362,7 @@ class BirthdayRewardsTest extends TestCase
     {
         $c = $this->born(); $r = $this->reward($c);
         $r->update(['starts_at' => now()->subMinutes(30), 'expires_at' => now()->addMinutes(30)]);
-        $plan = \App\Models\CloudPlan::create(['provider' => 'hetzner', 'provider_ref' => 'fixture-hourly', 'location_code' => 'de-fixture',
+        $plan = \App\Models\CloudPlan::create(['provider' => 'hetzner', 'provider_ref' => 'fixture-hourly', 'synced_at' => now(), 'location_code' => 'de-fixture',
             'public_name' => 'Fixture', 'slug' => 'birthday-hourly', 'cost_eur_cents' => 720, 'cost_hour_eur_micro' => 1000,
             'price_irt' => 720000, 'price_eur_cents' => 1000, 'is_active' => true]);
         $s = Service::create(['customer_id' => $c->id, 'name' => 'Hourly', 'plan' => 'birthday-hourly',
@@ -317,6 +372,7 @@ class BirthdayRewardsTest extends TestCase
         $fx->shouldReceive('current')->with('EUR')->andReturn(['rate_toman' => 100000]);
         $this->app->instance(\App\Services\ExchangeRate::class, $fx);
         $snapshot = \Mockery::mock(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $snapshot->shouldReceive('excludedProviders')->andReturn([]);
         $snapshot->shouldReceive('current')->with('hetzner')->andReturn(true);
         $this->app->instance(\App\Services\Cloud\CloudPricingSnapshot::class, $snapshot);
         $hourly = app(\App\Services\Birthday\BirthdayHourly::class);
@@ -484,7 +540,7 @@ class BirthdayRewardsTest extends TestCase
         $c = $this->born(); $r = $this->reward($c);
         $r->update(['starts_at' => now()->subHours(2), 'expires_at' => now()->addHours(22)]);
         \Tests\Support\NavasanRates::store(['USD' => 90000, 'EUR' => 100000, 'USDT' => 90000]);
-        $plan = \App\Models\CloudPlan::create(['provider' => 'hetzner', 'provider_ref' => 'fixture-meter',
+        $plan = \App\Models\CloudPlan::create(['provider' => 'hetzner', 'provider_ref' => 'fixture-meter', 'synced_at' => now(),
             'location_code' => 'de-fixture', 'public_name' => 'Fixture', 'slug' => 'birthday-meter',
             'cost_eur_cents' => 720, 'cost_hour_eur_micro' => 1000,
             'price_irt' => 720000, 'price_eur_cents' => 1000, 'is_active' => true]);
@@ -498,6 +554,7 @@ class BirthdayRewardsTest extends TestCase
             'image_key' => 'ubuntu-24.04', 'hostname' => 'fixture', 'ipv4' => '192.0.2.2',
             'status' => 'running', 'ready_notified_at' => now()->subDay()]);
         $snapshot = \Mockery::mock(\App\Services\Cloud\CloudPricingSnapshot::class);
+        $snapshot->shouldReceive('excludedProviders')->andReturn([]);
         $snapshot->shouldReceive('current')->with('hetzner')->andReturn(true);
         $this->app->instance(\App\Services\Cloud\CloudPricingSnapshot::class, $snapshot);
         $wallet = app(\App\Services\Finance\Wallet::class);

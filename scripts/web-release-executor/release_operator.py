@@ -105,6 +105,7 @@ import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
 import trading_vps_scope as trading_vps
 import flow_health_scope as flow_health
+import birthday_live_scope as birthday_live
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -270,6 +271,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        flow_route.RELEASE,
                                        trading_vps.RELEASE,
                                        flow_health.RELEASE,
+                                       birthday_live.RELEASE,
                                        customer_crm.RELEASE,
                                        managed_cloud_ledger.RELEASE,
                                        visitor_language.RELEASE,

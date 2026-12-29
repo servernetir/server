@@ -4,6 +4,7 @@
 //    می‌فرستد (مثلاً link و days)؛ متغیرِ اضافه را آی‌پی‌پنل رد می‌کند،
 //    پس این‌جا صریح انتخاب می‌شود نه اینکه همه پاس داده شود.
 const TEMPLATES = {
+  birthday_surprise: { code: 'iraz9p3fwjyum0w', vars: { name: 'name' } },
   // ⚠️ سمتِ چپ = متغیرِ الگو (%otp%) · سمتِ راست = کلیدی که پروژه می‌فرستد.
   //    پروژه کد را با کلیدِ `code` می‌فرستد (BaleRelaySender::sendOtp)،
   //    نه `otp`. با نگاشتِ otp←otp هر ورودی با missing_param رد می‌شد.

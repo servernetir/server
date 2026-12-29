@@ -36,9 +36,13 @@ class BirthdayRewards extends Command
             return self::SUCCESS;
         }
         $cursor = (int) Setting::get('birthday_rewards_cursor', '0');
-        $customers = Customer::where('status', 'active')->where('id', '>', $cursor)->orderBy('id')
-            ->limit((int) config('birthday_rewards.batch_size', 100))->get();
         $local = now()->setTimezone(config('birthday_rewards.timezone'));
+        if (!$dry && $local->hour < 9) return self::SUCCESS;
+        $first = !$dry && Setting::get('birthday_scan_day') !== $local->toDateString();
+        if ($first) $cursor = 0;
+        $customers = Customer::whereHas('profiles', fn ($q) => $q->where('is_default', true)
+            ->where('status', 'verified')->whereNotNull('birth_date'))->where('status', 'active')->where('id', '>', $cursor)->orderBy('id')
+            ->limit($first ? 5000 : (int) config('birthday_rewards.batch_size', 100))->get();
         $count = 0;
         foreach ($customers as $customer) {
             if ($dry) {
@@ -50,10 +54,11 @@ class BirthdayRewards extends Command
             }
         }
         if (! $dry) {
+            if ($first) Setting::put('birthday_scan_day', $local->toDateString());
             Setting::put('birthday_rewards_cursor', $customers->count() < config('birthday_rewards.batch_size', 100)
                 ? '0' : (string) $customers->last()->id);
             foreach (BirthdayReward::whereIn('sms_status', ['pending_pattern', 'scheduled'])->where('expires_at', '>', now())
-                ->orderBy('id')->limit(100)->get() as $reward) {
+                ->whereNull('sms_attempted_at')->whereNull('revoked_at')->orderBy('id')->limit(100)->get() as $reward) {
                 $messages->dispatch($reward);
             }
             // An interrupted network attempt is uncertain, never automatically sent again.

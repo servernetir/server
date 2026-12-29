@@ -282,6 +282,10 @@ final class NotifyEvent
         | ⚠️ `audience` فقط مشتری: این پیام هیچ تصمیمی برای مدیر ندارد و
         | روزی چند بار به کانالش می‌رفت.
         */
+        'birthday_surprise' => [
+            'title' => 'تبریک تولد با قیمت ویژه', 'group' => 'other',
+            'audience' => self::CUSTOMER, 'vars' => ['name'], 'wired' => true,
+        ],
         'birthday' => [
             'title' => 'تبریکِ تولد و اعتبارِ هدیه', 'group' => 'other',
             'audience' => self::CUSTOMER, 'vars' => ['name', 'credit', 'code', 'hours'], 'wired' => true,
