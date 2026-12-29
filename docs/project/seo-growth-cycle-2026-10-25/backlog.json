@@ -604,13 +604,13 @@
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
     "active_run": {
-      "run_id": "growth-20261229-0330-carbon-audit",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "79eb5fd13b2b432f43cfa33060e5cfceca815d29",
-      "started_at_utc": "2026-12-29T03:30:27Z",
-      "lease_expires_at_utc": "2026-12-29T04:00:27Z",
-      "phase": "isolated_carbon_candidate_audit",
-      "note": "Read-only live reconciliation and independent offline candidate; no production writes, finance or translation changes."
+      "run_id": "growth-20261229-0900-quote-release",
+      "task_id": "G18",
+      "base_sha": "db341e2d98fdcb11f4ac8ae93dea04276289f74f",
+      "started_at_utc": "2026-12-29T09:00:41Z",
+      "lease_expires_at_utc": "2026-12-29T09:30:41Z",
+      "phase": "reconcile_test_and_release_hosting_quotes",
+      "note": "Preserve current operator additions, trading page and all existing purchase controls. Recheck preimages and locks before enrollment."
     },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
@@ -1183,6 +1183,18 @@
         "outcome": "expired_readonly_run_ci_metadata_gate_failed_uninstalled",
         "pull_request": 971,
         "reason": "Exact push CI 49603488594 completed; locked audit and bounded byte rollback passed, exact live classmap/static preimage failed. Fresh read-only lock/installed metadata still matches historical 90-package baseline. No production writes asserted."
+      },
+      {
+        "run_id": "growth-20261229-0330-carbon-audit",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "79eb5fd13b2b432f43cfa33060e5cfceca815d29",
+        "started_at_utc": "2026-12-29T03:30:27Z",
+        "lease_expires_at_utc": "2026-12-29T04:00:27Z",
+        "phase": "isolated_carbon_candidate_audit",
+        "note": "Read-only live reconciliation and independent offline candidate; no production writes, finance or translation changes.",
+        "reconciled_at_utc": "2026-12-29T09:00:41Z",
+        "outcome": "expired_no_completion_assumed",
+        "reason": "Lease elapsed. Retain the independent vendor audit and its history. Hosting publication changes no vendor code."
       }
     ],
     "security_prerequisite": {
