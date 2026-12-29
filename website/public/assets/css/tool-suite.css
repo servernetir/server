@@ -51,7 +51,8 @@ html[data-theme=light] .snx{--sx-panel:white;--sx-ink:#112743;--sx-sub:#39546b;-
 .snx :is(.sx-motion,#gp button.sx-motion){position:absolute;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;bottom:23px;right:var(--sx-gutter);
  border:1px solid var(--sx-edge);border-radius:50%;color:var(--sx-a);background:var(--sx-panel);cursor:pointer}
 .snx .sx-motion[aria-pressed=true] path+path,.snx .sx-motion[aria-pressed=false] path:first-child{display:none}
-.snx.sx-still *,.snx.sx-still ::after,.snx.sx-still ::before{animation-play-state:paused!important}
+/* Pausing decoration must never freeze incoming results at zero opacity. */
+.snx.sx-still .sx-scene *,.snx.sx-still .sx-beacon::after{animation-play-state:paused!important}
 .snx.sx-still #gp .gp-sky{display:none}
 .snx.sx-still .hero .reveal{animation:none!important}
 @keyframes sx-orbit{to{transform:rotate(360deg)}}
@@ -197,4 +198,22 @@ html[data-theme=light] .snx .hero :is(.btn-primary,.hub-tab.active),html[data-th
  .snx[data-snx=network] .hero h1{font-size:23px;margin-top:0!important}
  .snx .hero .hub-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .snx .hero .hub-tab{font-size:12px;line-height:1.32;padding:5px;white-space:normal;min-height:44px}
+}
+
+/* Separate a first-response sample from the scored Lighthouse presentation. */
+.snx [data-provider=servernet] .lkr-ssl-badge{background:var(--sx-soft);color:var(--sx-a)}
+.snx [data-provider=servernet] .lkr-ssl-top{justify-content:space-between;align-items:center;margin-bottom:16px}
+.snx .lk-result [data-provider=servernet] .lkr-grid{grid-template-columns:repeat(6,minmax(0,1fr));margin:16px 0}
+.snx [data-provider=servernet] .lkr-item{padding:14px;line-height:1.6;text-align:center}
+.snx [data-provider=servernet] .lkr-item b{font-size:15px;font-variant-numeric:tabular-nums}
+.snx [data-provider=servernet] .lkr-item:first-child{background:var(--sx-soft);color:var(--sx-a)}
+.snx [data-provider=servernet] .lkr-note{color:var(--sx-sub);background:none;border:0;padding:0;margin:8px 0;line-height:1.95;font-size:15px}
+.snx [data-provider=servernet] .lkr-grid+.lkr-note{border-inline-start:3px solid var(--sx-a);padding-inline-start:12px}
+@media(max-width:1150px){.snx .lk-result [data-provider=servernet] .lkr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+ .snx[data-snx=pagespeed] .lk-result{padding:17px 14px}
+ .snx .lk-result [data-provider=servernet] .lkr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .snx [data-provider=servernet] .lkr-item{padding:10px 6px}
+ .snx [data-provider=servernet] .lkr-item b{font-size:14px}
+ .snx [data-provider=servernet] .sx-controls{gap:8px}
 }
