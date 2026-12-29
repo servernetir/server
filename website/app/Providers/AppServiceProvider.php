@@ -621,16 +621,14 @@ class AppServiceProvider extends ServiceProvider
                     $model::created(function (\App\Models\Setting $setting) use ($purge): void {
                         // Agent heartbeats and mailbox sync state never appear on public pages.
                         // Purging the whole page cache for each heartbeat keeps hot pages at MISS.
-                        $key = (string) $setting->key;
-                        if (str_starts_with($key, 'agent_seen_') || $key === 'mailbox_sync_state') {
+                        if (self::internalSetting((string) $setting->key)) {
                             return;
                         }
 
                         $purge();
                     });
                     $model::updated(function (\App\Models\Setting $setting) use ($purge): void {
-                        $key = (string) $setting->key;
-                        if (str_starts_with($key, 'agent_seen_') || $key === 'mailbox_sync_state') {
+                        if (self::internalSetting((string) $setting->key)) {
                             return;
                         }
                         if ($setting->wasChanged(['value', 'key'])) {
@@ -658,5 +656,18 @@ class AppServiceProvider extends ServiceProvider
                 $model::deleted($purge);
             }
         }
+    }
+
+    /**
+     * Progress markers of background jobs, saved every minute and never shown on
+     * a cached public page. Each one used to clear every cached page, so guests
+     * almost always waited for a full render. Prices, sale switches and unknown
+     * keys are deliberately absent: those still purge at once.
+     */
+    private static function internalSetting(string $key): bool
+    {
+        return \Illuminate\Support\Str::startsWith($key, ['agent_seen_', 'arvan_traffic_', 'infra_aux_check_', 'infra_connection_check_'])
+            || in_array($key, ['mailbox_sync_state', 'marketing_last_tick', 'birthday_rewards_last_tick',
+                'birthday_rewards_cursor', 'araz_infra_watch_v1', 'dns_reconcile_report'], true);
     }
 }
