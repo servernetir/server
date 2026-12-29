@@ -1,5 +1,6 @@
 {{-- اپلیکیشن‌ساز — نمایندگی اسکریپت اپ‌ساز، الگو از puzzley --}}
 <section class="hero hero-sub" style="padding-bottom:50px">
+  @include('partials.tools._suite-art')
   <div class="container">
     <div class="hero-sub-inner" style="max-width:840px">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.tl_app_tag') }}</span></span>
@@ -9,6 +10,10 @@
         <a class="btn btn-primary" href="#pricing"><span>{{ __('ui.tl_app_cta1') }}</span><svg class="icon dir" style="width:17px;height:17px"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="tel:{{ $contact['phone_link'] }}"><svg class="icon" style="width:16px;height:16px"><use href="#i-phone"/></svg>{{ __('ui.hp_consult') }}</a>
       </div>
+      <nav class="sx-controls" aria-label="{{ $sx['details'] }}">
+        <a class="sx-button" href="#sx-how">{{ __('ui.tl_app_how_badge') }} ↓</a>
+        <a class="sx-button" href="#sx-features">{{ __('ui.tl_app_feat_t') }} ↓</a>
+      </nav>
       <div class="tool-hint reveal" style="transition-delay:.3s">
         @foreach(['tl_app_c1', 'tl_app_c2', 'tl_app_c3', 'tl_app_c4'] as $k)
         <span><svg class="icon"><use href="#i-check"/></svg>{{ __('ui.'.$k) }}</span>
@@ -19,7 +24,7 @@
 </section>
 
 {{-- چطور کار می‌کند --}}
-<section class="section" style="padding-top:20px">
+<section class="section" id="sx-how" style="padding-top:20px">
   <div class="container">
     <div class="section-head reveal">
       <span class="badge">{{ __('ui.tl_app_how_badge') }}</span>
@@ -39,7 +44,7 @@
 </section>
 
 {{-- ویژگی‌ها --}}
-<section class="section" style="padding-top:40px">
+<section class="section" id="sx-features" style="padding-top:40px">
   <div class="container">
     <div class="section-head reveal">
       <span class="badge">{{ __('ui.hp_feat_badge') }}</span>

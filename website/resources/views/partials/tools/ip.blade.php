@@ -32,6 +32,7 @@
 @endphp
 
 <section class="hero hero-sub" style="padding-bottom:40px">
+  @include('partials.tools._suite-art')
   <div class="container">
     <div class="hero-sub-inner" style="max-width:760px">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.nav_tools') }} · {{ __('ui.nav_free') }}</span></span>
@@ -40,15 +41,16 @@
       <form class="tool-search reveal" id="ip-form" style="transition-delay:.24s"
             data-endpoint="{{ route($routePrefix.'api.ip') }}" data-auto="1">
         <svg class="icon"><use href="#i-globe"/></svg>
-        <input type="text" id="ip-input" placeholder="8.8.8.8 {{ __('ui.auth_or') }} example.com" autocomplete="off" spellcheck="false" dir="ltr" value="{{ $prefill }}">
+        <input type="text" id="ip-input" aria-label="{{ __('ui.tl_ip_btn') }}" aria-controls="ip-result" placeholder="8.8.8.8 {{ __('ui.auth_or') }} example.com" autocomplete="off" spellcheck="false" dir="ltr" value="{{ $prefill }}">
         <button class="btn btn-primary" type="submit"><span class="tsb-label">{{ __('ui.tl_ip_btn') }}</span><span class="dr-spin" hidden></span></button>
       </form>
+      <a class="sx-button" id="sx-ip" href="#ip-result" hidden><bdi dir="ltr"></bdi> {{ $sx['details'] }} ↓</a>
       <div class="tool-hint reveal" style="transition-delay:.3s">
         <span><svg class="icon"><use href="#i-zap"/></svg>{{ __('ui.tl_ip_hint1') }}</span>
         <span><svg class="icon"><use href="#i-lock"/></svg>{{ __('ui.tl_ip_hint2') }}</span>
         <span><svg class="icon"><use href="#i-globe"/></svg>{{ __('ui.tl_ip_hint3') }}</span>
       </div>
-      <div class="tool-error" id="ip-error" hidden></div>
+      <div class="tool-error" id="ip-error" role="alert" hidden></div>
     </div>
   </div>
 </section>

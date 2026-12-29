@@ -30,12 +30,22 @@
 @section('canonical', $canonical)
 
 @section('content')
+@php
+    $suite = in_array($type, ['email','blacklist','global-ping','global-http','pagespeed'], true) ? $type : null;
+    $sx = $suite ? require resource_path('content/tool-suite.php') : [];
+@endphp
+@if($suite)
+    @include('partials.tools._suite-open')
+@endif
 
 @if($globalCheck)
   @include('partials.tools.global-ping')
 @else
 {{-- ============ HERO + FORM ============ --}}
 <section class="hero hero-sub" style="padding-bottom:36px">
+  @if($suite)
+    @include('partials.tools._suite-art')
+  @endif
   <div class="container">
     <div class="hero-sub-inner" style="max-width:820px">
       <span class="badge reveal"><span class="pulse"></span><span>{{ __('ui.lk_badge') }} · {{ __('ui.nav_free') }}</span></span>
@@ -61,7 +71,7 @@
           <svg class="icon lk-select-chev"><use href="#i-chev"/></svg>
         </div>
         <div class="lk-input-wrap">
-          <input type="text" id="lk-input" placeholder="{{ $c['placeholder'] }}" autocomplete="off"
+          <input type="text" id="lk-input" @if($suite) aria-label="{{ $c['placeholder'] }}" aria-controls="lk-result" @endif placeholder="{{ $c['placeholder'] }}" autocomplete="off"
                  spellcheck="false" dir="ltr" value="{{ $prefill }}" @if($cfg['input']!=='ip') required @endif>
           <button class="btn btn-primary" type="submit"><span class="tsb-label">{{ __('ui.lk_check') }}</span><span class="dr-spin" hidden></span></button>
         </div>
@@ -76,7 +86,7 @@
         </div>
         @endif
       </form>
-      <div class="tool-error" id="lk-error" hidden></div>
+      <div class="tool-error" id="lk-error" role="alert" hidden></div>
     </div>
   </div>
 </section>
@@ -93,6 +103,9 @@
 @endif
 
 {{-- ============ SEO: intro + FAQ ============ --}}
+@if($suite)
+@include('partials.tools._suite-guide')
+@endif
 <section class="section lk-seo" style="padding-top:10px">
   <div class="container" style="max-width:820px">
     <div class="lk-prose reveal">
@@ -296,5 +309,8 @@ window.LOOKUP = {
 <script src="{{ asset_ver('assets/js/lookup.js') }}" defer></script>
 @if($globalCheck)
 <script src="{{ asset_ver('assets/js/global-ping.js') }}" defer></script>
+@endif
+@if($suite)
+</div>
 @endif
 @endsection

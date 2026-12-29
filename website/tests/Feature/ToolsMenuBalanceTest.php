@@ -132,7 +132,11 @@ class ToolsMenuBalanceTest extends TestCase
 
             $html = $this->get('/lookup/'.$type)->assertOk()->getContent();
 
-            $this->assertStringContainsString($types[$type]['fa']['h1a'], $html, "h1 صفحه‌ی {$type}");
+            $copy = in_array($type, ['global-ping', 'global-http'], true)
+                ? config($type.'.fa') : $types[$type]['fa'];
+            $this->assertSame(1, preg_match('~<h1[^>]*>(.*?)</h1>~su', $html, $heading));
+            $this->assertStringContainsString(e($copy['h1a']), $heading[1], "h1 صفحه‌ی {$type}");
+            $this->assertStringContainsString(e($copy['h1b']), $heading[1]);
             $this->assertStringNotContainsString('ui.lk_', $html, "کلید خام در صفحه‌ی {$type}");
             $this->assertStringNotContainsString('ui.tb_', $html);
         }

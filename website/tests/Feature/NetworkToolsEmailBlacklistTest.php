@@ -165,15 +165,16 @@ class NetworkToolsEmailBlacklistTest extends TestCase
             'bl.spamcop.net' => ['ips' => ['127.0.0.2'], 'txt' => 'Blocked - see spamcop'],
         ]);
 
-        $r = $net->blacklist('203.0.113.5');
+        // DNS is stubbed. TEST-NET-3 is intentionally rejected by input validation.
+        $r = $net->blacklist('8.8.4.4');
 
         $this->assertTrue($r['ok']);
-        $this->assertSame('203.0.113.5', $r['ip']);
+        $this->assertSame('8.8.4.4', $r['ip']);
         $this->assertSame(1, $r['listed']);
         $this->assertFalse($r['clean']);
 
         // ترتیب معکوس IP در نام پرس‌وجو — قلب پروتکل DNSBL
-        $this->assertContains('5.113.0.203.bl.spamcop.net', $net->queried);
+        $this->assertContains('4.4.8.8.bl.spamcop.net', $net->queried);
 
         $spamcop = collect($r['zones'])->firstWhere('zone', 'bl.spamcop.net');
         $this->assertSame('listed', $spamcop['state']);
@@ -185,9 +186,16 @@ class NetworkToolsEmailBlacklistTest extends TestCase
         $this->assertNull($other['reason']);
     }
 
+    public function test_documentation_address_is_rejected_before_delivery_check(): void
+    {
+        $net = $this->fakeNet([]);
+        $this->assertFalse($net->blacklist('203.0.113.5')['ok']);
+        $this->assertSame([], $net->queried);
+    }
+
     public function test_clean_ip_reports_all_zones_clean(): void
     {
-        $r = $this->fakeNet([])->blacklist('203.0.113.9');
+        $r = $this->fakeNet([])->blacklist('1.1.1.1');
 
         $this->assertTrue($r['clean']);
         $this->assertSame(0, $r['listed']);

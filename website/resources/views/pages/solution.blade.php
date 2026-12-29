@@ -17,9 +17,19 @@
 @section('description', $s['meta_d'])
 
 @section('content')
+@php
+    $suite = in_array($slug, ['remote','bpmn-designer'], true) ? $slug : null;
+    $sx = $suite ? require resource_path('content/tool-suite.php') : [];
+@endphp
+@if($suite)
+    @include('partials.tools._suite-open')
+@endif
 
 {{-- ============ HERO ============ --}}
 <section class="hero hero-sub sol-hero sol-{{ $accent }}">
+  @if($suite)
+    @include('partials.tools._suite-art')
+  @endif
   <div class="sol-hero-glow"></div>
   <div class="container">
     <div class="sol-hero-inner">
@@ -49,6 +59,9 @@
   </div>
 </section>
 
+@if($suite)
+@include('partials.tools._suite-guide')
+@endif
 {{-- ============ TRUST STRIP ============ --}}
 @if(!empty($s['trust']))
 <section class="sol-trust">
@@ -346,5 +359,8 @@
     '@'.'context' => 'https://schema.org', '@type' => 'FAQPage',
     'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $s['faq']),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endif
+@if($suite)
+</div>
 @endif
 @endsection

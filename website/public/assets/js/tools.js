@@ -733,86 +733,122 @@
     const phase = (t) => { document.getElementById('spt-phase').textContent = t || ''; };
     const errBox = document.getElementById('spt-error');
 
-    // میانه — نمونه‌ی پرت یک GC یا هیکاپ شبکه نباید عدد پینگ را خراب کند
-    const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-
+    const lite = document.getElementById('sx-lite'), stop = document.getElementById('sx-stop');
+    const progress = document.getElementById('sx-progress'), previous = document.getElementById('sx-previous');
+    const result = document.getElementById('spt-result'), note = document.getElementById('spt-note');
+    const ids = ['spt-ping', 'spt-jitter', 'spt-down', 'spt-up'];
+    let controller = null, last = '';
+    function syncVolume() {
+      if (lite) document.getElementById('sx-volume').textContent = lite.checked ? '3 MiB' : '37 MiB';
+    }
+    lite?.addEventListener('change', syncVolume);
+    syncVolume();
+    stop?.addEventListener('click', () => controller?.abort());
+    const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const speed = (size, ms) => Math.round(size * 8 / Math.max(1, ms) / 100) / 10;
+    const advance = () => { if (progress) progress.value++; };
+    async function checked(url, options = {}) {
+      const r = await fetch(url, {cache:'no-store', signal:controller.signal, ...options});
+      if (!r.ok || r.redirected) throw new Error('transfer');
+      return r;
+    }
     async function pingPhase() {
-      const times = [];
+      const samples = [];
       for (let i = 0; i < 8; i++) {
-        const t0 = performance.now();
-        await fetch(sptBtn.dataset.ping + '?t=' + i, { cache: 'no-store' });
-        times.push(performance.now() - t0);
+        const start = performance.now();
+        const response = await checked(sptBtn.dataset.ping + '?t=' + i);
+        if (response.status !== 204) throw new Error('ping');
+        if (i > 0) samples.push(performance.now() - start);
+        advance();
       }
-      times.shift();                                   // اولی گرم‌کردن اتصال است
-      const ping = median(times);
-      const jitter = times.reduce((s, t) => s + Math.abs(t - ping), 0) / times.length;
-      return { ping: Math.round(ping), jitter: Math.round(jitter * 10) / 10 };
+      const ping = median(samples);
+      set('spt-ping', Math.round(ping));
+      set('spt-jitter', Math.round(samples.reduce((s, t) => s + Math.abs(t - ping), 0) / samples.length * 10) / 10);
     }
 
-    // دانلود: بایت‌ها را جریانی می‌شماریم تا Mbps زنده به‌روز شود
-    async function downPhase() {
-      let bytes = 0, elapsed = 0;
-      for (const mb of [2, 8, 16]) {                   // پله‌ای؛ اولی عملاً گرم‌کردن
-        const t0 = performance.now();
-        const res = await fetch(sptBtn.dataset.down + '?mb=' + mb + '&t=' + Math.random(), { cache: 'no-store' });
-        const reader = res.body.getReader();
+    async function downPhase(sizes) {
+      let bytes = 0, ms = 0;
+      for (const mb of sizes) {
+        const start = performance.now();
+        const response = await checked(sptBtn.dataset.down + '?mb=' + mb + '&t=' + Math.random());
+        const reader = response.body.getReader();
+        let size = 0;
         for (;;) {
-          const { done, value } = await reader.read();
+          const {done, value} = await reader.read();
           if (done) break;
-          bytes += value.length;
-          const now = performance.now();
-          set('spt-down', Math.round((bytes * 8) / ((elapsed + (now - t0)) / 1000) / 1e6 * 10) / 10);
+          size += value.byteLength;
+          if (size > mb * 1048576) { await reader.cancel(); throw new Error('unexpected size'); }
         }
-        elapsed += performance.now() - t0;
+        if (size !== mb * 1048576) throw new Error('incomplete download');
+        bytes += size;
+        ms += performance.now() - start;
+        set('spt-down', speed(bytes, ms));
+        advance();
       }
-      return Math.round((bytes * 8) / (elapsed / 1000) / 1e6 * 10) / 10;
     }
 
-    async function upPhase() {
-      // بدنه‌ی تکراری اشکالی ندارد: TLS خروجی مرورگر را فشرده نمی‌کند
-      const block = new Uint8Array(65536);
-      crypto.getRandomValues(block);
-      const make = (mb) => new Blob(Array(mb * 16).fill(block));
-      const csrfTok = csrf();
-
-      let bytes = 0, elapsed = 0;
-      for (const mb of [1, 4, 6]) {
-        const body = make(mb);
-        const t0 = performance.now();
-        const res = await fetch(sptBtn.dataset.up, {
-          method: 'POST', body,
-          headers: { 'Content-Type': 'application/octet-stream', 'X-CSRF-TOKEN': csrfTok },
+    async function upPhase(sizes) {
+      const block = crypto.getRandomValues(new Uint8Array(65536));
+      let bytes = 0, ms = 0;
+      for (const mb of sizes) {
+        const body = new Blob(Array(mb * 16).fill(block));
+        const start = performance.now();
+        const response = await checked(sptBtn.dataset.up, {
+          method:'POST', body,
+          headers:{'Content-Type':'application/octet-stream', 'X-CSRF-TOKEN':csrf()},
         });
-        const d = await res.json();
-        elapsed += performance.now() - t0;
-        bytes += d.bytes || body.size;
-        set('spt-up', Math.round((bytes * 8) / (elapsed / 1000) / 1e6 * 10) / 10);
+        const reply = await response.json();
+        if (reply.ok !== true || reply.bytes !== body.size) throw new Error('incomplete upload');
+        ms += performance.now() - start;
+        bytes += reply.bytes;
+        set('spt-up', speed(bytes, ms));
+        advance();
       }
-      return Math.round((bytes * 8) / (elapsed / 1000) / 1e6 * 10) / 10;
     }
 
     sptBtn.addEventListener('click', async () => {
+      if (controller) return;
+      controller = new AbortController();
+      let expired = false;
+      const timer = setTimeout(() => { expired = true; controller.abort(); }, 180000);
+      const short = !!lite?.checked;
+      if (lite) lite.disabled = true;
+      if (stop) stop.hidden = false;
+      if (progress) { progress.max = short ? 10 : 14; progress.value = 0; progress.hidden = false; }
+      if (previous && last) { previous.querySelector('bdi').textContent = last; previous.hidden = false; }
       errBox.hidden = true;
       spin(sptBtn, true);
-      document.getElementById('spt-result').hidden = false;
-      document.getElementById('spt-note').hidden = false;
-      ['spt-ping', 'spt-jitter', 'spt-down', 'spt-up'].forEach((id) => set(id, null));
+      result.hidden = false;
+      note.hidden = true;
+      ids.forEach(id => set(id, null));
       try {
         phase(T.phasePing);
-        const p = await pingPhase();
-        set('spt-ping', p.ping); set('spt-jitter', p.jitter);
-
+        await pingPhase();
         phase(T.phaseDown);
-        set('spt-down', await downPhase());
-
+        await downPhase(short ? [2] : [2,8,16]);
         phase(T.phaseUp);
-        set('spt-up', await upPhase());
-
-        phase('');
+        await upPhase(short ? [1] : [1,4,6]);
+        if (controller.signal.aborted) throw new Error('cancelled');
+        const values = ids.map(id => document.getElementById(id).textContent);
+        last = (short ? '3' : '37') + ' MiB · ↔ ' + values[0] + ' ms · ± ' + values[1] + ' ms · ↓ ' + values[2] + ' Mbps · ↑ ' + values[3] + ' Mbps';
+        note.hidden = false;
         sptBtn.querySelector('.tsb-label').textContent = T.again;
-      } catch (e) {
-        errBox.textContent = T.generic; errBox.hidden = false; phase('');
-      } finally { spin(sptBtn, false); }
+      } catch {
+        if (expired || !controller.signal.aborted) {
+          errBox.textContent = T.generic;
+          errBox.hidden = false;
+        }
+        ids.forEach(id => set(id, null));
+        result.hidden = true;
+        if (progress) progress.hidden = true;
+      } finally {
+        clearTimeout(timer);
+        controller = null;
+        phase('');
+        if (stop) stop.hidden = true;
+        if (lite) lite.disabled = false;
+        spin(sptBtn, false);
+      }
     });
   }
 

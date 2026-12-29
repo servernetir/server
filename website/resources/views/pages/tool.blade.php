@@ -21,6 +21,13 @@
 @section('description', $seoDescription)
 
 @section('content')
+@php
+    $suite = in_array($slug, ['ip','meet','app-builder','speedtest','domain-ideas'], true) ? $slug : null;
+    $sx = $suite ? require resource_path('content/tool-suite.php') : [];
+@endphp
+@if($suite)
+    @include('partials.tools._suite-open')
+@endif
 @php $loc = app()->getLocale(); @endphp
 
 @if($insight)
@@ -30,6 +37,9 @@
 <div data-insight="{{ $slug }}">
 @endif
 @include('partials.tools.'.$slug)
+@if($suite)
+@include('partials.tools._suite-guide')
+@endif
 
 {{-- ============ محتوای صفحه — هم برای کاربر، هم برای موتورهای جستجو ============
      تا امروز این صفحات جز خودِ ویجت هیچ متنی نداشتند؛ یعنی برای گوگل صفحهٔ
@@ -118,6 +128,10 @@
         'offers'              => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'IRR'],
         'publisher'           => ['@'.'id' => rtrim((string) config('app.url'), '/').'/#organization'],
     ];
+    if ($slug === 'app-builder') {
+        $ldApp['@type'] = 'WebPage';
+        unset($ldApp['offers'], $ldApp['applicationCategory'], $ldApp['operatingSystem'], $ldApp['browserRequirements']);
+    }
     $ldCrumbs = [
         '@'.'context'       => 'https://schema.org',
         '@type'             => 'BreadcrumbList',
@@ -157,4 +171,7 @@
 @endif
 
 <script src="{{ asset_ver('assets/js/tools.js') }}" defer></script>
+@if($suite)
+</div>
+@endif
 @endsection
