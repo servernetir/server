@@ -126,6 +126,7 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertCount(1,$this->board->read()['jobs']);
         $view=$this->get($url)->assertOk()->assertSee('سازمان هوشمند آراز')->assertSee('بررسی نمونه');
         foreach (Roster::roles() as $r) $view->assertSee($r['name']);
+        $view->assertSee('تمرین بعدی')->assertSee('مبنای مقایسه');
         $this->get($url.'?profit=30')->assertOk()->assertSee('سود و زیان ۳۰ روز کامل گذشته')
             ->assertSee('اطلاعات کافی برای محاسبه');
         $this->post($url,['action'=>'disable','role'=>'finance'])->assertRedirect();

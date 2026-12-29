@@ -35,12 +35,13 @@ class Models
             $id = $m->upstream_model;
             if ($m->provider->slug === 'openai') $id = 'openai/'.$id;
             $rank = Benchmarks::score($role, $id, $snapshot, $scores[$slug] ?? []);
-            $fallback = array_search($m->upstream_model, $standby, true);
+            $fallback = $m->provider->slug==='deepinfra' ? array_search($m->upstream_model, $standby, true) : false;
             if ($rank['score'] === null && $fallback === false) continue;
-            $candidates[] = [$m, $rank, $fallback === false ? PHP_INT_MAX : $fallback];
+            $weak = $rank['source']==='ServerNet' && $rank['score']<8.5;
+            $candidates[] = [$m, $rank, $fallback === false ? PHP_INT_MAX : $fallback, $weak];
         }
         usort($candidates, static fn($a, $b) =>
-            (($b[1]['score'] ?? -1) <=> ($a[1]['score'] ?? -1))
+            ($a[3] <=> $b[3]) ?: (($b[1]['score'] ?? -1) <=> ($a[1]['score'] ?? -1))
             ?: $a[2] <=> $b[2] ?: $a[0]->provider_priority <=> $b[0]->provider_priority ?: $a[0]->id <=> $b[0]->id);
         $result = [];
         foreach ($candidates as [$m, $rank]) {
@@ -84,9 +85,14 @@ class Models
         $probe = $payload->prepare(['messages'=>$messages,'max_tokens'=>1], $m);
         $tier = $m->provider->slug === 'openai' ? OpenAiCatalog::CONTEXT_LIMIT : ($m->capabilities['pricing_context_limit'] ?? null);
         $window = min((int) ($m->context_tokens ?: PHP_INT_MAX), (int) ($tier ?: PHP_INT_MAX));
-        $limit = min($probe->outputCap, $window - $probe->maxInput);
+        $structured = $m->provider->slug==='deepinfra' && $m->upstream_model==='Qwen/Qwen4-35B-A3B';
+        $limit = min($probe->outputCap, $window - $probe->maxInput - ($structured ? 32 : 0));
         if ($limit < 1) throw new \RuntimeException('araz_context_full');
         $body = $payload->prepare(['messages'=>$messages, 'max_tokens'=>$limit], $m)->body();
+        if ($structured) {
+            $body['temperature']=0.1;
+            $body['chat_template_kwargs']=['enable_thinking'=>false];
+        }
         if ($m->provider->slug === 'openrouter') {
             $body['_servernet_max_price'] = [
                 'prompt'=>(string) BigDecimal::of($q->rIn)->dividedBy(1_000_000, 6),
