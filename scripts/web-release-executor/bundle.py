@@ -153,6 +153,7 @@ import finance_tax_review_scope as finance_tax_review
 import finance_sidebar_scope as finance_sidebar
 import otp_bale_scope as otp_bale
 import flow_route_scope as flow_route
+import flow_health_scope as flow_health
 import customer_crm_scope as customer_crm
 import managed_cloud_ledger_scope as managed_cloud_ledger
 import visitor_language_scope as visitor_language
@@ -433,6 +434,7 @@ PROFILE_NAMES = {
     finance_sidebar.RELEASE: finance_sidebar.RELEASE + '-profile.json',
     otp_bale.RELEASE: otp_bale.RELEASE + '-profile.json',
     flow_route.RELEASE: flow_route.RELEASE + '-profile.json',
+    flow_health.RELEASE: flow_health.RELEASE + '-profile.json',
     customer_crm.RELEASE: customer_crm.RELEASE + '-profile.json',
     managed_cloud_ledger.RELEASE: managed_cloud_ledger.RELEASE + '-profile.json',
     visitor_language.RELEASE: visitor_language.RELEASE + '-profile.json',
@@ -613,6 +615,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      finance_sidebar.RELEASE,
                                      otp_bale.RELEASE,
                                      flow_route.RELEASE,
+                                     flow_health.RELEASE,
                                      customer_crm.RELEASE,
                                      managed_cloud_ledger.RELEASE,
                                      visitor_language.RELEASE,
@@ -894,6 +897,8 @@ def profile(release=RELEASE):
         require(otp_bale.matches(enrolled, otp_bale.PROFILE_DIGEST), 'invalid_otp_bale_profile')
     if release == flow_route.RELEASE:
         require(flow_route.matches(enrolled, flow_route.PROFILE_DIGEST), 'invalid_flow_route_profile')
+    if release == flow_health.RELEASE:
+        require(flow_health.matches(enrolled, flow_health.PROFILE_DIGEST), 'invalid_flow_health_profile')
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST), 'invalid_customer_crm_profile')
     if release == managed_cloud_ledger.RELEASE:
@@ -1602,6 +1607,10 @@ def validate_scope(rows, enrolled):
         require(flow_route.matches(enrolled, flow_route.PROFILE_DIGEST) and flow_route.matches(rows, flow_route.ROWS_DIGEST),
                 'invalid_flow_route_scope')
         return
+    if release == flow_health.RELEASE:
+        require(flow_health.matches(enrolled, flow_health.PROFILE_DIGEST) and flow_health.matches(rows, flow_health.ROWS_DIGEST),
+                'invalid_flow_health_scope')
+        return
     if release == customer_crm.RELEASE:
         require(customer_crm.matches(enrolled, customer_crm.PROFILE_DIGEST) and customer_crm.matches(rows, customer_crm.ROWS_DIGEST),
                 'invalid_customer_crm_scope')
@@ -2170,6 +2179,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == flow_route.RELEASE:
         require(flow_route.matches(overlays, flow_route.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_flow_route_overlays')
+    if enrolled['release'] == flow_health.RELEASE:
+        require(flow_health.matches(overlays, flow_health.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_flow_health_overlays')
     if enrolled['release'] == customer_crm.RELEASE:
         require(customer_crm.matches(overlays, customer_crm.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_customer_crm_overlays')
