@@ -1,0 +1,66 @@
+name: Sales fulfillment checks
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/sales-fulfillment.yml'
+      - 'website/tests/Support/ExercisesStoreLocales.php'
+      - 'website/tests/Feature/ManagedN8nTest.php'
+      - 'website/tests/Feature/GpuDeliveryE2eTest.php'
+      - 'website/tests/Feature/RcOrdersTest.php'
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.family }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - family: localized-delivery
+            suite: ManagedN8nTest GpuDeliveryE2eTest RcOrdersTest HostingDeliveryTest
+          - family: billing-cloud
+            suite: PaymentCallbackTest CreditInvoicePaymentTest DeliveryRoutingTest CloudProvisionTest CloudDeliveryPromiseTest GpuPublicOrderTest
+          - family: domains-storage
+            suite: DomainRegistrarTest DomainDeliveryGuardTest DomainPurchaseTest DomainSupplierLifecycleTest HetznerStorageProvisioningTest HetznerVolumeProvisioningTest ObjectGatewayProvisioningTest
+          - family: hosting-community
+            suite: StoreOrderTest ResellerProvisioningTest ProvisioningTest PleskPanelIntegrationTest CommunityCheckoutTest CommunityDeliveryBoundaryTest OrderIntentSurvivesAuthTest
+          - family: dedicated
+            suite: RobotAuctionCheckoutTest RobotGpuLanguagesCheckoutTest RobotDedicatedGpuTest RobotOrderGuestLoginTest
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+      - name: Verify settlement and fulfillment without external network access
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          EXCHANGE_ENABLED: 'false'
+          PAGE_CACHE: 'false'
+          INTERNATIONAL_MARKET_LOCALES: ''
+          SUITE: ${{ matrix.suite }}
+        run: |
+          cases=()
+          for name in $SUITE; do cases+=("tests/Feature/$name.php"); done
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit --colors=never "${cases[@]}"

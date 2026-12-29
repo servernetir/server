@@ -25,6 +25,97 @@ use Tests\TestCase;
 class ManagedN8nTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\ExercisesStoreLocales;
+
+    public static function configurations(): iterable
+    {
+        foreach (self::salesLocales() as $lang => [$locale]) {
+            yield $lang.' n8n' => [$locale, true];
+            yield $lang.' VPS' => [$locale, false];
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('configurations')]
+    public function test_paid_localized_configurations_reach_ready_once(string $language, bool $managed): void
+    {
+        Setting::putSecret('hetzner_api_token', 'isolated-test-token');
+        $this->partialMock(\App\Services\Cloud\CloudPricing::class)->shouldReceive('eurToToman')->andReturn(100000);
+        $plan = $this->plan('hetzner', ['provider_ref' => 'cx22', 'provider_location' => 'fsn1',
+            'slug' => 'cv-2c-4g-40d-de-falkenstein']);
+        $customer = $this->customer();
+        $this->actingAs($customer, 'customer');
+        $params = ['plan' => $plan->slug, 'location' => $plan->location_code, 'cycle' => 'monthly'];
+        if ($managed) {
+            $params['application'] = 'n8n';
+            $params['country'] = 'DE';
+        }
+        $creates = 0;
+        $ready = false;
+        Http::fake(function ($request) use (&$creates, &$ready) {
+            if ($request->method() === 'POST' && str_ends_with($request->url(), '/servers')) {
+                $creates++;
+                return Http::response([
+                    'server' => ['id' => 999, 'name' => 'sn-svc-1', 'status' => 'running',
+                        'public_net' => ['ipv4' => ['ip' => '203.0.113.10']],
+                        'server_type' => ['name' => 'cx22']],
+                    'action' => ['id' => 1, 'status' => 'success'],
+                    'root_password' => 'Fixture-Only-9',
+                ], 201);
+            }
+            if (str_ends_with($request->url(), '/.well-known/servernet-n8n')) {
+                $i = CloudInstance::sole();
+                return Http::response(['service_id' => $i->service_id, 'nonce' => data_get($i->meta, 'n8n.nonce')]);
+            }
+            if (str_ends_with($request->url(), '/healthz/readiness')) {
+                return Http::response(['status' => $ready ? 'ok' : 'starting'], $ready ? 200 : 503);
+            }
+            return Http::response(['servers' => []]);
+        });
+        if ($managed) {
+            $this->mock(\App\Services\Dns\CloudflareDns::class)->shouldReceive('pointSubdomain')->andReturn(['ok' => true]);
+            $this->mock(ManagedN8nSsh::class)->shouldReceive('step')->andReturn(['state' => 'installed']);
+        }
+        $action = $this->orderFormAction($language, $params);
+        $this->post($action, $params + ['image' => 'ubuntu-24.04', 'label' => 'delivery-check'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $service = Service::sole();
+        $invoice = Invoice::where('service_id', $service->id)->sole();
+        self::assertSame($plan->id, $service->cloud_plan_id);
+        self::assertSame('unpaid', $invoice->status);
+        self::assertGreaterThan(0, $invoice->total);
+        $this->artisan('provision:run')->assertSuccessful();
+        self::assertSame(0, $creates);
+        self::assertSame(0, CloudInstance::count());
+        $payment = \App\Models\Payment::create([
+            'invoice_id' => $invoice->id, 'customer_id' => $customer->id, 'gateway' => 'bale',
+            'currency_code' => $invoice->currency_code, 'amount' => $invoice->total,
+            'status' => 'redirected', 'external_ref' => 'fixture',
+        ]);
+        $settlement = app(\App\Services\Payment\PaymentService::class);
+        $settlement->settleConfirmed($payment, 'TEST-1');
+        self::assertSame('paid', $invoice->fresh()->status);
+        self::assertSame('pending', $service->fresh()->provision_status);
+        $this->artisan('provision:run')->assertSuccessful();
+        self::assertSame('active', $service->fresh()->status);
+        self::assertSame('done', $service->fresh()->provision_status);
+        $instance = CloudInstance::sole();
+        self::assertSame($service->id, $instance->service_id);
+        if ($managed) {
+            $worker = app(ManagedN8n::class);
+            self::assertFalse($worker->advance($service->fresh()));
+            self::assertFalse($instance->fresh()->readyForNotice());
+            $ready = true;
+            self::assertTrue($worker->advance($service->fresh()));
+            self::assertSame('ready', data_get($instance->fresh()->meta, 'n8n.state'));
+            self::assertSame(data_get($instance->fresh()->meta, 'n8n.hostname'), $service->fresh()->domain);
+        }
+        self::assertTrue($instance->fresh()->readyForNotice());
+        $settlement->settleConfirmed($payment->fresh(), 'TEST-1');
+        $this->artisan('provision:run')->assertSuccessful();
+        self::assertSame(1, CloudInstance::count());
+        self::assertSame(1, $creates);
+    }
+
 
     protected function setUp(): void
     {
