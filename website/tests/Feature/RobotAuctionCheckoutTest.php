@@ -5,29 +5,44 @@ namespace Tests\Feature;
 use App\Models\{CloudLocation, CloudPlan, Customer, CustomerProfile, Service, Setting};
 use App\Services\Cloud\{RobotAuction, RobotCpuOrders};
 use App\Services\Finance\Wallet;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\{Http, Mail};
 use Tests\Support\SeedsCatalogPricing;
 use Tests\TestCase;
 
 final class RobotAuctionCheckoutTest extends TestCase
 {
-    use RefreshDatabase, SeedsCatalogPricing;
+    use SeedsCatalogPricing;
 
     private string $rental = '85.0000';
     private int $posts = 0;
+    private bool $timeout = false;
+    private string $receipt = 'in process';
     private Customer $buyer;
     private const FUNDS = 90000000;
 
     protected function setUp(): void
     {
         parent::setUp();
+        // Each test has its own disposable SQLite connection. Supplier claims
+        // are intentionally blocked while a parent test transaction is open.
+        config(['database.default'=>'robot_fixture', 'database.connections.robot_fixture'=>
+            ['driver'=>'sqlite','database'=>':memory:', 'foreign_key_constraints'=>true]]);
+        $this->artisan('migrate',['--database'=>'robot_fixture'])->assertExitCode(0);
         Mail::fake();
         Http::preventStrayRequests();
         Http::fake(function ($request) {
             if ($request->method() !== 'GET') {
                 $this->posts++;
+                if (str_ends_with($request->url(), '/order/server_market/transaction')) {
+                    if ($this->timeout) { return Http::response([], 504); }
+                    return Http::response(['transaction'=>['id'=>'B20261130-12345-123456']], 201);
+                }
                 return Http::response([], 403);
+            }
+            if (str_ends_with($request->url(),'/transaction/B20261130-12345-123456')) {
+                return Http::response(['transaction'=>['id'=>'B20261130-12345-123456','status'=>$this->receipt,
+                    'product'=>['id'=>3136988, 'datacenter'=>'HEL1-DC2','dist'=>'Rescue system'],
+                    'authorized_key'=>[],'comment'=>null,'addons'=>['primary_ipv4'],'server_ip'=>null,'server_number'=>null]]);
             }
             $ip = ['location'=>'HEL1','price'=>['net'=>'1.7000','gross'=>'1.7000','hourly_net'=>'0.0027','hourly_gross'=>'0.0027'],
                 'price_setup'=>['net'=>'0.0000','gross'=>'0.0000']];
@@ -94,7 +109,22 @@ final class RobotAuctionCheckoutTest extends TestCase
         self::assertSame($row['monthly_irt'],(int)$s->price);
         self::assertSame($row['monthly_irt']+$row['setup_irt'],(int)$i->subtotal);
         self::assertSame(self::FUNDS-$i->total,app(Wallet::class)->availableOf($this->buyer->id));
-        self::assertSame(0,$this->posts); // RefreshDatabase holds the outer transaction.
+        self::assertSame(1,$this->posts);
+        $orders = app(RobotCpuOrders::class);
+        self::assertSame('pending',$orders->operation($s)?->state);
+        self::assertSame('running',$s->provision_status);
+        self::assertNull($s->customerRemovalAction());
+        self::assertFalse(app(\App\Services\Billing\UndeliveredRefund::class)->eligible($s));
+        $runner = app(\App\Services\Cloud\RobotFulfillment::class);
+        self::assertSame(1,$runner->poll());
+        self::assertSame(1,$this->posts);
+        $this->receipt = 'cancelled';
+        $runner->advance($s);
+        $runner->advance($s);
+        self::assertSame('cancelled',$s->refresh()->status);
+        self::assertSame('refunded',$i->refresh()->status);
+        self::assertSame(self::FUNDS,app(Wallet::class)->availableOf($this->buyer->id));
+        self::assertSame(1,$this->posts);
     }
 
     public function test_rental_change_blocks_checkout_and_preserves_credit(): void
@@ -131,5 +161,21 @@ final class RobotAuctionCheckoutTest extends TestCase
         self::assertSame(0,Service::whereCustomerId($this->buyer->id)->count());
         self::assertSame(self::FUNDS,app(Wallet::class)->availableOf($this->buyer->id));
         self::assertSame(0,$this->posts);
+    }
+
+    public function test_lost_receipt_can_neither_resubmit_nor_refund_an_unknown_order(): void
+    {
+        [$url,$data] = $this->consent();
+        $this->timeout = true;
+        $this->post($url,$data)->assertRedirect()->assertSessionHasNoErrors();
+        $s = Service::whereCustomerId($this->buyer->id)->sole();
+        $orders = app(RobotCpuOrders::class);
+        self::assertSame('outcome_unknown',$orders->operation($s)?->state);
+        self::assertSame('manual',$s->provision_status);
+        self::assertNull($s->customerRemovalAction());
+        self::assertFalse(app(\App\Services\Billing\UndeliveredRefund::class)->eligible($s));
+        app(\App\Services\Cloud\RobotFulfillment::class)->advance($s,true);
+        self::assertSame(1,$this->posts);
+        self::assertSame('paid',$s->invoices()->sole()->status);
     }
 }
