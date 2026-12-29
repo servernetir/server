@@ -123,6 +123,47 @@ class BridgeTest(unittest.TestCase):
             self.simulate(content='SEO Summary Next')
         self.sender.assert_called_once_with('sync')
 
+    def test_incompatible_summary_is_replaced_before_submit_and_reconciled(self):
+        self.note['summary'] = 'ناقص ۴۰% و [ممنوع]'
+        self.assertTrue(bridge.writer_compatible(bridge.SAFE_SUMMARY))
+        with self.assertRaises(TimeoutError):
+            self.simulate(jobs=[TimeoutError()])
+        self.sender.assert_called_once_with('sync')
+        self.request.assert_called_once()
+        initial = self.request.call_args
+        submitted = initial.args[2]
+        self.assertEqual(submitted['request_key'], 'araz-org-safe-' + self.ident)
+        self.assertEqual(submitted['payload'], dict(self.note, summary=bridge.SAFE_SUMMARY))
+        self.assertNotIn('revision', submitted['payload'])
+        self.assertIn('%', self.note['summary'])
+        with self.assertRaises(ValueError):
+            self.simulate(content='SEO ' + self.note['summary'] + ' Evidence Next')
+        self.sender.assert_called_once_with('sync')
+        with patch.dict(self.saved, status='updated'), self.assertRaises(ValueError):
+            self.simulate()
+        self.sender.assert_called_once_with('sync')
+        with patch.dict(self.index, status='running'):
+            self.assertEqual(self.simulate(), {'state': 'index_pending'})
+            self.sender.assert_called_once_with('sync')
+        self.assertEqual(self.simulate(content='SEO ' + bridge.SAFE_SUMMARY + ' Evidence Next'), {'state': 'verified'})
+        self.assertEqual(initial, self.request.call_args_list[0])
+        self.sender.assert_called_with('ack', id=self.ident, revision='d'*32)
+
+    def test_writer_rules_do_not_weaken_privacy_or_change_valid_receipts(self):
+        for bad in '\\[]{}`|!#$%\t\n\u200d\ufeff\x85':
+            with patch.dict(self.note, summary='A' + bad + 'B'):
+                self.assertEqual(self.simulate(jobs=[dict(self.job, status='queued')]), {'state':'write_pending'})
+                self.assertEqual(self.request.call_args.args[2]['payload']['summary'], bridge.SAFE_SUMMARY)
+        for field, value in [('summary', 'contact@example.com%'), ('summary', 'bad\x00%'),
+                             ('summary', '<tag>'), ('summary', 'A\rB'), ('title', ' title'), ('evidence', '20%'), ('next_step', 'x\n')]:
+            with patch.dict(self.note, {field: value}), self.assertRaises(ValueError):
+                self.simulate()
+            self.request.assert_not_called()
+        with patch.dict(self.note, summary='بازبینی می‌شود'):
+            self.assertEqual(self.simulate(content='SEO بازبینی می‌شود Evidence Next'), {'state':'verified'})
+            self.assertEqual(self.request.call_args_list[0].args[2], {
+                'request_key':'araz-org-' + self.ident, 'operation':'memory_note', 'payload':self.note})
+
 
 if __name__ == '__main__':
     unittest.main()

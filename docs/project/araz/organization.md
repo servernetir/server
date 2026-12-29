@@ -25,3 +25,9 @@ On the existing Hermes host stage the verified integration files privately, chec
 
 To stop, pause the board and disable the organization timer. Verify queue, unknown usage and any in-flight memory write first. Revoke this integration by moving its pinned public key to the private backup. Restore only the recorded attempt with the installed operator and activate its before phase. Retain private reports, signed receipts and original audit records. Never roll back later unrelated enrollments.
 
+
+## Operational checks from the first supervised run
+
+Monitor the signed status, scheduled checks, and receipt states separately. A manager can be enabled while an uncertain call is held. The first supervised exercise caught an unconfirmed review and a rejected report. The director withheld the combined answer. Never promote that partial result, infer payment from elapsed time, or replay an uncertain call. Validate ratios independently of review scores, especially when total clicks and click-through rate move in opposite directions.
+
+The Workbench note writer can reject punctuation such as the ASCII percent sign. Only for a privacy-checked but unsupported summary the bridge selects a fixed review notice and a deterministic, separate create-only key before submitting. Verify absence of a conflicting existing note when upgrading a previously failed job. The original job stays in the audit trail. All other fields still have to pass validation. The full assessment stays in the private console. An existing document, a missing index or a mismatched readback must never be acknowledged as a new receipt.

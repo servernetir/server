@@ -12,6 +12,7 @@ import secrets
 import stat
 import sys
 import time
+import unicodedata
 import uuid
 
 from cryptography.hazmat.primitives import serialization
@@ -22,6 +23,8 @@ ROOT = Path.home() / '.local/state/araz-organization'
 WORKBENCH = Path('/home/hermes/.local/share/servernet-araz-workbench/current')
 ROLES = ('renewals', 'seo', 'support', 'finance', 'infra', 'social', 'media', 'product')
 FIELDS = ('title', 'summary', 'evidence', 'next_step')
+SAFE_SUMMARY = 'ارزیابی تفصیلی این گزارش به بازبینی انسانی در کنسول خصوصی آراز نیاز دارد.'
+WRITER_RESERVED = frozenset('\\<>[]{}`|!#$%')
 REJECT = re.compile(r'bearer|password|private.key|secret|api.?key|authorization|access.token|sk-|nvapi-|://|www\.|'
                     r'[\x00-\x08\x0b-\x1f\x7f@<>\u202a-\u202e\u2066-\u2069]|رمز|توکن|شماره کارت|کد ملی|'
                     r'(?:\d[\s().+-]*){7,}|[A-Za-z0-9_=-]{32,}|(?:\d{1,3}\.){3}\d{1,3}', re.I)
@@ -83,6 +86,12 @@ def clean(value, size):
     return value
 
 
+def writer_compatible(value):
+    return value == value.strip() and not any(
+        c in WRITER_RESERVED or (c != '\u200c' and unicodedata.category(c).startswith('C'))
+        for c in value)
+
+
 def hexid(value, length=24):
     require(isinstance(value, str) and re.fullmatch('[a-f0-9]{%d}' % length, value))
     return value
@@ -139,11 +148,19 @@ def sync():
     require(note['slug'] in {'org-' + role + '-' + ident for role in ROLES + ('auto',)})
     for field in FIELDS:
         clean(note[field], 110 if field == 'title' else 600)
+        if field != 'summary':
+            require(writer_compatible(note[field]))
+    key = 'araz-org-' + ident
+    if not writer_compatible(note['summary']):
+        # Select the create-only payload before making any request. A failed
+        # or uncertain response never causes a change of key or a second write.
+        note = dict(note, summary=SAFE_SUMMARY)
+        key = 'araz-org-safe-' + ident
     source = 'Operations Journal/Agent Notes/araz/' + note['slug'] + '.md'
     request = installed('client').request
     # The Workbench request key binds the original payload. A later tick reconciles
     # the same job, including failed/interrupted jobs, without replaying the write.
-    job = request('POST', '/jobs', {'request_key': 'araz-org-' + ident,
+    job = request('POST', '/jobs', {'request_key': key,
                                     'operation': 'memory_note', 'payload': note})
     require(job['operation'] == 'memory_note')
     if job['status'] in ('queued', 'running'):
