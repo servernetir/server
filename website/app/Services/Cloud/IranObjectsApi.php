@@ -57,9 +57,11 @@ class IranObjectsApi
     {
         self::check($this->ready());
         try {
+            $endpoint = $method === 'GET' && $suffix === '@storage'
+                ? 'https://storage.arvanapis.ir/v1/reports/storage' : self::API.$suffix;
             $r = Http::acceptJson()->withHeaders(['Authorization' => self::token()])
                 ->withoutRedirecting()->connectTimeout(3)->timeout(9)
-                ->send($method, self::API.$suffix, $body ? ['json' => $body] : []);
+                ->send($method, $endpoint, $body ? ['json' => $body] : []);
         } catch (Throwable) {
             throw new RuntimeException('Storage service unavailable.');
         }
@@ -84,9 +86,16 @@ class IranObjectsApi
         return $rows;
     }
 
-    public function preflight(): void
+    public function preflight(bool $renewal = false): void
     {
-        $this->owned();
+        $inventory = $this->owned();
+        if ($renewal) {
+            return;
+        }
+        $report = $this->call('GET', '@storage')->data;
+        self::check(is_int($report->bucketsCount ?? null) && $report->bucketsCount >= 0
+            && is_int($report->maxBucketsCount ?? null)
+            && max(count($inventory), $report->bucketsCount) < $report->maxBucketsCount);
     }
 
     private static function bucket(IranEdgeOrder $order): string

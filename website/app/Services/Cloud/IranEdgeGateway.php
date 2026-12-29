@@ -27,7 +27,7 @@ class IranEdgeGateway
             throw new RuntimeException('Unavailable service.');
         }
         if ($sku === 'objects') {
-            $this->storage->preflight();
+            $this->storage->preflight($renew !== null);
             return;
         }
         if (config('iran_edge.cdn_dynamic') === true) {

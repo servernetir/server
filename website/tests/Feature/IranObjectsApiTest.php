@@ -46,6 +46,7 @@ final class IranObjectsApiTest extends TestCase
     private int $downloads = 0;
     private bool $incomplete = false;
     private bool $failTransfer = false;
+    private array $quota = ['bucketsCount'=>2,'maxBucketsCount'=>50];
 
     protected function setUp(): void
     {
@@ -69,6 +70,11 @@ final class IranObjectsApiTest extends TestCase
         Http::fake(function ($request) {
             $url = $request->url();
             $verb = $request->method();
+            if ($url === 'https://storage.arvanapis.ir/v1/reports/storage') {
+                self::assertSame('GET', $verb);
+                self::assertTrue($request->hasHeader('Authorization', self::HEADER));
+                return Http::response(['data'=>$this->quota]);
+            }
             if (str_starts_with($url, self::HOST.'/'.self::BUCKET)) {
                 self::assertFalse($request->hasHeader('Authorization'));
                 if ($verb === 'POST') {
@@ -153,6 +159,16 @@ final class IranObjectsApiTest extends TestCase
     {
         $file = UploadedFile::fake()->createWithContent('گزارش.pdf', self::BLOB);
         $this->storage->upload($this->order, $file);
+    }
+
+    public function test_full_or_unknown_capacity_blocks_new_orders_without_blocking_renewal(): void
+    {
+        $this->quota['bucketsCount'] = 50;
+        $this->refused(fn () => $this->storage->preflight());
+        $this->storage->preflight(true);
+        $this->quota = [];
+        $this->refused(fn () => $this->storage->preflight());
+        self::assertCount(0, Http::recorded(fn ($request) => $request->method() !== 'GET'));
     }
 
     public function test_create_and_verify_private_standard_bucket_for_exact_order(): void
