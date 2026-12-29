@@ -78,7 +78,7 @@ final class ArazOrgMarketingTest extends TestCase
         $this->change('brand','approve',['checked'=>'1'])->assertForbidden();
         $this->change('d02','save')->assertForbidden();
         $this->actingAs($this->owner);
-        foreach (['brand','template','d02','d03','d05','d01'] as $item) {
+        foreach (['brand','template','d02','d03','d05','d01','s02'] as $item) {
             $page=$this->get($this->url($item))->assertOk()->assertSee('id="sn-marketing"',false);
             self::assertStringContainsString('no-store',$page->headers->get('Cache-Control'));
         }
@@ -127,7 +127,7 @@ final class ArazOrgMarketingTest extends TestCase
     {
         $this->approve('brand');
         $this->approve('template');
-        foreach (['d02','d03'] as $id) {
+        foreach (['d02','d03','s02'] as $id) {
             $this->change($id,'approve',['checked'=>'1'])->assertSessionHasErrors('marketing');
         }
         // Two real, distinct 1x1 PNG files. File metadata and content both have to be valid.
@@ -145,6 +145,7 @@ final class ArazOrgMarketingTest extends TestCase
         $hash=hash('sha256',base64_decode($images[0],true));
         self::assertSame($hash,$assets[0]['hash']);
         $this->approve('d03');
+        self::assertSame('waiting',$this->row('s03')['status']);
         $url=$this->url('d03',['asset'=>$hash]);
         $this->get($url)->assertOk()->assertHeader('Content-Type','image/png')->assertHeader('X-Content-Type-Options','nosniff');
         $this->get($this->url('d02',['asset'=>$hash]))->assertNotFound();
@@ -164,7 +165,7 @@ final class ArazOrgMarketingTest extends TestCase
         foreach (['brand','template','d05'] as $id) $this->approve($id);
         $row=$this->row('d05');
         $version=$row['version'];
-        $link=Marketing::link($row['data'],'d05',$version);
+        $link=Marketing::link($row['data'],'d05',$row['content']);
         self::assertStringContainsString('utm_source=linkedin',$link);
         $this->change('d05','measure',['stats'=>$stats])->assertSessionHasNoErrors();
         $saved=$this->board->read()['marketing']['results']['d05'];
@@ -172,13 +173,34 @@ final class ArazOrgMarketingTest extends TestCase
         self::assertEquals($stats,$saved['values']);
         self::assertSame('approved',$this->row('d05')['status']);
         $this->get($this->url('d05'))->assertOk();
+        $stats['margin']=-200;
+        $this->change('d05','measure',['stats'=>$stats])->assertSessionHasNoErrors();
         $this->change('d05','save',['caption'=>'نسخه ویرایش شده']+$this->fields('d05'))->assertSessionHasNoErrors();
         $new=$this->row('d05');
         self::assertSame('waiting',$new['status']);
         self::assertNotSame($version,$new['version']);
-        self::assertNotSame($link,Marketing::link($new['data'],'d05',$new['version']));
+        self::assertNotSame($link,Marketing::link($new['data'],'d05',$new['content']));
         $this->change('d05','measure',['stats'=>$stats])->assertSessionHasErrors('marketing');
         self::assertSame([],$this->board->read()['jobs']);
+        Http::assertNothingSent();
+    }
+
+    public function test_duplicate_and_new_assignments_cannot_carry_owner_approval(): void
+    {
+        foreach (['brand','template','d05'] as $id) $this->approve($id);
+        $this->change('d05','clone',['date'=>'2027-02-01'])->assertSessionHasNoErrors();
+        $s=$this->board->read();
+        $id=array_key_first($s['marketing']['extra']);
+        self::assertSame('waiting',$this->row($id)['status']);
+        $this->change($id,'assign')->assertSessionHasErrors('marketing');
+        $this->board->transact(fn(&$s)=>Board::edit($s,['action'=>'start']));
+        $this->change($id,'assign')->assertSessionHasNoErrors();
+        $this->change($id,'assign')->assertSessionHasErrors('marketing');
+        self::assertSame(['social','media'],array_column($this->board->read()['jobs'],'role'));
+        self::assertSame('waiting',$this->row($id)['status']);
+        $this->change($id,'rejected',['note'=>'بازنویسی شود'])->assertSessionHasNoErrors();
+        $this->change($id,'approve',['checked'=>1])->assertSessionHasErrors('marketing');
+        $this->get($this->url($id))->assertOk()->assertSee('بازنویسی شود');
         Http::assertNothingSent();
     }
 

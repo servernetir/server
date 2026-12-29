@@ -18,7 +18,7 @@ final class Marketing
     ];
     public const TONES = ['warm'=>'صمیمی و حرفه‌ای','precise'=>'فنی و رسمی','simple'=>'ساده و آموزشی'];
     public const LAYOUTS = ['demo'=>'نمای درشت محصول','steps'=>'راهنمای مرحله‌ای','type'=>'تیتر و فضای خلوت'];
-    public const TYPES = ['ops'=>'کار داخلی','slide'=>'اسلاید','reel'=>'ریلز','linkedin'=>'یادداشت'];
+    public const TYPES = ['ops'=>'کار داخلی','story'=>'استوری','slide'=>'اسلاید','reel'=>'ریلز','linkedin'=>'یادداشت'];
     public const CHANNELS = ['instagram'=>'اینستاگرام','linkedin'=>'لینکدین','telegram'=>'تلگرام','facebook'=>'فیسبوک','x'=>'ایکس'];
     public const TAGS = [
         'voice'=>['friendly'=>'خودمانی‌تر','formal'=>'رسمی‌تر'],
@@ -35,7 +35,31 @@ final class Marketing
 
     public static function items(array $s): array
     {
-        $items=self::OPTIONS+self::seeds()+($s['marketing']['extra']??[]);
+        $seeds=self::seeds();
+        $items=self::OPTIONS+$seeds;
+        foreach ([
+            '02'=>'فکر می‌کنی این تصویر روی چه دستگاهی ساخته شده؟',
+            '03'=>'موقع انتخاب کارت، اول سراغ کدام مشخصات می‌روی؟',
+            '04'=>'تا حالا وسط ساخت تصویر، حافظهٔ کارتت پر شده؟',
+            '06'=>'قبل از پایان پروژه، خروجی و گردش‌کارت را ذخیره کردی؟',
+            '08'=>'اولین چیزی که در نوت‌بوک خودت اجرا می‌کنی چیست؟',
+            '09'=>'محیط تست تو بیشتر به حافظه نیاز دارد یا پردازنده؟',
+            '10'=>'شارژ حساب و هزینهٔ مصرف چه فرقی دارند؟',
+            '12'=>'با تغییر ابعاد همین تصویر، مصرف حافظه چه تغییری می‌کند؟',
+            '15'=>'دوست داری کدام بخش اجرای تصویر را از نزدیک ببینی؟',
+            '16'=>'پیش از شروع پروژه، مهم‌ترین سؤال تو چیست؟',
+            '17'=>'برای بررسی نسخهٔ تازه، چند ساعت محیط تست لازم داری؟',
+            '19'=>'اگر کارت اول موجود نبود، چطور گزینهٔ دوم را انتخاب می‌کنی؟',
+            '22'=>'اول خروجی را ببینی یا مراحل کار را؟',
+            '23'=>'مدل، ابعاد، حافظه یا زمان اجرا؟ کدام را ثبت می‌کنی؟',
+            '24'=>'دربارهٔ اجرای دوبارهٔ پروژه چه سؤالی داری؟',
+            '25'=>'محیط تستت چند ساعت در ماه روشن می‌ماند؟',
+        ] as $day=>$question) {
+            $items['s'.$day]=array_replace($seeds['d'.$day],['kind'=>'story','channel'=>'instagram','locale'=>'fa',
+                'owner'=>'نیلا و درسا','title'=>$question,'caption'=>$question,'cta'=>'جزئیات را ببین',
+                'body'=>'یک قاب عمودی، یک پرسش و لینک مستقل. هم‌رنگ پست اصلی باشد و پاسخ مخاطب را بازنشر نکنید.']);
+        }
+        $items+=($s['marketing']['extra']??[]);
         foreach ($items as $k=>&$v) {
             $fields=isset(self::OPTIONS[$k])?array_keys(self::OPTIONS[$k]):self::POSTS;
             $v=array_replace($v,array_intersect_key($s['marketing']['rows'][$k]['data']??[],array_flip($fields)));
@@ -49,6 +73,7 @@ final class Marketing
     {
         $view=__DIR__.'/../../../resources/views/admin/araz-marketing.blade.php';
         $edition=[self::EDITION,hash_file('sha256',__FILE__),hash_file('sha256',$view)];
+        abort_unless($edition[1] && $edition[2],503);
         $out=[];
         foreach (self::items($s) as $key=>$v) {
             $r=$s['marketing']['rows'][$key]??[];
@@ -116,7 +141,7 @@ final class Marketing
         if ($id && isset($row[$id])) {
             $v=$row[$id];
             $out['assignment']=['format'=>$v['kind'],'channel'=>$v['channel'],'product'=>$v['product'],'language'=>$v['locale'],
-                'topic'=>self::seeds()[$id]['title']??'معرفی کاربرد محصول در یک پروژه واقعی'];
+                'topic'=>self::items([])[$id]['title']??'معرفی کاربرد محصول در یک پروژه واقعی'];
         }
         return $out;
     }
@@ -129,7 +154,7 @@ final class Marketing
             'palette'=>['sometimes',Rule::in(array_keys(self::PALETTES)),'string'],
             'tone'=>['sometimes',Rule::in(array_keys(self::TONES)),'string'],
             'layout'=>['sometimes',Rule::in(array_keys(self::LAYOUTS)),'string'],
-            'kind'=>'sometimes|string|in:slide,reel,linkedin','title'=>'sometimes|required|string|max:120',
+            'kind'=>'sometimes|string|in:slide,reel,story,linkedin','title'=>'sometimes|required|string|max:120',
             'caption'=>'sometimes|required|string|max:1900','cta'=>'sometimes|required|string|max:160',
             'channel'=>['sometimes','string',Rule::in(array_keys(self::CHANNELS))],
             'locale'=>'sometimes|string|in:fa,en,tr,az,ru,fr,ar','product'=>'sometimes|string|in:gpu,vps',
@@ -138,6 +163,7 @@ final class Marketing
             'checked'=>'sometimes|accepted','clear'=>'sometimes|accepted',
             'media'=>'sometimes|array|max:6','media.*'=>'file|mimetypes:image/jpeg,image/png,video/mp4|max:16384',
             'stats'=>'sometimes|array|max:6','stats.*'=>'nullable|integer|between:0,100000000000',
+            'stats.margin'=>'nullable|integer|between:-100000000000,100000000000',
         ];
     }
 
@@ -275,10 +301,11 @@ final class Marketing
                     $assets=$v['assets']??[];
                     $video=count(array_filter($assets,fn($a)=>$a['mime']==='video/mp4'));
                     self::check(match ($v['kind']) {
+                        'story'=>count($assets)===1,
                         'reel'=>count($assets)===1 && $video===1,
                         'slide'=>count($assets)>=2 && $video===0,
                         default=>$video===0 || count($assets)===1,
-                    },'ریلز یک ویدیو و پست اسلایدی حداقل دو تصویر نهایی لازم دارد.');
+                    },'استوری یک فایل، ریلز یک ویدیو و پست اسلایدی حداقل دو تصویر نهایی لازم دارد.');
                     foreach ($assets as $a) {
                         $path=self::mediaPath($board,$a['hash']);
                         self::check(is_file($path) && hash_file('sha256',$path)===$a['hash'],'فایل موجود نیست یا تغییر کرده است.');

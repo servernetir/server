@@ -3,7 +3,7 @@
 @section('nav_araz_organization','on')
 @section('head')
 <style>
-#sn-marketing{--mk:var(--sn-ink,#57e6d3);--f:var(--text);--br:var(--line2);--sub:var(--muted);container:marketing/inline-size;color:var(--f);text-align:start;font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+#sn-marketing{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;--mk:var(--sn-ink,#57e6d3);--f:var(--text);--br:var(--line2);--sub:var(--muted);container:marketing/inline-size;color:var(--f);text-align:start;font-size:14px;line-height:1.9;overflow-wrap:anywhere}
 #sn-marketing *{min-width:0;box-sizing:border-box}
 #sn-marketing :is(h2,h3,p,form,figure,dl,dd){margin:0}
 #sn-marketing h2{font-size:21px;line-height:1.65}
@@ -24,7 +24,7 @@
 #sn-marketing .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
 #sn-marketing .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 #sn-marketing .boxm{background:var(--surface);border:1px solid var(--br);border-radius:18px;padding:18px}
-#sn-marketing .stack{display:grid;gap:13px;align-content:start}
+#sn-marketing .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start}
 #sn-marketing .flag{display:inline-flex;gap:6px;align-items:center;border-radius:20px;padding:3px 11px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:12px;font-weight:600;color:var(--sub)}
 #sn-marketing .flag:is(.approved,.done){color:var(--sn-ok,#40c79d)}
 #sn-marketing .flag:is(.changes,.stale,.withdrawn,.rejected){color:var(--sn-warn,#eb9b49)}
@@ -47,6 +47,9 @@
 #sn-marketing .engine{display:flex;gap:9px;justify-content:center;align-items:center;padding:16px 0;direction:ltr}
 #sn-marketing .engine i{display:block;height:74px;width:23%;background:repeating-linear-gradient(90deg,transparent 0 6px,color-mix(in srgb,var(--accent) 31%,transparent) 6px 8px);border:2px solid var(--accent);border-radius:8px;transform:skewY(-13deg);box-shadow:5px 6px 0 color-mix(in srgb,var(--accent) 26%,transparent)}
 #sn-marketing .engine b{background:var(--accent);color:var(--paper);padding:8px 13px;border-radius:9px;transform:skewY(-13deg);font:800 21px Arial}
+#sn-marketing .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#sn-marketing .sample{display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;text-align:center;padding:11px 6px;border-radius:10px;font-size:12px;border:1px solid var(--br)}
+#sn-marketing .sample i{font-style:normal;display:inline-block;font-size:13px;font-weight:bold}
 #sn-marketing .swatch{flex:1;padding:13px 8px;text-align:center;border-radius:11px;border:1px solid var(--br);font:700 13px monospace}
 #sn-marketing .check{display:flex;align-items:start;gap:9px;font-size:13px}
 #sn-marketing input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--mk);flex:none;margin-top:3px}
@@ -151,9 +154,20 @@
                 @if($item==='brand')
                     <div class="rowm" dir="ltr">@foreach([$paper,$accent,$ink] as $i=>$color)<bdi class="swatch" style="background:{{ $color }};color:{{ $i===0?$ink:$paper }}">{{ $color }}</bdi>@endforeach</div>
                     <p>{{ $palette }} · لحن {{ $class::TONES[$brand['tone']] }}</p>
+                    <div class="choices">
+                        @foreach($class::PALETTES as $pk=>$colors)
+                            <div class="sample" style="background:{{ $colors[1] }};color:{{ $colors[3] }}"><i style="color:{{ $colors[2] }}">ServerNet</i>{{ $colors[0] }}</div>
+                        @endforeach
+                    </div>
+                    <p class="slim">{{ ['warm'=>'برای ایدهٔ بعدی‌ات، اول ببین چقدر حافظه لازم داری.','precise'=>'پیش از انتخاب پردازنده، بیشینهٔ مصرف حافظهٔ مدل را اندازه بگیرید.','simple'=>'اول اندازهٔ تصویر را مشخص کنید. بعد کارت مناسب را انتخاب کنید.'][$brand['tone']] }}</p>
                     <p class="sm">نمونهٔ پیشنهادی برای شبکه‌های اجتماعی است. هیچ تغییری در برند اصلی سایت ایجاد نمی‌کند.</p>
                 @elseif($item==='template')
                     <p>{{ $class::LAYOUTS[$layout] }} · {{ $palette }}</p>
+                    <div class="choices">
+                        @foreach($class::LAYOUTS as $lk=>$label)
+                            <div class="sample" style="background:{{ $paper }};color:{{ $ink }}"><i dir="ltr" style="color:{{ $accent }}">{{ ['demo'=>'▤ GPU ▤','type'=>'Aa','steps'=>'01 · 02 · 03'][$lk] }}</i>{{ $label }}</div>
+                        @endforeach
+                    </div>
                     <p class="sm">قالب پایه برای کاور است. فایل و برش نهایی هر شبکه را جدا بررسی می‌کنید.</p>
                 @else
                     <p class="sm">پیش‌نمایش کاور پیشنهادی · فایل نهایی را جداگانه بررسی کنید.</p>
@@ -180,7 +194,7 @@
             @endif
             @if($format!=='ops')
                 <details>
-                    <summary>ویرایش و ذخیرهٔ نسخهٔ تازه</summary>
+                    <summary>{{ $item==='brand'?'انتخاب رنگ و لحن دیگر':($item==='template'?'تغییر چیدمان قالب':'ویرایش متن، مقصد و فایل‌ها') }}</summary>
                     <form class="stack" method="post" action="{{ $post }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="action" value="marketing"><input type="hidden" name="item" value="{{ $item }}"><input type="hidden" name="version" value="{{ $stamp }}">
@@ -208,10 +222,10 @@
                             </div>
                             <label>روز پیشنهادی به میلادی<input type="date" name="date" required value="{{ $v['date'] }}"></label>
                             <label>جایگزینی تمام پیوست‌ها<input type="file" name="media[]" accept="image/jpeg,image/png,video/mp4" multiple></label>
-                            <small>حداکثر ۶ فایل با رعایت محدودیت وب‌سرور. برای ریلز یک MP4، برای اسلاید حداقل دو تصویر JPG یا PNG به ترتیب نمایش. یادداشت می‌تواند بدون تصویر باشد. فایل‌های قبلی در فضای خصوصی باقی می‌مانند.</small>
+                            <small>حداکثر ۶ فایل با رعایت محدودیت وب‌سرور. استوری یک فایل، برای ریلز یک MP4، برای اسلاید حداقل دو تصویر JPG یا PNG به ترتیب نمایش. یادداشت می‌تواند بدون تصویر باشد. فایل‌های قبلی در فضای خصوصی باقی می‌مانند. حداکثر حجم هر فایل در این صفحه {{ ini_get('upload_max_filesize') }} است، تا سقف ۱۶ مگابایت.</small>
                             @if(!empty($v['assets']))<label class="check"><input type="checkbox" name="clear" value="1">برداشتن همهٔ فایل‌ها از نسخهٔ جدید</label>@endif
                         @endif
-                        <small>با ذخیره، این نسخه و تأییدهای وابسته به آن دوباره بررسی می‌شوند. تغییر ذخیره‌نشده در تأیید دخالت ندارد.</small>
+                        <small>با ذخیره، این نسخه و تأییدهای وابسته به آن دوباره بررسی می‌شوند. تأیید فقط برای نسخهٔ ذخیره‌شده است.</small>
                         <button name="op" value="save">ذخیره برای بازبینی</button>
                     </form>
                 </details>
@@ -241,7 +255,7 @@
                         <input type="hidden" name="action" value="marketing"><input type="hidden" name="item" value="{{ $item }}"><input type="hidden" name="version" value="{{ $stamp }}">
                         <div>
                             <label>نظر خصوصی شما<textarea name="note" maxlength="400" placeholder="مثلاً فضای خالی بیشتر شود و متن رسمی‌تر باشد."></textarea></label>
-                            <p class="sm">فقط انتخاب‌های زیر برای پیشنهادهای بعدی نیلا و درسا استفاده می‌شوند. یادداشت شخصی در کنسول می‌ماند.</p>
+                            <p class="sm">از برچسب‌ها برای بیان نتیجهٔ مطلوب استفاده کنید. فقط انتخاب‌های زیر برای پیشنهادهای بعدی نیلا و درسا استفاده می‌شوند. یادداشت شخصی در کنسول می‌ماند.</p>
                         </div>
                         <div class="group">
                         @foreach($class::TAGS as $group=>$choices)
@@ -262,7 +276,7 @@
                         @endif
                     </form>
                 @endif
-                <small>این بخش فقط برای خروجی آراز است. تأیید، انتشار یا خرید رسانه انجام نمی‌دهد و خودکار برداشته نمی‌شود.</small>
+                <small>این بخش فقط برای خروجی آراز است. پس از تأیید هم چیزی منتشر یا خریداری نمی‌شود. الزام تأیید دستی تاریخ انقضا ندارد.</small>
             </section>
             @if($isPost)
                 <section class="boxm stack">
@@ -292,7 +306,7 @@
         </div>
     </div>
     <section class="boxm stack" id="mk-calendar">
-        <div class="rowm between"><h2>تقویم محتوا</h2><p class="sm">{{ fa_num(count($posts)) }} پیش‌نویس پست · {{ fa_num(count($calendar)-count($posts)) }} کار داخلی · زمان تهران</p></div>
+        <div class="rowm between"><h2>تقویم محتوا</h2><p class="sm">{{ fa_num(count($posts)) }} محتوا شامل پست و استوری · {{ fa_num(count($calendar)-count($posts)) }} کار داخلی · زمان تهران</p></div>
         <p class="sm">تاریخ‌ها برای برنامه‌ریزی‌اند. زمان‌بندی خودکار انتشار خاموش است. هر کارت را برای دیدن متن و ثبت نظر باز کنید.</p>
         <div class="calendar">
         @foreach($calendar as $id=>$card)
@@ -323,7 +337,7 @@
             <form class="stack" method="post" action="{{ $post }}">@csrf
                 <input type="hidden" name="action" value="marketing"><input type="hidden" name="item" value="{{ $item }}"><input type="hidden" name="version" value="{{ $stamp }}">
                 <p class="sm">هر مشتری را فقط یک بار، با اولین سرویس تحویل‌شده و هزینهٔ مصرف پس از برگشت، در هفت روز پس از آخرین کلیک قابل تطبیق بشمارید. شارژ کیف پول و تمدید را حذف کنید. اعداد تجمعی را جایگزین کنید.</p>
-                <div class="group">@foreach($class::METRICS as $field=>$title)<label>{{ $title }}<input type="number" dir="ltr" min="0" max="100000000000" name="stats[{{ $field }}]" value="{{ $stored[$field]??'' }}" placeholder="نامعلوم"></label>@endforeach</div>
+                <div class="group">@foreach($class::METRICS as $field=>$title)<label>{{ $title }}<input type="number" dir="ltr" min="{{ $field==='margin'?-100000000000:0 }}" max="100000000000" name="stats[{{ $field }}]" value="{{ $stored[$field]??'' }}" placeholder="نامعلوم"></label>@endforeach</div>
                 <button name="op" value="measure">ثبت گزارش این پست بدون تغییر حساب مالی</button>
             </form>
         </details>
