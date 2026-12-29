@@ -1716,6 +1716,18 @@ class AezaClient implements CloudProvider
         $productId = $spec['plan_ref'];
         $productId = is_numeric($productId) ? (int) $productId : $productId;
 
+        if (AezaSalesBudget::enabled()) {
+            try {
+                $catalog = $this->fetchCatalog();
+                $account = $this->req('GET', '/accounts/me', [], self::BASE_V2);
+                $claimed = AezaSalesBudget::claim($spec, $catalog, $account);
+            } catch (\Throwable) { $claimed = false; }
+            if (!$claimed) {
+                return ['ok'=>false, 'manual'=>true,
+                    'message'=>'موجودی آزاد، مشخصات پلن یا رسید سفارش پیشین تأیید نشد. خرید جدیدی انجام نشد.'] + $fail;
+            }
+        }
+
         $r = $this->req('POST', '/'.self::ORDERS_PATH, [
             'method' => 'balance',           // از موجودیِ حسابِ ما کم شود
             'orders' => [[
