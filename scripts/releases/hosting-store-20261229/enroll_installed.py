@@ -22,16 +22,16 @@ RELEASE = 'hosting-store-20261229'
 NEW = {RELEASE + '-profile.json', 'hosting_store_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "4b1148f4970666cfd6f06dc43531a0c39b00043b0a3475cc3072424900819c25",
-    "transaction.py": "3f7b36b5841f1db738dab2982ca99b8072944b43050273587033bf9e66b15f57",
-    "release_operator.py": "806aeb673eee56cae7bcff2fcc590dcdfd4141034a58cbc24d3d21d1b193805d"
+    "bundle.py": "950ca74b03fbe90f99504821ce85e198a38bd4d5c21baf7c3e6f3d0eecd65b53",
+    "transaction.py": "851d8b52db79cb44637572feb7c5aa2423c032e29380610c188f33b2eb058bd4",
+    "release_operator.py": "b8699a2caff28599fd3ac4f24f0c27f6b6447a05648da786b642d007c597c692"
 }
 AFTER = {
-    "hosting-store-20261229-profile.json": "35cba86505042244c34f635928f533b8d417935b1733c58a7031015af4ca23fc",
-    "hosting_store_scope.py": "c4dad52463106fbebdcf3e78163029f270d52a734b94b2e9033ec412971434ab",
-    "bundle.py": "7be014bec0c10adae1b32a0b4e5b1f6b1f92bad075a17341c5b62b73223713df",
-    "transaction.py": "ce7866275688eab24b5875463147f2c7a4d69c819a1db74500e741c93cb65201",
-    "release_operator.py": "6623f78e0b9bf8eaa0916804056eaf8621703ca85d055428a6fe9680fa7f7bb1"
+    "hosting-store-20261229-profile.json": "dc5ff3175915540a7eb914c26e175607bc0169c71fec7a0f71a0f79b6eac0112",
+    "hosting_store_scope.py": "6b78a1c84e51abf565f52d6ca24a5a2cf9dd410b1441539ca84953adb226ea32",
+    "bundle.py": "9bf0cafdd60a188e9fcc86f5e03a2fa4789119a2ee28f9bb736b9649d1a0eb3c",
+    "transaction.py": "eb7bcfded3678ac6218c7c0be2116889df5c247d7270135fbc1ce4ec8d358225",
+    "release_operator.py": "f0f051da01c43000e6b5d32aeba8d7571e49c276bdb536a4c4e56e018b340324"
 }
 
 

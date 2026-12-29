@@ -107,6 +107,7 @@ import tool_labels_scope as tool_labels
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
+import robot_auction_scope as robot_auction
 import flow_health_scope as flow_health
 import birthday_live_scope as birthday_live
 import customer_crm_scope as customer_crm
@@ -277,6 +278,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        tool_accuracy.RELEASE,
                                        tool_insights.RELEASE,
                                        trading_vps.RELEASE,
+                                       robot_auction.RELEASE,
                                        flow_health.RELEASE,
                                        birthday_live.RELEASE,
                                        customer_crm.RELEASE,
