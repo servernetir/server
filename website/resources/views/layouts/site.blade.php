@@ -196,6 +196,19 @@
 @endif
 {{-- صفحه‌هایی مثل پنل که CSS اختصاصی دارند، از اینجا تزریق می‌کنند --}}
 @stack('head')
+@php
+    $salesGuide = ($atlasPublic || $isCompactMarket)
+        && !$impBar && request()->isMethod('GET')
+        && in_array(request()->getHost(), ['servernet.cloud', 'www.servernet.cloud'], true)
+        && ! $__env->hasSection('console') && ! $__env->hasSection('private_report')
+        && ! $__env->hasSection('noindex') && ! $__env->hasSection('faOnly')
+        ? \App\Support\SalesGuide::page(request()->getPathInfo(), $documentLocale)
+        : null;
+@endphp
+@if($salesGuide)
+<link rel="stylesheet" href="{{ asset_ver('assets/css/sales-guide.css') }}">
+<script src="{{ asset_ver('assets/js/sales-guide.js') }}" defer></script>
+@endif
 @if($atlasPublic)
 @include('partials.atlas-public-assets')
 @endif
@@ -302,6 +315,9 @@ if ($ids) {
 
 <main id="main">
     @yield('content')
+    @if($salesGuide)
+        @include('partials.sales-guide')
+    @endif
 </main>
 
 @if($isCompactMarket)
