@@ -1,0 +1,7 @@
+"""Pinned Urmia City SMS release."""
+from reception_desk_scope import matches
+
+RELEASE = 'urmia-otp-20261229'
+PROFILE_DIGEST = '67749000edf3894a1e26e9a80255273016db2d9b7ab12f295647cf3205750180'
+ROWS_DIGEST = 'b31475818d070dee9fd33e22ce13bf06045ebcf0acd5393da1a52fde852f189a'
+OVERLAYS_DIGEST = '129516ec79b556f32253e8718c1efc24fa0110e8940a45bebbdf6b599ff0aab8'
