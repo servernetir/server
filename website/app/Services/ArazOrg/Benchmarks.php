@@ -52,7 +52,46 @@ final class Benchmarks
             }
         }
 
+        $status['openrouter-models']='unavailable';
+        if (!blank($key)) {
+            try {
+                $reply=Http::acceptJson()->withoutRedirecting()->connectTimeout(4)->timeout(12)
+                    ->get(OpenRouterCatalog::BASE_URL.'/models');
+                if ($reply->ok() && strlen($reply->body())<=4_000_000) {
+                    $aliases=self::catalog($reply->json('data')??[]);
+                    if ($aliases && Cache::put(self::PREFIX.'catalog',['time'=>time(),'aliases'=>$aliases],36*3600))
+                        $status['openrouter-models']='updated';
+                }
+            } catch (\Throwable) { /* Keep an unexpired catalogue only. */ }
+        }
         return $status;
+    }
+
+    /** Only the catalog owner can map a route to its exact dated benchmark version. */
+    public static function catalog(array $rows): array
+    {
+        if (!array_is_list($rows) || count($rows)>5000) return [];
+        $aliases=$seen=[];
+        foreach ($rows as $row) {
+            $id=$row['id']??null;
+            $canonical=$row['canonical_slug']??null;
+            $pattern='~^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+$~D';
+            if (!is_string($id) || !preg_match($pattern,$id)) continue;
+            if (isset($seen[$id])) { unset($aliases[$id]); continue; }
+            $seen[$id]=true;
+            if (!is_string($canonical) || !preg_match($pattern,$canonical)
+                || explode('/',$id)[0]!==explode('/',$canonical)[0]) continue;
+            $aliases[$id]=['id'=>strtolower($canonical),'json'=>is_array($row['supported_parameters']??null)
+                && in_array('response_format',$row['supported_parameters'],true)];
+        }
+        return $aliases;
+    }
+
+    public static function aliases(): array
+    {
+        $data=Cache::get(self::PREFIX.'catalog');
+        $age=time()-($data['time']??0);
+        return $age>=0 && $age<36*3600 && is_array($data['aliases']??null) ? $data['aliases'] : [];
     }
 
     private static function fresh(int $at, int $now): bool
@@ -70,7 +109,7 @@ final class Benchmarks
             || !is_array($rows) || !array_is_list($rows) || count($rows) > 100) return null;
         $fields = array_merge(...array_values(self::WEIGHTS));
         unset($fields['design']);
-        $observations = [];
+        $observations = $seen = [];
         foreach ($rows as $item) {
             $id = $item['model_permaslug'] ?? null;
             if (($item['source'] ?? null) !== $feed || !is_string($id)
@@ -83,7 +122,9 @@ final class Benchmarks
                 foreach ($fields as $field=>$_) $columns[$field] = $field.'_index';
             }
             $id = strtolower($id);
-            if (isset($observations[$id])) return null; // No ambiguous cross-configuration join.
+            // Drop all rows of a duplicated configuration, retaining unrelated unique versions.
+            if (isset($seen[$id])) { unset($observations[$id]); continue; }
+            $seen[$id]=true;
             foreach ($columns as $field=>$column) {
                 $v = $item[$column] ?? null;
                 if ((is_float($v) || is_int($v)) && $v >= 0 && $v <= 100) {

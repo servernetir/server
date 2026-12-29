@@ -265,6 +265,18 @@
                             <dt>مصرف ثبت‌شده</dt><dd>{{ $number($r['tokens']) }} توکن</dd>
                             <dt>هزینه به تومان</dt><dd>{{ $number($r['cost_irt']) }}</dd>
                         </dl>
+                        <div class="feed">
+                            <b>تمرین بعدی</b>
+                            <p>{{ $r['coaching']['practice'] }}</p>
+                            @foreach(['owner_endorsed_lessons'=>'تأیید شما و آراز','reviewed_lessons'=>'انتخاب آراز'] as $group=>$source)
+                                @foreach($r['coaching'][$group] as $lesson)
+                                    <p><small>{{ $source }} · {{ $number($lesson['age_days']) }} روز پیش</small><br>{{ $lesson['practice'] }}</p>
+                                @endforeach
+                            @endforeach
+                            @foreach($r['coaching']['corrections'] as $tip)
+                                <p><small>برای اصلاح</small><br>{{ $tip }}</p>
+                            @endforeach
+                        </div>
                         @if(!empty($r['trends']))
                             <b>پایش منابع تخصصی</b>
                             @foreach($r['trends'] as $feed)
@@ -364,6 +376,19 @@
                         <dt>هزینه به تومان</dt><dd>{{ $number($job['cost_irt']) }}</dd>
                         <dt>امتیاز آراز از ۱۰</dt><dd>{{ $number($job['score'], 1) }}</dd>
                         <dt>ثبت در Brain</dt><dd>{{ $brainLabels[$job['brain']] ?? 'نامشخص' }}</dd>
+                        @foreach($teams[$job['id']] ?? [] as $child)
+                            <dt>{{ $child['name'] }}</dt><dd>{{ $labels[$child['state']] ?? 'نامشخص' }} · {{ $number($child['score'],1) }}</dd>
+                        @endforeach
+                        @foreach($job['assessments'] ?? [] as $turn)
+                            <dt>ارزیابی {{ $number($loop->iteration) }}</dt>
+                            <dd>{{ $number($turn['score'],1) }} از ۱۰ · {{ $labels[$turn['state']] ?? 'نامشخص' }}
+                                @if($turn['repeated']) · پاسخ تکراری @endif
+                                <br><small>{{ $number($turn['owner_lessons']) }} روش با تأیید شما و {{ $number($turn['reviewed_lessons']) }} روش از بازبینی آراز در اختیار مدیر بود.</small>
+                                @foreach($turn['gaps'] as $gap)
+                                    <br>{{ \App\Services\ArazOrg\Board::CORRECTIONS[$gap] ?? '' }}
+                                @endforeach
+                            </dd>
+                        @endforeach
                     </dl>
                     @if($job['answer'])
                         <div class="result"><b>{{ $job['role'] === 'auto' ? 'جمع‌بندی آراز' : 'گزارش '.$managerName }}</b><p dir="auto">{{ $job['answer'] }}</p></div>

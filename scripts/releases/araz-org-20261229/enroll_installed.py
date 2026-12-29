@@ -22,16 +22,16 @@ RELEASE = 'araz-org-20261229'
 NEW = {RELEASE + '-profile.json', 'araz_org_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "b3fa990c189d99a735c5125b332c81f89723c874ee89f4426f8e9cbe3fb6e3b9",
-    "transaction.py": "af0d1addbe1978b0684dc3a055d247940f9242bada5822250acf7d43701cbe50",
-    "release_operator.py": "da5ee4a52c618d93f9ddb6d32923b797c024481473647fe59ad59b11e7403a12"
+    "bundle.py": "e9e401a417cc04373d4fdb6a8d05eb237faddc62321f58db7f175d14427cad82",
+    "transaction.py": "b9fe9a3854f21101cbaf619f45c30f0692b9cae83067efd80053e62412305815",
+    "release_operator.py": "51dabf045b4661c2d1e8243c253ce74b9cfdfb6bc4900edbc1f45c30e59e9fa9"
 }
 AFTER = {
-    "bundle.py": "1b0a167011d0d7645e2e3acd643c28616bad269eab9f97bc695e97a66b2b9047",
-    "transaction.py": "d8cb38f1ac10cddef4c92c648be8b3c6c7456397c013c3cf65940a61c9df3dd7",
-    "release_operator.py": "affc851479c8ded08b048e28123a94b41c519e6ba3d70ad652271032f9105b4f",
-    "araz-org-20261229-profile.json": "bf929d8c8e6c3c36264129120bd6d5ad1a2c0d8f7800d757e230f679cdbe2c54",
-    "araz_org_scope.py": "d4230e357e5f86a63ec00a3fb2a5dbdecaea96dc9becdc343d2051ab23b1f738"
+    "bundle.py": "fb972a37577f1b21fe258d361a984d995b03cb956f4ab124ad4d0a10fe6c9cfc",
+    "transaction.py": "79d37aa6b61974eb840c3203a3dbbab22b91e5d91588670e42d8874b245db52b",
+    "release_operator.py": "11de849ab96219b2d45363e33b38fed027437eba9485f151a8766bca5b86190f",
+    "araz-org-20261229-profile.json": "43ee253bdde523c3eb910fd9973c4aa0bb4c1b2b14ffb7f8b51dafd4d183ebd2",
+    "araz_org_scope.py": "1b40b57a01f3efe865906eb9a3f375bf5a491c2893ae6efb17cb8a68c337ed01"
 }
 
 
@@ -108,6 +108,37 @@ def profiles(directory):
     return set(values)
 
 
+def replace(s, a, b):
+    require(s.count(a)==1, 'hook_anchor_changed')
+    return s.replace(a,b)
+
+
+def extend(name, raw):
+    "Clone only the selected Araz Infra hooks; original bytes remain in place."
+    lines=raw.decode().splitlines(keepends=True)
+    require(not any('araz_org' in line for line in lines), 'already enrolled '+name)
+    result=[]
+    counts=0
+    additions=[]
+    for i,line in enumerate(lines):
+        if 'araz_infra' in line and (line.startswith('import ') or line.startswith('    if ') or line.lstrip().startswith('araz_infra.RELEASE')):
+            stop=i+1
+            if line.startswith('    if '):
+                while stop<len(lines) and lines[stop].startswith('        '): stop+=1
+            block=''.join(lines[i:stop]).replace('araz_infra','araz_org')
+            result.append(block)
+            additions.append(block)
+            counts+=1
+        result.append(line)
+    require(counts=={'bundle.py':6,'transaction.py':2,'release_operator.py':2}[name],'hook drift '+name)
+    text=''.join(result)
+    original=text
+    for addition in additions:
+        original=replace(original,addition,'')
+    require(original.encode()==raw,'operator preservation failure')
+    return text.encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--commit', required=True)
@@ -131,12 +162,17 @@ def main():
     require(not stage.exists() and not backup.exists(), 'enrollment_attempt_exists_inspect_before_retry')
     stage.mkdir(mode=0o700)
 
-    # Fetch only the pinned new/changed files from the reviewed commit. Preserve
-    # every old profile, helper and delegation policy module byte for byte.
+    # The runtime catalogue may not include profiles merged but not yet deployed.
+    # Keep it byte-for-byte apart from the 10 reviewed Araz checks, pinned on both sides.
     for name in sorted(NEW | CHANGED):
-        data = subprocess.check_output(
-            ['git', '-C', str(HERE.parents[2]), 'show', args.commit + ':scripts/web-release-executor/' + name],
-            timeout=30)
+        if name in CHANGED:
+            original = (current / name).read_bytes()
+            require(sha(original) == BEFORE[name], 'live_source_changed')
+            data = extend(name, original)
+        else:
+            data = subprocess.check_output(
+                ['git', '-C', str(HERE.parents[2]), 'show', args.commit + ':scripts/web-release-executor/' + name],
+                timeout=30)
         require(len(data) <= 2*1024*1024, 'operator_source_too_large')
         put(stage / name, data, after[name])
 

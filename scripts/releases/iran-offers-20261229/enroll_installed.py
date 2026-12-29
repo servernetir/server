@@ -22,14 +22,14 @@ RELEASE = 'iran-offers-20261229'
 NEW = {RELEASE + '-profile.json', 'iran_offers_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "fb972a37577f1b21fe258d361a984d995b03cb956f4ab124ad4d0a10fe6c9cfc",
-    "transaction.py": "79d37aa6b61974eb840c3203a3dbbab22b91e5d91588670e42d8874b245db52b",
-    "release_operator.py": "11de849ab96219b2d45363e33b38fed027437eba9485f151a8766bca5b86190f"
+    "bundle.py": "ed42de0589da373171ca840f7e6acc3d0cad058e7065b63983297f195d0b03aa",
+    "transaction.py": "c9643b0ba020436ab9e0d557ade5969b9399aacb8b5c3f75d775c08bbd0cbad1",
+    "release_operator.py": "7b095830158d25aa27a7cae4ea2839b5ebea14afe14b38ce4ced447fb12f4c8e"
 }
 AFTER = {
-    "bundle.py": "0629809da0941c8d07d1ac4180a7ec3b65ed989155e0fba450541f32fb68b4b8",
-    "transaction.py": "274482beaddb6167cce01f62b8589979ef8f8c7f34414f3515d7ed4bc4e9441e",
-    "release_operator.py": "1defdc5ed72c025e09c659a3c0b8f79fced7f6e65ba1e9ab96c88cfd7a580b04",
+    "bundle.py": "b644bfce70f0a5fdce61e27dffbf1e3cb50cfd7f992731a1e855441a0cb17ab7",
+    "transaction.py": "d78f7e25e1fd2e2c21ccb9ef3a5640d72acbc6b70d0930e6e598f7572b080da1",
+    "release_operator.py": "b5fd9c60ae172f8a27f63ba269dc17b1dc12b7c5765b66232fecc2e9ea0eddfc",
     "iran-offers-20261229-profile.json": "a3e71a19d57f89f5f7707a2fdbeb3d1b32631b63a983aa10997bbbfe94f99b45",
     "iran_offers_scope.py": "47f4bfd5fa9212ea895e22ab5034cdeb623aa39e271769a276d8bbe116fe08b1"
 }

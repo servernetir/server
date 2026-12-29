@@ -25,6 +25,7 @@ class Models
     public function ranking(string $role, array $scores = []): array
     {
         $snapshot = app(Benchmarks::class)->snapshot();
+        $aliases = Benchmarks::aliases();
         $candidates = [];
         $standby = array_values(array_unique([
             ArazReply::MODELS[ArazReply::PRIMARY], ArazReply::MODELS[ArazReply::BACKUP], ...array_values(ArazReply::MODELS),
@@ -34,18 +35,21 @@ class Models
             $slug = $m->slug;
             $id = $m->upstream_model;
             if ($m->provider->slug === 'openai') $id = 'openai/'.$id;
+            if ($m->provider->slug === 'openrouter') $id=$aliases[$id]['id']??$id;
             $rank = Benchmarks::score($role, $id, $snapshot, $scores[$slug] ?? []);
-            $fallback = array_search($m->upstream_model, $standby, true);
+            $fallback = $m->provider->slug==='deepinfra' ? array_search($m->upstream_model, $standby, true) : false;
             if ($rank['score'] === null && $fallback === false) continue;
-            $candidates[] = [$m, $rank, $fallback === false ? PHP_INT_MAX : $fallback];
+            $weak = $rank['source']==='ServerNet' && $rank['score']<8.5;
+            $candidates[] = [$m, $rank, $fallback === false ? PHP_INT_MAX : $fallback, $weak,
+                $rank['as_of']!==null, $id];
         }
         usort($candidates, static fn($a, $b) =>
-            (($b[1]['score'] ?? -1) <=> ($a[1]['score'] ?? -1))
+            ($a[3] <=> $b[3]) ?: ($b[4] <=> $a[4]) ?: (($b[1]['score'] ?? -1) <=> ($a[1]['score'] ?? -1))
             ?: $a[2] <=> $b[2] ?: $a[0]->provider_priority <=> $b[0]->provider_priority ?: $a[0]->id <=> $b[0]->id);
         $result = [];
-        foreach ($candidates as [$m, $rank]) {
+        foreach ($candidates as [$m, $rank, , , , $version]) {
             if (!$this->quote($m)) continue;
-            $result[] = ['model'=>$m->slug] + $rank;
+            $result[] = ['model'=>$m->slug,'version'=>$version] + $rank;
             if (count($result) >= 8) break;
         }
 
@@ -81,12 +85,22 @@ class Models
         // Use the entire verified remaining context, with no additional team quota.
         $messages = [['role'=>'system','content'=>$system], ['role'=>'user','content'=>$input]];
         $payload = app(AiPayload::class);
-        $probe = $payload->prepare(['messages'=>$messages,'max_tokens'=>1], $m);
+        $options=['messages'=>$messages];
+        if ($m->provider->slug==='openrouter' && (Benchmarks::aliases()[$m->upstream_model]['json']??false)
+            && str_contains($system,'JSON') && (isset(json_decode($input,true)['draft']) || isset(json_decode($input,true)['available']))) {
+            $options['response_format']=['type'=>'json_object'];
+        }
+        $probe = $payload->prepare($options+['max_tokens'=>1], $m);
         $tier = $m->provider->slug === 'openai' ? OpenAiCatalog::CONTEXT_LIMIT : ($m->capabilities['pricing_context_limit'] ?? null);
         $window = min((int) ($m->context_tokens ?: PHP_INT_MAX), (int) ($tier ?: PHP_INT_MAX));
-        $limit = min($probe->outputCap, $window - $probe->maxInput);
+        $structured = $m->provider->slug==='deepinfra' && $m->upstream_model==='Qwen/Qwen4-35B-A3B';
+        $limit = min($probe->outputCap, $window - $probe->maxInput - ($structured ? 32 : 0));
         if ($limit < 1) throw new \RuntimeException('araz_context_full');
-        $body = $payload->prepare(['messages'=>$messages, 'max_tokens'=>$limit], $m)->body();
+        $body = $payload->prepare($options+['max_tokens'=>$limit], $m)->body();
+        if ($structured) {
+            $body['temperature']=0.1;
+            $body['chat_template_kwargs']=['enable_thinking'=>false];
+        }
         if ($m->provider->slug === 'openrouter') {
             $body['_servernet_max_price'] = [
                 'prompt'=>(string) BigDecimal::of($q->rIn)->dividedBy(1_000_000, 6),

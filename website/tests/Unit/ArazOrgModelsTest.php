@@ -27,7 +27,9 @@ final class ArazOrgModelsTest extends TestCase
             'data'=>[['source'=>'artificial-analysis','model_permaslug'=>'example/rating-v1',
                 'intelligence_index'=>74,'multilingual_index'=>74]],
         ];
-        Http::fake(['https://openrouter.ai/api/v1/benchmarks*'=>Http::sequence()
+        Http::fake(['https://openrouter.ai/api/v1/models'=>Http::response(['data'=>[
+            ['id'=>'example/rating','canonical_slug'=>'example/rating-v1','supported_parameters'=>['response_format']],
+        ]]),'https://openrouter.ai/api/v1/benchmarks*'=>Http::sequence()
             ->push($packet)->push([],503)->push([],503)->push([],503)]);
         $gateway = new Models;
         self::assertSame('updated',$gateway->refresh()['artificial-analysis']);
@@ -35,7 +37,8 @@ final class ArazOrgModelsTest extends TestCase
         $ranking = array_column($gateway->ranking('support'), null, 'model');
         self::assertSame(7.4,$ranking['score-test']['score']);
         self::assertSame('Artificial Analysis · OpenRouter',$ranking['score-test']['source']);
-        Http::assertSentCount(4);
+        Http::assertSentCount(6);
+        self::assertTrue(\App\Services\ArazOrg\Benchmarks::aliases()['example/rating']['json']);
     }
 
     public function test_non_customer_route_preserves_gateway_limits_and_measures_landed_cost(): void

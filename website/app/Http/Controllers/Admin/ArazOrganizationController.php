@@ -38,15 +38,22 @@ final class ArazOrganizationController
                 'tokens'=>$sum($rows,'tokens'),
                 'cost_irt'=>$sum($rows,'cost_irt'),
                 'trends'=>$trends->forRole($key),
+                'coaching'=>Board::coaching($s,$key),
             ];
         }
         unset($r);
         $local=fn($v)=>$v?Carbon::createFromTimestamp($v,'Asia/Tehran')->format('Y-m-d H:i'):null;
         $jobs=array_slice(array_reverse(array_values($s['jobs'])),0,50);
+        $teams=[];
+        foreach ($s['jobs'] as $child) {
+            if (!empty($child['parent'])) $teams[$child['parent']][]=[
+                'name'=>$roles[$child['role']]['name']??'—','state'=>$child['state'],'score'=>$child['score'],
+            ];
+        }
         $unresolved=array_filter($s['jobs'],fn($j)=>$j['state']==='unknown' && !isset($j['reconciled']));
         foreach ($unresolved as $j) if (!in_array($j['id'],array_column($jobs,'id'),true)) $jobs[]=$j;
         return response()->view('admin.araz-organization',[
-            'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],
+            'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],'teams'=>$teams,
             'showProfit'=>$request->query('profit')==='30',
             'ledger'=>$request->query('profit')==='30' ? Evidence::profitReport() : null,
             'lastTick'=>$local($s['last_tick']??null),'lastRefresh'=>$local($s['last_refresh']??null),

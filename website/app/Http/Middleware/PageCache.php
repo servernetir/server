@@ -51,6 +51,9 @@ class PageCache
     /** کلیدِ شمارهٔ نسل — bump یعنی ابطالِ آنیِ همهٔ صفحه‌های کش‌شده. */
     private const GEN_KEY = 'page:gen';
 
+    /** Marks the background request that renders a page again. */
+    private const REFRESH = 'page-cache-refresh';
+
     public function handle(Request $request, Closure $next): Response
     {
         if (! $this->eligible($request)) {
@@ -78,8 +81,23 @@ class PageCache
         $hit = $this->decodeCopy($hit);
         $hasCopy = $hit !== null;
 
-        if ($hasCopy && (int) ($hit['fresh_until'] ?? 0) >= time()) {
+        $freshUntil = (int) ($hit['fresh_until'] ?? 0);
+        if ($hasCopy && $freshUntil >= time()) {
             return $this->tag($this->serve($hit, $request), 'HIT');
+        }
+
+        /*
+        | Stale-while-revalidate: a copy that expired moments ago is answered at
+        | once and rendered again after this response has left, so nobody waits
+        | for the render. A price or content change still clears every copy at
+        | once (purge), and only one request refreshes a page at a time.
+        */
+        if ($hasCopy && ! $request->attributes->get(self::REFRESH)
+            && $freshUntil + (int) config('pagecache.stale_ttl', 0) >= time()
+            && $this->canFinishEarly()) {
+            $this->refreshAfterResponse($request, $key);
+
+            return $this->tag($this->serve($hit, $request), 'STALE');
         }
 
         // MISS یا کهنه — رندرِ تازه؛ اگر ۵xx شد و نسخهٔ سالمِ قبلی داریم، همان.
@@ -135,6 +153,44 @@ class PageCache
         }
 
         return $this->tag($response, 'MISS');
+    }
+
+    /** Without an early finish the visitor would wait for the refresh anyway. */
+    private function canFinishEarly(): bool
+    {
+        return function_exists('fastcgi_finish_request') || app()->runningUnitTests();
+    }
+
+    private function refreshAfterResponse(Request $request, string $key): void
+    {
+        try {
+            if (! Cache::store()->add($key.':refresh', 1, 30)) {
+                return; // another request is already rendering this page
+            }
+        } catch (\Throwable) {
+            return;
+        }
+
+        $url = $request->getUri();
+        $server = array_intersect_key($request->server->all(), array_flip([
+            'HTTP_HOST', 'HTTPS', 'SERVER_NAME', 'SERVER_PORT', 'SCRIPT_NAME', 'SCRIPT_FILENAME', 'PHP_SELF',
+            'REMOTE_ADDR', 'HTTP_X_FORWARDED_PROTO', 'HTTP_X_FORWARDED_HOST', 'HTTP_X_FORWARDED_PORT', 'HTTP_ACCEPT',
+        ]));
+
+        $done = false;
+        app()->terminating(function () use ($url, $server, &$done): void {
+            if ($done) {
+                return; // a long-lived application keeps its terminating callbacks
+            }
+            $done = true;
+            // The visitor's session is already saved; the refresh is a new guest.
+            if (app()->bound('session.store')) {
+                app('session.store')->flush();
+            }
+            $fresh = Request::create($url, 'GET', [], [], [], $server);
+            $fresh->attributes->set(self::REFRESH, true);
+            app(\Illuminate\Contracts\Http\Kernel::class)->handle($fresh);
+        });
     }
 
     /** Store only bounded public HTML, compressing the body at rest when possible. */
