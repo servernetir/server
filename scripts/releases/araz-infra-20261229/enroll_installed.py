@@ -22,14 +22,14 @@ RELEASE = 'araz-infra-20261229'
 NEW = {RELEASE + '-profile.json', 'araz_infra_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "e40175fdd565a1958dfa0a4ba8fb7cd5569e69acc8e614740852113485c8bea8",
-    "release_operator.py": "6cca6d0ebbf78a90e52f7d36694b0953e66edd31f1537f8293d344c06601a355",
-    "transaction.py": "775695c209492534cb9651ab9a3bb82344b8c185f2a76a1e2014bf773953d00c"
+    "bundle.py": "de86e6e035681cf58fde5d7ca224c04493448e7ebc8db3840fcfe0e0983e97dd",
+    "release_operator.py": "cfadbdcfab092f4c00c1ad74d551560fd7796b0ff845f81824e9f5b04630e8d3",
+    "transaction.py": "8a3be39f7e98cae5b90c275f3e473e46b3b3c5fef2a4c16e97f4c2c1f2bd81fd"
 }
 AFTER = {
-    "bundle.py": "647f597541699688c5f0842f42071323707ee4cc3108e6713b658183d8b345b5",
-    "transaction.py": "0c1738dd02e6b668883f4733df3fe4f5216ddfbf6500209900499ee00fa0204e",
-    "release_operator.py": "de34ef6918393afaa63aa483f5ed66596ea06c2e93daf1962a1e72c3d0a60203",
+    "bundle.py": "6caa485cfe9701636fd627c963f762e083b4846bf7769153985dc7a674b19893",
+    "transaction.py": "7e73c312e57d0fb3d135fc025454272d76baddc1c8a13cdbb1f5c711cb721dc3",
+    "release_operator.py": "7ccb634a12369d42402840661f3215c226d451ae3adb1dd1110379fb0388ac29",
     "araz-infra-20261229-profile.json": "6d13a12c51b65d199452a96ad6cc9e3afc7188fcef7675bf393d12a6f1cdf815",
     "araz_infra_scope.py": "dcff5136fd985199fc79bfe737c65ec813da5da722236c9d0f5a28e580fbc86e"
 }
