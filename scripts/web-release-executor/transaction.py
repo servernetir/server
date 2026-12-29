@@ -158,6 +158,7 @@ import studio_budget_scope as studio_budget
 import studio_expand_scope as studio_expand
 import studio_ops_scope as studio_ops
 import studio_laravel_scope as studio_laravel
+import hosting_quotes_scope as hosting_quotes
 import compute_guides_scope as compute_guides
 import vps_identity_scope as vps_identity
 import intl_crypto_vps_scope as intl_crypto_vps
@@ -464,6 +465,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_studio_ops_transaction_scope')
     if release == studio_laravel.RELEASE and not studio_laravel.matches(rows, studio_laravel.ROWS_DIGEST):
         raise ReleaseError('invalid_studio_laravel_transaction_scope')
+    if release == hosting_quotes.RELEASE and not hosting_quotes.matches(rows, hosting_quotes.ROWS_DIGEST):
+        raise ReleaseError('invalid_hosting_quotes_transaction_scope')
     if release == compute_guides.RELEASE and not compute_guides.matches(rows, compute_guides.ROWS_DIGEST):
         raise ReleaseError('invalid_compute_guides_transaction_scope')
     if release == vps_identity.RELEASE and not vps_identity.matches(rows, vps_identity.ROWS_DIGEST):
