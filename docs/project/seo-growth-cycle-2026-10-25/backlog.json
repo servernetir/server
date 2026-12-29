@@ -4338,6 +4338,22 @@
         "monitoring": "Review organic clicks after recrawl and paid activations separately. Recheck availability under normal load.",
         "rollback": "Keep operator and file backups. Recheck hashes and any subsequent releases. For each changed package needing rollback restore the exact attempt via the trusted operator, run paired activation with --phase before and verify both pools and HTTP.",
         "private_brain": "not_written_no_authorized_target"
+      },
+      {
+        "run_id": "growth-20261229-1644-owner-round-8",
+        "task_id": null,
+        "base_sha": "f86b97854c220236f0ddcd67b5aa8a03745d9eaa",
+        "release_pr": 1399,
+        "release_merge": "5028101cffb5307858451a0234c727ed2358f41f",
+        "release": "search-growth-20261229-r5",
+        "completed_at_utc": "2026-12-29T17:06:30Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Public page cache: progress markers of background jobs no longer clear it, and copies expired for less than ten minutes answer at once while one background render refreshes them. No numbered backlog task.",
+        "follow_up": "Page cache hit rate over a day, Ollama and ComfyUI hosting pages, missing ru/az/fr/ar /vps redirect, app server disk.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
