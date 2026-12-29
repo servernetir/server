@@ -124,6 +124,7 @@ $site = function (): void {
     | «پکیجِ نمایندگی که cPanelِ ساده تحویل می‌داد».
     */
     Route::get('/gpu', [\App\Http\Controllers\GpuController::class, 'show'])->name('gpu');
+    Route::get('/gpu/{card}', [\App\Http\Controllers\GpuCardController::class, 'show'])->whereIn('card', array_keys((array) config('gpu_cards')))->name('gpu.card');
     Route::post('/gpu/order', [\App\Http\Controllers\GpuOrderController::class, 'start'])->name('gpu.order')->middleware('throttle:12,1');
     /*
     | «نشان سرورنت» — موتورِ لینک‌سازیِ مشتری‌ها (ممیزی بک‌لینک ۲۵ اوت: لینکِ
