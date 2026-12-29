@@ -22,14 +22,14 @@ RELEASES = {'checkout-direct-20261229'}
 NEW = set(['checkout-direct-20261229-profile.json', 'checkout_direct_scope.py'])
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "transaction.py": "e36a2f8f2c9eacd435ee492c4bea27e2a5821afd8d3a1df3f9e2ea2e0460d1eb",
-    "bundle.py": "d7671b5b1c0a3312a27f9e21eeb0476fb7e7848863bba41a0ac1738059cb78ea",
-    "release_operator.py": "e395aa7cc5035dbbc2093df8865afd56e9cb2398583466d0b19e22823d17c0da"
+    "transaction.py": "8279b6966a2921f86dbd464477b581adccccf2a1ded6e3fa1e83124b67b333de",
+    "bundle.py": "47e4582b95d0b129225e4dbbb63fa59489718435dd72b2e5bc47e2e8ec958a57",
+    "release_operator.py": "0d8fe487e79b9244dda4f3cea410a1732c546a9440580963dff31994c31bbb25"
 }
 AFTER = {
-    "transaction.py": "863c1428155b5807b2e0eca8db5056614169bef33d02078705dcf5a908de5fae",
-    "bundle.py": "73e69991ef64e292d995f13529a2d1bba9db854bc2a89371b4e28767774a1402",
-    "release_operator.py": "c480110edcffb6dda0cda09943542d20435bf30303a8182cbdb7a481718cdb19",
+    "transaction.py": "189a953f1313487d6c7f13985e7c063bc53e79471f1e0b997067e08efefc41b7",
+    "bundle.py": "fd172afc6fc2129a07a59cbdc7a6389008440fce1fdb1b64026ca3c12a52e07e",
+    "release_operator.py": "b9ae7c8c4ee6d400c418faaec35096181b0a2edc57682472925561bcd12bf0ea",
     "checkout-direct-20261229-profile.json": "29f4337ba7283576e37185034e889b1576d7141fdb83583cd9127763dc53c99b",
     "checkout_direct_scope.py": "293278db933056830c05da70ef722c8e9c2b08f61c102c2aa5dd836db537cbb1"
 }
