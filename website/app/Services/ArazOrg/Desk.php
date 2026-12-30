@@ -288,7 +288,7 @@ final class Desk
             $activity[$r]['due']=$s['due'][$r]??null;
         }
         $cases=$activity['support']['fresh']?array_intersect_key($s['desk']['support'],['metrics'=>true,'cards'=>true]):null;
-        return ['flow'=>Flow::overview($s,$cases,$activity),'chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
+        return ['backupRoute'=>Director::degraded($s),'flow'=>Flow::overview($s,$cases,$activity),'chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
             'parts'=>$reports,'people'=>$roles,'monitor'=>$activity,'cases'=>$cases,'pulse'=>$s['last_tick']??0,
             'chatOpen'=>$s['active'] && !self::held($s,'auto') && (bool)array_filter(array_keys($roles),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))];
     }

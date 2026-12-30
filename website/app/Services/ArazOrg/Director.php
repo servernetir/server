@@ -53,9 +53,25 @@ final class Director
         return $result;
     }
 
+    public static function degraded(array $s): bool
+    {
+        $now=now()->timestamp;
+        if (($s['router_credit_until']??0)>$now) return true;
+        // A pair of missing receipts across different actors is a reason to route
+        // new work elsewhere. It cannot retroactively establish a billing failure.
+        $actors=[];
+        foreach ($s['jobs'] as $j) {
+            $call=$j['inflight']??[];
+            if ($j['state']!=='unknown' || ($call['at']??0)<=$now-3600 || $call['at']>$now
+                || !str_starts_with($call['model']??'','or-') || empty($call['actor'])) continue;
+            $actors[$call['actor']]=true;
+        }
+        return count($actors)>=2;
+    }
+
     private function top(array $s,string $role): array
     {
-        return $this->models->ranking($role,self::scores($s,$role))[0]
+        return $this->models->freshRanking($role,self::scores($s,$role),self::degraded($s))[0]
             ?? throw new RuntimeException('no_route');
     }
 
@@ -111,6 +127,10 @@ final class Director
             try {
                 $result = $job['role']==='auto' ? $this->coordinate($job) : $this->specialize($job);
             } catch (Throwable $e) {
+                $credit=$e->getMessage()==='araz_router_credit';
+                if ($credit) $this->board->transact(function (&$s) {
+                    $s['router_credit_until']=now()->timestamp+3600;
+                });
                 $preflight = in_array($e->getMessage(),['araz_route_unavailable','araz_context_full','araz_gateway_not_sent'],true)
                     || $e instanceof \App\Services\Ai\AiRequestException;
                 if ($preflight) $this->board->transact(function (&$s) use ($id) {
@@ -127,6 +147,7 @@ final class Director
                         'format'=>'خروجی قابل اعتبارسنجی نبود.'.($reason ? ' ['.$reason.']' : ''),
                         default=>'بررسی منبع یا تحلیل کامل نشد. وضعیت اتصال و مدل را بررسی کنید.',
                     }];
+                if ($credit) $result['review']='درگاه به دلیل اعتبار ناکافی درخواست را رد کرد. هزینه قطعی نیست و درخواست تکرار نمی‌شود. کارهای تازه تا یک ساعت از مسیرهای مجاز دیگر استفاده می‌کنند.';
                 if ($reason) $result['validation_reason']=$reason;
             }
             return $this->board->transact(function (&$s) use ($id,$result) {
@@ -340,6 +361,9 @@ final class Director
         }
         if (in_array($role,['social','media'],true)) {
             $context['creative']=Marketing::guidance($s,$job);
+            if (!empty($job['correction']) || !empty($s['jobs'][$job['parent']]['chat'])) {
+                $context['creative']['focus']='Present the deliverable first. Exclude unrelated editorial queue counts. Dates, visual specifications and hypothetical examples are not observations.';
+            }
             if (($s['marketing']['rows']['brand']['status']??null)==='changes' ||
                 ($s['marketing']['rows']['template']['status']??null)==='changes') {
                 $context['creative']['revision']='Pending owner review. Propose a restrained high-contrast dark datacenter cover with glass UI for story, feed, square and wide. Never claim approval or production.';
