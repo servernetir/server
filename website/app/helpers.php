@@ -7,7 +7,39 @@ if (! function_exists('lc')) {
      */
     function lc(array $item): mixed
     {
-        return $item[app()->getLocale()] ?? $item['en'] ?? $item['fa'] ?? null;
+        $locale = app()->getLocale();
+
+        if (isset($item[$locale])) {
+            return $item[$locale];
+        }
+
+        // A row without its own copy for this language: use the shared phrase list, else English.
+        return isset($item['en']) ? catalog_phrase($item['en'], $locale) : ($item['fa'] ?? null);
+    }
+}
+
+if (! function_exists('catalog_phrase')) {
+    /**
+     * Localize an English catalog value (text, or an array of texts) for the languages that have
+     * a `catalog-phrases` list. Text that is not on the list stays exactly as it is.
+     */
+    function catalog_phrase(mixed $value, string $locale): mixed
+    {
+        if (! in_array($locale, ['ru', 'az', 'fr', 'ar'], true)) {
+            return $value;
+        }
+
+        if (is_array($value)) {
+            return array_map(fn ($part) => catalog_phrase($part, $locale), $value);
+        }
+
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        $phrases = \Illuminate\Support\Facades\Lang::get('catalog-phrases', [], $locale, false);
+
+        return is_array($phrases) ? ($phrases[$value] ?? $value) : $value;
     }
 }
 
