@@ -117,7 +117,10 @@ final class Flow
                 if (count($work)<8) $work[]=['role'=>$role,'phase'=>$state,'at'=>$j['at'],'topic'=>mb_substr($j['brief'],0,82)];
             }
             if ($role==='media' && $state==='accepted' && ($j['finished']??0)>$now-7*86400 &&
-                !empty($j['gpu_review']) && ($j['resource']??null)!=='dismissed' && count($resources)<4) $resources[$id]=$j;
+                !empty($j['gpu_review']) && ($j['resource']??null)!=='dismissed' && count($resources)<4) {
+                $sample=$s['jobs'][$j['resource']['estimate']??'']['render_sample']??null;
+                $resources[$id]=['estimate_result'=>$sample]+$j;
+            }
             if ($state==='unknown' && !isset($j['reconciled'])) $alerts[]='رسید مصرف نامعلوم · '.(Roster::TEAM[$role][0]??'آراز');
             if ($j['parent']) continue;
             if ($state==='accepted') {

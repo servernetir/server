@@ -41,6 +41,21 @@
             <p>{{ $render['answer'] }}</p>
             @if(isset($render['resource']))
                 <p>درخواست بررسی به کاوه رسید. سقف پیشنهادی {{ fa_num($render['resource']['limit_minutes']) }} دقیقه و {{ fa_num(number_format($render['resource']['ceiling_irt'])) }} تومان است. هیچ منبعی رزرو نشده.</p>
+                @if($sample=$render['estimate_result']??null)
+                    <p>استعلام ComfyUI برای یک گزینه · {{ $ago($sample['at']) }} پیش
+                        @if(now()->timestamp-$sample['at']>=60) · نرخ و موجودی نیاز به استعلام دوباره دارند @endif
+                    </p>
+                    @if(isset($sample['base_irt']))
+                        <p>کارت {{ $sample['model'] }} · هزینهٔ پایهٔ ساعتی {{ fa_num(number_format($sample['hourly_irt'])) }} تومان · برای زمان انتخابی {{ fa_num(number_format($sample['base_irt'])) }} تومان</p>
+                        <p>{{ $sample['status']==='over'?'هزینهٔ پایه به‌تنهایی از سقف شما بیشتر است.':'مقایسهٔ قطعی با سقف شما هنوز ممکن نیست.' }}
+                            برآورد متناسب با دقیقه است. مالیات، گرد کردن صورتحساب، آماده‌سازی و زمان لازم برای توقف قطعی بررسی نشده‌اند.</p>
+                    @elseif($sample['status']==='no_capacity')
+                        <p>برای کارت {{ $sample['model'] }} در زمان بررسی ظرفیت آزاد گزارش نشد.</p>
+                    @else
+                        <p>نرخ و ظرفیت قابل تأیید نبود. هزینه را نامعلوم در نظر بگیرید.</p>
+                    @endif
+                    <small>این بررسی فقط برای پردازش سازگار با ComfyUI است. دسترسی به نرم‌افزارهای ادوبی و توقف خودکار صورتحساب فراهم نشده‌اند.</small>
+                @endif
             @else
                 <form action="{{ route('admin.araz-org.action') }}" method="post" class="row">
                     @csrf

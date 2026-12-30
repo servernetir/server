@@ -338,6 +338,16 @@ final class Director
         $role=$job['role'];
         $r=Roster::roles()[$role];
         $s=$this->board->read();
+        if ($role==='infra' && !empty($job['estimate_only']) && $job['attempts']===1) {
+            // Sample outside the board lock. Keep all quote details out of the model and Brain.
+            $sample=RenderEstimate::sample($job['limits']);
+            $this->board->transact(function (&$state) use ($job,$sample) {
+                $current=$state['jobs'][$job['id']]??[];
+                if ($current && $current['state']==='running' && $this->allowed($state,'infra')) {
+                    $state['jobs'][$job['id']]['render_sample']=$sample;
+                }
+            });
+        }
         $context=['goal'=>$job['brief'],'evidence'=>$this->evidence->collect($role)]+Desk::conversation($s,$job);
         if (!empty($job['estimate_only'])) $context['proposal_limits']=$job['limits'];
         if (!empty($job['periodic']) || !empty($job['signal']) || !empty($job['correction'])) {
