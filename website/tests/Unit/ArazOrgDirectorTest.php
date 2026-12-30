@@ -82,6 +82,62 @@ final class ArazOrgDirectorTest extends TestCase
         }
     }
 
+    public function test_private_support_draft_requires_all_case_checks_even_for_a_perfect_score(): void
+    {
+        $this->start();
+        $id=$this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>'برای تیکت پیش از خرید پیش‌نویس پاسخ بنویس. مشتری سرویس فعال ندارد.',
+            'request_id'=>(string)Str::uuid(),
+        ]));
+        $pass=['answers_request'=>true,'faithful'=>true,'feasible'=>true];
+        $grade=json_decode($this->report()[1],true);
+        $this->models->out=['{"roles":["support"]}','لطفاً از سرور خود تصویر بفرستید.',
+            json_encode($grade+['checks'=>['feasible'=>false]+$pass]),
+            'فعلاً خرید را توصیه نمی‌کنیم. ابتدا باید آزمون داخلی تأیید شود.',
+            json_encode($grade+['checks'=>$pass]),'پیش‌نویس اصلاح شد.'];
+        self::assertSame('delegated',$this->director->chatStep());
+        self::assertSame('revision',$this->director->chatStep());
+        $child=$this->board->read()['requests'][$id.'-support'];
+        $job=$this->board->read()['jobs'][$child];
+        self::assertContains('evidence',$job['gaps']);
+        self::assertLessThan(8.5,$job['score']);
+        self::assertSame('none',$job['brain']);
+        self::assertSame('accepted',$this->director->chatStep());
+        self::assertSame('accepted',$this->director->chatStep());
+        self::assertSame('idle',$this->director->chatStep());
+    }
+
+    public function test_missing_or_string_case_checks_do_not_pass_or_loop(): void
+    {
+        $this->start();
+        $id=$this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>'پاسخ تیکت مشتری را آماده کن.',
+            'mention'=>'support','request_id'=>(string)Str::uuid(),
+        ]));
+        $grade=json_decode($this->report()[1],true);
+        $this->models->out=[...$this->report(),'پیشنهاد دوم',json_encode($grade+[
+            'checks'=>['answers_request'=>true,'faithful'=>'true','feasible'=>true],
+        ])];
+        foreach (['revision','rejected','blocked','idle'] as $state) {
+            self::assertSame($state,$this->director->chatStep());
+        }
+        self::assertNull($this->board->read()['jobs'][$id]['answer']);
+    }
+
+    public function test_draft_addressed_to_the_manager_is_revised_even_if_reviewer_passes_it(): void
+    {
+        $this->start();
+        $this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>'پیش‌نویس پاسخ مشتری برای پیش از خرید',
+            'mention'=>'support','request_id'=>(string)Str::uuid(),
+        ]));
+        $grade=json_decode($this->report()[1],true);
+        $this->models->out=['آراز عزیز، به مشتری پیشنهاد بده منتظر بماند.',json_encode($grade+[
+            'checks'=>['answers_request'=>true,'faithful'=>true,'feasible'=>true],
+        ])];
+        self::assertSame('revision',$this->director->chatStep());
+    }
+
     public function test_fanout_revision_and_synthesis_are_idempotent(): void
     {
         $this->start();
