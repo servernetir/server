@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261230-1154-sales-acceptance",
-      "task_id": "G25",
-      "base_sha": "6f2775503a39cdd38c198bbde618046f062790b8",
-      "started_at_utc": "2026-12-30T12:08:29Z",
-      "lease_expires_at_utc": "2026-12-30T12:33:29Z",
-      "phase": "reconcile_production_acceptance",
-      "note": "Verify the installed guide and superseding GPU release. Reconcile read-only evidence after recovery. No new application deployment, ordering or payments."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1096,7 +1088,7 @@
         "id": "G25",
         "priority": "P1",
         "title": "Improve product discovery and verify paid fulfillment across seven locales",
-        "status": "sales_guide_installed_initial_checks_passed_gpu_installation_blocked",
+        "status": "sales_guide_and_gpu_language_verified_live_monitor_server_pressure",
         "depends_on": [],
         "acceptance": "Use existing local links and public offers, demonstrate automatic fulfillment using offline settlement tests, preserve manual or unavailable product restrictions and verify public release."
       }
@@ -4478,6 +4470,62 @@
         "follow_up": "English endpoint descriptions on /developers, two blog guide group titles, uncached render time, title lengths, app server disk.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261230-1154-sales-acceptance",
+        "task_id": "G25",
+        "base_sha": "6f2775503a39cdd38c198bbde618046f062790b8",
+        "started_at_utc": "2026-12-30T12:08:29Z",
+        "lease_expires_at_utc": "2026-12-30T12:33:29Z",
+        "phase": "reconcile_production_acceptance",
+        "note": "Verify the installed guide and superseding GPU release. Reconcile read-only evidence after recovery. No new application deployment, ordering or payments.",
+        "observation_started_at_utc": "2026-12-30T11:54:58Z",
+        "follows_run": "growth-20261229-1242-sales",
+        "guide_release_pr": 1388,
+        "guide_source": "2cfed8b9c2210b9fce5787c60eb4a8a5836c19b1",
+        "gpu_source_pr": 1390,
+        "gpu_source": "abc75d3f7b071fd8ec68e85988160ccbce5adb2d",
+        "gpu_live_release": "search-growth-20261230-gpu",
+        "gpu_live_source": "25242030d90625560d72e5ff68bfd5407b409bb9",
+        "storage_live_release": "iran-edge-20261230",
+        "storage_live_source": "ea632bde52bad4baae8ff018c6c3e145ec10d9bd",
+        "obsolete_release_pr": 1397,
+        "obsolete_release_state": "closed_unmerged",
+        "result": "sales_guide_and_gpu_language_verified_live_monitor_server_pressure",
+        "production_installed": true,
+        "production_verified": true,
+        "new_deployment": false,
+        "tests": {
+          "fulfillment_ci_run": 52532235180,
+          "fulfillment_ci_result": "five prior jobs rechecked from logs",
+          "fulfillment_tests": 481,
+          "fulfillment_assertions": 7755,
+          "guide_ci_run": 52527396233,
+          "guide_php_tests": 2,
+          "guide_php_assertions": 9152,
+          "guide_chromium_script": "passed in isolated CI",
+          "live_public_product_pages": 56,
+          "live_login_pages": 7,
+          "live_gpu_configurators": 7,
+          "storage_and_python_order_links": 140,
+          "locales": 7,
+          "payment_or_order_submissions": 0,
+          "live_provisioning_test": false,
+          "browser_preview": "local browser unavailable",
+          "queue_snapshot": "No pending or stale primary provisioning job, no unresolved paid service markers in sampled scopes.",
+          "uncached_examples": [
+            "fr/gpu",
+            "en/cloud/storage-box"
+          ],
+          "live_sales_assets_matched": 2,
+          "cache_prune": "Time-limited dry run did not finish. Only aggregate expiry sampled. No manual cache deletion."
+        },
+        "monitoring": "Evaluate capacity and preserve disk headroom. Continue separate organic click and activation tracking. Avoid broad live crawls during load spikes.",
+        "rollback": "Retain the active backups. Recheck all later releases and use only the correct operator attempt with before-state activation, both pools and HTTP verification. Do not apply #1397.",
+        "private_brain": "not_written_no_authorized_target",
+        "live_scope": "Production acceptance covers G25 guide and GPU language handoff on sampled pages. Separate testing is required for real payments and customer access.",
+        "search_baseline": "Internal domain report through 2026-12-27 predates rollout. No uplift attribution.",
+        "completed_at_utc": "2026-12-30T12:16:19Z"
       }
     ]
   }
