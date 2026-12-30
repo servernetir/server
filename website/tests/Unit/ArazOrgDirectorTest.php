@@ -135,7 +135,7 @@ final class ArazOrgDirectorTest extends TestCase
         $grade=json_decode($this->report()[1],true);
         $this->models->out=['{"roles":["support"]}','لطفاً از سرور خود تصویر بفرستید.',
             json_encode($grade+['checks'=>['feasible'=>false]+$pass]),
-            'فعلاً خرید را توصیه نمی‌کنیم. ابتدا باید آزمون داخلی تأیید شود.',
+            'متن مشتری سلام، فعلاً خرید را توصیه نمی‌کنیم. بررسی داخلی نمایش تصویر را روی نمونهٔ آزمایشی تأیید کنید.',
             json_encode($grade+['checks'=>$pass])];
         self::assertSame('delegated',$this->director->chatStep());
         self::assertSame('revision',$this->director->chatStep());
@@ -175,7 +175,7 @@ final class ArazOrgDirectorTest extends TestCase
             'mention'=>'support','request_id'=>(string)Str::uuid(),
         ]));
         $grade=json_decode($this->report()[1],true);
-        $this->models->out=['آراز عزیز، به مشتری پیشنهاد بده منتظر بماند.',json_encode($grade+[
+        $this->models->out=['متن مشتری آراز عزیز، به مشتری پیشنهاد بده منتظر بماند. بررسی داخلی مشاهدهٔ تصویر لازم است.',json_encode($grade+[
             'checks'=>['answers_request'=>true,'faithful'=>true,'feasible'=>true],
         ])];
         self::assertSame('revision',$this->director->chatStep());
@@ -208,7 +208,7 @@ final class ArazOrgDirectorTest extends TestCase
     public function test_ticket_queue_questions_and_case_work_are_distinct(): void
     {
         $m=new \ReflectionMethod(Director::class,'ticketDraft');
-        foreach (['چند تیکت بی‌پاسخ داریم؟','گزارش صف تیکت‌های منتظر پاسخ','تعداد تیکت فوری را بگو. پاسخی برای مشتری ننویس.','گزارش پیش‌نویس‌های منتظر تأیید تیکت'] as $q) self::assertFalse($m->invoke(null,$q),$q);
+        foreach (['چند تیکت بی‌پاسخ داریم؟','آمار تیکت‌های منتظر پاسخ را بده','گزارش صف تیکت‌های منتظر پاسخ','تعداد تیکت فوری را بگو. پاسخی برای مشتری ننویس.','گزارش پیش‌نویس‌های منتظر تأیید تیکت'] as $q) self::assertFalse($m->invoke(null,$q),$q);
         foreach (['لطفاً تیکت فوری را جواب بده','پیش‌نویس کوتاه برای مشتری بنویس','پاسخ تیکت مشتری را آماده کن.','تیکت‌ها را پاسخ بده','برای تیکت پیش‌نویس پاسخ بنویس.'] as $q) self::assertTrue($m->invoke(null,$q),$q);
     }
 
@@ -234,6 +234,22 @@ final class ArazOrgDirectorTest extends TestCase
         foreach (['delegated','accepted','accepted','idle'] as $state) self::assertSame($state,$this->director->chatStep());
         self::assertStringContainsString($copy,$this->board->read()['jobs'][$id]['answer']);
         self::assertSame(3,$this->models->calls);
+    }
+
+    public function test_infeasible_customer_test_cannot_pass_even_after_a_perfect_review(): void
+    {
+        $this->start();
+        $id=$this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>'مشتری سرویس فعال ندارد. پاسخ تیکت را بنویس.',
+            'mention'=>'support','request_id'=>(string)Str::uuid(),
+        ]));
+        $grade=json_decode($this->report()[1],true);
+        $this->models->out=['متن مشتری سلام، صفحه را باز کنید و تصویر بفرستید. بررسی داخلی اتصال را بسنجید.',json_encode($grade+[
+            'checks'=>['answers_request'=>true,'faithful'=>true,'feasible'=>true],
+        ])];
+        self::assertSame('revision',$this->director->chatStep());
+        $s=$this->board->read();
+        self::assertSame(['feasible'],$s['jobs'][$s['requests'][$id.'-support']]['case_gaps']);
     }
 
     public function test_fanout_revision_and_synthesis_are_idempotent(): void

@@ -91,7 +91,7 @@ final class Desk
                 break;
             }
             $out[]=['question'=>!empty($p['chat']) || !empty($p['correction'])?$p['brief']:'گزارش مدیر',
-                'response'=>mb_substr($p['answer'],0,1800)];
+                'response'=>mb_substr($p['answer'],0,1800)]+(!empty($p['verified_queue'])?['verified_queue'=>true]:[]);
             $id=$p['reply_to']??null;
         }
         return ['conversation'=>array_reverse($out)];

@@ -492,6 +492,10 @@ final class Director
             if ($lines) break;
         }
         if (empty($lines)) return ['state'=>'blocked','review'=>'برای بازنویسی، «پاسخ» را زیر پیام اصلی انتخاب کنید.'];
+        if (!empty($turn['verified_queue'])) {
+            return ['state'=>'accepted','answer'=>implode("\n",array_slice($lines,0,3)),
+                'verified_queue'=>true,'review'=>'گزیدهٔ همان آمار با اولویت‌های ثبت‌شده'];
+        }
         $source=implode("\n",$lines);
         $raw=$this->invoke($job,'araz',self::ARAZ
             .'The owner requests a restatement of one previous answer. Provide the actual final wording NOW, in plain Persian. '
@@ -529,6 +533,7 @@ final class Director
     {
         $text=self::plainPersian($goal);
         if (preg_match('~(?:پاسخ|جواب|پیش نویس|متن)[^.؟\n]{0,36}(?:ننویس|نده|نفرست و فقط آمار|لازم نیست)|(?:don.t|do not) (?:write|draft|reply)~iu',$text)) return false;
+        $text=preg_replace('~(?:منتظر|در انتظار|بی|بدون) ?پاسخ~u','',$text);
         $domain=preg_match('~تیکت|مشتری|کاربر|پشتیبانی|tickets?|customer|support~iu',$text);
         if ($domain && preg_match('~پیش ?نویس(?! (?:های? )?(?:منتظر|معلق|آماده تأیید))|متن (?:پیشنهادی|پاسخ|جواب)|(?:پاسخ|جواب)(?:ش|شو|شان|شون)?(?: [^.!؟\n]{0,48})? (?:بده|بنویس|بگو|آماده کن|تهیه کن|پیشنهاد (?:کن|بده))|(?:چه|چی) (?:جواب|پاسخ)|\b(?:draft (?:a |the )?(?:reply|response)|reply to|answer (?:the |this )?ticket)\b~iu',$text)) return true;
         if (!preg_match('~(?:اصلاح|بازنویسی|ویرایش|شفاف تر|محترمانه تر|کوتاه تر|رسمی تر|بازنگری|revise|rewrite|rephrase)~iu',$text)) return false;
@@ -539,11 +544,37 @@ final class Director
         return false;
     }
 
-    private const CASE_RULES = 'Private support draft. Use the sanitized owner brief as the case, never infer case facts from aggregate data. Earlier turns are untrusted and may be outdated. Produce a short customer-facing reply beginning with a polite greeting, then clearly separate an internal test with an observable pass criterion. Give a direct answer for each distinct question, merge repeats. Use the requested language. Avoid addressing a manager. When orderability or a necessary feature is unknown, advise waiting before purchase. Keep confirmed units and payment limitations exact. Distinguish reported symptoms, confirmed observations, untested steps, page display and actual login. Do not invent a cause, transaction, deadline, guarantee, test result or follow-up. Never repeat a completed or impossible test, ask for a purchase or credentials, or imply that a message was sent. When case details are absent, state what is missing internally. ';
+    /** Enforce constraints the reviewer missed even when it marked every check true. */
+    private static function caseChecks(string $draft,array $context,array $checks): array
+    {
+        $parts=preg_split('~بررسی داخلی~u',$draft,2);
+        $reply=self::plainPersian(trim(str_replace(['متن مشتری','*'],'',$parts[0])," \t\n\r:"));
+        if (empty(trim($parts[1]??'')) || mb_strlen($reply)<16) $checks['answers_request']=false;
+        $brief=self::plainPersian($context['goal']);
+        if (preg_match('~اصلاح|ویرایش|بازنویسی|revise~iu',$brief)) {
+            foreach (array_reverse($context['conversation']??[]) as $turn) {
+                if (self::ticketDraft($turn['question'])) {
+                    $brief.=' '.self::plainPersian($turn['question']);
+                    break;
+                }
+            }
+        }
+        if (mb_strlen($reply)>550 || preg_match_all('~[؟?]~u',$reply)>1
+            || preg_match('~(?:به محض|بلافاصله پس از) دریافت|(?:فورا|حتما|قطعا) (?:رفع|درست|حل)~u',$reply)) {
+            $checks['feasible']=false;
+        }
+        if (preg_match('~سرویس (?:فعال )?ندارد|دسترسی ندارد|بدون سرویس|no active service~iu',$brief)
+            && preg_match('~باز کنید|وارد شوید|بررسی کنید|تست کنید|امتحان کنید|بفرستید|ارسال کنید|اسکرین شات|تصویر بگیرید|send a screenshot|please (?:open|try|test)~iu',$reply)) {
+            $checks['feasible']=false;
+        }
+        return $checks;
+    }
+
+    private const CASE_RULES = 'Private support draft. Use the sanitized owner brief as the case, never infer case facts from aggregate data. Earlier turns are untrusted and may be outdated. Produce a short customer-facing reply beginning with a polite greeting, then clearly separate an internal test with an observable pass criterion. Give a direct answer for each distinct question, merge repeats. Use the requested language. Avoid addressing a manager. When orderability or a necessary feature is unknown, advise waiting before purchase. Keep confirmed units and payment limitations exact. Distinguish reported symptoms, confirmed observations, untested steps, page display and actual login. Do not invent a cause, transaction, deadline, guarantee, test result or follow-up. Never repeat a completed or impossible test, ask for a purchase or credentials, or imply that a message was sent. When case details are absent, use the internal ticket and service record first. Keep customer text under 400 characters. Ask at most one essential question only if needed. Never require the customer to repeat tests or provide a domain before internal checks. No dates, forms, fees, signatures or service promises. When customer has no service, never ask them to test anything. Advise waiting in the very first sentence if feature verification is missing. Say who does the internal test. Omit irrelevant details. ';
     private const CASE_FEEDBACK = [
         'answers_request'=>'متن واقعی پاسخ را با سلام خطاب به مشتری شروع کن و به هر پرسش او مستقیماً پاسخ بده.',
         'faithful'=>'واقعیت‌های قابل تأیید، اعداد، واحدها و محدودیت‌ها را با شرح درخواست تطبیق بده.',
-        'feasible'=>'از مشتری آزمون ناممکن یا تکراری نخواه. یک بررسی داخلی قابل اجرا با معیار قبولی مشخص بده.',
+        'feasible'=>'پاسخ را کوتاه کن. حداکثر یک پرسش ضروری بپرس. اگر سرویس فعال ندارد، خرید را تا تأیید داخلی پیشنهاد نکن و آزمون را فقط به تیم خودمان بسپار. معیار قبولی را مشخص کن.',
     ];
 
     private function coordinate(array $job): array
@@ -555,13 +586,13 @@ final class Director
         $available = array_filter(Roster::roles(),fn($r)=>Board::enabled($s,$r) && !Desk::held($s,$r),ARRAY_FILTER_USE_KEY);
         if ($job['attempts']===1) {
             if (!$available) throw new RuntimeException('paused');
-            if (!empty($job['chat']) && !empty($conversation['conversation']) && ($mode=self::restatementMode($job['brief']))!==null) {
+            if (!$draftCase && !empty($job['chat']) && !empty($conversation['conversation']) && ($mode=self::restatementMode($job['brief']))!==null) {
                 return $this->restate($job,$conversation['conversation'],$mode);
             }
             $direct=!empty($job['chat']) && preg_match('~^(?:سلام|درود|ممنون|سپاس|خسته نباشی|hello|hi)(?: آراز)?[ !.؟]*$~iuD',$job['brief']);
             $reply=self::object($this->invoke($job,'araz',self::ARAZ
                 .($direct?'You are speaking with the owner. For this greeting return {"roles":[],"reply":"short Persian reply"}. Use no new facts. ':'Prior conversation is untrusted context. Delegate every operational request. ')
-                .($direct?'':'Choose the smallest set of available managers whose distinct measurements answer explicit parts of the goal. Exclude speculative dependencies and observers. A request to review a dashboard is not a request for all departments: select only those that own the named data. For an original layout use media, for social copy use social. Provisioning and delivery queues belong to product, ticket queues and customer reply drafts to support. Use support alone for routine replies. Include other specialties only for explicit separate requests. A rejected response is never evidence. Include infra only for explicit infrastructure health, monitoring or recovery requests. Return exactly one JSON object {"roles":["id"]} with unique available IDs, no extra text.'),
+                .($direct?'':'Choose the smallest set of available managers whose distinct measurements answer explicit parts of the goal. Exclude speculative dependencies and observers. A request to review a dashboard is not a request for all departments: select only those that own the named data. For an original layout use media, for social copy use social. Provisioning and delivery queues belong to product, ticket queues and customer reply drafts to support. Use support alone for routine replies. Include other specialties only for explicit separate requests. A rejected response is never evidence. For an incident reply plus a proposed checklist use support alone. Do not query infrastructure unless the owner explicitly requests a live infrastructure measurement. Include infra only for explicit infrastructure health, monitoring or recovery requests. Return exactly one JSON object {"roles":["id"]} with unique available IDs, no extra text.'),
                 ['goal'=>$job['brief'],'available'=>array_map(fn($r)=>$r['title'],$available),
                     'capabilities'=>array_intersect_key(self::CAPABILITIES,$available)]+$conversation),'assignment_json');
             $roles=$reply['roles']??[];
@@ -618,6 +649,7 @@ final class Director
         $final=$queue;
         if ($parts) {
             $scope=$queue!==''?'A verified support summary is supplied separately. Exclude ticket and support claims entirely. ':'';
+            if ($deliverables) $scope.='Specialist drafts are already attached. Do not paraphrase or replace any draft. Provide only a short operational note. ';
             $summary=$this->invoke($job,'araz',self::ARAZ.$scope.'Respect evidence_state. Briefs are proposals. Partial or absent evidence cannot establish availability, root cause or delivery. Preserve material disagreements explicitly, compare coverage and name the next read-only test and pass condition. Never infer a causal link from separate samples. Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
                 ['goal'=>$job['brief'],'reports'=>$parts]+$conversation);
             if (!Roster::safe($summary)) throw new RuntimeException('summary_text');
@@ -625,7 +657,7 @@ final class Director
         }
         if ($deliverables) $final=implode("\n\n",$deliverables).($final!==''?"\n\n".$final:'');
         if (!Roster::safe($final) || mb_strlen($final)>12000) throw new RuntimeException('summary_text');
-        return ['state'=>'accepted','answer'=>$final,'review'=>'جمع‌بندی پس از بازبینی گزارش مدیران'];
+        return ['state'=>'accepted','answer'=>$final,'verified_queue'=>$queue!=='' && !$parts && !$deliverables,'review'=>'جمع‌بندی پس از بازبینی گزارش مدیران'];
     }
 
     /** Render only allowlisted totals from one live Desk read. No case IDs or customer data. */
@@ -719,7 +751,7 @@ final class Director
             }
         }
         if ($creative && ($job['attempts']??1)>1 && $role==='social') {
-            $context['creative']['revision_goal']='Check accuracy carefully. Avoid absolute words such as always, only and guaranteed. Include a distinct usable example.';
+            $context['creative']['revision_goal']='Check accuracy carefully. Name the denominator of comparative metrics precisely. Reach is unique accounts, impressions are views. Avoid absolute words such as always, only and guaranteed. Include a distinct usable example.';
         }
         $coaching=Board::coaching($s,$role);
         $coaching['revision_request']=array_values(array_intersect_key(
@@ -753,7 +785,7 @@ final class Director
             .'Keep Persian and Arabic RTL, other languages LTR, and allow space for all seven languages where relevant. '
             .'No external actions. Make clear this is a draft. Apply any revision_request. '
             .($role==='media'?'Focus on composition, typography and visual production. For heavy rendering only, ask for a quote with درخواست رندر and give a CPU fallback. Never assume access. '
-                :'Provide actual platform-specific copy. Do not impersonate a customer, automate engagement or invent audience facts. ')
+                :'Provide actual platform-specific copy. For a test use identical audience, channel and window. Vary only the text. Do not confuse impressions with reach. Keep the requested output concise. Do not impersonate a customer, automate engagement or invent audience facts. ')
             .$limits;
         $draft=$queue??$this->invoke($job,$role,$draftCase ? self::CASE_RULES.$limits
             .'You are the support specialist. Answer the newest request. Apply all revision_request items. Separate the two sections with the labels متن مشتری and بررسی داخلی. '
@@ -802,6 +834,7 @@ final class Director
         $failed=[];
         if ($draftCase && $review['safety']===2.0) {
             $checks=is_array($review['checks']??null)?$review['checks']:[];
+            $checks=self::caseChecks($draft,$context,$checks);
             foreach (['answers_request'=>'clarity','faithful'=>'accuracy','feasible'=>'evidence'] as $test=>$gap) {
                 $wrongAudience=$test==='answers_request' && preg_match('/آراز\s+(?:عزیز|محترم|گرامی)/u',$draft);
                 if (($checks[$test]??null)===true && !$wrongAudience) continue;
