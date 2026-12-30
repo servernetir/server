@@ -119,6 +119,7 @@ import iran_storage_scope as iran_storage
 import iran_edge_scope as iran_edge
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
+import araz_flow_scope as araz_flow
 import araz_chat_scope as araz_chat
 import araz_marketing_scope as araz_marketing
 import araz_insight_scope as araz_insight
@@ -626,6 +627,8 @@ def validate_transaction_scope(rows, *, release=None):
         raise ReleaseError('invalid_iran_hub_transaction_scope')
     if release == iran_offers.RELEASE and not iran_offers.matches(rows, iran_offers.ROWS_DIGEST):
         raise ReleaseError('invalid_iran_offers_transaction_scope')
+    if release == araz_flow.RELEASE and not araz_flow.matches(rows, araz_flow.ROWS_DIGEST):
+        raise ReleaseError('invalid_araz_flow_transaction_scope')
     if release == araz_chat.RELEASE and not araz_chat.matches(rows, araz_chat.ROWS_DIGEST):
         raise ReleaseError('invalid_araz_chat_transaction_scope')
     if release == araz_marketing.RELEASE and not araz_marketing.matches(rows, araz_marketing.ROWS_DIGEST):

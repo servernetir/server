@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\ArazOrg\{Board,Desk,Evidence,Marketing,Roster,Trends};
+use App\Services\ArazOrg\{Board,Desk,Evidence,Flow,Marketing,Roster,Trends};
 use App\Services\Mcp\AdminAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,6 +19,12 @@ final class ArazOrganizationController
     {
         $this->owner($request);
         $s=$board->read();
+        if ($request->has('picture')) {
+            $id=$request->query('picture');
+            abort_unless(is_string($id) && preg_match('/^[a-f0-9]{24}$/D',$id) && !empty($s['jobs'][$id]['chat'])
+                && isset($s['jobs'][$id]['picture']['hash']),404);
+            return Marketing::file($board,$s,'chat:'.$id,$s['jobs'][$id]['picture']['hash']);
+        }
         if ($request->query('marketing')==='1') {
             $all=Marketing::inspect($s);
             $item=$request->query('item','brand');
@@ -39,7 +45,11 @@ final class ArazOrganizationController
         }
         $desk=Desk::panel($s);
         if ($request->query('chat')==='1' && $request->ajax() && $request->query('fragment')==='1') {
-            return response()->view('admin.araz-chat',['desk'=>$desk,'fragment'=>true])
+            $etag='"'.hash('sha256',json_encode([$desk,now()->format('YmdHi'),csrf_token()],JSON_THROW_ON_ERROR)).'"';
+            $result=$request->header('If-None-Match')===$etag ? response('',304) :
+                response()->view('admin.araz-chat',['desk'=>$desk,'fragment'=>true]);
+            return $result->header('ETag',$etag)
+                ->header('X-Araz-Open',(string)$desk['flow']['open'])->header('X-Araz-Progress',(string)$desk['flow']['running'])
                 ->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow');
         }
         $roles=Roster::roles();
@@ -90,7 +100,17 @@ final class ArazOrganizationController
         }
         unset($r);
         $local=fn($v)=>$v?Carbon::createFromTimestamp($v,'Asia/Tehran')->format('Y-m-d H:i'):null;
-        $jobs=array_slice(array_reverse(array_values($s['jobs'])),0,50);
+        // Filter before slicing so a failed run cannot disappear behind fifty healthy runs.
+        $state=$request->query('status');
+        $manager=$request->query('manager');
+        $history=array_reverse(array_values($s['jobs']));
+        if (in_array($state,['queued','running','delegated','revision','blocked','accepted','rejected','cancelled','unknown'],true)) {
+            $history=array_filter($history,fn($j)=>$j['state']===$state);
+        }
+        if (is_string($manager) && ($manager==='auto' || isset($roles[$manager]))) {
+            $history=array_filter($history,fn($j)=>$j['role']===$manager);
+        }
+        $jobs=array_slice($history,0,50);
         $teams=[];
         foreach ($s['jobs'] as $child) {
             if (!empty($child['parent'])) $teams[$child['parent']][]=[
@@ -117,13 +137,37 @@ final class ArazOrganizationController
     public function action(Request $request,Board $board)
     {
         $this->owner($request);
+        try {
+            return $this->ownerAction($request,$board);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if (!$request->expectsJson()) throw $e;
+            return response()->json(['errors'=>$e->errors()],422)->header('Cache-Control','private, no-store');
+        }
+    }
+
+    private function ownerAction(Request $request,Board $board)
+    {
+        if ($request->input('action')==='ack') {
+            $d=$request->validate(['id'=>'required|string|regex:/^[a-f0-9]{24}$/D','ack'=>'required|in:approve,reject']);
+            $board->transact(function (&$s) use ($d) { Flow::acknowledge($s,$d); });
+            return $request->expectsJson()?response()->json(['id'=>$d['id']]):redirect()->route('admin.araz-org',['chat'=>1]);
+        }
+        if ($request->input('action')==='resource') {
+            $d=$request->validate(['id'=>'required|string|regex:/^[a-f0-9]{24}$/D','choice'=>'required|in:estimate,dismiss',
+                'minutes'=>'required_if:choice,estimate|integer|in:30,60,90,120,180','ceiling'=>'nullable|required_if:choice,estimate|integer|min:1|max:999999999']);
+            $notice=$board->transact(fn(&$s)=>Flow::resource($s,$d));
+            return redirect()->route('admin.araz-org')->with('org_status',$notice);
+        }
         if ($request->input('action')==='chat') {
             $data=$request->validate([
                 'brief'=>'required|string|max:800',
                 'request_id'=>'required|uuid:4',
+                'mention'=>['nullable','string',Rule::in(array_keys(Roster::TEAM))],
+                'picture'=>'nullable|file|mimetypes:image/jpeg,image/png,image/webp|max:5120',
                 'reply_to'=>'nullable|string|regex:/^[a-f0-9]{24}$/D',
             ]);
-            $id=$board->transact(fn(&$s)=>Desk::chat($s,$data));
+            $id=$board->transact(fn(&$s)=>Desk::chat($s,$data,$board));
+            if ($request->expectsJson()) return response()->json(['id'=>$id]);
             return redirect()->to(route('admin.araz-org',['chat'=>1]).'#araz-chat')
                 ->with('org_status','پیام شما به صف آراز رسید. پاسخ و مراحل واگذاری همین‌جا به‌روز می‌شوند.');
         }

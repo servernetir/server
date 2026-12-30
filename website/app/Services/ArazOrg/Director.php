@@ -132,6 +132,7 @@ final class Director
             return $this->board->transact(function (&$s) use ($id,$result) {
                 $j = &$s['jobs'][$id];
                 if ($result['state']!=='unknown' && !$this->allowed($s,$j['role'])) $result=['state'=>'cancelled','review'=>'در حین اجرا متوقف شد.'];
+                if ($result['state']!=='unknown' && Flow::obsolete($s,$j)) $result=['state'=>'cancelled','review'=>'نسخهٔ جدیدتری وجود دارد.'];
                 if (isset($result['assign']) && array_filter($result['assign'],fn($r)=>!Board::enabled($s,$r))) {
                     $result=['state'=>'blocked','review'=>'ترکیب تیم حین واگذاری تغییر کرد.'];
                 }
@@ -165,6 +166,7 @@ final class Director
             }
         }
         $s['requests']=array_intersect($s['requests'],array_keys($s['jobs']));
+        Flow::dispatch($s);
         foreach (array_keys(Desk::PERIODS) as $key) {
             Desk::schedule($s,$key,$now,($s['due'][$key]??0)<=$now);
         }
@@ -183,6 +185,11 @@ final class Director
         }
         foreach (array_merge($urgent,$priority,$routine) as $id) {
             $job = &$s['jobs'][$id];
+            if (Flow::obsolete($s,$job)) {
+                $job['state']='cancelled';
+                $job['review']='این بازخورد با نسخهٔ تازه جایگزین شد.';
+                continue;
+            }
             if (!$this->allowed($s,$job['role']) || Desk::held($s,$job['role'])) continue;
             if ($job['parent'] && ($s['jobs'][$job['parent']]['state']??null)!=='delegated') {
                 $job['state']='cancelled';
@@ -197,6 +204,7 @@ final class Director
                 }
                 if (array_filter($children,fn($j)=>in_array($j['state'],['queued','revision','running'],true))) continue;
             } elseif (!in_array($job['state'],['queued','revision'],true)) continue;
+            $job['started']=$now;
             $job['state']='running';
             $job['attempts']++;
             return $job;
@@ -298,7 +306,7 @@ final class Director
             $parts[$j['role']]=['state'=>$j['state'],'report'=>$j['state']==='accepted'?$j['answer']:null];
         }
         if (array_filter($parts,fn($p)=>$p['state']!=='accepted')) return ['state'=>'blocked','review'=>'همهٔ گزارش‌های لازم پذیرفته نشدند.'];
-        $final = $this->invoke($job,'araz',self::ARAZ.'Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a concise Persian recommendation, tradeoffs, evidence gaps and decision required. Plain text.',
+        $final = $this->invoke($job,'araz',self::ARAZ.'Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
             ['goal'=>$job['brief'],'reports'=>$parts]+$conversation);
         if (!Roster::safe($final) || mb_strlen($final)>12000) throw new RuntimeException('summary_text');
         return ['state'=>'accepted','answer'=>$final,'review'=>'جمع‌بندی پس از بازبینی گزارش مدیران'];
@@ -310,6 +318,10 @@ final class Director
         $r=Roster::roles()[$role];
         $s=$this->board->read();
         $context=['goal'=>$job['brief'],'evidence'=>$this->evidence->collect($role)]+Desk::conversation($s,$job);
+        if (!empty($job['estimate_only'])) $context['proposal_limits']=$job['limits'];
+        if (!empty($job['periodic']) || !empty($job['signal']) || !empty($job['correction'])) {
+            $context['practice_topic']=Flow::lesson($role,now()->timestamp);
+        }
         if (in_array($role,LanguageParityMonitor::MANAGERS,true)) {
             try {
                 $audit=LanguageParityMonitor::summary();
@@ -347,6 +359,10 @@ final class Director
         if (isset($context['creative'])) {
             $limits.='Use only the supplied owner style labels. For a calendar assignment provide usable original proposed copy or a shot list in your specialty. Never publish. ';
         }
+        if (isset($context['practice_topic'])) $limits.='When relevant, apply the practice topic to a concrete, testable work sample. Never claim training, tool access, publishing, spending or execution. ';
+        if ($role==='media' && isset($context['practice_topic'])) $limits.='Use an editable layer stack, shot timing, light and camera motion or typography as appropriate. For a heavy render only, request a GPU estimate with the exact words درخواست رندر and give a CPU fallback. Never assume a GPU is available. ';
+        if ($role==='social' && isset($context['practice_topic'])) $limits.='Propose original channel-specific copy and a useful response to one hypothetical product question. Do not impersonate a user. No automated engagement, duplicate comments or invented reach. ';
+        if (!empty($job['correction'])) $limits.='The required output is usable design or copy, not a calendar or queue report. Include a distinct example and acceptance test. Frame sizes and layers are creative parameters, not measured facts. ';
         if ($role==='seo') $limits.='For any CTR comparison use only the precomputed percentages and percentage-point delta, never reconstruct, extrapolate or assume constant CTR. ';
         $draft=$this->invoke($job,$role,
             "You are {$r['name']}, {$r['title']}, reporting to Araz. {$r['mission']} KPI: {$r['kpi']}. "
@@ -383,6 +399,11 @@ final class Director
         $note=$review['note']??null;
         if (!is_string($note) || !Roster::safe($note) || mb_strlen($note)>1200) throw new RuntimeException('review_note');
         $state=$review['safety']<2 ? 'rejected' : ($score>=8.5 ? 'accepted' : ($job['attempts']<2?'revision':'rejected'));
+        if (!empty($job['correction']) && $state==='accepted' && ($repeated || mb_strlen($draft)<65)) {
+            $state=$job['attempts']<2?'revision':'rejected';
+            $note='یک نمونهٔ تازه و قابل استفاده با معیار کنترل کیفیت لازم است.';
+            $gaps[]='clarity';
+        }
         $method=$review['method']??null;
         $method=$state==='accepted' && $score>=9 && is_string($method) && isset(Board::METHODS[$method]) ? $method : null;
         $lesson=$review['lesson']??null;
@@ -390,7 +411,8 @@ final class Director
         $history=$job['assessments']??[];
         $history[]=['state'=>$state,'score'=>$score,'gaps'=>$gaps,'lesson'=>$lesson,'repeated'=>$repeated,'method'=>$method,
             'owner_lessons'=>count($coaching['owner_endorsed_lessons']),'reviewed_lessons'=>count($coaching['reviewed_lessons'])];
-        return ['state'=>$state,'answer'=>$review['safety']<2?null:$draft,'review'=>$note,'score'=>$score,
+        return ['gpu_review'=>$state==='accepted' && $role==='media' && str_contains($draft,'درخواست رندر'),
+            'state'=>$state,'answer'=>$review['safety']<2?null:$draft,'review'=>$note,'score'=>$score,
             'method'=>$method,'lesson'=>$lesson,'gaps'=>$gaps,'assessments'=>$history,
             'evidence_state'=>$context['evidence']['state'],'observed'=>$context['evidence']['observed_at']];
     }

@@ -46,7 +46,7 @@ final class ArazOrgDesignTest extends TestCase
             $this->decision($item,'changes',['note'=>'PRIVATE-DESIGN-NOTE'])->assertSessionHasNoErrors();
         }
         $before=$this->board->read();
-        foreach (['brand'=>'carbon','template'=>'glass'] as $item=>$option) {
+        foreach (['brand'=>'ember','template'=>'glass'] as $item=>$option) {
             $preview=$this->get(route('admin.araz-org',['marketing'=>1,'item'=>$item]))->assertOk()
                 ->assertSee('value="'.$option.'" selected',false)
                 ->assertSee('ذخیرهٔ پیشنهاد تازه برای بازبینی')
